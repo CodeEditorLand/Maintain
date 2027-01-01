@@ -33,6 +33,7 @@
 /// Severity of one validator result.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Level {
+
 	/// Fails the run.
 	Error,
 
@@ -47,6 +48,7 @@ pub enum Level {
 }
 
 impl Level {
+
 	/// The lower-case spelling used in JSON output.
 	pub fn As_Str(self) -> &'static str {
 		match self {
@@ -64,6 +66,7 @@ impl Level {
 /// One validator result row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Result {
+
 	/// Short check name.
 	pub Check: String,
 
@@ -77,6 +80,7 @@ pub struct Result {
 /// Per-severity counts for one report.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Counts {
+
 	/// Number of `Error` rows.
 	pub Error: usize,
 
@@ -93,6 +97,7 @@ pub struct Counts {
 /// One named validator report.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Report {
+
 	/// Short validator name used in the summary line.
 	pub Name: String,
 
@@ -102,6 +107,7 @@ pub struct Report {
 
 /// Validates one validator result row: Check is required.
 pub fn Validate_Result(Body: &Result) -> std::result::Result<(), String> {
+
 	if Body.Check.trim().is_empty() {
 		return Err(String::from("validate result: Check is required"));
 	}
@@ -112,6 +118,7 @@ pub fn Validate_Result(Body: &Result) -> std::result::Result<(), String> {
 /// Validates one named validator report: Name is required and every result row
 /// carries a Check.
 pub fn Validate_Report(Body: &Report) -> std::result::Result<(), String> {
+
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("validate report: Name is required"));
 	}
@@ -126,46 +133,63 @@ pub fn Validate_Report(Body: &Report) -> std::result::Result<(), String> {
 // Canonical validator-result Container kind (`Body = Result`).
 Carrier::Define_Container_Kind!(
 	ResultKind,
+
 	"ValidateResult",
+
 	Result,
+
 	Columns = ["Check", "Detail", "Level"],
+
 	Validate = Validate_Result
 );
+
 /// Canonical Container row for one validator result row.
 pub type ResultContainer = Carrier::Row<ResultKind>;
 
 // Canonical per-severity counts Container kind (`Body = Counts`).
 Carrier::Define_Container_Kind!(
 	CountsKind,
+
 	"ValidateCounts",
+
 	Counts,
+
 	Columns = ["Error", "Warning", "Info", "Pass"]
 );
+
 /// Canonical Container row for per-severity counts.
 pub type CountsContainer = Carrier::Row<CountsKind>;
 
 // Canonical validator-report Container kind (`Body = Report`).
 Carrier::Define_Container_Kind!(
 	ReportKind,
+
 	"ValidateReport",
+
 	Report,
+
 	Columns = ["Name", "Results"],
+
 	Validate = Validate_Report
 );
+
 /// Canonical Container row for one named validator report.
 pub type ReportContainer = Carrier::Row<ReportKind>;
 
 impl Result {
+
 	/// Wraps this result row as one canonical Container row.
 	pub fn As_Container(&self) -> ResultContainer {
 		ResultContainer::From_Body(
 			format!("ValidateResult:{}", self.Check),
+
 			self.clone(),
 		)
 	}
 }
 
 impl Counts {
+
 	/// Total rows across all severities, measured in Containers (1 row = 1 C).
 	pub fn Total(&self) -> Carrier::ContainerCount {
 		Carrier::ContainerCount::New(
@@ -190,16 +214,19 @@ impl Counts {
 }
 
 impl Report {
+
 	/// Wraps this report as one canonical Container row.
 	pub fn As_Container(&self) -> ReportContainer {
 		ReportContainer::From_Body(
 			format!("ValidateReport:{}", self.Name),
+
 			self.clone(),
 		)
 	}
 }
 
 impl Report {
+
 	/// Create an empty report for one validator name.
 	pub fn New(Name: &str) -> Self {
 		Self { Name: Name.to_string(), Results: Vec::new() }
@@ -316,6 +343,7 @@ impl Report {
 
 		if let (Some((Key, Extra)), Some(Object)) =
 			(Extra, Value.as_object_mut())
+
 		{
 			Object.insert(Key.to_string(), Extra);
 		}
@@ -503,6 +531,7 @@ impl Report {
 
 		println!(
 			"\n{}: {} passed, {} failed{}{}",
+
 			self.Name, Counts.Pass, Counts.Error, Warnings, Strict_Mark
 		);
 

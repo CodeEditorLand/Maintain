@@ -60,7 +60,9 @@ const Ports:&[&str] =
 /// Canonical channel tokens owned by `Common::IPC::Channel` / `SkyEvent`.
 const Channel_Tokens:&[&str] = &[
 	"cocoon:",
+
 	"sky://language/computeFullSyntaxHighlighting",
+
 	"sky://language/tokensAtPosition",
 ];
 
@@ -68,12 +70,19 @@ const Channel_Tokens:&[&str] = &[
 /// literals; this validator itself lists the banned tokens.
 const Owner_Files:&[&str] = &[
 	"Element/Common/Configuration/Source/Endpoint/Table.rs",
+
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+
 	"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
+
 	"Element/Wind/Source/IPC/Channel.ts",
+
 	"Element/Wind/Source/IPC/Channel.Constants.ts",
+
 	"Element/Wind/Source/IPC/Channel.Table.ts",
+
 	"Element/Wind/Source/IPC/SkyEvent.ts",
+
 	"Element/Maintain/Configuration/Source/Validate/Check/Port_Channel_Literals.rs",
 ];
 
@@ -86,22 +95,39 @@ const Extensions:&[&str] = &[".rs", ".ts", ".tsx", ".mts", ".cts"];
 /// Directory names never descended into while scanning.
 const Ignore_Directories:&[&str] = &[
 	"Target",
+
 	"target",
+
 	"node_modules",
+
 	"Generated",
+
 	"generated",
+
 	"Documentation",
+
 	"Test",
+
 	"tests",
+
 	"TrackTest",
+
 	"dist",
+
 	"fixtures",
+
 	"fixture",
+
 	"testdata",
+
 	"vendor",
+
 	"vendored",
+
 	"third_party",
+
 	"coverage",
+
 	".git",
 ];
 
@@ -111,63 +137,96 @@ const Ignore_Directories:&[&str] = &[
 const Legacy:&[(&str, usize, &str)] = &[
 	(
 		"Element/Cocoon/Source/Debug/Server/Function/HandleRequest.ts",
+
 		1,
+
 		"Cocoon debug server diagnostic/label mentioning cocoon: request channel",
 	),
+
 	(
 		"Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs",
+
 		1,
+
 		"Maintain/Common generator or telemetry-schema source text mentioning cocoon: channel names; owner-side template/schema text",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Compile/Compile_Cocoon.rs",
+
 		2,
+
 		"Maintain/Common generator or telemetry-schema source text mentioning cocoon: channel names; owner-side template/schema text",
 	),
+
 	(
 		"Element/Maintain/StateAuthority/Source/Library.rs",
+
 		1,
+
 		"Maintain/Common generator or telemetry-schema source text mentioning cocoon: channel names; owner-side template/schema text",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/ExtensionHostMessage.rs",
+
 		2,
+
 		"Mountain Cocoon bridge diagnostic/log messages naming the canonical cocoon: channel; not a wire value",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/Notify.rs",
+
 		3,
+
 		"Mountain Cocoon bridge diagnostic/log messages naming the canonical cocoon: channel; not a wire value",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/Request.rs",
+
 		3,
+
 		"Mountain Cocoon bridge diagnostic/log messages naming the canonical cocoon: channel; not a wire value",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/ExtensionHostRouter/route.rs",
+
 		1,
+
 		"Mountain Cocoon bridge diagnostic/log messages naming the canonical cocoon: channel; not a wire value",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService/MountainVinegRPCService/Impl/ImplMountainService.rs",
+
 		2,
+
 		"dynamic format!(\"cocoon:{}\", Method) log/event template; not a fixed wire literal",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
+
 		1,
+
 		"Rest CELExposeAccessor producer template text; the producer owns the published bag keys, not a generated consumer",
 	),
+
 	(
 		"Substrate/Store/Source/Foundation/Vocabulary.rs",
+
 		1,
+
 		"Store vocabulary authored source row naming the canonical cocoon channel; owner-side vocabulary",
 	),
 ];
 
 /// Report new raw port/channel literals and ratchet legacy ones.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("port-channel-literals");
@@ -294,7 +353,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				} else if Hits.len() < *Max {
 					Shrink_Notes.push(format!(
 						"{Relative}: {} -> {} hit(s); lower or delete its Legacy row",
+
 						Max,
+
 						Hits.len()
 					));
 				}
@@ -309,6 +370,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			},
 		}
 	}
+
 	for (Path, ..) in Legacy {
 		if !Matched.contains(*Path) {
 			Shrink_Notes.push(format!(
@@ -348,9 +410,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !Shrink_Notes.is_empty() {
 		Out.Info(
 			"shrink-port-channel-baseline",
+
 			&format!(
 				"{} baseline row(s) can shrink or be deleted: {}",
+
 				Shrink_Notes.len(),
+
 				Shrink_Notes.join("; ")
 			),
 		);
@@ -361,6 +426,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// Collect every raw port/channel hit as `(1-based line, token)`.
 fn Collect(Text:&str) -> Vec<(usize, String)> {
+
 	let mut Hits:Vec<(usize, String)> = Vec::new();
 
 	let mut In_Block = false;
@@ -387,6 +453,7 @@ fn Collect(Text:&str) -> Vec<(usize, String)> {
 				let Word = |Each:Option<u8>| {
 					Each.is_some_and(|Byte| {
 						Byte.is_ascii_alphanumeric()
+
 							|| Byte == b'_'
 							|| Byte == b'.'
 					})
@@ -413,6 +480,7 @@ fn Collect(Text:&str) -> Vec<(usize, String)> {
 /// Strip `//` and `/* */` comments from one line while keeping string
 /// literals, so a token inside a string counts and a comment mention does not.
 fn Code_Text(Line:&str, In_Block:&mut bool) -> String {
+
 	let Chars:Vec<char> = Line.chars().collect();
 
 	let mut Out = String::new();
@@ -492,10 +560,13 @@ fn Code_Text(Line:&str, In_Block:&mut bool) -> String {
 
 /// Whether a file name is a test module or test file (excluded by policy).
 fn Ignored_File(Name:&str) -> bool {
+
 	matches!(
 		Name.rsplit_once('.').map(|(Before, _)| Before).unwrap_or(Name),
+
 		"Test" | "Tests" | "tests"
 	) || Name.contains(".test.")
+
 		|| Name.contains(".spec.")
 }
 

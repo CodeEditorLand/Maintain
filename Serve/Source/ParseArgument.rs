@@ -21,12 +21,14 @@
 /// The host and port selected from the launcher arguments.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Options {
+
 	pub Host: String,
 
 	pub Port: u16,
 }
 
 impl Default for Options {
+
 	fn default() -> Self {
 		Self { Host: String::from("127.0.0.1"), Port: 3000 }
 	}
@@ -34,6 +36,7 @@ impl Default for Options {
 
 /// Read `--host` and `--port` from the arguments, ignoring other flags.
 pub fn Fn(Arguments: &[String]) -> Options {
+
 	let mut Options = Options::default();
 
 	let mut Index = 0;
@@ -58,6 +61,7 @@ pub fn Fn(Arguments: &[String]) -> Options {
 		if Argument == "--port" || Argument == "-p" {
 			if let Some(Next) =
 				Arguments.get(Index + 1).and_then(|Each| Parse_Port(Each))
+
 			{
 				Options.Port = Next;
 
@@ -94,6 +98,7 @@ pub fn Fn(Arguments: &[String]) -> Options {
 }
 
 fn Parse_Port(Text: &str) -> Option<u16> {
+
 	let Text = Text.trim();
 
 	if Text.is_empty() || !Text.bytes().all(|Each| Each.is_ascii_digit()) {
@@ -111,6 +116,7 @@ fn Parse_Port(Text: &str) -> Option<u16> {
 
 /// Validates one Options row: Host is required.
 pub fn Validate_Options(Body: &Options) -> Result<(), String> {
+
 	if Body.Host.trim().is_empty() {
 		return Err(String::from("ServeOptions: Host is required"));
 	}
@@ -121,19 +127,26 @@ pub fn Validate_Options(Body: &Options) -> Result<(), String> {
 // Canonical ServeOptions Container kind (`Body = Options`).
 Carrier::Define_Container_Kind!(
 	OptionsKind,
+
 	"ServeOptions",
+
 	Options,
+
 	Columns = ["Host", "Port"],
+
 	Validate = Validate_Options
 );
+
 /// Canonical Container row for one Options.
 pub type OptionsContainer = Carrier::Row<OptionsKind>;
 
 impl Options {
+
 	/// Wraps this Options row as one canonical Container row.
 	pub fn As_Container(&self) -> OptionsContainer {
 		OptionsContainer::From_Body(
 			format!("ServeOptions:{}", self.Host),
+
 			self.clone(),
 		)
 	}

@@ -4,6 +4,7 @@
 /// registries.
 #[test]
 fn Dispatch_Routes_Resolve() {
+
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let DispatchPath = Root.join(
@@ -88,11 +89,13 @@ fn Dispatch_Routes_Resolve() {
 	// so the token-group descent is what sees these literal wires.
 	assert!(
 		Literals.contains("cocoon:notify"),
+
 		"the Trigger! Rows literal arm `cocoon:notify` was not extracted"
 	);
 
 	assert!(
 		Literals.contains("cocoon:request"),
+
 		"the Trigger! Rows literal arm `cocoon:request` was not extracted"
 	);
 
@@ -106,19 +109,29 @@ fn Dispatch_Routes_Resolve() {
 		"macros={} const_refs={} consts={} literal_wires={} dispatch_wires={} \
 		 channel_wires={} registry_wires={}",
 		Extracted.Macros,
+
 		Extracted.Consts.values().sum::<usize>(),
+
 		Extracted.Consts.len(),
+
 		Literals.len(),
+
 		DispatchWires.len(),
+
 		Channel.len(),
+
 		Registry.len(),
 	);
 
 	println!(
 		"unresolved_consts={} dangling_wires={} dispatch_only={} registry_only={}",
+
 		Unresolved.len(),
+
 		Dangling.len(),
+
 		DispatchOnly.len(),
+
 		RegistryOnly.len(),
 	);
 
@@ -141,23 +154,29 @@ fn Dispatch_Routes_Resolve() {
 	// Non-vacuous guards.
 	assert!(
 		Extracted.Macros >= 1,
+
 		"no Trigger!/Lookup! macro found in DispatchMatch.rs"
 	);
 
 	assert!(
 		Extracted.Consts.len() >= 100,
+
 		"only {} distinct IPC constants extracted",
+
 		Extracted.Consts.len()
 	);
 
 	assert!(
 		Registry.len() >= 200,
+
 		"only {} HandlerRegistry rows read",
+
 		Registry.len()
 	);
 
 	assert!(
 		Unresolved.is_empty(),
+
 		"{} Store::Foundation::Vocabulary::IPC constants in dispatch arms are \
 		 missing from Vocabulary.rs: {Unresolved:?}",
 		Unresolved.len()
@@ -165,6 +184,7 @@ fn Dispatch_Routes_Resolve() {
 
 	assert!(
 		Dangling.is_empty(),
+
 		"{} dispatch constants resolve to wires in neither Channel.rs nor \
 		 HandlerRegistry.rs: {Dangling:?}",
 		Dangling.len()
@@ -174,6 +194,7 @@ fn Dispatch_Routes_Resolve() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeSet;
+
 use syn::visit::Visit;
 
 use crate::Support::{

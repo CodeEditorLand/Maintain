@@ -58,46 +58,82 @@ const Schema:&str = "land.profile-matrix-check/1";
 
 const Inputs:&[&str] = &[
 	"Element/Maintain/Configuration/Source/Gate/Check/Surface/Profile_Matrix_Check.rs",
+
 	"Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor",
+
 	"Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor.rs",
+
 	"Element/Maintain/Configuration/Source/Build/Resolution/Route",
+
 	"Element/Maintain/Configuration/Source/Build/Resolution/Route.rs",
+
 	"Element/Common/Configuration/Source/Domain/Profile",
+
 	"Element/Common/Configuration/Source/Domain/Profile.rs",
+
 	"Element/Maintain/Configuration/Source/Template",
+
 	"Element/Maintain/Configuration/Source/Template.rs",
+
 	"Element/Maintain/Configuration/Source/Configuration",
+
 	"Element/Maintain/Configuration/Source/Configuration.rs",
+
 	"Element/Maintain/ConfigurationCore/Source",
+
 	"Element/Maintain/ConfigurationCore/Cargo.toml",
+
 	"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+
 	"Element/Maintain/ToolsCore/Source/TauriConfig.rs",
+
 	"Element/Maintain/Configuration/Source/Validate/Check/Tauri_Config.rs",
+
 	".config/land/profiles.toml",
+
 	".config/land/generated",
+
 	".vscode/land-config.json",
+
 	"Cargo.toml",
+
 	"Element/*/Cargo.toml",
+
 	"Element/Mountain/Configuration",
+
 	"Element/Mountain/permissions",
+
 	"Element/Mountain/capabilities",
+
 	"Element/Mountain/*",
+
 	"Element/Mountain/*.svg",
+
 	"Element/Sky/Source",
+
 	"Element/Wind/Source",
+
 	"Element/Rest/Configuration/Source",
+
 	"Element/Common/Configuration/Source",
+
 	"Element/Cocoon/Source",
+
 	"Substrate/Hosted/Source/MIME/FromExtension.rs",
+
 	"Dependency/Tauri/Dependency/Tauri/crates/tauri/Cargo.toml",
+
 	"Dependency/Tauri/Dependency/Tauri/crates/tauri/permissions",
+
 	"Dependency/Tauri/Dependency/PluginsWorkspace/plugins/*/permissions/**",
+
 	"Target/Knowledge.redb#Upstream.TauriConfig",
 ];
 
 fn Generator() -> String { format!("Maintain.Gate.ProfileMatrixCheck@{Schema}") }
 
 fn Configuration() -> [(&'static str, &'static str); 2] {
+
 	[("check", Check), ("schema", Schema)]
 }
 
@@ -106,6 +142,7 @@ pub fn Declared_Inputs() -> &'static [&'static str] { Inputs }
 
 /// Complete semantic input digest of the profile-matrix check.
 pub fn Input_Digest(LandRoot:&Path) -> String {
+
 	crate::Gate::Complete_Inputs::Digest(LandRoot, Inputs)
 }
 
@@ -113,6 +150,7 @@ pub fn Input_Digest(LandRoot:&Path) -> String {
 pub fn Cache_Probe(
 	LandRoot:&Path,
 ) -> Result<Hosted::Stage::Cache::Probe, String> {
+
 	let Digest = Input_Digest(LandRoot);
 
 	let Config = Configuration();
@@ -136,6 +174,7 @@ pub fn Cache_Probe(
 
 /// Record a passing profile-matrix outcome for tests and reports.
 pub fn Cache_Record(LandRoot:&Path) -> bool {
+
 	let Digest = Input_Digest(LandRoot);
 
 	let Config = Configuration();
@@ -159,6 +198,7 @@ pub fn Cache_Record(LandRoot:&Path) -> bool {
 
 /// Evict a recorded profile-matrix outcome.
 pub fn Cache_Invalidate(LandRoot:&Path) -> bool {
+
 	let Digest = Input_Digest(LandRoot);
 
 	let Config = Configuration();
@@ -187,6 +227,7 @@ pub fn Cache_Invalidate(LandRoot:&Path) -> bool {
 /// Returns one joined message listing every unbuildable profile combination,
 /// or the read/resolve error when the authored sources cannot be resolved.
 pub fn Fn() -> Result<(), String> {
+
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -209,6 +250,7 @@ pub fn Fn() -> Result<(), String> {
 
 		&Config,
 	)
+
 	{
 		if Probe.Is_Hit() {
 			return Ok(());
@@ -259,6 +301,7 @@ pub fn Fn() -> Result<(), String> {
 }
 
 fn Check_Matrix(LandRoot:&Path) -> Result<(), String> {
+
 	let Pairings = crate::Template::Profiles::Source::Fn(LandRoot)?;
 
 	let Config =
@@ -337,6 +380,7 @@ fn Check_Matrix(LandRoot:&Path) -> Result<(), String> {
 		let Server_Shell =
 			crate::Build::Resolution::Route::Preset::Is_Server_Shell::Fn(
 				LandRoot,
+
 				&Descriptor.Preset,
 			)
 			.map_err(|Each| Each.to_string())?;
@@ -420,7 +464,9 @@ fn Check_Matrix(LandRoot:&Path) -> Result<(), String> {
 		false => {
 			Err(format!(
 				"{} unbuildable route-profile combination(s): {}",
+
 				Findings.len(),
+
 				Findings.join(" | ")
 			))
 		},
@@ -430,6 +476,7 @@ fn Check_Matrix(LandRoot:&Path) -> Result<(), String> {
 /// Refuse duplicate overlay declarations, overlays naming a missing preset,
 /// and overlay rows whose implied preset/row disagree.
 fn Check_Overlays(LandRoot:&Path) -> Result<Vec<String>, String> {
+
 	let Tables = crate::Build::Resolution::Route::Parse::Tables::Fn(LandRoot)
 		.map_err(|Each| Each.to_string())?;
 
@@ -441,6 +488,7 @@ fn Check_Overlays(LandRoot:&Path) -> Result<Vec<String>, String> {
 		if !Seen.insert(Overlay.Name.clone()) {
 			Findings.push(format!(
 				"overlay {}: duplicate overlay declaration in the Route record",
+
 				Overlay.Name
 			));
 		}
@@ -489,6 +537,7 @@ fn Check_Overlays(LandRoot:&Path) -> Result<Vec<String>, String> {
 
 /// Read the `[features]` table of a Cargo manifest as feature -> implied items.
 fn Features_Of(At:&Path) -> Result<BBTreeMap<String, Vec<String>>, String> {
+
 	let Text = Hosted::Scan::File::Text(At)
 		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
 
@@ -505,6 +554,7 @@ fn Features_Of(At:&Path) -> Result<BBTreeMap<String, Vec<String>>, String> {
 		.map(|(Name, Value)| {
 			(
 				Name.clone(),
+
 				Value
 					.as_array()
 					.map(|Each| {

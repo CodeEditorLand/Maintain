@@ -12,6 +12,7 @@
 /// The generated MainThreadProtocol method index.
 #[derive(Clone)]
 pub struct SourceMainContext {
+
 	/// Each generated shape that declares `$` methods and its declared `$`
 	/// methods.
 	pub Shapes:BBTreeMap<String, BBTreeSet<String>>,
@@ -27,14 +28,19 @@ pub mod Fn;
 // Canonical DeriveSourceMainContext Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SourceMainContextKind,
+
 	"DeriveSourceMainContext",
+
 	SourceMainContext,
+
 	Columns = ["Shapes", "Methods"]
 );
+
 /// Canonical Container row for one SourceMainContext.
 pub type SourceMainContextContainer = Carrier::Row<SourceMainContextKind>;
 
 impl SourceMainContext {
+
 	/// Wraps this SourceMainContext row as one canonical Container row.
 	pub fn As_Container(&self) -> SourceMainContextContainer {
 		SourceMainContextContainer::From_Body(format!("DeriveSourceMainContext:{}", self.Methods), self.clone())

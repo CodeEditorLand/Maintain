@@ -11,6 +11,7 @@
 //!   the parent module owns the shared contract.
 
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for ListenTypeScriptCollector<'a> {
+
 	/// Record a `listen`/`Register` call with a `sky://` string literal.
 	fn visit_call_expression(
 		&mut self,
@@ -49,6 +50,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for ListenTypeScriptCollecto
 					.Events
 					.iter()
 					.find(|Each| Each.Variant == Node.property.name.as_str())
+
 				{
 					self.Found.push(Listen::ProjectListen {
 						File:self.File.to_string(),

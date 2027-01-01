@@ -12,6 +12,7 @@
 /// One Common Domain Route row.
 #[derive(Debug, Clone)]
 pub struct RecordRouteRow {
+
 	/// The stable row id.
 	pub ID:String,
 

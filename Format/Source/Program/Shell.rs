@@ -33,6 +33,7 @@ mod Batch;
 /// Returns `Err` when `shfmt` cannot be started or the pool fails; a non-zero
 /// exit code is printed, not returned.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> ErrorResultType<()> {
+
 	let Root = LandRoot.to_path_buf();
 
 	Pool::Blocking::Async::Fn(
@@ -44,6 +45,7 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> ErrorResultType<()> {
 
 			Eliminated
 		},
+
 		Arc::new(move |Each:&Vec<PathBuf>| -> ErrorResultType<()> {
 			let mut Args:Vec<String> = vec!["-w".to_string()];
 
@@ -79,4 +81,5 @@ use std::{
 };
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::{Command, Pool};

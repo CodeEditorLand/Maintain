@@ -12,6 +12,7 @@
 
 /// Print every repository of the tree and the submodules it declares.
 pub(in crate::Debug) fn Fn(LandRoot:&Path) -> ErrorResultType<()> {
+
 	for Each in ::Repository::Read::Walk::Tree::Fn(LandRoot)? {
 		println!("repo\t{}\t{}", Each.Name, Each.Path.display());
 
@@ -24,9 +25,13 @@ pub(in crate::Debug) fn Fn(LandRoot:&Path) -> ErrorResultType<()> {
 
 			println!(
 				"  submodule\t{}\t{}\t{}\t{}",
+
 				Nested.Name,
+
 				Nested.Path.display(),
+
 				State,
+
 				Nested.URL
 			);
 		}

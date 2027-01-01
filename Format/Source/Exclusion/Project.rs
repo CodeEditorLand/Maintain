@@ -23,6 +23,7 @@
 /// Returns an error when the descriptor invariants fail, a generated-region marker is missing,
 /// a mirror cannot be read or a write fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
+
 	super::Validate::Fn()?;
 
 	let Input = super::Digest::Source(LandRoot);
@@ -31,7 +32,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let Identity = Hosted::Stage::Cache::Identity::New(
 		"maintain-format",
+
 		"exclusions",
+
 		super::Digest::Version,
 	)
 	.With_Input(&Input)
@@ -41,7 +44,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	if let Hosted::Stage::Cache::Probe::Hit(_) = Hosted::Stage::Cache::Probe(
 		&Manager,
+
 		&Identity,
+
 		|Outputs| Hosted::Stage::Cache::Files_Current_At(LandRoot, Outputs),
 	) {
 		return Ok(false);
@@ -53,8 +58,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	Changed = Write_If_Changed(
 		LandRoot,
+
 		&DryRun,
+
 		&Prettier_Path,
+
 		&super::Render::Prettier(),
 	)? || Changed;
 
@@ -66,14 +74,19 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let Rustfmt_Text = Hosted::Text::Region::Fn(
 		&Rustfmt_Text,
+
 		"rustfmt-ignore",
+
 		&super::Render::Rustfmt(),
 	)?;
 
 	Changed = Write_If_Changed(
 		LandRoot,
+
 		&DryRun,
+
 		&Rustfmt_Path,
+
 		&Rustfmt_Text,
 	)? || Changed;
 
@@ -85,14 +98,19 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let Settings_Text = Hosted::Text::Region::Fn(
 		&Settings_Text,
+
 		"settings-exclusions",
+
 		&super::Render::Settings(),
 	)?;
 
 	Changed = Write_If_Changed(
 		LandRoot,
+
 		&DryRun,
+
 		&Settings_Path,
+
 		&Settings_Text,
 	)? || Changed;
 
@@ -102,7 +120,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let Files:Vec<(String, PathBuf)> = vec![
 		(String::from(".prettierignore"), Prettier_Path),
+
 		(String::from("rustfmt.toml"), Rustfmt_Path),
+
 		(String::from(".vscode/settings.json"), Settings_Path),
 	];
 
@@ -123,8 +143,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 		let Marker = Hosted::Stage::Cache::Marker::New(
 			"Maintain.Format.Exclusion",
+
 			&Identity,
+
 			&Output_Digest,
+
 			Outputs,
 		);
 
@@ -143,6 +166,7 @@ fn Write_If_Changed(
 
 	Text:&str,
 ) -> Result<bool, String> {
+
 	let Same = match Hosted::File::Same::Text(Path, Text) {
 		Ok(Same) => Same,
 

@@ -33,12 +33,14 @@
 mod Projection {
 	include!(concat!(
 		env!("CARGO_MANIFEST_DIR"),
+
 		"/Configuration/Ownership/SizeBaseline.rs"
 	));
 }
 
 /// Canonical SHA-256 digest over sorted baseline rows.
 pub fn Digest_Of(Entries:&[super::Model::Baseline_Entry]) -> String {
+
 	let mut Sorted:Vec<&super::Model::Baseline_Entry> =
 		Entries.iter().collect();
 
@@ -52,9 +54,13 @@ pub fn Digest_Of(Entries:&[super::Model::Baseline_Entry]) -> String {
 	for Each in Sorted {
 		let _ = write!(
 			Text,
+
 			"{}\t{}\t{}\n",
+
 			Each.Category.Label(),
+
 			Each.ID,
+
 			Each.Bytes
 		);
 	}
@@ -64,6 +70,7 @@ pub fn Digest_Of(Entries:&[super::Model::Baseline_Entry]) -> String {
 
 /// Project measured entries into the typed ratchet baseline.
 pub fn Build(Entries:&[super::Model::Entry]) -> super::Model::Baseline {
+
 	let mut Rows:Vec<super::Model::Baseline_Entry> = Entries
 		.iter()
 		.filter(|Each| Each.Bytes > 0)
@@ -116,9 +123,11 @@ pub fn From_Rows(
 
 	Rows:&[(&str, &str, u64)],
 ) -> Result<super::Model::Baseline, String> {
+
 	if Schema != super::Contract::Baseline_Schema {
 		return Err(format!(
 			"baseline schema `{Schema}` is not `{}`",
+
 			super::Contract::Baseline_Schema
 		));
 	}
@@ -126,6 +135,7 @@ pub fn From_Rows(
 	if Domain != super::Contract::Domain {
 		return Err(format!(
 			"baseline domain `{Domain}` is not `{}`",
+
 			super::Contract::Domain
 		));
 	}
@@ -133,6 +143,7 @@ pub fn From_Rows(
 	if Version != super::Contract::Version {
 		return Err(format!(
 			"baseline version `{Version}` is not `{}`",
+
 			super::Contract::Version
 		));
 	}
@@ -141,6 +152,7 @@ pub fn From_Rows(
 
 	for &(Category_Label, ID, Bytes) in Rows {
 		let Some(Category) = super::Model::Category::Parse(Category_Label)
+
 		else {
 			return Err(format!(
 				"unknown size budget category `{Category_Label}` for `{ID}`"
@@ -150,6 +162,7 @@ pub fn From_Rows(
 		if Bytes == 0 {
 			return Err(format!(
 				"size budget baseline row `{}` `{ID}` has zero bytes; accept a positive measurement",
+
 				Category.Label()
 			));
 		}
@@ -169,7 +182,9 @@ pub fn From_Rows(
 		if !Seen.insert((Each.Category, Each.ID.as_str())) {
 			return Err(format!(
 				"duplicate size budget baseline row `{}` `{}`",
+
 				Each.Category.Label(),
+
 				Each.ID
 			));
 		}
@@ -195,6 +210,7 @@ pub fn From_Rows(
 	if Digest != Expected {
 		return Err(format!(
 			"baseline digest `{Digest}` does not match its rows (`{Expected}`); regenerate with `{}`",
+
 			super::Contract::Accept_Command
 		));
 	}
@@ -214,6 +230,7 @@ pub fn From_Rows(
 
 /// Read and validate the compiled baseline; `None` before first acceptance.
 pub fn Read(Root:&Path) -> Result<Option<super::Model::Baseline>, String> {
+
 	let At = Root.join(super::Contract::Baseline_Relative);
 
 	if !Projection::Present {
@@ -222,9 +239,13 @@ pub fn Read(Root:&Path) -> Result<Option<super::Model::Baseline>, String> {
 
 	let Baseline = From_Rows(
 		Projection::Schema,
+
 		Projection::Domain,
+
 		Projection::Version,
+
 		Projection::Digest,
+
 		Projection::Entries,
 	)
 	.map_err(|Why| format!("{}: {Why}", At.display()))?;
@@ -238,6 +259,7 @@ pub fn Write(
 
 	Current:&[super::Model::Entry],
 ) -> Result<super::Model::Baseline, String> {
+
 	let Baseline = Build(Current);
 
 	let Text = super::Render::Projection(&Baseline);

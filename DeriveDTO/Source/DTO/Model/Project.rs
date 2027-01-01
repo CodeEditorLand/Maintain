@@ -12,6 +12,7 @@
 /// The derived Common DTO project.
 #[derive(Debug, Clone)]
 pub struct ModelProject {
+
 	/// Families in manifest order.
 	pub Families:Vec<Family_Model>,
 
@@ -23,14 +24,19 @@ pub struct ModelProject {
 // Canonical DeriveDTOModelProject Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelProjectKind,
+
 	"DeriveDTOModelProject",
+
 	ModelProject,
+
 	Columns = ["Families", "Classification"]
 );
+
 /// Canonical Container row for one ModelProject.
 pub type ModelProjectContainer = Carrier::Row<ModelProjectKind>;
 
 impl ModelProject {
+
 	/// Wraps this ModelProject row as one canonical Container row.
 	pub fn As_Container(&self) -> ModelProjectContainer {
 		ModelProjectContainer::From_Body(String::from("DeriveDTOModelProject"), self.clone())

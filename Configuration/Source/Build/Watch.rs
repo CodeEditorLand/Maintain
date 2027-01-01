@@ -147,6 +147,7 @@ pub const Default_Capacity:usize = 4096;
 /// Whether `Path` is a generated or metadata output the loop never treats as
 /// an input.
 pub fn Skipped(Path:&str) -> bool {
+
 	let Normalized = Hosted::Path::Slash::Fn(Path);
 
 	let Trimmed = Normalized.trim_start_matches("./").trim_start_matches('/');
@@ -165,6 +166,7 @@ pub fn Skipped(Path:&str) -> bool {
 
 	if Trimmed == "Target/Knowledge.redb"
 		|| Trimmed.starts_with("Target/Knowledge.redb#")
+
 	{
 		return true;
 	}
@@ -189,6 +191,7 @@ pub fn Skipped(Path:&str) -> bool {
 /// Root-relative slash-normalized path of one changed path, or `None` when it
 /// is outside `Root`, not a normal relative path, too long or skipped.
 pub fn Normalize(Root:&Path, Path:&Path) -> Option<String> {
+
 	let Raw = Hosted::Path::Slash::Fn(&Path.to_string_lossy());
 
 	if Raw.is_empty() || Raw.len() > Maximum_Path_Length {
@@ -200,7 +203,9 @@ pub fn Normalize(Root:&Path, Path:&Path) -> Option<String> {
 	let Root_Trimmed = Root_Text.trim_end_matches('/');
 
 	let Absolute = Path.is_absolute()
+
 		|| Raw.starts_with('/')
+
 		|| (Raw.len() > 1 && Raw.as_bytes().get(1) == Some(&b':'));
 
 	let Relative = if Absolute {
@@ -265,6 +270,7 @@ pub fn Normalize(Root:&Path, Path:&Path) -> Option<String> {
 /// One deterministic, normalized batch of changed root-relative paths.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Batch {
+
 	/// Ascending root-relative slash-normalized changed paths.
 	pub Paths:Vec<String>,
 
@@ -276,6 +282,7 @@ pub struct Batch {
 }
 
 impl Batch {
+
 	/// Whether the batch contains no changed path.
 	pub fn Is_Empty(&self) -> bool { self.Paths.is_empty() }
 
@@ -321,6 +328,7 @@ impl Batch {
 /// One affected semantic stage with its checkpoint identity and reasons.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Stage_Work {
+
 	/// The affected stage in `Build::Pipeline` DAG order.
 	pub Stage:crate::Build::Pipeline::Stage,
 
@@ -334,6 +342,7 @@ pub struct Stage_Work {
 /// One deterministic change-driven incremental plan.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Plan {
+
 	/// Normalized changed paths the plan is based on.
 	pub Changed:Vec<String>,
 
@@ -389,6 +398,7 @@ pub struct Plan {
 }
 
 impl Plan {
+
 	/// Whether no changed path was supplied and nothing is impacted.
 	pub fn Is_Unchanged(&self) -> bool { self.Changed.is_empty() }
 
@@ -440,6 +450,7 @@ impl Plan {
 		self.Full_Fallback
 			|| matches!(
 				self.Verification.Mode,
+
 				crate::Validate::Select::Mode::Full
 					| crate::Validate::Select::Mode::Full_Fallback
 			)
@@ -544,17 +555,29 @@ impl Plan {
 
 		println!(
 			"WATCH  mode={} changed={} dropped={} owners={} fact-families={} producers={} artifacts={} stages={} shards={} validators={} gates={} tests={}",
+
 			Mode,
+
 			self.Changed.len(),
+
 			self.Dropped,
+
 			self.Owners.len(),
+
 			self.Fact_Families.len(),
+
 			self.Producers.len(),
+
 			self.Artifacts.len(),
+
 			self.Stages.len(),
+
 			self.Shards.len(),
+
 			self.Verification.Validators.len(),
+
 			self.Verification.Gates.len(),
+
 			self.Tests.Suites.len()
 		);
 
@@ -577,6 +600,7 @@ impl Plan {
 		for Edge in &self.Cross_Owner {
 			println!(
 				"WATCH  cross-owner {} -> {} via {}",
+
 				Edge.From, Edge.To, Edge.Via
 			);
 		}
@@ -584,6 +608,7 @@ impl Plan {
 		for Edge in &self.Cross_Shard {
 			println!(
 				"WATCH  cross-shard {} -> {} via {}",
+
 				Edge.From, Edge.To, Edge.Via
 			);
 		}
@@ -607,8 +632,11 @@ impl Plan {
 		for Each in &self.Stages {
 			println!(
 				"WATCH  stage {} [{}] :: {}",
+
 				Each.Stage.ID(),
+
 				Each.Key,
+
 				Each.Reasons.join("; ")
 			);
 		}
@@ -624,7 +652,9 @@ impl Plan {
 		for Each in &self.Verification.Validators {
 			println!(
 				"WATCH  validator {} :: {}",
+
 				Each.Name,
+
 				Each.Reasons.join("; ")
 			);
 		}
@@ -632,7 +662,9 @@ impl Plan {
 		for Each in &self.Verification.Gates {
 			println!(
 				"WATCH  gate {} :: {}",
+
 				Each.Name,
+
 				Each.Reasons.join("; ")
 			);
 		}
@@ -640,8 +672,11 @@ impl Plan {
 		for Each in &self.Tests.Suites {
 			println!(
 				"WATCH  test {} {} :: {}",
+
 				Each.Kind.Label(),
+
 				Each.Name,
+
 				Each.Reasons.join("; ")
 			);
 		}
@@ -655,6 +690,7 @@ impl Plan {
 /// Returns an error when the impact query, verification selection or test-impact
 /// selection cannot be built.
 pub fn Map(Root:&Path, Batch:&Batch) -> Result<Plan, String> {
+
 	let Impact = crate::Validate::Impact::Query(Root, &Batch.Paths)?;
 
 	let Verification = Impact.Plan.clone();
@@ -721,11 +757,14 @@ pub fn Map(Root:&Path, Batch:&Batch) -> Result<Plan, String> {
 			for Path in &Batch.Paths {
 				for Selector in
 					Each.Inputs().iter().chain(Each.Outputs().iter())
+
 				{
 					if crate::Ownership::Collect::Input_Matches(*Selector, Path)
+
 					{
 						Reasons.push(format!(
 							"changed file {Path} matches stage {} selector {Selector}",
+
 							Each.ID()
 						));
 					}
@@ -735,6 +774,7 @@ pub fn Map(Root:&Path, Batch:&Batch) -> Result<Plan, String> {
 			if Reasons.is_empty() {
 				Reasons.push(format!(
 					"Validate::Impact::Query selected stage {} from the changed files or graph closure",
+
 					Each.ID()
 				));
 			}
@@ -809,6 +849,7 @@ pub fn Map(Root:&Path, Batch:&Batch) -> Result<Plan, String> {
 /// Execution result of one change-driven watch cycle.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Report {
+
 	/// Whether the cycle was a dry run.
 	pub Dry_Run:bool,
 
@@ -847,6 +888,7 @@ pub struct Report {
 }
 
 impl Report {
+
 	/// Machine-readable projection of one cycle (`Land.WatchReport/1`):
 	/// schema tag, summary counters, nested pipeline report, selected
 	/// verification outcomes, test summary, additive top-level `impact` when
@@ -921,6 +963,7 @@ impl Report {
 		if let Some(Shard) = &self.Shard_Provenance {
 			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
 				"shard-provenance",
+
 				serde_json::json!({ "shard_provenance": Shard }),
 			) {
 				Out.push_str(&Line);
@@ -932,6 +975,7 @@ impl Report {
 		if let Some(Certificate) = &self.Certificate_Outcomes {
 			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
 				"certificate-outcomes",
+
 				serde_json::json!({ "certificate_outcomes": Certificate }),
 			) {
 				Out.push_str(&Line);
@@ -943,6 +987,7 @@ impl Report {
 		if let Some(Impact) = &self.Impact {
 			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
 				"impact",
+
 				serde_json::json!({ "impact": Impact.To_JSON() }),
 			) {
 				Out.push_str(&Line);
@@ -960,6 +1005,7 @@ impl Report {
 
 			if let Some(Line) =
 				crate::Performance::Metrics::JSONL_Line("watch-verification", Value)
+
 			{
 				Out.push_str(&Line);
 
@@ -975,13 +1021,21 @@ impl Report {
 	pub fn Print(&self, Quiet:bool) {
 		println!(
 			"WATCH  cycle passed={} dry-run={} stages={} verification={} tests={}/{} cached={} failed={}",
+
 			self.Passed,
+
 			self.Dry_Run,
+
 			self.Stages,
+
 			self.Verification.len(),
+
 			self.Tests.Passed,
+
 			self.Tests.Selected,
+
 			self.Tests.Cached,
+
 			self.Tests.Failed,
 		);
 
@@ -996,14 +1050,23 @@ impl Report {
 		if let Some(Impact) = &self.Impact {
 			println!(
 				"WATCH  impact mode={} owners={} fact-families={} producers={} artifacts={} stages={} shards={} cross-owner={} cross-shard={}",
+
 				Impact.Mode.Label(),
+
 				Impact.Owners.len(),
+
 				Impact.Fact_Families.len(),
+
 				Impact.Producers.len(),
+
 				Impact.Artifacts.len(),
+
 				Impact.Stages.len(),
+
 				Impact.Shards.len(),
+
 				Impact.Cross_Owner.len(),
+
 				Impact.Cross_Shard.len(),
 			);
 		}
@@ -1011,11 +1074,14 @@ impl Report {
 		for Each in &self.Verification {
 			println!(
 				"WATCH  verification {} {} :: {}",
+
 				match Each.Passed {
 					true => "pass",
 					false => "fail",
 				},
+
 				Each.Name,
+
 				Each.Detail
 			);
 		}
@@ -1027,9 +1093,13 @@ impl Report {
 		if let Some(Shard) = &self.Shard_Provenance {
 			println!(
 				"WATCH  shard-provenance roots={} shard_outcomes={} certificate_outcomes={} certificate_cache={}",
+
 				Shard["shards"].as_array().map(Vec::len).unwrap_or(0),
+
 				Shard["shard_outcomes"].as_array().map(Vec::len).unwrap_or(0),
+
 				Shard["certificate_outcomes"].as_array().map(Vec::len).unwrap_or(0),
+
 				Shard["certificate_cache"].is_null() == false,
 			);
 		}
@@ -1037,7 +1107,9 @@ impl Report {
 		if let Some(Certificate) = &self.Certificate_Outcomes {
 			println!(
 				"WATCH  certificate-outcomes rows={} collector={}",
+
 				Certificate["outcomes"].as_array().map(Vec::len).unwrap_or(0),
+
 				Certificate["collector"].is_null() == false,
 			);
 		}
@@ -1054,6 +1126,7 @@ pub fn Scenario_Outcomes(
 
 	Bypass_Cache:bool,
 ) -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
+
 	let Overrides = bbtree::unsync::BBTreeMap::new();
 
 	Scenarios
@@ -1061,9 +1134,13 @@ pub fn Scenario_Outcomes(
 		.map(|ID| {
 			let Outcome = ::Scenario::Runner::Run_With_Mode(
 				Root,
+
 				ID,
+
 				false,
+
 				&Overrides,
+
 				Bypass_Cache,
 			);
 
@@ -1073,8 +1150,11 @@ pub fn Scenario_Outcomes(
 
 					::Scenario::Report::Verdict::Fail => Err(format!(
 						"scenario {ID} failed: {} failed, {} errored of {} steps",
+
 						Each.Report.Summary.Failed,
+
 						Each.Report.Summary.Errored,
+
 						Each.Report.Summary.Total,
 					)),
 				},
@@ -1093,6 +1173,7 @@ pub fn Scenario_Outcomes(
 /// verification entries evicted; unrelated changes leave every cache entry
 /// intact and non-package namespaces are never touched).
 pub fn Invalidate_Changed(Root:&Path, Changed:&[String]) -> usize {
+
 	let _ = crate::Validate::Impact::Cross::Invalidate_Scan_Cache(Root, Changed);
 
 	let _ = crate::Build::Package::Cache::Invalidate_Cross_Owner(Root, Changed);
@@ -1107,9 +1188,12 @@ pub fn Invalidate_Changed(Root:&Path, Changed:&[String]) -> usize {
 /// Validate::Prune_Ledger (`Generic_Prune_Excluded_Namespaces`); Gate-owned and
 /// Validate-owned namespaces are pruned once inside their own passes.
 pub fn Prune_Verification_Cache(Root:&Path) -> crate::Test::Cache::Prune_Report {
+
 	crate::Test::Cache::Prune_Maintenance_Except(
 		Root,
+
 		crate::Validate::Incremental::Generic_Prune_Excluded_Namespaces,
+
 		crate::Test::Cache::Maximum_Entries,
 	)
 }
@@ -1120,6 +1204,7 @@ pub fn Prune_Verification_Cache(Root:&Path) -> crate::Test::Cache::Prune_Report 
 /// outcomes or package cache entries; scan cache invalidation still runs for
 /// cache-bypassing plans so later cached cycles see fresh scans.
 pub fn Invalidate_Plan(Root:&Path, Plan:&Plan, DryRun:bool) -> usize {
+
 	if DryRun || Plan.Is_Unchanged() {
 		return 0;
 	}
@@ -1145,6 +1230,7 @@ pub fn Prune_Plan(
 
 	DryRun:bool,
 ) -> Option<crate::Test::Cache::Prune_Report> {
+
 	if DryRun || Plan.Is_Unchanged() || Plan.Bypasses_Cache() {
 		return None;
 	}
@@ -1159,6 +1245,7 @@ pub fn Prune_Plan(
 /// Returns an error when the single-builder lock is held by another live
 /// build, when an affected stage fails, or when a selected test suite fails.
 pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
+
 	let Bypass = Plan.Bypasses_Cache();
 
 	// Each changed non-dry cycle owns its prune snapshots: clear the previous
@@ -1176,8 +1263,11 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 
 	let Outcome = Run_With(
 		Root,
+
 		Plan,
+
 		DryRun,
+
 		|Stages| match Bypass {
 			true => {
 				crate::Build::Pipeline::Run_Stages_Full_Deferred(Root, Stages)
@@ -1188,6 +1278,7 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 				crate::Build::Pipeline::Run_Stages_Deferred(Root, Stages).map(Some)
 			},
 		},
+
 		|Selection| {
 			let mut Outcomes =
 				crate::Gate::Incremental::Run_With_Plan(Root, Selection, true);
@@ -1202,6 +1293,7 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 
 			Outcomes
 		},
+
 		|Tests| {
 			let _Deferred = crate::Test::Cache::Defer_Maintenance_Scope::Enter();
 
@@ -1268,10 +1360,15 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 
 		if let Err(Why) = crate::Test::Impact::Emit_Metrics(
 			Root,
+
 			Some(Selection),
+
 			&Plan.Tests,
+
 			&Report_Summary,
+
 			Bypass,
+
 			Some(crate::Test::Shard::Workers()),
 		) {
 			println!("  metrics\tunavailable\t{Why}");
@@ -1306,13 +1403,17 @@ where
 	Stage_Run: FnOnce(
 		&[crate::Build::Pipeline::Stage],
 	)
+
 		-> Result<Option<crate::Build::Pipeline::Report>, String>,
+
 	Verification_Run: FnOnce(
 		&crate::Validate::Select::Plan,
 	) -> Vec<crate::Gate::Outcome::GateOutcomeRow>,
+
 	Test_Run: FnOnce(
 		&crate::Test::Impact::Plan,
 	) -> Result<crate::Test::Impact::Summary, String>, {
+
 	if DryRun {
 		return Ok(Report {
 			Dry_Run:true,
@@ -1385,7 +1486,9 @@ where
 	};
 
 	let Verification = if Plan.Verification.Validators.is_empty()
+
 		&& Plan.Verification.Gates.is_empty()
+
 		&& Plan.Verification.Mode == crate::Validate::Select::Mode::Unchanged
 	{
 		Vec::new()
@@ -1445,6 +1548,7 @@ where
 /// What one `Loop::Pump` did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Pump_Outcome {
+
 	/// Nothing aged yet; re-arm from `Loop::Arm_After`.
 	Pending,
 
@@ -1466,6 +1570,7 @@ pub enum Pump_Outcome {
 
 /// One debounced watch scope wired to the change-driven incremental loop.
 pub struct Loop {
+
 	Root:PathBuf,
 
 	Watch:Hosted::Watch::Session,
@@ -1474,10 +1579,13 @@ pub struct Loop {
 }
 
 impl Loop {
+
 	/// Opens a watch loop over the shared system clock.
 	pub fn New(
 		Root:&Path,
+
 		Options:Hosted::Debounce::Options,
+
 		DryRun:bool,
 	) -> Self {
 		Self {
@@ -1512,6 +1620,7 @@ impl Loop {
 	pub fn Default_Options() -> Hosted::Debounce::Options {
 		Hosted::Debounce::Options::New(
 			Duration::from_millis(Default_Delay_Millis),
+
 			Default_Capacity,
 		)
 	}

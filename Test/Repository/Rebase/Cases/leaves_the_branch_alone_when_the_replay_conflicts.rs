@@ -4,6 +4,7 @@
 /// repository clean.
 #[test]
 fn Leaves_The_Branch_Alone_When_The_Replay_Conflicts() {
+
 	let At = crate::Support::Scratch::Fn("rebase-conflict");
 
 	let Handle = crate::Support::Opened::Fn(&At);
@@ -20,9 +21,13 @@ fn Leaves_The_Branch_Alone_When_The_Replay_Conflicts() {
 
 	crate::Support::Commit::Fn(
 		&At,
+
 		&Handle,
+
 		"A.txt",
+
 		"theirs\n",
+
 		"their change",
 	);
 
@@ -30,12 +35,15 @@ fn Leaves_The_Branch_Alone_When_The_Replay_Conflicts() {
 
 	assert_eq!(
 		crate::Support::Tip::Fn(&Handle, "Integration"),
+
 		Patch,
+
 		"a conflict writes nothing and leaves the branch where it was"
 	);
 
 	assert!(
 		matches!(Handle.state(), git2::RepositoryState::Clean),
+
 		"no rebase state is left behind"
 	);
 

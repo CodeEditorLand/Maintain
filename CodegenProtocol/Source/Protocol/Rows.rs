@@ -31,6 +31,7 @@
 /// The derived ExtHostRPC row set and its digests.
 #[derive(Clone)]
 pub struct ProtocolRows {
+
 	/// The `ExtHostRPC/<Shape>` handler rows, sorted by `Surface`.
 	pub Handlers:Vec<HandlerRow>,
 
@@ -50,6 +51,7 @@ pub struct ProtocolRows {
 /// The four deterministic table digests.
 #[derive(Clone)]
 pub struct Digests {
+
 	/// Digest over the handler rows.
 	pub Handler:String,
 
@@ -75,6 +77,7 @@ pub fn Derive(
 
 	Authored:&Policy::ProtocolPolicy,
 ) -> Result<ProtocolRows, String> {
+
 	Validate_Policy(Authored)?;
 
 	let mut Upstream_Shapes:BBTreeSet<String> = BBTreeSet::new();
@@ -152,6 +155,7 @@ pub fn Derive(
 		if !Handler_Surfaces.contains(Each.Surface) {
 			return Err(format!(
 				"ProtocolPolicy.ProviderOverrides: surface `{}` is not a derived ExtHostRPC handler",
+
 				Each.Surface
 			));
 		}
@@ -170,6 +174,7 @@ pub fn Derive(
 			.Shapes
 			.iter()
 			.any(|Each| Each.Name.as_str() == Shape.as_str())
+
 		{
 			Facts
 				.Effective_Shape_Methods(Shape)
@@ -234,7 +239,9 @@ pub fn Derive(
 
 	for Handler in &Handlers {
 		if !Handler.Shape.starts_with("MainThread")
+
 			|| Dispatched.contains(&Handler.Shape)
+
 		{
 			continue;
 		}
@@ -270,10 +277,14 @@ pub fn Derive(
 }
 
 fn Validate_Policy(Authored:&Policy::ProtocolPolicy) -> Result<(), String> {
+
 	for (Name, Value) in [
 		("DefaultProvider", Authored.DefaultProvider),
+
 		("DefaultMatch", Authored.DefaultMatch),
+
 		("DefaultState", Authored.DefaultState),
+
 		("TilePrefix", Authored.TilePrefix),
 	] {
 		if Value.is_empty() {
@@ -284,6 +295,7 @@ fn Validate_Policy(Authored:&Policy::ProtocolPolicy) -> Result<(), String> {
 	if !Is_Provider(Authored.DefaultProvider) {
 		return Err(format!(
 			"ProtocolPolicy.DefaultProvider: invalid provider `{}`",
+
 			Authored.DefaultProvider
 		));
 	}
@@ -294,6 +306,7 @@ fn Validate_Policy(Authored:&Policy::ProtocolPolicy) -> Result<(), String> {
 		if !Seen.insert(Each.Surface) {
 			return Err(format!(
 				"ProtocolPolicy.ProviderOverrides: duplicate surface `{}`",
+
 				Each.Surface
 			));
 		}
@@ -301,6 +314,7 @@ fn Validate_Policy(Authored:&Policy::ProtocolPolicy) -> Result<(), String> {
 		if !Is_Provider(Each.Provider) {
 			return Err(format!(
 				"ProtocolPolicy.ProviderOverrides.{}: invalid provider `{}`",
+
 				Each.Surface, Each.Provider
 			));
 		}
@@ -320,26 +334,36 @@ fn Validate_Policy(Authored:&Policy::ProtocolPolicy) -> Result<(), String> {
 }
 
 fn Is_Provider(Value:&str) -> bool {
+
 	matches!(Value, "Native" | "Relay" | "Discard" | "Passthrough")
 }
 
 fn Digest_Lines(Lines:Vec<String>) -> String {
+
 	Hosted::Digest::Bytes::Fn(Lines.join("\n").as_bytes())
 }
 
 /// Deterministic SHA-256 hex digest over the handler rows.
 pub fn Digest_Handlers(Rows:&[HandlerRow]) -> String {
+
 	Digest_Lines(
 		Rows.iter()
 			.map(|Row| {
 				format!(
 					"{}|{}|{}|{}|{}|{}|{}",
+
 					Row.Surface,
+
 					Row.Shape,
+
 					Row.Side,
+
 					Row.Tile,
+
 					Row.Match,
+
 					Row.Provider,
+
 					Row.State
 				)
 			})
@@ -349,11 +373,13 @@ pub fn Digest_Handlers(Rows:&[HandlerRow]) -> String {
 
 /// Deterministic SHA-256 hex digest over the method rows.
 pub fn Digest_Methods(Rows:&[MethodRow]) -> String {
+
 	Digest_Lines(
 		Rows.iter()
 			.map(|Row| {
 				format!(
 					"{}|{}|{}|{}",
+
 					Row.Surface, Row.Shape, Row.Method, Row.Side
 				)
 			})
@@ -363,6 +389,7 @@ pub fn Digest_Methods(Rows:&[MethodRow]) -> String {
 
 /// Deterministic SHA-256 hex digest over the dispatch rows.
 pub fn Digest_Dispatch(Rows:&[DispatchRow]) -> String {
+
 	Digest_Lines(
 		Rows.iter()
 			.map(|Row| format!("{}|{}|{}", Row.Surface, Row.Shape, Row.Method))
@@ -372,6 +399,7 @@ pub fn Digest_Dispatch(Rows:&[DispatchRow]) -> String {
 
 /// Deterministic SHA-256 hex digest over the gap rows.
 pub fn Digest_Gaps(Rows:&[GapRow]) -> String {
+
 	Digest_Lines(
 		Rows.iter()
 			.map(|Row| format!("{}|{}|{}", Row.Surface, Row.Shape, Row.Reason))
@@ -383,14 +411,19 @@ pub fn Digest_Gaps(Rows:&[GapRow]) -> String {
 // Canonical CodegenProtocolProtocolRows Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProtocolRowsKind,
+
 	"CodegenProtocolProtocolRows",
+
 	ProtocolRows,
+
 	Columns = ["Handlers", "Methods", "Dispatch", "Gaps", "Digests"]
 );
+
 /// Canonical Container row for one ProtocolRows.
 pub type ProtocolRowsContainer = Carrier::Row<ProtocolRowsKind>;
 
 impl ProtocolRows {
+
 	/// Wraps this ProtocolRows row as one canonical Container row.
 	pub fn As_Container(&self) -> ProtocolRowsContainer {
 		ProtocolRowsContainer::From_Body(String::from("CodegenProtocolProtocolRows"), self.clone())
@@ -399,6 +432,7 @@ impl ProtocolRows {
 
 /// Validates one Digests row: Method is required.
 pub fn Validate_Digests(Body:&Digests) -> Result<(), String> {
+
 	if Body.Method.trim().is_empty() {
 		return Err(String::from("CodegenProtocolDigests: Method is required"));
 	}
@@ -409,15 +443,21 @@ pub fn Validate_Digests(Body:&Digests) -> Result<(), String> {
 // Canonical CodegenProtocolDigests Container kind (`Body = Digests`).
 Carrier::Define_Container_Kind!(
 	DigestsKind,
+
 	"CodegenProtocolDigests",
+
 	Digests,
+
 	Columns = ["Handler", "Method", "Dispatch", "Gap"],
+
 	Validate = Validate_Digests
 );
+
 /// Canonical Container row for one Digests.
 pub type DigestsContainer = Carrier::Row<DigestsKind>;
 
 impl Digests {
+
 	/// Wraps this Digests row as one canonical Container row.
 	pub fn As_Container(&self) -> DigestsContainer {
 		DigestsContainer::From_Body(format!("CodegenProtocolDigests:{}", self.Method), self.clone())

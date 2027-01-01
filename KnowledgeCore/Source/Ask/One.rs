@@ -27,6 +27,7 @@ pub fn One(
 
 	Kind:&str,
 ) -> Result<Record::Artefact::RecordArtefact, String> {
+
 	Store::Runtime::Ask::One::Fn(Store, Element, Kind)?
 		.as_ref()
 		.map(Row::Fn)

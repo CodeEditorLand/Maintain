@@ -2,6 +2,7 @@
 
 #[test]
 fn UsizeConstReadsSpacedAndTightDeclarations() {
+
 	let Text = "pub const ENTRY_COUNT: usize = 2121usize;\n\npub const OTHER:usize = 3usize;\n";
 
 	assert_eq!(UsizeConst(Text, "ENTRY_COUNT"), 2121);
@@ -13,6 +14,7 @@ fn UsizeConstReadsSpacedAndTightDeclarations() {
 
 #[test]
 fn ArmLiteralsSkipsCommentsAndKeepsMultiLineArms() {
+
 	let Expected:BBTreeSet<String> =
 		["A", "B", "C"].into_iter().map(String::from).collect();
 
@@ -20,17 +22,23 @@ fn ArmLiteralsSkipsCommentsAndKeepsMultiLineArms() {
 		ArmLiterals(
 			"// \"Commented\" => nope\n/* \"Blocked\" | nope */\n\"A\" |\n\"B\" => 1,\n\"C\" => 2,\n"
 		),
+
 		Expected
 	);
 }
 
 #[test]
 fn RootsDropSubmoduleLeaves() {
+
 	let All:Vec<String> = [
 		"VSCodeAPI/commands/executeCommand",
+
 		"VSCodeAPI/commands/executeCommand/Contract",
+
 		"VSCodeAPI/commands/executeCommand/Contract/EVIDENCE",
+
 		"VSCodeAPI/env/appHost",
+
 		"VSCodeAPI/env/appHost/Effect",
 	]
 	.into_iter()
@@ -48,6 +56,7 @@ fn RootsDropSubmoduleLeaves() {
 
 #[test]
 fn DeclaredInputListHasUniqueIDsAndRefusesUndeclaredReads() {
+
 	let Declared = Declared::All();
 
 	let mut IDs:BBTreeSet<&str> = BBTreeSet::new();
@@ -66,12 +75,14 @@ fn DeclaredInputListHasUniqueIDsAndRefusesUndeclaredReads() {
 
 	assert_eq!(
 		Declared::Path("Rest.Commands").expect("commands key"),
+
 		"Element/Rest/Generated/Fact/commands.json"
 	);
 }
 
 #[test]
 fn DeclaredInputDigestChangesWithFileFactAndInFlight() {
+
 	let Temp = Temp("inputs");
 
 	let Root = &Temp.Root;
@@ -86,6 +97,7 @@ fn DeclaredInputDigestChangesWithFileFactAndInFlight() {
 
 	assert_eq!(
 		Base,
+
 		Declared::Input_Digest(Root, &[]).expect("repeated input digest")
 	);
 
@@ -157,6 +169,7 @@ fn DeclaredInputDigestChangesWithFileFactAndInFlight() {
 
 #[test]
 fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
+
 	let Temp = Temp("stage");
 
 	let Root = &Temp.Root;
@@ -171,7 +184,9 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	Store::Derived::Replace::Fn(
 		&Store_Path,
+
 		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
+
 		&Rows,
 	)
 	.expect("seed implementation output");
@@ -180,6 +195,7 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
 		Root,
+
 		&[Declared::Output],
 	);
 
@@ -198,8 +214,11 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		Declared::Stage,
+
 		&Identity,
+
 		&Digest,
+
 		Outputs,
 	);
 
@@ -236,7 +255,9 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	let Cold_Decision = Hosted::Stage::Cache::Probe(
 		&Hosted::Stage::Cache::Manager_Of(&Cold.Root),
+
 		&Cold_Identity,
+
 		|Outputs| {
 			::Generator::Provenance::Digest::Declared_Outputs_Current(
 				&Cold.Root, Outputs,
@@ -279,6 +300,7 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	assert_eq!(
 		Changed_Decision.Why(),
+
 		Hosted::Stage::Why_Rebuilt::Input_Changed
 	);
 
@@ -290,6 +312,7 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	assert_eq!(
 		Declared::Input_Digest(Root, &[]).expect("restored digest"),
+
 		Identity.Input_Digest
 	);
 
@@ -297,7 +320,9 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	Store::Derived::Replace::Fn(
 		&Store_Path,
+
 		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
+
 		&Other_Rows,
 	)
 	.expect("change implementation output");
@@ -311,11 +336,13 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	assert_eq!(
 		Changed_Output_Decision.Cache(),
+
 		Hosted::Stage::Cache_Status::Miss
 	);
 
 	assert_eq!(
 		Changed_Output_Decision.Why(),
+
 		Hosted::Stage::Why_Rebuilt::Output_Changed
 	);
 
@@ -336,13 +363,16 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	assert_eq!(
 		Missing_Decision.Why(),
+
 		Hosted::Stage::Why_Rebuilt::Output_Missing
 	);
 }
 
 #[test]
 fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
+
 {
+
 	let Temp = Temp("partial-outputs");
 
 	let Root = &Temp.Root;
@@ -354,6 +384,7 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 	// digest instead of being omitted from the marker.
 	let Missing = ::Generator::Provenance::Digest::Declared_Outputs(
 		Root,
+
 		&[Declared::Output],
 	);
 
@@ -367,12 +398,14 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 		::Generator::Provenance::Digest::Declared_Outputs_Current(
 			Root, &Missing
 		),
+
 		Hosted::Stage::Cache::Output_State::Missing
 	);
 
 	// An empty recorded output list never proves a current output.
 	assert_eq!(
 		::Generator::Provenance::Digest::Declared_Outputs_Current(Root, &[]),
+
 		Hosted::Stage::Cache::Output_State::Missing
 	);
 
@@ -383,13 +416,16 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 
 	Store::Derived::Replace::Fn(
 		&Store_Path,
+
 		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
+
 		&[Implementation_Row("Meta/Schema")],
 	)
 	.expect("seed implementation output");
 
 	let Present = ::Generator::Provenance::Digest::Declared_Outputs(
 		Root,
+
 		&[Declared::Output],
 	);
 
@@ -403,8 +439,11 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		Declared::Stage,
+
 		&Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Present),
+
 		Present,
 	);
 
@@ -431,6 +470,7 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 	// output still misses.
 	let Partial = ::Generator::Provenance::Digest::Declared_Outputs(
 		Root,
+
 		&[Declared::Output],
 	);
 
@@ -440,15 +480,21 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 
 	let Partial_Marker = Hosted::Stage::Cache::Marker::New(
 		Declared::Stage,
+
 		&Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Partial),
+
 		Partial,
 	);
 
 	assert!(Hosted::Stage::Cache::Record(
 		&Manager,
+
 		Root,
+
 		&Identity,
+
 		&Partial_Marker
 	));
 
@@ -463,27 +509,35 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 
 	assert_eq!(
 		Partial_Decision.Why(),
+
 		Hosted::Stage::Why_Rebuilt::Output_Missing
 	);
 
 	// Record refuses an empty output list.
 	let Empty_Marker = Hosted::Stage::Cache::Marker::New(
 		Declared::Stage,
+
 		&Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&[]),
+
 		Vec::new(),
 	);
 
 	assert!(!Hosted::Stage::Cache::Record(
 		&Manager,
+
 		Root,
+
 		&Identity,
+
 		&Empty_Marker
 	));
 }
 
 #[test]
 fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
+
 	let Temp = Temp("negative-markers");
 
 	let Root = &Temp.Root;
@@ -509,6 +563,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 			)
 		})
 		.Why(),
+
 		Hosted::Stage::Why_Rebuilt::Cold
 	);
 
@@ -533,8 +588,11 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 
 	let Poison = Hosted::Stage::Cache::Marker::New(
 		Declared::Stage,
+
 		&Other,
+
 		&Marker.Output_Digest,
+
 		Marker.Outputs.clone(),
 	);
 
@@ -547,6 +605,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 			)
 		})
 		.Why(),
+
 		Hosted::Stage::Why_Rebuilt::Unknown
 	);
 
@@ -568,8 +627,11 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 	// An empty output marker written directly never hits.
 	let Empty = Hosted::Stage::Cache::Marker::New(
 		Declared::Stage,
+
 		&Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&[]),
+
 		Vec::new(),
 	);
 
@@ -582,6 +644,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 			)
 		})
 		.Why(),
+
 		Hosted::Stage::Why_Rebuilt::Output_Missing
 	);
 
@@ -602,6 +665,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 			)
 		})
 		.Why(),
+
 		Hosted::Stage::Why_Rebuilt::Generator_Changed
 	);
 
@@ -609,6 +673,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 	// losing the published entry leaves only the temp and misses.
 	let Temp_Entry = Entry.parent().expect("entry parent").join(format!(
 		"{}interrupted.tmp",
+
 		Hosted::Cache::Manager::Temp_Prefix
 	));
 
@@ -632,6 +697,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 			)
 		})
 		.Why(),
+
 		Hosted::Stage::Why_Rebuilt::Output_Missing
 	);
 
@@ -640,6 +706,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 
 #[test]
 fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
+
 	let Temp = Temp("shared");
 
 	let Workspace = Temp.Root.join("Workspace");
@@ -675,7 +742,9 @@ fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
 
 	Store::Derived::Replace::Fn(
 		&First_Store,
+
 		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
+
 		&Rows,
 	)
 	.expect("seed first section");
@@ -690,6 +759,7 @@ fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
 
 	let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
 		&First,
+
 		&[Declared::Output],
 	);
 
@@ -697,8 +767,11 @@ fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		Declared::Stage,
+
 		&First_Identity,
+
 		&Digest,
+
 		Outputs,
 	);
 
@@ -710,9 +783,13 @@ fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
 
 	assert!(Hosted::Stage::Cache::Record_With(
 		&Manager,
+
 		&First,
+
 		&First_Identity,
+
 		&Marker,
+
 		|Output| {
 			::Generator::Provenance::Digest::Read_Stage_Section(&First, Output)
 		},
@@ -728,22 +805,27 @@ fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
 	// restores the recorded section object, then reports the hit.
 	assert_eq!(
 		super::Rows::Publish(&Second, &[]).expect("restored publish"),
+
 		0
 	);
 
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Second_Store,
+
 			Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 		)
 		.expect("restored rows"),
+
 		Rows
 	);
 
 	// Clearing the section again restores from the verified object.
 	Store::Derived::Replace::Fn(
 		&Second_Store,
+
 		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
+
 		&[],
 	)
 	.expect("clear section");
@@ -753,9 +835,11 @@ fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Second_Store,
+
 			Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 		)
 		.expect("restored rows again"),
+
 		Rows
 	);
 
@@ -764,13 +848,16 @@ fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
 	std::fs::write(
 		Hosted::Stage::Cache::Object_Path(&Manager, &Digest)
 			.expect("section object path"),
+
 		b"poisoned",
 	)
 	.expect("corrupt section object");
 
 	Store::Derived::Replace::Fn(
 		&Second_Store,
+
 		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
+
 		&[],
 	)
 	.expect("clear section again");
@@ -781,6 +868,7 @@ fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
 fn Seed_Implementation_Hit(
 	Root:&std::path::Path,
 ) -> (Hosted::Stage::Cache::Identity, Hosted::Stage::Cache::Marker, PathBuf) {
+
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -789,7 +877,9 @@ fn Seed_Implementation_Hit(
 
 	Store::Derived::Replace::Fn(
 		&Store_Path,
+
 		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
+
 		&[Implementation_Row("Meta/Schema")],
 	)
 	.expect("seed implementation output");
@@ -798,13 +888,17 @@ fn Seed_Implementation_Hit(
 
 	let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
 		Root,
+
 		&[Declared::Output],
 	);
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		Declared::Stage,
+
 		&Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Outputs),
+
 		Outputs,
 	);
 
@@ -816,6 +910,7 @@ fn Seed_Implementation_Hit(
 }
 
 fn Implementation_Row(Key:&str) -> Store::Derived::Row::DerivedRowType {
+
 	Store::Derived::Row::DerivedRowType {
 		Kind:Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 
@@ -836,10 +931,12 @@ fn Implementation_Row(Key:&str) -> Store::Derived::Row::DerivedRowType {
 }
 
 fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
+
 	static NEXT:AtomicUsize = AtomicUsize::new(0);
 
 	let Temp = TestSupport::Scratch::Temp::Fn(
 		"land-implementation",
+
 		&format!("{Label}-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
 	);
 

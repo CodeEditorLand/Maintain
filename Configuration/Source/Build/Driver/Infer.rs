@@ -45,6 +45,7 @@
 /// the plan cannot be derived, the fold refuses, or a store write, settle,
 /// receipt, reduction or key refresh fails.
 pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
+
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	let Knowledge = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -68,15 +69,20 @@ pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::ErrorResultType<(
 	if DryRun {
 		println!(
 			"infer plan {}",
+
 			Store::Workflow::Procedure::Plan_Digest::Fn(&Plan)
 		);
 
 		for (Index, Step) in Plan.iter().enumerate() {
 			println!(
 				"infer step {}/{} {} digest={}",
+
 				Index + 1,
+
 				Plan.len(),
+
 				Step.ID,
+
 				&Step.Digest[..12]
 			);
 		}
@@ -102,9 +108,13 @@ pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::ErrorResultType<(
 
 	crate::Build::Driver::Procedure::Finish::Fn(
 		&Knowledge,
+
 		&Steps,
+
 		Outcome,
+
 		Knowledge.is_file(),
+
 		&crate::Build::Driver::Procedure::Settle::ProcedureSettle {
 			Name:"infer",
 
@@ -145,4 +155,5 @@ use crate::Build::Driver::{
 		Outcome::ProcedureOutcomeRow as Outcome,
 	},
 };
+
 use self::Fn as CLI;

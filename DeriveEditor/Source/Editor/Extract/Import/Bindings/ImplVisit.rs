@@ -11,6 +11,7 @@
 //!   owns the shared contract.
 
 impl crate::Editor::Parse::Visit::ParseVisit<Vec<Binding>> for ImportBindings {
+
 	fn Fn(
 		&self,
 

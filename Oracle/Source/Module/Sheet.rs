@@ -12,6 +12,7 @@ pub mod Record;
 
 /// The text, its identity, and the offsets evidence is measured in.
 pub struct ModuleSheet<'a> {
+
 	pub Text:&'a str,
 
 	pub Path:&'a str,

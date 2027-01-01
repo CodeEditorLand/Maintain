@@ -9,6 +9,7 @@
 //! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 
 impl KnowledgeDatabase {
+
 	/// Create a database at this path.
 	///
 	/// # Errors

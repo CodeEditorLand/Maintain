@@ -3,9 +3,12 @@
 /// A database that cannot state its schema or scope is not a Plan.
 #[test]
 fn Reader_Refuses_A_Database_Without_Metadata() {
+
 	let Root:PathBuf = TestSupport::Scratch::File::Fn(
 		"Maintain-Knowledge-Reader",
+
 		"store",
+
 		"redb",
 	);
 

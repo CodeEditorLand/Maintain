@@ -55,6 +55,7 @@ pub fn Fn(
 
 	Scope:Option<Kind::ManifestKindEnum>,
 ) -> Vec<::Manifest::ManifestManifest> {
+
 	let mut Out:Vec<::Manifest::ManifestManifest> = Vec::new();
 
 	for Target in Targets {

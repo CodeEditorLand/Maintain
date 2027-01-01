@@ -22,6 +22,7 @@
 /// `Derived` adds the dispatcher-derived pins and `Join` treats an ARRT module
 /// that is neither pinned nor resolvable as a derived helper leaf.
 pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
+
 	let mut Map:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let mut Clashes:BBTreeSet<String> = BBTreeSet::new();
@@ -62,6 +63,7 @@ pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
 								if let syn::Lit::Str(Value) = &Literal.lit {
 									Add(
 										&Constant.ident.to_string(),
+
 										&Value.value(),
 									);
 								}
@@ -75,6 +77,7 @@ pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
 
 	if let Ok(Events) =
 		::DeriveChannel::Channel::Extract::Fn::Fn(Channel, "Channel.rs", "DefineChannels")
+
 	{
 		for Event in Events {
 			Add(&Event.Variant, &Event.Wire);
@@ -101,6 +104,7 @@ pub fn Derived(
 
 	Handler_Root:&Path,
 ) -> Result<Wires, String> {
+
 	let mut Table = Fn(Vocabulary, Channel);
 
 	let mut Modules:Vec<String> = Vec::new();
@@ -122,6 +126,7 @@ pub fn Derived(
 
 /// Collect the `::`-joined module path of every `.rs` file under `Directory`.
 fn Walk(Directory:&Path, Root:&Path, Out:&mut Vec<String>) {
+
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return;
 	};

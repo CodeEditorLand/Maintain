@@ -20,6 +20,7 @@
 ///
 /// Returns `Enum::Git` when libgit2 cannot open `Target.Path`.
 pub fn Fn(Target:&crate::RepositoryRepository) -> ErrorResultType<git2::Repository> {
+
 	git2::Repository::open(&Target.Path).map_err(|Cause| {
 		RuntimeErrorEnum::Git(format!("open {}: {}", Target.Path.display(), Cause))
 	})

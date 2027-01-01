@@ -13,8 +13,10 @@
 /// Whether `Key` belongs to the build or run environment: a workbench flag or
 /// a member of any extra key set.
 pub fn Fn(Key:&str, Sets:&[&[&str]]) -> bool {
+
 	if ::RunWorkbench::Names::Const
 		.contains(&Key)
+
 	{
 		return true;
 	}

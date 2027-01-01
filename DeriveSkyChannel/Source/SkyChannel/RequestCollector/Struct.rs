@@ -8,6 +8,7 @@
 /// The one selection pass over a parsed Rust module for
 /// `SendUserInterfaceRequest` call sites.
 pub(in crate::SkyChannel) struct SkyChannelRequestCollector<'a> {
+
 	/// The repository-relative file the call sites were read from.
 	pub(in crate::SkyChannel) File:String,
 

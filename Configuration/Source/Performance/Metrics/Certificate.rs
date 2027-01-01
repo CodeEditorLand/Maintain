@@ -27,6 +27,7 @@
 /// One certificate path's outcome cache event counts.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Certificate_Row {
+
 	/// Certificate path (Land-root relative).
 	pub Name:String,
 
@@ -46,6 +47,7 @@ pub struct Certificate_Row {
 /// Certificate outcome cache event counts across one process.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Row {
+
 	/// Total cached passes replayed.
 	pub Hits:u64,
 
@@ -63,6 +65,7 @@ pub struct Row {
 }
 
 impl Row {
+
 	/// Whether no certificate outcome event has been recorded.
 	pub fn Is_Empty(&self) -> bool {
 		self.Hits == 0
@@ -76,6 +79,7 @@ impl Row {
 /// One certificate outcome cache event.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Event {
+
 	/// A cached passing outcome was replayed.
 	Hit,
 
@@ -92,10 +96,12 @@ pub enum Event {
 /// Pure accumulator for certificate outcome cache events.
 #[derive(Clone, Debug, Default)]
 pub struct Collector {
+
 	Row:Row,
 }
 
 impl Collector {
+
 	/// Record one certificate outcome cache event for `Name`.
 	pub fn Record(&mut self, Name:&str, Event:Event) {
 		match Event {
@@ -164,6 +170,7 @@ impl Collector {
 }
 
 fn Shared() -> &'static std::sync::Mutex<Collector> {
+
 	static SHARED:std::sync::OnceLock<std::sync::Mutex<Collector>> =
 		std::sync::OnceLock::new();
 
@@ -171,6 +178,7 @@ fn Shared() -> &'static std::sync::Mutex<Collector> {
 }
 
 fn Lock() -> std::sync::MutexGuard<'static, Collector> {
+
 	Shared().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner())
 }
 
@@ -213,6 +221,7 @@ mod Test {
 
 		assert_eq!(
 			Row.Certificates.iter().map(|Each| Each.Name.as_str()).collect::<Vec<_>>(),
+
 			vec!["Cert.A.json", "Cert.B.json"]
 		);
 

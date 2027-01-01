@@ -2,6 +2,7 @@
 
 #[test]
 fn Write_Effect_Dry_Run_Compares_Without_Writing() {
+
 	let Scratch = Scratch::New("dry-write");
 
 	let At = Scratch.At("Out.json");
@@ -10,6 +11,7 @@ fn Write_Effect_Dry_Run_Compares_Without_Writing() {
 
 	assert!(
 		Emit::Apply::Fn(&Effect, true, None).expect("dry").Changed,
+
 		"the missing file differs"
 	);
 
@@ -19,6 +21,7 @@ fn Write_Effect_Dry_Run_Compares_Without_Writing() {
 
 	assert!(
 		!Emit::Apply::Fn(&Effect, true, None).expect("dry again").Changed,
+
 		"the bytes now match"
 	);
 
@@ -28,6 +31,7 @@ fn Write_Effect_Dry_Run_Compares_Without_Writing() {
 		Emit::Apply::Fn(&Write_At(&Empty, b""), true, None)
 			.expect("dry empty")
 			.Changed,
+
 		"a missing empty file would still be created"
 	);
 

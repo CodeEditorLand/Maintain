@@ -8,6 +8,7 @@
 /// One reference to a Rest fact row.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct RecordFactRef {
+
 	/// `services` or `schemas`.
 	pub Table:String,
 
@@ -31,6 +32,7 @@ pub struct RecordFactRef {
 
 /// Validates one RecordFactRef row: ID is required.
 pub fn Validate_RecordFactRef(Body:&RecordFactRef) -> Result<(), String> {
+
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("CodegenServicesRecordFactRef: ID is required"));
 	}
@@ -41,15 +43,21 @@ pub fn Validate_RecordFactRef(Body:&RecordFactRef) -> Result<(), String> {
 // Canonical CodegenServicesRecordFactRef Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordFactRefKind,
+
 	"CodegenServicesRecordFactRef",
+
 	RecordFactRef,
+
 	Columns = ["Table", "ID", "Symbol", "Module", "Line", "SourceSHA256"],
+
 	Validate = Validate_RecordFactRef
 );
+
 /// Canonical Container row for one RecordFactRef.
 pub type RecordFactRefContainer = Carrier::Row<RecordFactRefKind>;
 
 impl RecordFactRef {
+
 	/// Wraps this RecordFactRef row as one canonical Container row.
 	pub fn As_Container(&self) -> RecordFactRefContainer {
 		RecordFactRefContainer::From_Body(format!("CodegenServicesRecordFactRef:{}", self.ID), self.clone())

@@ -30,6 +30,7 @@ fn Generator() -> String { format!("Maintain.Gate.GenerationProvenanceCheck@{Sch
 /// `.rs`/`.ts`/`.md` output outside `Target/` carries the producer banner;
 /// section-spliced authored files are skipped.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
+
 	Check(LandRoot, &crate::Registry::Ledger::Fn())
 }
 
@@ -39,6 +40,7 @@ pub fn Check(
 
 	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<(), String> {
+
 	for Row in &Ledger.Generators {
 		if Row.Status == "Retired" {
 			continue;
@@ -93,8 +95,11 @@ pub fn Check(
 
 			let Configuration = [
 				("check", Check_Name),
+
 				("producer", Row.Producer.as_str()),
+
 				("version", Row.Version.as_str()),
+
 				("schema", Schema),
 			];
 
@@ -113,6 +118,7 @@ pub fn Check(
 
 				&Configuration,
 			)
+
 			{
 				if Probe.Is_Hit() {
 					continue;

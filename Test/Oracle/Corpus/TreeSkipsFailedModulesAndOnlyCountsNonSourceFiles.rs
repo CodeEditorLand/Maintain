@@ -4,6 +4,7 @@
 /// files without listing them as skipped.
 #[test]
 fn TreeSkipsFailedModulesAndOnlyCountsNonSourceFiles() {
+
 	let Root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("Oracle-Tree");
 
 	match std::fs::remove_dir_all(&Root) {
@@ -16,6 +17,7 @@ fn TreeSkipsFailedModulesAndOnlyCountsNonSourceFiles() {
 
 	std::fs::write(
 		Root.join("good.ts"),
+
 		"export interface Good { run(): void; }\n",
 	)
 	.expect("good module");

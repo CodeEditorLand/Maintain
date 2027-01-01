@@ -11,6 +11,7 @@
 
 /// One member, collected before anything is lowered.
 pub struct ProjectionPending<'a> {
+
 	/// The member name, in upstream spelling.
 	pub Name:String,
 

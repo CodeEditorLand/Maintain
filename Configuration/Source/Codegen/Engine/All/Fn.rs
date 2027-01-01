@@ -33,6 +33,7 @@
 ///
 /// Returns `Enum::Refused` naming the operation when one generator fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Vec<&'static str>> {
+
 	let Waves = super::Plan::Waves();
 
 	let Results = super::Plan::Run(&Waves, |Name, Operation| {
@@ -48,6 +49,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Vec<&'static str>> {
 			if let Some(Position) = super::Operations::Const
 				.iter()
 				.position(|(Candidate, _)| *Candidate == Name)
+
 			{
 				Changed_Flags[Position] = true;
 			}

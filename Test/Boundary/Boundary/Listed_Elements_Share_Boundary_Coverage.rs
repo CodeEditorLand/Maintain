@@ -4,6 +4,7 @@
 /// boundary coverage.
 #[test]
 fn Listed_Elements_Share_Boundary_Coverage() {
+
 	let Root = crate::Support::Land_Root::Fn();
 
 	let Summaries = Boundary::Elements::Fn(&Root).expect("elements audit");
@@ -12,11 +13,13 @@ fn Listed_Elements_Share_Boundary_Coverage() {
 
 	assert!(
 		!Summaries.iter().any(|Each| Each.Name == "Water"),
+
 		"excluded Element/Water research assets must not be audited"
 	);
 
 	for Name in [
 		"Air", "Cache", "Common", "Echo", "Exchange", "Grove", "Mist", "Rest",
+
 		"SideCar", "Sky", "Vine", "Wind", "Worker",
 	] {
 		let Each = Summaries

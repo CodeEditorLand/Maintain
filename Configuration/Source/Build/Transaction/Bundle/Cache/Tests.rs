@@ -38,6 +38,7 @@ use super::{
 		Fn_With,
 	},
 };
+
 use crate::Build::Transaction::Bundle::Contract::Request::ContractRequestRow as Request;
 
 /// Relative output directory of the synthetic bundle.
@@ -45,17 +46,21 @@ const OUT_REL:&str = "Element/Rest/Target/Bundle/demo-0123456789ab/electron";
 
 /// A unique scratch workspace removed on drop.
 struct Temp {
+
 	Root:PathBuf,
 }
 
 impl Temp {
+
 	/// Create a fresh scratch workspace with the minimal bundle inputs.
 	fn New(Name:&str) -> Self {
 		static NEXT:AtomicUsize = AtomicUsize::new(0);
 
 		let Root = std::env::temp_dir().join(format!(
 			"land-bundle-cache-test-{}-{}-{Name}",
+
 			std::process::id(),
+
 			NEXT.fetch_add(1, Ordering::Relaxed)
 		));
 
@@ -90,11 +95,13 @@ impl Temp {
 }
 
 impl Drop for Temp {
+
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
 }
 
 /// The stable request of a cacheable bundled build.
 fn Sample_Request() -> Request {
+
 	Request {
 		Schema:"land.rest.bundle.request.v1".to_string(),
 
@@ -130,6 +137,7 @@ fn Sample_Request() -> Request {
 
 /// The stable environment of a cacheable run.
 fn Sample_Env() -> BBTreeMap<String, String> {
+
 	let mut Env = BBTreeMap::new();
 
 	Env.insert("NODE_ENV".to_string(), "production".to_string());
@@ -140,6 +148,7 @@ fn Sample_Env() -> BBTreeMap<String, String> {
 /// Write a synthetic Rest bundle: two chunks plus a manifest listing them,
 /// returning the manifest digest.
 fn Write_Bundle(Out_Directory:&Path, Tag:&str) -> String {
+
 	std::fs::create_dir_all(Out_Directory.join("chunks")).expect("bundle dirs");
 
 	let App = format!("console.log(\"{Tag}\");\n");
@@ -171,6 +180,7 @@ fn Write_Bundle(Out_Directory:&Path, Tag:&str) -> String {
 /// A synthetic validator: the manifest exists, every listed file matches its
 /// recorded SHA-256, and the manifest text digest is returned.
 fn Check_Outputs(Out_Directory:&Path) -> Result<String, String> {
+
 	let Text = std::fs::read_to_string(Out_Directory.join("manifest.json"))
 		.map_err(|Each| format!("manifest: {Each}"))?;
 
@@ -192,6 +202,7 @@ fn Check_Outputs(Out_Directory:&Path) -> Result<String, String> {
 
 /// A cache context rooted at a scratch cache directory.
 fn Test_Context(Temp:&Temp) -> Context {
+
 	Context {
 		Dir:Temp.Path("cache"),
 
@@ -210,6 +221,7 @@ fn Test_Context(Temp:&Temp) -> Context {
 /// the semantic identity.
 #[test]
 fn Fingerprint_Stable_And_Tracks_Request_Env_And_Generator() {
+
 	let Temp = Temp::New("fingerprint");
 
 	let Env = Sample_Env();
@@ -225,7 +237,9 @@ fn Fingerprint_Stable_And_Tracks_Request_Env_And_Generator() {
 
 	assert_eq!(
 		Some(First.clone()),
+
 		Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Env),
+
 		"same inputs, same fingerprint"
 	);
 
@@ -235,8 +249,10 @@ fn Fingerprint_Stable_And_Tracks_Request_Env_And_Generator() {
 
 	assert_ne!(
 		First,
+
 		Fingerprint::Fn(&Changed_Request, OUT_REL, Some(&Generator), &Env)
 			.expect("fingerprint"),
+
 		"request defines"
 	);
 
@@ -246,20 +262,27 @@ fn Fingerprint_Stable_And_Tracks_Request_Env_And_Generator() {
 
 	assert_ne!(
 		First,
+
 		Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Changed_Env)
 			.expect("fingerprint"),
+
 		"environment"
 	);
 
 	assert_ne!(
 		First,
+
 		Fingerprint::Fn(
 			&Request,
+
 			"Element/Rest/Target/Bundle/other",
+
 			Some(&Generator),
+
 			&Env
 		)
 		.expect("fingerprint"),
+
 		"output location"
 	);
 
@@ -269,8 +292,10 @@ fn Fingerprint_Stable_And_Tracks_Request_Env_And_Generator() {
 
 	assert_eq!(
 		First,
+
 		Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Env)
 			.expect("fingerprint"),
+
 		"a generator binary rebuild must not invalidate the bundle cache"
 	);
 
@@ -278,10 +303,14 @@ fn Fingerprint_Stable_And_Tracks_Request_Env_And_Generator() {
 
 	assert_eq!(
 		None,
+
 		Fingerprint::Fn(
 			&Request,
+
 			OUT_REL,
+
 			Some(Temp.Path("missing/Rest.exe").as_path()),
+
 			&Env
 		)
 	);
@@ -292,6 +321,7 @@ fn Fingerprint_Stable_And_Tracks_Request_Env_And_Generator() {
 #[cfg(feature = "TestStage")]
 #[test]
 fn Fingerprint_Tracks_Test_Build_Identity() {
+
 	let Temp = Temp::New("test-axis");
 
 	let Generator = Temp.Path("Rest.exe");
@@ -322,11 +352,13 @@ fn Fingerprint_Tracks_Test_Build_Identity() {
 
 	Other_Roots.insert(
 		"LandTestRoots".to_string(),
+
 		"vs/editor/test/common".to_string(),
 	);
 
 	assert_ne!(
 		Enabled,
+
 		Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Other_Roots)
 			.expect("other roots")
 	);
@@ -338,6 +370,7 @@ fn Fingerprint_Tracks_Test_Build_Identity() {
 
 	assert_ne!(
 		Enabled,
+
 		Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Other_Harness)
 			.expect("other harness")
 	);
@@ -349,6 +382,7 @@ fn Fingerprint_Tracks_Test_Build_Identity() {
 
 	assert_eq!(
 		Enabled,
+
 		Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Default_Roots)
 			.expect("default roots")
 	);
@@ -358,6 +392,7 @@ fn Fingerprint_Tracks_Test_Build_Identity() {
 /// corrupt, unsafe, duplicate or incomplete payloads.
 #[test]
 fn Marker_Round_Trips_And_Rejects_Malformed() {
+
 	let Marker = Record {
 		Fingerprint:"a".repeat(64),
 
@@ -371,6 +406,7 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 
 				Digest:"c".repeat(64),
 			},
+
 			File_Row {
 				Path:"chunks/a\tb\\c.js".to_string(),
 
@@ -424,6 +460,7 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 				Digest:"c".repeat(64),
 			}],
 		},
+
 		Record {
 			Fingerprint:"a".repeat(64),
 
@@ -437,6 +474,7 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 
 					Digest:"c".repeat(64),
 				},
+
 				File_Row {
 					Path:"a.js".to_string(),
 
@@ -446,6 +484,7 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 				},
 			],
 		},
+
 		Record {
 			Fingerprint:"a".repeat(64),
 
@@ -453,6 +492,7 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 
 			Files:Vec::new(),
 		},
+
 		Record {
 			Fingerprint:"a".repeat(64),
 
@@ -479,10 +519,12 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 /// an empty list.
 #[test]
 fn Manifest_Files_Rejects_Unsafe_And_Malformed() {
+
 	let Digest = "a".repeat(64);
 
 	let Good = format!(
 		"{{\"files\":[{{\"path\":\"chunks/app.js\",\"sha256\":\"{}\"}}]}}",
+
 		"A".repeat(64)
 	);
 
@@ -500,6 +542,7 @@ fn Manifest_Files_Rejects_Unsafe_And_Malformed() {
 
 	assert_eq!(
 		None,
+
 		Outputs::Manifest_Files(&format!(
 			"{{\"files\":[{{\"path\":\"../a.js\",\"sha256\":\"{Digest}\"}}]}}"
 		))
@@ -507,6 +550,7 @@ fn Manifest_Files_Rejects_Unsafe_And_Malformed() {
 
 	assert_eq!(
 		None,
+
 		Outputs::Manifest_Files(
 			"{\"files\":[{\"path\":\"a.js\",\"sha256\":\"abc\"}]}"
 		)
@@ -514,6 +558,7 @@ fn Manifest_Files_Rejects_Unsafe_And_Malformed() {
 
 	assert_eq!(
 		None,
+
 		Outputs::Manifest_Files(&format!(
 			"{{\"files\":[{{\"path\":\"a.js\",\"sha256\":\"{Digest}\"}},\
 		 {{\"path\":\"a.js\",\"sha256\":\"{Digest}\"}}]}}"
@@ -525,6 +570,7 @@ fn Manifest_Files_Rejects_Unsafe_And_Malformed() {
 /// outputs from verified blobs, and runs again when an input changes.
 #[test]
 fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
+
 	let Temp = Temp::New("stage");
 
 	let Context = Test_Context(&Temp);
@@ -540,26 +586,36 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 	let Full = AtomicUsize::new(0);
 
 	let Run = |Req:&Request,
+
 	           Gen:Option<&Path>,
+
 	           Env_Arg:&BBTreeMap<String, String>| {
 		Fn_With(
 			&Context,
+
 			Req,
+
 			&Out_Directory,
+
 			OUT_REL,
+
 			Gen,
+
 			Env_Arg,
+
 			|| {
 				Full.fetch_add(1, Ordering::SeqCst);
 
 				Ok::<String, String>(Write_Bundle(&Out_Directory, "v1"))
 			},
+
 			|| Check_Outputs(&Out_Directory),
 		)
 	};
 
 	assert!(
 		Run(&Request, Some(&Generator), &Env).is_ok(),
+
 		"first run misses and records"
 	);
 
@@ -569,7 +625,9 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	assert_eq!(
 		Ok(First.clone()),
+
 		Run(&Request, Some(&Generator), &Env),
+
 		"second run hits"
 	);
 
@@ -586,7 +644,9 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	assert_eq!(
 		Ok(First.clone()),
+
 		Run(&Request, Some(&Generator), &Env),
+
 		"third run repairs a lost output"
 	);
 
@@ -594,6 +654,7 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	assert_eq!(
 		"console.log(\"v1\");\n".to_string(),
+
 		std::fs::read_to_string(Out_Directory.join("chunks/app.js"))
 			.expect("restored app")
 	);
@@ -603,7 +664,9 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	assert_eq!(
 		Ok(First.clone()),
+
 		Run(&Request, Some(&Generator), &Env),
+
 		"fourth run repairs an altered output"
 	);
 
@@ -616,7 +679,9 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	assert_eq!(
 		Ok(First.clone()),
+
 		Run(&Request, Some(&Generator), &Env),
+
 		"fifth run repairs the manifest"
 	);
 
@@ -634,7 +699,9 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	assert_eq!(
 		Ok(First.clone()),
+
 		Run(&Request, Some(&Generator), &Env),
+
 		"sixth run hits on a rebuilt generator with unchanged semantics"
 	);
 
@@ -648,7 +715,9 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	assert_eq!(
 		Ok(First.clone()),
+
 		Run(&Changed, Some(&Generator), &Env),
+
 		"seventh run misses on a changed request"
 	);
 
@@ -658,7 +727,9 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	assert_eq!(
 		Ok(First.clone()),
+
 		Run(&Request, None, &Env),
+
 		"eighth run skips the cache without a generator"
 	);
 
@@ -671,6 +742,7 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 /// repair falls back to the full stage and keeps the old marker.
 #[test]
 fn Stage_Propagates_Errors_Without_Recording_Failures() {
+
 	let Temp = Temp::New("errors");
 
 	let Context = Test_Context(&Temp);
@@ -685,14 +757,22 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 
 	assert_eq!(
 		Err("rest failed".to_string()),
+
 		Fn_With::<String>(
 			&Context,
+
 			&Request,
+
 			&Out_Directory,
+
 			OUT_REL,
+
 			Some(&Generator),
+
 			&Env,
+
 			|| Err("rest failed".to_string()),
+
 			|| Check_Outputs(&Out_Directory),
 		)
 	);
@@ -706,12 +786,19 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 	assert!(
 		Fn_With::<String>(
 			&Context,
+
 			&Request,
+
 			&Out_Directory,
+
 			OUT_REL,
+
 			Some(&Generator),
+
 			&Env,
+
 			|| Ok(Write_Bundle(&Out_Directory, "v1")),
+
 			|| Check_Outputs(&Out_Directory),
 		)
 		.is_ok()
@@ -736,46 +823,64 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 
 	assert_eq!(
 		Err("rest failed again".to_string()),
+
 		Fn_With::<String>(
 			&Context,
+
 			&Request,
+
 			&Out_Directory,
+
 			OUT_REL,
+
 			Some(&Generator),
+
 			&Env,
+
 			|| {
 				Full.fetch_add(1, Ordering::SeqCst);
 
 				Err("rest failed again".to_string())
 			},
+
 			|| Check_Outputs(&Out_Directory),
 		)
 	);
 
 	assert_eq!(
 		1,
+
 		Full.load(Ordering::SeqCst),
+
 		"a missing blob falls back to the full stage"
 	);
 
 	assert!(
 		Marker::Read(&Context.Dir, &Fingerprint).is_some(),
+
 		"the old marker is kept for a later repair or rebuild"
 	);
 
 	assert!(
 		Fn_With::<String>(
 			&Context,
+
 			&Request,
+
 			&Out_Directory,
+
 			OUT_REL,
+
 			Some(&Generator),
+
 			&Env,
+
 			|| {
 				Full.fetch_add(1, Ordering::SeqCst);
 
 				Ok(Write_Bundle(&Out_Directory, "v1"))
 			},
+
 			|| Check_Outputs(&Out_Directory),
 		)
 		.is_ok()
@@ -788,6 +893,7 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 /// period; unknown files and young temp files are left alone.
 #[test]
 fn Marker_Write_Prunes_Only_Stale_Temps() {
+
 	let Temp = Temp::New("hygiene");
 
 	let Dir = Temp.Path("cache");
@@ -859,6 +965,7 @@ fn Marker_Write_Prunes_Only_Stale_Temps() {
 /// referenced blobs alone.
 #[test]
 fn Collect_Evicts_Old_Records_And_Orphan_Blobs() {
+
 	let Temp = Temp::New("collect");
 
 	let Dir = Temp.Path("cache");
@@ -949,12 +1056,14 @@ fn Collect_Evicts_Old_Records_And_Orphan_Blobs() {
 /// `Run` with the reactor build flag unset calls the full stage directly.
 #[test]
 fn Disabled_Run_Calls_Full_Without_Cache() {
+
 	if !matches!(
 		Hosted::Environment::Read::String("LAND_REACTOR_BUILD")
 			.as_deref()
 			.map(str::trim)
 			.map(str::to_ascii_lowercase)
 			.as_deref(),
+
 		Some("0" | "false" | "off" | "no" | "disabled")
 	) {
 		return;
@@ -975,16 +1084,23 @@ fn Disabled_Run_Calls_Full_Without_Cache() {
 	assert!(
 		Run::Fn(
 			&Temp.Root,
+
 			&Request,
+
 			&Out_Directory,
+
 			OUT_REL,
+
 			Some(&Generator),
+
 			&Env,
+
 			|| {
 				Full.fetch_add(1, Ordering::SeqCst);
 
 				Ok::<String, String>(Write_Bundle(&Out_Directory, "v1"))
 			},
+
 			|| Check_Outputs(&Out_Directory),
 		)
 		.is_ok()
@@ -999,6 +1115,7 @@ fn Disabled_Run_Calls_Full_Without_Cache() {
 /// through the content-addressed objects.
 #[test]
 fn Capture_And_Restore_Stream_Large_Bundle_Outputs() {
+
 	let Temp = Temp::New("large-capture");
 
 	let Dir = Temp.Path("cache");
@@ -1047,6 +1164,7 @@ fn Capture_And_Restore_Stream_Large_Bundle_Outputs() {
 
 	assert_eq!(
 		Large,
+
 		std::fs::read(Out_Directory.join("chunks/app.js")).expect("restored")
 	);
 }

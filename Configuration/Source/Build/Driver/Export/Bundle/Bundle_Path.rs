@@ -3,6 +3,7 @@
 /// The bundle path the `package` and `verify` hooks inspect: the server tree
 /// for the `web-browser` profile, the host's Mountain bundle otherwise.
 pub(crate) fn Fn(Context:&Context) -> PathBuf {
+
 	let Level = Tier(Context);
 
 	match Context.Profile == "web-browser" {
@@ -31,8 +32,11 @@ pub(crate) fn Fn(Context:&Context) -> PathBuf {
 
 			crate::Build::Driver::Export::Bundle::Target_Artifact::Fn(
 				&Context.Root,
+
 				Level,
+
 				&Relatives,
+
 				|Each| Each.exists(),
 			)
 		},
@@ -52,4 +56,5 @@ use crate::Build::Driver::{
 		},
 	},
 };
+
 use self::Fn as Bundle_Path;

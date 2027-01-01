@@ -76,6 +76,7 @@ pub fn Fn(
 
 	Plan:bool,
 ) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	if Scenario_Schema || Scenario.is_some() {
@@ -93,11 +94,17 @@ pub fn Fn(
 
 		let Outcome = ::Scenario::Command::Fn(
 			&LandRoot,
+
 			Scenario.as_deref(),
+
 			Scenario_Schema,
+
 			Output.as_deref(),
+
 			DryRun,
+
 			&Overrides,
+
 			Full || Release,
 		);
 
@@ -105,8 +112,11 @@ pub fn Fn(
 			if !Full && !Release {
 				let Pruned = crate::Test::Cache::Prune(
 					&LandRoot,
+
 					"Maintain.Test",
+
 					None,
+
 					crate::Test::Cache::Maximum_Entries,
 				);
 
@@ -121,11 +131,16 @@ pub fn Fn(
 			if let Err(Why) =
 				crate::Performance::Metrics::Emit_Verification_With_Bypass(
 					&LandRoot,
+
 					Selection,
+
 					None,
+
 					None,
+
 					Full || Release,
 				)
+
 			{
 				println!("  metrics\tunavailable\t{Why}");
 			}
@@ -140,9 +155,13 @@ pub fn Fn(
 
 	let Selection = Changed
 		|| !Affected.is_empty()
+
 		|| !Owner.is_empty()
+
 		|| !Generator.is_empty()
+
 		|| !Shard.is_empty()
+
 		|| Full
 		|| Release
 		|| Plan;
@@ -197,24 +216,34 @@ pub fn Fn(
 
 		let Select_Request = crate::Validate::Select::Request {
 			Changed:Request.Changed && Request.Changed_Files.is_none(),
+
 			Affected:Request.Affected.clone(),
+
 			Owners:Request.Owners.clone(),
+
 			Generators:Request.Generators.clone(),
+
 			Shards:Request.Shards.clone(),
 		};
 
 		let Selection =
 			crate::Performance::Metrics::Selection::For_Request(
 				&LandRoot,
+
 				&Select_Request,
 			);
 
 		if let Err(Why) = crate::Test::Impact::Emit_Metrics(
 			&LandRoot,
+
 			Selection,
+
 			&Selected,
+
 			&Report_Summary,
+
 			Release,
+
 			Some(crate::Test::Shard::Workers()),
 		) {
 			println!("  metrics\tunavailable\t{Why}");
@@ -225,6 +254,7 @@ pub fn Fn(
 
 	println!(
 		"test-impact\tsuites={}\tpassed={}\tcached={}\tfailed={}",
+
 		Summary.Selected, Summary.Passed, Summary.Cached, Summary.Failed
 	);
 
@@ -232,5 +262,7 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+
 use ::Runtime::Root;

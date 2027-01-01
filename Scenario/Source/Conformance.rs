@@ -62,6 +62,7 @@ fn Default_Expected_Count() -> usize { 1 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind")]
 pub enum Invariant {
+
 	/// Exactly one status item with the canonical id suffix, visible text,
 	/// accessible name and codicon; status item ids are unique.
 	#[serde(rename = "status-item-once")]
@@ -1324,7 +1325,9 @@ fn Evaluate_SCM_Provider_Once(
 	if Provider_IDs.len() != 1 || Distinct_Count(&Provider_IDs) != 1 {
 		Problems.push(format!(
 			"distinct provider ids={} ({})",
+
 			Distinct_Count(&Provider_IDs),
+
 			Provider_IDs.join(", ")
 		));
 	}
@@ -1337,7 +1340,9 @@ fn Evaluate_SCM_Provider_Once(
 	if Handles.len() != 1 || Distinct_Count(&Handles) != 1 {
 		Problems.push(format!(
 			"provider handles={} ({})",
+
 			Handles.len(),
+
 			Handles.join(", ")
 		));
 	}
@@ -1346,7 +1351,9 @@ fn Evaluate_SCM_Provider_Once(
 		if Handle_Keys.len() != 1 || Distinct_Count(&Handle_Keys) != 1 {
 			Problems.push(format!(
 				"handle keys={} ({})",
+
 				Handle_Keys.len(),
+
 				Handle_Keys.join(", ")
 			));
 		}
@@ -1361,6 +1368,7 @@ fn Evaluate_SCM_Provider_Once(
 	if Distinct_Count(&Dom_Handles) != Dom_Handles.len() {
 		Problems.push(format!(
 			"duplicate DOM SCM handles: {}",
+
 			Dom_Handles.join(", ")
 		));
 	}
@@ -1377,6 +1385,7 @@ fn Evaluate_SCM_Provider_Once(
 
 	Finalize(
 		Expected,
+
 		json!({
 			"domHandleIds": Dom_Handles,
 			"handleKeys": Handle_Keys,
@@ -1388,6 +1397,7 @@ fn Evaluate_SCM_Provider_Once(
 			"repositoryCount": Number_At(Observed, "repositoryCount"),
 			"rootUris": Root_URIs,
 		}),
+
 		Problems,
 	)
 }
@@ -1399,14 +1409,18 @@ fn Evaluate_SCM_Rows_Match_Git(
 
 	Git_Observation: &str,
 ) -> (Value, Value, bool, String) {
+
 	let Git = match Named_Observation(Observations, Git_Observation) {
 		Ok(Value) => Value,
 
 		Err(Message) => {
 			return (
 				json!({"rows": "exact multiset of basename|state"}),
+
 				Value::Null,
+
 				false,
+
 				Message,
 			);
 		},
@@ -1461,13 +1475,16 @@ fn Evaluate_SCM_Rows_Match_Git(
 		if Group
 			|| (!Bool_At(Row, "hasResource").unwrap_or(false)
 				&& Name.is_empty())
+
 		{
 			continue;
 		}
 
 		Actual_Rows.push(format!(
 			"{}|{}",
+
 			Name.to_lowercase(),
+
 			SCM_Row_State(Row, &Name)
 		));
 	}
@@ -1532,12 +1549,14 @@ fn Evaluate_SCM_Rows_Match_Git(
 
 	Finalize(
 		Expected,
+
 		json!({
 			"duplicates": Duplicates,
 			"extra": Extra,
 			"missing": Missing,
 			"rows": Actual_Rows,
 		}),
+
 		Problems,
 	)
 }
@@ -1553,6 +1572,7 @@ fn Evaluate_Git_Round_Trip(
 
 	Worktree_Status: &str,
 ) -> (Value, Value, bool, String) {
+
 	let Expected = json!({
 		"path": Path,
 		"stagedInCachedPaths": true,
@@ -1635,6 +1655,7 @@ fn Evaluate_Git_Round_Trip(
 
 	Finalize(
 		Expected,
+
 		json!({
 			"stageCachedPaths": Stage_Cached,
 			"stageIndexStatus": Stage_Index,
@@ -1642,6 +1663,7 @@ fn Evaluate_Git_Round_Trip(
 			"unstageIndexStatus": Unstage_Index,
 			"unstageWorktreeStatus": Unstage_Worktree,
 		}),
+
 		Problems,
 	)
 }
@@ -1657,6 +1679,7 @@ fn Evaluate_Edit_Once(
 
 	Expected_Version_Delta: i64,
 ) -> (Value, Value, bool, String) {
+
 	let Expected = json!({
 		"expectedText": Expected_Text,
 		"expectedVersionDelta": Expected_Version_Delta,
@@ -1729,6 +1752,7 @@ fn Evaluate_Edit_Once(
 
 	Finalize(
 		Expected,
+
 		json!({
 			"afterLength": After.len(),
 			"afterText": After,
@@ -1739,6 +1763,7 @@ fn Evaluate_Edit_Once(
 			"settledText": Settled,
 			"settledVersionId": Settled_Version,
 		}),
+
 		Problems,
 	)
 }
@@ -1750,6 +1775,7 @@ fn Evaluate_Format_Once(
 
 	Expected_Text: &str,
 ) -> (Value, Value, bool, String) {
+
 	let Expected = json!({
 		"changed": true,
 		"expectedText": Expected_Text,
@@ -1793,6 +1819,7 @@ fn Evaluate_Format_Once(
 
 	match (Before_Version, After_Version) {
 		(Some(Before_Value), Some(After_Value))
+
 			if After_Value > Before_Value => {},
 
 		_ => {
@@ -1814,6 +1841,7 @@ fn Evaluate_Format_Once(
 
 	Finalize(
 		Expected,
+
 		json!({
 			"afterVersionId": After_Version,
 			"beforeText": Before,
@@ -1822,6 +1850,7 @@ fn Evaluate_Format_Once(
 			"secondAfterVersionId": Second_Version,
 			"secondFormattedText": Second,
 		}),
+
 		Problems,
 	)
 }
@@ -1833,6 +1862,7 @@ fn Evaluate_Toast_Once(
 
 	Message_Contains: &str,
 ) -> (Value, Value, bool, String) {
+
 	let Expected = json!({
 		"ledgerCount": 1,
 		"matchingToasts": 1,
@@ -1866,11 +1896,13 @@ fn Evaluate_Toast_Once(
 
 	Finalize(
 		Expected,
+
 		json!({
 			"ledgerCount": Ledger,
 			"matchingToasts": Matching,
 			"toastCount": Toasts.len(),
 		}),
+
 		Problems,
 	)
 }
@@ -1882,6 +1914,7 @@ fn Evaluate_Dialog_Once(
 
 	Title_Contains: &str,
 ) -> (Value, Value, bool, String) {
+
 	let Expected = json!({
 		"dialogCount": 1,
 		"ledgerCount": 1,
@@ -1901,6 +1934,7 @@ fn Evaluate_Dialog_Once(
 		.iter()
 		.filter(|Dialog| {
 			Text_At(Dialog, "title").contains(Title_Contains)
+
 				|| Text_At(Dialog, "text").contains(Title_Contains)
 		})
 		.count();
@@ -1925,12 +1959,14 @@ fn Evaluate_Dialog_Once(
 
 	Finalize(
 		Expected,
+
 		json!({
 			"dialogCount": Count,
 			"dialogs": Dialogs.len(),
 			"ledgerCount": Ledger,
 			"matchingDialogs": Matching,
 		}),
+
 		Problems,
 	)
 }
@@ -1942,6 +1978,7 @@ fn Evaluate_Command_Once(
 
 	Command_ID: &str,
 ) -> (Value, Value, bool, String) {
+
 	let Expected = json!({
 		"commandId": Command_ID,
 		"executionCount": 1,
@@ -1974,17 +2011,21 @@ fn Evaluate_Command_Once(
 
 	Finalize(
 		Expected,
+
 		json!({
 			"executionCount": Ledger,
 			"registered": Registered.iter().any(|Item| Item == Command_ID),
 		}),
+
 		Problems,
 	)
 }
 
 fn Effect_Kind_Valid(Kind: &str) -> bool {
+
 	matches!(
 		Kind,
+
 		"CommandExecuted"
 			| "Dialog"
 			| "EditApplied"
@@ -1996,6 +2037,7 @@ fn Effect_Kind_Valid(Kind: &str) -> bool {
 }
 
 fn Effect_Count(Entry: &Value) -> Option<usize> {
+
 	match Entry.get("count") {
 		None | Some(Value::Null) => Some(1),
 
@@ -2008,6 +2050,7 @@ fn Effect_Count(Entry: &Value) -> Option<usize> {
 }
 
 fn Effect_Entries(Value: &Value) -> Option<Vec<&Value>> {
+
 	if let Some(Items) = Value.as_array() {
 		return Some(Items.iter().collect());
 	}
@@ -2046,6 +2089,7 @@ fn Evaluate_Effect_Once(
 
 	Expected_Count: usize,
 ) -> (Value, Value, bool, String) {
+
 	let Expected = json!({
 		"correlationId": Correlation_ID,
 		"effectKind": Effect_Kind,
@@ -2064,12 +2108,17 @@ fn Evaluate_Effect_Once(
 	};
 
 	if Bool_At(Observed, "present") == Some(false)
+
 		|| Bool_At(Observed, "ok") == Some(false)
+
 	{
 		return (
 			Expected,
+
 			Value::Null,
+
 			false,
+
 			String::from("effects ledger is missing or unreadable"),
 		);
 	}
@@ -2077,8 +2126,11 @@ fn Evaluate_Effect_Once(
 	let Some(Entries) = Effect_Entries(Observed) else {
 		return (
 			Expected,
+
 			Value::Null,
+
 			false,
+
 			String::from("effects observation has no entries array"),
 		);
 	};
@@ -2102,7 +2154,9 @@ fn Evaluate_Effect_Once(
 
 		if let Some(Filter) = Request_ID {
 			if !Matches_Text(Entry, "requestId", Filter)
+
 				&& !Matches_Text(Entry, "correlationId", Filter)
+
 			{
 				continue;
 			}
@@ -2110,7 +2164,9 @@ fn Evaluate_Effect_Once(
 
 		if let Some(Filter) = Correlation_ID {
 			if !Matches_Text(Entry, "correlationId", Filter)
+
 				&& !Matches_Text(Entry, "requestId", Filter)
+
 			{
 				continue;
 			}
@@ -2118,7 +2174,9 @@ fn Evaluate_Effect_Once(
 
 		if let Some(Filter) = Object_ID {
 			if !Matches_Text(Entry, "id", Filter)
+
 				&& !Matches_Text(Entry, "objectId", Filter)
+
 			{
 				continue;
 			}
@@ -2144,6 +2202,7 @@ fn Evaluate_Effect_Once(
 	if Matching.len() != 1 {
 		Problems.push(format!(
 			"effect `{Effect_Kind}` matching entries={} (expected 1)",
+
 			Matching.len()
 		));
 	}
@@ -2162,12 +2221,14 @@ fn Evaluate_Effect_Once(
 
 	Finalize(
 		Expected,
+
 		json!({
 			"entries": Matching,
 			"invalidCounts": Invalid_Counts,
 			"matchingEntries": Matching.len(),
 			"totalCount": Total_Count,
 		}),
+
 		Problems,
 	)
 }
@@ -2177,6 +2238,7 @@ fn Evaluate_Effect_Counters(
 
 	Observation: &str,
 ) -> (Value, Value, bool, String) {
+
 	let Expected = json!({
 		"closedKinds": "CommandExecuted, Dialog, EditApplied, FileStaged, ProviderRegistered, Toast, WorkspaceEdit",
 		"countPerTarget": 1,
@@ -2192,12 +2254,17 @@ fn Evaluate_Effect_Counters(
 	};
 
 	if Bool_At(Observed, "present") == Some(false)
+
 		|| Bool_At(Observed, "ok") == Some(false)
+
 	{
 		return (
 			Expected,
+
 			Value::Null,
+
 			false,
+
 			String::from("effects ledger is missing or unreadable"),
 		);
 	}
@@ -2205,8 +2272,11 @@ fn Evaluate_Effect_Counters(
 	let Some(Entries) = Effect_Entries(Observed) else {
 		return (
 			Expected,
+
 			Value::Null,
+
 			false,
+
 			String::from("effects observation has no entries array"),
 		);
 	};
@@ -2268,6 +2338,7 @@ fn Evaluate_Effect_Counters(
 	if !Unknown_Kinds.is_empty() {
 		Problems.push(format!(
 			"unknown effect kinds: {}",
+
 			Unknown_Kinds.join(", ")
 		));
 	}
@@ -2285,6 +2356,7 @@ fn Evaluate_Effect_Counters(
 	if !Non_Unit_Counters.is_empty() {
 		Problems.push(format!(
 			"non-unit effect counters: {}",
+
 			Non_Unit_Counters.join(", ")
 		));
 	}
@@ -2292,12 +2364,14 @@ fn Evaluate_Effect_Counters(
 	if !Duplicates.is_empty() {
 		Problems.push(format!(
 			"duplicate effect targets: {}",
+
 			Duplicates.join(", ")
 		));
 	}
 
 	Finalize(
 		Expected,
+
 		json!({
 			"duplicateTargets": Duplicates,
 			"entryCount": Entries.len(),
@@ -2306,6 +2380,7 @@ fn Evaluate_Effect_Counters(
 			"nonUnitCounters": Non_Unit_Counters,
 			"unknownKinds": Unknown_Kinds,
 		}),
+
 		Problems,
 	)
 }
@@ -2315,6 +2390,7 @@ fn Evaluate_Language_Providers(
 
 	Observation: &str,
 ) -> (Value, Value, bool, String) {
+
 	let Expected = json!({
 		"registries": "present, non-empty, unique keys/tuples, no anonymous key, one wildcard",
 	});
@@ -2326,14 +2402,18 @@ fn Evaluate_Language_Providers(
 	};
 
 	let Registries = match Observed.get("registries").and_then(Value::as_object)
+
 	{
 		Some(Map) => Map.clone(),
 
 		None => {
 			return (
 				Expected,
+
 				Value::Null,
+
 				false,
+
 				String::from(
 					"language-providers observation has no registries",
 				),
@@ -2347,12 +2427,19 @@ fn Evaluate_Language_Providers(
 
 	for Name in [
 		"hoverProvider",
+
 		"completionProvider",
+
 		"definitionProvider",
+
 		"documentSymbolProvider",
+
 		"inlineCompletionsProvider",
+
 		"renameProvider",
+
 		"codeActionProvider",
+
 		"workspaceSymbolProvider",
 	] {
 		let Registry = Registries.get(Name).cloned().unwrap_or(Value::Null);
@@ -2410,6 +2497,7 @@ fn Evaluate_Language_Providers(
 		}
 
 		if !matches!(Name, "codeActionProvider" | "workspaceSymbolProvider")
+
 			&& Wildcards != 1
 		{
 			Registry_Problems
@@ -2422,6 +2510,7 @@ fn Evaluate_Language_Providers(
 
 		Summary.insert(
 			Name.to_string(),
+
 			json!({
 				"anonymous": Anonymous,
 				"entries": Entries.len(),
@@ -2442,6 +2531,7 @@ fn Evaluate_Extension_Host_Clean(
 
 	Require_Prettier_Activated: bool,
 ) -> (Value, Value, bool, String) {
+
 	let Expected = json!({
 		"analyzerErrorLineCount": 0,
 		"documentRetrievalFailureCount": 0,
@@ -2475,13 +2565,21 @@ fn Evaluate_Extension_Host_Clean(
 
 	for Field in [
 		"failedActivationCount",
+
 		"gitErrorLineCount",
+
 		"prettierErrorLineCount",
+
 		"proposalViolationCount",
+
 		"duplicateRegistrationCount",
+
 		"analyzerErrorLineCount",
+
 		"relayTimeoutCount",
+
 		"documentRetrievalFailureCount",
+
 		"providerFailedCount",
 	] {
 		match Number_At(Observed, Field) {
@@ -2493,12 +2591,14 @@ fn Evaluate_Extension_Host_Clean(
 
 	if Require_Prettier_Activated
 		&& Bool_At(Observed, "prettierActivated") != Some(true)
+
 	{
 		Problems.push(String::from("Prettier extension was not activated"));
 	}
 
 	Finalize(
 		Expected,
+
 		json!({
 			"analyzerErrorLineCount": Number_At(Observed, "analyzerErrorLineCount"),
 			"documentRetrievalFailureCount": Number_At(Observed, "documentRetrievalFailureCount"),
@@ -2513,6 +2613,7 @@ fn Evaluate_Extension_Host_Clean(
 			"relayTimeoutCount": Number_At(Observed, "relayTimeoutCount"),
 			"segmentFound": Bool_At(Observed, "segmentFound"),
 		}),
+
 		Problems,
 	)
 }
@@ -2536,6 +2637,7 @@ fn Evaluate_Package_Binding(
 
 	Require_Launch: bool,
 ) -> (Value, Value, bool, String) {
+
 	let Expected = json!({
 		"executableExists": true,
 		"executableSHA256": "recorded and matches declared/expected",
@@ -2635,6 +2737,7 @@ fn Evaluate_Package_Binding(
 			|| (!Planned_Root.is_empty()
 				&& Normalize_Path(Expected_Root)
 					== Normalize_Path(&Planned_Root)))
+
 		{
 			Problems.push(format!(
 				"extension root `{Actual_Root}`/`{Planned_Root}` != expected `{Expected_Root}`"
@@ -2644,6 +2747,7 @@ fn Evaluate_Package_Binding(
 
 	Finalize(
 		Expected,
+
 		json!({
 			"declaredExecutableSHA256": if Declared.is_empty() { Value::Null } else { Value::String(Declared.to_string()) },
 			"executableSHA256": if Actual_SHA.is_empty() { Value::Null } else { Value::String(Actual_SHA.clone()) },
@@ -2653,6 +2757,7 @@ fn Evaluate_Package_Binding(
 			"prettierExtensionValid": Prettier_Valid,
 			"prettierExtensionVersion": Extensions.get("prettierExtensionVersion").cloned().unwrap_or(Value::Null),
 		}),
+
 		Problems,
 	)
 }
@@ -2664,6 +2769,7 @@ fn Finalize(
 
 	Problems: Vec<String>,
 ) -> (Value, Value, bool, String) {
+
 	let Pass = Problems.is_empty();
 
 	let Message = if Pass {
@@ -2680,6 +2786,7 @@ fn Named_Observation<'A>(
 
 	Name: &str,
 ) -> Result<&'A Value, String> {
+
 	if let Some(Value) = Observations.get(Name) {
 		return Ok(Value);
 	}
@@ -2687,6 +2794,7 @@ fn Named_Observation<'A>(
 	if Name != "actual" {
 		if let Some(Value) =
 			Observations.get("actual").and_then(|Actual| Actual.get(Name))
+
 		{
 			return Ok(Value);
 		}
@@ -2696,18 +2804,22 @@ fn Named_Observation<'A>(
 }
 
 fn Text_At(Value: &Value, Key: &str) -> String {
+
 	Value.get(Key).and_then(Value::as_str).unwrap_or("").to_string()
 }
 
 fn Number_At(Value: &Value, Key: &str) -> Option<f64> {
+
 	Value.get(Key).and_then(Value::as_f64)
 }
 
 fn Bool_At(Value: &Value, Key: &str) -> Option<bool> {
+
 	Value.get(Key).and_then(Value::as_bool)
 }
 
 fn Array_At<'A>(Value: &'A Value, Key: &str) -> Vec<&'A Value> {
+
 	Value
 		.get(Key)
 		.and_then(Value::as_array)
@@ -2716,14 +2828,17 @@ fn Array_At<'A>(Value: &'A Value, Key: &str) -> Vec<&'A Value> {
 }
 
 fn Normalize_Whitespace(Text: &str) -> String {
+
 	Text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 fn Normalize_Path(Text: &str) -> String {
+
 	Text.trim().replace('\\', "/").trim_end_matches('/').to_ascii_lowercase()
 }
 
 fn Count_Occurrences(Haystack: &str, Needle: &str) -> usize {
+
 	if Needle.is_empty() {
 		return 0;
 	}
@@ -2732,10 +2847,12 @@ fn Count_Occurrences(Haystack: &str, Needle: &str) -> usize {
 }
 
 fn Basename(Text: &str) -> String {
+
 	Text.replace('\\', "/").rsplit('/').next().unwrap_or("").to_string()
 }
 
 fn Distinct_Count(Values: &[String]) -> usize {
+
 	let mut Set: BBTreeSet<String> = BBTreeSet::new();
 
 	for Value in Values {
@@ -2746,6 +2863,7 @@ fn Distinct_Count(Values: &[String]) -> usize {
 }
 
 fn Duplicate_Values(Values: &[String]) -> Vec<String> {
+
 	let mut Counts: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Value in Values {
@@ -2762,10 +2880,14 @@ fn Duplicate_Values(Values: &[String]) -> Vec<String> {
 }
 
 fn SCM_Row_State(Row: &Value, Name: &str) -> &'static str {
+
 	let mut Identity = format!(
 		"{} {} {}",
+
 		Text_At(Row, "tooltip"),
+
 		Text_At(Row, "ariaLabel"),
+
 		Text_At(Row, "text")
 	);
 
@@ -2778,17 +2900,27 @@ fn SCM_Row_State(Row: &Value, Name: &str) -> &'static str {
 	if Lower.contains("untracked") {
 		"untracked"
 	} else if Lower.contains("index added")
+
 		|| Lower.contains("index modified")
+
 		|| Lower.contains("index deleted")
+
 		|| Lower.contains("index renamed")
+
 		|| Lower.contains("index copied")
+
 		|| Lower.contains("staged")
+
 	{
 		"staged"
 	} else if Lower.contains("modified")
+
 		|| Lower.contains("deleted")
+
 		|| Lower.contains("renamed")
+
 		|| Lower.contains("conflict")
+
 	{
 		"modified"
 	} else {
@@ -2798,14 +2930,17 @@ fn SCM_Row_State(Row: &Value, Name: &str) -> &'static str {
 
 fn Porcelain_Entry<'A>(
 	Observation: &'A Value,
+
 	Path: &str,
 ) -> Option<&'A Value> {
+
 	Observation.get("porcelain").and_then(Value::as_array).and_then(|Items| {
 		Items.iter().find(|Entry| Text_At(Entry, "path") == Path)
 	})
 }
 
 fn Ledger_Entry_Matches(Item: &Value, Filter: &str) -> bool {
+
 	if let Some(Text) = Item.as_str() {
 		return Text == Filter;
 	}
@@ -2819,10 +2954,12 @@ fn Ledger_Entry_Matches(Item: &Value, Filter: &str) -> bool {
 	}
 
 	Text_At(Item, "text").contains(Filter)
+
 		|| Text_At(Item, "message").contains(Filter)
 }
 
 fn Ledger_Count(Ledger: Option<&Value>, Filter: Option<&str>) -> Option<usize> {
+
 	let Ledger = Ledger?;
 
 	match Ledger {
@@ -2884,9 +3021,13 @@ fn Ledger_Count(Ledger: Option<&Value>, Filter: Option<&str>) -> Option<usize> {
 			}
 
 			if Map.contains_key("requestId")
+
 				|| Map.contains_key("title")
+
 				|| Map.contains_key("message")
+
 				|| Map.contains_key("command")
+
 			{
 				return Some(1);
 			}
@@ -2899,6 +3040,7 @@ fn Ledger_Count(Ledger: Option<&Value>, Filter: Option<&str>) -> Option<usize> {
 }
 
 fn Require_Text(Kind: &str, Field: &str, Text: &str) -> Result<(), String> {
+
 	if Text.trim().is_empty() {
 		return Err(format!("invariant {Kind} needs a {Field}"));
 	}
@@ -2909,7 +3051,9 @@ fn Require_Text(Kind: &str, Field: &str, Text: &str) -> Result<(), String> {
 use std::fmt::Write as _;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
 
 use super::Assertion::{Evidence, OUTCOME_SCHEMA, Outcome, Outcome_Summary};

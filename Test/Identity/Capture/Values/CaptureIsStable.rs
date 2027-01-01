@@ -4,6 +4,7 @@
 /// fingerprint.
 #[test]
 fn CaptureIsStable() {
+
 	let First = crate::Support::Captured::Fn();
 
 	let Second = crate::Support::Captured::Fn();

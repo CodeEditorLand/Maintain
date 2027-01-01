@@ -61,6 +61,7 @@ fn Check_Row(
 
 	Problems:&mut Vec<String>,
 ) {
+
 	let Where = match Path.trim().is_empty() {
 		false => format!("{Section}[{Index}] ({Path})"),
 
@@ -83,6 +84,7 @@ fn Check_Row(
 		Eliminated
 	}
 	.contains(&Struct)
+
 	{
 		Problems
 			.push(format!("{Where}: Struct '{Struct}' must be Struct or Enum"));
@@ -110,6 +112,7 @@ fn Check_Row(
 			Eliminated
 		}
 		.contains(&Mode)
+
 		{
 			Problems
 				.push(format!("{Where}: Mode '{Mode}' must be Adapt or Alias"));
@@ -139,6 +142,7 @@ fn Check_Names(
 
 	Problems:&mut Vec<String>,
 ) {
+
 	let mut Canonical:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Rust, Wire, _) in Entries {
@@ -192,6 +196,7 @@ fn Check_Names(
 
 /// Run the DTO manifest checks; returns a report.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("dto-contracts");
@@ -234,16 +239,21 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			}
 
 			if Family.Source.trim().is_empty()
+
 				|| !Is_File(&Root.join(Family.Source))
+
 			{
 				Problems.push(format!(
 					"{Where}: Source '{}' does not exist",
+
 					Family.Source
 				));
 			}
 
 			if Family.Structs.is_empty()
+
 				|| Family.Structs.iter().any(|Each| Each.trim().is_empty())
+
 			{
 				Problems.push(format!(
 					"{Where}: Structs must be a non-empty array of names"
@@ -252,6 +262,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			for (Target, Path) in [
 				("Sky", Family.Outputs.Sky),
+
 				("Mountain", Family.Outputs.Mountain),
 			] {
 				Output_Count += 1;
@@ -275,10 +286,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				let Base = Path.rsplit('/').next().unwrap_or("");
 
 				if Base != format!("{}.d.ts", Family.Name)
+
 					&& Base != format!("{}.rs", Family.Name)
+
 				{
 					Problems.push(format!(
 						"{Where}: output {Path} is not named after family '{}'",
+
 						Family.Name
 					));
 				}
@@ -293,8 +307,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		Report.Info(
 			"Common DTO inventory",
+
 			&format!(
 				"{} families, {Output_Count} generated outputs",
+
 				Families.len()
 			),
 		);
@@ -333,13 +349,21 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			for (Index, Row) in Mapped.iter().enumerate() {
 				Check_Row(
 					"Mapped",
+
 					Index,
+
 					Row.Path,
+
 					Row.Struct,
+
 					&[("Common", Row.Common), ("Mode", Row.Mode)],
+
 					&Root,
+
 					&mut Seen,
+
 					&mut Path_Owners,
+
 					&mut Problems,
 				);
 			}
@@ -355,17 +379,27 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			for (Index, Row) in Pending.iter().enumerate() {
 				Check_Row(
 					"Pending",
+
 					Index,
+
 					Row.Path,
+
 					Row.Struct,
+
 					&[
 						("Family", Row.Family),
+
 						("Missing", Row.Missing),
+
 						("Owner", Row.Owner),
 					],
+
 					&Root,
+
 					&mut Seen,
+
 					&mut Path_Owners,
+
 					&mut Problems,
 				);
 			}
@@ -381,13 +415,21 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			for (Index, Row) in Allow.iter().enumerate() {
 				Check_Row(
 					"Allow",
+
 					Index,
+
 					Row.Path,
+
 					Row.Struct,
+
 					&[("Reason", Row.Reason)],
+
 					&Root,
+
 					&mut Seen,
+
 					&mut Path_Owners,
+
 					&mut Problems,
 				);
 			}
@@ -409,9 +451,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if Problems.len() > 60 {
 				Report.Error(
 					"Mountain DTO manifest",
+
 					&format!(
 						"… +{} more: {}",
+
 						Problems.len() - 60,
+
 						Sample(&Problems[60..], 8)
 					),
 				);
@@ -448,13 +493,16 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 										if Field.Optional && Field.Nullable {
 											Problems.push(format!(
 												"{Where}.{}: optional and nullable are both set",
+
 												Field.Wire_Name
 											));
 										}
 
 										(
 											Field.Rust_Name.clone(),
+
 											Field.Wire_Name.clone(),
+
 											Field.Aliases.clone(),
 										)
 									})
@@ -468,10 +516,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 							Check_Names(
 								&Where,
+
 								&{
 									let Eliminated:Vec<(
 										String,
+
 										String,
+
 										Vec<String>,
 									)> = Item
 										.Variants
@@ -479,7 +530,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 										.map(|Variant| {
 											(
 												Variant.Rust_Name.clone(),
+
 												Variant.Wire_Name.clone(),
+
 												Variant.Aliases.clone(),
 											)
 										})
@@ -487,6 +540,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 									Eliminated
 								},
+
 								&mut Problems,
 							);
 						},
@@ -496,8 +550,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			Report.Info(
 				"Common DTO contract",
+
 				&format!(
 					"{} families, {Fields} struct fields, {Variants} enum variants",
+
 					Project.Families.len()
 				),
 			);
@@ -505,6 +561,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if Problems.is_empty() {
 				Report.Pass(
 					"Common DTO wire names and serde aliases are unique and well-formed",
+
 					"",
 				);
 			} else {
@@ -515,9 +572,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				if Problems.len() > 60 {
 					Report.Error(
 						"Common DTO contract",
+
 						&format!(
 							"… +{} more: {}",
+
 							Problems.len() - 60,
+
 							Sample(&Problems[60..], 8)
 						),
 					);
@@ -528,10 +588,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			match Hosted::Derivation::Machine::New()
 				.Derive::<::CodegenDTO::Derivation::DTO::Domain>(&Input)
+
 			{
 				Err(Why) => {
 					Report.Error(
 						"check generated DTO freshness",
+
 						&Why.to_string(),
 					);
 				},
@@ -586,6 +648,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 						for Finding in Findings {
 							Report.Error(
 								"Generated DTO output is stale or missing",
+
 								&Finding.Detail,
 							);
 						}

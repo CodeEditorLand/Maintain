@@ -41,12 +41,16 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> ErrorResultType<()> {
+
 	match Operation {
 		Verb::ContractVerbEnumType::Profile => {
 			Profile::Fn(
 				LandRoot,
+
 				M!(Take_Some_Or(Chosen, Picked, Action::ContractActionEnum::List)),
+
 				Name,
+
 				DryRun,
 			)
 		},
@@ -76,4 +80,5 @@ use crate::Script::{
 	Contract::{Action, Verb},
 	Release::{Notarize, Sign, Updater},
 };
+
 use super::Profile;

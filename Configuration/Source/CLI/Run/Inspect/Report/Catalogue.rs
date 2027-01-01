@@ -12,6 +12,7 @@
 
 /// Print every Division/Operation address in the Composite catalogue.
 pub fn Fn() -> ErrorResultType<()> {
+
 	Composite::Vocabulary::Catalogue::Validate::Fn()
 		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
@@ -20,8 +21,10 @@ pub fn Fn() -> ErrorResultType<()> {
 
 	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::RecordWord::Kind,
+
 		&[
 			"Catalogue",
+
 			&Composite::Vocabulary::Catalogue::Lookup::Count::Fn().to_string(),
 		],
 	);
@@ -29,6 +32,7 @@ pub fn Fn() -> ErrorResultType<()> {
 	for Each in Composite::Vocabulary::Catalogue::Division::CatalogueDivision::All() {
 		::Runtime::Report::Line::Fn(
 			Evidential::Record::Word::Enum::RecordWord::Note,
+
 			&[Each.Number(), Each.Name(), &Each.Operations().len().to_string()],
 		);
 	}
@@ -36,6 +40,7 @@ pub fn Fn() -> ErrorResultType<()> {
 	for Each in &Addresses {
 		::Runtime::Report::Line::Fn(
 			Evidential::Record::Word::Enum::RecordWord::Note,
+
 			&[Each],
 		);
 	}

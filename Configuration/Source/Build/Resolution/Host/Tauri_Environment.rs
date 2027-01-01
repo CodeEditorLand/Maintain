@@ -34,8 +34,10 @@ pub fn Fn(
 
 	Environment:&BBTreeMap<String, String>,
 ) -> ErrorResultType<BBTreeMap<String, String>> {
+
 	let Resolved = ::CodegenProduct::Product::Environment::WithProduction::Fn(
 		LandRoot,
+
 		crate::Build::Resolution::Profile_Descriptor::Environment_Is_Release(
 			Environment,
 		),
@@ -53,6 +55,7 @@ pub fn Fn(
 
 	let _ = Merged.insert(
 		String::from("TierSchemeAssets"),
+
 		Pick("TierSchemeAssets", "Embedded"),
 	);
 
@@ -68,4 +71,5 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;

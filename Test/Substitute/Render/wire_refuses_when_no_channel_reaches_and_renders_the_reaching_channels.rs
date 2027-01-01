@@ -4,6 +4,7 @@
 /// reaches by name.
 #[test]
 fn Wire_Refuses_When_No_Channel_Reaches_And_Renders_The_Reaching_Channels() {
+
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-substitute-wire", "tree");
 
@@ -11,6 +12,7 @@ fn Wire_Refuses_When_No_Channel_Reaches_And_Renders_The_Reaching_Channels() {
 
 	Store::Contract::Service::Write(
 		&Knowledge,
+
 		&[Store::Contract::Service::Type {
 			Dependents:1,
 
@@ -45,6 +47,7 @@ fn Wire_Refuses_When_No_Channel_Reaches_And_Renders_The_Reaching_Channels() {
 
 	Store::Contract::Channel::Write(
 		&Knowledge,
+
 		&[Store::Contract::Channel::Type {
 			Derivation:String::from("test"),
 
@@ -108,6 +111,7 @@ fn Wire_Refuses_When_No_Channel_Reaches_And_Renders_The_Reaching_Channels() {
 
 	assert!(
 		Cause.contains("wire refused: no channel reaches"),
+
 		"the refusal names the missing reach, got: {Cause}"
 	);
 

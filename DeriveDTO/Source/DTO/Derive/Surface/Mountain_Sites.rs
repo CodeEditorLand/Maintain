@@ -12,16 +12,19 @@
 
 /// Read every `(Path, Struct)` serde derive site under Mountain's Source tree.
 pub fn Fn(LandRoot:&Path) -> Vec<(String, String)> {
+
 	let Source_Root = LandRoot.join(Mountain_Source_Root);
 
 	let mut Sites = Vec::new();
 
 	let Ok(Derive) = Hosted::Regex::Cache::Fn(r"(?s)#\[derive\(([^)]*)\)\]")
+
 	else {
 		return Sites;
 	};
 
 	let Ok(Serde) = Hosted::Regex::Cache::Fn(r"\b(?:Serialize|Deserialize)\b")
+
 	else {
 		return Sites;
 	};
@@ -48,6 +51,7 @@ pub fn Fn(LandRoot:&Path) -> Vec<(String, String)> {
 		}
 
 		if Entry.path().extension().and_then(|Each| Each.to_str()) != Some("rs")
+
 		{
 			continue;
 		}
@@ -72,6 +76,7 @@ pub fn Fn(LandRoot:&Path) -> Vec<(String, String)> {
 			if !Captures
 				.get(1)
 				.is_some_and(|Capture| Serde.is_match(Capture.as_str()))
+
 			{
 				continue;
 			}

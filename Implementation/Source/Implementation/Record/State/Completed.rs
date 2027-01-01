@@ -12,6 +12,7 @@
 /// One completed change reflected by this ledger refresh.
 #[derive(Clone, Serialize)]
 pub struct StateCompleted {
+
 	/// The active change id.
 	pub Task:String,
 
@@ -22,6 +23,7 @@ pub struct StateCompleted {
 
 /// Validates one StateCompleted row: Task is required.
 pub fn Validate_StateCompleted(Body:&StateCompleted) -> Result<(), String> {
+
 	if Body.Task.trim().is_empty() {
 		return Err(String::from("ImplementationStateCompleted: Task is required"));
 	}
@@ -32,15 +34,21 @@ pub fn Validate_StateCompleted(Body:&StateCompleted) -> Result<(), String> {
 // Canonical ImplementationStateCompleted Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	StateCompletedKind,
+
 	"ImplementationStateCompleted",
+
 	StateCompleted,
+
 	Columns = ["Task", "Note"],
+
 	Validate = Validate_StateCompleted
 );
+
 /// Canonical Container row for one StateCompleted.
 pub type StateCompletedContainer = Carrier::Row<StateCompletedKind>;
 
 impl StateCompleted {
+
 	/// Wraps this StateCompleted row as one canonical Container row.
 	pub fn As_Container(&self) -> StateCompletedContainer {
 		StateCompletedContainer::From_Body(format!("ImplementationStateCompleted:{}", self.Task), self.clone())

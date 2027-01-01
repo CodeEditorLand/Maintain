@@ -4,22 +4,26 @@
 /// covered.
 #[test]
 fn Protocol_MainThread_Covered() {
+
 	let Model = crate::Support::Model::Fn();
 
 	let Protocol = crate::Support::Protocol::Fn();
 
 	assert!(
 		!Protocol.Handlers.is_empty(),
+
 		"derived RPC handlers are present"
 	);
 
 	assert!(
 		!Protocol.Methods.is_empty(),
+
 		"derived RPC methods are present"
 	);
 
 	assert!(
 		!Protocol.Dispatch.is_empty(),
+
 		"derived RPC dispatch rows are present"
 	);
 
@@ -43,7 +47,9 @@ fn Protocol_MainThread_Covered() {
 
 	assert_eq!(
 		Channels.len(),
+
 		Expected_Channels,
+
 		"every ExtHostRPC handler shape with methods has a channel row"
 	);
 
@@ -55,19 +61,24 @@ fn Protocol_MainThread_Covered() {
 			.iter()
 			.filter(|Each| Each.Shape == Handler.Shape)
 			.count()
+
 			== 0
 		{
 			assert!(
 				Model.Classified.iter().any(|Each| {
 					Each.Body.Source == "Protocol" && Each.Body.ID == Handler.Surface
 				}),
+
 				"empty shape {} is not classified",
+
 				Handler.Surface
 			);
 		} else {
 			assert!(
 				Channels.contains(ID.as_str()),
+
 				"shape {} has no channel row",
+
 				Handler.Shape
 			);
 		}
@@ -82,7 +93,9 @@ fn Protocol_MainThread_Covered() {
 	for Row in &Protocol.Methods {
 		assert!(
 			Handler_Shapes.contains(Row.Shape.as_str()),
+
 			"method {} names no handler shape",
+
 			Row.Surface
 		);
 	}
@@ -90,7 +103,9 @@ fn Protocol_MainThread_Covered() {
 	for Row in &Protocol.Gaps {
 		assert!(
 			Protocol.Handlers.iter().any(|Each| Each.Surface == Row.Surface),
+
 			"gap {} names no handler surface",
+
 			Row.Surface
 		);
 	}
@@ -98,7 +113,9 @@ fn Protocol_MainThread_Covered() {
 	for Row in &Protocol.Dispatch {
 		assert!(
 			Method_Surfaces.contains(Row.Surface.as_str()),
+
 			"dispatch {} has no method row",
+
 			Row.Surface
 		);
 	}
@@ -118,14 +135,18 @@ fn Protocol_MainThread_Covered() {
 				.Classified
 				.iter()
 				.any(|Each| Each.Body.Source == "CommonRoute" && Each.Body.ID == Row.ID),
+
 			"route {} is not classified",
+
 			Row.ID
 		);
 	}
 
 	assert_eq!(
 		Kinds.values().copied().sum::<usize>(),
+
 		Routes.len(),
+
 		"every Common Domain Route row is counted by kind"
 	);
 
@@ -134,12 +155,14 @@ fn Protocol_MainThread_Covered() {
 
 	let Main_Rows = ::Store::Derived::Read::Fn(
 		&Store_Path,
+
 		::Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 	)
 	.expect("derived MainThreadProtocol rows");
 
 	assert!(
 		!Main_Rows.is_empty(),
+
 		"derived MainThreadProtocol rows are published"
 	);
 
@@ -159,6 +182,7 @@ fn Protocol_MainThread_Covered() {
 
 	assert!(
 		!Main_Shapes.is_empty(),
+
 		"MainThreadProtocol shapes with methods are present"
 	);
 
@@ -180,6 +204,7 @@ fn Protocol_MainThread_Covered() {
 				Model.Classified.iter().any(|Each| {
 					Each.Body.Source == "MainThreadProtocol" && Each.Body.ID == ID
 				}),
+
 				"MainThreadProtocol shape {Shape} is neither a channel nor classified"
 			);
 		}
@@ -187,6 +212,7 @@ fn Protocol_MainThread_Covered() {
 		for Method in Methods {
 			assert!(
 				Dispatch.contains(&(Shape.clone(), Method.clone())),
+
 				"MainThreadProtocol method {Shape}/{Method} has no dispatch row"
 			);
 		}
@@ -197,13 +223,16 @@ fn Protocol_MainThread_Covered() {
 			Model.Entries.iter().any(|Each| {
 				Each.NoticeID == format!("Protocol/Dispatch/{}", Row.Surface)
 			}),
+
 			"dispatch {} has no entry",
+
 			Row.Surface
 		);
 	}
 }
 
 fn Cell(Row:&::Store::Derived::Row::DerivedRowType, Name:&str) -> String {
+
 	Row.Values
 		.iter()
 		.find(|Each| Each.Name == Name)

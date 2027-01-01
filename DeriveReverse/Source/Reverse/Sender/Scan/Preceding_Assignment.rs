@@ -11,8 +11,10 @@
 
 /// Finds the last `let <Variable> = <rhs>;` before `Before`.
 pub fn Fn(Text:&str, Variable:&str, Before:usize) -> Option<(usize, String)> {
+
 	let Source = format!(
 		r"let\s+{}\s*(?::[^=]+)?=\s*([\s\S]*?);",
+
 		regex::escape(Variable)
 	);
 

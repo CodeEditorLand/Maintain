@@ -16,6 +16,7 @@
 
 /// Resolve the icon variant for one build environment.
 pub fn Fn(Environment:&BBTreeMap<String, String>) -> ::Icon::Variant::IconVariant {
+
 	match Environment.get("IconVariant") {
 		Some(_) => ::Icon::Variant::IconVariant::Of_Environment(Environment),
 

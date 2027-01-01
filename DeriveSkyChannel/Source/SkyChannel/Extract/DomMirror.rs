@@ -3,6 +3,7 @@
 /// Read the authored `Common::IPC::SkyEvent::DomMirrors` table from the Common
 /// source and return `wire -> cel:* DOM event name`.
 pub fn Fn(LandRoot:&Path) -> ErrorResultType<BBTreeMap<String, String>> {
+
 	let At = LandRoot.join(
 		"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 	);
@@ -43,11 +44,14 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<BBTreeMap<String, String>> {
 
 			let (
 				syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(Wire), .. }),
+
 				syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(Dom), .. }),
 			) = (
 				Tuple.elems.first().expect("wire literal"),
+
 				Tuple.elems.get(1).expect("dom literal"),
 			)
+
 			else {
 				continue;
 			};

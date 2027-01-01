@@ -13,6 +13,7 @@
 /// Returns a message naming the refresh step when a reducer, boundary derive
 /// or boundary write fails for a reason other than the store lock.
 pub(crate) fn Fn(Knowledge:&std::path::Path) -> Result<(), String> {
+
 	if Absent(Knowledge) {
 		return Ok(());
 	}
@@ -59,4 +60,5 @@ use crate::Build::Driver::{
 		},
 	},
 };
+
 use self::Fn as Refresh_Derived;

@@ -17,6 +17,7 @@
 /// The template values every profile starts from.
 #[derive(Debug, Deserialize, Clone)]
 pub struct ConfigurationCoreTemplate {
+
 	/// The environment variables every profile inherits.
 	#[serde(rename = "env")]
 	pub Environment: BBTreeMap<String, String>,
@@ -26,23 +27,30 @@ pub struct ConfigurationCoreTemplate {
 // Struct`).
 Carrier::Define_Container_Kind!(
 	ConfigurationCoreTemplateKind,
+
 	"ConfigurationCoreConfigurationCoreTemplate",
+
 	ConfigurationCoreTemplate,
+
 	Columns = ["Environment"]
 );
+
 /// Canonical Container row for one ConfigurationCoreTemplate.
 pub type ConfigurationCoreTemplateContainer =
 	Carrier::Row<ConfigurationCoreTemplateKind>;
 
 impl ConfigurationCoreTemplate {
+
 	/// Wraps this ConfigurationCoreTemplate row as one canonical Container row.
 	pub fn As_Container(&self) -> ConfigurationCoreTemplateContainer {
 		ConfigurationCoreTemplateContainer::From_Body(
 			String::from("ConfigurationCoreConfigurationCoreTemplate"),
+
 			self.clone(),
 		)
 	}
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::Deserialize;

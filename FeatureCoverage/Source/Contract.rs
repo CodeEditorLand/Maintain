@@ -98,6 +98,7 @@ pub const FingerprintDirectories:&[&str] = &[
 
 /// Join a repository-relative, forward-slashed path onto the Land root.
 pub fn Join(Root:&Path, Relative:&str) -> PathBuf {
+
 	let mut Out = Root.to_path_buf();
 
 	for Part in Relative.split('/') {

@@ -13,6 +13,7 @@
 /// One imported binding from another module.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ImportBinding {
+
 	/// The specifier as written, e.g. `./position`.
 	pub From:String,
 
@@ -27,6 +28,7 @@ pub struct ImportBinding {
 
 /// Validates one ImportBinding row: Name is required.
 pub fn Validate_ImportBinding(Body:&ImportBinding) -> Result<(), String> {
+
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("DeriveEditorImportBinding: Name is required"));
 	}
@@ -37,15 +39,21 @@ pub fn Validate_ImportBinding(Body:&ImportBinding) -> Result<(), String> {
 // Canonical DeriveEditorImportBinding Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ImportBindingKind,
+
 	"DeriveEditorImportBinding",
+
 	ImportBinding,
+
 	Columns = ["From", "Name", "Kind"],
+
 	Validate = Validate_ImportBinding
 );
+
 /// Canonical Container row for one ImportBinding.
 pub type ImportBindingContainer = Carrier::Row<ImportBindingKind>;
 
 impl ImportBinding {
+
 	/// Wraps this ImportBinding row as one canonical Container row.
 	pub fn As_Container(&self) -> ImportBindingContainer {
 		ImportBindingContainer::From_Body(format!("DeriveEditorImportBinding:{}", self.Name), self.clone())

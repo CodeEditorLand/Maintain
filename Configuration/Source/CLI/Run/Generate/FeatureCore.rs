@@ -25,6 +25,7 @@
 
 /// Derive, emit or check the unified feature core artifacts.
 pub fn Fn(Check:bool) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	match Check {
@@ -61,6 +62,7 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 		if !Stale.is_empty() {
 			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"feature core artifacts are stale: {}",
+
 				Stale.join("; ")
 			)));
 		}
@@ -84,4 +86,5 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

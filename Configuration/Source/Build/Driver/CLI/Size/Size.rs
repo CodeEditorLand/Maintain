@@ -2,11 +2,14 @@
 
 /// The built-product package parts owned by the build size receipt.
 pub(crate) fn Parts(Root:&std::path::Path) -> Vec<(&'static str, PathBuf)> {
+
 	let Rest_Tree = Root.join("Element/Rest/Target/Microsoft/VSCode");
 
 	let mut Parts:Vec<(&'static str, PathBuf)> = vec![
 		("rest/out", Rest_Tree.join("out")),
+
 		("rest/extensions", Rest_Tree.join("extensions")),
+
 		("rest/node_modules", Rest_Tree.join("node_modules")),
 	];
 
@@ -30,6 +33,7 @@ pub(crate) fn Parts(Root:&std::path::Path) -> Vec<(&'static str, PathBuf)> {
 			.iter()
 			.map(|Relative| Base.join(*Relative))
 			.find(|Each| Each.is_dir())
+
 		else {
 			continue;
 		};
@@ -40,6 +44,7 @@ pub(crate) fn Parts(Root:&std::path::Path) -> Vec<(&'static str, PathBuf)> {
 			"macos" => {
 				Parts.push((
 					"app/shell",
+
 					Bundle.join("Contents/MacOS/Mountain"),
 				));
 
@@ -52,8 +57,10 @@ pub(crate) fn Parts(Root:&std::path::Path) -> Vec<(&'static str, PathBuf)> {
 			"windows" => {
 				Parts.push((
 					"app/shell",
+
 					Base.join(format!(
 						"Mountain{}",
+
 						std::env::consts::EXE_SUFFIX
 					)),
 				));
@@ -72,6 +79,7 @@ pub(crate) fn Parts(Root:&std::path::Path) -> Vec<(&'static str, PathBuf)> {
 
 /// Print the part sizes of the built product (one `size` receipt per build).
 pub(crate) fn Fn(Profile:&str, Environment:&BBTreeMap<String, String>) {
+
 	let Ok(Root) = std::env::current_dir() else {
 		return;
 	};
@@ -100,4 +108,5 @@ use crate::{
 	},
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
+
 use self::Fn as Size;

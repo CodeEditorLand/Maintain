@@ -3,8 +3,11 @@
 impl<F, V> super::WalkShared<'_, F, V>
 where
 	F: Fn(&Entry::WalkEntryRow) -> bool + Sync,
+
 	V: Fn(&Entry::WalkEntryRow) -> bool + Sync,
+
 {
+
 	/// Takes one unit of work: the local deque first, then the injector, then
 	/// a peer's deque, round-robin from the caller's own slot.
 	pub(super) fn Next(

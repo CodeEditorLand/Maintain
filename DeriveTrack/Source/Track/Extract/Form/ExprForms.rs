@@ -13,6 +13,7 @@
 /// The predicate forms one expression states, when the predicate is not a
 /// match.
 pub fn Fn(Expression:&Expr) -> Vec<Predicate::ProjectPredicateEnum> {
+
 	match Expression {
 		Expr::Paren(Each) => {
 			crate::Track::Extract::Form::ExprForms::Fn(&Each.expr)
@@ -34,6 +35,7 @@ pub fn Fn(Expression:&Expr) -> Vec<Predicate::ProjectPredicateEnum> {
 				syn::BinOp::Eq(_) => {
 					match (
 						IsMethod(&Each.left, "MethodName"),
+
 						Literal(&Each.right),
 					) {
 						(true, Some(Text)) => {
@@ -43,6 +45,7 @@ pub fn Fn(Expression:&Expr) -> Vec<Predicate::ProjectPredicateEnum> {
 						_ => {
 							match (
 								IsMethod(&Each.right, "MethodName"),
+
 								Literal(&Each.left),
 							) {
 								(true, Some(Text)) => {

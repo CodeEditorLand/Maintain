@@ -13,6 +13,7 @@
 /// The string and comment state a line leaves open.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct ScanMid {
+
 	/// Whether the line starts or ends inside a `/* */` comment.
 	pub(in crate::Rule::Blank::Rust) Block:bool,
 
@@ -29,8 +30,11 @@ pub struct ScanMid {
 // Canonical FormatScanMid Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ScanMidKind,
+
 	"FormatScanMid",
+
 	ScanMid,
+
 	Columns = ["Block", "Depth", "Raw", "Double"]
 );
 

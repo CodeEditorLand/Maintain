@@ -11,6 +11,7 @@
 //!   contract.
 
 impl RecordContextRow {
+
 	/// The context Cargo is currently building in.
 	///
 	/// # Errors
@@ -40,4 +41,5 @@ impl RecordContextRow {
 }
 
 use crate::Contract::Result::ContractResultType as Result;
+
 use super::RecordContextRow;

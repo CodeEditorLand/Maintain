@@ -4,6 +4,7 @@
 /// route.
 #[test]
 fn Event_Table_Yields_InputBox_Wire_Name_Call_Site_And_Joined_Route() {
+
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../Common/Configuration/Source/Workbench/IPC/SkyEvent.rs");
 
@@ -15,6 +16,7 @@ fn Event_Table_Yields_InputBox_Wire_Name_Call_Site_And_Joined_Route() {
 
 	assert!(
 		Events.len() > 20,
+
 		"the table carries the whole event set, not a fragment"
 	);
 
@@ -23,11 +25,13 @@ fn Event_Table_Yields_InputBox_Wire_Name_Call_Site_And_Joined_Route() {
 			Each.Variant == "InputBoxShow"
 				&& Each.Wire == "sky://input-box/show"
 		}),
+
 		"the input-box channel is derived from its variant"
 	);
 
 	assert!(
 		Events.iter().any(|Each| Each.Variant == "UIShowMessageRequest"),
+
 		"the request variants are in the same table"
 	);
 
@@ -45,6 +49,7 @@ fn Event_Table_Yields_InputBox_Wire_Name_Call_Site_And_Joined_Route() {
 		Calls.iter().any(|Each| {
 			Each.Variant == "InputBoxShow" && Each.Function == "ShowInputBox"
 		}),
+
 		"the emitter names the variant, and the enclosing function is the \
 		 owner"
 	);
@@ -55,6 +60,7 @@ fn Event_Table_Yields_InputBox_Wire_Name_Call_Site_And_Joined_Route() {
 				&& Each.Wire == "sky://input-box/show"
 				&& Each.Function == "ShowInputBox"
 		}),
+
 		"the emitter, the variant and the wire name join into one route"
 	);
 }

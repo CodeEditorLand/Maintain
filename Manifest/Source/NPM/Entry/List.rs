@@ -11,6 +11,7 @@
 
 /// Every declared dependency of one package, flattened.
 pub fn Fn(File:&File::NPMFileRow) -> Vec<crate::NPM::Entry::NPMEntryRow> {
+
 	let mut Out:Vec<crate::NPM::Entry::NPMEntryRow> = Vec::new();
 
 	for Group in crate::NPM::Entry::Groups::Const {

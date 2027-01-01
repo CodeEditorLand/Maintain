@@ -27,6 +27,7 @@
 
 /// Derive the workspace topology for one Land root.
 pub fn Build(Root: &Path) -> Result<super::Model::Map, String> {
+
 	let mut Packages: Vec<super::Model::Package> = Vec::new();
 
 	for Spec in super::Owner::Packages {
@@ -60,6 +61,7 @@ pub fn Build(Root: &Path) -> Result<super::Model::Map, String> {
 			.ok_or_else(|| {
 				format!(
 					"workspace topology: dependency target `{}` is not a package",
+
 					Spec.Target
 				)
 			})?;
@@ -166,6 +168,7 @@ pub fn Build(Root: &Path) -> Result<super::Model::Map, String> {
 
 /// Append every topology drift finding to the map.
 pub fn Audit(Root: &Path, Map: &mut super::Model::Map) {
+
 	let mut Findings: Vec<super::Model::Finding> = Vec::new();
 
 	let mut Package_Keys: BBTreeSet<String> = BBTreeSet::new();
@@ -174,8 +177,11 @@ pub fn Audit(Root: &Path, Map: &mut super::Model::Map) {
 		if !Package_Keys.insert(Package.Key.clone()) {
 			Push(
 				&mut Findings,
+
 				super::Contract::Finding_Definition_Invalid,
+
 				&Package.Manifest,
+
 				&format!("duplicate package key `{}`", Package.Key),
 			);
 		}
@@ -187,8 +193,11 @@ pub fn Audit(Root: &Path, Map: &mut super::Model::Map) {
 		if !Export_Keys.insert((Rule.Package.clone(), Rule.Subpath.clone())) {
 			Push(
 				&mut Findings,
+
 				super::Contract::Finding_Definition_Invalid,
+
 				&format!("{}:{}", Rule.Package, Rule.Subpath),
+
 				"duplicate export subpath",
 			);
 		}
@@ -200,13 +209,18 @@ pub fn Audit(Root: &Path, Map: &mut super::Model::Map) {
 	for Edge in &Map.Dependencies {
 		if !Dependency_Keys.insert((
 			Edge.Package.clone(),
+
 			Edge.Group.clone(),
+
 			Edge.Name.clone(),
 		)) {
 			Push(
 				&mut Findings,
+
 				super::Contract::Finding_Definition_Invalid,
+
 				&format!("{}:{}:{}", Edge.Package, Edge.Group, Edge.Name),
+
 				"duplicate internal package edge",
 			);
 		}
@@ -232,6 +246,7 @@ fn Audit_Packages(
 
 	Findings: &mut Vec<super::Model::Finding>,
 ) {
+
 	for Package in &Map.Packages {
 		let At = Root.join(&Package.Manifest);
 
@@ -241,8 +256,11 @@ fn Audit_Packages(
 			Err(Why) => {
 				Push(
 					Findings,
+
 					super::Contract::Finding_Manifest_Unreadable,
+
 					&Package.Manifest,
+
 					&format!("read package manifest: {Why}"),
 				);
 
@@ -256,8 +274,11 @@ fn Audit_Packages(
 			Err(Why) => {
 				Push(
 					Findings,
+
 					super::Contract::Finding_Manifest_Unreadable,
+
 					&Package.Manifest,
+
 					&format!("parse package manifest: {Why}"),
 				);
 
@@ -269,16 +290,22 @@ fn Audit_Packages(
 
 		if !Rules.is_empty() {
 			if Data.get("exports")
+
 				!= Some(&super::Render::Exports_Value(&Rules))
+
 			{
 				Push(
 					Findings,
+
 					super::Contract::Finding_Export_Drift,
+
 					&Package.Manifest,
+
 					&format!(
 						"exports differ from the projected internal export map of \
 						 `{}`; regenerate with `{}`",
 						Package.Key,
+
 						super::Contract::Regen_Command
 					),
 				);
@@ -300,14 +327,20 @@ fn Audit_Packages(
 				if Actual != Some(Edge.Specifier.as_str()) {
 					Push(
 						Findings,
+
 						super::Contract::Finding_Dependency_Drift,
+
 						&Package.Manifest,
+
 						&format!(
 							"{Group}.{}: expected `{}`, found `{}`; regenerate \
 							 with `{}`",
 							Edge.Name,
+
 							Edge.Specifier,
+
 							Actual.unwrap_or("<missing>"),
+
 							super::Contract::Regen_Command
 						),
 					);
@@ -357,14 +390,20 @@ fn Audit_Packages(
 			if Actual != Some(Pin.Specifier.as_str()) {
 				Push(
 					Findings,
+
 					super::Contract::Finding_External_Pin_Drift,
+
 					&Package.Manifest,
+
 					&format!(
 						"{}.{}: published internal pin must stay `{}`, found \
 						 `{}`",
 						Pin.Group,
+
 						Pin.Name,
+
 						Pin.Specifier,
+
 						Actual.unwrap_or("<missing>")
 					),
 				);
@@ -380,6 +419,7 @@ fn Audit_Tsconfigs(
 
 	Findings: &mut Vec<super::Model::Finding>,
 ) {
+
 	let mut Files: BBTreeMap<String, Vec<(String, String)>> = BBTreeMap::new();
 
 	for Row in &Map.Tsconfig_Paths {
@@ -398,8 +438,11 @@ fn Audit_Tsconfigs(
 			Err(Why) => {
 				Push(
 					Findings,
+
 					super::Contract::Finding_Manifest_Unreadable,
+
 					&File,
+
 					&format!("read tsconfig: {Why}"),
 				);
 
@@ -413,8 +456,11 @@ fn Audit_Tsconfigs(
 			Err(Why) => {
 				Push(
 					Findings,
+
 					super::Contract::Finding_Manifest_Unreadable,
+
 					&File,
+
 					&format!("parse tsconfig: {Why}"),
 				);
 
@@ -423,6 +469,7 @@ fn Audit_Tsconfigs(
 		};
 
 		if Data.get("compilerOptions").and_then(|Each| Each.get("paths"))
+
 			!= Some(&super::Render::Paths_Value(&{
 				let Eliminated: Vec<(&str, &str)> = Rows
 					.iter()
@@ -435,8 +482,11 @@ fn Audit_Tsconfigs(
 			})) {
 			Push(
 				Findings,
+
 				super::Contract::Finding_Tsconfig_Paths_Drift,
+
 				&File,
+
 				&format!(
 					"compilerOptions.paths differ from the projected topology \
 					 aliases; regenerate with `{}`",
@@ -454,6 +504,7 @@ fn Audit_Source_Aliases(
 
 	Findings: &mut Vec<super::Model::Finding>,
 ) {
+
 	let mut Files: BBTreeMap<String, Vec<&super::Model::Source_Alias>> =
 		BBTreeMap::new();
 
@@ -470,8 +521,11 @@ fn Audit_Source_Aliases(
 			Err(Why) => {
 				Push(
 					Findings,
+
 					super::Contract::Finding_Manifest_Unreadable,
+
 					&File,
+
 					&format!("read source-alias configuration: {Why}"),
 				);
 
@@ -485,8 +539,11 @@ fn Audit_Source_Aliases(
 			Err(Why) => {
 				Push(
 					Findings,
+
 					super::Contract::Finding_Source_Alias_Drift,
+
 					&File,
+
 					&Why,
 				);
 
@@ -496,14 +553,19 @@ fn Audit_Source_Aliases(
 
 		match super::Splice::Extract_Block(
 			&Text,
+
 			super::Contract::Alias_Begin,
+
 			super::Contract::Alias_End,
 		) {
 			Err(Why) => {
 				Push(
 					Findings,
+
 					super::Contract::Finding_Source_Alias_Drift,
+
 					&File,
+
 					&Why,
 				);
 			},
@@ -511,12 +573,16 @@ fn Audit_Source_Aliases(
 			Ok(None) => {
 				Push(
 					Findings,
+
 					super::Contract::Finding_Source_Alias_Marker_Missing,
+
 					&File,
+
 					&format!(
 						"add the `{}` / `{}` marker lines around the generated \
 						 alias block",
 						super::Contract::Alias_Begin,
+
 						super::Contract::Alias_End
 					),
 				);
@@ -526,8 +592,11 @@ fn Audit_Source_Aliases(
 				if Actual != Expected {
 					Push(
 						Findings,
+
 						super::Contract::Finding_Source_Alias_Drift,
+
 						&File,
+
 						&format!(
 							"source-alias block differs from the projected \
 							 topology aliases; regenerate with `{}`",
@@ -547,6 +616,7 @@ fn Audit_Cargo(
 
 	Findings: &mut Vec<super::Model::Finding>,
 ) {
+
 	let Manifest = Root.join(super::Contract::Cargo_Manifest_Relative);
 
 	let Text = match Hosted::Scan::File::Text(&Manifest) {
@@ -555,8 +625,11 @@ fn Audit_Cargo(
 		Err(Why) => {
 			Push(
 				Findings,
+
 				super::Contract::Finding_Manifest_Unreadable,
+
 				super::Contract::Cargo_Manifest_Relative,
+
 				&format!("read root Cargo.toml: {Why}"),
 			);
 
@@ -570,8 +643,11 @@ fn Audit_Cargo(
 		Err(Why) => {
 			Push(
 				Findings,
+
 				super::Contract::Finding_Manifest_Unreadable,
+
 				super::Contract::Cargo_Manifest_Relative,
+
 				&format!("parse root Cargo.toml: {Why}"),
 			);
 
@@ -585,8 +661,11 @@ fn Audit_Cargo(
 		Err(_) => {
 			Push(
 				Findings,
+
 				super::Contract::Finding_Cargo_Members_Drift,
+
 				super::Contract::Cargo_Manifest_Relative,
+
 				"root Cargo.toml has no [workspace] table",
 			);
 
@@ -620,16 +699,23 @@ fn Audit_Cargo(
 
 		Push(
 			Findings,
+
 			super::Contract::Finding_Cargo_Members_Drift,
+
 			super::Contract::Cargo_Manifest_Relative,
+
 			&format!(
 				"[workspace] members differ from the discovered member crates \
 				 (expected={}, found={}, missing=[{}], extra=[{}]); \
 				 regenerate with `{}`",
 				Expected_Members.len(),
+
 				Actual_Members.len(),
+
 				Missing.join(", "),
+
 				Extra.join(", "),
+
 				super::Contract::Regen_Command
 			),
 		);
@@ -640,6 +726,7 @@ fn Audit_Cargo(
 
 	if let Some(Dependencies) =
 		Workspace.get("dependencies").and_then(|Each| Each.as_table())
+
 	{
 		for (Key, Dependency) in Dependencies {
 			let Some(Table) = Dependency.as_table() else {
@@ -647,6 +734,7 @@ fn Audit_Cargo(
 			};
 
 			let Some(Path) = Table.get("path").and_then(|Each| Each.as_str())
+
 			else {
 				continue;
 			};
@@ -681,6 +769,7 @@ fn Audit_Cargo(
 				None => {
 					Details.push(format!(
 						"missing {Key} = {{ path = \"{}\" }}",
+
 						Expected.1
 					))
 				},
@@ -707,12 +796,16 @@ fn Audit_Cargo(
 
 		Push(
 			Findings,
+
 			super::Contract::Finding_Cargo_Workspace_Dependency_Drift,
+
 			super::Contract::Cargo_Manifest_Relative,
+
 			&format!(
 				"internal [workspace.dependencies] entries differ from the \
 				 projected crate topology: {}; regenerate with `{}`",
 				Details.join("; "),
+
 				super::Contract::Regen_Command
 			),
 		);
@@ -731,8 +824,11 @@ fn Audit_Cargo(
 		}) {
 			Push(
 				Findings,
+
 				super::Contract::Finding_Cargo_Internal_Edge_Invalid,
+
 				&format!("{}/Cargo.toml", Edge.From),
+
 				&format!(
 					"internal edge [{}] -> `{}` ({}) does not resolve to a \
 					 projected workspace dependency or member crate",
@@ -748,12 +844,18 @@ fn Discover_Crates(
 ) -> Result<
 	(
 		Vec<super::Model::Crate>,
+
 		Vec<super::Model::Workspace_Dependency>,
+
 		Vec<super::Model::Crate_Edge>,
+
 		Vec<super::Model::Finding>,
 	),
+
 	String,
+
 > {
+
 	let Workspace = Hosted::Workspace::Read(Root)?;
 
 	let Excluded = Workspace.Excluded.clone();
@@ -771,10 +873,15 @@ fn Discover_Crates(
 		if Base.is_dir() {
 			Walk_Crates(
 				Root,
+
 				&Base,
+
 				Group,
+
 				&Excluded,
+
 				&mut Crates,
+
 				&mut Findings,
 			);
 		}
@@ -793,6 +900,7 @@ fn Discover_Crates(
 		if All_Workspace_Keys.contains(&Each.Name) {
 			Dependencies.push((
 				Dependency_Group_Rank(&Each.Group),
+
 				super::Model::Workspace_Dependency {
 					Key: Each.Name.clone(),
 					Package: Each.Name.clone(),
@@ -833,8 +941,11 @@ fn Discover_Crates(
 			Err(Why) => {
 				Push(
 					&mut Findings,
+
 					super::Contract::Finding_Manifest_Unreadable,
+
 					&Each_Crate.Manifest,
+
 					&format!("read member manifest: {Why}"),
 				);
 
@@ -848,8 +959,11 @@ fn Discover_Crates(
 			Err(Why) => {
 				Push(
 					&mut Findings,
+
 					super::Contract::Finding_Manifest_Unreadable,
+
 					&Each_Crate.Manifest,
+
 					&format!("parse member manifest: {Why}"),
 				);
 
@@ -873,6 +987,7 @@ fn Discover_Crates(
 
 		if let Some(Targets) =
 			Table.get("target").and_then(|Each| Each.as_table())
+
 		{
 			for (Target_Name, Target_Value) in Targets {
 				let Some(Target_Table) = Target_Value.as_table() else {
@@ -885,6 +1000,7 @@ fn Discover_Crates(
 					if let Some(Entries) = Target_Table.get(Section) {
 						Sections.push((
 							format!("target.{Target_Name}.{Section}"),
+
 							Entries.clone(),
 						));
 					}
@@ -903,7 +1019,9 @@ fn Discover_Crates(
 				};
 
 				if Dep_Table.get("workspace").and_then(|Each| Each.as_bool())
+
 					== Some(true)
+
 				{
 					if !All_Workspace_Keys.contains(Key) {
 						Push(
@@ -952,12 +1070,14 @@ fn Discover_Crates(
 
 				let Some(Path_Text) =
 					Dep_Table.get("path").and_then(|Each| Each.as_str())
+
 				else {
 					continue;
 				};
 
 				let Resolved = Hosted::Path::Normalize::Fn(&format!(
 					"{}/{}",
+
 					Each_Crate.Directory, Path_Text
 				));
 
@@ -979,8 +1099,11 @@ fn Discover_Crates(
 				} else if super::Contract::Is_Internal_Crate_Path(&Resolved) {
 					Push(
 						&mut Findings,
+
 						super::Contract::Finding_Cargo_Internal_Edge_Invalid,
+
 						&Each_Crate.Manifest,
+
 						&format!(
 							"path dependency `{Key}` in [{Section}] points at \
 							 `{Resolved}`, which is not a workspace member"
@@ -1011,6 +1134,7 @@ fn Walk_Crates(
 
 	Findings: &mut Vec<super::Model::Finding>,
 ) {
+
 	let Relative = Hosted::Path::Relative_Or::Fn(Root, Directory);
 
 	if Hosted::Workspace::Excludes(Excluded, &Relative) {
@@ -1061,8 +1185,11 @@ fn Walk_Crates(
 					Err(Why) => {
 						Push(
 							Findings,
+
 							super::Contract::Finding_Manifest_Unreadable,
+
 							&Manifest_Relative,
+
 							&format!("parse member manifest: {Why}"),
 						)
 					},
@@ -1072,8 +1199,11 @@ fn Walk_Crates(
 			Err(Why) => {
 				Push(
 					Findings,
+
 					super::Contract::Finding_Manifest_Unreadable,
+
 					&Manifest_Relative,
+
 					&format!("read member manifest: {Why}"),
 				)
 			},
@@ -1107,8 +1237,10 @@ fn Walk_Crates(
 }
 
 fn Skip_Directory(Name: &str) -> bool {
+
 	matches!(
 		Name,
+
 		"node_modules"
 			| "Target"
 			| "target"
@@ -1124,12 +1256,14 @@ fn Skip_Directory(Name: &str) -> bool {
 }
 
 fn Skip_Source_Directory(Name: &str) -> bool {
+
 	matches!(Name, "Source" | "Configuration" | "Script" | "Scripts")
 }
 
 fn Group_Rank(Group: &str) -> u8 { if Group == "Substrate" { 0 } else { 1 } }
 
 fn Dependency_Group_Rank(Group: &str) -> u8 {
+
 	if Group == "Element" { 0 } else { 1 }
 }
 
@@ -1142,6 +1276,7 @@ fn Push(
 
 	Detail: &str,
 ) {
+
 	Findings.push(super::Model::Finding {
 		Kind: Kind.to_string(),
 		Subject: Subject.to_string(),

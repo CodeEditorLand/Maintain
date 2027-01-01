@@ -12,6 +12,7 @@
 
 /// Run the automaton until the state stops moving.
 pub fn Fn(Facts:Option<String>, Store:Option<String>) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -23,6 +24,7 @@ pub fn Fn(Facts:Option<String>, Store:Option<String>) -> ErrorResultType<()> {
 
 	let Outcome = ::KnowledgeCore::Round::Fn::Fn(
 		std::path::Path::new(&Store),
+
 		Facts.as_ref().map(|Each| std::path::Path::new(Each)),
 	)
 	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
@@ -46,6 +48,7 @@ pub fn Fn(Facts:Option<String>, Store:Option<String>) -> ErrorResultType<()> {
 	// An unsettled or oscillating automaton is a failure, not a report.
 	M!(Guard(
 		Outcome.Converged,
+
 		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 			"the loop did not settle: {Outcome}"
 		))
@@ -55,4 +58,5 @@ pub fn Fn(Facts:Option<String>, Store:Option<String>) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

@@ -62,6 +62,7 @@
 
 /// The knowledge shards one selected test suite maps to.
 pub fn Suite_Shards(Suite:&Impact::Suite) -> Vec<String> {
+
 	let Path = match Suite.Path.is_empty() {
 		true => Suite.Package.as_str(),
 
@@ -73,6 +74,7 @@ pub fn Suite_Shards(Suite:&Impact::Suite) -> Vec<String> {
 
 /// Partition a test plan's suites into deterministic shard groups.
 pub fn Groups(Plan:&Impact::Plan) -> Vec<(String, Vec<Impact::Suite>)> {
+
 	let mut By_Name:BBTreeMap<String, Impact::Suite> = BBTreeMap::new();
 
 	let mut Names:Vec<String> = Vec::new();
@@ -112,6 +114,7 @@ pub fn Lanes(
 
 	Bound:usize,
 ) -> Vec<(String, Vec<Impact::Suite>)> {
+
 	let Groups = Groups(Plan);
 
 	if Bound <= 1 {
@@ -183,9 +186,12 @@ pub fn Resolve(
 
 	Override:Option<u64>,
 ) -> usize {
+
 	Hosted::Execution::Worker::Resolve(
 		Hosted::Execution::Worker::Workload::Cargo,
+
 		Resources,
+
 		Override,
 	)
 	.max(1)
@@ -193,8 +199,10 @@ pub fn Resolve(
 
 /// The memory-aware worker bound for the current host.
 pub fn Workers() -> usize {
+
 	Hosted::Execution::Worker::Resolve_Environment(
 		Hosted::Execution::Worker::Workload::Cargo,
+
 		Hosted::Environment::Typed::ReadMaintainWorkers(),
 	)
 	.max(1)
@@ -215,6 +223,7 @@ pub fn Run(
 
 	DryRun:bool,
 ) -> Result<Impact::Summary, String> {
+
 	if Plan.Mode == Impact::Mode::Unchanged {
 		return Impact::Run(Root, Plan, Check, DryRun);
 	}
@@ -232,12 +241,15 @@ pub fn Run(
 
 	let mut States:Vec<(
 		Hosted::Stage::Cache_Status,
+
 		Hosted::Stage::Why_Rebuilt,
 	)> = vec![
 		(
 			Hosted::Stage::Cache_Status::Uncached,
+
 			Hosted::Stage::Why_Rebuilt::Always_Run,
 		);
+
 		Plan.Suites.len()
 	];
 
@@ -264,13 +276,21 @@ pub fn Run(
 
 						Impact::Record_Telemetry(
 							"Maintain.Test",
+
 							"Element/Maintain/Configuration/Source/Test/Shard.rs",
+
 							Hosted::Stage::Cache_Status::Hit,
+
 							Hosted::Stage::Why_Rebuilt::Current,
+
 							Measured,
+
 							true,
+
 							false,
+
 							Some(Each.Input_Digest.as_str()),
+
 							Some(Output.as_str()),
 						);
 
@@ -322,8 +342,11 @@ pub fn Run(
 
 	println!(
 		"test-impact\tmode={}\tsuites={}\tshards={}",
+
 		Plan.Mode.Label(),
+
 		Plan.Suites.len(),
+
 		Partitioned.len()
 	);
 
@@ -360,10 +383,13 @@ pub fn Run(
 				move |Items:&Vec<(usize, Impact::Suite)>|
 				 -> ErrorResultType<
 					Vec<(usize, Result<(), String>, Hosted::Stage::Measured)>,
+
 				> {
 					let mut Results:Vec<(
 						usize,
+
 						Result<(), String>,
+
 						Hosted::Stage::Measured,
 					)> = Vec::new();
 
@@ -425,8 +451,11 @@ pub fn Run(
 					Some(Each) => {
 						let Written = Incremental::Record(
 							Root,
+
 							Each,
+
 							Impact::Stage,
+
 							&Suite.Name,
 						);
 
@@ -444,13 +473,20 @@ pub fn Run(
 
 				Impact::Record_Telemetry(
 					"Maintain.Test",
+
 					"Element/Maintain/Configuration/Source/Test/Shard.rs",
+
 					Cache,
+
 					Why_State,
+
 					*Measured,
 					true,
+
 					Recorded,
+
 					Input_Digest.as_deref(),
+
 					Some(Output.as_str()),
 				);
 			},
@@ -460,13 +496,20 @@ pub fn Run(
 
 				Impact::Record_Telemetry(
 					"Maintain.Test",
+
 					"Element/Maintain/Configuration/Source/Test/Shard.rs",
+
 					Cache,
+
 					Why_State,
+
 					*Measured,
 					false,
+
 					false,
+
 					Input_Digest.as_deref(),
+
 					None,
 				);
 
@@ -491,6 +534,7 @@ mod Tests {
 	use Hosted::Execution::Worker::Resources;
 
 	use super::{Groups, Resolve};
+
 	use crate::Test::Impact::{Kind, Mode, Plan, Suite};
 
 	fn Suite_Of(Name:&str, Path:&str) -> Suite {
@@ -526,6 +570,7 @@ mod Tests {
 			Suites,
 
 			Notes:Vec::new(),
+
 			Impact:Default::default(),
 
 		}
@@ -535,10 +580,13 @@ mod Tests {
 	fn Groups_Preserve_Canonical_Shard_And_Suite_Order() {
 		let Plan = Plan_Of(vec![
 			Suite_Of("a", "Element/Maintain/Test/Validate.rs"),
+
 			Suite_Of(
 				"b",
+
 				"Element/Maintain/Configuration/Source/Test/Shard.rs",
 			),
+
 			Suite_Of("c", "Element/Maintain/Test/Validate.rs"),
 		]);
 
@@ -559,6 +607,7 @@ mod Tests {
 
 		assert_eq!(
 			Sorted,
+
 			vec!["a".to_string(), "b".to_string(), "c".to_string()]
 		);
 
@@ -598,6 +647,7 @@ mod Tests {
 use std::{path::Path, sync::Arc};
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{Test::Impact, Validate, Validate::Incremental};

@@ -66,6 +66,7 @@
 
 /// One incremental Gate run: outcomes plus the deterministic selection plan.
 pub struct Run_Result {
+
 	/// Gate outcome rows in execution order.
 	pub Outcomes:Vec<crate::Gate::Outcome::GateOutcomeRow>,
 
@@ -79,6 +80,7 @@ pub fn Run_Request(
 
 	Request:&crate::Validate::Select::Request,
 ) -> Result<Run_Result, String> {
+
 	let Plan = crate::Validate::Select::Build(Root, Request)?;
 
 	let Outcomes = Run_With_Plan(Root, &Plan, true);
@@ -94,6 +96,7 @@ pub fn Run_With_Plan(
 
 	Cached:bool,
 ) -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
+
 	match Plan.Mode {
 		crate::Validate::Select::Mode::Unchanged => Vec::new(),
 
@@ -120,6 +123,7 @@ pub fn Run_With_Plan(
 pub fn Run_Full_Uncached(
 	Root:&std::path::Path,
 ) -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
+
 	crate::Validate::Incremental::Clear_Last_Prune();
 
 	let (Outcomes, Measured) = Hosted::Stage::Measure(|| {
@@ -144,6 +148,7 @@ pub fn Run_Full_Uncached(
 
 	let Detail = Hosted::Stage::Detail::New(
 		Hosted::Stage::Cache_Status::Uncached,
+
 		Hosted::Stage::Why_Rebuilt::Cache_Disabled,
 	)
 	.With_Input(Hosted::Stage::Digest_Parts(&Names))
@@ -152,8 +157,11 @@ pub fn Run_Full_Uncached(
 
 	::Generator::Stage::Record(
 		"Maintain.Gate",
+
 		"Element/Maintain/Configuration/Source/Gate.rs",
+
 		Measured,
+
 		Detail,
 	);
 
@@ -162,8 +170,11 @@ pub fn Run_Full_Uncached(
 
 	let _ = crate::Performance::Metrics::Emit_Process_With_Bypass(
 		Root,
+
 		Selection,
+
 		None,
+
 		true,
 	);
 
@@ -176,6 +187,7 @@ pub fn Run_All(
 
 	Cached:bool,
 ) -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
+
 	let mut Gate_Names:Vec<String> = Vec::new();
 
 	for Check in crate::Gate::Checks::All() {
@@ -200,6 +212,7 @@ pub fn Run_Selected_Names(
 
 	Cached:bool,
 ) -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
+
 	let Session = crate::Validate::Incremental::Session::New(Root);
 
 	#[derive(Clone, Copy)]
@@ -273,6 +286,7 @@ pub fn Run_Selected_Names(
 		if !Known_Gates.iter().any(|Each| Each == Name) {
 			Outcomes.push(crate::Gate::Outcome::GateOutcomeRow::New(
 				&format!("UnknownGate:{Name}"),
+
 				Err(format!(
 					"selected gate `{Name}` is not a Gate::Checks row or derivation gate"
 				)),
@@ -312,10 +326,13 @@ pub fn Run_Selected_Names(
 /// once per cached cycle while miss/hit never double-prune and uncached runs
 /// or no-ops leave no stale snapshot.
 pub fn Prune_Owned(Root:&std::path::Path) {
+
 	crate::Validate::Incremental::Clear_Last_Prune();
 
 	if Root.as_os_str().is_empty()
+
 		|| crate::Validate::Incremental::Bypass_Active()
+
 	{
 		return;
 	}
@@ -358,10 +375,15 @@ pub fn Prune_Owned(Root:&std::path::Path) {
 
 	let _ = crate::Validate::Incremental::Prune_With_Dead_Except(
 		Root,
+
 		"",
+
 		None,
+
 		crate::Validate::Incremental::Maximum_Entries,
+
 		Some(Extra_Ref),
+
 		&Excluded,
 	);
 }
@@ -370,14 +392,18 @@ pub fn Prune_Owned(Root:&std::path::Path) {
 /// invalidates every cached check outcome.
 const HARNESS_INPUTS:&[&str] = &[
 	"Element/Maintain/Configuration/Source/Gate.rs",
+
 	"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 	"Element/Maintain/Configuration/Source/Gate/Incremental.rs",
+
 	"Element/Maintain/Configuration/Source/Validate/Incremental.rs",
 ];
 
 fn Augmented_Inputs(
 	Inputs:&[::GeneratorRegistry::Input_Declaration],
 ) -> Vec<::GeneratorRegistry::Input_Declaration> {
+
 	let mut Out:Vec<::GeneratorRegistry::Input_Declaration> = Inputs.to_vec();
 
 	for Path in HARNESS_INPUTS {
@@ -405,9 +431,11 @@ fn Run_Check(
 
 	Cached:bool,
 ) -> crate::Gate::Outcome::GateOutcomeRow {
+
 	let mut Inputs = Augmented_Inputs(crate::Gate::Checks::Inputs(Check.Name));
 
 	if matches!(Check.Name, "GenerationProvenanceCheck" | "TypeScriptValidity")
+
 	{
 		for Output in crate::Validate::Incremental::All_Ledger_Outputs() {
 			if !Inputs.iter().any(|Each| {
@@ -425,12 +453,19 @@ fn Run_Check(
 
 	Run_Body(
 		Root,
+
 		Session,
+
 		Check.Name,
+
 		&Inputs,
+
 		Check.Needs_Root,
+
 		Check.Cache,
+
 		Check.Run,
+
 		Cached,
 	)
 }
@@ -444,16 +479,24 @@ fn Run_Derivation(
 
 	Cached:bool,
 ) -> crate::Gate::Outcome::GateOutcomeRow {
+
 	let Inputs = Augmented_Inputs(Gate.Inputs);
 
 	Run_Body(
 		Root,
+
 		Session,
+
 		Gate.Name,
+
 		&Inputs,
+
 		Gate.Needs_Root,
+
 		Cacheable_Derivation_Gate(Gate.Name),
+
 		Gate.Run,
+
 		Cached,
 	)
 }
@@ -463,8 +506,10 @@ fn Run_Derivation(
 /// `include_str!` sources, performance stage-cache entries or owner size
 /// budgets outside their declared inputs always run.
 pub fn Cacheable_Derivation_Gate(Name:&str) -> bool {
+
 	!matches!(
 		Name,
+
 		"ValidationHarnessCheck"
 			| "PerformanceBudgetCheck"
 			| "BuildIntegralityCheck"
@@ -491,6 +536,7 @@ fn Run_Body(
 
 	Cached:bool,
 ) -> crate::Gate::Outcome::GateOutcomeRow {
+
 	let (Verdict, Measured) = Hosted::Stage::Measure(|| {
 		let Configuration = [
 			("stage", "maintain-gate"),
@@ -505,9 +551,13 @@ fn Run_Body(
 				Session
 					.Identity(
 						crate::Validate::Incremental::Namespace_Gate,
+
 						crate::Validate::Incremental::Stage_Gate,
+
 						Name,
+
 						Inputs,
+
 						&Configuration,
 					)
 					.ok()
@@ -520,10 +570,15 @@ fn Run_Body(
 
 		crate::Validate::Incremental::Run_Outcome(
 			Root,
+
 			crate::Validate::Incremental::Stage_Gate,
+
 			Name,
+
 			Identity.as_ref(),
+
 			Cached && Cacheable,
+
 			|| {
 				if Bypass_Body {
 					let _Bypass =
@@ -550,8 +605,11 @@ fn Run_Body(
 
 	::Generator::Stage::Record(
 		&format!("Maintain.Gate.{Name}"),
+
 		"Element/Maintain/Configuration/Source/Gate/Incremental.rs",
+
 		Measured,
+
 		Detail,
 	);
 
@@ -565,6 +623,7 @@ pub fn Run_Validators(
 
 	Validator_Names:&[String],
 ) -> crate::Gate::Outcome::GateOutcomeRow {
+
 	let Options = ::ValidateModel::Options::ValidateModelOptionsRow {
 		Root:Some(Root.to_path_buf()),
 
@@ -585,6 +644,7 @@ pub fn Run_Validators(
 	if Errors.is_empty() {
 		return crate::Gate::Outcome::GateOutcomeRow::New(
 			"ValidationHarnessCheck",
+
 			Ok(()),
 		);
 	}
@@ -607,6 +667,7 @@ pub fn Run_Validators(
 
 	crate::Gate::Outcome::GateOutcomeRow::New(
 		"ValidationHarnessCheck",
+
 		Err(format!("validate: {Total} problem(s): {}", Shown.join("; "))),
 	)
 }

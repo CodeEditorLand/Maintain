@@ -29,6 +29,7 @@ pub mod Windows;
 /// The signing settings of each platform.
 #[derive(Debug, Deserialize, Clone)]
 pub struct BinarySign {
+
 	/// The macOS signing settings.
 	#[serde(rename = "macos")]
 	pub MacOS:Option<MacOS::SignMacOSRow>,
@@ -46,14 +47,19 @@ pub struct BinarySign {
 // Canonical ConfigurationCoreBinarySign Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	BinarySignKind,
+
 	"ConfigurationCoreBinarySign",
+
 	BinarySign,
+
 	Columns = ["MacOS", "Windows", "Linux"]
 );
+
 /// Canonical Container row for one BinarySign.
 pub type BinarySignContainer = Carrier::Row<BinarySignKind>;
 
 impl BinarySign {
+
 	/// Wraps this BinarySign row as one canonical Container row.
 	pub fn As_Container(&self) -> BinarySignContainer {
 		BinarySignContainer::From_Body(String::from("ConfigurationCoreBinarySign"), self.clone())

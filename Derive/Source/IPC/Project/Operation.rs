@@ -23,6 +23,7 @@
 /// One protocol operation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectOperationRow {
+
 	/// The record schema this value is written against.
 	pub Schema:String,
 
@@ -56,6 +57,7 @@ pub mod ImplCanonicalValue;
 
 /// Validates one ProjectOperationRow row: Schema is required.
 pub fn Validate_ProjectOperationRow(Body:&ProjectOperationRow) -> Result<(), String> {
+
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("DeriveProjectOperationRow: Schema is required"));
 	}
@@ -66,15 +68,21 @@ pub fn Validate_ProjectOperationRow(Body:&ProjectOperationRow) -> Result<(), Str
 // Canonical DeriveProjectOperationRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectOperationRowKind,
+
 	"DeriveProjectOperationRow",
+
 	ProjectOperationRow,
+
 	Columns = ["Schema", "Identity", "Invocation", "Parameter", "Outcome", "Cancellation", "Effect"],
+
 	Validate = Validate_ProjectOperationRow
 );
+
 /// Canonical Container row for one ProjectOperationRow.
 pub type ProjectOperationRowContainer = Carrier::Row<ProjectOperationRowKind>;
 
 impl ProjectOperationRow {
+
 	/// Wraps this ProjectOperationRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectOperationRowContainer {
 		ProjectOperationRowContainer::From_Body(format!("DeriveProjectOperationRow:{}", self.Schema), self.clone())

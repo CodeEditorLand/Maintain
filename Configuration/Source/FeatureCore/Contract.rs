@@ -80,72 +80,121 @@ pub const ProfileDescriptorsModule:&str =
 pub const Projections:&[(&str, &str, &str, &str, &str)] = &[
 	(
 		"Mountain.FeatureCore.Manifest",
+
 		RuntimeModule,
+
 		"Mountain",
+
 		"Rust",
+
 		"Maintain.FeatureCore",
 	),
+
 	(
 		"Sky.FeatureCore.Defines",
+
 		DefinesModule,
+
 		"Sky",
+
 		"TypeScript",
+
 		"Maintain.FeatureCore",
 	),
+
 	(
 		"Common.FeatureCore.Capability",
+
 		CapabilityTypeScriptModule,
+
 		"Common",
+
 		"TypeScript",
+
 		"Maintain.FeatureCore",
 	),
+
 	(
 		"Common.FeatureCore.Runtime",
+
 		RuntimeTypeScriptModule,
+
 		"Common",
+
 		"TypeScript",
+
 		"Maintain.FeatureCore",
 	),
+
 	(
 		"Mountain.FeatureCore.ServicePlan",
+
 		ServicePlanModule,
+
 		"Mountain",
+
 		"Rust",
+
 		"Maintain.FeatureCore",
 	),
+
 	(
 		"Common.FeatureCore.ServicePlan",
+
 		ServicePlanTypeScriptModule,
+
 		"Common",
+
 		"TypeScript",
+
 		"Maintain.FeatureCore",
 	),
+
 	(
 		"Mountain.FeatureCore.ProfileSurfaces",
+
 		ProfileSurfacesModule,
+
 		"Mountain",
+
 		"Rust",
+
 		"Maintain.FeatureCore",
 	),
+
 	(
 		"Common.FeatureCore.ProfileSurfaces",
+
 		ProfileSurfacesTypeScriptModule,
+
 		"Common",
+
 		"TypeScript",
+
 		"Maintain.FeatureCore",
 	),
+
 	(
 		"Maintain.ProfileDescriptors",
+
 		ProfileDescriptorsModule,
+
 		"Maintain",
+
 		"Rust",
+
 		"Maintain.Template.Profiles",
 	),
+
 	(
 		"Store.FeatureGraph",
+
 		"Target/Knowledge.redb",
+
 		"LibraryStore::Derived::FeatureGraph",
+
 		"DerivedRows",
+
 		"Maintain.FeatureCore",
 	),
 ];
@@ -153,30 +202,46 @@ pub const Projections:&[(&str, &str, &str, &str, &str)] = &[
 /// Inputs hashed into the engine fingerprint, in a fixed order.
 pub const FingerprintFiles:&[&str] = &[
 	".config/land/profiles.toml",
+
 	".config/land/generated/pairings.toml",
+
 	".config/land/generated/Profile_Descriptors.rs",
+
 	"Element/Mountain/Cargo.toml",
+
 	"Element/Rest/Cargo.toml",
+
 	"Element/Maintain/Cargo.toml",
+
 	"Element/Air/Cargo.toml",
+
 	"Element/Common/Configuration/Source/Surface.rs",
+
 	"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 ];
 
 /// Inputs hashed into the engine fingerprint as directories, in a fixed order.
 pub const FingerprintDirectories:&[&str] = &[
 	".config/land/generated/profiles",
+
 	"Element/Maintain/Configuration/Source/FeatureCore",
+
 	"Element/Maintain/FeatureCore/Source",
+
 	"Element/Maintain/DeriveTransport/Source",
+
 	"Element/Common/Configuration/Source/Surface",
+
 	"Element/Common/Configuration/Source/Provider",
+
 	"Element/Common/Configuration/Source/ObjectOwnership",
+
 	"Element/Common/Configuration/Source/Generated",
 ];
 
 /// Join a repository-relative, forward-slashed path onto the Land root.
 pub fn Join(Root:&Path, Relative:&str) -> PathBuf {
+
 	let mut Out = Root.to_path_buf();
 
 	for Part in Relative.split('/') {
@@ -199,18 +264,28 @@ pub fn Directory_Files(
 
 	Relative:&str,
 ) -> Result<Vec<String>, String> {
+
 	let Directory = Join(Root, Relative);
 
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&[],
+
 		Suffixes:&[],
+
 		Skip_Directories:&[],
+
 		Skip_Directory_Prefix:&[],
+
 		Skip_File:None,
+
 		Excluded:&[],
+
 		Root:None,
+
 		Max_Bytes:None,
+
 		Follow_Links:true,
+
 		Refuse_Errors:true,
 	};
 

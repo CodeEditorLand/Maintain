@@ -13,6 +13,7 @@
 /// Whether `Surface` is `Row` itself or a method tile of the shape `Row`
 /// (`<Row>/$<method>`).
 pub(crate) fn Fn(Row:&str, Surface:&str) -> bool {
+
 	Row == Surface
 		|| Surface.strip_prefix(Row).is_some_and(|Rest| Rest.starts_with("/$"))
 }

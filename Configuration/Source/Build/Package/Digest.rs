@@ -53,6 +53,7 @@
 /// One source file to materialize under `app/`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Copy_File {
+
 	/// Forward-slashed destination path relative to `app/`.
 	pub(super) Relative:String,
 
@@ -66,6 +67,7 @@ pub(super) struct Copy_File {
 /// Content-addressed copy plan shared by the input digest and incremental copy.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Copy_Plan {
+
 	/// Digest of every copy input and its configuration label.
 	pub(super) Input_Digest:String,
 
@@ -78,11 +80,13 @@ pub(super) struct Copy_Plan {
 
 /// Content digest of everything one package copy materializes.
 pub fn Input(Source:&Package_Source) -> Result<String, String> {
+
 	Plan(Source).map(|Each| Each.Input_Digest)
 }
 
 /// Content-addressed plan of everything one package copy materializes.
 pub(super) fn Plan(Source:&Package_Source) -> Result<Copy_Plan, String> {
+
 	let mut Parts:Vec<String> = vec![String::from("land.package-copy-input/1")];
 
 	let mut Directories:Vec<String> = Vec::new();
@@ -110,6 +114,7 @@ pub(super) fn Plan(Source:&Package_Source) -> Result<Copy_Plan, String> {
 
 			Parts.push(format!(
 				"executable\t{}\t{}",
+
 				Executable.Name, Executable_Digest
 			));
 
@@ -141,6 +146,7 @@ pub(super) fn Plan(Source:&Package_Source) -> Result<Copy_Plan, String> {
 				std::fs::canonicalize(&Source.Land_Root).map_err(|Why| {
 					format!(
 						"canonicalize package Land root {}: {Why}",
+
 						Source.Land_Root
 					)
 				})?;
@@ -172,6 +178,7 @@ pub(super) fn Plan(Source:&Package_Source) -> Result<Copy_Plan, String> {
 					std::fs::canonicalize(&From).map_err(|Why| {
 						format!(
 							"package resource source {} for key `{Key}`: {Why}",
+
 							From.display()
 						)
 					})?;
@@ -181,6 +188,7 @@ pub(super) fn Plan(Source:&Package_Source) -> Result<Copy_Plan, String> {
 						"package resource source {} for key `{Key}` is outside \
 						 the Land root {}",
 						From.display(),
+
 						Root.display()
 					));
 				}
@@ -189,14 +197,19 @@ pub(super) fn Plan(Source:&Package_Source) -> Result<Copy_Plan, String> {
 
 				Parts.push(format!(
 					"resource\t{Key}\t{Destination}\t{}",
+
 					Rows_Digest(&Rows)
 				));
 
 				Append_Tree(
 					&From_Full,
+
 					Destination,
+
 					&Rows,
+
 					&mut Directories,
+
 					&mut Files,
 				);
 			}
@@ -208,6 +221,7 @@ pub(super) fn Plan(Source:&Package_Source) -> Result<Copy_Plan, String> {
 			if !Tree_Path.is_dir() {
 				return Err(format!(
 					"Rest package tree is missing: {}",
+
 					Tree_Path.display()
 				));
 			}
@@ -269,6 +283,7 @@ fn Append_Tree(
 
 	Files:&mut Vec<Copy_File>,
 ) {
+
 	for (Relative, SHA) in Rows {
 		let Target = Destination_Path(Destination, Relative);
 
@@ -292,6 +307,7 @@ fn Append_Tree(
 
 /// Join one walked relative path under a mapped destination.
 fn Destination_Path(Destination:&str, Relative:&str) -> String {
+
 	let Relative = match Relative {
 		"." => "",
 
@@ -313,6 +329,7 @@ fn Destination_Path(Destination:&str, Relative:&str) -> String {
 /// so the materialized tree, the copy creation and the plan output digest
 /// agree.
 fn Include_Ancestors(Directories:&mut Vec<String>, Files:&[Copy_File]) {
+
 	let mut All:Vec<String> = Vec::new();
 
 	for Directory in Directories.iter() {
@@ -330,6 +347,7 @@ fn Include_Ancestors(Directories:&mut Vec<String>, Files:&[Copy_File]) {
 
 /// Push `Relative` and each of its parent directories in order.
 fn Push_Ancestors(Relative:&str, Out:&mut Vec<String>) {
+
 	let mut Current = String::new();
 
 	for Segment in Relative.split('/') {
@@ -349,6 +367,7 @@ fn Push_Ancestors(Relative:&str, Out:&mut Vec<String>) {
 
 /// Content digest of the complete materialized `app/` tree.
 pub fn Output(App_Root:&Path) -> Result<String, String> {
+
 	Output_Rows(App_Root).map(|(_, Digest)| Digest)
 }
 
@@ -356,6 +375,7 @@ pub fn Output(App_Root:&Path) -> Result<String, String> {
 pub(super) fn Plan_Output_Rows(
 	Plan:&Copy_Plan,
 ) -> (Vec<(String, String)>, String) {
+
 	let Files:BBTreeMap<String, String> = Plan
 		.Files
 		.iter()
@@ -386,6 +406,7 @@ pub(super) fn Plan_Output_Rows(
 pub(super) fn Output_Rows(
 	App_Root:&Path,
 ) -> Result<(Vec<(String, String)>, String), String> {
+
 	let Meta = std::fs::symlink_metadata(App_Root).map_err(|Why| {
 		format!("package app root {}: {Why}", App_Root.display())
 	})?;
@@ -393,6 +414,7 @@ pub(super) fn Output_Rows(
 	if super::Copy::Is_Link(&Meta) {
 		return Err(format!(
 			"package app root {} is a symbolic link or junction",
+
 			App_Root.display()
 		));
 	}
@@ -400,6 +422,7 @@ pub(super) fn Output_Rows(
 	if !Meta.is_dir() {
 		return Err(format!(
 			"package app root {} is not a directory",
+
 			App_Root.display()
 		));
 	}
@@ -412,6 +435,7 @@ pub(super) fn Output_Rows(
 
 	let Digests = ::Runtime::Pool::Ordered::Each::Fn(
 		&Files,
+
 		|Each:&(String, PathBuf)| -> Result<String, String> {
 			Hosted::Digest::File::Fn(&Each.1).map_err(|Why| {
 				format!("digest package app file {}: {Why}", Each.1.display())
@@ -439,6 +463,7 @@ pub(super) fn Output_Rows(
 pub fn Outputs_Current(
 	Outputs:&[Hosted::Stage::Cache::Output],
 ) -> Hosted::Stage::Cache::Output_State {
+
 	let Capture:std::cell::RefCell<Option<Vec<(String, String)>>> =
 		std::cell::RefCell::new(None);
 
@@ -452,6 +477,7 @@ pub(super) fn Outputs_Current_Capture(
 
 	Capture:&std::cell::RefCell<Option<Vec<(String, String)>>>,
 ) -> Hosted::Stage::Cache::Output_State {
+
 	if Outputs.is_empty() {
 		return Output_State::Missing;
 	}
@@ -494,6 +520,7 @@ pub(super) fn Outputs_Current_Capture(
 /// Content digest and sorted rows of one source file or directory tree,
 /// following links as `Copy` does and refusing a directory cycle.
 fn Tree_Rows(From:&Path) -> Result<Vec<(String, String)>, String> {
+
 	let mut Directories:Vec<String> = Vec::new();
 
 	let mut Files:Vec<(String, PathBuf)> = Vec::new();
@@ -504,6 +531,7 @@ fn Tree_Rows(From:&Path) -> Result<Vec<(String, String)>, String> {
 
 	let Digests = ::Runtime::Pool::Ordered::Each::Fn(
 		&Files,
+
 		|Each:&(String, PathBuf)| -> Result<String, String> {
 			Hosted::Digest::File::Fn(&Each.1).map_err(|Why| {
 				format!("digest package source {}: {Why}", Each.1.display())
@@ -538,6 +566,7 @@ fn Collect_Input(
 
 	Files:&mut Vec<(String, PathBuf)>,
 ) -> Result<(), String> {
+
 	let Meta = std::fs::metadata(From)
 		.map_err(|Why| format!("package source {}: {Why}", From.display()))?;
 
@@ -555,7 +584,9 @@ fn Collect_Input(
 		if !Active.insert(Canonical.clone()) {
 			return Err(format!(
 				"package source {} has a symbolic link or junction cycle at {}",
+
 				From.display(),
+
 				Canonical.display()
 			));
 		}
@@ -600,6 +631,7 @@ fn Collect_Input(
 	} else {
 		Err(format!(
 			"package source {} is neither a file nor a directory",
+
 			From.display()
 		))
 	}
@@ -616,12 +648,14 @@ fn Collect_Output(
 
 	Files:&mut Vec<(String, PathBuf)>,
 ) -> Result<(), String> {
+
 	let Meta = std::fs::symlink_metadata(At)
 		.map_err(|Why| format!("package app entry {}: {Why}", At.display()))?;
 
 	if super::Copy::Is_Link(&Meta) {
 		return Err(format!(
 			"package app entry {} is a symbolic link or junction",
+
 			At.display()
 		));
 	}
@@ -653,6 +687,7 @@ fn Collect_Output(
 			let Name = Entry.file_name().ok_or_else(|| {
 				format!(
 					"package app entry {} has no file name",
+
 					Entry.display()
 				)
 			})?;
@@ -674,6 +709,7 @@ fn Collect_Output(
 	} else {
 		Err(format!(
 			"package app entry {} is neither a file nor a directory",
+
 			At.display()
 		))
 	}
@@ -682,6 +718,7 @@ fn Collect_Output(
 /// Canonical digest of sorted `<relative-path> TAB <file-sha256|directory>`
 /// rows.
 pub(super) fn Rows_Digest(Rows:&[(String, String)]) -> String {
+
 	let mut Sorted:Vec<&(String, String)> = Rows.iter().collect();
 
 	Sorted.sort_by(|Left, Right| Left.0.cmp(&Right.0));
@@ -698,6 +735,7 @@ pub(super) fn Rows_Digest(Rows:&[(String, String)]) -> String {
 
 /// Digest one required package input file, naming it like `Copy` does.
 fn File_Digest(At:&Path, Label:&str) -> Result<String, String> {
+
 	if !At.is_file() {
 		return Err(format!("package {Label} is missing: {}", At.display()));
 	}
@@ -716,6 +754,7 @@ use bbtree::unsync::{
 	BBTreeMap,
 	BBTreeSet,
 };
+
 use Hosted::Stage::Cache::Output_State;
 
 use super::Schema::Package_Source;

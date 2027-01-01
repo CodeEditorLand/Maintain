@@ -26,6 +26,7 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use ::FeatureCore::{
 	Model::{Core, FeatureDef, FeatureSnapshot, InvariantRow, Policy},
 	Registry,
@@ -34,6 +35,7 @@ use ::FeatureCore::{
 use super::Contract;
 
 fn Feature_Key(Owner:&str, ID:&str) -> String {
+
 	format!("Feature/{Owner}::{ID}")
 }
 
@@ -46,6 +48,7 @@ fn Gate_Key(Key:&str) -> String { format!("Gate/{Key}") }
 fn Projection_Key(Key:&str) -> String { format!("Projection/{Key}") }
 
 fn Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+
 	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
@@ -54,6 +57,7 @@ fn Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
 }
 
 fn Flag(Name:&str, Value:bool) -> Store::Derived::Column::DerivedColumn {
+
 	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
@@ -62,6 +66,7 @@ fn Flag(Name:&str, Value:bool) -> Store::Derived::Column::DerivedColumn {
 }
 
 fn List(Name:&str, Values:Vec<String>) -> Store::Derived::Column::DerivedColumn {
+
 	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
@@ -78,6 +83,7 @@ fn Row(
 
 	Digest:&str,
 ) -> Store::Derived::Row::DerivedRowType {
+
 	Store::Derived::Row::DerivedRowType {
 		Kind:Store::Derived::Kind::DerivedKindEnum::FeatureGraph,
 
@@ -92,11 +98,13 @@ fn Row(
 }
 
 fn Edge_Key(Kind:&str, From:&str, To:&str) -> String {
+
 	format!("Edge/{Kind}/{From}->{To}")
 }
 
 /// Project the canonical feature graph into flat `FeatureGraph` derived rows.
 pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
+
 	let Provenance = format!("{}@{}", Contract::DomainID, Contract::Version);
 
 	let Digest = Core.Digest.as_str();
@@ -116,24 +124,43 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 
 		let Values = vec![
 			Text("Type", "Node"),
+
 			Text("Kind", "Feature"),
+
 			Text("ID", Def.ID.as_str()),
+
 			Text("Owner", Def.Owner.as_str()),
+
 			Text("Domain", Def.Domain.as_str()),
+
 			Text("Strategy", Def.Strategy.Key()),
+
 			Text("Policy", Def.Policy.Key()),
+
 			List("Requires", Def.Requires.clone()),
+
 			List("Hosts", Def.Hosts.clone()),
+
 			List("Workbenches", Def.Workbenches.clone()),
+
 			List("ExtensionHosts", Def.ExtensionHosts.clone()),
+
 			List("Transports", Def.Transports.clone()),
+
 			List("Tiers", Def.Tiers.clone()),
+
 			List("Profiles", Def.Profiles.clone()),
+
 			List("Flavors", Def.Flavors.clone()),
+
 			Text("NonReactor", Def.NonReactor.as_str()),
+
 			Text("Reactor", Def.Reactor.as_str()),
+
 			List("TestHooks", Def.TestHooks.clone()),
+
 			Text("Provenance", Def.Provenance.as_str()),
+
 			Text("Summary", Def.Summary.as_str()),
 		];
 
@@ -143,21 +170,36 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for Def in &Core.Capabilities {
 		Push(
 			Capability_Key(Def.Name.as_str()),
+
 			vec![
 				Text("Type", "Node"),
+
 				Text("Kind", "Capability"),
+
 				Text("ID", Def.ID.as_str()),
+
 				Text("Name", Def.Name.as_str()),
+
 				Text("Domain", Def.Domain.as_str()),
+
 				Text("Default", Def.Default.as_str()),
+
 				List("Values", Def.Values.clone()),
+
 				List("Defines", Def.Defines.clone()),
+
 				Text("Strategy", Def.Strategy.Key()),
+
 				Text("TierGate", Def.TierGate.Key()),
+
 				Text("TierRationale", Def.TierRationale.as_str()),
+
 				Text("NonReactor", Def.NonReactor.as_str()),
+
 				Text("Reactor", Def.Reactor.as_str()),
+
 				List("TestHooks", Def.TestHooks.clone()),
+
 				Text("Summary", Def.Summary.as_str()),
 			],
 		);
@@ -189,8 +231,11 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 			.map(|Each| {
 				format!(
 					"{}|{}|{}",
+
 					Each.Feature,
+
 					Each.Family,
+
 					Each.Availability.Key()
 				)
 			})
@@ -198,25 +243,44 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 
 		Push(
 			Profile_Key(Snapshot.Profile.as_str()),
+
 			vec![
 				Text("Type", "Node"),
+
 				Text("Kind", "Profile"),
+
 				Text("ID", Snapshot.Profile.as_str()),
+
 				Text("Base", Snapshot.Base.as_str()),
+
 				Text("Flavor", Snapshot.Flavor.as_str()),
+
 				Text("Shell", Snapshot.Shell.as_str()),
+
 				Text("Workbench", Snapshot.Workbench.as_str()),
+
 				Text("ExtensionHost", Snapshot.ExtensionHost.as_str()),
+
 				Text("Transport", Snapshot.Transport.as_str()),
+
 				Text("Classification", Snapshot.Classification.as_str()),
+
 				Flag("Reactor", Snapshot.Reactor),
+
 				Text("CargoProfile", Snapshot.CargoProfile.as_str()),
+
 				List("CargoFeatures", Snapshot.CargoFeatures.clone()),
+
 				List("ProfileFeatures", Snapshot.ProfileFeatures.clone()),
+
 				List("DerivedFeatures", Snapshot.DerivedFeatures.clone()),
+
 				List("Capabilities", Capabilities),
+
 				List("Defines", Defines),
+
 				List("EnabledFeatures", Enabled),
+
 				List("Conformance", Conformance),
 			],
 		);
@@ -225,18 +289,26 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for Row in Registry::Features()
 		.iter()
 		.filter(|Each| matches!(Each.Policy, Policy::Route))
+
 	{
 		let Key = Gate_Key(Row.ID);
 
 		Push(
 			Key.clone(),
+
 			vec![
 				Text("Type", "Node"),
+
 				Text("Kind", "Gate"),
+
 				Text("GateKind", "Route"),
+
 				Text("ID", Row.ID),
+
 				Text("Feature", &format!("{}::{}", Row.Owner, Row.ID)),
+
 				Text("Capability", ""),
+
 				Text("Value", ""),
 			],
 		);
@@ -245,10 +317,14 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 
 		Push(
 			Edge_Key("GateFeature", Key.as_str(), Feature.as_str()),
+
 			vec![
 				Text("Type", "Edge"),
+
 				Text("Kind", "GateFeature"),
+
 				Text("From", Key.as_str()),
+
 				Text("To", Feature.as_str()),
 			],
 		);
@@ -264,34 +340,50 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 
 		Push(
 			Key.clone(),
+
 			vec![
 				Text("Type", "Node"),
+
 				Text("Kind", "Gate"),
+
 				Text("GateKind", "Tier"),
+
 				Text("ID", Row.Key),
+
 				Text("Feature", &format!("Mountain::{}", Row.Feature)),
+
 				Text("Capability", Capability_Node.as_str()),
+
 				Text("Value", Row.Value),
 			],
 		);
 
 		Push(
 			Edge_Key("CapabilityGate", Capability_Node.as_str(), Key.as_str()),
+
 			vec![
 				Text("Type", "Edge"),
+
 				Text("Kind", "CapabilityGate"),
+
 				Text("From", Capability_Node.as_str()),
+
 				Text("To", Key.as_str()),
+
 				Text("Value", Row.Value),
 			],
 		);
 
 		Push(
 			Edge_Key("GateFeature", Key.as_str(), Feature.as_str()),
+
 			vec![
 				Text("Type", "Edge"),
+
 				Text("Kind", "GateFeature"),
+
 				Text("From", Key.as_str()),
+
 				Text("To", Feature.as_str()),
 			],
 		);
@@ -304,23 +396,34 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 
 		Push(
 			Key.clone(),
+
 			vec![
 				Text("Type", "Node"),
+
 				Text("Kind", "Gate"),
+
 				Text("GateKind", "Flag"),
+
 				Text("ID", "Flag.MistDNS"),
+
 				Text("Feature", "Mountain::MistDNS"),
+
 				Text("Capability", ""),
+
 				Text("Value", "truthy"),
 			],
 		);
 
 		Push(
 			Edge_Key("GateFeature", Key.as_str(), Feature.as_str()),
+
 			vec![
 				Text("Type", "Edge"),
+
 				Text("Kind", "GateFeature"),
+
 				Text("From", Key.as_str()),
+
 				Text("To", Feature.as_str()),
 			],
 		);
@@ -329,13 +432,20 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for &(Key, Path, Consumer, Format, Producer) in Contract::Projections {
 		Push(
 			Projection_Key(Key),
+
 			vec![
 				Text("Type", "Node"),
+
 				Text("Kind", "Projection"),
+
 				Text("ID", Key),
+
 				Text("Path", Path),
+
 				Text("Consumer", Consumer),
+
 				Text("Format", Format),
+
 				Text("Producer", Producer),
 			],
 		);
@@ -350,10 +460,14 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 
 				Push(
 					Edge_Key("Tier", From.as_str(), To.as_str()),
+
 					vec![
 						Text("Type", "Edge"),
+
 						Text("Kind", "Tier"),
+
 						Text("From", From.as_str()),
+
 						Text("To", To.as_str()),
 					],
 				);
@@ -362,10 +476,14 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 
 				Push(
 					Edge_Key("Requires", From.as_str(), To.as_str()),
+
 					vec![
 						Text("Type", "Edge"),
+
 						Text("Kind", "Requires"),
+
 						Text("From", From.as_str()),
+
 						Text("To", To.as_str()),
 					],
 				);
@@ -378,11 +496,16 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 
 				Push(
 					Edge_Key("Tier", From.as_str(), To.as_str()),
+
 					vec![
 						Text("Type", "Edge"),
+
 						Text("Kind", "Tier"),
+
 						Text("From", From.as_str()),
+
 						Text("To", To.as_str()),
+
 						Text("Value", Value),
 					],
 				);
@@ -398,11 +521,16 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 
 			Push(
 				Edge_Key("Enables", From.as_str(), To.as_str()),
+
 				vec![
 					Text("Type", "Edge"),
+
 					Text("Kind", "Enables"),
+
 					Text("From", From.as_str()),
+
 					Text("To", To.as_str()),
+
 					Text("Value", Feature.Availability.Key()),
 				],
 			);
@@ -413,11 +541,16 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 
 			Push(
 				Edge_Key("ProfileCapability", From.as_str(), To.as_str()),
+
 				vec![
 					Text("Type", "Edge"),
+
 					Text("Kind", "ProfileCapability"),
+
 					Text("From", From.as_str()),
+
 					Text("To", To.as_str()),
+
 					Text("Value", Value.as_str()),
 				],
 			);
@@ -432,14 +565,17 @@ fn Column_Text<'a>(
 
 	Name:&str,
 ) -> Option<&'a str> {
+
 	match Row.Column(Name) {
 		Some(Store::Derived::Value::DerivedValueEnum::Text(Value)) => Some(Value.as_str()),
+
 		_ => None,
 	}
 }
 
 /// Prove graph closure and exhaustiveness over the canonical core rows.
 pub fn Invariant(Core:&Core) -> InvariantRow {
+
 	let Rows = Rows(Core);
 
 	let mut Problems:Vec<String> = Vec::new();
@@ -469,7 +605,9 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 
 				Edge_Triples.insert((
 					Kind,
+
 					From,
+
 					Column_Text(Row, "To").unwrap_or_default().to_string(),
 				));
 			},
@@ -477,6 +615,7 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 			_ => {
 				Problems.push(format!(
 					"graph row `{}` has no Node/Edge type",
+
 					Row.Key
 				))
 			},
@@ -495,6 +634,7 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 		if !Node_Keys.contains(From) {
 			Problems.push(format!(
 				"edge `{}` starts at missing node `{From}`",
+
 				Row.Key
 			));
 		}
@@ -502,6 +642,7 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 		if !Node_Keys.contains(To) {
 			Problems.push(format!(
 				"edge `{}` ends at missing node `{To}`",
+
 				Row.Key
 			));
 		}
@@ -537,7 +678,9 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 
 			if !Edge_Triples.contains(&(
 				Kind.to_string(),
+
 				Key.clone(),
+
 				To.clone(),
 			)) {
 				Problems
@@ -552,7 +695,9 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 
 					if !Edge_Triples.contains(&(
 						"Tier".to_string(),
+
 						Key.clone(),
+
 						To.clone(),
 					)) {
 						Problems.push(format!(
@@ -590,7 +735,9 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 
 			if !Edge_Triples.contains(&(
 				"Enables".to_string(),
+
 				From.clone(),
+
 				To.clone(),
 			)) {
 				Problems
@@ -603,7 +750,9 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 
 			if !Edge_Triples.contains(&(
 				"ProfileCapability".to_string(),
+
 				From.clone(),
+
 				To.clone(),
 			)) {
 				Problems.push(format!(
@@ -624,6 +773,7 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 	for Row in Registry::Features()
 		.iter()
 		.filter(|Each| matches!(Each.Policy, Policy::Route))
+
 	{
 		let Gate = Gate_Key(Row.ID);
 
@@ -636,6 +786,7 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 		if !Edge_Triples.contains(&("GateFeature".to_string(), Gate, Feature)) {
 			Problems.push(format!(
 				"missing `GateFeature` edge for route gate `{}`",
+
 				Row.ID
 			));
 		}
@@ -655,11 +806,14 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 
 		if !Edge_Triples.contains(&(
 			"CapabilityGate".to_string(),
+
 			Capability_Node,
+
 			Gate.clone(),
 		)) {
 			Problems.push(format!(
 				"missing `CapabilityGate` edge for tier gate `{}`",
+
 				Row.Key
 			));
 		}
@@ -667,6 +821,7 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 		if !Edge_Triples.contains(&("GateFeature".to_string(), Gate, Feature)) {
 			Problems.push(format!(
 				"missing `GateFeature` edge for tier gate `{}`",
+
 				Row.Key
 			));
 		}
@@ -697,8 +852,11 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 			true => {
 				format!(
 					"{} graph rows ({} nodes, {} edges) close every feature, capability, profile, gate and projection",
+
 					Rows.len(),
+
 					Node_Keys.len(),
+
 					Rows.len() - Node_Keys.len()
 				)
 			},
@@ -715,6 +873,7 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 /// Returns the store error when row validation, encoding or the redb
 /// transaction fails.
 pub fn Publish_To(StorePath:&Path, Core:&Core) -> Result<usize, String> {
+
 	let Rows = Rows(Core);
 
 	Store::Derived::Publish::Fn(StorePath, &Rows)
@@ -727,10 +886,12 @@ pub fn Publish_To(StorePath:&Path, Core:&Core) -> Result<usize, String> {
 ///
 /// Returns the derivation or store error.
 pub fn Publish(Root:&Path) -> Result<usize, String> {
+
 	let Core = super::Derive::Fn(Root)?;
 
 	let Rows = Publish_To(
 		&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
+
 		&Core,
 	)?;
 
@@ -742,6 +903,7 @@ pub fn Publish(Root:&Path) -> Result<usize, String> {
 /// The resolved Cargo features of one profile from the graph's typed core,
 /// or `None` when the profile is not generated.
 pub fn Profile_Cargo_Features(Core:&Core, Name:&str) -> Option<Vec<String>> {
+
 	Core.Profiles
 		.iter()
 		.find(|Each| Each.Profile == Name)
@@ -756,6 +918,7 @@ pub fn Feature_Strategy(
 
 	ID:&str,
 ) -> Option<&'static str> {
+
 	Core.Features
 		.iter()
 		.find(|Each| Each.Owner == Owner && Each.ID == ID)

@@ -19,9 +19,12 @@
 
 /// Force the branch onto `Source`, reporting a refusal rather than failing.
 pub fn Fn(Handle:&git2::Repository, Name:&str) {
+
 	match crate::RemoteAccess::Access::Remote::Push::Fn(
 		&Handle,
+
 		"Source",
+
 		&format!("+refs/heads/{0}:refs/heads/{0}", Name),
 	) {
 		Ok(()) => {},
@@ -29,7 +32,9 @@ pub fn Fn(Handle:&git2::Repository, Name:&str) {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
+
 				Word::Upstream,
+
 				&Cause,
 			);
 		},
@@ -37,4 +42,5 @@ pub fn Fn(Handle:&git2::Repository, Name:&str) {
 }
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
+
 use ::Runtime::Report;

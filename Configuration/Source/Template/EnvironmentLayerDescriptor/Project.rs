@@ -36,6 +36,7 @@
 /// Returns an error when the descriptor invariants fail, a generated-region marker is missing,
 /// land-config.json cannot be read or a file cannot be written or removed.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
+
 	super::Validate::Fn()?;
 
 	super::Validate::Turbo(LandRoot)?;
@@ -51,11 +52,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 		let Each = ::TemplateCore::Stage::Project_Text(
 			LandRoot,
+
 			&Manager,
+
 			&Slot,
+
 			Layer.File,
+
 			&Source_Digest,
+
 			DryRun,
+
 			|| Ok(super::Render::Layer(Layer)),
 		)?;
 
@@ -66,11 +73,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 			let Each = ::TemplateCore::Stage::Project_Text(
 				LandRoot,
+
 				&Manager,
+
 				&format!("environment/{Sample_File}"),
+
 				&Sample_File,
+
 				&Source_Digest,
+
 				DryRun,
+
 				|| Ok(Text),
 			)?;
 
@@ -118,11 +131,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let Each = ::TemplateCore::Stage::Project_Text(
 		LandRoot,
+
 		&Manager,
+
 		"environment/land-config",
+
 		".vscode/land-config.json",
+
 		&Source_Digest,
+
 		DryRun,
+
 		|| {
 			let Source = Hosted::Scan::File::Text(&Config_Path)
 				.map_err(|Cause| {
@@ -132,19 +151,25 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 			let Source = Hosted::Text::Region::Fn(
 				&Source,
+
 				"environment-inventory",
+
 				&super::Render::Inventory(),
 			)?;
 
 			let Source = Hosted::Text::Region::Fn(
 				&Source,
+
 				"environment-prefixes",
+
 				&super::Render::Environment_Prefixes(),
 			)?;
 
 			let Source = Hosted::Text::Region::Fn(
 				&Source,
+
 				"profile-aliases",
+
 				&super::Render::Profile_Aliases(),
 			)?;
 
@@ -158,11 +183,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let Each = ::TemplateCore::Stage::Project_Text(
 		LandRoot,
+
 		&Manager,
+
 		"environment/gitignore",
+
 		".gitignore",
+
 		&Source_Digest,
+
 		DryRun,
+
 		|| {
 			let Source = Hosted::Scan::File::Text(&Gitignore_Path)
 				.map_err(|Cause| {
@@ -172,7 +203,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 			Hosted::Text::Region::Fn(
 				&Source,
+
 				"environment-ignores",
+
 				&super::Render::Gitignore(),
 			)
 		},

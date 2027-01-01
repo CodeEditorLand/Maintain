@@ -4,13 +4,17 @@
 /// while an undeclared README is refused.
 #[test]
 fn Element_Declaration_Accepts_Canonical_Plane_Owner_Forms() {
+
 	let Root = crate::Support::Temp_Root::Fn("declaration");
 
 	for (Name, Declaration) in [
 		("Air", "**Plane / Owner** - Product plane, owner [`Air`][Air].\n"),
+
 		("Wind", "**Plane: Product** \\ **Owner:** [`Wind`][Wind].\n"),
+
 		(
 			"Maintain",
+
 			"**Plane / Owner** - [Maintain][Maintain] is the **Maintenance** plane, owner [`Maintain`][Maintain].\n",
 		),
 	] {
@@ -18,6 +22,7 @@ fn Element_Declaration_Accepts_Canonical_Plane_Owner_Forms() {
 
 		std::fs::write(
 			Element.join("README.md"),
+
 			format!("# {Name}\n\n{Declaration}"),
 		)
 		.expect("write README");

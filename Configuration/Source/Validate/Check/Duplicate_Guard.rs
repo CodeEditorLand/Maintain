@@ -45,6 +45,7 @@
 
 /// Report local redefinitions of shared TestSupport guards and fixture helpers.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("duplicate-guard");
@@ -79,9 +80,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				let Trimmed = Line.trim();
 
 				if Trimmed.is_empty()
+
 					|| Trimmed.starts_with("//")
+
 					|| Trimmed.starts_with('"')
+
 					|| Trimmed.contains(".contains(\"")
+
 				{
 					continue;
 				}
@@ -132,8 +137,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			let Name = File.file_name().and_then(|Value| Value.to_str()).unwrap_or("");
 
 			let Whole_File_Test = Name.eq_ignore_ascii_case("Tests.rs")
+
 				|| Name.eq_ignore_ascii_case("Test.rs")
+
 				|| Has_Test_Segment(&Relative)
+
 				|| External_Tests.contains(&File);
 
 			let Lines:Vec<&str> = Text.lines().collect();
@@ -237,9 +245,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				}
 
 				if Trimmed.is_empty()
+
 					|| Trimmed.starts_with("//")
+
 					|| Trimmed.starts_with('"')
+
 					|| Trimmed.contains(".contains(\"")
+
 				{
 					continue;
 				}
@@ -258,6 +270,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			}
 		}
 	}
+
 	Guards.sort();
 
 	Scratch_Roots.sort();
@@ -311,6 +324,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// Every crate `Test` tree under `Element` and `Substrate` at any crate depth.
 fn Test_Trees(Root:&Path) -> Vec<PathBuf> {
+
 	let mut Out = Vec::new();
 
 	for Parent in ["Element", "Substrate"] {
@@ -327,6 +341,7 @@ fn Test_Trees(Root:&Path) -> Vec<PathBuf> {
 /// Collect crate-root `Test` directories below `Directory`, skipping inline
 /// `Source`/`Configuration` unit-test trees and build/vendor directories.
 fn Collect_Test_Trees(Directory:&Path, Out:&mut Vec<PathBuf>) {
+
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return;
 	};
@@ -348,6 +363,7 @@ fn Collect_Test_Trees(Directory:&Path, Out:&mut Vec<PathBuf>) {
 
 		if matches!(
 			Name,
+
 			"Source" | "Configuration" | "Documentation" | "Generated" | "generated"
 				| "Target" | "target" | "node_modules" | "dist" | "vendor" | "Vendor"
 				| ".git" | "coverage" | ".turbo" | ".astro"
@@ -363,6 +379,7 @@ fn Collect_Test_Trees(Directory:&Path, Out:&mut Vec<PathBuf>) {
 /// exclusions, so excluded crates (for example `Element/Water`) are still
 /// audited.
 fn Rust_Files(Directory:&Path, Out:&mut Vec<PathBuf>) {
+
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return;
 	};
@@ -386,6 +403,7 @@ fn Rust_Files(Directory:&Path, Out:&mut Vec<PathBuf>) {
 
 /// Source trees of the Maintain leaf crates (excluding the Maintain root).
 fn Maintain_Leaf_Sources(Root:&Path) -> Vec<PathBuf> {
+
 	let mut Out = Vec::new();
 
 	let Ok(Entries) = std::fs::read_dir(Root.join("Element").join("Maintain")) else {
@@ -419,6 +437,7 @@ fn Maintain_Leaf_Sources(Root:&Path) -> Vec<PathBuf> {
 
 /// Whether `Relative` contains a `Test` or `Tests` directory segment below `Source`.
 fn Has_Test_Segment(Relative:&str) -> bool {
+
 	Relative
 		.split('/')
 		.any(|Segment| Segment.eq_ignore_ascii_case("Test") || Segment.eq_ignore_ascii_case("Tests"))
@@ -426,6 +445,7 @@ fn Has_Test_Segment(Relative:&str) -> bool {
 
 /// Strip one leading test attribute from a trimmed line and return the rest.
 fn Strip_Test_Attribute(Line:&str) -> Option<&str> {
+
 	for Prefix in ["#[cfg(test)]", "#[test]"] {
 		if let Some(Rest) = Line.strip_prefix(Prefix) {
 			return Some(Rest.trim_start());
@@ -444,6 +464,7 @@ fn Strip_Test_Attribute(Line:&str) -> Option<&str> {
 /// Resolve files declared as external test modules through
 /// `#[cfg(test)] mod Name;` or `#[cfg(test)] #[path = "..."] mod Name;`.
 fn External_Test_Files(Files:&[PathBuf]) -> Vec<PathBuf> {
+
 	let mut Out = Vec::new();
 
 	let mut Candidates:Vec<PathBuf> = Vec::new();
@@ -454,11 +475,14 @@ fn External_Test_Files(Files:&[PathBuf]) -> Vec<PathBuf> {
 		};
 
 		if Text.contains("include!(")
+
 			|| Whole_Test_Path(File)
+
 			|| ((Text.contains("#[cfg(test)]")
 				|| Text.contains("#[test]")
 				|| Text.contains("#[tokio::test"))
 				&& Text.contains("mod "))
+
 		{
 			Candidates.push(File.clone());
 		}
@@ -545,6 +569,7 @@ fn External_Test_Files(Files:&[PathBuf]) -> Vec<PathBuf> {
 
 /// Whether a leaf Source path is a whole-file test by filename or Test/Tests segment.
 fn Whole_Test_Path(File:&Path) -> bool {
+
 	let Name = File.file_name().and_then(|Value| Value.to_str()).unwrap_or("");
 
 	if Name.eq_ignore_ascii_case("Tests.rs") || Name.eq_ignore_ascii_case("Test.rs") {
@@ -566,6 +591,7 @@ fn Whole_Test_Path(File:&Path) -> bool {
 /// `mod Name;` targets and append them to `Out`. Returns whether a new target
 /// was appended.
 fn Scan_Test_Targets(File:&Path, Whole:bool, Out:&mut Vec<PathBuf>) -> bool {
+
 	let Ok(Text) = Read_Text(File) else {
 		return false;
 	};
@@ -601,8 +627,10 @@ fn Scan_Test_Targets(File:&Path, Whole:bool, Out:&mut Vec<PathBuf>) -> bool {
 			if let Some(Name) = External_Module_Name(Trimmed) {
 				let Targets = match Pending_Path.take() {
 					Some(Path) => vec![Parent.join(Path)],
+
 					None => vec![
 						Parent.join(format!("{Name}.rs")),
+
 						Parent.join(Name).join("mod.rs"),
 					],
 				};
@@ -720,9 +748,13 @@ fn Scan_Test_Targets(File:&Path, Whole:bool, Out:&mut Vec<PathBuf>) -> bool {
 		}
 
 		if Trimmed.is_empty()
+
 			|| Trimmed.starts_with("//")
+
 			|| Trimmed.starts_with('"')
+
 			|| Trimmed.contains(".contains(\"")
+
 		{
 			continue;
 		}
@@ -743,6 +775,7 @@ fn Scan_Test_Targets(File:&Path, Whole:bool, Out:&mut Vec<PathBuf>) -> bool {
 			if let Some(Name) = External_Module_Name(Item) {
 				for Target in [
 					Parent.join(format!("{Name}.rs")),
+
 					Parent.join(Name).join("mod.rs"),
 				] {
 					if !Out.contains(&Target) {
@@ -760,6 +793,7 @@ fn Scan_Test_Targets(File:&Path, Whole:bool, Out:&mut Vec<PathBuf>) -> bool {
 
 /// Extract the literal path from an `include!("...")` line.
 fn Include_Path(Line:&str) -> Option<String> {
+
 	let Start = Line.find("include!(\"")? + "include!(\"".len();
 
 	let Rest = &Line[Start..];
@@ -771,6 +805,7 @@ fn Include_Path(Line:&str) -> Option<String> {
 
 /// Extract the path value from a `#[path = "..."]` attribute line.
 fn Attribute_Path(Line:&str) -> Option<String> {
+
 	let Rest = Line.strip_prefix("#[path")?;
 
 	let Equal = Rest.find('=')?;
@@ -786,6 +821,7 @@ fn Attribute_Path(Line:&str) -> Option<String> {
 
 /// Extract the module name from an external `mod Name;` declaration line.
 fn External_Module_Name(Line:&str) -> Option<&str> {
+
 	let mut Rest = Line;
 
 	if Rest.starts_with("pub(") {
@@ -810,6 +846,7 @@ fn External_Module_Name(Line:&str) -> Option<&str> {
 /// Incremental brace counter for one inline test item. Braces inside ordinary
 /// strings, raw strings, character literals and comments are ignored.
 struct Brace_Scan {
+
 	Depth:i32,
 
 	In_String:bool,
@@ -822,6 +859,7 @@ struct Brace_Scan {
 }
 
 impl Brace_Scan {
+
 	fn New() -> Self {
 		Self {
 			Depth:0,
@@ -987,6 +1025,7 @@ impl Brace_Scan {
 /// braced items, `single` for semicolon-terminated declarations and `external`
 /// for `mod X;` declarations.
 fn Classify_Test_Item(Line:&str) -> &'static str {
+
 	let mut Rest = Line;
 
 	for _ in 0..8 {
@@ -1048,55 +1087,86 @@ fn Classify_Test_Item(Line:&str) -> &'static str {
 	}
 
 	if Rest.starts_with("fn ")
+
 		|| Rest.starts_with("struct ")
+
 		|| Rest.starts_with("enum ")
+
 		|| Rest.starts_with("union ")
+
 		|| Rest.starts_with("impl ")
+
 		|| Rest.starts_with("impl<")
+
 		|| Rest.starts_with("trait ")
+
 		|| Rest.starts_with("macro_rules!")
+
 	{
 		return "block";
 	}
 
 	if Rest.starts_with("static ")
+
 		|| Rest.starts_with("const ")
+
 		|| Rest.starts_with("type ")
+
 		|| Rest.starts_with("use ")
+
 	{
 		return "single";
 	}
 
 	"none"
 }
+
 /// Whether one trimmed line declares a guard or RAII wrapper that a shared
 /// TestSupport owner replaces.
 fn Is_Duplicate_Guard(Line:&str) -> bool {
+
 	Line.starts_with("struct Environment_Guard {")
+
 		|| Line.starts_with("struct Root_Environment_Guard {")
+
 		|| Line.starts_with("struct Capture_Guard {")
+
 		|| Line.starts_with("struct Stage_Capture_Guard {")
+
 		|| Line.starts_with("static CAPTURED:")
+
 		|| Line.starts_with("static SERIAL:")
+
 		|| Line.starts_with("fn Serial(")
+
 		|| Line.starts_with("fn Serial_Guard(")
+
 		|| Line.starts_with("fn Last_Stage(")
+
 		|| Line.starts_with("fn Clear_Captured(")
+
 		|| Line == "struct Temp {"
 		|| Line == "struct Scratch {"
 		|| Line.starts_with("impl Drop for Temp {")
+
 		|| Line.starts_with("impl Drop for Scratch {")
 }
 
 /// Whether one trimmed line declares a local write helper that duplicates
 /// `TestSupport::Scratch::Write::Fn` instead of delegating to it.
 fn Is_Write_Helper(Line:&str, Lines:&[&str], Index:usize) -> bool {
+
 	let Signature = [
 		"fn Write(",
+
 		"pub fn Write(",
+
 		"fn Write_File(",
+
 		"pub fn Write_File(",
+
 		"fn Write_Fixture(",
+
 		"pub fn Write_Fixture(",
 	]
 	.iter()
@@ -1117,12 +1187,19 @@ fn Is_Write_Helper(Line:&str, Lines:&[&str], Index:usize) -> bool {
 /// Directory names never scanned inside Test trees.
 const Ignore_Directories:&[&str] = &[
 	"node_modules",
+
 	"Target",
+
 	"target",
+
 	"dist",
+
 	"vendor",
+
 	"Vendor",
+
 	".git",
+
 	"coverage",
 ];
 

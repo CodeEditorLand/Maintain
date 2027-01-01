@@ -51,6 +51,7 @@ pub fn Fn(
 
 	Name:Option<&str>,
 ) -> ErrorResultType<()> {
+
 	match Operation {
 		Verb::CommandVerbEnum::Save => {
 			return crate::Upkeep::Commit::Save::Fn(Root, Whole, DryRun);
@@ -108,8 +109,11 @@ pub fn Fn(
 		Verb::CommandVerbEnum::Branch => {
 			return crate::Upkeep::Mirror::Branch::Fn(
 				Root,
+
 				Whole,
+
 				Name.unwrap_or("Current"),
+
 				DryRun,
 			);
 		},
@@ -123,8 +127,11 @@ pub fn Fn(
 		Verb::CommandVerbEnum::Reset => {
 			return crate::Upkeep::Commit::Reset::Fn(
 				Root,
+
 				Whole,
+
 				Name.unwrap_or("Current"),
+
 				DryRun,
 			);
 		},
@@ -158,8 +165,11 @@ pub fn Fn(
 		Verb::CommandVerbEnum::Default => {
 			return crate::Upkeep::Settings::Default::Fn(
 				Root,
+
 				Whole,
+
 				Name.unwrap_or("Current"),
+
 				DryRun,
 			);
 		},
@@ -192,6 +202,7 @@ pub fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Pool;
 
 use crate::Read::{Command::Verb, Walk::Depth};

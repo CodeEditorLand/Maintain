@@ -53,12 +53,14 @@
 /// validated, or the route cannot be written, and `Enum::IO` when the authored
 /// policy cannot be written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	let Derived = ::DeriveReverse::Reverse::Fn::Derive(LandRoot)?;
 
 	let Rows = &Derived.Rows;
 
 	let Routes_Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
 		"reverse-route",
+
 		Rows,
 	);
 
@@ -69,6 +71,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Current = Hosted::Scan::File::Text(&PolicyPath).map_err(|Why| {
 		RuntimeErrorEnum::Manifest(format!(
 			"reverse: cannot read `{}`: {Why}",
+
 			PolicyPath.display()
 		))
 	})?;
@@ -80,12 +83,15 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Protocol_Material =
 		::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
 			"reverse-protocol",
+
 			std::slice::from_ref(&Derived.Protocol),
 		);
 
 	let RouteChanged = ::CodegenOutput::Output::Batch::Bytes(
 		LandRoot,
+
 		DryRun,
+
 		vec![
 			::CodegenOutput::Output::Batch::Job {
 				At: TargetPath,
@@ -94,6 +100,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				Material: Routes_Material.clone(),
 				Render: Box::new(|| Ok(super::Render::Fn(Rows)?.into_bytes())),
 			},
+
 			::CodegenOutput::Output::Batch::Job {
 				At: AdaptersPath,
 				Producer: super::Constants::Producer::Const,
@@ -103,6 +110,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(super::RenderAdapters::Fn(Rows)?.into_bytes())
 				}),
 			},
+
 			::CodegenOutput::Output::Batch::Job {
 				At: ProtocolPath,
 				Producer: super::Constants::Producer::Const,
@@ -118,14 +126,19 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Policy_Material =
 		::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
 			&Routes_Material,
+
 			&Hosted::Digest::Bytes::Fn(Current.as_bytes()),
 		]);
 
 	let PolicyChanged = match ::Generator::Codegen::Engine::Emit::Skip::Begin(
 		LandRoot,
+
 		&PolicyPath,
+
 		super::Constants::Producer::Const,
+
 		"Codegen::Generator::Reverse::RenderPolicy/1",
+
 		&Policy_Material,
 	) {
 		::Generator::Codegen::Engine::Emit::Skip::Decision::Hit => false,
@@ -139,6 +152,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				true => {
 					::Generator::Codegen::Engine::Table::Validate::Fn(
 						"ReversePolicy",
+
 						&PolicyText,
 					)?
 				},

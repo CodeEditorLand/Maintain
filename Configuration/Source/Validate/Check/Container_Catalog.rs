@@ -31,18 +31,31 @@ const Canonical_Roots:&[&str] =
 /// Canonical Carrier/Container core symbols.
 pub const Core_Symbols:&[&str] = &[
 	"Carrier",
+
 	"Container",
+
 	"Sort",
+
 	"Entity",
+
 	"Kind",
+
 	"Link",
+
 	"Facet",
+
 	"Channel",
+
 	"Placeholder",
+
 	"PlaceholderState",
+
 	"PlaceholderFields",
+
 	"Universe",
+
 	"Nest",
+
 	"Atom",
 ];
 
@@ -52,44 +65,78 @@ pub const Alias_Symbols:&[&str] = &["Notice", "Row", "Edge", "SurfaceDescriptor"
 /// Canonical Container measurement value and row types.
 pub const Measurement_Symbols:&[&str] = &[
 	"ContainerUnit",
+
 	"ContainerCount",
+
 	"ContainerWeight",
+
 	"ContainerRatio",
+
 	"ContainerDimension",
+
 	"ContainerQuantity",
+
 	"ContainerMeasure",
+
 	"ContainerRange",
+
 	"ContainerDelta",
+
 	"ContainerRate",
+
 	"ContainerScore",
+
 	"ContainerMeasurement",
+
 	"ContainerCoverage",
+
 	"ContainerFulfillment",
+
 	"ContainerImpact",
+
 	"ContainerProgress",
+
 	"ContainerCapacity",
+
 	"ContainerBudget",
+
 	"ContainerQuota",
+
 	"ContainerCost",
+
 	"ContainerScoreRow",
+
 	"MeasurementRowFields",
 ];
 
 /// Canonical Type Ontology layer symbols.
 pub const Ontology_Symbols:&[&str] = &[
 	"TypeDescriptor",
+
 	"TypeRegistry",
+
 	"TypeGraph",
+
 	"TypeRelation",
+
 	"TypeFamily",
+
 	"TypeCategory",
+
 	"MetaType",
+
 	"TypeRole",
+
 	"Capability",
+
 	"UniversalType",
+
 	"TypeSchema",
+
 	"TypeInstance",
+
 	"TypeField",
+
 	"TypeLink",
 ];
 
@@ -99,6 +146,7 @@ const Capacity_Allowance:u64 = 512;
 /// One catalog inventory row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CatalogRow {
+
 	/// Canonical symbol name.
 	pub Symbol:String,
 
@@ -123,6 +171,7 @@ pub struct CatalogRow {
 
 /// Enforces the catalog inventory laws over typed rows.
 pub fn Check_Catalog_Rows(Rows:&[CatalogRow]) -> Vec<String> {
+
 	let mut Errors:Vec<String> = Vec::new();
 
 	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
@@ -137,6 +186,7 @@ pub fn Check_Catalog_Rows(Rows:&[CatalogRow]) -> Vec<String> {
 		if Row.Group.trim().is_empty() {
 			Errors.push(format!(
 				"container-catalog: `{}` has an empty catalog group",
+
 				Row.Symbol
 			));
 		}
@@ -144,6 +194,7 @@ pub fn Check_Catalog_Rows(Rows:&[CatalogRow]) -> Vec<String> {
 		if !Seen.insert(Row.Symbol.clone()) {
 			Errors.push(format!(
 				"container-catalog: `{}` appears more than once in the catalog inventory",
+
 				Row.Symbol
 			));
 		}
@@ -151,6 +202,7 @@ pub fn Check_Catalog_Rows(Rows:&[CatalogRow]) -> Vec<String> {
 		if !Row.Defined && !Row.Reexported {
 			Errors.push(format!(
 				"container-catalog: canonical symbol `{}` is neither defined nor re-exported",
+
 				Row.Symbol
 			));
 
@@ -160,6 +212,7 @@ pub fn Check_Catalog_Rows(Rows:&[CatalogRow]) -> Vec<String> {
 		if Row.Defined && Row.Owners.is_empty() {
 			Errors.push(format!(
 				"container-catalog: `{}` is marked defined without an owner file",
+
 				Row.Symbol
 			));
 		}
@@ -167,8 +220,11 @@ pub fn Check_Catalog_Rows(Rows:&[CatalogRow]) -> Vec<String> {
 		if Row.Owners.len() > 1 {
 			Errors.push(format!(
 				"container-catalog: `{}` has {} owners ({}); keep one canonical owner",
+
 				Row.Symbol,
+
 				Row.Owners.len(),
+
 				Row.Owners.join(", ")
 			));
 		}
@@ -176,6 +232,7 @@ pub fn Check_Catalog_Rows(Rows:&[CatalogRow]) -> Vec<String> {
 		if Row.Defined && Row.Closed_Enum && !Row.Closed_Enum_Ok {
 			Errors.push(format!(
 				"container-catalog: closed enum `{}` lacks the ALL/As_Str/From_Str helpers",
+
 				Row.Symbol
 			));
 		}
@@ -186,12 +243,14 @@ pub fn Check_Catalog_Rows(Rows:&[CatalogRow]) -> Vec<String> {
 
 /// Runs the catalog inventory, coverage, fulfillment, impact, capacity and budget gates.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("container-catalog");
 
 	let Filter = |Relative:&str| {
 		!Is_Test_Path(Relative)
+
 			&& (Relative.contains("Carrier")
 				|| Relative.contains("Container")
 				|| Relative.contains("Ontology")
@@ -212,8 +271,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Groups:&[(&'static str, &[&str])] = &[
 		("Core", Core_Symbols),
+
 		("Alias", Alias_Symbols),
+
 		("Measurement", Measurement_Symbols),
+
 		("Ontology", Ontology_Symbols),
 	];
 
@@ -275,9 +337,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	for Result in [
 		New_Coverage("container-catalog:coverage", ContainerCount::New(Covered_Count), Required_Containers).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
+
 		New_Fulfillment("container-catalog:fulfillment", ContainerCount::New(Defined_Count), Required_Containers).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
+
 		New_Impact("container-catalog:impact", ContainerCount::New(Affected_Count), Required_Containers).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
+
 		New_Capacity("container-catalog:capacity", ContainerCount::New(Defined_Count), ContainerCount::New(Capacity_Allowance)).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
+
 		New_Budget("container-catalog:budget", ContainerCount::New(Duplicate_Owners), ContainerCount::Zero()).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
 	] {
 		match Result {
@@ -300,10 +366,14 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Out.Counts().Error == 0 {
 		Out.Pass(
 			"catalog-inventory",
+
 			&format!(
 				"catalog inventory covers {} canonical Containers ({} defined, {} re-exported) with one owner each",
+
 				Coverage_Summary(Covered_Count, Required_Count),
+
 				Defined_Count,
+
 				Rows.iter().filter(|Each| Each.Reexported).count()
 			),
 		);
@@ -319,14 +389,21 @@ mod Test {
 	fn Row(Symbol:&str, Defined:bool, Reexported:bool) -> CatalogRow {
 		CatalogRow {
 			Symbol:Symbol.to_string(),
+
 			Group:"Core",
+
 			Defined,
+
 			Reexported,
+
 			Owners:match Defined {
 				true => vec![String::from("Substrate/Carrier/Source/Container.rs")],
+
 				false => Vec::new(),
 			},
+
 			Closed_Enum:false,
+
 			Closed_Enum_Ok:true,
 		}
 	}

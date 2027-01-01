@@ -24,6 +24,7 @@ pub(crate) fn Fn(
 
 	Out:&mut Vec<std::path::PathBuf>,
 ) -> Result<(), String> {
+
 	Out.extend(Hosted::Walk::FilesAnyResult::Fn(Dir, &[])?);
 
 	Ok(())
@@ -38,4 +39,5 @@ use crate::{
 		},
 	},
 };
+
 use self::Fn as Collect_Rewrite_Sources;

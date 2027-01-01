@@ -12,6 +12,7 @@
 
 /// Render the discard vocabulary as a typed Rust table.
 pub fn Fn(Found:&[Record::ProjectRecordRow]) -> ErrorResultType<String> {
+
 	let Source_Literal = Hosted::Code::Literal::Fn(super::Constants::Producer::Const);
 
 	let Count = Found.len();
@@ -64,6 +65,7 @@ pub fn Fn(Found:&[Record::ProjectRecordRow]) -> ErrorResultType<String> {
 		/// Maps each Row field to its packed column, in struct field order.
 		const COLUMNS:&[(&str, &[u16])] = &[
 			("Reason", REASON),
+
 			("File", FILE),
 		];
 
@@ -77,6 +79,7 @@ pub fn Fn(Found:&[Record::ProjectRecordRow]) -> ErrorResultType<String> {
 			while Index < #Count {
 				Rows[Index] = Row {
 					Reason: Text(STRINGS, REASON, Index),
+
 					File: Text(STRINGS, FILE, Index),
 				};
 
@@ -103,6 +106,7 @@ pub fn Fn(Found:&[Record::ProjectRecordRow]) -> ErrorResultType<String> {
 
 /// Render the canonical Container projection of the discard vocabulary rows.
 fn Containers() -> ErrorResultType<String> {
+
 	Hosted::Code::Try_Pretty::Fn(quote! {
 
 /// Canonical Container projection of every discard vocabulary row.
@@ -126,21 +130,37 @@ pub mod Containers {
 
 	impl Common::Notice::Kind for DiscardVocabularySubject {
 		type Body = Body;
+
 		type Status = NoticeStatus::Enum;
+
 		type Authority = String;
+
 		type Rule = RuleFields;
+
 		type Origin = OriginFields;
+
 		type Measure = ContainerMeasure;
+
 		type Context = ContextFields;
+
 		type Link = LinkFields;
+
 		type Ability = AbilityFields;
+
 		type View = ViewFields;
+
 		type Store = StoreFields;
+
 		type Layout = LayoutFields;
+
 		type Wire = WireFields;
+
 		type Shape = ShapeFields;
+
 		type Channel = Channel;
+
 		type Facets = NoFacets;
+
 		const Name:&'static str = "DiscardVocabulary";
 	}
 
@@ -154,10 +174,15 @@ pub mod Containers {
 			.map(|Each| {
 				DiscardNotice::From_Parts(
 					format!("Discard:{}:{}", Each.Reason, Each.File),
+
 					Body { Reason:Each.Reason.to_string(), File:Each.File.to_string() },
+
 					NoticeStatus::Enum::Declared,
+
 					String::from("DiscardVocabulary"),
+
 					RuleFields::default(),
+
 					OriginFields {
 						Generator:String::from("Maintain.Codegen.Sync"),
 						Upstream_Version:String::from("discard-vocabulary/1"),
@@ -165,16 +190,27 @@ pub mod Containers {
 						Certificate:String::new(),
 						Source:String::from("Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.rs"),
 					},
+
 					ContainerMeasure::default(),
+
 					ContextFields::default(),
+
 					LinkFields::default(),
+
 					AbilityFields::default(),
+
 					ViewFields::default(),
+
 					StoreFields::default(),
+
 					LayoutFields::default(),
+
 					WireFields::default(),
+
 					ShapeFields::default(),
+
 					Channel::default(),
+
 					NoFacets,
 				)
 			})
@@ -205,7 +241,9 @@ mod Tests {
 	fn Renders_Compact_Pooled_Discard_Rows() {
 		let Found = vec![
 			Row("Alpha:One", "Element/Mountain/Alpha.rs"),
+
 			Row("Alpha:One", "Element/Mountain/Beta.rs"),
+
 			Row("Gamma:Two", "Element/Mountain/Alpha.rs"),
 		];
 
@@ -230,4 +268,5 @@ mod Tests {
 use quote::quote;
 
 use ::DeriveDiscard::Discard::Project::Record;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

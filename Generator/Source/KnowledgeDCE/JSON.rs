@@ -19,10 +19,12 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::Value;
 
 /// One JSON object with keys sorted by code unit.
 pub fn Object(Entries:Vec<(&str, Value)>) -> Value {
+
 	let mut Pairs:Vec<(String, Value)> = Entries
 		.into_iter()
 		.map(|(Key, Value)| (Key.to_string(), Value))
@@ -41,6 +43,7 @@ pub fn Object(Entries:Vec<(&str, Value)>) -> Value {
 
 /// Recursively sort every object's keys.
 pub fn Normalize(Value:Value) -> Value {
+
 	match Value {
 		Value::Object(Map) => {
 			let mut Pairs:Vec<(String, Value)> = Map
@@ -69,18 +72,22 @@ pub fn Normalize(Value:Value) -> Value {
 
 /// Stable stringify with recursively sorted object keys (for digests).
 pub fn Canonical(Value:&Value) -> String {
+
 	serde_json::to_string(&Normalize(Value.clone())).unwrap_or_default()
 }
 
 /// Deterministic compact JSON (sorted keys), no trailing newline.
 pub fn Compact(Value:&Value) -> String {
+
 	serde_json::to_string(&Normalize(Value.clone())).unwrap_or_default()
 }
 
 /// Deterministic pretty JSON (two spaces, sorted keys) with a trailing newline.
 pub fn Pretty(Value:&Value) -> String {
+
 	format!(
 		"{}\n",
+
 		serde_json::to_string_pretty(&Normalize(Value.clone()))
 			.unwrap_or_default()
 	)
@@ -88,11 +95,13 @@ pub fn Pretty(Value:&Value) -> String {
 
 /// Lowercase hex SHA-256 of a UTF-8 string.
 pub fn SHA256(Text:&str) -> String {
+
 	Hosted::Digest::Bytes::Fn(Text.as_bytes())
 }
 
 /// Read one repo-relative UTF-8 file.
 pub fn ReadText(Root:&Path, Relative:&str) -> Result<String, String> {
+
 	let Path = super::Contract::Join(Root, Relative);
 
 	std::fs::read_to_string(&Path)
@@ -102,6 +111,7 @@ pub fn ReadText(Root:&Path, Relative:&str) -> Result<String, String> {
 /// Write `Text` only when the on-disk bytes differ; returns `true` when
 /// written.
 pub fn WriteIfChanged(Path:&Path, Text:&str) -> Result<bool, String> {
+
 	Hosted::File::WriteChanged::Fn(Path, Text)
 		.map_err(|Cause| format!("{}: {Cause}", Path.display()))
 }
@@ -111,11 +121,13 @@ pub fn Text(Value:&str) -> Value { Value::String(Value.to_string()) }
 
 /// A JSON string array.
 pub fn Strings(Items:&[String]) -> Value {
+
 	Value::Array(Items.iter().map(|Each| Value::String(Each.clone())).collect())
 }
 
 /// A JSON object from a sorted string map.
 pub fn StrMap(Map:&BBTreeMap<String, String>) -> Value {
+
 	Value::Object(
 		Map.iter()
 			.map(|(Key, Entry)| (Key.clone(), Value::String(Entry.clone())))
@@ -125,6 +137,7 @@ pub fn StrMap(Map:&BBTreeMap<String, String>) -> Value {
 
 /// A JSON object from a sorted integer map.
 pub fn CountMap(Map:&BBTreeMap<String, usize>) -> Value {
+
 	Value::Object(
 		Map.iter()
 			.map(|(Key, Count)| (Key.clone(), Value::from(*Count as u64)))
@@ -134,6 +147,7 @@ pub fn CountMap(Map:&BBTreeMap<String, usize>) -> Value {
 
 /// A nullable string value.
 pub fn Nullable(Value:&Option<String>) -> Value {
+
 	match Value {
 		Some(Each) => Value::String(Each.clone()),
 
@@ -143,10 +157,12 @@ pub fn Nullable(Value:&Option<String>) -> Value {
 
 /// A JSON string literal (quoted) for a define value.
 pub fn Literal(Value:&str) -> String {
+
 	serde_json::to_string(Value).unwrap_or_default()
 }
 
 /// Look up a key in a JSON object, `None` when absent or not an object.
 pub fn Get<'a>(Value:&'a Value, Key:&str) -> Option<&'a Value> {
+
 	Value.get(Key)
 }

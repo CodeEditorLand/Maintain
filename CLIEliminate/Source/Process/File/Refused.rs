@@ -10,5 +10,6 @@
 pub(super) fn Fn(
 	Cause:Eliminate::Contract::Error::ContractErrorEnum,
 ) -> ::Generator::Runtime::Error::RuntimeErrorEnum {
+
 	::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Cause.to_string())
 }

@@ -19,6 +19,7 @@
 /// legacy row is not a three-string tuple, or the compact `STRINGS`/`ROW_*`
 /// tables are missing, malformed or out of range.
 pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::RecordClaim>, Vec<String>> {
+
 	let File = syn::parse_file(Text)
 		.map_err(|Cause| vec![format!("{Path}: {Cause}")])?;
 
@@ -87,6 +88,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::RecordClaim>, Vec<String>> 
 			if Parts.len() != 3 {
 				return Err(vec![format!(
 					"{Path}: a `Rows` tuple has {} elements",
+
 					Parts.len()
 				)]);
 			}
@@ -126,9 +128,13 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::RecordClaim>, Vec<String>> 
 		.ok_or_else(Compact_Error)?;
 
 	if Strings.is_empty()
+
 		|| Domains.is_empty()
+
 		|| Domains.len() != Methods.len()
+
 		|| Methods.len() != Kinds.len()
+
 	{
 		return Err(Compact_Error());
 	}
@@ -158,6 +164,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::RecordClaim>, Vec<String>> 
 }
 
 fn Array_Items<'a>(File:&'a syn::File, Name:&str) -> Option<&'a syn::ExprArray> {
+
 	for Item in &File.items {
 		let syn::Item::Const(Constant) = Item else {
 			continue;
@@ -186,6 +193,7 @@ fn Array_Items<'a>(File:&'a syn::File, Name:&str) -> Option<&'a syn::ExprArray> 
 }
 
 fn Strings_From(Array:&syn::ExprArray) -> Option<Vec<String>> {
+
 	Array
 		.elems
 		.iter()
@@ -206,6 +214,7 @@ fn Strings_From(Array:&syn::ExprArray) -> Option<Vec<String>> {
 }
 
 fn Indices_From(Array:&syn::ExprArray) -> Option<Vec<usize>> {
+
 	Array
 		.elems
 		.iter()

@@ -28,16 +28,19 @@ pub fn Fn(
 
 	Local:&str,
 ) -> Result<Vec<String>, Vec<String>> {
+
 	crate::Editor::Parse::Fn::Fn(Text, Path, ImportUsage { Local:Local.to_string() })
 }
 
 /// The namespace-usage visitor request.
 struct ImportUsage {
+
 	/// The local namespace binding name to look for.
 	Local:String,
 }
 
 impl crate::Editor::Parse::Visit::ParseVisit<Vec<String>> for ImportUsage {
+
 	fn Fn(
 		&self,
 
@@ -60,6 +63,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Vec<String>> for ImportUsage {
 
 /// The OXC visitor that records `Local.Member` reads.
 struct Collector {
+
 	/// The local namespace binding name to look for.
 	Local:String,
 
@@ -68,6 +72,7 @@ struct Collector {
 }
 
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector {
+
 	fn visit_static_member_expression(
 		&mut self,
 

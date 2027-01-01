@@ -3,10 +3,12 @@
 /// The updater manifest path for the configured tier, when a bundle root
 /// exists.
 pub(crate) fn Fn(Context:&Context) -> Option<PathBuf> {
+
 	let Level = Tier(Context);
 
 	[
 		Context.Root.join(format!("Element/Mountain/Target/{Level}/bundle")),
+
 		Context.Root.join(format!("Target/{Level}/bundle")),
 	]
 	.iter()
@@ -27,4 +29,5 @@ use crate::Build::Driver::{
 		},
 	},
 };
+
 use self::Fn as Updater_Manifest;

@@ -5,6 +5,7 @@
 /// refresh the derived tables and run the store checks through
 /// `Refresh_Store`, reporting the zero-diagnostic outcome.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+
 	if Distribution_Configured(Context) {
 		let Path = Bundle_Path(Context);
 
@@ -35,4 +36,5 @@ use crate::Build::Driver::{
 		Outcome::ProcedureOutcomeRow as Outcome,
 	},
 };
+
 use self::Fn as Verify;

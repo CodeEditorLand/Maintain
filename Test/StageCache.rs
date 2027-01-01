@@ -200,6 +200,7 @@ fn Remove_Output_Object(Root: &Path, Output: &Output) {
 
 #[test]
 fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -215,7 +216,9 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	let Outputs = [
 		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
+
 		"Element/Maintain/RunWatcher/Source/Skip.rs",
+
 		"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 	];
 
@@ -227,6 +230,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("cold codegen run"),
+
 		true
 	);
 
@@ -265,6 +269,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("warm codegen run"),
+
 		false
 	);
 
@@ -288,6 +293,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("input-changed codegen run"),
+
 		false
 	);
 
@@ -295,8 +301,11 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Input_Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Input_Changed,
+
 		false,
 	);
 
@@ -315,6 +324,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, true)
 			.expect("dry-run codegen run"),
+
 		false
 	);
 
@@ -322,8 +332,11 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Configuration_Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Configuration_Changed,
+
 		false,
 	);
 
@@ -342,6 +355,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Generator_Changed)
 	);
 
@@ -351,6 +365,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed)
 	);
 
@@ -360,6 +375,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Input_Changed)
 	);
 
@@ -376,6 +392,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("restored codegen run"),
+
 		false
 	);
 
@@ -385,6 +402,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	assert_eq!(
 		std::fs::read(&First_At).expect("restored output"),
+
 		Original[0].1
 	);
 
@@ -399,6 +417,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("output-missing codegen run"),
+
 		true
 	);
 
@@ -406,13 +425,17 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Output_Missing,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Missing,
+
 		true,
 	);
 
 	assert_eq!(
 		std::fs::read(&First_At).expect("rewritten output"),
+
 		Original[0].1
 	);
 
@@ -427,6 +450,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("output-changed codegen run"),
+
 		true
 	);
 
@@ -434,13 +458,17 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Output_Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Changed,
+
 		true,
 	);
 
 	assert_eq!(
 		std::fs::read(&First_At).expect("rewritten output"),
+
 		Original[0].1
 	);
 
@@ -455,10 +483,13 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(
 			&Disabled.Root,
+
 			Operation,
+
 			false
 		)
 		.expect("disabled codegen run"),
+
 		true
 	);
 
@@ -466,8 +497,11 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Disabled_Record,
+
 		Cache_Status::Uncached,
+
 		Why_Rebuilt::Cache_Disabled,
+
 		true,
 	);
 
@@ -477,17 +511,20 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	assert_eq!(
 		Marker_Count::Fn(&Disabled.Root, "maintain-codegen", "DirectoryFence"),
+
 		0
 	);
 
 	assert_eq!(
 		Marker_Count::Fn(&Disabled.Root, "maintain-codegen-render", Outputs[0]),
+
 		0
 	);
 }
 
 #[test]
 fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -509,6 +546,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(
 		LibraryMaintain::Registry::Projection::Publish(Root)
 			.expect("cold projection publish"),
+
 		true
 	);
 
@@ -518,6 +556,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	let Published = Store::Derived::Read::Fn(
 		&Store,
+
 		Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 	)
 	.expect("published registry rows");
@@ -530,8 +569,10 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	assert_eq!(
 		Marker.Generator,
+
 		format!(
 			"Maintain.Registry.Projection@{}",
+
 			GeneratorRegistry::Generation_Schema
 		)
 	);
@@ -541,6 +582,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(
 		LibraryMaintain::Registry::Projection::Publish(Root)
 			.expect("warm projection publish"),
+
 		false
 	);
 
@@ -551,9 +593,11 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Store,
+
 			Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 		)
 		.expect("published registry rows"),
+
 		Expected
 	);
 
@@ -563,6 +607,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Generator_Changed)
 	);
 
@@ -572,6 +617,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed)
 	);
 
@@ -581,6 +627,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Input_Changed)
 	);
 
@@ -593,6 +640,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(
 		LibraryMaintain::Registry::Projection::Publish(Root)
 			.expect("restored projection publish"),
+
 		false
 	);
 
@@ -603,9 +651,11 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Store,
+
 			Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 		)
 		.expect("restored registry rows"),
+
 		Expected
 	);
 
@@ -622,6 +672,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(
 		LibraryMaintain::Registry::Projection::Publish(Root)
 			.expect("output-missing projection publish"),
+
 		true
 	);
 
@@ -629,17 +680,22 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	Assert_Stage(
 		&Output_Missing,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Missing,
+
 		true,
 	);
 
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Store,
+
 			Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 		)
 		.expect("republished registry rows"),
+
 		Expected
 	);
 
@@ -665,7 +721,9 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	Store::Derived::Replace::Fn(
 		&Store,
+
 		Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
+
 		&Other,
 	)
 	.expect("replace registry rows");
@@ -675,6 +733,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(
 		LibraryMaintain::Registry::Projection::Publish(Root)
 			.expect("restored output-changed projection publish"),
+
 		false
 	);
 
@@ -682,17 +741,22 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	Assert_Stage(
 		&Restored_Changed,
+
 		Cache_Status::Hit,
+
 		Why_Rebuilt::Current,
+
 		false,
 	);
 
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Store,
+
 			Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 		)
 		.expect("restored changed registry rows"),
+
 		Expected
 	);
 
@@ -708,7 +772,9 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	Store::Derived::Replace::Fn(
 		&Store,
+
 		Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
+
 		&Other,
 	)
 	.expect("replace registry rows again");
@@ -718,6 +784,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(
 		LibraryMaintain::Registry::Projection::Publish(Root)
 			.expect("output-changed projection publish"),
+
 		true
 	);
 
@@ -725,17 +792,22 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	Assert_Stage(
 		&Output_Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Changed,
+
 		true,
 	);
 
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Store,
+
 			Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 		)
 		.expect("restored registry rows"),
+
 		Expected
 	);
 
@@ -750,6 +822,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(
 		LibraryMaintain::Registry::Projection::Publish(&Disabled.Root)
 			.expect("disabled projection publish"),
+
 		true
 	);
 
@@ -757,26 +830,34 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	Assert_Stage(
 		&Disabled_Record,
+
 		Cache_Status::Uncached,
+
 		Why_Rebuilt::Cache_Disabled,
+
 		true,
 	);
 
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Store_Path(&Disabled.Root),
+
 			Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 		)
 		.expect("disabled published rows"),
+
 		Expected
 	);
 
 	assert_eq!(
 		Marker_Count::Fn(
 			&Disabled.Root,
+
 			"maintain-registry-projection",
+
 			"publish"
 		),
+
 		0
 	);
 }
@@ -785,6 +866,7 @@ const StateAuthority_Section: &str =
 	"Target/Knowledge.redb#DerivedStateAuthority";
 
 fn Prepare_StateAuthority_Root(Root: &Path, Record_Marker: bool) -> Identity {
+
 	for &Relative in ::StateAuthority::Inputs {
 		Scratch::Write::Fn(Root, Relative, "// fixture input\n");
 	}
@@ -795,14 +877,18 @@ fn Prepare_StateAuthority_Root(Root: &Path, Record_Marker: bool) -> Identity {
 
 	Store::Derived::Replace::Fn(
 		&Store,
+
 		Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
+
 		&[MainThread_Row()],
 	)
 	.expect("seed MainThreadProtocol rows");
 
 	Store::Derived::Replace::Fn(
 		&Store,
+
 		Store::Derived::Kind::DerivedKindEnum::StateAuthority,
+
 		&[StateAuthority_Row("Authority")],
 	)
 	.expect("seed StateAuthority rows");
@@ -813,11 +899,16 @@ fn Prepare_StateAuthority_Root(Root: &Path, Record_Marker: bool) -> Identity {
 
 	let Identity = Identity::New(
 		"maintain-state-authority",
+
 		"publish",
+
 		&format!(
 			"{}@{}@{}",
+
 			::StateAuthority::Domain_ID,
+
 			::StateAuthority::Version,
+
 			::StateAuthority::Generator
 		),
 	)
@@ -825,6 +916,7 @@ fn Prepare_StateAuthority_Root(Root: &Path, Record_Marker: bool) -> Identity {
 	.With_Configuration(
 		&Generator::Provenance::Digest::Configuration_Digest(&[
 			("stage", "maintain-state-authority-publish"),
+
 			("section", StateAuthority_Section),
 		]),
 	);
@@ -832,6 +924,7 @@ fn Prepare_StateAuthority_Root(Root: &Path, Record_Marker: bool) -> Identity {
 	if Record_Marker {
 		let Outputs = Generator::Provenance::Digest::Declared_Outputs(
 			Root,
+
 			&[StateAuthority_Section],
 		);
 
@@ -842,8 +935,11 @@ fn Prepare_StateAuthority_Root(Root: &Path, Record_Marker: bool) -> Identity {
 
 		assert!(Hosted::Stage::Cache::Record(
 			&Manager_Of(Root),
+
 			Root,
+
 			&Identity,
+
 			&Marker
 		));
 	}
@@ -852,6 +948,7 @@ fn Prepare_StateAuthority_Root(Root: &Path, Record_Marker: bool) -> Identity {
 }
 
 fn MainThread_Row() -> Store::Derived::Row::DerivedRowType {
+
 	Store::Derived::Row::DerivedRowType {
 		Kind: Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 
@@ -865,6 +962,7 @@ fn MainThread_Row() -> Store::Derived::Row::DerivedRowType {
 					String::from("StockRenderer"),
 				),
 			},
+
 			Store::Derived::Column::DerivedColumn {
 				Name: String::from("Method"),
 
@@ -881,6 +979,7 @@ fn MainThread_Row() -> Store::Derived::Row::DerivedRowType {
 }
 
 fn StateAuthority_Row(Key: &str) -> Store::Derived::Row::DerivedRowType {
+
 	Store::Derived::Row::DerivedRowType {
 		Kind: Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 
@@ -902,6 +1001,7 @@ fn StateAuthority_Row(Key: &str) -> Store::Derived::Row::DerivedRowType {
 
 #[test]
 fn StateAuthorityPublishCachesHitAndExplainsChanges() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -929,9 +1029,11 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Store,
+
 			Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 		)
 		.expect("state authority rows"),
+
 		vec![StateAuthority_Row("Authority")]
 	);
 
@@ -949,6 +1051,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Generator_Changed)
 	);
 
@@ -958,6 +1061,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed)
 	);
 
@@ -965,7 +1069,9 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	// derivation key and the marker identity explains Input_Changed.
 	Scratch::Write::Fn(
 		Root,
+
 		"Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts",
+
 		"// changed bridge input\n",
 	);
 
@@ -985,6 +1091,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Input_Changed)
 	);
 
@@ -992,7 +1099,9 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	// output stale.
 	Store::Derived::Replace::Fn(
 		&Store,
+
 		Store::Derived::Kind::DerivedKindEnum::StateAuthority,
+
 		&[StateAuthority_Row("Other")],
 	)
 	.expect("change StateAuthority rows");
@@ -1003,6 +1112,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Output_Changed)
 	);
 
@@ -1015,6 +1125,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Output_Missing)
 	);
 
@@ -1031,11 +1142,13 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 				&Cold.Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Cold)
 	);
 
 	assert_eq!(
 		Marker_Count::Fn(&Cold.Root, "maintain-state-authority", "publish"),
+
 		0
 	);
 
@@ -1051,9 +1164,11 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 		Probe_Why::Fn(&Disabled.Root, &Disabled_Identity, |Outputs| {
 			Generator::Provenance::Digest::Declared_Outputs_Current(
 				&Disabled.Root,
+
 				Outputs,
 			)
 		}),
+
 		(Cache_Status::Uncached, Why_Rebuilt::Cache_Disabled)
 	);
 
@@ -1069,12 +1184,14 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 
 	assert_eq!(
 		Marker_Count::Fn(&Disabled.Root, "maintain-state-authority", "publish"),
+
 		0
 	);
 }
 
 #[test]
 fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -1091,7 +1208,9 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 
 	Store::Derived::Replace::Fn(
 		&Store,
+
 		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
+
 		&[Implementation_Row()],
 	)
 	.expect("seed implementation output");
@@ -1101,20 +1220,27 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 
 	let Outputs = Generator::Provenance::Digest::Declared_Outputs(
 		Root,
+
 		&[Implementation::Declared::Output],
 	);
 
 	let Marker = Marker::New(
 		Implementation::Declared::Stage,
+
 		&Identity,
+
 		&Digest_Outputs(&Outputs),
+
 		Outputs,
 	);
 
 	assert!(Hosted::Stage::Cache::Record(
 		&Manager_Of(Root),
+
 		Root,
+
 		&Identity,
+
 		&Marker
 	));
 
@@ -1122,6 +1248,7 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 
 	assert_eq!(
 		Implementation::Derive::Rows::Publish(Root, &[]).expect("hit publish"),
+
 		0
 	);
 
@@ -1131,39 +1258,48 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 
 	let (Marker_Identity, Recorded) = Marker_For::Fn(
 		Root,
+
 		Implementation::Declared::Namespace,
+
 		Implementation::Declared::Name,
 	)
 	.expect("implementation marker");
 
 	assert_eq!(
 		Recorded.Generator,
+
 		Implementation::Declared::Generator().expect("generator")
 	);
 
 	assert_eq!(
 		Probe_Why::Fn(
 			Root,
+
 			&Bumped_Generator::Fn(&Marker_Identity),
+
 			|Outputs| {
 				Generator::Provenance::Digest::Declared_Outputs_Current(
 					Root, Outputs,
 				)
 			}
 		),
+
 		(Cache_Status::Miss, Why_Rebuilt::Generator_Changed)
 	);
 
 	assert_eq!(
 		Probe_Why::Fn(
 			Root,
+
 			&Bumped_Configuration::Fn(&Marker_Identity),
+
 			|Outputs| {
 				Generator::Provenance::Digest::Declared_Outputs_Current(
 					Root, Outputs,
 				)
 			}
 		),
+
 		(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed)
 	);
 
@@ -1173,6 +1309,7 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Input_Changed)
 	);
 
@@ -1195,7 +1332,9 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 
 	let (After, _) = Marker_For::Fn(
 		Root,
+
 		Implementation::Declared::Namespace,
+
 		Implementation::Declared::Name,
 	)
 	.expect("marker after disabled run");
@@ -1215,14 +1354,18 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 	assert_eq!(
 		Marker_Count::Fn(
 			&Fresh.Root,
+
 			Implementation::Declared::Namespace,
+
 			Implementation::Declared::Name
 		),
+
 		0
 	);
 }
 
 fn Implementation_Row() -> Store::Derived::Row::DerivedRowType {
+
 	Store::Derived::Row::DerivedRowType {
 		Kind: Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 
@@ -1245,10 +1388,12 @@ fn Implementation_Row() -> Store::Derived::Row::DerivedRowType {
 }
 
 fn Repo_Root() -> PathBuf {
+
 	Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
 fn Copy_File(From: &Path, To: &Path) {
+
 	if let Some(Parent) = To.parent() {
 		std::fs::create_dir_all(Parent).expect("create copy directory");
 	}
@@ -1259,6 +1404,7 @@ fn Copy_File(From: &Path, To: &Path) {
 }
 
 fn Copy_Directory(From: &Path, To: &Path) {
+
 	std::fs::create_dir_all(To).expect("create copy directory");
 
 	for Entry in std::fs::read_dir(From).expect("read source directory") {
@@ -1275,15 +1421,18 @@ fn Copy_Directory(From: &Path, To: &Path) {
 }
 
 fn Prepare_Manual_Root(Root: &Path) {
+
 	let Repo = Repo_Root();
 
 	Copy_File(
 		&Repo.join(".config/land/profiles.toml"),
+
 		&Root.join(".config/land/profiles.toml"),
 	);
 
 	Copy_File(
 		&Repo.join(".vscode/land-config.json"),
+
 		&Root.join(".vscode/land-config.json"),
 	);
 
@@ -1299,36 +1448,43 @@ fn Prepare_Manual_Root(Root: &Path) {
 
 	Copy_Directory(
 		&Repo.join("Element/Common/Configuration/Source/Domain/Route"),
+
 		&Root.join("Element/Common/Configuration/Source/Domain/Route"),
 	);
 
 	Copy_Directory(
 		&Repo.join("Element/Maintain/Manual/Source/Text"),
+
 		&Root.join("Element/Maintain/Manual/Source/Text"),
 	);
 
 	Copy_File(
 		&Repo.join("Element/Mountain/app-icon.svg"),
+
 		&Root.join("Element/Mountain/app-icon.svg"),
 	);
 
 	Copy_File(
 		&Repo.join("Element/Mountain/app-icon-reactor.svg"),
+
 		&Root.join("Element/Mountain/app-icon-reactor.svg"),
 	);
 
 	Copy_File(
 		&Repo.join("Element/Rest/Cargo.toml"),
+
 		&Root.join("Element/Rest/Cargo.toml"),
 	);
 }
 
 fn Manual_Stage(Record: &Record) {
+
 	assert_eq!(Record.Stage, "Maintain.Manual");
 }
 
 #[test]
 fn ManualRunCachesColdWarmAndExplainsChanges() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -1348,6 +1504,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
 			.expect("cold manual"),
+
 		true
 	);
 
@@ -1377,6 +1534,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
 			.expect("warm manual"),
+
 		false
 	);
 
@@ -1396,6 +1554,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Generator_Changed)
 	);
 
@@ -1405,6 +1564,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed)
 	);
 
@@ -1414,6 +1574,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Input_Changed)
 	);
 
@@ -1427,6 +1588,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
 			.expect("restored manual"),
+
 		false
 	);
 
@@ -1452,6 +1614,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
 			.expect("output-missing manual"),
+
 		true
 	);
 
@@ -1461,8 +1624,11 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Output_Missing,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Missing,
+
 		true,
 	);
 
@@ -1481,6 +1647,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
 			.expect("restored output-changed manual"),
+
 		false
 	);
 
@@ -1490,8 +1657,11 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Restored_Changed,
+
 		Cache_Status::Hit,
+
 		Why_Rebuilt::Current,
+
 		false,
 	);
 
@@ -1510,6 +1680,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
 			.expect("output-changed manual"),
+
 		true
 	);
 
@@ -1519,8 +1690,11 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Output_Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Changed,
+
 		true,
 	);
 
@@ -1534,7 +1708,9 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	let Mutated = Text.replacen(
 		"[pair.debug]\ncargo_profile = \"dev\"",
+
 		"[pair.debug]\ncargo_profile = \"release\"",
+
 		1,
 	);
 
@@ -1547,6 +1723,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
 			.expect("input-changed manual"),
+
 		true
 	);
 
@@ -1556,8 +1733,11 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Input_Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Input_Changed,
+
 		true,
 	);
 
@@ -1574,6 +1754,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(&Fresh.Root, false, true)
 			.expect("check manual"),
+
 		true
 	);
 
@@ -1583,8 +1764,11 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Check,
+
 		Cache_Status::Uncached,
+
 		Why_Rebuilt::Output_Changed,
+
 		true,
 	);
 
@@ -1597,6 +1781,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(&Fresh.Root, true, false)
 			.expect("dry-run manual"),
+
 		true
 	);
 
@@ -1606,8 +1791,11 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&DryRun,
+
 		Cache_Status::Uncached,
+
 		Why_Rebuilt::Output_Changed,
+
 		true,
 	);
 
@@ -1628,6 +1816,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(&Disabled.Root, false, false)
 			.expect("disabled manual"),
+
 		true
 	);
 
@@ -1637,8 +1826,11 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Disabled_Record,
+
 		Cache_Status::Uncached,
+
 		Why_Rebuilt::Cache_Disabled,
+
 		true,
 	);
 
@@ -1646,11 +1838,13 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	assert_eq!(
 		Marker_Count::Fn(&Disabled.Root, "maintain-manual", "render"),
+
 		0
 	);
 }
 
 fn Evict_Marker(Root: &Path, Namespace: &str, Name: &str) {
+
 	let Some((Identity, _)) = Marker_For::Fn(Root, Namespace, Name) else {
 		return;
 	};
@@ -1664,6 +1858,7 @@ fn Evict_Marker(Root: &Path, Namespace: &str, Name: &str) {
 
 #[test]
 fn ManualRunIsIncrementalPerPageAndEquivalent() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -1688,6 +1883,7 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
 			.expect("cold manual"),
+
 		true
 	);
 
@@ -1703,7 +1899,9 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 
 	let (Stable_Identity, Stable_Marker) = Marker_For::Fn(
 		Root,
+
 		"maintain-manual",
+
 		"page/Documentation/Manual/Profiles/debug-mountain.md",
 	)
 	.expect("stable page marker");
@@ -1712,6 +1910,7 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 
 	assert_eq!(
 		Stable_Marker.Outputs[0].At,
+
 		"Documentation/Manual/Profiles/debug-mountain.md"
 	);
 
@@ -1720,13 +1919,17 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
 			.expect("warm manual"),
+
 		false
 	);
 
 	Assert_Stage(
 		&Capture::Last::Fn("Maintain.Manual"),
+
 		Cache_Status::Hit,
+
 		Why_Rebuilt::Current,
+
 		false,
 	);
 
@@ -1738,7 +1941,9 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 
 	let Mutated = Text.replacen(
 		"[pair.debug]\ncargo_profile = \"dev\"",
+
 		"[pair.debug]\ncargo_profile = \"release\"",
+
 		1,
 	);
 
@@ -1751,18 +1956,23 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
 			.expect("input-changed manual"),
+
 		true
 	);
 
 	Assert_Stage(
 		&Capture::Last::Fn("Maintain.Manual"),
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Input_Changed,
+
 		true,
 	);
 
 	assert_ne!(
 		std::fs::read(&Page_Changed).expect("changed page"),
+
 		Changed_Bytes
 	);
 
@@ -1776,13 +1986,16 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 
 	let (Stable_Identity_After, _) = Marker_For::Fn(
 		Root,
+
 		"maintain-manual",
+
 		"page/Documentation/Manual/Profiles/debug-mountain.md",
 	)
 	.expect("stable page marker after input change");
 
 	assert_eq!(
 		Stable_Identity_After.Input_Digest,
+
 		Stable_Identity.Input_Digest
 	);
 
@@ -1797,11 +2010,13 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
 			.expect("deleted-page manual"),
+
 		true
 	);
 
 	assert_eq!(
 		std::fs::read(&Page_Stable).expect("restored page"),
+
 		Stable_Bytes
 	);
 
@@ -1816,6 +2031,7 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 
 	std::fs::write(
 		&Template,
+
 		format!("{Template_Text}\n\nIncremental template marker.\n"),
 	)
 	.expect("write template");
@@ -1825,13 +2041,17 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
 			.expect("template-changed manual"),
+
 		true
 	);
 
 	Assert_Stage(
 		&Capture::Last::Fn("Maintain.Manual"),
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Input_Changed,
+
 		true,
 	);
 
@@ -1853,6 +2073,7 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 
 	Copy_File(
 		&Template,
+
 		&Fresh.Root.join(
 			"Element/Maintain/Manual/Source/Text/Profiles/debug-mountain.md.template",
 		),
@@ -1861,6 +2082,7 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(&Fresh.Root, false, false)
 			.expect("fresh cold manual"),
+
 		true
 	);
 
@@ -1880,6 +2102,7 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 
 #[test]
 fn TemplateProfilesCacheIsIncrementalPerOutputAndEquivalent() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -1908,6 +2131,7 @@ fn TemplateProfilesCacheIsIncrementalPerOutputAndEquivalent() {
 	assert_eq!(
 		LibraryMaintain::Template::Profiles::Project::Fn(Root, false)
 			.expect("cold profiles"),
+
 		true
 	);
 
@@ -1936,6 +2160,7 @@ fn TemplateProfilesCacheIsIncrementalPerOutputAndEquivalent() {
 	assert_eq!(
 		LibraryMaintain::Template::Profiles::Project::Fn(Root, false)
 			.expect("warm profiles"),
+
 		false
 	);
 
@@ -1947,7 +2172,9 @@ fn TemplateProfilesCacheIsIncrementalPerOutputAndEquivalent() {
 
 	let Mutated = Text.replacen(
 		"[pair.debug]\ncargo_profile = \"dev\"",
+
 		"[pair.debug]\ncargo_profile = \"release\"",
+
 		1,
 	);
 
@@ -1958,6 +2185,7 @@ fn TemplateProfilesCacheIsIncrementalPerOutputAndEquivalent() {
 	assert_eq!(
 		LibraryMaintain::Template::Profiles::Project::Fn(Root, false)
 			.expect("input-changed profiles"),
+
 		true
 	);
 
@@ -1965,6 +2193,7 @@ fn TemplateProfilesCacheIsIncrementalPerOutputAndEquivalent() {
 
 	assert_eq!(
 		std::fs::read(&Stable_Path).expect("stable profile"),
+
 		Stable_Bytes
 	);
 
@@ -1972,6 +2201,7 @@ fn TemplateProfilesCacheIsIncrementalPerOutputAndEquivalent() {
 
 	assert_ne!(
 		std::fs::read(&Pairings_Path).expect("pairings"),
+
 		Pairings_Bytes
 	);
 
@@ -1982,11 +2212,13 @@ fn TemplateProfilesCacheIsIncrementalPerOutputAndEquivalent() {
 	assert_eq!(
 		LibraryMaintain::Template::Profiles::Project::Fn(Root, false)
 			.expect("deleted-output profiles"),
+
 		true
 	);
 
 	assert_eq!(
 		std::fs::read(&Stable_Path).expect("restored profile"),
+
 		Stable_Bytes
 	);
 
@@ -2003,6 +2235,7 @@ fn TemplateProfilesCacheIsIncrementalPerOutputAndEquivalent() {
 	assert_eq!(
 		LibraryMaintain::Template::Profiles::Project::Fn(&Fresh.Root, false)
 			.expect("fresh cold profiles"),
+
 		true
 	);
 
@@ -2028,17 +2261,20 @@ fn TemplateProfilesCacheIsIncrementalPerOutputAndEquivalent() {
 	assert_eq!(
 		LibraryMaintain::Template::Profiles::Project::Fn(&Disabled.Root, false)
 			.expect("disabled profiles"),
+
 		true
 	);
 
 	assert_eq!(
 		Marker_Count::Fn(&Disabled.Root, "maintain-template", "profile/debug"),
+
 		0
 	);
 }
 
 #[test]
 fn TemplateProjectionsCacheColdWarmAndRepair() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -2055,6 +2291,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 
 	assert_eq!(
 		::TemplateCore::NPMrc::Write::Fn(Root, false).expect("cold npmrc"),
+
 		true
 	);
 
@@ -2064,6 +2301,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 
 	assert_eq!(
 		::TemplateCore::NPMrc::Write::Fn(Root, false).expect("warm npmrc"),
+
 		false
 	);
 
@@ -2073,11 +2311,13 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 
 	assert_eq!(
 		::TemplateCore::NPMrc::Write::Fn(Root, false).expect("restored npmrc"),
+
 		true
 	);
 
 	assert_eq!(
 		std::fs::read(&NPMrc).expect("restored npmrc bytes"),
+
 		NPMrc_Bytes
 	);
 
@@ -2086,6 +2326,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 	assert_eq!(
 		::TemplateCore::CargoConfig::Project::Write::Fn(Root, false)
 			.expect("cold cargo config"),
+
 		true
 	);
 
@@ -2094,6 +2335,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 	assert_eq!(
 		::TemplateCore::CargoConfig::Project::Write::Fn(Root, false)
 			.expect("warm cargo config"),
+
 		false
 	);
 
@@ -2102,11 +2344,13 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 	assert_eq!(
 		::TemplateCore::CargoConfig::Project::Write::Fn(Root, false)
 			.expect("restored cargo config"),
+
 		true
 	);
 
 	assert_eq!(
 		std::fs::read(&Cargo_Config).expect("restored cargo config bytes"),
+
 		Cargo_Bytes
 	);
 
@@ -2117,6 +2361,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 	assert_eq!(
 		::TemplateCore::TsconfigCheck::Write::Fn(Root, false)
 			.expect("cold tsconfig"),
+
 		true
 	);
 
@@ -2125,6 +2370,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 	assert_eq!(
 		::TemplateCore::TsconfigCheck::Write::Fn(Root, false)
 			.expect("warm tsconfig"),
+
 		false
 	);
 
@@ -2133,17 +2379,20 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 	assert_eq!(
 		::TemplateCore::TsconfigCheck::Write::Fn(Root, false)
 			.expect("repaired tsconfig"),
+
 		true
 	);
 
 	assert_eq!(
 		std::fs::read(&Tsconfig).expect("repaired tsconfig bytes"),
+
 		Tsconfig_Bytes
 	);
 }
 
 #[test]
 fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -2163,7 +2412,9 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 	assert!(
 		LibraryMaintain::Derivation::Catalog::Emit_One(
 			Domain,
+
 			&Hosted::Derivation::Machine::New(),
+
 			Root,
 		)
 		.expect("registered derivation row")
@@ -2185,6 +2436,7 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 
 	assert_eq!(
 		Marker.Outputs[0].At,
+
 		Hosted::Derivation::Output_Identity_At(Domain)
 	);
 
@@ -2193,7 +2445,9 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 	assert!(
 		LibraryMaintain::Derivation::Catalog::Emit_One(
 			Domain,
+
 			&Hosted::Derivation::Machine::New(),
+
 			Root,
 		)
 		.expect("registered derivation row")
@@ -2210,7 +2464,9 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 	assert!(
 		LibraryMaintain::Derivation::Catalog::Check_One(
 			Domain,
+
 			&Hosted::Derivation::Machine::New(),
+
 			Root,
 		)
 		.expect("registered derivation row")
@@ -2228,6 +2484,7 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Generator_Changed)
 	);
 
@@ -2237,6 +2494,7 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed)
 	);
 
@@ -2246,6 +2504,7 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Input_Changed)
 	);
 
@@ -2259,7 +2518,9 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 	assert!(
 		LibraryMaintain::Derivation::Catalog::Emit_One(
 			Domain,
+
 			&Hosted::Derivation::Machine::New(),
+
 			Root,
 		)
 		.expect("registered derivation row")
@@ -2271,8 +2532,11 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 
 	Assert_Stage(
 		&Input_Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Input_Changed,
+
 		false,
 	);
 
@@ -2287,7 +2551,9 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 	assert!(
 		LibraryMaintain::Derivation::Catalog::Emit_One(
 			Domain,
+
 			&Hosted::Derivation::Machine::New(),
+
 			Root,
 		)
 		.expect("registered derivation row")
@@ -2297,8 +2563,11 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 
 	Assert_Stage(
 		&Capture::Last::Fn(Domain),
+
 		Cache_Status::Hit,
+
 		Why_Rebuilt::Current,
+
 		false,
 	);
 
@@ -2313,7 +2582,9 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 	assert!(
 		LibraryMaintain::Derivation::Catalog::Emit_One(
 			Domain,
+
 			&Hosted::Derivation::Machine::New(),
+
 			&Disabled.Root,
 		)
 		.expect("registered derivation row")
@@ -2325,13 +2596,17 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 
 	Assert_Stage(
 		&Disabled_Emit,
+
 		Cache_Status::Uncached,
+
 		Why_Rebuilt::Cache_Disabled,
+
 		false,
 	);
 
 	assert_eq!(
 		Marker_Count::Fn(&Disabled.Root, "maintain-derivation", Domain),
+
 		0
 	);
 
@@ -2340,7 +2615,9 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 	assert!(
 		LibraryMaintain::Derivation::Catalog::Check_One(
 			Domain,
+
 			&Hosted::Derivation::Machine::New(),
+
 			&Disabled.Root,
 		)
 		.expect("registered derivation row")
@@ -2352,19 +2629,24 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 
 	Assert_Stage(
 		&Disabled_Check,
+
 		Cache_Status::Uncached,
+
 		Why_Rebuilt::Cache_Disabled,
+
 		false,
 	);
 
 	assert_eq!(
 		Marker_Count::Fn(&Disabled.Root, "maintain-derivation", Domain),
+
 		0
 	);
 }
 
 #[test]
 fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -2393,8 +2675,11 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Capture::Last::Fn("Maintain.Provenance"),
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Cold,
+
 		true,
 	);
 
@@ -2406,11 +2691,13 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 
 	assert_eq!(
 		Marker.Outputs[0].At,
+
 		"Target/Knowledge.redb#DerivedProvenanceLedger"
 	);
 
 	assert_eq!(
 		Marker.Outputs[1].At,
+
 		"Target/Knowledge.redb#DerivedGenerationRegistry"
 	);
 
@@ -2429,14 +2716,19 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Capture::Last::Fn("Maintain.Provenance"),
+
 		Cache_Status::Hit,
+
 		Why_Rebuilt::Current,
+
 		false,
 	);
 
 	assert_eq!(
 		Before,
+
 		Modified(&Store),
+
 		"a warm hit must not rewrite the store"
 	);
 
@@ -2446,6 +2738,7 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Generator_Changed)
 	);
 
@@ -2455,6 +2748,7 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed)
 	);
 
@@ -2464,6 +2758,7 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 				Root, Outputs,
 			)
 		}),
+
 		(Cache_Status::Miss, Why_Rebuilt::Input_Changed)
 	);
 
@@ -2479,8 +2774,11 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Capture::Last::Fn("Maintain.Provenance"),
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Input_Changed,
+
 		true,
 	);
 
@@ -2499,8 +2797,11 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Capture::Last::Fn("Maintain.Provenance"),
+
 		Cache_Status::Hit,
+
 		Why_Rebuilt::Current,
+
 		false,
 	);
 
@@ -2509,7 +2810,9 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 	// the run hits without rewriting the manifest.
 	Store::Derived::Replace::Fn(
 		&Store,
+
 		Store::Derived::Kind::DerivedKindEnum::ProvenanceLedger,
+
 		&[],
 	)
 	.expect("clear provenance ledger section");
@@ -2523,14 +2826,18 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Capture::Last::Fn("Maintain.Provenance"),
+
 		Cache_Status::Hit,
+
 		Why_Rebuilt::Current,
+
 		false,
 	);
 
 	assert!(
 		!Store::Derived::Read::Fn(
 			&Store,
+
 			Store::Derived::Kind::DerivedKindEnum::ProvenanceLedger,
 		)
 		.expect("restored provenance rows")
@@ -2551,7 +2858,9 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 
 	Store::Derived::Replace::Fn(
 		&Store,
+
 		Store::Derived::Kind::DerivedKindEnum::ProvenanceLedger,
+
 		&[],
 	)
 	.expect("clear provenance ledger section");
@@ -2565,8 +2874,11 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Capture::Last::Fn("Maintain.Provenance"),
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Missing,
+
 		true,
 	);
 
@@ -2587,19 +2899,24 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 
 	Assert_Stage(
 		&Capture::Last::Fn("Maintain.Provenance"),
+
 		Cache_Status::Uncached,
+
 		Why_Rebuilt::Cache_Disabled,
+
 		true,
 	);
 
 	assert_eq!(
 		Marker_Count::Fn(&Disabled.Root, "maintain-provenance", "write"),
+
 		0
 	);
 }
 
 #[test]
 fn GateStageCachesColdWarmAndExplainsChanges() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -2619,6 +2936,7 @@ fn GateStageCachesColdWarmAndExplainsChanges() {
 
 				Detail: String::from("ok"),
 			},
+
 			LibraryMaintain::Gate::Outcome::GateOutcomeRow {
 				Name: String::from("Beta"),
 
@@ -2643,6 +2961,7 @@ fn GateStageCachesColdWarmAndExplainsChanges() {
 	assert_eq!(
 		LibraryMaintain::Gate::Stage::Decode_Outcomes(&Encoded)
 			.expect("decode"),
+
 		Edge
 	);
 
@@ -2650,6 +2969,7 @@ fn GateStageCachesColdWarmAndExplainsChanges() {
 
 	assert_eq!(
 		LibraryMaintain::Gate::Stage::Digest_Outcomes(&Outcomes()),
+
 		Hosted::Digest::Bytes::Fn(
 			&LibraryMaintain::Gate::Stage::Encode_Outcomes(&Outcomes())
 		)
@@ -2657,13 +2977,17 @@ fn GateStageCachesColdWarmAndExplainsChanges() {
 
 	let Config = LibraryMaintain::Gate::Stage::Configuration_Digest(&[
 		("stage", "maintain-gate"),
+
 		("schema", LibraryMaintain::Gate::Stage::Schema),
+
 		("gate", "test"),
 	]);
 
 	let Bumped = LibraryMaintain::Gate::Stage::Configuration_Digest(&[
 		("stage", "maintain-gate"),
+
 		("schema", LibraryMaintain::Gate::Stage::Schema),
+
 		("gate", "other"),
 	]);
 
@@ -2674,9 +2998,13 @@ fn GateStageCachesColdWarmAndExplainsChanges() {
 
 		LibraryMaintain::Gate::Stage::Run(
 			Root,
+
 			"gate",
+
 			Input,
+
 			Configuration,
+
 			|| {
 				Calls.fetch_add(1, Ordering::Relaxed);
 
@@ -2707,6 +3035,7 @@ fn GateStageCachesColdWarmAndExplainsChanges() {
 
 	assert_eq!(
 		Marker.Outputs[0].At,
+
 		LibraryMaintain::Gate::Stage::Outcome_At("gate")
 	);
 
@@ -2766,9 +3095,13 @@ fn GateStageCachesColdWarmAndExplainsChanges() {
 	// replaying a failure.
 	let Failed = LibraryMaintain::Gate::Stage::Run(
 		Root,
+
 		"failing",
+
 		"input-1",
+
 		&Config,
+
 		|| {
 			vec![LibraryMaintain::Gate::Outcome::GateOutcomeRow {
 				Name: String::from("Broken"),
@@ -2798,9 +3131,13 @@ fn GateStageCachesColdWarmAndExplainsChanges() {
 
 	let (_, Cache, Why, _, Output) = LibraryMaintain::Gate::Stage::Run(
 		&Disabled.Root,
+
 		"gate",
+
 		"input-1",
+
 		&Config,
+
 		|| {
 			Disabled_Calls.fetch_add(1, Ordering::Relaxed);
 
@@ -2821,6 +3158,7 @@ fn GateStageCachesColdWarmAndExplainsChanges() {
 
 #[test]
 fn CodegenRunPerFileSkipsUnchangedRewritesChangedAndRestoresDeleted() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -2836,7 +3174,9 @@ fn CodegenRunPerFileSkipsUnchangedRewritesChangedAndRestoresDeleted() {
 
 	let Outputs = [
 		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
+
 		"Element/Maintain/RunWatcher/Source/Skip.rs",
+
 		"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 	];
 
@@ -2850,6 +3190,7 @@ fn CodegenRunPerFileSkipsUnchangedRewritesChangedAndRestoresDeleted() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("cold codegen run"),
+
 		true
 	);
 
@@ -2888,6 +3229,7 @@ fn CodegenRunPerFileSkipsUnchangedRewritesChangedAndRestoresDeleted() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("per-file changed codegen run"),
+
 		true
 	);
 
@@ -2895,20 +3237,26 @@ fn CodegenRunPerFileSkipsUnchangedRewritesChangedAndRestoresDeleted() {
 
 	Assert_Stage(
 		&Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Changed,
+
 		true,
 	);
 
 	assert_eq!(
 		std::fs::read(&Original[1].0).expect("rewritten output"),
+
 		Original[1].1
 	);
 
 	for Index in [0usize, 2usize] {
 		assert_eq!(
 			Modified(&Original[Index].0),
+
 			Original[Index].2,
+
 			"unchanged sibling rewrote"
 		);
 	}
@@ -2937,6 +3285,7 @@ fn CodegenRunPerFileSkipsUnchangedRewritesChangedAndRestoresDeleted() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("per-file deleted codegen run"),
+
 		true
 	);
 
@@ -2944,13 +3293,17 @@ fn CodegenRunPerFileSkipsUnchangedRewritesChangedAndRestoresDeleted() {
 
 	Assert_Stage(
 		&Restored,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Missing,
+
 		true,
 	);
 
 	assert_eq!(
 		std::fs::read(&Original[0].0).expect("restored output"),
+
 		Original[0].1
 	);
 
@@ -2961,6 +3314,7 @@ fn CodegenRunPerFileSkipsUnchangedRewritesChangedAndRestoresDeleted() {
 
 #[test]
 fn CodegenRunDeletesStaleOutputsAndDryRunReportsWithoutDeleting() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -2976,7 +3330,9 @@ fn CodegenRunDeletesStaleOutputsAndDryRunReportsWithoutDeleting() {
 
 	let Outputs = [
 		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
+
 		"Element/Maintain/RunWatcher/Source/Skip.rs",
+
 		"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 	];
 
@@ -2990,6 +3346,7 @@ fn CodegenRunDeletesStaleOutputsAndDryRunReportsWithoutDeleting() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("cold codegen run"),
+
 		true
 	);
 
@@ -3021,18 +3378,25 @@ fn CodegenRunDeletesStaleOutputsAndDryRunReportsWithoutDeleting() {
 
 	let Old_Marker = Marker::New(
 		"Codegen.DirectoryFence",
+
 		&Old_Identity,
+
 		&Digest_Outputs(&Old_Outputs),
+
 		Old_Outputs,
 	);
 
 	assert!(
 		Hosted::Stage::Cache::Record(
 			&Manager_Of(Root),
+
 			Root,
+
 			&Old_Identity,
+
 			&Old_Marker,
 		),
+
 		"seed previous marker"
 	);
 
@@ -3043,6 +3407,7 @@ fn CodegenRunDeletesStaleOutputsAndDryRunReportsWithoutDeleting() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, true)
 			.expect("dry stale codegen run"),
+
 		true
 	);
 
@@ -3052,8 +3417,11 @@ fn CodegenRunDeletesStaleOutputsAndDryRunReportsWithoutDeleting() {
 
 	Assert_Stage(
 		&Dry,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Configuration_Changed,
+
 		true,
 	);
 
@@ -3075,6 +3443,7 @@ fn CodegenRunDeletesStaleOutputsAndDryRunReportsWithoutDeleting() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("real stale codegen run"),
+
 		true
 	);
 
@@ -3083,7 +3452,9 @@ fn CodegenRunDeletesStaleOutputsAndDryRunReportsWithoutDeleting() {
 	for (Index, Relative) in Outputs.iter().enumerate() {
 		assert_eq!(
 			Modified(&Root.join(Relative)),
+
 			Before[Index],
+
 			"current output rewrote"
 		);
 	}
@@ -3100,6 +3471,7 @@ fn CodegenRunDeletesStaleOutputsAndDryRunReportsWithoutDeleting() {
 
 	assert!(
 		New_Marker.Outputs.iter().all(|Each| Each.At != Stale_Relative),
+
 		"the new marker records only declared outputs"
 	);
 
@@ -3108,6 +3480,7 @@ fn CodegenRunDeletesStaleOutputsAndDryRunReportsWithoutDeleting() {
 
 #[test]
 fn CodegenAllWavePlanIsDeterministicAndCoversEveryOperation() {
+
 	let First = LibraryMaintain::Codegen::Engine::All::Plan::Waves();
 
 	let Second = LibraryMaintain::Codegen::Engine::All::Plan::Waves();
@@ -3134,6 +3507,7 @@ fn CodegenAllWavePlanIsDeterministicAndCoversEveryOperation() {
 
 #[test]
 fn CodegenEndpointPerFileBatchCachesColdWarmChangedAndRestored() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -3149,7 +3523,9 @@ fn CodegenEndpointPerFileBatchCachesColdWarmChangedAndRestored() {
 
 	let Outputs = [
 		"Element/Common/Configuration/Source/Generated/Endpoint.rs",
+
 		"Element/Common/TypeScript/Generated/Endpoint.ts",
+
 		"Element/Common/TypeScript/Generated/Endpoint/Constants.ts",
 	];
 
@@ -3158,6 +3534,7 @@ fn CodegenEndpointPerFileBatchCachesColdWarmChangedAndRestored() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("cold endpoint run"),
+
 		true
 	);
 
@@ -3183,6 +3560,7 @@ fn CodegenEndpointPerFileBatchCachesColdWarmChangedAndRestored() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("warm endpoint run"),
+
 		false
 	);
 
@@ -3210,6 +3588,7 @@ fn CodegenEndpointPerFileBatchCachesColdWarmChangedAndRestored() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("changed endpoint run"),
+
 		true
 	);
 
@@ -3217,20 +3596,26 @@ fn CodegenEndpointPerFileBatchCachesColdWarmChangedAndRestored() {
 
 	Assert_Stage(
 		&Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Changed,
+
 		true,
 	);
 
 	assert_eq!(
 		std::fs::read(&Original[1].0).expect("restored endpoint"),
+
 		Original[1].1
 	);
 
 	for Index in [0usize, 2usize] {
 		assert_eq!(
 			Modified(&Original[Index].0),
+
 			Original[Index].2,
+
 			"unchanged endpoint sibling rewrote"
 		);
 	}
@@ -3256,6 +3641,7 @@ fn CodegenEndpointPerFileBatchCachesColdWarmChangedAndRestored() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("restored endpoint run"),
+
 		true
 	);
 
@@ -3263,13 +3649,17 @@ fn CodegenEndpointPerFileBatchCachesColdWarmChangedAndRestored() {
 
 	Assert_Stage(
 		&Restored,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Missing,
+
 		true,
 	);
 
 	assert_eq!(
 		std::fs::read(&Original[0].0).expect("restored endpoint"),
+
 		Original[0].1
 	);
 
@@ -3280,7 +3670,9 @@ fn CodegenEndpointPerFileBatchCachesColdWarmChangedAndRestored() {
 
 #[test]
 fn CodegenDiagnosticRegistryPerFileVerbatimBatchCachesColdWarmChangedAndRestored()
+
  {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -3296,6 +3688,7 @@ fn CodegenDiagnosticRegistryPerFileVerbatimBatchCachesColdWarmChangedAndRestored
 
 	let Outputs = [
 		"Element/Common/TypeScript/Function/DiagnosticRegistry.ts",
+
 		"Element/Common/TypeScript/Function/DiagnosticRegistry/Constants.ts",
 	];
 
@@ -3304,6 +3697,7 @@ fn CodegenDiagnosticRegistryPerFileVerbatimBatchCachesColdWarmChangedAndRestored
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("cold diagnostic run"),
+
 		true
 	);
 
@@ -3329,6 +3723,7 @@ fn CodegenDiagnosticRegistryPerFileVerbatimBatchCachesColdWarmChangedAndRestored
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("warm diagnostic run"),
+
 		false
 	);
 
@@ -3356,6 +3751,7 @@ fn CodegenDiagnosticRegistryPerFileVerbatimBatchCachesColdWarmChangedAndRestored
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("changed diagnostic run"),
+
 		true
 	);
 
@@ -3363,19 +3759,25 @@ fn CodegenDiagnosticRegistryPerFileVerbatimBatchCachesColdWarmChangedAndRestored
 
 	Assert_Stage(
 		&Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Changed,
+
 		true,
 	);
 
 	assert_eq!(
 		std::fs::read(&Original[0].0).expect("restored diagnostic"),
+
 		Original[0].1
 	);
 
 	assert_eq!(
 		Modified(&Original[1].0),
+
 		Original[1].2,
+
 		"unchanged diagnostic sibling rewrote"
 	);
 
@@ -3400,6 +3802,7 @@ fn CodegenDiagnosticRegistryPerFileVerbatimBatchCachesColdWarmChangedAndRestored
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("restored diagnostic run"),
+
 		true
 	);
 
@@ -3407,13 +3810,17 @@ fn CodegenDiagnosticRegistryPerFileVerbatimBatchCachesColdWarmChangedAndRestored
 
 	Assert_Stage(
 		&Restored,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Missing,
+
 		true,
 	);
 
 	assert_eq!(
 		std::fs::read(&Original[1].0).expect("restored diagnostic"),
+
 		Original[1].1
 	);
 
@@ -3422,6 +3829,7 @@ fn CodegenDiagnosticRegistryPerFileVerbatimBatchCachesColdWarmChangedAndRestored
 
 #[test]
 fn CodegenPathLayoutSingleOutputCachesColdWarmTamperAndDeleted() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -3442,6 +3850,7 @@ fn CodegenPathLayoutSingleOutputCachesColdWarmTamperAndDeleted() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("cold path-layout run"),
+
 		true
 	);
 
@@ -3460,6 +3869,7 @@ fn CodegenPathLayoutSingleOutputCachesColdWarmTamperAndDeleted() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("warm path-layout run"),
+
 		false
 	);
 
@@ -3487,6 +3897,7 @@ fn CodegenPathLayoutSingleOutputCachesColdWarmTamperAndDeleted() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("tampered path-layout run"),
+
 		true
 	);
 
@@ -3494,8 +3905,11 @@ fn CodegenPathLayoutSingleOutputCachesColdWarmTamperAndDeleted() {
 
 	Assert_Stage(
 		&Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Changed,
+
 		true,
 	);
 
@@ -3519,6 +3933,7 @@ fn CodegenPathLayoutSingleOutputCachesColdWarmTamperAndDeleted() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("deleted path-layout run"),
+
 		true
 	);
 
@@ -3526,8 +3941,11 @@ fn CodegenPathLayoutSingleOutputCachesColdWarmTamperAndDeleted() {
 
 	Assert_Stage(
 		&Restored,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Missing,
+
 		true,
 	);
 
@@ -3536,6 +3954,7 @@ fn CodegenPathLayoutSingleOutputCachesColdWarmTamperAndDeleted() {
 
 #[test]
 fn CodegenEnvironmentDescriptorSingleOutputCachesColdWarmTamperAndDeleted() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -3557,6 +3976,7 @@ fn CodegenEnvironmentDescriptorSingleOutputCachesColdWarmTamperAndDeleted() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("cold environment-descriptor run"),
+
 		true
 	);
 
@@ -3576,6 +3996,7 @@ fn CodegenEnvironmentDescriptorSingleOutputCachesColdWarmTamperAndDeleted() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("warm environment-descriptor run"),
+
 		false
 	);
 
@@ -3605,6 +4026,7 @@ fn CodegenEnvironmentDescriptorSingleOutputCachesColdWarmTamperAndDeleted() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("tampered environment-descriptor run"),
+
 		true
 	);
 
@@ -3612,8 +4034,11 @@ fn CodegenEnvironmentDescriptorSingleOutputCachesColdWarmTamperAndDeleted() {
 
 	Assert_Stage(
 		&Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Changed,
+
 		true,
 	);
 
@@ -3638,6 +4063,7 @@ fn CodegenEnvironmentDescriptorSingleOutputCachesColdWarmTamperAndDeleted() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("deleted environment-descriptor run"),
+
 		true
 	);
 
@@ -3645,8 +4071,11 @@ fn CodegenEnvironmentDescriptorSingleOutputCachesColdWarmTamperAndDeleted() {
 
 	Assert_Stage(
 		&Restored,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Missing,
+
 		true,
 	);
 
@@ -3655,6 +4084,7 @@ fn CodegenEnvironmentDescriptorSingleOutputCachesColdWarmTamperAndDeleted() {
 
 #[test]
 fn CodegenTerminalRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -3670,7 +4100,9 @@ fn CodegenTerminalRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 
 	let Outputs = [
 		"Element/Common/Configuration/Source/Generated/TerminalRegistry.rs",
+
 		"Element/Common/TypeScript/Generated/TerminalRegistry.ts",
+
 		"Element/Common/TypeScript/Generated/TerminalRegistry/Constants.ts",
 	];
 
@@ -3679,6 +4111,7 @@ fn CodegenTerminalRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("cold terminal-registry run"),
+
 		true
 	);
 
@@ -3705,6 +4138,7 @@ fn CodegenTerminalRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("warm terminal-registry run"),
+
 		false
 	);
 
@@ -3732,6 +4166,7 @@ fn CodegenTerminalRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("changed terminal-registry run"),
+
 		true
 	);
 
@@ -3739,8 +4174,11 @@ fn CodegenTerminalRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 
 	Assert_Stage(
 		&Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Changed,
+
 		true,
 	);
 
@@ -3749,7 +4187,9 @@ fn CodegenTerminalRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	for Index in [0usize, 2usize] {
 		assert_eq!(
 			Modified(&Original[Index].0),
+
 			Original[Index].2,
+
 			"unchanged terminal-registry sibling rewrote"
 		);
 	}
@@ -3775,6 +4215,7 @@ fn CodegenTerminalRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("deleted terminal-registry run"),
+
 		true
 	);
 
@@ -3782,8 +4223,11 @@ fn CodegenTerminalRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 
 	Assert_Stage(
 		&Restored,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Missing,
+
 		true,
 	);
 
@@ -3796,6 +4240,7 @@ fn CodegenTerminalRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 
 #[test]
 fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -3825,6 +4270,7 @@ fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("cold environment-registry run"),
+
 		true
 	);
 
@@ -3845,6 +4291,7 @@ fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("warm environment-registry run"),
+
 		false
 	);
 
@@ -3873,6 +4320,7 @@ fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("changed environment-registry run"),
+
 		true
 	);
 
@@ -3880,19 +4328,25 @@ fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
 
 	Assert_Stage(
 		&Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Changed,
+
 		true,
 	);
 
 	assert_eq!(
 		std::fs::read(&Reader_At).expect("restored reader"),
+
 		Original_Reader
 	);
 
 	assert_eq!(
 		Modified(&Console_At),
+
 		Console_Before,
+
 		"unchanged environment-registry sibling rewrote"
 	);
 
@@ -3920,6 +4374,7 @@ fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("pruned environment-registry run"),
+
 		true
 	);
 
@@ -3927,18 +4382,23 @@ fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
 
 	Assert_Stage(
 		&Pruned,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Changed,
+
 		true,
 	);
 
 	assert!(
 		!Root.join(Stale).exists(),
+
 		"stale environment-registry file pruned"
 	);
 
 	assert_eq!(
 		std::fs::read(&Console_At).expect("restored console"),
+
 		Original_Console
 	);
 
@@ -3961,6 +4421,7 @@ fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("deleted environment-registry run"),
+
 		true
 	);
 
@@ -3968,13 +4429,17 @@ fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
 
 	Assert_Stage(
 		&Restored,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Missing,
+
 		true,
 	);
 
 	assert_eq!(
 		std::fs::read(&Reader_At).expect("restored reader"),
+
 		Original_Reader
 	);
 
@@ -3983,6 +4448,7 @@ fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
 
 #[test]
 fn CodegenTierSingleOutputCachesColdWarmTamperAndDeleted() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -4003,6 +4469,7 @@ fn CodegenTierSingleOutputCachesColdWarmTamperAndDeleted() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("cold tier run"),
+
 		true
 	);
 
@@ -4021,6 +4488,7 @@ fn CodegenTierSingleOutputCachesColdWarmTamperAndDeleted() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("warm tier run"),
+
 		false
 	);
 
@@ -4048,6 +4516,7 @@ fn CodegenTierSingleOutputCachesColdWarmTamperAndDeleted() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("tampered tier run"),
+
 		true
 	);
 
@@ -4055,8 +4524,11 @@ fn CodegenTierSingleOutputCachesColdWarmTamperAndDeleted() {
 
 	Assert_Stage(
 		&Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Changed,
+
 		true,
 	);
 
@@ -4080,6 +4552,7 @@ fn CodegenTierSingleOutputCachesColdWarmTamperAndDeleted() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("deleted tier run"),
+
 		true
 	);
 
@@ -4087,8 +4560,11 @@ fn CodegenTierSingleOutputCachesColdWarmTamperAndDeleted() {
 
 	Assert_Stage(
 		&Restored,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Missing,
+
 		true,
 	);
 
@@ -4097,6 +4573,7 @@ fn CodegenTierSingleOutputCachesColdWarmTamperAndDeleted() {
 
 #[test]
 fn CodegenURISchemeRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
+
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -4112,7 +4589,9 @@ fn CodegenURISchemeRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 
 	let Outputs = [
 		"Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs",
+
 		"Element/Common/TypeScript/Generated/URISchemeRegistry.ts",
+
 		"Element/Common/TypeScript/Generated/URISchemeRegistry/Constants.ts",
 	];
 
@@ -4121,6 +4600,7 @@ fn CodegenURISchemeRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("cold uri-scheme-registry run"),
+
 		true
 	);
 
@@ -4147,6 +4627,7 @@ fn CodegenURISchemeRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("warm uri-scheme-registry run"),
+
 		false
 	);
 
@@ -4174,6 +4655,7 @@ fn CodegenURISchemeRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("changed uri-scheme-registry run"),
+
 		true
 	);
 
@@ -4181,8 +4663,11 @@ fn CodegenURISchemeRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 
 	Assert_Stage(
 		&Changed,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Changed,
+
 		true,
 	);
 
@@ -4191,7 +4676,9 @@ fn CodegenURISchemeRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	for Index in [0usize, 2usize] {
 		assert_eq!(
 			Modified(&Original[Index].0),
+
 			Original[Index].2,
+
 			"unchanged uri-scheme-registry sibling rewrote"
 		);
 	}
@@ -4217,6 +4704,7 @@ fn CodegenURISchemeRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
 			.expect("deleted uri-scheme-registry run"),
+
 		true
 	);
 
@@ -4224,8 +4712,11 @@ fn CodegenURISchemeRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 
 	Assert_Stage(
 		&Restored,
+
 		Cache_Status::Miss,
+
 		Why_Rebuilt::Output_Missing,
+
 		true,
 	);
 

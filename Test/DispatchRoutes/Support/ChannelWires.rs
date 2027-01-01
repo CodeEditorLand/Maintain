@@ -2,6 +2,7 @@
 
 /// Read every wire string in `Channel.rs`'s `DefineChannels!` table.
 pub(crate) fn Fn(Text:&str) -> Result<BBTreeSet<String>, String> {
+
 	let File = syn::parse_file(Text).map_err(|Cause| Cause.to_string())?;
 
 	let mut Wires = BBTreeSet::new();
@@ -15,6 +16,7 @@ pub(crate) fn Fn(Text:&str) -> Result<BBTreeSet<String>, String> {
 				.last()
 				.map(|Segment| Segment.ident == "DefineChannels")
 				.unwrap_or(false)
+
 			{
 				// The macro body is `Variant => "wire", ...`; only string
 				// literals sit at the top level of its token stream.
@@ -36,4 +38,5 @@ pub(crate) fn Fn(Text:&str) -> Result<BBTreeSet<String>, String> {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use syn::{Item, Lit};

@@ -41,6 +41,7 @@
 /// names the owner pid and the lock path) or when the lock file cannot be
 /// opened or locked.
 pub fn Fn(LandRoot:&Path) -> Result<Guard::LockGuardRow, RuntimeErrorEnum> {
+
 	let Target =
 		LandRoot.join(Common::Profile::Layout::Build::TargetDirectory::Const);
 
@@ -55,7 +56,9 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard::LockGuardRow, RuntimeErrorEnum> {
 		.map_err(|Cause| {
 			RuntimeErrorEnum::Refused(format!(
 				"cannot open the build lock {}: {}",
+
 				Lock.display(),
+
 				Cause
 			))
 		})?;
@@ -98,6 +101,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard::LockGuardRow, RuntimeErrorEnum> {
 
 					false => Owner,
 				}),
+
 				Lock.display()
 			)))
 		},
@@ -105,7 +109,9 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard::LockGuardRow, RuntimeErrorEnum> {
 		Err(TryLockError::Error(Cause)) => {
 			Err(RuntimeErrorEnum::Refused(format!(
 				"cannot lock the build lock {}: {}",
+
 				Lock.display(),
+
 				Cause
 			)))
 		},
@@ -118,6 +124,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard::LockGuardRow, RuntimeErrorEnum> {
 /// unusable shared base is `Ok(None)` so the per-tree lock still guards the
 /// build and cache I/O stays best effort.
 fn Shared_Lease(LandRoot:&Path) -> Result<Option<(PathBuf, File)>, RuntimeErrorEnum> {
+
 	let Dir = Hosted::Cache::Shared::Root(LandRoot);
 
 	if std::fs::create_dir_all(&Dir).is_err() {
@@ -132,6 +139,7 @@ fn Shared_Lease(LandRoot:&Path) -> Result<Option<(PathBuf, File)>, RuntimeErrorE
 		.create(true)
 		.truncate(false)
 		.open(&Lock)
+
 	{
 		Ok(File) => File,
 
@@ -160,11 +168,13 @@ fn Shared_Lease(LandRoot:&Path) -> Result<Option<(PathBuf, File)>, RuntimeErrorE
 
 			Err(RuntimeErrorEnum::Refused(format!(
 				"another Maintain Build (pid {}) holds the shared build lease {}; wait for it to finish",
+
 				(match Owner.is_empty() {
 					true => String::from("unknown"),
 
 					false => Owner,
 				}),
+
 				Lock.display()
 			)))
 		},

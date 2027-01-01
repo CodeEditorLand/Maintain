@@ -29,6 +29,7 @@ pub fn Fn(
 
 	Options: &crate::Options::ServiceGraphOptionsRow,
 ) -> Result<crate::Graph::ServiceGraphGraphRow, String> {
+
 	Hosted::Scan::Cache::Bind(Root);
 
 	let VsRoot = Root.join(
@@ -64,7 +65,9 @@ pub fn Fn(
 
 	let mut ImportsByModule: BBTreeMap<
 		String,
+
 		BBTreeMap<String, crate::Model::ImportBinding>,
+
 	> = BBTreeMap::new();
 
 	let mut RefinedByModule: BBTreeMap<String, BBTreeMap<String, String>> =
@@ -76,7 +79,9 @@ pub fn Fn(
 
 		let Ok(Parsed) = Hosted::Scan::File::Parsed::<crate::ParseFile::Parsed>(
 			"servicegraph-workbench-module",
+
 			File,
+
 			|Text| crate::ParseFile::Fn(Text, &Module),
 		) else {
 			continue;
@@ -146,7 +151,9 @@ pub fn Fn(
 					if (Bytes.len() >= 2
 						&& Bytes[0] == b'I'
 						&& Bytes[1].is_ascii_uppercase())
+
 						|| BySymbol.contains_key(&Call.symbol)
+
 					{
 						Unresolved.push(crate::Model::Unresolved {
 							kind: String::from("registerSingleton"),
@@ -207,7 +214,9 @@ pub fn Fn(
 
 	let mut RegistrantsByID: BBTreeMap<
 		String,
+
 		Vec<crate::Model::Registration>,
+
 	> = BBTreeMap::new();
 
 	for Registration in &Registrations {

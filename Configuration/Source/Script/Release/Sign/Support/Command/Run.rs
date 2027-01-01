@@ -10,11 +10,16 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> ErrorResultType<()> {
+
 	crate::Script::Release::Sign::Support::Command::Run_Redacted::Fn(
 		LandRoot,
+
 		Program,
+
 		Args,
+
 		&[],
+
 		DryRun,
 	)
 }

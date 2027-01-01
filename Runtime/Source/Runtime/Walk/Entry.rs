@@ -24,6 +24,7 @@ pub mod Fn;
 /// One directory entry the walk reached.
 #[derive(Clone)]
 pub struct WalkEntryRow {
+
 	/// The absolute path of the entry.
 	pub Path:PathBuf,
 
@@ -44,14 +45,19 @@ pub struct WalkEntryRow {
 // Canonical RuntimeWalkEntryRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	WalkEntryRowKind,
+
 	"RuntimeWalkEntryRow",
+
 	WalkEntryRow,
+
 	Columns = ["Path", "Relative", "Name", "Directory", "File"]
 );
+
 /// Canonical Container row for one WalkEntryRow.
 pub type WalkEntryRowContainer = Carrier::Row<WalkEntryRowKind>;
 
 impl WalkEntryRow {
+
 	/// Wraps this WalkEntryRow row as one canonical Container row.
 	pub fn As_Container(&self) -> WalkEntryRowContainer {
 		WalkEntryRowContainer::From_Body(format!("RuntimeWalkEntryRow:{}", self.Directory), self.clone())

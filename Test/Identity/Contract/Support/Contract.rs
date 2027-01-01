@@ -3,6 +3,7 @@
 /// One recorded foreign contract.
 #[derive(Deserialize)]
 pub(crate) struct SupportContractRow {
+
 	/// The vector's name, used only in a failure message.
 	pub(crate) Name:String,
 

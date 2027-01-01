@@ -42,6 +42,7 @@ pub fn Fn(
 
 	Install:bool,
 ) -> ErrorResultType<()> {
+
 	match Operation {
 		Verb::ContractVerbEnumType::Tools => Tool::Fn(LandRoot, Install, DryRun),
 
@@ -54,8 +55,11 @@ pub fn Fn(
 		Verb::ContractVerbEnumType::Plan => {
 			crate::Update::Execution::Run::Plan::Print::Fn(
 				LandRoot,
+
 				Resolved,
+
 				Ecosystem,
+
 				Intent::ModelIntent::Update,
 			)
 		},
@@ -63,9 +67,13 @@ pub fn Fn(
 		Verb::ContractVerbEnumType::Apply => {
 			crate::Update::Execution::Run::Plan::Carry::Fn(
 				LandRoot,
+
 				Resolved,
+
 				Ecosystem,
+
 				Intent::ModelIntent::Update,
+
 				DryRun,
 			)
 		},
@@ -73,9 +81,13 @@ pub fn Fn(
 		Verb::ContractVerbEnumType::Install => {
 			crate::Update::Execution::Run::Plan::Carry::Fn(
 				LandRoot,
+
 				Resolved,
+
 				Ecosystem,
+
 				Intent::ModelIntent::Install,
+
 				DryRun,
 			)
 		},
@@ -83,9 +95,13 @@ pub fn Fn(
 		Verb::ContractVerbEnumType::Pin => {
 			crate::Update::Execution::Run::Plan::Carry::Fn(
 				LandRoot,
+
 				Resolved,
+
 				Ecosystem,
+
 				Intent::ModelIntent::Pin,
+
 				DryRun,
 			)
 		},
@@ -97,6 +113,7 @@ use std::path::Path;
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use ::Manifest::Kind;
+
 use crate::{
 	Update::{
 		Contract::Verb,

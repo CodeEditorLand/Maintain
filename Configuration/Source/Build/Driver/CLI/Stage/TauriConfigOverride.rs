@@ -44,6 +44,7 @@ pub(crate) fn Fn(
 
 	Icons:Option<&::Icon::Set::IconSet>,
 ) -> Result<String, String> {
+
 	let CWD = std::env::current_dir().map_err(|Cause| {
 		format!("TauriConfigOverride: no working directory: {Cause}")
 	})?;
@@ -63,6 +64,7 @@ pub(crate) fn Fn(
 	// bundles and the package copies cannot disagree.
 	let Merged = crate::Build::Resolution::Host::Tauri_Environment::Fn(
 		&CWD,
+
 		Environment,
 	)
 	.map_err(|Cause| format!("TauriConfigOverride: {Cause}"))?;
@@ -122,6 +124,7 @@ fn Apply_Profile_Capability(
 
 	Config:&mut serde_json::Value,
 ) -> Result<(), String> {
+
 	let Flag = |Value:&str| matches!(Value, "1" | "true" | "TRUE" | "True");
 
 	if !(Environment
@@ -133,6 +136,7 @@ fn Apply_Profile_Capability(
 		)
 		.map(|Value| Flag(Value.as_str()))
 		.unwrap_or(false))
+
 	{
 		return Ok(());
 	}
@@ -179,6 +183,7 @@ fn Apply_Profile_Capability(
 /// empty string disables it without a config schema change. `tauri dev`
 /// never runs `beforeBuildCommand`, so the shared Run override is unaffected.
 fn Blank_Before_Build(Config:&mut serde_json::Value) {
+
 	Config["build"]["beforeBuildCommand"] = serde_json::json!("");
 }
 
@@ -187,6 +192,7 @@ fn Apply_Icons(
 
 	Icons:Option<&::Icon::Set::IconSet>,
 ) {
+
 	if let Some(Icons) = Icons {
 		Config["bundle"]["icon"] = serde_json::json!(Icons.Bundle);
 
@@ -206,6 +212,7 @@ fn Apply_Icons(
 /// public key and Windows install mode come from that one owner, never from a
 /// second table in `tauri.conf.json`.
 fn Apply_Updater(Config:&mut serde_json::Value, CWD:&std::path::Path) {
+
 	let Loaded = crate::Configuration::Load::Fn(
 		&CWD.join(".vscode").join("land-config.json"),
 	)
@@ -213,6 +220,7 @@ fn Apply_Updater(Config:&mut serde_json::Value, CWD:&std::path::Path) {
 
 	Apply_Updater_Settings(
 		Config,
+
 		Loaded
 			.as_ref()
 			.and_then(|Each| Each.Binary.as_ref())
@@ -225,6 +233,7 @@ fn Apply_Updater_Settings(
 
 	Updater:Option<&::ConfigurationCore::Binary::Updater::BinaryUpdater>,
 ) {
+
 	let Some(Updater) = Updater else {
 		return;
 	};
@@ -238,6 +247,7 @@ fn Apply_Updater_Settings(
 		.as_deref()
 		.map(str::trim)
 		.filter(|Each| !Each.is_empty())
+
 	else {
 		return;
 	};
@@ -263,6 +273,7 @@ mod tests {
 	use std::path::PathBuf;
 
 	use bbtree::unsync::BBTreeMap;
+
 	use ::Icon::{Set::IconSet as IconSet, Variant::IconVariant as IconVariant};
 
 	use super::{Apply_Icons, Apply_Updater_Settings, Blank_Before_Build};
@@ -290,6 +301,7 @@ mod tests {
 
 		Apply_Icons(
 			&mut Config,
+
 			Some(&IconSet {
 				Variant:IconVariant::RustOnly,
 
@@ -305,11 +317,13 @@ mod tests {
 
 		assert_eq!(
 			Config["bundle"]["icon"][0],
+
 			"Target/Icon/rustonly/32x32.png"
 		);
 
 		assert_eq!(
 			Config["app"]["trayIcon"]["iconPath"],
+
 			"Target/Icon/rustonly/icon.png"
 		);
 
@@ -334,6 +348,7 @@ mod tests {
 
 		Apply_Updater_Settings(
 			&mut Config,
+
 			Some(&Updater(true, "", vec![String::from("https://releases.editor.land")])),
 		);
 
@@ -343,9 +358,12 @@ mod tests {
 
 		Apply_Updater_Settings(
 			&mut Config,
+
 			Some(&Updater(
 				true,
+
 				"RWQAAQIDBAUGBw==",
+
 				vec![String::from("https://releases.editor.land")],
 			)),
 		);
@@ -354,11 +372,13 @@ mod tests {
 
 		assert_eq!(
 			Config["plugins"]["updater"]["pubkey"],
+
 			"RWQAAQIDBAUGBw=="
 		);
 
 		assert_eq!(
 			Config["plugins"]["updater"]["endpoints"][0],
+
 			"https://releases.editor.land"
 		);
 	}
@@ -388,4 +408,5 @@ use crate::{
 	Configuration,
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
+
 use self::Fn as TauriConfigOverride;

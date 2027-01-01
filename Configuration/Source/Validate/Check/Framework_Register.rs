@@ -20,14 +20,17 @@
 
 /// Enforces the framework register laws over typed rows.
 pub fn Check_Register(Rows:&[Common::Ontology::Framework::FrameworkDescriptor]) -> Vec<String> {
+
 	match Common::Ontology::Framework::Validate_Register(Rows) {
 		Ok(()) => Vec::new(),
+
 		Err(Why) => vec![Why],
 	}
 }
 
 /// Runs the framework register laws over the canonical owner and rendered document.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("framework-register");
@@ -39,8 +42,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Errors.is_empty() {
 		Out.Pass(
 			"register-laws",
+
 			&format!(
 				"{} framework descriptors satisfy unique name, closed status, owner/consumer reference, relation resolution and required-concept coverage laws",
+
 				Rows.len()
 			),
 		);
@@ -57,14 +62,19 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	match std::fs::read_to_string(&Path) {
 		Ok(Actual) if Actual == Expected => Out.Pass(
 			"register-document",
+
 			"Documentation/GitHub/FrameworkRegister.md equals the rendered Carrier framework register",
 		),
+
 		Ok(_) => Out.Error(
 			"register-document",
+
 			"Documentation/GitHub/FrameworkRegister.md is stale; run `cargo run -q -p Maintain -- Codegen Framework`",
 		),
+
 		Err(Why) => Out.Error(
 			"register-document",
+
 			&format!("Documentation/GitHub/FrameworkRegister.md cannot be read: {Why}"),
 		),
 	}

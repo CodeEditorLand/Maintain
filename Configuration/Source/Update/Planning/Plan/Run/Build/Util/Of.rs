@@ -6,6 +6,7 @@ pub(crate) fn Fn(
 
 	Ecosystem:Kind::ManifestKindEnum,
 ) -> Vec<&::Manifest::ManifestManifest> {
+
 	Targets.iter().filter(|Target| Target.Kind == Ecosystem).collect()
 }
 

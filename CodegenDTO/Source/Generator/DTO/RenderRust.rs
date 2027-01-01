@@ -26,6 +26,7 @@
 /// Returns `Enum::Manifest` when the Common target path or the quoted tokens
 /// do not parse.
 pub fn Fn(Project:&Project, Family:&Family_Model) -> ErrorResultType<String> {
+
 	let mut Root = super::Alias::Node::AliasNode::default();
 
 	let mut Count = 0usize;
@@ -79,6 +80,7 @@ pub fn Fn(Project:&Project, Family:&Family_Model) -> ErrorResultType<String> {
 
 	let _ = write!(
 		Header,
+
 		"//! # Generated::DTO::{Name}: Mountain DTO aliases over \
 		 `Common::{Name}::DTO`\n\
 		 //!\n\
@@ -110,8 +112,10 @@ pub fn Fn(Project:&Project, Family:&Family_Model) -> ErrorResultType<String> {
 use std::fmt::Write as _;
 
 use quote::quote;
+
 use ::DeriveDTO::DTO::Model::{
 	Family_Model::ModelFamily_Model as Family_Model,
 	Project::ModelProject as Project,
 };
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

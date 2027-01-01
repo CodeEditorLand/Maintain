@@ -351,9 +351,7 @@ test("Maintain never claims a runnable Grove host and emits the preset host", ()
 		/"Unavailable: the same Grove WASM host gap under ReactorBackend"/,
 		"grove reactor implementation text is honest",
 	);
-	const Manual = Read(
-		"Element/Maintain/Manual/Source/Render.rs",
-	);
+	const Manual = Read("Element/Maintain/Manual/Source/Render.rs");
 	assert.match(
 		Manual,
 		/"GroveWASM" => String::from\(\s*"No runnable Grove host is launched: GroveWASM profiles are experimental\/unavailable and extensions are disabled\."/,
@@ -671,9 +669,7 @@ test("browser host smoke pins the worker closure and rewrite checks", () => {
 			`BrowserHostSmoke.mjs includes ${Token}`,
 		);
 	}
-	const Serve = Read(
-		"Element/Maintain/Serve/Source/MapPath.rs",
-	);
+	const Serve = Read("Element/Maintain/Serve/Source/MapPath.rs");
 	assert.match(
 		Serve,
 		/Static\/Application\//,

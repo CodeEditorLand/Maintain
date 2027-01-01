@@ -10,6 +10,7 @@
 //! - Propagates the read error from `ReadOnly::KnowledgeReadOnly::Read`.
 
 impl KnowledgeReader {
+
 	/// Read one canonical record through the read-only handle.
 	///
 	/// # Errors

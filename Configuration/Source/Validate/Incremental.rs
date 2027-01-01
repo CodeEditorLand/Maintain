@@ -157,6 +157,7 @@ std::thread_local! {
 pub struct Bypass_Guard;
 
 impl Drop for Bypass_Guard {
+
 	fn drop(&mut self) {
 		BYPASS_DEPTH.with(|Depth| Depth.set(Depth.get().saturating_sub(1)));
 	}
@@ -166,6 +167,7 @@ impl Drop for Bypass_Guard {
 pub struct Bypass_Scope;
 
 impl Bypass_Scope {
+
 	/// Enter the bypass scope; the returned guard leaves it on drop.
 	pub fn Enter() -> Bypass_Guard {
 		BYPASS_DEPTH.with(|Depth| Depth.set(Depth.get().saturating_add(1)));
@@ -189,6 +191,7 @@ impl Bypass_Scope {
 
 /// Whether the current thread is inside a full/release cache-bypass scope.
 pub fn Bypass_Active() -> bool {
+
 	BYPASS_DEPTH.with(|Depth| Depth.get() > 0)
 }
 
@@ -212,6 +215,7 @@ pub const Stage_Gate:&str = "Maintain.Gate";
 /// `maintain-validate`, `Regenerate` to `maintain-regenerate`; unknown stages
 /// sanitize to a safe lowercase identifier.
 pub fn Namespace_Of(Stage:&str) -> String {
+
 	let Raw = Stage.strip_prefix("Maintain.").unwrap_or(Stage);
 
 	let mut Out = String::from("maintain-");
@@ -241,21 +245,25 @@ pub fn Namespace_Of(Stage:&str) -> String {
 
 /// The virtual stage-cache row location of one pass outcome.
 pub fn Outcome_At(Stage:&str, Name:&str) -> String {
+
 	Hosted::Stage::Cache::Verification::Outcome_At(Stage, Name)
 }
 
 /// Canonical pass-outcome digest for `Stage`/`Name`.
 pub fn Outcome_Digest(Stage:&str, Name:&str) -> String {
+
 	Hosted::Stage::Cache::Verification::Outcome_Digest(Stage, Name)
 }
 
 /// The single recorded pass-outcome row for `Stage`/`Name`.
 pub fn Pass_Output(Stage:&str, Name:&str) -> Hosted::Stage::Cache::Output {
+
 	Hosted::Stage::Cache::Verification::Pass_Output(Stage, Name)
 }
 
 /// Resolve one declaration to the declared path/digest selector or owner root.
 fn Resolve(Input:&Input_Declaration) -> Result<&'static str, String> {
+
 	match Input.Kind {
 		Input_Kind::File | Input_Kind::Digest => Ok(Input.Value),
 
@@ -273,14 +281,17 @@ fn Resolve(Input:&Input_Declaration) -> Result<&'static str, String> {
 
 /// One run's memoized declared-input digests.
 pub struct Session {
+
 	Root:std::path::PathBuf,
 
 	Rows: std::sync::Mutex<
 		BBTreeMap<&'static str, Hosted::Certificate::DigestRow>,
+
 	>,
 }
 
 impl Session {
+
 	/// Start one session over `Root`.
 	pub fn New(Root:&std::path::Path) -> Self {
 		Session {
@@ -336,16 +347,22 @@ impl Session {
 			if Row.Kind == "Symbolic" {
 				return Err(format!(
 					"symbolic input `{}` cannot be fingerprinted",
+
 					Input.Value
 				));
 			}
 
 			Parts.push(format!(
 				"{}\t{}\t{}\t{}\t{}",
+
 				Input.Kind.Label(),
+
 				Path,
+
 				Row.Kind,
+
 				Row.SHA256,
+
 				Row.Bytes
 			));
 		}
@@ -375,6 +392,7 @@ impl Session {
 
 			Parts.push(format!(
 				"owner\t{}\t{}\t{}\t{}\t{}",
+
 				Input.Value, Path, Row.Kind, Row.SHA256, Row.Bytes
 			));
 		}
@@ -483,6 +501,7 @@ impl Session {
 /// cleans them; symbolic names, env values and `::`/space-only prose entries
 /// are skipped so they cannot make the digest uncacheable.
 pub fn Related_Inputs(Name:&str) -> Vec<&'static str> {
+
 	let mut Out:Vec<&'static str> = Vec::new();
 
 	let mut Push = |Input:&'static str| {
@@ -495,10 +514,15 @@ pub fn Related_Inputs(Name:&str) -> Vec<&'static str> {
 		};
 
 		if Path.is_empty()
+
 			|| Text.contains("::")
+
 			|| (Path.contains(' ') && !Path.contains('/'))
+
 			|| (!Path.contains('/') && !Path.contains('.'))
+
 			|| Out.iter().any(|Each| *Each == Input)
+
 		{
 			return;
 		}
@@ -537,15 +561,20 @@ pub fn Related_Inputs(Name:&str) -> Vec<&'static str> {
 /// `Gate` is `Name`, in registry order and without duplicates. Output
 /// selectors (`path#Section`) and `Target/` build-only outputs are skipped.
 pub fn Related_Outputs(Name:&str) -> Vec<&'static str> {
+
 	let mut Out:Vec<&'static str> = Vec::new();
 
 	let mut Push = |Output:&'static str| {
 		let Path = Output.split('#').next().unwrap_or("").trim();
 
 		if Path.is_empty()
+
 			|| Output.contains('#')
+
 			|| Path.starts_with("Target/")
+
 			|| Out.iter().any(|Each| *Each == Output)
+
 		{
 			return;
 		}
@@ -585,15 +614,20 @@ pub fn Related_Outputs(Name:&str) -> Vec<&'static str> {
 /// checks (`GenerationProvenanceCheck`, `TypeScriptValidity`) so their cache
 /// identity covers every ledger output regardless of which generator owns it.
 pub fn All_Ledger_Outputs() -> Vec<&'static str> {
+
 	let mut Out:Vec<&'static str> = Vec::new();
 
 	let mut Push = |Output:&'static str| {
 		let Path = Output.split('#').next().unwrap_or("").trim();
 
 		if Path.is_empty()
+
 			|| Output.contains('#')
+
 			|| Path.starts_with("Target/")
+
 			|| Out.iter().any(|Each| *Each == Output)
+
 		{
 			return;
 		}
@@ -629,13 +663,16 @@ pub fn Declared_Inputs_With_Outputs(
 
 	Inputs:&[Input_Declaration],
 ) -> Vec<Input_Declaration> {
+
 	let mut Out:Vec<Input_Declaration> = Inputs.to_vec();
 
 	for Related in Related_Inputs(Name).into_iter().chain(Related_Outputs(Name))
+
 	{
 		if !Out
 			.iter()
 			.any(|Each| Each.Kind == Input_Kind::File && Each.Value == Related)
+
 		{
 			Out.push(Input_Declaration {
 				Kind:Input_Kind::File,
@@ -653,6 +690,7 @@ pub fn Input_Digest(
 
 	Inputs:&[Input_Declaration],
 ) -> Result<String, String> {
+
 	Session::New(Root).Input_Digest(Inputs)
 }
 
@@ -662,6 +700,7 @@ pub fn Owner_Digest(
 
 	Inputs:&[Input_Declaration],
 ) -> Result<String, String> {
+
 	Session::New(Root).Owner_Digest(Inputs)
 }
 
@@ -673,10 +712,14 @@ pub fn Generator_Digest(
 
 	Inputs:&[Input_Declaration],
 ) -> String {
+
 	let mut Parts:Vec<String> = vec![
 		String::from("land.verification-generator/1"),
+
 		Schema.to_string(),
+
 		Stage.to_string(),
+
 		Name.to_string(),
 	];
 
@@ -697,6 +740,7 @@ pub fn Configuration_Digest(
 
 	Configuration:&[(&str, &str)],
 ) -> String {
+
 	let mut Pairs:Vec<(&str, &str)> =
 		vec![("stage", Stage), ("schema", Schema), ("name", Name)];
 
@@ -721,10 +765,15 @@ pub fn Identity_From_Digests(
 
 	Configuration:&str,
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
+
 	if Input.is_empty()
+
 		|| Owner.is_empty()
+
 		|| Generator.is_empty()
+
 		|| Configuration.is_empty()
+
 	{
 		return Err(format!(
 			"incomplete verification identity for {Stage}/{Name}"
@@ -733,8 +782,11 @@ pub fn Identity_From_Digests(
 
 	let Combined = Hosted::Stage::Digest_Parts(&[
 		"land.verification-identity/1",
+
 		Schema,
+
 		Input,
+
 		Owner,
 	]);
 
@@ -764,11 +816,16 @@ pub fn Identity(
 
 	Configuration:&[(&str, &str)],
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
+
 	Session::New(Root).Identity(
 		&Namespace_Of(Stage),
+
 		Stage,
+
 		Name,
+
 		Inputs,
+
 		Configuration,
 	)
 }
@@ -782,8 +839,11 @@ fn Stage_Matched(
 
 	Stage:&str,
 ) -> Hosted::Stage::Cache::Probe {
+
 	if Decision.Is_Hit()
+
 		&& Decision.Marker().is_some_and(|Marker| Marker.Stage != Stage)
+
 	{
 		return Hosted::Stage::Cache::Probe::Miss {
 			Cache:Hosted::Stage::Cache_Status::Miss,
@@ -807,6 +867,7 @@ pub fn Probe(
 
 	Name:&str,
 ) -> Hosted::Stage::Cache::Probe {
+
 	if Bypass_Active() {
 		return Hosted::Stage::Cache::Probe::Miss {
 			Cache:Hosted::Stage::Cache_Status::Uncached,
@@ -832,6 +893,7 @@ pub fn Probe(
 				Hosted::Stage::Cache::Output_State::Changed
 			}
 		}),
+
 		Stage,
 	)
 }
@@ -846,6 +908,7 @@ pub fn Record(
 
 	Name:&str,
 ) -> bool {
+
 	if Bypass_Active() {
 		return false;
 	}
@@ -856,15 +919,21 @@ pub fn Record(
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		Stage,
+
 		Identity,
+
 		&Output_Digest,
+
 		Outputs,
 	);
 
 	Hosted::Stage::Cache::Record(
 		&Hosted::Stage::Cache::Manager_Of(Root),
+
 		Root,
+
 		Identity,
+
 		&Marker,
 	)
 }
@@ -886,13 +955,20 @@ pub fn Probe_Outcome(
 
 	Configuration:&str,
 ) -> bool {
+
 	let Ok(Identity) = Identity_From_Digests(
 		&Namespace_Of(Stage),
+
 		Stage,
+
 		Name,
+
 		Input,
+
 		Owner,
+
 		Generator,
+
 		Configuration,
 	) else {
 		return false;
@@ -918,13 +994,20 @@ pub fn Record_Outcome(
 
 	Configuration:&str,
 ) -> bool {
+
 	let Ok(Identity) = Identity_From_Digests(
 		&Namespace_Of(Stage),
+
 		Stage,
+
 		Name,
+
 		Input,
+
 		Owner,
+
 		Generator,
+
 		Configuration,
 	) else {
 		return false;
@@ -935,6 +1018,7 @@ pub fn Record_Outcome(
 
 /// The virtual stage-cache row location of one cached validator report.
 pub fn Report_At(Stage:&str, Name:&str) -> String {
+
 	Hosted::Derivation::Output_Identity_At(&format!(
 		"VerificationReport.{Stage}.{Name}"
 	))
@@ -942,6 +1026,7 @@ pub fn Report_At(Stage:&str, Name:&str) -> String {
 
 /// Encode one validator report canonically for content-addressed replay.
 pub fn Encode_Report(Report:&::ValidateModel::Report::Report) -> Vec<u8> {
+
 	let Rows:Vec<serde_json::Value> = Report
 		.Results
 		.iter()
@@ -963,6 +1048,7 @@ pub fn Encode_Report(Report:&::ValidateModel::Report::Report) -> Vec<u8> {
 
 /// Decode one cached validator report; `None` when the payload is malformed.
 pub fn Decode_Report(Bytes:&[u8]) -> Option<::ValidateModel::Report::Report> {
+
 	use ::ValidateModel::Report::{
 		Level,
 		Report as Report_Model,
@@ -1013,6 +1099,7 @@ pub fn Probe_Report(
 
 	Name:&str,
 ) -> Hosted::Stage::Cache::Probe {
+
 	if Bypass_Active() {
 		return Hosted::Stage::Cache::Probe::Miss {
 			Cache:Hosted::Stage::Cache_Status::Uncached,
@@ -1049,6 +1136,7 @@ pub fn Probe_Report(
 				_ => Hosted::Stage::Cache::Output_State::Missing,
 			}
 		}),
+
 		Stage,
 	)
 }
@@ -1066,6 +1154,7 @@ pub fn Record_Report(
 
 	Report:&::ValidateModel::Report::Report,
 ) -> bool {
+
 	if Bypass_Active() || !Report.Ok(false) {
 		return false;
 	}
@@ -1094,8 +1183,11 @@ pub fn Record_Report(
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		Stage,
+
 		Identity,
+
 		&Output_Digest,
+
 		Outputs,
 	);
 
@@ -1108,6 +1200,7 @@ pub fn Read_Report(
 
 	Probe:&Hosted::Stage::Cache::Probe,
 ) -> Option<::ValidateModel::Report::Report> {
+
 	let Marker = Probe.Marker()?;
 
 	if Marker.Outputs.len() != 1 {
@@ -1116,6 +1209,7 @@ pub fn Read_Report(
 
 	let Bytes = Hosted::Stage::Cache::Read_Object(
 		&Hosted::Stage::Cache::Manager_Of(Root),
+
 		&Marker.Outputs[0].Digest,
 	)?;
 
@@ -1127,16 +1221,24 @@ pub fn Read_Report(
 pub fn Validator_Configuration(
 	Options:&::ValidateModel::Options::ValidateModelOptionsRow,
 ) -> Vec<(&'static str, String)> {
+
 	vec![
 		("strict", Options.Strict.to_string()),
+
 		("update_baseline", Options.Update_Baseline.to_string()),
+
 		("directory", Options.Directory.clone().unwrap_or_default()),
+
 		(
 			"max_total_bytes",
+
 			Options.Max_Total_Bytes.clone().unwrap_or_default(),
 		),
+
 		("max_file_bytes", Options.Max_File_Bytes.clone().unwrap_or_default()),
+
 		("require", Options.Require.to_string()),
+
 		("production", Options.Production.to_string()),
 	]
 }
@@ -1150,6 +1252,7 @@ pub fn Run_Validator(
 
 	Options:&::ValidateModel::Options::ValidateModelOptionsRow,
 ) -> ::ValidateModel::Report::Report {
+
 	if Options.Update_Baseline || Options.No_Cache || Bypass_Active() || !Hosted::Cache::Enabled::Fn() {
 		let _Bypass = match Options.No_Cache && !Bypass_Active() {
 			true => Some(Bypass_Scope::Enter()),
@@ -1163,6 +1266,7 @@ pub fn Run_Validator(
 	let Some(Row) = crate::Registry::Validators()
 		.iter()
 		.find(|Each| Each.Name == Checker.Name)
+
 	else {
 		return (Checker.Run)(Options);
 	};
@@ -1178,9 +1282,13 @@ pub fn Run_Validator(
 
 	let Ok(Identity) = Session.Identity(
 		Namespace_Validate,
+
 		Stage_Validate,
+
 		Checker.Name,
+
 		Row.Inputs,
+
 		&Config_Refs,
 	) else {
 		return (Checker.Run)(Options);
@@ -1199,8 +1307,11 @@ pub fn Run_Validator(
 	if Report.Ok(Options.Strict) {
 		let _ = Session.Record_Report(
 			&Identity,
+
 			Stage_Validate,
+
 			Checker.Name,
+
 			&Report,
 		);
 	}
@@ -1211,6 +1322,7 @@ pub fn Run_Validator(
 /// Canonical result of one shared verification outcome check.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Verdict {
+
 	/// Outcome of the check body (a cache hit replays a prior pass).
 	pub Result:Result<(), String>,
 
@@ -1249,7 +1361,9 @@ pub fn Run_Outcome<F>(
 ) -> Verdict
 where
 	F: FnOnce() -> Result<(), String>,
+
 {
+
 	let Bypass = Bypass_Active();
 
 	let Cached = Cached && !Bypass;
@@ -1352,11 +1466,13 @@ pub fn Content_Digest(
 
 	Path:&str,
 ) -> Result<Hosted::Certificate::DigestRow, String> {
+
 	let Row = ::Generator::Provenance::Digest::Input(Root, Path);
 
 	if Row.Kind == "Symbolic" || Row.Kind == "Missing" {
 		return Err(format!(
 			"{Label} `{Path}` cannot be fingerprinted ({})",
+
 			Row.Kind
 		));
 	}
@@ -1367,6 +1483,7 @@ pub fn Content_Digest(
 /// One recorded verification outcome row in the shared ledger view.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Outcome_Row {
+
 	/// Semantic stage id (`Maintain.Validate`, `Maintain.Gate`, ...).
 	pub Stage:String,
 
@@ -1399,6 +1516,7 @@ pub struct Outcome_Row {
 }
 
 impl Outcome_Row {
+
 	/// Project one shared outcome row onto the canonical JSON object used by
 	/// report extras and JSONL lines (stage/name/namespace/cache/why/digests).
 	pub fn To_JSON(&self) -> serde_json::Value {
@@ -1424,6 +1542,7 @@ impl Outcome_Row {
 /// `Scenario::Cache` pass+`ScenarioReport` rows; no second cache or store kind
 /// is read.
 pub fn Outcomes(Root:&std::path::Path) -> Vec<Outcome_Row> {
+
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 	let mut Out:Vec<Outcome_Row> = Vec::new();
@@ -1431,6 +1550,7 @@ pub fn Outcomes(Root:&std::path::Path) -> Vec<Outcome_Row> {
 	for Entry in Manager.Entries() {
 		let Ok(Marker) =
 			serde_json::from_value::<Hosted::Stage::Cache::Marker>(Entry.Payload)
+
 		else {
 			continue;
 		};
@@ -1449,6 +1569,7 @@ pub fn Outcomes(Root:&std::path::Path) -> Vec<Outcome_Row> {
 
 		let Report = Marker.Outputs.len() == 1
 			&& Marker.Outputs[0].At == Report_At(&Marker.Stage, &Entry.Name)
+
 			&& !Marker.Outputs[0].Digest.is_empty();
 
 		let Scenario_Row = Is_Scenario_Row(&Marker, &Entry.Name);
@@ -1518,6 +1639,7 @@ pub fn Outcomes(Root:&std::path::Path) -> Vec<Outcome_Row> {
 
 /// The shared verification outcomes as one JSON object for report extras.
 pub fn Outcomes_JSON(Root:&std::path::Path) -> serde_json::Value {
+
 	let Rows = Outcomes(Root);
 
 	serde_json::json!({
@@ -1529,6 +1651,7 @@ pub fn Outcomes_JSON(Root:&std::path::Path) -> serde_json::Value {
 /// The shared verification outcomes as canonical JSON lines (one object per
 /// outcome row, the same JSONL convention as `Hosted::Stage::Render_Trace`).
 pub fn Outcomes_JSONL(Root:&std::path::Path) -> String {
+
 	let mut Out = String::new();
 
 	for Row in Outcomes(Root) {
@@ -1546,6 +1669,7 @@ pub fn Outcomes_JSONL(Root:&std::path::Path) -> String {
 /// hit/repair/miss/skip/uncached counts overall and per stage. Delegates to the
 /// single `Performance::Metrics::Cache_Savings` projection.
 pub fn Cache_Savings(Root:&std::path::Path) -> serde_json::Value {
+
 	let Report = crate::Performance::Metrics::Build(
 		&crate::Performance::Metrics::Verification_Sample(Root, None, None, None),
 	);
@@ -1558,8 +1682,10 @@ pub fn Cache_Savings(Root:&std::path::Path) -> serde_json::Value {
 /// the single `Performance::Metrics::Run_Savings` projection.
 pub fn Run_Savings(
 	Records:&[Hosted::Stage::Record],
+
 	Prefix:&str,
 ) -> serde_json::Value {
+
 	let Report = crate::Performance::Metrics::Build(
 		&crate::Performance::Metrics::Sample {
 			Stages:Records.to_vec(),
@@ -1579,12 +1705,14 @@ pub fn Selection_With_Impact(
 
 	Plan:&crate::Validate::Select::Plan,
 ) -> crate::Performance::Metrics::Selection {
+
 	crate::Performance::Metrics::Selection::For_Plan(Root, Plan)
 }
 
 fn Full_Selection_With_Impact(
 	Root:&std::path::Path,
 ) -> Option<crate::Performance::Metrics::Selection> {
+
 	crate::Performance::Metrics::Selection::Full_With_Impact(Root)
 }
 
@@ -1594,10 +1722,14 @@ fn Full_Selection_With_Impact(
 /// plan when no selection plan was supplied.
 pub fn Savings_JSON(
 	Root:&std::path::Path,
+
 	Selection:Option<&crate::Validate::Select::Plan>,
+
 	Records:&[Hosted::Stage::Record],
+
 	Prefix:&str,
 ) -> serde_json::Value {
+
 	let Selection_Model = match Selection {
 		Some(Plan) => Some(Selection_With_Impact(Root, Plan)),
 
@@ -1630,10 +1762,14 @@ pub fn Savings_JSON(
 /// closure counts attached for the selected plan or the full default plan.
 pub fn Savings_Summary(
 	Root:&std::path::Path,
+
 	Selection:Option<&crate::Validate::Select::Plan>,
+
 	Records:&[Hosted::Stage::Record],
+
 	Prefix:&str,
 ) -> String {
+
 	let Selection_Model = match Selection {
 		Some(Plan) => Some(Selection_With_Impact(Root, Plan)),
 
@@ -1664,10 +1800,14 @@ pub fn Savings_Summary(
 /// Print the shared verification outcomes in text, JSON or JSONL form.
 pub fn Print_Outcomes(
 	Root:&std::path::Path,
+
 	JSON:bool,
+
 	JSONL:bool,
+
 	Quiet:bool,
 ) {
+
 	if JSON {
 		let Text = serde_json::to_string_pretty(&Outcomes_JSON(Root))
 			.unwrap_or_else(|_| String::from("{}"));
@@ -1690,15 +1830,25 @@ pub fn Print_Outcomes(
 	for Row in Outcomes(Root) {
 		println!(
 			"OUTCOME stage={} name={} namespace={} cache={} why={} passed={} generator={} input={} configuration={} output={}",
+
 			Row.Stage,
+
 			Row.Name,
+
 			Row.Namespace,
+
 			Row.Cache.As_Str(),
+
 			Row.Why.As_Str(),
+
 			Row.Passed,
+
 			Row.Generator,
+
 			Row.Input_Digest,
+
 			Row.Configuration_Digest,
+
 			Row.Output_Digest,
 		);
 	}
@@ -1751,8 +1901,11 @@ pub const Validate_Owned_Namespaces:&[&str] =
 /// generic prunes pass this list so every namespace is pruned once per cycle.
 pub const Generic_Prune_Excluded_Namespaces:&[&str] = &[
 	"maintain-gate",
+
 	"maintain-typescript-validity",
+
 	"maintain-validate",
+
 	"maintain-validate-certificate",
 ];
 
@@ -2008,6 +2161,7 @@ pub const Cross_Owner_Prefixes:&[&str] = &[
 /// Per-namespace counts of one verification-ledger prune pass.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Prune_Namespace_Row {
+
 	/// Verification namespace (`maintain-test`, `maintain-gate`, ...).
 	pub Namespace:String,
 
@@ -2040,6 +2194,7 @@ static LAST_PRUNE:std::sync::Mutex<Option<Prune_Report>> =
 /// Counts and reclaimed bytes of one bounded verification-ledger prune pass.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Prune_Report {
+
 	/// Verification rows inspected (corrupt rows and invalid report rows included).
 	pub Scanned:u64,
 
@@ -2069,17 +2224,26 @@ pub struct Prune_Report {
 }
 
 impl Prune_Report {
+
 	/// One-line deterministic summary.
 	pub fn Summary(&self) -> String {
 		format!(
 			"cache-prune scanned={} kept={} pruned={} corrupt={} failed={} reclaimed-bytes={} invalidated={} namespaces={}",
+
 			self.Scanned,
+
 			self.Kept,
+
 			self.Pruned,
+
 			self.Corrupt,
+
 			self.Failed,
+
 			self.Reclaimed_Bytes,
+
 			self.Invalidated,
+
 			self.Namespaces.len()
 		)
 	}
@@ -2120,11 +2284,13 @@ const Telemetry_Owner:&str = "Element/Maintain/Configuration/Source/Validate/Inc
 
 /// Whether `Namespace` holds shared verification pass/report outcome rows.
 pub fn Is_Verification_Namespace(Namespace:&str) -> bool {
+
 	Verification_Namespaces.iter().any(|Each| *Each == Namespace)
 }
 
 /// Cache namespace holding the verification outcome rows of `Stage`.
 pub fn Namespace_For_Stage(Stage:&str) -> String {
+
 	match Stage {
 		"TypeScriptValidity" | "Maintain.TypeScriptValidity" => {
 			String::from("maintain-typescript-validity")
@@ -2135,6 +2301,7 @@ pub fn Namespace_For_Stage(Stage:&str) -> String {
 }
 
 fn Stage_For_Namespace(Namespace:&str) -> String {
+
 	match Namespace {
 		"maintain-test" => String::from("Maintain.Test"),
 
@@ -2165,6 +2332,7 @@ fn Stage_For_Namespace(Namespace:&str) -> String {
 }
 
 fn Normalize_Changed(Text:&str) -> String {
+
 	let mut Out = Text.trim().replace('\\', "/");
 
 	while Out.starts_with("./") {
@@ -2177,19 +2345,23 @@ fn Normalize_Changed(Text:&str) -> String {
 /// Whether any changed path is a cross-owner metadata/config input whose
 /// change invalidates every verification outcome cache entry.
 pub fn Cross_Owner_Changed(Changed:&[String]) -> bool {
+
 	Changed.iter().any(|Each| {
 		let File = Normalize_Changed(Each);
 
 		!File.is_empty()
+
 			&& Cross_Owner_Prefixes.iter().any(|Prefix| {
 				File == *Prefix
 					|| File.starts_with(&format!("{Prefix}/"))
+
 					|| Prefix.starts_with(&format!("{File}/"))
 			})
 	})
 }
 
 fn Is_Pass_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
+
 	let Expected = Pass_Output(&Marker.Stage, Name);
 
 	Marker.Outputs.len() == 1
@@ -2198,8 +2370,10 @@ fn Is_Pass_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
 }
 
 fn Is_Report_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
+
 	Marker.Outputs.len() == 1
 		&& Marker.Outputs[0].At == Report_At(&Marker.Stage, Name)
+
 		&& !Marker.Outputs[0].Digest.is_empty()
 }
 
@@ -2208,10 +2382,12 @@ fn Is_Report_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
 /// They are verification rows of the shared ledger and must be scanned/pruned
 /// like single-output report rows (with the second output as the object digest).
 fn Is_Scenario_Slot(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
+
 	Marker.Stage == ::Scenario::Cache::Stage && Name.starts_with("scenario:")
 }
 
 fn Is_Scenario_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
+
 	if !Is_Scenario_Slot(Marker, Name) {
 		return false;
 	}
@@ -2222,10 +2398,12 @@ fn Is_Scenario_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
 		&& Marker.Outputs[0].At == Expected.At
 		&& Marker.Outputs[0].Digest == Expected.Digest
 		&& Marker.Outputs[1].At == ::Scenario::Cache::Report_At(Name)
+
 		&& !Marker.Outputs[1].Digest.is_empty()
 }
 
 fn Report_Digest(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> Option<String> {
+
 	if Is_Report_Row(Marker, Name) {
 		Some(Marker.Outputs[0].Digest.clone())
 	} else if Is_Scenario_Row(Marker, Name) {
@@ -2246,6 +2424,7 @@ fn Marker_Identity_Valid(
 
 	Marker:&Hosted::Stage::Cache::Marker,
 ) -> bool {
+
 	Hosted::Stage::Cache::Identity::New(Namespace, Name, &Marker.Generator)
 		.With_Input(&Marker.Input_Digest)
 		.With_Configuration(&Marker.Configuration_Digest)
@@ -2264,6 +2443,7 @@ fn Report_Corrupt(
 
 	Name:&str,
 ) -> bool {
+
 	let Some(Digest) = Report_Digest(Marker, Name) else {
 		return false;
 	};
@@ -2273,6 +2453,7 @@ fn Report_Corrupt(
 	};
 
 	Is_Scenario_Row(Marker, Name)
+
 		&& ::Scenario::Cache::Decode_Current(Name, &Bytes).is_none()
 }
 
@@ -2285,6 +2466,7 @@ fn Probe_Scenario(
 
 	Name:&str,
 ) -> Hosted::Stage::Cache::Probe {
+
 	let Expected = Pass_Output(&Marker.Stage, Name);
 
 	let Report_At = ::Scenario::Cache::Report_At(Name);
@@ -2323,14 +2505,18 @@ fn Probe_Scenario(
 /// output class; valid-schema markers of other output classes (for example
 /// gate section rows) pass this check and stay with their stage owner.
 fn Marker_Shape_Valid(Marker:&Hosted::Stage::Cache::Marker) -> bool {
+
 	Marker.Schema == Hosted::Stage::Cache::Schema
 		&& !Marker.Outputs.is_empty()
+
 		&& Marker.Output_Digest
 			== Hosted::Stage::Cache::Digest_Outputs(&Marker.Outputs)
 }
 
 fn Is_Verification_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
+
 	Marker_Shape_Valid(Marker)
+
 		&& (Is_Pass_Row(Marker, Name)
 			|| Is_Report_Row(Marker, Name)
 			|| Is_Scenario_Row(Marker, Name))
@@ -2372,6 +2558,7 @@ pub fn Prune(
 
 	Max_Entries:usize,
 ) -> Prune_Report {
+
 	Prune_With_Dead(Root, Stage, Keep, Max_Entries, None)
 }
 
@@ -2387,6 +2574,7 @@ pub fn Prune_Except(
 
 	Max_Entries:usize,
 ) -> Prune_Report {
+
 	Prune_With_Dead_Except(Root, "", Keep, Max_Entries, None, Excluded)
 }
 
@@ -2405,6 +2593,7 @@ pub fn Prune_With_Dead(
 
 	Extra:Option<&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool>,
 ) -> Prune_Report {
+
 	Prune_With_Dead_Except(Root, Stage, Keep, Max_Entries, Extra, &[])
 }
 
@@ -2422,6 +2611,7 @@ pub fn Prune_With_Dead_Except(
 
 	Excluded:&[&str],
 ) -> Prune_Report {
+
 	if Bypass_Active() {
 		Clear_Last_Prune();
 
@@ -2466,8 +2656,11 @@ pub fn Prune_With_Dead_Except(
 
 			let Identity = (
 				Entry.Namespace.clone(),
+
 				Entry.Name.clone(),
+
 				Entry.Producer.clone(),
+
 				Entry.Source.clone(),
 			);
 
@@ -2572,9 +2765,13 @@ pub fn Prune_With_Dead_Except(
 
 			Survivors.push((
 				Entry.Namespace.clone(),
+
 				Entry.Updated,
+
 				Entry.Name.clone(),
+
 				Entry.Producer.clone(),
+
 				Entry.Source.clone(),
 			));
 		}
@@ -2605,8 +2802,11 @@ pub fn Prune_With_Dead_Except(
 
 						Victims.insert((
 							Each.0.clone(),
+
 							Each.2.clone(),
+
 							Each.3.clone(),
+
 							Each.4.clone(),
 						));
 					}
@@ -2619,8 +2819,11 @@ pub fn Prune_With_Dead_Except(
 		let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
 			Victims.contains(&(
 				Entry.Namespace.clone(),
+
 				Entry.Name.clone(),
+
 				Entry.Producer.clone(),
+
 				Entry.Source.clone(),
 			))
 		};
@@ -2723,10 +2926,15 @@ pub fn Prune_With_Dead_Except(
 
 	let Output = Hosted::Stage::Digest_Parts(&[
 		"land.verification-cache-prune/1",
+
 		Scanned.as_str(),
+
 		Kept.as_str(),
+
 		Pruned.as_str(),
+
 		Corrupt.as_str(),
+
 		Failed.as_str(),
 	]);
 
@@ -2734,8 +2942,11 @@ pub fn Prune_With_Dead_Except(
 
 	::Generator::Stage::Record(
 		"Maintain.Verify.CachePrune",
+
 		Telemetry_Owner,
+
 		Measured,
+
 		Detail,
 	);
 
@@ -2751,6 +2962,7 @@ pub fn Prune_With_Dead_Except(
 /// (pending invalidation counts stay intact) and returns 0 without removing
 /// rows.
 pub fn Invalidate(Root:&std::path::Path, Stage:&str, Name:&str) -> usize {
+
 	if Bypass_Active() {
 		Clear_Last_Prune();
 
@@ -2799,6 +3011,7 @@ pub fn Invalidate(Root:&std::path::Path, Stage:&str, Name:&str) -> usize {
 /// scope clears the process-local `Last_Prune` snapshot (pending invalidation
 /// counts stay intact) and returns 0 without removing rows.
 pub fn Invalidate_Stage(Root:&std::path::Path, Stage:&str) -> usize {
+
 	if Bypass_Active() {
 		Clear_Last_Prune();
 
@@ -2850,6 +3063,7 @@ pub fn Invalidate_Generator(
 
 	Generator:&str,
 ) -> usize {
+
 	if Bypass_Active() {
 		Clear_Last_Prune();
 
@@ -2889,6 +3103,7 @@ pub fn Invalidate_Generator(
 
 		(Is_Verification_Row(&Marker, &Entry.Name)
 			|| Is_Scenario_Slot(&Marker, &Entry.Name))
+
 			&& (!Marker_Identity_Valid(&Entry.Namespace, &Entry.Name, &Marker)
 				|| Marker.Generator != Generator)
 	};
@@ -2907,6 +3122,7 @@ pub fn Invalidate_Generator(
 /// `Last_Prune` snapshot (pending invalidation counts stay intact) and returns
 /// 0 without removing rows.
 pub fn Invalidate_Cross_Owner(Root:&std::path::Path, Changed:&[String]) -> usize {
+
 	if Bypass_Active() {
 		Clear_Last_Prune();
 
@@ -2924,11 +3140,13 @@ pub fn Invalidate_Cross_Owner(Root:&std::path::Path, Changed:&[String]) -> usize
 /// snapshot for `Performance::Metrics` and CLI verification reports; no
 /// second cache or store).
 pub fn Last_Prune() -> Option<Prune_Report> {
+
 	LAST_PRUNE.lock().ok().and_then(|Guard| Guard.clone())
 }
 
 /// Pending cross-owner invalidation count not yet folded into a prune report.
 pub fn Last_Invalidated() -> u64 {
+
 	PENDING_INVALIDATED.load(std::sync::atomic::Ordering::Relaxed)
 }
 
@@ -2936,6 +3154,7 @@ pub fn Last_Invalidated() -> u64 {
 /// invalidation counts intact) so a caller can tell whether its own invocation
 /// produced a fresh prune report.
 pub fn Clear_Last_Prune() {
+
 	if let Ok(mut Guard) = LAST_PRUNE.lock() {
 		*Guard = None;
 	}
@@ -2943,6 +3162,7 @@ pub fn Clear_Last_Prune() {
 
 /// Reset process-local prune/invalidation snapshots for test isolation.
 pub fn Reset_Prune_State() {
+
 	PENDING_INVALIDATED.store(0, std::sync::atomic::Ordering::Relaxed);
 
 	Clear_Last_Prune();

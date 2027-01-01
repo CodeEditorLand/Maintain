@@ -8,6 +8,7 @@ pub(crate) fn Fn(
 
 	Preset:&crate::Build::Resolution::Route::Table::Preset::TablePreset,
 ) -> bool {
+
 	if To.starts_with("Cocoon/") || From.contains("/Cocoon/") {
 		return Preset.ExtensionHost == "CocoonNode"
 			|| Preset.ExtensionHost == "CocoonInProcess";
@@ -28,8 +29,10 @@ pub(crate) fn Fn(
 	}
 
 	if To.starts_with("Static/Application/")
+
 		|| To == "Static/extensions"
 		|| To.starts_with("Static/extensions/")
+
 	{
 		return Preset.Workbench != "Server" && Preset.Workbench != "None";
 	}
@@ -40,4 +43,5 @@ pub(crate) fn Fn(
 use crate::Build::Resolution::Host::{
 	Resolution::HostResolution as Resolution,
 };
+
 use self::Fn as Needed;

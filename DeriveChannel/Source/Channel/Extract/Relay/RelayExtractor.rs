@@ -11,6 +11,7 @@
 
 /// The relay selection pass.
 pub struct RelayRelayExtractor<'a> {
+
 	/// The event table that turns a variant name into its wire string.
 	pub Events:&'a [Event::ProjectEventRow],
 }

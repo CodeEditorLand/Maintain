@@ -44,6 +44,7 @@ pub fn Fn(
 
 	Apply: bool,
 ) -> ErrorResultType<()> {
+
 	if DryRun && Apply {
 		return Err(RuntimeErrorEnum::Refused(
 			"--dry-run and --apply contradict each other".to_string(),
@@ -52,8 +53,10 @@ pub fn Fn(
 
 	M!(Guard(
 		Source.is_dir(),
+
 		RuntimeErrorEnum::Refused(format!(
 			"source is not a directory: {}",
+
 			Source.display()
 		))
 	));
@@ -74,6 +77,7 @@ pub fn Fn(
 
 			println!(
 				"  note\t{} files differ",
+
 				crate::Copy::Plan::Differing::Fn(&Plan)
 			);
 
@@ -85,4 +89,5 @@ pub fn Fn(
 use std::{io, path::Path};
 
 use prun::Crawl::Request::Respect;
+
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

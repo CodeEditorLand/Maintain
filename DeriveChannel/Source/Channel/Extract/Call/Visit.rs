@@ -11,6 +11,7 @@
 
 /// Walk one expression for variant uses.
 pub fn Fn(Expression:&syn::Expr, Function:&str, Calls:&mut Vec<Call::ProjectCall>) {
+
 	match Expression {
 		syn::Expr::MethodCall(Value) => {
 			match Value.method.to_string().as_str() {

@@ -2,6 +2,7 @@
 
 #[test]
 fn Policy_Section_Matches_Derived_Rows() {
+
 	let Rows = Reverse::Fn::Fn(&crate::Support::Root::Fn())
 		.expect("reverse rows derive");
 
@@ -12,7 +13,9 @@ fn Policy_Section_Matches_Derived_Rows() {
 	assert_eq!(
 		ReverseCodegen::RenderPolicy::Fn(&Rows, &Current)
 			.expect("the RouteFacts section renders"),
+
 		Current,
+
 		"the committed RouteFacts section is not the derived projection"
 	);
 }

@@ -48,6 +48,7 @@ use bbtree::unsync::BBTreeSet;
 
 /// Append every ownership finding to the map.
 pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
+
 	Hosted::Scan::Cache::Bind(Root);
 
 	let mut Findings:Vec<super::Model::Finding> = Vec::new();
@@ -120,8 +121,11 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 			let Trimmed = Line.trim();
 
 			if Trimmed.starts_with("//")
+
 				|| Trimmed.starts_with('*')
+
 				|| Trimmed.starts_with("/*")
+
 			{
 				continue;
 			}
@@ -132,17 +136,22 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 				}
 
 				if !Literal.contains("Generated/")
+
 					&& !Literal.contains(".config/land/generated")
+
 				{
 					continue;
 				}
 
 				if Output_Covers(&Producer.Outputs, &Literal)
+
 					|| Input_Covers(&Producer.Inputs, &Literal)
+
 					|| Literal_Candidates(&Literal, &Producer.Source)
 						.iter()
 						.any(|Candidate| {
 							Output_Covers(&Producer.Outputs, Candidate)
+
 								|| Input_Covers(&Producer.Inputs, Candidate)
 						}) {
 					continue;
@@ -172,6 +181,7 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 
 	for (Artifact, Consumer, File, Line) in Read_Edges(Root, Map) {
 		let Some(Row) = Map.Artifacts.iter().find(|Each| Each.Path == Artifact)
+
 		else {
 			continue;
 		};
@@ -204,6 +214,7 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 
 /// Return the ownership findings for one root.
 pub fn Findings(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
+
 	Findings_From(Root, &crate::Registry::Ledger::Fn())
 }
 
@@ -213,6 +224,7 @@ pub fn Findings_From(
 
 	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<Vec<super::Model::Finding>, String> {
+
 	let Map = super::Collect::Build_From(Root, Ledger)?;
 
 	Ok(Map.Findings)
@@ -220,6 +232,7 @@ pub fn Findings_From(
 
 /// Return every ownership finding outside the accepted legacy ratchet.
 pub fn Blocking(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
+
 	Blocking_From(Root, &crate::Registry::Ledger::Fn())
 }
 
@@ -230,6 +243,7 @@ pub fn Blocking_From(
 
 	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<Vec<super::Model::Finding>, String> {
+
 	Ok(Findings_From(Root, Ledger)?
 		.into_iter()
 		.filter(|Each| !super::Ratchet::Accepts_Finding(Each))
@@ -240,6 +254,7 @@ pub fn Blocking_From(
 /// accepted legacy findings stay visible in `Findings`/`Validate` as
 /// ratcheted warnings.
 pub fn Fn(Root:&Path) -> Result<(), String> {
+
 	let Ledger = crate::Registry::Ledger::Fn();
 
 	let Map = super::Collect::Build_From(Root, &Ledger)?;
@@ -263,6 +278,7 @@ pub fn Fn_From(
 
 	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<(), String> {
+
 	let Map = super::Collect::Build_From(Root, Ledger)?;
 
 	Ownership_Failure(&Blocking_Of(&Map))
@@ -273,6 +289,7 @@ pub fn Fn_From(
 pub fn Validate(
 	Options:&::ValidateModel::Options::ValidateModelOptionsRow,
 ) -> ::ValidateModel::Report::Report {
+
 	let Ledger = crate::Registry::Ledger::Fn();
 
 	let Root = Options.Root_Path();
@@ -304,6 +321,7 @@ pub fn Validate_From(
 
 	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> ::ValidateModel::Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = ::ValidateModel::Report::Report::New("ownership");
@@ -318,6 +336,7 @@ pub fn Validate_From(
 }
 
 fn Blocking_Of(Map:&super::Model::Map) -> Vec<super::Model::Finding> {
+
 	Map.Findings
 		.iter()
 		.filter(|Each| !super::Ratchet::Accepts_Finding(*Each))
@@ -326,6 +345,7 @@ fn Blocking_Of(Map:&super::Model::Map) -> Vec<super::Model::Finding> {
 }
 
 fn Ownership_Failure(Findings:&[super::Model::Finding]) -> Result<(), String> {
+
 	if Findings.is_empty() {
 		return Ok(());
 	}
@@ -335,6 +355,7 @@ fn Ownership_Failure(Findings:&[super::Model::Finding]) -> Result<(), String> {
 		.map(|Each| {
 			format!(
 				"[{}] {} (producer={}, consumer={}): {}",
+
 				Each.Kind, Each.Path, Each.Producer, Each.Consumer, Each.Detail
 			)
 		})
@@ -348,6 +369,7 @@ fn Append_Ownership_Validation(
 
 	Map:&super::Model::Map,
 ) {
+
 	let Blocking:Vec<&super::Model::Finding> = Map
 		.Findings
 		.iter()
@@ -361,10 +383,13 @@ fn Append_Ownership_Validation(
 			Report.Warn(
 				&format!(
 					"ownership {} [{}] (ratcheted legacy)",
+
 					Finding.Path, Finding.Kind
 				),
+
 				&format!(
 					"producer={} consumer={}: {}",
+
 					Finding.Producer, Finding.Consumer, Finding.Detail
 				),
 			);
@@ -379,9 +404,13 @@ fn Append_Ownership_Validation(
 				"artifacts={} producers={} checked-in={} build-only={} \
 				 runtime-redb={} ratcheted-findings={Ratcheted}",
 				Map.Artifacts.len(),
+
 				Map.Producers.len(),
+
 				Map.Storage_Count(super::Contract::Storage_CheckedIn),
+
 				Map.Storage_Count(super::Contract::Storage_BuildOnly),
+
 				Map.Storage_Count(super::Contract::Storage_RuntimeRedb),
 			),
 		);
@@ -391,8 +420,10 @@ fn Append_Ownership_Validation(
 
 			Report.Error(
 				&format!("ownership {} [{}]", Finding.Path, Finding.Kind),
+
 				&format!(
 					"producer={} consumer={}: {}",
+
 					Finding.Producer, Finding.Consumer, Finding.Detail
 				),
 			);
@@ -400,12 +431,14 @@ fn Append_Ownership_Validation(
 
 		Report.Info(
 			"regenerate the ownership map after intentional changes",
+
 			super::Contract::Regen_Command,
 		);
 	}
 }
 
 fn Output_Covers(Outputs:&[String], Literal:&str) -> bool {
+
 	for Raw in Outputs {
 		let Output = Raw
 			.split('#')
@@ -420,8 +453,11 @@ fn Output_Covers(Outputs:&[String], Literal:&str) -> bool {
 
 		if Literal == Output
 			|| Literal.starts_with(&format!("{Output}/"))
+
 			|| Output.starts_with(&format!("{Literal}/"))
+
 			|| Literal.contains(Output)
+
 		{
 			return true;
 		}
@@ -431,6 +467,7 @@ fn Output_Covers(Outputs:&[String], Literal:&str) -> bool {
 }
 
 fn Input_Covers(Inputs:&[String], Literal:&str) -> bool {
+
 	for Raw in Inputs {
 		let Input = Raw.trim();
 
@@ -440,8 +477,11 @@ fn Input_Covers(Inputs:&[String], Literal:&str) -> bool {
 
 		if Input == Literal
 			|| super::Collect::Input_Matches(Input, Literal)
+
 			|| Input.contains(Literal)
+
 			|| Literal.contains(Input)
+
 		{
 			return true;
 		}
@@ -455,11 +495,15 @@ fn Input_Covers(Inputs:&[String], Literal:&str) -> bool {
 /// source directory and against the host Element root (build scripts write
 /// Element-root-relative constants).
 fn Literal_Candidates(Literal:&str, Source:&str) -> Vec<String> {
+
 	let Literal = Literal.replace('\\', "/");
 
 	if Literal.starts_with("Element/")
+
 		|| Literal.starts_with(".config/")
+
 		|| Literal.starts_with("Target/")
+
 	{
 		return vec![Hosted::Path::Normalize::Fn(&Literal)];
 	}
@@ -474,12 +518,14 @@ fn Literal_Candidates(Literal:&str, Source:&str) -> Vec<String> {
 
 	vec![
 		Hosted::Path::Normalize::Fn(&format!("{Directory}/{Literal}")),
+
 		Hosted::Path::Normalize::Fn(&format!("Element/{Host}/{Literal}")),
 	]
 }
 
 /// Every non-comment quoted string literal on one line.
 fn Quoted_Literals(Line:&str) -> Vec<String> {
+
 	let Chars:Vec<char> = Line.chars().collect();
 
 	let mut Out:Vec<String> = Vec::new();
@@ -534,6 +580,7 @@ fn Quoted_Literals(Line:&str) -> Vec<String> {
 }
 
 fn Resolve_Literal(Literal:&str, File:&str, Host:&str) -> Option<String> {
+
 	let Literal = Literal.replace('\\', "/");
 
 	if !Literal.contains("Generated/") {
@@ -541,8 +588,11 @@ fn Resolve_Literal(Literal:&str, File:&str, Host:&str) -> Option<String> {
 	}
 
 	if Literal.starts_with("Element/")
+
 		|| Literal.starts_with(".config/")
+
 		|| Literal.starts_with("Target/")
+
 	{
 		return Some(Hosted::Path::Normalize::Fn(&Literal));
 	}
@@ -557,6 +607,7 @@ fn Resolve_Literal(Literal:&str, File:&str, Host:&str) -> Option<String> {
 }
 
 fn Match_Artifacts(Map:&super::Model::Map, Candidate:&str) -> Vec<String> {
+
 	let Exact:Vec<String> = Map
 		.Artifacts
 		.iter()
@@ -578,10 +629,14 @@ fn Match_Artifacts(Map:&super::Model::Map, Candidate:&str) -> Vec<String> {
 }
 
 fn Collect_Sources(Root:&Path) -> Vec<PathBuf> {
+
 	let Skip_File = |Name:&str| {
 		Name.ends_with("Tests.rs")
+
 			|| Name.ends_with("Test.rs")
+
 			|| Name.contains(".test.")
+
 			|| Name.ends_with(".spec.ts")
 	};
 
@@ -592,11 +647,17 @@ fn Collect_Sources(Root:&Path) -> Vec<PathBuf> {
 
 		Skip_Directories:&[
 			"Generated",
+
 			"Test",
+
 			"Tests",
+
 			"Documentation",
+
 			"Target",
+
 			"node_modules",
+
 			".git",
 		],
 
@@ -620,9 +681,13 @@ fn Collect_Sources(Root:&Path) -> Vec<PathBuf> {
 	for Base in Hosted::Workspace::Element_Directories(Root) {
 		for Sub in [
 			"Configuration/Source",
+
 			"Source",
+
 			"Lower/Configuration/Source",
+
 			"Binary",
+
 			"Configuration/Build",
 		] {
 			Files.extend(Hosted::Scan::Files::Fn(&Base.join(Sub), &Options));
@@ -635,16 +700,25 @@ fn Collect_Sources(Root:&Path) -> Vec<PathBuf> {
 /// Whether one source line is a read construct (include/path/import/require),
 /// not a registry row or metadata table that merely names artifact paths.
 fn Is_Read_Line(Line:&str) -> bool {
+
 	let Trimmed = Line.trim_start();
 
 	Line.contains("include!")
+
 		|| Line.contains("include_str!")
+
 		|| Line.contains("include_bytes!")
+
 		|| Line.contains("#[path")
+
 		|| Line.contains(" from ")
+
 		|| Trimmed.starts_with("from ")
+
 		|| Line.contains("import ")
+
 		|| Line.contains("require(")
+
 		|| (Line.contains("export ") && Line.contains(" from "))
 }
 
@@ -654,6 +728,7 @@ fn Read_Edges(
 
 	Map:&super::Model::Map,
 ) -> Vec<(String, String, String, usize)> {
+
 	let mut Edges:BBTreeSet<(String, String)> = BBTreeSet::new();
 
 	let mut Out:Vec<(String, String, String, usize)> = Vec::new();
@@ -675,8 +750,11 @@ fn Read_Edges(
 			let Trimmed = Line.trim();
 
 			if Trimmed.starts_with("//")
+
 				|| Trimmed.starts_with('*')
+
 				|| Trimmed.starts_with("/*")
+
 			{
 				continue;
 			}
@@ -688,6 +766,7 @@ fn Read_Edges(
 			for Literal in Quoted_Literals(Line) {
 				let Some(Candidate) =
 					Resolve_Literal(&Literal, &Relative, &Host)
+
 				else {
 					continue;
 				};
@@ -707,8 +786,11 @@ fn Read_Edges(
 
 					Out.push((
 						Artifact,
+
 						Host.clone(),
+
 						Relative.clone(),
+
 						Index + 1,
 					));
 				}

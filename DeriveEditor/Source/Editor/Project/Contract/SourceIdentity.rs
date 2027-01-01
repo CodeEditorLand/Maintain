@@ -12,6 +12,7 @@
 /// The identity of the source text one projection was derived from.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct ContractSourceIdentity {
+
 	/// Repository-relative path, so a reader can go and look.
 	pub Path:String,
 
@@ -41,6 +42,7 @@ pub struct ContractSourceIdentity {
 
 /// Validates one ContractSourceIdentity row: Path is required.
 pub fn Validate_ContractSourceIdentity(Body:&ContractSourceIdentity) -> Result<(), String> {
+
 	if Body.Path.trim().is_empty() {
 		return Err(String::from("DeriveEditorContractSourceIdentity: Path is required"));
 	}
@@ -51,15 +53,21 @@ pub fn Validate_ContractSourceIdentity(Body:&ContractSourceIdentity) -> Result<(
 // Canonical DeriveEditorContractSourceIdentity Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractSourceIdentityKind,
+
 	"DeriveEditorContractSourceIdentity",
+
 	ContractSourceIdentity,
+
 	Columns = ["Path", "Revision", "Fingerprint", "Bytes", "Language", "Dependency"],
+
 	Validate = Validate_ContractSourceIdentity
 );
+
 /// Canonical Container row for one ContractSourceIdentity.
 pub type ContractSourceIdentityContainer = Carrier::Row<ContractSourceIdentityKind>;
 
 impl ContractSourceIdentity {
+
 	/// Wraps this ContractSourceIdentity row as one canonical Container row.
 	pub fn As_Container(&self) -> ContractSourceIdentityContainer {
 		ContractSourceIdentityContainer::From_Body(format!("DeriveEditorContractSourceIdentity:{}", self.Path), self.clone())

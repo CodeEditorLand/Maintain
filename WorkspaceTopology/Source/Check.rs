@@ -18,6 +18,7 @@
 
 /// Return the workspace topology drift findings for one root.
 pub fn Findings(Root: &Path) -> Result<Vec<super::Model::Finding>, String> {
+
 	let Map = super::Collect::Build(Root)?;
 
 	Ok(Map.Findings)
@@ -25,6 +26,7 @@ pub fn Findings(Root: &Path) -> Result<Vec<super::Model::Finding>, String> {
 
 /// Fail with every topology finding; pass only when none remains.
 pub fn Fn(Root: &Path) -> Result<(), String> {
+
 	let Findings = Findings(Root)?;
 
 	if Findings.is_empty() {
@@ -46,6 +48,7 @@ pub fn Fn(Root: &Path) -> Result<(), String> {
 pub fn Validate(
 	Options: &ValidateModel::Options::ValidateModelOptionsRow,
 ) -> ValidateModel::Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = ValidateModel::Report::Report::New("workspace-topology");
@@ -64,13 +67,21 @@ pub fn Validate(
 						 tsconfig-paths={} source-aliases={} crates={} \
 						 workspace-dependencies={} crate-edges={}",
 						Map.Packages.len(),
+
 						Map.Exports.len(),
+
 						Map.Dependencies.len(),
+
 						Map.Pins.len(),
+
 						Map.Tsconfig_Paths.len(),
+
 						Map.Source_Aliases.len(),
+
 						Map.Crates.len(),
+
 						Map.Workspace_Dependencies.len(),
+
 						Map.Crate_Edges.len(),
 					),
 				);
@@ -79,8 +90,10 @@ pub fn Validate(
 					Report.Error(
 						&format!(
 							"workspace topology {} [{}]",
+
 							Finding.Subject, Finding.Kind
 						),
+
 						&Finding.Detail,
 					);
 				}

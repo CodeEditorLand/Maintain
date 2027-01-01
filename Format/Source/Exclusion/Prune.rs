@@ -10,6 +10,7 @@
 
 /// Whether the walk prunes `Name` at any depth.
 pub fn Fn(Name:&str) -> bool {
+
 	super::Source::Rules()
 		.iter()
 		.any(|Each| Each.Prune.contains(&Name))

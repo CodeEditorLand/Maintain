@@ -27,6 +27,7 @@ pub fn Fn(
 
 	Events:&[Event::ProjectEventRow],
 ) -> Result<Vec<Relay::ProjectRelay>, Vec<String>> {
+
 	::DeriveEditor::Editor::Parse::Fn::Fn(Text, Path, RelayExtractor_Row { Events })
 }
 

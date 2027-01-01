@@ -2,12 +2,15 @@
 
 /// Save one repository: one commit per directory, then push, then pull.
 pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<()> {
+
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
 
 	if Handle.index().map(|Index| Index.has_conflicts()).unwrap_or(false) {
 		Report::Warn(
 			&Target.Path.display().to_string(),
+
 			Word::Skip,
+
 			"unresolved conflict - left alone",
 		);
 
@@ -27,12 +30,15 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<(
 		crate::Upkeep::Commit::Save::Group::Groups::Fn(&Staged)
 			.iter()
 			.enumerate()
+
 	{
 		if DryRun {
 			Report::Detail(
 				Word::Plan,
+
 				&[
 					crate::Upkeep::Commit::Save::Group::Label::Fn(Directory),
+
 					&Files.len().to_string(),
 				],
 			);
@@ -46,15 +52,20 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<(
 
 		let Oid = crate::Upkeep::Commit::Save::Record::Commit::Fn(
 			&Handle,
+
 			Tree,
+
 			&crate::Upkeep::Commit::Save::Record::Message::Fn(Directory, Files),
 		)?;
 
 		Report::Detail(
 			Word::Commit,
+
 			&[
 				crate::Upkeep::Commit::Save::Group::Label::Fn(Directory),
+
 				&crate::Read::Walk::Short::Fn(Oid),
+
 				&Files.len().to_string(),
 			],
 		);

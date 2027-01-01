@@ -12,6 +12,7 @@
 /// One mapped Mountain serde item with its Rust and wire names.
 #[derive(Debug, Clone)]
 pub struct ModelMountain_Item {
+
 	/// `ModelMountain_Item` or `Enum`.
 	pub Kind:Item_Kind,
 
@@ -32,14 +33,19 @@ pub struct ModelMountain_Item {
 // Canonical DeriveDTOModelMountain_Item Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelMountain_ItemKind,
+
 	"DeriveDTOModelMountain_Item",
+
 	ModelMountain_Item,
+
 	Columns = ["Kind", "Rust_Fields", "Wire_Fields", "Rust_Variants", "Wire_Variants"]
 );
+
 /// Canonical Container row for one ModelMountain_Item.
 pub type ModelMountain_ItemContainer = Carrier::Row<ModelMountain_ItemKind>;
 
 impl ModelMountain_Item {
+
 	/// Wraps this ModelMountain_Item row as one canonical Container row.
 	pub fn As_Container(&self) -> ModelMountain_ItemContainer {
 		ModelMountain_ItemContainer::From_Body(String::from("DeriveDTOModelMountain_Item"), self.clone())

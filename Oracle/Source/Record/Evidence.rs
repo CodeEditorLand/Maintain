@@ -12,6 +12,7 @@
 /// A declaration's position in a pinned source, and the digest of its bytes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct RecordEvidence {
+
 	/// The source revision the bytes belong to.
 	pub Revision:String,
 
@@ -42,6 +43,7 @@ pub struct RecordEvidence {
 
 /// Validates one RecordEvidence row: Path is required.
 pub fn Validate_RecordEvidence(Body:&RecordEvidence) -> Result<(), String> {
+
 	if Body.Path.trim().is_empty() {
 		return Err(String::from("OracleRecordEvidence: Path is required"));
 	}
@@ -52,15 +54,21 @@ pub fn Validate_RecordEvidence(Body:&RecordEvidence) -> Result<(), String> {
 // Canonical OracleRecordEvidence Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordEvidenceKind,
+
 	"OracleRecordEvidence",
+
 	RecordEvidence,
+
 	Columns = ["Revision", "Path", "SourceSHA256", "StartByte", "EndByte", "StartLine", "EndLine", "SpanSHA256"],
+
 	Validate = Validate_RecordEvidence
 );
+
 /// Canonical Container row for one RecordEvidence.
 pub type RecordEvidenceContainer = Carrier::Row<RecordEvidenceKind>;
 
 impl RecordEvidence {
+
 	/// Wraps this RecordEvidence row as one canonical Container row.
 	pub fn As_Container(&self) -> RecordEvidenceContainer {
 		RecordEvidenceContainer::From_Body(format!("OracleRecordEvidence:{}", self.Path), self.clone())

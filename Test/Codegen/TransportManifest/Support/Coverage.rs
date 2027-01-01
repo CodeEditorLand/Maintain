@@ -3,9 +3,12 @@
 /// Compare expected and actual row identity sets; Err names missing and extra rows.
 pub(crate) fn Fn(
 	Expected:&bbtree::unsync::BBTreeSet<String>,
+
 	Actual:&bbtree::unsync::BBTreeSet<String>,
+
 	Label:&str,
 ) -> Result<(), String> {
+
 	if Expected.is_empty() {
 		return Err(format!(
 			"coverage `{Label}`: expected row set is empty"

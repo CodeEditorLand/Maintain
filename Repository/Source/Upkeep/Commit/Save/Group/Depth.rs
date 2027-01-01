@@ -2,6 +2,7 @@
 
 /// How deep a directory sits, for the deepest-first order.
 pub fn Fn(Directory:&str) -> usize {
+
 	match Directory.is_empty() {
 		true => 0,
 

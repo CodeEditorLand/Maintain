@@ -26,6 +26,7 @@
 
 /// Render one chunk list as the exact file text.
 pub fn Chunks(Chunks:&[super::Model::Chunk]) -> String {
+
 	let mut Out = String::new();
 
 	for Each in Chunks {
@@ -60,6 +61,7 @@ pub fn Layer(Layer:&super::Model::Layer) -> String { Chunks(Layer.Chunks) }
 
 /// Render the `.Sample` fallback of one layer, when the descriptor declares one.
 pub fn Sample(Layer:&super::Model::Layer) -> Option<String> {
+
 	match Layer.Sample {
 		super::Model::Sample::Same => Some(Chunks(Layer.Chunks)),
 
@@ -71,6 +73,7 @@ pub fn Sample(Layer:&super::Model::Layer) -> Option<String> {
 
 /// Render the interior of the land-config `environment_variables` object.
 pub fn Inventory() -> String {
+
 	let Layers = super::Source::Inventory();
 
 	let Rows = Hosted::Environment::Vocabulary::External_Rows();
@@ -114,6 +117,7 @@ pub fn Inventory() -> String {
 
 /// Render the `.gitignore` generated-region body: every dev layer with a `.Sample` fallback.
 pub fn Gitignore() -> String {
+
 	let mut Out = String::new();
 
 	for Layer in super::Source::Layers() {
@@ -131,15 +135,18 @@ pub fn Gitignore() -> String {
 
 /// Render the interior of the land-config `profile_aliases` object.
 pub fn Profile_Aliases() -> String {
+
 	Pairs(super::Source::Profile_Aliases(), 3)
 }
 
 /// Render the interior of the land-config `env_prefixes` object.
 pub fn Environment_Prefixes() -> String {
+
 	Pairs(super::Source::Environment_Prefixes(), 2)
 }
 
 fn Pairs(Rows:&[(&'static str, &'static str)], Indent:usize) -> String {
+
 	let mut Out = String::new();
 
 	for (Index, (Name, Value)) in Rows.iter().enumerate() {
@@ -160,6 +167,7 @@ fn Pairs(Rows:&[(&'static str, &'static str)], Indent:usize) -> String {
 }
 
 fn Fields(Entry:&Hosted::Environment::Vocabulary::External_Row) -> String {
+
 	let mut Parts:Vec<String> = Vec::new();
 
 	if let Some(Value) = Entry.Config_Path {
@@ -172,6 +180,7 @@ fn Fields(Entry:&Hosted::Environment::Vocabulary::External_Row) -> String {
 
 	Parts.push(format!(
 		"\t\t\t\t\"description\": {}",
+
 		Quote(Entry.Description)
 	));
 
@@ -184,6 +193,7 @@ fn Fields(Entry:&Hosted::Environment::Vocabulary::External_Row) -> String {
 	if !Entry.Values.is_empty() {
 		let Inline = format!(
 			"\t\t\t\t\"values\": [{}]",
+
 			Entry
 				.Values
 				.iter()
@@ -217,6 +227,7 @@ fn Fields(Entry:&Hosted::Environment::Vocabulary::External_Row) -> String {
 }
 
 fn Width(Text:&str) -> usize {
+
 	Text.chars()
 		.map(|Each| match Each {
 			'\t' => 4,
@@ -227,6 +238,7 @@ fn Width(Text:&str) -> usize {
 }
 
 fn Quote(Value:&str) -> String {
+
 	let mut Out = String::with_capacity(Value.len() + 2);
 
 	Out.push('"');

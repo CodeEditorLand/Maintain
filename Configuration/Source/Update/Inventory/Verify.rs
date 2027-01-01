@@ -32,6 +32,7 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> ErrorResultType<()> {
+
 	if Resolved.Verify.Command.is_empty() {
 		println!("\tnote\tno verify command in the policy");
 
@@ -48,8 +49,11 @@ pub fn Fn(
 
 	let Done = Command::Limit::Fn::Fn(
 		&Shell,
+
 		&["-c", Resolved.Verify.Command.as_str()],
+
 		LandRoot,
+
 		Resolved.Verify.Timeout,
 	)?;
 
@@ -65,4 +69,5 @@ pub fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+
 use ::Runtime::Command;

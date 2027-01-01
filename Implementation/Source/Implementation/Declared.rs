@@ -51,6 +51,7 @@
 /// Digest and read kind of one declared input.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
+
 	/// One repository-relative text file read through `Read::Read`.
 	File,
 
@@ -67,6 +68,7 @@ pub enum Kind {
 }
 
 impl Kind {
+
 	/// Canonical digest row label.
 	pub fn As_Str(self) -> &'static str {
 		match self {
@@ -84,6 +86,7 @@ impl Kind {
 /// One declared input of the implementation derivation.
 #[derive(Clone, Copy, Debug)]
 pub struct Input {
+
 	/// Stable declared-input id.
 	pub ID:&'static str,
 
@@ -175,6 +178,7 @@ pub fn All() -> &'static [Input] { Inputs }
 
 const Inputs:&[Input] = &[
 	Input {
+
 		ID:"Rest.Surfaces",
 
 		Path:RestSurfaces,
@@ -183,7 +187,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("RestFact"),
 	},
+
 	Input {
+
 		ID:"Rest.Proxies",
 
 		Path:RestProxies,
@@ -192,7 +198,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("RestFact"),
 	},
+
 	Input {
+
 		ID:"Rest.Services",
 
 		Path:RestServices,
@@ -201,7 +209,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("RestFact"),
 	},
+
 	Input {
+
 		ID:"Rest.Channels",
 
 		Path:RestChannels,
@@ -210,7 +220,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("RestFact"),
 	},
+
 	Input {
+
 		ID:"Rest.Events",
 
 		Path:RestEvents,
@@ -219,7 +231,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("RestFact"),
 	},
+
 	Input {
+
 		ID:"Rest.Schemas",
 
 		Path:RestSchemas,
@@ -228,7 +242,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("RestFact"),
 	},
+
 	Input {
+
 		ID:"Surface.Rows",
 
 		Path:"Target/Knowledge.redb#DerivedSurface",
@@ -237,7 +253,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("DerivedRow"),
 	},
+
 	Input {
+
 		ID:"Protocol.Rows",
 
 		Path:"Target/Knowledge.redb#DerivedProtocol",
@@ -246,7 +264,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("DerivedRow"),
 	},
+
 	Input {
+
 		ID:"Mountain.HandlerRegistry",
 
 		Path:HandlerRegistry,
@@ -255,7 +275,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("GeneratedRegistry"),
 	},
+
 	Input {
+
 		ID:"Mountain.EffectClaims",
 
 		Path:EffectClaims,
@@ -264,7 +286,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("GeneratedTable"),
 	},
+
 	Input {
+
 		ID:"Cocoon.ReverseRoutes",
 
 		Path:ReverseRoutes,
@@ -273,7 +297,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("GeneratedTable"),
 	},
+
 	Input {
+
 		ID:"Common.SkyEvent",
 
 		Path:SkyEvent,
@@ -282,7 +308,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("AuthoredTable"),
 	},
+
 	Input {
+
 		ID:"Sky.SkyChannels",
 
 		Path:SkyChannels,
@@ -291,7 +319,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("GeneratedTable"),
 	},
+
 	Input {
+
 		ID:"Common.Channel",
 
 		Path:Channel,
@@ -300,7 +330,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("AuthoredTable"),
 	},
+
 	Input {
+
 		ID:"Mountain.TrackModel",
 
 		Path:TrackModel,
@@ -309,7 +341,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("GeneratedTable"),
 	},
+
 	Input {
+
 		ID:"Cocoon.Relay",
 
 		Path:Relay,
@@ -318,7 +352,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("AuthoredTable"),
 	},
+
 	Input {
+
 		ID:"Wind.SkyEvent",
 
 		Path:WindSkyEvent,
@@ -327,7 +363,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("GeneratedMirror"),
 	},
+
 	Input {
+
 		ID:"Wind.Channel",
 
 		Path:WindChannel,
@@ -336,7 +374,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("GeneratedMirror"),
 	},
+
 	Input {
+
 		ID:"Mountain.DispatchMatch",
 
 		Path:DispatchMatch,
@@ -345,7 +385,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("AuthoredTable"),
 	},
+
 	Input {
+
 		ID:"Store.Vocabulary",
 
 		Path:StoreVocabulary,
@@ -354,7 +396,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("AuthoredTable"),
 	},
+
 	Input {
+
 		ID:"Mountain.Tile",
 
 		Path:Tile,
@@ -363,7 +407,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("AuthoredTable"),
 	},
+
 	Input {
+
 		ID:"Cocoon.ReversePolicy",
 
 		Path:ReversePolicy,
@@ -372,7 +418,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("AuthoredTable"),
 	},
+
 	Input {
+
 		ID:"Maintain.Generation",
 
 		Path:Registry_Path,
@@ -381,7 +429,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("TypedRegistry"),
 	},
+
 	Input {
+
 		ID:"Common.DTO",
 
 		Path:CommonDTO,
@@ -390,7 +440,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("AuthoredTable"),
 	},
+
 	Input {
+
 		ID:"Mountain.DTO",
 
 		Path:MountainDTO,
@@ -399,7 +451,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("AuthoredTable"),
 	},
+
 	Input {
+
 		ID:"Mountain.Transport.Manifest",
 
 		Path:TransportManifest,
@@ -408,7 +462,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("GeneratedTable"),
 	},
+
 	Input {
+
 		ID:"Route.VineRoute",
 
 		Path:VineRoute,
@@ -417,7 +473,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("AuthoredTable"),
 	},
+
 	Input {
+
 		ID:"Route.CocoonRoute",
 
 		Path:CocoonRoute,
@@ -426,7 +484,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("AuthoredTable"),
 	},
+
 	Input {
+
 		ID:"Route.WindRoute",
 
 		Path:WindRoute,
@@ -435,7 +495,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:Some("AuthoredTable"),
 	},
+
 	Input {
+
 		ID:"Mountain.InvokeCommand",
 
 		Path:InvokeCommand,
@@ -444,7 +506,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Common.RoutePresets",
 
 		Path:RoutePresets,
@@ -453,7 +517,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Common.RouteProfiles",
 
 		Path:"Element/Common/Configuration/Source/Domain/Route/Profiles.rs",
@@ -462,7 +528,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Common.RouteOverlays",
 
 		Path:"Element/Common/Configuration/Source/Domain/Route/Overlays.rs",
@@ -471,7 +539,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Mountain.DispatchMatch.Directory",
 
 		Path:DispatchMatch_Directory,
@@ -480,7 +550,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Mountain.HandlerFiles",
 
 		Path:Handler_Directory,
@@ -489,7 +561,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Mountain.SurfaceFiles.VSCodeAPI",
 
 		Path:VSCodeAPI_Directory,
@@ -498,7 +572,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Mountain.SurfaceFiles.ExtHostRPC",
 
 		Path:ExtHostRPC_Directory,
@@ -507,7 +583,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Mountain.SurfaceFiles.VSCode",
 
 		Path:VSCode_Directory,
@@ -516,7 +594,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Common.DTO.Mapped",
 
 		Path:DTO_Mapped_Path,
@@ -525,7 +605,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Common.DTO.Pending",
 
 		Path:DTO_Pending_Path,
@@ -534,7 +616,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Common.DTO.Allow",
 
 		Path:DTO_Allow_Path,
@@ -543,7 +627,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Common.DTO.Outputs",
 
 		Path:DTO_Outputs_Path,
@@ -552,7 +638,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Common.DTO.Family_Manifest",
 
 		Path:DTO_Family_Manifest_Path,
@@ -561,7 +649,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Common.Channel.Modules",
 
 		Path:Channel_Modules_Directory,
@@ -570,7 +660,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Mountain.Source",
 
 		Path:Mountain_Source_Directory,
@@ -579,7 +671,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Vine.Source",
 
 		Path:Vine_Source_Directory,
@@ -588,7 +682,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Sky.Source",
 
 		Path:Sky_Source_Directory,
@@ -597,7 +693,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"SkyChannel.Template",
 
 		Path:SkyChannel_Template_Path,
@@ -606,7 +704,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Rest.Commands",
 
 		Path:RestCommands,
@@ -615,7 +715,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Transport.ChannelServer",
 
 		Path:ChannelServer,
@@ -624,7 +726,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Transport.MainThreadProtocol",
 
 		Path:MainThreadProtocol,
@@ -633,7 +737,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Derived.Protocol",
 
 		Path:"Target/Knowledge.redb#DerivedProtocol",
@@ -642,7 +748,9 @@ const Inputs:&[Input] = &[
 
 		Source_Kind:None,
 	},
+
 	Input {
+
 		ID:"Derived.MainThreadProtocol",
 
 		Path:"Target/Knowledge.redb#DerivedMainThreadProtocol",
@@ -655,6 +763,7 @@ const Inputs:&[Input] = &[
 
 /// Find one declared input by id.
 fn Find(ID:&str) -> Result<&'static Input, String> {
+
 	All()
 		.iter()
 		.find(|Each| Each.ID == ID)
@@ -663,6 +772,7 @@ fn Find(ID:&str) -> Result<&'static Input, String> {
 
 /// The declared path of one input, for helpers that take a path.
 pub fn Path(ID:&str) -> Result<&'static str, String> {
+
 	Find(ID).map(|Each| Each.Path)
 }
 
@@ -672,6 +782,7 @@ pub fn Read_With_Path(
 
 	ID:&str,
 ) -> Result<(String, &'static str), String> {
+
 	let Input = Find(ID)?;
 
 	let Text = match Input.Kind {
@@ -691,12 +802,14 @@ pub fn Read_With_Path(
 
 /// Read one declared text input.
 pub fn Read(LandRoot:&Path, ID:&str) -> Result<String, String> {
+
 	Read_With_Path(LandRoot, ID).map(|(Text, _)| Text)
 }
 
 /// The owner version identity of the implementation derivation, read from the
 /// typed generation registry.
 pub fn Generator() -> Result<String, String> {
+
 	let Row = ::GeneratorRegistry::Generators()
 		.iter()
 		.find(|Each| Each.ID == "Maintain.Derive.Implementation")
@@ -715,6 +828,7 @@ pub fn Input_Digest(
 
 	InFlight:&[Flight],
 ) -> Result<String, String> {
+
 	let Rest_Keys:Vec<&str> = All()
 		.iter()
 		.filter(|Each| Each.Kind == Kind::RestFact)
@@ -736,16 +850,22 @@ pub fn Input_Digest(
 					.ok_or_else(|| {
 						format!(
 							"implementation: declared Rest fact `{}` has no row digest",
+
 							Each.Path
 						)
 					})?;
 
 				Parts.push(format!(
 					"{}\t{}\t{}\t{}\t{}",
+
 					Each.ID,
+
 					Each.Kind.As_Str(),
+
 					Each.Source_Kind.unwrap_or(""),
+
 					Each.Path,
+
 					Digest
 				));
 			},
@@ -756,12 +876,19 @@ pub fn Input_Digest(
 
 				Parts.push(format!(
 					"{}\t{}\t{}\t{}\t{}\t{}\t{}",
+
 					Each.ID,
+
 					Each.Kind.As_Str(),
+
 					Each.Source_Kind.unwrap_or(""),
+
 					Row.Path,
+
 					Row.Kind,
+
 					Row.SHA256,
+
 					Row.Bytes
 				));
 			},
@@ -777,6 +904,7 @@ pub fn Input_Digest(
 
 		Parts.push(format!(
 			"dto-family-source\t{}\t{}\t{}\t{}\t{}",
+
 			Family.Name, Family.Source, Row.Kind, Row.SHA256, Row.Bytes
 		));
 	}
@@ -797,6 +925,7 @@ pub fn Identity(
 
 	InFlight:&[Flight],
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
+
 	let Input_Digest = Input_Digest(LandRoot, InFlight)?;
 
 	let Generator = Generator()?;
@@ -804,6 +933,7 @@ pub fn Identity(
 	let Configuration =
 		::Generator::Provenance::Digest::Configuration_Digest(&[
 			("stage", "maintain-implementation-publish"),
+
 			("section", Output),
 		]);
 
@@ -815,6 +945,7 @@ pub fn Identity(
 
 /// Validates one Input row: ID is required.
 pub fn Validate_Input(Body:&Input) -> Result<(), String> {
+
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("ImplementationInput: ID is required"));
 	}
@@ -825,15 +956,21 @@ pub fn Validate_Input(Body:&Input) -> Result<(), String> {
 // Canonical ImplementationInput Container kind (`Body = Input`).
 Carrier::Define_Container_Kind!(
 	InputKind,
+
 	"ImplementationInput",
+
 	Input,
+
 	Columns = ["ID", "Path", "Kind", "Source_Kind"],
+
 	Validate = Validate_Input
 );
+
 /// Canonical Container row for one Input.
 pub type InputContainer = Carrier::Row<InputKind>;
 
 impl Input {
+
 	/// Wraps this Input row as one canonical Container row.
 	pub fn As_Container(&self) -> InputContainer {
 		InputContainer::From_Body(format!("ImplementationInput:{}", self.ID), self.clone())
@@ -886,6 +1023,7 @@ use ::DeriveImplementation::{Implementation::Path::{
 			WindSkyEvent::Const as WindSkyEvent,
 		},
 	}};
+
 use ::DeriveTransport::{Transport::{
 		Extract::Path::ChannelServer::Const as ChannelServer,
 		Path::MainThreadProtocolPath::Const as MainThreadProtocol,

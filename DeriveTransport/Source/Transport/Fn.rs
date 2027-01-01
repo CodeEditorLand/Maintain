@@ -17,53 +17,68 @@
 /// inconsistent, when the Vine proto/RPC parity fails, or when the derived
 /// manifest does not validate.
 pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
+
 	let Knowledge = LandRoot.join(Transport_Path::StorePath::Const);
 
 	let RestChannels = ::Generator::Fact::Read::Fn(
 		&Knowledge,
+
 		"channels",
+
 		Store::Contract::Channel::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestProxies = ::Generator::Fact::Read::Fn(
 		&Knowledge,
+
 		"proxies",
+
 		Store::Contract::Proxy::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestServices = ::Generator::Fact::Read::Fn(
 		&Knowledge,
+
 		"services",
+
 		Store::Contract::Service::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestSchemas = ::Generator::Fact::Read::Fn(
 		&Knowledge,
+
 		"schemas",
+
 		Store::Contract::Schema::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestSurfaces = ::Generator::Fact::Read::Fn(
 		&Knowledge,
+
 		"surfaces",
+
 		Store::Inventory::Surface::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestEvents = ::Generator::Fact::Read::Fn(
 		&Knowledge,
+
 		"events",
+
 		Store::Lifecycle::Event::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestCommands = ::Generator::Fact::Read::Fn(
 		&Knowledge,
+
 		"commands",
+
 		Store::Contract::Command::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
@@ -80,6 +95,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 	let MethodRows = Store::Derived::Read::Fn(
 		&Knowledge,
+
 		Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 	)
 	.map_err(|Why| {
@@ -156,7 +172,9 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 			Some(Row) => {
 				HandlerRef::New(
 					Wire.clone(),
+
 					Row.Module.clone(),
+
 					Row.FunctionName.clone(),
 				)
 			},
@@ -164,7 +182,9 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 			None => {
 				HandlerRef::New(
 					Wire.clone(),
+
 					Policy::Handler::Unhandled::Const,
+
 					Policy::Handler::Unhandled::Const,
 				)
 			},
@@ -229,7 +249,9 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 			Handler:HandlerRef::New(
 				Row.WireName.clone(),
+
 				Row.Module.clone(),
+
 				Row.FunctionName.clone(),
 			),
 
@@ -272,7 +294,9 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 			Handler:HandlerRef::New(
 				Wire.clone(),
+
 				Policy::Handler::SkyEventModule::Const,
+
 				Variant.Name().to_string(),
 			),
 
@@ -309,6 +333,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 			Other => {
 				return Err(RuntimeErrorEnum::Manifest(format!(
 					"transport: reverse route `{}` has unknown kind `{Other}`",
+
 					Row.Key
 				)));
 			},
@@ -353,7 +378,9 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 			Handler:HandlerRef::New(
 				Row.Key.clone(),
+
 				Policy::Handler::ReverseModule::Const,
+
 				Row.Key.clone(),
 			),
 
@@ -485,7 +512,9 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 			Handler:Some(HandlerRef::New(
 				Row.Surface.clone(),
+
 				Policy::Handler::SurfaceModule::Const,
+
 				"Handler",
 			)),
 
@@ -501,6 +530,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 		if Classified
 			.iter()
 			.any(|Each| Each.Body.Source == "Protocol" && Each.Body.ID == Row.Surface)
+
 		{
 			continue;
 		}
@@ -524,7 +554,9 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 			Shape:ShapeRef::New(
 				Row.Method.clone(),
+
 				Row.Shape.clone(),
+
 				ShapeSource::Protocol,
 			),
 
@@ -532,7 +564,9 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 			Handler:HandlerRef::New(
 				Row.Surface.clone(),
+
 				Policy::Handler::SurfaceModule::Const,
+
 				"Dispatch",
 			),
 
@@ -566,6 +600,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 		if !Handler_Shapes.contains(&Row.Shape) {
 			return Err(RuntimeErrorEnum::Manifest(format!(
 				"transport: derived Protocol method `{}` names shape `{}` with no handler row",
+
 				Row.Surface, Row.Shape
 			)));
 		}
@@ -575,6 +610,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 		if !Handler_Surfaces.contains(&Row.Surface) {
 			return Err(RuntimeErrorEnum::Manifest(format!(
 				"transport: derived Protocol gap `{}` names no handler row",
+
 				Row.Surface
 			)));
 		}
@@ -625,11 +661,13 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 		let Reason = if Common::IPC::Channel::Route::Predicate
 			.contains(&Prefix.as_str())
+
 		{
 			format!("PredicatePrefix:{Prefix}")
 		} else if let Some((_, Alias)) = Common::IPC::Channel::Route::Alias
 			.iter()
 			.find(|(Channel, _)| *Channel == Name.as_str())
+
 		{
 			format!("AliasPrefix:{Alias}")
 		} else {
@@ -678,6 +716,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 	for Row in &RestSurfaces {
 		Classified.push(Classified::New(String::from("Surface"), Row.ID.clone(), format!(
 				"SurfaceInventory:{}:{}:{}",
+
 				Row.Mechanism, Row.Provider, Row.Status
 			)));
 	}
@@ -720,9 +759,11 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 }
 
 fn Protocol_Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> ErrorResultType<String> {
+
 	let Some(Column) = Row.Values.iter().find(|Each| Each.Name == Name) else {
 		return Err(RuntimeErrorEnum::Manifest(format!(
 			"transport: derived MainThreadProtocol row `{}` has no `{Name}` column",
+
 			Row.Key
 		)));
 	};
@@ -733,6 +774,7 @@ fn Protocol_Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> ErrorRe
 		_ => {
 			Err(RuntimeErrorEnum::Manifest(format!(
 				"transport: derived MainThreadProtocol row `{}` column `{Name}` is not text",
+
 				Row.Key
 			)))
 		},
@@ -742,6 +784,7 @@ fn Protocol_Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> ErrorRe
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Common::{
 	IPC::Channel::Priority,
 	Transport::Manifest::Entry::{
@@ -766,6 +809,7 @@ use Common::{
 		Wire,
 	},
 };
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::Transport::{

@@ -67,6 +67,7 @@
 /// One capability's resolved value and effective host/owner in one profile.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CapabilityResolution {
+
 	/// FeatureCore capability name (without the `Tier` prefix).
 	pub Name:String,
 
@@ -90,6 +91,7 @@ pub struct CapabilityResolution {
 /// One generated profile's resolved surface coverage and owner policy.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProfileRow {
+
 	pub Profile:String,
 
 	pub Base:String,
@@ -138,6 +140,7 @@ pub struct ProfileRow {
 /// One variant/shell/workbench/preset group of generated profiles.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VariantRow {
+
 	pub Variant:String,
 
 	pub Shell:String,
@@ -156,6 +159,7 @@ pub struct VariantRow {
 /// The derived profile-parameterized surface matrix.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Matrix {
+
 	pub Profiles:Vec<ProfileRow>,
 
 	pub Variants:Vec<VariantRow>,
@@ -186,6 +190,7 @@ pub fn Match_Capability<'a>(
 
 	Names:&[&'a str],
 ) -> Option<&'a str> {
+
 	let Find = |Candidate:&str| Names.iter().copied().find(|Each| *Each == Candidate);
 
 	let Trimmed = Row.Capability.strip_prefix("Tier").unwrap_or(&Row.Capability);
@@ -212,6 +217,7 @@ pub fn Capability_Name<'a>(
 
 	Capabilities:&'a [CapabilityRow],
 ) -> Option<&'a str> {
+
 	let Names:Vec<&'a str> = Capabilities.iter().map(|Each| Each.Name).collect();
 
 	Match_Capability(Row, &Names)
@@ -219,6 +225,7 @@ pub fn Capability_Name<'a>(
 
 /// One profile's lookup in a derived matrix.
 pub fn Profile<'a>(Matrix:&'a Matrix, Name:&str) -> Option<&'a ProfileRow> {
+
 	Matrix.Profiles.iter().find(|Each| Each.Profile == Name)
 }
 
@@ -230,6 +237,7 @@ pub fn Profile<'a>(Matrix:&'a Matrix, Name:&str) -> Option<&'a ProfileRow> {
 /// Returns a message when the transport model or canonical SurfaceDescriptor
 /// rows cannot be derived or validated.
 pub fn Matrix(Root:&Path) -> Result<Matrix, String> {
+
 	let Snapshots:Vec<FeatureSnapshot> = super::Resolve::All(Root)?;
 
 	let Capabilities:Vec<CapabilityDef> = Registry::Capabilities()
@@ -252,6 +260,7 @@ pub fn Matrix_Of(
 
 	Root:&Path,
 ) -> Result<Matrix, String> {
+
 	Build_Matrix(&Core.Profiles, &Core.Capabilities, Root)
 }
 
@@ -262,6 +271,7 @@ fn Build_Matrix(
 
 	Root:&Path,
 ) -> Result<Matrix, String> {
+
 	let Descriptors = crate::Build::Resolution::Profile_Descriptor::All();
 
 	let Model = ::DeriveTransport::Transport::Fn::Fn(Root)
@@ -269,6 +279,7 @@ fn Build_Matrix(
 
 	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
 		&Model,
+
 		Root,
 	)
 	.map_err(|Why| format!("profile-surfaces: surface descriptor rows: {Why}"))?;
@@ -383,6 +394,7 @@ fn Build_Matrix(
 				Err(Why) => {
 					Findings.push(format!(
 						"profile {}: capability {}: {Why}",
+
 						Snapshot.Profile, Capability.Name
 					));
 
@@ -405,6 +417,7 @@ fn Build_Matrix(
 
 				Findings.push(format!(
 					"profile {}: capability {} resolved invalid value {Value}",
+
 					Snapshot.Profile, Capability.Name
 				));
 			}
@@ -414,6 +427,7 @@ fn Build_Matrix(
 
 				Findings.push(format!(
 					"profile {}: capability {} resolves Disabled but its declared values do not allow Disabled (default {})",
+
 					Snapshot.Profile, Capability.Name, Capability.Default
 				));
 			}
@@ -453,11 +467,13 @@ fn Build_Matrix(
 
 				Findings.push(format!(
 					"profile {}: surface row {} names a capability with no resolution",
+
 					Snapshot.Profile, Row.ID
 				));
 			}
 
 			let Explicit_Disabled = Row.Implementation.Is_Disabled()
+
 				|| Resolution
 					.map(|Each| Each.Owner == "None" && Each.ExplicitDisabled)
 					.unwrap_or(false);
@@ -480,21 +496,25 @@ fn Build_Matrix(
 				if Each.Owner == "None"
 					&& !Each.ExplicitDisabled
 					&& !Row.Implementation.Is_Disabled()
+
 				{
 					Lost_Surfaces += 1;
 
 					Findings.push(format!(
 						"profile {}: surface row {} loses its owner (capability {} resolved {})",
+
 						Snapshot.Profile, Row.ID, Each.Name, Each.Value
 					));
 				}
 			} else if !Row.Implementation.Is_Disabled()
+
 				&& Row.Owner == "None"
 			{
 				Lost_Surfaces += 1;
 
 				Findings.push(format!(
 					"profile {}: surface row {} has no owner",
+
 					Snapshot.Profile, Row.ID
 				));
 			}
@@ -513,6 +533,7 @@ fn Build_Matrix(
 			.count();
 
 		let Ok_Value = Resolutions.iter().all(|Each| Each.Valid)
+
 			&& Lost_Surfaces == 0
 			&& Missing == 0
 			&& Enabled_Features > 0;
@@ -520,14 +541,18 @@ fn Build_Matrix(
 		if Enabled_Features == 0 {
 			Findings.push(format!(
 				"profile {}: enables no FeatureCore feature",
+
 				Snapshot.Profile
 			));
 		}
 
 		let Group_Key = (
 			Variant.clone(),
+
 			Snapshot.Shell.clone(),
+
 			Snapshot.Workbench.clone(),
+
 			Preset.clone(),
 		);
 
@@ -646,6 +671,7 @@ fn Build_Matrix(
 		for Name in Resolved_Names.symmetric_difference(&Descriptor_Names) {
 			Findings.push(format!(
 				"profile-descriptor-parity: {} exists on only one side (resolved profiles vs generated Profile_Descriptors.rs)",
+
 				Name
 			));
 		}
@@ -654,68 +680,94 @@ fn Build_Matrix(
 	let Invariants = vec![
 		Invariant(
 			"profile-descriptor-parity",
+
 			Parity,
+
 			format!(
 				"resolved profiles={} generated descriptors={}",
+
 				Resolved_Names.len(),
+
 				Descriptor_Names.len()
 			),
 		),
 
 		Invariant(
 			"capability-values-valid",
+
 			Invalid_Capabilities == 0,
+
 			format!(
 				"{} invalid capability resolutions across {} profiles",
+
 				Invalid_Capabilities,
+
 				Profile_Rows.len()
 			),
 		),
 
 		Invariant(
 			"no-implicit-disabled",
+
 			Implicit_Disabled == 0,
+
 			format!(
 				"{} implicit disabled capability resolutions (only a declared Disabled value is explicit)",
+
 				Implicit_Disabled
 			),
 		),
 
 		Invariant(
 			"no-functionality-loss",
+
 			Lost_Total == 0
 				&& Missing_Total == 0
 				&& Unclassified == 0
 				&& Capability_Linked + Profile_Independent == Projected.len(),
+
 			format!(
 				"rows={} capability_linked={} profile_independent={} lost={} missing_or_stub={} unclassified={}",
+
 				Projected.len(),
+
 				Capability_Linked,
+
 				Profile_Independent,
+
 				Lost_Total,
+
 				Missing_Total,
+
 				Unclassified
 			),
 		),
 
 		Invariant(
 			"variant-coverage",
+
 			!Variant_Rows.is_empty()
 				&& Variant_Rows.iter().all(|Each| Each.Ok)
 				&& Variant_Rows.iter().map(|Each| Each.Profiles).sum::<usize>()
 					== Descriptors.len()
 				&& Profile_Rows.iter().all(|Each| Each.EnabledFeatures > 0),
+
 			format!(
 				"variant_groups={} profiles={} descriptors={}",
+
 				Variant_Rows.len(),
+
 				Variant_Rows.iter().map(|Each| Each.Profiles).sum::<usize>(),
+
 				Descriptors.len()
 			),
 		),
 
 		Invariant(
 			"closure-conformance",
+
 			Closure_Check.is_ok(),
+
 			match &Closure_Check {
 				Ok(()) => format!("{} canonical rows conform", Projected.len()),
 
@@ -725,10 +777,14 @@ fn Build_Matrix(
 
 		Invariant(
 			"capability-route-truth",
+
 			Route_Problems.is_empty(),
+
 			format!(
 				"{} profiles compared against route dimensions; {} route/capability findings",
+
 				Profile_Rows.len(),
+
 				Route_Problems.len()
 			),
 		),
@@ -741,6 +797,7 @@ fn Build_Matrix(
 			&& !Findings_Final
 				.iter()
 				.any(|Each| Each.starts_with(&format!("{}:", Row.ID)))
+
 		{
 			Findings_Final.push(format!("{}: {}", Row.ID, Row.Detail));
 		}
@@ -777,6 +834,7 @@ fn Build_Matrix(
 ///
 /// Returns the joined findings when any invariant failed.
 pub fn Validate(Matrix:&Matrix) -> Result<(), String> {
+
 	if Matrix.Findings.is_empty() {
 		Ok(())
 	} else {
@@ -786,19 +844,30 @@ pub fn Validate(Matrix:&Matrix) -> Result<(), String> {
 
 /// One-line human summary of the profile-parameterized surface matrix.
 pub fn Summary(Matrix:&Matrix) -> String {
+
 	let Failed = Matrix.Invariants.iter().filter(|Each| !Each.Ok).count();
 
 	format!(
 		"profile-surfaces profiles={} variants={} rows={} capability_linked={} profile_independent={} support={:.2} closure={}/{} invariants_ok={}/{}",
+
 		Matrix.Profiles.len(),
+
 		Matrix.Variants.len(),
+
 		Matrix.Rows,
+
 		Matrix.CapabilityLinked,
+
 		Matrix.ProfileIndependent,
+
 		Matrix.SupportScore,
+
 		Matrix.ClosureClosed,
+
 		Matrix.Rows,
+
 		Matrix.Invariants.len().saturating_sub(Failed),
+
 		Matrix.Invariants.len()
 	)
 }
@@ -807,19 +876,24 @@ pub fn Summary(Matrix:&Matrix) -> String {
 /// surface matrix (one row per generated profile and one per variant group).
 /// Pure text: emission is owned by the FeatureCore derivation when wired.
 pub fn Render_Rust(Matrix:&Matrix) -> String {
+
 	let mut Out = String::from(
 		"// Profile-parameterized Surface policy matrix (FeatureCore::ProfileSurfaces).\n\n",
 	);
 
 	let _ = writeln!(
 		Out,
+
 		"/// Number of generated profiles in the matrix.\npub const PROFILE_COUNT:usize = {}usize;\n",
+
 		Matrix.Profiles.len()
 	);
 
 	let _ = writeln!(
 		Out,
+
 		"/// Number of variant/shell/workbench/preset groups.\npub const VARIANT_COUNT:usize = {}usize;\n",
+
 		Matrix.Variants.len()
 	);
 
@@ -837,28 +911,51 @@ pub fn Render_Rust(Matrix:&Matrix) -> String {
 
 		let _ = writeln!(
 			Out,
+
 			"\tProfileSurfaceRow {{ Profile: {:?}, Base: {:?}, Reactor: {}, Preset: {:?}, Shell: {:?}, Workbench: {:?}, ExtensionHost: {:?}, Transport: {:?}, Variant: {:?}, Flavor: {:?}, Capabilities: {:?}, SurfaceTotal: {}, OwnerResolved: {}, OwnerOverridden: {}, ProfileIndependent: {}, DisabledSurfaces: {}, LostSurfaces: {}, MissingOrStub: {}, EnabledFeatures: {}, ReachableFeatures: {}, ConformanceHooks: {}, Ok: {} }},",
+
 			Row.Profile,
+
 			Row.Base,
+
 			Row.Reactor,
+
 			Row.Preset,
+
 			Row.Shell,
+
 			Row.Workbench,
+
 			Row.ExtensionHost,
+
 			Row.Transport,
+
 			Row.Variant,
+
 			Row.Flavor,
+
 			Capabilities,
+
 			Row.SurfaceTotal,
+
 			Row.OwnerResolved,
+
 			Row.OwnerOverridden,
+
 			Row.ProfileIndependent,
+
 			Row.DisabledSurfaces,
+
 			Row.LostSurfaces,
+
 			Row.MissingOrStub,
+
 			Row.EnabledFeatures,
+
 			Row.ReachableFeatures,
+
 			Row.ConformanceHooks,
+
 			Row.Ok
 		);
 	}
@@ -872,12 +969,19 @@ pub fn Render_Rust(Matrix:&Matrix) -> String {
 	for Row in &Matrix.Variants {
 		let _ = writeln!(
 			Out,
+
 			"\tVariantSurfaceRow {{ Variant: {:?}, Shell: {:?}, Workbench: {:?}, Preset: {:?}, Profiles: {}, Ok: {} }},",
+
 			Row.Variant,
+
 			Row.Shell,
+
 			Row.Workbench,
+
 			Row.Preset,
+
 			Row.Profiles,
+
 			Row.Ok
 		);
 	}
@@ -890,6 +994,7 @@ pub fn Render_Rust(Matrix:&Matrix) -> String {
 /// Renders the compact TypeScript projection of the profile-parameterized
 /// surface matrix for consumers that read the profile coverage at runtime.
 pub fn Render_TS(Matrix:&Matrix) -> String {
+
 	let mut Out = String::from(
 		"// Profile-parameterized Surface policy matrix (FeatureCore::ProfileSurfaces).\n\n",
 	);
@@ -908,28 +1013,51 @@ pub fn Render_TS(Matrix:&Matrix) -> String {
 
 		let _ = writeln!(
 			Out,
+
 			"\t{{ Profile: {:?}, Base: {:?}, Reactor: {}, Preset: {:?}, Shell: {:?}, Workbench: {:?}, ExtensionHost: {:?}, Transport: {:?}, Variant: {:?}, Flavor: {:?}, Capabilities: {:?}, SurfaceTotal: {}, OwnerResolved: {}, OwnerOverridden: {}, ProfileIndependent: {}, DisabledSurfaces: {}, LostSurfaces: {}, MissingOrStub: {}, EnabledFeatures: {}, ReachableFeatures: {}, ConformanceHooks: {}, Ok: {} }},",
+
 			Row.Profile,
+
 			Row.Base,
+
 			Row.Reactor,
+
 			Row.Preset,
+
 			Row.Shell,
+
 			Row.Workbench,
+
 			Row.ExtensionHost,
+
 			Row.Transport,
+
 			Row.Variant,
+
 			Row.Flavor,
+
 			Capabilities,
+
 			Row.SurfaceTotal,
+
 			Row.OwnerResolved,
+
 			Row.OwnerOverridden,
+
 			Row.ProfileIndependent,
+
 			Row.DisabledSurfaces,
+
 			Row.LostSurfaces,
+
 			Row.MissingOrStub,
+
 			Row.EnabledFeatures,
+
 			Row.ReachableFeatures,
+
 			Row.ConformanceHooks,
+
 			Row.Ok
 		);
 	}
@@ -938,8 +1066,11 @@ pub fn Render_TS(Matrix:&Matrix) -> String {
 
 	let _ = writeln!(
 		Out,
+
 		"export const ProfileSurfaceCount = {};\nexport const VariantSurfaceCount = {};",
+
 		Matrix.Profiles.len(),
+
 		Matrix.Variants.len()
 	);
 
@@ -947,6 +1078,7 @@ pub fn Render_TS(Matrix:&Matrix) -> String {
 }
 
 fn Invariant(ID:&str, Passed:bool, Detail:String) -> InvariantRow {
+
 	InvariantRow { ID:ID.to_string(), Ok:Passed, Detail }
 }
 
@@ -955,10 +1087,13 @@ fn Invariant(ID:&str, Passed:bool, Detail:String) -> InvariantRow {
 mod Test;
 
 use std::collections::{BTreeMap, BTreeSet};
+
 use std::fmt::Write;
+
 use std::path::Path;
 
 use ::FeatureCore::Model::{CapabilityDef, CapabilityRow, FeatureSnapshot, InvariantRow};
+
 use ::FeatureCore::Registry;
 
 use super::ServicePlan;

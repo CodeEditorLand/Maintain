@@ -43,6 +43,7 @@
 
 /// Run the verification matrix gate against the tree.
 pub fn Check(Root:&Path) -> Result<(), String> {
+
 	let Matrix = Evaluate::Derive(crate::VerificationMatrix::Rows(), Registry::Gaps());
 
 	let mut Errors:Vec<String> = Matrix
@@ -51,8 +52,11 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 		.map(|Finding| {
 			format!(
 				"{}: row `{}`: {}",
+
 				Finding.Kind.Label(),
+
 				Finding.Row,
+
 				Finding.Detail
 			)
 		})
@@ -78,6 +82,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 }
 
 fn Validate_Row(Root:&Path, Row:&Row, Errors:&mut Vec<String>) {
+
 	for Gate in Row.Structural_Gates {
 		Validate_Gate(Gate, Errors);
 	}
@@ -104,14 +109,17 @@ fn Validate_Row(Root:&Path, Row:&Row, Errors:&mut Vec<String>) {
 }
 
 fn Validate_Gate(Gate:&Gate_Reference, Errors:&mut Vec<String>) {
+
 	match Gate.Kind {
 		Gate_Kind::Validator => {
 			if !crate::Registry::Validators()
 				.iter()
 				.any(|Each| Each.Name == Gate.Name)
+
 			{
 				Errors.push(format!(
 					"validator `{}` referenced by the matrix is not registered",
+
 					Gate.Name
 				));
 			}
@@ -121,6 +129,7 @@ fn Validate_Gate(Gate:&Gate_Reference, Errors:&mut Vec<String>) {
 			let Registered = crate::Registry::Derivation_Gates()
 				.iter()
 				.any(|Each| Each.Name == Gate.Name)
+
 				|| crate::Gate::Checks::Find(Gate.Name).is_some();
 
 			if !Registered {
@@ -141,11 +150,13 @@ fn Validate_Unit_Test(
 
 	Errors:&mut Vec<String>,
 ) {
+
 	match Hosted::Scan::File::Text(&Root.join(Test.Path)) {
 		Ok(Text) => {
 			if !Text.contains(&format!("fn {}(", Test.Name)) {
 				Errors.push(format!(
 					"unit test anchor `{}#{}` is not present in the file",
+
 					Test.Path, Test.Name
 				));
 			}
@@ -164,11 +175,13 @@ fn Validate_Vitest_Test(
 
 	Errors:&mut Vec<String>,
 ) {
+
 	match Hosted::Scan::File::Text(&Root.join(Test.Path)) {
 		Ok(Text) => {
 			if !Text.contains(Test.Name) {
 				Errors.push(format!(
 					"vitest test anchor `{}#{}` is not present in the file",
+
 					Test.Path, Test.Name
 				));
 			}
@@ -187,6 +200,7 @@ fn Validate_Evidence(
 
 	Errors:&mut Vec<String>,
 ) {
+
 	if Evidence.Schema.is_empty() {
 		Errors
 			.push(format!("evidence `{}` has an empty schema", Evidence.Path));
@@ -226,6 +240,7 @@ fn Validate_Probe(
 
 	Errors:&mut Vec<String>,
 ) {
+
 	let Definition = ::Scenario::Builtin::Find(Probe.Scenario);
 
 	match &Definition {
@@ -233,6 +248,7 @@ fn Validate_Probe(
 			if Value.Steps.is_empty() {
 				Errors.push(format!(
 					"probe scenario `{}` on row `{}` has no steps",
+
 					Probe.Scenario, Row_ID
 				));
 			}
@@ -241,6 +257,7 @@ fn Validate_Probe(
 		None => {
 			Errors.push(format!(
 				"probe scenario `{}` on row `{}` is not a built-in scenario",
+
 				Probe.Scenario, Row_ID
 			));
 		},
@@ -252,6 +269,7 @@ fn Validate_Probe(
 				if !Text.contains(Probe.Token) {
 					Errors.push(format!(
 						"probe scenario `{}` on row `{}` does not contain token `{}`",
+
 						Probe.Scenario, Row_ID, Probe.Token
 					));
 				}
@@ -260,6 +278,7 @@ fn Validate_Probe(
 			None => {
 				Errors.push(format!(
 					"probe scenario `{}` on row `{}` has no embedded TOML text",
+
 					Probe.Scenario, Row_ID
 				));
 			},
@@ -273,6 +292,7 @@ fn Validate_Probe(
 	if Probe.Negative_Controls.is_empty() {
 		Errors.push(format!(
 			"probe `{}` on row `{}` has no negative control",
+
 			Probe.Scenario, Row_ID
 		));
 	}
@@ -291,6 +311,7 @@ fn Validate_Control(
 
 	Errors:&mut Vec<String>,
 ) {
+
 	match Control.Kind {
 		Control_Kind::Scenario => {
 			match ::Scenario::Builtin::Find(Control.Reference) {
@@ -299,9 +320,11 @@ fn Validate_Control(
 						.Steps
 						.iter()
 						.any(|Step| Step.Expect.as_deref() == Some("fail"))
+
 					{
 						Errors.push(format!(
 							"negative-control scenario `{}` on row `{}` has no Expect=fail step",
+
 							Control.Reference, Row_ID
 						));
 					}
@@ -310,6 +333,7 @@ fn Validate_Control(
 				None => {
 					Errors.push(format!(
 						"negative-control scenario `{}` on row `{}` is not a built-in scenario",
+
 						Control.Reference, Row_ID
 					));
 				},
@@ -337,9 +361,11 @@ fn Validate_Test_Reference(
 
 	Unit:bool,
 ) {
+
 	let Some((Path, Name)) = Control.Reference.split_once('#') else {
 		Errors.push(format!(
 			"negative-control anchor `{}` on row `{}` is not `<path>#<name>`",
+
 			Control.Reference, Row_ID
 		));
 
@@ -356,6 +382,7 @@ fn Validate_Test_Reference(
 }
 
 pub(super) fn Validate_Validator_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
+
 	let Mapped:BBTreeSet<&str> = Matrix
 		.Rows
 		.iter()
@@ -368,6 +395,7 @@ pub(super) fn Validate_Validator_Coverage(Matrix:&Matrix, Errors:&mut Vec<String
 		if !Mapped.contains(Validator.Name) {
 			Errors.push(format!(
 				"registered validator `{}` is not mapped by any verification matrix row",
+
 				Validator.Name
 			));
 		}
@@ -375,6 +403,7 @@ pub(super) fn Validate_Validator_Coverage(Matrix:&Matrix, Errors:&mut Vec<String
 }
 
 pub(super) fn Validate_Derivation_Gate_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
+
 	let Mapped:BBTreeSet<&str> = Matrix
 		.Rows
 		.iter()
@@ -387,6 +416,7 @@ pub(super) fn Validate_Derivation_Gate_Coverage(Matrix:&Matrix, Errors:&mut Vec<
 		if !Mapped.contains(Gate.Name) {
 			Errors.push(format!(
 				"registered derivation gate `{}` is not mapped by any verification matrix row",
+
 				Gate.Name
 			));
 		}
@@ -394,6 +424,7 @@ pub(super) fn Validate_Derivation_Gate_Coverage(Matrix:&Matrix, Errors:&mut Vec<
 }
 
 fn Validate_Scenario_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
+
 	let Probed:BBTreeSet<&str> = Matrix
 		.Rows
 		.iter()
@@ -429,6 +460,7 @@ fn Validate_Scenario_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
 }
 
 fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
+
 	let Owners:Vec<&str> =
 		::GeneratorRegistry::Owners().iter().map(|Each| Each.Name).collect();
 
@@ -464,16 +496,22 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		if Validator.Inputs.is_empty() {
 			Errors.push(format!(
 				"validator `{}` declares no inputs",
+
 				Validator.Name
 			));
 		}
 
 		Validate_Declared_Inputs(
 			"validator",
+
 			Validator.Name,
+
 			Validator.Inputs,
+
 			&Owners,
+
 			&Selectors,
+
 			Errors,
 		);
 	}
@@ -482,16 +520,22 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		if Gate.Inputs.is_empty() {
 			Errors.push(format!(
 				"derivation gate `{}` declares no inputs",
+
 				Gate.Name
 			));
 		}
 
 		Validate_Declared_Inputs(
 			"derivation gate",
+
 			Gate.Name,
+
 			Gate.Inputs,
+
 			&Owners,
+
 			&Selectors,
+
 			Errors,
 		);
 	}
@@ -502,7 +546,9 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		for Gate in Row.Structural_Gates {
 			if Gate.Kind == Gate_Kind::Gate
 				&& !Validators.contains(&Gate.Name)
+
 				&& !Derivation_Gates.contains(&Gate.Name)
+
 			{
 				Named.insert(Gate.Name);
 			}
@@ -511,8 +557,11 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 
 	for Row in ::GeneratorRegistry::Generators() {
 		if !Row.Gate.is_empty()
+
 			&& !Validators.contains(&Row.Gate)
+
 			&& !Derivation_Gates.contains(&Row.Gate)
+
 		{
 			Named.insert(Row.Gate);
 		}
@@ -522,8 +571,11 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		let Gate = Row.Ledger.Gate;
 
 		if !Gate.is_empty()
+
 			&& !Validators.contains(&Gate)
+
 			&& !Derivation_Gates.contains(&Gate)
+
 		{
 			Named.insert(Gate);
 		}
@@ -533,8 +585,11 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		let Gate = Row.Ledger.Gate;
 
 		if !Gate.is_empty()
+
 			&& !Validators.contains(&Gate)
+
 			&& !Derivation_Gates.contains(&Gate)
+
 		{
 			Named.insert(Gate);
 		}
@@ -546,6 +601,7 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		if Gate.Name.is_empty() || !Declared.insert(Gate.Name) {
 			Errors.push(format!(
 				"named gate input declaration `{}` is empty or repeated",
+
 				Gate.Name
 			));
 		}
@@ -557,10 +613,15 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 
 		Validate_Declared_Inputs(
 			"named gate",
+
 			Gate.Name,
+
 			Gate.Inputs,
+
 			&Owners,
+
 			&Selectors,
+
 			Errors,
 		);
 	}
@@ -581,10 +642,15 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 
 		Validate_Declared_Inputs(
 			"named gate",
+
 			Name,
+
 			Inputs,
+
 			&Owners,
+
 			&Selectors,
+
 			Errors,
 		);
 	}
@@ -611,6 +677,7 @@ fn Validate_Declared_Inputs(
 
 	Errors:&mut Vec<String>,
 ) {
+
 	for Input in Inputs {
 		if Input.Value.trim().is_empty() {
 			Errors
@@ -622,8 +689,11 @@ fn Validate_Declared_Inputs(
 		match Input.Kind {
 			Input_Kind::File => {
 				if Input.Value.contains(' ')
+
 					|| Input.Value.contains("::")
+
 					|| Input.Value.contains('#')
+
 				{
 					Errors.push(format!(
 						"{Label} `{Name}` declared file input `{}` is not a path, directory or glob",
@@ -637,6 +707,7 @@ fn Validate_Declared_Inputs(
 				if !Owners.iter().any(|Each| *Each == Input.Value) {
 					Errors.push(format!(
 						"{Label} `{Name}` declared owner input `{}` is not a registered owner",
+
 						Input.Value
 					));
 				}
@@ -656,4 +727,5 @@ fn Validate_Declared_Inputs(
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use ::GeneratorRegistry::{Input_Declaration, Input_Kind};

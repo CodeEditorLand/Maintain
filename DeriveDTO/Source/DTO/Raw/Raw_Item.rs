@@ -12,6 +12,7 @@
 /// One parsed item before type resolution.
 #[derive(Debug, Clone)]
 pub struct RawRaw_Item {
+
 	pub Family:String,
 
 	pub Key:String,
@@ -34,6 +35,7 @@ pub struct RawRaw_Item {
 
 /// Validates one RawRaw_Item row: Key is required.
 pub fn Validate_RawRaw_Item(Body:&RawRaw_Item) -> Result<(), String> {
+
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("DeriveDTORawRaw_Item: Key is required"));
 	}
@@ -44,15 +46,21 @@ pub fn Validate_RawRaw_Item(Body:&RawRaw_Item) -> Result<(), String> {
 // Canonical DeriveDTORawRaw_Item Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RawRaw_ItemKind,
+
 	"DeriveDTORawRaw_Item",
+
 	RawRaw_Item,
+
 	Columns = ["Family", "Key", "Module", "Name", "Kind", "Fields", "Variants", "Transparent", "Tagged"],
+
 	Validate = Validate_RawRaw_Item
 );
+
 /// Canonical Container row for one RawRaw_Item.
 pub type RawRaw_ItemContainer = Carrier::Row<RawRaw_ItemKind>;
 
 impl RawRaw_Item {
+
 	/// Wraps this RawRaw_Item row as one canonical Container row.
 	pub fn As_Container(&self) -> RawRaw_ItemContainer {
 		RawRaw_ItemContainer::From_Body(format!("DeriveDTORawRaw_Item:{}", self.Key), self.clone())

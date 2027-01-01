@@ -5,6 +5,7 @@
 /// row.
 #[test]
 fn Handler_Pinned_TextfileRead() {
+
 	let Relative = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Model/Textfile/TextfileRead.rs";
 
 	let Text = crate::Support::Land::Fn(Relative);
@@ -23,17 +24,22 @@ fn Handler_Pinned_TextfileRead() {
 	assert!(
 		HandlerExtract::Read::Join::Fn(
 			&Text,
+
 			Relative,
+
 			&HandlerExtract::Record::WireTable::Derived(
 				&crate::Support::Land::Fn(
 					"Substrate/Store/Source/Foundation/Vocabulary.rs"
 				),
+
 				&crate::Support::Land::Fn(
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs"
 				),
+
 				&crate::Support::Land::Fn(
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 				),
+
 				&std::path::PathBuf::from("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers")
 			)
 			.expect("the dispatcher pins derive")
@@ -45,6 +51,7 @@ fn Handler_Pinned_TextfileRead() {
 				&& Each.FunctionName == "Fn"
 				&& Each.WireName == "textFile:read"
 		}),
+
 		"the vocabulary wire replaces the path-derived wire"
 	);
 
@@ -56,6 +63,7 @@ fn Handler_Pinned_TextfileRead() {
 		HandlerExtract::Read::Fn::Fn(&Text, Outside)
 			.expect("the source parses")
 			.is_empty(),
+
 		"the same source outside the handler tree yields no ARRT row"
 	);
 }

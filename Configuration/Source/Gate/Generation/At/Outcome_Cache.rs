@@ -47,6 +47,7 @@ pub const Recheck_Environment:&str = "LAND_GATE_OUTCOME_RECHECK";
 
 /// Whether an explicit full/release recheck was requested.
 pub fn Force_Recheck() -> bool {
+
 	Hosted::Environment::Read::Boolean(Recheck_Environment, false)
 }
 
@@ -69,6 +70,7 @@ pub fn Identity(
 
 	Configuration:&[(&str, &str)],
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
+
 	let Slot = Slot(Check, Name);
 
 	let Config = crate::Validate::Incremental::Configuration_Digest(
@@ -109,6 +111,7 @@ pub fn Probe(
 
 	Configuration:&[(&str, &str)],
 ) -> Result<Hosted::Stage::Cache::Probe, String> {
+
 	if Force_Recheck() {
 		return Ok(Hosted::Stage::Cache::Probe::Miss {
 			Cache:Hosted::Stage::Cache_Status::Uncached,
@@ -164,6 +167,7 @@ pub fn Record(
 
 	Configuration:&[(&str, &str)],
 ) -> bool {
+
 	if crate::Validate::Incremental::Bypass_Active() {
 		return false;
 	}
@@ -207,6 +211,7 @@ pub fn Invalidate(
 
 	Configuration:&[(&str, &str)],
 ) -> bool {
+
 	let Ok(Identity) = Identity(
 		LandRoot,
 
@@ -231,6 +236,7 @@ pub fn Invalidate(
 
 	matches!(
 		Hosted::Stage::Cache::Manager_Of(LandRoot).Evict(&Key),
+
 		Hosted::Cache::Manager::Evict::Removed
 			| Hosted::Cache::Manager::Evict::Absent
 	)
@@ -238,6 +244,7 @@ pub fn Invalidate(
 
 /// Canonical digest of the virtual pass outcome row for telemetry/tests.
 pub fn Output_Digest(Check:&str, Name:&str) -> Option<String> {
+
 	let Slot = Slot(Check, Name);
 
 	Some(Hosted::Stage::Cache::Digest_Outputs(&[

@@ -11,6 +11,7 @@
 //!   module owns the shared contract.
 
 impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Vec<Relay::ProjectRelay>> for RelayRelayExtractor<'_> {
+
 	fn Fn(
 		&self,
 

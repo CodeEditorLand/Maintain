@@ -29,6 +29,7 @@ use serde::{Deserialize, Serialize};
 /// Closed coverage class of one `(feature, profile)` cell.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum CoverageClass {
+
 	/// Stock upstream behavior owned 1:1 by the pinned VS Code tree.
 	Stock,
 
@@ -43,6 +44,7 @@ pub enum CoverageClass {
 }
 
 impl CoverageClass {
+
 	/// Canonical class label (`Stock`, `NativeGlue`, `Disabled`, `Gap`).
 	pub fn Key(&self) -> &'static str { self.As_Str() }
 
@@ -90,12 +92,14 @@ impl CoverageClass {
 
 /// Key of one `(Variant, Shell, Workbench, Preset)` variant group.
 pub fn Group_Key(Variant:&str, Shell:&str, Workbench:&str, Preset:&str) -> String {
+
 	format!("{Variant}|{Shell}|{Workbench}|{Preset}")
 }
 
 /// One feature taxonomy row (the Container body of `FeatureArea`).
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct FeatureRow {
+
 	/// Upstream feature area id (`workbench:chat`, `extension:git`, ...).
 	pub FeatureID:String,
 
@@ -127,6 +131,7 @@ pub struct FeatureRow {
 /// One per-profile coverage cell (the Container body of `FeatureCoverage`).
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CoverageCellRow {
+
 	/// Feature area id of this cell.
 	pub FeatureID:String,
 
@@ -161,6 +166,7 @@ pub struct CoverageCellRow {
 /// One variant group of generated profiles.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct VariantGroupRow {
+
 	/// Group key `Variant|Shell|Workbench|Preset`.
 	pub Group:String,
 
@@ -179,6 +185,7 @@ pub struct VariantGroupRow {
 /// One structural invariant that must hold.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct InvariantRow {
+
 	pub ID:String,
 
 	pub Ok:bool,
@@ -189,6 +196,7 @@ pub struct InvariantRow {
 /// One non-fatal gap or follow-up the view reports.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct GapRow {
+
 	pub ID:String,
 
 	pub Detail:String,
@@ -197,6 +205,7 @@ pub struct GapRow {
 /// Summary counts of the view.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CountsRow {
+
 	pub Features:usize,
 
 	pub WorkbenchAreas:usize,
@@ -225,6 +234,7 @@ pub struct CountsRow {
 /// The complete feature taxonomy and per-profile coverage view.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Matrix {
+
 	pub Schema:String,
 
 	pub Version:String,
@@ -247,11 +257,13 @@ pub struct Matrix {
 }
 
 impl Matrix {
+
 	/// Whether every structural invariant holds.
 	pub fn Ok(&self) -> bool { self.Invariants.iter().all(|Each| Each.Ok) }
 }
 
 fn Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+
 	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
@@ -260,6 +272,7 @@ fn Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
 }
 
 fn List(Name:&str, Values:&[String]) -> Store::Derived::Column::DerivedColumn {
+
 	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
@@ -278,6 +291,7 @@ fn Row(
 
 	Digest:&str,
 ) -> Store::Derived::Row::DerivedRowType {
+
 	Store::Derived::Row::DerivedRowType {
 		Kind,
 
@@ -293,9 +307,12 @@ fn Row(
 
 /// Project the view into the `FeatureArea` and `FeatureCoverage` derived rows.
 pub fn Rows(Matrix:&Matrix) -> Vec<Store::Derived::Row::DerivedRowType> {
+
 	let Provenance = format!(
 		"{}@{}",
+
 		crate::Contract::DomainID,
+
 		crate::Contract::Version
 	);
 

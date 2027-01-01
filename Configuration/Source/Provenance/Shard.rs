@@ -81,6 +81,7 @@ pub const Owner_File:&str =
 /// One verified shard result with its Merkle root and cache outcome.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Shard_Result {
+
 	/// Canonical `Store::Shard` name.
 	pub Shard:String,
 
@@ -114,6 +115,7 @@ pub struct Shard_Result {
 }
 
 impl Shard_Result {
+
 	/// Serialize one shard result for reports and metrics.
 	pub fn To_JSON(&self) -> serde_json::Value {
 		serde_json::json!({
@@ -142,12 +144,14 @@ impl Shard_Result {
 }
 
 fn Store_File(Root:&Path) -> PathBuf {
+
 	Root.join(Common::Profile::Layout::Build::StoreFile::Const)
 }
 
 /// Every shard's Merkle root in `Store::Shard::All` order; empty when the
 /// store file is absent.
 pub fn Roots(Root:&Path) -> Result<Vec<(String, String)>, String> {
+
 	let Store = Store_File(Root);
 
 	if !Store.is_file() {
@@ -160,6 +164,7 @@ pub fn Roots(Root:&Path) -> Result<Vec<(String, String)>, String> {
 /// Whole-store shard Merkle root over the sorted `shard\troot` rows; empty
 /// when the store file is absent.
 pub fn Root_All(Root:&Path) -> Result<String, String> {
+
 	let Roots = Roots(Root)?;
 
 	if Roots.is_empty() {
@@ -174,6 +179,7 @@ pub fn Root_All(Root:&Path) -> Result<String, String> {
 pub fn Snapshot(
 	Root:&Path,
 ) -> Result<(Vec<(String, String)>, String), String> {
+
 	let Roots = Roots(Root)?;
 
 	if Roots.is_empty() {
@@ -188,6 +194,7 @@ pub fn Snapshot(
 /// Report projection of the current per-shard Merkle roots; an unreadable
 /// store adds an additive `error` key with empty roots.
 pub fn Roots_JSON(Root:&Path) -> serde_json::Value {
+
 	match Snapshot(Root) {
 		Ok((Roots, Root_All)) => serde_json::json!({
 			"root_all": Root_All,
@@ -210,6 +217,7 @@ pub fn Roots_JSON(Root:&Path) -> serde_json::Value {
 /// Report projection of one per-shard verification run; verifies and records
 /// pass outcomes through the shared ledger like `Verify`.
 pub fn Verify_JSON(Root:&Path, Cached:bool) -> serde_json::Value {
+
 	match Verify(Root, Cached) {
 		Ok(Results) => {
 			let Roots:Vec<(String, String)> = Results
@@ -246,6 +254,7 @@ pub fn Verify_JSON(Root:&Path, Cached:bool) -> serde_json::Value {
 /// certificate outcome cache collector row. An unreadable store adds an
 /// additive `error` key while still projecting the ledger and collector rows.
 pub fn Report_JSON(Root:&Path) -> serde_json::Value {
+
 	let (Roots, Root_All, Error) = match Snapshot(Root) {
 		Ok((Roots, Root_All)) => (Roots, Root_All, None),
 
@@ -289,6 +298,7 @@ pub fn Report_JSON(Root:&Path) -> serde_json::Value {
 /// Canonical active shard names (`Store::Shard::All` order) for the shared
 /// per-shard outcome GC; reuses the closed shard taxonomy, never a second list.
 pub fn Active_Names() -> Vec<String> {
+
 	Store::Shard::All::Fn()
 		.into_iter()
 		.map(|Each| Each.Name().to_string())
@@ -299,13 +309,17 @@ pub fn Active_Names() -> Vec<String> {
 /// empty active manifest is treated as unknown and never reports a row
 /// removed.
 pub fn Removed(Name:&str, Active:&[String]) -> bool {
+
 	!Name.is_empty()
+
 		&& !Active.is_empty()
+
 		&& !Active.iter().any(|Each| Each == Name)
 }
 
 /// Knowledge shards one certificate digest row path references.
 pub fn Section_Shards(Path:&str) -> Vec<String> {
+
 	crate::Validate::Shard::Of_Section(Path)
 }
 
@@ -313,8 +327,10 @@ pub fn Section_Shards(Path:&str) -> Vec<String> {
 /// in `Store::Shard::All` order.
 pub fn Certificate_Shard_Roots(
 	Roots:&[(String, String)],
+
 	Certificate:&Hosted::Derivation::Certificate,
 ) -> Vec<(String, String)> {
+
 	let mut Wanted:BBTreeSet<String> = BBTreeSet::new();
 
 	for Row in Certificate.Inputs.iter().chain(Certificate.Outputs.iter()) {
@@ -338,8 +354,10 @@ pub fn Certificate_Shard_Roots(
 /// certificate; empty when the certificate references no store section.
 pub fn Certificate_Shard_Digest(
 	Roots:&[(String, String)],
+
 	Certificate:&Hosted::Derivation::Certificate,
 ) -> String {
+
 	let Selected = Certificate_Shard_Roots(Roots, Certificate);
 
 	Fold_Certificate_Shard_Digest(&Selected)
@@ -348,12 +366,14 @@ pub fn Certificate_Shard_Digest(
 /// Fold selected `(shard, root)` rows into the canonical certificate shard
 /// digest; empty for an empty selection.
 fn Fold_Certificate_Shard_Digest(Selected:&[(String, String)]) -> String {
+
 	if Selected.is_empty() {
 		return String::new();
 	}
 
 	let mut Parts:Vec<String> = vec![
 		String::from("land.provenance-certificate-shards/1"),
+
 		Schema.to_string(),
 	];
 
@@ -372,8 +392,10 @@ fn Fold_Certificate_Shard_Digest(Selected:&[(String, String)]) -> String {
 /// store file is absent.
 pub fn Certificate_Shard_Digest_For(
 	Root:&Path,
+
 	Certificate:&Hosted::Derivation::Certificate,
 ) -> String {
+
 	let mut Wanted:BBTreeSet<String> = BBTreeSet::new();
 
 	for Row in Certificate.Inputs.iter().chain(Certificate.Outputs.iter()) {
@@ -394,6 +416,7 @@ pub fn Certificate_Shard_Digest_For(
 
 	let Ok(_Scope) =
 		Store::Foundation::Family::Snapshot::Read_Scope::Enter(&Store)
+
 	else {
 		return String::new();
 	};
@@ -420,6 +443,7 @@ pub fn Certificate_Shard_Digest_For(
 /// Partition problems: every registered family must resolve to a declared
 /// shard; same wording and order as `Store::Shard::Verify::Fn`.
 pub fn Partition_Problems() -> Vec<Store::Shard::Verify::Mismatch> {
+
 	let mut Out:Vec<Store::Shard::Verify::Mismatch> = Vec::new();
 
 	for Descriptor in Store::Foundation::Family::All::Fn() {
@@ -442,6 +466,7 @@ pub fn Partition_Problems() -> Vec<Store::Shard::Verify::Mismatch> {
 pub fn Problems(
 	Results:&[Shard_Result],
 ) -> Vec<Store::Shard::Verify::Mismatch> {
+
 	let mut Out = Partition_Problems();
 
 	for Each in Results {
@@ -456,8 +481,10 @@ pub fn Problems(
 /// with `Cached == false`.
 pub fn All_Problems(
 	Root:&Path,
+
 	Cached:bool,
 ) -> Result<Vec<Store::Shard::Verify::Mismatch>, String> {
+
 	let Results = Verify(Root, Cached)?;
 
 	Ok(Problems(&Results))
@@ -467,8 +494,10 @@ pub fn All_Problems(
 /// ledger; unchanged shards replay their prior pass, changed shards recompute.
 pub fn Verify(
 	Root:&Path,
+
 	Cached:bool,
 ) -> Result<Vec<Shard_Result>, String> {
+
 	let Store = Store_File(Root);
 
 	if !Store.is_file() {
@@ -489,7 +518,9 @@ pub fn Verify(
 
 		let Digest = Store::Foundation::Family::Set_Digest::Fn(
 			&Members,
+
 			|Each| Each.0.as_str(),
+
 			|Each| Each.1.as_str(),
 		);
 
@@ -506,41 +537,60 @@ pub fn Verify(
 
 		let Input = Hosted::Stage::Digest_Parts(&[
 			"land.provenance-shard-input/1",
+
 			Schema,
+
 			Name.as_str(),
+
 			Shard_Root.as_str(),
+
 			Digest.as_str(),
+
 			Manifest_Digest.as_str(),
+
 			Member_Text.as_str(),
 		]);
 
 		let Owner = Hosted::Stage::Digest_Parts(&[
 			"land.provenance-shard-owner/1",
+
 			Store::Shard::Seal::Schema,
+
 			Common::Profile::Layout::Build::StoreFile::Const,
 		]);
 
 		let Generator = Hosted::Stage::Digest_Parts(&[
 			"land.provenance-shard-generator/1",
+
 			Schema,
+
 			Store::Shard::Seal::Schema,
+
 			Hosted::Certificate::Digest_Algorithm,
 		]);
 
 		let Configuration =
 			crate::Validate::Incremental::Configuration_Digest(
 				Stage,
+
 				&Name,
+
 				&[("check", "shard-verify")],
 			);
 
 		let Identity = crate::Validate::Incremental::Identity_From_Digests(
 			&crate::Validate::Incremental::Namespace_Of(Stage),
+
 			Stage,
+
 			&Name,
+
 			&Input,
+
 			&Owner,
+
 			&Generator,
+
 			&Configuration,
 		)
 		.ok();
@@ -550,10 +600,15 @@ pub fn Verify(
 
 			let Verdict = crate::Validate::Incremental::Run_Outcome(
 				Root,
+
 				Stage,
+
 				&Name,
+
 				Identity.as_ref(),
+
 				Cached,
+
 				|| {
 					let mut Local:Vec<Store::Shard::Verify::Mismatch> =
 						Vec::new();
@@ -588,6 +643,7 @@ pub fn Verify(
 
 									Reason:format!(
 										"manifest names shard `{}`",
+
 										Stored.Shard
 									),
 								});
@@ -601,6 +657,7 @@ pub fn Verify(
 
 									Reason:format!(
 										"sealed families={} actual={Member_Count}",
+
 										Stored.Families
 									),
 								});
@@ -614,6 +671,7 @@ pub fn Verify(
 
 									Reason:format!(
 										"sealed={} actual={Digest}",
+
 										Stored.Digest
 									),
 								});
@@ -655,8 +713,11 @@ pub fn Verify(
 
 		::Generator::Stage::Record(
 			&format!("Maintain.Provenance.Shard.{Name}"),
+
 			Owner_File,
+
 			Measured,
+
 			Detail,
 		);
 

@@ -43,6 +43,7 @@ pub fn Fn(
 
 	Label:&str,
 ) -> ErrorResultType<bool> {
+
 	if !Directory.is_dir() {
 		return Ok(false);
 	}
@@ -122,4 +123,5 @@ mod Test {
 use std::path::Path;
 
 use Store::Build::Generation::Effect;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

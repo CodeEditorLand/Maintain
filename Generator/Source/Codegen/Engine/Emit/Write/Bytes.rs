@@ -33,6 +33,7 @@ pub fn Fn(
 
 	Store:Option<&Path>,
 ) -> ErrorResultType<super::super::Struct::EngineEmit> {
+
 	let Effect = Effect::GenerationEffect::Write {
 		Path:At.display().to_string(),
 

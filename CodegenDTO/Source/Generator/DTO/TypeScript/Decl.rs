@@ -11,6 +11,7 @@
 
 /// Map one derived DTO item to its typed declaration rows.
 pub fn Fn(Item:&Item_Model) -> Vec<Type_Decl> {
+
 	match Item.Kind {
 		Item_Kind::Struct => {
 			match &Item.Inner {
@@ -49,6 +50,7 @@ pub fn Fn(Item:&Item_Model) -> Vec<Type_Decl> {
 
 							Alias:None,
 						}),
+
 						New_Type_Decl(Type_Decl_Body {
 							Name:Kind_Name.clone(),
 
@@ -84,6 +86,7 @@ pub fn Fn(Item:&Item_Model) -> Vec<Type_Decl> {
 
 							Alias:None,
 						}),
+
 						New_Type_Decl(Type_Decl_Body {
 							Name:Item.Name.clone(),
 
@@ -95,6 +98,7 @@ pub fn Fn(Item:&Item_Model) -> Vec<Type_Decl> {
 
 							Alias:Some(Type_Model::Generic(
 								String::from("Container"),
+
 								vec![Type_Model::Named(Kind_Name)],
 							)),
 						}),
@@ -105,6 +109,7 @@ pub fn Fn(Item:&Item_Model) -> Vec<Type_Decl> {
 
 		Item_Kind::Enum => {
 			if Item.Variants.iter().any(|Each| Each.Payload.is_some())
+
 				&& Item.Tagged
 			{
 				let Items:Vec<Type_Model> = Item
@@ -167,6 +172,7 @@ use Syntactic::TypeScript::Model::{
 	},
 	Type::TypeScriptModelEnum as Type_Model,
 };
+
 use ::DeriveDTO::DTO::Model::{
 	Item_Kind::ModelItem_Kind as Item_Kind,
 	Item_Model::ModelItem_Model as Item_Model,

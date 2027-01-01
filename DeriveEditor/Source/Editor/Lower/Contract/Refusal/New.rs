@@ -10,6 +10,7 @@
 //!   owns the shared contract.
 
 impl ContractRefusal {
+
 	/// Name one refusal.
 	pub fn New(Reason:impl Into<String>) -> Self {
 		Self { Reason:Reason.into() }

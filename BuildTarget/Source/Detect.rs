@@ -4,6 +4,7 @@
 /// one platform table (`Supported::Find` by the compile-time OS and
 /// architecture); an unknown pair is refused naming both halves.
 pub fn Fn() -> Result<String, String> {
+
 	let OS = std::env::consts::OS;
 
 	let Arch = std::env::consts::ARCH;

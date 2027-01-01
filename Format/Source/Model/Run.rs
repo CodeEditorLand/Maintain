@@ -54,6 +54,7 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> ErrorResultType<()> {
+
 	// Refresh the exclusion mirrors before the walk reads `.prettierignore`
 	// and the formatter programs read `rustfmt.toml`; on a dry run this only
 	// compares and writes nothing.
@@ -76,8 +77,11 @@ pub fn Fn(
 		false => {
 			let Outcomes = M!(Take_Ok(
 				crate::Model::Run::Native::Fn(&Report.Targets),
+
 				Outcomes,
+
 				Error,
+
 				{
 					Show::Fn(&Report, true);
 

@@ -29,11 +29,16 @@ pub fn Fn(
 
 	Request:super::Request::MirrorRequestRow<'_>,
 ) -> ErrorResultType<super::super::Artefact::SyncArtefact> {
+
 	let Pairs = super::Pairs::Fn(
 		LandRoot,
+
 		Request.Source,
+
 		Request.Macro,
+
 		Request.Kind,
+
 		Request.Aliases,
 	)?;
 

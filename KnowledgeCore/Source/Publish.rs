@@ -44,6 +44,7 @@ pub fn Fn(
 
 	Round: u64,
 ) -> Result<Record::Artefact::RecordArtefact, String> {
+
 	let Published =
 		Store::Runtime::Publish::Fn(Store, Element, Kind, At, Variant)?;
 
@@ -67,4 +68,5 @@ pub fn Fn(
 use std::path::Path;
 
 use Identity::Digest;
+
 use ::Knowledge::Record;

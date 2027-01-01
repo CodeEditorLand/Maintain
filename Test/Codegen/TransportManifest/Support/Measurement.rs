@@ -3,6 +3,7 @@
 /// Derive the canonical SurfaceDescriptor rows for the current model and count
 /// them through the shared Surface measurement owner; no hand count table.
 pub(crate) fn Fn() -> Common::Surface::Measurement::Struct {
+
 	let Model = crate::Support::Model::Fn();
 
 	let Root = crate::Support::Root::Fn();

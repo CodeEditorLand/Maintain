@@ -8,6 +8,7 @@ pub(in crate::Exchange) fn Fn(
 
 	Offer:&Offer,
 ) -> Reconciled {
+
 	Reconciled {
 		ArtifactHash:Observation.ArtifactHash.clone(),
 

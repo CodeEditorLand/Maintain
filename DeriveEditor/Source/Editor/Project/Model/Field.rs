@@ -12,6 +12,7 @@
 /// One owned field.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct ModelField {
+
 	/// The field name, in upstream spelling.
 	pub Name:String,
 
@@ -32,6 +33,7 @@ pub struct ModelField {
 
 /// Validates one ModelField row: Name is required.
 pub fn Validate_ModelField(Body:&ModelField) -> Result<(), String> {
+
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("DeriveEditorModelField: Name is required"));
 	}
@@ -42,15 +44,21 @@ pub fn Validate_ModelField(Body:&ModelField) -> Result<(), String> {
 // Canonical DeriveEditorModelField Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelFieldKind,
+
 	"DeriveEditorModelField",
+
 	ModelField,
+
 	Columns = ["Name", "Type", "Inherited"],
+
 	Validate = Validate_ModelField
 );
+
 /// Canonical Container row for one ModelField.
 pub type ModelFieldContainer = Carrier::Row<ModelFieldKind>;
 
 impl ModelField {
+
 	/// Wraps this ModelField row as one canonical Container row.
 	pub fn As_Container(&self) -> ModelFieldContainer {
 		ModelFieldContainer::From_Body(format!("DeriveEditorModelField:{}", self.Name), self.clone())

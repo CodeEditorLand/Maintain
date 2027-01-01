@@ -11,5 +11,6 @@
 
 /// The source text one span covers.
 pub fn Fn(Text:&str, Span:Syntactic::TypeScript::Oxc::Span) -> String {
+
 	Text[Span.start as usize..Span.end as usize].to_string()
 }

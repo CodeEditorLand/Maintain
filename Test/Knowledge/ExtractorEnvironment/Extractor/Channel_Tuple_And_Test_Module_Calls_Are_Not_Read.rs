@@ -7,21 +7,34 @@
 #[test]
 #[ignore = "DeriveChannel::Channel::Extract Limits: tuple expressions and nested modules are not walked"]
 fn Channel_Tuple_And_Test_Module_Calls_Are_Not_Read() {
+
 	let Calls = ChannelExtract::Call::Fn(
 		concat!(
 			"fn Open() {\n",
+
 			"	let _ = SkyEvent::Enum::DocumentsOpen.AsStr();\n",
+
 			"}\n",
+
 			"fn AlreadyOpenEvent() -> (&'static str, Value) {\n",
+
 			"	(\"x\", SkyEvent::Enum::WindowShowTextDocument.AsStr())\n",
+
 			"}\n",
+
 			"#[cfg(test)]\n",
+
 			"mod Test {\n",
+
 			"	fn Run() {\n",
+
 			"		let _ = SkyEvent::Enum::WindowShowTextDocument.AsStr();\n",
+
 			"	}\n",
+
 			"}\n",
 		),
+
 		"Fixture.rs",
 	)
 	.expect("the fixture parses");
@@ -30,6 +43,7 @@ fn Channel_Tuple_And_Test_Module_Calls_Are_Not_Read() {
 		Calls.iter().any(|Each| {
 			Each.Function == "Open" && Each.Variant == "DocumentsOpen"
 		}),
+
 		"the direct call is read"
 	);
 
@@ -38,6 +52,7 @@ fn Channel_Tuple_And_Test_Module_Calls_Are_Not_Read() {
 			Each.Function == "AlreadyOpenEvent"
 				&& Each.Variant == "WindowShowTextDocument"
 		}),
+
 		"the tuple-returning helper's call would be read once tuple \
 		 expressions are walked"
 	);
@@ -46,6 +61,7 @@ fn Channel_Tuple_And_Test_Module_Calls_Are_Not_Read() {
 		Calls.iter().any(|Each| {
 			Each.Function == "Run" && Each.Variant == "WindowShowTextDocument"
 		}),
+
 		"the nested test module's call would be read once modules are walked"
 	);
 }

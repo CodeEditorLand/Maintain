@@ -12,6 +12,7 @@
 
 /// Record an `Ignore` decision for a mined motif and claim it.
 pub fn Fn(Motif:String, Why:String, Store:Option<String>) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -33,4 +34,5 @@ pub fn Fn(Motif:String, Why:String, Store:Option<String>) -> ErrorResultType<()>
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

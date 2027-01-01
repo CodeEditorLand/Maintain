@@ -20,6 +20,7 @@
 /// The environment variables the build knows, by layer.
 #[derive(Debug, Deserialize, Clone)]
 pub struct EnvironmentInventory {
+
 	/// The build flag variables.
 	#[serde(rename = "build_flags")]
 	pub BuildFlags:Option<BBTreeMap<String, super::Info::EnvironmentInfo>>,
@@ -69,14 +70,19 @@ pub struct EnvironmentInventory {
 // Canonical ConfigurationCoreEnvironmentInventory Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	EnvironmentInventoryKind,
+
 	"ConfigurationCoreEnvironmentInventory",
+
 	EnvironmentInventory,
+
 	Columns = ["BuildFlags", "BuildConfig", "Node", "Rust", "Mountain", "Tauri", "Apple", "Android", "CI", "API", "Other"]
 );
+
 /// Canonical Container row for one EnvironmentInventory.
 pub type EnvironmentInventoryContainer = Carrier::Row<EnvironmentInventoryKind>;
 
 impl EnvironmentInventory {
+
 	/// Wraps this EnvironmentInventory row as one canonical Container row.
 	pub fn As_Container(&self) -> EnvironmentInventoryContainer {
 		EnvironmentInventoryContainer::From_Body(String::from("ConfigurationCoreEnvironmentInventory"), self.clone())
@@ -84,4 +90,5 @@ impl EnvironmentInventory {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::Deserialize;

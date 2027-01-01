@@ -4,6 +4,7 @@
 /// on a second run.
 #[test]
 fn Triage_Ignores_Every_Unclaimed_Motif() {
+
 	let Fixture = Fixture::New("triage");
 
 	let Store = Fixture.Store();
@@ -20,6 +21,7 @@ fn Triage_Ignores_Every_Unclaimed_Motif() {
 		M!(Store::Knowledge::Mined::Read(&Store) |> Default)
 			.iter()
 			.all(|Each| Each.Claimed),
+
 		"every motif is claimed"
 	);
 

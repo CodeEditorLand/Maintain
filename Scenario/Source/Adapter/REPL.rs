@@ -30,6 +30,7 @@
 /// One parsed DebugREPL reply.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Reply {
+
 	/// Whether the reply was `ok` or a bare line.
 	pub OK:bool,
 
@@ -57,6 +58,7 @@ pub struct Reply {
 
 /// One buffered line client over the DebugREPL TCP port.
 pub struct Client {
+
 	Host:String,
 
 	Port:u16,
@@ -67,6 +69,7 @@ pub struct Client {
 }
 
 impl Client {
+
 	/// Creates a client for `Host:Port`.
 	pub fn New(Host:&str, Port:u16) -> Self {
 		Self { Host:Host.to_string(), Port, Stream:None, Buffer:Vec::new() }
@@ -154,6 +157,7 @@ impl Client {
 		loop {
 			if let Some(Position) =
 				self.Buffer.iter().position(|Value| *Value == b'\n')
+
 			{
 				let Raw:Vec<u8> = self.Buffer.drain(..=Position).collect();
 
@@ -174,14 +178,17 @@ impl Client {
 				Ok(Count) => self.Buffer.extend_from_slice(&Chunk[..Count]),
 
 				Err(Error)
+
 					if matches!(
 						Error.kind(),
+
 						std::io::ErrorKind::WouldBlock
 							| std::io::ErrorKind::TimedOut
 					) =>
 				{
 					return Err(format!(
 						"DebugREPL reply timeout after {}ms",
+
 						Timeout.as_millis()
 					));
 				},
@@ -409,7 +416,9 @@ impl Client {
 
 		Err(format!(
 			"DebugREPL did not become ready on port {}: {}",
+
 			self.Port,
+
 			Last.unwrap_or_else(|| String::from("unknown"))
 		))
 	}
@@ -417,6 +426,7 @@ impl Client {
 
 /// Validates one Reply row: Raw is required.
 pub fn Validate_Reply(Body:&Reply) -> Result<(), String> {
+
 	if Body.Raw.trim().is_empty() {
 		return Err(String::from("ScenarioReply: Raw is required"));
 	}
@@ -427,15 +437,21 @@ pub fn Validate_Reply(Body:&Reply) -> Result<(), String> {
 // Canonical ScenarioReply Container kind (`Body = Reply`).
 Carrier::Define_Container_Kind!(
 	ReplyKind,
+
 	"ScenarioReply",
+
 	Reply,
+
 	Columns = ["OK", "Value", "Error", "Raw", "Elapsed_Milliseconds", "Serialized", "Via", "Note"],
+
 	Validate = Validate_Reply
 );
+
 /// Canonical Container row for one Reply.
 pub type ReplyContainer = Carrier::Row<ReplyKind>;
 
 impl Reply {
+
 	/// Wraps this Reply row as one canonical Container row.
 	pub fn As_Container(&self) -> ReplyContainer {
 		ReplyContainer::From_Body(format!("ScenarioReply:{}", self.Raw), self.clone())

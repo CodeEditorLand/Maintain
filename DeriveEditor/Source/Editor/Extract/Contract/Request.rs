@@ -11,6 +11,7 @@
 
 /// What one extraction run is asked for.
 pub struct ProjectModelRow<'a> {
+
 	/// The exact source text that was read.
 	pub Text:&'a str,
 

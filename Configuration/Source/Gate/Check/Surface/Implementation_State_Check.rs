@@ -14,6 +14,7 @@
 
 /// The stored implementation-state rows equal a fresh derivation.
 pub fn Fn() -> Result<(), String> {
+
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -28,6 +29,7 @@ pub fn Fn() -> Result<(), String> {
 
 	let Stored = Store::Derived::Read::Fn(
 		&Store_Path,
+
 		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 	)
 	.map_err(|Why| {
@@ -39,6 +41,7 @@ pub fn Fn() -> Result<(), String> {
 			"Maintain Implementation: implementation-state rows differ from \
 			 a fresh derivation (stored {}, fresh {})",
 			Stored.len(),
+
 			Fresh.len()
 		));
 	}

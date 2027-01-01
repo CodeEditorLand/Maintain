@@ -23,6 +23,7 @@ use bbtree::unsync::BBTreeMap;
 /// Mountain's feature table plus cfg-reference counts.
 #[derive(Clone, Debug)]
 pub struct Manifest {
+
 	pub Features: BBTreeMap<String, Vec<String>>,
 
 	pub Default: Vec<String>,
@@ -31,6 +32,7 @@ pub struct Manifest {
 }
 
 impl Manifest {
+
 	/// Whether `Name` is a member of the `default` feature set.
 	pub fn Default_Member(&self, Name: &str) -> bool {
 		self.Default.iter().any(|Each| Each == Name)
@@ -52,6 +54,7 @@ impl Manifest {
 
 /// Validates the manifest: every default member is a declared feature.
 pub fn Validate_Manifest(Body: &Manifest) -> Result<(), String> {
+
 	for Member in &Body.Default {
 		if !Body.Features.contains_key(Member) {
 			return Err(format!(
@@ -66,15 +69,21 @@ pub fn Validate_Manifest(Body: &Manifest) -> Result<(), String> {
 // Canonical feature-matrix manifest Container kind (`Body = Manifest`).
 Common::Define_Notice_Kind!(
 	ManifestKind,
+
 	"FeatureMatrixManifest",
+
 	Manifest,
+
 	Columns = ["Features", "Default", "CfgRefs"],
+
 	Validate = Validate_Manifest
 );
+
 /// Canonical Container row for Mountain's feature manifest.
 pub type ManifestContainer = Common::Notice::Row<ManifestKind>;
 
 impl Manifest {
+
 	/// Declared features measured in Containers (1 feature = 1 C).
 	pub fn Feature_Count(&self) -> Common::Notice::ContainerCount {
 		Common::Notice::ContainerCount::New(self.Features.len() as u64)
@@ -84,6 +93,7 @@ impl Manifest {
 	pub fn As_Container(&self) -> ManifestContainer {
 		ManifestContainer::From_Body(
 			String::from("FeatureMatrix:Manifest"),
+
 			self.clone(),
 		)
 	}
@@ -96,6 +106,7 @@ impl Manifest {
 /// Returns a message naming the manifest or tree when it cannot be read or
 /// parsed.
 pub fn Read(Root: &Path) -> Result<Manifest, String> {
+
 	let At = Root.join(super::Contract::MountainManifest);
 
 	let Text = Hosted::Scan::File::Text(&At)
@@ -114,6 +125,7 @@ pub fn Read(Root: &Path) -> Result<Manifest, String> {
 		.map(|(Name, Value)| {
 			(
 				Name.clone(),
+
 				Value
 					.as_array()
 					.map(|Each| {
@@ -138,18 +150,28 @@ pub fn Read(Root: &Path) -> Result<Manifest, String> {
 
 /// Count `feature = "<Name>"` occurrences in every Rust source under `At`.
 fn Cfg_Refs(At: &Path) -> Result<BBTreeMap<String, usize>, String> {
+
 	let mut Out: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions: &["rs"],
+
 		Suffixes: &[],
+
 		Skip_Directories: &[],
+
 		Skip_Directory_Prefix: &[],
+
 		Skip_File: None,
+
 		Excluded: &[],
+
 		Root: None,
+
 		Max_Bytes: None,
+
 		Follow_Links: true,
+
 		Refuse_Errors: true,
 	};
 
@@ -177,6 +199,7 @@ fn Cfg_Refs(At: &Path) -> Result<BBTreeMap<String, usize>, String> {
 					|| Bytes[Start - 1] == b'_');
 
 			let Following_Ok = Mut >= Bytes.len()
+
 				|| !(Bytes[Mut].is_ascii_alphanumeric() || Bytes[Mut] == b'_');
 
 			if !Preceding_Ok || !Following_Ok {
@@ -232,5 +255,6 @@ fn Cfg_Refs(At: &Path) -> Result<BBTreeMap<String, usize>, String> {
 
 /// First occurrence of `Needle` in `Haystack`.
 fn Find(Haystack: &[u8], Needle: &[u8]) -> Option<usize> {
+
 	Haystack.windows(Needle.len()).position(|Each| Each == Needle)
 }

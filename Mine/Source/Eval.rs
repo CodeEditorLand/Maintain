@@ -24,6 +24,7 @@
 /// Returns an error string when a JSON line cannot be parsed, when a session
 /// appears on both sides, or when a chain check fails.
 pub fn Fn(Dir: &Path) -> Result<String, String> {
+
 	let Train_Path = Dir.join("Train.jsonl");
 
 	let Eval_Path = Dir.join("Eval.jsonl");
@@ -50,6 +51,7 @@ pub fn Fn(Dir: &Path) -> Result<String, String> {
 
 	M!(Guard(
 		Chain,
+
 		String::from(
 			"an eval session's turns are not a contiguous chain with digests"
 		)
@@ -71,6 +73,7 @@ pub fn Fn(Dir: &Path) -> Result<String, String> {
 
 	Ok(format!(
 		"eval\tsessions={} turns={Turns} chain=ok digest={Digest}",
+
 		Eval_Sessions.len()
 	))
 }
@@ -78,6 +81,7 @@ pub fn Fn(Dir: &Path) -> Result<String, String> {
 /// Reads one JSONL split file line-by-line; a missing or unreadable file
 /// yields an empty session map.
 fn Sessions(Path: &Path) -> Result<Vec<(String, Vec<u64>, bool)>, String> {
+
 	let Ok(Handle) = std::fs::File::open(Path) else {
 		return Ok(Vec::new());
 	};
@@ -161,8 +165,10 @@ mod Tests {
 		assert!(
 			Summary.contains(&format!(
 				"digest={}",
+
 				Hosted::Digest::Bytes::Fn(format!("{Train}{Eval}").as_bytes())
 			)),
+
 			"{Summary}"
 		);
 
@@ -176,8 +182,10 @@ mod Tests {
 		assert!(
 			Invalid.contains(&format!(
 				"digest={}",
+
 				Hosted::Digest::Bytes::Fn(Train.as_bytes())
 			)),
+
 			"{Invalid}"
 		);
 
@@ -192,8 +200,10 @@ mod Tests {
 		assert!(
 			Missing.contains(&format!(
 				"digest={}",
+
 				Hosted::Digest::Bytes::Fn(b"")
 			)),
+
 			"{Missing}"
 		);
 

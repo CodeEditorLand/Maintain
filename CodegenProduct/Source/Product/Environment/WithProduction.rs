@@ -25,9 +25,12 @@
 /// Returns `Enum::Refused` when a file cannot be read or parsed, or needs
 /// shell expansion.
 pub fn Fn(LandRoot:&Path, Release:bool) -> ErrorResultType<BBTreeMap<String, String>> {
+
 	let Resolved = Compositional::Environment::Resolve::Resolve_Map::Fn(
 		LandRoot,
+
 		Release,
+
 		super::CallerKey::Fn,
 	)
 	.map_err(RuntimeErrorEnum::Refused)?;
@@ -44,4 +47,5 @@ pub fn Fn(LandRoot:&Path, Release:bool) -> ErrorResultType<BBTreeMap<String, Str
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

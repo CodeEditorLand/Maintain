@@ -30,6 +30,7 @@
 /// One hand-written match arm literal that duplicates a declared table row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Match_Arm_Duplicate {
+
 	/// Literal text restated by the hand-written arm.
 	pub Literal:String,
 
@@ -43,6 +44,7 @@ pub struct Match_Arm_Duplicate {
 /// Report hand-written match arms that duplicate declared table rows across
 /// `Substrate/` and `Element/`.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("connective-match-arms");
@@ -98,8 +100,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			for Each in Duplicates {
 				Hits.push(format!(
 					"{Relative}:{}: hand-written match arm literal `{}` duplicates the declared table row at line {}",
+
 					Each.Line,
+
 					Each.Literal,
+
 					Each.Row_Line
 				));
 			}
@@ -127,6 +132,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// Every duplicate in one Rust source file.
 pub fn Find_Duplicates(Source:&str) -> Result<Vec<Match_Arm_Duplicate>, String> {
+
 	let Tokens = crate::Validate::Rust_Source::Tokenize(Source)?;
 
 	let (Rows, Marked) = Collect_Tables(&Tokens);
@@ -155,6 +161,7 @@ pub fn Find_Duplicates(Source:&str) -> Result<Vec<Match_Arm_Duplicate>, String> 
 }
 
 fn Collect_Tables(Tokens:&[Token_Row]) -> (Vec<(String, usize)>, Vec<bool>) {
+
 	let mut Rows:Vec<(String, usize)> = Vec::new();
 
 	let mut Marked:Vec<bool> = vec![false; Tokens.len()];
@@ -165,6 +172,7 @@ fn Collect_Tables(Tokens:&[Token_Row]) -> (Vec<(String, usize)>, Vec<bool>) {
 		if !(Tokens[Index].Kind == Token_Kind::Ident
 			&& matches!(
 				Tokens[Index].Text.as_str(),
+
 				"Lookup" | "Trigger" | "Routes" | "Keyed"
 			)
 			&& Index + 2 < Tokens.len()
@@ -172,6 +180,7 @@ fn Collect_Tables(Tokens:&[Token_Row]) -> (Vec<(String, usize)>, Vec<bool>) {
 			&& Tokens[Index + 1].Text == "!"
 			&& Tokens[Index + 2].Kind == Token_Kind::Punct
 			&& matches!(Tokens[Index + 2].Text.as_str(), "{" | "(" | "["))
+
 		{
 			Index += 1;
 
@@ -203,10 +212,15 @@ fn Collect_Tables(Tokens:&[Token_Row]) -> (Vec<(String, usize)>, Vec<bool>) {
 				if let Some(Rows_Close) = Matching_Close(Tokens, Rows_Open) {
 					Collect_Rows(
 						Tokens,
+
 						&Macro_Name,
+
 						Rows_Open + 1,
+
 						Rows_Close,
+
 						&mut Rows,
+
 						&mut Marked,
 					);
 				}
@@ -236,6 +250,7 @@ fn Collect_Rows(
 
 	Marked:&mut [bool],
 ) {
+
 	let Segments = Split_Top_Level(Tokens, Start, End, ",");
 
 	for (Seg_Start, Seg_End) in Segments {
@@ -289,6 +304,7 @@ fn Collect_Hand_Written_Arms(
 
 	Marked:&[bool],
 ) -> Vec<(String, usize)> {
+
 	let mut Arms:Vec<(String, usize)> = Vec::new();
 
 	for Index in 0..Tokens.len() {
@@ -304,6 +320,7 @@ fn Collect_Hand_Written_Arms(
 
 		if !(Prev.Kind == Token_Kind::Punct
 			&& matches!(Prev.Text.as_str(), "{" | "," | "}"))
+
 		{
 			continue;
 		}
@@ -313,6 +330,7 @@ fn Collect_Hand_Written_Arms(
 		let mut Cursor = Index + 1;
 
 		while Cursor + 1 < Tokens.len()
+
 			&& Tokens[Cursor].Kind == Token_Kind::Punct
 			&& Tokens[Cursor].Text == "|"
 			&& Tokens[Cursor + 1].Kind == Token_Kind::String
@@ -335,7 +353,9 @@ fn Collect_Hand_Written_Arms(
 }
 
 fn At_Arrow(Tokens:&[Token_Row], From:usize) -> bool {
+
 	if From + 1 < Tokens.len()
+
 		&& Tokens[From].Kind == Token_Kind::Punct
 		&& Tokens[From].Text == "="
 		&& Tokens[From + 1].Kind == Token_Kind::Punct
@@ -345,6 +365,7 @@ fn At_Arrow(Tokens:&[Token_Row], From:usize) -> bool {
 	}
 
 	if From < Tokens.len()
+
 		&& Tokens[From].Kind == Token_Kind::Ident
 		&& Tokens[From].Text == "if"
 	{
@@ -394,6 +415,7 @@ fn Find_Top_Level<P:Fn(&Token_Row) -> bool>(
 
 	Predicate:P,
 ) -> Option<usize> {
+
 	let mut Depth = 0usize;
 
 	let mut Index = Start;
@@ -428,6 +450,7 @@ fn Split_Top_Level(
 
 	Separator:&str,
 ) -> Vec<(usize, usize)> {
+
 	let mut Parts:Vec<(usize, usize)> = Vec::new();
 
 	let mut Depth = 0usize;
@@ -458,6 +481,7 @@ fn Split_Top_Level(
 }
 
 fn Matching_Close(Tokens:&[Token_Row], Open:usize) -> Option<usize> {
+
 	let mut Stack:Vec<char> = Vec::new();
 
 	let mut Index = Open;
@@ -495,6 +519,7 @@ fn Matching_Close(Tokens:&[Token_Row], Open:usize) -> Option<usize> {
 
 const Ignore_Directories:&[&str] = &[
 	"Target", "Dependency", "node_modules", "Documentation", "dist", "build",
+
 	".git", ".turbo", ".astro", "coverage",
 ];
 

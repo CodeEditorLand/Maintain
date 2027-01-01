@@ -20,6 +20,7 @@
 pub fn Fn(
 	Path: &Path,
 ) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum> {
+
 	let Handle = std::fs::File::open(Path).map_err(|Each| {
 		Fault::ReceiptFaultEnum::Read(format!("{}: {Each}", Path.display()))
 	})?;

@@ -42,6 +42,7 @@ const TAG:&str = "land-frontend-outputs/1";
 /// This is a validity check, not a content digest: walking the ~39k-entry
 /// `Target/frontend` tree is cheap, while re-hashing its 1.6 GB is not.
 pub(crate) fn Fn(Output:&std::path::Path) -> Option<String> {
+
 	if !std::fs::symlink_metadata(Output).ok()?.is_dir() {
 		return None;
 	}
@@ -75,6 +76,7 @@ pub(crate) fn Capture_Sky(
 
 	Sky:&std::path::Path,
 ) -> Option<(String, Vec<Hosted::Stage::Cache::Output>)> {
+
 	let Files = Sky_Digest::Relative_Files(Sky);
 
 	if Files.is_empty() {
@@ -86,9 +88,9 @@ pub(crate) fn Capture_Sky(
 
 	for Rel in Files {
 		let At = Sky.join(&Rel);
-	
+
 		let (Digest, _) = Hosted::Digest::Stream::Read(&At).ok()?;
-	
+
 		if !Hosted::Cache::Object::Store_Path(Manager.Root(), &Digest, &At) {
 			return None;
 		}
@@ -111,6 +113,7 @@ pub(crate) fn Restore_Sky(
 
 	Marker:&Record,
 ) -> bool {
+
 	if Marker.Sky == "-" || Marker.Sky_Files.is_empty() {
 		return false;
 	}
@@ -132,6 +135,7 @@ pub(crate) fn Remove_Stale(
 
 	Rows:&[Hosted::Stage::Cache::Output],
 ) -> u64 {
+
 	let Allowed:BBTreeSet<&str> =
 		Rows.iter().map(|Each| Each.At.as_str()).collect();
 
@@ -152,6 +156,7 @@ fn Prune(
 
 	Removed:&mut u64,
 ) {
+
 	for Path in Hosted::Walk::Entries::Fn(Dir) {
 		let Ok(Meta) = std::fs::symlink_metadata(&Path) else {
 			continue;
@@ -165,7 +170,9 @@ fn Prune(
 			};
 
 			if !Allowed.contains(Rel.as_str())
+
 				&& std::fs::remove_file(&Path).is_ok()
+
 			{
 				*Removed += 1;
 			}
@@ -181,6 +188,7 @@ fn Walk(
 
 	Out:&mut Vec<(String, String)>,
 ) {
+
 	for Path in Hosted::Walk::Entries::Fn(Dir) {
 		let Ok(Meta) = std::fs::symlink_metadata(&Path) else {
 			continue;

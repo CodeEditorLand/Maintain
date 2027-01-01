@@ -8,6 +8,7 @@
 /// One `Services.d.ts` interface, bag or derived row.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct RecordRowRow {
+
 	/// The TypeScript interface name.
 	pub Name:String,
 
@@ -33,6 +34,7 @@ pub struct RecordRowRow {
 
 /// Validates one RecordRowRow row: Name is required.
 pub fn Validate_RecordRowRow(Body:&RecordRowRow) -> Result<(), String> {
+
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("CodegenServicesRecordRowRow: Name is required"));
 	}
@@ -43,15 +45,21 @@ pub fn Validate_RecordRowRow(Body:&RecordRowRow) -> Result<(), String> {
 // Canonical CodegenServicesRecordRowRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordRowRowKind,
+
 	"CodegenServicesRecordRowRow",
+
 	RecordRowRow,
+
 	Columns = ["Name", "Kind", "Doc", "Fact", "Derived", "Members", "BagKeys"],
+
 	Validate = Validate_RecordRowRow
 );
+
 /// Canonical Container row for one RecordRowRow.
 pub type RecordRowRowContainer = Carrier::Row<RecordRowRowKind>;
 
 impl RecordRowRow {
+
 	/// Wraps this RecordRowRow row as one canonical Container row.
 	pub fn As_Container(&self) -> RecordRowRowContainer {
 		RecordRowRowContainer::From_Body(format!("CodegenServicesRecordRowRow:{}", self.Name), self.clone())

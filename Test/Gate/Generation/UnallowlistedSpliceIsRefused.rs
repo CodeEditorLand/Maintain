@@ -16,6 +16,7 @@
 
 #[test]
 fn UnallowlistedSpliceIsRefused() {
+
 	let _Serial = Serial::Fn();
 
 	let Root = Scratch::Dir::Fn("land-gate-emission", "fixtures");
@@ -25,7 +26,9 @@ fn UnallowlistedSpliceIsRefused() {
 	// 1. Refusal/message literals are ignored; executable-source markers are refused.
 	Scratch::Write::Fn(
 		&Root,
+
 		Source,
+
 		"pub fn Fn() -> Result<(), String> { Err(format!(\"refused: missing input\")) }\n",
 	);
 
@@ -34,7 +37,9 @@ fn UnallowlistedSpliceIsRefused() {
 
 	Scratch::Write::Fn(
 		&Root,
+
 		Source,
+
 		"pub fn Fn() { let mut Text = String::new(); Text.push_str(\"pub fn Thing() {}\\n\"); }\n",
 	);
 
@@ -43,13 +48,16 @@ fn UnallowlistedSpliceIsRefused() {
 
 	assert!(
 		Error.contains("manual source-emission site") && Error.contains("PushStr"),
+
 		"unexpected refusal: {Error}"
 	);
 
 	// TypeScript output is language-aware: write! with TS markers is flagged.
 	Scratch::Write::Fn(
 		&Root,
+
 		Source,
+
 		"pub fn Fn(Out: &mut String) { let _ = write!(Out, \"export const Thing = 1;\"); }\n",
 	);
 
@@ -58,6 +66,7 @@ fn UnallowlistedSpliceIsRefused() {
 
 	assert!(
 		Error.contains("manual source-emission site") && Error.contains("Write"),
+
 		"unexpected refusal: {Error}"
 	);
 
@@ -84,6 +93,7 @@ fn UnallowlistedSpliceIsRefused() {
 
 	assert!(
 		Error.contains("stale emission exemption") && Error.contains("matches no site"),
+
 		"unexpected refusal: {Error}"
 	);
 
@@ -94,7 +104,9 @@ fn UnallowlistedSpliceIsRefused() {
 
 	Scratch::Write::Fn(
 		&Root,
+
 		Source,
+
 		"pub fn Fn() -> Result<(), String> { let _ = format!(\"refused\"); let mut T = String::new(); T.push_str(\"pub const X:&str = \\\"x\\\";\"); Err(String::new()) }\n",
 	);
 
@@ -125,7 +137,9 @@ fn UnallowlistedSpliceIsRefused() {
 
 	Scratch::Write::Fn(
 		&Root,
+
 		Source,
+
 		"pub fn Fn() { let mut T = String::new(); T.push_str(\"pub fn A() {}\"); T.push_str(\"pub fn B() {}\"); }\n",
 	);
 
@@ -156,6 +170,7 @@ fn Check(
 
 	Ledger:&LibraryMaintain::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<(), String> {
+
 	LibraryMaintain::Gate::Generation::At::Generation_Splice_Check_At::Check(Root, Ledger)
 }
 
@@ -172,6 +187,7 @@ fn Ledger(
 
 	Baseline:Vec<LibraryMaintain::Registry::Ledger::Emission_Baseline::LedgerEmissionBaselineRow>,
 ) -> LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
+
 	LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		Schema:String::from("Land.Generation/1"),
 
@@ -232,6 +248,7 @@ fn Exemption(
 
 	Kind:&str,
 ) -> LibraryMaintain::Registry::Ledger::Emission_Exemption::LedgerEmissionExemptionRow {
+
 	LibraryMaintain::Registry::Ledger::Emission_Exemption::LedgerEmissionExemptionRow {
 		Source:Source.to_string(),
 
@@ -254,6 +271,7 @@ fn Baseline(
 
 	Count:usize,
 ) -> LibraryMaintain::Registry::Ledger::Emission_Baseline::LedgerEmissionBaselineRow {
+
 	LibraryMaintain::Registry::Ledger::Emission_Baseline::LedgerEmissionBaselineRow {
 		Source:Source.to_string(),
 

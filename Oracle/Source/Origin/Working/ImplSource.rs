@@ -11,6 +11,7 @@
 //!   contract.
 
 impl Source for OriginWorking {
+
 	fn Revision(&self) -> &str { &self.Label }
 
 	fn Origin(&self) -> String { self.Root.display().to_string() }
@@ -24,6 +25,7 @@ impl Source for OriginWorking {
 					match Each.file_name().to_str() {
 						Some(Name) => {
 							!::Runtime::Walk::Skip::Build::Fn(&Name)
+
 								&& !::Runtime::Walk::Skip::Cache::Fn(&Name)
 						},
 
@@ -70,4 +72,5 @@ impl Source for OriginWorking {
 use walkdir::WalkDir;
 
 use crate::Origin::Source::OriginSourceTrait as Source;
+
 use super::OriginWorking;

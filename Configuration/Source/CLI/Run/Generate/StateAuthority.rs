@@ -24,6 +24,7 @@
 
 /// Derive or check the generated state-authority matrix.
 pub fn Fn(Check:bool) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
@@ -69,4 +70,5 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

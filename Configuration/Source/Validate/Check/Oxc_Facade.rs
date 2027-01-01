@@ -65,53 +65,79 @@ const Roots:&[&str] = &["Element", "Substrate"];
 /// Directories never scanned as production Rust.
 const Ignore_Directories:&[&str] = &[
 	"Target",
+
 	"node_modules",
+
 	".git",
+
 	"Test",
+
 	"Tests",
+
 	"tests",
+
 	"Generated",
+
 	"dist",
+
 	"Documentation",
+
 	"fixtures",
+
 	".turbo",
+
 	".astro",
+
 	"coverage",
 ];
 
 /// Allowed direct-toolkit path prefixes (relative POSIX path, reason).
 pub const Allowed_Prefixes:&[(&str, &str)] = &[(
 	"Substrate/Syntactic/",
+
 	"the Syntactic facade owns the upstream OXC/tsrs/lightningcss dependencies",
 )];
 
 /// Ratchet rule names in baseline/report order.
 pub const Rule_Names:&[&str] = &[
 	"direct_import_files",
+
 	"direct_import_lines",
+
 	"ast_visit_files",
+
 	"qualified_path_lines",
 ];
 
 /// Scope buckets for the baseline's per-scope file counts.
 pub const Scope_Names:&[&str] = &[
 	"Element/Rest",
+
 	"Element/Maintain",
+
 	"Element/Other",
+
 	"Substrate",
+
 	"Other",
 ];
 
 fn Is_Test_File(Name:&str) -> bool {
+
 	let Lower = Name.to_ascii_lowercase();
 
 	Lower == "test.rs"
 		|| Lower == "tests.rs"
 		|| Lower.ends_with("_test.rs")
+
 		|| Lower.ends_with("_tests.rs")
+
 		|| Lower.ends_with(".test.rs")
+
 		|| Lower.ends_with(".tests.rs")
+
 		|| Lower.ends_with("-test.rs")
+
 		|| Lower.ends_with("-tests.rs")
 }
 
@@ -119,11 +145,13 @@ fn Is_Test_File(Name:&str) -> bool {
 /// and may need a direct OXC dependency when a facade build-dependency is not
 /// wanted.
 fn Is_Allowed_Build_Script(Relative:&str) -> bool {
+
 	Relative.rsplit('/').next().unwrap_or(Relative) == "build.rs"
 		|| Relative.contains("/Configuration/Build/")
 }
 
 fn Scope_Of(Relative:&str) -> &'static str {
+
 	let mut Parts = Relative.split('/');
 
 	let First = Parts.next().unwrap_or("");
@@ -142,13 +170,16 @@ fn Scope_Of(Relative:&str) -> &'static str {
 }
 
 fn Is_Allowed(Relative:&str) -> bool {
+
 	Allowed_Prefixes.iter().any(|(Prefix, _)| Relative.starts_with(*Prefix))
+
 		|| Is_Allowed_Build_Script(Relative)
 }
 
 /// Accumulated ratchet counts for one scan.
 #[derive(Debug, Default)]
 pub struct Counts {
+
 	/// Files with at least one direct `use`/`extern crate` line.
 	pub Direct_Import_Files:usize,
 
@@ -185,6 +216,7 @@ pub struct Counts {
 
 /// Scan one production Rust source and add its counts.
 pub fn Scan_Text(Relative:&str, Text:&str, Counts:&mut Counts) {
+
 	// Four fixed patterns compiled once through the shared bounded
 	// `Hosted::Regex::Cache` instead of recompiling per scanned file.
 	let Ok(Use_Regex) = Hosted::Regex::Cache::Fn(
@@ -274,7 +306,9 @@ pub fn Scan_Text(Relative:&str, Text:&str, Counts:&mut Counts) {
 			if Counts.Qualified_Samples.len() < 12 {
 				Counts.Qualified_Samples.push(format!(
 					"{Relative}:{}: {}",
+
 					Index + 1,
+
 					Trimmed
 				));
 			}
@@ -306,6 +340,7 @@ pub fn Scan_Text(Relative:&str, Text:&str, Counts:&mut Counts) {
 
 /// Scan every production Rust source under `Root`.
 pub fn Scan(Root:&std::path::Path) -> Counts {
+
 	let mut Counts = Counts::default();
 
 	let Ignore = |Name:&str| Is_Test_File(Name);
@@ -423,6 +458,7 @@ pub fn Scan(Root:&std::path::Path) -> Counts {
 }
 
 fn Rule_Value(Counts:&Counts, Name:&str) -> usize {
+
 	match Name {
 		"direct_import_files" => Counts.Direct_Import_Files,
 
@@ -441,6 +477,7 @@ fn Baseline_Number(
 
 	Name:&str,
 ) -> f64 {
+
 	match Rules.get(Name) {
 		Some(serde_json::Value::Number(Number)) => {
 			Number.as_f64().unwrap_or(0.0)
@@ -456,6 +493,7 @@ fn Baseline_Number(
 
 /// Run the OXC facade import ratchet; returns a report.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("oxc-facade");
@@ -480,6 +518,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		for Name in Rule_Names {
 			Rule_Counts.insert(
 				(*Name).to_string(),
+
 				serde_json::json!(Rule_Value(&Counts, *Name)),
 			);
 		}
@@ -489,6 +528,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		for Name in Scope_Names {
 			Scope_Counts.insert(
 				(*Name).to_string(),
+
 				serde_json::json!(
 					Counts.Scopes.get(*Name).copied().unwrap_or(0)
 				),

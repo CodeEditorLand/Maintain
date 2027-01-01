@@ -33,6 +33,7 @@ pub(crate) fn Fn(
 
 	Reload:Option<&Generation>,
 ) -> RunErrorResultType<()> {
+
 	let Some((Program, Args)) = Command.split_first() else {
 		return Err(RunErrorRunError::ProcessStart("Empty command".to_string()));
 	};
@@ -66,18 +67,26 @@ pub(crate) fn Fn(
 
 			::Runtime::Command::Stream::Supervised(
 				Program.as_str(),
+
 				&Args_Text,
+
 				&Working,
+
 				&Environment_Pairs,
+
 				&**Generation,
+
 				&Policy,
 			)
 		},
 
 		None => ::Runtime::Command::Stream::Fn(
 			Program.as_str(),
+
 			&Args_Text,
+
 			&Working,
+
 			&Environment_Pairs,
 		),
 	}

@@ -15,6 +15,7 @@
 /// that a closure with an inferred signature is not asked to prove a
 /// higher-ranked lifetime it cannot name.
 pub trait ParseVisit<Out> {
+
 	/// Read the program and return owned data.
 	///
 	/// # Errors

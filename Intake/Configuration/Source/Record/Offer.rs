@@ -12,6 +12,7 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RecordOffer {
+
 	/// The protocol schema identity.
 	pub Schema:String,
 
@@ -34,6 +35,7 @@ pub struct RecordOffer {
 
 /// Validates one RecordOffer row: Schema is required.
 pub fn Validate_RecordOffer(Body:&RecordOffer) -> Result<(), String> {
+
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("IntakeRecordOffer: Schema is required"));
 	}
@@ -44,15 +46,21 @@ pub fn Validate_RecordOffer(Body:&RecordOffer) -> Result<(), String> {
 // Canonical IntakeRecordOffer Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordOfferKind,
+
 	"IntakeRecordOffer",
+
 	RecordOffer,
+
 	Columns = ["Schema", "Context", "RequireHash", "Demand", "Revision", "Projection"],
+
 	Validate = Validate_RecordOffer
 );
+
 /// Canonical Container row for one RecordOffer.
 pub type RecordOfferContainer = Carrier::Row<RecordOfferKind>;
 
 impl RecordOffer {
+
 	/// Wraps this RecordOffer row as one canonical Container row.
 	pub fn As_Container(&self) -> RecordOfferContainer {
 		RecordOfferContainer::From_Body(format!("IntakeRecordOffer:{}", self.Schema), self.clone())
@@ -60,6 +68,7 @@ impl RecordOffer {
 }
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
 
 use crate::Record::Context::RecordContextRow as Context;

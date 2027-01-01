@@ -59,6 +59,7 @@ pub fn Fn<F>(
 ) -> Result<Hosted::Process::Outcome, Hosted::Process::Error>
 where
 	F: FnMut() -> Result<Hosted::Process::Child, Hosted::Process::Error>, {
+
 	let mut State =
 		Decision::SuperviseDecisionRow::New(Policy, Generation.load(Ordering::SeqCst));
 
@@ -83,6 +84,7 @@ where
 			Decision::Action::Restart => {
 				Report::Detail(
 					Word::Note,
+
 					&[
 						"Hot-reload: configuration changed; restarting the development child",
 					],
@@ -101,6 +103,7 @@ where
 							if Clock.Uptime() >= Deadline {
 								Report::Detail(
 									Word::Note,
+
 									&[
 										"Hot-reload: child did not stop before the timeout; starting its replacement",
 									],
@@ -122,8 +125,10 @@ where
 			Decision::Action::Exhausted => {
 				Report::Detail(
 					Word::Note,
+
 					&[&format!(
 						"Hot-reload: restart limit {} reached; keeping the current child",
+
 						Policy.MaxRestarts
 					)],
 				);
@@ -138,6 +143,7 @@ where
 struct Guard(Hosted::Process::Child);
 
 impl Drop for Guard {
+
 	fn drop(&mut self) { self.0.Terminate(); }
 }
 

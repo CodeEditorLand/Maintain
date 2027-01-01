@@ -11,6 +11,7 @@
 
 /// A binding pattern's name, or its source text when it is not an identifier.
 pub fn Fn(Text:&str, Pattern:&BindingPattern) -> String {
+
 	match Pattern {
 		BindingPattern::BindingIdentifier(It) => It.name.to_string(),
 

@@ -2,6 +2,7 @@
 
 /// The staged paths, grouped by directory, deepest first.
 pub fn Fn(Staged:&[String]) -> Vec<(String, Vec<String>)> {
+
 	let mut Map:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for Each in Staged {

@@ -58,9 +58,13 @@ pub const ReasonOpenExternal:&str = "HostBoundary:OpenExternal";
 /// The closed disabled/unsupported reason vocabulary.
 pub const Reasons:&[&str] = &[
 	ReasonEvent,
+
 	ReasonRegistration,
+
 	ReasonFactory,
+
 	ReasonMember,
+
 	ReasonOpenExternal,
 ];
 
@@ -71,6 +75,7 @@ pub const Path:&str =
 /// One typed VSCodeAPI member classification row.
 #[derive(Clone, Copy)]
 pub struct RuleRow {
+
 	/// Exact `VSCodeAPI/<namespace>/<member>` surface.
 	pub Surface:&'static str,
 
@@ -84,6 +89,7 @@ pub struct RuleRow {
 /// Authored classification rows for every VSCodeAPI member without a manual tile, sorted by `Surface`.
 pub const Rows:&[RuleRow] = &[
 	RuleRow {
+
 		Surface:"VSCodeAPI/authentication/onDidChangeSessions",
 
 		Provider:ProviderDiscard,
@@ -92,6 +98,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/authentication/registerAuthenticationProvider",
 
 		Provider:ProviderDiscard,
@@ -100,6 +107,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/chat/createChatParticipant",
 
 		Provider:ProviderDiscard,
@@ -108,6 +116,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/commands/registerCommand",
 
 		Provider:ProviderDiscard,
@@ -116,6 +125,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/commands/registerTextEditorCommand",
 
 		Provider:ProviderDiscard,
@@ -124,6 +134,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/comments/createCommentController",
 
 		Provider:ProviderDiscard,
@@ -132,6 +143,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/activeDebugConsole",
 
 		Provider:ProviderDiscard,
@@ -140,6 +152,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/activeDebugSession",
 
 		Provider:ProviderDiscard,
@@ -148,6 +161,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/activeStackItem",
 
 		Provider:ProviderDiscard,
@@ -156,6 +170,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/addBreakpoints",
 
 		Provider:ProviderDiscard,
@@ -164,6 +179,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/asDebugSourceUri",
 
 		Provider:ProviderDiscard,
@@ -172,6 +188,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/onDidChangeActiveDebugSession",
 
 		Provider:ProviderDiscard,
@@ -180,6 +197,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/onDidChangeActiveStackItem",
 
 		Provider:ProviderDiscard,
@@ -188,6 +206,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/onDidChangeBreakpoints",
 
 		Provider:ProviderDiscard,
@@ -196,6 +215,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/onDidReceiveDebugSessionCustomEvent",
 
 		Provider:ProviderDiscard,
@@ -204,6 +224,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/onDidStartDebugSession",
 
 		Provider:ProviderDiscard,
@@ -212,6 +233,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/onDidTerminateDebugSession",
 
 		Provider:ProviderDiscard,
@@ -220,6 +242,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/registerDebugAdapterDescriptorFactory",
 
 		Provider:ProviderDiscard,
@@ -228,6 +251,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/registerDebugAdapterTrackerFactory",
 
 		Provider:ProviderDiscard,
@@ -236,6 +260,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/registerDebugConfigurationProvider",
 
 		Provider:ProviderDiscard,
@@ -244,6 +269,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/removeBreakpoints",
 
 		Provider:ProviderDiscard,
@@ -252,6 +278,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/startDebugging",
 
 		Provider:ProviderDiscard,
@@ -260,6 +287,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/debug/stopDebugging",
 
 		Provider:ProviderDiscard,
@@ -268,6 +296,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/env/clipboard",
 
 		Provider:ProviderDiscard,
@@ -276,6 +305,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/env/createTelemetryLogger",
 
 		Provider:ProviderDiscard,
@@ -284,6 +314,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/env/isTelemetryEnabled",
 
 		Provider:ProviderDiscard,
@@ -292,6 +323,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/env/onDidChangeLogLevel",
 
 		Provider:ProviderDiscard,
@@ -300,6 +332,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/env/onDidChangeShell",
 
 		Provider:ProviderDiscard,
@@ -308,6 +341,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/env/onDidChangeTelemetryEnabled",
 
 		Provider:ProviderDiscard,
@@ -316,6 +350,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/env/openExternal",
 
 		Provider:ProviderPassthrough,
@@ -324,6 +359,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/extensions/getExtension",
 
 		Provider:ProviderDiscard,
@@ -332,6 +368,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/extensions/onDidChange",
 
 		Provider:ProviderDiscard,
@@ -340,6 +377,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/l10n/bundle",
 
 		Provider:ProviderDiscard,
@@ -348,6 +386,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/l10n/t",
 
 		Provider:ProviderDiscard,
@@ -356,6 +395,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/l10n/uri",
 
 		Provider:ProviderDiscard,
@@ -364,6 +404,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/createDiagnosticCollection",
 
 		Provider:ProviderDiscard,
@@ -372,6 +413,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/createLanguageStatusItem",
 
 		Provider:ProviderDiscard,
@@ -380,6 +422,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/getDiagnostics",
 
 		Provider:ProviderDiscard,
@@ -388,6 +431,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/getLanguages",
 
 		Provider:ProviderDiscard,
@@ -396,6 +440,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/match",
 
 		Provider:ProviderDiscard,
@@ -404,6 +449,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/onDidChangeDiagnostics",
 
 		Provider:ProviderDiscard,
@@ -412,6 +458,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerCallHierarchyProvider",
 
 		Provider:ProviderDiscard,
@@ -420,6 +467,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerCodeActionsProvider",
 
 		Provider:ProviderDiscard,
@@ -428,6 +476,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerCodeLensProvider",
 
 		Provider:ProviderDiscard,
@@ -436,6 +485,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerColorProvider",
 
 		Provider:ProviderDiscard,
@@ -444,6 +494,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerCompletionItemProvider",
 
 		Provider:ProviderDiscard,
@@ -452,6 +503,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerDeclarationProvider",
 
 		Provider:ProviderDiscard,
@@ -460,6 +512,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerDefinitionProvider",
 
 		Provider:ProviderDiscard,
@@ -468,6 +521,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerDocumentDropEditProvider",
 
 		Provider:ProviderDiscard,
@@ -476,6 +530,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerDocumentFormattingEditProvider",
 
 		Provider:ProviderDiscard,
@@ -484,6 +539,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerDocumentHighlightProvider",
 
 		Provider:ProviderDiscard,
@@ -492,6 +548,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerDocumentLinkProvider",
 
 		Provider:ProviderDiscard,
@@ -500,6 +557,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerDocumentPasteEditProvider",
 
 		Provider:ProviderDiscard,
@@ -508,6 +566,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider",
 
 		Provider:ProviderDiscard,
@@ -516,6 +575,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerDocumentRangeSemanticTokensProvider",
 
 		Provider:ProviderDiscard,
@@ -524,6 +584,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerDocumentSemanticTokensProvider",
 
 		Provider:ProviderDiscard,
@@ -532,6 +593,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerDocumentSymbolProvider",
 
 		Provider:ProviderDiscard,
@@ -540,6 +602,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerEvaluatableExpressionProvider",
 
 		Provider:ProviderDiscard,
@@ -548,6 +611,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerFoldingRangeProvider",
 
 		Provider:ProviderDiscard,
@@ -556,6 +620,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerHoverProvider",
 
 		Provider:ProviderDiscard,
@@ -564,6 +629,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerImplementationProvider",
 
 		Provider:ProviderDiscard,
@@ -572,6 +638,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerInlayHintsProvider",
 
 		Provider:ProviderDiscard,
@@ -580,6 +647,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerInlineCompletionItemProvider",
 
 		Provider:ProviderDiscard,
@@ -588,6 +656,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerInlineValuesProvider",
 
 		Provider:ProviderDiscard,
@@ -596,6 +665,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerLinkedEditingRangeProvider",
 
 		Provider:ProviderDiscard,
@@ -604,6 +674,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerOnTypeFormattingEditProvider",
 
 		Provider:ProviderDiscard,
@@ -612,6 +683,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerReferenceProvider",
 
 		Provider:ProviderDiscard,
@@ -620,6 +692,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerRenameProvider",
 
 		Provider:ProviderDiscard,
@@ -628,6 +701,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerSelectionRangeProvider",
 
 		Provider:ProviderDiscard,
@@ -636,6 +710,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerSignatureHelpProvider",
 
 		Provider:ProviderDiscard,
@@ -644,6 +719,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerTypeDefinitionProvider",
 
 		Provider:ProviderDiscard,
@@ -652,6 +728,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerTypeHierarchyProvider",
 
 		Provider:ProviderDiscard,
@@ -660,6 +737,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/languages/registerWorkspaceSymbolProvider",
 
 		Provider:ProviderDiscard,
@@ -668,6 +746,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/lm/invokeTool",
 
 		Provider:ProviderDiscard,
@@ -676,6 +755,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/lm/onDidChangeChatModels",
 
 		Provider:ProviderDiscard,
@@ -684,6 +764,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/lm/registerLanguageModelChatProvider",
 
 		Provider:ProviderDiscard,
@@ -692,6 +773,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/lm/registerMcpServerDefinitionProvider",
 
 		Provider:ProviderDiscard,
@@ -700,6 +782,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/lm/registerTool",
 
 		Provider:ProviderDiscard,
@@ -708,6 +791,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/lm/selectChatModels",
 
 		Provider:ProviderDiscard,
@@ -716,6 +800,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/lm/tools",
 
 		Provider:ProviderDiscard,
@@ -724,6 +809,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/notebooks/createNotebookController",
 
 		Provider:ProviderDiscard,
@@ -732,6 +818,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/notebooks/createRendererMessaging",
 
 		Provider:ProviderDiscard,
@@ -740,6 +827,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/notebooks/registerNotebookCellStatusBarItemProvider",
 
 		Provider:ProviderDiscard,
@@ -748,6 +836,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/scm/inputBox",
 
 		Provider:ProviderDiscard,
@@ -756,6 +845,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/tasks/executeTask",
 
 		Provider:ProviderDiscard,
@@ -764,6 +854,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/tasks/fetchTasks",
 
 		Provider:ProviderDiscard,
@@ -772,6 +863,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/tasks/onDidEndTask",
 
 		Provider:ProviderDiscard,
@@ -780,6 +872,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/tasks/onDidEndTaskProcess",
 
 		Provider:ProviderDiscard,
@@ -788,6 +881,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/tasks/onDidStartTask",
 
 		Provider:ProviderDiscard,
@@ -796,6 +890,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/tasks/onDidStartTaskProcess",
 
 		Provider:ProviderDiscard,
@@ -804,6 +899,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/tasks/registerTaskProvider",
 
 		Provider:ProviderDiscard,
@@ -812,6 +908,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/tests/createTestController",
 
 		Provider:ProviderDiscard,
@@ -820,6 +917,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/activeColorTheme",
 
 		Provider:ProviderDiscard,
@@ -828,6 +926,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/activeNotebookEditor",
 
 		Provider:ProviderDiscard,
@@ -836,6 +935,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/activeTerminal",
 
 		Provider:ProviderDiscard,
@@ -844,6 +944,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/activeTextEditor",
 
 		Provider:ProviderDiscard,
@@ -852,6 +953,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/createInputBox",
 
 		Provider:ProviderDiscard,
@@ -860,6 +962,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/createQuickPick",
 
 		Provider:ProviderDiscard,
@@ -868,6 +971,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/createStatusBarItem",
 
 		Provider:ProviderDiscard,
@@ -876,6 +980,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/createTerminal",
 
 		Provider:ProviderDiscard,
@@ -884,6 +989,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/createTextEditorDecorationType",
 
 		Provider:ProviderDiscard,
@@ -892,6 +998,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidChangeActiveColorTheme",
 
 		Provider:ProviderDiscard,
@@ -900,6 +1007,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidChangeActiveNotebookEditor",
 
 		Provider:ProviderDiscard,
@@ -908,6 +1016,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidChangeActiveTerminal",
 
 		Provider:ProviderDiscard,
@@ -916,6 +1025,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidChangeActiveTextEditor",
 
 		Provider:ProviderDiscard,
@@ -924,6 +1034,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidChangeNotebookEditorSelection",
 
 		Provider:ProviderDiscard,
@@ -932,6 +1043,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidChangeNotebookEditorVisibleRanges",
 
 		Provider:ProviderDiscard,
@@ -940,6 +1052,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidChangeTerminalShellIntegration",
 
 		Provider:ProviderDiscard,
@@ -948,6 +1061,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidChangeTerminalState",
 
 		Provider:ProviderDiscard,
@@ -956,6 +1070,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidChangeTextEditorOptions",
 
 		Provider:ProviderDiscard,
@@ -964,6 +1079,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidChangeTextEditorSelection",
 
 		Provider:ProviderDiscard,
@@ -972,6 +1088,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidChangeTextEditorViewColumn",
 
 		Provider:ProviderDiscard,
@@ -980,6 +1097,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidChangeTextEditorVisibleRanges",
 
 		Provider:ProviderDiscard,
@@ -988,6 +1106,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidChangeVisibleNotebookEditors",
 
 		Provider:ProviderDiscard,
@@ -996,6 +1115,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidChangeVisibleTextEditors",
 
 		Provider:ProviderDiscard,
@@ -1004,6 +1124,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidChangeWindowState",
 
 		Provider:ProviderDiscard,
@@ -1012,6 +1133,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidCloseTerminal",
 
 		Provider:ProviderDiscard,
@@ -1020,6 +1142,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidEndTerminalShellExecution",
 
 		Provider:ProviderDiscard,
@@ -1028,6 +1151,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidOpenTerminal",
 
 		Provider:ProviderDiscard,
@@ -1036,6 +1160,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/onDidStartTerminalShellExecution",
 
 		Provider:ProviderDiscard,
@@ -1044,6 +1169,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/registerCustomEditorProvider",
 
 		Provider:ProviderDiscard,
@@ -1052,6 +1178,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/registerFileDecorationProvider",
 
 		Provider:ProviderDiscard,
@@ -1060,6 +1187,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/registerTerminalLinkProvider",
 
 		Provider:ProviderDiscard,
@@ -1068,6 +1196,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/registerTerminalProfileProvider",
 
 		Provider:ProviderDiscard,
@@ -1076,6 +1205,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/registerTreeDataProvider",
 
 		Provider:ProviderDiscard,
@@ -1084,6 +1214,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/registerUriHandler",
 
 		Provider:ProviderDiscard,
@@ -1092,6 +1223,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/registerWebviewPanelSerializer",
 
 		Provider:ProviderDiscard,
@@ -1100,6 +1232,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/registerWebviewViewProvider",
 
 		Provider:ProviderDiscard,
@@ -1108,6 +1241,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/setStatusBarMessage",
 
 		Provider:ProviderDiscard,
@@ -1116,6 +1250,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/state",
 
 		Provider:ProviderDiscard,
@@ -1124,6 +1259,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/tabGroups",
 
 		Provider:ProviderDiscard,
@@ -1132,6 +1268,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/terminals",
 
 		Provider:ProviderDiscard,
@@ -1140,6 +1277,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/visibleNotebookEditors",
 
 		Provider:ProviderDiscard,
@@ -1148,6 +1286,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/visibleTextEditors",
 
 		Provider:ProviderDiscard,
@@ -1156,6 +1295,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/window/withScmProgress",
 
 		Provider:ProviderDiscard,
@@ -1164,6 +1304,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/asRelativePath",
 
 		Provider:ProviderDiscard,
@@ -1172,6 +1313,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/createFileSystemWatcher",
 
 		Provider:ProviderDiscard,
@@ -1180,6 +1322,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/decode",
 
 		Provider:ProviderDiscard,
@@ -1188,6 +1331,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/encode",
 
 		Provider:ProviderDiscard,
@@ -1196,6 +1340,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/fs",
 
 		Provider:ProviderDiscard,
@@ -1204,6 +1349,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/getWorkspaceFolder",
 
 		Provider:ProviderDiscard,
@@ -1212,6 +1358,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/isAgentManaged",
 
 		Provider:ProviderDiscard,
@@ -1220,6 +1367,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/notebookDocuments",
 
 		Provider:ProviderDiscard,
@@ -1228,6 +1376,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onDidChangeConfiguration",
 
 		Provider:ProviderDiscard,
@@ -1236,6 +1385,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onDidChangeNotebookDocument",
 
 		Provider:ProviderDiscard,
@@ -1244,6 +1394,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onDidChangeTextDocument",
 
 		Provider:ProviderDiscard,
@@ -1252,6 +1403,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onDidChangeWorkspaceFolders",
 
 		Provider:ProviderDiscard,
@@ -1260,6 +1412,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onDidCloseNotebookDocument",
 
 		Provider:ProviderDiscard,
@@ -1268,6 +1421,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onDidCloseTextDocument",
 
 		Provider:ProviderDiscard,
@@ -1276,6 +1430,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onDidCreateFiles",
 
 		Provider:ProviderDiscard,
@@ -1284,6 +1439,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onDidDeleteFiles",
 
 		Provider:ProviderDiscard,
@@ -1292,6 +1448,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onDidGrantWorkspaceTrust",
 
 		Provider:ProviderDiscard,
@@ -1300,6 +1457,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onDidOpenNotebookDocument",
 
 		Provider:ProviderDiscard,
@@ -1308,6 +1466,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onDidOpenTextDocument",
 
 		Provider:ProviderDiscard,
@@ -1316,6 +1475,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onDidRenameFiles",
 
 		Provider:ProviderDiscard,
@@ -1324,6 +1484,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onDidSaveNotebookDocument",
 
 		Provider:ProviderDiscard,
@@ -1332,6 +1493,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onDidSaveTextDocument",
 
 		Provider:ProviderDiscard,
@@ -1340,6 +1502,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onWillCreateFiles",
 
 		Provider:ProviderDiscard,
@@ -1348,6 +1511,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onWillDeleteFiles",
 
 		Provider:ProviderDiscard,
@@ -1356,6 +1520,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onWillRenameFiles",
 
 		Provider:ProviderDiscard,
@@ -1364,6 +1529,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onWillSaveNotebookDocument",
 
 		Provider:ProviderDiscard,
@@ -1372,6 +1538,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/onWillSaveTextDocument",
 
 		Provider:ProviderDiscard,
@@ -1380,6 +1547,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/openNotebookDocument",
 
 		Provider:ProviderDiscard,
@@ -1388,6 +1556,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/registerFileSystemProvider",
 
 		Provider:ProviderDiscard,
@@ -1396,6 +1565,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/registerNotebookSerializer",
 
 		Provider:ProviderDiscard,
@@ -1404,6 +1574,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/registerTaskProvider",
 
 		Provider:ProviderDiscard,
@@ -1412,6 +1583,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/registerTextDocumentContentProvider",
 
 		Provider:ProviderDiscard,
@@ -1420,6 +1592,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/registerTimelineProvider",
 
 		Provider:ProviderDiscard,
@@ -1428,6 +1601,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/registerWorkspaceTimelineProvider",
 
 		Provider:ProviderDiscard,
@@ -1436,6 +1610,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/saveAs",
 
 		Provider:ProviderDiscard,
@@ -1444,6 +1619,7 @@ pub const Rows:&[RuleRow] = &[
 	},
 
 	RuleRow {
+
 		Surface:"VSCodeAPI/workspace/textDocuments",
 
 		Provider:ProviderDiscard,
@@ -1455,12 +1631,14 @@ pub const Rows:&[RuleRow] = &[
 
 /// Validates every policy row: VSCodeAPI surface form, provider vocabulary, reason vocabulary, sorted uniqueness.
 pub fn Validate() -> Result<(), String> {
+
 	let mut Previous:Option<&'static str> = None;
 
 	for Row in Rows {
 		if !Row.Surface.starts_with("VSCodeAPI/") || Row.Surface.split('/').count() != 3 {
 			return Err(format!(
 				"extension-api policy: `{}` is not a `VSCodeAPI/<namespace>/<member>` surface",
+
 				Row.Surface
 			));
 		}
@@ -1468,7 +1646,9 @@ pub fn Validate() -> Result<(), String> {
 		if Row.Provider != ProviderDiscard && Row.Provider != ProviderPassthrough {
 			return Err(format!(
 				"extension-api policy: `{}` has provider `{}`; Native and Relay are derived from manual tiles only",
+
 				Row.Surface,
+
 				Row.Provider
 			));
 		}
@@ -1476,7 +1656,9 @@ pub fn Validate() -> Result<(), String> {
 		if !Reasons.contains(&Row.Reason) {
 			return Err(format!(
 				"extension-api policy: `{}` has unknown reason `{}`",
+
 				Row.Surface,
+
 				Row.Reason
 			));
 		}
@@ -1485,6 +1667,7 @@ pub fn Validate() -> Result<(), String> {
 			if Earlier >= Row.Surface {
 				return Err(format!(
 					"extension-api policy: `{}` is duplicated or out of order after `{Earlier}`",
+
 					Row.Surface
 				));
 			}

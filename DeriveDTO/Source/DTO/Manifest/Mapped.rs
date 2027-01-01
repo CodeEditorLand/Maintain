@@ -13,6 +13,7 @@
 /// One Mountain wire type already mapped to a Common DTO.
 #[derive(Debug, Clone, Copy)]
 pub struct ManifestMapped {
+
 	/// Mountain source path, repo-relative.
 	pub Path:&'static str,
 
@@ -29,6 +30,7 @@ pub struct ManifestMapped {
 /// Every Mountain wire type mapped to a Common DTO, in manifest order.
 pub const Const:&[ManifestMapped] = &[
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/ApplicationState/DTO/Workspace/WorkSpaceFolderStateDTO.rs",
 
 		Struct:"WorkspaceWorkSpaceFolderStateDTORow",
@@ -37,7 +39,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Adapt",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Editor/Decorations/DecorationData.rs",
 
 		Struct:"DecorationsDecorationDataRow",
@@ -46,7 +50,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Adapt",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/ApplicationState/DTO/Document/RPCRangeDTO.rs",
 
 		Struct:"DocumentRPCRangeDTORow",
@@ -55,7 +61,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Adapt",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/Environment/Runtime/TestProvider/TestRunStatus.rs",
 
 		Struct:"TestProviderTestRunStatusEnum",
@@ -64,7 +72,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/TextSearchQuery.rs",
 
 		Struct:"TypesTextSearchQueryRow",
@@ -73,7 +83,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/Binary/IPC/Workspace/WorkSpaceFolderCommand/WorkSpaceFolderPayload.rs",
 
 		Struct:"WorkSpaceFolderCommandWorkSpaceFolderPayloadRow",
@@ -82,7 +94,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Adapt",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/TextSearchOptions.rs",
 
 		Struct:"TypesTextSearchOptionsRow",
@@ -91,7 +105,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/ColumnRange.rs",
 
 		Struct:"TypesColumnRangeRow",
@@ -100,7 +116,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/CaptureGroup.rs",
 
 		Struct:"TypesCaptureGroupRow",
@@ -109,7 +127,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/TextMatch.rs",
 
 		Struct:"TypesTextMatchRow",
@@ -118,7 +138,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/FileMatch.rs",
 
 		Struct:"TypesFileMatchRow",
@@ -127,7 +149,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/RPC/Service/Workspace/WorkspaceFolder.rs",
 
 		Struct:"WorkspaceWorkspaceFolderRow",
@@ -136,7 +160,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/ApplicationState/DTO/Surface/WindowStateDTO.rs",
 
 		Struct:"SurfaceWindowStateDTORow",
@@ -145,7 +171,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/ApplicationState/DTO/Document/RPCModelContentChangeDTO.rs",
 
 		Struct:"DocumentRPCModelContentChangeDTORow",
@@ -154,7 +182,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/RPC/Service/Workspace/TextDocumentInfo.rs",
 
 		Struct:"WorkspaceTextDocumentInfoRow",
@@ -163,7 +193,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/Debug/BreakpointEntry.rs",
 
 		Struct:"DebugBreakpointEntryRow",
@@ -172,7 +204,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/Environment/Runtime/TestProvider/TestResult.rs",
 
 		Struct:"TestProviderTestResultRow",
@@ -181,7 +215,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/RPC/Service/Configuration/ConfigurationUpdate.rs",
 
 		Struct:"ConfigurationConfigurationUpdateRow",
@@ -190,7 +226,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/RPC/Service/Configuration/ConfigurationScope.rs",
 
 		Struct:"ConfigurationConfigurationScopeEnum",
@@ -199,7 +237,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/IPC/Common/HealthStatus/SeverityLevel.rs",
 
 		Struct:"HealthStatusSeverityLevelEnum",
@@ -208,7 +248,9 @@ pub const Const:&[ManifestMapped] = &[
 
 		Mode:"Alias",
 	},
+
 	ManifestMapped {
+
 		Path:"Element/Mountain/Configuration/Source/IPC/Common/MessageType/MessagePriority.rs",
 
 		Struct:"MessageTypeMessagePriorityEnum",
@@ -221,6 +263,7 @@ pub const Const:&[ManifestMapped] = &[
 
 /// Validates one ManifestMapped row: Path is required.
 pub fn Validate_ManifestMapped(Body:&ManifestMapped) -> Result<(), String> {
+
 	if Body.Path.trim().is_empty() {
 		return Err(String::from("DeriveDTOManifestMapped: Path is required"));
 	}
@@ -231,15 +274,21 @@ pub fn Validate_ManifestMapped(Body:&ManifestMapped) -> Result<(), String> {
 // Canonical DeriveDTOManifestMapped Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ManifestMappedKind,
+
 	"DeriveDTOManifestMapped",
+
 	ManifestMapped,
+
 	Columns = ["Path", "Struct", "Common", "Mode"],
+
 	Validate = Validate_ManifestMapped
 );
+
 /// Canonical Container row for one ManifestMapped.
 pub type ManifestMappedContainer = Carrier::Row<ManifestMappedKind>;
 
 impl ManifestMapped {
+
 	/// Wraps this ManifestMapped row as one canonical Container row.
 	pub fn As_Container(&self) -> ManifestMappedContainer {
 		ManifestMappedContainer::From_Body(format!("DeriveDTOManifestMapped:{}", self.Path), self.clone())

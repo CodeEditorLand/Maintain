@@ -25,6 +25,7 @@
 
 /// Verify or refresh the Rest fact tree.
 pub fn Fn(Check:bool) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	#[cfg(feature = "Reactor")]
@@ -48,6 +49,7 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 
 	println!(
 		"facts: {}",
+
 		match Outcome.Regenerated {
 			true => "regenerated",
 
@@ -62,6 +64,7 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 /// handle on a current-thread runtime.
 #[cfg(feature = "Reactor")]
 fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> ErrorResultType<()> {
+
 	let Runtime = match Hosted::Execution::Runtime::Current_Thread() {
 		Ok(Runtime) => Runtime,
 
@@ -75,6 +78,7 @@ fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> ErrorResultType<()> {
 	Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async {
 		let Handle = ::Facts::Proactor::Start(
 			::Facts::Proactor::Options::default(),
+
 			|_| {},
 		);
 
@@ -96,6 +100,7 @@ fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> ErrorResultType<()> {
 
 		println!(
 			"facts: {}",
+
 			match Outcome.Regenerated {
 				true => "regenerated",
 
@@ -108,4 +113,5 @@ fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

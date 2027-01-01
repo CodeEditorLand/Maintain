@@ -11,6 +11,7 @@
 
 /// Resolve the typed identity from one product document.
 pub fn Fn(Data:&serde_json::Value) -> ErrorResultType<IdentityTyped> {
+
 	let Object = M!(Take_Some_Or(Data.as_object(), Object, {
 		return Err(RuntimeErrorEnum::Manifest(
 			"product.json is not an object".to_string(),
@@ -23,6 +24,7 @@ pub fn Fn(Data:&serde_json::Value) -> ErrorResultType<IdentityTyped> {
 		Configuration:Data.clone(),
 		DarwinBundleIdentifier:super::Optional::Fn(
 			Object,
+
 			"darwinBundleIdentifier",
 		),
 		DataFolderName:super::Required::Fn(Object, "dataFolderName")?,
@@ -35,10 +37,12 @@ pub fn Fn(Data:&serde_json::Value) -> ErrorResultType<IdentityTyped> {
 		ReportIssueURL:super::Optional::Fn(Object, "reportIssueUrl"),
 		ServerApplicationName:super::Required::Fn(
 			Object,
+
 			"serverApplicationName",
 		)?,
 		ServerDataFolderName:super::Optional::Fn(
 			Object,
+
 			"serverDataFolderName",
 		),
 		URLProtocol:super::Required::Fn(Object, "urlProtocol")?,

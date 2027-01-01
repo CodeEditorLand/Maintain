@@ -3,6 +3,7 @@
 /// The `settle` hook every procedure shares: digest the settle over `Key` and
 /// name `Command` and its gate.
 pub fn Fn(Command:&str, Key:&str) -> Outcome {
+
 	Outcome {
 		Command:String::from(Command),
 
@@ -17,4 +18,5 @@ pub fn Fn(Command:&str, Key:&str) -> Outcome {
 use crate::Build::Driver::Procedure::{
 	Outcome::ProcedureOutcomeRow as Outcome,
 };
+
 use self::Fn as Settle_Outcome;

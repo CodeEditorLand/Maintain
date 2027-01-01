@@ -124,6 +124,7 @@ pub fn Run(
 
 	Config:&crate::Configuration::MaintainConfigurationRow,
 ) -> ErrorResultType<()> {
+
 	match Command {
 		Verb::CLIVerbEnumType::Stage {
 			Profile,
@@ -144,9 +145,13 @@ pub fn Run(
 
 			let Context = crate::Build::Resolution::Plan::Resolve(
 				&Root,
+
 				Profile,
+
 				&[],
+
 				&[],
+
 				Config,
 			)
 			.map_err(|Why| {
@@ -167,8 +172,11 @@ pub fn Run(
 
 			let Outcome = crate::Build::Package::Stage::Stage_Package(
 				&Root,
+
 				&Context.Plan,
+
 				&Context.Environment,
+
 				&Request,
 			)
 			.map_err(RuntimeErrorEnum::Refused)?;
@@ -181,8 +189,11 @@ pub fn Run(
 
 			println!(
 				"Counts: files={}, directories={}, bytes={}",
+
 				Manifest.Counts.Files,
+
 				Manifest.Counts.Directories,
+
 				Manifest.Counts.Bytes
 			);
 
@@ -196,6 +207,7 @@ pub fn Run(
 
 			println!(
 				"Checksums: {} entries, SHA-256 {}",
+
 				Outcome.Sums_Entries, Outcome.Sums_SHA256
 			);
 
@@ -203,11 +215,13 @@ pub fn Run(
 
 			println!(
 				"Wrote: {}",
+
 				Path::new(&Manifest.Package_Root).join(Manifest_File).display()
 			);
 
 			println!(
 				"Wrote: {}",
+
 				Path::new(&Manifest.Package_Root).join(Sums_File).display()
 			);
 
@@ -230,6 +244,7 @@ pub fn Run(
 
 				println!(
 					"Verified: {}",
+
 					match Report.Verified {
 						true => "true",
 
@@ -250,9 +265,13 @@ pub fn Run(
 				if let Some(Counts) = &Report.Counts {
 					println!(
 						"Counts: files={} directories={} bytes={} match={}",
+
 						Counts.Actual.Files,
+
 						Counts.Actual.Directories,
+
 						Counts.Actual.Bytes,
+
 						Counts.Matched
 					);
 				}
@@ -261,9 +280,13 @@ pub fn Run(
 					"Checksums: entries={} checked={} bad={} missing={} \
 					 unlisted={}",
 					Report.Sums.Entries,
+
 					Report.Sums.Checked,
+
 					Report.Sums.Bad,
+
 					Report.Sums.Missing,
+
 					Report.Sums.Unlisted
 				);
 			}
@@ -274,7 +297,9 @@ pub fn Run(
 				false => {
 					Err(RuntimeErrorEnum::Refused(format!(
 						"package verification failed with {} error(s) for {}",
+
 						Report.Errors.len(),
+
 						Report.Package_Root
 					)))
 				},
@@ -286,12 +311,14 @@ pub fn Run(
 				Hosted::Scan::File::Text(Verify_Report).map_err(|Why| {
 					RuntimeErrorEnum::Refused(format!(
 						"read verify report {}: {Why}",
+
 						Verify_Report.display()
 					))
 				})?;
 
 			let Outcome = crate::Build::Package::Probe::Probe_Package(
 				Package_Root,
+
 				&Text,
 			);
 
@@ -309,16 +336,19 @@ pub fn Run(
 
 				println!(
 					"Manifest SHA-256: {:?}",
+
 					Outcome.Packaged_Manifest_SHA256
 				);
 
 				println!(
 					"Reported SHA-256: {:?}",
+
 					Outcome.Reported_Manifest_SHA256
 				);
 
 				println!(
 					"Manifest digest matched: {}",
+
 					Outcome.Manifest_Digest_Matched
 				);
 
@@ -335,7 +365,9 @@ pub fn Run(
 				false => {
 					Err(RuntimeErrorEnum::Refused(format!(
 						"package probe failed with {} finding(s) for {}",
+
 						Outcome.Findings.len(),
+
 						Outcome.Package_Root
 					)))
 				},
@@ -350,6 +382,7 @@ pub fn Run(
 			if let Some(Path_Out) = Out {
 				crate::Build::Package::Ledger::Write_Ledger(
 					Path_Out,
+
 					&Projection,
 				)
 				.map_err(RuntimeErrorEnum::Refused)?;
@@ -377,9 +410,13 @@ pub fn Run(
 
 					println!(
 						"  {} profile={} verified={:?} errors={}",
+
 						Row.ID,
+
 						Profile,
+
 						Row.Verified,
+
 						Row.Errors.len()
 					);
 				}

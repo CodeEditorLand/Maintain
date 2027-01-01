@@ -14,6 +14,7 @@
 
 /// The active rustdoc version line.
 pub fn Fn() -> ErrorResultType<String> {
+
 	let Line = Hosted::Environment::Toolchain::Resolve::Version_Line(
 		Hosted::Environment::Toolchain::Tool::Tool::Rustdoc,
 	)

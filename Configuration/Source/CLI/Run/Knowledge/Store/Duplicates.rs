@@ -12,6 +12,7 @@
 
 /// Report digests claimed by more than one key: two names for one thing.
 pub fn Fn(Store:Option<String>) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -41,4 +42,5 @@ pub fn Fn(Store:Option<String>) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

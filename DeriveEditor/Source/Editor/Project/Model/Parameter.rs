@@ -12,6 +12,7 @@
 /// One operation parameter.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct ModelParameter {
+
 	/// The parameter name, in upstream spelling.
 	pub Name:String,
 
@@ -38,6 +39,7 @@ pub struct ModelParameter {
 
 /// Validates one ModelParameter row: Name is required.
 pub fn Validate_ModelParameter(Body:&ModelParameter) -> Result<(), String> {
+
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("DeriveEditorModelParameter: Name is required"));
 	}
@@ -48,15 +50,21 @@ pub fn Validate_ModelParameter(Body:&ModelParameter) -> Result<(), String> {
 // Canonical DeriveEditorModelParameter Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelParameterKind,
+
 	"DeriveEditorModelParameter",
+
 	ModelParameter,
+
 	Columns = ["Name", "Type", "Default", "Mutable"],
+
 	Validate = Validate_ModelParameter
 );
+
 /// Canonical Container row for one ModelParameter.
 pub type ModelParameterContainer = Carrier::Row<ModelParameterKind>;
 
 impl ModelParameter {
+
 	/// Wraps this ModelParameter row as one canonical Container row.
 	pub fn As_Container(&self) -> ModelParameterContainer {
 		ModelParameterContainer::From_Body(format!("DeriveEditorModelParameter:{}", self.Name), self.clone())

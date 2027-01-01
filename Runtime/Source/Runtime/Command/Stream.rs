@@ -52,12 +52,14 @@ fn Prepare(
 
 	Environment:&[(&str, &str)],
 ) -> (String, Hosted::Process::Specification) {
+
 	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
 	let Path = match Environment
 		.iter()
 		.find(|Pair| Pair.0.eq_ignore_ascii_case("PATH"))
 		.map(|Pair| Pair.1)
+
 	{
 		Some(Base) => {
 			Some(crate::Shell::Environment::Path_Value::Fn(Base, &[]))
@@ -106,6 +108,7 @@ pub fn Fn(
 
 	Environment:&[(&str, &str)],
 ) -> ErrorResultType<i32> {
+
 	Run_Child(Program, Args, CWD, Environment).map(|(Code, _Usage)| Code)
 }
 
@@ -120,6 +123,7 @@ fn Run_Child(
 
 	Environment:&[(&str, &str)],
 ) -> ErrorResultType<(i32, Hosted::Platform::Process::Usage::Usage)> {
+
 	let (Resolved, Specification) = Prepare(Program, Args, CWD, Environment);
 
 	let Cancel = Hosted::Process::Cancellation::New();
@@ -149,6 +153,7 @@ pub fn Measured(
 
 	Environment:&[(&str, &str)],
 ) -> ErrorResultType<i32> {
+
 	let (Outcome, Measured) = Hosted::Stage::Measure_Child(|| {
 		match Run_Child(Program, Args, CWD, Environment) {
 			Ok((Code, Usage)) => (Ok(Code), Usage),
@@ -163,6 +168,7 @@ pub fn Measured(
 		Ok(Code) if *Code == 0 => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
+
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Changed(true)
@@ -171,6 +177,7 @@ pub fn Measured(
 		Ok(_) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
+
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Success(false)
@@ -179,6 +186,7 @@ pub fn Measured(
 		Err(_) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
+
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Success(false)
@@ -209,6 +217,7 @@ pub fn Supervised(
 
 	Policy:&crate::Command::Supervise::Policy::SupervisePolicy,
 ) -> ErrorResultType<i32> {
+
 	let ProgramOwned = Program.to_string();
 
 	let ArgsOwned:Vec<String> = M!(Texted_List(Args));
@@ -236,7 +245,9 @@ pub fn Supervised(
 
 		Hosted::Process::Spawn::Live(
 			&Specification,
+
 			Hosted::Platform::Process::Policy::Owned,
+
 			None,
 		)
 	};

@@ -11,6 +11,7 @@
 
 /// The one selection pass over a parsed Rust module.
 pub struct RustRustCollector<'a> {
+
 	/// The repository-relative file the call sites were read from.
 	pub File:String,
 

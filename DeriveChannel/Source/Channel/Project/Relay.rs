@@ -16,6 +16,7 @@
 /// One channel relay.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectRelay {
+
 	/// The Tauri event channel.
 	pub Source:String,
 
@@ -26,6 +27,7 @@ pub struct ProjectRelay {
 
 /// Validates one ProjectRelay row: Source is required.
 pub fn Validate_ProjectRelay(Body:&ProjectRelay) -> Result<(), String> {
+
 	if Body.Source.trim().is_empty() {
 		return Err(String::from("DeriveChannelProjectRelay: Source is required"));
 	}
@@ -36,15 +38,21 @@ pub fn Validate_ProjectRelay(Body:&ProjectRelay) -> Result<(), String> {
 // Canonical DeriveChannelProjectRelay Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectRelayKind,
+
 	"DeriveChannelProjectRelay",
+
 	ProjectRelay,
+
 	Columns = ["Source", "Target"],
+
 	Validate = Validate_ProjectRelay
 );
+
 /// Canonical Container row for one ProjectRelay.
 pub type ProjectRelayContainer = Carrier::Row<ProjectRelayKind>;
 
 impl ProjectRelay {
+
 	/// Wraps this ProjectRelay row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectRelayContainer {
 		ProjectRelayContainer::From_Body(format!("DeriveChannelProjectRelay:{}", self.Source), self.clone())

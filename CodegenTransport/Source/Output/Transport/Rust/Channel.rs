@@ -22,6 +22,7 @@
 
 /// Pack every manifest channel into column tokens.
 pub fn Fn(Rows:&[Channel], Table:&mut super::Table::RustTable) {
+
 	let ID:Vec<TokenStream> =
 		Rows.iter().map(|Row| Table.Index(Row.NoticeID.as_str())).collect();
 
@@ -189,5 +190,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::RustTable) {
 }
 
 use Common::Transport::Manifest::Entry::Channel;
+
 use proc_macro2::{Literal, TokenStream};
+
 use quote::{format_ident, quote};

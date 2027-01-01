@@ -18,6 +18,7 @@
 /// One rendered step row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
+
 	/// Step title.
 	pub Title:String,
 
@@ -37,6 +38,7 @@ pub struct Entry {
 /// The fields the Markdown renderer needs from one report.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Document {
+
 	/// Scenario title.
 	pub Title:String,
 
@@ -73,6 +75,7 @@ pub struct Document {
 
 /// Renders one scenario report as Markdown.
 pub fn Render(Value:&Document) -> String {
+
 	let mut Lines:Vec<String> = Vec::new();
 
 	Lines.push(format!("# Scenario report - {}", Value.Title));
@@ -81,6 +84,7 @@ pub fn Render(Value:&Document) -> String {
 
 	Lines.push(format!(
 		"- Scenario: `{}` (adapter: {})",
+
 		Value.ID, Value.Adapter
 	));
 
@@ -88,11 +92,17 @@ pub fn Render(Value:&Document) -> String {
 
 	Lines.push(format!(
 		"- Verdict: **{}** - {}/{} passed, {} failed, {} errored, {} skipped",
+
 		Value.Verdict,
+
 		Value.Passed,
+
 		Value.Total,
+
 		Value.Failed,
+
 		Value.Errored,
+
 		Value.Skipped
 	));
 
@@ -117,6 +127,7 @@ pub fn Render(Value:&Document) -> String {
 
 		Lines.push(format!(
 			"| {} | {} | {} | {} |",
+
 			Result.Title, Result.Status, Result.Duration_Milliseconds, Detail
 		));
 	}
@@ -128,6 +139,7 @@ pub fn Render(Value:&Document) -> String {
 
 /// Validates one Entry row: Title is required.
 pub fn Validate_Entry(Body:&Entry) -> Result<(), String> {
+
 	if Body.Title.trim().is_empty() {
 		return Err(String::from("ScenarioEntry: Title is required"));
 	}
@@ -138,15 +150,21 @@ pub fn Validate_Entry(Body:&Entry) -> Result<(), String> {
 // Canonical ScenarioEntry Container kind (`Body = Entry`).
 Carrier::Define_Container_Kind!(
 	EntryKind,
+
 	"ScenarioEntry",
+
 	Entry,
+
 	Columns = ["Title", "Status", "Duration_Milliseconds", "Detail", "Error"],
+
 	Validate = Validate_Entry
 );
+
 /// Canonical Container row for one Entry.
 pub type EntryContainer = Carrier::Row<EntryKind>;
 
 impl Entry {
+
 	/// Wraps this Entry row as one canonical Container row.
 	pub fn As_Container(&self) -> EntryContainer {
 		EntryContainer::From_Body(format!("ScenarioEntry:{}", self.Title), self.clone())
@@ -155,6 +173,7 @@ impl Entry {
 
 /// Validates one Document row: ID is required.
 pub fn Validate_Document(Body:&Document) -> Result<(), String> {
+
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("ScenarioDocument: ID is required"));
 	}
@@ -165,15 +184,21 @@ pub fn Validate_Document(Body:&Document) -> Result<(), String> {
 // Canonical ScenarioDocument Container kind (`Body = Document`).
 Carrier::Define_Container_Kind!(
 	DocumentKind,
+
 	"ScenarioDocument",
+
 	Document,
+
 	Columns = ["Title", "ID", "Adapter", "Generated_At", "Verdict", "Passed", "Total", "Failed", "Errored", "Skipped", "Results"],
+
 	Validate = Validate_Document
 );
+
 /// Canonical Container row for one Document.
 pub type DocumentContainer = Carrier::Row<DocumentKind>;
 
 impl Document {
+
 	/// Wraps this Document row as one canonical Container row.
 	pub fn As_Container(&self) -> DocumentContainer {
 		DocumentContainer::From_Body(format!("ScenarioDocument:{}", self.ID), self.clone())

@@ -2,6 +2,7 @@
 
 /// What one inference hook is handed.
 pub struct ContractContextRowType {
+
 	/// The profile name the plan was derived for.
 	pub Profile:String,
 

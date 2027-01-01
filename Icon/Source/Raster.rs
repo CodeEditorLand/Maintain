@@ -11,10 +11,12 @@ use image::{
 		png::{CompressionType, FilterType, PngEncoder},
 	},
 };
+
 use resvg::{tiny_skia, usvg};
 
 /// Parse and validate the rendered SVG.
 pub fn Tree(SVG: &str) -> Result<usvg::Tree, String> {
+
 	let Font = usvg::FontdbResolver::system();
 
 	let Resolvers = usvg::Resolvers { font: &Font, ..Default::default() };
@@ -44,6 +46,7 @@ pub fn Tree(SVG: &str) -> Result<usvg::Tree, String> {
 
 /// Rasterise one square SVG at `Size`.
 pub fn Image(Tree: &usvg::Tree, Size: u32) -> Result<RgbaImage, String> {
+
 	let Width = Tree.size().width();
 
 	if Width <= 0.0 {
@@ -57,7 +60,9 @@ pub fn Image(Tree: &usvg::Tree, Size: u32) -> Result<RgbaImage, String> {
 
 	resvg::render(
 		Tree,
+
 		tiny_skia::Transform::from_scale(Scale, Scale),
+
 		&mut Pixmap.as_mut(),
 	);
 
@@ -72,8 +77,11 @@ pub fn Image(Tree: &usvg::Tree, Size: u32) -> Result<RgbaImage, String> {
 
 			RGBA.extend_from_slice(&[
 				Pixel.red(),
+
 				Pixel.green(),
+
 				Pixel.blue(),
+
 				Pixel.alpha(),
 			]);
 		}
@@ -85,6 +93,7 @@ pub fn Image(Tree: &usvg::Tree, Size: u32) -> Result<RgbaImage, String> {
 
 /// Encode one raster image as PNG.
 pub fn PNG(Image: &RgbaImage) -> Result<Vec<u8>, String> {
+
 	let mut Bytes = Vec::new();
 
 	M!((PngEncoder::new_with_quality(
@@ -109,6 +118,7 @@ pub fn PNG(Image: &RgbaImage) -> Result<Vec<u8>, String> {
 
 /// Encode the common ICO sizes Tauri's Windows path expects.
 pub fn Ico(Tree: &usvg::Tree) -> Result<Vec<u8>, String> {
+
 	let mut Frames = Vec::new();
 
 	for Size in [16, 24, 32, 48, 64, 256] {
@@ -147,16 +157,26 @@ pub fn Ico(Tree: &usvg::Tree) -> Result<Vec<u8>, String> {
 
 /// Encode the ICNS entries Tauri's macOS path expects.
 pub fn Icns(Tree: &usvg::Tree) -> Result<Vec<u8>, String> {
+
 	const Entries: &[(&str, u32)] = &[
 		("is32", 16),
+
 		("ic11", 32),
+
 		("il32", 32),
+
 		("ic12", 64),
+
 		("ic07", 128),
+
 		("ic13", 256),
+
 		("ic08", 256),
+
 		("ic14", 512),
+
 		("ic09", 512),
+
 		("ic10", 1024),
 	];
 

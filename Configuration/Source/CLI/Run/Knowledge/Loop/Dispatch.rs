@@ -12,6 +12,7 @@
 
 /// Run the producer builds the claims say are needed, until they settle.
 pub fn Fn(Cap:u32, Store:Option<String>) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -27,8 +28,11 @@ pub fn Fn(Cap:u32, Store:Option<String>) -> ErrorResultType<()> {
 
 	println!(
 		"dispatch	{} round(s), {} producer(s) ran, {} claim(s) waiting",
+
 		Outcome.Rounds,
+
 		Outcome.Ran.len(),
+
 		Outcome.Waiting.len()
 	);
 
@@ -46,4 +50,5 @@ pub fn Fn(Cap:u32, Store:Option<String>) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

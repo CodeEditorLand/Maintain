@@ -49,68 +49,111 @@
 const Legacy_Files:&[(&str, usize, &str, &str)] = &[
 	(
 		"Element/Cocoon/Source/Protocol/Relay/Function/Flow/Shared.ts",
+
 		1,
+
 		"legacy",
+
 		"Schedulers keyed by URL is process-lifetime relay scheduling state; an abandoned queued call can still stall the next session. It is not a plain set/map session scope (each scheduler owns a bounded queue and timer), so draining or timing it out needs the relay scheduler owner.",
 	),
+
 	(
 		"Element/Cocoon/Source/Protocol/Relay/Function/Transport/AcquireSession.ts",
+
 		2,
+
 		"intentional",
+
 		"Sessions and SessionErrorWatchers are HTTP/2 session reuse across extension-host restarts, evicted on error/close/goaway; they are not extension-host session state.",
 	),
+
 	(
 		"Element/Cocoon/Source/Protocol/Relay/Value/State.ts",
+
 		5,
+
 		"reset",
+
 		"Relay capture maps are cleared by ResetRelayState, which also resets Counter, ShowTextDocumentResolver and the LiveEditorFlows session scope; called on StartHost, Close and from DetachExtHost (mountain-reply-routing task-197).",
 	),
+
 	(
 		"Element/Cocoon/Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.ts",
+
 		3,
+
 		"reset",
+
 		"Delivered, Removed and Waiters are reset by ResetDocumentRelayReadiness, called from DetachExtHost and AttachExtHost.",
 	),
+
 	(
 		"Element/Cocoon/Source/Protocol/Server/Value/State.ts",
+
 		2,
+
 		"legacy",
+
 		"PendingRequests and Sessions belong to the extension-host relay session; their DetachExtHost/AttachExtHost reset is owned by mountain-reply-routing (task-197) alongside ResetReplyRouting.",
 	),
+
 	(
 		"Element/Wind/Source/FileSystem/Implementation/WatchRegistry.ts",
+
 		1,
+
 		"cache",
+
 		"GlobCache is a bounded pure parse cache (pattern plus ignoreCase to matcher); the watch registrations themselves live in the shared ExtensionHostSessions scope (ExtensionHostSession.ts) cleared with the port session on every AcquireExtensionHostPort.",
 	),
+
 	(
 		"Element/Sky/Source/Function/Sky/Bridge/InstallComments.ts",
+
 		1,
+
 		"reset",
+
 		"Controllers is unregistered from ICommentService and cleared by ResetCommentsSession, registered through RegisterCleanup (or a one-shot pagehide fallback) on bridge teardown.",
 	),
+
 	(
 		"Element/Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts",
+
 		7,
+
 		"reset",
+
 		"Notebook, kernel, selection and model-binding maps are disposed and cleared by ResetNotebooksSession, registered through RegisterCleanup (or a one-shot pagehide fallback) on bridge teardown.",
 	),
+
 	(
 		"Element/Sky/Source/Function/Sky/Bridge/InstallTests.ts",
+
 		8,
+
 		"reset",
+
 		"Test controller/adapter/run/profile/event maps are disposed and cleared by ResetTestsSession, which advances the poll generation fence and is registered through RegisterCleanup (or a one-shot pagehide fallback) on bridge teardown.",
 	),
+
 	(
 		"Element/Sky/Source/Function/Sky/Bridge/ServiceReadiness.ts",
+
 		1,
+
 		"reset",
+
 		"ActiveGates is cleared by DisposeServiceGates, called from bridge cleanup and the one-shot pagehide listener, which re-arms itself after the reset.",
 	),
+
 	(
 		"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
+
 		3,
+
 		"reset",
+
 		"TreeViewDropFiles is cleared and RegisteredOutputChannels/OutputChannels are cleared and reassigned by the bridge cleanup; InstallTests, InstallComments and InstallNotebooks receive RegisterCleanup through the same cleanup list.",
 	),
 ];
@@ -118,40 +161,58 @@ const Legacy_Files:&[(&str, usize, &str, &str)] = &[
 /// Files that own session state through the shared scope and MUST keep it.
 const Scope_Files:&[(&str, &str)] = &[
 	("Substrate/Hosted/Source/SessionScope.rs", "SessionScope<"),
+
 	(
 		"Element/Common/TypeScript/Function/SessionScope.ts",
+
 		"CreateSessionScope",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider/WatchExtensionStorage.rs",
+
 		"Hosted::SessionScope",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider/Sync/SyncKeyRegistry.rs",
+
 		"Hosted::SessionScope",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Extensions/ExtHostTerminalOwners.rs",
+
 		"Hosted::SessionScope",
 	),
+
 	(
 		"Element/Cocoon/Source/Protocol/EditorFlow/State/Value/LiveEditorFlows.ts",
+
 		"CreateSessionScope",
 	),
+
 	(
 		"Element/Cocoon/Source/Protocol/Ownership/ExtHostFrameOwnership.ts",
+
 		"CreateSessionScope",
 	),
+
 	(
 		"Element/Wind/Source/Function/MessagePort/AcquireExtensionHostPort.ts",
+
 		"ExtensionHostSessions",
 	),
+
 	(
 		"Element/Wind/Source/Function/MessagePort/ExtensionHostSession.ts",
+
 		"CreateSessionScope",
 	),
+
 	(
 		"Element/Wind/Source/FileSystem/Implementation/WatchRegistry.ts",
+
 		"ExtensionHostSession",
 	),
 ];
@@ -159,50 +220,76 @@ const Scope_Files:&[(&str, &str)] = &[
 /// TypeScript bridge/relay roots scanned for module-level mutable maps/sets.
 const TS_Roots:&[&str] = &[
 	"Element/Cocoon/Source/Protocol/Relay",
+
 	"Element/Cocoon/Source/Protocol/Server",
+
 	"Element/Cocoon/Source/Protocol/EditorFlow",
+
 	"Element/Cocoon/Source/Protocol/Ownership",
+
 	"Element/Wind/Source/Function/MessagePort",
+
 	"Element/Wind/Source/FileSystem/Implementation",
+
 	"Element/Sky/Source/Function/Sky/Bridge",
 ];
 
 /// Rust extension-host state roots scanned for static mutable maps/sets.
 const Rust_Roots:&[&str] = &[
 	"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider",
+
 	"Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider",
+
 	"Element/Mountain/Configuration/Source/ApplicationState/State/ExtensionState",
+
 	"Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement",
 ];
 
 /// Rust static-map tokens that must be replaced by `Hosted::SessionScope`.
 const Rust_Tokens:&[&str] = &[
 	"OnceLock<Mutex<HashSet",
+
 	"OnceLock<Mutex<HashMap",
+
 	"OnceLock<Mutex<BTreeMap",
+
 	"OnceLock<Mutex<BBTreeMap",
+
 	"Mutex<HashSet",
+
 	"Mutex<HashMap",
+
 	"Mutex<BTreeMap",
+
 	"Mutex<BBTreeMap",
 ];
 
 /// Directory names never descended into while scanning roots.
 const Ignore_Directories:&[&str] = &[
 	"node_modules",
+
 	"Target",
+
 	"target",
+
 	"Generated",
+
 	"generated",
+
 	"Documentation",
+
 	"Test",
+
 	"tests",
+
 	"dist",
+
 	".git",
 ];
 
 /// Report unregistered module-level session maps and ratchet legacy ones.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("session-scope");
@@ -230,6 +317,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Err(_) => {
 				Out.Error(
 					"session-scope-registration-missing",
+
 					&format!(
 						"{Path}: registered session-scope owner file is missing"
 					),
@@ -360,6 +448,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	for (Index, (Path, Expected, Disposition, _)) in
 		Legacy_Files.iter().enumerate()
+
 	{
 		let Actual = Legacy_Counts[Index];
 
@@ -386,6 +475,7 @@ fn Collect_TS(
 
 	Relative:&str,
 ) -> Option<(Vec<String>, Option<(usize, usize)>)> {
+
 	let Text = match Hosted::Scan::File::Text(Path) {
 		Ok(Text) => Text,
 
@@ -407,24 +497,34 @@ fn Collect_TS(
 
 			None => false,
 		} && (Line.starts_with("const ") || Line.starts_with("let "))
+
 		{
 			if [
 				"new Map<",
+
 				"new Map(",
+
 				"new WeakMap<",
+
 				"new WeakMap(",
+
 				"new Set<",
+
 				"new Set(",
+
 				"new WeakSet<",
+
 				"new WeakSet(",
 			]
 			.iter()
 			.any(|Token| Line.contains(*Token))
+
 			{
 				if !(Line.contains("new Set([")
 					|| Line.contains("ReadonlySet")
 					|| Line.contains("ReadonlyMap")
 					|| Line.contains("readonly"))
+
 				{
 					Hit = true;
 				}
@@ -440,6 +540,7 @@ fn Collect_TS(
 				|| Trim.contains(": new Set(")
 				|| Trim.contains(": new WeakMap(")
 				|| Trim.contains(": new WeakSet("))
+
 		{
 			Hit = true;
 		}
@@ -457,6 +558,7 @@ fn Collect_TS(
 
 	if let Some(Row) =
 		Legacy_Files.iter().position(|(Path, ..)| *Path == Relative)
+
 	{
 		let Expected = Legacy_Files[Row].1;
 
@@ -486,6 +588,7 @@ fn Collect_Rust(
 
 	Relative:&str,
 ) -> Option<Vec<String>> {
+
 	let Text = match Hosted::Scan::File::Text(Path) {
 		Ok(Text) => Text,
 

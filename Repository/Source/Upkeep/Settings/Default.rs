@@ -30,6 +30,7 @@
 /// Returns an error from `Scope::Fn`; per-repository `gh` failures are reported
 /// as warnings.
 pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()> {
+
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Branch, &["default", Name]);
@@ -43,14 +44,19 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 	for Target in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			crate::Read::Locate::Handle::Fn(Target),
+
 			Found,
+
 			_,
+
 			continue
 		));
 
 		let Slug = M!(Let_Some(
 			crate::RemoteAccess::Access::URL::Slug::Fn(&Handle),
+
 			Slug,
+
 			{
 				Skipped += 1;
 
@@ -62,10 +68,15 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 
 		let Args = [
 			"repo".to_string(),
+
 			"edit".to_string(),
+
 			"--repo".to_string(),
+
 			Slug.clone(),
+
 			"--default-branch".to_string(),
+
 			Name.to_string(),
 		];
 
@@ -74,6 +85,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 
 			Report::Detail(
 				Word::Plan,
+
 				&[&Slug, &format!("would default to {}", Name)],
 			);
 
@@ -92,7 +104,9 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 
 				Report::Warn(
 					&Target.Path.display().to_string(),
+
 					Word::Branch,
+
 					&format!("{}: {}", Slug, Cause),
 				);
 			},
@@ -101,12 +115,18 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			&Done.to_string(),
+
 			::Runtime::Report::Phase::Fn(DryRun, "to set", "set"),
+
 			&Failed.to_string(),
+
 			"failed",
+
 			&Skipped.to_string(),
+
 			"skipped",
 		],
 	);

@@ -6,6 +6,7 @@
 //!   `sky://` wire.
 
 impl SkyChannelRequestCollector<'_> {
+
 	/// Record one call when its argument at `Index` resolves to a `sky://`
 	/// wire.
 	pub fn Record(
@@ -19,6 +20,7 @@ impl SkyChannelRequestCollector<'_> {
 			.iter()
 			.nth(Index)
 			.and_then(|Each| self.Wire(Each))
+
 		{
 			Some(Value) => Value,
 
@@ -34,4 +36,5 @@ impl SkyChannelRequestCollector<'_> {
 }
 
 use crate::SkyChannel::Project::Emit;
+
 use super::Struct::SkyChannelRequestCollector;

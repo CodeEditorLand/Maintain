@@ -12,6 +12,7 @@
 
 /// Read a Factory expansion manifest, check it and print its digest.
 pub fn Fn(Path:std::path::PathBuf) -> ErrorResultType<()> {
+
 	let Parsed = Factory::Report::Manifest::ReportManifest::Read(&Path)
 		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
@@ -19,6 +20,7 @@ pub fn Fn(Path:std::path::PathBuf) -> ErrorResultType<()> {
 
 	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::RecordWord::Kind,
+
 		&["Manifest", &Parsed.Len().to_string(), &Parsed.Digest()],
 	);
 

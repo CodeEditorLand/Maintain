@@ -35,6 +35,7 @@ pub mod Vendored;
 /// Returns `Enum::Git` when the repository cannot be opened, its config
 /// cannot be read, or `core.hooksPath` cannot be set.
 pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
+
 	if Vendored::Fn(&Target.Path) {
 		return Ok("vendored tree, left alone".to_string());
 	}
@@ -61,8 +62,11 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 
 	Ok(format!(
 		"set {}={}, {} hooks marked executable",
+
 		Key::Const,
+
 		Tracked::Const,
+
 		Mark::Fn(&Folder)
 	))
 }

@@ -11,6 +11,7 @@
 
 /// Read one TOML manifest as a document.
 pub fn Fn(At:&Path) -> ErrorResultType<DocumentMut> {
+
 	Hosted::Scan::File::Text(At)
 		.map_err(|Cause| {
 			RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))

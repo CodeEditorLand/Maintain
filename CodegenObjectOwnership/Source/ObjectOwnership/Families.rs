@@ -21,67 +21,104 @@
 /// The derived rows and provenance.
 #[derive(Clone)]
 pub struct Derived {
+
 	pub Ownership:Vec<Common::ObjectOwnership::Row::Row>,
+
 	pub Providers:Vec<Common::Provider::Registration::Row>,
+
 	pub Provenance:String,
 }
 
 /// Derive the family rows from versioned upstream facts.
 pub fn Fn(Store_Path:&Path) -> Result<Derived, String> {
+
 	let Protocol = Store::Upstream::VSCodeProtocol::Read(Store_Path)
 		.map_err(|Why| format!("ownership families: protocol facts: {Why}"))?;
+
 	let API = Store::Upstream::VSCodeAPI::Read(Store_Path)
 		.map_err(|Why| format!("ownership families: API facts: {Why}"))?;
+
 	let Provenance = match Store::Upstream::FactSnapshot::Read_Manifest(Store_Path) {
 		Ok(Manifest) if !Manifest.Upstream.Version.is_empty() || !Manifest.Upstream.Digest.is_empty() =>
 			format!("upstream={}@{}", Manifest.Upstream.Version, Manifest.Upstream.Digest),
+
 		_ => String::from("upstream=unknown"),
 	};
+
 	let mut Ownership = Vec::new();
+
 	let mut Providers = Vec::new();
+
 	for Slug in [
 		"status-item",
+
 		"scm-provider",
+
 		"command",
+
 		"webview",
+
 		"terminal",
+
 		"test",
+
 		"debug",
+
 		"language-provider",
+
 		"diagnostic",
+
 		"decoration",
+
 		"task",
+
 		"comment",
+
 		"notebook",
+
 		"chat",
 	] {
 		if Detect(&Protocol, &API, Slug) {
 			Ownership.push(Ownership_Row(Slug).ok_or_else(|| format!("no ownership metadata for {Slug}"))?);
 		}
 	}
+
 	for Slug in [
 		"language-provider",
+
 		"diagnostic",
+
 		"decoration",
+
 		"scm-provider",
+
 		"test",
+
 		"debug",
+
 		"webview",
+
 		"terminal",
+
 		"task",
+
 		"comment",
+
 		"notebook",
+
 		"chat",
 	] {
 		if Detect(&Protocol, &API, Slug) {
 			Providers.push(Provider_Row(Slug).ok_or_else(|| format!("no provider metadata for {Slug}"))?);
 		}
 	}
+
 	Ok(Derived { Ownership, Providers, Provenance })
 }
 
 /// Whether the upstream facts declare the family evidence.
 fn Detect(Protocol:&Store::Upstream::VSCodeProtocol::Fact, API:&[Store::Upstream::VSCodeAPI::Type], Slug:&str) -> bool {
+
 	match Slug {
 		"status-item" => API.iter().any(|A| A.Key.contains("createStatusBarItem") || A.Key.contains("StatusBarItem")) || Protocol.Methods.iter().any(|M| M.Method.contains("statusBar")),
 
@@ -117,6 +154,7 @@ fn Detect(Protocol:&Store::Upstream::VSCodeProtocol::Fact, API:&[Store::Upstream
 
 /// One derived ownership family row.
 fn Ownership_Row(Slug:&str) -> Option<Common::ObjectOwnership::Row::Row> {
+
 	Some(match Slug {
 		"status-item" => Row {
 			Family:Family::StatusItem,
@@ -508,6 +546,7 @@ fn Ownership_Row(Slug:&str) -> Option<Common::ObjectOwnership::Row::Row> {
 
 /// One derived provider-registration family row.
 fn Provider_Row(Slug:&str) -> Option<Common::Provider::Registration::Row> {
+
 	use Common::Provider::Registration::{Family, Key_Kind, Row};
 
 	Some(match Slug {
@@ -709,21 +748,32 @@ fn Provider_Row(Slug:&str) -> Option<Common::Provider::Registration::Row> {
 
 /// Write or compare the generated family table projections.
 pub fn Emit(LandRoot:&Path, Derived:&Derived, DryRun:bool) -> Result<bool, String> {
+
 	let Ownership_Text = Render_Ownership_Table(&Derived.Ownership, &Derived.Provenance);
+
 	let Provider_Text = Render_Provider_Table(&Derived.Providers, &Derived.Provenance);
+
 	let Ownership_At = LandRoot.join("Element/Common/Configuration/Source/Generated/ObjectOwnershipTable.rs");
+
 	let Provider_At = LandRoot.join("Element/Common/Configuration/Source/Generated/ProviderRegistrationTable.rs");
+
 	if DryRun {
 		let Changed_Ownership = std::fs::read_to_string(&Ownership_At).map(|Old| Old != Ownership_Text).unwrap_or(true);
+
 		let Changed_Provider = std::fs::read_to_string(&Provider_At).map(|Old| Old != Provider_Text).unwrap_or(true);
+
 		return Ok(Changed_Ownership || Changed_Provider);
 	}
+
 	Hosted::File::WriteChanged::Fn(&Ownership_At, &Ownership_Text).map_err(|Why| format!("ownership table: {Why}"))?;
+
 	Hosted::File::WriteChanged::Fn(&Provider_At, &Provider_Text).map_err(|Why| format!("provider table: {Why}"))?;
+
 	Ok(true)
 }
 
 fn Render_Ownership_Table(Rows:&[Common::ObjectOwnership::Row::Row], Provenance:&str) -> String {
+
 	let Provenance_Literal = Hosted::Code::Literal::Fn(Provenance);
 
 	let Provenance_Doc = format!("Provenance of the derived family rows ({Provenance}).");
@@ -797,6 +847,7 @@ fn Render_Ownership_Table(Rows:&[Common::ObjectOwnership::Row::Row], Provenance:
 }
 
 fn Render_Provider_Table(Rows:&[Common::Provider::Registration::Row], Provenance:&str) -> String {
+
 	let Provenance_Literal = Hosted::Code::Literal::Fn(Provenance);
 
 	let Provenance_Doc = format!("Provenance of the derived provider-registration family rows ({Provenance}).");
@@ -805,6 +856,7 @@ fn Render_Provider_Table(Rows:&[Common::Provider::Registration::Row], Provenance
 		.iter()
 		.map(|Row| {
 			let Family = Variant_Ident(&format!("{:?}", Row.Family));
+
 			quote! { #Family, }
 		})
 		.collect();
@@ -813,6 +865,7 @@ fn Render_Provider_Table(Rows:&[Common::Provider::Registration::Row], Provenance
 		.iter()
 		.map(|Row| {
 			let Family = Variant_Ident(&format!("{:?}", Row.Family));
+
 			quote! { Family::#Family, }
 		})
 		.collect();
@@ -821,7 +874,9 @@ fn Render_Provider_Table(Rows:&[Common::Provider::Registration::Row], Provenance
 		.iter()
 		.map(|Row| {
 			let Family = Variant_Ident(&format!("{:?}", Row.Family));
+
 			let Name = Hosted::Code::Literal::Fn(&Row.Name);
+
 			quote! { Family::#Family => #Name, }
 		})
 		.collect();
@@ -830,12 +885,19 @@ fn Render_Provider_Table(Rows:&[Common::Provider::Registration::Row], Provenance
 		.iter()
 		.map(|Row| {
 			let Family = Variant_Ident(&format!("{:?}", Row.Family));
+
 			let Name = Hosted::Code::Literal::Fn(&Row.Name);
+
 			let Key_Kind = Variant_Ident(&format!("{:?}", Row.Key_Kind));
+
 			let Owner = Hosted::Code::Literal::Fn(&Row.Owner);
+
 			let Storage = Hosted::Code::Literal::Fn(&Row.Storage);
+
 			let Docs = Hosted::Code::Literal::Fn(&Row.Docs);
+
 			let Selector = Row.Selector;
+
 			quote! {
 				Row {
 					Family: Family::#Family,
@@ -889,11 +951,13 @@ fn Render_Provider_Table(Rows:&[Common::Provider::Registration::Row], Provenance
 
 /// Parse one generated enum variant identifier.
 fn Variant_Ident(Value:&str) -> syn::Ident {
+
 	syn::Ident::new(Value, proc_macro2::Span::call_site())
 }
 
 /// Validates one Derived row: Provenance is required.
 pub fn Validate_Derived(Body:&Derived) -> Result<(), String> {
+
 	if Body.Provenance.trim().is_empty() {
 		return Err(String::from("CodegenObjectOwnershipDerived: Provenance is required"));
 	}
@@ -904,15 +968,21 @@ pub fn Validate_Derived(Body:&Derived) -> Result<(), String> {
 // Canonical CodegenObjectOwnershipDerived Container kind (`Body = Derived`).
 Carrier::Define_Container_Kind!(
 	DerivedKind,
+
 	"CodegenObjectOwnershipDerived",
+
 	Derived,
+
 	Columns = ["Ownership", "Providers", "Provenance"],
+
 	Validate = Validate_Derived
 );
+
 /// Canonical Container row for one Derived.
 pub type DerivedContainer = Carrier::Row<DerivedKind>;
 
 impl Derived {
+
 	/// Wraps this Derived row as one canonical Container row.
 	pub fn As_Container(&self) -> DerivedContainer {
 		DerivedContainer::From_Body(format!("CodegenObjectOwnershipDerived:{}", self.Provenance), self.clone())

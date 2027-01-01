@@ -3,6 +3,7 @@
 /// Render the per-profile descriptor table consumed by
 /// `Build::Resolution::Profile_Descriptor`.
 pub fn Fn(Profiles:&[Resolved]) -> String {
+
 	let mut Out = String::new();
 
 	let _ = write!(Out, "{}\n", Provenance().Banner(false));
@@ -17,7 +18,9 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 
 	let _ = write!(
 		Out,
+
 		"pub(crate) const Const:[super::Descriptor; {}] = [\n",
+
 		Profiles.len()
 	);
 
@@ -32,7 +35,9 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 
 		let _ = write!(
 			Out,
+
 			"\t\tCargo_Profile:{},\n",
+
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.Cargo_Profile))
 		);
 
@@ -44,7 +49,9 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 
 		let _ = write!(
 			Out,
+
 			"\t\tExtensionHost:{},\n",
+
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.ExtensionHost))
 		);
 
@@ -52,7 +59,9 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 
 		let _ = write!(
 			Out,
+
 			"\t\tPreset_Compile:{},\n",
+
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.Preset_Compile))
 		);
 
@@ -72,7 +81,9 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 
 		let _ = write!(
 			Out,
+
 			"\t\tRoute_Features:{},\n",
+
 			Str_Array(&Profile.Route_Features)
 		);
 
@@ -92,35 +103,49 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 		for (Predicate, Message) in [
 			(
 				"Name_Reactor_Consistent",
+
 				"name/base/reactor/icon/ReactorBackend invariant failed",
 			),
+
 			(
 				"Feature_Composition_Consistent",
+
 				"canonical FeatureCore + ReactorBackend(reactor only) + RestReactorBuild(Rest-kind reactor only) + DevLog feature composition failed",
 			),
+
 			(
 				"Route_Gates_Consistent",
+
 				"Route_Features runtime adapter disagrees with Shell/Workbench/ExtensionHost/Transport route branch rules",
 			),
+
 			(
 				"Host_Consistent",
+
 				"Shell/Workbench/Transport/Variant/Product/Pack/Boot host mapping failed",
 			),
+
 			(
 				"Tauri_Consistent",
+
 				"Tauri-shell profile must use Mountain or Bundled/Workbench variant and Tauri packaging",
 			),
+
 			(
 				"Electron_Consistent",
+
 				"Electron-compat shell profile (legacy label on Tauri) must map to Desktop/ElectronIPC/ServerNode/Product Desktop/Variant Electron",
 			),
+
 			(
 				"Rest_Reactor_Consistent",
+
 				"Rest-kind Browser/Node -reactor profile must select RestReactorBuild exactly once",
 			),
 		] {
 			let _ = write!(
 				Out,
+
 				"const _: () = assert!(super::Invariants::{Predicate}(&Const[{Index}]), \"profile `{Name}`: {Message}\");\n"
 			);
 		}
@@ -131,6 +156,7 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 
 /// Render a Rust slice of borrowed string literals.
 fn Str_Array(Items:&[&str]) -> String {
+
 	if Items.is_empty() {
 		return "&[]".to_string();
 	}
@@ -152,6 +178,7 @@ fn Str_Array(Items:&[&str]) -> String {
 
 /// Render a Rust slice of owned strings as string literals.
 fn Owned_Array(Items:&[String]) -> String {
+
 	let Refs:Vec<&str> = Items.iter().map(String::as_str).collect();
 
 	Str_Array(&Refs)

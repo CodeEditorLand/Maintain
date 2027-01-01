@@ -21,10 +21,12 @@
 ///
 /// Returns `Enum::Manifest` when a profile or overlay names an unknown preset.
 pub fn Fn() -> ErrorResultType<Vec<RouteRow>> {
+
 	let mut Out:Vec<RouteRow> = Vec::new();
 
 	for &(Name, _Shell, _Workbench, _ExtensionHost, Transport, _Compile) in
 		Common::Domain::Route::Presets::Const.iter()
+
 	{
 		Out.push(RouteRow {
 			ID:format!("Preset/{Name}"),
@@ -73,6 +75,7 @@ pub fn Fn() -> ErrorResultType<Vec<RouteRow>> {
 }
 
 fn Preset_Transport(Preset:&str) -> ErrorResultType<&'static str> {
+
 	Common::Domain::Route::Presets::Const
 		.iter()
 		.find(|Row| Row.0 == Preset)

@@ -48,6 +48,7 @@ pub mod JSON {
 			false => {
 				serde_json::to_value(&crate::ProfileReachability::Fn(
 					Validation,
+
 					&crate::Profile::ServiceGraphProfile {
 						ReachableSides: Sides.to_vec(),
 

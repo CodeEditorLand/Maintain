@@ -13,6 +13,7 @@
 
 /// Type-check one generated TypeScript text through the shared tsrs gate.
 pub fn Fn(At:&Path, Text:&str) -> Result<(), String> {
+
 	match Eliminate::Contract::Language::Of::Fn(At) {
 		Some(Eliminate::Contract::Language::ContractLanguage::TS) => {
 			// `.ts` is already gated inside

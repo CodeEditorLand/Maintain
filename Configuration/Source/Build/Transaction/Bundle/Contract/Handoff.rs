@@ -3,6 +3,7 @@
 /// What Maintain hands to Sky after a validated Rest bundle.
 #[derive(Debug, Clone)]
 pub struct ContractHandoff {
+
 	/// The plan build id.
 	pub Build_ID:String,
 
@@ -45,4 +46,5 @@ use crate::Build::{
 		},
 	},
 };
+
 use self::ContractHandoff as Handoff;

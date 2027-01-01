@@ -110,6 +110,7 @@ pub const Stage:&str = "Maintain.Test";
 /// The selection inputs of one incremental test run.
 #[derive(Debug, Clone, Default)]
 pub struct Request {
+
 	/// Include uncommitted git working-tree changes across nested submodules.
 	pub Changed:bool,
 
@@ -136,13 +137,18 @@ pub struct Request {
 }
 
 impl Request {
+
 	/// Whether any explicit selection input was supplied.
 	pub fn Explicit(&self) -> bool {
 		self.Changed
 			|| self.Changed_Files.is_some()
+
 			|| !self.Affected.is_empty()
+
 			|| !self.Owners.is_empty()
+
 			|| !self.Generators.is_empty()
+
 			|| !self.Shards.is_empty()
 	}
 
@@ -155,6 +161,7 @@ impl Request {
 /// How the test-impact plan was produced.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
+
 	/// The complete suite (release, explicit full, no filter or fallback).
 	Full,
 
@@ -166,6 +173,7 @@ pub enum Mode {
 }
 
 impl Mode {
+
 	/// The lower-case wire spelling.
 	pub fn Label(&self) -> &'static str {
 		match self {
@@ -181,6 +189,7 @@ impl Mode {
 /// The kind of one selected suite.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Kind {
+
 	/// A Rust Cargo test target or library test module.
 	Rust,
 
@@ -192,6 +201,7 @@ pub enum Kind {
 }
 
 impl Kind {
+
 	/// The lower-case wire spelling.
 	pub fn Label(&self) -> &'static str {
 		match self {
@@ -207,6 +217,7 @@ impl Kind {
 /// One selected test suite with its cache identity inputs and reasons.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Suite {
+
 	/// Rust, vitest or TypeScript check.
 	pub Kind:Kind,
 
@@ -238,6 +249,7 @@ pub struct Suite {
 /// One deterministic test-impact plan.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Plan {
+
 	/// How the plan was produced.
 	pub Mode:Mode,
 
@@ -260,6 +272,7 @@ pub struct Plan {
 }
 
 impl Plan {
+
 	/// The serialized plan (`Land.TestImpact/1`).
 	pub fn To_JSON(&self) -> serde_json::Value {
 		let Suites:Vec<serde_json::Value> = self
@@ -316,12 +329,19 @@ impl Plan {
 
 		println!(
 			"TEST-IMPACT  mode={} changed={} unmapped={} suites={} rust={} vitest={} typescript={}",
+
 			self.Mode.Label(),
+
 			self.Changed.len(),
+
 			self.Unmapped.len(),
+
 			self.Suites.len(),
+
 			Rust,
+
 			Vitest,
+
 			TypeScript
 		);
 
@@ -360,6 +380,7 @@ impl Plan {
 		for Edge in &self.Impact.Cross_Owner {
 			println!(
 				"TEST-IMPACT  cross-owner {} -> {} via {}",
+
 				Edge.From, Edge.To, Edge.Via
 			);
 		}
@@ -367,6 +388,7 @@ impl Plan {
 		for Edge in &self.Impact.Cross_Shard {
 			println!(
 				"TEST-IMPACT  cross-shard {} -> {} via {}",
+
 				Edge.From, Edge.To, Edge.Via
 			);
 		}
@@ -378,10 +400,15 @@ impl Plan {
 		for Suite in &self.Suites {
 			println!(
 				"TEST-IMPACT  {} {} :: filters={} negative-controls={} :: {}",
+
 				Suite.Kind.Label(),
+
 				Suite.Name,
+
 				Suite.Filters.join(","),
+
 				Suite.Negative_Controls,
+
 				Suite.Reasons.join("; ")
 			);
 		}
@@ -391,6 +418,7 @@ impl Plan {
 /// Counts of one incremental test run.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Summary {
+
 	/// Selected suites in the plan.
 	pub Selected:usize,
 
@@ -429,6 +457,7 @@ Common::Define_Notice_Kind!(TestImpactSummaryKind, "TestImpactSummary", Summary)
 pub type TestImpactSummary = Common::Notice::Row<TestImpactSummaryKind>;
 
 impl Summary {
+
 	/// Projects the run counters into the canonical Container measurement (`1 Container = 1 C`).
 	pub fn Measure(&self) -> Common::Notice::ContainerMeasure {
 		let Selected = Common::Notice::ContainerCount::New(self.Selected as u64);
@@ -453,6 +482,7 @@ impl Summary {
 			} else {
 				(Passed.0 as f64 / Selected.0 as f64) * 100.0
 			},
+
 			Common::Notice::ContainerWeight::New(Selected.0),
 		);
 
@@ -463,6 +493,7 @@ impl Summary {
 }
 
 impl Plan {
+
 	/// Wraps this plan body as the canonical `TestImpactPlan` Container row.
 	pub fn As_Container(&self, ID:&str) -> TestImpactPlan {
 		TestImpactPlan::From_Body(ID.to_string(), self.clone())
@@ -470,11 +501,13 @@ impl Plan {
 }
 
 impl Summary {
+
 	/// Wraps this summary body as the canonical `TestImpactSummary` Container row.
 	pub fn As_Container(&self, ID:&str) -> TestImpactSummary {
 		TestImpactSummary::From_Body(ID.to_string(), *self)
 	}
 }
+
 /// Build the deterministic incremental test plan for `Request` against `Root`.
 ///
 /// # Errors
@@ -483,6 +516,7 @@ impl Summary {
 /// failed changed-file discovery) or when a selected Rust test anchor has no
 /// resolvable Cargo package/target.
 pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
+
 	if Request.Full || Request.Release {
 		let Reason = match Request.Release {
 			true => {
@@ -498,9 +532,13 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 
 		return Ok(Full_Plan(
 			Root,
+
 			Mode::Full,
+
 			Vec::new(),
+
 			Vec::new(),
+
 			&[Reason],
 		));
 	}
@@ -512,19 +550,28 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 
 		return Ok(Full_Plan(
 			Root,
+
 			Mode::Full,
+
 			Vec::new(),
+
 			Vec::new(),
+
 			&[Reason],
 		));
 	}
 
 	if let Some(Files) = &Request.Changed_Files {
 		if Files.is_empty()
+
 			&& Request.Affected.is_empty()
+
 			&& Request.Owners.is_empty()
+
 			&& Request.Generators.is_empty()
+
 			&& Request.Shards.is_empty()
+
 		{
 			return Ok(Plan {
 				Mode:Mode::Unchanged,
@@ -598,9 +645,13 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 
 			let mut Out = Full_Plan(
 				Root,
+
 				Mode::Full,
+
 				Selected.Changed.clone(),
+
 				Selected.Unmapped.clone(),
+
 				&Reasons,
 			);
 
@@ -631,6 +682,7 @@ fn Full_Plan(
 
 	Reasons:&[String],
 ) -> Plan {
+
 	let mut Suites:Vec<Suite> = Vec::new();
 
 	Suites.push(Suite {
@@ -699,10 +751,15 @@ fn Full_Plan(
 
 	Plan {
 		Mode,
+
 		Changed,
+
 		Unmapped,
+
 		Suites,
+
 		Impact:crate::Validate::Impact::Closure::Empty(Select::Mode::Full),
+
 		Notes:Reasons.to_vec(),
 	}
 }
@@ -714,12 +771,14 @@ fn Selected_Plan(
 
 	Request:&Request,
 ) -> Result<Plan, String> {
+
 	let mut Suites:BBTreeMap<String, Suite> = BBTreeMap::new();
 
 	for Anchor in &Selected.Unit_Tests {
 		let Some((Path, Name)) = Anchor.Name.split_once('#') else {
 			return Err(format!(
 				"selected unit test anchor `{}` has no `#` separator",
+
 				Anchor.Name
 			));
 		};
@@ -773,6 +832,7 @@ fn Selected_Plan(
 		let Some((Path, Name)) = Anchor.Name.split_once('#') else {
 			return Err(format!(
 				"selected vitest anchor `{}` has no `#` separator",
+
 				Anchor.Name
 			));
 		};
@@ -782,6 +842,7 @@ fn Selected_Plan(
 		if Package.is_empty() {
 			return Err(format!(
 				"selected vitest anchor `{}` has no package root",
+
 				Anchor.Name
 			));
 		}
@@ -865,6 +926,7 @@ fn Selected_Plan(
 		let Some(Owner) = ::GeneratorRegistry::Owners()
 			.iter()
 			.find(|Each| Each.Name == Name.as_str())
+
 		else {
 			continue;
 		};
@@ -895,6 +957,7 @@ fn Selected_Plan(
 
 				Reasons:vec![format!(
 					"owner {Name} owns TypeScript project {}",
+
 					Owner.Root
 				)],
 			}
@@ -925,6 +988,7 @@ fn Selected_Plan(
 }
 
 fn Full_Vitest_Packages(Root:&Path) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	let Ok(Entries) = std::fs::read_dir(Root.join("Element")) else {
@@ -940,11 +1004,13 @@ fn Full_Vitest_Packages(Root:&Path) -> Vec<String> {
 
 		let Some(Name) =
 			Entry.file_name().to_str().map(|Name| Name.to_string())
+
 		else {
 			continue;
 		};
 
 		let Ok(Handle) = std::fs::File::open(Path.join("package.json"))
+
 		else {
 			continue;
 		};
@@ -980,6 +1046,7 @@ fn Full_Vitest_Packages(Root:&Path) -> Vec<String> {
 }
 
 fn Full_TypeScript_Packages(Root:&Path) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	let Ok(Entries) = std::fs::read_dir(Root.join("Element")) else {
@@ -995,6 +1062,7 @@ fn Full_TypeScript_Packages(Root:&Path) -> Vec<String> {
 
 		let Some(Name) =
 			Entry.file_name().to_str().map(|Name| Name.to_string())
+
 		else {
 			continue;
 		};
@@ -1010,6 +1078,7 @@ fn Full_TypeScript_Packages(Root:&Path) -> Vec<String> {
 }
 
 fn Is_Negative_Control(Anchor:&str, Unit:bool) -> bool {
+
 	for Row in ::VerificationMatrix::Registry::Rows() {
 		for Control in Row.Negative_Controls {
 			if Matches_Control(Control, Anchor, Unit) {
@@ -1036,6 +1105,7 @@ fn Matches_Control(
 
 	Unit:bool,
 ) -> bool {
+
 	use ::VerificationMatrix::Model::Control_Kind;
 
 	let Kind_Matches = match Unit {
@@ -1048,6 +1118,7 @@ fn Matches_Control(
 }
 
 fn Owner_Root_Of(Path:&str) -> String {
+
 	for Owner in ::GeneratorRegistry::Owners() {
 		if Path == Owner.Root || Path.starts_with(&format!("{}/", Owner.Root)) {
 			return Owner.Root.to_string();
@@ -1058,6 +1129,7 @@ fn Owner_Root_Of(Path:&str) -> String {
 
 	match (Parts.first(), Parts.get(1)) {
 		(Some(First), Some(Second))
+
 			if *First == "Element" || *First == "Substrate" =>
 		{
 			format!("{First}/{Second}")
@@ -1074,6 +1146,7 @@ fn Read_Manifest(
 
 	Package_Dir:&str,
 ) -> Result<(String, BBTreeMap<String, String>), String> {
+
 	let At = Root.join(Package_Dir).join("Cargo.toml");
 
 	let Text = Hosted::Scan::File::Text(&At)
@@ -1103,6 +1176,7 @@ fn Read_Manifest(
 			if let (Some(Path), Some(Target)) = (Path, Target) {
 				Tests.insert(
 					Path.trim_start_matches("./").to_string(),
+
 					Target.to_string(),
 				);
 			}
@@ -1113,6 +1187,7 @@ fn Read_Manifest(
 }
 
 fn Package_Dir_Of(Root:&Path, Test_Path:&str) -> Result<String, String> {
+
 	let Parts:Vec<&str> = Test_Path.split('/').collect();
 
 	let mut Index = Parts.len().saturating_sub(1);
@@ -1135,6 +1210,7 @@ fn Rust_Location(
 
 	Test_Path:&str,
 ) -> Result<(String, String, String), String> {
+
 	let Package = Package_Dir_Of(Root, Test_Path)?;
 
 	let (Package_Name, Tests) = Read_Manifest(Root, &Package)?;
@@ -1162,6 +1238,7 @@ fn Rust_Location(
 /// The nearest ancestor `tsconfig.json` of one script file or project
 /// directory, Land-root relative; `None` when no ancestor carries one.
 fn Tsconfig_Path(Root:&Path, Path:&str) -> Option<String> {
+
 	let mut Current = Path.trim_end_matches('/').to_string();
 
 	let Full = Root.join(&Current);
@@ -1211,12 +1288,15 @@ pub fn Identity(
 
 	Check:bool,
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
+
 	let Test_Row =
 		Incremental::Content_Digest(Root, "test suite input", &Suite.Path)?;
 
 	let Owner_Row = Incremental::Content_Digest(
 		Root,
+
 		"test suite owner",
+
 		&Suite.Package,
 	)?;
 
@@ -1224,11 +1304,17 @@ pub fn Identity(
 
 	let mut Input_Parts:Vec<String> = vec![
 		String::from("land.test-impact-input/1"),
+
 		Schema.to_string(),
+
 		Suite.Kind.Label().to_string(),
+
 		Suite.Path.clone(),
+
 		Test_Row.Kind.clone(),
+
 		Test_Row.SHA256.clone(),
+
 		Bytes,
 	];
 
@@ -1237,7 +1323,9 @@ pub fn Identity(
 			Some(Config_Path) => {
 				let Row = Incremental::Content_Digest(
 					Root,
+
 					"TypeScript project",
+
 					&Config_Path,
 				)?;
 
@@ -1268,10 +1356,15 @@ pub fn Identity(
 
 	let Owner_Refs:[&str; 6] = [
 		"land.test-impact-owner/1",
+
 		Schema,
+
 		Suite.Package.as_str(),
+
 		Owner_Row.Kind.as_str(),
+
 		Owner_Row.SHA256.as_str(),
+
 		Owner_Bytes.as_str(),
 	];
 
@@ -1279,11 +1372,17 @@ pub fn Identity(
 
 	let mut Generator_Parts:Vec<String> = vec![
 		String::from("land.test-impact-generator/1"),
+
 		Schema.to_string(),
+
 		Suite.Kind.Label().to_string(),
+
 		Suite.Name.clone(),
+
 		Suite.Path.clone(),
+
 		Suite.Package.clone(),
+
 		Suite.Target.clone(),
 	];
 
@@ -1300,34 +1399,46 @@ pub fn Identity(
 
 	let Configuration = Incremental::Configuration_Digest(
 		Stage,
+
 		&Suite.Name,
+
 		&[
 			("kind", Suite.Kind.Label()),
+
 			(
 				"check",
+
 				match Check {
 					true => "true",
 
 					false => "false",
 				},
 			),
+
 			("filters", Filters.as_str()),
 		],
 	);
 
 	Incremental::Identity_From_Digests(
 		&Incremental::Namespace_Of(Stage),
+
 		Stage,
+
 		&Suite.Name,
+
 		&Input,
+
 		&Owner,
+
 		&Generator,
+
 		&Configuration,
 	)
 }
 
 /// Whether the suite already has a verified pass outcome for its exact digests.
 pub fn Cached(Root:&Path, Suite:&Suite, Check:bool) -> bool {
+
 	match Identity(Root, Suite, Check) {
 		Ok(Each) => {
 			Incremental::Probe(Root, &Each, Stage, &Suite.Name).Is_Hit()
@@ -1340,6 +1451,7 @@ pub fn Cached(Root:&Path, Suite:&Suite, Check:bool) -> bool {
 /// Record one passing outcome for the suite; a failed or uncacheable suite is
 /// never recorded.
 pub fn Record(Root:&Path, Suite:&Suite, Check:bool) -> bool {
+
 	match Identity(Root, Suite, Check) {
 		Ok(Each) => Incremental::Record(Root, &Each, Stage, &Suite.Name),
 
@@ -1357,6 +1469,7 @@ pub fn Execute(
 
 	DryRun:bool,
 ) -> Result<(), String> {
+
 	let Outcome = match Suite.Kind {
 		Kind::Rust => {
 			match Suite.Name.as_str() {
@@ -1365,11 +1478,17 @@ pub fn Execute(
 				_ => {
 					crate::Test::Run::Run_Rust(
 						Root,
+
 						&Suite.Package,
+
 						&Suite.Package_Name,
+
 						&Suite.Target,
+
 						&Suite.Filters,
+
 						Check,
+
 						DryRun,
 					)
 				},
@@ -1379,9 +1498,13 @@ pub fn Execute(
 		Kind::Vitest => {
 			crate::Test::Run::Run_Vitest(
 				Root,
+
 				&Suite.Package,
+
 				&Suite.Path,
+
 				&Suite.Filters,
+
 				DryRun,
 			)
 		},
@@ -1389,9 +1512,13 @@ pub fn Execute(
 		Kind::TypeScript => {
 			crate::Test::Run::Run_TypeCheck(
 				Root,
+
 				&Suite.Path,
+
 				false,
+
 				false,
+
 				DryRun,
 			)
 		},
@@ -1425,6 +1552,7 @@ pub fn Record_Telemetry(
 
 	Output_Digest:Option<&str>,
 ) {
+
 	let mut Detail = Hosted::Stage::Detail::New(Cache, Why)
 		.With_Success(Success)
 		.With_Changed(Changed);
@@ -1442,6 +1570,7 @@ pub fn Record_Telemetry(
 
 /// Canonical pass-outcome digest of one suite outcome row.
 pub fn Pass_Digest(Name:&str) -> String {
+
 	Hosted::Stage::Cache::Digest_Outputs(&[Incremental::Pass_Output(Stage, Name)])
 }
 
@@ -1463,6 +1592,7 @@ pub fn Emit_Metrics(
 
 	Parallel_Lanes:Option<usize>,
 ) -> Result<(), String> {
+
 	if Plan.Mode == Mode::Unchanged {
 		return Ok(());
 	}
@@ -1473,8 +1603,11 @@ pub fn Emit_Metrics(
 
 	crate::Performance::Metrics::Emit_Verification(
 		Root,
+
 		Selection,
+
 		Some(Test),
+
 		Parallel_Lanes,
 	)?;
 
@@ -1497,6 +1630,7 @@ pub fn Run(
 
 	DryRun:bool,
 ) -> Result<Summary, String> {
+
 	let _ = super::Cache::Maintain(Root, Plan, DryRun);
 
 	Run_With(Root, Plan, Check, DryRun, |Suite| {
@@ -1523,6 +1657,7 @@ pub fn Run_With<F>(
 ) -> Result<Summary, String>
 where
 	F: Fn(&Suite) -> Result<(), String>, {
+
 	let mut Counts =
 		Summary { Selected:Plan.Suites.len(), ..Summary::default() };
 
@@ -1538,7 +1673,9 @@ where
 
 	println!(
 		"test-impact\tmode={}\tsuites={}",
+
 		Plan.Mode.Label(),
+
 		Plan.Suites.len()
 	);
 
@@ -1561,10 +1698,15 @@ where
 
 			let Verdict = Incremental::Run_Outcome(
 				Root,
+
 				Stage,
+
 				&Suite.Name,
+
 				Resolved.as_ref(),
+
 				Cacheable,
+
 				|| Run_Suite(Suite),
 			);
 
@@ -1573,13 +1715,21 @@ where
 
 		Record_Telemetry(
 			"Maintain.Test",
+
 			"Element/Maintain/Configuration/Source/Test/Impact.rs",
+
 			Verdict.Cache,
+
 			Verdict.Why,
+
 			Measured,
+
 			Verdict.Result.is_ok(),
+
 			Verdict.Recorded,
+
 			Verdict.Input_Digest.as_deref(),
+
 			Verdict.Output_Digest.as_deref(),
 		);
 
@@ -1619,6 +1769,7 @@ mod Tests {
 	fn full_vitest_packages_streams_large_manifests_and_skips_unreadable() {
 		let Root = std::env::temp_dir().join(format!(
 			"land-test-impact-{}",
+
 			std::process::id()
 		));
 
@@ -1640,6 +1791,7 @@ mod Tests {
 
 		std::fs::write(
 			Alpha.join("package.json"),
+
 			format!(
 				"{{\"scripts\":{{\"test\":\"vitest run\"}},\"pad\":\"{Padding}\"}}"
 			),
@@ -1648,6 +1800,7 @@ mod Tests {
 
 		std::fs::write(
 			Beta.join("package.json"),
+
 			format!("{{\"pad\":\"{Padding}\"}}"),
 		)
 		.expect("beta manifest");
@@ -1657,6 +1810,7 @@ mod Tests {
 
 		assert_eq!(
 			vec![String::from("Element/Alpha")],
+
 			Full_Vitest_Packages(&Root)
 		);
 

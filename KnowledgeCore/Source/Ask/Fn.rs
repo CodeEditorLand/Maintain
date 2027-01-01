@@ -25,14 +25,18 @@ pub fn Fn(
 
 	Element:Option<&str>,
 ) -> Result<Vec<Record::Artefact::RecordArtefact>, String> {
+
 	let Database = Store::Inventory::Query::Database::Store::DatabaseStoreRow::default();
 
 	let Rows = Store::Runtime::Ask::Fn(Store)?;
 
 	let Input = Store::Inventory::Query::Table::QueryTable::new(
 		&Database,
+
 		Vec::new(),
+
 		Vec::new(),
+
 		Rows,
 	);
 

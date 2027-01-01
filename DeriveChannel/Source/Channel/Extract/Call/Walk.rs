@@ -11,6 +11,7 @@
 
 /// Walk one block for variant uses.
 pub fn Fn(Block:&syn::Block, Function:&str, Calls:&mut Vec<Call::ProjectCall>) {
+
 	for Each in &Block.stmts {
 		match Each {
 			syn::Stmt::Local(Value) => {

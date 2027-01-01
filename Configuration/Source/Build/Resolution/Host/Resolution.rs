@@ -3,6 +3,7 @@
 /// One resolved host: which adapter, what `frontendDist`, which resources.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HostResolution {
+
 	/// The host adapter id (`Tauri`, `Tauri-Embed`, `Tauri-Server`).
 	pub Host:String,
 

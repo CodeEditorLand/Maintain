@@ -9,6 +9,7 @@
 //! - One artefact per element and kind.
 
 impl RecordArtefact {
+
 	/// The store key: one artefact per element and kind.
 	pub fn Key(&self) -> String { format!("{}/{}", self.Element, self.Kind) }
 }

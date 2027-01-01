@@ -2,6 +2,7 @@
 
 /// Write a receipt that names a different projection.
 pub(crate) fn Fn(Root:&Path, Identity:&str) {
+
 	let Value = Record::Receipt::RecordReceipt {
 		Artifact:Artifact.to_string(),
 

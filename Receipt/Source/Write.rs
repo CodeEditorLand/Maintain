@@ -36,6 +36,7 @@ pub fn Fn(
 
 	Verdict: &str,
 ) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum> {
+
 	let Files = Replay::Collect::Fn(Tree)
 		.map_err(|Each| Fault::ReceiptFaultEnum::Tree(format!("{Each}")))?;
 
@@ -50,12 +51,15 @@ pub fn Fn(
 			.map(
 				|(ID, At)| -> Result<
 					Observed::ReceiptObserved,
+
 					Fault::ReceiptFaultEnum,
+
 				> {
 					let (Digest, _) = Hosted::Digest::Stream::Read(&At)
 						.map_err(|Each| {
 							Fault::ReceiptFaultEnum::Tree(format!(
 								"{}: {Each}",
+
 								At.display()
 							))
 						})?;
@@ -92,7 +96,9 @@ pub fn Fn(
 use std::path::Path;
 
 use rayon::prelude::*;
+
 use Identity::Digest;
+
 use ::Verify::Replay;
 
 use super::{Fault, Observed, Schema, Type};

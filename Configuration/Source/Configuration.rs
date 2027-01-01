@@ -35,6 +35,7 @@ pub mod Workbench;
 /// The configuration loaded from `land-config.json`.
 #[derive(Debug, Deserialize, Clone)]
 pub struct MaintainConfigurationRow {
+
 	/// The configuration format version.
 	#[serde(rename = "version")]
 	pub Version: String,
@@ -48,8 +49,11 @@ pub struct MaintainConfigurationRow {
 	pub Features: Option<
 		BBTreeMap<
 			String,
+
 			::ConfigurationCore::Feature::ConfigurationCoreFeature,
+
 		>,
+
 	>,
 
 	/// The binary and signing settings.
@@ -77,6 +81,7 @@ pub struct MaintainConfigurationRow {
 	#[serde(rename = "environment_variables")]
 	pub EnvironmentVariables: Option<
 		::ConfigurationCore::Environment::Inventory::EnvironmentInventory,
+
 	>,
 
 	/// The CLI settings.
@@ -85,4 +90,5 @@ pub struct MaintainConfigurationRow {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::Deserialize;

@@ -3,6 +3,7 @@
 /// The per-Element decisions substituted into the shared source.
 #[derive(Clone)]
 pub struct TsconfigCheckModelRow {
+
 	/// The `compilerOptions.rootDir` value.
 	pub RootDir:&'static str,
 
@@ -24,6 +25,7 @@ pub struct TsconfigCheckModelRow {
 
 /// Validates one TsconfigCheckModelRow row: RootDir is required.
 pub fn Validate_TsconfigCheckModelRow(Body:&TsconfigCheckModelRow) -> Result<(), String> {
+
 	if Body.RootDir.trim().is_empty() {
 		return Err(String::from("TemplateCoreTsconfigCheckModelRow: RootDir is required"));
 	}
@@ -34,15 +36,21 @@ pub fn Validate_TsconfigCheckModelRow(Body:&TsconfigCheckModelRow) -> Result<(),
 // Canonical TemplateCoreTsconfigCheckModelRow Container kind (`Body = TsconfigCheckModelRow`).
 Carrier::Define_Container_Kind!(
 	TsconfigCheckModelRowKind,
+
 	"TemplateCoreTsconfigCheckModelRow",
+
 	TsconfigCheckModelRow,
+
 	Columns = ["RootDir", "Include", "Declaration", "EmitDeclarationOnly", "Types", "TypeRoots"],
+
 	Validate = Validate_TsconfigCheckModelRow
 );
+
 /// Canonical Container row for one TsconfigCheckModelRow.
 pub type TsconfigCheckModelRowContainer = Carrier::Row<TsconfigCheckModelRowKind>;
 
 impl TsconfigCheckModelRow {
+
 	/// Wraps this TsconfigCheckModelRow row as one canonical Container row.
 	pub fn As_Container(&self) -> TsconfigCheckModelRowContainer {
 		TsconfigCheckModelRowContainer::From_Body(format!("TemplateCoreTsconfigCheckModelRow:{}", self.RootDir), self.clone())

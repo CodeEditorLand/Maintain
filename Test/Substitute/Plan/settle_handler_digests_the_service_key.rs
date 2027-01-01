@@ -4,6 +4,7 @@
 /// command and gate.
 #[test]
 fn Settle_Handler_Digests_The_Service_Key() {
+
 	let Handler = Substitute::Pipeline::Handler_For::Fn("settle")
 		.expect("settle handler");
 
@@ -12,6 +13,7 @@ fn Settle_Handler_Digests_The_Service_Key() {
 
 	assert_eq!(
 		Outcome.Digest,
+
 		Projective::File::Digest_Of::Fn(
 			"settle|terminalService@vs/terminal.ts"
 		)

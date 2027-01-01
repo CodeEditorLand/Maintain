@@ -10,8 +10,10 @@ pub(crate) fn Fn(
 
 	Out:&mut PlanningPlanRow,
 ) {
+
 	if Resolved.Mode != Mode::PolicyModeEnum::Latest
 		|| !Ecosystem::Keep::Fn(Kind::ManifestKindEnum::NPM, Ecosystem)
+
 	{
 		return;
 	}

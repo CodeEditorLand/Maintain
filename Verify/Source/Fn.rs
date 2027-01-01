@@ -19,8 +19,10 @@
 /// `Fault::VerifyFaultEnum::Read` when a directory or file cannot be read.
 pub fn Fn(
 	A: &Path,
+
 	B: &Path,
 ) -> Result<Replay::Report::ReplayReportRow, Fault::VerifyFaultEnum> {
+
 	Replay::Fn::Fn(A, B)
 }
 

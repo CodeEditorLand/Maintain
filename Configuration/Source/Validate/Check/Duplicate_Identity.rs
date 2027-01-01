@@ -38,6 +38,7 @@
 
 /// Runs the duplicate identity validation checks.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("duplicate-identity");
@@ -46,8 +47,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Ok(()) => {
 			Out.Pass(
 				"provider-registration-table",
+
 				&format!(
 					"{} authored provider-registration family rows validate",
+
 					Common::Provider::Registration::Rows.len()
 				),
 			)
@@ -58,19 +61,29 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Check_Table(
 		&Root,
+
 		&mut Out,
+
 		"provider-registration-rows",
+
 		"Element/Common/TypeScript/Generated/ProviderRegistration/ProviderRegistration.ts",
+
 		"export const ProviderRegistrationRows",
+
 		&["Family"],
 	);
 
 	Check_Table(
 		&Root,
+
 		&mut Out,
+
 		"object-ownership-rows",
+
 		"Element/Common/TypeScript/Generated/ObjectOwnership.ts",
+
 		"export const ObjectOwnershipRows",
+
 		&["Family", "DomPrefix"],
 	);
 
@@ -80,15 +93,21 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Check_Object_Rows(
 		&Root,
+
 		&mut Out,
+
 		"wind-channel-mirror",
+
 		"Element/Wind/Source/IPC/Channel.Table.ts",
 	);
 
 	Check_Object_Rows(
 		&Root,
+
 		&mut Out,
+
 		"wind-sky-event-mirror",
+
 		"Element/Wind/Source/IPC/SkyEvent.ts",
 	);
 
@@ -111,6 +130,7 @@ fn Check_Table(
 
 	Fields:&[&str],
 ) {
+
 	let Text = match Hosted::Scan::File::Text(&Root.join(Path)) {
 		Ok(Text) => Text,
 
@@ -150,6 +170,7 @@ fn Check_Table(
 
 /// Check the generated Sky channel mirror's name tuple for duplicates.
 fn Check_Sky_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Path = "Element/Sky/Source/Function/Generated/SkyChannels.ts";
 
 	let Text = match Hosted::Scan::File::Text(&Root.join(Path)) {
@@ -165,6 +186,7 @@ fn Check_Sky_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Some(Body) = Literal_Body(&Text, "const SkyChannelNames = [") else {
 		Out.Error(
 			"sky-channels",
+
 			&format!("{Path}: `const SkyChannelNames` was not found"),
 		);
 
@@ -183,6 +205,7 @@ fn Check_Sky_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
 	if Problems.is_empty() {
 		Out.Pass(
 			"sky-channels",
+
 			&format!("{Path}: `SkyChannelNames` names are unique"),
 		);
 	} else {
@@ -198,6 +221,7 @@ fn Check_Sky_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
 /// the same line when the owning template writes the placeholder inline, so
 /// the end marker is found without requiring a leading newline.
 fn Literal_Body<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {
+
 	let Start = Text.find(Marker)?;
 
 	let Rest = &Text[Start + Marker.len()..];
@@ -209,6 +233,7 @@ fn Literal_Body<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {
 
 /// Quoted string literal values of a plain string tuple body, in order.
 fn Quoted_Values(Body:&str) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Rest = Body;
@@ -253,8 +278,10 @@ fn Quoted_Values(Body:&str) -> Vec<String> {
 /// Scan one generated bridge adapter file for channel-table identities.
 fn Scan_Bridge_File(
 	Root:&std::path::Path,
+
 	File:&std::path::Path,
 ) -> (String, Result<usize, String>, Vec<String>) {
+
 	let Path = File
 		.strip_prefix(Root)
 		.unwrap_or(File)
@@ -282,7 +309,9 @@ fn Scan_Bridge_File(
 		let Line = Lines[Index].trim_start();
 
 		if Line.starts_with("export const ")
+
 			&& Line.contains("Channels: readonly SkyBridgeChannelRow[] = [")
+
 		{
 			let Name = Line["export const ".len()..]
 				.split(':')
@@ -328,6 +357,7 @@ fn Scan_Bridge_File(
 /// Check every `Sky*Channels` table in the generated Sky bridge adapter family
 /// modules.
 fn Check_Bridge_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Directory = "Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters";
 
 	let Entries = match std::fs::read_dir(Root.join(Directory)) {
@@ -376,14 +406,17 @@ fn Check_Bridge_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
 
 		Problems.extend(File_Problems);
 	}
+
 	if Arrays == 0 {
 		Out.Error(
 			"sky-bridge-channels",
+
 			&format!("{Directory}: no channel tables found"),
 		);
 	} else if Problems.is_empty() {
 		Out.Pass(
 			"sky-bridge-channels",
+
 			&format!(
 				"{Directory}: {Arrays} channel table(s) carry unique identities"
 			),
@@ -405,6 +438,7 @@ fn Check_Object_Rows(
 
 	Path:&str,
 ) {
+
 	let Text = match Hosted::Scan::File::Text(&Root.join(Path)) {
 		Ok(Text) => Text,
 
@@ -417,9 +451,11 @@ fn Check_Object_Rows(
 
 	let Some(Rows) =
 		Parse_Object_Rows(&Text, "export default ({", "\n} as const)")
+
 	else {
 		Out.Error(
 			Check,
+
 			&format!("{Path}: generated object table was not found"),
 		);
 
@@ -444,8 +480,10 @@ fn Check_Object_Rows(
 	if Problems.is_empty() {
 		Out.Pass(
 			Check,
+
 			&format!(
 				"{Path}: {} row(s) carry unique keys and wire values",
+
 				Rows.len()
 			),
 		);
@@ -458,19 +496,29 @@ fn Check_Object_Rows(
 
 /// Check static Sky shell pages for duplicate `id` attributes within one file.
 fn Check_Shell_IDs(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".astro"]),
 
 		Ignore_Directories:&[
 			"Target",
+
 			"target",
+
 			"node_modules",
+
 			"Generated",
+
 			"generated",
+
 			"Documentation",
+
 			"Test",
+
 			"tests",
+
 			"dist",
+
 			".git",
 		],
 
@@ -493,6 +541,7 @@ fn Check_Shell_IDs(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Scans:Vec<Option<Vec<String>>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Files, |(Relative, File)| {
 			let Scan:Option<Vec<String>> = match Hosted::Scan::File::Text(File)
+
 			{
 				Ok(Text) => {
 					let IDs = Attribute_Values(&Text, "id");
@@ -553,9 +602,11 @@ fn Check_Shell_IDs(Root:&std::path::Path, Out:&mut Report::Report) {
 
 		Problems.extend(Local);
 	}
+
 	if Problems.is_empty() {
 		Out.Pass(
 			"dom-shell-ids",
+
 			&format!("{Scanned} static Sky document(s) carry unique DOM ids"),
 		);
 	} else {
@@ -567,6 +618,7 @@ fn Check_Shell_IDs(Root:&std::path::Path, Out:&mut Report::Report) {
 
 /// Body of a generated `export const ... = [ ... ]` table.
 fn Table_Body<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {
+
 	let Start = Text.find(Marker)?;
 
 	let After = &Text[Start + Marker.len()..];
@@ -583,6 +635,7 @@ fn Table_Body<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {
 /// Values of `Field: "..."` (or `"Field": "..."`) occurrences in one table
 /// body.
 fn Field_Values(Body:&str, Field:&str) -> Vec<String> {
+
 	let Plain = format!("{Field}: \"");
 
 	let Quoted = format!("\"{Field}\": \"");
@@ -614,6 +667,7 @@ fn Parse_Object_Rows(
 
 	Close:&str,
 ) -> Option<Vec<(String, String)>> {
+
 	let Start = Text.find(Marker)? + Marker.len();
 
 	let End = Text[Start..].find(Close)? + Start;
@@ -634,9 +688,13 @@ fn Parse_Object_Rows(
 		};
 
 		if Key.is_empty()
+
 			|| Key.contains(' ')
+
 			|| Key.contains('"')
+
 			|| Key.contains('/')
+
 		{
 			continue;
 		}
@@ -650,6 +708,7 @@ fn Parse_Object_Rows(
 /// Values of one `Attribute="..."` or `Attribute='...'` attribute in a
 /// document.
 fn Attribute_Values(Text:&str, Attribute:&str) -> Vec<String> {
+
 	let Double = format!("{Attribute}=\"");
 
 	let Single = format!("{Attribute}='");
@@ -661,11 +720,13 @@ fn Attribute_Values(Text:&str, Attribute:&str) -> Vec<String> {
 			let mut Search_From = 0usize;
 
 			while let Some(Relative) = Line[Search_From..].find(Prefix.as_str())
+
 			{
 				let At = Search_From + Relative;
 
 				if matches!(
 					Line[..At].chars().next_back(),
+
 					None | Some(' ') | Some('\t') | Some('<')
 				) {
 					let After = &Line[At + Prefix.len()..];
@@ -685,6 +746,7 @@ fn Attribute_Values(Text:&str, Attribute:&str) -> Vec<String> {
 
 /// Sorted duplicate values with their occurrence counts.
 fn Find_Duplicates(Values:&[String]) -> Vec<String> {
+
 	let mut Counts:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Value in Values {
@@ -714,14 +776,19 @@ mod Tests {
 	fn FindDuplicatesReportsEveryRepeatedValue() {
 		let Values = vec![
 			String::from("alpha"),
+
 			String::from("beta"),
+
 			String::from("alpha"),
+
 			String::from("beta"),
+
 			String::from("gamma"),
 		];
 
 		assert_eq!(
 			Find_Duplicates(&Values),
+
 			vec![String::from("alpha (x2)"), String::from("beta (x2)")]
 		);
 	}
@@ -732,6 +799,7 @@ mod Tests {
 
 		assert_eq!(
 			Field_Values(Body, "Family"),
+
 			vec![String::from("alpha"), String::from("beta")]
 		);
 	}
@@ -754,8 +822,10 @@ mod Tests {
 		assert_eq!(
 			Attribute_Values(
 				"<div id=\"alpha\"></div>\n<span id='beta'></span>",
+
 				"id"
 			),
+
 			vec![String::from("alpha"), String::from("beta")]
 		);
 	}

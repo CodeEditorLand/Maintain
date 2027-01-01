@@ -36,6 +36,7 @@ pub fn Evaluate(
 
 	Today:&str,
 ) -> (Vec<super::Model::Entry>, Vec<super::Model::Finding>) {
+
 	let mut Findings:Vec<super::Model::Finding> =
 		super::Allowance::Validate(Allowances, Today);
 
@@ -64,7 +65,9 @@ pub fn Evaluate(
 
 		let Evaluation = Hosted::Stage::Budget::Evaluate(
 			Row.Bytes,
+
 			Entry.Bytes,
+
 			Entry.Category.Tolerance_Basis_Points(),
 		);
 
@@ -75,11 +78,14 @@ pub fn Evaluate(
 
 			if let Some(Allowance) =
 				super::Allowance::Find(Allowances, Entry.Category, &Entry.ID)
+
 			{
 				if super::Allowance::Is_Usable(Allowance, Today) {
 					let Within = Hosted::Stage::Budget::Evaluate(
 						Row.Bytes,
+
 						Entry.Bytes,
+
 						Allowance.Maximum_Basis_Points,
 					);
 
@@ -90,6 +96,7 @@ pub fn Evaluate(
 
 						Entry.Detail = format!(
 							"explained by allowance (expires {}): {}",
+
 							Allowance.Expires, Allowance.Reason
 						);
 
@@ -181,8 +188,11 @@ pub fn Evaluate(
 		{
 			Entry.Detail = format!(
 				"shrank below the accepted baseline ({} -> {} bytes); lower the baseline with `{}`",
+
 				Row.Bytes,
+
 				Entry.Bytes,
+
 				super::Contract::Accept_Command
 			);
 		} else if Evaluation.Verdict
@@ -190,6 +200,7 @@ pub fn Evaluate(
 		{
 			Entry.Detail = format!(
 				"incomparable relative evaluation (baseline {} bytes, measured {} bytes)",
+
 				Row.Bytes, Entry.Bytes
 			);
 		}
@@ -202,12 +213,15 @@ pub fn Evaluate(
 
 /// Fail with every missing-baseline or regression finding.
 pub fn Failures(Report:&super::Model::Report) -> Result<(), String> {
+
 	let mut Lines:Vec<String> = Vec::new();
 
 	if !Report.Baseline_Present {
 		Lines.push(format!(
 			"size budget baseline is missing at {}; accept it explicitly with `{}`",
+
 			super::Contract::Baseline_Relative,
+
 			super::Contract::Accept_Command
 		));
 	}
@@ -215,9 +229,13 @@ pub fn Failures(Report:&super::Model::Report) -> Result<(), String> {
 	for Finding in &Report.Findings {
 		Lines.push(format!(
 			"[{}] {} `{}`: {}",
+
 			Finding.Kind,
+
 			Finding.Category.Label(),
+
 			Finding.ID,
+
 			Finding.Detail
 		));
 	}
@@ -227,6 +245,7 @@ pub fn Failures(Report:&super::Model::Report) -> Result<(), String> {
 
 /// Gate entry point measuring the root through the ownership map.
 pub fn Fn(Root:&Path) -> Result<(), String> {
+
 	let Report = super::Collect::Report(Root)?;
 
 	Failures(&Report)
@@ -238,6 +257,7 @@ pub fn Fn_From_Map(
 
 	Map:&super::super::Model::Map,
 ) -> Result<(), String> {
+
 	let Report = super::Collect::Report_From_Map(Root, Map)?;
 
 	Failures(&Report)
@@ -249,14 +269,18 @@ pub fn Append_Validation(
 
 	Size:&super::Model::Report,
 ) {
+
 	let Total:u64 = Size.Entries.iter().map(|Each| Each.Bytes).sum();
 
 	if !Size.Baseline_Present {
 		Report.Error(
 			"size budget baseline",
+
 			&format!(
 				"size budget baseline is missing at {}; accept it explicitly with `{}`",
+
 				super::Contract::Baseline_Relative,
+
 				super::Contract::Accept_Command
 			),
 		);
@@ -281,11 +305,16 @@ pub fn Append_Validation(
 	for Finding in &Size.Findings {
 		Report.Error(
 			"size budget",
+
 			&format!(
 				"[{}] {} `{}`: {}",
+
 				Finding.Kind,
+
 				Finding.Category.Label(),
+
 				Finding.ID,
+
 				Finding.Detail
 			),
 		);
@@ -298,6 +327,7 @@ pub fn Append_Validation(
 	for Entry in &Size.Entries {
 		match &Entry.Evaluation {
 			Some(Evaluation)
+
 				if Evaluation.Verdict
 					== Hosted::Stage::Budget::Verdict::Improved =>
 			{
@@ -305,10 +335,14 @@ pub fn Append_Validation(
 
 				Report.Info(
 					"size budget shrink",
+
 					&format!(
 						"{} `{}` is below its accepted baseline; lower the baseline with `{}`",
+
 						Entry.Category.Label(),
+
 						Entry.ID,
+
 						super::Contract::Accept_Command
 					),
 				);

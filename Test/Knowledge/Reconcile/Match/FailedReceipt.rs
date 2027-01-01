@@ -3,6 +3,7 @@
 /// A receipt that reports failure does not satisfy its operation.
 #[test]
 fn FailedReceipt() {
+
 	let Each = crate::Support::Root::Fn("failed");
 
 	crate::Support::Plan::Fn(&Each, &["A"]);
@@ -13,7 +14,9 @@ fn FailedReceipt() {
 
 	assert_eq!(
 		Report.Missing,
+
 		vec!["A".to_string()],
+
 		"a failed receipt leaves the operation unsatisfied"
 	);
 

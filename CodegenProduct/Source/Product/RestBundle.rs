@@ -17,6 +17,7 @@
 
 /// Emit the generated Rest bundle manifest TypeScript projection.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
+
 	let At = LandRoot.join("Element/Common/TypeScript/Generated/RestBundle.ts");
 
 	let Text = Rest::Bundle::Manifest::Schema::Project();

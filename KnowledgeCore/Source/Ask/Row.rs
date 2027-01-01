@@ -14,6 +14,7 @@
 pub(in crate::Ask) fn Fn(
 	Each:&Store::Runtime::Publish::Published::PublishPublished,
 ) -> Record::Artefact::RecordArtefact {
+
 	Record::Artefact::RecordArtefact {
 		At:Each.At.clone(),
 

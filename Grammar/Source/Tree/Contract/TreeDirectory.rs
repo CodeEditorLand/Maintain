@@ -14,6 +14,7 @@ pub(crate) mod New;
 
 /// One derived directory in a `ModuleTree!` expansion.
 pub(crate) struct ContractTreeDirectory {
+
 	/// Child directories, sorted by module name.
 	pub(crate) Directories:BBTreeMap<String, ContractTreeDirectory>,
 

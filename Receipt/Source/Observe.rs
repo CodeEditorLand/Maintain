@@ -35,6 +35,7 @@ pub fn Fn(
 
 	Facts: &Path,
 ) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum> {
+
 	let Facts = ::Resolve::Load::Fn(Facts)
 		.map_err(|Each| Fault::ReceiptFaultEnum::Tree(format!("{Each}")))?;
 
@@ -82,6 +83,7 @@ pub fn Fn(
 use std::path::Path;
 
 use rayon::prelude::*;
+
 use Identity::Digest;
 
 use super::{Fault, Observed, Schema, Type};

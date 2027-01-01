@@ -8,10 +8,12 @@ pub(crate) fn Fn(
 
 	Plan:&Decision::ContractDecisionRow,
 ) -> ErrorResultType<String> {
+
 	let (Manifest_Digest, _) =
 		Hosted::Digest::Stream::Read(Manifest_Path).map_err(|Cause| {
 			RuntimeErrorEnum::Refused(format!(
 				"bundle manifest {}: {Cause}",
+
 				Manifest_Path.display()
 			))
 		})?;
@@ -19,6 +21,7 @@ pub(crate) fn Fn(
 	let Handle = std::fs::File::open(Manifest_Path).map_err(|Cause| {
 		RuntimeErrorEnum::Refused(format!(
 			"bundle manifest {}: {Cause}",
+
 			Manifest_Path.display()
 		))
 	})?;
@@ -29,6 +32,7 @@ pub(crate) fn Fn(
 	.map_err(|Cause| {
 		RuntimeErrorEnum::Refused(format!(
 			"bundle manifest {}: not JSON: {Cause}",
+
 			Manifest_Path.display()
 		))
 	})?;
@@ -43,7 +47,9 @@ pub(crate) fn Fn(
 
 	for (Key, Expected) in [
 		("buildID", Plan.BuildID.as_str()),
+
 		("variant", Plan.Variant.as_str()),
+
 		("mode", Plan.Mode.as_str()),
 	] {
 		if let Some(Found) = M!(Value |> Key(Key) |> Texted) {
@@ -91,6 +97,7 @@ pub(crate) fn Fn(
 		if !At.is_file() {
 			return Err(RuntimeErrorEnum::Refused(format!(
 				"bundle manifest file `{Relative}` is missing at {}",
+
 				At.display()
 			)));
 		}
@@ -129,6 +136,7 @@ pub(crate) fn Fn(
 	if !Entry_Path.is_file() {
 		return Err(RuntimeErrorEnum::Refused(format!(
 			"bundle manifest entry `{Entry}` is missing at {}",
+
 			Entry_Path.display()
 		)));
 	}
@@ -156,6 +164,7 @@ pub(crate) fn Fn(
 		if Base != Plan.Base.as_str() {
 			return Err(RuntimeErrorEnum::Refused(format!(
 				"bundle manifest base `{Base}` does not match plan `{}`",
+
 				Plan.Base
 			)));
 		}
@@ -199,6 +208,7 @@ use std::path::{
 };
 
 use bbtree::unsync::BBTreeSet;
+
 use ::Generator::Runtime::Error::{
 	RuntimeErrorEnum,
 	Result::ErrorResultType,
@@ -217,4 +227,5 @@ use crate::Build::{
 		},
 	},
 };
+
 use self::Fn as Validate_Manifest;

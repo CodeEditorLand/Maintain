@@ -13,6 +13,7 @@
 /// The derived ExtHostRPC protocol tables.
 #[derive(Debug, Clone, Default)]
 pub struct RecordProtocol {
+
 	/// The `ExtHostRPC/<Shape>` handler rows.
 	pub Handlers:Vec<RPCRow>,
 

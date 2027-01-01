@@ -6,6 +6,7 @@ pub(in crate::CargoConfig) fn Fn(
 
 	Label:&str,
 ) -> Result<DocumentMut, String> {
+
 	Source.parse::<DocumentMut>().map_err(|Cause| format!("{Label}: {Cause}"))
 }
 

@@ -13,6 +13,7 @@
 pub fn Fn(
 	Callee:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>,
 ) -> Option<String> {
+
 	match Callee {
 		Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Value) => {
 			Some(Value.name.as_str().to_string())

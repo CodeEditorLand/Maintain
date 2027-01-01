@@ -7,10 +7,12 @@
 
 /// Map one serialized field to a typed interface member.
 pub fn Fn(Field:&Field_Model) -> Type_Member {
+
 	let Shape = match Field.Nullable {
 		true => {
 			Type_Model::Union(vec![
 				super::Shape::Fn(&Field.Type),
+
 				Type_Model::Named(String::from("null")),
 			])
 		},
@@ -35,4 +37,5 @@ use Syntactic::TypeScript::Model::{
 	},
 	Type::TypeScriptModelEnum as Type_Model,
 };
+
 use ::DeriveDTO::DTO::Model::Field_Model::ModelField_Model as Field_Model;

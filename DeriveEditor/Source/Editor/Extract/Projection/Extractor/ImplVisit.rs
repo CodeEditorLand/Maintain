@@ -11,6 +11,7 @@
 //!   module owns the shared contract.
 
 impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> {
+
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
 		let mut Class:Option<&ast::Class<'_>> = None;
 
@@ -84,7 +85,9 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 							for Each in &Declaration.declarations {
 								let Declared = M!(Take_Some_Or(
 									Decorator(Each),
+
 									Declared,
+
 									continue
 								));
 
@@ -139,6 +142,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 					if let Some(Identifier) = &Declaration.id {
 						LocalClass.insert(
 							Identifier.name.as_str().to_string(),
+
 							&**Declaration,
 						);
 					}
@@ -147,6 +151,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 				ast::Statement::TSEnumDeclaration(Declaration) => {
 					LocalEnum.insert(
 						Declaration.id.name.as_str().to_string(),
+
 						&**Declaration,
 					);
 				},
@@ -232,6 +237,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 						// select the declaration `Name`.
 						if Exported != self.Type
 							&& !(Exported == "default" && Local == self.Type)
+
 						{
 							continue;
 						}
@@ -309,6 +315,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 							Some(ast::Expression::StringLiteral(Text)) => {
 								(
 									0,
+
 									Some(
 										M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default),
 									),
@@ -365,6 +372,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 				None => {
 					return Err(vec![format!(
 						"no class or enum named `{}` in the selected module",
+
 						self.Type
 					)]);
 				},
@@ -461,8 +469,11 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 
 						Type:TypeName(
 							Property.type_annotation.as_deref(),
+
 							self.Type,
+
 							Site::Field,
+
 							self.Known,
 						),
 					});
@@ -491,6 +502,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 
 							for Each in &Method.value.params.items {
 								match Each.accessibility.is_some()
+
 									|| Each.readonly
 								{
 									true => {},
@@ -559,8 +571,11 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 
 							Type:TypeName(
 								Annotated,
+
 								self.Type,
+
 								Site::Parameter,
+
 								self.Known,
 							),
 						});
@@ -659,6 +674,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 		for Each in &Pending {
 			Signature.insert(
 				Each.Name.clone(),
+
 				Each.Parameter.iter().map(|One| One.Type.clone()).collect(),
 			);
 		}
@@ -679,6 +695,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 
 			let (Parameter, Body, Unsupported, Return) = Attempt(
 				Definition, &Realised, &Field, self.Known, &Signature,
+
 				self.Type,
 			);
 
@@ -690,6 +707,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 				Some(Reason) => {
 					Note.push(format!(
 						"`{}` refused: {Reason}",
+
 						Definition.Name
 					));
 				},
@@ -727,6 +745,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 
 			let (Parameter, Body, Unsupported, Return) = Attempt(
 				Definition, &Realised, &Field, self.Known, &Signature,
+
 				self.Type,
 			);
 
@@ -738,6 +757,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 				Some(Reason) => {
 					Note.push(format!(
 						"`{}` refused: {Reason}",
+
 						Definition.Name
 					));
 				},
@@ -780,11 +800,13 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 							.iter()
 							.filter(|Each| {
 								Each.Unsupported.is_none()
+
 									&& matches!(
 										Each.Kind,
 
 										crate::Editor::Project::Model::OperationKind::ModelOperationKind::Instance
 									)
+
 									&& !Operations
 										.iter()
 										.any(|One| One.Name == Each.Name)

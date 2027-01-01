@@ -81,6 +81,7 @@ pub mod Relative {
 /// when the store config cannot be opened or written, and an error from
 /// `Submodules::Fn` or `Handle::Fn`.
 pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
+
 	let Declared = crate::Gitlink::Declare::Submodules::Fn(Target)?;
 
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
@@ -145,6 +146,7 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 		Settings
 			.set_str(
 				"core.worktree",
+
 				&Relative::Fn(&Store, &Work).display().to_string(),
 			)
 			.map_err(|Cause| RuntimeErrorEnum::Git(format!("core.worktree: {}", Cause)))?;
@@ -154,6 +156,7 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 		true => {
 			format!(
 				"would absorb {} submodule git dir(s), {} already, {} refused",
+
 				Absorbed, Already, Refused
 			)
 		},
@@ -161,6 +164,7 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 		false => {
 			format!(
 				"absorbed {} submodule git dir(s), {} already, {} refused",
+
 				Absorbed, Already, Refused
 			)
 		},

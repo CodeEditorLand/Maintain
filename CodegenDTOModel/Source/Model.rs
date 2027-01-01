@@ -27,10 +27,14 @@ pub const Regen: &str = "cargo run -q -p Maintain -- Codegen DTO";
 
 /// The shared provenance identity of this generator.
 pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
+
 	Hosted::Provenance::Emit::Generator::New(
 		Producer,
+
 		Domain_Version,
+
 		Domain_ID,
+
 		Regen,
 	)
 }

@@ -52,47 +52,89 @@ const Canonical_Roots:&[&str] =
 /// Canonical Carrier/Container, Placeholder and measurement symbols that must exist.
 pub const Required_Symbols:&[&str] = &[
 	"Carrier",
+
 	"Container",
+
 	"Sort",
+
 	"Entity",
+
 	"Kind",
+
 	"Link",
+
 	"Facet",
+
 	"Channel",
+
 	"Placeholder",
+
 	"PlaceholderState",
+
 	"Universe",
+
 	"Nest",
+
 	"Atom",
+
 	"ContainerUnit",
+
 	"ContainerCount",
+
 	"ContainerWeight",
+
 	"ContainerRatio",
+
 	"ContainerDimension",
+
 	"ContainerQuantity",
+
 	"ContainerMeasure",
+
 	"ContainerRange",
+
 	"ContainerSpan",
+
 	"ContainerWindow",
+
 	"ContainerDelta",
+
 	"ContainerDiff",
+
 	"ContainerChangeSet",
+
 	"ContainerRate",
+
 	"ContainerScore",
+
 	"ContainerSample",
+
 	"ContainerSeries",
+
 	"ContainerHistogram",
+
 	"ContainerDistribution",
+
 	"ContainerMeasurement",
+
 	"ContainerCoverage",
+
 	"ContainerFulfillment",
+
 	"ContainerImpact",
+
 	"ContainerProgress",
+
 	"ContainerCapacity",
+
 	"ContainerBudget",
+
 	"ContainerQuota",
+
 	"ContainerCost",
+
 	"ContainerScoreRow",
+
 	"MeasurementRowFields",
 ];
 
@@ -101,6 +143,7 @@ const Capacity_Allowance:u64 = 512;
 
 /// Re-checks canonical measurement Container rows through the single algebra owner.
 pub fn Check_Measurement_Rows(Rows:&[ContainerMeasurement]) -> Vec<String> {
+
 	let mut Errors:Vec<String> = Vec::new();
 
 	for Row in Rows {
@@ -114,12 +157,14 @@ pub fn Check_Measurement_Rows(Rows:&[ContainerMeasurement]) -> Vec<String> {
 
 /// Formats a covered/required Container ratio summary.
 pub fn Coverage_Summary(Covered:u64, Required:u64) -> String {
+
 	format!("{Covered}/{Required} C")
 }
 
 /// One measurement-like struct field that uses a raw counter instead of ContainerCount.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CounterRow {
+
 	/// Repository-relative source path.
 	pub Path:String,
 
@@ -135,10 +180,15 @@ pub struct CounterRow {
 
 /// Validates one CounterRow: path, struct, field and type are required.
 pub fn Validate_Counter_Row(Body:&CounterRow) -> Result<(), String> {
+
 	if Body.Path.trim().is_empty()
+
 		|| Body.Struct.trim().is_empty()
+
 		|| Body.Field.trim().is_empty()
+
 		|| Body.Type.trim().is_empty()
+
 	{
 		return Err(String::from(
 			"measurement-counter-row: Path, Struct, Field and Type are required",
@@ -151,9 +201,13 @@ pub fn Validate_Counter_Row(Body:&CounterRow) -> Result<(), String> {
 // Canonical MeasurementCounterRow Container kind (`Body = CounterRow`).
 Common::Define_Notice_Kind!(
 	CounterRowKind,
+
 	"MeasurementCounterRow",
+
 	CounterRow,
+
 	Columns = ["Path", "Struct", "Field", "Type"],
+
 	Validate = Validate_Counter_Row
 );
 
@@ -161,10 +215,12 @@ Common::Define_Notice_Kind!(
 pub type CounterRowContainer = Common::Notice::Row<CounterRowKind>;
 
 impl CounterRow {
+
 	/// Wraps this counter finding as one canonical Container row.
 	pub fn As_Container(&self) -> CounterRowContainer {
 		CounterRowContainer::From_Body(
 			format!("MeasurementCounterRow:{}:{}:{}", self.Path, self.Struct, self.Field),
+
 			self.clone(),
 		)
 	}
@@ -172,12 +228,14 @@ impl CounterRow {
 
 /// Enforces that measurement-like row structs outside the canonical owner use ContainerCount/ContainerMeasure.
 pub fn Check_Counter_Rows(Rows:&[CounterRow]) -> Vec<String> {
+
 	let mut Errors:Vec<String> = Vec::new();
 
 	for Row in Rows {
 		if matches!(Row.Type.as_str(), "usize" | "u64" | "u32") {
 			Errors.push(format!(
 				"container-measurement: {}.{} field `{}:{}` is an ad-hoc raw counter; use ContainerCount/ContainerMeasure or fold the row into the canonical Carrier measurement owner",
+
 				Row.Path, Row.Struct, Row.Field, Row.Type
 			));
 		}
@@ -188,12 +246,16 @@ pub fn Check_Counter_Rows(Rows:&[CounterRow]) -> Vec<String> {
 
 /// Scans measurement-like struct definitions for raw usize/u64/u32 counter fields.
 pub fn Scan_Counter_Rows(Files:&[SourceFile]) -> Vec<CounterRow> {
+
 	let mut Out:Vec<CounterRow> = Vec::new();
 
 	for File in Files {
 		if Is_Generated(&File.Text)
+
 			|| Is_Test_Path(&File.Relative)
+
 			|| File.Relative.starts_with("Substrate/Carrier/")
+
 		{
 			continue;
 		}
@@ -213,8 +275,11 @@ pub fn Scan_Counter_Rows(Files:&[SourceFile]) -> Vec<CounterRow> {
 						.collect();
 
 					if Measurement_Like(&Name)
+
 						&& !Trimmed.contains(';')
+
 						&& !Is_Mechanism_Snapshot(&File.Relative, &Name)
+
 					{
 						Depth = Trimmed.matches('{').count().saturating_sub(Trimmed.matches('}').count());
 
@@ -232,7 +297,9 @@ pub fn Scan_Counter_Rows(Files:&[SourceFile]) -> Vec<CounterRow> {
 					let Type_Text = Type_Part.trim().trim_end_matches(',').trim();
 
 					if matches!(Type_Text, "usize" | "u64" | "u32")
+
 						&& !Field_Name.contains('(')
+
 					{
 						if let Some(Name) = &Struct_Name {
 							Out.push(CounterRow {
@@ -261,24 +328,42 @@ pub fn Scan_Counter_Rows(Files:&[SourceFile]) -> Vec<CounterRow> {
 
 /// Whether a struct name denotes a measurement/count/coverage/impact/capacity/budget row.
 fn Measurement_Like(Name:&str) -> bool {
+
 	[
 		"Measurement",
+
 		"Coverage",
+
 		"Fulfillment",
+
 		"Impact",
+
 		"Progress",
+
 		"Capacity",
+
 		"Budget",
+
 		"Quota",
+
 		"Score",
+
 		"Metric",
+
 		"RateRow",
+
 		"Counter",
+
 		"Counts",
+
 		"Counters",
+
 		"Report",
+
 		"Snapshot",
+
 		"Stats",
+
 		"Selection",
 	]
 	.iter()
@@ -288,6 +373,7 @@ fn Measurement_Like(Name:&str) -> bool {
 /// One explicitly classified mechanism/wire snapshot row: path, struct and rationale.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Mechanism_Snapshot_Row {
+
 	/// Repository-relative source path.
 	pub Path:&'static str,
 
@@ -315,31 +401,53 @@ pub struct Mechanism_Snapshot_Row {
 ///   `Store::Upstream::FactSnapshot` are wire/UI/CLI projections over mechanism state.
 pub const Mechanism_Snapshot_Rows:&[Mechanism_Snapshot_Row] = &[
 	Mechanism_Snapshot_Row { Path:"Substrate/Hosted/Source/Cache/Metrics.rs", Struct:"Snapshot", Rationale:"Hosted cache mechanism snapshot" },
+
 	Mechanism_Snapshot_Row { Path:"Substrate/Hosted/Source/Cache/Metrics.rs", Struct:"Shard_Snapshot", Rationale:"Hosted cache shard mechanism snapshot" },
+
 	Mechanism_Snapshot_Row { Path:"Substrate/Hosted/Source/Cache/Stats.rs", Struct:"Snapshot", Rationale:"Hosted cache statistics mechanism snapshot" },
+
 	Mechanism_Snapshot_Row { Path:"Substrate/Hosted/Source/Scan/Metrics.rs", Struct:"Snapshot", Rationale:"Hosted scan mechanism snapshot" },
+
 	Mechanism_Snapshot_Row { Path:"Substrate/Hosted/Source/Execution/Metrics.rs", Struct:"LaneSnapshot", Rationale:"Hosted execution lane mechanism snapshot" },
+
 	Mechanism_Snapshot_Row { Path:"Substrate/Hosted/Source/Execution/Metrics.rs", Struct:"Snapshot", Rationale:"Hosted execution mechanism snapshot" },
+
 	Mechanism_Snapshot_Row { Path:"Substrate/Hosted/Source/Debounce/Stats.rs", Struct:"Stats", Rationale:"Hosted debounce mechanism statistics" },
+
 	Mechanism_Snapshot_Row { Path:"Element/Maintain/Configuration/Source/Performance/Metrics.rs", Struct:"Selection", Rationale:"Performance selection JSON/JSONL wire report projection" },
+
 	Mechanism_Snapshot_Row { Path:"Element/Maintain/Configuration/Source/Performance/Metrics.rs", Struct:"Selection_Row", Rationale:"Performance selection row wire report projection" },
+
 	Mechanism_Snapshot_Row { Path:"Element/Maintain/Configuration/Source/Performance/Metrics.rs", Struct:"Test_Selection", Rationale:"Performance test selection wire report projection" },
+
 	Mechanism_Snapshot_Row { Path:"Substrate/Reactor/Source/Job/Snapshot.rs", Struct:"Snapshot", Rationale:"Reactor job broker point-in-time mechanism view" },
+
 	Mechanism_Snapshot_Row { Path:"Substrate/Reactor/Source/Routing/ObservationReport.rs", Struct:"ObservationReport", Rationale:"Reactor routing observation point-in-time mechanism view" },
+
 	Mechanism_Snapshot_Row { Path:"Substrate/Reactor/Source/Routing/EndpointStats.rs", Struct:"EndpointStats", Rationale:"Reactor routing endpoint point-in-time mechanism view" },
+
 	Mechanism_Snapshot_Row { Path:"Substrate/Reactor/Source/Routing/PlanReport.rs", Struct:"PlanReport", Rationale:"Reactor routing plan point-in-time mechanism view" },
+
 	Mechanism_Snapshot_Row { Path:"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/Debug/Reactor/PendingSnapshot.rs", Struct:"PendingSnapshot", Rationale:"Mountain debug reactor pending mechanism snapshot" },
+
 	Mechanism_Snapshot_Row { Path:"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Git/Process/Snapshot.rs", Struct:"Snapshot", Rationale:"Mountain source-control process mechanism snapshot" },
+
 	Mechanism_Snapshot_Row { Path:"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Snapshot.rs", Struct:"Snapshot", Rationale:"Mountain runtime lifecycle mechanism snapshot" },
+
 	Mechanism_Snapshot_Row { Path:"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/State/SearchReactor/Snapshot.rs", Struct:"Snapshot", Rationale:"Mountain search reactor mechanism snapshot" },
+
 	Mechanism_Snapshot_Row { Path:"Element/Mountain/Configuration/Source/IPC/ReactorObservation/Report.rs", Struct:"Report", Rationale:"Mountain reactor observation CLI report projection" },
+
 	Mechanism_Snapshot_Row { Path:"Element/Maintain/ValidateModel/Source/Report.rs", Struct:"Counts", Rationale:"ValidateModel report counts wire projection" },
+
 	Mechanism_Snapshot_Row { Path:"Element/Maintain/Scenario/Source/Report.rs", Struct:"Report", Rationale:"Scenario runner report wire projection" },
+
 	Mechanism_Snapshot_Row { Path:"Substrate/Store/Source/Upstream/FactSnapshot.rs", Struct:"FactSnapshotTable", Rationale:"Store upstream fact snapshot wire projection" },
 ];
 
 /// Whether one struct is a typed mechanism/wire snapshot projection excluded from the Container measurement rule.
 pub fn Is_Mechanism_Snapshot(Path:&str, Struct:&str) -> bool {
+
 	Mechanism_Snapshot_Rows
 		.iter()
 		.any(|Each| Each.Path == Path && Each.Struct == Struct)
@@ -348,8 +456,10 @@ pub fn Is_Mechanism_Snapshot(Path:&str, Struct:&str) -> bool {
 /// Records one validated canonical measurement row or reports its algebra refusal.
 fn Record(
 	Out:&mut Report::Report,
+
 	Result:Result<ContainerMeasurement, ContainerMeasureError>,
 ) -> Option<ContainerMeasurement> {
+
 	match Result {
 		Ok(Row) => Some(Row),
 
@@ -363,12 +473,14 @@ fn Record(
 
 /// Runs the Container measurement, coverage, fulfillment, impact, capacity and budget gates.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("container-measurement");
 
 	let Filter = |Relative:&str| {
 		!Is_Test_Path(Relative)
+
 			&& (Relative.contains("Carrier")
 				|| Relative.contains("Container")
 				|| Relative.contains("Ontology")
@@ -399,6 +511,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if Owners.is_empty() {
 			Out.Error(
 				"canonical-measurement",
+
 				&format!(
 					"missing canonical definition `{Symbol}` in the domain-neutral Substrate/Common Carrier/Container core"
 				),
@@ -411,9 +524,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				Out.Error(
 					"parallel-measurement-root",
+
 					&format!(
 						"`{Symbol}` is defined in {} owners ({}); keep one canonical owner",
+
 						Owners.len(),
+
 						Owners.join(", ")
 					),
 				);
@@ -432,12 +548,14 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !Closed_Dimensions_Hold {
 		Out.Error(
 			"closed-dimension",
+
 			"every closed ContainerDimension must use the single Container unit (1 C)",
 		);
 	}
 
 	let Common_Notice = Files.iter().any(|Each| {
 		Each.Relative.ends_with("Element/Common/Configuration/Source/Notice.rs")
+
 			&& Required_Symbols
 				.iter()
 				.any(|Symbol| Reexports(&Each.Text, Symbol))
@@ -446,6 +564,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !Common_Notice {
 		Out.Error(
 			"canonical-reexport",
+
 			"Common::Notice does not re-export the Substrate Carrier/Container measurement core",
 		);
 	}
@@ -479,34 +598,52 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	for Result in [
 		New_Coverage("container-measurement:coverage", Covered_Containers, Required_Containers).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
+
 		New_Fulfillment(
 			"container-measurement:fulfillment",
+
 			Fulfilled_Containers,
+
 			Required_Containers,
 		).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
+
 		New_Progress(
 			"container-measurement:progress",
+
 			Covered_Containers,
+
 			Required_Containers,
 		).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
+
 		New_Impact(
 			"container-measurement:impact",
+
 			Affected_Containers,
+
 			Required_Containers,
 		).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
+
 		New_Capacity(
 			"container-measurement:capacity",
+
 			Fulfilled_Containers,
+
 			ContainerCount::New(Capacity_Allowance),
 		).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
+
 		New_Budget(
 			"container-measurement:budget",
+
 			ContainerCount::New(Parallel_Roots),
+
 			ContainerCount::Zero(),
 		).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
+
 		New_Score_Row(
 			"container-measurement:score",
+
 			ContainerScore::New(Score_Value, ContainerWeight::New(1)),
+
 			Required_Containers,
 		).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
 	] {
@@ -519,9 +656,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Counter_Files = match Read_Tree(
 		&Root,
+
 		&["Element", "Substrate"],
+
 		&|Relative:&str| {
 			!Is_Test_Path(Relative)
+
 				&& (Relative.contains("Measurement")
 					|| Relative.contains("Coverage")
 					|| Relative.contains("Fulfillment")
@@ -556,25 +696,36 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Law_Rows = vec![
 		Evaluate_Law(
 			LawKind::Enum::CarrierOneOwnerPerElement,
+
 			Parallel_Roots == 0,
+
 			"one owner per canonical measurement symbol",
 		)
 		.unwrap_or_else(|Why| Violate_Law(Why.Law, &Why.Detail)),
+
 		Evaluate_Law(
 			LawKind::Enum::GraphMeasurementAdditivity,
+
 			Row_Errors.is_empty() && Closed_Dimensions_Hold,
+
 			"closed dimensions, Container units and additive counts",
 		)
 		.unwrap_or_else(|Why| Violate_Law(Why.Law, &Why.Detail)),
+
 		Evaluate_Law(
 			LawKind::Enum::GraphNoParallelRoots,
+
 			Parallel_Roots == 0,
+
 			"no parallel measurement root",
 		)
 		.unwrap_or_else(|Why| Violate_Law(Why.Law, &Why.Detail)),
+
 		Evaluate_Law(
 			LawKind::Enum::GraphCoverageMonotonicity,
+
 			Covered_Count <= Required_Count && Defined_Count <= Required_Count,
+
 			"Coverage/Fulfillment are ratios over the required Container set",
 		)
 		.unwrap_or_else(|Why| Violate_Law(Why.Law, &Why.Detail)),
@@ -591,10 +742,14 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	match Law_Coverage(&Law_Rows) {
 		Ok(Coverage_Row) => Out.Pass(
 			"law-coverage",
+
 			&format!(
 				"{} of {} measurement laws hold ({} C)",
+
 				Coverage_Row.Body.Ratio.Numerator.0,
+
 				Coverage_Row.Body.Ratio.Denominator.0,
+
 				Coverage_Row.Body.Count.0
 			),
 		),
@@ -605,10 +760,14 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Row_Errors.is_empty() && Out.Counts().Error == 0 {
 		Out.Pass(
 			"container-measurement",
+
 			&format!(
 				"Carrier/Container measurement core covers {} required Containers, {} defined, {} re-exported; canonical measurement rows and gates pass",
+
 				Coverage_Summary(Covered_Count, Required_Count),
+
 				Defined_Count,
+
 				Reexported.len(),
 			),
 		);
@@ -631,8 +790,11 @@ mod Test {
 	fn NegativeControlRejectsAdHocCounterRowAndViolatedLaw() {
 		let Good = vec![CounterRow {
 			Path:String::from("Substrate/Carrier/Source/MeasureRowModel.rs"),
+
 			Struct:String::from("ContainerCoverage"),
+
 			Field:String::from("Count"),
+
 			Type:String::from("ContainerCount"),
 		}];
 
@@ -640,8 +802,11 @@ mod Test {
 
 		let Bad = vec![CounterRow {
 			Path:String::from("Element/Maintain/Configuration/Source/Provenance/Check.rs"),
+
 			Struct:String::from("Coverage"),
+
 			Field:String::from("Certificate"),
+
 			Type:String::from("usize"),
 		}];
 
@@ -655,8 +820,11 @@ mod Test {
 
 		let Empty = CounterRow {
 			Path:String::new(),
+
 			Struct:String::new(),
+
 			Field:String::new(),
+
 			Type:String::new(),
 		};
 
@@ -664,6 +832,7 @@ mod Test {
 
 		let Laws = vec![
 			Hold_Law(LawKind::Enum::GraphAbsenceLaw, "witness"),
+
 			Violate_Law(LawKind::Enum::GraphMeasurementAdditivity, "over-covered"),
 		];
 
@@ -673,21 +842,26 @@ mod Test {
 
 		assert!(Evaluate_Law(LawKind::Enum::GraphMeasurementAdditivity, false, "witness").is_err());
 	}
+
 	#[test]
 	fn NegativeControlRejectsInvalidMeasurementRows() {
 		let Good = vec![
 			New_Coverage("coverage", ContainerCount::New(3), ContainerCount::New(4))
 				.map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body))
 				.expect("valid coverage"),
+
 			New_Fulfillment("fulfillment", ContainerCount::New(2), ContainerCount::New(4))
 				.map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body))
 				.expect("valid fulfillment"),
+
 			New_Impact("impact", ContainerCount::New(2), ContainerCount::New(4))
 				.map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body))
 				.expect("valid impact"),
+
 			New_Capacity("capacity", ContainerCount::New(4), ContainerCount::New(8))
 				.map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body))
 				.expect("valid capacity"),
+
 			New_Budget("budget", ContainerCount::New(0), ContainerCount::New(0))
 				.map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body))
 				.expect("valid budget"),
@@ -720,6 +894,7 @@ mod Test {
 	fn NegativeControlClassifiesMechanismSnapshotsAndRejectsUnlistedCounterRows() {
 		let Allowlisted = vec![SourceFile {
 			Relative:String::from("Substrate/Hosted/Source/Cache/Metrics.rs"),
+
 			Text:String::from("pub struct Snapshot {\n\tpub Hits:u64,\n}\n"),
 		}];
 
@@ -727,6 +902,7 @@ mod Test {
 
 		let Unlisted = vec![SourceFile {
 			Relative:String::from("Substrate/Hosted/Source/Cache/Invented.rs"),
+
 			Text:String::from("pub struct Snapshot {\n\tpub Hits:u64,\n}\n"),
 		}];
 

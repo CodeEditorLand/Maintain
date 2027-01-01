@@ -11,6 +11,7 @@
 //!   owns the shared contract.
 
 impl crate::Editor::Parse::Visit::ParseVisit<bool> for ImportProbe<'_> {
+
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<bool, Vec<String>> {
 		for Each in &Program.body {
 			match &(match &(match Each {

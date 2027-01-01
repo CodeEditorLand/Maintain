@@ -40,6 +40,7 @@
 /// operation and namespace-group display counts. Not a domain row or Container
 /// body.
 pub(super) struct Rendered {
+
 	/// Body lines from the `## Table of Contents` heading through the link
 	/// definitions, in document order.
 	pub Lines:Vec<String>,
@@ -125,6 +126,7 @@ const Tracks:&[(&str, &str)] = &[
 ];
 
 fn Clean(Text:&str) -> String {
+
 	Text
 		.replace('|', "/")
 		.replace(['\n', '\r'], " ")
@@ -133,6 +135,7 @@ fn Clean(Text:&str) -> String {
 }
 
 fn Implementation_Meaning(Label:&str) -> &'static str {
+
 	match Label {
 		"Native" => "Native host-boundary provider bound by a generated adapter",
 
@@ -153,6 +156,7 @@ fn Implementation_Meaning(Label:&str) -> &'static str {
 }
 
 fn Class_Meaning(Label:&str) -> &'static str {
+
 	match Label {
 		"Stock" => "Stock upstream behavior; all operations of the feature resolve to stock",
 
@@ -167,6 +171,7 @@ fn Class_Meaning(Label:&str) -> &'static str {
 }
 
 fn Provider_Status(Provider:&str) -> &'static str {
+
 	use Common::Surface::State::Implementation;
 
 	match Provider {
@@ -183,6 +188,7 @@ fn Provider_Status(Provider:&str) -> &'static str {
 fn Effective_Providers(
 	Rows:&[Store::Derived::Row::DerivedRowType],
 ) -> BBTreeMap<String, (String, String, String)> {
+
 	let mut Map:BBTreeMap<String, (String, String, String)> = BBTreeMap::new();
 
 	for Row in Rows {
@@ -233,6 +239,7 @@ fn Effective_Providers(
 /// Returns a message when the knowledge store, a required fact, a required
 /// derived row kind or the gap register is absent or unreadable.
 pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
+
 	use Common::Surface::State::{Implementation, Verification};
 
 	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -240,6 +247,7 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 	if !Store_Path.is_file() {
 		return Err(format!(
 			"Target/Knowledge.redb is absent at {}; run `Rest Inspect Fact` and `Maintain Build` first",
+
 			Store_Path.display()
 		));
 	}
@@ -363,7 +371,9 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 		let Evidence = format!(
 			"Derived.Surface provider={Provider} tile={} reason={}",
+
 			if Tile.is_empty() { "-" } else { Tile.as_str() },
+
 			if Reason.is_empty() { "-" } else { Reason.as_str() }
 		);
 
@@ -416,6 +426,7 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 	]
 	.iter()
 	.enumerate()
+
 	{
 		Out.push(format!("{}. [{Label}]({Anchor})", Index + 1));
 	}
@@ -911,8 +922,10 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 		.iter()
 		.filter(|Row| {
 			!Row.Column_Text("Owner").is_empty()
+
 				&& matches!(
 					Row.Column_Text("Implementation").as_str(),
+
 					"Native" | "Bridge"
 				)
 		})
@@ -946,7 +959,9 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(format!(
 		"Effect claims: {} claim(s) across {} domain(s); `MainThread` owns {MainThread_Claims} claim(s).",
+
 		Effect_Claims.len(),
+
 		Effect_Domains.len()
 	));
 
@@ -1095,9 +1110,13 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(format!(
 		"{} feature area(s) across {} cell(s), {} profile(s) and {} variant group(s).",
+
 		Feature_Ids.len(),
+
 		Feature_Count,
+
 		Cell_Profiles.len(),
+
 		Cell_Groups.len()
 	));
 
@@ -1261,6 +1280,7 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 }
 
 fn Effects(Rows:&[Store::Upstream::EffectClaim::Type]) -> BBTreeSet<String> {
+
 	Rows.iter().map(|Each| Each.Domain.clone()).collect()
 }
 

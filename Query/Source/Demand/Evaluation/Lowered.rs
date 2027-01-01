@@ -8,6 +8,7 @@
 /// the envelope keeps the refusal reason without that constraint.
 #[derive(Serialize, Deserialize)]
 pub(in crate::Demand) enum EvaluationLowered {
+
 	/// A lowered projection serialised as JSON.
 	Projection(Projection),
 
@@ -16,4 +17,5 @@ pub(in crate::Demand) enum EvaluationLowered {
 }
 
 use serde::{Deserialize, Serialize};
+
 use ::DeriveEditor::Editor::Project::Contract::Projection::ContractProjection as Projection;

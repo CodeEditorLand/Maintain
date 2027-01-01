@@ -26,6 +26,7 @@
 /// One parsed extension-host start line.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Start {
+
 	/// Start timestamp text.
 	pub Timestamp:String,
 
@@ -36,6 +37,7 @@ pub struct Start {
 /// One extension activation line.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Activation_Event {
+
 	/// Line timestamp.
 	pub Timestamp:String,
 
@@ -55,6 +57,7 @@ pub struct Activation_Event {
 /// One failed activation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Failed_Activation {
+
 	/// Line timestamp.
 	pub Timestamp:String,
 
@@ -74,6 +77,7 @@ pub struct Failed_Activation {
 /// One provider failure line.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Provider_Failure {
+
 	/// Line timestamp.
 	pub Timestamp:String,
 
@@ -87,6 +91,7 @@ pub struct Provider_Failure {
 /// One duplicate registration line.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Duplicate_Registration {
+
 	/// Optional line timestamp.
 	pub Timestamp:Option<String>,
 
@@ -100,6 +105,7 @@ pub struct Duplicate_Registration {
 /// One distinct proposal violation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Proposal_Violation {
+
 	/// Extension identifier.
 	pub Extension:String,
 
@@ -113,6 +119,7 @@ pub struct Proposal_Violation {
 /// One distinct error line and its occurrence count.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Error_Line {
+
 	/// Error message after the `[error] ` prefix.
 	pub Text:String,
 
@@ -123,6 +130,7 @@ pub struct Error_Line {
 /// Parsed facts of the last extension-host run segment.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Segment {
+
 	/// Whether a start line was found.
 	pub Found:bool,
 
@@ -176,6 +184,7 @@ pub struct Segment {
 }
 
 impl Segment {
+
 	/// An empty segment for a log without a start line.
 	pub fn Empty() -> Self {
 		Self {
@@ -218,6 +227,7 @@ impl Segment {
 
 /// The 23-character `YYYY-MM-DD HH:MM:SS.mmm` timestamp prefix, when present.
 pub fn Timestamp_Prefix(Line:&str) -> Option<&str> {
+
 	let Bytes = Line.as_bytes();
 
 	if Bytes.len() < 23 {
@@ -231,18 +241,31 @@ pub fn Timestamp_Prefix(Line:&str) -> Option<&str> {
 	};
 
 	if !Digits(0, 4)
+
 		|| !Shape(4, b'-')
+
 		|| !Digits(5, 7)
+
 		|| !Shape(7, b'-')
+
 		|| !Digits(8, 10)
+
 		|| !Shape(10, b' ')
+
 		|| !Digits(11, 13)
+
 		|| !Shape(13, b':')
+
 		|| !Digits(14, 16)
+
 		|| !Shape(16, b':')
+
 		|| !Digits(17, 19)
+
 		|| !Shape(19, b'.')
+
 		|| !Digits(20, 23)
+
 	{
 		return None;
 	}
@@ -252,6 +275,7 @@ pub fn Timestamp_Prefix(Line:&str) -> Option<&str> {
 
 /// Removes the timestamp and `[level] ` prefix from one log line.
 pub fn Strip_Prefix(Line:&str) -> String {
+
 	let Some(Timestamp) = Timestamp_Prefix(Line) else {
 		return Line.to_string();
 	};
@@ -269,7 +293,9 @@ pub fn Strip_Prefix(Line:&str) -> String {
 	let Level = &After_Bracket[..Close];
 
 	if Level.is_empty()
+
 		|| !Level.bytes().all(|Value| Value.is_ascii_lowercase())
+
 	{
 		return Line.to_string();
 	}
@@ -281,6 +307,7 @@ pub fn Strip_Prefix(Line:&str) -> String {
 
 /// Whether one line reports that an extension host started.
 pub fn Is_Host_Started(Line:&str) -> bool {
+
 	let Some(Position) = Line.find("Extension host with pid ") else {
 		return false;
 	};
@@ -294,11 +321,13 @@ pub fn Is_Host_Started(Line:&str) -> bool {
 
 /// Bounds text to `Limit` characters.
 pub fn Truncate(Text:&str, Limit:usize) -> String {
+
 	Text.chars().take(Limit).collect()
 }
 
 /// Parses one start line.
 fn Parse_Start(Line:&str) -> Option<Start> {
+
 	let Timestamp = Timestamp_Prefix(Line)?;
 
 	let Rest = Line[Timestamp.len()..]
@@ -319,6 +348,7 @@ fn Parse_Start(Line:&str) -> Option<Start> {
 
 /// Parses one activation line.
 fn Parse_Activation(Line:&str) -> Option<Activation_Event> {
+
 	let Timestamp = Timestamp_Prefix(Line)?;
 
 	let Rest = Line[Timestamp.len()..]
@@ -360,6 +390,7 @@ fn Parse_Activation(Line:&str) -> Option<Activation_Event> {
 
 /// Parses one failed-activation header line.
 fn Parse_Failure(Line:&str) -> Option<(String, String)> {
+
 	let Timestamp = Timestamp_Prefix(Line)?;
 
 	let Rest = Line[Timestamp.len()..]
@@ -378,6 +409,7 @@ fn Parse_Failure(Line:&str) -> Option<(String, String)> {
 
 /// Extracts the first `CANNOT use API proposal: <name>` name from detail text.
 fn Extract_Proposal(Text:&str) -> Option<String> {
+
 	let Marker = "CANNOT use API proposal: ";
 
 	let Position = Text.find(Marker)?;
@@ -394,6 +426,7 @@ fn Extract_Proposal(Text:&str) -> Option<String> {
 
 /// Extracts the first `declares: [...]` content from detail text.
 fn Extract_Declares(Text:&str) -> Option<String> {
+
 	let Marker = "declares: [";
 
 	let Position = Text.find(Marker)?;
@@ -407,6 +440,7 @@ fn Extract_Declares(Text:&str) -> Option<String> {
 
 /// Parses one duplicate-registration line.
 fn Parse_Duplicate(Line:&str) -> Option<(Option<String>, String)> {
+
 	let Marker = "Extension '";
 
 	let Position = Line.find(Marker)?;
@@ -420,6 +454,7 @@ fn Parse_Duplicate(Line:&str) -> Option<(Option<String>, String)> {
 
 /// Parses one proposal-violation line.
 fn Parse_Proposal_Violation(Line:&str) -> Option<(String, String)> {
+
 	let Marker = "Extension '";
 
 	let Position = Line.find(Marker)?;
@@ -442,6 +477,7 @@ fn Parse_Proposal_Violation(Line:&str) -> Option<(String, String)> {
 
 /// Whether one line starts a new timestamped log record.
 fn Starts_Log_Line(Line:&str) -> bool {
+
 	Timestamp_Prefix(Line)
 		.map(|Timestamp| Line[Timestamp.len()..].starts_with(" ["))
 		.unwrap_or(false)
@@ -449,16 +485,19 @@ fn Starts_Log_Line(Line:&str) -> bool {
 
 /// Whether text names the git extension, folding ASCII case.
 fn Mentions_Git(Text:&str) -> bool {
+
 	Text.to_ascii_lowercase().contains("vscode.git")
 }
 
 /// Whether text names Prettier, folding ASCII case.
 fn Mentions_Prettier(Text:&str) -> bool {
+
 	Text.to_ascii_lowercase().contains("prettier")
 }
 
 /// Parses the last extension-host run segment of `Text`.
 pub fn Parse(Text:&str, Maximum_Samples:usize) -> Segment {
+
 	let Text = Text.strip_prefix('\u{FEFF}').unwrap_or(Text);
 
 	let All_Lines:Vec<&str> = Text
@@ -594,6 +633,7 @@ pub fn Parse(Text:&str, Maximum_Samples:usize) -> Segment {
 		if let Some(Timestamp) = Timestamp_Prefix(Line) {
 			if let Some(After_Error) =
 				(&Line[Timestamp.len()..]).strip_prefix(" [error] ")
+
 			{
 				if After_Error.contains("provider FAILED") {
 					let Entry = Provider_Failure {
@@ -605,6 +645,7 @@ pub fn Parse(Text:&str, Maximum_Samples:usize) -> Segment {
 							&Strip_Prefix(
 								Lines.get(Index + 1).copied().unwrap_or(""),
 							),
+
 							400,
 						),
 					};
@@ -661,12 +702,14 @@ pub fn Parse(Text:&str, Maximum_Samples:usize) -> Segment {
 		if let Some(Timestamp) = Timestamp_Prefix(Line) {
 			if let Some(Message) =
 				(&Line[Timestamp.len()..]).strip_prefix(" [error] ")
+
 			{
 				if !Message.is_empty() {
 					let Message = Truncate(Message, 500);
 
 					if let Some(Entry) =
 						Error_Counts.iter_mut().find(|Entry| Entry.0 == Message)
+
 					{
 						Entry.1 += 1;
 					} else {
@@ -692,6 +735,7 @@ pub fn Parse(Text:&str, Maximum_Samples:usize) -> Segment {
 		.iter()
 		.filter(|Entry| Mentions_Git(&Entry.Text))
 		.count()
+
 		+ Error_Lines
 			.iter()
 			.filter(|Entry| Mentions_Git(&Entry.Text))
@@ -761,6 +805,7 @@ pub fn Parse(Text:&str, Maximum_Samples:usize) -> Segment {
 
 /// Validates one Start row: Timestamp is required.
 pub fn Validate_Start(Body:&Start) -> Result<(), String> {
+
 	if Body.Timestamp.trim().is_empty() {
 		return Err(String::from("ScenarioStart: Timestamp is required"));
 	}
@@ -771,15 +816,21 @@ pub fn Validate_Start(Body:&Start) -> Result<(), String> {
 // Canonical ScenarioStart Container kind (`Body = Start`).
 Carrier::Define_Container_Kind!(
 	StartKind,
+
 	"ScenarioStart",
+
 	Start,
+
 	Columns = ["Timestamp", "Process_ID"],
+
 	Validate = Validate_Start
 );
+
 /// Canonical Container row for one Start.
 pub type StartContainer = Carrier::Row<StartKind>;
 
 impl Start {
+
 	/// Wraps this Start row as one canonical Container row.
 	pub fn As_Container(&self) -> StartContainer {
 		StartContainer::From_Body(format!("ScenarioStart:{}", self.Timestamp), self.clone())
@@ -788,6 +839,7 @@ impl Start {
 
 /// Validates one Activation_Event row: Extension is required.
 pub fn Validate_Activation_Event(Body:&Activation_Event) -> Result<(), String> {
+
 	if Body.Extension.trim().is_empty() {
 		return Err(String::from("ScenarioActivation_Event: Extension is required"));
 	}
@@ -798,15 +850,21 @@ pub fn Validate_Activation_Event(Body:&Activation_Event) -> Result<(), String> {
 // Canonical ScenarioActivation_Event Container kind (`Body = Activation_Event`).
 Carrier::Define_Container_Kind!(
 	Activation_EventKind,
+
 	"ScenarioActivation_Event",
+
 	Activation_Event,
+
 	Columns = ["Timestamp", "Extension", "Startup", "Activation_Event", "Root_Cause"],
+
 	Validate = Validate_Activation_Event
 );
+
 /// Canonical Container row for one Activation_Event.
 pub type Activation_EventContainer = Carrier::Row<Activation_EventKind>;
 
 impl Activation_Event {
+
 	/// Wraps this Activation_Event row as one canonical Container row.
 	pub fn As_Container(&self) -> Activation_EventContainer {
 		Activation_EventContainer::From_Body(format!("ScenarioActivation_Event:{}", self.Extension), self.clone())
@@ -815,6 +873,7 @@ impl Activation_Event {
 
 /// Validates one Failed_Activation row: Message is required.
 pub fn Validate_Failed_Activation(Body:&Failed_Activation) -> Result<(), String> {
+
 	if Body.Message.trim().is_empty() {
 		return Err(String::from("ScenarioFailed_Activation: Message is required"));
 	}
@@ -825,15 +884,21 @@ pub fn Validate_Failed_Activation(Body:&Failed_Activation) -> Result<(), String>
 // Canonical ScenarioFailed_Activation Container kind (`Body = Failed_Activation`).
 Carrier::Define_Container_Kind!(
 	Failed_ActivationKind,
+
 	"ScenarioFailed_Activation",
+
 	Failed_Activation,
+
 	Columns = ["Timestamp", "Extension", "Message", "Proposal", "Declares"],
+
 	Validate = Validate_Failed_Activation
 );
+
 /// Canonical Container row for one Failed_Activation.
 pub type Failed_ActivationContainer = Carrier::Row<Failed_ActivationKind>;
 
 impl Failed_Activation {
+
 	/// Wraps this Failed_Activation row as one canonical Container row.
 	pub fn As_Container(&self) -> Failed_ActivationContainer {
 		Failed_ActivationContainer::From_Body(format!("ScenarioFailed_Activation:{}", self.Message), self.clone())
@@ -842,6 +907,7 @@ impl Failed_Activation {
 
 /// Validates one Provider_Failure row: Timestamp is required.
 pub fn Validate_Provider_Failure(Body:&Provider_Failure) -> Result<(), String> {
+
 	if Body.Timestamp.trim().is_empty() {
 		return Err(String::from("ScenarioProvider_Failure: Timestamp is required"));
 	}
@@ -852,15 +918,21 @@ pub fn Validate_Provider_Failure(Body:&Provider_Failure) -> Result<(), String> {
 // Canonical ScenarioProvider_Failure Container kind (`Body = Provider_Failure`).
 Carrier::Define_Container_Kind!(
 	Provider_FailureKind,
+
 	"ScenarioProvider_Failure",
+
 	Provider_Failure,
+
 	Columns = ["Timestamp", "Text", "Next_Line"],
+
 	Validate = Validate_Provider_Failure
 );
+
 /// Canonical Container row for one Provider_Failure.
 pub type Provider_FailureContainer = Carrier::Row<Provider_FailureKind>;
 
 impl Provider_Failure {
+
 	/// Wraps this Provider_Failure row as one canonical Container row.
 	pub fn As_Container(&self) -> Provider_FailureContainer {
 		Provider_FailureContainer::From_Body(format!("ScenarioProvider_Failure:{}", self.Timestamp), self.clone())
@@ -869,6 +941,7 @@ impl Provider_Failure {
 
 /// Validates one Duplicate_Registration row: Extension is required.
 pub fn Validate_Duplicate_Registration(Body:&Duplicate_Registration) -> Result<(), String> {
+
 	if Body.Extension.trim().is_empty() {
 		return Err(String::from("ScenarioDuplicate_Registration: Extension is required"));
 	}
@@ -879,15 +952,21 @@ pub fn Validate_Duplicate_Registration(Body:&Duplicate_Registration) -> Result<(
 // Canonical ScenarioDuplicate_Registration Container kind (`Body = Duplicate_Registration`).
 Carrier::Define_Container_Kind!(
 	Duplicate_RegistrationKind,
+
 	"ScenarioDuplicate_Registration",
+
 	Duplicate_Registration,
+
 	Columns = ["Timestamp", "Extension", "Text"],
+
 	Validate = Validate_Duplicate_Registration
 );
+
 /// Canonical Container row for one Duplicate_Registration.
 pub type Duplicate_RegistrationContainer = Carrier::Row<Duplicate_RegistrationKind>;
 
 impl Duplicate_Registration {
+
 	/// Wraps this Duplicate_Registration row as one canonical Container row.
 	pub fn As_Container(&self) -> Duplicate_RegistrationContainer {
 		Duplicate_RegistrationContainer::From_Body(format!("ScenarioDuplicate_Registration:{}", self.Extension), self.clone())
@@ -896,6 +975,7 @@ impl Duplicate_Registration {
 
 /// Validates one Proposal_Violation row: Extension is required.
 pub fn Validate_Proposal_Violation(Body:&Proposal_Violation) -> Result<(), String> {
+
 	if Body.Extension.trim().is_empty() {
 		return Err(String::from("ScenarioProposal_Violation: Extension is required"));
 	}
@@ -906,15 +986,21 @@ pub fn Validate_Proposal_Violation(Body:&Proposal_Violation) -> Result<(), Strin
 // Canonical ScenarioProposal_Violation Container kind (`Body = Proposal_Violation`).
 Carrier::Define_Container_Kind!(
 	Proposal_ViolationKind,
+
 	"ScenarioProposal_Violation",
+
 	Proposal_Violation,
+
 	Columns = ["Extension", "Proposal", "Timestamp"],
+
 	Validate = Validate_Proposal_Violation
 );
+
 /// Canonical Container row for one Proposal_Violation.
 pub type Proposal_ViolationContainer = Carrier::Row<Proposal_ViolationKind>;
 
 impl Proposal_Violation {
+
 	/// Wraps this Proposal_Violation row as one canonical Container row.
 	pub fn As_Container(&self) -> Proposal_ViolationContainer {
 		Proposal_ViolationContainer::From_Body(format!("ScenarioProposal_Violation:{}", self.Extension), self.clone())
@@ -923,6 +1009,7 @@ impl Proposal_Violation {
 
 /// Validates one Error_Line row: Text is required.
 pub fn Validate_Error_Line(Body:&Error_Line) -> Result<(), String> {
+
 	if Body.Text.trim().is_empty() {
 		return Err(String::from("ScenarioError_Line: Text is required"));
 	}
@@ -933,15 +1020,21 @@ pub fn Validate_Error_Line(Body:&Error_Line) -> Result<(), String> {
 // Canonical ScenarioError_Line Container kind (`Body = Error_Line`).
 Carrier::Define_Container_Kind!(
 	Error_LineKind,
+
 	"ScenarioError_Line",
+
 	Error_Line,
+
 	Columns = ["Text", "Count"],
+
 	Validate = Validate_Error_Line
 );
+
 /// Canonical Container row for one Error_Line.
 pub type Error_LineContainer = Carrier::Row<Error_LineKind>;
 
 impl Error_Line {
+
 	/// Wraps this Error_Line row as one canonical Container row.
 	pub fn As_Container(&self) -> Error_LineContainer {
 		Error_LineContainer::From_Body(format!("ScenarioError_Line:{}", self.Text), self.clone())
@@ -951,14 +1044,19 @@ impl Error_Line {
 // Canonical ScenarioSegment Container kind (`Body = Segment`).
 Carrier::Define_Container_Kind!(
 	SegmentKind,
+
 	"ScenarioSegment",
+
 	Segment,
+
 	Columns = ["Found", "Start", "Line_Count", "Segment_Start_Line", "Eager_Activated", "Activation_Events", "Activation_Extension_IDs", "Failed_Activations", "Proposal_Violations", "Provider_Failures", "Git_Provider_Failures", "Other_Provider_Failures", "Duplicate_Registrations", "Error_Lines", "Error_Line_Count", "Git_Error_Line_Count", "Prettier_Error_Line_Count"]
 );
+
 /// Canonical Container row for one Segment.
 pub type SegmentContainer = Carrier::Row<SegmentKind>;
 
 impl Segment {
+
 	/// Wraps this Segment row as one canonical Container row.
 	pub fn As_Container(&self) -> SegmentContainer {
 		SegmentContainer::From_Body(format!("ScenarioSegment:{}", self.Found), self.clone())

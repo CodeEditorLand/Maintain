@@ -45,6 +45,7 @@
 /// manifest does not validate, the shared write stage refuses the generated
 /// TypeScript, or the target cannot be compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	let Manifest = super::Record::Manifest::Fn();
 
 	let (Services, Schemas) = super::Facts::Fn(LandRoot)?;
@@ -59,12 +60,15 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
 		"services-manifest",
+
 		std::slice::from_ref(&Manifest),
 	);
 
 	::CodegenOutput::Output::Batch::Bytes(
 		LandRoot,
+
 		DryRun,
+
 		vec![
 			::CodegenOutput::Output::Batch::Job {
 				At: TargetPath,
@@ -73,6 +77,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				Material: Material.clone(),
 				Render: Box::new(|| Ok(super::Render::Fn(&Manifest)?.into_bytes())),
 			},
+
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(super::Constants::RegistryTypeScript::Const),
 				Producer: super::Constants::Producer::Const,
@@ -83,6 +88,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 						.into_bytes())
 				}),
 			},
+
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(super::Constants::RegistryTable::Const),
 				Producer: super::Constants::Producer::Const,
@@ -93,6 +99,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 						.into_bytes())
 				}),
 			},
+
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(super::Constants::RegistryRust::Const),
 				Producer: super::Constants::Producer::Const,

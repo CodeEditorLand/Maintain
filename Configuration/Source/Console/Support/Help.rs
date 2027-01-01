@@ -10,5 +10,6 @@
 
 /// Print the `Commands` help table.
 pub fn Fn() {
+
 	print!("{}", crate::Console::Commands::Help());
 }

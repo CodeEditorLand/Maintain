@@ -22,6 +22,7 @@
 /// One extraction pass over one module.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectReceiptRowType {
+
 	/// Call sites whose callee is `registerSingleton` or `services.set` on
 	/// `services`.
 	pub Candidate:u32,
@@ -37,14 +38,19 @@ pub struct ProjectReceiptRowType {
 // Canonical DeriveProjectReceiptRowType Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectReceiptRowTypeKind,
+
 	"DeriveProjectReceiptRowType",
+
 	ProjectReceiptRowType,
+
 	Columns = ["Candidate", "Recognized", "Unsupported"]
 );
+
 /// Canonical Container row for one ProjectReceiptRowType.
 pub type ProjectReceiptRowTypeContainer = Carrier::Row<ProjectReceiptRowTypeKind>;
 
 impl ProjectReceiptRowType {
+
 	/// Wraps this ProjectReceiptRowType row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectReceiptRowTypeContainer {
 		ProjectReceiptRowTypeContainer::From_Body(format!("DeriveProjectReceiptRowType:{}", self.Candidate), self.clone())

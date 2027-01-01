@@ -23,6 +23,7 @@
 /// Tracked size class of one artifact or build output.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Category {
+
 	/// Generated Rust table or projection.
 	GeneratedRust,
 
@@ -46,14 +47,21 @@ pub enum Category {
 }
 
 impl Category {
+
 	/// Every category in deterministic order.
 	pub const All:[Category; 7] = [
 		Category::GeneratedRust,
+
 		Category::GeneratedTypeScript,
+
 		Category::Manifest,
+
 		Category::Bundle,
+
 		Category::Package,
+
 		Category::Database,
+
 		Category::Cache,
 	];
 
@@ -103,6 +111,7 @@ impl Category {
 /// One measured size entry.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
+
 	/// Tracked category.
 	pub Category:Category,
 
@@ -136,6 +145,7 @@ pub struct Entry {
 /// One row of the typed ratchet baseline.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Baseline_Entry {
+
 	/// Tracked category.
 	pub Category:Category,
 
@@ -149,6 +159,7 @@ pub struct Baseline_Entry {
 /// The typed shrink-only size ratchet baseline.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Baseline {
+
 	/// Baseline schema tag.
 	pub Schema:String,
 
@@ -168,6 +179,7 @@ pub struct Baseline {
 /// One size budget finding.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Finding {
+
 	/// Finding kind (`SizeRegressionUnexplained`,
 	/// `SizeRegressionExceedsAllowance`, `SizeAllowanceInvalid`,
 	/// `SizeAllowanceDuplicate`, ...).
@@ -184,6 +196,7 @@ pub struct Finding {
 }
 
 impl Finding {
+
 	/// Build one finding row.
 	pub fn New(Kind:&str, Category:Category, ID:&str, Detail:String) -> Self {
 		Finding { Kind:Kind.to_string(), Category, ID:ID.to_string(), Detail }
@@ -193,6 +206,7 @@ impl Finding {
 /// The derived size report for one Land root.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Report {
+
 	/// Report schema tag.
 	pub Schema:String,
 
@@ -208,6 +222,7 @@ pub struct Report {
 }
 
 impl Report {
+
 	/// Total measured bytes by category label.
 	pub fn Totals(&self) -> BBTreeMap<&'static str, u64> {
 		let mut Out:BBTreeMap<&'static str, u64> = BBTreeMap::new();

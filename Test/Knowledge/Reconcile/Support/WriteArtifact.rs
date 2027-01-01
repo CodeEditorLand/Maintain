@@ -2,6 +2,7 @@
 
 /// Write the artifact and return the digest of its bytes.
 pub(crate) fn Fn(Root:&Path) -> String {
+
 	let Path = Root.join(crate::Config::Artifact::Const);
 
 	std::fs::create_dir_all(

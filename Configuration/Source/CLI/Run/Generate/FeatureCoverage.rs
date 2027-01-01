@@ -24,6 +24,7 @@
 
 /// Derive, emit or check the feature coverage artifacts.
 pub fn Fn(Check:bool) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	match Check {
@@ -59,6 +60,7 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 		if !Stale.is_empty() {
 			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"feature coverage artifacts are stale: {}",
+
 				Stale.join("; ")
 			)));
 		}

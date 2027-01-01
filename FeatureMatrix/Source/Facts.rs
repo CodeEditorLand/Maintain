@@ -21,6 +21,7 @@ use bbtree::unsync::BBTreeMap;
 /// The VS Code knowledge counts the matrix publishes.
 #[derive(Clone, Debug, Default)]
 pub struct Knowledge {
+
 	pub Counts: BBTreeMap<String, usize>,
 
 	pub ServicesBySide: BBTreeMap<String, usize>,
@@ -31,6 +32,7 @@ pub struct Knowledge {
 }
 
 impl Knowledge {
+
 	/// Number of rows in a fact table (`0` when absent).
 	pub fn Count(&self, Table: &str) -> usize {
 		*self.Counts.get(Table).unwrap_or(&0)
@@ -53,6 +55,7 @@ impl Knowledge {
 			.iter()
 			.filter(|(Side, _)| {
 				matches!(Side.as_str(), "both" | "unknown")
+
 					|| Sides.iter().any(|Each| *Each == Side.as_str())
 			})
 			.map(|(_, Count)| *Count)
@@ -63,9 +66,12 @@ impl Knowledge {
 /// Validates the knowledge counts: each sided table's side distribution sums to
 /// its row count.
 pub fn Validate_Knowledge(Body: &Knowledge) -> Result<(), String> {
+
 	for (Table, By_Side) in [
 		("services", &Body.ServicesBySide),
+
 		("channels", &Body.ChannelsBySide),
+
 		("commands", &Body.CommandsBySide),
 	] {
 		let Distributed: usize = By_Side.values().copied().sum();
@@ -73,6 +79,7 @@ pub fn Validate_Knowledge(Body: &Knowledge) -> Result<(), String> {
 		if Distributed != Body.Count(Table) {
 			return Err(format!(
 				"feature-matrix knowledge: {Table} side distribution {Distributed} != rows {}",
+
 				Body.Count(Table)
 			));
 		}
@@ -84,15 +91,21 @@ pub fn Validate_Knowledge(Body: &Knowledge) -> Result<(), String> {
 // Canonical feature-matrix knowledge Container kind (`Body = Knowledge`).
 Common::Define_Notice_Kind!(
 	KnowledgeKind,
+
 	"FeatureMatrixKnowledge",
+
 	Knowledge,
+
 	Columns = ["Counts", "ServicesBySide", "ChannelsBySide", "CommandsBySide"],
+
 	Validate = Validate_Knowledge
 );
+
 /// Canonical Container row for the VS Code knowledge counts.
 pub type KnowledgeContainer = Common::Notice::Row<KnowledgeKind>;
 
 impl Knowledge {
+
 	/// Total fact rows across every scanned table, measured in Containers (1
 	/// row = 1 C).
 	pub fn Total(&self) -> Common::Notice::ContainerCount {
@@ -105,6 +118,7 @@ impl Knowledge {
 	pub fn As_Container(&self) -> KnowledgeContainer {
 		KnowledgeContainer::From_Body(
 			String::from("FeatureMatrix:Knowledge"),
+
 			self.clone(),
 		)
 	}
@@ -116,6 +130,7 @@ fn Store_Rows(
 
 	Table: &str,
 ) -> Option<Result<Vec<serde_json::Value>, String>> {
+
 	match Table {
 		"services" => Some(Store::Contract::Service::JSON_Rows(Store)),
 
@@ -158,6 +173,7 @@ fn Store_Rows(
 /// Returns a message naming the fact table when its store rows cannot be read
 /// or the table is not store-backed.
 pub fn Read(Root: &Path) -> Result<Knowledge, String> {
+
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let mut Knowledge = Knowledge::default();
@@ -166,6 +182,7 @@ pub fn Read(Root: &Path) -> Result<Knowledge, String> {
 		.iter()
 		.chain(super::Contract::OptionalFactTables.iter())
 		.copied()
+
 	{
 		let Some(Result) = Store_Rows(&Store, Table) else {
 			return Err(format!("{Table}: unknown fact table"));

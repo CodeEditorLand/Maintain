@@ -21,6 +21,7 @@ pub fn Fn(
 
 	Events:&[Event::ProjectEventRow],
 ) -> Option<Enum> {
+
 	match Expression {
 		syn::Expr::Lit(_) => ::Derive::Table::Str::Fn(Expression).map(Enum::Wire),
 
@@ -55,9 +56,13 @@ pub fn Fn(
 				"AsStr" | "to_string" | "to_owned" => {
 					Resolve_Expression(
 						&Value.receiver,
+
 						Scopes,
+
 						Consts,
+
 						Tuples,
+
 						Events,
 					)
 				},
@@ -139,7 +144,9 @@ pub fn Fn(
 				};
 
 				if Target.Sky()
+
 					&& !Targets.iter().any(|Each| Same(Each, &Target))
+
 				{
 					Targets.push(Target);
 				}

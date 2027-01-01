@@ -26,6 +26,7 @@ pub mod ImplCanonicalValue;
 /// The identity of one knowledge database.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RecordMetadata {
+
 	/// The record schema this database holds.
 	pub Schema:String,
 
@@ -42,6 +43,7 @@ pub struct RecordMetadata {
 
 /// Validates one Type row: Schema is required.
 pub fn Validate_Type(Body:&RecordMetadata) -> Result<(), String> {
+
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("KnowledgeType: Schema is required"));
 	}
@@ -52,15 +54,21 @@ pub fn Validate_Type(Body:&RecordMetadata) -> Result<(), String> {
 // Canonical KnowledgeType Container kind (`Body = Type`).
 Carrier::Define_Container_Kind!(
 	TypeKind,
+
 	"KnowledgeType",
+
 	RecordMetadata,
+
 	Columns = ["Schema", "Scope", "Derivation", "Projection"],
+
 	Validate = Validate_Type
 );
+
 /// Canonical Container row for one Type.
 pub type TypeContainer = Carrier::Row<TypeKind>;
 
 impl RecordMetadata {
+
 	/// Wraps this Type row as one canonical Container row.
 	pub fn As_Container(&self) -> TypeContainer {
 		TypeContainer::From_Body(format!("KnowledgeType:{}", self.Schema), self.clone())

@@ -12,6 +12,7 @@
 /// One member of the selected type.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct ModelOperationRow {
+
 	/// The member name, in upstream spelling.
 	pub Name:String,
 
@@ -55,6 +56,7 @@ pub struct ModelOperationRow {
 
 /// Validates one ModelOperationRow row: Name is required.
 pub fn Validate_ModelOperationRow(Body:&ModelOperationRow) -> Result<(), String> {
+
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("DeriveEditorModelOperationRow: Name is required"));
 	}
@@ -65,15 +67,21 @@ pub fn Validate_ModelOperationRow(Body:&ModelOperationRow) -> Result<(), String>
 // Canonical DeriveEditorModelOperationRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelOperationRowKind,
+
 	"DeriveEditorModelOperationRow",
+
 	ModelOperationRow,
+
 	Columns = ["Name", "Span", "Kind", "Parameter", "Return", "Body", "TypeParameter", "Delegate", "Unsupported"],
+
 	Validate = Validate_ModelOperationRow
 );
+
 /// Canonical Container row for one ModelOperationRow.
 pub type ModelOperationRowContainer = Carrier::Row<ModelOperationRowKind>;
 
 impl ModelOperationRow {
+
 	/// Wraps this ModelOperationRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ModelOperationRowContainer {
 		ModelOperationRowContainer::From_Body(format!("DeriveEditorModelOperationRow:{}", self.Name), self.clone())

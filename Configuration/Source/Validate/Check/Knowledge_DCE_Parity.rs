@@ -44,6 +44,7 @@ fn Digest(Text:&str) -> String { ::Generator::KnowledgeDCE::JSON::SHA256(Text) }
 
 /// Run the knowledge-DCE parity checks; returns a report.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("knowledge-dce");
@@ -68,6 +69,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Some(Snapshot) => {
 			match crate::KnowledgeDCE::Rows::Read_Kind_From(
 				Snapshot,
+
 				Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEPlan,
 			) {
 				Ok(Rows) => Rows,
@@ -125,6 +127,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Err(Error) => {
 			Report.Error(
 				"parse knowledge-dce/Certificate.json",
+
 				&Error.to_string(),
 			);
 
@@ -136,6 +139,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Some(Snapshot) => {
 			match crate::KnowledgeDCE::Rows::Read_Kind_From(
 				Snapshot,
+
 				Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEState,
 			) {
 				Ok(Some(Rows)) => Some(Rows),
@@ -143,6 +147,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				Ok(None) => {
 					Report.Info(
 						"Derived::KnowledgeDCEState rows",
+
 						"not present; cache metadata check skipped",
 					);
 
@@ -161,6 +166,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		None => {
 			Report.Info(
 				"Derived::KnowledgeDCEState rows",
+
 				"not present; cache metadata check skipped",
 			);
 
@@ -180,6 +186,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Recomputed = match crate::KnowledgeDCE::Run::Fn(
 		&Root,
+
 		&crate::KnowledgeDCE::Run::Options { Write:false, Services:true },
 	) {
 		Ok(Outcome) => Outcome,
@@ -200,7 +207,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Check(
 		"every recomputed KnowledgeDCE invariant is Ok",
+
 		Failed.is_empty(),
+
 		&match Failed.is_empty() {
 			true => format!("invariants={}", Recomputed.Invariants.len()),
 
@@ -226,9 +235,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Check(
 		"Certificate.Invariants equal the recomputed invariants",
+
 		Cert_Invariants == Recomputed_Invariants,
+
 		&format!(
 			"certificate={} recomputed={}",
+
 			Cert_Invariants, Recomputed_Invariants
 		),
 	);
@@ -244,7 +256,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Check(
 		"Plan.Version and Certificate.Version equal the machine version",
+
 		Plan_Version == Version.as_str() && Cert_Version == Version.as_str(),
+
 		&format!(
 			"plan='{Plan_Version}' certificate='{Cert_Version}' machine='{Version}'"
 		),
@@ -271,7 +285,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Check(
 		"Certificate.PlanDigest equals sha256 of the recomputed plan text",
+
 		Plan_Digest == Recomputed_Plan_Digest,
+
 		&format!(
 			"certificate={Plan_Digest} recomputed={Recomputed_Plan_Digest}"
 		),
@@ -279,7 +295,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Check(
 		"Certificate.PlanDigest equals the plan stage digest",
+
 		!Plan_Stage_Digest.is_empty() && Plan_Stage_Digest == Plan_Digest,
+
 		&format!("planDigest={Plan_Digest} stage={Plan_Stage_Digest}"),
 	);
 
@@ -294,6 +312,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let mut Expected_Plan_Rows = crate::KnowledgeDCE::Rows::Plan_Rows(
 		&Recomputed.Plan,
+
 		&Recomputed_Plan_Digest,
 	);
 
@@ -301,10 +320,14 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Check(
 		"Derived::KnowledgeDCEPlan rows equal the recomputed plan",
+
 		Plan_Rows == Expected_Plan_Rows,
+
 		&format!(
 			"stored={} rows recomputed={} rows",
+
 			Plan_Rows.len(),
+
 			Expected_Plan_Rows.len()
 		),
 	);
@@ -313,7 +336,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Check(
 		"Certificate.json equals the recomputed certificate",
+
 		Cert_Text == Recomputed.Texts.Certificate,
+
 		&format!(
 			"on-disk={Cert_Bytes_Digest} recomputed={Recomputed_Cert_Digest}"
 		),
@@ -326,6 +351,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		let mut Expected_State_Rows = crate::KnowledgeDCE::Rows::State_Rows(
 			&Recomputed.State,
+
 			&Recomputed_Plan_Digest,
 		);
 
@@ -336,31 +362,43 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		let State_Problems = [
 			(
 				Hosted::JSON::Field::Str::Fn(&State, "PlanDigest").unwrap_or("") != Plan_Digest.as_str(),
+
 				format!(
 					"PlanDigest state={} certificate={Plan_Digest}",
+
 					Hosted::JSON::Field::Str::Fn(&State, "PlanDigest").unwrap_or("")
 				),
 			),
+
 			(
 				Hosted::JSON::Field::Str::Fn(&State, "CertificateDigest").unwrap_or("")
 					!= Cert_Bytes_Digest.as_str(),
+
 				format!(
 					"CertificateDigest state={} actual={Cert_Bytes_Digest}",
+
 					Hosted::JSON::Field::Str::Fn(&State, "CertificateDigest").unwrap_or("")
 				),
 			),
+
 			(
 				Hosted::JSON::Field::Str::Fn(&State, "Version").unwrap_or("") != Cert_Version,
+
 				format!(
 					"Version state={} certificate={Cert_Version}",
+
 					Hosted::JSON::Field::Str::Fn(&State, "Version").unwrap_or("")
 				),
 			),
+
 			(
 				Stored_State_Rows != Expected_State_Rows,
+
 				format!(
 					"DerivedKnowledgeDCEState rows differ from the recomputed state (stored={} recomputed={})",
+
 					State_Rows.len(),
+
 					Expected_State_Rows.len()
 				),
 			),
@@ -387,12 +425,16 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Check(
 		"RouteDispatch.ts equals the recomputed helper",
+
 		Route_Text.as_deref() == Some(Recomputed.Texts.RouteDispatch.as_str()),
+
 		&match &Route_Text {
 			Some(Text) => {
 				format!(
 					"on-disk={} recomputed={}",
+
 					Digest(Text),
+
 					Digest(&Recomputed.Texts.RouteDispatch)
 				)
 			},
@@ -443,9 +485,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Check(
 		"Certificate.Inputs direct SHA-256 values match the files on disk",
+
 		Stale_Inputs.is_empty(),
+
 		&format!(
 			"direct={Direct_Inputs} globs={Glob_Inputs} stale=[{}]",
+
 			Stale_Inputs.join("; ")
 		),
 	);
@@ -467,7 +512,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Check(
 		"Certificate.Counts equal the recomputed counts",
+
 		Cert_Counts == Recomputed_Counts,
+
 		&format!("certificate={} recomputed={Recomputed_Counts}", Cert_Counts),
 	);
 

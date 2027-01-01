@@ -2,6 +2,7 @@
 
 #[test]
 fn Unknown_Key_Is_Reported() {
+
 	let Table = Relay::Record::Table::RecordTable {
 		Entry:vec![Relay::Record::Entry::RecordEntryRow {
 			Key:"MainThreadMissingShape/$missing".to_string(),
@@ -44,6 +45,7 @@ fn Unknown_Key_Is_Reported() {
 
 	assert_eq!(
 		Report.Unresolved,
+
 		vec!["MainThreadMissingShape/$missing".to_string()]
 	);
 

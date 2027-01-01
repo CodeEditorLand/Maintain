@@ -21,6 +21,7 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use ::FeatureCoverage::{Contract, Model};
 
 /// SHA-256 of the compact view JSON with `Digest` cleared.
@@ -29,6 +30,7 @@ use ::FeatureCoverage::{Contract, Model};
 ///
 /// Returns a message when the view cannot be serialised.
 pub fn Digest_Of(Matrix:&Model::Matrix) -> Result<String, String> {
+
 	let mut Copy = Matrix.clone();
 
 	Copy.Digest.clear();
@@ -47,6 +49,7 @@ pub fn Stamp(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
+
 	use Hosted::Certificate::{DigestRow, Invariant};
 
 	Hosted::Provenance::Emit::Attach(
@@ -138,11 +141,13 @@ pub fn Stamp(
 
 	Metadata.insert(
 		String::from("OutputSchema"),
+
 		serde_json::Value::String(Contract::Version.to_string()),
 	);
 
 	Metadata.insert(
 		String::from("Digest"),
+
 		serde_json::Value::String(Matrix.Digest.clone()),
 	);
 
@@ -150,11 +155,13 @@ pub fn Stamp(
 
 	Metadata.insert(
 		String::from("Counts"),
+
 		serde_json::to_value(&Matrix.Counts).unwrap_or(serde_json::Value::Null),
 	);
 
 	Metadata.insert(
 		String::from("Gaps"),
+
 		serde_json::to_value(&Matrix.Gaps).unwrap_or(serde_json::Value::Null),
 	);
 
@@ -170,6 +177,7 @@ pub fn Stamp(
 /// Returns a message when the input key cannot be computed or the certificate
 /// cannot be serialised.
 pub fn Certificate_JSON(Root:&Path, Matrix:&Model::Matrix) -> Result<String, String> {
+
 	let Input = super::Derive::Input::New(Root);
 
 	let Key = Hosted::Derivation::Machine::New()
@@ -201,6 +209,7 @@ pub fn Certificate_JSON(Root:&Path, Matrix:&Model::Matrix) -> Result<String, Str
 /// Returns the store error when row validation, encoding or the redb
 /// transaction fails.
 pub fn Publish_To(Store_Path:&Path, Matrix:&Model::Matrix) -> Result<usize, String> {
+
 	let Rows = Model::Rows(Matrix);
 
 	Store::Derived::Publish::Fn(Store_Path, &Rows)
@@ -213,6 +222,7 @@ pub fn Publish_To(Store_Path:&Path, Matrix:&Model::Matrix) -> Result<usize, Stri
 ///
 /// Returns the derivation or store error.
 pub fn Publish(Root:&Path) -> Result<usize, String> {
+
 	let Matrix = super::Derive::Fn(Root)?;
 
 	let Rows = Publish_To(

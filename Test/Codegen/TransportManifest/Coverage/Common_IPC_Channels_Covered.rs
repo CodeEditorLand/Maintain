@@ -3,6 +3,7 @@
 /// Every Common IPC channel wire is an entry and a channel method.
 #[test]
 fn Common_IPC_Channels_Covered() {
+
 	let Model = crate::Support::Model::Fn();
 
 	let Wires = IPCChannel::Enum::All();
@@ -11,7 +12,9 @@ fn Common_IPC_Channels_Covered() {
 
 	assert_eq!(
 		Wires.len(),
+
 		Measured.ByFamily.get("IPC").copied().unwrap_or(0),
+
 		"SurfaceDescriptor IPC family count equals the Common IPC wires"
 	);
 
@@ -36,7 +39,9 @@ fn Common_IPC_Channels_Covered() {
 
 		assert_eq!(
 			Entry.Body.ChannelID.as_ref().map(|Each| Each.AsStr().to_string()),
+
 			Some(format!("IPC/{Prefix}")),
+
 			"{Wire} channel id"
 		);
 
@@ -49,6 +54,7 @@ fn Common_IPC_Channels_Covered() {
 				.Body.Methods
 				.iter()
 				.any(|Each| Each == Method),
+
 			"{Wire} method {Method} missing from IPC/{Prefix}"
 		);
 	}

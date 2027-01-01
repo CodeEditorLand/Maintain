@@ -37,6 +37,7 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use ::FeatureCore::{
 	Model::{
 		Capability_Def,
@@ -56,10 +57,12 @@ use super::{Contract, Render, Resolve, Validate};
 /// Input of the domain: the Land root.
 #[derive(Clone, Debug)]
 pub struct Input {
+
 	pub Root:PathBuf,
 }
 
 impl Input {
+
 	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
 }
 
@@ -70,6 +73,7 @@ impl Input {
 /// Returns a message naming the source when a profile, manifest or
 /// configuration cannot be read or resolved.
 pub fn Fn(Root:&Path) -> Result<Core, String> {
+
 	let Profiles:Vec<FeatureSnapshot> = Resolve::All(Root)?;
 
 	let Manifests:BBTreeMap<String, Vec<String>> =
@@ -86,6 +90,7 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 		.iter()
 		.filter(|Each| Each.Strategy.Is_Native())
 		.count()
+
 		+ Capabilities.iter().filter(|Each| Each.Strategy.Is_Native()).count();
 
 	let Upstream_Shim_Strategies:usize = Features
@@ -95,6 +100,7 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 				== ::FeatureCore::Model::Strategy::UpstreamTypeScriptShim
 		})
 		.count()
+
 		+ Capabilities
 			.iter()
 			.filter(|Each| {
@@ -162,9 +168,13 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 		Detail:if Cell_Problems.is_empty() {
 			format!(
 				"{} profiles x {} capabilities, {} features and {} command paths classified",
+
 				Core.Profiles.len(),
+
 				Registry::Capabilities().len(),
+
 				Registry::Features().len(),
+
 				super::RoutePolicy::Command_Paths.len()
 			)
 		} else {
@@ -191,6 +201,7 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 pub struct Domain;
 
 impl Hosted::Derivation::Domain for Domain {
+
 	type Input = Input;
 
 	type Output = Core;
@@ -239,26 +250,38 @@ impl Hosted::Derivation::Domain for Domain {
 			.map_err(|Cause| {
 				Hosted::Derivation::Error::Fn(
 					Self::ID,
+
 					format!("store snapshot: {Cause}"),
 				)
 			})?;
 
 		for Family in [
 			"Service",
+
 			"Channel",
+
 			"Command",
+
 			"Proxy",
+
 			"Schema",
+
 			"Event",
+
 			"Surface",
+
 			"EffectClaim",
+
 			"EffectClaimSnapshot",
+
 			"VSCodeAPI",
+
 			"VSCodeDTSSurface",
 		] {
 			let Digest = Store_Snapshot.Digest(Family).map_err(|Cause| {
 				Hosted::Derivation::Error::Fn(
 					Self::ID,
+
 					format!("store table {Family}: {Cause}"),
 				)
 			})?;
@@ -270,8 +293,11 @@ impl Hosted::Derivation::Domain for Domain {
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
+
 			Self::VERSION,
+
 			&Input.Root.to_string_lossy(),
+
 			&Parts,
 		)
 	}
@@ -287,8 +313,11 @@ impl Hosted::Derivation::Domain for Domain {
 		for Each in &Core.Gaps {
 			Context.Finding(
 				Hosted::Derivation::Severity::Note,
+
 				"feature-core-gap",
+
 				Each.Detail.as_str(),
+
 				Some(Each.ID.as_str()),
 			);
 		}
@@ -338,6 +367,7 @@ impl Hosted::Derivation::Domain for Domain {
 		Out.push(Hosted::Derivation::Artifact {
 			Path:Contract::Join(
 				&Input.Root,
+
 				Contract::CapabilityTypeScriptModule,
 			),
 
@@ -359,6 +389,7 @@ impl Hosted::Derivation::Domain for Domain {
 		Out.push(Hosted::Derivation::Artifact {
 			Path:Contract::Join(
 				&Input.Root,
+
 				Contract::ServicePlanTypeScriptModule,
 			),
 
@@ -375,6 +406,7 @@ impl Hosted::Derivation::Domain for Domain {
 			Out.push(Hosted::Derivation::Artifact {
 				Path:Contract::Join(
 					&Input.Root,
+
 					Contract::ProfileSurfacesTypeScriptModule,
 				),
 

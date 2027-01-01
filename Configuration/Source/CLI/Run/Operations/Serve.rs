@@ -24,6 +24,7 @@ pub fn Fn(
 
 	Arguments:Vec<String>,
 ) -> ErrorResultType<()> {
+
 	::Serve::Command::Fn(Root, Host, Port, Arguments)
 }
 

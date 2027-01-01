@@ -6,6 +6,7 @@
 /// The skip list keeps a build directory's copy of a dependency's own
 /// `.gitmodules` out of the rewrite.
 pub fn Fn(Root:&Path) -> Vec<PathBuf> {
+
 	const Skipped:&[&str] = &["Target", "node_modules", ".git", "vendor"];
 
 	let mut Found = Vec::new();

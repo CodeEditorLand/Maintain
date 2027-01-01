@@ -24,6 +24,7 @@ pub fn Fn(
 
 	Proxies:&[&str],
 ) -> ErrorResultType<Vec<String>> {
+
 	let mut Kinds:BBTreeSet<String> = BBTreeSet::new();
 
 	for (Shape, Proxy) in Shapes.iter().zip(Proxies.iter()) {
@@ -55,6 +56,7 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::Reverse::Protocol::Struct::ReverseProtocolRow as Protocol;

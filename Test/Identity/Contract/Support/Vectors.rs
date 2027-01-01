@@ -2,6 +2,7 @@
 
 /// The schema-2 vector file.
 pub(crate) fn Fn() -> crate::Support::Vector::SupportVectorRow {
+
 	serde_json::from_str::<crate::Support::Vector::SupportVectorRow>(include_str!(
 		"../../Fixture/Cases-v2.json"
 	))

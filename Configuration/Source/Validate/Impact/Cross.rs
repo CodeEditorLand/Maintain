@@ -40,6 +40,7 @@ pub const Closure_Schema:&str = "Land.ImpactClosure/1";
 /// One deterministic cross-owner or cross-shard invalidation edge.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Edge {
+
 	/// Upstream owner or shard whose change invalidates `To`.
 	pub From:String,
 
@@ -51,6 +52,7 @@ pub struct Edge {
 }
 
 impl Edge {
+
 	/// The canonical JSON object `{from, to, via}`.
 	pub fn To_JSON(&self) -> serde_json::Value {
 		serde_json::json!({
@@ -64,9 +66,11 @@ impl Edge {
 /// The owner label of one generation-ledger entry: the `Registry::Owners`
 /// owner whose root contains the source, else the ledger domain.
 pub(crate) fn Owner_Label(Entry:&Graph::Entry) -> String {
+
 	for Owner in ::GeneratorRegistry::Owners() {
 		if Entry.Owner == Owner.Name
 			|| crate::Validate::Select::Path_Matches(Entry.Source, Owner.Root)
+
 		{
 			return Owner.Name.to_string();
 		}
@@ -86,6 +90,7 @@ pub(crate) fn Owner_Labels(
 
 	Producers:&[String],
 ) -> Vec<String> {
+
 	let mut Set:BBTreeSet<String> = BBTreeSet::new();
 
 	for ID in Producers {
@@ -100,6 +105,7 @@ pub(crate) fn Owner_Labels(
 /// Deduplicate and order owner labels: `Registry::Owners` order first, then
 /// the remaining labels sorted.
 pub fn Ordered_Owners(Set:&BBTreeSet<String>) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	for Owner in ::GeneratorRegistry::Owners() {
@@ -123,11 +129,13 @@ pub fn Ordered_Owners(Set:&BBTreeSet<String>) -> Vec<String> {
 ///
 /// Returns a message when the impact graph cannot be built.
 pub fn Shard_Dependencies() -> Result<Vec<Edge>, String> {
+
 	Ok(Shard_Dependencies_Of(&Graph::Graph::Build()?))
 }
 
 /// Shard-level dependency edges derived from one already-built graph.
 pub fn Shard_Dependencies_Of(Impact_Graph:&Graph::Graph) -> Vec<Edge> {
+
 	let Entries = Graph::Entries();
 
 	let mut Map:BBTreeMap<(String, String), BBTreeSet<String>> =
@@ -160,11 +168,15 @@ pub fn Shard_Dependencies_Of(Impact_Graph:&Graph::Graph) -> Vec<Edge> {
 
 		for Producer in Impact_Graph.Targets(
 			Graph::Node_Kind::Fact_Family,
+
 			Family.Name,
+
 			Graph::Relation::Feeds,
+
 			Graph::Node_Kind::Producer,
 		) {
 			let Some(Entry) = Entries.iter().find(|Each| Each.ID == Producer)
+
 			else {
 				continue;
 			};
@@ -176,10 +188,14 @@ pub fn Shard_Dependencies_Of(Impact_Graph:&Graph::Graph) -> Vec<Edge> {
 					if From != To {
 						Push(
 							&mut Map,
+
 							From,
+
 							To,
+
 							&format!(
 								"fact family {} -> producer {}",
+
 								Family.Name, Producer
 							),
 						);
@@ -198,11 +214,13 @@ pub fn Shard_Dependencies_Of(Impact_Graph:&Graph::Graph) -> Vec<Edge> {
 ///
 /// Returns a message when the impact graph cannot be built.
 pub fn Owner_Dependencies() -> Result<Vec<Edge>, String> {
+
 	Ok(Owner_Dependencies_Of(&Graph::Graph::Build()?))
 }
 
 /// Owner-level dependency edges derived from one already-built graph.
 pub fn Owner_Dependencies_Of(Impact_Graph:&Graph::Graph) -> Vec<Edge> {
+
 	let Entries = Graph::Entries();
 
 	let mut Map:BBTreeMap<(String, String), BBTreeSet<String>> =
@@ -211,11 +229,15 @@ pub fn Owner_Dependencies_Of(Impact_Graph:&Graph::Graph) -> Vec<Edge> {
 	for Family in Rest::Fact::Family::Families() {
 		for Producer in Impact_Graph.Targets(
 			Graph::Node_Kind::Fact_Family,
+
 			Family.Name,
+
 			Graph::Relation::Feeds,
+
 			Graph::Node_Kind::Producer,
 		) {
 			let Some(Entry) = Entries.iter().find(|Each| Each.ID == Producer)
+
 			else {
 				continue;
 			};
@@ -269,6 +291,7 @@ pub fn Shard_Invalidation_Of(
 
 	Seeds:&[String],
 ) -> (Vec<String>, Vec<Edge>) {
+
 	let Dependencies = Shard_Dependencies_Of(Impact_Graph);
 
 	let mut Visited:BBTreeSet<String> = Seeds
@@ -309,6 +332,7 @@ pub fn Owner_Invalidation_Of(
 
 	Seeds:&[String],
 ) -> (Vec<String>, Vec<Edge>) {
+
 	let Dependencies = Owner_Dependencies_Of(Impact_Graph);
 
 	let mut Visited:BBTreeSet<String> = Seeds
@@ -350,6 +374,7 @@ pub fn Invalidate_Scan_Cache(
 
 	Changed:&[String],
 ) -> usize {
+
 	let mut Removed = 0usize;
 
 	for File in Changed {
@@ -374,6 +399,7 @@ pub fn Invalidate_Scan_Cache(
 }
 
 fn Selector_Shards(Selectors:&[&str]) -> BBTreeSet<String> {
+
 	let mut Found:Vec<String> = Vec::new();
 
 	for Selector in Selectors {
@@ -406,6 +432,7 @@ fn Push(
 
 	Via:&str,
 ) {
+
 	if From.is_empty() || To.is_empty() || From == To {
 		return;
 	}
@@ -416,6 +443,7 @@ fn Push(
 }
 
 fn Edges(Map:BBTreeMap<(String, String), BBTreeSet<String>>) -> Vec<Edge> {
+
 	let mut Out:Vec<Edge> = Vec::new();
 
 	for ((From, To), Vias) in Map {

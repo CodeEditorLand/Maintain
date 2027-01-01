@@ -26,6 +26,7 @@ pub mod Toplevel;
 /// Returns `Enum::Git` when discovery fails, `Enum::Refused` for a bare
 /// repository, or `Enum::IO` when the work tree cannot be canonicalised.
 pub fn Fn(From:&Path) -> ErrorResultType<crate::RepositoryRepository> {
+
 	let Handle = git2::Repository::discover(From).map_err(|Cause| {
 		RuntimeErrorEnum::Git(format!("discover {}: {}", From.display(), Cause))
 	})?;

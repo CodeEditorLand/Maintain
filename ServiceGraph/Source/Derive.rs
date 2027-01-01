@@ -18,6 +18,7 @@
 /// Typed input of the service-graph derivation domain.
 #[derive(Debug, Clone)]
 pub struct Input {
+
 	pub Root: std::path::PathBuf,
 
 	pub Options: crate::Options::ServiceGraphOptionsRow,
@@ -31,24 +32,31 @@ pub struct Input {
 pub fn Fn(
 	Input: &Input,
 ) -> Result<crate::Result::ServiceGraphResultRow, String> {
+
 	crate::Validate::Fn(&Input.Root, &Input.Options)
 }
 
 // Canonical ServiceGraphInput Container kind (`Body = Input`).
 Carrier::Define_Container_Kind!(
 	InputKind,
+
 	"ServiceGraphInput",
+
 	Input,
+
 	Columns = ["Root", "Options"]
 );
+
 /// Canonical Container row for one Input.
 pub type InputContainer = Carrier::Row<InputKind>;
 
 impl Input {
+
 	/// Wraps this Input row as one canonical Container row.
 	pub fn As_Container(&self) -> InputContainer {
 		InputContainer::From_Body(
 			String::from("ServiceGraphInput"),
+
 			self.clone(),
 		)
 	}

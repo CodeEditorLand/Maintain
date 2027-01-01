@@ -22,6 +22,7 @@
 ///
 /// Returns `Enum::Manifest` carrying the path when writing the file fails.
 pub fn Fn(File:&File::CargoFile, Original:&str) -> ErrorResultType<bool> {
+
 	let Next = crate::Cargo::Text::Fn(File);
 
 	if Next == Original {

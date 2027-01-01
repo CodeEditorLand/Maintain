@@ -4,6 +4,7 @@
 /// (`bundle.externalBin[0]`) with `Binary/node` as the fallback when the fact
 /// is absent or unreadable.
 pub(crate) fn Fn() -> String {
+
 	let Fallback = "Binary/node".to_string();
 
 	let Ok(Root) = ::Runtime::Root::Fn::Fn() else {

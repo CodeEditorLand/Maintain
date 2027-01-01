@@ -23,6 +23,7 @@
 
 /// Pack every manifest entry into column tokens.
 pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
+
 	let ID:Vec<TokenStream> =
 		Rows.iter().map(|Row| Table.Index(&Row.NoticeID)).collect();
 
@@ -236,5 +237,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 }
 
 use Common::Transport::Manifest::Entry::{Entry, PriorityName, ShapeSource};
+
 use proc_macro2::{Literal, TokenStream};
+
 use quote::{format_ident, quote};

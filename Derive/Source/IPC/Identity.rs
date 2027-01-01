@@ -20,9 +20,12 @@
 
 /// The logical identity of one operation record.
 pub fn Fn(Profile:Profile::IdentityProfile, Value:&Operation) -> Digest::IdentityDigest {
+
 	let Name = Domain::Name::Fn(
 		Domain::Question::DomainQuestion::Knowledge,
+
 		&Schema::IdentitySchema::Current,
+
 		Profile,
 	);
 

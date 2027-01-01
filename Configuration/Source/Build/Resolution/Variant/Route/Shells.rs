@@ -5,6 +5,7 @@
 /// authored fallback when the store table is absent); owned by
 /// `Build::Resolution::Route`.
 pub fn Fn() -> &'static [String] {
+
 	crate::Build::Resolution::Route::Preset::Shells::Fn()
 }
 
@@ -13,4 +14,5 @@ use crate::Build::Resolution::Variant::{
 		Resolution::ResolutionResolutionRow as Resolution,
 	},
 };
+
 use self::Fn as Shells;

@@ -46,16 +46,20 @@ pub const Deep_Tables: &[&str] = &["schemas"];
 
 /// The policy for running the Rest Fact generator when facts are stale.
 pub trait Runner {
+
 	/// Run the generator (or report a cached hit) for `Root`.
 	fn Run(&self, Root: &Path) -> Result<(), String>;
 
 	/// Run the generator with a cooperative cancel flag.
 	fn Run_Cancellable(
 		&self,
+
 		Root: &Path,
+
 		Cancel: &AtomicBool,
 	) -> Result<(), String> {
 		let _ = Cancel;
+
 		self.Run(Root)
 	}
 }
@@ -64,11 +68,14 @@ pub trait Runner {
 pub struct Direct;
 
 impl Runner for Direct {
+
 	fn Run(&self, Root: &Path) -> Result<(), String> { self::Rest::Run(Root) }
 
 	fn Run_Cancellable(
 		&self,
+
 		Root: &Path,
+
 		Cancel: &AtomicBool,
 	) -> Result<(), String> {
 		self::Rest::Run_Cancellable(Root, Cancel)

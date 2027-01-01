@@ -53,6 +53,7 @@
 /// `product.json` is not an object, a required field is missing or a write is
 /// refused.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	let Document = ::CodegenProduct::Product::Read::Fn(LandRoot)?;
 
 	let Resolved = super::Decode::Resolve::Fn(&Document.Data)?;
@@ -69,27 +70,41 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let mut Jobs:Vec<::CodegenOutput::Output::Batch::Job> = vec![
 		::CodegenOutput::Output::Batch::Job {
 			At,
+
 			Producer: super::Constants::Producer::Const,
+
 			Renderer: "Codegen::Generator::Identity::Render::Render/1",
+
 			Material: Material.clone(),
+
 			Render: Box::new(|| {
 				Ok(super::Render::Render::Fn(&Resolved)?.into_bytes())
 			}),
 		},
+
 		::CodegenOutput::Output::Batch::Job {
 			At: Constants_At,
+
 			Producer: super::Constants::Producer::Const,
+
 			Renderer: "Codegen::Generator::Identity::Render::Constants/1",
+
 			Material: Material.clone(),
+
 			Render: Box::new(|| {
 				Ok(super::Render::Render::Constants(&Resolved)?.into_bytes())
 			}),
 		},
+
 		::CodegenOutput::Output::Batch::Job {
 			At: LandRoot.join(super::Constants::Rust::Const),
+
 			Producer: super::Constants::Producer::Const,
+
 			Renderer: "Codegen::Generator::Identity::Render::Rust/1",
+
 			Material,
+
 			Render: Box::new(|| {
 				Ok(super::Render::Rust::Fn(&Resolved).into_bytes())
 			}),

@@ -3,6 +3,7 @@
 /// A generated output without its producer banner is refused.
 #[test]
 fn BadProvenanceHeaderIsRefused() {
+
 	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Ledger = LibraryMaintain::Registry::Ledger::Fn();
@@ -14,10 +15,14 @@ fn BadProvenanceHeaderIsRefused() {
 		.find_map(|Each| {
 			Each.Outputs.iter().find_map(|Output| {
 				let Banner = !Output.contains('#')
+
 					&& !Output.starts_with("Target/")
+
 					&& !Output.contains("/Target/")
+
 					&& !Output
 						.starts_with(".config/land/generated/platform-freeze/")
+
 					&& (Output.ends_with(".rs")
 						|| Output.ends_with(".ts")
 						|| Output.ends_with(".md"));
@@ -55,6 +60,7 @@ fn BadProvenanceHeaderIsRefused() {
 	assert!(
 		Error.contains("Synthetic Producer")
 			&& Error.contains("provenance header"),
+
 		"unexpected refusal: {Error}"
 	);
 

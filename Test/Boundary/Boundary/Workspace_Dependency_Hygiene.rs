@@ -9,6 +9,7 @@
 /// and no Element tsconfig configures `ts-node` without a `ts-node` dependency.
 #[test]
 fn Workspace_Dependency_Hygiene() {
+
 	let Root = crate::Support::Land_Root::Fn();
 
 	let Root_Text =
@@ -64,6 +65,7 @@ fn Workspace_Dependency_Hygiene() {
 
 		Manifests.push((
 			Member.clone(),
+
 			toml::from_str(&Text)
 				.unwrap_or_else(|Why| panic!("parse {Member}/Cargo.toml: {Why}")),
 		));
@@ -73,6 +75,7 @@ fn Workspace_Dependency_Hygiene() {
 
 	assert!(
 		Duplicates.is_empty(),
+
 		"member dependencies repeat workspace-enabled features: {Duplicates:?}"
 	);
 
@@ -80,6 +83,7 @@ fn Workspace_Dependency_Hygiene() {
 
 	assert!(
 		Unreferenced.is_empty(),
+
 		"external [workspace.dependencies] entries are not referenced by any member: {Unreferenced:?}"
 	);
 
@@ -111,6 +115,7 @@ fn Workspace_Dependency_Hygiene() {
 		Synthetic_Duplicates
 			.iter()
 			.any(|Each| Each.contains("Synthetic") && Each.contains("tokio") && Each.contains("rt")),
+
 		"duplicate feature negative control was not detected: {Synthetic_Duplicates:?}"
 	);
 
@@ -119,11 +124,13 @@ fn Workspace_Dependency_Hygiene() {
 
 	assert!(
 		Synthetic_Unreferenced.iter().any(|Each| Each == "Unused"),
+
 		"unreferenced external workspace entry negative control was not detected: {Synthetic_Unreferenced:?}"
 	);
 
 	assert!(
 		!Synthetic_Unreferenced.iter().any(|Each| Each == "tokio"),
+
 		"referenced external workspace entry was reported: {Synthetic_Unreferenced:?}"
 	);
 
@@ -139,15 +146,17 @@ fn Workspace_Dependency_Hygiene() {
 
 	assert!(
 		Problems.is_empty(),
+
 		"prettier plugin/devDependency drift: {Problems:?}"
 	);
 
 	let Synthetic_Problems = Plugin_Problems(
 		"export default { plugins: [\"prettier-plugin-missing\", \"prettier-plugin-present\"] };",
+
 		&serde_json::json!({
 			"devDependencies": {
-				"prettier-plugin-present": "1.0.0",
-				"prettier-plugin-extra": "1.0.0"
+				"prettier-plugin-extra": "1.0.0",
+				"prettier-plugin-present": "1.0.0"
 			}
 		}),
 	);
@@ -156,6 +165,7 @@ fn Workspace_Dependency_Hygiene() {
 		Synthetic_Problems
 			.iter()
 			.any(|Each| Each.contains("prettier-plugin-missing")),
+
 		"missing plugin negative control was not detected: {Synthetic_Problems:?}"
 	);
 
@@ -163,6 +173,7 @@ fn Workspace_Dependency_Hygiene() {
 		Synthetic_Problems
 			.iter()
 			.any(|Each| Each.contains("prettier-plugin-extra")),
+
 		"extra plugin devDependency negative control was not detected: {Synthetic_Problems:?}"
 	);
 
@@ -170,13 +181,17 @@ fn Workspace_Dependency_Hygiene() {
 
 	assert!(
 		Type_Problems.is_empty(),
+
  		"Element tsconfig problems: {Type_Problems:?}"
 	);
 
 	let Synthetic_Types = Type_Packages(&[
 		String::from("node"),
+
 		String::from("@types/node"),
+
 		String::from("@cloudflare/workers-types/experimental"),
+
 		String::from("astro/client"),
 	]);
 
@@ -184,6 +199,7 @@ fn Workspace_Dependency_Hygiene() {
 		Synthetic_Types.contains("@types/node")
 			&& Synthetic_Types.contains("@cloudflare/workers-types")
 			&& Synthetic_Types.contains("astro"),
+
 		"type package mapping negative control failed: {Synthetic_Types:?}"
 	);
 
@@ -201,6 +217,7 @@ fn Workspace_Dependency_Hygiene() {
 		Synthetic_Tsconfig
 			.iter()
 			.any(|Each| Each.contains("@types/node")),
+
 		"missing types package negative control was not detected: {Synthetic_Tsconfig:?}"
 	);
 
@@ -208,12 +225,14 @@ fn Workspace_Dependency_Hygiene() {
 		Synthetic_Tsconfig
 			.iter()
 			.any(|Each| Each.contains("ts-node")),
+
 		"ts-node without dependency negative control was not detected: {Synthetic_Tsconfig:?}"
 	);
 }
 
 /// Every dependency table of one manifest (top-level and target-specific).
 fn Dependency_Tables(Manifest:&toml::Value) -> Vec<&toml::value::Table> {
+
 	let mut Out:Vec<&toml::value::Table> = Vec::new();
 
 	for Section in ["dependencies", "dev-dependencies", "build-dependencies"] {
@@ -236,8 +255,10 @@ fn Dependency_Tables(Manifest:&toml::Value) -> Vec<&toml::value::Table> {
 /// Member `workspace = true` features that the workspace entry already enables.
 fn Duplicate_Features(
 	Workspace_Dependencies:&toml::value::Table,
+
 	Manifests:&[(String, toml::Value)],
 ) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	for (Member, Manifest) in Manifests {
@@ -253,6 +274,7 @@ fn Duplicate_Features(
 
 				let Some(Workspace_Spec) =
 					Workspace_Dependencies.get(Key).and_then(toml::Value::as_table)
+
 				else {
 					continue;
 				};
@@ -297,8 +319,10 @@ fn Duplicate_Features(
 /// External `[workspace.dependencies]` entries no member references.
 fn Unreferenced_External(
 	Workspace_Dependencies:&toml::value::Table,
+
 	Manifests:&[(String, toml::Value)],
 ) -> Vec<String> {
+
 	let mut Referenced:BTreeSet<String> = BTreeSet::new();
 
 	for (_, Manifest) in Manifests {
@@ -308,7 +332,9 @@ fn Unreferenced_External(
 					.as_table()
 					.and_then(|Each| Each.get("workspace"))
 					.and_then(toml::Value::as_bool)
+
 					== Some(true)
+
 				{
 					Referenced.insert(Key.clone());
 				}
@@ -339,6 +365,7 @@ fn Unreferenced_External(
 
 /// Prettier config plugins vs root `package.json` `devDependencies` drift.
 fn Plugin_Problems(Prettier:&str, Package:&serde_json::Value) -> Vec<String> {
+
 	let mut Problems:Vec<String> = Vec::new();
 
 	let Start = Prettier.find("plugins:").expect("prettier plugins key");
@@ -386,7 +413,9 @@ fn Plugin_Problems(Prettier:&str, Package:&serde_json::Value) -> Vec<String> {
 		if (Name.starts_with("prettier-plugin-")
 			|| Name.starts_with("@prettier/plugin-")
 			|| Name.starts_with("@ianvs/prettier-plugin-"))
+
 			&& !Plugins.contains(Name)
+
 		{
 			Problems.push(format!(
 				"root devDependency `{Name}` is not listed in prettier.config.js plugins"
@@ -401,6 +430,7 @@ fn Plugin_Problems(Prettier:&str, Package:&serde_json::Value) -> Vec<String> {
 
 /// Package names named by `compilerOptions.types` entries.
 fn Type_Packages(Types:&[String]) -> BTreeSet<String> {
+
 	let mut Out:BTreeSet<String> = BTreeSet::new();
 
 	for Each in Types {
@@ -426,6 +456,7 @@ fn Type_Packages(Types:&[String]) -> BTreeSet<String> {
 
 /// Element packages whose `tsconfig*.json` types or `ts-node` config are not declared in their manifest.
 fn Tsconfig_Type_Problems(Root:&std::path::Path) -> Vec<String> {
+
 	let mut Problems:Vec<String> = Vec::new();
 
 	let Ok(Entries) = std::fs::read_dir(Root.join("Element")) else {
@@ -440,6 +471,7 @@ fn Tsconfig_Type_Problems(Root:&std::path::Path) -> Vec<String> {
 		}
 
 		let Ok(Package_Text) = std::fs::read_to_string(Directory.join("package.json"))
+
 		else {
 			continue;
 		};
@@ -450,7 +482,9 @@ fn Tsconfig_Type_Problems(Root:&std::path::Path) -> Vec<String> {
 
 		let Declared:BTreeSet<String> = [
 			"dependencies",
+
 			"devDependencies",
+
 			"optionalDependencies",
 		]
 		.iter()
@@ -485,8 +519,11 @@ fn Tsconfig_Type_Problems(Root:&std::path::Path) -> Vec<String> {
 
  			Problems.extend(Tsconfig_Problems(
  				&Entry.file_name().to_string_lossy(),
+
  				Name,
+
  				&Config,
+
  				&Declared,
  			));
 		}
@@ -500,10 +537,14 @@ fn Tsconfig_Type_Problems(Root:&std::path::Path) -> Vec<String> {
 /// One Element tsconfig's undeclared `compilerOptions.types` packages and `ts-node` config.
 fn Tsconfig_Problems(
  	Package:&str,
+
  	Name:&str,
+
  	Config:&serde_json::Value,
+
  	Declared:&BTreeSet<String>,
 ) -> Vec<String> {
+
  	let mut Problems:Vec<String> = Vec::new();
 
  	let Types:Vec<String> = Config

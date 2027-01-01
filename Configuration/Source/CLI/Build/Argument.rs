@@ -165,12 +165,19 @@ mod Tests {
 
 		let Packaged = BuildArgumentRow::try_parse_from([
 			"maintain",
+
 			"--Profile",
+
 			"debug-bundled",
+
 			"--Package",
+
 			"--PackageRoot",
+
 			"built/pkg",
+
 			"--ExePath",
+
 			"Target/debug/Mountain.exe",
 		])
 		.expect("parse --Package");
@@ -179,11 +186,13 @@ mod Tests {
 
 		assert_eq!(
 			Packaged.PackageRoot.as_deref(),
+
 			Some(std::path::Path::new("built/pkg"))
 		);
 
 		assert_eq!(
 			Packaged.ExePath.as_deref(),
+
 			Some(std::path::Path::new("Target/debug/Mountain.exe"))
 		);
 	}
@@ -192,4 +201,5 @@ mod Tests {
 use clap::Parser;
 
 use ::ConfigurationCore::Parse::{KeyValue, Profile};
+
 use super::Verb::BuildVerbEnum;

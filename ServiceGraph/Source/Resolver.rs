@@ -15,6 +15,7 @@
 
 /// A decorator resolver over parsed module maps.
 pub struct ServiceGraphResolver<'a> {
+
 	pub ByModule: &'a BBTreeMap<String, Vec<crate::Model::Service>>,
 
 	pub BySymbol: &'a BBTreeMap<String, Vec<crate::Model::Service>>,
@@ -28,6 +29,7 @@ pub struct ServiceGraphResolver<'a> {
 }
 
 impl<'a> ServiceGraphResolver<'a> {
+
 	/// Resolve `Symbol` as referenced from `Module`.
 	pub fn ResolveIn(
 		&self,
@@ -62,9 +64,11 @@ impl<'a> ServiceGraphResolver<'a> {
 						.RefinedByModule
 						.get(&Target)
 						.and_then(|Each| Each.get(&Imported.imported))
+
 					{
 						if let Some(Hit) =
 							self.ResolveAt(&Target, Refined, Depth + 1)
+
 						{
 							return Some(Hit);
 						}
@@ -75,6 +79,7 @@ impl<'a> ServiceGraphResolver<'a> {
 							.iter()
 							.find(|Each| Each.Symbol == Imported.imported)
 							.or_else(|| Candidates.first())
+
 						{
 							return Some(Hit.clone());
 						}
@@ -85,6 +90,7 @@ impl<'a> ServiceGraphResolver<'a> {
 
 		if let Some(Local) =
 			self.RefinedByModule.get(Module).and_then(|Each| Each.get(Symbol))
+
 		{
 			return self.ResolveAt(Module, Local, Depth + 1);
 		}
@@ -102,6 +108,7 @@ impl<'a> ServiceGraphResolver<'a> {
 /// Lexically resolve `From` relative to `Module` under `VsRoot`, `.js` ->
 /// `.ts`.
 fn ResolveTarget(VsRoot: &str, Module: &str, From: &str) -> String {
+
 	let _ = VsRoot;
 
 	let Base = std::path::Path::new(Module)

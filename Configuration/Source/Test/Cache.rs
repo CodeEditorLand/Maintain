@@ -95,6 +95,7 @@ pub use crate::Validate::Incremental::Invalidate_Stage;
 pub use crate::Validate::Incremental::Invalidate_Cross_Owner;
 
 fn Removed_Suite_Path(Root:&std::path::Path, Name:&str) -> bool {
+
 	let Path = if let Some(Rest) = Name.strip_prefix("ts:") {
 		Rest
 	} else if let Some(Rest) = Name.strip_prefix("vitest:") {
@@ -126,6 +127,7 @@ pub fn Prune(
 
 	Max_Entries:usize,
 ) -> Prune_Report {
+
 	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
 		Removed_Suite_Path(Root, &Entry.Name)
 	};
@@ -134,9 +136,13 @@ pub fn Prune(
 
 	crate::Validate::Incremental::Prune_With_Dead(
 		Root,
+
 		Stage,
+
 		Keep,
+
 		Max_Entries,
+
 		Some(Dead_Ref),
 	)
 }
@@ -153,10 +159,12 @@ pub fn Prune_Maintenance(
 
 	Max_Entries:usize,
 ) -> Prune_Report {
+
 	let Active = ::Scenario::Cache::Active_Names(Root);
 
 	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
 		Removed_Suite_Path(Root, &Entry.Name)
+
 			|| ::Scenario::Cache::Removed(&Entry.Name, &Active)
 	};
 
@@ -164,9 +172,13 @@ pub fn Prune_Maintenance(
 
 	crate::Validate::Incremental::Prune_With_Dead(
 		Root,
+
 		"Maintain.Test",
+
 		None,
+
 		Max_Entries,
+
 		Some(Dead_Ref),
 	)
 }
@@ -185,6 +197,7 @@ pub fn Prune_Maintenance_Except(
 
 	Max_Entries:usize,
 ) -> Prune_Report {
+
 	let Active = ::Scenario::Cache::Active_Names(Root);
 
 	let Active_Certificates = crate::Validate::Certificate::Active_Paths();
@@ -193,17 +206,23 @@ pub fn Prune_Maintenance_Except(
 
 	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
 		Removed_Suite_Path(Root, &Entry.Name)
+
 			|| ::Scenario::Cache::Removed(&Entry.Name, &Active)
+
 			|| (Entry.Namespace == "maintain-validate-certificate"
 				&& crate::Validate::Certificate::Removed(
 					&Entry.Name,
+
 					&Active_Certificates,
 				))
+
 			|| (Entry.Namespace == "maintain-provenance-shard"
 				&& crate::Provenance::Shard::Removed(
 					&Entry.Name,
+
 					&Active_Shards,
 				))
+
 			|| crate::Build::Pipeline::Retired_Checkpoint_Row(Entry)
 	};
 
@@ -211,10 +230,15 @@ pub fn Prune_Maintenance_Except(
 
 	crate::Validate::Incremental::Prune_With_Dead_Except(
 		Root,
+
 		"",
+
 		None,
+
 		Max_Entries,
+
 		Some(Dead_Ref),
+
 		Excluded,
 	)
 }
@@ -231,6 +255,7 @@ pub fn Prune_Except(
 
 	Max_Entries:usize,
 ) -> Prune_Report {
+
 	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
 		Removed_Suite_Path(Root, &Entry.Name)
 	};
@@ -239,10 +264,15 @@ pub fn Prune_Except(
 
 	crate::Validate::Incremental::Prune_With_Dead_Except(
 		Root,
+
 		"",
+
 		Keep,
+
 		Max_Entries,
+
 		Some(Dead_Ref),
+
 		Excluded,
 	)
 }
@@ -259,6 +289,7 @@ thread_local! {
 pub struct Defer_Maintenance_Scope;
 
 impl Defer_Maintenance_Scope {
+
 	/// Enter one deferred-maintenance scope.
 	pub fn Enter() -> Self {
 		DEFERRED_MAINTAIN.with(|Depth| {
@@ -270,6 +301,7 @@ impl Defer_Maintenance_Scope {
 }
 
 impl Drop for Defer_Maintenance_Scope {
+
 	fn drop(&mut self) {
 		DEFERRED_MAINTAIN.with(|Depth| {
 			Depth.set(Depth.get().saturating_sub(1));
@@ -279,6 +311,7 @@ impl Drop for Defer_Maintenance_Scope {
 
 /// Whether the current thread is inside a deferred-maintenance scope.
 pub fn Maintenance_Deferred() -> bool {
+
 	DEFERRED_MAINTAIN.with(|Depth| Depth.get() > 0)
 }
 
@@ -300,6 +333,7 @@ pub fn Maintain(
 
 	DryRun:bool,
 ) -> Prune_Report {
+
 	if Maintenance_Deferred() {
 		return Prune_Report::default();
 	}
@@ -313,8 +347,10 @@ pub fn Maintain(
 	if DryRun
 		|| matches!(
 			Plan.Mode,
+
 			crate::Test::Impact::Mode::Full | crate::Test::Impact::Mode::Unchanged
 		)
+
 	{
 		return Prune_Report::default();
 	}

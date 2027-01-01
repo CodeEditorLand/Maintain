@@ -34,6 +34,7 @@
 /// refuses, `--Check` is combined with `--AcceptSizeBaseline`, the size budget
 /// baseline cannot be measured/written, or the ownership gate reports findings.
 pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
@@ -58,6 +59,7 @@ pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> ErrorResultType<()> {
 
 		println!(
 			"ownership size baseline: {} entries accepted",
+
 			Baseline.Entries.len()
 		);
 
@@ -100,4 +102,5 @@ pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

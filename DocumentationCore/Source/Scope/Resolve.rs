@@ -17,8 +17,10 @@
 /// that matches nothing is refused rather than silently dropped.
 pub fn Fn(
 	LandRoot:&Path,
+
 	Only:&[String],
 ) -> ErrorResultType<Vec<crate::Scope::DocumentationScope>> {
+
 	let ElementRoot = LandRoot.join("Element");
 
 	// Preserve the missing/unreadable Element directory error; the listing
@@ -77,6 +79,7 @@ pub fn Fn(
 					None => {
 						return Err(RuntimeErrorEnum::Refused(format!(
 							"documentation: no tree named {}",
+
 							Name
 						)));
 					},

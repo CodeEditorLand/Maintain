@@ -16,6 +16,7 @@
 /// Returns `Enum::Manifest` when the table is unreadable, does not parse or
 /// has no `HANDLERS` const.
 pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Handler>> {
+
 	let Text = Read(LandRoot, HandlerRegistryPath)?;
 
 	let Rows = Table(&Text, HandlerRegistryPath, "HANDLERS")

@@ -48,6 +48,7 @@ pub mod Verify;
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct MaintainPolicy {
+
 	/// The schema the file declares for an editor.
 	#[serde(rename = "$schema", default)]
 	pub Schema: Option<String>,

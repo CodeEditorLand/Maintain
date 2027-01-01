@@ -60,6 +60,7 @@ Common::Notice::Define_Closed_Module!(Shape, Default = Api, Bridge, Api, Event, 
 /// Typed input of the Grove APIBridge derivation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Input {
+
 	/// Land repository root.
 	pub Root:PathBuf,
 }
@@ -67,12 +68,16 @@ pub struct Input {
 /// One derived built-in API method row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
+
 	/// Built-in method name as dispatched by `DispatchBuiltin`.
 	pub Name:String,
+
 	/// One-line method description surfaced by `GetMethods`.
 	pub Description:String,
+
 	/// Built-in method family.
 	pub Shape:Shape::Enum,
+
 	/// Provenance identity of this row.
 	pub Origin:String,
 }
@@ -80,12 +85,16 @@ pub struct Row {
 /// Typed output of the Grove APIBridge derivation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Output {
+
 	/// Derived built-in API method rows in registration order.
 	pub Rows:Vec<Row>,
+
 	/// Rendered generated `BuiltinMethods.rs` projection text.
 	pub Rust_Text:String,
+
 	/// Number of rows derived from upstream surface facts.
 	pub Upstream:usize,
+
 	/// Number of rows declared as Grove policy.
 	pub Policy:usize,
 }
@@ -94,6 +103,7 @@ pub struct Output {
 pub struct Domain;
 
 impl Hosted::Derivation::Domain for Domain {
+
 	type Input = Input;
 
 	type Output = Output;
@@ -120,20 +130,27 @@ impl Hosted::Derivation::Domain for Domain {
 
 		for Each in &Surface {
 			Fp.Text(&Each.Index.to_string());
+
 			Fp.Text(&Each.Namespace);
+
 			Fp.Text(&Each.Name);
+
 			Fp.Text(&Each.Kind);
+
 			Fp.Text(&Each.Documentation);
 		}
 
 		for Each in Policy::Rows {
 			Fp.Text(Each.Name);
+
 			Fp.Text(Each.Description);
+
 			Fp.Text(Each.Shape.As_Str());
 		}
 
 		for Each in Policy::Exclusions {
 			Fp.Text(Each.Name);
+
 			Fp.Text(Each.Reason);
 		}
 
@@ -182,6 +199,7 @@ impl Hosted::Derivation::Domain for Domain {
 /// Returns a message when the policy is invalid, the upstream surface fact is unreadable or empty, a
 /// value member has no JSDoc summary, a policy name repeats a row or no rows derive.
 pub fn Rows(Root:&Path) -> Result<Vec<Row>, String> {
+
 	Policy::Validate()?;
 
 	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -236,6 +254,7 @@ pub fn Rows(Root:&Path) -> Result<Vec<Row>, String> {
 
 		let Row_Shape = match Kind {
 			"event" => Shape::Enum::Event,
+
 			_ => Shape::Enum::Api,
 		};
 
@@ -277,12 +296,16 @@ pub fn Rows(Root:&Path) -> Result<Vec<Row>, String> {
 ///
 /// Returns a message when the strict Rust renderer refuses the generated tokens.
 pub fn Render(Rows:&[Row]) -> Result<String, String> {
+
 	let mut Row_Tokens:Vec<TokenStream> = Vec::with_capacity(Rows.len());
 
 	for Row in Rows {
 		let Name = Row.Name.as_str();
+
 		let Description = Row.Description.as_str();
+
 		let Shape_Ident = Hosted::Code::Ident::Fn(Row.Shape.As_Str());
+
 		let Origin = Row.Origin.as_str();
 
 		Row_Tokens.push(quote! {
@@ -313,6 +336,7 @@ pub fn Render(Rows:&[Row]) -> Result<String, String> {
 
 /// Flattens one raw upstream JSDoc block into its first-paragraph summary.
 fn Summary(Documentation:&str) -> String {
+
 	let Text = Documentation.trim();
 
 	let Some(Text) = Text.strip_prefix("/**") else {
@@ -352,6 +376,7 @@ fn Summary(Documentation:&str) -> String {
 
 /// Resolves `{@link target label}` tags in one JSDoc summary.
 fn Links(Text:&str) -> String {
+
 	let mut Out = String::new();
 
 	let mut Rest = Text;

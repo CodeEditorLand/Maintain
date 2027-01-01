@@ -17,6 +17,7 @@
 /// Salsa session would compare against, not the session itself.
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 pub struct ContractFingerprint {
+
 	/// The source text, byte for byte.
 	pub Source:u64,
 
@@ -39,14 +40,19 @@ pub struct ContractFingerprint {
 // Canonical DeriveEditorContractFingerprint Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractFingerprintKind,
+
 	"DeriveEditorContractFingerprint",
+
 	ContractFingerprint,
+
 	Columns = ["Source", "Behaviour", "Contract", "Documentation"]
 );
+
 /// Canonical Container row for one ContractFingerprint.
 pub type ContractFingerprintContainer = Carrier::Row<ContractFingerprintKind>;
 
 impl ContractFingerprint {
+
 	/// Wraps this ContractFingerprint row as one canonical Container row.
 	pub fn As_Container(&self) -> ContractFingerprintContainer {
 		ContractFingerprintContainer::From_Body(format!("DeriveEditorContractFingerprint:{}", self.Source), self.clone())

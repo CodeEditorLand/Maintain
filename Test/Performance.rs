@@ -285,7 +285,9 @@ fn Scenario_Step_Extraction_Reads_Passing_Report() {
 
 	let Values = LibraryMaintain::Performance::Trace::Collect(
 		&Root,
+
 		Startup,
+
 		Some(&Path),
 	)
 	.expect("collect startup samples");
@@ -306,13 +308,16 @@ fn Scenario_Step_Extraction_Reads_Passing_Report() {
 
 #[test]
 fn Extension_Host_Log_Extraction_Computes_Max_Activation() {
+
 	let Root = Temporary("log");
 
 	let Path = Root.join("exthost.log");
 
 	let Text = concat!(
 		"2026-12-29 21:00:00.000 [info] Extension host with pid 1234 started\n",
+
 		"2026-12-29 21:00:00.250 [info] ExtensionService#_doActivateExtension vscode.git, startup: true, activationEvent: 'onStartupFinished'\n",
+
 		"2026-12-29 21:00:00.750 [info] ExtensionService#_doActivateExtension vscode.npm, startup: true, activationEvent: '*'\n"
 	);
 
@@ -332,14 +337,18 @@ fn Extension_Host_Log_Extraction_Computes_Max_Activation() {
 
 #[test]
 fn Extension_Host_Log_Burst_Extraction_Computes_Star_Activation() {
+
 	let Root = Temporary("burst");
 
 	let Path = Root.join("exthost.log");
 
 	let Text = concat!(
 		"2026-12-29 21:00:00.000 [info] Extension host with pid 1234 started\n",
+
 		"2026-12-29 21:00:00.250 [info] ExtensionService#_doActivateExtension vscode.git, startup: true, activationEvent: 'onStartupFinished'\n",
+
 		"2026-12-29 21:00:00.600 [info] ExtensionService#_doActivateExtension vscode.npm, startup: true, activationEvent: '*'\n",
+
 		"2026-12-29 21:00:00.900 [info] ExtensionService#_doActivateExtension vscode.typescript-language-features, startup: true, activationEvent: '*'\n"
 	);
 
@@ -371,7 +380,9 @@ fn Extension_Host_Log_Burst_Extraction_Computes_Star_Activation() {
 	assert!(
 		LibraryMaintain::Performance::Trace::Collect(
 			&Root,
+
 			Row,
+
 			Some(&Without_Burst)
 		)
 		.is_err()
@@ -382,6 +393,7 @@ fn Extension_Host_Log_Burst_Extraction_Computes_Star_Activation() {
 
 #[test]
 fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
+
 	let Root = Temporary("otlp");
 
 	let Path = Root.join("otlp.json");
@@ -462,17 +474,20 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 	assert_eq!(
 		Collect("startup.phase.configuration-initialize")
 			.expect("configuration"),
+
 		vec![250]
 	);
 
 	assert_eq!(
 		Collect("startup.phase.extensions-scan.cache-hit")
 			.expect("cache hit scan"),
+
 		vec![500]
 	);
 
 	assert_eq!(
 		Collect("startup.phase.extensions-scan.live").expect("live scan"),
+
 		vec![500]
 	);
 
@@ -482,11 +497,13 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 
 	assert_eq!(
 		Collect("startup.phase.cocoon-start").expect("cocoon"),
+
 		vec![180]
 	);
 
 	assert_eq!(
 		Collect("startup.phase.post-setup").expect("post-setup"),
+
 		vec![950]
 	);
 
@@ -502,7 +519,9 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 	assert!(
 		LibraryMaintain::Performance::Trace::Collect(
 			&Root,
+
 			Cocoon_Row,
+
 			Some(&Partial)
 		)
 		.is_err()
@@ -516,7 +535,9 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 	assert!(
 		LibraryMaintain::Performance::Trace::Collect(
 			&Root,
+
 			Cocoon_Row,
+
 			Some(&Broken)
 		)
 		.is_err()
@@ -530,7 +551,9 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 	assert!(
 		LibraryMaintain::Performance::Trace::Collect(
 			&Root,
+
 			Cocoon_Row,
+
 			Some(&Empty)
 		)
 		.is_err()
@@ -541,7 +564,9 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 
 #[test]
 fn Startup_Phase_Rows_Pin_Generated_Telemetry_Names() {
+
 	use bbtree::unsync::BBTreeMap;
+
 	use ::PerformanceCore::{
 		Catalog,
 		Model::{Extract, OTLP_Point},
@@ -563,36 +588,43 @@ fn Startup_Phase_Rows_Pin_Generated_Telemetry_Names() {
 
 	assert_eq!(
 		Span_Event("startup.phase.extensions-scan.cache-hit"),
+
 		Common::Generated::TelemetrySchema::Event::LifecycleExtensionsScan
 	);
 
 	assert_eq!(
 		Span_Event("startup.phase.extensions-scan.live"),
+
 		Common::Generated::TelemetrySchema::Event::LifecycleExtensionsScan
 	);
 
 	assert_eq!(
 		Span_Event("startup.phase.vine-start"),
+
 		Common::Generated::TelemetrySchema::Event::LifecycleVineStart
 	);
 
 	assert_eq!(
 		Span_Event("startup.phase.air-start"),
+
 		Common::Generated::TelemetrySchema::Event::LifecycleAirStart
 	);
 
 	assert_eq!(
 		Span_Event("startup.phase.cocoon-start"),
+
 		Common::Generated::TelemetrySchema::Event::LifecycleCocoonStart
 	);
 
 	assert_eq!(
 		Span_Event("startup.phase.post-setup"),
+
 		Common::Generated::TelemetrySchema::Event::LifecyclePostSetupComplete
 	);
 
 	assert_eq!(
 		Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID(),
+
 		"mountain:lifecycle:phase"
 	);
 
@@ -624,6 +656,7 @@ fn Startup_Phase_Rows_Pin_Generated_Telemetry_Names() {
 
 #[test]
 fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
+
 	let Root = Temporary("gate");
 
 	assert!(LibraryMaintain::Performance::Gate::Check(&Root).is_ok());
@@ -640,19 +673,24 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 
 			Source: String::from("baseline"),
 		}],
+
 		Vec::new(),
+
 		Vec::new(),
 	);
 
 	::PerformanceCore::Store::Write(
 		&Root,
+
 		::PerformanceCore::Contract::Baseline_Name,
+
 		&Baseline,
 	)
 	.expect("write baseline");
 
 	let Within = Hosted::Stage::Budget::Report::New(
 		Vec::new(),
+
 		vec![Hosted::Stage::Budget::Sample {
 			Benchmark: String::from("build.warm"),
 
@@ -664,12 +702,15 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 
 			Source: String::from("current"),
 		}],
+
 		Vec::new(),
 	);
 
 	::PerformanceCore::Store::Write(
 		&Root,
+
 		::PerformanceCore::Contract::Report_Name,
+
 		&Within,
 	)
 	.expect("write within report");
@@ -678,6 +719,7 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 
 	let Regressed = Hosted::Stage::Budget::Report::New(
 		Vec::new(),
+
 		vec![Hosted::Stage::Budget::Sample {
 			Benchmark: String::from("build.warm"),
 
@@ -689,12 +731,15 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 
 			Source: String::from("current"),
 		}],
+
 		Vec::new(),
 	);
 
 	::PerformanceCore::Store::Write(
 		&Root,
+
 		::PerformanceCore::Contract::Report_Name,
+
 		&Regressed,
 	)
 	.expect("write regressed report");
@@ -722,6 +767,7 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 
 #[test]
 fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
+
 	use LibraryMaintain::{
 		Build::Pipeline,
 		Performance::{Command, Metrics},
@@ -747,7 +793,9 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 
 		assert_eq!(
 			Jsonl.contains(&Kind_Field),
+
 			Text.contains(&Text_Line),
+
 			"{Kind} JSONL/text parity"
 		);
 
@@ -756,8 +804,11 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 
 	let Stale = Incremental::Prune_Except(
 		&Root,
+
 		&[],
+
 		None,
+
 		Incremental::Maximum_Entries,
 	);
 
@@ -807,14 +858,18 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 
 	let Release = Metrics::Emit_Verification(
 		&Root,
+
 		None,
+
 		Some(Metrics::Test_Selection::default().With_Release(true)),
+
 		None,
 	)
 	.expect("emit release verification");
 
 	assert!(
 		Release.Verification_Prune.is_none(),
+
 		"release/bypass metrics must not carry a stale process-wide Last_Prune"
 	);
 
@@ -838,19 +893,24 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 
 	assert!(
 		Incremental::Last_Prune().is_some(),
+
 		"emitter must not clear the process-wide snapshot"
 	);
 
 	let Selected = Metrics::Emit_Verification(
 		&Root,
+
 		None,
+
 		Some(Metrics::Test_Selection::default()),
+
 		None,
 	)
 	.expect("emit selected verification");
 
 	assert_eq!(
 		Selected.Verification_Prune.as_ref().map(|Each| Each.Scanned),
+
 		Some(Stale.Scanned)
 	);
 
@@ -871,8 +931,11 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 
 	let Full_Plan = Metrics::Emit_Verification(
 		&Root,
+
 		None,
+
 		Some(Metrics::Test_Selection { Full: true, ..Default::default() }),
+
 		None,
 	)
 	.expect("emit full-plan verification");
@@ -925,6 +988,7 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 
 	assert_eq!(
 		Process_Normal.Verification_Prune.as_ref().map(|Each| Each.Scanned),
+
 		Some(Stale.Scanned)
 	);
 
@@ -938,7 +1002,9 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 
 	let Package_Stale = LibraryMaintain::Build::Package::Cache::Prune(
 		&Root,
+
 		None,
+
 		LibraryMaintain::Build::Package::Cache::Maximum_Entries,
 	);
 
@@ -946,6 +1012,7 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 		LibraryMaintain::Build::Package::Cache::Last_Prune()
 			.as_ref()
 			.map(|Each| Each.Scanned),
+
 		Some(Package_Stale.Scanned)
 	);
 
@@ -1005,6 +1072,7 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 
 	assert_eq!(
 		Deferred_Metrics.Package_Prune.as_ref().map(|Each| Each.Scanned),
+
 		Some(Package_Stale.Scanned)
 	);
 
@@ -1029,13 +1097,16 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 }
 
 fn Temporary(Name: &str) -> std::path::PathBuf {
+
 	static NEXT: std::sync::atomic::AtomicUsize =
 		std::sync::atomic::AtomicUsize::new(0);
 
 	TestSupport::Scratch::Dir::Fn(
 		"land-performance",
+
 		&format!(
 			"{Name}-{}",
+
 			NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 		),
 	)
@@ -1043,6 +1114,7 @@ fn Temporary(Name: &str) -> std::path::PathBuf {
 
 #[test]
 fn Metrics_Report_JSONL_Store_And_Gate_Regression() {
+
 	use LibraryMaintain::Performance::Metrics;
 
 	let Root = Temporary("metrics");
@@ -1115,11 +1187,13 @@ fn Metrics_Report_JSONL_Store_And_Gate_Regression() {
 
 	assert_eq!(
 		Metrics::Read_Report(&Root).unwrap().expect("stored report"),
+
 		Within
 	);
 
 	assert_eq!(
 		Metrics::Read_Baseline(&Root).unwrap().expect("stored baseline"),
+
 		Baseline
 	);
 
@@ -1145,6 +1219,7 @@ fn Metrics_Report_JSONL_Store_And_Gate_Regression() {
 
 #[test]
 fn Metrics_Trace_File_Sample_And_JSON_Export_Round_Trip() {
+
 	use LibraryMaintain::Performance::{Command, Metrics};
 
 	let Root = Temporary("metrics-trace");
@@ -1253,6 +1328,7 @@ fn Metrics_Trace_File_Sample_And_JSON_Export_Round_Trip() {
 
 	assert_eq!(
 		Kinds,
+
 		vec!["stage", "why", "documentation", "fanout", "documentation-why"]
 	);
 
@@ -1272,11 +1348,17 @@ fn Metrics_Trace_File_Sample_And_JSON_Export_Round_Trip() {
 
 	let Expected_Text = vec![
 		"performance metrics: stages=1 owners=1 runs=1 failed=0",
+
 		"schema: land.performance.metrics/1",
+
 		"  Maintain.Documentation.Render [Element/Maintain/Configuration/Source/Documentation/Render.rs] runs=1 hits=0 repairs=0 misses=1 skips=0 uncached=0 failed=0 wall=25ms rebuild=25ms",
+
 		"    stage-detail Maintain.Documentation.Render [Element/Maintain/Configuration/Source/Documentation/Render.rs] changed=0 wall_max=25ms cpu=0ms peak_memory_max=0 hit_wall=0ms rebuild_wall=25ms",
+
 		"    stage-why reason=cold count=1",
+
 		"  documentation: template_index_hits=0 template_index_misses=0 template_card_hits=0 template_card_misses=0 manual_tree_hits=0 manual_tree_misses=0 manual_page_hits=0 manual_page_misses=0 manual_icon_hits=0 manual_icon_misses=0 coverage_matrix_fix_hits=0 coverage_matrix_fix_misses=0 documentation_hits=0 documentation_misses=1 documentation_repairs=0 documentation_uncached=0 documentation_changed=0 documentation_failures=0 publish_hits=0 publish_misses=0 publish_repairs=0 publish_verified=0 publish_failures=0 documentation_gc_runs=0 documentation_gc_pruned=0 publish_gc_pruned=0 reused_pages=0 rendered_pages=0 reused_cards=0 rendered_cards=0 reused_icons=0 rendered_icons=0 uncached=0 changed=0",
+
 		"    documentation-why reason=cold count=1",
 	];
 
@@ -1289,6 +1371,7 @@ fn Metrics_Trace_File_Sample_And_JSON_Export_Round_Trip() {
 
 #[test]
 fn Metrics_Process_Sample_Reads_SidePass_Shared_Summary() {
+
 	use LibraryMaintain::Performance::{Command, Metrics};
 
 	let Holder = Rest::CLI::Run::Inspect::Fact::SidePassCache::Shared();
@@ -1390,8 +1473,10 @@ fn Metrics_Process_Sample_Reads_SidePass_Shared_Summary() {
 
 fn Budget_Row<'a>(
 	Rows: &'a [serde_json::Value],
+
 	ID: &str,
 ) -> &'a serde_json::Value {
+
 	Rows.iter()
 		.find(|Each| Each["id"] == ID)
 		.unwrap_or_else(|| panic!("budget row {ID} missing"))
@@ -1399,7 +1484,9 @@ fn Budget_Row<'a>(
 
 #[test]
 fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only()
+
  {
+
 	use LibraryMaintain::Performance::Metrics;
 
 	let Record = |Wall: u64| {
@@ -1541,6 +1628,7 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 		assert_eq!(
 			Rows[Index]["baseline"],
+
 			Result_Row
 				.Baseline
 				.map(|Each| serde_json::Value::from(Each))
@@ -1549,6 +1637,7 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 		assert_eq!(
 			Rows[Index]["measured"],
+
 			Result_Row
 				.Measured
 				.map(|Each| serde_json::Value::from(Each))
@@ -1559,26 +1648,31 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 			Some(Evaluation) => {
 				assert_eq!(
 					Rows[Index]["evaluation"]["verdict"],
+
 					Evaluation.Verdict.As_Str()
 				);
 
 				assert_eq!(
 					Rows[Index]["evaluation"]["baseline"],
+
 					Evaluation.Baseline
 				);
 
 				assert_eq!(
 					Rows[Index]["evaluation"]["measured"],
+
 					Evaluation.Measured
 				);
 
 				assert_eq!(
 					Rows[Index]["evaluation"]["tolerance_basis_points"],
+
 					Evaluation.Tolerance_Basis_Points as u64
 				);
 
 				assert_eq!(
 					Rows[Index]["evaluation"]["ratio_basis_points"],
+
 					Evaluation
 						.Ratio_Basis_Points
 						.map(|Each| serde_json::Value::from(Each))
@@ -1587,6 +1681,7 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 				assert_eq!(
 					Rows[Index]["evaluation"]["delta_basis_points"],
+
 					Evaluation
 						.Delta_Basis_Points
 						.map(|Each| serde_json::Value::from(Each))
@@ -1595,11 +1690,13 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 				assert_eq!(
 					Rows[Index]["evaluation"]["baseline_samples"],
+
 					Evaluation.Baseline_Samples as u64
 				);
 
 				assert_eq!(
 					Rows[Index]["evaluation"]["measured_samples"],
+
 					Evaluation.Measured_Samples as u64
 				);
 			},
@@ -1610,31 +1707,37 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 	assert_eq!(
 		Budget_Row(Rows, "selection.impact-producers")["evaluation"]["verdict"],
+
 		"regressed"
 	);
 
 	assert_eq!(
 		Budget_Row(Rows, "verification.prune-pruned")["evaluation"]["verdict"],
+
 		"regressed"
 	);
 
 	assert_eq!(
 		Budget_Row(Rows, "verification.prune-corrupt")["evaluation"]["verdict"],
+
 		"within"
 	);
 
 	assert_eq!(
 		Budget_Row(Rows, "verification.prune-reclaimed-bytes")["evaluation"]["verdict"],
+
 		"improved"
 	);
 
 	assert_eq!(
 		Budget_Row(Rows, "verification.invalidated")["evaluation"]["verdict"],
+
 		"regressed"
 	);
 
 	assert_eq!(
 		Budget_Row(Rows, "stage.rebuild-wall-millis")["evaluation"]["verdict"],
+
 		"regressed"
 	);
 
@@ -1649,6 +1752,7 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 	assert_eq!(
 		Json["summary"]["comparable"].as_u64().unwrap_or(0)
 			+ Json["summary"]["incomparable"].as_u64().unwrap_or(0),
+
 		Metrics::Budget::Rows().len() as u64
 	);
 
@@ -1672,6 +1776,7 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 		assert_eq!(
 			Parsed[Index]["baseline"],
+
 			Result_Row
 				.Baseline
 				.map(|Each| serde_json::Value::from(Each))
@@ -1680,6 +1785,7 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 		assert_eq!(
 			Parsed[Index]["measured"],
+
 			Result_Row
 				.Measured
 				.map(|Each| serde_json::Value::from(Each))
@@ -1711,7 +1817,9 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 	assert!(Trace_Rows.iter().all(|Each| {
 		Each["baseline"].is_null()
+
 			&& Each["measured"].is_null()
+
 			&& Each["evaluation"].is_null()
 	}));
 
@@ -1723,6 +1831,7 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 	assert_eq!(
 		Trace_Json["summary"]["incomparable"],
+
 		Metrics::Budget::Rows().len() as u64
 	);
 
@@ -1750,6 +1859,7 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 #[test]
 fn Pipeline_JSONL_Emits_Carried_ShardCertificateAndImpactLinesOnce() {
+
 	let Prune = LibraryMaintain::Validate::Incremental::Prune_Report {
 		Scanned: 5,
 
@@ -1790,7 +1900,7 @@ fn Pipeline_JSONL_Emits_Carried_ShardCertificateAndImpactLinesOnce() {
 		Impact: Some(Closure),
 
 		Shard_Provenance: Some(
-			serde_json::json!({"shards": [], "error": "unreadable"}),
+			serde_json::json!({"error": "unreadable", "shards": []}),
 		),
 
 		Certificate_Outcomes: Some(
@@ -1811,13 +1921,16 @@ fn Pipeline_JSONL_Emits_Carried_ShardCertificateAndImpactLinesOnce() {
 
 	assert_eq!(
 		Kinds,
+
 		vec!["savings", "shard-provenance", "certificate-outcomes"]
 	);
 
 	for Kind in ["shard-provenance", "certificate-outcomes"] {
 		assert_eq!(
 			Lines.iter().filter(|Each| Each["kind"] == Kind).count(),
+
 			1,
+
 			"{Kind}"
 		);
 	}
@@ -1830,6 +1943,7 @@ fn Pipeline_JSONL_Emits_Carried_ShardCertificateAndImpactLinesOnce() {
 
 	assert_eq!(
 		Lines[2]["certificate_outcomes"]["outcomes"].as_array().map(Vec::len),
+
 		Some(0)
 	);
 
@@ -1876,6 +1990,7 @@ fn Pipeline_JSONL_Emits_Carried_ShardCertificateAndImpactLinesOnce() {
 
 #[test]
 fn Metrics_Pipeline_Row_Text_Projects_Impact_And_Prune_Additively() {
+
 	use LibraryMaintain::Performance::{Command, Metrics};
 
 	let Prune = LibraryMaintain::Validate::Incremental::Prune_Report {
@@ -1944,11 +2059,13 @@ fn Metrics_Pipeline_Row_Text_Projects_Impact_And_Prune_Additively() {
 
 	assert_eq!(
 		Lines[0],
+
 		"  pipeline-impact: mode=full full_fallback=false owners=1 fact_families=1 producers=1 artifacts=1 stages=1 shards=1 cross_owner=0 cross_shard=0 reasons=1 total=6"
 	);
 
 	assert_eq!(
 		Lines[1],
+
 		"  pipeline-verification-prune: scanned=5 kept=3 pruned=2 corrupt=1 failed=0 reclaimed_bytes=1024 invalidated=1 namespaces=0"
 	);
 
@@ -2014,6 +2131,7 @@ fn Metrics_Pipeline_Row_Text_Projects_Impact_And_Prune_Additively() {
 
 #[test]
 fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
+
 	use LibraryMaintain::Performance::{Command, Metrics};
 
 	let Prune = LibraryMaintain::Validate::Incremental::Prune_Report {
@@ -2072,10 +2190,10 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 		Impact: Some(Closure),
 
 		Shard_Provenance: Some(serde_json::json!({
-			"shards": [],
-			"shard_outcomes": [],
-			"certificate_outcomes": [],
 			"certificate_cache": null,
+			"certificate_outcomes": [],
+			"shard_outcomes": [],
+			"shards": [],
 		})),
 
 		Certificate_Outcomes: Some(serde_json::json!({
@@ -2230,6 +2348,7 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 
 	assert!(
 		Execution_Line.contains("interactive_capacity=0"),
+
 		"{Execution_Line}"
 	);
 
@@ -2243,11 +2362,13 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 
 	assert_eq!(
 		Detail[0],
+
 		"  pipeline: selection=regenerate passed=true bypass=false summary=stages=1 ran=1 resumed=0 failed=0"
 	);
 
 	assert_eq!(
 		Detail[1],
+
 		"  pipeline-savings: stages=1 ran=1 resumed=0 failed=0 hits=0 misses=0 repairs=0 skips=0 uncached=1"
 	);
 
@@ -2273,11 +2394,13 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 
 	assert_eq!(
 		Lines[2],
+
 		"  pipeline-shard-provenance: roots=0 shard_outcomes=0 certificate_outcomes=0 certificate_cache=false"
 	);
 
 	assert_eq!(
 		Lines[3],
+
 		"  pipeline-certificate-outcomes: rows=0 collector=false"
 	);
 
@@ -2310,15 +2433,22 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 
 	for Kind in [
 		"cache-layout",
+
 		"documentation",
+
 		"package",
+
 		"execution",
+
 		"pipeline",
+
 		"pipeline-stage",
 	] {
 		assert_eq!(
 			Rows.iter().filter(|Each| Each["kind"] == Kind).count(),
+
 			1,
+
 			"{Kind}"
 		);
 	}
@@ -2336,31 +2466,46 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 
 	for Kind in [
 		"pipeline-impact",
+
 		"pipeline-verification-prune",
+
 		"pipeline-shard-provenance",
+
 		"pipeline-certificate-outcomes",
 	] {
 		assert_eq!(
 			Rows.iter().filter(|Each| Each["kind"] == Kind).count(),
+
 			1,
+
 			"{Kind}"
 		);
 	}
 
 	for Kind in [
 		"verification-prune-namespace",
+
 		"pipeline-verification-prune-namespace",
+
 		"pipeline-shard-root",
+
 		"pipeline-shard-outcome",
+
 		"pipeline-certificate-outcome",
+
 		"pipeline-certificate-cache",
+
 		"pipeline-certificate-cache-row",
+
 		"pipeline-certificate-collector",
+
 		"pipeline-certificate-collector-row",
 	] {
 		assert_eq!(
 			Rows.iter().filter(|Each| Each["kind"] == Kind).count(),
+
 			0,
+
 			"{Kind}"
 		);
 	}
@@ -2427,20 +2572,32 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 
 	for Kind in [
 		"cache-shard",
+
 		"documentation-why",
+
 		"package-why",
+
 		"test-why",
+
 		"outcome-stage",
+
 		"shard-root",
+
 		"certificate-row",
+
 		"pipeline-savings",
+
 		"pipeline-impact",
+
 		"pipeline-verification-prune",
+
 		"pipeline-shard-provenance",
+
 		"pipeline-certificate-outcomes",
 	] {
 		assert!(
 			!Trace_Jsonl.contains(&format!("\"kind\":\"{Kind}\"")),
+
 			"{Kind}"
 		);
 	}
@@ -2453,18 +2610,22 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 
 #[test]
 fn Metrics_Schema_Text_And_JSON_Schema_Are_Exposed_While_JSONL_Stays_Kind_SelfDescribing()
+
  {
+
 	use LibraryMaintain::Performance::{Command, Metrics};
 
 	let Report = Metrics::Build(&Metrics::Sample::default());
 
 	assert_eq!(
 		Command::Schema_Text(&Report),
+
 		"schema: land.performance.metrics/1"
 	);
 
 	assert_eq!(
 		Command::Report_Text(&Report),
+
 		"performance metrics: stages=0 owners=0 runs=0 failed=0\nschema: land.performance.metrics/1\n"
 	);
 
@@ -2495,6 +2656,7 @@ fn Metrics_Schema_Text_And_JSON_Schema_Are_Exposed_While_JSONL_Stays_Kind_SelfDe
 
 #[test]
 fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
+
 	use LibraryMaintain::Performance::{Command, Metrics};
 
 	let mut Report = Metrics::Build(&Metrics::Sample::default());
@@ -2952,60 +3114,60 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 		Impact:None,
 
 		Shard_Provenance:Some(serde_json::json!({
-			"root_all":"all-root",
-			"shards":[{"shard":"Contract","root":"root-abc"}],
-			"shard_outcomes":[{
-				"stage":"Maintain.Provenance.Shard",
-				"name":"Contract",
-				"namespace":"maintain-provenance-shard",
-				"cache":"hit",
-				"why":"current",
-				"passed":true,
-				"generator":"Maintain.Provenance",
-				"input_digest":"shard-in",
-				"configuration_digest":"shard-config",
-				"output_digest":"shard-out",
-			}],
-			"certificate_outcomes":[{
-				"stage":"Maintain.Validate.Certificate",
-				"name":"cert",
-				"namespace":"maintain-validate-certificate",
-				"cache":"hit",
-				"why":"current",
-				"passed":true,
-				"generator":"Maintain.Validate",
-				"input_digest":"cert-in",
-				"configuration_digest":"cert-config",
-				"output_digest":"cert-out",
-			}],
 			"certificate_cache":{
+				"Certificates":[{"Hits":1,"Misses":0,"Name":"cert","Rechecks":0,"Recorded":1}],
 				"Hits":1,
 				"Misses":0,
 				"Rechecks":0,
 				"Recorded":1,
-				"Certificates":[{"Name":"cert","Hits":1,"Misses":0,"Rechecks":0,"Recorded":1}],
 			},
+			"certificate_outcomes":[{
+				"cache":"hit",
+				"configuration_digest":"cert-config",
+				"generator":"Maintain.Validate",
+				"input_digest":"cert-in",
+				"name":"cert",
+				"namespace":"maintain-validate-certificate",
+				"output_digest":"cert-out",
+				"passed":true,
+				"stage":"Maintain.Validate.Certificate",
+				"why":"current",
+			}],
+			"root_all":"all-root",
+			"shard_outcomes":[{
+				"cache":"hit",
+				"configuration_digest":"shard-config",
+				"generator":"Maintain.Provenance",
+				"input_digest":"shard-in",
+				"name":"Contract",
+				"namespace":"maintain-provenance-shard",
+				"output_digest":"shard-out",
+				"passed":true,
+				"stage":"Maintain.Provenance.Shard",
+				"why":"current",
+			}],
+			"shards":[{"root":"root-abc","shard":"Contract"}],
 		})),
 
 		Certificate_Outcomes:Some(serde_json::json!({
 			"collector":{
+				"Certificates":[{"Hits":1,"Misses":0,"Name":"cert","Rechecks":0,"Recorded":1}],
 				"Hits":1,
 				"Misses":0,
 				"Rechecks":0,
 				"Recorded":1,
-				"Certificates":[{"Name":"cert","Hits":1,"Misses":0,"Rechecks":0,"Recorded":1}],
 			},
 			"outcomes":[{
-				"stage":"Maintain.Validate.Certificate",
-				"name":"cert",
-				"namespace":"maintain-validate-certificate",
 				"cache":"hit",
-				"why":"current",
-				"passed":true,
+				"configuration_digest":"cert-config",
 				"generator":"Maintain.Validate",
 				"input_digest":"cert-in",
-				"configuration_digest":"cert-config",
+				"name":"cert",
+				"namespace":"maintain-validate-certificate",
 				"output_digest":"cert-out",
+				"passed":true,
+				"stage":"Maintain.Validate.Certificate",
+				"why":"current",
 			}],
 		})),
 
@@ -3028,10 +3190,15 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	for Part in [
 		"changed=1",
+
 		"wall_max=10ms",
+
 		"cpu=8ms",
+
 		"peak_memory_max=1024",
+
 		"hit_wall=0ms",
+
 		"rebuild_wall=10ms",
 	] {
 		assert!(Stage_Lines[0].contains(Part), "{Part}: {}", Stage_Lines[0]);
@@ -3044,6 +3211,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(
 		Cache_Lines,
+
 		Command::Cache_Row_Detail_Text(Report.Cache.as_ref().expect("cache"))
 	);
 
@@ -3053,28 +3221,51 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	for Part in [
 		"writes=9",
+
 		"expired=1",
+
 		"corrupt_removed=2",
+
 		"temps=3",
+
 		"objects=4",
+
 		"leased_refused=1",
+
 		"locked_refused=1",
+
 		"pruned=5",
+
 		"compaction_evaluations=2",
+
 		"compactions=1",
+
 		"compaction_skipped=1",
+
 		"compaction_reclaimed_bytes=1024",
+
 		"compaction_last_reclaimable_bytes=2048",
+
 		"compaction_last_reclaimed_bytes=512",
+
 		"garbage_removed=6",
+
 		"garbage_errors=1",
+
 		"migration_migrated=7",
+
 		"migration_kept=8",
+
 		"migration_undecodable=1",
+
 		"migration_rolled_back=1",
+
 		"migration_index_repaired=1",
+
 		"migration_index_removed=1",
+
 		"migration_manifest_repaired=1",
+
 		"corruption_isolated=1",
 	] {
 		assert!(Cache_Lines[0].contains(Part), "{Part}: {}", Cache_Lines[0]);
@@ -3084,10 +3275,15 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	for Part in [
 		"compaction_no_progress=1",
+
 		"compaction_failed=0",
+
 		"compaction_reclaimed_bytes=64",
+
 		"garbage_removed=2",
+
 		"migration_migrated=1",
+
 		"corruption_isolated=1",
 	] {
 		assert!(Cache_Lines[1].contains(Part), "{Part}: {}", Cache_Lines[1]);
@@ -3101,15 +3297,25 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	for Part in [
 		"changed_files=2",
+
 		"rows=1",
+
 		"generators=2",
+
 		"validators=3",
+
 		"gates=4",
+
 		"unit_tests=5",
+
 		"vitest_tests=6",
+
 		"scenarios=7",
+
 		"probes=8",
+
 		"shards=9",
+
 		"selected_total=45",
 	] {
 		assert!(Selection_Line.contains(Part), "{Part}: {Selection_Line}");
@@ -3121,6 +3327,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(
 		Verification_Lines,
+
 		Command::Verification_Row_Detail_Text(
 			Report.Verification.as_ref().expect("verification row")
 		)
@@ -3132,22 +3339,36 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	for Part in [
 		"test_skips=3",
+
 		"test_changed=1",
+
 		"test_hit_wall=4ms",
+
 		"test_rebuild_wall=5ms",
+
 		"shard_wall=6ms",
+
 		"scenario_rebuild_wall=7ms",
+
 		"outcomes_hits=1",
+
 		"outcomes_misses=2",
+
 		"outcomes_repairs=3",
+
 		"outcomes_skips=4",
+
 		"outcomes_uncached=5",
+
 		"outcomes_passed=6",
+
 		"outcomes_failed=7",
 	] {
 		assert!(
 			Verification_Lines[0].contains(Part),
+
 			"{Part}: {}",
+
 			Verification_Lines[0]
 		);
 	}
@@ -3156,6 +3377,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(
 		Verification_Lines[2],
+
 		"    outcome-stage Maintain.Gate total=2 hits=1 misses=1 passed=1"
 	);
 
@@ -3163,16 +3385,19 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(
 		Verification_Lines[4],
+
 		"    shard-provenance-idle Contract root=root-abc runs=0 hits=0 misses=0 uncached=0 recomputed=0 failed=0 wall=0ms"
 	);
 
 	assert_eq!(
 		Verification_Lines[5],
+
 		"    certificate-outcome c cache=hit why=current passed=true input_digest=in output_digest=out"
 	);
 
 	assert_eq!(
 		Verification_Lines[6],
+
 		"    certificate-row cert hits=1 misses=0 rechecks=0 recorded=1"
 	);
 
@@ -3194,6 +3419,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(
 		Prune_Lines,
+
 		Command::Verification_Prune_Detail_Text(
 			Report.Verification_Prune.as_ref().expect("verification prune")
 		)
@@ -3201,6 +3427,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(
 		Prune_Lines,
+
 		vec![String::from(
 			"    verification-prune-namespace maintain-test stage=Maintain.Test scanned=4 kept=2 pruned=1 corrupt=1 failed=0"
 		)]
@@ -3212,6 +3439,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(
 		Pipeline_Lines,
+
 		Command::Pipeline_Row_Detail_Text(
 			Report.Pipeline.as_ref().expect("pipeline row")
 		)
@@ -3221,66 +3449,79 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(
 		Pipeline_Lines[0],
+
 		"  pipeline: selection=regenerate passed=true bypass=false summary=stages=0 ran=0 resumed=0 failed=0"
 	);
 
 	assert_eq!(
 		Pipeline_Lines[1],
+
 		"  pipeline-savings: stages=0 ran=0 resumed=0 failed=0 hits=0 misses=0 repairs=0 skips=0 uncached=0"
 	);
 
 	assert_eq!(
 		Pipeline_Lines[2],
+
 		"    pipeline-verification-prune-namespace maintain-regenerate stage=Maintain.Regenerate scanned=2 kept=1 pruned=1 corrupt=0 failed=0"
 	);
 
 	assert_eq!(
 		Pipeline_Lines[3],
+
 		"    pipeline-shard-provenance-root-all root_all=all-root"
 	);
 
 	assert_eq!(
 		Pipeline_Lines[4],
+
 		"    pipeline-shard-provenance-root shard=Contract root=root-abc"
 	);
 
 	assert_eq!(
 		Pipeline_Lines[5],
+
 		"    pipeline-shard-outcome stage=Maintain.Provenance.Shard name=Contract namespace=maintain-provenance-shard cache=hit why=current passed=true"
 	);
 
 	assert_eq!(
 		Pipeline_Lines[6],
+
 		"    pipeline-shard-outcome-detail stage=Maintain.Provenance.Shard name=Contract generator=Maintain.Provenance input_digest=shard-in configuration_digest=shard-config output_digest=shard-out"
 	);
 
 	assert_eq!(
 		Pipeline_Lines[7],
+
 		"    pipeline-certificate-outcome stage=Maintain.Validate.Certificate name=cert namespace=maintain-validate-certificate cache=hit why=current passed=true generator=Maintain.Validate input_digest=cert-in configuration_digest=cert-config output_digest=cert-out"
 	);
 
 	assert_eq!(
 		Pipeline_Lines[8],
+
 		"    pipeline-certificate-cache hits=1 misses=0 rechecks=0 recorded=1 certificates=1"
 	);
 
 	assert_eq!(
 		Pipeline_Lines[9],
+
 		"    pipeline-certificate-cache-row cert hits=1 misses=0 rechecks=0 recorded=1"
 	);
 
 	assert_eq!(
 		Pipeline_Lines[10],
+
 		"    pipeline-certificate-collector hits=1 misses=0 rechecks=0 recorded=1 certificates=1"
 	);
 
 	assert_eq!(
 		Pipeline_Lines[11],
+
 		"    pipeline-certificate-collector-row cert hits=1 misses=0 rechecks=0 recorded=1"
 	);
 
 	assert_eq!(
 		Pipeline_Lines[12],
+
 		"    pipeline-certificate-outcome stage=Maintain.Validate.Certificate name=cert namespace=maintain-validate-certificate cache=hit why=current passed=true generator=Maintain.Validate input_digest=cert-in configuration_digest=cert-config output_digest=cert-out"
 	);
 
@@ -3292,21 +3533,37 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	for Part in [
 		"scanned=8",
+
 		"skipped=2",
+
 		"symbols_cached=4",
+
 		"symbols_parsed=3",
+
 		"bytes_cached=50",
+
 		"cache_writes=1",
+
 		"cache_errors=1",
+
 		"pruned=1",
+
 		"index_updates=1",
+
 		"manifest_writes=1",
+
 		"cache_enabled=true",
+
 		"cache_read_only=false",
+
 		"threads=4",
+
 		"read_ms=5",
+
 		"symbols_ms=6",
+
 		"collect_ms=7",
+
 		"merge_ms=8",
 	] {
 		assert!(Fact_Line.contains(Part), "{Part}: {Fact_Line}");
@@ -3319,14 +3576,23 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	for Part in [
 		"parsed_persisted_hits=2",
+
 		"parsed_persisted_misses=1",
+
 		"parsed_writes=3",
+
 		"directory_persisted_hits=4",
+
 		"directory_persisted_misses=1",
+
 		"directory_writes=5",
+
 		"gc_runs=6",
+
 		"gc_removed=7",
+
 		"gc_kept=8",
+
 		"gc_errors=1",
 	] {
 		assert!(Scan_Line.contains(Part), "{Part}: {Scan_Line}");
@@ -3338,8 +3604,10 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(
 		Package_Why,
+
 		vec![
 			String::from("    package-why copy reason=input-changed count=1"),
+
 			String::from("    package-why stage reason=cold count=2"),
 		]
 	);
@@ -3350,6 +3618,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(
 		Documentation_Why,
+
 		vec![String::from("    documentation-why reason=cold count=2")]
 	);
 
@@ -3361,54 +3630,103 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	let Expected_Prefixes = vec![
 		"performance metrics: stages=",
+
 		"schema: land.performance.metrics/1",
+
 		"  Maintain.Gate [Element/Maintain/Configuration/Source/Gate.rs] runs=",
+
 		"    stage-detail Maintain.Gate [Element/Maintain/Configuration/Source/Gate.rs] ",
+
 		"    stage-why reason=cold count=1",
+
 		"  cache: ",
+
 		"  cache-detail: ",
+
 		"    cache-shard contract ",
+
 		"  fact-scan: ",
+
 		"  fact-scan-detail: ",
+
 		"  scan-cache: ",
+
 		"  scan-cache-detail: ",
+
 		"  documentation: ",
+
 		"    documentation-why reason=cold count=2",
+
 		"  selection: ",
+
 		"  selection-detail: ",
+
 		"  verification: ",
+
 		"  test: ",
+
 		"  test-detail: changed_files=3 unmapped_files=1",
+
 		"  shard-provenance: ",
+
 		"  certificate-cache: ",
+
 		"  certificate-outcomes: ",
+
 		"  verification-detail: ",
+
 		"    test-why reason=cold count=2",
+
 		"    outcome-stage Maintain.Gate ",
+
 		"    shard-root Contract root=root-abc",
+
 		"    shard-provenance-idle Contract ",
+
 		"    certificate-outcome c ",
+
 		"    certificate-row cert ",
+
 		"  verification-prune: ",
+
 		"    verification-prune-namespace maintain-test ",
+
 		"  package: ",
+
 		"    package-why copy reason=input-changed count=1",
+
 		"    package-why stage reason=cold count=2",
+
 		"  pipeline: selection=regenerate ",
+
 		"  pipeline-savings: ",
+
 		"    pipeline-verification-prune-namespace maintain-regenerate ",
+
 		"    pipeline-shard-provenance-root-all root_all=all-root",
+
 		"    pipeline-shard-provenance-root shard=Contract root=root-abc",
+
 		"    pipeline-shard-outcome stage=Maintain.Provenance.Shard ",
+
 		"    pipeline-shard-outcome-detail stage=Maintain.Provenance.Shard ",
+
 		"    pipeline-certificate-outcome stage=Maintain.Validate.Certificate ",
+
 		"    pipeline-certificate-cache ",
+
 		"    pipeline-certificate-cache-row cert ",
+
 		"    pipeline-certificate-collector ",
+
 		"    pipeline-certificate-collector-row cert ",
+
 		"    pipeline-certificate-outcome stage=Maintain.Validate.Certificate ",
+
 		"  pipeline-verification-prune: ",
+
 		"  pipeline-shard-provenance: ",
+
 		"  pipeline-certificate-outcomes: ",
 	];
 
@@ -3417,6 +3735,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 	for (Line, Prefix) in Text_Lines.iter().zip(Expected_Prefixes.iter()) {
 		assert!(
 			Line.starts_with(*Prefix),
+
 			"expected prefix {Prefix:?} in {Line:?}"
 		);
 	}
@@ -3426,49 +3745,78 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 			.expect("metrics json");
 
 	assert_eq!(Json["Cache"]["Writes"], 9);
+
 	assert_eq!(Json["Stages"][0]["Changed"], 1);
+
 	assert_eq!(Json["Cache"]["Shards"][0]["Label"], "contract");
+
 	assert_eq!(Json["Fact_Scan"]["Scanned"], 8);
+
 	assert_eq!(Json["Scan"]["Gc_Runs"], 6);
+
 	assert_eq!(Json["Selection"]["Selection"]["Changed_Files"], 2);
+
 	assert_eq!(Json["Verification"]["Test_Why"][0]["Reason"], "cold");
+
 	assert_eq!(
 		Json["Verification"]["Outcome_Stages"][0]["Stage"],
+
 		"Maintain.Gate"
 	);
+
 	assert_eq!(Json["Verification"]["Shard_Roots"][0]["Shard"], "Contract");
+
 	assert_eq!(Json["Verification"]["Certificate_Outcomes"][0]["Name"], "c");
+
 	assert_eq!(
 		Json["Verification"]["Certificate"]["Certificates"][0]["Name"],
+
 		"cert"
 	);
+
 	assert_eq!(Json["Verification"]["Test"]["Changed_Files"], 3);
+
 	assert_eq!(Json["Verification"]["Shard_Provenance"][0]["Runs"], 0);
+
 	assert_eq!(
 		Json["Verification_Prune"]["Namespaces"][0]["Namespace"],
+
 		"maintain-test"
 	);
+
 	assert_eq!(
 		Json["Pipeline"]["Verification_Prune"]["Namespaces"][0]["Namespace"],
+
 		"maintain-regenerate"
 	);
+
 	assert_eq!(Json["Pipeline"]["Shard_Provenance"]["root_all"], "all-root");
+
 	assert_eq!(
 		Json["Pipeline"]["Certificate_Outcomes"]["outcomes"][0]["name"],
+
 		"cert"
 	);
+
 	assert_eq!(
 		Json["Pipeline"]["Shard_Provenance"]["shard_outcomes"][0]["input_digest"],
+
 		"shard-in"
 	);
+
 	assert_eq!(
 		Json["Pipeline"]["Certificate_Outcomes"]["outcomes"][0]["configuration_digest"],
+
 		"cert-config"
 	);
+
 	assert_eq!(Json["Documentation"]["Why"][0]["Count"], 2);
+
 	assert_eq!(Json["Package"]["Copy_Why"][0]["Reason"], "input-changed");
+
 	assert_eq!(
 		Command::Schema_Text(&Report),
+
 		"schema: land.performance.metrics/1"
 	);
 
@@ -3487,20 +3835,35 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	let mut Expected_Json_Keys = vec![
 		"Cache",
+
 		"Cache_Layout",
+
 		"Documentation",
+
 		"Execution",
+
 		"Fact_Scan",
+
 		"Fanout",
+
 		"Package",
+
 		"Package_Prune",
+
 		"Pipeline",
+
 		"Scan",
+
 		"Schema",
+
 		"Selection",
+
 		"Side_Pass",
+
 		"Stages",
+
 		"Verification",
+
 		"Verification_Prune",
 	];
 
@@ -3526,44 +3889,82 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(
 		Ordered_Kinds,
+
 		vec![
 			"stage",
+
 			"why",
+
 			"cache",
+
 			"fact-scan",
+
 			"scan",
+
 			"documentation",
+
 			"package",
+
 			"selection",
+
 			"verification",
+
 			"verification-prune",
+
 			"pipeline",
+
 			"fanout",
+
 			"test",
+
 			"shard-provenance",
+
 			"certificate-outcome",
+
 			"certificate",
+
 			"cache-shard",
+
 			"documentation-why",
+
 			"package-why",
+
 			"package-why",
+
 			"test-why",
+
 			"outcome-stage",
+
 			"shard-root",
+
 			"certificate-row",
+
 			"pipeline-savings",
+
 			"pipeline-verification-prune",
+
 			"pipeline-shard-provenance",
+
 			"pipeline-certificate-outcomes",
+
 			"verification-prune-namespace",
+
 			"pipeline-verification-prune-namespace",
+
 			"pipeline-shard-root",
+
 			"pipeline-shard-outcome",
+
 			"pipeline-certificate-outcome",
+
 			"pipeline-certificate-cache",
+
 			"pipeline-certificate-cache-row",
+
 			"pipeline-certificate-collector",
+
 			"pipeline-certificate-collector-row",
+
 			"pipeline-certificate-outcome",
 		]
 	);
@@ -3579,42 +3980,79 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	let mut Expected_Jsonl_Kinds = vec![
 		"cache",
+
 		"cache-shard",
+
 		"certificate",
+
 		"certificate-outcome",
+
 		"certificate-row",
+
 		"documentation",
+
 		"documentation-why",
+
 		"fact-scan",
+
 		"fanout",
+
 		"outcome-stage",
+
 		"package",
+
 		"package-why",
+
 		"package-why",
+
 		"pipeline",
+
 		"pipeline-certificate-cache",
+
 		"pipeline-certificate-cache-row",
+
 		"pipeline-certificate-collector",
+
 		"pipeline-certificate-collector-row",
+
 		"pipeline-certificate-outcome",
+
 		"pipeline-certificate-outcome",
+
 		"pipeline-certificate-outcomes",
+
 		"pipeline-savings",
+
 		"pipeline-shard-outcome",
+
 		"pipeline-shard-provenance",
+
 		"pipeline-shard-root",
+
 		"pipeline-verification-prune",
+
 		"pipeline-verification-prune-namespace",
+
 		"scan",
+
 		"selection",
+
 		"shard-provenance",
+
 		"shard-root",
+
 		"stage",
+
 		"test",
+
 		"test-why",
+
 		"verification",
+
 		"verification-prune",
+
 		"verification-prune-namespace",
+
 		"why",
 	];
 
@@ -3626,51 +4064,86 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	for Kind in [
 		"stage",
+
 		"why",
+
 		"cache",
+
 		"fact-scan",
+
 		"scan",
+
 		"documentation",
+
 		"package",
+
 		"selection",
+
 		"verification",
+
 		"test",
+
 		"shard-provenance",
+
 		"verification-prune",
+
 		"pipeline",
+
 		"pipeline-savings",
+
 		"pipeline-verification-prune",
+
 		"pipeline-shard-provenance",
+
 		"pipeline-certificate-outcomes",
 	] {
 		assert_eq!(
 			Rows.iter().filter(|Each| Each["kind"] == Kind).count(),
+
 			1,
+
 			"{Kind}"
 		);
 	}
 
 	for (Kind, Expected) in [
 		("cache-shard", 1),
+
 		("documentation-why", 1),
+
 		("package-why", 2),
+
 		("test-why", 1),
+
 		("outcome-stage", 1),
+
 		("shard-root", 1),
+
 		("certificate-row", 1),
+
 		("verification-prune-namespace", 1),
+
 		("pipeline-verification-prune-namespace", 1),
+
 		("pipeline-shard-root", 1),
+
 		("pipeline-shard-outcome", 1),
+
 		("pipeline-certificate-outcome", 2),
+
 		("pipeline-certificate-cache", 1),
+
 		("pipeline-certificate-cache-row", 1),
+
 		("pipeline-certificate-collector", 1),
+
 		("pipeline-certificate-collector-row", 1),
 	] {
 		assert_eq!(
 			Rows.iter().filter(|Each| Each["kind"] == Kind).count(),
+
 			Expected,
+
 			"{Kind}"
 		);
 	}
@@ -3788,6 +4261,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(
 		Pipeline_Certificate_Outcomes[0]["configuration_digest"],
+
 		"cert-config"
 	);
 
@@ -3837,6 +4311,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 #[test]
 fn Metrics_Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_Snapshots() {
+
 	use LibraryMaintain::Performance::{Command, Metrics};
 
 	let _Serial = TestSupport::Serial::Fn();
@@ -3896,11 +4371,13 @@ fn Metrics_Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_Snapshots() {
 
 	assert_eq!(
 		Metrics::Budget::Value(&Emitted, "verification.prune-pruned"),
+
 		None
 	);
 
 	assert_eq!(
 		Metrics::Budget::Value(&Emitted, "verification.invalidated"),
+
 		None
 	);
 
@@ -3964,6 +4441,7 @@ fn Metrics_Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_Snapshots() {
 
 	assert_eq!(
 		Normal_Emitted.Verification_Prune.as_ref().map(|Each| Each.Pruned),
+
 		Some(2)
 	);
 
@@ -3975,6 +4453,7 @@ fn Metrics_Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_Snapshots() {
 			.Verification_Prune
 			.as_ref()
 			.map(|Each| Each.Pruned),
+
 		Some(2)
 	);
 
@@ -3995,7 +4474,9 @@ fn Metrics_Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_Snapshots() {
 
 #[test]
 fn Metrics_Pipeline_Row_Detail_Text_Keeps_Compact_Shard_Outcome_Without_Digests()
+
  {
+
 	use LibraryMaintain::Performance::{Command, Metrics};
 
 	let mut Closure = LibraryMaintain::Validate::Impact::Closure::Empty(
@@ -4022,18 +4503,18 @@ fn Metrics_Pipeline_Row_Detail_Text_Keeps_Compact_Shard_Outcome_Without_Digests(
 		Impact: Some(Closure),
 
 		Shard_Provenance: Some(serde_json::json!({
+			"certificate_cache":null,
+			"certificate_outcomes":[],
 			"root_all":"root-all",
-			"shards":[{"shard":"Contract","root":"root-contract"}],
 			"shard_outcomes":[{
-				"stage":"Maintain.Provenance.Shard",
+				"cache":"hit",
 				"name":"Contract",
 				"namespace":"maintain-provenance-shard",
-				"cache":"hit",
-				"why":"current",
 				"passed":true,
+				"stage":"Maintain.Provenance.Shard",
+				"why":"current",
 			}],
-			"certificate_outcomes":[],
-			"certificate_cache":null,
+			"shards":[{"root":"root-contract","shard":"Contract"}],
 		})),
 
 		Certificate_Outcomes: Some(serde_json::json!({
@@ -4061,6 +4542,7 @@ fn Metrics_Pipeline_Row_Detail_Text_Keeps_Compact_Shard_Outcome_Without_Digests(
 			.iter()
 			.filter(|Each| Each.contains("pipeline-certificate-outcome "))
 			.count(),
+
 		0
 	);
 
@@ -4082,6 +4564,7 @@ fn Metrics_Pipeline_Row_Detail_Text_Keeps_Compact_Shard_Outcome_Without_Digests(
 
 	assert!(Jsonl.lines().any(|Each| {
 		Each.contains("\"kind\":\"pipeline-shard-outcome\"")
+
 			&& !Each.contains("input_digest")
 	}));
 
@@ -4090,7 +4573,9 @@ fn Metrics_Pipeline_Row_Detail_Text_Keeps_Compact_Shard_Outcome_Without_Digests(
 
 #[test]
 fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_PackagePrune_Execution_And_PipelineStage()
+
  {
+
 	use LibraryMaintain::Performance::{Command, Metrics};
 
 	let mut Report = Metrics::Build(&Metrics::Sample::default());
@@ -4279,21 +4764,37 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 
 	let Expected_Prefixes = vec![
 		"performance metrics: stages=1 owners=1 runs=1 failed=0",
+
 		"schema: land.performance.metrics/1",
+
 		"  cache-layout: kind=stage-cache ",
+
 		"  side-pass-cache: hits=1 misses=2 derived=3 published=4 pruned=5",
+
 		"  selection: mode=selected selected=4 outcome_runs=1 outcome_hits=1 outcome_executed=0",
+
 		"  selection-impact: mode=selected ",
+
 		"  selection-detail: changed_files=0 rows=0 ",
+
 		"  verification: test_runs=0 ",
+
 		"  shard-provenance: roots=0 root_all= rows=1 runs=2 hits=1 misses=1 recomputed=1 failed=0 wall=10ms",
+
 		"    shard Contract root=root-abc runs=2 hits=1 misses=1 uncached=0 recomputed=1 failed=0 wall=10ms",
+
 		"  verification-detail: test_skips=0 ",
+
 		"  package-prune: scanned=4 kept=2 pruned=1 corrupt=1 failed=0 objects_removed=1 reclaimed_bytes=64 invalidated=1",
+
 		"  execution: tracked=2 direct=3 ",
+
 		"  pipeline: selection=regenerate passed=true bypass=false summary=stages=1 ran=1 resumed=0 failed=0",
+
 		"  pipeline-savings: stages=0 ",
+
 		"    pipeline-stage gate label=Gate status=ran cache=uncached why=cache-disabled changed=true detail=ok",
+
 		"  pipeline-impact: mode=full ",
 	];
 
@@ -4302,6 +4803,7 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 	for (Line, Prefix) in Lines.iter().zip(Expected_Prefixes.iter()) {
 		assert!(
 			Line.starts_with(*Prefix),
+
 			"expected prefix {Prefix:?} in {Line:?}"
 		);
 	}
@@ -4320,39 +4822,64 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 
 	assert_eq!(
 		Ordered_Kinds,
+
 		vec![
 			"pipeline-stage",
+
 			"side-pass",
+
 			"package-prune",
+
 			"selection",
+
 			"verification",
+
 			"pipeline",
+
 			"execution",
+
 			"fanout",
+
 			"cache-layout",
+
 			"shard-provenance",
+
 			"pipeline-savings",
+
 			"pipeline-impact",
 		]
 	);
 
 	for Kind in [
 		"cache-layout",
+
 		"side-pass",
+
 		"selection",
+
 		"verification",
+
 		"shard-provenance",
+
 		"package-prune",
+
 		"execution",
+
 		"pipeline",
+
 		"pipeline-stage",
+
 		"pipeline-savings",
+
 		"pipeline-impact",
+
 		"fanout",
 	] {
 		assert_eq!(
 			Rows.iter().filter(|Each| Each["kind"] == Kind).count(),
+
 			1,
+
 			"{Kind}"
 		);
 	}
@@ -4370,16 +4897,27 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 	assert_eq!(Round, Report);
 
 	assert_eq!(Json["Fanout"]["Stages"], 1);
+
 	assert_eq!(Json["Fanout"]["Owners"], 1);
+
 	assert_eq!(Json["Fanout"]["Runs"], 1);
+
 	assert_eq!(Json["Fanout"]["Failed"], 0);
+
 	assert_eq!(Json["Cache_Layout"][0]["Kind"], "stage-cache");
+
 	assert_eq!(Json["Side_Pass"]["Hits"], 1);
+
 	assert_eq!(Json["Package_Prune"]["Objects_Removed"], 1);
+
 	assert_eq!(Json["Execution"]["Tracked"], 2);
+
 	assert_eq!(Json["Selection"]["Selection"]["Impact"]["Producers"], 2);
+
 	assert_eq!(Json["Verification"]["Shard_Provenance"][0]["Runs"], 2);
+
 	assert_eq!(Json["Pipeline"]["Impact"]["Stages"], 1);
+
 	assert_eq!(Json["Pipeline"]["Stages"][0]["Stage"], "gate");
 
 	let Cache_Layout = Rows
@@ -4423,6 +4961,7 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 		.expect("pipeline-stage line");
 
 	assert_eq!(Pipeline_Stage["Stage"], "gate");
+
 	assert_eq!(Pipeline_Stage["Status"], "ran");
 
 	let Pipeline_Impact = Rows
@@ -4431,6 +4970,7 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 		.expect("pipeline-impact line");
 
 	assert_eq!(Pipeline_Impact["Mode"], "full");
+
 	assert_eq!(Pipeline_Impact["Stages"], 1);
 
 	let Pipeline_Savings = Rows
@@ -4446,13 +4986,17 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 		.expect("shard-provenance line");
 
 	assert_eq!(Shard_Provenance["Shard"], "Contract");
+
 	assert_eq!(Shard_Provenance["Runs"], 2);
 
 	let Fanout =
 		Rows.iter().find(|Each| Each["kind"] == "fanout").expect("fanout line");
 
 	assert_eq!(Fanout["Stages"], 1);
+
 	assert_eq!(Fanout["Owners"], 1);
+
 	assert_eq!(Fanout["Runs"], 1);
+
 	assert_eq!(Fanout["Failed"], 0);
 }

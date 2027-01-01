@@ -39,13 +39,16 @@ pub fn Fn(
 	Options:&crate::CLIEliminateCLIEliminate,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<
 	crate::Stats::CLIEliminateStatsRow,
+
 > {
+
 	let Matcher = super::Glob::Fn(Pattern)?;
 
 	let Files = super::Collect::Fn::Fn(Root, &Matcher);
 
 	let Done = ::Runtime::Pool::Ordered::Each::Fn(
 		&Files,
+
 		|FilePath:&std::path::PathBuf| super::File::Fn::Fn(FilePath, Options),
 	)?;
 
@@ -64,6 +67,7 @@ pub fn Fn(
 
 				Report::Detail::Fn(
 					Word::Changed,
+
 					&[&FilePath.display().to_string(), &Count],
 				);
 			},
@@ -77,7 +81,9 @@ pub fn Fn(
 			Some(Text) => {
 				println!(
 					"--- {} (dry-run, not written) ---\n{}",
+
 					FilePath.display(),
+
 					Text
 				);
 			},
@@ -98,4 +104,5 @@ pub fn Fn(
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
+
 use ::Runtime::Report;

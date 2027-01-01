@@ -15,15 +15,26 @@
 /// Artifact files no Element may keep under its own tree.
 pub const Const:[&str; 12] = [
 	"Keys.json",
+
 	"Classification.json",
+
 	"RouteState.json",
+
 	"Coverage.json",
+
 	"Policy.json",
+
 	"Schema.json",
+
 	"Dictionary.json",
+
 	"Protocol.json",
+
 	"Shortcuts.json",
+
 	"Parity.json",
+
 	"Replay.json",
+
 	"Unobservable.json",
 ];

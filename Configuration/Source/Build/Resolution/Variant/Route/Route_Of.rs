@@ -4,6 +4,7 @@
 /// reflected `Upstream::RouteShell` store rows (authored fallback when
 /// absent); owned by `Build::Resolution::Route`.
 pub fn Fn(Shell:&str) -> &'static str {
+
 	crate::Build::Resolution::Route::Preset::Route_Of::Fn(Shell)
 }
 
@@ -12,4 +13,5 @@ use crate::Build::Resolution::Variant::{
 		Resolution::ResolutionResolutionRow as Resolution,
 	},
 };
+
 use self::Fn as Route_Of;

@@ -47,6 +47,7 @@ pub mod Policy;
 
 /// One effective VSCodeAPI member classification row.
 pub struct Classification {
+
 	/// Exact `VSCodeAPI/<namespace>/<member>` surface.
 	pub Surface:String,
 
@@ -65,6 +66,7 @@ pub struct Classification {
 
 /// One manual Mountain tile binding derived from the tile contract source.
 struct TileBinding {
+
 	Surface:String,
 
 	Provider:String,
@@ -84,6 +86,7 @@ struct TileBinding {
 /// row names a surface outside the derived member set, or a member has no effective
 /// provider.
 pub fn Rows(LandRoot:&Path, Surfaces:&[String]) -> Result<Vec<Classification>, String> {
+
 	Policy::Validate().map_err(|Why| format!("extension-api policy: {Why}"))?;
 
 	let Store_Path =
@@ -128,6 +131,7 @@ pub fn Rows(LandRoot:&Path, Surfaces:&[String]) -> Result<Vec<Classification>, S
 		if !Members.contains(&Tile.Surface) {
 			return Err(format!(
 				"extension-api: manual tile surface `{}` is not a derived VSCodeAPI member",
+
 				Tile.Surface
 			));
 		}
@@ -139,6 +143,7 @@ pub fn Rows(LandRoot:&Path, Surfaces:&[String]) -> Result<Vec<Classification>, S
 		if !Members.contains(Row.Surface) {
 			return Err(format!(
 				"extension-api policy: `{}` is not a derived VSCodeAPI member (stale classification row)",
+
 				Row.Surface
 			));
 		}
@@ -146,6 +151,7 @@ pub fn Rows(LandRoot:&Path, Surfaces:&[String]) -> Result<Vec<Classification>, S
 		if Bound.contains_key(Row.Surface) {
 			return Err(format!(
 				"extension-api policy: `{}` duplicates a manual tile binding",
+
 				Row.Surface
 			));
 		}
@@ -188,6 +194,7 @@ pub fn Rows(LandRoot:&Path, Surfaces:&[String]) -> Result<Vec<Classification>, S
 
 /// Checks one classified member surface is `VSCodeAPI/<namespace>/<member>`.
 fn Check_Surface(Surface:&str) -> Result<(), String> {
+
 	let Parts:Vec<&str> = Surface.split('/').collect();
 
 	if Parts.len() != 3 || Parts[0] != "VSCodeAPI" || Parts[1].is_empty() || Parts[2].is_empty() {
@@ -201,6 +208,7 @@ fn Check_Surface(Surface:&str) -> Result<(), String> {
 
 /// Derives every manual tile binding from the Mountain tile contract source files.
 fn Tile_Bindings(LandRoot:&Path) -> Result<Vec<TileBinding>, String> {
+
 	let Mountain_Source = LandRoot.join("Element/Mountain/Configuration/Source");
 
 	let mut Files:Vec<PathBuf> = Vec::new();
@@ -283,6 +291,7 @@ fn Tile_Bindings(LandRoot:&Path) -> Result<Vec<TileBinding>, String> {
 		if Pair[0].Surface == Pair[1].Surface {
 			return Err(format!(
 				"extension-api: duplicate manual tile surface `{}`",
+
 				Pair[0].Surface
 			));
 		}
@@ -295,6 +304,7 @@ fn Tile_Bindings(LandRoot:&Path) -> Result<Vec<TileBinding>, String> {
 
 /// Gates the scanned manual tile contract count against the tile registry count.
 fn Registry_Count(LandRoot:&Path, Tiles:usize) -> Result<(), String> {
+
 	let Path = LandRoot.join("Element/Mountain/Configuration/Source/Tile/Registry/Tiles.rs");
 
 	let Text = std::fs::read_to_string(&Path)
@@ -327,6 +337,7 @@ fn Registry_Count(LandRoot:&Path, Tiles:usize) -> Result<(), String> {
 
 /// Reads the tile contract `pub const Const:&str` value.
 fn Const_String(Path:&Path, Name:&str) -> Result<String, String> {
+
 	let Text = std::fs::read_to_string(Path)
 		.map_err(|Why| format!("extension-api: {}: {Why}", Path.display()))?;
 
@@ -347,6 +358,7 @@ fn Const_String(Path:&Path, Name:&str) -> Result<String, String> {
 
 /// Reads the first evidence row of a tile `Contract/EVIDENCE.rs` file.
 fn First_Evidence(Path:&Path, Surface:&str) -> Result<String, String> {
+
 	let Text = std::fs::read_to_string(Path)
 		.map_err(|Why| format!("extension-api: {Surface} tile evidence: {Why}"))?;
 
@@ -371,6 +383,7 @@ fn First_Evidence(Path:&Path, Surface:&str) -> Result<String, String> {
 
 /// Collects every `Contract/SURFACE.rs` file below one source directory.
 fn Collect_Surface_Files(Directory:&Path, Out:&mut Vec<PathBuf>) -> Result<(), String> {
+
 	let Entries = std::fs::read_dir(Directory)
 		.map_err(|Why| format!("extension-api: {}: {Why}", Directory.display()))?;
 

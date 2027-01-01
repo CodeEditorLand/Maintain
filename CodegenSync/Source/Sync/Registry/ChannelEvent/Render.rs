@@ -15,6 +15,7 @@
 
 /// Render the derived rows as TypeScript.
 pub fn Fn(Rows:&[Row]) -> ErrorResultType<String> {
+
 	let mut Order:Vec<&str> = Vec::new();
 
 	for Each in Rows {
@@ -25,12 +26,14 @@ pub fn Fn(Rows:&[Row]) -> ErrorResultType<String> {
 
 	let Patches:[(String, Value); 1] = [(
 		"ChannelEventRows".to_string(),
+
 		Value::Object({
 			let Eliminated:Vec<(String, Value)> = Order
 				.iter()
 				.map(|Channel| {
 					(
 						(*Channel).to_string(),
+
 						Value::Object({
 							let Eliminated:Vec<(String, Value)> = Rows
 								.iter()
@@ -38,8 +41,10 @@ pub fn Fn(Rows:&[Row]) -> ErrorResultType<String> {
 								.map(|Each| {
 									(
 										Each.Event.clone(),
+
 										Value::Object(vec![(
 											"Channel".to_string(),
+
 											Value::String(Each.Wire.clone()),
 										)]),
 									)
@@ -66,6 +71,7 @@ use Syntactic::TypeScript::{
 	Machine::Entry::Render,
 	Model::Value::ModelValueEnum as Value,
 };
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use super::Row::ChannelEventRowRow as Row;

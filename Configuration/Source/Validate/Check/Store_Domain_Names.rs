@@ -22,6 +22,7 @@
 
 /// Report editor domain names found in Store source tokens.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("store-domain-names");
@@ -31,6 +32,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		Ignore_Directories:&[
 			"Target", "Dependency", "node_modules", "Documentation", "dist", "build",
+
 			".git", ".turbo", ".astro", "coverage",
 		],
 
@@ -73,6 +75,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		for Token in &Tokens {
 			if !matches!(
 				Token.Kind,
+
 				crate::Validate::Rust_Source::Token_Kind::Ident
 					| crate::Validate::Rust_Source::Token_Kind::String
 			) {
@@ -83,8 +86,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				if Token.Text.contains(Domain.Name) {
 					Hits.push(format!(
 						"{Relative}:{}: domain name `{}` in Store source; {}",
+
 						Token.Line,
+
 						Domain.Name,
+
 						Domain.Why
 					));
 				}
@@ -113,6 +119,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// One forbidden editor domain name.
 struct Domain_Name {
+
 	/// Literal token substring to reject.
 	Name:&'static str,
 
@@ -122,12 +129,14 @@ struct Domain_Name {
 
 const Domain_Names:&[Domain_Name] = &[
 	Domain_Name {
+
 		Name:"createDecorator",
 
 		Why:"the decorator binding is editor service vocabulary owned by the Elements and derivations, not the Store substrate",
 	},
 
 	Domain_Name {
+
 		Name:"registerChannel",
 
 		Why:"the channel registration is editor service vocabulary owned by the Elements and derivations, not the Store substrate",

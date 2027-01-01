@@ -163,6 +163,7 @@ pub use ::PerformanceDocumentation::{Merge_Why, Why_Row};
 /// One `(Stage, Owner)` timing and cache outcome row.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Stage_Row {
+
 	/// Canonical stage identifier.
 	pub Stage:String,
 
@@ -219,6 +220,7 @@ pub struct Stage_Row {
 /// Cache-decision counts shared by every stage-savings projection (every count is a ContainerCount; 1 stage run = 1 C).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Stage_Cache_Counts {
+
 	/// Stage runs whose cache outcome was `Hit`.
 	pub Hits:ContainerCount,
 
@@ -239,6 +241,7 @@ pub struct Stage_Cache_Counts {
 }
 
 impl Stage_Cache_Counts {
+
 	/// Count one cache decision.
 	pub fn Observe(&mut self, Cache:Hosted::Stage::Cache_Status) {
 		match Cache {
@@ -273,6 +276,7 @@ impl Stage_Cache_Counts {
 /// One per-run pipeline stage outcome for the shared stage-savings projection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Stage_Outcome_Row {
+
 	/// Cache decision of the stage probe, when one was made.
 	pub Cache:Option<Hosted::Stage::Cache_Status>,
 
@@ -292,18 +296,28 @@ pub struct Stage_Outcome_Row {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub struct Pipeline_Savings {
+
 	pub Stages:u64,
+
 	pub Ran:u64,
+
 	pub Resumed:u64,
+
 	pub Failed:u64,
+
 	pub Hits:u64,
+
 	pub Misses:u64,
+
 	pub Repairs:u64,
+
 	pub Skips:u64,
+
 	pub Uncached:u64,
 }
 
 impl Pipeline_Savings {
+
 	/// Fold one run's stage outcome rows into status and cache-decision counts.
 	pub fn From_Rows(Rows:&[Stage_Outcome_Row]) -> Self {
 		let mut Counts = Stage_Cache_Counts::default();
@@ -338,13 +352,21 @@ impl Pipeline_Savings {
 
 		Pipeline_Savings {
 			Stages,
+
 			Ran,
+
 			Resumed,
+
 			Failed,
+
 			Hits:Counts.Hits.Value(),
+
 			Misses:Counts.Misses.Value(),
+
 			Repairs:Counts.Repairs.Value(),
+
 			Skips:Counts.Skips.Value(),
+
 			Uncached:Counts.Uncached.Value(),
 		}
 	}
@@ -353,6 +375,7 @@ impl Pipeline_Savings {
 /// Per-run stage status and cache-decision savings for pipeline reports: the
 /// one aggregation behind `Build::Pipeline::Report::Cache_Savings`.
 pub fn Stage_Outcome_Savings(Rows:&[Stage_Outcome_Row]) -> serde_json::Value {
+
 	serde_json::to_value(Pipeline_Savings::From_Rows(Rows))
 		.unwrap_or(serde_json::Value::Null)
 }
@@ -362,6 +385,7 @@ pub fn Stage_Outcome_Savings(Rows:&[Stage_Outcome_Row]) -> serde_json::Value {
 /// and detail (the resume/skip reason).
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Pipeline_Stage_Row {
+
 	/// Semantic stage id (`Build::Pipeline::Stage::ID()`).
 	pub Stage:String,
 
@@ -388,6 +412,7 @@ pub struct Pipeline_Stage_Row {
 /// flag, summary, typed savings and per-stage status rows.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Pipeline_Row {
+
 	/// Selection label when the run came from a named CLI surface.
 	pub Selection:Option<String>,
 
@@ -435,6 +460,7 @@ pub struct Pipeline_Row {
 }
 
 impl Pipeline_Row {
+
 	/// Project one shared `Build::Pipeline::Report` into metrics rows without
 	/// recomputing stage statuses or savings.
 	pub fn From_Report(Report:&crate::Build::Pipeline::Report) -> Self {
@@ -498,48 +524,81 @@ impl Pipeline_Row {
 /// `Hosted::Cache::Metrics` (the one counter set every cache consumer records).
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Cache_Row {
+
 	pub Hits:u64,
+
 	pub Misses:u64,
+
 	pub Repairs:u64,
+
 	pub Skips:u64,
+
 	pub Writes:u64,
+
 	pub Evicted:u64,
+
 	pub Expired:u64,
+
 	pub Corrupt:u64,
+
 	pub Corrupt_Removed:u64,
+
 	pub Temps:u64,
+
 	pub Objects:u64,
+
 	pub Leased_Refused:u64,
+
 	pub Locked_Refused:u64,
+
 	pub Pruned:u64,
+
 	pub Compaction_Evaluations:u64,
+
 	pub Compactions:u64,
+
 	pub Compaction_No_Progress:u64,
+
 	pub Compaction_Skipped:u64,
+
 	pub Compaction_Failed:u64,
+
 	pub Compaction_Reclaimed_Bytes:u64,
+
 	pub Compaction_Last_Reclaimable_Bytes:u64,
+
 	pub Compaction_Last_Reclaimed_Bytes:u64,
+
 	#[serde(default)]
 	pub Garbage_Removed:u64,
+
 	#[serde(default)]
 	pub Garbage_Errors:u64,
+
 	#[serde(default)]
 	pub Migration_Migrated:u64,
+
 	#[serde(default)]
 	pub Migration_Kept:u64,
+
 	#[serde(default)]
 	pub Migration_Undecodable:u64,
+
 	#[serde(default)]
 	pub Migration_Rolled_Back:u64,
+
 	#[serde(default)]
 	pub Migration_Index_Repaired:u64,
+
 	#[serde(default)]
 	pub Migration_Index_Removed:u64,
+
 	#[serde(default)]
 	pub Migration_Manifest_Repaired:u64,
+
 	#[serde(default)]
 	pub Corruption_Isolated:u64,
+
 	/// Per-shard fact-cache compaction/GC/migration rows, sorted by label.
 	#[serde(default)]
 	pub Shards:Vec<Cache_Shard_Row>,
@@ -549,34 +608,57 @@ pub struct Cache_Row {
 /// collection summary from `Hosted::Cache::{Layout, Usage, Metadata}`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Cache_Layout_Row {
+
 	/// Family directory name (`Layout::Kind::Directory`).
 	pub Kind:String,
+
 	/// Fixed manager namespace when the family owns one.
 	pub Namespace:Option<String>,
+
 	/// Environment prefix for family limits when it owns one.
 	pub Limits_Prefix:Option<String>,
+
 	/// Whether the family directory or metadata exists on disk.
 	pub Present:bool,
+
 	pub Entries:u64,
+
 	pub Entry_Bytes:u64,
+
 	pub Objects:u64,
+
 	pub Object_Bytes:u64,
+
 	pub Trees:u64,
+
 	pub Tree_Bytes:u64,
+
 	pub Leases:u64,
+
 	pub Lease_Bytes:u64,
+
 	pub Other:u64,
+
 	pub Other_Bytes:u64,
+
 	pub Total_Files:u64,
+
 	pub Total_Bytes:u64,
+
 	/// Recorded collection passes from the shared metadata summary.
 	pub Collects:u64,
+
 	/// Last collection timestamp in Unix milliseconds.
 	pub Updated:u64,
+
 	pub Last_Evicted:u64,
+
 	pub Last_Expired:u64,
+
 	pub Last_Corrupt_Removed:u64,
+
 	pub Last_Temps_Removed:u64,
+
 	pub Last_Objects_Removed:u64,
 }
 
@@ -584,52 +666,91 @@ pub struct Cache_Layout_Row {
 /// from `Hosted::Cache::Metrics::Shard_Snapshot`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Cache_Shard_Row {
+
 	pub Label:String,
+
 	pub Compaction_Evaluations:u64,
+
 	pub Compactions:u64,
+
 	pub Compaction_No_Progress:u64,
+
 	pub Compaction_Skipped:u64,
+
 	pub Compaction_Failed:u64,
+
 	pub Compaction_Reclaimed_Bytes:u64,
+
 	pub Compaction_Last_Reclaimable_Bytes:u64,
+
 	pub Compaction_Last_Reclaimed_Bytes:u64,
+
 	pub Garbage_Removed:u64,
+
 	pub Garbage_Errors:u64,
+
 	pub Migration_Migrated:u64,
+
 	pub Migration_Kept:u64,
+
 	pub Migration_Undecodable:u64,
+
 	pub Migration_Rolled_Back:u64,
+
 	pub Migration_Index_Repaired:u64,
+
 	pub Migration_Index_Removed:u64,
+
 	pub Migration_Manifest_Repaired:u64,
+
 	pub Corruption_Isolated:u64,
 }
 
 /// Shared scanner cache decision counters from `Hosted::Scan::Metrics::Snapshot`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Scan_Row {
+
 	pub File_Hits:u64,
+
 	pub File_Misses:u64,
+
 	pub Text_Hits:u64,
+
 	pub Text_Misses:u64,
+
 	pub Parsed_Hits:u64,
+
 	pub Parsed_Misses:u64,
+
 	pub Parsed_Persisted_Hits:u64,
+
 	pub Parsed_Persisted_Misses:u64,
+
 	pub Parsed_Writes:u64,
+
 	pub Parsed_Errors:u64,
+
 	pub Directory_Hits:u64,
+
 	pub Directory_Misses:u64,
+
 	pub Directory_Persisted_Hits:u64,
+
 	pub Directory_Persisted_Misses:u64,
+
 	pub Directory_Writes:u64,
+
 	pub Directory_Errors:u64,
+
 	#[serde(default)]
 	pub Gc_Runs:u64,
+
 	#[serde(default)]
 	pub Gc_Removed:u64,
+
 	#[serde(default)]
 	pub Gc_Kept:u64,
+
 	#[serde(default)]
 	pub Gc_Errors:u64,
 }
@@ -637,37 +758,64 @@ pub struct Scan_Row {
 /// Fact scan counters and phase timings from `Hosted::FactScan::Stats::Struct`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Fact_Row {
+
 	pub Files:usize,
+
 	pub Scanned:usize,
+
 	pub Skipped:usize,
+
 	pub Cached:usize,
+
 	pub Parsed:usize,
+
 	pub Symbols_Cached:usize,
+
 	pub Symbols_Parsed:usize,
+
 	pub Bytes_Read:u64,
+
 	pub Bytes_Cached:u64,
+
 	pub Cache_Writes:usize,
+
 	pub Cache_Errors:usize,
+
 	pub Pruned:usize,
+
 	pub Index_Hits:usize,
+
 	pub Index_Misses:usize,
+
 	pub Index_Updates:usize,
+
 	pub Manifest_Writes:usize,
+
 	pub Removed:usize,
+
 	pub Renamed:usize,
+
 	pub Garbage_Collected:usize,
+
 	pub Cache_Enabled:bool,
+
 	pub Cache_Read_Only:bool,
+
 	pub Threads:usize,
+
 	pub Read_Ms:u64,
+
 	pub Symbols_Ms:u64,
+
 	pub Collect_Ms:u64,
+
 	pub Merge_Ms:u64,
 }
 
 /// Impact closure counts projected from `Validate::Impact::Closure` (every count is a ContainerCount; 1 entry = 1 C).
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Impact_Selection {
+
 	/// Impact closure mode label (`full`, `selected`, `fallback`, `unchanged`).
 	pub Mode:String,
 
@@ -675,13 +823,21 @@ pub struct Impact_Selection {
 	pub Full_Fallback:bool,
 
 	pub Owners:ContainerCount,
+
 	pub Fact_Families:ContainerCount,
+
 	pub Producers:ContainerCount,
+
 	pub Artifacts:ContainerCount,
+
 	pub Stages:ContainerCount,
+
 	pub Shards:ContainerCount,
+
 	pub Cross_Owner:ContainerCount,
+
 	pub Cross_Shard:ContainerCount,
+
 	pub Reasons:ContainerCount,
 
 	/// Sum of every closure count except `Reasons`.
@@ -689,6 +845,7 @@ pub struct Impact_Selection {
 }
 
 impl Impact_Selection {
+
 	/// Project the counts of one Impact closure.
 	pub fn From_Closure(Closure:&crate::Validate::Impact::Closure) -> Self {
 		let Owners = ContainerCount::New(Closure.Owners.len() as u64);
@@ -749,6 +906,7 @@ impl Impact_Selection {
 /// Gate/Validate selection counts projected from `Validate::Select::Plan`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Selection {
+
 	/// Selection mode label (`full`, `selected`, `fallback`, `unchanged`).
 	pub Mode:String,
 
@@ -756,13 +914,21 @@ pub struct Selection {
 	pub Changed_Files:usize,
 
 	pub Selected_Rows:usize,
+
 	pub Selected_Generators:usize,
+
 	pub Selected_Validators:usize,
+
 	pub Selected_Gates:usize,
+
 	pub Selected_Unit_Tests:usize,
+
 	pub Selected_Vitest_Tests:usize,
+
 	pub Selected_Scenarios:usize,
+
 	pub Selected_Probes:usize,
+
 	pub Selected_Shards:usize,
 
 	/// Sum of every selected column.
@@ -774,6 +940,7 @@ pub struct Selection {
 }
 
 impl Selection {
+
 	/// Project the selected columns of one change-impact plan.
 	pub fn From_Plan(Plan:&crate::Validate::Select::Plan) -> Self {
 		let Selected_Rows = Plan.Rows.len();
@@ -836,6 +1003,7 @@ impl Selection {
 	/// Attach the Impact closure counts to this selection projection.
 	pub fn With_Closure(
 		mut self,
+
 		Closure:&crate::Validate::Impact::Closure,
 	) -> Self {
 		self.Impact = Some(Impact_Selection::From_Closure(Closure));
@@ -846,6 +1014,7 @@ impl Selection {
 	/// Project the selected columns and the Impact closure counts together.
 	pub fn From_Plan_With_Closure(
 		Plan:&crate::Validate::Select::Plan,
+
 		Closure:&crate::Validate::Impact::Closure,
 	) -> Self {
 		Self::From_Plan(Plan).With_Closure(Closure)
@@ -855,6 +1024,7 @@ impl Selection {
 	/// `None` when the Impact query cannot be built.
 	pub fn For_Request(
 		Root:&std::path::Path,
+
 		Request:&crate::Validate::Select::Request,
 	) -> Option<Self> {
 		let Query =
@@ -867,6 +1037,7 @@ impl Selection {
 	/// plain Select counts when the closure cannot be built.
 	pub fn For_Plan(
 		Root:&std::path::Path,
+
 		Plan:&crate::Validate::Select::Plan,
 	) -> Self {
 		match crate::Validate::Impact::Query_Plan(Root, Plan) {
@@ -888,6 +1059,7 @@ impl Selection {
 /// Gate/Validate selection savings and outcome-cache reuse.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Selection_Row {
+
 	/// Plan selection counts.
 	pub Selection:Selection,
 
@@ -905,6 +1077,7 @@ pub struct Selection_Row {
 /// and `Test::Impact::Summary`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Test_Selection {
+
 	/// Test-impact plan mode (`full`, `selected`, `unchanged`).
 	pub Mode:String,
 
@@ -924,18 +1097,25 @@ pub struct Test_Selection {
 	pub Selected_Suites:usize,
 
 	pub Rust_Suites:usize,
+
 	pub Vitest_Suites:usize,
+
 	pub TypeScript_Suites:usize,
+
 	pub Negative_Controls:usize,
 
 	/// Suites executed (passed + failed); cached hits are not executed.
 	pub Executed:u64,
+
 	pub Passed:u64,
+
 	pub Cached:u64,
+
 	pub Failed:u64,
 }
 
 impl Test_Selection {
+
 	/// Project the selection counts of one test-impact plan.
 	pub fn From_Plan(Plan:&crate::Test::Impact::Plan) -> Self {
 		let Rust_Suites = Plan
@@ -1013,16 +1193,22 @@ impl Test_Selection {
 /// One stage's shared verification outcome counts for cache savings projections.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Outcome_Stage_Row {
+
 	pub Stage:String,
+
 	pub Total:u64,
+
 	pub Hits:u64,
+
 	pub Misses:u64,
+
 	pub Passed:u64,
 }
 
 /// One Store::Shard's Merkle root row.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Shard_Root_Row {
+
 	/// Canonical `Store::Shard` name.
 	pub Shard:String,
 
@@ -1034,6 +1220,7 @@ pub struct Shard_Root_Row {
 /// `Maintain.Provenance.Shard.<Shard>` stage rows plus its Merkle root.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Shard_Provenance_Row {
+
 	/// Canonical `Store::Shard` name.
 	pub Shard:String,
 
@@ -1065,6 +1252,7 @@ pub struct Shard_Provenance_Row {
 /// One certificate outcome cache row from the shared verification ledger view.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Certificate_Outcome_Row {
+
 	/// Certificate path (slot name).
 	pub Name:String,
 
@@ -1088,34 +1276,53 @@ pub struct Certificate_Outcome_Row {
 /// `Validate::Incremental` ledger view and the test selection summary.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Verification_Row {
+
 	/// Test selection vs execution counts, when a test plan was supplied.
 	pub Test:Option<Test_Selection>,
 
 	/// Test suite stage runs (`Maintain.Test`) observed in the trace.
 	pub Test_Runs:u64,
+
 	pub Test_Hits:u64,
+
 	pub Test_Misses:u64,
+
 	pub Test_Skips:u64,
+
 	pub Test_Uncached:u64,
+
 	pub Test_Failed:u64,
+
 	pub Test_Changed:u64,
+
 	pub Test_Wall_Millis:u64,
+
 	pub Test_Hit_Wall_Millis:u64,
+
 	pub Test_Rebuild_Wall_Millis:u64,
+
 	pub Test_Why:Vec<Why_Row>,
 
 	/// Test suite runs executed by the shard-parallel runner.
 	pub Shard_Runs:u64,
+
 	pub Shard_Failed:u64,
+
 	pub Shard_Wall_Millis:u64,
 
 	/// Scenario runner runs (`Maintain.Test` with the Scenario Cache owner).
 	pub Scenario_Runs:u64,
+
 	pub Scenario_Hits:u64,
+
 	pub Scenario_Misses:u64,
+
 	pub Scenario_Uncached:u64,
+
 	pub Scenario_Failed:u64,
+
 	pub Scenario_Wall_Millis:u64,
+
 	pub Scenario_Rebuild_Wall_Millis:u64,
 
 	/// Parallel shard lanes the caller reported for this run.
@@ -1123,19 +1330,30 @@ pub struct Verification_Row {
 
 	/// Shared verification ledger pass/report outcomes by stage family.
 	pub Outcomes_Total:u64,
+
 	pub Outcomes_Validate:u64,
+
 	pub Outcomes_Gate:u64,
+
 	pub Outcomes_Test:u64,
+
 	pub Outcomes_Scenario:u64,
+
 	pub Outcomes_Other:u64,
 
 	/// Outcome cache decisions and pass/fail counts over the ledger rows.
 	pub Outcomes_Hits:u64,
+
 	pub Outcomes_Misses:u64,
+
 	pub Outcomes_Repairs:u64,
+
 	pub Outcomes_Skips:u64,
+
 	pub Outcomes_Uncached:u64,
+
 	pub Outcomes_Passed:u64,
+
 	pub Outcomes_Failed:u64,
 
 	/// Per-stage outcome counts sorted by stage for savings projections.
@@ -1157,14 +1375,19 @@ pub struct Verification_Row {
 	/// Totals over `Shard_Provenance`.
 	#[serde(default)]
 	pub Shard_Provenance_Runs:u64,
+
 	#[serde(default)]
 	pub Shard_Provenance_Hits:u64,
+
 	#[serde(default)]
 	pub Shard_Provenance_Misses:u64,
+
 	#[serde(default)]
 	pub Shard_Provenance_Recomputed:u64,
+
 	#[serde(default)]
 	pub Shard_Provenance_Failed:u64,
+
 	#[serde(default)]
 	pub Shard_Provenance_Wall_Millis:u64,
 
@@ -1180,10 +1403,13 @@ pub struct Verification_Row {
 	/// Counts over `Certificate_Outcomes` current probe state.
 	#[serde(default)]
 	pub Certificate_Outcome_Hits:u64,
+
 	#[serde(default)]
 	pub Certificate_Outcome_Misses:u64,
+
 	#[serde(default)]
 	pub Certificate_Outcome_Passed:u64,
+
 	#[serde(default)]
 	pub Certificate_Outcome_Failed:u64,
 }
@@ -1191,30 +1417,45 @@ pub struct Verification_Row {
 /// One execution lane snapshot from `Hosted::Execution::Metrics`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Lane_Row {
+
 	pub Capacity:usize,
+
 	pub Active:usize,
+
 	pub Waiting:usize,
+
 	pub Submitted:u64,
+
 	pub Completed:u64,
+
 	pub Panicked:u64,
+
 	pub Dropped:u64,
+
 	pub Rejected:u64,
+
 	pub Blocking:u64,
 }
 
 /// Execution lane metrics from `Hosted::Execution::Metrics::Snapshot`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Execution_Row {
+
 	pub Interactive:Lane_Row,
+
 	pub Normal:Lane_Row,
+
 	pub Background:Lane_Row,
+
 	pub Tracked:usize,
+
 	pub Direct:u64,
 }
 
 /// Build fan-out summary over the observed stage rows.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Fanout_Row {
+
 	/// Distinct stage identifiers observed.
 	pub Stages:usize,
 
@@ -1231,6 +1472,7 @@ pub struct Fanout_Row {
 /// The unified `land.performance.metrics/1` report.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Report {
+
 	/// Report schema tag (`Schema`).
 	pub Schema:String,
 
@@ -1290,16 +1532,23 @@ pub struct Report {
 /// Typed inputs read from existing owners for one metrics report.
 #[derive(Clone, Debug, Default)]
 pub struct Sample {
+
 	pub Stages:Vec<Hosted::Stage::Record>,
+
 	pub Cache:Option<Hosted::Cache::Metrics::Snapshot>,
+
 	/// Per-family cache layout rows measured from the shared cache root at `Root`.
 	pub Cache_Layout:Vec<Cache_Layout_Row>,
+
 	/// Per-shard fact-cache metrics observed in this process; absent in explicit
 	/// test samples so their rows stay empty and deterministic.
 	pub Shards:Option<Vec<Hosted::Cache::Metrics::Shard_Snapshot>>,
+
 	pub Fact_Scan:Option<Hosted::FactScan::Stats::FactScanStatsRow>,
+
 	/// Rest Fact side-pass cache metrics from the shared process-local holder.
 	pub Side_Pass:Option<Rest::CLI::Run::Inspect::Fact::SidePassCache::Summary>,
+
 	pub Scan:Option<Hosted::Scan::Metrics::Snapshot>,
 
 	/// Documentation cache metrics from the shared process-local collector.
@@ -1312,6 +1561,7 @@ pub struct Sample {
 	pub Package_Prune:Option<crate::Build::Package::Cache::Prune_Report>,
 
 	pub Execution:Option<Hosted::Execution::Metrics::Snapshot>,
+
 	pub Selection:Option<Selection>,
 
 	/// Test selection/execution counts from `Test::Impact`.
@@ -1342,20 +1592,31 @@ pub struct Sample {
 
 #[derive(Default)]
 struct Stage_Accumulator {
+
 	Runs:u64,
+
 	Counts:Stage_Cache_Counts,
+
 	Changed:u64,
+
 	Wall_Millis:u64,
+
 	Wall_Millis_Max:u64,
+
 	CPU_Millis:u64,
+
 	Peak_Memory_Max:u64,
+
 	Hit_Wall_Millis:u64,
+
 	Rebuild_Wall_Millis:u64,
+
 	Why:BBTreeMap<String, u64>,
 }
 
 /// Aggregate one sample into the unified metrics report.
 pub fn Build(Sample:&Sample) -> Report {
+
 	let mut By_Stage:BBTreeMap<(String, String), Stage_Accumulator> =
 		BBTreeMap::new();
 
@@ -1474,7 +1735,9 @@ pub fn Build(Sample:&Sample) -> Report {
 		.iter()
 		.filter(|Each| {
 			Each.Stage.starts_with("Maintain.Gate")
+
 				|| Each.Stage.starts_with("Maintain.Validate")
+
 				|| Each.Stage.starts_with("Maintain.Test")
 		})
 		.map(|Each| Each.Runs)
@@ -1484,7 +1747,9 @@ pub fn Build(Sample:&Sample) -> Report {
 		.iter()
 		.filter(|Each| {
 			Each.Stage.starts_with("Maintain.Gate")
+
 				|| Each.Stage.starts_with("Maintain.Validate")
+
 				|| Each.Stage.starts_with("Maintain.Test")
 		})
 		.map(|Each| Each.Hits)
@@ -1604,6 +1869,7 @@ pub fn Build(Sample:&Sample) -> Report {
 		.iter()
 		.filter(|Each| {
 			Each.Stage.starts_with("Maintain.Test")
+
 				&& !Each.Name.starts_with("scenario:")
 		})
 		.count() as u64;
@@ -1613,6 +1879,7 @@ pub fn Build(Sample:&Sample) -> Report {
 		.iter()
 		.filter(|Each| {
 			Each.Stage.starts_with("Maintain.Test")
+
 				&& Each.Name.starts_with("scenario:")
 		})
 		.count() as u64;
@@ -1722,6 +1989,7 @@ pub fn Build(Sample:&Sample) -> Report {
 	for Stage in Stages
 		.iter()
 		.filter(|Each| Each.Stage.starts_with("Maintain.Provenance.Shard."))
+
 	{
 		let Shard =
 			Stage.Stage["Maintain.Provenance.Shard.".len()..].to_string();
@@ -1868,14 +2136,20 @@ pub fn Build(Sample:&Sample) -> Report {
 		Certificate_Outcomes.len() as u64 - Certificate_Outcome_Passed;
 
 	let Verification = match Sample.Test.is_some()
+
 		|| Outcomes_Total > 0
 		|| Test_Runs > 0
 		|| Scenario_Runs > 0
 		|| Sample.Parallel_Lanes.is_some()
+
 		|| !Shard_Roots.is_empty()
+
 		|| !Shard_Provenance.is_empty()
+
 		|| Sample.Certificate.is_some()
+
 		|| !Certificate_Outcomes.is_empty()
+
 	{
 		true => Some(Verification_Row {
 			Test:Sample.Test.clone(),
@@ -1992,6 +2266,7 @@ pub fn Build(Sample:&Sample) -> Report {
 		for Stage in Stages
 			.iter()
 			.filter(|Each| Each.Stage.starts_with("Maintain.Documentation"))
+
 		{
 			let Target = Row.get_or_insert_with(Default::default);
 
@@ -2116,154 +2391,266 @@ pub fn Build(Sample:&Sample) -> Report {
 }
 
 impl From<&Hosted::Cache::Metrics::Snapshot> for Cache_Row {
+
 	fn from(Value:&Hosted::Cache::Metrics::Snapshot) -> Self {
 		Cache_Row {
 			Hits:Value.Hits,
+
 			Misses:Value.Misses,
+
 			Repairs:Value.Repairs,
+
 			Skips:Value.Skips,
+
 			Writes:Value.Writes,
+
 			Evicted:Value.Evicted,
+
 			Expired:Value.Expired,
+
 			Corrupt:Value.Corrupt,
+
 			Corrupt_Removed:Value.Corrupt_Removed,
+
 			Temps:Value.Temps,
+
 			Objects:Value.Objects,
+
 			Leased_Refused:Value.Leased_Refused,
+
 			Locked_Refused:Value.Locked_Refused,
+
 			Pruned:Value.Pruned,
+
 			Compaction_Evaluations:Value.Compaction_Evaluations,
+
 			Compactions:Value.Compactions,
+
 			Compaction_No_Progress:Value.Compaction_No_Progress,
+
 			Compaction_Skipped:Value.Compaction_Skipped,
+
 			Compaction_Failed:Value.Compaction_Failed,
+
 			Compaction_Reclaimed_Bytes:Value.Compaction_Reclaimed_Bytes,
+
 			Compaction_Last_Reclaimable_Bytes:Value.Compaction_Last_Reclaimable_Bytes,
+
 			Compaction_Last_Reclaimed_Bytes:Value.Compaction_Last_Reclaimed_Bytes,
+
 			Garbage_Removed:Value.Garbage_Removed,
+
 			Garbage_Errors:Value.Garbage_Errors,
+
 			Migration_Migrated:Value.Migration_Migrated,
+
 			Migration_Kept:Value.Migration_Kept,
+
 			Migration_Undecodable:Value.Migration_Undecodable,
+
 			Migration_Rolled_Back:Value.Migration_Rolled_Back,
+
 			Migration_Index_Repaired:Value.Migration_Index_Repaired,
+
 			Migration_Index_Removed:Value.Migration_Index_Removed,
+
 			Migration_Manifest_Repaired:Value.Migration_Manifest_Repaired,
+
 			Corruption_Isolated:Value.Corruption_Isolated,
+
 			Shards:Vec::new(),
 		}
 	}
 }
 
 impl From<&Hosted::Cache::Metrics::Shard_Snapshot> for Cache_Shard_Row {
+
 	fn from(Value:&Hosted::Cache::Metrics::Shard_Snapshot) -> Self {
 		Cache_Shard_Row {
 			Label:Value.Label.clone(),
+
 			Compaction_Evaluations:Value.Compaction_Evaluations,
+
 			Compactions:Value.Compactions,
+
 			Compaction_No_Progress:Value.Compaction_No_Progress,
+
 			Compaction_Skipped:Value.Compaction_Skipped,
+
 			Compaction_Failed:Value.Compaction_Failed,
+
 			Compaction_Reclaimed_Bytes:Value.Compaction_Reclaimed_Bytes,
+
 			Compaction_Last_Reclaimable_Bytes:Value.Compaction_Last_Reclaimable_Bytes,
+
 			Compaction_Last_Reclaimed_Bytes:Value.Compaction_Last_Reclaimed_Bytes,
+
 			Garbage_Removed:Value.Garbage_Removed,
+
 			Garbage_Errors:Value.Garbage_Errors,
+
 			Migration_Migrated:Value.Migration_Migrated,
+
 			Migration_Kept:Value.Migration_Kept,
+
 			Migration_Undecodable:Value.Migration_Undecodable,
+
 			Migration_Rolled_Back:Value.Migration_Rolled_Back,
+
 			Migration_Index_Repaired:Value.Migration_Index_Repaired,
+
 			Migration_Index_Removed:Value.Migration_Index_Removed,
+
 			Migration_Manifest_Repaired:Value.Migration_Manifest_Repaired,
+
 			Corruption_Isolated:Value.Corruption_Isolated,
 		}
 	}
 }
 
 impl From<&Hosted::Scan::Metrics::Snapshot> for Scan_Row {
+
 	fn from(Value:&Hosted::Scan::Metrics::Snapshot) -> Self {
 		Scan_Row {
 			File_Hits:Value.File_Hits,
+
 			File_Misses:Value.File_Misses,
+
 			Text_Hits:Value.Text_Hits,
+
 			Text_Misses:Value.Text_Misses,
+
 			Parsed_Hits:Value.Parsed_Hits,
+
 			Parsed_Misses:Value.Parsed_Misses,
+
 			Parsed_Persisted_Hits:Value.Parsed_Persisted_Hits,
+
 			Parsed_Persisted_Misses:Value.Parsed_Persisted_Misses,
+
 			Parsed_Writes:Value.Parsed_Writes,
+
 			Parsed_Errors:Value.Parsed_Errors,
+
 			Directory_Hits:Value.Directory_Hits,
+
 			Directory_Misses:Value.Directory_Misses,
+
 			Directory_Persisted_Hits:Value.Directory_Persisted_Hits,
+
 			Directory_Persisted_Misses:Value.Directory_Persisted_Misses,
+
 			Directory_Writes:Value.Directory_Writes,
+
 			Directory_Errors:Value.Directory_Errors,
+
 			Gc_Runs:Value.Gc_Runs,
+
 			Gc_Removed:Value.Gc_Removed,
+
 			Gc_Kept:Value.Gc_Kept,
+
 			Gc_Errors:Value.Gc_Errors,
 		}
 	}
 }
 
 impl From<&Hosted::FactScan::Stats::FactScanStatsRow> for Fact_Row {
+
 	fn from(Value:&Hosted::FactScan::Stats::FactScanStatsRow) -> Self {
 		Fact_Row {
 			Files:Value.Files,
+
 			Scanned:Value.Scanned,
+
 			Skipped:Value.Skipped,
+
 			Cached:Value.Cached,
+
 			Parsed:Value.Parsed,
+
 			Symbols_Cached:Value.Symbols_Cached,
+
 			Symbols_Parsed:Value.Symbols_Parsed,
+
 			Bytes_Read:Value.Bytes_Read,
+
 			Bytes_Cached:Value.Bytes_Cached,
+
 			Cache_Writes:Value.Cache_Writes,
+
 			Cache_Errors:Value.Cache_Errors,
+
 			Pruned:Value.Pruned,
+
 			Index_Hits:Value.Index_Hits,
+
 			Index_Misses:Value.Index_Misses,
+
 			Index_Updates:Value.Index_Updates,
+
 			Manifest_Writes:Value.Manifest_Writes,
+
 			Removed:Value.Removed,
+
 			Renamed:Value.Renamed,
+
 			Garbage_Collected:Value.Garbage_Collected,
+
 			Cache_Enabled:Value.Cache_Enabled,
+
 			Cache_Read_Only:Value.Cache_Read_Only,
+
 			Threads:Value.Threads,
+
 			Read_Ms:Value.Read_Ms.min(u64::MAX as u128) as u64,
+
 			Symbols_Ms:Value.Symbols_Ms.min(u64::MAX as u128) as u64,
+
 			Collect_Ms:Value.Collect_Ms.min(u64::MAX as u128) as u64,
+
 			Merge_Ms:Value.Merge_Ms.min(u64::MAX as u128) as u64,
 		}
 	}
 }
 
 impl From<&Hosted::Execution::Metrics::LaneSnapshot> for Lane_Row {
+
 	fn from(Value:&Hosted::Execution::Metrics::LaneSnapshot) -> Self {
 		Lane_Row {
 			Capacity:Value.Capacity,
+
 			Active:Value.Active,
+
 			Waiting:Value.Waiting,
+
 			Submitted:Value.Submitted,
+
 			Completed:Value.Completed,
+
 			Panicked:Value.Panicked,
+
 			Dropped:Value.Dropped,
+
 			Rejected:Value.Rejected,
+
 			Blocking:Value.Blocking,
 		}
 	}
 }
 
 impl From<&Hosted::Execution::Metrics::Snapshot> for Execution_Row {
+
 	fn from(Value:&Hosted::Execution::Metrics::Snapshot) -> Self {
 		Execution_Row {
 			Interactive:Lane_Row::from(&Value.Interactive),
+
 			Normal:Lane_Row::from(&Value.Normal),
+
 			Background:Lane_Row::from(&Value.Background),
+
 			Tracked:Value.Tracked,
+
 			Direct:Value.Direct,
 		}
 	}
@@ -2271,6 +2658,7 @@ impl From<&Hosted::Execution::Metrics::Snapshot> for Execution_Row {
 
 /// Read existing stage trace JSONL files through `Hosted::Stage::Read_Trace`.
 pub fn Load_Traces(Paths:&[std::path::PathBuf]) -> Result<Vec<Hosted::Stage::Record>, String> {
+
 	let mut Out:Vec<Hosted::Stage::Record> = Vec::new();
 
 	for Path in Paths {
@@ -2286,6 +2674,7 @@ pub fn Process_Sample(
 
 	Fact_Scan:Option<Hosted::FactScan::Stats::FactScanStatsRow>,
 ) -> Sample {
+
 	let Fact_Scan =
 		Fact_Scan.or_else(|| Hosted::FactScan::Metrics::Shared().Snapshot());
 
@@ -2338,6 +2727,7 @@ pub fn Process_Sample(
 /// example a watch cycle runs stages before emitting verification/test
 /// metrics). One stored report slot; no second cache or table.
 fn Preserve_Pipeline(Root:&std::path::Path, mut Sample:Sample) -> Sample {
+
 	if Sample.Pipeline.is_none() {
 		if let Ok(Some(Existing)) = Read_Report(Root) {
 			Sample.Pipeline = Existing.Pipeline;
@@ -2349,6 +2739,7 @@ fn Preserve_Pipeline(Root:&std::path::Path, mut Sample:Sample) -> Sample {
 
 /// Measure every shared cache family's layout, usage and metadata at `Root`.
 pub fn Cache_Layout_Rows(Root:&std::path::Path) -> Vec<Cache_Layout_Row> {
+
 	Hosted::Cache::Layout::All()
 		.iter()
 		.map(|Kind| {
@@ -2420,6 +2811,7 @@ pub fn Cache_Layout_Rows(Root:&std::path::Path) -> Vec<Cache_Layout_Row> {
 
 /// Attach the shared cache layout rows at `Root` to one sample.
 fn Bind_Cache_Layout(Root:&std::path::Path, mut Sample:Sample) -> Sample {
+
 	Sample.Cache_Layout = Cache_Layout_Rows(Root);
 
 	Sample
@@ -2428,8 +2820,10 @@ fn Bind_Cache_Layout(Root:&std::path::Path, mut Sample:Sample) -> Sample {
 /// Attach the current per-shard Store::Shard Merkle roots to one sample.
 fn Bind_Shard_Provenance(
 	Root:&std::path::Path,
+
 	mut Sample:Sample,
 ) -> Sample {
+
 	if let Ok((Roots, Root_All)) = crate::Provenance::Shard::Snapshot(Root) {
 		Sample.Shard_Roots = Roots;
 
@@ -2446,6 +2840,7 @@ fn Bind_Shard_Provenance(
 /// previous process-wide `Last_Prune` must not be projected as this run's
 /// outcome; the stored Pipeline row is preserved by `Preserve_Pipeline`.
 fn Clear_Bypass_Prune(Sample:&mut Sample) {
+
 	Sample.Verification_Prune = None;
 
 	Sample.Package_Prune = None;
@@ -2462,6 +2857,7 @@ pub fn Emit_Process(
 
 	Fact_Scan:Option<Hosted::FactScan::Stats::FactScanStatsRow>,
 ) -> Result<Report, String> {
+
 	Emit_Process_With_Bypass(Root, Selection, Fact_Scan, false)
 }
 
@@ -2477,6 +2873,7 @@ pub fn Emit_Process_With_Bypass(
 
 	Bypass:bool,
 ) -> Result<Report, String> {
+
 	let mut Sample =
 		Preserve_Pipeline(Root, Process_Sample(Selection, Fact_Scan));
 
@@ -2508,8 +2905,10 @@ pub fn Emit_Pipeline(
 
 	Pipeline:&crate::Build::Pipeline::Report,
 ) -> Result<Report, String> {
+
 	let mut Sample = Bind_Shard_Provenance(
 		Root,
+
 		Bind_Cache_Layout(Root, Process_Sample(None, None)),
 	);
 
@@ -2554,6 +2953,7 @@ pub fn Verification_Sample(
 
 	Parallel_Lanes:Option<usize>,
 ) -> Sample {
+
 	let mut Sample = Process_Sample(Selection, None);
 
 	Sample = Bind_Cache_Layout(Root, Sample);
@@ -2577,6 +2977,7 @@ pub fn Verification_Sample(
 /// `Verification_Prune: None` for bypass cycles) is preserved by
 /// `Preserve_Pipeline`.
 fn Clear_Release_Prune(Sample:&mut Sample) {
+
 	if Sample.Test.as_ref().is_some_and(|Each| Each.Release || Each.Full) {
 		Sample.Verification_Prune = None;
 
@@ -2595,6 +2996,7 @@ pub fn Emit_Verification(
 
 	Parallel_Lanes:Option<usize>,
 ) -> Result<Report, String> {
+
 	Emit_Verification_With_Bypass(Root, Selection, Test, Parallel_Lanes, false)
 }
 
@@ -2614,8 +3016,10 @@ pub fn Emit_Verification_With_Bypass(
 
 	Bypass:bool,
 ) -> Result<Report, String> {
+
 	let mut Sample = Preserve_Pipeline(
 		Root,
+
 		Verification_Sample(Root, Selection, Test, Parallel_Lanes),
 	);
 
@@ -2634,11 +3038,13 @@ pub fn Emit_Verification_With_Bypass(
 
 /// Build a sample from existing stage trace JSONL files.
 pub fn Sample_From_Traces(Paths:&[std::path::PathBuf]) -> Result<Sample, String> {
+
 	Ok(Sample { Stages:Load_Traces(Paths)?, ..Default::default() })
 }
 
 /// Deterministic pretty JSON with a trailing newline.
 pub fn Render_JSON(Report:&Report) -> String {
+
 	let mut Text = serde_json::to_string_pretty(Report).unwrap_or_else(|_| {
 		String::from("{}")
 	});
@@ -2651,12 +3057,14 @@ pub fn Render_JSON(Report:&Report) -> String {
 /// One JSONL row with its `kind` discriminator inserted; shared by every
 /// metrics JSONL projection (including `Build::Pipeline::Report::To_JSONL`).
 pub fn JSONL_Line(Kind:&str, Value:serde_json::Value) -> Option<String> {
+
 	let serde_json::Value::Object(mut Object) = Value else {
 		return None;
 	};
 
 	Object.insert(
 		String::from("kind"),
+
 		serde_json::Value::String(Kind.to_string()),
 	);
 
@@ -2676,6 +3084,7 @@ pub fn JSONL_Line(Kind:&str, Value:serde_json::Value) -> Option<String> {
 /// `pipeline-certificate-collector-row`) are appended after the existing
 /// lines.
 pub fn Render_JSONL(Report:&Report) -> String {
+
 	let mut Lines:Vec<String> = Vec::new();
 
 	for Stage in &Report.Stages {
@@ -2687,10 +3096,10 @@ pub fn Render_JSONL(Report:&Report) -> String {
 
 		for Why in &Stage.Why {
 			let Value = serde_json::json!({
-				"stage":&Stage.Stage,
+				"count":Why.Count,
 				"owner":&Stage.Owner,
 				"reason":&Why.Reason,
-				"count":Why.Count,
+				"stage":&Stage.Stage,
 			});
 
 			if let Some(Line) = JSONL_Line("why", Value) {
@@ -2711,17 +3120,29 @@ pub fn Render_JSONL(Report:&Report) -> String {
 
 	let Optional:Vec<(&str, Option<serde_json::Value>)> = vec![
 		("cache", Report.Cache.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+
 		("fact-scan", Report.Fact_Scan.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+
 		("side-pass", Report.Side_Pass.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+
 		("scan", Report.Scan.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+
 		("documentation", Report.Documentation.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+
 		("package", Report.Package.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+
 		("package-prune", Report.Package_Prune.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+
 		("selection", Report.Selection.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+
 		("verification", Report.Verification.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+
 		("verification-prune", Report.Verification_Prune.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+
 		("pipeline", Report.Pipeline.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+
 		("execution", Report.Execution.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+
 		("fanout", serde_json::to_value(&Report.Fanout).ok()),
 	];
 
@@ -2745,6 +3166,7 @@ pub fn Render_JSONL(Report:&Report) -> String {
 		.Verification
 		.as_ref()
 		.and_then(|Each| Each.Test.as_ref())
+
 	{
 		if let Ok(Value) = serde_json::to_value(Test) {
 			if let Some(Line) = JSONL_Line("test", Value) {
@@ -2893,6 +3315,7 @@ pub fn Render_JSONL(Report:&Report) -> String {
 		if let Some(Shard) = &Pipeline.Shard_Provenance {
 			if let Some(Line) = JSONL_Line(
 				"pipeline-shard-provenance",
+
 				serde_json::json!({ "shard_provenance": Shard }),
 			) {
 				Lines.push(Line);
@@ -2902,6 +3325,7 @@ pub fn Render_JSONL(Report:&Report) -> String {
 		if let Some(Certificate) = &Pipeline.Certificate_Outcomes {
 			if let Some(Line) = JSONL_Line(
 				"pipeline-certificate-outcomes",
+
 				serde_json::json!({ "certificate_outcomes": Certificate }),
 			) {
 				Lines.push(Line);
@@ -2925,6 +3349,7 @@ pub fn Render_JSONL(Report:&Report) -> String {
 				if let Ok(Value) = serde_json::to_value(Namespace) {
 					if let Some(Line) =
 						JSONL_Line("pipeline-verification-prune-namespace", Value)
+
 					{
 						Lines.push(Line);
 					}
@@ -2939,6 +3364,7 @@ pub fn Render_JSONL(Report:&Report) -> String {
 				for Each in Roots {
 					if let Some(Line) =
 						JSONL_Line("pipeline-shard-root", Each.clone())
+
 					{
 						Lines.push(Line);
 					}
@@ -2949,6 +3375,7 @@ pub fn Render_JSONL(Report:&Report) -> String {
 				for Each in Outcomes {
 					if let Some(Line) =
 						JSONL_Line("pipeline-shard-outcome", Each.clone())
+
 					{
 						Lines.push(Line);
 					}
@@ -2959,6 +3386,7 @@ pub fn Render_JSONL(Report:&Report) -> String {
 				for Each in Outcomes {
 					if let Some(Line) =
 						JSONL_Line("pipeline-certificate-outcome", Each.clone())
+
 					{
 						Lines.push(Line);
 					}
@@ -2968,6 +3396,7 @@ pub fn Render_JSONL(Report:&Report) -> String {
 			if let Some(Cache) = Shard["certificate_cache"].as_object() {
 				if let Some(Line) = JSONL_Line(
 					"pipeline-certificate-cache",
+
 					serde_json::Value::Object(Cache.clone()),
 				) {
 					Lines.push(Line);
@@ -2975,10 +3404,12 @@ pub fn Render_JSONL(Report:&Report) -> String {
 
 				if let Some(Rows) =
 					Cache.get("Certificates").and_then(|Each| Each.as_array())
+
 				{
 					for Each in Rows {
 						if let Some(Line) = JSONL_Line(
 							"pipeline-certificate-cache-row",
+
 							Each.clone(),
 						) {
 							Lines.push(Line);
@@ -2992,6 +3423,7 @@ pub fn Render_JSONL(Report:&Report) -> String {
 			if let Some(Collector) = Certificate["collector"].as_object() {
 				if let Some(Line) = JSONL_Line(
 					"pipeline-certificate-collector",
+
 					serde_json::Value::Object(Collector.clone()),
 				) {
 					Lines.push(Line);
@@ -3000,10 +3432,12 @@ pub fn Render_JSONL(Report:&Report) -> String {
 				if let Some(Rows) = Collector
 					.get("Certificates")
 					.and_then(|Each| Each.as_array())
+
 				{
 					for Each in Rows {
 						if let Some(Line) = JSONL_Line(
 							"pipeline-certificate-collector-row",
+
 							Each.clone(),
 						) {
 							Lines.push(Line);
@@ -3016,6 +3450,7 @@ pub fn Render_JSONL(Report:&Report) -> String {
 				for Each in Outcomes {
 					if let Some(Line) =
 						JSONL_Line("pipeline-certificate-outcome", Each.clone())
+
 					{
 						Lines.push(Line);
 					}
@@ -3037,17 +3472,26 @@ pub fn Render_JSONL(Report:&Report) -> String {
 
 /// Cache reuse counts over the shared verification ledger rows of one report.
 pub fn Cache_Savings(Report:&Report) -> serde_json::Value {
+
 	let (Total, Hits, Repairs, Misses, Skips, Uncached, Passed, Failed, By_Stage) =
 		match &Report.Verification {
 			Some(Each) => (
 				Each.Outcomes_Total,
+
 				Each.Outcomes_Hits,
+
 				Each.Outcomes_Repairs,
+
 				Each.Outcomes_Misses,
+
 				Each.Outcomes_Skips,
+
 				Each.Outcomes_Uncached,
+
 				Each.Outcomes_Passed,
+
 				Each.Outcomes_Failed,
+
 				Each.Outcome_Stages.as_slice(),
 			),
 
@@ -3083,6 +3527,7 @@ pub fn Cache_Savings(Report:&Report) -> serde_json::Value {
 
 /// Per-run cache savings over stage rows whose `Stage` starts with `Prefix`.
 pub fn Run_Savings(Report:&Report, Prefix:&str) -> serde_json::Value {
+
 	let mut Counts = Stage_Cache_Counts::default();
 
 	let mut Hit_Wall = 0u64;
@@ -3095,6 +3540,7 @@ pub fn Run_Savings(Report:&Report, Prefix:&str) -> serde_json::Value {
 		.Stages
 		.iter()
 		.filter(|Each| Each.Stage.starts_with(Prefix))
+
 	{
 		Runs += Row.Runs;
 
@@ -3129,6 +3575,7 @@ pub fn Savings_JSON(
 
 	Prefix:&str,
 ) -> serde_json::Value {
+
 	let mut Out = serde_json::json!({
 		"cache":Cache_Savings(Report),
 		"run":Run_Savings(Report, Prefix),
@@ -3139,10 +3586,12 @@ pub fn Savings_JSON(
 		.Selection
 		.as_ref()
 		.and_then(|Each| Each.Selection.Impact.as_ref())
+
 	{
 		if let Some(Object) = Out.as_object_mut() {
 			Object.insert(
 				String::from("impact"),
+
 				serde_json::to_value(Impact)
 					.unwrap_or(serde_json::Value::Null),
 			);
@@ -3162,6 +3611,7 @@ pub fn Savings_Summary(
 
 	Prefix:&str,
 ) -> String {
+
 	let Cache = Cache_Savings(Report);
 
 	let Run = Run_Savings(Report, Prefix);
@@ -3169,12 +3619,19 @@ pub fn Savings_Summary(
 	let Selection_Text = match Selection_JSON {
 		Some(Savings) => format!(
 			"selection={} validators={}/{} gates={}/{} rows={}/{}",
+
 			Savings["mode"].as_str().unwrap_or("-"),
+
 			Savings["validators"]["selected"].as_u64().unwrap_or(0),
+
 			Savings["validators"]["total"].as_u64().unwrap_or(0),
+
 			Savings["gates"]["selected"].as_u64().unwrap_or(0),
+
 			Savings["gates"]["total"].as_u64().unwrap_or(0),
+
 			Savings["rows"]["selected"].as_u64().unwrap_or(0),
+
 			Savings["rows"]["total"].as_u64().unwrap_or(0),
 		),
 
@@ -3185,17 +3642,27 @@ pub fn Savings_Summary(
 		.Selection
 		.as_ref()
 		.and_then(|Each| Each.Selection.Impact.as_ref())
+
 	{
 		Some(Impact) => format!(
 			" impact_total={} impact_owners={} impact_fact_families={} impact_producers={} impact_artifacts={} impact_stages={} impact_shards={} impact_cross_owner={} impact_cross_shard={}",
+
 			Impact.Total.Value(),
+
 			Impact.Owners.Value(),
+
 			Impact.Fact_Families.Value(),
+
 			Impact.Producers.Value(),
+
 			Impact.Artifacts.Value(),
+
 			Impact.Stages.Value(),
+
 			Impact.Shards.Value(),
+
 			Impact.Cross_Owner.Value(),
+
 			Impact.Cross_Shard.Value(),
 		),
 
@@ -3204,38 +3671,50 @@ pub fn Savings_Summary(
 
 	format!(
 		"{Selection_Text} cache_total={} cache_hits={} cache_misses={} run_stages={} run_hits={} run_misses={} run_uncached={}{Impact_Text}",
+
 		Cache["total"].as_u64().unwrap_or(0),
+
 		Cache["hits"].as_u64().unwrap_or(0),
+
 		Cache["misses"].as_u64().unwrap_or(0),
+
 		Run["runs"].as_u64().unwrap_or(0),
+
 		Run["hits"].as_u64().unwrap_or(0),
+
 		Run["misses"].as_u64().unwrap_or(0),
+
 		Run["uncached"].as_u64().unwrap_or(0),
 	)
 }
 
 /// Store one metrics report in the existing `performance` stage-cache namespace.
 pub fn Write_Report(Root:&std::path::Path, Report:&Report) -> Result<(), String> {
+
 	::PerformanceCore::Store::Write_As(Root, ::PerformanceCore::Contract::Metrics_Report_Name, Report)
 }
 
 /// Read the stored metrics report; miss or stale is `None`.
 pub fn Read_Report(Root:&std::path::Path) -> Result<Option<Report>, String> {
+
 	::PerformanceCore::Store::Read_As(Root, ::PerformanceCore::Contract::Metrics_Report_Name)
 }
 
 /// Store one metrics baseline in the existing `performance` stage-cache namespace.
 pub fn Write_Baseline(Root:&std::path::Path, Report:&Report) -> Result<(), String> {
+
 	::PerformanceCore::Store::Write_As(Root, ::PerformanceCore::Contract::Metrics_Baseline_Name, Report)
 }
 
 /// Read the stored metrics baseline; miss or stale is `None`.
 pub fn Read_Baseline(Root:&std::path::Path) -> Result<Option<Report>, String> {
+
 	::PerformanceCore::Store::Read_As(Root, ::PerformanceCore::Contract::Metrics_Baseline_Name)
 }
 
 /// Check the stored metrics report against the stored baseline when both exist.
 pub fn Check(Root:&std::path::Path) -> Result<(), String> {
+
 	let Some(Report) = Read_Report(Root)? else {
 		return Ok(());
 	};
@@ -3263,9 +3742,13 @@ mod Test {
 
 	fn Record(
 		Stage:&str,
+
 		Owner:&str,
+
 		Cache:Hosted::Stage::Cache_Status,
+
 		Why:Hosted::Stage::Why_Rebuilt,
+
 		Wall:u64,
 	) -> Hosted::Stage::Record {
 		Hosted::Stage::Record {
@@ -3301,23 +3784,37 @@ mod Test {
 			Stages:vec![
 				Record(
 					"Maintain.Gate",
+
 					"Element/Maintain/Configuration/Source/Gate.rs",
+
 					Hosted::Stage::Cache_Status::Hit,
+
 					Hosted::Stage::Why_Rebuilt::Current,
+
 					5,
 				),
+
 				Record(
 					"Maintain.Gate",
+
 					"Element/Maintain/Configuration/Source/Gate.rs",
+
 					Hosted::Stage::Cache_Status::Miss,
+
 					Hosted::Stage::Why_Rebuilt::Input_Changed,
+
 					20,
 				),
+
 				Record(
 					"Maintain.Documentation.Render",
+
 					"Element/Maintain/Configuration/Source/Documentation/Render.rs",
+
 					Hosted::Stage::Cache_Status::Miss,
+
 					Hosted::Stage::Why_Rebuilt::Cold,
+
 					30,
 				),
 			],
@@ -3366,16 +3863,25 @@ mod Test {
 			Stages:vec![
 				Record(
 					"Maintain.Validate",
+
 					"Element/Maintain/Configuration/Source/Validate.rs",
+
 					Hosted::Stage::Cache_Status::Hit,
+
 					Hosted::Stage::Why_Rebuilt::Current,
+
 					1,
 				),
+
 				Record(
 					"Maintain.Validate",
+
 					"Element/Maintain/Configuration/Source/Validate.rs",
+
 					Hosted::Stage::Cache_Status::Miss,
+
 					Hosted::Stage::Why_Rebuilt::Input_Changed,
+
 					2,
 				),
 			],
@@ -3409,9 +3915,13 @@ mod Test {
 		let Report = Build(&Sample {
 			Stages:vec![Record(
 				"Maintain.Package.Copy",
+
 				"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
+
 				Hosted::Stage::Cache_Status::Hit,
+
 				Hosted::Stage::Why_Rebuilt::Current,
+
 				4,
 			)],
 
@@ -3441,26 +3951,44 @@ mod Test {
 	fn Build_Projects_Package_Copy_Stage_Reuse_Why_And_Budgets() {
 		let Row = super::Package::Row {
 			Copy_Hits:1,
+
 			Copy_Misses:1,
+
 			Stage_Hits:1,
+
 			Stage_Misses:1,
+
 			Reused:3,
+
 			Copied:2,
+
 			Removed:1,
+
 			Reused_Bytes:30,
+
 			Copied_Bytes:20,
+
 			Copy_Wall_Millis:5,
+
 			Copy_Wall_Millis_Max:4,
+
 			Stage_Wall_Millis:9,
+
 			Stage_Wall_Millis_Max:7,
+
 			Copy_Changed:1,
+
 			Stage_Changed:1,
+
 			Copy_Why:vec![super::Why_Row {
 				Reason:String::from("cold"),
+
 				Count:1,
 			}],
+
 			Stage_Why:vec![super::Why_Row {
 				Reason:String::from("input-changed"),
+
 				Count:1,
 			}],
 			..Default::default()
@@ -3487,11 +4015,13 @@ mod Test {
 
 		assert_eq!(
 			super::Budget::Value(&Report, "package.copy-wall-millis"),
+
 			Some(5)
 		);
 
 		assert_eq!(
 			super::Budget::Value(&Report, "package.stage-wall-millis"),
+
 			Some(9)
 		);
 
@@ -3503,16 +4033,24 @@ mod Test {
 			Stages:vec![
 				Record(
 					"Maintain.Package.Copy",
+
 					"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
+
 					Hosted::Stage::Cache_Status::Hit,
+
 					Hosted::Stage::Why_Rebuilt::Current,
+
 					3,
 				),
 				Record(
 					"Maintain.Package",
+
 					"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
+
 					Hosted::Stage::Cache_Status::Miss,
+
 					Hosted::Stage::Why_Rebuilt::Cold,
+
 					7,
 				),
 			],
@@ -3538,9 +4076,13 @@ mod Test {
 		let With_Row = Build(&Sample {
 			Stages:vec![Record(
 				"Maintain.Package.Copy",
+
 				"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
+
 				Hosted::Stage::Cache_Status::Miss,
+
 				Hosted::Stage::Why_Rebuilt::Input_Changed,
+
 				11,
 			)],
 			Package:Some(super::Package::Row { Copy_Hits:1, ..Default::default() }),
@@ -3563,16 +4105,24 @@ mod Test {
 
 		assert_eq!(super::Budget::Value(&Empty, "reuse.package-misses"), None);
 	}
+
 	#[test]
 	fn Build_Projects_Package_Prune_Invalidated_And_Budgets() {
 		let Prune = crate::Build::Package::Cache::Prune_Report {
 			Scanned:5,
+
 			Kept:2,
+
 			Pruned:2,
+
 			Corrupt:1,
+
 			Failed:0,
+
 			Objects_Removed:3,
+
 			Reclaimed_Bytes:4096,
+
 			Invalidated:2,
 			..Default::default()
 		};
@@ -3580,9 +4130,13 @@ mod Test {
 		let Report = Build(&Sample {
 			Stages:vec![Record(
 				"Maintain.Package.CachePrune",
+
 				"Element/Maintain/Configuration/Source/Build/Package/Cache.rs",
+
 				Hosted::Stage::Cache_Status::Uncached,
+
 				Hosted::Stage::Why_Rebuilt::Always_Run,
+
 				2,
 			)],
 			Package_Prune:Some(Prune.clone()),
@@ -3613,11 +4167,13 @@ mod Test {
 
 		assert_eq!(
 			super::Budget::Value(&Report, "package.prune-reclaimed-bytes"),
+
 			Some(4096)
 		);
 
 		assert_eq!(
 			super::Budget::Value(&Report, "package.prune-invalidated"),
+
 			Some(2)
 		);
 
@@ -3629,6 +4185,7 @@ mod Test {
 
 		assert_eq!(
 			super::Budget::Value(&Empty, "package.prune-invalidated"),
+
 			None
 		);
 
@@ -3638,13 +4195,18 @@ mod Test {
 
 		assert_eq!(JSON["schema"], "Land.PackageCachePrune/1");
 	}
+
 	#[test]
 	fn Build_Projects_Test_Verification_Outcomes_And_Full_Release_Reporting() {
 		let mut Failed = Record(
 			"Maintain.Test",
+
 			"Element/Maintain/Configuration/Source/Test/Shard.rs",
+
 			Hosted::Stage::Cache_Status::Uncached,
+
 			Hosted::Stage::Why_Rebuilt::Always_Run,
+
 			30,
 		);
 
@@ -3654,31 +4216,51 @@ mod Test {
 			Stages:vec![
 				Record(
 					"Maintain.Test",
+
 					"Element/Maintain/Configuration/Source/Test/Impact.rs",
+
 					Hosted::Stage::Cache_Status::Hit,
+
 					Hosted::Stage::Why_Rebuilt::Current,
+
 					5,
 				),
+
 				Record(
 					"Maintain.Test",
+
 					"Element/Maintain/Configuration/Source/Test/Impact.rs",
+
 					Hosted::Stage::Cache_Status::Miss,
+
 					Hosted::Stage::Why_Rebuilt::Input_Changed,
+
 					20,
 				),
+
 				Failed,
+
 				Record(
 					"Maintain.Validate",
+
 					"Element/Maintain/Configuration/Source/Validate.rs",
+
 					Hosted::Stage::Cache_Status::Hit,
+
 					Hosted::Stage::Why_Rebuilt::Current,
+
 					1,
 				),
+
 				Record(
 					"Maintain.Gate",
+
 					"Element/Maintain/Configuration/Source/Gate.rs",
+
 					Hosted::Stage::Cache_Status::Miss,
+
 					Hosted::Stage::Why_Rebuilt::Cold,
+
 					2,
 				),
 			],
@@ -3766,16 +4348,24 @@ mod Test {
 			Stages:vec![
 				Record(
 					"Maintain.Test",
+
 					"Element/Maintain/Configuration/Source/Test/Impact.rs",
+
 					Hosted::Stage::Cache_Status::Uncached,
+
 					Hosted::Stage::Why_Rebuilt::Always_Run,
+
 					10,
 				),
 				Record(
 					"Maintain.Test",
+
 					"Element/Maintain/Configuration/Source/Test/Shard.rs",
+
 					Hosted::Stage::Cache_Status::Uncached,
+
 					Hosted::Stage::Why_Rebuilt::Always_Run,
+
 					12,
 				),
 			],
@@ -3825,17 +4415,28 @@ mod Test {
 	#[test]
 	fn Build_Projects_Scan_Cache_Metrics_And_Savings_Projection() {
 		let Outcome = |Stage:&str,
+
 		               Cache:Hosted::Stage::Cache_Status,
+
 		               Passed:bool| crate::Validate::Incremental::Outcome_Row {
 			Stage:Stage.to_string(),
+
 			Name:String::from("check"),
+
 			Namespace:String::from("maintain-gate"),
+
 			Generator:String::new(),
+
 			Input_Digest:String::new(),
+
 			Configuration_Digest:String::new(),
+
 			Output_Digest:String::new(),
+
 			Passed,
+
 			Cache,
+
 			Why:Hosted::Stage::Why_Rebuilt::Current,
 		};
 
@@ -3843,16 +4444,25 @@ mod Test {
 			Stages:vec![
 				Record(
 					"Maintain.Gate",
+
 					"Element/Maintain/Configuration/Source/Gate.rs",
+
 					Hosted::Stage::Cache_Status::Hit,
+
 					Hosted::Stage::Why_Rebuilt::Current,
+
 					7,
 				),
+
 				Record(
 					"Maintain.Gate",
+
 					"Element/Maintain/Configuration/Source/Gate.rs",
+
 					Hosted::Stage::Cache_Status::Miss,
+
 					Hosted::Stage::Why_Rebuilt::Input_Changed,
+
 					11,
 				),
 			],
@@ -3866,6 +4476,7 @@ mod Test {
 
 			Outcomes:vec![
 				Outcome("Maintain.Gate", Hosted::Stage::Cache_Status::Hit, true),
+
 				Outcome("Maintain.Gate", Hosted::Stage::Cache_Status::Miss, false),
 			],
 
@@ -3880,11 +4491,13 @@ mod Test {
 
 		assert_eq!(
 			crate::Performance::Metrics::Budget::Value(&Report, "scan.file-misses"),
+
 			Some(3)
 		);
 
 		assert_eq!(
 			crate::Performance::Metrics::Budget::Value(&Report, "scan.parsed-errors"),
+
 			Some(1)
 		);
 
@@ -3953,11 +4566,13 @@ mod Test {
 
 		assert_eq!(
 			crate::Performance::Metrics::Budget::Value(&Report, "fact.index-misses"),
+
 			Some(4)
 		);
 
 		let Override = super::Process_Sample(
 			None,
+
 			Some(Hosted::FactScan::Stats::FactScanStatsRow {
 				Files:9,
 				..Default::default()
@@ -3976,9 +4591,13 @@ mod Test {
 		let Report = Build(&Sample {
 			Stages:vec![Record(
 				"Maintain.Gate",
+
 				"Element/Maintain/Configuration/Source/Gate.rs",
+
 				Hosted::Stage::Cache_Status::Miss,
+
 				Hosted::Stage::Why_Rebuilt::Cold,
+
 				9,
 			)],
 
@@ -3989,14 +4608,23 @@ mod Test {
 
 		for Key in [
 			"by_stage",
+
 			"failed",
+
 			"hits",
+
 			"misses",
+
 			"passed",
+
 			"repairs",
+
 			"reused",
+
 			"skips",
+
 			"total",
+
 			"uncached",
 		] {
 			assert!(Cache.get(Key).is_some(), "cache key {Key}");
@@ -4006,14 +4634,23 @@ mod Test {
 
 		for Key in [
 			"failed",
+
 			"hit_wall_millis",
+
 			"hits",
+
 			"misses",
+
 			"prefix",
+
 			"rebuild_wall_millis",
+
 			"repairs",
+
 			"runs",
+
 			"skips",
+
 			"uncached",
 		] {
 			assert!(Run.get(Key).is_some(), "run key {Key}");
@@ -4025,57 +4662,92 @@ mod Test {
 			assert!(Savings.get(Key).is_some(), "savings key {Key}");
 		}
 	}
+
 	#[test]
 	fn Build_Projects_Documentation_Cache_Reuse_Why_And_Budgets() {
 		let Sample = Sample {
 			Stages:vec![
 				Record(
 					"Maintain.Documentation.Render.Alpha",
+
 					"Element/Maintain/Configuration/Source/Documentation/Render.rs",
+
 					Hosted::Stage::Cache_Status::Hit,
+
 					Hosted::Stage::Why_Rebuilt::Current,
+
 					5,
 				),
+
 				Record(
 					"Maintain.Documentation.Render.Beta",
+
 					"Element/Maintain/Configuration/Source/Documentation/Render.rs",
+
 					Hosted::Stage::Cache_Status::Miss,
+
 					Hosted::Stage::Why_Rebuilt::Input_Changed,
+
 					7,
 				),
+
 				Record(
 					"Maintain.Documentation.Publish.Alpha",
+
 					"Element/Maintain/Configuration/Source/Documentation/Publish/Verify.rs",
+
 					Hosted::Stage::Cache_Status::Hit,
+
 					Hosted::Stage::Why_Rebuilt::Current,
+
 					3,
 				),
+
 				Record(
 					"Maintain.Documentation.Publish.Docs",
+
 					"Element/Maintain/Configuration/Source/Template/Docs/Verify.rs",
+
 					Hosted::Stage::Cache_Status::Uncached,
+
 					Hosted::Stage::Why_Rebuilt::Always_Run,
+
 					2,
 				),
+
 				Record(
 					"Maintain.Documentation.Gc",
+
 					"Element/Maintain/Configuration/Source/Documentation/Render/Gc.rs",
+
 					Hosted::Stage::Cache_Status::Uncached,
+
 					Hosted::Stage::Why_Rebuilt::Always_Run,
+
 					1,
 				),
+
 				Record(
 					"Maintain.Documentation.Gc.Pruned",
+
 					"Element/Maintain/Configuration/Source/Documentation/Render/Gc.rs",
+
 					Hosted::Stage::Cache_Status::Miss,
+
 					Hosted::Stage::Why_Rebuilt::Output_Changed,
+
 					1,
 				),
+
 				Record(
 					"Maintain.Documentation.Publish.Gc.Pruned",
+
 					"Element/Maintain/Configuration/Source/Documentation/Publish/Gc.rs",
+
 					Hosted::Stage::Cache_Status::Miss,
+
 					Hosted::Stage::Why_Rebuilt::Output_Changed,
+
 					1,
 				),
 			],
@@ -4143,24 +4815,30 @@ mod Test {
 		assert_eq!(
 			crate::Performance::Metrics::Budget::Value(
 				&Report,
+
 				"documentation.template-card-misses"
 			),
+
 			Some(1)
 		);
 
 		assert_eq!(
 			crate::Performance::Metrics::Budget::Value(
 				&Report,
+
 				"documentation.manual-page-misses"
 			),
+
 			Some(2)
 		);
 
 		assert_eq!(
 			crate::Performance::Metrics::Budget::Value(
 				&Report,
+
 				"documentation.coverage-matrix-misses"
 			),
+
 			Some(1)
 		);
 
@@ -4177,11 +4855,14 @@ mod Test {
 		assert_eq!(
 			crate::Performance::Metrics::Budget::Value(
 				&Empty,
+
 				"documentation.template-card-misses"
 			),
+
 			None
 		);
 	}
+
 	#[test]
 	fn Pipeline_Report_Projects_Stage_Status_Cache_Why_And_Savings() {
 		use crate::Build::Pipeline::{
@@ -4235,20 +4916,33 @@ mod Test {
 			Stages:vec![
 				Stage_Outcome {
 					Stage:Pipeline_Stage::OrderCheck,
+
 					ID:Pipeline_Stage::OrderCheck.ID().to_string(),
+
 					Status:Pipeline_Status::Resumed,
+
 					Cache:Some(Hosted::Stage::Cache_Status::Hit),
+
 					Why:Some(Hosted::Stage::Why_Rebuilt::Current),
+
 					Changed:false,
+
 					Detail:String::from("checkpoint current"),
 				},
+
 				Stage_Outcome {
 					Stage:Pipeline_Stage::Codegen,
+
 					ID:Pipeline_Stage::Codegen.ID().to_string(),
+
 					Status:Pipeline_Status::Ran,
+
 					Cache:None,
+
 					Why:None,
+
 					Changed:true,
+
 					Detail:String::from("codegen complete"),
 				},
 			],
@@ -4321,6 +5015,7 @@ mod Test {
 				Resumed:true,
 				Failed:false,
 			},
+
 			super::Stage_Outcome_Row {
 				Cache:None,
 				Ran:true,
@@ -4387,16 +5082,24 @@ mod Test {
 			Stages:vec![
 				Record(
 					"Maintain.Gate",
+
 					"Element/Maintain/Configuration/Source/Gate.rs",
+
 					Hosted::Stage::Cache_Status::Hit,
+
 					Hosted::Stage::Why_Rebuilt::Current,
+
 					1,
 				),
 				Record(
 					"Maintain.Gate",
+
 					"Element/Maintain/Configuration/Source/Gate.rs",
+
 					Hosted::Stage::Cache_Status::Miss,
+
 					Hosted::Stage::Why_Rebuilt::Cold,
+
 					1,
 				),
 			],
@@ -4436,25 +5139,40 @@ mod Test {
 	fn Cache_Shard_Rows_Project_Compaction_Gc_And_Migration_Metrics() {
 		let Snapshot = Hosted::Cache::Metrics::Snapshot {
 			Garbage_Removed:3,
+
 			Garbage_Errors:1,
+
 			Migration_Migrated:4,
+
 			Migration_Kept:2,
+
 			Migration_Undecodable:1,
+
 			Migration_Rolled_Back:1,
+
 			Corruption_Isolated:1,
 			..Default::default()
 		};
 
 		let Shard = Hosted::Cache::Metrics::Shard_Snapshot {
 			Label:String::from("fact-cache/base"),
+
 			Compactions:2,
+
 			Compaction_Skipped:1,
+
 			Compaction_Reclaimed_Bytes:4096,
+
 			Garbage_Removed:3,
+
 			Migration_Migrated:4,
+
 			Migration_Kept:2,
+
 			Migration_Undecodable:1,
+
 			Migration_Rolled_Back:1,
+
 			Corruption_Isolated:1,
 			..Default::default()
 		};
@@ -4506,6 +5224,7 @@ mod Test {
 	fn Cache_Layout_Rows_Project_Usage_Metadata_And_JSONL() {
 		let Root = std::env::temp_dir().join(format!(
 			"land-performance-cache-layout-{}",
+
 			std::process::id()
 		));
 
@@ -4518,6 +5237,7 @@ mod Test {
 
 		let Stage = Hosted::Cache::Layout::Directory(
 			&Root,
+
 			Hosted::Cache::Layout::Kind::Stage,
 		);
 
@@ -4525,7 +5245,9 @@ mod Test {
 
 		assert!(Hosted::Cache::Metadata::Record(
 			&Stage,
+
 			"stage-cache",
+
 			&Hosted::Cache::Metadata::Last {
 				Evicted:2,
 				Corrupt_Removed:1,
@@ -4552,6 +5274,7 @@ mod Test {
 
 		assert_eq!(
 			Stage_Row.Limits_Prefix.as_deref(),
+
 			Some("LAND_STAGE_CACHE")
 		);
 
@@ -4587,6 +5310,7 @@ mod Test {
 fn Cache_Layout_Rows_Reflect_Shared_Collect_Gc() {
 	let Root = std::env::temp_dir().join(format!(
 		"land-performance-cache-collect-{}",
+
 		std::process::id()
 	));
 
@@ -4598,6 +5322,7 @@ fn Cache_Layout_Rows_Reflect_Shared_Collect_Gc() {
 
 	let Stage = Hosted::Cache::Layout::Directory(
 		&Root,
+
 		Hosted::Cache::Layout::Kind::Stage,
 	);
 
@@ -4614,21 +5339,28 @@ fn Cache_Layout_Rows_Reflect_Shared_Collect_Gc() {
 
 	let Manager = Hosted::Cache::Manager::Manager::New(
 		&Stage,
+
 		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(Limits),
 	);
 
 	let First = Hosted::Cache::Key::Key::Of(
 		"layout-test",
+
 		"first",
+
 		"producer",
+
 		"source",
 	)
 	.expect("first");
 
 	let Second = Hosted::Cache::Key::Key::Of(
 		"layout-test",
+
 		"second",
+
 		"producer",
+
 		"source",
 	)
 	.expect("second");
@@ -4690,6 +5422,7 @@ fn Cache_Layout_Rows_Reflect_Shared_Collect_Gc() {
 
 	assert_eq!(
 		Stage_Row.Limits_Prefix.as_deref(),
+
 		Some("LAND_STAGE_CACHE")
 	);
 
@@ -4707,6 +5440,7 @@ fn Cache_Layout_Rows_Reflect_Shared_Collect_Gc() {
 fn Cache_Layout_Rows_Pin_Owner_Specific_Gc_Exceptions() {
 	let Root = std::env::temp_dir().join(format!(
 		"land-performance-cache-exceptions-{}",
+
 		std::process::id()
 	));
 
@@ -4718,8 +5452,10 @@ fn Cache_Layout_Rows_Pin_Owner_Specific_Gc_Exceptions() {
 
 	for (Kind, Name) in [
 		(Hosted::Cache::Layout::Kind::Scan, "scan-entry"),
+
 		(
 			Hosted::Cache::Layout::Kind::Rest_Test_Compile,
+
 			"rest-test-entry",
 		),
 	] {
@@ -4727,13 +5463,17 @@ fn Cache_Layout_Rows_Pin_Owner_Specific_Gc_Exceptions() {
 
 		let Manager = Hosted::Cache::Manager::Manager::New(
 			&Directory,
+
 			Hosted::Cache::Policy::CachePolicyRow::Persistent(),
 		);
 
 		let Key = Hosted::Cache::Key::Key::Of(
 			"exception-test",
+
 			Name,
+
 			"producer",
+
 			"source",
 		)
 		.expect("key");
@@ -4745,6 +5485,7 @@ fn Cache_Layout_Rows_Pin_Owner_Specific_Gc_Exceptions() {
 
 	let Fact = Hosted::Cache::Layout::Directory(
 		&Root,
+
 		Hosted::Cache::Layout::Kind::Fact,
 	);
 
@@ -4924,6 +5665,7 @@ fn Cache_Layout_Rows_Pin_Owner_Specific_Gc_Exceptions() {
 		super::Clear_Release_Prune(&mut Trace);
 
 		assert!(Trace.Verification_Prune.is_some());
+
 		assert!(Trace.Package_Prune.is_some());
 	}
 
@@ -4979,9 +5721,13 @@ fn Cache_Layout_Rows_Pin_Owner_Specific_Gc_Exceptions() {
 
 		assert!(Lines.lines().any(|Each| {
 			Each.contains("\"kind\":\"cache\"")
+
 				&& Each.contains("\"Expired\":2")
+
 				&& Each.contains("\"Leased_Refused\":4")
+
 				&& Each.contains("\"Locked_Refused\":5")
+
 				&& Each.contains("\"Corrupt_Removed\":3")
 		}));
 

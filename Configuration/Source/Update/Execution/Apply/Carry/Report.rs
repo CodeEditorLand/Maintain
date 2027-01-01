@@ -2,6 +2,7 @@
 
 /// Print what the run did, and what it could not.
 pub(crate) fn Fn(Out:&Outcome::RunOutcomeRowType) {
+
 	let Failed = match &Out.Failed {
 		Some(Label) => Label.as_str(),
 
@@ -10,9 +11,13 @@ pub(crate) fn Fn(Out:&Outcome::RunOutcomeRowType) {
 
 	println!(
 		"ran {}\twritten {}\tskipped {}\tfailed {}",
+
 		Out.Ran.len(),
+
 		Out.Written.len(),
+
 		Out.Skipped.len(),
+
 		Failed
 	);
 

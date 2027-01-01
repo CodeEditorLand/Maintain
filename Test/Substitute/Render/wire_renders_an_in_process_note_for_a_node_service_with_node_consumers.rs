@@ -4,6 +4,7 @@
 /// node service with node consumers.
 #[test]
 fn Wire_Renders_An_In_Process_Note_For_A_Node_Service_With_Node_Consumers() {
+
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-substitute-inprocess", "tree");
 
@@ -46,6 +47,7 @@ fn Wire_Renders_An_In_Process_Note_For_A_Node_Service_With_Node_Consumers() {
 
 	Store::Projection::Consumer::Write(
 		&Knowledge,
+
 		&vec![
 			Store::Projection::Consumer::Type {
 				Service:String::from(Key),
@@ -56,6 +58,7 @@ fn Wire_Renders_An_In_Process_Note_For_A_Node_Service_With_Node_Consumers() {
 
 				Context:String::from("node"),
 			},
+
 			Store::Projection::Consumer::Type {
 				Service:String::from(Key),
 

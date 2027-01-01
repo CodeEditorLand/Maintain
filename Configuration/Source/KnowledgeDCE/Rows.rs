@@ -34,10 +34,12 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::{Map, Number, Value};
 
 /// The store path below `Root`.
 pub fn Store_Path(Root:&Path) -> PathBuf {
+
 	Root.join(Common::Profile::Layout::Build::StoreFile::Const)
 }
 
@@ -46,18 +48,22 @@ fn Column(
 
 	Value:Store::Derived::Value::DerivedValueEnum,
 ) -> Store::Derived::Column::DerivedColumn {
+
 	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
 fn Text_Column(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+
 	Column(Name, Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()))
 }
 
 fn Escape(Segment:&str) -> String {
+
 	Segment.replace('~', "~0").replace('/', "~1")
 }
 
 fn Unescape(Segment:&str) -> String {
+
 	Segment.replace("~1", "/").replace("~0", "~")
 }
 
@@ -76,6 +82,7 @@ fn Flatten(
 
 	Out:&mut Vec<Store::Derived::Row::DerivedRowType>,
 ) {
+
 	let Row = |Values:Vec<Store::Derived::Column::DerivedColumn>| {
 		Store::Derived::Row::DerivedRowType::From_Slots(
 			Kind,
@@ -104,11 +111,17 @@ fn Flatten(
 			for (Key, Child) in Map_Value {
 				Flatten(
 					Kind,
+
 					Provenance,
+
 					Source_Digest,
+
 					Section,
+
 					&format!("{Path}/{}", Escape(Key)),
+
 					Child,
+
 					Out,
 				);
 			}
@@ -124,11 +137,17 @@ fn Flatten(
 			for (Index, Child) in Items.iter().enumerate() {
 				Flatten(
 					Kind,
+
 					Provenance,
+
 					Source_Digest,
+
 					Section,
+
 					&format!("{Path}/{Index:08}"),
+
 					Child,
+
 					Out,
 				);
 			}
@@ -164,6 +183,7 @@ fn Flatten(
 
 					Values.push(Column(
 						"Number",
+
 						Store::Derived::Value::DerivedValueEnum::Unsigned(Unsigned),
 					));
 				},
@@ -197,6 +217,7 @@ fn Rows_Of(
 
 	Root_Value:&Value,
 ) -> Vec<Store::Derived::Row::DerivedRowType> {
+
 	let mut Out:Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	Flatten(Kind, Provenance, Source_Digest, "Root", "$", Root_Value, &mut Out);
@@ -210,10 +231,14 @@ pub fn Plan_Rows(
 
 	Plan_Digest:&str,
 ) -> Vec<Store::Derived::Row::DerivedRowType> {
+
 	Rows_Of(
 		Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEPlan,
+
 		"Maintain.KnowledgeDCE@knowledge-dce/5",
+
 		Plan_Digest,
+
 		Plan,
 	)
 }
@@ -224,15 +249,20 @@ pub fn State_Rows(
 
 	Plan_Digest:&str,
 ) -> Vec<Store::Derived::Row::DerivedRowType> {
+
 	Rows_Of(
 		Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEState,
+
 		"Maintain.KnowledgeDCE@knowledge-dce/5",
+
 		Plan_Digest,
+
 		State,
 	)
 }
 
 fn Value_Of(Row:&Store::Derived::Row::DerivedRowType) -> Option<Value> {
+
 	let Kind = match Row.Column("Kind") {
 		Some(Store::Derived::Value::DerivedValueEnum::Text(Kind)) => Kind.as_str(),
 
@@ -297,6 +327,7 @@ fn Value_Of(Row:&Store::Derived::Row::DerivedRowType) -> Option<Value> {
 
 /// Rebuild one typed `serde_json::Value` from flattened rows.
 pub fn Value_From_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> Option<Value> {
+
 	enum Node {
 		Object(BBTreeMap<String, String>),
 
@@ -378,6 +409,7 @@ pub fn Value_From_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> Option<Va
 				for (Segment, Child_Path) in Children_Of(Path) {
 					Map_Value.insert(
 						Unescape(&Segment),
+
 						Build(&Child_Path, Nodes, Children)?,
 					);
 				}
@@ -397,6 +429,7 @@ pub fn Read_Kind(
 
 	Kind:Store::Derived::Kind::DerivedKindEnum,
 ) -> Result<Option<Vec<Store::Derived::Row::DerivedRowType>>, String> {
+
 	match Open_Snapshot(Root)? {
 		Some(Snapshot) => Read_Kind_From(&Snapshot, Kind),
 
@@ -409,6 +442,7 @@ pub fn Read_Kind(
 pub fn Open_Snapshot(
 	Root:&Path,
 ) -> Result<Option<Store::Derived::Read::Snapshot::ReadSnapshotType>, String> {
+
 	let Store_Path = Store_Path(Root);
 
 	if !Store_Path.is_file() {
@@ -424,6 +458,7 @@ pub fn Read_Kind_From(
 
 	Kind:Store::Derived::Kind::DerivedKindEnum,
 ) -> Result<Option<Vec<Store::Derived::Row::DerivedRowType>>, String> {
+
 	let Rows = Snapshot.Read(Kind)?;
 
 	if Rows.is_empty() {
@@ -437,6 +472,7 @@ pub fn Read_Kind_From(
 pub fn Read_Plan_Rows(
 	Root:&Path,
 ) -> Result<Option<Vec<Store::Derived::Row::DerivedRowType>>, String> {
+
 	Read_Kind(Root, Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEPlan)
 }
 
@@ -444,11 +480,13 @@ pub fn Read_Plan_Rows(
 pub fn Read_State_Rows(
 	Root:&Path,
 ) -> Result<Option<Vec<Store::Derived::Row::DerivedRowType>>, String> {
+
 	Read_Kind(Root, Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEState)
 }
 
 /// Read and rebuild the stored DCE plan; `None` when absent.
 pub fn Read_Plan(Root:&Path) -> Result<Option<Value>, String> {
+
 	match Read_Plan_Rows(Root)? {
 		Some(Rows) => Ok(Value_From_Rows(&Rows)),
 
@@ -458,6 +496,7 @@ pub fn Read_Plan(Root:&Path) -> Result<Option<Value>, String> {
 
 /// Read and rebuild the stored DCE state; `None` when absent.
 pub fn Read_State(Root:&Path) -> Result<Option<Value>, String> {
+
 	match Read_State_Rows(Root)? {
 		Some(Rows) => Ok(Value_From_Rows(&Rows)),
 
@@ -475,6 +514,7 @@ pub fn Publish_To(
 
 	Plan_Digest:&str,
 ) -> Result<usize, String> {
+
 	let mut Rows = Plan_Rows(Plan, Plan_Digest);
 
 	Rows.extend(State_Rows(State, Plan_Digest));
@@ -483,6 +523,7 @@ pub fn Publish_To(
 		std::fs::create_dir_all(Parent).map_err(|Why| {
 			format!(
 				"create derived store directory {}: {Why}",
+
 				Parent.display()
 			)
 		})?;
@@ -501,6 +542,7 @@ pub fn Publish_Derived(
 
 	Plan_Digest:&str,
 ) -> Result<usize, String> {
+
 	let Rows = Publish_To(&Store_Path(Root), Plan, State, Plan_Digest)?;
 
 	let _ = Hosted::Scan::Cache::Collect_After_Write(Root);
@@ -510,8 +552,10 @@ pub fn Publish_Derived(
 
 /// Derive read-only and publish the plan/state rows to `Target/Knowledge.redb`.
 pub fn Publish(Root:&Path) -> Result<usize, String> {
+
 	let Outcome = super::Run::Fn(
 		Root,
+
 		&super::Run::Options { Write:false, Services:true },
 	)?;
 

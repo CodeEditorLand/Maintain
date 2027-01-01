@@ -20,6 +20,7 @@
 
 /// Render one directory fence projection.
 pub fn Fn(Target:&super::Target::Struct) -> String {
+
 	let Names = Names();
 
 	let Header = format!("# {}\n\n## Contract\n\n- `Const`: names projected from `Runtime::Walk::Skip`; do not edit.\n\n## Limits\n\n- Thin projection of the shared fence; no per-owner names.", Target.Header);
@@ -57,23 +58,29 @@ pub fn Fn(Target:&super::Target::Struct) -> String {
 /// The canonical pre-render material over the target fields and shared fence
 /// names.
 pub fn Material(Target:&super::Target::Struct) -> String {
+
 	let Names = Names();
 
 	::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
 		Target.Path,
+
 		Target.Header,
+
 		Target.Visibility,
+
 		match Target.Wrapper {
 			true => "wrapper",
 
 			false => "plain",
 		},
+
 		&Names.join("\u{1f}"),
 	])
 }
 
 /// The sorted, deduplicated shared directory fence names.
 fn Names() -> Vec<&'static str> {
+
 	let mut Names:Vec<&str> = Vec::new();
 
 	for Name in ::Runtime::Walk::Skip::Build::Const
@@ -81,6 +88,7 @@ fn Names() -> Vec<&'static str> {
 		.chain(::Runtime::Walk::Skip::Dependency::Const.iter())
 		.chain(::Runtime::Walk::Skip::Generated::Const.iter())
 		.chain(::Runtime::Walk::Skip::Cache::Const.iter())
+
 	{
 		Names.push(*Name);
 	}

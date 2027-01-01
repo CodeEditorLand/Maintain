@@ -2,6 +2,7 @@
 
 /// Write an Export holding receipts for these operation identities.
 pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
+
 	let Attempt = crate::Support::WriteArtifact::Fn(Root);
 
 	for Each in Identities {

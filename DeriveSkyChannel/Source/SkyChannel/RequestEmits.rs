@@ -22,6 +22,7 @@ pub fn Fn(
 
 	Events:&[Event::ProjectEventRow],
 ) -> Result<Vec<Emit::ProjectEmit>, String> {
+
 	if crate::SkyChannel::Extract::Emit::Legacy::Fn(Text) {
 		return Ok(Vec::new());
 	}
@@ -47,4 +48,5 @@ pub fn Fn(
 use crate::SkyChannel::Project::Emit;
 
 use ::DeriveChannel::Channel::Project::Event;
+
 use super::RequestCollector::Struct::SkyChannelRequestCollector as RequestCollector;

@@ -18,12 +18,14 @@
 pub fn Fn(
 	Environment: &BBTreeMap<String, String>,
 ) -> BBTreeMap<String, String> {
+
 	Environment
 		.iter()
 		.filter(|(Key, _)| {
 			::RunWorkbench::Names::Const
 				.iter()
 				.any(|Name| Key.starts_with(*Name))
+
 				|| [
 					"NODE_",
 					"HOT_",

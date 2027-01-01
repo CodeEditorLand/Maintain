@@ -11,6 +11,7 @@
 //!   shared contract.
 
 impl Parse for ExtractTable {
+
 	fn parse(Input:ParseStream<'_>) -> syn::Result<Self> {
 		let mut Pair:Vec<(String, String)> = Vec::new();
 
@@ -21,6 +22,7 @@ impl Parse for ExtractTable {
 
 			Pair.push((
 				Variant.to_string(),
+
 				{
 					let Eliminated:syn::LitStr = Input.parse()?;
 

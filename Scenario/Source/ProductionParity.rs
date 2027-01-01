@@ -50,6 +50,7 @@ pub const GIT_EXTENSION_ID: &str = "vscode.git";
 /// Options for one plan report.
 #[derive(Clone, Debug)]
 pub struct Options {
+
 	/// Packaged app directory to inspect.
 	pub Package_Directory: PathBuf,
 
@@ -71,6 +72,7 @@ pub struct Options {
 
 /// Reads one JSON file, returning `None` when absent or malformed.
 fn Read_JSON(Path: &Path) -> Option<Value> {
+
 	let Handle = std::fs::File::open(Path).ok()?;
 
 	serde_json::from_reader::<_, Value>(std::io::BufReader::new(Handle)).ok()
@@ -78,6 +80,7 @@ fn Read_JSON(Path: &Path) -> Option<Value> {
 
 /// Reads one optional JSON field, preferring the first present spelling.
 fn Pick<'A>(Document: &'A Value, Keys: &[&str]) -> Option<&'A Value> {
+
 	for Key in Keys {
 		if let Some(Value) = Document.get(*Key) {
 			if !Value.is_null() {
@@ -91,6 +94,7 @@ fn Pick<'A>(Document: &'A Value, Keys: &[&str]) -> Option<&'A Value> {
 
 /// Formats one epoch-millisecond stamp as UTC RFC 3339 milliseconds.
 fn Iso_Millis(Milliseconds: u128) -> String {
+
 	chrono::DateTime::<chrono::Utc>::from_timestamp_millis(
 		Milliseconds.min(i64::MAX as u128) as i64,
 	)
@@ -100,11 +104,13 @@ fn Iso_Millis(Milliseconds: u128) -> String {
 
 /// Formats a generated timestamp for a run directory name.
 pub fn Timestamp_For_File(Generated_At: &str) -> String {
+
 	Generated_At.replace([':', '.'], "-")
 }
 
 /// Reads the packaged-app evidence of one directory.
 pub fn Inspect_Package(Package_Directory: &Path) -> Value {
+
 	let Resolved = std::path::absolute(Package_Directory)
 		.unwrap_or_else(|_| Package_Directory.to_path_buf());
 
@@ -159,12 +165,14 @@ pub fn Inspect_Package(Package_Directory: &Path) -> Value {
 			.join("extensions")
 			.join("git")
 			.join("package.json"),
+
 		App_Directory
 			.join("Static")
 			.join("Application")
 			.join("extensions")
 			.join("git")
 			.join("package.json"),
+
 		App_Directory
 			.join("Resources")
 			.join("extensions")
@@ -234,6 +242,7 @@ pub fn Inspect_Package(Package_Directory: &Path) -> Value {
 
 /// Reads the extension-directory evidence of one directory.
 pub fn Read_Extension_Directory(Extensions_Directory: &Path) -> Value {
+
 	let Directory = Extensions_Directory.display().to_string();
 
 	let Exists = Extensions_Directory.exists();
@@ -248,6 +257,7 @@ pub fn Read_Extension_Directory(Extensions_Directory: &Path) -> Value {
 		if let Ok(Entries) = std::fs::read_dir(Extensions_Directory) {
 			for Entry in Entries.flatten() {
 				if !Entry.file_type().map(|Kind| Kind.is_dir()).unwrap_or(false)
+
 				{
 					continue;
 				}
@@ -262,6 +272,7 @@ pub fn Read_Extension_Directory(Extensions_Directory: &Path) -> Value {
 
 				if Lower_Name == Prefix
 					|| Lower_Name.starts_with(&format!("{Prefix}-"))
+
 				{
 					let Package_Path = Entry.path().join("package.json");
 
@@ -331,7 +342,9 @@ pub fn Read_Extension_Directory(Extensions_Directory: &Path) -> Value {
 					if Valid_Manifest {
 						Valid.push((
 							Entry.path().display().to_string(),
+
 							Name.clone(),
+
 							Version_Text,
 						));
 					}
@@ -365,6 +378,7 @@ pub fn Read_Extension_Directory(Extensions_Directory: &Path) -> Value {
 
 /// Compares two dotted version strings numerically.
 fn Version_Order(Left: &str, Right: &str) -> std::cmp::Ordering {
+
 	let Parts = |Text: &str| -> Vec<u32> {
 		Text.split(|Character| {
 			Character == '.' || Character == '-' || Character == '+'
@@ -400,31 +414,40 @@ fn Version_Order(Left: &str, Right: &str) -> std::cmp::Ordering {
 
 /// The limitations list recorded in every plan report.
 pub fn Limitations() -> Vec<String> {
+
 	vec![
 		String::from(
 			"Requires a secondary monitor for the canonical no-focus launcher; the launcher refuses to activate/focus the app on the primary display.",
 		),
+
 		String::from(
 			"Launch mode opens the real packaged app against the real default user-data profile (%APPDATA%/%LOCALAPPDATA% fiddee.editor.binary); it appends exthost.log and may update recent-workspace/window state. Extension mode snapshot copies ~/.fiddee/extensions into the run directory and passes Lodge=<snapshot> so the real user extension directory is not modified.",
 		),
+
 		String::from(
 			"CDP attachment uses the debug build's CdpPort env (an automation-only port); it does not set Smoke=1, USER_DATA_PATH, LAND_TAURI_DISABLE_LODGE or DebugREPL.",
 		),
+
 		String::from(
 			"Attach mode is diagnostic: it cannot guarantee the exthost.log tail belongs to the inspected process and does not supply the fresh workspace expected-file assertions unless --workspace/--expected-changed-file are given.",
 		),
+
 		String::from(
 			"Prettier verification in the conformance scenarios covers activation, canonical status-bar identity (id suffix, text, aria, codicon, exactly once) and format-once; the parity plan itself launches nothing.",
 		),
+
 		String::from(
 			"Global [id] uniqueness is gated on the final .monaco-workbench snapshot plus statusbar/part observer records; the observer starts after CDP attach and cannot see duplicates that existed and vanished before attach.",
 		),
+
 		String::from(
 			"Statusbar duplicate aria-label/title/text and Prettier contract are hard gates in conformance-statusbar-prettier through the typed Conformance invariants; the parity plan records raw evidence only.",
 		),
+
 		String::from(
 			"Package binding (executable SHA-256, declared BUILD.json hash, process id and effective extension root) is evaluated by ProductionParity::Binding and the package-binding invariant; plan and attach-only reports carry launchExecuted=false and cannot satisfy requireLaunch, while conformance-package-binding supplies launch evidence through Adapter::Packaged::Launch.",
 		),
+
 		String::from(
 			"No product build or source change is performed by this lane.",
 		),
@@ -439,6 +462,7 @@ pub fn Validation_JSON(
 
 	Extension_Mode: &str,
 ) -> Value {
+
 	let mut Checks = serde_json::Map::new();
 
 	for (Name, Pass) in &Gate.Checks {
@@ -477,6 +501,7 @@ pub fn Validation_JSON(
 
 		Checks.insert(
 			Name.clone(),
+
 			serde_json::json!({
 				"detail": Detail,
 				"pass": Pass,
@@ -500,6 +525,7 @@ pub fn Build_Plan(
 
 	Log_Environment: &super::Log::Locate::Environment,
 ) -> Result<Value, String> {
+
 	let Generated_At = Options.Generated_At.clone();
 
 	let Run_Directory = Options
@@ -522,7 +548,9 @@ pub fn Build_Plan(
 
 	let Launch_Environment = Environment::Build(
 		&Workspace_Text,
+
 		if Snapshot { Some(Extension_Text.as_str()) } else { None },
+
 		&Options.Extension_Mode,
 	)?;
 
@@ -536,7 +564,9 @@ pub fn Build_Plan(
 
 	let Binding_Gate = Binding::Evaluate(
 		&Package_Info,
+
 		&Extension_Evidence,
+
 		&Binding::Request {
 			Expected_SHA256: None,
 
@@ -624,6 +654,7 @@ mod Tests {
 
 		assert_eq!(
 			Value.get("value").and_then(serde_json::Value::as_u64),
+
 			Some(7)
 		);
 
@@ -647,6 +678,7 @@ mod Tests {
 
 /// Validates one Options row: Extension_Mode is required.
 pub fn Validate_Options(Body: &Options) -> Result<(), String> {
+
 	if Body.Extension_Mode.trim().is_empty() {
 		return Err(String::from(
 			"ScenarioOptions: Extension_Mode is required",
@@ -659,26 +691,38 @@ pub fn Validate_Options(Body: &Options) -> Result<(), String> {
 // Canonical ScenarioOptions Container kind (`Body = Options`).
 Carrier::Define_Container_Kind!(
 	OptionsKind,
+
 	"ScenarioOptions",
+
 	Options,
+
 	Columns = [
 		"Package_Directory",
+
 		"Extension_Source",
+
 		"Extension_Mode",
+
 		"Runs_Directory",
+
 		"Generated_At",
+
 		"Log_Options"
 	],
+
 	Validate = Validate_Options
 );
+
 /// Canonical Container row for one Options.
 pub type OptionsContainer = Carrier::Row<OptionsKind>;
 
 impl Options {
+
 	/// Wraps this Options row as one canonical Container row.
 	pub fn As_Container(&self) -> OptionsContainer {
 		OptionsContainer::From_Body(
 			format!("ScenarioOptions:{}", self.Extension_Mode),
+
 			self.clone(),
 		)
 	}
@@ -687,4 +731,5 @@ impl Options {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::Value;

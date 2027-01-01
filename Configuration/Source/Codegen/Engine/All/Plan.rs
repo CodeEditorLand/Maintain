@@ -42,6 +42,7 @@
 
 /// One declared codegen verb, normalized from the generation registry.
 struct Declaration {
+
 	Name:&'static str,
 
 	Operation:Verb::Enum,
@@ -57,6 +58,7 @@ struct Declaration {
 
 /// Partition `Operations::Const` into dependency-safe waves.
 pub fn Waves() -> Vec<Vec<(&'static str, Verb::Enum)>> {
+
 	let Declared = Declarations();
 
 	let mut Levels:Vec<usize> = vec![0; Declared.len()];
@@ -96,7 +98,9 @@ pub fn Run<Out, Work>(
 ) -> ErrorResultType<Vec<(&'static str, Out)>>
 where
 	Out: Send,
+
 	Work: Fn(&'static str, Verb::Enum) -> ErrorResultType<Out> + Sync, {
+
 	let mut Results:Vec<(&'static str, Out)> = Vec::new();
 
 	for Wave in Waves {
@@ -112,6 +116,7 @@ where
 }
 
 fn Declarations() -> Vec<Declaration> {
+
 	let Generators = ::GeneratorRegistry::Generators();
 
 	let mut Out:Vec<Declaration> = Vec::new();
@@ -123,6 +128,7 @@ fn Declarations() -> Vec<Declaration> {
 			Some(Row) => {
 				(
 					Row.Inputs.iter().map(|Each| Clean_Input(*Each)).collect(),
+
 					Row.Outputs
 						.iter()
 						.map(|Each| Clean_Output(*Each))
@@ -162,8 +168,11 @@ fn Declarations() -> Vec<Declaration> {
 }
 
 fn Conflicts(Left:&Declaration, Right:&Declaration) -> bool {
+
 	if Left.Outputs.iter().any(|Each| Each.starts_with("Substrate/"))
+
 		|| Right.Outputs.iter().any(|Each| Each.starts_with("Substrate/"))
+
 	{
 		return true;
 	}
@@ -188,7 +197,9 @@ fn Conflicts(Left:&Declaration, Right:&Declaration) -> bool {
 		for Right_Output in &Right.Outputs {
 			if Left_Output == Right_Output
 				|| Left_Output.starts_with(format!("{Right_Output}/").as_str())
+
 				|| Right_Output.starts_with(format!("{Left_Output}/").as_str())
+
 			{
 				return true;
 			}
@@ -196,10 +207,12 @@ fn Conflicts(Left:&Declaration, Right:&Declaration) -> bool {
 	}
 
 	(Left.Redb_Write && (Right.Redb_Write || Right.Redb_Read))
+
 		|| (Right.Redb_Write && Left.Redb_Read)
 }
 
 fn Selector_Matches(Output:&str, Input:&str) -> bool {
+
 	let Output = Output.trim();
 
 	let Input = Input.trim();
@@ -237,10 +250,12 @@ fn Selector_Matches(Output:&str, Input:&str) -> bool {
 	}
 
 	crate::Ownership::Collect::Input_Matches(Input, Output)
+
 		|| crate::Ownership::Collect::Input_Matches(Output, Input)
 }
 
 fn Clean_Input(Raw:&str) -> String {
+
 	let mut Text = Raw.trim();
 
 	if Text.ends_with(')') {
@@ -253,6 +268,7 @@ fn Clean_Input(Raw:&str) -> String {
 }
 
 fn Clean_Output(Raw:&str) -> String {
+
 	let Trimmed = Raw.trim();
 
 	if Trimmed.starts_with("Target/Knowledge.redb#") {
@@ -301,6 +317,7 @@ mod Test {
 
 					assert!(
 						!Conflicts(Left, Right),
+
 						"{Name} and {Other} conflict inside one wave"
 					);
 				}
@@ -363,6 +380,7 @@ mod Test {
 
 		assert!(
 			Message.contains(Earlier),
+
 			"the earlier wave member is reported: {Message}"
 		);
 	}

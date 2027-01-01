@@ -59,14 +59,18 @@ pub fn Fn(
 
 	JSONL:bool,
 ) -> ErrorResultType<()> {
+
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	if DryRun {
 		for Stage in super::Stage::RegenerateStageEnum::All() {
 			println!(
 				"regenerate: [{}/{}] {}",
+
 				Stage.Order(),
+
 				super::Stage::RegenerateStageEnum::All().len(),
+
 				Stage.Label()
 			);
 
@@ -87,11 +91,13 @@ pub fn Fn(
 	let Report = match Force {
 		true => crate::Build::Pipeline::Run_Full(
 			&Root,
+
 			crate::Build::Pipeline::Selection::Regenerate,
 		),
 
 		false => crate::Build::Pipeline::Run(
 			&Root,
+
 			crate::Build::Pipeline::Selection::Regenerate,
 		),
 	}
@@ -106,6 +112,7 @@ pub fn Fn(
 
 		None => match crate::Validate::Impact::Query_Request(
 			&Root,
+
 			&crate::Validate::Select::Request::default(),
 		) {
 			Ok(Query) => (Some(Query.Closure()), None),
@@ -141,6 +148,7 @@ pub fn Fn(
 
 			Object.insert(
 				String::from("verification_prune"),
+
 				Prune
 					.as_ref()
 					.map(|Each| Each.To_JSON())
@@ -149,21 +157,25 @@ pub fn Fn(
 
 			Object.insert(
 				String::from("outcomes"),
+
 				crate::Validate::Incremental::Outcomes_JSON(&Root),
 			);
 
 			Object.insert(
 				String::from("shard_provenance"),
+
 				crate::Provenance::Shard::Report_JSON(&Root),
 			);
 
 			Object.insert(
 				String::from("certificate_outcomes"),
+
 				crate::Validate::Certificate::Outcomes_JSON(&Root),
 			);
 
 			Object.insert(
 				String::from("savings"),
+
 				serde_json::json!({
 					"cache": crate::Validate::Incremental::Cache_Savings(&Root),
 					"impact": Savings_Impact,
@@ -183,7 +195,8 @@ pub fn Fn(
 		print!("{}", crate::Validate::Incremental::Outcomes_JSONL(&Root));
 
 		if let Ok(Line) =
-			serde_json::to_string(&serde_json::json!({"kind":"impact","impact":Impact}))
+			serde_json::to_string(&serde_json::json!({"impact":Impact,"kind":"impact"}))
+
 		{
 			println!("{Line}");
 		}
@@ -191,6 +204,7 @@ pub fn Fn(
 		if let Some(Prune) = &Prune {
 			println!(
 				"{}",
+
 				serde_json::json!({"kind":"verification-prune","verification_prune":Prune.To_JSON()})
 			);
 		}
@@ -199,10 +213,14 @@ pub fn Fn(
 
 		println!(
 			"SAVINGS {}",
+
 			crate::Validate::Incremental::Savings_Summary(
 				&Root,
+
 				None,
+
 				&Hosted::Stage::Read(),
+
 				"Maintain.Regenerate",
 			)
 		);

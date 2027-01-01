@@ -12,6 +12,7 @@
 /// One source table or fact the ledger reads.
 #[derive(Clone, Serialize)]
 pub struct DocumentSourceRow {
+
 	/// Stable source identifier.
 	pub ID:String,
 
@@ -31,6 +32,7 @@ pub struct DocumentSourceRow {
 
 /// Validates one DocumentSourceRow row: ID is required.
 pub fn Validate_DocumentSourceRow(Body:&DocumentSourceRow) -> Result<(), String> {
+
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("ImplementationDocumentSourceRow: ID is required"));
 	}
@@ -41,15 +43,21 @@ pub fn Validate_DocumentSourceRow(Body:&DocumentSourceRow) -> Result<(), String>
 // Canonical ImplementationDocumentSourceRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DocumentSourceRowKind,
+
 	"ImplementationDocumentSourceRow",
+
 	DocumentSourceRow,
+
 	Columns = ["ID", "Kind", "Path", "Rows", "Role"],
+
 	Validate = Validate_DocumentSourceRow
 );
+
 /// Canonical Container row for one DocumentSourceRow.
 pub type DocumentSourceRowContainer = Carrier::Row<DocumentSourceRowKind>;
 
 impl DocumentSourceRow {
+
 	/// Wraps this DocumentSourceRow row as one canonical Container row.
 	pub fn As_Container(&self) -> DocumentSourceRowContainer {
 		DocumentSourceRowContainer::From_Body(format!("ImplementationDocumentSourceRow:{}", self.ID), self.clone())

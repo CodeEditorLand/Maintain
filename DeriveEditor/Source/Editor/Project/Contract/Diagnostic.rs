@@ -12,6 +12,7 @@
 /// What the producer managed to do with one module.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct ContractDiagnostic {
+
 	/// How many symbols the producer saw (fields, operations, variants or
 	/// one service).
 	pub Symbol:usize,
@@ -31,14 +32,19 @@ pub struct ContractDiagnostic {
 // Canonical DeriveEditorContractDiagnostic Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractDiagnosticKind,
+
 	"DeriveEditorContractDiagnostic",
+
 	ContractDiagnostic,
+
 	Columns = ["Symbol", "Supported", "Unsupported", "Note"]
 );
+
 /// Canonical Container row for one ContractDiagnostic.
 pub type ContractDiagnosticContainer = Carrier::Row<ContractDiagnosticKind>;
 
 impl ContractDiagnostic {
+
 	/// Wraps this ContractDiagnostic row as one canonical Container row.
 	pub fn As_Container(&self) -> ContractDiagnosticContainer {
 		ContractDiagnosticContainer::From_Body(format!("DeriveEditorContractDiagnostic:{}", self.Symbol), self.clone())

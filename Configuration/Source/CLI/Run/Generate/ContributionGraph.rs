@@ -43,6 +43,7 @@ pub mod Verb {
 
 /// Derive, emit or check the VS Code contribution graph projections.
 pub fn Fn(Operation:Option<Verb::ContributionGraphVerbEnum>) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Check = matches!(Operation, Some(Verb::ContributionGraphVerbEnum::Check));
@@ -60,7 +61,9 @@ pub fn Fn(Operation:Option<Verb::ContributionGraphVerbEnum>) -> ErrorResultType<
 
 			let Emitted = crate::Derivation::Catalog::Emit_One(
 				ID,
+
 				crate::Derivation::Catalog::Shared_Machine(),
+
 				&LandRoot,
 			)
 			.ok_or_else(|| {
@@ -94,4 +97,5 @@ pub fn Fn(Operation:Option<Verb::ContributionGraphVerbEnum>) -> ErrorResultType<
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

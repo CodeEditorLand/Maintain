@@ -16,6 +16,7 @@
 /// One parameter of a protocol operation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectParameter {
+
 	/// Its position in the argument list.
 	pub Index:u32,
 
@@ -29,6 +30,7 @@ pub struct ProjectParameter {
 
 /// Validates one ProjectParameter row: Type is required.
 pub fn Validate_ProjectParameter(Body:&ProjectParameter) -> Result<(), String> {
+
 	if Body.Type.trim().is_empty() {
 		return Err(String::from("DeriveProjectParameter: Type is required"));
 	}
@@ -39,15 +41,21 @@ pub fn Validate_ProjectParameter(Body:&ProjectParameter) -> Result<(), String> {
 // Canonical DeriveProjectParameter Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectParameterKind,
+
 	"DeriveProjectParameter",
+
 	ProjectParameter,
+
 	Columns = ["Index", "Type", "Required"],
+
 	Validate = Validate_ProjectParameter
 );
+
 /// Canonical Container row for one ProjectParameter.
 pub type ProjectParameterContainer = Carrier::Row<ProjectParameterKind>;
 
 impl ProjectParameter {
+
 	/// Wraps this ProjectParameter row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectParameterContainer {
 		ProjectParameterContainer::From_Body(format!("DeriveProjectParameter:{}", self.Type), self.clone())

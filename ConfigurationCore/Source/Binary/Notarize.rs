@@ -86,6 +86,7 @@ pub mod MacOS {
 /// The notarization settings of each platform.
 #[derive(Debug, Deserialize, Clone)]
 pub struct BinaryNotarize {
+
 	/// The macOS notarization settings.
 	#[serde(rename = "macos")]
 	pub MacOS:Option<MacOS::NotarizeMacOS>,
@@ -95,14 +96,19 @@ pub struct BinaryNotarize {
 // Canonical ConfigurationCoreNotarizeMacOS Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	NotarizeMacOSKind,
+
 	"ConfigurationCoreNotarizeMacOS",
+
 	BinaryNotarize,
+
 	Columns = ["MacOS"]
 );
+
 /// Canonical Container row for one NotarizeMacOS.
 pub type NotarizeMacOSContainer = Carrier::Row<NotarizeMacOSKind>;
 
 impl BinaryNotarize {
+
 	/// Wraps this NotarizeMacOS row as one canonical Container row.
 	pub fn As_Container(&self) -> NotarizeMacOSContainer {
 		NotarizeMacOSContainer::From_Body(String::from("ConfigurationCoreNotarizeMacOS"), self.clone())

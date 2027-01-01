@@ -3,6 +3,7 @@
 /// The parsed Route record tables.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TableTables {
+
 	pub Presets:Vec<Preset>,
 
 	pub Profiles:Vec<Profile>,
@@ -20,4 +21,5 @@ use crate::Build::Resolution::Route::{
 		Profile::TableProfile as Profile,
 	},
 };
+
 use self::TableTables as Tables;

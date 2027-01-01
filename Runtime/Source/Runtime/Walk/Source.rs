@@ -18,18 +18,22 @@
 /// Every source file under `Root`, never entering a build or generated
 /// directory.
 pub fn Fn(Root:&Path) -> Vec<PathBuf> {
+
 	let mut Paths = super::Fn::Fn(
 		Root,
+
 		|Entry:&Entry| {
 			match Entry.Name.to_str() {
 				Some(Name) => {
 					!super::Skip::Build::Fn(Name)
+
 						&& !super::Skip::Generated::Fn(Name)
 				},
 
 				None => true,
 			}
 		},
+
 		|Entry:&Entry| Entry.File,
 	)
 	.Paths;

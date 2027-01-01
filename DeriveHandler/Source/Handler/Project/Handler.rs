@@ -21,6 +21,7 @@
 /// One Mountain IPC handler symbol.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectHandlerRow {
+
 	/// The Rust function name, including the `handle_` prefix.
 	pub FunctionName:String,
 
@@ -39,6 +40,7 @@ pub struct ProjectHandlerRow {
 
 /// Validates one ProjectHandlerRow row: File is required.
 pub fn Validate_ProjectHandlerRow(Body:&ProjectHandlerRow) -> Result<(), String> {
+
 	if Body.File.trim().is_empty() {
 		return Err(String::from("DeriveHandlerProjectHandlerRow: File is required"));
 	}
@@ -49,15 +51,21 @@ pub fn Validate_ProjectHandlerRow(Body:&ProjectHandlerRow) -> Result<(), String>
 // Canonical DeriveHandlerProjectHandlerRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectHandlerRowKind,
+
 	"DeriveHandlerProjectHandlerRow",
+
 	ProjectHandlerRow,
+
 	Columns = ["FunctionName", "WireName", "File", "Module"],
+
 	Validate = Validate_ProjectHandlerRow
 );
+
 /// Canonical Container row for one ProjectHandlerRow.
 pub type ProjectHandlerRowContainer = Carrier::Row<ProjectHandlerRowKind>;
 
 impl ProjectHandlerRow {
+
 	/// Wraps this ProjectHandlerRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectHandlerRowContainer {
 		ProjectHandlerRowContainer::From_Body(format!("DeriveHandlerProjectHandlerRow:{}", self.File), self.clone())

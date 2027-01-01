@@ -45,8 +45,10 @@ pub(in crate::Process) fn Fn(
 	Options:&crate::CLIEliminateCLIEliminate,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<(
 	crate::Stats::CLIEliminateStatsRow,
+
 	Option<String>,
 )> {
+
 	let mut Rules = Eliminate::Contract::Options::New::Of(Options.MaxSize);
 
 	Rules.Body.InlineComments = Options.InlineComments;
@@ -55,6 +57,7 @@ pub(in crate::Process) fn Fn(
 
 	let (Transformed, Inlined) = match matches!(
 		Eliminate::Contract::Language::Of::Fn(FilePath),
+
 		Some(
 			Eliminate::Contract::Language::ContractLanguage::TS
 				| Eliminate::Contract::Language::ContractLanguage::TSX
@@ -65,8 +68,11 @@ pub(in crate::Process) fn Fn(
 		true => {
 			Eliminate::Stage::TypeScript::Checked::Fn(
 				&Source,
+
 				&FilePath.display().to_string(),
+
 				&Rules,
+
 				::Generator::TypeCheck::Counts,
 			)
 			.map_err(super::Refused::Fn)?
@@ -102,7 +108,9 @@ pub(in crate::Process) fn Fn(
 		true => {
 			M!(Take_Some_Or(
 				crate::Format::Fn(&Rewritten),
+
 				Formatted,
+
 				Rewritten
 			))
 		},

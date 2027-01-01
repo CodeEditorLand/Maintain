@@ -32,6 +32,7 @@ mod Embedded;
 
 /// The policy in force: the file on disk, or the copy compiled in.
 pub fn Fn(LandRoot: &Path) -> Result<String, String> {
+
 	let File = LandRoot.join(crate::Policy::Source::Const);
 
 	match std::fs::read_to_string(&File) {

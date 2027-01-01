@@ -55,6 +55,7 @@
 /// The program that runs the requested Cargo operation: Carnage when it is on
 /// `PATH`, Cargo otherwise.
 fn Select_Program(Carnage:bool) -> &'static str {
+
 	match Carnage {
 		true => "carnage",
 
@@ -69,6 +70,7 @@ fn Select_Program(Carnage:bool) -> &'static str {
 /// Returns `Err` when the selected cargo or Carnage process cannot be started
 /// or exits non-zero.
 pub fn Fn(LandRoot:&Path, Check:bool, DryRun:bool) -> ErrorResultType<()> {
+
 	let Args:[&str; 1] = match Check {
 		true => ["check"],
 
@@ -93,6 +95,7 @@ pub fn Fn(LandRoot:&Path, Check:bool, DryRun:bool) -> ErrorResultType<()> {
 		Code => {
 			Err(RuntimeErrorEnum::Refused(format!(
 				"{} {} exited {}",
+
 				Program, Args[0], Code
 			)))
 		},
@@ -109,6 +112,7 @@ fn Execute(
 
 	DryRun:bool,
 ) -> ErrorResultType<()> {
+
 	let Shown:Vec<&str> = Args.iter().map(String::as_str).collect();
 
 	println!("  run\t{} {}\t{}", Program, Shown.join(" "), Directory.display());
@@ -127,8 +131,11 @@ fn Execute(
 		Code => {
 			Err(RuntimeErrorEnum::Refused(format!(
 				"{} {} exited {}",
+
 				Program,
+
 				Shown.join(" "),
+
 				Code
 			)))
 		},
@@ -156,6 +163,7 @@ pub fn Run_Rust(
 
 	DryRun:bool,
 ) -> ErrorResultType<()> {
+
 	let Manifest = format!("{Package_Dir}/Cargo.toml");
 
 	let Carnage = Command::Has::Fn("carnage");
@@ -163,11 +171,17 @@ pub fn Run_Rust(
 	if Carnage && !Target.is_empty() && !Check {
 		let mut Args:Vec<String> = vec![
 			String::from("test"),
+
 			String::from("-w"),
+
 			String::from("."),
+
 			String::from("-p"),
+
 			Package_Name.to_string(),
+
 			String::from("--test"),
+
 			Target.to_string(),
 		];
 
@@ -196,8 +210,11 @@ pub fn Run_Rust(
 		"carnage" => {
 			Args.extend([
 				String::from("-w"),
+
 				String::from("."),
+
 				String::from("-p"),
+
 				Package_Name.to_string(),
 			]);
 		},
@@ -225,6 +242,7 @@ pub fn Run_Rust(
 /// Escape one literal vitest title for the `--testNamePattern` regular
 /// expression and join several titles as one alternation.
 pub fn Title_Pattern(Filters:&[String]) -> String {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	for Filter in Filters {
@@ -233,6 +251,7 @@ pub fn Title_Pattern(Filters:&[String]) -> String {
 		for Character in Filter.chars() {
 			if matches!(
 				Character,
+
 				'\\' | '.'
 					| '^'
 					| '$'
@@ -268,6 +287,7 @@ pub fn Vitest_Arguments(
 
 	Filters:&[String],
 ) -> Vec<String> {
+
 	let Prefix = format!("{Package_Dir}/");
 
 	let Relative = Path.strip_prefix(Prefix.as_str()).unwrap_or(Path);
@@ -305,6 +325,7 @@ pub fn Run_Vitest(
 
 	DryRun:bool,
 ) -> ErrorResultType<()> {
+
 	let Directory = LandRoot.join(Package_Dir);
 
 	let Args = Vitest_Arguments(Package_Dir, Path, Filters);
@@ -328,6 +349,7 @@ pub fn Run_TypeCheck(
 
 	DryRun:bool,
 ) -> ErrorResultType<()> {
+
 	println!("  run\tTypeCheck {}\t{}", Path, LandRoot.display());
 
 	if DryRun {
@@ -341,17 +363,24 @@ pub fn Run_TypeCheck(
 	for Each in &Checked.Body.Diagnostics {
 		println!(
 			"{}({},{}): {} {}: {}",
+
 			Each.Body.Path,
+
 			Each.Body.Line,
+
 			Each.Body.Column,
+
 			Each.Body.Severity,
+
 			Each.Body.Code,
+
 			Each.Body.Message
 		);
 	}
 
 	println!(
 		"TypeCheck: {} error(s), {} warning(s) [tsrs]",
+
 		Checked.Body.Errors, Checked.Body.Warnings
 	);
 
@@ -377,4 +406,5 @@ mod Tests {
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+
 use ::Runtime::Command;

@@ -4,6 +4,7 @@
 /// shell table (`Common::Domain::RouteShell::Table::Workbench_Entry_Of`); an
 /// unknown shell uses the Mountain workbench entry.
 pub(crate) fn Fn(Shell:&str) -> String {
+
 	Common::Domain::RouteShell::Table::Workbench_Entry_Of(Shell).to_string()
 }
 

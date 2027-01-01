@@ -467,14 +467,17 @@ Carrier::Define_Container_Kind!(
 		"Why"
 	]
 );
+
 /// Canonical Container row for one Row.
 pub type RowContainer = Carrier::Row<RowKind>;
 
 impl Row {
+
 	/// Wraps this Row row as one canonical Container row.
 	pub fn As_Container(&self) -> RowContainer {
 		RowContainer::From_Body(
 			format!("PerformanceDocumentationRow:{}", self.Template_Index_Hits),
+
 			self.clone(),
 		)
 	}
@@ -484,18 +487,24 @@ impl Row {
 // Collector`).
 Carrier::Define_Container_Kind!(
 	CollectorKind,
+
 	"PerformanceDocumentationCollector",
+
 	Collector,
+
 	Columns = ["Row"]
 );
+
 /// Canonical Container row for one Collector.
 pub type CollectorContainer = Carrier::Row<CollectorKind>;
 
 impl Collector {
+
 	/// Wraps this Collector row as one canonical Container row.
 	pub fn As_Container(&self) -> CollectorContainer {
 		CollectorContainer::From_Body(
 			String::from("PerformanceDocumentationCollector"),
+
 			self.clone(),
 		)
 	}

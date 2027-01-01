@@ -52,9 +52,11 @@ pub fn Is_Rest_Shell(Shell:&str) -> bool { matches!(Shell, "Browser" | "Node") }
 ///
 /// Returns `Enum::Refused` when the preset cannot be read or does not exist.
 pub fn Fn(_LandRoot:&Path, Preset_Name:Option<&str>) -> ErrorResultType<Vec<&'static str>> {
+
 	Common::Domain::Route::Gate::Features_Of_Preset(Preset_Name).ok_or_else(|| {
 		RuntimeErrorEnum::Refused(format!(
 			"no route preset `{}` for route features",
+
 			Preset_Name.unwrap_or_default()
 		))
 	})
@@ -62,6 +64,7 @@ pub fn Fn(_LandRoot:&Path, Preset_Name:Option<&str>) -> ErrorResultType<Vec<&'st
 
 /// Whether a route profile name selects the `DevLog` Cargo feature.
 pub fn DevLog(Profile:&str) -> bool {
+
 	crate::Configuration::Profile::Kind::Is_Debug(Profile)
 }
 
@@ -73,6 +76,7 @@ pub fn DevLog(Profile:&str) -> bool {
 /// REPL probes. Production, release and bundler-preparation profiles never
 /// select it. `DebugREPL` implies `ResearchPreview` in Mountain's manifest.
 pub fn Debug_REPL(Profile:&str) -> bool {
+
 	crate::Configuration::Profile::Kind::Is_Debug(Profile)
 }
 

@@ -22,6 +22,7 @@ pub static Const: LazyLock<Vec<String>> = LazyLock::new(Fn);
 
 /// Project Rest's `Disable::Witness` selections to `vs/...ts` module paths.
 pub fn Fn() -> Vec<String> {
+
 	Rest::Disable::Witness::Fn()
 		.into_iter()
 		.map(|Each| crate::NormalizeModule::Fn(&Each.Module))

@@ -2,6 +2,7 @@
 
 #[test]
 fn SecondAcquireIsRefusedUntilTheFirstGuardDrops() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-build-lock-{}", std::process::id()));
 
@@ -17,11 +18,13 @@ fn SecondAcquireIsRefusedUntilTheFirstGuardDrops() {
 
 	assert!(
 		Message.contains("holds the build lock"),
+
 		"refusal names the lock: {Message}"
 	);
 
 	assert!(
 		Message.contains(&std::process::id().to_string()),
+
 		"refusal names the owner pid: {Message}"
 	);
 
@@ -38,6 +41,7 @@ fn SecondAcquireIsRefusedUntilTheFirstGuardDrops() {
 
 #[test]
 fn StaleLockFileFromADeadBuildIsTakenOver() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-build-stale-lock-{}", std::process::id()));
 
@@ -51,7 +55,9 @@ fn StaleLockFileFromADeadBuildIsTakenOver() {
 
 	assert!(
 		Taken.is_ok(),
+
 		"a stale lock file must be taken over: {:?}",
+
 		Taken.err().map(|Each| Each.to_string())
 	);
 
@@ -71,6 +77,7 @@ fn StaleLockFileFromADeadBuildIsTakenOver() {
 
 	assert!(
 		!Root.join("Target/Build.lock").exists(),
+
 		"the guard removes the lock file on drop"
 	);
 
@@ -79,6 +86,7 @@ fn StaleLockFileFromADeadBuildIsTakenOver() {
 
 #[test]
 fn SharedLeaseIsRefusedAcrossWorktreesAndReleasedOnDrop() {
+
 	let Base = std::env::temp_dir()
 		.join(format!("maintain-build-shared-lease-{}", std::process::id()));
 
@@ -107,11 +115,13 @@ fn SharedLeaseIsRefusedAcrossWorktreesAndReleasedOnDrop() {
 
 	assert!(
 		Message.contains("holds the shared build lease"),
+
 		"refusal names the shared lease: {Message}"
 	);
 
 	assert!(
 		Message.contains(&std::process::id().to_string()),
+
 		"refusal names the owner pid: {Message}"
 	);
 

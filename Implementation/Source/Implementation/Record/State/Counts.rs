@@ -12,6 +12,7 @@
 /// The derived counts.
 #[derive(Clone, Serialize)]
 pub struct StateCountsRow {
+
 	/// Total rows.
 	pub Total:usize,
 
@@ -38,14 +39,19 @@ pub struct StateCountsRow {
 // Canonical ImplementationStateCountsRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	StateCountsRowKind,
+
 	"ImplementationStateCountsRow",
+
 	StateCountsRow,
+
 	Columns = ["Total", "ByState", "ByStage", "ByKind", "ByProvider", "InFlight", "Pins"]
 );
+
 /// Canonical Container row for one StateCountsRow.
 pub type StateCountsRowContainer = Carrier::Row<StateCountsRowKind>;
 
 impl StateCountsRow {
+
 	/// Wraps this StateCountsRow row as one canonical Container row.
 	pub fn As_Container(&self) -> StateCountsRowContainer {
 		StateCountsRowContainer::From_Body(format!("ImplementationStateCountsRow:{}", self.Total), self.clone())
@@ -53,4 +59,5 @@ impl StateCountsRow {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::Serialize;

@@ -16,6 +16,7 @@ use super::{
 	Marker,
 	Outputs,
 };
+
 use crate::Build::Transaction::Bundle::Contract::Request::ContractRequestRow as Request;
 
 /// Default age after which a leftover cache temp file may be pruned.
@@ -26,6 +27,7 @@ const DEFAULT_MAX_RECORDS:usize = 8;
 
 /// Print one bundle-cache decision when tracing is on.
 fn Trace(What:&str) {
+
 	if Hosted::Cache::Enabled::Fn() {
 		Hosted::BestEffort_Stderr!("[land-reactor-build] bundle-cache {What}");
 	}
@@ -37,6 +39,7 @@ fn Short(Digest:&str) -> &str { Digest.get(..12).unwrap_or(Digest) }
 /// Where the markers and objects live and the shared process-local counters.
 #[derive(Clone)]
 pub(crate) struct Context {
+
 	/// Cache directory holding the marker records and `objects/`.
 	pub(crate) Dir:PathBuf,
 
@@ -55,6 +58,7 @@ pub(crate) struct Context {
 }
 
 impl Context {
+
 	/// Resolve the cache context from the environment and `Root`.
 	fn Of(Root:&Path) -> Self {
 		let Workspace = Hosted::File::Workspace_Root::Fn(Root)
@@ -62,6 +66,7 @@ impl Context {
 
 		let Dir = Hosted::Cache::Layout::Resolve(
 			&Workspace,
+
 			Hosted::Cache::Layout::Kind::Bundle,
 		);
 
@@ -72,6 +77,7 @@ impl Context {
 
 			Temp_Grace:Hosted::Cache::Layout::Knob(
 				Hosted::Cache::Layout::Kind::Bundle,
+
 				"TEMP_GRACE_SECS",
 			)
 			.map(Duration::from_secs)
@@ -79,6 +85,7 @@ impl Context {
 
 			Max_Records:Hosted::Cache::Layout::Knob(
 				Hosted::Cache::Layout::Kind::Bundle,
+
 				"MAX_RECORDS",
 			)
 			.map(|Value| Value as usize)
@@ -94,6 +101,7 @@ pub(crate) use Hosted::Cache::Metrics::Counters;
 
 /// Cache decision of one bundle stage run.
 struct Decision {
+
 	Cache:Hosted::Stage::Cache_Status,
 
 	Why:Hosted::Stage::Why_Rebuilt,
@@ -104,6 +112,7 @@ struct Decision {
 }
 
 impl Decision {
+
 	fn New(
 		Cache:Hosted::Stage::Cache_Status,
 
@@ -154,12 +163,14 @@ pub(crate) fn Fn<E>(
 
 	Validate:impl Fn() -> Result<String, E>,
 ) -> Result<String, E> {
+
 	let ((Outcome, Decision), Measured) = Hosted::Stage::Measure(|| {
 		if !Hosted::Cache::Enabled::Fn() {
 			let Outcome = Full();
 
 			let Decision = Decision::New(
 				Hosted::Stage::Cache_Status::Uncached,
+
 				Hosted::Stage::Why_Rebuilt::Cache_Disabled,
 			);
 
@@ -170,12 +181,19 @@ pub(crate) fn Fn<E>(
 
 		Fn_With_Decision(
 			&Context,
+
 			Request,
+
 			Out_Directory,
+
 			Out_Rel,
+
 			Generator,
+
 			Env,
+
 			Full,
+
 			Validate,
 		)
 	});
@@ -186,6 +204,7 @@ pub(crate) fn Fn<E>(
 				Hosted::Stage::Detail::New(Decision.Cache, Decision.Why)
 					.With_Changed(matches!(
 						Decision.Cache,
+
 						Hosted::Stage::Cache_Status::Miss
 							| Hosted::Stage::Cache_Status::Repair
 					))
@@ -217,8 +236,11 @@ pub(crate) fn Fn<E>(
 
 	::Generator::Stage::Record(
 		"Maintain.Bundle",
+
 		"Element/Maintain/Configuration/Source/Build/Transaction/Bundle/Cache/Run.rs",
+
 		Measured,
+
 		Detail,
 	);
 
@@ -243,14 +265,22 @@ pub(crate) fn Fn_With<E>(
 
 	Validate:impl Fn() -> Result<String, E>,
 ) -> Result<String, E> {
+
 	Fn_With_Decision(
 		Context,
+
 		Request,
+
 		Out_Directory,
+
 		Out_Rel,
+
 		Generator,
+
 		Env,
+
 		Full,
+
 		Validate,
 	)
 	.0
@@ -274,7 +304,9 @@ fn Fn_With_Decision<E>(
 
 	Validate:impl Fn() -> Result<String, E>,
 ) -> (Result<String, E>, Decision) {
+
 	let Some(Fingerprint) = Fingerprint::Fn(Request, Out_Rel, Generator, Env)
+
 	else {
 		Context.Counters.Skip();
 
@@ -287,8 +319,10 @@ fn Fn_With_Decision<E>(
 
 		return (
 			Outcome,
+
 			Decision::New(
 				Hosted::Stage::Cache_Status::Skip,
+
 				Hosted::Stage::Why_Rebuilt::Uncacheable,
 			),
 		);
@@ -298,8 +332,11 @@ fn Fn_With_Decision<E>(
 	// a concurrent collection never evicts the entry under this run.
 	let _Lease = Marker::Lease(
 		&Context.Dir,
+
 		&Fingerprint,
+
 		Context.Temp_Grace,
+
 		Context.Max_Records,
 	);
 
@@ -312,13 +349,16 @@ fn Fn_With_Decision<E>(
 
 				Trace(&format!(
 					"hit: bundle manifest and outputs unchanged (key {})",
+
 					Short(&Fingerprint)
 				));
 
 				return (
 					Ok(Digest),
+
 					Decision::New(
 						Hosted::Stage::Cache_Status::Hit,
+
 						Hosted::Stage::Why_Rebuilt::Current,
 					)
 					.With_Fingerprint(Fingerprint),
@@ -328,13 +368,16 @@ fn Fn_With_Decision<E>(
 
 		if let Some(Restored) =
 			Outputs::Restore(&Context.Dir, Out_Directory, Seen)
+
 		{
 			if Restored > 0 {
 				if let Ok(Digest) = Validate() {
 					if Digest == Seen.Manifest {
 						let (Recorded, Temps) = Marker::Write(
 							&Context.Dir,
+
 							Seen,
+
 							Context.Temp_Grace,
 						);
 
@@ -358,8 +401,10 @@ fn Fn_With_Decision<E>(
 
 						return (
 							Ok(Digest.clone()),
+
 							Decision::New(
 								Hosted::Stage::Cache_Status::Repair,
+
 								Hosted::Stage::Why_Rebuilt::Output_Missing,
 							)
 							.With_Fingerprint(Fingerprint)
@@ -391,6 +436,7 @@ fn Fn_With_Decision<E>(
 		Err(Error) => {
 			return (
 				Err(Error),
+
 				Decision::New(Hosted::Stage::Cache_Status::Miss, Why)
 					.With_Fingerprint(Fingerprint),
 			);
@@ -404,8 +450,11 @@ fn Fn_With_Decision<E>(
 
 			let Collected = Marker::Collect(
 				&Context.Dir,
+
 				&Fingerprint,
+
 				Context.Max_Records,
+
 				Context.Temp_Grace,
 			);
 
@@ -439,6 +488,7 @@ fn Fn_With_Decision<E>(
 
 	(
 		Ok(Digest.clone()),
+
 		Decision::New(Hosted::Stage::Cache_Status::Miss, Why)
 			.With_Fingerprint(Fingerprint)
 			.With_Output(Digest),

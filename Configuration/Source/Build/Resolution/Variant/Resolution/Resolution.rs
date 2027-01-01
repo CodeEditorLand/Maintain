@@ -3,6 +3,7 @@
 /// One resolved variant, ready for the build to consume.
 #[derive(Debug, Clone)]
 pub struct ResolutionResolutionRow {
+
 	/// The canonical shell name.
 	pub Variant:String,
 

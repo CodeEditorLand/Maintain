@@ -18,9 +18,11 @@ pub const Expected_Preset_Count:usize = 23;
 pub fn Validate_Preset_Rows(
 	Presets:&[crate::Build::Resolution::Route::Table::Preset::TablePreset],
 ) -> Result<(), String> {
+
 	if Presets.len() != Expected_Preset_Count {
 		return Err(format!(
 			"profile matrix: Presets.rs exposes {} named route presets; expected {Expected_Preset_Count}",
+
 			Presets.len()
 		));
 	}
@@ -29,9 +31,11 @@ pub fn Validate_Preset_Rows(
 
 	for Preset in Presets {
 		if Preset.Name.is_empty() || !Seen_Presets.insert(Preset.Name.as_str())
+
 		{
 			return Err(format!(
 				"profile matrix: route preset `{}` is empty or declared more than once in Presets.rs",
+
 				Preset.Name
 			));
 		}
@@ -55,6 +59,7 @@ pub fn Validate_Preset_Rows(
 /// Returns a message naming the disagreeing source table, preset, icon key or
 /// missing authored icon art file.
 pub fn Validate_Source_Tables(LandRoot:&Path) -> Result<(), String> {
+
 	let Tables = crate::Build::Resolution::Route::Parse::Tables::Fn(LandRoot)
 		.map_err(|Cause| {
 		format!("profile matrix: route tables: {Cause}")
@@ -68,7 +73,9 @@ pub fn Validate_Source_Tables(LandRoot:&Path) -> Result<(), String> {
 		let Key = Variant.Key();
 
 		if !Seen_Icons.insert(Key)
+
 			|| ::Icon::Variant::IconVariant::From_Key(Key) != Some(*Variant)
+
 		{
 			return Err(format!(
 				"profile matrix: icon variant key `{Key}` is not a unique stable Icon/Variant.rs key"
@@ -80,6 +87,7 @@ pub fn Validate_Source_Tables(LandRoot:&Path) -> Result<(), String> {
 		if !Art.is_file() {
 			return Err(format!(
 				"profile matrix: authored icon art {} is missing",
+
 				Art.display()
 			));
 		}
@@ -107,6 +115,7 @@ pub fn Validate_Cargo_Profile(
 
 	Cargo_Profiles:&BBTreeSet<String>,
 ) -> Result<(), String> {
+
 	if !Cargo_Profiles.contains(Cargo_Profile) {
 		return Err(format!(
 			"profile matrix: `{Name}` cargo profile `{Cargo_Profile}` is not declared in root Cargo.toml [profile.*]"
@@ -125,6 +134,7 @@ pub fn Validate_Cargo_Profile(
 		Actual => {
 			Err(format!(
 				"profile matrix: `{Name}` env NODE_ENV `{}` disagrees with Cargo profile `{Cargo_Profile}` (expected `{Expected_Node_Env}`)",
+
 				Actual.unwrap_or("undefined")
 			))
 		},
@@ -148,6 +158,7 @@ pub fn Fn(
 
 	Profiles:&[Resolved],
 ) -> Result<Vec<String>, String> {
+
 	if Profiles.is_empty() {
 		return Err(String::from(
 			"profile matrix: no generated route profiles resolved",
@@ -167,6 +178,7 @@ pub fn Fn(
 	if !Intrinsic.is_empty() {
 		return Err(format!(
 			"profile matrix: generated descriptor invariants failed: {}",
+
 			Intrinsic.join("; ")
 		));
 	}
@@ -201,6 +213,7 @@ pub fn Fn(
 		if Profile.Reactor != Name.ends_with(Route_Features::Reactor_Suffix) {
 			return Err(format!(
 				"profile matrix: `{Name}` reactor={} disagrees with its suffix",
+
 				Profile.Reactor
 			));
 		}
@@ -211,14 +224,18 @@ pub fn Fn(
 		if Profile.Base != Expected_Base {
 			return Err(format!(
 				"profile matrix: `{Name}` base `{}` disagrees with `{Expected_Base}`",
+
 				Profile.Base
 			));
 		}
 
 		Validate_Cargo_Profile(
 			Name,
+
 			&Profile.Cargo_Profile,
+
 			Profile.Environment.get("NODE_ENV").map(String::as_str),
+
 			&Cargo_Profiles,
 		)?;
 
@@ -227,6 +244,7 @@ pub fn Fn(
 			.ok_or_else(|| {
 				format!(
 					"profile {Name}: no Route record row for base `{}`",
+
 					Profile.Base
 				)
 			})?;
@@ -244,6 +262,7 @@ pub fn Fn(
 		if Profile.Boot != Row.Boot {
 			return Err(format!(
 				"profile matrix: `{Name}` Boot={} disagrees with the Route row ({})",
+
 				Profile.Boot, Row.Boot
 			));
 		}
@@ -253,6 +272,7 @@ pub fn Fn(
 			.ok_or_else(|| {
 				format!(
 					"profile matrix: `{Name}` names preset `{}` missing from the Route record",
+
 					Row.Preset
 				)
 			})?;
@@ -263,8 +283,11 @@ pub fn Fn(
 
 		Compare(
 			Name,
+
 			"ExtensionHost",
+
 			&Profile.ExtensionHost,
+
 			&Preset.ExtensionHost,
 		)?;
 
@@ -272,8 +295,11 @@ pub fn Fn(
 
 		Compare(
 			Name,
+
 			"Preset_Compile",
+
 			&Profile.Preset_Compile,
+
 			&Preset.Compile,
 		)?;
 
@@ -285,6 +311,7 @@ pub fn Fn(
 		if Profile.Route_Features != Expected_Route {
 			return Err(format!(
 				"profile matrix: `{Name}` Route_Features {:?} disagree with preset `{}` ({:?})",
+
 				Profile.Route_Features, Row.Preset, Expected_Route
 			));
 		}
@@ -292,15 +319,20 @@ pub fn Fn(
 		if Profile.DevLog != Route_Features::DevLog(&Profile.Base) {
 			return Err(format!(
 				"profile matrix: `{Name}` DevLog={} disagrees with the profile kind",
+
 				Profile.DevLog
 			));
 		}
 
 		let Expected_Features = Cargo_Features::Fn(
 			LandRoot,
+
 			&Profile.Base,
+
 			Some(Row.Preset.as_str()),
+
 			Profile.Reactor,
+
 			None,
 		)
 		.map_err(|Cause| format!("profile {Name}: features: {Cause}"))?;
@@ -308,6 +340,7 @@ pub fn Fn(
 		if Profile.Features != Expected_Features {
 			return Err(format!(
 				"profile matrix: `{Name}` Features {:?} disagree with the shared composer ({:?})",
+
 				Profile.Features, Expected_Features
 			));
 		}
@@ -323,11 +356,15 @@ pub fn Fn(
 		}
 
 		if Profile.Features.first().map(String::as_str)
+
 			!= Some(Route_Features::Core_Feature)
+
 		{
 			return Err(format!(
 				"profile matrix: `{Name}` Features must start with the unified core `{}` (found {:?})",
+
 				Route_Features::Core_Feature,
+
 				Profile.Features
 			));
 		}
@@ -338,6 +375,7 @@ pub fn Fn(
 		if Profile.Reactor != Has_Umbrella {
 			return Err(format!(
 				"profile matrix: `{Name}` reactor={} but ReactorBackend present={Has_Umbrella}",
+
 				Profile.Reactor
 			));
 		}
@@ -350,6 +388,7 @@ pub fn Fn(
 		if Profile.Reactor != (Profile.Icon == "reactor") {
 			return Err(format!(
 				"profile matrix: `{Name}` reactor={} but icon `{}`",
+
 				Profile.Reactor, Profile.Icon
 			));
 		}
@@ -368,6 +407,7 @@ pub fn Fn(
 			if Env_Icon != &Profile.Icon {
 				return Err(format!(
 					"profile matrix: `{Name}` environment IconVariant `{Env_Icon}` disagrees with descriptor icon `{}`",
+
 					Profile.Icon
 				));
 			}
@@ -418,11 +458,14 @@ pub fn Fn(
 		}
 
 		if !Expected_Air.is_empty()
+
 			&& Profile
 				.Environment
 				.get("LAND_REACTOR_INDEXING")
 				.map(String::as_str)
+
 				!= Some("1")
+
 		{
 			return Err(format!(
 				"profile matrix: `{Name}` selects Air features but does not publish LAND_REACTOR_INDEXING=1"
@@ -447,11 +490,14 @@ pub fn Fn(
 		if !Profile.Reactor
 			&& !Seen.contains(&format!(
 				"{}{}",
+
 				Profile.Name,
+
 				Route_Features::Reactor_Suffix
 			)) {
 			return Err(format!(
 				"profile matrix: base `{}` has no generated `-reactor` variation",
+
 				Profile.Name
 			));
 		}
@@ -460,6 +506,7 @@ pub fn Fn(
 	if Profiles.iter().any(|Each| {
 		Each.Cargo_Profile == "release" || Each.Base.starts_with("release")
 	}) && LandRoot.join("Element/Mountain/tauri.conf.prod.json").is_file()
+
 	{
 		Warnings.push(String::from(
 			"release profiles use tracked tauri.conf.json plus the per-host --config override; Element/Mountain/tauri.conf.prod.json is not selected",
@@ -479,6 +526,7 @@ fn Compare(
 
 	Expected:&str,
 ) -> Result<(), String> {
+
 	if Actual == Expected {
 		return Ok(());
 	}

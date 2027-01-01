@@ -31,6 +31,7 @@
 /// values, the mirror cannot be rendered, or the mirror cannot be compared or
 /// written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	let Capabilities = super::Table::Capabilities::All();
 
 	let mut Parts:Vec<String> = Capabilities
@@ -38,8 +39,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		.map(|Each| {
 			format!(
 				"{}\t{}\t{}",
+
 				Each.Name,
+
 				Each.Values.join("\u{1f}"),
+
 				Each.Default
 			)
 		})

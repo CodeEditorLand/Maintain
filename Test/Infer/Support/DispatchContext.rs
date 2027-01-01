@@ -3,6 +3,7 @@
 /// A context whose handlers fail safely without touching the tree: the root
 /// has no upstream checkout, the store is absent and the Rest binary is absent.
 pub(crate) fn Fn() -> (Infer::Contract::Context::ContractContextRowType, PathBuf) {
+
 	let Root = TestSupport::Scratch::Dir::Fn("maintain-infer-dispatch", "tree");
 
 	let Fixture = Infer::Contract::Context::ContractContextRowType {

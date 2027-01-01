@@ -1,6 +1,7 @@
 //! # FeatureCore::ProfileSurfaces::Test: unit tests for the profile-parameterized surface matrix
 
 fn Row(Capability:&str, Family:&str, Shape:&str) -> SurfaceDescriptorRow {
+
 	SurfaceDescriptorRow {
 		ID:format!("{Shape}.{Family}"),
 
@@ -61,35 +62,44 @@ fn Row(Capability:&str, Family:&str, Shape:&str) -> SurfaceDescriptorRow {
 		Verification:State::Verification::Enum::Static,
 
 		Weight:1,
+
 		Tile:String::new(),
+
 		Match:String::new(),
+
 		Provider:"DefaultProvider".to_string(),
+
 		RowState:"Descriptor".to_string(),
 	}
 }
 
 #[test]
 fn Capability_Name_Resolves_Tier_Prefix_And_Family() {
+
 	let Capabilities:&[CapabilityRow] = Registry::Capabilities();
 
 	assert_eq!(
 		Capability_Name(&Row("TierLogger", "Diagnostics", "Host"), Capabilities),
+
 		Some("Logger")
 	);
 
 	assert_eq!(
 		Capability_Name(&Row("", "Logger", "Diagnostics"), Capabilities),
+
 		Some("Logger")
 	);
 
 	assert_eq!(
 		Capability_Name(&Row("TierMainThread", "MainThreadProtocol", "MainThread"), Capabilities),
+
 		None
 	);
 }
 
 #[test]
 fn Validate_Refuses_Findings_And_Accepts_Empty() {
+
 	let Clean = Matrix {
 		Profiles:Vec::new(),
 
@@ -126,6 +136,7 @@ fn Validate_Refuses_Findings_And_Accepts_Empty() {
 use super::{Capability_Name, Matrix, Validate};
 
 use ::FeatureCore::Model::CapabilityRow;
+
 use ::FeatureCore::Registry;
 
 use Common::Surface::SurfaceDescriptorRow;

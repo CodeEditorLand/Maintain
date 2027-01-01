@@ -18,6 +18,7 @@
 /// One static service-graph validation result.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ServiceGraphResultRow {
+
 	pub Findings: Vec<crate::Model::Finding>,
 
 	pub Summary: crate::Summary::ServiceGraphSummaryRow,
@@ -35,19 +36,25 @@ pub struct ServiceGraphResultRow {
 // Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphResultRowKind,
+
 	"ServiceGraphServiceGraphResultRow",
+
 	ServiceGraphResultRow,
+
 	Columns = ["Findings", "Summary", "Graph", "Analysis", "Bag", "Tauri"]
 );
+
 /// Canonical Container row for one ServiceGraphResultRow.
 pub type ServiceGraphResultRowContainer =
 	Carrier::Row<ServiceGraphResultRowKind>;
 
 impl ServiceGraphResultRow {
+
 	/// Wraps this ServiceGraphResultRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ServiceGraphResultRowContainer {
 		ServiceGraphResultRowContainer::From_Body(
 			String::from("ServiceGraphServiceGraphResultRow"),
+
 			self.clone(),
 		)
 	}

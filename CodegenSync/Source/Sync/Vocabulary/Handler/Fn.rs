@@ -34,6 +34,7 @@
 ///
 /// Returns `Enum::Manifest` when a handler file cannot be read or parsed.
 pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::SyncArtefact> {
+
 	let Directory = LandRoot.join(::DeriveChannel::SkyEvent::Constants::Source::Const);
 
 	let Paths = ::Runtime::Walk::Source::Fn(&Directory);
@@ -52,14 +53,18 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::Sync
 	let Dispatcher_Text = std::fs::read_to_string(&Dispatcher_Path).map_err(|Why| {
 		RuntimeErrorEnum::Manifest(format!(
 			"handler: cannot read `{}`: {Why}",
+
 			Dispatcher_Path.display()
 		))
 	})?;
 
 	let Wires = ::DeriveHandler::Handler::Extract::Record::WireTable::Derived(
 		&Vocabulary_Text,
+
 		&Channel_Text,
+
 		&Dispatcher_Text,
+
 		&Directory,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
@@ -68,9 +73,11 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::Sync
 	// the handler list is merged in walk order before the stable sort.
 	let PerFile:Vec<Vec<Record::ProjectHandlerRow>> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Paths,
+
 		|At:&PathBuf| -> ErrorResultType<Vec<Record::ProjectHandlerRow>> {
 			if !matches!(
 				Eliminate::Contract::Language::Of::Fn(At),
+
 				Some(Eliminate::Contract::Language::ContractLanguage::Rust)
 			) {
 				return Ok(Vec::new());
@@ -78,7 +85,9 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::Sync
 
 			::DeriveHandler::Handler::Extract::Read::Join::Fn(
 				&super::super::super::Read::Fn(At)?,
+
 				&::Spatial::Path::Relative_Or::Fn(LandRoot, At),
+
 				&Wires,
 			)
 			.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))
@@ -91,6 +100,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::Sync
 
 	let Module_Rows = super::ModuleSchema::Rows(
 		&Found,
+
 		::DeriveHandler::Handler::Extract::Record::Dispatch::Dispatcher,
 	);
 
@@ -107,4 +117,5 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::Sync
 use std::path::{Path, PathBuf};
 
 use ::DeriveHandler::Handler::Project::Handler as Record;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

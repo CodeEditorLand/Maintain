@@ -21,6 +21,7 @@
 /// The in-app updater settings.
 #[derive(Debug, Deserialize, Clone)]
 pub struct BinaryUpdater {
+
 	/// Whether the product updates itself.
 	#[serde(rename = "enabled")]
 	pub Enabled:Option<bool>,
@@ -38,14 +39,19 @@ pub struct BinaryUpdater {
 // Canonical ConfigurationCoreBinaryUpdater Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	BinaryUpdaterKind,
+
 	"ConfigurationCoreBinaryUpdater",
+
 	BinaryUpdater,
+
 	Columns = ["Enabled", "Endpoints", "Pubkey"]
 );
+
 /// Canonical Container row for one BinaryUpdater.
 pub type BinaryUpdaterContainer = Carrier::Row<BinaryUpdaterKind>;
 
 impl BinaryUpdater {
+
 	/// Wraps this BinaryUpdater row as one canonical Container row.
 	pub fn As_Container(&self) -> BinaryUpdaterContainer {
 		BinaryUpdaterContainer::From_Body(String::from("ConfigurationCoreBinaryUpdater"), self.clone())

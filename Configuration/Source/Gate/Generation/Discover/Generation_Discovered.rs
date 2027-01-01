@@ -13,6 +13,7 @@
 /// One discovered emitter: the id, producer, source and ledger kind the tree
 /// declares.
 pub struct DiscoverGeneration_Discovered {
+
 	/// Stable generator id.
 	pub ID:String,
 

@@ -2,6 +2,7 @@
 
 /// The fixture context the handlers digest.
 pub(crate) fn Fn() -> Infer::Contract::Context::ContractContextRowType {
+
 	Infer::Contract::Context::ContractContextRowType {
 		Environment:Vec::new(),
 

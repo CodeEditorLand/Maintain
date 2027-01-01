@@ -28,6 +28,7 @@
 ///
 /// Returns an error from `Scope::Fn`, `Pin::Fn`, `Save::Pinned` or `Sync::Fn`.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
+
 	let mut Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Tree.sort_by(|Left, Right| {
@@ -64,7 +65,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Report;
 
 use crate::Read::Walk::Depth;

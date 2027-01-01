@@ -73,6 +73,7 @@ pub const Files: &[&str] =
 /// Which editor theme a titlebar icon is rendered for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Theme {
+
 	/// Dark editor themes: the Land logo on a rounded white plate.
 	Dark,
 
@@ -82,6 +83,7 @@ pub enum Theme {
 
 /// Render one variant's generic product logo with the Tauri icon recipe.
 pub fn Render(LandRoot: &Path, Variant: Variant) -> Result<String, String> {
+
 	let Source =
 		LandRoot.join("Element").join("Mountain").join(Variant.Source_File());
 
@@ -101,6 +103,7 @@ pub fn Render_Titlebar(
 
 	Theme: Theme,
 ) -> Result<String, String> {
+
 	let Source =
 		LandRoot.join("Element").join("Mountain").join(Variant.Source_File());
 
@@ -123,6 +126,7 @@ pub fn Render_Titlebar(
 
 					_ => String::from(Variant.Accent()),
 				},
+
 				String::from("#FFFFFF"),
 			)
 		},
@@ -163,6 +167,7 @@ pub fn Render_Titlebar(
 
 	let _ = write!(
 		Out,
+
 		"\t<rect width=\"64\" height=\"64\" rx=\"15\" fill=\"{Plate}\"></rect>\n"
 	);
 
@@ -184,11 +189,15 @@ pub fn Assets(
 
 	Variant: Variant,
 ) -> Result<Vec<(&'static str, String)>, String> {
+
 	Ok(vec![
 		(Code_Icon_File, Render(LandRoot, Variant)?),
+
 		(Titlebar_Dark_File, Render_Titlebar(LandRoot, Variant, Theme::Dark)?),
+
 		(
 			Titlebar_Light_File,
+
 			Render_Titlebar(LandRoot, Variant, Theme::Light)?,
 		),
 	])
@@ -200,6 +209,7 @@ pub fn Publish(
 
 	Variant: Variant,
 ) -> Result<Vec<PathBuf>, String> {
+
 	let Assets = Assets(LandRoot, Variant)?;
 
 	let mut Written: Vec<PathBuf> = Vec::new();
@@ -228,11 +238,14 @@ pub fn Publish(
 	// variant and the theme-aware titlebar icons.
 	for Existing in [
 		"Element/Mountain/Target/frontend/Static/Application",
+
 		"Element/Sky/Target/Static/Application",
 	] {
 		Refresh_Existing(
 			&LandRoot.join(Existing).join("vs/workbench/browser/media"),
+
 			&Assets,
+
 			&mut Written,
 		)?;
 	}
@@ -242,6 +255,7 @@ pub fn Publish(
 	// each existing media directory, not only the Electron one.
 	for Existing in [
 		"Element/Mountain/Target/frontend/RestBundle",
+
 		"Element/Sky/Target/RestBundle",
 	] {
 		let Ok(Entries) = std::fs::read_dir(LandRoot.join(Existing)) else {
@@ -259,7 +273,9 @@ pub fn Publish(
 		for Variant in Variants {
 			Refresh_Existing(
 				&Variant.join("vs/workbench/browser/media"),
+
 				&Assets,
+
 				&mut Written,
 			)?;
 		}
@@ -276,6 +292,7 @@ fn Refresh_Existing(
 
 	Written: &mut Vec<PathBuf>,
 ) -> Result<(), String> {
+
 	if !Media.is_dir() {
 		return Ok(());
 	}
@@ -299,12 +316,15 @@ fn Write_If_Different(
 
 	Written: &mut Vec<PathBuf>,
 ) -> Result<(), String> {
+
 	if !Create {
 		if let Some(Parent) = Path.parent() {
 			if !Parent.exists() {
 				return Err(format!(
 					"workbench icon write {}: parent directory {} is absent",
+
 					Path.display(),
+
 					Parent.display()
 				));
 			}

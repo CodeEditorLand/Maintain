@@ -32,6 +32,7 @@ pub mod Kind;
 /// One build or run profile.
 #[derive(Debug, Deserialize, Clone)]
 pub struct ConfigurationProfileRow {
+
 	/// The prose that describes the profile.
 	#[serde(rename = "description")]
 	pub Description:Option<String>,
@@ -50,4 +51,5 @@ pub struct ConfigurationProfileRow {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::Deserialize;

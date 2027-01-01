@@ -34,8 +34,11 @@ pub const TAURI_ROOT: &str = "Dependency/Tauri/Dependency/Tauri";
 /// The template placeholders `ipc-protocol.js` must carry exactly once.
 pub const PLACEHOLDERS: &[&str] = &[
 	"__RAW_process_ipc_message_fn__",
+
 	"__TEMPLATE_invoke_key__",
+
 	"__TEMPLATE_os_name__",
+
 	"__TEMPLATE_fetch_channel_data_command__",
 ];
 
@@ -43,6 +46,7 @@ pub const PLACEHOLDERS: &[&str] = &[
 ///
 /// Registered as `tauri-scripts` by `Validate::Registry`.
 pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
+
 	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("tauri-scripts");
@@ -61,6 +65,7 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 		Err(Cause) => {
 			Report.Error(
 				"tauri/build.rs readable",
+
 				&format!("{}: {Cause}", BuildRsPath.display()),
 			);
 
@@ -104,7 +109,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"build.rs tracks the permissions directory",
+
 		BuildRs.contains("\"permissions\""),
+
 		"",
 	);
 
@@ -115,8 +122,10 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 		Ok(UtilsBuildRs) => {
 			Report.Check(
 				"tauri-utils/build.rs tracks src/pattern/isolation.js",
+
 				UtilsBuildRs
 					.contains("rerun-if-changed=src/pattern/isolation.js"),
+
 				"",
 			);
 		},
@@ -124,6 +133,7 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 		Err(Cause) => {
 			Report.Error(
 				"tauri-utils/build.rs readable",
+
 				&format!("{}: {Cause}", UtilsBuildRsPath.display()),
 			);
 		},
@@ -135,6 +145,7 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	let (ProcessFn, IPCTemplate) = match (
 		Hosted::Scan::File::Text(&ProcessPath),
+
 		Hosted::Scan::File::Text(&TemplatePath),
 	) {
 		(Ok(ProcessFn), Ok(IPCTemplate)) => (ProcessFn, IPCTemplate),
@@ -143,6 +154,7 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 			if let Err(Cause) = Process {
 				Report.Error(
 					"process-ipc-message-fn.js readable",
+
 					&format!("{}: {Cause}", ProcessPath.display()),
 				);
 			}
@@ -150,6 +162,7 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 			if let Err(Cause) = Template {
 				Report.Error(
 					"ipc-protocol.js readable",
+
 					&format!("{}: {Cause}", TemplatePath.display()),
 				);
 			}
@@ -163,7 +176,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 		Report.Check(
 			&format!("ipc-protocol.js placeholder {Token} appears once"),
+
 			Count == 1,
+
 			&format!("found {Count}"),
 		);
 	}
@@ -172,9 +187,11 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"no unresolved template tokens after substitution",
+
 		!Hosted::Regex::Compile::Fn(r"__(?:RAW|TEMPLATE)_[A-Za-z0-9_]+__")
 			.expect("unresolved token regex is valid")
 			.is_match(&IPCSource),
+
 		"",
 	);
 
@@ -188,11 +205,13 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	if let Ok(Bundle) =
 		Hosted::Scan::File::Text(&ScriptsDir.join("bundle.global.js"))
+
 	{
 		ParseCheck(&mut Report, "bundle.global.js", &Bundle);
 	} else {
 		Report.Error(
 			"bundle.global.js readable",
+
 			"missing scripts/bundle.global.js",
 		);
 	}
@@ -203,13 +222,16 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 /// Substitute `process-ipc-message-fn.js` and the template values into the
 /// `ipc-protocol.js` template.
 pub fn SubstituteIPCTemplate(Template: &str, ProcessFn: &str) -> String {
+
 	Template
 		.replacen("__RAW_process_ipc_message_fn__", ProcessFn, 1)
 		.replacen("__TEMPLATE_invoke_key__", "\"invoke-key\"", 1)
 		.replacen("__TEMPLATE_os_name__", "\"windows\"", 1)
 		.replacen(
 			"__TEMPLATE_fetch_channel_data_command__",
+
 			"\"plugin:__TAURI_CHANNEL__|fetch\"",
+
 			1,
 		)
 }
@@ -223,6 +245,7 @@ fn ParseCheck(
 
 	Source: &str,
 ) {
+
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Returned =
@@ -235,6 +258,7 @@ fn ParseCheck(
 		.map(|Each| {
 			format!(
 				"{}:{}: {}",
+
 				Each.Body.Start, Each.Body.End, Each.Body.Message
 			)
 		})
@@ -247,6 +271,7 @@ fn ParseCheck(
 /// Collect every `.js` file below `Directory` in deterministic order through
 /// the shared `Hosted::Scan::Files` walker (links followed).
 fn CollectJs(Directory: &Path, Found: &mut Vec<PathBuf>) {
+
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions: &["js"],
 
@@ -274,6 +299,7 @@ fn CollectJs(Directory: &Path, Found: &mut Vec<PathBuf>) {
 
 /// Print the standalone `Tools TauriScripts` report and return its exit code.
 pub fn Run(Root: &Path) -> i32 {
+
 	let Report = Check(Root);
 
 	let mut Passed = 0usize;

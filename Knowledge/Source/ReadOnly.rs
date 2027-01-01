@@ -32,20 +32,25 @@ pub mod Read;
 
 /// One open knowledge database, without the right to write.
 pub struct KnowledgeReadOnly {
+
 	Inner: redb::ReadOnlyDatabase,
 }
 
 /// Canonical Container row for one Type.
 pub type TypeContainer = Carrier::Row<TypeKind>;
+
 use crate::Record::Artefact::TypeKind;
 
 
 impl KnowledgeReadOnly {
+
 	/// Wraps this Type row as one canonical Container row.
 	pub fn As_Container(&self) -> TypeContainer {
 		use crate::Record::Artefact::RecordArtefact;
+
 		TypeContainer::From_Body(
 			String::from("KnowledgeType"),
+
 			RecordArtefact {
 				Schema: String::from("Knowledge"),
 				Element: String::from("Knowledge"),

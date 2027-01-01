@@ -11,6 +11,7 @@
 /// One generator row of the generation-ledger view.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct LedgerRowRow {
+
 	/// Stable generator id (`<Owner>.<Surface>.<Name>`).
 	pub ID:String,
 
@@ -74,9 +75,11 @@ pub struct LedgerRowRow {
 
 /// Validates one ledger generator row: ID and Owner are required.
 pub fn Validate_Generator(Body:&LedgerRowRow) -> Result<(), String> {
+
 	if Body.ID.trim().is_empty() || Body.Owner.trim().is_empty() {
 		return Err(format!(
 			"ledger generator `{}`: ID and Owner are required",
+
 			Body.ID
 		));
 	}
@@ -87,9 +90,13 @@ pub fn Validate_Generator(Body:&LedgerRowRow) -> Result<(), String> {
 // Canonical ledger-generator Container kind (`Body = Struct`).
 Common::Define_Notice_Kind!(
 	LedgerGeneratorKind,
+
 	"LedgerGenerator",
+
 	LedgerRowRow,
+
 	Columns = ["ID", "Owner", "Producer", "Source", "Version", "Schema", "Certificate", "Regen", "Policy", "CertificatePolicy", "Status", "Model", "Inputs", "Outputs", "Renderer", "Effect", "Gate", "Renderers", "Mechanism", "Language"],
+
 	Validate = Validate_Generator
 );
 
@@ -97,10 +104,12 @@ Common::Define_Notice_Kind!(
 pub type GeneratorRow = Common::Notice::Row<LedgerGeneratorKind>;
 
 impl LedgerRowRow {
+
 	/// Wraps this generator body as one canonical Container row.
 	pub fn As_Container(&self) -> GeneratorRow {
 		GeneratorRow::From_Body(
 			format!("Generator/{}", self.ID),
+
 			self.clone(),
 		)
 	}

@@ -12,6 +12,7 @@
 /// One observed file's change stamp.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RunWatcherStamp {
+
 	/// The file's byte length at the observation.
 	pub Len: u64,
 

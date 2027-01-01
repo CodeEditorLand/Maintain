@@ -30,6 +30,7 @@
 /// Returns `Enum::ConfigNotFound` when `ConfigPath` cannot be read and
 /// `Enum::ConfigParse` when its text is not valid JSON.
 pub fn Fn(ConfigPath:&Path) -> RunErrorResultType<BBTreeMap<String, Profile>> {
+
 	let Content = Hosted::Scan::File::Text(ConfigPath)
 		.map_err(|_Cause| RunErrorRunError::ConfigNotFound(ConfigPath.to_path_buf()))?;
 

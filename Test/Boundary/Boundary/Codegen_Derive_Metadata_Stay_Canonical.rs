@@ -3,6 +3,7 @@
 /// Codegen, Derive and Generator leaf docs, crate metadata, path literals, renderer identities and GeneratorRegistry prose stay canonical.
 #[test]
 fn Codegen_Derive_Metadata_Stay_Canonical() {
+
 	let Root = crate::Support::Land_Root::Fn();
 
 	let Maintain = Root.join("Element/Maintain");
@@ -83,6 +84,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 
 		if !Manifest.is_file() {
 			Stale.push(format!("Element/Maintain/{Name}: missing Cargo.toml"));
+
 			continue;
 		}
 
@@ -154,6 +156,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 
 	let Rest_Text = Files(
 		&Maintain.join("DeriveImplementation/Source/Implementation/Path/Rest"),
+
 		&["rs"],
 	)
 	.iter()
@@ -180,6 +183,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 
 		assert!(
 			Source.contains(Needle),
+
 			"{Crate} must preserve renderer identity `{Needle}`"
 		);
 	}
@@ -206,9 +210,11 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 				}
 
 				if Line.contains("\"Codegen::")
+
 					&& (Line.contains("/1\"")
 						|| Line.contains("/2\"")
 						|| Line.contains("\"Codegen::Engine::Contract\""))
+
 				{
 					Owns = true;
 				}
@@ -224,6 +230,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 		if !Renderer_Identities
 			.iter()
 			.any(|(Pinned, _)| *Pinned == Crate.as_str())
+
 		{
 			Stale.push(format!(
 				"Element/Maintain/{Crate}/Source: renderer identity literals are not pinned by Renderer_Identities"
@@ -240,7 +247,9 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 		if Old_Codegen(Line) {
 			Stale.push(format!(
 				"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: old Codegen prose `{}`",
+
 				Index + 1,
+
 				Line.trim()
 			));
 		}
@@ -248,7 +257,9 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 		if Moved_Derive(Line) {
 			Stale.push(format!(
 				"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: old Derive prose `{}`",
+
 				Index + 1,
+
 				Line.trim()
 			));
 		}
@@ -283,13 +294,21 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 			At += 1;
 
 			let mut ID = String::new();
+
 			let mut Verb = String::new();
+
 			let mut Regen = String::new();
+
 			let mut Owner = String::new();
+
 			let mut Producer = String::new();
+
 			let mut Source = String::new();
+
 			let mut Version = String::new();
+
 			let mut Schema = String::new();
+
 			let mut Certificate = String::new();
 
 			while At < Lines.len() && Lines[At].trim() != "}," {
@@ -353,28 +372,43 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 			}
 
 			if ID.is_empty()
+
 				|| Owner.is_empty()
+
 				|| Producer.is_empty()
+
 				|| Source.is_empty()
+
 				|| Regen.is_empty()
+
 				|| Version.is_empty()
+
 				|| Schema.is_empty()
+
 				|| !Root.join(&Source).exists()
+
 				|| (!Certificate.is_empty() && !Root.join(&Certificate).exists())
+
 				|| !Regen.starts_with("cargo run ")
+
 			{
 				Stale.push(format!(
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: generator `{ID}` has incomplete metadata (Owner=`{Owner}`, Producer=`{Producer}`, Source=`{Source}`, Regen=`{Regen}`, Version=`{Version}`, Schema=`{Schema}`, Certificate=`{Certificate}`)",
+
 					Start + 1
 				));
 			}
 
 			if !ID.is_empty()
+
 				&& !Owner.is_empty()
+
 				&& !ID.starts_with(&format!("{Owner}."))
+
 			{
 				Stale.push(format!(
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: generator `{ID}` ID does not start with Owner `{Owner}.`",
+
 					Start + 1
 				));
 			}
@@ -387,6 +421,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 				if Verb.is_empty() || Regen != Expected {
 					Stale.push(format!(
 						"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: {ID} Regen `{Regen}` does not match verb `{Verb}`",
+
 						Start + 1
 					));
 				}
@@ -405,6 +440,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 	if !Generator_Duplicates.is_empty() {
 		Stale.push(format!(
 			"Element/Maintain/GeneratorRegistry/Source/Library.rs: duplicate Generator IDs: {}",
+
 			Generator_Duplicates.join(", ")
 		));
 	}
@@ -428,14 +464,23 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 			Derivation_At += 1;
 
 			let mut Depth = 1usize;
+
 			let mut ID = String::new();
+
 			let mut Verb = String::new();
+
 			let mut Section = String::new();
+
 			let mut Ledger_Row = false;
+
 			let mut Ledger_ID = String::new();
+
 			let mut Domain = String::new();
+
 			let mut Source = String::new();
+
 			let mut Regen = String::new();
+
 			let mut Certificate = String::new();
 
 			while Derivation_At < Lines.len() && Depth > 0 {
@@ -511,15 +556,18 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 			if ID.is_empty() || Verb.is_empty() || Section.is_empty() {
 				Stale.push(format!(
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: Derivation `{ID}` has incomplete metadata (Verb=`{Verb}`, Section=`{Section}`)",
+
 					Start + 1
 				));
 			}
 
 			if Ledger_Row
 				&& (Source.is_empty() || Regen.is_empty() || !Root.join(&Source).exists())
+
 			{
 				Stale.push(format!(
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: Derivation `{ID}` ledger has incomplete Source/Regen (Source=`{Source}`, Regen=`{Regen}`)",
+
 					Start + 1
 				));
 			}
@@ -527,6 +575,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 			if Ledger_Row && (Ledger_ID.is_empty() || Domain.is_empty()) {
 				Stale.push(format!(
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: Derivation `{ID}` ledger has incomplete metadata (Ledger ID=`{Ledger_ID}`, Domain=`{Domain}`)",
+
 					Start + 1
 				));
 			}
@@ -534,6 +583,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 			if !Certificate.is_empty() && !Root.join(&Certificate).exists() {
 				Stale.push(format!(
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: Derivation `{ID}` Certificate path `{Certificate}` does not exist",
+
 					Start + 1
 				));
 			}
@@ -553,6 +603,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 	if !Derivation_Duplicates.is_empty() {
 		Stale.push(format!(
 			"Element/Maintain/GeneratorRegistry/Source/Library.rs: duplicate Derivation IDs: {}",
+
 			Derivation_Duplicates.join(", ")
 		));
 	}
@@ -572,8 +623,11 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 	while Owner_At < Lines.len() {
 		if Lines[Owner_At].trim_start().starts_with("Owner {") {
 			let Start = Owner_At;
+
 			let mut Name = String::new();
+
 			let mut Root_Path = String::new();
+
 			let mut Provides = false;
 
 			loop {
@@ -611,12 +665,16 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 			Owner_Names.push(Name.clone());
 
 			if Name.is_empty()
+
 				|| Root_Path.is_empty()
+
 				|| !Root.join(&Root_Path).is_dir()
+
 				|| !Provides
 			{
 				Stale.push(format!(
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: Owner row has incomplete metadata (Name=`{Name}`, Root=`{Root_Path}`, Provides={Provides})",
+
 					Start + 1
 				));
 			}
@@ -636,6 +694,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 	if !Owner_Duplicates.is_empty() {
 		Stale.push(format!(
 			"Element/Maintain/GeneratorRegistry/Source/Library.rs: duplicate Owner names: {}",
+
 			Owner_Duplicates.join(", ")
 		));
 	}
@@ -650,107 +709,177 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 
 	assert!(
 		Stale.is_empty(),
+
 		"stale Codegen/Derive leaf metadata:\n{}",
+
 		Stale.join("\n")
 	);
 }
 
 #[test]
 fn Negative_Controls() {
+
 	assert!(Old_Codegen("//! `Codegen::Generator::DTO::Fn`"));
+
 	assert!(Old_Codegen("//! `Element/Maintain/CodegenOutput/Source/Output/Tier.rs`"));
+
 	assert!(Old_Codegen("CodegenGenerator"));
+
 	assert!(!Old_Codegen("//! `Generator::Codegen::Engine::Emit::Skip`"));
+
 	assert!(!Old_Codegen("//! `CodegenIdentity::Identity::IdentityIdentity`"));
+
 	assert!(Old_Codegen_Path("//! `Element/Maintain/Codegen/Source/Output/Tier.rs`"));
+
 	assert!(!Old_Codegen_Path("//! `Codegen::Engine::Emit::Skip`"));
+
 	assert!(Moved_Derive("//! `Derive::Transport::Project`"));
+
 	assert!(Moved_Derive("let X = \"Derive::DTO::Manifest\";"));
+
 	assert!(!Moved_Derive("//! `DeriveTransport::Transport::Project`"));
+
 	assert!(!Moved_Derive("//! `DeriveDTO::DTO::Derive::Surface::Fn`"));
+
 	assert!(!Moved_Derive("//! `Derive::IPC::Project`"));
+
 	assert!(Legacy_Rest_Key("Element/Rest/Generated/Fact/channels.json"));
+
 	assert!(!Legacy_Rest_Key("Element/Rest/Generated/Fact/unknown.json"));
+
 	assert_eq!(
 		Quoted_Field("Owner { Name:\"Maintain\", Root:\"Element/Maintain\" },", "Name:\""),
+
 		Some(String::from("Maintain"))
 	);
+
 	assert!(Quoted_Field("Owner {", "Name:\"").is_none());
+
 	assert_eq!(
 		Duplicates(&[
 			String::from("A"),
+
 			String::from("B"),
+
 			String::from("A"),
 		]),
+
 		vec![String::from("A")]
 	);
+
 	let Literals = Path_Literals("let A = \"Element/Common/Foo.rs\";\nlet B = \"Element/Common/{Name}.rs\";\n");
+
 	assert_eq!(Literals.len(), 1);
+
 	assert_eq!(Literals[0], "Element/Common/Foo.rs");
 }
 
 /// The seven legacy Rest logical fact keys that are derivation identifiers, not files.
 const Legacy_Rest:&[&str] = &[
 	"Element/Rest/Generated/Fact/channels.json",
+
 	"Element/Rest/Generated/Fact/commands.json",
+
 	"Element/Rest/Generated/Fact/events.json",
+
 	"Element/Rest/Generated/Fact/proxies.json",
+
 	"Element/Rest/Generated/Fact/schemas.json",
+
 	"Element/Rest/Generated/Fact/services.json",
+
 	"Element/Rest/Generated/Fact/surfaces.json",
 ];
 
 /// Representative renderer identity literals, one per Codegen* crate that owns any.
 const Renderer_Identities:&[(&str, &str)] = &[
 	("CodegenDTO", "Codegen::Contract::Render::Module/1"),
+
 	("CodegenDiagnosticRegistry", "Codegen::Generator::DiagnosticRegistry::RenderTypeScript/1"),
+
 	("CodegenDirectoryFence", "Codegen::Generator::DirectoryFence::Render/1"),
+
 	("CodegenEndpoint", "Codegen::Generator::Endpoint::RenderRust/1"),
+
 	("CodegenEngine", "Codegen::Engine::Contract"),
+
 	("CodegenEnvironmentDescriptor", "Codegen::Generator::EnvironmentDescriptor::RenderTypeScript/1"),
+
 	("CodegenEnvironmentRegistry", "Codegen::Generator::EnvironmentRegistry::RenderRust/1"),
+
 	("CodegenIdentity", "Codegen::Generator::Identity::BuildInfo::RenderDocs/1"),
+
 	("CodegenLanguageFeatureSurface", "Codegen::Generator::LanguageFeatureSurface::Render::Map/2"),
+
 	("CodegenMainThreadProtocol", "Codegen::Generator::MainThreadProtocol::Render/2"),
+
 	("CodegenObjectOwnership", "Codegen::Generator::ObjectOwnership::RenderRust/1"),
+
 	("CodegenPathLayout", "Codegen::Generator::PathLayout::RenderTypeScript/1"),
+
 	("CodegenProduct", "Codegen::Product::Merge::Render/1"),
+
 	("CodegenProtocol", "Codegen::Generator::Protocol::Render::MountainRPC/1"),
+
 	("CodegenReverse", "Codegen::Generator::Reverse::Render/1"),
+
 	("CodegenServices", "Codegen::Generator::Services::Registry::RenderRust/1"),
+
 	("CodegenSkyBridgeAdapters", "Codegen::Generator::SkyBridgeAdapters::Render/1"),
+
 	("CodegenTransport", "Codegen::Output::Transport::SurfaceDescriptor::RenderRust/1"),
+
 	("CodegenSync", "Codegen::Sync::Registry::Channel::RenderCompact/1"),
+
 	("CodegenTerminalRegistry", "Codegen::Generator::TerminalRegistry::RenderRust/1"),
+
 	("CodegenTier", "Codegen::Output::Tier::Render/1"),
+
 	("CodegenTransport", "Codegen::Output::Transport::SurfaceDescriptor::RenderRust/1"),
+
 	("CodegenURISchemeRegistry", "Codegen::Generator::URISchemeRegistry::RenderRust/1"),
+
 	("CodegenValueConverters", "Codegen::Generator::ValueConverters::RenderRust/1"),
 ];
 
 /// Whether one literal is one of the seven legacy Rest logical fact keys.
 fn Legacy_Rest_Key(Literal:&str) -> bool {
+
 	Legacy_Rest.contains(&Literal)
 }
 
 /// Whether one line names a retired Codegen crate path or old generator symbol.
 fn Old_Codegen(Line:&str) -> bool {
+
 	let Cleaned = Line.replace("Generator::Codegen::", "VALID::");
 
 	for Needle in [
 		"Codegen::Generator",
+
 		"Codegen::Product",
+
 		"Codegen::Sync",
+
 		"Codegen::Engine",
+
 		"Codegen::Output",
+
 		"Codegen::Contract",
+
 		"Codegen::Derivation",
+
 		"Codegen::Identity",
+
 		"CodegenGenerator",
+
 		"Element/Maintain/Codegen/Source",
+
 		"Element/Maintain/CodegenContract/Source/Generator/",
+
 		"Element/Maintain/CodegenContract/Source/Derivation/",
+
 		"Element/Maintain/CodegenOutput/Source/Output/Tier",
+
 		"Element/Maintain/CodegenOutput/Source/Output/Transport",
 	] {
 		if Cleaned.contains(Needle) {
@@ -763,12 +892,18 @@ fn Old_Codegen(Line:&str) -> bool {
 
 /// Whether one line names a retired Codegen source path.
 fn Old_Codegen_Path(Line:&str) -> bool {
+
 	for Needle in [
 		"Element/Maintain/Codegen/Source",
+
 		"CodegenGenerator",
+
 		"Element/Maintain/CodegenContract/Source/Generator/",
+
 		"Element/Maintain/CodegenContract/Source/Derivation/",
+
 		"Element/Maintain/CodegenOutput/Source/Output/Tier",
+
 		"Element/Maintain/CodegenOutput/Source/Output/Transport",
 	] {
 		if Line.contains(Needle) {
@@ -781,6 +916,7 @@ fn Old_Codegen_Path(Line:&str) -> bool {
 
 /// Every value that occurs more than once, in first-duplicate order.
 fn Duplicates(Values:&[String]) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Seen:Vec<String> = Vec::new();
@@ -800,6 +936,7 @@ fn Duplicates(Values:&[String]) -> Vec<String> {
 
 /// The first quoted field value following one prefix on a line.
 fn Quoted_Field(Line:&str, Prefix:&str) -> Option<String> {
+
 	let Rest = Line.split_once(Prefix)?.1;
 
 	let End = Rest.find('"')?;
@@ -809,6 +946,7 @@ fn Quoted_Field(Line:&str, Prefix:&str) -> Option<String> {
 
 /// Whether one line names a moved Derive::<Context> module instead of its leaf crate.
 fn Moved_Derive(Line:&str) -> bool {
+
 	let mut At = 0usize;
 
 	while let Some(Start) = Line[At..].find("Derive::") {
@@ -830,24 +968,41 @@ fn Moved_Derive(Line:&str) -> bool {
 		if !Preceded
 			&& [
 				"DTO",
+
 				"Transport",
+
 				"Reverse",
+
 				"Editor",
+
 				"SkyChannel",
+
 				"Channel",
+
 				"Implementation",
+
 				"Handler",
+
 				"Track",
+
 				"Run",
+
 				"Discard",
+
 				"Surface",
+
 				"FactKeys",
+
 				"Stub",
+
 				"Provider",
+
 				"Runtime",
+
 				"SkyEvent",
 			]
 			.contains(&Name.as_str())
+
 		{
 			return true;
 		}
@@ -860,6 +1015,7 @@ fn Moved_Derive(Line:&str) -> bool {
 
 /// Repository-relative path-like string literals in one source file.
 fn Path_Literals(Text:&str) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	for Line in Text.lines() {
@@ -876,8 +1032,11 @@ fn Path_Literals(Text:&str) -> Vec<String> {
 
 			let Prefix = [
 				"Element/",
+
 				"Substrate/",
+
 				"Documentation/",
+
 				"Dependency/",
 			]
 			.iter()
@@ -900,6 +1059,7 @@ fn Path_Literals(Text:&str) -> Vec<String> {
 
 /// Every file below one directory with one of the requested extensions.
 fn Files(Directory:&Path, Extensions:&[&str]) -> Vec<PathBuf> {
+
 	let mut Out:Vec<PathBuf> = Vec::new();
 
 	let mut Stack:Vec<PathBuf> = vec![Directory.to_path_buf()];
@@ -915,6 +1075,7 @@ fn Files(Directory:&Path, Extensions:&[&str]) -> Vec<PathBuf> {
 			if Path.is_dir() {
 				if !matches!(
 					Path.file_name().and_then(|Each| Each.to_str()),
+
 					Some("Target" | "target" | "node_modules" | ".git" | "Documentation")
 				) {
 					Stack.push(Path);
@@ -923,6 +1084,7 @@ fn Files(Directory:&Path, Extensions:&[&str]) -> Vec<PathBuf> {
 				.extension()
 				.and_then(|Each| Each.to_str())
 				.is_some_and(|Each| Extensions.contains(&Each))
+
 			{
 				Out.push(Path);
 			}

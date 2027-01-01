@@ -2,6 +2,7 @@
 
 /// Write a v1 receipt: the family name without a generation.
 pub(crate) fn Fn(Root:&Path, Identity:&str) {
+
 	let Value = Record::Receipt::RecordReceipt {
 		Artifact:Artifact.to_string(),
 

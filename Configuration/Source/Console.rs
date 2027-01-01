@@ -58,6 +58,7 @@ mod Support;
 /// Returns `Err` when the store path cannot be resolved or a dispatched
 /// command fails; the failed command ends the session.
 pub fn Fn(Store: Option<String>) -> Result<(), String> {
+
 	let Path = crate::Console::Support::Store_Path::Fn(Store)?;
 
 	println!("Land Console - store {}", Path.display());
@@ -182,13 +183,21 @@ pub fn Fn(Store: Option<String>) -> Result<(), String> {
 
 		let _ = Store::Knowledge::Turn::Record::Fn(
 			&Path,
+
 			&Session,
+
 			"Model",
+
 			Words[0],
+
 			&Args,
+
 			&Before,
+
 			&After,
+
 			&[],
+
 			Verdict,
 		);
 

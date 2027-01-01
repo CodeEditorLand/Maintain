@@ -20,6 +20,7 @@ pub fn Fn(
 
 	Store:Option<String>,
 ) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -48,9 +49,12 @@ pub fn Fn(
 
 		println!(
 			"{}",
+
 			::KnowledgeCore::Ask::One::One(
 				std::path::Path::new(&Store),
+
 				Element,
+
 				Kind,
 			)
 			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?
@@ -62,6 +66,7 @@ pub fn Fn(
 
 	let Artefacts = ::KnowledgeCore::Ask::Fn::Fn(
 		std::path::Path::new(&Store),
+
 		Element.as_deref(),
 	)
 	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
@@ -82,6 +87,7 @@ pub fn Fn(
 	for Each in &Artefacts {
 		println!(
 			"  {:<18} {:<8} {:<44} {}",
+
 			Each.Element, Each.Kind, Each.At, Each.Digest
 		);
 	}
@@ -90,4 +96,5 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

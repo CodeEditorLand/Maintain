@@ -11,6 +11,7 @@
 
 /// Record every object-literal binding in a variable statement.
 pub fn Fn(Sheet:&Sheet, Report:&mut Report, Statement:&VariableDeclaration) {
+
 	for Each in &Statement.declarations {
 		let Name = match &Each.id {
 			BindingPattern::BindingIdentifier(It) => It.name.to_string(),

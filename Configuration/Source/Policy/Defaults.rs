@@ -21,6 +21,7 @@ mod Gather;
 
 /// The resolved policy: every key at its compiled default.
 pub fn Fn() -> crate::Policy::MaintainPolicy {
+
 	crate::Policy::MaintainPolicy {
 		Cargo:crate::Policy::Cargo::PolicyCargo {
 			Allow:Vec::new(),

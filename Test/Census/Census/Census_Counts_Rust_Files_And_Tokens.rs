@@ -3,6 +3,7 @@
 /// Assert the census counts two files, three lines and one of each token.
 #[test]
 fn Census_Counts_Rust_Files_And_Tokens() {
+
 	let Path = crate::Support::Temp_Tree::Fn("counts");
 
 	let Report = Census::Fn::Fn(&Path).expect("census");

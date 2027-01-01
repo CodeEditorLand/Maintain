@@ -15,6 +15,7 @@
 /// Any other union - two records, a string literal set, an intersection - is
 /// outside the vocabulary and refuses rather than becoming a guess.
 pub fn Fn(Union:&ast::TSUnionType<'_>, Selected:&str, Known:&[Type]) -> String {
+
 	let mut Inner:Option<&ast::TSType<'_>> = None;
 
 	let mut Absent = false;
@@ -22,6 +23,7 @@ pub fn Fn(Union:&ast::TSUnionType<'_>, Selected:&str, Known:&[Type]) -> String {
 	for Each in Union.types.iter() {
 		match Each {
 			ast::TSType::TSNullKeyword(_)
+
 			| ast::TSType::TSUndefinedKeyword(_) => Absent = true,
 
 			Other => {

@@ -25,13 +25,16 @@ pub fn Fn(
 
 	LiveReloadPort: u16,
 ) {
+
 	Environment.insert(
 		::RunFallback::Switch::HotReloadEnvironmentVariable::Const.to_string(),
+
 		HotReload.to_string(),
 	);
 
 	Environment.insert(
 		::RunFallback::Switch::WatchEnvironmentVariable::Const.to_string(),
+
 		Watch.to_string(),
 	);
 

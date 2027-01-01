@@ -16,6 +16,7 @@
 
 /// Render the typed ratchet baseline projection.
 pub fn Projection(Baseline:&super::Model::Baseline) -> String {
+
 	let mut Out = String::new();
 
 	Out.push_str(
@@ -36,25 +37,33 @@ pub fn Projection(Baseline:&super::Model::Baseline) -> String {
 
 	let _ = write!(
 		Out,
+
 		"pub const Schema: &str = {};\n\n",
+
 		Quote(&Baseline.Schema)
 	);
 
 	let _ = write!(
 		Out,
+
 		"pub const Domain: &str = {};\n\n",
+
 		Quote(&Baseline.Domain)
 	);
 
 	let _ = write!(
 		Out,
+
 		"pub const Version: &str = {};\n\n",
+
 		Quote(&Baseline.Version)
 	);
 
 	let _ = write!(
 		Out,
+
 		"pub const Digest: &str = {};\n\n",
+
 		Quote(&Baseline.Digest)
 	);
 
@@ -85,6 +94,7 @@ pub fn Projection(Baseline:&super::Model::Baseline) -> String {
 	for (Name, Values) in [("CATEGORY", &Category), ("ID", &ID)] {
 		let _ = writeln!(
 			Out,
+
 			"/// Packed column {Name} in row order.\nconst {Name}: &[u16] = &["
 		);
 
@@ -95,6 +105,7 @@ pub fn Projection(Baseline:&super::Model::Baseline) -> String {
 
 	let _ = writeln!(
 		Out,
+
 		"/// Packed column BYTES in row order.\nconst BYTES: &[u64] = &["
 	);
 
@@ -108,6 +119,7 @@ pub fn Projection(Baseline:&super::Model::Baseline) -> String {
 
 	let _ = writeln!(
 		Out,
+
 		"const fn Build_Entries() -> [(&'static str, &'static str, u64); {Count}] {{\n\tlet mut Rows: [(&'static str, &'static str, u64); {Count}] = [(\"\", \"\", 0); {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tRows[Index] = (\n\t\t\tText(STRINGS, CATEGORY, Index),\n\t\t\tText(STRINGS, ID, Index),\n\t\t\tBYTES[Index],\n\t\t);\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n"
 	);
 
@@ -118,6 +130,7 @@ pub fn Projection(Baseline:&super::Model::Baseline) -> String {
 
 /// Intern one baseline string into the shared pool and return its `u16` index.
 fn Intern<'a>(Pool:&mut Vec<&'a str>, Text:&'a str) -> u16 {
+
 	if let Some(Index) = Pool.iter().position(|Each| *Each == Text) {
 		return Index as u16;
 	}
@@ -129,6 +142,7 @@ fn Intern<'a>(Pool:&mut Vec<&'a str>, Text:&'a str) -> u16 {
 
 /// Append one packed column, sixteen values per line.
 fn Push_Column<T:std::fmt::Display>(Out:&mut String, Values:&[T]) {
+
 	for Chunk in Values.chunks(16) {
 		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
 
@@ -138,11 +152,14 @@ fn Push_Column<T:std::fmt::Display>(Out:&mut String, Values:&[T]) {
 
 /// Render the human-readable size report.
 pub fn Text(Report:&super::Model::Report) -> String {
+
 	let mut Out = String::new();
 
 	let _ = write!(
 		Out,
+
 		"size-budget\t{}\tbaseline-present={}\n",
+
 		Report.Schema, Report.Baseline_Present
 	);
 
@@ -159,13 +176,21 @@ pub fn Text(Report:&super::Model::Report) -> String {
 
 		let _ = write!(
 			Out,
+
 			"entry\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+
 			Entry.Category.Label(),
+
 			Entry.ID,
+
 			Entry.Bytes,
+
 			Entry.Files,
+
 			Verdict,
+
 			Entry.Explained,
+
 			Entry.Detail.replace(['\r', '\n', '\t'], " ")
 		);
 	}
@@ -173,10 +198,15 @@ pub fn Text(Report:&super::Model::Report) -> String {
 	for Finding in &Report.Findings {
 		let _ = write!(
 			Out,
+
 			"finding\t{}\t{}\t{}\t{}\n",
+
 			Finding.Kind,
+
 			Finding.Category.Label(),
+
 			Finding.ID,
+
 			Finding.Detail.replace(['\r', '\n', '\t'], " ")
 		);
 	}

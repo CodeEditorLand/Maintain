@@ -26,14 +26,17 @@
 /// Input of the decision-policy domain: the Land root.
 #[derive(Clone, Debug, Default)]
 pub struct Input {
+
 	pub Root: PathBuf,
 }
 
 impl Input {
+
 	pub fn New(Root: impl Into<PathBuf>) -> Self { Input { Root: Root.into() } }
 }
 
 fn Push_Part(Buffer: &mut Vec<u8>, Text: &str) {
+
 	Buffer.extend_from_slice(&(Text.len() as u64).to_le_bytes());
 
 	Buffer.extend_from_slice(Text.as_bytes());
@@ -41,6 +44,7 @@ fn Push_Part(Buffer: &mut Vec<u8>, Text: &str) {
 
 /// Length-prefixed SHA-256 of the canonical decision map.
 pub fn Digest_Of(Output: &Output) -> String {
+
 	let mut Buffer: Vec<u8> = Vec::new();
 
 	Push_Part(&mut Buffer, Output.Schema.as_str());
@@ -50,13 +54,20 @@ pub fn Digest_Of(Output: &Output) -> String {
 	for (Map_Key, Row) in &Output.Decisions {
 		Push_Part(
 			&mut Buffer,
+
 			&format!(
 				"{}\t{}\t{}\t{}\t{}\t{}",
+
 				Map_Key,
+
 				Row.Kind,
+
 				Row.Key,
+
 				Row.Value,
+
 				Row.Reason,
+
 				Row.Provenance
 			),
 		);
@@ -72,6 +83,7 @@ pub fn Digest_Of(Output: &Output) -> String {
 /// Never fails today; the `Result` keeps the derivation domain's fallible
 /// contract for future authored sources.
 pub fn Fn(_Root: &Path) -> Result<Output, String> {
+
 	let mut Decisions: BBTreeMap<String, Decision> = BBTreeMap::new();
 
 	let mut Operation_Classes: usize = 0;
@@ -141,6 +153,7 @@ pub fn Fn(_Root: &Path) -> Result<Output, String> {
 /// summary drift are `Error` findings. There is no unclassified backlog here:
 /// ownership lives in the generated `MainThreadProtocol.ts`.
 pub fn Validate_Fn(Output: &Output) -> Vec<Finding> {
+
 	let mut Findings: Vec<Finding> = Vec::new();
 
 	for (Map_Key, Row) in &Output.Decisions {
@@ -152,6 +165,7 @@ pub fn Validate_Fn(Output: &Output) -> Vec<Finding> {
 
 				Message: format!(
 					"map key {Map_Key} does not match {} {}",
+
 					Row.Kind, Row.Key
 				),
 
@@ -167,6 +181,7 @@ pub fn Validate_Fn(Output: &Output) -> Vec<Finding> {
 
 				Message: format!(
 					"decision {} {} has an empty reason or provenance",
+
 					Row.Kind, Row.Key
 				),
 
@@ -183,7 +198,9 @@ pub fn Validate_Fn(Output: &Output) -> Vec<Finding> {
 
 			Message: format!(
 				"summary Total={} but rows={}",
+
 				Output.Summary.Total,
+
 				Output.Decisions.len()
 			),
 
@@ -205,6 +222,7 @@ pub fn Validate_Fn(Output: &Output) -> Vec<Finding> {
 
 			Message: format!(
 				"summary OperationClasses={} but rows={Operation_Classes}",
+
 				Output.Summary.OperationClasses
 			),
 
@@ -214,7 +232,9 @@ pub fn Validate_Fn(Output: &Output) -> Vec<Finding> {
 
 	for (Kind, Expected) in [
 		("ChannelRouteSwallow", Output.Summary.ChannelRouteSwallows),
+
 		("ChannelRouteTier", Output.Summary.ChannelRouteTiers),
+
 		("ChannelRouteAlias", Output.Summary.ChannelRouteAliases),
 	] {
 		let Actual =
@@ -240,6 +260,7 @@ pub fn Validate_Fn(Output: &Output) -> Vec<Finding> {
 pub struct Domain;
 
 impl DerivationDomain for Domain {
+
 	type Input = Input;
 
 	type Output = super::Model::Output;
@@ -253,19 +274,25 @@ impl DerivationDomain for Domain {
 
 		let Parts = [
 			Part::Text(Self::ID),
+
 			Part::Text(Self::VERSION),
+
 			Part::Bare(Input.Root.join(
 				"Element/Maintain/DecisionPolicy/Source/Policy.rs",
 			)),
+
 			Part::Bare(
 				Input.Root.join("Substrate/Hosted/Source/Backoff/Policy.rs"),
 			),
+
 			Part::Bare(Input.Root.join(
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs",
 			)),
+
 			Part::Bare(Input.Root.join(
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Tier.rs",
 			)),
+
 			Part::Bare(Input.Root.join(
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Alias.rs",
 			)),
@@ -273,8 +300,11 @@ impl DerivationDomain for Domain {
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
+
 			Self::VERSION,
+
 			&Input.Root.to_string_lossy(),
+
 			&Parts,
 		)
 	}
@@ -296,8 +326,11 @@ impl DerivationDomain for Domain {
 
 					_ => Hosted::Derivation::Severity::Note,
 				},
+
 				Each.Code.as_str(),
+
 				Each.Message.as_str(),
+
 				Some(Each.Subject.as_str()),
 			);
 		}
@@ -321,6 +354,7 @@ impl DerivationDomain for Domain {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use Hosted::Derivation::{
 	Artifact,
 	Context,

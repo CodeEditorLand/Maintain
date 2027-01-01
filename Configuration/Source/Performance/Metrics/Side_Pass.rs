@@ -15,6 +15,7 @@
 /// Rest Fact side-pass cache hits/misses/derived/published/pruned.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Row {
+
 	/// Verified cache hits whose derivation and publish were skipped.
 	pub Hits:u64,
 
@@ -32,12 +33,17 @@ pub struct Row {
 }
 
 impl From<&SidePassCache::Summary> for Row {
+
 	fn from(Value:&SidePassCache::Summary) -> Self {
 		Row {
 			Hits:Value.Hits,
+
 			Misses:Value.Misses,
+
 			Derived:Value.Derived,
+
 			Published:Value.Published,
+
 			Pruned:Value.Pruned,
 		}
 	}

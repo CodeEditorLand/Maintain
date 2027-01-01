@@ -25,6 +25,7 @@ pub mod Scan;
 /// The shared state of one walk, borrowed by every worker thread.
 #[derive(Clone, Copy)]
 pub(super) struct WalkShared<'A, F, V> {
+
 	pub(super) Injector:&'A Injector<(PathBuf, PathBuf)>,
 
 	pub(super) Stealers:&'A [Stealer<(PathBuf, PathBuf)>],

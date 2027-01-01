@@ -22,6 +22,7 @@ pub mod Feature;
 /// The workbench settings of the configuration file.
 #[derive(Debug, Deserialize, Clone)]
 pub struct ConfigurationWorkbench {
+
 	/// The workbench type used when a profile names none.
 	#[serde(rename = "default")]
 	pub Default:Option<String>,
@@ -36,4 +37,5 @@ pub struct ConfigurationWorkbench {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::Deserialize;

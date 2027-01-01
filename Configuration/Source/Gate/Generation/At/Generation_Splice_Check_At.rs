@@ -54,6 +54,7 @@ fn Generator() -> String { format!("Maintain.Gate.GenerationSpliceCheck@{Schema}
 /// emission is refused unless it is converted to the canonical mechanics, covered
 /// by a typed exemption, or still within its committed emission baseline.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
+
 	Check(LandRoot, &crate::Registry::Ledger::Fn())
 }
 
@@ -63,6 +64,7 @@ pub fn Check(
 
 	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<(), String> {
+
 	let Emitters = Emitters(Ledger)?;
 
 	let Exemptions = Exemptions(LandRoot, Ledger, &Emitters)?;
@@ -80,6 +82,7 @@ pub fn Check(
 			if Has_Baseline {
 				return Err(format!(
 					"emission baseline names mechanism-exempt source `{}`; remove it",
+
 					Emitter.Path
 				));
 			}
@@ -179,6 +182,7 @@ pub fn Check(
 
 
 struct Emitter {
+
 	Path:String,
 
 	Mechanisms:Vec<Mechanism>,
@@ -187,6 +191,7 @@ struct Emitter {
 }
 
 struct Exemption_Row {
+
 	Source:String,
 
 	Pattern:Emission_Pattern,
@@ -195,6 +200,7 @@ struct Exemption_Row {
 }
 
 struct Baseline_Row {
+
 	Source:String,
 
 	Pattern:Emission_Pattern,
@@ -203,10 +209,12 @@ struct Baseline_Row {
 }
 
 fn Mechanism_Exempt(Mechanism:Mechanism) -> bool {
+
 	matches!(Mechanism, Mechanism::TemplateExempt | Mechanism::Report | Mechanism::Config)
 }
 
 fn Row_Languages(Language_Label:&str, Outputs:&[String], Row_ID:&str) -> Result<Vec<Language>, String> {
+
 	let Declared = Language::From_Label(Language_Label).ok_or_else(|| {
 		format!("generation row `{Row_ID}` has unknown Language `{Language_Label}`")
 	})?;
@@ -247,6 +255,7 @@ fn Register(
 
 	Row_ID:&str,
 ) -> Result<(), String> {
+
 	if Path.trim().is_empty() {
 		return Err(format!("generation row `{Row_ID}` has an empty source or renderer path"));
 	}
@@ -273,6 +282,7 @@ fn Register(
 }
 
 fn Emitters(Ledger:&crate::Registry::Ledger::RegistryLedgerRow) -> Result<Vec<Emitter>, String> {
+
 	let mut Out:Vec<Emitter> = Vec::new();
 
 	for Row in &Ledger.Generators {
@@ -305,6 +315,7 @@ fn Emitters(Ledger:&crate::Registry::Ledger::RegistryLedgerRow) -> Result<Vec<Em
 }
 
 fn Pattern_Count(Text:&str, Pattern:Emission_Pattern) -> usize {
+
 	match Pattern {
 		Emission_Pattern::Fmt => Text.matches("format!(").count(),
 
@@ -327,6 +338,7 @@ fn Exemptions(
 
 	Emitters:&[Emitter],
 ) -> Result<Vec<Exemption_Row>, String> {
+
 	let mut Out:Vec<Exemption_Row> = Vec::new();
 
 	for Row in &Ledger.EmissionExemptions {
@@ -345,6 +357,7 @@ fn Exemptions(
 		if !Emitters.iter().any(|Each| Each.Path == Row.Source) {
 			return Err(format!(
 				"generation emission exemption `{}` names no registered ledger source",
+
 				Row.Source
 			));
 		}
@@ -352,7 +365,9 @@ fn Exemptions(
 		if Out.iter().any(|Each| Each.Source == Row.Source && Each.Pattern == Pattern) {
 			return Err(format!(
 				"emission exemption `{}` pattern `{}` is declared twice",
+
 				Row.Source,
+
 				Pattern.Label()
 			));
 		}
@@ -366,7 +381,9 @@ fn Exemptions(
 		if Pattern_Count(&Text, Pattern) == 0 {
 			return Err(format!(
 				"stale emission exemption `{}` pattern `{}`: matches no site",
+
 				Row.Source,
+
 				Pattern.Label()
 			));
 		}
@@ -382,6 +399,7 @@ fn Baselines(
 
 	Emitters:&[Emitter],
 ) -> Result<Vec<Baseline_Row>, String> {
+
 	let mut Out:Vec<Baseline_Row> = Vec::new();
 
 	for Row in &Ledger.EmissionBaseline {
@@ -396,6 +414,7 @@ fn Baselines(
 		if !Emitters.iter().any(|Each| Each.Path == Row.Source) {
 			return Err(format!(
 				"emission baseline `{}` names no registered ledger source",
+
 				Row.Source
 			));
 		}
@@ -403,7 +422,9 @@ fn Baselines(
 		if Out.iter().any(|Each| Each.Source == Row.Source && Each.Pattern == Pattern) {
 			return Err(format!(
 				"emission baseline `{}` pattern `{}` is declared twice",
+
 				Row.Source,
+
 				Pattern.Label()
 			));
 		}
@@ -425,6 +446,7 @@ fn Violations(
 
 	Raw:&impl Fn(Emission_Pattern) -> usize,
 ) -> Vec<String> {
+
 	const Patterns:[Emission_Pattern; 6] = [
 		Emission_Pattern::Fmt,
 
@@ -454,6 +476,7 @@ fn Violations(
 
 			_ => matches!(
 				Exemption,
+
 				Some(
 					Emission_Kind::Report
 						| Emission_Kind::Config
@@ -483,25 +506,33 @@ fn Violations(
 
 			(0, Some(Count)) => Out.push(format!(
 				"stale emission baseline `{}` pattern `{}` count {Count}: no remaining site; lower or remove the row",
+
 				Emitter.Path,
+
 				Pattern.Label()
 			)),
 
 			(Count, None) => Out.push(format!(
 				"generation source `{}` pattern `{}` has {Count} manual source-emission site(s); emit through the canonical owner or add a typed exemption/baseline",
+
 				Emitter.Path,
+
 				Pattern.Label()
 			)),
 
 			(Actual, Some(Count)) if Actual > Count => Out.push(format!(
 				"emission baseline increase `{}` pattern `{}`: {Actual} site(s) exceed baseline {Count}; convert or review the baseline",
+
 				Emitter.Path,
+
 				Pattern.Label()
 			)),
 
 			(Actual, Some(Count)) => Out.push(format!(
 				"stale emission baseline `{}` pattern `{}` count {Count}: only {Actual} site(s) remain; lower the count",
+
 				Emitter.Path,
+
 				Pattern.Label()
 			)),
 		}
@@ -511,6 +542,7 @@ fn Violations(
 }
 
 fn Pattern_Index(Pattern:Emission_Pattern) -> usize {
+
 	match Pattern {
 		Emission_Pattern::Fmt => 0,
 
@@ -527,6 +559,7 @@ fn Pattern_Index(Pattern:Emission_Pattern) -> usize {
 }
 
 fn Flag(Source:&str, Text:&str, Languages:&[Language]) -> Result<[usize; 6], String> {
+
 	let Rust = Languages.contains(&Language::Rust);
 
 	let TypeScript = Languages.contains(&Language::TypeScript);
@@ -551,6 +584,7 @@ fn Flag(Source:&str, Text:&str, Languages:&[Language]) -> Result<[usize; 6], Str
 }
 
 struct Emission_Visitor {
+
 	Pattern:Option<Emission_Pattern>,
 
 	Rust:bool,
@@ -561,6 +595,7 @@ struct Emission_Visitor {
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Emission_Visitor {
+
 	/// Skip attributes so doc comments never contribute a literal.
 
 	fn visit_attribute(&mut self, _Node:&'ast syn::Attribute) {}
@@ -638,6 +673,7 @@ impl<'ast> syn::visit::Visit<'ast> for Emission_Visitor {
 }
 
 fn Is_String_From(Func:&syn::Expr) -> bool {
+
 	let syn::Expr::Path(Path) = Func else { return false; };
 
 	let mut Segments = Path.path.segments.iter().rev();
@@ -660,6 +696,7 @@ fn Scan_Tokens(
 
 	Counts:&mut [usize; 6],
 ) {
+
 	for Tree in Tokens.clone() {
 		match Tree {
 			proc_macro2::TokenTree::Group(Group) => {
@@ -690,6 +727,7 @@ fn Record_Literal(
 
 	Counts:&mut [usize; 6],
 ) {
+
 	if Is_Refusal(Value) { return; }
 
 	if let Some(Pattern) = Pattern {
@@ -706,6 +744,7 @@ fn Record_Literal(
 }
 
 fn Is_Refusal(Text:&str) -> bool {
+
 	let Lower = Text.trim_start().to_ascii_lowercase();
 
 	[
@@ -734,6 +773,7 @@ fn Is_Refusal(Text:&str) -> bool {
 }
 
 fn Has_Marker(Text:&str, Rust:bool, TypeScript:bool) -> bool {
+
 	if Text.contains("// Generated by") { return true; }
 
 	if Rust
@@ -766,6 +806,7 @@ fn Has_Marker(Text:&str, Rust:bool, TypeScript:bool) -> bool {
 		]
 		.iter()
 		.any(|Marker| Text.contains(*Marker))
+
 	{
 		return true;
 	}
@@ -794,6 +835,7 @@ fn Has_Marker(Text:&str, Rust:bool, TypeScript:bool) -> bool {
 		]
 		.iter()
 		.any(|Marker| Text.contains(*Marker))
+
 	{
 		return true;
 	}

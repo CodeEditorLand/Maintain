@@ -37,6 +37,7 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use Hosted::Derivation::{
 	Context,
 	Domain as DerivationDomain,
@@ -56,10 +57,12 @@ fn Fingerprint_File(
 
 	Path:&Path,
 ) {
+
 	Parts.push(Hosted::Derivation::Incremental::Part::Labeled(
 		Path.strip_prefix(Root)
 			.map(|Each| Each.to_string_lossy().into_owned())
 			.unwrap_or_else(|_| Path.to_string_lossy().into_owned()),
+
 		Path.to_path_buf(),
 	));
 }
@@ -71,6 +74,7 @@ fn Fingerprint_Path(
 
 	Path:&Path,
 ) {
+
 	use Hosted::Derivation::Incremental::Part;
 
 	if Path.is_file() {
@@ -91,6 +95,7 @@ fn Fingerprint_Path(
 }
 
 impl DerivationDomain for Domain {
+
 	type Input = Input;
 
 	type Output = ::ServiceGraph::Result::ServiceGraphResultRow;
@@ -120,8 +125,11 @@ impl DerivationDomain for Domain {
 
 		for Each in [
 			&Options.EditorSource,
+
 			&Options.BagDeclaration,
+
 			&Options.AccessorSource,
+
 			&Options.MountainSource,
 		] {
 			match Each {
@@ -155,9 +163,13 @@ impl DerivationDomain for Domain {
 
 		for Relative in [
 			"Dependency/Microsoft/Dependency/Editor/src",
+
 			"Element/Sky/Source",
+
 			"Element/Wind/Source",
+
 			"Element/Mountain/Configuration/Source",
+
 			"Element/Rest/Generated/Fact",
 		] {
 			Fingerprint_Path(&mut Parts, Root, &Root.join(Relative));
@@ -211,19 +223,29 @@ impl DerivationDomain for Domain {
 			"{}|witness={}|unknown={}|editor={:?}|bag={:?}|accessor={:?}|\
 			 mountain={:?}|readers={:?}",
 			Root.to_string_lossy(),
+
 			Options.Witness,
+
 			Options.IncludeUnknown,
+
 			Options.EditorSource,
+
 			Options.BagDeclaration,
+
 			Options.AccessorSource,
+
 			Options.MountainSource,
+
 			Options.ReaderDirectories
 		);
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
+
 			Self::VERSION,
+
 			&Descriptor,
+
 			&Parts,
 		)
 	}
@@ -245,8 +267,11 @@ impl DerivationDomain for Domain {
 
 					_ => Hosted::Derivation::Severity::Note,
 				},
+
 				&Each.id,
+
 				&Each.message,
+
 				None,
 			);
 		}
@@ -297,6 +322,7 @@ impl DerivationDomain for Domain {
 
 			Detail:format!(
 				"errors={Errors} warnings={Warnings} total={}",
+
 				Output.Findings.len()
 			),
 		}];
@@ -305,6 +331,7 @@ impl DerivationDomain for Domain {
 
 		Metadata.insert(
 			String::from("Summary"),
+
 			serde_json::to_value(&Output.Summary)
 				.unwrap_or(serde_json::Value::Null),
 		);
@@ -315,16 +342,19 @@ impl DerivationDomain for Domain {
 
 		Metadata.insert(
 			String::from("Findings"),
+
 			serde_json::json!(Output.Findings.len()),
 		);
 
 		Metadata.insert(
 			String::from("Witness"),
+
 			serde_json::Value::Bool(Input.Options.Witness),
 		);
 
 		Metadata.insert(
 			String::from("IncludeUnknown"),
+
 			serde_json::Value::Bool(Input.Options.IncludeUnknown),
 		);
 

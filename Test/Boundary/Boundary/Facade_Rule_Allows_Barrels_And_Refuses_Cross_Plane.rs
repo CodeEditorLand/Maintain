@@ -3,6 +3,7 @@
 /// The shared facade scanner flags only cross-plane `pub use` lines.
 #[test]
 fn Scan_Flags_Only_Cross_Plane_Pub_Use_Lines() {
+
 	let Text = "pub use State::*;\npub use crate::X;\npub use Runtime::*;\npub use ::Store::Cache::FactScan::Clear;\npub use Hosted::Execution::Capacity::{Background};\nuse crate::Q;\n// pub use Hosted::X in comment\n";
 
 	let Hits = Boundary::Scan::Facades_Of::Fn(Text);
@@ -18,6 +19,7 @@ fn Scan_Flags_Only_Cross_Plane_Pub_Use_Lines() {
 /// re-exports, and refuses unlisted cross-plane re-exports.
 #[test]
 fn Elements_Allows_Barrels_And_Exceptions_And_Refuses_Unlisted_Cross_Plane() {
+
 	let Root = crate::Support::Temp_Root::Fn("facades");
 
 	let Air = crate::Support::Write_Element::Fn(&Root, "Air");
@@ -33,30 +35,35 @@ fn Elements_Allows_Barrels_And_Exceptions_And_Refuses_Unlisted_Cross_Plane() {
 
 	std::fs::write(
 		Air.join("Configuration/Source/Library.rs"),
+
 		"pub use Local::*;\npub use crate::Other::Thing;\npub use Runtime::*;\n",
 	)
 	.expect("write barrel Library.rs");
 
 	std::fs::write(
 		Air.join("DecisionPolicy/Source/Policy.rs"),
+
 		"pub use Hosted::Backoff::Policy::{Operation_Class, Operation_Classes};\n",
 	)
 	.expect("write allowlisted Policy.rs");
 
 	std::fs::write(
 		Air.join("DecisionPolicy/Source/Unlisted.rs"),
+
 		"pub use Hosted::File;\n",
 	)
 	.expect("write unlisted Hosted.rs");
 
 	std::fs::write(
 		Air.join("Configuration/Source/Format/Rule/Keys.rs"),
+
 		"pub use Store::*;\n",
 	)
 	.expect("write wrong-root Keys.rs");
 
 	std::fs::write(
 		Air.join("FeatureCore/Source/Model.rs"),
+
 		"pub use Common::Domain::FeatureAvailability::Availability::Availability;\n",
 	)
 	.expect("write allowlisted Model.rs");
@@ -74,7 +81,9 @@ fn Elements_Allows_Barrels_And_Exceptions_And_Refuses_Unlisted_Cross_Plane() {
 			.Facades
 			.iter()
 			.any(|Each| Each.contains("Unlisted.rs:1: pub use Hosted::File;")),
+
 		"{:?}",
+
 		Summary.Facades
 	);
 
@@ -83,25 +92,33 @@ fn Elements_Allows_Barrels_And_Exceptions_And_Refuses_Unlisted_Cross_Plane() {
 			.Facades
 			.iter()
 			.any(|Each| Each.contains("Keys.rs:1: pub use Store::*;")),
+
 		"{:?}",
+
 		Summary.Facades
 	);
 
 	assert!(
 		!Summary.Facades.iter().any(|Each| Each.contains("Library.rs")),
+
 		"{:?}",
+
 		Summary.Facades
 	);
 
 	assert!(
 		!Summary.Facades.iter().any(|Each| Each.contains("Policy.rs")),
+
 		"{:?}",
+
 		Summary.Facades
 	);
 
 	assert!(
 		!Summary.Facades.iter().any(|Each| Each.contains("Model.rs")),
+
 		"{:?}",
+
 		Summary.Facades
 	);
 
@@ -119,6 +136,7 @@ fn Elements_Allows_Barrels_And_Exceptions_And_Refuses_Unlisted_Cross_Plane() {
 /// re-exports, and refuses unlisted cross-plane re-exports.
 #[test]
 fn Report_Allows_Barrels_And_Exceptions_And_Refuses_Unlisted_Cross_Plane() {
+
 	let Root = crate::Support::Temp_Root::Fn("report-facades");
 
 	let Maintain = Root.join("Element/Maintain");
@@ -130,24 +148,28 @@ fn Report_Allows_Barrels_And_Exceptions_And_Refuses_Unlisted_Cross_Plane() {
 
 	std::fs::write(
 		Maintain.join("Cargo.toml"),
+
 		"[package]\nname = \"Maintain\"\nversion = \"0.0.1\"\n",
 	)
 	.expect("write Maintain Cargo.toml");
 
 	std::fs::write(
 		Maintain.join("Configuration/Source/Library.rs"),
+
 		"pub use Local::*;\npub use Runtime::*;\npub use Hosted::File;\n",
 	)
 	.expect("write Library.rs");
 
 	std::fs::write(
 		Maintain.join("DecisionPolicy/Source/Policy.rs"),
+
 		"pub use Hosted::Backoff::Policy::{Operation_Class, Operation_Classes};\n",
 	)
 	.expect("write Policy.rs");
 
 	std::fs::write(
 		Maintain.join("DecisionPolicy/Source/Unlisted.rs"),
+
 		"pub use ::Store::Cache::FactScan::Clear;\n",
 	)
 	.expect("write Unlisted.rs");
@@ -161,7 +183,9 @@ fn Report_Allows_Barrels_And_Exceptions_And_Refuses_Unlisted_Cross_Plane() {
 			.Facades
 			.iter()
 			.any(|Each| Each.contains("Library.rs:3: pub use Hosted::File;")),
+
 		"{:?}",
+
 		Summary.Facades
 	);
 
@@ -171,13 +195,17 @@ fn Report_Allows_Barrels_And_Exceptions_And_Refuses_Unlisted_Cross_Plane() {
 				"Unlisted.rs:1: pub use ::Store::Cache::FactScan::Clear;",
 			)
 		}),
+
 		"{:?}",
+
 		Summary.Facades
 	);
 
 	assert!(
 		!Summary.Facades.iter().any(|Each| Each.contains("Policy.rs")),
+
 		"{:?}",
+
 		Summary.Facades
 	);
 

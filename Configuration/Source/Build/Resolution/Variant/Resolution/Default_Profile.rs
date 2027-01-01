@@ -2,6 +2,7 @@
 
 /// The default build profile for a shell variant.
 pub fn Fn(Shell:&str) -> String {
+
 	match Shell {
 		"Browser" | "BrowserProxy" | "Node" => "debug".to_string(),
 
@@ -16,4 +17,5 @@ use crate::Build::Resolution::Variant::{
 		Resolution::ResolutionResolutionRow as Resolution,
 	},
 };
+
 use self::Fn as Default_Profile;

@@ -12,6 +12,7 @@
 /// One derived Common DTO item.
 #[derive(Debug, Clone)]
 pub struct ModelItem_Model {
+
 	/// Owning family.
 	pub Family:String,
 
@@ -40,6 +41,7 @@ pub struct ModelItem_Model {
 
 /// Validates one ModelItem_Model row: Key is required.
 pub fn Validate_ModelItem_Model(Body:&ModelItem_Model) -> Result<(), String> {
+
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("DeriveDTOModelItem_Model: Key is required"));
 	}
@@ -50,15 +52,21 @@ pub fn Validate_ModelItem_Model(Body:&ModelItem_Model) -> Result<(), String> {
 // Canonical DeriveDTOModelItem_Model Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelItem_ModelKind,
+
 	"DeriveDTOModelItem_Model",
+
 	ModelItem_Model,
+
 	Columns = ["Family", "Key", "Name", "Kind", "Fields", "Variants", "Inner", "Tagged"],
+
 	Validate = Validate_ModelItem_Model
 );
+
 /// Canonical Container row for one ModelItem_Model.
 pub type ModelItem_ModelContainer = Carrier::Row<ModelItem_ModelKind>;
 
 impl ModelItem_Model {
+
 	/// Wraps this ModelItem_Model row as one canonical Container row.
 	pub fn As_Container(&self) -> ModelItem_ModelContainer {
 		ModelItem_ModelContainer::From_Body(format!("DeriveDTOModelItem_Model:{}", self.Key), self.clone())

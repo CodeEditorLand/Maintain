@@ -23,6 +23,7 @@
 /// Merge two profiles, the second overriding the first field by field and
 /// environment key by key.
 pub fn Fn(Base:&Profile, Override:&Profile) -> Profile {
+
 	Profile {
 		Description:Override
 			.Description

@@ -12,11 +12,14 @@
 
 /// Build a completed activation receipt and require it to pass its checks.
 pub fn Fn() -> Result<(), String> {
+
 	let Activation = Operational::Activation::Activation::New::Fn(
 		Operational::Activation::Cue::New::Fn(
 			"gate.cell",
+
 			Operational::Activation::Machine::ActivationMachine::Build,
 		),
+
 		Operational::Activation::Guard::New::Fn("allowed", true),
 	);
 
@@ -28,7 +31,9 @@ pub fn Fn() -> Result<(), String> {
 
 	let Receipt = Operational::Activation::Receipt::New::Fn(
 		Attempt,
+
 		Operational::Activation::Outcome::ActivationOutcomeEnum::Completed,
+
 		"digest",
 	);
 

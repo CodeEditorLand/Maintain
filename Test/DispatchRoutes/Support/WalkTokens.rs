@@ -3,6 +3,7 @@
 /// Descend macro token groups: parse a group as a block or as match arms and
 /// visit the AST; otherwise recurse into its nested groups.
 pub(crate) fn Fn(Tokens:&proc_macro2::TokenStream, Out:&mut Extracted) {
+
 	for Tree in Tokens.clone() {
 		let Group = match Tree {
 			proc_macro2::TokenTree::Group(Value) => Value,
@@ -14,6 +15,7 @@ pub(crate) fn Fn(Tokens:&proc_macro2::TokenStream, Out:&mut Extracted) {
 
 		if let Ok(Block) =
 			syn::parse2::<syn::Block>(quote::quote! { { #Stream } })
+
 		{
 			let mut Visitor = Collector { Out:std::mem::take(Out) };
 
@@ -26,6 +28,7 @@ pub(crate) fn Fn(Tokens:&proc_macro2::TokenStream, Out:&mut Extracted) {
 
 		if let Ok(Expression) =
 			syn::parse2::<Expr>(quote::quote! { match __Land { #Stream } })
+
 		{
 			// Top-level arms of this group are the route arms; nested matches
 			// inside an arm body are not routes, so their literals are not
@@ -34,6 +37,7 @@ pub(crate) fn Fn(Tokens:&proc_macro2::TokenStream, Out:&mut Extracted) {
 				for Arm in &Match.arms {
 					LiteralTokens(
 						&quote::ToTokens::to_token_stream(&Arm.pat),
+
 						&mut Out.Literals,
 					);
 				}

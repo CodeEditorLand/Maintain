@@ -12,6 +12,7 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::json;
 
 use super::{
@@ -33,10 +34,12 @@ use super::{
 };
 
 struct Temp {
+
 	Path:PathBuf,
 }
 
 impl Temp {
+
 	fn New(Name:&str) -> Self {
 		let Unique = SystemTime::now()
 			.duration_since(UNIX_EPOCH)
@@ -45,6 +48,7 @@ impl Temp {
 
 		let Path = std::env::temp_dir().join(format!(
 			"land-package-{Name}-{}-{Unique}",
+
 			std::process::id()
 		));
 
@@ -59,10 +63,12 @@ impl Temp {
 }
 
 impl Drop for Temp {
+
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Path); }
 }
 
 fn Write_File(Base:&Path, Relative:&str, Bytes:&[u8]) {
+
 	let Full = Base.join(Relative);
 
 	if let Some(Parent) = Full.parent() {
@@ -75,6 +81,7 @@ fn Write_File(Base:&Path, Relative:&str, Bytes:&[u8]) {
 fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 fn Empty_Configuration() -> crate::Configuration::MaintainConfigurationRow {
+
 	crate::Configuration::MaintainConfigurationRow {
 		Binary:None,
 
@@ -99,6 +106,7 @@ fn Empty_Configuration() -> crate::Configuration::MaintainConfigurationRow {
 }
 
 fn Tauri_Node_Facts() -> Node_Facts {
+
 	Node_Facts {
 		Name:String::from("node.exe"),
 
@@ -115,6 +123,7 @@ fn Tauri_Node_Facts() -> Node_Facts {
 }
 
 fn Facts(Temp:&Temp) -> Package_Source {
+
 	Package_Source {
 		Land_Root:Temp.Path.display().to_string(),
 
@@ -177,6 +186,7 @@ fn Facts(Temp:&Temp) -> Package_Source {
 }
 
 fn Fixture(Name:&str) -> (Temp, Package_Source, Package_Manifest) {
+
 	let Temp = Temp::New(Name);
 
 	Temp.Write("app/Mountain.exe", b"mountain-executable-fixture");
@@ -185,6 +195,7 @@ fn Fixture(Name:&str) -> (Temp, Package_Source, Package_Manifest) {
 
 	Temp.Write(
 		"app/out/vs/workbench/workbench.js",
+
 		b"console.log('workbench');\n",
 	);
 
@@ -192,6 +203,7 @@ fn Fixture(Name:&str) -> (Temp, Package_Source, Package_Manifest) {
 
 	Temp.Write(
 		"app/out/vs/workbench/fixtures/üm laut汉语/汉语.txt",
+
 		"汉语\n".as_bytes(),
 	);
 
@@ -215,13 +227,16 @@ fn Tauri_Stage_Source(
 
 	Name:&str,
 ) -> (Package_Source, crate::Build::Resolution::Plan::ResolutionPlanRow) {
+
 	let Land = Temp.Path.join("land");
 
 	let Binary = format!("Mountain{}", std::env::consts::EXE_SUFFIX);
 
 	Write_File(
 		&Land,
+
 		&format!("Target/debug/{Binary}"),
+
 		b"mountain-executable-fixture",
 	);
 
@@ -234,17 +249,21 @@ fn Tauri_Stage_Source(
 
 	Write_File(
 		&Land,
+
 		&Node
 			.strip_prefix(&Land)
 			.expect("node under land")
 			.display()
 			.to_string(),
+
 		b"node-executable-fixture",
 	);
 
 	Write_File(
 		&Land,
+
 		"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/index.js",
+
 		b"module.exports = 'cocoon';\n",
 	);
 
@@ -343,6 +362,7 @@ fn Tauri_Stage_Source(
 
 			Notes:vec![String::from(Name)],
 		},
+
 		Plan,
 	)
 }
@@ -354,6 +374,7 @@ fn Rest_Stage_Source(
 
 	Name:&str,
 ) -> (Package_Source, crate::Build::Resolution::Plan::ResolutionPlanRow) {
+
 	let Land = Temp.Path.join("land");
 
 	let Tree = Land.join("Element/Rest/Target/Microsoft/VSCode");
@@ -375,11 +396,13 @@ fn Rest_Stage_Source(
 
 	Write_File(
 		&Land,
+
 		&Node
 			.strip_prefix(&Land)
 			.expect("node under land")
 			.display()
 			.to_string(),
+
 		b"node-executable-fixture",
 	);
 
@@ -469,6 +492,7 @@ fn Rest_Stage_Source(
 
 #[test]
 fn Emits_Canonical_Manifest_And_Verifies() {
+
 	let (Temp, _Facts, Manifest) = Fixture("emit");
 
 	let Outcome = Emit::Write_Manifest(&Manifest).expect("write manifest");
@@ -477,6 +501,7 @@ fn Emits_Canonical_Manifest_And_Verifies() {
 
 	assert_eq!(
 		Outcome.Manifest.Counts,
+
 		Counts {
 			Files:5,
 
@@ -506,9 +531,12 @@ fn Emits_Canonical_Manifest_And_Verifies() {
 
 	assert_eq!(
 		Plan.Features,
+
 		vec![
 			String::from("FeatureCore"),
+
 			String::from("DebugREPL"),
+
 			String::from("DevLog")
 		]
 	);
@@ -607,6 +635,7 @@ fn Emits_Canonical_Manifest_And_Verifies() {
 			.as_ref()
 			.expect("ledger identity")
 			.Profile,
+
 		"debug-bundled"
 	);
 
@@ -622,6 +651,7 @@ fn Emits_Canonical_Manifest_And_Verifies() {
 
 #[test]
 fn Verify_Refuses_Tampered_Unlisted_And_Bom() {
+
 	let (Temp, _Facts, Manifest) = Fixture("tamper");
 
 	Emit::Write_Manifest(&Manifest).expect("write manifest");
@@ -667,6 +697,7 @@ fn Verify_Refuses_Tampered_Unlisted_And_Bom() {
 
 #[test]
 fn Refuses_Labels_That_Disagree_With_Plan() {
+
 	let (Temp, Input_Facts, _Manifest) = Fixture("refuse");
 
 	let Plan =
@@ -680,7 +711,9 @@ fn Refuses_Labels_That_Disagree_With_Plan() {
 	assert!(
 		Emit::Build_Manifest(
 			&Wrong_Variant,
+
 			&Plan,
+
 			"2026-12-28T18:00:00+02:00"
 		)
 		.is_err()
@@ -718,6 +751,7 @@ fn Refuses_Labels_That_Disagree_With_Plan() {
 
 #[test]
 fn Parses_Legacy_Manifest_Without_Plan() {
+
 	let Parsed:Package_Manifest = serde_json::from_str(
 		r#"{
 		"schema": "land.portable-package/v1",
@@ -767,6 +801,7 @@ fn Parses_Legacy_Manifest_Without_Plan() {
 
 #[test]
 fn Parses_Checksum_Lines_And_Rejects_Traversal() {
+
 	let Hash = "A".repeat(64);
 
 	let Text = format!("{Hash}  BUILD.json\n{Hash}  app/a.txt\n");
@@ -809,6 +844,7 @@ fn Parses_Checksum_Lines_And_Rejects_Traversal() {
 
 #[test]
 fn Source_Derives_Plan_Labels_And_Node_Facts() {
+
 	let Temp = Temp::New("source");
 
 	let Land = Temp.Path.join("land");
@@ -819,9 +855,13 @@ fn Source_Derives_Plan_Labels_And_Node_Facts() {
 
 	let Context = crate::Build::Resolution::Plan::Resolve(
 		&Real_Root,
+
 		"debug-bundled",
+
 		&[],
+
 		&[],
+
 		&Empty_Configuration(),
 	)
 	.expect("resolve debug-bundled");
@@ -841,7 +881,9 @@ fn Source_Derives_Plan_Labels_And_Node_Facts() {
 
 	Write_File(
 		&Land,
+
 		"Element/SideCar/Cache.json",
+
 		format!("{{\"Entries\":{{\"{Triple}/NODE/24\":\"v24.24.0\"}}}}")
 			.as_bytes(),
 	);
@@ -883,11 +925,13 @@ fn Source_Derives_Plan_Labels_And_Node_Facts() {
 
 	assert_eq!(
 		Derived.App_Root,
+
 		Package_Root.join("app").display().to_string()
 	);
 
 	assert_eq!(
 		Derived.Node.Name,
+
 		Node.file_name().expect("node name").to_string_lossy().to_string()
 	);
 
@@ -911,6 +955,7 @@ fn Source_Derives_Plan_Labels_And_Node_Facts() {
 
 	assert_eq!(
 		Derived.Executable.as_ref().expect("executable record").Name,
+
 		format!("Mountain{}", std::env::consts::EXE_SUFFIX)
 	);
 
@@ -919,6 +964,7 @@ fn Source_Derives_Plan_Labels_And_Node_Facts() {
 
 #[test]
 fn Stages_Tauri_Fixture_And_Cleans_Stale_App() {
+
 	let Temp = Temp::New("stage-tauri");
 
 	let (Source, Plan) = Tauri_Stage_Source(&Temp, "tauri");
@@ -977,6 +1023,7 @@ fn Stages_Tauri_Fixture_And_Cleans_Stale_App() {
 
 #[test]
 fn Stages_Rest_Fixture_With_Serve_Entrypoint() {
+
 	let Temp = Temp::New("stage-rest");
 
 	let (Source, Plan) = Rest_Stage_Source(&Temp, "rest");
@@ -1010,6 +1057,7 @@ fn Stages_Rest_Fixture_With_Serve_Entrypoint() {
 
 #[test]
 fn Refuses_Missing_Executable_Node_Resource_And_Unsafe_Destination() {
+
 	let Temp = Temp::New("stage-refuse");
 
 	let (Source, Plan) = Tauri_Stage_Source(&Temp, "refuse");
@@ -1086,6 +1134,7 @@ fn Refuses_Missing_Executable_Node_Resource_And_Unsafe_Destination() {
 
 #[test]
 fn Dereferences_Symlinks_And_Refuses_Cycles() {
+
 	let Temp = Temp::New("stage-symlink");
 
 	let (Source, Plan) = Tauri_Stage_Source(&Temp, "symlink");
@@ -1112,6 +1161,7 @@ fn Dereferences_Symlinks_And_Refuses_Cycles() {
 
 	assert_eq!(
 		std::fs::read(&Copied).expect("copied symlink target"),
+
 		b"real-content"
 	);
 
@@ -1126,6 +1176,7 @@ fn Dereferences_Symlinks_And_Refuses_Cycles() {
 
 #[test]
 fn Skips_Unchanged_Package_Copy_And_Still_Verifies() {
+
 	if !Hosted::Cache::Enabled::Fn() {
 		return;
 	}
@@ -1177,6 +1228,7 @@ fn Skips_Unchanged_Package_Copy_And_Still_Verifies() {
 
 #[test]
 fn Copy_Cache_Invalidates_On_Changed_Binary_Resource_And_Rest_Tree() {
+
 	if !Hosted::Cache::Enabled::Fn() {
 		return;
 	}
@@ -1195,7 +1247,9 @@ fn Copy_Cache_Invalidates_On_Changed_Binary_Resource_And_Rest_Tree() {
 
 	Write_File(
 		&Land,
+
 		&format!("Target/debug/{Binary}"),
+
 		b"mountain-executable-updated",
 	);
 
@@ -1206,29 +1260,36 @@ fn Copy_Cache_Invalidates_On_Changed_Binary_Resource_And_Rest_Tree() {
 
 	assert!(
 		Changed_Binary.Verification.Verified,
+
 		"{:?}",
+
 		Changed_Binary.Verification.Errors
 	);
 
 	assert_eq!(
 		Changed_Binary_Decision.Cache,
+
 		Hosted::Stage::Cache_Status::Miss
 	);
 
 	assert_eq!(
 		Changed_Binary_Decision.Why,
+
 		Hosted::Stage::Why_Rebuilt::Input_Changed
 	);
 
 	assert_eq!(
 		std::fs::read(Package_Root.join("app").join(&Binary))
 			.expect("updated binary"),
+
 		b"mountain-executable-updated"
 	);
 
 	Write_File(
 		&Land,
+
 		"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/index.js",
+
 		b"module.exports = 'cocoon-updated';\n",
 	);
 
@@ -1239,17 +1300,21 @@ fn Copy_Cache_Invalidates_On_Changed_Binary_Resource_And_Rest_Tree() {
 
 	assert!(
 		Changed_Resource.Verification.Verified,
+
 		"{:?}",
+
 		Changed_Resource.Verification.Errors
 	);
 
 	assert_eq!(
 		Changed_Resource_Decision.Cache,
+
 		Hosted::Stage::Cache_Status::Miss
 	);
 
 	assert_eq!(
 		Changed_Resource_Decision.Why,
+
 		Hosted::Stage::Why_Rebuilt::Input_Changed
 	);
 
@@ -1258,6 +1323,7 @@ fn Copy_Cache_Invalidates_On_Changed_Binary_Resource_And_Rest_Tree() {
 			"app/Cocoon/Target/Bootstrap/Implementation/Cocoon/index.js"
 		))
 		.expect("updated resource"),
+
 		b"module.exports = 'cocoon-updated';\n"
 	);
 
@@ -1274,7 +1340,9 @@ fn Copy_Cache_Invalidates_On_Changed_Binary_Resource_And_Rest_Tree() {
 	// digests prune that directory name.
 	Write_File(
 		&Land,
+
 		"Element/Rest/Target/Microsoft/VSCode/out/main.js",
+
 		b"main('updated');\n",
 	);
 
@@ -1285,7 +1353,9 @@ fn Copy_Cache_Invalidates_On_Changed_Binary_Resource_And_Rest_Tree() {
 
 	assert!(
 		Changed_Rest.Verification.Verified,
+
 		"{:?}",
+
 		Changed_Rest.Verification.Errors
 	);
 
@@ -1293,17 +1363,20 @@ fn Copy_Cache_Invalidates_On_Changed_Binary_Resource_And_Rest_Tree() {
 
 	assert_eq!(
 		Changed_Rest_Decision.Why,
+
 		Hosted::Stage::Why_Rebuilt::Input_Changed
 	);
 
 	assert_eq!(
 		std::fs::read(Rest_Root.join("app/out/main.js")).expect("updated out"),
+
 		b"main('updated');\n"
 	);
 }
 
 #[test]
 fn Copy_Cache_Rebuilds_On_Missing_Or_Changed_App_Output() {
+
 	if !Hosted::Cache::Enabled::Fn() {
 		return;
 	}
@@ -1331,7 +1404,9 @@ fn Copy_Cache_Rebuilds_On_Missing_Or_Changed_App_Output() {
 
 	assert!(
 		Restored.Verification.Verified,
+
 		"{:?}",
+
 		Restored.Verification.Errors
 	);
 
@@ -1339,6 +1414,7 @@ fn Copy_Cache_Rebuilds_On_Missing_Or_Changed_App_Output() {
 
 	assert_eq!(
 		Restored_Decision.Why,
+
 		Hosted::Stage::Why_Rebuilt::Output_Changed
 	);
 
@@ -1353,7 +1429,9 @@ fn Copy_Cache_Rebuilds_On_Missing_Or_Changed_App_Output() {
 
 	assert!(
 		Repaired.Verification.Verified,
+
 		"{:?}",
+
 		Repaired.Verification.Errors
 	);
 
@@ -1361,6 +1439,7 @@ fn Copy_Cache_Rebuilds_On_Missing_Or_Changed_App_Output() {
 
 	assert_eq!(
 		Repaired_Decision.Why,
+
 		Hosted::Stage::Why_Rebuilt::Output_Changed
 	);
 
@@ -1379,6 +1458,7 @@ fn Copy_Cache_Rebuilds_On_Missing_Or_Changed_App_Output() {
 
 	assert_eq!(
 		Cleaned_Decision.Why,
+
 		Hosted::Stage::Why_Rebuilt::Output_Changed
 	);
 
@@ -1397,6 +1477,7 @@ fn Copy_Cache_Rebuilds_On_Missing_Or_Changed_App_Output() {
 
 	assert_eq!(
 		Rebuilt_Decision.Why,
+
 		Hosted::Stage::Why_Rebuilt::Output_Missing
 	);
 
@@ -1405,7 +1486,9 @@ fn Copy_Cache_Rebuilds_On_Missing_Or_Changed_App_Output() {
 
 #[test]
 fn Incremental_Restage_Reuses_Unchanged_Copies_Changed_Adds_And_Removes_Deleted()
+
  {
+
 	if !Hosted::Cache::Enabled::Fn() {
 		return;
 	}
@@ -1441,7 +1524,9 @@ fn Incremental_Restage_Reuses_Unchanged_Copies_Changed_Adds_And_Removes_Deleted(
 	// unchanged resource are reused from the previous app tree by digest.
 	Write_File(
 		&Land,
+
 		"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/index.js",
+
 		b"module.exports = 'cocoon-incremental';\n",
 	);
 
@@ -1467,13 +1552,16 @@ fn Incremental_Restage_Reuses_Unchanged_Copies_Changed_Adds_And_Removes_Deleted(
 			"app/Cocoon/Target/Bootstrap/Implementation/Cocoon/index.js"
 		))
 		.expect("updated resource"),
+
 		b"module.exports = 'cocoon-incremental';\n"
 	);
 
 	// A new source file is copied while the existing four are reused.
 	Write_File(
 		&Land,
+
 		"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/extra.js",
+
 		b"extra();\n",
 	);
 
@@ -1536,6 +1624,7 @@ fn Incremental_Restage_Reuses_Unchanged_Copies_Changed_Adds_And_Removes_Deleted(
 
 #[test]
 fn Reuses_Unchanged_Manifest_Checksums_And_Verify_Report_Across_Stages() {
+
 	if !Hosted::Cache::Enabled::Fn() {
 		return;
 	}
@@ -1611,11 +1700,13 @@ fn Reuses_Unchanged_Manifest_Checksums_And_Verify_Report_Across_Stages() {
 
 	assert_eq!(
 		std::fs::read(&Manifest_Path).expect("read reused BUILD.json"),
+
 		Manifest_Bytes
 	);
 
 	assert_eq!(
 		std::fs::read(&Sums_Path).expect("read reused SHA256SUMS.txt"),
+
 		Sums_Bytes
 	);
 
@@ -1624,6 +1715,7 @@ fn Reuses_Unchanged_Manifest_Checksums_And_Verify_Report_Across_Stages() {
 			.expect("reused manifest metadata")
 			.modified()
 			.expect("reused manifest modified"),
+
 		Manifest_Modified
 	);
 
@@ -1632,6 +1724,7 @@ fn Reuses_Unchanged_Manifest_Checksums_And_Verify_Report_Across_Stages() {
 			.expect("reused sums metadata")
 			.modified()
 			.expect("reused sums modified"),
+
 		Sums_Modified
 	);
 
@@ -1649,6 +1742,7 @@ fn Reuses_Unchanged_Manifest_Checksums_And_Verify_Report_Across_Stages() {
 
 #[test]
 fn Full_Package_Stage_Cache_Hits_And_Invalidates_On_Input_Change() {
+
 	if !Hosted::Cache::Enabled::Fn() {
 		return;
 	}
@@ -1713,11 +1807,13 @@ fn Full_Package_Stage_Cache_Hits_And_Invalidates_On_Input_Change() {
 
 	assert_eq!(
 		std::fs::read(Package_Root.join("BUILD.json")).expect("manifest bytes"),
+
 		Manifest_Bytes
 	);
 
 	assert_eq!(
 		std::fs::read(Package_Root.join("SHA256SUMS.txt")).expect("sums bytes"),
+
 		Sums_Bytes
 	);
 
@@ -1732,19 +1828,24 @@ fn Full_Package_Stage_Cache_Hits_And_Invalidates_On_Input_Change() {
 
 	assert!(
 		Repaired.Verification.Verified,
+
 		"{:?}",
+
 		Repaired.Verification.Errors
 	);
 
 	assert!(matches!(
 		Repaired_Stage.Cache,
+
 		Hosted::Stage::Cache_Status::Hit | Hosted::Stage::Cache_Status::Miss
 	));
 
 	// A real input change invalidates the full package stage identity.
 	Write_File(
 		&Land,
+
 		"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/index.js",
+
 		b"module.exports = 'cocoon-updated';\n",
 	);
 
@@ -1769,6 +1870,7 @@ fn Full_Package_Stage_Cache_Hits_And_Invalidates_On_Input_Change() {
 }
 
 fn Package_Cache_Entries(Root:&Path) -> Vec<Hosted::Cache::Entry::Entry> {
+
 	Hosted::Stage::Cache::Manager_Of(Root)
 		.Entries()
 		.into_iter()
@@ -1781,11 +1883,13 @@ fn Package_Cache_Entries(Root:&Path) -> Vec<Hosted::Cache::Entry::Entry> {
 static CACHE_SERIAL:std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 fn Cache_Serial() -> std::sync::MutexGuard<'static, ()> {
+
 	CACHE_SERIAL.lock().unwrap_or_else(|Each| Each.into_inner())
 }
 
 #[test]
 fn Package_Cache_Prunes_Stale_Corrupt_And_Excess_Entries() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -1819,7 +1923,9 @@ fn Package_Cache_Prunes_Stale_Corrupt_And_Excess_Entries() {
 	// Keep excludes both package markers and reclaims entry bytes.
 	let Report = Cache::Prune(
 		&Land,
+
 		Some(&[String::from("C:/elsewhere/other-package")]),
+
 		Cache::Maximum_Entries,
 	);
 
@@ -1861,6 +1967,7 @@ fn Package_Cache_Prunes_Stale_Corrupt_And_Excess_Entries() {
 
 	assert!(matches!(
 		Manager.Read::<Hosted::Stage::Cache::Marker>(&Corrupt_Key),
+
 		Hosted::Cache::Manager::Read::Hit(_)
 	));
 
@@ -1959,6 +2066,7 @@ fn Package_Cache_Prunes_Stale_Corrupt_And_Excess_Entries() {
 	assert!(Remaining
 		.iter()
 		.all(|Entry| !A_Names.iter().any(|Name| Name == &Entry.Name)));
+
 	// Tie-breaking is deterministic when Updated timestamps are equal: the cap
 	// sorts by namespace/name and keeps the later namespace rows.
 	let (A_Again, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
@@ -2001,6 +2109,7 @@ fn Package_Cache_Prunes_Stale_Corrupt_And_Excess_Entries() {
 
 #[test]
 fn Package_Cache_Cross_Owner_Invalidation_And_Maintain() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -2113,6 +2222,7 @@ fn Package_Cache_Cross_Owner_Invalidation_And_Maintain() {
 
 	assert!(Cache::Cross_Owner_Changed(&[
 		String::from("README.md"),
+
 		String::from("Element/Sky/Public/product.json"),
 	]));
 
@@ -2129,6 +2239,7 @@ fn Package_Cache_Cross_Owner_Invalidation_And_Maintain() {
 
 	assert_eq!(
 		Cache::Invalidate_Cross_Owner(&Land, &[String::from("README.md")]),
+
 		0
 	);
 
@@ -2137,11 +2248,14 @@ fn Package_Cache_Cross_Owner_Invalidation_And_Maintain() {
 	assert_eq!(
 		Cache::Invalidate_Cross_Owner(
 			&Land,
+
 			&[
 				String::from("README.md"),
+
 				String::from("Element/Sky/Public/product.json"),
 			],
 		),
+
 		2
 	);
 
@@ -2160,7 +2274,9 @@ fn Package_Cache_Cross_Owner_Invalidation_And_Maintain() {
 
 	let Dry = Cache::Maintain(
 		&Land,
+
 		&[String::from("Element/Sky/Public/product.json")],
+
 		true,
 	);
 
@@ -2170,7 +2286,9 @@ fn Package_Cache_Cross_Owner_Invalidation_And_Maintain() {
 
 	let Done = Cache::Maintain(
 		&Land,
+
 		&[String::from("Element/Sky/Public/product.json")],
+
 		false,
 	);
 
@@ -2197,11 +2315,13 @@ fn Package_Cache_Cross_Owner_Invalidation_And_Maintain() {
 		.Entries()
 		.iter()
 		.any(|Entry| Entry.Namespace == "maintain-wind-compile"));
+
 	Cache::Reset_Prune_State();
 }
 
 #[test]
 fn Package_Cache_Corrupt_Object_Is_Pruned_And_Healed_On_Stage() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -2227,7 +2347,9 @@ fn Package_Cache_Corrupt_Object_Is_Pruned_And_Healed_On_Stage() {
 	// Relative and backslash Keep paths normalize to the active package root.
 	let Kept_Relative = Cache::Prune(
 		&Land,
+
 		Some(&[String::from("./built/package-gc-object")]),
+
 		Cache::Maximum_Entries,
 	);
 
@@ -2237,7 +2359,9 @@ fn Package_Cache_Corrupt_Object_Is_Pruned_And_Healed_On_Stage() {
 
 	let Kept_Backslash = Cache::Prune(
 		&Land,
+
 		Some(&[String::from(r".\built\package-gc-object")]),
+
 		Cache::Maximum_Entries,
 	);
 
@@ -2248,7 +2372,9 @@ fn Package_Cache_Corrupt_Object_Is_Pruned_And_Healed_On_Stage() {
 	// Whitespace and a trailing slash still normalize to the active root.
 	let Kept_Spaced = Cache::Prune(
 		&Land,
+
 		Some(&[format!("  {}/  ", Source.Package_Root)]),
+
 		Cache::Maximum_Entries,
 	);
 
@@ -2324,8 +2450,10 @@ fn Package_Cache_Corrupt_Object_Is_Pruned_And_Healed_On_Stage() {
 
 	assert_eq!(
 		Hosted::Digest::Bytes::Fn(&std::fs::read(&Object).expect("healed object")),
+
 		Digest
 	);
+
 	// The checksum object is validated and healed symmetrically.
 	let Entries = Package_Cache_Entries(&Land);
 
@@ -2368,12 +2496,14 @@ fn Package_Cache_Corrupt_Object_Is_Pruned_And_Healed_On_Stage() {
 
 	assert_eq!(
 		Hosted::Digest::Bytes::Fn(&std::fs::read(&Sums_Object).expect("healed sums object")),
+
 		Sums_Digest
 	);
 }
 
 #[test]
 fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -2414,8 +2544,10 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 	assert_eq!(
 		crate::Build::Pipeline::Invalidate_Verification(
 			&Land,
+
 			&[String::from("README.md")],
 		),
+
 		0
 	);
 
@@ -2428,8 +2560,10 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 	assert_eq!(
 		crate::Build::Pipeline::Invalidate_Verification(
 			&Land,
+
 			&[String::from("Element/Sky/Public/product.json")],
 		),
+
 		0
 	);
 
@@ -2446,6 +2580,7 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 	// Watch negative control: unrelated paths leave package entries intact.
 	assert_eq!(
 		crate::Build::Watch::Invalidate_Changed(&Land, &[String::from("README.md")]),
+
 		0
 	);
 
@@ -2458,10 +2593,12 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 	assert_eq!(
 		crate::Build::Watch::Invalidate_Changed(
 			&Land,
+
 			&[String::from(
 				"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
 			)],
 		),
+
 		0
 	);
 
@@ -2473,8 +2610,10 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 
 	let Watch_Plan = crate::Build::Watch::Map(
 		&Real,
+
 		&crate::Build::Watch::Batch::From_Paths(
 			&Real,
+
 			&[String::from(
 				"Element/Maintain/Configuration/Source/Gate.rs",
 			)],
@@ -2498,6 +2637,7 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 	// Dry runs and cache-bypassing plans skip package invalidation.
 	assert_eq!(
 		crate::Build::Watch::Invalidate_Plan(&Land, &Changed_Plan, true),
+
 		0
 	);
 
@@ -2511,6 +2651,7 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 
 	assert_eq!(
 		crate::Build::Watch::Invalidate_Plan(&Land, &Bypass_Plan, false),
+
 		0
 	);
 
@@ -2531,6 +2672,7 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 
 #[test]
 fn Package_Cache_Prune_Telemetry_Invalidated_And_Bypass_Guard() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -2573,6 +2715,7 @@ fn Package_Cache_Prune_Telemetry_Invalidated_And_Bypass_Guard() {
 
 	assert_eq!(
 		Cache::Invalidate_Cross_Owner(&Land, &[String::from("README.md")]),
+
 		0
 	);
 
@@ -2583,8 +2726,10 @@ fn Package_Cache_Prune_Telemetry_Invalidated_And_Bypass_Guard() {
 	assert_eq!(
 		Cache::Invalidate_Cross_Owner(
 			&Land,
+
 			&[String::from("Element/Sky/Public/product.json")],
 		),
+
 		2
 	);
 
@@ -2596,7 +2741,9 @@ fn Package_Cache_Prune_Telemetry_Invalidated_And_Bypass_Guard() {
 	// the cache; Clear_Last_Prune clears only the snapshot, not pending counts.
 	let Dry = Cache::Maintain(
 		&Land,
+
 		&[String::from("Element/Sky/Public/product.json")],
+
 		true,
 	);
 
@@ -2655,12 +2802,14 @@ fn Package_Cache_Prune_Telemetry_Invalidated_And_Bypass_Guard() {
 
 	assert_eq!(
 		Stage::Automatic_Prune_Active(),
+
 		Hosted::Cache::Enabled::Fn()
 	);
 }
 
 #[test]
 fn Package_Cache_Lease_Refuses_Eviction_And_Keep_Protects() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -2684,7 +2833,9 @@ fn Package_Cache_Lease_Refuses_Eviction_And_Keep_Protects() {
 	// Keep the active package root: both valid markers survive.
 	let Report = Cache::Prune(
 		&Land,
+
 		Some(&[Source.Package_Root.clone()]),
+
 		Cache::Maximum_Entries,
 	);
 
@@ -2710,7 +2861,9 @@ fn Package_Cache_Lease_Refuses_Eviction_And_Keep_Protects() {
 
 	let Report = Cache::Prune(
 		&Land,
+
 		Some(&[String::from("C:/elsewhere/other-package")]),
+
 		Cache::Maximum_Entries,
 	);
 
@@ -2732,11 +2885,13 @@ fn Package_Cache_Lease_Refuses_Eviction_And_Keep_Protects() {
 
 	assert_eq!(
 		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-failed"),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-pruned"),
+
 		Some(2)
 	);
 
@@ -2744,7 +2899,9 @@ fn Package_Cache_Lease_Refuses_Eviction_And_Keep_Protects() {
 
 	let Report = Cache::Prune(
 		&Land,
+
 		Some(&[String::from("C:/elsewhere/other-package")]),
+
 		Cache::Maximum_Entries,
 	);
 
@@ -2764,7 +2921,9 @@ fn Package_Cache_Lease_Refuses_Eviction_And_Keep_Protects() {
 
 	let Report = Cache::Prune(
 		&Land,
+
 		Some(&[Source.Package_Root.clone()]),
+
 		Cache::Maximum_Entries,
 	);
 
@@ -2777,6 +2936,7 @@ fn Package_Cache_Lease_Refuses_Eviction_And_Keep_Protects() {
 
 #[test]
 fn Package_Cache_Tampered_Outputs_Pruned_And_Healed() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -2907,6 +3067,7 @@ fn Package_Cache_Tampered_Outputs_Pruned_And_Healed() {
 
 	assert_eq!(
 		std::fs::read(&App_File).expect("read healed app file"),
+
 		Original_Icon
 	);
 
@@ -2917,6 +3078,7 @@ fn Package_Cache_Tampered_Outputs_Pruned_And_Healed() {
 
 #[test]
 fn Package_Cache_Clear_Last_Prune_Preserves_Pending_Invalidated() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -2947,8 +3109,10 @@ fn Package_Cache_Clear_Last_Prune_Preserves_Pending_Invalidated() {
 	assert_eq!(
 		Cache::Invalidate_Cross_Owner(
 			&Land,
+
 			&[String::from("Element/Sky/Public/product.json")],
 		),
+
 		2
 	);
 
@@ -2975,6 +3139,7 @@ fn Package_Cache_Clear_Last_Prune_Preserves_Pending_Invalidated() {
 
 #[test]
 fn Package_Cache_Prune_Projects_Into_Process_Metrics() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -2996,8 +3161,10 @@ fn Package_Cache_Prune_Projects_Into_Process_Metrics() {
 	assert_eq!(
 		Cache::Invalidate_Cross_Owner(
 			&Land,
+
 			&[String::from("Element/Sky/Public/product.json")],
 		),
+
 		2
 	);
 
@@ -3019,26 +3186,31 @@ fn Package_Cache_Prune_Projects_Into_Process_Metrics() {
 
 	assert_eq!(
 		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-pruned"),
+
 		Some(0)
 	);
 
 	assert_eq!(
 		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-corrupt"),
+
 		Some(0)
 	);
 
 	assert_eq!(
 		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-failed"),
+
 		Some(0)
 	);
 
 	assert_eq!(
 		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-reclaimed-bytes"),
+
 		Some(0)
 	);
 
 	assert_eq!(
 		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-invalidated"),
+
 		Some(2)
 	);
 
@@ -3047,6 +3219,7 @@ fn Package_Cache_Prune_Projects_Into_Process_Metrics() {
 
 #[test]
 fn Package_Cache_Invalidate_Respects_Lease_And_Accumulates_Pending() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -3081,8 +3254,10 @@ fn Package_Cache_Invalidate_Respects_Lease_And_Accumulates_Pending() {
 	assert_eq!(
 		Cache::Invalidate_Cross_Owner(
 			&Land,
+
 			&[String::from("Element/Sky/Public/product.json")],
 		),
+
 		1
 	);
 
@@ -3099,8 +3274,10 @@ fn Package_Cache_Invalidate_Respects_Lease_And_Accumulates_Pending() {
 	assert_eq!(
 		Cache::Invalidate_Cross_Owner(
 			&Land,
+
 			&[String::from("Element/Sky/Public/product.json")],
 		),
+
 		1
 	);
 
@@ -3119,6 +3296,7 @@ fn Package_Cache_Invalidate_Respects_Lease_And_Accumulates_Pending() {
 
 #[test]
 fn Package_Cache_Prune_Preserves_Manifest_Checksum_Reuse() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -3160,7 +3338,9 @@ fn Package_Cache_Prune_Preserves_Manifest_Checksum_Reuse() {
 	// Evict both package markers; manifest and checksum outputs stay untouched.
 	let Report = Cache::Prune(
 		&Land,
+
 		Some(&[String::from("C:/elsewhere/other-package")]),
+
 		Cache::Maximum_Entries,
 	);
 
@@ -3191,11 +3371,13 @@ fn Package_Cache_Prune_Preserves_Manifest_Checksum_Reuse() {
 
 	assert_eq!(
 		std::fs::read(&Manifest_Path).expect("read reused manifest"),
+
 		Manifest_Bytes
 	);
 
 	assert_eq!(
 		std::fs::read(&Sums_Path).expect("read reused sums"),
+
 		Sums_Bytes
 	);
 
@@ -3204,6 +3386,7 @@ fn Package_Cache_Prune_Preserves_Manifest_Checksum_Reuse() {
 			.expect("manifest metadata")
 			.modified()
 			.expect("manifest modified"),
+
 		Manifest_Modified
 	);
 
@@ -3212,12 +3395,14 @@ fn Package_Cache_Prune_Preserves_Manifest_Checksum_Reuse() {
 			.expect("sums metadata")
 			.modified()
 			.expect("sums modified"),
+
 		Sums_Modified
 	);
 }
 
 #[test]
 fn Package_Cache_Lease_Refuses_Corrupt_Marker_Eviction() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -3287,6 +3472,7 @@ fn Package_Cache_Lease_Refuses_Corrupt_Marker_Eviction() {
 
 #[test]
 fn Package_Cache_Prune_With_Dead_Extra_Predicate() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -3332,8 +3518,11 @@ fn Package_Cache_Prune_With_Dead_Extra_Predicate() {
 	let Report =
 		Cache::Prune_With_Dead(
 			&Land,
+
 			Some(&[Source.Package_Root.clone()]),
+
 			Cache::Maximum_Entries,
+
 			Some(Extra_Ref),
 		);
 
@@ -3376,8 +3565,11 @@ fn Package_Cache_Prune_With_Dead_Extra_Predicate() {
 
 	let Report = Cache::Prune_With_Dead(
 		&Land,
+
 		None,
+
 		Cache::Maximum_Entries,
+
 		Some(Never_Ref),
 	);
 
@@ -3399,8 +3591,11 @@ fn Package_Cache_Prune_With_Dead_Extra_Predicate() {
 
 	let Report = Cache::Prune_With_Dead(
 		&Land,
+
 		None,
+
 		Cache::Maximum_Entries,
+
 		Some(All_Ref),
 	);
 
@@ -3424,6 +3619,7 @@ fn Package_Cache_Prune_With_Dead_Extra_Predicate() {
 
 #[test]
 fn Package_Cache_Run_Automatic_Prune_Records_Snapshot_And_Respects_Bypass() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -3487,6 +3683,7 @@ fn Package_Cache_Run_Automatic_Prune_Records_Snapshot_And_Respects_Bypass() {
 
 	assert_eq!(
 		Stage::Automatic_Prune_Active(),
+
 		Hosted::Cache::Enabled::Fn()
 	);
 
@@ -3495,6 +3692,7 @@ fn Package_Cache_Run_Automatic_Prune_Records_Snapshot_And_Respects_Bypass() {
 
 #[test]
 fn Package_Cache_Prune_Counts_Payload_And_Envelope_Corruption_Together() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -3555,6 +3753,7 @@ fn Package_Cache_Prune_Counts_Payload_And_Envelope_Corruption_Together() {
 
 #[test]
 fn Package_Cache_Maintain_Unrelated_Prunes_Stale_Without_Invalidating() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -3617,6 +3816,7 @@ fn Package_Cache_Maintain_Unrelated_Prunes_Stale_Without_Invalidating() {
 
 #[test]
 fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -3645,23 +3845,33 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 	// is not an app directory and a stage marker with the wrong output count.
 	let Copy_Output = Hosted::Stage::Cache::Output {
 		At:String::from("elsewhere/not-app"),
+
 		Digest:Digest.clone(),
 	};
 
 	let Copy_Marker = Hosted::Stage::Cache::Marker {
 		Schema:Hosted::Stage::Cache::Schema.to_string(),
+
 		Stage:String::from("Maintain.Package.Copy"),
+
 		Generator:String::from("Maintain.Package.Copy@1"),
+
 		Input_Digest:String::from("input"),
+
 		Configuration_Digest:String::from("config"),
+
 		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Copy_Output.clone()]),
+
 		Outputs:vec![Copy_Output],
 	};
 
 	let Copy_Key = Hosted::Cache::Key::Key::Of(
 		Cache::Copy_Namespace,
+
 		"malformed-copy-shape",
+
 		"producer",
+
 		"source",
 	)
 	.expect("copy shape key");
@@ -3672,23 +3882,33 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 
 	let Stage_Output = Hosted::Stage::Cache::Output {
 		At:String::from("elsewhere/BUILD.json"),
+
 		Digest:Digest.clone(),
 	};
 
 	let Stage_Marker = Hosted::Stage::Cache::Marker {
 		Schema:Hosted::Stage::Cache::Schema.to_string(),
+
 		Stage:String::from("Maintain.Package.Stage"),
+
 		Generator:String::from("Maintain.Package.Stage@1"),
+
 		Input_Digest:String::from("input"),
+
 		Configuration_Digest:String::from("config"),
+
 		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Stage_Output.clone()]),
+
 		Outputs:vec![Stage_Output],
 	};
 
 	let Stage_Key = Hosted::Cache::Key::Key::Of(
 		Cache::Stage_Namespace,
+
 		"malformed-stage-shape",
+
 		"producer",
+
 		"source",
 	)
 	.expect("stage shape key");
@@ -3701,23 +3921,33 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 	// under its package root are also shape-invalid.
 	let Bad_Digest_Output = Hosted::Stage::Cache::Output {
 		At:String::from("pkg/app"),
+
 		Digest:String::from("short"),
 	};
 
 	let Bad_Digest_Marker = Hosted::Stage::Cache::Marker {
 		Schema:Hosted::Stage::Cache::Schema.to_string(),
+
 		Stage:String::from("Maintain.Package.Copy"),
+
 		Generator:String::from("Maintain.Package.Copy@1"),
+
 		Input_Digest:String::from("input"),
+
 		Configuration_Digest:String::from("config"),
+
 		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Bad_Digest_Output.clone()]),
+
 		Outputs:vec![Bad_Digest_Output],
 	};
 
 	let Bad_Digest_Key = Hosted::Cache::Key::Key::Of(
 		Cache::Copy_Namespace,
+
 		"malformed-copy-digest",
+
 		"producer",
+
 		"source",
 	)
 	.expect("bad digest key");
@@ -3729,32 +3959,46 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 	let Bad_App_Outputs = vec![
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/BUILD.json"),
+
 			Digest:Digest.clone(),
 		},
+
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/SHA256SUMS.txt"),
+
 			Digest:Digest.clone(),
 		},
+
 		Hosted::Stage::Cache::Output {
 			At:String::from("elsewhere/app"),
+
 			Digest:Digest.clone(),
 		},
 	];
 
 	let Bad_App_Marker = Hosted::Stage::Cache::Marker {
 		Schema:Hosted::Stage::Cache::Schema.to_string(),
+
 		Stage:String::from("Maintain.Package.Stage"),
+
 		Generator:String::from("Maintain.Package.Stage@1"),
+
 		Input_Digest:String::from("input"),
+
 		Configuration_Digest:String::from("config"),
+
 		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Bad_App_Outputs),
+
 		Outputs:Bad_App_Outputs,
 	};
 
 	let Bad_App_Key = Hosted::Cache::Key::Key::Of(
 		Cache::Stage_Namespace,
+
 		"malformed-stage-app",
+
 		"producer",
+
 		"source",
 	)
 	.expect("bad app key");
@@ -3767,23 +4011,33 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 	// the package root are also shape-invalid.
 	let Empty_Generator_Output = Hosted::Stage::Cache::Output {
 		At:String::from("pkg/app"),
+
 		Digest:Digest.clone(),
 	};
 
 	let Empty_Generator_Marker = Hosted::Stage::Cache::Marker {
 		Schema:Hosted::Stage::Cache::Schema.to_string(),
+
 		Stage:String::from("Maintain.Package.Copy"),
+
 		Generator:String::new(),
+
 		Input_Digest:String::from("input"),
+
 		Configuration_Digest:String::from("config"),
+
 		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Empty_Generator_Output.clone()]),
+
 		Outputs:vec![Empty_Generator_Output],
 	};
 
 	let Empty_Generator_Key = Hosted::Cache::Key::Key::Of(
 		Cache::Copy_Namespace,
+
 		"malformed-empty-generator",
+
 		"producer",
+
 		"source",
 	)
 	.expect("empty generator key");
@@ -3795,32 +4049,46 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 	let Bad_Sums_Outputs = vec![
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/BUILD.json"),
+
 			Digest:Digest.clone(),
 		},
+
 		Hosted::Stage::Cache::Output {
 			At:String::from("other/SHA256SUMS.txt"),
+
 			Digest:Digest.clone(),
 		},
+
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/app"),
+
 			Digest:Digest.clone(),
 		},
 	];
 
 	let Bad_Sums_Marker = Hosted::Stage::Cache::Marker {
 		Schema:Hosted::Stage::Cache::Schema.to_string(),
+
 		Stage:String::from("Maintain.Package.Stage"),
+
 		Generator:String::from("Maintain.Package.Stage@1"),
+
 		Input_Digest:String::from("input"),
+
 		Configuration_Digest:String::from("config"),
+
 		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Bad_Sums_Outputs),
+
 		Outputs:Bad_Sums_Outputs,
 	};
 
 	let Bad_Sums_Key = Hosted::Cache::Key::Key::Of(
 		Cache::Stage_Namespace,
+
 		"malformed-stage-sums",
+
 		"producer",
+
 		"source",
 	)
 	.expect("bad sums key");
@@ -3832,23 +4100,33 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 	// A copy-namespace marker recording the stage identity is shape-invalid.
 	let Wrong_Stage_Output = Hosted::Stage::Cache::Output {
 		At:String::from("pkg/app"),
+
 		Digest:Digest.clone(),
 	};
 
 	let Wrong_Stage_Marker = Hosted::Stage::Cache::Marker {
 		Schema:Hosted::Stage::Cache::Schema.to_string(),
+
 		Stage:String::from("Maintain.Package.Stage"),
+
 		Generator:String::from("Maintain.Package.Stage@1"),
+
 		Input_Digest:String::from("input"),
+
 		Configuration_Digest:String::from("config"),
+
 		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Wrong_Stage_Output.clone()]),
+
 		Outputs:vec![Wrong_Stage_Output],
 	};
 
 	let Wrong_Stage_Key = Hosted::Cache::Key::Key::Of(
 		Cache::Copy_Namespace,
+
 		"malformed-wrong-stage",
+
 		"producer",
+
 		"source",
 	)
 	.expect("wrong stage key");
@@ -3861,32 +4139,46 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 	let Duplicate_Outputs = vec![
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/BUILD.json"),
+
 			Digest:Digest.clone(),
 		},
+
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/BUILD.json"),
+
 			Digest:Digest.clone(),
 		},
+
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/app"),
+
 			Digest:Digest.clone(),
 		},
 	];
 
 	let Duplicate_Marker = Hosted::Stage::Cache::Marker {
 		Schema:Hosted::Stage::Cache::Schema.to_string(),
+
 		Stage:String::from("Maintain.Package.Stage"),
+
 		Generator:String::from("Maintain.Package.Stage@1"),
+
 		Input_Digest:String::from("input"),
+
 		Configuration_Digest:String::from("config"),
+
 		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Duplicate_Outputs),
+
 		Outputs:Duplicate_Outputs,
 	};
 
 	let Duplicate_Key = Hosted::Cache::Key::Key::Of(
 		Cache::Stage_Namespace,
+
 		"malformed-duplicate-output",
+
 		"producer",
+
 		"source",
 	)
 	.expect("duplicate output key");
@@ -3898,23 +4190,33 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 	// A copy marker with an empty input identity is shape-invalid.
 	let Empty_Input_Output = Hosted::Stage::Cache::Output {
 		At:String::from("pkg/app"),
+
 		Digest:Digest.clone(),
 	};
 
 	let Empty_Input_Marker = Hosted::Stage::Cache::Marker {
 		Schema:Hosted::Stage::Cache::Schema.to_string(),
+
 		Stage:String::from("Maintain.Package.Copy"),
+
 		Generator:String::from("Maintain.Package.Copy@1"),
+
 		Input_Digest:String::new(),
+
 		Configuration_Digest:String::from("config"),
+
 		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Empty_Input_Output.clone()]),
+
 		Outputs:vec![Empty_Input_Output],
 	};
 
 	let Empty_Input_Key = Hosted::Cache::Key::Key::Of(
 		Cache::Copy_Namespace,
+
 		"malformed-empty-input",
+
 		"producer",
+
 		"source",
 	)
 	.expect("empty input key");
@@ -3927,23 +4229,33 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 	// namespace are also shape-invalid.
 	let Empty_Config_Output = Hosted::Stage::Cache::Output {
 		At:String::from("pkg/app"),
+
 		Digest:Digest.clone(),
 	};
 
 	let Empty_Config_Marker = Hosted::Stage::Cache::Marker {
 		Schema:Hosted::Stage::Cache::Schema.to_string(),
+
 		Stage:String::from("Maintain.Package.Copy"),
+
 		Generator:String::from("Maintain.Package.Copy@1"),
+
 		Input_Digest:String::from("input"),
+
 		Configuration_Digest:String::new(),
+
 		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Empty_Config_Output.clone()]),
+
 		Outputs:vec![Empty_Config_Output],
 	};
 
 	let Empty_Config_Key = Hosted::Cache::Key::Key::Of(
 		Cache::Copy_Namespace,
+
 		"malformed-empty-config",
+
 		"producer",
+
 		"source",
 	)
 	.expect("empty config key");
@@ -3954,23 +4266,33 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 
 	let Wrong_Stage_Space_Output = Hosted::Stage::Cache::Output {
 		At:String::from("pkg/app"),
+
 		Digest:Digest.clone(),
 	};
 
 	let Wrong_Stage_Space_Marker = Hosted::Stage::Cache::Marker {
 		Schema:Hosted::Stage::Cache::Schema.to_string(),
+
 		Stage:String::from("Maintain.Package.Copy"),
+
 		Generator:String::from("Maintain.Package.Copy@1"),
+
 		Input_Digest:String::from("input"),
+
 		Configuration_Digest:String::from("config"),
+
 		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Wrong_Stage_Space_Output.clone()]),
+
 		Outputs:vec![Wrong_Stage_Space_Output],
 	};
 
 	let Wrong_Stage_Space_Key = Hosted::Cache::Key::Key::Of(
 		Cache::Stage_Namespace,
+
 		"malformed-stage-copy-stage",
+
 		"producer",
+
 		"source",
 	)
 	.expect("stage copy stage key");
@@ -3983,32 +4305,46 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 	let Unknown_Outputs = vec![
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/BUILD.json"),
+
 			Digest:Digest.clone(),
 		},
+
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/SHA256SUMS.txt"),
+
 			Digest:Digest.clone(),
 		},
+
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/other.txt"),
+
 			Digest:Digest.clone(),
 		},
 	];
 
 	let Unknown_Marker = Hosted::Stage::Cache::Marker {
 		Schema:Hosted::Stage::Cache::Schema.to_string(),
+
 		Stage:String::from("Maintain.Package.Stage"),
+
 		Generator:String::from("Maintain.Package.Stage@1"),
+
 		Input_Digest:String::from("input"),
+
 		Configuration_Digest:String::from("config"),
+
 		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Unknown_Outputs),
+
 		Outputs:Unknown_Outputs,
 	};
 
 	let Unknown_Key = Hosted::Cache::Key::Key::Of(
 		Cache::Stage_Namespace,
+
 		"malformed-unknown-output",
+
 		"producer",
+
 		"source",
 	)
 	.expect("unknown output key");
@@ -4021,32 +4357,46 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 	let Duplicate_App_Outputs = vec![
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/BUILD.json"),
+
 			Digest:Digest.clone(),
 		},
+
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/app"),
+
 			Digest:Digest.clone(),
 		},
+
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/app"),
+
 			Digest:Digest.clone(),
 		},
 	];
 
 	let Duplicate_App_Marker = Hosted::Stage::Cache::Marker {
 		Schema:Hosted::Stage::Cache::Schema.to_string(),
+
 		Stage:String::from("Maintain.Package.Stage"),
+
 		Generator:String::from("Maintain.Package.Stage@1"),
+
 		Input_Digest:String::from("input"),
+
 		Configuration_Digest:String::from("config"),
+
 		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Duplicate_App_Outputs),
+
 		Outputs:Duplicate_App_Outputs,
 	};
 
 	let Duplicate_App_Key = Hosted::Cache::Key::Key::Of(
 		Cache::Stage_Namespace,
+
 		"malformed-duplicate-app",
+
 		"producer",
+
 		"source",
 	)
 	.expect("duplicate app key");
@@ -4060,32 +4410,46 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 	let Duplicate_Sums_Outputs = vec![
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/BUILD.json"),
+
 			Digest:Digest.clone(),
 		},
+
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/SHA256SUMS.txt"),
+
 			Digest:Digest.clone(),
 		},
+
 		Hosted::Stage::Cache::Output {
 			At:String::from("pkg/SHA256SUMS.txt"),
+
 			Digest:Digest.clone(),
 		},
 	];
 
 	let Duplicate_Sums_Marker = Hosted::Stage::Cache::Marker {
 		Schema:Hosted::Stage::Cache::Schema.to_string(),
+
 		Stage:String::from("Maintain.Package.Stage"),
+
 		Generator:String::from("Maintain.Package.Stage@1"),
+
 		Input_Digest:String::from("input"),
+
 		Configuration_Digest:String::from("config"),
+
 		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Duplicate_Sums_Outputs),
+
 		Outputs:Duplicate_Sums_Outputs,
 	};
 
 	let Duplicate_Sums_Key = Hosted::Cache::Key::Key::Of(
 		Cache::Stage_Namespace,
+
 		"malformed-duplicate-sums",
+
 		"producer",
+
 		"source",
 	)
 	.expect("duplicate sums key");
@@ -4096,23 +4460,33 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 
 	let Relative_App_Output = Hosted::Stage::Cache::Output {
 		At:String::from("app"),
+
 		Digest:Digest.clone(),
 	};
 
 	let Relative_App_Marker = Hosted::Stage::Cache::Marker {
 		Schema:Hosted::Stage::Cache::Schema.to_string(),
+
 		Stage:String::from("Maintain.Package.Copy"),
+
 		Generator:String::from("Maintain.Package.Copy@1"),
+
 		Input_Digest:String::from("input"),
+
 		Configuration_Digest:String::from("config"),
+
 		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Relative_App_Output.clone()]),
+
 		Outputs:vec![Relative_App_Output],
 	};
 
 	let Relative_App_Key = Hosted::Cache::Key::Key::Of(
 		Cache::Copy_Namespace,
+
 		"malformed-relative-app",
+
 		"producer",
+
 		"source",
 	)
 	.expect("relative app key");
@@ -4162,6 +4536,7 @@ fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
 
 #[test]
 fn Package_Cache_Prune_Combines_Pruned_And_Corrupt_Accounting() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -4244,16 +4619,19 @@ fn Package_Cache_Prune_Combines_Pruned_And_Corrupt_Accounting() {
 
 	assert_eq!(
 		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-pruned"),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-corrupt"),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-invalidated"),
+
 		Some(0)
 	);
 
@@ -4262,6 +4640,7 @@ fn Package_Cache_Prune_Combines_Pruned_And_Corrupt_Accounting() {
 
 #[test]
 fn Package_Cache_Invalidate_Is_Noop_Under_Bypass_Scope() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -4303,8 +4682,10 @@ fn Package_Cache_Invalidate_Is_Noop_Under_Bypass_Scope() {
 	assert_eq!(
 		Cache::Invalidate_Cross_Owner(
 			&Land,
+
 			&[String::from("Element/Sky/Public/product.json")],
 		),
+
 		1
 	);
 
@@ -4324,9 +4705,12 @@ fn Package_Cache_Invalidate_Is_Noop_Under_Bypass_Scope() {
 		assert_eq!(
 			Cache::Maintain(
 				&Land,
+
 				&[String::from("Element/Sky/Public/product.json")],
+
 				true,
 			),
+
 			Cache::Prune_Report::default()
 		);
 
@@ -4348,17 +4732,22 @@ fn Package_Cache_Invalidate_Is_Noop_Under_Bypass_Scope() {
 		assert_eq!(
 			Cache::Invalidate_Cross_Owner(
 				&Land,
+
 				&[String::from("Element/Sky/Public/product.json")],
 			),
+
 			0
 		);
 
 		assert_eq!(
 			Cache::Maintain(
 				&Land,
+
 				&[String::from("Element/Sky/Public/product.json")],
+
 				false,
 			),
+
 			Cache::Prune_Report::default()
 		);
 
@@ -4368,6 +4757,7 @@ fn Package_Cache_Invalidate_Is_Noop_Under_Bypass_Scope() {
 
 		assert_eq!(
 			Cache::Invalidate_Cross_Owner(&Land, &[String::from("README.md")]),
+
 			0
 		);
 
@@ -4391,6 +4781,7 @@ fn Package_Cache_Invalidate_Is_Noop_Under_Bypass_Scope() {
 
 #[test]
 fn Package_Cache_Prune_Is_Noop_Under_Bypass_Scope() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -4431,8 +4822,10 @@ fn Package_Cache_Prune_Is_Noop_Under_Bypass_Scope() {
 	assert_eq!(
 		Cache::Invalidate_Cross_Owner(
 			&Land,
+
 			&[String::from("Element/Sky/Public/product.json")],
 		),
+
 		1
 	);
 
@@ -4460,6 +4853,7 @@ fn Package_Cache_Prune_Is_Noop_Under_Bypass_Scope() {
 
 			assert_eq!(
 				Cache::Prune(&Land, None, Cache::Maximum_Entries),
+
 				Cache::Prune_Report::default()
 			);
 		}
@@ -4467,6 +4861,7 @@ fn Package_Cache_Prune_Is_Noop_Under_Bypass_Scope() {
 		// Leaving the inner scope keeps bypass active at depth 1.
 		assert_eq!(
 			Cache::Prune(&Land, None, Cache::Maximum_Entries),
+
 			Cache::Prune_Report::default()
 		);
 
@@ -4477,10 +4872,14 @@ fn Package_Cache_Prune_Is_Noop_Under_Bypass_Scope() {
 		assert_eq!(
 			Cache::Prune_With_Dead(
 				&Land,
+
 				None,
+
 				Cache::Maximum_Entries,
+
 				Some(Dead_Ref),
 			),
+
 			Cache::Prune_Report::default()
 		);
 
@@ -4514,6 +4913,7 @@ fn Package_Cache_Prune_Is_Noop_Under_Bypass_Scope() {
 
 #[test]
 fn Package_Cache_Keep_Selects_Active_Package_Roots() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -4543,6 +4943,7 @@ fn Package_Cache_Keep_Selects_Active_Package_Roots() {
 
 	let Source_B = Package_Source {
 		Package_Root:Package_Root_B.display().to_string(),
+
 		App_Root:Package_Root_B.join("app").display().to_string(),
 		..Source.clone()
 	};
@@ -4556,10 +4957,13 @@ fn Package_Cache_Keep_Selects_Active_Package_Roots() {
 	// Keep naming both active roots protects all four markers.
 	let Both = Cache::Prune(
 		&Land,
+
 		Some(&[
 			Source.Package_Root.clone(),
+
 			Package_Root_B.display().to_string(),
 		]),
+
 		Cache::Maximum_Entries,
 	);
 
@@ -4578,7 +4982,9 @@ fn Package_Cache_Keep_Selects_Active_Package_Roots() {
 	// reclaimed.
 	let Report = Cache::Prune(
 		&Land,
+
 		Some(&[Source.Package_Root.clone()]),
+
 		Cache::Maximum_Entries,
 	);
 
@@ -4624,6 +5030,7 @@ fn Package_Cache_Keep_Selects_Active_Package_Roots() {
 
 #[test]
 fn Package_Cache_Keep_Prunes_Stale_Active_Root_And_Keeps_Valid_Root() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -4654,6 +5061,7 @@ fn Package_Cache_Keep_Prunes_Stale_Active_Root_And_Keeps_Valid_Root() {
 
 	let Source_B = Package_Source {
 		Package_Root:Package_Root_B.display().to_string(),
+
 		App_Root:Package_Root_B.join("app").display().to_string(),
 		..Source.clone()
 	};
@@ -4671,10 +5079,13 @@ fn Package_Cache_Keep_Prunes_Stale_Active_Root_And_Keeps_Valid_Root() {
 
 	let Report = Cache::Prune(
 		&Land,
+
 		Some(&[
 			Source.Package_Root.clone(),
+
 			Package_Root_B.display().to_string(),
 		]),
+
 		Cache::Maximum_Entries,
 	);
 
@@ -4699,6 +5110,7 @@ fn Package_Cache_Keep_Prunes_Stale_Active_Root_And_Keeps_Valid_Root() {
 
 #[test]
 fn Package_Cache_Prune_With_Dead_Extra_Then_Cap() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -4723,6 +5135,7 @@ fn Package_Cache_Prune_With_Dead_Extra_Then_Cap() {
 
 	let Source_B = Package_Source {
 		Package_Root:Package_Root_B.display().to_string(),
+
 		App_Root:Package_Root_B.join("app").display().to_string(),
 		..Source.clone()
 	};
@@ -4762,6 +5175,7 @@ fn Package_Cache_Prune_With_Dead_Extra_Then_Cap() {
 
 #[test]
 fn Package_Cache_Prune_With_Dead_Extra_Respects_Lease() {
+
 	let _Serial = Cache_Serial();
 
 	if !Hosted::Cache::Enabled::Fn() {
@@ -4798,8 +5212,11 @@ fn Package_Cache_Prune_With_Dead_Extra_Respects_Lease() {
 	// refused row is reported as Failed and survives until the lease is dropped.
 	let Report = Cache::Prune_With_Dead(
 		&Land,
+
 		None,
+
 		Cache::Maximum_Entries,
+
 		Some(All_Ref),
 	);
 
@@ -4817,8 +5234,11 @@ fn Package_Cache_Prune_With_Dead_Extra_Respects_Lease() {
 
 	let Report = Cache::Prune_With_Dead(
 		&Land,
+
 		None,
+
 		Cache::Maximum_Entries,
+
 		Some(All_Ref),
 	);
 
@@ -4836,6 +5256,7 @@ fn Package_Cache_Prune_With_Dead_Extra_Respects_Lease() {
 }
 
 fn Create_Symlink_File(From:&Path, To:&Path) -> bool {
+
 	#[cfg(unix)]
 	{
 		std::os::unix::fs::symlink(From, To).is_ok()
@@ -4855,6 +5276,7 @@ fn Create_Symlink_File(From:&Path, To:&Path) -> bool {
 }
 
 fn Create_Symlink_Dir(From:&Path, To:&Path) -> bool {
+
 	#[cfg(unix)]
 	{
 		std::os::unix::fs::symlink(From, To).is_ok()
@@ -4877,6 +5299,7 @@ fn Create_Symlink_Dir(From:&Path, To:&Path) -> bool {
 /// Probe with the same stamps, identity and verification result.
 #[test]
 fn Streams_Large_Manifest_And_Sums_Through_Verify_Ledger_And_Probe() {
+
 	let (Temp, _Facts, Manifest) = Fixture("large-stream");
 
 	Emit::Write_Manifest(&Manifest).expect("write manifest");
@@ -4924,6 +5347,7 @@ fn Streams_Large_Manifest_And_Sums_Through_Verify_Ledger_And_Probe() {
 
 	assert_eq!(
 		Row.Identity.as_ref().expect("identity").Profile,
+
 		"debug-bundled"
 	);
 
@@ -4936,6 +5360,7 @@ fn Streams_Large_Manifest_And_Sums_Through_Verify_Ledger_And_Probe() {
 
 	assert_eq!(
 		Outcome.Packaged_Manifest_SHA256.as_deref(),
+
 		Some(New_Digest.as_str())
 	);
 

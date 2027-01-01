@@ -73,20 +73,25 @@ pub const Recheck_Environment:&str = "LAND_TYPESCRIPT_VALIDITY_RECHECK";
 
 /// Generator identity of the tsrs gate check.
 pub fn Generator() -> String {
+
 	format!(
 		"tsrs@{}:TypeCheck::Gate:{}",
+
 		Syntactic::TypeScript::Oxc::Tsrs::Core::version(),
+
 		Schema
 	)
 }
 
 /// Whether an explicit release/full recheck was requested.
 pub fn Force_Recheck() -> bool {
+
 	Hosted::Environment::Read::Boolean(Recheck_Environment, false)
 }
 
 /// Digest of the nearest `tsconfig.json` from the file directory up to `LandRoot`.
 pub fn Tsconfig_Digest(LandRoot:&std::path::Path, File:&std::path::Path) -> String {
+
 	let mut Current = File.parent();
 
 	while let Some(Dir) = Current {
@@ -103,7 +108,9 @@ pub fn Tsconfig_Digest(LandRoot:&std::path::Path, File:&std::path::Path) -> Stri
 
 				return Hosted::Stage::Digest_Parts(&[
 					"tsconfig",
+
 					Relative.as_str(),
+
 					Digest.as_str(),
 				]);
 			}
@@ -121,6 +128,7 @@ pub fn Tsconfig_Digest(LandRoot:&std::path::Path, File:&std::path::Path) -> Stri
 
 /// Configuration digest of one generated file's tsrs check.
 pub fn Configuration_Digest(LandRoot:&std::path::Path, File:&std::path::Path) -> String {
+
 	let Name = Hosted::Path::Relative_Or::Fn(LandRoot, File);
 
 	let Tsconfig = Tsconfig_Digest(LandRoot, File);
@@ -129,8 +137,11 @@ pub fn Configuration_Digest(LandRoot:&std::path::Path, File:&std::path::Path) ->
 
 	let Pairs:[(&str, &str); 4] = [
 		("tsrs", Version),
+
 		("tsconfig", Tsconfig.as_str()),
+
 		("arguments", Arguments),
+
 		("schema", Schema),
 	];
 
@@ -145,6 +156,7 @@ pub fn Identity(
 
 	Content_Digest:&str,
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
+
 	let Name = Hosted::Path::Relative_Or::Fn(LandRoot, File);
 
 	crate::Validate::Incremental::Identity_From_Digests(
@@ -173,6 +185,7 @@ pub fn Probe(
 
 	Content_Digest:&str,
 ) -> Result<Hosted::Stage::Cache::Probe, String> {
+
 	if Force_Recheck() {
 		return Ok(Hosted::Stage::Cache::Probe::Miss {
 			Cache:Hosted::Stage::Cache_Status::Uncached,
@@ -206,6 +219,7 @@ pub fn Record(
 
 	Content_Digest:&str,
 ) -> bool {
+
 	if crate::Validate::Incremental::Bypass_Active() {
 		return false;
 	}
@@ -227,6 +241,7 @@ pub fn Invalidate(
 
 	Content_Digest:&str,
 ) -> bool {
+
 	let Ok(Identity) = Identity(LandRoot, File, Content_Digest) else {
 		return false;
 	};
@@ -237,6 +252,7 @@ pub fn Invalidate(
 
 	matches!(
 		Hosted::Stage::Cache::Manager_Of(LandRoot).Evict(&Key),
+
 		Hosted::Cache::Manager::Evict::Removed
 			| Hosted::Cache::Manager::Evict::Absent
 	)
@@ -248,6 +264,7 @@ pub fn Output_Digest(
 
 	File:&std::path::Path,
 ) -> Option<String> {
+
 	let Name = Hosted::Path::Relative_Or::Fn(LandRoot, File);
 
 	Some(Hosted::Stage::Cache::Digest_Outputs(&[

@@ -14,6 +14,7 @@ use std::{
 use serde_json::json;
 
 use super::Probe_Package;
+
 use crate::Build::Package::{
 	Checksum,
 	Emit,
@@ -27,10 +28,12 @@ use crate::Build::Package::{
 };
 
 struct Temp {
+
 	Path:PathBuf,
 }
 
 impl Temp {
+
 	fn New(Name:&str) -> Self {
 		let Unique = SystemTime::now()
 			.duration_since(UNIX_EPOCH)
@@ -39,6 +42,7 @@ impl Temp {
 
 		let Path = std::env::temp_dir().join(format!(
 			"land-package-probe-{Name}-{}-{Unique}",
+
 			std::process::id()
 		));
 
@@ -59,12 +63,14 @@ impl Temp {
 }
 
 impl Drop for Temp {
+
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Path); }
 }
 
 fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 fn Facts(Temp:&Temp) -> Package_Source {
+
 	Package_Source {
 		Land_Root:Temp.Path.display().to_string(),
 
@@ -139,6 +145,7 @@ fn Facts(Temp:&Temp) -> Package_Source {
 }
 
 fn Fixture(Name:&str) -> (Temp, Package_Manifest) {
+
 	let Temp = Temp::New(Name);
 
 	Temp.Write("app/Mountain.exe", b"mountain-executable-fixture");
@@ -147,6 +154,7 @@ fn Fixture(Name:&str) -> (Temp, Package_Manifest) {
 
 	Temp.Write(
 		"app/out/vs/workbench/workbench.js",
+
 		b"console.log('workbench');\n",
 	);
 
@@ -154,6 +162,7 @@ fn Fixture(Name:&str) -> (Temp, Package_Manifest) {
 
 	Temp.Write(
 		"app/out/vs/workbench/fixtures/üm laut汉语/汉语.txt",
+
 		"汉语\n".as_bytes(),
 	);
 
@@ -173,6 +182,7 @@ fn Fixture(Name:&str) -> (Temp, Package_Manifest) {
 }
 
 fn Report_JSON(Package_Root:&Path) -> String {
+
 	let Report = Verify::Verify_Package(Package_Root);
 
 	serde_json::to_string_pretty(&Report).expect("render verify report")
@@ -180,6 +190,7 @@ fn Report_JSON(Package_Root:&Path) -> String {
 
 #[test]
 fn Probe_Accepts_Valid_Package_And_Matches_Manifest_Digest() {
+
 	let (Temp, _Manifest) = Fixture("valid");
 
 	let Report = Verify::Verify_Package(&Temp.Path);
@@ -203,17 +214,20 @@ fn Probe_Accepts_Valid_Package_And_Matches_Manifest_Digest() {
 
 	assert_eq!(
 		Outcome.Packaged_Manifest_SHA256.as_deref(),
+
 		Some(Packaged.as_str())
 	);
 
 	assert_eq!(
 		Outcome.Reported_Manifest_SHA256.as_deref(),
+
 		Some(Packaged.as_str())
 	);
 }
 
 #[test]
 fn Probe_Rejects_Tampered_Package_Content() {
+
 	let (Temp, _Manifest) = Fixture("tampered-content");
 
 	let JSON = Report_JSON(&Temp.Path);
@@ -233,6 +247,7 @@ fn Probe_Rejects_Tampered_Package_Content() {
 
 #[test]
 fn Probe_Rejects_Report_Manifest_Digest_Mismatch() {
+
 	let (Temp, _Manifest) = Fixture("digest-mismatch");
 
 	let mut Report = Verify::Verify_Package(&Temp.Path);
@@ -261,6 +276,7 @@ fn Probe_Rejects_Report_Manifest_Digest_Mismatch() {
 
 #[test]
 fn Probe_Rejects_Unverified_Report() {
+
 	let (Temp, _Manifest) = Fixture("unverified-report");
 
 	let mut Report = Verify::Verify_Package(&Temp.Path);
@@ -287,6 +303,7 @@ fn Probe_Rejects_Unverified_Report() {
 
 #[test]
 fn Probe_Rejects_Manifest_Changed_After_Report() {
+
 	let (Temp, _Manifest) = Fixture("stale-report");
 
 	let JSON = Report_JSON(&Temp.Path);
@@ -315,6 +332,7 @@ fn Probe_Rejects_Manifest_Changed_After_Report() {
 
 #[test]
 fn Probe_Rejects_Missing_Build_JSON() {
+
 	let (Temp, _Manifest) = Fixture("missing-manifest");
 
 	let JSON = Report_JSON(&Temp.Path);
@@ -338,6 +356,7 @@ fn Probe_Rejects_Missing_Build_JSON() {
 
 #[test]
 fn Probe_Rejects_Unlisted_Package_File() {
+
 	let (Temp, _Manifest) = Fixture("unlisted-file");
 
 	Temp.Write("app/unlisted.txt", b"extra");
@@ -355,6 +374,7 @@ fn Probe_Rejects_Unlisted_Package_File() {
 
 #[test]
 fn Probe_Rejects_Checksum_File_With_BOM() {
+
 	let (Temp, _Manifest) = Fixture("checksum-bom");
 
 	let Sums_Path = Temp.Path.join("SHA256SUMS.txt");

@@ -18,6 +18,7 @@
 /// One identity record, tracked.
 #[salsa::input]
 pub struct QueryInputRow {
+
 	/// The record the build captured.
 	pub Record: Identity::IdentityIdentity,
 }
@@ -26,10 +27,12 @@ pub struct QueryInputRow {
 pub type QueryInputRowContainer = Carrier::Row<QueryInputRowKind>;
 
 impl QueryInputRow {
+
 	/// Wraps this QueryInputRow row as one canonical Container row.
 	pub fn As_Container(&self) -> QueryInputRowContainer {
 		QueryInputRowContainer::From_Body(
 			String::from("QueryQueryInputRow"),
+
 			self.clone(),
 		)
 	}

@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Rows = Store::Flow::Rail::Read_Touches::Fn(&Path)?;
 
 	println!("{} touch(es)", Rows.len());
@@ -24,6 +25,7 @@ pub(crate) fn Fn(
 	for Each in Rows.iter().rev().take(16) {
 		println!(
 			"  {:<44} {} {} #{}",
+
 			Each.Rail, Each.Event, Each.State, Each.Seq
 		);
 	}

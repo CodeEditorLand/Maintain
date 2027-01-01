@@ -9,6 +9,7 @@
 /// Returns the refresh failure, a check failure, or a message naming the
 /// diagnostic count, check and subject when the store is not clean.
 pub(crate) fn Fn(Knowledge:&std::path::Path) -> Result<(), String> {
+
 	Refresh_Derived(Knowledge)?;
 
 	let Diagnostics = match !Absent(Knowledge) {
@@ -21,8 +22,11 @@ pub(crate) fn Fn(Knowledge:&std::path::Path) -> Result<(), String> {
 		Some(First) => {
 			return Err(format!(
 				"{} diagnostic(s) on the store: {} at {}",
+
 				Diagnostics.len(),
+
 				First.Check,
+
 				First.Subject
 			));
 		},
@@ -47,4 +51,5 @@ use crate::Build::Driver::{
 		},
 	},
 };
+
 use self::Fn as Refresh_Store;

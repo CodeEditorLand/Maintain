@@ -20,6 +20,7 @@
 /// One parsed `[land-run]` header.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Header {
+
 	/// The first line of the log.
 	pub First_Line:String,
 
@@ -38,6 +39,7 @@ pub struct Header {
 
 /// Parses the first line of a run-scoped log.
 pub fn Parse_Line(First_Line:&str) -> Option<Header> {
+
 	let Marker = First_Line.find("[land-run]")?;
 
 	let Rest = &First_Line[Marker + "[land-run]".len()..];
@@ -95,6 +97,7 @@ pub fn Parse_Line(First_Line:&str) -> Option<Header> {
 
 /// Parses the first line of the file at `Path`.
 pub fn Parse_File(Path:&Path) -> Option<Header> {
+
 	let mut File = std::fs::File::open(Path).ok()?;
 
 	let mut Buffer = vec![0u8; 4096];
@@ -113,6 +116,7 @@ pub fn Parse_File(Path:&Path) -> Option<Header> {
 
 /// Validates one Header row: First_Line is required.
 pub fn Validate_Header(Body:&Header) -> Result<(), String> {
+
 	if Body.First_Line.trim().is_empty() {
 		return Err(String::from("ScenarioHeader: First_Line is required"));
 	}
@@ -123,15 +127,21 @@ pub fn Validate_Header(Body:&Header) -> Result<(), String> {
 // Canonical ScenarioHeader Container kind (`Body = Header`).
 Carrier::Define_Container_Kind!(
 	HeaderKind,
+
 	"ScenarioHeader",
+
 	Header,
+
 	Columns = ["First_Line", "Parent_PID", "PID", "Run_ID", "Started_At"],
+
 	Validate = Validate_Header
 );
+
 /// Canonical Container row for one Header.
 pub type HeaderContainer = Carrier::Row<HeaderKind>;
 
 impl Header {
+
 	/// Wraps this Header row as one canonical Container row.
 	pub fn As_Container(&self) -> HeaderContainer {
 		HeaderContainer::From_Body(format!("ScenarioHeader:{}", self.First_Line), self.clone())

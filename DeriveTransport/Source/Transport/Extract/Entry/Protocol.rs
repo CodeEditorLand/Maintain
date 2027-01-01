@@ -22,10 +22,12 @@
 /// Returns `Enum::Manifest` when the derived Protocol rows are absent,
 /// unreadable, malformed or carry an unknown row kind.
 pub fn Fn(LandRoot:&Path) -> ErrorResultType<Protocol> {
+
 	let Store_Path = LandRoot.join(StorePath::Const);
 
 	let Rows = Store::Derived::Read::Fn(
 		&Store_Path,
+
 		Store::Derived::Kind::DerivedKindEnum::Protocol,
 	)
 	.map_err(|Why| {
@@ -97,6 +99,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Protocol> {
 			Other => {
 				return Err(RuntimeErrorEnum::Manifest(format!(
 					"transport: derived Protocol row `{}` has unknown RowKind `{Other}`",
+
 					Row.Key
 				)));
 			},
@@ -107,9 +110,11 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Protocol> {
 }
 
 fn Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Result<String, String> {
+
 	let Some(Column) = Row.Values.iter().find(|Each| Each.Name == Name) else {
 		return Err(format!(
 			"derived Protocol row `{}` has no `{Name}` column",
+
 			Row.Key
 		));
 	};
@@ -120,6 +125,7 @@ fn Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Result<String, S
 		_ => {
 			Err(format!(
 				"derived Protocol row `{}` column `{Name}` is not text",
+
 				Row.Key
 			))
 		},
@@ -127,6 +133,7 @@ fn Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Result<String, S
 }
 
 fn Required(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> ErrorResultType<String> {
+
 	Cell(Row, Name).map_err(RuntimeErrorEnum::Manifest)
 }
 

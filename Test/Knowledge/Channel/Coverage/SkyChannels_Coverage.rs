@@ -4,6 +4,7 @@
 /// emitter files, and agree with a fresh Sky listener scan.
 #[test]
 fn SkyChannels_Coverage() {
+
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Land = Root.join("../..");
@@ -35,7 +36,9 @@ fn SkyChannels_Coverage() {
 
 	assert!(
 		Empty.is_empty(),
+
 		"{} SkyChannels rows have no emitter: {Empty:?}",
+
 		Empty.len()
 	);
 
@@ -44,12 +47,14 @@ fn SkyChannels_Coverage() {
 		.map(|Each| Each.Wire.as_str())
 		.filter(|Wire| {
 			!Names.contains(Wire)
+
 				&& !crate::Config::NoLiveEmitter::Const.contains(Wire)
 		})
 		.collect();
 
 	assert!(
 		Missing.is_empty(),
+
 		"{} SkyEvent wires are absent from SkyChannels and not allowlisted: \
 		 {Missing:?}",
 		Missing.len()
@@ -72,13 +77,16 @@ fn SkyChannels_Coverage() {
 		.map(|Each| Each.Wire.as_str())
 		.filter(|Wire| {
 			!Negative.contains(Wire)
+
 				&& !crate::Config::NoLiveEmitter::Const.contains(Wire)
 		})
 		.collect();
 
 	assert_eq!(
 		Detected.len(),
+
 		1,
+
 		"negative control: removing a SkyChannels row must be detected"
 	);
 
@@ -94,7 +102,9 @@ fn SkyChannels_Coverage() {
 
 	assert!(
 		MissingPaths.is_empty(),
+
 		"{} EmittedFrom paths do not exist: {MissingPaths:?}",
+
 		MissingPaths.len()
 	);
 
@@ -121,6 +131,7 @@ fn SkyChannels_Coverage() {
 			&Text, &Relative, &Spelled,
 		)
 		.expect("the Sky listener scan parses")
+
 		{
 			Listened.insert(Each.Name);
 		}
@@ -138,6 +149,7 @@ fn SkyChannels_Coverage() {
 
 	assert!(
 		Mismatched.is_empty(),
+
 		"{} ListenedFromSky rows disagree with the Sky listener scan: \
 		 {Mismatched:?}",
 		Mismatched.len()
@@ -148,7 +160,9 @@ fn SkyChannels_Coverage() {
 
 	assert!(
 		ListenerOnly.is_empty(),
+
 		"{} scanned Sky listener wires have no SkyChannels row: {ListenerOnly:?}",
+
 		ListenerOnly.len()
 	);
 }

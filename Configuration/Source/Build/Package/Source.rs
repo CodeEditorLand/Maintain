@@ -45,6 +45,7 @@ pub fn Derive(
 
 	Request:&crate::Build::Package::Stage::Request,
 ) -> Result<Package_Source, String> {
+
 	if Plan.Profile.trim().is_empty() {
 		return Err(String::from("package plan profile is empty"));
 	}
@@ -54,6 +55,7 @@ pub fn Derive(
 	if Segments.len() != 3 || Segments.iter().any(|Each| Each.is_empty()) {
 		return Err(format!(
 			"canonical plan staging '{}' is not <Preset>/<Icon>/<Profile>",
+
 			Plan.Staging
 		));
 	}
@@ -117,7 +119,9 @@ pub fn Derive(
 
 	let Major = ::BuildTarget::Node::Resolve::Fn(
 		Root,
+
 		&Triple,
+
 		Requested_Node.as_deref(),
 	)
 	.map_err(|Why| format!("resolve package node runtime: {Why}"))?;
@@ -133,6 +137,7 @@ pub fn Derive(
 		.ok_or_else(|| {
 			format!(
 				"node executable path {} has no file name",
+
 				Node_Executable.display()
 			)
 		})?;
@@ -176,8 +181,11 @@ pub fn Derive(
 
 						(
 							Name,
+
 							true,
+
 							Some(Path.display().to_string()),
+
 							Some(Path.display().to_string()),
 						)
 					},
@@ -185,8 +193,11 @@ pub fn Derive(
 					None => {
 						(
 							Binary.clone(),
+
 							false,
+
 							None,
+
 							Some(
 								Target_Dir.join(&Binary).display().to_string(),
 							),
@@ -202,6 +213,7 @@ pub fn Derive(
 				let Host_Environment =
 					crate::Build::Resolution::Host::Tauri_Environment::Fn(
 						Root,
+
 						Environment,
 					)
 					.map_err(|Why| {
@@ -210,6 +222,7 @@ pub fn Derive(
 
 				let Resolution = crate::Build::Resolution::Host::Resolve::Fn(
 					&Host_Environment,
+
 					&Workbench_Route,
 				)
 				.map_err(|Why| {
@@ -232,9 +245,13 @@ pub fn Derive(
 
 				(
 					Some(Executable_Facts { Name, Override, Source }),
+
 					Executable_Path,
+
 					serde_json::Value::Object(Resources),
+
 					String::from("tauriResources"),
+
 					Destinations,
 				)
 			},
@@ -242,9 +259,13 @@ pub fn Derive(
 			_ => {
 				(
 					None,
+
 					None,
+
 					serde_json::Value::Object(serde_json::Map::new()),
+
 					String::from("restTree"),
+
 					Vec::new(),
 				)
 			},
@@ -257,7 +278,9 @@ pub fn Derive(
 			let Entry = crate::Build::Resolution::Host::Server_Entry::Fn();
 
 			match Entry.is_empty()
+
 				|| !Destinations.iter().any(|Each| Each == &Entry)
+
 			{
 				true => None,
 
@@ -318,11 +341,14 @@ pub fn Derive(
 /// The source commit: `git rev-parse HEAD` through the shared command runner,
 /// the product document `commit` when git is unavailable, then `dev`.
 fn Commit_Of(Root:&Path) -> String {
+
 	let Root_Text = Root.display().to_string();
 
 	if let Ok(Outcome) = ::Runtime::Command::Run::Fn(
 		"git",
+
 		&["-C", Root_Text.as_str(), "rev-parse", "HEAD"],
+
 		Root,
 	) {
 		if Outcome.Code == 0 {
@@ -337,6 +363,7 @@ fn Commit_Of(Root:&Path) -> String {
 	if let Ok(Document) = ::CodegenProduct::Product::Read::Fn(Root) {
 		if let Some(Commit) =
 			Document.Data.get("commit").and_then(serde_json::Value::as_str)
+
 		{
 			let Commit = Commit.trim();
 
@@ -360,11 +387,13 @@ fn Node_Version(
 
 	Executable:&Path,
 ) -> Result<String, String> {
+
 	let Cache = Root.join("Element/SideCar/Cache.json");
 
 	if let Ok(Text) = Hosted::Scan::File::Text(&Cache) {
 		if let Ok(Entries) =
 			::DeriveRuntime::Runtime::Extract::Fn(&Text, &Cache.display().to_string())
+
 		{
 			if let Ok(Major_Number) = Major.parse::<u32>() {
 				if let Some(Entry) = Entries.iter().find(|Each| {
@@ -388,6 +417,7 @@ fn Node_Version(
 
 	match ::Runtime::Command::Run::Fn(&Program, &["--version"], Root) {
 		Ok(Outcome)
+
 			if Outcome.Code == 0 && !Outcome.Stdout.trim().is_empty() =>
 		{
 			Ok(Outcome.Stdout.trim().to_string())
@@ -396,7 +426,9 @@ fn Node_Version(
 		Ok(Outcome) => {
 			Err(format!(
 				"node executable {} reported no version (exit {})",
+
 				Executable.display(),
+
 				Outcome.Code
 			))
 		},
@@ -404,6 +436,7 @@ fn Node_Version(
 		Err(Why) => {
 			Err(format!(
 				"run node executable {} for its version: {Why}",
+
 				Executable.display()
 			))
 		},

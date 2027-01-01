@@ -3,6 +3,7 @@
 /// The verification manifest body (everything the digest covers).
 #[derive(Debug, Serialize)]
 pub(crate) struct VerifyBodyRow<'a> {
+
 	/// The generator that wrote this file.
 	pub(super) Producer:&'static str,
 
@@ -44,4 +45,5 @@ use crate::Build::Driver::Verify::{
 	Producer::Const as Producer,
 	Resources::VerifyResources as Resources,
 };
+
 use self::VerifyBodyRow as Body;

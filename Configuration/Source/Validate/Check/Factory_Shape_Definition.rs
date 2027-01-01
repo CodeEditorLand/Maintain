@@ -25,6 +25,7 @@
 /// Report authored Definition.rs shapes that differ from the compiled shared
 /// lexicon.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("factory-shape-definition");
@@ -125,6 +126,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			&format!(
 				"{} authored shape(s) in {Relative} equal the compiled shared lexicon",
+
 				Declared.len()
 			),
 		);

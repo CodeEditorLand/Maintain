@@ -70,16 +70,19 @@
 /// Returns `Enum::Manifest` when the rows cannot be derived, validated or
 /// rendered, or when a target cannot be compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	let Model = ::DeriveTransport::Transport::Fn::Fn(LandRoot)?;
 
 	Common::Transport::Manifest::Validate::Manifest(
 		&Model.Entries,
+
 		&Model.Channels,
 	)
 	.map_err(|Why| RuntimeErrorEnum::Manifest(format!("transport: {Why}")))?;
 
 	let Model_Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
 		"transport-model",
+
 		std::slice::from_ref(&Model),
 	);
 
@@ -101,6 +104,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	::DeriveTransport::Transport::Project::SurfaceGraph::Validate(
 		&SurfaceRows,
+
 		&SurfaceGraphEdges,
 	)
 	.map_err(|Why| RuntimeErrorEnum::Manifest(format!("surface-graph: {Why}")))?;
@@ -108,6 +112,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Surface_Material =
 		::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
 			"surface-descriptor",
+
 			&SurfaceRows,
 		);
 
@@ -119,6 +124,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let TypeShape_Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
 		"type-descriptor-catalog",
+
 		&TypeShape_Rows,
 	);
 
@@ -148,7 +154,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let Changed = ::CodegenOutput::Output::Batch::Bytes(
 		LandRoot,
+
 		DryRun,
+
 		vec![
 			::CodegenOutput::Output::Batch::Job {
 				At: RustPath,
@@ -167,6 +175,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(Rust.into_bytes())
 				}),
 			},
+
 			::CodegenOutput::Output::Batch::Job {
 				At: SurfaceRustPath,
 				Producer: super::Constants::Producer::Const,
@@ -188,6 +197,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(SurfaceRust.into_bytes())
 				}),
 			},
+
 			::CodegenOutput::Output::Batch::Job {
 				At: SurfaceTsPath,
 				Producer: super::Constants::Producer::Const,
@@ -199,9 +209,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 							&SurfaceRows,
 						)
 						.map_err(|Why| RuntimeErrorEnum::Manifest(format!("surface-descriptor: {Why}")))?;
+
 					Ok(SurfaceTs.into_bytes())
 				}),
 			},
+
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join("Element/Common/Configuration/Source/Generated/TypeDescriptorCatalog.rs"),
 				Producer: super::Constants::Producer::Const,
@@ -218,6 +230,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(TypeShapeRust.into_bytes())
 				}),
 			},
+
 			::CodegenOutput::Output::Batch::Job {
 				At: ProcessRustPath,
 				Producer: super::Constants::Producer::Const,
@@ -225,10 +238,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				Material: Process_Material.clone(),
 				Render: Box::new(|| {
 					let ProcessRust = ::DeriveTransport::Transport::Project::Process::RenderRust(&Process_Rows);
+
 					syn::parse_file(&ProcessRust).map_err(|Why| RuntimeErrorEnum::Manifest(format!("process: generated Rust does not parse: {Why}")))?;
+
 					Ok(ProcessRust.into_bytes())
 				}),
 			},
+
 			::CodegenOutput::Output::Batch::Job {
 				At: ProcessTsPath,
 				Producer: super::Constants::Producer::Const,
@@ -246,9 +262,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		let Source_Digest = Hosted::Digest::Bytes::Fn(
 			format!(
 				"{}:{}:{}:{}",
+
 				SurfaceRows.len(),
+
 				SurfaceMeasured.Total,
+
 				SurfaceMeasured.Weight,
+
 				SurfaceGraphEdges.len()
 			)
 			.as_bytes(),
@@ -257,7 +277,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		let Derived =
 			::DeriveTransport::Transport::Project::SurfaceDescriptor::Derived_Rows(
 				&SurfaceRows,
+
 				&SurfaceMeasured,
+
 				&Source_Digest,
 			)
 			.map_err(|Why| RuntimeErrorEnum::Manifest(format!("surface-descriptor: {Why}")))?;
@@ -284,7 +306,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 		Store::Derived::Ontology::Publish(
 			&Store_Path,
+
 			&TypeShape_Catalog,
+
 			&TypeDescriptor_Digest,
 		)
 		.map_err(|Why| {

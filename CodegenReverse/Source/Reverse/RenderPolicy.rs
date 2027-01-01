@@ -25,6 +25,7 @@
 /// carry a `RouteFacts` declaration with an initialiser, or the rewritten
 /// module does not round-trip.
 pub fn Fn(Rows:&[Route], Current:&str) -> ErrorResultType<String> {
+
 	let mut Pool:Vec<String> = Vec::new();
 
 	let mut Pool_Index:BBTreeMap<String, usize> = BBTreeMap::new();
@@ -44,14 +45,19 @@ pub fn Fn(Rows:&[Route], Current:&str) -> ErrorResultType<String> {
 
 	let Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Indexed,
+
 		|Entry:&(&str, u8, usize, usize)| -> ErrorResultType<String> {
 			let (Key, Kind, Shape, Proxy) = *Entry;
 
 			Ok(format!(
 				"\t[{}, {}, {}, {}],",
+
 				Quote(Key),
+
 				Kind,
+
 				Shape,
+
 				Proxy,
 			))
 		},
@@ -62,13 +68,17 @@ pub fn Fn(Rows:&[Route], Current:&str) -> ErrorResultType<String> {
 
 	let Initializer = format!(
 		"((Strings: readonly string[]) => ([\n{}\n] as const).map(([Key, Kind, Shape, Proxy]) => ({{ Key, Kind: Kind === 0 ? \"Notification\" : \"Request\", Shape: Strings[Shape]!, Proxy: Strings[Proxy]! }})))([\n{}\n])",
+
 		Values.join("\n"),
+
 		Pool_Lines.join("\n"),
 	);
 
 	let Rewritten = Syntactic::TypeScript::Rewrite::Fn::Fn(
 		Current,
+
 		"ReversePolicy.ts",
+
 		|Program, Edits| {
 			let Span = Find_RouteFacts(Program).ok_or_else(|| {
 				Syntactic::TypeScript::Rewrite::Fault::RewriteFaultEnum::Missing(
@@ -88,6 +98,7 @@ pub fn Fn(Rows:&[Route], Current:&str) -> ErrorResultType<String> {
 fn Find_RouteFacts(
 	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'_>,
 ) -> Option<Syntactic::TypeScript::Oxc::Span> {
+
 	for Statement in &Program.body {
 		let Declaration = match Statement {
 			Syntactic::TypeScript::Oxc::Ast::ast::Statement::VariableDeclaration(
@@ -139,6 +150,7 @@ fn Intern(
 
 	Text:&str,
 ) -> usize {
+
 	if let Some(At) = Index.get(Text) {
 		return *At;
 	}
@@ -154,6 +166,7 @@ fn Intern(
 
 /// Quote one string as a JSON/TypeScript string literal.
 fn Quote(Text:&str) -> String {
+
 	serde_json::to_string(Text).unwrap_or_else(|_| "\"\"".to_string())
 }
 

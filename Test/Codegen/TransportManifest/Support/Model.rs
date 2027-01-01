@@ -2,6 +2,7 @@
 
 /// The derived model, once per test.
 pub(crate) fn Fn() -> Project::Model::ProjectModelRow {
+
 	static MODEL:OnceLock<Project::Model::ProjectModelRow> = OnceLock::new();
 
 	MODEL

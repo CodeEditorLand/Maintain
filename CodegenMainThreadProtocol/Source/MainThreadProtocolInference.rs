@@ -55,6 +55,7 @@ pub const PolicyPath: &str = super::MainThreadProtocol::Policy::Path;
 /// Where one derived or authored wire name came from.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum WireOrigin {
+
 	/// Derived from upstream facts alone (SCM prefix, ambiguity set, or bare).
 	Default,
 
@@ -68,6 +69,7 @@ pub enum WireOrigin {
 /// Where one payload mapping came from.
 #[derive(Clone, Debug, PartialEq)]
 pub enum PayloadOrigin {
+
 	/// Inferred from parameter types or Mountain field readers.
 	Derived { Evidence: String },
 
@@ -78,6 +80,7 @@ pub enum PayloadOrigin {
 /// One typed authored exception.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Exception {
+
 	/// Stable key (`Shape/Method` or bare method name).
 	pub Key: String,
 
@@ -97,6 +100,7 @@ pub struct Exception {
 /// One parsed Mountain match arm (top-level handler patterns).
 #[derive(Clone, Debug)]
 struct Arm {
+
 	File: String,
 
 	Line: usize,
@@ -109,6 +113,7 @@ struct Arm {
 /// One contiguous `//` comment block.
 #[derive(Clone, Debug)]
 struct Comment {
+
 	File: String,
 
 	Start: usize,
@@ -121,6 +126,7 @@ struct Comment {
 /// Index of Mountain customer wire literals, arms, comments and routes.
 #[derive(Clone, Debug, Default)]
 pub struct MountainIndex {
+
 	Files: BBTreeMap<String, String>,
 
 	Literals: BBTreeMap<String, BBTreeSet<String>>,
@@ -139,6 +145,7 @@ pub struct MountainIndex {
 /// Complete inference result plus validation findings.
 #[derive(Clone, Debug, Default)]
 pub struct Inference {
+
 	/// Final wire name for every upstream `Shape/Method` key.
 	pub WireByKey: BBTreeMap<String, String>,
 
@@ -194,6 +201,7 @@ pub struct Inference {
 /// Returns a message when the Mountain source directory or one of its `.rs`
 /// files cannot be read.
 pub fn ReadMountain(LandRoot: &Path) -> Result<MountainIndex, String> {
+
 	let mut Files: Vec<std::path::PathBuf> = Vec::new();
 
 	CollectFiles(&LandRoot.join(MountainSource), &mut Files)?;
@@ -206,6 +214,7 @@ pub fn ReadMountain(LandRoot: &Path) -> Result<MountainIndex, String> {
 		let Text = std::fs::read_to_string(&Path).map_err(|Why| {
 			format!(
 				"main-thread protocol inference: mountain source {} not readable: {Why}",
+
 				Path.display()
 			)
 		})?;
@@ -221,9 +230,11 @@ fn CollectFiles(
 
 	Out: &mut Vec<std::path::PathBuf>,
 ) -> Result<(), String> {
+
 	let Entries = std::fs::read_dir(Directory).map_err(|Why| {
 		format!(
 			"main-thread protocol inference: directory {} not readable: {Why}",
+
 			Directory.display()
 		)
 	})?;
@@ -238,6 +249,7 @@ fn CollectFiles(
 		if Path.is_dir() {
 			CollectFiles(&Path, Out)?;
 		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("rs")
+
 		{
 			Out.push(Path);
 		}
@@ -247,12 +259,14 @@ fn CollectFiles(
 }
 
 fn NormalizePath(Path: &Path) -> String {
+
 	Path.to_string_lossy().replace('\\', "/").to_ascii_lowercase()
 }
 
 /// Build the index from already-read `(normalized path, text)` pairs. Tests
 /// use this to exercise inference without touching the filesystem.
 pub fn ParseMountainSources(Texts: &[(String, String)]) -> MountainIndex {
+
 	let mut Index = MountainIndex::default();
 
 	for (File, Text) in Texts {
@@ -285,13 +299,17 @@ pub fn ParseMountainSources(Texts: &[(String, String)]) -> MountainIndex {
 }
 
 fn IsHandler(File: &str) -> bool {
+
 	File.contains("/track/effect/createeffectforrequest/")
+
 		|| File.contains("/rpc/cocoon/cocoonservice/protocol/genericrequest/")
+
 		|| File
 			.contains("/rpc/cocoon/cocoonservice/protocol/genericnotification/")
 }
 
 fn ExtractQuoted(Text: &str) -> Vec<String> {
+
 	let Chars: Vec<char> = Text.chars().collect();
 
 	let mut Out: Vec<String> = Vec::new();
@@ -444,6 +462,7 @@ fn ExtractQuoted(Text: &str) -> Vec<String> {
 }
 
 fn ParseArms(File: &str, Text: &str, Index: &mut MountainIndex) {
+
 	let Lines: Vec<&str> = Text.lines().collect();
 
 	let mut Offset = 0usize;
@@ -463,7 +482,9 @@ fn ParseArms(File: &str, Text: &str, Index: &mut MountainIndex) {
 
 		if Indent <= 2
 			&& (Trimmed.starts_with('"') || Trimmed.starts_with('|'))
+
 			&& Trimmed.contains('"')
+
 		{
 			let mut End = Offset;
 
@@ -486,6 +507,7 @@ fn ParseArms(File: &str, Text: &str, Index: &mut MountainIndex) {
 
 				if !(Next.trim_start().starts_with('|')
 					|| Next.trim_start().starts_with('"'))
+
 				{
 					break;
 				}
@@ -518,6 +540,7 @@ fn ParseArms(File: &str, Text: &str, Index: &mut MountainIndex) {
 }
 
 fn ParseComments(File: &str, Text: &str, Index: &mut MountainIndex) {
+
 	let Lines: Vec<&str> = Text.lines().collect();
 
 	let mut Offset = 0usize;
@@ -549,6 +572,7 @@ fn ParseComments(File: &str, Text: &str, Index: &mut MountainIndex) {
 }
 
 fn ParseRoutes(Text: &str, Index: &mut MountainIndex) {
+
 	let Bytes = Text.as_bytes();
 
 	let mut Offset = 0usize;
@@ -592,9 +616,11 @@ fn ParseRoutes(Text: &str, Index: &mut MountainIndex) {
 
 		if let Some(AfterComma) =
 			(&Text[Cursor..]).trim_start().strip_prefix(',')
+
 		{
 			if let Some(AfterRoute) =
 				AfterComma.trim_start().strip_prefix("Route::")
+
 			{
 				let Length = AfterRoute
 					.chars()
@@ -626,6 +652,7 @@ fn ParseRoutes(Text: &str, Index: &mut MountainIndex) {
 }
 
 fn SplitCamel(Text: &str) -> Vec<String> {
+
 	let mut Words: Vec<String> = Vec::new();
 
 	let mut Current = String::new();
@@ -634,9 +661,11 @@ fn SplitCamel(Text: &str) -> Vec<String> {
 
 	for (Position, Character) in Chars.iter().enumerate() {
 		if Character.is_ascii_uppercase()
+
 			&& Position > 0
 			&& (Chars[Position - 1].is_ascii_lowercase()
 				|| Chars[Position - 1].is_ascii_digit())
+
 		{
 			if !Current.is_empty() {
 				Words.push(Current);
@@ -658,6 +687,7 @@ fn SplitCamel(Text: &str) -> Vec<String> {
 }
 
 fn MethodTokens(Method: &str) -> Vec<String> {
+
 	let Bare = Method.strip_prefix('$').unwrap_or(Method);
 
 	let Normalized = Bare.replace("WebviewView", "View");
@@ -666,6 +696,7 @@ fn MethodTokens(Method: &str) -> Vec<String> {
 }
 
 fn WireTokens(Wire: &str) -> Vec<String> {
+
 	let Bare = Wire.strip_prefix('$').unwrap_or(Wire);
 
 	let WithoutPrefix = match Bare.find(':') {
@@ -683,6 +714,7 @@ fn WireTokens(Wire: &str) -> Vec<String> {
 }
 
 fn TokensMatch(Method: &str, Wire: &str) -> bool {
+
 	let MethodParts = MethodTokens(Method);
 
 	let WireParts = WireTokens(Wire);
@@ -701,12 +733,14 @@ fn TokensMatch(Method: &str, Wire: &str) -> bool {
 }
 
 fn IsWireShaped(Wire: &str) -> bool {
+
 	Wire.starts_with('$') || Wire.contains('.') || Wire.contains(':')
 }
 
 fn ShapeMethods(
 	Upstream: &BBTreeMap<String, (String, String, Method_Fact)>,
 ) -> BBTreeMap<String, BBTreeSet<String>> {
+
 	let mut Out: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for (Shape, Method, _) in Upstream.values() {
@@ -723,6 +757,7 @@ fn ShapeFiles(
 
 	Index: &MountainIndex,
 ) -> BBTreeMap<String, BBTreeSet<String>> {
+
 	let Shapes = ShapeMethods(Upstream);
 
 	let mut Out: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
@@ -746,12 +781,17 @@ fn ShapeFiles(
 
 			let WebviewAlias = (Core == "webviewpanels"
 				|| Core == "webviewviews")
+
 				&& Relative.contains("/webview/");
 
 			if Text.contains(Shape)
+
 				|| Text.contains(&format!("{Shape}."))
+
 				|| Relative.contains(&format!("/{Core}/"))
+
 				|| Relative.ends_with(&format!("/{Core}.rs"))
+
 				|| WebviewAlias
 			{
 				Files.insert(File.clone());
@@ -765,6 +805,7 @@ fn ShapeFiles(
 }
 
 fn RelativeSourcePath(File: &str) -> String {
+
 	match File.find("/source/") {
 		Some(Position) => File[Position + "/source/".len()..].to_string(),
 
@@ -773,6 +814,7 @@ fn RelativeSourcePath(File: &str) -> String {
 }
 
 fn SourceDomain(File: &str) -> String {
+
 	let Relative = RelativeSourcePath(File);
 
 	if let Some(Position) = Relative.find("/createeffectforrequest/") {
@@ -806,6 +848,7 @@ pub fn DeriveAmbiguousNames(
 
 	Index: &MountainIndex,
 ) -> BBTreeSet<String> {
+
 	let mut BareShapes: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for (Shape, Method, _) in Upstream.values() {
@@ -822,7 +865,9 @@ pub fn DeriveAmbiguousNames(
 
 		for Shape in &Shapes {
 			if Index.Literals.contains_key(&format!("{Shape}.{Bare}"))
+
 				|| Index.Literals.contains_key(&format!("{Shape}.${Bare}"))
+
 			{
 				Qualified = true;
 			}
@@ -849,7 +894,9 @@ pub fn DeriveAmbiguousNames(
 		}
 
 		if (Shapes.len() > 1 && !HandlerDomains.is_empty())
+
 			|| (SourceDomains.len() > 1)
+
 		{
 			Out.insert(Bare);
 		}
@@ -867,6 +914,7 @@ pub fn DeriveAmbiguousNames(
 pub fn DeriveSCMSurfaces(
 	Policy: &ProtocolPolicy::MainThreadProtocolPolicy,
 ) -> BBTreeSet<String> {
+
 	Policy
 		.WireDerivation
 		.SCMSurfaces
@@ -884,6 +932,7 @@ fn DefaultWire(
 
 	SCMSurfaces: &BBTreeSet<String>,
 ) -> String {
+
 	let Bare = Method.strip_prefix('$').unwrap_or(Method);
 
 	if SCMSurfaces.contains(Shape) && Method.starts_with('$') {
@@ -912,6 +961,7 @@ fn WireCandidates(
 
 	SCMSurfaces: &BBTreeSet<String>,
 ) -> BBTreeMap<String, BBTreeSet<String>> {
+
 	let Bare = Method.strip_prefix('$').unwrap_or(Method);
 
 	let Default = DefaultWire(Shape, Method, Ambiguous, SCMSurfaces);
@@ -922,10 +972,15 @@ fn WireCandidates(
 
 	for Value in [
 		Default.as_str(),
+
 		Bare,
+
 		&format!("${Bare}"),
+
 		&format!("{Shape}.{Bare}"),
+
 		&format!("{Shape}.{Method}"),
+
 		&format!("$scm:{Bare}"),
 	] {
 		Excluded.insert(Value.to_string());
@@ -958,7 +1013,9 @@ fn WireCandidates(
 			Literal == Method
 				|| Literal == Bare
 				|| Literal == &format!("${Bare}")
+
 				|| Literal == &format!("{Shape}.{Bare}")
+
 				|| Literal == &format!("{Shape}.{Method}")
 		});
 
@@ -971,6 +1028,7 @@ fn WireCandidates(
 				if IsWireShaped(Literal) && TokensMatch(Method, Literal) {
 					Add(
 						Literal,
+
 						format!("token-arm:{}:{}", Arm.File, Arm.Line),
 					);
 				}
@@ -1008,14 +1066,19 @@ fn WireCandidates(
 		}
 
 		if !Comment.Text.contains(Method)
+
 			&& !Comment.Text.contains(Bare)
+
 			&& !Comment.Text.contains(&format!("${Bare}"))
+
 		{
 			continue;
 		}
 
 		let Strong = Comment.Text.contains("canonical")
+
 			|| Comment.Text.contains("wire name")
+
 			|| Comment.Text.contains("Relay maps");
 
 		for Arm in &Index.Arms {
@@ -1025,10 +1088,13 @@ fn WireCandidates(
 			{
 				for Literal in &Arm.Literals {
 					if IsWireShaped(Literal)
+
 						&& (Strong || TokensMatch(Method, Literal))
+
 					{
 						Add(
 							Literal,
+
 							format!("comment->arm:{}:{}", Arm.File, Arm.Line),
 						);
 					}
@@ -1038,11 +1104,15 @@ fn WireCandidates(
 
 		for Backticked in ExtractBackticked(&Comment.Text) {
 			if IsWireShaped(&Backticked)
+
 				&& Index.Literals.contains_key(&Backticked)
+
 				&& (Strong || TokensMatch(Method, &Backticked))
+
 			{
 				Add(
 					&Backticked,
+
 					format!("comment:{}:{}", Comment.File, Comment.Start),
 				);
 			}
@@ -1065,6 +1135,7 @@ fn WireCandidates(
 }
 
 fn ExtractBackticked(Text: &str) -> Vec<String> {
+
 	let mut Out: Vec<String> = Vec::new();
 
 	let Parts: Vec<&str> = Text.split('`').collect();
@@ -1072,7 +1143,9 @@ fn ExtractBackticked(Text: &str) -> Vec<String> {
 	for (Position, Part) in Parts.iter().enumerate() {
 		if Position % 2 == 1
 			&& !Part.is_empty()
+
 			&& !Part.contains(char::is_whitespace)
+
 		{
 			Out.push((*Part).to_string());
 		}
@@ -1082,6 +1155,7 @@ fn ExtractBackticked(Text: &str) -> Vec<String> {
 }
 
 fn Params(Fact: &Method_Fact) -> Vec<Value> {
+
 	Fact.Params
 		.iter()
 		.map(|Param| {
@@ -1096,10 +1170,12 @@ fn Params(Fact: &Method_Fact) -> Vec<Value> {
 }
 
 fn ParamName(Param: &Value) -> String {
+
 	Param.get("name").and_then(Value::as_str).unwrap_or("").to_string()
 }
 
 fn ParamType(Param: &Value) -> String {
+
 	Param.get("type").and_then(Value::as_str).unwrap_or("").to_string()
 }
 
@@ -1112,6 +1188,7 @@ fn InferPayload(
 
 	Index: &MountainIndex,
 ) -> Option<(Value, String)> {
+
 	let Parameters = Params(Fact);
 
 	let Bare = Method.strip_prefix('$').unwrap_or(Method);
@@ -1119,11 +1196,14 @@ fn InferPayload(
 	if Shape == "MainThreadLanguageModelsShape" {
 		for (Position, Param) in Parameters.iter().enumerate() {
 			if ParamType(Param).contains("SerializableObjectWithBuffers")
+
 				&& (Method.to_ascii_lowercase().contains("chat")
 					|| Method.contains("ResponsePart"))
+
 			{
 				return Some((
 					json!({ "ArgumentIndex": Position, "Kind": "ChatBuffers" }),
+
 					format!(
 						"facts:{Shape}/{Method}#param{Position}:SerializableObjectWithBuffers"
 					),
@@ -1133,12 +1213,15 @@ fn InferPayload(
 	}
 
 	if Method.contains("ShowTextDocument")
+
 		&& Parameters
 			.iter()
 			.any(|Param| ParamType(Param) == "ITextDocumentShowOptions")
+
 	{
 		return Some((
 			json!({ "Kind": "ShowTextDocument" }),
+
 			format!("facts:{Shape}/{Method}:ITextDocumentShowOptions"),
 		));
 	}
@@ -1158,7 +1241,9 @@ fn InferPayload(
 			Eliminated
 		} {
 			if Fields.iter().all(|(_, Position)| *Position < Parameters.len())
+
 				&& Index.FieldReads.contains("options")
+
 			{
 				let mut Map = Map::new();
 
@@ -1168,6 +1253,7 @@ fn InferPayload(
 
 				return Some((
 					json!({ "Fields": Map, "Kind": "Object" }),
+
 					format!("mountain:{}:field-readers", Bare),
 				));
 			}
@@ -1178,19 +1264,25 @@ fn InferPayload(
 		match (Shape, Bare, Name) {
 			(
 				"MainThreadTerminalServiceShape",
+
 				"registerProfileProvider",
+
 				"id",
 			) => Some(vec!["providerId".to_string()]),
 
 			(
 				"MainThreadTerminalServiceShape",
+
 				"registerProfileProvider",
+
 				"extensionIdentifier",
 			) => Some(vec!["extensionId".to_string()]),
 
 			(
 				"MainThreadTerminalServiceShape",
+
 				"unregisterProfileProvider",
+
 				"id",
 			) => Some(vec!["providerId".to_string()]),
 
@@ -1204,6 +1296,7 @@ fn InferPayload(
 
 	if matches!(
 		(Shape, Bare),
+
 		("MainThreadCommandsShape", "registerCommand")
 			| ("MainThreadMessageServiceShape", "showMessage")
 			| ("MainThreadWorkspaceShape", "saveAll")
@@ -1211,6 +1304,7 @@ fn InferPayload(
 			| ("MainThreadTerminalServiceShape", "registerProfileProvider")
 			| ("MainThreadTerminalServiceShape", "unregisterProfileProvider")
 	) && !Parameters.is_empty()
+
 	{
 		let mut Map = Map::new();
 
@@ -1229,6 +1323,7 @@ fn InferPayload(
 		if !Map.is_empty() {
 			return Some((
 				json!({ "Fields": Map, "Kind": "Object" }),
+
 				format!("mountain:{}:named-field-readers", Bare),
 			));
 		}
@@ -1242,13 +1337,16 @@ fn PayloadEquals(
 
 	Derived: &Value,
 ) -> bool {
+
 	match (
 		&Authored.Kind,
+
 		Derived.get("Kind").and_then(Value::as_str).unwrap_or("Positional"),
 	) {
 		(ProtocolPolicy::PayloadKind::Object(Fields), "Object") => {
 			let Some(DerivedFields) =
 				Derived.get("Fields").and_then(Value::as_object)
+
 			else {
 				return false;
 			};
@@ -1259,12 +1357,14 @@ fn PayloadEquals(
 
 			Fields.iter().all(|(Field, Index)| {
 				DerivedFields.get(*Field).and_then(Value::as_u64)
+
 					== Some(*Index as u64)
 			})
 		},
 
 		(ProtocolPolicy::PayloadKind::ChatBuffers(Index), "ChatBuffers") => {
 			Derived.get("ArgumentIndex").and_then(Value::as_u64)
+
 				== Some(*Index as u64)
 		},
 
@@ -1279,6 +1379,7 @@ fn PayloadEquals(
 }
 
 fn ProvenancePath(Key: &str, Kind: &str) -> String {
+
 	format!("{}#{Kind}.{Key}", ProtocolPolicy::Path)
 }
 
@@ -1298,6 +1399,7 @@ pub fn Infer(
 
 	Policy: &ProtocolPolicy::MainThreadProtocolPolicy,
 ) -> Result<Inference, String> {
+
 	let Index = ReadMountain(LandRoot)?;
 
 	InferWithIndex(Facts, Policy, &Index)
@@ -1311,6 +1413,7 @@ pub fn InferWithIndex(
 
 	Index: &MountainIndex,
 ) -> Result<Inference, String> {
+
 	let mut Result = Inference::default();
 
 	let (Upstream, _) = super::MainThreadProtocol::Collect_Upstream_Methods(Facts);
@@ -1338,11 +1441,17 @@ pub fn InferWithIndex(
 
 		let Candidates = WireCandidates(
 			Shape,
+
 			Method,
+
 			Index,
+
 			&Files,
+
 			&AllShapeMethods,
+
 			&Ambiguous,
+
 			&SCMSurfaces,
 		);
 
@@ -1378,10 +1487,12 @@ pub fn InferWithIndex(
 
 			if Candidates.len() == 1
 				&& Candidates.contains_key(&WireName)
+
 				&& WireName != Default
 			{
 				Result.WireOrigins.insert(
 					Key.clone(),
+
 					WireOrigin::Mountain {
 						Evidence: Candidates
 							.values()
@@ -1395,12 +1506,14 @@ pub fn InferWithIndex(
 			} else {
 				Result.WireOrigins.insert(
 					Key.clone(),
+
 					WireOrigin::Authored { Reason, Provenance },
 				);
 
 				Result.AuthoredWireCount += 1;
 
 				if !Candidates.is_empty() && !Candidates.contains_key(&WireName)
+
 				{
 					Result.Findings.push(format!(
 						"WireOverrides.{Key}: authored wire {WireName} is not among inferred Mountain candidates [{}]",
@@ -1427,6 +1540,7 @@ pub fn InferWithIndex(
 			if WireName != Default {
 				Result.WireOrigins.insert(
 					Key.clone(),
+
 					WireOrigin::Mountain {
 						Evidence: Sources.iter().cloned().collect(),
 					},
@@ -1600,6 +1714,7 @@ pub fn InferWithIndex(
 				if DerivedAlias.as_deref() == Some(AliasOf.as_str()) {
 					Result.PayloadOrigins.insert(
 						Key.to_string(),
+
 						PayloadOrigin::Derived {
 							Evidence: format!("wire-alias:{AliasOf}->{Key}"),
 						},
@@ -1613,6 +1728,7 @@ pub fn InferWithIndex(
 				} else {
 					Result.PayloadOrigins.insert(
 						Key.to_string(),
+
 						PayloadOrigin::Authored {
 							Reason: Reason.clone(),
 							Provenance: Provenance.clone(),
@@ -1674,6 +1790,7 @@ pub fn InferWithIndex(
 
 		let Some(Clean) =
 			CleanPayload(Key, Mapping, &Params(Fact), &mut Result.Errors)
+
 		else {
 			continue;
 		};
@@ -1689,6 +1806,7 @@ pub fn InferWithIndex(
 			if let Some((_, Evidence)) = Derived {
 				Result.PayloadOrigins.insert(
 					Key.to_string(),
+
 					PayloadOrigin::Derived { Evidence },
 				);
 
@@ -1697,6 +1815,7 @@ pub fn InferWithIndex(
 		} else {
 			Result.PayloadOrigins.insert(
 				Key.to_string(),
+
 				PayloadOrigin::Authored {
 					Reason: Reason.clone(),
 					Provenance: Provenance.clone(),
@@ -1721,13 +1840,16 @@ pub fn InferWithIndex(
 
 	for (Key, (Shape, Method, Fact)) in &Upstream {
 		if PayloadByKey.contains_key(Key)
+
 			|| PayloadByMethod.contains_key(Method)
+
 		{
 			continue;
 		}
 
 		if let Some((Value_, Evidence)) =
 			InferPayload(Shape, Method, Fact, Index)
+
 		{
 			PayloadByKey.insert(Key.clone(), Value_.clone());
 
@@ -1752,7 +1874,9 @@ pub fn InferWithIndex(
 	if !Result.Errors.is_empty() {
 		return Err(format!(
 			"MainThread protocol policy inference failed with {} error(s):\n- {}",
+
 			Result.Errors.len(),
+
 			Result.Errors.join("\n- ")
 		));
 	}
@@ -1767,6 +1891,7 @@ fn Validate_Ownership_Policy(
 
 	Result: &mut Inference,
 ) {
+
 	let Ownership = &Policy.Ownership;
 
 	for Row in Ownership.Exceptions.iter() {
@@ -1808,6 +1933,7 @@ fn Validate_Ownership_Policy(
 		if let Some(SideEffect) = Row.SideEffect {
 			if !matches!(
 				SideEffect,
+
 				"None" | "StockOnly" | "MountainOnly" | "NonOverlapping"
 			) {
 				Result.Errors.push(format!(
@@ -1857,7 +1983,9 @@ fn Validate_Ownership_Policy(
 
 		for (Field, Value) in [
 			("Feature", Route.Feature),
+
 			("SkyChannel", Route.SkyChannel),
+
 			("MountainEffect", Route.MountainEffect),
 		] {
 			if Value.is_empty() {
@@ -1883,6 +2011,7 @@ fn Validate_Ownership_Policy(
 
 		let Provenance = format!(
 			"{}#Ownership.RawMethodContracts.{Name}",
+
 			ProtocolPolicy::Path
 		);
 
@@ -1930,6 +2059,7 @@ fn Validate_Ownership_Policy(
 
 		if Owner == "Split"
 			&& !(RawRelay && MountainForward && SideEffect == "NonOverlapping")
+
 		{
 			Result.Errors.push(format!(
 				"Ownership.RawMethodContracts.{Name}: Split requires RawRelay, MountainForward and SideEffect NonOverlapping"
@@ -1953,6 +2083,7 @@ fn LegacyRowsWire(
 
 	MethodKey: &str,
 ) -> Option<String> {
+
 	for Row in Rows.iter() {
 		if Row.Key.ends_with(&format!("/{MethodKey}")) || Row.Key == MethodKey {
 			return Some(Row.Wire.to_string());
@@ -1971,12 +2102,14 @@ fn CleanPayload(
 
 	Errors: &mut Vec<String>,
 ) -> Option<Value> {
+
 	match &Mapping.Kind {
 		ProtocolPolicy::PayloadKind::Object(Source) => {
 			let mut Fields = Map::new();
 
 			for (Field, Index) in Source.iter() {
 				if *Index >= Parameters.len()
+
 					&& !Mapping.AllowOutOfRangeArguments
 				{
 					Errors.push(format!(
@@ -2137,14 +2270,19 @@ mod Tests {
 			Shapes: vec![
 				Sample_Shape(
 					"MainThreadExampleShape",
+
 					&["$show", "$registerThing", "$createThing", "$saveAll"],
 				),
+
 				Sample_Shape(
 					"MainThreadFileSystemShape",
+
 					&["$delete", "$writeFile"],
 				),
+
 				Sample_Shape(
 					"MainThreadLanguageModelsShape",
+
 					&["$tryStartChatRequest"],
 				),
 			],
@@ -2152,59 +2290,93 @@ mod Tests {
 			Methods: vec![
 				Sample_Method(
 					"MainThreadExampleShape",
+
 					"$show",
+
 					vec![],
+
 					"void",
 				),
+
 				Sample_Method(
 					"MainThreadExampleShape",
+
 					"$registerThing",
+
 					vec![("id", "string", false)],
+
 					"void",
 				),
+
 				Sample_Method(
 					"MainThreadExampleShape",
+
 					"$createThing",
+
 					vec![],
+
 					"void",
 				),
+
 				Sample_Method(
 					"MainThreadExampleShape",
+
 					"$saveAll",
+
 					vec![("includeUntitled", "boolean", true)],
+
 					"Promise<boolean>",
 				),
+
 				Sample_Method(
 					"MainThreadFileSystemShape",
+
 					"$delete",
+
 					vec![
 						("resource", "UriComponents", false),
+
 						("opts", "files.IFileDeleteOptions", false),
 					],
+
 					"Promise<void>",
 				),
+
 				Sample_Method(
 					"MainThreadFileSystemShape",
+
 					"$writeFile",
+
 					vec![
 						("resource", "UriComponents", false),
+
 						("content", "VSBuffer", false),
 					],
+
 					"Promise<void>",
 				),
+
 				Sample_Method(
 					"MainThreadLanguageModelsShape",
+
 					"$tryStartChatRequest",
+
 					vec![
 						("extension", "ExtensionIdentifier", false),
+
 						("modelIdentifier", "string", false),
+
 						("requestId", "number", false),
+
 						(
 							"messages",
+
 							"SerializableObjectWithBuffers<IChatMessage[]>",
+
 							false,
 						),
 					],
+
 					"Promise<void>",
 				),
 			],
@@ -2241,6 +2413,7 @@ mod Tests {
 
 		assert!(TokensMatch(
 			"$registerWebviewViewProvider",
+
 			"webview.registerView"
 		));
 	}
@@ -2274,11 +2447,13 @@ mod Tests {
 
 		assert_eq!(
 			Result.WireByKey.get("MainThreadExampleShape/$show"),
+
 			Some(&"UserInterface.Show".to_string())
 		);
 
 		assert!(matches!(
 			Result.WireOrigins.get("MainThreadExampleShape/$show"),
+
 			Some(WireOrigin::Mountain { .. })
 		));
 
@@ -2335,11 +2510,13 @@ mod Tests {
 			Result
 				.PayloadByKey
 				.get("MainThreadLanguageModelsShape/$tryStartChatRequest"),
+
 			Some(&json!({"Kind": "ChatBuffers", "ArgumentIndex": 3}))
 		);
 
 		assert_eq!(
 			Result.PayloadByKey.get("MainThreadFileSystemShape/$delete"),
+
 			Some(
 				&json!({"Kind": "Object", "Fields": {"uri": 0, "path": 0, "options": 1}})
 			)
@@ -2389,6 +2566,7 @@ mod Tests {
 
 /// Validates one Exception row: Key is required.
 pub fn Validate_Exception(Body: &Exception) -> Result<(), String> {
+
 	if Body.Key.trim().is_empty() {
 		return Err(String::from(
 			"CodegenMainThreadProtocolException: Key is required",
@@ -2402,19 +2580,26 @@ pub fn Validate_Exception(Body: &Exception) -> Result<(), String> {
 // Exception`).
 Carrier::Define_Container_Kind!(
 	ExceptionKind,
+
 	"CodegenMainThreadProtocolException",
+
 	Exception,
+
 	Columns = ["Key", "Kind", "Value", "Reason", "Provenance"],
+
 	Validate = Validate_Exception
 );
+
 /// Canonical Container row for one Exception.
 pub type ExceptionContainer = Carrier::Row<ExceptionKind>;
 
 impl Exception {
+
 	/// Wraps this Exception row as one canonical Container row.
 	pub fn As_Container(&self) -> ExceptionContainer {
 		ExceptionContainer::From_Body(
 			format!("CodegenMainThreadProtocolException:{}", self.Key),
+
 			self.clone(),
 		)
 	}
@@ -2424,39 +2609,62 @@ impl Exception {
 // Inference`).
 Carrier::Define_Container_Kind!(
 	InferenceKind,
+
 	"CodegenMainThreadProtocolInference",
+
 	Inference,
+
 	Columns = [
 		"WireByKey",
+
 		"WireOrigins",
+
 		"AmbiguousNames",
+
 		"SCMSurfaces",
+
 		"PayloadByKey",
+
 		"PayloadByMethod",
+
 		"PayloadOrigins",
+
 		"LegacyPayloadAliases",
+
 		"Exceptions",
+
 		"Errors",
+
 		"Findings",
+
 		"InferredWireCount",
+
 		"AuthoredWireCount",
+
 		"InferredPayloadCount",
+
 		"AuthoredPayloadCount",
+
 		"LegacyAliasCount",
+
 		"AuthoredOwnershipCount"
 	]
 );
+
 /// Canonical Container row for one Inference.
 pub type InferenceContainer = Carrier::Row<InferenceKind>;
 
 impl Inference {
+
 	/// Wraps this Inference row as one canonical Container row.
 	pub fn As_Container(&self) -> InferenceContainer {
 		InferenceContainer::From_Body(
 			format!(
 				"CodegenMainThreadProtocolInference:{}",
+
 				self.InferredWireCount
 			),
+
 			self.clone(),
 		)
 	}
@@ -2466,26 +2674,38 @@ impl Inference {
 // MountainIndex`).
 Carrier::Define_Container_Kind!(
 	MountainIndexKind,
+
 	"CodegenMainThreadProtocolMountainIndex",
+
 	MountainIndex,
+
 	Columns = [
 		"Files",
+
 		"Literals",
+
 		"Arms",
+
 		"Comments",
+
 		"RouteGroups",
+
 		"RouteAliases",
+
 		"FieldReads"
 	]
 );
+
 /// Canonical Container row for one MountainIndex.
 pub type MountainIndexContainer = Carrier::Row<MountainIndexKind>;
 
 impl MountainIndex {
+
 	/// Wraps this MountainIndex row as one canonical Container row.
 	pub fn As_Container(&self) -> MountainIndexContainer {
 		MountainIndexContainer::From_Body(
 			String::from("CodegenMainThreadProtocolMountainIndex"),
+
 			self.clone(),
 		)
 	}
@@ -2494,6 +2714,7 @@ impl MountainIndex {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Map, Value, json};
 
 use super::MainThreadProtocol::Policy as ProtocolPolicy;

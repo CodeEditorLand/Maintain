@@ -22,6 +22,7 @@ pub fn Fn(
 
 	Struct:&str,
 ) -> Result<Mountain_Item, String> {
+
 	let At = LandRoot.join(Path);
 
 	let Text = M!((Hosted::Scan::File::Text(&At)) |> Context(At.display()))?;
@@ -31,6 +32,7 @@ pub fn Fn(
 	for Item in &Parsed.items {
 		match Item {
 			syn::Item::Struct(Struct_Item)
+
 				if Struct_Item.ident.to_string() == Struct =>
 			{
 				let Serde = Parse_Serde(&Struct_Item.attrs);
@@ -57,6 +59,7 @@ pub fn Fn(
 							Field_Serde.Rename.clone().unwrap_or_else(|| {
 								Wire_Field(
 									&Rust_Name,
+
 									Serde.Rename_All.as_deref(),
 								)
 							});
@@ -77,6 +80,7 @@ pub fn Fn(
 			},
 
 			syn::Item::Enum(Enum_Item)
+
 				if Enum_Item.ident.to_string() == Struct =>
 			{
 				let Serde = Parse_Serde(&Enum_Item.attrs);
@@ -98,6 +102,7 @@ pub fn Fn(
 						Variant_Serde.Rename.clone().unwrap_or_else(|| {
 							Wire_Variant(
 								&Rust_Name,
+
 								Serde.Rename_All.as_deref(),
 							)
 						});

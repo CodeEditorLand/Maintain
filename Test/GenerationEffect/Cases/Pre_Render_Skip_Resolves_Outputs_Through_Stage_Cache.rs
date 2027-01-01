@@ -3,6 +3,7 @@
 /// A pre-render marker skips the renderer for an unchanged artifact.
 #[test]
 fn Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache() {
+
 	use std::sync::atomic::{AtomicUsize, Ordering};
 
 	let Scratch = Scratch::New("pre-render-skip");
@@ -15,11 +16,17 @@ fn Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache() {
 
 	let First = Emit::Skip::Fn(
 		&Root,
+
 		&At,
+
 		"Test Producer",
+
 		"Test::Renderer/1",
+
 		"material-1",
+
 		false,
+
 		|| {
 			Calls.fetch_add(1, Ordering::SeqCst);
 
@@ -36,11 +43,17 @@ fn Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache() {
 
 	let Second = Emit::Skip::Fn(
 		&Root,
+
 		&At,
+
 		"Test Producer",
+
 		"Test::Renderer/1",
+
 		"material-1",
+
 		false,
+
 		|| {
 			Calls.fetch_add(1, Ordering::SeqCst);
 
@@ -55,11 +68,17 @@ fn Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache() {
 
 	let Dry = Emit::Skip::Fn(
 		&Root,
+
 		&At,
+
 		"Test Producer",
+
 		"Test::Renderer/1",
+
 		"material-1",
+
 		true,
+
 		|| {
 			Calls.fetch_add(1, Ordering::SeqCst);
 
@@ -76,11 +95,17 @@ fn Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache() {
 
 	let Dry_Tampered = Emit::Skip::Fn(
 		&Root,
+
 		&At,
+
 		"Test Producer",
+
 		"Test::Renderer/1",
+
 		"material-1",
+
 		true,
+
 		|| {
 			Calls.fetch_add(1, Ordering::SeqCst);
 
@@ -95,17 +120,25 @@ fn Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache() {
 
 	assert_eq!(
 		std::fs::read(&At).expect("read"),
+
 		b"{\"A\":2}".to_vec(),
+
 		"a dry run never writes"
 	);
 
 	let Changed_Material = Emit::Skip::Fn(
 		&Root,
+
 		&At,
+
 		"Test Producer",
+
 		"Test::Renderer/1",
+
 		"material-2",
+
 		false,
+
 		|| {
 			Calls.fetch_add(1, Ordering::SeqCst);
 
@@ -116,6 +149,7 @@ fn Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache() {
 
 	assert!(
 		Changed_Material.Changed,
+
 		"a new material renders and repairs the output"
 	);
 
@@ -125,11 +159,17 @@ fn Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache() {
 
 	let Reuse = Emit::Skip::Fn(
 		&Root,
+
 		&At,
+
 		"Test Producer",
+
 		"Test::Renderer/1",
+
 		"material-2",
+
 		false,
+
 		|| {
 			Calls.fetch_add(1, Ordering::SeqCst);
 
@@ -147,17 +187,25 @@ fn Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache() {
 
 	match Emit::Skip::Begin(
 		&Root,
+
 		&Phase_At,
+
 		"Test Producer",
+
 		"Test::Renderer::Phase/1",
+
 		"phase-material",
 	) {
 		Emit::Skip::Decision::Miss(Ticket) => {
 			let Emitted = Emit::Write::Bytes::Fn(
 				Ticket.Path(),
+
 				b"{\"B\":1}".to_vec(),
+
 				"Test Producer",
+
 				false,
+
 				None,
 			)
 			.expect("phase write");
@@ -176,13 +224,19 @@ fn Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache() {
 		matches!(
 			Emit::Skip::Begin(
 				&Root,
+
 				&Phase_At,
+
 				"Test Producer",
+
 				"Test::Renderer::Phase/1",
+
 				"phase-material",
 			),
+
 			Emit::Skip::Decision::Hit
 		),
+
 		"the recorded phase marker hits after the caller write"
 	);
 
@@ -193,12 +247,19 @@ fn Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache() {
 
 	let First_Verbatim = Emit::Skip::Verbatim(
 		&Root,
+
 		&Verbatim_At,
+
 		"Test Producer",
+
 		"Test::Renderer::Verbatim/1",
+
 		"verbatim-material",
+
 		false,
+
 		"test verbatim",
+
 		|| {
 			Verbatim_Calls.fetch_add(1, Ordering::SeqCst);
 
@@ -213,17 +274,25 @@ fn Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Verbatim_At).expect("read"),
+
 		"export const A = 1;\n"
 	);
 
 	let Second_Verbatim = Emit::Skip::Verbatim(
 		&Root,
+
 		&Verbatim_At,
+
 		"Test Producer",
+
 		"Test::Renderer::Verbatim/1",
+
 		"verbatim-material",
+
 		false,
+
 		"test verbatim",
+
 		|| {
 			Verbatim_Calls.fetch_add(1, Ordering::SeqCst);
 

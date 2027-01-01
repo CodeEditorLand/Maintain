@@ -38,6 +38,7 @@ pub mod Read;
 
 /// One pinned upstream repository and its memoized lowerings.
 pub struct DemandSession {
+
 	/// The opened upstream repository.
 	Repository:Repository,
 
@@ -54,6 +55,7 @@ pub struct DemandSession {
 use std::cell::RefCell;
 
 use bbtree::unsync::BBTreeMap;
+
 use git2::{Oid, Repository};
 
 use super::Evaluation::SourceInput;

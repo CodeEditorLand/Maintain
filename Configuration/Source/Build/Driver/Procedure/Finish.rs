@@ -20,6 +20,7 @@ pub fn Fn(
 
 	Settle:&Settle<'_>,
 ) -> Result<String, RuntimeErrorEnum> {
+
 	let Name = Settle.Name;
 
 	let Scope = Settle.Scope;
@@ -43,7 +44,9 @@ pub fn Fn(
 		Ok(()) => {
 			let Receipt_ID = format!(
 				"{}-{}",
+
 				Settle.Receipt_Prefix,
+
 				&Store::Workflow::Procedure::Plan_Digest::Fn(Steps)[..12]
 			);
 
@@ -80,8 +83,11 @@ pub fn Fn(
 
 				Store::Flow::Reduction::Append::Fn(
 					Knowledge,
+
 					Settle.Procedure,
+
 					&Receipt.Output,
+
 					&[],
 				)
 				.map_err(|Cause| {
@@ -118,4 +124,5 @@ use crate::Build::Driver::Procedure::{
 	Run::Fn as Run,
 	Settle::ProcedureSettle as Settle,
 };
+
 use self::Fn as Finish;

@@ -36,13 +36,16 @@
 /// is empty, the alias table is missing, a declared startup variant is absent
 /// or duplicated, or the rendered TypeScript does not parse.
 pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::Output::ChannelOutputRow> {
+
 	let AliasesText = super::super::super::Read::Fn(
 		&LandRoot.join(super::Constants::Aliases::Const),
 	)?;
 
 	let Pairs = ::DeriveChannel::Channel::Extract::Aliases::Fn(
 		&AliasesText,
+
 		super::Constants::Aliases::Const,
+
 		"Const",
 	)
 	.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))?;
@@ -54,9 +57,13 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::Output::ChannelOutputRow> {
 
 	let Pairs = super::super::super::Mirror::Pairs::Fn(
 		LandRoot,
+
 		::DeriveChannel::SkyEvent::Constants::Source::Const,
+
 		::DeriveChannel::SkyEvent::Constants::Macro::Const,
+
 		"channel",
+
 		&Aliases,
 	)?;
 
@@ -87,14 +94,19 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::Output::ChannelOutputRow> {
 
 	let TableText = super::super::super::Mirror::Render::Fn(
 		::DeriveChannel::SkyEvent::Constants::Source::Const,
+
 		&Pairs,
+
 		"Readonly<Record<string, string>>",
+
 		"Channel",
 	)?;
 
 	let CompactText = super::Render::Compact(
 		::DeriveChannel::SkyEvent::Constants::Source::Const,
+
 		&Pairs,
+
 		&StartupPairs,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;

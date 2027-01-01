@@ -25,6 +25,7 @@ pub fn Fn(
 
 	Install:bool,
 ) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let mut Resolved = crate::Policy::Defaults::Fn();
@@ -43,7 +44,9 @@ pub fn Fn(
 
 	let Operation = M!(Take_Some_Or(
 		Operation,
+
 		Chosen,
+
 		crate::Update::Contract::Verb::ContractVerbEnumType::Apply
 	));
 
@@ -53,4 +56,5 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

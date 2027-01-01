@@ -11,6 +11,7 @@
 
 /// Digest every Markdown file in one Model directory.
 pub(in crate::Console) fn Fn(Model:&Path, Out:&mut BBTreeMap<PathBuf, String>) {
+
 	for At in Hosted::Walk::Entries::Fn(Model) {
 		if At.extension().and_then(|Each| Each.to_str()) != Some("md") {
 			continue;
@@ -20,6 +21,7 @@ pub(in crate::Console) fn Fn(Model:&Path, Out:&mut BBTreeMap<PathBuf, String>) {
 			Ok(Text) => {
 				Out.insert(
 					At.canonicalize().unwrap_or_else(|_| At.clone()),
+
 					Projective::File::Digest_Of::Fn(&Text),
 				);
 			},

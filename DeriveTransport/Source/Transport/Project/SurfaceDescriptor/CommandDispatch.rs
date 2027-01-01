@@ -36,6 +36,7 @@
 
 /// One command dispatch row read from the Rest contribution projection.
 struct Dispatch_Row {
+
 	ID:String,
 
 	Side:String,
@@ -62,8 +63,10 @@ pub fn Rows(
 
 	Tests:&str,
 ) -> Result<Vec<Descriptor::Struct>, String> {
+
 	let Derived = Store::Derived::Read::Fn(
 		Store_Path,
+
 		Store::Derived::Kind::DerivedKindEnum::ContributionRegistry,
 	)
 	.map_err(|Why| {
@@ -87,6 +90,7 @@ pub fn Rows(
 		if ID.is_empty() {
 			return Err(format!(
 				"surface-descriptor: dispatch row `{}` has an empty ID",
+
 				Row.Key
 			));
 		}
@@ -159,6 +163,7 @@ pub fn Rows(
 		if !Each.Command.is_empty() {
 			Routes.insert(
 				Each.Command.clone(),
+
 				(Each.Handler.clone(), Each.Capability.clone()),
 			);
 		}
@@ -209,6 +214,7 @@ pub fn Rows(
 /// Validates the closed typed values and the dispatch/reply/owner/reason rules
 /// of one dispatch row.
 fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
+
 	const Sources:&[&str] =
 		&["Route", "Extension", "ExtHostAPI", "Workbench", "Reference"];
 
@@ -216,11 +222,17 @@ fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
 
 	const Dispatches:&[&str] = &[
 		"Native",
+
 		"Relay",
+
 		"ForwardRenderer",
+
 		"AwaitedRenderer",
+
 		"ExtHostProxy",
+
 		"Disabled",
+
 		"Discard",
 	];
 
@@ -231,6 +243,7 @@ fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
 	if !Sources.contains(&Entry.Source.as_str()) {
 		return Err(format!(
 			"surface-descriptor: command `{}` has unknown dispatch source `{}`",
+
 			Entry.ID, Entry.Source
 		));
 	}
@@ -238,6 +251,7 @@ fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
 	if !Owners.contains(&Entry.Owner.as_str()) {
 		return Err(format!(
 			"surface-descriptor: command `{}` has unknown dispatch owner `{}`",
+
 			Entry.ID, Entry.Owner
 		));
 	}
@@ -245,6 +259,7 @@ fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
 	if !Dispatches.contains(&Entry.Dispatch.as_str()) {
 		return Err(format!(
 			"surface-descriptor: command `{}` has unknown dispatch class `{}`",
+
 			Entry.ID, Entry.Dispatch
 		));
 	}
@@ -252,6 +267,7 @@ fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
 	if !Replies.contains(&Entry.Reply.as_str()) {
 		return Err(format!(
 			"surface-descriptor: command `{}` has unknown reply shape `{}`",
+
 			Entry.ID, Entry.Reply
 		));
 	}
@@ -259,18 +275,21 @@ fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
 	if !Sides.contains(&Entry.Side.as_str()) {
 		return Err(format!(
 			"surface-descriptor: command `{}` has unknown merged side `{}`",
+
 			Entry.ID, Entry.Side
 		));
 	}
 
 	let Reply_Expected = matches!(
 		Entry.Dispatch.as_str(),
+
 		"Native" | "Relay" | "AwaitedRenderer" | "ExtHostProxy"
 	);
 
 	if (Entry.Reply == "Reply") != Reply_Expected {
 		return Err(format!(
 			"surface-descriptor: command `{}` dispatch `{}` with reply `{}`",
+
 			Entry.ID, Entry.Dispatch, Entry.Reply
 		));
 	}
@@ -294,6 +313,7 @@ fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
 	if Entry.Dispatch == "Discard" && Entry.Reason.is_empty() {
 		return Err(format!(
 			"surface-descriptor: discard command `{}` needs a typed reason",
+
 			Entry.ID
 		));
 	}
@@ -301,11 +321,14 @@ fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
 	if Entry.Routed
 		&& !matches!(
 			Entry.Dispatch.as_str(),
+
 			"Native" | "Relay" | "Disabled"
 		)
+
 	{
 		return Err(format!(
 			"surface-descriptor: routed command `{}` has dispatch `{}`",
+
 			Entry.ID, Entry.Dispatch
 		));
 	}
@@ -321,10 +344,12 @@ fn Bind_Handler(
 
 	Routes:&BBTreeMap<String, (String, String)>,
 ) -> Result<(), String> {
+
 	if Entry.Dispatch == "Native" {
 		if !Entry.Routed {
 			return Err(format!(
 				"surface-descriptor: native command `{}` is not route-backed",
+
 				Entry.ID
 			));
 		}
@@ -332,6 +357,7 @@ fn Bind_Handler(
 		if Entry.Handler_Key.is_empty() {
 			return Err(format!(
 				"surface-descriptor: native command `{}` has no handler key",
+
 				Entry.ID
 			));
 		}
@@ -355,6 +381,7 @@ fn Bind_Handler(
 		if Entry.Handler_Key.is_empty() {
 			return Err(format!(
 				"surface-descriptor: relay command `{}` has no handler key",
+
 				Entry.ID
 			));
 		}
@@ -363,6 +390,7 @@ fn Bind_Handler(
 			let Some((Handler, Capability)) = Routes.get(&Entry.ID) else {
 				return Err(format!(
 					"surface-descriptor: relay route `{}` has no route row",
+
 					Entry.ID
 				));
 			};
@@ -397,11 +425,16 @@ fn Bind_Handler(
 /// Builds the canonical `Contribution:Command.<ID>` SurfaceDescriptor row from
 /// one validated dispatch row.
 fn Descriptor_Row(Entry:&Dispatch_Row, Tests:&str) -> Descriptor::Struct {
+
 	let mut Out = super::Base(
 		Kind::Enum::Contribution,
+
 		Pattern::Enum::Command,
+
 		"Command",
+
 		&Entry.ID,
+
 		"Store::Derived::ContributionRegistry",
 	);
 
@@ -471,6 +504,7 @@ fn Descriptor_Row(Entry:&Dispatch_Row, Tests:&str) -> Descriptor::Struct {
 
 /// Maps the dispatch owner to the closed Surface owning plane.
 fn Owner_Plane(Owner:&str) -> &'static str {
+
 	match Owner {
 		"StockRenderer" => "StockRenderer",
 
@@ -485,6 +519,7 @@ fn Owner_Plane(Owner:&str) -> &'static str {
 /// Builds the parameterized owner-gate label carrying the exact dispatch owner
 /// and, when present, the typed disable/discard reason.
 fn Guard_Label(Entry:&Dispatch_Row) -> String {
+
 	if Entry.Reason.is_empty() {
 		format!("OwnerGate:{}", Entry.Owner)
 	} else {

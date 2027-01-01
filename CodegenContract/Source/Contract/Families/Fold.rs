@@ -20,6 +20,7 @@
 
 /// Validates one Report row: Digest is required.
 pub fn Validate_Report(Body:&Report) -> Result<(), String> {
+
 	if Body.Digest.trim().is_empty() {
 		return Err(String::from("CodegenContractReport: Digest is required"));
 	}
@@ -30,15 +31,21 @@ pub fn Validate_Report(Body:&Report) -> Result<(), String> {
 // Canonical CodegenContractReport Container kind (`Body = Report`).
 Carrier::Define_Container_Kind!(
 	ReportKind,
+
 	"CodegenContractReport",
+
 	Report,
+
 	Columns = ["Types", "Pins", "Families", "Checks", "Problems", "Digest"],
+
 	Validate = Validate_Report
 );
+
 /// Canonical Container row for one Report.
 pub type ReportContainer = Carrier::Row<ReportKind>;
 
 impl Report {
+
 	/// Wraps this Report row as one canonical Container row.
 	pub fn As_Container(&self) -> ReportContainer {
 		ReportContainer::From_Body(format!("CodegenContractReport:{}", self.Digest), self.clone())
@@ -57,6 +64,7 @@ use super::{
 /// Typed result of validating the remaining-family slice.
 #[derive(Debug, Clone)]
 pub struct Report {
+
 	pub Types:usize,
 
 	pub Pins:usize,
@@ -81,6 +89,7 @@ pub fn Fold(Types:&mut Vec<Type_Def>) { Types.extend(Definition::Types()); }
 
 /// Validate the slice structure and every drift pin at `Root`.
 pub fn Validate(Root:&Path) -> Report {
+
 	let Types = Definition::Types();
 
 	let mut Problems = Facts::Validate_Schema(&Types);

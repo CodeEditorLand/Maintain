@@ -91,7 +91,9 @@ pub mod Promisor {
 				M!(Let_Some(
 					Name.strip_prefix("remote.")
 						.and_then(|Each| Each.strip_suffix(".promisor")),
+
 					Remote,
+
 					{
 						continue;
 					}
@@ -104,6 +106,7 @@ pub mod Promisor {
 	}
 
 	use bbtree::unsync::BBTreeSet;
+
 	use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 }
 
@@ -115,6 +118,7 @@ pub mod Promisor {
 /// promisor scan fails, and `Enum::Command` when `git` cannot be started for
 /// the section rename.
 pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
+
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
 
 	let Declared = Handle.remotes().map_err(|Cause| {
@@ -162,6 +166,7 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 							false => {
 								Changes.push(format!(
 									"{} {} -> {}",
+
 									Name, URL, Wanted
 								));
 
@@ -171,6 +176,7 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 										.map_err(|Cause| {
 											RuntimeErrorEnum::Git(format!(
 												"set-url {} {}: {}",
+
 												Target.Name, Name, Cause
 											))
 										})?;
@@ -196,6 +202,7 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 							false => {
 								Changes.push(format!(
 									"{} push {} -> {}",
+
 									Name, Push, Wanted
 								));
 
@@ -203,11 +210,13 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 									Handle
 										.remote_set_pushurl(
 											&Name,
+
 											Some(&Wanted),
 										)
 										.map_err(|Cause| {
 											RuntimeErrorEnum::Git(format!(
 												"set-pushurl {} {}: {}",
+
 												Target.Name, Name, Cause
 											))
 										})?;
@@ -231,7 +240,9 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 	for Name in Promisors {
 		let Wanted = M!(Take_Some_Or(
 			crate::RemoteAccess::Access::URL::Normalise::Fn(&Name),
+
 			Found,
+
 			{
 				Other += 1;
 
@@ -253,19 +264,26 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 
 		let Done = ::Runtime::Command::Run::Fn(
 			"git",
+
 			&[
 				"config",
+
 				"--local",
+
 				"--rename-section",
+
 				&format!("remote.{}", Name),
+
 				&format!("remote.{}", Wanted),
 			],
+
 			&Target.Path,
 		)?;
 
 		if Done.Code != 0 {
 			Changes.push(crate::Read::Command::Outcome::Fn(
 				"rename-section",
+
 				&Done,
 			));
 		}
@@ -273,10 +291,15 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 
 	let Summary = format!(
 		"{} remotes, {} {}, {} already ssh, {} other",
+
 		Count,
+
 		Changes.len(),
+
 		::Runtime::Report::Phase::Fn(DryRun, "to rewrite", "rewritten"),
+
 		Clean,
+
 		Other
 	);
 

@@ -9,6 +9,7 @@
 /// from the owning Common tables, never hand literals.
 #[test]
 fn Policy_Rows_Covered() {
+
 	let Rows = crate::Support::DescriptorRows::Fn();
 
 	let Swallow:Vec<&Common::Notice::SurfaceDescriptor> = Rows
@@ -38,22 +39,29 @@ fn Policy_Rows_Covered() {
 
 	assert_eq!(
 		Swallow.len(),
+
 		Common::IPC::Channel::Route::Swallow.len(),
+
 		"one SwallowPolicy descriptor row per Common Route::Swallow declaration"
 	);
 
 	crate::Support::Coverage::Fn(
 		&Expected_Swallow,
+
 		&Actual_Swallow,
+
 		"SwallowPolicy descriptor rows",
 	)
 	.expect("SwallowPolicy rows match Common Route::Swallow");
 
 	for Row in &Swallow {
 		assert_eq!(Row.Body.Shape, "Swallow", "SwallowPolicy shape");
+
 		assert_eq!(Row.Body.EffectPolicy, "SwallowPolicy", "SwallowPolicy family field");
+
 		assert!(
 			Row.Body.TypeSignature.starts_with(&format!("Swallow<{}>:", Row.Body.Member)),
+
 			"SwallowPolicy type signature names its pattern and kind"
 		);
 	}
@@ -75,7 +83,9 @@ fn Policy_Rows_Covered() {
 
 	assert_eq!(
 		SkyEvent.len(),
+
 		Common::IPC::SkyEvent::Enum::All().len(),
+
 		"one SkyEvent descriptor row per Common Sky event wire"
 	);
 
@@ -84,7 +94,9 @@ fn Policy_Rows_Covered() {
 
 	for Row in &SkyEvent {
 		assert_eq!(Row.Body.Shape, "SkyEvent", "SkyEvent shape");
+
 		assert_eq!(Row.Body.Pattern, Common::Surface::Pattern::Enum::Event, "SkyEvent pattern");
+
 		assert_eq!(Row.Body.TypeSignature, format!("SkyEvent<{}>", Row.Body.Member));
 	}
 
@@ -107,40 +119,56 @@ fn Policy_Rows_Covered() {
 
 	assert_eq!(
 		Witness.len(),
+
 		Common::Disable::Policy::Witness.len(),
+
 		"one DisableWitness descriptor row per Common Disable Policy witness"
 	);
 
 	assert_eq!(
 		Retained.len(),
+
 		Common::Disable::Policy::Retained.len(),
+
 		"one DisableRetained descriptor row per Common Disable Policy retained suffix"
 	);
 
 	assert_eq!(
 		Disable.len(),
+
 		Common::Disable::Policy::Witness.len()
 			+ Common::Disable::Policy::Retained.len(),
+
 		"one DisablePolicy descriptor row per disable decision"
 	);
 
 	for Row in &Disable {
 		assert_eq!(
 			Row.Body.Implementation,
+
 			Common::Surface::State::Implementation::Enum::Disabled,
+
 			"disable decisions are explicitly Disabled"
 		);
+
 		assert_eq!(
 			Row.Body.State,
+
 			Common::Surface::State::Lifecycle::Enum::Owned,
+
 			"disable decisions are Owned"
 		);
+
 		assert_eq!(
 			Row.Body.Verification,
+
 			Common::Surface::State::Verification::Enum::None,
+
 			"disable decisions are not Verified"
 		);
+
 		assert_eq!(Row.Body.Owner, "Rest", "disable decision owner");
+
 		assert_eq!(Row.Body.Source, "Common::Disable::Policy", "disable decision source");
 	}
 
@@ -154,10 +182,13 @@ fn Policy_Rows_Covered() {
 	for Row in &Reverse {
 		assert!(
 			Row.Body.Handle != "None" && !Row.Body.Handle.is_empty(),
+
 			"Reverse descriptor row carries the proxy ID in Handle"
 		);
+
 		assert!(
 			!Row.Body.Key.is_empty(),
+
 			"Reverse descriptor row carries the proxy interface in Key"
 		);
 	}
@@ -174,7 +205,9 @@ fn Policy_Rows_Covered() {
 
 	assert_eq!(
 		NoSink.len(),
+
 		Expected_NoSink.len(),
+
 		"one NoRendererSink descriptor row per typed no-sink route policy row"
 	);
 
@@ -183,36 +216,47 @@ fn Policy_Rows_Covered() {
 
 		assert_eq!(
 			Row.Body.Kind,
+
 			Common::Surface::Kind::Enum::WorkbenchService,
+
 			"no-sink policy row kind"
 		);
 
 		assert_eq!(
 			Row.Body.Pattern,
+
 			Common::Surface::Pattern::Enum::Command,
+
 			"no-sink policy row pattern"
 		);
 
 		assert_eq!(
 			Row.Body.ReplyPolicy, "RefuseNoRenderer",
+
 			"no-sink policy row carries the typed refusal reply policy"
 		);
 
 		assert_eq!(
 			Row.Body.Implementation,
+
 			Common::Surface::State::Implementation::Enum::Disabled,
+
 			"no-sink policy row is an explicit Disabled decision"
 		);
 
 		assert_eq!(
 			Row.Body.State,
+
 			Common::Surface::State::Lifecycle::Enum::Owned,
+
 			"no-sink policy row is Owned"
 		);
 
 		assert_eq!(
 			Row.Body.Verification,
+
 			Common::Surface::State::Verification::Enum::None,
+
 			"no-sink policy row is not Verified"
 		);
 
@@ -220,13 +264,17 @@ fn Policy_Rows_Covered() {
 
 		assert_eq!(
 			Row.Body.Source,
+
 			"Common::Surface::Policy::NoSink_Routes",
+
 			"no-sink policy row source"
 		);
 
 		assert!(
 			Expected_NoSink.contains(&Row.Body.Member),
+
 			"no-sink policy row `{}` derives from Common::Surface::Policy",
+
 			Row.Body.Member
 		);
 	}
@@ -241,7 +289,9 @@ fn Policy_Rows_Covered() {
 	for Row in &Surfaces {
 		assert!(
 			Row.Body.Tile.starts_with("Mountain/"),
+
 			"Surface row `{}` names its Mountain tile id",
+
 			Row.Body.Member
 		);
 
@@ -249,34 +299,47 @@ fn Policy_Rows_Covered() {
 			"Discard" => {
 				assert_eq!(
 					Row.Body.Implementation,
+
 					Common::Surface::State::Implementation::Enum::Disabled,
+
 					"Discard provider `{}` is an explicit typed Disabled decision",
+
 					Row.Body.Member
 				);
 
 				assert_eq!(
 					Row.Body.State,
+
 					Common::Surface::State::Lifecycle::Enum::Owned,
+
 					"Discard provider `{}` stays Owned",
+
 					Row.Body.Member
 				);
 
 				assert_eq!(
 					Row.Body.Verification,
+
 					Common::Surface::State::Verification::Enum::None,
+
 					"Discard provider `{}` is unverified",
+
 					Row.Body.Member
 				);
 
 				assert_eq!(
 					Row.Body.EffectPolicy, "Disabled",
+
 					"Discard provider `{}` carries the disable effect policy",
+
 					Row.Body.Member
 				);
 
 				assert_eq!(
 					Row.Body.RowState, "Override",
+
 					"Discard provider `{}` is an authored override",
+
 					Row.Body.Member
 				);
 			}
@@ -284,14 +347,19 @@ fn Policy_Rows_Covered() {
 			"Native" => {
 				assert_eq!(
 					Row.Body.Implementation,
+
 					Common::Surface::State::Implementation::Enum::Native,
+
 					"Native provider `{}` is native glue",
+
 					Row.Body.Member
 				);
 
 				assert_eq!(
 					Row.Body.RowState, "Override",
+
 					"Native provider `{}` is an authored override",
+
 					Row.Body.Member
 				);
 			}
@@ -299,14 +367,19 @@ fn Policy_Rows_Covered() {
 			"Relay" => {
 				assert_eq!(
 					Row.Body.Implementation,
+
 					Common::Surface::State::Implementation::Enum::Bridge,
+
 					"Relay provider `{}` is the shared-owner bridge",
+
 					Row.Body.Member
 				);
 
 				assert_eq!(
 					Row.Body.RowState, "Override",
+
 					"Relay provider `{}` is an authored override",
+
 					Row.Body.Member
 				);
 			}
@@ -314,13 +387,16 @@ fn Policy_Rows_Covered() {
 			"Passthrough" => {
 				assert!(
 					Row.Body.RowState == "ProductTile" || Row.Body.RowState == "Override",
+
 					"Passthrough provider `{}` is generated stock or an explicit override",
+
 					Row.Body.Member
 				);
 			}
 
 			Other => panic!(
 				"Surface row `{}` carries unexpected provider `{Other}`",
+
 				Row.Body.Member
 			),
 		}
@@ -331,6 +407,7 @@ fn Policy_Rows_Covered() {
 			Surfaces
 				.iter()
 				.any(|Row| Row.Body.Provider.as_str() == Provider),
+
 			"Surface rows carry the `{Provider}` provider family"
 		);
 	}
@@ -343,7 +420,9 @@ fn Policy_Rows_Covered() {
 	for Row in &MainThread {
 		assert!(
 			matches!(Row.Body.ReplyPolicy.as_str(), "RefuseNoRenderer" | "NoReply"),
+
 			"MainThreadProtocol row `{}` carries the typed reply policy",
+
 			Row.Body.Member
 		);
 	}

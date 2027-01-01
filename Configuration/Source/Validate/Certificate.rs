@@ -73,13 +73,18 @@ pub const Recheck_Environment:&str = "LAND_CERTIFICATE_OUTCOME_RECHECK";
 
 /// Whether a full/release or explicit recheck bypasses certificate outcomes.
 pub fn Force_Recheck() -> bool {
+
 	crate::Validate::Incremental::Bypass_Active()
+
 		|| !Hosted::Cache::Enabled::Fn()
+
 		|| Hosted::Environment::Read::Boolean(Recheck_Environment, false)
+
 		|| Hosted::Environment::Read::Boolean("LAND_GATE_OUTCOME_RECHECK", false)
 }
 
 struct Outcome_Cache<'a> {
+
 	Root:&'a Path,
 
 	Relative:&'a str,
@@ -88,6 +93,7 @@ struct Outcome_Cache<'a> {
 }
 
 impl<'a> Outcome_Cache<'a> {
+
 	fn New(Root:&'a Path, Relative:&'a str) -> Self {
 		let Shard_Digest = match Hosted::Certificate::Read(Root, Relative) {
 			Ok(Cert) => crate::Provenance::Shard::Certificate_Shard_Digest_For(
@@ -108,53 +114,73 @@ fn Identity_Key(
 
 	Shard_Digest:&str,
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
+
 	let Name = Relative;
 
 	let Input = Hosted::Stage::Digest_Parts(&[
 		"land.certificate-outcome-input/1",
+
 		Identity,
+
 		Shard_Digest,
 	]);
 
 	let Owner = Hosted::Stage::Digest_Parts(&[
 		"land.certificate-outcome-owner/1",
+
 		Hosted::Certificate::Schema,
+
 		Hosted::Certificate::Digest_Algorithm,
+
 		Hosted::Derivation::MachineVersion,
 	]);
 
 	let Generator = Hosted::Stage::Digest_Parts(&[
 		"land.certificate-outcome-generator/1",
+
 		Stage,
+
 		Hosted::Certificate::Schema,
+
 		Hosted::Certificate::Digest_Algorithm,
 	]);
 
 	let Configuration = crate::Validate::Incremental::Configuration_Digest(
 		Stage,
+
 		Name,
+
 		&[
 			("check", "certificate"),
+
 			("schema", Hosted::Certificate::Schema),
 		],
 	);
 
 	crate::Validate::Incremental::Identity_From_Digests(
 		&crate::Validate::Incremental::Namespace_Of(Stage),
+
 		Stage,
+
 		Name,
+
 		Input.as_str(),
+
 		&Owner,
+
 		&Generator,
+
 		&Configuration,
 	)
 }
 
 impl Hosted::Derivation::Drift::Certificate_Outcome_Cache for Outcome_Cache<'_> {
+
 	fn Probe(&self, Identity:&str) -> bool {
 		if Force_Recheck() {
 			crate::Performance::Metrics::Certificate::Record(
 				self.Relative,
+
 				crate::Performance::Metrics::Certificate::Event::Recheck,
 			);
 
@@ -163,9 +189,11 @@ impl Hosted::Derivation::Drift::Certificate_Outcome_Cache for Outcome_Cache<'_> 
 
 		let Ok(Key) =
 			Identity_Key(self.Relative, Identity, &self.Shard_Digest)
+
 		else {
 			crate::Performance::Metrics::Certificate::Record(
 				self.Relative,
+
 				crate::Performance::Metrics::Certificate::Event::Miss,
 			);
 
@@ -174,14 +202,18 @@ impl Hosted::Derivation::Drift::Certificate_Outcome_Cache for Outcome_Cache<'_> 
 
 		let Hit = crate::Validate::Incremental::Probe(
 			self.Root,
+
 			&Key,
+
 			Stage,
+
 			self.Relative,
 		)
 		.Is_Hit();
 
 		crate::Performance::Metrics::Certificate::Record(
 			self.Relative,
+
 			match Hit {
 				true => crate::Performance::Metrics::Certificate::Event::Hit,
 
@@ -199,18 +231,23 @@ impl Hosted::Derivation::Drift::Certificate_Outcome_Cache for Outcome_Cache<'_> 
 
 		let Ok(Key) =
 			Identity_Key(self.Relative, Identity, &self.Shard_Digest)
+
 		else {
 			return;
 		};
 
 		if crate::Validate::Incremental::Record(
 			self.Root,
+
 			&Key,
+
 			Stage,
+
 			self.Relative,
 		) {
 			crate::Performance::Metrics::Certificate::Record(
 				self.Relative,
+
 				crate::Performance::Metrics::Certificate::Event::Recorded,
 			);
 		}
@@ -220,6 +257,7 @@ impl Hosted::Derivation::Drift::Certificate_Outcome_Cache for Outcome_Cache<'_> 
 /// Shared certificate outcome ledger rows for this stage plus the process-local
 /// certificate outcome cache collector row, for Gate/Validate report extras.
 pub fn Outcomes_JSON(Root:&Path) -> serde_json::Value {
+
 	let Outcomes:Vec<serde_json::Value> =
 		crate::Validate::Incremental::Outcomes(Root)
 			.into_iter()
@@ -239,6 +277,7 @@ pub fn Outcomes_JSON(Root:&Path) -> serde_json::Value {
 /// deduplicated. A removed declaration is omitted so its pass row becomes a
 /// dead verification row for the shared ledger GC.
 pub fn Active_Paths() -> Vec<String> {
+
 	let Ledger = crate::Registry::Ledger::Fn();
 
 	let mut Paths:Vec<String> = Vec::new();
@@ -273,6 +312,7 @@ pub fn Active_Paths() -> Vec<String> {
 /// Whether `Name` is a certificate slot path absent from the active manifest;
 /// an empty manifest is treated as unknown and never reports a path removed.
 pub fn Removed(Name:&str, Active:&[String]) -> bool {
+
 	!Active.is_empty() && !Active.iter().any(|Each| Each == Name)
 }
 
@@ -292,7 +332,9 @@ pub fn Verify_Certificate_With<F>(
 where
 	F: Fn(&Hosted::Certificate::DigestRow, &Path) -> Option<Result<(String, u64), String>>
 		+ Sync,
+
 {
+
 	Hosted::Scan::Cache::Bind(Root);
 
 	let Cache = Outcome_Cache::New(Root, Relative);
@@ -312,7 +354,9 @@ pub fn Verify_With<F>(
 where
 	F: Fn(&Hosted::Certificate::DigestRow, &Path) -> Option<Result<(String, u64), String>>
 		+ Sync,
+
 {
+
 	Hosted::Scan::Cache::Bind(Declaration.Root.as_path());
 
 	let Relative = Declaration.Certificate.as_deref().unwrap_or("");
@@ -332,6 +376,7 @@ pub fn Verify_Certificate(
 
 	Generator:&Hosted::Provenance::Emit::Generator,
 ) -> Vec<Hosted::Derivation::Drift::Finding> {
+
 	Verify_Certificate_With(Root, Relative, Fresh, Generator, |_, _| None)
 }
 
@@ -339,6 +384,7 @@ pub fn Verify_Certificate(
 pub fn Verify(
 	Declaration:&Hosted::Derivation::Drift::Declaration,
 ) -> Hosted::Derivation::Drift::Report {
+
 	Verify_With(Declaration, |_, _| None)
 }
 
@@ -357,7 +403,9 @@ mod Test {
 
 			let Root = std::env::temp_dir().join(format!(
 				"land-certificate-outcome-{Label}-{}-{}",
+
 				std::process::id(),
+
 				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 			));
 
@@ -443,6 +491,7 @@ mod Test {
 
 		let Resolve = |_: &Hosted::Certificate::DigestRow, _: &Path| -> Option<
 			Result<(String, u64), String>,
+
 		> { None };
 
 		let Check = || {

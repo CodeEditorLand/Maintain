@@ -13,7 +13,9 @@
 /// The names a manifest can have, and the ecosystem each one belongs to.
 pub const Const:[(&str, Kind::ManifestKindEnum); 3] = [
 	("Cargo.toml", Kind::ManifestKindEnum::Cargo),
+
 	("package.json", Kind::ManifestKindEnum::NPM),
+
 	("pyproject.toml", Kind::ManifestKindEnum::Python),
 ];
 

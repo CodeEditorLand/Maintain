@@ -4,6 +4,7 @@
 /// report-mode allowlisted.
 #[test]
 fn CollidingOutputIsRefused() {
+
 	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Output = String::from("Element/Synthetic/Output.rs");
@@ -18,6 +19,7 @@ fn CollidingOutputIsRefused() {
 
 			..Default::default()
 		},
+
 		LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
 			ID:String::from("Synthetic.Generator.B"),
 
@@ -47,6 +49,7 @@ fn CollidingOutputIsRefused() {
 	assert!(
 		Error.contains("two producers")
 			&& Error.contains("Synthetic.Generator.A"),
+
 		"unexpected refusal: {Error}"
 	);
 

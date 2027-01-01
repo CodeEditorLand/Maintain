@@ -36,6 +36,7 @@
 /// Returns one joined message listing every mismatch, or the ingest/graph
 /// error when the authored facts cannot be read.
 pub fn Fn() -> Result<(), String> {
+
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -52,6 +53,7 @@ pub fn Fn() -> Result<(), String> {
 		let Some(Env) = Ingested.Values.ProfileEnvs.get(Name) else {
 			Findings.push(format!(
 				"profile `{Name}` has no resolved environment in {}",
+
 				::Generator::KnowledgeDCE::Contract::ProfileEnvDirectory
 			));
 
@@ -67,6 +69,7 @@ pub fn Fn() -> Result<(), String> {
 
 		let Resolution = match crate::Build::Resolution::Host::Resolve::Fn(
 			&Environment,
+
 			"Mountain",
 		) {
 			Ok(Each) => Each,
@@ -107,6 +110,7 @@ pub fn Fn() -> Result<(), String> {
 		}
 
 		let URL = Resolution.FrontendDist.starts_with("http://")
+
 			|| Resolution.FrontendDist.starts_with("https://");
 
 		if Decision.Host == "Tauri-Server" {
@@ -156,7 +160,9 @@ pub fn Fn() -> Result<(), String> {
 	} else {
 		Err(format!(
 			"{} profile host/embedded disagreement(s): {}",
+
 			Findings.len(),
+
 			Findings.join("; ")
 		))
 	}

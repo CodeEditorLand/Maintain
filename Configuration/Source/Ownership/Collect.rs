@@ -38,6 +38,7 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// Derive the ownership map for one Land root.
 pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
+
 	Build_From(Root, &crate::Registry::Ledger::Fn())
 }
 
@@ -47,6 +48,7 @@ pub fn Build_From(
 
 	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<super::Model::Map, String> {
+
 	Hosted::Scan::Cache::Bind(Root);
 
 	let Producers = Collect_Producers(Ledger);
@@ -70,8 +72,11 @@ pub fn Build_From(
 
 	Collect_Element_Generated(
 		&Root.join("Element"),
+
 		Root,
+
 		&Excluded,
+
 		&mut Disk,
 	);
 
@@ -86,6 +91,7 @@ pub fn Build_From(
 
 		Artifacts.insert(
 			Relative.clone(),
+
 			super::Model::Artifact {
 				Path:Relative.clone(),
 				Kind:String::from("Unowned"),
@@ -131,6 +137,7 @@ pub fn Build_From(
 				.Inputs
 				.iter()
 				.any(|Input| Input_Matches(Input, &Row.Path))
+
 			{
 				Consumers.insert(Producer.ID.clone());
 
@@ -164,6 +171,7 @@ pub fn Build_From(
 fn Collect_Producers(
 	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Vec<super::Model::Producer> {
+
 	let mut Producers:Vec<super::Model::Producer> = Vec::new();
 
 	for Row in &Ledger.Generators {
@@ -221,6 +229,7 @@ fn Collect_Declared(
 
 	Artifacts:&mut BBTreeMap<String, super::Model::Artifact>,
 ) {
+
 	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	for Raw in &Producer.Outputs {
@@ -239,9 +248,13 @@ fn Collect_Declared(
 		if Relative.starts_with("Target/Knowledge.redb#") {
 			Insert_Declared(
 				Artifacts,
+
 				&Relative,
+
 				Producer,
+
 				"RuntimeStore",
+
 				Root.join(Common::Profile::Layout::Build::StoreFile::Const)
 					.is_file(),
 			);
@@ -267,9 +280,13 @@ fn Collect_Declared(
 			if Files.is_empty() {
 				Insert_Declared(
 					Artifacts,
+
 					&Relative,
+
 					Producer,
+
 					"Directory",
+
 					true,
 				);
 
@@ -279,9 +296,13 @@ fn Collect_Declared(
 			for File in Files {
 				Insert_Declared(
 					Artifacts,
+
 					&Hosted::Path::Relative_Or::Fn(Root, &File),
+
 					Producer,
+
 					"File",
+
 					true,
 				);
 			}
@@ -296,15 +317,20 @@ fn Collect_Declared(
 		}
 
 		if super::Contract::Storage(&Relative)
+
 			== super::Contract::Storage_CheckedIn
 		{
 			Insert_Declared(Artifacts, &Relative, Producer, "Missing", false);
 		} else {
 			Insert_Declared(
 				Artifacts,
+
 				&Relative,
+
 				Producer,
+
 				"BuildOutput",
+
 				false,
 			);
 		}
@@ -323,6 +349,7 @@ fn Insert_Declared(
 
 	Exists:bool,
 ) {
+
 	if Artifacts.contains_key(Relative) {
 		return;
 	}
@@ -337,6 +364,7 @@ fn Insert_Declared(
 
 	let Certificate = if Relative == Producer.Certificate
 		|| super::Contract::Is_Certificate(Relative)
+
 	{
 		Producer.Certificate.clone()
 	} else {
@@ -347,6 +375,7 @@ fn Insert_Declared(
 
 	Artifacts.insert(
 		Relative.to_string(),
+
 		super::Model::Artifact {
 			Path:Relative.to_string(),
 			Kind:Kind.to_string(),
@@ -372,6 +401,7 @@ fn Collect_Runtime(
 
 	Artifacts:&mut BBTreeMap<String, super::Model::Artifact>,
 ) {
+
 	let Store_Exists =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const).is_file();
 
@@ -407,6 +437,7 @@ fn Collect_Runtime(
 
 /// Classify an artifact's format from its path and kind.
 pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
+
 	if Kind == "RuntimeStore" {
 		return "Binary";
 	}
@@ -430,7 +461,9 @@ pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
 			|| Name == "product.json"
 			|| Name == "tauri.conf.json"
 			|| Name.starts_with("tauri.conf.")
+
 			|| Path.starts_with("Element/Mountain/capabilities/")
+
 		{
 			return "JSONAllowed";
 		}
@@ -438,6 +471,7 @@ pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
 		for Rule in crate::Validate::Check::JSON_Boundary::Rules {
 			if crate::Validate::Check::JSON_Boundary::Pattern_Matches(
 				Rule.Pattern,
+
 				Path,
 			) {
 				return match Rule.Class {
@@ -459,9 +493,13 @@ pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
 	}
 
 	if Lower.ends_with(".ts")
+
 		|| Lower.ends_with(".tsx")
+
 		|| Lower.ends_with(".mts")
+
 		|| Lower.ends_with(".cts")
+
 	{
 		return "TypedTypeScript";
 	}
@@ -479,8 +517,11 @@ pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
 	}
 
 	if Lower.ends_with(".bin")
+
 		|| Lower.ends_with(".wasm")
+
 		|| Lower.ends_with(".redb")
+
 	{
 		return "Binary";
 	}
@@ -490,6 +531,7 @@ pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
 
 /// Whether a producer input declares the given artifact path.
 pub fn Input_Matches(Input:&str, Path:&str) -> bool {
+
 	let Input = Input.trim();
 
 	if Input.is_empty() {
@@ -519,6 +561,7 @@ pub fn Input_Matches(Input:&str, Path:&str) -> bool {
 /// `Hosted::Scan::Files` walker: transient staging directories, `.fact.lock`
 /// and the historical generated-tree prune names are skipped.
 fn Generated_Files(Directory:&Path, Skip_Test:bool) -> Vec<PathBuf> {
+
 	let Skip:&[&str] = if Skip_Test {
 		&["Documentation", "Target", "node_modules", ".git", "Test"]
 	} else {
@@ -565,6 +608,7 @@ fn Collect_Element_Generated(
 
 	Out:&mut Vec<String>,
 ) {
+
 	for Path in Hosted::Walk::Entries::Fn(Directory) {
 		let Ok(Meta) = std::fs::symlink_metadata(&Path) else {
 			continue;
@@ -585,8 +629,10 @@ fn Collect_Element_Generated(
 
 		if matches!(
 			Name.as_str(),
+
 			"Documentation" | "Target" | "node_modules" | ".git" | "Test"
 		) || Is_Transient_Directory(Name.as_str())
+
 		{
 			continue;
 		}
@@ -616,9 +662,11 @@ fn Collect_Element_Generated(
 /// module, not by a generator row. Banner probes are cached parsed metadata
 /// keyed by file stamp.
 fn Is_Authored_Generated(Directory:&Path, Files:&[PathBuf]) -> bool {
+
 	let Module_Dir = Directory.with_file_name("Generated.rs").is_file();
 
 	let Declaration_Only = !Files.is_empty()
+
 		&& Files.iter().all(|File| {
 			File.file_name()
 				.map(|Name| Name.to_string_lossy().ends_with(".d.ts"))
@@ -632,7 +680,9 @@ fn Is_Authored_Generated(Directory:&Path, Files:&[PathBuf]) -> bool {
 	!Files.iter().any(|File| {
 		Hosted::Scan::File::Parsed(
 			"ownership-provenance-banner",
+
 			File,
+
 			|Text| {
 				Text.lines()
 					.take(64)

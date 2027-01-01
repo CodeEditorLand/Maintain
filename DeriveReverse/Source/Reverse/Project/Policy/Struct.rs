@@ -12,6 +12,7 @@
 /// The generator-facing view of the authored policy table.
 #[derive(Debug, Clone, Default)]
 pub struct ProjectPolicy {
+
 	/// Authored route keys with no Mountain/Vine sender witness, keyed by key
 	/// and valued by reason.
 	pub RouteKeys:BBTreeMap<String, String>,
@@ -45,14 +46,19 @@ pub struct ProjectPolicy {
 // Canonical DeriveReverseProjectPolicy Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectPolicyKind,
+
 	"DeriveReverseProjectPolicy",
+
 	ProjectPolicy,
+
 	Columns = ["RouteKeys", "RouteBindings", "RouteKinds", "LegacyAlias", "DynamicShape", "DynamicProxy", "IntentionalUnmapped", "DynamicSenders"]
 );
+
 /// Canonical Container row for one ProjectPolicy.
 pub type ProjectPolicyContainer = Carrier::Row<ProjectPolicyKind>;
 
 impl ProjectPolicy {
+
 	/// Wraps this ProjectPolicy row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectPolicyContainer {
 		ProjectPolicyContainer::From_Body(String::from("DeriveReverseProjectPolicy"), self.clone())

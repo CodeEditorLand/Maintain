@@ -58,6 +58,7 @@ pub const Supplemental_Schema:&str = "Land.LanguageAssociationsSupplemental/1";
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct KeyRow {
+
 	pub Key:String,
 }
 
@@ -65,6 +66,7 @@ pub struct KeyRow {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct IDRow {
+
 	pub ID:String,
 }
 
@@ -72,6 +74,7 @@ pub struct IDRow {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ExtensionRow {
+
 	pub Configurations:Vec<KeyRow>,
 
 	pub Views:Vec<IDRow>,
@@ -85,6 +88,7 @@ pub struct ExtensionRow {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ContributionFact {
+
 	pub Schema:String,
 
 	pub ConfigurationKeys:Vec<KeyRow>,
@@ -102,6 +106,7 @@ pub struct ContributionFact {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct SupplementalFact {
+
 	pub Schema:String,
 
 	pub Languages:Vec<IDRow>,
@@ -110,6 +115,7 @@ pub struct SupplementalFact {
 /// Sorted, de-duplicated identifier strings per generated vocabulary.
 #[derive(Clone, Debug, Default)]
 pub struct Categories {
+
 	pub CommandID:Vec<String>,
 
 	pub MenuCommandID:Vec<String>,
@@ -133,16 +139,22 @@ pub struct Categories {
 
 /// True when `ID` is a status-bar command identifier.
 pub fn Is_StatusBar(ID:&str) -> bool {
+
 	ID.starts_with("statusBar.")
+
 		|| ID.starts_with("statusbar.")
+
 		|| ID.starts_with("workbench.statusBar.")
+
 		|| (ID.starts_with("workbench.action.")
 			&& ID.to_ascii_lowercase().contains("statusbar"))
 }
 
 /// True when `Group` is a static menu group token rather than an expression.
 pub fn Is_Menu_Group(Group:&str) -> bool {
+
 	!Group.is_empty()
+
 		&& Group.chars().all(|Ch| {
 			Ch.is_ascii_alphanumeric() || matches!(Ch, '_' | '.' | '/' | '-')
 		})
@@ -150,9 +162,12 @@ pub fn Is_Menu_Group(Group:&str) -> bool {
 
 /// True when `Command` is a plain menu command token rather than an expression.
 pub fn Is_Menu_Command(Command:&str) -> bool {
+
 	!Command.is_empty()
+
 		&& Command.chars().all(|Ch| {
 			Ch.is_ascii_alphanumeric()
+
 				|| matches!(Ch, '_' | '.' | ':' | '/' | '-')
 		})
 }
@@ -163,6 +178,7 @@ fn Read<T:serde::de::DeserializeOwned>(
 
 	Relative:&str,
 ) -> Result<T, String> {
+
 	let File = Root.join(Relative);
 
 	let Handle = std::fs::File::open(&File).map_err(|Why| {
@@ -180,25 +196,32 @@ fn Read<T:serde::de::DeserializeOwned>(
 /// Read every identifier input under `Root` and project the sorted
 /// vocabularies.
 pub fn Fn(Root:&Path) -> Result<Categories, String> {
+
 	let Store = Root.join(Store_Path);
 
 	let Commands = ::Generator::Fact::Read::Fn(
 		&Store,
+
 		"commands",
+
 		Store::Contract::Command::Read,
 	)
 	.map_err(|Why| format!("identifier-vocabulary commands fact: {Why}"))?;
 
 	let Menus = ::Generator::Fact::Read::Fn(
 		&Store,
+
 		"menus",
+
 		Store::Inventory::Menu::Read,
 	)
 	.map_err(|Why| format!("identifier-vocabulary menus fact: {Why}"))?;
 
 	let Keybindings = ::Generator::Fact::Read::Fn(
 		&Store,
+
 		"keybindings",
+
 		Store::Inventory::Keybinding::Read,
 	)
 	.map_err(|Why| format!("identifier-vocabulary keybindings fact: {Why}"))?;
@@ -274,6 +297,7 @@ pub fn Fn(Root:&Path) -> Result<Categories, String> {
 	if Contributions.Schema != Contribution_Schema {
 		return Err(format!(
 			"identifier-vocabulary input {Contributions_Path} has schema `{}`, expected `{Contribution_Schema}`; run `Rest Fact`",
+
 			Contributions.Schema
 		));
 	}
@@ -283,6 +307,7 @@ pub fn Fn(Root:&Path) -> Result<Categories, String> {
 	if Supplemental.Schema != Supplemental_Schema {
 		return Err(format!(
 			"identifier-vocabulary input {Supplemental_Path} has schema `{}`, expected `{Supplemental_Schema}`",
+
 			Supplemental.Schema
 		));
 	}
@@ -416,6 +441,7 @@ mod Tests {
 
 		std::fs::write(
 			Root.join("large.json"),
+
 			format!("{{\"pad\":\"{Padding}\",\"value\":9}}"),
 		)
 		.expect("write json");
@@ -431,6 +457,7 @@ mod Tests {
 		assert!(
 			Missing.contains("missing or unreadable")
 				&& Missing.contains("run `Rest Fact`"),
+
 			"{Missing}"
 		);
 
@@ -448,6 +475,7 @@ mod Tests {
 
 /// Validates one KeyRow row: Key is required.
 pub fn Validate_KeyRow(Body:&KeyRow) -> Result<(), String> {
+
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("CodegenIdentityKeyRow: Key is required"));
 	}
@@ -458,15 +486,21 @@ pub fn Validate_KeyRow(Body:&KeyRow) -> Result<(), String> {
 // Canonical CodegenIdentityKeyRow Container kind (`Body = KeyRow`).
 Carrier::Define_Container_Kind!(
 	KeyRowKind,
+
 	"CodegenIdentityKeyRow",
+
 	KeyRow,
+
 	Columns = ["Key"],
+
 	Validate = Validate_KeyRow
 );
+
 /// Canonical Container row for one KeyRow.
 pub type KeyRowContainer = Carrier::Row<KeyRowKind>;
 
 impl KeyRow {
+
 	/// Wraps this KeyRow row as one canonical Container row.
 	pub fn As_Container(&self) -> KeyRowContainer {
 		KeyRowContainer::From_Body(format!("CodegenIdentityKeyRow:{}", self.Key), self.clone())
@@ -475,6 +509,7 @@ impl KeyRow {
 
 /// Validates one IDRow row: ID is required.
 pub fn Validate_IDRow(Body:&IDRow) -> Result<(), String> {
+
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("CodegenIdentityIDRow: ID is required"));
 	}
@@ -485,15 +520,21 @@ pub fn Validate_IDRow(Body:&IDRow) -> Result<(), String> {
 // Canonical CodegenIdentityIDRow Container kind (`Body = IDRow`).
 Carrier::Define_Container_Kind!(
 	IDRowKind,
+
 	"CodegenIdentityIDRow",
+
 	IDRow,
+
 	Columns = ["ID"],
+
 	Validate = Validate_IDRow
 );
+
 /// Canonical Container row for one IDRow.
 pub type IDRowContainer = Carrier::Row<IDRowKind>;
 
 impl IDRow {
+
 	/// Wraps this IDRow row as one canonical Container row.
 	pub fn As_Container(&self) -> IDRowContainer {
 		IDRowContainer::From_Body(format!("CodegenIdentityIDRow:{}", self.ID), self.clone())
@@ -503,14 +544,19 @@ impl IDRow {
 // Canonical CodegenIdentityExtensionRow Container kind (`Body = ExtensionRow`).
 Carrier::Define_Container_Kind!(
 	ExtensionRowKind,
+
 	"CodegenIdentityExtensionRow",
+
 	ExtensionRow,
+
 	Columns = ["Configurations", "Views", "ViewContainers", "Languages"]
 );
+
 /// Canonical Container row for one ExtensionRow.
 pub type ExtensionRowContainer = Carrier::Row<ExtensionRowKind>;
 
 impl ExtensionRow {
+
 	/// Wraps this ExtensionRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ExtensionRowContainer {
 		ExtensionRowContainer::From_Body(String::from("CodegenIdentityExtensionRow"), self.clone())
@@ -519,6 +565,7 @@ impl ExtensionRow {
 
 /// Validates one ContributionFact row: Schema is required.
 pub fn Validate_ContributionFact(Body:&ContributionFact) -> Result<(), String> {
+
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("CodegenIdentityContributionFact: Schema is required"));
 	}
@@ -529,15 +576,21 @@ pub fn Validate_ContributionFact(Body:&ContributionFact) -> Result<(), String> {
 // Canonical CodegenIdentityContributionFact Container kind (`Body = ContributionFact`).
 Carrier::Define_Container_Kind!(
 	ContributionFactKind,
+
 	"CodegenIdentityContributionFact",
+
 	ContributionFact,
+
 	Columns = ["Schema", "ConfigurationKeys", "Views", "ViewContainers", "ContextKeys", "Extensions"],
+
 	Validate = Validate_ContributionFact
 );
+
 /// Canonical Container row for one ContributionFact.
 pub type ContributionFactContainer = Carrier::Row<ContributionFactKind>;
 
 impl ContributionFact {
+
 	/// Wraps this ContributionFact row as one canonical Container row.
 	pub fn As_Container(&self) -> ContributionFactContainer {
 		ContributionFactContainer::From_Body(format!("CodegenIdentityContributionFact:{}", self.Schema), self.clone())
@@ -546,6 +599,7 @@ impl ContributionFact {
 
 /// Validates one SupplementalFact row: Schema is required.
 pub fn Validate_SupplementalFact(Body:&SupplementalFact) -> Result<(), String> {
+
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("CodegenIdentitySupplementalFact: Schema is required"));
 	}
@@ -556,15 +610,21 @@ pub fn Validate_SupplementalFact(Body:&SupplementalFact) -> Result<(), String> {
 // Canonical CodegenIdentitySupplementalFact Container kind (`Body = SupplementalFact`).
 Carrier::Define_Container_Kind!(
 	SupplementalFactKind,
+
 	"CodegenIdentitySupplementalFact",
+
 	SupplementalFact,
+
 	Columns = ["Schema", "Languages"],
+
 	Validate = Validate_SupplementalFact
 );
+
 /// Canonical Container row for one SupplementalFact.
 pub type SupplementalFactContainer = Carrier::Row<SupplementalFactKind>;
 
 impl SupplementalFact {
+
 	/// Wraps this SupplementalFact row as one canonical Container row.
 	pub fn As_Container(&self) -> SupplementalFactContainer {
 		SupplementalFactContainer::From_Body(format!("CodegenIdentitySupplementalFact:{}", self.Schema), self.clone())
@@ -574,14 +634,19 @@ impl SupplementalFact {
 // Canonical CodegenIdentityCategories Container kind (`Body = Categories`).
 Carrier::Define_Container_Kind!(
 	CategoriesKind,
+
 	"CodegenIdentityCategories",
+
 	Categories,
+
 	Columns = ["CommandID", "MenuCommandID", "MenuGroupID", "KeybindingCommandID", "ViewID", "ViewContainerID", "LanguageID", "ConfigurationKey", "ContextKey", "StatusBarCommandID"]
 );
+
 /// Canonical Container row for one Categories.
 pub type CategoriesContainer = Carrier::Row<CategoriesKind>;
 
 impl Categories {
+
 	/// Wraps this Categories row as one canonical Container row.
 	pub fn As_Container(&self) -> CategoriesContainer {
 		CategoriesContainer::From_Body(String::from("CodegenIdentityCategories"), self.clone())
@@ -591,4 +656,5 @@ impl Categories {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde::Deserialize;

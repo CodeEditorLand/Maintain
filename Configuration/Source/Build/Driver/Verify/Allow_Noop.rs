@@ -7,6 +7,7 @@
 /// Returns `Enum::Manifest` when the generated `DiscardVocabulary.rs` table is
 /// missing or unreadable, does not parse or has no `REASONS` const.
 pub(crate) fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<String>> {
+
 	let At = LandRoot.join(Discard);
 
 	let Text =
@@ -40,4 +41,5 @@ use crate::Build::{
 		Manifest::VerifyManifestRow as Manifest,
 	},
 };
+
 use self::Fn as Allow_Noop;

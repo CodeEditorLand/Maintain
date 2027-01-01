@@ -39,6 +39,7 @@
 /// Inputs for one packaged launch.
 #[derive(Clone, Debug)]
 pub struct Request {
+
 	/// Lease registry name of the owned process.
 	pub Name:String,
 
@@ -82,6 +83,7 @@ pub struct Request {
 
 /// One launched packaged app owned by the scenario run.
 pub struct Launched {
+
 	/// Owned process identifier.
 	pub PID:u32,
 
@@ -122,6 +124,7 @@ pub struct Launched {
 }
 
 impl Launched {
+
 	/// The leased CDP and DebugREPL ports.
 	pub fn Ports(&self) -> &[u16] { self.Port_Lease.Ports() }
 
@@ -134,6 +137,7 @@ impl Launched {
 
 /// Launches the packaged Mountain app and waits for its control planes.
 pub fn Launch(Request:&Request) -> Result<Launched, String> {
+
 	let Package = ProductionParity::Inspect_Package(&Request.Package_Directory);
 
 	let Executable_Text = Package
@@ -145,6 +149,7 @@ pub fn Launch(Request:&Request) -> Result<Launched, String> {
 	if Executable_Text.is_empty() || !Path::new(&Executable_Text).is_file() {
 		return Err(format!(
 			"packaged Mountain executable missing under {}",
+
 			Request.Package_Directory.display()
 		));
 	}
@@ -152,6 +157,7 @@ pub fn Launch(Request:&Request) -> Result<Launched, String> {
 	if !Request.Workspace.is_dir() {
 		return Err(format!(
 			"packaged launch workspace {} is not a directory",
+
 			Request.Workspace.display()
 		));
 	}
@@ -171,6 +177,7 @@ pub fn Launch(Request:&Request) -> Result<Launched, String> {
 
 	let Port_Lease = Fixture::Lease::Acquire(
 		&format!("{}-ports", Request.Name),
+
 		&[Request.CDP_Port, Request.REPL_Port],
 	)?;
 
@@ -183,9 +190,13 @@ pub fn Launch(Request:&Request) -> Result<Launched, String> {
 
 	let Launch_Environment = Environment::Build_For(
 		Environment::Profile::Conformance,
+
 		&Workspace_Text,
+
 		Extension_Text.as_deref(),
+
 		&Request.Extension_Mode,
+
 		Some(Environment::Ports {
 			CDP:Request.CDP_Port,
 
@@ -195,13 +206,16 @@ pub fn Launch(Request:&Request) -> Result<Launched, String> {
 
 	let Validation = Environment::Validate_For(
 		Environment::Profile::Conformance,
+
 		&Launch_Environment,
+
 		&Request.Extension_Mode,
 	);
 
 	if !Validation.Pass {
 		return Err(format!(
 			"conformance launch environment failed validation: {}",
+
 			Validation.Failed.join(", ")
 		));
 	}
@@ -215,12 +229,19 @@ pub fn Launch(Request:&Request) -> Result<Launched, String> {
 
 	let Owned = Process::Owned::Spawn(
 		&Request.Name,
+
 		&Executable_Path,
+
 		&Request.Arguments,
+
 		Some(&Package_Directory),
+
 		&Entries,
+
 		Request.Stdout_Log.as_deref(),
+
 		Request.Stderr_Log.as_deref(),
+
 		Request.Grace,
 	)?;
 
@@ -251,6 +272,7 @@ pub fn Launch(Request:&Request) -> Result<Launched, String> {
 	if !Connected {
 		return Err(format!(
 			"packaged DebugREPL did not accept connections on {}:{}: {}",
+
 			Request.Host, Request.REPL_Port, Last_Error
 		));
 	}
@@ -265,12 +287,16 @@ pub fn Launch(Request:&Request) -> Result<Launched, String> {
 
 	if let Err(Error) = CDP::Wait_For_Target(
 		&Request.Host,
+
 		Request.CDP_Port,
+
 		Request.Ready_Timeout,
+
 		Duration::from_millis(400),
 	) {
 		return Err(format!(
 			"packaged CDP page target did not appear on {}:{}: {}",
+
 			Request.Host, Request.CDP_Port, Error
 		));
 	}
@@ -307,6 +333,7 @@ pub fn Launch(Request:&Request) -> Result<Launched, String> {
 
 /// Validates one Request row: Name is required.
 pub fn Validate_Request(Body:&Request) -> Result<(), String> {
+
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("ScenarioRequest: Name is required"));
 	}
@@ -317,15 +344,21 @@ pub fn Validate_Request(Body:&Request) -> Result<(), String> {
 // Canonical ScenarioRequest Container kind (`Body = Request`).
 Carrier::Define_Container_Kind!(
 	RequestKind,
+
 	"ScenarioRequest",
+
 	Request,
+
 	Columns = ["Name", "Package_Directory", "Workspace", "Arguments", "Extension_Root", "Extension_Mode", "Host", "CDP_Port", "REPL_Port", "Stdout_Log", "Stderr_Log", "Ready_Timeout", "Grace"],
+
 	Validate = Validate_Request
 );
+
 /// Canonical Container row for one Request.
 pub type RequestContainer = Carrier::Row<RequestKind>;
 
 impl Request {
+
 	/// Wraps this Request row as one canonical Container row.
 	pub fn As_Container(&self) -> RequestContainer {
 		RequestContainer::From_Body(format!("ScenarioRequest:{}", self.Name), self.clone())
@@ -338,6 +371,7 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::Value;
 
 use super::{

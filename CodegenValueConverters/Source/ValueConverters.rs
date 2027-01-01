@@ -49,6 +49,7 @@
 
 /// Emit the Rust wire converters and TypeScript upstream converters.
 pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
+
 	Common::Value::Converter::Validate::Fn().map_err(|Cause| {
 		RuntimeErrorEnum::Manifest(format!("value converters: {Cause}"))
 	})?;
@@ -68,26 +69,40 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 			At: LandRoot.join(
 				"Element/Common/Configuration/Source/Generated/ValueConverters.rs",
 			),
+
 			Producer,
+
 			Renderer: "Codegen::Generator::ValueConverters::RenderRust/1",
+
 			Material: Material.clone(),
+
 			Render: Box::new(move || Ok(Render_Rust(Rows).into_bytes())),
 		},
+
 		::CodegenOutput::Output::Batch::Job {
 			At: LandRoot
 				.join("Element/Common/TypeScript/Generated/ValueConverters.ts"),
+
 			Producer,
+
 			Renderer: "Codegen::Generator::ValueConverters::RenderTypeScript/1",
+
 			Material: Material.clone(),
+
 			Render: Box::new(move || Ok(Render_TypeScript(Rows).into_bytes())),
 		},
+
 		::CodegenOutput::Output::Batch::Job {
 			At: LandRoot.join(
 				"Element/Common/TypeScript/Generated/ValueConverters/Shared.ts",
 			),
+
 			Producer,
+
 			Renderer: "Codegen::Generator::ValueConverters::RenderTypeScriptShared/1",
+
 			Material: Material.clone(),
+
 			Render: Box::new(|| Ok(Render_TypeScript_Shared().into_bytes())),
 		},
 	];
@@ -99,6 +114,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		Jobs.push(::CodegenOutput::Output::Batch::Job {
 			At: LandRoot.join(format!(
 				"Element/Common/TypeScript/Generated/ValueConverters/{}.ts",
+
 				Row.Family
 			)),
 			Producer,
@@ -123,8 +139,11 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 	Changed |= ::CodegenOutput::Output::Prune::Fn(
 		&LandRoot.join("Element/Common/TypeScript/Generated/ValueConverters"),
+
 		&Keep,
+
 		DryRun,
+
 		"value converters",
 	)?;
 
@@ -133,6 +152,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 /// Check every mapped/defaulted DTO field against the derived DTO contract.
 fn Validate_DTO(LandRoot: &Path) -> ErrorResultType<()> {
+
 	let Project = ::DeriveDTO::DTO::Derive::Surface::Fn::Fn(LandRoot).map_err(
 		|Cause| {
 			RuntimeErrorEnum::Manifest(format!(
@@ -143,6 +163,7 @@ fn Validate_DTO(LandRoot: &Path) -> ErrorResultType<()> {
 
 	for Row in
 		Common::Value::Converter::Table::Rows.iter().filter(|Each| Each.Rust)
+
 	{
 		let Family = Project
 			.Families
@@ -151,6 +172,7 @@ fn Validate_DTO(LandRoot: &Path) -> ErrorResultType<()> {
 			.ok_or_else(|| {
 				RuntimeErrorEnum::Manifest(format!(
 					"value converter family `{}`: DTO family `{}` is not derived",
+
 					Row.Family, Row.DTO_Family
 				))
 			})?;
@@ -162,6 +184,7 @@ fn Validate_DTO(LandRoot: &Path) -> ErrorResultType<()> {
 			.ok_or_else(|| {
 				RuntimeErrorEnum::Manifest(format!(
 					"value converter family `{}`: DTO item `{}::{}` is not derived",
+
 					Row.Family, Row.DTO_Family, Row.DTO_Key
 				))
 			})?;
@@ -175,6 +198,7 @@ fn Validate_DTO(LandRoot: &Path) -> ErrorResultType<()> {
 			if !Declared.contains(&Field.DTO) {
 				return Err(RuntimeErrorEnum::Manifest(format!(
 					"value converter family `{}`: DTO field `{}` is not declared by `{}::{}`",
+
 					Row.Family, Field.DTO, Row.DTO_Family, Row.DTO_Key
 				)));
 			}
@@ -186,6 +210,7 @@ fn Validate_DTO(LandRoot: &Path) -> ErrorResultType<()> {
 			if !Declared.contains(&Name) {
 				return Err(RuntimeErrorEnum::Manifest(format!(
 					"value converter family `{}`: default `{Name}` is not a DTO field of `{}::{}`",
+
 					Row.Family, Row.DTO_Family, Row.DTO_Key
 				)));
 			}
@@ -197,6 +222,7 @@ fn Validate_DTO(LandRoot: &Path) -> ErrorResultType<()> {
 			if !Covered.contains(&Name) {
 				return Err(RuntimeErrorEnum::Manifest(format!(
 					"value converter family `{}`: DTO field `{Name}` is neither mapped nor defaulted",
+
 					Row.Family
 				)));
 			}
@@ -209,11 +235,13 @@ fn Validate_DTO(LandRoot: &Path) -> ErrorResultType<()> {
 /// Check every upstream family and first path segment against the pinned
 /// upstream declaration's member names.
 fn Validate_Upstream(LandRoot: &Path) -> ErrorResultType<()> {
+
 	for Row in Common::Value::Converter::Table::Rows {
 		let Members = Collect_Members(LandRoot, Row.Source, Row.Upstream)?
 			.ok_or_else(|| {
 				RuntimeErrorEnum::Manifest(format!(
 					"value converter family `{}`: upstream declaration `{}` not found in {}",
+
 					Row.Family, Row.Upstream, Row.Source
 				))
 			})?;
@@ -224,6 +252,7 @@ fn Validate_Upstream(LandRoot: &Path) -> ErrorResultType<()> {
 			if !Members.iter().any(|Each| Each.as_str() == First) {
 				return Err(RuntimeErrorEnum::Manifest(format!(
 					"value converter family `{}`: upstream member `{First}` not declared on `{}` in {}",
+
 					Row.Family, Row.Upstream, Row.Source
 				)));
 			}
@@ -242,11 +271,13 @@ fn Collect_Members(
 
 	Name: &str,
 ) -> ErrorResultType<Option<Vec<String>>> {
+
 	let Path = LandRoot.join(Relative);
 
 	let Text = std::fs::read_to_string(&Path).map_err(|Cause| {
 		RuntimeErrorEnum::Manifest(format!(
 			"value converters upstream {}: {Cause}",
+
 			Path.display()
 		))
 	})?;
@@ -255,13 +286,16 @@ fn Collect_Members(
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		&Text,
+
 		&Path.to_string_lossy(),
 	);
 
 	if !Parsed.diagnostics.is_empty() {
 		return Err(RuntimeErrorEnum::Manifest(format!(
 			"value converters upstream {}: parse diagnostics",
+
 			Path.display()
 		)));
 	}
@@ -272,6 +306,7 @@ fn Collect_Members(
 		match Each {
 			Statement::ClassDeclaration(Class) => {
 				if Class.id.as_ref().is_some_and(|ID| ID.name.as_str() == Name)
+
 				{
 					Found = Some(Class_Members(Class));
 				}
@@ -290,6 +325,7 @@ fn Collect_Members(
 							.id
 							.as_ref()
 							.is_some_and(|ID| ID.name.as_str() == Name)
+
 						{
 							Found = Some(Class_Members(Class));
 						}
@@ -304,6 +340,7 @@ fn Collect_Members(
 					Declaration::TSNamespaceDeclaration(Namespace) => {
 						if let Some(Inner) =
 							Namespace_Members(&Namespace.body, Name)
+
 						{
 							Found = Some(Inner);
 						}
@@ -330,6 +367,7 @@ fn Collect_Members(
 fn Class_Members(
 	Class: &Syntactic::TypeScript::Oxc::Ast::ast::Class<'_>,
 ) -> Vec<String> {
+
 	let mut Out: Vec<String> = Vec::new();
 
 	for Each in &Class.body.body {
@@ -351,8 +389,10 @@ fn Class_Members(
 fn Interface_Members(
 	Interface: &Syntactic::TypeScript::Oxc::Ast::ast::TSInterfaceDeclaration<
 		'_,
+
 	>,
 ) -> Vec<String> {
+
 	let mut Out: Vec<String> = Vec::new();
 
 	for Each in &Interface.body.body {
@@ -376,6 +416,7 @@ fn Namespace_Members(
 
 	Name: &str,
 ) -> Option<Vec<String>> {
+
 	let Syntactic::TypeScript::Oxc::Ast::ast::TSNamespaceDeclarationBody::TSModuleBlock(Block) =
 		Body
 	else {
@@ -411,6 +452,7 @@ fn Namespace_Members(
 fn Key_Name(
 	Key: &Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey<'_>,
 ) -> Option<String> {
+
 	match Key {
 		PropertyKey::StaticIdentifier(ID) => Some(ID.name.to_string()),
 
@@ -428,6 +470,7 @@ fn Key_Name(
 
 /// The crate-relative DTO type path for one row.
 fn DTO_Path(Row: &Common::Value::Converter::Row::ConverterRowRow) -> String {
+
 	Row.DTO_Type.replacen("Common::", "crate::", 1)
 }
 
@@ -435,6 +478,7 @@ fn DTO_Path(Row: &Common::Value::Converter::Row::ConverterRowRow) -> String {
 fn Render_Rust(
 	Rows: &[Common::Value::Converter::Row::ConverterRowRow],
 ) -> String {
+
 	let mut Out = String::from(
 		"//! # ValueConverters: generated upstream wire converters\n//!\n//! Projected from `Common::Value::Converter::Table` by `Maintain Codegen ValueConverters`;\n//! consume through `Common::Generated::ValueConverters`. Do not edit by hand.\n//!\n//! ## Contract\n//!\n//! - `{Family}_FromWire(Value:&Value) -> Option<{DTO}>`: reads the extHost\n//!   wire shape through the table's wire paths and transforms.\n//! - `{Family}_ToWire(From:&{DTO}) -> Value`: writes the extHost wire shape\n//!   back through the inverse transforms.\n//!\n//! ## Limits\n//!\n//! - Converts field shapes and numeric bases only; semantic validation stays\n//!   with the DTO and consumer owners.\n\n",
 	);
@@ -460,7 +504,9 @@ fn Render_Rust(
 
 		let _ = write!(
 			Out,
+
 			"/// Convert one extHost `{}` wire value into `{}`.\npub fn {}_FromWire(Value:&Value) -> Option<{}> {{\n\tSome({} {{\n",
+
 			Row.Family, DTO, Row.Family, DTO, DTO
 		);
 
@@ -477,7 +523,9 @@ fn Render_Rust(
 
 		let _ = write!(
 			Out,
+
 			"/// Convert one `{}` DTO into the extHost `{}` wire value.\npub fn {}_ToWire(From:&{}) -> Value {{\n\tlet mut Out = Map::new();\n\n",
+
 			DTO, Row.Family, Row.Family, DTO
 		);
 
@@ -490,7 +538,9 @@ fn Render_Rust(
 
 	let _ = write!(
 		Out,
+
 		"/// Number of generated wire converter families.\npub const Count:usize = {};\n\n",
+
 		Rows.iter().filter(|Each| Each.Rust).count()
 	);
 
@@ -507,6 +557,7 @@ fn Render_Rust(
 fn Rust_From_Expr(
 	Field: &Common::Value::Converter::Field::ConverterFieldRow,
 ) -> String {
+
 	let Path = Field.Wire;
 
 	let Delta = Field.Wire_Transform.Delta();
@@ -564,6 +615,7 @@ fn Rust_From_Expr(
 fn Rust_To_Statement(
 	Field: &Common::Value::Converter::Field::ConverterFieldRow,
 ) -> String {
+
 	let Path = Field.Wire;
 
 	let Reverse = -Field.Wire_Transform.Delta();
@@ -573,11 +625,13 @@ fn Rust_To_Statement(
 			if Field.Wire_Transform == Transform::Severity {
 				format!(
 					"Out.insert(\"{Path}\".to_string(), Value::from(Severity_FromMarker(From.{})));",
+
 					Field.DTO
 				)
 			} else {
 				format!(
 					"Out.insert(\"{Path}\".to_string(), Value::from(From.{}.saturating_add_signed({Reverse}i32)));",
+
 					Field.DTO
 				)
 			}
@@ -586,6 +640,7 @@ fn Rust_To_Statement(
 		Kind::Text => {
 			format!(
 				"Out.insert(\"{Path}\".to_string(), Value::String(From.{}.clone()));",
+
 				Field.DTO
 			)
 		},
@@ -593,6 +648,7 @@ fn Rust_To_Statement(
 		Kind::Boolean => {
 			format!(
 				"Out.insert(\"{Path}\".to_string(), Value::Bool(From.{}));",
+
 				Field.DTO
 			)
 		},
@@ -600,6 +656,7 @@ fn Rust_To_Statement(
 		Kind::Opaque => {
 			format!(
 				"Out.insert(\"{Path}\".to_string(), From.{}.clone());",
+
 				Field.DTO
 			)
 		},
@@ -607,6 +664,7 @@ fn Rust_To_Statement(
 		Kind::OptionalText => {
 			format!(
 				"if let Some(Each) = &From.{} {{ Out.insert(\"{Path}\".to_string(), Value::String(Each.clone())); }}",
+
 				Field.DTO
 			)
 		},
@@ -614,6 +672,7 @@ fn Rust_To_Statement(
 		Kind::OptionalBoolean => {
 			format!(
 				"if let Some(Each) = &From.{} {{ Out.insert(\"{Path}\".to_string(), Value::Bool(*Each)); }}",
+
 				Field.DTO
 			)
 		},
@@ -621,6 +680,7 @@ fn Rust_To_Statement(
 		Kind::OptionalNumber => {
 			format!(
 				"if let Some(Each) = From.{} {{ Out.insert(\"{Path}\".to_string(), Value::from(Each.saturating_add_signed({Reverse}i32))); }}",
+
 				Field.DTO
 			)
 		},
@@ -628,6 +688,7 @@ fn Rust_To_Statement(
 		Kind::OptionalOpaque => {
 			format!(
 				"if let Some(Each) = &From.{} {{ Out.insert(\"{Path}\".to_string(), Each.clone()); }}",
+
 				Field.DTO
 			)
 		},
@@ -635,6 +696,7 @@ fn Rust_To_Statement(
 		Kind::OptionalRecord | Kind::OptionalNumberList => {
 			format!(
 				"if let Some(Each) = &From.{} {{ Out.insert(\"{Path}\".to_string(), serde_json::to_value(Each).unwrap_or(Value::Null)); }}",
+
 				Field.DTO
 			)
 		},
@@ -642,6 +704,7 @@ fn Rust_To_Statement(
 		Kind::Range => {
 			format!(
 				"Out.insert(\"{Path}\".to_string(), Range_ToWire(&From.{}));",
+
 				Field.DTO
 			)
 		},
@@ -649,6 +712,7 @@ fn Rust_To_Statement(
 		Kind::Url => {
 			format!(
 				"Out.insert(\"{Path}\".to_string(), Value::String(From.{}.to_string()));",
+
 				Field.DTO
 			)
 		},
@@ -658,6 +722,7 @@ fn Rust_To_Statement(
 /// Render the shared helper module imported by the per-family converter
 /// modules.
 fn Render_TypeScript_Shared() -> String {
+
 	let mut Out = String::from(
 		"/**\n * # ValueConverters/Shared: generated shared helpers for the upstream VS Code value converters\n *\n * Projected from `Common::Value::Converter::Table` by `Maintain Codegen ValueConverters`.\n * Do not edit by hand. Family modules import these helpers; the main `ValueConverters.ts`\n * projection re-exports the family modules.\n */\n\n",
 	);
@@ -668,17 +733,26 @@ fn Render_TypeScript_Shared() -> String {
 
 	for Name in [
 		"ReadPath",
+
 		"SetPath",
+
 		"ReadNumber",
+
 		"ReadText",
+
 		"ReadBoolean",
+
 		"ReadValue",
+
 		"ReadURI",
+
 		"SeverityToMarker",
+
 		"SeverityFromMarker",
 	] {
 		Out = Out.replace(
 			&format!("const {Name} = "),
+
 			&format!("export const {Name} = "),
 		);
 	}
@@ -688,6 +762,7 @@ fn Render_TypeScript_Shared() -> String {
 
 /// The Container Body field type and optionality for one DTO value kind.
 fn TS_Body_Type(Kind: Kind) -> (&'static str, bool) {
+
 	match Kind {
 		Kind::Number | Kind::OptionalNumber => ("number", Kind.Is_Optional()),
 
@@ -713,6 +788,7 @@ fn TS_Body_Type(Kind: Kind) -> (&'static str, bool) {
 fn Render_TypeScript_Row_Body(
 	Row: &Common::Value::Converter::Row::ConverterRowRow,
 ) -> String {
+
 	let mut Out = format!("export interface {}Body {{\n", Row.Family);
 
 	for Field in Row.Fields {
@@ -748,13 +824,16 @@ fn Render_TypeScript_Family(
 
 	Rows: &[Common::Value::Converter::Row::ConverterRowRow],
 ) -> String {
+
 	let Row_Body = Render_TypeScript_Row_Body(Row);
 
 	let mut Body = String::new();
 
 	let _ = write!(
 		Body,
+
 		"export const {}FromUpstream = (Value: unknown): {} | undefined => {{\n\tif (Value === null || Value === undefined || typeof Value !== \"object\") return undefined;\n\n\tconst Out: Record<string, unknown> = {{}};\n\n",
+
 		Row.Family, Row.Family
 	);
 
@@ -772,13 +851,17 @@ fn Render_TypeScript_Family(
 
 	let _ = write!(
 		Body,
+
 		"\treturn Create{}(\"{}\", Out as unknown as {}Body);\n}};\n\n",
+
 		Row.Family, Row.Family, Row.Family
 	);
 
 	let _ = write!(
 		Body,
+
 		"export const {}ToUpstream = (Row: {}): unknown => {{\n\tconst Value = Row.Body as unknown as Record<string, unknown>;\n\n\tconst Out: Record<string, unknown> = {{}};\n\n",
+
 		Row.Family, Row.Family
 	);
 
@@ -790,6 +873,7 @@ fn Render_TypeScript_Family(
 
 	let mut Out = String::from(format!(
 		"/**\n * # ValueConverters/{}: generated upstream VS Code {} value converters\n *\n * Projected from `Common::Value::Converter::Table` by `Maintain Codegen ValueConverters`.\n * Do not edit by hand. The main `ValueConverters.ts` projection re-exports this module.\n * Canonical Container<{}Kind> rows: NoticeID + Body; flat wire JSON maps to Body.\n */\n\n",
+
 		Row.Family, Row.Family, Row.Family
 	));
 
@@ -799,31 +883,45 @@ fn Render_TypeScript_Family(
 
 	let _ = write!(
 		Out,
+
 		"export interface {}Kind extends Kind {{\n\treadonly Body: {}Body;\n\treadonly Name: \"{}\";\n\treadonly Facets: NoFacets;\n}}\n\n",
+
 		Row.Family, Row.Family, Row.Family
 	);
 
 	let _ = write!(
 		Out,
+
 		"export type {} = Container<{}Kind>;\n\n",
+
 		Row.Family, Row.Family
 	);
 
 	let _ = write!(
 		Out,
+
 		"export const Create{} = (NoticeID: NoticeID, Body: {}Body, Slots: ContainerSlots<{}Kind> = {{}}): {} => CreateContainer<{}Kind>(NoticeID, Body, Slots);\n\n",
+
 		Row.Family, Row.Family, Row.Family, Row.Family, Row.Family
 	);
 
 	let Helpers = [
 		"ReadPath",
+
 		"SetPath",
+
 		"ReadNumber",
+
 		"ReadText",
+
 		"ReadBoolean",
+
 		"ReadValue",
+
 		"ReadURI",
+
 		"SeverityToMarker",
+
 		"SeverityFromMarker",
 	];
 
@@ -836,7 +934,9 @@ fn Render_TypeScript_Family(
 	if !Used_Helpers.is_empty() {
 		let _ = write!(
 			Out,
+
 			"import {{ {} }} from \"./Shared.js\";\n\n",
+
 			Used_Helpers.join(", ")
 		);
 	}
@@ -863,8 +963,11 @@ fn Render_TypeScript_Family(
 		if !Names.is_empty() {
 			let _ = write!(
 				Out,
+
 				"import {{ {} }} from \"./{}.js\";\n\n",
+
 				Names.join(", "),
+
 				Other.Family
 			);
 		}
@@ -879,6 +982,7 @@ fn Render_TypeScript_Family(
 fn Render_TypeScript(
 	Rows: &[Common::Value::Converter::Row::ConverterRowRow],
 ) -> String {
+
 	let mut Out = String::from(
 		"/**\n * # ValueConverters: generated upstream VS Code value converters\n *\n * Projected from `Common::Value::Converter::Table` by `Maintain Codegen ValueConverters`.\n * Consume through `@codeeditorland/common/Generated/ValueConverters.js`. Do not edit by hand.\n *\n * ## Contract\n *\n * - `{Family}FromUpstream(Value)` reads a VS Code value (a class instance or\n *   plain object) into a canonical `Container<{Family}Kind>` row whose Body is\n *   the Land DTO wire shape; each family lives in its own\n *   `ValueConverters/<Family>.ts` module re-exported here.\n * - `{Family}ToUpstream(Row)` writes a `Container<{Family}Kind>` row back into\n *   the upstream VS Code value shape.\n * - Consumers that need one family import its module directly (for example\n *   `@codeeditorland/common/Generated/ValueConverters/Selection.js`).\n *\n * ## Limits\n *\n * - Converts field shapes and numeric bases only; semantic validation stays\n *   with the DTO and consumer owners.\n */\n\n",
 	);
@@ -886,7 +990,9 @@ fn Render_TypeScript(
 	for Row in Rows {
 		let _ = write!(
 			Out,
+
 			"export * from \"./ValueConverters/{}.js\";\n\n",
+
 			Row.Family
 		);
 	}
@@ -898,6 +1004,7 @@ fn Render_TypeScript(
 fn TypeScript_From(
 	Field: &Common::Value::Converter::Field::ConverterFieldRow,
 ) -> String {
+
 	let Upstream = Field.Upstream;
 
 	let Wire = Field.Wire;
@@ -978,6 +1085,7 @@ fn TypeScript_From(
 /// The generated TypeScript local name for a DTO field: `Value` is reserved
 /// for the converter parameter.
 fn TS_Var(Name: &str) -> String {
+
 	match Name {
 		"Value" => String::from("Value_"),
 
@@ -989,6 +1097,7 @@ fn TS_Var(Name: &str) -> String {
 fn TypeScript_To(
 	Field: &Common::Value::Converter::Field::ConverterFieldRow,
 ) -> String {
+
 	let Upstream = Field.Upstream;
 
 	let Wire = Field.Wire;
@@ -1069,10 +1178,12 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Statement,
 	TSSignature,
 };
+
 use Common::Value::Converter::{
 	Kind::ConverterKindEnum as Kind,
 	Transform::ConverterTransform as Transform,
 };
+
 use ::Generator::{
 	Codegen::Engine::Emit,
 	Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum},

@@ -43,6 +43,7 @@ const Unresolved_States:&[&str] = &["Missing", "Stub", "Unresolved"];
 /// One Placeholder row in Container units.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlaceholderRow {
+
 	/// Slot position the placeholder fills.
 	pub Slot:String,
 
@@ -71,8 +72,10 @@ pub struct PlaceholderRow {
 /// Enforces the Placeholder state laws over typed rows.
 pub fn Check_Placeholder_Rows(
 	Rows:&[PlaceholderRow],
+
 	Unresolved_Allowance:u64,
 ) -> Vec<String> {
+
 	let mut Errors:Vec<String> = Vec::new();
 
 	let mut Unresolved:u64 = 0;
@@ -85,9 +88,11 @@ pub fn Check_Placeholder_Rows(
 		if !PlaceholderState::Enum::ALL
 			.iter()
 			.any(|Each| Each.As_Str() == Row.State)
+
 		{
 			Errors.push(format!(
 				"container-placeholder: `{}` state `{}` is not a closed PlaceholderState",
+
 				Row.Slot, Row.State
 			));
 
@@ -97,6 +102,7 @@ pub fn Check_Placeholder_Rows(
 		if !Row.Link_Target.trim().is_empty() {
 			Errors.push(format!(
 				"container-placeholder: `{}` carries Link target `{}`; a Placeholder is not a Link",
+
 				Row.Slot, Row.Link_Target
 			));
 		}
@@ -104,9 +110,11 @@ pub fn Check_Placeholder_Rows(
 		if Row.Required
 			&& (Row.Expected.trim().is_empty()
 				|| Row.ExpectedContainer.trim().is_empty())
+
 		{
 			Errors.push(format!(
 				"container-placeholder: required `{}` must declare Expected and ExpectedContainer",
+
 				Row.Slot
 			));
 		}
@@ -114,6 +122,7 @@ pub fn Check_Placeholder_Rows(
 		if Row.State == "Resolved" && Row.Resolution.trim().is_empty() {
 			Errors.push(format!(
 				"container-placeholder: `{}` is Resolved without a Resolution entity",
+
 				Row.Slot
 			));
 		}
@@ -121,6 +130,7 @@ pub fn Check_Placeholder_Rows(
 		if Row.State == "FallbackOnly" && Row.Fallback.trim().is_empty() {
 			Errors.push(format!(
 				"container-placeholder: `{}` is FallbackOnly without a Fallback decision",
+
 				Row.Slot
 			));
 		}
@@ -142,6 +152,7 @@ pub fn Check_Placeholder_Rows(
 /// One realized Link row for the absence law (L7).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LinkTargetRow {
+
 	/// Source EntityID.
 	pub Source:String,
 
@@ -154,6 +165,7 @@ pub struct LinkTargetRow {
 
 /// Enforces the absence law (L7): links resolve to existing EntityIDs and never have a null target.
 pub fn Check_Absence_Rows(Rows:&[LinkTargetRow], Known:&[&str]) -> Vec<String> {
+
 	let mut Errors:Vec<String> = Vec::new();
 
 	for Row in Rows {
@@ -164,6 +176,7 @@ pub fn Check_Absence_Rows(Rows:&[LinkTargetRow], Known:&[&str]) -> Vec<String> {
 		if Row.Relation.trim().is_empty() {
 			Errors.push(format!(
 				"container-placeholder: Link from `{}` needs a non-empty Relation",
+
 				Row.Source
 			));
 		}
@@ -171,11 +184,13 @@ pub fn Check_Absence_Rows(Rows:&[LinkTargetRow], Known:&[&str]) -> Vec<String> {
 		if Row.Target.trim().is_empty() {
 			Errors.push(format!(
 				"container-placeholder: Link from `{}` has a null Target (absence law L7)",
+
 				Row.Source
 			));
 		} else if !Known.contains(&Row.Target.as_str()) {
 			Errors.push(format!(
 				"container-placeholder: Link from `{}` targets `{}` which is not an existing EntityID (absence law L7)",
+
 				Row.Source, Row.Target
 			));
 		}
@@ -183,14 +198,17 @@ pub fn Check_Absence_Rows(Rows:&[LinkTargetRow], Known:&[&str]) -> Vec<String> {
 
 	Errors
 }
+
 /// Runs the Placeholder state gates over the canonical Placeholder owner.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("container-placeholder");
 
 	let Filter = |Relative:&str| {
 		!Is_Test_Path(Relative)
+
 			&& (Relative.contains("Carrier")
 				|| Relative.contains("Container")
 				|| Relative.contains("Ontology")
@@ -258,6 +276,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !States_Closed {
 		Out.Error(
 			"closed-state",
+
 			"every closed PlaceholderState must round-trip its canonical label",
 		);
 	}
@@ -266,15 +285,25 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let _ = (
 		&Typed.Slot,
+
 		&Typed.Expected,
+
 		&Typed.ExpectedContainer,
+
 		&Typed.State,
+
 		&Typed.Resolution,
+
 		&Typed.Fallback,
+
 		&Typed.Required,
+
 		&Typed.Cardinality,
+
 		&Typed.Constraints,
+
 		&Typed.Origin,
+
 		&Typed.Provenance,
 	);
 
@@ -282,17 +311,21 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if Owners_Of(&Files, Symbol).is_empty() {
 			Out.Error(
 				"absence-law",
+
 				&format!("canonical Link owner symbol `{Symbol}` is missing"),
 			);
 		}
 	}
+
 	let Errors = Check_Placeholder_Rows(&Rows, 0);
 
 	if Errors.is_empty() {
 		Out.Pass(
 			"placeholder-state",
+
 			&format!(
 				"{} Placeholder Containers resolve to the canonical owner; closed states, Required/Expected, Resolution and Fallback laws hold",
+
 				Rows.len()
 			),
 		);
@@ -312,12 +345,19 @@ mod Test {
 	fn Row(Slot:&str, State:&'static str) -> PlaceholderRow {
 		PlaceholderRow {
 			Slot:Slot.to_string(),
+
 			State,
+
 			Required:true,
+
 			Expected:String::from("Expected"),
+
 			ExpectedContainer:String::from("Container"),
+
 			Resolution:String::from("Entity:1"),
+
 			Fallback:String::from("OwnedDecision"),
+
 			Link_Target:String::new(),
 		}
 	}
@@ -328,7 +368,9 @@ mod Test {
 
 		let Good = vec![LinkTargetRow {
 			Source:String::from("Entity:A"),
+
 			Target:String::from("Entity:B"),
+
 			Relation:String::from("Contains"),
 		}];
 
@@ -336,7 +378,9 @@ mod Test {
 
 		let Null = vec![LinkTargetRow {
 			Source:String::from("Entity:A"),
+
 			Target:String::new(),
+
 			Relation:String::from("Contains"),
 		}];
 
@@ -344,7 +388,9 @@ mod Test {
 
 		let Unresolved = vec![LinkTargetRow {
 			Source:String::from("Entity:A"),
+
 			Target:String::from("Entity:Missing"),
+
 			Relation:String::from("Contains"),
 		}];
 
@@ -352,17 +398,22 @@ mod Test {
 
 		let No_Source = vec![LinkTargetRow {
 			Source:String::new(),
+
 			Target:String::from("Entity:B"),
+
 			Relation:String::from("Contains"),
 		}];
 
 		assert!(!Check_Absence_Rows(&No_Source, &Known).is_empty());
 	}
+
 	#[test]
 	fn NegativeControlRejectsInvalidPlaceholderRows() {
 		let Good = vec![
 			Row("Body", "Resolved"),
+
 			Row("Member", "Planned"),
+
 			Row("Fallback", "FallbackOnly"),
 		];
 

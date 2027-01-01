@@ -12,8 +12,11 @@
 
 /// Whether `Name` is a plain Rust identifier (not a raw identifier).
 pub(crate) fn Fn(Name:&str) -> bool {
+
 	!Name.is_empty()
+
 		&& !Name.starts_with("r#")
+
 		&& syn::parse_str::<Ident>(Name).is_ok()
 }
 

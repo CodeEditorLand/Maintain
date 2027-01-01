@@ -37,6 +37,7 @@
 
 /// Report VS Code shape exhaustiveness and functionality-preservation faults.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("shape-exhaustiveness");
@@ -577,10 +578,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	match Store::Upstream::Contribution::Read(&Store_Path) {
 		Ok(Fact) => {
 			let Total = Fact.ConfigurationKeys.len()
+
 				+ Fact.Views.len()
+
 				+ Fact.ViewContainers.len()
+
 				+ Fact.ContextKeys.len()
+
 				+ Fact.APIProposals.len()
+
 				+ Fact.WorkbenchModules.len();
 
 			let Represented = Source_Count("Store::Upstream::Contribution");
@@ -591,11 +597,17 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 					&format!(
 						"VS Code contribution shapes ({Total} rows: ConfigurationKeys={}, Views={}, ViewContainers={}, ContextKeys={}, APIProposals={}, WorkbenchModules={}) have no SurfaceDescriptor rows; fold them into DeriveTransport::Transport::Project::SurfaceDescriptor (task-52/task-70)",
+
 						Fact.ConfigurationKeys.len(),
+
 						Fact.Views.len(),
+
 						Fact.ViewContainers.len(),
+
 						Fact.ContextKeys.len(),
+
 						Fact.APIProposals.len(),
+
 						Fact.WorkbenchModules.len(),
 					),
 				);
@@ -628,10 +640,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			for (Shape, Expected) in [
 				("ConfigurationKey", Fact.ConfigurationKeys.len()),
+
 				("View", Fact.Views.len()),
+
 				("ViewContainer", Fact.ViewContainers.len()),
+
 				("ContextKey", Extra_Context_Keys),
+
 				("APIProposal", Fact.APIProposals.len()),
+
 				("WorkbenchModule", Fact.WorkbenchModules.len()),
 			] {
 				let Actual = Shape_Count(Shape);
@@ -653,11 +670,17 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 					&format!(
 						"ConfigurationKey={} View={} ViewContainer={} ContextKey={} APIProposal={} WorkbenchModule={} rows match canonical Contribution counts",
+
 						Shape_Count("ConfigurationKey"),
+
 						Shape_Count("View"),
+
 						Shape_Count("ViewContainer"),
+
 						Shape_Count("ContextKey"),
+
 						Shape_Count("APIProposal"),
+
 						Shape_Count("WorkbenchModule"),
 					),
 				);
@@ -685,7 +708,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 					&format!(
 						"{} contribution context key(s) have no SurfaceDescriptor row (first: {})",
+
 						Missing_Keys.len(),
+
 						Missing_Keys.iter().take(5).cloned().collect::<Vec<_>>().join(", ")
 					),
 				);
@@ -707,6 +732,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 					(Row.Source == "Store::Upstream::FactSnapshot"
 						&& Row.Shape == "Version"
 						&& Row.Member == Version)
+
 						|| Row.Provenance.contains(&Version)
 				});
 
@@ -754,7 +780,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 						&format!(
 							"{} VS Code command registration rows have {Actual} SurfaceDescriptor Command rows (expected {} unique command ids); fold commands into DeriveTransport::Transport::Project::SurfaceDescriptor (task-70/task-52)",
+
 							Commands.len(),
+
 							Unique.len()
 						),
 					);
@@ -862,7 +890,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				}
 
 				Taxonomy_Valid = Mapped == Type_Rows.len()
+
 					&& Catalog.Len() == Type_Rows.len()
+
 					&& Common::Surface::Validate::Catalog(
 						&Catalog,
 
@@ -883,7 +913,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 						&format!(
 							"{} vscode.d.ts declared schema rows (kinds: {}) have no Common::Surface::TypeShape NodeKind::Type catalog facts or SurfaceDescriptor rows; fold the normalized TypeShape declarations into the taxonomy/SurfaceDescriptor (task-56/task-68/task-70)",
+
 							Type_Rows.len(),
+
 							Kinds.iter().cloned().collect::<Vec<_>>().join(", ")
 						),
 					);
@@ -893,8 +925,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 						&format!(
 							"{} vscode.d.ts declared schema rows across {} kind(s) represented ({})",
+
 							Type_Rows.len(),
+
 							Kinds.len(),
+
 							match Taxonomy_Valid {
 								true => "Common::Surface::TypeShape NodeKind::Type catalog",
 
@@ -931,6 +966,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 					&format!(
 						"vscode.d.ts inventory ({Total} declarations) represented ({} VSCodeDTSSurface descriptor rows, taxonomy catalog={Taxonomy_Valid})",
+
 						Source_Count("Store::Upstream::VSCodeDTSSurface")
 					),
 				);
@@ -960,7 +996,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				&format!(
 					"`{}` has implementation {} without an owned Disabled decision",
+
 					Row.ID,
+
 					Row.Implementation.As_Str()
 				),
 			);
@@ -1144,6 +1182,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 fn Declaration_Kind(
 	Raw:&str,
 ) -> Option<Common::Surface::TypeShape::DeclarationKind::Enum> {
+
 	use Common::Surface::TypeShape::DeclarationKind::Enum;
 
 	match Raw.trim().to_ascii_lowercase().as_str() {
@@ -1171,6 +1210,7 @@ fn Declaration_Kind(
 
 /// Canonical addresses that have no derived descriptor row.
 fn Missing_Addresses(Ids:&BBTreeSet<String>, Required:&[String]) -> Vec<String> {
+
 	Required
 		.iter()
 		.filter(|Address| !Ids.contains(Address.as_str()))
@@ -1180,6 +1220,7 @@ fn Missing_Addresses(Ids:&BBTreeSet<String>, Required:&[String]) -> Vec<String> 
 
 /// Split a source row id at its last `/` into shape and member.
 fn Split_ID(ID:&str) -> (String, String) {
+
 	match ID.rsplit_once('/') {
 		Some((Head, Tail)) => (Head.to_string(), Tail.to_string()),
 
@@ -1189,6 +1230,7 @@ fn Split_ID(ID:&str) -> (String, String) {
 
 /// Read one text column of a derived row, or the empty string.
 fn Cell_Text(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> String {
+
 	Row.Values
 		.iter()
 		.find(|Each| Each.Name == Name)

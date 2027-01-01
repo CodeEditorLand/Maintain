@@ -3,6 +3,7 @@
 /// The `project` hook: run `Rest Model` (re-emit the Element's projections
 /// from the store), then digest the pass over the profile.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+
 	Run_Rest(Context, &[Rest::CLI::Parser::Registry::Model])?;
 
 	let Label = format!("Rest {}", Rest::CLI::Parser::Registry::Model);
@@ -12,6 +13,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of::Fn(&format!(
 			"project|{}|{Label}",
+
 			Context.Profile
 		)),
 
@@ -33,4 +35,5 @@ use crate::Build::Driver::{
 		Outcome::ProcedureOutcomeRow as Outcome,
 	},
 };
+
 use self::Fn as Project;

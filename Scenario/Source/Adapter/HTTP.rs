@@ -23,6 +23,7 @@
 /// One completed HTTP GET.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Fetched {
+
 	/// HTTP status code.
 	pub Status:u16,
 
@@ -42,6 +43,7 @@ pub async fn Fetch_Async(
 
 	Timeout:Duration,
 ) -> Result<Fetched, String> {
+
 	let Client = reqwest::Client::builder()
 		.timeout(Timeout)
 		.build()
@@ -67,6 +69,7 @@ pub async fn Fetch_Async(
 
 /// Fetches one URL on a private current-thread runtime.
 pub fn Fetch(URL:&str, Timeout:Duration) -> Result<Fetched, String> {
+
 	let Runtime = Hosted::Execution::Runtime::Current_Thread()
 		.map_err(|Error| format!("HTTP runtime: {Error}"))?;
 
@@ -75,6 +78,7 @@ pub fn Fetch(URL:&str, Timeout:Duration) -> Result<Fetched, String> {
 
 /// Fetches and parses one JSON document, refusing a non-2xx response.
 pub fn Fetch_JSON(URL:&str, Timeout:Duration) -> Result<Value, String> {
+
 	let Response = Fetch(URL, Timeout)?;
 
 	if !Response.OK {
@@ -87,6 +91,7 @@ pub fn Fetch_JSON(URL:&str, Timeout:Duration) -> Result<Value, String> {
 
 /// Validates one Fetched row: Body is required.
 pub fn Validate_Fetched(Body:&Fetched) -> Result<(), String> {
+
 	if Body.Body.trim().is_empty() {
 		return Err(String::from("ScenarioFetched: Body is required"));
 	}
@@ -97,15 +102,21 @@ pub fn Validate_Fetched(Body:&Fetched) -> Result<(), String> {
 // Canonical ScenarioFetched Container kind (`Body = Fetched`).
 Carrier::Define_Container_Kind!(
 	FetchedKind,
+
 	"ScenarioFetched",
+
 	Fetched,
+
 	Columns = ["Status", "OK", "Body", "JSON"],
+
 	Validate = Validate_Fetched
 );
+
 /// Canonical Container row for one Fetched.
 pub type FetchedContainer = Carrier::Row<FetchedKind>;
 
 impl Fetched {
+
 	/// Wraps this Fetched row as one canonical Container row.
 	pub fn As_Container(&self) -> FetchedContainer {
 		FetchedContainer::From_Body(format!("ScenarioFetched:{}", self.Body), self.clone())

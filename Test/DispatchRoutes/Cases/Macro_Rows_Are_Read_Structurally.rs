@@ -4,6 +4,7 @@
 /// stream even though the file has no `syn::ExprMatch` for its arms.
 #[test]
 fn Macro_Rows_Are_Read_Structurally() {
+
 	let File = syn::parse_file(
 		r#"
 		fn Route() {
@@ -40,6 +41,7 @@ fn Macro_Rows_Are_Read_Structurally() {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use syn::visit::Visit;
 
 use crate::Support::{

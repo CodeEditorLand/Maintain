@@ -64,24 +64,34 @@
 // Canonical FactsOptions Container kind (`Body = Options`).
 Carrier::Define_Container_Kind!(
 	OptionsKind,
+
 	"FactsOptions",
+
 	Options,
+
 	Columns = [
 		"Capacity",
+
 		"Completion_Capacity",
+
 		"Max_In_Flight",
+
 		"Timeout",
+
 		"Ledger"
 	]
 );
+
 /// Canonical Container row for one Options.
 pub type OptionsContainer = Carrier::Row<OptionsKind>;
 
 impl Options {
+
 	/// Wraps this Options row as one canonical Container row.
 	pub fn As_Container(&self) -> OptionsContainer {
 		OptionsContainer::From_Body(
 			format!("FactsOptions:{}", self.Capacity),
+
 			self.clone(),
 		)
 	}
@@ -90,28 +100,42 @@ impl Options {
 // Canonical FactsCounters Container kind (`Body = Counters`).
 Carrier::Define_Container_Kind!(
 	CountersKind,
+
 	"FactsCounters",
+
 	Counters,
+
 	Columns = [
 		"Submitted",
+
 		"Coalesced",
+
 		"Completed",
+
 		"Failed",
+
 		"Cancelled",
+
 		"Timed_Out",
+
 		"Rejected",
+
 		"Stale",
+
 		"Invalidated"
 	]
 );
+
 /// Canonical Container row for one Counters.
 pub type CountersContainer = Carrier::Row<CountersKind>;
 
 impl Counters {
+
 	/// Wraps this Counters row as one canonical Container row.
 	pub fn As_Container(&self) -> CountersContainer {
 		CountersContainer::From_Body(
 			format!("FactsCounters:{}", self.Submitted),
+
 			self.clone(),
 		)
 	}
@@ -119,6 +143,7 @@ impl Counters {
 
 /// Validates one Record row: Snapshot is required.
 pub fn Validate_Record(Body: &Record) -> Result<(), String> {
+
 	if Body.Snapshot.trim().is_empty() {
 		return Err(String::from("FactsRecord: Snapshot is required"));
 	}
@@ -129,28 +154,42 @@ pub fn Validate_Record(Body: &Record) -> Result<(), String> {
 // Canonical FactsRecord Container kind (`Body = Record`).
 Carrier::Define_Container_Kind!(
 	RecordKind,
+
 	"FactsRecord",
+
 	Record,
+
 	Columns = [
 		"Op",
+
 		"Root",
+
 		"Snapshot",
+
 		"Policy",
+
 		"Generation",
+
 		"Kind",
+
 		"Regenerated",
+
 		"Message"
 	],
+
 	Validate = Validate_Record
 );
+
 /// Canonical Container row for one Record.
 pub type RecordContainer = Carrier::Row<RecordKind>;
 
 impl Record {
+
 	/// Wraps this Record row as one canonical Container row.
 	pub fn As_Container(&self) -> RecordContainer {
 		RecordContainer::From_Body(
 			format!("FactsRecord:{}", self.Snapshot),
+
 			self.clone(),
 		)
 	}
@@ -159,27 +198,40 @@ impl Record {
 // Canonical FactsSnapshot Container kind (`Body = Snapshot`).
 Carrier::Define_Container_Kind!(
 	SnapshotKind,
+
 	"FactsSnapshot",
+
 	Snapshot,
+
 	Columns = [
 		"Generation",
+
 		"In_Flight",
+
 		"Closed",
+
 		"Max_In_Flight",
+
 		"Counters",
+
 		"Ledger",
+
 		"Ledger_Dropped",
+
 		"Runtime"
 	]
 );
+
 /// Canonical Container row for one Snapshot.
 pub type SnapshotContainer = Carrier::Row<SnapshotKind>;
 
 impl Snapshot {
+
 	/// Wraps this Snapshot row as one canonical Container row.
 	pub fn As_Container(&self) -> SnapshotContainer {
 		SnapshotContainer::From_Body(
 			format!("FactsSnapshot:{}", self.Generation),
+
 			self.clone(),
 		)
 	}
@@ -188,14 +240,19 @@ impl Snapshot {
 // Canonical FactsHandle Container kind (`Body = Handle`).
 Carrier::Define_Container_Kind!(
 	HandleKind,
+
 	"FactsHandle",
+
 	Handle,
+
 	Columns = ["Inner"]
 );
+
 /// Canonical Container row for one Handle.
 pub type HandleContainer = Carrier::Row<HandleKind>;
 
 impl Handle {
+
 	/// Wraps this Handle row as one canonical Container row.
 	pub fn As_Container(&self) -> HandleContainer {
 		HandleContainer::From_Body(String::from("FactsHandle"), self.clone())
@@ -213,6 +270,7 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Reactor::{
 	Actor::{
 		Outbox,
@@ -230,6 +288,7 @@ use ::Reactor::{
 	SubmitError,
 	spawn_operations,
 };
+
 use tokio::sync::oneshot;
 
 /// The reply type of one facts operation (the existing `Ensure::Outcome`).
@@ -238,6 +297,7 @@ pub type Report = crate::Ensure::Outcome;
 /// Effective facts policy captured on the caller's thread.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Policy {
+
 	/// Verify; regenerate stale facts through `Rest Fact` under the facts lock.
 	Auto,
 
@@ -249,6 +309,7 @@ pub enum Policy {
 }
 
 impl Policy {
+
 	/// The caller's effective policy: `Facts::Read_Only` forces `Check`,
 	/// otherwise `LAND_FACTS_MODE` (`auto` default, `check`, `off`).
 	pub fn Current() -> Self {
@@ -265,6 +326,7 @@ impl Policy {
 /// Bounds and deadline of one facts proactor.
 #[derive(Clone, Debug)]
 pub struct Options {
+
 	/// Bounded command mailbox of the session actor (clamped `1..=4096`).
 	pub Capacity: usize,
 
@@ -284,6 +346,7 @@ pub struct Options {
 }
 
 impl Default for Options {
+
 	fn default() -> Self {
 		Options {
 			Capacity: 64,
@@ -300,6 +363,7 @@ impl Default for Options {
 }
 
 impl Options {
+
 	/// Clamp every bound into its documented range.
 	fn Normalized(mut self) -> Self {
 		self.Capacity = self.Capacity.clamp(1, 4096);
@@ -317,6 +381,7 @@ impl Options {
 /// Lifecycle counters of one session, read into an immutable `Snapshot`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Counters {
+
 	/// Operations admitted to `Operations` (one per distinct flight key).
 	pub Submitted: u64,
 
@@ -351,6 +416,7 @@ pub struct Counters {
 /// Closed outcome vocabulary of one ledger record.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Record_Kind {
+
 	/// The operation returned `Ok(Ensure::Outcome)`.
 	Completed,
 
@@ -373,6 +439,7 @@ pub enum Record_Kind {
 /// One bounded outcome-ledger row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
+
 	pub Op: RequestKey,
 
 	pub Root: PathBuf,
@@ -396,6 +463,7 @@ pub struct Record {
 /// Typed transition event emitted through the actor outbox.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
+
 	Started {
 		Op: RequestKey,
 
@@ -450,6 +518,7 @@ pub enum Event {
 /// Immutable point-in-time view published through `Latest`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Snapshot {
+
 	pub Generation: u64,
 
 	pub In_Flight: usize,
@@ -473,6 +542,7 @@ pub struct Snapshot {
 
 /// Typed commands accepted by the session actor.
 pub enum Command {
+
 	Ensure {
 		Root: PathBuf,
 
@@ -506,6 +576,7 @@ pub enum Command {
 
 /// One in-flight operation plus every caller coalesced onto it.
 struct Flight {
+
 	Op: RequestKey,
 
 	Generation: u64,
@@ -526,6 +597,7 @@ type Actor_Slot = Arc<Mutex<Option<ReactorHandle<Command>>>>;
 fn Slot_Lock(
 	Slot: &Mutex<Option<ReactorHandle<Command>>>,
 ) -> std::sync::MutexGuard<'_, Option<ReactorHandle<Command>>> {
+
 	Slot.lock().unwrap_or_else(|Each| Each.into_inner())
 }
 
@@ -534,6 +606,7 @@ fn Slot_Lock(
 struct Cancel_Guard(Arc<AtomicBool>);
 
 impl Drop for Cancel_Guard {
+
 	fn drop(&mut self) { self.0.store(true, Ordering::Relaxed); }
 }
 
@@ -541,6 +614,7 @@ impl Drop for Cancel_Guard {
 struct Forward;
 
 impl ProactorTrait for Forward {
+
 	type Completion = Completion<Report, String>;
 
 	type Event = Completion<Report, String>;
@@ -571,6 +645,7 @@ fn Run_Work(
 
 	Cancel: &AtomicBool,
 ) -> Result<Report, String> {
+
 	match Policy {
 		Policy::Auto => crate::Ensure::Auto_Cancellable(Root, "auto", Cancel),
 
@@ -582,6 +657,7 @@ fn Run_Work(
 
 /// The single owner of facts session state.
 struct Session {
+
 	Options: Options,
 
 	Operations: Option<Operations<Report, String>>,
@@ -604,6 +680,7 @@ struct Session {
 }
 
 impl Session {
+
 	/// Publish a fresh immutable view after every state transition.
 	fn Publish(&self) {
 		let Snapshot = Snapshot {
@@ -686,6 +763,7 @@ impl Session {
 			},
 
 			Operation_Outcome::Failed(Message)
+
 			| Operation_Outcome::Degraded(Message) => {
 				(Record_Kind::Failed, false, Err(Message))
 			},
@@ -693,7 +771,9 @@ impl Session {
 			Operation_Outcome::Cancelled => {
 				(
 					Record_Kind::Cancelled,
+
 					false,
+
 					Err(String::from("facts request was cancelled")),
 				)
 			},
@@ -701,9 +781,12 @@ impl Session {
 			Operation_Outcome::TimedOut => {
 				(
 					Record_Kind::Timed_Out,
+
 					false,
+
 					Err(format!(
 						"facts request exceeded the {:?} deadline",
+
 						self.Options.Timeout
 					)),
 				)
@@ -805,6 +888,7 @@ impl Session {
 
 			let Task = Hosted::Execution::Spawn::Blocking(
 				Hosted::Execution::Lane::ExecutionLane::Background,
+
 				move || Run_Work(&Task_Root, Policy, &Worker_Cancel),
 			)
 			.await;
@@ -858,6 +942,7 @@ impl Session {
 
 		self.In_Flight.insert(
 			Key,
+
 			Flight {
 				Op,
 				Generation: self.Generation,
@@ -913,6 +998,7 @@ impl Session {
 			if let Some(Operations) = self.Operations.clone() {
 				let _ = Hosted::Execution::Spawn::Owned(
 					Hosted::Execution::Lane::ExecutionLane::Background,
+
 					async move {
 						let _ = Operations.cancel(Flight.Op).await;
 					},
@@ -925,6 +1011,7 @@ impl Session {
 }
 
 impl ReactorTrait for Session {
+
 	type Command = Command;
 
 	type Event = Event;
@@ -956,7 +1043,9 @@ impl ReactorTrait for Session {
 
 				let Superseded = self.Supersede(
 					"superseded by invalidation",
+
 					Record_Kind::Invalidated,
+
 					out,
 				);
 
@@ -982,6 +1071,7 @@ impl ReactorTrait for Session {
 				if Hosted::Execution::Runtime::Available() {
 					let _ = Hosted::Execution::Spawn::Owned(
 						Hosted::Execution::Lane::ExecutionLane::Background,
+
 						async move {
 							let _ = Reply.send(Operations.cancel(Op).await);
 						},
@@ -1001,6 +1091,7 @@ impl ReactorTrait for Session {
 				if Hosted::Execution::Runtime::Available() {
 					let _ = Hosted::Execution::Spawn::Owned(
 						Hosted::Execution::Lane::ExecutionLane::Background,
+
 						async move {
 							let _ = Reply.send(Operations.cancel_all().await);
 						},
@@ -1021,7 +1112,9 @@ impl ReactorTrait for Session {
 
 				let Cancelled = self.Supersede(
 					"facts proactor is shutting down",
+
 					Record_Kind::Invalidated,
+
 					out,
 				);
 
@@ -1050,16 +1143,19 @@ impl ReactorTrait for Session {
 /// Cheap cloneable handle to one running facts session.
 #[derive(Clone)]
 pub struct Handle {
+
 	Inner: Arc<Handle_Inner>,
 }
 
 struct Handle_Inner {
+
 	Actor: ReactorHandle<Command>,
 
 	View: Latest<Arc<Snapshot>>,
 }
 
 impl Drop for Handle_Inner {
+
 	fn drop(&mut self) {
 		if self.Actor.is_closed() {
 			return;
@@ -1070,6 +1166,7 @@ impl Drop for Handle_Inner {
 		if Hosted::Execution::Runtime::Available() {
 			let _ = Hosted::Execution::Spawn::Owned(
 				Hosted::Execution::Lane::ExecutionLane::Background,
+
 				async move {
 					let _ = Actor.send(Command::Shutdown).await;
 				},
@@ -1081,6 +1178,7 @@ impl Drop for Handle_Inner {
 }
 
 impl Handle {
+
 	/// The newest published session snapshot (lock-free, never awaits).
 	pub fn Snapshot(&self) -> Snapshot { (**self.Inner.View.borrow()).clone() }
 
@@ -1212,6 +1310,7 @@ pub fn Start(
 
 	Sink: impl FnMut(Event) + Send + 'static,
 ) -> Handle {
+
 	let Options = Options.Normalized();
 
 	let View: Latest<Arc<Snapshot>> = Latest::new(Arc::new(Snapshot {
@@ -1232,8 +1331,11 @@ pub fn Start(
 	let (Operations, Forward_Task) =
 		spawn_operations::<Report, String, Forward, _>(
 			Forward,
+
 			Options.Completion_Capacity,
+
 			Options.Max_In_Flight,
+
 			move |Completion| {
 				let Some(Actor) = Slot_Lock(&Slot_For_Sink).clone() else {
 					return;
@@ -1252,6 +1354,7 @@ pub fn Start(
 						// exactly once.
 						let _ = Hosted::Execution::Spawn::Owned(
 							Hosted::Execution::Lane::ExecutionLane::Background,
+
 							async move {
 								let _ = Retry.send(Pending).await;
 							},
@@ -1277,7 +1380,9 @@ pub fn Start(
 			Counters: Counters::default(),
 			Closed: false,
 		},
+
 		Options.Capacity,
+
 		Sink,
 	);
 
@@ -1293,6 +1398,7 @@ pub const Gate_Env: &str = "LAND_REACTOR_FACTS";
 /// truthy: `1`, `true`, `on`, `yes` or `enabled`). Off by default, so
 /// `Facts::Ensure::Auto` stays the default path.
 pub fn Requested() -> bool {
+
 	Hosted::Environment::Read::String(Gate_Env)
 		.is_some_and(|Value| Hosted::Text::Truthy::Fn(&Value))
 }
@@ -1305,6 +1411,7 @@ pub fn Requested() -> bool {
 /// blocking runtime cannot be started from inside one) or when the runtime
 /// cannot be built.
 pub fn Ensure_Sync(Root: &Path) -> Result<Report, String> {
+
 	if Hosted::Execution::Runtime::Available() {
 		return crate::Ensure::Auto(Root);
 	}
@@ -1339,6 +1446,7 @@ mod Tests {
 				Timeout: Duration::from_secs(30),
 				Ledger: 8,
 			},
+
 			|_| {},
 		);
 

@@ -42,6 +42,7 @@
 /// Returns `Enum::Refused` when the environment cannot be resolved and
 /// `Enum::Manifest` when rendering or writing fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Emit::Struct::EngineEmit> {
+
 	let Values = super::super::Environment::Fn::Fn(LandRoot)?;
 
 	let At = LandRoot
@@ -84,18 +85,24 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Emit::Struct::EngineEm
 
 	Object.insert(
 		"applicationName".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductApplicationName",
+
 			"fiddee"
 		)),
 	);
 
 	Object.insert(
 		"dataFolderName".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductDataFolderName",
+
 			".fiddee"
 		)),
 	);
@@ -106,59 +113,78 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Emit::Struct::EngineEm
 	// names cannot drift into two authorities.
 	Object.insert(
 		"sharedDataFolderName".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductSharedDataFolderName",
+
 			super::Pick::Fn(&Values, "ProductDataFolderName", ".fiddee")
 		)),
 	);
 
 	Object.insert(
 		"urlProtocol".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductURLProtocol",
+
 			"fiddee"
 		)),
 	);
 
 	Object.insert(
 		"serverApplicationName".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductServerApplicationName",
+
 			"fiddee-server"
 		)),
 	);
 
 	Object.insert(
 		"embedderIdentifier".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductEmbedderIdentifier",
+
 			"fiddee-desktop"
 		)),
 	);
 
 	Object.insert(
 		"version".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductVersion",
+
 			"1.118.0"
 		)),
 	);
 
 	Object.insert(
 		"commit".into(),
+
 		serde_json::json!(super::Pick::Fn(&Values, "ProductCommit", "dev")),
 	);
 
 	Object.insert(
 		"quality".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductQuality",
+
 			"development"
 		)),
 	);
@@ -185,17 +211,25 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Emit::Struct::EngineEm
 
 	let Emitted = Emit::Skip::Fn(
 		LandRoot,
+
 		&At,
+
 		super::Constants::Producer::Const,
+
 		"Codegen::Product::Merge::Render/1",
+
 		&Material,
+
 		DryRun,
+
 		|| Ok(super::Render::Fn(&Data)?.into_bytes()),
 	)?;
 
 	println!(
 		"product\t{}\t{}",
+
 		At.display(),
+
 		match Emitted.Changed {
 			true => "changed",
 			false => "unchanged",

@@ -23,10 +23,12 @@ pub fn From_Plan(
 
 	Check_Workbench:bool,
 ) -> ErrorResultType<()> {
+
 	let Entry = &Context.Entry;
 
 	println!(
 		"\nValidating Profile:: {}",
+
 		Context.Plan.Profile.as_str().green()
 	);
 
@@ -58,9 +60,12 @@ pub fn From_Plan(
 										Issues.push(format!(
 											concat!(
 												"Workbench '{}' not ",
+
 												"defined in workbench ",
+
 												"configuration"
 											),
+
 											Workbench
 										));
 									},
@@ -107,6 +112,7 @@ pub fn From_Plan(
 				false => {
 					println!(
 						"\n{} Warnings:",
+
 						Warnings.len().to_string().yellow()
 					);
 
@@ -136,6 +142,7 @@ pub fn From_Plan(
 }
 
 use colored::Colorize;
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::Configuration;

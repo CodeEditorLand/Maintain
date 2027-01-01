@@ -2,6 +2,7 @@
 
 /// What one substitution hook is handed.
 pub struct ContractContextRowType {
+
 	/// The service row key (`ID@Module`).
 	pub Service:String,
 
@@ -47,4 +48,5 @@ use crate::Build::Driver::{
 		},
 	},
 };
+
 use self::ContractContextRowType as Context;

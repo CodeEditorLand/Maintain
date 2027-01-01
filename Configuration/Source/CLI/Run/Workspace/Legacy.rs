@@ -12,6 +12,7 @@
 
 /// Run the environment-driven legacy build path.
 pub fn Fn(Command:Vec<String>) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let (Program, Args) = match Command.split_first() {
@@ -36,6 +37,7 @@ pub fn Fn(Command:Vec<String>) -> ErrorResultType<()> {
 		Code => {
 			Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"legacy: {} exited {}",
+
 				Program, Code
 			)))
 		},
@@ -43,4 +45,5 @@ pub fn Fn(Command:Vec<String>) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

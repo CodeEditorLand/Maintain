@@ -18,6 +18,7 @@
 /// One use of an event variant.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectCall {
+
 	/// The variant the call site names.
 	pub Variant:String,
 
@@ -28,6 +29,7 @@ pub struct ProjectCall {
 
 /// Validates one ProjectCall row: Variant is required.
 pub fn Validate_ProjectCall(Body:&ProjectCall) -> Result<(), String> {
+
 	if Body.Variant.trim().is_empty() {
 		return Err(String::from("DeriveChannelProjectCall: Variant is required"));
 	}
@@ -38,15 +40,21 @@ pub fn Validate_ProjectCall(Body:&ProjectCall) -> Result<(), String> {
 // Canonical DeriveChannelProjectCall Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectCallKind,
+
 	"DeriveChannelProjectCall",
+
 	ProjectCall,
+
 	Columns = ["Variant", "Function"],
+
 	Validate = Validate_ProjectCall
 );
+
 /// Canonical Container row for one ProjectCall.
 pub type ProjectCallContainer = Carrier::Row<ProjectCallKind>;
 
 impl ProjectCall {
+
 	/// Wraps this ProjectCall row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectCallContainer {
 		ProjectCallContainer::From_Body(format!("DeriveChannelProjectCall:{}", self.Variant), self.clone())

@@ -46,9 +46,12 @@ pub mod Source;
 /// Returns `Enum::Manifest` when a manifest cannot be read, parsed, or edited.
 pub fn Fn(
 	LandRoot: &Path,
+
 	Target: &str,
+
 	Apply: bool,
 ) -> ErrorResultType<Vec<ReleaseMember>> {
+
 	let Root = LandRoot.join(crate::Bump::Config::Manifest::Const);
 
 	let Before = crate::Bump::Source::Read::Fn(&Root)?;
@@ -65,8 +68,10 @@ pub fn Fn(
 	let Pending: Vec<(PathBuf, String, DocumentMut, ReleaseMember)> =
 		Pool::Ordered::Fn::Fn(
 			&Listed,
+
 			|Each: &String| -> ErrorResultType<
 				Option<(PathBuf, String, DocumentMut, ReleaseMember)>,
+
 			> {
 				let At = LandRoot
 					.join(Each)
@@ -78,20 +83,27 @@ pub fn Fn(
 
 				let Current = M!(Take_Some_Or(
 					crate::Bump::Edit::Stamped::Fn(&mut Next, Target),
+
 					Current,
+
 					return Ok(None)
 				));
 
 				let Title = M!(Take_Some_Or(
 					crate::Bump::Edit::Named::Fn(&Next),
+
 					Title,
+
 					Each.clone()
 				));
 
 				Ok(Some((
 					At.clone(),
+
 					Text,
+
 					Next,
+
 					ReleaseMember { Name: Title, Path: At, Version: Current },
 				)))
 			},
@@ -120,7 +132,9 @@ pub fn Fn(
 use std::path::{Path, PathBuf};
 
 use toml_edit::DocumentMut;
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Pool;
 
 use crate::Member::ReleaseMember;

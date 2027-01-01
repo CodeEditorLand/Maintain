@@ -3,6 +3,7 @@
 /// The computed provenance manifest (`Land.Provenance/1`).
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ModelManifest {
+
 	/// Manifest schema tag.
 	pub Schema:String,
 

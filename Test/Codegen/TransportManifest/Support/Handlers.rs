@@ -2,6 +2,7 @@
 
 /// The derived HandlerRegistry rows.
 pub(crate) fn Fn() -> Vec<Extract::Record::Handler::RecordHandlerRow> {
+
 	Extract::Entry::Handlers::Fn(&crate::Support::Root::Fn())
 		.expect("handler rows")
 }

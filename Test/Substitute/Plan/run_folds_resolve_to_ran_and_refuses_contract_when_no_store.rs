@@ -4,6 +4,7 @@
 /// store and leaves later steps `Pending`.
 #[test]
 fn Run_Folds_Resolve_To_Ran_And_Refuses_Contract_When_No_Store() {
+
 	let Plan = crate::Support::Planned::Fn();
 
 	let (Steps, Outcome) =
@@ -13,6 +14,7 @@ fn Run_Folds_Resolve_To_Ran_And_Refuses_Contract_When_No_Store() {
 
 	assert!(
 		Cause.contains("contract refused"),
+
 		"the refusal names the contract cause, got: {Cause}"
 	);
 
@@ -33,6 +35,7 @@ fn Run_Folds_Resolve_To_Ran_And_Refuses_Contract_When_No_Store() {
 			.find(|Each| Each.ID == "Procedure/Substitute/contract")
 			.expect("the contract step survives")
 			.Outcome,
+
 		"Refused"
 	);
 

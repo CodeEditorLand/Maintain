@@ -18,6 +18,7 @@
 
 /// Parse `State<'_, T>` / `State<T>` parameters and `.state::<T>()` calls.
 pub fn Fn(Text: &str) -> Vec<String> {
+
 	let Ok(File) = syn::parse_file(Text) else {
 		return Vec::new();
 	};
@@ -40,6 +41,7 @@ pub fn Fn(Text: &str) -> Vec<String> {
 }
 
 struct Collector<'a> {
+
 	Source: crate::RustSource::ServiceGraphRustSource<'a>,
 
 	Types: Vec<String>,
@@ -48,6 +50,7 @@ struct Collector<'a> {
 }
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for Collector<'a> {
+
 	fn visit_type_path(&mut self, Node: &'ast syn::TypePath) {
 		if let Some(Last) = Node.path.segments.last() {
 			if Last.ident == "State" {
@@ -83,6 +86,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Collector<'a> {
 }
 
 fn ExtractStateInner(Raw: &str) -> Option<String> {
+
 	let Open = Raw.find('<')?;
 
 	let Close = Raw.rfind('>')?;

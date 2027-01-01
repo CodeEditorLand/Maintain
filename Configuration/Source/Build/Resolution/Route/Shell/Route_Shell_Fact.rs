@@ -5,7 +5,9 @@
 /// Maintain binary runs at the Land root or `Element/Maintain`).
 const FACT_PATHS:[&str; 3] = [
 	"../Target/Knowledge.redb",
+
 	"Target/Knowledge.redb",
+
 	"../../Target/Knowledge.redb",
 ];
 
@@ -17,6 +19,7 @@ const FACT_PATHS:[&str; 3] = [
 /// a single warning is printed. No JSON fact file is read. The one `OnceLock`
 /// cache lives here; `Shells` and `Shell_Routes` derive from this owner.
 pub(crate) fn Fn() -> &'static [Common::RouteShell::Row::Row] {
+
 	static FACT:OnceLock<Vec<Common::RouteShell::Row::Row>> = OnceLock::new();
 
 	FACT.get_or_init(|| {

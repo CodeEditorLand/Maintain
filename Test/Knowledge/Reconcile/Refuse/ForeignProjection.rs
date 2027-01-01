@@ -3,6 +3,7 @@
 /// A receipt from another projection never satisfies this Plan.
 #[test]
 fn ForeignProjection() {
+
 	let Each = crate::Support::Root::Fn("foreign");
 
 	crate::Support::Plan::Fn(&Each, &["A"]);
@@ -15,7 +16,9 @@ fn ForeignProjection() {
 
 	assert_eq!(
 		Report.Missing,
+
 		vec!["A".to_string()],
+
 		"a foreign receipt leaves the operation unsatisfied"
 	);
 

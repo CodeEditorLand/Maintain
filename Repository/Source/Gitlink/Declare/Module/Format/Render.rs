@@ -2,6 +2,7 @@
 
 /// Render a document in the canonical shape, comments included.
 pub fn Fn(Document:&super::super::Model::Document::ModelDocument) -> String {
+
 	let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 	for Comment in &Document.Prelude {

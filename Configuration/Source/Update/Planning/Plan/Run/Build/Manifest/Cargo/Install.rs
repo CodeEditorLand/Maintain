@@ -12,6 +12,7 @@ pub(crate) fn Fn(
 
 	mut Out:PlanningPlanRow,
 ) -> PlanningPlanRow {
+
 	let Frozen = Resolved.Mode == Mode::PolicyModeEnum::Outdated;
 
 	if Ecosystem::Keep::Fn(Kind::ManifestKindEnum::NPM, Ecosystem) {
@@ -33,11 +34,14 @@ pub(crate) fn Fn(
 	}
 
 	if Ecosystem::Keep::Fn(Kind::ManifestKindEnum::Cargo, Ecosystem)
+
 		&& !crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
 			Targets,
+
 			Kind::ManifestKindEnum::Cargo,
 		)
 		.is_empty()
+
 	{
 		let Args = match Frozen {
 			true => vec!["fetch".to_string(), "--locked".to_string()],

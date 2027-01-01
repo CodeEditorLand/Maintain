@@ -11,6 +11,7 @@
 //!   contract.
 
 impl RecordClient {
+
 	/// The path a content-addressed record lives at.
 	///
 	/// # Errors
@@ -30,6 +31,7 @@ impl RecordClient {
 			&& Identity
 				.bytes()
 				.all(|Byte| matches!(Byte, b'0'..=b'9' | b'a'..=b'f'))
+
 		{
 			true => {},
 
@@ -51,4 +53,5 @@ impl RecordClient {
 use std::path::PathBuf;
 
 use crate::Contract::Result::ContractResultType as Result;
+
 use super::RecordClient;

@@ -11,6 +11,7 @@
 
 /// Whether one lowered expression reads the receiver.
 pub fn Fn(Value:&Expression) -> bool {
+
 	match Value {
 		crate::Editor::Project::Expression::Expression::ExpressionExpression::This => true,
 
@@ -25,18 +26,21 @@ pub fn Fn(Value:&Expression) -> bool {
 			Right,
 			..
 		}
+
 		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Compare {
 			Left,
 
 			Right,
 			..
 		}
+
 		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Logic {
 			Left,
 
 			Right,
 			..
 		}
+
 		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Concat {
 			Left,
 
@@ -50,12 +54,15 @@ pub fn Fn(Value:&Expression) -> bool {
 		crate::Editor::Project::Expression::Expression::ExpressionExpression::Local {
 			..
 		}
+
 		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Boolean {
 			..
 		}
+
 		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Number {
 			..
 		}
+
 		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Null
 		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Text {
 			..
@@ -66,9 +73,11 @@ pub fn Fn(Value:&Expression) -> bool {
 		} => Fn(Value),
 
 		crate::Editor::Project::Expression::Expression::ExpressionExpression::Not { Value }
+
 		| crate::Editor::Project::Expression::Expression::ExpressionExpression::IsNone {
 			Value,
 		}
+
 		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Some {
 			Value,
 		} => Fn(Value),
@@ -99,14 +108,17 @@ pub fn Fn(Value:&Expression) -> bool {
 			Argument,
 			..
 		}
+
 		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Method {
 			Argument,
 			..
 		}
+
 		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Intrinsic {
 			Argument,
 			..
 		}
+
 		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Construct {
 			Argument,
 			..

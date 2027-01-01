@@ -31,9 +31,11 @@ use super::{
 use ::ContributionGraph::Model::Graph;
 
 fn Invariants(Graph:&Graph) -> Result<(), String> {
+
 	if Graph.Schema != "Land.ContributionGraph/1" {
 		return Err(format!(
 			"contribution graph schema `{}` is not Land.ContributionGraph/1",
+
 			Graph.Schema
 		));
 	}
@@ -43,6 +45,7 @@ fn Invariants(Graph:&Graph) -> Result<(), String> {
 	if Expected != Graph.Digest {
 		return Err(format!(
 			"contribution graph digest mismatch: recorded {} != computed {Expected}",
+
 			Graph.Digest
 		));
 	}
@@ -51,44 +54,73 @@ fn Invariants(Graph:&Graph) -> Result<(), String> {
 
 	for (Name, Actual, Expected) in [
 		("Commands", Counts.Commands, Graph.Commands.len()),
+
 		("Menus", Counts.Menus, Graph.Menus.len()),
+
 		("Keybindings", Counts.Keybindings, Graph.Keybindings.len()),
+
 		(
 			"ExtensionPoints",
+
 			Counts.ExtensionPoints,
+
 			Graph.ExtensionPoints.len(),
 		),
+
 		("Configurations", Counts.Configurations, Graph.Configurations.len()),
+
 		("Views", Counts.Views, Graph.Views.len()),
+
 		("ViewContainers", Counts.ViewContainers, Graph.ViewContainers.len()),
+
 		("ContextKeys", Counts.ContextKeys, Graph.ContextKeys.len()),
+
 		("APIProposals", Counts.APIProposals, Graph.APIProposals.len()),
+
 		(
 			"ActivationEvents",
+
 			Counts.ActivationEvents,
+
 			Graph.ActivationEvents.len(),
 		),
+
 		(
 			"ExtensionDependencies",
+
 			Counts.ExtensionDependencies,
+
 			Graph.ExtensionDependencies.len(),
 		),
+
 		("Languages", Counts.Languages, Graph.Languages.len()),
+
 		("Grammars", Counts.Grammars, Graph.Grammars.len()),
+
 		("Themes", Counts.Themes, Graph.Themes.len()),
+
 		("Extensions", Counts.Extensions, Graph.Extensions.len()),
+
 		(
 			"WorkbenchModules",
+
 			Counts.WorkbenchModules,
+
 			Graph.WorkbenchModules.len(),
 		),
+
 		("Edges", Counts.Edges, Graph.Edges.len()),
+
 		("Orphans", Counts.Orphans, Graph.Orphans.len()),
+
 		(
 			"PruneCandidates",
+
 			Counts.PruneCandidates,
+
 			Graph.PruneCandidates.len(),
 		),
+
 		("Profiles", Counts.Profiles, Graph.Liveness.len()),
 	] {
 		if Actual != Expected {
@@ -110,6 +142,7 @@ fn Invariants(Graph:&Graph) -> Result<(), String> {
 		if Row.Confidence != "High" && Row.Confidence != "Review" {
 			return Err(format!(
 				"contribution prune candidate {} has unknown confidence `{}`",
+
 				Row.ID, Row.Confidence
 			));
 		}
@@ -127,6 +160,7 @@ fn Invariants(Graph:&Graph) -> Result<(), String> {
 
 /// Check that the committed contribution graph artifacts are fresh and valid.
 pub fn Check(Root:&Path) -> Result<(), String> {
+
 	let Outcome = super::Derive::Derive(Root).map_err(|Why| Why.to_string())?;
 
 	Invariants(&Outcome.Value)?;
@@ -134,7 +168,9 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 	if super::Generated::Table::DIGEST != Outcome.Value.Digest {
 		return Err(format!(
 			"compiled contribution table digest {} != fresh {}; regenerate ContributionGraph.rs",
+
 			super::Generated::Table::DIGEST,
+
 			Outcome.Value.Digest
 		));
 	}
@@ -152,8 +188,11 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Maintain ContributionGraph",
+
 		Render::Domain_Version,
+
 		Render::Domain_ID,
+
 		"cargo run -q -p Maintain -- ContributionGraph Emit",
 	);
 
@@ -163,14 +202,18 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 			.With_Outputs(Render::Artifacts(&Input, &Outcome.Value))
 			.With_Scopes(&[
 				"Element/Maintain/Configuration/Generated/ContributionGraph*",
+
 				"Element/Rest/Configuration/Generated/ContributionLiveness.*",
+
 				".config/land/generated/contribution-graph",
 			])
 			.With_Findings(&Outcome.Findings)
 			.With_Certificate(Render::Certificate_Path)
 			.With_Fresh_Certificate(Outcome.Certificate.clone()),
+
 		::Generator::Provenance::Digest::Resolve_Certificate_Row(
 			&Outcome.Certificate,
+
 			Root,
 		),
 	)
@@ -179,6 +222,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 
 /// Derive and check the invariants without comparing committed files.
 pub fn Validate(Root:&Path) -> Result<Graph, String> {
+
 	let Outcome = super::Derive::Derive(Root).map_err(|Why| Why.to_string())?;
 
 	Invariants(&Outcome.Value)?;

@@ -40,6 +40,7 @@ pub const Probe_Schema_ID:&str = "land.package-probe/1";
 /// report.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Probe_Outcome {
+
 	/// The probe report schema identifier.
 	#[serde(rename = "schema")]
 	pub Schema:String,
@@ -80,6 +81,7 @@ pub struct Probe_Outcome {
 /// Compare one package with a captured `Maintain Build Package Verify --JSON`
 /// report and require both the report and a fresh verification to pass.
 pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
+
 	let mut Findings:Vec<String> = Vec::new();
 
 	let Verify_JSON =
@@ -93,6 +95,7 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		Err(Why) => {
 			Findings.push(format!(
 				"packaged {Manifest_File} unreadable at {}: {Why}",
+
 				Manifest_Path.display()
 			));
 
@@ -118,6 +121,7 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Schema != Verify_Schema_ID {
 			Findings.push(format!(
 				"verify report schema '{}' != '{Verify_Schema_ID}'",
+
 				Report.Schema
 			));
 		}
@@ -170,6 +174,7 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Sums.Bad > 0 {
 			Findings.push(format!(
 				"verify report checksum mismatches: {}",
+
 				Report.Sums.Bad
 			));
 		}
@@ -177,6 +182,7 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Sums.Missing > 0 {
 			Findings.push(format!(
 				"verify report missing checksum entries: {}",
+
 				Report.Sums.Missing
 			));
 		}
@@ -184,6 +190,7 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Sums.Unreadable > 0 {
 			Findings.push(format!(
 				"verify report unreadable checksum entries: {}",
+
 				Report.Sums.Unreadable
 			));
 		}
@@ -191,6 +198,7 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Sums.Malformed > 0 {
 			Findings.push(format!(
 				"verify report malformed checksum lines: {}",
+
 				Report.Sums.Malformed
 			));
 		}
@@ -198,6 +206,7 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Sums.Duplicate > 0 {
 			Findings.push(format!(
 				"verify report duplicate checksum entries: {}",
+
 				Report.Sums.Duplicate
 			));
 		}
@@ -205,6 +214,7 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Sums.Unlisted > 0 {
 			Findings.push(format!(
 				"verify report unlisted package files: {}",
+
 				Report.Sums.Unlisted
 			));
 		}
@@ -212,6 +222,7 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Sums.Extra > 0 {
 			Findings.push(format!(
 				"verify report extra checksum entries: {}",
+
 				Report.Sums.Extra
 			));
 		}

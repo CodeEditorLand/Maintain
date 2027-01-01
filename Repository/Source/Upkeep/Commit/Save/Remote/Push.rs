@@ -9,10 +9,13 @@
 ///
 /// Returns whether the push succeeded.
 pub fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) -> bool {
+
 	let RefSpec = format!(
 		"refs/heads/{}:refs/heads/{}",
+
 		crate::Read::Locate::Current::Fn(Handle)
 			.unwrap_or_else(|| "HEAD".to_string()),
+
 		Branch
 	);
 
@@ -28,7 +31,9 @@ pub fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) -> bool {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
+
 				Word::Upstream,
+
 				&Cause,
 			);
 

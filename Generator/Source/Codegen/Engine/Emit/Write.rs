@@ -37,6 +37,7 @@ pub fn Fn(
 
 	Store:Option<&Path>,
 ) -> ErrorResultType<super::Struct::EngineEmit> {
+
 	Bytes::Fn(At, Text.as_bytes().to_vec(), Producer, DryRun, Store)
 }
 
@@ -48,6 +49,7 @@ pub fn Header(
 
 	Generator:&Hosted::Provenance::Emit::Generator,
 ) -> String {
+
 	Generator.Banner_At(At)
 }
 
@@ -60,6 +62,7 @@ pub fn Certificate(
 
 	Dependencies:&[Hosted::Derivation::Dependency],
 ) -> Hosted::Derivation::Certificate {
+
 	Hosted::Provenance::Emit::Draft(Generator, Input, Dependencies)
 }
 
@@ -71,6 +74,7 @@ pub fn Certificate(
 pub fn Certificate_JSON(
 	Certificate:&Hosted::Derivation::Certificate,
 ) -> Result<String, String> {
+
 	Hosted::Provenance::Emit::JSON(Certificate)
 }
 

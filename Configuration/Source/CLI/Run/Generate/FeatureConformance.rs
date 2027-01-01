@@ -28,10 +28,12 @@
 //!   matrix as the new ratchet; never called by `Machine::Emit`.
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;
 
 /// Derive, emit or check the feature x strategy x flavor conformance matrix.
 pub fn Fn(Check:bool, AcceptBaseline:bool) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = Hosted::Derivation::Machine::New();
@@ -55,6 +57,7 @@ pub fn Fn(Check:bool, AcceptBaseline:bool) -> ErrorResultType<()> {
 
 		let Baseline = crate::FeatureConformance::Baseline::Write(
 			&LandRoot,
+
 			&Outcome.Value,
 		)
 		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
@@ -70,7 +73,9 @@ pub fn Fn(Check:bool, AcceptBaseline:bool) -> ErrorResultType<()> {
 
 		println!(
 			"feature conformance: baseline accepted at {} (digest {}), {Changed} artifact(s) changed",
+
 			crate::FeatureConformance::Contract::BaselinePath,
+
 			Baseline.Digest
 		);
 

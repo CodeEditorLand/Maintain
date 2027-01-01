@@ -4,6 +4,7 @@
 /// published digest.
 #[test]
 fn DigestRejectsWhatIsNotADigest() {
+
 	assert!(Digest::IdentityDigest::Parse("").is_none());
 
 	assert!(Digest::IdentityDigest::Parse("XYZ").is_none());
@@ -21,6 +22,7 @@ fn DigestRejectsWhatIsNotADigest() {
 
 	assert_eq!(
 		Digest::IdentityDigest::Parse(Text).expect("the published digest parses").Text(),
+
 		Text
 	);
 }

@@ -24,8 +24,10 @@
 /// missing binary, compose implementation or file warns and succeeds.
 pub fn Fn(
 	LandRoot: &Path,
+
 	Operation: Verb::TelemetryStackVerbEnum,
 ) -> ErrorResultType<()> {
+
 	let (Compose, Action) = match Operation {
 		Verb::TelemetryStackVerbEnum::Up => {
 			("TelemetryStack/Compose.yaml", "up")
@@ -49,6 +51,7 @@ pub fn Fn(
 	if !ComposeFile.is_file() {
 		eprintln!(
 			"[Land/TelemetryStack] WARN: compose file not found at {} - skipping.",
+
 			ComposeFile.display()
 		);
 
@@ -106,6 +109,7 @@ pub fn Fn(
 	if Done.Code != 0 {
 		eprintln!(
 			"[Land/TelemetryStack] WARN: {} exited {} - continuing.",
+
 			Program, Done.Code
 		);
 
@@ -128,6 +132,7 @@ pub fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Command::{Has, Run};
 
 use super::Verb;

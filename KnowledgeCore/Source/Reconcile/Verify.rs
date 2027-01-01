@@ -6,6 +6,7 @@ pub(in crate::Reconcile) fn Fn(
 
 	Bytes:&[u8],
 ) -> ErrorResultType<Verdict> {
+
 	let Artifact = super::Field::Fn(Bytes, "Artifact")?;
 
 	let Attempt = super::Field::Fn(Bytes, "Attempt")?;
@@ -29,6 +30,7 @@ pub(in crate::Reconcile) fn Fn(
 #[cfg(test)]
 mod Tests {
 	use super::Fn;
+
 	use super::super::Verdict::ReconcileVerdictEnum as Verdict;
 
 	#[test]
@@ -51,6 +53,7 @@ mod Tests {
 
 		assert!(matches!(
 			Fn(&Root, &Record_Bytes),
+
 			Ok(Verdict::Match)
 		));
 
@@ -60,6 +63,7 @@ mod Tests {
 
 		assert!(matches!(
 			Fn(&Root, &Drifted_Bytes),
+
 			Ok(Verdict::Drift)
 		));
 
@@ -69,12 +73,14 @@ mod Tests {
 
 		assert!(matches!(
 			Fn(&Root, &Missing_Bytes),
+
 			Ok(Verdict::Unreadable)
 		));
 
 		TestSupport::Scratch::Clean::Fn(&Root);
 	}
 }
+
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;

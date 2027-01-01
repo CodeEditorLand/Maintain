@@ -19,6 +19,7 @@
 
 /// Derive or check the fact-derived key tables.
 pub fn Fn(Check:bool) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
@@ -62,7 +63,9 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 
 			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"stale: {} generated key artifact(s) differ: {}; run `Maintain FactKeys`",
+
 				Names.len(),
+
 				Names.join(", ")
 			)));
 		}
@@ -91,4 +94,5 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

@@ -24,6 +24,7 @@ pub fn Fn(
 
 	Show:bool,
 ) -> ErrorResultType<()> {
+
 	let Out = Out.ok_or_else(|| {
 		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
 			"Receipt needs --Out <receipt.json>",
@@ -38,10 +39,15 @@ pub fn Fn(
 
 		println!(
 			"receipt {} subject={} variant={} observed={} verdict={}",
+
 			Receipt.Schema,
+
 			Receipt.Subject,
+
 			Receipt.Variant,
+
 			Receipt.Observed.len(),
+
 			Receipt.Verdict
 		);
 
@@ -58,9 +64,13 @@ pub fn Fn(
 		Some(Facts) => {
 			::Receipt::Observe::Fn(
 				std::path::Path::new(&Out),
+
 				&Subject,
+
 				&Variant,
+
 				std::path::Path::new(&Tree),
+
 				std::path::Path::new(Facts),
 			)
 		},
@@ -68,9 +78,13 @@ pub fn Fn(
 		None => {
 			::Receipt::Write::Fn(
 				std::path::Path::new(&Out),
+
 				&Subject,
+
 				&Variant,
+
 				std::path::Path::new(&Tree),
+
 				"observed",
 			)
 		},
@@ -81,9 +95,13 @@ pub fn Fn(
 
 	println!(
 		"receipt written: {} ({} row(s), subject {}, verdict {})",
+
 		Out,
+
 		Receipt.Observed.len(),
+
 		Receipt.Subject,
+
 		Receipt.Verdict
 	);
 

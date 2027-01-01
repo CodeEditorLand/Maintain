@@ -11,6 +11,7 @@
 /// Everything one module declares.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct RecordReportRow {
+
 	/// The report schema name.
 	pub Schema:String,
 
@@ -52,6 +53,7 @@ pub struct RecordReportRow {
 
 /// Validates one RecordReportRow row: Path is required.
 pub fn Validate_RecordReportRow(Body:&RecordReportRow) -> Result<(), String> {
+
 	if Body.Path.trim().is_empty() {
 		return Err(String::from("OracleRecordReportRow: Path is required"));
 	}
@@ -62,15 +64,21 @@ pub fn Validate_RecordReportRow(Body:&RecordReportRow) -> Result<(), String> {
 // Canonical OracleRecordReportRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordReportRowKind,
+
 	"OracleRecordReportRow",
+
 	RecordReportRow,
+
 	Columns = ["Schema", "Revision", "Status", "Path", "Language", "SourceSHA256", "Declarations", "Proxies", "Imports", "Exports", "Unresolved", "Demands"],
+
 	Validate = Validate_RecordReportRow
 );
+
 /// Canonical Container row for one RecordReportRow.
 pub type RecordReportRowContainer = Carrier::Row<RecordReportRowKind>;
 
 impl RecordReportRow {
+
 	/// Wraps this RecordReportRow row as one canonical Container row.
 	pub fn As_Container(&self) -> RecordReportRowContainer {
 		RecordReportRowContainer::From_Body(format!("OracleRecordReportRow:{}", self.Path), self.clone())

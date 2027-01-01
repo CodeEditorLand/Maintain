@@ -26,6 +26,7 @@
 /// One stage in the ordered post-hold regeneration CLI view.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RegenerateStageEnum {
+
 	/// Run `Rest Fact` and publish the typed fact rows.
 	RestInspectFact,
 
@@ -51,15 +52,22 @@ pub enum RegenerateStageEnum {
 }
 
 impl RegenerateStageEnum {
+
 	/// Every stage in the one post-hold order.
 	pub const fn All() -> [Self; 7] {
 		[
 			Self::RestInspectFact,
+
 			Self::MaintainCodegen,
+
 			Self::MaintainDerivations,
+
 			Self::MaintainProvenance,
+
 			Self::MaintainGate,
+
 			Self::MaintainImplementation,
+
 			Self::MaintainManual,
 		]
 	}
@@ -102,7 +110,9 @@ impl RegenerateStageEnum {
 			Self::MaintainCodegen => {
 				&[
 					crate::Build::Pipeline::Stage::OrderCheck,
+
 					crate::Build::Pipeline::Stage::Facts,
+
 					crate::Build::Pipeline::Stage::Codegen,
 				]
 			},
@@ -110,6 +120,7 @@ impl RegenerateStageEnum {
 			Self::MaintainDerivations => {
 				&[
 					crate::Build::Pipeline::Stage::Derivations,
+
 					crate::Build::Pipeline::Stage::StateAuthorityPublish,
 				]
 			},
@@ -121,6 +132,7 @@ impl RegenerateStageEnum {
 			Self::MaintainGate => {
 				&[
 					crate::Build::Pipeline::Stage::StoreCompact,
+
 					crate::Build::Pipeline::Stage::Gate,
 				]
 			},

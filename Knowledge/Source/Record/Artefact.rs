@@ -36,6 +36,7 @@ pub mod Schema;
 /// One artefact, as its producer declared it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RecordArtefact {
+
 	/// The record schema this module writes.
 	pub Schema:String,
 
@@ -62,6 +63,7 @@ pub struct RecordArtefact {
 
 /// Validates one Type row: Schema is required.
 pub fn Validate_Type(Body:&RecordArtefact) -> Result<(), String> {
+
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("KnowledgeType: Schema is required"));
 	}
@@ -72,15 +74,21 @@ pub fn Validate_Type(Body:&RecordArtefact) -> Result<(), String> {
 // Canonical KnowledgeType Container kind (`Body = Type`).
 Carrier::Define_Container_Kind!(
 	TypeKind,
+
 	"KnowledgeType",
+
 	RecordArtefact,
+
 	Columns = ["Schema", "Element", "Kind", "At", "Digest", "Variant", "Round"],
+
 	Validate = Validate_Type
 );
+
 /// Canonical Container row for one Type.
 pub type TypeContainer = Carrier::Row<TypeKind>;
 
 impl RecordArtefact {
+
 	/// Wraps this Type row as one canonical Container row.
 	pub fn As_Container(&self) -> TypeContainer {
 		TypeContainer::From_Body(format!("KnowledgeType:{}", self.Schema), self.clone())

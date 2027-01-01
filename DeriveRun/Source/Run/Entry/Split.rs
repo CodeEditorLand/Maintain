@@ -13,6 +13,7 @@
 pub fn Fn(
 	Written:&str,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<(String, String)> {
+
 	match Written.rsplit_once(':') {
 		Some((Path, Type)) if !Path.is_empty() && !Type.is_empty() => {
 			Ok((Path.to_string(), Type.to_string()))

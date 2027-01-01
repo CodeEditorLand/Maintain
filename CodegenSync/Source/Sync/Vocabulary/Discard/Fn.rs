@@ -29,6 +29,7 @@
 ///
 /// Returns `Enum::Manifest` when a handler file cannot be read or parsed.
 pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::SyncArtefact> {
+
 	let Directory = LandRoot.join(::DeriveChannel::SkyEvent::Constants::Source::Const);
 
 	let Paths = ::Runtime::Walk::Source::Fn(&Directory);
@@ -37,9 +38,11 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::Sync
 	// the acknowledgement list is merged in walk order before the stable sort.
 	let PerFile:Vec<Vec<Record::ProjectRecordRow>> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Paths,
+
 		|At:&PathBuf| -> ErrorResultType<Vec<Record::ProjectRecordRow>> {
 			if !matches!(
 				Eliminate::Contract::Language::Of::Fn(At),
+
 				Some(Eliminate::Contract::Language::ContractLanguage::Rust)
 			) {
 				return Ok(Vec::new());
@@ -47,6 +50,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::Sync
 
 			::DeriveDiscard::Discard::Extract::Fn::Fn(
 				&super::super::super::Read::Fn(At)?,
+
 				&::Spatial::Path::Relative_Or::Fn(LandRoot, At),
 			)
 			.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))
@@ -68,4 +72,5 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::Sync
 use std::path::{Path, PathBuf};
 
 use ::DeriveDiscard::Discard::Project::Record;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

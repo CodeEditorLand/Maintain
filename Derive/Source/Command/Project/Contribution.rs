@@ -18,6 +18,7 @@
 /// One menu contribution.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectContribution {
+
 	/// The menu the entry belongs to.
 	pub Menu:String,
 
@@ -31,6 +32,7 @@ pub struct ProjectContribution {
 
 /// Validates one ProjectContribution row: Command is required.
 pub fn Validate_ProjectContribution(Body:&ProjectContribution) -> Result<(), String> {
+
 	if Body.Command.trim().is_empty() {
 		return Err(String::from("DeriveProjectContribution: Command is required"));
 	}
@@ -41,15 +43,21 @@ pub fn Validate_ProjectContribution(Body:&ProjectContribution) -> Result<(), Str
 // Canonical DeriveProjectContribution Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectContributionKind,
+
 	"DeriveProjectContribution",
+
 	ProjectContribution,
+
 	Columns = ["Menu", "Command", "Group"],
+
 	Validate = Validate_ProjectContribution
 );
+
 /// Canonical Container row for one ProjectContribution.
 pub type ProjectContributionContainer = Carrier::Row<ProjectContributionKind>;
 
 impl ProjectContribution {
+
 	/// Wraps this ProjectContribution row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectContributionContainer {
 		ProjectContributionContainer::From_Body(format!("DeriveProjectContribution:{}", self.Command), self.clone())

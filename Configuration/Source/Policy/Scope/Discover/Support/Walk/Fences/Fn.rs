@@ -10,6 +10,7 @@
 //!   shared contract.
 
 impl WalkFences {
+
 	/// The fences `Resolved` states.
 	pub(in crate::Policy::Scope::Discover) fn Fn(
 		Resolved:&crate::Policy::MaintainPolicy,

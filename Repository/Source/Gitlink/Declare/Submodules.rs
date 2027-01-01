@@ -41,11 +41,14 @@ pub mod Load;
 pub fn Fn(
 	Target:&crate::RepositoryRepository,
 ) -> ErrorResultType<Vec<crate::Gitlink::Declare::Submodule::DeclareSubmodule>> {
+
 	let mut Found:Vec<crate::Gitlink::Declare::Submodule::DeclareSubmodule> = Vec::new();
 
 	let Settings = M!(Let_Some(
 		crate::Gitlink::Declare::Submodules::Load::Read::Fn(&Target.Path),
+
 		Settings,
+
 		{
 			return Ok(Found);
 		}
@@ -64,6 +67,7 @@ pub fn Fn(
 			Some(Err(Cause)) => {
 				return Err(RuntimeErrorEnum::Git(format!(
 					"submodules {}: {Cause}",
+
 					Target.Path.display()
 				)));
 			},

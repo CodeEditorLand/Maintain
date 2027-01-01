@@ -16,6 +16,7 @@
 
 /// Reclaim stale Cargo incremental sessions, target temp entries or caches.
 pub fn Fn(Options: ::ToolsCore::PruneIncremental::Options) -> ErrorResultType<()> {
+
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	let Code = ::ToolsCore::PruneIncremental::Execute(&Root, &Options);

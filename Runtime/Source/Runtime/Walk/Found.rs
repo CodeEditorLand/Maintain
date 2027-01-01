@@ -18,6 +18,7 @@
 /// One finished walk.
 #[derive(Clone)]
 pub struct WalkFound {
+
 	/// The paths the visitor kept, sorted and de-duplicated.
 	pub Paths:Vec<PathBuf>,
 
@@ -32,14 +33,19 @@ pub struct WalkFound {
 // Canonical RuntimeWalkFound Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	WalkFoundKind,
+
 	"RuntimeWalkFound",
+
 	WalkFound,
+
 	Columns = ["Paths", "Scanned", "Elapsed"]
 );
+
 /// Canonical Container row for one WalkFound.
 pub type WalkFoundContainer = Carrier::Row<WalkFoundKind>;
 
 impl WalkFound {
+
 	/// Wraps this WalkFound row as one canonical Container row.
 	pub fn As_Container(&self) -> WalkFoundContainer {
 		WalkFoundContainer::From_Body(format!("RuntimeWalkFound:{}", self.Scanned), self.clone())

@@ -44,8 +44,10 @@
 
 /// Whether a path names a script the checker reads.
 pub fn Is_Script(Path: &Path) -> bool {
+
 	matches!(
 		Eliminate::Contract::Language::Of::Fn(Path),
+
 		Some(
 			Eliminate::Contract::Language::ContractLanguage::TS
 				| Eliminate::Contract::Language::ContractLanguage::TSX
@@ -63,9 +65,12 @@ pub fn Is_Script(Path: &Path) -> bool {
 /// a directory without `tsconfig.json`.
 pub fn Fn(
 	Path: &Path,
+
 	Fast: bool,
+
 	SkipLibCheck: bool,
 ) -> Result<Report, String> {
+
 	Syntactic::TypeScript::Validate::Fn::Fn(Path, Fast, SkipLibCheck)
 }
 
@@ -83,6 +88,7 @@ pub fn Text(
 
 	SkipLibCheck: bool,
 ) -> Result<Report, String> {
+
 	Syntactic::TypeScript::Validate::Text::Fn(Source, Path, Fast, SkipLibCheck)
 }
 
@@ -93,6 +99,7 @@ pub fn Counts(
 
 	Path: &Path,
 ) -> Option<bbtree::unsync::BBTreeMap<String, usize>> {
+
 	Syntactic::TypeScript::Validate::Counts::Fn(Source, Path)
 }
 
@@ -105,6 +112,7 @@ pub fn Counts(
 /// generated file when the compiler reports an error or a non-success status,
 /// and when the checker cannot run.
 pub fn Gate(Label: &str, Source: &str, Path: &Path) -> Result<(), String> {
+
 	Syntactic::TypeScript::Validate::Gate::Fn(Label, Source, Path)
 }
 

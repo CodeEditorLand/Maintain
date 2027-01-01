@@ -2,6 +2,7 @@
 
 #[test]
 fn Machine_Module_TypeChecks_Rendered_Module() {
+
 	let Bad = New_Module(Module_Body {
 		Sections:vec![Section::Declaration(New_Patch(Patch_Body {
 			Name:"Bad".to_string(),
@@ -25,6 +26,7 @@ fn Machine_Module_TypeChecks_Rendered_Module() {
 
 	assert!(
 		Error.contains("TS2322"),
+
 		"Machine::Entry::Module::Fn reports the tsrs diagnostic: {Error}"
 	);
 

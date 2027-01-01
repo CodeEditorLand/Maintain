@@ -3,6 +3,7 @@
 /// One vector case as the file states it.
 #[derive(Deserialize)]
 pub(crate) struct SupportCaseRowType {
+
 	/// The case's name, used only in a failure message.
 	pub(crate) Name:String,
 

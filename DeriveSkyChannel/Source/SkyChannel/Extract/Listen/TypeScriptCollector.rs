@@ -11,6 +11,7 @@
 
 /// The OXC visitor that collects listener uses.
 pub struct ListenTypeScriptCollector<'a> {
+
 	/// The event table that resolves a `SkyEvent.<Variant>` reference.
 	pub Events:&'a [Event::ProjectEventRow],
 

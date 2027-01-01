@@ -23,6 +23,7 @@
 /// One read of appended log bytes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Slice {
+
 	/// Log path.
 	pub Path:String,
 
@@ -50,6 +51,7 @@ pub struct Slice {
 
 /// Reads the bytes appended to `Path` since `Start_Offset`.
 pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
+
 	let Display = Path.display().to_string();
 
 	let Metadata = match std::fs::metadata(Path) {
@@ -151,6 +153,7 @@ pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
 
 	if let Err(Error) =
 		std::io::Seek::seek(&mut File, std::io::SeekFrom::Start(Start_Offset))
+
 	{
 		return Slice {
 			Path:Display,
@@ -217,6 +220,7 @@ pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
 
 /// Validates one Slice row: Path is required.
 pub fn Validate_Slice(Body:&Slice) -> Result<(), String> {
+
 	if Body.Path.trim().is_empty() {
 		return Err(String::from("ScenarioSlice: Path is required"));
 	}
@@ -227,15 +231,21 @@ pub fn Validate_Slice(Body:&Slice) -> Result<(), String> {
 // Canonical ScenarioSlice Container kind (`Body = Slice`).
 Carrier::Define_Container_Kind!(
 	SliceKind,
+
 	"ScenarioSlice",
+
 	Slice,
+
 	Columns = ["Path", "Exists", "Rotated", "Start_Offset", "End_Offset", "Bytes_Read", "Text", "Error"],
+
 	Validate = Validate_Slice
 );
+
 /// Canonical Container row for one Slice.
 pub type SliceContainer = Carrier::Row<SliceKind>;
 
 impl Slice {
+
 	/// Wraps this Slice row as one canonical Container row.
 	pub fn As_Container(&self) -> SliceContainer {
 		SliceContainer::From_Body(format!("ScenarioSlice:{}", self.Path), self.clone())

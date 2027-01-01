@@ -34,10 +34,12 @@ pub mod ElementSummary;
 pub fn Fn(
 	LandRoot: &Path,
 ) -> Result<Vec<ElementSummary::ElementsElementSummary>, String> {
+
 	let mut Out = Vec::new();
 
 	for Entry in Hosted::Workspace::Element_Directories(LandRoot) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
+
 		else {
 			continue;
 		};
@@ -47,6 +49,7 @@ pub fn Fn(
 		let Readme = M!((Hosted::Scan::File::Text(&ReadmePath)) |> Context(ReadmePath.display()))?;
 
 		let Declared = Readme.contains("Plane")
+
 			&& (Readme.contains("Owner") || Readme.contains("Plane:"));
 
 		let ManifestPath = Entry.join("Cargo.toml");
@@ -83,18 +86,26 @@ pub fn Fn(
 
 		for File in Hosted::Walk::FilesAnySkipping::Fn(
 			&Entry,
+
 			&[],
+
 			&[
 				"Target",
+
 				"node_modules",
+
 				".git",
+
 				"Documentation",
+
 				"Research",
+
 				"Test",
 			],
 		) {
 			let Some(FileName) =
 				File.file_name().and_then(|Each| Each.to_str())
+
 			else {
 				continue;
 			};
@@ -106,13 +117,20 @@ pub fn Fn(
 
 		for File in Hosted::Walk::FilesAnySkipping::Fn(
 			&Entry,
+
 			&["rs", "ts"],
+
 			&[
 				"Target",
+
 				"node_modules",
+
 				".git",
+
 				"Documentation",
+
 				"Research",
+
 				"Test",
 			],
 		) {
@@ -126,6 +144,7 @@ pub fn Fn(
 
 			for (Line, Token) in
 				Scan_Tokens::Fn(&Text, &ElementForbiddenTokens::Const)
+
 			{
 				if TokenAllowed::Fn(&Relative, Token) {
 					continue;

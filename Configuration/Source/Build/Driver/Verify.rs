@@ -52,6 +52,7 @@ pub fn Fn(
 
 	Environment:&BBTreeMap<String, String>,
 ) -> ErrorResultType<()> {
+
 	let Preset = Row.Preset.as_str();
 
 	let Document = ::CodegenProduct::Product::Read::Fn(LandRoot)?;
@@ -59,6 +60,7 @@ pub fn Fn(
 	let Build_Info =
 		::CodegenIdentity::Identity::BuildInfo::Collect::From_Product(
 			LandRoot,
+
 			&Document.Data,
 		)?;
 
@@ -88,11 +90,13 @@ pub fn Fn(
 	let Host_Environment =
 		crate::Build::Resolution::Host::Tauri_Environment::Fn(
 			LandRoot,
+
 			Environment,
 		)?;
 
 	let Resolution = crate::Build::Resolution::Host::Resolve::Fn(
 		&Host_Environment,
+
 		&WorkbenchRoute,
 	)?;
 
@@ -134,6 +138,7 @@ pub fn Fn(
 
 	Hosted::File::WriteAtomic::Fn(
 		&LandRoot.join(Destination),
+
 		&Tabular::Record::JSON::Encode::Tabbed::Fn(&Manifest_Row {
 			Body,
 			Digest:Projective::File::Digest_Of::Fn(&Raw),
@@ -166,6 +171,7 @@ pub mod Allow_Noop;
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Generator::Runtime::Error::{
 	RuntimeErrorEnum,
 	Result::ErrorResultType,

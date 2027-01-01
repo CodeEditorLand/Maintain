@@ -30,6 +30,7 @@ pub fn Rust_String(Text:&str) -> String { Hosted::Code::Literal::Fn(Text) }
 
 /// Shared TypeScript string literal escaping for generated projections.
 pub fn TS_String(Text:&str) -> String {
+
 	Syntactic::TypeScript::Emit::String::Fn(Text)
 }
 
@@ -49,11 +50,17 @@ mod Tests {
 	#[test]
 	fn Delegates_To_Canonical_Escapers_And_Pool_Owner() {
 		assert_eq!(Rust_String("a\"b"), "\"a\\\"b\"");
+
 		assert_eq!(TS_String("a\"b"), "\"a\\\"b\"");
+
 		let mut Pool = Pool::New();
+
 		assert_eq!(Pool.Intern(""), 0);
+
 		assert_eq!(Pool.Intern("Value"), 1);
+
 		assert!(Pool.Render_Const_Pool().contains("const STRINGS"));
+
 		assert!(Pool::Render_Const_Column("value", &[1]).contains("const VALUE"));
 	}
 }

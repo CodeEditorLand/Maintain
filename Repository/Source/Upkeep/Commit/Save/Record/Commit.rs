@@ -8,6 +8,7 @@ pub fn Fn(
 
 	Message:&str,
 ) -> ErrorResultType<git2::Oid> {
+
 	let Object = Handle
 		.find_tree(Tree)
 		.map_err(|Cause| RuntimeErrorEnum::Git(format!("tree {}: {}", Tree, Cause)))?;
@@ -21,6 +22,7 @@ pub fn Fn(
 		Ok(Current) => {
 			(
 				Current.peel_to_commit().ok(),
+
 				Current
 					.name()
 					.map_err(|Cause| {
@@ -39,6 +41,7 @@ pub fn Fn(
 
 			(
 				None,
+
 				Symbolic
 					.symbolic_target()
 					.map_err(|Cause| RuntimeErrorEnum::Git(format!("HEAD: {}", Cause)))?

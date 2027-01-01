@@ -11,6 +11,7 @@
 //!   the parent module owns the shared contract.
 
 impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Vec<Listen::ProjectListen>> for ListenTypeScriptExtractor<'_> {
+
 	fn Fn(
 		&self,
 

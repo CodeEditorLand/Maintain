@@ -14,16 +14,26 @@ pub(crate) const GENERATOR:&str = "Maintain.Frontend.Pages@1";
 /// excluded: the manifest digest and request key already identify their
 /// content.
 fn Env_Names() -> Vec<&'static str> {
+
 	let mut Names:Vec<&'static str> = vec![
 		"Variant",
+
 		Common::Domain::Route::Environment::Route,
+
 		"Pack",
+
 		"ProductFlavor",
+
 		"__LAND_DEFINES__",
+
 		"LAND_REST_BUNDLE_VARIANT",
+
 		"LAND_REST_BUNDLE_BASE",
+
 		"LAND_REST_BUNDLE_MODE",
+
 		"LandBundleCacheKey",
+
 		"LandBundleManifestDigest",
 	];
 
@@ -49,6 +59,7 @@ pub(crate) fn Fn(
 
 	_Generator:Option<&std::path::Path>,
 ) -> Option<String> {
+
 	let Effective = Effective_Env(Env);
 
 	if Volatile(&Effective) {
@@ -98,8 +109,11 @@ pub(crate) fn Fn(
 	// Wind's configuration module is imported by Sky's astro.config.ts.
 	Hash_Tree(
 		&mut Material,
+
 		"wind",
+
 		&Root.join("Element/Wind/Source"),
+
 		&Test_Excluded,
 	)?;
 
@@ -107,8 +121,11 @@ pub(crate) fn Fn(
 	// materialization step.
 	Hash_Tree(
 		&mut Material,
+
 		"worker",
+
 		&Root.join("Element/Worker/Target"),
+
 		&Never_Excluded,
 	)?;
 
@@ -160,6 +177,7 @@ pub(crate) fn Fn(
 /// The effective child environment: the driver's process environment with the
 /// resolved `Env` pairs overriding it, matching `Command::envs` inheritance.
 fn Effective_Env(Env:&BBTreeMap<String, String>) -> BBTreeMap<String, String> {
+
 	let mut Out:BBTreeMap<String, String> =
 		Hosted::Environment::Read::Vars().into_iter().collect();
 
@@ -173,6 +191,7 @@ fn Effective_Env(Env:&BBTreeMap<String, String>) -> BBTreeMap<String, String> {
 /// Whether the pages embed a value that changes on every run: the time-based
 /// development `Increment` (`Common::Build::Increment::Resolve`).
 fn Volatile(Env:&BBTreeMap<String, String>) -> bool {
+
 	let Set = |Name:&str| {
 		Env.get(Name).map(|Value| !Value.trim().is_empty()).unwrap_or(false)
 	};
@@ -189,17 +208,20 @@ fn Volatile(Env:&BBTreeMap<String, String>) -> bool {
 /// only; its path carries the per-build id), and every `Tier*` value the
 /// Astro config mirrors into `import.meta.env`.
 fn Env_Factors(Env:&BBTreeMap<String, String>) -> Vec<(String, String)> {
+
 	let mut Out:Vec<(String, String)> = Vec::new();
 
 	for Name in Env_Names() {
 		Out.push((
 			Name.to_string(),
+
 			Env.get(Name).cloned().unwrap_or_else(|| String::from("<unset>")),
 		));
 	}
 
 	Out.push((
 		String::from("LAND_REST_BUNDLE_MANIFEST"),
+
 		match Env
 			.get("LAND_REST_BUNDLE_MANIFEST")
 			.map(|Value| !Value.trim().is_empty())
@@ -223,8 +245,10 @@ fn Env_Factors(Env:&BBTreeMap<String, String>) -> Vec<(String, String)> {
 /// Directories under `Element/Sky` that are generated, installed, tool or
 /// test trees rather than frontend source inputs.
 fn Sky_Excluded(Name:&str) -> bool {
+
 	matches!(
 		Name,
+
 		"Target"
 			| "node_modules"
 			| ".astro"
@@ -255,6 +279,7 @@ fn Hash_Tree<F:Fn(&str) -> bool>(
 
 	Excluded:&F,
 ) -> Option<()> {
+
 	Material.extend_from_slice(b"tree\0");
 
 	Material.extend_from_slice(Label.as_bytes());
@@ -298,6 +323,7 @@ fn Collect<F:Fn(&str) -> bool>(
 
 	Out:&mut Vec<String>,
 ) {
+
 	for Path in Hosted::Walk::Entries::Fn(Dir) {
 		let Name = Path
 			.file_name()

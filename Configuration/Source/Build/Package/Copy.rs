@@ -54,6 +54,7 @@
 /// Per-file outcome of one incremental copy materialization.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) struct Stats {
+
 	/// Unchanged files hardlinked from the previous `app/` tree.
 	pub(super) Reused:usize,
 
@@ -73,6 +74,7 @@ pub(super) struct Stats {
 
 /// Materialize one package source into its `app/` root.
 pub fn Fn(Source:&Package_Source) -> Result<(), String> {
+
 	Fn_With_Plan(Source).map(|_| ())
 }
 
@@ -80,6 +82,7 @@ pub fn Fn(Source:&Package_Source) -> Result<(), String> {
 pub(super) fn Fn_With_Plan(
 	Source:&Package_Source,
 ) -> Result<(Stats, super::Digest::Copy_Plan), String> {
+
 	let Plan = super::Digest::Plan(Source)?;
 
 	let Existing = Existing_Files(Path::new(&Source.App_Root));
@@ -91,6 +94,7 @@ pub(super) fn Fn_With_Plan(
 
 /// Files currently materialized under `app/` with their lowercase SHA-256.
 pub(super) fn Existing_Files(App_Root:&Path) -> BBTreeMap<String, String> {
+
 	let Ok(Meta) = std::fs::symlink_metadata(App_Root) else {
 		return BBTreeMap::new();
 	};
@@ -119,6 +123,7 @@ pub(super) fn Materialize(
 
 	Existing:&BBTreeMap<String, String>,
 ) -> Result<Stats, String> {
+
 	let Package_Root = PathBuf::from(&Source.Package_Root);
 
 	let App_Root = PathBuf::from(&Source.App_Root);
@@ -132,6 +137,7 @@ pub(super) fn Materialize(
 	if Package_Root.file_name().is_none() {
 		return Err(format!(
 			"package root {} is not a package directory",
+
 			Package_Root.display()
 		));
 	}
@@ -139,7 +145,9 @@ pub(super) fn Materialize(
 	if App_Root != Package_Root.join("app") {
 		return Err(format!(
 			"package app root {} is not <packageRoot>/app for {}",
+
 			App_Root.display(),
+
 			Package_Root.display()
 		));
 	}
@@ -164,7 +172,9 @@ pub(super) fn Materialize(
 
 	let ID = format!(
 		"{}-{}",
+
 		std::process::id(),
+
 		NEXT.fetch_add(1, Ordering::Relaxed)
 	);
 
@@ -214,6 +224,7 @@ pub(super) fn Materialize(
 				Ok(_) => {
 					return Err(format!(
 						"refuse to replace non-file package path {}",
+
 						To.display()
 					));
 				},
@@ -236,6 +247,7 @@ pub(super) fn Materialize(
 			let Reusable = Existing
 				.get(&Entry.Relative)
 				.is_some_and(|SHA| SHA.eq_ignore_ascii_case(&Entry.Digest))
+
 				&& match std::fs::symlink_metadata(&Existing_Path) {
 					Ok(Meta) => Meta.is_file() && !Is_Link(&Meta),
 
@@ -300,6 +312,7 @@ pub(super) fn Materialize(
 
 			return Err(format!(
 				"move previous package app root {} aside: {Why}",
+
 				App_Root.display()
 			));
 		}
@@ -308,7 +321,9 @@ pub(super) fn Materialize(
 	if let Err(Why) = std::fs::rename(&Staging, &App_Root) {
 		let mut Detail = format!(
 			"replace package app root {} with {}: {Why}",
+
 			App_Root.display(),
+
 			Staging.display()
 		);
 
@@ -316,7 +331,9 @@ pub(super) fn Materialize(
 			if let Err(Restore) = std::fs::rename(&Previous, &App_Root) {
 				let _ = write!(
 					Detail,
+
 					"; restore previous app root from {}: {Restore}",
+
 					Previous.display()
 				);
 			}
@@ -341,10 +358,15 @@ pub(super) fn Materialize(
 /// Validate one relative destination path: forward slashes, no drive, no
 /// absolute root, no empty/`.`/`..` segments and no backslashes.
 pub(super) fn Safe_Relative(Destination:&str) -> Result<PathBuf, String> {
+
 	if Destination.is_empty()
+
 		|| Destination.contains('\\')
+
 		|| Destination.contains(':')
+
 		|| Destination.starts_with('/')
+
 	{
 		return Err(format!(
 			"package destination `{Destination}` is not a safe relative path"
@@ -368,12 +390,17 @@ pub(super) fn Safe_Relative(Destination:&str) -> Result<PathBuf, String> {
 
 /// Validate one plain file name under `app/`.
 pub(super) fn Safe_Name(Name:&str, Label:&str) -> Result<(), String> {
+
 	if Name.is_empty()
+
 		|| Name == "."
 		|| Name == ".."
 		|| Name.contains('/')
+
 		|| Name.contains('\\')
+
 		|| Name.contains(':')
+
 	{
 		return Err(format!(
 			"package {Label} name `{Name}` is not a plain file name"
@@ -385,6 +412,7 @@ pub(super) fn Safe_Name(Name:&str, Label:&str) -> Result<(), String> {
 
 /// Remove one regular file when present, refusing a directory or link.
 fn Remove_File(At:&Path) -> Result<(), String> {
+
 	match std::fs::symlink_metadata(At) {
 		Ok(Meta) if Meta.is_file() => {
 			Local::PortLocal::New()
@@ -395,6 +423,7 @@ fn Remove_File(At:&Path) -> Result<(), String> {
 		Ok(_) => {
 			Err(format!(
 				"refuse to remove non-file package path {}",
+
 				At.display()
 			))
 		},
@@ -408,11 +437,13 @@ fn Remove_File(At:&Path) -> Result<(), String> {
 /// Remove one directory tree or file when present, refusing a symbolic link or
 /// junction so a link target is never deleted.
 fn Remove_Tree(At:&Path) -> Result<(), String> {
+
 	match std::fs::symlink_metadata(At) {
 		Ok(Meta) => {
 			if Is_Link(&Meta) {
 				return Err(format!(
 					"refuse to remove symbolic link or junction {}",
+
 					At.display()
 				));
 			}
@@ -430,6 +461,7 @@ fn Remove_Tree(At:&Path) -> Result<(), String> {
 
 /// Whether one metadata record describes a symbolic link or Windows junction.
 pub(super) fn Is_Link(Meta:&std::fs::Metadata) -> bool {
+
 	let Kind = Meta.file_type();
 
 	if Kind.is_symlink() {
@@ -462,6 +494,7 @@ use bbtree::unsync::{
 	BBTreeMap,
 	BBTreeSet,
 };
+
 use Hosted::File::Port::{
 	Local,
 	Provider::PortProvider as _,

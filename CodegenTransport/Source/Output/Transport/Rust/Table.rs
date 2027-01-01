@@ -18,6 +18,7 @@
 
 /// One shared manifest string pool and named column set.
 pub struct RustTable {
+
 	Strings:Vec<String>,
 
 	Seen:BBTreeMap<String, u16>,
@@ -26,6 +27,7 @@ pub struct RustTable {
 }
 
 impl RustTable {
+
 	/// An empty table whose string pool holds only the absent-value index 0.
 	pub fn New() -> Self {
 		let mut Seen:BBTreeMap<String, u16> = BBTreeMap::new();
@@ -68,6 +70,7 @@ impl RustTable {
 			Some(Text) => {
 				assert!(
 					!Text.is_empty(),
+
 					"transport manifest optional string must be non-empty"
 				);
 
@@ -100,5 +103,7 @@ impl RustTable {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use proc_macro2::{Literal, TokenStream};
+
 use quote::quote;

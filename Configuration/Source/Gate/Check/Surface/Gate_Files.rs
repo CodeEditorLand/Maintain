@@ -19,6 +19,7 @@ pub fn Fn(
 
 	Each:&mut impl FnMut(String, Vec<u8>),
 ) -> Result<(), String> {
+
 	let Entries = match std::fs::read_dir(Dir) {
 		Ok(Entries) => Entries,
 

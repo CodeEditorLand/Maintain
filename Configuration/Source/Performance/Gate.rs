@@ -25,6 +25,7 @@
 
 /// Validate the benchmark catalog and check recorded performance reports.
 pub fn Check(Root:&std::path::Path) -> Result<(), String> {
+
 	let Findings = ::PerformanceCore::Catalog::Validate();
 
 	if !Findings.is_empty() {
@@ -51,13 +52,17 @@ pub fn Check(Root:&std::path::Path) -> Result<(), String> {
 
 	let Evaluations = ::PerformanceCore::Evaluate::Evaluate_Rows(
 		::PerformanceCore::Catalog::Rows(),
+
 		&Baseline_Map,
+
 		&Measured_Map,
 	);
 
 	let Evaluated = Hosted::Stage::Budget::Report::New(
 		Current.Baseline.clone(),
+
 		Current.Measured.clone(),
+
 		Evaluations,
 	);
 

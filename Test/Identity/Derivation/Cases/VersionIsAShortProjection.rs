@@ -3,6 +3,7 @@
 /// Assert the version projection uses the short build key prefix.
 #[test]
 fn VersionIsAShortProjection() {
+
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Minimal")
@@ -11,9 +12,12 @@ fn VersionIsAShortProjection() {
 	assert_eq!(
 		Render::Fn(
 			Render::Projection::RenderProjection::Version,
+
 			&Each.Identity,
+
 			&Each.Build,
 		),
+
 		"0.0.1+Build.957d875d139f"
 	);
 

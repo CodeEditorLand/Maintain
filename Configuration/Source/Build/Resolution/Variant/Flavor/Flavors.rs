@@ -9,4 +9,5 @@ use crate::Build::Resolution::Variant::{
 		Resolution::ResolutionResolutionRow as Resolution,
 	},
 };
+
 use self::Const as Flavors;

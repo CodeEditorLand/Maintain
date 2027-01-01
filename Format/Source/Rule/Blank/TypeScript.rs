@@ -32,6 +32,7 @@ mod Keep;
 ///
 /// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Option<Outcome::FormatOutcomeRow>> {
+
 	if !crate::Rule::Blank::TypeScript::Owned::Fn(&Target.Path) {
 		return Ok(None);
 	}
@@ -44,8 +45,11 @@ pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Option<Outcome::FormatOutco
 
 	let Text = M!(Take_Ok_Or(
 		std::str::from_utf8(&Bytes),
+
 		Text,
+
 		_,
+
 		return Ok(Some(Outcome::FormatOutcomeRow::Skipped(Target)))
 	));
 

@@ -4,6 +4,7 @@
 pub(in crate::Round) fn Fn(
 	Store:&Path,
 ) -> Result<Option<String>, String> {
+
 	if !Store.is_file() {
 		return Ok(None);
 	}
@@ -29,4 +30,5 @@ use Tabular::Storage::Table::Foundation::Identity::{
 	Clock::Const as ClockTable,
 	ClockKey::Const as ClockKey,
 };
+
 use ::Knowledge::{ReadOnly, Record};

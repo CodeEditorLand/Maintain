@@ -4,6 +4,7 @@
 /// and map to one swallow rule per active row.
 #[test]
 fn Provider_Pinned_Swallow_Policy() {
+
 	let Rows = DeriveChannel::Provider::Fn::Fn(&crate::Support::LandRoot::Fn())
 		.expect("the provider rows derive from Route::Swallow");
 
@@ -15,6 +16,7 @@ fn Provider_Pinned_Swallow_Policy() {
 				&& Each.State == "Active"
 				&& !Each.Channel.is_empty()
 		}),
+
 		"every derived provider is an active RendererMain channel row"
 	);
 
@@ -30,10 +32,13 @@ fn Provider_Pinned_Swallow_Policy() {
 		assert!(
 			Store::Inventory::Provider::Validate(
 				std::path::Path::new(""),
+
 				Each
 			)
 			.is_ok(),
+
 			"derived provider `{}` validates",
+
 			Each.ID
 		);
 	}
@@ -51,21 +56,25 @@ fn Provider_Pinned_Swallow_Policy() {
 
 	assert_eq!(
 		Find("statusbar:set"),
+
 		Some((String::from("SWALLOW"), String::from("Wind")))
 	);
 
 	assert_eq!(
 		Find("telemetry:*"),
+
 		Some((String::from("DISCARD"), String::from("None")))
 	);
 
 	assert_eq!(
 		Find("MountainIPCInvoke"),
+
 		Some((String::from("SWALLOW"), String::from("Mountain")))
 	);
 
 	assert_eq!(
 		Find("scm:"),
+
 		Some((String::from("SWALLOW"), String::from("Cocoon")))
 	);
 }

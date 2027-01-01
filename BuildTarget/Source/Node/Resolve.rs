@@ -18,6 +18,7 @@ pub fn Fn(
 
 	Requested:Option<&str>,
 ) -> Result<String, String> {
+
 	let Requested = Requested.map(str::trim).filter(|Value| !Value.is_empty());
 
 	match Requested {
@@ -59,6 +60,7 @@ mod Tests {
 	use std::path::{Path, PathBuf};
 
 	use super::super::{Executable, Installed};
+
 	use super::Fn;
 
 	const TRIPLE:&str = "x86_64-pc-windows-msvc";
@@ -138,6 +140,7 @@ mod Tests {
 
 		assert!(
 			Message.contains(&Executable::Fn(&Scratch, TRIPLE, "21").display().to_string()),
+
 			"{Message}"
 		);
 

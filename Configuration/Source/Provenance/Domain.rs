@@ -29,6 +29,7 @@
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use Hosted::Derivation::{
 	Artifact,
 	Context,
@@ -43,11 +44,13 @@ pub struct Domain;
 /// The domain input: the Land root to fingerprint.
 #[derive(Debug, Clone)]
 pub struct Input {
+
 	/// Land repository root.
 	pub Root:PathBuf,
 }
 
 impl Domain_Trait for Domain {
+
 	type Input = Input;
 
 	type Output = ::Generator::Provenance::Model::Manifest::ModelManifest;
@@ -106,7 +109,9 @@ impl Domain_Trait for Domain {
 
 			Detail:format!(
 				"generators={} artifacts={}",
+
 				Output.Generators.len(),
+
 				Output.Artifacts.len()
 			),
 		}];
@@ -115,16 +120,19 @@ impl Domain_Trait for Domain {
 
 		Metadata.insert(
 			String::from("Generators"),
+
 			serde_json::json!(Output.Generators.len()),
 		);
 
 		Metadata.insert(
 			String::from("Artifacts"),
+
 			serde_json::json!(Output.Artifacts.len()),
 		);
 
 		Metadata.insert(
 			String::from("Schema"),
+
 			serde_json::Value::String(Output.Schema.clone()),
 		);
 

@@ -14,6 +14,7 @@
 /// The exported types of one module.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ImportExport {
+
 	/// The class and enum names this module exports by name.
 	pub Class:Vec<String>,
 
@@ -32,14 +33,19 @@ pub struct ImportExport {
 // Canonical DeriveEditorImportExport Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ImportExportKind,
+
 	"DeriveEditorImportExport",
+
 	ImportExport,
+
 	Columns = ["Class", "Default", "Named", "All"]
 );
+
 /// Canonical Container row for one ImportExport.
 pub type ImportExportContainer = Carrier::Row<ImportExportKind>;
 
 impl ImportExport {
+
 	/// Wraps this ImportExport row as one canonical Container row.
 	pub fn As_Container(&self) -> ImportExportContainer {
 		ImportExportContainer::From_Body(String::from("DeriveEditorImportExport"), self.clone())

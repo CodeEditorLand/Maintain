@@ -12,6 +12,7 @@
 //! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 
 impl KnowledgeReadOnly {
+
 	/// Open an existing database read-only, verifying its integrity.
 	///
 	/// # Errors

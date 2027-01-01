@@ -18,6 +18,7 @@
 //!   signal) instead of the platform `ExitStatus` display text.
 
 impl RecordClient {
+
 	/// Send one request to the host tool and return its reply.
 	///
 	/// # Errors
@@ -40,6 +41,7 @@ impl RecordClient {
 			false => {
 				return Err(format!(
 					"exchange request is {} bytes",
+
 					Bytes.len()
 				));
 			},
@@ -48,11 +50,17 @@ impl RecordClient {
 		let mut Specification = Hosted::Process::Specification::New(&self.Tool)
 			.With_Arguments([
 				String::from("Exchange"),
+
 				String::from("--Editor"),
+
 				self.Editor.to_string_lossy().into_owned(),
+
 				String::from("--Revision"),
+
 				self.Pin.clone(),
+
 				String::from("--Store"),
+
 				self.Store.to_string_lossy().into_owned(),
 			])
 			.With_OutputLimit(usize::MAX)
@@ -64,6 +72,7 @@ impl RecordClient {
 
 		let Outcome = Hosted::Process::Run::Block(
 			&Specification,
+
 			&Hosted::Process::Cancellation::New(),
 		)
 		.map_err(|Why| {
@@ -73,6 +82,7 @@ impl RecordClient {
 				},
 
 				Hosted::Process::Error::Wait { Message }
+
 				| Hosted::Process::Error::Runtime { Message } => Message,
 			}
 		})?;
@@ -84,6 +94,7 @@ impl RecordClient {
 		if !Outcome.Success {
 			return Err(format!(
 				"Maintain refused the exchange: exit code {}",
+
 				Outcome.ExitCode.unwrap_or(-1)
 			));
 		}
@@ -106,4 +117,5 @@ use crate::{
 	Contract::{Limit::Const as Limit, Result::ContractResultType as Result},
 	Record::{Reply::RecordReply as Reply, Request::RecordRequestEnum as Request},
 };
+
 use super::RecordClient;

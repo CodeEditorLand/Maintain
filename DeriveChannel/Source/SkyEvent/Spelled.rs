@@ -18,6 +18,7 @@
 /// Returns `Enum::Manifest` when the source cannot be read or parsed or the
 /// table is empty.
 pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Event::ProjectEventRow>> {
+
 	let Pairs = super::CommonAliases::Fn(LandRoot)?;
 
 	let Aliases:Vec<(&str, &str)> = Pairs
@@ -27,8 +28,11 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Event::ProjectEventRow>> {
 
 	let Events = super::Rows::Fn(
 		LandRoot,
+
 		super::Constants::Source::Const,
+
 		super::Constants::Macro::Const,
+
 		"Sky event",
 	)?;
 
@@ -38,6 +42,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Event::ProjectEventRow>> {
 			Event::ProjectEventRow {
 				Variant:crate::Channel::Project::Name::Fn(
 					&Each.Variant,
+
 					&Aliases,
 				),
 

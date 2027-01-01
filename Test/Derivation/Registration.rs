@@ -38,7 +38,9 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use clap::{CommandFactory, ValueEnum};
+
 use LibraryMaintain::{
 	CLI::Root::CLIRootRow as CLIRoot,
 	Codegen::Engine::{All::Operations, Verb::EngineVerbEnum as CodegenVerb},
@@ -57,6 +59,7 @@ fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 #[test]
 fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
+
 	let Root = root();
 
 	let Operation_Names: BBTreeSet<&str> =
@@ -78,6 +81,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 
 	assert!(
 		!Variants.is_empty(),
+
 		"Codegen::Engine::Verb::Enum exposes no CLI spellings"
 	);
 
@@ -88,6 +92,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 
 		assert!(
 			Operation_Names.contains(Name) ^ Is_Non_Operation,
+
 			"Codegen verb `{Name}` must be either in \
 			 Codegen::Engine::All::Operations::Const (build + CodegenCheck \
 			 gate) or in the explicit non-operation list"
@@ -104,7 +109,9 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 
 		assert_eq!(
 			Matches.len(),
+
 			1,
+
 			"generator `{ID}` must have exactly one Generators row in \
 			 Registry::Generators()"
 		);
@@ -126,6 +133,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 				|| GateSource.contains(&format!("\"{Gate}\""))
 				|| GateChecksSource.contains(&format!("\"{Gate}\""))
 				|| DerivationGateSource.contains(&format!("\"{Gate}\"")),
+
 			"{ID} gate `{Gate}` must be CodegenCheck or a named Gate row"
 		);
 
@@ -133,6 +141,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 
 		assert!(
 			Root.join(Source).is_file(),
+
 			"{ID} source `{Source}` does not exist"
 		);
 	}
@@ -141,6 +150,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 		if let Some(Name) = Row.ID.strip_prefix("Maintain.Codegen.") {
 			assert!(
 				Operation_Names.contains(Name),
+
 				"ledger row `{}` names a Codegen generator that is not \
 				 in All::Operations::Const",
 				Row.ID
@@ -151,6 +161,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 
 #[test]
 fn DedicatedDomainVerbsAreRegisteredInCLI() {
+
 	let Command = CLIRoot::command();
 
 	let Names: BBTreeSet<String> = Command
@@ -160,14 +171,20 @@ fn DedicatedDomainVerbsAreRegisteredInCLI() {
 
 	for Expected in [
 		"Codegen",
+
 		"Derivations",
+
 		"DecisionPolicy",
+
 		"StateAuthority",
+
 		"Ownership",
+
 		"WorkspaceTopology",
 	] {
 		assert!(
 			Names.contains(Expected),
+
 			"Maintain CLI has no `{Expected}` verb; registered verbs: {Names:?}"
 		);
 	}
@@ -175,6 +192,7 @@ fn DedicatedDomainVerbsAreRegisteredInCLI() {
 
 #[test]
 fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
+
 	let Gates = Registry::Derivation_Gates();
 
 	assert!(!Gates.is_empty(), "no derivation gates registered");
@@ -183,6 +201,7 @@ fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
 		Gates
 			.iter()
 			.any(|Each| Each.Name == "BuildOrderCheck" && Each.Needs_Root),
+
 		"BuildOrderCheck gate row with Needs_Root"
 	);
 
@@ -190,6 +209,7 @@ fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
 		Gates.iter().any(|Each| {
 			Each.Name == "WorkspaceTopologyCheck" && Each.Needs_Root
 		}),
+
 		"WorkspaceTopologyCheck gate row with Needs_Root"
 	);
 
@@ -197,6 +217,7 @@ fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
 		Gates.iter().any(|Each| {
 			Each.Name == "PerformanceBudgetCheck" && Each.Needs_Root
 		}),
+
 		"PerformanceBudgetCheck gate row with Needs_Root"
 	);
 
@@ -216,7 +237,9 @@ fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
 	for Verb in ::GeneratorRegistry::CLI_Verbs() {
 		assert!(
 			Names.contains(Verb.Name),
+
 			"registry CLI verb `{}` is not a Maintain subcommand; registered: {Names:?}",
+
 			Verb.Name
 		);
 	}

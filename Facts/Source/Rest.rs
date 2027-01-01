@@ -23,6 +23,7 @@ use std::{
 /// Returns the missing-binary instruction, or the spawn, wait or non-zero
 /// exit detail with the binary path.
 pub fn Run(Root: &Path) -> Result<(), String> {
+
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
 			let (Outcome, Cache, Why, Input_Digest, Output_Digest) =
@@ -37,9 +38,13 @@ pub fn Run(Root: &Path) -> Result<(), String> {
 
 						(
 							Ok(()),
+
 							Hosted::Stage::Cache_Status::Hit,
+
 							Hosted::Stage::Why_Rebuilt::Current,
+
 							Some(Input_Digest),
+
 							Some(Output_Digest),
 						)
 					},
@@ -94,6 +99,7 @@ pub fn Run(Root: &Path) -> Result<(), String> {
 		Err(_) => {
 			let mut Detail = Hosted::Stage::Detail::New(
 				Cache,
+
 				Hosted::Stage::Why_Rebuilt::Unknown,
 			)
 			.With_Success(false);
@@ -108,8 +114,11 @@ pub fn Run(Root: &Path) -> Result<(), String> {
 
 	::Generator::Stage::Record(
 		"Rest.Fact",
+
 		"Element/Maintain/Facts/Source/Rest.rs",
+
 		Measured,
+
 		Detail,
 	);
 
@@ -124,6 +133,7 @@ pub fn Run(Root: &Path) -> Result<(), String> {
 /// Returns the missing-binary instruction, the spawn/wait error, the non-zero
 /// exit detail or the cancellation message.
 pub fn Run_Cancellable(Root: &Path, Cancel: &AtomicBool) -> Result<(), String> {
+
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
 			let (Outcome, Cache, Why, Input_Digest, Output_Digest) =
@@ -138,9 +148,13 @@ pub fn Run_Cancellable(Root: &Path, Cancel: &AtomicBool) -> Result<(), String> {
 
 						(
 							Ok(()),
+
 							Hosted::Stage::Cache_Status::Hit,
+
 							Hosted::Stage::Why_Rebuilt::Current,
+
 							Some(Input_Digest),
+
 							Some(Output_Digest),
 						)
 					},
@@ -197,6 +211,7 @@ pub fn Run_Cancellable(Root: &Path, Cancel: &AtomicBool) -> Result<(), String> {
 		Err(_) => {
 			let mut Detail = Hosted::Stage::Detail::New(
 				Cache,
+
 				Hosted::Stage::Why_Rebuilt::Unknown,
 			)
 			.With_Success(false);
@@ -211,8 +226,11 @@ pub fn Run_Cancellable(Root: &Path, Cancel: &AtomicBool) -> Result<(), String> {
 
 	::Generator::Stage::Record(
 		"Rest.Fact",
+
 		"Element/Maintain/Facts/Source/Rest.rs",
+
 		Measured,
+
 		Detail,
 	);
 

@@ -10,6 +10,7 @@
 //!   shared contract.
 
 impl Parse for ClosedClosedDecl {
+
 	fn parse(Input:ParseStream) -> syn::Result<Self> {
 		let mut Forms:Vec<FormClass> = Vec::new();
 
@@ -31,4 +32,5 @@ use syn::{
 };
 
 use crate::Closed::FormClass::ClosedFormClass as FormClass;
+
 use super::ClosedClosedDecl;

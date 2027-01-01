@@ -3,6 +3,7 @@
 /// Every poison row meets its expected outcome in its direction.
 #[test]
 fn Poison_Table() {
+
 	if !crate::Support::Store::Fn().exists() {
 		println!("NotEvaluated: store missing");
 
@@ -11,6 +12,7 @@ fn Poison_Table() {
 
 	let Rows = Environment::Poison::Table::Poison_Table::Fn(
 		&crate::Support::Store::Fn(),
+
 		&crate::Support::Source::Fn(),
 	);
 
@@ -18,11 +20,13 @@ fn Poison_Table() {
 
 	assert!(
 		Rows.iter().filter(|(_, Kind, _)| Kind == "semantic").count() > 0,
+
 		"the table has semantic poisons"
 	);
 
 	assert!(
 		Rows.iter().filter(|(_, Kind, _)| Kind == "cosmetic").count() > 0,
+
 		"the table has cosmetic poisons"
 	);
 

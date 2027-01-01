@@ -2,6 +2,7 @@
 
 /// Reject mutually exclusive flavor overlays.
 pub(crate) fn Fn(Selected:&[String]) -> ErrorResultType<()> {
+
 	let Chosen:Vec<&str> = Exclusive
 		.iter()
 		.copied()
@@ -11,6 +12,7 @@ pub(crate) fn Fn(Selected:&[String]) -> ErrorResultType<()> {
 	if Chosen.len() > 1 {
 		return Err(RuntimeErrorEnum::Refused(format!(
 			"Conflicting flavor overlays: {} are mutually exclusive",
+
 			Chosen.join(" + ")
 		)));
 	}
@@ -31,4 +33,5 @@ use crate::Build::Resolution::Variant::{
 		Resolution::ResolutionResolutionRow as Resolution,
 	},
 };
+
 use self::Fn as Validate_Flavor;

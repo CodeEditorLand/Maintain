@@ -15,6 +15,7 @@ pub fn Fn(
 
 	Transform:fn(&str, &Path) -> String,
 ) -> ErrorResultType<Outcome::FormatOutcomeRow> {
+
 	match crate::Rule::Keys::Keep::Fn(&Target.Path) {
 		true => {},
 

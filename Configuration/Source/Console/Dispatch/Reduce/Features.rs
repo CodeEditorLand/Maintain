@@ -17,14 +17,18 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
 	let Rows = M!(Store::Contract::Feature::Read(&Path) |> Default);
 
 	for Each in Rows {
 		if !Filter.is_empty()
+
 			&& !Each.ID.to_lowercase().contains(&Filter)
+
 			&& !Each.Element.to_lowercase().contains(&Filter)
+
 		{
 			continue;
 		}
@@ -33,12 +37,19 @@ pub(crate) fn Fn(
 			"{:<16} {:<10} capability={} reducer={} macro={} \
 			 checks={} type={} rails={}",
 			Each.ID,
+
 			Each.Element,
+
 			Each.Capability,
+
 			Each.Reducer,
+
 			Each.Macro,
+
 			Each.Checks.join(","),
+
 			if Each.Type.is_empty() { "hole" } else { &Each.Type },
+
 			Each.Rails.join(",")
 		);
 	}

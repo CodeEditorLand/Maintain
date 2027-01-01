@@ -5,10 +5,12 @@
 /// `Keys.json` and `Research/` remain refused.
 #[test]
 fn Scan_Text_Matches_Whole_Filename_Tokens() {
+
 	let Text = "let a = \"Element/Mountain/Configuration/Generated/Fact/Keys.rs\";\nlet b = \"Substrate/Hosted/Source/Code/EnvKeys.rs\";\nlet c = \"StorageKeys.rs\";\nlet d = \"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json\";\nlet e = \"Configuration/DisablePolicy.json\";\nlet f = \"Keys.json\";\nlet g = \"Research/Keys.rs\";\n";
 
 	assert_eq!(
 		Boundary::Scan::Scan_Text::Fn(Text),
+
 		vec![(6, "Keys.json"), (7, "Research/")]
 	);
 }

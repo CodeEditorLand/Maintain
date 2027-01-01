@@ -31,12 +31,18 @@ pub fn Fn(
 ) -> Result<
 	(
 		Vec<Alias::ProjectAlias>,
+
 		Vec<Predicate::ProjectPredicateRow>,
+
 		Vec<Tier::ProjectTier>,
+
 		Vec<Swallow::ProjectSwallow>,
 	),
+
 	Vec<String>,
+
 > {
+
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -71,6 +77,7 @@ pub fn Fn(
 
 			(
 				Parsed.items,
+
 				StdPath::new(&Relative)
 					.parent()
 					.map(|Each| Each.to_path_buf())
@@ -111,8 +118,11 @@ pub fn Fn(
 
 	Ok((
 		Aliases(AliasExpr, Generated)?,
+
 		Predicates(&PredicateExpr, Path)?,
+
 		Tiers(TierExpr, Generated)?,
+
 		Swallows(SwallowExpr, Generated)?,
 	))
 }

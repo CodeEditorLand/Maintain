@@ -53,8 +53,11 @@ pub const Schema:&str = "land.test.applicability.v1";
 /// Closed vocabulary of applicability classes.
 pub const Classes:&[&str] = &[
 	"intentional-variant",
+
 	"intentional-branding",
+
 	"environment-prerequisite",
+
 	"known-upstream-defect",
 ];
 
@@ -65,6 +68,7 @@ const Requires_Keys:&[&str] =
 /// Counts of a structurally valid profile.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Summary {
+
 	/// Number of rules.
 	pub Rules:usize,
 
@@ -79,6 +83,7 @@ pub struct Summary {
 }
 
 fn Non_Empty_String(Value:Option<&serde_json::Value>) -> bool {
+
 	Value
 		.and_then(serde_json::Value::as_str)
 		.map(|Text| !Text.is_empty())
@@ -86,6 +91,7 @@ fn Non_Empty_String(Value:Option<&serde_json::Value>) -> bool {
 }
 
 fn Non_Empty_Trimmed(Value:Option<&serde_json::Value>) -> bool {
+
 	Value
 		.and_then(serde_json::Value::as_str)
 		.map(|Text| !Text.trim().is_empty())
@@ -93,11 +99,13 @@ fn Non_Empty_Trimmed(Value:Option<&serde_json::Value>) -> bool {
 }
 
 fn String_Or_List(Value:&serde_json::Value) -> bool {
+
 	match Value {
 		serde_json::Value::String(Text) => !Text.is_empty(),
 
 		serde_json::Value::Array(Items) => {
 			!Items.is_empty()
+
 				&& Items.iter().all(|Each| Non_Empty_String(Some(Each)))
 		},
 
@@ -112,6 +120,7 @@ fn Validate_Requires(
 
 	Problems:&mut Vec<String>,
 ) -> bool {
+
 	match Requires {
 		serde_json::Value::Null => return false,
 
@@ -120,6 +129,7 @@ fn Validate_Requires(
 				if !Requires_Keys.contains(&Key.as_str()) {
 					Problems.push(format!(
 						"applicability rule {Label}: unknown requires key {Key:?} (allowed: {})",
+
 						Requires_Keys.join(", ")
 					));
 				}
@@ -173,6 +183,7 @@ fn Validate_Requires(
 							.and_then(serde_json::Value::as_str)
 							.map(Hosted::Digest::Is_Valid::Fn)
 							.unwrap_or(false)
+
 						{
 							Problems.push(format!(
 								"applicability rule {Label}: requires.fixture.sha256 must be a 64-character hex SHA-256"
@@ -210,6 +221,7 @@ fn Validate_Rule(
 
 	Summary:&mut Summary,
 ) -> Option<String> {
+
 	let Table = match Rule.as_object() {
 		Some(Table) => Table,
 
@@ -245,9 +257,11 @@ fn Validate_Rule(
 		.and_then(serde_json::Value::as_str)
 		.map(|Class| Classes.contains(&Class))
 		.unwrap_or(false)
+
 	{
 		Problems.push(format!(
 			"applicability rule {Label}: class must be one of {}",
+
 			Classes.join(", ")
 		));
 	}
@@ -388,6 +402,7 @@ fn Validate_Rule(
 pub fn Validate_Profile(
 	Value:&serde_json::Value,
 ) -> Result<Summary, Vec<String>> {
+
 	let mut Problems:Vec<String> = Vec::new();
 
 	let mut Summary = Summary::default();
@@ -408,7 +423,9 @@ pub fn Validate_Profile(
 		Other => {
 			Problems.push(format!(
 				"applicability profile has schema {:?}; expected {:?}",
+
 				Other.unwrap_or("<missing>"),
+
 				Schema
 			))
 		},
@@ -431,6 +448,7 @@ pub fn Validate_Profile(
 	for (Index, Rule) in Rules.iter().enumerate() {
 		if let Some(ID) =
 			Validate_Rule(Rule, Index, &mut Problems, &mut Summary)
+
 		{
 			if IDs.contains(&ID) {
 				Problems.push(format!(
@@ -451,6 +469,7 @@ pub fn Validate_Profile(
 
 /// Validate one applicability profile file; returns every structural problem.
 pub fn Validate_File(Path:&Path) -> Result<Summary, Vec<String>> {
+
 	let Value = Read_JSON(Path).map_err(|Error| vec![Error])?;
 
 	Validate_Profile(&Value)
@@ -458,6 +477,7 @@ pub fn Validate_File(Path:&Path) -> Result<Summary, Vec<String>> {
 
 /// Run the test-applicability static check; returns a report.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("test-applicability");

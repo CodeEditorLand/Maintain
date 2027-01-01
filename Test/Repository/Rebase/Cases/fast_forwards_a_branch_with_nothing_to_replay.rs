@@ -4,6 +4,7 @@
 /// replaying.
 #[test]
 fn Fast_Forwards_A_Branch_With_Nothing_To_Replay() {
+
 	let At = crate::Support::Scratch::Fn("rebase-forward");
 
 	let Handle = crate::Support::Opened::Fn(&At);
@@ -20,7 +21,9 @@ fn Fast_Forwards_A_Branch_With_Nothing_To_Replay() {
 
 	assert_eq!(
 		crate::Support::Tip::Fn(&Handle, "Integration"),
+
 		crate::Support::Tip::Fn(&Handle, "Current"),
+
 		"an empty patch set is moved, not replayed"
 	);
 }

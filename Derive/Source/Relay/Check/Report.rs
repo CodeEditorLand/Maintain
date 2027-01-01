@@ -12,6 +12,7 @@
 /// Resolved and unresolved keys plus dangling values.
 #[derive(Clone)]
 pub struct CheckReportRow {
+
 	/// Table keys whose shape and method both exist in `MainContext`.
 	pub Resolved:Vec<String>,
 
@@ -29,14 +30,19 @@ pub struct CheckReportRow {
 // Canonical DeriveCheckReportRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	CheckReportRowKind,
+
 	"DeriveCheckReportRow",
+
 	CheckReportRow,
+
 	Columns = ["Resolved", "Unresolved", "Dangling", "Evidence"]
 );
+
 /// Canonical Container row for one CheckReportRow.
 pub type CheckReportRowContainer = Carrier::Row<CheckReportRowKind>;
 
 impl CheckReportRow {
+
 	/// Wraps this CheckReportRow row as one canonical Container row.
 	pub fn As_Container(&self) -> CheckReportRowContainer {
 		CheckReportRowContainer::From_Body(String::from("DeriveCheckReportRow"), self.clone())

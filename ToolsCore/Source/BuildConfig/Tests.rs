@@ -23,6 +23,7 @@ use super::{
 };
 
 fn RepoRoot() -> PathBuf {
+
 	Path::new(env!("CARGO_MANIFEST_DIR"))
 		.ancestors()
 		.find(|Each| Each.join("pnpm-workspace.yaml").is_file())
@@ -32,6 +33,7 @@ fn RepoRoot() -> PathBuf {
 
 #[test]
 fn ContainsKeyFindsNestedLtoSettings() {
+
 	let Value:toml::Value = toml::from_str("[profile.release]\nlto = true\n")
 		.expect("parse fixture");
 
@@ -45,6 +47,7 @@ fn ContainsKeyFindsNestedLtoSettings() {
 
 #[test]
 fn RepositoryBuildConfigPasses() {
+
 	let Report = Check(&RepoRoot());
 
 	let Failures = Report
@@ -67,6 +70,7 @@ fn RepositoryBuildConfigPasses() {
 
 #[test]
 fn CollectRustFilesUsesSlashSeparatedRootRelativePaths() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-build-config", "collect");
 
 	std::fs::create_dir_all(Root.join("Source").join("Nested"))
@@ -89,8 +93,10 @@ fn CollectRustFilesUsesSlashSeparatedRootRelativePaths() {
 
 	assert_eq!(
 		Files,
+
 		vec![
 			String::from("Source/Nested/a.rs"),
+
 			String::from("Source/c.rs")
 		]
 	);
@@ -100,6 +106,7 @@ fn CollectRustFilesUsesSlashSeparatedRootRelativePaths() {
 
 #[test]
 fn ConfigProfileJobsAndLtoAreReported() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-build-config", "test");
 
 	std::fs::create_dir_all(Root.join(".cargo"))
@@ -107,6 +114,7 @@ fn ConfigProfileJobsAndLtoAreReported() {
 
 	std::fs::write(
 		Root.join(".cargo/config.toml"),
+
 		"[build]\ntarget-dir = \"Target\"\njobs = 8\n\n\
 		 [profile.dev.package.\"*\"]\nincremental = false\n\n\
 		 [profile.release]\nlto = true\n",
@@ -115,6 +123,7 @@ fn ConfigProfileJobsAndLtoAreReported() {
 
 	std::fs::write(
 		Root.join("Cargo.toml"),
+
 		"[profile.release]\nlto = false\ncodegen-units = 1\npanic = \
 		 \"abort\"\nstrip = true\n",
 	)
@@ -131,10 +140,12 @@ fn ConfigProfileJobsAndLtoAreReported() {
 
 	for Expected in [
 		".cargo/config.toml defines no [profile.release] table",
+
 		".cargo/config.toml defines no lto setting",
 	] {
 		assert!(
 			Failed.contains(&Expected),
+
 			"missing `{Expected}` in {Failed:?}"
 		);
 	}
@@ -144,6 +155,7 @@ fn ConfigProfileJobsAndLtoAreReported() {
 
 #[test]
 fn HotPackagesListsRootDevTablesWithoutWildcard() {
+
 	let Config:toml::Value = toml::from_str(
 		"[profile.dev.package.\"*\"]\nopt-level = 0\n\n\
 		 [profile.dev.package.serde]\nopt-level = 3\n",
@@ -155,16 +167,20 @@ fn HotPackagesListsRootDevTablesWithoutWildcard() {
 
 #[test]
 fn FeatureSplitDetectsStoreFeatureEnablersAndOptionalFeatures() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-build-config", "feature-split");
 
 	for (Member, Text) in [
 		(
 			"Substrate/Store",
+
 			"[package]\nname = \"Store\"\nversion = \"0.0.1\"\n\n\
 			 [features]\ndefault = []\nConsole = []\n",
 		),
+
 		(
 			"Element/Rest",
+
 			"[package]\nname = \"Rest\"\nversion = \"0.0.1\"\n\n\
 			 [dependencies]\nStore = { workspace = true, features = [\"Console\"] }\n",
 		),
@@ -184,11 +200,13 @@ fn FeatureSplitDetectsStoreFeatureEnablersAndOptionalFeatures() {
 		Split
 			.iter()
 			.any(|Each| Each.contains("declares optional feature `Console`")),
+
 		"missing Store feature finding: {Split:?}"
 	);
 
 	assert!(
 		Split.iter().any(|Each| Each.contains("enables Store features")),
+
 		"missing Rest enabler finding: {Split:?}"
 	);
 
@@ -197,16 +215,20 @@ fn FeatureSplitDetectsStoreFeatureEnablersAndOptionalFeatures() {
 
 #[test]
 fn BoundaryViolationsRefuseRestOnMaintainAndKeepMaintainRestEdge() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-build-config", "boundary");
 
 	for (Member, Text) in [
 		(
 			"Element/Rest",
+
 			"[package]\nname = \"Rest\"\nversion = \"0.0.1\"\n\n\
 			 [dependencies]\nMaintain = { workspace = true }\n",
 		),
+
 		(
 			"Element/Maintain",
+
 			"[package]\nname = \"Maintain\"\nversion = \"0.0.1\"\n\n\
 			 [dependencies]\nRest = { workspace = true }\n",
 		),
@@ -226,11 +248,13 @@ fn BoundaryViolationsRefuseRestOnMaintainAndKeepMaintainRestEdge() {
 		Violations
 			.iter()
 			.any(|Each| Each == "Rest must not depend on Maintain"),
+
 		"missing Rest boundary finding: {Violations:?}"
 	);
 
 	assert!(
 		!Violations.iter().any(|Each| Each.starts_with("Maintain must keep")),
+
 		"Maintain's documented Rest edge was rejected: {Violations:?}"
 	);
 
@@ -239,12 +263,14 @@ fn BoundaryViolationsRefuseRestOnMaintainAndKeepMaintainRestEdge() {
 
 #[test]
 fn MountainBuildDependenciesExcludeMaintainAndRest() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-build-config", "mountain");
 
 	std::fs::create_dir_all(Root.join("Element/Mountain")).expect("mountain dir");
 
 	std::fs::write(
 		Root.join("Element/Mountain/Cargo.toml"),
+
 		"[package]\nname = \"Mountain\"\nversion = \"0.0.0\"\n\n[build-dependencies]\nHosted = { workspace = true }\nMaintain = { workspace = true }\nRest = { workspace = true }\n",
 	)
 	.expect("write manifest");
@@ -257,6 +283,7 @@ fn MountainBuildDependenciesExcludeMaintainAndRest() {
 
 	std::fs::write(
 		Root.join("Element/Mountain/Cargo.toml"),
+
 		"[package]\nname = \"Mountain\"\nversion = \"0.0.0\"\n\n[build-dependencies]\nHosted = { workspace = true }\nMountainComposition = { workspace = true }\n",
 	)
 	.expect("write manifest");
@@ -272,6 +299,7 @@ fn MountainBuildDependenciesExcludeMaintainAndRest() {
 
 #[test]
 fn BuildScriptWatchViolationsRefusePlainMissingAndOverBroadWatches() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-build-config", "watch-bad");
 
 	std::fs::create_dir_all(Root.join("Element/Demo/Configuration"))
@@ -279,12 +307,14 @@ fn BuildScriptWatchViolationsRefusePlainMissingAndOverBroadWatches() {
 
 	std::fs::write(
 		Root.join("Element/Demo/Cargo.toml"),
+
 		"[package]\nname = \"Demo\"\nversion = \"0.0.0\"\nbuild = \"Configuration/Build.rs\"\n",
 	)
 	.expect("write manifest");
 
 	std::fs::write(
 		Root.join("Element/Demo/Configuration/Build.rs"),
+
 		"fn main() {\n\tlet mut Directives = Build::New();\n\tDirectives.Watch(\"Missing.rs\");\n\tDirectives.Watch_Existing(\"Documentation/Doc.md\");\n\tprintln!(\"cargo:rerun-if-changed=Missing.rs\");\n}\n",
 	)
 	.expect("write build script");
@@ -295,6 +325,7 @@ fn BuildScriptWatchViolationsRefusePlainMissingAndOverBroadWatches() {
 
 	assert!(
 		Violations.iter().any(|Each| Each.contains("plain Watch/Watch_Exact")),
+
 		"plain Watch was accepted: {Violations:?}"
 	);
 
@@ -302,11 +333,13 @@ fn BuildScriptWatchViolationsRefusePlainMissingAndOverBroadWatches() {
 		Violations
 			.iter()
 			.any(|Each| Each.contains("over-broad `Documentation`")),
+
 		"over-broad Documentation watch was accepted: {Violations:?}"
 	);
 
 	assert!(
 		Violations.iter().any(|Each| Each.contains("unguarded rerun-if-changed")),
+
 		"unguarded raw println was accepted: {Violations:?}"
 	);
 
@@ -315,6 +348,7 @@ fn BuildScriptWatchViolationsRefusePlainMissingAndOverBroadWatches() {
 
 #[test]
 fn BuildScriptWatchViolationsAcceptGuardedExistingWatches() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-build-config", "watch-good");
 
 	std::fs::create_dir_all(Root.join("Element/Demo/Configuration"))
@@ -322,12 +356,14 @@ fn BuildScriptWatchViolationsAcceptGuardedExistingWatches() {
 
 	std::fs::write(
 		Root.join("Element/Demo/Cargo.toml"),
+
 		"[package]\nname = \"Demo\"\nversion = \"0.0.0\"\nbuild = \"Configuration/Build.rs\"\n",
 	)
 	.expect("write manifest");
 
 	std::fs::write(
 		Root.join("Element/Demo/Configuration/Build.rs"),
+
 		"fn main() {\n\tlet mut Directives = Build::New();\n\tDirectives.Watch_Existing(\"Configuration/Source/Thing.rs\");\n\tif std::path::Path::new(\"Proto/Thing.proto\").exists() {\n\t\tprintln!(\"cargo:rerun-if-changed=Proto/Thing.proto\");\n\t}\n}\n",
 	)
 	.expect("write build script");
@@ -343,6 +379,7 @@ fn BuildScriptWatchViolationsAcceptGuardedExistingWatches() {
 
 #[test]
 fn IdentityInventoryGuardRequiresSemanticFilterAndIndexExclusion() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-build-config", "identity-guard");
 
 	std::fs::create_dir_all(Root.join("Substrate/Identity/Source/Inventory"))
@@ -353,12 +390,14 @@ fn IdentityInventoryGuardRequiresSemanticFilterAndIndexExclusion() {
 
 	std::fs::write(
 		Root.join("Substrate/Identity/Source/Inventory/Read.rs"),
+
 		"for Each in [\"HEAD\", \"refs\", \"packed-refs\", \"index\"] {}\n",
 	)
 	.expect("write inventory fixture");
 
 	std::fs::write(
 		Root.join("Substrate/Identity/Source/Snapshot/Read.rs"),
+
 		"fn Fn() {}\n",
 	)
 	.expect("write snapshot fixture");
@@ -369,12 +408,14 @@ fn IdentityInventoryGuardRequiresSemanticFilterAndIndexExclusion() {
 
 	std::fs::write(
 		Root.join("Substrate/Identity/Source/Inventory/Read.rs"),
+
 		"fn Semantic_Entry() { let _ = \".git\"; }\nconst EXCLUDED_DIRECTORIES:&[&str] = &[\".git\"];\nfor Each in [\"HEAD\", \"refs\", \"packed-refs\"] {}\n",
 	)
 	.expect("write filtered inventory fixture");
 
 	std::fs::write(
 		Root.join("Substrate/Identity/Source/Snapshot/Read.rs"),
+
 		"fn In_Inventory() {}\n",
 	)
 	.expect("write filtered snapshot fixture");
@@ -388,18 +429,21 @@ fn IdentityInventoryGuardRequiresSemanticFilterAndIndexExclusion() {
 
 #[test]
 fn MountainManifestsExcludeMaintainAndRest() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-build-config", "mountain-deps");
 
 	std::fs::create_dir_all(Root.join("Element/Mountain/Composition")).expect("composition dir");
 
 	std::fs::write(
 		Root.join("Element/Mountain/Cargo.toml"),
+
 		"[package]\nname = \"Mountain\"\nversion = \"0.0.0\"\n\n[dependencies]\nMaintain = { workspace = true }\n\n[build-dependencies]\nMountainComposition = { workspace = true }\n",
 	)
 	.expect("write mountain manifest");
 
 	std::fs::write(
 		Root.join("Element/Mountain/Composition/Cargo.toml"),
+
 		"[package]\nname = \"MountainComposition\"\nversion = \"0.0.0\"\n\n[dependencies]\nStore = { workspace = true }\nRest = { workspace = true }\n",
 	)
 	.expect("write composition manifest");
@@ -414,12 +458,14 @@ fn MountainManifestsExcludeMaintainAndRest() {
 
 	std::fs::write(
 		Root.join("Element/Mountain/Cargo.toml"),
+
 		"[package]\nname = \"Mountain\"\nversion = \"0.0.0\"\n\n[dependencies]\nHosted = { workspace = true }\n\n[build-dependencies]\nHosted = { workspace = true }\nMountainComposition = { workspace = true }\n",
 	)
 	.expect("write clean mountain manifest");
 
 	std::fs::write(
 		Root.join("Element/Mountain/Composition/Cargo.toml"),
+
 		"[package]\nname = \"MountainComposition\"\nversion = \"0.0.0\"\n\n[dependencies]\nStore = { workspace = true }\nGenerator = { workspace = true }\n",
 	)
 	.expect("write clean composition manifest");
@@ -437,24 +483,33 @@ fn MountainManifestsExcludeMaintainAndRest() {
 
 #[test]
 fn WorkspaceBoundaryViolationsRefuseLayerInversionMaintainDependencyProfileAndCycle() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-build-config", "boundary-bad");
 
 	for (Member, Text) in [
 		("Substrate/Core", "[package]\nname = \"Core\"\nversion = \"0.0.0\"\n"),
+
 		(
 			"Element/App",
+
 			"[package]\nname = \"App\"\nversion = \"0.0.0\"\n\n[dependencies]\nCore = { workspace = true }\nMaintain = { workspace = true }\n",
 		),
+
 		(
 			"Element/Maintain",
+
 			"[package]\nname = \"Maintain\"\nversion = \"0.0.0\"\n\n[dependencies]\nApp = { workspace = true }\n",
 		),
+
 		(
 			"Element/Bad",
+
 			"[package]\nname = \"Bad\"\nversion = \"0.0.0\"\n\n[profile.dev]\nopt-level = 0\n",
 		),
+
 		(
 			"Substrate/Leaky",
+
 			"[package]\nname = \"Leaky\"\nversion = \"0.0.0\"\n\n[dependencies]\nApp = { workspace = true }\n",
 		),
 	] {
@@ -466,9 +521,13 @@ fn WorkspaceBoundaryViolationsRefuseLayerInversionMaintainDependencyProfileAndCy
 
 	let Members = vec![
 		String::from("Substrate/Core"),
+
 		String::from("Element/App"),
+
 		String::from("Element/Maintain"),
+
 		String::from("Element/Bad"),
+
 		String::from("Substrate/Leaky"),
 	];
 
@@ -476,12 +535,16 @@ fn WorkspaceBoundaryViolationsRefuseLayerInversionMaintainDependencyProfileAndCy
 
 	for Expected in [
 		"Substrate crate must not depend on Element crate App",
+
 		"must not depend on the top-level Maintain consumer",
+
 		"member manifest declares a [profile] table",
+
 		"dependency cycle:",
 	] {
 		assert!(
 			Violations.iter().any(|Each| Each.contains(Expected)),
+
 			"missing `{Expected}` in {Violations:?}"
 		);
 	}
@@ -491,16 +554,21 @@ fn WorkspaceBoundaryViolationsRefuseLayerInversionMaintainDependencyProfileAndCy
 
 #[test]
 fn WorkspaceBoundaryViolationsAcceptCleanLayerAndAcyclicGraph() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-build-config", "boundary-good");
 
 	for (Member, Text) in [
 		("Substrate/Core", "[package]\nname = \"Core\"\nversion = \"0.0.0\"\n"),
+
 		(
 			"Element/App",
+
 			"[package]\nname = \"App\"\nversion = \"0.0.0\"\n\n[dependencies]\nCore = { workspace = true }\n",
 		),
+
 		(
 			"Element/Maintain",
+
 			"[package]\nname = \"Maintain\"\nversion = \"0.0.0\"\n\n[dependencies]\nApp = { workspace = true }\n",
 		),
 	] {
@@ -512,7 +580,9 @@ fn WorkspaceBoundaryViolationsAcceptCleanLayerAndAcyclicGraph() {
 
 	let Members = vec![
 		String::from("Substrate/Core"),
+
 		String::from("Element/App"),
+
 		String::from("Element/Maintain"),
 	];
 
@@ -525,19 +595,25 @@ fn WorkspaceBoundaryViolationsAcceptCleanLayerAndAcyclicGraph() {
 
 #[test]
 fn CacheSourceViolationsRefuseVersionMtimeSizeAndWatchTokens() {
+
 	let Bad = "let V = env!(\"CARGO_PKG_VERSION\");\nlet Meta = std::fs::metadata(P)?;\nlet T = Meta.modified();\nlet S = Meta.file_size();\nlet L = Meta.len();\nprintln!(\"cargo:rerun-if-changed=X\");\n";
 
 	let Violations = Cache_Source_Violations("Key.rs", Bad);
 
 	for Expected in [
 		"CARGO_PKG_VERSION",
+
 		".modified()",
+
 		"file_size()",
+
 		"Meta.len",
+
 		"rerun-if-changed",
 	] {
 		assert!(
 			Violations.iter().any(|Each| Each.contains(Expected)),
+
 			"missing `{Expected}` in {Violations:?}"
 		);
 	}
@@ -550,12 +626,14 @@ fn CacheSourceViolationsRefuseVersionMtimeSizeAndWatchTokens() {
 
 	assert!(
 		Cache_Source_Violations("Key.rs", Commented).is_empty(),
+
 		"comment prose must not trip the token scan"
 	);
 }
 
 #[test]
 fn IdentityScopedGuardRequiresTreeSealAndDependencyClosure() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-build-config", "identity-scoped");
 
 	std::fs::create_dir_all(Root.join("Substrate/Identity/Source/Snapshot"))
@@ -563,24 +641,28 @@ fn IdentityScopedGuardRequiresTreeSealAndDependencyClosure() {
 
 	std::fs::write(
 		Root.join("Substrate/Identity/Source/Snapshot/Digest.rs"),
+
 		"Seal::Fn(Profile, &Name, Snapshot);\n",
 	)
 	.expect("write digest fixture");
 
 	std::fs::write(
 		Root.join("Substrate/Identity/Source/Snapshot.rs"),
+
 		"pub struct Struct { pub Reference:String }\n",
 	)
 	.expect("write snapshot fixture");
 
 	std::fs::write(
 		Root.join("Substrate/Identity/Source/Snapshot/Read.rs"),
+
 		"fn Fn() {}\n",
 	)
 	.expect("write read fixture");
 
 	std::fs::write(
 		Root.join("Substrate/Identity/Source/Dependency.rs"),
+
 		"Seal::Fn(Profile, &Name, Closure.as_str());\n",
 	)
 	.expect("write dependency fixture");
@@ -591,24 +673,28 @@ fn IdentityScopedGuardRequiresTreeSealAndDependencyClosure() {
 
 	std::fs::write(
 		Root.join("Substrate/Identity/Source/Snapshot/Digest.rs"),
+
 		"Seal::Fn(Profile, &Name, &Snapshot.Tree);\n",
 	)
 	.expect("write scoped digest fixture");
 
 	std::fs::write(
 		Root.join("Substrate/Identity/Source/Snapshot.rs"),
+
 		"pub struct Struct { pub Tree:Tree::SnapshotTree }\n",
 	)
 	.expect("write scoped snapshot fixture");
 
 	std::fs::write(
 		Root.join("Substrate/Identity/Source/Snapshot/Read.rs"),
+
 		"Tree:super::Tree::SnapshotTree { Entries }\n",
 	)
 	.expect("write scoped read fixture");
 
 	std::fs::write(
 		Root.join("Substrate/Identity/Source/Dependency.rs"),
+
 		"const Schema:&str = \"land.identity.dependency-closure/1\";\nfn Closure_Rows() {}\n",
 	)
 	.expect("write scoped dependency fixture");
@@ -622,6 +708,7 @@ fn IdentityScopedGuardRequiresTreeSealAndDependencyClosure() {
 
 #[test]
 fn WorkspaceGraphViolationsRefuseOrphanMemberUnresolvedDependencyAndStaleEntries() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-build-config", "graph-bad");
 
 	std::fs::create_dir_all(Root.join("Element/App")).expect("app dir");
@@ -630,18 +717,21 @@ fn WorkspaceGraphViolationsRefuseOrphanMemberUnresolvedDependencyAndStaleEntries
 
 	std::fs::write(
 		Root.join("Cargo.toml"),
+
 		"[workspace]\nmembers = [\"Element/App\", \"Element/Missing\"]\n\n[workspace.dependencies]\nStale = { path = \"Element/Gone\" }\nUnused = { path = \"Element/App\" }\n",
 	)
 	.expect("write root manifest");
 
 	std::fs::write(
 		Root.join("Element/App/Cargo.toml"),
+
 		"[package]\nname = \"App\"\nversion = \"0.0.0\"\n\n[dependencies]\nMissingKey = { workspace = true }\n",
 	)
 	.expect("write app manifest");
 
 	std::fs::write(
 		Root.join("Element/Orphan/Cargo.toml"),
+
 		"[package]\nname = \"Orphan\"\nversion = \"0.0.0\"\n",
 	)
 	.expect("write orphan manifest");
@@ -652,13 +742,18 @@ fn WorkspaceGraphViolationsRefuseOrphanMemberUnresolvedDependencyAndStaleEntries
 
 	for Expected in [
 		"orphan crate manifest `Element/Orphan/Cargo.toml`",
+
 		"workspace member `Element/Missing` has no Cargo.toml",
+
 		"dependency `MissingKey` uses workspace = true",
+
 		"`Stale` points at `Element/Gone`, which is not a workspace member",
+
 		"internal [workspace.dependencies] `Unused` is not referenced by any member",
 	] {
 		assert!(
 			Violations.iter().any(|Each| Each.contains(Expected)),
+
 			"missing `{Expected}` in {Violations:?}"
 		);
 	}
@@ -668,6 +763,7 @@ fn WorkspaceGraphViolationsRefuseOrphanMemberUnresolvedDependencyAndStaleEntries
 
 #[test]
 fn WorkspaceGraphViolationsAcceptCompleteMemberAndDependencyGraph() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-build-config", "graph-good");
 
 	std::fs::create_dir_all(Root.join("Element/Core")).expect("core dir");
@@ -676,18 +772,21 @@ fn WorkspaceGraphViolationsAcceptCompleteMemberAndDependencyGraph() {
 
 	std::fs::write(
 		Root.join("Cargo.toml"),
+
 		"[workspace]\nmembers = [\"Element/Core\", \"Element/App\"]\n\n[workspace.dependencies]\nCore = { path = \"Element/Core\" }\n",
 	)
 	.expect("write root manifest");
 
 	std::fs::write(
 		Root.join("Element/Core/Cargo.toml"),
+
 		"[package]\nname = \"Core\"\nversion = \"0.0.0\"\n",
 	)
 	.expect("write core manifest");
 
 	std::fs::write(
 		Root.join("Element/App/Cargo.toml"),
+
 		"[package]\nname = \"App\"\nversion = \"0.0.0\"\n\n[dependencies]\nCore = { workspace = true }\n",
 	)
 	.expect("write app manifest");
@@ -703,12 +802,14 @@ fn WorkspaceGraphViolationsAcceptCompleteMemberAndDependencyGraph() {
 
 #[test]
 fn CacheLayoutGuardAcceptsRepositoryAndRefusesDuplicatedRootOrPolicy() {
+
 	let Root = RepoRoot();
 
 	let Violations = Cache_Layout_Violations(&Root);
 
 	assert!(
 		Violations.is_empty(),
+
 		"cache layout guard failed: {Violations:?}"
 	);
 
@@ -716,17 +817,22 @@ fn CacheLayoutGuardAcceptsRepositoryAndRefusesDuplicatedRootOrPolicy() {
 
 	let Found = Cache_Layout_Source_Violations(
 		"Substrate/Hosted/Source/Stage/Cache.rs",
+
 		Bad,
 	);
 
 	for Expected in [
 		"stage-cache",
+
 		"LAND_STAGE_CACHE",
+
 		"Limits::From_Env",
+
 		"Shared::Root",
 	] {
 		assert!(
 			Found.iter().any(|Each| Each.contains(Expected)),
+
 			"missing `{Expected}` in {Found:?}"
 		);
 	}
@@ -736,9 +842,11 @@ fn CacheLayoutGuardAcceptsRepositoryAndRefusesDuplicatedRootOrPolicy() {
 	assert!(
 		Cache_Layout_Source_Violations(
 			"Substrate/Hosted/Source/Stage/Cache.rs",
+
 			Commented,
 		)
 		.is_empty(),
+
 		"comment prose must not trip the cache layout scan"
 	);
 
@@ -747,6 +855,7 @@ fn CacheLayoutGuardAcceptsRepositoryAndRefusesDuplicatedRootOrPolicy() {
 	assert!(
 		Cache_Layout_Source_Violations(
 			"Substrate/Hosted/Source/Stage/Cache.rs",
+
 			Good,
 		)
 		.is_empty()
@@ -755,14 +864,17 @@ fn CacheLayoutGuardAcceptsRepositoryAndRefusesDuplicatedRootOrPolicy() {
 
 #[test]
 fn CacheLayoutGuardKeepsDocumentedExceptionsAndReportsMissingLayout() {
+
 	let Registry_Legacy = "fn Limits_From_Env() { let _ = Env_U64(\"LAND_REACTOR_REGISTRY_CACHE_MAX_RECORDS\"); }\n";
 
 	assert!(
 		Cache_Layout_Source_Violations(
 			"Element/Mountain/Composition/Configuration/Source/Registry/SettleRegistries/Reactor.rs",
+
 			Registry_Legacy,
 		)
 		.is_empty(),
+
 		"the documented Registry legacy env adapter must stay allowed"
 	);
 
@@ -776,6 +888,7 @@ fn CacheLayoutGuardKeepsDocumentedExceptionsAndReportsMissingLayout() {
 		Violations
 			.iter()
 			.any(|Each| Each.contains("missing cache layout marker")),
+
 		"missing Layout markers must be reported: {Violations:?}"
 	);
 
@@ -783,6 +896,7 @@ fn CacheLayoutGuardKeepsDocumentedExceptionsAndReportsMissingLayout() {
 		Violations.iter().any(|Each| {
 			Each.contains("documented OS-temp cache-root exception drifted")
 		}),
+
 		"missing Derivation temp-root exception markers must be reported: {Violations:?}"
 	);
 
@@ -791,18 +905,28 @@ fn CacheLayoutGuardKeepsDocumentedExceptionsAndReportsMissingLayout() {
 
 #[test]
 fn CacheLayoutGuardReportsEveryForbiddenFamilyLiteral() {
+
 	const SOURCE:&str = "Cache.rs";
 
 	for Directory in [
 		"stage-cache",
+
 		"emit-cache",
+
 		"fact-cache",
+
 		"rest-build-cache",
+
 		"rest-test-compile",
+
 		"frontend-cache",
+
 		"bundle-cache",
+
 		"registry-cache",
+
 		"scan-cache",
+
 		"land-build-reactor",
 	] {
 		let Source = format!(
@@ -814,19 +938,27 @@ fn CacheLayoutGuardReportsEveryForbiddenFamilyLiteral() {
 		assert!(
 			Found.iter().any(|Each| {
 				Each.contains(Directory)
+
 					&& Each.contains("duplicated cache directory literal")
 			}),
+
 			"missing `{Directory}` in {Found:?}"
 		);
 	}
 
 	for Prefix in [
 		"LAND_STAGE_CACHE",
+
 		"LAND_REACTOR_EMIT_CACHE",
+
 		"LAND_REACTOR_REST_CACHE",
+
 		"LAND_REACTOR_FRONTEND_CACHE",
+
 		"LAND_REACTOR_BUNDLE_CACHE",
+
 		"LAND_SCAN_CACHE",
+
 		"LAND_MOUNTAIN_SCRIPT_CACHE",
 	] {
 		let Source = format!(
@@ -838,8 +970,10 @@ fn CacheLayoutGuardReportsEveryForbiddenFamilyLiteral() {
 		assert!(
 			Found.iter().any(|Each| {
 				Each.contains(Prefix)
+
 					&& Each.contains("duplicated cache family prefix")
 			}),
+
 			"missing `{Prefix}` in {Found:?}"
 		);
 	}
@@ -847,6 +981,7 @@ fn CacheLayoutGuardReportsEveryForbiddenFamilyLiteral() {
 
 #[test]
 fn CargoConfigProjectionDetectsDriftFromTemplateHeadTail() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-build-config", "cargo-projection");
 
 	std::fs::create_dir_all(
@@ -862,12 +997,14 @@ fn CargoConfigProjectionDetectsDriftFromTemplateHeadTail() {
 
 	std::fs::write(
 		Root.join("Element/Maintain/TemplateCore/Source/CargoConfig/Head.toml"),
+
 		Head,
 	)
 	.expect("head");
 
 	std::fs::write(
 		Root.join("Element/Maintain/TemplateCore/Source/CargoConfig/Tail.toml"),
+
 		Tail,
 	)
 	.expect("tail");
@@ -879,6 +1016,7 @@ fn CargoConfigProjectionDetectsDriftFromTemplateHeadTail() {
 
 	std::fs::write(
 		Root.join(".cargo/config.toml"),
+
 		format!("{}{Tail}", Head.replace("jobs = 1", "jobs = 8")),
 	)
 	.expect("drifted config");
@@ -889,6 +1027,7 @@ fn CargoConfigProjectionDetectsDriftFromTemplateHeadTail() {
 		Violations.iter().any(|Each| Each
 			.contains("differs from the TemplateCore CargoConfig Head/Tail projection")
 			&& Each.contains("line 2")),
+
 		"missing drift finding: {Violations:?}"
 	);
 
@@ -901,6 +1040,7 @@ fn CargoConfigProjectionDetectsDriftFromTemplateHeadTail() {
 
 	assert!(
 		Missing.iter().any(|Each| Each.contains("Tail.toml")),
+
 		"missing tail finding: {Missing:?}"
 	);
 

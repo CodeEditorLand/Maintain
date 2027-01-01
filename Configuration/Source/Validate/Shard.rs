@@ -50,6 +50,7 @@ pub const Schema:&str = "Land.VerificationShard/1";
 
 /// Every canonical knowledge shard name in `Store::Shard::All` order.
 pub fn Names() -> Vec<String> {
+
 	Store::Shard::All::Fn()
 		.into_iter()
 		.map(|Each| Each.Name().to_string())
@@ -58,6 +59,7 @@ pub fn Names() -> Vec<String> {
 
 /// Resolve one requested shard name to its canonical `Store::Shard` name.
 pub fn Normalize(Name:&str) -> Result<String, String> {
+
 	let Trimmed = Name.trim();
 
 	Store::Shard::Of::Name(Trimmed)
@@ -67,6 +69,7 @@ pub fn Normalize(Name:&str) -> Result<String, String> {
 
 /// Deduplicate and order shard names in `Store::Shard::All` order.
 fn Ordered<'a>(Shards:impl IntoIterator<Item = &'a str>) -> Vec<String> {
+
 	let Wanted:BBTreeSet<String> = Shards
 		.into_iter()
 		.map(|Each| Each.trim().to_string())
@@ -83,6 +86,7 @@ fn Ordered<'a>(Shards:impl IntoIterator<Item = &'a str>) -> Vec<String> {
 /// Knowledge shards named by one `Target/Knowledge.redb#<Section>` selector
 /// or bare section name.
 pub fn Of_Section(Section:&str) -> Vec<String> {
+
 	let Raw = Section.trim();
 
 	if Raw.is_empty() {
@@ -123,6 +127,7 @@ pub fn Of_Section(Section:&str) -> Vec<String> {
 
 /// Knowledge shards one root-relative changed path can affect.
 pub fn Of_Path(Path:&str) -> Vec<String> {
+
 	let Path = crate::Validate::Select::Normalize(Path);
 
 	if Path.is_empty() {
@@ -131,6 +136,7 @@ pub fn Of_Path(Path:&str) -> Vec<String> {
 
 	if Path == "Target/Knowledge.redb"
 		|| Path.starts_with("Target/Knowledge.redb#")
+
 	{
 		return Of_Section(&Path);
 	}
@@ -172,6 +178,7 @@ pub fn Of_Path(Path:&str) -> Vec<String> {
 	if Path == "Substrate/Store/Source"
 		|| Path == "Substrate/Store/Cargo.toml"
 		|| Path.starts_with("Substrate/Tabular/")
+
 	{
 		return Names();
 	}
@@ -181,6 +188,7 @@ pub fn Of_Path(Path:&str) -> Vec<String> {
 
 /// Knowledge shards one generation-ledger selector affects.
 pub fn Of_Selector(Value:&str) -> Vec<String> {
+
 	let Clean = Value.trim();
 
 	if Clean.is_empty() {
@@ -189,6 +197,7 @@ pub fn Of_Selector(Value:&str) -> Vec<String> {
 
 	if Clean == "Target/Knowledge.redb"
 		|| Clean.starts_with("Target/Knowledge.redb#")
+
 	{
 		return Of_Section(Clean);
 	}
@@ -200,6 +209,7 @@ pub fn Of_Selector(Value:&str) -> Vec<String> {
 
 /// Knowledge shards one declared validator or gate input affects.
 pub fn Of_Input(Input:&Input_Declaration) -> Vec<String> {
+
 	match Input.Kind {
 		Input_Kind::File => Of_Path(Input.Value),
 
@@ -217,6 +227,7 @@ pub fn Of_Input(Input:&Input_Declaration) -> Vec<String> {
 
 /// Union of the shards of every declared input, in canonical shard order.
 pub fn Of_Inputs(Inputs:&[Input_Declaration]) -> Vec<String> {
+
 	let Found:Vec<String> =
 		Inputs.iter().flat_map(|Each| Of_Input(Each)).collect();
 
@@ -225,6 +236,7 @@ pub fn Of_Inputs(Inputs:&[Input_Declaration]) -> Vec<String> {
 
 /// Knowledge shards of one registered validator.
 pub fn Of_Validator(Name:&str) -> Vec<String> {
+
 	match crate::Registry::Validators().iter().find(|Each| Each.Name == Name) {
 		Some(Row) => Of_Inputs(Row.Inputs),
 
@@ -234,6 +246,7 @@ pub fn Of_Validator(Name:&str) -> Vec<String> {
 
 /// Knowledge shards of one named gate (`Gate::Checks` row or derivation gate).
 pub fn Of_Gate(Name:&str) -> Vec<String> {
+
 	let mut Found:Vec<String> = Of_Inputs(crate::Gate::Checks::Inputs(Name));
 
 	for Gate in crate::Registry::Derivation_Gates() {
@@ -247,6 +260,7 @@ pub fn Of_Gate(Name:&str) -> Vec<String> {
 
 /// Knowledge shards of one verification-matrix row.
 pub fn Of_Row(Row:&Row) -> Vec<String> {
+
 	let mut Found:Vec<String> = Vec::new();
 
 	Found.extend(Of_Path(Row.Source));
@@ -270,6 +284,7 @@ pub fn Of_Row(Row:&Row) -> Vec<String> {
 
 /// Knowledge shards of one generation-ledger row.
 pub fn Of_Entry(Inputs:&[&str], Outputs:&[&str], Source:&str) -> Vec<String> {
+
 	let mut Found:Vec<String> = Vec::new();
 
 	for Input in Inputs {
@@ -295,6 +310,7 @@ pub fn Group(
 
 	Shard_Of:impl Fn(&str) -> Vec<String>,
 ) -> Vec<(String, Vec<String>)> {
+
 	let mut Groups:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for Name in Names {
@@ -327,6 +343,7 @@ pub fn Group(
 fn Names_Order() -> Vec<String> { Names() }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use ::GeneratorRegistry::{Input_Declaration, Input_Kind};
 
 use ::VerificationMatrix::Model::Row;

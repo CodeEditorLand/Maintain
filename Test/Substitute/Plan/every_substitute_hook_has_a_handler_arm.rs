@@ -5,6 +5,7 @@
 /// return `None`.
 #[test]
 fn Every_Substitute_Hook_Has_A_Handler_Arm() {
+
 	let Plan = crate::Support::Planned::Fn();
 
 	let (Fixture, Root) = crate::Support::DispatchContext::Fn();
@@ -12,6 +13,7 @@ fn Every_Substitute_Hook_Has_A_Handler_Arm() {
 	for Hook in Store::Workflow::Procedure::Substitute_Handlers::Const {
 		assert!(
 			Substitute::Pipeline::Handler_For::Fn(Hook).is_some(),
+
 			"Handler_For resolves `{Hook}`"
 		);
 
@@ -26,6 +28,7 @@ fn Every_Substitute_Hook_Has_A_Handler_Arm() {
 		if let Err(Cause) = &Outcome {
 			assert!(
 				!Cause.contains(&format!("unknown substitute hook: {Hook}")),
+
 				"the runner dispatches `{Hook}` to its handler, got: {Cause}"
 			);
 		}
@@ -37,18 +40,22 @@ fn Every_Substitute_Hook_Has_A_Handler_Arm() {
 
 		assert!(
 			Folded.Outcome == "Ran" || Folded.Outcome == "Refused",
+
 			"the runner marks `{Hook}` Ran or Refused, got: {}",
+
 			Folded.Outcome
 		);
 	}
 
 	assert!(
 		Substitute::Pipeline::Handler_For::Fn("retire").is_none(),
+
 		"retire is terminal and has no handler"
 	);
 
 	assert!(
 		Substitute::Pipeline::Handler_For::Fn("bogus").is_none(),
+
 		"an unknown hook has no handler"
 	);
 

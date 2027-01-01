@@ -11,6 +11,7 @@
 
 /// Whether `Value` is a plain Rust identifier.
 pub fn Fn(Value:&str) -> bool {
+
 	let mut Chars = Value.chars();
 
 	let First = match Chars.next() {

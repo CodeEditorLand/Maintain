@@ -27,6 +27,7 @@ pub mod Status;
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct InventoryRequire {
+
 	/// Every program the update pass needs before it starts.
 	#[serde(default)]
 	pub Binaries:Vec<Binary::RequireBinary>,

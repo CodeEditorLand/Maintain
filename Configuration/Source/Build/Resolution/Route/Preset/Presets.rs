@@ -7,6 +7,7 @@
 /// plus `Extra_Presets`) instead of reading a generated TypeScript table at
 /// runtime or keeping a parallel fallback list.
 pub fn List() -> &'static [String] {
+
 	static LIST:OnceLock<Vec<String>> = OnceLock::new();
 
 	LIST.get_or_init(|| {

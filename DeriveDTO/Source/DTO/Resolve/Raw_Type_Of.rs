@@ -11,6 +11,7 @@
 
 /// Reduce one `syn::Type` to a `Raw_Type`.
 pub fn Fn(Type:&Type) -> Raw_Type {
+
 	match Type {
 		Type::Path(Path) => {
 			let Segments:Vec<String> = Path

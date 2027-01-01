@@ -43,6 +43,7 @@
 
 /// One legacy readiness file with its removal-only baseline lines.
 struct Legacy_File {
+
 	/// Repository-relative forward-slash path.
 	Path:&'static str,
 
@@ -61,6 +62,7 @@ struct Legacy_File {
 /// Removal-only: delete a line when it is migrated, delete the row at zero.
 const Legacy_Files:&[Legacy_File] = &[
 	Legacy_File {
+
 		Path:"Element/Common/TypeScript/Function/CoordinateReadiness.ts",
 
 		Timers:&[],
@@ -69,7 +71,9 @@ const Legacy_Files:&[Legacy_File] = &[
 
 		Reason:"Shared readiness primitive default budget when a caller omits TimeoutMs; every readiness caller passes the authored Boot/Service timeout; candidate for an explicit policy-derived default",
 	},
+
 	Legacy_File {
+
 		Path:"Element/Sky/Source/Workbench/Boot/Function/WaitForHostInvoke.ts",
 
 		Timers:&[],
@@ -78,7 +82,9 @@ const Legacy_Files:&[Legacy_File] = &[
 
 		Reason:"Boot host-invoke poll tick; the timeout now comes from Boot.ServiceReadiness; the tick has no authored row and should be replaced by an event-driven host-ready signal",
 	},
+
 	Legacy_File {
+
 		Path:"Element/Sky/Source/Workbench/Boot/Function/WaitForTauriInvoke.ts",
 
 		Timers:&[],
@@ -87,20 +93,26 @@ const Legacy_Files:&[Legacy_File] = &[
 
 		Reason:"Boot Tauri-invoke poll tick; the timeout now comes from Boot.ServiceReadiness; the tick has no authored row and should be replaced by an event-driven Tauri-ready signal",
 	},
+
 	Legacy_File {
+
 		Path:"Element/Sky/Source/Function/Sky/Bridge/ServiceReadiness.ts",
 
 		Timers:&[],
 
 		Literals:&[
 			"TimeoutMs: Options.TimeoutMs ?? 30000,",
+
 			"const RetryMs = Options.RetryMs ?? 250;",
+
 			"const MaxRetries = Options.MaxRetries ?? 40;",
 		],
 
 		Reason:"Shared readiness gate/wait/queue defaults (30 s wait, 250 ms keyed retry, 40 retries); callers opt into explicit bounded retry and the default gate is event-only; candidate policy rows owned by the Sky readiness installer",
 	},
+
 	Legacy_File {
+
 		Path:"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
 
 		Timers:&[],
@@ -109,7 +121,9 @@ const Legacy_Files:&[Legacy_File] = &[
 
 		Reason:"Legacy InvokeMountainWithRetry attempt ceiling; the retry waits, delayed output/instance flush timers and the page-lifetime provider poll now schedule through Common Clock and the 500 ms coalescer was deleted in task-205; collapse the retry tables to an activation policy in the terminal installer follow-up",
 	},
+
 	Legacy_File {
+
 		Path:"Element/Sky/Source/Function/Sky/Bridge/InstallTaskService.ts",
 
 		Timers:&[],
@@ -118,7 +132,9 @@ const Legacy_Files:&[Legacy_File] = &[
 
 		Reason:"Task-service bootstrap attempt ceiling of 20 exceeds every authored Hosted::Backoff::Policy::Class_Ceilings.Max_Attempts row (Interactive 2, Activation 3, Background 4, Stream 1); the retry interval now comes from Bridge.ServiceReadiness.Retry; the ceiling needs a product/owner decision",
 	},
+
 	Legacy_File {
+
 		Path:"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
 
 		Timers:&[],
@@ -127,7 +143,9 @@ const Legacy_Files:&[Legacy_File] = &[
 
 		Reason:"Wiring retry attempt ceiling (the delay now comes from Bridge.WiringRetry); the zero-delay diagnostics probe deferral now schedules through Common Clock",
 	},
+
 	Legacy_File {
+
 		Path:"Element/Cocoon/Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.ts",
 
 		Timers:&[],
@@ -136,7 +154,9 @@ const Legacy_Files:&[Legacy_File] = &[
 
 		Reason:"LSP relay document-readiness default budget (parameter default) owned by the relay/session lane; candidate for an authored operation-class row",
 	},
+
 	Legacy_File {
+
 		Path:"Element/Cocoon/Source/Protocol/Relay/Function/Flow/Limits.ts",
 
 		Timers:&[],
@@ -145,7 +165,9 @@ const Legacy_Files:&[Legacy_File] = &[
 
 		Reason:"Relay flow-controller attempt ceiling of 3 matches the authored Hosted::Backoff::Policy Activation class ceiling; the retry base and delay ceiling now come from Relay.RetryBase/Relay.RetryCap; the TypeScript consumer awaits the generated DecisionPolicy projection of Class_Ceilings.Max_Attempts",
 	},
+
 	Legacy_File {
+
 		Path:"Element/Cocoon/Source/Telemetry/OTLPBridge/Function/CaptureSpan.ts",
 
 		Timers:&[],
@@ -159,25 +181,45 @@ const Legacy_Files:&[Legacy_File] = &[
 /// Readiness and retry roots scanned for raw timers and policy literals.
 const Readiness_Roots:&[&str] = &[
 	"Element/Common/TypeScript/Function/CoordinateReadiness.ts",
+
 	"Element/Sky/Source/Workbench/Boot/Function",
+
 	"Element/Sky/Source/Function/Sky/Bridge/ServiceReadiness.ts",
+
 	"Element/Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts",
+
 	"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
+
 	"Element/Sky/Source/Function/Sky/Bridge/InstallTaskService.ts",
+
 	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
+
 	"Element/Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts",
+
 	"Element/Sky/Source/Function/Sky/Bridge/InstallTests.ts",
+
 	"Element/Cocoon/Source/Protocol/Reverse/Language/Feature/Function/RetryMissingDocument.ts",
+
 	"Element/Cocoon/Source/Protocol/EditorFlow/Editor/Function/ResolveEditorIDForURI.ts",
+
 	"Element/Cocoon/Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.ts",
+
 	"Element/Cocoon/Source/Protocol/Relay/Function/Flow/Limits.ts",
+
 	"Element/Cocoon/Source/Protocol/Relay/Function/Transport/CreateRelay.ts",
+
 	"Element/Cocoon/Source/Protocol/ReverseDefaults/Function/WaitForExtensionHostStorageFlush.ts",
+
 	"Element/Cocoon/Source/Protocol/Server/Function/Notification/RelayNotificationToMountain.ts",
+
 	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts",
+
 	"Element/Cocoon/Source/Telemetry/OTLPBridge/Function/CaptureSpan.ts",
+
 	"Element/Mountain/Configuration/Source/Binary/Host/DebugREPL/Forms",
+
 	"Element/Mountain/Configuration/Source/Environment/Transport/IPCProvider/ReactorBestEffort/Config.rs",
+
 	"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Helpers/SearchLane.rs",
 ];
 
@@ -190,20 +232,30 @@ const Extensions:&[&str] = &[".ts", ".tsx", ".astro", ".rs"];
 /// Directory names never descended into while scanning readiness roots.
 const Ignore_Directories:&[&str] = &[
 	"node_modules",
+
 	"Target",
+
 	"target",
+
 	"Generated",
+
 	"generated",
+
 	"Documentation",
+
 	"Test",
+
 	"tests",
+
 	"dist",
+
 	".git",
 ];
 
 /// Report new raw timers and numeric timeout/retry literals in readiness paths
 /// and ratchet the removal-only legacy baseline.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("readiness-literals");
@@ -250,7 +302,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			let Scan = match Hosted::Scan::File::Text(File) {
 				Ok(Text) => {
 					let Is_TypeScript = Relative.ends_with(".ts")
+
 						|| Relative.ends_with(".tsx")
+
 						|| Relative.ends_with(".astro");
 
 					let Baseline = Legacy_Files
@@ -271,7 +325,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				.map(|(Relative, File)| match Hosted::Scan::File::Text(File) {
 					Ok(Text) => {
 						let Is_TypeScript = Relative.ends_with(".ts")
+
 							|| Relative.ends_with(".tsx")
+
 							|| Relative.ends_with(".astro");
 
 						let Baseline = Legacy_Files
@@ -280,8 +336,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 						Some(Scan_Readiness(
 							Relative,
+
 							&Text,
+
 							Is_TypeScript,
+
 							Baseline,
 						))
 					},
@@ -304,6 +363,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		Shrunk.extend(Notes);
 	}
+
 	if New_Hits.is_empty() {
 		Out.Pass(
 			"no-new-readiness-literals",
@@ -325,6 +385,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}) {
 			Shrunk.push(format!(
 				"{}: baseline row is outside the scanned readiness roots; delete it",
+
 				Row.Path
 			));
 		}
@@ -352,10 +413,14 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 /// Scan one readiness file against its optional legacy baseline row.
 fn Scan_Readiness(
 	Relative:&str,
+
 	Text:&str,
+
 	Is_TypeScript:bool,
+
 	Baseline:Option<&Legacy_File>,
 ) -> (usize, Vec<String>, Vec<String>) {
+
 	let mut Remaining_Timers:Vec<&str> =
 		Baseline.map(|Row| Row.Timers.to_vec()).unwrap_or_default();
 
@@ -374,6 +439,7 @@ fn Scan_Readiness(
 
 			if let Some(Index) =
 				Remaining_Timers.iter().position(|Each| *Each == Code)
+
 			{
 				Remaining_Timers.remove(Index);
 
@@ -399,6 +465,7 @@ fn Scan_Readiness(
 
 		if let Some(Position) =
 			Remaining_Literals.iter().position(|Each| *Each == Code)
+
 		{
 			Remaining_Literals.remove(Position);
 
@@ -415,8 +482,11 @@ fn Scan_Readiness(
 	}
 
 	if Baseline.is_some()
+
 		&& Remaining_Timers.is_empty()
+
 		&& Remaining_Literals.is_empty()
+
 	{
 		// Entire row consumed: nothing to report.
 	} else if Baseline.is_some() {
@@ -438,15 +508,18 @@ fn Scan_Readiness(
 
 /// Trimmed code portion of one source line (text before `//`).
 fn Trimmed_Code(Raw_Line:&str) -> &str {
+
 	Raw_Line.split("//").next().unwrap_or(Raw_Line).trim()
 }
 
 /// Whether `Identifier` names a timeout/retry/poll budget or attempt ceiling.
 fn Timing_Identifier(Identifier:&str) -> bool {
+
 	let Lower = Identifier.to_ascii_lowercase();
 
 	[
 		"timeout", "retry", "retries", "backoff", "poll", "interval", "delay",
+
 		"budget", "deadline", "attempt", "attempts", "wait", "sleep", "timer",
 	]
 	.iter()
@@ -455,6 +528,7 @@ fn Timing_Identifier(Identifier:&str) -> bool {
 
 /// Trailing identifier characters of `Prefix`.
 fn Trailing_Identifier(Prefix:&str) -> String {
+
 	Prefix
 		.trim_end()
 		.chars()
@@ -468,6 +542,7 @@ fn Trailing_Identifier(Prefix:&str) -> String {
 
 /// Whether a numeric token is a non-zero budget rather than an event-only `0`.
 fn Nonzero_Number(Rest:&str) -> bool {
+
 	let Token:String = Rest
 		.chars()
 		.take_while(|Ch| Ch.is_ascii_alphanumeric() || *Ch == '_')
@@ -482,6 +557,7 @@ fn Nonzero_Number(Rest:&str) -> bool {
 
 /// A timing/retry identifier assigned or defaulted to a non-zero number.
 fn Assignment_Literal(Line:&str) -> Option<&'static str> {
+
 	// Loop counters (`for (let Attempt = 1; ...)`) are iteration indices, not
 	// timeout/retry budgets.
 	if Line.starts_with("for (") {
@@ -507,6 +583,7 @@ fn Assignment_Literal(Line:&str) -> Option<&'static str> {
 		if *Byte == b'=' {
 			if matches!(
 				Previous,
+
 				b'=' | b'!'
 					| b'<'
 					| b'>'
@@ -550,7 +627,9 @@ fn Assignment_Literal(Line:&str) -> Option<&'static str> {
 			let Rest = Value.trim_start();
 
 			if Rest.chars().next().is_some_and(|Ch| Ch.is_ascii_digit())
+
 				&& Nonzero_Number(Rest)
+
 			{
 				return Some("numeric timeout/retry literal");
 			}
@@ -565,8 +644,11 @@ fn Assignment_Literal(Line:&str) -> Option<&'static str> {
 		let Rest = Line[Position + 2..].trim_start();
 
 		if Timing_Identifier(&Identifier)
+
 			&& Rest.chars().next().is_some_and(|Ch| Ch.is_ascii_digit())
+
 			&& Nonzero_Number(Rest)
+
 		{
 			return Some("numeric timeout/retry default literal");
 		}
@@ -577,12 +659,15 @@ fn Assignment_Literal(Line:&str) -> Option<&'static str> {
 
 /// A literal millisecond/second duration argument in Rust.
 fn Duration_Literal(Line:&str) -> Option<&'static str> {
+
 	for Token in ["Duration::from_millis(", "Duration::from_secs("] {
 		if let Some(Position) = Line.find(Token) {
 			let Rest = Line[Position + Token.len()..].trim_start();
 
 			if Rest.chars().next().is_some_and(|Ch| Ch.is_ascii_digit())
+
 				&& Nonzero_Number(Rest)
+
 			{
 				return Some("numeric duration literal");
 			}
@@ -594,6 +679,7 @@ fn Duration_Literal(Line:&str) -> Option<&'static str> {
 
 /// Whether one code line carries a numeric timeout/retry literal.
 fn Policy_Literal(Line:&str, Is_TypeScript:bool) -> Option<&'static str> {
+
 	if Line.is_empty() {
 		return None;
 	}

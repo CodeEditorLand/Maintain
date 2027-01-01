@@ -20,6 +20,7 @@ pub fn Fn(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
+
 	match Node {
 		ast::Expression::ParenthesizedExpression(Parenthesized) => {
 			Fn(&Parenthesized.expression, Scope)
@@ -142,6 +143,7 @@ pub fn Fn(
 							));
 							},
 						},
+
 						Each.type_annotation.as_deref().and_then(|Each| {
 							match &Each.type_annotation {
 								ast::TSType::TSNumberKeyword(_) => {
@@ -180,6 +182,7 @@ pub fn Fn(
 
 			Working.Parameter.insert(
 				Parameter.clone(),
+
 				Type.clone().unwrap_or_else(|| "Any".to_string()),
 			);
 

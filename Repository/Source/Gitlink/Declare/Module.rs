@@ -50,6 +50,7 @@ pub mod Traverse;
 /// Returns `Enum::IO` when a file cannot be read or written, or
 /// `Enum::Manifest` when a file cannot be parsed.
 pub fn Fn(Root:&Path, DryRun:bool) -> ErrorResultType<()> {
+
 	let Tree = crate::Gitlink::Declare::Module::Traverse::Walk::Fn(Root);
 
 	// Every file is its own read, parse, index reconcile and render, so the
@@ -57,6 +58,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> ErrorResultType<()> {
 	// so a reader sees the same output as a sequential pass.
 	let Outcomes = Pool::Ordered::Fn::Fn(
 		&Tree,
+
 		|Target:&PathBuf| -> ErrorResultType<Model::Outcome::ModelOutcomeRow> {
 			let File = Target.join(".gitmodules");
 
@@ -71,6 +73,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> ErrorResultType<()> {
 			let (Found, Warnings) =
 				crate::Gitlink::Declare::Module::Link::Reconcile::Fn(
 					Target,
+
 					&mut Document,
 				)?;
 
@@ -100,9 +103,12 @@ pub fn Fn(Root:&Path, DryRun:bool) -> ErrorResultType<()> {
 		for Each in &Outcome.Found {
 			Report::Detail(
 				Word::Write,
+
 				&[
 					&File.display().to_string(),
+
 					::Runtime::Report::Phase::Fn(DryRun, "would add", "added"),
+
 					Each,
 				],
 			);
@@ -120,11 +126,15 @@ pub fn Fn(Root:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 		Report::Detail(
 			Word::Write,
+
 			&[
 				&File.display().to_string(),
+
 				::Runtime::Report::Phase::Fn(
 					DryRun,
+
 					"would normalise",
+
 					"normalised",
 				),
 			],
@@ -140,12 +150,18 @@ pub fn Fn(Root:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			&Written.to_string(),
+
 			::Runtime::Report::Phase::Fn(DryRun, "to write", "written"),
+
 			&Clean.to_string(),
+
 			"already",
+
 			&Added.to_string(),
+
 			"sections added",
 		],
 	);

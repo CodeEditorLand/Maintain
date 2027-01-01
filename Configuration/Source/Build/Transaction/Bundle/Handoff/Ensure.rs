@@ -18,9 +18,11 @@ pub fn Fn(
 
 	Release:bool,
 ) -> ErrorResultType<Handoff> {
+
 	if Plan.Mode != "bundled" {
 		return Err(RuntimeErrorEnum::Refused(format!(
 			"Bundle::Ensure requires mode=bundled; profile {} resolved mode={}",
+
 			Plan.Profile, Plan.Mode
 		)));
 	}
@@ -73,6 +75,7 @@ pub fn Fn(
 
 	Hosted::File::WriteChanged::Fn(
 		&Request_Path,
+
 		&(serde_json::to_string_pretty(&Request).map_err(|Cause| {
 			RuntimeErrorEnum::Refused(format!("bundle request serialise: {Cause}"))
 		})? + "\n"),
@@ -80,6 +83,7 @@ pub fn Fn(
 	.map_err(|Cause| {
 		RuntimeErrorEnum::Refused(format!(
 			"bundle request {}: {Cause}",
+
 			Request_Path.display()
 		))
 	})?;
@@ -101,13 +105,17 @@ pub fn Fn(
 
 	let Args_Owned = Rest::CLI::Parser::Registry::Command(
 		Rest::CLI::Parser::Registry::WorkbenchBundle,
+
 		&[
 			(
 				Rest::CLI::Parser::Registry::Request.Name,
+
 				Some(Request_Rel.as_str()),
 			),
+
 			(
 				Rest::CLI::Parser::Registry::Out.Name,
+
 				Some(Out_Rel.as_str()),
 			),
 		],
@@ -126,11 +134,17 @@ pub fn Fn(
 	// directly and touches no cache file.
 	let Manifest_Digest = crate::Build::Transaction::Bundle::Cache::Run::Fn(
 		LandRoot,
+
 		&Request,
+
 		&Out_Directory,
+
 		&Out_Rel,
+
 		Some(Path::new(&Program)),
+
 		&*Environment,
+
 		|| {
 			let Code = ::Runtime::Command::Stream::Fn(
 				&Program, &Args, LandRoot, &Pairs,
@@ -144,12 +158,14 @@ pub fn Fn(
 			if Code != 0 {
 				return Err(RuntimeErrorEnum::Refused(format!(
 					"Rest WorkbenchBundle exited {Code} for buildID {}",
+
 					Plan.BuildID
 				)));
 			}
 
 			Validate_Manifest(&Out_Directory, &Manifest_Path, Plan)
 		},
+
 		|| Validate_Manifest(&Out_Directory, &Manifest_Path, Plan),
 	)?;
 
@@ -172,6 +188,7 @@ pub fn Fn(
 
 	Environment.insert(
 		String::from("LAND_REST_BUNDLE_BUILD_ID"),
+
 		Plan.BuildID.clone(),
 	);
 
@@ -185,6 +202,7 @@ pub fn Fn(
 
 	Environment.insert(
 		String::from("LandBundleManifestDigest"),
+
 		Manifest_Digest.clone(),
 	);
 
@@ -214,6 +232,7 @@ use std::path::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Generator::Runtime::Error::{
 	RuntimeErrorEnum,
 	Result::ErrorResultType,
@@ -234,4 +253,5 @@ use crate::Build::{
 		},
 	},
 };
+
 use self::Fn as Ensure;

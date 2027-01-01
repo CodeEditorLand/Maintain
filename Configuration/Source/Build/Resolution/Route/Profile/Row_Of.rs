@@ -2,6 +2,7 @@
 
 /// Map a profile and its preset onto a Route/Variant row.
 pub fn Fn(Profile:&str, Preset:&Preset) -> Route_Row {
+
 	let BundledProfile = Is_Bundled_Profile(Profile);
 
 	let (Variant, Pack, Boot) = match Preset.Shell.as_str() {
@@ -81,4 +82,5 @@ use crate::Build::Resolution::Route::{
 		Route_Row::TableRoute_Row as Route_Row,
 	},
 };
+
 use self::Fn as Row_Of;

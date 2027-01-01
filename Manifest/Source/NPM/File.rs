@@ -20,6 +20,7 @@
 /// A `package.json` as text and as parsed data.
 #[derive(Debug, Clone)]
 pub struct NPMFileRow {
+
 	/// The absolute path of the file.
 	pub Path:PathBuf,
 
@@ -33,6 +34,7 @@ pub struct NPMFileRow {
 
 /// Validates one NPMFileRow row: Text is required.
 pub fn Validate_NPMFileRow(Body:&NPMFileRow) -> Result<(), String> {
+
 	if Body.Text.trim().is_empty() {
 		return Err(String::from("ManifestNPMFileRow: Text is required"));
 	}
@@ -43,15 +45,21 @@ pub fn Validate_NPMFileRow(Body:&NPMFileRow) -> Result<(), String> {
 // Canonical ManifestNPMFileRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	NPMFileRowKind,
+
 	"ManifestNPMFileRow",
+
 	NPMFileRow,
+
 	Columns = ["Path", "Text", "Data"],
+
 	Validate = Validate_NPMFileRow
 );
+
 /// Canonical Container row for one NPMFileRow.
 pub type NPMFileRowContainer = Carrier::Row<NPMFileRowKind>;
 
 impl NPMFileRow {
+
 	/// Wraps this NPMFileRow row as one canonical Container row.
 	pub fn As_Container(&self) -> NPMFileRowContainer {
 		NPMFileRowContainer::From_Body(format!("ManifestNPMFileRow:{}", self.Text), self.clone())

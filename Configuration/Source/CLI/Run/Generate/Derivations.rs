@@ -70,6 +70,7 @@ pub mod Verb {
 
 /// Resolve the requested ids against the catalog, preserving catalog order.
 fn Select(Only:&[String]) -> Result<Vec<&'static str>, String> {
+
 	if Only.is_empty() {
 		return Ok(crate::Derivation::Catalog::IDs());
 	}
@@ -80,6 +81,7 @@ fn Select(Only:&[String]) -> Result<Vec<&'static str>, String> {
 		if crate::Derivation::Catalog::Find(ID).is_none() {
 			return Err(format!(
 				"unknown derivation id `{ID}`; registered: {}",
+
 				crate::Derivation::Catalog::IDs().join(", ")
 			));
 		}
@@ -97,11 +99,13 @@ fn Select(Only:&[String]) -> Result<Vec<&'static str>, String> {
 
 /// List, emit or check the registered derivation domains.
 pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
+
 	match Operation.unwrap_or(Verb::DerivationsVerbEnum::List) {
 		Verb::DerivationsVerbEnum::List => {
 			for Entry in crate::Derivation::Catalog::All() {
 				println!(
 					"{}\t{}\t{}",
+
 					Entry.ID, Entry.Version, Entry.Description
 				);
 			}
@@ -136,6 +140,7 @@ pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
 				.unwrap_or_else(|| {
 					Err(Hosted::Derivation::Error::Fn(
 						ID,
+
 						"registered domain disappeared from the catalog",
 					))
 				}) {
@@ -149,6 +154,7 @@ pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
 							false => {
 								println!(
 									"{ID}: {Changed} of {} artifact(s) changed",
+
 									Emitted.len()
 								)
 							},
@@ -199,6 +205,7 @@ pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
 				.unwrap_or_else(|| {
 					Err(Hosted::Derivation::Error::Fn(
 						ID,
+
 						"registered domain disappeared from the catalog",
 					))
 				}) {
@@ -226,6 +233,7 @@ pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
 				return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
 					format!(
 						"derivation artifacts are stale: {}",
+
 						Stale.join("; ")
 					),
 				));
@@ -248,6 +256,7 @@ fn Emit_Proactor(
 
 	Selected:&[&'static str],
 ) -> ErrorResultType<()> {
+
 	::Facts::Ensure::Auto_Gated(LandRoot)
 		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
@@ -264,6 +273,7 @@ fn Emit_Proactor(
 	Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async {
 		let Handle = crate::Derivation::Session::Start(
 			crate::Derivation::Session::Options::default(),
+
 			|_| {},
 		);
 
@@ -281,6 +291,7 @@ fn Emit_Proactor(
 						false => {
 							println!(
 								"{ID}: {Changed} of {} artifact(s) changed",
+
 								Emitted.len()
 							)
 						},
@@ -298,6 +309,7 @@ fn Emit_Proactor(
 		if !Failures.is_empty() {
 			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"derivations failed: {}",
+
 				Failures.join("; ")
 			)));
 		}
@@ -317,6 +329,7 @@ fn Check_Proactor(
 
 	Selected:&[&'static str],
 ) -> ErrorResultType<()> {
+
 	::Facts::Ensure::Check(LandRoot)
 		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
@@ -333,6 +346,7 @@ fn Check_Proactor(
 	Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async {
 		let Handle = crate::Derivation::Session::Start(
 			crate::Derivation::Session::Options::default(),
+
 			|_| {},
 		);
 
@@ -363,6 +377,7 @@ fn Check_Proactor(
 		if !Stale.is_empty() {
 			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"derivation artifacts are stale: {}",
+
 				Stale.join("; ")
 			)));
 		}
@@ -374,4 +389,5 @@ fn Check_Proactor(
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

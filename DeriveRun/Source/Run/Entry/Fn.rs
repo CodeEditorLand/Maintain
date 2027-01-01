@@ -32,6 +32,7 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
+
 	let SourcePath = Resolve(LandRoot, Source);
 
 	let OutPath = Resolve(LandRoot, Out);
@@ -39,6 +40,7 @@ pub fn Fn(
 	let Text = Hosted::Scan::File::Text(&SourcePath).map_err(|Error| {
 		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 			"Derive: cannot read `{}`: {Error}",
+
 			SourcePath.display()
 		))
 	})?;
@@ -85,6 +87,7 @@ pub fn Fn(
 		let Text = Hosted::Scan::File::Text(&Path).map_err(|Error| {
 			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"Derive: cannot read `{}`: {Error}",
+
 				Path.display()
 			))
 		})?;
@@ -113,6 +116,7 @@ pub fn Fn(
 		.map_err(|Errors| {
 			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"Derive: {Identity} did not parse:\n{}",
+
 				Errors.join("\n")
 			))
 		})?;
@@ -148,6 +152,7 @@ pub fn Fn(
 	.map_err(|Errors| {
 		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 			"Derive: {Identity} did not parse:\n{}",
+
 			Errors.join("\n")
 		))
 	})?;
@@ -200,9 +205,13 @@ pub fn Fn(
 
 	println!(
 		"{Type} \\ {Identity} \\ {} symbol \\ {} realised \\ {} refused \\ {} bytes",
+
 		Projection.Diagnostic.Symbol,
+
 		Projection.Diagnostic.Supported,
+
 		Projection.Diagnostic.Unsupported,
+
 		Projection.Source.Bytes,
 	);
 
@@ -211,9 +220,13 @@ pub fn Fn(
 			"  fingerprint \\ {} \\ source {:016x} \\ behaviour {:016x} \\ \
 			 contract {:016x} \\ documentation {:016x}",
 			Each.Name,
+
 			Each.Fingerprint.Source,
+
 			Each.Fingerprint.Behaviour,
+
 			Each.Fingerprint.Contract,
+
 			Each.Fingerprint.Documentation,
 		);
 	}
@@ -250,6 +263,7 @@ pub fn Fn(
 					std::fs::create_dir_all(Parent).map_err(|Error| {
 						::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 							"Derive: cannot create `{}`: {Error}",
+
 							Parent.display()
 						))
 					})?;
@@ -263,6 +277,7 @@ pub fn Fn(
 				.map_err(|Error| {
 					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 						"Derive: cannot write `{}`: {Error}",
+
 						OutPath.display()
 					))
 				})?;

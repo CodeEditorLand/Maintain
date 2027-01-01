@@ -44,11 +44,13 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Hosted::FactSnapshot::{Freshness, Problem, Sources};
 
 /// One freshness report.
 #[derive(Clone, Debug)]
 pub struct Report {
+
 	/// True exactly when no problem was found.
 	pub Fresh:bool,
 
@@ -66,11 +68,13 @@ pub struct Report {
 }
 
 impl Report {
+
 	/// One bounded line naming the problem count and the first problems.
 	pub fn Summary(&self) -> String {
 		if self.Fresh {
 			return format!(
 				"fresh ({} tables, {} source rows, {} files)",
+
 				self.Tables, self.Rows, self.Files
 			);
 		}
@@ -90,8 +94,11 @@ impl Report {
 
 		format!(
 			"stale: {} problem(s): {}{}",
+
 			self.Problems.len(),
+
 			Shown.join("; "),
+
 			More
 		)
 	}
@@ -101,6 +108,7 @@ static CACHE:Mutex<Option<(String, Report)>> = Mutex::new(None);
 
 /// Drop the process-local freshness memo.
 pub fn Invalidate() {
+
 	let mut Cache = CACHE.lock().unwrap_or_else(|Each| Each.into_inner());
 
 	*Cache = None;
@@ -108,6 +116,7 @@ pub fn Invalidate() {
 
 /// Resolve a row `Module` to the current upstream source file.
 fn Resolve(Source:&Path, Module:&str) -> Option<PathBuf> {
+
 	let Candidate = Source.join(Module);
 
 	match Candidate.is_file() {
@@ -119,6 +128,7 @@ fn Resolve(Source:&Path, Module:&str) -> Option<PathBuf> {
 
 /// Digest one upstream source file.
 fn Digest(Path:&Path) -> Result<String, String> {
+
 	Hosted::Digest::File::Fn(Path)
 }
 
@@ -131,6 +141,7 @@ fn Verify_Store_Sources(
 
 	Deep:bool,
 ) -> (Vec<Problem>, usize, usize) {
+
 	let mut Problems:Vec<Problem> = Vec::new();
 
 	let mut Tables:Vec<(&str, Vec<(String, Option<String>)>)> = Vec::new();
@@ -150,6 +161,7 @@ fn Verify_Store_Sources(
 				Err(Why) => {
 					Problems.push(Problem::New(
 						"store-table",
+
 						format!("{}: {Why}", $Name),
 					));
 				},
@@ -160,6 +172,7 @@ fn Verify_Store_Sources(
 	for Name in crate::Facts::Source_Tables
 		.iter()
 		.chain(crate::Facts::Deep_Tables.iter().filter(|_| Deep))
+
 	{
 		match *Name {
 			"services" => {
@@ -189,6 +202,7 @@ fn Verify_Store_Sources(
 			Other => {
 				Problems.push(Problem::New(
 					"store-table",
+
 					format!("{Other}: unknown store-backed fact table"),
 				))
 			},
@@ -208,8 +222,11 @@ fn Verify_Store_Sources(
 	for (_, Rows) in &Tables {
 		for (Module, Recorded) in Rows {
 			if Recorded.is_some()
+
 				&& !Module.is_empty()
+
 				&& Seen.insert(Module.clone())
+
 			{
 				Unique.push(Module.clone());
 			}
@@ -257,6 +274,7 @@ fn Verify_Store_Sources(
 			if Module.is_empty() {
 				Problems.push(Problem::New(
 					"source-module-missing",
+
 					format!("{Name}: a row with SourceSHA256 has no Module"),
 				));
 
@@ -288,6 +306,7 @@ fn Verify_Store_Sources(
 					if Reported.insert(format!("missing:{Module}")) {
 						Problems.push(Problem::New(
 							"source-missing",
+
 							format!("{Name}: {Module} is missing"),
 						));
 					}
@@ -298,6 +317,7 @@ fn Verify_Store_Sources(
 						if Reported.insert(format!("digest:{Module}")) {
 							Problems.push(Problem::New(
 								"source-digest",
+
 								format!(
 									"{Name}: {Module} recorded={Recorded} actual={Actual}"
 								),
@@ -311,7 +331,9 @@ fn Verify_Store_Sources(
 
 	(
 		Problems,
+
 		Rows_Checked,
+
 		Cache.values().filter(|Each| Each.is_some()).count(),
 	)
 }
@@ -319,6 +341,7 @@ fn Verify_Store_Sources(
 /// Compare every store-backed scanned table's canonical digest with the
 /// digests sealed in the store metadata by `Rest Fact`.
 fn Verify_Store_Digests(Store:&Path) -> Vec<Problem> {
+
 	let Key = "Metadata/Rest.Fact/StoreTables";
 
 	let mut Problems:Vec<Problem> = Vec::new();
@@ -332,6 +355,7 @@ fn Verify_Store_Digests(Store:&Path) -> Vec<Problem> {
 					Err(Why) => {
 						Problems.push(Problem::New(
 							"store-table-manifest",
+
 							format!("{Key}: {Why}"),
 						));
 
@@ -343,6 +367,7 @@ fn Verify_Store_Digests(Store:&Path) -> Vec<Problem> {
 			Ok(None) => {
 				Problems.push(Problem::New(
 					"store-table-manifest",
+
 					format!("{Key}: missing; run Rest Fact"),
 				));
 
@@ -352,6 +377,7 @@ fn Verify_Store_Digests(Store:&Path) -> Vec<Problem> {
 			Err(Why) => {
 				Problems.push(Problem::New(
 					"store-table-manifest",
+
 					format!("{Key}: {Why}"),
 				));
 
@@ -365,6 +391,7 @@ fn Verify_Store_Digests(Store:&Path) -> Vec<Problem> {
 		Err(Why) => {
 			Problems.push(Problem::New(
 				"store-table-digest",
+
 				format!("store snapshot: {Why}"),
 			));
 
@@ -374,18 +401,31 @@ fn Verify_Store_Digests(Store:&Path) -> Vec<Problem> {
 
 	for Family in [
 		"Service",
+
 		"Consumer",
+
 		"Channel",
+
 		"Schema",
+
 		"Proxy",
+
 		"Condition",
+
 		"Command",
+
 		"Keybinding",
+
 		"ExtensionPoint",
+
 		"Menu",
+
 		"StateFamily",
+
 		"Event",
+
 		"Surface",
+
 		"Mined",
 	] {
 		let Recorded = Expected
@@ -398,6 +438,7 @@ fn Verify_Store_Digests(Store:&Path) -> Vec<Problem> {
 				if !Actual.eq_ignore_ascii_case(Recorded) {
 					Problems.push(Problem::New(
 						"store-table-digest",
+
 						format!("{Family}: sealed={Recorded} actual={Actual}"),
 					));
 				}
@@ -406,6 +447,7 @@ fn Verify_Store_Digests(Store:&Path) -> Vec<Problem> {
 			Err(Why) => {
 				Problems.push(Problem::New(
 					"store-table-digest",
+
 					format!("{Family}: {Why}"),
 				));
 			},
@@ -420,6 +462,7 @@ fn Verify_Store_Digests(Store:&Path) -> Vec<Problem> {
 /// store-table metadata, through one read-only snapshot; never file size or
 /// modification time.
 pub fn Store_Digest(Root:&Path) -> String {
+
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if !Store.is_file() {
@@ -448,10 +491,12 @@ pub fn Store_Digest(Root:&Path) -> String {
 
 	if let Ok(Some(Bytes)) = Store::Foundation::Family::Read_Metadata::Fn(
 		&Store,
+
 		"Metadata/Rest.Fact/StoreTables",
 	) {
 		Parts.push(format!(
 			"StoreTables\t{}",
+
 			Hosted::Digest::Bytes::Fn(&Bytes)
 		));
 	}
@@ -465,6 +510,7 @@ pub fn Store_Digest(Root:&Path) -> String {
 
 /// Read-only freshness check of the generated fact tree.
 pub fn Fn(Root:&Path, Deep:bool) -> Report {
+
 	let Directory = Root.join(crate::Facts::Directory);
 
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -475,6 +521,7 @@ pub fn Fn(Root:&Path, Deep:bool) -> Report {
 	// digests and the sealed Rest Fact table metadata the check reads.
 	let Key = format!(
 		"{}|{Store_Key}",
+
 		match Deep {
 			true => "deep",
 
@@ -485,6 +532,7 @@ pub fn Fn(Root:&Path, Deep:bool) -> Report {
 	if !Key.is_empty() {
 		if let Some((Cached_Key, Cached)) =
 			CACHE.lock().unwrap_or_else(|Each| Each.into_inner()).as_ref()
+
 		{
 			if Cached_Key == &Key {
 				return Report {
@@ -564,6 +612,7 @@ pub fn Fn(Root:&Path, Deep:bool) -> Report {
 
 		*Cache = Some((
 			Key,
+
 			Report {
 				Fresh:Report.Fresh,
 				Problems:Report.Problems.clone(),

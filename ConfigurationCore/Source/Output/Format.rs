@@ -21,6 +21,7 @@ pub mod Display;
 /// The output format of a resolution.
 #[derive(Debug, Clone, ValueEnum)]
 pub enum OutputFormat {
+
 	/// One aligned row per value.
 	#[value(name = "Table")]
 	Table,

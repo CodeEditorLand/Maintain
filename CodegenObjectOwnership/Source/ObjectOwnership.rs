@@ -42,6 +42,7 @@
 
 /// Emit the Rust and TypeScript per-object ownership projections.
 pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
+
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -70,12 +71,15 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 	let Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
 		"object-ownership",
+
 		Rows,
 	);
 
 	let Emitted = ::CodegenOutput::Output::Batch::Verbatim(
 		LandRoot,
+
 		DryRun,
+
 		vec![
 			::CodegenOutput::Output::Batch::Verbatim_Job {
 				At: Rust_At,
@@ -85,6 +89,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 				Label: "object-ownership rust projection",
 				Render: Box::new(|| Common::ObjectOwnership::Render::Rust()),
 			},
+
 			::CodegenOutput::Output::Batch::Verbatim_Job {
 				At: TypeScript_At,
 				Producer,
@@ -108,6 +113,7 @@ pub fn Verify_Runtime_Registries(
 
 	Rows: &[Common::ObjectOwnership::Row::Row],
 ) -> ErrorResultType<()> {
+
 	for Row in Rows {
 		for Registry in Row.Runtime_Registries {
 			let At = LandRoot.join(Registry.Path);
@@ -115,6 +121,7 @@ pub fn Verify_Runtime_Registries(
 			let Handle = std::fs::File::open(&At).map_err(|Error| {
 				RuntimeErrorEnum::Manifest(format!(
 					"object-ownership runtime registry {}: {Error}",
+
 					Registry.Path
 				))
 			})?;
@@ -125,6 +132,7 @@ pub fn Verify_Runtime_Registries(
 				let Line = Line.map_err(|Error| {
 					RuntimeErrorEnum::Manifest(format!(
 						"object-ownership runtime registry {}: {Error}",
+
 						Registry.Path
 					))
 				})?;
@@ -137,6 +145,7 @@ pub fn Verify_Runtime_Registries(
 			if !Found {
 				return Err(RuntimeErrorEnum::Manifest(format!(
 					"object-ownership runtime registry {} does not contain symbol `{}`",
+
 					Registry.Path, Registry.Symbol
 				)));
 			}

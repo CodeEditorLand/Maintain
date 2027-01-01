@@ -40,6 +40,7 @@
 use std::path::{Path, PathBuf};
 
 use Hosted::Derivation::Certificate;
+
 use ::Generator::Provenance::Model::Manifest::ModelManifest as Manifest;
 
 use super::Check::Finding;
@@ -47,6 +48,7 @@ use super::Check::Finding;
 /// One provenance run result.
 #[derive(Debug, Clone)]
 pub struct Outcome {
+
 	/// Land repository root.
 	pub Root:PathBuf,
 
@@ -80,6 +82,7 @@ pub struct Outcome {
 }
 
 fn Groups(Manifest:&Manifest) -> usize {
+
 	Manifest.Generators.len() + Manifest.Artifacts.len()
 }
 
@@ -95,14 +98,19 @@ pub const Stage_Outputs:&[&str] =
 
 /// Generator identity of the provenance write stage.
 pub fn Stage_Generator() -> String {
+
 	format!("{}@{}", Contract::Domain_ID, Contract::Domain_Version)
 }
 
 type Run_Result = (
 	Result<Outcome, String>,
+
 	Hosted::Stage::Cache_Status,
+
 	Hosted::Stage::Why_Rebuilt,
+
 	Option<String>,
+
 	Option<String>,
 );
 
@@ -124,6 +132,7 @@ type Run_Result = (
 /// manifest digest and authority/checker identity match a prior pass with no
 /// findings, and a passing check records that outcome in the same ledger.
 pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
+
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| Run_Inner(Root, Check));
 
@@ -146,6 +155,7 @@ pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
 		Err(_) => {
 			let mut Detail = Hosted::Stage::Detail::New(
 				Cache,
+
 				Hosted::Stage::Why_Rebuilt::Unknown,
 			)
 			.With_Success(false);
@@ -168,8 +178,11 @@ pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
 
 			false => "Maintain.Provenance",
 		},
+
 		"Element/Maintain/Configuration/Source/Provenance/Run.rs",
+
 		Measured,
+
 		Detail,
 	);
 
@@ -190,6 +203,7 @@ pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
 /// Full/Release bypass scope is a no-op: any prior process snapshot is cleared
 /// (pending invalidation counts stay intact) and no row is pruned.
 pub fn Prune_Outcomes(Root:&Path) {
+
 	if crate::Validate::Incremental::Bypass_Active() {
 		crate::Validate::Incremental::Clear_Last_Prune();
 
@@ -259,15 +273,21 @@ pub fn Prune_Outcomes(Root:&Path) {
 
 	let _ = crate::Validate::Incremental::Prune_With_Dead_Except(
 		Root,
+
 		"",
+
 		None,
+
 		crate::Validate::Incremental::Maximum_Entries,
+
 		Some(Extra_Ref),
+
 		&Excluded,
 	);
 }
 
 fn Run_Inner(Root:&Path, Check:bool) -> Run_Result {
+
 	Hosted::Scan::Cache::Bind(Root);
 
 	if Check {
@@ -278,6 +298,7 @@ fn Run_Inner(Root:&Path, Check:bool) -> Run_Result {
 }
 
 fn Run_Check(Root:&Path) -> Run_Result {
+
 	let Machine = Hosted::Derivation::Machine::New();
 
 	let Input = super::Domain::Input { Root:Root.to_path_buf() };
@@ -317,8 +338,11 @@ fn Run_Check(Root:&Path) -> Run_Result {
 
 		let Context_Digest = super::Check::Context_Digest_With(
 			Root,
+
 			&Ledger,
+
 			Snapshot.as_ref(),
+
 			&Shard_Roots,
 		);
 
@@ -347,40 +371,57 @@ fn Run_Check(Root:&Path) -> Run_Result {
 
 		let Check_Input = Hosted::Stage::Digest_Parts(&[
 			"land.provenance-check-input/1",
+
 			Derived.Input.0.as_str(),
+
 			Stored_Digest.as_str(),
+
 			Context_Digest.as_str(),
 		]);
 
 		let Check_Owner = Hosted::Stage::Digest_Parts(&[
 			"land.provenance-check-owner/1",
+
 			Contract::Domain_ID,
+
 			Contract::Domain_Version,
+
 			Contract::Manifest_Schema,
 		]);
 
 		let Check_Generator = Hosted::Stage::Digest_Parts(&[
 			"land.provenance-check-generator/1",
+
 			Hosted::Certificate::Schema,
+
 			Hosted::Derivation::MachineVersion,
+
 			crate::Validate::Incremental::Schema,
 		]);
 
 		let Check_Configuration =
 			crate::Validate::Incremental::Configuration_Digest(
 				Stage,
+
 				Name,
+
 				&[("check", "provenance")],
 			);
 
 		let Check_Identity =
 			crate::Validate::Incremental::Identity_From_Digests(
 				&crate::Validate::Incremental::Namespace_Of(Stage),
+
 				Stage,
+
 				Name,
+
 				&Check_Input,
+
 				&Check_Owner,
+
 				&Check_Generator,
+
 				&Check_Configuration,
 			);
 
@@ -400,8 +441,11 @@ fn Run_Check(Root:&Path) -> Run_Result {
 		} else {
 			let mut Findings = super::Check::Fn_From_With_Shards(
 				Root,
+
 				&Ledger,
+
 				Snapshot.as_ref(),
+
 				Shard_Input,
 			)?
 			.0;
@@ -462,12 +506,16 @@ fn Run_Check(Root:&Path) -> Run_Result {
 
 			(
 				Ok(Outcome),
+
 				match Cached_Pass {
 					true => Hosted::Stage::Cache_Status::Hit,
 					false => Hosted::Stage::Cache_Status::Miss,
 				},
+
 				Hosted::Stage::Why_Rebuilt::Current,
+
 				Some(Input),
+
 				Some(Output),
 			)
 		},
@@ -475,9 +523,13 @@ fn Run_Check(Root:&Path) -> Run_Result {
 		Err(Why) => {
 			(
 				Err(Why),
+
 				Hosted::Stage::Cache_Status::Miss,
+
 				Hosted::Stage::Why_Rebuilt::Unknown,
+
 				None,
+
 				None,
 			)
 		},
@@ -485,6 +537,7 @@ fn Run_Check(Root:&Path) -> Run_Result {
 }
 
 fn Run_Write(Root:&Path) -> Run_Result {
+
 	let Machine = Hosted::Derivation::Machine::New();
 
 	let Input = super::Domain::Input { Root:Root.to_path_buf() };
@@ -495,9 +548,13 @@ fn Run_Write(Root:&Path) -> Run_Result {
 		Err(Why) => {
 			return (
 				Err(Why.to_string()),
+
 				Hosted::Stage::Cache_Status::Miss,
+
 				Hosted::Stage::Why_Rebuilt::Unknown,
+
 				None,
+
 				None,
 			);
 		},
@@ -507,14 +564,18 @@ fn Run_Write(Root:&Path) -> Run_Result {
 
 	let Identity = Hosted::Stage::Cache::Identity::New(
 		Stage_Namespace,
+
 		Stage_Name,
+
 		&Stage_Generator(),
 	)
 	.With_Input(&Input_Digest)
 	.With_Configuration(
 		&::Generator::Provenance::Digest::Configuration_Digest(&[
 			("stage", Stage_Namespace),
+
 			("schema", Contract::Manifest_Schema),
+
 			("domain", Contract::Domain_ID),
 		]),
 	);
@@ -523,13 +584,17 @@ fn Run_Write(Root:&Path) -> Run_Result {
 
 	let Decision = Hosted::Stage::Cache::Probe_Restore_With(
 		&Manager,
+
 		Root,
+
 		&Identity,
+
 		|Outputs| {
 			::Generator::Provenance::Digest::Declared_Outputs_Current(
 				Root, Outputs,
 			)
 		},
+
 		|Output, Bytes| {
 			::Generator::Provenance::Digest::Restore_Stage_Section(
 				Root, Output, Bytes,
@@ -605,9 +670,13 @@ fn Run_Write(Root:&Path) -> Run_Result {
 
 				return (
 					Ok(Outcome),
+
 					Hosted::Stage::Cache_Status::Hit,
+
 					Hosted::Stage::Why_Rebuilt::Current,
+
 					Some(Input_Digest),
+
 					Some(Marker.Output_Digest.clone()),
 				);
 			}
@@ -618,6 +687,7 @@ fn Run_Write(Root:&Path) -> Run_Result {
 		Hosted::Stage::Cache::Probe::Hit(_) => {
 			(
 				Hosted::Stage::Cache_Status::Miss,
+
 				Hosted::Stage::Why_Rebuilt::Output_Missing,
 			)
 		},
@@ -631,9 +701,13 @@ fn Run_Write(Root:&Path) -> Run_Result {
 		Err(Why) => {
 			return (
 				Err(Why.to_string()),
+
 				Cache,
+
 				Hosted::Stage::Why_Rebuilt::Unknown,
+
 				Some(Input_Digest),
+
 				None,
 			);
 		},
@@ -645,9 +719,13 @@ fn Run_Write(Root:&Path) -> Run_Result {
 		Err(Why) => {
 			return (
 				Err(Why),
+
 				Cache,
+
 				Hosted::Stage::Why_Rebuilt::Unknown,
+
 				Some(Input_Digest),
+
 				None,
 			);
 		},
@@ -659,9 +737,13 @@ fn Run_Write(Root:&Path) -> Run_Result {
 	if let Err(Why) = crate::Registry::Projection::Publish(Root) {
 		return (
 			Err(Why),
+
 			Cache,
+
 			Hosted::Stage::Why_Rebuilt::Unknown,
+
 			Some(Input_Digest),
+
 			None,
 		);
 	}
@@ -677,9 +759,13 @@ fn Run_Write(Root:&Path) -> Run_Result {
 		Err(Why) => {
 			return (
 				Err(Why),
+
 				Cache,
+
 				Hosted::Stage::Why_Rebuilt::Unknown,
+
 				Some(Input_Digest),
+
 				None,
 			);
 		},
@@ -692,16 +778,23 @@ fn Run_Write(Root:&Path) -> Run_Result {
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Provenance",
+
 		&Identity,
+
 		&Output_Digest,
+
 		Outputs,
 	);
 
 	let _ = Hosted::Stage::Cache::Record_With(
 		&Manager,
+
 		Root,
+
 		&Identity,
+
 		&Marker,
+
 		|Output| {
 			::Generator::Provenance::Digest::Read_Stage_Section(Root, Output)
 		},

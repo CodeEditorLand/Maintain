@@ -11,6 +11,7 @@
 //!   between the two commits.
 
 impl KnowledgeDatabase {
+
 	/// Write a record set and commit once, so a reader sees all of it or none.
 	///
 	/// Publication is the unit: two records written separately can be observed
@@ -25,7 +26,9 @@ impl KnowledgeDatabase {
 
 		Entries:&[(
 			TableDefinition<'static, &'static str, &'static [u8]>,
+
 			&str,
+
 			&[u8],
 		)],
 	) -> Result::ErrorResultType<()> {
@@ -50,6 +53,7 @@ impl KnowledgeDatabase {
 }
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
 
 use super::KnowledgeDatabase;

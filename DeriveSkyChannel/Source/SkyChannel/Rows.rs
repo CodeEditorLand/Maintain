@@ -74,6 +74,7 @@
 /// Returns `Enum::Manifest` when a source cannot be read or parsed or the event
 /// table is empty.
 pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Channel::ProjectChannelRow>> {
+
 	// The listener scan matches the TypeScript property the code writes, so
 	// resolve `SkyEvent.<Variant>` through the mirror's spelling; the Rust
 	// scan resolves `SkyEvent::Enum::<Variant>` through the raw variant names.
@@ -98,15 +99,19 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Channel::ProjectChannelRow>> {
 	// order the sequential scan produced.
 	let MountainFound:Vec<(
 		Vec<Emit::ProjectEmit>,
+
 		Vec<crate::SkyChannel::Extract::Helper::Helper::HelperHelper>,
 	)> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&MountainPaths,
+
 		|At:&PathBuf| -> ErrorResultType<(
 			Vec<Emit::ProjectEmit>,
+
 			Vec<crate::SkyChannel::Extract::Helper::Helper::HelperHelper>,
 		)> {
 			if !matches!(
 				Eliminate::Contract::Language::Of::Fn(At),
+
 				Some(Eliminate::Contract::Language::ContractLanguage::Rust)
 			) {
 				return Ok((Vec::new(), Vec::new()));
@@ -131,6 +136,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Channel::ProjectChannelRow>> {
 
 			Ok((
 				Emits,
+
 				crate::SkyChannel::Extract::Helper::Helpers::Fn(
 					&Text, &Relative,
 				)
@@ -145,6 +151,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Channel::ProjectChannelRow>> {
 
 	let SkyFound:Vec<Vec<Listen::ProjectListen>> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&SkyPaths,
+
 		move |At:&PathBuf| -> ErrorResultType<Vec<Listen::ProjectListen>> {
 			match At.extension().and_then(|Each| Each.to_str()) {
 				Some("ts") | Some("tsx") => {},
@@ -154,7 +161,9 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Channel::ProjectChannelRow>> {
 
 			crate::SkyChannel::Extract::Listen::TypeScript::Fn(
 				&::Hosted::File::Read::Fn(At).map_err(RuntimeErrorEnum::Manifest)?,
+
 				&::Spatial::Path::Relative_Or::Fn(LandRoot, At),
+
 				&Spelled,
 			)
 			.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))

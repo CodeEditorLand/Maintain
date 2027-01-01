@@ -46,13 +46,17 @@ pub mod Rewrite;
 ///
 /// Returns an error when the repository scope cannot be resolved.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
+
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(
 		Word::Branch,
+
 		&[
 			crate::Upkeep::Mirror::Rebase::Branch::Patch::Const,
+
 			"onto",
+
 			crate::Upkeep::Mirror::Rebase::Branch::Mirror::Const,
 		],
 	);
@@ -72,17 +76,22 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 	for Each in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			git2::Repository::open(&Each.Path),
+
 			Found,
+
 			_,
+
 			continue
 		));
 
 		if Handle
 			.find_branch(
 				crate::Upkeep::Mirror::Rebase::Branch::Patch::Const,
+
 				git2::BranchType::Local,
 			)
 			.is_err()
+
 		{
 			Skipped += 1;
 
@@ -91,15 +100,20 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 		let Distance = M!(Let_Some(
 			crate::Upkeep::Mirror::Rebase::Resolve::Measure::Fn(&Handle),
+
 			Distance,
+
 			{
 				Missing += 1;
 
 				Report::Warn(
 					&Each.Path.display().to_string(),
+
 					Word::Branch,
+
 					&format!(
 						"no {} branch to bring it up to",
+
 						crate::Upkeep::Mirror::Rebase::Branch::Mirror::Const
 					),
 				);
@@ -121,10 +135,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 			Report::Detail(
 				Word::Branch,
+
 				&[
 					&Each.Name,
+
 					crate::Upkeep::Mirror::Rebase::Branch::Patch::Const,
+
 					&format!("fast-forward {} commit(s)", Distance.Behind),
+
 					::Runtime::Report::Phase::Fn(DryRun, "planned", "done"),
 				],
 			);
@@ -135,7 +153,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 			match crate::Upkeep::Mirror::Rebase::Rewrite::Move::Fn(
 				&Handle,
+
 				Each,
+
 				Distance.Onto,
 			) {
 				Ok(()) => {},
@@ -145,7 +165,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 					Report::Warn(
 						&Each.Path.display().to_string(),
+
 						Word::Branch,
+
 						&Why,
 					);
 				},
@@ -158,14 +180,20 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 		Report::Detail(
 			Word::Branch,
+
 			&[
 				&Each.Name,
+
 				crate::Upkeep::Mirror::Rebase::Branch::Patch::Const,
+
 				&format!(
 					"replay {} commit(s) onto {}",
+
 					Distance.Ahead,
+
 					crate::Upkeep::Mirror::Rebase::Branch::Mirror::Const
 				),
+
 				::Runtime::Report::Phase::Fn(DryRun, "planned", "done"),
 			],
 		);
@@ -176,8 +204,11 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 		match crate::Upkeep::Mirror::Rebase::Rewrite::Replay::Fn(
 			&Handle,
+
 			Each,
+
 			Distance.From,
+
 			Distance.Onto,
 		) {
 			Ok(()) => {},
@@ -187,7 +218,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 				Report::Warn(
 					&Each.Path.display().to_string(),
+
 					Word::Branch,
+
 					&Why,
 				);
 			},
@@ -196,22 +229,36 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			&Moved.to_string(),
+
 			::Runtime::Report::Phase::Fn(
 				DryRun,
+
 				"to fast-forward",
+
 				"fast-forwarded",
 			),
+
 			&Replayed.to_string(),
+
 			::Runtime::Report::Phase::Fn(DryRun, "to replay", "replayed"),
+
 			&Already.to_string(),
+
 			"already",
+
 			&Skipped.to_string(),
+
 			"no integration",
+
 			&Missing.to_string(),
+
 			"no current",
+
 			&Failed.to_string(),
+
 			"failed",
 		],
 	);
@@ -222,5 +269,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Report;

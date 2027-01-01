@@ -30,6 +30,7 @@
 ///
 /// Returns `Enum::Manifest` when the TypeScript machine refuses the module.
 pub fn Fn(Family:&Family_Model) -> ErrorResultType<String> {
+
 	let mut Sections:Vec<Section> = vec![Section::Text(String::from(
 		"// Common DTO declarations generated from \
 		 Element/Maintain/DeriveDTO/Source/DTO/Manifest.\n// Do not \
@@ -40,6 +41,7 @@ pub fn Fn(Family:&Family_Model) -> ErrorResultType<String> {
 
 	let Has_Row = Family.Items.iter().any(|Item| {
 		matches!(Item.Kind, ::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Struct)
+
 			&& Item.Inner.is_none()
 	});
 
@@ -85,13 +87,18 @@ mod Tests {
 	fn CrossFamilyImportsUseRelativeJavaScriptSpecifiers() {
 		let Family = ::DeriveDTO::DTO::Model::Family_Model::ModelFamily_Model {
 			Name:String::from("Document"),
+
 			Outputs: ::DeriveDTO::DTO::Manifest::Outputs::ManifestOutputs {
 				Sky:"Element/Sky/Source/Generated/DTO/Document.d.ts",
+
 				Mountain:"Element/Mountain/Configuration/Generated/DTO/Document.rs",
 			},
+
 			Items:Vec::new(),
+
 			Imports:vec![(
 				String::from("LanguageFeature"),
+
 				String::from("Span_Range_Struct"),
 			)],
 		};
@@ -100,11 +107,13 @@ mod Tests {
 
 		assert!(
 			Rendered.contains("./LanguageFeature.js"),
+
 			"{Rendered}"
 		);
 
 		assert!(
 			!Rendered.contains("from \"LanguageFeature\""),
+
 			"{Rendered}"
 		);
 	}

@@ -11,6 +11,7 @@
 
 /// Whether one predicate form accepts a method name.
 pub fn Fn(Form:&Predicate::ProjectPredicateEnum, Method:&str) -> bool {
+
 	match Form {
 		Predicate::ProjectPredicateEnum::Exact(Text) => Text == Method,
 

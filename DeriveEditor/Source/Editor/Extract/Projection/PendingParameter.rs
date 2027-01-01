@@ -11,6 +11,7 @@
 
 /// One parameter, collected before its default is lowered.
 pub struct ProjectModelRow<'a> {
+
 	/// The parameter name, in upstream spelling.
 	pub Name:String,
 

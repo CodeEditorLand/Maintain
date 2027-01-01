@@ -24,8 +24,10 @@
 /// `Fault::ResolveFaultEnum::Read` when it cannot be read or parsed, and
 /// `Fault::ResolveFaultEnum::Schema` when the declared schema is not `Schema::Const`.
 pub fn Fn(Path: &Path) -> Result<Fact::ResolveFact, Fault::ResolveFaultEnum> {
+
 	M!(Guard(
 		Path.is_file(),
+
 		Fault::ResolveFaultEnum::Missing(Path.display().to_string())
 	));
 

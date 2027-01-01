@@ -18,25 +18,35 @@ pub fn Fn(
 	Only:Vec<String>,
 
 	DryRun:bool,
+
 	Full:bool,
+
 	Release:bool,
 ) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Operation = M!(Take_Some_Or(
 		Operation,
+
 		Chosen,
+
 		::DocumentationCore::Verb::DocumentationVerb::Render
 	));
 
 	crate::Documentation::Run::Fn(
 		&LandRoot,
+
 		Operation,
+
 		&Only,
+
 		DryRun,
+
 		Full || Release,
 	)
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

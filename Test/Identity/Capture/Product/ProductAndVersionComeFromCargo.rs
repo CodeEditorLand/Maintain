@@ -4,6 +4,7 @@
 /// `0.0.1`.
 #[test]
 fn ProductAndVersionComeFromCargo() {
+
 	let Each = crate::Support::Captured::Fn();
 
 	assert_eq!(Each.Schema, Schema::IdentitySchema::Current);

@@ -60,18 +60,21 @@ pub const Persistent_Namespace:&str = "provenance-merkle";
 pub const Persistent_Producer:&str = "land.provenance-merkle-node/1";
 
 struct Node_Memo {
+
 	Count:usize,
 
 	Entries:bbtree::unsync::BBTreeMap<String, String>,
 }
 
 fn Lock<T>(Value:&std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+
 	Value.lock().unwrap_or_else(|Each| Each.into_inner())
 }
 
 /// Drop the process-local node memo; persistent records stay advisory and are
 /// re-consulted on the next fold.
 pub fn Clear() {
+
 	let mut Cache = Lock(Memo());
 
 	Cache.Entries.clear();
@@ -80,16 +83,21 @@ pub fn Clear() {
 }
 
 fn Persistent_Key(Content:&str) -> Option<Hosted::Cache::Key::Key> {
+
 	Hosted::Cache::Key::Key::Of(
 		Persistent_Namespace,
+
 		Content,
+
 		Persistent_Producer,
+
 		Content,
 	)
 	.ok()
 }
 
 fn Memo() -> &'static std::sync::Mutex<Node_Memo> {
+
 	static MEMO:std::sync::OnceLock<std::sync::Mutex<Node_Memo>> =
 		std::sync::OnceLock::new();
 
@@ -104,19 +112,26 @@ fn Memo() -> &'static std::sync::Mutex<Node_Memo> {
 
 /// Canonical leaf digest of one recorded or current digest row.
 pub fn Leaf(Row:&Digest_Row) -> String {
+
 	let Bytes = Row.Bytes.to_string();
 
 	Hosted::Stage::Digest_Parts(&[
 		Leaf_Schema,
+
 		Row.Path.as_str(),
+
 		Row.Kind.as_str(),
+
 		Row.SHA256.as_str(),
+
 		Bytes.as_str(),
+
 		Row.Policy.as_str(),
 	])
 }
 
 fn Node(Scope:&str, Children:&[String]) -> String {
+
 	let mut Key_Parts:Vec<&str> = Vec::with_capacity(Children.len() + 2);
 
 	Key_Parts.push(Key_Schema);
@@ -143,9 +158,11 @@ fn Node(Scope:&str, Children:&[String]) -> String {
 	if Hosted::Cache::Enabled::Fn() {
 		if let (Some(Object), Some(Manager)) =
 			(Persistent_Key(&Key), Hosted::Scan::Cache::Persistent())
+
 		{
 			if let Hosted::Cache::Manager::Read::Hit(Digest) =
 				Manager.Read::<String>(&Object)
+
 			{
 				{
 					let mut Cache = Lock(Memo());
@@ -181,6 +198,7 @@ fn Node(Scope:&str, Children:&[String]) -> String {
 	if Hosted::Cache::Enabled::Fn() {
 		if let (Some(Object), Some(Manager)) =
 			(Persistent_Key(&Key), Hosted::Scan::Cache::Persistent())
+
 		{
 			let _ = Manager.Write(&Object, &Digest);
 		}
@@ -205,6 +223,7 @@ fn Node(Scope:&str, Children:&[String]) -> String {
 
 /// Sorted leaf digests of one row set.
 fn Leaves(Rows:&[Digest_Row]) -> Vec<String> {
+
 	let mut Out:Vec<String> = Rows.iter().map(Leaf).collect();
 
 	Out.sort();
@@ -218,6 +237,7 @@ pub fn Section(Rows:&[Digest_Row]) -> String { Node("section", &Leaves(Rows)) }
 /// Top-level path subtree name of one row path: the first forward-slashed
 /// segment, or the whole path when it has none.
 fn Subtree_Name(Path:&str) -> &str {
+
 	match Path.split_once('/') {
 		Some((Head, _)) => Head,
 
@@ -228,6 +248,7 @@ fn Subtree_Name(Path:&str) -> &str {
 /// Sorted `(subtree-name, Merkle-root)` rows of one row set, grouped by the
 /// first path segment.
 pub fn Subtrees(Rows:&[Digest_Row]) -> Vec<(String, String)> {
+
 	let mut Groups:BBTreeMap<String, Vec<Digest_Row>> = BBTreeMap::new();
 
 	for Row in Rows {
@@ -249,6 +270,7 @@ pub fn Subtrees(Rows:&[Digest_Row]) -> Vec<(String, String)> {
 
 /// Merkle root over one row set's top-level path subtrees.
 pub fn Root(Rows:&[Digest_Row]) -> String {
+
 	let Children:Vec<String> = Subtrees(Rows)
 		.into_iter()
 		.map(|(Name, Root)| format!("{Name}\t{Root}"))
@@ -264,6 +286,7 @@ pub fn Changed_Subtrees(
 
 	Current:&[Digest_Row],
 ) -> Vec<String> {
+
 	let Left:BBTreeMap<String, String> =
 		Subtrees(Recorded).into_iter().collect();
 
@@ -282,6 +305,7 @@ pub fn Changed_Subtrees(
 
 /// Project one certificate digest row into the provenance row shape.
 pub fn From_Certificate_Row(Row:&Hosted::Certificate::DigestRow) -> Digest_Row {
+
 	Digest_Row {
 		Path:Row.Path.clone(),
 
@@ -316,8 +340,11 @@ mod Test {
 	fn Sample() -> Vec<Digest_Row> {
 		vec![
 			Row("Element/A/One.rs", "aa", 1),
+
 			Row("Element/B/Two.rs", "bb", 2),
+
 			Row("Substrate/C/One.rs", "cc", 3),
+
 			Row("Target/Plan.json", "dd", 4),
 		]
 	}
@@ -331,10 +358,15 @@ mod Test {
 				.map(|Each| {
 					format!(
 						"{}\t{}\t{}\t{}\t{}",
+
 						Each.Path,
+
 						Each.Kind,
+
 						Each.SHA256,
+
 						Each.Bytes,
+
 						Each.Policy
 					)
 				})
@@ -389,22 +421,26 @@ mod Test {
 
 		assert_eq!(
 			Changed_Subtrees(&Recorded, &Current),
+
 			vec![String::from("Substrate")]
 		);
 
 		assert_ne!(
 			Subtree_Root(&Recorded, "Substrate"),
+
 			Subtree_Root(&Current, "Substrate")
 		);
 
 		// The sibling subtrees keep their exact node digests.
 		assert_eq!(
 			Subtree_Root(&Recorded, "Element"),
+
 			Subtree_Root(&Current, "Element")
 		);
 
 		assert_eq!(
 			Subtree_Root(&Recorded, "Target"),
+
 			Subtree_Root(&Current, "Target")
 		);
 	}
@@ -421,6 +457,7 @@ mod Test {
 
 		assert_eq!(
 			Changed_Subtrees(&Recorded, &Removed),
+
 			vec![String::from("Substrate")]
 		);
 
@@ -433,6 +470,7 @@ mod Test {
 
 		assert_eq!(
 			Changed_Subtrees(&Recorded, &Partial),
+
 			vec![String::from("Element")]
 		);
 
@@ -442,6 +480,7 @@ mod Test {
 
 		assert_eq!(
 			Changed_Subtrees(&Recorded, &Added),
+
 			vec![String::from("Common")]
 		);
 	}
@@ -452,6 +491,7 @@ mod Test {
 
 		let Mutations:Vec<Vec<Digest_Row>> = vec![
 			Base.clone(),
+
 			{
 				let mut Rows = Base.clone();
 
@@ -459,6 +499,7 @@ mod Test {
 
 				Rows
 			},
+
 			{
 				let mut Rows = Base.clone();
 
@@ -466,6 +507,7 @@ mod Test {
 
 				Rows
 			},
+
 			{
 				let mut Rows = Base.clone();
 
@@ -473,6 +515,7 @@ mod Test {
 
 				Rows
 			},
+
 			{
 				let mut Rows = Base.clone();
 
@@ -480,6 +523,7 @@ mod Test {
 
 				Rows
 			},
+
 			{
 				let mut Rows = Base.clone();
 
@@ -487,6 +531,7 @@ mod Test {
 
 				Rows
 			},
+
 			{
 				let mut Rows = Base.clone();
 
@@ -494,6 +539,7 @@ mod Test {
 
 				Rows
 			},
+
 			{
 				let mut Rows = Base.clone();
 
@@ -501,6 +547,7 @@ mod Test {
 
 				Rows
 			},
+
 			{
 				let mut Rows = Base.clone();
 
@@ -515,11 +562,13 @@ mod Test {
 
 			assert_eq!(
 				Section(&Base) == Section(Other),
+
 				Full_Equal(&Base, Other)
 			);
 
 			assert_eq!(
 				Changed_Subtrees(&Base, Other).is_empty(),
+
 				Full_Equal(&Base, Other)
 			);
 		}

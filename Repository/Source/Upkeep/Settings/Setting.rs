@@ -70,13 +70,21 @@ pub mod API {
 	) -> Result<(), String> {
 		let mut Args:Vec<String> = vec![
 			"api".to_string(),
+
 			"--method".to_string(),
+
 			Each.Method.to_string(),
+
 			"-H".to_string(),
+
 			"Accept: application/vnd.github+json".to_string(),
+
 			"-H".to_string(),
+
 			super::Config::Version::Const.to_string(),
+
 			Path.to_string(),
+
 			"--silent".to_string(),
 		];
 
@@ -100,6 +108,7 @@ pub mod Model;
 ///
 /// Returns an error when the repository scope cannot be resolved.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
+
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["setting", "github"]);
@@ -113,14 +122,19 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 	for Target in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			crate::Read::Locate::Handle::Fn(Target),
+
 			Found,
+
 			_,
+
 			continue
 		));
 
 		let Slug = M!(Let_Some(
 			crate::RemoteAccess::Access::URL::Slug::Fn(&Handle),
+
 			Slug,
+
 			{
 				Skipped += 1;
 
@@ -159,7 +173,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 					Report::Warn(
 						&Target.Path.display().to_string(),
+
 						Word::Repository,
+
 						&format!("{}: {}", Label, Cause),
 					);
 				},
@@ -169,12 +185,18 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			&Done.to_string(),
+
 			::Runtime::Report::Phase::Fn(DryRun, "to call", "called"),
+
 			&Failed.to_string(),
+
 			"failed",
+
 			&Skipped.to_string(),
+
 			"skipped",
 		],
 	);

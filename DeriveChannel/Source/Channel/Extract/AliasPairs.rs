@@ -11,6 +11,7 @@
 
 /// The string pairs of a `&[("Rust", "TypeScript"), ...]` initializer.
 pub fn Fn(Expression:&syn::Expr) -> Option<Vec<(String, String)>> {
+
 	match Expression {
 		syn::Expr::Reference(Value) => {
 			crate::Channel::Extract::AliasPairs::Fn(&Value.expr)

@@ -4,6 +4,7 @@
 /// moves the identity.
 #[test]
 fn AMissingLockfileDegradesAndItsCreationMovesTheIdentity() {
+
 	let Package = TestSupport::Scratch::Dir::Fn("Maintain-Identity", "package");
 
 	let Lock = Package.join("Cargo.lock");

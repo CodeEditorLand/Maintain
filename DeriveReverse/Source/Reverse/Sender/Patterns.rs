@@ -12,6 +12,7 @@
 /// The compiled patterns one sender scan reuses.
 #[derive(Clone)]
 pub struct SenderPatterns {
+
 	pub Prefilter:Regex,
 
 	pub Send:Regex,
@@ -44,14 +45,19 @@ pub mod Fn;
 // Canonical DeriveReverseSenderPatterns Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SenderPatternsKind,
+
 	"DeriveReverseSenderPatterns",
+
 	SenderPatterns,
+
 	Columns = ["Prefilter", "Send", "Helper", "Language", "Resolve", "Format", "Prefix", "Literal", "Suffix", "Invoke", "FS", "TreeView"]
 );
+
 /// Canonical Container row for one SenderPatterns.
 pub type SenderPatternsContainer = Carrier::Row<SenderPatternsKind>;
 
 impl SenderPatterns {
+
 	/// Wraps this SenderPatterns row as one canonical Container row.
 	pub fn As_Container(&self) -> SenderPatternsContainer {
 		SenderPatternsContainer::From_Body(String::from("DeriveReverseSenderPatterns"), self.clone())

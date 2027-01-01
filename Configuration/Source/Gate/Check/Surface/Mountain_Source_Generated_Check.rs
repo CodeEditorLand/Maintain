@@ -26,6 +26,7 @@
 /// Event rows stay canonical in `Target/Knowledge.redb`; the retired
 /// uncompiled `Events.rs` mirror is neither emitted nor compared.
 pub fn Fn() -> Result<(), String> {
+
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -161,9 +162,13 @@ pub fn Fn() -> Result<(), String> {
 
 	for ID in [
 		"Freeze::Derive",
+
 		"Lock::Write",
+
 		"Lock::Verify",
+
 		"Concept::Fold",
+
 		"Concept::Seal",
 	] {
 		Store::Flow::Reducer::Run::Fn(&TempStore, ID)
@@ -221,16 +226,27 @@ pub fn Fn() -> Result<(), String> {
 	// compared here.
 	const Authored:[&str; 12] = [
 		"Columns.rs",
+
 		"Concepts.rs",
+
 		"Connections.rs",
+
 		"Extensions.rs",
+
 		"Freezes.rs",
+
 		"Listeners.rs",
+
 		"Locks.rs",
+
 		"Mined.rs",
+
 		"Rails.rs",
+
 		"Requirement.rs",
+
 		"Settlement.rs",
+
 		"Views.rs",
 	];
 
@@ -245,7 +261,9 @@ pub fn Fn() -> Result<(), String> {
 
 	crate::Gate::Check::Surface::Gate_Files::Fn(
 		&TempDir,
+
 		&TempDir,
+
 		&mut |Relative, Bytes| {
 			if !Report_All && Authored.contains(&Relative.as_str()) {
 				return;
@@ -277,7 +295,9 @@ pub fn Fn() -> Result<(), String> {
 		false => {
 			Err(format!(
 				"Mountain Configuration/Generated/Rest differs from the facts-tree emit ({}): {}",
+
 				Diff.len(),
+
 				Diff.join(", ")
 			))
 		},

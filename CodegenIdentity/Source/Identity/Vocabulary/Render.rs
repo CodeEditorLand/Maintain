@@ -41,6 +41,7 @@
 
 /// One vocabulary passed to the renderers.
 pub struct Category<'a> {
+
 	pub Type_Name:&'static str,
 
 	pub Label:&'static str,
@@ -50,6 +51,7 @@ pub struct Category<'a> {
 
 /// Every vocabulary in generated order.
 pub fn Categories(Input:&Facts::Categories) -> Vec<Category<'_>> {
+
 	vec![
 		Category {
 			Type_Name:"CommandID",
@@ -58,6 +60,7 @@ pub fn Categories(Input:&Facts::Categories) -> Vec<Category<'_>> {
 
 			Rows:&Input.CommandID,
 		},
+
 		Category {
 			Type_Name:"MenuCommandID",
 
@@ -65,6 +68,7 @@ pub fn Categories(Input:&Facts::Categories) -> Vec<Category<'_>> {
 
 			Rows:&Input.MenuCommandID,
 		},
+
 		Category {
 			Type_Name:"MenuGroupID",
 
@@ -72,6 +76,7 @@ pub fn Categories(Input:&Facts::Categories) -> Vec<Category<'_>> {
 
 			Rows:&Input.MenuGroupID,
 		},
+
 		Category {
 			Type_Name:"KeybindingCommandID",
 
@@ -79,7 +84,9 @@ pub fn Categories(Input:&Facts::Categories) -> Vec<Category<'_>> {
 
 			Rows:&Input.KeybindingCommandID,
 		},
+
 		Category { Type_Name:"ViewID", Label:"view", Rows:&Input.ViewID },
+
 		Category {
 			Type_Name:"ViewContainerID",
 
@@ -87,6 +94,7 @@ pub fn Categories(Input:&Facts::Categories) -> Vec<Category<'_>> {
 
 			Rows:&Input.ViewContainerID,
 		},
+
 		Category {
 			Type_Name:"LanguageID",
 
@@ -94,6 +102,7 @@ pub fn Categories(Input:&Facts::Categories) -> Vec<Category<'_>> {
 
 			Rows:&Input.LanguageID,
 		},
+
 		Category {
 			Type_Name:"ConfigurationKey",
 
@@ -101,6 +110,7 @@ pub fn Categories(Input:&Facts::Categories) -> Vec<Category<'_>> {
 
 			Rows:&Input.ConfigurationKey,
 		},
+
 		Category {
 			Type_Name:"ContextKey",
 
@@ -108,6 +118,7 @@ pub fn Categories(Input:&Facts::Categories) -> Vec<Category<'_>> {
 
 			Rows:&Input.ContextKey,
 		},
+
 		Category {
 			Type_Name:"StatusBarCommandID",
 
@@ -127,11 +138,13 @@ pub fn Folds(Type_Name:&str) -> bool { Folded.contains(&Type_Name) }
 
 /// The compile-time folded vocabularies in generated order.
 pub fn Folded_Categories(Input:&Facts::Categories) -> Vec<Category<'_>> {
+
 	Categories(Input).into_iter().filter(|Each| Folds(Each.Type_Name)).collect()
 }
 
 /// The store-backed vocabularies in generated order.
 pub fn Stored(Input:&Facts::Categories) -> Vec<Category<'_>> {
+
 	Categories(Input)
 		.into_iter()
 		.filter(|Each| !Folds(Each.Type_Name))
@@ -141,6 +154,7 @@ pub fn Stored(Input:&Facts::Categories) -> Vec<Category<'_>> {
 /// Deterministic member name from one exact identifier string with canonical
 /// acronym casing.
 pub fn Variant(Raw:&str) -> String {
+
 	let mut Name = String::new();
 
 	for Segment in Raw.split(|Ch:char| !Ch.is_ascii_alphanumeric()) {
@@ -176,6 +190,7 @@ pub fn Variant(Raw:&str) -> String {
 
 /// `(member, exact)` rows with deterministic collision suffixes.
 pub fn Names(Raw_IDs:&[String]) -> Vec<(String, String)> {
+
 	let mut Used:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Out:Vec<(String, String)> = Vec::new();
@@ -203,6 +218,7 @@ pub fn Names(Raw_IDs:&[String]) -> Vec<(String, String)> {
 
 /// Canonical, length-prefixed text of every identifier input.
 pub fn Canonical(Input:&Facts::Categories) -> String {
+
 	let mut Out = String::new();
 
 	for Each in Categories(Input) {
@@ -230,6 +246,7 @@ pub fn Canonical(Input:&Facts::Categories) -> String {
 
 /// SHA-256 digest of the canonical identifier input.
 pub fn Digest(Input:&Facts::Categories) -> String {
+
 	Hosted::Digest::Bytes::Fn(Canonical(Input).as_bytes())
 }
 
@@ -238,19 +255,23 @@ fn Column(
 
 	Value:Store::Derived::Value::DerivedValueEnum,
 ) -> Store::Derived::Column::DerivedColumn {
+
 	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
 fn Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+
 	Column(Name, Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()))
 }
 
 fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::DerivedColumn {
+
 	Column(Name, Store::Derived::Value::DerivedValueEnum::Unsigned(Value as u64))
 }
 
 /// Build the typed store-backed identifier rows, sorted by row key.
 pub fn Rows(Input:&Facts::Categories) -> Vec<Store::Derived::Row::DerivedRowType> {
+
 	let Source_Digest = Digest(Input);
 
 	let Categories = Stored(Input);
@@ -262,6 +283,7 @@ pub fn Rows(Input:&Facts::Categories) -> Vec<Store::Derived::Row::DerivedRowType
 		::Runtime::Pool::Ordered::Fn::Fn(&Categories, |Each| {
 			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Category_Rows(
 				Each,
+
 				&Source_Digest,
 			))
 		})
@@ -289,6 +311,7 @@ fn Category_Rows(
 
 	Source_Digest:&str,
 ) -> Vec<Store::Derived::Row::DerivedRowType> {
+
 	let mut Rows:Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	for (Ordinal, (Member, Raw)) in Names(Each.Rows).into_iter().enumerate() {
@@ -299,8 +322,11 @@ fn Category_Rows(
 
 			vec![
 				Text("Vocabulary", Each.Type_Name),
+
 				Text("Identifier", &Raw),
+
 				Text("Member", &Member),
+
 				Unsigned("Ordinal", Ordinal),
 			],
 
@@ -337,6 +363,7 @@ pub mod Rust {
 
 /// Render the shared Rust context-key catalog.
 pub fn ContextKey_Rust(Input:&Facts::Categories) -> String {
+
 	let mut Keys:Vec<&str> =
 		Input.ContextKey.iter().map(String::as_str).collect();
 
@@ -348,7 +375,9 @@ pub fn ContextKey_Rust(Input:&Facts::Categories) -> String {
 
 	let _ = write!(
 		Out,
+
 		"/// Number of context keys declared by pinned upstream VS Code.\npub const CONTEXT_KEY_COUNT:usize = {};\n\n/// Every declared context key id, sorted by exact string.\npub const CONTEXT_KEYS:&[&str] = &[\n",
+
 		Keys.len()
 	);
 
@@ -370,6 +399,7 @@ pub fn ContextKey_Rust(Input:&Facts::Categories) -> String {
 
 /// Render the shared TypeScript context-key catalog.
 pub fn ContextKey_TypeScript(Input:&Facts::Categories) -> String {
+
 	let mut Keys:Vec<&str> =
 		Input.ContextKey.iter().map(String::as_str).collect();
 
@@ -381,7 +411,9 @@ pub fn ContextKey_TypeScript(Input:&Facts::Categories) -> String {
 
 	let _ = write!(
 		Out,
+
 		"export const ContextKeyCount = {} as const;\n\n",
+
 		Keys.len()
 	);
 
@@ -390,6 +422,7 @@ pub fn ContextKey_TypeScript(Input:&Facts::Categories) -> String {
 	let Lines:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(&Keys, |Raw| {
 		Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(format!(
 			"\t{},\n",
+
 			serde_json::to_string(Raw).unwrap_or_else(|_| String::from("\"\""))
 		))
 	})
@@ -398,6 +431,7 @@ pub fn ContextKey_TypeScript(Input:&Facts::Categories) -> String {
 			.map(|Raw| {
 				format!(
 					"\t{},\n",
+
 					serde_json::to_string(Raw)
 						.unwrap_or_else(|_| String::from("\"\""))
 				)
@@ -416,6 +450,7 @@ pub fn ContextKey_TypeScript(Input:&Facts::Categories) -> String {
 
 /// The typed `Vocabulary` enum, its accessors and the read-model re-export.
 fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
+
 	let Stored = Stored(Input);
 
 	Out.push_str("/// One store-backed identifier vocabulary whose rows live in redb.\n#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub enum Vocabulary {\n");
@@ -423,7 +458,9 @@ fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
 	for Each in &Stored {
 		let _ = write!(
 			Out,
+
 			"\t/// `{}`: {} identifiers.\n\t{},\n",
+
 			Each.Type_Name, Each.Label, Each.Type_Name
 		);
 	}
@@ -439,7 +476,9 @@ fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
 	for Each in &Stored {
 		let _ = write!(
 			Out,
+
 			"\t\t\tVocabulary::{} => \"{}\",\n",
+
 			Each.Type_Name, Each.Type_Name
 		);
 	}
@@ -449,7 +488,9 @@ fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
 	for Each in &Stored {
 		let _ = write!(
 			Out,
+
 			"\t\t\tVocabulary::{} => \"{}\",\n",
+
 			Each.Type_Name, Each.Label
 		);
 	}
@@ -459,12 +500,14 @@ fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
 
 /// One folded Rust enum, its `All` table and exact-string accessors.
 fn Rust_Section(Out:&mut String, Each:&Category<'_>) {
+
 	let Type_Name = Each.Type_Name;
 
 	let Label = Each.Label;
 
 	let _ = write!(
 		Out,
+
 		"/// One typed {Label} identifier from the generated vocabulary.\n#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub enum {Type_Name} {{\n"
 	);
 
@@ -541,6 +584,7 @@ mod Test {
 
 		assert!(
 			Stored.iter().any(|Each| Each.Type_Name == "CommandID"),
+
 			"stored rows cover the non-folded categories"
 		);
 	}
@@ -550,6 +594,7 @@ mod Test {
 		let Input = Facts::Categories {
 			CommandID:vec![
 				"workbench.action.openSettings".to_string(),
+
 				"editor.action.format".to_string(),
 			],
 
@@ -610,7 +655,9 @@ mod Test {
 		let Input = Facts::Categories {
 			ContextKey:vec![
 				"zeta".to_string(),
+
 				"alpha".to_string(),
+
 				"alpha ".to_string(),
 			],
 
@@ -648,14 +695,23 @@ mod Test {
 	fn Variant_Uses_Canonical_Acronyms() {
 		for (Raw, Expected) in [
 			("json", "JSON"),
+
 			("jsonc", "JSONC"),
+
 			("yaml", "YAML"),
+
 			("toml", "TOML"),
+
 			("css", "CSS"),
+
 			("html", "HTML"),
+
 			("xml", "XML"),
+
 			("sql", "SQL"),
+
 			("jsonl", "Jsonl"),
+
 			("javascript", "Javascript"),
 		] {
 			assert_eq!(Variant(Raw), Expected, "Variant({Raw})");
@@ -664,12 +720,19 @@ mod Test {
 		let Input = Facts::Categories {
 			LanguageID:vec![
 				"json".to_string(),
+
 				"jsonc".to_string(),
+
 				"yaml".to_string(),
+
 				"toml".to_string(),
+
 				"css".to_string(),
+
 				"html".to_string(),
+
 				"xml".to_string(),
+
 				"sql".to_string(),
 			],
 
@@ -680,23 +743,32 @@ mod Test {
 
 		for (Raw, Member) in [
 			("json", "JSON"),
+
 			("jsonc", "JSONC"),
+
 			("yaml", "YAML"),
+
 			("toml", "TOML"),
+
 			("css", "CSS"),
+
 			("html", "HTML"),
+
 			("xml", "XML"),
+
 			("sql", "SQL"),
 		] {
 			assert!(Text.contains(&format!("\t{Member},\n")), "enum {Member}");
 
 			assert!(
 				Text.contains(&format!("LanguageID::{Member} => {Raw:?},\n")),
+
 				"As_Str {Member} -> {Raw}"
 			);
 
 			assert!(
 				Text.contains(&format!("\t\tLanguageID::{Member},\n")),
+
 				"All {Member}"
 			);
 		}
@@ -706,6 +778,7 @@ mod Test {
 use std::fmt::Write as _;
 
 use bbtree::unsync::BBTreeSet;
+
 use Store::Build::Emit::Command_Registry::Acronym;
 
 use super::{Constants, Facts};

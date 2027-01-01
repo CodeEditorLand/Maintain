@@ -14,6 +14,7 @@
 
 /// Whether `Parts` is inside a vendored fork declared by the descriptor.
 pub fn Fn(Parts:&[String]) -> bool {
+
 	if !super::Source::Rules().iter().any(|Each| Each.Vendored) {
 		return false;
 	}

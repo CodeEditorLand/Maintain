@@ -36,11 +36,15 @@ pub mod Walk;
 /// Returns an error when the repository scope cannot be resolved or when a
 /// repository's submodule list cannot be read.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
+
 	Report::Line(
 		Word::Submodule,
+
 		&[
 			"init",
+
 			"recursive",
+
 			::Runtime::Report::Phase::Fn(DryRun, "dry-run", "apply"),
 		],
 	);
@@ -52,14 +56,22 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			&Tally.Cloned.to_string(),
+
 			"cloned",
+
 			&Tally.Already.to_string(),
+
 			"already",
+
 			&Tally.Declared.to_string(),
+
 			"declared-only",
+
 			&Tally.Failed.to_string(),
+
 			"failed",
 		],
 	);
@@ -70,5 +82,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Report;

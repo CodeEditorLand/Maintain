@@ -2,6 +2,7 @@
 
 #[test]
 fn Delete_Effect_Removes_File_And_Dry_Run_Keeps_It() {
+
 	let Scratch = Scratch::New("delete");
 
 	let At = Scratch.At("Out.txt");
@@ -24,11 +25,13 @@ fn Delete_Effect_Removes_File_And_Dry_Run_Keeps_It() {
 
 	assert!(
 		!Emit::Apply::Fn(&Effect, false, None).expect("delete again").Changed,
+
 		"a missing file reports unchanged"
 	);
 }
 
 use ::Generator::Codegen::Engine::Emit;
+
 use Store::Build::Generation::Effect;
 
 use crate::Support::Scratch::SupportScratch as Scratch;

@@ -9,6 +9,7 @@ pub(in crate::Exchange) fn Fn<T:serde::de::DeserializeOwned + Serialize>(
 
 	Identity:&str,
 ) -> ErrorResultType<T> {
+
 	let Path = File(Store, ScopeName.Text(), Identity)?;
 
 	let Database = Reader::Fn::Fn(&Path, ScopeName)?;
@@ -19,7 +20,9 @@ pub(in crate::Exchange) fn Fn<T:serde::de::DeserializeOwned + Serialize>(
 		false => {
 			return Err(Error(format!(
 				"{}: foreign derivation `{}`",
+
 				Path.display(),
+
 				Database.Metadata().Derivation
 			)));
 		},
@@ -31,8 +34,11 @@ pub(in crate::Exchange) fn Fn<T:serde::de::DeserializeOwned + Serialize>(
 		false => {
 			return Err(Error(format!(
 				"{}: projection `{}` is not `{}`",
+
 				Path.display(),
+
 				Database.Metadata().Projection,
+
 				Schema
 			)));
 		},
@@ -41,6 +47,7 @@ pub(in crate::Exchange) fn Fn<T:serde::de::DeserializeOwned + Serialize>(
 	let Bytes = M!(Take_Some_Or(Database.Read(Receipt, Identity)?, It, {
 		return Err(Error(format!(
 			"{}: missing immutable record",
+
 			Path.display()
 		)));
 	}));
@@ -53,6 +60,7 @@ pub(in crate::Exchange) fn Fn<T:serde::de::DeserializeOwned + Serialize>(
 		false => {
 			Err(Error(format!(
 				"{}: record identity does not match its bytes",
+
 				Path.display()
 			)))
 		},
@@ -62,9 +70,13 @@ pub(in crate::Exchange) fn Fn<T:serde::de::DeserializeOwned + Serialize>(
 use std::path::Path;
 
 use serde::Serialize;
+
 use Tabular::Storage::Table::Structure::Record::Receipt::Const as Receipt;
+
 use Intake::Contract::Schema::Const as Schema;
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Knowledge::{Reader, Scope};
 
 use super::{

@@ -26,6 +26,7 @@ pub fn Fn(
 
 	Check:bool,
 ) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	if Check {
@@ -45,4 +46,5 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

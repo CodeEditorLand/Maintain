@@ -10,6 +10,7 @@
 
 /// The digest of one side, or `absent` when the path is missing.
 pub(crate) fn Fn(Side:&Option<std::io::Result<Vec<u8>>>) -> String {
+
 	match Side {
 		Some(Ok(Bytes)) => Digest::IdentityDigest::Fn(Bytes).Text().to_string(),
 

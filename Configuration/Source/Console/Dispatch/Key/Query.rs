@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	match Words.get(1).copied() {
 		Some("digests") => {
 			let Snapshot = match Path.is_file() {

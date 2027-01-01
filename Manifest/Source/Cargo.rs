@@ -47,6 +47,7 @@ pub mod Scan;
 ///
 /// Returns `Enum::Manifest` carrying the path when the file cannot be read.
 pub fn Fn(At: &Path) -> ErrorResultType<File::CargoFile> {
+
 	let Text = Hosted::Scan::File::Text(At).map_err(|Cause| {
 		RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
@@ -80,7 +81,9 @@ pub fn Fn(At: &Path) -> ErrorResultType<File::CargoFile> {
 		}
 
 		if !crate::Cargo::Scan::Dependency::Fn(&Section)
+
 			|| Trimmed.starts_with('#')
+
 		{
 			continue;
 		}

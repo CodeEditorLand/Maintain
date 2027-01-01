@@ -2,6 +2,7 @@
 
 /// Validates one IconSet row: Tray is required.
 pub fn Validate_IconSet(Body: &IconSet) -> Result<(), String> {
+
 	if Body.Tray.trim().is_empty() {
 		return Err(String::from("IconIconSet: Tray is required"));
 	}
@@ -12,19 +13,26 @@ pub fn Validate_IconSet(Body: &IconSet) -> Result<(), String> {
 // Canonical IconIconSet Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	IconSetKind,
+
 	"IconIconSet",
+
 	IconSet,
+
 	Columns = ["Variant", "Directory", "Files", "Bundle", "Tray"],
+
 	Validate = Validate_IconSet
 );
+
 /// Canonical Container row for one IconSet.
 pub type IconSetContainer = Carrier::Row<IconSetKind>;
 
 impl IconSet {
+
 	/// Wraps this IconSet row as one canonical Container row.
 	pub fn As_Container(&self) -> IconSetContainer {
 		IconSetContainer::From_Body(
 			format!("IconIconSet:{}", self.Tray),
+
 			self.clone(),
 		)
 	}
@@ -33,14 +41,19 @@ impl IconSet {
 // Canonical IconReport Container kind (`Body = Report`).
 Carrier::Define_Container_Kind!(
 	ReportKind,
+
 	"IconReport",
+
 	Report,
+
 	Columns = ["Set", "Changed"]
 );
+
 /// Canonical Container row for one Report.
 pub type ReportContainer = Carrier::Row<ReportKind>;
 
 impl Report {
+
 	/// Wraps this Report row as one canonical Container row.
 	pub fn As_Container(&self) -> ReportContainer {
 		ReportContainer::From_Body(String::from("IconReport"), self.clone())
@@ -52,6 +65,7 @@ use std::path::{Path, PathBuf};
 /// How `Generate` treats the target directory.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
+
 	Write,
 
 	Check,
@@ -62,6 +76,7 @@ pub enum Mode {
 /// The ordered files Tauri's effective configuration consumes.
 #[derive(Debug, Clone)]
 pub struct IconSet {
+
 	pub Variant: crate::Variant::IconVariant,
 
 	pub Directory: PathBuf,
@@ -76,6 +91,7 @@ pub struct IconSet {
 /// The outcome of one generation or check.
 #[derive(Debug, Clone)]
 pub struct Report {
+
 	pub Set: IconSet,
 
 	pub Changed: Vec<String>,
@@ -93,6 +109,7 @@ pub fn Generate(
 
 	Mode: Mode,
 ) -> Result<Report, String> {
+
 	let Source_Text = Hosted::Scan::File::Text(Source).map_err(|Cause| {
 		format!("icon source {}: {Cause}", Source.display())
 	})?;
@@ -105,23 +122,38 @@ pub fn Generate(
 
 	for (Name, Size) in [
 		("32x32.png", 32),
+
 		("64x64.png", 64),
+
 		("128x128.png", 128),
+
 		("128x128@2x.png", 256),
+
 		("icon.png", 512),
+
 		("StoreLogo.png", 50),
+
 		("Square30x30Logo.png", 30),
+
 		("Square44x44Logo.png", 44),
+
 		("Square71x71Logo.png", 71),
+
 		("Square89x89Logo.png", 89),
+
 		("Square107x107Logo.png", 107),
+
 		("Square142x142Logo.png", 142),
+
 		("Square150x150Logo.png", 150),
+
 		("Square284x284Logo.png", 284),
+
 		("Square310x310Logo.png", 310),
 	] {
 		Entries.push((
 			Name.to_string(),
+
 			crate::Raster::PNG(&crate::Raster::Image(&Tree, Size)?)?,
 		));
 	}
@@ -179,6 +211,7 @@ pub fn Generate(
 }
 
 fn Prefixed(Prefix: &str, Name: &str) -> String {
+
 	let Prefix = Prefix.trim_end_matches(['/', '\\']);
 
 	if Prefix.is_empty() {

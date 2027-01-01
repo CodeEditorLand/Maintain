@@ -10,6 +10,7 @@
 //!   the shared contract.
 
 impl SenderPatterns {
+
 	/// Compile the scan patterns.
 	pub fn Fn() -> ErrorResultType<Self> {
 		let Build = |Source:&str| -> ErrorResultType<Regex> {
@@ -56,6 +57,7 @@ impl SenderPatterns {
 }
 
 use regex::Regex;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::Reverse::Sender::Patterns::SenderPatterns;

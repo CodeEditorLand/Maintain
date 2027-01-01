@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	if Words.len() < 2 {
 		println!("usage: replayturns <session>");
 
@@ -38,6 +39,7 @@ pub(crate) fn Fn(
 	for Each in Turns
 		.iter()
 		.filter(|Each| Each.Session == Session && Each.Side == "Model")
+
 	{
 		let mut Line:Vec<&str> = Vec::new();
 
@@ -58,6 +60,7 @@ pub(crate) fn Fn(
 
 			println!(
 				"  mismatch {}#{} {} after={} recorded={}",
+
 				Each.Session, Each.Seq, Each.Form, After, Each.Output_Digest
 			);
 		}

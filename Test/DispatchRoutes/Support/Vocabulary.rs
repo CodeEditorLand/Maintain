@@ -2,6 +2,7 @@
 
 /// Read the `IPC` module's string constants from `Foundation/Vocabulary.rs`.
 pub(crate) fn Fn(Text:&str) -> Result<BBTreeMap<String, String>, String> {
+
 	let File = syn::parse_file(Text).map_err(|Cause| Cause.to_string())?;
 
 	let mut Map = BBTreeMap::new();
@@ -40,4 +41,5 @@ pub(crate) fn Fn(Text:&str) -> Result<BBTreeMap<String, String>, String> {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use syn::{Expr, Item, Lit};

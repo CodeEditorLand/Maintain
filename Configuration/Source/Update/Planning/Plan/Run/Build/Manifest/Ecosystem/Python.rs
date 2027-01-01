@@ -13,6 +13,7 @@ pub(crate) fn Fn(
 
 	Out:&mut PlanningPlanRow,
 ) {
+
 	if !Ecosystem::Keep::Fn(Kind::ManifestKindEnum::Python, Ecosystem) {
 		return;
 	}
@@ -31,9 +32,11 @@ pub(crate) fn Fn(
 
 	if crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
 		Targets,
+
 		Kind::ManifestKindEnum::Python,
 	)
 	.is_empty()
+
 	{
 		return;
 	}
@@ -41,6 +44,7 @@ pub(crate) fn Fn(
 	Out.Notes.push(Note::ModelNote {
 		Text:concat!(
 			"python: requirements.txt has no lockfile - ",
+
 			"report only (set Policy.python.manager)"
 		)
 		.to_string(),

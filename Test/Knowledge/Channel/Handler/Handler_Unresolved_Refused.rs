@@ -6,13 +6,16 @@
 /// skip list), and an explicit dispatcher pin resolves the module.
 #[test]
 fn Handler_Unresolved_Refused() {
+
 	let Base = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
 
 	let Empty = HandlerExtract::Record::WireTable::Fn("", "");
 
 	let Helper = HandlerExtract::Read::Join::Fn(
 		"pub async fn Fn() {}\n",
+
 		&format!("{Base}/NoSuchHelperModule.rs"),
+
 		&Empty,
 	)
 	.expect("an unpinned/unresolvable ARRT export is a derived helper leaf");
@@ -25,8 +28,11 @@ fn Handler_Unresolved_Refused() {
 
 	let Ambiguous = HandlerExtract::Record::Dispatch::Pins(
 		Dispatcher,
+
 		"",
+
 		&Modules,
+
 		&|_| None,
 	);
 
@@ -36,13 +42,17 @@ fn Handler_Unresolved_Refused() {
 
 	assert!(
 		HandlerExtract::Record::Dispatch::Pins(NoWire, "", &Modules, &|_| None).is_err(),
+
 		"a dispatched module with no exact wire and no vocabulary match must fail generation"
 	);
 
 	let Pinned = HandlerExtract::Record::Dispatch::Pins(
 		"Compositional::Trigger! { Match: command.as_str(), Rows: { \"utilities:localhostURL:get\" => LocalhostURLGet().await, } }",
+
 		"",
+
 		&Modules,
+
 		&|_| None,
 	);
 
@@ -58,7 +68,9 @@ fn Handler_Unresolved_Refused() {
 
 	let Resolved = HandlerExtract::Read::Join::Fn(
 		"pub async fn Fn() {}\n",
+
 		&format!("{Base}/Utilities/LocalhostURL/Get.rs"),
+
 		&Pinned_Wires,
 	)
 	.expect("a dispatcher pin resolves the module");

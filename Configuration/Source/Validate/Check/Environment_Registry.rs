@@ -52,6 +52,7 @@
 /// Report the environment registry row invariants and the delegated raw-read
 /// ratchet rows.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("environment-registry");
@@ -71,16 +72,20 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if !Symbols.insert(Row.Symbol) {
 			Registry_Errors.push(format!(
 				"duplicate generated accessor symbol `{}`",
+
 				Row.Symbol
 			));
 		}
 
 		if Row.Kind == Hosted::Environment::Registry::Kind::Enum
 			&& !Row.Default.is_empty()
+
 			&& !Row.Allowed.contains(&Row.Default)
+
 		{
 			Registry_Errors.push(format!(
 				"row `{}` default `{}` is not one of its allowed values",
+
 				Row.Name, Row.Default
 			));
 		}
@@ -89,8 +94,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Registry_Errors.is_empty() {
 		Out.Pass(
 			"registry-rows",
+
 			&format!(
 				"{} environment-variable rows with unique names and symbols",
+
 				Hosted::Environment::Registry::Rows().len()
 			),
 		);
@@ -128,8 +135,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Raw.New_Hits.is_empty() {
 		Out.Pass(
 			"no-raw-environment-reads",
+
 			&format!(
 				"{} source files scanned; 0 new raw environment reads",
+
 				Raw.Scanned
 			),
 		);
@@ -182,6 +191,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 /// owner-derivation markers and banned hand-listed key literals (test modules
 /// excluded).
 struct Hand_List_Rule {
+
 	Path:&'static str,
 
 	Required:&'static [&'static str],
@@ -193,82 +203,118 @@ struct Hand_List_Rule {
 /// key sets from the single owners.
 const HAND_LIST_RULES:&[Hand_List_Rule] = &[
 	Hand_List_Rule {
+
 		Path:"Substrate/Compositional/Source/Environment/Prewarm/Prewarm_Rows.rs",
 
 		Required:&[
 			"Hosted::Environment::Registry::Find",
+
 			"Scope::Baked",
 		],
 
 		Banned:&[
 			"starts_with(\"Tier\")",
+
 			"starts_with(\"Product\")",
+
 			"starts_with(\"Network\")",
+
 			"RESOLVED_PROFILE_KEYS",
+
 			"\"TierIPC\"",
+
 			"\"TierWebSocket\"",
+
 			"\"ProductVersion\"",
+
 			"\"ProductFlavor\"",
 		],
 	},
+
 	Hand_List_Rule {
+
 		Path:"Element/Mountain/Configuration/Build.rs",
 
 		Required:&[
 			"Hosted::Environment::Registry::Rows()",
+
 			"Scope::Baked",
 		],
 
 		Banned:&[
 			"RESOLVED_PROFILE_KEYS",
+
 			"\"TierIPC\"",
+
 			"\"TierWebSocket\"",
+
 			"\"ProductFlavor\"",
+
 			"\"TierCommandEventBroadcast\"",
+
 			"\"MistDNS\"",
 		],
 	},
+
 	Hand_List_Rule {
+
 		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Product/ProductRouter/Identity.rs",
 
 		Required:&[
 			"Common::Generated::ProductIdentity::Identity_Fields",
+
 			"Hosted::Environment::Read::String",
 		],
 
 		Banned:&[
 			"\"ProductApplicationName\"",
+
 			"\"ProductCommit\"",
+
 			"\"ProductVersion\"",
+
 			"\"ProductURLProtocol\"",
+
 			"\"ProductNameShort\"",
+
 			"IdentityField {",
 		],
 	},
+
 	Hand_List_Rule {
+
 		Path:"Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor/EnvironmentIdentity.rs",
 
 		Required:&[
 			"Common::Generated::ProductIdentity::Identity_Fields",
+
 			"Hosted::Environment::Registry::Rows",
+
 			"Scope::Baked",
 		],
 
 		Banned:&[
 			"\"ProductVersion\"",
+
 			"\"ProductCommit\"",
+
 			"\"MistDNS\"",
+
 			"\"TierCommandEventBroadcast\"",
 		],
 	},
+
 	Hand_List_Rule {
+
 		Path:"Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
 
 		Required:&["EnvironmentIdentity::Rows"],
 
 		Banned:&[
 			"\"ProductVersion\"",
+
 			"\"MistDNS\"",
+
 			"\"TierCommandEventBroadcast\"",
 		],
 	},
@@ -276,6 +322,7 @@ const HAND_LIST_RULES:&[Hand_List_Rule] = &[
 
 /// Hand-list findings for one rule's non-test source text.
 fn Hand_List_Text(Rule:&Hand_List_Rule, Text:&str) -> Vec<String> {
+
 	let Code = Text.split("\n#[cfg(test)]").next().unwrap_or(Text);
 
 	let mut Findings:Vec<String> = Vec::new();
@@ -284,6 +331,7 @@ fn Hand_List_Text(Rule:&Hand_List_Rule, Text:&str) -> Vec<String> {
 		if !Code.contains(Required) {
 			Findings.push(format!(
 				"{}: must derive its key set from the single owner (missing `{Required}`)",
+
 				Rule.Path
 			));
 		}
@@ -293,6 +341,7 @@ fn Hand_List_Text(Rule:&Hand_List_Rule, Text:&str) -> Vec<String> {
 		if Code.contains(Banned) {
 			Findings.push(format!(
 				"{}: hand-listed key marker `{Banned}`; derive the key set from Hosted::Environment::Registry Scope::Baked / Common::Generated::ProductIdentity::Identity_Fields instead",
+
 				Rule.Path
 			));
 		}
@@ -304,6 +353,7 @@ fn Hand_List_Text(Rule:&Hand_List_Rule, Text:&str) -> Vec<String> {
 /// Check the closed baked/identity owners for hand-listed key tables. Scratch
 /// fixture roots without the Land tree skip the scan; the real tree is strict.
 pub fn Hand_List_Findings(Root:&std::path::Path) -> Vec<String> {
+
 	if !Root.join("Element/Maintain/DeriveTransport/Cargo.toml").exists() {
 		return Vec::new();
 	}
@@ -318,6 +368,7 @@ pub fn Hand_List_Findings(Root:&std::path::Path) -> Vec<String> {
 
 			Err(Cause) => Findings.push(format!(
 				"{}: unreadable hand-list owner: {Cause}",
+
 				Rule.Path
 			)),
 		}
@@ -353,26 +404,37 @@ mod Test {
 		for (Relative, Raw) in [
 			(
 				"IPC/WindServiceHandlers/Shared/Product/ProductRouter/Identity.rs",
+
 				concat!("std::env::var", "(\"ProductVersion\")"),
 			),
+
 			(
 				"ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs",
+
 				concat!("env::var", "(\"ProductFlavor\")"),
 			),
+
 			(
 				"Binary/Main/Entry/Setup.rs",
+
 				concat!("env::var", "(\"TierWebSocket\")"),
 			),
+
 			(
 				"ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs",
+
 				concat!("env::var", "(\"TierWebSocket\")"),
 			),
+
 			(
 				"Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs",
+
 				concat!("env::var", "(\"TierCommandEventBroadcast\")"),
 			),
+
 			(
 				"IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
+
 				concat!("env::var", "(\"TierIPC\")"),
 			),
 		] {
@@ -380,51 +442,71 @@ mod Test {
 
 			assert!(
 				!Text.contains(Raw),
+
 				"{Relative} still reads the raw process env: {Raw}"
 			);
 		}
+
 		for (Relative, Expected) in [
 			(
 				"IPC/WindServiceHandlers/Shared/Product/ProductRouter/Identity.rs",
+
 				"Generated_FeatureCore::Runtime::Flavor::Current()",
 			),
+
 			(
 				"ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs",
+
 				"ProductRouter::Identity::Frozen(",
 			),
+
 			(
 				"ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs",
+
 				"ProductRouter::Identity::Resolve(",
 			),
+
 			(
 				"Binary/Main/Entry/Setup.rs",
+
 				"Generated_FeatureCore::Runtime::Capability::Resolve(\"WebSocket\")",
 			),
+
 			(
 				"Binary/Main/Entry/Setup.rs",
+
 				"LandFixTier::Baked.Resolve(\"MistDNS\")",
 			),
+
 			(
 				"ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs",
+
 				"Generated_FeatureCore::Runtime::Capability::Resolve(\"WebSocket\")",
 			),
+
 			(
 				"Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs",
+
 				"LandFixTier::Baked.Resolve(\"TierCommandEventBroadcast\")",
 			),
+
 			(
 				"IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
+
 				"Generated_FeatureCore::Runtime::Capability::Resolve(\"IPC\")",
 			),
+
 			(
 				"FeatureAvailability/Select.rs",
+
 				"Generated_FeatureCore::Runtime::Flavor::Current()",
 			),
 		] {
 			let Text = Mountain_Source(Relative);
-			
+
 			assert!(
 				Text.contains(Expected),
+
 				"{Relative} must resolve through {Expected}"
 			);
 		}
@@ -439,6 +521,7 @@ mod Test {
 				"ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs",
 			)
 			.contains("cfg!(feature = \"MistWebSocket\")"),
+
 			"Cocoon WebSocket config must only activate when MistWebSocket is compiled"
 		);
 	}
@@ -454,19 +537,23 @@ mod Test {
 
 		assert!(
 			Text.contains("Hosted::Environment::Registry::Rows()"),
+
 			"Build.rs must derive the watched baked keys from Hosted::Environment::Registry::Rows()"
 		);
 
 		assert!(
 			Text.contains("Hosted::Environment::Registry::Scope::Baked"),
+
 			"Build.rs must watch only Scope::Baked rows"
 		);
 
 		assert!(
 			Text.contains("cargo:rerun-if-env-changed={}"),
+
 			"Build.rs must emit rerun-if-env-changed for the baked registry keys"
 		);
 	}
+
 	/// The hand-list scan flags hand-listed env/product key literals and a
 	/// missing owner-derivation marker, and accepts text derived from the single
 	/// owners (negative control for the baked-key-list rejection).
@@ -480,6 +567,7 @@ mod Test {
 
 		assert!(
 			Findings.iter().any(|Each| Each.contains("hand-listed key marker")),
+
 			"{Findings:?}"
 		);
 
@@ -493,6 +581,7 @@ mod Test {
 			super::Hand_List_Text(Rule, Missing)
 				.iter()
 				.any(|Each| Each.contains("missing `")),
+
 			"{Missing}"
 		);
 	}
@@ -506,7 +595,9 @@ mod Test {
 
 		assert!(
 			Findings.is_empty(),
+
 			"hand-list findings:\n{}",
+
 			Findings.join("\n")
 		);
 	}

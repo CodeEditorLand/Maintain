@@ -48,42 +48,74 @@ const Schema:&str = "land.template-check/1";
 
 const Inputs:&[&str] = &[
 	"Element/Maintain/Configuration/Source/Gate/Check/Surface/Template_Check.rs",
+
 	"Element/Maintain/Configuration/Source/Template",
+
 	"Element/Maintain/Configuration/Source/Template.rs",
+
 	".env.Land*",
+
 	"Element/Maintain/Format/Source/Exclusion",
+
 	"Element/Maintain/Format/Source/Exclusion.rs",
+
 	".prettierignore",
+
 	"rustfmt.toml",
+
 	".vscode/settings.json",
+
 	".gitignore",
+
 	"turbo.json",
+
 	"Element/Maintain/Configuration/Source/Registry.rs",
+
 	"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+
 	"Element/Maintain/Configuration/Source/Configuration",
+
 	"Element/Maintain/Configuration/Source/Configuration.rs",
+
 	"Element/Maintain/ConfigurationCore/Source",
+
 	"Element/Maintain/ConfigurationCore/Cargo.toml",
+
 	".config/land/profiles.toml",
+
 	".vscode/land-config.json",
+
 	"Cargo.toml",
+
 	"Element/*/Cargo.toml",
+
 	".config/land/generated",
+
 	".npmrc",
+
 	"Element/*/.npmrc",
+
 	".cargo/config.toml",
+
 	"Element/*/tsconfig.check.json",
+
 	"Element/README.md",
+
 	"Element/*/README.md",
+
 	"Element/*/Source/Template.rs",
+
 	"Element/*/Template.rs",
+
 	"Element/Mountain/*.svg",
+
 	"Element/Mountain/tauri.conf.prod.json",
 ];
 
 fn Generator() -> String { format!("Maintain.Gate.TemplateCheck@{Schema}") }
 
 fn Configuration() -> [(&'static str, &'static str); 2] {
+
 	[("check", Check), ("schema", Schema)]
 }
 
@@ -92,6 +124,7 @@ pub fn Declared_Inputs() -> &'static [&'static str] { Inputs }
 
 /// Complete semantic input digest of the template projection dry-run.
 pub fn Input_Digest(LandRoot:&Path) -> String {
+
 	crate::Gate::Complete_Inputs::Digest(LandRoot, Inputs)
 }
 
@@ -99,6 +132,7 @@ pub fn Input_Digest(LandRoot:&Path) -> String {
 pub fn Cache_Probe(
 	LandRoot:&Path,
 ) -> Result<Hosted::Stage::Cache::Probe, String> {
+
 	let Digest = Input_Digest(LandRoot);
 
 	let Config = Configuration();
@@ -122,6 +156,7 @@ pub fn Cache_Probe(
 
 /// Record a passing template-check outcome for tests and reports.
 pub fn Cache_Record(LandRoot:&Path) -> bool {
+
 	let Digest = Input_Digest(LandRoot);
 
 	let Config = Configuration();
@@ -145,6 +180,7 @@ pub fn Cache_Record(LandRoot:&Path) -> bool {
 
 /// Evict a recorded template-check outcome.
 pub fn Cache_Invalidate(LandRoot:&Path) -> bool {
+
 	let Digest = Input_Digest(LandRoot);
 
 	let Config = Configuration();
@@ -174,6 +210,7 @@ pub fn Cache_Invalidate(LandRoot:&Path) -> bool {
 /// Returns a message naming the regeneration command when any projection is
 /// stale, or the renderer's error when a projection cannot be read.
 pub fn Fn() -> Result<(), String> {
+
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -196,6 +233,7 @@ pub fn Fn() -> Result<(), String> {
 
 		&Config,
 	)
+
 	{
 		if Probe.Is_Hit() {
 			return Ok(());

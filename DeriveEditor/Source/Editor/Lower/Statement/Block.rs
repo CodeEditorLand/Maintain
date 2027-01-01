@@ -22,6 +22,7 @@ pub fn Fn(
 
 	Scope:&Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
+
 	let mut Working = Scope.clone();
 
 	let mut Out = Vec::with_capacity(Nodes.len());

@@ -11,6 +11,7 @@
 
 /// The comparison one binary operator names.
 pub fn Fn(Operator:ast::BinaryOperator) -> Result<Comparison, Refusal> {
+
 	match Operator {
 		ast::BinaryOperator::LessThan => Ok(crate::Editor::Project::Expression::Comparison::ExpressionComparison::LessThan),
 

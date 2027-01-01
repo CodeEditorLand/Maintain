@@ -90,6 +90,7 @@ const Namespace:&str = "maintain-codegen-render";
 
 /// Pre-render decision for one artifact.
 pub enum Decision {
+
 	/// The recorded identity matches and the output file has its recorded
 	/// digest: skip rendering and writing, report unchanged.
 	Hit,
@@ -101,6 +102,7 @@ pub enum Decision {
 
 /// One pre-render cache miss awaiting its rendered and written output.
 pub struct Ticket {
+
 	LandRoot:PathBuf,
 
 	At:PathBuf,
@@ -130,6 +132,7 @@ pub fn Begin(
 
 	Material:&str,
 ) -> Decision {
+
 	let Relative = At
 		.strip_prefix(LandRoot)
 		.ok()
@@ -137,9 +140,13 @@ pub fn Begin(
 		.unwrap_or_default();
 
 	let Cacheable = !Relative.is_empty()
+
 		&& !Relative.contains('\0')
+
 		&& !Renderer.is_empty()
+
 		&& !Producer.is_empty()
+
 		&& !Material.is_empty();
 
 	if !Cacheable {
@@ -198,6 +205,7 @@ fn Uncacheable(
 
 	Renderer:&str,
 ) -> Decision {
+
 	Decision::Miss(Ticket {
 		LandRoot:LandRoot.to_path_buf(),
 
@@ -209,7 +217,9 @@ fn Uncacheable(
 
 		Identity:Hosted::Stage::Cache::Identity::New(
 			Namespace,
+
 			"uncacheable",
+
 			Renderer,
 		),
 
@@ -242,6 +252,7 @@ pub fn Fn(
 
 	Render:impl FnOnce() -> crate::Runtime::Error::Result::ErrorResultType<Vec<u8>>,
 ) -> crate::Runtime::Error::Result::ErrorResultType<super::Struct::EngineEmit> {
+
 	match Begin(LandRoot, At, Producer, Renderer, Material) {
 		Decision::Hit => {
 			Ok(super::Struct::EngineEmit { Path:At.to_path_buf(), Changed:false })
@@ -284,6 +295,7 @@ pub fn Verbatim(
 
 	Render:impl FnOnce() -> String,
 ) -> crate::Runtime::Error::Result::ErrorResultType<bool> {
+
 	match Begin(LandRoot, At, Producer, Renderer, Material) {
 		Decision::Hit => Ok(false),
 
@@ -310,6 +322,7 @@ pub fn Verbatim(
 }
 
 impl Ticket {
+
 	/// The artifact path this ticket was begun for.
 	pub fn Path(&self) -> &Path { &self.At }
 
@@ -349,8 +362,11 @@ impl Ticket {
 
 		let Marker = Hosted::Stage::Cache::Marker::New(
 			&self.Stage,
+
 			&self.Identity,
+
 			&Output_Digest,
+
 			Outputs,
 		);
 
@@ -358,8 +374,11 @@ impl Ticket {
 
 		let _ = Hosted::Stage::Cache::Record(
 			&Manager,
+
 			&self.LandRoot,
+
 			&self.Identity,
+
 			&Marker,
 		);
 	}
@@ -367,11 +386,13 @@ impl Ticket {
 
 /// Canonical SHA-256 over the ordered row parts of one renderer's material.
 pub fn Digest_Material(Parts:&[&str]) -> String {
+
 	Hosted::Stage::Digest_Parts(Parts)
 }
 
 /// Canonical SHA-256 over one labelled typed row list's `Debug` projection.
 pub fn Digest_Rows<T:std::fmt::Debug>(Label:&str, Rows:&[T]) -> String {
+
 	let Encoded:Vec<String> =
 		Rows.iter().map(|Each| format!("{Each:?}")).collect();
 
@@ -389,6 +410,7 @@ pub fn Digest_Rows<T:std::fmt::Debug>(Label:&str, Rows:&[T]) -> String {
 /// SHA-256 of one source file whose rows a renderer extracts; empty when it
 /// cannot be read.
 pub fn Digest_File(At:&Path) -> String {
+
 	Hosted::Digest::File::Fn(At).unwrap_or_default()
 }
 
@@ -396,6 +418,7 @@ pub fn Digest_File(At:&Path) -> String {
 /// process; empty when those trees are absent, `Err` when a source tree
 /// cannot be read.
 pub fn Source_Digest(LandRoot:&Path) -> Result<String, String> {
+
 	static Cached:OnceLock<(PathBuf, Result<String, String>)> = OnceLock::new();
 
 	let Known = Cached.get_or_init(|| {
@@ -410,12 +433,16 @@ pub fn Source_Digest(LandRoot:&Path) -> Result<String, String> {
 }
 
 fn Compute_Source_Digest(LandRoot:&Path) -> Result<String, String> {
+
 	let mut Material:Vec<u8> = Vec::new();
 
 	let mut Roots:Vec<(String, String)> = vec![
 		("Eliminate".to_string(), "Substrate/Eliminate/Source".to_string()),
+
 		("Hosted".to_string(), "Substrate/Hosted/Source".to_string()),
+
 		("Syntactic".to_string(), "Substrate/Syntactic/Source".to_string()),
+
 		("Generator".to_string(), "Element/Maintain/Generator/Source".to_string()),
 	];
 
@@ -424,6 +451,7 @@ fn Compute_Source_Digest(LandRoot:&Path) -> Result<String, String> {
 			let Name = Entry.file_name().to_string_lossy().into_owned();
 
 			if !Name.starts_with("Codegen") || !Entry.path().join("Source").is_dir()
+
 			{
 				continue;
 			}
@@ -441,6 +469,7 @@ fn Compute_Source_Digest(LandRoot:&Path) -> Result<String, String> {
 
 		if let Err(Why) =
 			Hosted::Cache::Collect_Sources::Fn(&Root, &Root, &mut Files)
+
 		{
 			let Absent = std::fs::metadata(&Root).err().is_some_and(|Error| {
 				Error.kind() == std::io::ErrorKind::NotFound
@@ -492,6 +521,7 @@ mod Tests {
 
 		let Temp = TestSupport::Scratch::Temp::Fn(
 			"land-codegen-source-digest",
+
 			&format!("{Label}-{}", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)),
 		);
 
@@ -513,6 +543,7 @@ mod Tests {
 
 		std::fs::write(
 			Root.join("Element/Maintain/CodegenDTOModel/Source/Model.rs"),
+
 			"pub fn Model() {}\n",
 		)
 		.expect("write second leaf");
@@ -529,6 +560,7 @@ mod Tests {
 
 		std::fs::write(
 			Root.join("Element/Maintain/Other/Source/Test.rs"),
+
 			"pub fn Ignored() {}\n",
 		)
 		.expect("write ignored directory");

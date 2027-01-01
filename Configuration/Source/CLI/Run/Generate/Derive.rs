@@ -25,18 +25,26 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	::DeriveRun::Run::Entry::Fn::Fn(
 		&LandRoot,
+
 		&Source,
+
 		&Out,
+
 		Revision.as_deref(),
+
 		&Type,
+
 		&Dependency,
+
 		DryRun,
 	)
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

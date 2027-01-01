@@ -37,6 +37,7 @@
 /// Returns `Enum::Manifest` when the DTO domain cannot be derived, rendered,
 /// type-checked, compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	let Input =
 		crate::Derivation::DTO::Input::New(LandRoot).With_Record(!DryRun);
 
@@ -75,10 +76,12 @@ fn Prune_Directories(
 
 	DryRun:bool,
 ) -> ErrorResultType<bool> {
+
 	let mut Changed = false;
 
 	for Directory in [
 		crate::Derivation::DTO::Sky_Output_Directory,
+
 		crate::Derivation::DTO::Mountain_Output_Directory,
 	] {
 		let Prefix = format!("{Directory}/");
@@ -96,8 +99,11 @@ fn Prune_Directories(
 
 		Changed |= ::CodegenOutput::Output::Prune::Fn(
 			&LandRoot.join(Directory),
+
 			&Keep,
+
 			DryRun,
+
 			"dto",
 		)?;
 	}
@@ -106,6 +112,7 @@ fn Prune_Directories(
 }
 
 fn Refusal(Each:Hosted::Derivation::Error) -> RuntimeErrorEnum {
+
 	RuntimeErrorEnum::Manifest(format!("dto: {Each}"))
 }
 

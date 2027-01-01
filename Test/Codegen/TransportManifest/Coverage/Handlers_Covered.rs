@@ -3,6 +3,7 @@
 /// Every HandlerRegistry row is referenced by a manifest entry.
 #[test]
 fn Handlers_Covered() {
+
 	let Model = crate::Support::Model::Fn();
 
 	let Rows = crate::Support::Handlers::Fn();

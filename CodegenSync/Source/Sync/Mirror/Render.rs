@@ -30,6 +30,7 @@ pub fn Fn(
 
 	Tag:&str,
 ) -> ErrorResultType<String> {
+
 	::Generator::Codegen::Engine::Table::Render::Fn(Source, Pairs, Tail)
 		.map_err(|Each| {
 			match Each {

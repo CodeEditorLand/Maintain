@@ -15,6 +15,7 @@
 
 /// Runs the self-solution fixed-point/parity/conformance/exactness gate.
 pub fn Fn() -> Result<(), String> {
+
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -49,7 +50,9 @@ pub fn Fn() -> Result<(), String> {
 	if Report.Body.Covered.Value() != Report.Body.Required.Value() {
 		return Err(format!(
 			"self-solution coverage {}/{} is not complete",
+
 			Report.Body.Covered.Value(),
+
 			Report.Body.Required.Value()
 		));
 	}
@@ -60,8 +63,11 @@ pub fn Fn() -> Result<(), String> {
 	{
 		return Err(format!(
 			"self-solution target scope holds {} Missing, {} Stub and {} FallbackOnly Container(s)",
+
 			Report.Body.Missing.Value(),
+
 			Report.Body.Stub.Value(),
+
 			Report.Body.FallbackOnly.Value()
 		));
 	}

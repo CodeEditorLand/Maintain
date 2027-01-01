@@ -3,6 +3,7 @@
 /// The `parse` hook: run `Rest Fact` (one OXC walk over the pinned source
 /// writing the fact tables), then digest the pass over the profile.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+
 	Run_Rest(Context, &[Rest::CLI::Parser::Registry::Fact])?;
 
 	let Label = format!("Rest {}", Rest::CLI::Parser::Registry::Fact);
@@ -12,6 +13,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of::Fn(&format!(
 			"parse|{}|{Label}",
+
 			Context.Profile
 		)),
 
@@ -33,4 +35,5 @@ use crate::Build::Driver::{
 		Outcome::ProcedureOutcomeRow as Outcome,
 	},
 };
+
 use self::Fn as Parse;

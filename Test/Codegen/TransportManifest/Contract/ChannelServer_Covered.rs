@@ -3,6 +3,7 @@
 /// Every ChannelServer pair aliases an IPC channel or is classified.
 #[test]
 fn ChannelServer_Covered() {
+
 	let Model = crate::Support::Model::Fn();
 
 	let Pairs = crate::Support::ChannelServer::Fn();
@@ -25,6 +26,7 @@ fn ChannelServer_Covered() {
 			.Channels
 			.iter()
 			.find(|Each| Each.ID.AsStr() == format!("IPC/{Prefix}"))
+
 		{
 			Some(_) => {
 				Aliased += 1;
@@ -35,6 +37,7 @@ fn ChannelServer_Covered() {
 			None => {
 				assert!(
 					Classified.contains(Name.as_str()),
+
 					"ChannelServer {Name} -> {Prefix} is neither aliased nor classified"
 				);
 
@@ -47,13 +50,17 @@ fn ChannelServer_Covered() {
 
 	assert_eq!(
 		Aliased + Missing,
+
 		Pairs.len(),
+
 		"every ChannelServer pair is aliased or classified"
 	);
 
 	assert_eq!(
 		Classified.len(),
+
 		Missing,
+
 		"every classified ChannelServer row names a declared pair"
 	);
 

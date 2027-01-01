@@ -11,6 +11,7 @@
 //!   contract.
 
 impl RecordClient {
+
 	/// Read a `Require` document and declare it as a build input.
 	///
 	/// # Errors
@@ -28,7 +29,9 @@ impl RecordClient {
 			Err(Cause) => {
 				return Err(format!(
 					"cannot read {}: {}",
+
 					Path.display(),
+
 					Cause
 				));
 			},
@@ -40,8 +43,11 @@ impl RecordClient {
 			false => {
 				Err(format!(
 					"{} is {} bytes, above the {} byte budget",
+
 					Path.display(),
+
 					Text.len(),
+
 					crate::Contract::RequireLimit::Const
 				))
 			},
@@ -52,4 +58,5 @@ impl RecordClient {
 use std::{fs, path::Path};
 
 use crate::Contract::Result::ContractResultType as Result;
+
 use super::RecordClient;

@@ -29,6 +29,7 @@ pub mod ImplCanonicalValue;
 /// One generation attempt.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RecordReceipt {
+
 	/// The record schema this value is written against.
 	pub Schema:String,
 
@@ -60,6 +61,7 @@ pub struct RecordReceipt {
 
 /// Validates one Type row: Schema is required.
 pub fn Validate_Type(Body:&RecordReceipt) -> Result<(), String> {
+
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("KnowledgeType: Schema is required"));
 	}
@@ -70,15 +72,21 @@ pub fn Validate_Type(Body:&RecordReceipt) -> Result<(), String> {
 // Canonical KnowledgeType Container kind (`Body = Type`).
 Carrier::Define_Container_Kind!(
 	TypeKind,
+
 	"KnowledgeType",
+
 	RecordReceipt,
+
 	Columns = ["Schema", "Attempt", "Element", "Projection", "Operation", "Artifact", "Bytes", "Status", "Evidence"],
+
 	Validate = Validate_Type
 );
+
 /// Canonical Container row for one Type.
 pub type TypeContainer = Carrier::Row<TypeKind>;
 
 impl RecordReceipt {
+
 	/// Wraps this Type row as one canonical Container row.
 	pub fn As_Container(&self) -> TypeContainer {
 		TypeContainer::From_Body(format!("KnowledgeType:{}", self.Schema), self.clone())

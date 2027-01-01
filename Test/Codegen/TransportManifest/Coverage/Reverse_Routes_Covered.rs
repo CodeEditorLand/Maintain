@@ -4,6 +4,7 @@
 /// channel.
 #[test]
 fn Reverse_Routes_Covered() {
+
 	let Model = crate::Support::Model::Fn();
 
 	let Rows = crate::Support::Reverse::Fn();
@@ -15,7 +16,9 @@ fn Reverse_Routes_Covered() {
 
 	assert_eq!(
 		Notifications + Requests,
+
 		Rows.len(),
+
 		"every reverse route row is Request or Notification"
 	);
 
@@ -61,6 +64,7 @@ fn Reverse_Routes_Covered() {
 
 				assert!(
 					Channel.Body.Methods.contains(&Row.Key),
+
 					"{ID} not a reverse method"
 				);
 			},
@@ -70,6 +74,7 @@ fn Reverse_Routes_Covered() {
 
 				assert!(
 					Channel.Body.Events.contains(&Row.Key),
+
 					"{ID} not a reverse event"
 				);
 			},
@@ -85,7 +90,9 @@ fn Reverse_Routes_Covered() {
 
 		assert_eq!(
 			Entry.Body.ChannelID.as_ref().map(|Each| Each.AsStr()),
+
 			Some("Reverse"),
+
 			"{ID} channel id"
 		);
 	}

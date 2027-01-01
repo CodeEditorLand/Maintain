@@ -12,6 +12,7 @@
 //! - Does not serialize or validate records; callers supply canonical bytes.
 
 impl KnowledgeDatabase {
+
 	/// Write one canonical record and commit before returning.
 	///
 	/// # Errors
@@ -46,6 +47,7 @@ impl KnowledgeDatabase {
 }
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
 
 use super::KnowledgeDatabase;

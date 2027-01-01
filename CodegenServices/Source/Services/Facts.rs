@@ -20,21 +20,28 @@ pub fn Fn(
 	LandRoot:&Path,
 ) -> ErrorResultType<(
 	Vec<Store::Contract::Service::Type>,
+
 	Vec<Store::Contract::Schema::Type>,
 )> {
+
 	let StorePath =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	Ok((
 		::Generator::Fact::Read::Fn(
 			&StorePath,
+
 			"services",
+
 			Store::Contract::Service::Read,
 		)
 		.map_err(RuntimeErrorEnum::Manifest)?,
+
 		::Generator::Fact::Read::Fn(
 			&StorePath,
+
 			"schemas",
+
 			Store::Contract::Schema::Read,
 		)
 		.map_err(RuntimeErrorEnum::Manifest)?,

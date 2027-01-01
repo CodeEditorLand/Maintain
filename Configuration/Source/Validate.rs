@@ -112,6 +112,7 @@ pub mod Proactor;
 /// pruned, and corrupt/excess rows are bounded. Full/Release (`No_Cache`) and
 /// bypass scopes never prune or record outcomes.
 pub(crate) fn Prune_Ledger(Options: &Options::ValidateModelOptionsRow) {
+
 	if Options.No_Cache || Incremental::Bypass_Active() {
 		return;
 	}
@@ -144,6 +145,7 @@ pub(crate) fn Prune_Ledger(Options: &Options::ValidateModelOptionsRow) {
 			"maintain-validate-certificate" => {
 				crate::Validate::Certificate::Removed(
 					&Entry.Name,
+
 					&Certificate_Paths,
 				)
 			},
@@ -167,16 +169,22 @@ pub(crate) fn Prune_Ledger(Options: &Options::ValidateModelOptionsRow) {
 
 	let _ = Incremental::Prune_With_Dead_Except(
 		&Root,
+
 		"",
+
 		None,
+
 		Incremental::Maximum_Entries,
+
 		Some(Extra_Ref),
+
 		&Excluded,
 	);
 }
 
 /// Run every selected validator and return one aggregated report.
 pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Only = Options.Only_Names();
 
 	let Checkers = Registry::All();
@@ -275,10 +283,12 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	};
 
 	if !Ran.is_empty()
+
 		&& !Combined
 			.Results
 			.iter()
 			.any(|Each| Each.Level == Report::Level::Error)
+
 	{
 		Prune_Ledger(Options);
 	}
@@ -289,6 +299,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 /// One validator's settled outcome, folded in registry order after the
 /// parallel pass.
 enum Settled {
+
 	/// The validator returned its report.
 	Validated { Name: &'static str, Report: Report::Report },
 
@@ -307,6 +318,7 @@ fn Evaluate(
 
 	Options: &Options::ValidateModelOptionsRow,
 ) -> Settled {
+
 	match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
 		Incremental::Run_Validator(Session, Checker, Options)
 	})) {
@@ -334,6 +346,7 @@ fn Evaluate(
 /// this build has the `Reactor` feature and `LAND_REACTOR_VALIDATE` is truthy;
 /// otherwise run the synchronous `Run` unchanged.
 pub fn Run_Gated(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
+
 	#[cfg(feature = "Reactor")]
 	{
 		if Proactor::Requested() {
@@ -360,6 +373,7 @@ pub fn Run_Gated(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// The names of every registered validator, in execution order.
 pub fn Known_Names() -> Vec<&'static str> {
+
 	Registry::All().into_iter().map(|Each| Each.Name).collect()
 }
 

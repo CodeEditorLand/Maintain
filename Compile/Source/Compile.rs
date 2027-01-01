@@ -23,6 +23,7 @@ pub(super) fn Fn(
 
 	Literal: &syn::LitStr,
 ) -> Result<String, syn::Error> {
+
 	let Dir = Source
 		.parent()
 		.map(|Item| Item.to_path_buf())
@@ -36,7 +37,9 @@ pub(super) fn Fn(
 
 	let Out = std::env::temp_dir().join(format!(
 		"MaintainCompile-{}-{}",
+
 		std::process::id(),
+
 		Stem
 	));
 
@@ -45,6 +48,7 @@ pub(super) fn Fn(
 	std::fs::create_dir_all(&Out).map_err(|Error| {
 		syn::Error::new(
 			Literal.span(),
+
 			format!("create {}: {Error}", Out.display()),
 		)
 	})?;
@@ -79,10 +83,12 @@ pub(super) fn Fn(
 
 	if let Err(Error) = Hosted::Execution::Runtime::Block_On_Owned(
 		&Runtime,
+
 		Rest::Compiler::Lifecycle::Run::Fn::Fn(Options, false),
 	) {
 		return Err(syn::Error::new(
 			Literal.span(),
+
 			format!("Rest compile failed for {}: {}", Source.display(), Error),
 		));
 	}
@@ -92,6 +98,7 @@ pub(super) fn Fn(
 	let Text = std::fs::read_to_string(&Compiled).map_err(|Error| {
 		syn::Error::new(
 			Literal.span(),
+
 			format!("Rest did not emit {}: {}", Compiled.display(), Error),
 		)
 	})?;

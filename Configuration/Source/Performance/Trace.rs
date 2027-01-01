@@ -43,6 +43,7 @@ pub fn Collect(
 
 	Path:Option<&std::path::Path>,
 ) -> Result<Vec<u64>, String> {
+
 	match Row.Extract {
 		::PerformanceCore::Model::Extract::Stage_Total_Wall => {
 			let At = Require_Path(Row, Path)?;
@@ -53,7 +54,9 @@ pub fn Collect(
 			if Records.is_empty() {
 				return Err(format!(
 					"{}: stage trace {} has no records",
+
 					Row.ID,
+
 					At.display()
 				));
 			}
@@ -68,13 +71,16 @@ pub fn Collect(
 				.map_err(|Why| format!("{}: {Why}", Row.ID))?;
 
 			match Records.iter().filter_map(|Each| Each.Peak_Memory_Bytes).max()
+
 			{
 				Some(Value) => Ok(vec![Value]),
 
 				None => {
 					Err(format!(
 						"{}: stage trace {} has no peak memory measurement",
+
 						Row.ID,
+
 						At.display()
 					))
 				},
@@ -98,8 +104,11 @@ pub fn Collect(
 			if Report.Schema.as_str() != ::Scenario::Model::REPORT_SCHEMA {
 				return Err(format!(
 					"{}: scenario report {} has schema `{}`",
+
 					Row.ID,
+
 					At.display(),
+
 					Report.Schema
 				));
 			}
@@ -107,7 +116,9 @@ pub fn Collect(
 			if Report.Verdict != ::Scenario::Report::Verdict::Pass {
 				return Err(format!(
 					"{}: scenario report {} verdict is not PASS",
+
 					Row.ID,
+
 					At.display()
 				));
 			}
@@ -126,7 +137,9 @@ pub fn Collect(
 			if Values.is_empty() {
 				return Err(format!(
 					"{}: scenario report {} has no `{Prefix}` step",
+
 					Row.ID,
+
 					At.display()
 				));
 			}
@@ -144,7 +157,9 @@ pub fn Collect(
 			let Start = Segment.Start.ok_or_else(|| {
 				format!(
 					"{}: extension-host log {} has no host start line",
+
 					Row.ID,
+
 					At.display()
 				)
 			})?;
@@ -152,7 +167,9 @@ pub fn Collect(
 			if Segment.Activation_Events.is_empty() {
 				return Err(format!(
 					"{}: extension-host log {} has no activation events",
+
 					Row.ID,
+
 					At.display()
 				));
 			}
@@ -185,7 +202,9 @@ pub fn Collect(
 			let Start = Segment.Start.ok_or_else(|| {
 				format!(
 					"{}: extension-host log {} has no host start line",
+
 					Row.ID,
+
 					At.display()
 				)
 			})?;
@@ -217,7 +236,9 @@ pub fn Collect(
 				None => {
 					Err(format!(
 						"{}: extension-host log {} has no activation event `{Event}`",
+
 						Row.ID,
+
 						At.display()
 					))
 				},
@@ -240,7 +261,9 @@ pub fn Collect(
 			if Values.is_empty() {
 				return Err(format!(
 					"{}: OTLP trace {} has no span named `{Name}`",
+
 					Row.ID,
+
 					At.display()
 				));
 			}
@@ -260,8 +283,11 @@ pub fn Collect(
 			if From_Starts.is_empty() {
 				return Err(format!(
 					"{}: OTLP trace {} has no `{}` timestamp",
+
 					Row.ID,
+
 					At.display(),
+
 					From.Label()
 				));
 			}
@@ -269,8 +295,11 @@ pub fn Collect(
 			if To_Starts.is_empty() {
 				return Err(format!(
 					"{}: OTLP trace {} has no `{}` timestamp",
+
 					Row.ID,
+
 					At.display(),
+
 					To.Label()
 				));
 			}
@@ -285,6 +314,7 @@ pub fn Collect(
 					.iter()
 					.copied()
 					.find(|Start| *Start >= *From_Start && *Start < Next_From)
+
 				else {
 					continue;
 				};
@@ -295,9 +325,13 @@ pub fn Collect(
 			if Values.is_empty() {
 				return Err(format!(
 					"{}: OTLP trace {} has no `{}` at or after any `{}`",
+
 					Row.ID,
+
 					At.display(),
+
 					To.Label(),
+
 					From.Label()
 				));
 			}
@@ -334,7 +368,9 @@ pub fn Collect(
 			if Values.is_empty() {
 				return Err(format!(
 					"{}: Mountain log {} has no `{Marker}<N>ms` line",
+
 					Row.ID,
+
 					At.display()
 				));
 			}
@@ -367,10 +403,13 @@ fn Require_Path<'A>(
 
 	Path:Option<&'A std::path::Path>,
 ) -> Result<&'A std::path::Path, String> {
+
 	Path.ok_or_else(|| {
 		format!(
 			"{}: a trace path is required for source `{}`",
+
 			Row.ID,
+
 			Row.Source.As_Str()
 		)
 	})
@@ -378,6 +417,7 @@ fn Require_Path<'A>(
 
 /// One span or event decoded from an OTLP trace payload.
 struct OTLP_Span {
+
 	Name:String,
 
 	Start_Nanos:u64,
@@ -388,6 +428,7 @@ struct OTLP_Span {
 }
 
 impl OTLP_Span {
+
 	/// Span wall time in whole milliseconds.
 	fn Duration_Milliseconds(&self) -> u64 {
 		self.End_Nanos.saturating_sub(self.Start_Nanos) / 1_000_000
@@ -397,6 +438,7 @@ impl OTLP_Span {
 /// Parses one OTLP JSON trace file (one or more concatenated `resourceSpans`
 /// documents) into its spans and events.
 fn Parse_OTLP_Spans(At:&std::path::Path) -> Result<Vec<OTLP_Span>, String> {
+
 	let Text = Hosted::File::Read::Fn(At)
 		.map_err(|Why| format!("OTLP trace {}: {Why}", At.display()))?;
 
@@ -411,6 +453,7 @@ fn Parse_OTLP_Spans(At:&std::path::Path) -> Result<Vec<OTLP_Span>, String> {
 
 		let Some(Resource_Spans) =
 			Value.get("resourceSpans").and_then(serde_json::Value::as_array)
+
 		else {
 			continue;
 		};
@@ -419,6 +462,7 @@ fn Parse_OTLP_Spans(At:&std::path::Path) -> Result<Vec<OTLP_Span>, String> {
 			let Some(Scope_Spans) = Resource
 				.get("scopeSpans")
 				.and_then(serde_json::Value::as_array)
+
 			else {
 				continue;
 			};
@@ -426,6 +470,7 @@ fn Parse_OTLP_Spans(At:&std::path::Path) -> Result<Vec<OTLP_Span>, String> {
 			for Scope in Scope_Spans {
 				let Some(Spans) =
 					Scope.get("spans").and_then(serde_json::Value::as_array)
+
 				else {
 					continue;
 				};
@@ -433,9 +478,11 @@ fn Parse_OTLP_Spans(At:&std::path::Path) -> Result<Vec<OTLP_Span>, String> {
 				for Span in Spans {
 					let Some(Name) =
 						Span.get("name").and_then(serde_json::Value::as_str)
+
 					else {
 						return Err(format!(
 							"OTLP trace {}: span without a name",
+
 							At.display()
 						));
 					};
@@ -445,6 +492,7 @@ fn Parse_OTLP_Spans(At:&std::path::Path) -> Result<Vec<OTLP_Span>, String> {
 							.ok_or_else(|| {
 								format!(
 									"OTLP trace {}: span `{Name}` has no startTimeUnixNano",
+
 									At.display()
 								)
 							})?;
@@ -454,6 +502,7 @@ fn Parse_OTLP_Spans(At:&std::path::Path) -> Result<Vec<OTLP_Span>, String> {
 							.ok_or_else(|| {
 								format!(
 									"OTLP trace {}: span `{Name}` has no endTimeUnixNano",
+
 									At.display()
 								)
 							})?;
@@ -464,11 +513,13 @@ fn Parse_OTLP_Spans(At:&std::path::Path) -> Result<Vec<OTLP_Span>, String> {
 					if let Some(Entries) = Span
 						.get("attributes")
 						.and_then(serde_json::Value::as_array)
+
 					{
 						for Entry in Entries {
 							let Some(Key) = Entry
 								.get("key")
 								.and_then(serde_json::Value::as_str)
+
 							else {
 								continue;
 							};
@@ -476,6 +527,7 @@ fn Parse_OTLP_Spans(At:&std::path::Path) -> Result<Vec<OTLP_Span>, String> {
 							if let Some(Value) = Entry
 								.get("value")
 								.and_then(OTLP_Attribute_Value)
+
 							{
 								Attributes.insert(Key.to_string(), Value);
 							}
@@ -505,6 +557,7 @@ fn Parse_OTLP_Spans(At:&std::path::Path) -> Result<Vec<OTLP_Span>, String> {
 
 /// Reads one OTLP `AnyValue` string, integer, double or boolean as text.
 fn OTLP_Attribute_Value(Value:&serde_json::Value) -> Option<String> {
+
 	for Key in ["stringValue", "intValue", "doubleValue", "boolValue"] {
 		match Value.get(Key) {
 			Some(serde_json::Value::String(Text)) => return Some(Text.clone()),
@@ -526,6 +579,7 @@ fn OTLP_Attribute_Value(Value:&serde_json::Value) -> Option<String> {
 
 /// Parses an OTLP nanosecond timestamp carried as a decimal string or number.
 fn Parse_OTLP_Nanos(Value:Option<&serde_json::Value>) -> Option<u64> {
+
 	match Value? {
 		serde_json::Value::String(Text) => Text.trim().parse::<u64>().ok(),
 
@@ -545,6 +599,7 @@ fn Select_Starts(
 
 	Point: ::PerformanceCore::Model::OTLP_Point,
 ) -> Vec<u64> {
+
 	let mut Starts:Vec<u64> = match Point {
 		::PerformanceCore::Model::OTLP_Point::Session_Start => {
 			let Name = Common::Generated::TelemetrySchema::SessionStartName(
@@ -568,6 +623,7 @@ fn Select_Starts(
 				.filter(|Span| {
 					Span.Name == Event_Name
 						&& Span.Attributes.get(Attribute).map(String::as_str)
+
 							== Some(Phase)
 				})
 				.map(|Span| Span.Start_Nanos)
@@ -582,11 +638,13 @@ fn Select_Starts(
 
 /// Parse a `YYYY-MM-DD HH:MM:SS[.fff]` log timestamp to Unix milliseconds.
 fn Parse_Timestamp_Millis(Text:&str) -> Result<i64, String> {
+
 	let Trimmed = Text.trim();
 
 	for Format in ["%Y-%m-%d %H:%M:%S%.f", "%Y-%m-%d %H:%M:%S"] {
 		if let Ok(Parsed) =
 			chrono::NaiveDateTime::parse_from_str(Trimmed, Format)
+
 		{
 			return Ok(Parsed.and_utc().timestamp_millis());
 		}

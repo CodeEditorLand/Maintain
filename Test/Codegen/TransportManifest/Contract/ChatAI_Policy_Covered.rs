@@ -7,6 +7,7 @@
 /// injects neither the AI-disable nor the workspace-trust setting.
 #[test]
 fn ChatAI_Policy_Covered() {
+
 	let Model = crate::Support::Model::Fn();
 
 	let Root = crate::Support::Root::Fn();
@@ -35,7 +36,9 @@ fn ChatAI_Policy_Covered() {
 
 	assert_eq!(
 		Chat_Rows.len(),
+
 		Expected.len(),
+
 		"chat and language-model capability rows match upstream vscode.d.ts namespaces"
 	);
 
@@ -46,11 +49,13 @@ fn ChatAI_Policy_Covered() {
 
 		assert_eq!(
 			Row.Body.Implementation,
+
 			Common::Surface::State::Implementation::Enum::Stock
 		);
 
 		assert_eq!(
 			Row.Body.Verification,
+
 			Common::Surface::State::Verification::Enum::Static
 		);
 
@@ -77,7 +82,9 @@ fn ChatAI_Policy_Covered() {
 
 	assert_eq!(
 		Disabled_Rows.len(),
+
 		usize::from(Agent_Host_Channels > 0),
+
 		"the only disabled capability row is the derived agent-host row"
 	);
 
@@ -86,11 +93,13 @@ fn ChatAI_Policy_Covered() {
 
 		assert_eq!(
 			Row.Body.Implementation,
+
 			Common::Surface::State::Implementation::Enum::Disabled
 		);
 
 		assert_eq!(
 			Row.Body.Verification,
+
 			Common::Surface::State::Verification::Enum::None
 		);
 
@@ -103,6 +112,7 @@ fn ChatAI_Policy_Covered() {
 
 	assert!(
 		!Chat_Rows.iter().any(|Row| Row.Body.Member == "AgentHost"),
+
 		"the agent-host capability is not a stock chat row"
 	);
 
@@ -113,6 +123,7 @@ fn ChatAI_Policy_Covered() {
 
 	assert!(
 		Policy_Rows.is_empty(),
+
 		"no SettingsPolicy rows: Mountain injects no AI-disable or workspace-trust setting"
 	);
 }

@@ -18,11 +18,13 @@
 
 /// Runs the semantic stage descriptor consistency validation.
 pub fn Run(_Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let mut Out = Report::Report::New("stage-descriptors");
 
 	match crate::Build::Pipeline::Validate_Descriptors() {
 		Ok(()) => Out.Pass(
 			"stage-descriptors-consistent",
+
 			"every semantic stage has one descriptor row in declaration order with unique ids, owners, selectors, acyclic declared dependencies and a valid Container<BuildStageKind> projection",
 		),
 

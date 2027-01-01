@@ -5,14 +5,22 @@
 /// table (`Common::Domain::RouteShell::Table`); the workbench flag is the
 /// shell's workbench dimension.
 pub fn Fn(Shell:&str, Environment:&mut BBTreeMap<String, String>) {
+
 	for Key in [
 		"Browser",
+
 		"BrowserProxy",
+
 		"Electron",
+
 		"Mountain",
+
 		"Wind",
+
 		"Pack",
+
 		"Boot",
+
 		Common::Domain::Route::Environment::Route,
 	] {
 		Environment.remove(Key);
@@ -56,6 +64,7 @@ pub fn Fn(Shell:&str, Environment:&mut BBTreeMap<String, String>) {
 
 	Environment.insert(
 		"Boot".to_string(),
+
 		match Boot {
 			true => "true".to_string(),
 

@@ -59,16 +59,19 @@ use bbtree::unsync::BBTreeMap;
 
 /// SHA-256 and byte length of one file.
 pub fn File(Path:&Path) -> Result<(String, u64), String> {
+
 	Hosted::Digest::Tree::File(Path)
 }
 
 /// Digest one directory tree.
 pub fn Directory(Dir:&Path) -> Result<(String, u64), String> {
+
 	Hosted::Digest::Tree::Directory(Dir)
 }
 
 /// Digest the files matched by one root-relative glob pattern.
 pub fn Glob(Root:&Path, Pattern:&str) -> Result<(String, u64), String> {
+
 	Hosted::Digest::Tree::Glob(Root, Pattern)
 }
 
@@ -85,6 +88,7 @@ pub fn Fresh_Certificate(
 
 	Root:&Path,
 ) -> Vec<Hosted::Certificate::Problem> {
+
 	let Snapshot = match Certificate_Uses_Derived(Certificate) {
 		true => Open_Derived_Snapshot(Root),
 
@@ -103,9 +107,12 @@ pub fn Fresh_Certificate_With(
 
 	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Vec<Hosted::Certificate::Problem> {
+
 	Hosted::Certificate::Fresh_With(
 		Certificate,
+
 		Root,
+
 		Resolve_Certificate_Row_With(Certificate, Root, Snapshot),
 	)
 }
@@ -131,6 +138,7 @@ pub fn Resolve_Certificate_Row(
 ) -> Option<Result<(String, u64), String>>
 + Sync
 + 'static {
+
 	let Snapshot = match Certificate_Uses_Derived(Certificate) {
 		true => Open_Derived_Snapshot(Root),
 
@@ -161,6 +169,7 @@ pub fn Resolve_Certificate_Row_With<'a>(
 ) -> Option<Result<(String, u64), String>>
 + Sync
 + 'a {
+
 	let Digests = Certificate_Digests(Certificate, Root);
 
 	move |Row, _| Resolve_Certificate_Digest(Row, &Digests, Root, Snapshot)
@@ -171,8 +180,10 @@ fn Certificate_Digests(
 
 	Root:&Path,
 ) -> Option<BBTreeMap<String, String>> {
+
 	match Certificate.Domain == crate::KnowledgeDCE::Contract::Domain_ID
 		&& Certificate.Inputs.iter().any(|Row| Row.Kind == "Glob")
+
 	{
 		true => crate::KnowledgeDCE::Digest::Digests_Only(Root).ok(),
 
@@ -183,6 +194,7 @@ fn Certificate_Digests(
 fn Certificate_Uses_Derived(
 	Certificate:&Hosted::Derivation::Certificate,
 ) -> bool {
+
 	Certificate
 		.Inputs
 		.iter()
@@ -199,6 +211,7 @@ fn Resolve_Certificate_Digest(
 
 	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Option<Result<(String, u64), String>> {
+
 	if Row.Kind == "Glob" {
 		return Digests
 			.as_ref()?
@@ -218,6 +231,7 @@ fn Resolve_Certificate_Digest(
 /// Whether a declared path names a `Target/Knowledge.redb#Derived<Kind>`
 /// section.
 pub fn Derived_Section_Path(Path:&str) -> bool {
+
 	Clean(Path).starts_with("Target/Knowledge.redb#Derived")
 }
 
@@ -226,6 +240,7 @@ pub fn Derived_Section_Path(Path:&str) -> bool {
 pub fn Open_Derived_Snapshot(
 	Root:&Path,
 ) -> Option<Store::Derived::Read::Snapshot::ReadSnapshotType> {
+
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	match Store.is_file() {
@@ -253,6 +268,7 @@ pub fn Section_Bytes(
 
 	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Option<Result<Vec<u8>, String>> {
+
 	let Section = Path.strip_prefix("Target/Knowledge.redb#")?;
 
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -302,6 +318,7 @@ pub fn Section_Bytes(
 			let Some(Kind) = Store::Derived::Kind::All()
 				.into_iter()
 				.find(|Kind| Kind.Name() == Name)
+
 			else {
 				return None;
 			};
@@ -336,6 +353,7 @@ pub fn Section_Bytes(
 				None => {
 					let Tables =
 						match crate::ContributionGraph::Facts::Store_Rows(Root)
+
 						{
 							Ok(Tables) => Tables,
 
@@ -344,6 +362,7 @@ pub fn Section_Bytes(
 
 					let Some((_, Bytes)) =
 						Tables.into_iter().find(|(Name, _)| *Name == Section)
+
 					else {
 						return None;
 					};
@@ -371,6 +390,7 @@ fn Section_Digest(
 
 	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Option<Result<(String, u64), String>> {
+
 	Section_Bytes(Root, Path, Snapshot).map(|Bytes| {
 		Bytes.map(|Bytes| {
 			(Hosted::Digest::Bytes::Fn(&Bytes), Bytes.len() as u64)
@@ -385,6 +405,7 @@ fn Section_Digest(
 /// for the contribution tables. `None` when the selector names no typed
 /// family table resolved here.
 fn Family_Table(Store:&Path, Section:&str) -> Option<Result<Vec<u8>, String>> {
+
 	let Bytes = match Section {
 		"Build.Freeze" => JSON_Rows(Store::Build::Freeze::Read(Store)),
 
@@ -544,6 +565,7 @@ fn Family_Table(Store:&Path, Section:&str) -> Option<Result<Vec<u8>, String>> {
 fn JSON_Rows<T:serde::Serialize>(
 	Rows:Result<Vec<T>, String>,
 ) -> Result<Vec<u8>, String> {
+
 	Rows.and_then(|Rows| {
 		serde_json::to_vec(&Rows).map_err(|Why| Why.to_string())
 	})
@@ -551,11 +573,16 @@ fn JSON_Rows<T:serde::Serialize>(
 
 /// Deterministic text encoding of one derived row for a stable section digest.
 fn Encode_Derived_Row(Row:&Store::Derived::Row::DerivedRowType) -> String {
+
 	let mut Out = format!(
 		"{}\t{}\t{}\t{}",
+
 		Row.Kind.Name(),
+
 		Row.Key,
+
 		Row.Provenance,
+
 		Row.Source_Digest
 	);
 
@@ -587,6 +614,7 @@ fn Encode_Derived_Row(Row:&Store::Derived::Row::DerivedRowType) -> String {
 }
 
 fn Symbolic(Path:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
+
 	super::Model::Digest_Row::ModelDigest_RowRow {
 		Path:Path.to_string(),
 
@@ -601,6 +629,7 @@ fn Symbolic(Path:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
 }
 
 fn Missing(Path:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
+
 	super::Model::Digest_Row::ModelDigest_RowRow {
 		Path:Path.to_string(),
 
@@ -617,6 +646,7 @@ fn Missing(Path:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
 fn Pathish(Text:&str) -> bool { Text.contains('/') || Text.contains('.') }
 
 pub fn Clean(Declared:&str) -> &str {
+
 	let Trimmed = Declared.trim();
 
 	match Trimmed.find(" (") {
@@ -628,11 +658,13 @@ pub fn Clean(Declared:&str) -> &str {
 
 /// Classify and digest one declared input.
 pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
+
 	Input_With(Root, Declared, None)
 }
 
 /// Classify and digest every declared input in declaration order.
 pub fn Inputs(Root:&Path, Declared:&[&str]) -> Vec<super::Model::Digest_Row::ModelDigest_RowRow> {
+
 	Declared.iter().map(|Each| Input(Root, *Each)).collect()
 }
 
@@ -645,13 +677,17 @@ pub fn Input_With(
 
 	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> super::Model::Digest_Row::ModelDigest_RowRow {
+
 	let Path = Clean(Declared);
 
 	let Has_Glob = Path.contains('*') || Path.contains('?');
 
 	if Path.is_empty()
+
 		|| (!Pathish(Path) && !Has_Glob)
+
 		|| (Path.contains(' ') && !Path.contains('/'))
+
 	{
 		return Symbolic(Path);
 	}
@@ -731,6 +767,7 @@ pub fn Input_With(
 
 /// Classify and digest one declared output.
 pub fn Output(Root:&Path, Declared:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
+
 	Output_With(Root, Declared, None)
 }
 
@@ -743,6 +780,7 @@ pub fn Output_With(
 
 	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> super::Model::Digest_Row::ModelDigest_RowRow {
+
 	let (Path, Section) = match Declared.split_once('#') {
 		Some((Path, _)) => (Path, true),
 
@@ -772,7 +810,9 @@ pub fn Output_With(
 
 						false => "File",
 					},
+
 					SHA,
+
 					Bytes,
 				)
 			},
@@ -818,6 +858,7 @@ pub fn Output_With(
 /// parsed metadata reuse across runs. Mutex-backed maps keep the session
 /// `Sync` for the bounded parallel manifest and check pools.
 pub struct Session<'a> {
+
 	Root:&'a Path,
 
 	Snapshot:Option<&'a Store::Derived::Read::Snapshot::ReadSnapshotType>,
@@ -826,46 +867,59 @@ pub struct Session<'a> {
 
 	Inputs: std::sync::Mutex<
 		bbtree::unsync::BBTreeMap<String, super::Model::Digest_Row::ModelDigest_RowRow>,
+
 	>,
 
 	Outputs: std::sync::Mutex<
 		bbtree::unsync::BBTreeMap<String, super::Model::Digest_Row::ModelDigest_RowRow>,
+
 	>,
 
 	Files: std::sync::Mutex<
 		bbtree::unsync::BBTreeMap<String, Option<(String, u64)>>,
+
 	>,
 
 	Directories: std::sync::Mutex<
 		bbtree::unsync::BBTreeMap<String, Option<(String, u64)>>,
+
 	>,
 
 	Globs: std::sync::Mutex<
 		bbtree::unsync::BBTreeMap<String, Option<(String, u64)>>,
+
 	>,
 
 	Sections: std::sync::Mutex<
 		bbtree::unsync::BBTreeMap<
 			String,
+
 			Option<Result<(String, u64), String>>,
+
 		>,
+
 	>,
 
 	Certificate_Rows: std::sync::Mutex<
 		bbtree::unsync::BBTreeMap<
 			String,
+
 			Option<Result<(String, u64), String>>,
+
 		>,
+
 	>,
 
 	Knowledge_DCE:std::sync::OnceLock<Option<BBTreeMap<String, String>>>,
 }
 
 fn Lock<T>(Value:&std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+
 	Value.lock().unwrap_or_else(|Each| Each.into_inner())
 }
 
 fn Certificate_Row_Path(Row:&Hosted::Certificate::DigestRow) -> &str {
+
 	if Row.Kind == "Section" {
 		Row.Path
 			.split_once('#')
@@ -877,6 +931,7 @@ fn Certificate_Row_Path(Row:&Hosted::Certificate::DigestRow) -> &str {
 }
 
 impl<'a> Session<'a> {
+
 	/// Start one session over `Root` and one derived read snapshot.
 	pub fn New(
 		Root:&'a Path,
@@ -889,6 +944,7 @@ impl<'a> Session<'a> {
 			true => Some(Hosted::Derivation::Incremental::Policy::With_Root(
 				Hosted::Cache::Layout::Resolve(
 					Root,
+
 					Hosted::Cache::Layout::Kind::Scan,
 				),
 			)),
@@ -987,6 +1043,7 @@ impl<'a> Session<'a> {
 
 	fn Section_Digest(
 		&self,
+
 		Selector:&str,
 	) -> Option<Result<(String, u64), String>> {
 		if let Some(Found) = Lock(&self.Sections).get(Selector) {
@@ -1019,8 +1076,11 @@ impl<'a> Session<'a> {
 		let Has_Glob = Path.contains('*') || Path.contains('?');
 
 		if Path.is_empty()
+
 			|| (!Pathish(Path) && !Has_Glob)
+
 			|| (Path.contains(' ') && !Path.contains('/'))
+
 		{
 			return Symbolic(Path);
 		}
@@ -1113,6 +1173,7 @@ impl<'a> Session<'a> {
 
 	fn Compute_Output(
 		&self,
+
 		Declared:&str,
 	) -> super::Model::Digest_Row::ModelDigest_RowRow {
 		let (Path, Section) = match Declared.split_once('#') {
@@ -1144,7 +1205,9 @@ impl<'a> Session<'a> {
 
 							false => "File",
 						},
+
 						SHA,
+
 						Bytes,
 					)
 				},
@@ -1204,8 +1267,11 @@ impl<'a> Session<'a> {
 
 		let Key = format!(
 			"{}\u{1f}{}\u{1f}{}",
+
 			if DCE { "dce" } else { "canonical" },
+
 			Row.Kind,
+
 			Row.Path
 		);
 
@@ -1285,10 +1351,13 @@ impl<'a> Session<'a> {
 				Err(Why) => {
 					(
 						"Unreadable",
+
 						Hosted::Stage::Digest_Parts(&[
 							"land.provenance-certificate-error/1",
+
 							Why.as_str(),
 						]),
+
 						0,
 					)
 				},
@@ -1313,10 +1382,13 @@ impl<'a> Session<'a> {
 
 								(
 									"Unreadable",
+
 									Hosted::Stage::Digest_Parts(&[
 										"land.provenance-certificate-error/1",
+
 										Lossy.as_ref(),
 									]),
+
 									0,
 								)
 							},
@@ -1340,10 +1412,13 @@ impl<'a> Session<'a> {
 
 						(
 							"Unreadable",
+
 							Hosted::Stage::Digest_Parts(&[
 								"land.provenance-certificate-error/1",
+
 								Lossy.as_ref(),
 							]),
+
 							0,
 						)
 					},
@@ -1361,10 +1436,13 @@ impl<'a> Session<'a> {
 					None => {
 						(
 							"Unreadable",
+
 							Hosted::Stage::Digest_Parts(&[
 								"land.provenance-certificate-error/1",
+
 								Row.Path.as_str(),
 							]),
+
 							0,
 						)
 					},
@@ -1423,6 +1501,7 @@ pub fn Fresh_Certificate_Session(
 
 	Session:&Session<'_>,
 ) -> Vec<Hosted::Certificate::Problem> {
+
 	Hosted::Certificate::Fresh_With(Certificate, Root, |Row, _| {
 		Session.Certificate_Row(Certificate, Row)
 	})
@@ -1435,7 +1514,9 @@ pub fn Fresh_Certificate_Session(
 /// This is the input identity a stage cache records for a generator or
 /// derivation whose inputs are declared in the typed registry ledger.
 pub fn Declared_Inputs_Digest(Root:&Path, Declared:&[&str]) -> String {
+
 	let Snapshot = match Declared.iter().any(|Each| Derived_Section_Path(Each))
+
 	{
 		true => Open_Derived_Snapshot(Root),
 
@@ -1466,7 +1547,9 @@ pub fn Declared_Outputs(
 
 	Declared:&[&str],
 ) -> Vec<Hosted::Stage::Cache::Output> {
+
 	let Snapshot = match Declared.iter().any(|Each| Derived_Section_Path(Each))
+
 	{
 		true => Open_Derived_Snapshot(Root),
 
@@ -1498,6 +1581,7 @@ pub fn Declared_Outputs_Current(
 
 	Outputs:&[Hosted::Stage::Cache::Output],
 ) -> Hosted::Stage::Cache::Output_State {
+
 	if Outputs.is_empty() {
 		return Hosted::Stage::Cache::Output_State::Missing;
 	}
@@ -1534,6 +1618,7 @@ pub fn Read_Stage_Section(
 
 	Output:&Hosted::Stage::Cache::Output,
 ) -> Option<Vec<u8>> {
+
 	if !Output.At.starts_with("Target/Knowledge.redb#") {
 		return None;
 	}
@@ -1559,6 +1644,7 @@ pub fn Restore_Stage_Section(
 
 	Bytes:&[u8],
 ) -> bool {
+
 	if Hosted::Digest::Bytes::Fn(Bytes) != Output.Digest {
 		return false;
 	}
@@ -1580,6 +1666,7 @@ pub fn Restore_Stage_Section(
 	let Some(Kind) = Store::Derived::Kind::All()
 		.into_iter()
 		.find(|Kind| Kind.Name() == Name)
+
 	else {
 		return false;
 	};
@@ -1616,6 +1703,7 @@ fn Decode_Derived_Rows(
 
 	Bytes:&[u8],
 ) -> Option<Vec<Store::Derived::Row::DerivedRowType>> {
+
 	if Bytes.is_empty() {
 		return Some(Vec::new());
 	}
@@ -1727,6 +1815,7 @@ fn Decode_Derived_Rows(
 ///
 /// Only a digest is recorded; no environment value is stored or printed.
 pub fn Configuration_Digest(Configuration:&[(&str, &str)]) -> String {
+
 	let mut Parts:Vec<String> = Configuration
 		.iter()
 		.map(|(Name, Value)| format!("{Name}={Value}"))
@@ -1759,13 +1848,20 @@ pub fn Configuration_Digest(Configuration:&[(&str, &str)]) -> String {
 /// whether caching is enabled, or cache tuning, and therefore never changes
 /// the bytes a stage produces.
 fn Cache_Location(Name:&str) -> bool {
+
 	const FIXED:&[&str] = &[
 		"LAND_SHARED_CACHE",
+
 		"LAND_DERIVER_CACHE",
+
 		"LAND_DERIVER_CACHE_DIR",
+
 		"LAND_REACTOR_BUILD",
+
 		"LAND_FACT_CACHE",
+
 		"LAND_FACT_CACHE_DIR",
+
 		"LAND_FACT_SCAN_THREADS",
 	];
 
@@ -1799,6 +1895,7 @@ mod Test {
 
 		let Temp = TestSupport::Scratch::Temp::Fn(
 			"land-provenance-section",
+
 			&format!("{Label}-{}", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)),
 		);
 
@@ -1830,6 +1927,7 @@ mod Test {
 						Authority.to_string(),
 					),
 				},
+
 				Store::Derived::Column::DerivedColumn {
 					Name:String::from("Channels"),
 
@@ -1837,6 +1935,7 @@ mod Test {
 						Channels.into_iter().map(String::from).collect(),
 					),
 				},
+
 				Store::Derived::Column::DerivedColumn {
 					Name:String::from("Deleted"),
 
@@ -1860,12 +1959,15 @@ mod Test {
 
 		let Rows = vec![
 			Row("Authority", "Fixture", vec!["alpha", "beta"], 7),
+
 			Row("Second", "Other", Vec::new(), 0),
 		];
 
 		Store::Derived::Replace::Fn(
 			&Store,
+
 			Store::Derived::Kind::DerivedKindEnum::StateAuthority,
+
 			&Rows,
 		)
 		.expect("seed state authority rows");
@@ -1886,6 +1988,7 @@ mod Test {
 
 		assert_eq!(
 			Read_Stage_Section(Root, &Output).as_deref(),
+
 			Some(Bytes.as_slice())
 		);
 
@@ -1893,7 +1996,9 @@ mod Test {
 		// canonical bytes and typed rows.
 		Store::Derived::Replace::Fn(
 			&Store,
+
 			Store::Derived::Kind::DerivedKindEnum::StateAuthority,
+
 			&[],
 		)
 		.expect("clear state authority rows");
@@ -1902,6 +2007,7 @@ mod Test {
 			Section_Bytes(Root, At, None)
 				.expect("cleared selector")
 				.expect("cleared bytes"),
+
 			Bytes
 		);
 
@@ -1910,14 +2016,17 @@ mod Test {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Store,
+
 				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			)
 			.expect("restored rows"),
+
 			Rows
 		);
 
 		assert_eq!(
 			Read_Stage_Section(Root, &Output).as_deref(),
+
 			Some(Bytes.as_slice())
 		);
 
@@ -1931,9 +2040,11 @@ mod Test {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Store,
+
 				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			)
 			.expect("rows unchanged"),
+
 			Rows
 		);
 
@@ -1954,9 +2065,11 @@ mod Test {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Store,
+
 				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			)
 			.expect("rows still unchanged"),
+
 			Rows
 		);
 
@@ -1995,6 +2108,7 @@ mod Test {
 			Section_Bytes(&Fresh.Root, At, None)
 				.expect("fresh selector")
 				.expect("fresh bytes"),
+
 			Bytes
 		);
 	}
@@ -2024,6 +2138,7 @@ mod Test {
 		assert!(
 			Decode_Derived_Rows(
 				Store::Derived::Kind::DerivedKindEnum::FeatureGraph,
+
 				Text.as_bytes(),
 			)
 			.is_none()
@@ -2054,6 +2169,7 @@ mod Test {
 		assert!(
 			Decode_Derived_Rows(
 				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
+
 				Text.as_bytes(),
 			)
 			.is_none()
@@ -2064,6 +2180,7 @@ mod Test {
 		assert!(
 			Decode_Derived_Rows(
 				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
+
 				b"Other\tAuthority\ttest@1\t\tAuthority=x\n",
 			)
 			.is_none()
@@ -2072,6 +2189,7 @@ mod Test {
 		assert!(
 			Decode_Derived_Rows(
 				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
+
 				b"StateAuthority\tAuthority\ttest@1\t\tAuthority=x",
 			)
 			.is_none()
@@ -2080,6 +2198,7 @@ mod Test {
 
 	#[test]
 	fn SessionFreshnessMatchesCanonicalFreshnessForUnchangedChangedAndRemovedRows()
+
 	 {
 		let Temp = Temp("session-fresh");
 
@@ -2100,8 +2219,10 @@ mod Test {
 		let Inputs = vec![
 			Hosted::Certificate::DigestRow::From_File(Root, "Inputs/One.txt")
 				.expect("file row"),
+
 			Hosted::Certificate::DigestRow::From_Directory(Root, "Inputs/Tree")
 				.expect("directory row"),
+
 			Hosted::Certificate::DigestRow::From_Glob(Root, "Inputs/*.txt")
 				.expect("glob row"),
 		];
@@ -2211,6 +2332,7 @@ mod Test {
 		for Declared in ["File.txt", "Tree", "Missing.txt", "SymbolicName"] {
 			assert_eq!(
 				Session.Input(Declared),
+
 				Input_With(Root, Declared, None)
 			);
 		}
@@ -2218,6 +2340,7 @@ mod Test {
 		for Declared in ["Output.txt", "Tree", "Missing.txt"] {
 			assert_eq!(
 				Session.Output(Declared),
+
 				Output_With(Root, Declared, None)
 			);
 		}
@@ -2231,11 +2354,13 @@ mod Test {
 			for Prefix in [Kind.Limits_Prefix(), Kind.Override_Env()]
 				.into_iter()
 				.flatten()
+
 			{
 				assert!(Cache_Location(Prefix), "prefix {Prefix}");
 
 				assert!(
 					Cache_Location(&format!("{Prefix}_MAX_ENTRIES")),
+
 					"knob {Prefix}_MAX_ENTRIES"
 				);
 			}
@@ -2286,6 +2411,7 @@ mod Test {
 
 		assert_eq!(
 			Rows.iter().map(|Each| Each.Path.as_str()).collect::<Vec<&str>>(),
+
 			vec!["File.txt", "Tree", "Missing.txt", "SymbolicName"]
 		);
 
@@ -2294,6 +2420,7 @@ mod Test {
 			.map(|Each| {
 				format!(
 					"{}\t{}\t{}\t{}",
+
 					Each.Path, Each.Kind, Each.SHA256, Each.Bytes
 				)
 			})
@@ -2303,6 +2430,7 @@ mod Test {
 
 		assert_eq!(
 			Declared_Inputs_Digest(Root, &Declared),
+
 			Hosted::Stage::Digest_Parts(&Refs)
 		);
 	}

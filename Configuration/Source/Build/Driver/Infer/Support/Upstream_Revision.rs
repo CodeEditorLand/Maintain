@@ -3,15 +3,20 @@
 /// The pinned upstream revision: `git -C <upstream> rev-parse --short=11
 /// HEAD`, or `unknown` when git cannot answer.
 pub(crate) fn Fn(Root:&std::path::Path) -> String {
+
 	let Upstream = Root.join("Dependency/Microsoft/Dependency/Editor");
 
 	let Upstream_Text = Upstream.to_string_lossy().into_owned();
 
 	let Specification = Hosted::Process::Specification::New("git").With_Arguments([
 		"-C",
+
 		Upstream_Text.as_str(),
+
 		"rev-parse",
+
 		"--short=11",
+
 		"HEAD",
 	]);
 
@@ -42,4 +47,5 @@ use crate::Build::Driver::{
 		Outcome::ProcedureOutcomeRow as Outcome,
 	},
 };
+
 use self::Fn as Upstream_Revision;

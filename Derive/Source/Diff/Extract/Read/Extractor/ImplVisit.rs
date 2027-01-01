@@ -11,6 +11,7 @@
 //!   owns the shared contract.
 
 impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Found> for ReadExtractorRow {
+
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
 		let mut Out = Found { Candidate:0, Records:Vec::new() };
 

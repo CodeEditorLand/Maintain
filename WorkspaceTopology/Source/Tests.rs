@@ -15,6 +15,7 @@
 //!   generated-output freshness gate; no source-text drift test lives here.
 
 fn Repository_Root() -> PathBuf {
+
 	Path::new(env!("CARGO_MANIFEST_DIR"))
 		.parent()
 		.and_then(Path::parent)
@@ -25,30 +26,37 @@ fn Repository_Root() -> PathBuf {
 
 #[test]
 fn Relative_Path_Resolves_Source_Alias_Targets() {
+
 	assert_eq!(
 		super::Splice::Relative_Path(
 			"Element/Sky",
+
 			"Element/Common/TypeScript/Generated",
 		),
+
 		"../Common/TypeScript/Generated"
 	);
 
 	assert_eq!(
 		super::Splice::Relative_Path(
 			"Element/Cocoon",
+
 			"Element/Common/TypeScript/Function",
 		),
+
 		"../Common/TypeScript/Function"
 	);
 
 	assert_eq!(
 		super::Splice::Relative_Path("Element/Wind", "Element/Wind/Source"),
+
 		"Source"
 	);
 }
 
 #[test]
 fn Splice_Replaces_Nested_JSON_Member_And_Keeps_External_Entries() {
+
 	let Replaced = super::Splice::Replace_Member(
 		"{\n\t\"name\": \"@codeeditorland/sky\",\n\t\"dependencies\": {\n\t\t\"external\": \"1.2.3\",\n\t\t\"@codeeditorland/common\": \"0.0.1\"\n\t},\n\t\"compilerOptions\": {\n\t\t\"paths\": {\n\t\t\t\"@Old/*\": [\"./Old/*\"]\n\t\t},\n\t\t\"strict\": true\n\t}\n}\n",
 
@@ -62,6 +70,7 @@ fn Splice_Replaces_Nested_JSON_Member_And_Keeps_External_Entries() {
 
 	assert!(
 		Replaced.contains("\"@codeeditorland/common\": \"0.0.1\""),
+
 		"{Replaced}"
 	);
 
@@ -76,6 +85,7 @@ fn Splice_Replaces_Nested_JSON_Member_And_Keeps_External_Entries() {
 
 	assert_eq!(
 		Parsed["compilerOptions"]["paths"]["@New/*"][0],
+
 		serde_json::json!("./New/*")
 	);
 
@@ -84,6 +94,7 @@ fn Splice_Replaces_Nested_JSON_Member_And_Keeps_External_Entries() {
 
 #[test]
 fn Splice_Inserts_Missing_Dependency_Member_Into_Existing_Group() {
+
 	let Inserted = super::Splice::Insert_Member(
 		"{\n\t\"name\": \"@codeeditorland/worker\",\n\t\"dependencies\": {\n\t\t\"external\": \"1.2.3\"\n\t}\n}\n",
 
@@ -102,6 +113,7 @@ fn Splice_Inserts_Missing_Dependency_Member_Into_Existing_Group() {
 
 	assert_eq!(
 		Parsed["dependencies"]["@codeeditorland/rest"],
+
 		serde_json::json!("0.0.1")
 	);
 
@@ -110,23 +122,30 @@ fn Splice_Inserts_Missing_Dependency_Member_Into_Existing_Group() {
 
 #[test]
 fn Splice_Extracts_And_Replaces_Marked_Alias_Block() {
+
 	let Text = "const Config = {\n\talias: {\n\t\t// <workspace-topology:alias:begin> generated\n\t\t\"@Old\": Old,\n\t\t// <workspace-topology:alias:end>\n\t},\n};\n";
 
 	assert_eq!(
 		super::Splice::Extract_Block(
 			Text,
+
 			super::Contract::Alias_Begin,
+
 			super::Contract::Alias_End,
 		)
 		.expect("extract block")
 		.expect("marked block present"),
+
 		"\t\t\"@Old\": Old,\n"
 	);
 
 	let Replaced = super::Splice::Replace_Block(
 		Text,
+
 		super::Contract::Alias_Begin,
+
 		super::Contract::Alias_End,
+
 		"\t\t\"@New\": New,\n",
 	)
 	.expect("replace block")
@@ -138,18 +157,22 @@ fn Splice_Extracts_And_Replaces_Marked_Alias_Block() {
 
 	assert!(
 		Replaced.contains("// <workspace-topology:alias:begin>"),
+
 		"{Replaced}"
 	);
 
 	assert!(
 		Replaced.contains("// <workspace-topology:alias:end>"),
+
 		"{Replaced}"
 	);
 
 	assert!(
 		super::Splice::Extract_Block(
 			"const Config = {};\n",
+
 			super::Contract::Alias_Begin,
+
 			super::Contract::Alias_End,
 		)
 		.expect("missing block is not an error")
@@ -159,7 +182,9 @@ fn Splice_Extracts_And_Replaces_Marked_Alias_Block() {
 	assert!(
 		super::Splice::Extract_Block(
 			"// <workspace-topology:alias:begin>\n\"@Unterminated\": X,\n",
+
 			super::Contract::Alias_Begin,
+
 			super::Contract::Alias_End,
 		)
 		.is_err()
@@ -168,6 +193,7 @@ fn Splice_Extracts_And_Replaces_Marked_Alias_Block() {
 
 #[test]
 fn Owner_Declarations_Are_Internally_Consistent() {
+
 	let Package_Keys: BBTreeSet<&str> =
 		super::Owner::Packages.iter().map(|Each| Each.Key).collect();
 
@@ -176,13 +202,17 @@ fn Owner_Declarations_Are_Internally_Consistent() {
 	for Dependency in super::Owner::Dependencies {
 		assert!(
 			Package_Keys.contains(Dependency.Package),
+
 			"dependency owner `{}` is not a package",
+
 			Dependency.Package
 		);
 
 		assert!(
 			Package_Keys.contains(Dependency.Target),
+
 			"dependency target `{}` is not a package",
+
 			Dependency.Target
 		);
 	}
@@ -190,7 +220,9 @@ fn Owner_Declarations_Are_Internally_Consistent() {
 	for Pin in super::Owner::External_Pins {
 		assert!(
 			Package_Keys.contains(Pin.Package),
+
 			"pin owner `{}` is not a package",
+
 			Pin.Package
 		);
 	}
@@ -205,6 +237,7 @@ fn Owner_Declarations_Are_Internally_Consistent() {
 
 #[test]
 fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
+
 	let Root = Repository_Root();
 
 	let Map = super::Collect::Build(&Root).expect("collect workspace topology");
@@ -216,7 +249,9 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 
 	assert_eq!(
 		Directories.len(),
+
 		Map.Crates.len(),
+
 		"crate directories are unique"
 	);
 
@@ -225,20 +260,25 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 
 		assert!(
 			Root.join(&Crate.Directory).is_dir(),
+
 			"crate directory {} exists",
+
 			Crate.Directory
 		);
 	}
 
 	assert!(
 		!Map.Workspace_Dependencies.is_empty(),
+
 		"workspace dependencies are discovered"
 	);
 
 	for Row in &Map.Workspace_Dependencies {
 		assert!(
 			Directories.contains(Row.Path.as_str()),
+
 			"workspace dependency {} resolves to a discovered crate",
+
 			Row.Key
 		);
 	}
@@ -250,7 +290,9 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 	for Row in &Map.Workspace_Dependencies {
 		assert!(
 			Declared.iter().any(|Key| Key == &Row.Key),
+
 			"workspace dependency `{}` is not declared in root Cargo.toml",
+
 			Row.Key
 		);
 	}
@@ -263,13 +305,17 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 	for Edge in &Map.Crate_Edges {
 		assert!(
 			Names.contains(Edge.From_Crate.as_str()),
+
 			"edge source {} is a discovered crate",
+
 			Edge.From_Crate
 		);
 
 		assert!(
 			Names.contains(Edge.To_Crate.as_str()),
+
 			"edge target {} is a discovered crate",
+
 			Edge.To_Crate
 		);
 	}

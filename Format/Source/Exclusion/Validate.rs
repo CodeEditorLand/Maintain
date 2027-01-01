@@ -29,6 +29,7 @@ pub fn Fn() -> Result<(), String> { Check(super::Source::Rules()) }
 ///
 /// Returns the first violated descriptor invariant as a message.
 pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
+
 	let mut Names:BBTreeSet<&str> = BBTreeSet::new();
 
 	let mut Prettier:BBTreeSet<&str> = BBTreeSet::new();
@@ -53,24 +54,35 @@ pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
 		if Rule.Name.is_empty() || !Names.insert(Rule.Name) {
 			return Err(format!(
 				"exclusion descriptor: rule `{}` is empty or duplicated",
+
 				Rule.Name
 			));
 		}
 
 		let Has_Projection = !Rule.Prettier.is_empty()
+
 			|| !Rule.Rustfmt.is_empty()
+
 			|| !Rule.Files_Exclude.is_empty()
+
 			|| !Rule.Watcher_Exclude.is_empty()
+
 			|| !Rule.Search_Exclude.is_empty()
+
 			|| !Rule.Format_Files.is_empty()
+
 			|| !Rule.Excluded_Folder.is_empty()
+
 			|| !Rule.Prune.is_empty()
+
 			|| !Rule.Suffix.is_empty()
+
 			|| Rule.Vendored;
 
 		if !Has_Projection {
 			return Err(format!(
 				"exclusion descriptor: rule `{}` projects nothing",
+
 				Rule.Name
 			));
 		}
@@ -79,6 +91,7 @@ pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
 			if Pattern.trim().is_empty() || Pattern.contains('\n') {
 				return Err(format!(
 					"exclusion descriptor: rule `{}` has an empty or multi-line prettier pattern",
+
 					Rule.Name
 				));
 			}
@@ -94,6 +107,7 @@ pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
 			if Entry.trim().is_empty() || Entry.contains('\n') {
 				return Err(format!(
 					"exclusion descriptor: rule `{}` has an empty or multi-line rustfmt entry",
+
 					Rule.Name
 				));
 			}
@@ -133,6 +147,7 @@ pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
 			if Key.trim().is_empty() || Key.contains(',') || Key.contains('\n') {
 				return Err(format!(
 					"exclusion descriptor: rule `{}` has an invalid formatFiles fragment",
+
 					Rule.Name
 				));
 			}
@@ -158,6 +173,7 @@ pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
 			if Parts.is_empty() || Parts.iter().any(|Each| Each.is_empty()) {
 				return Err(format!(
 					"exclusion descriptor: rule `{}` has an empty suffix segment",
+
 					Rule.Name
 				));
 			}
@@ -165,6 +181,7 @@ pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
 			if !Suffixes.insert(Parts.join("/")) {
 				return Err(format!(
 					"exclusion descriptor: rule `{}` repeats a walk suffix",
+
 					Rule.Name
 				));
 			}
@@ -185,10 +202,13 @@ pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
 		if Rules
 			.iter()
 			.any(|Each| Each.Group == *Group && !Each.Prettier.is_empty())
+
 			&& Group.Comment().trim().is_empty()
+
 		{
 			return Err(format!(
 				"exclusion descriptor: group `{}` has a prettier projection without comment prose",
+
 				Group.Title()
 			));
 		}

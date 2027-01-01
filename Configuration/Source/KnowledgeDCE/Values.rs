@@ -16,13 +16,16 @@
 //!   per-profile evaluation.
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::Value;
+
 use ::Generator::KnowledgeDCE::JSON::{Object, Strings};
 
 /// One generated route profile descriptor, owned so the machine can sort and
 /// emit it as JSON.
 #[derive(Clone, Debug)]
 pub struct Descriptor {
+
 	pub Name:String,
 
 	pub Base:String,
@@ -65,28 +68,48 @@ pub struct Descriptor {
 }
 
 impl Descriptor {
+
 	/// The raw descriptor shape the knowledge graph hashes.
 	pub fn Graph_JSON(&self) -> Value {
 		Object(vec![
 			("Name", Value::String(self.Name.clone())),
+
 			("Base", Value::String(self.Base.clone())),
+
 			("Reactor", Value::Bool(self.Reactor)),
+
 			("Cargo_Profile", Value::String(self.Cargo_Profile.clone())),
+
 			("Preset", Value::String(self.Preset.clone())),
+
 			("Shell", Value::String(self.Shell.clone())),
+
 			("Workbench", Value::String(self.Workbench.clone())),
+
 			("ExtensionHost", Value::String(self.ExtensionHost.clone())),
+
 			("Transport", Value::String(self.Transport.clone())),
+
 			("Preset_Compile", Value::String(self.Preset_Compile.clone())),
+
 			(Common::Domain::Route::Environment::Route, Value::String(self.LandRoute.clone())),
+
 			("Variant", Value::String(self.Variant.clone())),
+
 			("Pack", Value::String(self.Pack.clone())),
+
 			("Boot", Value::Bool(self.Boot)),
+
 			("Product", Value::String(self.Product.clone())),
+
 			("Flavor", Value::String(self.Flavor.clone())),
+
 			("Icon", Value::String(self.Icon.clone())),
+
 			("Route_Features", Strings(&self.Route_Features)),
+
 			("DevLog", Value::Bool(self.DevLog)),
+
 			("Features", Strings(&self.Features)),
 		])
 	}
@@ -95,24 +118,43 @@ impl Descriptor {
 	pub fn Plan_JSON(&self) -> Value {
 		Object(vec![
 			("Name", Value::String(self.Name.clone())),
+
 			("Base", Value::String(self.Base.clone())),
+
 			("Reactor", Value::Bool(self.Reactor)),
+
 			("CargoProfile", Value::String(self.Cargo_Profile.clone())),
+
 			("Preset", Value::String(self.Preset.clone())),
+
 			("Shell", Value::String(self.Shell.clone())),
+
 			("Workbench", Value::String(self.Workbench.clone())),
+
 			("ExtensionHost", Value::String(self.ExtensionHost.clone())),
+
 			("Transport", Value::String(self.Transport.clone())),
+
 			("PresetCompile", Value::String(self.Preset_Compile.clone())),
+
 			(Common::Domain::Route::Environment::Route, Value::String(self.LandRoute.clone())),
+
 			("Variant", Value::String(self.Variant.clone())),
+
 			("Pack", Value::String(self.Pack.clone())),
+
 			("Boot", Value::Bool(self.Boot)),
+
 			("Product", Value::String(self.Product.clone())),
+
 			("Flavor", Value::String(self.Flavor.clone())),
+
 			("Icon", Value::String(self.Icon.clone())),
+
 			("RouteFeatures", Strings(&self.Route_Features)),
+
 			("Features", Strings(&self.Features)),
+
 			("DevLog", Value::Bool(self.DevLog)),
 		])
 	}
@@ -121,6 +163,7 @@ impl Descriptor {
 /// One row of the tier capability table (`CodegenTier::Output::Tier::Table`).
 #[derive(Clone, Debug)]
 pub struct TierRow {
+
 	pub Allowed:Vec<String>,
 
 	pub Default:String,
@@ -131,11 +174,15 @@ pub struct TierRow {
 }
 
 impl TierRow {
+
 	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("Allowed", Strings(&self.Allowed)),
+
 			("Default", Value::String(self.Default.clone())),
+
 			("Key", Value::String(self.Key.clone())),
+
 			("TypeCapability", Value::String(self.TypeCapability.clone())),
 		])
 	}
@@ -144,6 +191,7 @@ impl TierRow {
 /// One row of `Build::Define::Table`.
 #[derive(Clone, Debug)]
 pub struct DefineRow {
+
 	pub Define:String,
 
 	pub Env:String,
@@ -154,11 +202,15 @@ pub struct DefineRow {
 }
 
 impl DefineRow {
+
 	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("Default", Value::String(self.Default.clone())),
+
 			("Define", Value::String(self.Define.clone())),
+
 			("Env", Value::String(self.Env.clone())),
+
 			("Kind", Value::String(self.Kind.clone())),
 		])
 	}
@@ -167,6 +219,7 @@ impl DefineRow {
 /// One authored flavor overlay's tier and `ProductFlavor` delta.
 #[derive(Clone, Debug, Default)]
 pub struct Overlay {
+
 	pub Tiers:BBTreeMap<String, String>,
 
 	pub ProductFlavor:Option<String>,
@@ -175,6 +228,7 @@ pub struct Overlay {
 /// The compact Rest fact counts the plan publishes.
 #[derive(Clone, Debug, Default)]
 pub struct Facts {
+
 	pub Services:usize,
 
 	pub Consumers:usize,
@@ -189,16 +243,23 @@ pub struct Facts {
 }
 
 impl Facts {
+
 	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("Services", Value::from(self.Services as u64)),
+
 			("Consumers", Value::from(self.Consumers as u64)),
+
 			("Channels", Value::from(self.Channels as u64)),
+
 			("Commands", Value::from(self.Commands as u64)),
+
 			(
 				"ServicesBySide",
+
 				::Generator::KnowledgeDCE::JSON::CountMap(&self.ServicesBySide),
 			),
+
 			("ServiceIDs", Strings(&self.ServiceIDs)),
 		])
 	}
@@ -207,6 +268,7 @@ impl Facts {
 /// Every normalized source value the DCE machine joins.
 #[derive(Clone, Debug)]
 pub struct Values {
+
 	pub ProfileDescriptors:Vec<Descriptor>,
 
 	pub ProfileEnvs:BBTreeMap<String, BBTreeMap<String, String>>,

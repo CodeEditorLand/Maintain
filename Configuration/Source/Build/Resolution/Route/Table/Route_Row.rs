@@ -3,6 +3,7 @@
 /// One profile mapped onto a Route/Variant row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TableRoute_Row {
+
 	pub Profile:String,
 
 	pub Preset:String,
@@ -24,4 +25,5 @@ use crate::Build::Resolution::Route::{
 		Profile::TableProfile as Profile,
 	},
 };
+
 use self::TableRoute_Row as Route_Row;

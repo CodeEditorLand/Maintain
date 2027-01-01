@@ -30,6 +30,7 @@
 /// The Windows signing settings.
 #[derive(Debug, Deserialize, Clone)]
 pub struct SignWindows {
+
 	/// The path of the signing certificate.
 	#[serde(rename = "certificate")]
 	pub Certificate:Option<String>,
@@ -51,14 +52,19 @@ pub struct SignWindows {
 // Canonical ConfigurationCoreSignWindows Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SignWindowsKind,
+
 	"ConfigurationCoreSignWindows",
+
 	SignWindows,
+
 	Columns = ["Certificate", "Thumbprint", "TimestampServer", "TsaCanOnlyAccessURLs"]
 );
+
 /// Canonical Container row for one SignWindows.
 pub type SignWindowsContainer = Carrier::Row<SignWindowsKind>;
 
 impl SignWindows {
+
 	/// Wraps this SignWindows row as one canonical Container row.
 	pub fn As_Container(&self) -> SignWindowsContainer {
 		SignWindowsContainer::From_Body(String::from("ConfigurationCoreSignWindows"), self.clone())

@@ -40,6 +40,7 @@
 /// One completed one-shot command.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Completed {
+
 	/// Settlement label.
 	pub Status:String,
 
@@ -71,6 +72,7 @@ pub fn Run(
 
 	Timeout:Option<Duration>,
 ) -> Result<Completed, String> {
+
 	let mut Specification = Hosted::Process::Specification::New(Program);
 
 	Specification.Arguments = Arguments.to_vec();
@@ -112,6 +114,7 @@ pub fn Run(
 
 /// One long-lived child held under a `Hosted::Process` owned lease.
 pub struct Owned {
+
 	Name:String,
 
 	PID:u32,
@@ -122,6 +125,7 @@ pub struct Owned {
 }
 
 impl Owned {
+
 	/// Launches one long-lived child and attaches it to an owned lease.
 	pub fn Spawn(
 		Name:&str,
@@ -191,7 +195,9 @@ impl Owned {
 
 		let mut Child = Hosted::Process::Spawn::Live(
 			&Specification,
+
 			Hosted::Platform::Process::Policy::Owned,
+
 			None,
 		)
 		.map_err(|Error| format!("launch {}: {Error}", Program.display()))?;
@@ -295,6 +301,7 @@ impl Owned {
 }
 
 impl Drop for Owned {
+
 	fn drop(&mut self) { self.Terminate(); }
 }
 
@@ -303,6 +310,7 @@ pub fn Is_Alive(PID:u32) -> bool { Hosted::Platform::Process::Is_Alive(PID) }
 
 /// Validates one Completed row: Status is required.
 pub fn Validate_Completed(Body:&Completed) -> Result<(), String> {
+
 	if Body.Status.trim().is_empty() {
 		return Err(String::from("ScenarioCompleted: Status is required"));
 	}
@@ -313,15 +321,21 @@ pub fn Validate_Completed(Body:&Completed) -> Result<(), String> {
 // Canonical ScenarioCompleted Container kind (`Body = Completed`).
 Carrier::Define_Container_Kind!(
 	CompletedKind,
+
 	"ScenarioCompleted",
+
 	Completed,
+
 	Columns = ["Status", "Exit_Code", "Success", "Stdout", "Stderr", "Elapsed_Milliseconds"],
+
 	Validate = Validate_Completed
 );
+
 /// Canonical Container row for one Completed.
 pub type CompletedContainer = Carrier::Row<CompletedKind>;
 
 impl Completed {
+
 	/// Wraps this Completed row as one canonical Container row.
 	pub fn As_Container(&self) -> CompletedContainer {
 		CompletedContainer::From_Body(format!("ScenarioCompleted:{}", self.Status), self.clone())

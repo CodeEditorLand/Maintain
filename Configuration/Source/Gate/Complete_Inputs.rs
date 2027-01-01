@@ -25,6 +25,7 @@
 
 /// Complete semantic input digest of a broad-read Gate check.
 pub fn Digest(Root:&std::path::Path, Entries:&[&str]) -> String {
+
 	Hosted::Scan::Cache::Bind(Root);
 
 	let mut Parts:Vec<String> =
@@ -38,6 +39,7 @@ pub fn Digest(Root:&std::path::Path, Entries:&[&str]) -> String {
 
 			format!(
 				"{Entry}\t{}\t{}\t{}",
+
 				Input.Kind, Input.SHA256, Input.Bytes
 			)
 		} else if Entry.contains('*') || Entry.contains('?') {

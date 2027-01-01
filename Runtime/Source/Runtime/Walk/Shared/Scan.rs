@@ -3,8 +3,11 @@
 impl<F, V> super::WalkShared<'_, F, V>
 where
 	F: Fn(&Entry::WalkEntryRow) -> bool + Sync,
+
 	V: Fn(&Entry::WalkEntryRow) -> bool + Sync,
+
 {
+
 	/// Scans directories from the local deque until no work is left anywhere.
 	pub(in crate::Walk) fn Scan(
 		&self,
@@ -20,8 +23,11 @@ where
 		loop {
 			let (Directory, Relative) = match Self::Next(
 				&Local,
+
 				self.Injector,
+
 				self.Stealers,
+
 				&mut Cursor,
 			) {
 				Some(Work) => Work,
@@ -43,8 +49,11 @@ where
 
 			let Entries = M!(Take_Ok_Or(
 				std::fs::read_dir(&Directory),
+
 				Entries,
+
 				_,
+
 				continue
 			));
 
@@ -62,9 +71,13 @@ where
 
 				let Entry = Entry::WalkEntryRow::Fn(
 					&Path,
+
 					&Below,
+
 					&Name,
+
 					IsDirectory,
+
 					FileType.is_file(),
 				);
 

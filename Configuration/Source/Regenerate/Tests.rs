@@ -2,6 +2,7 @@
 
 #[test]
 fn Pipeline_Order_Is_Fixed() {
+
 	let All = Stage::All();
 
 	assert!(!All.is_empty(), "regenerate stages are declared");
@@ -13,7 +14,9 @@ fn Pipeline_Order_Is_Fixed() {
 
 		assert!(
 			Labels.insert(Each.Label()),
+
 			"duplicate stage label {}",
+
 			Each.Label()
 		);
 	}
@@ -21,6 +24,7 @@ fn Pipeline_Order_Is_Fixed() {
 
 #[test]
 fn Every_Stage_Declares_Exact_Commands_And_Expected_States() {
+
 	let mut Commands = bbtree::unsync::BBTreeSet::new();
 
 	for Each in Stage::All() {
@@ -34,7 +38,9 @@ fn Every_Stage_Declares_Exact_Commands_And_Expected_States() {
 
 		assert!(
 			Commands.insert(Each.Command()),
+
 			"duplicate regenerate command {}",
+
 			Each.Command()
 		);
 	}
@@ -42,8 +48,10 @@ fn Every_Stage_Declares_Exact_Commands_And_Expected_States() {
 
 #[test]
 fn Pre_Gate_Settle_Compacts_The_Knowledge_Store_Between_Provenance_And_Gate() {
+
 	let Ordered = crate::Build::Pipeline::Plan(
 		std::path::Path::new("."),
+
 		crate::Build::Pipeline::Selection::Regenerate,
 	)
 	.expect("regenerate plan");
@@ -65,6 +73,7 @@ fn Pre_Gate_Settle_Compacts_The_Knowledge_Store_Between_Provenance_And_Gate() {
 
 #[test]
 fn Regenerate_Stages_Project_The_Shared_Dag_Metadata() {
+
 	for Each in Stage::All() {
 		assert_eq!(Each.Label(), Each.Pipeline_Stage().Label());
 

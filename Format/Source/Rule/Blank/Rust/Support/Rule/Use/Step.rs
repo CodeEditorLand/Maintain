@@ -11,6 +11,7 @@
 
 /// Track whether `Line` is inside a `use` block.
 pub fn Fn(State:&mut State::BlankStateRow, Line:&str) {
+
 	if crate::Rule::Blank::Rust::Support::Rule::Use::Open::Fn(Line) {
 		State.InImport = true;
 	}
@@ -18,6 +19,7 @@ pub fn Fn(State:&mut State::BlankStateRow, Line:&str) {
 	if State.InImport {
 		State.Import +=
 			crate::Rule::Blank::Rust::Support::Rule::Use::Count::Fn(Line, '{')
+
 				- crate::Rule::Blank::Rust::Support::Rule::Use::Count::Fn(
 					Line, '}',
 				);

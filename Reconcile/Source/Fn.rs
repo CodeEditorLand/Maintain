@@ -29,6 +29,7 @@ pub fn Fn(
 
 	ReceiptPath: &Path,
 ) -> Result<Delta::ReconcileDelta, Fault::ReconcileFaultEnum> {
+
 	let Plan = Plan::Check::Fn(PlanPath)
 		.map_err(|Each| Fault::ReconcileFaultEnum::Plan(format!("{Each}")))?;
 
@@ -39,6 +40,7 @@ pub fn Fn(
 	if Plan.Variant != Receipt.Variant {
 		return Err(Fault::ReconcileFaultEnum::Variant(format!(
 			"plan is `{}`, receipt is `{}`",
+
 			Plan.Variant, Receipt.Variant
 		)));
 	}
@@ -82,7 +84,9 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Plan;
+
 use ::Receipt;
 
 use super::{Delta, Fault};

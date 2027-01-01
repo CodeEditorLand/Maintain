@@ -24,16 +24,19 @@ use super::{
 static Counter: AtomicUsize = AtomicUsize::new(0);
 
 fn Create_Temporary() -> PathBuf {
+
 	let ID = Counter.fetch_add(1, Ordering::SeqCst);
 
 	TestSupport::Scratch::Dir::Fn("land-browser-host", &format!("{ID}"))
 }
 
 fn Write(Root: &Path, Relative: &str, Text: &str) {
+
 	TestSupport::Scratch::Write::Fn(Root, Relative, Text);
 }
 
 fn Exchange(Root: &Path, Raw: &str) -> String {
+
 	let Listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback");
 
 	let Address = Listener.local_addr().expect("listener address");
@@ -65,8 +68,10 @@ fn Exchange(Root: &Path, Raw: &str) -> String {
 
 #[test]
 fn maps_the_root_and_the_compiled_worker_host() {
+
 	assert_eq!(
 		MapPath::Fn("/"),
+
 		vec![Candidate {
 			Base: Base::Host,
 			Relative: String::from("index.html")
@@ -77,6 +82,7 @@ fn maps_the_root_and_the_compiled_worker_host() {
 		MapPath::Fn(
 			"/Static/Application/vs/workbench/api/worker/extensionHostWorkerMain.js"
 		),
+
 		vec![Candidate {
 			Base: Base::Tree,
 			Relative: String::from(
@@ -89,6 +95,7 @@ fn maps_the_root_and_the_compiled_worker_host() {
 		MapPath::Fn(
 			"/Static/Application/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html"
 		),
+
 		vec![Candidate {
 			Base: Base::Tree,
 			Relative: String::from(
@@ -100,8 +107,10 @@ fn maps_the_root_and_the_compiled_worker_host() {
 
 #[test]
 fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
+
 	assert_eq!(
 		MapPath::Fn("/RestBundle/browser/workbench.entry.js"),
+
 		vec![Candidate {
 			Base: Base::Host,
 			Relative: String::from("RestBundle/browser/workbench.entry.js"),
@@ -110,6 +119,7 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 
 	assert_eq!(
 		MapPath::Fn("/Static/Bundled/browser/workbench-abc.js"),
+
 		vec![Candidate {
 			Base: Base::Host,
 			Relative: String::from("Static/Bundled/browser/workbench-abc.js"),
@@ -118,6 +128,7 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 
 	assert_eq!(
 		MapPath::Fn("/Worker.js"),
+
 		vec![Candidate {
 			Base: Base::Host,
 			Relative: String::from("Worker.js")
@@ -126,6 +137,7 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 
 	assert_eq!(
 		MapPath::Fn("/vs/code/browser/workbench/workbench.js"),
+
 		vec![Candidate {
 			Base: Base::Tree,
 			Relative: String::from(
@@ -149,6 +161,7 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 
 	assert_eq!(
 		MapPath::Fn("/Static/Application/extensions/git/package.json"),
+
 		vec![Candidate {
 			Base: Base::Tree,
 			Relative: String::from("extensions/git/package.json"),
@@ -157,6 +170,7 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 
 	assert_eq!(
 		MapPath::Fn("/Static/Application/product.json"),
+
 		vec![Candidate {
 			Base: Base::Tree,
 			Relative: String::from("product.json"),
@@ -165,6 +179,7 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 
 	assert_eq!(
 		MapPath::Fn("/Static/node_modules/@xterm/xterm/package.json"),
+
 		vec![Candidate {
 			Base: Base::Tree,
 			Relative: String::from("node_modules/@xterm/xterm/package.json"),
@@ -173,6 +188,7 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 
 	assert_eq!(
 		MapPath::Fn("/Static/node_modules.asar/@xterm/xterm/package.json"),
+
 		vec![Candidate {
 			Base: Base::Tree,
 			Relative: String::from(
@@ -183,6 +199,7 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 
 	assert_eq!(
 		MapPath::Fn("/Static/extensions/git/package.json"),
+
 		vec![Candidate {
 			Base: Base::Tree,
 			Relative: String::from("extensions/git/package.json"),
@@ -191,6 +208,7 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 
 	assert_eq!(
 		MapPath::Fn("/Static/extensions.manifest.json"),
+
 		vec![Candidate {
 			Base: Base::Tree,
 			Relative: String::from("extensions.manifest.json"),
@@ -199,6 +217,7 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 
 	assert_eq!(
 		MapPath::Fn("/Static/other.js"),
+
 		vec![Candidate {
 			Base: Base::Host,
 			Relative: String::from("Static/other.js"),
@@ -207,11 +226,13 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 
 	assert_eq!(
 		MapPath::Fn("/product.json"),
+
 		vec![
 			Candidate {
 				Base: Base::Host,
 				Relative: String::from("product.json"),
 			},
+
 			Candidate {
 				Base: Base::Tree,
 				Relative: String::from("product.json"),
@@ -221,14 +242,17 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 
 	assert_eq!(
 		MapPath::Fn("/Browser"),
+
 		vec![
 			Candidate { Base: Base::Host, Relative: String::from("Browser") },
+
 			Candidate { Base: Base::Tree, Relative: String::from("Browser") },
 		]
 	);
 
 	assert_eq!(
 		MapPath::Fn("/Static%2FApplication%2Fproduct.json"),
+
 		vec![Candidate {
 			Base: Base::Tree,
 			Relative: String::from("product.json"),
@@ -240,15 +264,24 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 
 #[test]
 fn parses_host_and_port_and_ignores_rest_server_smoke_flags() {
+
 	let Arguments: Vec<String> = [
 		"--start-server",
+
 		"--host",
+
 		"127.0.0.1",
+
 		"--port",
+
 		"39481",
+
 		"--without-connection-token",
+
 		"--accept-server-license-terms",
+
 		"--server-data-dir",
+
 		"tmp",
 	]
 	.iter()
@@ -263,6 +296,7 @@ fn parses_host_and_port_and_ignores_rest_server_smoke_flags() {
 
 	let Options = ParseArgument::Fn(&[
 		String::from("--host=0.0.0.0"),
+
 		String::from("--port=8080"),
 	]);
 
@@ -278,8 +312,11 @@ fn parses_host_and_port_and_ignores_rest_server_smoke_flags() {
 
 	let Options = ParseArgument::Fn(&[
 		String::from("-H"),
+
 		String::from("localhost"),
+
 		String::from("-p"),
+
 		String::from("1234"),
 	]);
 
@@ -290,34 +327,55 @@ fn parses_host_and_port_and_ignores_rest_server_smoke_flags() {
 	assert_eq!(
 		ParseArgument::Fn(&[
 			String::from("--port"),
+
 			String::from("0"),
+
 			String::from("--port=70000"),
 		])
 		.Port,
+
 		3000
 	);
 }
 
 #[test]
 fn media_types_match_the_browser_host_table() {
+
 	for (Extension, Wanted) in [
 		(".cjs", "text/javascript; charset=utf-8"),
+
 		(".css", "text/css; charset=utf-8"),
+
 		(".html", "text/html; charset=utf-8"),
+
 		(".ico", "image/x-icon"),
+
 		(".jpeg", "image/jpeg"),
+
 		(".jpg", "image/jpeg"),
+
 		(".js", "text/javascript; charset=utf-8"),
+
 		(".json", "application/json; charset=utf-8"),
+
 		(".map", "application/json; charset=utf-8"),
+
 		(".mjs", "text/javascript; charset=utf-8"),
+
 		(".png", "image/png"),
+
 		(".svg", "image/svg+xml"),
+
 		(".ttf", "font/ttf"),
+
 		(".txt", "text/plain; charset=utf-8"),
+
 		(".wasm", "application/wasm"),
+
 		(".woff", "font/woff"),
+
 		(".woff2", "font/woff2"),
+
 		(".xml", "application/xml; charset=utf-8"),
 	] {
 		assert_eq!(MIME::Resolve_Media_Type(Extension), Wanted, "{Extension}");
@@ -325,17 +383,20 @@ fn media_types_match_the_browser_host_table() {
 
 	assert_eq!(
 		MIME::Resolve_Media_Type(".unknown"),
+
 		"application/octet-stream"
 	);
 
 	assert_eq!(
 		MIME::Resolve_Media_Type(".JS"),
+
 		"text/javascript; charset=utf-8"
 	);
 }
 
 #[test]
 fn stages_the_launcher_and_the_internal_binary() {
+
 	let Root = Create_Temporary();
 
 	let Source = Root.join("Maintain.exe");
@@ -361,6 +422,7 @@ fn stages_the_launcher_and_the_internal_binary() {
 	assert_eq!(
 		fs::read(Tree.join("Serve").join("Maintain.exe"))
 			.expect("read staged binary"),
+
 		b"binary-fixture"
 	);
 
@@ -371,21 +433,25 @@ fn stages_the_launcher_and_the_internal_binary() {
 
 #[test]
 fn extracts_pathnames_and_extensions() {
+
 	assert_eq!(Pathname::Fn("/").as_deref(), Some("/"));
 
 	assert_eq!(
 		Pathname::Fn("/Static/Application/../product.json?x=1").as_deref(),
+
 		Some("/Static/product.json")
 	);
 
 	assert_eq!(
 		Pathname::Fn("http://127.0.0.1:3000/RestBundle/browser/x.js?y")
 			.as_deref(),
+
 		Some("/RestBundle/browser/x.js")
 	);
 
 	assert_eq!(
 		Pathname::Fn("/Static/Application/vs/a.js#fragment").as_deref(),
+
 		Some("/Static/Application/vs/a.js")
 	);
 
@@ -404,6 +470,7 @@ fn extracts_pathnames_and_extensions() {
 
 #[test]
 fn serves_the_sky_page_bundle_worker_head_and_missing() {
+
 	let Root = Create_Temporary();
 
 	Write(&Root, "Host/index.html", "<!doctype html><title>Land</title>");
@@ -412,13 +479,17 @@ fn serves_the_sky_page_bundle_worker_head_and_missing() {
 
 	Write(
 		&Root,
+
 		"out/vs/workbench/api/worker/extensionHostWorkerMain.js",
+
 		"export {};",
 	);
 
 	Write(
 		&Root,
+
 		"Host/Browser/index.html",
+
 		"<!doctype html><title>Browser</title>",
 	);
 
@@ -428,6 +499,7 @@ fn serves_the_sky_page_bundle_worker_head_and_missing() {
 
 	let Page = Exchange(
 		&Root,
+
 		"GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n",
 	);
 
@@ -439,6 +511,7 @@ fn serves_the_sky_page_bundle_worker_head_and_missing() {
 
 	let Bundle = Exchange(
 		&Root,
+
 		"GET /RestBundle/browser/workbench.entry.js HTTP/1.1\r\nHost: localhost\r\n\r\n",
 	);
 
@@ -446,6 +519,7 @@ fn serves_the_sky_page_bundle_worker_head_and_missing() {
 
 	assert!(
 		Bundle.contains("Content-Type: text/javascript; charset=utf-8"),
+
 		"{Bundle}"
 	);
 
@@ -453,6 +527,7 @@ fn serves_the_sky_page_bundle_worker_head_and_missing() {
 
 	let Worker = Exchange(
 		&Root,
+
 		"GET /Static/Application/vs/workbench/api/worker/extensionHostWorkerMain.js HTTP/1.1\r\nHost: localhost\r\n\r\n",
 	);
 
@@ -481,6 +556,7 @@ fn serves_the_sky_page_bundle_worker_head_and_missing() {
 
 	let Post = Exchange(
 		&Root,
+
 		"POST / HTTP/1.1\r\nHost: localhost\r\nContent-Length: 0\r\n\r\n",
 	);
 
@@ -504,16 +580,19 @@ fn serves_the_sky_page_bundle_worker_head_and_missing() {
 	// normalization, is decoded by `MapPath`, and must be refused by `Resolve`.
 	let Encoded_Traversal = Exchange(
 		&Root,
+
 		"GET /Static/Application/%2e%2e/%2e%2e/secret.txt HTTP/1.1\r\nHost: localhost\r\n\r\n",
 	);
 
 	assert!(
 		Encoded_Traversal.starts_with("HTTP/1.1 404 Not Found"),
+
 		"{Encoded_Traversal}"
 	);
 
 	let Internal = Exchange(
 		&Root,
+
 		"GET /Serve/Maintain.exe HTTP/1.1\r\nHost: localhost\r\n\r\n",
 	);
 
@@ -521,11 +600,13 @@ fn serves_the_sky_page_bundle_worker_head_and_missing() {
 
 	let Host_Internal = Exchange(
 		&Root,
+
 		"GET /Host/index.html HTTP/1.1\r\nHost: localhost\r\n\r\n",
 	);
 
 	assert!(
 		Host_Internal.starts_with("HTTP/1.1 404 Not Found"),
+
 		"{Host_Internal}"
 	);
 
@@ -534,6 +615,7 @@ fn serves_the_sky_page_bundle_worker_head_and_missing() {
 
 	assert!(
 		Serve_Script.starts_with("HTTP/1.1 404 Not Found"),
+
 		"{Serve_Script}"
 	);
 

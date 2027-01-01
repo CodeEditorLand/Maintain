@@ -2,6 +2,7 @@
 
 /// Mark one copied binary executable.
 pub(crate) fn Fn(At:&Path, DryRun:bool) -> ErrorResultType<()> {
+
 	println!("sign\texecutable\t{}", At.display());
 
 	if DryRun {

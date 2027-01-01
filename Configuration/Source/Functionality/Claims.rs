@@ -23,6 +23,7 @@
 /// One functionality claim row body: kind, owner, subject and evidence anchor.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ClaimFields {
+
 	/// Stable claim identity (`Claim:<Kind>:<Subject>`).
 	pub ID:String,
 
@@ -41,6 +42,7 @@ pub struct ClaimFields {
 
 /// Validates one claim row: identity, kind and subject are required.
 pub fn Validate_Claim(Row:&ClaimFields) -> Result<(), String> {
+
 	if Row.ID.trim().is_empty() || Row.Kind.trim().is_empty() || Row.Subject.trim().is_empty() {
 		return Err(format!("claim `{}`: ID, Kind and Subject are required", Row.ID));
 	}
@@ -50,9 +52,13 @@ pub fn Validate_Claim(Row:&ClaimFields) -> Result<(), String> {
 
 Common::Define_Notice_Kind!(
 	ClaimKind,
+
 	"FunctionalityClaim",
+
 	ClaimFields,
+
 	Columns = ["ID", "Kind", "Owner", "Subject", "Anchor"],
+
 	Validate = Validate_Claim
 );
 
@@ -61,8 +67,10 @@ pub type Claim = Common::Notice::Row<ClaimKind>;
 
 /// Builds one claim row with a stable identity.
 fn Claim_Of(Kind:&str, Subject:&str, Owner:&str, Anchor:&str) -> Claim {
+
 	Claim::From_Body(
 		format!("Claim:{Kind}:{Subject}"),
+
 		ClaimFields {
 			ID:format!("Claim:{Kind}:{Subject}"),
 			Kind:Kind.to_string(),
@@ -75,6 +83,7 @@ fn Claim_Of(Kind:&str, Subject:&str, Owner:&str, Anchor:&str) -> Claim {
 
 /// Every claim row across the Maintain owner tables.
 pub fn Rows() -> Vec<Claim> {
+
 	let mut Out:Vec<Claim> = Vec::new();
 
 	for Row in crate::Registry::Validators() {
@@ -114,6 +123,7 @@ pub fn Rows() -> Vec<Claim> {
 
 /// Validates claim rows and refuses duplicate `(Kind, Subject)` claims (one owner per claim).
 pub fn Validate_Claim_Rows(Rows:&[Claim]) -> Result<(), String> {
+
 	let mut Seen:BBTreeMap<(String, String), String> = BBTreeMap::new();
 
 	for Row in Rows {
@@ -140,6 +150,7 @@ pub fn Unresolved_Anchor_Rows(
 
 	Anchors:&[(&str, &str, &str)],
 ) -> Vec<String> {
+
 	let mut Names:BBTreeMap<String, bool> = BBTreeMap::new();
 
 	for Row in Rows {
@@ -161,6 +172,7 @@ pub fn Unresolved_Anchor_Rows(
 
 /// Resolves every generator and derivation gate anchor to a validator, derivation gate or bounded check claim.
 pub fn Unresolved_Anchors() -> Vec<String> {
+
 	let mut Anchors:Vec<(&str, &str, &str)> = Vec::new();
 
 	for Row in ::GeneratorRegistry::Generators() {
@@ -176,6 +188,7 @@ pub fn Unresolved_Anchors() -> Vec<String> {
 
 /// Validates claims and anchors together; refuses duplicate claims and unresolved gate anchors.
 pub fn Validate_All() -> Result<(), String> {
+
 	Validate()?;
 
 	let Unresolved = Unresolved_Anchors();

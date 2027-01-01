@@ -17,7 +17,9 @@
 
 /// Build Land from a named profile, or from the configuration CLI.
 pub fn Fn(Argument:crate::CLI::Build::Argument::BuildArgumentRow) -> ErrorResultType<()> {
+
 	let Gc_Eligible = Argument.Command.is_none()
+
 		&& !Argument.DryRun
 		&& (Argument.Profile.is_some()
 			|| Argument.Variant.is_some()

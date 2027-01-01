@@ -18,6 +18,7 @@ pub fn Fn(
 
 	ByCrate:bool,
 ) -> ErrorResultType<()> {
+
 	let Root = M!(Take_Some_Or(Tree, Path, {
 		std::env::current_dir()
 			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::IO)?
@@ -30,10 +31,14 @@ pub fn Fn(
 		for (Name, Each) in &Rows {
 			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::RecordWord::Note,
+
 				&[
 					Name,
+
 					&Each.Files.to_string(),
+
 					&Each.Lines.to_string(),
+
 					&Each.Tests.to_string(),
 				],
 			);
@@ -47,39 +52,55 @@ pub fn Fn(
 
 	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::RecordWord::Kind,
+
 		&[
 			"Census",
+
 			&Counts.Files.to_string(),
+
 			&Counts.Lines.to_string(),
+
 			&Counts.Tests.to_string(),
 		],
 	);
 
 	let Panic = [
 		"Panic",
+
 		&Counts.Unwraps.to_string(),
+
 		&Counts.Expects.to_string(),
+
 		&Counts.Panics.to_string(),
+
 		&Counts.Unreachables.to_string(),
+
 		&Counts.Todos.to_string(),
+
 		&Counts.Unimplementeds.to_string(),
 	];
 
 	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::RecordWord::Note,
+
 		&Panic,
 	);
 
 	let Central = [
 		"Census",
+
 		&Counts.Raw_Cfg.to_string(),
+
 		&Counts.Build_Script_Lines.to_string(),
+
 		&Counts.Element_Assemblies.to_string(),
+
 		&Counts.Materials.to_string(),
 	];
 
 	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::RecordWord::Kind,
+
 		&Central,
 	);
 
@@ -87,23 +108,33 @@ pub fn Fn(
 		Some(Out) => {
 			Hosted::File::WriteChanged::Fn(
 				&Out,
+
 				&format!(
 					"{}\n{}\n{}\n",
+
 					Evidential::Record::Text::Fn(
 						Evidential::Record::Word::Enum::RecordWord::Kind,
+
 						&[
 							"Census",
+
 							&Counts.Files.to_string(),
+
 							&Counts.Lines.to_string(),
+
 							&Counts.Tests.to_string(),
 						],
 					),
+
 					Evidential::Record::Text::Fn(
 						Evidential::Record::Word::Enum::RecordWord::Note,
+
 						&Panic
 					),
+
 					Evidential::Record::Text::Fn(
 						Evidential::Record::Word::Enum::RecordWord::Kind,
+
 						&Central
 					)
 				),

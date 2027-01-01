@@ -14,6 +14,7 @@
 /// Render the handler registry as a typed Rust table, followed by the derived
 /// per-wire owner classification and stock main-process channel mapping tables.
 pub fn Fn(Found:&[Record::ProjectHandlerRow], Owners:&super::super::WireOwner::Rows) -> ErrorResultType<String> {
+
 	let Source_Literal = Hosted::Code::Literal::Fn(super::Constants::Producer::Const);
 
 	let Column_Count = Found.len();
@@ -59,8 +60,11 @@ pub fn Fn(Found:&[Record::ProjectHandlerRow], Owners:&super::super::WireOwner::R
 		/// Maps each Handler field to its packed column, in struct field order.
 		const COLUMNS:&[(&str, &[u16])] = &[
 			("FunctionName", FUNCTION_NAME),
+
 			("WireName", WIRE_NAME),
+
 			("File", FILE),
+
 			("Module", MODULE),
 		];
 
@@ -76,8 +80,11 @@ pub fn Fn(Found:&[Record::ProjectHandlerRow], Owners:&super::super::WireOwner::R
 			while Index < #Column_Count {
 				Rows[Index] = Handler {
 					FunctionName: Text(STRINGS, FUNCTION_NAME, Index),
+
 					WireName: Text(STRINGS, WIRE_NAME, Index),
+
 					File: Text(STRINGS, FILE, Index),
+
 					Module: Text(STRINGS, MODULE, Index),
 				};
 
@@ -129,6 +136,7 @@ pub fn Fn(Found:&[Record::ProjectHandlerRow], Owners:&super::super::WireOwner::R
 
 /// Render the canonical Container projection of the handler registry rows.
 fn Containers() -> ErrorResultType<String> {
+
 	Hosted::Code::Try_Pretty::Fn(quote! {
 
 /// Canonical Container projection of every handler registry row.
@@ -154,21 +162,37 @@ pub mod Containers {
 
 	impl Common::Notice::Kind for HandlerRegistrySubject {
 		type Body = Body;
+
 		type Status = NoticeStatus::Enum;
+
 		type Authority = String;
+
 		type Rule = RuleFields;
+
 		type Origin = OriginFields;
+
 		type Measure = ContainerMeasure;
+
 		type Context = ContextFields;
+
 		type Link = LinkFields;
+
 		type Ability = AbilityFields;
+
 		type View = ViewFields;
+
 		type Store = StoreFields;
+
 		type Layout = LayoutFields;
+
 		type Wire = WireFields;
+
 		type Shape = ShapeFields;
+
 		type Channel = Channel;
+
 		type Facets = NoFacets;
+
 		const Name:&'static str = "HandlerRegistry";
 	}
 
@@ -182,15 +206,20 @@ pub mod Containers {
 			.map(|Each| {
 				HandlerNotice::From_Parts(
 					format!("Handler:{}", Each.WireName),
+
 					Body {
 						FunctionName:Each.FunctionName.to_string(),
 						WireName:Each.WireName.to_string(),
 						File:Each.File.to_string(),
 						Module:Each.Module.to_string(),
 					},
+
 					NoticeStatus::Enum::Declared,
+
 					String::from("HandlerRegistry"),
+
 					RuleFields::default(),
+
 					OriginFields {
 						Generator:String::from("Maintain.Codegen.Sync"),
 						Upstream_Version:String::from("handler-registry/1"),
@@ -198,16 +227,27 @@ pub mod Containers {
 						Certificate:String::new(),
 						Source:String::from("Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs"),
 					},
+
 					ContainerMeasure::default(),
+
 					ContextFields::default(),
+
 					LinkFields::default(),
+
 					AbilityFields::default(),
+
 					ViewFields::default(),
+
 					StoreFields::default(),
+
 					LayoutFields::default(),
+
 					WireFields::default(),
+
 					ShapeFields::default(),
+
 					Channel::default(),
+
 					NoFacets,
 				)
 			})
@@ -229,4 +269,5 @@ pub mod Containers {
 use quote::quote;
 
 use ::DeriveHandler::Handler::Project::Handler as Record;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

@@ -16,6 +16,7 @@
 /// One channel swallow policy row.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectSwallow {
+
 	/// The channel or channel prefix the renderer swallows.
 	pub Channel:String,
 
@@ -29,6 +30,7 @@ pub struct ProjectSwallow {
 
 /// Validates one ProjectSwallow row: Kind is required.
 pub fn Validate_ProjectSwallow(Body:&ProjectSwallow) -> Result<(), String> {
+
 	if Body.Kind.trim().is_empty() {
 		return Err(String::from("DeriveChannelProjectSwallow: Kind is required"));
 	}
@@ -39,15 +41,21 @@ pub fn Validate_ProjectSwallow(Body:&ProjectSwallow) -> Result<(), String> {
 // Canonical DeriveChannelProjectSwallow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectSwallowKind,
+
 	"DeriveChannelProjectSwallow",
+
 	ProjectSwallow,
+
 	Columns = ["Channel", "Kind", "Owner"],
+
 	Validate = Validate_ProjectSwallow
 );
+
 /// Canonical Container row for one ProjectSwallow.
 pub type ProjectSwallowContainer = Carrier::Row<ProjectSwallowKind>;
 
 impl ProjectSwallow {
+
 	/// Wraps this ProjectSwallow row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectSwallowContainer {
 		ProjectSwallowContainer::From_Body(format!("DeriveChannelProjectSwallow:{}", self.Kind), self.clone())

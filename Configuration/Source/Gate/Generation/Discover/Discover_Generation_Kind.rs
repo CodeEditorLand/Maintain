@@ -14,6 +14,7 @@
 /// Which ledger section a discovered emitter belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Discover_Generation_Kind {
+
 	Generator,
 
 	Artifact,

@@ -15,6 +15,7 @@ pub fn Fn(
 
 	Scope:&Scope,
 ) -> Result<Instruction, Refusal> {
+
 	let Condition = Value_(&If.test, Scope)?;
 
 	let Then = match &If.consequent {

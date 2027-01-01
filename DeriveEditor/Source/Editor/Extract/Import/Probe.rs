@@ -11,6 +11,7 @@
 
 /// The declaration probe.
 pub struct ImportProbe<'a> {
+
 	/// The class name to look for.
 	pub Type:&'a str,
 }

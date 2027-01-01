@@ -8,6 +8,7 @@
 /// decode or lacks a string field, and propagates `Reader` errors for a wrong
 /// scope or unreadable database.
 pub fn Fn(LandRoot:&Path) -> ErrorResultType<Record::Reconciliation::RecordReconciliation> {
+
 	let PlanPath = LandRoot.join("Target/Knowledge/Plan/IPC.redb");
 
 	let ExportPath = LandRoot.join("Target/Knowledge/Export/IPC.redb");
@@ -19,6 +20,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Record::Reconciliation::RecordRecon
 			false => {
 				return Err(RuntimeErrorEnum::Refused(format!(
 					"{}: missing; generate the Plan and the Export first",
+
 					Each.display()
 				)));
 			},
@@ -176,11 +178,14 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Record::Reconciliation::RecordRecon
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use Tabular::Storage::Table::Structure::Record::{
 	Operation::Const as OperationTable,
 	Receipt::Const as ReceiptTable,
 };
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+
 use ::Knowledge::{Reader, Record, Scope};
 
 use super::Verdict::ReconcileVerdictEnum as Verdict;

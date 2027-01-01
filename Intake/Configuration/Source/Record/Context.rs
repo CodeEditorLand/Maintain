@@ -16,6 +16,7 @@ pub mod Cargo;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RecordContextRow {
+
 	/// The Element package name.
 	pub Element:String,
 
@@ -35,6 +36,7 @@ pub struct RecordContextRow {
 
 /// Validates one RecordContextRow row: Target is required.
 pub fn Validate_RecordContextRow(Body:&RecordContextRow) -> Result<(), String> {
+
 	if Body.Target.trim().is_empty() {
 		return Err(String::from("IntakeRecordContextRow: Target is required"));
 	}
@@ -45,15 +47,21 @@ pub fn Validate_RecordContextRow(Body:&RecordContextRow) -> Result<(), String> {
 // Canonical IntakeRecordContextRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordContextRowKind,
+
 	"IntakeRecordContextRow",
+
 	RecordContextRow,
+
 	Columns = ["Element", "Host", "Target", "Profile", "Features"],
+
 	Validate = Validate_RecordContextRow
 );
+
 /// Canonical Container row for one RecordContextRow.
 pub type RecordContextRowContainer = Carrier::Row<RecordContextRowKind>;
 
 impl RecordContextRow {
+
 	/// Wraps this RecordContextRow row as one canonical Container row.
 	pub fn As_Container(&self) -> RecordContextRowContainer {
 		RecordContextRowContainer::From_Body(format!("IntakeRecordContextRow:{}", self.Target), self.clone())

@@ -25,6 +25,7 @@
 /// `Repository::Read::Walk::Tree`, the pool, repository open, status and git
 /// graph reads.
 pub fn Fn(LandRoot:&Path, Apply:bool) -> ErrorResultType<()> {
+
 	if Apply {
 		return Err(RuntimeErrorEnum::Refused(
 			"merges stay the owner's action: this verb plans only".to_string(),
@@ -48,6 +49,7 @@ pub fn Fn(LandRoot:&Path, Apply:bool) -> ErrorResultType<()> {
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+
 use ::Runtime::Pool;
 
 use crate::Read::Walk::Tree;

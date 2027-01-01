@@ -111,15 +111,20 @@ fn Stage_Digests(
 
 	Options: &[(&str, &str)],
 ) -> Checkpoint::Digests {
+
 	Checkpoint::Digests::New(
 		&Hosted::Stage::Digest_Parts(&["land.test-stage-input/1", Key, Input]),
+
 		&Hosted::Stage::Digest_Parts(&["land.test-stage-owner/1", Key, Owner]),
+
 		Generator,
+
 		&Checkpoint::Configuration_Digest(Key, Options),
 	)
 }
 
 fn Default_Digests(Key: &str) -> Checkpoint::Digests {
+
 	let Generator = Stages()
 		.iter()
 		.find(|(Each, _)| *Each == Key)
@@ -140,6 +145,7 @@ fn Run_Stages<F>(
 ) -> Result<(), String>
 where
 	F: Fn(&str) -> Checkpoint::Digests, {
+
 	for (Key, _) in Stages() {
 		let Digests = Digests_For(Key);
 
@@ -158,11 +164,13 @@ where
 }
 
 fn Logged(Log: &[String]) -> Vec<&str> {
+
 	Log.iter().map(String::as_str).collect()
 }
 
 #[test]
 fn ResumeAfterGateFailureSkipsCompletedStages() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("resume");
@@ -179,13 +187,19 @@ fn ResumeAfterGateFailureSkipsCompletedStages() {
 
 	assert_eq!(
 		Logged(&Log),
+
 		vec![
 			DAG::RestInspectFact.ID(),
+
 			DAG::Codegen.ID(),
+
 			DAG::Derivations.ID(),
+
 			DAG::Provenance.ID(),
+
 			DAG::Gate.ID(),
 		],
+
 		"the first run stops at the failing gate"
 	);
 
@@ -194,19 +208,24 @@ fn ResumeAfterGateFailureSkipsCompletedStages() {
 	for (Key, _) in &Ordered[..4] {
 		assert!(
 			Checkpoint::Is_Current(Root, Key, &Default_Digests(Key)),
+
 			"completed stage {Key} must stay current after a later failure"
 		);
 	}
 
 	assert!(!Checkpoint::Is_Current(
 		Root,
+
 		DAG::Gate.ID(),
+
 		&Default_Digests(DAG::Gate.ID())
 	));
 
 	assert!(!Checkpoint::Is_Current(
 		Root,
+
 		DAG::Manual.ID(),
+
 		&Default_Digests(DAG::Manual.ID())
 	));
 
@@ -218,13 +237,16 @@ fn ResumeAfterGateFailureSkipsCompletedStages() {
 
 	assert_eq!(
 		Logged(&Log),
+
 		vec![DAG::Gate.ID(), DAG::Implementation.ID(), DAG::Manual.ID()],
+
 		"the second run resumes at the failed gate and skips stages 1-4"
 	);
 
 	for (Key, _) in &Stages() {
 		assert!(
 			Checkpoint::Is_Current(Root, Key, &Default_Digests(Key)),
+
 			"stage {Key} must be current after the resumed run"
 		);
 	}
@@ -232,6 +254,7 @@ fn ResumeAfterGateFailureSkipsCompletedStages() {
 
 #[test]
 fn PipelineResumeAfterGateFailureSkipsCompletedStages() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("pipeline-resume");
@@ -242,19 +265,28 @@ fn PipelineResumeAfterGateFailureSkipsCompletedStages() {
 
 	let Selected = [
 		DAG::OrderCheck,
+
 		DAG::Codegen,
+
 		DAG::Derivations,
+
 		DAG::Provenance,
+
 		DAG::Gate,
+
 		DAG::Implementation,
 	];
 
 	let Digests = |_Root: &Path, Node: DAG| {
 		Some(Stage_Digests(
 			Node.ID(),
+
 			"input-v1",
+
 			"owner-v1",
+
 			&format!("Test.Pipeline.{}@1", Node.ID()),
+
 			&[],
 		))
 	};
@@ -278,13 +310,19 @@ fn PipelineResumeAfterGateFailureSkipsCompletedStages() {
 
 	assert_eq!(
 		Logged(&Log),
+
 		vec![
 			DAG::OrderCheck.ID(),
+
 			DAG::Codegen.ID(),
+
 			DAG::Derivations.ID(),
+
 			DAG::Provenance.ID(),
+
 			DAG::Gate.ID(),
 		],
+
 		"the first pipeline run stops at the failing gate"
 	);
 
@@ -302,7 +340,9 @@ fn PipelineResumeAfterGateFailureSkipsCompletedStages() {
 
 	assert_eq!(
 		Logged(&Log),
+
 		vec![DAG::Gate.ID(), DAG::Implementation.ID()],
+
 		"the resumed pipeline skips every completed stage before the gate"
 	);
 
@@ -313,6 +353,7 @@ fn PipelineResumeAfterGateFailureSkipsCompletedStages() {
 
 #[test]
 fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("invalidate");
@@ -335,9 +376,13 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 
 	let New = Stage_Digests(
 		Changed,
+
 		"input-v2",
+
 		"owner-v1",
+
 		"Maintain.Derivation.Catalog@1",
+
 		&[],
 	);
 
@@ -345,8 +390,11 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 
 	Run_Stages(
 		Root,
+
 		|Key| if Key == Changed { New.clone() } else { Default_Digests(Key) },
+
 		&mut Log,
+
 		true,
 	)
 	.expect("input-changed run");
@@ -357,6 +405,7 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 
 	assert_eq!(
 		Checkpoint::Probe(Root, Changed, &Old).Why(),
+
 		Why_Rebuilt::Input_Changed
 	);
 
@@ -369,9 +418,13 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 
 	let New = Stage_Digests(
 		Changed,
+
 		"input-v1",
+
 		"owner-v1",
+
 		"Maintain.Implementation@2",
+
 		&[],
 	);
 
@@ -379,8 +432,11 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 
 	Run_Stages(
 		Root,
+
 		|Key| if Key == Changed { New.clone() } else { Default_Digests(Key) },
+
 		&mut Log,
+
 		true,
 	)
 	.expect("generator-changed run");
@@ -389,6 +445,7 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 
 	assert_eq!(
 		Checkpoint::Probe(Root, Changed, &Old).Why(),
+
 		Why_Rebuilt::Generator_Changed
 	);
 
@@ -401,9 +458,13 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 
 	let New = Stage_Digests(
 		Changed,
+
 		"input-v1",
+
 		"owner-v1",
+
 		"Maintain.Manual@2",
+
 		&[("mode", "check")],
 	);
 
@@ -411,8 +472,11 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 
 	Run_Stages(
 		Root,
+
 		|Key| if Key == Changed { New.clone() } else { Default_Digests(Key) },
+
 		&mut Log,
+
 		true,
 	)
 	.expect("configuration-changed run");
@@ -421,6 +485,7 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 
 	assert_eq!(
 		Checkpoint::Probe(Root, Changed, &Old).Why(),
+
 		Why_Rebuilt::Configuration_Changed
 	);
 
@@ -433,9 +498,13 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 
 	let New = Stage_Digests(
 		Changed,
+
 		"input-v1",
+
 		"owner-v2",
+
 		"Maintain.Codegen.All@1",
+
 		&[],
 	);
 
@@ -443,8 +512,11 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 
 	Run_Stages(
 		Root,
+
 		|Key| if Key == Changed { New.clone() } else { Default_Digests(Key) },
+
 		&mut Log,
+
 		true,
 	)
 	.expect("owner-changed run");
@@ -453,6 +525,7 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 
 	assert_eq!(
 		Checkpoint::Probe(Root, Changed, &Old).Why(),
+
 		Why_Rebuilt::Input_Changed
 	);
 
@@ -461,6 +534,7 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 
 #[test]
 fn SemanticIdentityIsStableAcrossFileMetadataChanges() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("identity");
@@ -477,9 +551,13 @@ fn SemanticIdentityIsStableAcrossFileMetadataChanges() {
 
 	let Stage_Before = Stage_Digests(
 		DAG::RestInspectFact.ID(),
+
 		&Before,
+
 		"owner-v1",
+
 		"Rest.Fact.Stage@1",
+
 		&[],
 	);
 
@@ -497,19 +575,25 @@ fn SemanticIdentityIsStableAcrossFileMetadataChanges() {
 
 	assert_eq!(
 		Before, Touched,
+
 		"a metadata-only change must not move the content digest"
 	);
 
 	let Stage_Touched = Stage_Digests(
 		DAG::RestInspectFact.ID(),
+
 		&Touched,
+
 		"owner-v1",
+
 		"Rest.Fact.Stage@1",
+
 		&[],
 	);
 
 	assert_eq!(
 		Stage_Before, Stage_Touched,
+
 		"semantic identity must ignore mtime"
 	);
 
@@ -520,6 +604,7 @@ fn SemanticIdentityIsStableAcrossFileMetadataChanges() {
 
 	assert_ne!(
 		Before, Changed,
+
 		"a content change must move the content digest"
 	);
 
@@ -537,31 +622,43 @@ fn SemanticIdentityIsStableAcrossFileMetadataChanges() {
 
 	assert_eq!(
 		First,
+
 		LibraryMaintain::Validate::Incremental::Identity_From_Digests(
 			Checkpoint::Namespace,
+
 			Checkpoint::Stage_ID,
+
 			DAG::Gate.ID(),
+
 			&Digests.Input,
+
 			&Digests.Owner,
+
 			&Digests.Generator,
+
 			&Digests.Configuration,
 		)
 		.expect("shared identity"),
+
 		"the checkpoint identity must be the shared verification identity"
 	);
 
 	assert_eq!(
 		Checkpoint::Outcome_Digest(DAG::Gate.ID()),
+
 		LibraryMaintain::Validate::Incremental::Outcome_Digest(
 			Checkpoint::Stage_ID,
+
 			DAG::Gate.ID(),
 		)
 	);
 
 	assert_eq!(
 		Checkpoint::Outcome_At(DAG::Gate.ID()),
+
 		LibraryMaintain::Validate::Incremental::Outcome_At(
 			Checkpoint::Stage_ID,
+
 			DAG::Gate.ID(),
 		)
 	);
@@ -569,6 +666,7 @@ fn SemanticIdentityIsStableAcrossFileMetadataChanges() {
 
 #[test]
 fn DisabledCacheNeverSkipsOrRecords() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("disabled");
@@ -591,6 +689,7 @@ fn DisabledCacheNeverSkipsOrRecords() {
 
 	assert_eq!(
 		Checkpoint::Probe(Root, Key, &Digests).Cache(),
+
 		Cache_Status::Uncached
 	);
 
@@ -598,8 +697,11 @@ fn DisabledCacheNeverSkipsOrRecords() {
 
 	let Resumed = Checkpoint::Resume_Or_Run(
 		Root,
+
 		Key,
+
 		&Digests,
+
 		|| -> Result<(), String> {
 			Ran += 1;
 
@@ -619,6 +721,7 @@ fn DisabledCacheNeverSkipsOrRecords() {
 
 #[test]
 fn AlteredOutcomeRowIsAMiss() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("tampered");
@@ -647,15 +750,21 @@ fn AlteredOutcomeRowIsAMiss() {
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		Checkpoint::Stage_ID,
+
 		&Identity,
+
 		&Output_Digest,
+
 		Outputs,
 	);
 
 	assert!(Hosted::Stage::Cache::Record(
 		&Hosted::Stage::Cache::Manager_Of(Root),
+
 		Root,
+
 		&Identity,
+
 		&Marker
 	));
 
@@ -663,12 +772,14 @@ fn AlteredOutcomeRowIsAMiss() {
 
 	assert_eq!(
 		Checkpoint::Probe(Root, Key, &Digests).Why(),
+
 		Why_Rebuilt::Output_Changed
 	);
 }
 
 #[test]
 fn StageGeneratorIdentitiesAreSemanticNotPackageVersion() {
+
 	// Every remaining stage generator identity is a semantic constant bumped
 	// only when stage behavior changes, never `env!("CARGO_PKG_VERSION")`.
 	assert_eq!(::Manual::Run::Generator, "Maintain.Manual@2");
@@ -677,21 +788,25 @@ fn StageGeneratorIdentitiesAreSemanticNotPackageVersion() {
 
 	assert_eq!(
 		LibraryMaintain::Template::Profiles::Digest::Version,
+
 		"Maintain.Template.Profiles@1"
 	);
 
 	assert_eq!(
 		LibraryMaintain::Documentation::Render::Crate::Generator,
+
 		"Maintain.Documentation.Crate@1"
 	);
 
 	assert_eq!(
 		LibraryMaintain::Documentation::Render::Item::Generator,
+
 		"Maintain.Documentation.Item@1"
 	);
 
 	assert_eq!(
 		LibraryMaintain::Build::Package::Stage::Generator,
+
 		"Maintain.Package.Copy@1"
 	);
 
@@ -699,6 +814,7 @@ fn StageGeneratorIdentitiesAreSemanticNotPackageVersion() {
 
 	assert_eq!(
 		LibraryMaintain::Gate::Stage::Generator(),
+
 		format!("Maintain.Gate@1:{}", LibraryMaintain::Gate::Stage::Schema)
 	);
 
@@ -710,7 +826,9 @@ fn StageGeneratorIdentitiesAreSemanticNotPackageVersion() {
 
 	let Gate = LibraryMaintain::Gate::Stage::Identity(
 		"gate",
+
 		"input",
+
 		"configuration",
 	);
 
@@ -719,6 +837,7 @@ fn StageGeneratorIdentitiesAreSemanticNotPackageVersion() {
 
 #[test]
 fn StageKeysAndOutcomeRowsAreSemantic() {
+
 	let mut Keys: Vec<&str> = DAG::All().iter().map(|Each| Each.ID()).collect();
 
 	let Count = Keys.len();
@@ -735,9 +854,12 @@ fn StageKeysAndOutcomeRowsAreSemantic() {
 		assert!(
 			Key.bytes().all(|Each| {
 				Each.is_ascii_lowercase()
+
 					|| Each.is_ascii_digit()
+
 					|| Each == b'-'
 			}),
+
 			"stage key `{Key}` must be a safe lowercase identifier"
 		);
 
@@ -760,6 +882,7 @@ fn StageKeysAndOutcomeRowsAreSemantic() {
 		LibraryMaintain::Validate::Incremental::Namespace_Of(
 			Checkpoint::Stage_ID
 		),
+
 		Checkpoint::Namespace
 	);
 
@@ -768,6 +891,7 @@ fn StageKeysAndOutcomeRowsAreSemantic() {
 
 #[test]
 fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("full-bypass");
@@ -790,8 +914,11 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 
 	let Resumed = Pipeline::Run_Stages_With(
 		Root,
+
 		&[DAG::Gate],
+
 		Digests_Fn,
+
 		|Node, _Root| {
 			Log.push(Node.ID().to_string());
 
@@ -812,8 +939,11 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 
 	let Full = Pipeline::Run_Stages_Full_With(
 		Root,
+
 		&[DAG::Gate],
+
 		Digests_Fn,
+
 		|Node, _Root| {
 			Log_Full.push(Node.ID().to_string());
 
@@ -834,6 +964,7 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 
 	assert!(
 		Checkpoint::Is_Current(Root, Key, &Digests),
+
 		"full bypass must not overwrite the recorded checkpoint"
 	);
 
@@ -881,6 +1012,7 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 
 	assert_eq!(
 		Rows.iter().filter(|Each| Each["kind"] == "shard-provenance").count(),
+
 		1
 	);
 
@@ -888,14 +1020,18 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 		Rows.iter()
 			.filter(|Each| Each["kind"] == "certificate-outcomes")
 			.count(),
+
 		1
 	);
 
 	assert!(Rows.iter().any(|Each| {
 		Each["kind"] == "savings"
 			&& Each["impact"].is_null()
+
 			&& Each["verification_prune"].is_null()
+
 			&& Each["shard_provenance"].is_object()
+
 			&& Each["certificate_outcomes"].is_object()
 	}));
 

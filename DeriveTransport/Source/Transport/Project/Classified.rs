@@ -19,6 +19,7 @@
 /// One source row that is not a manifest row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ProjectClassified {
+
 	/// The source table that owns the row.
 	pub Source:String,
 
@@ -34,22 +35,39 @@ pub struct ProjectClassified {
 pub struct ClassifiedKind;
 
 impl Common::Notice::Kind for ClassifiedKind {
+
 	type Body = ProjectClassified;
+
 	type Status = Common::Notice::NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = Common::Notice::RuleFields;
+
 	type Origin = Common::Notice::OriginFields;
+
 	type Measure = Common::Notice::ContainerMeasure;
+
 	type Context = Common::Notice::ContextFields;
+
 	type Link = Common::Notice::LinkFields;
+
 	type Ability = Common::Notice::AbilityFields;
+
 	type View = Common::Notice::ViewFields;
+
 	type Store = Common::Notice::StoreFields;
+
 	type Layout = Common::Notice::LayoutFields;
+
 	type Wire = Common::Notice::WireFields;
+
 	type Shape = Common::Notice::ShapeFields;
+
 	type Channel = Common::Notice::Channel;
+
 	type Facets = Common::Notice::NoFacets;
+
 	const Name:&'static str = "Classified";
 }
 
@@ -59,6 +77,7 @@ pub type Row = Common::Notice::Container<ClassifiedKind>;
 /// Typed body row of one classified Source Container.
 #[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct SourceFields {
+
 	/// Source table name (EffectClaim, Protocol, CommonRoute, ChannelServer, RestChannel, Proxy, Surface, Command, MainThreadProtocol).
 	pub Name:String,
 }
@@ -68,22 +87,39 @@ pub struct SourceFields {
 pub struct SourceKind;
 
 impl Common::Notice::Kind for SourceKind {
+
 	type Body = SourceFields;
+
 	type Status = Common::Notice::NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = Common::Notice::RuleFields;
+
 	type Origin = Common::Notice::OriginFields;
+
 	type Measure = Common::Notice::ContainerMeasure;
+
 	type Context = Common::Notice::ContextFields;
+
 	type Link = Common::Notice::LinkFields;
+
 	type Ability = Common::Notice::AbilityFields;
+
 	type View = Common::Notice::ViewFields;
+
 	type Store = Common::Notice::StoreFields;
+
 	type Layout = Common::Notice::LayoutFields;
+
 	type Wire = Common::Notice::WireFields;
+
 	type Shape = Common::Notice::ShapeFields;
+
 	type Channel = Common::Notice::Channel;
+
 	type Facets = Common::Notice::NoFacets;
+
 	const Name:&'static str = "ClassifiedSource";
 }
 
@@ -92,29 +128,38 @@ pub type Source = Common::Notice::Container<SourceKind>;
 
 /// Builds one classified Source Container row.
 pub fn Source_Of(Name:&str) -> Source {
+
 	Source::From_Body(format!("Source/{Name}"), SourceFields { Name:Name.to_string() })
 }
 
 /// Typed StoredIn Link from this classified row to its Source Container.
 pub fn Source_Link(Row:&Row) -> Common::Notice::Link<Common::Notice::StoredIn> {
+
 	Common::Notice::Link::<Common::Notice::StoredIn>::New(
 		Row.NoticeID.clone(),
+
 		format!("Source/{}", Row.Body.Source),
+
 		Row.Body.Source.clone(),
 	)
 }
 
 /// Builds one classified Container row with NoticeID = the source row ID.
 pub fn New(Source:String, ID:String, Reason:String) -> Row {
+
 	Row::From_Body(ID.clone(), ProjectClassified { Source, ID, Reason })
 }
 
 /// Projects the distinct Source Container rows referenced by classified rows.
 pub fn Sources(Rows:&[Row]) -> Vec<Source> {
+
 	let mut Names:Vec<String> = Vec::new();
+
 	for Row in Rows {
 		if !Names.iter().any(|Each| Each == &Row.Body.Source) { Names.push(Row.Body.Source.clone()); }
 	}
+
 	Names.sort();
+
 	Names.iter().map(|Each| Source_Of(Each)).collect()
 }

@@ -34,6 +34,7 @@
 /// is empty, the alias table is missing, or the rendered TypeScript does not
 /// parse.
 pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::SyncArtefact> {
+
 	let Pairs = ::DeriveChannel::SkyEvent::CommonAliases::Fn(LandRoot)?;
 
 	let Aliases:Vec<(&str, &str)> = Pairs
@@ -43,6 +44,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::Sync
 
 	super::super::super::Mirror::Fn::Fn(
 		LandRoot,
+
 		super::super::super::Mirror::Request::MirrorRequestRow {
 			Aliases:&Aliases,
 

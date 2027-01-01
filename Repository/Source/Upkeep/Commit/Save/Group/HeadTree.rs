@@ -4,6 +4,7 @@
 ///
 /// Returns `Enum::Git` when HEAD has no tree.
 pub fn Fn(Handle:&git2::Repository) -> ErrorResultType<git2::Tree<'_>> {
+
 	Handle
 		.head()
 		.ok()

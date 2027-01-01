@@ -3,10 +3,13 @@
 /// Assert `Census::Fn::Fn` returns `Err` when the root does not exist.
 #[test]
 fn Census_Refuses_A_Missing_Root() {
+
 	assert!(
 		Census::Fn::Fn(&TestSupport::Scratch::File::Fn(
 			"land-census",
+
 			"missing-root",
+
 			"",
 		))
 		.is_err()

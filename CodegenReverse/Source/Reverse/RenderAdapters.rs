@@ -25,6 +25,7 @@
 ///
 /// Never fails; the caller's write stage gates the emitted TypeScript.
 pub fn Fn(Rows:&[Route]) -> ErrorResultType<String> {
+
 	let mut Pool:Vec<String> = Vec::new();
 
 	let mut Pool_Index:BBTreeMap<String, usize> = BBTreeMap::new();
@@ -75,29 +76,46 @@ pub fn Fn(Rows:&[Route]) -> ErrorResultType<String> {
 
 		Indexed.push((
 			Key,
+
 			Kind,
+
 			Shape,
+
 			Proxy,
+
 			Parameters_Start,
+
 			Parameters_Count,
+
 			Codecs_Start,
+
 			Codecs_Count,
+
 			Mode,
 		));
 	}
 
 	let Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Indexed,
+
 		|Entry:&(usize, u8, usize, usize, usize, usize, usize, usize, u8)| -> ErrorResultType<String> {
 			let (
 				Key,
+
 				Kind,
+
 				Shape,
+
 				Proxy,
+
 				Parameters_Start,
+
 				Parameters_Count,
+
 				Codecs_Start,
+
 				Codecs_Count,
+
 				Mode,
 			) = *Entry;
 
@@ -190,11 +208,13 @@ export const ReverseAdapters: readonly ReverseAdapterRow[] = ReverseAdapterValue
 
 /// Format flat pool indexes as deterministic number lines (16 per line).
 fn Number_Lines(Values:&[usize]) -> Vec<String> {
+
 	Values
 		.chunks(16)
 		.map(|Chunk| {
 			format!(
 				"\t{},",
+
 				Chunk
 					.iter()
 					.map(|Each| Each.to_string())
@@ -213,6 +233,7 @@ fn Intern(
 
 	Text:&str,
 ) -> usize {
+
 	if let Some(At) = Index.get(Text) {
 		return *At;
 	}
@@ -228,9 +249,12 @@ fn Intern(
 
 /// Quote one string as a JSON/TypeScript string literal.
 fn Quote(Text:&str) -> String {
+
 	serde_json::to_string(Text).unwrap_or_else(|_| "\"\"".to_string())
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use ::DeriveReverse::Reverse::Project::Route::Struct::ProjectRoute as Route;
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;

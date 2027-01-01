@@ -12,6 +12,7 @@ use super::Marker::{
 /// duplicate paths and an empty file list.
 #[cfg(test)]
 pub(crate) fn Manifest_Files(Text:&str) -> Option<Vec<(String, String)>> {
+
 	let Value:serde_json::Value = serde_json::from_str(Text).ok()?;
 
 	Parse_Manifest_Files(&Value)
@@ -20,6 +21,7 @@ pub(crate) fn Manifest_Files(Text:&str) -> Option<Vec<(String, String)>> {
 /// Validate and parse the manifest's `files` rows from an already parsed
 /// document.
 fn Parse_Manifest_Files(Value:&serde_json::Value) -> Option<Vec<(String, String)>> {
+
 	let Rows = Value.get("files")?.as_array()?;
 
 	let mut Out:Vec<(String, String)> = Vec::new();
@@ -30,8 +32,11 @@ fn Parse_Manifest_Files(Value:&serde_json::Value) -> Option<Vec<(String, String)
 		let Digest = Each.get("sha256")?.as_str()?.to_ascii_lowercase();
 
 		if !crate::Build::Transaction::Bundle::Handoff::Safe_Relative::Fn(Path)
+
 			|| !Hosted::Digest::Is_Canonical::Fn(&Digest)
+
 			|| Out.iter().any(|(Known, _)| Known.as_str() == Path)
+
 		{
 			return None;
 		}
@@ -48,6 +53,7 @@ fn Parse_Manifest_Files(Value:&serde_json::Value) -> Option<Vec<(String, String)
 
 /// Whether `At` is a file with exactly `Size` bytes and SHA-256 `Digest`.
 pub(crate) fn Matches(At:&Path, Size:u64, Digest:&str) -> bool {
+
 	match Hosted::Digest::Stream::Read(At) {
 		Ok((Actual, Actual_Size)) => {
 			Actual_Size == Size && Actual == Digest
@@ -59,6 +65,7 @@ pub(crate) fn Matches(At:&Path, Size:u64, Digest:&str) -> bool {
 
 /// Whether `At` is a file whose SHA-256 is `Digest`.
 fn Matches_Digest(At:&Path, Digest:&str) -> bool {
+
 	Hosted::Digest::Stream::Read(At)
 		.map(|(Actual, _)| Actual == Digest)
 		.unwrap_or(false)
@@ -77,6 +84,7 @@ pub(crate) fn Capture(
 
 	Manifest_Digest:&str,
 ) -> Option<Marker> {
+
 	let Manifest_Path = Out_Directory.join("manifest.json");
 
 	let (Manifest_Actual, _) =
@@ -133,6 +141,7 @@ pub(crate) fn Restore(
 
 	Marker:&Marker,
 ) -> Option<usize> {
+
 	std::fs::create_dir_all(Out_Directory).ok()?;
 
 	let mut Restored = 0usize;
@@ -153,6 +162,7 @@ pub(crate) fn Restore(
 		if !crate::Build::Transaction::Bundle::Handoff::Safe_Relative::Fn(
 			&Each.Path,
 		) || !Hosted::Digest::Is_Canonical::Fn(&Each.Digest)
+
 		{
 			return None;
 		}

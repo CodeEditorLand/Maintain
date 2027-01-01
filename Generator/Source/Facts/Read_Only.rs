@@ -23,15 +23,18 @@ thread_local! {
 
 /// Restore a thread's previous read-only state on drop.
 pub struct Guard {
+
 	Previous:bool,
 }
 
 impl Drop for Guard {
+
 	fn drop(&mut self) { READ_ONLY.with(|Each| Each.set(self.Previous)); }
 }
 
 /// Mark the current thread read-only until the returned guard drops.
 pub fn Enter() -> Guard {
+
 	Guard { Previous:READ_ONLY.with(|Each| Each.replace(true)) }
 }
 

@@ -22,10 +22,12 @@
 /// stale marker previously reused an unflipped `editorOptions.js` after a
 /// `Configure` fix.
 pub(crate) fn Fn(Root:&std::path::Path) -> Result<String, String> {
+
 	let mut Paths:Vec<std::path::PathBuf> = Vec::new();
 
 	Collect_Rewrite_Sources(
 		&Root.join("Element/Rest/Configuration/Source/Rewrite"),
+
 		&mut Paths,
 	)?;
 
@@ -33,7 +35,9 @@ pub(crate) fn Fn(Root:&std::path::Path) -> Result<String, String> {
 
 	Hosted::Cache::Collect_Sources::Fn(
 		Root,
+
 		&Root.join("Element/Rest/Configuration/Source"),
+
 		&mut Rust_Files,
 	)?;
 
@@ -109,4 +113,5 @@ use crate::{
 	},
 	Configuration,
 };
+
 use self::Fn as Rest_Rewrite_Digest;

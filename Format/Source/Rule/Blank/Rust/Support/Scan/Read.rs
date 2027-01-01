@@ -15,6 +15,7 @@ pub fn Fn(
 
 	Mid:crate::Rule::Blank::Rust::Support::Scan::Mid::ScanMid,
 ) -> (Scan::BlankScan, crate::Rule::Blank::Rust::Support::Scan::Mid::ScanMid) {
+
 	let Chars:Vec<char> = Line.chars().collect();
 
 	let Length = Chars.len();
@@ -266,6 +267,7 @@ pub fn Fn(
 
 	(
 		Scanned,
+
 		crate::Rule::Blank::Rust::Support::Scan::Mid::ScanMid {
 			Block,
 			Depth,

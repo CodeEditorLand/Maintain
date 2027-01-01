@@ -24,6 +24,7 @@
 /// Returns every reason the operation identity could not be split into a
 /// `VSCode` channel and method.
 pub fn Fn(Record:&Operation) -> Result<String, Vec<String>> {
+
 	let (Channel, Method) = super::Parts::Fn(&Record.Identity)?;
 
 	let Wire = format!("{}:{Method}", super::WirePrefix::Const);
@@ -50,6 +51,7 @@ pub fn Fn(Record:&Operation) -> Result<String, Vec<String>> {
 				Name:"LocalFileSystemRoute".to_string(),
 				Value:Value::AsConst(Box::new(Value::Object_Compact(vec![(
 					"[LocalFileSystemChannel]".to_string(),
+
 					Value::String(super::WirePrefix::Const.to_string()),
 				)]))),
 				Kind:Kind::Const,
@@ -63,14 +65,20 @@ pub fn Fn(Record:&Operation) -> Result<String, Vec<String>> {
 				Value:Value::AsConst(Box::new(Value::Object_Compact(vec![
 					(
 						"Channel".to_string(),
+
 						Value::Reference("LocalFileSystemChannel".to_string()),
 					),
+
 					("Command".to_string(), Value::String(Method.to_string())),
+
 					("Wire".to_string(), Value::String(Wire)),
+
 					(
 						"AwaitResult".to_string(),
+
 						Value::Bool(Record.Outcome.Asynchronous),
 					),
+
 					("PropagateFailure".to_string(), Value::Bool(true)),
 				]))),
 				Kind:Kind::Const,

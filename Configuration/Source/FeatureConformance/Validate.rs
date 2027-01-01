@@ -30,6 +30,7 @@ use super::{
 pub const Expected_Profiles:usize = 96;
 
 fn Bounded(Problems:&[String]) -> String {
+
 	let Total = Problems.len();
 
 	let Shown:Vec<String> = Problems
@@ -54,6 +55,7 @@ fn Bounded(Problems:&[String]) -> String {
 }
 
 fn Check(ID:&str, Problems:&[String], Ok_Detail:String) -> InvariantRow {
+
 	InvariantRow {
 		ID:ID.to_string(),
 
@@ -68,6 +70,7 @@ fn Check(ID:&str, Problems:&[String], Ok_Detail:String) -> InvariantRow {
 }
 
 fn Has_Finding(Matrix:&Matrix, Codes:&[&str]) -> Vec<String> {
+
 	Matrix
 		.Findings
 		.iter()
@@ -80,11 +83,13 @@ fn Has_Finding(Matrix:&Matrix, Codes:&[&str]) -> Vec<String> {
 
 /// Evaluate every structural invariant of one assembled matrix.
 pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
+
 	let mut Out:Vec<InvariantRow> = Vec::new();
 
 	// 1. Schema.
 	Out.push(Check(
 		"Schema",
+
 		&match Matrix.Schema == Schema {
 			true => Vec::new(),
 
@@ -92,6 +97,7 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 				vec![format!("schema `{}` is not `{Schema}`", Matrix.Schema)]
 			},
 		},
+
 		Matrix.Schema.clone(),
 	));
 
@@ -105,6 +111,7 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 			Ok(Expected) => {
 				vec![format!(
 					"digest `{}` does not match recomputed `{Expected}`",
+
 					Matrix.Digest
 				)]
 			},
@@ -115,7 +122,9 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 
 	Out.push(Check(
 		"Digest",
+
 		&Digest_Problems,
+
 		if Matrix.Digest.is_empty() {
 			String::from("unstamped")
 		} else {
@@ -130,6 +139,7 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 	if Matrix.Profiles.len() != Expected_Profiles {
 		Problems.push(format!(
 			"{} profiles resolved, expected {Expected_Profiles}",
+
 			Matrix.Profiles.len()
 		));
 	}
@@ -146,7 +156,9 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 	if Legacy != Expected_Profiles / 2 || Reactor != Expected_Profiles / 2 {
 		Problems.push(format!(
 			"plan split is Legacy={Legacy} Reactor={Reactor}, expected {}/{}",
+
 			Expected_Profiles / 2,
+
 			Expected_Profiles / 2
 		));
 	}
@@ -178,11 +190,14 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 				.iter()
 				.filter(|Each| Each.Plan == Plan && Each.Flavor == Flavor)
 				.count()
+
 				== 0
 			{
 				Problems.push(format!(
 					"no profiles for {} / {}",
+
 					Plan.Label(),
+
 					Flavor.Label()
 				));
 			}
@@ -230,10 +245,14 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 
 	Out.push(Check(
 		"Registry",
+
 		&Problems,
+
 		format!(
 			"{} features and {} capabilities, unique keys",
+
 			Matrix.Features.len(),
+
 			Matrix.Capabilities.len()
 		),
 	));
@@ -242,6 +261,7 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 	let mut Problems:Vec<String> = Vec::new();
 
 	let Expected_Assignments = Matrix.Profiles.len()
+
 		* (Matrix.Features.len() + Matrix.Capabilities.len());
 
 	let Actual_Assignments:usize = Matrix
@@ -262,30 +282,36 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 				.Features
 				.get(*Key)
 				.or_else(|| Assignment.Capabilities.get(*Key))
+
 			{
 				None => {
 					Problems.push(format!(
 						"profile `{}` has no classification for `{Key}`",
+
 						Assignment.Profile
 					))
 				},
 
 				Some(Row) => {
 					if Row.Availability.is_empty()
+
 						|| Row.Availability
 							== Contract::Availability_Unclassified
 					{
 						Problems.push(format!(
 							"profile `{}` `{Key}` has unclassified availability",
+
 							Assignment.Profile
 						));
 					}
 
 					if Row.Selection.is_empty()
+
 						|| Row.Selection == Contract::Selection_Unclassified
 					{
 						Problems.push(format!(
 							"profile `{}` `{Key}` has unclassified selection",
+
 							Assignment.Profile
 						));
 					}
@@ -293,6 +319,7 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 					if Row.Strategy.is_empty() {
 						Problems.push(format!(
 							"profile `{}` `{Key}` has no strategy",
+
 							Assignment.Profile
 						));
 					}
@@ -303,9 +330,12 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 
 	Out.push(Check(
 		"Classification",
+
 		&Problems,
+
 		format!(
 			"{Actual_Assignments} explicit profile assignments across {} profiles",
+
 			Matrix.Profiles.len()
 		),
 	));
@@ -340,6 +370,7 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 		if Cells.len() != 16 {
 			Problems.push(format!(
 				"{Kind} `{Key}` has {} cells, expected 16",
+
 				Cells.len()
 			));
 		}
@@ -350,7 +381,9 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 			if !Seen.insert((Cell.Plan, Cell.Flavor)) {
 				Problems.push(format!(
 					"{Kind} `{Key}` has a duplicate {} / {} cell",
+
 					Cell.Plan.Label(),
+
 					Cell.Flavor.Label()
 				));
 			}
@@ -363,8 +396,11 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 			if Cell.Profiles != Expected {
 				Problems.push(format!(
 					"{Kind} `{Key}` {} / {} counts {} profiles, resolved {Expected}",
+
 					Cell.Plan.Label(),
+
 					Cell.Flavor.Label(),
+
 					Cell.Profiles
 				));
 			}
@@ -372,9 +408,13 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 			if Cell.Available > Cell.Profiles {
 				Problems.push(format!(
 					"{Kind} `{Key}` {} / {} has {} available of {} profiles",
+
 					Cell.Plan.Label(),
+
 					Cell.Flavor.Label(),
+
 					Cell.Available,
+
 					Cell.Profiles
 				));
 			}
@@ -384,7 +424,9 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 			{
 				Problems.push(format!(
 					"{Kind} `{Key}` {} / {} missing-profile list does not close the count",
+
 					Cell.Plan.Label(),
+
 					Cell.Flavor.Label()
 				));
 			}
@@ -393,7 +435,9 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 
 	Out.push(Check(
 		"Coverage",
+
 		&Problems,
+
 		format!("{Cells_Count} cells = {} rows x 16 plan x flavor", Rows.len()),
 	));
 
@@ -423,7 +467,9 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 		if !Omission_Keys.contains(&(*Kind, *Key, *Plan, *Flavor)) {
 			Problems.push(format!(
 				"unavailable {Kind} `{Key}` {}/{} has no omission policy",
+
 				Plan.Label(),
+
 				Flavor.Label()
 			));
 		}
@@ -432,6 +478,7 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 	if Omission_Keys.len() != Matrix.Omissions.len() {
 		Problems.push(format!(
 			"{} omission rows are duplicated",
+
 			Matrix.Omissions.len() - Omission_Keys.len()
 		));
 	}
@@ -439,7 +486,9 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 	if Matrix.Omissions.len() != Unavailable_Cells.len() {
 		Problems.push(format!(
 			"{} omission rows for {} unavailable cells",
+
 			Matrix.Omissions.len(),
+
 			Unavailable_Cells.len()
 		));
 	}
@@ -448,11 +497,17 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 		if !Contract::Accepted_Omissions.contains(&Omission.Policy.as_str()) {
 			Problems.push(format!(
 				"{} `{}` {}/{} omission policy `{}` is not accepted: {}",
+
 				Kind_Of(Omission),
+
 				Omission.ID,
+
 				Omission.Plan.Label(),
+
 				Omission.Flavor.Label(),
+
 				Omission.Policy,
+
 				Omission.Reason
 			));
 		}
@@ -482,8 +537,11 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 
 	let Parity_Errors = [
 		Contract::Parity_ReactorDropped,
+
 		Contract::Parity_LegacyDropped,
+
 		Contract::Parity_DeclaredUnavailable,
+
 		Contract::Parity_Unclassified,
 	];
 
@@ -491,11 +549,17 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 		if Parity_Errors.contains(&Row.Status.as_str()) {
 			Problems.push(format!(
 				"{} `{}` {} is {} (Legacy={}, Reactor={})",
+
 				Row.Kind,
+
 				Row.ID,
+
 				Row.Flavor.Label(),
+
 				Row.Status,
+
 				Row.Legacy,
+
 				Row.Reactor
 			));
 		}
@@ -523,9 +587,13 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 				if Cell.Selection != Contract::Selection_Unavailable {
 					Problems.push(format!(
 						"feature `{}` {} / {} is unavailable but selection is `{}`",
+
 						Row.Key,
+
 						Cell.Plan.Label(),
+
 						Cell.Flavor.Label(),
+
 						Cell.Selection
 					));
 				}
@@ -542,6 +610,7 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 				_ => {
 					Problems.push(format!(
 						"feature `{}` has unknown policy `{}`",
+
 						Row.Key, Row.Policy
 					));
 
@@ -552,11 +621,17 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 			if Cell.Selection != Expected {
 				Problems.push(format!(
 					"feature `{}` policy {} is {} in {} / {} but selection is `{}`",
+
 					Row.Key,
+
 					Row.Policy,
+
 					Expected,
+
 					Cell.Plan.Label(),
+
 					Cell.Flavor.Label(),
+
 					Cell.Selection
 				));
 			}
@@ -564,7 +639,9 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 			if Row.Policy == "Reactor" && Cell.Plan == Plan::Legacy {
 				Problems.push(format!(
 					"reactor-only feature `{}` is available in the Legacy plan for {}",
+
 					Row.Key,
+
 					Cell.Flavor.Label()
 				));
 			}
@@ -577,18 +654,26 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 				if Cell.Selection != Contract::Selection_Unavailable {
 					Problems.push(format!(
 						"capability `{}` {} / {} is unavailable but selection is `{}`",
+
 						Row.Key,
+
 						Cell.Plan.Label(),
+
 						Cell.Flavor.Label(),
+
 						Cell.Selection
 					));
 				}
 			} else if Cell.Selection != Contract::Selection_Default {
 				Problems.push(format!(
 					"capability `{}` {} / {} is available but selection is `{}`",
+
 					Row.Key,
+
 					Cell.Plan.Label(),
+
 					Cell.Flavor.Label(),
+
 					Cell.Selection
 				));
 			}
@@ -608,6 +693,7 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 	// 10. Requirements closure.
 	let Problems = Has_Finding(
 		Matrix,
+
 		&["unknown-requirement", "requirement-unavailable"],
 	);
 
@@ -622,10 +708,14 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 	// 11. Conformance hooks.
 	let Problems = Has_Finding(
 		Matrix,
+
 		&[
 			"test-hook-missing",
+
 			"conformance-hook-missing",
+
 			"conformance-hook-empty",
+
 			"hook-availability-drift",
 		],
 	);
@@ -641,12 +731,18 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 	// 12. Canonical registry / fork drift.
 	let Problems = Has_Finding(
 		Matrix,
+
 		&[
 			"fork-owner-drift",
+
 			"fork-feature-registry",
+
 			"unclassified-cargo-feature",
+
 			"registry-feature-not-declared",
+
 			"duplicate-feature-row",
+
 			"orphan-cargo-feature",
 		],
 	);
@@ -673,11 +769,15 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 					|| Cell
 						.Strategy
 						.contains(Contract::Availability_Unclassified))
+
 			{
 				Problems.push(format!(
 					"feature `{}` {} / {} has no classified strategy",
+
 					Row.Key,
+
 					Cell.Plan.Label(),
+
 					Cell.Flavor.Label()
 				));
 			}
@@ -695,11 +795,15 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 					|| Cell
 						.Availability
 						.contains(Contract::Availability_Unclassified))
+
 			{
 				Problems.push(format!(
 					"capability `{}` {} / {} has no classified strategy/availability",
+
 					Row.Key,
+
 					Cell.Plan.Label(),
+
 					Cell.Flavor.Label()
 				));
 			}
@@ -717,20 +821,27 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 	// 14. Capability validity.
 	let mut Problems = Has_Finding(
 		Matrix,
+
 		&[
 			"invalid-capability-value",
+
 			"capability-default-invalid",
+
 			"capability-id-mismatch",
+
 			"duplicate-capability",
 		],
 	);
 
 	for Row in &Matrix.Capabilities {
 		if Row.Values.is_empty()
+
 			|| !Row.Values.iter().any(|Each| Each == &Row.Default)
+
 		{
 			Problems.push(format!(
 				"capability `{}` has no valid default in its allowed values",
+
 				Row.Key
 			));
 		}
@@ -740,11 +851,15 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 				&& Cell
 					.Availability
 					.contains(Contract::Availability_Unclassified)
+
 			{
 				Problems.push(format!(
 					"capability `{}` {} / {} availability is unclassified",
+
 					Row.Key,
+
 					Cell.Plan.Label(),
+
 					Cell.Flavor.Label()
 				));
 			}
@@ -753,9 +868,12 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 
 	Out.push(Check(
 		"Capabilities",
+
 		&Problems,
+
 		format!(
 			"{} capabilities resolve to an allowed value in every profile",
+
 			Matrix.Capabilities.len()
 		),
 	));
@@ -766,7 +884,9 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 	if !Baseline_Present {
 		Problems.push(format!(
 			"behavior-loss baseline is missing at {}; accept it explicitly with `{}`",
+
 			Contract::BaselinePath,
+
 			Contract::Accept_Baseline_Regen
 		));
 	}
@@ -775,11 +895,17 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 		if Regression.Status != Contract::Regression_StrategyChanged {
 			Problems.push(format!(
 				"{} `{}` {} / {}: {} ({})",
+
 				Regression.Kind,
+
 				Regression.ID,
+
 				Regression.Plan.Label(),
+
 				Regression.Flavor.Label(),
+
 				Regression.Status,
+
 				Regression.Reason
 			));
 		}
@@ -813,14 +939,18 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 
 	Out.push(Check(
 		"Findings",
+
 		&Errors,
+
 		format!(
 			"0 error findings ({} warning(s), {} note(s))",
+
 			Matrix
 				.Findings
 				.iter()
 				.filter(|Each| Each.Severity == "Warning")
 				.count(),
+
 			Matrix
 				.Findings
 				.iter()
@@ -833,5 +963,6 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 }
 
 fn Kind_Of(Omission:&super::Model::OmissionRow) -> &'static str {
+
 	if Omission.Kind == "Feature" { "feature" } else { "capability" }
 }

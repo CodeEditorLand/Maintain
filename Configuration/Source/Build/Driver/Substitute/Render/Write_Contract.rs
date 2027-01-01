@@ -2,6 +2,7 @@
 
 /// Write the contract text to `Target/Substitute/Contract.rs`.
 pub(crate) fn Fn(Context:&Context, Text:&str) -> Result<(), String> {
+
 	let At = Context.Root.join("Target/Substitute/Contract.rs");
 
 	Hosted::File::WriteChanged::Fn(&At, Text).map_err(|Cause| {
@@ -23,4 +24,5 @@ use crate::Build::Driver::{
 		},
 	},
 };
+
 use self::Fn as Write_Contract;

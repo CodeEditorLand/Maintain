@@ -194,10 +194,12 @@ fn host_resolution_follows_typed_knowledge_dce_decisions() {
 
 		assert_eq!(
 			EmbeddedAssets, Decision.EmbeddedAssets,
+
 			"profile {Name}: embedded-scheme flag"
 		);
 
 		let URL = FrontendDist.starts_with("http://")
+
 			|| FrontendDist.starts_with("https://");
 
 		if Decision.Host == "Tauri-Server" {
@@ -205,18 +207,23 @@ fn host_resolution_follows_typed_knowledge_dce_decisions() {
 
 			assert!(
 				!Decision.EmbeddedAssets,
+
 				"profile {Name}: Tauri-Server never embeds the frontend"
 			);
 		} else {
 			assert!(
 				!URL,
+
 				"profile {Name}: host {} embeds Target/frontend",
+
 				Decision.Host
 			);
 
 			assert!(
 				Decision.EmbeddedAssets,
+
 				"profile {Name}: host {} reports EmbeddedAssets",
+
 				Decision.Host
 			);
 		}
@@ -242,6 +249,7 @@ fn host_resolution_follows_typed_knowledge_dce_decisions() {
 
 #[test]
 fn typed_route_dispatch_feeds_the_generated_wind_helper() {
+
 	let Ingested = Ingest::Fn(&root()).expect("ingest");
 
 	let Graph = Graph::Build(&Ingested.Values);
@@ -257,9 +265,11 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 			.ChannelRouteTier
 			.keys()
 			.chain(Values.MountainOwnedRoutes.iter())
+
 		{
 			assert!(
 				Decision.RouteDispatch.contains_key(Prefix),
+
 				"profile {Name}: dispatch covers {Prefix}"
 			);
 		}
@@ -272,7 +282,9 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 				.get("__LAND_ROUTE_DISPATCH__")
 				.and_then(|Each| Each.as_deref())
 				.expect("__LAND_ROUTE_DISPATCH__ define"),
+
 			Expected,
+
 			"profile {Name}: define is the compact dispatch literal"
 		);
 
@@ -280,7 +292,9 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 
 		assert_eq!(
 			Row["Prefixes"].as_array().map(|Each| Each.len()),
+
 			Some(Decision.RouteDispatch.len()),
+
 			"profile {Name}: IPC_Tiers.Prefixes equals the dispatch keys"
 		);
 
@@ -298,6 +312,7 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 
 		assert_eq!(
 			Reachable, Expected_Reachable,
+
 			"profile {Name}: ReachableRoutePrefixes are the host-tier entries"
 		);
 	}
@@ -305,7 +320,9 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 	assert_eq!(
 		std::fs::read_to_string(root().join(Contract::RouteDispatchGenerated))
 			.expect("generated RouteDispatch.ts"),
+
 		Render::RouteDispatch(&Ingested.Values, &Ingested.Digests),
+
 		"the Wind helper Sky and _ResolveTierForRoute.ts consume equals the typed render; run `Maintain KnowledgeDCE` to regenerate"
 	);
 }

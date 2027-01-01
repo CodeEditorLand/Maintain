@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Snapshot = match Path.is_file() {
 		true => Some(Store::Foundation::Family::Snapshot::Fn(Path)?),
 
@@ -30,8 +31,11 @@ pub(crate) fn Fn(
 
 		println!(
 			"{} title={} rows={} keys={Mode}",
+
 			Name,
+
 			One.Title(),
+
 			match &Snapshot {
 				Some(Snapshot) => Snapshot.Count(&Name)?,
 

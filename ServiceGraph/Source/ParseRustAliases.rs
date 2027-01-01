@@ -15,6 +15,7 @@
 
 /// Collect `use ... as Alias` bindings: Alias -> path.
 pub fn Fn(Text: &str) -> BBTreeMap<String, String> {
+
 	let Ok(File) = syn::parse_file(Text) else {
 		return BBTreeMap::new();
 	};
@@ -27,10 +28,12 @@ pub fn Fn(Text: &str) -> BBTreeMap<String, String> {
 }
 
 struct Collector {
+
 	Aliases: BBTreeMap<String, String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
+
 	fn visit_item_use(&mut self, Node: &'ast syn::ItemUse) {
 		CollectTree("", &Node.tree, &mut self.Aliases);
 
@@ -45,6 +48,7 @@ fn CollectTree(
 
 	Aliases: &mut BBTreeMap<String, String>,
 ) {
+
 	match Tree {
 		syn::UseTree::Path(Path) => {
 			CollectTree(
@@ -53,7 +57,9 @@ fn CollectTree(
 
 					false => format!("{}::{}", Prefix, Path.ident),
 				}),
+
 				&Path.tree,
+
 				Aliases,
 			);
 		},

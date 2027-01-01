@@ -127,6 +127,8 @@ pub const IPC_Command: &str = "Maintain Test --Scenario Element/Maintain/Configu
 /// existing stage-cache manager (`performance/report`, `performance/baseline`).
 pub const Record_Commands: &[&str] = &[
 	"Maintain Performance --Sample build.cold=Target/performance/build-cold.jsonl --Sample build.warm=Target/performance/build-warm.jsonl --Sample build.incremental-change-to-package=Target/performance/build-incremental.jsonl --Sample memory.build-peak=Target/performance/build-cold.jsonl --Sample startup.packaged=Target/performance/startup.json --Sample startup.sky-bridge-install=Target/performance/startup.json --Sample startup.mountain-log=Target/performance/Mountain.dev.log --Sample startup.phase.prelude=Target/performance/mountain-otlp-cold.json --Sample startup.phase.setup=Target/performance/mountain-otlp-cold.json --Sample startup.phase.configuration-initialize=Target/performance/mountain-otlp-cold.json --Sample startup.phase.extensions-scan.cache-hit=Target/performance/mountain-otlp-cold.json --Sample startup.phase.extensions-scan.live=Target/performance/mountain-otlp-live.json --Sample startup.phase.vine-start=Target/performance/mountain-otlp-cold.json --Sample startup.phase.air-start=Target/performance/mountain-otlp-cold.json --Sample startup.phase.cocoon-start=Target/performance/mountain-otlp-cold.json --Sample startup.phase.post-setup=Target/performance/mountain-otlp-cold.json --Sample ipc.round-trip=Target/performance/ipc.json --Sample activation.extension-host=<extension-host.log> --Sample activation.extension-host.burst=<extension-host.log> --Sample size.generated --Sample size.bundle",
+
 	"Maintain Performance --Check",
+
 	"Maintain Performance --AcceptBaseline",
 ];

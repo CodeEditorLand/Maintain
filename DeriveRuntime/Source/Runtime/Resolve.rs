@@ -34,12 +34,14 @@ pub fn Fn(
 
 	Arch:&str,
 ) -> ErrorResultType<Resolution::ProjectResolution> {
+
 	let Requirement = Requirement.trim_start_matches('v').to_string();
 
 	let Major = match Requirement
 		.split('.')
 		.next()
 		.and_then(|Each| Each.parse::<u32>().ok())
+
 	{
 		Some(Each) => Each,
 

@@ -134,22 +134,39 @@ const Extensions:&[&str] = &[".rs", ".ts", ".tsx", ".js", ".mjs", ".cjs"];
 /// code, vendored code, documentation and fixtures.
 const Ignore_Directories:&[&str] = &[
 	"Target",
+
 	"target",
+
 	"node_modules",
+
 	".git",
+
 	"dist",
+
 	"coverage",
+
 	".turbo",
+
 	".astro",
+
 	"Documentation",
+
 	"TestHarness",
+
 	"vendor",
+
 	"Dependency",
+
 	"Generated",
+
 	"generated",
+
 	"fixtures",
+
 	"doc",
+
 	".vitest-cache",
+
 	".ruff_cache",
 ];
 
@@ -158,20 +175,35 @@ const Ignore_Directories:&[&str] = &[
 /// projections are scanned by the second pass.
 const Generated_Ignore_Directories:&[&str] = &[
 	"Target",
+
 	"target",
+
 	"node_modules",
+
 	".git",
+
 	"dist",
+
 	"coverage",
+
 	".turbo",
+
 	".astro",
+
 	"Documentation",
+
 	"TestHarness",
+
 	"vendor",
+
 	"Dependency",
+
 	"fixtures",
+
 	"doc",
+
 	".vitest-cache",
+
 	".ruff_cache",
 ];
 
@@ -186,12 +218,19 @@ const Max_Bytes:u64 = 4 * 1024 * 1024;
 /// `Store::Build::Emit::Command_Registry::Acronym` module; the validator
 /// only scans identifiers and never keeps a second copy of the table.
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 pub use Store::Build::Emit::Command_Registry::Acronym::{
+
 	All_Caps_Improper,
+
 	Find_Improper,
+
 	Internal_Mappings,
+
 	Normalize,
+
 	Registry_Mappings,
+
 	Valid,
 };
 
@@ -201,32 +240,59 @@ pub use Store::Build::Emit::Command_Registry::Acronym::{
 /// `Directories` rather than `Directorys`.
 pub const Abbreviation_Mappings:&[(&str, &str)] = &[
 	("Env", "Environment"),
+
 	("Envs", "Environments"),
+
 	("Config", "Configuration"),
+
 	("Configs", "Configurations"),
+
 	("Arg", "Argument"),
+
 	("Args", "Arguments"),
+
 	("Cmd", "Command"),
+
 	("Cmds", "Commands"),
+
 	("Dir", "Directory"),
+
 	("Dirs", "Directories"),
+
 	("Pkg", "Package"),
+
 	("Pkgs", "Packages"),
+
 	("Repo", "Repository"),
+
 	("Repos", "Repositories"),
+
 	("Src", "Source"),
+
 	("Srcs", "Sources"),
+
 	("Dest", "Destination"),
+
 	("Dests", "Destinations"),
+
 	("Msg", "Message"),
+
 	("Msgs", "Messages"),
+
 	("Req", "Request"),
+
 	("Reqs", "Requests"),
+
 	("Resp", "Response"),
+
 	("Resps", "Responses"),
+
 	("Err", "Error"),
+
 	("Errs", "Errors"),
+
 	("Fn", "Function"),
+
 	("Fns", "Functions"),
 ];
 
@@ -234,32 +300,59 @@ pub const Abbreviation_Mappings:&[(&str, &str)] = &[
 /// agent-noun first-party identifier tokens.
 pub const Action_Mappings:&[(&str, &str)] = &[
 	("Parser", "Parse"),
+
 	("Parsing", "Parse"),
+
 	("Parsed", "Parse"),
+
 	("Validator", "Validate"),
+
 	("Validation", "Validate"),
+
 	("Validated", "Validate"),
+
 	("Renderer", "Render"),
+
 	("Rendering", "Render"),
+
 	("Rendered", "Render"),
+
 	("Resolver", "Resolve"),
+
 	("Resolving", "Resolve"),
+
 	("Resolved", "Resolve"),
+
 	("Builder", "Build"),
+
 	("Building", "Build"),
+
 	("Built", "Build"),
+
 	("Reader", "Read"),
+
 	("Reading", "Read"),
+
 	("Writer", "Write"),
+
 	("Writing", "Write"),
+
 	("Collector", "Collect"),
+
 	("Collecting", "Collect"),
+
 	("Collected", "Collect"),
+
 	("Normalizer", "Normalize"),
+
 	("Normalizing", "Normalize"),
+
 	("Normalized", "Normalize"),
+
 	("Converter", "Convert"),
+
 	("Converting", "Convert"),
+
 	("Converted", "Convert"),
 ];
 
@@ -270,6 +363,7 @@ const Language_Identifiers:&[&str] = &["Err", "Fn", "FnMut", "FnOnce"];
 /// One scanned candidate word: its sample locations, bounded.
 #[derive(Debug, Clone, Default)]
 pub struct Counts {
+
 	/// Number of source files scanned.
 	pub Files_Scanned:usize,
 
@@ -305,6 +399,7 @@ pub struct Counts {
 /// One baseline vocabulary, read from the Schema 2 baseline document.
 #[derive(Debug, Clone, Default)]
 struct Baseline_Sets {
+
 	Words:BBTreeSet<String>,
 
 	Abbreviations:BBTreeSet<String>,
@@ -320,7 +415,9 @@ struct Baseline_Sets {
 
 /// SCREAMING_SNAKE_CASE environment-variable style names are preserved.
 fn Is_Environment_Style(Identifier:&str) -> bool {
+
 	Identifier.contains('_')
+
 		&& Identifier.bytes().all(|Byte| {
 			Byte == b'_' || Byte.is_ascii_digit() || Byte.is_ascii_uppercase()
 		})
@@ -328,11 +425,13 @@ fn Is_Environment_Style(Identifier:&str) -> bool {
 
 /// Whether an identifier is a preserved language or standard-library name.
 fn Is_Preserved_Identifier(Identifier:&str) -> bool {
+
 	Language_Identifiers.iter().any(|Each| *Each == Identifier)
 }
 
 /// Whether a full-word or action token ends at an identifier boundary.
 fn Token_Boundary(Bytes:&[u8], End:usize) -> bool {
+
 	if End == Bytes.len() {
 		return true;
 	}
@@ -342,6 +441,7 @@ fn Token_Boundary(Bytes:&[u8], End:usize) -> bool {
 	Character == b'_'
 		|| Character == b'.'
 		|| Character.is_ascii_digit()
+
 		|| Character.is_ascii_uppercase()
 }
 
@@ -349,6 +449,7 @@ fn Token_Boundary(Bytes:&[u8], End:usize) -> bool {
 pub fn Find_Abbreviation(
 	Identifier:&str,
 ) -> Option<(&'static str, &'static str)> {
+
 	if Is_Preserved_Identifier(Identifier) {
 		return None;
 	}
@@ -362,7 +463,9 @@ pub fn Find_Abbreviation(
 
 		while Index + Old_Bytes.len() <= Bytes.len() {
 			if Bytes[Index..].starts_with(Old_Bytes)
+
 				&& Token_Boundary(Bytes, Index + Old_Bytes.len())
+
 			{
 				return Some((*Old, *New));
 			}
@@ -377,6 +480,7 @@ pub fn Find_Abbreviation(
 /// The first action-noun, gerund or past-participle token in `Identifier`
 /// with its present-tense replacement.
 pub fn Find_Action(Identifier:&str) -> Option<(&'static str, &'static str)> {
+
 	if Is_Preserved_Identifier(Identifier) {
 		return None;
 	}
@@ -390,7 +494,9 @@ pub fn Find_Action(Identifier:&str) -> Option<(&'static str, &'static str)> {
 
 		while Index + Old_Bytes.len() <= Bytes.len() {
 			if Bytes[Index..].starts_with(Old_Bytes)
+
 				&& Token_Boundary(Bytes, Index + Old_Bytes.len())
+
 			{
 				return Some((*Old, *New));
 			}
@@ -404,6 +510,7 @@ pub fn Find_Action(Identifier:&str) -> Option<(&'static str, &'static str)> {
 
 /// Replace every boundary-valid occurrence of `Old` with `New`.
 fn Replace_Token(Name:&str, Old:&str, New:&str) -> String {
+
 	if !Name.contains(Old) {
 		return Name.to_string();
 	}
@@ -430,6 +537,7 @@ fn Replace_Token(Name:&str, Old:&str, New:&str) -> String {
 		}
 
 		let Some((Character, Width)) = Hosted::Text::Next_Char::Fn(Name, Index)
+
 		else {
 			break;
 		};
@@ -444,6 +552,7 @@ fn Replace_Token(Name:&str, Old:&str, New:&str) -> String {
 
 /// Normalize every abbreviated token in `Identifier` until stable.
 pub fn Normalize_Abbreviation(Identifier:&str) -> String {
+
 	if Is_Preserved_Identifier(Identifier) {
 		return Identifier.to_string();
 	}
@@ -469,6 +578,7 @@ pub fn Normalize_Abbreviation(Identifier:&str) -> String {
 
 /// Normalize every action token in `Identifier` until stable.
 pub fn Normalize_Action(Identifier:&str) -> String {
+
 	if Is_Preserved_Identifier(Identifier) {
 		return Identifier.to_string();
 	}
@@ -493,6 +603,7 @@ pub fn Normalize_Action(Identifier:&str) -> String {
 }
 
 fn Record(Map:&mut BBTreeMap<String, Vec<String>>, Word:&str, Location:&str) {
+
 	let Samples = Map.entry(Word.to_string()).or_default();
 
 	if Samples.len() < 8 {
@@ -509,6 +620,7 @@ pub(crate) fn Visit_Identifiers(
 
 	On:&mut dyn FnMut(&str, usize),
 ) {
+
 	Walk_Source(Text, Script, On, &mut |_| {});
 }
 
@@ -523,6 +635,7 @@ fn Walk_Source(
 
 	On_Triple_Colon:&mut dyn FnMut(usize),
 ) {
+
 	let Bytes = Text.as_bytes();
 
 	let Len = Bytes.len();
@@ -735,6 +848,7 @@ fn Walk_Source(
 			while Index < Len
 				&& (Bytes[Index].is_ascii_alphanumeric()
 					|| Bytes[Index] == b'_')
+
 			{
 				Index += 1;
 			}
@@ -780,13 +894,16 @@ fn Scan_Text_With(
 
 	Counts:&mut Counts,
 ) {
+
 	let Rust = Relative.ends_with(".rs");
 
 	let mut Triple_Colons:Vec<usize> = Vec::new();
 
 	Walk_Source(
 		Text,
+
 		!Rust,
+
 		&mut |Identifier, Line| {
 			let Improper = Find_Improper(Identifier).is_some();
 
@@ -814,7 +931,9 @@ fn Scan_Text_With(
 				if Generated {
 					Record(
 						&mut Counts.Generated_Abbreviations,
+
 						Identifier,
+
 						&Location,
 					);
 				} else {
@@ -826,7 +945,9 @@ fn Scan_Text_With(
 				if Generated {
 					Record(
 						&mut Counts.Generated_Action_Names,
+
 						Identifier,
+
 						&Location,
 					);
 				} else {
@@ -834,6 +955,7 @@ fn Scan_Text_With(
 				}
 			}
 		},
+
 		&mut |Line| Triple_Colons.push(Line),
 	);
 
@@ -850,11 +972,13 @@ fn Scan_Text_With(
 
 /// Scan one source file's identifiers and record non-canonical words.
 pub fn Scan_Text(Relative:&str, Text:&str, Counts:&mut Counts) {
+
 	Scan_Text_With(Relative, Text, false, Counts);
 }
 
 /// Scan every path component (directories and the file stem).
 fn Scan_Path(Relative:&str, Generated:bool, Counts:&mut Counts) {
+
 	let Components:Vec<&str> = Relative.split('/').collect();
 
 	for (Position, Component) in Components.iter().enumerate() {
@@ -901,6 +1025,7 @@ fn Scan_Path(Relative:&str, Generated:bool, Counts:&mut Counts) {
 
 /// Scan every first-party source and generator output under `Root`.
 pub fn Scan(Root:&Path) -> Counts {
+
 	let mut Counts = Counts::default();
 
 	let Source_Options = Walk_Options {
@@ -928,6 +1053,7 @@ pub fn Scan(Root:&Path) -> Counts {
 			if Ignored_Prefixes
 				.iter()
 				.any(|Prefix| Relative.starts_with(*Prefix))
+
 			{
 				continue;
 			}
@@ -984,6 +1110,7 @@ pub fn Scan(Root:&Path) -> Counts {
 			if Ignored_Prefixes
 				.iter()
 				.any(|Prefix| Relative.starts_with(*Prefix))
+
 			{
 				continue;
 			}
@@ -991,6 +1118,7 @@ pub fn Scan(Root:&Path) -> Counts {
 			if !Relative
 				.split('/')
 				.any(|Segment| Segment == "Generated" || Segment == "generated")
+
 			{
 				continue;
 			}
@@ -1023,6 +1151,7 @@ pub fn Scan(Root:&Path) -> Counts {
 
 /// Scan one source file's path and text into its own counts.
 fn Scan_Source_File(Relative:&str, File:&Path) -> Counts {
+
 	let mut Local = Counts::default();
 
 	Scan_Path(Relative, false, &mut Local);
@@ -1036,6 +1165,7 @@ fn Scan_Source_File(Relative:&str, File:&Path) -> Counts {
 
 /// Scan one generated file's path and text into its own counts.
 fn Scan_Generated_File(Relative:&str, File:&Path) -> Counts {
+
 	let mut Local = Counts::default();
 
 	Scan_Path(Relative, true, &mut Local);
@@ -1050,6 +1180,7 @@ fn Scan_Generated_File(Relative:&str, File:&Path) -> Counts {
 /// Merge one file's counts into the aggregate in walk order, preserving the
 /// eight-sample caps and corrupted-path rows.
 fn Merge_Counts(Target:&mut Counts, Local:Counts) {
+
 	Target.Occurrences += Local.Occurrences;
 
 	for (Word, Samples) in Local.Words {
@@ -1104,6 +1235,7 @@ fn Read_Word_Set(
 
 	Report:&mut Report::Report,
 ) -> Option<BBTreeSet<String>> {
+
 	match Value.get(Key) {
 		Some(Rows) => {
 			match Rows.as_array() {
@@ -1118,6 +1250,7 @@ fn Read_Word_Set(
 				None => {
 					Report.Error(
 						"parse ratchet baseline",
+
 						&format!("{Baseline_Relative} has a non-array `{Key}`"),
 					);
 
@@ -1129,6 +1262,7 @@ fn Read_Word_Set(
 		None if Required => {
 			Report.Error(
 				"parse ratchet baseline",
+
 				&format!("{Baseline_Relative} has no `{Key}` array"),
 			);
 
@@ -1146,6 +1280,7 @@ fn Read_Baseline(
 
 	Report:&mut Report::Report,
 ) -> Option<Baseline_Sets> {
+
 	let Value = match Read_JSON(Path) {
 		Ok(Value) => Value,
 
@@ -1165,22 +1300,31 @@ fn Read_Baseline(
 
 		Generated_Words:Read_Word_Set(
 			&Value,
+
 			"Generated_Words",
+
 			false,
+
 			Report,
 		)?,
 
 		Generated_Abbreviations:Read_Word_Set(
 			&Value,
+
 			"Generated_Abbreviations",
+
 			false,
+
 			Report,
 		)?,
 
 		Generated_Action_Names:Read_Word_Set(
 			&Value,
+
 			"Generated_Action_Names",
+
 			false,
+
 			Report,
 		)?,
 	})
@@ -1192,6 +1336,7 @@ fn Intersect(
 
 	Found:&BBTreeMap<String, Vec<String>>,
 ) -> BBTreeSet<String> {
+
 	Allowed
 		.iter()
 		.filter(|Word| Found.contains_key(Word.as_str()))
@@ -1204,6 +1349,7 @@ fn Stale_Count(
 
 	Found:&BBTreeMap<String, Vec<String>>,
 ) -> usize {
+
 	Allowed.iter().filter(|Word| !Found.contains_key(Word.as_str())).count()
 }
 
@@ -1212,6 +1358,7 @@ fn Legacy_Count(
 
 	Found:&BBTreeMap<String, Vec<String>>,
 ) -> usize {
+
 	Allowed.iter().filter(|Word| Found.contains_key(Word.as_str())).count()
 }
 
@@ -1226,6 +1373,7 @@ fn Report_New<F:Fn(&str) -> String>(
 
 	Suggest:F,
 ) -> usize {
+
 	let mut New_Count = 0usize;
 
 	for (Word, Samples) in Found {
@@ -1237,9 +1385,12 @@ fn Report_New<F:Fn(&str) -> String>(
 
 		Report.Warn(
 			&format!("{Label}: {Word}"),
+
 			&format!(
 				"use `{}`; samples: {}",
+
 				Suggest(Word.as_str()),
+
 				Sample(Samples, 6)
 			),
 		);
@@ -1250,6 +1401,7 @@ fn Report_New<F:Fn(&str) -> String>(
 
 /// Run the acronym, full-word and action naming ratchet; returns a report.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("acronym-naming");
@@ -1320,11 +1472,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		let Generated_Abbreviations = Intersect(
 			&Existing.Generated_Abbreviations,
+
 			&Counts.Generated_Abbreviations,
 		);
 
 		let Generated_Action_Names = Intersect(
 			&Existing.Generated_Action_Names,
+
 			&Counts.Generated_Action_Names,
 		);
 
@@ -1387,65 +1541,103 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let New_Total = Report_New(
 		&mut Report,
+
 		"new acronym debt",
+
 		&Counts.Words,
+
 		&Allowed.Words,
+
 		Normalize,
 	) + Report_New(
 		&mut Report,
+
 		"new abbreviated name",
+
 		&Counts.Abbreviations,
+
 		&Allowed.Abbreviations,
+
 		Normalize_Abbreviation,
 	) + Report_New(
 		&mut Report,
+
 		"new action name",
+
 		&Counts.Action_Names,
+
 		&Allowed.Action_Names,
+
 		Normalize_Action,
 	) + Report_New(
 		&mut Report,
+
 		"new generated acronym debt",
+
 		&Counts.Generated_Words,
+
 		&Allowed.Generated_Words,
+
 		Normalize,
 	) + Report_New(
 		&mut Report,
+
 		"new generated abbreviated name",
+
 		&Counts.Generated_Abbreviations,
+
 		&Allowed.Generated_Abbreviations,
+
 		Normalize_Abbreviation,
 	) + Report_New(
 		&mut Report,
+
 		"new generated action name",
+
 		&Counts.Generated_Action_Names,
+
 		&Allowed.Generated_Action_Names,
+
 		Normalize_Action,
 	);
 
 	let Legacy_Total = Legacy_Count(&Allowed.Words, &Counts.Words)
+
 		+ Legacy_Count(&Allowed.Abbreviations, &Counts.Abbreviations)
+
 		+ Legacy_Count(&Allowed.Action_Names, &Counts.Action_Names)
+
 		+ Legacy_Count(&Allowed.Generated_Words, &Counts.Generated_Words)
+
 		+ Legacy_Count(
 			&Allowed.Generated_Abbreviations,
+
 			&Counts.Generated_Abbreviations,
 		)
+
 		+ Legacy_Count(
 			&Allowed.Generated_Action_Names,
+
 			&Counts.Generated_Action_Names,
 		);
 
 	let Stale_Total = Stale_Count(&Allowed.Words, &Counts.Words)
+
 		+ Stale_Count(&Allowed.Abbreviations, &Counts.Abbreviations)
+
 		+ Stale_Count(&Allowed.Action_Names, &Counts.Action_Names)
+
 		+ Stale_Count(&Allowed.Generated_Words, &Counts.Generated_Words)
+
 		+ Stale_Count(
 			&Allowed.Generated_Abbreviations,
+
 			&Counts.Generated_Abbreviations,
 		)
+
 		+ Stale_Count(
 			&Allowed.Generated_Action_Names,
+
 			&Counts.Generated_Action_Names,
 		);
 

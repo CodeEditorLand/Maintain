@@ -77,24 +77,38 @@ mod Constants {
 
 	pub const Family_Order:[&str; 14] = [
 		"Diagnostics",
+
 		"SCM",
+
 		"LanguageFeatures",
+
 		"Commands",
+
 		"Dialogs",
+
 		"Messages",
+
 		"Decorations",
+
 		"EditorAndOutput",
+
 		"EditorOperations",
+
 		"Debug",
+
 		"Testing",
+
 		"Task",
+
 		"Terminal",
+
 		"WebView",
 	];
 }
 
 #[derive(Clone)]
 struct Parameter_Row {
+
 	Name:String,
 
 	Type:String,
@@ -106,6 +120,7 @@ struct Parameter_Row {
 
 #[derive(Clone)]
 struct Method_Row {
+
 	Shape:String,
 
 	Method:String,
@@ -135,6 +150,7 @@ struct Method_Row {
 
 #[derive(Clone, Debug, Default)]
 struct Protocol_Row {
+
 	Owner:Option<String>,
 
 	Wire:Option<String>,
@@ -153,11 +169,13 @@ struct Protocol_Row {
 }
 
 impl Method_Row {
+
 	fn Registration(&self) -> bool {
 		let Bare = self.Method.trim_start_matches('$').to_lowercase();
 
 		self.Register
 			|| Bare.starts_with("register")
+
 			|| Bare.starts_with("unregister")
 	}
 }
@@ -169,6 +187,7 @@ impl Method_Row {
 /// Returns `Enum::Manifest` when facts, protocol rows or policy cannot be
 /// read, parsed or derived, or when the rendered module or write is refused.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -205,7 +224,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Material =
 		::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
 			&Hosted::Digest::Bytes::Fn(Facts_Text.as_bytes()),
+
 			&Hosted::Digest::Bytes::Fn(PolicyText.as_bytes()),
+
 			&Protocol_Debug,
 		]);
 
@@ -213,6 +234,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let mut Relatives:Vec<String> = vec![
 		String::from("SkyBridgeAdapters/Shared.ts"),
+
 		String::from("SkyBridgeAdapters/MethodRows.ts"),
 	];
 
@@ -228,9 +250,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 			.map(|Relative| {
 				::Generator::Codegen::Engine::Emit::Skip::Begin(
 					LandRoot,
+
 					&Directory.join(Relative),
+
 					Constants::Producer,
+
 					"Codegen::Generator::SkyBridgeAdapters::Render/1",
+
 					&Material,
 				)
 			})
@@ -242,6 +268,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		.filter_map(|(Relative, Decision)| {
 			matches!(
 				Decision,
+
 				::Generator::Codegen::Engine::Emit::Skip::Decision::Miss(_)
 			)
 			.then(|| Relative.clone())
@@ -278,9 +305,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				let Emitted =
 					::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 						&Directory.join(Relative),
+
 						Text.clone().into_bytes(),
+
 						Constants::Producer,
+
 						DryRun,
+
 						None,
 					)?;
 
@@ -295,14 +326,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 }
 
 fn Str(Value:&Value, Key:&str) -> String {
+
 	Value.get(Key).and_then(Value::as_str).unwrap_or_default().to_string()
 }
 
 fn Quote(Value:&str) -> String {
+
 	serde_json::to_string(Value).unwrap_or_else(|_| "\"\"".to_string())
 }
 
 fn Bool(Value:&Value, Key:&str) -> bool {
+
 	Value.get(Key).and_then(Value::as_bool).unwrap_or(false)
 }
 
@@ -312,8 +346,10 @@ fn Bool(Value:&Value, Key:&str) -> bool {
 fn Read_Protocol_Rows(
 	Store_Path:&Path,
 ) -> Result<BBTreeMap<String, Protocol_Row>, String> {
+
 	let Derived = Store::Derived::Read::Fn(
 		Store_Path,
+
 		Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 	)
 	.map_err(|Why| {
@@ -358,6 +394,7 @@ fn Read_Protocol_Rows(
 
 		Rows.insert(
 			Each.Key.clone(),
+
 			Protocol_Row {
 				Owner:Row_Text(Each, "Owner"),
 				Wire:Row_Text(Each, "Wire"),
@@ -374,6 +411,7 @@ fn Read_Protocol_Rows(
 }
 
 fn Row_Text(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Option<String> {
+
 	Row.Values.iter().find(|Each| Each.Name == Name).and_then(|Each| {
 		match &Each.Value {
 			Store::Derived::Value::DerivedValueEnum::Text(Value) => Some(Value.clone()),
@@ -384,6 +422,7 @@ fn Row_Text(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Option<Strin
 }
 
 fn Row_Flag(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Option<bool> {
+
 	Row.Values.iter().find(|Each| Each.Name == Name).and_then(|Each| {
 		match &Each.Value {
 			Store::Derived::Value::DerivedValueEnum::Flag(Value) => Some(*Value),
@@ -394,13 +433,16 @@ fn Row_Flag(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Option<bool>
 }
 
 fn Provider_Minted(Row:&Protocol_Row) -> bool {
+
 	Row.Provider_Minted_By.as_deref() == Some("Stock")
+
 		&& Row.Origin.as_deref() == Some("ExtHost")
 }
 
 fn Parameters(
 	Fact:&Store::Upstream::VSCodeProtocolMethod::Type,
 ) -> Vec<Parameter_Row> {
+
 	Fact.Params
 		.iter()
 		.map(|Parameter| {
@@ -426,6 +468,7 @@ fn Methods_For_Shape(
 
 	Errors:&mut Vec<String>,
 ) -> Vec<Method_Row> {
+
 	if !Facts.Shapes.iter().any(|Each| Each.Name == Shape) {
 		Errors.push(format!(
 			"policy shape {Shape} is not declared in Rest protocol facts"
@@ -449,19 +492,30 @@ fn Methods_For_Shape(
 
 		let (
 			Some(Owner),
+
 			Some(Wire),
+
 			Some(RawRelay),
+
 			Some(MountainForward),
+
 			Some(Guard),
+
 			Some(Origin),
 		) = (
 			Protocol_Row.Owner.clone(),
+
 			Protocol_Row.Wire.clone(),
+
 			Protocol_Row.RawRelay,
+
 			Protocol_Row.MountainForward,
+
 			Protocol_Row.Guard.clone(),
+
 			Protocol_Row.Origin.clone(),
 		)
+
 		else {
 			Errors.push(format!(
 				"MainThreadProtocol row {Key} lacks explicit RawRelay/MountainForward/Guard/Origin; run Maintain Codegen MainThreadProtocol first"
@@ -511,6 +565,7 @@ fn Methods_For_Shape(
 }
 
 fn Uniform_Owner(Rows:&[Method_Row]) -> Option<String> {
+
 	let First = Rows.first()?.Owner.clone();
 
 	Rows.iter().all(|Row| Row.Owner == First).then_some(First)
@@ -524,6 +579,7 @@ fn Intern(
 
 	Text:&str,
 ) -> usize {
+
 	if let Some(At) = Index.get(Text) {
 		return *At;
 	}
@@ -538,8 +594,10 @@ fn Intern(
 }
 
 fn Render_Channel(Row:&Value, Indent:&str) -> String {
+
 	let mut Fields = vec![
 		format!("{Indent}\tKey: {}", Quote(&Str(Row, "Key"))),
+
 		format!("{Indent}\tChannel: {}", Quote(&Str(Row, "Channel"))),
 	];
 
@@ -557,6 +615,7 @@ fn Render_Channel(Row:&Value, Indent:&str) -> String {
 }
 
 fn Access(Path:&Value) -> Option<String> {
+
 	let Steps = Path.as_array()?;
 
 	if Steps.is_empty() {
@@ -569,9 +628,11 @@ fn Access(Path:&Value) -> Option<String> {
 		let Name = Step.as_str()?;
 
 		if Name.is_empty()
+
 			|| !Name
 				.chars()
 				.all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
+
 		{
 			return None;
 		}
@@ -583,6 +644,7 @@ fn Access(Path:&Value) -> Option<String> {
 }
 
 fn Predicate(Type_Kind:&str, Expression:&str) -> String {
+
 	match Type_Kind {
 		"string" => format!("typeof {Expression} === \"string\""),
 
@@ -613,6 +675,7 @@ fn Predicate(Type_Kind:&str, Expression:&str) -> String {
 }
 
 fn Annotation(Type_Kind:&str) -> &'static str {
+
 	match Type_Kind {
 		"string" => "string | undefined",
 
@@ -637,6 +700,7 @@ fn Render_Decoder(
 
 	Errors:&mut Vec<String>,
 ) -> String {
+
 	let Name = Str(Payload, "Name");
 
 	let Decoder = Str(Payload, "Decoder");
@@ -666,6 +730,7 @@ fn Render_Decoder(
 
 		if !matches!(
 			Type_Kind.as_str(),
+
 			"string"
 				| "number"
 				| "boolean"
@@ -703,17 +768,20 @@ fn Render_Decoder(
 
 			Expression = format!(
 				"{} ? {Read} : {Expression}",
+
 				Predicate(&Type_Kind, &Read)
 			);
 		}
 
 		Interface_Lines.push(format!(
 			"\treadonly {Field_Name}: {};",
+
 			Annotation(&Type_Kind)
 		));
 
 		Body_Lines.push(format!(
 			"\tconst {Field_Name}: {} = {Expression};",
+
 			Annotation(&Type_Kind)
 		));
 
@@ -729,7 +797,9 @@ export const {Function} = (Payload: unknown): {Interface} => {{\n\
 }};\n\n\
 export const {Decoder} = {Function};",
 		Interface_Lines.join("\n"),
+
 		Body_Lines.join("\n"),
+
 		Return_Fields.join(", "),
 	)
 }
@@ -743,6 +813,7 @@ fn Render_Family(
 
 	Errors:&mut Vec<String>,
 ) -> String {
+
 	let Shape = Str(Family_Policy, "Shape");
 
 	let Shapes:Vec<String> = Family_Policy
@@ -765,6 +836,7 @@ fn Render_Family(
 		Rows.iter().all(|Row| Row.RawRelay && !Row.MountainForward);
 
 	let Native_Yield_To_Stock = !Rows.is_empty()
+
 		&& Rows.iter().all(|Row| {
 			matches!(
 				&Row.Guard,
@@ -799,7 +871,9 @@ fn Render_Family(
 	let Guard_Json = match &Uniform_Guard {
 		Some((Condition, YieldTo)) => format!(
 			"{{ \"Condition\": {}, \"YieldTo\": {} }}",
+
 			Quote(Condition),
+
 			Quote(YieldTo),
 		),
 
@@ -840,13 +914,16 @@ fn Render_Family(
 
 	let _ = write!(
 		Out,
+
 		"export const Sky{Family}Channels: readonly SkyBridgeChannelRow[] = [\n{}\n];\n\n",
+
 		Channel_Lines.join(",\n"),
 	);
 
 	// --- owner/origin guard ----------------------------------------------
 	let _ = write!(
 		Out,
+
 		"export const Sky{Family}NativeYieldToStock: boolean = {Native_Yield_To_Stock};\n\n\
 export const Sky{Family}ShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {{\n\
 \tif (NativeExtensionHostOwns && Sky{Family}NativeYieldToStock) {{\n\
@@ -859,16 +936,22 @@ export const Sky{Family}ShouldProject = (Owner: string, NativeExtensionHostOwns:
 
 	let _ = write!(
 		Out,
+
 		"export const Sky{Family}StockOwnsExtHost: boolean = {Stock_Owns};\n\n\
 export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}StockOwnsExtHost && IsNativeExtensionHostRPC();\n\n"
 	);
 
 	let _ = write!(
 		Out,
+
 		"export const Sky{Family}EffectPolicy: SkyBridgeEffectPolicyRow = {{\n\tFamily: {},\n\tGuard: {},\n\tOrigin: {},\n\tYieldToStock: {},\n\tLegacyCompatibleOrigin: \"MountainNative\",\n\tLegacyYieldsToStock: false\n}};\n\n",
+
 		Quote(Family),
+
 		Guard_Json,
+
 		Quote(&Origin_Label),
+
 		Native_Yield_To_Stock,
 	);
 
@@ -898,6 +981,7 @@ export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}Stoc
 			let Upstream = Str(Provider, "UpstreamRegister");
 
 			let Some(Row) = Rows.iter().find(|Row| Row.Method == Upstream)
+
 			else {
 				Errors.push(format!(
 					"Providers.{Registry_Key}: upstream register method {Upstream} is not in MainThreadLanguageFeaturesShape facts"
@@ -930,7 +1014,9 @@ export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}Stoc
 			let Guard = match &Row.Guard {
 				Some((Condition, YieldTo)) => format!(
 					"[{}, {}]",
+
 					Intern(&mut Pool, &mut Pool_Index, Condition),
+
 					Intern(&mut Pool, &mut Pool_Index, YieldTo),
 				),
 
@@ -945,9 +1031,13 @@ export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}Stoc
 				.map(|Parameter| {
 					format!(
 						"[{}, {}, {}, {}]",
+
 						Intern(&mut Pool, &mut Pool_Index, &Parameter.Name),
+
 						Intern(&mut Pool, &mut Pool_Index, &Parameter.Type),
+
 						u8::from(Parameter.Optional),
+
 						u8::from(Parameter.Rest),
 					)
 				})
@@ -955,15 +1045,25 @@ export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}Stoc
 
 			Row_Values.push(format!(
 				"\t[{}, {}, {}, {}, {}, {}, {}, {}, {}, [{}]],",
+
 				Registry_Key_Index,
+
 				Provide_Index,
+
 				Upstream_Index,
+
 				Wire_Index,
+
 				Owner_Index,
+
 				u8::from(Row.RawRelay),
+
 				u8::from(Row.MountainForward),
+
 				Guard,
+
 				Origin_Index,
+
 				Parameters.join(", "),
 			));
 		}
@@ -973,6 +1073,7 @@ export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}Stoc
 
 		let _ = write!(
 			Out,
+
 			"export type SkyLanguageFeatureRegistryKey = {};\n\n\
 export interface SkyLanguageFeatureProviderRow {{\n\
 \treadonly RegistryKey: SkyLanguageFeatureRegistryKey;\n\
@@ -1021,7 +1122,9 @@ const DecodeSkyLanguageFeatureProviderRow = (Values: SkyLanguageFeatureProviderR
 }};\n\n\
 export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProviderRow[] = SkyLanguageFeatureProviderRowValues.map(DecodeSkyLanguageFeatureProviderRow);\n\n",
 			Keys.join(" | "),
+
 			Pool_Lines.join("\n"),
+
 			Row_Values.join("\n"),
 		);
 	}
@@ -1035,6 +1138,7 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 
 	Properties.push(format!(
 		"\tShapes: [{}]",
+
 		Shapes.iter().map(|Each| Quote(Each)).collect::<Vec<_>>().join(", ")
 	));
 
@@ -1059,9 +1163,11 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		let Key = Str(Row, "Key");
 
 		if Key.is_empty()
+
 			|| !Key
 				.chars()
 				.all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
+
 		{
 			Errors
 				.push(format!("Channels.{Family}: invalid channel Key {Key}"));
@@ -1111,7 +1217,9 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 
 	let _ = write!(
 		Out,
+
 		"export const Sky{Family}Adapter = {{\n{}\n}} as const;\n\n",
+
 		Properties.join(",\n"),
 	);
 
@@ -1127,11 +1235,15 @@ fn Render(
 
 	Wanted:&BBTreeSet<String>,
 ) -> Result<Vec<(String, String)>, String> {
+
 	if Policy.get("Schema").and_then(Value::as_str)
+
 		!= Some(Constants::Policy_Schema)
+
 	{
 		return Err(format!(
 			"policy: expected Schema {}",
+
 			Constants::Policy_Schema
 		));
 	}
@@ -1188,8 +1300,11 @@ fn Render(
 		for Shape in &Shapes_For_Family {
 			Rows.extend(Methods_For_Shape(
 				Shape,
+
 				Facts,
+
 				ProtocolRows,
+
 				&mut Errors,
 			));
 
@@ -1220,7 +1335,9 @@ fn Render(
 
 	let Module_Header = format!(
 		"// Run: {}\n// Check: {} --Check\n//\n// Split from the Sky bridge adapter projection; do not edit by hand.\n\n",
+
 		Constants::Producer,
+
 		Constants::Producer,
 	);
 
@@ -1287,11 +1404,13 @@ export interface SkyBridgeAdaptersProvenanceRecord {\n\
 
 	let _ = write!(
 		Shared,
+
 		"export const SkyBridgeProviderMintedOwnerPrefix: string | null = {Provider_Minted_Prefix};\n\n"
 	);
 
 	let _ = write!(
 		Shared,
+
 		"export const SkyBridgeAdaptersProvenance: SkyBridgeAdaptersProvenanceRecord = {{\n\
 \t\"Schema\": {},\n\
 \t\"Producer\": {},\n\
@@ -1302,11 +1421,17 @@ export interface SkyBridgeAdaptersProvenanceRecord {\n\
 \t\"RegistrationCount\": {}\n\
 }};\n\n",
 		Quote(Constants::Schema),
+
 		Quote(Constants::Producer),
+
 		Quote(Constants::Facts),
+
 		Quote(Constants::Protocol),
+
 		Quote(Constants::Policy),
+
 		Methods.len(),
+
 		Methods.iter().filter(|Row| Row.Registration()).count(),
 	);
 
@@ -1408,7 +1533,9 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 			Some((Condition, YieldTo)) => {
 				format!(
 					"[{}, {}]",
+
 					Intern(&mut Pool, &mut Pool_Index, Condition),
+
 					Intern(&mut Pool, &mut Pool_Index, YieldTo),
 				)
 			},
@@ -1424,9 +1551,13 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 			.map(|Parameter| {
 				format!(
 					"[{}, {}, {}, {}]",
+
 					Intern(&mut Pool, &mut Pool_Index, &Parameter.Name),
+
 					Intern(&mut Pool, &mut Pool_Index, &Parameter.Type),
+
 					u8::from(Parameter.Optional),
+
 					u8::from(Parameter.Rest),
 				)
 			})
@@ -1436,17 +1567,29 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 
 		Row_Values.push(format!(
 			"\t[{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, [{}], {}],",
+
 			Shape,
+
 			Method,
+
 			Wire,
+
 			Owner,
+
 			u8::from(Row.RawRelay),
+
 			u8::from(Row.MountainForward),
+
 			Guard,
+
 			Origin,
+
 			u8::from(Row.Register),
+
 			u8::from(Row.Event),
+
 			Parameters.join(", "),
+
 			Return_Type,
 		));
 	}
@@ -1464,7 +1607,9 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 
 	let _ = write!(
 		Rows_Module,
+
 		"const SkyBridgeMethodStrings: readonly string[] = [\n{}\n];\n\n",
+
 		Pool_Lines.join("\n"),
 	);
 
@@ -1487,7 +1632,9 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 
 	let _ = write!(
 		Rows_Module,
+
 		"const SkyBridgeMethodRowValues: readonly SkyBridgeMethodRowValues[] = [\n{}\n];\n\n",
+
 		Row_Values.join("\n"),
 	);
 
@@ -1541,7 +1688,9 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 		})
 		.filter_map(|Family| {
 			let Family_Policy = Families.get(*Family)?;
+
 			let Rows = Per_Family.get(*Family)?;
+
 			Some((*Family, Family_Policy, Rows))
 		})
 		.collect();
@@ -1549,6 +1698,7 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 	let Rendered:Vec<(String, String, Vec<String>)> =
 		::Runtime::Pool::Ordered::Each::Fn(
 			&Tasks,
+
 			|(Family, Family_Policy, Rows)| -> Result<(String, String, Vec<String>), String> {
 				let Family:&str = *Family;
 
@@ -1590,14 +1740,19 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 
 				let _ = write!(
 					Family_Module,
+
 					"import {{ {} }} from \"./Shared.js\";\n\n",
+
 					Shared_Imports.join(", "),
 				);
 
 				Family_Module.push_str(&Render_Family(
 					Family,
+
 					Family_Policy,
+
 					Rows,
+
 					&mut Local_Errors,
 				));
 
@@ -1684,10 +1839,15 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 
 			Rows_Text.push(format!(
 				"\t{{\n\t\tName: {},\n\t\tOrder: {},\n\t\tPhase: {},\n\t\tFamilies: [{}],\n\t\tChannels: [{}]\n\t}}",
+
 				Quote(&Name),
+
 				Order,
+
 				Quote(&Phase),
+
 				Fam_Text,
+
 				Chan_Text
 			));
 		}
@@ -1698,7 +1858,9 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 
 		let _ = write!(
 			Installers_Out,
+
 			"export const SkyBridgeInstallers: readonly SkyBridgeInstallerRow[] = [\n{}\n];\n",
+
 			Rows_Text.join(",\n")
 		);
 
@@ -1715,6 +1877,7 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 
 	let _ = write!(
 		Barrel,
+
 		"// Run: {}\n\
 // Check: {} --Check\n\
 //\n\
@@ -1736,13 +1899,21 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 // Consumers that only need one family import that family module directly; this\n\
 // barrel re-exports every module for existing consumers.\n\n",
 		Constants::Producer,
+
 		Constants::Producer,
+
 		Constants::Facts,
+
 		Constants::Protocol,
+
 		Constants::Policy,
+
 		Constants::Schema,
+
 		Family_Shapes.join(", "),
+
 		Methods.len(),
+
 		Methods.iter().filter(|Row| Row.Registration()).count(),
 	);
 
@@ -1755,6 +1926,7 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 	for Family in Constants::Family_Order {
 		let _ = write!(
 			Barrel,
+
 			"export * from \"./SkyBridgeAdapters/{Family}.js\";\n\n"
 		);
 	}
@@ -1768,5 +1940,7 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 use std::{fmt::Write as _, path::Path};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Map, Value};
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

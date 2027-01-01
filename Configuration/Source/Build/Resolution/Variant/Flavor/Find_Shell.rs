@@ -2,6 +2,7 @@
 
 /// Find a shell name case-insensitively.
 pub(crate) fn Fn(Name:&str) -> Option<&'static str> {
+
 	Shells()
 		.iter()
 		.map(String::as_str)
@@ -16,4 +17,5 @@ use crate::Build::Resolution::Variant::{
 		Shells::Fn as Shells,
 	},
 };
+
 use self::Fn as Find_Shell;

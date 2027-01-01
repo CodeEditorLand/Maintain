@@ -2,6 +2,7 @@
 
 /// A repository with a committer identity and no upstream.
 pub(crate) fn Fn(At:&Path) -> git2::Repository {
+
 	let Handle = git2::Repository::init(At).expect("init");
 
 	{

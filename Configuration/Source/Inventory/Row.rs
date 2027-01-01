@@ -18,6 +18,7 @@
 /// One manifest as the inventory reports it.
 #[derive(Debug, Clone)]
 pub struct InventoryRowRow {
+
 	/// Which ecosystem owns the manifest.
 	pub Kind:Kind::ManifestKindEnum,
 

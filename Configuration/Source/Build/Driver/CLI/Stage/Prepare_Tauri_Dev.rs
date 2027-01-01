@@ -20,6 +20,7 @@ pub(crate) fn Fn(
 
 	Environment:&BBTreeMap<String, String>,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<Vec<String>> {
+
 	::MountainComposition::Tauri::Clear_Resource_Destination::Report(
 		LandRoot, true,
 	)
@@ -27,7 +28,9 @@ pub(crate) fn Fn(
 
 	crate::Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn(
 		LandRoot,
+
 		Environment,
+
 		true,
 	)?;
 
@@ -36,6 +39,7 @@ pub(crate) fn Fn(
 
 	let Override = crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn(
 		Environment,
+
 		Icons.as_ref(),
 	)
 	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;

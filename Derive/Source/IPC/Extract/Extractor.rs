@@ -11,6 +11,7 @@
 
 /// The selection pass.
 pub struct ExtractExtractorRowType<'a> {
+
 	/// The exact source text, for annotation slices.
 	pub Text:&'a str,
 

@@ -35,6 +35,7 @@
 
 /// One authored npm workspace package.
 pub struct Package_Spec {
+
 	/// Stable topology key.
 	pub Key: &'static str,
 
@@ -57,6 +58,7 @@ pub struct Package_Spec {
 /// Every npm workspace package in topology order.
 pub const Packages: &[Package_Spec] = &[
 	Package_Spec {
+
 		Key: "Root",
 
 		Name: "@codeeditorland/land",
@@ -69,7 +71,9 @@ pub const Packages: &[Package_Spec] = &[
 
 		Private: false,
 	},
+
 	Package_Spec {
+
 		Key: "Common",
 
 		Name: "@codeeditorland/common",
@@ -82,7 +86,9 @@ pub const Packages: &[Package_Spec] = &[
 
 		Private: false,
 	},
+
 	Package_Spec {
+
 		Key: "Wind",
 
 		Name: "@codeeditorland/wind",
@@ -95,7 +101,9 @@ pub const Packages: &[Package_Spec] = &[
 
 		Private: false,
 	},
+
 	Package_Spec {
+
 		Key: "Sky",
 
 		Name: "@codeeditorland/sky",
@@ -108,7 +116,9 @@ pub const Packages: &[Package_Spec] = &[
 
 		Private: true,
 	},
+
 	Package_Spec {
+
 		Key: "Cocoon",
 
 		Name: "@codeeditorland/cocoon",
@@ -121,7 +131,9 @@ pub const Packages: &[Package_Spec] = &[
 
 		Private: false,
 	},
+
 	Package_Spec {
+
 		Key: "Rest",
 
 		Name: "@codeeditorland/rest",
@@ -134,7 +146,9 @@ pub const Packages: &[Package_Spec] = &[
 
 		Private: false,
 	},
+
 	Package_Spec {
+
 		Key: "Worker",
 
 		Name: "@codeeditorland/worker",
@@ -147,7 +161,9 @@ pub const Packages: &[Package_Spec] = &[
 
 		Private: false,
 	},
+
 	Package_Spec {
+
 		Key: "Echo",
 
 		Name: "@codeeditorland/echo",
@@ -164,6 +180,7 @@ pub const Packages: &[Package_Spec] = &[
 
 /// One authored export rule.
 pub struct Export_Spec {
+
 	/// Package key that owns the export map.
 	pub Package: &'static str,
 
@@ -180,6 +197,7 @@ pub struct Export_Spec {
 /// Projected internal export maps in declaration order.
 pub const Exports: &[Export_Spec] = &[
 	Export_Spec {
+
 		Package: "Common",
 
 		Subpath: "./Target/Function/*.js",
@@ -188,7 +206,9 @@ pub const Exports: &[Export_Spec] = &[
 
 		Default: "./Target/Function/*.js",
 	},
+
 	Export_Spec {
+
 		Package: "Common",
 
 		Subpath: "./Generated/*.js",
@@ -197,13 +217,20 @@ pub const Exports: &[Export_Spec] = &[
 
 		Default: "./Target/Generated/*.js",
 	},
+
 	Export_Spec {
+
 		Package: "Common",
+
 		Subpath: "./*",
+
 		Types: "",
+
 		Default: "./*",
 	},
+
 	Export_Spec {
+
 		Package: "Wind",
 
 		Subpath: "./Configuration/Defines.js",
@@ -212,11 +239,13 @@ pub const Exports: &[Export_Spec] = &[
 
 		Default: "./Configuration/Defines.js",
 	},
+
 	Export_Spec { Package: "Wind", Subpath: "./*", Types: "", Default: "./*" },
 ];
 
 /// One authored internal package dependency edge.
 pub struct Dependency_Spec {
+
 	/// Package key that declares the edge.
 	pub Package: &'static str,
 
@@ -230,37 +259,60 @@ pub struct Dependency_Spec {
 /// Internal package edges projected as workspace-version dependencies.
 pub const Dependencies: &[Dependency_Spec] = &[
 	Dependency_Spec {
+
 		Package: "Root",
 
 		Group: "devDependencies",
 
 		Target: "Common",
 	},
+
 	Dependency_Spec {
+
 		Package: "Root",
+
 		Group: "devDependencies",
+
 		Target: "Rest",
 	},
+
 	Dependency_Spec { Package: "Wind", Group: "dependencies", Target: "Rest" },
+
 	Dependency_Spec { Package: "Sky", Group: "dependencies", Target: "Rest" },
+
 	Dependency_Spec { Package: "Sky", Group: "dependencies", Target: "Wind" },
+
 	Dependency_Spec { Package: "Sky", Group: "dependencies", Target: "Worker" },
+
 	Dependency_Spec {
+
 		Package: "Cocoon",
+
 		Group: "dependencies",
+
 		Target: "Rest",
 	},
+
 	Dependency_Spec {
+
 		Package: "Cocoon",
+
 		Group: "dependencies",
+
 		Target: "Wind",
 	},
+
 	Dependency_Spec {
+
 		Package: "Rest",
+
 		Group: "dependencies",
+
 		Target: "Common",
 	},
+
 	Dependency_Spec {
+
 		Package: "Worker",
 
 		Group: "devDependencies",
@@ -271,6 +323,7 @@ pub const Dependencies: &[Dependency_Spec] = &[
 
 /// One published internal pin kept verbatim.
 pub struct Pin_Spec {
+
 	/// Package key that declares the pin.
 	pub Package: &'static str,
 
@@ -287,6 +340,7 @@ pub struct Pin_Spec {
 /// Published `@codeeditorland/*` pins that are not workspace links.
 pub const External_Pins: &[Pin_Spec] = &[
 	Pin_Spec {
+
 		Package: "Wind",
 
 		Group: "dependencies",
@@ -295,7 +349,9 @@ pub const External_Pins: &[Pin_Spec] = &[
 
 		Specifier: "0.0.1",
 	},
+
 	Pin_Spec {
+
 		Package: "Sky",
 
 		Group: "dependencies",
@@ -304,7 +360,9 @@ pub const External_Pins: &[Pin_Spec] = &[
 
 		Specifier: "0.0.1",
 	},
+
 	Pin_Spec {
+
 		Package: "Cocoon",
 
 		Group: "dependencies",
@@ -313,7 +371,9 @@ pub const External_Pins: &[Pin_Spec] = &[
 
 		Specifier: "0.0.1",
 	},
+
 	Pin_Spec {
+
 		Package: "Echo",
 
 		Group: "dependencies",
@@ -322,7 +382,9 @@ pub const External_Pins: &[Pin_Spec] = &[
 
 		Specifier: "0.0.1",
 	},
+
 	Pin_Spec {
+
 		Package: "Rest",
 
 		Group: "optionalDependencies",
@@ -331,7 +393,9 @@ pub const External_Pins: &[Pin_Spec] = &[
 
 		Specifier: "0.0.1",
 	},
+
 	Pin_Spec {
+
 		Package: "Rest",
 
 		Group: "optionalDependencies",
@@ -340,7 +404,9 @@ pub const External_Pins: &[Pin_Spec] = &[
 
 		Specifier: "0.0.1",
 	},
+
 	Pin_Spec {
+
 		Package: "Rest",
 
 		Group: "optionalDependencies",
@@ -349,7 +415,9 @@ pub const External_Pins: &[Pin_Spec] = &[
 
 		Specifier: "0.0.1",
 	},
+
 	Pin_Spec {
+
 		Package: "Rest",
 
 		Group: "optionalDependencies",
@@ -362,6 +430,7 @@ pub const External_Pins: &[Pin_Spec] = &[
 
 /// One authored `compilerOptions.paths` map.
 pub struct Tsconfig_Spec {
+
 	/// Workspace-relative `tsconfig*.json` path.
 	pub File: &'static str,
 
@@ -372,105 +441,156 @@ pub struct Tsconfig_Spec {
 /// The standard source-namespace aliases shared by the base tsconfigs.
 pub const Source_Namespace_Paths: &[(&str, &str)] = &[
 	("@Asset/*", "./Source/Asset/*"),
+
 	("@Class/*", "./Source/Class/*"),
+
 	("@Component/*", "./Source/Component/*"),
+
 	("@Context/*", "./Source/Context/*"),
+
 	("@Element/*", "./Source/Element/*"),
+
 	("@Function/*", "./Source/Function/*"),
+
 	("@Interface/*", "./Source/Interface/*"),
+
 	("@Layout/*", "./Source/Layout/*"),
+
 	("@Library/*", "./Source/Library/*"),
+
 	("@Notation/*", "./Source/Notation/*"),
+
 	("@Option/*", "./Source/Option/*"),
+
 	("@Page/*", "./Source/pages/*"),
+
 	("@Script/*", "./Source/Script/*"),
+
 	("@Stylesheet/*", "./Source/Stylesheet/*"),
+
 	("@Target/*", "./Source/Target/*"),
+
 	("@Test/*", "./Source/Test/*"),
+
 	("@Type/*", "./Source/Type/*"),
+
 	("@Variable/*", "./Source/Variable/*"),
 ];
 
 /// Base tsconfigs that carry the shared source-namespace aliases.
 pub const Base_Tsconfigs: &[&str] = &[
 	"Element/Common/tsconfig.base.json",
+
 	"Element/Echo/tsconfig.base.json",
+
 	"Element/Worker/tsconfig.base.json",
 ];
 
 /// Projected `compilerOptions.paths` maps in declaration order.
 pub const Tsconfigs: &[Tsconfig_Spec] = &[
 	Tsconfig_Spec {
+
 		File: "Element/Common/tsconfig.json",
 
 		Paths: &[("@Function/*", "./TypeScript/Function/*")],
 	},
+
 	Tsconfig_Spec {
+
 		File: "Element/Sky/tsconfig.json",
 
 		Paths: &[
 			(
 				"@codeeditorland/common/Target/Function/*",
+
 				"../Common/Target/Function/*",
 			),
+
 			(
 				"@codeeditorland/common/Generated/*.js",
+
 				"../Common/TypeScript/Generated/*.ts",
 			),
+
 			("@Function/*", "../Common/TypeScript/Function/*"),
+
 			(
 				"@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/platform.js",
+
 				"./Source/Types/Upstream/Platform.d.ts",
 			),
+
 			(
 				"@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/uri.js",
+
 				"./Source/Types/Upstream/URI.d.ts",
 			),
 		],
 	},
+
 	Tsconfig_Spec {
+
 		File: "Element/Wind/tsconfig.json",
 
 		Paths: &[
 			(
 				"@codeeditorland/common/Target/Function/*",
+
 				"../Common/Target/Function/*",
 			),
+
 			(
 				"@codeeditorland/common/Generated/*.js",
+
 				"../Common/TypeScript/Generated/*.ts",
 			),
+
 			("@Function/*", "../Common/TypeScript/Function/*"),
+
 			(
 				"@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/uri.js",
+
 				"./Source/Types/Rest/Generated/base/common/uri.d.ts",
 			),
+
 			(
 				"@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/platform/files/common/files.js",
+
 				"./Source/Types/Upstream/FileSystemProviderErrorCode.d.ts",
 			),
+
 			(
 				"@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/glob.js",
+
 				"./Source/Types/Upstream/Glob.d.ts",
 			),
+
 			("@codeeditorland/rest/*", "../Rest/*"),
 		],
 	},
+
 	Tsconfig_Spec {
+
 		File: "Element/Cocoon/tsconfig.json",
 
 		Paths: &[
 			(
 				"@codeeditorland/common/Target/Function/*",
+
 				"../Common/Target/Function/*",
 			),
+
 			(
 				"@codeeditorland/common/Generated/*.js",
+
 				"../Common/TypeScript/Generated/*.ts",
 			),
+
 			("@codeeditorland/rest/*", "../Rest/*"),
+
 			(
 				"vscode",
+
 				"../../Dependency/Microsoft/Dependency/Editor/src/vscode-dts/vscode.d.ts",
 			),
 		],
@@ -479,6 +599,7 @@ pub const Tsconfigs: &[Tsconfig_Spec] = &[
 
 /// One authored source-alias block.
 pub struct Alias_Block_Spec {
+
 	/// Workspace-relative configuration file path.
 	pub File: &'static str,
 
@@ -496,14 +617,17 @@ pub struct Alias_Block_Spec {
 pub const Common_Source_Aliases: &[(&str, &str)] = &[
 	(
 		"@codeeditorland/common/Target/Function",
+
 		"Element/Common/TypeScript/Function",
 	),
+
 	("@codeeditorland/common/Generated", "Element/Common/TypeScript/Generated"),
 ];
 
 /// Source-alias blocks in declaration order.
 pub const Source_Aliases: &[Alias_Block_Spec] = &[
 	Alias_Block_Spec {
+
 		File: "Element/Cocoon/vitest.config.ts",
 
 		Directory: "Element/Cocoon",
@@ -512,7 +636,9 @@ pub const Source_Aliases: &[Alias_Block_Spec] = &[
 
 		Aliases: Common_Source_Aliases,
 	},
+
 	Alias_Block_Spec {
+
 		File: "Element/Sky/vitest.config.ts",
 
 		Directory: "Element/Sky",
@@ -521,7 +647,9 @@ pub const Source_Aliases: &[Alias_Block_Spec] = &[
 
 		Aliases: Common_Source_Aliases,
 	},
+
 	Alias_Block_Spec {
+
 		File: "Element/Wind/vitest.config.ts",
 
 		Directory: "Element/Wind",
@@ -530,7 +658,9 @@ pub const Source_Aliases: &[Alias_Block_Spec] = &[
 
 		Aliases: Common_Source_Aliases,
 	},
+
 	Alias_Block_Spec {
+
 		File: "Element/Sky/astro.config.ts",
 
 		Directory: "Element/Sky",

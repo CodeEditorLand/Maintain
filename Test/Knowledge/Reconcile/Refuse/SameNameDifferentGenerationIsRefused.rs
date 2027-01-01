@@ -3,6 +3,7 @@
 /// A receipt from one generation of `IPC` cannot satisfy the next.
 #[test]
 fn SameNameDifferentGenerationIsRefused() {
+
 	let Each = crate::Support::Root::Fn("generation");
 
 	crate::Support::Plan::Fn(&Each, &["A"]);
@@ -14,6 +15,7 @@ fn SameNameDifferentGenerationIsRefused() {
 			.expect("the pair reconciles")
 			.Missing
 			.is_empty(),
+
 		"the first generation is satisfied"
 	);
 
@@ -24,12 +26,15 @@ fn SameNameDifferentGenerationIsRefused() {
 
 	assert_eq!(
 		Second.Foreign,
+
 		vec!["A".to_string()],
+
 		"the receipt names another generation"
 	);
 
 	assert!(
 		Second.Missing.contains(&"B".to_string()),
+
 		"the new generation has no receipt"
 	);
 

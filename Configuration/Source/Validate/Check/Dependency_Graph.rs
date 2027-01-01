@@ -90,13 +90,21 @@ pub const Baseline_Relative:&str =
 /// Directories never descended into while scanning member sources.
 const Ignore_Directories:&[&str] = &[
 	"Target",
+
 	"target",
+
 	"node_modules",
+
 	".git",
+
 	"dist",
+
 	"coverage",
+
 	".turbo",
+
 	".astro",
+
 	"Documentation",
 ];
 
@@ -106,6 +114,7 @@ const Max_Bytes:u64 = 4 * 1024 * 1024;
 /// One declared dependency of one member.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Dependency {
+
 	/// Dependency key as written in the manifest.
 	pub Key:String,
 
@@ -128,6 +137,7 @@ pub struct Dependency {
 /// One parsed workspace member.
 #[derive(Debug, Clone, Default)]
 pub struct Member {
+
 	/// Member directory relative to the workspace root, forward slashes.
 	pub Relative:String,
 
@@ -157,6 +167,7 @@ pub struct Member {
 /// One external module declaration (`mod Name;`) in a member source file.
 #[derive(Debug, Clone)]
 struct Module_Declaration {
+
 	/// Member-relative POSIX path of the declaring file.
 	Declaring:String,
 
@@ -173,6 +184,7 @@ struct Module_Declaration {
 /// One resolved external module declaration.
 #[derive(Debug, Clone)]
 struct Resolved_Module_Declaration {
+
 	/// Member-relative POSIX path of the declaring file.
 	Declaring:String,
 
@@ -186,6 +198,7 @@ struct Resolved_Module_Declaration {
 /// One resolved `include!("...")` target in a member source file.
 #[derive(Debug, Clone)]
 struct Include_Declaration {
+
 	/// Member-relative POSIX path of the including file.
 	Declaring:String,
 
@@ -199,6 +212,7 @@ struct Include_Declaration {
 /// Result of one dependency-graph scan.
 #[derive(Debug, Clone, Default)]
 pub struct Findings {
+
 	/// Members parsed.
 	pub Members:usize,
 
@@ -231,6 +245,7 @@ pub struct Findings {
 }
 
 fn String_Array(Value:Option<&toml::Value>) -> Vec<String> {
+
 	Value
 		.and_then(toml::Value::as_array)
 		.map(|Items| {
@@ -248,6 +263,7 @@ fn Dependency_Tables<'a>(
 
 	Section:&str,
 ) -> Vec<&'a toml::value::Table> {
+
 	let mut Out:Vec<&'a toml::value::Table> = Vec::new();
 
 	if let Some(Table) = Manifest.get(Section).and_then(toml::Value::as_table) {
@@ -256,10 +272,12 @@ fn Dependency_Tables<'a>(
 
 	if let Some(Targets) =
 		Manifest.get("target").and_then(toml::Value::as_table)
+
 	{
 		for (_, Target) in Targets {
 			if let Some(Table) =
 				Target.get(Section).and_then(toml::Value::as_table)
+
 			{
 				Out.push(Table);
 			}
@@ -270,13 +288,16 @@ fn Dependency_Tables<'a>(
 }
 
 fn Parse_Dependencies(Manifest:&toml::Value) -> Vec<Dependency> {
+
 	let mut Seen:BBTreeSet<(String, &'static str)> = BBTreeSet::new();
 
 	let mut Out:Vec<Dependency> = Vec::new();
 
 	for (Section, Kind) in [
 		("dependencies", "normal"),
+
 		("dev-dependencies", "dev"),
+
 		("build-dependencies", "build"),
 	] {
 		for Table in Dependency_Tables(Manifest, Section) {
@@ -292,9 +313,11 @@ fn Parse_Dependencies(Manifest:&toml::Value) -> Vec<Dependency> {
 								Spec.get("optional")
 									.and_then(toml::Value::as_bool)
 									.unwrap_or(false),
+
 								Spec.get("workspace")
 									.and_then(toml::Value::as_bool)
 									.unwrap_or(false),
+
 								Spec.get("default-features")
 									.and_then(toml::Value::as_bool),
 							)
@@ -319,11 +342,13 @@ fn Parse_Dependencies(Manifest:&toml::Value) -> Vec<Dependency> {
 }
 
 fn Parse_Required_Features(Manifest:&toml::Value) -> Vec<String> {
+
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	for Section in ["test", "bin", "bench", "example"] {
 		if let Some(Entries) =
 			Manifest.get(Section).and_then(toml::Value::as_array)
+
 		{
 			for Entry in Entries {
 				for Feature in String_Array(Entry.get("required-features")) {
@@ -341,6 +366,7 @@ fn Parse_Target_Paths(
 
 	Directory:&Path,
 ) -> (BBTreeSet<String>, BBTreeSet<String>) {
+
 	let mut Crate_Roots:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Test_Targets:BBTreeSet<String> = BBTreeSet::new();
@@ -349,6 +375,7 @@ fn Parse_Target_Paths(
 		.get("lib")
 		.and_then(|Lib| Lib.get("path"))
 		.and_then(toml::Value::as_str)
+
 	{
 		Crate_Roots.insert(Normalize_Relative(Path));
 	} else if Is_File(&Directory.join("src/lib.rs")) {
@@ -358,10 +385,12 @@ fn Parse_Target_Paths(
 	for Section in ["bin", "test"] {
 		if let Some(Entries) =
 			Manifest.get(Section).and_then(toml::Value::as_array)
+
 		{
 			for Entry in Entries {
 				if let Some(Path) =
 					Entry.get("path").and_then(toml::Value::as_str)
+
 				{
 					let Normalized = Normalize_Relative(Path);
 
@@ -380,7 +409,9 @@ fn Parse_Target_Paths(
 		.and_then(toml::Value::as_array)
 		.map(|Entries| !Entries.is_empty())
 		.unwrap_or(false)
+
 		&& Is_File(&Directory.join("src/main.rs"))
+
 	{
 		Crate_Roots.insert(String::from("src/main.rs"));
 	}
@@ -393,9 +424,11 @@ fn Parse_Build_Script(
 
 	Directory:&Path,
 ) -> Option<String> {
+
 	let Relative = match Manifest
 		.get("package")
 		.and_then(|Package| Package.get("build"))
+
 	{
 		Some(toml::Value::String(Path)) => Some(Path.clone()),
 
@@ -416,6 +449,7 @@ fn Parse_Build_Script(
 }
 
 fn Normalize_Relative(Value:&str) -> String {
+
 	let Normalized = Value.replace('\\', "/");
 
 	let mut Parts:Vec<&str> = Vec::new();
@@ -436,6 +470,7 @@ fn Normalize_Relative(Value:&str) -> String {
 }
 
 fn Join_Relative(Base:&str, Child:&str) -> String {
+
 	match Base.is_empty() {
 		true => Normalize_Relative(Child),
 
@@ -444,12 +479,14 @@ fn Join_Relative(Base:&str, Child:&str) -> String {
 }
 
 fn Is_Nested_Member_Path(Relative:&str, Nested:&[String]) -> bool {
+
 	Nested.iter().any(|Root| {
 		Relative == Root || Relative.starts_with(&format!("{Root}/"))
 	})
 }
 
 fn Attribute_Is_Cfg_Test(Content:&str) -> bool {
+
 	let Compact:String =
 		Content.chars().filter(|Each| !Each.is_ascii_whitespace()).collect();
 
@@ -458,6 +495,7 @@ fn Attribute_Is_Cfg_Test(Content:&str) -> bool {
 }
 
 fn Attribute_Path_Value(Content:&str) -> Option<String> {
+
 	let (Name, Value) = Content.split_once('=')?;
 
 	if Name.trim() != "path" {
@@ -473,6 +511,7 @@ fn Attribute_Path_Value(Content:&str) -> Option<String> {
 }
 
 fn Skip_Block_Comment(Bytes:&[u8], Index:usize) -> usize {
+
 	let Len = Bytes.len();
 
 	let mut Cursor = Index + 2;
@@ -503,6 +542,7 @@ fn Skip_Block_Comment(Bytes:&[u8], Index:usize) -> usize {
 }
 
 fn Skip_Quoted(Bytes:&[u8], Index:usize) -> usize {
+
 	let Len = Bytes.len();
 
 	let mut Cursor = Index + 1;
@@ -525,6 +565,7 @@ fn Skip_Quoted(Bytes:&[u8], Index:usize) -> usize {
 }
 
 fn Skip_Character(Bytes:&[u8], Index:usize) -> usize {
+
 	let Len = Bytes.len();
 
 	if Index + 2 < Len && Bytes[Index + 2] == b'\'' {
@@ -552,6 +593,7 @@ fn Skip_Character(Bytes:&[u8], Index:usize) -> usize {
 }
 
 fn Skip_Delimited(Bytes:&[u8], Open:usize, Opening:u8, Closing:u8) -> usize {
+
 	let Len = Bytes.len();
 
 	let mut Cursor = Open + 1;
@@ -606,6 +648,7 @@ fn Skip_Delimited(Bytes:&[u8], Open:usize, Opening:u8, Closing:u8) -> usize {
 }
 
 fn Skip_Raw_String(Bytes:&[u8], Start:usize) -> Option<usize> {
+
 	let Len = Bytes.len();
 
 	let mut Index = Start;
@@ -664,6 +707,7 @@ fn Resolve_Module_Declarations(
 
 	Directory:&Path,
 ) -> Vec<Resolved_Module_Declaration> {
+
 	let mut Module_Dirs:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Root in Crate_Roots {
@@ -687,6 +731,7 @@ fn Resolve_Module_Declarations(
 		for (Index, Declaration) in Declarations.iter().enumerate() {
 			let Some(Child_Dir) =
 				Module_Dirs.get(&Declaration.Declaring).cloned()
+
 			else {
 				continue;
 			};
@@ -710,10 +755,13 @@ fn Resolve_Module_Declarations(
 					for Candidate in [
 						Join_Relative(
 							&Child_Dir,
+
 							&format!("{}.rs", Declaration.Name),
 						),
+
 						Join_Relative(
 							&Child_Dir,
+
 							&format!("{}/mod.rs", Declaration.Name),
 						),
 					] {
@@ -819,6 +867,7 @@ fn Collect_Module_Declarations(
 
 	Out:&mut Vec<Module_Declaration>,
 ) {
+
 	let Bytes = Text.as_bytes();
 
 	let Len = Bytes.len();
@@ -916,6 +965,7 @@ fn Collect_Module_Declarations(
 			while Index < Len
 				&& (Bytes[Index].is_ascii_alphanumeric()
 					|| Bytes[Index] == b'_')
+
 			{
 				Index += 1;
 			}
@@ -975,6 +1025,7 @@ fn Collect_Module_Declarations(
 					while Cursor < Len
 						&& (Bytes[Cursor].is_ascii_alphanumeric()
 							|| Bytes[Cursor] == b'_')
+
 					{
 						Cursor += 1;
 					}
@@ -1039,6 +1090,7 @@ fn Collect_Include_Declarations(
 
 	Out:&mut Vec<Include_Declaration>,
 ) {
+
 	let Bytes = Text.as_bytes();
 
 	let Len = Bytes.len();
@@ -1135,6 +1187,7 @@ fn Collect_Include_Declarations(
 			while Index < Len
 				&& (Bytes[Index].is_ascii_alphanumeric()
 					|| Bytes[Index] == b'_')
+
 			{
 				Index += 1;
 			}
@@ -1174,6 +1227,7 @@ fn Collect_Include_Declarations(
 
 							while Cursor < Len
 								&& Bytes[Cursor].is_ascii_whitespace()
+
 							{
 								Cursor += 1;
 							}
@@ -1230,6 +1284,7 @@ fn Collect_Include_Declarations(
 }
 
 fn Add_Test_Root(Roots:&mut BBTreeSet<String>, File:&str) {
+
 	let Normalized = Normalize_Relative(File);
 
 	if Normalized.is_empty() {
@@ -1244,6 +1299,7 @@ fn Add_Test_Root(Roots:&mut BBTreeSet<String>, File:&str) {
 }
 
 fn Is_Test_Module(Relative:&str, Roots:&BBTreeSet<String>) -> bool {
+
 	Roots.iter().any(|Root| {
 		match Root.ends_with('/') {
 			true => Relative.starts_with(Root),
@@ -1254,6 +1310,7 @@ fn Is_Test_Module(Relative:&str, Roots:&BBTreeSet<String>) -> bool {
 }
 
 fn Is_Build_Path(Relative:&str, Build_Script:Option<&str>) -> bool {
+
 	if let Some(Script) = Build_Script {
 		if Relative == Script {
 			return true;
@@ -1262,12 +1319,15 @@ fn Is_Build_Path(Relative:&str, Build_Script:Option<&str>) -> bool {
 
 	Relative == "build.rs"
 		|| Relative.starts_with("Configuration/Build/")
+
 		|| Relative.contains("/Configuration/Build/")
+
 		|| Relative.starts_with("build/")
 }
 
 /// Collect `feature = "Name"` references outside comments and strings.
 fn Collect_Feature_References(Text:&str, Out:&mut BBTreeSet<String>) {
+
 	let Bytes = Text.as_bytes();
 
 	let Len = Bytes.len();
@@ -1381,6 +1441,7 @@ fn Collect_Feature_References(Text:&str, Out:&mut BBTreeSet<String>) {
 }
 
 fn Find_Bytes(Haystack:&[u8], Needle:&[u8], From:usize) -> Option<usize> {
+
 	if Needle.is_empty() || From >= Haystack.len() {
 		return None;
 	}
@@ -1393,6 +1454,7 @@ fn Find_Bytes(Haystack:&[u8], Needle:&[u8], From:usize) -> Option<usize> {
 
 /// The byte offsets of the next `"..."` pair starting at or after `From`.
 fn Quoted_After(Text:&str, From:usize) -> Option<(usize, usize)> {
+
 	let Bytes = Text.as_bytes();
 
 	let Open = Find_Bytes(Bytes, b"\"", From)?;
@@ -1403,6 +1465,7 @@ fn Quoted_After(Text:&str, From:usize) -> Option<(usize, usize)> {
 }
 
 fn Build_Includes(File:&Path, Text:&str) -> Vec<PathBuf> {
+
 	let Parent = File.parent().unwrap_or_else(|| Path::new("."));
 
 	let Bytes = Text.as_bytes();
@@ -1475,6 +1538,7 @@ fn Visit_File(
 
 	Build_Queue:&mut Vec<(PathBuf, String)>,
 ) {
+
 	let Ok(Text) = Read_Text(File) else {
 		return;
 	};
@@ -1491,7 +1555,9 @@ fn Visit_File(
 
 	crate::Validate::Check::Acronym_Naming::Visit_Identifiers(
 		&Text,
+
 		false,
+
 		&mut |Identifier, Line| {
 			let Target = match Scope {
 				"test" => &mut *Test,
@@ -1527,7 +1593,9 @@ fn Collect_Usage(
 
 	Nested:&[String],
 ) -> (BBTreeSet<String>, BBTreeSet<String>, BBTreeSet<String>, BBTreeSet<String>)
+
 {
+
 	let mut Normal:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Test:BBTreeSet<String> = BBTreeSet::new();
@@ -1591,17 +1659,22 @@ fn Collect_Usage(
 			if Is_Build_Path(Relative, Build_Script) {
 				return Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>((
 					Local_Modules,
+
 					Local_Includes,
 				));
 			}
 
 			if let Ok(Text) = Read_Text(File) {
 				if !Relative.starts_with("Test/")
+
 					&& !Relative.starts_with("tests/")
+
 				{
 					Collect_Module_Declarations(
 						&Text,
+
 						Relative,
+
 						&mut Local_Modules,
 					);
 				}
@@ -1620,9 +1693,13 @@ fn Collect_Usage(
 
 					Collect_Include_Declarations(
 						&Text,
+
 						Relative,
+
 						Member_Directory,
+
 						&Test_Ranges,
+
 						&mut Local_Includes,
 					);
 				}
@@ -1646,18 +1723,24 @@ fn Collect_Usage(
 
 					if let Ok(Text) = Read_Text(File) {
 						if !Relative.starts_with("Test/")
+
 							&& !Relative.starts_with("tests/")
+
 						{
 							Collect_Module_Declarations(
 								&Text,
+
 								Relative,
+
 								&mut Local_Modules,
 							);
 						}
 
 						if Text.contains("include!") {
 							let Test_Ranges = match Text.contains("cfg(")
+
 								&& Text.contains("test")
+
 							{
 								true => {
 									crate::Validate::Check::Shared_Framework::Test_Item_Ranges(
@@ -1670,9 +1753,13 @@ fn Collect_Usage(
 
 							Collect_Include_Declarations(
 								&Text,
+
 								Relative,
+
 								Member_Directory,
+
 								&Test_Ranges,
+
 								&mut Local_Includes,
 							);
 						}
@@ -1692,9 +1779,12 @@ fn Collect_Usage(
 
 		Include_Declarations.extend(Local_Includes);
 	}
+
 	let Declarations = Resolve_Module_Declarations(
 		&Raw_Declarations,
+
 		&Member.Crate_Roots,
+
 		Member_Directory,
 	);
 
@@ -1761,11 +1851,17 @@ fn Collect_Usage(
 
 		Visit_File(
 			File,
+
 			Scope,
+
 			&mut Normal,
+
 			&mut Test,
+
 			&mut Build,
+
 			&mut Feature_Refs,
+
 			&mut Build_Queue,
 		);
 	}
@@ -1807,7 +1903,9 @@ fn Collect_Usage(
 
 				crate::Validate::Check::Acronym_Naming::Visit_Identifiers(
 					&Included_Text,
+
 					false,
+
 					&mut |Identifier, _Line| {
 						Build.insert(Identifier.to_string());
 					},
@@ -1826,6 +1924,7 @@ fn Feature_Referenced_Dep(
 
 	Key:&str,
 ) -> bool {
+
 	let Direct = format!("dep:{Key}");
 
 	let Slash = format!("{Key}/");
@@ -1836,12 +1935,14 @@ fn Feature_Referenced_Dep(
 		Items.iter().any(|Item| {
 			*Item == Direct
 				|| Item.starts_with(&Slash)
+
 				|| Item.starts_with(&Weak)
 		})
 	})
 }
 
 fn Parse_Member(Root:&Path, Member_Relative:&str) -> Result<Member, String> {
+
 	let Directory = Root.join(Member_Relative);
 
 	let Manifest_Path = Directory.join("Cargo.toml");
@@ -1872,16 +1973,19 @@ fn Parse_Member(Root:&Path, Member_Relative:&str) -> Result<Member, String> {
 }
 
 fn Legacy_Dependency_Owner(Member_Relative:&str, Key:&str) -> bool {
+
 	((Key.starts_with("oxc_")
 		|| Key.starts_with("tsrs_")
 		|| Key == "lightningcss")
 		&& Member_Relative == "Substrate/Syntactic")
+
 		|| ((Key == "hex" || Key == "sha2")
 			&& Member_Relative == "Substrate/Hosted")
 }
 
 /// Scan the workspace rooted at `Root`.
 pub fn Scan(Root:&Path) -> Result<Findings, String> {
+
 	let Manifest_Path = Root.join("Cargo.toml");
 
 	let Text = Read_Text(&Manifest_Path)?;
@@ -1920,9 +2024,13 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 
 	let mut Parsed:Vec<(
 		Member,
+
 		BBTreeSet<String>,
+
 		BBTreeSet<String>,
+
 		BBTreeSet<String>,
+
 		BBTreeSet<String>,
 	)> = Vec::new();
 
@@ -2006,6 +2114,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 						));
 					}
 				} else if let Some((Dep_Part, _Feature)) = Item.split_once('/')
+
 				{
 					let Dep_Key = Dep_Part.trim_end_matches('?');
 
@@ -2017,10 +2126,13 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 						));
 					}
 				} else if !Member.Features.contains_key(Item)
+
 					&& !Optional_Keys.contains(Item)
+
 				{
 					Findings.Feature_Problems.push(format!(
 						"{}: feature `{Feature}` references unknown feature `{Item}`",
+
 						Member.Relative
 					));
 				} else {
@@ -2031,10 +2143,13 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 
 		for Required in &Member.Required_Features {
 			if !Member.Features.contains_key(Required)
+
 				&& !Optional_Keys.contains(Required)
+
 			{
 				Findings.Feature_Problems.push(format!(
 					"{}: required-features names unknown feature `{Required}`",
+
 					Member.Relative
 				));
 			}
@@ -2043,9 +2158,13 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 		for (Feature, _) in &Member.Features {
 			if Feature == "default"
 				|| Feature_Refs.contains(Feature)
+
 				|| Member.Required_Features.contains(Feature)
+
 				|| Bare_Referenced.contains(Feature)
+
 				|| Cross_Referenced_Features.contains(Feature)
+
 			{
 				continue;
 			}
@@ -2081,6 +2200,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 						} else {
 							Findings.Unused.push(format!(
 								"{}: unused normal dependency `{}`",
+
 								Member.Relative, Dep.Key
 							));
 						}
@@ -2091,6 +2211,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 					if !In_Test && !Feature_Referenced {
 						Findings.Unused.push(format!(
 							"{}: unused dev-dependency `{}` (no reference in test scope)",
+
 							Member.Relative, Dep.Key
 						));
 					}
@@ -2100,6 +2221,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 					if !In_Build && !Feature_Referenced {
 						Findings.Unused.push(format!(
 							"{}: unused build-dependency `{}` (no reference in build scope)",
+
 							Member.Relative, Dep.Key
 						));
 					}
@@ -2124,6 +2246,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 						.and_then(|Spec| Spec.get("default-features"))
 						.and_then(toml::Value::as_bool)
 						.unwrap_or(true)
+
 					{
 						Findings.Workspace_Problems.push(format!(
 							"{}: dependency `{}` sets default-features = false with workspace = true but the workspace entry keeps default features; set it on the workspace entry",
@@ -2136,17 +2259,20 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 
 			if Dep.Kind != "dev"
 				&& !Legacy_Dependency_Owner(&Member.Relative, &Dep.Key)
+
 				&& (Dep.Key.starts_with("oxc_")
 					|| Dep.Key.starts_with("tsrs_")
 					|| Dep.Key == "lightningcss"
 					|| Dep.Key == "hex"
 					|| Dep.Key == "sha2")
+
 			{
 				Findings.Legacy_Direct += 1;
 
 				if Findings.Legacy_Samples.len() < 12 {
 					Findings.Legacy_Samples.push(format!(
 						"{}: {} `{}`",
+
 						Member.Relative, Dep.Kind, Dep.Key
 					));
 				}
@@ -2168,6 +2294,7 @@ fn Baseline_Number(
 
 	Name:&str,
 ) -> f64 {
+
 	match Rules.get(Name) {
 		Some(serde_json::Value::Number(Number)) => {
 			Number.as_f64().unwrap_or(0.0)
@@ -2183,6 +2310,7 @@ fn Baseline_Number(
 
 /// Run the dependency-graph checks; returns a report.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("dependency-graph");
@@ -2263,22 +2391,31 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !Findings.Unreferenced_Workspace.is_empty() {
 		Report.Info(
 			"unreferenced workspace dependencies",
+
 			&format!(
 				"{} entr(ies): {}",
+
 				Findings.Unreferenced_Workspace.len(),
+
 				Sample(&Findings.Unreferenced_Workspace, 12)
 			),
 		);
 	}
 
 	if Findings.Unused.is_empty()
+
 		&& Findings.Test_Only.is_empty()
+
 		&& Findings.Feature_Problems.is_empty()
+
 		&& Findings.Workspace_Problems.is_empty()
+
 		&& Findings.Dead_Features.is_empty()
+
 	{
 		Report.Pass(
 			"dependency graph",
+
 			"every dependency, feature and workspace reference resolved",
 		);
 	}
@@ -2342,8 +2479,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Report.Pass(
 				&format!(
 					"ratchet legacy_direct_deps unchanged ({})",
+
 					Findings.Legacy_Direct
 				),
+
 				"",
 			);
 		}

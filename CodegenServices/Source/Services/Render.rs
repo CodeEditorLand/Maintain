@@ -22,6 +22,7 @@
 /// Returns `Enum::Manifest` when the authored `Declare` does not parse or the
 /// rendered module does not parse.
 pub fn Fn(Manifest:&Manifest) -> ErrorResultType<String> {
+
 	let mut Head = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Head.Text(&Manifest.Header).Text("\n\n");

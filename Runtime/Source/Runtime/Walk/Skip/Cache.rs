@@ -3,23 +3,41 @@
 /// Tool caches.
 pub const Const:&[&str] = &[
 	"out",
+
 	"dist",
+
 	"build",
+
 	"bin",
+
 	"gen",
+
 	".turbo",
+
 	".astro",
+
 	".cache",
+
 	".eslintcache",
+
 	".next",
+
 	".parcel-cache",
+
 	".swc",
+
 	".fingerprint",
+
 	"incremental",
+
 	"deps",
+
 	"tauri-codegen-assets",
+
 	".cargo",
+
 	"obj",
+
 	"coverage",
 ];
 

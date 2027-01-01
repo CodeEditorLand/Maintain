@@ -231,6 +231,7 @@ fn Ledger(Root: &Path) -> LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 
 #[test]
 fn ManifestCoversEveryLedgerRow() {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
 		.parent()
 		.expect("Element directory")
@@ -270,8 +271,11 @@ fn ManifestCoversEveryLedgerRow() {
 
 		assert!(
 			::Generator::Provenance::Contract::Policy_Allowed(&Each.Policy),
+
 			"{} policy {}",
+
 			Each.ID,
+
 			Each.Policy
 		);
 
@@ -279,15 +283,21 @@ fn ManifestCoversEveryLedgerRow() {
 			if Row.Kind == "Symbolic" || Row.Kind == "Missing" {
 				assert!(
 					Row.SHA256.is_empty(),
+
 					"{} has no invented digest",
+
 					Each.ID
 				);
 			} else {
 				assert_eq!(
 					Row.SHA256.len(),
+
 					64,
+
 					"{} {} is a SHA-256 hex digest",
+
 					Each.ID,
+
 					Row.Path
 				);
 
@@ -295,8 +305,11 @@ fn ManifestCoversEveryLedgerRow() {
 					Row.SHA256.chars().all(|Each| {
 						Each.is_ascii_hexdigit() && !Each.is_ascii_uppercase()
 					}),
+
 					"{} {} lowercase hex",
+
 					Each.ID,
+
 					Row.Path
 				);
 			}
@@ -305,27 +318,46 @@ fn ManifestCoversEveryLedgerRow() {
 
 	for ID in [
 		"Maintain.Derive.FactKeys",
+
 		"Maintain.KnowledgeDCE",
+
 		"Maintain.Template",
+
 		"Maintain.Tools.TauriSurface",
+
 		"Maintain.FeatureMatrix",
+
 		"Rest.Fact.TauriConfig",
+
 		"Maintain.ContributionGraph",
+
 		"Maintain.ServiceGraph",
+
 		"Store.Freeze.Platform",
+
 		"tools.build-config",
+
 		"tools.nls",
+
 		"Maintain.Provenance",
+
 		"Maintain.RestFacts",
+
 		"Maintain.Conformance",
+
 		"Maintain.LanguageAssociations",
+
 		"Maintain.AssetTables",
+
 		"Maintain.CommandWire",
+
 		"Maintain.ReactorDescriptors",
+
 		"Maintain.TestBuildContract",
 	] {
 		assert!(
 			Manifest.Artifacts.iter().any(|Each| Each.ID == ID),
+
 			"artifact family {ID} is covered"
 		);
 	}
@@ -335,12 +367,14 @@ fn ManifestCoversEveryLedgerRow() {
 			.Generators
 			.iter()
 			.any(|Each| Each.ID == "Maintain.Codegen.DTO"),
+
 		"scanned generator Maintain.Codegen.DTO is covered by the catalog projection"
 	);
 }
 
 #[test]
 fn DigestsAreRealSHA256() {
+
 	let Root = Scratch("digests");
 
 	Write(&Root.join("One.txt"), "hello");
@@ -351,6 +385,7 @@ fn DigestsAreRealSHA256() {
 
 	assert_eq!(
 		SHA,
+
 		"2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
 	);
 
@@ -391,6 +426,7 @@ fn DigestsAreRealSHA256() {
 
 	let Missing = ::Generator::Provenance::Digest::Input(
 		&Root,
+
 		"Element/Test/Absent.txt",
 	);
 
@@ -403,6 +439,7 @@ fn DigestsAreRealSHA256() {
 
 #[test]
 fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
+
 	let Root = Scratch("drift-resolver");
 
 	let Store_Path = Root.join("Target/Knowledge.redb");
@@ -411,17 +448,18 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 
 	Rest::Fact::Upstream::Contribution::Write::Fn(
 		&Store_Path,
+
 		&serde_json::json!({
-			"Schema":"Land.VSCodeContributions/1",
+			"APIProposals":[],
+			"ConfigurationKeys":[],
+			"ContextKeys":[],
+			"Extensions":[],
 			"Scanned":0,
+			"Schema":"Land.VSCodeContributions/1",
 			"Skipped":0,
 			"SkippedDirectories":[],
-			"Extensions":[],
-			"ConfigurationKeys":[],
-			"Views":[],
 			"ViewContainers":[],
-			"ContextKeys":[],
-			"APIProposals":[],
+			"Views":[],
 			"WorkbenchModules":[],
 		}),
 	)
@@ -429,6 +467,7 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 
 	Store::Contract::Command::Write(
 		&Store_Path,
+
 		&[Store::Contract::Command::Type {
 			ID: String::from("test.command"),
 
@@ -455,8 +494,11 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Maintain ContributionGraph",
+
 		"contribution-graph/1",
+
 		"Maintain.ContributionGraph",
+
 		"cargo run -q -p Maintain -- ContributionGraph Emit",
 	);
 
@@ -467,6 +509,7 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 
 	for Path in [
 		"Target/Knowledge.redb#commands",
+
 		"Target/Knowledge.redb#Upstream.Contribution",
 	] {
 		let Bytes =
@@ -499,6 +542,7 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 
 	Write(
 		&Root.join(Relative),
+
 		&Hosted::Provenance::Emit::JSON(&Certificate)
 			.expect("render certificate"),
 	);
@@ -515,21 +559,27 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 			Each.Kind == Hosted::Derivation::Drift::Kind::CertificateProblem
 				&& Each.Detail.contains("MissingInput")
 		}),
+
 		"canonical verification must report the section row as missing: {:?}",
+
 		Canonical.Findings
 	);
 
 	let Resolved = Hosted::Derivation::Drift::Verify_With(
 		&Declaration,
+
 		::Generator::Provenance::Digest::Resolve_Certificate_Row(
 			&Certificate,
+
 			&Root,
 		),
 	);
 
 	assert!(
 		Resolved.Is_Fresh(),
+
 		"shared resolver must verify store-backed certificate rows: {:?}",
+
 		Resolved.Findings
 	);
 
@@ -544,6 +594,7 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 
 	Store::Contract::Command::Write(
 		&Absent_Store,
+
 		&[Store::Contract::Command::Type {
 			ID: String::from("test.command"),
 
@@ -570,6 +621,7 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 
 	Write(
 		&Absent.join(Relative),
+
 		&Hosted::Provenance::Emit::JSON(&Certificate)
 			.expect("render certificate"),
 	);
@@ -581,8 +633,10 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 
 	let Absent_Resolved = Hosted::Derivation::Drift::Verify_With(
 		&Absent_Declaration,
+
 		::Generator::Provenance::Digest::Resolve_Certificate_Row(
 			&Certificate,
+
 			&Absent,
 		),
 	);
@@ -591,9 +645,12 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 		Absent_Resolved.Findings.iter().any(|Each| {
 			Each.Kind == Hosted::Derivation::Drift::Kind::CertificateProblem
 				&& Each.Detail.contains("UnreadableInput")
+
 				&& Each.Detail.contains("contribution fact is absent")
 		}),
+
 		"absent contribution facts must surface as an explicit resolver error: {:?}",
+
 		Absent_Resolved.Findings
 	);
 
@@ -604,6 +661,7 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 
 #[test]
 fn CheckReportsStaleDriftedMissingAndHeaderFindings() {
+
 	let Root = Scratch("check");
 
 	let mut Ledger = Ledger(&Root);
@@ -629,6 +687,7 @@ fn CheckReportsStaleDriftedMissingAndHeaderFindings() {
 				&& Each.ID == "Test.Generator"
 				&& Each.Regen == "cargo run -q -p Maintain -- Test"
 		}),
+
 		"input change is a StaleInput with regen: {Stale:?}"
 	);
 
@@ -636,6 +695,7 @@ fn CheckReportsStaleDriftedMissingAndHeaderFindings() {
 
 	Write(
 		&Root.join("Element/Test/Output.rs"),
+
 		"// Generated by Test Producer (v1.0.0); do not edit.\n\
 		 pub const VALUE:&str = \"v2\";\n",
 	);
@@ -648,6 +708,7 @@ fn CheckReportsStaleDriftedMissingAndHeaderFindings() {
 			Each.Kind == Provenance::Check::Kind::DriftedOutput
 				&& Each.ID == "Test.Generator"
 		}),
+
 		"output change is a DriftedOutput: {Drifted:?}"
 	);
 
@@ -662,11 +723,13 @@ fn CheckReportsStaleDriftedMissingAndHeaderFindings() {
 			Each.Kind == Provenance::Check::Kind::MissingOutput
 				&& Each.ID == "Test.Generator"
 		}),
+
 		"removed output is a MissingOutput: {Missing:?}"
 	);
 
 	Write(
 		&Root.join("Element/Test/Output.rs"),
+
 		"// Generated by Another Producer; do not edit.\n",
 	);
 
@@ -678,6 +741,7 @@ fn CheckReportsStaleDriftedMissingAndHeaderFindings() {
 			Each.Kind == Provenance::Check::Kind::HeaderMismatch
 				&& Each.ID == "Test.Generator"
 		}),
+
 		"wrong banner is a HeaderMismatch: {Header:?}"
 	);
 
@@ -685,6 +749,7 @@ fn CheckReportsStaleDriftedMissingAndHeaderFindings() {
 		!Provenance::Check::Fn_From(&Root, &Ledger)
 			.expect("gate findings")
 			.is_empty(),
+
 		"the gate fails while findings remain"
 	);
 
@@ -693,6 +758,7 @@ fn CheckReportsStaleDriftedMissingAndHeaderFindings() {
 
 #[test]
 fn AnnotatedDeclaredInputMatchesCleanedRecordedPath() {
+
 	let Root = Scratch("annotated-input");
 
 	let mut Ledger = Ledger(&Root);
@@ -721,6 +787,7 @@ fn AnnotatedDeclaredInputMatchesCleanedRecordedPath() {
 
 	assert!(
 		Fresh.is_empty(),
+
 		"annotated declared input matches its cleaned recorded path: {Fresh:?}"
 	);
 
@@ -737,6 +804,7 @@ fn AnnotatedDeclaredInputMatchesCleanedRecordedPath() {
 				&& Each.ID == "Test.Generator"
 				&& Each.Path == "Element/Test/Input.txt"
 		}),
+
 		"annotated input drift is still a StaleInput: {Stale:?}"
 	);
 
@@ -745,11 +813,13 @@ fn AnnotatedDeclaredInputMatchesCleanedRecordedPath() {
 
 #[test]
 fn HostedProvenanceParsesVersionedBanners() {
+
 	let Line =
 		Hosted::Provenance::Line::Versioned::Fn("Maintain FactKeys", "1.0.0");
 
 	assert_eq!(
 		Line,
+
 		"// Generated by Maintain FactKeys (v1.0.0); do not edit."
 	);
 
@@ -762,19 +832,25 @@ fn HostedProvenanceParsesVersionedBanners() {
 
 	assert!(Hosted::Provenance::Match::Fn(
 		&Line,
+
 		"Maintain FactKeys",
+
 		Some("1.0.0")
 	));
 
 	assert!(!Hosted::Provenance::Match::Fn(
 		&Line,
+
 		"Maintain FactKeys",
+
 		Some("2.0.0")
 	));
 
 	assert!(!Hosted::Provenance::Match::Fn(
 		&Line,
+
 		"Another Producer",
+
 		Some("1.0.0")
 	));
 
@@ -782,25 +858,33 @@ fn HostedProvenanceParsesVersionedBanners() {
 
 	assert!(Hosted::Provenance::Match::Fn(
 		&Legacy,
+
 		"Maintain FactKeys",
+
 		Some("1.0.0")
 	));
 
 	assert!(Hosted::Provenance::Match::Fn(
 		"// Generated by `Maintain FactKeys` from parsed VS Code facts; do not edit.",
+
 		"Maintain FactKeys",
+
 		Some("1.0.0")
 	));
 
 	assert!(Hosted::Provenance::Match::Fn(
 		"// Generated by Maintain KnowledgeDCE from the static channel route mirror; do not edit.",
+
 		"Maintain KnowledgeDCE",
+
 		Some("5.0.0")
 	));
 
 	assert!(!Hosted::Provenance::Match::Fn(
 		"// Generated by Maintain Codegen Sync from another source; do not edit.",
+
 		"Maintain Codegen",
+
 		Some("1.0.0")
 	));
 
@@ -811,12 +895,15 @@ fn HostedProvenanceParsesVersionedBanners() {
 			.expect("tagged banner")
 			.Version
 			.as_deref(),
+
 		Some("Land.ContributionGraph/1")
 	);
 
 	assert!(Hosted::Provenance::Match::Fn(
 		Tagged,
+
 		"Maintain ContributionGraph",
+
 		Some("Land.ContributionGraph/1")
 	));
 
@@ -828,6 +915,7 @@ fn HostedProvenanceParsesVersionedBanners() {
 			.expect("markdown banner")
 			.Version
 			.as_deref(),
+
 		Some("2.0.0")
 	);
 
@@ -841,41 +929,51 @@ fn HostedProvenanceParsesVersionedBanners() {
 			.expect("hash banner")
 			.Version
 			.as_deref(),
+
 		Some("1.0.0")
 	);
 
 	assert!(Hosted::Provenance::Match::Fn(
 		&Hash,
+
 		"Maintain Template",
+
 		Some("1.0.0")
 	));
 
 	assert!(Hosted::Provenance::Match::Fn(
 		"# Generated by Maintain Template from .config/land/profiles.toml; do not edit.",
+
 		"Maintain Template",
+
 		Some("1.0.0")
 	));
 }
 
 #[test]
 fn ProvenanceDomainIsCatalogued() {
+
 	let IDs = LibraryMaintain::Derivation::Catalog::IDs();
 
 	assert!(
 		IDs.contains(&"Maintain.Provenance"),
+
 		"shared derivation catalog lists Maintain.Provenance: {IDs:?}"
 	);
 }
 
 fn Rewrite_Ledger(
 	Ledger: &mut LibraryMaintain::Registry::Ledger::RegistryLedgerRow,
+
 	Mutate: impl FnOnce(&mut LibraryMaintain::Registry::Ledger::RegistryLedgerRow),
 ) {
+
 	Mutate(Ledger);
 }
 
 #[test]
 fn CoverageClassifiesCertificateGateAndDirectiveRows() {
+
 	let Root = Scratch("coverage");
 
 	let mut Ledger = Ledger(&Root);
@@ -971,6 +1069,7 @@ fn CoverageClassifiesCertificateGateAndDirectiveRows() {
 
 	assert_eq!(
 		Coverage.Uncovered[0].Kind,
+
 		Provenance::Check::Kind::MissingCoverage
 	);
 
@@ -979,14 +1078,18 @@ fn CoverageClassifiesCertificateGateAndDirectiveRows() {
 
 #[test]
 fn CertificateCoveredRowCountsAsCertificateCovered() {
+
 	let Root = Scratch("coverage-certificate");
 
 	let mut Ledger = Ledger(&Root);
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Test Producer",
+
 		"1.0.0",
+
 		"Test.Domain",
+
 		"cargo run -q -p Maintain -- Test",
 	);
 
@@ -996,6 +1099,7 @@ fn CertificateCoveredRowCountsAsCertificateCovered() {
 
 	Write(
 		&Root.join("Element/Test/Certificate.json"),
+
 		&Hosted::Provenance::Emit::JSON(&Certificate).expect("certificate"),
 	);
 
@@ -1025,6 +1129,7 @@ fn CertificateCoveredRowCountsAsCertificateCovered() {
 
 #[test]
 fn CheckReportsTypedCoverageAndCertificateKinds() {
+
 	let Root = Scratch("typed-findings");
 
 	let mut Ledger = Ledger(&Root);
@@ -1038,6 +1143,7 @@ fn CheckReportsTypedCoverageAndCertificateKinds() {
 		Provenance::Check::Fn_From(&Root, &Ledger)
 			.expect("fresh check")
 			.is_empty(),
+
 		"fresh scratch has no findings"
 	);
 
@@ -1054,6 +1160,7 @@ fn CheckReportsTypedCoverageAndCertificateKinds() {
 			Each.Kind == Provenance::Check::Kind::MissingCoverage
 				&& Each.ID == "Test.Generator"
 		}),
+
 		"outputs without certificate or gate are MissingCoverage: {Findings:?}"
 	);
 
@@ -1075,6 +1182,7 @@ fn CheckReportsTypedCoverageAndCertificateKinds() {
 			Each.Kind == Provenance::Check::Kind::CertificateNotDeclared
 				&& Each.ID == "Test.Generator"
 		}),
+
 		"a certificate that is not a declared output is CertificateNotDeclared: \
 		 {Findings:?}"
 	);
@@ -1083,16 +1191,22 @@ fn CheckReportsTypedCoverageAndCertificateKinds() {
 	// producer mismatch is a typed CertificateGenerator finding.
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Other Producer",
+
 		"1.0.0",
+
 		"Test.Domain",
+
 		"cargo run -q -p Maintain -- Test",
 	);
 
 	Write(
 		&Root.join("Element/Test/Certificate.json"),
+
 		&Hosted::Provenance::Emit::JSON(&Hosted::Provenance::Emit::Draft(
 			&Generator,
+
 			&Hosted::Derivation::Key::Of(&[b"typed-finding"]),
+
 			&[],
 		))
 		.expect("certificate"),
@@ -1113,6 +1227,7 @@ fn CheckReportsTypedCoverageAndCertificateKinds() {
 			Each.Kind == Provenance::Check::Kind::CertificateGenerator
 				&& Each.ID == "Test.Generator"
 		}),
+
 		"a certificate for another generator is CertificateGenerator: \
 		 {Findings:?}"
 	);
@@ -1122,6 +1237,7 @@ fn CheckReportsTypedCoverageAndCertificateKinds() {
 
 #[test]
 fn ProblemCodesMapToTypedFindingKinds() {
+
 	use LibraryMaintain::Provenance::Check::Kind;
 
 	assert_eq!(Kind::From_Problem_Code("StaleInput"), Kind::StaleInput);
@@ -1132,6 +1248,7 @@ fn ProblemCodesMapToTypedFindingKinds() {
 
 	assert_eq!(
 		Kind::From_Problem_Code("InvariantFailed"),
+
 		Kind::InvariantFailed
 	);
 
@@ -1143,12 +1260,14 @@ fn ProblemCodesMapToTypedFindingKinds() {
 
 	assert_eq!(
 		serde_json::to_string(&Kind::DriftedOutput).expect("kind json"),
+
 		"\"DriftedOutput\""
 	);
 }
 
 #[test]
 fn LedgerRowsAreCertificateOrGateCovered() {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
 		.parent()
 		.expect("Element directory")
@@ -1163,6 +1282,7 @@ fn LedgerRowsAreCertificateOrGateCovered() {
 
 	assert!(
 		Coverage.Uncovered.is_empty(),
+
 		"every generated artifact row is certificate-covered, gate-covered or \
 		 directive-only: {:?}",
 		Coverage.Uncovered
@@ -1178,6 +1298,7 @@ fn LedgerRowsAreCertificateOrGateCovered() {
 
 #[test]
 fn CoverageRequiresExplicitCertificatePolicy() {
+
 	let Root = Scratch("coverage-policy");
 
 	let mut Ledger = Ledger(&Root);
@@ -1194,7 +1315,9 @@ fn CoverageRequiresExplicitCertificatePolicy() {
 			Each.ID == "Test.Generator"
 				&& Each.Kind == Provenance::Check::Kind::InvalidPolicy
 		}),
+
 		"a mismatched explicit CertificatePolicy is InvalidPolicy: {:?}",
+
 		Coverage.Uncovered
 	);
 
@@ -1206,6 +1329,7 @@ fn CoverageRequiresExplicitCertificatePolicy() {
 			Each.ID == "Test.Generator"
 				&& Each.Kind == Provenance::Check::Kind::InvalidPolicy
 		}),
+
 		"a mismatched explicit CertificatePolicy is InvalidPolicy: {Findings:?}"
 	);
 
@@ -1214,7 +1338,9 @@ fn CoverageRequiresExplicitCertificatePolicy() {
 
 #[test]
 fn GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild()
+
 {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
 		.parent()
 		.expect("Element directory")
@@ -1226,7 +1352,9 @@ fn GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild()
 
 	for ID in [
 		"Maintain.DecisionPolicy",
+
 		"Maintain.StateAuthority",
+
 		"Maintain.TestBuildContract",
 	] {
 		let Row = Ledger
@@ -1237,6 +1365,7 @@ fn GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild()
 
 		assert_eq!(
 			Row.CertificatePolicy, "GateOnly",
+
 			"{ID} must declare explicit GateOnly CertificatePolicy"
 		);
 
@@ -1251,9 +1380,12 @@ fn GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild()
 /// the declared-inputs stage digest.
 fn Assert_Table_Selector_Changes(
 	Root: &Path,
+
 	Name: &str,
+
 	Mutate: impl FnOnce(),
 ) {
+
 	let Selector = format!("Target/Knowledge.redb#{Name}");
 
 	let Before_Row = ::Generator::Provenance::Digest::Input(Root, &Selector);
@@ -1264,6 +1396,7 @@ fn Assert_Table_Selector_Changes(
 
 	let Before = ::Generator::Provenance::Digest::Declared_Inputs_Digest(
 		Root,
+
 		&[Selector.as_str()],
 	);
 
@@ -1275,22 +1408,26 @@ fn Assert_Table_Selector_Changes(
 
 	assert_ne!(
 		Before_Row.SHA256, After_Row.SHA256,
+
 		"{Name} table digest changes when its rows change"
 	);
 
 	let After = ::Generator::Provenance::Digest::Declared_Inputs_Digest(
 		Root,
+
 		&[Selector.as_str()],
 	);
 
 	assert_ne!(
 		Before, After,
+
 		"Declared_Inputs_Digest changes when the {Name} table changes"
 	);
 }
 
 #[test]
 fn EveryDeclaredStoreSelectorResolvesToARealTableDigest() {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
 		.parent()
 		.expect("Element directory")
@@ -1313,15 +1450,21 @@ fn EveryDeclaredStoreSelectorResolvesToARealTableDigest() {
 
 			assert_ne!(
 				Row.Kind, "Missing",
+
 				"{} declares unresolved store selector {}",
+
 				Each.ID, Row.Path
 			);
 
 			assert_eq!(
 				Row.SHA256.len(),
+
 				64,
+
 				"{} {} has a real table digest",
+
 				Each.ID,
+
 				Row.Path
 			);
 
@@ -1331,31 +1474,54 @@ fn EveryDeclaredStoreSelectorResolvesToARealTableDigest() {
 
 	for Expected in [
 		"Target/Knowledge.redb#Contract.Service",
+
 		"Target/Knowledge.redb#Contract.Schema",
+
 		"Target/Knowledge.redb#Contract.Channel",
+
 		"Target/Knowledge.redb#Contract.Command",
+
 		"Target/Knowledge.redb#Contract.Proxy",
+
 		"Target/Knowledge.redb#Contract.Selection",
+
 		"Target/Knowledge.redb#Inventory.Surface",
+
 		"Target/Knowledge.redb#Inventory.Menu",
+
 		"Target/Knowledge.redb#Inventory.Keybinding",
+
 		"Target/Knowledge.redb#Lifecycle.Event",
+
 		"Target/Knowledge.redb#Interface.ExtensionPoint",
+
 		"Target/Knowledge.redb#Projection.Consumer",
+
 		"Target/Knowledge.redb#Build.Plan.Editor",
+
 		"Target/Knowledge.redb#Upstream.PromptLocation",
+
 		"Target/Knowledge.redb#Upstream.Constant",
+
 		"Target/Knowledge.redb#Upstream.LifecyclePhase",
+
 		"Target/Knowledge.redb#Upstream.EffectClaim",
+
 		"Target/Knowledge.redb#Upstream.VSCodeSchema",
+
 		"Target/Knowledge.redb#Upstream.VSCodeDTSSurface",
+
 		"Target/Knowledge.redb#Upstream.FactScan",
+
 		"Target/Knowledge.redb#Upstream.FactSnapshot",
+
 		"Target/Knowledge.redb#Upstream.VSCodeAPI",
+
 		"Target/Knowledge.redb#Upstream.VSCodeDTS",
 	] {
 		assert!(
 			Declared.iter().any(|Each| Each.as_str() == Expected),
+
 			"declared ledger selector {Expected} resolves"
 		);
 	}
@@ -1363,6 +1529,7 @@ fn EveryDeclaredStoreSelectorResolvesToARealTableDigest() {
 
 #[test]
 fn StoreSelectorsDigestTheirTypedTableRows() {
+
 	let Root = Scratch("store-selectors");
 
 	let Store_Path = Root.join("Target/Knowledge.redb");
@@ -1371,6 +1538,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 
 	Store::Contract::Command::Write(
 		&Store_Path,
+
 		&[Store::Contract::Command::Type {
 			ID: String::from("test.command"),
 
@@ -1389,50 +1557,95 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 
 	for Name in [
 		"Build.Freeze",
+
 		"Build.Lock",
+
 		"Build.Plan",
+
 		"Contract.Capability",
+
 		"Contract.Channel",
+
 		"Contract.Command",
+
 		"Contract.Composition",
+
 		"Contract.Condition",
+
 		"Contract.Proxy",
+
 		"Contract.Route",
+
 		"Contract.Schema",
+
 		"Contract.Selection",
+
 		"Contract.Service",
+
 		"Flow.Connection",
+
 		"Flow.Hook",
+
 		"Flow.Rail",
+
 		"Interface.Boundary",
+
 		"Interface.Extension",
+
 		"Interface.ExtensionPoint",
+
 		"Interface.Host",
+
 		"Interface.Host.Declaration.Entry",
+
 		"Inventory.Keybinding",
+
 		"Inventory.Menu",
+
 		"Inventory.Surface",
+
 		"Knowledge.Concept",
+
 		"Knowledge.Mined",
+
 		"Lifecycle.Event",
+
 		"Lifecycle.StateFamily",
+
 		"Lifecycle.Terminal",
+
 		"Projection.Column",
+
 		"Projection.Consumer",
+
 		"Projection.Filter",
+
 		"Projection.Index",
+
 		"Projection.Listener",
+
 		"Projection.Requirement",
+
 		"Projection.Subscription",
+
 		"Projection.View",
+
 		"Upstream.Constant",
+
 		"Upstream.EffectClaim",
+
 		"Upstream.FactScan",
+
 		"Upstream.FactSnapshot",
+
 		"Upstream.LifecyclePhase",
+
 		"Upstream.PromptLocation",
+
 		"Upstream.VSCodeAPI",
+
 		"Upstream.VSCodeDTS",
+
 		"Upstream.VSCodeDTSSurface",
 	] {
 		let Selector = format!("Target/Knowledge.redb#{Name}");
@@ -1447,6 +1660,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Contract.Command", || {
 		Store::Contract::Command::Write(
 			&Store_Path,
+
 			&[Store::Contract::Command::Type {
 				ID: String::from("test.command.changed"),
 
@@ -1467,6 +1681,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Contract.Service", || {
 		Store::Contract::Service::Write(
 			&Store_Path,
+
 			&[Store::Contract::Service::Type {
 				ID: String::from("testService"),
 
@@ -1503,6 +1718,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Contract.Schema", || {
 		Store::Contract::Schema::Write(
 			&Store_Path,
+
 			&[Store::Contract::Schema::Type {
 				ID: String::from("vs/test.ts#ITest"),
 
@@ -1533,6 +1749,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Contract.Channel", || {
 		Store::Contract::Channel::Write(
 			&Store_Path,
+
 			&[Store::Contract::Channel::Type {
 				ID: String::from("testChannel"),
 
@@ -1557,6 +1774,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Contract.Proxy", || {
 		Store::Contract::Proxy::Write(
 			&Store_Path,
+
 			&[Store::Contract::Proxy::Type {
 				ID: String::from("MainThreadTest"),
 
@@ -1579,6 +1797,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Contract.Route", || {
 		Store::Contract::Route::Write(
 			&Store_Path,
+
 			&[Store::Contract::Route::Type {
 				Command: String::from("test.command"),
 
@@ -1597,6 +1816,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Contract.Selection", || {
 		Store::Contract::Selection::Write(
 			&Store_Path,
+
 			&[Store::Contract::Selection::Type {
 				ID: String::from("Active"),
 
@@ -1611,6 +1831,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Inventory.Menu", || {
 		Store::Inventory::Menu::Write(
 			&Store_Path,
+
 			&[Store::Inventory::Menu::Type {
 				Command: String::from("test.command"),
 
@@ -1629,6 +1850,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Inventory.Keybinding", || {
 		Store::Inventory::Keybinding::Write(
 			&Store_Path,
+
 			&[Store::Inventory::Keybinding::Type {
 				Command: String::from("test.command"),
 
@@ -1649,6 +1871,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Inventory.Surface", || {
 		Store::Inventory::Surface::Write(
 			&Store_Path,
+
 			&[Store::Inventory::Surface::Type {
 				ID: String::from(
 					"RendererMain/channel-registration/testChannel",
@@ -1681,6 +1904,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Lifecycle.Event", || {
 		Store::Lifecycle::Event::Write(
 			&Store_Path,
+
 			&[Store::Lifecycle::Event::Type {
 				Service: String::from("ITestService"),
 
@@ -1699,6 +1923,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Interface.ExtensionPoint", || {
 		Store::Interface::ExtensionPoint::Write(
 			&Store_Path,
+
 			&[Store::Interface::ExtensionPoint::Type {
 				ID: String::from("test.point"),
 
@@ -1715,6 +1940,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Projection.Consumer", || {
 		Store::Projection::Consumer::Write(
 			&Store_Path,
+
 			&[Store::Projection::Consumer::Type {
 				Service: String::from("testService@vs/test.ts"),
 
@@ -1731,6 +1957,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Build.Plan.Editor", || {
 		Store::Build::Plan::Write(
 			&Store_Path,
+
 			&[Store::Build::Plan::Type {
 				ID: String::from("Editor"),
 
@@ -1750,12 +1977,14 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 
 	let Editor_Before = ::Generator::Provenance::Digest::Input(
 		&Root,
+
 		"Target/Knowledge.redb#Build.Plan.Editor",
 	)
 	.SHA256;
 
 	Store::Build::Plan::Write(
 		&Store_Path,
+
 		&[
 			Store::Build::Plan::Type {
 				ID: String::from("Editor"),
@@ -1770,6 +1999,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 
 				Derivation: String::from("test"),
 			},
+
 			Store::Build::Plan::Type {
 				ID: String::from("Other"),
 
@@ -1789,17 +2019,21 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 
 	assert_eq!(
 		Editor_Before,
+
 		::Generator::Provenance::Digest::Input(
 			&Root,
+
 			"Target/Knowledge.redb#Build.Plan.Editor"
 		)
 		.SHA256,
+
 		"another plan row leaves Build.Plan.Editor unchanged"
 	);
 
 	Assert_Table_Selector_Changes(&Root, "Upstream.Constant", || {
 		Store::Upstream::Constant::Write(
 			&Store_Path,
+
 			&[Store::Upstream::Constant::Type {
 				Name: String::from("TEST_CONSTANT"),
 
@@ -1816,6 +2050,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Upstream.EffectClaim", || {
 		Store::Upstream::EffectClaim::Write(
 			&Store_Path,
+
 			&[Store::Upstream::EffectClaim::Type {
 				Domain: String::from("test"),
 
@@ -1832,6 +2067,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Upstream.FactScan", || {
 		Store::Upstream::FactScan::Write(
 			&Store_Path,
+
 			&[Store::Upstream::FactScan::Type {
 				Key: String::from("Rest.Fact"),
 
@@ -1848,6 +2084,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Upstream.FactSnapshot", || {
 		Store::Upstream::FactSnapshot::Write(
 			&Store_Path,
+
 			&[Store::Upstream::FactSnapshot::Type {
 				Key: String::from("Rest.Fact"),
 
@@ -1882,6 +2119,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Upstream.LifecyclePhase", || {
 		Store::Upstream::LifecyclePhase::Write(
 			&Store_Path,
+
 			&[Store::Upstream::LifecyclePhase::Type {
 				Name: String::from("Starting"),
 
@@ -1896,6 +2134,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Upstream.PromptLocation", || {
 		Store::Upstream::PromptLocation::Write(
 			&Store_Path,
+
 			&[Store::Upstream::PromptLocation::Type {
 				Family: String::from("Folder"),
 
@@ -1916,6 +2155,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Upstream.VSCodeAPI", || {
 		Store::Upstream::VSCodeAPI::Write(
 			&Store_Path,
+
 			&[Store::Upstream::VSCodeAPI::Type {
 				ID: String::from("RendererExtHost/vscode-api/test"),
 
@@ -1946,6 +2186,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Upstream.VSCodeDTS", || {
 		Store::Upstream::VSCodeDTS::Write(
 			&Store_Path,
+
 			&[Store::Upstream::VSCodeDTS::Type {
 				Key: String::from("vscode-dts"),
 
@@ -1962,6 +2203,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Upstream.VSCodeDTSSurface", || {
 		Store::Upstream::VSCodeDTSSurface::Write(
 			&Store_Path,
+
 			&[Store::Upstream::VSCodeDTSSurface::Type {
 				Index: 0,
 
@@ -1979,6 +2221,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 
 	Store::Upstream::VSCodeSchemaMeta::Write(
 		&Store_Path,
+
 		&[Store::Upstream::VSCodeSchemaMeta::Type {
 			Key: String::from("schema"),
 
@@ -1996,6 +2239,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Assert_Table_Selector_Changes(&Root, "Upstream.VSCodeSchema", || {
 		Store::Upstream::VSCodeSchemaAPI::Write(
 			&Store_Path,
+
 			&[Store::Upstream::VSCodeSchemaAPI::Type {
 				Index: 0,
 
@@ -2016,6 +2260,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 
 #[test]
 fn ParallelManifestAndCheckMatchSequentialPasses() {
+
 	// Negative control for the parallel entry hashing and per-row finding
 	// checks: concurrent manifest builds and provenance checks over one scratch
 	// tree must produce the exact same manifest bytes and finding rows as a
@@ -2044,6 +2289,7 @@ fn ParallelManifestAndCheckMatchSequentialPasses() {
 		Sequential_Findings
 			.iter()
 			.any(|Each| Each.Kind == Provenance::Check::Kind::StaleInput),
+
 		"the scratch tree produces stale-input findings"
 	);
 
@@ -2077,11 +2323,13 @@ fn ParallelManifestAndCheckMatchSequentialPasses() {
 	for (Text, Findings) in Concurrent {
 		assert_eq!(
 			Text, Sequential_Text,
+
 			"concurrent manifest bytes equal the sequential pass"
 		);
 
 		assert_eq!(
 			Findings, Sequential_Findings,
+
 			"concurrent findings equal the sequential pass"
 		);
 	}
@@ -2094,12 +2342,14 @@ fn ParallelManifestAndCheckMatchSequentialPasses() {
 // ---------------------------------------------------------------------------
 
 fn Seed_Shard_Store(Root: &Path) -> PathBuf {
+
 	let Store_Path = Root.join("Target/Knowledge.redb");
 
 	std::fs::create_dir_all(Root.join("Target")).expect("target directory");
 
 	Store::Contract::Command::Write(
 		&Store_Path,
+
 		&[Store::Contract::Command::Type {
 			ID: String::from("test.command"),
 
@@ -2118,6 +2368,7 @@ fn Seed_Shard_Store(Root: &Path) -> PathBuf {
 
 	Store::Upstream::Constant::Write(
 		&Store_Path,
+
 		&[Store::Upstream::Constant::Type {
 			Name: String::from("test.constant"),
 
@@ -2137,8 +2388,10 @@ fn Seed_Shard_Store(Root: &Path) -> PathBuf {
 
 fn Shard_Certificate(
 	Inputs: Vec<Hosted::Certificate::DigestRow>,
+
 	Outputs: Vec<Hosted::Certificate::DigestRow>,
 ) -> Hosted::Derivation::Certificate {
+
 	Hosted::Derivation::Certificate {
 		Schema: Hosted::Certificate::Schema.to_string(),
 
@@ -2175,6 +2428,7 @@ fn Shard_Certificate(
 }
 
 fn Command_Row(ID: &str, Line: u32) -> Store::Contract::Command::Type {
+
 	Store::Contract::Command::Type {
 		ID: ID.to_string(),
 
@@ -2192,12 +2446,14 @@ fn Command_Row(ID: &str, Line: u32) -> Store::Contract::Command::Type {
 
 #[test]
 fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
+
 	let _Serial = TestSupport::Serial::Fn();
 
 	let Root = Scratch("shard-merkle");
 
 	let _Shared = Environment::Set::Fn(
 		"LAND_SHARED_CACHE",
+
 		Some(&Root.join("Target/build-reactor").to_string_lossy()),
 	);
 
@@ -2214,13 +2470,17 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 
 	assert_eq!(
 		Roots.iter().map(|(Name, _)| Name.clone()).collect::<Vec<_>>(),
+
 		Names,
+
 		"roots follow Store::Shard::All order"
 	);
 
 	assert_eq!(
 		Roots,
+
 		Provenance::Shard::Roots(&Root).expect("repeated shard roots"),
+
 		"per-shard Merkle roots are deterministic"
 	);
 
@@ -2229,6 +2489,7 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 
 	assert_eq!(
 		Root_All,
+
 		Provenance::Shard::Root_All(&Root).expect("repeated store shard root")
 	);
 
@@ -2255,7 +2516,9 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 	assert_eq!(
 		Provenance::Shard::All_Problems(&Root, false)
 			.expect("uncached shard verify"),
+
 		Full,
+
 		"uncached per-shard verification equals full-store Verify"
 	);
 
@@ -2266,11 +2529,13 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 
 	assert!(
 		First.iter().all(|Each| Each.Passed && Each.Problems.is_empty()),
+
 		"{First:?}"
 	);
 
 	assert!(
 		First.iter().all(|Each| Each.Cache != Hosted::Stage::Cache_Status::Hit),
+
 		"first pass computes every shard body"
 	);
 
@@ -2291,8 +2556,11 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 
 		assert_eq!(
 			Each.Cache,
+
 			Hosted::Stage::Cache_Status::Hit,
+
 			"{} must reuse its verified pass",
+
 			Each.Shard
 		);
 
@@ -2311,6 +2579,7 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 	for Name in &Names {
 		assert!(
 			Shard_Rows.iter().any(|Each| &Each.Name == Name && Each.Passed),
+
 			"shared Outcomes ledger lists shard {Name}"
 		);
 	}
@@ -2319,7 +2588,9 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 
 	assert_eq!(
 		Report["shards"].as_array().map(Vec::len),
+
 		Some(Names.len()),
+
 		"JSON_With surfaces per-shard results"
 	);
 
@@ -2329,6 +2600,7 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 	// every other shard replays its verified pass.
 	Store::Contract::Command::Write(
 		&Store_Path,
+
 		&[Command_Row("test.command", 1), Command_Row("test.command.two", 2)],
 	)
 	.expect("mutate contract shard");
@@ -2356,8 +2628,11 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 
 		assert_eq!(
 			Each.Cache,
+
 			Hosted::Stage::Cache_Status::Hit,
+
 			"{} must not recompute for another shard's change",
+
 			Each.Shard
 		);
 	}
@@ -2369,7 +2644,9 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 
 	assert_eq!(
 		Provenance::Shard::All_Problems(&Root, true).expect("cached problems"),
+
 		Full_After,
+
 		"cached per-shard problems equal full-store Verify"
 	);
 
@@ -2378,6 +2655,7 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 	assert!(
 		Store::Shard::Seal::Fn(
 			&Store_Path,
+
 			Store::Shard::Enum::StoreShardEnum::Contract
 		)
 		.expect("reseal contract")
@@ -2412,6 +2690,7 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 			.find(|Each| Each.Shard == "Contract")
 			.expect("reused contract result")
 			.Cache,
+
 		Hosted::Stage::Cache_Status::Hit
 	);
 
@@ -2420,6 +2699,7 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 
 #[test]
 fn CertificateShardDigestTracksOnlyReferencedShardRoots() {
+
 	let Root = Scratch("certificate-shard");
 
 	let Store_Path = Seed_Shard_Store(&Root);
@@ -2442,11 +2722,13 @@ fn CertificateShardDigestTracksOnlyReferencedShardRoots() {
 
 	let Contract = Shard_Certificate(
 		vec![Row("Target/Knowledge.redb#Contract.Command")],
+
 		Vec::new(),
 	);
 
 	let Upstream = Shard_Certificate(
 		vec![Row("Target/Knowledge.redb#Upstream.Constant")],
+
 		Vec::new(),
 	);
 
@@ -2471,6 +2753,7 @@ fn CertificateShardDigestTracksOnlyReferencedShardRoots() {
 		Provenance::Shard::Section_Shards(
 			"Target/Knowledge.redb#Contract.Command"
 		),
+
 		vec!["Contract"]
 	);
 
@@ -2478,6 +2761,7 @@ fn CertificateShardDigestTracksOnlyReferencedShardRoots() {
 		Provenance::Shard::Section_Shards(
 			"Target/Knowledge.redb#DerivedDecisionPolicy"
 		),
+
 		vec!["Derived"]
 	);
 
@@ -2489,6 +2773,7 @@ fn CertificateShardDigestTracksOnlyReferencedShardRoots() {
 	// reference that shard; a certificate on another shard keeps its digest.
 	Store::Contract::Command::Write(
 		&Store_Path,
+
 		&[Command_Row("test.command", 1), Command_Row("test.command.two", 2)],
 	)
 	.expect("mutate contract shard");
@@ -2498,11 +2783,13 @@ fn CertificateShardDigestTracksOnlyReferencedShardRoots() {
 
 	assert_ne!(
 		Provenance::Shard::Certificate_Shard_Digest(&Changed_Roots, &Contract),
+
 		Contract_Digest
 	);
 
 	assert_eq!(
 		Provenance::Shard::Certificate_Shard_Digest(&Changed_Roots, &Upstream),
+
 		Upstream_Digest
 	);
 
@@ -2510,6 +2797,7 @@ fn CertificateShardDigestTracksOnlyReferencedShardRoots() {
 }
 
 fn Constant_Row(Name: &str) -> Store::Upstream::Constant::Type {
+
 	Store::Upstream::Constant::Type {
 		Name: Name.to_string(),
 
@@ -2522,6 +2810,7 @@ fn Constant_Row(Name: &str) -> Store::Upstream::Constant::Type {
 }
 
 fn Service_Row(ID: &str) -> Store::Contract::Service::Type {
+
 	Store::Contract::Service::Type {
 		Dependents: 0,
 
@@ -2556,6 +2845,7 @@ fn Service_Row(ID: &str) -> Store::Contract::Service::Type {
 fn Verified_Certificate(
 	Inputs: Vec<Hosted::Certificate::DigestRow>,
 ) -> Hosted::Derivation::Certificate {
+
 	let Input_Key =
 		Hosted::Derivation::Key::Of(&[b"certificate-test".as_slice()]);
 
@@ -2599,6 +2889,7 @@ fn Verified_Certificate(
 fn Certificate_Outcomes(
 	Root: &Path,
 ) -> Vec<LibraryMaintain::Validate::Incremental::Outcome_Row> {
+
 	LibraryMaintain::Validate::Incremental::Outcomes(Root)
 		.into_iter()
 		.filter(|Each| {
@@ -2610,12 +2901,14 @@ fn Certificate_Outcomes(
 
 #[test]
 fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
+
 	let _Serial = TestSupport::Serial::Fn();
 
 	let Root = Scratch("certificate-shard-cache");
 
 	let _Shared = Environment::Set::Fn(
 		"LAND_SHARED_CACHE",
+
 		Some(&Root.join("Target/build-reactor").to_string_lossy()),
 	);
 
@@ -2651,8 +2944,11 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Maintain Test",
+
 		"test/1",
+
 		"Maintain.Test",
+
 		"Maintain Test",
 	);
 
@@ -2663,9 +2959,13 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 		LibraryMaintain::Validate::Certificate::Verify_Certificate_With(
 			&Root,
+
 			"Cert.json",
+
 			&Fresh,
+
 			&Generator,
+
 			Resolve,
 		)
 	};
@@ -2699,12 +2999,14 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 	// certificate's referenced section unchanged: the cached pass is reused.
 	Store::Upstream::Constant::Write(
 		&Store_Path,
+
 		&[Constant_Row("test.constant"), Constant_Row("test.constant.two")],
 	)
 	.expect("change upstream shard");
 
 	assert!(
 		Check().is_empty(),
+
 		"other-shard change keeps the certificate pass"
 	);
 
@@ -2714,6 +3016,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 	assert_eq!(
 		Other[0].Input_Digest, Original_Input,
+
 		"another shard's change must not invalidate the certificate outcome"
 	);
 
@@ -2722,6 +3025,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 	// shard-aware key misses and the certificate recomputes and passes.
 	Store::Contract::Service::Write(
 		&Store_Path,
+
 		&[Service_Row("test.service")],
 	)
 	.expect("change sibling contract table");
@@ -2734,6 +3038,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 	assert_ne!(
 		Shard_Changed[0].Input_Digest, Original_Input,
+
 		"a changed per-shard Merkle root must change the certificate outcome key"
 	);
 
@@ -2743,6 +3048,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 	// outcome is never recorded, so the recorded pass stays the prior key.
 	Store::Contract::Command::Write(
 		&Store_Path,
+
 		&[Command_Row("test.command", 1), Command_Row("test.command.two", 2)],
 	)
 	.expect("change referenced section");
@@ -2751,6 +3057,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 	assert!(
 		!Stale.is_empty(),
+
 		"a stale referenced section must fail certificate verification"
 	);
 
@@ -2760,6 +3067,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 	assert_eq!(
 		Failed[0].Input_Digest, Shard_Input,
+
 		"a failed verification must not overwrite the recorded pass"
 	);
 
@@ -2767,6 +3075,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 	// the cached pass without recomputing.
 	Store::Contract::Command::Write(
 		&Store_Path,
+
 		&[Command_Row("test.command", 1)],
 	)
 	.expect("restore referenced section");
@@ -2785,6 +3094,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 	assert_eq!(
 		Provenance::Shard::Certificate_Shard_Digest_For(&Root, &Fresh),
+
 		Provenance::Shard::Certificate_Shard_Digest(&Roots, &Fresh)
 	);
 
@@ -2800,6 +3110,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 			Policy: String::from("CheckedIn"),
 		}],
+
 		Vec::new(),
 	);
 
@@ -2811,6 +3122,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 	// Full-store Verify equivalence is preserved after the direct writes.
 	assert_eq!(
 		Provenance::Shard::All_Problems(&Root, false).expect("shard problems"),
+
 		Store::Shard::Verify::Fn(&Store_Path).expect("full verify")
 	);
 
@@ -2835,10 +3147,14 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 	assert_eq!(
 		(
 			Certificate_Row.Hits,
+
 			Certificate_Row.Misses,
+
 			Certificate_Row.Rechecks,
+
 			Certificate_Row.Recorded
 		),
+
 		(3, 3, 0, 2)
 	);
 
@@ -2868,6 +3184,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 	assert_eq!(
 		Verification.Certificate.as_ref().map(|Each| Each.Recorded),
+
 		Some(2)
 	);
 
@@ -2876,7 +3193,9 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 			.Certificate_Outcomes
 			.iter()
 			.any(|Each| Each.Name == "Cert.json" && Each.Passed),
+
 		"{:?}",
+
 		Verification.Certificate_Outcomes
 	);
 
@@ -2905,6 +3224,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 			.lines()
 			.filter(|Each| Each.contains("\"kind\":\"shard-root\""))
 			.count(),
+
 		13
 	);
 
@@ -2913,11 +3233,13 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 			.lines()
 			.filter(|Each| Each.contains("\"kind\":\"certificate-row\""))
 			.count(),
+
 		1
 	);
 
 	assert!(JSONL.lines().any(|Each| {
 		Each.contains("\"kind\":\"certificate-row\"")
+
 			&& Each.contains("Cert.json")
 	}));
 
@@ -2967,12 +3289,14 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 #[test]
 fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
+
 	let _Serial = TestSupport::Serial::Fn();
 
 	let Root = Scratch("shard-provenance-gate-metrics");
 
 	let _Shared = Environment::Set::Fn(
 		"LAND_SHARED_CACHE",
+
 		Some(&Root.join("Target/build-reactor").to_string_lossy()),
 	);
 
@@ -2998,6 +3322,7 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 
 	assert_eq!(
 		LibraryMaintain::Validate::Shard::Of_Gate("ShardProvenanceCheck"),
+
 		Active_Shards
 	);
 
@@ -3005,6 +3330,7 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 		LibraryMaintain::Validate::Shard::Of_Path(
 			"Substrate/Store/Source/Contract/Service/Service.rs"
 		),
+
 		vec![String::from("Contract")]
 	);
 
@@ -3012,6 +3338,7 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 		LibraryMaintain::Validate::Shard::Of_Path(
 			"Substrate/Store/Source/Shard/Merkle.rs"
 		),
+
 		Active_Shards
 	);
 
@@ -3060,11 +3387,13 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 
 	assert_eq!(
 		Contract.Recomputed,
+
 		Contract.Runs.saturating_sub(Contract.Hits)
 	);
 
 	assert_eq!(
 		Verification.Shard_Provenance_Runs,
+
 		Verification.Shard_Provenance.iter().map(|Each| Each.Runs).sum::<u64>()
 	);
 
@@ -3081,6 +3410,7 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 			.lines()
 			.filter(|Each| Each.contains("\"kind\":\"shard-root\""))
 			.count(),
+
 		13
 	);
 
@@ -3089,6 +3419,7 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 			.lines()
 			.filter(|Each| Each.contains("\"kind\":\"certificate-row\""))
 			.count(),
+
 		Verification
 			.Certificate
 			.as_ref()
@@ -3099,6 +3430,7 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 	// A direct write without resealing makes the dedicated gate check fail.
 	Store::Contract::Command::Write(
 		&Store_Path,
+
 		&[Command_Row("test.command", 1), Command_Row("test.command.two", 2)],
 	)
 	.expect("mutate contract shard");
@@ -3110,37 +3442,48 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 	// Changed Store/Shard and changed shard-table files select the gate row.
 	for File in [
 		"Substrate/Store/Source/Shard/Merkle.rs",
+
 		"Substrate/Store/Source/Shard.rs",
+
 		"Substrate/Store/Source/Contract/Service/Service.rs",
+
 		"Target/Knowledge.redb#Contract.Command",
+
 		"Element/Maintain/Configuration/Source/Provenance/Shard.rs",
+
 		"Element/Maintain/Configuration/Source/Gate/Checks.rs",
 	] {
 		let Plan = LibraryMaintain::Validate::Select::Build_With_Changed(
 			&Root,
+
 			&LibraryMaintain::Validate::Select::Request {
 				Changed: true,
 
 				..Default::default()
 			},
+
 			vec![String::from(File)],
 		)
 		.expect("impact plan");
 
 		assert!(
 			Plan.Gates.iter().any(|Each| Each.Name == "ShardProvenanceCheck"),
+
 			"{File} must select ShardProvenanceCheck: {:?}",
+
 			Plan.Gates
 		);
 	}
 
 	let Shard_Plan = LibraryMaintain::Validate::Select::Build_With_Changed(
 		&Root,
+
 		&LibraryMaintain::Validate::Select::Request {
 			Shards: vec![String::from("Contract")],
 
 			..Default::default()
 		},
+
 		Vec::new(),
 	)
 	.expect("explicit shard plan");
@@ -3149,7 +3492,9 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 
 	assert!(
 		Shard_Plan.Gates.iter().any(|Each| Each.Name == "ShardProvenanceCheck"),
+
 		"explicit shard Contract must select ShardProvenanceCheck: {:?}",
+
 		Shard_Plan.Gates
 	);
 
@@ -3158,12 +3503,14 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 
 #[test]
 fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
+
 	let _Serial = TestSupport::Serial::Fn();
 
 	let Root = Scratch("shard-provenance-report-edges");
 
 	let _Shared = Environment::Set::Fn(
 		"LAND_SHARED_CACHE",
+
 		Some(&Root.join("Target/build-reactor").to_string_lossy()),
 	);
 
@@ -3179,6 +3526,7 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 	assert_eq!(
 		Provenance::Shard::Snapshot(&Root).expect("absent snapshot"),
+
 		(Vec::<(String, String)>::new(), String::new())
 	);
 
@@ -3204,6 +3552,7 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 	assert_eq!(
 		Report_JSON["certificate_outcomes"].as_array().map(Vec::len),
+
 		Some(0)
 	);
 
@@ -3213,6 +3562,7 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 	LibraryMaintain::Performance::Metrics::Certificate::Record(
 		"Cert.json",
+
 		LibraryMaintain::Performance::Metrics::Certificate::Event::Hit,
 	);
 
@@ -3269,6 +3619,7 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 	assert!(
 		(Check.Run)(&Root).is_ok(),
+
 		"absent store has no shard rows to fail"
 	);
 
@@ -3301,11 +3652,13 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 	assert_eq!(
 		Corrupt_Report["shard_outcomes"].as_array().map(Vec::len),
+
 		Some(0)
 	);
 
 	assert_eq!(
 		Corrupt_Report["certificate_outcomes"].as_array().map(Vec::len),
+
 		Some(0)
 	);
 
@@ -3313,6 +3666,7 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 	LibraryMaintain::Performance::Metrics::Certificate::Record(
 		"Cert.json",
+
 		LibraryMaintain::Performance::Metrics::Certificate::Event::Miss,
 	);
 
@@ -3366,12 +3720,14 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 #[test]
 fn CertificateOutcomeRecheckBypassesCacheAndCollectorRecordsBypass() {
+
 	let _Serial = TestSupport::Serial::Fn();
 
 	let Root = Scratch("certificate-recheck-collector");
 
 	let _Shared = Environment::Set::Fn(
 		"LAND_SHARED_CACHE",
+
 		Some(&Root.join("Target/build-reactor").to_string_lossy()),
 	);
 
@@ -3392,18 +3748,26 @@ fn CertificateOutcomeRecheckBypassesCacheAndCollectorRecordsBypass() {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Maintain Test",
+
 		"test/1",
+
 		"Maintain.Test",
+
 		"Maintain Test",
 	);
 
 	let Check = || {
 		LibraryMaintain::Validate::Certificate::Verify_Certificate_With(
 			&Root,
+
 			"Cert.json",
+
 			&Fresh,
+
 			&Generator,
+
 			|_: &Hosted::Certificate::DigestRow,
+
 			 _: &Path|
 			 -> Option<Result<(String, u64), String>> { None },
 		)
@@ -3422,6 +3786,7 @@ fn CertificateOutcomeRecheckBypassesCacheAndCollectorRecordsBypass() {
 
 	assert_eq!(
 		(Recheck.Hits, Recheck.Misses, Recheck.Rechecks, Recheck.Recorded),
+
 		(0, 0, 1, 0)
 	);
 
@@ -3439,6 +3804,7 @@ fn CertificateOutcomeRecheckBypassesCacheAndCollectorRecordsBypass() {
 
 	assert_eq!(
 		(Miss.Hits, Miss.Misses, Miss.Rechecks, Miss.Recorded),
+
 		(0, 1, 1, 1)
 	);
 
@@ -3449,6 +3815,7 @@ fn CertificateOutcomeRecheckBypassesCacheAndCollectorRecordsBypass() {
 
 	assert_eq!(
 		(Hit.Hits, Hit.Misses, Hit.Rechecks, Hit.Recorded),
+
 		(1, 1, 1, 1)
 	);
 
@@ -3463,6 +3830,7 @@ fn CertificateOutcomeRecheckBypassesCacheAndCollectorRecordsBypass() {
 
 #[test]
 fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
+
 	let Shard = serde_json::json!({
 		"certificate_cache": serde_json::Value::Null,
 
@@ -3530,6 +3898,7 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 			.iter()
 			.filter(|Each| Each["kind"] == "shard-provenance")
 			.count(),
+
 		1
 	);
 
@@ -3538,6 +3907,7 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 			.iter()
 			.filter(|Each| Each["kind"] == "certificate-outcomes")
 			.count(),
+
 		1
 	);
 
@@ -3569,6 +3939,7 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 
 	assert_eq!(
 		Pipeline_Detail[2],
+
 		"    pipeline-shard-provenance-error unreadable"
 	);
 
@@ -3616,8 +3987,11 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 
 	assert!(Metrics_JSONL.lines().any(|Each| {
 		Each.contains("\"kind\":\"pipeline\"")
+
 			&& Each.contains("\"Shard_Provenance\"")
+
 			&& Each.contains("\"Certificate_Outcomes\"")
+
 			&& Each.contains("\"error\":\"unreadable\"")
 	}));
 
@@ -3626,6 +4000,7 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 			.lines()
 			.filter(|Each| Each.contains("\"kind\":\"pipeline-impact\""))
 			.count(),
+
 		1
 	);
 
@@ -3636,6 +4011,7 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 				Each.contains("\"kind\":\"pipeline-shard-provenance\"")
 			})
 			.count(),
+
 		1
 	);
 
@@ -3646,6 +4022,7 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 				Each.contains("\"kind\":\"pipeline-certificate-outcomes\"")
 			})
 			.count(),
+
 		1
 	);
 
@@ -3657,11 +4034,13 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 
 	assert!(Metrics_JSONL.lines().any(|Each| {
 		Each.contains("\"kind\":\"pipeline-shard-provenance\"")
+
 			&& Each.contains("\"error\":\"unreadable\"")
 	}));
 
 	assert!(Metrics_JSONL.lines().any(|Each| {
 		Each.contains("\"kind\":\"pipeline-certificate-outcomes\"")
+
 			&& Each.contains("\"outcomes\":[]")
 	}));
 
@@ -3697,6 +4076,7 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 
 	assert_eq!(
 		Watch_Json["pipeline"]["shard_provenance"]["error"],
+
 		"unreadable"
 	);
 
@@ -3713,6 +4093,7 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 
 	assert_eq!(
 		Kinds,
+
 		vec!["watch", "shard-provenance", "certificate-outcomes", "impact"]
 	);
 
@@ -3723,12 +4104,17 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 
 #[test]
 fn PerformanceMetricsFoldRetiredShardStageRowsWithEmptyRoot() {
+
 	let Stage = Hosted::Stage::Record::From(
 		"Maintain.Provenance.Shard.Retired",
+
 		"Element/Maintain/Configuration/Source/Provenance/Shard.rs",
+
 		Hosted::Stage::Measured { Wall_Millis: 7, ..Default::default() },
+
 		Hosted::Stage::Detail::New(
 			Hosted::Stage::Cache_Status::Miss,
+
 			Hosted::Stage::Why_Rebuilt::Cold,
 		),
 	);
@@ -3768,6 +4154,7 @@ fn PerformanceMetricsFoldRetiredShardStageRowsWithEmptyRoot() {
 
 	assert!(JSONL.lines().any(|Each| {
 		Each.contains("\"kind\":\"shard-provenance\"")
+
 			&& Each.contains("Retired")
 	}));
 
@@ -3788,6 +4175,7 @@ fn PerformanceMetricsFoldRetiredShardStageRowsWithEmptyRoot() {
 
 #[test]
 fn PerformanceMetricsProjectFailedCertificateOutcomeRows() {
+
 	let Failed = LibraryMaintain::Validate::Incremental::Outcome_Row {
 		Stage: LibraryMaintain::Validate::Certificate::Stage.to_string(),
 
@@ -3839,13 +4227,16 @@ fn PerformanceMetricsProjectFailedCertificateOutcomeRows() {
 
 	assert!(JSONL.lines().any(|Each| {
 		Each.contains("\"kind\":\"certificate-outcome\"")
+
 			&& Each.contains("Failed.json")
+
 			&& Each.contains("\"Passed\":false")
 	}));
 }
 
 #[test]
 fn PipelineRowDetailTextProjectsShardRootsOutcomesAndCertificateCollectors() {
+
 	let Shard = serde_json::json!({
 		"certificate_cache": {
 			"Certificates": [{"Name": "Cert.json"}],
@@ -3947,16 +4338,19 @@ fn PipelineRowDetailTextProjectsShardRootsOutcomesAndCertificateCollectors() {
 
 	assert!(Detail.iter().any(|Each| {
 		Each.as_str()
+
 			== "    pipeline-shard-provenance-root-all root_all=root-all"
 	}));
 
 	assert!(Detail.iter().any(|Each| {
 		Each.as_str()
+
 			== "    pipeline-shard-provenance-root shard=Contract root=root-contract"
 	}));
 
 	assert!(Detail.iter().any(|Each| {
 		Each.as_str()
+
 			== "    pipeline-shard-outcome stage=Maintain.Provenance.Shard name=Contract namespace=maintain-provenance-shard cache=hit why=current passed=true"
 	}));
 
@@ -3965,16 +4359,19 @@ fn PipelineRowDetailTextProjectsShardRootsOutcomesAndCertificateCollectors() {
 			.iter()
 			.filter(|Each| Each.contains("pipeline-certificate-outcome "))
 			.count(),
+
 		2
 	);
 
 	assert!(Detail.iter().any(|Each| {
 		Each.as_str()
+
 			== "    pipeline-certificate-cache hits=2 misses=1 rechecks=0 recorded=1 certificates=1"
 	}));
 
 	assert!(Detail.iter().any(|Each| {
 		Each.as_str()
+
 			== "    pipeline-certificate-collector hits=2 misses=1 rechecks=0 recorded=1 certificates=1"
 	}));
 
@@ -3991,13 +4388,21 @@ fn PipelineRowDetailTextProjectsShardRootsOutcomesAndCertificateCollectors() {
 
 	for (Kind, Count) in [
 		("pipeline-shard-provenance", 1),
+
 		("pipeline-certificate-outcomes", 1),
+
 		("pipeline-shard-root", 1),
+
 		("pipeline-shard-outcome", 1),
+
 		("pipeline-certificate-outcome", 2),
+
 		("pipeline-certificate-cache", 1),
+
 		("pipeline-certificate-cache-row", 1),
+
 		("pipeline-certificate-collector", 1),
+
 		("pipeline-certificate-collector-row", 1),
 	] {
 		assert_eq!(
@@ -4005,31 +4410,38 @@ fn PipelineRowDetailTextProjectsShardRootsOutcomesAndCertificateCollectors() {
 				.lines()
 				.filter(|Each| Each.contains(&format!("\"kind\":\"{Kind}\"")))
 				.count(),
+
 			Count,
+
 			"{Kind}"
 		);
 	}
 
 	assert!(JSONL.lines().any(|Each| {
 		Each.contains("\"kind\":\"pipeline-shard-root\"")
+
 			&& Each.contains("\"root\":\"root-contract\"")
+
 			&& Each.contains("\"shard\":\"Contract\"")
 	}));
 
 	assert!(JSONL.lines().any(|Each| {
 		Each.contains("\"kind\":\"pipeline-certificate-cache-row\"")
+
 			&& Each.contains("\"Name\":\"Cert.json\"")
 	}));
 }
 
 #[test]
 fn ProvenanceCheckCertificateOutcomeStaysUnrecordedUnderBypass() {
+
 	let _Serial = TestSupport::Serial::Fn();
 
 	let Root = Scratch("provenance-certificate-bypass");
 
 	let _Shared = Environment::Set::Fn(
 		"LAND_SHARED_CACHE",
+
 		Some(&Root.join("Target/build-reactor").to_string_lossy()),
 	);
 
@@ -4039,8 +4451,11 @@ fn ProvenanceCheckCertificateOutcomeStaysUnrecordedUnderBypass() {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Test Producer",
+
 		"1.0.0",
+
 		"Test.Domain",
+
 		"cargo run -q -p Maintain -- Test",
 	);
 
@@ -4050,6 +4465,7 @@ fn ProvenanceCheckCertificateOutcomeStaysUnrecordedUnderBypass() {
 
 	Write(
 		&Root.join("Element/Test/Certificate.json"),
+
 		&Hosted::Provenance::Emit::JSON(&Certificate).expect("certificate"),
 	);
 
@@ -4101,6 +4517,7 @@ fn ProvenanceCheckCertificateOutcomeStaysUnrecordedUnderBypass() {
 			.iter()
 			.filter(|Each| Each.Stage == "Maintain.Provenance.Certificate")
 			.count(),
+
 		1
 	);
 

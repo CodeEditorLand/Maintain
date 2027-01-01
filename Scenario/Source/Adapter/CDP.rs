@@ -30,6 +30,7 @@
 /// One discovered CDP page target.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Target {
+
 	/// Target identifier.
 	pub ID:String,
 
@@ -49,6 +50,7 @@ pub struct Target {
 /// One captured console entry.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Console_Entry {
+
 	/// Console call type.
 	pub Type:String,
 
@@ -62,6 +64,7 @@ pub struct Console_Entry {
 /// One captured exception.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Exception_Entry {
+
 	/// Exception description, bounded to 1000 characters.
 	pub Text:String,
 
@@ -72,6 +75,7 @@ pub struct Exception_Entry {
 /// One captured browser log entry.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Log_Entry {
+
 	/// Log level.
 	pub Level:String,
 
@@ -88,6 +92,7 @@ pub struct Log_Entry {
 /// Events captured while waiting for replies.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Events {
+
 	/// Console API entries.
 	pub Console:Vec<Console_Entry>,
 
@@ -101,6 +106,7 @@ pub struct Events {
 /// Outcome of one `Runtime.evaluate`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Evaluation {
+
 	/// Whether evaluation succeeded.
 	pub OK:bool,
 
@@ -127,6 +133,7 @@ pub fn Wait_For_Target(
 
 	Poll:Duration,
 ) -> Result<Target, String> {
+
 	let Deadline = Instant::now() + Timeout;
 
 	let mut Last_Error = String::from("unknown");
@@ -148,7 +155,9 @@ pub fn Wait_For_Target(
 					let Lower = URL.to_ascii_lowercase();
 
 					if Kind == "page" && Lower.starts_with("http://")
+
 						|| Lower.starts_with("https://")
+
 					{
 						Found = Some(Target {
 							ID:Item
@@ -199,12 +208,14 @@ pub fn Wait_For_Target(
 
 	Err(format!(
 		"no CDP http(s) page target on {Host}:{Port} within {}ms ({Last_Error})",
+
 		Timeout.as_millis()
 	))
 }
 
 /// Converts one console argument to the text JavaScript would join.
 fn Argument_Text(Argument:&Value) -> String {
+
 	if let Some(Value) = Argument.get("value") {
 		if !Value.is_null() {
 			return match Value {
@@ -224,6 +235,7 @@ fn Argument_Text(Argument:&Value) -> String {
 
 /// Records one CDP event frame into `Events`.
 fn Record_Event(Message:&Value, Events:&mut Events, Capture_Timestamps:bool) {
+
 	let Method = Message.get("method").and_then(Value::as_str).unwrap_or("");
 
 	let Parameters = Message
@@ -344,6 +356,7 @@ async fn Send_Async(
 
 	Timeout:Duration,
 ) -> Result<Value, String> {
+
 	*Next_ID += 1;
 
 	let Identifier = *Next_ID;
@@ -370,6 +383,7 @@ async fn Send_Async(
 		if Remaining.is_zero() {
 			return Err(format!(
 				"CDP {Method} timeout after {}ms",
+
 				Timeout.as_millis()
 			));
 		}
@@ -388,6 +402,7 @@ async fn Send_Async(
 			Err(_) => {
 				return Err(format!(
 					"CDP {Method} timeout after {}ms",
+
 					Timeout.as_millis()
 				));
 			},
@@ -432,6 +447,7 @@ async fn Send_Async(
 
 /// One connected CDP client.
 pub struct Client {
+
 	Stream:Stream_Type,
 
 	Runtime:tokio::runtime::Runtime,
@@ -448,6 +464,7 @@ pub struct Client {
 }
 
 impl Client {
+
 	/// Connects to the first http(s) page target on `Host:Port`.
 	pub fn Connect(
 		Port:u16,
@@ -475,6 +492,7 @@ impl Client {
 		let Stream = Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async move {
 			tokio::time::timeout(
 				Duration::from_secs(15),
+
 				connect_async(URL.as_str()),
 			)
 			.await
@@ -503,19 +521,25 @@ impl Client {
 
 		let _ = Client.Send(
 			"Runtime.enable",
+
 			serde_json::json!({}),
+
 			Duration::from_secs(30),
 		);
 
 		let _ = Client.Send(
 			"Log.enable",
+
 			serde_json::json!({}),
+
 			Duration::from_secs(30),
 		);
 
 		let _ = Client.Send(
 			"Page.enable",
+
 			serde_json::json!({}),
+
 			Duration::from_secs(30),
 		);
 
@@ -548,11 +572,17 @@ impl Client {
 
 		Hosted::Execution::Runtime::Block_On_Owned(Runtime, Send_Async(
 			Stream,
+
 			Events,
+
 			Next_ID,
+
 			self.Capture_Timestamps,
+
 			Method,
+
 			Parameters,
+
 			Timeout,
 		))
 	}
@@ -567,12 +597,14 @@ impl Client {
 	) -> Result<Evaluation, String> {
 		let Response = self.Send(
 			"Runtime.evaluate",
+
 			serde_json::json!({
 				"awaitPromise": true,
 				"expression": Expression,
 				"returnByValue": true,
 				"timeout": Timeout.as_millis() as u64,
 			}),
+
 			Timeout + Duration::from_millis(5000),
 		)?;
 
@@ -620,7 +652,9 @@ impl Client {
 	pub fn Reload(&mut self) -> Result<Value, String> {
 		self.Send(
 			"Page.reload",
+
 			serde_json::json!({ "ignoreCache": false }),
+
 			Duration::from_secs(30),
 		)
 	}
@@ -637,6 +671,7 @@ impl Client {
 
 /// Validates one Target row: ID is required.
 pub fn Validate_Target(Body:&Target) -> Result<(), String> {
+
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("ScenarioTarget: ID is required"));
 	}
@@ -647,15 +682,21 @@ pub fn Validate_Target(Body:&Target) -> Result<(), String> {
 // Canonical ScenarioTarget Container kind (`Body = Target`).
 Carrier::Define_Container_Kind!(
 	TargetKind,
+
 	"ScenarioTarget",
+
 	Target,
+
 	Columns = ["ID", "Type", "Title", "URL", "WebSocket_Debugger_URL"],
+
 	Validate = Validate_Target
 );
+
 /// Canonical Container row for one Target.
 pub type TargetContainer = Carrier::Row<TargetKind>;
 
 impl Target {
+
 	/// Wraps this Target row as one canonical Container row.
 	pub fn As_Container(&self) -> TargetContainer {
 		TargetContainer::From_Body(format!("ScenarioTarget:{}", self.ID), self.clone())
@@ -664,6 +705,7 @@ impl Target {
 
 /// Validates one Console_Entry row: Type is required.
 pub fn Validate_Console_Entry(Body:&Console_Entry) -> Result<(), String> {
+
 	if Body.Type.trim().is_empty() {
 		return Err(String::from("ScenarioConsole_Entry: Type is required"));
 	}
@@ -674,15 +716,21 @@ pub fn Validate_Console_Entry(Body:&Console_Entry) -> Result<(), String> {
 // Canonical ScenarioConsole_Entry Container kind (`Body = Console_Entry`).
 Carrier::Define_Container_Kind!(
 	Console_EntryKind,
+
 	"ScenarioConsole_Entry",
+
 	Console_Entry,
+
 	Columns = ["Type", "Text", "Timestamp"],
+
 	Validate = Validate_Console_Entry
 );
+
 /// Canonical Container row for one Console_Entry.
 pub type Console_EntryContainer = Carrier::Row<Console_EntryKind>;
 
 impl Console_Entry {
+
 	/// Wraps this Console_Entry row as one canonical Container row.
 	pub fn As_Container(&self) -> Console_EntryContainer {
 		Console_EntryContainer::From_Body(format!("ScenarioConsole_Entry:{}", self.Type), self.clone())
@@ -691,6 +739,7 @@ impl Console_Entry {
 
 /// Validates one Exception_Entry row: Text is required.
 pub fn Validate_Exception_Entry(Body:&Exception_Entry) -> Result<(), String> {
+
 	if Body.Text.trim().is_empty() {
 		return Err(String::from("ScenarioException_Entry: Text is required"));
 	}
@@ -701,15 +750,21 @@ pub fn Validate_Exception_Entry(Body:&Exception_Entry) -> Result<(), String> {
 // Canonical ScenarioException_Entry Container kind (`Body = Exception_Entry`).
 Carrier::Define_Container_Kind!(
 	Exception_EntryKind,
+
 	"ScenarioException_Entry",
+
 	Exception_Entry,
+
 	Columns = ["Text", "URL"],
+
 	Validate = Validate_Exception_Entry
 );
+
 /// Canonical Container row for one Exception_Entry.
 pub type Exception_EntryContainer = Carrier::Row<Exception_EntryKind>;
 
 impl Exception_Entry {
+
 	/// Wraps this Exception_Entry row as one canonical Container row.
 	pub fn As_Container(&self) -> Exception_EntryContainer {
 		Exception_EntryContainer::From_Body(format!("ScenarioException_Entry:{}", self.Text), self.clone())
@@ -718,6 +773,7 @@ impl Exception_Entry {
 
 /// Validates one Log_Entry row: Source is required.
 pub fn Validate_Log_Entry(Body:&Log_Entry) -> Result<(), String> {
+
 	if Body.Source.trim().is_empty() {
 		return Err(String::from("ScenarioLog_Entry: Source is required"));
 	}
@@ -728,15 +784,21 @@ pub fn Validate_Log_Entry(Body:&Log_Entry) -> Result<(), String> {
 // Canonical ScenarioLog_Entry Container kind (`Body = Log_Entry`).
 Carrier::Define_Container_Kind!(
 	Log_EntryKind,
+
 	"ScenarioLog_Entry",
+
 	Log_Entry,
+
 	Columns = ["Level", "Source", "Text", "URL"],
+
 	Validate = Validate_Log_Entry
 );
+
 /// Canonical Container row for one Log_Entry.
 pub type Log_EntryContainer = Carrier::Row<Log_EntryKind>;
 
 impl Log_Entry {
+
 	/// Wraps this Log_Entry row as one canonical Container row.
 	pub fn As_Container(&self) -> Log_EntryContainer {
 		Log_EntryContainer::From_Body(format!("ScenarioLog_Entry:{}", self.Source), self.clone())
@@ -746,14 +808,19 @@ impl Log_Entry {
 // Canonical ScenarioEvents Container kind (`Body = Events`).
 Carrier::Define_Container_Kind!(
 	EventsKind,
+
 	"ScenarioEvents",
+
 	Events,
+
 	Columns = ["Console", "Exceptions", "Log"]
 );
+
 /// Canonical Container row for one Events.
 pub type EventsContainer = Carrier::Row<EventsKind>;
 
 impl Events {
+
 	/// Wraps this Events row as one canonical Container row.
 	pub fn As_Container(&self) -> EventsContainer {
 		EventsContainer::From_Body(String::from("ScenarioEvents"), self.clone())
@@ -763,14 +830,19 @@ impl Events {
 // Canonical ScenarioEvaluation Container kind (`Body = Evaluation`).
 Carrier::Define_Container_Kind!(
 	EvaluationKind,
+
 	"ScenarioEvaluation",
+
 	Evaluation,
+
 	Columns = ["OK", "Value", "Type", "Error"]
 );
+
 /// Canonical Container row for one Evaluation.
 pub type EvaluationContainer = Carrier::Row<EvaluationKind>;
 
 impl Evaluation {
+
 	/// Wraps this Evaluation row as one canonical Container row.
 	pub fn As_Container(&self) -> EvaluationContainer {
 		EvaluationContainer::From_Body(format!("ScenarioEvaluation:{}", self.OK), self.clone())
@@ -780,11 +852,14 @@ impl Evaluation {
 use std::time::{Duration, Instant};
 
 use futures_util::{SinkExt, StreamExt};
+
 use tokio::net::TcpStream;
+
 use tokio_tungstenite::{
 	MaybeTlsStream,
 	WebSocketStream,
 	connect_async,
 	tungstenite::Message,
 };
+
 use serde_json::Value;

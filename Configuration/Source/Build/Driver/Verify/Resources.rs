@@ -3,6 +3,7 @@
 /// Resource expectations for the crawled graph.
 #[derive(Debug, Serialize)]
 pub(crate) struct VerifyResources<'a> {
+
 	/// Minimum number of crawled resource nodes.
 	pub(super) Min:usize,
 

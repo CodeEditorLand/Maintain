@@ -28,6 +28,7 @@ pub fn Fn(
 
 	Found:&mut bool,
 ) -> Result<(), Vec<String>> {
+
 	for Declarator in &Declaration.declarations {
 		let Name = match &Declarator.id {
 			ast::BindingPattern::BindingIdentifier(Identifier) => {
@@ -70,6 +71,7 @@ pub fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Relay::Record::{

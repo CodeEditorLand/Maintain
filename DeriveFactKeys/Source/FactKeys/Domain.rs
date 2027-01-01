@@ -29,14 +29,19 @@
 // Canonical DeriveFactKeysInput Container kind (`Body = Input`).
 Carrier::Define_Container_Kind!(
 	InputKind,
+
 	"DeriveFactKeysInput",
+
 	Input,
+
 	Columns = ["Root"]
 );
+
 /// Canonical Container row for one Input.
 pub type InputContainer = Carrier::Row<InputKind>;
 
 impl Input {
+
 	/// Wraps this Input row as one canonical Container row.
 	pub fn As_Container(&self) -> InputContainer {
 		InputContainer::From_Body(String::from("DeriveFactKeysInput"), self.clone())
@@ -45,6 +50,7 @@ impl Input {
 
 /// Validates one Output row: Keys is required.
 pub fn Validate_Output(Body:&Output) -> Result<(), String> {
+
 	if Body.Keys.trim().is_empty() {
 		return Err(String::from("DeriveFactKeysOutput: Keys is required"));
 	}
@@ -55,15 +61,21 @@ pub fn Validate_Output(Body:&Output) -> Result<(), String> {
 // Canonical DeriveFactKeysOutput Container kind (`Body = Output`).
 Carrier::Define_Container_Kind!(
 	OutputKind,
+
 	"DeriveFactKeysOutput",
+
 	Output,
+
 	Columns = ["Keys", "Certificate", "SCM", "Language"],
+
 	Validate = Validate_Output
 );
+
 /// Canonical Container row for one Output.
 pub type OutputContainer = Carrier::Row<OutputKind>;
 
 impl Output {
+
 	/// Wraps this Output row as one canonical Container row.
 	pub fn As_Container(&self) -> OutputContainer {
 		OutputContainer::From_Body(format!("DeriveFactKeysOutput:{}", self.Keys), self.clone())
@@ -83,12 +95,14 @@ use Hosted::Derivation::{
 /// Typed input of the FactKeys derivation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Input {
+
 	pub Root:PathBuf,
 }
 
 /// Typed in-memory output of the FactKeys derivation.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
+
 	pub Keys:String,
 
 	pub Certificate:String,
@@ -102,6 +116,7 @@ pub struct Output {
 pub struct Domain;
 
 impl DerivationDomain for Domain {
+
 	type Input = Input;
 
 	type Output = Output;
@@ -120,9 +135,12 @@ impl DerivationDomain for Domain {
 			.map_err(|Why| {
 				Error::Input(
 					Self::ID,
+
 					format!(
 						"{}: {Why} (regenerate: {})",
+
 						crate::FactKeys::Constants::ProtocolFact,
+
 						::Generator::Fact::Regen_Instruction()
 					),
 				)
@@ -130,8 +148,11 @@ impl DerivationDomain for Domain {
 
 		let Parts = [
 			Part::Text(Self::ID),
+
 			Part::Text(Self::VERSION),
+
 			Part::Raw(Protocol.as_bytes()),
+
 			Part::Bare(
 				Input
 					.Root
@@ -141,8 +162,11 @@ impl DerivationDomain for Domain {
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
+
 			Self::VERSION,
+
 			&Input.Root.to_string_lossy(),
+
 			&Parts,
 		)
 	}
@@ -175,10 +199,13 @@ impl DerivationDomain for Domain {
 		vec![
 			Artifact::New(
 				Input.Root.join(crate::FactKeys::Constants::KeysRust),
+
 				Output.Keys.clone(),
 			),
+
 			Artifact::New(
 				Input.Root.join(crate::FactKeys::Constants::Certificate),
+
 				Output.Certificate.clone(),
 			),
 		]
@@ -207,6 +234,7 @@ impl DerivationDomain for Domain {
 ///
 /// Returns the engine's input error when an input file cannot be read.
 pub fn Key_Of(Root:&std::path::Path) -> Result<Hosted::Derivation::Key, Error> {
+
 	Hosted::Derivation::Machine::New()
 		.Key_Of::<Domain>(&Input { Root:Root.to_path_buf() })
 }

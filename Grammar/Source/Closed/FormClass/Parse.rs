@@ -10,6 +10,7 @@
 //!   shared contract.
 
 impl Parse for ClosedFormClass {
+
 	fn parse(Input:ParseStream) -> syn::Result<Self> {
 		let Class:Ident = Input.parse()?;
 

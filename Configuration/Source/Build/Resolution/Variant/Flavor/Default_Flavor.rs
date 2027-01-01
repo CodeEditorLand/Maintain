@@ -2,6 +2,7 @@
 
 /// The flavor overlays a shell variant selects when none are named.
 pub(crate) fn Fn(Shell:&str) -> Vec<String> {
+
 	match Shell {
 		"Node" => vec!["NodeFirst".to_string()],
 
@@ -23,4 +24,5 @@ use crate::Build::Resolution::Variant::{
 		Resolution::ResolutionResolutionRow as Resolution,
 	},
 };
+
 use self::Fn as Default_Flavor;

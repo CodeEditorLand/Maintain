@@ -16,6 +16,7 @@
 /// `Channel::Reach`; refuse when none does, else render the wiring note into
 /// `Target/Substitute/Wire.rs` and digest it.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+
 	let Channels = M!((::Generator::Fact::Read::Fn(
 		&Context.Knowledge,
 
@@ -52,9 +53,12 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 					quote! {
 						pub const CHANNELS: &[&str] = &[#(#Reached),*];
 					},
+
 					&Header.Finish(),
 				),
+
 				"Channel::Reach",
+
 				"channel reach present",
 			)
 		},
@@ -70,7 +74,9 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 			let Consumers = ::Generator::Fact::Read::Fn(
 				&Context.Knowledge,
+
 				"consumers",
+
 				Store::Projection::Consumer::Read,
 			)
 			.map_err(|Cause| {
@@ -91,6 +97,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 				Header.Line(&format!(
 					"// wire for {} (in-process)",
+
 					Context.Service
 				));
 
@@ -104,14 +111,18 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 							pub const CONSUMERS: usize = #Count_Literal;
 						},
+
 						&Header.Finish(),
 					),
+
 					"Consumer::Node",
+
 					"node consumers present",
 				)
 			} else {
 				return Err(format!(
 					"wire refused: no channel reaches service `{}`",
+
 					Context.Service
 				));
 			}
@@ -155,4 +166,5 @@ use crate::Build::Driver::{
 		},
 	},
 };
+
 use self::Fn as Wire;

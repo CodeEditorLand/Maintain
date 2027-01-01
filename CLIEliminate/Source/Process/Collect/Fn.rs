@@ -25,6 +25,7 @@ pub(in crate::Process) fn Fn(
 
 	Matcher:&GlobSet,
 ) -> Vec<PathBuf> {
+
 	match Root.is_file() {
 		true => return vec![Root.to_path_buf()],
 
@@ -33,6 +34,7 @@ pub(in crate::Process) fn Fn(
 
 	::Runtime::Walk::Fn::Fn(
 		Root,
+
 		|Entry:&Entry| {
 			match Entry.Name.to_str() {
 				Some(Name) => super::Keep::Fn(Name),
@@ -40,6 +42,7 @@ pub(in crate::Process) fn Fn(
 				None => true,
 			}
 		},
+
 		|Entry:&Entry| Entry.File && Matcher.is_match(&Entry.Relative),
 	)
 	.Paths
@@ -48,4 +51,5 @@ pub(in crate::Process) fn Fn(
 use std::path::{Path, PathBuf};
 
 use globset::GlobSet;
+
 use ::Runtime::Walk::Entry::WalkEntryRow as Entry;

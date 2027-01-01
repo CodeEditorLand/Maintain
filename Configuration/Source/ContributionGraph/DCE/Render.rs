@@ -33,6 +33,7 @@ fn Intern(
 
 	Text:&str,
 ) -> usize {
+
 	if let Some(At) = Seen.get(Text) {
 		return *At;
 	}
@@ -48,6 +49,7 @@ fn Intern(
 
 /// Render one column or index list as tab-indented Rust array elements.
 fn Lines(Values:&[String]) -> String {
+
 	let mut Out = String::new();
 
 	for Each in Values {
@@ -63,6 +65,7 @@ fn Lines(Values:&[String]) -> String {
 
 /// Render the deterministic Rust liveness table.
 pub fn Rust(Plan:&Plan) -> String {
+
 	let mut Pool:Vec<String> = Vec::new();
 
 	let mut Seen:BBTreeMap<String, usize> = BBTreeMap::new();
@@ -142,6 +145,7 @@ pub fn Rust(Plan:&Plan) -> String {
 
 	Out.push_str(&Hosted::Provenance::Line::Versioned::Fn(
 		"Maintain ContributionGraph",
+
 		"contribution-graph/1",
 	));
 
@@ -149,22 +153,38 @@ pub fn Rust(Plan:&Plan) -> String {
 
 	Out.push_str(&::Generator::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
+
 		&[
 			("SCHEMA", Schema.as_str()),
+
 			("POLICY", Policy.as_str()),
+
 			("GRAPH_DIGEST", GraphDigest.as_str()),
+
 			("PLAN_DIGEST", PlanDigest.as_str()),
+
 			("CANDIDATES", Candidates.as_str()),
+
 			("KEPT", Kept.as_str()),
+
 			("STRINGS", Strings_Text.as_str()),
+
 			("MODULE", Module_Text.as_str()),
+
 			("COMPILED", Compiled_Text.as_str()),
+
 			("KIND", Kind_Text.as_str()),
+
 			("CONFIDENCE", Confidence_Text.as_str()),
+
 			("DISPOSITION", Disposition_Text.as_str()),
+
 			("REASON", Reason_Text.as_str()),
+
 			("COUNT", Count.as_str()),
+
 			("ELIGIBLE_INDICES", Eligible_Text.as_str()),
+
 			("ELIGIBLE_COUNT", Eligible_Count.as_str()),
 		],
 	));

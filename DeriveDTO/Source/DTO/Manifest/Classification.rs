@@ -17,6 +17,7 @@ pub const Schema:u32 = 1;
 /// The Mountain classification manifest.
 #[derive(Debug, Clone)]
 pub struct ManifestClassification {
+
 	/// Manifest schema version.
 	pub Schema:u32,
 
@@ -34,14 +35,19 @@ pub struct ManifestClassification {
 // Canonical DeriveDTOManifestClassification Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ManifestClassificationKind,
+
 	"DeriveDTOManifestClassification",
+
 	ManifestClassification,
+
 	Columns = ["Schema", "Mapped", "Pending", "Allow"]
 );
+
 /// Canonical Container row for one ManifestClassification.
 pub type ManifestClassificationContainer = Carrier::Row<ManifestClassificationKind>;
 
 impl ManifestClassification {
+
 	/// Wraps this ManifestClassification row as one canonical Container row.
 	pub fn As_Container(&self) -> ManifestClassificationContainer {
 		ManifestClassificationContainer::From_Body(format!("DeriveDTOManifestClassification:{}", self.Schema), self.clone())

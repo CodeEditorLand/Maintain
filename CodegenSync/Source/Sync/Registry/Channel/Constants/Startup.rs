@@ -15,7 +15,10 @@
 /// The Rust variant names the Preload startup closure consumes synchronously.
 pub const Const:&[&str] = &[
 	"WindowGetZoom",
+
 	"WindowSetZoom",
+
 	"CocoonExtensionHostMessage",
+
 	"CocoonExtensionHostReply",
 ];

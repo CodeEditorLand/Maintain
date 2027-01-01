@@ -11,6 +11,7 @@
 //!   owns the shared contract.
 
 impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<RecordTable> for Extractor<'_> {
+
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<RecordTable, Vec<String>> {
 		let mut Entry:Vec<Entry::RecordEntryRow> = Vec::new();
 
@@ -45,11 +46,17 @@ impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<RecordTable> for Extractor
 
 			ReadDeclaration(
 				Declaration,
+
 				self.Path,
+
 				&mut Entry,
+
 				&mut Legacy,
+
 				&mut SCMSurfaces,
+
 				&mut Ambiguous,
+
 				&mut Found,
 			)?;
 		}
@@ -57,6 +64,7 @@ impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<RecordTable> for Extractor
 		if !Found {
 			return Err(vec![format!(
 				"{}: no `MainThreadMethodTable` declaration",
+
 				self.Path
 			)]);
 		}
@@ -66,6 +74,7 @@ impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<RecordTable> for Extractor
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::{

@@ -2,10 +2,14 @@
 
 /// Read one inventory file, or an empty inventory when it is absent.
 pub(crate) fn Fn(At:&Path) -> ErrorResultType<InventoryRequire> {
+
 	serde_json::from_str(&M!(Take_Ok(
 		Hosted::Scan::File::Text(At),
+
 		Text,
+
 		Cause,
+
 		{
 			match Cause.kind() {
 				std::io::ErrorKind::NotFound => {

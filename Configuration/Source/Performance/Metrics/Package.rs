@@ -32,6 +32,7 @@
 /// Package copy and full-stage cache, reuse, copy and wall metrics.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Row {
+
 	/// Copy-stage cache hits.
 	pub Copy_Hits:u64,
 
@@ -103,6 +104,7 @@ pub struct Row {
 }
 
 impl Row {
+
 	/// Whether no package event has been recorded.
 	pub fn Is_Empty(&self) -> bool { self == &Row::default() }
 
@@ -163,10 +165,12 @@ impl Row {
 /// Pure accumulator for package copy and full-stage events.
 #[derive(Clone, Debug, Default)]
 pub struct Collector {
+
 	Row:Row,
 }
 
 impl Collector {
+
 	/// Record one copy materialization decision and its per-file counts.
 	pub fn Record_Copy(
 		&mut self,
@@ -281,6 +285,7 @@ impl Collector {
 }
 
 fn Shared() -> &'static std::sync::Mutex<Collector> {
+
 	static SHARED:std::sync::OnceLock<std::sync::Mutex<Collector>> =
 		std::sync::OnceLock::new();
 
@@ -288,6 +293,7 @@ fn Shared() -> &'static std::sync::Mutex<Collector> {
 }
 
 fn Lock() -> std::sync::MutexGuard<'static, Collector> {
+
 	Shared().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner())
 }
 
@@ -311,15 +317,24 @@ pub fn Record_Copy(
 
 	Wall_Millis:u64,
 ) {
+
 	Lock().Record_Copy(
 		Cache,
+
 		Why,
+
 		Changed,
+
 		Reused,
+
 		Copied,
+
 		Removed,
+
 		Reused_Bytes,
+
 		Copied_Bytes,
+
 		Wall_Millis,
 	);
 }
@@ -334,6 +349,7 @@ pub fn Record_Stage(
 
 	Wall_Millis:u64,
 ) {
+
 	Lock().Record_Stage(Cache, Why, Changed, Wall_Millis);
 }
 
@@ -355,39 +371,61 @@ mod Test {
 
 		Collector.Record_Copy(
 			Hosted::Stage::Cache_Status::Miss,
+
 			Hosted::Stage::Why_Rebuilt::Cold,
+
 			true,
+
 			3,
+
 			2,
+
 			1,
+
 			30,
+
 			20,
+
 			5,
 		);
 
 		Collector.Record_Copy(
 			Hosted::Stage::Cache_Status::Hit,
+
 			Hosted::Stage::Why_Rebuilt::Current,
+
 			false,
+
 			4,
+
 			0,
+
 			0,
+
 			40,
+
 			0,
+
 			2,
 		);
 
 		Collector.Record_Stage(
 			Hosted::Stage::Cache_Status::Miss,
+
 			Hosted::Stage::Why_Rebuilt::Input_Changed,
+
 			true,
+
 			9,
 		);
 
 		Collector.Record_Stage(
 			Hosted::Stage::Cache_Status::Hit,
+
 			Hosted::Stage::Why_Rebuilt::Current,
+
 			false,
+
 			1,
 		);
 

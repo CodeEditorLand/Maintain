@@ -5,6 +5,7 @@
 /// validates, and each maps to the swallow rule the Wind shim consumes.
 #[test]
 fn Provider_Synthetic_Swallow_Rows() {
+
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-provider-swallow", "tree");
 
@@ -16,16 +17,24 @@ fn Provider_Synthetic_Swallow_Rows() {
 
 	std::fs::write(
 		&At,
+
 		concat!(
 			"pub mod Route {\n",
+
 			"	pub const Alias:&[(&str, &str)] = &[(\"localFilesystem\", \
 			 \"file\")];\n",
 			"	pub const Predicate:&[&str] = &[\"extensionHostStarter\"];\n",
+
 			"	pub const Tier:&[(&str, &str)] = &[(\"file\", \"FileSystem\")];\n",
+
 			"	pub const Swallow:&[(&str, &str, &str)] = &[\n",
+
 			"		(\"statusbar:set\", \"Native\", \"Wind\"),\n",
+
 			"		(\"telemetry:*\", \"Discard\", \"None\"),\n",
+
 			"	];\n",
+
 			"}\n",
 		),
 	)
@@ -40,10 +49,13 @@ fn Provider_Synthetic_Swallow_Rows() {
 		assert!(
 			Store::Inventory::Provider::Validate(
 				std::path::Path::new(""),
+
 				Each
 			)
 			.is_ok(),
+
 			"derived provider `{}` validates",
+
 			Each.ID
 		);
 	}
@@ -57,7 +69,9 @@ fn Provider_Synthetic_Swallow_Rows() {
 			.iter()
 			.find(|Each| Each.0 == "statusbar:set")
 			.map(|Each| (Each.1.as_str(), Each.2.as_str())),
+
 		Some(("SWALLOW", "Wind")),
+
 		"a native row swallows to its owner"
 	);
 
@@ -66,7 +80,9 @@ fn Provider_Synthetic_Swallow_Rows() {
 			.iter()
 			.find(|Each| Each.0 == "telemetry:*")
 			.map(|Each| (Each.1.as_str(), Each.2.as_str())),
+
 		Some(("DISCARD", "None")),
+
 		"a discard row drops the channel"
 	);
 

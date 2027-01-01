@@ -58,6 +58,7 @@
 ///
 /// Returns one line per missing reachability link.
 pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
+
 	let mut Problems:Vec<String> = Vec::new();
 
 	// 1. The one stage DAG (`Build::Pipeline`) reaches each stage.
@@ -66,35 +67,51 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 	for (Needle, Missing) in [
 		(
 			"Facts::Ensure::Auto_Gated(",
+
 			"the Rest fact snapshot is not ensured before derivation",
 		),
+
 		(
 			"Build::Order::Check(",
+
 			"build-stage ordering/dependency validation is not reached before emit",
 		),
+
 		(
 			"Codegen::Engine::All::Fn::Fn(",
+
 			"`Codegen::Engine::All` generators are not reached from the build",
 		),
+
 		(
 			"Catalog::All()",
+
 			"`Derivation::Catalog::All` domains are not reached from the build",
 		),
+
 		("(Entry.Emit)(", "catalog domains are not emitted by the build"),
+
 		(
 			"StateAuthority::Publish(",
+
 			"derived StateAuthority rows are not published to the redb store (`Target/Knowledge.redb`)",
 		),
+
 		(
 			"Registry::Projection::Publish(",
+
 			"derived generation-registry rows are not published to the redb store (`Target/Knowledge.redb`)",
 		),
+
 		(
 			"Integrality::Fn(",
+
 			"the build-integrality check itself is not reached from the build",
 		),
+
 		(
 			"crate::Gate::Fn()",
+
 			"the gate harness and `Validate` registry are not reached from the build",
 		),
 	] {
@@ -145,8 +162,10 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 	// Deliberate non-`All` verbs, each with its owner.
 	const Classified:&[(&str, &str)] = &[
 		("Reconcile", "compares a Plan with an Export and emits nothing"),
+
 		(
 			"Profiles",
+
 			"emitted by Template::Profiles::Project and gated by TemplateCheck",
 		),
 	];
@@ -192,67 +211,105 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 	for (Needle, Source, Missing) in [
 		(
 			"crate::Gate::Incremental::Run_All(",
+
 			Gate_Source,
+
 			"the gate harness does not run the bounded incremental check runner",
 		),
+
 		(
 			"crate::Gate::Checks::All()",
+
 			Gate_Incremental_Source,
+
 			"the bounded Gate::Checks table is not reached by the gate harness",
 		),
+
 		(
 			"crate::Registry::Derivation_Gates()",
+
 			Gate_Incremental_Source,
+
 			"the derivation catalog, generation ledger and `Validate` harness are not gated",
 		),
+
 		(
 			"Codegen_Check::Fn",
+
 			Gate_Checks_Source,
+
 			"codegen freshness (`Maintain Codegen --Check`) is not gated",
 		),
+
 		(
 			"Template_Check::Fn",
+
 			Gate_Checks_Source,
+
 			"template/profile freshness (including the `Profiles` codegen verb) is not gated",
 		),
+
 		(
 			"Name:\"TrackModelCheck\"",
+
 			Gate_Checks_Source,
+
 			"the committed TrackModel freshness gate is not wired into Gate::Fn",
 		),
+
 		(
 			"Name:\"TypeScriptValidity\"",
+
 			Gate_Checks_Source,
+
 			"generated TypeScript validity is not wired into Gate::Fn",
 		),
+
 		(
 			"Name:\"Services_Parity\"",
+
 			Gate_Checks_Source,
+
 			"the Services manifest parity gate is not wired into Gate::Fn",
 		),
+
 		(
 			"Name:\"BuildEnvReadCheck\"",
+
 			Gate_Checks_Source,
+
 			"the raw environment-read ratchet owner is not wired into Gate::Fn",
 		),
+
 		(
 			"Name:\"GenerationRegistryCheck\"",
+
 			Gate_Checks_Source,
+
 			"the generation registry check is not wired into Gate::Fn",
 		),
+
 		(
 			"Name:\"GenerationCollisionCheck\"",
+
 			Gate_Checks_Source,
+
 			"the generation output-collision check is not wired into Gate::Fn",
 		),
+
 		(
 			"Name:\"GenerationSpliceCheck\"",
+
 			Gate_Checks_Source,
+
 			"the generation splice allowlist check is not wired into Gate::Fn",
 		),
+
 		(
 			"Name:\"GenerationProvenanceCheck\"",
+
 			Gate_Checks_Source,
+
 			"the generated-output provenance banner check is not wired into Gate::Fn",
 		),
 	] {
@@ -269,8 +326,10 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 
 	for (Needle, Missing) in [
 		("Validation_Harness_Check", "the `Validate` registry is not gated"),
+
 		(
 			"crate::Validate::Run_Gated(",
+
 			"the `Validate` registry is not run through its gated entry",
 		),
 	] {
@@ -287,10 +346,13 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 	for (Needle, Missing) in [
 		(
 			"Catalog::Validate()",
+
 			"the `derivations` validator no longer checks catalog structure",
 		),
+
 		(
 			"Catalog::Ledger_Findings(",
+
 			"the `derivations` validator no longer checks generation-ledger correspondence",
 		),
 	] {
@@ -343,14 +405,19 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 	for (Needle, Missing) in [
 		(
 			"crate::Validate::Check::Derivations::Run",
+
 			"the `derivations` validator (catalog, ledger, certificates, matrix) is not registered",
 		),
+
 		(
 			"crate::Validate::Registry::Service_Graph",
+
 			"the `service-graph` validator is not registered",
 		),
+
 		(
 			"crate::Validate::Check::Environment_Registry::Run",
+
 			"the `environment-registry` validator (registry rows and raw-read baseline report) is not registered",
 		),
 	] {
@@ -406,77 +473,121 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 	for (Needle, Source, Missing) in [
 		(
 			"DerivedKindEnum::FunctionalityRegistry",
+
 			Store_Kinds,
+
 			"Store::Derived::Kind no longer declares FunctionalityRegistry",
 		),
+
 		(
 			"Tabular::Storage::Table::Derived::FunctionalityRegistry::Const",
+
 			Store_Kinds,
+
 			"Store::Derived::Kind::FunctionalityRegistry no longer maps to its redb table",
 		),
+
 		(
 			"Kind::DerivedKindEnum::FunctionalityRegistry => 24",
+
 			Store_Codec,
+
 			"Store::Derived::Codec no longer encodes FunctionalityRegistry as tag 24",
 		),
+
 		(
 			"24 => Ok(Kind::DerivedKindEnum::FunctionalityRegistry)",
+
 			Store_Codec,
+
 			"Store::Derived::Codec no longer decodes tag 24 as FunctionalityRegistry",
 		),
+
 		(
 			"Kind:Kind::DerivedKindEnum::FunctionalityRegistry",
+
 			Store_Schema,
+
 			"Store::Derived::Schema::All no longer declares the FunctionalityRegistry schema",
 		),
+
 		(
 			"Kind::DerivedKindEnum::FunctionalityRegistry => Slots_Full",
+
 			Store_Schema,
+
 			"Store::Derived::Schema::All::Slot_Set no longer binds the FunctionalityRegistry slot set",
 		),
+
 		(
 			"DerivedFunctionalityRegistry",
+
 			Store_Tabular,
+
 			"Tabular no longer owns the DerivedFunctionalityRegistry table",
 		),
+
 		(
 			"DerivedKindEnum::FunctionalityRegistry",
+
 			Functionality_Derivation,
+
 			"Derivation::Functionality no longer projects Kind::FunctionalityRegistry rows",
 		),
+
 		(
 			"Store::Derived::Publish::Fn",
+
 			Functionality_Derivation,
+
 			"Derivation::Functionality no longer publishes through Store::Derived::Publish",
 		),
+
 		(
 			"pub mod Projection",
+
 			Functionality_Derivation,
+
 			"Derivation::Functionality no longer owns its typed Rust/TS projections",
 		),
+
 		(
 			"Hosted::Code::Pretty::Fn",
+
 			Functionality_Projection,
+
 			"Derivation::Functionality::Projection no longer renders Rust through quote!/Hosted::Code::Pretty",
 		),
+
 		(
 			"Generator::Projection::TS_Container_Import",
+
 			Functionality_Projection,
+
 			"Derivation::Functionality::Projection no longer renders TypeScript through Generator::Projection",
 		),
+
 		(
 			"Check_Derived_Rows",
+
 			Functionality_Validator,
+
 			"FunctionalityRegistryCheck no longer validates the persisted Derived rows",
 		),
+
 		(
 			"Check_Persisted_Rows",
+
 			Functionality_Validator,
+
 			"FunctionalityRegistryCheck no longer compares persisted Derived rows",
 		),
+
 		(
 			"Derivation::Functionality::Rows",
+
 			Functionality_Validator,
+
 			"FunctionalityRegistryCheck no longer derives the expected FunctionalityRegistry rows",
 		),
 	] {
@@ -490,14 +601,19 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 	for (Needle, Missing) in [
 		(
 			"ID:\"Maintain.Functionality\"",
+
 			"Derivation::Catalog no longer registers the Maintain.Functionality behavior row",
 		),
+
 		(
 			"Derivation::Functionality::Publish",
+
 			"Derivation::Catalog Maintain.Functionality Emit no longer publishes Derived rows",
 		),
+
 		(
 			"Derivation::Functionality::Domain",
+
 			"Derivation::Catalog Maintain.Functionality no longer runs the typed domain",
 		),
 	] {
@@ -522,7 +638,9 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 
 	Err(format!(
 		"build integrality: {} problem(s): {}",
+
 		Problems.len(),
+
 		Problems.join("; ")
 	))
 }

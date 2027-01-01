@@ -10,6 +10,7 @@
 //! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 
 impl KnowledgeReadOnly {
+
 	/// Read one canonical record, or `None` when the key is absent.
 	///
 	/// # Errors
@@ -44,6 +45,7 @@ impl KnowledgeReadOnly {
 }
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
 
 use super::KnowledgeReadOnly;

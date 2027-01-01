@@ -21,6 +21,7 @@
 /// One dependency declaration of a `Cargo.toml`.
 #[derive(Debug, Clone)]
 pub struct CargoEntryRow {
+
 	/// The dependency name, as the key of the declaration.
 	pub Name:String,
 
@@ -39,6 +40,7 @@ pub struct CargoEntryRow {
 
 /// Validates one CargoEntryRow row: Name is required.
 pub fn Validate_CargoEntryRow(Body:&CargoEntryRow) -> Result<(), String> {
+
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("ManifestCargoEntryRow: Name is required"));
 	}
@@ -49,15 +51,21 @@ pub fn Validate_CargoEntryRow(Body:&CargoEntryRow) -> Result<(), String> {
 // Canonical ManifestCargoEntryRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	CargoEntryRowKind,
+
 	"ManifestCargoEntryRow",
+
 	CargoEntryRow,
+
 	Columns = ["Name", "Section", "Version", "Exact", "Line"],
+
 	Validate = Validate_CargoEntryRow
 );
+
 /// Canonical Container row for one CargoEntryRow.
 pub type CargoEntryRowContainer = Carrier::Row<CargoEntryRowKind>;
 
 impl CargoEntryRow {
+
 	/// Wraps this CargoEntryRow row as one canonical Container row.
 	pub fn As_Container(&self) -> CargoEntryRowContainer {
 		CargoEntryRowContainer::From_Body(format!("ManifestCargoEntryRow:{}", self.Name), self.clone())

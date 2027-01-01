@@ -29,6 +29,7 @@
 ///
 /// Returns `Enum::Refused` when `Text` is not JSON or has no `Entries` object.
 pub fn Fn(Text:&str, Path:&str) -> ErrorResultType<Vec<Entry::ProjectEntryRow>> {
+
 	let Value:serde_json::Value =
 		M!(Take_Ok(serde_json::from_str(Text), Each, Each, {
 			return Err(RuntimeErrorEnum::Refused(format!("{Path}: not JSON: {Each}")));

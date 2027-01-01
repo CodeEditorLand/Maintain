@@ -21,6 +21,7 @@
 /// One generator or derivation family from the generation ledger.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Producer {
+
 	/// Stable generator/derivation id.
 	pub ID:String,
 
@@ -67,6 +68,7 @@ pub struct Producer {
 /// One artifact ownership row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Artifact {
+
 	/// Artifact path relative to the Land root (or redb table key).
 	pub Path:String,
 
@@ -118,6 +120,7 @@ pub struct Artifact {
 /// One ownership gate finding.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Finding {
+
 	/// Finding kind (`WriteOutsideOwnedPath`, `ArtifactWithoutProducer`,
 	/// `ConsumerReadUndeclared`, `InternalJSONArtifact`, `MissingArtifact`).
 	pub Kind:String,
@@ -138,6 +141,7 @@ pub struct Finding {
 /// The complete typed ownership map (`Land.Ownership/1`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Map {
+
 	/// Map schema tag.
 	pub Schema:String,
 
@@ -155,6 +159,7 @@ pub struct Map {
 }
 
 impl Map {
+
 	/// Number of artifact rows with the given format.
 	pub fn Format_Count(&self, Format:&str) -> usize {
 		self.Artifacts.iter().filter(|Each| Each.Format == Format).count()

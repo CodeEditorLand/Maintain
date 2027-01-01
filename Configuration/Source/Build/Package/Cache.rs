@@ -112,6 +112,7 @@ pub const Cross_Owner_Prefixes:&[&str] = &[
 /// Counts and reclaimed bytes of one bounded package-cache prune pass.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Prune_Report {
+
 	/// Package cache entries inspected (payload-corrupt entries included).
 	pub Scanned:u64,
 
@@ -139,17 +140,26 @@ pub struct Prune_Report {
 }
 
 impl Prune_Report {
+
 	/// One-line deterministic summary.
 	pub fn Summary(&self) -> String {
 		format!(
 			"package-cache-prune scanned={} kept={} pruned={} corrupt={} failed={} objects-removed={} reclaimed-bytes={} invalidated={}",
+
 			self.Scanned,
+
 			self.Kept,
+
 			self.Pruned,
+
 			self.Corrupt,
+
 			self.Failed,
+
 			self.Objects_Removed,
+
 			self.Reclaimed_Bytes,
+
 			self.Invalidated
 		)
 	}
@@ -177,6 +187,7 @@ static LAST_PRUNE:std::sync::Mutex<Option<Prune_Report>> =
 	std::sync::Mutex::new(None);
 
 fn Normalize_Changed(Text:&str) -> String {
+
 	let mut Out = Hosted::Path::Slash::Fn(Text.trim());
 
 	while Out.starts_with("./") {
@@ -189,23 +200,28 @@ fn Normalize_Changed(Text:&str) -> String {
 /// Whether any changed path is a package profile/config/product/source/output
 /// cross-owner input whose change invalidates every package cache entry.
 pub fn Cross_Owner_Changed(Changed:&[String]) -> bool {
+
 	Changed.iter().any(|Each| {
 		let File = Normalize_Changed(Each);
 
 		!File.is_empty()
+
 			&& Cross_Owner_Prefixes.iter().any(|Prefix| {
 				File == *Prefix
 					|| File.starts_with(&format!("{Prefix}/"))
+
 					|| Prefix.starts_with(&format!("{File}/"))
 			})
 	})
 }
 
 fn Is_Package_Namespace(Namespace:&str) -> bool {
+
 	Namespaces.iter().any(|Each| *Each == Namespace)
 }
 
 fn Normalize_Path(Root:&Path, Text:&str) -> String {
+
 	let mut Raw = Hosted::Path::Slash::Fn(Text.trim());
 
 	while Raw.starts_with("./") {
@@ -227,6 +243,7 @@ fn Normalize_Path(Root:&Path, Text:&str) -> String {
 
 /// Validated package marker shape with its package root and output paths.
 enum Shape {
+
 	Copy { Package_Root:PathBuf, App:PathBuf },
 
 	Stage {
@@ -245,6 +262,7 @@ enum Shape {
 }
 
 impl Shape {
+
 	fn Package_Root(&self) -> &Path {
 		match self {
 			Shape::Copy { Package_Root, .. } => Package_Root,
@@ -259,9 +277,13 @@ impl Shape {
 
 			Shape::Stage {
 				App,
+
 				Manifest,
+
 				Sums,
+
 				Manifest_Digest,
+
 				Sums_Digest,
 				..
 			} => {
@@ -288,9 +310,13 @@ fn Marker_Shape(
 
 	Marker:&Hosted::Stage::Cache::Marker,
 ) -> Option<Shape> {
+
 	if Marker.Generator.is_empty()
+
 		|| Marker.Input_Digest.is_empty()
+
 		|| Marker.Configuration_Digest.is_empty()
+
 	{
 		return None;
 	}
@@ -299,6 +325,7 @@ fn Marker_Shape(
 		.Outputs
 		.iter()
 		.any(|Each| !Hosted::Digest::Is_Canonical::Fn(&Each.Digest))
+
 	{
 		return None;
 	}
@@ -376,7 +403,9 @@ fn Marker_Shape(
 			let Package_Root = Manifest.parent()?.to_path_buf();
 
 			if Package_Root.as_os_str().is_empty()
+
 				|| Sums.parent() != Some(Package_Root.as_path())
+
 			{
 				return None;
 			}
@@ -384,7 +413,9 @@ fn Marker_Shape(
 			let Expected_App = Package_Root.join("app");
 
 			if Hosted::Path::Slash::Fn(&Expected_App.to_string_lossy())
+
 				!= Hosted::Path::Slash::Fn(&App.to_string_lossy())
+
 			{
 				return None;
 			}
@@ -408,8 +439,10 @@ fn Has_Corrupt_Object(
 
 	Marker:&Hosted::Stage::Cache::Marker,
 ) -> bool {
+
 	for Each in &Marker.Outputs {
 		let Some(Path) = Hosted::Stage::Cache::Object_Path(Manager, &Each.Digest)
+
 		else {
 			continue;
 		};
@@ -433,6 +466,7 @@ pub fn Prune(
 
 	Max_Entries:usize,
 ) -> Prune_Report {
+
 	Prune_With_Dead(Root, Keep, Max_Entries, None)
 }
 
@@ -449,6 +483,7 @@ pub fn Prune_With_Dead(
 
 	Extra:Option<&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool>,
 ) -> Prune_Report {
+
 	if crate::Validate::Incremental::Bypass_Active() {
 		Clear_Last_Prune();
 
@@ -482,8 +517,11 @@ pub fn Prune_With_Dead(
 
 			let Identity = (
 				Entry.Namespace.clone(),
+
 				Entry.Name.clone(),
+
 				Entry.Producer.clone(),
+
 				Entry.Source.clone(),
 			);
 
@@ -493,8 +531,10 @@ pub fn Prune_With_Dead(
 
 			let Marker = match Decoded {
 				Ok(Marker)
+
 					if Marker.Schema == Hosted::Stage::Cache::Schema
 						&& !Marker.Outputs.is_empty()
+
 						&& Marker.Output_Digest
 							== Hosted::Stage::Cache::Digest_Outputs(&Marker.Outputs) =>
 				{
@@ -542,6 +582,7 @@ pub fn Prune_With_Dead(
 
 			let Package_Root = Normalize_Path(
 				Root,
+
 				&Shape.Package_Root().to_string_lossy(),
 			);
 
@@ -565,9 +606,13 @@ pub fn Prune_With_Dead(
 
 			Survivors.push((
 				Entry.Updated,
+
 				Entry.Namespace.clone(),
+
 				Entry.Name.clone(),
+
 				Entry.Producer.clone(),
+
 				Entry.Source.clone(),
 			));
 		}
@@ -579,6 +624,7 @@ pub fn Prune_With_Dead(
 
 			for (_, Namespace, Name, Producer, Source) in
 				Survivors.into_iter().take(Excess)
+
 			{
 				Pruned += 1;
 
@@ -589,8 +635,11 @@ pub fn Prune_With_Dead(
 		let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
 			Victims.contains(&(
 				Entry.Namespace.clone(),
+
 				Entry.Name.clone(),
+
 				Entry.Producer.clone(),
+
 				Entry.Source.clone(),
 			))
 		};
@@ -646,10 +695,15 @@ pub fn Prune_With_Dead(
 
 	let Output = Hosted::Stage::Digest_Parts(&[
 		"land.package-cache-prune/1",
+
 		Scanned.as_str(),
+
 		Kept.as_str(),
+
 		Pruned.as_str(),
+
 		Corrupt.as_str(),
+
 		Failed.as_str(),
 	]);
 
@@ -657,8 +711,11 @@ pub fn Prune_With_Dead(
 
 	::Generator::Stage::Record(
 		"Maintain.Package.CachePrune",
+
 		"Element/Maintain/Configuration/Source/Build/Package/Cache.rs",
+
 		Measured,
+
 		Detail,
 	);
 
@@ -671,6 +728,7 @@ pub fn Prune_With_Dead(
 /// snapshot (pending invalidation counts stay intact) and returns 0 without
 /// removing entries.
 pub fn Invalidate(Root:&Path) -> usize {
+
 	if crate::Validate::Incremental::Bypass_Active() {
 		Clear_Last_Prune();
 
@@ -697,6 +755,7 @@ pub fn Invalidate(Root:&Path) -> usize {
 /// snapshot (pending invalidation counts stay intact) and returns 0 without
 /// removing entries.
 pub fn Invalidate_Cross_Owner(Root:&Path, Changed:&[String]) -> usize {
+
 	if crate::Validate::Incremental::Bypass_Active() {
 		Clear_Last_Prune();
 
@@ -715,6 +774,7 @@ pub fn Invalidate_Cross_Owner(Root:&Path, Changed:&[String]) -> usize {
 /// clears only the process-local `Last_Prune` snapshot (pending invalidation
 /// counts stay intact) and returns the default report without removing entries.
 pub fn Maintain(Root:&Path, Changed:&[String], DryRun:bool) -> Prune_Report {
+
 	if DryRun {
 		return Prune_Report::default();
 	}
@@ -733,11 +793,13 @@ pub fn Maintain(Root:&Path, Changed:&[String], DryRun:bool) -> Prune_Report {
 /// Last completed package cache prune report in this process (telemetry
 /// snapshot for `Performance::Metrics`; no second cache or store).
 pub fn Last_Prune() -> Option<Prune_Report> {
+
 	LAST_PRUNE.lock().ok().and_then(|Guard| Guard.clone())
 }
 
 /// Pending cross-owner invalidation count not yet folded into a prune report.
 pub fn Last_Invalidated() -> u64 {
+
 	PENDING_INVALIDATED.load(std::sync::atomic::Ordering::Relaxed)
 }
 
@@ -745,6 +807,7 @@ pub fn Last_Invalidated() -> u64 {
 /// invalidation counts intact) so a caller can tell whether its own invocation
 /// produced a fresh package prune report.
 pub fn Clear_Last_Prune() {
+
 	if let Ok(mut Guard) = LAST_PRUNE.lock() {
 		*Guard = None;
 	}
@@ -752,6 +815,7 @@ pub fn Clear_Last_Prune() {
 
 /// Reset process-local prune/invalidation snapshots for test isolation.
 pub fn Reset_Prune_State() {
+
 	PENDING_INVALIDATED.store(0, std::sync::atomic::Ordering::Relaxed);
 
 	Clear_Last_Prune();

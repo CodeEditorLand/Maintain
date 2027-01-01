@@ -4,8 +4,10 @@
 /// methods for a trait contract.
 #[test]
 fn Lower_Renders_A_Provider_Impl_For_A_Trait_Contract() {
+
 	let Root = TestSupport::Scratch::Dir::Fn(
 		"maintain-substitute-lower-trait",
+
 		"tree",
 	);
 
@@ -14,6 +16,7 @@ fn Lower_Renders_A_Provider_Impl_For_A_Trait_Contract() {
 
 	std::fs::write(
 		Root.join("Target/Substitute/Contract.rs"),
+
 		"// generated\n\npub trait ILoggerService {\n	fn \
 	                createLogger(&self); // createLogger(...)\n	fn \
 	                getLogger(&self); // getLogger(...)\n}\n",

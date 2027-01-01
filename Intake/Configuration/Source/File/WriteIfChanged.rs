@@ -20,6 +20,7 @@
 /// Returns `Err` when the existing file cannot be read, the staged file
 /// cannot be created or written, or the rename fails.
 pub fn Fn(Path:&Path, Bytes:&[u8]) -> Result<()> {
+
 	Hosted::File::WriteChangedBytes::Fn(Path, Bytes).map(|_| ())
 }
 

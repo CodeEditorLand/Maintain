@@ -26,6 +26,7 @@
 pub(super) fn Fn(
 	Pattern:&str,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<GlobSet> {
+
 	let mut Builder = GlobSetBuilder::new();
 
 	Builder.add(globset::Glob::new(Pattern).map_err(|Why| {

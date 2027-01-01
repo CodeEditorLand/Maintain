@@ -48,6 +48,7 @@
 /// Returns `Generator::Runtime::Error::Enum` from the selected context, a
 /// missing required flag, or a refused gate, replay or digest check.
 pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
+
 	if Verb.is_some() {
 		Hosted::Execution::Rayon::Ensure_Global(
 			Hosted::Execution::Topology::Topology::Maintain().Rayon,
@@ -170,16 +171,27 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 			JSONL,
 		}) => Gate::Fn(
 			Out,
+
 			Changed,
+
 			Affected,
+
 			Owner,
+
 			Generator,
+
 			Shard,
+
 			Plan,
+
 			Full,
+
 			Release,
+
 			Outcomes,
+
 			JSON,
+
 			JSONL,
 		),
 
@@ -297,20 +309,35 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 		}) => {
 			Test::Fn(
 				Check,
+
 				DryRun,
+
 				Telemetry,
+
 				Target,
+
 				Scenario,
+
 				Scenario_Schema,
+
 				Output,
+
 				Scenario_Argument,
+
 				Changed,
+
 				Affected,
+
 				Owner,
+
 				Generator,
+
 				Shard,
+
 				Full,
+
 				Release,
+
 				Plan,
 			)
 		},
@@ -326,11 +353,17 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 		}) => {
 			Transfer::Fn(
 				Source,
+
 				Destination,
+
 				Repository,
+
 				SourceOrg,
+
 				DestinationOrg,
+
 				DryRun,
+
 				Apply,
 			)
 		},
@@ -472,24 +505,43 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 		}) => {
 			crate::Validate::Command::Fn(
 				Only,
+
 				Strict,
+
 				JSON,
+
 				Quiet,
+
 				UpdateBaseline,
+
 				Directory,
+
 				MaxTotalBytes,
+
 				MaxFileBytes,
+
 				Require,
+
 				Production,
+
 				Changed,
+
 				Affected,
+
 				Owner,
+
 				Generator,
+
 				Shard,
+
 				Plan,
+
 				Full,
+
 				Release,
+
 				Outcomes,
+
 				JSONL,
 			)
 		},
@@ -511,15 +563,25 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 		}) => {
 			crate::Performance::Command::Fn(
 				Sample,
+
 				Baseline,
+
 				Output,
+
 				AcceptBaseline,
+
 				Check,
+
 				JSON,
+
 				Plan,
+
 				DryRun,
+
 				Metrics,
+
 				MetricsBaseline,
+
 				MetricsOutput,
 			)
 		},

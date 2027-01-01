@@ -3,6 +3,7 @@
 /// Every Mountain serde derive appears exactly once in the classification.
 #[test]
 fn ClassificationManifestCoversEverySerdeSite() {
+
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Manifest = DTO::Derive::Read::Read_Classification::Fn(&Root)
@@ -24,11 +25,15 @@ fn ClassificationManifestCoversEverySerdeSite() {
 		assert!(
 			Seen.insert(
 				(Each.Path.to_string(), Each.Struct.to_string()),
+
 				"Mapped"
 			)
 			.is_none(),
+
 			"duplicate DTO site: {}::{}",
+
 			Each.Path,
+
 			Each.Struct
 		);
 	}
@@ -47,11 +52,15 @@ fn ClassificationManifestCoversEverySerdeSite() {
 		assert!(
 			Seen.insert(
 				(Each.Path.to_string(), Each.Struct.to_string()),
+
 				"Pending"
 			)
 			.is_none(),
+
 			"duplicate DTO site: {}::{}",
+
 			Each.Path,
+
 			Each.Struct
 		);
 	}
@@ -66,11 +75,15 @@ fn ClassificationManifestCoversEverySerdeSite() {
 		assert!(
 			Seen.insert(
 				(Each.Path.to_string(), Each.Struct.to_string()),
+
 				"Allow"
 			)
 			.is_none(),
+
 			"duplicate DTO site: {}::{}",
+
 			Each.Path,
+
 			Each.Struct
 		);
 	}
@@ -89,13 +102,17 @@ fn ClassificationManifestCoversEverySerdeSite() {
 		assert_eq!(
 			*Count, 1,
 			"duplicate serde derive site in source: {}::{}",
+
 			Site.0, Site.1
 		);
 
 		assert!(
 			Seen.contains_key(Site),
+
 			"serde derive site missing from the DTO classification: {}::{}",
+
 			Site.0,
+
 			Site.1
 		);
 	}
@@ -103,17 +120,24 @@ fn ClassificationManifestCoversEverySerdeSite() {
 	for (Site, Bucket) in &Seen {
 		assert!(
 			SiteCounts.contains_key(Site),
+
 			"stale DTO classification entry ({Bucket}): {}::{}",
+
 			Site.0,
+
 			Site.1
 		);
 	}
 
 	println!(
 		"DTO manifest: {} serde sites (Mapped {}, Pending {}, Allow {})",
+
 		Sites.len(),
+
 		Manifest.Mapped.len(),
+
 		Manifest.Pending.len(),
+
 		Manifest.Allow.len()
 	);
 }

@@ -57,6 +57,7 @@ use std::{
 /// Result of one ensure call.
 #[derive(Clone, Debug)]
 pub struct Outcome {
+
 	/// Whether this call ran the Rest fact generator.
 	pub Regenerated:bool,
 
@@ -75,6 +76,7 @@ thread_local! {
 struct Ensure_Guard;
 
 impl Ensure_Guard {
+
 	fn Enter() -> Self {
 		ENSURE_DEPTH.with(|Depth| {
 			Depth.set(Depth.get().saturating_add(1));
@@ -85,6 +87,7 @@ impl Ensure_Guard {
 }
 
 impl Drop for Ensure_Guard {
+
 	fn drop(&mut self) {
 		ENSURE_DEPTH.with(|Depth| {
 			Depth.set(Depth.get().saturating_sub(1));
@@ -102,6 +105,7 @@ const Lock_Stale:Duration = Duration::from_secs(2700);
 
 /// Whether the caller asked the running ensure to stop.
 fn Cancelled(Cancel:Option<&AtomicBool>) -> bool {
+
 	Cancel.is_some_and(|Flag| Flag.load(Ordering::Relaxed))
 }
 
@@ -111,6 +115,7 @@ fn Take_Lock(
 
 	Cancel:Option<&AtomicBool>,
 ) -> Result<Hosted::FactScan::Lock::Exclusive::Guard, String> {
+
 	let Target =
 		Root.join(Common::Profile::Layout::Build::TargetDirectory::Const);
 
@@ -121,15 +126,20 @@ fn Take_Lock(
 
 	Hosted::FactScan::Lock::Exclusive::Fn(
 		&Path,
+
 		Lock_Wait,
+
 		Lock_Stale,
+
 		Cancel,
+
 		&Hosted::Time::System_Clock::New(),
 	)
 }
 
 /// The effective mode: `auto`, `check` or `off`.
 pub fn Effective_Mode() -> String {
+
 	if crate::Facts::Read_Only::Active() {
 		return String::from("check");
 	}
@@ -147,6 +157,7 @@ pub fn Effective_Mode() -> String {
 /// Returns the freshness summary and the regeneration instruction when any
 /// problem is present.
 pub fn Check(Root:&Path) -> Result<Outcome, String> {
+
 	let (Outcome, Measured) = Hosted::Stage::Measure(|| Check_Inner(Root));
 
 	if !In_Ensure() {
@@ -156,6 +167,7 @@ pub fn Check(Root:&Path) -> Result<Outcome, String> {
 			Ok(_) => {
 				let mut Detail = Hosted::Stage::Detail::New(
 					Hosted::Stage::Cache_Status::Hit,
+
 					Hosted::Stage::Why_Rebuilt::Current,
 				);
 
@@ -173,6 +185,7 @@ pub fn Check(Root:&Path) -> Result<Outcome, String> {
 			Err(_) => {
 				let mut Detail = Hosted::Stage::Detail::New(
 					Hosted::Stage::Cache_Status::Miss,
+
 					Hosted::Stage::Why_Rebuilt::Unknown,
 				)
 				.With_Success(false);
@@ -191,8 +204,11 @@ pub fn Check(Root:&Path) -> Result<Outcome, String> {
 
 		crate::Stage::Record(
 			"Rest.Facts.Check",
+
 			"Element/Maintain/Generator/Source/Facts/Ensure.rs",
+
 			Measured,
+
 			Detail,
 		);
 	}
@@ -201,6 +217,7 @@ pub fn Check(Root:&Path) -> Result<Outcome, String> {
 }
 
 fn Check_Inner(Root:&Path) -> Result<Outcome, String> {
+
 	let Report = crate::Facts::Check::Fn(Root, true);
 
 	if Report.Fresh {
@@ -209,7 +226,9 @@ fn Check_Inner(Root:&Path) -> Result<Outcome, String> {
 
 	Err(format!(
 		"Rest facts are stale: {}\nregenerate: {}",
+
 		Report.Summary(),
+
 		crate::Fact::Regen_Instruction()
 	))
 }
@@ -221,14 +240,17 @@ fn Check_Inner(Root:&Path) -> Result<Outcome, String> {
 /// Returns the freshness summary, the missing-binary/failed-run message and
 /// the regeneration instruction.
 pub fn Auto(Root:&Path) -> Result<Outcome, String> {
+
 	Auto_With_Runner(Root, &super::Direct)
 }
 
 /// Verify and regenerate with an explicit runner policy.
 pub fn Auto_With_Runner(
 	Root:&Path,
+
 	Runner:&dyn super::Runner,
 ) -> Result<Outcome, String> {
+
 	Auto_With_Mode_And_Runner(Root, &Effective_Mode(), Runner)
 }
 
@@ -240,6 +262,7 @@ pub fn Auto_With_Mode_And_Runner(
 
 	Runner:&dyn super::Runner,
 ) -> Result<Outcome, String> {
+
 	Auto_With_Cancel(Root, Requested_Mode, None, Runner)
 }
 
@@ -257,6 +280,7 @@ pub fn Auto_Cancellable_With_Runner(
 
 	Runner:&dyn super::Runner,
 ) -> Result<Outcome, String> {
+
 	Auto_With_Cancel(Root, Requested_Mode, Some(Cancel), Runner)
 }
 
@@ -269,6 +293,7 @@ fn Auto_With_Cancel(
 
 	Runner:&dyn super::Runner,
 ) -> Result<Outcome, String> {
+
 	let Mode = Requested_Mode.to_string();
 
 	let (Outcome, Measured) = Hosted::Stage::Measure(|| {
@@ -279,6 +304,7 @@ fn Auto_With_Cancel(
 
 	let Should_Record = Mode != "auto"
 		|| matches!(&Outcome, Ok(Result) if Result.Regenerated)
+
 		|| Outcome.is_err();
 
 	if Should_Record {
@@ -290,6 +316,7 @@ fn Auto_With_Cancel(
 					("off", _) => {
 						(
 							Hosted::Stage::Cache_Status::Skip,
+
 							Hosted::Stage::Why_Rebuilt::Cache_Disabled,
 						)
 					},
@@ -297,6 +324,7 @@ fn Auto_With_Cancel(
 					("check", _) => {
 						(
 							Hosted::Stage::Cache_Status::Hit,
+
 							Hosted::Stage::Why_Rebuilt::Current,
 						)
 					},
@@ -304,6 +332,7 @@ fn Auto_With_Cancel(
 					(_, true) => {
 						(
 							Hosted::Stage::Cache_Status::Miss,
+
 							Hosted::Stage::Why_Rebuilt::Input_Changed,
 						)
 					},
@@ -311,6 +340,7 @@ fn Auto_With_Cancel(
 					(_, false) => {
 						(
 							Hosted::Stage::Cache_Status::Hit,
+
 							Hosted::Stage::Why_Rebuilt::Current,
 						)
 					},
@@ -333,6 +363,7 @@ fn Auto_With_Cancel(
 			Err(_) => {
 				let mut Detail = Hosted::Stage::Detail::New(
 					Hosted::Stage::Cache_Status::Miss,
+
 					Hosted::Stage::Why_Rebuilt::Unknown,
 				)
 				.With_Success(false);
@@ -351,8 +382,11 @@ fn Auto_With_Cancel(
 
 		crate::Stage::Record(
 			"Rest.Facts",
+
 			"Element/Maintain/Facts/Source/Ensure.rs",
+
 			Measured,
+
 			Detail,
 		);
 	}
@@ -363,17 +397,22 @@ fn Auto_With_Cancel(
 /// Digest the upstream identity and side-pass inputs from the stored fact
 /// snapshot manifest, and the table digests as the output digest.
 fn Snapshot_Digests(Root:&Path) -> (Option<String>, Option<String>) {
+
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Ok(Manifest) = Store::Upstream::FactSnapshot::Read_Manifest(&Store)
+
 	else {
 		return (None, None);
 	};
 
 	let mut Input_Parts:Vec<String> = vec![
 		Manifest.Upstream.Root.clone(),
+
 		Manifest.Upstream.Version.clone(),
+
 		Manifest.Upstream.Commit.clone(),
+
 		Manifest.Upstream.Digest.clone(),
 	];
 
@@ -394,6 +433,7 @@ fn Snapshot_Digests(Root:&Path) -> (Option<String>, Option<String>) {
 
 	(
 		Some(Hosted::Stage::Digest_Parts(&Input_Refs)),
+
 		Some(Hosted::Stage::Digest_Parts(&Output_Refs)),
 	)
 }
@@ -407,6 +447,7 @@ fn Auto_With_Cancel_Inner(
 
 	Runner:&dyn super::Runner,
 ) -> Result<Outcome, String> {
+
 	match Requested_Mode {
 		"off" => {
 			Ok(Outcome {
@@ -487,7 +528,9 @@ fn Auto_With_Cancel_Inner(
 			.map_err(|Why| {
 				format!(
 					"Rest facts are stale: {}\n{Why}\nregenerate: {}",
+
 					Report.Summary(),
+
 					crate::Fact::Regen_Instruction()
 				)
 			})?;
@@ -499,7 +542,9 @@ fn Auto_With_Cancel_Inner(
 			if !Report.Fresh {
 				return Err(format!(
 					"Rest facts are still stale after `Rest Fact`: {}\nregenerate: {}",
+
 					Report.Summary(),
+
 					crate::Fact::Regen_Instruction()
 				));
 			}

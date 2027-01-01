@@ -25,6 +25,7 @@ pub mod Store;
 /// A configured development-mode exchange client.
 #[derive(Clone)]
 pub struct RecordClient {
+
 	/// The Maintain executable to spawn.
 	Tool:PathBuf,
 
@@ -45,14 +46,19 @@ pub struct RecordClient {
 // Canonical IntakeRecordClient Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordClientKind,
+
 	"IntakeRecordClient",
+
 	RecordClient,
+
 	Columns = ["Tool", "Editor", "Pin", "Store", "Context"]
 );
+
 /// Canonical Container row for one RecordClient.
 pub type RecordClientContainer = Carrier::Row<RecordClientKind>;
 
 impl RecordClient {
+
 	/// Wraps this RecordClient row as one canonical Container row.
 	pub fn As_Container(&self) -> RecordClientContainer {
 		RecordClientContainer::From_Body(String::from("IntakeRecordClient"), self.clone())

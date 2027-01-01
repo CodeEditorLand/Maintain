@@ -34,6 +34,7 @@ pub fn From_Plan(
 
 	Route:bool,
 ) -> ErrorResultType<()> {
+
 	let Data = Model::From_Plan(Context, Route);
 
 	println!("\nResolved Profile:: {}", Data.Name.green());
@@ -78,6 +79,7 @@ pub fn From_Plan(
 		for (Feature, Enabled) in &Data.Features {
 			println!(
 				"{Indent}{} {Feature}",
+
 				(match *Enabled {
 					true => "[X]",
 
@@ -106,6 +108,7 @@ pub fn With_Format_From_Plan(
 
 	Format:&::ConfigurationCore::Output::Format::OutputFormat,
 ) -> ErrorResultType<()> {
+
 	match Format {
 		::ConfigurationCore::Output::Format::OutputFormat::Table => {
 			From_Plan(Context, Indent, Route)
@@ -130,4 +133,5 @@ pub fn With_Format_From_Plan(
 }
 
 use colored::Colorize;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

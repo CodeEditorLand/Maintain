@@ -11,6 +11,7 @@
 
 /// Hand each file to the program that owns its language.
 pub fn Fn(LandRoot:&Path, Targets:&[Target::Struct]) -> ErrorResultType<()> {
+
 	let Shells = crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Shell);
 
 	let Scripts = crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Prettier);

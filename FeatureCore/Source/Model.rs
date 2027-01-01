@@ -35,6 +35,7 @@
 
 /// Validates one FeatureDef row: ID is required.
 pub fn Validate_FeatureDef(Body: &FeatureDef) -> Result<(), String> {
+
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("FeatureCoreFeatureDef: ID is required"));
 	}
@@ -45,38 +46,62 @@ pub fn Validate_FeatureDef(Body: &FeatureDef) -> Result<(), String> {
 // Canonical FeatureCoreFeatureDef Container kind (`Body = FeatureDef`).
 Carrier::Define_Container_Kind!(
 	FeatureDefKind,
+
 	"FeatureCoreFeatureDef",
+
 	FeatureDef,
+
 	Columns = [
 		"ID",
+
 		"Owner",
+
 		"Domain",
+
 		"Strategy",
+
 		"Requires",
+
 		"NonReactor",
+
 		"Reactor",
+
 		"Hosts",
+
 		"Workbenches",
+
 		"ExtensionHosts",
+
 		"Transports",
+
 		"Tiers",
+
 		"Profiles",
+
 		"Flavors",
+
 		"Policy",
+
 		"TestHooks",
+
 		"Provenance",
+
 		"Summary"
 	],
+
 	Validate = Validate_FeatureDef
 );
+
 /// Canonical Container row for one FeatureDef.
 pub type FeatureDefContainer = Carrier::Row<FeatureDefKind>;
 
 impl FeatureDef {
+
 	/// Wraps this FeatureDef row as one canonical Container row.
 	pub fn As_Container(&self) -> FeatureDefContainer {
 		FeatureDefContainer::From_Body(
 			format!("FeatureCoreFeatureDef:{}", self.ID),
+
 			self.clone(),
 		)
 	}
@@ -84,6 +109,7 @@ impl FeatureDef {
 
 /// Validates one CapabilityDef row: ID is required.
 pub fn Validate_CapabilityDef(Body: &CapabilityDef) -> Result<(), String> {
+
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("FeatureCoreCapabilityDef: ID is required"));
 	}
@@ -94,33 +120,52 @@ pub fn Validate_CapabilityDef(Body: &CapabilityDef) -> Result<(), String> {
 // Canonical FeatureCoreCapabilityDef Container kind (`Body = CapabilityDef`).
 Carrier::Define_Container_Kind!(
 	CapabilityDefKind,
+
 	"FeatureCoreCapabilityDef",
+
 	CapabilityDef,
+
 	Columns = [
 		"ID",
+
 		"Name",
+
 		"Domain",
+
 		"Default",
+
 		"Values",
+
 		"Defines",
+
 		"Strategy",
+
 		"TierGate",
+
 		"TierRationale",
+
 		"NonReactor",
+
 		"Reactor",
+
 		"TestHooks",
+
 		"Summary"
 	],
+
 	Validate = Validate_CapabilityDef
 );
+
 /// Canonical Container row for one CapabilityDef.
 pub type CapabilityDefContainer = Carrier::Row<CapabilityDefKind>;
 
 impl CapabilityDef {
+
 	/// Wraps this CapabilityDef row as one canonical Container row.
 	pub fn As_Container(&self) -> CapabilityDefContainer {
 		CapabilityDefContainer::From_Body(
 			format!("FeatureCoreCapabilityDef:{}", self.ID),
+
 			self.clone(),
 		)
 	}
@@ -128,6 +173,7 @@ impl CapabilityDef {
 
 /// Validates one SnapshotFeature row: ID is required.
 pub fn Validate_SnapshotFeature(Body: &SnapshotFeature) -> Result<(), String> {
+
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("FeatureCoreSnapshotFeature: ID is required"));
 	}
@@ -139,28 +185,42 @@ pub fn Validate_SnapshotFeature(Body: &SnapshotFeature) -> Result<(), String> {
 // SnapshotFeature`).
 Carrier::Define_Container_Kind!(
 	SnapshotFeatureKind,
+
 	"FeatureCoreSnapshotFeature",
+
 	SnapshotFeature,
+
 	Columns = [
 		"ID",
+
 		"Owner",
+
 		"Enabled",
+
 		"Reachable",
+
 		"Strategy",
+
 		"Availability",
+
 		"Implementation",
+
 		"Reason"
 	],
+
 	Validate = Validate_SnapshotFeature
 );
+
 /// Canonical Container row for one SnapshotFeature.
 pub type SnapshotFeatureContainer = Carrier::Row<SnapshotFeatureKind>;
 
 impl SnapshotFeature {
+
 	/// Wraps this SnapshotFeature row as one canonical Container row.
 	pub fn As_Container(&self) -> SnapshotFeatureContainer {
 		SnapshotFeatureContainer::From_Body(
 			format!("FeatureCoreSnapshotFeature:{}", self.ID),
+
 			self.clone(),
 		)
 	}
@@ -168,6 +228,7 @@ impl SnapshotFeature {
 
 /// Validates one ConformanceHook row: Family is required.
 pub fn Validate_ConformanceHook(Body: &ConformanceHook) -> Result<(), String> {
+
 	if Body.Family.trim().is_empty() {
 		return Err(String::from(
 			"FeatureCoreConformanceHook: Family is required",
@@ -181,19 +242,26 @@ pub fn Validate_ConformanceHook(Body: &ConformanceHook) -> Result<(), String> {
 // ConformanceHook`).
 Carrier::Define_Container_Kind!(
 	ConformanceHookKind,
+
 	"FeatureCoreConformanceHook",
+
 	ConformanceHook,
+
 	Columns = ["Feature", "Family", "Availability", "NonReactor", "Reactor"],
+
 	Validate = Validate_ConformanceHook
 );
+
 /// Canonical Container row for one ConformanceHook.
 pub type ConformanceHookContainer = Carrier::Row<ConformanceHookKind>;
 
 impl ConformanceHook {
+
 	/// Wraps this ConformanceHook row as one canonical Container row.
 	pub fn As_Container(&self) -> ConformanceHookContainer {
 		ConformanceHookContainer::From_Body(
 			format!("FeatureCoreConformanceHook:{}", self.Family),
+
 			self.clone(),
 		)
 	}
@@ -201,6 +269,7 @@ impl ConformanceHook {
 
 /// Validates one FeatureSnapshot row: Schema is required.
 pub fn Validate_FeatureSnapshot(Body: &FeatureSnapshot) -> Result<(), String> {
+
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from(
 			"FeatureCoreFeatureSnapshot: Schema is required",
@@ -214,38 +283,62 @@ pub fn Validate_FeatureSnapshot(Body: &FeatureSnapshot) -> Result<(), String> {
 // FeatureSnapshot`).
 Carrier::Define_Container_Kind!(
 	FeatureSnapshotKind,
+
 	"FeatureCoreFeatureSnapshot",
+
 	FeatureSnapshot,
+
 	Columns = [
 		"Schema",
+
 		"Profile",
+
 		"Base",
+
 		"Flavor",
+
 		"Shell",
+
 		"Workbench",
+
 		"ExtensionHost",
+
 		"Transport",
+
 		"Classification",
+
 		"Reactor",
+
 		"CargoProfile",
+
 		"CargoFeatures",
+
 		"ProfileFeatures",
+
 		"DerivedFeatures",
+
 		"Capabilities",
+
 		"Defines",
+
 		"Features",
+
 		"Conformance"
 	],
+
 	Validate = Validate_FeatureSnapshot
 );
+
 /// Canonical Container row for one FeatureSnapshot.
 pub type FeatureSnapshotContainer = Carrier::Row<FeatureSnapshotKind>;
 
 impl FeatureSnapshot {
+
 	/// Wraps this FeatureSnapshot row as one canonical Container row.
 	pub fn As_Container(&self) -> FeatureSnapshotContainer {
 		FeatureSnapshotContainer::From_Body(
 			format!("FeatureCoreFeatureSnapshot:{}", self.Schema),
+
 			self.clone(),
 		)
 	}
@@ -253,6 +346,7 @@ impl FeatureSnapshot {
 
 /// Validates one InvariantRow row: ID is required.
 pub fn Validate_InvariantRow(Body: &InvariantRow) -> Result<(), String> {
+
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("FeatureCoreInvariantRow: ID is required"));
 	}
@@ -263,19 +357,26 @@ pub fn Validate_InvariantRow(Body: &InvariantRow) -> Result<(), String> {
 // Canonical FeatureCoreInvariantRow Container kind (`Body = InvariantRow`).
 Carrier::Define_Container_Kind!(
 	InvariantRowKind,
+
 	"FeatureCoreInvariantRow",
+
 	InvariantRow,
+
 	Columns = ["ID", "Ok", "Detail"],
+
 	Validate = Validate_InvariantRow
 );
+
 /// Canonical Container row for one InvariantRow.
 pub type InvariantRowContainer = Carrier::Row<InvariantRowKind>;
 
 impl InvariantRow {
+
 	/// Wraps this InvariantRow row as one canonical Container row.
 	pub fn As_Container(&self) -> InvariantRowContainer {
 		InvariantRowContainer::From_Body(
 			format!("FeatureCoreInvariantRow:{}", self.ID),
+
 			self.clone(),
 		)
 	}
@@ -283,6 +384,7 @@ impl InvariantRow {
 
 /// Validates one GapRow row: ID is required.
 pub fn Validate_GapRow(Body: &GapRow) -> Result<(), String> {
+
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("FeatureCoreGapRow: ID is required"));
 	}
@@ -293,19 +395,26 @@ pub fn Validate_GapRow(Body: &GapRow) -> Result<(), String> {
 // Canonical FeatureCoreGapRow Container kind (`Body = GapRow`).
 Carrier::Define_Container_Kind!(
 	GapRowKind,
+
 	"FeatureCoreGapRow",
+
 	GapRow,
+
 	Columns = ["ID", "Detail"],
+
 	Validate = Validate_GapRow
 );
+
 /// Canonical Container row for one GapRow.
 pub type GapRowContainer = Carrier::Row<GapRowKind>;
 
 impl GapRow {
+
 	/// Wraps this GapRow row as one canonical Container row.
 	pub fn As_Container(&self) -> GapRowContainer {
 		GapRowContainer::From_Body(
 			format!("FeatureCoreGapRow:{}", self.ID),
+
 			self.clone(),
 		)
 	}
@@ -314,26 +423,38 @@ impl GapRow {
 // Canonical FeatureCoreCountsRow Container kind (`Body = CountsRow`).
 Carrier::Define_Container_Kind!(
 	CountsRowKind,
+
 	"FeatureCoreCountsRow",
+
 	CountsRow,
+
 	Columns = [
 		"Profiles",
+
 		"Features",
+
 		"Capabilities",
+
 		"ReactorProfiles",
+
 		"EnabledFeatures",
+
 		"NativeStrategies",
+
 		"UpstreamShimStrategies"
 	]
 );
+
 /// Canonical Container row for one CountsRow.
 pub type CountsRowContainer = Carrier::Row<CountsRowKind>;
 
 impl CountsRow {
+
 	/// Wraps this CountsRow row as one canonical Container row.
 	pub fn As_Container(&self) -> CountsRowContainer {
 		CountsRowContainer::From_Body(
 			format!("FeatureCoreCountsRow:{}", self.Profiles),
+
 			self.clone(),
 		)
 	}
@@ -341,6 +462,7 @@ impl CountsRow {
 
 /// Validates one Core row: Schema is required.
 pub fn Validate_Core(Body: &Core) -> Result<(), String> {
+
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("FeatureCoreCore: Schema is required"));
 	}
@@ -351,31 +473,48 @@ pub fn Validate_Core(Body: &Core) -> Result<(), String> {
 // Canonical FeatureCoreCore Container kind (`Body = Core`).
 Carrier::Define_Container_Kind!(
 	CoreKind,
+
 	"FeatureCoreCore",
+
 	Core,
+
 	Columns = [
 		"Schema",
+
 		"Version",
+
 		"Domain",
+
 		"Classification",
+
 		"Features",
+
 		"Capabilities",
+
 		"Profiles",
+
 		"Invariants",
+
 		"Gaps",
+
 		"Counts",
+
 		"Digest"
 	],
+
 	Validate = Validate_Core
 );
+
 /// Canonical Container row for one Core.
 pub type CoreContainer = Carrier::Row<CoreKind>;
 
 impl Core {
+
 	/// Wraps this Core row as one canonical Container row.
 	pub fn As_Container(&self) -> CoreContainer {
 		CoreContainer::From_Body(
 			format!("FeatureCoreCore:{}", self.Schema),
+
 			self.clone(),
 		)
 	}
@@ -383,6 +522,7 @@ impl Core {
 
 /// Validates one FeatureRow row: ID is required.
 pub fn Validate_FeatureRow(Body: &FeatureRow) -> Result<(), String> {
+
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("FeatureCoreFeatureRow: ID is required"));
 	}
@@ -393,38 +533,62 @@ pub fn Validate_FeatureRow(Body: &FeatureRow) -> Result<(), String> {
 // Canonical FeatureCoreFeatureRow Container kind (`Body = FeatureRow`).
 Carrier::Define_Container_Kind!(
 	FeatureRowKind,
+
 	"FeatureCoreFeatureRow",
+
 	FeatureRow,
+
 	Columns = [
 		"ID",
+
 		"Owner",
+
 		"Domain",
+
 		"Strategy",
+
 		"Requires",
+
 		"NonReactor",
+
 		"Reactor",
+
 		"Hosts",
+
 		"Workbenches",
+
 		"ExtensionHosts",
+
 		"Transports",
+
 		"Tiers",
+
 		"Profiles",
+
 		"Flavors",
+
 		"Policy",
+
 		"TestHooks",
+
 		"Provenance",
+
 		"Summary"
 	],
+
 	Validate = Validate_FeatureRow
 );
+
 /// Canonical Container row for one FeatureRow.
 pub type FeatureRowContainer = Carrier::Row<FeatureRowKind>;
 
 impl FeatureRow {
+
 	/// Wraps this FeatureRow row as one canonical Container row.
 	pub fn As_Container(&self) -> FeatureRowContainer {
 		FeatureRowContainer::From_Body(
 			format!("FeatureCoreFeatureRow:{}", self.ID),
+
 			self.clone(),
 		)
 	}
@@ -432,6 +596,7 @@ impl FeatureRow {
 
 /// Validates one CapabilityRow row: Name is required.
 pub fn Validate_CapabilityRow(Body: &CapabilityRow) -> Result<(), String> {
+
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("FeatureCoreCapabilityRow: Name is required"));
 	}
@@ -442,37 +607,55 @@ pub fn Validate_CapabilityRow(Body: &CapabilityRow) -> Result<(), String> {
 // Canonical FeatureCoreCapabilityRow Container kind (`Body = CapabilityRow`).
 Carrier::Define_Container_Kind!(
 	CapabilityRowKind,
+
 	"FeatureCoreCapabilityRow",
+
 	CapabilityRow,
+
 	Columns = [
 		"Name",
+
 		"Domain",
+
 		"Default",
+
 		"Values",
+
 		"Strategy",
+
 		"TierGate",
+
 		"TierRationale",
+
 		"NonReactor",
+
 		"Reactor",
+
 		"TestHooks",
+
 		"Summary"
 	],
+
 	Validate = Validate_CapabilityRow
 );
+
 /// Canonical Container row for one CapabilityRow.
 pub type CapabilityRowContainer = Carrier::Row<CapabilityRowKind>;
 
 impl CapabilityRow {
+
 	/// Wraps this CapabilityRow row as one canonical Container row.
 	pub fn As_Container(&self) -> CapabilityRowContainer {
 		CapabilityRowContainer::From_Body(
 			format!("FeatureCoreCapabilityRow:{}", self.Name),
+
 			self.clone(),
 		)
 	}
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 /// The default non-reactor implementation: upstream VS Code TypeScript
@@ -507,6 +690,7 @@ pub const Runtime_Classification: &str = "All 96 profiles are Tauri, Rest or hea
 /// The implementation strategy of one feature or capability.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Strategy {
+
 	/// Default: upstream VS Code TypeScript compiled through Rest/Sky/Wind
 	/// behind a thin shim.
 	UpstreamTypeScriptShim,
@@ -532,6 +716,7 @@ pub enum Strategy {
 }
 
 impl Strategy {
+
 	/// The canonical default strategy: upstream TypeScript shim.
 	pub const DEFAULT: Strategy = Strategy::UpstreamTypeScriptShim;
 
@@ -558,6 +743,7 @@ impl Strategy {
 	pub fn Is_Native(&self) -> bool {
 		matches!(
 			self,
+
 			Strategy::RustNativeHostBoundary
 				| Strategy::RustNativePerformance
 				| Strategy::TauriCommand
@@ -570,6 +756,7 @@ impl Strategy {
 /// boundary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TierGate {
+
 	/// No workbench IPC channel family is gated by this capability.
 	Unrouted,
 
@@ -588,6 +775,7 @@ pub enum TierGate {
 }
 
 impl TierGate {
+
 	/// Stable key used in diagnostics and generated tables.
 	pub fn Key(&self) -> &'static str {
 		match self {
@@ -605,6 +793,7 @@ impl TierGate {
 /// The selection policy of one feature.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Policy {
+
 	/// A member of the owning crate's `default` feature set.
 	Default,
 
@@ -629,6 +818,7 @@ pub enum Policy {
 }
 
 impl Policy {
+
 	/// Stable key used in the matrix and generated tables.
 	pub fn Key(&self) -> &'static str {
 		match self {
@@ -705,6 +895,7 @@ mod Availability_Serde {
 /// One declared feature: the canonical registry row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FeatureRow {
+
 	/// Stable feature ID (the Cargo feature name, or a core-only ID).
 	pub ID: &'static str,
 
@@ -763,6 +954,7 @@ pub struct FeatureRow {
 }
 
 impl FeatureRow {
+
 	/// An empty opt-in feature row with the default upstream TS shim
 	/// strategy; the `New` constructor fills the identity fields.
 	pub const DEFAULT: Self = FeatureRow {
@@ -932,6 +1124,7 @@ impl FeatureRow {
 /// One declared tier capability: the canonical registry row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CapabilityRow {
+
 	/// Tier capability name (the `Tier<Name>` environment key without the
 	/// `Tier` prefix).
 	pub Name: &'static str,
@@ -971,6 +1164,7 @@ pub struct CapabilityRow {
 }
 
 impl CapabilityRow {
+
 	/// An empty capability row with the default upstream TS shim strategy.
 	pub const DEFAULT: Self = CapabilityRow {
 		Name: "",
@@ -1077,12 +1271,14 @@ pub fn Capability_ID(Name: &str) -> String { format!("Tier.{Name}") }
 
 /// The build-time defines of one capability row, in canonical order.
 pub fn Capability_Defines(Name: &str) -> Vec<String> {
+
 	vec![format!("__LandTier_{Name}__"), format!("import.meta.env.Tier{Name}")]
 }
 
 /// The serializable owned projection of one `FeatureRow`.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct FeatureDef {
+
 	pub ID: String,
 
 	pub Owner: String,
@@ -1123,6 +1319,7 @@ pub struct FeatureDef {
 /// The serializable owned projection of one `CapabilityRow`.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CapabilityDef {
+
 	pub ID: String,
 
 	pub Name: String,
@@ -1153,6 +1350,7 @@ pub struct CapabilityDef {
 /// One feature's resolved state inside one profile snapshot.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct SnapshotFeature {
+
 	pub ID: String,
 
 	pub Owner: String,
@@ -1178,6 +1376,7 @@ pub struct SnapshotFeature {
 /// One conformance hook for an enabled feature in a snapshot.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ConformanceHook {
+
 	pub Feature: String,
 
 	pub Family: String,
@@ -1193,6 +1392,7 @@ pub struct ConformanceHook {
 /// One profile/flavor's resolved feature and capability manifest.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct FeatureSnapshot {
+
 	pub Schema: String,
 
 	pub Profile: String,
@@ -1242,6 +1442,7 @@ pub struct FeatureSnapshot {
 /// One structural invariant that must hold.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct InvariantRow {
+
 	pub ID: String,
 
 	pub Ok: bool,
@@ -1252,6 +1453,7 @@ pub struct InvariantRow {
 /// One non-fatal gap or follow-up.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct GapRow {
+
 	pub ID: String,
 
 	pub Detail: String,
@@ -1260,6 +1462,7 @@ pub struct GapRow {
 /// Summary counts of the core.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CountsRow {
+
 	pub Profiles: usize,
 
 	pub Features: usize,
@@ -1279,6 +1482,7 @@ pub struct CountsRow {
 /// invariants + conformance hooks + digest.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Core {
+
 	pub Schema: String,
 
 	pub Version: String,
@@ -1305,12 +1509,14 @@ pub struct Core {
 }
 
 impl Core {
+
 	/// Whether every structural invariant holds.
 	pub fn Ok(&self) -> bool { self.Invariants.iter().all(|Each| Each.Ok) }
 }
 
 /// Owned projection of one `FeatureRow`.
 pub fn Feature_Def(Row: &FeatureRow) -> FeatureDef {
+
 	let Strings = |Values: &[&str]| -> Vec<String> {
 		Values.iter().map(|Each| (*Each).to_string()).collect()
 	};
@@ -1356,6 +1562,7 @@ pub fn Feature_Def(Row: &FeatureRow) -> FeatureDef {
 
 /// Owned projection of one `CapabilityRow`.
 pub fn Capability_Def(Row: &CapabilityRow) -> CapabilityDef {
+
 	CapabilityDef {
 		ID: Capability_ID(Row.Name),
 

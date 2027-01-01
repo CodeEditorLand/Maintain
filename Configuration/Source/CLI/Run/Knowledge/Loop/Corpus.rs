@@ -20,6 +20,7 @@ pub fn Fn(
 
 	Store:Option<String>,
 ) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -51,6 +52,7 @@ pub fn Fn(
 	if let Err(Why) = std::fs::create_dir_all(&Dir) {
 		Hosted::BestEffort_Stderr!(
 			"session directory {}: {Why}\n",
+
 			Dir.display()
 		);
 	}
@@ -100,4 +102,5 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

@@ -23,6 +23,7 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::Value;
 
 use super::{
@@ -46,6 +47,7 @@ use super::{
 /// Canonical JSON text of one ingested Rest fact: every row table and the scan
 /// coverage metadata come from the shared `Knowledge.redb` store.
 pub fn Fact_Text(Root:&Path, Name:&str) -> Result<String, String> {
+
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if Name == "meta" {
@@ -53,6 +55,7 @@ pub fn Fact_Text(Root:&Path, Name:&str) -> Result<String, String> {
 			.map_err(|Cause| {
 				format!(
 					"Rest fact scan coverage in {}: {Cause}",
+
 					Store.display()
 				)
 			})?
@@ -107,6 +110,7 @@ pub fn Fact_Text(Root:&Path, Name:&str) -> Result<String, String> {
 /// file-digest cache; on a cache/stamp failure fall back to `ReadText` so the
 /// error spelling and UTF-8 validation match the full ingest.
 fn Digest_Source(Root:&Path, Relative:&str) -> Result<String, String> {
+
 	let Path = Join(Root, Relative);
 
 	match Hosted::Derivation::Incremental::File_Digest_IO(&Path) {
@@ -134,16 +138,24 @@ fn Digest_Source(Root:&Path, Relative:&str) -> Result<String, String> {
 ///
 /// Returns the same message as `Fn` when a required file cannot be read.
 pub fn Digests_Only(Root:&Path) -> Result<BBTreeMap<String, String>, String> {
+
 	let mut Digests:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Source in [
 		ProfileDescriptorsSource,
+
 		TierTableSource,
+
 		ChannelRouteMapSource,
+
 		ChannelRegistrySource,
+
 		MountainOwnedSource,
+
 		ShimLevelSource,
+
 		OverlaysSource,
+
 		DefineTableSource,
 	] {
 		Digests.insert(Source.to_string(), Digest_Source(Root, Source)?);
@@ -160,6 +172,7 @@ pub fn Digests_Only(Root:&Path) -> Result<BBTreeMap<String, String>, String> {
 				.to_string_lossy()
 				.to_string()
 				.strip_suffix(".toml")
+
 			{
 				Env_Names.push(Stem.to_string());
 			}
@@ -173,8 +186,10 @@ pub fn Digests_Only(Root:&Path) -> Result<BBTreeMap<String, String>, String> {
 	for Name in &Env_Names {
 		Env_Hashes.push((
 			Name.as_str(),
+
 			Value::String(Digest_Source(
 				Root,
+
 				&format!("{ProfileEnvDirectory}/{Name}.toml"),
 			)?),
 		));
@@ -190,11 +205,13 @@ pub fn Digests_Only(Root:&Path) -> Result<BBTreeMap<String, String>, String> {
 
 	Digests.insert(
 		format!("{FactsDirectory}/*"),
+
 		SHA256(&super::JSON::Canonical(&Object(Fact_Hashes))),
 	);
 
 	Digests.insert(
 		format!("{ProfileEnvDirectory}/*"),
+
 		SHA256(&super::JSON::Canonical(&Object(Env_Hashes))),
 	);
 

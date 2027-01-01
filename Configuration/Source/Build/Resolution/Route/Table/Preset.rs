@@ -3,6 +3,7 @@
 /// One Mountain route preset row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TablePreset {
+
 	pub Name:String,
 
 	pub Shell:String,

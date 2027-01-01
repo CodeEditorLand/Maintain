@@ -26,6 +26,7 @@
 /// One manual output page, its semantic input digest and how to render it.
 #[derive(Clone)]
 pub struct Page {
+
 	/// Output path relative to the Land root.
 	pub At: String,
 
@@ -39,6 +40,7 @@ pub struct Page {
 /// The closed set of manual page renderers.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Kind {
+
 	Index,
 
 	Profiles,
@@ -67,8 +69,10 @@ pub enum Kind {
 /// Returns an error when a page payload cannot be serialised for its digest.
 pub fn List(
 	Catalog: &Catalog,
+
 	Catalog_JSON: &str,
 ) -> Result<Vec<Page>, String> {
+
 	let Version_Owned =
 		format!("{}|{}", crate::Run::Generator, Catalog.Metadata_Digest);
 
@@ -80,54 +84,83 @@ pub fn List(
 
 	let Catalog_Value = json!([
 		&Catalog.Profiles,
+
 		&Catalog.Flavors,
+
 		&Catalog.Shells,
+
 		&Catalog.Presets,
+
 		&All_Icons
 	]);
 
 	Pages.push(Page::New(
 		Paths::Readme,
+
 		Kind::Index,
+
 		Version,
+
 		"Index",
+
 		&JSON_Text(&Catalog_Value)?,
+
 		Template_Source(Catalog, "Index"),
 	));
 
 	Pages.push(Page::New(
 		Paths::Profiles,
+
 		Kind::Profiles,
+
 		Version,
+
 		"Profiles",
+
 		&JSON_Text(&json!([&Catalog.Profiles, &All_Icons]))?,
+
 		Template_Source(Catalog, "Profiles"),
 	));
 
 	Pages.push(Page::New(
 		Paths::Flavors,
+
 		Kind::Flavors,
+
 		Version,
+
 		"Flavors",
+
 		&JSON_Text(&json!([&Catalog.Flavors, &All_Icons]))?,
+
 		Template_Source(Catalog, "Flavors"),
 	));
 
 	Pages.push(Page::New(
 		Paths::Shells,
+
 		Kind::Shells,
+
 		Version,
+
 		"Shells",
+
 		&JSON_Text(&json!([&Catalog.Shells, &All_Icons]))?,
+
 		Template_Source(Catalog, "Shells"),
 	));
 
 	Pages.push(Page::New(
 		Paths::Presets,
+
 		Kind::Presets,
+
 		Version,
+
 		"Presets",
+
 		&JSON_Text(&json!([&Catalog.Presets]))?,
+
 		Template_Source(Catalog, "Presets"),
 	));
 
@@ -139,19 +172,29 @@ pub fn List(
 
 	Pages.push(Page::New(
 		Paths::Reactor,
+
 		Kind::Reactor,
+
 		Version,
+
 		"Reactor",
+
 		&JSON_Text(&json!([Icon_Value(Catalog, "reactor"), &Reactor_Flavor]))?,
+
 		Template_Source(Catalog, "Reactor"),
 	));
 
 	Pages.push(Page::New(
 		Paths::JSON,
+
 		Kind::JSON,
+
 		Version,
+
 		"JSON",
+
 		Catalog_JSON,
+
 		"",
 	));
 
@@ -160,13 +203,19 @@ pub fn List(
 
 		Pages.push(Page::New(
 			Paths::Profile_Path(&Profile.Name),
+
 			Kind::Profile(Profile.Name.clone()),
+
 			Version,
+
 			&Key,
+
 			&JSON_Text(&json!([
 				Profile,
+
 				Icon_Value(Catalog, &Profile.IconKey)
 			]))?,
+
 			Template_Source(Catalog, &Key),
 		));
 	}
@@ -176,10 +225,15 @@ pub fn List(
 
 		Pages.push(Page::New(
 			Paths::Flavor_Path(&Flavor.Name),
+
 			Kind::Flavor(Flavor.Name.clone()),
+
 			Version,
+
 			&Key,
+
 			&JSON_Text(&json!([Flavor, Icon_Value(Catalog, &Flavor.IconKey)]))?,
+
 			Template_Source(Catalog, &Key),
 		));
 	}
@@ -189,10 +243,15 @@ pub fn List(
 
 		Pages.push(Page::New(
 			Paths::Shell_Path(&Shell.Name),
+
 			Kind::Shell(Shell.Name.clone()),
+
 			Version,
+
 			&Key,
+
 			&JSON_Text(&json!([Shell, Icon_Value(Catalog, &Shell.IconKey)]))?,
+
 			Template_Source(Catalog, &Key),
 		));
 	}
@@ -201,6 +260,7 @@ pub fn List(
 }
 
 impl Page {
+
 	fn New(
 		At: impl Into<String>,
 
@@ -218,10 +278,15 @@ impl Page {
 
 		let Digest = Hosted::Stage::Digest_Parts(&[
 			"land.manual-page/1",
+
 			Version,
+
 			Key,
+
 			&At,
+
 			Payload,
+
 			Template,
 		]);
 
@@ -242,6 +307,7 @@ pub fn Render_Page(
 
 	Page: &Page,
 ) -> Result<String, String> {
+
 	match &Page.Kind {
 		Kind::Index => Render::Index(Catalog),
 
@@ -265,6 +331,7 @@ pub fn Render_Page(
 				.ok_or_else(|| {
 					format!(
 						"manual page {}: profile {Name} is missing",
+
 						Page.At
 					)
 				})?;
@@ -301,7 +368,9 @@ pub fn Render_Page(
 /// Number of rendered manual pages in one catalog: the seven fixed pages plus
 /// one profile, flavor and shell page per catalog record.
 pub fn Page_Count(Catalog: &Catalog) -> u64 {
+
 	(7 + Catalog.Profiles.len() + Catalog.Flavors.len() + Catalog.Shells.len())
+
 		as u64
 }
 
@@ -317,22 +386,28 @@ pub fn Input_Digest(
 
 	Catalog_JSON: &str,
 ) -> Result<String, String> {
+
 	let Templates = JSON_Text(&Catalog.Templates)?;
 
 	Ok(Hosted::Stage::Digest_Parts(&[
 		"land.manual-input/1",
+
 		&Hosted::Stage::Digest_Text(Catalog_JSON),
+
 		&Hosted::Stage::Digest_Text(&Templates),
+
 		&Catalog.Metadata_Digest,
 	]))
 }
 
 fn JSON_Text<T: serde::Serialize>(Value: &T) -> Result<String, String> {
+
 	serde_json::to_string(Value)
 		.map_err(|Why| format!("manual page digest: {Why}"))
 }
 
 fn Template_Source<'a>(Catalog: &'a Catalog, Key: &str) -> &'a str {
+
 	Catalog
 		.Templates
 		.get(Key)
@@ -341,10 +416,12 @@ fn Template_Source<'a>(Catalog: &'a Catalog, Key: &str) -> &'a str {
 }
 
 fn Icons_Value(Catalog: &Catalog) -> Value {
+
 	Value::Array(Catalog.Icons.iter().map(Icon_Record).collect())
 }
 
 fn Icon_Value(Catalog: &Catalog, Key: &str) -> Value {
+
 	Catalog
 		.Icons
 		.iter()
@@ -354,11 +431,13 @@ fn Icon_Value(Catalog: &Catalog, Key: &str) -> Value {
 }
 
 fn Icon_Record(Icon: &IconEntry) -> Value {
+
 	json!([Icon.Key, Icon.Label, Icon.Accent, Icon.Source])
 }
 
 /// Validates one Page row: At is required.
 pub fn Validate_Page(Body: &Page) -> Result<(), String> {
+
 	if Body.At.trim().is_empty() {
 		return Err(String::from("ManualPage: At is required"));
 	}
@@ -369,19 +448,26 @@ pub fn Validate_Page(Body: &Page) -> Result<(), String> {
 // Canonical ManualPage Container kind (`Body = Page`).
 Carrier::Define_Container_Kind!(
 	PageKind,
+
 	"ManualPage",
+
 	Page,
+
 	Columns = ["At", "Digest", "Kind"],
+
 	Validate = Validate_Page
 );
+
 /// Canonical Container row for one Page.
 pub type PageContainer = Carrier::Row<PageKind>;
 
 impl Page {
+
 	/// Wraps this Page row as one canonical Container row.
 	pub fn As_Container(&self) -> PageContainer {
 		PageContainer::From_Body(
 			format!("ManualPage:{}", self.At),
+
 			self.clone(),
 		)
 	}

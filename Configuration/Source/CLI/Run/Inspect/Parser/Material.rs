@@ -12,6 +12,7 @@
 
 /// Parse a material file, check it and print its address.
 pub fn Fn(Path:std::path::PathBuf) -> ErrorResultType<()> {
+
 	let Text = crate::CLI::Run::Contract::ReadFile::Fn(&Path)?;
 
 	let Parsed = Composite::Material::Material::Parse::Fn(&Text)
@@ -28,6 +29,7 @@ pub fn Fn(Path:std::path::PathBuf) -> ErrorResultType<()> {
 
 	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::RecordWord::Done,
+
 		&[&Path.display().to_string(), &Address],
 	);
 

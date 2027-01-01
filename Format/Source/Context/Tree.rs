@@ -43,6 +43,7 @@ mod Keep;
 
 /// Every file of the tree rooted at `LandRoot`, with its pass, by path.
 pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Target::Struct>> {
+
 	let Base = LandRoot.to_path_buf();
 
 	let mut Request = Request::Fn(Base.clone());
@@ -56,10 +57,12 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Target::Struct>> {
 
 	let Walk = Crawl::Fn(
 		&Request,
+
 		// `Keep::Fn` is asked about the file as well as the directory: a file
 		// named `bin` or `target` is as much a build artefact as a directory
 		// is.
 		|Entry:&Entry| crate::Context::Tree::Keep::Fn(&Base, Entry.Path),
+
 		|Entry:&Entry| {
 			Entry.File && crate::Context::Tree::Keep::Fn(&Base, Entry.Path)
 		},
@@ -70,6 +73,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Target::Struct>> {
 	// below keeps a Markdown file's two passes in the order they were pushed.
 	let PerFile:Vec<Vec<Target::Struct>> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Walk.Paths,
+
 		|At:&std::path::PathBuf| -> ErrorResultType<Vec<Target::Struct>> {
 			let mut Out:Vec<Target::Struct> = Vec::new();
 
@@ -94,6 +98,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Target::Struct>> {
 							match (At)
 								.extension()
 								.and_then(|Each| Each.to_str())
+
 							{
 								Some("md") | Some("markdown") => {
 									Out.push(Target::Struct {
@@ -132,6 +137,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Target::Struct>> {
 use std::path::Path;
 
 use prun::Crawl;
+
 use prun::Crawl::{
 	Entry::Struct as Entry,
 	Request::{

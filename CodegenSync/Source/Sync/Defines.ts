@@ -4,7 +4,6 @@ import {
 	DecodeBoundaryJSON,
 	FailBoundary,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
-
 import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
 
 export type DefineKind = "Dev" | "Build" | "Env";

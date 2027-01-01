@@ -2,6 +2,7 @@
 
 /// The record this checkout produces.
 pub(crate) fn Fn() -> Identity::IdentityIdentity {
+
 	let Package =
 		std::env::current_dir().expect("the test has a working directory");
 

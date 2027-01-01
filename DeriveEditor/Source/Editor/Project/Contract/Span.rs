@@ -17,6 +17,7 @@
 /// span is the part of that warrant the producer can always supply.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ContractSpan {
+
 	/// The first byte of the construct.
 	pub Start:u32,
 
@@ -28,14 +29,19 @@ pub struct ContractSpan {
 // Canonical DeriveEditorContractSpan Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractSpanKind,
+
 	"DeriveEditorContractSpan",
+
 	ContractSpan,
+
 	Columns = ["Start", "End"]
 );
+
 /// Canonical Container row for one ContractSpan.
 pub type ContractSpanContainer = Carrier::Row<ContractSpanKind>;
 
 impl ContractSpan {
+
 	/// Wraps this ContractSpan row as one canonical Container row.
 	pub fn As_Container(&self) -> ContractSpanContainer {
 		ContractSpanContainer::From_Body(format!("DeriveEditorContractSpan:{}", self.Start), self.clone())

@@ -30,6 +30,7 @@ pub mod Updater;
 /// The naming and shipping settings of the product.
 #[derive(Debug, Deserialize, Clone)]
 pub struct ConfigurationCoreBinary {
+
 	/// The template the product name is generated from.
 	#[serde(rename = "name_template")]
 	pub NameTemplate: Option<String>,
@@ -59,26 +60,37 @@ pub struct ConfigurationCoreBinary {
 // Struct`).
 Carrier::Define_Container_Kind!(
 	ConfigurationCoreBinaryKind,
+
 	"ConfigurationCoreConfigurationCoreBinary",
+
 	ConfigurationCoreBinary,
+
 	Columns = [
 		"NameTemplate",
+
 		"IdentifierTemplate",
+
 		"VersionFormat",
+
 		"Sign",
+
 		"Notarize",
+
 		"Updater"
 	]
 );
+
 /// Canonical Container row for one ConfigurationCoreBinary.
 pub type ConfigurationCoreBinaryContainer =
 	Carrier::Row<ConfigurationCoreBinaryKind>;
 
 impl ConfigurationCoreBinary {
+
 	/// Wraps this ConfigurationCoreBinary row as one canonical Container row.
 	pub fn As_Container(&self) -> ConfigurationCoreBinaryContainer {
 		ConfigurationCoreBinaryContainer::From_Body(
 			String::from("ConfigurationCoreConfigurationCoreBinary"),
+
 			self.clone(),
 		)
 	}

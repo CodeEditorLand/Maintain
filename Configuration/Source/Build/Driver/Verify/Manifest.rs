@@ -3,6 +3,7 @@
 /// The verification manifest document.
 #[derive(Debug, Serialize)]
 pub(crate) struct VerifyManifestRow<'a> {
+
 	/// The manifest body.
 	#[serde(flatten)]
 	pub(super) Body:Body<'a>,
@@ -16,4 +17,5 @@ use serde::Serialize;
 use crate::Build::Driver::Verify::{
 	Body::VerifyBodyRow as Body,
 };
+
 use self::VerifyManifestRow as Manifest;

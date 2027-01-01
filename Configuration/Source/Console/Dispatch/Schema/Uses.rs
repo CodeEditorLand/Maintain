@@ -17,12 +17,16 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	println!("{} use door(s)", 1);
 
 	println!(
 		"  {} → module Use_ast_grep crate={} tool={}",
+
 		::MaintainDeclaration::Uses::Use_ast_grep::TOOL,
+
 		::MaintainDeclaration::Uses::Use_ast_grep::CRATE,
+
 		::MaintainDeclaration::Uses::Use_ast_grep::TOOL
 	);
 

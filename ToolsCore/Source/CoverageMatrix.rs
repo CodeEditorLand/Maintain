@@ -85,6 +85,7 @@ const Sections:&[&str] = &[
 /// structural errors and generated-body drifts). Not a domain row or Container
 /// body; typed rows remain owned by `Render` and `GapRegister`.
 struct Evaluation {
+
 	Path:PathBuf,
 
 	Eol:String,
@@ -108,6 +109,7 @@ struct Evaluation {
 ///
 /// Registered as `coverage-matrix` by `Validate::Registry`.
 pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
+
 	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("coverage-matrix");
@@ -126,6 +128,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 		Report.Pass(
 			&format!(
 				"Coverage matrix is generated from rows: {} operations across {} namespace groups.",
+
 				Evaluation.Operations, Evaluation.Groups
 			),
 
@@ -140,6 +143,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 /// path (file digest, output selector, generator, metadata digest and the
 /// upstream-fact/derived-row gap-register digest).
 pub fn Expected_Input_Digest(Root:&Path, Path:&Path) -> Option<String> {
+
 	let File_Digest = Hosted::Digest::File::Fn(Path).ok()?;
 
 	let At = ::TemplateCore::Stage::At(Root, Path);
@@ -169,6 +173,7 @@ pub fn Expected_Input_Digest(Root:&Path, Path:&Path) -> Option<String> {
 ///
 /// Returns the structural errors of the matrix.
 pub fn Verify_Path(Path:&Path) -> Result<(usize, usize), String> {
+
 	let Evaluation = Evaluate(Path);
 
 	if !Evaluation.Errors.is_empty() {
@@ -190,6 +195,7 @@ pub fn Verify_Path(Path:&Path) -> Result<(usize, usize), String> {
 ///
 /// Returns the structural errors or generated-body drifts of the matrix.
 pub fn Verify_At(Root:&Path, Path:&Path) -> Result<(usize, usize), String> {
+
 	let Evaluation = Evaluate_At(Root, Path);
 
 	if !Evaluation.Errors.is_empty() {
@@ -205,6 +211,7 @@ pub fn Verify_At(Root:&Path, Path:&Path) -> Result<(usize, usize), String> {
 
 /// Run the `CoverageMatrix` operation; returns the process exit code.
 pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
+
 	let Path = match Matrix {
 		Some(Path) => {
 			if Path.is_absolute() {
@@ -265,6 +272,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 			println!(
 				"Coverage matrix is current (cached): {}",
+
 				Path.display()
 			);
 
@@ -281,6 +289,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 		eprintln!(
 			"\nCoverage matrix has {} structural error(s); nothing was written.",
+
 			Evaluation.Errors.len()
 		);
 
@@ -302,6 +311,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 		println!(
 			"Coverage matrix is current: {} operations across {} namespace groups.",
+
 			Evaluation.Operations, Evaluation.Groups
 		);
 
@@ -315,6 +325,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 	if !Fix {
 		eprintln!(
 			"\nCoverage matrix has {} drift(s). Run with --Fix to regenerate the generated body from rows.",
+
 			Evaluation.Drifts.len()
 		);
 
@@ -323,9 +334,11 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 	let (Some(Toc_Index), Some(Rendered)) =
 		(Evaluation.Toc_Index, Evaluation.Rendered.clone())
+
 	else {
 		eprintln!(
 			"error: coverage matrix has no `{}` anchor; nothing was written.",
+
 			Render::Toc_Heading
 		);
 
@@ -338,6 +351,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 	if let Err(Cause) =
 		Hosted::File::WriteChanged::Fn(&Path, &Lines.join(&Evaluation.Eol))
+
 	{
 		eprintln!("error: {}: {Cause}", Path.display());
 
@@ -356,9 +370,13 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 	println!(
 		"Updated {}: fixed {} drift(s) ({} operations across {} namespace groups).",
+
 		Path.display(),
+
 		Evaluation.Drifts.len(),
+
 		Evaluation.Operations,
+
 		Evaluation.Groups
 	);
 
@@ -373,6 +391,7 @@ fn Record_Fix_Metrics(
 
 	Changed:bool,
 ) {
+
 	::PerformanceDocumentation::Record(
 		::PerformanceDocumentation::Kind::Coverage_Matrix_Fix,
 
@@ -396,6 +415,7 @@ fn Record_Fix(
 
 	Path:&Path,
 ) {
+
 	let Ok(Digest) = Hosted::Digest::File::Fn(Path) else {
 		return;
 	};
@@ -423,10 +443,12 @@ fn Evaluate(Path:&Path) -> Evaluation { Evaluate_Inner(None, Path) }
 
 /// Evaluate one matrix against the Rest facts and Maintain derived rows.
 fn Evaluate_At(Root:&Path, Path:&Path) -> Evaluation {
+
 	Evaluate_Inner(Some(Root), Path)
 }
 
 fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
+
 	let mut Evaluation = Evaluation {
 		Path:Path.to_path_buf(),
 
@@ -474,9 +496,11 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 	let Some(Toc_Index) = Lines
 		.iter()
 		.position(|Line| Line.starts_with(Render::Toc_Heading))
+
 	else {
 		Evaluation.Errors.push(format!(
 			"coverage matrix has no `{}` anchor; run `Maintain Tools CoverageMatrix --Fix`",
+
 			Render::Toc_Heading
 		));
 
@@ -557,10 +581,15 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 
 				Evaluation.Drifts.push(format!(
 					"coverage matrix body is stale: {} generated line(s) vs {} current line(s); first difference at line {}: expected `{}`, found `{}`; run `Maintain Tools CoverageMatrix --Fix`",
+
 					Expected.len(),
+
 					Actual.len(),
+
 					Toc_Index + At + 1,
+
 					Truncate(&Want, 120),
+
 					Truncate(&Found, 120)
 				));
 			}
@@ -577,6 +606,7 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 }
 
 fn Truncate(Text:&str, Limit:usize) -> String {
+
 	if Text.chars().count() <= Limit {
 		Text.to_string()
 	} else {
@@ -589,6 +619,7 @@ fn DisplayWidth(Value:&str) -> usize { Value.chars().count() }
 
 /// Render one aligned Markdown table (header, separator, rows).
 pub(super) fn Render(Header:&[String], Rows:&[Vec<String>]) -> Vec<String> {
+
 	let Widths = Header
 		.iter()
 		.enumerate()
@@ -615,6 +646,7 @@ pub(super) fn Render(Header:&[String], Rows:&[Vec<String>]) -> Vec<String> {
 
 				format!(
 					"{Cell}{}",
+
 					" ".repeat(
 						Widths[Column].saturating_sub(DisplayWidth(Cell))
 					)
@@ -631,6 +663,7 @@ pub(super) fn Render(Header:&[String], Rows:&[Vec<String>]) -> Vec<String> {
 
 		format!(
 			"| {} |",
+
 			Widths
 				.iter()
 				.map(|Width| "-".repeat(*Width))

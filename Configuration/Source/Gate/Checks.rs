@@ -61,6 +61,7 @@
 /// One bounded `Gate::Fn` check.
 #[derive(Clone, Copy)]
 pub struct Check {
+
 	/// Gate outcome name (unchanged from `Gate::Fn`).
 	pub Name:&'static str,
 
@@ -83,6 +84,7 @@ pub struct Check {
 
 /// Validates one bounded gate check row: name and description are required and the runner is present.
 pub fn Validate_Check(Body:&Check) -> Result<(), String> {
+
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("gate-check: name must not be empty"));
 	}
@@ -97,9 +99,13 @@ pub fn Validate_Check(Body:&Check) -> Result<(), String> {
 // Canonical GateCheck Container kind (`Body = Gate::Checks::Check`).
 Common::Define_Notice_Kind!(
 	GateCheckKind,
+
 	"GateCheck",
+
 	Check,
+
 	Columns = ["Name", "Description", "Needs_Root", "Inputs", "Cache"],
+
 	Validate = Validate_Check
 );
 
@@ -107,6 +113,7 @@ Common::Define_Notice_Kind!(
 pub type GateCheck = Common::Notice::Row<GateCheckKind>;
 
 impl Check {
+
 	/// Wraps this check row as one canonical GateCheck Container row.
 	pub fn As_Container(&self) -> GateCheck {
 		GateCheck::From_Body(self.Name.to_string(), *self)
@@ -115,6 +122,7 @@ impl Check {
 
 /// Every bounded check as canonical GateCheck Container rows in execution order.
 pub fn All_Containers() -> Vec<GateCheck> {
+
 	All().iter().map(Check::As_Container).collect()
 }
 
@@ -132,11 +140,13 @@ macro_rules! inputs {
 /// Base check inputs plus every generator and derivation source directory derived
 /// from `GeneratorRegistry::Generators()` / `Derivations()` / `Other_Artifacts()`.
 fn Derived_Source_Inputs(Base:&[&'static str]) -> Vec<Input_Declaration> {
+
 	let mut Out:Vec<Input_Declaration> = Base.iter().map(|Each| Declare_File(Each)).collect();
 
 	for Directory in ::GeneratorRegistry::Generator_Source_Directories()
 		.into_iter()
 		.chain(::GeneratorRegistry::Derivation_Source_Directories())
+
 	{
 		let Declaration = Declare_File(Directory);
 
@@ -149,29 +159,48 @@ fn Derived_Source_Inputs(Base:&[&'static str]) -> Vec<Input_Declaration> {
 /// Declared inputs of `GenerationRegistryCheck`: the fixed generation-owner files
 /// plus the derived generator and derivation source directories.
 fn Generation_Registry_Inputs() -> &'static [Input_Declaration] {
+
 	static CELL:std::sync::OnceLock<Vec<Input_Declaration>> = std::sync::OnceLock::new();
 
 	CELL
 		.get_or_init(|| {
 			Derived_Source_Inputs(&[
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation/Check/Generation_Registry_Check.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Registry_Check_At.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation/Discover/Generation_Discover.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation/Discover/Generation_Discovered.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation/Discover/Generation_Root.rs",
+
 				"Element/Maintain/Configuration/Source/Registry.rs",
+
 				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+
 				"Element/Maintain/Configuration/Source/Registry",
+
 				"Element/Maintain/Configuration/Source/Codegen/Engine/All",
+
 				"Element/Mountain/Composition/Configuration/Source/Pipeline/Run.rs",
+
 				"Element/Maintain/Implementation/Source/Library.rs",
+
 				"Element/Maintain/Implementation/Source",
+
 				"Element/Maintain/Configuration/Source",
+
 				"Substrate/Store/Source/Build",
+
 				"Element/Mountain/Composition/Configuration/Source",
+
 				"Element/Exchange/Configuration/Source",
+
 				"Element/Common/Configuration/Source",
 			])
 		})
@@ -181,23 +210,36 @@ fn Generation_Registry_Inputs() -> &'static [Input_Declaration] {
 /// Declared inputs of `GenerationSpliceCheck`: the fixed generation-owner files
 /// plus the derived generator and derivation source directories.
 fn Generation_Splice_Inputs() -> &'static [Input_Declaration] {
+
 	static CELL:std::sync::OnceLock<Vec<Input_Declaration>> = std::sync::OnceLock::new();
 
 	CELL
 		.get_or_init(|| {
 			Derived_Source_Inputs(&[
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation/Check/Generation_Splice_Check.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Splice_Check_At.rs",
+
 				"Element/Maintain/Configuration/Source/Registry.rs",
+
 				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+
 				"Element/Maintain/Configuration/Source/Registry",
+
 				"Element/Maintain/Configuration/Source",
+
 				"Element/Mountain/Composition/Configuration/Source",
+
 				"Element/Maintain/Implementation/Source",
+
 				"Substrate/Store/Source/Build",
+
 				"Element/Exchange/Configuration/Source",
+
 				"Element/Common/Configuration/Source",
 			])
 		})
@@ -205,6 +247,7 @@ fn Generation_Splice_Inputs() -> &'static [Input_Declaration] {
 }
 
 macro_rules! rootless {
+
 	($Name:ident, $Path:path) => {
 		fn $Name(_Root:&std::path::Path) -> Result<(), String> { $Path() }
 	};
@@ -214,6 +257,7 @@ rootless!(Run_Connective_Fold, crate::Gate::Check::State::Connective_Fold::Fn);
 
 rootless!(
 	Run_Factory_Manifest,
+
 	crate::Gate::Check::State::Factory_Manifest::Fn
 );
 
@@ -221,6 +265,7 @@ rootless!(Run_Cfg_Round_Trip, crate::Gate::Check::State::Cfg_Round_Trip::Fn);
 
 rootless!(
 	Run_Provider_Qualified,
+
 	crate::Gate::Check::State::Provider_Qualified::Fn
 );
 
@@ -230,26 +275,31 @@ rootless!(Run_Pulse_Ring, crate::Gate::Check::State::Pulse_Ring::Fn);
 
 rootless!(
 	Run_Error_Declarations,
+
 	crate::Gate::Check::State::Error_Declarations::Fn
 );
 
 rootless!(
 	Run_Connective_Round_Trip,
+
 	crate::Gate::Check::Contract::Connective_Round_Trip::Fn
 );
 
 rootless!(
 	Run_Cell_Round_Trip,
+
 	crate::Gate::Check::Contract::Cell_Round_Trip::Fn
 );
 
 rootless!(
 	Run_Activation_Round_Trip,
+
 	crate::Gate::Check::Contract::Activation_Round_Trip::Fn
 );
 
 rootless!(
 	Run_Build_Round_Trip,
+
 	crate::Gate::Check::Contract::Build_Round_Trip::Fn
 );
 
@@ -259,6 +309,7 @@ rootless!(Run_Report_Words, crate::Gate::Check::Contract::Report_Words::Fn);
 
 rootless!(
 	Run_Pulse_Watch_Span,
+
 	crate::Gate::Check::State::Pulse_Watch_Span::Fn
 );
 
@@ -270,16 +321,19 @@ rootless!(Run_Store_Emit, crate::Gate::Check::Contract::Store_Emit::Fn);
 
 rootless!(
 	Run_Cfg_Check_Lines,
+
 	crate::Gate::Check::Contract::Cfg_Check_Lines::Fn
 );
 
 rootless!(
 	Run_Assembly_Round_Trip,
+
 	crate::Gate::Check::Contract::Assembly_Round_Trip::Fn
 );
 
 rootless!(
 	Run_Report_Error_Line,
+
 	crate::Gate::Check::Contract::Report_Error_Line::Fn
 );
 
@@ -291,51 +345,61 @@ rootless!(Run_Self_Solution_Check, crate::Gate::Check::Surface::Self_Solution_Ch
 
 rootless!(
 	Run_Implementation_State_Check,
+
 	crate::Gate::Check::Surface::Implementation_State_Check::Fn
 );
 
 rootless!(
 	Run_Services_Parity,
+
 	crate::Gate::Check::Surface::Services_Parity::Fn
 );
 
 rootless!(
 	Run_Fixture_Environment,
+
 	crate::Gate::Check::Surface::Fixture_Environment::Fn
 );
 
 rootless!(
 	Run_Mountain_Source_Generated_Check,
+
 	crate::Gate::Check::Surface::Mountain_Source_Generated_Check::Fn
 );
 
 rootless!(
 	Run_Track_Model_Check,
+
 	crate::Gate::Check::Surface::Track_Model_Check::Fn
 );
 
 rootless!(
 	Run_Generation_Registry_Check,
+
 	crate::Gate::Generation::Check::Generation_Registry_Check::Fn
 );
 
 rootless!(
 	Run_Generation_Collision_Check,
+
 	crate::Gate::Generation::Check::Generation_Collision_Check::Fn
 );
 
 rootless!(
 	Run_Generation_Splice_Check,
+
 	crate::Gate::Generation::Check::Generation_Splice_Check::Fn
 );
 
 rootless!(
 	Run_Generation_Provenance_Check,
+
 	crate::Gate::Generation::Check::Generation_Provenance_Check::Fn
 );
 
 rootless!(
 	Run_TypeScript_Validity,
+
 	crate::Gate::Generation::Check::TypeScript_Validity_Check::Fn
 );
 
@@ -345,50 +409,60 @@ rootless!(Run_Template_Check, crate::Gate::Check::Surface::Template_Check::Fn);
 
 rootless!(
 	Run_Profile_Matrix_Check,
+
 	crate::Gate::Check::Surface::Profile_Matrix_Check::Fn
 );
 
 rootless!(
 	Run_Variant_Coverage_Check,
+
 	crate::Gate::Check::Surface::Variant_Coverage_Check::Fn
 );
 
 rootless!(
 	Run_Knowledge_DCE_Services_Check,
+
 	crate::Gate::Check::Surface::Knowledge_DCE_Services_Check::Fn
 );
 
 rootless!(
 	Run_Knowledge_DCE_Profile_Check,
+
 	crate::Gate::Check::Surface::Knowledge_DCE_Profile_Check::Fn
 );
 
 rootless!(
 	Run_Knowledge_DCE_Route_Check,
+
 	crate::Gate::Check::Surface::Knowledge_DCE_Route_Check::Fn
 );
 
 rootless!(
 	Run_Contribution_Graph_Check,
+
 	crate::Gate::Check::Surface::Contribution_Graph_Check::Fn
 );
 
 rootless!(
 	Run_Build_Environment_Read_Check,
+
 	crate::Gate::Check::Surface::Build_Environment_Read_Check::Fn
 );
 
 fn Run_Catalogue(_Root:&std::path::Path) -> Result<(), String> {
+
 	Composite::Vocabulary::Catalogue::Validate::Fn()
 }
 
 fn Run_Catalogue_Count(_Root:&std::path::Path) -> Result<(), String> {
+
 	match Composite::Vocabulary::Catalogue::Lookup::Count::Fn() == 48 {
 		true => Ok(()),
 
 		false => {
 			Err(format!(
 				"catalogue has {} addresses, expected 48",
+
 				Composite::Vocabulary::Catalogue::Lookup::Count::Fn()
 			))
 		},
@@ -396,10 +470,12 @@ fn Run_Catalogue_Count(_Root:&std::path::Path) -> Result<(), String> {
 }
 
 fn Run_Assembly_Declaration(_Root:&std::path::Path) -> Result<(), String> {
+
 	Assembly::Declaration().Check()
 }
 
 fn Run_Assembly_Graph(_Root:&std::path::Path) -> Result<(), String> {
+
 	Assembly::Graph().map(|_| ())
 }
 
@@ -411,6 +487,7 @@ const VERIFICATION_MATRIX_OWNER:&str =
 	"Element/Maintain/Configuration/Source/Gate/Checks.rs";
 
 fn Verification_Matrix_Generator() -> String {
+
 	format!("Maintain.Gate.VerificationMatrixCheck@{VERIFICATION_MATRIX_SCHEMA}")
 }
 
@@ -418,23 +495,35 @@ fn Verification_Matrix_Generator() -> String {
 /// sources plus every matrix-referenced unit/vitest test file and checked-in
 /// evidence path.
 pub fn Verification_Matrix_Inputs() -> Vec<&'static str> {
+
 	let mut Out:Vec<&'static str> = vec![
 		"Element/Maintain/Configuration/Source/Gate.rs",
+
 		"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 		"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
 		"Element/Maintain/Configuration/Source/VerificationMatrix",
+
 		"Element/Maintain/Configuration/Source/VerificationMatrix.rs",
+
 		"Element/Maintain/VerificationMatrix/Source",
+
 		"Element/Maintain/Configuration/Source/Registry.rs",
+
 		"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+
 		"Element/Maintain/Configuration/Source/Registry",
+
 		"Element/Maintain/Scenario/Source",
 	];
 
 	let Collect_Control = |Control:&::VerificationMatrix::Model::Negative_Control,
+
 	                       Out:&mut Vec<&'static str>| {
 		if matches!(
 			Control.Kind,
+
 			::VerificationMatrix::Model::Control_Kind::Unit_Test
 				| ::VerificationMatrix::Model::Control_Kind::Vitest_Test
 		) {
@@ -481,6 +570,7 @@ pub fn Verification_Matrix_Inputs() -> Vec<&'static str> {
 
 /// Complete semantic input digest of the verification-matrix check.
 pub fn Verification_Matrix_Input_Digest(Root:&std::path::Path) -> String {
+
 	let Inputs = Verification_Matrix_Inputs();
 
 	crate::Gate::Complete_Inputs::Digest(Root, &Inputs)
@@ -490,10 +580,12 @@ pub fn Verification_Matrix_Input_Digest(Root:&std::path::Path) -> String {
 pub fn Verification_Matrix_Cache_Probe(
 	Root:&std::path::Path,
 ) -> Result<Hosted::Stage::Cache::Probe, String> {
+
 	let Digest = Verification_Matrix_Input_Digest(Root);
 
 	let Config = [
 		("check", VERIFICATION_MATRIX_CHECK),
+
 		("schema", VERIFICATION_MATRIX_SCHEMA),
 	];
 
@@ -516,10 +608,12 @@ pub fn Verification_Matrix_Cache_Probe(
 
 /// Record a passing verification-matrix outcome for tests and reports.
 pub fn Verification_Matrix_Cache_Record(Root:&std::path::Path) -> bool {
+
 	let Digest = Verification_Matrix_Input_Digest(Root);
 
 	let Config = [
 		("check", VERIFICATION_MATRIX_CHECK),
+
 		("schema", VERIFICATION_MATRIX_SCHEMA),
 	];
 
@@ -542,10 +636,12 @@ pub fn Verification_Matrix_Cache_Record(Root:&std::path::Path) -> bool {
 
 /// Evict a recorded verification-matrix outcome.
 pub fn Verification_Matrix_Cache_Invalidate(Root:&std::path::Path) -> bool {
+
 	let Digest = Verification_Matrix_Input_Digest(Root);
 
 	let Config = [
 		("check", VERIFICATION_MATRIX_CHECK),
+
 		("schema", VERIFICATION_MATRIX_SCHEMA),
 	];
 
@@ -568,11 +664,13 @@ pub fn Verification_Matrix_Cache_Invalidate(Root:&std::path::Path) -> bool {
 
 /// Complete declared inputs of the template projection check.
 pub fn Template_Check_Inputs() -> &'static [&'static str] {
+
 	crate::Gate::Check::Surface::Template_Check::Declared_Inputs()
 }
 
 /// Complete semantic input digest of the template projection check.
 pub fn Template_Check_Input_Digest(Root:&std::path::Path) -> String {
+
 	crate::Gate::Check::Surface::Template_Check::Input_Digest(Root)
 }
 
@@ -580,26 +678,31 @@ pub fn Template_Check_Input_Digest(Root:&std::path::Path) -> String {
 pub fn Template_Check_Cache_Probe(
 	Root:&std::path::Path,
 ) -> Result<Hosted::Stage::Cache::Probe, String> {
+
 	crate::Gate::Check::Surface::Template_Check::Cache_Probe(Root)
 }
 
 /// Record a passing template-check outcome.
 pub fn Template_Check_Cache_Record(Root:&std::path::Path) -> bool {
+
 	crate::Gate::Check::Surface::Template_Check::Cache_Record(Root)
 }
 
 /// Evict a recorded template-check outcome.
 pub fn Template_Check_Cache_Invalidate(Root:&std::path::Path) -> bool {
+
 	crate::Gate::Check::Surface::Template_Check::Cache_Invalidate(Root)
 }
 
 /// Complete declared inputs of the profile-matrix check.
 pub fn Profile_Matrix_Check_Inputs() -> &'static [&'static str] {
+
 	crate::Gate::Check::Surface::Profile_Matrix_Check::Declared_Inputs()
 }
 
 /// Complete semantic input digest of the profile-matrix check.
 pub fn Profile_Matrix_Check_Input_Digest(Root:&std::path::Path) -> String {
+
 	crate::Gate::Check::Surface::Profile_Matrix_Check::Input_Digest(Root)
 }
 
@@ -607,26 +710,31 @@ pub fn Profile_Matrix_Check_Input_Digest(Root:&std::path::Path) -> String {
 pub fn Profile_Matrix_Check_Cache_Probe(
 	Root:&std::path::Path,
 ) -> Result<Hosted::Stage::Cache::Probe, String> {
+
 	crate::Gate::Check::Surface::Profile_Matrix_Check::Cache_Probe(Root)
 }
 
 /// Record a passing profile-matrix outcome.
 pub fn Profile_Matrix_Check_Cache_Record(Root:&std::path::Path) -> bool {
+
 	crate::Gate::Check::Surface::Profile_Matrix_Check::Cache_Record(Root)
 }
 
 /// Evict a recorded profile-matrix outcome.
 pub fn Profile_Matrix_Check_Cache_Invalidate(Root:&std::path::Path) -> bool {
+
 	crate::Gate::Check::Surface::Profile_Matrix_Check::Cache_Invalidate(Root)
 }
 
 /// Complete declared inputs of the variant-coverage check.
 pub fn Variant_Coverage_Check_Inputs() -> &'static [&'static str] {
+
 	crate::Gate::Check::Surface::Variant_Coverage_Check::Declared_Inputs()
 }
 
 /// Complete semantic input digest of the variant-coverage check.
 pub fn Variant_Coverage_Check_Input_Digest(Root:&std::path::Path) -> String {
+
 	crate::Gate::Check::Surface::Variant_Coverage_Check::Input_Digest(Root)
 }
 
@@ -634,24 +742,29 @@ pub fn Variant_Coverage_Check_Input_Digest(Root:&std::path::Path) -> String {
 pub fn Variant_Coverage_Check_Cache_Probe(
 	Root:&std::path::Path,
 ) -> Result<Hosted::Stage::Cache::Probe, String> {
+
 	crate::Gate::Check::Surface::Variant_Coverage_Check::Cache_Probe(Root)
 }
 
 /// Record a passing variant-coverage outcome.
 pub fn Variant_Coverage_Check_Cache_Record(Root:&std::path::Path) -> bool {
+
 	crate::Gate::Check::Surface::Variant_Coverage_Check::Cache_Record(Root)
 }
 
 /// Evict a recorded variant-coverage outcome.
 pub fn Variant_Coverage_Check_Cache_Invalidate(Root:&std::path::Path) -> bool {
+
 	crate::Gate::Check::Surface::Variant_Coverage_Check::Cache_Invalidate(Root)
 }
 
 fn Run_Verification_Matrix(Root:&std::path::Path) -> Result<(), String> {
+
 	let Digest = Verification_Matrix_Input_Digest(Root);
 
 	let Config = [
 		("check", VERIFICATION_MATRIX_CHECK),
+
 		("schema", VERIFICATION_MATRIX_SCHEMA),
 	];
 
@@ -672,6 +785,7 @@ fn Run_Verification_Matrix(Root:&std::path::Path) -> Result<(), String> {
 
 		&Config,
 	)
+
 	{
 		if Probe.Is_Hit() {
 			return Ok(());
@@ -722,6 +836,7 @@ fn Run_Verification_Matrix(Root:&std::path::Path) -> Result<(), String> {
 }
 
 fn Run_Shard_Provenance_Check(Root:&std::path::Path) -> Result<(), String> {
+
 	let Problems = crate::Provenance::Shard::All_Problems(Root, true)
 		.map_err(|Why| format!("shard provenance: {Why}"))?;
 
@@ -751,12 +866,15 @@ fn Run_Shard_Provenance_Check(Root:&std::path::Path) -> Result<(), String> {
 
 	Err(format!(
 		"shard provenance: {} problem(s): {}",
+
 		Problems.len(),
+
 		Shown.join("; ")
 	))
 }
 
 fn Run_Alembic_Register_Check(Root:&std::path::Path) -> Result<(), String> {
+
 	let Options = ::ValidateModel::Options::ValidateModelOptionsRow {
 		Root:Some(Root.to_path_buf()),
 
@@ -781,6 +899,7 @@ fn Run_Alembic_Register_Check(Root:&std::path::Path) -> Result<(), String> {
 
 /// Every bounded `Gate::Fn` check in execution order.
 pub fn All() -> &'static [Check] {
+
 	static ROWS:std::sync::OnceLock<Vec<Check>> = std::sync::OnceLock::new();
 
 	ROWS
@@ -795,6 +914,7 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Substrate/Composite/Source",
 			),
 
@@ -811,6 +931,7 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Substrate/Composite/Source",
 			),
 
@@ -827,7 +948,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
+
 				"Substrate/Composite/Source",
 			),
 
@@ -844,7 +967,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
+
 				"Substrate/Composite/Source",
 			),
 
@@ -861,9 +986,13 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Connective_Fold.rs",
+
 				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
+
 				"Substrate/Compositional/Source",
+
 				"Substrate/Composite/Source",
 			),
 
@@ -880,8 +1009,11 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Factory_Manifest.rs",
+
 				"Substrate/Factory/Source",
+
 				"Substrate/Evidential/Source",
 			),
 
@@ -898,7 +1030,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Cfg_Round_Trip.rs",
+
 				"Substrate/Compositional/Source",
 			),
 
@@ -915,7 +1049,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Provider_Qualified.rs",
+
 				"Substrate/Composite/Source",
 			),
 
@@ -932,7 +1068,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Report_Message.rs",
+
 				"Substrate/Evidential/Source",
 			),
 
@@ -949,8 +1087,11 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Pulse_Ring.rs",
+
 				"Substrate/Pulse/Source",
+
 				"Substrate/Evidential/Source",
 			),
 
@@ -967,7 +1108,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Error_Declarations.rs",
+
 				"Substrate/Factory/Source",
 			),
 
@@ -984,8 +1127,11 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Connective_Round_Trip.rs",
+
 				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
+
 				"Substrate/Compositional/Source",
 			),
 
@@ -1002,7 +1148,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Cell_Round_Trip.rs",
+
 				"Substrate/Compositional/Source",
 			),
 
@@ -1019,7 +1167,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Activation_Round_Trip.rs",
+
 				"Substrate/Operational/Source",
 			),
 
@@ -1036,7 +1186,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Build_Round_Trip.rs",
+
 				"Substrate/Compositional/Source",
 			),
 
@@ -1053,7 +1205,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Composite_Pure.rs",
+
 				"Substrate/Composite/Source",
 			),
 
@@ -1070,7 +1224,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Report_Words.rs",
+
 				"Substrate/Evidential/Source",
 			),
 
@@ -1087,8 +1243,11 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Pulse_Watch_Span.rs",
+
 				"Substrate/Pulse/Source",
+
 				"Substrate/Evidential/Source",
 			),
 
@@ -1105,8 +1264,11 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Store_Digest.rs",
+
 				"Substrate/Projective/Source",
+
 				"Substrate/Compositional/Source",
 			),
 
@@ -1123,7 +1285,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Declarations.rs",
+
 				"Substrate/Factory/Source",
 			),
 
@@ -1140,7 +1304,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Store_Emit.rs",
+
 				"Substrate/Store/Source/Build/Emit.rs",
 			),
 
@@ -1157,7 +1323,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Cfg_Check_Lines.rs",
+
 				"Substrate/Compositional/Source",
 			),
 
@@ -1174,8 +1342,11 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Assembly_Round_Trip.rs",
+
 				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
+
 				"Substrate/Composite/Source",
 			),
 
@@ -1192,7 +1363,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Report_Error_Line.rs",
+
 				"Substrate/Evidential/Source",
 			),
 
@@ -1209,7 +1382,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Factory_Local.rs",
+
 				"Substrate/Factory/Source",
 			),
 
@@ -1252,11 +1427,17 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Services_Parity.rs",
+
 				"Element/Maintain/CodegenServices/Source/Services",
+
 				"Element/Maintain/CodegenServices/Source/Services/Record/Manifest.rs",
+
 				"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
+
 				"Element/Rest/Generated/Fact",
+
 				"Target/Knowledge.redb",
 			),
 
@@ -1273,9 +1454,13 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Fixture_Environment.rs",
+
 				"Element/Maintain/Fixture/Source/Environment.rs",
+
 				"Target/Knowledge.redb",
+
 				"Dependency/Microsoft/Dependency/Editor/src",
 			),
 
@@ -1331,11 +1516,17 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation/Check/Generation_Collision_Check.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Collision_Check_At.rs",
+
 				"Element/Maintain/Configuration/Source/Registry.rs",
+
 				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+
 				"Element/Maintain/Configuration/Source/Registry",
 			),
 
@@ -1365,27 +1556,49 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation/Check/Generation_Provenance_Check.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Provenance_Check_At.rs",
+
 				"Element/Maintain/Configuration/Source/Registry.rs",
+
 				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+
 				"Element/Maintain/Configuration/Source/Registry",
+
 				".config/land/generated",
+
 				"Element/Common/Configuration/Source/Generated",
+
 				"Element/Common/TypeScript/Generated",
+
 				"Element/Mountain/Configuration/Generated",
+
 				"Element/Sky/Source/Generated",
+
 				"Element/Wind/Source/IPC/Generated",
+
 				"Element/Wind/Source/Service/Generated",
+
 				"Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated",
+
 				"Element/Wind/Source/Transport/Generated",
+
 				"Element/Wind/Source/Types/Rest/Generated",
+
 				"Element/Cocoon/Source/Protocol/Generated",
+
 				"Element/Maintain/Configuration/Generated",
+
 				"Element/Rest/Configuration/Generated",
+
 				"Element/Rest/Generated",
+
 				"Element/Sky/Source/Function/Generated",
+
 				"Element/Vine/Configuration/Generated",
 			),
 
@@ -1402,28 +1615,51 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation/Check/TypeScript_Validity_Check.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Generation/At/TypeScript_Validity_Check_At.rs",
+
 				"Element/Maintain/Configuration/Source/Registry.rs",
+
 				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+
 				"Element/Maintain/Generator/Source/TypeCheck.rs",
+
 				"Element/Maintain/Configuration/Source/Registry",
+
 				".config/land/generated",
+
 				"Element/Common/Configuration/Source/Generated",
+
 				"Element/Common/TypeScript/Generated",
+
 				"Element/Mountain/Configuration/Generated",
+
 				"Element/Sky/Source/Generated",
+
 				"Element/Wind/Source/IPC/Generated",
+
 				"Element/Wind/Source/Service/Generated",
+
 				"Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated",
+
 				"Element/Wind/Source/Transport/Generated",
+
 				"Element/Wind/Source/Types/Rest/Generated",
+
 				"Element/Cocoon/Source/Protocol/Generated",
+
 				"Element/Maintain/Configuration/Generated",
+
 				"Element/Rest/Configuration/Generated",
+
 				"Element/Rest/Generated",
+
 				"Element/Sky/Source/Function/Generated",
+
 				"Element/Vine/Configuration/Generated",
 			),
 
@@ -1526,15 +1762,25 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Knowledge_DCE_Profile_Check.rs",
+
 				"Element/Maintain/Configuration/Source/KnowledgeDCE",
+
 				"Element/Maintain/Generator/Source/KnowledgeDCE",
+
 				".config/land/generated/knowledge-dce",
+
 				".config/land/generated/profiles",
+
 				"Element/Rest/Generated/Fact",
+
 				"Target/Knowledge.redb",
+
 				"Element/Mountain/Cargo.toml",
+
 				"Element/Mountain/tauri.conf.json",
+
 				"Element/Common/Configuration/Source/Domain/Profile",
 			),
 
@@ -1551,22 +1797,39 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Knowledge_DCE_Route_Check.rs",
+
 				"Element/Maintain/Configuration/Source/KnowledgeDCE",
+
 				"Element/Maintain/Generator/Source/KnowledgeDCE",
+
 				".config/land/generated/knowledge-dce",
+
 				".config/land/generated/profiles",
+
 				"Element/Rest/Generated/Fact",
+
 				"Target/Knowledge.redb",
+
 				"Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts",
+
 				"Element/Wind/Source/Utility/Tier.ts",
+
 				"Element/Wind/Source/IPC/ChannelRouteMap.ts",
+
 				"Element/Wind/Source/IPC/Channel.Table.ts",
+
 				"Element/Wind/Source/Service/TauriMainProcessService/Tier/_IsMountainOwnedRoute.ts",
+
 				"Element/Wind/Source/Shim/Type/ShimLevel.ts",
+
 				"Element/Wind/Source/Configuration/Route/Value/Overlays.ts",
+
 				"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
+
 				"Element/Mountain/Cargo.toml",
+
 				"Element/Mountain/tauri.conf.json",
 			),
 
@@ -1622,11 +1885,17 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 				"Element/Maintain/Configuration/Source/Provenance/Shard.rs",
+
 				"Element/Maintain/Configuration/Source/Provenance.rs",
+
 				"Substrate/Store/Source/Shard",
+
 				"Substrate/Store/Source/Shard.rs",
+
 				"Substrate/Store/Source/Foundation/Family",
+
 				"Substrate/Store/Source/Foundation/Family.rs",
 			),
 
@@ -1643,7 +1912,9 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Substrate/Carrier/Source/Ontology/SelfSolution.rs",
+
 				"Substrate/Carrier/Source/Ontology/SelfSolution",
+
 				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Self_Solution_Check.rs",
 			),
 
@@ -1660,10 +1931,15 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Substrate/Carrier/Source/AlembicModel.rs",
+
 				"Element/Maintain/CodegenFramework/Source",
+
 				"Element/Maintain/Configuration/Source/Validate/Check/Alembic_Register.rs",
+
 				"Documentation/GitHub/AlembicRegister.md",
+
 				"Element/Common/TypeScript/Interface/Alembic.ts",
+
 				"Element/Common/TypeScript/Function/Alembic.ts",
 			),
 
@@ -1678,12 +1954,14 @@ pub fn All() -> &'static [Check] {
 
 /// Look one bounded check up by name.
 pub fn Find(Name:&str) -> Option<&'static Check> {
+
 	All().iter().find(|Each| Each.Name == Name)
 }
 
 /// The declared inputs of one check; named gates owned by
 /// `VerificationMatrix::Registry::Gate_Inputs` resolve through that owner.
 pub fn Inputs(Name:&str) -> &'static [Input_Declaration] {
+
 	for Gate in ::VerificationMatrix::Registry::Gate_Inputs() {
 		if Gate.Name == Name {
 			return Gate.Inputs;
@@ -1717,7 +1995,9 @@ mod Test {
 
 		let Bad = crate::Gate::Outcome::GateOutcomeRow {
 			Name:String::new(),
+
 			Passed:true,
+
 			Detail:String::from("ok"),
 		};
 

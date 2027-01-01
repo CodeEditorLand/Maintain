@@ -428,9 +428,7 @@ test("ElectronIPC label is gated honestly as unsupported at runtime, not claimed
 		/Shell=Electron is a legacy Electron-compat label: no Electron runtime is launched, no window is opened and no ElectronIPC renderer transport is constructed/,
 	);
 
-	const manual = Read(
-		"Element/Maintain/Manual/Source/Render.rs",
-	);
+	const manual = Read("Element/Maintain/Manual/Source/Render.rs");
 	assert.match(manual, /Mountain opens no window for `Shell=Electron`/);
 	assert.match(manual, /unsupported at runtime/);
 	assert.doesNotMatch(

@@ -30,6 +30,7 @@ mod Binary;
 ///
 /// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Outcome::FormatOutcomeRow> {
+
 	let Bytes = fs::read(&Target.Path)?;
 
 	if crate::Rule::LineEnding::Binary::Fn(&Bytes) {
@@ -38,8 +39,11 @@ pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Outcome::FormatOutcomeRow> 
 
 	let Text = M!(Take_Ok_Or(
 		std::str::from_utf8(&Bytes),
+
 		Text,
+
 		_,
+
 		return Ok(Outcome::FormatOutcomeRow::Skipped(Target))
 	));
 

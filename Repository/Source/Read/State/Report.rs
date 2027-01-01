@@ -16,6 +16,7 @@
 /// Everything one repository reports about itself.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StateReportRow {
+
 	/// The repository this report describes.
 	pub Repository:crate::RepositoryRepository,
 
@@ -29,14 +30,19 @@ pub struct StateReportRow {
 // Canonical RepositoryStateReportRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	StateReportRowKind,
+
 	"RepositoryStateReportRow",
+
 	StateReportRow,
+
 	Columns = ["Repository", "Changes", "Submodules"]
 );
+
 /// Canonical Container row for one StateReportRow.
 pub type StateReportRowContainer = Carrier::Row<StateReportRowKind>;
 
 impl StateReportRow {
+
 	/// Wraps this StateReportRow row as one canonical Container row.
 	pub fn As_Container(&self) -> StateReportRowContainer {
 		StateReportRowContainer::From_Body(String::from("RepositoryStateReportRow"), self.clone())

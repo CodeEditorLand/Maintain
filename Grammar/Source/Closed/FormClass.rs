@@ -12,6 +12,7 @@ pub(crate) mod Parse;
 
 /// One class of closed forms: `Class("name" => "help", ...)`.
 pub(crate) struct ClosedFormClass {
+
 	/// The action name the class generates.
 	pub(crate) Class:Ident,
 

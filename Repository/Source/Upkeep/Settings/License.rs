@@ -42,6 +42,7 @@ pub mod Wanted;
 /// Returns an error when the repository scope or worker pool cannot run, or
 /// when a rename fails with an I/O error.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
+
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["license", "rename"]);
@@ -67,10 +68,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			&Moved.to_string(),
+
 			::Runtime::Report::Phase::Fn(DryRun, "to rename", "renamed"),
+
 			&Refused.to_string(),
+
 			"kept (LICENSE present)",
 		],
 	);

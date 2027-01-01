@@ -3,6 +3,7 @@
 /// Every descriptor row yields the derived universal Graph edges 1:1 and validates.
 #[test]
 fn Graph_Edges_Match_Closure_Graph_One_To_One() {
+
 	let Model = crate::Support::Model::Fn();
 
 	let Root = crate::Support::Root::Fn();
@@ -43,6 +44,7 @@ fn Graph_Edges_Match_Closure_Graph_One_To_One() {
 	assert_eq!(Count("Measures"), Rows.len() * 2);
 
 	let Profiles = Rows.iter().filter(|Row| !Row.Body.Tier.trim().is_empty()).count()
+
 		+ Rows
 			.iter()
 			.filter(|Row| !Row.Body.Capability.trim().is_empty())
@@ -90,6 +92,7 @@ fn Graph_Edges_Match_Closure_Graph_One_To_One() {
 /// Negative controls: missing, duplicate, unexpected, unknown, empty-label and orphan edges are refused.
 #[test]
 fn Graph_Edges_Negative_Controls() {
+
 	let Model = crate::Support::Model::Fn();
 
 	let Root = crate::Support::Root::Fn();
@@ -140,6 +143,7 @@ fn Graph_Edges_Negative_Controls() {
 /// Edge rows and the graph summary publish into the existing SurfaceDescriptor derived kind.
 #[test]
 fn Graph_Derived_Rows_Publish_Edge_And_Graph_Summary() {
+
 	let Model = crate::Support::Model::Fn();
 
 	let Root = crate::Support::Root::Fn();
@@ -171,6 +175,7 @@ fn Graph_Derived_Rows_Publish_Edge_And_Graph_Summary() {
 			.map(|Row| Row.Key.clone())
 			.collect::<BBTreeSet<_>>()
 			.len(),
+
 		Edges.len()
 	);
 
@@ -197,6 +202,7 @@ fn Graph_Derived_Rows_Publish_Edge_And_Graph_Summary() {
 		All.iter()
 			.filter(|Row| Row.Column_Text("RowKind") == "Edge")
 			.count(),
+
 		Edges.len()
 	);
 }

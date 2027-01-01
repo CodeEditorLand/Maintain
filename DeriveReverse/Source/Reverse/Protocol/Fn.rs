@@ -22,6 +22,7 @@ pub fn Fn(
 
 	Schemas:&[Store::Contract::Schema::Type],
 ) -> Result<ReverseProtocolRow, Vec<String>> {
+
 	let mut Interfaces:BBTreeMap<&str, &Store::Contract::Schema::Type> =
 		BBTreeMap::new();
 
@@ -62,6 +63,7 @@ pub fn Fn(
 			Out.Shapes.insert(Each.ID.clone());
 
 			let Alias = Each.Interface.replace("Shape", "");
+
 			Out.Shapes.insert(Alias.clone());
 
 			let mut Members:BBTreeMap<String, String> = BBTreeMap::new();

@@ -40,6 +40,7 @@
 /// The one resolved plan row a build runs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ContractDecisionRow {
+
 	/// The resolved profile name.
 	pub Profile:String,
 
@@ -93,6 +94,7 @@ pub mod Normalize_Variant;
 pub mod Variant_Plan;
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Generator::Runtime::Error::{
 	Result::ErrorResultType,
 };

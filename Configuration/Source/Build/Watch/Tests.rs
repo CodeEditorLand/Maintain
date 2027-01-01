@@ -41,13 +41,17 @@
 //!   directories for lock tests; no stage body, validator or test suite runs.
 
 fn Repo_Root() -> PathBuf {
+
 	Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
 fn Temp_Root(Name:&str) -> PathBuf {
+
 	let Base = std::env::temp_dir().join(format!(
 		"land-watch-{Name}-{}-{}",
+
 		std::process::id(),
+
 		Hosted::Time::Now_Nanos::Fn()
 	));
 
@@ -58,23 +62,28 @@ fn Temp_Root(Name:&str) -> PathBuf {
 
 #[test]
 fn NormalizeStripsRootAndRejectsOutsideTraversalAndSkippedPaths() {
+
 	let Root = Path::new("D:/Land");
 
 	assert_eq!(
 		Normalize(
 			Root,
+
 			Path::new("D:/Land/Element/Common/TypeScript/Function/Clock.ts")
 		),
+
 		Some(String::from("Element/Common/TypeScript/Function/Clock.ts"))
 	);
 
 	assert_eq!(
 		Normalize(
 			Root,
+
 			Path::new(
 				"D:\\Land\\Element\\Maintain\\Configuration\\Source\\Build\\Watch.rs"
 			)
 		),
+
 		Some(String::from(
 			"Element/Maintain/Configuration/Source/Build/Watch.rs"
 		))
@@ -83,8 +92,10 @@ fn NormalizeStripsRootAndRejectsOutsideTraversalAndSkippedPaths() {
 	assert_eq!(
 		Normalize(
 			Root,
+
 			Path::new("Element/Maintain/Configuration/Source/Build/Watch.rs")
 		),
+
 		Some(String::from(
 			"Element/Maintain/Configuration/Source/Build/Watch.rs"
 		))
@@ -98,18 +109,26 @@ fn NormalizeStripsRootAndRejectsOutsideTraversalAndSkippedPaths() {
 
 	for Skipped_Path in [
 		"Target/Knowledge.redb",
+
 		"Target/Knowledge.redb#DerivedGenerationRegistry",
+
 		"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts",
+
 		".config/land/generated/Profiles.toml",
+
 		".git/index",
+
 		"node_modules/pkg/index.js",
+
 		"Element/Maintain/Documentation/Rust/index.html",
 	] {
 		assert!(Skipped(Skipped_Path), "{Skipped_Path} must be skipped");
 
 		assert_eq!(
 			Normalize(Root, Path::new(Skipped_Path)),
+
 			None,
+
 			"{Skipped_Path} must not enter a batch"
 		);
 	}
@@ -119,21 +138,28 @@ fn NormalizeStripsRootAndRejectsOutsideTraversalAndSkippedPaths() {
 
 #[test]
 fn BatchNormalizesDeduplicatesAndSorts() {
+
 	let Root = Path::new("D:/Land");
 
 	let Batch = Batch::From_Paths(
 		Root,
+
 		&[
 			String::from("Element/B.rs"),
+
 			String::from("D:\\Land\\Element\\A.rs"),
+
 			String::from("Element/B.rs"),
+
 			String::from("Target/Knowledge.redb"),
+
 			String::from("D:/Other/C.rs"),
 		],
 	);
 
 	assert_eq!(
 		Batch.Paths,
+
 		vec![String::from("Element/A.rs"), String::from("Element/B.rs")]
 	);
 
@@ -147,16 +173,19 @@ fn BatchNormalizesDeduplicatesAndSorts() {
 
 			Kind:Hosted::Watch::Kind::Modify,
 		},
+
 		Hosted::Watch::Event {
 			Path:PathBuf::from("D:/Land/Element/B.rs"),
 
 			Kind:Hosted::Watch::Kind::Remove,
 		},
+
 		Hosted::Watch::Event {
 			Path:PathBuf::from("D:/Land/Element/A.rs"),
 
 			Kind:Hosted::Watch::Kind::Create,
 		},
+
 		Hosted::Watch::Event {
 			Path:PathBuf::from("D:/Land/.git/HEAD"),
 
@@ -175,6 +204,7 @@ fn BatchNormalizesDeduplicatesAndSorts() {
 
 #[test]
 fn UnchangedBatchMapsNothing() {
+
 	let Root = Repo_Root();
 
 	let Plan = Map(&Root, &Batch::default()).expect("unchanged plan");
@@ -191,6 +221,7 @@ fn UnchangedBatchMapsNothing() {
 
 	assert_eq!(
 		Plan.Verification.Mode,
+
 		crate::Validate::Select::Mode::Unchanged
 	);
 
@@ -201,10 +232,12 @@ fn UnchangedBatchMapsNothing() {
 
 #[test]
 fn OrderCheckChangeSelectsOrderCheckAndDownstreamOnly() {
+
 	let Root = Repo_Root();
 
 	let Batch = Batch::From_Paths(
 		&Root,
+
 		&[String::from("Element/Maintain/Configuration/Source/Build/Order.rs")],
 	);
 
@@ -219,6 +252,7 @@ fn OrderCheckChangeSelectsOrderCheckAndDownstreamOnly() {
 	for Expected in ["order-check", "facts", "codegen", "gate", "manual"] {
 		assert!(
 			IDs.iter().any(|Each| Each == Expected),
+
 			"missing stage {Expected} in {IDs:?}"
 		);
 	}
@@ -232,10 +266,12 @@ fn OrderCheckChangeSelectsOrderCheckAndDownstreamOnly() {
 
 #[test]
 fn GateChangeSelectsGateImplementationAndManualOnly() {
+
 	let Root = Repo_Root();
 
 	let Batch = Batch::From_Paths(
 		&Root,
+
 		&[String::from("Element/Maintain/Configuration/Source/Gate.rs")],
 	);
 
@@ -245,18 +281,24 @@ fn GateChangeSelectsGateImplementationAndManualOnly() {
 
 	assert_eq!(
 		Plan.Stage_IDs(),
+
 		vec![
 			String::from("gate"),
+
 			String::from("implementation"),
+
 			String::from("manual"),
 		]
 	);
 
 	assert_eq!(
 		Plan.Stage_Keys(),
+
 		vec![
 			String::from("gate"),
+
 			String::from("implementation"),
+
 			String::from("manual"),
 		]
 	);
@@ -264,6 +306,7 @@ fn GateChangeSelectsGateImplementationAndManualOnly() {
 
 #[test]
 fn UnmappedChangeFallsBackToEveryStageAndFullMatrix() {
+
 	let Root = Repo_Root();
 
 	let Batch =
@@ -275,6 +318,7 @@ fn UnmappedChangeFallsBackToEveryStageAndFullMatrix() {
 
 	assert_eq!(
 		Plan.Verification.Mode,
+
 		crate::Validate::Select::Mode::Full_Fallback
 	);
 
@@ -287,6 +331,7 @@ fn UnmappedChangeFallsBackToEveryStageAndFullMatrix() {
 
 #[test]
 fn StoreChangeMapsKnowledgeShards() {
+
 	let Root = Repo_Root();
 
 	let Changed = String::from("Substrate/Store/Source/Derived.rs");
@@ -306,6 +351,7 @@ fn StoreChangeMapsKnowledgeShards() {
 
 #[test]
 fn FactFamilySelectorMapsToFactFamiliesStagesAndShards() {
+
 	let Root = Repo_Root();
 
 	let Batch = Batch {
@@ -329,12 +375,15 @@ fn FactFamilySelectorMapsToFactFamiliesStagesAndShards() {
 
 #[test]
 fn DryRunExecutesNothing() {
+
 	let Root = Repo_Root();
 
 	let Plan = Map(
 		&Root,
+
 		&Batch::From_Paths(
 			&Root,
+
 			&[String::from("Element/Maintain/Configuration/Source/Gate.rs")],
 		),
 	)
@@ -344,18 +393,23 @@ fn DryRunExecutesNothing() {
 
 	let Report = Run_With(
 		&Root,
+
 		&Plan,
+
 		true,
+
 		|_| {
 			Called.set(true);
 
 			Ok(None)
 		},
+
 		|_| {
 			Called.set(true);
 
 			Vec::new()
 		},
+
 		|_| {
 			Called.set(true);
 
@@ -379,12 +433,15 @@ fn DryRunExecutesNothing() {
 
 #[test]
 fn RunWithExecutesOnlyPlannedStagesUnderTheLock() {
+
 	let Root = Repo_Root();
 
 	let Plan = Map(
 		&Root,
+
 		&Batch::From_Paths(
 			&Root,
+
 			&[String::from("Element/Maintain/Configuration/Source/Gate.rs")],
 		),
 	)
@@ -400,8 +457,11 @@ fn RunWithExecutesOnlyPlannedStagesUnderTheLock() {
 
 	let Report = Run_With(
 		&Temp,
+
 		&Plan,
+
 		false,
+
 		|Stages| {
 			Ran_Stages.push(
 				Stages.iter().map(|Each| Each.ID().to_string()).collect(),
@@ -409,6 +469,7 @@ fn RunWithExecutesOnlyPlannedStagesUnderTheLock() {
 
 			Ok(None)
 		},
+
 		|Selection| {
 			Verification_Outcomes =
 				Selection.Validators.len() + Selection.Gates.len();
@@ -421,6 +482,7 @@ fn RunWithExecutesOnlyPlannedStagesUnderTheLock() {
 				Detail:String::from("ok"),
 			}]
 		},
+
 		|Tests| {
 			Test_Suites = Tests.Suites.len();
 
@@ -447,9 +509,12 @@ fn RunWithExecutesOnlyPlannedStagesUnderTheLock() {
 
 	assert_eq!(
 		Ran_Stages[0],
+
 		vec![
 			String::from("gate"),
+
 			String::from("implementation"),
+
 			String::from("manual"),
 		]
 	);
@@ -465,12 +530,15 @@ fn RunWithExecutesOnlyPlannedStagesUnderTheLock() {
 
 #[test]
 fn BusySingleBuilderLockRefusesBeforeAnyWork() {
+
 	let Root = Repo_Root();
 
 	let Plan = Map(
 		&Root,
+
 		&Batch::From_Paths(
 			&Root,
+
 			&[String::from("Element/Maintain/Configuration/Source/Gate.rs")],
 		),
 	)
@@ -485,18 +553,23 @@ fn BusySingleBuilderLockRefusesBeforeAnyWork() {
 
 	let Refused = Run_With(
 		&Temp,
+
 		&Plan,
+
 		false,
+
 		|_| {
 			Called.set(true);
 
 			Ok(None)
 		},
+
 		|_| {
 			Called.set(true);
 
 			Vec::new()
 		},
+
 		|_| {
 			Called.set(true);
 
@@ -515,10 +588,12 @@ fn BusySingleBuilderLockRefusesBeforeAnyWork() {
 
 #[test]
 fn WatchPlanExposesImpactClosureCrossShardAndReasons() {
+
 	let Root = Repo_Root();
 
 	let Batch = Batch::From_Paths(
 		&Root,
+
 		&[String::from(
 			"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
 		)],
@@ -528,13 +603,17 @@ fn WatchPlanExposesImpactClosureCrossShardAndReasons() {
 
 	assert!(
 		Plan.Fact_Families.iter().any(|Each| Each == "VSCodeSchema"),
+
 		"{:?}",
+
 		Plan.Fact_Families
 	);
 
 	assert!(
 		Plan.Producers.iter().any(|Each| Each == "Maintain.Codegen.Protocol"),
+
 		"{:?}",
+
 		Plan.Producers
 	);
 
@@ -542,7 +621,9 @@ fn WatchPlanExposesImpactClosureCrossShardAndReasons() {
 
 	assert!(
 		Plan.Impact_Owners.iter().any(|Each| Each == "Maintain"),
+
 		"{:?}",
+
 		Plan.Impact_Owners
 	);
 
@@ -552,7 +633,9 @@ fn WatchPlanExposesImpactClosureCrossShardAndReasons() {
 
 	assert!(
 		Plan.Impact_Reasons.iter().any(|Each| Each.contains("cross-shard invalidation")),
+
 		"{:?}",
+
 		Plan.Impact_Reasons
 	);
 
@@ -580,7 +663,9 @@ fn WatchPlanExposesImpactClosureCrossShardAndReasons() {
 
 	assert!(
 		Stage.Reasons.iter().any(|Each| Each.contains("impact closure:")),
+
 		"{:?}",
+
 		Stage.Reasons
 	);
 
@@ -591,6 +676,7 @@ fn WatchPlanExposesImpactClosureCrossShardAndReasons() {
 
 #[test]
 fn WatchPlanClosureShardsIncludeCrossShardDependents() {
+
 	let Root = Repo_Root();
 
 	let Batch = Batch {
@@ -611,13 +697,17 @@ fn WatchPlanClosureShardsIncludeCrossShardDependents() {
 
 	assert!(
 		Closure_Shards.iter().any(|Each| Each == "Derived"),
+
 		"cross-shard dependent Derived must be invalidated: {:?}",
+
 		Closure_Shards
 	);
 
 	assert!(
 		Plan.Cross_Shard.iter().any(|Each| Each.From == "Contract"),
+
 		"{:?}",
+
 		Plan.Cross_Shard
 	);
 

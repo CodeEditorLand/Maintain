@@ -11,6 +11,7 @@
 
 /// Collect every type one expression constructs or names.
 pub fn Fn(Expression:&Expression, Into:&mut Vec<String>) {
+
 	match Expression {
 		::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Construct {
 			Type,
@@ -35,18 +36,21 @@ pub fn Fn(Expression:&Expression, Into:&mut Vec<String>) {
 			Right,
 			..
 		}
+
 		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Compare {
 			Left,
 
 			Right,
 			..
 		}
+
 		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Logic {
 			Left,
 
 			Right,
 			..
 		}
+
 		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Concat {
 			Left,
 
@@ -61,10 +65,12 @@ pub fn Fn(Expression:&Expression, Into:&mut Vec<String>) {
 			Argument,
 			..
 		}
+
 		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Method {
 			Argument,
 			..
 		}
+
 		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Intrinsic {
 			Argument,
 			..
@@ -77,13 +83,17 @@ pub fn Fn(Expression:&Expression, Into:&mut Vec<String>) {
 		::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Int32Coerce {
 			Value,
 		}
+
 		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Not { Value }
+
 		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::IsNone {
 			Value,
 		}
+
 		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Some {
 			Value,
 		}
+
 		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Narrowed {
 			Value,
 			..

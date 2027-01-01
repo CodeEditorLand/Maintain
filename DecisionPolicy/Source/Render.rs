@@ -23,10 +23,12 @@
 //!   `Machine::Emit::<Derive::Domain>`, never by hand.
 
 fn Rows<'A>(Output: &'A Output, Kind: &str) -> Vec<&'A Decision> {
+
 	Output.Decisions.values().filter(|Each| Each.Kind == Kind).collect()
 }
 
 fn Parse_Operation_Class(Value: &str) -> (u64, u64) {
+
 	let mut Timeout: u64 = 0;
 
 	let mut Retry: u64 = 0;
@@ -45,10 +47,14 @@ fn Parse_Operation_Class(Value: &str) -> (u64, u64) {
 }
 
 fn Header(Output: &Output) -> String {
+
 	Hosted::Provenance::Emit::Generator::New(
 		"Maintain DecisionPolicy",
+
 		super::Model::Version,
+
 		super::Model::Domain,
+
 		super::Gate::Regen,
 	)
 	.Code_Preamble(Some(Output.Digest.as_str()), &[])
@@ -57,8 +63,10 @@ fn Header(Output: &Output) -> String {
 /// Render the canonical TypeScript Container row surface for one decision
 /// family.
 fn Row_Kind(Out: &mut String, Name: &str) {
+
 	let _ = write!(
 		Out,
+
 		"export interface {Name}Kind extends Kind {{\n\treadonly Body: {Name}Body;\n\treadonly Name: \"{Name}\";\n\treadonly Facets: NoFacets;\n}}\n\n"
 	);
 
@@ -66,12 +74,14 @@ fn Row_Kind(Out: &mut String, Name: &str) {
 
 	let _ = write!(
 		Out,
+
 		"export const Create{Name} = (NoticeID: NoticeID, Body: {Name}Body, Slots: ContainerSlots<{Name}Kind> = {{}}): {Name} => CreateContainer<{Name}Kind>(NoticeID, Body, Slots);\n\n"
 	);
 }
 
 /// Render the TypeScript projection consumed by Sky/Wind.
 pub fn TypeScript(Output: &Output) -> String {
+
 	let mut Out = String::new();
 
 	Out.push_str(&Header(Output));
@@ -89,14 +99,21 @@ pub fn TypeScript(Output: &Output) -> String {
 
 		let _ = write!(
 			Out,
+
 			"\tCreateOperationClassDecision({}, {{ Class: {}, TimeoutMilliseconds: {}, RetryMilliseconds: {}, Reason: {} }}),\n",
+
 			format!(
 				"\"OperationClassDecision:{}\"",
+
 				Hosted::Escape::Rust::Fn(&Row.Key)
 			),
+
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
+
 			Timeout,
+
 			Retry,
+
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Reason))
 		);
 	}
@@ -122,16 +139,24 @@ pub fn TypeScript(Output: &Output) -> String {
 
 		let _ = write!(
 			Out,
+
 			"\tCreateChannelRouteSwallow({}, {{ Channel: {}, Kind: {}, Owner: {} }}),\n",
+
 			format!(
 				"\"ChannelRouteSwallow:{}:{}\"",
+
 				Hosted::Escape::Rust::Fn(&Channel),
+
 				Hosted::Escape::Rust::Fn(&Kind)
 			),
+
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Channel)),
+
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Kind)),
+
 			format!(
 				"\"{}\"",
+
 				Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Owner"))
 			)
 		);
@@ -148,16 +173,23 @@ pub fn TypeScript(Output: &Output) -> String {
 	for Row in Rows(Output, "ChannelRouteTier") {
 		let _ = write!(
 			Out,
+
 			"\tCreateChannelRouteTier({}, {{ Prefix: {}, Capability: {} }}),\n",
+
 			format!(
 				"\"ChannelRouteTier:{}\"",
+
 				Hosted::Escape::Rust::Fn(&Row.Key)
 			),
+
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
+
 			format!(
 				"\"{}\"",
+
 				Hosted::Escape::Rust::Fn(&Parse_Field(
 					&Row.Value,
+
 					"Capability"
 				))
 			)
@@ -175,14 +207,20 @@ pub fn TypeScript(Output: &Output) -> String {
 	for Row in Rows(Output, "ChannelRouteAlias") {
 		let _ = write!(
 			Out,
+
 			"\tCreateChannelRouteAlias({}, {{ Channel: {}, Prefix: {} }}),\n",
+
 			format!(
 				"\"ChannelRouteAlias:{}\"",
+
 				Hosted::Escape::Rust::Fn(&Row.Key)
 			),
+
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
+
 			format!(
 				"\"{}\"",
+
 				Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Prefix"))
 			)
 		);
@@ -195,19 +233,24 @@ pub fn TypeScript(Output: &Output) -> String {
 
 /// Render the Rust projection consumed by Mountain.
 pub fn Rust(Output: &Output) -> String {
+
 	let mut Out = String::new();
 
 	Out.push_str(&Header(Output));
 
 	let _ = write!(
 		Out,
+
 		"pub const SCHEMA:&str = {};\n\n",
+
 		format!("\"{}\"", Hosted::Escape::Rust::Fn(super::Model::Schema))
 	);
 
 	let _ = write!(
 		Out,
+
 		"pub const DIGEST:&str = {};\n\n",
+
 		format!("\"{}\"", Hosted::Escape::Rust::Fn(&Output.Digest))
 	);
 
@@ -218,10 +261,15 @@ pub fn Rust(Output: &Output) -> String {
 
 		let _ = write!(
 			Out,
+
 			"\t({}, {}, {}, {}),\n",
+
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
+
 			Timeout,
+
 			Retry,
+
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Reason))
 		);
 	}
@@ -237,17 +285,24 @@ pub fn Rust(Output: &Output) -> String {
 	for Row in Rows(Output, "ChannelRouteSwallow") {
 		let _ = write!(
 			Out,
+
 			"\t({}, {}, {}),\n",
+
 			format!(
 				"\"{}\"",
+
 				Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Channel"))
 			),
+
 			format!(
 				"\"{}\"",
+
 				Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Kind"))
 			),
+
 			format!(
 				"\"{}\"",
+
 				Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Owner"))
 			)
 		);
@@ -258,12 +313,17 @@ pub fn Rust(Output: &Output) -> String {
 	for Row in Rows(Output, "ChannelRouteTier") {
 		let _ = write!(
 			Out,
+
 			"\t({}, {}),\n",
+
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
+
 			format!(
 				"\"{}\"",
+
 				Hosted::Escape::Rust::Fn(&Parse_Field(
 					&Row.Value,
+
 					"Capability"
 				))
 			)
@@ -275,10 +335,14 @@ pub fn Rust(Output: &Output) -> String {
 	for Row in Rows(Output, "ChannelRouteAlias") {
 		let _ = write!(
 			Out,
+
 			"\t({}, {}),\n",
+
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
+
 			format!(
 				"\"{}\"",
+
 				Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Prefix"))
 			)
 		);
@@ -291,6 +355,7 @@ pub fn Rust(Output: &Output) -> String {
 
 /// Extract one `Name=Value` field from a decision value string.
 fn Parse_Field(Value: &str, Name: &str) -> String {
+
 	for Part in Value.split(';') {
 		if let Some(Rest) = Part.strip_prefix(Name) {
 			if let Some(Text) = Rest.strip_prefix('=') {
@@ -308,13 +373,17 @@ pub fn Artifacts(
 
 	Output: &Output,
 ) -> Vec<Hosted::Derivation::Artifact> {
+
 	vec![
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(super::Model::TypeScript_Artifact),
+
 			TypeScript(Output),
 		),
+
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(super::Model::Rust_Artifact),
+
 			Rust(Output),
 		),
 	]

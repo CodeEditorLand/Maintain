@@ -16,6 +16,7 @@
 /// Returns the manifest, source parse, name resolution or duplicate-name
 /// refusal.
 pub fn Fn(LandRoot:&Path) -> Result<Project, String> {
+
 	let Manifest = Read_Families(LandRoot)?;
 
 	let Classification = Read_Classification(LandRoot)?;
@@ -36,9 +37,11 @@ pub fn Fn(LandRoot:&Path) -> Result<Project, String> {
 			let Ts_Name = Name.replace("::", "_");
 
 			if let Some(Other) = Used.insert(Ts_Name.clone(), Name.to_string())
+
 			{
 				return Err(format!(
 					"family `{}` TS name `{Ts_Name}` collides between `{Other}` and `{Name}`",
+
 					Family.Name
 				));
 			}
@@ -56,9 +59,11 @@ pub fn Fn(LandRoot:&Path) -> Result<Project, String> {
 			if !Assigned.contains_key(&Index) {
 				if let Some(Other) =
 					Used.insert(Ts_Name.clone(), Item.Key.clone())
+
 				{
 					return Err(format!(
 						"family `{}` TS name `{Ts_Name}` collides between `{Other}` and `{}`",
+
 						Family.Name, Item.Key
 					));
 				}
@@ -96,9 +101,13 @@ pub fn Fn(LandRoot:&Path) -> Result<Project, String> {
 				.map(|Field| {
 					let Type = Resolve_Type(
 						&Field.Type,
+
 						&Item.Family,
+
 						&Item.Module,
+
 						&Module_Imports,
+
 						&Names,
 					);
 
@@ -125,9 +134,13 @@ pub fn Fn(LandRoot:&Path) -> Result<Project, String> {
 						Payload:Variant.Payload.as_ref().map(|Each| {
 							Resolve_Type(
 								Each,
+
 								&Item.Family,
+
 								&Item.Module,
+
 								&Module_Imports,
+
 								&Names,
 							)
 						}),

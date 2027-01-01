@@ -11,6 +11,7 @@
 ///
 /// Returns `Enum::Refused` only when a table row carries an empty name.
 pub fn Fn(_LandRoot:&Path) -> ErrorResultType<Tables> {
+
 	let Presets = Common::Domain::Route::Presets::Const
 		.iter()
 		.map(|Each| Preset {
@@ -47,11 +48,15 @@ pub fn Fn(_LandRoot:&Path) -> ErrorResultType<Tables> {
 		.collect::<Vec<_>>();
 
 	if Presets.iter().any(|Each| Each.Name.is_empty())
+
 		|| Profiles.iter().any(|Each| Each.Name.is_empty())
+
 		|| Overlays.iter().any(|Each| Each.Name.is_empty())
+
 	{
 		return Err(RuntimeErrorEnum::Refused(format!(
 			"{}: Route record carries an empty table name",
+
 			RECORD
 		)));
 	}
@@ -67,6 +72,7 @@ use ::Generator::Runtime::Error::{
 };
 
 use super::RECORD::Const as RECORD;
+
 use crate::Build::Resolution::Route::Table::{
 	Overlay::TableOverlayRow as Overlay,
 	Preset::TablePreset as Preset,

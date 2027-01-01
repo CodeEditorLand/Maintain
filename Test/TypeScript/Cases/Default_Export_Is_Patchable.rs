@@ -2,10 +2,13 @@
 
 #[test]
 fn Default_Export_Is_Patchable() {
+
 	let Patches = [(
 		"default".to_string(),
+
 		Value::Object(vec![
 			("A".to_string(), Value::String("a".to_string())),
+
 			("B".to_string(), Value::String("b".to_string())),
 		]),
 	)];
@@ -18,6 +21,7 @@ fn Default_Export_Is_Patchable() {
 	assert!(
 		Output
 			.contains("export default {\n\t\"A\": \"a\",\n\t\"B\": \"b\"\n};"),
+
 		"the object is rendered: {Output}"
 	);
 }

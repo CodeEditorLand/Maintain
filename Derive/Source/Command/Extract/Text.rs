@@ -11,6 +11,7 @@
 
 /// The string literal an argument is, when it is one.
 pub fn Fn<'a>(Argument:&'a ast::Argument<'a>) -> Option<&'a str> {
+
 	match Argument {
 		ast::Argument::StringLiteral(Value) => Value.value.as_str(),
 

@@ -47,20 +47,25 @@ pub mod Write;
 
 /// One open knowledge database.
 pub struct KnowledgeDatabase {
+
 	Inner: redb::Database,
 }
 
 /// Canonical Container row for one Type.
 pub type TypeContainer = Carrier::Row<TypeKind>;
+
 use crate::Record::Artefact::TypeKind;
 
 
 impl KnowledgeDatabase {
+
 	/// Wraps this Type row as one canonical Container row.
 	pub fn As_Container(&self) -> TypeContainer {
 		use crate::Record::Artefact::RecordArtefact;
+
 		TypeContainer::From_Body(
 			String::from("KnowledgeType"),
+
 			RecordArtefact {
 				Schema: String::from("Knowledge"),
 				Element: String::from("Knowledge"),

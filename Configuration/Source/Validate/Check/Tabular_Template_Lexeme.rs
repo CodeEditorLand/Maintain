@@ -22,6 +22,7 @@
 
 /// Report a Tabular template that declares anything but the local `S` lexeme.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("tabular-template-lexeme");
@@ -89,6 +90,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				&format!(
 					"{Relative} declares local lexeme `{}`; the Tabular lexeme must be named `S`",
+
 					Table.Body.Name.as_deref().unwrap_or("")
 				),
 			);
@@ -102,6 +104,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				&format!(
 					"{Relative} declares crate-specific lexeme atom(s): {}; atoms belong in the shared Factory lexicon",
+
 					Names.join(", ")
 				),
 			);
@@ -115,6 +118,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				&format!(
 					"{Relative} declares crate-specific lexeme shape(s): {}; shapes belong in the shared Factory lexicon",
+
 					Names.join(", ")
 				),
 			);
@@ -133,6 +137,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 }
 
 fn Count_Lexeme_Blocks(Tokens:&[crate::Validate::Rust_Source::Token_Row]) -> usize {
+
 	let mut Count = 0usize;
 
 	for Index in 0..Tokens.len() {
@@ -141,6 +146,7 @@ fn Count_Lexeme_Blocks(Tokens:&[crate::Validate::Rust_Source::Token_Row]) -> usi
 			&& Tokens.get(Index + 1).is_some_and(|Each| {
 				Each.Kind == crate::Validate::Rust_Source::Token_Kind::Punct && Each.Text == "!"
 			})
+
 			&& Tokens.get(Index + 2).is_some_and(|Each| {
 				Each.Kind == crate::Validate::Rust_Source::Token_Kind::Punct && Each.Text == "{"
 			});

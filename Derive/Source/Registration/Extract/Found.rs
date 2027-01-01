@@ -12,6 +12,7 @@
 /// What one pass produced.
 #[derive(Clone)]
 pub struct ExtractFoundRow {
+
 	/// The registrations it understood.
 	pub Records:Vec<Service::ProjectService>,
 
@@ -24,14 +25,19 @@ pub struct ExtractFoundRow {
 // Canonical DeriveExtractFoundRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ExtractFoundRowKind,
+
 	"DeriveExtractFoundRow",
+
 	ExtractFoundRow,
+
 	Columns = ["Records", "Candidate"]
 );
+
 /// Canonical Container row for one ExtractFoundRow.
 pub type ExtractFoundRowContainer = Carrier::Row<ExtractFoundRowKind>;
 
 impl ExtractFoundRow {
+
 	/// Wraps this ExtractFoundRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ExtractFoundRowContainer {
 		ExtractFoundRowContainer::From_Body(format!("DeriveExtractFoundRow:{}", self.Candidate), self.clone())

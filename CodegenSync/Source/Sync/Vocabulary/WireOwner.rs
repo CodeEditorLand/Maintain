@@ -62,6 +62,7 @@ pub mod Render;
 /// One derived per-wire owner row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct WireRow {
+
 	/// The Common IPC wire string.
 	pub Wire:String,
 
@@ -76,6 +77,7 @@ pub struct WireRow {
 /// One derived stock main-process channel mapping row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct StockRow {
+
 	/// The upstream `registerChannel` channel id.
 	pub Channel:String,
 
@@ -93,6 +95,7 @@ pub struct StockRow {
 /// One derived upstream nativeHost HostBoundaryIPC method row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct NativeHostRow {
+
 	/// The nativeHost wire string (`nativeHost:<method>`).
 	pub Wire:String,
 
@@ -110,6 +113,7 @@ pub struct NativeHostRow {
 /// One derived state-changing notification method row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct NotificationRow {
+
 	/// The notification method name.
 	pub Method:String,
 
@@ -121,6 +125,7 @@ pub struct NotificationRow {
 /// Every derived wire-owner, stock-channel, nativeHost-method and notification row.
 #[derive(Debug, Clone, Default)]
 pub struct Rows {
+
 	/// One row per Common IPC wire, in registry order.
 	pub Wires:Vec<WireRow>,
 
@@ -137,33 +142,52 @@ pub struct Rows {
 /// The canonical class labels in gate order.
 pub const CLASSES:&[&str] = &[
 	"MountainHandler",
+
 	"MountainPrefixArm",
+
 	"NodeTier",
+
 	"CocoonBridge",
+
 	"Disabled",
+
 	"Unimplemented",
 ];
 
 /// The typed disable reasons accepted by `Route::StockChannel`.
 pub const DISABLE_REASONS:&[&str] = &[
 	"AgentHostAbsent",
+
 	"ElectronMainOnly",
+
 	"NoLandBackend",
+
 	"PtyHostServerOnly",
+
 	"RemoteServerOnly",
+
 	"RemoteTunnelDisabled",
+
 	"SecondInstanceNodeIPC",
+
 	"SharedProcessOnly",
+
 	"TestFixture",
 ];
 
 /// The typed disable reasons accepted by `Route::DisabledWire`.
 pub const WIRE_DISABLE_REASONS:&[&str] = &[
 	"ClientOwnedDispose",
+
 	"NoEmbeddedBrowserView",
+
 	"NoMeteredConnectionHost",
+
 	"NoUpdateBackingFeed",
+
 	"RendererOwnedCommandRegistry",
+
 	"RendererOwnedNotification",
+
 	"RendererOwnedSelection",
 ];

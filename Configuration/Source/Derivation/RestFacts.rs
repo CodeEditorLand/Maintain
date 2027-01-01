@@ -38,12 +38,14 @@ use Hosted::Derivation::{
 /// Typed input of the RestFacts derivation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Input {
+
 	pub Root:PathBuf,
 }
 
 /// Typed in-memory output of the RestFacts derivation.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
+
 	pub Fresh:bool,
 
 	pub Tables:usize,
@@ -59,6 +61,7 @@ pub struct Output {
 pub struct Domain;
 
 impl DerivationDomain for Domain {
+
 	type Input = Input;
 
 	type Output = Output;
@@ -81,8 +84,10 @@ impl DerivationDomain for Domain {
 			.map_err(|Why| {
 				Error::Input(
 					Self::ID,
+
 					format!(
 						"{Why} (regenerate: {})",
+
 						::Generator::Fact::Regen_Instruction()
 					),
 				)
@@ -101,8 +106,10 @@ impl DerivationDomain for Domain {
 			.map_err(|Why| {
 				Error::Input(
 					Self::ID,
+
 					format!(
 						"store snapshot: {Why} (regenerate: {})",
+
 						::Generator::Fact::Regen_Instruction()
 					),
 				)
@@ -110,25 +117,40 @@ impl DerivationDomain for Domain {
 
 		for Name in [
 			"Service",
+
 			"Consumer",
+
 			"Channel",
+
 			"Schema",
+
 			"Proxy",
+
 			"Condition",
+
 			"Command",
+
 			"Keybinding",
+
 			"ExtensionPoint",
+
 			"Menu",
+
 			"StateFamily",
+
 			"Event",
+
 			"Surface",
+
 			"Mined",
 		] {
 			let Digest = Store_Snapshot.Digest(Name).map_err(|Why| {
 				Error::Input(
 					Self::ID,
+
 					format!(
 						"store table {Name}: {Why} (regenerate: {})",
+
 						::Generator::Fact::Regen_Instruction()
 					),
 				)
@@ -180,6 +202,7 @@ impl DerivationDomain for Domain {
 
 		Certificate.Metadata.insert(
 			String::from("Fresh"),
+
 			serde_json::Value::Bool(Output.Fresh),
 		);
 
@@ -198,9 +221,13 @@ impl DerivationDomain for Domain {
 		for Problem in &Output.Problems {
 			Certificate.Findings.push(Hosted::Derivation::Finding::New(
 				Self::ID,
+
 				Severity::Error,
+
 				"facts-stale",
+
 				Problem.clone(),
+
 				None,
 			));
 		}

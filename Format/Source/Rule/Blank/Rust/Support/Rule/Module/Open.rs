@@ -11,6 +11,7 @@
 
 /// Whether `Line` opens a module body.
 pub fn Fn(Line:&str) -> bool {
+
 	let Trimmed = Line.trim();
 
 	let Rest = M!(Let_Some(Trimmed.strip_suffix('{'), Rest, {

@@ -9,6 +9,7 @@ pub(in crate::Exchange) fn Fn<T:Serialize + serde::de::DeserializeOwned>(
 
 	Record:&T,
 ) -> ErrorResultType<String> {
+
 	let Identity = Seal(Record)?;
 
 	let Path = File(Store, ScopeName.Text(), &Identity)?;
@@ -34,7 +35,9 @@ pub(in crate::Exchange) fn Fn<T:Serialize + serde::de::DeserializeOwned>(
 	let Stage = loop {
 		let Candidate = Parent.join(format!(
 			".stage-{}-{}",
+
 			std::process::id(),
+
 			Serial.fetch_add(1, Ordering::Relaxed)
 		));
 
@@ -65,7 +68,9 @@ pub(in crate::Exchange) fn Fn<T:Serialize + serde::de::DeserializeOwned>(
 		Database.Publish(&[
 			(
 				Metadata,
+
 				MetadataKey,
+
 				&serde_json::to_vec(&Record::Metadata::RecordMetadata {
 					Derivation:Derivation.to_owned(),
 
@@ -77,6 +82,7 @@ pub(in crate::Exchange) fn Fn<T:Serialize + serde::de::DeserializeOwned>(
 				})
 				.map_err(Error)?,
 			),
+
 			(Receipt, &Identity, &serde_json::to_vec(Record).map_err(Error)?),
 		])?;
 
@@ -111,6 +117,7 @@ pub(in crate::Exchange) fn Fn<T:Serialize + serde::de::DeserializeOwned>(
 use std::{path::Path, sync::atomic::Ordering};
 
 use serde::Serialize;
+
 use Tabular::Storage::Table::{
 	Foundation::Identity::{
 		Metadata::Const as Metadata,
@@ -118,8 +125,11 @@ use Tabular::Storage::Table::{
 	},
 	Structure::Record::Receipt::Const as Receipt,
 };
+
 use Intake::Contract::Schema::Const as Schema;
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Knowledge::{Database, Record, Scope};
 
 use super::{

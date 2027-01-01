@@ -12,6 +12,7 @@
 
 /// Compare two trees byte for byte: the replay gate.
 pub fn Fn(A:Option<String>, B:Option<String>) -> ErrorResultType<()> {
+
 	let A = A.ok_or_else(|| {
 		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
 			"Verify needs --A <tree>",
@@ -26,6 +27,7 @@ pub fn Fn(A:Option<String>, B:Option<String>) -> ErrorResultType<()> {
 
 	let Report = ::Verify::Fn::Fn(
 		std::path::Path::new(&A),
+
 		std::path::Path::new(&B),
 	)
 	.map_err(|Each| {
@@ -40,7 +42,9 @@ pub fn Fn(A:Option<String>, B:Option<String>) -> ErrorResultType<()> {
 
 	println!(
 		"diverged: {} of {} file(s)",
+
 		Report.Divergences.len(),
+
 		Report.Compared
 	);
 
@@ -51,6 +55,7 @@ pub fn Fn(A:Option<String>, B:Option<String>) -> ErrorResultType<()> {
 	if Report.Truncated {
 		println!(
 			"  (truncated at {} divergences)",
+
 			::Verify::Replay::Cap::Const
 		);
 	}
@@ -58,6 +63,7 @@ pub fn Fn(A:Option<String>, B:Option<String>) -> ErrorResultType<()> {
 	// A gate that reports a divergence must fail, or it is a log line.
 	Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 		"replay diverged: {} file(s)",
+
 		Report.Divergences.len()
 	)))
 }

@@ -26,10 +26,14 @@ pub fn Fn(
 
 	Store:Option<&Path>,
 ) -> ErrorResultType<Effect::Apply::Outcome::ApplyOutcomeRow> {
+
 	Effect::Apply::Fn(
 		Effect,
+
 		DryRun,
+
 		Store,
+
 		&crate::Codegen::Output::Eliminated::Stage::Contract::StageContract,
 	)
 	.map_err(|Why| RuntimeErrorEnum::Manifest(format!("generation effect: {Why}")))

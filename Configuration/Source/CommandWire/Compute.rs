@@ -28,6 +28,7 @@ use std::path::Path;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Derivation::ReactorDescriptors;
+
 use super::{
 	Facts,
 	Model::{Output, Output_Schema, Table, WireRow},
@@ -40,11 +41,13 @@ use super::{
 /// Returns a refusal when a canonical input cannot be read or parsed or when
 /// the upstream descriptor derivation refuses.
 pub fn Fn(Root:&Path) -> Result<Output, String> {
+
 	let Descriptors = ReactorDescriptors::Derive_All(Root)?;
 
 	if Descriptors.Tables.len() < 2 {
 		return Err(format!(
 			"ReactorDescriptors returned {} table(s); expected 2",
+
 			Descriptors.Tables.len()
 		));
 	}
@@ -56,6 +59,7 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 			Check:String::from("Descriptors"),
 			Detail:format!(
 				"{} descriptor table(s) derive with 0 problems",
+
 				Descriptors.Tables.len()
 			),
 			Level:String::from("pass"),
@@ -72,6 +76,7 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 
 	for (Index, Name) in
 		["ReactorCommands", "ReactorDomainCommands"].into_iter().enumerate()
+
 	{
 		let Source_Table = &Descriptors.Tables[Index];
 
@@ -80,8 +85,10 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 
 		let Variants = Facts::Parse_Variants(
 			&Command_Source,
+
 			[
 				"CommandRuntime/Command/File.rs",
+
 				"CommandRuntime/Command/Domain.rs",
 			][Index],
 		)?;
@@ -98,6 +105,7 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 			if By_Wire.insert(Variant.Wire.clone(), Variant).is_some() {
 				Duplicate_Wires.push(format!(
 					"{} documents duplicate wire `{}`",
+
 					Variant.Name, Variant.Wire
 				));
 			}
@@ -105,6 +113,7 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 			if !Seen_Variant_Names.insert(Variant.Name.clone()) {
 				Duplicate_Names.push(format!(
 					"enum Enum declares variant `{}` more than once",
+
 					Variant.Name
 				));
 			}
@@ -136,6 +145,7 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 			if !Used.insert(Variant.Name.clone()) {
 				Join_Problems.push(format!(
 					"typed command variant `{}` joins more than one descriptor row",
+
 					Variant.Name
 				));
 			}
@@ -153,6 +163,7 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 				if Previous.as_str() >= Row.Wire.as_str() {
 					Order_Problems.push(format!(
 						"{Previous} then {} is not strictly ascending",
+
 						Row.Wire
 					));
 				}
@@ -179,37 +190,52 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 		}
 
 		let Mutually_Unique = Duplicate_Wires.is_empty()
+
 			&& Duplicate_Names.is_empty()
+
 			&& Variants
 				.iter()
 				.all(|Each| !Each.Name.is_empty() && !Each.Wire.is_empty());
 
 		Push_Check(
 			&mut Checks,
+
 			Name,
+
 			"TypedVariants",
+
 			&Join_Problems,
+
 			format!(
 				"{} descriptor row(s) join 1:1 with typed command variants",
+
 				Rows.len()
 			),
 		);
 
 		Push_Check(
 			&mut Checks,
+
 			Name,
+
 			"Wires",
+
 			&Order_Problems,
+
 			format!(
 				"{} wire(s) are non-empty, unique and strictly ascending",
+
 				Rows.len()
 			),
 		);
 
 		Push_Check(
 			&mut Checks,
+
 			Name,
+
 			"Serde",
+
 			&{
 				let Eliminated:Vec<String> = if Mutually_Unique {
 					Vec::new()
@@ -223,6 +249,7 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 
 				Eliminated
 			},
+
 			format!(
 				"{} wire enum variant(s) have unique names and unique serde \
 				 renames",
@@ -258,6 +285,7 @@ pub(crate) fn Push_Check(
 
 	Pass_Detail:String,
 ) {
+
 	let Check = format!("{Table}.{Invariant}");
 
 	if Violations.is_empty() {

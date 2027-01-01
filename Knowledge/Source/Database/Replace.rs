@@ -10,6 +10,7 @@
 //! - Does not validate the entries; callers supply canonical bytes.
 
 impl KnowledgeDatabase {
+
 	/// Publish a **complete** record set: every table named here is emptied
 	/// before the new records are written, in the same transaction.
 	///
@@ -29,7 +30,9 @@ impl KnowledgeDatabase {
 
 		Entries:&[(
 			TableDefinition<'static, &'static str, &'static [u8]>,
+
 			&str,
+
 			&[u8],
 		)],
 	) -> Result::ErrorResultType<()> {
@@ -63,6 +66,7 @@ impl KnowledgeDatabase {
 }
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
 
 use super::KnowledgeDatabase;

@@ -10,6 +10,7 @@
 //!   shared contract.
 
 impl std::fmt::Display for crate::Output::Format::OutputFormat {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			crate::Output::Format::OutputFormat::Table => {

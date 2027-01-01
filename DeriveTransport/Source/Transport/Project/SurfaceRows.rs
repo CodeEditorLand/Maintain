@@ -35,6 +35,7 @@
 
 /// Derives and publishes Store::Derived::Kind::Surface rows from upstream facts and typed policy.
 pub fn Ensure(LandRoot:&Path) -> Result<usize, String> {
+
 	let Store_Path = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Protocol = Store::Upstream::VSCodeProtocol::Read(&Store_Path).map_err(|Why| format!("surface-rows: protocol facts: {Why}"))?;

@@ -12,7 +12,9 @@
 pub fn Fn<F, V>(Root:&std::path::Path, Fence:F, Visit:V) -> Found::WalkFound
 where
 	F: Fn(&Entry::WalkEntryRow) -> bool + Sync,
+
 	V: Fn(&Entry::WalkEntryRow) -> bool + Sync, {
+
 	let Clock = Hosted::Time::System_Clock::New();
 
 	let Started = Clock.Uptime();

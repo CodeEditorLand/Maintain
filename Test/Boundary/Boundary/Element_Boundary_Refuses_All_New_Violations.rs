@@ -4,6 +4,7 @@
 /// cross-plane facades; barrel re-exports are allowed.
 #[test]
 fn Element_Boundary_Refuses_All_New_Violations() {
+
 	let Root = crate::Support::Temp_Root::Fn("violations");
 
 	let Air = crate::Support::Write_Element::Fn(&Root, "Air");
@@ -22,6 +23,7 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 
 	std::fs::write(
 		Air.join("package.json"),
+
 		format!(
 			r#"{{
 			"pad": "{Padding}",
@@ -34,6 +36,7 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 
 	std::fs::write(
 		Air.join("Configuration/Source/Library.rs"),
+
 		format!(
 			"pub use Hosted::File;\npub use Local::*;\npub use crate::Other::Thing;\n// {Padding}\n"
 		),
@@ -51,7 +54,9 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 
 	assert!(
 		Summary.Forbidden_Files.iter().any(|Each| Each.ends_with("Keys.json")),
+
 		"{:?}",
+
 		Summary.Forbidden_Files
 	);
 
@@ -60,7 +65,9 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 			.Forbidden_Deps
 			.iter()
 			.any(|Each| Each == "[dependencies]:Water"),
+
 		"{:?}",
+
 		Summary.Forbidden_Deps
 	);
 
@@ -69,7 +76,9 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 			.Forbidden_Packages
 			.iter()
 			.any(|Each| Each == "dependencies:@codeeditorland/water"),
+
 		"{:?}",
+
 		Summary.Forbidden_Packages
 	);
 
@@ -78,7 +87,9 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 			.Forbidden_Packages
 			.iter()
 			.any(|Each| Each == "devDependencies:@codeeditorland/researchkeys"),
+
 		"{:?}",
+
 		Summary.Forbidden_Packages
 	);
 
@@ -87,7 +98,9 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 			.Facades
 			.iter()
 			.any(|Each| Each.contains("Library.rs:1: pub use Hosted::File;")),
+
 		"{:?}",
+
 		Summary.Facades
 	);
 

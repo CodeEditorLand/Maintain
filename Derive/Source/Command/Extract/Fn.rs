@@ -20,6 +20,7 @@ pub fn Fn(
 
 	Path:&str,
 ) -> Result<crate::Command::Project::Extraction::ProjectExtraction, Vec<String>> {
+
 	::DeriveEditor::Editor::Parse::Fn::Fn(Text, Path, Extractor)
 }
 

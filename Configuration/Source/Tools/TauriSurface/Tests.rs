@@ -27,6 +27,7 @@ use super::{
 };
 
 fn TempDirectory(Name:&str) -> PathBuf {
+
 	let Stamp = std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.map(|Each| Each.as_nanos())
@@ -34,6 +35,7 @@ fn TempDirectory(Name:&str) -> PathBuf {
 
 	let Directory = std::env::temp_dir().join(format!(
 		"land-tauri-surface-{Name}-{}-{Stamp}",
+
 		std::process::id()
 	));
 
@@ -43,6 +45,7 @@ fn TempDirectory(Name:&str) -> PathBuf {
 }
 
 fn RepoRoot() -> PathBuf {
+
 	Path::new(env!("CARGO_MANIFEST_DIR"))
 		.ancestors()
 		.find(|Each| Each.join("pnpm-workspace.yaml").is_file())
@@ -51,6 +54,7 @@ fn RepoRoot() -> PathBuf {
 }
 
 fn Command(Wire:&str) -> RegisteredCommand {
+
 	RegisteredCommand {
 		Fn_Name:Wire.to_string(),
 
@@ -64,13 +68,20 @@ fn Command(Wire:&str) -> RegisteredCommand {
 
 #[test]
 fn ParseGenerateHandlerKeepsCfgGatedEntriesAndSkipsComments() {
+
 	let Source = [
 		"Builder.invoke_handler(tauri::generate_handler![",
+
 		"\tcrate::A::First,",
+
 		"\t// a comment",
+
 		"\t#[cfg(feature = \"DebugREPL\")]",
+
 		"\tcrate::B::DebugREPLResult,",
+
 		"\tsuper::Frame::FrameCommand,",
+
 		"]).build(ctx);",
 	]
 	.join("\n");
@@ -81,9 +92,12 @@ fn ParseGenerateHandlerKeepsCfgGatedEntriesAndSkipsComments() {
 			.iter()
 			.map(|Each| (Each.Fn_Name.clone(), Each.Cfg.clone()))
 			.collect::<Vec<_>>(),
+
 		vec![
 			("First".to_string(), vec![]),
+
 			("DebugREPLResult".to_string(), vec!["DebugREPL".to_string()]),
+
 			("FrameCommand".to_string(), vec![]),
 		]
 	);
@@ -91,17 +105,25 @@ fn ParseGenerateHandlerKeepsCfgGatedEntriesAndSkipsComments() {
 
 #[test]
 fn IndexTauriCommandsResolvesRenameAndCommandAliases() {
+
 	let Directory = TempDirectory("index");
 
 	std::fs::write(
 		Directory.join("Commands.rs"),
+
 		[
 			"#[tauri::command(rename = \"MountainChannelFrame\")]",
+
 			"pub(super) async fn MountainChannelFrameCommand() {}",
+
 			"#[command]",
+
 			"/// Doc comment between attribute and fn.",
+
 			"pub fn TreeCommand() {}",
+
 			"#[tauri::command(rename_all = \"camelCase\")]",
+
 			"pub fn Plain() {}",
 		]
 		.join("\n"),
@@ -114,16 +136,19 @@ fn IndexTauriCommandsResolvesRenameAndCommandAliases() {
 	assert_eq!(
 		Index.get("MountainChannelFrameCommand").expect("renamed command")[0]
 			.Wire,
+
 		"MountainChannelFrame"
 	);
 
 	assert_eq!(
 		Index.get("TreeCommand").expect("bare command")[0].Wire,
+
 		"TreeCommand"
 	);
 
 	assert_eq!(
 		Index.get("Plain").expect("rename_all command")[0].Wire,
+
 		"Plain"
 	);
 
@@ -132,10 +157,14 @@ fn IndexTauriCommandsResolvesRenameAndCommandAliases() {
 
 #[test]
 fn PermissionsRenderIsDeterministicAndRoundTrips() {
+
 	let Commands = vec![
 		Command("Zeta"),
+
 		Command("Alpha"),
+
 		Command("DebugREPLResult"),
+
 		Command("Alpha"),
 	];
 
@@ -153,6 +182,7 @@ fn PermissionsRenderIsDeterministicAndRoundTrips() {
 
 	assert_eq!(
 		Parsed.Allow,
+
 		vec!["Alpha", "DebugREPLResult", "Zeta"]
 			.into_iter()
 			.map(String::from)
@@ -166,18 +196,30 @@ fn PermissionsRenderIsDeterministicAndRoundTrips() {
 
 #[test]
 fn CapabilityPermissionsRejectUnknownAndRedundantGrants() {
+
 	let Reference = [
 		"## Default Permission",
+
 		"",
+
 		"#### This default permission set includes the following:",
+
 		"",
+
 		"- `allow-listen`",
+
 		"- `allow-emit`",
+
 		"",
+
 		"## Permission Table",
+
 		"",
+
 		"`core:event:allow-listen`",
+
 		"`core:event:allow-emit`",
+
 		"`core:event:allow-emit-to`",
 	]
 	.join("\n");
@@ -194,8 +236,11 @@ fn CapabilityPermissionsRejectUnknownAndRedundantGrants() {
 
 	let Permissions = [
 		"core:event:default",
+
 		"core:event:allow-listen",
+
 		"core:event:allow-nope",
+
 		"missing",
 	]
 	.into_iter()
@@ -206,6 +251,7 @@ fn CapabilityPermissionsRejectUnknownAndRedundantGrants() {
 
 	assert_eq!(
 		Result.Redundant,
+
 		vec![super::RedundantGrant {
 			Permission:"core:event:allow-listen".to_string(),
 
@@ -215,14 +261,17 @@ fn CapabilityPermissionsRejectUnknownAndRedundantGrants() {
 
 	assert_eq!(
 		Result.Errors,
+
 		vec![
 			"unknown permission \"core:event:allow-nope\"".to_string(),
+
 			"unknown app permission \"missing\"".to_string(),
 		]
 	);
 
 	assert_eq!(
 		ClassifyPermission("core:event:allow-listen"),
+
 		Some(super::ClassifiedPermission {
 			Namespace:Some("core:event".to_string()),
 
@@ -235,6 +284,7 @@ fn CapabilityPermissionsRejectUnknownAndRedundantGrants() {
 
 #[test]
 fn ScanWebviewSourceDerivesEventLiteralPluginAndDragPermissions() {
+
 	let mut Permissions = BBTreeSet::new();
 
 	let mut Add = |Permission:String, _Reason:String| {
@@ -244,23 +294,33 @@ fn ScanWebviewSourceDerivesEventLiteralPluginAndDragPermissions() {
 	ScanWebviewSource(
 		&[
 			"import { listen } from \"@tauri-apps/api/event\";",
+
 			"const call = \"plugin:event|emit\";",
+
 			"const drag = \"data-tauri-drag-region\";",
+
 			"import { invoke } from \"@tauri-apps/api/core\";",
 		]
 		.join("\n"),
+
 		"Fixture.ts",
+
 		&mut Add,
 	)
 	.expect("scan fixture");
 
 	assert_eq!(
 		Permissions.into_iter().collect::<Vec<_>>(),
+
 		vec![
 			"core:event:allow-emit",
+
 			"core:event:allow-listen",
+
 			"core:event:allow-unlisten",
+
 			"core:window:allow-internal-toggle-maximize",
+
 			"core:window:allow-start-dragging",
 		]
 	);
@@ -270,7 +330,9 @@ fn ScanWebviewSourceDerivesEventLiteralPluginAndDragPermissions() {
 	assert!(
 		ScanWebviewSource(
 			"import \"@tauri-apps/api/window\";",
+
 			"Fixture.ts",
+
 			&mut Ignore,
 		)
 		.expect_err("unclassified module must be refused")
@@ -280,6 +342,7 @@ fn ScanWebviewSourceDerivesEventLiteralPluginAndDragPermissions() {
 
 #[test]
 fn BuildCapabilityMergesRequiredAndAppPermissionsInSortedOrder() {
+
 	let Policy = CapabilityPolicy {
 		Schema:Some("../gen/schemas/desktop-schema.json".to_string()),
 
@@ -302,9 +365,12 @@ fn BuildCapabilityMergesRequiredAndAppPermissionsInSortedOrder() {
 
 	assert_eq!(
 		Capability.Permissions,
+
 		vec![
 			"core:event:allow-listen",
+
 			"core:window:allow-start-dragging",
+
 			"default",
 		]
 	);
@@ -316,6 +382,7 @@ fn BuildCapabilityMergesRequiredAndAppPermissionsInSortedOrder() {
 
 #[test]
 fn RenderTauriSecurityRustEmitsTypedConstsWithEscapedStrings() {
+
 	let Capability = super::Capability {
 		Schema:None,
 
@@ -327,15 +394,19 @@ fn RenderTauriSecurityRustEmitsTypedConstsWithEscapedStrings() {
 
 		Permissions:vec![
 			"core:event:allow-listen".to_string(),
+
 			"default".to_string(),
 		],
 	};
 
 	let Rust = RenderTauriSecurityRust(
 		&Capability,
+
 		&["Alpha".to_string(), "Beta".to_string()],
+
 		&[
 			("default-src".to_string(), "'self' land:".to_string()),
+
 			("script-src".to_string(), "'self' 'unsafe-inline'".to_string()),
 		],
 	);
@@ -353,6 +424,7 @@ fn RenderTauriSecurityRustEmitsTypedConstsWithEscapedStrings() {
 
 #[test]
 fn ValidateCspRejectsUnknownDirectivesAndMalformedSources() {
+
 	let Valid = serde_json::json!({
 		"block-all-mixed-content": "",
 		"connect-src": "'self' ipc: http://ipc.localhost https://tauri.localhost ws://127.0.0.1:* https:",
@@ -390,17 +462,20 @@ fn ValidateCspRejectsUnknownDirectivesAndMalformedSources() {
 
 #[test]
 fn ValidateMIMERowsRequiresUniqueSortedCanonicalRows() {
+
 	let Valid = vec![
 		super::MIMERow {
 			Extension:"css".to_string(),
 
 			MediaType:"text/css; charset=utf-8".to_string(),
 		},
+
 		super::MIMERow {
 			Extension:"js".to_string(),
 
 			MediaType:"application/javascript; charset=utf-8".to_string(),
 		},
+
 		super::MIMERow {
 			Extension:"woff2".to_string(),
 
@@ -420,6 +495,7 @@ fn ValidateMIMERowsRequiresUniqueSortedCanonicalRows() {
 
 			MediaType:"text/css".to_string(),
 		},
+
 		super::MIMERow {
 			Extension:"css".to_string(),
 
@@ -432,6 +508,7 @@ fn ValidateMIMERowsRequiresUniqueSortedCanonicalRows() {
 
 #[test]
 fn ParseMIMERowsReadsTheHostedMIMERowsDeclaration() {
+
 	assert_eq!(
 		ParseMIMERows(
 		"pub const ROWS:&[(&str, &str)] = &[\n\t(\"css\", \"text/css; charset=utf-8\"),\n\t(\"js\", \"application/javascript; charset=utf-8\"),\n];",
@@ -456,6 +533,7 @@ fn ParseMIMERowsReadsTheHostedMIMERowsDeclaration() {
 
 #[test]
 fn CommandsForFeaturesProjectsGatedHandlersByFeature() {
+
 	let Mut = |Wire:&str, Cfg:Vec<&str>| {
 		RegisteredCommand {
 			Fn_Name:Wire.to_string(),
@@ -470,7 +548,9 @@ fn CommandsForFeaturesProjectsGatedHandlersByFeature() {
 
 	let Commands = vec![
 		Mut("Always", vec![]),
+
 		Mut("Gated", vec!["DebugREPL"]),
+
 		Mut("Multi", vec!["A", "B"]),
 	];
 
@@ -483,6 +563,7 @@ fn CommandsForFeaturesProjectsGatedHandlersByFeature() {
 
 	assert_eq!(
 		super::CommandsForFeatures(&Commands, &Debug),
+
 		vec!["Always", "Gated"]
 	);
 
@@ -491,12 +572,14 @@ fn CommandsForFeaturesProjectsGatedHandlersByFeature() {
 
 	assert_eq!(
 		super::CommandsForFeatures(&Commands, &Both),
+
 		vec!["Always", "Multi"]
 	);
 }
 
 #[test]
 fn ManifestRecordsTypedFactsAndArtefactDigests() {
+
 	let Root = RepoRoot();
 
 	let Manifest = super::Manifest(&Root).expect("derive manifest");
@@ -531,6 +614,7 @@ fn ManifestRecordsTypedFactsAndArtefactDigests() {
 
 #[test]
 fn RenderArtifactsOmitsDuplicateProfileJSONAndManifest() {
+
 	let Root = RepoRoot();
 
 	let Rendered = super::RenderArtifacts(&Root).expect("render artifacts");
@@ -564,13 +648,16 @@ fn RenderArtifactsOmitsDuplicateProfileJSONAndManifest() {
 	for Projection in &Rendered.Profiles {
 		assert!(
 			!Projection.CapabilityJSON.is_empty(),
+
 			"profile {} keeps its in-memory capability document",
+
 			Projection.Profile
 		);
 	}
 }
 
 fn ProfileFixturePolicy() -> CapabilityPolicy {
+
 	CapabilityPolicy {
 		Schema:Some("../gen/schemas/desktop-schema.json".to_string()),
 
@@ -585,10 +672,12 @@ fn ProfileFixturePolicy() -> CapabilityPolicy {
 }
 
 fn ProfileFixtureRequired() -> BBTreeMap<String, BBTreeSet<String>> {
+
 	let mut Required = BBTreeMap::new();
 
 	Required.insert(
 		"core:event:allow-listen".to_string(),
+
 		["Fixture.ts: @tauri-apps/api/event"]
 			.into_iter()
 			.map(String::from)
@@ -599,6 +688,7 @@ fn ProfileFixtureRequired() -> BBTreeMap<String, BBTreeSet<String>> {
 }
 
 fn ProfileFixtureCommands() -> Vec<RegisteredCommand> {
+
 	let Mut = |Wire:&str, Cfg:Vec<&str>| {
 		RegisteredCommand {
 			Fn_Name:Wire.to_string(),
@@ -613,42 +703,62 @@ fn ProfileFixtureCommands() -> Vec<RegisteredCommand> {
 
 	vec![
 		Mut("Always", vec![]),
+
 		Mut("DebugOnly", vec!["DebugREPL"]),
+
 		Mut("DNSOnly", vec!["MistDNS"]),
+
 		Mut("Either", vec!["DebugREPL", "MistDNS"]),
 	]
 }
 
 fn ProfileFixtureResolved() -> Vec<(String, String, Vec<String>)> {
+
 	vec![
 		("debug".to_string(), "dev".to_string(), vec!["DebugREPL".to_string()]),
+
 		(
 			"production".to_string(),
+
 			"release".to_string(),
+
 			vec!["RouteWindow".to_string()],
 		),
+
 		(
 			"production-reactor".to_string(),
+
 			"release".to_string(),
+
 			vec!["ReactorBackend".to_string(), "RouteWindow".to_string()],
 		),
+
 		(
 			"research".to_string(),
+
 			"dev".to_string(),
+
 			vec!["DebugREPL".to_string(), "MistDNS".to_string()],
 		),
 	]
 }
 
 fn ProfileFixtureProjections() -> Vec<super::ProfileProjection> {
+
 	super::ProjectProfiles(
 		&ProfileFixtureResolved(),
+
 		&ProfileFixtureCommands(),
+
 		&ProfileFixtureRequired(),
+
 		&ProfileFixturePolicy(),
+
 		&[("default-src".to_string(), "'self'".to_string())],
+
 		Some(&[(
 			"default-src".to_string(),
+
 			"'self' https://tauri.localhost".to_string(),
 		)]),
 	)
@@ -657,6 +767,7 @@ fn ProfileFixtureProjections() -> Vec<super::ProfileProjection> {
 
 #[test]
 fn ProfileProjectionMapsFeaturesToExactCommandsAndCsp() {
+
 	let Projections = ProfileFixtureProjections();
 
 	let Find = |Name:&str| {
@@ -675,11 +786,13 @@ fn ProfileProjectionMapsFeaturesToExactCommandsAndCsp() {
 
 	assert_eq!(
 		Production.PermissionIdentifier,
+
 		"allow-mountain-commands-production"
 	);
 
 	assert_eq!(
 		Production.Permissions,
+
 		vec!["allow-mountain-commands-production", "core:event:allow-listen",]
 	);
 
@@ -693,6 +806,7 @@ fn ProfileProjectionMapsFeaturesToExactCommandsAndCsp() {
 
 	assert_eq!(
 		Find("research").AllowedCommands,
+
 		vec!["Always", "DNSOnly", "DebugOnly", "Either"]
 	);
 
@@ -718,6 +832,7 @@ fn ProfileProjectionMapsFeaturesToExactCommandsAndCsp() {
 
 #[test]
 fn ProfileProjectionIsDeterministicAndDeduplicatesSurfaces() {
+
 	let First = ProfileFixtureProjections();
 
 	let mut Reversed = ProfileFixtureResolved();
@@ -726,12 +841,18 @@ fn ProfileProjectionIsDeterministicAndDeduplicatesSurfaces() {
 
 	let Second = super::ProjectProfiles(
 		&Reversed,
+
 		&ProfileFixtureCommands(),
+
 		&ProfileFixtureRequired(),
+
 		&ProfileFixturePolicy(),
+
 		&[("default-src".to_string(), "'self'".to_string())],
+
 		Some(&[(
 			"default-src".to_string(),
+
 			"'self' https://tauri.localhost".to_string(),
 		)]),
 	)
@@ -750,6 +871,7 @@ fn ProfileProjectionIsDeterministicAndDeduplicatesSurfaces() {
 
 	assert_eq!(
 		super::RenderSecurityProfilesRust(&First),
+
 		super::RenderSecurityProfilesRust(&Again)
 	);
 
@@ -785,12 +907,15 @@ fn ProfileProjectionIsDeterministicAndDeduplicatesSurfaces() {
 			Surface.Permissions.iter().all(|Permission| {
 				!Permission.starts_with(super::PROFILE_PERMISSION_PREFIX)
 			}),
+
 			"shared surface must not carry a profile-scoped permission: {:?}",
+
 			Surface.Permissions
 		);
 
 		assert_eq!(
 			Surface.Permissions,
+
 			vec!["core:event:allow-listen".to_string()]
 		);
 	}
@@ -853,6 +978,7 @@ fn ProfileProjectionIsDeterministicAndDeduplicatesSurfaces() {
 
 #[test]
 fn ProfilePermissionTOMLAndCapabilityAreProfileScoped() {
+
 	let Projections = ProfileFixtureProjections();
 
 	let Production = Projections
@@ -879,6 +1005,7 @@ fn ProfilePermissionTOMLAndCapabilityAreProfileScoped() {
 
 	assert_eq!(
 		Capability["identifier"].as_str(),
+
 		Some("land-profile-production")
 	);
 
@@ -886,13 +1013,16 @@ fn ProfilePermissionTOMLAndCapabilityAreProfileScoped() {
 
 	assert_eq!(
 		Capability["remote"]["urls"],
+
 		serde_json::json!(["http://localhost:*"])
 	);
 
 	assert_eq!(
 		Capability["permissions"],
+
 		serde_json::json!([
 			"allow-mountain-commands-production",
+
 			"core:event:allow-listen",
 		])
 	);
@@ -900,6 +1030,7 @@ fn ProfilePermissionTOMLAndCapabilityAreProfileScoped() {
 
 #[test]
 fn AggregateDefaultArtifactsStillListEveryRegisteredCommand() {
+
 	let Commands = ProfileFixtureCommands();
 
 	let TOML = RenderPermissionsTOML(&Commands);
@@ -922,6 +1053,7 @@ fn AggregateDefaultArtifactsStillListEveryRegisteredCommand() {
 
 #[test]
 fn RenderedCertificateCarriesProfileFactsAndDomainVersion() {
+
 	let Root = RepoRoot();
 
 	let Rendered = super::RenderArtifacts(&Root).expect("render artifacts");
@@ -947,11 +1079,13 @@ fn RenderedCertificateCarriesProfileFactsAndDomainVersion() {
 
 	assert_eq!(
 		Surface["ProfileCount"].as_u64(),
+
 		Some(Rendered.Profiles.len() as u64)
 	);
 
 	assert_eq!(
 		Surface["Profiles"].as_array().map(Vec::len),
+
 		Some(Rendered.Profiles.len())
 	);
 
@@ -969,6 +1103,7 @@ fn RenderedCertificateCarriesProfileFactsAndDomainVersion() {
 
 #[test]
 fn ProfileProjectionCoversResolvedProfilesAndIsSubsetOfAggregate() {
+
 	let Root = RepoRoot();
 
 	let Rendered = super::RenderArtifacts(&Root).expect("render artifacts");
@@ -992,13 +1127,17 @@ fn ProfileProjectionCoversResolvedProfilesAndIsSubsetOfAggregate() {
 				.AllowedCommands
 				.iter()
 				.all(|Wire| Aggregate.contains(Wire)),
+
 			"profile {} grants a command outside the aggregate surface",
+
 			Projection.Profile
 		);
 
 		assert!(
 			Projection.AllowedCommands.len() <= Aggregate.len(),
+
 			"profile {} is not leaner than or equal to the aggregate",
+
 			Projection.Profile
 		);
 
@@ -1014,9 +1153,13 @@ fn ProfileProjectionCoversResolvedProfilesAndIsSubsetOfAggregate() {
 
 			assert_eq!(
 				Projection.AllowedCommands.contains(&Command.Wire),
+
 				Active,
+
 				"profile {} gated command {} disagrees with its feature set",
+
 				Projection.Profile,
+
 				Command.Wire
 			);
 		}

@@ -15,6 +15,7 @@ pub fn Fn(
 
 	Path:&str,
 ) -> Result<Vec<Alias::ProjectAlias>, Vec<String>> {
+
 	let Rows = ::Derive::Table::Row::Fn(Expression, Path, "alias", 2)?;
 
 	let mut Out:Vec<Alias::ProjectAlias> = Vec::new();

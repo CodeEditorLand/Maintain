@@ -12,6 +12,7 @@
 /// One service, as the producer derived it.
 #[derive(Debug, Clone, Deserialize)]
 pub struct ResolveService {
+
 	/// The fact's own key, pinned to the producer's `ID` spelling.
 	#[serde(rename = "ID")]
 	pub ID: String,

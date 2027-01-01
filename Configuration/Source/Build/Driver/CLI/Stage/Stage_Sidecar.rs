@@ -9,6 +9,7 @@ pub(crate) fn Fn(
 
 	Environment:&BBTreeMap<String, String>,
 ) -> ErrorResultType<()> {
+
 	let Triple =
 		::BuildTarget::Detect::Fn().map_err(|Cause| {
 			RuntimeErrorEnum::Refused(format!("cannot detect target triple: {Cause}"))
@@ -16,7 +17,9 @@ pub(crate) fn Fn(
 
 	let Version = ::BuildTarget::Node::Resolve::Fn(
 		Root,
+
 		&Triple,
+
 		Environment.get("NODE_VERSION").map(String::as_str),
 	)
 	.map_err(RuntimeErrorEnum::Refused)?;
@@ -38,6 +41,7 @@ pub(crate) fn Fn(
 	std::fs::create_dir_all(&Directory).map_err(|Cause| {
 		RuntimeErrorEnum::Refused(format!(
 			"cannot create sidecar staging directory {}: {Cause}",
+
 			Directory.display()
 		))
 	})?;
@@ -59,6 +63,7 @@ pub(crate) fn Fn(
 			std::fs::remove_file(&Stale).map_err(|Cause| {
 				RuntimeErrorEnum::Refused(format!(
 					"cannot remove stale bundled sidecar {}: {Cause}",
+
 					Stale.display()
 				))
 			})?;
@@ -68,7 +73,9 @@ pub(crate) fn Fn(
 	std::fs::copy(&Source, &Destination).map_err(|Cause| {
 		RuntimeErrorEnum::Refused(format!(
 			"cannot stage Node sidecar {} to {}: {Cause}",
+
 			Source.display(),
+
 			Destination.display()
 		))
 	})?;
@@ -79,6 +86,7 @@ pub(crate) fn Fn(
 			.map_err(|Cause| {
 				RuntimeErrorEnum::Refused(format!(
 					"cannot read staged sidecar {}: {Cause}",
+
 					Destination.display()
 				))
 			})?
@@ -90,6 +98,7 @@ pub(crate) fn Fn(
 			|Cause| {
 				RuntimeErrorEnum::Refused(format!(
 					"cannot mark staged sidecar executable {}: {Cause}",
+
 					Destination.display()
 				))
 			},
@@ -104,6 +113,7 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Generator::Runtime::Error::{
 	RuntimeErrorEnum,
 	Result::ErrorResultType,
@@ -116,4 +126,5 @@ use crate::{
 		},
 	},
 };
+
 use self::Fn as Stage_Sidecar;

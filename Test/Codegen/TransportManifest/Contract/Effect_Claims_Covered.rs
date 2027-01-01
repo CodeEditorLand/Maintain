@@ -3,6 +3,7 @@
 /// Every EffectClaims row resolves or is classified.
 #[test]
 fn Effect_Claims_Covered() {
+
 	let Model = crate::Support::Model::Fn();
 
 	let Store_Path = crate::Support::Root::Fn()
@@ -29,7 +30,9 @@ fn Effect_Claims_Covered() {
 
 	assert_eq!(
 		Unique.len(),
+
 		Claims.len(),
+
 		"EffectClaims rows are unique"
 	);
 
@@ -52,6 +55,7 @@ fn Effect_Claims_Covered() {
 		if Project::Claim::ClaimMatches::Fn(&Claim.Pattern, &Names) {
 			assert!(
 				!Classified.contains(ID.as_str()),
+
 				"claim {ID} is both matched and classified"
 			);
 
@@ -59,6 +63,7 @@ fn Effect_Claims_Covered() {
 		} else {
 			assert!(
 				Classified.contains(ID.as_str()),
+
 				"claim {ID} is neither matched nor classified"
 			);
 
@@ -68,13 +73,17 @@ fn Effect_Claims_Covered() {
 
 	assert_eq!(
 		Matched + Unmatched,
+
 		Claims.len(),
+
 		"every claim is covered or classified"
 	);
 
 	assert_eq!(
 		Classified.len(),
+
 		Unmatched,
+
 		"every unmatched claim is classified"
 	);
 }

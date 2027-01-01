@@ -8,6 +8,7 @@
 /// One typed service registry row.
 #[derive(Debug, Clone)]
 pub struct RegistryRowRow {
+
 	/// The exact `__CEL_SERVICES__` bag key.
 	pub Key:String,
 
@@ -26,6 +27,7 @@ pub struct RegistryRowRow {
 
 /// Validates one RegistryRowRow row: Key is required.
 pub fn Validate_RegistryRowRow(Body:&RegistryRowRow) -> Result<(), String> {
+
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("CodegenServicesRegistryRowRow: Key is required"));
 	}
@@ -36,15 +38,21 @@ pub fn Validate_RegistryRowRow(Body:&RegistryRowRow) -> Result<(), String> {
 // Canonical CodegenServicesRegistryRowRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RegistryRowRowKind,
+
 	"CodegenServicesRegistryRowRow",
+
 	RegistryRowRow,
+
 	Columns = ["Key", "Identifier", "ServiceID", "Symbol", "Module"],
+
 	Validate = Validate_RegistryRowRow
 );
+
 /// Canonical Container row for one RegistryRowRow.
 pub type RegistryRowRowContainer = Carrier::Row<RegistryRowRowKind>;
 
 impl RegistryRowRow {
+
 	/// Wraps this RegistryRowRow row as one canonical Container row.
 	pub fn As_Container(&self) -> RegistryRowRowContainer {
 		RegistryRowRowContainer::From_Body(format!("CodegenServicesRegistryRowRow:{}", self.Key), self.clone())

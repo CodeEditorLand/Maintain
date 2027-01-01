@@ -23,6 +23,7 @@ pub fn Fn(
 
 	Depth:u32,
 ) {
+
 	for Each in &Interface.body.body {
 		match Each {
 			TSSignature::TSMethodSignature(It) => {
@@ -104,10 +105,15 @@ pub fn Fn(
 
 				super::InterfaceMembers::Fn(
 					Sheet,
+
 					It,
+
 					Declared,
+
 					Members,
+
 					Unresolved,
+
 					Depth + 1,
 				);
 
@@ -119,6 +125,7 @@ pub fn Fn(
 			None => {
 				Unresolved.push(format!(
 					"heritage {} not declared in this file",
+
 					Base
 				));
 			},

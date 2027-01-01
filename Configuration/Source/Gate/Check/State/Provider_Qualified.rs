@@ -12,9 +12,11 @@
 
 /// Check a qualified provider and require the provider list to be qualified.
 pub fn Fn() -> Result<(), String> {
+
 	let Qualification =
 		Composite::Material::Provider::Qualification::ProviderQualification::New(
 			"Notation/Seal",
+
 			"gate:receipt",
 		);
 
@@ -22,8 +24,11 @@ pub fn Fn() -> Result<(), String> {
 
 	let Provider = Composite::Material::Provider::Provider::ProviderProvider::New(
 		"GateProvider",
+
 		"Notation/Seal",
+
 		"Maintain::Gate",
+
 		Qualification,
 	);
 

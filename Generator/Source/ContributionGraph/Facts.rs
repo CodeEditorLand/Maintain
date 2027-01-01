@@ -20,6 +20,7 @@ use std::path::Path;
 /// fingerprinting. The rows are read from `Target/Knowledge.redb`; the store
 /// is the only home of these tables.
 pub fn Store_Rows(Root:&Path) -> Result<Vec<(&'static str, Vec<u8>)>, String> {
+
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Commands = Store::Contract::Command::Read(&Store)
@@ -38,12 +39,16 @@ pub fn Store_Rows(Root:&Path) -> Result<Vec<(&'static str, Vec<u8>)>, String> {
 
 	for (Name, Bytes) in [
 		("commands", serde_json::to_vec(&Commands)),
+
 		("menus", serde_json::to_vec(&Menus)),
+
 		("keybindings", serde_json::to_vec(&Keybindings)),
+
 		("extensionpoints", serde_json::to_vec(&ExtensionPoints)),
 	] {
 		Out.push((
 			Name,
+
 			Bytes.map_err(|Why| {
 				format!("contribution {Name} fingerprint: {Why}")
 			})?,
@@ -52,6 +57,7 @@ pub fn Store_Rows(Root:&Path) -> Result<Vec<(&'static str, Vec<u8>)>, String> {
 
 	Out.push((
 		"contributions",
+
 		serde_json::to_vec(
 			&Store::Upstream::Contribution::Value(&Store)
 				.map_err(|Why| format!("contribution fact: {Why}"))?,

@@ -32,6 +32,7 @@ pub fn Fn(
 
 	Knowledge:&Knowledge,
 ) -> (Vec<InvariantRow>, Vec<GapRow>) {
+
 	let mut Invariants:Vec<InvariantRow> = Vec::new();
 
 	let mut Gaps:Vec<GapRow> = Vec::new();
@@ -57,7 +58,9 @@ pub fn Fn(
 	if Core.Profiles.len() != Core.Counts.Profiles {
 		Problems.push(format!(
 			"{} profile snapshots for {} counted profiles",
+
 			Core.Profiles.len(),
+
 			Core.Counts.Profiles
 		));
 	}
@@ -68,7 +71,9 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"profiles-resolved",
+
 		Problems,
+
 		format!("{} profiles resolved", Core.Profiles.len()),
 	));
 
@@ -82,6 +87,7 @@ pub fn Fn(
 			if Feature == "RestReactorBuild" {
 				if !(Profile.Reactor
 					&& matches!(Profile.Shell.as_str(), "Browser" | "Node"))
+
 				{
 					Problems.push(format!(
 						"{}: `RestReactorBuild` is selected by a non-Rest \
@@ -97,7 +103,9 @@ pub fn Fn(
 			if !Manifest.Features.contains_key(Feature) {
 				Problems.push(format!(
 					"{}: feature `{Feature}` is not declared in {}",
+
 					Profile.Profile,
+
 					::FeatureMatrix::Contract::MountainManifest
 				));
 			}
@@ -121,6 +129,7 @@ pub fn Fn(
 		if Feature.Name.starts_with("Route") && Feature.CfgRefs == 0 {
 			Problems.push(format!(
 				"{}: Route feature gates no `cfg(feature)` site",
+
 				Feature.Name
 			));
 		}
@@ -128,7 +137,9 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"route-features-gate-code",
+
 		Problems,
+
 		"every Route* feature gates at least one cfg(feature) site".to_string(),
 	));
 
@@ -140,6 +151,7 @@ pub fn Fn(
 			|| matches!(
 				::FeatureCore::Registry::Find_Feature(Name)
 					.map(|Row| Row.Policy),
+
 				Some(
 					::FeatureCore::Model::Policy::ReactorUmbrella
 						| ::FeatureCore::Model::Policy::BuildOnly
@@ -154,6 +166,7 @@ pub fn Fn(
 		if Feature.CfgRefs == 0 && !Is_Composition_Gate(&Feature.Name) {
 			Problems.push(format!(
 				"{}: declared but gates no `cfg(feature)` site",
+
 				Feature.Name
 			));
 		}
@@ -176,9 +189,11 @@ pub fn Fn(
 		if Feature.SelectedCount > 0
 			&& Feature.CfgRefs == 0
 			&& !Is_Composition_Gate(&Feature.Name)
+
 		{
 			Problems.push(format!(
 				"{}: selected by {} profile(s) but gates no code",
+
 				Feature.Name, Feature.SelectedCount
 			));
 		}
@@ -216,11 +231,14 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"profile-descriptor-invariants",
+
 		crate::Build::Resolution::Profile_Descriptor::Invariants::Check_All(
 			Descriptors,
 		),
+
 		format!(
 			"{} generated descriptors pass the intrinsic invariants",
+
 			Descriptors.len()
 		),
 	));
@@ -236,12 +254,17 @@ pub fn Fn(
 						.Values
 						.iter()
 						.any(|Each| *Each == Value.as_str())
+
 					{
 						Problems.push(format!(
 							"{}: {}={} not in [{}]",
+
 							Profile.Profile,
+
 							Name,
+
 							Value,
+
 							Capability.Values.join(",")
 						));
 					}
@@ -250,6 +273,7 @@ pub fn Fn(
 				None => {
 					Problems.push(format!(
 						"{}: capability `{Name}` is not in the registry",
+
 						Profile.Profile
 					))
 				},
@@ -259,7 +283,9 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"capabilities-valid",
+
 		Problems,
+
 		"every profile capability value is one of its allowed values"
 			.to_string(),
 	));
@@ -271,6 +297,7 @@ pub fn Fn(
 		if !Capability.Values.iter().any(|Each| *Each == Capability.Default) {
 			Problems.push(format!(
 				"{}: default `{}` not in allowed values",
+
 				Capability.Name, Capability.Default
 			));
 		}
@@ -278,7 +305,9 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"capabilities-default-allowed",
+
 		Problems,
+
 		"every capability default is one of its allowed values".to_string(),
 	));
 
@@ -289,7 +318,9 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"route-conditioned-cells",
+
 		Cell_Problems,
+
 		"every profile capability, feature and command path is one typed Stock/NativeGlue/Disabled cell compared against the route dimensions"
 			.to_string(),
 	));
@@ -313,6 +344,7 @@ pub fn Fn(
 			Some(Capability) => {
 				if ::FeatureCore::Registry::Find_Capability(Capability)
 					.is_none()
+
 				{
 					Problems.push(format!(
 						"derived row key `{Key}` names no capability"
@@ -345,6 +377,7 @@ pub fn Fn(
 			if !Profile.CargoFeatures.iter().any(|Each| Each == Feature) {
 				Problems.push(format!(
 					"{}: derived feature `{Feature}` missing from CargoFeatures",
+
 					Profile.Profile
 				));
 			}
@@ -373,10 +406,14 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"facts-present",
+
 		Problems,
+
 		format!(
 			"{} required fact tables are non-empty (optional: {})",
+
 			::FeatureMatrix::Contract::FactTables.len(),
+
 			::FeatureMatrix::Contract::OptionalFactTables.join(", ")
 		),
 	));
@@ -386,7 +423,9 @@ pub fn Fn(
 
 	for (Table, By_Side) in [
 		("services", &Knowledge.ServicesBySide),
+
 		("channels", &Knowledge.ChannelsBySide),
+
 		("commands", &Knowledge.CommandsBySide),
 	] {
 		let Sum:usize = By_Side.values().sum();
@@ -394,6 +433,7 @@ pub fn Fn(
 		if Sum != Knowledge.Count(Table) {
 			Problems.push(format!(
 				"{Table}: Side sum {Sum} != count {}",
+
 				Knowledge.Count(Table)
 			));
 		}
@@ -401,7 +441,9 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"knowledge-sides-consistent",
+
 		Problems,
+
 		"every sided fact table's Side distribution sums to its row count"
 			.to_string(),
 	));
@@ -427,6 +469,7 @@ pub fn Fn(
 				 `--features`/CargoFeatures opt-in names them; no generated \
 				 profile selects them: {}",
 				Opt_In.len(),
+
 				Opt_In.join(", ")
 			),
 		});
@@ -464,6 +507,7 @@ pub fn Fn(
 			ID:"build-only-features".to_string(),
 			Detail:format!(
 				"build-script-only gates (no runtime dependency): {}",
+
 				Build_Only.join(", ")
 			),
 		});
@@ -489,6 +533,7 @@ pub fn Fn(
 			Eliminated
 		}
 		.is_empty()
+
 		{
 			Gaps.push(GapRow {
 				ID:format!("overlay-only-tier-feature:{Feature}"),

@@ -11,6 +11,7 @@
 
 /// The one selection pass over a parsed TypeScript module.
 pub struct ListenTypeScriptExtractor<'a> {
+
 	/// The event table that resolves a `SkyEvent.<Variant>` reference.
 	pub Events:&'a [Event::ProjectEventRow],
 

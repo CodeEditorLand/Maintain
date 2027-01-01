@@ -30,9 +30,11 @@ pub fn Fn(
 
 	Depth:usize,
 ) -> Result<(), String> {
+
 	if Depth > 24 {
 		return Err(format!(
 			"dto: {}: module nesting exceeds 24 levels",
+
 			File.display()
 		));
 	}
@@ -91,12 +93,14 @@ pub fn Fn(
 							Field_Serde.Rename.clone().unwrap_or_else(|| {
 								Wire_Field(
 									&Rust_Name,
+
 									Serde.Rename_All.as_deref(),
 								)
 							});
 
 						let (Type, Optional, Nullable) = Unwrap_Option(
 							Raw_Type_Of(&Field.ty),
+
 							Field_Serde.Skip_Serializing_If.as_deref(),
 						);
 
@@ -153,6 +157,7 @@ pub fn Fn(
 						Variant_Serde.Rename.clone().unwrap_or_else(|| {
 							Wire_Variant(
 								&Rust_Name,
+
 								Serde.Rename_All.as_deref(),
 							)
 						});
@@ -243,6 +248,7 @@ pub fn Fn(
 											.unwrap_or_else(|| {
 												Wire_Field(
 													&Rust_Name,
+
 													Serde.Rename_All.as_deref(),
 												)
 											});
@@ -250,6 +256,7 @@ pub fn Fn(
 										let (Type, Optional, Nullable) =
 											Unwrap_Option(
 												Raw_Type_Of(&Field.ty),
+
 												Field_Serde
 													.Skip_Serializing_If
 													.as_deref(),
@@ -313,6 +320,7 @@ pub fn Fn(
 										.unwrap_or_else(|| {
 											Wire_Variant(
 												&Rust_Name,
+
 												Serde.Rename_All.as_deref(),
 											)
 										});
@@ -356,6 +364,7 @@ pub fn Fn(
 									.last()
 									.map(|Each| Each.ident.to_string())
 									.unwrap_or_default()
+
 									!= "DefineTargets"
 								{
 									continue;
@@ -392,8 +401,11 @@ pub fn Fn(
 
 								Flatten_Use_Tree(
 									&Use.tree,
+
 									&[],
+
 									&Next,
+
 									Imports,
 								);
 							},
@@ -443,7 +455,9 @@ pub fn Fn(
 							if Candidate_File
 								.file_name()
 								.and_then(|Each| Each.to_str())
+
 								== Some("mod.rs")
+
 							{
 								Parent.to_path_buf()
 							} else {
@@ -458,11 +472,17 @@ pub fn Fn(
 						if Candidate_File.is_file() {
 							Fn(
 								Family,
+
 								&Candidate_File,
+
 								&Next_Dir,
+
 								&Next,
+
 								Items,
+
 								Imports,
+
 								Depth + 1,
 							)?;
 						}
@@ -476,21 +496,33 @@ pub fn Fn(
 						if Candidate_File.is_file() {
 							Fn(
 								Family,
+
 								&Candidate_File,
+
 								&Next_Dir,
+
 								&Next,
+
 								Items,
+
 								Imports,
+
 								Depth + 1,
 							)?;
 						} else if Candidate_Mod.is_file() {
 							Fn(
 								Family,
+
 								&Candidate_Mod,
+
 								&Next_Dir,
+
 								&Next,
+
 								Items,
+
 								Imports,
+
 								Depth + 1,
 							)?;
 						}

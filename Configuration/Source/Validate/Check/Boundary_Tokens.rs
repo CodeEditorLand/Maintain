@@ -42,12 +42,17 @@
 const Legacy_Files:&[(&str, usize, &str)] = &[
 	(
 		"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
+
 		1,
+
 		"OSC 633 `EnvJSON` terminal shell-integration payload decoded from an escape sequence, not a DTO or protocol envelope; it is terminal-owner data with its own escaping and the shell environment may carry arbitrary keys/values, so DecodeBoundaryJSON would change its semantics; the file is also concurrently owned by the readiness-policy lane, so the patch stays with the terminal owner",
 	),
+
 	(
 		"Element/Sky/Source/Function/Sky/Bridge/InstallWebView.ts",
+
 		4,
+
 		"remaining webview message payloads use structured-clone semantics: two `JSON.stringify` round-trip clones that replace ArrayBuffer/typed-array views with placeholder references (JSON text is already guaranteed valid and may exceed the default byte cap), and two `JSON.parse(..., ArrayBufferReviver)` message decodes that revive ArrayBuffers (DecodeBoundaryJSON has no reviver and rejects ArrayBuffers/undefined optional fields); the `Webview.state` decode now goes through DecodeBoundaryJSON",
 	),
 ];
@@ -55,17 +60,29 @@ const Legacy_Files:&[(&str, usize, &str)] = &[
 /// TypeScript protocol-handler roots scanned for raw `JSON.parse(`.
 const TS_Roots:&[&str] = &[
 	"Element/Cocoon/Source/Protocol/Reverse",
+
 	"Element/Cocoon/Source/Protocol/Server",
+
 	"Element/Cocoon/Source/Protocol/Relay",
+
 	"Element/Cocoon/Source/Protocol/Drive",
+
 	"Element/Cocoon/Source/Debug/Server",
+
 	"Element/Cocoon/Source/Configuration",
+
 	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Worker/Entry",
+
 	"Element/Wind/Source/Service/gRPCChannelClient",
+
 	"Element/Wind/Source/Transport/Codec",
+
 	"Element/Wind/Source/Service/MistWebSocketTransport",
+
 	"Element/Sky/Source/Function/Sky/Bridge",
+
 	"Element/Sky/Source/Function/RestBundle",
+
 	"Element/Rest/Configuration/Source/Rewrite/Polyfill",
 ];
 
@@ -75,36 +92,52 @@ const TS_Tokens:&[&str] = &["JSON.parse("];
 /// Rust protocol-handler roots scanned for raw `serde_json::from_*`.
 const Rust_Roots:&[&str] = &[
 	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol",
+
 	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler",
+
 	"Element/Mountain/Configuration/Source/IPC/ChannelServer",
+
 	"Element/Mountain/Configuration/Source/IPC/TauriIPCServer",
+
 	"Element/Mountain/Configuration/Source/Vine/Server",
 ];
 
 /// Rust raw parse tokens banned in protocol handlers.
 const Rust_Tokens:&[&str] = &[
 	"serde_json::from_str",
+
 	"serde_json::from_slice",
+
 	"serde_json::from_value",
 ];
 
 /// Directory names never descended into while scanning handler roots.
 const Ignore_Directories:&[&str] = &[
 	"node_modules",
+
 	"Target",
+
 	"target",
+
 	"Generated",
+
 	"generated",
+
 	"Documentation",
+
 	"Test",
+
 	"tests",
+
 	"dist",
+
 	".git",
 ];
 
 /// Report new raw JSON parse tokens in protocol handlers and ratchet legacy
 /// ones.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("boundary-tokens");
@@ -117,21 +150,33 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Collect(
 		&Root,
+
 		TS_Roots,
+
 		&[".ts"],
+
 		TS_Tokens,
+
 		&mut New_Hits,
+
 		&mut Legacy_Counts,
+
 		&mut Scanned,
 	);
 
 	Collect(
 		&Root,
+
 		Rust_Roots,
+
 		&[".rs"],
+
 		Rust_Tokens,
+
 		&mut New_Hits,
+
 		&mut Legacy_Counts,
+
 		&mut Scanned,
 	);
 
@@ -201,6 +246,7 @@ fn Collect(
 
 	Scanned:&mut usize,
 ) {
+
 	let Walk_Options = Walk_Options {
 		Extensions:Some(Extensions),
 
@@ -257,6 +303,7 @@ fn Collect(
 		if let Some(Index) = Legacy_Files
 			.iter()
 			.position(|(Path, ..)| *Path == Relative.as_str())
+
 		{
 			Legacy_Counts[Index] += Hits.len();
 

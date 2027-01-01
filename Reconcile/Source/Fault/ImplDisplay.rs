@@ -10,6 +10,7 @@
 //! - Formats only; carries no context beyond the stored reason.
 
 impl fmt::Display for ReconcileFaultEnum {
+
 	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			ReconcileFaultEnum::Plan(Why) => write!(Form, "plan unusable: {Why}"),

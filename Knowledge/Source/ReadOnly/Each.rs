@@ -10,6 +10,7 @@
 //! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 
 impl KnowledgeReadOnly {
+
 	/// Read every record in one table, as key and bytes.
 	///
 	/// A reconciliation needs the whole table: the keys are content digests, so
@@ -50,6 +51,7 @@ impl KnowledgeReadOnly {
 }
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
 
 use super::KnowledgeReadOnly;

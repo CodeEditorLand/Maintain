@@ -28,6 +28,7 @@ pub mod Read;
 
 /// The exact command to regenerate facts with the existing Rest generator.
 pub fn Regen_Instruction() -> String {
+
 	String::from(
 		"cargo build -p Rest --bin Rest; then run `Maintain Facts` (or \
 		 `Rest.exe Fact` with working directory Element/Rest)",

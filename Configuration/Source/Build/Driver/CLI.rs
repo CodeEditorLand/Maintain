@@ -80,6 +80,7 @@
 /// write, settle, receipt, junction or child build fails; `Enum::Command` when
 /// the current directory or child process cannot be resolved.
 pub fn Fn(Argument:&BuildArgumentRow, Subcommand:Option<Verb>) -> ErrorResultType<()> {
+
 	let ConfigPath = Argument
 		.Config
 		.clone()
@@ -117,6 +118,7 @@ pub fn Fn(Argument:&BuildArgumentRow, Subcommand:Option<Verb>) -> ErrorResultTyp
 		Err(Cause) => {
 			return Err(RuntimeErrorEnum::Refused(format!(
 				"Failed to load configuration: {}",
+
 				Cause
 			)));
 		},
@@ -158,6 +160,7 @@ pub fn Fn(Argument:&BuildArgumentRow, Subcommand:Option<Verb>) -> ErrorResultTyp
 	Err(RuntimeErrorEnum::Refused(
 		concat!(
 			"No command specified. Use --Profile <name> to build or ",
+
 			"--help for usage."
 		)
 		.to_string(),
@@ -179,6 +182,7 @@ pub mod Producer;
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Generator::Runtime::Error::{
 	RuntimeErrorEnum,
 	Result::ErrorResultType,

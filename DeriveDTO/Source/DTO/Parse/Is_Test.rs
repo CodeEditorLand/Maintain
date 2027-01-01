@@ -11,8 +11,10 @@
 
 /// Whether an item carries `#[cfg(test)]`.
 pub fn Fn(Attrs:&[Attribute]) -> bool {
+
 	Attrs.iter().any(|Attr| {
 		Attr.path().is_ident("cfg")
+
 			&& Attr.to_token_stream().to_string().contains("test")
 	})
 }

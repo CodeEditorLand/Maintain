@@ -19,6 +19,7 @@ pub fn Fn(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
+
 	let mut Part:Vec<Expression> = Vec::new();
 
 	for (Index, Each) in Template.quasis.iter().enumerate() {
@@ -46,7 +47,9 @@ pub fn Fn(
 
 	let mut Out = M!(Take_Some_Or(
 		Into.next(),
+
 		First,
+
 		crate::Editor::Project::Expression::Expression::ExpressionExpression::Text {
 			Value:String::new()
 		}

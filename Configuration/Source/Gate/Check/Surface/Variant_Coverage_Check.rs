@@ -42,45 +42,80 @@ const Schema:&str = "land.variant-coverage-check/1";
 
 const Inputs:&[&str] = &[
 	"Element/Maintain/Configuration/Source/Gate/Check/Surface/Variant_Coverage_Check.rs",
+
 	"Element/Maintain/Configuration/Source/FeatureCore",
+
 	"Element/Maintain/Configuration/Source/FeatureCore.rs",
+
 	"Element/Maintain/FeatureCore/Source",
+
 	"Element/Maintain/FeatureCore/Cargo.toml",
+
 	"Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor",
+
 	"Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor.rs",
+
 	"Element/Maintain/Configuration/Source/Build/Resolution/Route",
+
 	"Element/Maintain/Configuration/Source/Build/Resolution/Route.rs",
+
 	"Element/Maintain/Configuration/Source/Template",
+
 	"Element/Maintain/Configuration/Source/Template.rs",
+
 	"Element/Maintain/Configuration/Source/Configuration",
+
 	"Element/Maintain/Configuration/Source/Configuration.rs",
+
 	"Element/Maintain/ConfigurationCore/Source",
+
 	"Element/Maintain/ConfigurationCore/Cargo.toml",
+
 	"Element/Maintain/DeriveTransport/Source",
+
 	"Element/Maintain/DeriveTransport/Cargo.toml",
+
 	"Element/Common/Configuration/Source/Surface",
+
 	"Element/Common/Configuration/Source/Surface.rs",
+
 	"Element/Common/Configuration/Source/Library.rs",
+
 	"Element/Common/Configuration/Source/Provider",
+
 	"Element/Common/Configuration/Source/ObjectOwnership",
+
 	"Element/Common/Configuration/Source/Generated",
+
 	"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
+
 	"Target/Knowledge.redb#DerivedMainThreadProtocol",
+
 	"Target/Knowledge.redb#DerivedSurface",
+
 	"Target/Knowledge.redb#DerivedFeatureGraph",
+
 	"Target/Knowledge.redb#Upstream.VSCodeProtocol",
+
 	"Target/Knowledge.redb#Upstream.VSCodeDTSSurface",
+
 	"Target/Knowledge.redb#Upstream.VSCodeSchema",
+
 	".config/land/profiles.toml",
+
 	".config/land/generated",
+
 	".vscode/land-config.json",
+
 	"Cargo.toml",
+
 	"Element/*/Cargo.toml",
 ];
 
 fn Generator() -> String { format!("Maintain.Gate.VariantCoverageCheck@{Schema}") }
 
 fn Configuration() -> [(&'static str, &'static str); 2] {
+
 	[("check", Check), ("schema", Schema)]
 }
 
@@ -89,6 +124,7 @@ pub fn Declared_Inputs() -> &'static [&'static str] { Inputs }
 
 /// Complete semantic input digest of the variant-coverage check.
 pub fn Input_Digest(LandRoot:&Path) -> String {
+
 	crate::Gate::Complete_Inputs::Digest(LandRoot, Inputs)
 }
 
@@ -96,6 +132,7 @@ pub fn Input_Digest(LandRoot:&Path) -> String {
 pub fn Cache_Probe(
 	LandRoot:&Path,
 ) -> Result<Hosted::Stage::Cache::Probe, String> {
+
 	let Digest = Input_Digest(LandRoot);
 
 	let Config = Configuration();
@@ -119,6 +156,7 @@ pub fn Cache_Probe(
 
 /// Record a passing variant-coverage outcome for tests and reports.
 pub fn Cache_Record(LandRoot:&Path) -> bool {
+
 	let Digest = Input_Digest(LandRoot);
 
 	let Config = Configuration();
@@ -142,6 +180,7 @@ pub fn Cache_Record(LandRoot:&Path) -> bool {
 
 /// Evict a recorded variant-coverage outcome.
 pub fn Cache_Invalidate(LandRoot:&Path) -> bool {
+
 	let Digest = Input_Digest(LandRoot);
 
 	let Config = Configuration();
@@ -169,6 +208,7 @@ pub fn Cache_Invalidate(LandRoot:&Path) -> bool {
 ///
 /// Returns one joined message listing every finding across all profiles.
 pub fn Fn() -> Result<(), String> {
+
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -242,6 +282,7 @@ pub fn Fn() -> Result<(), String> {
 /// Recompute the profile/capability/variant invariants from the matrix fields
 /// and return every named finding for a violated invariant.
 pub fn Validate_Matrix(Matrix:&crate::FeatureCore::ProfileSurfaces::Matrix) -> Result<(), String> {
+
 	let Capabilities = ::FeatureCore::Registry::Capabilities();
 
 	let mut Findings:Vec<String> = Vec::new();
@@ -263,6 +304,7 @@ pub fn Validate_Matrix(Matrix:&crate::FeatureCore::ProfileSurfaces::Matrix) -> R
 			if !Valid || !Resolution.Valid {
 				Findings.push(format!(
 					"capability-values-valid: profile {} capability {} resolved invalid value {}",
+
 					Profile.Profile, Resolution.Name, Resolution.Value
 				));
 			}
@@ -275,9 +317,11 @@ pub fn Validate_Matrix(Matrix:&crate::FeatureCore::ProfileSurfaces::Matrix) -> R
 
 			if Resolution.Value == "Disabled"
 				&& (!Allows_Disabled || !Resolution.ExplicitDisabled)
+
 			{
 				Findings.push(format!(
 					"no-implicit-disabled: profile {} capability {} resolves Disabled but its declared values do not allow Disabled",
+
 					Profile.Profile, Resolution.Name
 				));
 			}
@@ -288,6 +332,7 @@ pub fn Validate_Matrix(Matrix:&crate::FeatureCore::ProfileSurfaces::Matrix) -> R
 			{
 				Findings.push(format!(
 					"no-functionality-loss: profile {} capability {} loses its owner (resolved value {})",
+
 					Profile.Profile, Resolution.Name, Resolution.Value
 				));
 			}
@@ -300,11 +345,17 @@ pub fn Validate_Matrix(Matrix:&crate::FeatureCore::ProfileSurfaces::Matrix) -> R
 		{
 			Findings.push(format!(
 				"no-functionality-loss: profile {} lost={} missing_or_stub={} owner_resolved={} profile_independent={} surface_total={}",
+
 				Profile.Profile,
+
 				Profile.LostSurfaces,
+
 				Profile.MissingOrStub,
+
 				Profile.OwnerResolved,
+
 				Profile.ProfileIndependent,
+
 				Profile.SurfaceTotal
 			));
 		}
@@ -313,15 +364,23 @@ pub fn Validate_Matrix(Matrix:&crate::FeatureCore::ProfileSurfaces::Matrix) -> R
 	let Covered:usize = Matrix.Variants.iter().map(|Each| Each.Profiles).sum();
 
 	if Matrix.Variants.is_empty()
+
 		|| Matrix.Variants.iter().any(|Each| !Each.Ok || Each.Profiles == 0)
+
 		|| Covered != Matrix.Profiles.len()
+
 		|| Matrix.Profiles.iter().any(|Each| Each.EnabledFeatures == 0)
+
 	{
 		Findings.push(format!(
 			"variant-coverage: variant_groups={} covered_profiles={} profiles={} featureless={}",
+
 			Matrix.Variants.len(),
+
 			Covered,
+
 			Matrix.Profiles.len(),
+
 			Matrix.Profiles.iter().filter(|Each| Each.EnabledFeatures == 0).count()
 		));
 	}
@@ -334,11 +393,13 @@ pub fn Validate_Matrix(Matrix:&crate::FeatureCore::ProfileSurfaces::Matrix) -> R
 }
 
 fn Check_Coverage(LandRoot:&Path) -> Result<(), String> {
+
 	let Matrix = crate::FeatureCore::ProfileSurfaces::Matrix(LandRoot)?;
 
 	crate::FeatureCore::ProfileSurfaces::Validate(&Matrix).map_err(|Why| {
 		format!(
 			"variant coverage: {Why} ({})",
+
 			crate::FeatureCore::ProfileSurfaces::Summary(&Matrix)
 		)
 	})?;
@@ -346,6 +407,7 @@ fn Check_Coverage(LandRoot:&Path) -> Result<(), String> {
 	Validate_Matrix(&Matrix).map_err(|Why| {
 		format!(
 			"variant coverage: {Why} ({})",
+
 			crate::FeatureCore::ProfileSurfaces::Summary(&Matrix)
 		)
 	})?;
@@ -359,7 +421,9 @@ fn Check_Coverage(LandRoot:&Path) -> Result<(), String> {
 	if !Route_Problems.is_empty() {
 		return Err(format!(
 			"variant coverage: route-conditioned cells: {} ({})",
+
 			Route_Problems.join("; "),
+
 			crate::FeatureCore::ProfileSurfaces::Summary(&Matrix)
 		));
 	}

@@ -6,8 +6,10 @@
 /// (`Common::Domain::RouteShell::Fallback_Route`) when the store table is
 /// absent/unreadable; `R3` for an unknown shell.
 pub fn Fn(Shell:&str) -> &'static str {
+
 	if let Some((_, Route)) =
 		Shell_Routes().iter().find(|(Variant, _)| Variant == Shell)
+
 	{
 		return *Route;
 	}

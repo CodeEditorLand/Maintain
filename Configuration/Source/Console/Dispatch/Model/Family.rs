@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Name = M!(Let_Some(Words.get(1), Name, {
 		println!("usage: family <Name>");
 
@@ -26,6 +27,7 @@ pub(crate) fn Fn(
 	match Store::Foundation::Family::All::Fn()
 		.iter()
 		.find(|Each| Each.Name() == *Name)
+
 	{
 		Some(One) => {
 			let Mode = One.Key_Mode().As_Str();
@@ -34,9 +36,13 @@ pub(crate) fn Fn(
 				"family {} schema={} title={} check={} keys={Mode} \
 				 rows={}",
 				One.Name(),
+
 				One.Schema(),
+
 				One.Title(),
+
 				One.Check(),
+
 				(One.Hooks.Count)(&Path).unwrap_or(0)
 			);
 

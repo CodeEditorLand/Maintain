@@ -17,6 +17,7 @@ pub fn Fn(
 
 	Name:&str,
 ) -> Result<BBTreeSet<String>, Vec<String>> {
+
 	let Some(Init) = &Declarator.init else {
 		return Err(vec![format!("{Path}: `{Name}` is not an array literal")]);
 	};
@@ -41,6 +42,7 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Relay::Record::Unwrap::Fn as Unwrap;

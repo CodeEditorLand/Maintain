@@ -4,6 +4,7 @@
 /// digest and fingerprint but not the revision.
 #[test]
 fn TheProfileMovesTheConfiguration() {
+
 	let Release = crate::Support::Captured::Fn();
 
 	let Debug = Capture::Fn(&crate::Support::InventoryOf::Fn(), |Name| {

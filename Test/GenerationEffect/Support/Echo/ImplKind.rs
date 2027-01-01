@@ -1,6 +1,7 @@
 //! # Test::GenerationEffect::Support::Echo::ImplKind: A minimal artifact kind that echoes its model into a comment.
 
 impl Artifact::Kind::ArtifactKindTrait for super::SupportEchoRow {
+
 	type Input = String;
 
 	type Plan = String;

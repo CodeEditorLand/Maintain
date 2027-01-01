@@ -39,9 +39,12 @@ pub mod Short;
 /// be resolved, the revwalk fails, or a commit cannot be read.
 pub fn Fn(
 	LandRoot: &Path,
+
 	From: Option<&str>,
+
 	To: &str,
 ) -> ErrorResultType<Vec<String>> {
+
 	let Handle = git2::Repository::open(LandRoot).map_err(|Cause| {
 		RuntimeErrorEnum::Git(format!("open {}: {}", LandRoot.display(), Cause))
 	})?;
@@ -51,7 +54,9 @@ pub fn Fn(
 	let mut Walk = Handle.revwalk().map_err(|Cause| {
 		RuntimeErrorEnum::Git(format!(
 			"revwalk {}: {}",
+
 			LandRoot.display(),
+
 			Cause
 		))
 	})?;
@@ -77,8 +82,11 @@ pub fn Fn(
 	for Each in Walk {
 		let Oid = M!(Take_Ok(
 			Each,
+
 			Oid,
+
 			Cause,
+
 			return Err(RuntimeErrorEnum::Git(format!("walk: {}", Cause)))
 		));
 
@@ -94,7 +102,9 @@ pub fn Fn(
 
 		Found.push(format!(
 			"{} {}",
+
 			Short::Fn(&Oid),
+
 			Commit.summary().ok().flatten().unwrap_or("(no summary)")
 		));
 	}

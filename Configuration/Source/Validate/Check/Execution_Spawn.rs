@@ -65,53 +65,91 @@ const Extensions:&[&str] = &[".rs"];
 /// Owner home and this validator are allowed to name the raw primitives.
 const Owner_Prefixes:&[&str] = &[
 	"Substrate/Hosted/Source/",
+
 	"Element/Maintain/Configuration/Source/Validate/Check/Execution_Spawn.rs",
 ];
 
 /// Directory names never descended into while scanning.
 const Ignore_Directories:&[&str] = &[
 	"Target",
+
 	"target",
+
 	"node_modules",
+
 	"Generated",
+
 	"generated",
+
 	"Documentation",
+
 	"Test",
+
 	"Tests",
+
 	"tests",
+
 	"test",
+
 	"fixtures",
+
 	"fixture",
+
 	"testdata",
+
 	"vendor",
+
 	"vendored",
+
 	"third_party",
+
 	"dist",
+
 	"coverage",
+
 	".git",
+
 	".turbo",
+
 	"Dependency",
 ];
 
 /// Banned qualified call paths, matched exactly after joining segments.
 const Path_Patterns:&[&str] = &[
 	"tokio::spawn",
+
 	"tokio::task::spawn",
+
 	"tokio::task::spawn_blocking",
+
 	"tokio::runtime::Builder::new_multi_thread",
+
 	"tokio::runtime::Builder::new_current_thread",
+
 	"tokio::runtime::Runtime::new",
+
 	"tokio::runtime::Handle::try_current",
+
 	"tauri::async_runtime::spawn",
+
 	"tauri::async_runtime::spawn_blocking",
+
 	"tauri::async_runtime::block_on",
+
 	"tauri::async_runtime::handle",
+
 	"std::thread::spawn",
+
 	"std::thread::Builder::new",
+
 	"thread::Builder::new",
+
 	"rayon::ThreadPoolBuilder::new",
+
 	"std::process::Command::new",
+
 	"tokio::process::Command::new",
+
 	"process::Command::new",
 ];
 
@@ -122,6 +160,7 @@ const Legacy:&[(&str, usize, &str)] = &[];
 
 /// Report new raw execution construction and ratchet legacy ones.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("execution-spawn");
@@ -189,6 +228,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				Out.Warn(
 					"execution-spawn-parse",
+
 					&format!(
 						"{Relative}: cannot parse Rust source ({Error}); skipped"
 					),
@@ -219,7 +259,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 						} else if Hits.len() < *Max {
 							Shrink_Notes.push(format!(
 								"{Relative}: {} -> {} hit(s); lower or delete its Legacy row",
+
 								Max,
+
 								Hits.len()
 							));
 						}
@@ -276,9 +318,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !Shrink_Notes.is_empty() {
 		Out.Info(
 			"shrink-execution-baseline",
+
 			&format!(
 				"{} baseline row(s) can shrink or be deleted: {}",
+
 				Shrink_Notes.len(),
+
 				Shrink_Notes.join("; ")
 			),
 		);
@@ -289,6 +334,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// One file's independent read/parse/collect outcome.
 enum Scanned {
+
 	Read_Failed,
 
 	Unparsable(String),
@@ -298,6 +344,7 @@ enum Scanned {
 
 /// Read, parse and collect one candidate file.
 fn Scan_File(File:&std::path::Path) -> Scanned {
+
 	match std::fs::read_to_string(File) {
 		Err(_) => Scanned::Read_Failed,
 
@@ -313,6 +360,7 @@ fn Scan_File(File:&std::path::Path) -> Scanned {
 
 /// Collect every raw construction hit as `(1-based line, token)`.
 fn Collect(File:&syn::File) -> Vec<(usize, String)> {
+
 	struct Visitor {
 		Hits:Vec<(usize, String)>,
 	}
@@ -347,6 +395,7 @@ fn Collect(File:&syn::File) -> Vec<(usize, String)> {
 				if Path_Patterns.iter().any(|Each| *Each == Joined) {
 					self.Hits.push((
 						Function.path.span().start().line,
+
 						format!("call `{Joined}`"),
 					));
 				}
@@ -360,11 +409,14 @@ fn Collect(File:&syn::File) -> Vec<(usize, String)> {
 
 			if matches!(
 				Method.as_str(),
+
 				"spawn" | "spawn_blocking" | "block_on"
 			) && Looks_Like_Runtime(&Node.receiver)
+
 			{
 				self.Hits.push((
 					Node.method.span().start().line,
+
 					format!("runtime method `.{Method}`"),
 				));
 			}
@@ -386,14 +438,19 @@ fn Collect(File:&syn::File) -> Vec<(usize, String)> {
 
 /// Whether `Name` looks like a runtime or handle binding.
 fn Runtime_Name(Name:&str) -> bool {
+
 	Name.contains("Handle")
+
 		|| Name.contains("Runtime")
+
 		|| Name.contains("RunTime")
+
 		|| matches!(Name, "handle" | "runtime" | "run_time")
 }
 
 /// Whether an expression names a runtime-like receiver.
 fn Looks_Like_Runtime(Expression:&syn::Expr) -> bool {
+
 	match Expression {
 		syn::Expr::Path(Path) => {
 			Path.path
@@ -416,6 +473,7 @@ fn Looks_Like_Runtime(Expression:&syn::Expr) -> bool {
 					Path.path.segments.last().is_some_and(|Segment| {
 						matches!(
 							Segment.ident.to_string().as_str(),
+
 							"try_current"
 								| "new_multi_thread"
 								| "new_current_thread"
@@ -431,6 +489,7 @@ fn Looks_Like_Runtime(Expression:&syn::Expr) -> bool {
 		syn::Expr::MethodCall(Call) => {
 			matches!(
 				Call.method.to_string().as_str(),
+
 				"unwrap" | "expect" | "handle" | "try_current"
 			) && Looks_Like_Runtime(&Call.receiver)
 		},
@@ -447,6 +506,7 @@ fn Looks_Like_Runtime(Expression:&syn::Expr) -> bool {
 
 /// Attributes of one item.
 fn Item_Attrs(Item:&syn::Item) -> &[syn::Attribute] {
+
 	match Item {
 		syn::Item::Const(Each) => &Each.attrs,
 
@@ -484,6 +544,7 @@ fn Item_Attrs(Item:&syn::Item) -> &[syn::Attribute] {
 
 /// Attributes of one impl item.
 fn Impl_Item_Attrs(Item:&syn::ImplItem) -> &[syn::Attribute] {
+
 	match Item {
 		syn::ImplItem::Const(Each) => &Each.attrs,
 
@@ -499,6 +560,7 @@ fn Impl_Item_Attrs(Item:&syn::ImplItem) -> &[syn::Attribute] {
 
 /// Whether an attribute is `#[cfg(test)]` (or an `all(...)` that requires it).
 fn Is_Cfg_Test(Attr:&syn::Attribute) -> bool {
+
 	let Tokens = Attr.meta.to_token_stream().to_string().replace(' ', "");
 
 	Tokens == "cfg(test)"
@@ -507,16 +569,20 @@ fn Is_Cfg_Test(Attr:&syn::Attribute) -> bool {
 
 /// Whether a file name is a test module or test file (excluded by policy).
 fn Ignored_File(Name:&str) -> bool {
+
 	matches!(
 		Name.rsplit_once('.').map(|(Before, _)| Before).unwrap_or(Name),
+
 		"Test" | "Tests" | "tests"
 	) || Name.contains(".test.")
+
 		|| Name.contains(".spec.")
 }
 
 #[cfg(test)]
 mod Test {
 	use super::Run;
+
 	use ::ValidateModel::{Options, Report};
 
 	fn Scratch(Name:&str) -> std::path::PathBuf {
@@ -533,24 +599,28 @@ mod Test {
 
 		std::fs::write(
 			Root.join("Element/Demo/Source/Clean.rs"),
+
 			"pub fn Clean() {}\n",
 		)
 		.expect("write clean");
 
 		std::fs::write(
 			Root.join("Element/Demo/Source/Banned.rs"),
+
 			"pub fn Spawn() {\n\tstd::thread::spawn(|| {});\n}\n",
 		)
 		.expect("write banned");
 
 		std::fs::write(
 			Root.join("Element/Demo/Source/Unparsable.rs"),
+
 			"pub fn Broken( {\n",
 		)
 		.expect("write unparsable");
 
 		std::fs::write(
 			Root.join("Substrate/Demo/Source/Process.rs"),
+
 			"pub fn Process() {\n\tlet _ = std::process::Command::new(\"x\");\n}\n",
 		)
 		.expect("write process");
@@ -574,6 +644,7 @@ mod Test {
 
 		assert_eq!(
 			Sequential, Again,
+
 			"repeated scans produce the same ordered report"
 		);
 
@@ -588,11 +659,13 @@ mod Test {
 
 		assert!(
 			Errors[0].contains("Element/Demo/Source/Banned.rs"),
+
 			"first error is Banned: {Errors:?}"
 		);
 
 		assert!(
 			Errors[1].contains("Substrate/Demo/Source/Process.rs"),
+
 			"second error is Process: {Errors:?}"
 		);
 
@@ -607,6 +680,7 @@ mod Test {
 
 		assert!(
 			Warnings[0].contains("Unparsable.rs"),
+
 			"warning names the unparsable file: {Warnings:?}"
 		);
 
@@ -624,6 +698,7 @@ mod Test {
 		for Each in Concurrent {
 			assert_eq!(
 				Each, Sequential,
+
 				"concurrent scan report equals the sequential pass"
 			);
 		}
@@ -633,7 +708,9 @@ mod Test {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use syn::spanned::Spanned as _;
+
 use quote::ToTokens;
 
 use ::ValidateModel::{

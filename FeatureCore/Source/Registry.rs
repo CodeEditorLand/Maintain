@@ -40,6 +40,7 @@
 
 /// Validates one TierFeatureRow row: Key is required.
 pub fn Validate_TierFeatureRow(Body:&TierFeatureRow) -> Result<(), String> {
+
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("FeatureCoreTierFeatureRow: Key is required"));
 	}
@@ -50,15 +51,21 @@ pub fn Validate_TierFeatureRow(Body:&TierFeatureRow) -> Result<(), String> {
 // Canonical FeatureCoreTierFeatureRow Container kind (`Body = TierFeatureRow`).
 Carrier::Define_Container_Kind!(
 	TierFeatureRowKind,
+
 	"FeatureCoreTierFeatureRow",
+
 	TierFeatureRow,
+
 	Columns = ["Key", "Value", "Feature"],
+
 	Validate = Validate_TierFeatureRow
 );
+
 /// Canonical Container row for one TierFeatureRow.
 pub type TierFeatureRowContainer = Carrier::Row<TierFeatureRowKind>;
 
 impl TierFeatureRow {
+
 	/// Wraps this TierFeatureRow row as one canonical Container row.
 	pub fn As_Container(&self) -> TierFeatureRowContainer {
 		TierFeatureRowContainer::From_Body(format!("FeatureCoreTierFeatureRow:{}", self.Key), self.clone())
@@ -82,6 +89,7 @@ use super::Model::{
 /// One row of the tier/flag to Cargo feature mapping.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TierFeatureRow {
+
 	/// Resolved-environment key (`TierWebSocket`).
 	pub Key:&'static str,
 
@@ -96,6 +104,7 @@ pub struct TierFeatureRow {
 /// feature-gated are mapped; the truthy `MistDNS` flag is handled by
 /// `Tier_Feature_Of` exactly like the previous table.
 pub const TIER_FEATURES:&[TierFeatureRow] = &[TierFeatureRow {
+
 	Key:"TierWebSocket",
 
 	Value:"Mist",
@@ -107,48 +116,91 @@ pub const TIER_FEATURES:&[TierFeatureRow] = &[TierFeatureRow {
 /// declared Mountain `Reactor*` feature except the umbrella itself.
 pub const Reactor_Umbrella_Members:&[&str] = &[
 	"ReactorTerminal",
+
 	"ReactorConfiguration",
+
 	"ReactorCommands",
+
 	"ReactorRegistry",
+
 	"ReactorWorkspaceState",
+
 	"ReactorOutput",
+
 	"ReactorExtensionLock",
+
 	"ReactorDocuments",
+
 	"ReactorUIState",
+
 	"ReactorDiagnostics",
+
 	"ReactorKeybindings",
+
 	"ReactorDecorations",
+
 	"ReactorRuntime",
+
 	"ReactorSessions",
+
 	"ReactorLanes",
+
 	"ReactorSearch",
+
 	"ReactorTerminalFanout",
+
 	"ReactorTauriFanout",
+
 	"ReactorTasks",
+
 	"ReactorNavigation",
+
 	"ReactorDebug",
+
 	"ReactorTerminalState",
+
 	"ReactorWindSync",
+
 	"ReactorCapabilities",
+
 	"ReactorCoverage",
+
 	"ReactorBestEffort",
+
 	"ReactorParity",
+
 	"ReactorSchema",
+
 	"ReactorConformance",
+
 	"ReactorRPC",
+
 	"ReactorProviders",
+
 	"ReactorLifecycle",
+
 	"ReactorTestProvider",
+
 	"ReactorSurfaceState",
+
 	"ReactorCodecs",
+
 	"ReactorObservation",
+
 	"ReactorExtensionState",
+
 	"ReactorMainThread",
+
 	"ReactorExtensionMetadata",
+
 	"ReactorMementos",
+
 	"ReactorDomainCommands",
+
 	"ReactorNotificationProgress",
+
 	"ReactorGitProcess",
+
 	"ReactorBuild",
 ];
 
@@ -174,80 +226,150 @@ pub const Reactor_Umbrella_Forward:&[(&str, &str)] =
 /// (`report-order-complete` invariant).
 pub const REPORT_ORDER:&[&str] = &[
 	"DebugREPL",
+
 	"ResearchPreview",
+
 	"Debug",
+
 	"DevLog",
+
 	"Telemetry",
+
 	"trace",
+
 	"Test",
+
 	"terminals",
+
 	"ExtensionHostCocoon",
+
 	"AirIntegration",
+
 	"RouteServer",
+
 	"RouteWindow",
+
 	"RouteEmbedded",
+
 	"RouteIPC",
+
 	"RouteCocoon",
+
 	"Surface_Generated",
+
 	"Surface_Override",
+
 	"MistDNS",
+
 	"MistWebSocket",
+
 	"ReactorTerminal",
+
 	"ReactorConfiguration",
+
 	"ReactorCommands",
+
 	"ReactorRegistry",
+
 	"ReactorWorkspaceState",
+
 	"ReactorOutput",
+
 	"ReactorExtensionLock",
+
 	"ReactorDocuments",
+
 	"ReactorUIState",
+
 	"ReactorDiagnostics",
+
 	"ReactorKeybindings",
+
 	"ReactorDecorations",
+
 	"ReactorRuntime",
+
 	"ReactorSessions",
+
 	"ReactorLanes",
+
 	"ReactorSearch",
+
 	"ReactorTerminalFanout",
+
 	"ReactorTauriFanout",
+
 	"ReactorTasks",
+
 	"ReactorNavigation",
+
 	"ReactorDebug",
+
 	"ReactorTerminalState",
+
 	"ReactorWindSync",
+
 	"ReactorCapabilities",
+
 	"ReactorCoverage",
+
 	"ReactorBestEffort",
+
 	"ReactorParity",
+
 	"ReactorSchema",
+
 	"ReactorConformance",
+
 	"ReactorRPC",
+
 	"ReactorProviders",
+
 	"ReactorLifecycle",
+
 	"ReactorTestProvider",
+
 	"ReactorSurfaceState",
+
 	"ReactorCodecs",
+
 	"ReactorObservation",
+
 	"ReactorExtensionState",
+
 	"ReactorMainThread",
+
 	"ReactorExtensionMetadata",
+
 	"ReactorMementos",
+
 	"ReactorDomainCommands",
+
 	"ReactorNotificationProgress",
+
 	"ReactorGitProcess",
+
 	"ReactorBuild",
+
 	"ReactorBackend",
+
 	"FeatureCore",
+
 	"PluginFS",
+
 	"TauriProfileACL",
+
 	"TauriUpdater",
 ];
 
 /// Owning crate -> its authored Cargo manifest, relative to the Land root.
 pub const Owner_Manifests:&[(&str, &str)] = &[
 	("Mountain", "Element/Mountain/Cargo.toml"),
+
 	("Rest", "Element/Rest/Cargo.toml"),
+
 	("Maintain", "Element/Maintain/Cargo.toml"),
+
 	("Air", "Element/Air/Cargo.toml"),
 ];
 
@@ -277,17 +399,20 @@ pub fn Tier_Feature_Rows() -> &'static [TierFeatureRow] { TIER_FEATURES }
 /// crates such as `MistDNS`/`TestStage` are distinguished by `Owner` - use
 /// `Find_Feature_Of` for those).
 pub fn Find_Feature(ID:&str) -> Option<&'static FeatureRow> {
+
 	FEATURES.iter().find(|Each| Each.ID == ID)
 }
 
 /// Find one feature row by its owning crate and ID (the globally unique
 /// `Owner::ID` key).
 pub fn Find_Feature_Of(Owner:&str, ID:&str) -> Option<&'static FeatureRow> {
+
 	FEATURES.iter().find(|Each| Each.Owner == Owner && Each.ID == ID)
 }
 
 /// Find one capability row by its tier name.
 pub fn Find_Capability(Name:&str) -> Option<&'static CapabilityRow> {
+
 	CAPABILITIES.iter().find(|Each| Each.Name == Name)
 }
 
@@ -297,6 +422,7 @@ pub fn Find_Capability(Name:&str) -> Option<&'static CapabilityRow> {
 pub fn Tier_Feature_Of<'a>(
 	Lookup:impl Fn(&str) -> Option<&'a str>,
 ) -> Vec<&'static str> {
+
 	let mut Out:Vec<&'static str> = Vec::new();
 
 	for Row in TIER_FEATURES {
@@ -323,6 +449,7 @@ pub fn Tier_Feature_Of<'a>(
 pub fn Read_Manifests(
 	Root:&Path,
 ) -> Result<BBTreeMap<String, Vec<String>>, String> {
+
 	let mut Out:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for (Owner, Relative) in Owner_Manifests {
@@ -2037,9 +2164,13 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 
 	CapabilityRow::New(
 		"SchemeAssets",
+
 		"SchemeAssets",
+
 		"Embedded",
+
 		&["Embedded", "FileSystem", "Hybrid"],
+
 		"Scheme assets embedded tier",
 	),
 
@@ -2060,6 +2191,7 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 
 		"Same Land Mist WebSocket transport under ReactorBackend; Stock routes use ServerWS",
 	),
+
 	CapabilityRow::New(
 		"ExtensionHost",
 
@@ -2077,6 +2209,7 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 
 		"Same extension host runtime under ReactorBackend; the route-conditioned capability value selects the host",
 	),
+
 	CapabilityRow::New(
 		"ServerNode",
 

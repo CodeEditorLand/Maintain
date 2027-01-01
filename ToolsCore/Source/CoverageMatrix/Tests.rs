@@ -22,6 +22,7 @@ use super::{Evaluate, Evaluate_At, Generator, Render, Sections, Verify_Path};
 use super::GapRegister::{GapRow, Row_Of, Validate_Gap_Row};
 
 fn TempDirectory(Name:&str) -> PathBuf {
+
 	static Next:std::sync::atomic::AtomicUsize =
 		std::sync::atomic::AtomicUsize::new(0);
 
@@ -30,12 +31,14 @@ fn TempDirectory(Name:&str) -> PathBuf {
 
 		&format!(
 			"{Name}-{}",
+
 			Next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 		),
 	)
 }
 
 fn Structural_Fixture() -> String {
+
 	let mut Text = String::from("# Coverage\n\n## Table of Contents\n\n");
 
 	Text.push_str("1. [Legend](#legend)\n\n");
@@ -57,6 +60,7 @@ fn Structural_Fixture() -> String {
 
 #[test]
 fn StructuralFixturePassesWithoutAStore() {
+
 	let Directory = TempDirectory("structural");
 
 	let Path = Directory.join("Matrix.md");
@@ -76,6 +80,7 @@ fn StructuralFixturePassesWithoutAStore() {
 
 #[test]
 fn MissingAnchorIsAStructuralError() {
+
 	let Directory = TempDirectory("anchor");
 
 	let Path = Directory.join("Matrix.md");
@@ -89,7 +94,9 @@ fn MissingAnchorIsAStructuralError() {
 			.Errors
 			.iter()
 			.any(|Each| Each.contains("## Table of Contents")),
+
 		"{:?}",
+
 		Evaluation.Errors
 	);
 
@@ -98,12 +105,14 @@ fn MissingAnchorIsAStructuralError() {
 
 #[test]
 fn TruncatedDocumentReportsMissingSectionsAndLinkDefinitions() {
+
 	let Directory = TempDirectory("truncated");
 
 	let Path = Directory.join("Matrix.md");
 
 	std::fs::write(
 		&Path,
+
 		"# Coverage\n\n## Table of Contents\n\n1. [Legend](#legend)\n",
 	)
 	.expect("write");
@@ -115,7 +124,9 @@ fn TruncatedDocumentReportsMissingSectionsAndLinkDefinitions() {
 			.Errors
 			.iter()
 			.any(|Each| Each.contains("missing section `## Legend`")),
+
 		"{:?}",
+
 		Evaluation.Errors
 	);
 
@@ -124,7 +135,9 @@ fn TruncatedDocumentReportsMissingSectionsAndLinkDefinitions() {
 			.Errors
 			.iter()
 			.any(|Each| Each.contains("link definition")),
+
 		"{:?}",
+
 		Evaluation.Errors
 	);
 
@@ -133,6 +146,7 @@ fn TruncatedDocumentReportsMissingSectionsAndLinkDefinitions() {
 
 #[test]
 fn MissingStoreIsALoudFailureNotAnEmptyMatrix() {
+
 	let Directory = TempDirectory("no-store");
 
 	let Path = Directory.join("Matrix.md");
@@ -146,7 +160,9 @@ fn MissingStoreIsALoudFailureNotAnEmptyMatrix() {
 			.Errors
 			.iter()
 			.any(|Each| Each.contains("Target/Knowledge.redb is absent")),
+
 		"{:?}",
+
 		Evaluation.Errors
 	);
 
@@ -157,6 +173,7 @@ fn MissingStoreIsALoudFailureNotAnEmptyMatrix() {
 
 #[test]
 fn RendererAlignsTableColumns() {
+
 	let Lines = Render(
 		&[String::from("A"), String::from("Long")],
 
@@ -174,34 +191,52 @@ fn RendererAlignsTableColumns() {
 
 #[test]
 fn GeneratorIdentityIsVersioned() {
+
 	assert!(Generator.starts_with("Maintain.Tools.CoverageMatrix@"));
 }
 
 #[test]
 fn ParityGapValidateRefusesEmptySlotsThroughTheKindHook() {
+
 	let Complete = GapRow {
 		Kind:String::from("Missing"),
+
 		ID:String::from("VSCodeAPI/foo"),
+
 		Status:String::from("Missing"),
+
 		Detail:String::from("evidence"),
 	};
+
 	assert!(Validate_Gap_Row(&Complete).is_ok());
+
 	for (Kind, ID, Status, Detail) in [
 		("", "VSCodeAPI/foo", "Missing", "evidence"),
+
 		("Missing", "", "Missing", "evidence"),
+
 		("Missing", "VSCodeAPI/foo", "", "evidence"),
+
 		("Missing", "VSCodeAPI/foo", "Missing", ""),
 	] {
 		let Invalid = GapRow {
 			Kind:String::from(Kind),
+
 			ID:String::from(ID),
+
 			Status:String::from(Status),
+
 			Detail:String::from(Detail),
 		};
+
 		assert!(Validate_Gap_Row(&Invalid).is_err(), "empty slot must be refused");
 	}
+
 	let Row = Row_Of("Missing", String::from("VSCodeAPI/foo"), "Missing", String::from("evidence"));
+
 	assert!(Row.Validate().is_ok());
+
 	let Empty = Row_Of("Missing", String::from(""), "Missing", String::from("evidence"));
+
 	assert!(Empty.Validate().is_err());
 }

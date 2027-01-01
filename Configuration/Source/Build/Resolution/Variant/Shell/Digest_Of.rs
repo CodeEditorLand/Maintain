@@ -14,13 +14,16 @@ pub(crate) fn Fn(
 
 	Tiers:&BBTreeMap<String, String>,
 ) -> String {
+
 	let mut Canonical = String::new();
 
 	let _ = write!(Canonical, "Variant={Shell}\n");
 
 	let _ = write!(
 		Canonical,
+
 		"LandRoute={}\n",
+
 		Environment.get(Common::Domain::Route::Environment::Route).map(String::as_str).unwrap_or("")
 	);
 
@@ -43,7 +46,9 @@ pub(crate) fn Fn(
 	for Key in ["Pack", "Boot", "ProductFlavor"] {
 		let _ = write!(
 			Canonical,
+
 			"{Key}={}\n",
+
 			Environment.get(Key).map(String::as_str).unwrap_or("")
 		);
 	}
@@ -66,4 +71,5 @@ use crate::Build::Resolution::Variant::{
 		Resolution::ResolutionResolutionRow as Resolution,
 	},
 };
+
 use self::Fn as Digest_Of;

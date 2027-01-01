@@ -43,6 +43,7 @@ pub fn Fn(
 
 	Parsed:bool,
 ) -> Option<Refusal::ModelRefusal> {
+
 	if Target.Dependent && !Resolved.Dangerous.Dependents {
 		return Some(Refusal::ModelRefusal {
 			File:Target.Path.clone(),
@@ -65,7 +66,9 @@ pub fn Fn(
 
 	if !crate::Update::Planning::Refuse::Rule::Permits::Fn(
 		Resolved,
+
 		&Target.Kind,
+
 		Name,
 	) {
 		return Some(Refusal::ModelRefusal {
@@ -73,6 +76,7 @@ pub fn Fn(
 			Name:Name.to_string(),
 			Reason:format!(
 				"rejected by {}",
+
 				crate::Update::Planning::Refuse::Rule::Rejected::Fn(
 					&Target.Kind
 				)
@@ -84,6 +88,7 @@ pub fn Fn(
 }
 
 use ::Manifest::{Kind, ManifestManifest};
+
 use crate::{
 	Update::Planning::Plan::Model::Refusal,
 };

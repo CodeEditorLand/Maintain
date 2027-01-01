@@ -15,6 +15,7 @@ pub(crate) mod Parse;
 /// One `ModuleTree!` declaration: the Source directory to scan and the surface
 /// table its implemented files must be declared in.
 pub(crate) struct ContractModuleTreeDecl {
+
 	/// Optional wrapper module emitted around the derived tree.
 	pub(crate) Module:Option<Ident>,
 

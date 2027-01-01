@@ -13,6 +13,7 @@ pub fn Fn(
 
 	Environment:&BBTreeMap<String, String>,
 ) -> ErrorResultType<ContractDecisionRow> {
+
 	let Lower = Profile.to_ascii_lowercase();
 
 	let Row_Preset = Row.map(|Each| Each.Preset.clone()).unwrap_or_default();
@@ -35,25 +36,32 @@ pub fn Fn(
 
 	let Release = crate::Build::Resolution::Profile_Descriptor::Is_Release(
 		Profile,
+
 		Environment,
 	);
 
 	let Browser_Route = Row_Variant.to_ascii_lowercase().contains("browser")
+
 		|| matches!(
 			Row_Preset.as_str(),
+
 			"ServerBrowser" | "WorkerBrowser" | "GroveWeb"
 		)
+
 		|| Lower.contains("browser")
+
 		|| Lower == "web-browser"
 		|| Lower.ends_with("-web");
 
 	let Electron_Route = Row_Variant.eq_ignore_ascii_case("Electron")
+
 		|| Row_Preset == "Electron"
 		|| Lower.contains("electron");
 
 	let Tauri_Route =
 		matches!(
 			Row_Preset.as_str(),
+
 			"Bundled"
 				| "Embedded"
 				| "IPC"
@@ -69,7 +77,9 @@ pub fn Fn(
 
 	let Default_Mode = match Production
 		|| Lower.contains("bundled")
+
 		|| (Release && Row_Boot)
+
 	{
 		true => "bundled",
 
@@ -80,6 +90,7 @@ pub fn Fn(
 		.get("LandBundleMode")
 		.map(|Each| Each.trim())
 		.filter(|Each| !Each.is_empty())
+
 	{
 		Some(Value) => Normalize_Mode(Value)?,
 
@@ -104,6 +115,7 @@ pub fn Fn(
 		.get("LandBundleVariant")
 		.map(|Each| Each.trim())
 		.filter(|Each| !Each.is_empty())
+
 	{
 		Some(Value) => Normalize_Variant(Value)?,
 
@@ -121,6 +133,7 @@ pub fn Fn(
 		 mode={Mode}\nvariant={Variant}\nentry={Entry}\nbase={Base}\n\
 		 shims={}\noverlays={}\nrelease={Release}\n",
 		Shims.join(","),
+
 		Overlays.join(","),
 	);
 
@@ -133,11 +146,13 @@ pub fn Fn(
 
 		BuildID:format!(
 			"{}-{}",
+
 			match Slug.is_empty() {
 				true => "build",
 
 				false => Slug.as_str(),
 			},
+
 			&Digest[..12]
 		),
 
@@ -166,6 +181,7 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Generator::Runtime::Error::{
 	RuntimeErrorEnum,
 	Result::ErrorResultType,
@@ -177,4 +193,5 @@ use crate::Build::Contract::Decision::{
 	ContractDecisionRow,
 	Variant_Plan::Fn as Variant_Plan,
 };
+
 use self::Fn as Resolve;

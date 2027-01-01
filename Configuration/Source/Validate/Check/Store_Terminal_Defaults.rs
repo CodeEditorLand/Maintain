@@ -26,6 +26,7 @@
 /// Report default Terminal triggers that do not resolve to live exit-shaped
 /// source lines.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("store-terminal-defaults");
@@ -40,6 +41,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			&format!(
 				"{} default terminal trigger(s) resolve to live exit-shaped source lines",
+
 				Rows.len()
 			),
 		);
@@ -58,6 +60,7 @@ pub fn Check_Rows(
 
 	Rows:&[Store::Lifecycle::Terminal::Type],
 ) -> Vec<String> {
+
 	let mut Problems:Vec<String> = Vec::new();
 
 	if Rows.is_empty() {
@@ -84,7 +87,9 @@ pub fn Check_Rows(
 		if !Triggers.insert(Row.Trigger.clone()) {
 			Problems.push(format!(
 				"duplicate terminal default trigger `{}` (terminal `{}`)",
+
 				Row.Trigger,
+
 				Row.ID
 			));
 		}
@@ -92,7 +97,9 @@ pub fn Check_Rows(
 		let Some((File, Line)) = Row.Trigger.rsplit_once(':') else {
 			Problems.push(format!(
 				"terminal `{}` trigger `{}` has no `path:line` form",
+
 				Row.ID,
+
 				Row.Trigger
 			));
 
@@ -102,7 +109,9 @@ pub fn Check_Rows(
 		if File.is_empty() {
 			Problems.push(format!(
 				"terminal `{}` trigger `{}` names no file",
+
 				Row.ID,
+
 				Row.Trigger
 			));
 
@@ -112,7 +121,9 @@ pub fn Check_Rows(
 		let Ok(Number) = Line.parse::<usize>() else {
 			Problems.push(format!(
 				"terminal `{}` trigger `{}` line is not a 1-based number",
+
 				Row.ID,
+
 				Row.Trigger
 			));
 
@@ -122,7 +133,9 @@ pub fn Check_Rows(
 		if Number == 0 {
 			Problems.push(format!(
 				"terminal `{}` trigger `{}` line is not 1-based",
+
 				Row.ID,
+
 				Row.Trigger
 			));
 
@@ -135,7 +148,9 @@ pub fn Check_Rows(
 			Err(Why) => {
 				Problems.push(format!(
 					"terminal `{}` trigger `{}` does not resolve: {Why}",
+
 					Row.ID,
+
 					Row.Trigger
 				));
 
@@ -148,8 +163,11 @@ pub fn Check_Rows(
 		if Number > Lines.len() {
 			Problems.push(format!(
 				"terminal `{}` trigger `{}` is past the end of {File} ({} lines)",
+
 				Row.ID,
+
 				Row.Trigger,
+
 				Lines.len()
 			));
 
@@ -161,7 +179,9 @@ pub fn Check_Rows(
 		if Source_Line.trim().is_empty() {
 			Problems.push(format!(
 				"terminal `{}` trigger `{}` points at a blank line",
+
 				Row.ID,
+
 				Row.Trigger
 			));
 
@@ -169,14 +189,19 @@ pub fn Check_Rows(
 		}
 
 		if !Boundary_Only.contains(&Row.ID.as_str())
+
 			&& !Store::Build::Check::Run::Boundary::Every_Exit_Is_Modelled::Is_Exit_Shaped(
 				Source_Line,
 			)
+
 		{
 			Problems.push(format!(
 				"terminal `{}` trigger `{}` is not exit-shaped: {}",
+
 				Row.ID,
+
 				Row.Trigger,
+
 				Source_Line.trim()
 			));
 		}

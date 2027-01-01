@@ -2,6 +2,7 @@
 
 /// Load the workspace configuration whose profiles this module reports.
 pub(crate) fn Fn(LandRoot:&Path) -> ErrorResultType<Configuration::MaintainConfigurationRow> {
+
 	Configuration::Load::Workspace::Fn(&M!(LandRoot |> Lossy)).map_err(
 		|Cause| RuntimeErrorEnum::Refused(format!("configuration not loaded: {Cause}")),
 	)

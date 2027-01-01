@@ -98,6 +98,7 @@ fn SCM_Methods_Strip_Merge_Sort_Dedupe() {
 				"$updateGroup".to_string(),
 			],
 		},
+
 		Store::Upstream::VSCodeProtocolChannel::Type {
 			Name: "MainThreadSCM".to_string(),
 
@@ -114,9 +115,12 @@ fn SCM_Methods_Strip_Merge_Sort_Dedupe() {
 
 	assert_eq!(
 		FactKeys::SCMMethods::Fn(&Protocol).expect("collects both channels"),
+
 		vec![
 			"registerQuickDiffProvider",
+
 			"registerSourceControl",
+
 			"updateGroup"
 		]
 	);
@@ -124,12 +128,14 @@ fn SCM_Methods_Strip_Merge_Sort_Dedupe() {
 
 #[test]
 fn SCM_Methods_Refuse_Missing_Protocol_Or_Channel() {
+
 	let MissingProtocol = FactKeys::SCMMethods::Fn(&Protocol_Fact(Vec::new()))
 		.expect_err("missing protocol channels are refused");
 
 	assert!(
 		MissingProtocol
 			.contains("protocol fact is missing channel `MainThreadSCM`"),
+
 		"{MissingProtocol}"
 	);
 
@@ -152,6 +158,7 @@ fn SCM_Methods_Refuse_Missing_Protocol_Or_Channel() {
 
 #[test]
 fn Language_Feature_Channels_Keep_First_Appearance_Order() {
+
 	assert_eq!(
 		FactKeys::LanguageFeatureChannels::Fn(
 			r#"
@@ -171,9 +178,12 @@ fn Route(Command:&str) -> i32 {
 "#
 		)
 		.expect("parses Route.rs"),
+
 		vec![
 			"language:provideHover",
+
 			"language:provideDefinition",
+
 			"language:provideTypeDefinition"
 		]
 	);
@@ -181,13 +191,16 @@ fn Route(Command:&str) -> i32 {
 
 #[test]
 fn Language_Feature_Channels_Refuse_Unparseable_Source() {
+
 	assert!(FactKeys::LanguageFeatureChannels::Fn("fn broken( {").is_err());
 }
 
 #[test]
 fn Render_Emits_Both_Tables_And_Empty_Tables() {
+
 	let Text = FactKeys::Render::Fn(
 		&[String::from("updateGroup")],
+
 		&[String::from("language:provideHover")],
 	);
 
@@ -207,12 +220,14 @@ fn Render_Emits_Both_Tables_And_Empty_Tables() {
 		FactKeys::Render::Fn(&[], &[])
 			.matches("pub const Const:&[&str] = &[];")
 			.count(),
+
 		2
 	);
 }
 
 #[test]
 fn Committed_Keys_And_Certificate_Are_Fresh() {
+
 	let Root = Runtime::Root::Fn::Fn()
 		.expect("Land root is above the test working directory");
 
@@ -247,6 +262,7 @@ fn Committed_Keys_And_Certificate_Are_Fresh() {
 
 	assert_eq!(
 		Parsed.Metadata.get("OutputSchema").and_then(serde_json::Value::as_str),
+
 		Some(FactKeys::Constants::Output_Schema)
 	);
 
@@ -256,6 +272,7 @@ fn Committed_Keys_And_Certificate_Are_Fresh() {
 			.get("Counts")
 			.and_then(|Each| Each.get("SCMMethods"))
 			.and_then(serde_json::Value::as_u64),
+
 		Some(21)
 	);
 
@@ -265,6 +282,7 @@ fn Committed_Keys_And_Certificate_Are_Fresh() {
 			.get("Counts")
 			.and_then(|Each| Each.get("LanguageFeatureChannels"))
 			.and_then(serde_json::Value::as_u64),
+
 		Some(71)
 	);
 
@@ -272,13 +290,16 @@ fn Committed_Keys_And_Certificate_Are_Fresh() {
 
 	assert!(
 		Hosted::Certificate::Verify(&Parsed).is_empty(),
+
 		"canonical certificate verifies: {:?}",
+
 		Hosted::Certificate::Verify(&Parsed)
 	);
 
 	assert!(
 		::Generator::Provenance::Digest::Fresh_Certificate(&Parsed, &Root)
 			.is_empty(),
+
 		"canonical certificate digests match disk"
 	);
 
@@ -287,6 +308,7 @@ fn Committed_Keys_And_Certificate_Are_Fresh() {
 }
 
 fn Temp_Root(Tag: &str) -> std::path::PathBuf {
+
 	let Path = TestSupport::Scratch::Dir::Fn("land-factkeys", Tag);
 
 	std::fs::create_dir_all(Path.join("Target"))
@@ -301,6 +323,7 @@ fn Temp_Root(Tag: &str) -> std::path::PathBuf {
 
 	Store::Upstream::VSCodeProtocolInventory::Write(
 		&Store_Path,
+
 		&[Store::Upstream::VSCodeProtocolInventory::Type {
 			Key: "protocol".to_string(),
 
@@ -321,6 +344,7 @@ fn Temp_Root(Tag: &str) -> std::path::PathBuf {
 
 	Store::Upstream::VSCodeProtocolChannel::Write(
 		&Store_Path,
+
 		&[
 			Store::Upstream::VSCodeProtocolChannel::Type {
 				Name: "MainThreadSCM".to_string(),
@@ -331,6 +355,7 @@ fn Temp_Root(Tag: &str) -> std::path::PathBuf {
 
 				Methods: vec!["$updateGroup".to_string()],
 			},
+
 			Store::Upstream::VSCodeProtocolChannel::Type {
 				Name: "MainThreadQuickDiff".to_string(),
 
@@ -346,6 +371,7 @@ fn Temp_Root(Tag: &str) -> std::path::PathBuf {
 
 	std::fs::write(
 		Path.join(FactKeys::Constants::LanguageRouteSource),
+
 		r#"
 fn Route(Command:&str) -> i32 {
 	match Command {
@@ -362,6 +388,7 @@ fn Route(Command:&str) -> i32 {
 
 #[test]
 fn Write_Is_If_Changed_And_Check_Detects_Stale() {
+
 	let Root = Temp_Root("write");
 
 	assert_eq!(FactKeys::Write::Fn(&Root).expect("writes both artifacts"), 2);
@@ -391,6 +418,7 @@ fn Write_Is_If_Changed_And_Check_Detects_Stale() {
 
 	assert!(
 		Hosted::Certificate::Verify(&Parsed).is_empty(),
+
 		"canonical certificate verifies"
 	);
 
@@ -404,6 +432,7 @@ fn Write_Is_If_Changed_And_Check_Detects_Stale() {
 
 #[test]
 fn Write_Refuses_Missing_Input() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-factkeys", "missing");
 
 	assert!(FactKeys::Write::Fn(&Root).is_err());

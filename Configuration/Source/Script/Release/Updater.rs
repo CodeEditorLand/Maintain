@@ -94,8 +94,10 @@ pub mod Decode;
 /// written; and `Enum::Command` when `pnpm tauri signer sign` cannot start or
 /// exits non-zero.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
+
 	let Level = crate::Script::Release::Updater::Command::Setting::Fn(
 		"BundleLevel",
+
 		"debug",
 	);
 
@@ -117,6 +119,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 	M!(Guard(
 		Updater.Enabled == Some(true),
+
 		RuntimeErrorEnum::Refused(String::from(
 			"binary.updater is not enabled; set enabled: true to generate the \
 			 updater manifest"
@@ -164,6 +167,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 	let Key = Hosted::Environment::Read::String("TAURI_SIGNING_PRIVATE_KEY")
 		.filter(|Each| !Each.trim().is_empty())
 		.is_some()
+
 		|| Hosted::Environment::Read::String("TAURI_SIGNING_PRIVATE_KEY_PATH")
 			.filter(|Each| !Each.trim().is_empty())
 			.is_some();
@@ -194,15 +198,23 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 			crate::Script::Release::Updater::Command::Run::Fn(
 				LandRoot,
+
 				"pnpm",
+
 				&[
 					"tauri".to_string(),
+
 					"signer".to_string(),
+
 					"sign".to_string(),
+
 					"--app-version".to_string(),
+
 					Version.clone(),
+
 					Artefact.display().to_string(),
 				],
+
 				DryRun,
 			)?;
 		}
@@ -221,6 +233,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 		if Signature.is_empty() && !DryRun {
 			return Err(RuntimeErrorEnum::Refused(format!(
 				"signature file is empty: {}",
+
 				SignaturePath.display()
 			)));
 		}
@@ -243,6 +256,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 		Entries.insert(
 			Target.clone(),
+
 			serde_json::json!({
 				"signature": Signature,
 				"url": format!("{}/{}", Base.trim_end_matches('/'), Artefact
@@ -273,6 +287,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 		fs::write(
 			&ManifestPath,
+
 			Hosted::Line::End::Fn(
 				&serde_json::to_string_pretty(&Manifest).map_err(|Cause| {
 					RuntimeErrorEnum::Refused(format!(
@@ -285,6 +300,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 	match Hosted::Environment::Read::String("LAND_UPDATER_PUBLISH_DIR")
 		.filter(|Each| !Each.trim().is_empty())
+
 	{
 		Some(Directory) => {
 			let Publish = PathBuf::from(Directory);
@@ -304,6 +320,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 								"{} has no readable .sig before publication \
 								 ({}): {Cause}",
 								Artefact.display(),
+
 								SignaturePath.display()
 							))
 						})?;
@@ -313,6 +330,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 					if Signature.is_empty() {
 						return Err(RuntimeErrorEnum::Refused(format!(
 							"signature file is empty: {}",
+
 							SignaturePath.display()
 						)));
 					}
@@ -337,6 +355,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 					fs::copy(
 						&SignaturePath,
+
 						Publish.join(format!("{Name}.sig")),
 					)?;
 				}

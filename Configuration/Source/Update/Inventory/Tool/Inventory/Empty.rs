@@ -2,6 +2,7 @@
 
 /// An inventory with nothing in it.
 pub(crate) fn Fn() -> InventoryRequire {
+
 	InventoryRequire { Binaries:Vec::new(), Packages:Vec::new() }
 }
 

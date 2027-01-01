@@ -25,5 +25,6 @@ pub fn Fn(
 
 	Input: super::Input::QueryInputRow,
 ) -> Identity::Digest::IdentityDigest {
+
 	Identity::Fingerprint::Fn(Input.Record(Database))
 }

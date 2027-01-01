@@ -26,6 +26,7 @@ const DEFAULT_TEMP_GRACE_SECS:u64 = 300;
 
 /// Print one frontend-cache decision when tracing is on.
 fn Trace(What:&str) {
+
 	if Hosted::Cache::Enabled::Fn() {
 		Hosted::BestEffort_Stderr!(
 			"[land-reactor-build] frontend-cache {What}"
@@ -39,6 +40,7 @@ fn Short(Digest:&str) -> &str { Digest.get(..12).unwrap_or(Digest) }
 /// Where the marker lives and the shared process-local counters.
 #[derive(Clone)]
 pub(crate) struct Context {
+
 	/// Cache directory holding the marker file.
 	pub(crate) Dir:PathBuf,
 
@@ -53,6 +55,7 @@ pub(crate) struct Context {
 }
 
 impl Context {
+
 	/// Resolve the cache context from the environment and `Root`.
 	fn Of(Root:&Path) -> Self {
 		let Workspace = Hosted::File::Workspace_Root::Fn(Root)
@@ -60,6 +63,7 @@ impl Context {
 
 		let Dir = Hosted::Cache::Layout::Resolve(
 			&Workspace,
+
 			Hosted::Cache::Layout::Kind::Frontend,
 		);
 
@@ -70,6 +74,7 @@ impl Context {
 
 			Temp_Grace:Hosted::Cache::Layout::Knob(
 				Hosted::Cache::Layout::Kind::Frontend,
+
 				"TEMP_GRACE_SECS",
 			)
 			.map(Duration::from_secs)
@@ -85,6 +90,7 @@ pub(crate) use Hosted::Cache::Metrics::Counters;
 
 /// Cache decision of one frontend stage run.
 struct Decision {
+
 	Cache:Hosted::Stage::Cache_Status,
 
 	Why:Hosted::Stage::Why_Rebuilt,
@@ -95,6 +101,7 @@ struct Decision {
 }
 
 impl Decision {
+
 	fn New(
 		Cache:Hosted::Stage::Cache_Status,
 
@@ -140,12 +147,14 @@ pub(crate) fn Fn<E>(
 
 	Materialize:impl FnOnce() -> Result<(), E>,
 ) -> Result<(), E> {
+
 	let ((Outcome, Decision), Measured) = Hosted::Stage::Measure(|| {
 		if !Hosted::Cache::Enabled::Fn() {
 			let Outcome = Full();
 
 			let Decision = Decision::New(
 				Hosted::Stage::Cache_Status::Uncached,
+
 				Hosted::Stage::Why_Rebuilt::Cache_Disabled,
 			);
 
@@ -163,6 +172,7 @@ pub(crate) fn Fn<E>(
 				Hosted::Stage::Detail::New(Decision.Cache, Decision.Why)
 					.With_Changed(matches!(
 						Decision.Cache,
+
 						Hosted::Stage::Cache_Status::Miss
 							| Hosted::Stage::Cache_Status::Repair
 					));
@@ -197,8 +207,11 @@ pub(crate) fn Fn<E>(
 
 	::Generator::Stage::Record(
 		"Maintain.Frontend",
+
 		"Element/Maintain/Configuration/Source/Build/Transaction/Frontend/Run.rs",
+
 		Measured,
+
 		Detail,
 	);
 
@@ -219,6 +232,7 @@ pub(crate) fn Fn_With<E>(
 
 	Materialize:impl FnOnce() -> Result<(), E>,
 ) -> Result<(), E> {
+
 	Fn_With_Decision(Context, Root, Env, Generator, Full, Materialize).0
 }
 
@@ -236,6 +250,7 @@ fn Fn_With_Decision<E>(
 
 	Materialize:impl FnOnce() -> Result<(), E>,
 ) -> (Result<(), E>, Decision) {
+
 	let Some(Fingerprint) = Fingerprint::Fn(Root, Env, Generator) else {
 		Context.Counters.Skip();
 
@@ -248,8 +263,10 @@ fn Fn_With_Decision<E>(
 
 		return (
 			Outcome,
+
 			Decision::New(
 				Hosted::Stage::Cache_Status::Skip,
+
 				Hosted::Stage::Why_Rebuilt::Uncacheable,
 			),
 		);
@@ -274,13 +291,16 @@ fn Fn_With_Decision<E>(
 
 	if let Some(Seen) = &Seen {
 		if Current_Sky.as_deref() != Some(Seen.Sky.as_str())
+
 			&& Seen.Sky != "-"
 			&& Outputs::Restore_Sky(&Manager, &Sky, Seen)
+
 		{
 			Current_Sky = Some(Seen.Sky.clone());
 
 			Trace(&format!(
 				"repair: restored Sky pages from verified cache objects (key {})",
+
 				Short(&Fingerprint)
 			));
 		}
@@ -291,18 +311,22 @@ fn Fn_With_Decision<E>(
 
 		if Pages_Match
 			&& Current_Outputs.as_deref() == Some(Seen.Outputs.as_str())
+
 		{
 			Context.Counters.Hit();
 
 			Trace(&format!(
 				"hit: Sky pages and Target/frontend unchanged (key {})",
+
 				Short(&Fingerprint)
 			));
 
 			return (
 				Ok(()),
+
 				Decision::New(
 					Hosted::Stage::Cache_Status::Hit,
+
 					Hosted::Stage::Why_Rebuilt::Current,
 				)
 				.With_Fingerprint(Fingerprint)
@@ -320,8 +344,10 @@ fn Fn_With_Decision<E>(
 			if let Err(Why) = Materialize() {
 				return (
 					Err(Why),
+
 					Decision::New(
 						Hosted::Stage::Cache_Status::Repair,
+
 						Hosted::Stage::Why_Rebuilt::Output_Missing,
 					)
 					.With_Fingerprint(Fingerprint),
@@ -344,7 +370,9 @@ fn Fn_With_Decision<E>(
 
 			let Collected = Marker::Collect(
 				&Context.Dir,
+
 				&Refreshed.Fingerprint,
+
 				Context.Temp_Grace,
 			);
 
@@ -368,8 +396,10 @@ fn Fn_With_Decision<E>(
 
 			return (
 				Ok(()),
+
 				Decision::New(
 					Hosted::Stage::Cache_Status::Repair,
+
 					Hosted::Stage::Why_Rebuilt::Output_Missing,
 				)
 				.With_Fingerprint(Fingerprint)
@@ -395,6 +425,7 @@ fn Fn_With_Decision<E>(
 	if let Err(Error) = Full() {
 		return (
 			Err(Error),
+
 			Decision::New(Hosted::Stage::Cache_Status::Miss, Why)
 				.With_Fingerprint(Fingerprint),
 		);
@@ -421,7 +452,9 @@ fn Fn_With_Decision<E>(
 
 	let Collected = Marker::Collect(
 		&Context.Dir,
+
 		&Recorded.Fingerprint,
+
 		Context.Temp_Grace,
 	);
 
@@ -445,6 +478,7 @@ fn Fn_With_Decision<E>(
 
 	(
 		Ok(()),
+
 		Decision::New(Hosted::Stage::Cache_Status::Miss, Why)
 			.With_Fingerprint(Recorded.Fingerprint)
 			.With_Output(Some(Recorded.Outputs)),

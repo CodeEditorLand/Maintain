@@ -13,6 +13,7 @@
 /// Digest of Wind's compiled IPC tables: the Rest tree marker keys on it so a
 /// channel-registry change rebuilds the tree.
 pub(crate) fn Fn(Root:&std::path::Path) -> Result<String, String> {
+
 	let IPC = Root.join("Element/Wind/Target/IPC");
 
 	let mut Paths:Vec<std::path::PathBuf> = Vec::new();
@@ -22,6 +23,7 @@ pub(crate) fn Fn(Root:&std::path::Path) -> Result<String, String> {
 	if Paths.is_empty() {
 		return Err(format!(
 			"wind IPC output directory is empty: {}",
+
 			IPC.display()
 		));
 	}
@@ -33,6 +35,7 @@ pub(crate) fn Fn(Root:&std::path::Path) -> Result<String, String> {
 				.ok_or_else(|| {
 					format!(
 						"relative path {}: prefix not found",
+
 						Path.display()
 					)
 				})?;
@@ -84,4 +87,5 @@ use crate::{
 		Argument::BuildArgumentRow,
 	},
 };
+
 use self::Fn as Wind_IPC_Digest;

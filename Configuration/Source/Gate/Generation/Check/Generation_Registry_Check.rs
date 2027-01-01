@@ -18,6 +18,7 @@
 /// baseline row names a registered source, no row is stale, producers are
 /// unique and owner roots are spelled through `Common::Surface::Path`.
 pub fn Fn() -> Result<(), String> {
+
 	crate::Gate::Generation::At::Generation_Registry_Check_At::Fn(
 		&crate::Gate::Generation::Discover::Generation_Root::Fn()?,
 	)

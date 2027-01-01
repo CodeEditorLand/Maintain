@@ -2,6 +2,7 @@
 
 /// Write a receipt whose status is not a success status.
 pub(crate) fn Fn(Root:&Path, Identity:&str) {
+
 	let Value = Record::Receipt::RecordReceipt {
 		Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
 

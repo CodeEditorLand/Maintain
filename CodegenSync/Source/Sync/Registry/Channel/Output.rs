@@ -8,6 +8,7 @@
 
 /// The three rendered channel artefacts before the write decision.
 pub struct ChannelOutputRow {
+
 	/// The `Channel.ts` barrel re-exporting the compact module and the default
 	/// table.
 	pub Main:Artefact::SyncArtefact,

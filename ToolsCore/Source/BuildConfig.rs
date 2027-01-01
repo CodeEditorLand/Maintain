@@ -119,6 +119,7 @@ const EXECUTE: &str = crate::TauriConfig::EXECUTE_SOURCE;
 ///
 /// Registered as `build-config` by `Validate::Registry`.
 pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
+
 	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("build-config");
@@ -178,7 +179,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		".cargo/config.toml defines no lto setting",
+
 		!ContainsKey(&CargoConfig, "lto"),
+
 		"lto must be decided in the manifest's [profile.release]",
 	);
 
@@ -197,10 +200,12 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		".cargo/config.toml keeps target-dir = \"Target\"",
+
 		Build
 			.and_then(|Each| Each.get("target-dir"))
 			.and_then(|Each| Each.as_str())
 			== Some("Target"),
+
 		"",
 	);
 
@@ -228,9 +233,12 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"no Element owns a .cargo/config.toml profile table",
+
 		Element_Configs_List.is_empty(),
+
 		&format!(
 			"the root config owns every [profile.dev.package.*] table; found {}",
+
 			Element_Configs_List.join(", ")
 		),
 	);
@@ -247,7 +255,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"root .cargo/config.toml matches the TemplateCore CargoConfig Head/Tail owner",
+
 		Cargo_Projection_List.is_empty(),
+
 		&format!("{}", Cargo_Projection_List.join("; ")),
 	);
 
@@ -269,7 +279,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"binary crates keep the documented dependency boundaries",
+
 		Boundary_List.is_empty(),
+
 		&format!("{}", Boundary_List.join("; ")),
 	);
 
@@ -278,18 +290,23 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"Mountain [build-dependencies] exclude Maintain and Rest",
+
 		!Mountain_Build_List
 			.iter()
 			.any(|Each| Each == "Maintain" || Each == "Rest"),
+
 		&format!(
 			"Mountain build script must depend on the MountainComposition leaf, not Maintain/Rest; found: {}",
+
 			Mountain_Build_List.join(", ")
 		),
 	);
 
 	Report.Check(
 		"Mountain [build-dependencies] use the MountainComposition leaf",
+
 		Mountain_Build_List.iter().any(|Each| Each == "MountainComposition"),
+
 		"declare MountainComposition in Element/Mountain [build-dependencies]",
 	);
 
@@ -298,9 +315,12 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"Mountain has no Maintain dependency",
+
 		!Mountain_Packages.iter().any(|Each| Each == "Maintain"),
+
 		&format!(
 			"Mountain manifests must not depend on Maintain; found: {}",
+
 			Mountain_Packages.join(", ")
 		),
 	);
@@ -310,21 +330,29 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"MountainComposition has no Maintain or Rest dependency",
+
 		!Composition_Packages
 			.iter()
 			.any(|Each| Each == "Maintain" || Each == "Rest"),
+
 		&format!(
 			"MountainComposition must stay a leaf below Maintain/Rest; found: {}",
+
 			Composition_Packages.join(", ")
 		),
 	);
 
 	const Mountain_Build_Allowed: &[&str] = &[
 		"Hosted",
+
 		"MountainComposition",
+
 		"Syntactic",
+
 		"serde",
+
 		"serde_json",
+
 		"tauri-build",
 	];
 
@@ -336,9 +364,12 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"Mountain [build-dependencies] stay within the leaf build closure",
+
 		Outside.is_empty(),
+
 		&format!(
 			"unexpected Mountain build-dependency: {}",
+
 			Outside.join(", ")
 		),
 	);
@@ -347,7 +378,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"build scripts and emitters watch only existing semantic inputs through Watch_Existing",
+
 		Watch_List.is_empty(),
+
 		&format!("{}", Watch_List.join("; ")),
 	);
 
@@ -355,7 +388,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"Identity inventory filters semantic entries and existing references",
+
 		Identity_Filtered,
+
 		&Identity_Detail,
 	);
 
@@ -364,7 +399,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"workspace dependency, feature and profile boundaries hold",
+
 		Workspace_Boundary_List.is_empty(),
+
 		&format!("{}", Workspace_Boundary_List.join("; ")),
 	);
 
@@ -373,7 +410,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"workspace members and internal dependency entries are complete",
+
 		Workspace_Graph_List.is_empty(),
+
 		&format!("{}", Workspace_Graph_List.join("; ")),
 	);
 
@@ -381,7 +420,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"stage, generator and cache keys use semantic identities only",
+
 		Cache_List.is_empty(),
+
 		&format!("{}", Cache_List.join("; ")),
 	);
 
@@ -389,7 +430,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"cache families resolve roots, limits and knobs through Hosted::Cache::Layout",
+
 		Cache_Layout_List.is_empty(),
+
 		&format!("{}", Cache_Layout_List.join("; ")),
 	);
 
@@ -397,7 +440,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"Identity revision and dependency identity are package-scoped",
+
 		Identity_Scoped,
+
 		&Identity_Scoped_Detail,
 	);
 
@@ -424,22 +469,28 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"Cargo.toml [profile.release] keeps codegen-units = 1",
+
 		ReleaseInteger("codegen-units") == Some(1),
+
 		"",
 	);
 
 	Report.Check(
 		"Cargo.toml [profile.release] keeps panic = \"abort\"",
+
 		Release
 			.and_then(|Each| Each.get("panic"))
 			.and_then(|Each| Each.as_str())
 			== Some("abort"),
+
 		"",
 	);
 
 	Report.Check(
 		"Cargo.toml [profile.release] keeps strip = true",
+
 		ReleaseBool("strip") == Some(true),
+
 		"",
 	);
 
@@ -450,7 +501,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"Maintain TauriConfigOverride.rs exists",
+
 		OverridePath.exists(),
+
 		"",
 	);
 
@@ -458,7 +511,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"Mountain tauri.conf.json exists",
+
 		TauriConfigPath.exists(),
+
 		"",
 	);
 
@@ -516,6 +571,7 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 /// Workspace member directories that still carry their own
 /// `.cargo/config.toml`.
 fn Element_Configs(Root: &Path, Members: &[String]) -> Vec<String> {
+
 	let mut Out = Vec::new();
 
 	for Member in Members {
@@ -529,6 +585,7 @@ fn Element_Configs(Root: &Path, Members: &[String]) -> Vec<String> {
 
 /// `[profile.dev.package.<hot>]` keys in the root Cargo config other than `*`.
 fn Hot_Packages(CargoConfig: &toml::Value) -> Vec<String> {
+
 	let mut Out: Vec<String> = CargoConfig
 		.get("profile")
 		.and_then(|Each| Each.get("dev"))
@@ -550,6 +607,7 @@ fn Hot_Packages(CargoConfig: &toml::Value) -> Vec<String> {
 
 /// One member manifest parsed as TOML.
 fn Member_Manifest(Root: &Path, Member: &str) -> Option<toml::Value> {
+
 	let Text =
 		Hosted::Scan::File::Text(&Root.join(Member).join("Cargo.toml")).ok()?;
 
@@ -558,6 +616,7 @@ fn Member_Manifest(Root: &Path, Member: &str) -> Option<toml::Value> {
 
 /// The package name a member manifest declares.
 fn Package_Name(Manifest: &toml::Value) -> Option<String> {
+
 	Manifest
 		.get("package")
 		.and_then(|Each| Each.get("name"))
@@ -568,6 +627,7 @@ fn Package_Name(Manifest: &toml::Value) -> Option<String> {
 /// Every dependency entry of one manifest across the normal, build, dev and
 /// target-specific tables: `(key, value)`.
 fn Dependencies(Manifest: &toml::Value) -> Vec<(String, toml::Value)> {
+
 	let mut Out: Vec<(String, toml::Value)> = Vec::new();
 
 	let mut Collect = |Container: &toml::Value| {
@@ -575,6 +635,7 @@ fn Dependencies(Manifest: &toml::Value) -> Vec<(String, toml::Value)> {
 		{
 			if let Some(Entries) =
 				Container.get(Table).and_then(|Each| Each.as_table())
+
 			{
 				for (Key, Value) in Entries {
 					Out.push((Key.clone(), Value.clone()));
@@ -587,6 +648,7 @@ fn Dependencies(Manifest: &toml::Value) -> Vec<(String, toml::Value)> {
 
 	if let Some(Targets) =
 		Manifest.get("target").and_then(|Each| Each.as_table())
+
 	{
 		for Target in Targets.values() {
 			Collect(Target);
@@ -598,11 +660,13 @@ fn Dependencies(Manifest: &toml::Value) -> Vec<(String, toml::Value)> {
 
 /// The package a dependency entry names (its `package` rename or its key).
 fn Dependency_Package<'a>(Key: &'a str, Value: &'a toml::Value) -> &'a str {
+
 	Value.get("package").and_then(|Each| Each.as_str()).unwrap_or(Key)
 }
 
 /// The `[build-dependencies]` keys of Element/Mountain's manifest.
 fn Mountain_Build_Dependencies(Root: &Path) -> Vec<String> {
+
 	let Some(Manifest) = Member_Manifest(Root, "Element/Mountain") else {
 		return Vec::new();
 	};
@@ -620,6 +684,7 @@ fn Mountain_Build_Dependencies(Root: &Path) -> Vec<String> {
 
 /// Every dependency package name across the manifest's dependency tables.
 fn Manifest_Dependency_Packages(Root: &Path, Member: &str) -> Vec<String> {
+
 	let Some(Manifest) = Member_Manifest(Root, Member) else {
 		return Vec::new();
 	};
@@ -639,6 +704,7 @@ fn Manifest_Dependency_Packages(Root: &Path, Member: &str) -> Vec<String> {
 /// Members that enable a feature on Store/Tabular, depend on them optionally,
 /// or declare optional features on Store/Tabular themselves.
 fn Feature_Split(Root: &Path, Members: &[String]) -> Vec<String> {
+
 	let mut Out: Vec<String> = Vec::new();
 
 	for Member in Members {
@@ -651,6 +717,7 @@ fn Feature_Split(Root: &Path, Members: &[String]) -> Vec<String> {
 		if Name == "Store" || Name == "Tabular" {
 			if let Some(Features) =
 				Manifest.get("features").and_then(|Each| Each.as_table())
+
 			{
 				for Key in Features.keys() {
 					if Key.as_str() != "default" {
@@ -670,13 +737,16 @@ fn Feature_Split(Root: &Path, Members: &[String]) -> Vec<String> {
 			}
 
 			if Value.get("optional").and_then(|Each| Each.as_bool())
+
 				== Some(true)
+
 			{
 				Out.push(format!("{Member} depends on {Package} optionally"));
 			}
 
 			if let Some(Features) =
 				Value.get("features").and_then(|Each| Each.as_array())
+
 			{
 				if !Features.is_empty() {
 					Out.push(format!("{Member} enables {Package} features"));
@@ -690,32 +760,44 @@ fn Feature_Split(Root: &Path, Members: &[String]) -> Vec<String> {
 
 /// Direct dependency boundary violations between the command-binary crates.
 fn Boundary_Violations(Root: &Path, Members: &[String]) -> Vec<String> {
+
 	const RULES: &[(&str, &[&str])] = &[
 		(
 			"Store",
+
 			&[
 				"Rest", "Maintain", "Exchange", "Mountain", "Grove", "Air",
+
 				"Echo", "Mist", "Vine", "Cache",
 			],
 		),
+
 		(
 			"Tabular",
+
 			&[
 				"Rest", "Maintain", "Exchange", "Mountain", "Grove", "Air",
+
 				"Echo", "Mist", "Vine", "Cache",
 			],
 		),
+
 		(
 			"Exchange",
+
 			&[
 				"Rest", "Maintain", "Mountain", "Grove", "Air", "Echo", "Mist",
+
 				"Vine", "Cache",
 			],
 		),
+
 		(
 			"Rest",
+
 			&[
 				"Maintain", "Exchange", "Mountain", "Grove", "Air", "Echo",
+
 				"Mist", "Vine", "Cache",
 			],
 		),
@@ -743,6 +825,7 @@ fn Boundary_Violations(Root: &Path, Members: &[String]) -> Vec<String> {
 
 			if let Some((_, Forbidden)) =
 				RULES.iter().find(|(Each, _)| *Each == Name.as_str())
+
 			{
 				if Forbidden.iter().any(|Each| *Each == Package) {
 					Out.push(format!("{Name} must not depend on {Package}"));
@@ -765,25 +848,45 @@ fn Boundary_Violations(Root: &Path, Members: &[String]) -> Vec<String> {
 /// a semantic build input.
 const EXCLUDED_WATCH_COMPONENTS: &[&str] = &[
 	".cargo",
+
 	".github",
+
 	".idea",
+
 	".inspections",
+
 	".notes",
+
 	".turbo",
+
 	".vscode",
+
 	"Binary",
+
 	"Candidate",
+
 	"Documentation",
+
 	"Generated",
+
 	"Model",
+
 	"Proposal",
+
 	"Target",
+
 	"Temporary",
+
 	"Test",
+
 	"TypeScript",
+
 	"gen",
+
 	"node_modules",
+
 	"target",
+
 	"tests",
 ];
 
@@ -791,14 +894,18 @@ const EXCLUDED_WATCH_COMPONENTS: &[&str] = &[
 /// existing-path and semantic-watch rules as the build scripts themselves.
 const WATCH_EMITTER_DIRECTORIES: &[&str] = &[
 	"Substrate/Compositional/Source/Environment",
+
 	"Substrate/Constructive/Source/Emit",
+
 	"Substrate/Constructive/Source/Registry",
+
 	"Substrate/Factory/Source/Build",
 ];
 
 /// Collect every `.rs` file under `Directory` as a `/`-separated
 /// Land-relative path.
 fn Collect_Rust_Files(Directory: &Path, Out: &mut Vec<String>, Root: &Path) {
+
 	let mut Paths: Vec<PathBuf> = Hosted::Walk::Entries::Fn(Directory);
 
 	Paths.sort();
@@ -822,12 +929,15 @@ fn Collect_Rust_Files(Directory: &Path, Out: &mut Vec<String>, Root: &Path) {
 
 /// Violations in one build-script or emitter source.
 fn Watch_Source_Violations(Relative: &str, Text: &str, Out: &mut Vec<String>) {
+
 	if Text.contains(".git/index") {
 		Out.push(format!("{Relative}: watches .git/index"));
 	}
 
 	if Text.contains("Directives.Watch(")
+
 		|| Text.contains("Directives.Watch_Exact(")
+
 	{
 		Out.push(format!(
 			"{Relative}: uses plain Watch/Watch_Exact instead of Watch_Existing"
@@ -835,8 +945,11 @@ fn Watch_Source_Violations(Relative: &str, Text: &str, Out: &mut Vec<String>) {
 	}
 
 	if Text.contains("println!(\"cargo:rerun-if-changed=")
+
 		&& !Text.contains(".exists()")
+
 		&& !Relative.ends_with("Build/Discover.rs")
+
 	{
 		Out.push(format!(
 			"{Relative}: prints an unguarded rerun-if-changed directive"
@@ -881,8 +994,10 @@ fn Watch_Source_Violations(Relative: &str, Text: &str, Out: &mut Vec<String>) {
 /// absent-path or over-broad watches.
 fn Build_Script_Watch_Violations(
 	Root: &Path,
+
 	Members: &[String],
 ) -> Vec<String> {
+
 	let mut Files: Vec<String> = Vec::new();
 
 	for Member in Members {
@@ -930,7 +1045,9 @@ fn Build_Script_Watch_Violations(
 
 	Collect_Rust_Files(
 		&Root.join("Element/Mountain/Composition/Configuration/Source"),
+
 		&mut Files,
+
 		Root,
 	);
 
@@ -942,9 +1059,13 @@ fn Build_Script_Watch_Violations(
 
 	for Relative in Files {
 		if Relative.contains("/Test/")
+
 			|| Relative.contains("/Tests/")
+
 			|| Relative.ends_with("Tests.rs")
+
 			|| Relative.ends_with("Test.rs")
+
 		{
 			continue;
 		}
@@ -963,6 +1084,7 @@ fn Build_Script_Watch_Violations(
 /// must filter root entries and exclude `.git/index`, and the snapshot must
 /// hash only the same semantic entries.
 fn Identity_Inventory_Guard(Root: &Path) -> (bool, String) {
+
 	let Read = Hosted::Scan::File::Text(
 		&Root.join("Substrate/Identity/Source/Inventory/Read.rs"),
 	)
@@ -1001,6 +1123,7 @@ fn Identity_Inventory_Guard(Root: &Path) -> (bool, String) {
 
 	(
 		Missing.is_empty(),
+
 		match Missing.is_empty() {
 			true => String::new(),
 
@@ -1013,8 +1136,10 @@ fn Identity_Inventory_Guard(Root: &Path) -> (bool, String) {
 /// dev-dependencies, across the normal, build and target-specific tables.
 fn Dependency_Packages(
 	Manifest: &toml::Value,
+
 	Include_Dev: bool,
 ) -> Vec<String> {
+
 	let mut Out: Vec<String> = Vec::new();
 
 	let mut Collect = |Container: &toml::Value| {
@@ -1027,6 +1152,7 @@ fn Dependency_Packages(
 		for Table in Tables {
 			if let Some(Entries) =
 				Container.get(Table).and_then(|Each| Each.as_table())
+
 			{
 				for (Key, Value) in Entries {
 					Out.push(Dependency_Package(Key, Value).to_string());
@@ -1039,6 +1165,7 @@ fn Dependency_Packages(
 
 	if let Some(Targets) =
 		Manifest.get("target").and_then(|Each| Each.as_table())
+
 	{
 		for Target in Targets.values() {
 			Collect(Target);
@@ -1057,8 +1184,10 @@ fn Dependency_Packages(
 /// consumer, and normal/build dependency cycles.
 fn Workspace_Boundary_Violations(
 	Root: &Path,
+
 	Members: &[String],
 ) -> Vec<String> {
+
 	let mut Names: Vec<(String, String)> = Vec::new();
 
 	for Member in Members {
@@ -1104,7 +1233,9 @@ fn Workspace_Boundary_Violations(
 		for Dependency in &All {
 			if let Some(Target) = Directory(Dependency) {
 				if Member.starts_with("Substrate/")
+
 					&& Target.starts_with("Element/")
+
 				{
 					Out.push(format!(
 						"{Name} ({Member}): Substrate crate must not depend on Element crate {Dependency}"
@@ -1139,11 +1270,13 @@ fn Workspace_Boundary_Violations(
 
 		if let Some((_, Deps)) =
 			Edges.iter().find(|(Name, _)| Name.as_str() == Node)
+
 		{
 			for Dependency in Deps {
 				if !Edges
 					.iter()
 					.any(|(Name, _)| Name.as_str() == Dependency.as_str())
+
 				{
 					continue;
 				}
@@ -1163,6 +1296,7 @@ fn Workspace_Boundary_Violations(
 
 						Out.push(format!(
 							"dependency cycle: {}",
+
 							Path.join(" -> ")
 						));
 					},
@@ -1195,6 +1329,7 @@ fn Workspace_Boundary_Violations(
 
 /// Strip line and block comments so contract prose does not trip token scans.
 fn Code_Text(Text: &str) -> String {
+
 	let Bytes = Text.as_bytes();
 
 	let mut Out = String::with_capacity(Text.len());
@@ -1214,7 +1349,9 @@ fn Code_Text(Text: &str) -> String {
 			At += 2;
 
 			while At + 1 < Bytes.len()
+
 				&& !(Bytes[At] == b'*' && Bytes[At + 1] == b'/')
+
 			{
 				At += 1;
 			}
@@ -1236,15 +1373,20 @@ fn Code_Text(Text: &str) -> String {
 
 /// Forbidden non-semantic identity tokens in one cache/generator key source.
 fn Cache_Source_Violations(Relative: &str, Text: &str) -> Vec<String> {
+
 	let Code = Code_Text(Text);
 
 	let mut Out: Vec<String> = Vec::new();
 
 	for (Token, Reason) in [
 		("CARGO_PKG_VERSION", "package version in cache identity"),
+
 		(".modified()", "modification time in cache identity"),
+
 		("file_size()", "file size in cache identity"),
+
 		("rerun-if-changed", "build-script watch in cache identity"),
+
 		("Directives.Watch", "build-script watch in cache identity"),
 	] {
 		if Code.contains(Token) {
@@ -1256,6 +1398,7 @@ fn Cache_Source_Violations(Relative: &str, Text: &str) -> Vec<String> {
 	// key; every other key source must not read a file size for identity.
 	if Relative != "Substrate/Hosted/Source/Stage/Cache.rs"
 		&& Code.contains("Meta.len")
+
 	{
 		Out.push(format!(
 			"{Relative}: file size in cache identity (`Meta.len`)"
@@ -1268,39 +1411,58 @@ fn Cache_Source_Violations(Relative: &str, Text: &str) -> Vec<String> {
 /// Scan the stage/generator/cache key sources for non-semantic identity
 /// tokens and require their explicit semantic schema/generator markers.
 fn Cache_Identity_Violations(Root: &Path) -> Vec<String> {
+
 	const KEY_SOURCES: &[(&str, &[&str])] = &[
 		(
 			"Substrate/Hosted/Source/Stage/Cache.rs",
+
 			&["land.stage-cache-producer/1", "land.stage-cache-source/1"],
 		),
+
 		(
 			"Element/Maintain/Configuration/Source/Regenerate/Checkpoint.rs",
+
 			&["land.regenerate-checkpoint/1"],
 		),
+
 		("Element/Maintain/Configuration/Source/Regenerate/Stage.rs", &[]),
+
 		(
 			"Element/Maintain/Configuration/Source/Validate/Incremental.rs",
+
 			&["Identity_From_Digests"],
 		),
+
 		(
 			"Element/Maintain/Configuration/Source/Build/Pipeline.rs",
+
 			&["Stage_Digests"],
 		),
+
 		(
 			"Element/Maintain/Configuration/Source/Build/Transaction/Bundle/Cache/Fingerprint.rs",
+
 			&["land-bundle-cache-key/1", "GENERATOR"],
 		),
+
 		(
 			"Element/Maintain/Configuration/Source/Build/Transaction/Frontend/Fingerprint.rs",
+
 			&[],
 		),
+
 		(
 			"Element/Maintain/Configuration/Source/Build/Transaction/Frontend/Sky_Digest.rs",
+
 			&[],
 		),
+
 		("Element/Maintain/Configuration/Source/Gate/Stage.rs", &[]),
+
 		("Element/Maintain/Configuration/Source/Gate/Incremental.rs", &[]),
+
 		("Element/Rest/Configuration/Source/Fact/Scan/Cache.rs", &[]),
+
 		("Element/Rest/Configuration/Source/Fact/Scan/Cache/Key.rs", &[]),
 	];
 
@@ -1329,17 +1491,24 @@ fn Cache_Identity_Violations(Root: &Path) -> Vec<String> {
 
 /// Duplicate cache layout literals or owner calls in one cache owner source.
 fn Cache_Layout_Source_Violations(Relative: &str, Text: &str) -> Vec<String> {
+
 	let Code = Code_Text(Text);
 
 	let mut Out: Vec<String> = Vec::new();
 
 	for Prefix in [
 		"LAND_STAGE_CACHE",
+
 		"LAND_REACTOR_EMIT_CACHE",
+
 		"LAND_REACTOR_REST_CACHE",
+
 		"LAND_REACTOR_FRONTEND_CACHE",
+
 		"LAND_REACTOR_BUNDLE_CACHE",
+
 		"LAND_SCAN_CACHE",
+
 		"LAND_MOUNTAIN_SCRIPT_CACHE",
 	] {
 		let Token = format!("\"{Prefix}");
@@ -1353,14 +1522,23 @@ fn Cache_Layout_Source_Violations(Relative: &str, Text: &str) -> Vec<String> {
 
 	for Directory in [
 		"stage-cache",
+
 		"emit-cache",
+
 		"fact-cache",
+
 		"rest-build-cache",
+
 		"rest-test-compile",
+
 		"frontend-cache",
+
 		"bundle-cache",
+
 		"registry-cache",
+
 		"scan-cache",
+
 		"land-build-reactor",
 	] {
 		let Token = format!("\"{Directory}\"");
@@ -1393,99 +1571,159 @@ fn Cache_Layout_Source_Violations(Relative: &str, Text: &str) -> Vec<String> {
 /// OS temp root and the Registry Reactor keeps its legacy
 /// `LAND_REACTOR_REGISTRY_*` knob adapter.
 fn Cache_Layout_Violations(Root: &Path) -> Vec<String> {
+
 	const LAYOUT: &str = "Substrate/Hosted/Source/Cache/Layout.rs";
 
 	const LAYOUT_MARKERS: &[&str] = &[
 		"pub enum Kind",
+
 		"Kind::Stage",
+
 		"Kind::Emit",
+
 		"Kind::Fact",
+
 		"Kind::Rest_Build",
+
 		"Kind::Rest_Test_Compile",
+
 		"Kind::Frontend",
+
 		"Kind::Bundle",
+
 		"Kind::Registry",
+
 		"Kind::Scan",
+
 		"Kind::Mountain_Script",
+
 		"pub fn Limits(",
+
 		"pub fn Knob(",
+
 		"pub fn Directory(",
+
 		"pub fn Resolve(",
+
 		"pub fn All(",
+
 		"\"stage-cache\"",
+
 		"\"emit-cache\"",
+
 		"\"fact-cache\"",
+
 		"\"rest-build-cache\"",
+
 		"\"rest-test-compile\"",
+
 		"\"frontend-cache\"",
+
 		"\"bundle-cache\"",
+
 		"\"registry-cache\"",
+
 		"\"scan-cache\"",
+
 		"\"land-build-reactor\"",
+
 		"LAND_STAGE_CACHE",
+
 		"LAND_REACTOR_EMIT_CACHE",
+
 		"LAND_REACTOR_REST_CACHE",
+
 		"LAND_REACTOR_FRONTEND_CACHE",
+
 		"LAND_REACTOR_BUNDLE_CACHE",
+
 		"LAND_SCAN_CACHE",
+
 		"LAND_MOUNTAIN_SCRIPT_CACHE",
 	];
 
 	const OWNERS: &[(&str, &[&str])] = &[
 		(
 			"Substrate/Hosted/Source/Stage/Cache.rs",
+
 			&["Layout::Resolve", "Layout::Kind::Stage", "Layout::Limits"],
 		),
+
 		(
 			"Substrate/Eliminate/Source/Stage/Emit/Cache.rs",
+
 			&["Layout::Resolve", "Layout::Kind::Emit", "Layout::Limits"],
 		),
+
 		(
 			"Element/Rest/Configuration/Build/Cache.rs",
+
 			&["Layout::Resolve", "Layout::Kind::Rest_Build", "Layout::Limits"],
 		),
+
 		(
 			"Element/Rest/Configuration/Source/Test/Build/Cache.rs",
+
 			&[
 				"Layout::Directory",
+
 				"Layout::Kind::Rest_Test_Compile",
+
 				"Layout::Limits",
 			],
 		),
+
 		(
 			"Element/Rest/Configuration/Source/Bundler/Cache.rs",
+
 			&["Layout::Limits", "Layout::Kind::Rest_Build"],
 		),
+
 		(
 			"Element/Maintain/Configuration/Source/Build/Transaction/Frontend/Run.rs",
+
 			&["Layout::Resolve", "Layout::Kind::Frontend", "Layout::Knob"],
 		),
+
 		(
 			"Element/Maintain/Configuration/Source/Build/Transaction/Bundle/Cache/Run.rs",
+
 			&["Layout::Resolve", "Layout::Kind::Bundle", "Layout::Knob"],
 		),
+
 		(
 			"Element/Mountain/Composition/Configuration/Source/Registry/SettleRegistries/Reactor.rs",
+
 			&["Layout::Resolve", "Layout::Kind::Registry", "Limits_From_Env"],
 		),
+
 		(
 			"Element/Rest/Configuration/Source/Fact/Scan/Cache/Config/From_Env.rs",
+
 			&["Layout::Directory", "Layout::Kind::Fact"],
 		),
+
 		(
 			"Substrate/Hosted/Source/Scan/Cache.rs",
+
 			&["Layout::Resolve", "Layout::Kind::Scan", "Layout::Limits"],
 		),
+
 		(
 			"Element/Mountain/Configuration/Build/Reactor/Manifest.rs",
+
 			&[
 				"Layout::Directory",
+
 				"Layout::Kind::Mountain_Script",
+
 				"Layout::Limits",
 			],
 		),
+
 		(
 			"Element/Maintain/Configuration/Source/Documentation/Render/Crate.rs",
+
 			&["Layout::Limits", "Layout::Kind::Stage"],
 		),
 	];
@@ -1533,7 +1771,9 @@ fn Cache_Layout_Violations(Root: &Path) -> Vec<String> {
 	.unwrap_or_default();
 
 	if !Derivation.contains("land-deriver-cache-v1")
+
 		|| !Derivation.contains("LAND_DERIVER_CACHE_DIR")
+
 	{
 		Out.push(String::from(
 			"Substrate/Hosted/Source/Derivation/Incremental.rs: documented OS-temp cache-root exception drifted"
@@ -1545,6 +1785,7 @@ fn Cache_Layout_Violations(Root: &Path) -> Vec<String> {
 
 /// Static guard for package-scoped Identity revision and dependency identity.
 fn Identity_Scoped_Guard(Root: &Path) -> (bool, String) {
+
 	let Digest = Hosted::Scan::File::Text(
 		&Root.join("Substrate/Identity/Source/Snapshot/Digest.rs"),
 	)
@@ -1597,6 +1838,7 @@ fn Identity_Scoped_Guard(Root: &Path) -> (bool, String) {
 
 	(
 		Missing.is_empty(),
+
 		match Missing.is_empty() {
 			true => String::new(),
 
@@ -1607,6 +1849,7 @@ fn Identity_Scoped_Guard(Root: &Path) -> (bool, String) {
 
 /// Dependency keys a manifest references through `workspace = true`.
 fn Workspace_References(Manifest: &toml::Value) -> Vec<String> {
+
 	let mut Out: Vec<String> = Vec::new();
 
 	let mut Collect = |Container: &toml::Value| {
@@ -1614,10 +1857,13 @@ fn Workspace_References(Manifest: &toml::Value) -> Vec<String> {
 		{
 			if let Some(Entries) =
 				Container.get(Table).and_then(|Each| Each.as_table())
+
 			{
 				for (Key, Value) in Entries {
 					if Value.get("workspace").and_then(|Each| Each.as_bool())
+
 						== Some(true)
+
 					{
 						Out.push(Key.clone());
 					}
@@ -1630,6 +1876,7 @@ fn Workspace_References(Manifest: &toml::Value) -> Vec<String> {
 
 	if let Some(Targets) =
 		Manifest.get("target").and_then(|Each| Each.as_table())
+
 	{
 		for Target in Targets.values() {
 			Collect(Target);
@@ -1657,6 +1904,7 @@ fn Walk_Crate_Directories(
 
 	Is_Root: bool,
 ) {
+
 	if !Is_Root && !Directory.join("Cargo.toml").is_file() {
 		return;
 	}
@@ -1674,11 +1922,13 @@ fn Walk_Crate_Directories(
 	if !Is_Root {
 		if let Ok(Text) =
 			Hosted::Scan::File::Text(&Directory.join("Cargo.toml"))
+
 		{
 			if toml::from_str::<toml::Value>(&Text)
 				.ok()
 				.and_then(|Each| Each.get("workspace").cloned())
 				.is_some()
+
 			{
 				return;
 			}
@@ -1702,8 +1952,10 @@ fn Walk_Crate_Directories(
 /// honouring `[workspace] exclude` and nested workspaces.
 fn Discovered_Crate_Directories(
 	Root: &Path,
+
 	Manifest: &toml::Value,
 ) -> Vec<String> {
+
 	let Excluded: Vec<String> = Hosted::Workspace::Parse(Manifest)
 		.map(|Each| Each.Excluded)
 		.unwrap_or_default();
@@ -1713,9 +1965,13 @@ fn Discovered_Crate_Directories(
 	for Group in ["Substrate", "Element"] {
 		Walk_Crate_Directories(
 			Root,
+
 			&Root.join(Group),
+
 			&Excluded,
+
 			&mut Out,
+
 			true,
 		);
 	}
@@ -1732,6 +1988,7 @@ fn Discovered_Crate_Directories(
 /// `[workspace.dependencies]`, and internal workspace dependency entries point
 /// at current members and are referenced by at least one member.
 fn Workspace_Graph_Violations(Root: &Path, Members: &[String]) -> Vec<String> {
+
 	let Root_Text = Hosted::Scan::File::Text(&Root.join("Cargo.toml"))
 		.ok()
 		.map(|Text| Text.to_string())
@@ -1798,6 +2055,7 @@ fn Workspace_Graph_Violations(Root: &Path, Members: &[String]) -> Vec<String> {
 
 		for (Key, Value) in Table {
 			let Some(Path) = Value.get("path").and_then(|Each| Each.as_str())
+
 			else {
 				continue;
 			};
@@ -1806,6 +2064,7 @@ fn Workspace_Graph_Violations(Root: &Path, Members: &[String]) -> Vec<String> {
 
 			if !(Path_Text.starts_with("Element/")
 				|| Path_Text.starts_with("Substrate/"))
+
 			{
 				continue;
 			}
@@ -1839,6 +2098,7 @@ fn Workspace_Graph_Violations(Root: &Path, Members: &[String]) -> Vec<String> {
 /// Head/Tail owner. The projection is the exact concatenation of the two
 /// authored TOML sources; any other content is stale or hand-edited.
 fn Cargo_Config_Projection_Violations(Root: &Path) -> Vec<String> {
+
 	let Head = std::fs::read_to_string(Root.join(CARGO_CONFIG_HEAD));
 
 	let Tail = std::fs::read_to_string(Root.join(CARGO_CONFIG_TAIL));
@@ -1857,6 +2117,7 @@ fn Cargo_Config_Projection_Violations(Root: &Path) -> Vec<String> {
 
 			for (Index, (Left, Right)) in
 				Actual.lines().zip(Expected.lines()).enumerate()
+
 			{
 				if Left != Right {
 					Line = Index + 1;
@@ -1890,6 +2151,7 @@ fn Cargo_Config_Projection_Violations(Root: &Path) -> Vec<String> {
 
 /// Whether `Value` has a table key `Key` anywhere below it.
 fn ContainsKey(Value: &toml::Value, Key: &str) -> bool {
+
 	match Value {
 		toml::Value::Table(Table) => {
 			Table.iter().any(|(Name, Child)| {
@@ -1907,6 +2169,7 @@ fn ContainsKey(Value: &toml::Value, Key: &str) -> bool {
 
 /// Print the standalone `Tools BuildConfig` report and return its exit code.
 pub fn Run(Root: &Path) -> i32 {
+
 	let Report = Check(Root);
 
 	let mut Passed = 0usize;

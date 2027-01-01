@@ -22,6 +22,7 @@
 /// Returns `Fault::VerifyFaultEnum::Missing` when either root is not a directory, and
 /// `Fault::VerifyFaultEnum::Read` when a directory or file cannot be read.
 pub fn Fn(A:&Path, B:&Path) -> Result<Report::ReplayReportRow, Fault::VerifyFaultEnum> {
+
 	let Left = Collect::Fn(A)?;
 
 	let Right = Collect::Fn(B)?;
@@ -42,6 +43,7 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report::ReplayReportRow, Fault::VerifyFaul
 	let Checked:Vec<Option<Divergence::ReplayDivergence>> =
 		::Runtime::Pool::Ordered::Each::Fn(
 			&Ordered,
+
 			|Key:&String| -> Result<Option<Divergence::ReplayDivergence>, Fault::VerifyFaultEnum> {
 				let L = Left.get(Key);
 

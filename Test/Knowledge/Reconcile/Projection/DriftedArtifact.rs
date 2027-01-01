@@ -3,6 +3,7 @@
 /// A receipt whose artifact was rewritten no longer qualifies the operation.
 #[test]
 fn DriftedArtifact() {
+
 	let Each = crate::Support::Root::Fn("drifted");
 
 	crate::Support::Plan::Fn(&Each, &["A"]);
@@ -11,6 +12,7 @@ fn DriftedArtifact() {
 
 	std::fs::write(
 		Each.join(crate::Config::Artifact::Const),
+
 		"rewritten by another run",
 	)
 	.expect("the artifact is rewritten");
@@ -21,7 +23,9 @@ fn DriftedArtifact() {
 
 	assert_eq!(
 		Report.Missing,
+
 		vec!["A".to_string()],
+
 		"a drifted artifact leaves the operation unsatisfied"
 	);
 

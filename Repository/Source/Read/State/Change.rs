@@ -59,6 +59,7 @@ pub mod Kind {
 /// One path a repository reports as different.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StateChange {
+
 	/// The path, relative to the work tree.
 	pub Path:PathBuf,
 
@@ -70,14 +71,19 @@ pub struct StateChange {
 // Canonical RepositoryStateChange Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	StateChangeKind,
+
 	"RepositoryStateChange",
+
 	StateChange,
+
 	Columns = ["Path", "Kind"]
 );
+
 /// Canonical Container row for one StateChange.
 pub type StateChangeContainer = Carrier::Row<StateChangeKind>;
 
 impl StateChange {
+
 	/// Wraps this StateChange row as one canonical Container row.
 	pub fn As_Container(&self) -> StateChangeContainer {
 		StateChangeContainer::From_Body(String::from("RepositoryStateChange"), self.clone())

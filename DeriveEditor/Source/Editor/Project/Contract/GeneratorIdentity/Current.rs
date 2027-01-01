@@ -10,6 +10,7 @@
 //!   parent module owns the shared contract.
 
 impl ContractGeneratorIdentity {
+
 	/// The identity of the running producer.
 	pub fn Current() -> Self {
 		Self {

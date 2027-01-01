@@ -37,6 +37,7 @@
 
 /// One stamped output artifact rendered only on a pre-render cache miss.
 pub struct Job<'a> {
+
 	/// Output path (inside `LandRoot`).
 	pub At:PathBuf,
 
@@ -55,6 +56,7 @@ pub struct Job<'a> {
 
 /// One verbatim output artifact rendered only on a pre-render cache miss.
 pub struct Verbatim_Job<'a> {
+
 	/// Output path (inside `LandRoot`).
 	pub At:PathBuf,
 
@@ -88,6 +90,7 @@ pub fn Bytes<'a>(
 
 	Jobs:Vec<Job<'a>>,
 ) -> ErrorResultType<bool> {
+
 	Ok(Bytes_Emits(LandRoot, DryRun, Jobs)?
 		.iter()
 		.any(|Each| Each.Changed))
@@ -106,6 +109,7 @@ pub fn Bytes_Emits<'a>(
 
 	Jobs:Vec<Job<'a>>,
 ) -> ErrorResultType<Vec<::Generator::Codegen::Engine::Emit::Struct::EngineEmit>> {
+
 	let mut Tickets:Vec<Option<::Generator::Codegen::Engine::Emit::Skip::Ticket>> =
 		Vec::with_capacity(Jobs.len());
 
@@ -114,9 +118,13 @@ pub fn Bytes_Emits<'a>(
 	for (Index, Each) in Jobs.iter().enumerate() {
 		match ::Generator::Codegen::Engine::Emit::Skip::Begin(
 			LandRoot,
+
 			&Each.At,
+
 			Each.Producer,
+
 			Each.Renderer,
+
 			&Each.Material,
 		) {
 			::Generator::Codegen::Engine::Emit::Skip::Decision::Hit => {
@@ -162,9 +170,13 @@ pub fn Bytes_Emits<'a>(
 
 		let Emitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 			&Each.At,
+
 			Bytes,
+
 			Each.Producer,
+
 			DryRun,
+
 			None,
 		)?;
 
@@ -189,6 +201,7 @@ pub fn Verbatim<'a>(
 
 	Jobs:Vec<Verbatim_Job<'a>>,
 ) -> ErrorResultType<bool> {
+
 	let mut Tickets:Vec<Option<::Generator::Codegen::Engine::Emit::Skip::Ticket>> =
 		Vec::with_capacity(Jobs.len());
 
@@ -197,9 +210,13 @@ pub fn Verbatim<'a>(
 	for (Index, Each) in Jobs.iter().enumerate() {
 		match ::Generator::Codegen::Engine::Emit::Skip::Begin(
 			LandRoot,
+
 			&Each.At,
+
 			Each.Producer,
+
 			Each.Renderer,
+
 			&Each.Material,
 		) {
 			::Generator::Codegen::Engine::Emit::Skip::Decision::Hit => {
@@ -269,6 +286,7 @@ mod Test {
 
 		TestSupport::Scratch::Dir::Fn(
 			"land-codegen-batch",
+
 			&format!("{Label}-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
 		)
 	}
@@ -279,7 +297,9 @@ mod Test {
 
 		let Written = Bytes(
 			&Root,
+
 			false,
+
 			vec![
 				Job {
 					At: Root.join("One.txt"),
@@ -288,6 +308,7 @@ mod Test {
 					Material: String::from("material-one"),
 					Render: Box::new(|| Ok(b"one".to_vec())),
 				},
+
 				Job {
 					At: Root.join("Two.txt"),
 					Producer: "Test Producer",
@@ -303,18 +324,22 @@ mod Test {
 
 		assert_eq!(
 			std::fs::read(Root.join("One.txt")).expect("one"),
+
 			b"one".to_vec()
 		);
 
 		assert_eq!(
 			std::fs::read(Root.join("Two.txt")).expect("two"),
+
 			b"two".to_vec()
 		);
 
 		assert!(
 			!Bytes(
 				&Root,
+
 				false,
+
 				vec![Job {
 					At: Root.join("One.txt"),
 					Producer: "Test Producer",
@@ -324,12 +349,15 @@ mod Test {
 				}],
 			)
 			.expect("unchanged batch"),
+
 			"an unchanged batch reports no change"
 		);
 
 		let Failed = Bytes(
 			&Root,
+
 			false,
+
 			vec![
 				Job {
 					At: Root.join("Good.txt"),
@@ -338,6 +366,7 @@ mod Test {
 					Material: String::from("material-good"),
 					Render: Box::new(|| Ok(b"good".to_vec())),
 				},
+
 				Job {
 					At: Root.join("Bad.txt"),
 					Producer: "Test Producer",
@@ -347,6 +376,7 @@ mod Test {
 						Err(RuntimeErrorEnum::Refused(String::from("first render error")))
 					}),
 				},
+
 				Job {
 					At: Root.join("Later.txt"),
 					Producer: "Test Producer",
@@ -362,11 +392,13 @@ mod Test {
 
 		assert!(
 			Failed.to_string().contains("first render error"),
+
 			"first failing job in order is reported: {Failed}"
 		);
 
 		assert!(
 			!Root.join("Good.txt").exists(),
+
 			"no write happens when the ordered render phase fails"
 		);
 
@@ -379,20 +411,28 @@ mod Test {
 
 		let Job = |Name:&str, Text:&'static str| Verbatim_Job {
 			At: Root.join(Name),
+
 			Producer: "Test Producer",
+
 			Renderer: "Test::Batch::Verbatim/1",
+
 			Material: String::from("verbatim-material"),
+
 			Label: "test verbatim",
+
 			Render: Box::new(move || String::from(Text)),
 		};
 
 		assert!(
 			Verbatim(
 				&Root,
+
 				true,
+
 				vec![Job("One.txt", "one"), Job("Two.txt", "two")],
 			)
 			.expect("dry verbatim"),
+
 			"dry run reports missing outputs"
 		);
 
@@ -403,10 +443,13 @@ mod Test {
 		assert!(
 			Verbatim(
 				&Root,
+
 				false,
+
 				vec![Job("One.txt", "one"), Job("Two.txt", "two")],
 			)
 			.expect("real verbatim"),
+
 			"real run writes missing outputs"
 		);
 
@@ -417,10 +460,13 @@ mod Test {
 		assert!(
 			!Verbatim(
 				&Root,
+
 				true,
+
 				vec![Job("One.txt", "one"), Job("Two.txt", "two")],
 			)
 			.expect("dry verbatim current"),
+
 			"dry run compares current outputs"
 		);
 

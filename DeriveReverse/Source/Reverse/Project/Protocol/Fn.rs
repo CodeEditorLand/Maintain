@@ -15,6 +15,7 @@ pub fn Fn(
 
 	Schemas:&[Store::Contract::Schema::Type],
 ) -> ProjectProtocol {
+
 	let mut Selected_Proxies:Vec<Proxy::ProtocolProxy> = Vec::new();
 
 	for Each in Proxies {
@@ -39,6 +40,7 @@ pub fn Fn(
 		if Each.Kind != "interface"
 			|| Each.Module != ProtocolModule
 			|| !Each.Name.starts_with("ExtHost")
+
 		{
 			continue;
 		}

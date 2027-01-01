@@ -51,21 +51,25 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use ::FeatureCoverage::{Contract, Model};
 
 /// Input of the domain: the Land root.
 #[derive(Clone, Debug)]
 pub struct Input {
+
 	pub Root:PathBuf,
 }
 
 impl Input {
+
 	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
 }
 
 /// The effective surface provider of one surface row.
 #[derive(Clone, Debug)]
 struct Effective_Provider {
+
 	Provider:String,
 
 	RowKind:String,
@@ -78,6 +82,7 @@ struct Effective_Provider {
 /// The feature-level classification shared by every profile cell.
 #[derive(Clone, Debug)]
 struct Global_Class {
+
 	Class:Model::CoverageClass,
 
 	Owner:&'static str,
@@ -90,14 +95,17 @@ struct Global_Class {
 }
 
 fn Static_Verification() -> &'static str {
+
 	Common::Surface::State::Verification::Enum::Static.As_Str()
 }
 
 fn No_Verification() -> &'static str {
+
 	Common::Surface::State::Verification::Enum::None.As_Str()
 }
 
 fn Decision_Key(Decision:&Rest::Exclude::BuiltIn::Decision) -> &'static str {
+
 	match Decision {
 		Rest::Exclude::BuiltIn::Decision::TestOnly => "TestOnly",
 
@@ -109,6 +117,7 @@ fn Decision_Key(Decision:&Rest::Exclude::BuiltIn::Decision) -> &'static str {
 
 /// The workbench contribution area of a module path (`vs/` optional).
 pub(super) fn Contribution_Area(Module:&str) -> Option<&str> {
+
 	let Normal = Module.strip_prefix("vs/").unwrap_or(Module);
 
 	let Rest = Normal.strip_prefix("workbench/contrib/")?;
@@ -117,6 +126,7 @@ pub(super) fn Contribution_Area(Module:&str) -> Option<&str> {
 }
 
 pub(super) fn Is_Workbench_Contribution_Row(Module:&str) -> bool {
+
 	let Normal = Module.strip_prefix("vs/").unwrap_or(Module);
 
 	Normal.starts_with("workbench/contrib/")
@@ -128,6 +138,7 @@ fn Exclusion_For(
 
 	Extension:&str,
 ) -> Option<&'static Rest::Exclude::BuiltIn::Entry> {
+
 	for Entry in Rest::Exclude::BuiltIn::Entries {
 		if Entry.Directory == Directory {
 			return Some(Entry);
@@ -145,6 +156,7 @@ fn Exclusion_For(
 
 		let Matches = Last == Entry.Directory
 			|| Last.starts_with(&Prefix)
+
 			|| Entry.Directory.starts_with(&format!("{Last}-"));
 
 		if Matches {
@@ -156,6 +168,7 @@ fn Exclusion_For(
 }
 
 fn Is_Test_Only(Extension:&str, Directory:&str) -> bool {
+
 	Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const
 		.iter()
 		.any(|Each| *Each == Directory || (!Extension.is_empty() && *Each == Extension))
@@ -167,6 +180,7 @@ fn Match_Capability(
 
 	Names:&BBTreeSet<String>,
 ) -> Option<String> {
+
 	for Candidate in Candidates {
 		if Candidate.is_empty() {
 			continue;
@@ -187,12 +201,14 @@ fn Text_Column(
 
 	Name:&str,
 ) -> String {
+
 	Row.Column_Text(Name)
 }
 
 fn Effective_Providers(
 	Rows:&[Store::Derived::Row::DerivedRowType],
 ) -> BBTreeMap<String, Effective_Provider> {
+
 	let mut Map:BBTreeMap<String, Effective_Provider> = BBTreeMap::new();
 
 	for Row in Rows {
@@ -218,6 +234,7 @@ fn Effective_Providers(
 			"Generated" | "Override" => {
 				Map.insert(
 					Surface,
+
 					Effective_Provider { Provider, RowKind, Tile, Reason },
 				);
 			}
@@ -231,6 +248,7 @@ fn Effective_Providers(
 
 				Map.insert(
 					Surface,
+
 					Effective_Provider { Provider, RowKind, Tile, Reason },
 				);
 			}
@@ -249,11 +267,13 @@ fn Effective_Providers(
 /// Returns a message when the knowledge store, a required fact, a required
 /// derived row kind or the canonical `FeatureCore` is absent or cannot be read.
 pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
+
 	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if !Store_Path.is_file() {
 		return Err(format!(
 			"Target/Knowledge.redb is absent at {}; run `Rest Inspect Fact` and `Maintain Build` first",
+
 			Store_Path.display()
 		));
 	}
@@ -373,6 +393,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 	for Row in &Service_Plan {
 		Host_By_Capability.insert(
 			Row.Service.clone(),
+
 			(Row.Host.to_string(), Row.Owner.to_string()),
 		);
 	}
@@ -460,6 +481,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 			match Witness.Subject {
 				Common::Disable::Policy::WitnessSubject::Capability(Name)
+
 				| Common::Disable::Policy::WitnessSubject::Contribution(Name) => Some(Name),
 			}
 		});
@@ -495,6 +517,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 		let Capability = match Match_Capability(
 			&[Area_Name, Suffix, Policy_Capability],
+
 			&Capability_Names,
 		) {
 			Some(Name) => Name,
@@ -515,15 +538,21 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 				Reason:format!(
 					"{}: {} (Rest::Exclude::BuiltIn `{}`)",
+
 					Decision_Key(&Entry.Decision),
+
 					Entry.Reason,
+
 					Entry.Directory
 				),
 
 				Evidence:format!(
 					"Rest::Exclude::BuiltIn::Entries directory={} capability={} decision={}",
+
 					Entry.Directory,
+
 					Entry.Capability,
+
 					Decision_Key(&Entry.Decision)
 				),
 
@@ -543,11 +572,13 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 				Reason:format!(
 					"Common::Disable::Policy Witness disables capability {} at `{Module}`",
+
 					Policy_Capability
 				),
 
 				Evidence:format!(
 					"Common::Disable::Policy::Witness module=`{Module}` subject={}",
+
 					Policy_Capability
 				),
 
@@ -601,6 +632,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 							Reason:format!(
 								"stock workbench area reachable in the upstream workbench module graph ({Module_Count} module(s), sides={})",
+
 								Sides.join("|")
 							),
 
@@ -622,6 +654,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 							Evidence:format!(
 								"Upstream.FeatureArea {}",
+
 								Area.ID
 							),
 
@@ -633,6 +666,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 				"BuiltInExtension" => match Extensions
 					.iter()
 					.find(|Each| Each.Directory == Area_Name || Each.ID == Area.Extension)
+
 				{
 					Some(Extension) => Global_Class {
 						Class:Model::CoverageClass::Stock,
@@ -641,11 +675,13 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 						Reason:format!(
 							"built-in extension {} contributes through the stock extension host",
+
 							Extension.ID
 						),
 
 						Evidence:format!(
 							"Upstream.ContributionExtension {} (directory {})",
+
 							Extension.ID, Extension.Directory
 						),
 
@@ -669,6 +705,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 						Evidence:format!(
 							"Upstream.FeatureArea {} + Upstream.ContributionMeta scanned={}",
+
 							Area.ID, Meta.Scanned
 						),
 
@@ -687,11 +724,13 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 							Reason:format!(
 								"product.json builtInExtensions pin {} staged and SHA-256 verified by Rest Extension Builtin",
+
 								Area.Extension
 							),
 
 							Evidence:format!(
 								"Upstream.FeatureArea {} + Rest::Extension::Builtin::Pin",
+
 								Area.ID
 							),
 
@@ -705,11 +744,13 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 							Reason:format!(
 								"product feature {} has no typed coverage row producer",
+
 								Area.Name
 							),
 
 							Evidence:format!(
 								"Upstream.FeatureArea {} ({})",
+
 								Area.ID, Area.Evidence
 							),
 
@@ -742,6 +783,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 						let Surface = format!(
 							"VSCodeAPI/{}",
+
 							Api.Key.replacen('.', "/", 1)
 						);
 
@@ -769,6 +811,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 					let Evidence = format!(
 						"Upstream.VSCodeAPI namespace={} members={Total} native={Native} relay={Relay} discard={Discard} gap={Gap_Count}; Derived.Surface effective providers",
+
 						Area.Name
 					);
 
@@ -780,6 +823,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 							Reason:format!(
 								"vscode.{} namespace has no VSCodeAPI fact member",
+
 								Area.Name
 							),
 
@@ -795,6 +839,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 							Reason:format!(
 								"{Gap_Count} of {Total} vscode.{} member(s) resolve no effective provider (first: {First_Gap})",
+
 								Area.Name
 							),
 
@@ -810,6 +855,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 							Reason:format!(
 								"{Native} of {Total} vscode.{} member(s) bind native host tiles",
+
 								Area.Name
 							),
 
@@ -825,6 +871,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 							Reason:format!(
 								"{Discard} of {Total} vscode.{} member(s) are typed Discard decisions",
+
 								Area.Name
 							),
 
@@ -840,6 +887,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 							Reason:format!(
 								"all {Total} vscode.{} member(s) relay to the stock renderer",
+
 								Area.Name
 							),
 
@@ -917,14 +965,20 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 						.Capabilities
 						.iter()
 						.find(|Each| Each.Name == Feature.Capability)
+
 					{
 						Some(Resolution) => {
 							let Evidence = format!(
 								"FeatureCore.ProfileSurfaces profile={} capability={}={} host={} owner={}",
+
 								Profile_Row.Profile,
+
 								Resolution.Name,
+
 								Resolution.Value,
+
 								Resolution.Host,
+
 								Resolution.Owner
 							);
 
@@ -936,6 +990,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 									format!(
 										"capability {} resolves Disabled in profile {}",
+
 										Resolution.Name, Profile_Row.Profile
 									),
 
@@ -951,6 +1006,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 									format!(
 										"capability {}={} is outside the declared values in profile {}",
+
 										Resolution.Name, Resolution.Value, Profile_Row.Profile
 									),
 
@@ -968,10 +1024,15 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 									format!(
 										"capability {}={} host={} owner={} in profile {}",
+
 										Resolution.Name,
+
 										Resolution.Value,
+
 										Resolution.Host,
+
 										Resolution.Owner,
+
 										Profile_Row.Profile
 									),
 
@@ -987,10 +1048,15 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 									format!(
 										"capability {}={} host={} owner={} in profile {}",
+
 										Resolution.Name,
+
 										Resolution.Value,
+
 										Resolution.Host,
+
 										Resolution.Owner,
+
 										Profile_Row.Profile
 									),
 
@@ -1006,6 +1072,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 									format!(
 										"capability {} resolves host=Disabled in profile {}",
+
 										Resolution.Name, Profile_Row.Profile
 									),
 
@@ -1021,9 +1088,13 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 
 									format!(
 										"capability {}={} has no classified host `{}` in profile {}",
+
 										Resolution.Name,
+
 										Resolution.Value,
+
 										Resolution.Host,
+
 										Profile_Row.Profile
 									),
 
@@ -1212,6 +1283,7 @@ pub fn Fn(Root:&Path) -> Result<Model::Matrix, String> {
 pub struct Domain;
 
 impl Hosted::Derivation::Domain for Domain {
+
 	type Input = Input;
 
 	type Output = Model::Matrix;
@@ -1242,6 +1314,7 @@ impl Hosted::Derivation::Domain for Domain {
 		for Relative in Contract::FingerprintDirectories {
 			let Files = crate::FeatureCore::Contract::Directory_Files(
 				&Input.Root,
+
 				Relative,
 			)
 			.map_err(|Cause| {
@@ -1259,6 +1332,7 @@ impl Hosted::Derivation::Domain for Domain {
 
 		let Store_Path = Contract::Join(
 			&Input.Root,
+
 			Common::Profile::Layout::Build::StoreFile::Const,
 		);
 
@@ -1266,6 +1340,7 @@ impl Hosted::Derivation::Domain for Domain {
 			.map_err(|Cause| {
 				Hosted::Derivation::Error::Fn(
 					Self::ID,
+
 					format!("store snapshot: {Cause}"),
 				)
 			})?;
@@ -1274,6 +1349,7 @@ impl Hosted::Derivation::Domain for Domain {
 			let Digest = Store_Snapshot.Digest(Family).map_err(|Cause| {
 				Hosted::Derivation::Error::Fn(
 					Self::ID,
+
 					format!("store table {Family}: {Cause}"),
 				)
 			})?;
@@ -1287,6 +1363,7 @@ impl Hosted::Derivation::Domain for Domain {
 			.map_err(|Cause| {
 				Hosted::Derivation::Error::Fn(
 					Self::ID,
+
 					format!("derived snapshot: {Cause}"),
 				)
 			})?;
@@ -1298,6 +1375,7 @@ impl Hosted::Derivation::Domain for Domain {
 
 			(
 				Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
+
 				"MainThreadProtocol",
 			),
 
@@ -1306,6 +1384,7 @@ impl Hosted::Derivation::Domain for Domain {
 			let Rows = Derived.Read(Kind).map_err(|Cause| {
 				Hosted::Derivation::Error::Fn(
 					Self::ID,
+
 					format!("derived {Name} rows: {Cause}"),
 				)
 			})?;
@@ -1316,6 +1395,7 @@ impl Hosted::Derivation::Domain for Domain {
 				let Bytes = Store::Derived::Codec::Encode(Row).map_err(|Cause| {
 					Hosted::Derivation::Error::Fn(
 						Self::ID,
+
 						format!("derived {Name} row encode: {Cause}"),
 					)
 				})?;
@@ -1330,8 +1410,11 @@ impl Hosted::Derivation::Domain for Domain {
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
+
 			Self::VERSION,
+
 			&Input.Root.to_string_lossy(),
+
 			&Parts,
 		)
 	}
@@ -1347,8 +1430,11 @@ impl Hosted::Derivation::Domain for Domain {
 		for Each in &Matrix.Gaps {
 			Context.Finding(
 				Hosted::Derivation::Severity::Note,
+
 				"feature-coverage-gap",
+
 				Each.Detail.as_str(),
+
 				Some(Each.ID.as_str()),
 			);
 		}

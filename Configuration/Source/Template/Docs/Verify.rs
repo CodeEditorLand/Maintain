@@ -57,182 +57,349 @@ pub const Owner:&str = "Element/Maintain/Configuration/Source/Template/Docs/Veri
 /// Removed projection/metadata claims that authored docs must no longer make.
 const Stale_Claims:&[&str] = &[
 	"Catalog::JSON",
+
 	"Catalog::Ledger_JSON",
+
 	"Catalog::Schema",
+
 	"Land.DerivationCatalog/1",
+
 	"Registry::JSON",
+
 	"Generator_Value",
+
 	"Ledger_Value",
+
 	"WorkspaceTopology::Render",
+
 	"WorkspaceTopology::Emit",
+
 	"Projection_Texts",
+
 	"Owner::Ownership_Inputs",
+
 	"Element/Maintain/Generator/Source/Registry",
+
 	"Codegen/Source",
+
 	"CodegenGenerator",
+
 	"Derive/Source/DTO",
+
 	"Element/Maintain/Configuration/Source/Build/Transaction/Mountain",
+
 	"Element/Maintain/Configuration/Source/Derive",
+
 	"Element/Maintain/Configuration/Source/Format",
+
 	"Element/Maintain/Configuration/Source/Query",
+
 	"Element/Maintain/Configuration/Source/Release",
+
 	"Element/Maintain/Configuration/Source/Repository",
+
 	"Element/Maintain/Configuration/Source/Boundary",
+
 	"Element/Maintain/Configuration/Source/Container",
+
 	"Element/Maintain/Configuration/Source/DecisionPolicy",
+
 	"Element/Maintain/Configuration/Source/Fixture",
+
 	"Element/Maintain/Configuration/Source/Manifest",
+
 	"Element/Maintain/Configuration/Source/Mine",
+
 	"Element/Maintain/Configuration/Source/Plan",
+
 	"Element/Maintain/Configuration/Source/Receipt",
+
 	"Element/Maintain/Configuration/Source/Reconcile",
+
 	"Element/Maintain/Configuration/Source/Resolve",
+
 	"Element/Maintain/Configuration/Source/Serve",
+
 	"Element/Maintain/Configuration/Source/StateAuthority",
+
 	"Element/Maintain/Configuration/Source/Transfer",
+
 	"Element/Maintain/Configuration/Source/Verify",
+
 	"Element/Maintain/Configuration/Source/Viewer",
+
 	"Element/Maintain/Configuration/Source/Watch",
+
 	"Element/Maintain/Configuration/Source/Validate/Report",
+
 	"Element/Maintain/Configuration/Source/Validate/Options",
+
 	"Element/Maintain/Configuration/Source/Validate/Repository",
+
 	"Element/Maintain/Configuration/Source/Validate/Parse",
+
 	"Element/Maintain/Configuration/Source/Dependency",
+
 	"Element/Maintain/Configuration/Source/ServiceGraph",
+
 	"SpawnCocoonIOForwarders",
+
 	"Configuration/Source/VSCode/Parse/Read_Fact.rs",
+
 	"Configuration/Source/VSCode/Parse/Protocol_Table.rs",
+
 	"Validate::Report",
+
 	"Validate::Options",
+
 	"Validate::Repository",
+
 	"Validate::Parse",
+
 	"Element/Maintain/CodegenOutput/Source/Output/Tier",
+
 	"Element/Maintain/CodegenOutput/Source/Output/Transport",
+
 	"Element/Maintain/CodegenContract/Source/Derivation/DTO",
+
 	"Element/Maintain/CodegenContract/Source/Generator/DTO",
+
 	"Element/Maintain/CodegenProduct/Source/ProductIdentity.ts",
+
 	"Derive::DTO",
+
 	"Derive::Transport",
+
 	"Codegen::Product::Environment",
+
 	"Codegen::Output::Tier",
+
 	"Codegen::Output::Transport",
+
 	"Codegen::Generator::DTO",
+
 	"Codegen::Derivation::DTO",
+
 	"Codegen::Contract",
+
 	"Codegen::Sync",
+
 	"Element/Maintain/Configuration/Source/Knowledge/Ask",
+
 	"Element/Maintain/Configuration/Source/Knowledge/Claim",
+
 	"Element/Maintain/Configuration/Source/Knowledge/Dispatch",
+
 	"Element/Maintain/Configuration/Source/Knowledge/Duplicate",
+
 	"Element/Maintain/Configuration/Source/Knowledge/Ingest",
+
 	"Element/Maintain/Configuration/Source/Knowledge/Publish",
+
 	"Element/Maintain/Configuration/Source/Knowledge/Reconcile",
+
 	"Element/Maintain/Configuration/Source/Knowledge/Round",
+
 	"Element/Maintain/Configuration/Source/Knowledge/Workaround",
+
 	"Element/Maintain/Configuration/Source/Knowledge/Flow",
+
 	"Element/Maintain/Configuration/Source/Knowledge/Cycle",
+
 	"Element/Maintain/Configuration/Source/Knowledge/Store",
+
 	"Element/Maintain/Configuration/Source/Performance/Metrics/Documentation",
+
 	"Element/Maintain/Configuration/Source/Template/Stage",
+
 	"Element/Maintain/Configuration/Source/Template/CargoConfig",
+
 	"Element/Maintain/Configuration/Source/Template/TsconfigCheck",
+
 	"Element/Maintain/Configuration/Source/Template/NPMrc",
+
 	"Element/Maintain/Configuration/Source/Template/Index",
+
 	"Element/Maintain/Configuration/Source/Template/Render",
+
 	"Element/Maintain/Configuration/Source/Template/Model",
+
 	"Performance::Metrics::Documentation",
+
 	"Template::Stage",
+
 	"Template::CargoConfig",
+
 	"Template::TsconfigCheck",
+
 	"Template::NPMrc",
+
 	"Template::Index",
+
 	"Template::Render",
+
 	"Template::Model",
+
 	"Derive::*::Registry",
+
 	"Element/Maintain/Configuration/Source/Manual/JSON",
+
 	"Element/Maintain/Configuration/Source/Manual/Lexeme",
+
 	"Element/Maintain/Configuration/Source/Manual/Model",
+
 	"Element/Maintain/Configuration/Source/Manual/Pages",
+
 	"Element/Maintain/Configuration/Source/Manual/Paths",
+
 	"Element/Maintain/Configuration/Source/Manual/Render",
+
 	"Element/Maintain/Configuration/Source/Manual/Text",
+
 	"Element/Maintain/Configuration/Source/Manual/Write",
+
 	"Element/Maintain/Configuration/Source/Facts",
+
 	"Element/Maintain/Configuration/Source/Tools/BuildConfig",
+
 	"Element/Maintain/Configuration/Source/Tools/CoverageMatrix",
+
 	"Element/Maintain/Configuration/Source/Tools/NLS",
+
 	"Element/Maintain/Configuration/Source/Tools/PruneIncremental",
+
 	"Element/Maintain/Configuration/Source/Tools/TauriConfig",
+
 	"Element/Maintain/Configuration/Source/Tools/TauriGlobalAPI",
+
 	"Element/Maintain/Configuration/Source/Tools/TauriScripts",
+
 	"Element/Maintain/Configuration/Source/Configuration/Binary",
+
 	"Element/Maintain/Configuration/Source/Configuration/CLI",
+
 	"Element/Maintain/Configuration/Source/Configuration/Environment",
+
 	"Element/Maintain/Configuration/Source/Configuration/Feature",
+
 	"Element/Maintain/Configuration/Source/Configuration/Output",
+
 	"Element/Maintain/Configuration/Source/Configuration/Parse",
+
 	"Element/Maintain/Configuration/Source/Configuration/Template",
+
 	"Element/Maintain/Configuration/Source/Performance/Catalog",
+
 	"Element/Maintain/Configuration/Source/Performance/Contract",
+
 	"Element/Maintain/Configuration/Source/Performance/Evaluate",
+
 	"Element/Maintain/Configuration/Source/Performance/Model",
+
 	"Element/Maintain/Configuration/Source/Performance/Store",
+
 	"Element/Maintain/Configuration/Source/Census",
+
 	"Element/Maintain/Configuration/Source/CLI/Eliminate",
+
 	"Element/Maintain/Configuration/Source/Adapter",
+
 	"Element/Maintain/Configuration/Source/Assembly",
+
 	"Element/Maintain/Configuration/Source/Uses",
+
 	"CLI::Eliminate",
+
 	"Element/Maintain/Configuration/Source/Documentation/Active",
+
 	"Element/Maintain/Configuration/Source/Documentation/Header",
+
 	"Element/Maintain/Configuration/Source/Documentation/Policy",
+
 	"Element/Maintain/Configuration/Source/Documentation/Scope",
+
 	"Element/Maintain/Configuration/Source/Documentation/Tree",
+
 	"Element/Maintain/Configuration/Source/Documentation/Verb",
+
 	"Element/Maintain/Configuration/Source/Documentation/_headers",
+
 	"Element/Maintain/Configuration/Source/Run/Setup/Argument",
+
 	"Element/Maintain/Configuration/Source/Run/Entry/Error",
+
 	"Element/Maintain/Configuration/Source/Run/Setup/Config",
+
 	"Element/Maintain/Configuration/Source/Run/Setup/Profile",
+
 	"Element/Maintain/Configuration/Source/Run/Values",
+
 	"Element/Maintain/Configuration/Source/Run/Lifecycle/Log",
+
 	"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher",
+
 	"Element/Maintain/Configuration/Source/Build/Contract/Fallback",
+
 	"Element/Maintain/Configuration/Source/Build/Contract/Target",
+
 	"Element/Maintain/Configuration/Source/Build/Contract/Environment",
+
 	"Element/Maintain/Configuration/Source/Build/Contract/Manifest",
+
 	"Element/Maintain/Configuration/Source/Build/Contract/Error",
+
 	"Element/Maintain/Configuration/Source/Build/Contract/Argument",
+
 	"Element/Maintain/Configuration/Source/LanguageAssociations/Model",
+
 	"Element/Maintain/Configuration/Source/LanguageAssociations/Compute",
+
 	"Element/Maintain/Configuration/Source/LanguageAssociations/Facts",
+
 	"Element/Maintain/Configuration/Source/AssetTables/Model",
+
 	"Element/Maintain/Configuration/Source/AssetTables/Compute",
+
 	"Element/Maintain/Configuration/Source/AssetTables/Facts",
+
 	"Element/Maintain/Configuration/Source/ContributionGraph/Model",
+
 	"Element/Maintain/Configuration/Source/ContributionGraph/Facts",
+
 	"Element/Maintain/Configuration/Source/VerificationMatrix/Model",
+
 	"Element/Maintain/Configuration/Source/VerificationMatrix/Render",
+
 	"Element/Maintain/Configuration/Source/VerificationMatrix/Evaluate",
+
 	"Element/Maintain/Configuration/Source/VerificationMatrix/Registry",
+
 	"Element/Maintain/Configuration/Source/FeatureMatrix/Contract",
+
 	"Element/Maintain/Configuration/Source/FeatureMatrix/Cargo",
+
 	"Element/Maintain/Configuration/Source/FeatureMatrix/Facts",
+
 	"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology",
 ];
 
 /// Generator-crate codegen symbols that authored docs must qualify with `Generator::`.
 const Qualified_Codegen_Symbols:&[&str] = &[
 	"Codegen::Engine::Emit",
+
 	"Codegen::Engine::Show",
+
 	"Codegen::Engine::Table",
+
 	"Codegen::Engine::{",
+
 	"Codegen::Output::Eliminated",
 ];
 
 /// Result of one authored-docs verification pass.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Outcome {
+
 	/// Authored Element README files checked.
 	pub Element_Readmes:usize,
 
@@ -253,6 +420,7 @@ pub struct Outcome {
 }
 
 impl Outcome {
+
 	/// Whether every authored docs link/count and cache check passed.
 	pub fn Passed(&self) -> bool { self.Failures.is_empty() }
 }
@@ -264,12 +432,14 @@ impl Outcome {
 ///
 /// Returns the joined verification failure causes when any check fails.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
+
 	let (Result, Measured) = Hosted::Stage::Measure(|| Verify(LandRoot));
 
 	let Success = Result.as_ref().is_ok_and(|Each| Each.Passed());
 
 	let mut Detail = Hosted::Stage::Detail::New(
 		Hosted::Stage::Cache_Status::Uncached,
+
 		Hosted::Stage::Why_Rebuilt::Always_Run,
 	)
 	.With_Changed(false)
@@ -278,10 +448,15 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	if let Ok(Each) = &Result {
 		let Digest = Hosted::Stage::Digest_Parts(&[
 			&Each.Element_Readmes.to_string(),
+
 			&Each.GitHub_Docs.to_string(),
+
 			&Each.Links.to_string(),
+
 			&Each.Counts.to_string(),
+
 			&Each.Caches.to_string(),
+
 			&Each.Failures.len().to_string(),
 		]);
 
@@ -295,6 +470,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 		Ok(Outcome) => Err(format!(
 			"docs verification failed: {}",
+
 			Outcome.Failures.join("; ")
 		)),
 
@@ -309,6 +485,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 ///
 /// Returns an error when the Element or GitHub docs directories cannot be read.
 pub fn Verify(LandRoot:&Path) -> Result<Outcome, String> {
+
 	let mut Out = Outcome::default();
 
 	let Element_Root = LandRoot.join("Element");
@@ -331,17 +508,20 @@ pub fn Verify(LandRoot:&Path) -> Result<Outcome, String> {
 	for Name in &Elements {
 		Canonical.insert(
 			Name.clone(),
+
 			format!("{}/{Name}", crate::Template::Run::Repository::Const),
 		);
 	}
 
 	Canonical.insert(
 		String::from("Land"),
+
 		format!("{}/Land", crate::Template::Run::Repository::Const),
 	);
 
 	Canonical.insert(
 		String::from("Editor"),
+
 		String::from(crate::Template::Run::Repository::Editor),
 	);
 
@@ -374,6 +554,7 @@ pub fn Verify(LandRoot:&Path) -> Result<Outcome, String> {
 							if Expected.map(String::as_str) != Some(Url.as_str()) {
 								Out.Failures.push(format!(
 									"{}: reference link {Required} -> {Url}",
+
 									Path.display()
 								));
 							}
@@ -381,6 +562,7 @@ pub fn Verify(LandRoot:&Path) -> Result<Outcome, String> {
 
 						None => Out.Failures.push(format!(
 							"{}: missing reference link {Required}",
+
 							Path.display()
 						)),
 					}
@@ -438,13 +620,16 @@ pub fn Verify(LandRoot:&Path) -> Result<Outcome, String> {
 				Check_Relative_Links(LandRoot, Path, &Text, &mut Out);
 
 				if Path.file_name().and_then(|Each| Each.to_str())
+
 					== Some("VSCode-API-Coverage-Matrix.md")
+
 				{
 					match ::ToolsCore::CoverageMatrix::Verify_At(LandRoot, Path) {
 						Ok(_) => Out.Counts += 1,
 
 						Err(Cause) => Out.Failures.push(format!(
 							"{}: {Cause}",
+
 							Path.display()
 						)),
 					}
@@ -467,6 +652,7 @@ fn Check_Element_Index(
 
 	Out:&mut Outcome,
 ) {
+
 	let Path = LandRoot.join(crate::Template::Run::IndexFile::Const);
 
 	let Text = match Hosted::Scan::File::Text(&Path) {
@@ -510,8 +696,11 @@ fn Check_Element_Index(
 	if Cards.len() != crate::Template::Registry::Names.len() {
 		Out.Failures.push(format!(
 			"{}: card count {} != {} template Elements",
+
 			Path.display(),
+
 			Cards.len(),
+
 			crate::Template::Registry::Names.len()
 		));
 	}
@@ -526,6 +715,7 @@ fn Check_Element_Index(
 				if Expected.map(String::as_str) != Some(Url.as_str()) {
 					Out.Failures.push(format!(
 						"{}: card link {Name} -> {Url}",
+
 						Path.display()
 					));
 				}
@@ -533,6 +723,7 @@ fn Check_Element_Index(
 
 			None => Out.Failures.push(format!(
 				"{}: missing card link {Name}",
+
 				Path.display()
 			)),
 		}
@@ -548,11 +739,13 @@ fn Check_Element_Index(
 
 			Some(Found) => Out.Failures.push(format!(
 				"{}: reference link {Name} -> {Found}",
+
 				Path.display()
 			)),
 
 			None => Out.Failures.push(format!(
 				"{}: missing reference link {Name}",
+
 				Path.display()
 			)),
 		}
@@ -568,6 +761,7 @@ fn Check_Definitions(
 
 	Out:&mut Outcome,
 ) {
+
 	for (Name, Url) in Definitions {
 		let Some(Expected) = Canonical.get(Name) else {
 			continue;
@@ -578,6 +772,7 @@ fn Check_Definitions(
 		if Expected != Url {
 			Out.Failures.push(format!(
 				"{}: reference link {Name} -> {Url} (expected {Expected})",
+
 				Path.display()
 			));
 		}
@@ -585,6 +780,7 @@ fn Check_Definitions(
 }
 
 fn Reference_Definitions(Text:&str) -> BBTreeMap<String, String> {
+
 	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Line in Text.lines() {
@@ -599,9 +795,13 @@ fn Reference_Definitions(Text:&str) -> BBTreeMap<String, String> {
 		};
 
 		if Name.is_empty()
+
 			|| Name.contains(']')
+
 			|| Name.contains(' ')
+
 			|| !Name.chars().all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
+
 		{
 			continue;
 		}
@@ -617,6 +817,7 @@ fn Reference_Definitions(Text:&str) -> BBTreeMap<String, String> {
 }
 
 fn Check_Counts(Path:&Path, Text:&str, Expected:usize, Out:&mut Outcome) {
+
 	for Line in Text.lines() {
 		Check_Digits_Before(Path, Line, "-Element repository", Expected, Out);
 
@@ -641,6 +842,7 @@ fn Check_Digits_Before(
 
 	Out:&mut Outcome,
 ) {
+
 	let mut Rest = Line;
 
 	while let Some(At) = Rest.find(Marker) {
@@ -676,6 +878,7 @@ fn Check_Digits_After(
 
 	Out:&mut Outcome,
 ) {
+
 	let mut Rest = Line;
 
 	while let Some(At) = Rest.find(Prefix) {
@@ -705,6 +908,7 @@ fn Check_Number(
 
 	Out:&mut Outcome,
 ) {
+
 	Out.Counts += 1;
 
 	match Digits.parse::<usize>() {
@@ -712,23 +916,27 @@ fn Check_Number(
 
 		Ok(Value) => Out.Failures.push(format!(
 			"{}: count {Value} before `{Marker}` != {Expected}",
+
 			Path.display()
 		)),
 
 		Err(_) => Out.Failures.push(format!(
 			"{}: unparsable count `{Digits}` before `{Marker}`",
+
 			Path.display()
 		)),
 	}
 }
 
 fn Check_Stale_Claims(Path:&Path, Text:&str, Out:&mut Outcome) {
+
 	Out.Counts += 1;
 
 	for &Claim in Stale_Claims {
 		if Text.contains(Claim) {
 			Out.Failures.push(format!(
 				"{}: stale metadata claim `{Claim}`",
+
 				Path.display()
 			));
 		}
@@ -741,6 +949,7 @@ fn Check_Stale_Claims(Path:&Path, Text:&str, Out:&mut Outcome) {
 			if !Rest[..At].ends_with("Generator::") {
 				Out.Failures.push(format!(
 					"{}: stale metadata claim `{Symbol}`",
+
 					Path.display()
 				));
 
@@ -753,6 +962,7 @@ fn Check_Stale_Claims(Path:&Path, Text:&str, Out:&mut Outcome) {
 }
 
 fn Check_Relative_Links(LandRoot:&Path, Path:&Path, Text:&str, Out:&mut Outcome) {
+
 	Out.Counts += 1;
 
 	let Doc_Dir = Path.parent().unwrap_or(Path);
@@ -775,12 +985,19 @@ fn Check_Relative_Links(LandRoot:&Path, Path:&Path, Text:&str, Out:&mut Outcome)
 		Rest = &Tail[End.max(1)..];
 
 		if Target.is_empty()
+
 			|| Target.starts_with("http:")
+
 			|| Target.starts_with("https:")
+
 			|| Target.starts_with("mailto:")
+
 			|| Target.starts_with("data:")
+
 			|| Target.starts_with('#')
+
 			|| Target.starts_with('/')
+
 		{
 			continue;
 		}
@@ -800,6 +1017,7 @@ fn Check_Relative_Links(LandRoot:&Path, Path:&Path, Text:&str, Out:&mut Outcome)
 		if !Doc_Dir.join(Target).exists() && !LandRoot.join(Target).exists() {
 			Out.Failures.push(format!(
 				"{}: missing relative link `{Target}`",
+
 				Path.display()
 			));
 		}
@@ -829,12 +1047,19 @@ fn Check_Relative_Links(LandRoot:&Path, Path:&Path, Text:&str, Out:&mut Outcome)
 		};
 
 		if Target.is_empty()
+
 			|| Target.starts_with("http:")
+
 			|| Target.starts_with("https:")
+
 			|| Target.starts_with("mailto:")
+
 			|| Target.starts_with("data:")
+
 			|| Target.starts_with('#')
+
 			|| Target.starts_with('/')
+
 		{
 			continue;
 		}
@@ -854,6 +1079,7 @@ fn Check_Relative_Links(LandRoot:&Path, Path:&Path, Text:&str, Out:&mut Outcome)
 		if !Doc_Dir.join(Target).exists() && !LandRoot.join(Target).exists() {
 			Out.Failures.push(format!(
 				"{}: missing relative link `{Target}`",
+
 				Path.display()
 			));
 		}
@@ -861,6 +1087,7 @@ fn Check_Relative_Links(LandRoot:&Path, Path:&Path, Text:&str, Out:&mut Outcome)
 }
 
 fn Check_Source_Paths(LandRoot:&Path, Path:&Path, Text:&str, Out:&mut Outcome) {
+
 	Out.Counts += 1;
 
 	let Prefix = "Element/Maintain/";
@@ -887,15 +1114,25 @@ fn Check_Source_Paths(LandRoot:&Path, Path:&Path, Text:&str, Out:&mut Outcome) {
 		Rest = &Tail[End.max(1)..];
 
 		if After == Some('*')
+
 			|| After == Some('<')
+
 			|| After == Some('{')
+
 			|| Token.contains('*')
+
 			|| Token.contains('<')
+
 			|| Token.contains('>')
+
 			|| Token.contains('{')
+
 			|| Token.contains('}')
+
 			|| Token.contains("...")
+
 			|| Token.starts_with("Element/Maintain/Target/")
+
 		{
 			continue;
 		}
@@ -903,6 +1140,7 @@ fn Check_Source_Paths(LandRoot:&Path, Path:&Path, Text:&str, Out:&mut Outcome) {
 		if !LandRoot.join(Token).exists() {
 			Out.Failures.push(format!(
 				"{}: missing Maintain source path `{Token}`",
+
 				Path.display()
 			));
 		}
@@ -923,9 +1161,13 @@ fn Check_Source_Paths(LandRoot:&Path, Path:&Path, Text:&str, Out:&mut Outcome) {
 	} else if Path.starts_with(&LandRoot.join("Documentation/GitHub")) {
 		Check_Relative_Source_Paths(
 			&Element_Root.join("Maintain"),
+
 			"Maintain",
+
 			Path,
+
 			Text,
+
 			Out,
 		);
 	}
@@ -942,6 +1184,7 @@ fn Check_Relative_Source_Paths(
 
 	Out:&mut Outcome,
 ) {
+
 	let Relative_Prefix = "Configuration/Source/";
 
 	let mut Rest = Text;
@@ -969,20 +1212,30 @@ fn Check_Relative_Source_Paths(
 
 		if Before.map_or(false, |Each| {
 			Each.is_ascii_alphanumeric()
+
 				|| matches!(Each, '_' | '.' | '/' | '-')
 		}) {
 			continue;
 		}
 
 		if After == Some('*')
+
 			|| After == Some('<')
+
 			|| After == Some('{')
+
 			|| Token.contains('*')
+
 			|| Token.contains('<')
+
 			|| Token.contains('>')
+
 			|| Token.contains('{')
+
 			|| Token.contains('}')
+
 			|| Token.contains("...")
+
 		{
 			continue;
 		}
@@ -990,6 +1243,7 @@ fn Check_Relative_Source_Paths(
 		if !Owner_Root.join(Token).exists() {
 			Out.Failures.push(format!(
 				"{}: missing {Element_Name} source path `{Token}`",
+
 				Path.display()
 			));
 		}
@@ -1003,6 +1257,7 @@ fn Marker_At(
 
 	Name:&str,
 ) -> Option<Hosted::Stage::Cache::Marker> {
+
 	Manager
 		.Entries()
 		.into_iter()
@@ -1011,6 +1266,7 @@ fn Marker_At(
 }
 
 fn Check_Caches(LandRoot:&Path, Out:&mut Outcome) {
+
 	if !Hosted::Cache::Enabled::Fn() {
 		return;
 	}
@@ -1029,11 +1285,13 @@ fn Check_Caches(LandRoot:&Path, Out:&mut Outcome) {
 		} else {
 			let At = ::TemplateCore::Stage::At(
 				LandRoot,
+
 				&LandRoot.join(crate::Template::Run::IndexFile::Const),
 			);
 
 			let Identity = ::TemplateCore::Stage::Identity(
 				"index",
+
 				&::TemplateCore::Stage::Input("index", &At, &Expected),
 			);
 
@@ -1042,7 +1300,9 @@ fn Check_Caches(LandRoot:&Path, Out:&mut Outcome) {
 			if !Decision.Is_Hit() {
 				Out.Failures.push(format!(
 					"template index cache stale: {} ({})",
+
 					Decision.Cache().As_Str(),
+
 					Decision.Why().As_Str()
 				));
 			}
@@ -1078,9 +1338,13 @@ fn Check_Caches(LandRoot:&Path, Out:&mut Outcome) {
 
 							for (Key, Actual) in [
 								("flavors", Catalog.Flavors.len()),
+
 								("icons", Catalog.Icons.len()),
+
 								("presets", Catalog.Presets.len()),
+
 								("profiles", Catalog.Profiles.len()),
+
 								("shells", Catalog.Shells.len()),
 							] {
 								let Listed = Counts
@@ -1090,6 +1354,7 @@ fn Check_Caches(LandRoot:&Path, Out:&mut Outcome) {
 								if Listed != Some(Actual as u64) {
 									Out.Failures.push(format!(
 										"{}: count {Key} mismatch",
+
 										Index.display()
 									));
 								}
@@ -1098,6 +1363,7 @@ fn Check_Caches(LandRoot:&Path, Out:&mut Outcome) {
 
 						None => Out.Failures.push(format!(
 							"{}: unreadable or malformed JSON",
+
 							Index.display()
 						)),
 					}
@@ -1113,13 +1379,16 @@ fn Check_Caches(LandRoot:&Path, Out:&mut Outcome) {
 					} else {
 						let Identity = Hosted::Stage::Cache::Identity::New(
 							"maintain-manual",
+
 							"render",
+
 							::Manual::Run::Generator,
 						)
 						.With_Input(&Expected)
 						.With_Configuration(
 							&::Generator::Provenance::Digest::Configuration_Digest(&[
 								("stage", "maintain-manual"),
+
 								("root", ::Manual::Paths::Root),
 							]),
 						);
@@ -1131,7 +1400,9 @@ fn Check_Caches(LandRoot:&Path, Out:&mut Outcome) {
 						if !Decision.Is_Hit() {
 							Out.Failures.push(format!(
 								"manual tree cache stale: {} ({})",
+
 								Decision.Cache().As_Str(),
+
 								Decision.Why().As_Str()
 							));
 						}
@@ -1154,13 +1425,16 @@ fn Check_Caches(LandRoot:&Path, Out:&mut Outcome) {
 
 				let Identity = Hosted::Stage::Cache::Identity::New(
 					"maintain-coverage-matrix",
+
 					"fix",
+
 					::ToolsCore::CoverageMatrix::Generator,
 				)
 				.With_Input(&Expected)
 				.With_Configuration(
 					&::Generator::Provenance::Digest::Configuration_Digest(&[
 						("stage", "maintain-coverage-matrix"),
+
 						("path", At.as_str()),
 					]),
 				);
@@ -1172,7 +1446,9 @@ fn Check_Caches(LandRoot:&Path, Out:&mut Outcome) {
 				if !Decision.Is_Hit() {
 					Out.Failures.push(format!(
 						"coverage matrix cache stale: {} ({})",
+
 						Decision.Cache().As_Str(),
+
 						Decision.Why().As_Str()
 					));
 				}
@@ -1193,14 +1469,19 @@ fn Check_Caches(LandRoot:&Path, Out:&mut Outcome) {
 // Canonical ConfigurationOutcome Container kind (`Body = Outcome`).
 Common::Define_Notice_Kind!(
 	OutcomeKind,
+
 	"ConfigurationOutcome",
+
 	Outcome,
+
 	Columns = ["Element_Readmes", "GitHub_Docs", "Links", "Counts", "Caches", "Failures"]
 );
+
 /// Canonical Container row for one Outcome.
 pub type OutcomeContainer = Common::Notice::Row<OutcomeKind>;
 
 impl Outcome {
+
 	/// Wraps this Outcome row as one canonical Container row.
 	pub fn As_Container(&self) -> OutcomeContainer {
 		OutcomeContainer::From_Body(format!("ConfigurationOutcome:{}", self.Element_Readmes), self.clone())

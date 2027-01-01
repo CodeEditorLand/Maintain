@@ -3,13 +3,16 @@
 /// Rest fact rows are each covered or classified exactly once.
 #[test]
 fn Rest_Facts_Classified() {
+
 	let Model = crate::Support::Model::Fn();
 
 	let Knowledge = crate::Support::Root::Fn().join("Target/Knowledge.redb");
 
 	let Channels = Fact::Read::Fn::<Store::Contract::Channel::Type>(
 		&Knowledge,
+
 		"channels",
+
 		Store::Contract::Channel::Read,
 	)
 	.expect("channel facts");
@@ -44,13 +47,17 @@ fn Rest_Facts_Classified() {
 
 	assert_eq!(
 		Channel_Covered + Channel_Classified,
+
 		Channels.len(),
+
 		"every Rest channel row is aliased or classified exactly once"
 	);
 
 	let Proxies = Fact::Read::Fn::<Store::Contract::Proxy::Type>(
 		&Knowledge,
+
 		"proxies",
+
 		Store::Contract::Proxy::Read,
 	)
 	.expect("proxy facts");
@@ -85,13 +92,17 @@ fn Rest_Facts_Classified() {
 
 	assert_eq!(
 		Proxy_Covered + Proxy_Classified,
+
 		Proxies.len(),
+
 		"every Rest proxy row is referenced or classified exactly once"
 	);
 
 	let Surfaces = Fact::Read::Fn::<Store::Inventory::Surface::Type>(
 		&Knowledge,
+
 		"surfaces",
+
 		Store::Inventory::Surface::Read,
 	)
 	.expect("surface facts");
@@ -102,14 +113,18 @@ fn Rest_Facts_Classified() {
 				.Classified
 				.iter()
 				.any(|Each| Each.Body.Source == "Surface" && Each.Body.ID == Row.ID),
+
 			"surface {} is not classified",
+
 			Row.ID
 		);
 	}
 
 	let Commands = Fact::Read::Fn::<Store::Contract::Command::Type>(
 		&Knowledge,
+
 		"commands",
+
 		Store::Contract::Command::Read,
 	)
 	.expect("command facts");
@@ -122,6 +137,7 @@ fn Rest_Facts_Classified() {
 				.Classified
 				.iter()
 				.any(|Each| Each.Body.Source == "Command" && Each.Body.ID == ID),
+
 			"command {ID} is not classified"
 		);
 	}

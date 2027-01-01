@@ -31,51 +31,82 @@ const Canonical_Roots:&[&str] =
 /// Forbidden legacy/parallel path tokens relative to the Land root.
 pub const Forbidden_Paths:&[&str] = &[
 	"SurfaceTaxonomy",
+
 	"Surface/Graph.rs",
+
 	"Surface/Schema.rs",
+
 	"Surface/Closure.rs",
+
 	"Surface/Closure/",
+
 	"NoticeCompat",
+
 	"NoticeEdge",
+
 	"NoticeNode",
+
 	"NoticeGap",
+
 	"FacetDescriptor",
+
 	"TypedGraph",
+
 	"TypedNode",
+
 	"TypedEdge",
 ];
 
 /// Forbidden legacy/parallel symbol definitions outside the canonical owner.
 pub const Forbidden_Symbols:&[&str] = &[
 	"NoticeCompat",
+
 	"NoticeEdge",
+
 	"NoticeNode",
+
 	"NoticeGap",
+
 	"FacetDescriptor",
+
 	"TypedGraph",
+
 	"TypedNode",
+
 	"TypedEdge",
 ];
 
 /// Canonical Carrier/Container concepts that need one Substrate owner and a Common re-export.
 pub const Required_Concepts:&[&str] = &[
 	"Carrier",
+
 	"Container",
+
 	"Sort",
+
 	"Entity",
+
 	"Kind",
+
 	"Link",
+
 	"Facet",
+
 	"Channel",
+
 	"Placeholder",
+
 	"Universe",
+
 	"Nest",
+
 	"Atom",
 ];
 
 /// One concept ownership row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OwnershipRow {
+
 	/// Canonical concept or offending path/symbol label.
 	pub Concept:String,
 
@@ -97,6 +128,7 @@ pub struct OwnershipRow {
 
 /// Enforces the one-owner and parallel-shim laws over typed rows.
 pub fn Check_Ownership_Rows(Rows:&[OwnershipRow]) -> Vec<String> {
+
 	let mut Errors:Vec<String> = Vec::new();
 
 	let mut Seen:BBTreeMap<String, String> = BBTreeMap::new();
@@ -111,6 +143,7 @@ pub fn Check_Ownership_Rows(Rows:&[OwnershipRow]) -> Vec<String> {
 		if Row.Parallel_Root {
 			Errors.push(format!(
 				"container-ownership: `{}` is a parallel root; fold it into the single canonical owner",
+
 				Row.Symbol
 			));
 		}
@@ -118,6 +151,7 @@ pub fn Check_Ownership_Rows(Rows:&[OwnershipRow]) -> Vec<String> {
 		if Row.Legacy_Shim {
 			Errors.push(format!(
 				"container-ownership: `{}` is a legacy shim; delete it and consume the canonical owner",
+
 				Row.Symbol
 			));
 		}
@@ -125,6 +159,7 @@ pub fn Check_Ownership_Rows(Rows:&[OwnershipRow]) -> Vec<String> {
 		if Row.Owner.trim().is_empty() {
 			Errors.push(format!(
 				"container-ownership: concept `{}` has no canonical owner",
+
 				Row.Concept
 			));
 		}
@@ -132,6 +167,7 @@ pub fn Check_Ownership_Rows(Rows:&[OwnershipRow]) -> Vec<String> {
 		if !Row.Reexported {
 			Errors.push(format!(
 				"container-ownership: concept `{}` is not re-exported by Common::Notice",
+
 				Row.Concept
 			));
 		}
@@ -140,6 +176,7 @@ pub fn Check_Ownership_Rows(Rows:&[OwnershipRow]) -> Vec<String> {
 			if !Row.Owner.trim().is_empty() && Previous != &Row.Owner {
 				Errors.push(format!(
 					"container-ownership: concept `{}` has multiple owners `{Previous}` and `{}`",
+
 					Row.Concept, Row.Owner
 				));
 			}
@@ -153,12 +190,14 @@ pub fn Check_Ownership_Rows(Rows:&[OwnershipRow]) -> Vec<String> {
 
 /// Runs the one-owner and parallel-shim gates.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("container-ownership");
 
 	let Tree_Filter = |Relative:&str| {
 		!Is_Test_Path(Relative)
+
 			&& (Relative.contains("Carrier")
 				|| Relative.contains("Container")
 				|| Relative.contains("Ontology")
@@ -274,8 +313,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Errors.is_empty() {
 		Out.Pass(
 			"one-owner",
+
 			&format!(
 				"{} canonical concept(s) have one Substrate owner and a Common::Notice re-export; no parallel root or legacy shim remains",
+
 				Required_Concepts.len()
 			),
 		);
@@ -295,10 +336,15 @@ mod Test {
 	fn Good(Concept:&str, Owner:&str) -> OwnershipRow {
 		OwnershipRow {
 			Concept:Concept.to_string(),
+
 			Owner:Owner.to_string(),
+
 			Symbol:Concept.to_string(),
+
 			Parallel_Root:false,
+
 			Legacy_Shim:false,
+
 			Reexported:true,
 		}
 	}
@@ -307,6 +353,7 @@ mod Test {
 	fn NegativeControlRejectsParallelRootAndLegacyShim() {
 		let Good_Rows = vec![
 			Good("Container", "Substrate/Carrier/Source/Container.rs"),
+
 			Good("Carrier", "Substrate/Carrier/Source/Carrier.rs"),
 		];
 

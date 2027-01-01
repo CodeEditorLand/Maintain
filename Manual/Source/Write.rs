@@ -38,6 +38,7 @@ pub fn Fn(
 
 	Check: bool,
 ) -> Result<bool, String> {
+
 	let Page_List = Pages::List(Catalog, Catalog_JSON)?;
 
 	let Writing = !DryRun && !Check;
@@ -47,6 +48,7 @@ pub fn Fn(
 	let Configuration =
 		::Generator::Provenance::Digest::Configuration_Digest(&[
 			("stage", "maintain-manual"),
+
 			("root", Paths::Root),
 		]);
 
@@ -56,7 +58,9 @@ pub fn Fn(
 		for Page in &Page_List {
 			let Identity = Hosted::Stage::Cache::Identity::New(
 				"maintain-manual",
+
 				&format!("page/{}", Page.At),
+
 				crate::Run::Generator,
 			)
 			.With_Input(&Page.Digest)
@@ -74,8 +78,11 @@ pub fn Fn(
 			if let Hosted::Stage::Cache::Probe::Hit(_) = Decision {
 				Record_Documentation(
 					Documentation_Kind::Manual_Page,
+
 					Cache,
+
 					Why,
+
 					false,
 				);
 
@@ -94,17 +101,25 @@ pub fn Fn(
 
 			Record_Documentation(
 				Documentation_Kind::Manual_Page,
+
 				Cache,
+
 				Why,
+
 				Page_Changed,
 			);
 
 			Record_File(
 				&Manager,
+
 				LandRoot,
+
 				&Identity,
+
 				"Maintain.Manual.Page",
+
 				&Page.At,
+
 				&Absolute,
 			);
 		}
@@ -161,15 +176,21 @@ pub fn Fn(
 
 			let Input = Hosted::Stage::Digest_Parts(&[
 				"land.manual-icon/1",
+
 				crate::Run::Generator,
+
 				&Icon_Entry.Key,
+
 				&Icon_Entry.Source,
+
 				&Source_Digest,
 			]);
 
 			let Identity = Hosted::Stage::Cache::Identity::New(
 				"maintain-manual",
+
 				&format!("icon/{}", Icon_Entry.Key),
+
 				crate::Run::Generator,
 			)
 			.With_Input(&Input)
@@ -187,8 +208,11 @@ pub fn Fn(
 			if let Hosted::Stage::Cache::Probe::Hit(_) = Decision {
 				Record_Documentation(
 					Documentation_Kind::Manual_Icon,
+
 					Cache,
+
 					Why,
+
 					false,
 				);
 
@@ -197,9 +221,13 @@ pub fn Fn(
 
 			let Icon_Changed = !Icon::Fn::Ensure(
 				LandRoot,
+
 				Icon_Entry.Variant,
+
 				&Target_Dir,
+
 				"",
+
 				Icon::Set::Mode::Write,
 			)
 			.map_err(|Cause| format!("icon {}: {Cause}", Icon_Entry.Key))?
@@ -212,13 +240,17 @@ pub fn Fn(
 
 			Record_Documentation(
 				Documentation_Kind::Manual_Icon,
+
 				Cache,
+
 				Why,
+
 				Icon_Changed,
 			);
 
 			if let Ok((Digest, _)) =
 				Hosted::Digest::Tree::Directory(&Target_Dir)
+
 			{
 				let At = Paths::Icon_Dir(&Icon_Entry.Key);
 
@@ -233,8 +265,11 @@ pub fn Fn(
 
 				let Marker = Hosted::Stage::Cache::Marker::New(
 					"Maintain.Manual.Icon",
+
 					&Identity,
+
 					&Output_Digest,
+
 					Outputs,
 				);
 
@@ -252,6 +287,7 @@ pub fn Fn(
 		.map_err(|Cause| format!("icon {}: {Cause}", Icon_Entry.Key))?
 		.Changed
 		.is_empty()
+
 		{
 			Changed = true;
 		}
@@ -273,6 +309,7 @@ fn Record_File(
 
 	Absolute: &Path,
 ) {
+
 	let Ok(Digest) = Hosted::Digest::File::Fn(Absolute) else {
 		return;
 	};
@@ -284,8 +321,11 @@ fn Record_File(
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		Stage,
+
 		Identity,
+
 		&Output_Digest,
+
 		Outputs,
 	);
 
@@ -293,6 +333,7 @@ fn Record_File(
 }
 
 fn Read_Existing(Path: &Path) -> Result<Option<String>, String> {
+
 	match Hosted::Scan::File::Text(Path) {
 		Ok(Text) => Ok(Some(Text.to_string())),
 
@@ -303,6 +344,7 @@ fn Read_Existing(Path: &Path) -> Result<Option<String>, String> {
 }
 
 fn Write_Text(Path: &Path, Text: &str) -> Result<bool, String> {
+
 	let Written = Hosted::File::WriteChanged::Fn(Path, Text)
 		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 
@@ -320,6 +362,7 @@ fn Stale_Markdown(
 
 	Page_List: &[Pages::Page],
 ) -> Result<Vec<PathBuf>, String> {
+
 	let At = LandRoot.join(Paths::Root).join(Directory);
 
 	let Prefix = PathBuf::from(Paths::Root).join(Directory);
@@ -384,7 +427,9 @@ fn Stale_Markdown(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use ::Icon;
+
 use ::PerformanceDocumentation::{
 	Kind as Documentation_Kind,
 	Record as Record_Documentation,

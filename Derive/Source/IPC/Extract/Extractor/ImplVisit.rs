@@ -11,6 +11,7 @@
 //!   shared contract.
 
 impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Operation> for ExtractExtractorRowType<'_> {
+
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Operation, Vec<String>> {
 		let mut Channel:Option<String> = None;
 
@@ -63,6 +64,7 @@ impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Operation> for ExtractExtr
 		let Channel = M!(Take_Some_Or(Channel, Each, {
 			return Err(vec![format!(
 				"no string constant named `{}` in the selected module",
+
 				self.Constant
 			)]);
 		}));
@@ -70,6 +72,7 @@ impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Operation> for ExtractExtr
 		let Body = M!(Take_Some_Or(Body, Each, {
 			return Err(vec![format!(
 				"no class named `{}` in the selected module",
+
 				self.Class
 			)]);
 		}));
@@ -101,6 +104,7 @@ impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Operation> for ExtractExtr
 		let Method = M!(Take_Some_Or(Found, Each, {
 			return Err(vec![format!(
 				"no method named `{}` on class `{}`",
+
 				self.Method, self.Class
 			)]);
 		}));
@@ -159,6 +163,7 @@ impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Operation> for ExtractExtr
 			None => {
 				return Err(vec![format!(
 					"method `{}` has no return type annotation",
+
 					self.Method
 				)]);
 			},

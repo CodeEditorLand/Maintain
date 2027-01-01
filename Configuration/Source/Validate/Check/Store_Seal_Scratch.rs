@@ -30,6 +30,7 @@
 /// Report hand-rolled seal checks in Store source and hand-rolled temp
 /// directories in Store tests.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("store-seal-scratch");
@@ -84,7 +85,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			for Line in crate::Validate::Rust_Source::Find_Sequence(&Tokens, Pattern.Sequence) {
 				Seal_Hits.push(format!(
 					"{Relative}:{Line}: hand-rolled seal check `{}`; {}",
+
 					Pattern.ID,
+
 					Pattern.Why
 				));
 			}
@@ -165,6 +168,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// One hand-rolled seal-check token sequence.
 struct Seal_Pattern {
+
 	/// Stable pattern id used in the finding and the `Allowed` rows.
 	ID:&'static str,
 
@@ -177,6 +181,7 @@ struct Seal_Pattern {
 
 /// One allowed seal-check exception with its reason.
 struct Allowed_Seal {
+
 	/// Repository-relative file path.
 	Path:&'static str,
 
@@ -189,6 +194,7 @@ struct Allowed_Seal {
 
 const Patterns:&[Seal_Pattern] = &[
 	Seal_Pattern {
+
 		ID:"field-value-loop",
 
 		Sequence:&["for", "(", "Field", ",", "Value", ")", "in"],
@@ -197,6 +203,7 @@ const Patterns:&[Seal_Pattern] = &[
 	},
 
 	Seal_Pattern {
+
 		ID:"not-equal-computed",
 
 		Sequence:&["!", "=", "Computed"],
@@ -205,6 +212,7 @@ const Patterns:&[Seal_Pattern] = &[
 	},
 
 	Seal_Pattern {
+
 		ID:"digest-of-format",
 
 		Sequence:&["Model", ":", ":", "Digest_Of", "(", "&", "format", "!"],
@@ -213,10 +221,12 @@ const Patterns:&[Seal_Pattern] = &[
 	},
 
 	Seal_Pattern {
+
 		ID:"family-has-row-macro",
 
 		Sequence:&[
 			"S", "!", "(", "crate", ":", ":", "Foundation", ":", ":", "Family",
+
 			":", ":", "Has_Row",
 		],
 
@@ -226,6 +236,7 @@ const Patterns:&[Seal_Pattern] = &[
 
 const Allowed_Rows:&[Allowed_Seal] = &[
 	Allowed_Seal {
+
 		Path:"Substrate/Store/Source/Foundation/Seal.rs",
 
 		Pattern:"*",
@@ -234,6 +245,7 @@ const Allowed_Rows:&[Allowed_Seal] = &[
 	},
 
 	Allowed_Seal {
+
 		Path:"Substrate/Store/Source/Shard/Verify.rs",
 
 		Pattern:"not-equal-computed",
@@ -242,6 +254,7 @@ const Allowed_Rows:&[Allowed_Seal] = &[
 	},
 
 	Allowed_Seal {
+
 		Path:"Substrate/Store/Source/Derived/Audit.rs",
 
 		Pattern:"not-equal-computed",
@@ -254,16 +267,19 @@ const Temporary_Directory:&[&str] = &["std", ":", ":", "env", ":", ":", "temp_di
 
 const Ignore_Directories:&[&str] = &[
 	"Target", "Dependency", "node_modules", "Documentation", "dist", "build",
+
 	".git", ".turbo", ".astro", "coverage",
 ];
 
 fn Allowed(Path:&str, Pattern:&str) -> bool {
+
 	Allowed_Rows.iter().any(|Each| {
 		Each.Path == Path && (Each.Pattern == "*" || Each.Pattern == Pattern)
 	})
 }
 
 fn Support_Path(Path:&std::path::Path) -> bool {
+
 	if Path.file_name().and_then(|Each| Each.to_str()) == Some("Support.rs") {
 		return true;
 	}

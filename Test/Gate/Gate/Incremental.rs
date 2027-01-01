@@ -40,11 +40,13 @@ use LibraryMaintain::{Gate, Validate::Select};
 fn Root() -> std::path::PathBuf { Runtime::Root::Fn::Fn().expect("Land root") }
 
 fn Names(List:&[Select::Selected]) -> Vec<String> {
+
 	List.iter().map(|Each| Each.Name.clone()).collect()
 }
 
 #[test]
 fn GateChecksAreBoundedUniqueAndResolveInputs() {
+
 	let Checks = Gate::Checks::All();
 
 	assert!(!Checks.is_empty());
@@ -58,7 +60,9 @@ fn GateChecksAreBoundedUniqueAndResolveInputs() {
 
 		assert!(
 			!Seen.contains(&Check.Name),
+
 			"duplicate gate check {}",
+
 			Check.Name
 		);
 
@@ -66,7 +70,9 @@ fn GateChecksAreBoundedUniqueAndResolveInputs() {
 
 		assert!(
 			!Gate::Checks::Inputs(Check.Name).is_empty(),
+
 			"gate check {} declares no inputs",
+
 			Check.Name
 		);
 	}
@@ -74,24 +80,35 @@ fn GateChecksAreBoundedUniqueAndResolveInputs() {
 	for Named in ::VerificationMatrix::Registry::Gate_Inputs() {
 		assert_eq!(
 			Gate::Checks::Inputs(Named.Name),
+
 			Named.Inputs,
+
 			"named gate {} must resolve through Gate_Inputs",
+
 			Named.Name
 		);
 	}
 
 	for Expected in [
 		"Catalogue",
+
 		"CodegenCheck",
+
 		"DTOParity",
+
 		"TemplateCheck",
+
 		"ProfileMatrixCheck",
+
 		"KnowledgeDCEProfileCheck",
+
 		"TypeScriptValidity",
+
 		"VerificationMatrixCheck",
 	] {
 		assert!(
 			Seen.iter().any(|Each| *Each == Expected),
+
 			"missing gate check {Expected}"
 		);
 	}
@@ -99,12 +116,15 @@ fn GateChecksAreBoundedUniqueAndResolveInputs() {
 
 #[test]
 fn GateIncrementalSelectsAffectedCheckByChangedFile() {
+
 	let Request =
 		Select::Request { Changed:true, ..Select::Request::default() };
 
 	let Plan = Select::Build_With_Changed(
 		&Root(),
+
 		&Request,
+
 		vec![String::from(
 			"Element/Maintain/Configuration/Source/Gate/Check/Surface/Template_Check.rs",
 		)],
@@ -117,6 +137,7 @@ fn GateIncrementalSelectsAffectedCheckByChangedFile() {
 
 	assert!(
 		Selected.iter().any(|Each| Each == "TemplateCheck"),
+
 		"TemplateCheck must be selected: {Selected:?}"
 	);
 
@@ -125,24 +146,30 @@ fn GateIncrementalSelectsAffectedCheckByChangedFile() {
 			Each.Name == "TemplateCheck"
 				&& Each.Reasons.iter().any(|Reason| {
 					Reason.contains("Template_Check.rs")
+
 						&& Reason.contains("declared file input")
 				})
 		}),
+
 		"selection must explain the changed file: {:?}",
+
 		Plan.Gates
 	);
 
 	let Total = Gate::Checks::All().len()
+
 		+ LibraryMaintain::Registry::Derivation_Gates().len();
 
 	assert!(
 		Selected.len() < Total,
+
 		"changed file selection must narrow below the full gate"
 	);
 }
 
 #[test]
 fn GateIncrementalUnchangedRunsNoCheck() {
+
 	let Request =
 		Select::Request { Changed:true, ..Select::Request::default() };
 
@@ -162,6 +189,7 @@ fn GateIncrementalUnchangedRunsNoCheck() {
 
 #[test]
 fn GateIncrementalSelectsAffectedCheckByAffectedPath() {
+
 	let Request = Select::Request {
 		Affected:vec![String::from(
 			"Element/Maintain/Configuration/Source/Gate/Checks.rs",
@@ -178,6 +206,7 @@ fn GateIncrementalSelectsAffectedCheckByAffectedPath() {
 	for Expected in ["Catalogue", "AssemblyDeclaration", "CatalogueCount"] {
 		assert!(
 			Selected.iter().any(|Each| Each == Expected),
+
 			"affected Gate/Checks.rs must select {Expected}: {Selected:?}"
 		);
 	}
@@ -185,6 +214,7 @@ fn GateIncrementalSelectsAffectedCheckByAffectedPath() {
 
 #[test]
 fn GateIncrementalSelectsOwnedGateChecks() {
+
 	let Request = Select::Request {
 		Owners:vec![String::from("Maintain")],
 		..Select::Request::default()
@@ -200,6 +230,7 @@ fn GateIncrementalSelectsOwnedGateChecks() {
 	{
 		assert!(
 			Selected.iter().any(|Each| Each == Expected),
+
 			"owner Maintain must select {Expected}: {Selected:?}"
 		);
 	}
@@ -209,6 +240,7 @@ fn GateIncrementalSelectsOwnedGateChecks() {
 
 #[test]
 fn GateIncrementalSelectsGeneratorGate() {
+
 	let Request = Select::Request {
 		Generators:vec![String::from("Maintain.Codegen.Endpoint")],
 		..Select::Request::default()
@@ -226,13 +258,16 @@ fn GateIncrementalSelectsGeneratorGate() {
 					.iter()
 					.any(|Reason| Reason.contains("Maintain.Codegen.Endpoint"))
 		}),
+
 		"generator gate CodegenCheck must be selected: {:?}",
+
 		Plan.Gates
 	);
 }
 
 #[test]
 fn GateIncrementalUnmappedFallsBackToFullPlan() {
+
 	let Request = Select::Request {
 		Affected:vec![String::from("Script/Unmapped_Example.rs")],
 		..Select::Request::default()
@@ -247,7 +282,9 @@ fn GateIncrementalUnmappedFallsBackToFullPlan() {
 	for Check in Gate::Checks::All() {
 		assert!(
 			Selected.iter().any(|Each| Each == Check.Name),
+
 			"fallback plan must include gate check {}",
+
 			Check.Name
 		);
 	}
@@ -255,7 +292,9 @@ fn GateIncrementalUnmappedFallsBackToFullPlan() {
 	for Gate in LibraryMaintain::Registry::Derivation_Gates() {
 		assert!(
 			Selected.iter().any(|Each| Each == Gate.Name),
+
 			"fallback plan must include derivation gate {}",
+
 			Gate.Name
 		);
 	}
@@ -263,6 +302,7 @@ fn GateIncrementalUnmappedFallsBackToFullPlan() {
 
 #[test]
 fn GateIncrementalFullPlanCoversEveryCheck() {
+
 	let Plan =
 		Select::Build(&Root(), &Select::Request::default()).expect("full plan");
 
@@ -273,7 +313,9 @@ fn GateIncrementalFullPlanCoversEveryCheck() {
 	for Check in Gate::Checks::All() {
 		assert!(
 			Selected.iter().any(|Each| Each == Check.Name),
+
 			"full plan must include gate check {}",
+
 			Check.Name
 		);
 	}
@@ -281,7 +323,9 @@ fn GateIncrementalFullPlanCoversEveryCheck() {
 	for Gate in LibraryMaintain::Registry::Derivation_Gates() {
 		assert!(
 			Selected.iter().any(|Each| Each == Gate.Name),
+
 			"full plan must include derivation gate {}",
+
 			Gate.Name
 		);
 	}
@@ -289,10 +333,14 @@ fn GateIncrementalFullPlanCoversEveryCheck() {
 
 #[test]
 fn GateIncrementalRunsSelectedCheckAndReportsUnknownGate() {
+
 	let Outcomes = Gate::Incremental::Run_Selected_Names(
 		&Root(),
+
 		&[String::from("Catalogue")],
+
 		&[],
+
 		false,
 	);
 
@@ -304,8 +352,11 @@ fn GateIncrementalRunsSelectedCheckAndReportsUnknownGate() {
 
 	let Unknown = Gate::Incremental::Run_Selected_Names(
 		&Root(),
+
 		&[String::from("MissingGate")],
+
 		&[],
+
 		false,
 	);
 
@@ -318,11 +369,16 @@ fn GateIncrementalRunsSelectedCheckAndReportsUnknownGate() {
 
 #[test]
 fn GateIncrementalParallelOutcomeOrderAndUnknownGateOrderAreDeterministic() {
+
 	let Names = vec![
 		String::from("MissingGate"),
+
 		String::from("AssemblyDeclaration"),
+
 		String::from("Catalogue"),
+
 		String::from("CatalogueCount"),
+
 		String::from("AnotherMissing"),
 	];
 
@@ -338,13 +394,19 @@ fn GateIncrementalParallelOutcomeOrderAndUnknownGateOrderAreDeterministic() {
 
 	assert_eq!(
 		Order,
+
 		vec![
 			"Catalogue",
+
 			"CatalogueCount",
+
 			"AssemblyDeclaration",
+
 			"UnknownGate:MissingGate",
+
 			"UnknownGate:AnotherMissing",
 		],
+
 		"registry order must win and unknown gates must follow in input order"
 	);
 
@@ -358,30 +420,41 @@ fn GateIncrementalParallelOutcomeOrderAndUnknownGateOrderAreDeterministic() {
 
 #[test]
 fn GateIncrementalCacheableDerivationGates() {
+
 	for Always_Run in [
 		"ValidationHarnessCheck",
+
 		"PerformanceBudgetCheck",
+
 		"BuildIntegralityCheck",
+
 		"OwnershipMapCheck",
+
 		"BuildOrderCheck",
 	] {
 		assert!(
 			!Gate::Incremental::Cacheable_Derivation_Gate(Always_Run),
+
 			"{Always_Run} must always run"
 		);
 	}
 
 	for Cacheable in [
 		"FeatureMatrixCheck",
+
 		"FeatureCoreCheck",
 
 	"FeatureCoverageCheck",
+
 		"ConformanceGate",
+
 		"WorkspaceTopologyCheck",
+
 		"CommandWireCheck",
 	] {
 		assert!(
 			Gate::Incremental::Cacheable_Derivation_Gate(Cacheable),
+
 			"{Cacheable} must be cacheable"
 		);
 	}

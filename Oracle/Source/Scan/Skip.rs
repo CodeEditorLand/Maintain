@@ -11,6 +11,7 @@
 /// A file a corpus scan did not report.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ScanSkip {
+
 	/// The path the source named.
 	pub Path:String,
 
@@ -21,6 +22,7 @@ pub struct ScanSkip {
 
 /// Validates one ScanSkip row: Path is required.
 pub fn Validate_ScanSkip(Body:&ScanSkip) -> Result<(), String> {
+
 	if Body.Path.trim().is_empty() {
 		return Err(String::from("OracleScanSkip: Path is required"));
 	}
@@ -31,15 +33,21 @@ pub fn Validate_ScanSkip(Body:&ScanSkip) -> Result<(), String> {
 // Canonical OracleScanSkip Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ScanSkipKind,
+
 	"OracleScanSkip",
+
 	ScanSkip,
+
 	Columns = ["Path", "Reason"],
+
 	Validate = Validate_ScanSkip
 );
+
 /// Canonical Container row for one ScanSkip.
 pub type ScanSkipContainer = Carrier::Row<ScanSkipKind>;
 
 impl ScanSkip {
+
 	/// Wraps this ScanSkip row as one canonical Container row.
 	pub fn As_Container(&self) -> ScanSkipContainer {
 		ScanSkipContainer::From_Body(format!("OracleScanSkip:{}", self.Path), self.clone())

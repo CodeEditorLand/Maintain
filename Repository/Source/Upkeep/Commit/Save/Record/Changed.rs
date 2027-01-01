@@ -2,6 +2,7 @@
 
 /// The gitlink paths whose index entry differs from HEAD's tree.
 pub fn Fn(Handle:&git2::Repository) -> ErrorResultType<Vec<String>> {
+
 	let Head = Handle.head().ok().and_then(|Each| Each.peel_to_tree().ok());
 
 	let Index = Handle

@@ -499,6 +499,7 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded()
 	] {
 		assert!(
 			Incremental::Cross_Owner_Changed(&[String::from(Path)]),
+
 			"cross-owner path {Path}"
 		);
 	}
@@ -506,14 +507,17 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded()
 	assert_eq!(
 		Incremental::Invalidate_Cross_Owner(
 			Root,
+
 			&[String::from("Element/Common/Source/A.ts")],
 		),
+
 		0
 	);
 
 	assert!(
 		Incremental::Invalidate_Cross_Owner(
 			Root,
+
 			&[String::from(
 				"Element/Maintain/Configuration/Source/Registry.rs"
 			)],
@@ -528,8 +532,11 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded()
 
 	let Other_Key = Hosted::Cache::Key::Key::Of(
 		"maintain-provenance",
+
 		"write",
+
 		"producer-provenance",
+
 		"source-provenance",
 	)
 	.expect("provenance key");
@@ -574,11 +581,13 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded()
 
 	assert_eq!(
 		Names(Root, "maintain-validate"),
+
 		vec![String::from("Cap_B"), String::from("Cap_C")]
 	);
 
 	assert_eq!(
 		Names(Root, "maintain-test"),
+
 		vec![String::from("scenario:cap-b"), String::from("scenario:cap-c")]
 	);
 
@@ -586,11 +595,13 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded()
 
 	assert_eq!(
 		Incremental::Namespace_For_Stage("TypeScriptValidity"),
+
 		"maintain-typescript-validity"
 	);
 
 	assert_eq!(
 		Incremental::Namespace_For_Stage("Maintain.Test"),
+
 		"maintain-test"
 	);
 
@@ -607,6 +618,7 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded()
 
 #[test]
 fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("stage-cache");
@@ -627,14 +639,18 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 
 	let Report_Identity = Identity(
 		"maintain-validate",
+
 		Incremental::Stage_Validate,
+
 		"Retained_Report",
+
 		"gen-retained",
 	);
 
 	let Outputs = vec![Hosted::Stage::Cache::Output {
 		At: Incremental::Report_At(
 			Incremental::Stage_Validate,
+
 			"Retained_Report",
 		),
 
@@ -645,20 +661,27 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		Incremental::Stage_Validate,
+
 		&Report_Identity,
+
 		&Output_Digest,
+
 		Outputs,
 	);
 
 	assert!(Hosted::Stage::Cache::Record(
 		&Manager,
+
 		Root,
+
 		&Report_Identity,
+
 		&Marker,
 	));
 
 	assert!(
 		Hosted::Stage::Cache::Read_Object(&Manager, &Digest).is_some(),
+
 		"report object must survive Record collection"
 	);
 
@@ -666,6 +689,7 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 
 	assert!(
 		Hosted::Stage::Cache::Read_Object(&Manager, &Digest).is_some(),
+
 		"report object must survive Collect while marker lives"
 	);
 
@@ -692,15 +716,21 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 
 	assert!(Pass(
 		Root,
+
 		Incremental::Stage_Validate,
+
 		"Extra_Dead",
+
 		"gen-extra-dead"
 	));
 
 	assert!(Pass(
 		Root,
+
 		Incremental::Stage_Validate,
+
 		"Extra_Live",
+
 		"gen-extra-live"
 	));
 
@@ -713,9 +743,13 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 
 	let Extra_Report = Incremental::Prune_With_Dead(
 		Root,
+
 		Incremental::Stage_Validate,
+
 		None,
+
 		64,
+
 		Some(Extra_Ref),
 	);
 
@@ -736,6 +770,7 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 			.iter()
 			.filter(|Each| Each.Stage == "Maintain.Verify.CachePrune")
 			.count(),
+
 		1
 	);
 
@@ -751,8 +786,11 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 
 	assert!(!Pass(
 		Root,
+
 		Incremental::Stage_Validate,
+
 		"Bypass_Row",
+
 		"gen-bypass"
 	));
 
@@ -768,14 +806,18 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 
 	assert!(Pass(
 		Root,
+
 		Incremental::Stage_Validate,
+
 		"After_Bypass",
+
 		"gen-after"
 	));
 }
 
 #[test]
 fn Prune_Reports_Per_Namespace_Failed_Evictions() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("failed-metrics");
@@ -788,15 +830,21 @@ fn Prune_Reports_Per_Namespace_Failed_Evictions() {
 
 	assert!(Pass(
 		Root,
+
 		Incremental::Stage_Validate,
+
 		"Leased_Row",
+
 		"gen-leased"
 	));
 
 	assert!(Pass(
 		Root,
+
 		Incremental::Stage_Validate,
+
 		"Removable_Row",
+
 		"gen-removable"
 	));
 
@@ -831,6 +879,7 @@ fn Prune_Reports_Per_Namespace_Failed_Evictions() {
 
 	assert_eq!(
 		Report.Failed,
+
 		Report.Namespaces.iter().map(|Each| Each.Failed).sum::<u64>()
 	);
 
@@ -888,6 +937,7 @@ fn Prune_Reports_Per_Namespace_Failed_Evictions() {
 
 #[test]
 fn Scenario_Manifest_And_Certificate_Manifest_Keep_Active_Prune_Retired() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("manifests");
@@ -900,15 +950,21 @@ fn Scenario_Manifest_And_Certificate_Manifest_Keep_Active_Prune_Retired() {
 
 	assert!(Pass(
 		Root,
+
 		"Maintain.Test",
+
 		"scenario:runner-selftest",
+
 		"gen-selftest"
 	));
 
 	assert!(Pass(
 		Root,
+
 		"Maintain.Test",
+
 		"scenario:retired-scenario",
+
 		"gen-retired"
 	));
 
@@ -918,27 +974,37 @@ fn Scenario_Manifest_And_Certificate_Manifest_Keep_Active_Prune_Retired() {
 
 	Scratch::Write::Fn(
 		Root,
+
 		"Element/Common/Source/A.ts",
+
 		"export const a = 1;\n",
 	);
 
 	assert!(Pass(
 		Root,
+
 		"Maintain.Test",
+
 		"ts:Element/Common/Source/A.ts",
+
 		"gen-ts"
 	));
 
 	Scratch::Write::Fn(
 		Root,
+
 		"Element/Maintain/Configuration/Source/Performance/Scenario/Repo.toml",
+
 		"Schema = \"land.scenario-runner.scenario/1\"\nID = \"repo-scenario\"\nAdapter = \"selftest\"\n\n[[Steps]]\nID = \"equal\"\nAction = \"assert\"\nArguments = { actual = '{\"value\":1}', assertions = '[{\"kind\":\"equal\",\"path\":\"value\",\"expected\":1}]' }\n",
 	);
 
 	let Adhoc_Prune = LibraryMaintain::Test::Cache::Prune(
 		Root,
+
 		"Maintain.Test",
+
 		None,
+
 		LibraryMaintain::Test::Cache::Maximum_Entries,
 	);
 
@@ -952,6 +1018,7 @@ fn Scenario_Manifest_And_Certificate_Manifest_Keep_Active_Prune_Retired() {
 
 	let Maintained = LibraryMaintain::Test::Cache::Prune_Maintenance(
 		Root,
+
 		LibraryMaintain::Test::Cache::Maximum_Entries,
 	);
 
@@ -978,6 +1045,7 @@ fn Scenario_Manifest_And_Certificate_Manifest_Keep_Active_Prune_Retired() {
 
 	let After_Removal = LibraryMaintain::Test::Cache::Prune_Maintenance(
 		Root,
+
 		LibraryMaintain::Test::Cache::Maximum_Entries,
 	);
 
@@ -1000,32 +1068,42 @@ fn Scenario_Manifest_And_Certificate_Manifest_Keep_Active_Prune_Retired() {
 
 	assert!(Pass(
 		Root,
+
 		"Maintain.Validate.Certificate",
+
 		&Active_Certificate,
+
 		"gen-active-cert",
 	));
 
 	assert!(Pass(
 		Root,
+
 		"Maintain.Validate.Certificate",
+
 		"Removed/Certificate.json",
+
 		"gen-removed-cert",
 	));
 
 	assert!(!LibraryMaintain::Validate::Certificate::Removed(
 		&Active_Certificate,
+
 		&Active_Certificates,
 	));
 
 	assert!(LibraryMaintain::Validate::Certificate::Removed(
 		"Removed/Certificate.json",
+
 		&Active_Certificates,
 	));
 
 	let Certificate_Prune =
 		LibraryMaintain::Test::Cache::Prune_Maintenance_Except(
 			Root,
+
 			Incremental::Gate_Owned_Namespaces,
+
 			LibraryMaintain::Test::Cache::Maximum_Entries,
 		);
 
@@ -1044,6 +1122,7 @@ fn Scenario_Manifest_And_Certificate_Manifest_Keep_Active_Prune_Retired() {
 
 #[test]
 fn Last_Prune_And_Invalidated_Snapshots_Track_Pending_Invalidations() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("snapshots");
@@ -1067,9 +1146,12 @@ fn Last_Prune_And_Invalidated_Snapshots_Track_Pending_Invalidations() {
 	assert_eq!(
 		Incremental::Invalidate(
 			Root,
+
 			Incremental::Stage_Validate,
+
 			"Snapshot_A"
 		),
+
 		1
 	);
 
@@ -1091,8 +1173,10 @@ fn Last_Prune_And_Invalidated_Snapshots_Track_Pending_Invalidations() {
 	assert_eq!(
 		Incremental::Invalidate_Cross_Owner(
 			Root,
+
 			&[String::from("Element/Common/Source/A.ts")],
 		),
+
 		0
 	);
 
@@ -1100,12 +1184,14 @@ fn Last_Prune_And_Invalidated_Snapshots_Track_Pending_Invalidations() {
 
 	assert_eq!(
 		Incremental::Last_Prune().expect("last prune unchanged"),
+
 		Report
 	);
 
 	assert!(
 		Incremental::Invalidate_Cross_Owner(
 			Root,
+
 			&[String::from(
 				"Element/Maintain/Configuration/Source/Registry.rs"
 			)],
@@ -1127,9 +1213,12 @@ fn Last_Prune_And_Invalidated_Snapshots_Track_Pending_Invalidations() {
 	assert_eq!(
 		Incremental::Invalidate(
 			Root,
+
 			Incremental::Stage_Validate,
+
 			"Snapshot_C"
 		),
+
 		1
 	);
 
@@ -1150,7 +1239,9 @@ fn Last_Prune_And_Invalidated_Snapshots_Track_Pending_Invalidations() {
 
 #[test]
 fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them()
+
  {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("gate-owned");
@@ -1165,8 +1256,11 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 
 	assert!(Pass(
 		Root,
+
 		Incremental::Stage_Gate,
+
 		"Catalogue/outcome",
+
 		"gen-catalogue-file"
 	));
 
@@ -1174,22 +1268,31 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 
 	assert!(Pass(
 		Root,
+
 		"TypeScriptValidity",
+
 		"Element/Common/Source/A.ts",
+
 		"gen-ts"
 	));
 
 	assert!(Pass(
 		Root,
+
 		"Maintain.Test",
+
 		"scenario:retired-scenario",
+
 		"gen-retired-scenario"
 	));
 
 	assert!(Pass(
 		Root,
+
 		"Maintain.Validate.Certificate",
+
 		"Removed/Certificate.json",
+
 		"gen-removed-cert"
 	));
 
@@ -1199,15 +1302,21 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 
 	assert!(Pass(
 		Root,
+
 		"Maintain.Provenance.Shard",
+
 		&Active_Shard,
+
 		"gen-shard-active"
 	));
 
 	assert!(Pass(
 		Root,
+
 		"Maintain.Provenance.Shard",
+
 		"Retired",
+
 		"gen-shard-retired"
 	));
 
@@ -1215,8 +1324,11 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 
 	let Gate_Corrupt = Hosted::Cache::Key::Key::Of(
 		"maintain-gate",
+
 		"Corrupt_Gate",
+
 		"producer",
+
 		"source",
 	)
 	.expect("gate corrupt key");
@@ -1229,8 +1341,11 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 
 	let Test_Corrupt = Hosted::Cache::Key::Key::Of(
 		"maintain-test",
+
 		"Corrupt_Test",
+
 		"producer",
+
 		"source",
 	)
 	.expect("test corrupt key");
@@ -1243,7 +1358,9 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 
 	let Excluded = LibraryMaintain::Test::Cache::Prune_Maintenance_Except(
 		Root,
+
 		Incremental::Gate_Owned_Namespaces,
+
 		LibraryMaintain::Test::Cache::Maximum_Entries,
 	);
 
@@ -1346,12 +1463,14 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 			.iter()
 			.filter(|Each| Each.Stage == "Maintain.Verify.CachePrune")
 			.count(),
+
 		1
 	);
 }
 
 #[test]
 fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("scenario-two-output");
@@ -1372,19 +1491,24 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	Scratch::Write::Fn(
 		Root,
+
 		"Element/Maintain/Configuration/Source/Performance/Scenario/RepoA.toml",
+
 		&Scenario("repo-scenario-a"),
 	);
 
 	Scratch::Write::Fn(
 		Root,
+
 		"Element/Maintain/Configuration/Source/Performance/Scenario/RepoB.toml",
+
 		&Scenario("repo-scenario-b"),
 	);
 
 	for ID in ["repo-scenario-a", "repo-scenario-b"] {
 		let Path = Root.join(format!(
 			"Element/Maintain/Configuration/Source/Performance/Scenario/{}.toml",
+
 			match ID {
 				"repo-scenario-a" => "RepoA",
 
@@ -1408,6 +1532,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 		.filter_map(|Entry| {
 			if Entry.Namespace != "maintain-test"
 				|| !Entry.Name.starts_with("scenario:")
+
 			{
 				return None;
 			}
@@ -1429,6 +1554,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 		assert_eq!(
 			Marker.Outputs[0].At,
+
 			Incremental::Pass_Output("Maintain.Test", Name).At
 		);
 
@@ -1437,6 +1563,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 		assert!(
 			Hosted::Stage::Cache::Read_Object(
 				&Manager,
+
 				&Marker.Outputs[1].Digest
 			)
 			.is_some()
@@ -1475,6 +1602,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 		assert!(
 			Hosted::Stage::Cache::Read_Object(
 				&Manager,
+
 				&Marker.Outputs[1].Digest
 			)
 			.is_some()
@@ -1483,6 +1611,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Active_Prune = LibraryMaintain::Test::Cache::Prune_Maintenance(
 		Root,
+
 		LibraryMaintain::Test::Cache::Maximum_Entries,
 	);
 
@@ -1522,6 +1651,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Leased_Prune = LibraryMaintain::Test::Cache::Prune_Maintenance(
 		Root,
+
 		LibraryMaintain::Test::Cache::Maximum_Entries,
 	);
 
@@ -1565,6 +1695,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 	assert!(
 		Hosted::Stage::Cache::Read_Object(
 			&Manager,
+
 			&A_Marker.Outputs[1].Digest
 		)
 		.is_some()
@@ -1574,6 +1705,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Removed_Prune = LibraryMaintain::Test::Cache::Prune_Maintenance(
 		Root,
+
 		LibraryMaintain::Test::Cache::Maximum_Entries,
 	);
 
@@ -1609,6 +1741,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Report_Path = Hosted::Stage::Cache::Object_Path(
 		&Manager,
+
 		&Active_Marker.Outputs[1].Digest,
 	)
 	.expect("scenario report object path");
@@ -1621,6 +1754,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Healed = LibraryMaintain::Test::Cache::Prune_Maintenance(
 		Root,
+
 		LibraryMaintain::Test::Cache::Maximum_Entries,
 	);
 
@@ -1640,23 +1774,32 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	assert!(Hosted::Stage::Cache::Store_Object(
 		&Manager,
+
 		&Invalid_Digest,
+
 		Invalid_Bytes,
 	));
 
 	let Invalid_Identity = Incremental::Identity_From_Digests(
 		"maintain-test",
+
 		"Maintain.Test",
+
 		"scenario:repo-scenario-b",
+
 		"input-invalid",
+
 		"owner-invalid",
+
 		"gen-invalid",
+
 		"config-invalid",
 	)
 	.expect("invalid scenario identity");
 
 	let Invalid_Outputs = vec![
 		Incremental::Pass_Output("Maintain.Test", "scenario:repo-scenario-b"),
+
 		Hosted::Stage::Cache::Output {
 			At: ::Scenario::Cache::Report_At("scenario:repo-scenario-b"),
 
@@ -1666,15 +1809,21 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Invalid_Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Test",
+
 		&Invalid_Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Invalid_Outputs),
+
 		Invalid_Outputs,
 	);
 
 	assert!(Hosted::Stage::Cache::Record(
 		&Manager,
+
 		Root,
+
 		&Invalid_Identity,
+
 		&Invalid_Marker,
 	));
 
@@ -1690,6 +1839,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Invalid_Prune = LibraryMaintain::Test::Cache::Prune_Maintenance(
 		Root,
+
 		LibraryMaintain::Test::Cache::Maximum_Entries,
 	);
 
@@ -1740,6 +1890,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 	assert!(
 		Hosted::Stage::Cache::Read_Object(
 			&Manager,
+
 			&Healed_Marker.Outputs[1].Digest,
 		)
 		.is_some()
@@ -1750,10 +1901,14 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 	assert_eq!(
 		Incremental::Invalidate_Generator(
 			Root,
+
 			"Maintain.Test",
+
 			"scenario:repo-scenario-b",
+
 			"stale-generator",
 		),
+
 		1
 	);
 
@@ -1772,10 +1927,14 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 	assert_eq!(
 		Incremental::Invalidate_Generator(
 			Root,
+
 			"Maintain.Test",
+
 			"scenario:repo-scenario-b",
+
 			&Healed_Generator,
 		),
+
 		0
 	);
 
@@ -1800,6 +1959,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Original_Bytes = Hosted::Stage::Cache::Read_Object(
 		&Manager,
+
 		&Rehealed_Marker.Outputs[1].Digest,
 	)
 	.expect("rehealed report object");
@@ -1817,13 +1977,17 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	assert!(Hosted::Stage::Cache::Store_Object(
 		&Manager,
+
 		&Failed_Digest,
+
 		&Failed_Bytes,
 	));
 
 	let Failed_Identity = Hosted::Stage::Cache::Identity::New(
 		"maintain-test",
+
 		"scenario:repo-scenario-b",
+
 		&Rehealed_Marker.Generator,
 	)
 	.With_Input(&Rehealed_Marker.Input_Digest)
@@ -1831,6 +1995,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Failed_Outputs = vec![
 		Incremental::Pass_Output("Maintain.Test", "scenario:repo-scenario-b"),
+
 		Hosted::Stage::Cache::Output {
 			At: ::Scenario::Cache::Report_At("scenario:repo-scenario-b"),
 
@@ -1840,15 +2005,21 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Failed_Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Test",
+
 		&Failed_Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Failed_Outputs),
+
 		Failed_Outputs,
 	);
 
 	assert!(Hosted::Stage::Cache::Record(
 		&Manager,
+
 		Root,
+
 		&Failed_Identity,
+
 		&Failed_Marker,
 	));
 
@@ -1864,6 +2035,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let NonPass_Prune = LibraryMaintain::Test::Cache::Prune_Maintenance(
 		Root,
+
 		LibraryMaintain::Test::Cache::Maximum_Entries,
 	);
 
@@ -1902,6 +2074,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Final_Bytes = Hosted::Stage::Cache::Read_Object(
 		&Manager,
+
 		&Final_Marker.Outputs[1].Digest,
 	)
 	.expect("final report object");
@@ -1918,13 +2091,17 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	assert!(Hosted::Stage::Cache::Store_Object(
 		&Manager,
+
 		&Inconsistent_Digest,
+
 		&Inconsistent_Bytes,
 	));
 
 	let Inconsistent_Identity = Hosted::Stage::Cache::Identity::New(
 		"maintain-test",
+
 		"scenario:repo-scenario-b",
+
 		&Final_Marker.Generator,
 	)
 	.With_Input(&Final_Marker.Input_Digest)
@@ -1932,6 +2109,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Inconsistent_Outputs = vec![
 		Incremental::Pass_Output("Maintain.Test", "scenario:repo-scenario-b"),
+
 		Hosted::Stage::Cache::Output {
 			At: ::Scenario::Cache::Report_At("scenario:repo-scenario-b"),
 
@@ -1941,15 +2119,21 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Inconsistent_Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Test",
+
 		&Inconsistent_Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Inconsistent_Outputs),
+
 		Inconsistent_Outputs,
 	);
 
 	assert!(Hosted::Stage::Cache::Record(
 		&Manager,
+
 		Root,
+
 		&Inconsistent_Identity,
+
 		&Inconsistent_Marker,
 	));
 
@@ -1965,6 +2149,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Inconsistent_Prune = LibraryMaintain::Test::Cache::Prune_Maintenance(
 		Root,
+
 		LibraryMaintain::Test::Cache::Maximum_Entries,
 	);
 
@@ -1984,15 +2169,19 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	assert_eq!(
 		Invalidate_Run.Report.Verdict,
+
 		::Scenario::Report::Verdict::Pass
 	);
 
 	assert_eq!(
 		Incremental::Invalidate(
 			Root,
+
 			"Maintain.Test",
+
 			"scenario:repo-scenario-b"
 		),
+
 		1
 	);
 
@@ -2022,28 +2211,33 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 				*Namespace, "slot", "producer", "source"
 			)
 			.is_ok(),
+
 			"namespace {Namespace}"
 		);
 	}
 
 	assert_eq!(
 		Incremental::Namespace_For_Stage("Maintain.Validate.Certificate"),
+
 		"maintain-validate-certificate"
 	);
 
 	assert_eq!(
 		Incremental::Namespace_For_Stage("Maintain.Documentation.Verify"),
+
 		"maintain-documentation-verify"
 	);
 
 	assert_eq!(
 		Incremental::Namespace_For_Stage("Maintain.Provenance.Shard"),
+
 		"maintain-provenance-shard"
 	);
 }
 
 #[test]
 fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("scenario-foreign-payload");
@@ -2060,7 +2254,9 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 
 	Scratch::Write::Fn(
 		Root,
+
 		"Element/Maintain/Configuration/Source/Performance/Scenario/RepoForeign.toml",
+
 		Scenario_Text,
 	);
 
@@ -2097,6 +2293,7 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 	assert!(
 		::Scenario::Cache::Decode_Current(
 			"scenario:repo-scenario-foreign",
+
 			&Original_Bytes,
 		)
 		.is_some()
@@ -2105,6 +2302,7 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 	assert!(
 		::Scenario::Cache::Decode_Current(
 			"scenario:other-scenario",
+
 			&Original_Bytes,
 		)
 		.is_none()
@@ -2123,6 +2321,7 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 	assert!(
 		::Scenario::Cache::Decode_Current(
 			"scenario:repo-scenario-foreign",
+
 			&Foreign_Bytes,
 		)
 		.is_none()
@@ -2131,6 +2330,7 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 	assert!(
 		::Scenario::Cache::Decode_Current(
 			"scenario:repo-scenario-other",
+
 			&Foreign_Bytes,
 		)
 		.is_some()
@@ -2140,13 +2340,17 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 
 	assert!(Hosted::Stage::Cache::Store_Object(
 		&Manager,
+
 		&Foreign_Digest,
+
 		&Foreign_Bytes,
 	));
 
 	let Foreign_Identity = Hosted::Stage::Cache::Identity::New(
 		"maintain-test",
+
 		"scenario:repo-scenario-foreign",
+
 		&Marker.Generator,
 	)
 	.With_Input(&Marker.Input_Digest)
@@ -2155,8 +2359,10 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 	let Foreign_Outputs = vec![
 		Incremental::Pass_Output(
 			"Maintain.Test",
+
 			"scenario:repo-scenario-foreign",
 		),
+
 		Hosted::Stage::Cache::Output {
 			At: ::Scenario::Cache::Report_At("scenario:repo-scenario-foreign"),
 
@@ -2166,15 +2372,21 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 
 	let Foreign_Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Test",
+
 		&Foreign_Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Foreign_Outputs),
+
 		Foreign_Outputs,
 	);
 
 	assert!(Hosted::Stage::Cache::Record(
 		&Manager,
+
 		Root,
+
 		&Foreign_Identity,
+
 		&Foreign_Marker,
 	));
 
@@ -2188,6 +2400,7 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 
 	let Pruned = LibraryMaintain::Test::Cache::Prune_Maintenance(
 		Root,
+
 		LibraryMaintain::Test::Cache::Maximum_Entries,
 	);
 
@@ -2212,6 +2425,7 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 
 	assert_eq!(
 		Healed.Report.Scenario.as_ref().map(|Each| Each.ID.as_str()),
+
 		Some("repo-scenario-foreign")
 	);
 
@@ -2235,6 +2449,7 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 
 	let Healed_Bytes = Hosted::Stage::Cache::Read_Object(
 		&Manager,
+
 		&Healed_Marker.Outputs[1].Digest,
 	)
 	.expect("healed scenario report object");
@@ -2242,6 +2457,7 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 	assert!(
 		::Scenario::Cache::Decode_Current(
 			"scenario:repo-scenario-foreign",
+
 			&Healed_Bytes,
 		)
 		.is_some()
@@ -2252,6 +2468,7 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 
 #[test]
 fn Scenario_Leased_Two_Output_Row_Is_Retained_Then_Pruned_With_Object_Swept() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("scenario-leased-two-output");
@@ -2268,7 +2485,9 @@ fn Scenario_Leased_Two_Output_Row_Is_Retained_Then_Pruned_With_Object_Swept() {
 
 	Scratch::Write::Fn(
 		Root,
+
 		"Element/Maintain/Configuration/Source/Performance/Scenario/RepoLeased.toml",
+
 		Scenario_Text,
 	);
 
@@ -2364,6 +2583,7 @@ fn Scenario_Leased_Two_Output_Row_Is_Retained_Then_Pruned_With_Object_Swept() {
 
 #[test]
 fn Invalidate_Hooks_Respect_Leases_And_Count_Pending_On_Removal() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("invalidate-leases");
@@ -2396,6 +2616,7 @@ fn Invalidate_Hooks_Respect_Leases_And_Count_Pending_On_Removal() {
 
 	assert_eq!(
 		Incremental::Invalidate(Root, Incremental::Stage_Validate, "Lease_A"),
+
 		0
 	);
 
@@ -2407,6 +2628,7 @@ fn Invalidate_Hooks_Respect_Leases_And_Count_Pending_On_Removal() {
 
 	assert_eq!(
 		Incremental::Invalidate_Stage(Root, Incremental::Stage_Validate),
+
 		2
 	);
 
@@ -2417,10 +2639,14 @@ fn Invalidate_Hooks_Respect_Leases_And_Count_Pending_On_Removal() {
 	assert_eq!(
 		Incremental::Invalidate_Generator(
 			Root,
+
 			Incremental::Stage_Validate,
+
 			"Lease_A",
+
 			"gen-stale",
 		),
+
 		0
 	);
 
@@ -2434,6 +2660,7 @@ fn Invalidate_Hooks_Respect_Leases_And_Count_Pending_On_Removal() {
 
 	assert_eq!(
 		Incremental::Invalidate(Root, Incremental::Stage_Validate, "Lease_A"),
+
 		1
 	);
 
@@ -2450,7 +2677,9 @@ fn Invalidate_Hooks_Respect_Leases_And_Count_Pending_On_Removal() {
 
 #[test]
 fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries()
+
 {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("invalidate-output-shape-corrupt");
@@ -2467,8 +2696,11 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries()
 		|Name: &str, Producer: &str, Marker: &Hosted::Stage::Cache::Marker| {
 			let Key = Hosted::Cache::Key::Key::Of(
 				"maintain-validate",
+
 				Name,
+
 				Producer,
+
 				"source-shape",
 			)
 			.expect("shape key");
@@ -2481,20 +2713,27 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries()
 
 	let Digest_Identity = Identity(
 		"maintain-validate",
+
 		Incremental::Stage_Validate,
+
 		"Digest_Corrupt",
+
 		"gen-shape",
 	);
 
 	let Digest_Outputs = vec![Incremental::Pass_Output(
 		Incremental::Stage_Validate,
+
 		"Digest_Corrupt",
 	)];
 
 	let mut Digest_Marker = Hosted::Stage::Cache::Marker::New(
 		Incremental::Stage_Validate,
+
 		&Digest_Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Digest_Outputs),
+
 		Digest_Outputs,
 	);
 
@@ -2505,9 +2744,12 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries()
 	assert_eq!(
 		Incremental::Invalidate(
 			Root,
+
 			Incremental::Stage_Validate,
+
 			"Digest_Corrupt"
 		),
+
 		1
 	);
 
@@ -2521,15 +2763,21 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries()
 
 	let Empty_Identity = Identity(
 		"maintain-validate",
+
 		Incremental::Stage_Validate,
+
 		"Empty_Outputs",
+
 		"gen-shape",
 	);
 
 	let Empty_Marker = Hosted::Stage::Cache::Marker::New(
 		Incremental::Stage_Validate,
+
 		&Empty_Identity,
+
 		"",
+
 		Vec::new(),
 	);
 
@@ -2538,9 +2786,12 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries()
 	assert_eq!(
 		Incremental::Invalidate(
 			Root,
+
 			Incremental::Stage_Validate,
+
 			"Empty_Outputs"
 		),
+
 		1
 	);
 
@@ -2554,20 +2805,27 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries()
 
 	let Generator_Digest_Identity = Identity(
 		"maintain-validate",
+
 		Incremental::Stage_Validate,
+
 		"Generator_Digest_Corrupt",
+
 		"gen-shape-match",
 	);
 
 	let Generator_Outputs = vec![Incremental::Pass_Output(
 		Incremental::Stage_Validate,
+
 		"Generator_Digest_Corrupt",
 	)];
 
 	let mut Generator_Marker = Hosted::Stage::Cache::Marker::New(
 		Incremental::Stage_Validate,
+
 		&Generator_Digest_Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Generator_Outputs),
+
 		Generator_Outputs,
 	);
 
@@ -2576,17 +2834,23 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries()
 
 	Write_Marker(
 		"Generator_Digest_Corrupt",
+
 		"producer-generator-digest",
+
 		&Generator_Marker,
 	);
 
 	assert_eq!(
 		Incremental::Invalidate_Generator(
 			Root,
+
 			Incremental::Stage_Validate,
+
 			"Generator_Digest_Corrupt",
+
 			"gen-shape-match",
 		),
+
 		1
 	);
 
@@ -2600,31 +2864,43 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries()
 
 	let Generator_Empty_Identity = Identity(
 		"maintain-validate",
+
 		Incremental::Stage_Validate,
+
 		"Generator_Empty",
+
 		"gen-shape-empty",
 	);
 
 	let Generator_Empty = Hosted::Stage::Cache::Marker::New(
 		Incremental::Stage_Validate,
+
 		&Generator_Empty_Identity,
+
 		"",
+
 		Vec::new(),
 	);
 
 	Write_Marker(
 		"Generator_Empty",
+
 		"producer-generator-empty",
+
 		&Generator_Empty,
 	);
 
 	assert_eq!(
 		Incremental::Invalidate_Generator(
 			Root,
+
 			Incremental::Stage_Validate,
+
 			"Generator_Empty",
+
 			"gen-shape-empty",
 		),
+
 		1
 	);
 
@@ -2638,30 +2914,41 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries()
 
 	let Foreign_Stage_Identity = Identity(
 		"maintain-validate",
+
 		Incremental::Stage_Validate,
+
 		"Foreign_Stage_Corrupt",
+
 		"gen-foreign-stage",
 	);
 
 	let Foreign_Stage_Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Other",
+
 		&Foreign_Stage_Identity,
+
 		"",
+
 		Vec::new(),
 	);
 
 	Write_Marker(
 		"Foreign_Stage_Corrupt",
+
 		"producer-foreign-stage",
+
 		&Foreign_Stage_Marker,
 	);
 
 	assert_eq!(
 		Incremental::Invalidate(
 			Root,
+
 			Incremental::Stage_Validate,
+
 			"Foreign_Stage_Corrupt"
 		),
+
 		1
 	);
 
@@ -2684,25 +2971,35 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries()
 
 	let Section_Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Gate",
+
 		&Section_Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Section_Outputs),
+
 		Section_Outputs,
 	);
 
 	assert!(Hosted::Stage::Cache::Record(
 		&Manager,
+
 		Root,
+
 		&Section_Identity,
+
 		&Section_Marker,
 	));
 
 	assert_eq!(
 		Incremental::Invalidate_Generator(
 			Root,
+
 			Incremental::Stage_Gate,
+
 			"gate",
+
 			"gen-other"
 		),
+
 		0
 	);
 
@@ -2719,6 +3016,7 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries()
 
 #[test]
 fn Record_Report_Refuses_Error_Reports_And_Records_Passing_Reports() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("record-report-pass-only");
@@ -2743,9 +3041,13 @@ fn Record_Report_Refuses_Error_Reports_And_Records_Passing_Reports() {
 
 	assert!(!Incremental::Record_Report(
 		Root,
+
 		&Identity,
+
 		Stage,
+
 		Name,
+
 		&Error_Report,
 	));
 
@@ -2759,9 +3061,13 @@ fn Record_Report_Refuses_Error_Reports_And_Records_Passing_Reports() {
 
 	assert!(Incremental::Record_Report(
 		Root,
+
 		&Identity,
+
 		Stage,
+
 		Name,
+
 		&Passing_Report,
 	));
 
@@ -2778,6 +3084,7 @@ fn Record_Report_Refuses_Error_Reports_And_Records_Passing_Reports() {
 
 #[test]
 fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("tampered-marker-stage");
@@ -2811,6 +3118,7 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 			Manager
 				.Write(
 					&Key,
+
 					&serde_json::to_value(&Marker)
 						.expect("tamper marker value")
 				)
@@ -2820,23 +3128,32 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 
 	let Pass_Identity = Identity(
 		&Incremental::Namespace_For_Stage(Incremental::Stage_Validate),
+
 		Incremental::Stage_Validate,
+
 		"Stage_Tamper",
+
 		"gen-stage",
 	);
 
 	assert!(Pass(
 		Root,
+
 		Incremental::Stage_Validate,
+
 		"Stage_Tamper",
+
 		"gen-stage"
 	));
 
 	assert!(
 		Incremental::Probe(
 			Root,
+
 			&Pass_Identity,
+
 			Incremental::Stage_Validate,
+
 			"Stage_Tamper",
 		)
 		.Is_Hit()
@@ -2847,8 +3164,11 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 	assert!(
 		!Incremental::Probe(
 			Root,
+
 			&Pass_Identity,
+
 			Incremental::Stage_Validate,
+
 			"Stage_Tamper",
 		)
 		.Is_Hit()
@@ -2856,8 +3176,11 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 
 	let Report_Identity = Identity(
 		&Incremental::Namespace_For_Stage(Incremental::Stage_Validate),
+
 		Incremental::Stage_Validate,
+
 		"Report_Stage_Tamper",
+
 		"gen-report-stage",
 	);
 
@@ -2868,17 +3191,24 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 
 	assert!(Incremental::Record_Report(
 		Root,
+
 		&Report_Identity,
+
 		Incremental::Stage_Validate,
+
 		"Report_Stage_Tamper",
+
 		&Report,
 	));
 
 	assert!(
 		Incremental::Probe_Report(
 			Root,
+
 			&Report_Identity,
+
 			Incremental::Stage_Validate,
+
 			"Report_Stage_Tamper",
 		)
 		.Is_Hit()
@@ -2889,8 +3219,11 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 	assert!(
 		!Incremental::Probe_Report(
 			Root,
+
 			&Report_Identity,
+
 			Incremental::Stage_Validate,
+
 			"Report_Stage_Tamper",
 		)
 		.Is_Hit()
@@ -2902,7 +3235,9 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 
 	Scratch::Write::Fn(
 		Root,
+
 		"Element/Maintain/Configuration/Source/Performance/Scenario/RepoStage.toml",
+
 		Scenario_Text,
 	);
 
@@ -2922,10 +3257,15 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 
 	let Before = ::Scenario::Cache::Run_Outcome_With(
 		Root,
+
 		&Definition,
+
 		false,
+
 		&Overrides,
+
 		false,
+
 		|| Err(String::from("must not run before tamper")),
 	);
 
@@ -2935,16 +3275,23 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 
 	Tamper_Stage(
 		"maintain-test",
+
 		"scenario:repo-scenario-stage",
+
 		"Maintain.Other",
 	);
 
 	let Tampered = ::Scenario::Cache::Run_Outcome_With(
 		Root,
+
 		&Definition,
+
 		false,
+
 		&Overrides,
+
 		false,
+
 		|| Err(String::from("must run after tampered stage")),
 	);
 
@@ -2955,6 +3302,7 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 
 #[test]
 fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("generic-report-heal");
@@ -2970,14 +3318,19 @@ fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
 	let Report_Identity = |Name: &str| {
 		Identity(
 			"maintain-validate",
+
 			Incremental::Stage_Validate,
+
 			Name,
+
 			"gen-report",
 		)
 	};
 
 	let Report_Marker = |Identity: &Hosted::Stage::Cache::Identity,
+
 	                     Name: &str,
+
 	                     Digest: &str| {
 		let Outputs = vec![Hosted::Stage::Cache::Output {
 			At: Incremental::Report_At(Incremental::Stage_Validate, Name),
@@ -2987,8 +3340,11 @@ fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
 
 		Hosted::Stage::Cache::Marker::New(
 			Incremental::Stage_Validate,
+
 			Identity,
+
 			&Hosted::Stage::Cache::Digest_Outputs(&Outputs),
+
 			Outputs,
 		)
 	};
@@ -3071,7 +3427,9 @@ fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
 
 	let Keep = vec![
 		String::from("Report_Valid"),
+
 		String::from("Report_HashCorrupt"),
+
 		String::from("Report_Missing"),
 	];
 
@@ -3112,6 +3470,7 @@ fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
 
 	assert_eq!(
 		Names(Root, "maintain-validate"),
+
 		vec![String::from("Report_Leased"), String::from("Report_Valid")]
 	);
 
@@ -3150,15 +3509,19 @@ fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
 
 	assert_eq!(
 		Names(Root, "maintain-validate"),
+
 		vec![String::from("Report_Valid")]
 	);
 
 	assert_eq!(
 		Incremental::Invalidate(
 			Root,
+
 			Incremental::Stage_Validate,
+
 			"Report_Valid"
 		),
+
 		1
 	);
 
@@ -3173,7 +3536,9 @@ fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
 
 #[test]
 fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Accounting()
+
  {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("malformed-scenario-leased-corrupt");
@@ -3188,17 +3553,24 @@ fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Account
 
 	let Identity = Incremental::Identity_From_Digests(
 		"maintain-test",
+
 		"Maintain.Test",
+
 		"scenario:tampered",
+
 		"input-tampered",
+
 		"owner-tampered",
+
 		"gen-tampered",
+
 		"config-tampered",
 	)
 	.expect("tampered scenario identity");
 
 	let Outputs = vec![
 		Incremental::Pass_Output("Maintain.Test", "scenario:tampered"),
+
 		Hosted::Stage::Cache::Output {
 			At: String::from("derivation:WrongScenarioReport#Output"),
 
@@ -3208,8 +3580,11 @@ fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Account
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Test",
+
 		&Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Outputs),
+
 		Outputs,
 	);
 
@@ -3217,6 +3592,7 @@ fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Account
 
 	assert_eq!(
 		Incremental::Invalidate(Root, "Maintain.Test", "scenario:tampered"),
+
 		1
 	);
 
@@ -3231,10 +3607,14 @@ fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Account
 	assert_eq!(
 		Incremental::Invalidate_Generator(
 			Root,
+
 			"Maintain.Test",
+
 			"scenario:tampered",
+
 			"different-generator",
 		),
+
 		1
 	);
 
@@ -3322,8 +3702,11 @@ fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Account
 
 	let Corrupt_Key = Hosted::Cache::Key::Key::Of(
 		"maintain-validate",
+
 		"Corrupt_Leased",
+
 		"producer-corrupt",
+
 		"source-corrupt",
 	)
 	.expect("corrupt leased key");
@@ -3378,6 +3761,7 @@ fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Account
 
 #[test]
 fn Scenario_Two_Output_Rows_Respect_Explicit_Keep_And_Per_Namespace_Cap() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("scenario-keep-cap");
@@ -3398,13 +3782,17 @@ fn Scenario_Two_Output_Rows_Respect_Explicit_Keep_And_Per_Namespace_Cap() {
 
 	Scratch::Write::Fn(
 		Root,
+
 		"Element/Maintain/Configuration/Source/Performance/Scenario/RepoA.toml",
+
 		&Scenario("repo-scenario-a"),
 	);
 
 	Scratch::Write::Fn(
 		Root,
+
 		"Element/Maintain/Configuration/Source/Performance/Scenario/RepoB.toml",
+
 		&Scenario("repo-scenario-b"),
 	);
 
@@ -3419,8 +3807,11 @@ fn Scenario_Two_Output_Rows_Respect_Explicit_Keep_And_Per_Namespace_Cap() {
 	let Run = |Path: &std::path::Path| {
 		let Result = ::Scenario::Runner::Run(
 			Root,
+
 			Path.to_str().expect("scenario path"),
+
 			false,
+
 			&Overrides,
 		)
 		.expect("scenario run");
@@ -3450,6 +3841,7 @@ fn Scenario_Two_Output_Rows_Respect_Explicit_Keep_And_Per_Namespace_Cap() {
 
 	assert_eq!(
 		Names(Root, "maintain-test"),
+
 		vec![String::from("scenario:repo-scenario-b")]
 	);
 
@@ -3489,6 +3881,7 @@ fn Scenario_Two_Output_Rows_Respect_Explicit_Keep_And_Per_Namespace_Cap() {
 
 	assert_eq!(
 		Names(Root, "maintain-test"),
+
 		vec![String::from("scenario:repo-scenario-b")]
 	);
 
@@ -3507,6 +3900,7 @@ fn Scenario_Two_Output_Rows_Respect_Explicit_Keep_And_Per_Namespace_Cap() {
 
 #[test]
 fn Prune_Per_Namespace_Failed_Accounting_Sums_Across_Namespaces() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("multi-namespace-failed");
@@ -3519,15 +3913,21 @@ fn Prune_Per_Namespace_Failed_Accounting_Sums_Across_Namespaces() {
 
 	assert!(Pass(
 		Root,
+
 		Incremental::Stage_Validate,
+
 		"Leased_Validate",
+
 		"gen-v1"
 	));
 
 	assert!(Pass(
 		Root,
+
 		Incremental::Stage_Validate,
+
 		"Removable_Validate",
+
 		"gen-v2"
 	));
 
@@ -3580,6 +3980,7 @@ fn Prune_Per_Namespace_Failed_Accounting_Sums_Across_Namespaces() {
 
 	assert_eq!(
 		Report.Failed,
+
 		Report.Namespaces.iter().map(|Each| Each.Failed).sum::<u64>()
 	);
 
@@ -3638,6 +4039,7 @@ fn Prune_Per_Namespace_Failed_Accounting_Sums_Across_Namespaces() {
 
 #[test]
 fn Invalid_Identity_Verification_Marker_Is_Corrupt_And_Evicted() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("invalid-identity-marker");
@@ -3652,7 +4054,9 @@ fn Invalid_Identity_Verification_Marker_Is_Corrupt_And_Evicted() {
 
 	let Bad_Identity = Hosted::Stage::Cache::Identity::New(
 		"maintain-validate",
+
 		"Invalid_Identity",
+
 		"gen-invalid",
 	);
 
@@ -3661,15 +4065,21 @@ fn Invalid_Identity_Verification_Marker_Is_Corrupt_And_Evicted() {
 
 	let Bad_Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Validate",
+
 		&Bad_Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Outputs),
+
 		Outputs,
 	);
 
 	let Bad_Key = Hosted::Cache::Key::Key::Of(
 		"maintain-validate",
+
 		"Invalid_Identity",
+
 		"producer-invalid",
+
 		"source-invalid",
 	)
 	.expect("invalid identity key");
@@ -3685,10 +4095,14 @@ fn Invalid_Identity_Verification_Marker_Is_Corrupt_And_Evicted() {
 	assert_eq!(
 		Incremental::Invalidate_Generator(
 			Root,
+
 			Incremental::Stage_Validate,
+
 			"Invalid_Identity",
+
 			"gen-invalid",
 		),
+
 		1
 	);
 
@@ -3736,7 +4150,9 @@ fn Invalid_Identity_Verification_Marker_Is_Corrupt_And_Evicted() {
 
 #[test]
 fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_Stays()
+
  {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("invalid-identity-report-scenario");
@@ -3754,7 +4170,9 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 	// healed by prune.
 	let Bad_Report_Identity = Hosted::Stage::Cache::Identity::New(
 		"maintain-validate",
+
 		"Invalid_Report",
+
 		"gen-report",
 	)
 	.With_Input("input");
@@ -3765,7 +4183,9 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 
 	assert!(Hosted::Stage::Cache::Store_Object(
 		&Manager,
+
 		&Report_Digest,
+
 		Report_Bytes,
 	));
 
@@ -3777,15 +4197,21 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 
 	let Report_Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Validate",
+
 		&Bad_Report_Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Report_Outputs),
+
 		Report_Outputs,
 	);
 
 	let Report_Key = Hosted::Cache::Key::Key::Of(
 		"maintain-validate",
+
 		"Invalid_Report",
+
 		"producer-invalid",
+
 		"source-invalid",
 	)
 	.expect("invalid report key");
@@ -3798,7 +4224,9 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 
 	Scratch::Write::Fn(
 		Root,
+
 		"Element/Maintain/Configuration/Source/Performance/Scenario/RepoB.toml",
+
 		"Schema = \"land.scenario-runner.scenario/1\"\nID = \"repo-scenario-b\"\nAdapter = \"selftest\"\n\n[[Steps]]\nID = \"equal\"\nAction = \"assert\"\nArguments = { actual = '{\"value\":1}', assertions = '[{\"kind\":\"equal\",\"path\":\"value\",\"expected\":1}]' }\n",
 	);
 
@@ -3808,8 +4236,11 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 
 	let Run_Result = ::Scenario::Runner::Run(
 		Root,
+
 		RepoB.to_str().expect("scenario path"),
+
 		false,
+
 		&Overrides,
 	)
 	.expect("scenario run");
@@ -3834,13 +4265,16 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 
 	let Bad_Scenario_Identity = Hosted::Stage::Cache::Identity::New(
 		"maintain-test",
+
 		"scenario:repo-scenario-b",
+
 		"gen-scenario",
 	)
 	.With_Configuration("config");
 
 	let Scenario_Outputs = vec![
 		Incremental::Pass_Output("Maintain.Test", "scenario:repo-scenario-b"),
+
 		Hosted::Stage::Cache::Output {
 			At: ::Scenario::Cache::Report_At("scenario:repo-scenario-b"),
 
@@ -3850,15 +4284,21 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 
 	let Bad_Scenario_Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Test",
+
 		&Bad_Scenario_Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Scenario_Outputs),
+
 		Scenario_Outputs,
 	);
 
 	let Scenario_Key = Hosted::Cache::Key::Key::Of(
 		"maintain-test",
+
 		"scenario:repo-scenario-b",
+
 		"producer-invalid",
+
 		"source-invalid",
 	)
 	.expect("invalid scenario key");
@@ -3878,15 +4318,21 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 
 	let Section_Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Gate",
+
 		&Section_Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Section_Outputs),
+
 		Section_Outputs,
 	);
 
 	assert!(Hosted::Stage::Cache::Record(
 		&Manager,
+
 		Root,
+
 		&Section_Identity,
+
 		&Section_Marker,
 	));
 
@@ -3942,7 +4388,9 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 
 #[test]
 fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Section()
+
  {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("invalidate-generator-corrupt");
@@ -3957,8 +4405,11 @@ fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Se
 
 	let Corrupt_Key = Hosted::Cache::Key::Key::Of(
 		"maintain-validate",
+
 		"Corrupt_Generator",
+
 		"producer-corrupt",
+
 		"source-corrupt",
 	)
 	.expect("corrupt generator key");
@@ -3972,10 +4423,14 @@ fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Se
 	assert_eq!(
 		Incremental::Invalidate_Generator(
 			Root,
+
 			Incremental::Stage_Validate,
+
 			"Corrupt_Generator",
+
 			"gen-current",
 		),
+
 		1
 	);
 
@@ -3987,7 +4442,9 @@ fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Se
 
 	let Foreign_Identity = Hosted::Stage::Cache::Identity::New(
 		"maintain-validate",
+
 		"Foreign_Generator",
+
 		"gen-foreign",
 	)
 	.With_Input("input-foreign")
@@ -3995,13 +4452,17 @@ fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Se
 
 	let Foreign_Outputs = vec![Incremental::Pass_Output(
 		"Maintain.Validate",
+
 		"Foreign_Generator",
 	)];
 
 	let Foreign_Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Validate",
+
 		&Foreign_Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Foreign_Outputs),
+
 		Foreign_Outputs,
 	);
 
@@ -4012,8 +4473,11 @@ fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Se
 
 	let Foreign_Key = Hosted::Cache::Key::Key::Of(
 		"maintain-validate",
+
 		"Foreign_Generator",
+
 		"producer-foreign",
+
 		"source-foreign",
 	)
 	.expect("foreign generator key");
@@ -4023,10 +4487,14 @@ fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Se
 	assert_eq!(
 		Incremental::Invalidate_Generator(
 			Root,
+
 			Incremental::Stage_Validate,
+
 			"Foreign_Generator",
+
 			"gen-current",
 		),
+
 		1
 	);
 
@@ -4047,25 +4515,35 @@ fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Se
 
 	let Section_Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Gate",
+
 		&Section_Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Section_Outputs),
+
 		Section_Outputs,
 	);
 
 	assert!(Hosted::Stage::Cache::Record(
 		&Manager,
+
 		Root,
+
 		&Section_Identity,
+
 		&Section_Marker,
 	));
 
 	assert_eq!(
 		Incremental::Invalidate_Generator(
 			Root,
+
 			Incremental::Stage_Gate,
+
 			"gate",
+
 			"gen-other",
 		),
+
 		0
 	);
 
@@ -4074,7 +4552,9 @@ fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Se
 
 #[test]
 fn Invalidate_Slot_Heals_Corrupt_And_Foreign_Schema_Entries_And_Keeps_Gate_Section()
+
  {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("invalidate-slot-corrupt");
@@ -4089,8 +4569,11 @@ fn Invalidate_Slot_Heals_Corrupt_And_Foreign_Schema_Entries_And_Keeps_Gate_Secti
 
 	let Corrupt_Key = Hosted::Cache::Key::Key::Of(
 		"maintain-validate",
+
 		"Corrupt_Slot",
+
 		"producer-corrupt",
+
 		"source-corrupt",
 	)
 	.expect("corrupt slot key");
@@ -4104,9 +4587,12 @@ fn Invalidate_Slot_Heals_Corrupt_And_Foreign_Schema_Entries_And_Keeps_Gate_Secti
 	assert_eq!(
 		Incremental::Invalidate(
 			Root,
+
 			Incremental::Stage_Validate,
+
 			"Corrupt_Slot"
 		),
+
 		1
 	);
 
@@ -4118,20 +4604,27 @@ fn Invalidate_Slot_Heals_Corrupt_And_Foreign_Schema_Entries_And_Keeps_Gate_Secti
 
 	let Foreign_Identity = Identity(
 		"maintain-validate",
+
 		Incremental::Stage_Validate,
+
 		"Foreign_Slot",
+
 		"gen-foreign",
 	);
 
 	let Foreign_Outputs = vec![Incremental::Pass_Output(
 		Incremental::Stage_Validate,
+
 		"Foreign_Slot",
 	)];
 
 	let Foreign_Marker = Hosted::Stage::Cache::Marker::New(
 		Incremental::Stage_Validate,
+
 		&Foreign_Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Foreign_Outputs),
+
 		Foreign_Outputs,
 	);
 
@@ -4142,8 +4635,11 @@ fn Invalidate_Slot_Heals_Corrupt_And_Foreign_Schema_Entries_And_Keeps_Gate_Secti
 
 	let Foreign_Key = Hosted::Cache::Key::Key::Of(
 		"maintain-validate",
+
 		"Foreign_Slot",
+
 		"producer-foreign",
+
 		"source-foreign",
 	)
 	.expect("foreign slot key");
@@ -4153,9 +4649,12 @@ fn Invalidate_Slot_Heals_Corrupt_And_Foreign_Schema_Entries_And_Keeps_Gate_Secti
 	assert_eq!(
 		Incremental::Invalidate(
 			Root,
+
 			Incremental::Stage_Validate,
+
 			"Foreign_Slot"
 		),
+
 		1
 	);
 
@@ -4176,20 +4675,27 @@ fn Invalidate_Slot_Heals_Corrupt_And_Foreign_Schema_Entries_And_Keeps_Gate_Secti
 
 	let Section_Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Gate",
+
 		&Section_Identity,
+
 		&Hosted::Stage::Cache::Digest_Outputs(&Section_Outputs),
+
 		Section_Outputs,
 	);
 
 	assert!(Hosted::Stage::Cache::Record(
 		&Manager,
+
 		Root,
+
 		&Section_Identity,
+
 		&Section_Marker,
 	));
 
 	assert_eq!(
 		Incremental::Invalidate(Root, Incremental::Stage_Gate, "gate"),
+
 		0
 	);
 
@@ -4198,6 +4704,7 @@ fn Invalidate_Slot_Heals_Corrupt_And_Foreign_Schema_Entries_And_Keeps_Gate_Secti
 
 #[test]
 fn Prune_And_Invalidate_Are_NoOp_Under_Bypass_Scope_With_Pending_Preserved() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("bypass-maintenance");
@@ -4214,8 +4721,11 @@ fn Prune_And_Invalidate_Are_NoOp_Under_Bypass_Scope_With_Pending_Preserved() {
 
 	assert!(Pass(
 		Root,
+
 		Incremental::Stage_Validate,
+
 		"Bypass_Invalidated",
+
 		"gen-2"
 	));
 
@@ -4229,9 +4739,12 @@ fn Prune_And_Invalidate_Are_NoOp_Under_Bypass_Scope_With_Pending_Preserved() {
 	assert_eq!(
 		Incremental::Invalidate(
 			Root,
+
 			Incremental::Stage_Validate,
+
 			"Bypass_Invalidated"
 		),
+
 		1
 	);
 
@@ -4248,6 +4761,7 @@ fn Prune_And_Invalidate_Are_NoOp_Under_Bypass_Scope_With_Pending_Preserved() {
 
 		assert_eq!(
 			Incremental::Prune(Root, Incremental::Stage_Validate, None, 64),
+
 			Incremental::Prune_Report::default()
 		);
 
@@ -4258,34 +4772,44 @@ fn Prune_And_Invalidate_Are_NoOp_Under_Bypass_Scope_With_Pending_Preserved() {
 		assert_eq!(
 			Incremental::Invalidate(
 				Root,
+
 				Incremental::Stage_Validate,
+
 				"Bypass_Keep"
 			),
+
 			0
 		);
 
 		assert_eq!(
 			Incremental::Invalidate_Generator(
 				Root,
+
 				Incremental::Stage_Validate,
+
 				"Bypass_Keep",
+
 				"different-generator",
 			),
+
 			0
 		);
 
 		assert_eq!(
 			Incremental::Invalidate_Stage(Root, Incremental::Stage_Validate),
+
 			0
 		);
 
 		assert_eq!(
 			Incremental::Invalidate_Cross_Owner(
 				Root,
+
 				&[String::from(
 					"Element/Maintain/Configuration/Source/Registry.rs"
 				)],
 			),
+
 			0
 		);
 
@@ -4341,6 +4865,7 @@ fn Prune_And_Invalidate_Are_NoOp_Under_Bypass_Scope_With_Pending_Preserved() {
 
 #[test]
 fn Bypass_Scope_Inherit_Carries_Bypass_Into_Pool_Workers() {
+
 	let _Serial = Serial::Fn();
 
 	let Outer = Incremental::Bypass_Active();
@@ -4374,6 +4899,7 @@ fn Bypass_Scope_Inherit_Carries_Bypass_Into_Pool_Workers() {
 
 #[test]
 fn Bypass_Scope_Inherit_Disables_Probe_And_Record_On_Pool_Workers() {
+
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("bypass-inherit-pool-ledger");
@@ -4403,6 +4929,7 @@ fn Bypass_Scope_Inherit_Disables_Probe_And_Record_On_Pool_Workers() {
 		(
 			Incremental::Probe(Root, &Identity, Stage, "Pool_Bypass_Row")
 				.Is_Hit(),
+
 			Incremental::Record(Root, &Identity, Stage, &Name),
 		)
 	})
@@ -4436,8 +4963,10 @@ fn Bypass_Scope_Inherit_Disables_Probe_And_Record_On_Pool_Workers() {
 
 			(
 				Incremental::Bypass_Active(),
+
 				Incremental::Probe(Root, &Identity, Stage, "Pool_Bypass_Row")
 					.Is_Hit(),
+
 				Incremental::Record(Root, &Identity, Stage, &Name),
 			)
 		})
@@ -4472,4 +5001,5 @@ use std::{
 };
 
 use LibraryMaintain::Validate::Incremental;
+
 use TestSupport::{Environment, Scratch, Serial};

@@ -25,6 +25,7 @@
 
 /// Render the compact typed service registry keys and reader as TypeScript.
 pub fn Fn(Rows:&[Row]) -> String {
+
 	let mut Out = String::new();
 
 	Out.push_str(
@@ -65,6 +66,7 @@ export function ReadCelServiceValue<Value = unknown>(Key: CelServiceKeyName, Bag
 
 /// Render the typed service registry row table as TypeScript.
 pub fn Table(Rows:&[Row]) -> String {
+
 	let mut Out = String::new();
 
 	Out.push_str(
@@ -112,7 +114,9 @@ export interface CelServiceEntry {
 	for (Index, Row) in Rows.iter().enumerate() {
 		let _ = write!(
 			Out,
+
 			"\t[CelServiceKey.{}, {}, {}, {}],\n",
+
 			Row.Key, ServiceIDs[Index], Symbols[Index], Modules[Index]
 		);
 	}
@@ -165,6 +169,7 @@ export function LookupCelService(Key: CelServiceKeyName): CelServiceEntry | unde
 
 /// Intern one string into the shared pool and return its `u16` index.
 fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
+
 	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
 		return Index as u16;
 	}

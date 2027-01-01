@@ -20,6 +20,7 @@
 /// One domain's claimed and implemented sets.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectSelection {
+
 	/// The domain's module name.
 	pub Domain:String,
 
@@ -39,6 +40,7 @@ pub struct ProjectSelection {
 
 /// Validates one ProjectSelection row: Domain is required.
 pub fn Validate_ProjectSelection(Body:&ProjectSelection) -> Result<(), String> {
+
 	if Body.Domain.trim().is_empty() {
 		return Err(String::from("DeriveTrackProjectSelection: Domain is required"));
 	}
@@ -49,15 +51,21 @@ pub fn Validate_ProjectSelection(Body:&ProjectSelection) -> Result<(), String> {
 // Canonical DeriveTrackProjectSelection Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectSelectionKind,
+
 	"DeriveTrackProjectSelection",
+
 	ProjectSelection,
+
 	Columns = ["Domain", "Claimed", "Implemented", "Unimplemented", "Unclaimed"],
+
 	Validate = Validate_ProjectSelection
 );
+
 /// Canonical Container row for one ProjectSelection.
 pub type ProjectSelectionContainer = Carrier::Row<ProjectSelectionKind>;
 
 impl ProjectSelection {
+
 	/// Wraps this ProjectSelection row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectSelectionContainer {
 		ProjectSelectionContainer::From_Body(format!("DeriveTrackProjectSelection:{}", self.Domain), self.clone())

@@ -18,6 +18,7 @@
 
 /// The generation registry check at an explicit root.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
+
 	Check(LandRoot, &crate::Registry::Ledger::Fn())
 }
 
@@ -27,9 +28,11 @@ pub fn Check(
 
 	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<(), String> {
+
 	if Ledger.Schema != "Land.Generation/1" {
 		return Err(format!(
 			"generation ledger schema `{}` is not `Land.Generation/1`",
+
 			Ledger.Schema
 		));
 	}
@@ -45,6 +48,7 @@ pub fn Check(
 		if Owners.insert(Owner.Name.as_str(), Owner).is_some() {
 			return Err(format!(
 				"generation owner `{}` is declared twice",
+
 				Owner.Name
 			));
 		}
@@ -52,6 +56,7 @@ pub fn Check(
 		if Owner.Provides.is_empty() {
 			return Err(format!(
 				"generation owner `{}` provides nothing",
+
 				Owner.Name
 			));
 		}
@@ -61,6 +66,7 @@ pub fn Check(
 		if Owner.Root != Expected {
 			return Err(format!(
 				"generation owner `{}` root `{}` does not match `{Expected}`",
+
 				Owner.Name, Owner.Root
 			));
 		}
@@ -68,6 +74,7 @@ pub fn Check(
 		if !LandRoot.join(&Owner.Root).is_dir() {
 			return Err(format!(
 				"generation owner `{}` root `{}` is missing",
+
 				Owner.Name, Owner.Root
 			));
 		}
@@ -76,11 +83,15 @@ pub fn Check(
 			.join(&Owner.Root)
 			.join(Common::Surface::Path::Roots::SourceRoot::Const)
 			.is_dir()
+
 		{
 			return Err(format!(
 				"generation owner `{}` root `{}` has no `{}` source tree",
+
 				Owner.Name,
+
 				Owner.Root,
+
 				Common::Surface::Path::Roots::SourceRoot::Const
 			));
 		}
@@ -91,18 +102,27 @@ pub fn Check(
 	for Row in &Ledger.Generators {
 		for (Field, Value) in [
 			("ID", &Row.ID),
+
 			("Owner", &Row.Owner),
+
 			("Producer", &Row.Producer),
+
 			("Source", &Row.Source),
+
 			("Status", &Row.Status),
+
 			("Model", &Row.Model),
+
 			("Renderer", &Row.Renderer),
+
 			("Effect", &Row.Effect),
+
 			("Gate", &Row.Gate),
 		] {
 			if Value.is_empty() {
 				return Err(format!(
 					"generation row `{}` has an empty {Field}",
+
 					Row.ID
 				));
 			}
@@ -111,26 +131,31 @@ pub fn Check(
 		if !IDs.insert(Row.ID.as_str()) {
 			return Err(format!(
 				"generation row `{}` is declared twice",
+
 				Row.ID
 			));
 		}
 
 		if !matches!(
 			Row.Status.as_str(),
+
 			"Registered" | "Migrated" | "Legacy" | "Retired"
 		) {
 			return Err(format!(
 				"generation row `{}` has unknown Status `{}`",
+
 				Row.ID, Row.Status
 			));
 		}
 
 		if !matches!(
 			Row.Renderer.as_str(),
+
 			"tsrs" | "Template" | "Quote" | "Serde" | "JSON" | "Raw"
 		) {
 			return Err(format!(
 				"generation row `{}` has unknown Renderer `{}`",
+
 				Row.ID, Row.Renderer
 			));
 		}
@@ -142,6 +167,7 @@ pub fn Check(
 		if ::GeneratorRegistry::Mechanism::From_Label(&Row.Mechanism).is_none() {
 			return Err(format!(
 				"generation row `{}` has unknown Mechanism `{}`",
+
 				Row.ID, Row.Mechanism
 			));
 		}
@@ -149,6 +175,7 @@ pub fn Check(
 		if ::GeneratorRegistry::Language::From_Label(&Row.Language).is_none() {
 			return Err(format!(
 				"generation row `{}` has unknown Language `{}`",
+
 				Row.ID, Row.Language
 			));
 		}
@@ -157,6 +184,7 @@ pub fn Check(
 			if Renderer.is_empty() || !LandRoot.join(Renderer).is_file() {
 				return Err(format!(
 					"generation row `{}` renderer `{Renderer}` is missing",
+
 					Row.ID
 				));
 			}
@@ -165,6 +193,7 @@ pub fn Check(
 		let Some(Owner) = Owners.get(Row.Owner.as_str()) else {
 			return Err(format!(
 				"generation row `{}` names unknown owner `{}`",
+
 				Row.ID, Row.Owner
 			));
 		};
@@ -176,6 +205,7 @@ pub fn Check(
 		if !LandRoot.join(&Row.Source).is_file() {
 			return Err(format!(
 				"generation row `{}` source `{}` is missing",
+
 				Row.ID, Row.Source
 			));
 		}
@@ -183,6 +213,7 @@ pub fn Check(
 		if !Row.Source.starts_with(&format!("{}/", Owner.Root)) {
 			return Err(format!(
 				"generation row `{}` source `{}` is outside owner root `{}`",
+
 				Row.ID, Row.Source, Owner.Root
 			));
 		}
@@ -224,7 +255,9 @@ pub fn Check(
 				if Rows.len() != 1 {
 					return Err(format!(
 						"discovered generator `{}` has {} registry rows, expected 1",
+
 						Each.ID,
+
 						Rows.len()
 					));
 				}
@@ -234,6 +267,7 @@ pub fn Check(
 				if Row.Status == "Retired" {
 					return Err(format!(
 						"discovered generator `{}` is marked Retired",
+
 						Each.ID
 					));
 				}
@@ -241,6 +275,7 @@ pub fn Check(
 				if Row.Source != Each.Source {
 					return Err(format!(
 						"generator `{}` source `{}` differs from discovery `{}`",
+
 						Each.ID, Row.Source, Each.Source
 					));
 				}
@@ -248,6 +283,7 @@ pub fn Check(
 				if Row.Producer != Each.Producer {
 					return Err(format!(
 						"generator `{}` producer `{}` differs from discovery `{}`",
+
 						Each.ID, Row.Producer, Each.Producer
 					));
 				}
@@ -262,7 +298,9 @@ pub fn Check(
 				if Rows.len() != 1 {
 					return Err(format!(
 						"discovered artifact `{}` has {} registry rows, expected 1",
+
 						Each.ID,
+
 						Rows.len()
 					));
 				}
@@ -272,6 +310,7 @@ pub fn Check(
 				if Row.Source != Each.Source {
 					return Err(format!(
 						"artifact `{}` source `{}` differs from discovery `{}`",
+
 						Each.ID, Row.Source, Each.Source
 					));
 				}
@@ -279,6 +318,7 @@ pub fn Check(
 				if Row.Producer != Each.Producer {
 					return Err(format!(
 						"artifact `{}` producer `{}` differs from discovery `{}`",
+
 						Each.ID, Row.Producer, Each.Producer
 					));
 				}
@@ -290,6 +330,7 @@ pub fn Check(
 				if !LandRoot.join(&Each.Source).is_file() {
 					return Err(format!(
 						"discovered build script `{}` source `{}` is missing",
+
 						Each.ID, Each.Source
 					));
 				}
@@ -312,6 +353,7 @@ pub fn Check(
 
 		return Err(format!(
 			"generation row `{}` is stale: no discovered generator",
+
 			Row.ID
 		));
 	}
@@ -320,15 +362,19 @@ pub fn Check(
 		if !Discovered_Artifacts.contains(&Row.ID) {
 			return Err(format!(
 				"artifact row `{}` is stale: no discovered derivation or declared artifact",
+
 				Row.ID
 			));
 		}
 
 		if Row.Source.ends_with("/Configuration/Build.rs")
+
 			&& !Discovered_Build_Scripts.contains(&Row.Source)
+
 		{
 			return Err(format!(
 				"artifact row `{}` build script `{}` is not a discovered Element Cargo build script",
+
 				Row.ID, Row.Source
 			));
 		}
@@ -343,13 +389,17 @@ pub fn Check(
 
 		for (Field, Value) in [
 			("Version", &Row.Version),
+
 			("Schema", &Row.Schema),
+
 			("Regen", &Row.Regen),
+
 			("Policy", &Row.Policy),
 		] {
 			if Value.is_empty() {
 				return Err(format!(
 					"generation row `{}` has an empty {Field}",
+
 					Row.ID
 				));
 			}
@@ -358,6 +408,7 @@ pub fn Check(
 		if !::Generator::Provenance::Contract::Policy_Allowed(&Row.Policy) {
 			return Err(format!(
 				"generation row `{}` has unknown Policy `{}`",
+
 				Row.ID, Row.Policy
 			));
 		}
@@ -374,10 +425,13 @@ pub fn Check(
 		}
 
 		if !Row.Certificate.is_empty()
+
 			&& !LandRoot.join(&Row.Certificate).is_file()
+
 		{
 			return Err(format!(
 				"generation row `{}` certificate `{}` is missing",
+
 				Row.ID, Row.Certificate
 			));
 		}
@@ -388,17 +442,25 @@ pub fn Check(
 	for Row in &Ledger.Artifacts {
 		for (Field, Value) in [
 			("ID", &Row.ID),
+
 			("Domain", &Row.Domain),
+
 			("Producer", &Row.Producer),
+
 			("Source", &Row.Source),
+
 			("Version", &Row.Version),
+
 			("Schema", &Row.Schema),
+
 			("Regen", &Row.Regen),
+
 			("Policy", &Row.Policy),
 		] {
 			if Value.is_empty() {
 				return Err(format!(
 					"artifact row `{}` has an empty {Field}",
+
 					Row.ID
 				));
 			}
@@ -407,6 +469,7 @@ pub fn Check(
 		if !IDs.insert(Row.ID.as_str()) {
 			return Err(format!(
 				"artifact row `{}` id is already declared",
+
 				Row.ID
 			));
 		}
@@ -414,6 +477,7 @@ pub fn Check(
 		if !LandRoot.join(&Row.Source).is_file() {
 			return Err(format!(
 				"artifact row `{}` source `{}` is missing",
+
 				Row.ID, Row.Source
 			));
 		}
@@ -421,6 +485,7 @@ pub fn Check(
 		if !::Generator::Provenance::Contract::Policy_Allowed(&Row.Policy) {
 			return Err(format!(
 				"artifact row `{}` has unknown Policy `{}`",
+
 				Row.ID, Row.Policy
 			));
 		}
@@ -432,6 +497,7 @@ pub fn Check(
 		if ::GeneratorRegistry::Mechanism::From_Label(&Row.Mechanism).is_none() {
 			return Err(format!(
 				"artifact row `{}` has unknown Mechanism `{}`",
+
 				Row.ID, Row.Mechanism
 			));
 		}
@@ -439,6 +505,7 @@ pub fn Check(
 		if ::GeneratorRegistry::Language::From_Label(&Row.Language).is_none() {
 			return Err(format!(
 				"artifact row `{}` has unknown Language `{}`",
+
 				Row.ID, Row.Language
 			));
 		}
@@ -447,6 +514,7 @@ pub fn Check(
 			if Renderer.is_empty() || !LandRoot.join(Renderer).is_file() {
 				return Err(format!(
 					"artifact row `{}` renderer `{Renderer}` is missing",
+
 					Row.ID
 				));
 			}
@@ -464,10 +532,13 @@ pub fn Check(
 		}
 
 		if !Row.Certificate.is_empty()
+
 			&& !LandRoot.join(&Row.Certificate).is_file()
+
 		{
 			return Err(format!(
 				"artifact row `{}` certificate `{}` is missing",
+
 				Row.ID, Row.Certificate
 			));
 		}
@@ -489,12 +560,15 @@ pub fn Check(
 
 	for Row in &Ledger.Generators {
 		if Row.Status == "Retired" { continue; }
+
 		Registered_Sources.insert(Row.Source.clone());
+
 		for Renderer in &Row.Renderers { Registered_Sources.insert(Renderer.clone()); }
 	}
 
 	for Row in &Ledger.Artifacts {
 		Registered_Sources.insert(Row.Source.clone());
+
 		for Renderer in &Row.Renderers { Registered_Sources.insert(Renderer.clone()); }
 	}
 
@@ -504,6 +578,7 @@ pub fn Check(
 		if !Registered_Sources.contains(&Row.Source) {
 			return Err(format!(
 				"emission exemption `{}` names no registered ledger source",
+
 				Row.Source
 			));
 		}
@@ -511,6 +586,7 @@ pub fn Check(
 		if ::GeneratorRegistry::Emission_Pattern::From_Label(&Row.Pattern).is_none() {
 			return Err(format!(
 				"emission exemption `{}` has unknown Pattern `{}`",
+
 				Row.Source, Row.Pattern
 			));
 		}
@@ -518,6 +594,7 @@ pub fn Check(
 		if ::GeneratorRegistry::Emission_Kind::From_Label(&Row.Kind).is_none() {
 			return Err(format!(
 				"emission exemption `{}` has unknown Kind `{}`",
+
 				Row.Source, Row.Kind
 			));
 		}
@@ -525,6 +602,7 @@ pub fn Check(
 		if Row.Reason.trim().is_empty() || Row.Owner.trim().is_empty() || Row.Task.trim().is_empty() {
 			return Err(format!(
 				"emission exemption `{}` is missing Reason, Owner or Task",
+
 				Row.Source
 			));
 		}
@@ -532,6 +610,7 @@ pub fn Check(
 		if !Exemption_Keys.insert(format!("{}:{}", Row.Source, Row.Pattern)) {
 			return Err(format!(
 				"emission exemption `{}` pattern `{}` is declared twice",
+
 				Row.Source, Row.Pattern
 			));
 		}
@@ -543,6 +622,7 @@ pub fn Check(
 		if !Registered_Sources.contains(&Row.Source) {
 			return Err(format!(
 				"emission baseline `{}` names no registered ledger source",
+
 				Row.Source
 			));
 		}
@@ -550,6 +630,7 @@ pub fn Check(
 		if ::GeneratorRegistry::Emission_Pattern::From_Label(&Row.Pattern).is_none() {
 			return Err(format!(
 				"emission baseline `{}` has unknown Pattern `{}`",
+
 				Row.Source, Row.Pattern
 			));
 		}
@@ -557,6 +638,7 @@ pub fn Check(
 		if Row.Count == 0 {
 			return Err(format!(
 				"emission baseline `{}` pattern `{}` has zero Count",
+
 				Row.Source, Row.Pattern
 			));
 		}
@@ -564,6 +646,7 @@ pub fn Check(
 		if !Baseline_Keys.insert(format!("{}:{}", Row.Source, Row.Pattern)) {
 			return Err(format!(
 				"emission baseline `{}` pattern `{}` is declared twice",
+
 				Row.Source, Row.Pattern
 			));
 		}

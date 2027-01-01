@@ -54,14 +54,19 @@
 // Canonical ConfigurationTauriSurfaceInput Container kind (`Body = TauriSurfaceInput`).
 Common::Define_Notice_Kind!(
 	TauriSurfaceInputKind,
+
 	"ConfigurationTauriSurfaceInput",
+
 	TauriSurfaceInput,
+
 	Columns = ["Root"]
 );
+
 /// Canonical Container row for one TauriSurfaceInput.
 pub type TauriSurfaceInputContainer = Common::Notice::Row<TauriSurfaceInputKind>;
 
 impl TauriSurfaceInput {
+
 	/// Wraps this TauriSurfaceInput row as one canonical Container row.
 	pub fn As_Container(&self) -> TauriSurfaceInputContainer {
 		TauriSurfaceInputContainer::From_Body(String::from("ConfigurationTauriSurfaceInput"), self.clone())
@@ -70,6 +75,7 @@ impl TauriSurfaceInput {
 
 /// Validates one RenderedFile row: Path is required.
 pub fn Validate_RenderedFile(Body:&RenderedFile) -> Result<(), String> {
+
 	if Body.Path.trim().is_empty() {
 		return Err(String::from("ConfigurationRenderedFile: Path is required"));
 	}
@@ -80,15 +86,21 @@ pub fn Validate_RenderedFile(Body:&RenderedFile) -> Result<(), String> {
 // Canonical ConfigurationRenderedFile Container kind (`Body = RenderedFile`).
 Common::Define_Notice_Kind!(
 	RenderedFileKind,
+
 	"ConfigurationRenderedFile",
+
 	RenderedFile,
+
 	Columns = ["Path", "Text"],
+
 	Validate = Validate_RenderedFile
 );
+
 /// Canonical Container row for one RenderedFile.
 pub type RenderedFileContainer = Common::Notice::Row<RenderedFileKind>;
 
 impl RenderedFile {
+
 	/// Wraps this RenderedFile row as one canonical Container row.
 	pub fn As_Container(&self) -> RenderedFileContainer {
 		RenderedFileContainer::From_Body(format!("ConfigurationRenderedFile:{}", self.Path), self.clone())
@@ -98,14 +110,19 @@ impl RenderedFile {
 // Canonical ConfigurationTauriSurfaceOutput Container kind (`Body = TauriSurfaceOutput`).
 Common::Define_Notice_Kind!(
 	TauriSurfaceOutputKind,
+
 	"ConfigurationTauriSurfaceOutput",
+
 	TauriSurfaceOutput,
+
 	Columns = ["Manifest", "Files"]
 );
+
 /// Canonical Container row for one TauriSurfaceOutput.
 pub type TauriSurfaceOutputContainer = Common::Notice::Row<TauriSurfaceOutputKind>;
 
 impl TauriSurfaceOutput {
+
 	/// Wraps this TauriSurfaceOutput row as one canonical Container row.
 	pub fn As_Container(&self) -> TauriSurfaceOutputContainer {
 		TauriSurfaceOutputContainer::From_Body(String::from("ConfigurationTauriSurfaceOutput"), self.clone())
@@ -115,14 +132,19 @@ impl TauriSurfaceOutput {
 // Canonical ConfigurationBuildConfigurationInput Container kind (`Body = BuildConfigurationInput`).
 Common::Define_Notice_Kind!(
 	BuildConfigurationInputKind,
+
 	"ConfigurationBuildConfigurationInput",
+
 	BuildConfigurationInput,
+
 	Columns = ["Root"]
 );
+
 /// Canonical Container row for one BuildConfigurationInput.
 pub type BuildConfigurationInputContainer = Common::Notice::Row<BuildConfigurationInputKind>;
 
 impl BuildConfigurationInput {
+
 	/// Wraps this BuildConfigurationInput row as one canonical Container row.
 	pub fn As_Container(&self) -> BuildConfigurationInputContainer {
 		BuildConfigurationInputContainer::From_Body(String::from("ConfigurationBuildConfigurationInput"), self.clone())
@@ -132,14 +154,19 @@ impl BuildConfigurationInput {
 // Canonical ConfigurationBuildConfigurationOutput Container kind (`Body = BuildConfigurationOutput`).
 Common::Define_Notice_Kind!(
 	BuildConfigurationOutputKind,
+
 	"ConfigurationBuildConfigurationOutput",
+
 	BuildConfigurationOutput,
+
 	Columns = ["Checks"]
 );
+
 /// Canonical Container row for one BuildConfigurationOutput.
 pub type BuildConfigurationOutputContainer = Common::Notice::Row<BuildConfigurationOutputKind>;
 
 impl BuildConfigurationOutput {
+
 	/// Wraps this BuildConfigurationOutput row as one canonical Container row.
 	pub fn As_Container(&self) -> BuildConfigurationOutputContainer {
 		BuildConfigurationOutputContainer::From_Body(String::from("ConfigurationBuildConfigurationOutput"), self.clone())
@@ -149,14 +176,19 @@ impl BuildConfigurationOutput {
 // Canonical ConfigurationNLSInput Container kind (`Body = NLSInput`).
 Common::Define_Notice_Kind!(
 	NLSInputKind,
+
 	"ConfigurationNLSInput",
+
 	NLSInput,
+
 	Columns = ["Root", "Locale", "Directories"]
 );
+
 /// Canonical Container row for one NLSInput.
 pub type NLSInputContainer = Common::Notice::Row<NLSInputKind>;
 
 impl NLSInput {
+
 	/// Wraps this NLSInput row as one canonical Container row.
 	pub fn As_Container(&self) -> NLSInputContainer {
 		NLSInputContainer::From_Body(String::from("ConfigurationNLSInput"), self.clone())
@@ -165,6 +197,7 @@ impl NLSInput {
 
 /// Validates one NLSOutput row: Digest is required.
 pub fn Validate_NLSOutput(Body:&NLSOutput) -> Result<(), String> {
+
 	if Body.Digest.trim().is_empty() {
 		return Err(String::from("ConfigurationNLSOutput: Digest is required"));
 	}
@@ -175,15 +208,21 @@ pub fn Validate_NLSOutput(Body:&NLSOutput) -> Result<(), String> {
 // Canonical ConfigurationNLSOutput Container kind (`Body = NLSOutput`).
 Common::Define_Notice_Kind!(
 	NLSOutputKind,
+
 	"ConfigurationNLSOutput",
+
 	NLSOutput,
+
 	Columns = ["Checks", "Files", "Digest"],
+
 	Validate = Validate_NLSOutput
 );
+
 /// Canonical Container row for one NLSOutput.
 pub type NLSOutputContainer = Common::Notice::Row<NLSOutputKind>;
 
 impl NLSOutput {
+
 	/// Wraps this NLSOutput row as one canonical Container row.
 	pub fn As_Container(&self) -> NLSOutputContainer {
 		NLSOutputContainer::From_Body(format!("ConfigurationNLSOutput:{}", self.Digest), self.clone())
@@ -193,7 +232,9 @@ impl NLSOutput {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use Hosted::Derivation::{Artifact, Context, Domain, Error, Fingerprint};
+
 use ::Generator::Validate::CheckRow;
 
 /// Domain id of the Tauri surface derivation.
@@ -207,6 +248,7 @@ pub const NLS_DOMAIN_ID:&str = "tools.nls";
 
 /// Map one shared `ValidateModel::Report` into serialisable rows.
 pub fn Check_Rows(Report:&::ValidateModel::Report::Report) -> Vec<CheckRow> {
+
 	Report
 		.Results
 		.iter()
@@ -225,6 +267,7 @@ pub fn Check_Rows(Report:&::ValidateModel::Report::Report) -> Vec<CheckRow> {
 /// Input of the Tauri surface domain.
 #[derive(Debug, Clone)]
 pub struct TauriSurfaceInput {
+
 	/// The Land root.
 	pub Root:PathBuf,
 }
@@ -232,6 +275,7 @@ pub struct TauriSurfaceInput {
 /// One rendered artefact in the Tauri surface output.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct RenderedFile {
+
 	/// Repo-relative artefact path.
 	pub Path:String,
 
@@ -243,6 +287,7 @@ pub struct RenderedFile {
 /// rendered artefact texts `Machine::Emit` writes.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct TauriSurfaceOutput {
+
 	/// Typed facts and SHA-256 digests of every artefact.
 	pub Manifest:crate::Tools::TauriSurface::SurfaceManifest,
 
@@ -254,6 +299,7 @@ pub struct TauriSurfaceOutput {
 pub struct TauriSurfaceDomain;
 
 impl Domain for TauriSurfaceDomain {
+
 	type Input = TauriSurfaceInput;
 
 	type Output = TauriSurfaceOutput;
@@ -322,6 +368,7 @@ impl Domain for TauriSurfaceDomain {
 			.Files
 			.iter()
 			.find(|Each| Each.Path == crate::Tools::TauriSurface::CERTIFICATE)
+
 		{
 			if let Ok(Parsed) = Hosted::Certificate::Parse(&Rendered.Text) {
 				Hosted::Certificate::Attach(Certificate, &Parsed);
@@ -341,6 +388,7 @@ impl Domain for TauriSurfaceDomain {
 ///
 /// Returns an input error when a source file cannot be read.
 pub fn TauriSurface_Fingerprint(Root:&Path) -> Result<Fingerprint, Error> {
+
 	use Hosted::Derivation::Incremental::Part;
 
 	let Files = crate::Tools::TauriSurface::Fingerprint_Files(Root)
@@ -376,8 +424,11 @@ pub fn TauriSurface_Fingerprint(Root:&Path) -> Result<Fingerprint, Error> {
 	// bounded parallel reads; the key and certificate rows are unchanged.
 	Hosted::Derivation::Incremental::Fingerprint_Of(
 		TAURI_SURFACE_DOMAIN_ID,
+
 		Version,
+
 		&Root.to_string_lossy(),
+
 		&Parts,
 	)
 }
@@ -389,6 +440,7 @@ pub fn TauriSurface_Fingerprint(Root:&Path) -> Result<Fingerprint, Error> {
 ///
 /// Returns the engine's input error when a source file cannot be read.
 pub fn TauriSurface_Key(Root:&Path) -> Result<Hosted::Derivation::Key, Error> {
+
 	crate::Derivation::Catalog::Shared_Machine().Key_Of::<TauriSurfaceDomain>(
 		&TauriSurfaceInput { Root:Root.to_path_buf() },
 	)
@@ -397,6 +449,7 @@ pub fn TauriSurface_Key(Root:&Path) -> Result<Hosted::Derivation::Key, Error> {
 /// Input of the build configuration domain.
 #[derive(Debug, Clone)]
 pub struct BuildConfigurationInput {
+
 	/// The Land root.
 	pub Root:PathBuf,
 }
@@ -404,6 +457,7 @@ pub struct BuildConfigurationInput {
 /// Output of the build configuration domain.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct BuildConfigurationOutput {
+
 	/// Validator rows in report order.
 	pub Checks:Vec<CheckRow>,
 }
@@ -412,6 +466,7 @@ pub struct BuildConfigurationOutput {
 pub struct BuildConfigurationDomain;
 
 impl Domain for BuildConfigurationDomain {
+
 	type Input = BuildConfigurationInput;
 
 	type Output = BuildConfigurationOutput;
@@ -431,10 +486,15 @@ impl Domain for BuildConfigurationDomain {
 
 		for Relative in [
 			".cargo/config.toml",
+
 			"Cargo.toml",
+
 			"Element/Mountain/tauri.conf.json",
+
 			"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs",
+
 			"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs",
+
 			"Element/Mountain/Composition/Configuration/Source/Tauri/Configure_Tauri.rs",
 		] {
 			AddIfExists(&mut Fp, &Input.Root.join(Relative))?;
@@ -474,8 +534,11 @@ impl Domain for BuildConfigurationDomain {
 	) {
 		Stamp_Checks(
 			&Output.Checks,
+
 			"Maintain Tools BuildConfig",
+
 			"cargo run -q -p Maintain -- Tools BuildConfig",
+
 			Certificate,
 		);
 	}
@@ -484,6 +547,7 @@ impl Domain for BuildConfigurationDomain {
 /// Input of the NLS validation domain.
 #[derive(Debug, Clone)]
 pub struct NLSInput {
+
 	/// The Land root.
 	pub Root:PathBuf,
 
@@ -498,6 +562,7 @@ pub struct NLSInput {
 /// Output of the NLS validation domain.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct NLSOutput {
+
 	/// Validator rows in report order.
 	pub Checks:Vec<CheckRow>,
 
@@ -512,6 +577,7 @@ pub struct NLSOutput {
 pub struct NLSDomain;
 
 impl Domain for NLSDomain {
+
 	type Input = NLSInput;
 
 	type Output = NLSOutput;
@@ -559,7 +625,9 @@ impl Domain for NLSDomain {
 
 		for Relative in [
 			"Element/Maintain/ToolsCore/Source/NLS.rs",
+
 			"Element/Maintain/ToolsCore/Source/NLS/Projection.rs",
+
 			"Element/Common/Configuration/Source/Workbench/Localization/LocaleLabels.rs",
 		] {
 			AddIfExists(&mut Fp, &Input.Root.join(Relative))?;
@@ -575,7 +643,9 @@ impl Domain for NLSDomain {
 	) -> Result<Self::Output, Error> {
 		let Report = ::ToolsCore::NLS::ValidateDirectories(
 			&Input.Root,
+
 			Input.Locale.as_deref(),
+
 			&Input.Directories,
 		);
 
@@ -651,8 +721,11 @@ impl Domain for NLSDomain {
 	) {
 		Stamp_Checks(
 			&Output.Checks,
+
 			"Maintain Tools NLS",
+
 			"cargo run -q -p Maintain -- Tools NLS",
+
 			Certificate,
 		);
 
@@ -664,11 +737,13 @@ impl Domain for NLSDomain {
 
 		Certificate.Metadata.insert(
 			String::from("ProjectionDigest"),
+
 			serde_json::json!(Output.Digest),
 		);
 
 		Certificate.Metadata.insert(
 			String::from("ProjectionFiles"),
+
 			serde_json::json!(Output.Files.len()),
 		);
 	}
@@ -676,6 +751,7 @@ impl Domain for NLSDomain {
 
 /// Record every non-pass validator row as a derivation finding.
 fn Record_Checks(Context:&Context<'_>, Checks:&[CheckRow]) {
+
 	for Each in Checks {
 		Context.Finding(
 			match Each.Level.as_str() {
@@ -687,8 +763,11 @@ fn Record_Checks(Context:&Context<'_>, Checks:&[CheckRow]) {
 
 				_ => continue,
 			},
+
 			&Each.Check,
+
 			&Each.Detail,
+
 			None,
 		);
 	}
@@ -706,6 +785,7 @@ fn Stamp_Checks(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
+
 	let Count =
 		|Level:&str| Checks.iter().filter(|Each| Each.Level == Level).count();
 
@@ -726,8 +806,11 @@ fn Stamp_Checks(
 
 		Detail:format!(
 			"rows={} errors={Errors} warnings={Warnings} pass={} info={}",
+
 			Checks.len(),
+
 			Count("pass"),
+
 			Count("info")
 		),
 	}];
@@ -742,6 +825,7 @@ fn Stamp_Checks(
 
 	Metadata.insert(
 		String::from("Rows"),
+
 		serde_json::to_value(Checks).unwrap_or(serde_json::Value::Null),
 	);
 
@@ -752,6 +836,7 @@ fn Stamp_Checks(
 /// recorded by name instead of failing the derivation. Directories are walked
 /// in deterministic order because `Fingerprint::Path` reads one file.
 fn AddIfExists(Fp:&mut Fingerprint, Path:&Path) -> Result<(), Error> {
+
 	if !Path.exists() {
 		Fp.Text(&format!("missing:{}", Path.display()));
 
@@ -776,6 +861,7 @@ fn AddDirectory(
 
 	Directory:&Path,
 ) -> Result<(), Error> {
+
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&[],
 
@@ -820,6 +906,7 @@ fn AddDirectory(
 pub fn DeriveTauriSurface(
 	Root:&Path,
 ) -> Result<Hosted::Derivation::Outcome<TauriSurfaceOutput>, Error> {
+
 	crate::Derivation::Catalog::Shared_Machine().Derive::<TauriSurfaceDomain>(
 		&TauriSurfaceInput { Root:Root.to_path_buf() },
 	)
@@ -834,6 +921,7 @@ pub fn DeriveTauriSurface(
 pub fn EmitTauriSurface(
 	Root:&Path,
 ) -> Result<Hosted::Derivation::Emission<TauriSurfaceOutput>, Error> {
+
 	crate::Derivation::Catalog::Shared_Machine().Emit::<TauriSurfaceDomain>(
 		&TauriSurfaceInput { Root:Root.to_path_buf() },
 	)
@@ -847,6 +935,7 @@ pub fn EmitTauriSurface(
 pub fn DeriveBuildConfig(
 	Root:&Path,
 ) -> Result<Hosted::Derivation::Outcome<BuildConfigurationOutput>, Error> {
+
 	crate::Derivation::Catalog::Shared_Machine().Derive::<BuildConfigurationDomain>(
 		&BuildConfigurationInput { Root:Root.to_path_buf() },
 	)
@@ -864,6 +953,7 @@ pub fn DeriveNLS(
 
 	Directories:Vec<PathBuf>,
 ) -> Result<Hosted::Derivation::Outcome<NLSOutput>, Error> {
+
 	crate::Derivation::Catalog::Shared_Machine().Derive::<NLSDomain>(
 		&NLSInput { Root:Root.to_path_buf(), Locale, Directories },
 	)

@@ -58,6 +58,7 @@ mod Tests;
 /// Descriptor rows for every registered validator and derivation gate in
 /// registry order.
 fn Descriptors() -> &'static [Gate_Descriptor] {
+
 	static CELL: std::sync::OnceLock<Vec<Gate_Descriptor>> = std::sync::OnceLock::new();
 
 	CELL
@@ -105,6 +106,7 @@ fn Descriptors() -> &'static [Gate_Descriptor] {
 /// generated coverage row per registered validator and derivation gate
 /// descriptor.
 pub fn Rows() -> &'static [Row] {
+
 	static CELL: std::sync::OnceLock<Vec<Row>> = std::sync::OnceLock::new();
 
 	CELL

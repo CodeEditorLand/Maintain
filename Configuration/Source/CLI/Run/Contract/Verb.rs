@@ -22,6 +22,7 @@
 /// The development-run subcommands.
 #[derive(Subcommand, Debug, Clone)]
 pub enum ContractVerbEnumType {
+
 	/// Execute a development run with the specified profile.
 	#[command(name = "Run")]
 	Run {

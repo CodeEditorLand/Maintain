@@ -27,6 +27,7 @@
 /// Returns `Enum::Refused` when the receipt or metadata cannot be serialised,
 /// and propagates database open, read and write errors.
 pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::RecordReceipt) -> ErrorResultType<bool> {
+
 	let Directory = LandRoot.join("Target/Knowledge/Export");
 
 	let Export = Directory.join("IPC.redb");
@@ -57,6 +58,7 @@ pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::RecordReceipt) -> ErrorResultT
 
 	let MetadataBytes = Tabular::Record::Codec::Encode_Value(
 		Table::Foundation::Identity::MetadataKey::Const,
+
 		&Metadata_JSON,
 	)
 	.map_err(|Each| RuntimeErrorEnum::Refused(format!("metadata record: {Each}")))?;
@@ -98,7 +100,9 @@ pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::RecordReceipt) -> ErrorResultT
 use std::path::Path;
 
 use Tabular::Storage::Table;
+
 use Identity::Profile;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use super::super::{Database, ReadOnly, Record, Scope};

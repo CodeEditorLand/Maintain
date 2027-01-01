@@ -27,6 +27,7 @@
 ///
 /// Never fails; the caller's write stage gates the emitted TypeScript.
 pub fn Fn(Protocol:&Projection) -> ErrorResultType<String> {
+
 	let mut Pool:Vec<String> = Vec::new();
 
 	let mut Pool_Index:BBTreeMap<String, usize> = BBTreeMap::new();
@@ -59,6 +60,7 @@ pub fn Fn(Protocol:&Projection) -> ErrorResultType<String> {
 
 	let Proxy_Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Proxy_Indexed,
+
 		|Entry:&(usize, usize)| -> ErrorResultType<String> {
 			let (ID, Interface) = *Entry;
 
@@ -68,6 +70,7 @@ pub fn Fn(Protocol:&Projection) -> ErrorResultType<String> {
 
 	let Shape_Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Shape_Indexed,
+
 		|Entry:&(usize, Vec<usize>)| -> ErrorResultType<String> {
 			let (Name, Methods) = Entry;
 
@@ -158,6 +161,7 @@ fn Intern(
 
 	Text:&str,
 ) -> usize {
+
 	if let Some(At) = Index.get(Text) {
 		return *At;
 	}
@@ -173,9 +177,12 @@ fn Intern(
 
 /// Quote one string as a JSON/TypeScript string literal.
 fn Quote(Text:&str) -> String {
+
 	serde_json::to_string(Text).unwrap_or_else(|_| "\"\"".to_string())
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use ::DeriveReverse::Reverse::Project::Protocol::Struct::ProjectProtocol as Projection;
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;

@@ -12,6 +12,7 @@
 /// caller that introduces such a stage must compare `Host` and `Target` as
 /// well: a Windows binary cannot be consumed as a macOS realization.
 pub(in crate::Exchange) fn Fn(Producer:&Context, Consumer:&Context) -> bool {
+
 	Producer.Profile == Consumer.Profile
 		&& Producer.Features == Consumer.Features
 }

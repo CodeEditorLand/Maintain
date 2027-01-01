@@ -8,6 +8,7 @@
 /// server tree `compile`/`stage` already produced, so the hook resolves the
 /// `Rest/Tree` junction instead of calling `Execute`.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+
 	if Context.Profile == "web-browser" {
 		let Variant = Context
 			.Environment
@@ -36,7 +37,9 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 		let Digest = crate::Build::Driver::CLI::Producer::Require_Closed::Fn(
 			&Context.Knowledge,
+
 			Variant,
+
 			"compile",
 		)?;
 
@@ -53,14 +56,18 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	crate::Build::Driver::CLI::Stage::Execute::Fn(
 		&Context.Profile,
+
 		&Context.Config,
+
 		&Context.Environment,
+
 		&Context.BuildArgs,
 	)
 	.map_err(|Cause| Cause.to_string())?;
 
 	let Tier = match crate::Build::Resolution::Profile_Descriptor::Is_Release(
 		&Context.Profile,
+
 		&Context.Environment,
 	) {
 		true => "release",
@@ -73,6 +80,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of::Fn(&format!(
 			"build|{}|{}",
+
 			Context.Profile, Tier
 		)),
 
@@ -99,4 +107,5 @@ use crate::Build::Driver::{
 		Outcome::ProcedureOutcomeRow as Outcome,
 	},
 };
+
 use self::Fn as Build;

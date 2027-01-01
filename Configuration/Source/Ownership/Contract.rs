@@ -63,11 +63,13 @@ pub const Manifest_Schema:&str = "Land.ArtifactManifest/1";
 
 /// The crate that owns an Element's code.
 pub fn Owner_Crate(Owner:&str) -> String {
+
 	if Owner.is_empty() { String::new() } else { format!("Library{Owner}") }
 }
 
 /// The Element/crate that compiles or imports the artifact's location.
 pub fn Host(Path:&str) -> String {
+
 	if let Some(Rest) = Path.strip_prefix("Element/") {
 		return Rest
 			.split('/')
@@ -86,6 +88,7 @@ pub fn Host(Path:&str) -> String {
 
 /// The storage classification of one artifact path.
 pub fn Storage(Path:&str) -> &'static str {
+
 	if Path.starts_with("Target/Knowledge.redb#") {
 		return Storage_RuntimeRedb;
 	}
@@ -99,6 +102,7 @@ pub fn Storage(Path:&str) -> &'static str {
 
 /// Whether the path is a provenance certificate JSON document.
 pub fn Is_Certificate(Path:&str) -> bool {
+
 	let Name = Path.rsplit('/').next().unwrap_or(Path);
 
 	Name.ends_with(".certificate.json") || Name == "Certificate.json"

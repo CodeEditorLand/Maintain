@@ -16,6 +16,7 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> ErrorResultType<()> {
+
 	let At =
 		PathBuf::from(M!(Hosted::Environment::Read::String("HOME") |> Default))
 			.join("Desktop")
@@ -43,10 +44,15 @@ pub(crate) fn Fn(
 
 	match crate::Script::Release::Sign::Verify::Sign::Fn(
 		LandRoot,
+
 		Entitlements,
+
 		&At,
+
 		Identity,
+
 		HardenedRuntime,
+
 		DryRun,
 	) {
 		Ok(()) => {},

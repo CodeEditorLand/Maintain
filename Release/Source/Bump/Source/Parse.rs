@@ -2,6 +2,7 @@
 
 /// Parse one manifest as a document that keeps its comments and order.
 pub fn Fn(Text:&str, At:&Path) -> ErrorResultType<DocumentMut> {
+
 	Text.parse::<DocumentMut>()
 		.map_err(|Cause| RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause)))
 }

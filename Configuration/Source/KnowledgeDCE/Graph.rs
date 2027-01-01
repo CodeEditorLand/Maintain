@@ -15,7 +15,9 @@
 //!   nothing.
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::Value;
+
 use ::Generator::KnowledgeDCE::JSON::{
 	Canonical,
 	Object,
@@ -29,6 +31,7 @@ use super::Values::{Descriptor, Facts, Overlay, TierRow, Values};
 /// One capability row in the graph.
 #[derive(Clone, Debug)]
 pub struct Capability {
+
 	pub Allowed:Vec<String>,
 
 	pub Default:String,
@@ -39,11 +42,15 @@ pub struct Capability {
 }
 
 impl Capability {
+
 	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("Allowed", Strings(&self.Allowed)),
+
 			("Default", Value::String(self.Default.clone())),
+
 			("Key", Value::String(self.Key.clone())),
+
 			("TypeCapability", Value::String(self.TypeCapability.clone())),
 		])
 	}
@@ -52,6 +59,7 @@ impl Capability {
 /// One overlay row in the graph.
 #[derive(Clone, Debug)]
 pub struct GraphOverlay {
+
 	pub Tiers:BBTreeMap<String, String>,
 
 	pub ProductFlavor:Option<String>,
@@ -60,13 +68,17 @@ pub struct GraphOverlay {
 }
 
 impl GraphOverlay {
+
 	pub fn JSON(&self) -> Value {
 		Object(vec![
 			(
 				"ProductFlavor",
+
 				::Generator::KnowledgeDCE::JSON::Nullable(&self.ProductFlavor),
 			),
+
 			("TierChanging", Value::Bool(self.TierChanging)),
+
 			("Tiers", StrMap(&self.Tiers)),
 		])
 	}
@@ -75,6 +87,7 @@ impl GraphOverlay {
 /// The graph's joined view of the Rest facts.
 #[derive(Clone, Debug)]
 pub struct GraphFacts {
+
 	pub Services:usize,
 
 	pub Consumers:usize,
@@ -89,16 +102,23 @@ pub struct GraphFacts {
 }
 
 impl GraphFacts {
+
 	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("Services", Value::from(self.Services as u64)),
+
 			("Consumers", Value::from(self.Consumers as u64)),
+
 			("Channels", Value::from(self.Channels as u64)),
+
 			("Commands", Value::from(self.Commands as u64)),
+
 			(
 				"ServicesBySide",
+
 				::Generator::KnowledgeDCE::JSON::CountMap(&self.ServicesBySide),
 			),
+
 			("ServiceIDs", Strings(&self.ServiceIDs)),
 		])
 	}
@@ -107,6 +127,7 @@ impl GraphFacts {
 /// The joined knowledge graph.
 #[derive(Clone, Debug)]
 pub struct Graph {
+
 	pub Capabilities:BBTreeMap<String, Capability>,
 
 	pub ShimLevels:Vec<String>,
@@ -137,6 +158,7 @@ pub struct Graph {
 }
 
 impl Graph {
+
 	/// Join the ingested values into the graph.
 	fn From_Values(Values:&Values) -> Graph {
 		let Capabilities:BBTreeMap<String, Capability> = Values
@@ -145,6 +167,7 @@ impl Graph {
 			.map(|(Name, Row)| {
 				(
 					Name.clone(),
+
 					Capability {
 						Allowed:Row.Allowed.clone(),
 						Default:Row.Default.clone(),
@@ -161,6 +184,7 @@ impl Graph {
 			.map(|(Name, Row)| {
 				(
 					Name.clone(),
+
 					GraphOverlay {
 						Tiers:Row.Tiers.clone(),
 						ProductFlavor:Row.ProductFlavor.clone(),
@@ -258,23 +282,37 @@ impl Graph {
 
 		Object(vec![
 			("Capabilities", Capabilities),
+
 			("ShimLevels", Strings(&self.ShimLevels)),
+
 			("Overlays", Overlays),
+
 			("OverlayNames", Strings(&self.OverlayNames)),
+
 			("TierChangingOverlays", Strings(&self.TierChangingOverlays)),
+
 			("ChannelRouteTier", StrMap(&self.ChannelRouteTier)),
+
 			("ChannelRouteAlias", StrMap(&self.ChannelRouteAlias)),
+
 			("RoutePredicatePrefixes", Strings(&self.RoutePredicatePrefixes)),
+
 			("ChannelPrefixes", Strings(&self.ChannelPrefixes)),
+
 			("MountainOwnedRoutes", Strings(&self.MountainOwnedRoutes)),
+
 			(
 				"DefineTable",
+
 				Value::Array(
 					self.DefineTable.iter().map(|Row| Row.JSON()).collect(),
 				),
 			),
+
 			("Profiles", Profiles),
+
 			("ProfileNames", Strings(&self.ProfileNames)),
+
 			("Facts", self.Facts.JSON()),
 		])
 	}
@@ -284,6 +322,7 @@ impl Graph {
 }
 
 impl Graph {
+
 	/// Join the ingested values into the graph.
 	pub fn Build(Values:&Values) -> Graph { Graph::From_Values(Values) }
 }
@@ -297,18 +336,23 @@ pub fn Build(Values:&Values) -> Graph { Graph::From_Values(Values) }
 /// The graph's overlay view of one `Overlay` value (kept for symmetry with
 /// the JavaScript `Graph.Overlays` shape).
 pub fn Overlay_JSON(Row:&Overlay) -> Value {
+
 	Object(vec![
 		(
 			"ProductFlavor",
+
 			::Generator::KnowledgeDCE::JSON::Nullable(&Row.ProductFlavor),
 		),
+
 		("TierChanging", Value::Bool(!Row.Tiers.is_empty())),
+
 		("Tiers", StrMap(&Row.Tiers)),
 	])
 }
 
 /// The graph's capability view of one `TierRow` value.
 pub fn Capability_Of(Row:&TierRow) -> Capability {
+
 	Capability {
 		Allowed:Row.Allowed.clone(),
 
@@ -322,6 +366,7 @@ pub fn Capability_Of(Row:&TierRow) -> Capability {
 
 /// The graph's fact view of one `Facts` value.
 pub fn Graph_Facts_Of(Row:&Facts) -> GraphFacts {
+
 	GraphFacts {
 		Services:Row.Services,
 

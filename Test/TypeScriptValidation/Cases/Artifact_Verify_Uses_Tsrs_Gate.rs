@@ -2,6 +2,7 @@
 
 #[test]
 fn Artifact_Verify_Uses_Tsrs_Gate() {
+
 	let At = "Element/Generated/ArtifactCheck.ts".to_string();
 
 	let mut Valid = Artifact::Machine::ArtifactMachine::New(Checked, "");
@@ -21,6 +22,7 @@ fn Artifact_Verify_Uses_Tsrs_Gate() {
 	Invalid
 		.Plan(&(
 			At,
+
 			"export const Value: number = \"not a number\";\n".to_string(),
 		))
 		.expect("plan");
@@ -35,6 +37,7 @@ fn Artifact_Verify_Uses_Tsrs_Gate() {
 
 	assert!(
 		Error.contains("TS2322"),
+
 		"the artifact gate reports the tsrs diagnostic: {Error}"
 	);
 }

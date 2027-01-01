@@ -54,6 +54,7 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use Hosted::Derivation::{
 	Artifact,
 	Context,
@@ -61,11 +62,13 @@ use Hosted::Derivation::{
 	Error,
 	Fingerprint,
 };
+
 use serde_json::Value;
 
 /// Typed input of the KnowledgeDCE derivation.
 #[derive(Clone)]
 pub struct Input {
+
 	pub Root:PathBuf,
 
 	Snapshot:
@@ -75,6 +78,7 @@ pub struct Input {
 }
 
 impl Input {
+
 	/// Create an input for `Root`; no ingest happens until the input is first
 	/// fingerprinted or derived.
 	pub fn New(Root:impl Into<PathBuf>) -> Self {
@@ -104,6 +108,7 @@ impl Input {
 		match self
 			.Snapshot
 			.get_or_init(|| crate::KnowledgeDCE::Ingest::Fn(&self.Root))
+
 		{
 			Ok(Ingested) => Ok(Ingested),
 
@@ -129,6 +134,7 @@ impl Input {
 }
 
 impl std::fmt::Debug for Input {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Input")
@@ -139,6 +145,7 @@ impl std::fmt::Debug for Input {
 }
 
 impl PartialEq for Input {
+
 	/// Identity is the root, matching the previous `Input { Root }` contract;
 	/// the snapshot is a per-value memo, not part of equality.
 	fn eq(&self, Other:&Self) -> bool { self.Root == Other.Root }
@@ -149,6 +156,7 @@ impl Eq for Input {}
 /// One typed structural invariant row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Invariant {
+
 	pub ID:String,
 
 	pub Ok:bool,
@@ -159,6 +167,7 @@ pub struct Invariant {
 /// One typed keyed-stage row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Stage {
+
 	pub Name:String,
 
 	pub Key:String,
@@ -169,6 +178,7 @@ pub struct Stage {
 /// The rendered texts of the four DCE artifacts.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Texts {
+
 	pub Plan:String,
 
 	pub Certificate:String,
@@ -181,6 +191,7 @@ pub struct Texts {
 /// The compact services-stage result when present.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Services {
+
 	pub Key:String,
 
 	pub Result:Option<Value>,
@@ -191,6 +202,7 @@ pub struct Services {
 /// Typed in-memory output of the KnowledgeDCE derivation.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
+
 	pub Ok:bool,
 
 	pub Plan:Value,
@@ -212,6 +224,7 @@ pub struct Output {
 pub struct Domain;
 
 impl DerivationDomain for Domain {
+
 	type Input = Input;
 
 	type Output = Output;
@@ -230,16 +243,21 @@ impl DerivationDomain for Domain {
 				Hosted::Derivation::Incremental::Part::Text(
 					<Domain as DerivationDomain>::ID,
 				),
+
 				Hosted::Derivation::Incremental::Part::Text(
 					<Domain as DerivationDomain>::VERSION,
 				),
+
 				Hosted::Derivation::Incremental::Part::Bytes(Bytes),
 			];
 
 			return Hosted::Derivation::Incremental::Fingerprint_Of(
 				<Domain as DerivationDomain>::ID,
+
 				<Domain as DerivationDomain>::VERSION,
+
 				&Input.Root.to_string_lossy(),
+
 				&Parts,
 			);
 		}
@@ -260,7 +278,9 @@ impl DerivationDomain for Domain {
 
 		let Outcome = crate::KnowledgeDCE::Run::Fn_Ingested(
 			&Input.Root,
+
 			&crate::KnowledgeDCE::Run::Options { Write:false, Services:true },
+
 			Ingested,
 		)
 		.map_err(|Why| Error::Fn(Self::ID, Why))?;
@@ -321,13 +341,17 @@ impl DerivationDomain for Domain {
 		vec![
 			Artifact::New(
 				ArtifactRoot.join("Certificate.json"),
+
 				Output.Texts.Certificate.clone(),
 			),
+
 			Artifact::New(
 				::Generator::KnowledgeDCE::Contract::Join(
 					&Input.Root,
+
 					::Generator::KnowledgeDCE::Contract::RouteDispatchGenerated,
 				),
+
 				Output.Texts.RouteDispatch.clone(),
 			),
 		]
@@ -342,6 +366,7 @@ impl DerivationDomain for Domain {
 	) {
 		if let Ok(Parsed) =
 			Hosted::Certificate::Parse(&Output.Texts.Certificate)
+
 		{
 			Hosted::Certificate::Attach(Certificate, &Parsed);
 		}

@@ -22,6 +22,7 @@
 
 /// Render the `Channel.ts` barrel text.
 pub fn Main(Source:&str) -> Result<String, String> {
+
 	let Header = format!("// TS mirror of {Source} (single source of truth; add entries there, never here).\n// The compact startup projection lives in Channel.Constants.ts; the full row table lives in Channel.Table.ts.\n\n");
 
 	let Sections = vec![
@@ -41,6 +42,7 @@ pub fn Compact(
 
 	Startup:&[(String, String)],
 ) -> Result<String, String> {
+
 	use Syntactic::TypeScript::Model::Value::ModelValueEnum as Value;
 
 	let Header = format!("// Compact startup projection of {Source} (single source of truth; add entries there, never here).\n// The full channel row table lives in Channel.Table.ts; startup paths import this module.\n\n");

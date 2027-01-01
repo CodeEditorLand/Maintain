@@ -18,6 +18,7 @@ pub fn Fn(
 
 	Found:&mut Vec<crate::Discard::Project::Record::ProjectRecordRow>,
 ) {
+
 	let List:Vec<proc_macro2::TokenTree> = Tokens.into_iter().collect();
 
 	let mut Index = 0;
@@ -27,6 +28,7 @@ pub fn Fn(
 			if Value.to_string() == "New" {
 				if let Some(proc_macro2::TokenTree::Group(Group)) =
 					List.get(Index + 1)
+
 				{
 					if let Some(Reason) = First_Literal(Group.stream()) {
 						Found.push(crate::Discard::Project::Record::ProjectRecordRow {

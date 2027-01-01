@@ -39,32 +39,59 @@
 /// Closed functionality family labels (must equal `FunctionalityFamily::ALL`).
 pub const Closed_Families:&[&str] = &[
 	"Command",
+
 	"Query",
+
 	"Handler",
+
 	"Provider",
+
 	"Service",
+
 	"Effect",
+
 	"State",
+
 	"View",
+
 	"Renderer",
+
 	"Compiler",
+
 	"Scheduler",
+
 	"Transport",
+
 	"Validator",
+
 	"Generator",
+
 	"Test",
+
 	"Tooling",
+
 	"Build",
+
 	"Projection",
+
 	"Store",
+
 	"Resolver",
+
 	"Channel",
+
 	"Policy",
+
 	"Extension",
+
 	"Agency",
+
 	"Workbench",
+
 	"Component",
+
 	"Format",
+
 	"Documentation",
 ];
 
@@ -74,24 +101,43 @@ pub const Closed_Planes:&[&str] = &["Build", "Product", "Crate", "Element", "Sub
 /// Closed functionality primitive labels (must equal `FunctionalityPrimitive::ALL`).
 pub const Closed_Primitives:&[&str] = &[
 	"Container",
+
 	"Link",
+
 	"Facet",
+
 	"Channel",
+
 	"Placeholder",
+
 	"Atom",
+
 	"Measurement",
+
 	"Queue",
+
 	"Lane",
+
 	"Scheduler",
+
 	"Cache",
+
 	"Store",
+
 	"Validator",
+
 	"Gate",
+
 	"Generator",
+
 	"Projector",
+
 	"Resolver",
+
 	"Cursor",
+
 	"Router",
+
 	"Dispatcher",
 ];
 
@@ -103,16 +149,21 @@ pub const Placeholder_Expected_Container:&str = "FunctionalityRegistry";
 
 /// Placeholder state required for one Functionality lifecycle state, or `None` when implemented.
 pub fn Placeholder_State(State:NoticeStatus::Enum) -> Option<&'static str> {
+
 	match State {
 		NoticeStatus::Enum::Missing => Some("Missing"),
+
 		NoticeStatus::Enum::Stub => Some("Stub"),
+
 		NoticeStatus::Enum::FallbackOnly => Some("FallbackOnly"),
+
 		_ => None,
 	}
 }
 
 /// Builds the explicit Placeholder Containers for functionality rows in Missing/Stub/FallbackOnly states.
 pub fn Placeholders(Rows:&[Functionality]) -> Vec<Placeholder> {
+
 	let mut Out:Vec<Placeholder> = Vec::new();
 
 	for Row in Rows {
@@ -122,25 +173,37 @@ pub fn Placeholders(Rows:&[Functionality]) -> Vec<Placeholder> {
 
 		let Fallback = match Row.Body.State {
 			NoticeStatus::Enum::FallbackOnly => Row.Body.Source.clone(),
+
 			_ => String::new(),
 		};
 
 		let Body = PlaceholderFields::Struct {
 			Slot:Row.Body.ID.clone(),
+
 			Expected:String::from(Placeholder_Expected),
+
 			ExpectedContainer:String::from(Placeholder_Expected_Container),
+
 			State,
+
 			Resolution:String::new(),
+
 			Fallback,
+
 			Required:true,
+
 			Cardinality:String::from("1"),
+
 			Constraints:String::new(),
+
 			Origin:Default::default(),
+
 			Provenance:Row.Body.Source.clone(),
 		};
 
 		Out.push(Placeholder::From_Body(
 			format!("Placeholder:{}", Row.Body.ID),
+
 			Body,
 		));
 	}
@@ -150,8 +213,10 @@ pub fn Placeholders(Rows:&[Functionality]) -> Vec<Placeholder> {
 
 /// Refuses a label outside a closed family label set.
 pub fn Label_Error(Label:&str, Field:&str, Closed:&[&str]) -> Option<String> {
+
 	match Closed.contains(&Label) {
 		true => None,
+
 		false => Some(format!(
 			"functionality-registry: {Field} label `{Label}` is outside the closed set"
 		)),
@@ -160,6 +225,7 @@ pub fn Label_Error(Label:&str, Field:&str, Closed:&[&str]) -> Option<String> {
 
 /// Verifies the closed family/plane/primitive label sets round-trip against the canonical enums.
 pub fn Check_Closed_Labels() -> Vec<String> {
+
 	let mut Errors:Vec<String> = Vec::new();
 
 	let Families:Vec<&str> = FunctionalityFamily::ALL
@@ -228,6 +294,7 @@ pub fn Check_Functionality_Rows(
 
 	Placeholders:&[Placeholder],
 ) -> Vec<String> {
+
 	let mut Errors:Vec<String> = Vec::new();
 
 	let mut Seen:BBTreeMap<String, ()> = BBTreeMap::new();
@@ -240,6 +307,7 @@ pub fn Check_Functionality_Rows(
 		if Seen.insert(Row.Body.ID.clone(), ()).is_some() {
 			Errors.push(format!(
 				"functionality-registry: duplicate functionality id `{}`",
+
 				Row.Body.ID
 			));
 		}
@@ -247,13 +315,16 @@ pub fn Check_Functionality_Rows(
 		if Row.Body.Evidence.trim().is_empty() {
 			Errors.push(format!(
 				"functionality-registry: `{}` has no evidence anchor",
+
 				Row.Body.ID
 			));
 		}
 
 		for (Label, Field, Closed) in [
 			(Row.Body.Family.As_Str(), "family", Closed_Families),
+
 			(Row.Body.Plane.As_Str(), "plane", Closed_Planes),
+
 			(Row.Body.Primitive.As_Str(), "primitive", Closed_Primitives),
 		] {
 			if let Some(Error) = Label_Error(Label, Field, Closed) {
@@ -272,7 +343,9 @@ pub fn Check_Functionality_Rows(
 		let Some(Placeholder) = Matching else {
 			Errors.push(format!(
 				"functionality-registry: `{}` state `{}` is not represented as an explicit Placeholder Container",
+
 				Row.Body.ID,
+
 				Row.Body.State.As_Str(),
 			));
 
@@ -282,8 +355,11 @@ pub fn Check_Functionality_Rows(
 		if Placeholder.Body.State.As_Str() != Required_State {
 			Errors.push(format!(
 				"functionality-registry: `{}` Placeholder state `{}` does not match row state `{}`",
+
 				Row.Body.ID,
+
 				Placeholder.Body.State.As_Str(),
+
 				Row.Body.State.As_Str(),
 			));
 		}
@@ -294,6 +370,7 @@ pub fn Check_Functionality_Rows(
 		{
 			Errors.push(format!(
 				"functionality-registry: `{}` Placeholder must be Required for `{Placeholder_Expected}` in `{Placeholder_Expected_Container}`",
+
 				Row.Body.ID,
 			));
 		}
@@ -328,26 +405,38 @@ pub fn Check_Functionality_Rows(
 
 /// Validates the canonical FunctionalityRegistry derived rows and declaration.
 pub fn Check_Derived_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<String> {
+
 	let mut Errors:Vec<String> = Vec::new();
+
 	let Kind = Store::Derived::Kind::DerivedKindEnum::FunctionalityRegistry;
+
 	let Declaration = Store::Derived::Schema::For::Fn(Kind);
+
 	if Declaration.Producer != "Maintain.Functionality" {
 		Errors.push(format!(
 			"functionality-registry: derived declaration producer `{}` is not `Maintain.Functionality`",
+
 			Declaration.Producer
 		));
 	}
+
 	if Declaration.Version < 2 {
 		Errors.push(format!(
 			"functionality-registry: derived declaration version {} is behind canonical slot v2",
+
 			Declaration.Version
 		));
 	}
+
 	let Slots = Store::Derived::Schema::All::Slot_Set(Kind);
+
 	for Required in [
 		Slot::Enum::Identity,
+
 		Slot::Enum::Body,
+
 		Slot::Enum::Status,
+
 		Slot::Enum::Origin,
 	] {
 		if !Slots.contains(&Required) {
@@ -356,83 +445,111 @@ pub fn Check_Derived_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<St
 			));
 		}
 	}
+
 	if Declaration.Slot_Descriptors().is_empty() {
 		Errors.push(String::from(
 			"functionality-registry: derived declaration declares no slot descriptors",
 		));
 	}
+
 	let mut Seen:BBTreeMap<String, ()> = BBTreeMap::new();
+
 	for Row in Rows {
 		if Row.Kind != Kind {
 			Errors.push(format!(
 				"functionality-registry: derived row `{}` belongs to kind `{}`",
+
 				Row.Key,
+
 				Row.Kind.Name()
 			));
 		}
+
 		if let Err(Why) = Row.Validate() {
 			Errors.push(format!("functionality-registry: derived row `{}`: {Why}", Row.Key));
 		}
+
 		if let Err(Why) = Store::Derived::Schema::Validate::Fn(Row) {
 			Errors.push(format!(
 				"functionality-registry: derived row `{}` schema: {Why}",
+
 				Row.Key
 			));
 		}
+
 		if let Err(Why) = crate::Derivation::Functionality::Functionality_From_Row(Row) {
 			Errors.push(format!("functionality-registry: derived row `{}`: {Why}", Row.Key));
 		}
+
 		if Seen.insert(Row.Key.clone(), ()).is_some() {
 			Errors.push(format!(
 				"functionality-registry: duplicate derived row key `{}`",
+
 				Row.Key
 			));
 		}
+
 		match Store::Derived::Codec::Encode(Row) {
 			Ok(Encoded) => match Store::Derived::Codec::Decode(&Encoded) {
 				Ok(Decoded) if Decoded == *Row => {},
+
 				Ok(_) => Errors.push(format!(
 					"functionality-registry: derived row `{}` does not round-trip through the row codec",
+
 					Row.Key
 				)),
+
 				Err(Why) => Errors.push(format!(
 					"functionality-registry: derived row `{}` decode: {Why}",
+
 					Row.Key
 				)),
 			},
+
 			Err(Why) => Errors.push(format!(
 				"functionality-registry: derived row `{}` encode: {Why}",
+
 				Row.Key
 			)),
 		}
 	}
+
 	Errors
 }
 
 /// Compares persisted FunctionalityRegistry derived rows with the fresh derivation rows.
 pub fn Check_Persisted_Rows(
 	Store_Path:&Path,
+
 	Expected:&[Store::Derived::Row::DerivedRowType],
 ) -> Vec<String> {
+
 	match Store::Derived::Read::Fn(
 		Store_Path,
+
 		Store::Derived::Kind::DerivedKindEnum::FunctionalityRegistry,
 	) {
 		Ok(Stored) => {
 			let mut Missing:Vec<String> = Vec::new();
+
 			let mut Mutated:Vec<String> = Vec::new();
+
 			for Row in Expected {
 				match Stored.iter().find(|Each| Each.Key == Row.Key) {
 					None => Missing.push(Row.Key.clone()),
+
 					Some(Stored_Row) if Stored_Row != Row => Mutated.push(Row.Key.clone()),
+
 					Some(_) => {},
 				}
 			}
+
 			let Extra:Vec<String> = Stored
 				.iter()
 				.filter(|Row| !Expected.iter().any(|Each| Each.Key == Row.Key))
 				.map(|Row| Row.Key.clone())
 				.collect();
+
 			if Missing.is_empty() && Mutated.is_empty() && Extra.is_empty() {
 				Vec::new()
 			} else {
@@ -441,12 +558,14 @@ pub fn Check_Persisted_Rows(
 				)]
 			}
 		},
+
 		Err(Why) => vec![format!("functionality-registry: persisted derived rows: {Why}")],
 	}
 }
 
 /// Runs the Functionality Catalog/Validate/Measure and claim-anchor gates.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("functionality-registry");
@@ -472,7 +591,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Contract = std::panic::catch_unwind(|| {
 		(
 			Common::Notice::Contract_Law_Rows(),
+
 			Common::Notice::Contract_Coverage(),
+
 			Common::Notice::Contract_Law_Coverage(),
 		)
 	});
@@ -490,6 +611,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 					} else if Coverage.Body.Ratio.Numerator != Coverage.Body.Ratio.Denominator {
 						Errors.push(format!(
 							"functionality-registry: contract coverage {}/{} is incomplete",
+
 							Coverage.Body.Ratio.Numerator, Coverage.Body.Ratio.Denominator
 						));
 					}
@@ -519,17 +641,23 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if Derived_Rows.len() != Rows.len() {
 				Errors.push(format!(
 					"functionality-registry: {} derived rows do not equal the {} catalog rows",
+
 					Derived_Rows.len(),
+
 					Rows.len()
 				));
 			}
+
 			Errors.extend(Check_Derived_Rows(&Derived_Rows));
+
 			let Store_Path =
 				Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
 			if Store_Path.is_file() {
 				Errors.extend(Check_Persisted_Rows(&Store_Path, &Derived_Rows));
 			}
 		},
+
 		Err(Why) => Errors.push(format!("functionality-registry: derived rows: {Why}")),
 	}
 
@@ -552,6 +680,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Measured.Count != Expected_Count {
 		Errors.push(format!(
 			"functionality-registry: measured count {} does not equal the {} Catalog rows",
+
 			Measured.Count, Expected_Count
 		));
 	}
@@ -561,6 +690,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	{
 		Errors.push(format!(
 			"functionality-registry: Coverage/Fulfillment ratios must use the measured count {} as denominator",
+
 			Measured.Count
 		));
 	}
@@ -568,16 +698,26 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Errors.is_empty() {
 		Out.Pass(
 			"functionality-registry",
+
 			&format!(
 				"functionality registry holds {} Container rows; claims and anchors resolve; measurement count={} weight={} coverage={}/{} fulfillment={}/{} support={} disabled={}",
+
 				Rows.len(),
+
 				Measured.Count,
+
 				Measured.Weight,
+
 				Measured.Coverage.Numerator,
+
 				Measured.Coverage.Denominator,
+
 				Measured.Fulfillment.Numerator,
+
 				Measured.Fulfillment.Denominator,
+
 				Measured.Support_Score,
+
 				Measured.Disabled,
 			),
 		);
@@ -592,8 +732,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// Gate form: runs only this validator and fails on the first Error row.
 pub fn Gate(Root:&std::path::Path) -> Result<(), String> {
+
 	let Options = ::ValidateModel::Options::ValidateModelOptionsRow {
 		Root:Some(Root.to_path_buf()),
+
 		Only:Some(vec![String::from("functionality-registry")]),
 		..::ValidateModel::Options::ValidateModelOptionsRow::default()
 	};
@@ -612,7 +754,9 @@ pub fn Gate(Root:&std::path::Path) -> Result<(), String> {
 
 		false => Err(format!(
 			"functionality-registry: {} problem(s): {}",
+
 			Errors.len(),
+
 			Errors.join("; ")
 		)),
 	}
@@ -625,10 +769,15 @@ mod Test {
 	fn Row(ID:&str) -> Functionality {
 		let mut Row = Functionality::New(
 			ID,
+
 			ID,
+
 			FunctionalityFamily::Enum::Validator,
+
 			FunctionalityPlane::Enum::Build,
+
 			"Maintain",
+
 			"Element/Maintain/Configuration/Source/Registry.rs",
 		);
 
@@ -640,6 +789,7 @@ mod Test {
 	fn Claim(Kind:&str, Subject:&str) -> Claim {
 		Claim::From_Body(
 			format!("Claim:{Kind}:{Subject}"),
+
 			ClaimFields {
 				ID:format!("Claim:{Kind}:{Subject}"),
 				Kind:Kind.to_string(),
@@ -661,23 +811,33 @@ mod Test {
 		assert!(!Check_Functionality_Rows(&Duplicate, &Placeholders(&Duplicate)).is_empty());
 
 		let mut Empty_Owner = Row("Functionality:A");
+
 		Empty_Owner.Body.Owner.clear();
+
 		assert!(!Check_Functionality_Rows(&[Empty_Owner], &[]).is_empty());
 
 		let mut Empty_Source = Row("Functionality:A");
+
 		Empty_Source.Body.Source.clear();
+
 		assert!(!Check_Functionality_Rows(&[Empty_Source], &[]).is_empty());
 
 		let mut Empty_Name = Row("Functionality:A");
+
 		Empty_Name.Body.Name.clear();
+
 		assert!(!Check_Functionality_Rows(&[Empty_Name], &[]).is_empty());
 
 		let mut Empty_Capabilities = Row("Functionality:A");
+
 		Empty_Capabilities.Body.Capabilities.clear();
+
 		assert!(!Check_Functionality_Rows(&[Empty_Capabilities], &[]).is_empty());
 
 		let mut Empty_Evidence = Row("Functionality:A");
+
 		Empty_Evidence.Body.Evidence.clear();
+
 		assert!(!Check_Functionality_Rows(&[Empty_Evidence], &[]).is_empty());
 
 		let mut Missing = Row("Functionality:Missing");
@@ -711,12 +871,14 @@ mod Test {
 
 		assert!(crate::Functionality::Claims::Unresolved_Anchor_Rows(
 			&Distinct,
+
 			&[("generator", "G", "A")],
 		)
 		.is_empty());
 
 		assert!(!crate::Functionality::Claims::Unresolved_Anchor_Rows(
 			&Distinct,
+
 			&[("generator", "G", "MissingGate")],
 		)
 		.is_empty());

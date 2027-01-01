@@ -16,6 +16,7 @@ pub(crate) fn Fn(
 
 	After:&str,
 ) -> Result<String, String> {
+
 	let Need = super::Tree_Need::Fn(Variant);
 
 	let One = Store::Runtime::Junction::Fn(Knowledge, &Need)
@@ -24,6 +25,7 @@ pub(crate) fn Fn(
 	if One.State != Store::Runtime::Junction::State::JunctionStateEnum::Closed {
 		return Err(format!(
 			"Rest/Tree not closed after {After}: {}",
+
 			One.Sentence()
 		));
 	}

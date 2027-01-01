@@ -16,6 +16,7 @@
 /// One Sky listener use of a `sky://` channel.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectListen {
+
 	/// The `sky://` wire name the use resolves to.
 	pub Name:String,
 
@@ -26,6 +27,7 @@ pub struct ProjectListen {
 
 /// Validates one ProjectListen row: Name is required.
 pub fn Validate_ProjectListen(Body:&ProjectListen) -> Result<(), String> {
+
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("DeriveSkyChannelProjectListen: Name is required"));
 	}
@@ -36,15 +38,21 @@ pub fn Validate_ProjectListen(Body:&ProjectListen) -> Result<(), String> {
 // Canonical DeriveSkyChannelProjectListen Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectListenKind,
+
 	"DeriveSkyChannelProjectListen",
+
 	ProjectListen,
+
 	Columns = ["Name", "File"],
+
 	Validate = Validate_ProjectListen
 );
+
 /// Canonical Container row for one ProjectListen.
 pub type ProjectListenContainer = Carrier::Row<ProjectListenKind>;
 
 impl ProjectListen {
+
 	/// Wraps this ProjectListen row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectListenContainer {
 		ProjectListenContainer::From_Body(format!("DeriveSkyChannelProjectListen:{}", self.Name), self.clone())

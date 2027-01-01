@@ -12,6 +12,7 @@
 /// Channel wires, effect claims and explicit route keys.
 #[derive(Clone)]
 pub struct CheckVocabulary {
+
 	/// Wires declared by Common's `DefineChannels!`.
 	pub Channel:BBTreeSet<String>,
 
@@ -32,14 +33,19 @@ pub mod Resolve;
 // Canonical DeriveCheckVocabulary Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	CheckVocabularyKind,
+
 	"DeriveCheckVocabulary",
+
 	CheckVocabulary,
+
 	Columns = ["Channel", "Claims", "Routes"]
 );
+
 /// Canonical Container row for one CheckVocabulary.
 pub type CheckVocabularyContainer = Carrier::Row<CheckVocabularyKind>;
 
 impl CheckVocabulary {
+
 	/// Wraps this CheckVocabulary row as one canonical Container row.
 	pub fn As_Container(&self) -> CheckVocabularyContainer {
 		CheckVocabularyContainer::From_Body(String::from("DeriveCheckVocabulary"), self.clone())

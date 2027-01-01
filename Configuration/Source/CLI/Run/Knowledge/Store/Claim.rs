@@ -24,6 +24,7 @@ pub fn Fn(
 
 	Store:Option<String>,
 ) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -58,15 +59,20 @@ pub fn Fn(
 
 	let Claim = ::KnowledgeCore::Claim::Declare::Declare(
 		std::path::Path::new(&Store),
+
 		&Element,
+
 		&From,
+
 		&Kind,
+
 		&Variant,
 	)
 	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
 
 	println!(
 		"claimed {} needs {} from {}",
+
 		Claim.Element, Claim.Kind, Claim.From
 	);
 
@@ -74,4 +80,5 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

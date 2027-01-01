@@ -2,6 +2,7 @@
 
 /// What one hook produced: the step's digest, command, gate and receipt id.
 pub struct ProcedureOutcomeRow {
+
 	/// The digest of what the hook produced.
 	pub Digest:String,
 

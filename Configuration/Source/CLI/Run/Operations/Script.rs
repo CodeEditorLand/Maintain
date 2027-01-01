@@ -25,18 +25,26 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	crate::Script::Command::Run::Fn(
 		&LandRoot,
+
 		Operation,
+
 		Action,
+
 		Name.as_deref(),
+
 		Event.as_deref(),
+
 		&Property,
+
 		DryRun,
 	)
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

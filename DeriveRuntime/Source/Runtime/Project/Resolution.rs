@@ -20,6 +20,7 @@
 /// One requirement checked against one architecture.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectResolution {
+
 	/// The exact version required, without the leading `v`.
 	pub Requirement:String,
 
@@ -36,6 +37,7 @@ pub struct ProjectResolution {
 
 /// Validates one ProjectResolution row: Requirement is required.
 pub fn Validate_ProjectResolution(Body:&ProjectResolution) -> Result<(), String> {
+
 	if Body.Requirement.trim().is_empty() {
 		return Err(String::from("DeriveRuntimeProjectResolution: Requirement is required"));
 	}
@@ -46,15 +48,21 @@ pub fn Validate_ProjectResolution(Body:&ProjectResolution) -> Result<(), String>
 // Canonical DeriveRuntimeProjectResolution Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectResolutionKind,
+
 	"DeriveRuntimeProjectResolution",
+
 	ProjectResolution,
+
 	Columns = ["Requirement", "Arch", "Satisfied", "Actual"],
+
 	Validate = Validate_ProjectResolution
 );
+
 /// Canonical Container row for one ProjectResolution.
 pub type ProjectResolutionContainer = Carrier::Row<ProjectResolutionKind>;
 
 impl ProjectResolution {
+
 	/// Wraps this ProjectResolution row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectResolutionContainer {
 		ProjectResolutionContainer::From_Body(format!("DeriveRuntimeProjectResolution:{}", self.Requirement), self.clone())

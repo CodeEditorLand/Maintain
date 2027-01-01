@@ -63,6 +63,7 @@
 /// One documented file-path exception to the bbtree collection rule.
 #[derive(Debug, Clone, Copy)]
 pub struct Exception {
+
 	/// Root-relative file path.
 	pub Path:&'static str,
 
@@ -75,6 +76,7 @@ pub const Exceptions:&[Exception] = &[];
 
 /// Documented string-literal exceptions for the generated-template scan.
 pub const Template_Exceptions:&[Exception] = &[Exception {
+
 	Path:"Element/Maintain/Configuration/Source/Policy/Registry.rs",
 
 	Reason:"#[schemars(with = ...)] schema annotation for the BBTreeMap field; the std type is the JsonSchema schema spelling, not generated code.",
@@ -90,17 +92,29 @@ pub const Rejected:&[&str] = &["BTreeMap", "BTreeSet", "HashMap", "HashSet"];
 /// Directory names never descended into by the source scan.
 const Ignore_Directories:&[&str] = &[
 	"Target",
+
 	"target",
+
 	"node_modules",
+
 	".git",
+
 	".turbo",
+
 	".astro",
+
 	"dist",
+
 	"coverage",
+
 	".ruff_cache",
+
 	".vitest-cache",
+
 	"Documentation",
+
 	"Generated",
+
 	"generated",
 ];
 
@@ -108,15 +122,25 @@ const Ignore_Directories:&[&str] = &[
 /// (keeps `Generated`/`generated` reachable).
 const Generated_Ignore_Directories:&[&str] = &[
 	"Target",
+
 	"target",
+
 	"node_modules",
+
 	".git",
+
 	".turbo",
+
 	".astro",
+
 	"dist",
+
 	"coverage",
+
 	".ruff_cache",
+
 	".vitest-cache",
+
 	"Documentation",
 ];
 
@@ -126,6 +150,7 @@ const Roots:&[&str] = &["Substrate", "Element", "TelemetryStack"];
 /// One rejected std collection occurrence.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Hit {
+
 	/// 1-based line number.
 	pub Line:usize,
 
@@ -135,6 +160,7 @@ pub struct Hit {
 
 /// Report first-party std map/set occurrences.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("bbtree-adoption");
@@ -187,9 +213,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 
 		if !Is_Test_Path(Relative)
+
 			&& !Template_Exceptions
 				.iter()
 				.any(|Each| Each.Path == Relative.as_str())
+
 		{
 			for Each in Scan_Templates(&Text) {
 				Template_Hits.push((Relative.clone(), Each));
@@ -200,6 +228,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Hits.is_empty() {
 		Out.Pass(
 			"no-std-map-collection",
+
 			&format!(
 				"{Scanned} first-party Rust file(s) scanned; 0 std BTreeMap/BTreeSet/HashMap/HashSet occurrences ({Excepted} documented exception file(s))"
 			),
@@ -214,9 +243,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			Out.Error(
 				"no-std-map-collection",
+
 				&format!(
 					"{Relative}:{}: std `{}` in first-party code; use `bbtree::unsync::{Replacement}` instead (or add a justified Exception in Validate/Check/BBTree_Adoption.rs only when bbtree does not fit)",
+
 					Each.Line,
+
 					Each.Name
 				),
 			);
@@ -245,6 +277,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	if Root.join(".config/land/generated").is_dir() {
 		for File in Walk(&Root.join(".config/land/generated"), &Walk_Options)
+
 		{
 			Generated_Files.push((Relative_To(&Root, &File), File));
 		}
@@ -262,6 +295,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if Generated_Exceptions
 			.iter()
 			.any(|Each| Each.Path == Relative.as_str())
+
 		{
 			continue;
 		}
@@ -280,6 +314,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Generated_Hits.is_empty() {
 		Out.Pass(
 			"no-generated-std-map",
+
 			&format!(
 				"{Generated_Scanned} generated Rust artifact(s) scanned; 0 std BTreeMap/BTreeSet/HashMap/HashSet occurrences"
 			),
@@ -294,9 +329,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			Out.Error(
 				"no-generated-std-map",
+
 				&format!(
 					"{Relative}:{}: generated artifact contains std `{}`; regenerate it from its bbtree-emitting generator/template (or fix the generator template) instead of editing the artifact by hand; expected `bbtree::unsync::{Replacement}`",
+
 					Each.Line,
+
 					Each.Name
 				),
 			);
@@ -306,6 +344,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Template_Hits.is_empty() {
 		Out.Pass(
 			"no-generated-template-std-map",
+
 			&format!(
 				"{Scanned} first-party Rust file(s) scanned; 0 generated-template std BTreeMap/BTreeSet/HashMap/HashSet injections"
 			),
@@ -320,9 +359,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			Out.Error(
 				"no-generated-template-std-map",
+
 				&format!(
 					"{Relative}:{}: generated template injects std `{}`; emit `bbtree::unsync::{Replacement}` instead (or add a justified Template_Exception in Validate/Check/BBTree_Adoption.rs only for a non-template literal)",
+
 					Each.Line,
+
 					Each.Name
 				),
 			);
@@ -335,6 +377,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 /// Scan Rust source text for std collection type names outside comments and
 /// literals, in source order.
 pub fn Scan_Text(Text:&str) -> Vec<Hit> {
+
 	let Bytes = Text.as_bytes();
 
 	let Length = Bytes.len();
@@ -470,6 +513,7 @@ pub fn Scan_Text(Text:&str) -> Vec<Hit> {
 
 /// Opening position and hash count of a raw string starting at `At`, if any.
 fn Raw_String_Start(Bytes:&[u8], At:usize) -> Option<(usize, usize)> {
+
 	if At > 0 {
 		let Previous = Bytes[At - 1];
 
@@ -515,6 +559,7 @@ fn Skip_Raw_String(
 
 	Line:&mut usize,
 ) -> usize {
+
 	while At < Bytes.len() {
 		if Bytes[At] == b'"' {
 			let mut Check = At + 1;
@@ -544,6 +589,7 @@ fn Skip_Raw_String(
 
 /// End position after the closing quote of a char literal starting at `Quote`.
 fn Character_Literal_End(Bytes:&[u8], Quote:usize) -> Option<usize> {
+
 	if Bytes.get(Quote) != Some(&b'\'') {
 		return None;
 	}
@@ -613,7 +659,9 @@ fn Character_Literal_End(Bytes:&[u8], Quote:usize) -> Option<usize> {
 
 /// Whether a root-relative path is a generated Rust output.
 fn Is_Generated_Path(Relative:&str) -> bool {
+
 	Relative.starts_with(".config/land/generated/")
+
 		|| Relative
 			.split('/')
 			.any(|Segment| Segment == "Generated" || Segment == "generated")
@@ -622,9 +670,11 @@ fn Is_Generated_Path(Relative:&str) -> bool {
 /// Whether a root-relative path is test or fixture source skipped by the
 /// generated-template scan.
 fn Is_Test_Path(Relative:&str) -> bool {
+
 	Relative.split('/').any(|Segment| {
 		matches!(
 			Segment,
+
 			"Test" | "tests" | "TestHarness" | "fixtures" | "Fixtures"
 		)
 	})
@@ -632,6 +682,7 @@ fn Is_Test_Path(Relative:&str) -> bool {
 
 /// Scan string and raw-string literals for injected std collection code.
 pub fn Scan_Templates(Text:&str) -> Vec<Hit> {
+
 	let Bytes = Text.as_bytes();
 
 	let Length = Bytes.len();
@@ -813,6 +864,7 @@ fn Template_Hits_In_Content(
 
 	Hits:&mut Vec<Hit>,
 ) {
+
 	let Has_Collections = Content.contains("std::collections::");
 
 	let Bytes = Content.as_bytes();
@@ -831,6 +883,7 @@ fn Template_Hits_In_Content(
 
 			while At < Length
 				&& (Bytes[At].is_ascii_alphanumeric() || Bytes[At] == b'_')
+
 			{
 				At += 1;
 			}
@@ -838,6 +891,7 @@ fn Template_Hits_In_Content(
 			let Identifier = &Content[Start..At];
 
 			let Some(Name) = Rejected.iter().find(|Each| **Each == Identifier)
+
 			else {
 				continue;
 			};
@@ -849,6 +903,7 @@ fn Template_Hits_In_Content(
 			}
 
 			let Code_Like = Bytes.get(Next) == Some(&b'<')
+
 				|| (Bytes.get(Next) == Some(&b':')
 					&& Bytes.get(Next + 1) == Some(&b':'));
 
@@ -868,6 +923,7 @@ fn Template_Hits_In_Content(
 		At += 1;
 	}
 }
+
 use ::ValidateModel::{
 	Options,
 	Report,

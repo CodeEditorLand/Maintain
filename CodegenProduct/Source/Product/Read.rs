@@ -24,6 +24,7 @@
 /// Returns `Enum::Manifest` naming the path when the file cannot be read or
 /// parsed.
 pub fn Fn(LandRoot:&Path) -> ErrorResultType<CodegenProductProduct> {
+
 	let At = LandRoot
 		.join(Common::Profile::Layout::Manifest::ProductManifest::Const);
 

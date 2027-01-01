@@ -7,6 +7,7 @@
 /// Returns `Enum::Manifest` for an unterminated section, a line outside a
 /// section, or a line that is not a `key = value` pair.
 pub fn Fn(Text:&str) -> ErrorResultType<super::super::Model::Document::ModelDocument> {
+
 	let mut Out = super::super::Model::Document::ModelDocument {
 		Prelude:Vec::new(),
 
@@ -38,6 +39,7 @@ pub fn Fn(Text:&str) -> ErrorResultType<super::super::Model::Document::ModelDocu
 					None => {
 						return Err(RuntimeErrorEnum::Manifest(format!(
 							"gitmodules: unterminated section '{}'",
+
 							Trimmed
 						)));
 					},
@@ -60,6 +62,7 @@ pub fn Fn(Text:&str) -> ErrorResultType<super::super::Model::Document::ModelDocu
 		let Current = M!(Let_Some(Out.Sections.last_mut(), Current, {
 			return Err(RuntimeErrorEnum::Manifest(format!(
 				"gitmodules: '{}' outside a section",
+
 				Trimmed
 			)));
 		}));
@@ -72,6 +75,7 @@ pub fn Fn(Text:&str) -> ErrorResultType<super::super::Model::Document::ModelDocu
 			None => {
 				return Err(RuntimeErrorEnum::Manifest(format!(
 					"gitmodules: '{}' is not a key",
+
 					Trimmed
 				)));
 			},

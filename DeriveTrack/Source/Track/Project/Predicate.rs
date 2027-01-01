@@ -22,6 +22,7 @@
 /// One form a domain's `Matches` accepts.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ProjectPredicateEnum {
+
 	/// One exact method name.
 	Exact(String),
 

@@ -2,6 +2,7 @@
 
 /// The `stage` hook: resolve the `Rest/Tree` junction against the store.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+
 	// R17: no store, no junction to resolve.
 	if Absent(&Context.Knowledge) {
 		println!("note: stage store absent; Rest/Tree junction not checked");
@@ -19,7 +20,9 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let Digest = crate::Build::Driver::CLI::Producer::Require_Closed::Fn(
 		&Context.Knowledge,
+
 		"",
+
 		"stage",
 	)?;
 
@@ -48,4 +51,5 @@ use crate::Build::Driver::{
 		Outcome::ProcedureOutcomeRow as Outcome,
 	},
 };
+
 use self::Fn as Stage;

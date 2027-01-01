@@ -47,6 +47,7 @@
 /// How a scanned JSON path is classified by the boundary policy.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Class {
+
 	/// External wire boundary or export manifest: JSON is the contract.
 	External,
 
@@ -60,6 +61,7 @@ pub enum Class {
 /// One explicit boundary rule: a relative path pattern and its justification.
 #[derive(Debug, Clone, Copy)]
 pub struct Rule {
+
 	/// Relative path pattern: `*` within one segment, `**` across segments.
 	pub Pattern:&'static str,
 
@@ -76,6 +78,7 @@ pub struct Rule {
 /// The explicit allowlist and legacy ratchet, in match order.
 pub const Rules:&[Rule] = &[
 	Rule {
+
 		Pattern:"Element/Maintain/Configuration/Validate/**/*.json",
 
 		Class:Class::Fixture,
@@ -84,7 +87,9 @@ pub const Rules:&[Rule] = &[
 
 		Justification:"Validator harness configuration (Derivations.json fact/profile-matrix metadata, no catalog copy) and ratchet baselines (Baseline/*.json); read only by Maintain Validate, never a derivation hand-off.",
 	},
+
 	Rule {
+
 		Pattern:"**/BUILD.json",
 
 		Class:Class::External,
@@ -93,7 +98,9 @@ pub const Rules:&[Rule] = &[
 
 		Justification:"Build/export manifest at the package boundary: an allowed external manifest.",
 	},
+
 	Rule {
+
 		Pattern:"**/package.json",
 
 		Class:Class::External,
@@ -102,7 +109,9 @@ pub const Rules:&[Rule] = &[
 
 		Justification:"Upstream/package manifest input: an external wire boundary.",
 	},
+
 	Rule {
+
 		Pattern:".config/land/generated/feature-core/Certificate.json",
 
 		Class:Class::Legacy,
@@ -111,7 +120,9 @@ pub const Rules:&[Rule] = &[
 
 		Justification:"Canonical Land.Certificate/1 provenance document only; the feature/capability/profile rows are typed Rust/TS projections (Mountain Manifest.rs, Sky Defines.ts, Maintain Profile_Descriptors.rs) and LibraryStore::Derived::FeatureGraph rows, no JSON matrix or per-profile snapshots are emitted.",
 	},
+
 	Rule {
+
 		Pattern:".config/land/generated/feature-matrix/Certificate.json",
 
 		Class:Class::Legacy,
@@ -120,7 +131,9 @@ pub const Rules:&[Rule] = &[
 
 		Justification:"Canonical Land.Certificate/1 provenance document only; the feature-gate/knowledge view is a typed in-memory view over the FeatureCore graph, no JSON matrix is emitted.",
 	},
+
 	Rule {
+
 		Pattern:".config/land/generated/feature-conformance/Certificate.json",
 
 		Class:Class::Legacy,
@@ -129,7 +142,9 @@ pub const Rules:&[Rule] = &[
 
 		Justification:"Canonical Land.Certificate/1 provenance document only; the conformance matrix is a typed view over the FeatureCore graph with a human-readable Report.md, no JSON matrix is emitted.",
 	},
+
 	Rule {
+
 		Pattern:".config/land/generated/knowledge-dce/Certificate.json",
 
 		Class:Class::Legacy,
@@ -138,7 +153,9 @@ pub const Rules:&[Rule] = &[
 
 		Justification:"Canonical Land.Certificate/1 provenance document only; the plan and state are typed Derived::KnowledgeDCEPlan and Derived::KnowledgeDCEState rows in Target/Knowledge.redb (KnowledgeDCE::Rows), no JSON plan/state artifact is emitted.",
 	},
+
 	Rule {
+
 		Pattern:".config/land/generated/contribution-graph/Certificate.json",
 
 		Class:Class::Legacy,
@@ -147,7 +164,9 @@ pub const Rules:&[Rule] = &[
 
 		Justification:"Canonical Land.Certificate/1 provenance document only; the contribution graph report is typed Derived::ContributionGraphReport rows in Target/Knowledge.redb (Render::Rows/Publish), no JSON report is emitted.",
 	},
+
 	Rule {
+
 		Pattern:".config/land/generated/platform-freeze/*.json",
 
 		Class:Class::Legacy,
@@ -156,7 +175,9 @@ pub const Rules:&[Rule] = &[
 
 		Justification:"Platform-freeze certificate; keep provenance with the typed output.",
 	},
+
 	Rule {
+
 		Pattern:"Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
 
 		Class:Class::Legacy,
@@ -165,7 +186,9 @@ pub const Rules:&[Rule] = &[
 
 		Justification:"Derivation certificate for generated Tauri artifacts.",
 	},
+
 	Rule {
+
 		Pattern:"Element/**/Generated/**/*.certificate.json",
 
 		Class:Class::Legacy,
@@ -174,7 +197,9 @@ pub const Rules:&[Rule] = &[
 
 		Justification:"Per-domain Land.Certificate/1 documents (Asset, Fact, IPC, ReactorConformance); provenance for outputs that move to typed projections or redb rows.",
 	},
+
 	Rule {
+
 		Pattern:"Element/Sky/Source/Generated/**/*.json",
 
 		Class:Class::Legacy,
@@ -188,31 +213,52 @@ pub const Rules:&[Rule] = &[
 /// Roots walked for `.json` artifacts outside `Element/**/Generated/**`.
 const Configuration_Roots:&[&str] = &[
 	Common::Profile::Layout::Build::GeneratedDirectory::Const,
+
 	"Element/Maintain/Model",
+
 	"Element/Maintain/Configuration/Validate",
 ];
 
 /// Directory names never descended into while looking for generated artifacts.
 const Element_Ignore_Directories:&[&str] = &[
 	"node_modules",
+
 	"Target",
+
 	"target",
+
 	".git",
+
 	".turbo",
+
 	".astro",
+
 	"dist",
+
 	"coverage",
+
 	"Documentation",
+
 	"Test",
+
 	"tests",
+
 	"TestHarness",
+
 	"Harness",
+
 	"fixtures",
+
 	"Fixtures",
+
 	"__fixtures__",
+
 	"vendor",
+
 	"Vendor",
+
 	"Dependency",
+
 	"doc",
 ];
 
@@ -222,6 +268,7 @@ const Configuration_Ignore_Directories:&[&str] =
 
 /// Report internal JSON artifacts that are new, and ratchet the legacy ones.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("json-boundary");
@@ -282,6 +329,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				.iter()
 				.enumerate()
 				.find(|(_, Rule)| Pattern_Matches(Rule.Pattern, Relative))
+
 			{
 				Some((Index, Rule)) => {
 					match Rule.Class {
@@ -350,6 +398,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			},
 		}
 	}
+
 	if New_Files.is_empty() {
 		Out.Pass(
 			"no-new-internal-json",
@@ -393,8 +442,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if let Some(Rule) = Rules.get(*Index) {
 				Out.Info(
 					"legacy-owner",
+
 					&format!(
 						"{}: {Count} artifact(s), {Bytes} bytes - {}",
+
 						Rule.Owner, Rule.Justification
 					),
 				);
@@ -423,6 +474,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Scripts.is_empty() {
 		Out.Pass(
 			"no-maintained-config-script",
+
 			"no maintained .mjs/.js/.cjs scripts under .config/land",
 		);
 	} else {
@@ -442,6 +494,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// Whether a relative path matches a `Rules` pattern.
 pub fn Pattern_Matches(Pattern:&str, Relative:&str) -> bool {
+
 	let Pattern_Segments:Vec<&str> = Pattern.split('/').collect();
 
 	let Path_Segments:Vec<&str> = Relative.split('/').collect();
@@ -450,6 +503,7 @@ pub fn Pattern_Matches(Pattern:&str, Relative:&str) -> bool {
 }
 
 fn Segments_Match(Pattern:&[&str], Path:&[&str]) -> bool {
+
 	let Some((First, Rest)) = Pattern.split_first() else {
 		return Path.is_empty();
 	};
@@ -473,6 +527,7 @@ fn Segments_Match(Pattern:&[&str], Path:&[&str]) -> bool {
 /// Whether a single path segment matches a pattern where `*` matches any run
 /// of characters within the segment.
 fn Wildcard_Match(Pattern:&str, Name:&str) -> bool {
+
 	let Pattern_Chars:Vec<char> = Pattern.chars().collect();
 
 	let Name_Chars:Vec<char> = Name.chars().collect();
@@ -495,6 +550,7 @@ fn Wildcard_Match(Pattern:&str, Name:&str) -> bool {
 					Reachable[Pattern_Index][Name_Index + 1] = true;
 				}
 			} else if Name_Index < Name_Chars.len()
+
 				&& Pattern_Chars[Pattern_Index] == Name_Chars[Name_Index]
 			{
 				Reachable[Pattern_Index + 1][Name_Index + 1] = true;

@@ -32,6 +32,7 @@ pub mod Write;
 ///
 /// Returns `Enum::Manifest` carrying the path when the file cannot be read.
 pub fn Fn(At: &Path) -> ErrorResultType<Option<File::NPMFileRow>> {
+
 	let Text = fs::read_to_string(At).map_err(|Cause| {
 		RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;

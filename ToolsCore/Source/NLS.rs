@@ -47,6 +47,7 @@ pub const BUNDLE_ROOT: &str = "Element/Rest/Target/Bundle";
 ///
 /// Registered as `nls` by `Validate::Registry`.
 pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
+
 	let (mut Report, _) = ValidateTargets(Root, None, &[]);
 
 	Check_Projection(Root, &mut Report);
@@ -57,6 +58,7 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 /// Check the committed typed NLS projections against the pinned upstream
 /// inputs; never writes.
 fn Check_Projection(Root: &Path, Report: &mut ::ValidateModel::Report::Report) {
+
 	match Projection::Drift(Root) {
 		Ok(Drift) if Drift.is_empty() => {
 			Report.Check("NLS typed projections are current", true, "");
@@ -66,6 +68,7 @@ fn Check_Projection(Root: &Path, Report: &mut ::ValidateModel::Report::Report) {
 			for Each in Drift {
 				Report.Error(
 					&format!("NLS typed projection drift: {Each}"),
+
 					&format!("run `{}`", Projection::REGEN),
 				);
 			}
@@ -86,6 +89,7 @@ fn ValidateTargets(
 
 	Directories: &[PathBuf],
 ) -> (::ValidateModel::Report::Report, usize) {
+
 	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("nls");
@@ -123,6 +127,7 @@ fn ValidateTargets(
 		if !Out.join("nls.messages.json").exists() {
 			Report.Error(
 				&format!("{}: nls.messages.json missing", Out.display()),
+
 				"",
 			);
 
@@ -137,6 +142,7 @@ fn ValidateTargets(
 
 /// Discover compiled output directories that carry the NLS artefacts.
 fn Discover(Root: &Path) -> Vec<PathBuf> {
+
 	let BundleRoot = Root.join(BUNDLE_ROOT);
 
 	let mut Found = Vec::new();
@@ -178,6 +184,7 @@ fn ValidateDir(
 
 	Report: &mut ::ValidateModel::Report::Report,
 ) {
+
 	let Label = Hosted::Path::Relative_Or::Fn(Root, Out);
 
 	let MessagesFile = Out.join("nls.messages.json");
@@ -202,7 +209,9 @@ fn ValidateDir(
 	let Some(Messages) = MessagesValue.as_array() else {
 		Report.Check(
 			&format!("{Label}: nls.messages.json is an array"),
+
 			false,
+
 			"",
 		);
 
@@ -213,7 +222,9 @@ fn ValidateDir(
 
 	Report.Check(
 		&format!("{Label}: nls.messages.json is non-empty"),
+
 		!Messages.is_empty(),
+
 		&format!("{} entries", Messages.len()),
 	);
 
@@ -234,7 +245,9 @@ fn ValidateDir(
 
 				Report.Check(
 					&format!("{Label}: message[{Index}] is a string"),
+
 					false,
+
 					JsTypeof(Message),
 				);
 			},
@@ -243,13 +256,17 @@ fn ValidateDir(
 
 	Report.Check(
 		&format!("{Label}: every message is non-empty"),
+
 		EmptyMessages == 0,
+
 		&format!("{EmptyMessages} empty default message(s)"),
 	);
 
 	Report.Check(
 		&format!("{Label}: every message is a string"),
+
 		NonStringMessages == 0,
+
 		&format!("{NonStringMessages} non-string entry(ies)"),
 	);
 
@@ -257,11 +274,14 @@ fn ValidateDir(
 		match Hosted::Scan::File::Text(&ScriptFile)
 			.map_err(|Cause| Cause.to_string())
 			.and_then(|Source| ParseScriptMessages(&Source))
+
 		{
 			Err(Cause) => {
 				Report.Check(
 					&format!("{Label}: nls.messages.js runs"),
+
 					false,
+
 					&Cause,
 				);
 
@@ -269,7 +289,9 @@ fn ValidateDir(
 					&format!(
 						"{Label}: nls.messages.js defines _VSCODE_NLS_MESSAGES"
 					),
+
 					false,
+
 					"",
 				);
 			},
@@ -277,7 +299,9 @@ fn ValidateDir(
 			Ok(None) => {
 				Report.Check(
 					&format!("{Label}: nls.messages.js runs"),
+
 					true,
+
 					"",
 				);
 
@@ -285,7 +309,9 @@ fn ValidateDir(
 					&format!(
 						"{Label}: nls.messages.js defines _VSCODE_NLS_MESSAGES"
 					),
+
 					false,
+
 					"",
 				);
 			},
@@ -293,7 +319,9 @@ fn ValidateDir(
 			Ok(Some(ScriptMessages)) => {
 				Report.Check(
 					&format!("{Label}: nls.messages.js runs"),
+
 					true,
+
 					"",
 				);
 
@@ -301,11 +329,14 @@ fn ValidateDir(
 					&format!(
 						"{Label}: nls.messages.js defines _VSCODE_NLS_MESSAGES"
 					),
+
 					true,
+
 					"",
 				);
 
 				let Equal = ScriptMessages.len() == Messages.len()
+
 					&& ScriptMessages.iter().zip(Messages.iter()).all(
 						|(Left, Right)| Right.as_str() == Some(Left.as_str()),
 					);
@@ -314,10 +345,14 @@ fn ValidateDir(
 					&format!(
 						"{Label}: nls.messages.js equals nls.messages.json"
 					),
+
 					Equal,
+
 					&format!(
 						"js={} json={}",
+
 						ScriptMessages.len(),
+
 						Messages.len()
 					),
 				);
@@ -330,13 +365,17 @@ fn ValidateDir(
 	if !KeysFile.exists() || !MetadataFile.exists() {
 		Report.Check(
 			&format!("{Label}: nls.keys.json exists"),
+
 			KeysFile.exists(),
+
 			"",
 		);
 
 		Report.Check(
 			&format!("{Label}: nls.metadata.json exists"),
+
 			MetadataFile.exists(),
+
 			"",
 		);
 
@@ -366,12 +405,16 @@ fn ValidateDir(
 
 	Report.Check(
 		&format!("{Label}: nls.keys.json is an array"),
+
 		Rows.is_array(),
+
 		"",
 	);
 
 	let MetadataValid = Metadata.is_object()
+
 		&& Metadata.get("keys").map(|Each| Each.is_object()).unwrap_or(false)
+
 		&& Metadata
 			.get("messages")
 			.map(|Each| Each.is_object())
@@ -379,7 +422,9 @@ fn ValidateDir(
 
 	Report.Check(
 		&format!("{Label}: nls.metadata.json has keys and messages objects"),
+
 		MetadataValid,
+
 		"",
 	);
 
@@ -416,11 +461,14 @@ fn ValidateDir(
 			.as_str()
 			.map(|Each| !Each.is_empty())
 			.unwrap_or(false)
+
 			&& Keys.is_some();
 
 		Report.Check(
 			&format!("{Label}: keys row is [moduleId, keys[]]"),
+
 			ValidRow,
+
 			&JsDisplay(&ModuleIDValue),
 		);
 
@@ -434,7 +482,9 @@ fn ValidateDir(
 			&format!(
 				"{Label}: module {ModuleID} appears once in nls.keys.json"
 			),
+
 			!SeenModules.contains(&ModuleID),
+
 			"",
 		);
 
@@ -455,7 +505,9 @@ fn ValidateDir(
 			&format!(
 				"{Label}: module {ModuleID} has only non-empty string keys"
 			),
+
 			AllKeysValid,
+
 			"",
 		);
 
@@ -478,12 +530,15 @@ fn ValidateDir(
 		let HasMetaMessages = MetaMessages.is_some();
 
 		let (Some(MetaKeys), Some(MetaMessages)) = (MetaKeys, MetaMessages)
+
 		else {
 			MissingModules += 1;
 
 			Report.Check(
 				&format!("{Label}: metadata has module {ModuleID}"),
+
 				false,
+
 				&format!("keys={} messages={}", HasMetaKeys, HasMetaMessages),
 			);
 
@@ -497,6 +552,7 @@ fn ValidateDir(
 				.iter()
 				.zip(KeysText.iter())
 				.all(|(Left, Right)| Left == Right))
+
 		{
 			KeyOrderMismatches += 1;
 
@@ -504,10 +560,14 @@ fn ValidateDir(
 				&format!(
 					"{Label}: metadata keys match nls.keys.json for {ModuleID}"
 				),
+
 				false,
+
 				&format!(
 					"keys={} metadata={}",
+
 					KeysText.len(),
+
 					MetaKeysText.len()
 				),
 			);
@@ -518,10 +578,14 @@ fn ValidateDir(
 
 			Report.Check(
 				&format!("{Label}: one default message per key for {ModuleID}"),
+
 				false,
+
 				&format!(
 					"keys={} messages={}",
+
 					KeysText.len(),
+
 					MetaMessages.len()
 				),
 			);
@@ -539,6 +603,7 @@ fn ValidateDir(
 					&format!("flat index {FlatIndex} beyond {}", Messages.len()),
 				);
 			} else if FirstMismatch.is_none()
+
 				&& MetaMessages[Index] != Messages[FlatIndex]
 			{
 				FirstMismatch = Some(FlatIndex);
@@ -553,11 +618,15 @@ fn ValidateDir(
 					&format!(
 						"{Label}: nls.messages.json matches metadata at flat index {FlatIndex}"
 					),
+
 					false,
+
 					&format!(
 						"module={ModuleID} key={KeyLabel} metadata={} flat={}",
+
 						serde_json::to_string(&MetaMessages[Index])
 							.unwrap_or_default(),
+
 						serde_json::to_string(&Messages[FlatIndex])
 							.unwrap_or_default()
 					),
@@ -588,7 +657,9 @@ fn ValidateDir(
 
 	Report.Check(
 		&format!("{Label}: no metadata module is missing from nls.keys.json"),
+
 		ExtraMetadataModules.is_empty(),
+
 		&ExtraMetadataModules
 			.iter()
 			.take(5)
@@ -599,7 +670,9 @@ fn ValidateDir(
 
 	Report.Check(
 		&format!("{Label}: no message module is missing from nls.keys.json"),
+
 		ExtraMessageModules.is_empty(),
+
 		&ExtraMessageModules
 			.iter()
 			.take(5)
@@ -613,7 +686,9 @@ fn ValidateDir(
 			&format!(
 				"{Label}: nls.messages.json is exactly the concatenated metadata messages"
 			),
+
 			FlatIndex == Messages.len(),
+
 			&format!("flat={} metadata={FlatIndex}", Messages.len()),
 		);
 	}
@@ -632,6 +707,7 @@ fn ValidateDir(
 			.and_then(|Each| Each.as_array())
 			.map(|Each| Each.iter().map(KeyText).collect::<Vec<_>>())
 			.unwrap_or_default()
+
 		{
 			Slots.push((ModuleID.clone(), Key));
 		}
@@ -644,6 +720,7 @@ fn ValidateDir(
 			Err(Cause) => {
 				Report.Error(
 					&format!("{Label}: locale {LocaleLabel} readable"),
+
 					&Cause,
 				);
 			},
@@ -653,7 +730,9 @@ fn ValidateDir(
 
 				Report.Check(
 					&format!("{Label}: locale {LocaleLabel} is an array"),
+
 					Translated.is_some(),
+
 					"",
 				);
 
@@ -667,11 +746,13 @@ fn ValidateDir(
 							.and_then(|Each| Each.as_str())
 							.map(|Each| !Each.is_empty())
 							.unwrap_or(false)
+
 						{
 							let (ModuleID, Key) = match Slots.get(Index) {
 								Some((ModuleID, Key)) => {
 									(
 										ModuleID.clone(),
+
 										Key.clone().unwrap_or_else(|| {
 											"undefined".to_string()
 										}),
@@ -692,10 +773,14 @@ fn ValidateDir(
 						&format!(
 							"{Label}: locale {LocaleLabel} has no missing translations"
 						),
+
 						Missing.is_empty(),
+
 						&format!(
 							"{} missing: {}",
+
 							Missing.len(),
+
 							Missing
 								.iter()
 								.take(8)
@@ -709,9 +794,12 @@ fn ValidateDir(
 						&format!(
 							"{Label}: locale {LocaleLabel} has no unused translations"
 						),
+
 						Unused == 0,
+
 						&format!(
 							"{Unused} extra entries beyond {}",
+
 							Messages.len()
 						),
 					);
@@ -757,11 +845,14 @@ fn ValidateDir(
 pub fn ParseScriptMessages(
 	Source: &str,
 ) -> Result<Option<Vec<String>>, String> {
+
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Returned = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Source,
+
 		"nls.messages.js",
 	);
 
@@ -773,6 +864,7 @@ pub fn ParseScriptMessages(
 			.map(|Each| {
 				format!(
 					"{}:{}: {}",
+
 					Each.Body.Start, Each.Body.End, Each.Body.Message
 				)
 			})
@@ -845,6 +937,7 @@ pub fn ParseScriptMessages(
 
 /// The key text of a `nls.keys.json` / `nls.metadata.json` key entry.
 fn KeyText(Value: &serde_json::Value) -> Option<String> {
+
 	match Value {
 		serde_json::Value::String(Text) => Some(Text.clone()),
 
@@ -858,6 +951,7 @@ fn KeyText(Value: &serde_json::Value) -> Option<String> {
 
 /// JavaScript `typeof` for the JSON values used in diagnostics.
 fn JsTypeof(Value: &serde_json::Value) -> &'static str {
+
 	match Value {
 		serde_json::Value::Null => "object",
 
@@ -873,6 +967,7 @@ fn JsTypeof(Value: &serde_json::Value) -> &'static str {
 
 /// JavaScript `String(value)` rendering for diagnostics.
 fn JsDisplay(Value: &serde_json::Value) -> String {
+
 	match Value {
 		serde_json::Value::String(Text) => Text.clone(),
 
@@ -888,6 +983,7 @@ fn JsDisplay(Value: &serde_json::Value) -> String {
 
 /// Read and parse one JSON file.
 fn ReadJSONFile(Path: &Path) -> Result<serde_json::Value, String> {
+
 	serde_json::from_str(
 		&Hosted::Scan::File::Text(Path)
 			.map_err(|Cause| format!("{}: {Cause}", Path.display()))?,
@@ -904,6 +1000,7 @@ pub fn ValidateDirectories(
 
 	Directories: &[PathBuf],
 ) -> ::ValidateModel::Report::Report {
+
 	ValidateTargets(Root, Locale, Directories).0
 }
 
@@ -915,6 +1012,7 @@ pub fn Run(
 
 	Directories: Vec<PathBuf>,
 ) -> i32 {
+
 	let (mut Report, Targets) =
 		ValidateTargets(Root, Locale.as_deref(), &Directories);
 

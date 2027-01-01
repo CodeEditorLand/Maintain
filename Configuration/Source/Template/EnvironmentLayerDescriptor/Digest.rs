@@ -18,10 +18,13 @@ pub const Version:&str = "Maintain.Template.EnvironmentLayerDescriptor@1";
 
 /// Semantic digest of the descriptor sources under `LandRoot`.
 pub fn Source(LandRoot:&Path) -> String {
+
 	::Generator::Provenance::Digest::Declared_Inputs_Digest(
 		LandRoot,
+
 		&[
 			"Element/Maintain/Configuration/Source/Template/EnvironmentLayerDescriptor.rs",
+
 			"Element/Maintain/Configuration/Source/Template/EnvironmentLayerDescriptor",
 		],
 	)

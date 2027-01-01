@@ -6,4 +6,5 @@ pub type ProcedureHandlerType<Context> = fn(&Context) -> Result<Outcome, String>
 use crate::Build::Driver::Procedure::{
 	Outcome::ProcedureOutcomeRow as Outcome,
 };
+
 use self::ProcedureHandlerType as Handler;

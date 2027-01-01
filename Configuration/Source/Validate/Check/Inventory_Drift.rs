@@ -54,6 +54,7 @@
 
 /// Run every inventory drift check.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("inventory-drift");
@@ -87,6 +88,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// Canonical MainThread shapes and their methods from Rest's protocol fact.
 struct Canonical_Shape {
+
 	Shapes:BBTreeMap<String, BBTreeSet<String>>,
 }
 
@@ -95,6 +97,7 @@ struct Canonical_Shape {
 fn Read_Canonical(
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
 ) -> Canonical_Shape {
+
 	let mut Shapes:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for Channel in &Facts.Channels {
@@ -121,11 +124,13 @@ fn Check_Relay(
 
 	Out:&mut Report::Report,
 ) {
+
 	let Table_Path = Root
 		.join("Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts");
 
 	let Table_Text = match Hosted::Scan::File::Text(&Table_Path)
 		.map_err(|Why| format!("{}: {Why}", Table_Path.display()))
+
 	{
 		Ok(Text) => Text,
 
@@ -138,6 +143,7 @@ fn Check_Relay(
 
 	let Table = match ::Derive::Relay::Record::Table::Fn::Fn(
 		&Table_Text,
+
 		"MainThreadProtocol.ts",
 	) {
 		Ok(Table) => Table,
@@ -153,6 +159,7 @@ fn Check_Relay(
 
 	let Context = match ::Derive::Relay::Source::MainContext::Fn::Fn(
 		&Table_Text,
+
 		"MainThreadProtocol.ts",
 	) {
 		Ok(Context) => Context,
@@ -227,6 +234,7 @@ fn Check_Relay(
 			.get(&Entry.Shape)
 			.map(|Methods| Methods.contains(&Entry.Method))
 			.unwrap_or(false)
+
 		{
 			if Table.Legacy.contains_key(&Entry.Key) {
 				Problems.push(format!(
@@ -402,6 +410,7 @@ fn Swallow_Graph_Row(
 
 	Label:&str,
 ) -> Option<(String, String, String)> {
+
 	let (Action, Redirect) = match Label.split_once(':') {
 		Some(("SWALLOW", Owner)) => (String::from("SWALLOW"), Owner.to_string()),
 
@@ -415,6 +424,7 @@ fn Swallow_Graph_Row(
 
 /// Decode one TS string field value from the generated SurfaceDescriptor projection.
 fn Unescape_TS(Text:&str) -> String {
+
 	Text.replace("\\\"", "\"")
 		.replace("\\n", "\n")
 		.replace("\\r", "\r")
@@ -424,11 +434,14 @@ fn Unescape_TS(Text:&str) -> String {
 
 /// Parse generated SurfaceDescriptor `SwallowPolicy` rows from the TS projection.
 fn Read_Surface_Descriptor_Swallow_Rows(Text:&str) -> Vec<(String, String, String)> {
+
 	let mut Rows:Vec<(String, String, String)> = Vec::new();
 
 	let Some(Block) = Read_Between(
 		Text,
+
 		"export const SurfaceDescriptorRows: readonly SurfaceDescriptor[] = [",
+
 		"];",
 	) else {
 		return Rows;
@@ -453,6 +466,7 @@ fn Read_Surface_Descriptor_Swallow_Rows(Text:&str) -> Vec<(String, String, Strin
 
 		if let Some(Row) =
 			Swallow_Graph_Row(Unescape_TS(&Member), &Unescape_TS(&Guard))
+
 		{
 			Rows.push(Row);
 		}
@@ -464,6 +478,7 @@ fn Read_Surface_Descriptor_Swallow_Rows(Text:&str) -> Vec<(String, String, Strin
 
 /// declaration.
 fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Common_Path = Root.join(
 		"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs",
 	);
@@ -524,6 +539,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	for Missing in Expected_Set.difference(&Wind_Set) {
 		Problems.push(format!(
 			"stale SurfaceDescriptor swallow policy: missing {} -> {}/{}",
+
 			Missing.0, Missing.1, Missing.2
 		));
 	}
@@ -531,6 +547,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	for Extra in Wind_Set.difference(&Expected_Set) {
 		Problems.push(format!(
 			"stale SurfaceDescriptor swallow policy: extra {} -> {}/{}",
+
 			Extra.0, Extra.1, Extra.2
 		));
 	}
@@ -579,6 +596,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 
 /// Validate the typed `Store::Upstream::EffectClaim` rows and their unique keys.
 fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Fact_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Fact:Vec<Store::Upstream::EffectClaim::Type> =
@@ -588,6 +606,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 			Err(Why) => {
 				Out.Error(
 					"effect-claims",
+
 					&format!("Target/Knowledge.redb: {Why}"),
 				);
 
@@ -610,6 +629,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 		if !Seen.insert((Row.Domain.clone(), Row.Method.clone(), Row.Kind.clone())) {
 			Problems.push(format!(
 				"duplicate EffectClaim row {}/{}/{}",
+
 				Row.Domain, Row.Method, Row.Kind
 			));
 		}
@@ -636,6 +656,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 /// `Themes.ts` rows and compact `Asset/Tables.rs` MIME columns are resolved
 /// through their shared string pools.
 fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -649,7 +670,9 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let (Themes_Text, MIME_Text, Tables_Text) = match (
 		Read_Text(&Themes_Path),
+
 		Read_Text(&MIME_Source_Path),
+
 		Read_Text(&Tables_Path),
 	) {
 		(Ok(B), Ok(C), Ok(D)) => (B, C, D),
@@ -679,6 +702,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 		for Theme in &Extension.Themes {
 			Fact_Themes.insert(format!(
 				"{}|{}|{}|{}|{}",
+
 				Extension.ID, Theme.ID, Theme.Path, Theme.Kind, Theme.UITheme
 			));
 		}
@@ -688,7 +712,9 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let Theme_Strings:Vec<String> = Read_Between(
 		&Themes_Text,
+
 		"const ThemeStrings: readonly string[] = [",
+
 		"];",
 	)
 	.map(|Block| Read_Quoted(&Block))
@@ -698,7 +724,9 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	match Read_Between(
 		&Themes_Text,
+
 		"const ThemeRowValues: readonly ThemeRowValues[] = [",
+
 		"];",
 	) {
 		Some(Rows) => {
@@ -712,6 +740,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 				let Some(Inner) = Trimmed
 					.strip_prefix('[')
 					.and_then(|Each| Each.strip_suffix("],"))
+
 				else {
 					Themes_Malformed = true;
 
@@ -728,6 +757,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 					|| Indices
 						.iter()
 						.any(|Each| *Each >= Theme_Strings.len())
+
 				{
 					Themes_Malformed = true;
 
@@ -736,10 +766,15 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 
 				Generated_Themes.insert(format!(
 					"{}|{}|{}|{}|{}",
+
 					Theme_Strings[Indices[0]],
+
 					Theme_Strings[Indices[5]],
+
 					Theme_Strings[Indices[8]],
+
 					Theme_Strings[Indices[4]],
+
 					Theme_Strings[Indices[9]]
 				));
 			}
@@ -794,6 +829,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 	for Missing in Source_MIME.difference(&Generated_MIME) {
 		Problems.push(format!(
 			"Asset/Tables.rs missing MIME row {} -> {}",
+
 			Missing.0, Missing.1
 		));
 	}
@@ -801,6 +837,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 	for Extra in Generated_MIME.difference(&Source_MIME) {
 		Problems.push(format!(
 			"Asset/Tables.rs stale MIME row {} -> {}",
+
 			Extra.0, Extra.1
 		));
 	}
@@ -827,6 +864,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 /// Read the `(domain, method, kind)` rows from the compact generated
 /// `EffectClaims.rs` `STRINGS` pool and numeric `ROW_*` columns.
 fn Read_Effect_Claims_Rows(Text:&str) -> Option<Vec<(String, String, String)>> {
+
 	let Strings_Block =
 		Read_Between(Text, "const STRINGS: &[&str] = &[", "];")?;
 
@@ -860,8 +898,11 @@ fn Read_Effect_Claims_Rows(Text:&str) -> Option<Vec<(String, String, String)>> {
 	let Kinds = Indices(&Kind_Block)?;
 
 	if Domains.is_empty()
+
 		|| Domains.len() != Methods.len()
+
 		|| Methods.len() != Kinds.len()
+
 	{
 		return None;
 	}
@@ -871,7 +912,9 @@ fn Read_Effect_Claims_Rows(Text:&str) -> Option<Vec<(String, String, String)>> {
 	for Index in 0..Domains.len() {
 		Out.push((
 			Strings.get(Domains[Index])?.clone(),
+
 			Strings.get(Methods[Index])?.clone(),
+
 			Strings.get(Kinds[Index])?.clone(),
 		));
 	}
@@ -882,12 +925,15 @@ fn Read_Effect_Claims_Rows(Text:&str) -> Option<Vec<(String, String, String)>> {
 /// Read the MIME `(Extension, MediaType)` rows from the compact or legacy
 /// generated `Asset/Tables.rs` table.
 fn Read_Asset_Table_MIME_Rows(Text:&str) -> Option<Vec<(String, String)>> {
+
 	if Text.contains("const MIME_COLUMNS:") {
 		let Strings_Block = Read_Between(Text, "const STRINGS:&[&str] = &[", "];")?;
 
 		let Columns_Block = Read_Between(
 			Text,
+
 			"const MIME_COLUMNS:&[(u16, u16, u16, bool, bool)] = &[",
+
 			"];",
 		)?;
 
@@ -910,7 +956,9 @@ fn Read_Asset_Table_MIME_Rows(Text:&str) -> Option<Vec<(String, String)>> {
 
 			if Fields.len() != 5
 				|| (Fields[3] != "true" && Fields[3] != "false")
+
 				|| (Fields[4] != "true" && Fields[4] != "false")
+
 			{
 				return None;
 			}
@@ -935,6 +983,7 @@ fn Read_Asset_Table_MIME_Rows(Text:&str) -> Option<Vec<(String, String)>> {
 		}
 
 		if let [Extension, Media_Type, _Bare] = Read_Quoted(Trimmed).as_slice()
+
 		{
 			Out.push((Extension.clone(), Media_Type.clone()));
 		}
@@ -946,6 +995,7 @@ fn Read_Asset_Table_MIME_Rows(Text:&str) -> Option<Vec<(String, String)>> {
 /// Compare hand-written directory fences with the shared `Runtime/Walk/Skip`
 /// owner.
 fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Shared_Directory =
 		Root.join("Element/Maintain/Runtime/Source/Runtime/Walk/Skip");
 
@@ -962,6 +1012,7 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 			Err(Why) => {
 				Out.Error(
 					"directory-fence",
+
 					&format!("Runtime/Walk/Skip/{Leaf}: {Why}"),
 				);
 
@@ -974,14 +1025,19 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 		let Eliminated:[(&str, &str); 3] = [
 			(
 				"Gate/Shell/Skip.rs",
+
 				"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
 			),
+
 			(
 				"Launch/Watcher/Skip.rs",
+
 				"Element/Maintain/RunWatcher/Source/Skip.rs",
 			),
+
 			(
 				"Exchange/Atlas/Skip.rs",
+
 				"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 			),
 		];
@@ -1014,9 +1070,12 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 		if !Missing.is_empty() || !Extra.is_empty() {
 			Out.Warn(
 				"directory-fence",
+
 				&format!(
 					"{Label} drifts from Runtime/Walk/Skip: missing [{}]; extra [{}]",
+
 					Missing.join(", "),
+
 					Extra.join(", ")
 				),
 			);
@@ -1025,8 +1084,10 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	Out.Pass(
 		"directory-fence-shared",
+
 		&format!(
 			"shared Runtime/Walk/Skip fence lists {} directory names",
+
 			Shared.len()
 		),
 	);
@@ -1034,6 +1095,7 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 
 /// Return the text between two delimiters, if both exist in order.
 fn Read_Between(Text:&str, Start:&str, End:&str) -> Option<String> {
+
 	let From = Text.find(Start)? + Start.len();
 
 	let Rest = &Text[From..];
@@ -1046,6 +1108,7 @@ fn Read_Between(Text:&str, Start:&str, End:&str) -> Option<String> {
 /// Return every double-quoted string literal in `Text`, honouring backslash
 /// escapes.
 fn Read_Quoted(Text:&str) -> Vec<String> {
+
 	let mut Out = Vec::new();
 
 	let mut Characters = Text.chars();
@@ -1092,15 +1155,21 @@ mod Test {
 
 		assert_eq!(
 			Read_Surface_Descriptor_Swallow_Rows(Descriptor),
+
 			vec![
 				(
 					String::from("statusbar:set"),
+
 					String::from("SWALLOW"),
+
 					String::from("Wind")
 				),
+
 				(
 					String::from("telemetry:*"),
+
 					String::from("DISCARD"),
+
 					String::from("None")
 				)
 			]
@@ -1109,23 +1178,28 @@ mod Test {
 		assert!(
 			Read_Surface_Descriptor_Swallow_Rows("export const Other = [];\n")
 				.is_empty(),
+
 			"a projection without SurfaceDescriptorRows yields no policy rows"
 		);
 	}
-	
+
 	#[test]
 	fn Reads_Compact_And_Legacy_Asset_Table_MIME_Rows() {
 		let Compact = "const STRINGS:&[&str] = &[\n\t\"js\",\n\t\"application/javascript; charset=utf-8\",\n\t\"application/javascript\",\n\t\"css\",\n\t\"text/css; charset=utf-8\",\n\t\"text/css\",\n];\n\nconst MIME_COLUMNS:&[(u16, u16, u16, bool, bool)] = &[\n\t(0, 1, 2, true, true),\n\t(3, 4, 5, true, true),\n];\n";
 
 		assert_eq!(
 			Read_Asset_Table_MIME_Rows(Compact),
+
 			Some(vec![
 				(
 					String::from("js"),
+
 					String::from("application/javascript; charset=utf-8")
 				),
+
 				(
 					String::from("css"),
+
 					String::from("text/css; charset=utf-8")
 				)
 			])
@@ -1135,8 +1209,10 @@ mod Test {
 
 		assert_eq!(
 			Read_Asset_Table_MIME_Rows(Legacy),
+
 			Some(vec![(
 				String::from("js"),
+
 				String::from("application/javascript; charset=utf-8")
 			)])
 		);
@@ -1152,9 +1228,12 @@ mod Test {
 
 		assert_eq!(
 			Read_Effect_Claims_Rows(Compact),
+
 			Some(vec![(
 				String::from("Auth"),
+
 				String::from("get"),
+
 				String::from("Exact")
 			)])
 		);

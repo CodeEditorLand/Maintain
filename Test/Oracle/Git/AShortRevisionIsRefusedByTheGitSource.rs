@@ -4,6 +4,7 @@
 /// 40-character commit ID requirement.
 #[test]
 fn AShortRevisionIsRefusedByTheGitSource() {
+
 	match Oracle::Origin::Git::OriginGit::Open(Path::new("."), "ae1b7c7c062") {
 		Ok(_) => panic!("a short revision was accepted"),
 

@@ -14,9 +14,12 @@
 
 /// The logical identity of one receipt record.
 pub fn Fn(Profile:Profile::IdentityProfile, Value:&Receipt::RecordReceipt) -> Digest::IdentityDigest {
+
 	let Name = Domain::Name::Fn(
 		Domain::Question::DomainQuestion::Knowledge,
+
 		&Schema::IdentitySchema::Current,
+
 		Profile,
 	);
 

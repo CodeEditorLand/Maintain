@@ -13,12 +13,14 @@
 
 /// Render the build-time define mirror (table + resolver) as TypeScript.
 pub fn Fn(Rows:&[Row::ProjectRowRow]) -> ErrorResultType<String> {
+
 	let mut Sorted:Vec<&Row::ProjectRowRow> = Rows.iter().collect();
 
 	Sorted.sort_by(|Left, Right| Left.Define.cmp(&Right.Define));
 
 	let Patches:[(String, Value); 1] = [(
 		"DefineTable".to_string(),
+
 		Value::Array_Inline({
 			let Eliminated:Vec<Value> = Sorted
 				.iter()
@@ -26,13 +28,18 @@ pub fn Fn(Rows:&[Row::ProjectRowRow]) -> ErrorResultType<String> {
 					Value::InlineObject(vec![
 						(
 							"Define".to_string(),
+
 							Value::String(Each.Define.clone()),
 						),
+
 						("Env".to_string(), Value::String(Each.Env.clone())),
+
 						(
 							"Default".to_string(),
+
 							Value::String(Each.Default.clone()),
 						),
+
 						("Kind".to_string(), Value::String(Each.Kind.clone())),
 					])
 				})
@@ -44,7 +51,9 @@ pub fn Fn(Rows:&[Row::ProjectRowRow]) -> ErrorResultType<String> {
 
 	let Skeleton = Hosted::Text::ReplaceCaseInsensitive::Fn(
 		super::Constants::Template::Const,
+
 		"__SOURCE__",
+
 		::DeriveChannel::SkyEvent::Constants::Source::Const,
 	);
 
@@ -58,5 +67,7 @@ use Syntactic::TypeScript::{
 	Machine::Entry::Render,
 	Model::Value::ModelValueEnum as Value,
 };
+
 use ::Derive::Define::Project::Row;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

@@ -120,6 +120,7 @@
 /// One semantic stage in the unified build/regeneration DAG.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Stage {
+
 	/// Run `Rest Fact` and publish the typed fact rows.
 	RestInspectFact,
 
@@ -163,45 +164,75 @@ pub enum Stage {
 /// Every semantic stage in declaration order (the DAG tie-break order).
 const All_Stages:&[Stage] = &[
 	Stage::RestInspectFact,
+
 	Stage::OrderCheck,
+
 	Stage::Facts,
+
 	Stage::Codegen,
+
 	Stage::Derivations,
+
 	Stage::StateAuthorityPublish,
+
 	Stage::Provenance,
+
 	Stage::RegistryProjectionPublish,
+
 	Stage::Integrality,
+
 	Stage::StoreCompact,
+
 	Stage::Gate,
+
 	Stage::Implementation,
+
 	Stage::Manual,
 ];
 
 /// The normal build pipeline's selected stage subset.
 const Build_Stages:&[Stage] = &[
 	Stage::OrderCheck,
+
 	Stage::Facts,
+
 	Stage::Codegen,
+
 	Stage::Derivations,
+
 	Stage::StateAuthorityPublish,
+
 	Stage::Provenance,
+
 	Stage::RegistryProjectionPublish,
+
 	Stage::Integrality,
+
 	Stage::Gate,
 ];
 
 /// The post-hold regeneration pipeline's selected stage subset.
 const Regenerate_Stages:&[Stage] = &[
 	Stage::RestInspectFact,
+
 	Stage::OrderCheck,
+
 	Stage::Facts,
+
 	Stage::Codegen,
+
 	Stage::Derivations,
+
 	Stage::StateAuthorityPublish,
+
 	Stage::Provenance,
+
 	Stage::StoreCompact,
+
 	Stage::Gate,
+
 	Stage::Implementation,
+
 	Stage::Manual,
 ];
 
@@ -212,26 +243,37 @@ const Regenerate_Stages:&[Stage] = &[
 /// Stage variant.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StageDescriptor {
+
 	/// The stage this row describes.
 	pub Stage:Stage,
+
 	/// Stable kebab semantic identifier, also the checkpoint slot key.
 	pub ID:&'static str,
+
 	/// The human-readable stage label.
 	pub Label:&'static str,
+
 	/// The source owner that implements the stage.
 	pub Owner:&'static str,
+
 	/// The exact standalone command (or in-process owner call) for this stage.
 	pub Command:&'static str,
+
 	/// What a green result proves.
 	pub Green:&'static str,
+
 	/// What a red result names.
 	pub Red:&'static str,
+
 	/// The semantic stages that must run before this one.
 	pub Dependencies:&'static [Stage],
+
 	/// Declared root-relative input selectors for affected-stage selection.
 	pub Inputs:&'static [&'static str],
+
 	/// Declared root-relative output selectors for affected-stage selection.
 	pub Outputs:&'static [&'static str],
+
 	/// Source paths whose content forms the stage owner's semantic identity.
 	pub Owner_Inputs:&'static [&'static str],
 }
@@ -239,281 +281,502 @@ pub struct StageDescriptor {
 /// The one authored semantic stage descriptor table, in declaration order.
 const Stage_Descriptors:&[StageDescriptor] = &[
 	StageDescriptor {
+
 		Stage:Stage::RestInspectFact,
+
 		ID:"rest-inspect-fact",
+
 		Label:"Rest Inspect Fact",
+
 		Owner:"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact.rs",
+
 		Command:"Element/Rest/Target/debug/Rest.exe Fact (working directory Element/Rest)",
+
 		Green:"exit 0; typed rows are published to Target/Knowledge.redb and Maintain Facts reports current",
+
 		Red:"missing Rest binary, non-zero Rest Fact exit, or stale rows after the scan",
+
 		Dependencies:&[],
+
 		Inputs:&[
 			"Dependency/Microsoft/Dependency/Editor/**",
+
 			"Element/Rest/Configuration/Source/Fact/**",
+
 			"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact/**",
 		],
+
 		Outputs:&["Target/Knowledge.redb"],
+
 		Owner_Inputs:&[
 			"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact.rs",
+
 			"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact/Stage.rs",
+
 			"Element/Rest/Configuration/Source/Fact",
 		],
 	},
+
 	StageDescriptor {
+
 		Stage:Stage::OrderCheck,
+
 		ID:"order-check",
+
 		Label:"Maintain Build Order",
+
 		Owner:"Element/Maintain/Configuration/Source/Build/Order.rs",
+
 		Command:"in-process: Build::Order::Check(<Root>)",
+
 		Green:"producer and stage dependencies are acyclic and no blocking ownership finding remains",
+
 		Red:"a producer or stage dependency cycle or an unowned generated input",
+
 		Dependencies:&[],
+
 		Inputs:&[
 			"Element/Maintain/Configuration/Source/Registry.rs",
+
 			"Element/Maintain/Configuration/Source/Registry/**",
+
 			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+
 			"Element/Maintain/Configuration/Source/Build/Order.rs",
+
 			"Element/Maintain/Configuration/Source/Build/Order/**",
+
 			"Element/Maintain/Configuration/Source/Ownership/**",
 		],
+
 		Outputs:&[],
+
 		Owner_Inputs:&[
 			"Element/Maintain/Configuration/Source/Build/Order.rs",
+
 			"Element/Maintain/Configuration/Source/Build/Order",
+
 			"Element/Maintain/Configuration/Source/Ownership",
 		],
 	},
+
 	StageDescriptor {
+
 		Stage:Stage::Facts,
+
 		ID:"facts",
+
 		Label:"Maintain Facts",
+
 		Owner:"Element/Maintain/Facts/Source/Ensure.rs",
+
 		Command:"in-process: Facts::Ensure::Auto_Gated(<Root>)",
+
 		Green:"the Rest fact snapshot is current (auto-regenerated when stale)",
+
 		Red:"stale facts after the ensure, missing Rest binary or failed Rest Fact run",
+
 		Dependencies:&[Stage::OrderCheck],
+
 		Inputs:&[
 			"Dependency/Microsoft/Dependency/Editor/**",
+
 			"Element/Rest/Configuration/Source/Fact/**",
+
 			"Element/Maintain/Facts/Source/**",
 		],
+
 		Outputs:&["Target/Knowledge.redb"],
+
 		Owner_Inputs:&[
 			"Element/Maintain/Facts/Source/Ensure.rs",
+
 			"Element/Maintain/Facts/Source/Rest.rs",
+
 			"Element/Maintain/Facts/Source/Check.rs",
 		],
 	},
+
 	StageDescriptor {
+
 		Stage:Stage::Codegen,
+
 		ID:"codegen",
+
 		Label:"Maintain Codegen",
+
 		Owner:"Element/Maintain/Configuration/Source/Codegen/Engine/All/Fn.rs",
+
 		Command:"Target/debug/Maintain.exe Codegen <Operation> for every Codegen::Engine::All::Operations::Const entry, in order (no Codegen All spelling exists)",
+
 		Green:"every generator exits 0 and Maintain Codegen <Operation> --Check reports no difference",
+
 		Red:"any generator refusal or Codegen --Check difference",
+
 		Dependencies:&[Stage::Facts],
+
 		Inputs:&[
 			"Element/Maintain/Configuration/Source/Codegen/**",
+
 			"Element/Maintain/Generator/Source/**",
+
 			"Element/Common/Configuration/Source/**",
+
 			"Element/Mountain/Configuration/Source/**",
+
 			"Target/Knowledge.redb",
 		],
+
 		Outputs:&[
 			"Element/**/Generated/**",
+
 			"Element/**/Source/Generated/**",
+
 			".config/land/generated/**",
+
 			"Target/Knowledge.redb",
 		],
+
 		Owner_Inputs:&[
 			"Element/Maintain/Configuration/Source/Codegen/Engine/All/Fn.rs",
+
 			"Element/Maintain/Configuration/Source/Codegen/Engine/All/Operations.rs",
+
 			"Element/Maintain/Configuration/Source/Codegen/Engine/Run.rs",
 		],
 	},
+
 	StageDescriptor {
+
 		Stage:Stage::Derivations,
+
 		ID:"derivations",
+
 		Label:"Maintain Derivations",
+
 		Owner:"Element/Maintain/Configuration/Source/Derivation/Catalog.rs",
+
 		Command:"Target/debug/Maintain.exe Derivations Emit",
+
 		Green:"every domain emits or is current and Derivations Check prints derivations: current",
+
 		Red:"any domain Emit failure or stale/missing artifact",
+
 		Dependencies:&[Stage::Codegen],
+
 		Inputs:&[
 			"Element/Maintain/Configuration/Source/Derivation/**",
+
 			"Element/Maintain/Configuration/Source/Registry.rs",
+
 			"Element/Maintain/Configuration/Source/Registry/**",
+
 			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+
 			"Target/Knowledge.redb",
 		],
+
 		Outputs:&[
 			"Element/**/Generated/**",
+
 			"Element/**/Source/Generated/**",
+
 			".config/land/generated/**",
+
 			"Target/Knowledge.redb",
 		],
+
 		Owner_Inputs:&[
 			"Element/Maintain/Configuration/Source/Derivation/Catalog.rs",
+
 			"Element/Maintain/Configuration/Source/Build/Order.rs",
 		],
 	},
+
 	StageDescriptor {
+
 		Stage:Stage::StateAuthorityPublish,
+
 		ID:"state-authority-publish",
+
 		Label:"Maintain State Authority",
+
 		Owner:"Element/Maintain/StateAuthority/Source/Library.rs",
+
 		Command:"in-process: StateAuthority::Publish(<Root>)",
+
 		Green:"the DerivedStateAuthority rows are published and current",
+
 		Red:"StateAuthority derivation or publish failure",
+
 		Dependencies:&[Stage::Derivations],
+
 		Inputs:&[
 			"Element/Maintain/StateAuthority/Source/Library.rs",
+
 			"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json",
+
 			"Element/Sky/Source/Function/Sky/Bridge/**",
+
 			"Element/Wind/Source/IPC/SkyEvent.ts",
+
 			"Target/Knowledge.redb",
 		],
+
 		Outputs:&["Target/Knowledge.redb"],
+
 		Owner_Inputs:&["Element/Maintain/StateAuthority/Source/Library.rs"],
 	},
+
 	StageDescriptor {
+
 		Stage:Stage::Provenance,
+
 		ID:"provenance",
+
 		Label:"Maintain Provenance",
+
 		Owner:"Element/Maintain/Configuration/Source/Provenance/Run.rs",
+
 		Command:"Target/debug/Maintain.exe Provenance",
+
 		Green:"exit 0; the provenance ledger is written and Provenance --Check has no findings",
+
 		Red:"provenance write or derivation failure",
+
 		Dependencies:&[Stage::Derivations, Stage::StateAuthorityPublish],
+
 		Inputs:&[
 			"Element/Maintain/Configuration/Source/Provenance/**",
+
 			"Element/Maintain/Generator/Source/Provenance/**",
+
 			"Element/Maintain/Configuration/Source/Registry.rs",
+
 			"Element/Maintain/Configuration/Source/Registry/**",
+
 			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+
 			"Target/Knowledge.redb",
 		],
+
 		Outputs:&["Target/Knowledge.redb"],
+
 		Owner_Inputs:&[
 			"Element/Maintain/Configuration/Source/Provenance/Run.rs",
+
 			"Element/Maintain/Configuration/Source/Provenance/Domain.rs",
+
 			"Element/Maintain/Configuration/Source/Provenance/Manifest.rs",
 		],
 	},
+
 	StageDescriptor {
+
 		Stage:Stage::RegistryProjectionPublish,
+
 		ID:"registry-projection-publish",
+
 		Label:"Maintain Registry Projection",
+
 		Owner:"Element/Maintain/Configuration/Source/Registry/Projection.rs",
+
 		Command:"in-process: Registry::Projection::Publish(<Root>)",
+
 		Green:"the DerivedGenerationRegistry rows are published and current",
+
 		Red:"Registry projection publish failure",
+
 		Dependencies:&[Stage::Provenance],
+
 		Inputs:&[
 			"Element/Maintain/Configuration/Source/Registry.rs",
+
 			"Element/Maintain/Configuration/Source/Registry/**",
+
 			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 		],
+
 		Outputs:&["Target/Knowledge.redb"],
+
 		Owner_Inputs:&["Element/Maintain/Configuration/Source/Registry/Projection.rs"],
 	},
+
 	StageDescriptor {
+
 		Stage:Stage::Integrality,
+
 		ID:"integrality",
+
 		Label:"Maintain Build Integrality",
+
 		Owner:"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
+
 		Command:"in-process: Build::Driver::Integrality::Fn(<Root>)",
+
 		Green:"every registered generator, catalog domain, gate row and validator is reachable from the normal build graph",
+
 		Red:"one or more missing reachability links, named in the refusal",
+
 		Dependencies:&[Stage::RegistryProjectionPublish],
+
 		Inputs:&[
 			"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
+
 			"Element/Maintain/Configuration/Source/Build/Pipeline.rs",
+
 			"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
 			"Element/Maintain/Configuration/Source/Validate/**",
+
 			"Element/Maintain/ValidateModel/Source/**",
+
 			"Element/Maintain/Configuration/Source/Registry.rs",
+
 			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 		],
+
 		Outputs:&[],
+
 		Owner_Inputs:&["Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs"],
 	},
+
 	StageDescriptor {
+
 		Stage:Stage::StoreCompact,
+
 		ID:"store-compact",
+
 		Label:"Maintain Store Compact",
+
 		Owner:"Substrate/Store/Source/Derived/Compact.rs",
+
 		Command:"in-process: Store::Derived::Compact::Fn(<Root>/Target/Knowledge.redb)",
+
 		Green:"the Knowledge store is compacted (or absent: no-op) before Gate::Fn",
+
 		Red:"compaction refusal for an existing Knowledge store",
+
 		Dependencies:&[Stage::Provenance, Stage::RegistryProjectionPublish],
+
 		Inputs:&["Target/Knowledge.redb"],
+
 		Outputs:&["Target/Knowledge.redb"],
+
 		Owner_Inputs:&["Substrate/Store/Source/Derived/Compact.rs"],
 	},
+
 	StageDescriptor {
+
 		Stage:Stage::Gate,
+
 		ID:"gate",
+
 		Label:"Maintain Gate",
+
 		Owner:"Element/Maintain/Configuration/Source/Gate.rs",
+
 		Command:"Target/debug/Maintain.exe Gate",
+
 		Green:"pre-Gate settle compacts Target/Knowledge.redb through Store::Derived::Compact::Fn (absent store is a no-op), then every Gate::Fn outcome has Passed=true",
+
 		Red:"compaction refusal or any failed Gate outcome; the refusal names every failed outcome",
+
 		Dependencies:&[Stage::StoreCompact, Stage::Integrality, Stage::Provenance],
+
 		Inputs:&[
 			"Element/Maintain/Configuration/Source/Gate.rs",
+
 			"Element/Maintain/Configuration/Source/Gate/**",
+
 			"Element/Maintain/Configuration/Source/Validate/**",
+
 			"Element/Maintain/ValidateModel/Source/**",
+
 			"Element/Maintain/Configuration/Source/Provenance/**",
+
 			"Element/Maintain/Configuration/Source/Registry.rs",
+
 			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+
 			"Target/Knowledge.redb",
 		],
+
 		Outputs:&[],
+
 		Owner_Inputs:&[
 			"Element/Maintain/Configuration/Source/Gate.rs",
+
 			"Element/Maintain/Configuration/Source/Gate",
 		],
 	},
+
 	StageDescriptor {
+
 		Stage:Stage::Implementation,
+
 		ID:"implementation",
+
 		Label:"Maintain Implementation",
+
 		Owner:"Element/Maintain/Implementation/Source/Implementation/Derive/Write.rs",
+
 		Command:"Target/debug/Maintain.exe Implementation",
+
 		Green:"exit 0; the implementation ledger is written and Implementation --Check reports current",
+
 		Red:"implementation derivation or write failure",
+
 		Dependencies:&[Stage::Gate],
+
 		Inputs:&["Element/Maintain/Implementation/**", "Target/Knowledge.redb"],
+
 		Outputs:&["Target/Knowledge.redb"],
+
 		Owner_Inputs:&[
 			"Element/Maintain/Implementation/Source/Implementation/Derive/Write.rs",
+
 			"Element/Maintain/Implementation/Source/Implementation/Declared.rs",
 		],
 	},
+
 	StageDescriptor {
+
 		Stage:Stage::Manual,
+
 		ID:"manual",
+
 		Label:"Maintain Manual",
+
 		Owner:"Element/Maintain/Manual/Source/Run.rs",
+
 		Command:"Target/debug/Maintain.exe Manual",
+
 		Green:"exit 0; the generated manual is written and Manual --Check reports current",
+
 		Red:"manual render/write failure or Manual --Check difference",
+
 		Dependencies:&[Stage::Implementation],
+
 		Inputs:&[
 			"Element/Maintain/Manual/Source/**",
+
 			"Element/Maintain/Configuration/Source/Manual/**",
+
 			".config/land/profiles.toml",
+
 			".vscode/land-config.json",
 		],
+
 		Outputs:&["Documentation/Manual/**"],
+
 		Owner_Inputs:&[
 			"Element/Maintain/Manual/Source/Run.rs",
+
 			"Element/Maintain/Manual/Source",
+
 			"Element/Maintain/Configuration/Source/Manual/Catalog.rs",
+
 			"Element/Maintain/Configuration/Source/Manual/Run.rs",
 		],
 	},
@@ -522,28 +785,40 @@ const Stage_Descriptors:&[StageDescriptor] = &[
 /// Typed Container body row for one semantic build stage descriptor.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StageRow {
+
 	/// Stable kebab semantic identifier.
 	pub ID:String,
+
 	/// Human-readable stage label.
 	pub Label:String,
+
 	/// Source owner that implements the stage.
 	pub Owner:String,
+
 	/// Exact standalone command or in-process owner call.
 	pub Command:String,
+
 	/// What a green result proves.
 	pub Green:String,
+
 	/// What a red result names.
 	pub Red:String,
+
 	/// One-based position in the semantic stage declaration order.
 	pub Order:u8,
+
 	/// Semantic stages that must run before this stage.
 	pub Dependencies:Vec<String>,
+
 	/// Declared root-relative input selectors.
 	pub Inputs:Vec<String>,
+
 	/// Declared root-relative output selectors.
 	pub Outputs:Vec<String>,
+
 	/// Source paths forming the stage owner's semantic identity.
 	pub Owner_Inputs:Vec<String>,
+
 	/// Readable semantic generator identity.
 	pub Generator:String,
 }
@@ -551,6 +826,7 @@ pub struct StageRow {
 Common::Define_Notice_Kind!(BuildStageKind, "BuildStage", StageRow);
 
 impl Stage {
+
 	/// Every semantic stage in declaration order.
 	pub const fn All() -> &'static [Stage] { All_Stages }
 
@@ -561,17 +837,29 @@ impl Stage {
 	pub const fn Descriptor(&self) -> &'static StageDescriptor {
 		match self {
 			Self::RestInspectFact => &Stage_Descriptors[0],
+
 			Self::OrderCheck => &Stage_Descriptors[1],
+
 			Self::Facts => &Stage_Descriptors[2],
+
 			Self::Codegen => &Stage_Descriptors[3],
+
 			Self::Derivations => &Stage_Descriptors[4],
+
 			Self::StateAuthorityPublish => &Stage_Descriptors[5],
+
 			Self::Provenance => &Stage_Descriptors[6],
+
 			Self::RegistryProjectionPublish => &Stage_Descriptors[7],
+
 			Self::Integrality => &Stage_Descriptors[8],
+
 			Self::StoreCompact => &Stage_Descriptors[9],
+
 			Self::Gate => &Stage_Descriptors[10],
+
 			Self::Implementation => &Stage_Descriptors[11],
+
 			Self::Manual => &Stage_Descriptors[12],
 		}
 	}
@@ -645,7 +933,9 @@ impl Stage {
 			Self::Implementation => {
 				format!(
 					"{}@{}",
+
 					::Implementation::Declared::Stage,
+
 					::Implementation::Declared::Name
 				)
 			},
@@ -662,29 +952,41 @@ impl Stage {
 
 		let Row = StageRow {
 			ID:Descriptor.ID.to_string(),
+
 			Label:Descriptor.Label.to_string(),
+
 			Owner:Descriptor.Owner.to_string(),
+
 			Command:Descriptor.Command.to_string(),
+
 			Green:Descriptor.Green.to_string(),
+
 			Red:Descriptor.Red.to_string(),
+
 			Order:self.Order(),
+
 			Dependencies:Descriptor
 				.Dependencies
 				.iter()
 				.map(|Each| Each.ID().to_string())
 				.collect(),
+
 			Inputs:Descriptor.Inputs.iter().map(|Each| Each.to_string()).collect(),
+
 			Outputs:Descriptor.Outputs.iter().map(|Each| Each.to_string()).collect(),
+
 			Owner_Inputs:Descriptor
 				.Owner_Inputs
 				.iter()
 				.map(|Each| Each.to_string())
 				.collect(),
+
 			Generator:self.Generator(),
 		};
 
 		Common::Notice::Container::<BuildStageKind>::From_Body(
 			format!("build.stage.{}", Descriptor.ID),
+
 			Row,
 		)
 	}
@@ -706,12 +1008,15 @@ impl Stage {
 ///
 /// Returns the first violated descriptor invariant.
 pub fn Validate_Descriptors() -> Result<(), String> {
+
 	let Descriptors = Stage_Descriptors;
 
 	if Descriptors.len() != All_Stages.len() {
 		return Err(format!(
 			"stage descriptors: {} rows for {} stages",
+
 			Descriptors.len(),
+
 			All_Stages.len()
 		));
 	}
@@ -720,7 +1025,9 @@ pub fn Validate_Descriptors() -> Result<(), String> {
 		if Descriptor.Stage != All_Stages[Index] {
 			return Err(format!(
 				"stage descriptors: row {Index} is {} but stage order is {}",
+
 				Descriptor.Stage.ID(),
+
 				All_Stages[Index].ID()
 			));
 		}
@@ -732,14 +1039,18 @@ pub fn Validate_Descriptors() -> Result<(), String> {
 		if Descriptor.ID != Descriptor.Stage.ID() {
 			return Err(format!(
 				"stage descriptors: {} row id differs from its stage id {}",
+
 				Descriptor.ID,
+
 				Descriptor.Stage.ID()
 			));
 		}
 
 		for (Field, Value) in [
 			("ID", Descriptor.ID),
+
 			("Label", Descriptor.Label),
+
 			("Owner", Descriptor.Owner),
 		] {
 			if Descriptors.iter().skip(Index + 1).any(|Each| match Field {
@@ -755,13 +1066,16 @@ pub fn Validate_Descriptors() -> Result<(), String> {
 
 		for (Label, List) in [
 			("Inputs", Descriptor.Inputs),
+
 			("Outputs", Descriptor.Outputs),
+
 			("Owner_Inputs", Descriptor.Owner_Inputs),
 		] {
 			for (At, Selector) in List.iter().enumerate() {
 				if Selector.is_empty() {
 					return Err(format!(
 						"stage descriptors: {} {Label} selector {At} is empty",
+
 						Descriptor.ID
 					));
 				}
@@ -769,6 +1083,7 @@ pub fn Validate_Descriptors() -> Result<(), String> {
 				if List.iter().skip(At + 1).any(|Each| Each == Selector) {
 					return Err(format!(
 						"stage descriptors: {} repeats {Label} selector {Selector}",
+
 						Descriptor.ID
 					));
 				}
@@ -779,7 +1094,9 @@ pub fn Validate_Descriptors() -> Result<(), String> {
 			if !All_Stages.contains(Dependency) {
 				return Err(format!(
 					"stage descriptors: {} depends on undeclared stage {}",
+
 					Descriptor.ID,
+
 					Dependency.ID()
 				));
 			}
@@ -787,6 +1104,7 @@ pub fn Validate_Descriptors() -> Result<(), String> {
 			if Dependency == &Descriptor.Stage {
 				return Err(format!(
 					"stage descriptors: {} depends on itself",
+
 					Descriptor.ID
 				));
 			}
@@ -812,6 +1130,7 @@ pub fn Validate_Descriptors() -> Result<(), String> {
 
 /// Depth-first dependency cycle check over the semantic stage table.
 fn Visit_Stage(Stage:Stage, Visiting:&mut Vec<Stage>, Done:&mut Vec<Stage>) -> Result<(), String> {
+
 	if Done.contains(&Stage) {
 		return Ok(());
 	}
@@ -836,6 +1155,7 @@ fn Visit_Stage(Stage:Stage, Visiting:&mut Vec<Stage>, Done:&mut Vec<Stage>) -> R
 /// One CLI surface over the shared stage DAG.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Selection {
+
 	/// The normal build's derive/gate stage subset.
 	Build,
 
@@ -844,6 +1164,7 @@ pub enum Selection {
 }
 
 impl Selection {
+
 	/// Every selection in deterministic order.
 	pub const fn All() -> [Self; 2] { [Self::Build, Self::Regenerate] }
 
@@ -869,6 +1190,7 @@ impl Selection {
 /// Status of one DAG stage in a run report.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Status {
+
 	/// The stage body ran and succeeded.
 	Ran,
 
@@ -880,6 +1202,7 @@ pub enum Status {
 }
 
 impl Status {
+
 	/// Stable outcome spelling.
 	pub const fn Label(&self) -> &'static str {
 		match self {
@@ -895,6 +1218,7 @@ impl Status {
 /// What one stage body reports on success.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Stage_Result {
+
 	/// Whether the stage changed any artifact or row.
 	pub Changed:bool,
 
@@ -903,6 +1227,7 @@ pub struct Stage_Result {
 }
 
 impl Stage_Result {
+
 	/// One successful stage result.
 	pub fn New(Changed:bool, Detail:impl Into<String>) -> Self {
 		Stage_Result { Changed, Detail:Detail.into() }
@@ -912,6 +1237,7 @@ impl Stage_Result {
 /// Shared outcome of one DAG stage.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Stage_Outcome {
+
 	/// Semantic stage.
 	pub Stage:Stage,
 
@@ -937,6 +1263,7 @@ pub struct Stage_Outcome {
 /// Shared outcome report for one pipeline run.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Report {
+
 	/// The selection that ran, when the run came from a named surface.
 	pub Selection:Option<Selection>,
 
@@ -976,6 +1303,7 @@ pub struct Report {
 }
 
 impl Report {
+
 	/// Outcomes whose stage body ran.
 	pub fn Ran(&self) -> Vec<&Stage_Outcome> {
 		self.Stages.iter().filter(|Each| Each.Status == Status::Ran).collect()
@@ -1014,6 +1342,7 @@ impl Report {
 	/// updated report for chaining.
 	pub fn With_Verification_Prune(
 		mut self,
+
 		Prune:crate::Validate::Incremental::Prune_Report,
 	) -> Self {
 		self.Verification_Prune = Some(Prune);
@@ -1025,9 +1354,13 @@ impl Report {
 	pub fn Summary(&self) -> String {
 		format!(
 			"stages={} ran={} resumed={} failed={}",
+
 			self.Stages.len(),
+
 			self.Ran().len(),
+
 			self.Resumed().len(),
+
 			self.Failed().len()
 		)
 	}
@@ -1111,6 +1444,7 @@ impl Report {
 
 			if let Some(Line) =
 				crate::Performance::Metrics::JSONL_Line("stage", Value)
+
 			{
 				Out.push_str(&Line);
 
@@ -1130,6 +1464,7 @@ impl Report {
 
 		if let Some(Line) =
 			crate::Performance::Metrics::JSONL_Line("savings", Savings)
+
 		{
 			Out.push_str(&Line);
 
@@ -1139,6 +1474,7 @@ impl Report {
 		if let Some(Shard) = &self.Shard_Provenance {
 			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
 				"shard-provenance",
+
 				serde_json::json!({ "shard_provenance": Shard }),
 			) {
 				Out.push_str(&Line);
@@ -1150,6 +1486,7 @@ impl Report {
 		if let Some(Certificate) = &self.Certificate_Outcomes {
 			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
 				"certificate-outcomes",
+
 				serde_json::json!({ "certificate_outcomes": Certificate }),
 			) {
 				Out.push_str(&Line);
@@ -1167,6 +1504,7 @@ impl Report {
 /// ordering primitive to `Build::Order::Topological_Order` (the build-ordering
 /// owner); this owner keeps the semantic `Stage` set and declared dependencies.
 pub fn Order_Stages(Selected:&[Stage]) -> Result<Vec<Stage>, String> {
+
 	let mut Set:Vec<Stage> = Vec::new();
 
 	for Node in Selected {
@@ -1203,6 +1541,7 @@ pub fn Order_Stages(Selected:&[Stage]) -> Result<Vec<Stage>, String> {
 
 		return Err(format!(
 			"build pipeline: stage dependency cycle among {}",
+
 			Cyclic.join(", ")
 		));
 	}
@@ -1213,14 +1552,17 @@ pub fn Order_Stages(Selected:&[Stage]) -> Result<Vec<Stage>, String> {
 /// The ordered selected stages of one CLI surface.
 pub fn Plan(
 	_Root:&Path,
+
 	Selection_Kind:Selection,
 ) -> Result<Vec<Stage>, String> {
+
 	Order_Stages(Selection_Kind.Stages())
 }
 
 /// Stages affected by the changed root-relative paths: changed producers plus
 /// transitive dependents, in DAG order.
 pub fn Affected(_Root:&Path, Changed:&[String]) -> Result<Vec<Stage>, String> {
+
 	let mut Hit:Vec<Stage> = Vec::new();
 
 	for Raw in Changed {
@@ -1271,6 +1613,7 @@ pub fn Affected(_Root:&Path, Changed:&[String]) -> Result<Vec<Stage>, String> {
 /// checkpoint key. Shared with the one generic maintenance prune so Pipeline,
 /// Regenerate and Watch cycles all retire renamed stages in the same pass.
 pub fn Retired_Checkpoint_Row(Entry:&Hosted::Cache::Entry::Entry) -> bool {
+
 	Entry.Namespace == "maintain-regenerate"
 		&& !Stage::All()
 			.iter()
@@ -1287,9 +1630,12 @@ pub fn Retired_Checkpoint_Row(Entry:&Hosted::Cache::Entry::Entry) -> bool {
 /// `Validate::Prune_Ledger`), so `Regenerate::Run` needs no separate stage-id
 /// prune and Validate rows are never pruned twice in one pipeline cycle.
 pub fn Prune_Verification(Root:&Path) -> crate::Validate::Incremental::Prune_Report {
+
 	crate::Test::Cache::Prune_Maintenance_Except(
 		Root,
+
 		crate::Validate::Incremental::Generic_Prune_Excluded_Namespaces,
+
 		crate::Validate::Incremental::Maximum_Entries,
 	)
 }
@@ -1300,6 +1646,7 @@ pub fn Prune_Verification(Root:&Path) -> crate::Validate::Incremental::Prune_Rep
 /// entries evicted; package copy/stage markers are invalidated in the same
 /// call through `Build::Package::Cache::Invalidate_Cross_Owner`.
 pub fn Invalidate_Verification(Root:&Path, Changed:&[String]) -> usize {
+
 	let _ = crate::Build::Package::Cache::Invalidate_Cross_Owner(Root, Changed);
 
 	crate::Validate::Incremental::Invalidate_Cross_Owner(Root, Changed)
@@ -1313,8 +1660,10 @@ pub fn Invalidate_Verification(Root:&Path, Changed:&[String]) -> usize {
 /// paths. Returns the prune summary so the run report and metrics carry it.
 fn Maintain_Verification(
 	Root:&Path,
+
 	Force:bool,
 ) -> Option<crate::Validate::Incremental::Prune_Report> {
+
 	if Force {
 		return None;
 	}
@@ -1327,8 +1676,10 @@ fn Maintain_Verification(
 /// closure `Regenerate::Run` reports at CLI level). A metadata/query refusal
 /// leaves the optional report context empty instead of failing the run.
 fn Selection_Impact(Root:&Path) -> Option<crate::Validate::Impact::Closure> {
+
 	crate::Validate::Impact::Query_Request(
 		Root,
+
 		&crate::Validate::Select::Request::default(),
 	)
 	.ok()
@@ -1341,6 +1692,7 @@ fn Selection_Impact(Root:&Path) -> Option<crate::Validate::Impact::Closure> {
 fn Report_Observability(
 	Root:&Path,
 ) -> (Option<serde_json::Value>, Option<serde_json::Value>) {
+
 	if Root.as_os_str().is_empty() {
 		return (None, None);
 	}
@@ -1354,20 +1706,25 @@ fn Report_Observability(
 
 /// Run one CLI surface with the real stage bodies and semantic checkpoints.
 pub fn Run(Root:&Path, Selection_Kind:Selection) -> Result<Report, String> {
+
 	Run_Mode(Root, Selection_Kind, false)
 }
 
 /// Run one CLI surface with every checkpoint cache bypassed (neither probed
 /// nor recorded); the full stage set always runs and never narrows.
 pub fn Run_Full(Root:&Path, Selection_Kind:Selection) -> Result<Report, String> {
+
 	Run_Mode(Root, Selection_Kind, true)
 }
 
 fn Run_Mode(
 	Root:&Path,
+
 	Selection_Kind:Selection,
+
 	Force:bool,
 ) -> Result<Report, String> {
+
 	let Bypass = match Force {
 		true => Some(crate::Validate::Incremental::Bypass_Scope::Enter()),
 
@@ -1384,12 +1741,16 @@ fn Run_Mode(
 		if Selection_Kind == Selection::Regenerate {
 			if let Some(Group) =
 				crate::Regenerate::Stage::RegenerateStageEnum::For_Pipeline_Stage(Node)
+
 			{
 				if Last_Group != Some(Group) {
 					println!(
 						"regenerate: [{}/{}] {}",
+
 						Group.Order(),
+
 						crate::Regenerate::Stage::RegenerateStageEnum::All().len(),
+
 						Group.Label()
 					);
 
@@ -1409,6 +1770,7 @@ fn Run_Mode(
 	if Selection_Kind == Selection::Regenerate {
 		println!(
 			"regenerate: all {} stages passed",
+
 			crate::Regenerate::Stage::RegenerateStageEnum::All().len()
 		);
 	}
@@ -1446,11 +1808,13 @@ fn Run_Mode(
 
 /// Run an arbitrary affected-stage subset in DAG order with checkpoint/resume.
 pub fn Run_Stages(Root:&Path, Stages:&[Stage]) -> Result<Report, String> {
+
 	Run_Stages_Mode(Root, Stages, false, true)
 }
 
 /// Run an arbitrary stage subset with every checkpoint cache bypassed.
 pub fn Run_Stages_Full(Root:&Path, Stages:&[Stage]) -> Result<Report, String> {
+
 	Run_Stages_Mode(Root, Stages, true, true)
 }
 
@@ -1458,21 +1822,27 @@ pub fn Run_Stages_Full(Root:&Path, Stages:&[Stage]) -> Result<Report, String> {
 /// maintenance deferred to the caller (Watch performs one combined
 /// invalidation/prune pass after its scenario and test phases).
 pub fn Run_Stages_Deferred(Root:&Path, Stages:&[Stage]) -> Result<Report, String> {
+
 	Run_Stages_Mode(Root, Stages, false, false)
 }
 
 /// `Run_Stages_Full` with verification cache maintenance deferred to the
 /// caller so a Watch cycle never prunes twice.
 pub fn Run_Stages_Full_Deferred(Root:&Path, Stages:&[Stage]) -> Result<Report, String> {
+
 	Run_Stages_Mode(Root, Stages, true, false)
 }
 
 fn Run_Stages_Mode(
 	Root:&Path,
+
 	Stages:&[Stage],
+
 	Force:bool,
+
 	Maintain:bool,
 ) -> Result<Report, String> {
+
 	let Bypass = match Force {
 		true => Some(crate::Validate::Incremental::Bypass_Scope::Enter()),
 
@@ -1539,7 +1909,9 @@ pub fn Run_With<D, F>(
 ) -> Result<Report, String>
 where
 	D: Fn(&Path, Stage) -> Option<crate::Regenerate::Checkpoint::Digests>,
+
 	F: FnMut(Stage, &Path) -> Result<Stage_Result, String>, {
+
 	let Ordered = Plan(Root, Selection_Kind)?;
 
 	Run_Plan(Root, Ordered, Some(Selection_Kind), Digests, Execute, false)
@@ -1558,7 +1930,9 @@ pub fn Run_Full_With<D, F>(
 ) -> Result<Report, String>
 where
 	D: Fn(&Path, Stage) -> Option<crate::Regenerate::Checkpoint::Digests>,
+
 	F: FnMut(Stage, &Path) -> Result<Stage_Result, String>, {
+
 	let Ordered = Plan(Root, Selection_Kind)?;
 
 	Run_Plan(Root, Ordered, Some(Selection_Kind), Digests, Execute, true)
@@ -1577,7 +1951,9 @@ pub fn Run_Stages_With<D, F>(
 ) -> Result<Report, String>
 where
 	D: Fn(&Path, Stage) -> Option<crate::Regenerate::Checkpoint::Digests>,
+
 	F: FnMut(Stage, &Path) -> Result<Stage_Result, String>, {
+
 	let Ordered = Order_Stages(Stages)?;
 
 	Run_Plan(Root, Ordered, None, Digests, Execute, false)
@@ -1596,7 +1972,9 @@ pub fn Run_Stages_Full_With<D, F>(
 ) -> Result<Report, String>
 where
 	D: Fn(&Path, Stage) -> Option<crate::Regenerate::Checkpoint::Digests>,
+
 	F: FnMut(Stage, &Path) -> Result<Stage_Result, String>, {
+
 	let Ordered = Order_Stages(Stages)?;
 
 	Run_Plan(Root, Ordered, None, Digests, Execute, true)
@@ -1617,7 +1995,9 @@ fn Run_Plan<D, F>(
 ) -> Result<Report, String>
 where
 	D: Fn(&Path, Stage) -> Option<crate::Regenerate::Checkpoint::Digests>,
+
 	F: FnMut(Stage, &Path) -> Result<Stage_Result, String>, {
+
 	let _Bypass = match Force {
 		true => Some(crate::Validate::Incremental::Bypass_Scope::Enter()),
 
@@ -1666,14 +2046,18 @@ fn Run_One<D, F>(
 ) -> Result<Stage_Outcome, String>
 where
 	D: Fn(&Path, Stage) -> Option<crate::Regenerate::Checkpoint::Digests>,
+
 	F: FnMut(Stage, &Path) -> Result<Stage_Result, String>, {
+
 	let Semantic = Digests(Root, Node);
 
 	if !Force {
 		if let Some(Checkpoint_Digests) = &Semantic {
 			let Probe = crate::Regenerate::Checkpoint::Probe(
 				Root,
+
 				Node.Checkpoint_Key(),
+
 				Checkpoint_Digests,
 			);
 
@@ -1697,7 +2081,9 @@ where
 				if let Some(Checkpoint_Digests) = &Semantic {
 					let _ = crate::Regenerate::Checkpoint::Record(
 						Root,
+
 						Node.Checkpoint_Key(),
+
 						Checkpoint_Digests,
 					);
 				}
@@ -1727,6 +2113,7 @@ where
 }
 
 fn Reason(Why:Generator::Runtime::Error::RuntimeErrorEnum) -> String {
+
 	match Why {
 		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Text) => Text,
 
@@ -1735,6 +2122,7 @@ fn Reason(Why:Generator::Runtime::Error::RuntimeErrorEnum) -> String {
 }
 
 fn Normalize_Path(Raw:&str) -> String {
+
 	let mut Text = Hosted::Path::Slash::Fn(Raw.trim());
 
 	while let Some(Rest) = Text.strip_prefix("./") {
@@ -1745,6 +2133,7 @@ fn Normalize_Path(Raw:&str) -> String {
 }
 
 fn Selector_Matches(Selector:&str, Path:&str) -> bool {
+
 	let Selector = Hosted::Path::Slash::Fn(Selector.trim());
 
 	if Selector.is_empty() || Path.is_empty() {
@@ -1770,13 +2159,17 @@ fn Selector_Matches(Selector:&str, Path:&str) -> bool {
 	}
 
 	if Selector.contains('*')
+
 		&& crate::Ownership::Collect::Input_Matches(&Selector, Path)
+
 	{
 		return true;
 	}
 
 	if Path.contains('*')
+
 		&& crate::Ownership::Collect::Input_Matches(Path, &Selector)
+
 	{
 		return true;
 	}
@@ -1785,6 +2178,7 @@ fn Selector_Matches(Selector:&str, Path:&str) -> bool {
 }
 
 fn Derivation_Selected(Entry:&crate::Derivation::Catalog::Entry) -> bool {
+
 	Entry.ID != "Maintain.Provenance"
 
 		&& (Entry.Ledger.Policy != "BuildOnly"
@@ -1796,9 +2190,11 @@ fn Derivation_Selected(Entry:&crate::Derivation::Catalog::Entry) -> bool {
 }
 
 fn Gate_Row_Inputs_Digest(Root:&Path, Name:&str, Fallback:&[&str]) -> String {
+
 	if let Some(Row) = crate::Registry::Derivation_Gates()
 		.iter()
 		.find(|Each| Each.Name == Name)
+
 	{
 		let Declared:Vec<&str> =
 			Row.Inputs.iter().map(|Each| Each.Value).collect();
@@ -1806,6 +2202,7 @@ fn Gate_Row_Inputs_Digest(Root:&Path, Name:&str, Fallback:&[&str]) -> String {
 		if !Declared.is_empty() {
 			return ::Generator::Provenance::Digest::Declared_Inputs_Digest(
 				Root,
+
 				&Declared,
 			);
 		}
@@ -1815,10 +2212,12 @@ fn Gate_Row_Inputs_Digest(Root:&Path, Name:&str, Fallback:&[&str]) -> String {
 }
 
 fn Ledger_Inputs_Digest(Root:&Path, ID:&str, Fallback:&[&str]) -> String {
+
 	for Row in ::GeneratorRegistry::Derivations() {
 		if Row.Ledger.ID == ID {
 			return ::Generator::Provenance::Digest::Declared_Inputs_Digest(
 				Root,
+
 				Row.Ledger.Inputs,
 			);
 		}
@@ -1828,6 +2227,7 @@ fn Ledger_Inputs_Digest(Root:&Path, ID:&str, Fallback:&[&str]) -> String {
 		if Row.ID == ID {
 			return ::Generator::Provenance::Digest::Declared_Inputs_Digest(
 				Root,
+
 				Row.Inputs,
 			);
 		}
@@ -1837,6 +2237,7 @@ fn Ledger_Inputs_Digest(Root:&Path, ID:&str, Fallback:&[&str]) -> String {
 		if Row.Ledger.ID == ID {
 			return ::Generator::Provenance::Digest::Declared_Inputs_Digest(
 				Root,
+
 				Row.Ledger.Inputs,
 			);
 		}
@@ -1846,12 +2247,14 @@ fn Ledger_Inputs_Digest(Root:&Path, ID:&str, Fallback:&[&str]) -> String {
 }
 
 fn Declared_Output_State(Root:&Path, Outputs:&[&str]) -> String {
+
 	let Rows = ::Generator::Provenance::Digest::Declared_Outputs(Root, Outputs);
 
 	Hosted::Stage::Cache::Digest_Outputs(&Rows)
 }
 
 fn Ledger_Outputs_Digest(Root:&Path, ID:&str, Fallback:&[&str]) -> String {
+
 	for Row in ::GeneratorRegistry::Derivations() {
 		if Row.Ledger.ID == ID {
 			return Declared_Output_State(Root, Row.Ledger.Outputs);
@@ -1876,6 +2279,7 @@ fn Ledger_Outputs_Digest(Root:&Path, ID:&str, Fallback:&[&str]) -> String {
 fn Combine(Parts:&[&str]) -> String { Hosted::Stage::Digest_Parts(Parts) }
 
 fn Codegen_Inputs_Digest(Root:&Path) -> String {
+
 	let mut Parts:Vec<String> =
 		vec![String::from("land.build-pipeline-codegen/1")];
 
@@ -1886,16 +2290,19 @@ fn Codegen_Inputs_Digest(Root:&Path) -> String {
 			if let Some(Generator) = ::GeneratorRegistry::Generators()
 				.iter()
 				.find(|Each| Each.ID == crate::Registry::Ledger_ID(Row))
+
 			{
 				let Input =
 					::Generator::Provenance::Digest::Declared_Inputs_Digest(
 						Root,
+
 						Generator.Inputs,
 					);
 
 				let Outputs =
 					::Generator::Provenance::Digest::Declared_Outputs(
 						Root,
+
 						Generator.Outputs,
 					);
 
@@ -1904,6 +2311,7 @@ fn Codegen_Inputs_Digest(Root:&Path) -> String {
 
 				Digest = format!(
 					"{}@{}:{}:{}",
+
 					Generator.ID, Generator.Version, Input, Output
 				);
 			}
@@ -1918,6 +2326,7 @@ fn Codegen_Inputs_Digest(Root:&Path) -> String {
 }
 
 fn Derivations_Inputs_Digest(Root:&Path) -> String {
+
 	let mut Parts:Vec<String> =
 		vec![String::from("land.build-pipeline-derivations/1")];
 
@@ -1928,6 +2337,7 @@ fn Derivations_Inputs_Digest(Root:&Path) -> String {
 
 		let Input = ::Generator::Provenance::Digest::Declared_Inputs_Digest(
 			Root,
+
 			Entry.Ledger.Inputs,
 		);
 
@@ -1940,6 +2350,7 @@ fn Derivations_Inputs_Digest(Root:&Path) -> String {
 }
 
 fn StateAuthority_Inputs_Digest(Root:&Path) -> Option<String> {
+
 	let Key = Hosted::Derivation::Machine::New()
 		.Key_Of::<::StateAuthority::Domain>(&::StateAuthority::Input::New(
 			Root,
@@ -1948,9 +2359,12 @@ fn StateAuthority_Inputs_Digest(Root:&Path) -> Option<String> {
 
 	let Output = Ledger_Outputs_Digest(
 		Root,
+
 		"Maintain.StateAuthority",
+
 		&[
 			"Target/Knowledge.redb#DerivedStateAuthority",
+
 			::StateAuthority::TS_Artifact,
 		],
 	);
@@ -1959,6 +2373,7 @@ fn StateAuthority_Inputs_Digest(Root:&Path) -> Option<String> {
 }
 
 fn Provenance_Inputs_Digest(Root:&Path) -> Option<String> {
+
 	let Input = crate::Provenance::Domain::Input {
 		Root:Root.to_path_buf(),
 	};
@@ -1969,13 +2384,17 @@ fn Provenance_Inputs_Digest(Root:&Path) -> Option<String> {
 
 	let Ledger = Ledger_Outputs_Digest(
 		Root,
+
 		"Maintain.Provenance",
+
 		&["Target/Knowledge.redb#DerivedProvenanceLedger"],
 	);
 
 	let Registry = Ledger_Outputs_Digest(
 		Root,
+
 		"Maintain.Registry",
+
 		&["Target/Knowledge.redb#DerivedGenerationRegistry"],
 	);
 
@@ -1983,6 +2402,7 @@ fn Provenance_Inputs_Digest(Root:&Path) -> Option<String> {
 }
 
 fn Manual_Inputs_Digest(Root:&Path) -> Option<String> {
+
 	let Catalog = crate::Manual::Catalog::Fn(Root).ok()?;
 
 	let Catalog_JSON = ::Manual::JSON::Fn(&Catalog).ok()?;
@@ -1996,6 +2416,7 @@ fn Manual_Inputs_Digest(Root:&Path) -> Option<String> {
 }
 
 fn Owner_Digest(Root:&Path, Node:Stage) -> String {
+
 	let mut Declared:Vec<&str> =
 		vec!["Element/Maintain/Configuration/Source/Build/Pipeline.rs"];
 
@@ -2006,8 +2427,10 @@ fn Owner_Digest(Root:&Path, Node:Stage) -> String {
 
 fn Stage_Digests(
 	Root:&Path,
+
 	Node:Stage,
 ) -> Option<crate::Regenerate::Checkpoint::Digests> {
+
 	let Input = match Node {
 		Stage::RestInspectFact | Stage::Facts => {
 			let Input =
@@ -2023,11 +2446,16 @@ fn Stage_Digests(
 		Stage::OrderCheck => {
 			Gate_Row_Inputs_Digest(
 				Root,
+
 				"BuildOrderCheck",
+
 				&[
 					"Element/Maintain/Configuration/Source/Build/Order.rs",
+
 					"Element/Maintain/Configuration/Source/Build/Order",
+
 					"Element/Maintain/Configuration/Source/Registry.rs",
+
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 				],
 			)
@@ -2044,17 +2472,23 @@ fn Stage_Digests(
 		Stage::RegistryProjectionPublish => {
 			let Input = Ledger_Inputs_Digest(
 				Root,
+
 				"Maintain.Registry",
+
 				&[
 					"Element/Maintain/Configuration/Source/Registry.rs",
+
 					"Element/Maintain/Configuration/Source/Registry",
+
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 				],
 			);
 
 			let Output = Ledger_Outputs_Digest(
 				Root,
+
 				"Maintain.Registry",
+
 				&["Target/Knowledge.redb#DerivedGenerationRegistry"],
 			);
 
@@ -2064,11 +2498,16 @@ fn Stage_Digests(
 		Stage::Integrality => {
 			Gate_Row_Inputs_Digest(
 				Root,
+
 				"BuildIntegralityCheck",
+
 				&[
 					"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
+
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
 					"Element/Maintain/Configuration/Source/Registry.rs",
+
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 				],
 			)
@@ -2084,6 +2523,7 @@ fn Stage_Digests(
 
 			let Output = Declared_Output_State(
 				Root,
+
 				&[::Implementation::Declared::Output],
 			);
 
@@ -2099,22 +2539,29 @@ fn Stage_Digests(
 
 	let Configuration = crate::Regenerate::Checkpoint::Configuration_Digest(
 		Node.Checkpoint_Key(),
+
 		&[("stage", Node.ID()), ("schema", "land.build-pipeline/1")],
 	);
 
 	Some(crate::Regenerate::Checkpoint::Digests::New(
 		&Input,
+
 		&Owner,
+
 		&Generator,
+
 		&Configuration,
 	))
 }
 
 fn Execute_Stage(
 	Node:Stage,
+
 	Root:&Path,
+
 	Mode:&str,
 ) -> Result<Stage_Result, String> {
+
 	match Node {
 		Stage::RestInspectFact => {
 			::Facts::Rest::Run(Root)?;
@@ -2164,6 +2611,7 @@ fn Execute_Stage(
 			for ID in crate::Build::Order::Sort_Producers(&Order, &Preferred) {
 				if let Some(Entry) =
 					Entries.iter().find(|Each| Each.ID == ID.as_str())
+
 				{
 					let Emitted = (Entry.Emit)(Machine, Root)
 						.map_err(|Why| format!("{}: {Why}", Entry.ID))?;
@@ -2174,7 +2622,9 @@ fn Execute_Stage(
 
 							println!(
 								"derived\t{}\tchanged\t{}",
+
 								Entry.ID,
+
 								Each.Path.display()
 
 							);
@@ -2228,6 +2678,7 @@ fn Execute_Stage(
 
 			println!(
 				"compact: {}",
+
 				if Compacted { "compacted" } else { "no-op" }
 			);
 
@@ -2246,6 +2697,7 @@ fn Execute_Stage(
 			if !Failed.is_empty() {
 				return Err(format!(
 					"{Mode} gate failed: {}",
+
 					Failed.join("; ")
 				));
 			}

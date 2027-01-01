@@ -2,6 +2,7 @@
 
 /// A record built from scratch, so a test can move one field at a time.
 pub(crate) fn Fn() -> Identity::IdentityIdentity {
+
 	Identity::IdentityIdentity {
 		Composition:crate::Support::Complete::Fn("composition"),
 

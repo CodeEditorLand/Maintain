@@ -22,6 +22,7 @@
 /// Returns an error naming each stale artifact or an input that cannot be
 /// derived.
 pub fn Fn() -> Result<(), String> {
+
 	let Root = ::Runtime::Root::Fn::Fn().map_err(|Why| Why.to_string())?;
 
 	At::Fn(&Root)
@@ -48,8 +49,10 @@ pub mod At {
 
 		for (Relative, Text) in [
 			(crate::FactKeys::Constants::KeysRust, Artifacts.Keys.as_str()),
+
 			(
 				crate::FactKeys::Constants::Certificate,
+
 				Artifacts.Certificate.as_str(),
 			),
 		] {
@@ -63,7 +66,9 @@ pub mod At {
 		} else {
 			Err(format!(
 				"stale: {} generated key artifact(s) differ: {}; run `Maintain FactKeys`",
+
 				Stale.len(),
+
 				Stale.join(", ")
 			))
 		}

@@ -24,6 +24,7 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::Deserialize;
 
 use super::Model::{AssetRow, GalleryRow, InputDigest};
@@ -65,6 +66,7 @@ pub const Editor_Extensions_Path: &str =
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ThemeContribution {
+
 	pub ID: String,
 
 	pub Kind: String,
@@ -80,6 +82,7 @@ pub struct ThemeContribution {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestExtension {
+
 	pub ID: String,
 
 	pub Directory: String,
@@ -91,6 +94,7 @@ pub struct ManifestExtension {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ContributionFact {
+
 	pub Schema: String,
 
 	pub Extensions: Vec<ManifestExtension>,
@@ -98,6 +102,7 @@ pub struct ContributionFact {
 
 /// Typed input facts plus the input digests recorded by the certificate.
 pub struct InputFacts {
+
 	pub Contributions: ContributionFact,
 
 	/// Extension directory -> raw `package.nls.json` text; `None` when the
@@ -131,7 +136,9 @@ fn Push_Asset(
 
 	Consumers: &[&str],
 ) {
+
 	if let Some(Existing) = Assets.iter_mut().find(|Each| Each.Path == Relative)
+
 	{
 		for Consumer in Consumers {
 			if !Existing.Consumers.iter().any(|Each| Each == Consumer) {
@@ -169,7 +176,9 @@ fn Push_Asset(
 
 /// Read the authored product gallery rows.
 fn Read_Gallery(Root: &Path) -> Vec<GalleryRow> {
+
 	let Ok(Text) = Hosted::Scan::File::Text(&Root.join(Gallery_Product_Path))
+
 	else {
 		return Vec::new();
 	};
@@ -201,6 +210,7 @@ fn Read_Gallery(Root: &Path) -> Vec<GalleryRow> {
 }
 
 fn Digest_Of(Relative: &str, Bytes: &[u8]) -> InputDigest {
+
 	InputDigest {
 		Path: Relative.to_string(),
 
@@ -214,6 +224,7 @@ fn Digest_Of(Relative: &str, Bytes: &[u8]) -> InputDigest {
 
 /// Stream one file's SHA-256 and byte length into an input digest row.
 fn Digest_File(Relative: &str, Path: &Path) -> Result<InputDigest, String> {
+
 	let (SHA256, Bytes) =
 		Hosted::Digest::Stream::Read(Path).map_err(|Why| {
 			format!("asset-table input {} is unreadable: {Why}", Path.display())
@@ -231,6 +242,7 @@ fn Digest_File(Relative: &str, Path: &Path) -> Result<InputDigest, String> {
 }
 
 fn Read_Fact(Root: &Path) -> Result<ContributionFact, String> {
+
 	let Fact = Store::Upstream::Contribution::Read(&Root.join(Contribution_Path))
 		.map_err(|Why| {
 			format!(
@@ -241,6 +253,7 @@ fn Read_Fact(Root: &Path) -> Result<ContributionFact, String> {
 	if Fact.Schema != "Land.VSCodeContributions/1" {
 		return Err(format!(
 			"asset-table fact {Contribution_Path} has schema `{}`, expected `Land.VSCodeContributions/1`; run `Rest Fact`",
+
 			Fact.Schema
 		));
 	}
@@ -283,6 +296,7 @@ fn Read_Fact(Root: &Path) -> Result<ContributionFact, String> {
 /// Sorted relative `package.nls.json` paths for every theme-contributing
 /// extension.
 pub fn NLS_Paths(Root: &Path) -> Result<Vec<String>, String> {
+
 	let Contributions = Read_Fact(Root)?;
 
 	let mut Paths: Vec<String> = Vec::new();
@@ -294,6 +308,7 @@ pub fn NLS_Paths(Root: &Path) -> Result<Vec<String>, String> {
 
 		let Relative = format!(
 			"{Editor_Extensions_Path}/{}/package.nls.json",
+
 			Extension.Directory
 		);
 
@@ -309,6 +324,7 @@ pub fn NLS_Paths(Root: &Path) -> Result<Vec<String>, String> {
 
 /// Read every canonical input under `Root`.
 pub fn Fn(Root: &Path) -> Result<InputFacts, String> {
+
 	let MIME_File = Root.join(MIME_Path);
 
 	let MIME = Digest_File(MIME_Path, &MIME_File)?;
@@ -335,12 +351,14 @@ pub fn Fn(Root: &Path) -> Result<InputFacts, String> {
 
 	for Extension in &Contributions.Extensions {
 		if Extension.Themes.is_empty() || NLS.contains_key(&Extension.Directory)
+
 		{
 			continue;
 		}
 
 		let Relative = format!(
 			"{Editor_Extensions_Path}/{}/package.nls.json",
+
 			Extension.Directory
 		);
 
@@ -370,6 +388,7 @@ pub fn Fn(Root: &Path) -> Result<InputFacts, String> {
 			Err(Why) => {
 				return Err(format!(
 					"asset-table input {} is unreadable: {Why}",
+
 					File.display()
 				));
 			},
@@ -384,9 +403,13 @@ pub fn Fn(Root: &Path) -> Result<InputFacts, String> {
 	for Variant in ::Icon::Variant::IconVariant::All {
 		Push_Asset(
 			&mut Assets,
+
 			Root,
+
 			&format!("{Icon_Source_Directory}/{}", Variant.Source_File()),
+
 			"icon-source",
+
 			&["Icon::Variant::Source_File", "Icon::Workbench::Render"],
 		);
 	}
@@ -396,13 +419,19 @@ pub fn Fn(Root: &Path) -> Result<InputFacts, String> {
 		for Theme in &Extension.Themes {
 			Push_Asset(
 				&mut Assets,
+
 				Root,
+
 				&format!(
 					"{Editor_Extensions_Path}/{}/{}",
+
 					Extension.Directory,
+
 					Theme.Path.trim_start_matches("./")
 				),
+
 				"theme-file",
+
 				&["Sky::Bridge::InstallIconThemes"],
 			);
 		}
@@ -411,28 +440,42 @@ pub fn Fn(Root: &Path) -> Result<InputFacts, String> {
 	// Codicon declaration facts and the authored gallery product document.
 	Push_Asset(
 		&mut Assets,
+
 		Root,
+
 		Codicon_Library_Path,
+
 		"codicon-definition",
+
 		&["Sky::Bridge::InstallUIRequests"],
 	);
 
 	Push_Asset(
 		&mut Assets,
+
 		Root,
+
 		Codicon_Metadata_Path,
+
 		"codicon-definition",
+
 		&["Mountain::DebugREPL::Snapshot::Icons"],
 	);
 
 	Push_Asset(
 		&mut Assets,
+
 		Root,
+
 		Gallery_Product_Path,
+
 		"gallery-product",
+
 		&[
 			"Rest::Extension::Builtin::Gallery::Configured",
+
 			"Rest::Build::Emit_Gallery_Program",
+
 			"Sky::Generated::ProductIdentity",
 		],
 	);
@@ -481,6 +524,7 @@ mod Tests {
 
 		assert!(
 			Error.contains("missing.rs") && Error.contains("unreadable"),
+
 			"error names the missing path: {Error}"
 		);
 

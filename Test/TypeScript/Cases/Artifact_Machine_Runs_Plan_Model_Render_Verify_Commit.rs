@@ -2,6 +2,7 @@
 
 #[test]
 fn Artifact_Machine_Runs_Plan_Model_Render_Verify_Commit() {
+
 	let mut Each = Artifact::Machine::ArtifactMachine::New(Echo, "");
 
 	Each.Plan(&"Out.ts".to_string()).expect("plan");

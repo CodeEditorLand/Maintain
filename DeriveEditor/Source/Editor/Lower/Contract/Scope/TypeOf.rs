@@ -11,6 +11,7 @@
 //!   owns the shared contract.
 
 impl ContractScopeRow {
+
 	/// The projected type one lowered expression has, if it can be known.
 	pub fn TypeOf(&self, Expression:&Expression) -> Option<String> {
 		match Expression {

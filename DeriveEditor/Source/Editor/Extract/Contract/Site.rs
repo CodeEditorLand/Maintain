@@ -13,6 +13,7 @@
 /// Where a projected type sits, which is what decides its numeric domain.
 #[derive(Clone, Copy)]
 pub enum ContractSite {
+
 	/// A stored field.
 	Field,
 

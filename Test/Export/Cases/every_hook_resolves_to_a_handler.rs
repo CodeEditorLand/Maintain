@@ -3,6 +3,7 @@
 /// Assert every export hook name resolves to a handler.
 #[test]
 fn Every_Hook_Resolves_To_A_Handler() {
+
 	for &Hook in Store::Workflow::Procedure::Export_Handlers::Const {
 		assert!(Handler_For(Hook).is_some(), "Handler_For resolves `{Hook}`");
 	}

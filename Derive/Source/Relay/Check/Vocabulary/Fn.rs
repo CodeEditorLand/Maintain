@@ -17,6 +17,7 @@ pub fn Fn(
 
 	Routes:BBTreeSet<String>,
 ) -> CheckVocabulary {
+
 	CheckVocabulary { Channel, Claims, Routes }
 }
 

@@ -12,6 +12,7 @@
 
 /// A row whose module is a test path is detected by `No_Test_Fixtures`.
 pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
+
 	With_Scratch::Fn(StorePath, "test-path-row", |Scratch| {
 		let mut Rows = Channel_Rows::Fn(Scratch)?;
 

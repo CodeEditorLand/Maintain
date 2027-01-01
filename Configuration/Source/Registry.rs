@@ -65,6 +65,7 @@ pub mod Projection;
 /// One `Codegen` verb: enum variant, clap help, build order and dispatch.
 #[derive(Clone, Copy)]
 pub struct Codegen_Verb {
+
 	pub Enum:crate::Codegen::Engine::Verb::Enum,
 
 	pub Name:&'static str,
@@ -93,6 +94,7 @@ pub struct Codegen_Verb {
 /// One `Gate::Derivation` outcome.
 #[derive(Clone, Copy)]
 pub struct Gate {
+
 	pub Name:&'static str,
 
 	pub Description:&'static str,
@@ -124,6 +126,7 @@ pub struct Gate {
 /// One registered static validator.
 #[derive(Clone, Copy)]
 pub struct Validator {
+
 	pub Name:&'static str,
 
 	pub Description:&'static str,
@@ -155,8 +158,10 @@ pub struct Validator {
 /// Builds one VerificationMatrix test anchor for a registry descriptor row.
 const fn Declare_Test(
 	Path:&'static str,
+
 	Name:&'static str,
 ) -> ::VerificationMatrix::Model::Test_Reference {
+
 	::VerificationMatrix::Model::Test_Reference { Path, Name }
 }
 
@@ -164,8 +169,10 @@ const fn Declare_Test(
 const fn Declare_Unit_Control(
 	Reference:&'static str,
 ) -> ::VerificationMatrix::Model::Negative_Control {
+
 	::VerificationMatrix::Model::Negative_Control {
 		Kind: ::VerificationMatrix::Model::Control_Kind::Unit_Test,
+
 		Reference,
 	}
 }
@@ -174,11 +181,14 @@ const fn Declare_Unit_Control(
 const fn Declare_Vitest_Control(
 	Reference:&'static str,
 ) -> ::VerificationMatrix::Model::Negative_Control {
+
 	::VerificationMatrix::Model::Negative_Control {
 		Kind: ::VerificationMatrix::Model::Control_Kind::Vitest_Test,
+
 		Reference,
 	}
 }
+
 /// Declares the one authored codegen verb table and emits the clap enum, the
 /// build-operation order and the registry rows from the same declaration.
 ///
@@ -190,6 +200,7 @@ const fn Declare_Vitest_Control(
 /// and `Enum_Order` filled by `Codegen_Verbs()`. No parallel enum/operations/registry
 /// table exists; other triple-maintained tables use `Carrier::Define_Closed_Verb_Table!`.
 macro_rules! Define_Codegen_Verb_Table {
+
 	(
 		$(
 			$Variant:ident, $Name:literal, $Description:literal, $Operation_Order:expr, $Non_Operation:literal, $Run:ident
@@ -249,38 +260,67 @@ macro_rules! Define_Codegen_Verb_Table {
 
 Define_Codegen_Verb_Table! {
 		Product, "Product", "Merge the `Product*` variables into `product.json`.", Some(1), "", Run_Product,
+
 		Identity, "Identity", "Emit the typed identity and fan the product document out.", Some(2), "", Run_Identity,
+
 		Endpoint, "Endpoint", "Emit the Rust and TypeScript fixed-endpoint constants from the Common endpoint table.", Some(3), "", Run_Endpoint,
+
 		Sync, "Sync", "Emit the handler registry and the IPC channel, route, define and stub mirrors.", Some(4), "", Run_Sync,
+
 		Contract, "Contract", "Extract one upstream operation and write its Plan.", Some(5), "", Run_Contract,
+
 		Reconcile, "Reconcile", "Compare the Plan against the Export that claims it.", None, "compares a Plan with an Export and emits nothing", Run_Reconcile,
+
 		Tier, "Tier", "Emit the Wind tier mirror from the capability table.", Some(6), "", Run_Tier,
+
 		DirectoryFence, "DirectoryFence", "Emit the three per-owner directory fences from `Runtime::Walk::Skip`.", Some(7), "", Run_DirectoryFence,
+
 		Reverse, "Reverse", "Emit the Cocoon reverse route manifest, typed adapters and ExtHost protocol projection from the committed policy/facts.", Some(8), "", Run_Reverse,
+
 		Services, "Services", "Emit the Sky bridge service-bag declarations from the authored manifest and the Rest fact rows.", Some(14), "", Run_Services,
+
 		Transport, "Transport", "Emit the Rust transport manifest table and the Rust and TypeScript dispatch graphs from the Rest facts, Common IPC/SkyEvent registries, the derived ExtHostRPC protocol rows and Maintain reverse, handler and effect-claim tables.", Some(15), "", Run_Transport,
+
 		DTO, "DTO", "Emit the Sky DTO declarations and Mountain DTO aliases from the Common DTO family manifest and the Mountain DTO classification.", Some(16), "", Run_DTO,
+
 		Profiles, "Profiles", "Emit the per-route Cargo profile configs, pairings and aliases.", None, "emitted by Template::Profiles::Project and gated by TemplateCheck", Run_Profiles,
+
 		MainThreadProtocol, "MainThreadProtocol", "Emit the Cocoon MainThread wire, ownership and parameter-shape table from Rest protocol facts and the authored policy.", Some(9), "", Run_MainThreadProtocol,
+
 		Protocol, "Protocol", "Emit the Mountain/Vine RPC tables and Vine proto from Rest protocol facts and the typed protocol policy.", Some(10), "", Run_Protocol,
+
 		LanguageFeatureSurface, "LanguageFeatureSurface", "Emit the Mountain ProviderType language-feature surface map from the upstream schema and protocol facts and the typed policy.", Some(12), "", Run_LanguageFeatureSurface,
+
 		SkyBridgeAdapters, "SkyBridgeAdapters", "Emit the typed Sky bridge adapter module (registration tables, DTO decoders, handle map and owner guards) from Rest protocol facts, the generated MainThreadProtocol rows and the authored bridge policy.", Some(13), "", Run_SkyBridgeAdapters,
+
 		DiagnosticRegistry, "DiagnosticRegistry", "Emit the generated TypeScript diagnostic code registry from the Hosted authored rows.", Some(17), "", Run_DiagnosticRegistry,
+
 		EnvironmentRegistry, "EnvironmentRegistry", "Emit the typed Rust and TypeScript environment accessors from the Hosted environment-variable registry.", Some(18), "", Run_EnvironmentRegistry,
+
 		URISchemeRegistry, "URISchemeRegistry", "Emit the Rust and TypeScript URI-scheme registry projections from the Common URI-scheme table.", Some(19), "", Run_URISchemeRegistry,
+
 		TerminalRegistry, "TerminalRegistry", "Emit the Rust and TypeScript terminal registry projections from the Common terminal table.", Some(20), "", Run_TerminalRegistry,
+
 		ValueConverters, "ValueConverters", "Emit the Rust wire converters and TypeScript upstream converters from the Common value-type conversion table.", Some(21), "", Run_ValueConverters,
+
 		ObjectOwnership, "ObjectOwnership", "Emit the Rust and TypeScript per-object ownership projections from the Common object-ownership table.", Some(22), "", Run_ObjectOwnership,
+
 		PathLayout, "PathLayout", "Emit the TypeScript path-layout projection from the Common path-layout table.", Some(23), "", Run_PathLayout,
+
 		EnvironmentDescriptor, "EnvironmentDescriptor", "Emit the TypeScript environment-descriptor projection from the Common environment-descriptor schema and the Common path layout.", Some(24), "", Run_EnvironmentDescriptor,
+
 		Route, "Route", "Emit Cocoon's route-policy table and Wind's route catalog and presets from the Common route table.", Some(25), "", Run_Route,
+
 		Framework, "Framework", "Emit the human-readable framework register document from the Carrier framework descriptor rows.", Some(26), "", Run_Framework,
+
 		Alembic, "Alembic", "Emit the Alembic Register document and TypeScript mirror from the Carrier Alembic rows and publish the derived alembic flow and benchmark report rows.", Some(27), "", Run_Alembic,
+
 		WindBridge, "WindBridge", "Emit the Wind bridge tile and redirect projections from the Common WindBridge schema.", Some(28), "", Run_WindBridge,
 }
 
 /// Every `Codegen::Engine::Verb::Enum` variant in clap enum order.
 pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
+
 	static CELL:std::sync::OnceLock<Vec<Codegen_Verb>> = std::sync::OnceLock::new();
 
 	CELL
@@ -302,6 +342,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 /// Every `Gate::Derivation` outcome in harness order.
 pub fn Derivation_Gates() -> &'static [Gate] {
+
 	static ROWS:&[Gate] = &[
 		Gate {
 			Name:"FeatureMatrixCheck",
@@ -314,6 +355,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/FeatureMatrix.rs", "matrix_derives_all_profiles_features_capabilities_and_knowledge"),
+
 				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "FeatureMatrix_Provenance_Equals_Rendered_Canonical_Certificate"),
 			] },
 
@@ -327,27 +369,37 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/FeatureMatrix",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/FeatureMatrix.rs",
 				),
+
 				Declare_File("Element/Maintain/FeatureMatrix/Source"),
+
 				Declare_File("Element/Maintain/FeatureCore/Source"),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor",
 				),
+
 				Declare_File(
 					"Element/Common/Configuration/Source/Domain/Profile",
 				),
+
 				Declare_File("Element/Mountain/Cargo.toml"),
+
 				Declare_File("Element/Mountain/tauri.conf.json"),
+
 				Declare_File(".config/land/generated/Profile_Descriptors.rs"),
 			],
 
 			Run:crate::Gate::Derivation::Feature_Matrix_Check,
 		},
+
 		Gate {
 			Name:"FeatureCoreCheck",
 
@@ -359,6 +411,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/FeatureRouting.rs", "composes_unified_core_for_every_profile"),
+
 				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
 			] },
 
@@ -372,22 +425,29 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/FeatureCore",
 				),
+
 				Declare_File("Element/Maintain/FeatureCore/Source"),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/FeatureCore.rs",
 				),
+
 				Declare_File(
 					"Element/Common/Configuration/Source/Domain/Profile",
 				),
+
 				Declare_File("Element/Mountain/Cargo.toml"),
+
 				Declare_File("Element/Mountain/tauri.conf.json"),
 			],
 
 			Run:crate::Gate::Derivation::Feature_Core_Check,
 		},
+
 		Gate {
 			Name:"FeatureCoverageCheck",
 
@@ -409,24 +469,33 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/FeatureCoverage",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/FeatureCoverage.rs",
 				),
+
 				Declare_File("Element/Maintain/FeatureCoverage/Source"),
+
 				Declare_File("Element/Maintain/FeatureCore/Source"),
+
 				Declare_File(
 					"Element/Rest/Configuration/Source/Fact/Upstream/FeatureArea",
 				),
+
 				Declare_File("Element/Common/Configuration/Source/Disable"),
+
 				Declare_File("Element/Rest/Configuration/Source/Exclude"),
+
 				Declare_Digest("Target/Knowledge.redb#DerivedFeatureCoverage"),
 			],
 
 			Run:crate::Gate::Derivation::Feature_Coverage_Check,
 		},
+
 		Gate {
 			Name:"ConformanceGate",
 
@@ -438,6 +507,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Conformance_Committed_Certificate_Equals_Derived_Outcome"),
+
 				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Conformance_Domain_Attests_Manifest_And_Reuses"),
 			] },
 
@@ -451,13 +521,17 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Derivation/Conformance.rs",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance",
 				),
+
 				Declare_File("Substrate/Reactor/Source/Conformance"),
+
 				Declare_Digest(
 					"Target/Knowledge.redb#DerivedReactorConformanceCertificate",
 				),
@@ -465,6 +539,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Gate::Derivation::Conformance_Gate,
 		},
+
 		Gate {
 			Name:"FeatureConformanceGate",
 
@@ -476,6 +551,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/FeatureConformance.rs", "conformance_gate_passes_on_the_repository"),
+
 				Declare_Test("Element/Maintain/Test/FeatureConformance.rs", "conformance_matrix_is_green_for_all_profiles_plans_and_flavors"),
 			] },
 
@@ -489,17 +565,21 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/FeatureConformance",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/FeatureConformance.rs",
 				),
+
 				Declare_File("Element/Maintain/FeatureCore/Source"),
 			],
 
 			Run:crate::Gate::Derivation::Feature_Conformance_Gate,
 		},
+
 		Gate {
 			Name:"ReactorDescriptorsCheck",
 
@@ -521,9 +601,11 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Derivation/ReactorDescriptors.rs",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/IPC/ReactorSchema",
 				),
@@ -531,6 +613,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Gate::Derivation::Reactor_Descriptors_Check,
 		},
+
 		Gate {
 			Name:"TestBuildContractCheck",
 
@@ -552,6 +635,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Derivation/TestBuild.rs",
 				),
@@ -559,6 +643,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Gate::Derivation::Test_Build_Contract_Check,
 		},
+
 		Gate {
 			Name:"LanguageAssociationsGate",
 
@@ -570,6 +655,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
+
 				Declare_Test("Element/Maintain/Test/Provenance.rs", "ManifestCoversEveryLedgerRow"),
 			] },
 
@@ -583,12 +669,15 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/LanguageAssociations",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/LanguageAssociations.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/LanguageAssociations/Source",
 				),
@@ -596,6 +685,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::LanguageAssociations::Gate::Check,
 		},
+
 		Gate {
 			Name:"AssetTablesGate",
 
@@ -607,6 +697,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
+
 				Declare_Test("Element/Maintain/Test/Provenance.rs", "ManifestCoversEveryLedgerRow"),
 			] },
 
@@ -620,12 +711,15 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/AssetTables",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/AssetTables.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/AssetTables/Source",
 				),
@@ -633,6 +727,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::AssetTables::Gate::Check,
 		},
+
 		Gate {
 			Name:"CommandWireCheck",
 
@@ -654,9 +749,11 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/CommandWire",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/CommandWire.rs",
 				),
@@ -664,6 +761,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::CommandWire::Gate::Check,
 		},
+
 		Gate {
 			Name:"DecisionPolicyCheck",
 
@@ -675,6 +773,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
+
 				Declare_Test("Element/Maintain/Test/Provenance.rs", "GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild"),
 			] },
 
@@ -688,17 +787,21 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/DecisionPolicy/Source",
 				),
+
 				Declare_File(
 					"Element/Maintain/DecisionPolicy/Source/Library.rs",
 				),
+
 				Declare_Digest("Target/Knowledge.redb#DerivedDecisionPolicy"),
 			],
 
 			Run: ::DecisionPolicy::Gate::Check,
 		},
+
 		Gate {
 			Name:"StateAuthorityCheck",
 
@@ -710,6 +813,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Provenance.rs", "GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild"),
+
 				Declare_Test("Element/Maintain/Test/StageCache.rs", "StateAuthorityPublishCachesHitAndExplainsChanges"),
 			] },
 
@@ -723,14 +827,17 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/StateAuthority/Source/Library.rs",
 				),
+
 				Declare_Digest("Target/Knowledge.redb#DerivedStateAuthority"),
 			],
 
 			Run: ::StateAuthority::Check,
 		},
+
 		Gate {
 			Name:"BuildIntegralityCheck",
 
@@ -742,6 +849,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
+
 				Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
 			] },
 
@@ -755,25 +863,33 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File("Element/Maintain/Configuration/Source/Gate.rs"),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Checks.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Incremental.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
+
 				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 			],
 
 			Run:crate::Build::Driver::Integrality::Fn,
 		},
+
 		Gate {
 			Name:"OwnershipMapCheck",
 
@@ -785,6 +901,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Validate.rs", "ownership_flags_declared_checked_in_output_missing_on_disk"),
+
 				Declare_Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
 			] },
 
@@ -798,39 +915,55 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File("Element/Maintain/Configuration/Source/Ownership"),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Ownership.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Ownership/SizeBaseline.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
+
 				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Bundle_DCE.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Size",
 				),
+
 				Declare_File(
 					"Element/Maintain/WorkspaceTopology/Source",
 				),
+
 				Declare_File("Substrate/Hosted/Source/Cache/Shared.rs"),
+
 				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),
+
 				Declare_Owner("Maintain"),
+
 				Declare_Owner("Exchange"),
+
 				Declare_Owner("Common"),
 			],
 
 			Run:crate::Ownership::Check::Fn,
 		},
+
 		Gate {
 			Name:"BuildOrderCheck",
 
@@ -842,6 +975,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
+
 				Declare_Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
 			] },
 
@@ -855,21 +989,27 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Build/Order.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Build/Order",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
+
 				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 			],
 
 			Run:crate::Build::Order::Fn,
 		},
+
 		Gate {
 			Name:"WorkspaceTopologyCheck",
 
@@ -881,6 +1021,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Validate.rs", "workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift"),
+
 				Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
 			] },
 
@@ -894,21 +1035,31 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/WorkspaceTopology/Source",
 				),
+
 				Declare_File("Cargo.toml"),
+
 				Declare_File("Element/Common/package.json"),
+
 				Declare_File("Element/Wind/package.json"),
+
 				Declare_File("Element/Sky/package.json"),
+
 				Declare_File("Element/Cocoon/package.json"),
+
 				Declare_File("Element/Rest/package.json"),
+
 				Declare_File("Element/Worker/package.json"),
+
 				Declare_File("Element/Echo/package.json"),
 			],
 
 			Run: ::WorkspaceTopology::Check::Fn,
 		},
+
 		Gate {
 			Name:"ValidationHarnessCheck",
 
@@ -920,6 +1071,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
+
 				Declare_Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
 			] },
 
@@ -933,20 +1085,27 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+
 				Declare_File("Element/Maintain/Configuration/Source/Validate"),
+
 				Declare_File("Element/Maintain/ValidateModel/Source"),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
+
 				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 			],
 
 			Run:crate::Gate::Derivation::Validation_Harness_Check,
 		},
+
 		Gate {
 			Name:"PerformanceBudgetCheck",
 
@@ -958,6 +1117,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Performance.rs", "Gate_Validates_Catalog_And_Fails_Only_On_Regression"),
+
 				Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
 			] },
 
@@ -971,17 +1131,23 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Performance.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Performance",
 				),
+
 				Declare_File("Element/Maintain/PerformanceDocumentation/Source"),
+
 				Declare_File("Element/Maintain/PerformanceCore/Source"),
+
 				Declare_File("Substrate/Hosted/Source/Stage.rs"),
+
 				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),
 			],
 
 			Run:crate::Performance::Gate::Check,
 		},
+
 		Gate {
 			Name:"FunctionalityRegistryCheck",
 
@@ -1003,31 +1169,47 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Functionality_Registry.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Functionality.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Functionality/Claims.rs",
 				),
+
 				Declare_File(
 					"Substrate/Carrier/Source/FunctionalityModel.rs",
 				),
+
 				Declare_File(
 					"Substrate/Carrier/Source/ContractModel.rs",
 				),
+
 				Declare_File(
 					"Substrate/Carrier/Source/PlaceholderModel.rs",
 				),
+
 				Declare_File("Element/Common/Configuration/Source/Notice.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Checks.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Derivation/Functionality.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Derivation/Catalog.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs"),
+
 				Declare_File("Substrate/Store/Source/Derived/Kind.rs"),
+
 				Declare_File("Substrate/Store/Source/Derived/Codec.rs"),
+
 				Declare_File("Substrate/Store/Source/Derived/Schema/All.rs"),
+
 				Declare_File("Substrate/Tabular/Source/Storage/Table/Derived/FunctionalityRegistry.rs"),
 			],
 
@@ -1042,6 +1224,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 /// plus every generator and derivation source directory derived from
 /// `GeneratorRegistry::Generators()` / `Derivations()` / `Other_Artifacts()`.
 fn Derived_Derivation_Inputs() -> &'static [Input_Declaration] {
+
 	static CELL:std::sync::OnceLock<Vec<Input_Declaration>> = std::sync::OnceLock::new();
 
 	CELL
@@ -1067,6 +1250,7 @@ fn Derived_Derivation_Inputs() -> &'static [Input_Declaration] {
 			for Directory in ::GeneratorRegistry::Generator_Source_Directories()
 				.into_iter()
 				.chain(::GeneratorRegistry::Derivation_Source_Directories())
+
 			{
 				let Declaration = Declare_File(Directory);
 
@@ -1100,6 +1284,7 @@ macro_rules! inputs {
 
 /// Every `Validate::Registry::All` checker in execution order.
 pub fn Validators() -> &'static [Validator] {
+
 	static ROWS:std::sync::OnceLock<Vec<Validator>> = std::sync::OnceLock::new();
 
 	ROWS
@@ -1124,11 +1309,15 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Defines.rs",
 				),
+
 				Declare_File(
 					"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
 				),
+
 				Declare_File("Element/Wind/Source/Configuration/Defines.ts"),
+
 				Declare_File("Element/Wind/Source/Configuration/Route/Resolve"),
+
 				Declare_File("Element/Sky/astro.config.ts"),
 			),
 
@@ -1153,10 +1342,15 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Tauri_Config.rs",
 				),
+
 				Declare_File("Element/Mountain/tauri.conf.json"),
+
 				Declare_File("Element/Mountain/tauri.conf.prod.json"),
+
 				Declare_File("Element/Mountain/tauri.microsoftstore.conf.json"),
+
 				Declare_File("Element/Mountain/Cargo.toml"),
+
 				Declare_File(
 					"Element/Mountain/Configuration/TauriSecurity.json",
 				),
@@ -1183,18 +1377,27 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/DTO_Contracts.rs",
 				),
+
 				Declare_File("Element/Sky/Source/Generated/DTO"),
+
 				Declare_File("Element/Common/TypeScript/Generated/Contract"),
+
 				Declare_File(
 					"Element/Common/Configuration/Source/Generated/Contract",
 				),
+
 				Declare_File("Element/Maintain/DeriveDTO/Source/DTO"),
+
 				Declare_File("Element/Maintain/CodegenDTO/Source/Generator/DTO"),
+
 				Declare_File(
 					"Element/Maintain/CodegenDTO/Source/Derivation/DTO.rs",
 				),
+
 				Declare_File("Element/Maintain/CodegenContract/Source/Contract"),
+
 				Declare_File("Element/Common/Configuration/Source/Contract"),
+
 				Declare_File("Element/Mountain/Configuration/Source"),
 			),
 
@@ -1219,17 +1422,29 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Runtime_Ts.rs",
 				),
+
 				Declare_File("Cargo.toml"),
+
 				Declare_File("Element/Mountain/Cargo.toml"),
+
 				Declare_File("Element/Sky/package.json"),
+
 				Declare_File("Element/Wind/package.json"),
+
 				Declare_File("Element/Worker/package.json"),
+
 				Declare_File("Element/Cocoon/package.json"),
+
 				Declare_File("Element/Rest/package.json"),
+
 				Declare_File("Element/Sky/Source"),
+
 				Declare_File("Element/Wind/Source"),
+
 				Declare_File("Element/Worker/Source"),
+
 				Declare_File("Element/Cocoon/Source"),
+
 				Declare_File("Element/Mountain/Configuration/Source"),
 			),
 
@@ -1254,16 +1469,21 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Fact_Derived_Keys.rs",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Generated/Fact/Keys.rs",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Channels.rs",
 				),
+
 				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeProtocol"),
+
 				Declare_Digest("Target/Knowledge.redb#Contract.Channel"),
 			),
 
@@ -1288,21 +1508,29 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Generated/ContributionRegistry.rs",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Generated/ConfigurationModel.rs",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
 				),
+
 				Declare_File("Element/Sky/Source/Generated"),
+
 				Declare_File(
 					"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact",
 				),
+
 				Declare_Digest("Target/Knowledge.redb#Upstream.FactSnapshot"),
+
 				Declare_Digest("Target/Knowledge.redb#Upstream.FactScan"),
+
 				Declare_File("Element/Rest/Configuration/Source/Fact"),
 			),
 
@@ -1327,14 +1555,19 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Knowledge_DCE_Parity.rs",
 				),
+
 				Declare_File(
 					"Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/KnowledgeDCE",
 				),
+
 				Declare_File("Element/Maintain/Generator/Source/KnowledgeDCE"),
+
 				Declare_Digest("Target/Knowledge.redb#DerivedKnowledgeDCEPlan"),
+
 				Declare_Digest(
 					"Target/Knowledge.redb#DerivedKnowledgeDCEState",
 				),
@@ -1361,13 +1594,19 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Validate/Baseline/shared-framework.json",
 				),
+
 				Declare_File("Element"),
+
 				Declare_File("Substrate"),
+
 				Declare_File("Documentation"),
+
 				Declare_File("Cargo.toml"),
+
 				Declare_File("package.json"),
 			),
 
@@ -1392,7 +1631,9 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Bundle_DCE.rs",
 				),
+
 				Declare_File("Element/Sky/Target/Static"),
+
 				Declare_File("Element/Rest/Target/Static"),
 			),
 
@@ -1436,18 +1677,27 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Provenance.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Provenance",
 				),
+
 				Declare_File("Element/Maintain/Generator/Source/Provenance"),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
+
 				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+
 				Declare_Owner("Maintain"),
+
 				Declare_Owner("Exchange"),
+
 				Declare_Owner("Common"),
+
 				Declare_Digest("Target/Knowledge.redb#DerivedProvenanceLedger"),
 			),
 
@@ -1472,22 +1722,33 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 				),
+
 				Declare_File("Element/Mountain/tauri.conf.json"),
+
 				Declare_File("Element/Mountain/permissions"),
+
 				Declare_File("Element/Mountain/capabilities"),
+
 				Declare_File(
 					"Element/Mountain/Configuration/TauriSecurity.json",
 				),
+
 				Declare_File("Element/Mountain/Cargo.toml"),
+
 				Declare_File("Element/Mountain/Configuration/Generated/Tauri"),
+
 				Declare_File(".config/land/profiles.toml"),
+
 				Declare_File(
 					"Element/Maintain/CodegenTier/Source/Output/Tier/CargoFeatures.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/CodegenTier/Source/Output/Tier/Table/Capabilities.rs",
 				),
+
 				Declare_File("Substrate/Hosted/Source/MIME/FromExtension.rs"),
+
 				Declare_Digest("Target/Knowledge.redb#Upstream.TauriConfig"),
 			),
 
@@ -1512,6 +1773,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/ToolsCore/Source/TauriScripts.rs",
 				),
+
 				Declare_File("Dependency/Tauri/Dependency/Tauri"),
 			),
 
@@ -1536,23 +1798,35 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/ToolsCore/Source/TauriGlobalAPI.rs",
 				),
+
 				Declare_File("Element/Sky/Source"),
+
 				Declare_File("Element/Wind/Source"),
+
 				Declare_File("Element/Rest/Configuration/Source"),
+
 				Declare_File("Element/Cocoon/Source"),
+
 				Declare_File("Element/Common/Source"),
+
 				Declare_File("Element/Worker/Source"),
+
 				Declare_File("Element/Mountain/Configuration/Source"),
+
 				Declare_File("Element/Maintain/Configuration/Source"),
+
 				Declare_File(
 					"Substrate/Store/Source/Interface/Host/Declaration/Template/Defaults_Decl.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/Binary/Build/Builder/WindowBuild/TauriDiag.ts",
 				),
+
 				Declare_File("Dependency/Tauri/Dependency/Tauri"),
 			),
 
@@ -1577,11 +1851,15 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Tools/TauriPatchBoundary.rs",
 				),
+
 				Declare_File("Dependency/Tauri/Dependency/Tauri/crates"),
+
 				Declare_File("Dependency/Tauri/Dependency/Wry/src"),
+
 				Declare_File(
 					"Dependency/Tauri/Dependency/PluginsWorkspace/plugins",
 				),
+
 				Declare_File("Element/Mountain"),
 			),
 
@@ -1606,13 +1884,19 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/ToolsCore/Source/BuildConfig.rs",
 				),
+
 				Declare_File(".cargo/config.toml"),
+
 				Declare_File("Cargo.toml"),
+
 				Declare_File("Element/Mountain/Cargo.toml"),
+
 				Declare_File("Element/Mountain/tauri.conf.json"),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs",
 				),
@@ -1639,20 +1923,27 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/ToolsCore/Source/NLS.rs",
 				),
+
 				Declare_File("Element/Maintain/ToolsCore/Source/NLS"),
+
 				Declare_File("Element/Rest/Target/Bundle"),
+
 				Declare_File(
 					"Dependency/Microsoft/Dependency/Editor/build/lib/i18n.ts",
 				),
+
 				Declare_File(
 					"Dependency/Microsoft/Dependency/Editor/extensions/*/package.nls*.json",
 				),
+
 				Declare_File(
 					"Element/Common/Configuration/Source/Workbench/Localization/LocaleLabels.rs",
 				),
+
 				Declare_File(
 					"Element/Common/Configuration/Source/Generated/NLS",
 				),
+
 				Declare_File("Element/Sky/Source/Generated/NLS"),
 			),
 
@@ -1677,15 +1968,21 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/ToolsCore/Source/CoverageMatrix.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/ToolsCore/Source/CoverageMatrix",
 				),
+
 				Declare_File(
 					"Documentation/GitHub/VSCode-API-Coverage-Matrix.md",
 				),
+
 				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeAPI"),
+
 				Declare_Digest("Target/Knowledge.redb#DerivedSurface"),
+
 				Declare_Digest("Target/Knowledge.redb#DerivedProtocol"),
+
 				Declare_Digest(
 					"Target/Knowledge.redb#DerivedReactorConformanceCertificate",
 				),
@@ -1712,16 +2009,23 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/ServiceGraph/Source",
 				),
+
 				Declare_File(
 					"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
 				),
+
 				Declare_File("Element/Sky/Source"),
+
 				Declare_File("Element/Wind/Source"),
+
 				Declare_File("Element/Mountain/Configuration/Source"),
+
 				Declare_File(
 					"Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
 				),
+
 				Declare_Digest("Target/Knowledge.redb#Contract.Service"),
+
 				Declare_Digest("Target/Knowledge.redb#Contract.Schema"),
 			),
 
@@ -1746,10 +2050,13 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Oxc_Facade.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Validate/Baseline/oxc-facade.json",
 				),
+
 				Declare_File("Element"),
+
 				Declare_File("Substrate"),
 			),
 
@@ -1774,14 +2081,21 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Acronym_Naming.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Validate/Baseline/acronym-naming.json",
 				),
+
 				Declare_File("Element"),
+
 				Declare_File("Substrate"),
+
 				Declare_File("TelemetryStack"),
+
 				Declare_File("Script"),
+
 				Declare_File("Require"),
+
 				Declare_File("Documentation"),
 			),
 
@@ -1806,11 +2120,15 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Dependency_Graph.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Validate/Baseline/dependency-graph.json",
 				),
+
 				Declare_File("Cargo.toml"),
+
 				Declare_File("Element"),
+
 				Declare_File("Substrate"),
 			),
 
@@ -1835,20 +2153,31 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Dependency_Pins.rs",
 				),
+
 				Declare_File("Cargo.toml"),
+
 				Declare_File("package.json"),
+
 				Declare_File(".nvmrc"),
+
 				Declare_File("Element/Rest/package.json"),
+
 				Declare_File("pnpm-workspace.yaml"),
+
 				Declare_File("pnpm-lock.yaml"),
+
 				Declare_File(".gitmodules"),
+
 				Declare_File(
 					"Dependency/Microsoft/Dependency/Editor/product.json",
 				),
+
 				Declare_File(
 					"Dependency/Microsoft/Dependency/Editor/package.json",
 				),
+
 				Declare_File("Dependency/Microsoft/Dependency/Editor/.nvmrc"),
+
 				Declare_File(
 					"Element/Maintain/Dependency/Source",
 				),
@@ -1875,6 +2204,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Test_Applicability.rs",
 				),
+
 				Declare_File(
 					"Element/Rest/Test/Upstream/Applicability/land.json",
 				),
@@ -1901,35 +2231,47 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Inventory_Drift.rs",
 				),
+
 				Declare_File(
 					"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 				),
+
 				Declare_File(
 					"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts",
 				),
+
 				Declare_File("Element/Sky/Source/Generated/Asset/Themes.ts"),
+
 				Declare_File("Substrate/Hosted/Source/MIME/FromExtension.rs"),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Generated/Asset/Tables.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Runtime/Source/Runtime/Walk/Skip",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/RunWatcher/Source/Skip.rs",
 				),
+
 				Declare_File(
 					"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 				),
+
 				Declare_File(
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs",
 				),
+
 				Declare_Digest(
 					"Target/Knowledge.redb#DerivedContributionRegistry",
 				),
+
 				Declare_Digest(
 					"Target/Knowledge.redb#DerivedMainThreadProtocol",
 				),
@@ -1956,11 +2298,17 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Generator_Scripts.rs",
 				),
+
 				Declare_File("Element/**/*.mjs"),
+
 				Declare_File("Element/**/*.js"),
+
 				Declare_File("Element/**/*.cjs"),
+
 				Declare_File("Element/*.mjs"),
+
 				Declare_File("Element/*.js"),
+
 				Declare_File("Element/*.cjs"),
 			),
 
@@ -1985,7 +2333,9 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Guard.rs",
 				),
+
 				Declare_File("Element/*/Test/**"),
+
 				Declare_File("Substrate/*/Test/**"),
 			),
 
@@ -2010,10 +2360,15 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs",
 				),
+
 				Declare_File(".config/land/generated"),
+
 				Declare_File("Element/**/Generated/**"),
+
 				Declare_File("Element/**/Generated"),
+
 				Declare_File("Element/Maintain/Model"),
+
 				Declare_File("Element/Maintain/Configuration/Validate"),
 			),
 
@@ -2038,37 +2393,55 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Boundary_Tokens.rs",
 				),
+
 				Declare_File("Element/Cocoon/Source/Protocol/Reverse"),
+
 				Declare_File("Element/Cocoon/Source/Protocol/Server"),
+
 				Declare_File("Element/Cocoon/Source/Protocol/Relay"),
+
 				Declare_File("Element/Cocoon/Source/Protocol/Drive"),
+
 				Declare_File("Element/Cocoon/Source/Debug/Server"),
+
 				Declare_File("Element/Cocoon/Source/Configuration"),
+
 				Declare_File(
 					"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Worker/Entry",
 				),
+
 				Declare_File("Element/Wind/Source/Service/gRPCChannelClient"),
+
 				Declare_File("Element/Wind/Source/Transport/Codec"),
+
 				Declare_File(
 					"Element/Wind/Source/Service/MistWebSocketTransport",
 				),
+
 				Declare_File("Element/Sky/Source/Function/Sky/Bridge"),
+
 				Declare_File("Element/Sky/Source/Function/RestBundle"),
+
 				Declare_File(
 					"Element/Rest/Configuration/Source/Rewrite/Polyfill",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/IPC/ChannelServer",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/IPC/TauriIPCServer",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/Vine/Server",
 				),
@@ -2095,28 +2468,51 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Certificate_Literals.rs",
 				),
+
 				Declare_File("Element/Maintain/Configuration/Source/"),
+
 				Declare_File("Element/Maintain/Derive/Source"),
+
 				Declare_File("Element/Maintain/DeriveEditor/Source"),
+
 				Declare_File("Element/Maintain/DeriveChannel/Source"),
+
 				Declare_File("Element/Maintain/DeriveSkyChannel/Source"),
+
 				Declare_File("Element/Maintain/DeriveHandler/Source"),
+
 				Declare_File("Element/Maintain/DeriveDTO/Source"),
+
 				Declare_File("Element/Maintain/DeriveReverse/Source"),
+
 				Declare_File("Element/Maintain/DeriveTransport/Source"),
+
 				Declare_File("Element/Maintain/DeriveImplementation/Source"),
+
 				Declare_File("Element/Maintain/DeriveRun/Source"),
+
 				Declare_File("Element/Maintain/DeriveFactKeys/Source"),
+
 				Declare_File("Element/Maintain/DeriveDiscard/Source"),
+
 				Declare_File("Element/Maintain/DeriveRuntime/Source"),
+
 				Declare_File("Element/Maintain/DeriveTrack/Source"),
+
 				Declare_File("Element/Maintain/Implementation/Source"),
+
 				Declare_File("Element/Rest/Configuration/Source"),
+
 				Declare_File("Element/Common/Configuration/Source"),
+
 				Declare_File("Element/Exchange/Configuration/Source"),
+
 				Declare_File("Element/Mountain/Configuration/Source"),
+
 				Declare_File("Substrate/Store/Source"),
+
 				Declare_File("Substrate/Hosted/Source"),
+
 				Declare_File("Substrate/Eliminate/Source"),
 			),
 
@@ -2139,18 +2535,31 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Validate/Baseline/silent-failure.json"),
+
 				Declare_File("Element/Cocoon/Source"),
+
 				Declare_File("Element/Wind/Source"),
+
 				Declare_File("Element/Common/TypeScript"),
+
 				Declare_File("Element/Sky/Source"),
+
 				Declare_File("Substrate/Hosted/Source"),
+
 				Declare_File("Substrate/Factory/Source"),
+
 				Declare_File("Element/Mountain/Configuration/Source/IPC"),
+
 				Declare_File("Element/Mountain/Configuration/Source/RPC"),
+
 				Declare_File("Element/Mountain/Configuration/Source/Track"),
+
 				Declare_File("Element/Mountain/Configuration/Source/RunTime"),
+
 				Declare_File("Element/Mountain/Configuration/Source/Environment/Transport"),
+
 				Declare_File("Element/Mountain/Configuration/Source/Environment/Interface"),
 			),
 
@@ -2173,8 +2582,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/MainThreadPolicy.rs"),
+
 				Declare_File("Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol"),
+
 				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeProtocol"),
+
 				Declare_Digest("Target/Knowledge.redb#DerivedMainThreadProtocol"),
 			),
 
@@ -2197,21 +2609,37 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Ownership"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Ownership.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Ownership/SizeBaseline.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+
 				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Bundle_DCE.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/CLI/Size"),
+
 				Declare_File("Element/Maintain/WorkspaceTopology/Source"),
+
 				Declare_File("Substrate/Hosted/Source/Cache/Shared.rs"),
+
 				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),
+
 				Declare_File(".config/land/generated"),
+
 				Declare_Owner("Maintain"),
+
 				Declare_Owner("Exchange"),
+
 				Declare_Owner("Common"),
 			),
 
@@ -2234,10 +2662,15 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Build/Order.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Build/Order"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+
 				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+
 				Declare_File(".config/land/generated"),
 			),
 
@@ -2260,16 +2693,27 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/WorkspaceTopology/Source"),
+
 				Declare_File("Cargo.toml"),
+
 				Declare_File("Element/*/package.json"),
+
 				Declare_File("Element/*/Cargo.toml"),
+
 				Declare_File("Substrate/*/Cargo.toml"),
+
 				Declare_File("Element/Common/package.json"),
+
 				Declare_File("Element/Wind/package.json"),
+
 				Declare_File("Element/Sky/package.json"),
+
 				Declare_File("Element/Cocoon/package.json"),
+
 				Declare_File("Element/Rest/package.json"),
+
 				Declare_File("Element/Worker/package.json"),
+
 				Declare_File("Element/Echo/package.json"),
 			),
 
@@ -2292,9 +2736,13 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs"),
+
 				Declare_File("Element"),
+
 				Declare_File("Substrate"),
+
 				Declare_File("Element/Mountain/Configuration/Source"),
+
 				Declare_File("Element/Mountain/Configuration/Build.rs"),
 			),
 
@@ -2317,15 +2765,25 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/VerificationMatrix"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Gate.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Checks.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/VerificationMatrix.rs"),
+
 				Declare_File("Element/Maintain/VerificationMatrix/Source"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+
 				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+
 				Declare_File("Element/Maintain/Scenario/Source/Builtin.rs"),
+
 				Declare_File("Element/Maintain/Scenario/Source/Definition"),
 			),
 
@@ -2348,11 +2806,17 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Object_Ownership.rs"),
+
 				Declare_File("Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership.rs"),
+
 				Declare_File("Element/Common/Configuration/Source/Generated/ObjectOwnership.rs"),
+
 				Declare_File("Element/Common/TypeScript/Generated/ObjectOwnership.ts"),
+
 				Declare_File("Element/Mountain/Configuration/Generated/Rest/Commands.rs"),
+
 				Declare_File("Element/Mountain/Configuration/Generated/ContributionRegistry.rs"),
+
 				Declare_File("Element/Common/Configuration/Source/ObjectOwnership"),
 			),
 
@@ -2375,20 +2839,35 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Readiness_Literals.rs"),
+
 				Declare_File("Element/Common/TypeScript/Function/CoordinateReadiness.ts"),
+
 				Declare_File("Element/Sky/Source/Function/Sky/Bridge"),
+
 				Declare_File("Element/Sky/Source/Workbench/Boot/Function"),
+
 				Declare_File("Element/Cocoon/Source/Protocol/Relay/Function/Flow/Limits.ts"),
+
 				Declare_File("Element/Cocoon/Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.ts"),
+
 				Declare_File("Element/Cocoon/Source/Telemetry/OTLPBridge/Function/CaptureSpan.ts"),
+
 				Declare_File("Element/Cocoon/Source/Protocol/Reverse/Language/Feature/Function/RetryMissingDocument.ts"),
+
 				Declare_File("Element/Cocoon/Source/Protocol/EditorFlow/Editor/Function/ResolveEditorIDForURI.ts"),
+
 				Declare_File("Element/Cocoon/Source/Protocol/Relay/Function/Transport/CreateRelay.ts"),
+
 				Declare_File("Element/Cocoon/Source/Protocol/ReverseDefaults/Function/WaitForExtensionHostStorageFlush.ts"),
+
 				Declare_File("Element/Cocoon/Source/Protocol/Server/Function/Notification/RelayNotificationToMountain.ts"),
+
 				Declare_File("Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts"),
+
 				Declare_File("Element/Mountain/Configuration/Source/Binary/Host/DebugREPL/Forms"),
+
 				Declare_File("Element/Mountain/Configuration/Source/Environment/Transport/IPCProvider/ReactorBestEffort/Config.rs"),
+
 				Declare_File("Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Helpers/SearchLane.rs"),
 			),
 
@@ -2413,20 +2892,29 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Port_Channel_Literals.rs",
 				),
+
 				Declare_File("Element"),
+
 				Declare_File("Substrate"),
+
 				Declare_File(
 					"Element/Common/Configuration/Source/Endpoint/Table.rs",
 				),
+
 				Declare_File(
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 				),
+
 				Declare_File(
 					"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 				),
+
 				Declare_File("Element/Wind/Source/IPC/Channel.ts"),
+
 				Declare_File("Element/Wind/Source/IPC/Channel.Constants.ts"),
+
 				Declare_File("Element/Wind/Source/IPC/Channel.Table.ts"),
+
 				Declare_File("Element/Wind/Source/IPC/SkyEvent.ts"),
 			),
 
@@ -2451,32 +2939,45 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Identity.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
 				),
+
 				Declare_File("Element/Maintain/CodegenSync/Source/Sync.rs"),
+
 				Declare_File(
 					"Element/Common/TypeScript/Generated/ProviderRegistration/ProviderRegistration.ts",
 				),
+
 				Declare_File(
 					"Element/Common/TypeScript/Generated/ObjectOwnership.ts",
 				),
+
 				Declare_File("Element/Wind/Source/IPC/Channel.Table.ts"),
+
 				Declare_File("Element/Wind/Source/IPC/SkyEvent.ts"),
+
 				Declare_File(
 					"Element/Sky/Source/Function/Generated/SkyChannels.ts",
 				),
+
 				Declare_File(
 					"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters",
 				),
+
 				Declare_File(
 					"Element/Common/Configuration/Source/Provider/Registration.rs",
 				),
+
 				Declare_File("Element/Common/Configuration/Source/Provider"),
+
 				Declare_File("Element/Sky/Source/**/*.astro"),
+
 				Declare_File("Element/Sky/Source/*.astro"),
 			),
 
@@ -2501,19 +3002,31 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs",
 				),
+
 				Declare_File("*.md"),
+
 				Declare_File("Documentation/*.md"),
+
 				Declare_File("Documentation/**/*.md"),
+
 				Declare_File("Element/*.md"),
+
 				Declare_File("Element/**/*.md"),
+
 				Declare_File("Substrate/*.md"),
+
 				Declare_File("Substrate/**/*.md"),
+
 				Declare_File("Element/**/Generated/**"),
+
 				Declare_File(".config/land/generated"),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
+
 				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 			),
 
@@ -2538,26 +3051,39 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Session_Scope.rs",
 				),
+
 				Declare_File("Element/Cocoon/Source/Protocol/Relay"),
+
 				Declare_File("Element/Cocoon/Source/Protocol/Server"),
+
 				Declare_File("Element/Cocoon/Source/Protocol/EditorFlow"),
+
 				Declare_File("Element/Cocoon/Source/Protocol/Ownership"),
+
 				Declare_File("Element/Wind/Source/Function/MessagePort"),
+
 				Declare_File("Element/Wind/Source/FileSystem/Implementation"),
+
 				Declare_File("Element/Sky/Source/Function/Sky/Bridge"),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/ApplicationState/State/ExtensionState",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement",
 				),
+
 				Declare_File("Substrate/Hosted/Source/SessionScope.rs"),
+
 				Declare_File(
 					"Element/Common/TypeScript/Function/SessionScope.ts",
 				),
@@ -2584,7 +3110,9 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Execution_Spawn.rs",
 				),
+
 				Declare_File("Element"),
+
 				Declare_File("Substrate"),
 			),
 
@@ -2609,18 +3137,23 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Reload_Lifecycle.rs",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/RunTime/Lifecycle",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/StarterKill.rs",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Host/Process/Relaunch.rs",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Workspaces/EnterWorkSpace.rs",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/DebugServiceReload/Dispatch/Fn.rs",
 				),
@@ -2647,8 +3180,11 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/BBTree_Adoption.rs",
 				),
+
 				Declare_File("Substrate"),
+
 				Declare_File("Element"),
+
 				Declare_File("TelemetryStack"),
 			),
 
@@ -2656,7 +3192,7 @@ pub fn Validators() -> &'static [Validator] {
 		},
 		Validator {
 			Name:"whole-file-read",
-	
+
 			Description:"Whole-file reads in Element and Substrate Source do not feed pure hash, compare or copy paths (streaming owners only; contract-required APIs allowlisted with reasons)",
 
 			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
@@ -2668,15 +3204,17 @@ pub fn Validators() -> &'static [Validator] {
 			Vitest_Tests:&[],
 
 			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners")] },
-	
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Whole_File_Read.rs",
 				),
+
 				Declare_File("Substrate"),
+
 				Declare_File("Element"),
 			),
-	
+
 			Run:crate::Validate::Check::Whole_File_Read::Run,
 		},
 		Validator {
@@ -2698,17 +3236,23 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Surface_Descriptor.rs",
 				),
+
 				Declare_File("Element/Common/Configuration/Source/Surface.rs"),
+
 				Declare_File("Element/Common/Configuration/Source/Surface"),
+
 				Declare_File(
 					"Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/CodegenTransport/Source/Output/Transport/Fn.rs",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
 				),
+
 				Declare_File(
 					"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts",
 				),
@@ -2735,13 +3279,17 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
 				),
+
 				Declare_File(
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Tier.rs",
 				),
+
 				Declare_File("Element/Maintain/FeatureCore/Source/Service.rs"),
+
 				Declare_File("Element/Maintain/FeatureCore/Source/Registry.rs"),
 			),
 
@@ -2766,14 +3314,21 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Hand_Defined.rs",
 				),
+
 				Declare_File("Element/Maintain/FeatureCore/Source"),
+
 				Declare_File("Element/Maintain/DecisionPolicy/Source"),
+
 				Declare_File("Element/Maintain/DeriveHandler/Source"),
+
 				Declare_File(
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route",
 				),
+
 				Declare_File("Element/Common/Configuration/Source/Provider"),
+
 				Declare_File("Element/Common/Configuration/Source/ObjectOwnership"),
+
 				Declare_File(
 					"Element/Common/Configuration/Source/Surface/Closure/Conform.rs",
 				),
@@ -2800,17 +3355,23 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Shape_Exhaustiveness.rs",
 				),
+
 				Declare_File("Element/Common/Configuration/Source/Surface.rs"),
+
 				Declare_File("Element/Common/Configuration/Source/Surface"),
+
 				Declare_File(
 					"Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/CodegenTransport/Source/Output/Transport/Fn.rs",
 				),
+
 				Declare_File(
 					"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
 				),
+
 				Declare_File(
 					"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts",
 				),
@@ -2835,8 +3396,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Measurement.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Scan.rs"),
+
 				Declare_File("Substrate"),
+
 				Declare_File("Element/Common/Configuration/Source/Notice.rs"),
 			),
 
@@ -2859,8 +3423,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Placeholder.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Scan.rs"),
+
 				Declare_File("Substrate"),
+
 				Declare_File("Element/Common/Configuration/Source/Notice.rs"),
 			),
 
@@ -2883,8 +3450,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Scan.rs"),
+
 				Declare_File("Element"),
+
 				Declare_File("Substrate"),
 			),
 
@@ -2907,9 +3477,13 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Catalog.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Measurement.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Scan.rs"),
+
 				Declare_File("Substrate"),
+
 				Declare_File("Element/Common/Configuration/Source/Notice.rs"),
 			),
 
@@ -2932,11 +3506,17 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Ontology_Classification.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Scan.rs"),
+
 				Declare_File("Element/Maintain/DeriveTransport/Source/Transport/Project/TypeShape.rs"),
+
 				Declare_File("Element/Common/Configuration/Source/Generated/TypeDescriptorCatalog.rs"),
+
 				Declare_File("Substrate"),
+
 				Declare_File("Element/Common/Configuration/Source"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Validate"),
 			),
 
@@ -2959,13 +3539,21 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs"),
+
 				Declare_File("Substrate/Carrier/Source/Ontology/SelfSolution.rs"),
+
 				Declare_File("Substrate/Carrier/Source/Ontology/SelfSolution"),
+
 				Declare_File("Substrate/Carrier/Source/Ontology.rs"),
+
 				Declare_File("Substrate/Carrier/Source/ConnectorModel.rs"),
+
 				Declare_File("Substrate/Carrier/Source/RelationModel.rs"),
+
 				Declare_File("Substrate/Carrier/Source/Ontology/Relations.rs"),
+
 				Declare_File("Element/Common/Configuration/Source/NoticeSupport.rs"),
+
 				Declare_File("Element/Common/Configuration/Source/Notice.rs"),
 			),
 
@@ -2988,8 +3576,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Carrier_Knowledge.rs"),
+
 				Declare_File("Element/Common/Configuration/Source/Knowledge/Carrier.rs"),
+
 				Declare_File("Substrate/Store/Source/Knowledge/Carrier"),
+
 				Declare_File("Substrate/Store/Source/Knowledge/Carrier.rs"),
 			),
 
@@ -3012,16 +3603,27 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Rest_CLI_Registry.rs"),
+
 				Declare_File("Element/Rest/Configuration/Source/CLI/Parser/Registry.rs"),
+
 				Declare_File("Element/Rest/Configuration/Source/prepublishOnly.sh"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/Infer/Hook/Parse.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/Infer/Hook/Project.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/Infer/Support/Run_Rest.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/Export/Hook/Compile.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/CLI/Producer/Rest_Producer/ImplProducer.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/CLI/Compile/Compile_Wind.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/CLI/Compile/Compile_Cocoon.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Build/Transaction/Bundle/Handoff/Ensure.rs"),
+
 				Declare_File("Element/Maintain/Watch/Source/Verb.rs"),
 			),
 
@@ -3046,31 +3648,47 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Functionality_Registry.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Functionality.rs",
 				),
+
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Functionality/Claims.rs",
 				),
+
 				Declare_File(
 					"Substrate/Carrier/Source/FunctionalityModel.rs",
 				),
+
 				Declare_File(
 					"Substrate/Carrier/Source/ContractModel.rs",
 				),
+
 				Declare_File(
 					"Substrate/Carrier/Source/PlaceholderModel.rs",
 				),
+
 				Declare_File("Element/Common/Configuration/Source/Notice.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Derivation/Functionality.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Derivation/Catalog.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs"),
+
 				Declare_File("Substrate/Store/Source/Derived/Kind.rs"),
+
 				Declare_File("Substrate/Store/Source/Derived/Codec.rs"),
+
 				Declare_File("Substrate/Store/Source/Derived/Schema/All.rs"),
+
 				Declare_File("Substrate/Tabular/Source/Storage/Table/Derived/FunctionalityRegistry.rs"),
+
 				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 			),
 
@@ -3093,8 +3711,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs"),
+
 				Declare_File("Substrate/Carrier/Source/Ontology/Framework.rs"),
+
 				Declare_File("Element/Maintain/CodegenFramework/Source"),
+
 				Declare_File("Documentation/GitHub/FrameworkRegister.md"),
 			),
 
@@ -3117,11 +3738,17 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Alembic_Register.rs"),
+
 				Declare_File("Substrate/Carrier/Source/AlembicModel.rs"),
+
 				Declare_File("Element/Maintain/CodegenFramework/Source"),
+
 				Declare_File("Substrate/Store/Source/Derived/Alembic.rs"),
+
 				Declare_File("Documentation/GitHub/AlembicRegister.md"),
+
 				Declare_File("Element/Common/TypeScript/Interface/Alembic.ts"),
+
 				Declare_File("Element/Common/TypeScript/Function/Alembic.ts"),
 			),
 
@@ -3144,8 +3771,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs"),
+
 				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Rename.rs"),
+
 				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Manifest.rs"),
+
 				Declare_File("Substrate/Carrier/Source/Ontology/Migration"),
 			),
 
@@ -3168,12 +3798,19 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Generated_Projection_Freshness.rs"),
+
 				Declare_File("Element/Maintain/CodegenContract/Source/Contract/Families/Definition.rs"),
+
 				Declare_File("Element/Maintain/CodegenContract/Source/Contract/Render.rs"),
+
 				Declare_File("Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs"),
+
 				Declare_File("Element/Common/TypeScript/Generated/Contract/CrossLanguage"),
+
 				Declare_File("Element/Wind/Source/Types/Rest/Generated/base/common/uri.d.ts"),
+
 				Declare_File("Element/Sky/Source/Generated/DTO/SourceControlManagement.d.ts"),
+
 				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Rename.rs"),
 			),
 
@@ -3196,6 +3833,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Stage_Descriptors.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Build/Pipeline.rs"),
 			),
 
@@ -3218,8 +3856,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Connective_Match_Arms.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Rust_Source.rs"),
+
 				Declare_File("Substrate"),
+
 				Declare_File("Element"),
 			),
 
@@ -3242,8 +3883,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Factory_Shape_Definition.rs"),
+
 				Declare_File("Substrate/Factory/Source/Definition.rs"),
+
 				Declare_File("Substrate/Factory/Source/Global/Compile.rs"),
+
 				Declare_File("Substrate/Factory/Source/Global/Compile/Source.rs"),
 			),
 
@@ -3266,7 +3910,9 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Domain_Names.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Rust_Source.rs"),
+
 				Declare_File("Substrate/Store/Source"),
 			),
 
@@ -3289,8 +3935,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Seal_Scratch.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Rust_Source.rs"),
+
 				Declare_File("Substrate/Store/Source"),
+
 				Declare_File("Substrate/Store/Test"),
 			),
 
@@ -3313,10 +3962,15 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Terminal_Defaults.rs"),
+
 				Declare_File("Substrate/Store/Source/Lifecycle/Terminal/Defaults_Decl.rs"),
+
 				Declare_File("Substrate/Store/Source/Build/Check/Run/Boundary/Every_Exit_Is_Modelled.rs"),
+
 				Declare_File("Element/Mountain/Configuration/Source"),
+
 				Declare_File("Element/Cocoon/Source"),
+
 				Declare_File("Element/SideCar/Configuration/Source"),
 			),
 
@@ -3339,7 +3993,9 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Tabular_Template_Lexeme.rs"),
+
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Rust_Source.rs"),
+
 				Declare_File("Substrate/Tabular/Source/Template.rs"),
 			),
 
@@ -3352,7 +4008,9 @@ pub fn Validators() -> &'static [Validator] {
 
 /// Codegen operations in build order as `(name, operation)` pairs.
 pub fn Codegen_Operations()
+
 -> Vec<(&'static str, crate::Codegen::Engine::Verb::Enum)> {
+
 	let mut Rows:Vec<&'static Codegen_Verb> = Codegen_Verbs()
 		.iter()
 		.filter(|Each| Each.Operation_Order.is_some())
@@ -3367,6 +4025,7 @@ pub fn Codegen_Operations()
 pub fn Find_Codegen(
 	Operation:crate::Codegen::Engine::Verb::Enum,
 ) -> Option<&'static Codegen_Verb> {
+
 	Codegen_Verbs().iter().find(|Each| Each.Enum == Operation)
 }
 
@@ -3374,6 +4033,7 @@ pub fn Find_Codegen(
 /// authored `GeneratorRegistry::Generators()` `Verb` link; empty when no
 /// generator row owns the verb.
 pub fn Ledger_ID(Verb:&Codegen_Verb) -> &'static str {
+
 	Generators()
 		.iter()
 		.find(|Each| {
@@ -3387,6 +4047,7 @@ pub fn Ledger_ID(Verb:&Codegen_Verb) -> &'static str {
 /// Codegen help rows: every verb spelling with its registry description in
 /// enum order. `Codegen::Engine::Verb::Enum` doc comments must equal these.
 pub fn Codegen_Help() -> Vec<(&'static str, &'static str)> {
+
 	let mut Rows:Vec<&'static Codegen_Verb> = Codegen_Verbs().iter().collect();
 
 	Rows.sort_by_key(|Each| Each.Enum_Order);
@@ -3403,11 +4064,16 @@ fn Push(
 
 	Subject:Option<&'static str>,
 ) {
+
 	Findings.push(Finding::New(
 		"Registry",
+
 		Severity::Error,
+
 		Code,
+
 		Message,
+
 		Subject,
 	));
 }
@@ -3421,55 +4087,88 @@ fn Compare_Generator(
 
 	Row_ID:&'static str,
 ) {
+
 	for (Field, Expected_Value, Actual_Value) in [
 		("ID", Expected.ID.to_string(), Recorded.ID.clone()),
+
 		("Owner", Expected.Owner.to_string(), Recorded.Owner.clone()),
+
 		("Producer", Expected.Producer.to_string(), Recorded.Producer.clone()),
+
 		("Source", Expected.Source.to_string(), Recorded.Source.clone()),
+
 		("Version", Expected.Version.to_string(), Recorded.Version.clone()),
+
 		("Schema", Expected.Schema.to_string(), Recorded.Schema.clone()),
+
 		(
 			"Certificate",
+
 			Expected.Certificate.to_string(),
+
 			Recorded.Certificate.clone(),
 		),
+
 		(
 			"CertificatePolicy",
+
 			Expected.Certificate_Policy.to_string(),
+
 			Recorded.CertificatePolicy.clone(),
 		),
+
 		("Regen", Expected.Regen.to_string(), Recorded.Regen.clone()),
+
 		("Policy", Expected.Policy.to_string(), Recorded.Policy.clone()),
+
 		("Status", Expected.Status.to_string(), Recorded.Status.clone()),
+
 		("Model", Expected.Model.to_string(), Recorded.Model.clone()),
+
 		("Inputs", Expected.Inputs.join(", "), Recorded.Inputs.join(", ")),
+
 		("Outputs", Expected.Outputs.join(", "), Recorded.Outputs.join(", ")),
+
 		("Renderer", Expected.Renderer.to_string(), Recorded.Renderer.clone()),
+
 		("Effect", Expected.Effect.to_string(), Recorded.Effect.clone()),
+
 		("Gate", Expected.Gate.to_string(), Recorded.Gate.clone()),
+
 		(
 			"Renderers",
+
 			Expected.Renderers.join(", "),
+
 			Recorded.Renderers.join(", "),
 		),
+
 		(
 			"Mechanism",
+
 			Expected.Mechanism.Label().to_string(),
+
 			Recorded.Mechanism.clone(),
 		),
+
 		(
 			"Language",
+
 			Expected.Language.Label().to_string(),
+
 			Recorded.Language.clone(),
 		),
 	] {
 		if Actual_Value != Expected_Value {
 			Push(
 				Findings,
+
 				"LedgerRowDrift",
+
 				format!(
 					"row `{Row_ID}` field `{Field}`: registry `{Expected_Value}` != ledger `{Actual_Value}`"
 				),
+
 				Some(Row_ID),
 			);
 		}
@@ -3485,51 +4184,80 @@ fn Compare_Artifact(
 
 	Row_ID:&'static str,
 ) {
+
 	for (Field, Expected_Value, Actual_Value) in [
 		("ID", Expected.ID.to_string(), Recorded.ID.clone()),
+
 		("Domain", Expected.Domain.to_string(), Recorded.Domain.clone()),
+
 		("Producer", Expected.Producer.to_string(), Recorded.Producer.clone()),
+
 		("Source", Expected.Source.to_string(), Recorded.Source.clone()),
+
 		("Version", Expected.Version.to_string(), Recorded.Version.clone()),
+
 		("Schema", Expected.Schema.to_string(), Recorded.Schema.clone()),
+
 		(
 			"Certificate",
+
 			Expected.Certificate.to_string(),
+
 			Recorded.Certificate.clone(),
 		),
+
 		(
 			"CertificatePolicy",
+
 			Expected.Certificate_Policy.to_string(),
+
 			Recorded.CertificatePolicy.clone(),
 		),
+
 		("Regen", Expected.Regen.to_string(), Recorded.Regen.clone()),
+
 		("Policy", Expected.Policy.to_string(), Recorded.Policy.clone()),
+
 		("Gate", Expected.Gate.to_string(), Recorded.Gate.clone()),
+
 		("Inputs", Expected.Inputs.join(", "), Recorded.Inputs.join(", ")),
+
 		("Outputs", Expected.Outputs.join(", "), Recorded.Outputs.join(", ")),
+
 		(
 			"Renderers",
+
 			Expected.Renderers.join(", "),
+
 			Recorded.Renderers.join(", "),
 		),
+
 		(
 			"Mechanism",
+
 			Expected.Mechanism.Label().to_string(),
+
 			Recorded.Mechanism.clone(),
 		),
+
 		(
 			"Language",
+
 			Expected.Language.Label().to_string(),
+
 			Recorded.Language.clone(),
 		),
 	] {
 		if Actual_Value != Expected_Value {
 			Push(
 				Findings,
+
 				"LedgerRowDrift",
+
 				format!(
 					"row `{Row_ID}` field `{Field}`: registry `{Expected_Value}` != ledger `{Actual_Value}`"
 				),
+
 				Some(Row_ID),
 			);
 		}
@@ -3541,6 +4269,7 @@ fn Compare_Artifact(
 /// with every field equal, no extra row may exist, and the header and non-row
 /// sections must equal the typed registry tables. Read-only.
 pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<Finding> {
+
 	let mut Findings:Vec<Finding> = Vec::new();
 
 	let Ledger = crate::Registry::Projection::From_Rows(Rows);
@@ -3548,11 +4277,14 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 	if Ledger.Schema != Generation_Schema {
 		Push(
 			&mut Findings,
+
 			"LedgerSectionDrift",
+
 			String::from(
 				"generation ledger section `Schema` differs from \
 				 Registry::Generation_Schema",
 			),
+
 			None,
 		);
 	}
@@ -3579,11 +4311,14 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 	} {
 		Push(
 			&mut Findings,
+
 			"LedgerSectionDrift",
+
 			String::from(
 				"generation ledger section `Owners` differs from \
 				 Registry::Owners()",
 			),
+
 			None,
 		);
 	}
@@ -3613,11 +4348,14 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 	} {
 		Push(
 			&mut Findings,
+
 			"LedgerSectionDrift",
+
 			String::from(
 				"generation ledger section `Findings` differs from \
 				 Registry::Findings()",
 			),
+
 			None,
 		);
 	}
@@ -3630,11 +4368,14 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 	} {
 		Push(
 			&mut Findings,
+
 			"LedgerSectionDrift",
+
 			String::from(
 				"generation ledger section `Overlaps` differs from \
 				 Registry::Overlaps()",
 			),
+
 			None,
 		);
 	}
@@ -3663,11 +4404,14 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 	} {
 		Push(
 			&mut Findings,
+
 			"LedgerSectionDrift",
+
 			String::from(
 				"generation ledger section `EmissionExemptions` differs from \
 				 Registry::Emission_Exemptions()",
 			),
+
 			None,
 		);
 	}
@@ -3689,11 +4433,14 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 	} {
 		Push(
 			&mut Findings,
+
 			"LedgerSectionDrift",
+
 			String::from(
 				"generation ledger section `EmissionBaseline` differs from \
 				 Registry::Emission_Baselines()",
 			),
+
 			None,
 		);
 	}
@@ -3701,10 +4448,13 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 	if Ledger.Generators.is_empty() && Ledger.Artifacts.is_empty() {
 		Push(
 			&mut Findings,
+
 			"LedgerArtifactsMissing",
+
 			String::from(
 				"generation ledger has no Generators or Artifacts rows",
 			),
+
 			None,
 		);
 
@@ -3726,11 +4476,15 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 			0 => {
 				Push(
 					&mut Findings,
+
 					"LedgerRowMissing",
+
 					format!(
 						"generation ledger Generators has no row for registry generator `{}`",
+
 						Row.ID
 					),
+
 					Some(Row.ID),
 				)
 			},
@@ -3740,11 +4494,15 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 			Count => {
 				Push(
 					&mut Findings,
+
 					"LedgerRowDuplicate",
+
 					format!(
 						"generation ledger declares generator `{}` {Count} times; registry requires exactly one row",
+
 						Row.ID
 					),
+
 					Some(Row.ID),
 				)
 			},
@@ -3755,11 +4513,15 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 		if !Expected_Generators.iter().any(|Each| Each == &Value.ID) {
 			Push(
 				&mut Findings,
+
 				"LedgerRowUnexpected",
+
 				format!(
 					"generation ledger Generators row `{}` is not declared in Registry::Generators()",
+
 					Value.ID
 				),
+
 				None,
 			);
 		}
@@ -3774,11 +4536,15 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 			if !Expected_Generators.iter().any(|Each| Each == &Row.ID) {
 				Push(
 					&mut Findings,
+
 					"LedgerRowMissing",
+
 					format!(
 						"generation ledger Generators has no row for catalog domain `{}` (ledger id `{}`)",
+
 						Row.ID, Row.ID
 					),
+
 					Some(Row.ID),
 				);
 			}
@@ -3798,11 +4564,15 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 			0 => {
 				Push(
 					&mut Findings,
+
 					"LedgerRowMissing",
+
 					format!(
 						"generation ledger Artifacts has no row for catalog domain `{}` (ledger id `{}`)",
+
 						Row.ID, Row.Ledger.ID
 					),
+
 					Some(Row.ID),
 				)
 			},
@@ -3810,8 +4580,11 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 			1 => {
 				Compare_Artifact(
 					&mut Findings,
+
 					Matches[0],
+
 					&Row.Ledger,
+
 					Row.Ledger.ID,
 				)
 			},
@@ -3819,11 +4592,15 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 			Count => {
 				Push(
 					&mut Findings,
+
 					"LedgerRowDuplicate",
+
 					format!(
 						"generation ledger declares `{}` {Count} times; catalog domain `{}` requires exactly one row",
+
 						Row.Ledger.ID, Row.ID
 					),
+
 					Some(Row.ID),
 				)
 			},
@@ -3843,11 +4620,15 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 			0 => {
 				Push(
 					&mut Findings,
+
 					"LedgerRowMissing",
+
 					format!(
 						"generation ledger Artifacts has no row for declared artifact `{}`",
+
 						Each.Ledger.ID
 					),
+
 					Some(Each.Ledger.ID),
 				)
 			},
@@ -3855,8 +4636,11 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 			1 => {
 				Compare_Artifact(
 					&mut Findings,
+
 					Matches[0],
+
 					&Each.Ledger,
+
 					Each.Ledger.ID,
 				)
 			},
@@ -3864,11 +4648,15 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 			Count => {
 				Push(
 					&mut Findings,
+
 					"LedgerRowDuplicate",
+
 					format!(
 						"generation ledger declares `{}` {Count} times; registry requires exactly one row",
+
 						Each.Ledger.ID
 					),
+
 					Some(Each.Ledger.ID),
 				)
 			},
@@ -3879,11 +4667,15 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 		if !Expected_Artifacts.iter().any(|Each| Each == &Value.ID) {
 			Push(
 				&mut Findings,
+
 				"LedgerRowUnexpected",
+
 				format!(
 					"generation ledger Artifacts row `{}` is not declared in the registry",
+
 					Value.ID
 				),
+
 				None,
 			);
 		}
@@ -3896,6 +4688,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 /// `Target/Knowledge.redb`; missing rows name the build/provenance command
 /// that publishes them. Read-only.
 pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
+
 	let mut Findings:Vec<Finding> = Vec::new();
 
 	let Store_Path =
@@ -3904,12 +4697,15 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 	if !Store_Path.is_file() {
 		Push(
 			&mut Findings,
+
 			"LedgerRowsMissing",
+
 			format!(
 				"generation registry rows {} are missing; publish them with \
 				 `Maintain Build` or `Maintain Provenance`",
 				Store_Path.display()
 			),
+
 			None,
 		);
 
@@ -3918,6 +4714,7 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 
 	let Rows = match Store::Derived::Read::Fn(
 		&Store_Path,
+
 		Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 	) {
 		Ok(Rows) => Rows,
@@ -3925,12 +4722,15 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 		Err(Why) => {
 			Push(
 				&mut Findings,
+
 				"LedgerRowsMissing",
+
 				format!(
 					"generation registry rows {}: {Why}; publish them with \
 					 `Maintain Build` or `Maintain Provenance`",
 					Store_Path.display()
 				),
+
 				None,
 			);
 
@@ -3941,12 +4741,15 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 	if Rows.is_empty() {
 		Push(
 			&mut Findings,
+
 			"LedgerRowsMissing",
+
 			format!(
 				"generation registry rows {} are empty; publish them with \
 				 `Maintain Build` or `Maintain Provenance`",
 				Store_Path.display()
 			),
+
 			None,
 		);
 
@@ -3958,6 +4761,7 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 
 /// Structural and cross-table validation of the registry.
 pub fn Validate() -> Vec<Finding> {
+
 	let mut Findings:Vec<Finding> = Vec::new();
 
 	let mut Seen_Generators:BBTreeSet<&'static str> = BBTreeSet::new();
@@ -3965,25 +4769,41 @@ pub fn Validate() -> Vec<Finding> {
 	for Row in Generators() {
 		for (Field, Value) in [
 			("ID", Row.ID),
+
 			("Owner", Row.Owner),
+
 			("Producer", Row.Producer),
+
 			("Source", Row.Source),
+
 			("Version", Row.Version),
+
 			("Schema", Row.Schema),
+
 			("Regen", Row.Regen),
+
 			("Policy", Row.Policy),
+
 			("Status", Row.Status),
+
 			("Model", Row.Model),
+
 			("Renderer", Row.Renderer),
+
 			("Effect", Row.Effect),
+
 			("Gate", Row.Gate),
+
 			("CertificatePolicy", Row.Certificate_Policy),
 		] {
 			if Value.is_empty() {
 				Push(
 					&mut Findings,
+
 					"EmptyGeneratorField",
+
 					format!("generator `{}` field {Field} is empty", Row.ID),
+
 					Some(Row.ID),
 				);
 			}
@@ -3992,8 +4812,11 @@ pub fn Validate() -> Vec<Finding> {
 		if Row.Inputs.is_empty() {
 			Push(
 				&mut Findings,
+
 				"EmptyGeneratorInputs",
+
 				format!("generator `{}` declares no inputs", Row.ID),
+
 				Some(Row.ID),
 			);
 		}
@@ -4004,7 +4827,9 @@ pub fn Validate() -> Vec<Finding> {
 		let Expected =
 			::Generator::Provenance::Contract::Expected_Certificate_Policy(
 				&Outputs,
+
 				Row.Certificate,
+
 				Row.Gate,
 			);
 
@@ -4013,23 +4838,29 @@ pub fn Validate() -> Vec<Finding> {
 		) {
 			Push(
 				&mut Findings,
+
 				"UnknownCertificatePolicy",
+
 				format!(
 					"generator `{}` CertificatePolicy `{}` is not Canonical, \
 					 GateOnly or DirectiveOnly",
 					Row.ID, Row.Certificate_Policy
 				),
+
 				Some(Row.ID),
 			);
 		} else if !Expected.is_empty() && Row.Certificate_Policy != Expected {
 			Push(
 				&mut Findings,
+
 				"CertificatePolicyMismatch",
+
 				format!(
 					"generator `{}` CertificatePolicy `{}` does not match its \
 					 outputs, certificate and gate (expected `{Expected}`)",
 					Row.ID, Row.Certificate_Policy
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -4037,8 +4868,11 @@ pub fn Validate() -> Vec<Finding> {
 		if !Seen_Generators.insert(Row.ID) {
 			Push(
 				&mut Findings,
+
 				"DuplicateGeneratorID",
+
 				format!("generator `{}` is registered more than once", Row.ID),
+
 				Some(Row.ID),
 			);
 		}
@@ -4046,11 +4880,15 @@ pub fn Validate() -> Vec<Finding> {
 		if Row.ID.starts_with("Maintain.Codegen.") && Row.Verb.is_empty() {
 			Push(
 				&mut Findings,
+
 				"CodegenGeneratorWithoutVerb",
+
 				format!(
 					"codegen generator `{}` does not name its `Codegen_Verbs` spelling",
+
 					Row.ID
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -4060,11 +4898,15 @@ pub fn Validate() -> Vec<Finding> {
 				None => {
 					Push(
 						&mut Findings,
+
 						"UnknownGeneratorVerb",
+
 						format!(
 							"generator `{}` names codegen verb `{}` which is not registered",
+
 							Row.ID, Row.Verb
 						),
+
 						Some(Row.ID),
 					)
 				},
@@ -4073,13 +4915,19 @@ pub fn Validate() -> Vec<Finding> {
 					if Ledger_ID(Verb) != Row.ID {
 						Push(
 							&mut Findings,
+
 							"GeneratorVerbLedgerMismatch",
+
 							format!(
 								"generator `{}` verb `{}` owns ledger id `{}`",
+
 								Row.ID,
+
 								Row.Verb,
+
 								Ledger_ID(Verb)
 							),
+
 							Some(Row.ID),
 						);
 					}
@@ -4087,11 +4935,15 @@ pub fn Validate() -> Vec<Finding> {
 					if Verb.Operation_Order.is_none() {
 						Push(
 							&mut Findings,
+
 							"GeneratorVerbNotOperation",
+
 							format!(
 								"generator `{}` names non-operation verb `{}`",
+
 								Row.ID, Row.Verb
 							),
+
 							Some(Row.ID),
 						);
 					}
@@ -4107,14 +4959,19 @@ pub fn Validate() -> Vec<Finding> {
 	for Row in Derivations() {
 		if Row.Section == Section::Generators
 			&& !Generators().iter().any(|Each| Each.ID == Row.ID)
+
 		{
 			Push(
 				&mut Findings,
+
 				"MissingGeneratorRow",
+
 				format!(
 					"derivation `{}` names generator row `{}` which is not registered in Registry::Generators()",
+
 					Row.ID, Row.ID
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -4122,8 +4979,11 @@ pub fn Validate() -> Vec<Finding> {
 		if Row.ID.is_empty() {
 			Push(
 				&mut Findings,
+
 				"EmptyID",
+
 				String::from("a registered derivation has an empty id"),
+
 				None,
 			);
 		}
@@ -4131,8 +4991,11 @@ pub fn Validate() -> Vec<Finding> {
 		if Row.Version.is_empty() {
 			Push(
 				&mut Findings,
+
 				"EmptyVersion",
+
 				format!("derivation `{}` has an empty version", Row.ID),
+
 				Some(Row.ID),
 			);
 		}
@@ -4140,8 +5003,11 @@ pub fn Validate() -> Vec<Finding> {
 		if Row.Description.is_empty() {
 			Push(
 				&mut Findings,
+
 				"EmptyDescription",
+
 				format!("derivation `{}` has an empty description", Row.ID),
+
 				Some(Row.ID),
 			);
 		}
@@ -4149,8 +5015,11 @@ pub fn Validate() -> Vec<Finding> {
 		if Row.Verb.is_empty() {
 			Push(
 				&mut Findings,
+
 				"EmptyVerb",
+
 				format!("derivation `{}` has an empty CLI verb", Row.ID),
+
 				Some(Row.ID),
 			);
 		}
@@ -4158,23 +5027,31 @@ pub fn Validate() -> Vec<Finding> {
 		if !Seen_Derivations.insert(Row.ID) {
 			Push(
 				&mut Findings,
+
 				"DuplicateID",
+
 				format!("derivation `{}` is registered more than once", Row.ID),
+
 				Some(Row.ID),
 			);
 		}
 
 		if !Row.ID.chars().all(|Each| {
 			Each.is_ascii_alphanumeric()
+
 				|| matches!(Each, '.' | '_' | '-' | ':')
 		}) {
 			Push(
 				&mut Findings,
+
 				"InvalidID",
+
 				format!(
 					"derivation `{}` id must be ASCII letters, digits or . _ - :",
+
 					Row.ID
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -4183,23 +5060,35 @@ pub fn Validate() -> Vec<Finding> {
 
 		for (Field, Value) in [
 			("ID", Ledger.ID),
+
 			("Domain", Ledger.Domain),
+
 			("Producer", Ledger.Producer),
+
 			("Source", Ledger.Source),
+
 			("Version", Ledger.Version),
+
 			("Schema", Ledger.Schema),
+
 			("Regen", Ledger.Regen),
+
 			("Policy", Ledger.Policy),
+
 			("Gate", Ledger.Gate),
 		] {
 			if Value.is_empty() {
 				Push(
 					&mut Findings,
+
 					"EmptyLedgerField",
+
 					format!(
 						"derivation `{}` ledger field {Field} is empty",
+
 						Row.ID
 					),
+
 					Some(Row.ID),
 				);
 			}
@@ -4208,11 +5097,15 @@ pub fn Validate() -> Vec<Finding> {
 		if !Seen_Ledger.insert(Ledger.ID) {
 			Push(
 				&mut Findings,
+
 				"DuplicateLedgerID",
+
 				format!(
 					"derivation `{}` ledger id `{}` is projected more than once",
+
 					Row.ID, Ledger.ID
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -4220,11 +5113,15 @@ pub fn Validate() -> Vec<Finding> {
 		if Ledger.Inputs.is_empty() {
 			Push(
 				&mut Findings,
+
 				"EmptyLedgerInputs",
+
 				format!(
 					"derivation `{}` ledger row declares no inputs",
+
 					Row.ID
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -4232,11 +5129,15 @@ pub fn Validate() -> Vec<Finding> {
 		if !::Generator::Provenance::Contract::Policy_Allowed(Ledger.Policy) {
 			Push(
 				&mut Findings,
+
 				"UnknownLedgerPolicy",
+
 				format!(
 					"derivation `{}` ledger policy `{}` is not CheckedIn, BuildOnly, Mixed or DirectiveOnly",
+
 					Row.ID, Ledger.Policy
 				),
+
 				Some(Row.ID),
 			);
 		} else {
@@ -4249,11 +5150,15 @@ pub fn Validate() -> Vec<Finding> {
 			if Ledger.Policy != Expected {
 				Push(
 					&mut Findings,
+
 					"LedgerPolicyMismatch",
+
 					format!(
 						"derivation `{}` ledger policy `{}` does not match its outputs (expected `{Expected}`)",
+
 						Row.ID, Ledger.Policy
 					),
+
 					Some(Row.ID),
 				);
 			}
@@ -4261,7 +5166,9 @@ pub fn Validate() -> Vec<Finding> {
 			let Expected_Certificate =
 				::Generator::Provenance::Contract::Expected_Certificate_Policy(
 					&Outputs,
+
 					Ledger.Certificate,
+
 					Ledger.Gate,
 				);
 
@@ -4270,41 +5177,54 @@ pub fn Validate() -> Vec<Finding> {
 			) {
 				Push(
 					&mut Findings,
+
 					"UnknownCertificatePolicy",
+
 					format!(
 						"derivation `{}` CertificatePolicy `{}` is not \
 						 Canonical, GateOnly or DirectiveOnly",
 						Row.ID, Ledger.Certificate_Policy
 					),
+
 					Some(Row.ID),
 				);
 			} else if !Expected_Certificate.is_empty()
+
 				&& Ledger.Certificate_Policy != Expected_Certificate
 			{
 				Push(
 					&mut Findings,
+
 					"CertificatePolicyMismatch",
+
 					format!(
 						"derivation `{}` CertificatePolicy `{}` does not \
 						 match its outputs, certificate and gate (expected \
 						 `{Expected_Certificate}`)",
 						Row.ID, Ledger.Certificate_Policy
 					),
+
 					Some(Row.ID),
 				);
 			}
 		}
 
 		if !Ledger.Certificate.is_empty()
+
 			&& !Ledger.Outputs.iter().any(|Each| *Each == Ledger.Certificate)
+
 		{
 			Push(
 				&mut Findings,
+
 				"LedgerCertificateNotOutput",
+
 				format!(
 					"derivation `{}` certificate `{}` is not one of its declared outputs",
+
 					Row.ID, Ledger.Certificate
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -4323,52 +5243,76 @@ pub fn Validate() -> Vec<Finding> {
 		if Row.Order == 0 || !Seen_Artifact_Orders.insert(Row.Order) {
 			Push(
 				&mut Findings,
+
 				"InvalidArtifactOrder",
+
 				format!(
 					"artifact `{}` order {} is zero or repeated",
+
 					Ledger.ID, Row.Order
 				),
+
 				Some(Ledger.ID),
 			);
 		}
 
 		if !Ledger.ID.is_empty()
+
 			&& !Ledger.ID.chars().all(|Each| {
 				Each.is_ascii_alphanumeric()
+
 					|| matches!(Each, '.' | '_' | '-' | ':')
 			})
+
 		{
 			Push(
 				&mut Findings,
+
 				"InvalidArtifactID",
+
 				format!(
 					"artifact `{}` id must be ASCII letters, digits or . _ - :",
+
 					Ledger.ID
 				),
+
 				Some(Ledger.ID),
 			);
 		}
 
 		for (Field, Value) in [
 			("ID", Ledger.ID),
+
 			("Domain", Ledger.Domain),
+
 			("Producer", Ledger.Producer),
+
 			("Source", Ledger.Source),
+
 			("Version", Ledger.Version),
+
 			("Schema", Ledger.Schema),
+
 			("Regen", Ledger.Regen),
+
 			("Policy", Ledger.Policy),
+
 			("Gate", Ledger.Gate),
+
 			("CertificatePolicy", Ledger.Certificate_Policy),
 		] {
 			if Value.is_empty() {
 				Push(
 					&mut Findings,
+
 					"EmptyArtifactField",
+
 					format!(
 						"artifact `{}` field {Field} is empty",
+
 						Ledger.ID
 					),
+
 					Some(Ledger.ID),
 				);
 			}
@@ -4377,11 +5321,15 @@ pub fn Validate() -> Vec<Finding> {
 		if !Seen_Ledger.insert(Ledger.ID) {
 			Push(
 				&mut Findings,
+
 				"DuplicateLedgerID",
+
 				format!(
 					"artifact `{}` ledger id `{}` is projected more than once",
+
 					Ledger.ID, Ledger.ID
 				),
+
 				Some(Ledger.ID),
 			);
 		}
@@ -4389,11 +5337,15 @@ pub fn Validate() -> Vec<Finding> {
 		if Ledger.Inputs.is_empty() {
 			Push(
 				&mut Findings,
+
 				"EmptyArtifactInputs",
+
 				format!(
 					"artifact `{}` declares no inputs",
+
 					Ledger.ID
 				),
+
 				Some(Ledger.ID),
 			);
 		}
@@ -4401,11 +5353,15 @@ pub fn Validate() -> Vec<Finding> {
 		if !::Generator::Provenance::Contract::Policy_Allowed(Ledger.Policy) {
 			Push(
 				&mut Findings,
+
 				"UnknownArtifactPolicy",
+
 				format!(
 					"artifact `{}` policy `{}` is not CheckedIn, BuildOnly, Mixed or DirectiveOnly",
+
 					Ledger.ID, Ledger.Policy
 				),
+
 				Some(Ledger.ID),
 			);
 		} else {
@@ -4418,11 +5374,15 @@ pub fn Validate() -> Vec<Finding> {
 			if Ledger.Policy != Expected {
 				Push(
 					&mut Findings,
+
 					"ArtifactPolicyMismatch",
+
 					format!(
 						"artifact `{}` policy `{}` does not match its outputs (expected `{Expected}`)",
+
 						Ledger.ID, Ledger.Policy
 					),
+
 					Some(Ledger.ID),
 				);
 			}
@@ -4430,7 +5390,9 @@ pub fn Validate() -> Vec<Finding> {
 			let Expected_Certificate =
 				::Generator::Provenance::Contract::Expected_Certificate_Policy(
 					&Outputs,
+
 					Ledger.Certificate,
+
 					Ledger.Gate,
 				);
 
@@ -4439,38 +5401,53 @@ pub fn Validate() -> Vec<Finding> {
 			) {
 				Push(
 					&mut Findings,
+
 					"UnknownCertificatePolicy",
+
 					format!(
 						"artifact `{}` CertificatePolicy `{}` is not Canonical, GateOnly or DirectiveOnly",
+
 						Ledger.ID, Ledger.Certificate_Policy
 					),
+
 					Some(Ledger.ID),
 				);
 			} else if !Expected_Certificate.is_empty()
+
 				&& Ledger.Certificate_Policy != Expected_Certificate
 			{
 				Push(
 					&mut Findings,
+
 					"CertificatePolicyMismatch",
+
 					format!(
 						"artifact `{}` CertificatePolicy `{}` does not match its outputs, certificate and gate (expected `{Expected_Certificate}`)",
+
 						Ledger.ID, Ledger.Certificate_Policy
 					),
+
 					Some(Ledger.ID),
 				);
 			}
 		}
 
 		if !Ledger.Certificate.is_empty()
+
 			&& !Ledger.Outputs.iter().any(|Each| *Each == Ledger.Certificate)
+
 		{
 			Push(
 				&mut Findings,
+
 				"ArtifactCertificateNotOutput",
+
 				format!(
 					"artifact `{}` certificate `{}` is not one of its declared outputs",
+
 					Ledger.ID, Ledger.Certificate
 				),
+
 				Some(Ledger.ID),
 			);
 		}
@@ -4485,11 +5462,15 @@ pub fn Validate() -> Vec<Finding> {
 		if !Seen_Verbs.insert(Verb.Name) {
 			Push(
 				&mut Findings,
+
 				"DuplicateCodegenVerb",
+
 				format!(
 					"codegen verb `{}` is registered more than once",
+
 					Verb.Name
 				),
+
 				Some(Verb.Name),
 			);
 		}
@@ -4499,11 +5480,15 @@ pub fn Validate() -> Vec<Finding> {
 				if !Seen_Operation_Order.insert(Order) {
 					Push(
 						&mut Findings,
+
 						"DuplicateCodegenOperationOrder",
+
 						format!(
 							"codegen verb `{}` repeats operation order {Order}",
+
 							Verb.Name
 						),
+
 						Some(Verb.Name),
 					);
 				}
@@ -4511,11 +5496,15 @@ pub fn Validate() -> Vec<Finding> {
 				if !Verb.Non_Operation.is_empty() {
 					Push(
 						&mut Findings,
+
 						"CodegenOperationClassified",
+
 						format!(
 							"codegen verb `{}` is both an operation and classified non-operation",
+
 							Verb.Name
 						),
+
 						Some(Verb.Name),
 					);
 				}
@@ -4525,11 +5514,15 @@ pub fn Validate() -> Vec<Finding> {
 				if Verb.Non_Operation.is_empty() {
 					Push(
 						&mut Findings,
+
 						"CodegenVerbUnclassified",
+
 						format!(
 							"codegen verb `{}` is neither an operation nor classified non-operation",
+
 							Verb.Name
 						),
+
 						Some(Verb.Name),
 					);
 				}
@@ -4537,12 +5530,17 @@ pub fn Validate() -> Vec<Finding> {
 				if !Ledger_ID(Verb).is_empty() {
 					Push(
 						&mut Findings,
+
 						"CodegenNonOperationLedger",
+
 						format!(
 							"non-operation codegen verb `{}` claims ledger id `{}`",
+
 							Verb.Name,
+
 							Ledger_ID(Verb)
 						),
+
 						Some(Verb.Name),
 					);
 				}
@@ -4555,6 +5553,7 @@ pub fn Validate() -> Vec<Finding> {
 				.filter(|Each| {
 					Each.Verb == Verb.Name
 						&& Each.ID.strip_prefix("Maintain.Codegen.")
+
 							== Some(Verb.Name)
 				})
 				.count();
@@ -4562,11 +5561,15 @@ pub fn Validate() -> Vec<Finding> {
 			if Matches != 1 {
 				Push(
 					&mut Findings,
+
 					"CodegenLedgerLink",
+
 					format!(
 						"codegen verb `{}` has {Matches} matching generator rows, expected 1",
+
 						Verb.Name
 					),
+
 					Some(Verb.Name),
 				);
 			}
@@ -4585,11 +5588,15 @@ pub fn Validate() -> Vec<Finding> {
 		if Each.Name.is_empty() || !Seen_Gates.insert(Each.Name) {
 			Push(
 				&mut Findings,
+
 				"DuplicateGate",
+
 				format!(
 					"derivation gate `{}` is empty or registered more than once",
+
 					Each.Name
 				),
+
 				Some(Each.Name),
 			);
 		}
@@ -4601,11 +5608,15 @@ pub fn Validate() -> Vec<Finding> {
 		if Each.Name.is_empty() || !Seen_Validators.insert(Each.Name) {
 			Push(
 				&mut Findings,
+
 				"DuplicateValidator",
+
 				format!(
 					"validator `{}` is empty or registered more than once",
+
 					Each.Name
 				),
+
 				Some(Each.Name),
 			);
 		}
@@ -4625,14 +5636,19 @@ pub fn Validate() -> Vec<Finding> {
 			|| (Gate_Source.contains(&format!("\"{Gate}\""))
 				|| Gate_Checks_Source.contains(&format!("\"{Gate}\""))
 				|| Derivation_Gate_Source.contains(&format!("\"{Gate}\""))))
+
 		{
 			Push(
 				&mut Findings,
+
 				"UnresolvedGate",
+
 				format!(
 					"derivation `{}` gate `{Gate}` is neither a derivation gate, a validator nor a named Gate::Fn row",
+
 					Row.ID
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -4646,14 +5662,19 @@ pub fn Validate() -> Vec<Finding> {
 			|| (Gate_Source.contains(&format!("\"{Gate}\""))
 				|| Gate_Checks_Source.contains(&format!("\"{Gate}\""))
 				|| Derivation_Gate_Source.contains(&format!("\"{Gate}\""))))
+
 		{
 			Push(
 				&mut Findings,
+
 				"UnresolvedArtifactGate",
+
 				format!(
 					"artifact `{}` gate `{Gate}` is neither a derivation gate, a validator nor a named Gate::Fn row",
+
 					Row.Ledger.ID
 				),
+
 				Some(Row.Ledger.ID),
 			);
 		}
@@ -4672,10 +5693,13 @@ pub fn Validate() -> Vec<Finding> {
 			None => {
 				Push(
 					&mut Findings,
+
 					"OrphanBehavior",
+
 					format!(
 						"catalog behavior `{Behavior_ID}` has no Registry::Derivations row"
 					),
+
 					Some(Behavior_ID),
 				)
 			},
@@ -4684,10 +5708,13 @@ pub fn Validate() -> Vec<Finding> {
 				if Row.ID != Domain_ID {
 					Push(
 						&mut Findings,
+
 						"BehaviorIDDrift",
+
 						format!(
 							"catalog behavior `{Behavior_ID}` implements domain id `{Domain_ID}`"
 						),
+
 						Some(Row.ID),
 					);
 				}
@@ -4695,11 +5722,15 @@ pub fn Validate() -> Vec<Finding> {
 				if Row.Version != Domain_Version {
 					Push(
 						&mut Findings,
+
 						"BehaviorVersionDrift",
+
 						format!(
 							"derivation `{}` registry version `{}` != implemented VERSION `{Domain_Version}`",
+
 							Row.ID, Row.Version
 						),
+
 						Some(Row.ID),
 					);
 				}
@@ -4711,11 +5742,15 @@ pub fn Validate() -> Vec<Finding> {
 		if !Seen_Behaviors.contains(Row.ID) {
 			Push(
 				&mut Findings,
+
 				"MissingBehavior",
+
 				format!(
 					"derivation `{}` has no Catalog behavior (Run/Emit/Check) registered",
+
 					Row.ID
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -4727,11 +5762,15 @@ pub fn Validate() -> Vec<Finding> {
 		if Each.Name.is_empty() || !Seen_CLI.insert(Each.Name) {
 			Push(
 				&mut Findings,
+
 				"DuplicateCliVerb",
+
 				format!(
 					"CLI verb `{}` is empty or registered more than once",
+
 					Each.Name
 				),
+
 				Some(Each.Name),
 			);
 		}
@@ -4741,6 +5780,7 @@ pub fn Validate() -> Vec<Finding> {
 }
 
 fn Run_Product(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	let Mutated =
 		::CodegenProduct::Product::Merge::Fn::Fn(Root, DryRun).map(|Each| Each.Changed)?;
 
@@ -4751,127 +5791,158 @@ fn Run_Product(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 }
 
 fn Run_Identity(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenIdentity::Identity::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Endpoint(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenEndpoint::Endpoint::Fn(Root, DryRun)
 }
 
 fn Run_Sync(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenSync::Sync::Run::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Contract(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenEngine::Engine::Contract::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Reconcile(Root:&Path, _DryRun:bool) -> ErrorResultType<bool> {
+
 	crate::Codegen::Engine::Reconcile::Fn(Root)
 }
 
 fn Run_Tier(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenTier::Output::Tier::Fn::Fn(Root, DryRun)
 }
 
 fn Run_DirectoryFence(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenDirectoryFence::DirectoryFence::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Reverse(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenReverse::Reverse::Fn::Fn(Root, DryRun)
 }
 
 fn Run_MainThreadProtocol(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenMainThreadProtocol::MainThreadProtocol::Fn(Root, DryRun)
 }
 
 fn Run_Protocol(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenProtocol::Protocol::Fn::Fn(Root, DryRun)
 }
 
 
 fn Run_LanguageFeatureSurface(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenLanguageFeatureSurface::LanguageFeatureSurface::Fn::Fn(Root, DryRun)
 }
 
 fn Run_SkyBridgeAdapters(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenSkyBridgeAdapters::SkyBridgeAdapters::Fn(Root, DryRun)
 }
 
 fn Run_Services(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenServices::Services::Run::Fn(Root, DryRun)
 }
 
 fn Run_Transport(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenTransport::Output::Transport::Fn::Fn(Root, DryRun)
 }
 
 fn Run_DTO(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenDTO::Generator::DTO::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Profiles(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	crate::Template::Profiles::Project::Fn(Root, DryRun)
 		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)
 }
 
 fn Run_DiagnosticRegistry(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenDiagnosticRegistry::DiagnosticRegistry::Fn(Root, DryRun)
 }
 
 fn Run_EnvironmentRegistry(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenEnvironmentRegistry::EnvironmentRegistry::Fn(Root, DryRun)
 }
 
 fn Run_URISchemeRegistry(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenURISchemeRegistry::URISchemeRegistry::Fn(Root, DryRun)
 }
 
 fn Run_TerminalRegistry(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenTerminalRegistry::TerminalRegistry::Fn(Root, DryRun)
 }
 
 fn Run_ValueConverters(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenValueConverters::ValueConverters::Fn(Root, DryRun)
 }
 
 fn Run_ObjectOwnership(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenObjectOwnership::ObjectOwnership::Fn(Root, DryRun)
 }
 
 fn Run_PathLayout(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenPathLayout::PathLayout::Fn(Root, DryRun)
 }
 
 fn Run_EnvironmentDescriptor(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenEnvironmentDescriptor::EnvironmentDescriptor::Fn(Root, DryRun)
 }
 
 fn Run_Route(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenRoute::Route::Fn(Root, DryRun)
 }
 
 fn Run_WindBridge(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenWindBridge::WindBridge::Fn(Root, DryRun)
 }
 
 fn Run_Framework(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenFramework::Framework::Fn(Root, DryRun)
 }
 
 fn Run_Alembic(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	::CodegenFramework::AlembicRegister::Fn(Root, DryRun)
 }
 
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use Hosted::Derivation::{
 	Finding,
 	Severity,
 };
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::GeneratorRegistry::{
 	CLI_Verbs,
 	Declare_Digest,

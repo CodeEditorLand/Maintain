@@ -19,6 +19,7 @@
 /// The exit code and both streams of one finished command.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CommandOutputRow {
+
 	/// The process exit code, or `-1` when the process was signalled.
 	pub Code:i32,
 
@@ -31,6 +32,7 @@ pub struct CommandOutputRow {
 
 /// Validates one CommandOutputRow row: Stdout is required.
 pub fn Validate_CommandOutputRow(Body:&CommandOutputRow) -> Result<(), String> {
+
 	if Body.Stdout.trim().is_empty() {
 		return Err(String::from("RuntimeCommandOutputRow: Stdout is required"));
 	}
@@ -41,15 +43,21 @@ pub fn Validate_CommandOutputRow(Body:&CommandOutputRow) -> Result<(), String> {
 // Canonical RuntimeCommandOutputRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	CommandOutputRowKind,
+
 	"RuntimeCommandOutputRow",
+
 	CommandOutputRow,
+
 	Columns = ["Code", "Stdout", "Stderr"],
+
 	Validate = Validate_CommandOutputRow
 );
+
 /// Canonical Container row for one CommandOutputRow.
 pub type CommandOutputRowContainer = Carrier::Row<CommandOutputRowKind>;
 
 impl CommandOutputRow {
+
 	/// Wraps this CommandOutputRow row as one canonical Container row.
 	pub fn As_Container(&self) -> CommandOutputRowContainer {
 		CommandOutputRowContainer::From_Body(format!("RuntimeCommandOutputRow:{}", self.Stdout), self.clone())

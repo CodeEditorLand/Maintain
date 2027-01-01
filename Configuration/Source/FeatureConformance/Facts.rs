@@ -40,6 +40,7 @@ use super::{Contract, Fork, Model::Baseline as BaselineModel};
 /// One FeatureCore feature row projected into conformance facts.
 #[derive(Clone, Debug)]
 pub struct Feature {
+
 	pub ID:String,
 
 	pub Owner:String,
@@ -58,6 +59,7 @@ pub struct Feature {
 /// One FeatureCore capability row projected into conformance facts.
 #[derive(Clone, Debug)]
 pub struct Capability {
+
 	pub ID:String,
 
 	pub Name:String,
@@ -74,6 +76,7 @@ pub struct Capability {
 /// One feature's resolved state in one profile snapshot.
 #[derive(Clone, Debug)]
 pub struct SnapshotFeature {
+
 	pub ID:String,
 
 	pub Owner:String,
@@ -92,6 +95,7 @@ pub struct SnapshotFeature {
 /// One conformance hook recorded for an enabled feature in a snapshot.
 #[derive(Clone, Debug)]
 pub struct Hook {
+
 	pub Feature:String,
 
 	pub Family:String,
@@ -102,6 +106,7 @@ pub struct Hook {
 /// One resolved profile snapshot projected into conformance facts.
 #[derive(Clone, Debug)]
 pub struct Snapshot {
+
 	pub Profile:String,
 
 	pub Base:String,
@@ -130,6 +135,7 @@ pub struct Snapshot {
 /// The normalized conformance facts.
 #[derive(Clone, Debug)]
 pub struct FeatureConformanceFactsRow {
+
 	pub Features:Vec<Feature>,
 
 	pub Capabilities:Vec<Capability>,
@@ -144,6 +150,7 @@ pub struct FeatureConformanceFactsRow {
 /// The canonical conformance key for one feature: `ID` when globally unique,
 /// `Owner::ID` when two owners declare the same Cargo feature name.
 pub fn Feature_Key(Owner:&str, ID:&str, Duplicated:bool) -> String {
+
 	if Duplicated { format!("{Owner}::{ID}") } else { ID.to_string() }
 }
 
@@ -156,6 +163,7 @@ fn Strings(Values:&[String]) -> Vec<String> { Values.to_vec() }
 /// Returns a message naming the source when the canonical FeatureCore
 /// derivation or the baseline cannot be read.
 pub fn Fn(Root:&Path) -> Result<FeatureConformanceFactsRow, String> {
+
 	let Core = crate::FeatureCore::Derive::Fn(Root)
 		.map_err(|Cause| format!("FeatureCore derive: {Cause}"))?;
 
@@ -174,6 +182,7 @@ pub fn From_Core(
 
 	Root:&Path,
 ) -> Result<FeatureConformanceFactsRow, String> {
+
 	let Features:Vec<Feature> = Core
 		.Features
 		.iter()
@@ -219,6 +228,7 @@ pub fn From_Core(
 				Code:String::from("feature-core-context"),
 				Message:format!(
 					"FeatureCore invariant `{}` fails (owned by FeatureCoreCheck): {}",
+
 					Each.ID, Each.Detail
 				),
 				Subject:format!("FeatureCore:{}", Each.ID),
@@ -244,8 +254,11 @@ pub fn From_Core(
 		if Snapshot.Features.len() != Features.len() {
 			return Err(format!(
 				"FeatureCore snapshot `{}`: {} feature rows for {} registry rows",
+
 				Snapshot.Profile,
+
 				Snapshot.Features.len(),
+
 				Features.len()
 			));
 		}
@@ -259,10 +272,15 @@ pub fn From_Core(
 			if Row.ID != Expected.ID || Row.Owner != Expected.Owner {
 				return Err(format!(
 					"FeatureCore snapshot `{}`: row {Index} is `{}::{}` but registry row is `{}::{}`; snapshots must stay aligned with the core feature rows",
+
 					Snapshot.Profile,
+
 					Row.Owner,
+
 					Row.ID,
+
 					Expected.Owner,
+
 					Expected.ID
 				));
 			}
@@ -322,6 +340,7 @@ pub fn From_Core(
 ///
 /// Returns a message naming the baseline path when it cannot be parsed.
 pub fn Read_Baseline(Root:&Path) -> Result<Option<BaselineModel>, String> {
+
 	super::Baseline::Read(Root)
 }
 

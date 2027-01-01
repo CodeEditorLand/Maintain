@@ -39,6 +39,7 @@
 
 /// Render the generated Rust manifest module.
 pub fn Fn(Model:&Project::Model::ProjectModelRow) -> String {
+
 	let mut Table = super::Table::RustTable::New();
 
 	super::Entry::Fn(&Model.Entries, &mut Table);
@@ -139,10 +140,13 @@ pub fn Fn(Model:&Project::Model::ProjectModelRow) -> String {
 
 			use Common::Transport::Manifest::Lookup::Catalog as LookupCatalog;
 		},
+
 		super::super::Constants::Header::Const,
 	)
 }
 
 use proc_macro2::TokenStream;
+
 use quote::{format_ident, quote};
+
 use ::DeriveTransport::Transport::Project;

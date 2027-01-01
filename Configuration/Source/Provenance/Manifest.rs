@@ -36,6 +36,7 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use ::Generator::Provenance::Model::Manifest::ModelManifest as Manifest;
 
 fn Entry(
@@ -61,10 +62,12 @@ fn Entry(
 
 	Session:&::Generator::Provenance::Digest::Session<'_>,
 ) -> ::Generator::Provenance::Model::Entry::ModelEntryRow {
+
 	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
 
 	let mut Recorded_Inputs:Vec<
 		::Generator::Provenance::Model::Digest_Row::ModelDigest_RowRow,
+
 	> = Vec::new();
 
 	for Input in Inputs {
@@ -77,6 +80,7 @@ fn Entry(
 
 	let mut Recorded_Outputs:Vec<
 		::Generator::Provenance::Model::Digest_Row::ModelDigest_RowRow,
+
 	> = Vec::new();
 
 	let mut Seen_Outputs:BBTreeSet<&str> = BBTreeSet::new();
@@ -94,6 +98,7 @@ fn Entry(
 		// the manifest as its own output and the Derivation catalog `Check`
 		// owns its freshness.
 		if Output.as_str()
+
 			== ::Generator::Provenance::Contract::Manifest_Relative
 		{
 			continue;
@@ -154,6 +159,7 @@ fn Entry(
 
 /// Compute the manifest from the ledger and the current bytes on disk.
 pub fn Build(Root:&Path) -> Result<Manifest, String> {
+
 	Build_From(Root, &crate::Registry::Ledger::Fn())
 }
 
@@ -164,6 +170,7 @@ pub fn Build_From(
 
 	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<Manifest, String> {
+
 	let Snapshot = match Uses_Derived(Ledger) {
 		true => ::Generator::Provenance::Digest::Open_Derived_Snapshot(Root),
 
@@ -189,15 +196,25 @@ pub fn Build_From(
 		::Runtime::Pool::Ordered::Each::Fn(&Active, |Row| {
 			Ok::<_, String>(Entry(
 				Root,
+
 				&Row.ID,
+
 				&Row.Producer,
+
 				&Row.Version,
+
 				&Row.Schema,
+
 				&Row.Certificate,
+
 				&Row.Regen,
+
 				&Row.Policy,
+
 				&Row.Inputs,
+
 				&Row.Outputs,
+
 				&Session,
 			))
 		})?;
@@ -206,15 +223,25 @@ pub fn Build_From(
 		::Runtime::Pool::Ordered::Each::Fn(&Ledger.Artifacts, |Row| {
 			Ok::<_, String>(Entry(
 				Root,
+
 				&Row.ID,
+
 				&Row.Producer,
+
 				&Row.Version,
+
 				&Row.Schema,
+
 				&Row.Certificate,
+
 				&Row.Regen,
+
 				&Row.Policy,
+
 				&Row.Inputs,
+
 				&Row.Outputs,
+
 				&Session,
 			))
 		})?;
@@ -231,6 +258,7 @@ pub fn Build_From(
 }
 
 fn Uses_Derived(Ledger:&crate::Registry::Ledger::RegistryLedgerRow) -> bool {
+
 	Ledger
 		.Generators
 		.iter()
@@ -250,6 +278,7 @@ fn Uses_Derived(Ledger:&crate::Registry::Ledger::RegistryLedgerRow) -> bool {
 
 /// Render the manifest as deterministic pretty text for in-memory digests.
 pub fn JSON(Manifest:&Manifest) -> Result<String, String> {
+
 	let mut Text = serde_json::to_string_pretty(Manifest)
 		.map_err(|Why| format!("provenance manifest: {Why}"))?;
 
@@ -263,22 +292,27 @@ fn Column(
 
 	Value:Store::Derived::Value::DerivedValueEnum,
 ) -> Store::Derived::Column::DerivedColumn {
+
 	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
 fn Text_Column(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+
 	Column(Name, Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()))
 }
 
 fn Unsigned_Column(Name:&str, Value:usize) -> Store::Derived::Column::DerivedColumn {
+
 	Column(Name, Store::Derived::Value::DerivedValueEnum::Unsigned(Value as u64))
 }
 
 fn Encode_Digest_Row(
 	Row:&::Generator::Provenance::Model::Digest_Row::ModelDigest_RowRow,
 ) -> String {
+
 	format!(
 		"{}\t{}\t{}\t{}\t{}",
+
 		Row.Path, Row.Kind, Row.SHA256, Row.Bytes, Row.Policy
 	)
 }
@@ -286,6 +320,7 @@ fn Encode_Digest_Row(
 fn Decode_Digest_Row(
 	Text:&str,
 ) -> Option<::Generator::Provenance::Model::Digest_Row::ModelDigest_RowRow> {
+
 	let Parts:Vec<&str> = Text.split('\t').collect();
 
 	if Parts.len() != 5 {
@@ -308,6 +343,7 @@ fn Entry_Row(
 
 	Entry:&::Generator::Provenance::Model::Entry::ModelEntryRow,
 ) -> Store::Derived::Row::DerivedRowType {
+
 	Store::Derived::Row::DerivedRowType {
 		Kind:Store::Derived::Kind::DerivedKindEnum::ProvenanceLedger,
 
@@ -315,26 +351,42 @@ fn Entry_Row(
 
 		Values:vec![
 			Text_Column("Kind", Section),
+
 			Unsigned_Column("Order", Order),
+
 			Text_Column("ID", &Entry.ID),
+
 			Text_Column("Producer", &Entry.Producer),
+
 			Text_Column("Version", &Entry.Version),
+
 			Text_Column("Schema", &Entry.Schema),
+
 			Text_Column("Machine", &Entry.Machine),
+
 			Text_Column("Domain", &Entry.Domain),
+
 			Text_Column("Input", &Entry.Input),
+
 			Text_Column("Key", &Entry.Key),
+
 			Text_Column("Certificate", &Entry.Certificate),
+
 			Text_Column("Regen", &Entry.Regen),
+
 			Text_Column("Policy", &Entry.Policy),
+
 			Column(
 				"Inputs",
+
 				Store::Derived::Value::DerivedValueEnum::TextList(
 					Entry.Inputs.iter().map(Encode_Digest_Row).collect(),
 				),
 			),
+
 			Column(
 				"Outputs",
+
 				Store::Derived::Value::DerivedValueEnum::TextList(
 					Entry.Outputs.iter().map(Encode_Digest_Row).collect(),
 				),
@@ -349,6 +401,7 @@ fn Entry_Row(
 
 /// Build the typed `Derived::ProvenanceLedger` rows for one manifest.
 pub fn Rows(Manifest:&Manifest) -> Vec<Store::Derived::Row::DerivedRowType> {
+
 	let mut Out:Vec<Store::Derived::Row::DerivedRowType> =
 		vec![Store::Derived::Row::DerivedRowType {
 			Kind:Store::Derived::Kind::DerivedKindEnum::ProvenanceLedger,
@@ -357,10 +410,15 @@ pub fn Rows(Manifest:&Manifest) -> Vec<Store::Derived::Row::DerivedRowType> {
 
 			Values:vec![
 				Text_Column("Kind", "Manifest"),
+
 				Text_Column("Schema", &Manifest.Schema),
+
 				Text_Column("Digest", &Manifest.Digest),
+
 				Text_Column("Generator", &Manifest.Generator),
+
 				Text_Column("Machine", &Manifest.Machine),
+
 				Text_Column("Ledger", &Manifest.Ledger),
 			],
 
@@ -383,8 +441,10 @@ pub fn Rows(Manifest:&Manifest) -> Vec<Store::Derived::Row::DerivedRowType> {
 fn Entry_From_Row(
 	Row:&Store::Derived::Row::DerivedRowType,
 ) -> Option<::Generator::Provenance::Model::Entry::ModelEntryRow> {
+
 	let Decode = |Name:&str| -> Option<
 		Vec<::Generator::Provenance::Model::Digest_Row::ModelDigest_RowRow>,
+
 	> {
 		Row.Column_List(Name)
 			.iter()
@@ -411,15 +471,18 @@ fn Entry_From_Row(
 
 /// Rebuild a manifest from its typed rows.
 pub fn From_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> Option<Manifest> {
+
 	let mut Header:Option<Store::Derived::Row::DerivedRowType> = None;
 
 	let mut Generators:Vec<(
 		usize,
+
 		::Generator::Provenance::Model::Entry::ModelEntryRow,
 	)> = Vec::new();
 
 	let mut Artifacts:Vec<(
 		usize,
+
 		::Generator::Provenance::Model::Entry::ModelEntryRow,
 	)> = Vec::new();
 
@@ -468,6 +531,7 @@ pub fn Read_With(
 
 	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Result<Manifest, String> {
+
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -478,7 +542,9 @@ pub fn Read_With(
 				.map_err(|Why| {
 					format!(
 						"provenance manifest {}: {Why}; regenerate with: {}",
+
 						::Generator::Provenance::Contract::Manifest_Relative,
+
 						::Generator::Provenance::Contract::Regen_Command
 					)
 				})?
@@ -489,6 +555,7 @@ pub fn Read_With(
 				true => {
 					Store::Derived::Read::Fn(
 						&Store_Path,
+
 						Store::Derived::Kind::DerivedKindEnum::ProvenanceLedger,
 					)
 					.map_err(|Why| {
@@ -510,7 +577,9 @@ pub fn Read_With(
 	if Rows.is_empty() {
 		return Err(format!(
 			"provenance manifest {} is missing; regenerate with: {}",
+
 			::Generator::Provenance::Contract::Manifest_Relative,
+
 			::Generator::Provenance::Contract::Regen_Command
 		));
 	}
@@ -518,7 +587,9 @@ pub fn Read_With(
 	From_Rows(&Rows).ok_or_else(|| {
 		format!(
 			"provenance manifest {}: malformed derived rows; regenerate with: {}",
+
 			::Generator::Provenance::Contract::Manifest_Relative,
+
 			::Generator::Provenance::Contract::Regen_Command
 		)
 	})
@@ -527,6 +598,7 @@ pub fn Read_With(
 /// Publish the typed manifest rows to `Target/Knowledge.redb`; answer whether
 /// they changed.
 pub fn Write(Root:&Path, Manifest:&Manifest) -> Result<bool, String> {
+
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -540,6 +612,7 @@ pub fn Write(Root:&Path, Manifest:&Manifest) -> Result<bool, String> {
 		true => {
 			Store::Derived::Read::Fn(
 				&Store_Path,
+
 				Store::Derived::Kind::DerivedKindEnum::ProvenanceLedger,
 			)
 			.ok()
@@ -554,6 +627,7 @@ pub fn Write(Root:&Path, Manifest:&Manifest) -> Result<bool, String> {
 		std::fs::create_dir_all(Parent).map_err(|Why| {
 			format!(
 				"create derived store directory {}: {Why}",
+
 				Parent.display()
 			)
 		})?;
@@ -566,6 +640,7 @@ pub fn Write(Root:&Path, Manifest:&Manifest) -> Result<bool, String> {
 
 /// Build the fresh manifest and publish its typed rows.
 pub fn Publish(Root:&Path) -> Result<usize, String> {
+
 	let Manifest = Build(Root)?;
 
 	let Store_Path =
@@ -575,6 +650,7 @@ pub fn Publish(Root:&Path) -> Result<usize, String> {
 		std::fs::create_dir_all(Parent).map_err(|Why| {
 			format!(
 				"create derived store directory {}: {Why}",
+
 				Parent.display()
 			)
 		})?;

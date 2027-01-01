@@ -47,6 +47,7 @@ pub mod Cache;
 /// Returns the first tsrs refusal, naming the generated output, or an error
 /// when the ledger names no TypeScript output at all.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
+
 	Check(LandRoot, &crate::Registry::Ledger::Fn())
 }
 
@@ -57,6 +58,7 @@ pub fn Check(
 
 	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<(), String> {
+
 	Check_Forced(LandRoot, Ledger, false)
 }
 
@@ -69,6 +71,7 @@ pub fn Check_Forced(
 
 	Force:bool,
 ) -> Result<(), String> {
+
 	let Force = Force || Cache::Force_Recheck();
 
 	let mut Checked = 0usize;
@@ -90,8 +93,11 @@ pub fn Check_Forced(
 			}
 
 			if Path.starts_with("Target/")
+
 				|| Path.contains("/Target/")
+
 				|| Path.contains('*')
+
 			{
 				continue;
 			}
@@ -134,6 +140,7 @@ fn Check_File(
 
 	Checked:&mut usize,
 ) -> Result<(), String> {
+
 	let Ok(Digest) = Hosted::Digest::File::Fn(File) else {
 		return Ok(());
 	};

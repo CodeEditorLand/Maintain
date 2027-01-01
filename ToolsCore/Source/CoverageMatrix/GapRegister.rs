@@ -41,6 +41,7 @@
 /// One derived parity gap row body (the Container body of `ParityGapKind`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct GapRow {
+
 	pub Kind:String,
 
 	pub ID:String,
@@ -51,11 +52,14 @@ pub struct GapRow {
 }
 
 impl GapRow {
+
 	/// The three Markdown cells of this row.
 	pub(super) fn Cells(&self) -> Vec<String> {
 		vec![
 			self.Status.clone(),
+
 			format!("`{}`", self.ID),
+
 			self.Detail.clone(),
 		]
 	}
@@ -63,13 +67,19 @@ impl GapRow {
 
 /// Validates one parity-gap row: every slot is required.
 pub(super) fn Validate_Gap_Row(Row:&GapRow) -> Result<(), String> {
+
 	if Row.Kind.trim().is_empty()
+
 		|| Row.ID.trim().is_empty()
+
 		|| Row.Status.trim().is_empty()
+
 		|| Row.Detail.trim().is_empty()
+
 	{
 		return Err(format!(
 			"parity-gap `{}`: Kind, ID, Status and Detail are required",
+
 			Row.ID
 		));
 	}
@@ -79,9 +89,13 @@ pub(super) fn Validate_Gap_Row(Row:&GapRow) -> Result<(), String> {
 
 Common::Define_Notice_Kind!(
 	ParityGapKind,
+
 	"ParityGap",
+
 	GapRow,
+
 	Columns = ["Kind", "ID", "Status", "Detail"],
+
 	Validate = Validate_Gap_Row
 );
 
@@ -90,8 +104,10 @@ pub(super) type Row = Common::Notice::Row<ParityGapKind>;
 
 /// Builds one canonical parity-gap Container row with a stable identity.
 pub(super) fn Row_Of(Kind:&str, ID:String, Status:&str, Detail:String) -> Row {
+
 	Row::From_Body(
 		format!("ParityGap:{ID}"),
+
 		GapRow { Kind:Kind.to_string(), ID, Status:Status.to_string(), Detail },
 	)
 }
@@ -103,6 +119,7 @@ pub(super) fn Row_Of(Kind:&str, ID:String, Status:&str, Detail:String) -> Row {
 /// Returns a message when the store exists but its facts or derived rows
 /// cannot be read.
 pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
+
 	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if !Store_Path.is_file() {
@@ -160,6 +177,7 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 			Some("Generated") => {
 				if let (Some(Surface), Some(Provider)) =
 					(Cell(Row, "Surface"), Cell(Row, "Provider"))
+
 				{
 					Effective.insert(Surface, Provider);
 				}
@@ -168,6 +186,7 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 			Some("Override") => {
 				if let (Some(Surface), Some(Provider)) =
 					(Cell(Row, "Surface"), Cell(Row, "Provider"))
+
 				{
 					Overrides.insert(Surface, Provider);
 				}
@@ -214,8 +233,11 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 
 		Rows.push(Row_Of(
 			"Protocol",
+
 			format!("RPC/{Surface}"),
+
 			"Missing",
+
 			format!(
 				"protocol gap `{Reason}` for shape `{Shape}` on surface `{Surface}`; evidence: `Derived.Protocol`"
 			),
@@ -248,8 +270,11 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 
 		Rows.push(Row_Of(
 			"VSCodeAPI",
+
 			format!("vscode.{Key}"),
+
 			"Missing",
+
 			format!(
 				"upstream VSCodeAPI fact `{Key}` maps to surface `{Surface}`, whose effective provider is `{Provider}`; evidence: `Upstream.VSCodeAPI` + `Derived.Surface`"
 			),
@@ -279,8 +304,11 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 
 		Rows.push(Row_Of(
 			"Conformance",
+
 			format!("Conformance/{Endpoint}/{Family}"),
+
 			"Stub",
+
 			format!(
 				"reactor conformance certificate `{Family}` for `{Endpoint}` records {Gaps} gap check(s), {Failed} failed and {Unsupported} unsupported of {Checks} checks; evidence: `Derived.ReactorConformanceCertificate`"
 			),
@@ -342,8 +370,11 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 
 		Rows.push(Row_Of(
 			"Feature",
+
 			format!("Feature/{FeatureID}@{Group}"),
+
 			Status,
+
 			format!(
 				"feature `{FeatureID}` ({Feature_Kind}) group `{Group}`: class `{Class}` owner `{Owner}` reason `{Reason}`; evidence: `Derived.FeatureCoverage`"
 			),
@@ -365,11 +396,13 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 
 /// Render the derived rows as Markdown table cells.
 pub(super) fn Render(Rows:&[Row]) -> Vec<Vec<String>> {
+
 	Rows.iter().map(|Each| Each.Body.Cells()).collect()
 }
 
 /// Compare the table rows read from the matrix with the derived rows.
 pub(super) fn Compare(Actual:&[Vec<String>], Expected:&[Vec<String>]) -> Vec<String> {
+
 	let Actual_Keys:Vec<String> = Actual
 		.iter()
 		.map(|Row| {
@@ -398,7 +431,9 @@ pub(super) fn Compare(Actual:&[Vec<String>], Expected:&[Vec<String>]) -> Vec<Str
 
 	Drifts.push(format!(
 		"gap register: {} derived row(s), table lists {}; run --Fix",
+
 		Expected_Keys.len(),
+
 		Actual_Keys.len()
 	));
 
@@ -419,6 +454,7 @@ pub(super) fn Compare(Actual:&[Vec<String>], Expected:&[Vec<String>]) -> Vec<Str
 
 /// Canonical digest of the fact and derived inputs the gap register reads.
 pub(super) fn Input_Digest(Root:&Path) -> Option<String> {
+
 	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if !Store_Path.is_file() {
@@ -427,6 +463,7 @@ pub(super) fn Input_Digest(Root:&Path) -> Option<String> {
 
 	let Fact_Digest = {
 		let Facts = Store::Foundation::Family::Snapshot::Fn(&Store_Path).ok()?;
+
 		Facts
 			.Digest(&Store::Upstream::VSCodeAPI::Descriptor().Name())
 			.ok()?
@@ -438,9 +475,13 @@ pub(super) fn Input_Digest(Root:&Path) -> Option<String> {
 
 	for Kind in [
 		Store::Derived::Kind::DerivedKindEnum::Surface,
+
 		Store::Derived::Kind::DerivedKindEnum::Protocol,
+
 		Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
+
 		Store::Derived::Kind::DerivedKindEnum::FeatureArea,
+
 		Store::Derived::Kind::DerivedKindEnum::FeatureCoverage,
 	] {
 		let Kind_Rows = Derived.Read(Kind).ok()?;
@@ -456,12 +497,15 @@ pub(super) fn Input_Digest(Root:&Path) -> Option<String> {
 
 	Some(Hosted::Stage::Digest_Parts(&[
 		"land.coverage-matrix-gap-register/2",
+
 		Fact_Digest.as_str(),
+
 		Derived_Digest.as_str(),
 	]))
 }
 
 fn Gap_Rank(Class:&str) -> u8 {
+
 	match Class {
 		"Gap" => 2,
 
@@ -472,13 +516,16 @@ fn Gap_Rank(Class:&str) -> u8 {
 }
 
 fn Is_Gap_Provider(Provider:&str) -> bool {
+
 	matches!(
 		Provider,
+
 		"Passthrough" | "Unknown" | "Missing" | "None" | "Absent"
 	)
 }
 
 fn Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Option<String> {
+
 	Row.Values.iter().find_map(|Column| {
 		if Column.Name != Name {
 			return None;
@@ -499,6 +546,7 @@ fn Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Option<String> {
 }
 
 fn Unsigned(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Option<usize> {
+
 	Row.Values.iter().find_map(|Column| {
 		if Column.Name != Name {
 			return None;

@@ -46,6 +46,7 @@ pub const DIALOG_MARKER:&str = "LAND_CONFORMANCE_DIALOG";
 
 /// The generated `package.json` text of the conformance extension.
 pub fn Manifest_Text() -> String {
+
 	let Manifest = serde_json::json!({
 		"activationEvents": [
 			"onStartupFinished",
@@ -112,12 +113,14 @@ module.exports = { activate, deactivate };
 
 /// One run-scoped snapshot of the real extension directory.
 pub struct Snapshot_Guard {
+
 	Path:PathBuf,
 
 	Disposed:bool,
 }
 
 impl Snapshot_Guard {
+
 	/// The snapshot directory.
 	pub fn Path(&self) -> &Path { &self.Path }
 
@@ -134,17 +137,20 @@ impl Snapshot_Guard {
 }
 
 impl Drop for Snapshot_Guard {
+
 	fn drop(&mut self) { self.Dispose(); }
 }
 
 /// One staged conformance test extension.
 pub struct Staged {
+
 	Path:PathBuf,
 
 	Disposed:bool,
 }
 
 impl Staged {
+
 	/// The staged extension directory.
 	pub fn Path(&self) -> &Path { &self.Path }
 
@@ -161,6 +167,7 @@ impl Staged {
 }
 
 impl Drop for Staged {
+
 	fn drop(&mut self) { self.Dispose(); }
 }
 
@@ -170,9 +177,11 @@ pub fn Snapshot(
 
 	Destination:&Path,
 ) -> Result<Snapshot_Guard, String> {
+
 	if !Source.is_dir() {
 		return Err(format!(
 			"extension source {} is not a directory",
+
 			Source.display()
 		));
 	}
@@ -188,11 +197,15 @@ pub fn Snapshot(
 
 	if Source_Resolved == Destination_Resolved
 		|| Destination_Resolved.starts_with(&Source_Resolved)
+
 		|| Source_Resolved.starts_with(&Destination_Resolved)
+
 	{
 		return Err(format!(
 			"extension snapshot {} must be outside the extension source {}",
+
 			Destination.display(),
+
 			Source.display()
 		));
 	}
@@ -201,6 +214,7 @@ pub fn Snapshot(
 		std::fs::remove_dir_all(Destination).map_err(|Error| {
 			format!(
 				"reset extension snapshot {}: {Error}",
+
 				Destination.display()
 			)
 		})?;
@@ -215,6 +229,7 @@ pub fn Snapshot(
 
 /// Writes the run-scoped conformance test extension into `Destination`.
 pub fn Stage(Destination:&Path) -> Result<Staged, String> {
+
 	let Directory = Destination.join(EXTENSION_DIRECTORY);
 
 	if Directory.exists() {
@@ -229,6 +244,7 @@ pub fn Stage(Destination:&Path) -> Result<Staged, String> {
 
 	Hosted::File::Write::Fn(
 		&Directory.join("out").join("extension.js"),
+
 		MODULE_TEXT,
 	)?;
 
@@ -237,6 +253,7 @@ pub fn Stage(Destination:&Path) -> Result<Staged, String> {
 
 /// Copies one directory tree without modifying the source.
 fn Copy_Directory(Source:&Path, Destination:&Path) -> Result<(), String> {
+
 	let Entries = std::fs::read_dir(Source).map_err(|Error| {
 		format!("read extension source {}: {Error}", Source.display())
 	})?;
@@ -255,6 +272,7 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> Result<(), String> {
 				format!("stat extension entry {}: {Error}", From.display())
 			})?
 			.is_dir()
+
 		{
 			Hosted::File::Ensure::Fn(&To)?;
 

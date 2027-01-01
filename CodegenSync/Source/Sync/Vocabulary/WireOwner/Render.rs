@@ -13,6 +13,7 @@
 
 /// Render the per-wire owner and stock-channel tables.
 pub fn Fn(Owners:&super::Rows) -> String {
+
 	let mut Wire_Pool = Hosted::Code::Pool::Pool::Empty();
 
 	let mut Wires:Vec<u16> = Vec::new();
@@ -153,7 +154,9 @@ pub fn Fn(Owners:&super::Rows) -> String {
 			while Index < #Wire_Count {
 				Rows[Index] = WireOwner {
 					Wire: Wire_Owner_Text(WIRE_OWNER_STRINGS, WIRE_OWNER_WIRE, Index),
+
 					Class: Wire_Owner_Text(WIRE_OWNER_STRINGS, WIRE_OWNER_CLASS, Index),
+
 					Detail: Wire_Owner_Text(WIRE_OWNER_STRINGS, WIRE_OWNER_DETAIL, Index),
 				};
 
@@ -200,8 +203,11 @@ pub fn Fn(Owners:&super::Rows) -> String {
 			while Index < #Stock_Count {
 				Rows[Index] = StockChannel {
 					Channel: Stock_Channel_Text(STOCK_CHANNEL_STRINGS, STOCK_CHANNEL_CHANNEL, Index),
+
 					Disposition: Stock_Channel_Text(STOCK_CHANNEL_STRINGS, STOCK_CHANNEL_DISPOSITION, Index),
+
 					Target: Stock_Channel_Text(STOCK_CHANNEL_STRINGS, STOCK_CHANNEL_TARGET, Index),
+
 					Reason: Stock_Channel_Text(STOCK_CHANNEL_STRINGS, STOCK_CHANNEL_REASON, Index),
 				};
 
@@ -248,8 +254,11 @@ pub fn Fn(Owners:&super::Rows) -> String {
 			while Index < #Native_Count {
 				Rows[Index] = NativeHostMethod {
 					Wire: Native_Host_Text(NATIVE_HOST_STRINGS, NATIVE_HOST_WIRE, Index),
+
 					Method: Native_Host_Text(NATIVE_HOST_STRINGS, NATIVE_HOST_METHOD, Index),
+
 					Class: Native_Host_Text(NATIVE_HOST_STRINGS, NATIVE_HOST_CLASS, Index),
+
 					Detail: Native_Host_Text(NATIVE_HOST_STRINGS, NATIVE_HOST_DETAIL, Index),
 				};
 

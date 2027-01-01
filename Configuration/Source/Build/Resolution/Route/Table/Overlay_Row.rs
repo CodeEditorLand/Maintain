@@ -3,6 +3,7 @@
 /// One overlay mapped onto a Route/Variant row (or tier-only).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TableOverlay_Row {
+
 	pub Overlay:String,
 
 	pub Preset:Option<String>,
@@ -17,4 +18,5 @@ use crate::Build::Resolution::Route::{
 		Route_Row::TableRoute_Row as Route_Row,
 	},
 };
+
 use self::TableOverlay_Row as Overlay_Row;

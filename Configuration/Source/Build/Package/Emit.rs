@@ -42,6 +42,7 @@
 /// The result of emitting and writing one package manifest.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Outcome {
+
 	/// The written manifest.
 	pub Manifest:Package_Manifest,
 
@@ -67,6 +68,7 @@ pub fn Build_Info_For(
 
 	Created_At:&str,
 ) -> Option<Identity::BuildInfo::Model::Struct> {
+
 	let Document = ::CodegenProduct::Product::Read::Fn(Land_Root).ok()?;
 
 	let Text = |Key:&str| -> Option<String> {
@@ -113,6 +115,7 @@ pub fn Build_Manifest(
 
 	Created_At:&str,
 ) -> Result<Package_Manifest, String> {
+
 	Build_Manifest_With(Source, Plan, Created_At, None)
 }
 
@@ -127,9 +130,11 @@ pub(super) fn Build_Manifest_With(
 
 	Known:Option<&BBTreeMap<String, String>>,
 ) -> Result<Package_Manifest, String> {
+
 	if Source.Build_Kind != "product" && Source.Build_Kind != "test" {
 		return Err(format!(
 			"package buildKind '{}' must be 'product' or 'test'",
+
 			Source.Build_Kind
 		));
 	}
@@ -157,6 +162,7 @@ pub(super) fn Build_Manifest_With(
 	if Source.Profile != Plan.Profile {
 		return Err(format!(
 			"package profile '{}' disagrees with canonical plan profile '{}'",
+
 			Source.Profile, Plan.Profile
 		));
 	}
@@ -166,6 +172,7 @@ pub(super) fn Build_Manifest_With(
 	if Segments.len() != 3 {
 		return Err(format!(
 			"canonical plan staging '{}' is not <Preset>/<Icon>/<Profile>",
+
 			Plan.Staging
 		));
 	}
@@ -207,6 +214,7 @@ pub(super) fn Build_Manifest_With(
 	if !Package_Root.is_dir() {
 		return Err(format!(
 			"package root is not a directory: {}",
+
 			Package_Root.display()
 		));
 	}
@@ -214,6 +222,7 @@ pub(super) fn Build_Manifest_With(
 	if !App_Root.is_dir() {
 		return Err(format!(
 			"app root is not a directory: {}",
+
 			App_Root.display()
 		));
 	}
@@ -229,7 +238,9 @@ pub(super) fn Build_Manifest_With(
 	if App_Full == Package_Full || !App_Full.starts_with(&Package_Full) {
 		return Err(format!(
 			"app root {} is not below package root {}",
+
 			App_Root.display(),
+
 			Package_Root.display()
 		));
 	}
@@ -275,6 +286,7 @@ pub(super) fn Build_Manifest_With(
 
 					SHA256:SHA256.clone(),
 				}),
+
 				Some(SHA256),
 			)
 		},
@@ -330,8 +342,11 @@ pub(super) fn Build_Manifest_With(
 
 		Build_Info:Build_Info_For(
 			Path::new(&Source.Land_Root),
+
 			Source,
+
 			Plan,
+
 			Created_At,
 		),
 
@@ -391,6 +406,7 @@ pub(super) fn Build_Manifest_With(
 
 /// Write the manifest and checksum files of one built package atomically.
 pub fn Write_Manifest(Manifest:&Package_Manifest) -> Result<Outcome, String> {
+
 	Write_Manifest_With(Manifest, None)
 }
 
@@ -401,6 +417,7 @@ pub(super) fn Write_Manifest_With(
 
 	Known:Option<&BBTreeMap<String, String>>,
 ) -> Result<Outcome, String> {
+
 	let Package_Root = PathBuf::from(&Manifest.Package_Root);
 
 	let Text = Render_Manifest(Manifest)?;
@@ -410,6 +427,7 @@ pub(super) fn Write_Manifest_With(
 
 	Hosted::File::WriteChangedBytes::Fn(
 		&Package_Root.join(Manifest_File),
+
 		Text.as_bytes(),
 	)?;
 
@@ -419,7 +437,9 @@ pub(super) fn Write_Manifest_With(
 		Some(Known) => {
 			crate::Build::Package::Checksum::Collect_Rows_Known(
 				&Package_Root,
+
 				Known,
+
 				&Manifest_SHA256,
 			)?
 		},
@@ -431,6 +451,7 @@ pub(super) fn Write_Manifest_With(
 
 	Hosted::File::WriteChangedBytes::Fn(
 		&Package_Root.join(Sums_File),
+
 		Lines.as_bytes(),
 	)?;
 
@@ -449,6 +470,7 @@ pub(super) fn Write_Manifest_With(
 
 /// Render one manifest as canonical pretty JSON with a trailing newline.
 pub fn Render_Manifest(Manifest:&Package_Manifest) -> Result<String, String> {
+
 	let mut Text = serde_json::to_string_pretty(Manifest)
 		.map_err(|Why| format!("render package manifest: {Why}"))?;
 
@@ -466,6 +488,7 @@ fn Known_Digest(
 
 	Relative:&str,
 ) -> Result<String, String> {
+
 	if let Some(Known) = Known {
 		if let Some(SHA) = Known.get(Relative) {
 			return Ok(SHA.to_ascii_uppercase());

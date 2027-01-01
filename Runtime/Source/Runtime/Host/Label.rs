@@ -11,6 +11,7 @@
 
 /// The portable host directory label for the current host.
 pub fn Fn() -> String {
+
 	(match (::Hosted::Platform::OS::Const, ::Hosted::Platform::Arch::Const) {
 		("windows", "x86_64") => "win-x64",
 

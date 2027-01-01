@@ -45,6 +45,7 @@ pub fn Fn(
 
 	DryRun: bool,
 ) -> ErrorResultType<()> {
+
 	if DestinationOrg.is_empty() {
 		return Err(RuntimeErrorEnum::Refused(
 			"transfer: --DestinationOrg is required".to_string(),
@@ -80,6 +81,7 @@ pub fn Fn(
 			true => {
 				Report::Detail(
 					Word::Skip,
+
 					&[Repository, &format!("already in {}", DestinationOrg)],
 				);
 
@@ -99,14 +101,21 @@ pub fn Fn(
 
 		let Done = Command::Run::Fn(
 			"gh",
+
 			&[
 				"api",
+
 				"--method",
+
 				"POST",
+
 				&format!("repos/{}/transfer", Source),
+
 				"-f",
+
 				&format!("new_owner={}", DestinationOrg),
 			],
+
 			LandRoot,
 		)?;
 
@@ -120,9 +129,12 @@ pub fn Fn(
 			Code => {
 				Report::Detail(
 					Word::Fail,
+
 					&[
 						Repository,
+
 						&format!("exited {}", Code),
+
 						Done.Stderr.trim(),
 					],
 				);
@@ -132,12 +144,18 @@ pub fn Fn(
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			"moved",
+
 			&Moved.to_string(),
+
 			"skipped",
+
 			&Skipped.to_string(),
+
 			"missing",
+
 			&Missing.to_string(),
 		],
 	);
@@ -148,5 +166,7 @@ pub fn Fn(
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
+
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
+
 use ::Runtime::{Command, Report};

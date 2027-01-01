@@ -12,6 +12,7 @@
 /// The mechanism a service is resolved by, as the fact declares it.
 #[derive(Debug, Clone, Deserialize)]
 pub struct ResolveResolution {
+
 	/// How the container resolves the service.
 	pub Mechanism: String,
 
@@ -31,6 +32,7 @@ pub struct ResolveResolution {
 
 /// Validates one resolution mechanism row: Mechanism is required.
 pub fn Validate_Resolution(Body: &ResolveResolution) -> Result<(), String> {
+
 	if Body.Mechanism.trim().is_empty() {
 		return Err(String::from("resolve resolution: Mechanism is required"));
 	}
@@ -41,19 +43,26 @@ pub fn Validate_Resolution(Body: &ResolveResolution) -> Result<(), String> {
 // Canonical resolve-resolution Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ResolutionKind,
+
 	"ResolveResolution",
+
 	ResolveResolution,
+
 	Columns = ["Mechanism", "Module", "Key", "Evidence"],
+
 	Validate = Validate_Resolution
 );
+
 /// Canonical Container row for one resolution mechanism.
 pub type ResolutionContainer = Carrier::Row<ResolutionKind>;
 
 impl ResolveResolution {
+
 	/// Wraps this resolution row as one canonical Container row.
 	pub fn As_Container(&self) -> ResolutionContainer {
 		ResolutionContainer::From_Body(
 			format!("ResolveResolution:{}", self.Mechanism),
+
 			self.clone(),
 		)
 	}

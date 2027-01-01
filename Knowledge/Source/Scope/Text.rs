@@ -9,6 +9,7 @@
 //! - Maps only the three closed scope variants.
 
 impl KnowledgeScopeEnum {
+
 	/// The word the database names for this scope.
 	pub fn Text(&self) -> &'static str {
 		match self {

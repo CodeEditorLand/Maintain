@@ -16,6 +16,7 @@
 /// One intentional null acknowledgement call site.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectRecordRow {
+
 	/// The reason literal text passed to `Reason::New`.
 	pub Reason:String,
 
@@ -26,6 +27,7 @@ pub struct ProjectRecordRow {
 
 /// Validates one ProjectRecordRow row: Reason is required.
 pub fn Validate_ProjectRecordRow(Body:&ProjectRecordRow) -> Result<(), String> {
+
 	if Body.Reason.trim().is_empty() {
 		return Err(String::from("DeriveDiscardProjectRecordRow: Reason is required"));
 	}
@@ -36,15 +38,21 @@ pub fn Validate_ProjectRecordRow(Body:&ProjectRecordRow) -> Result<(), String> {
 // Canonical DeriveDiscardProjectRecordRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectRecordRowKind,
+
 	"DeriveDiscardProjectRecordRow",
+
 	ProjectRecordRow,
+
 	Columns = ["Reason", "File"],
+
 	Validate = Validate_ProjectRecordRow
 );
+
 /// Canonical Container row for one ProjectRecordRow.
 pub type ProjectRecordRowContainer = Carrier::Row<ProjectRecordRowKind>;
 
 impl ProjectRecordRow {
+
 	/// Wraps this ProjectRecordRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectRecordRowContainer {
 		ProjectRecordRowContainer::From_Body(format!("DeriveDiscardProjectRecordRow:{}", self.Reason), self.clone())

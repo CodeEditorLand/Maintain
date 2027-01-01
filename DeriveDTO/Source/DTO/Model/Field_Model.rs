@@ -12,6 +12,7 @@
 /// One serialized struct field.
 #[derive(Debug, Clone)]
 pub struct ModelField_Model {
+
 	/// The Rust field name.
 	pub Rust_Name:String,
 
@@ -38,6 +39,7 @@ pub struct ModelField_Model {
 
 /// Validates one ModelField_Model row: Rust_Name is required.
 pub fn Validate_ModelField_Model(Body:&ModelField_Model) -> Result<(), String> {
+
 	if Body.Rust_Name.trim().is_empty() {
 		return Err(String::from("DeriveDTOModelField_Model: Rust_Name is required"));
 	}
@@ -48,15 +50,21 @@ pub fn Validate_ModelField_Model(Body:&ModelField_Model) -> Result<(), String> {
 // Canonical DeriveDTOModelField_Model Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelField_ModelKind,
+
 	"DeriveDTOModelField_Model",
+
 	ModelField_Model,
+
 	Columns = ["Rust_Name", "Wire_Name", "Aliases", "Optional", "Nullable", "Flatten", "Type"],
+
 	Validate = Validate_ModelField_Model
 );
+
 /// Canonical Container row for one ModelField_Model.
 pub type ModelField_ModelContainer = Carrier::Row<ModelField_ModelKind>;
 
 impl ModelField_Model {
+
 	/// Wraps this ModelField_Model row as one canonical Container row.
 	pub fn As_Container(&self) -> ModelField_ModelContainer {
 		ModelField_ModelContainer::From_Body(format!("DeriveDTOModelField_Model:{}", self.Rust_Name), self.clone())

@@ -17,6 +17,7 @@
 /// Returns `Fault::PlanFaultEnum::Read` when the file cannot be read or parsed, and
 /// `Fault::PlanFaultEnum::Schema` when the declared schema is not `Schema::Const`.
 pub fn Fn(Path: &Path) -> Result<Type::PlanPlanRow, Fault::PlanFaultEnum> {
+
 	let Handle = std::fs::File::open(Path).map_err(|Each| {
 		Fault::PlanFaultEnum::Read(format!("{}: {Each}", Path.display()))
 	})?;

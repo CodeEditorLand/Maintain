@@ -80,6 +80,7 @@ pub fn Fn(
 
 	JSONL:bool,
 ) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Force_Full = Full || Release;
@@ -122,6 +123,7 @@ pub fn Fn(
 
 				println!(
 					"{}",
+
 					serde_json::to_string_pretty(&Value)
 						.unwrap_or_else(|_| String::from("{}"))
 				);
@@ -130,7 +132,9 @@ pub fn Fn(
 
 				crate::Validate::Impact::Print_Plan_Closure(
 					&LandRoot,
+
 					&Selected,
+
 					false,
 				);
 			}
@@ -145,7 +149,9 @@ pub fn Fn(
 
 		crate::Validate::Impact::Print_Plan_Closure(
 			&LandRoot,
+
 			&Result.Plan,
+
 			false,
 		);
 
@@ -199,8 +205,11 @@ pub fn Fn(
 	if !Force_Full {
 		let _ = crate::Validate::Incremental::Prune_Except(
 			&LandRoot,
+
 			crate::Validate::Incremental::Generic_Prune_Excluded_Namespaces,
+
 			None,
+
 			crate::Validate::Incremental::Maximum_Entries,
 		);
 	}
@@ -218,6 +227,7 @@ pub fn Fn(
 
 		Lines.push_str(&Evidential::Record::Text::Fn(
 			Word,
+
 			&[&Each.Name, &Each.Detail],
 		));
 
@@ -252,6 +262,7 @@ pub fn Fn(
 
 		None => crate::Validate::Impact::Closure_JSON(
 			&LandRoot,
+
 			&crate::Validate::Select::Request::default(),
 		),
 	}
@@ -259,37 +270,53 @@ pub fn Fn(
 
 	let Extras:Vec<(&str, serde_json::Value)> = vec![
 		("full", serde_json::json!(Force_Full)),
+
 		("impact", Impact),
+
 		(
 			"outcomes",
+
 			crate::Validate::Incremental::Outcomes_JSON(&LandRoot),
 		),
+
 		(
 			"shard_provenance",
+
 			crate::Provenance::Shard::Report_JSON(&LandRoot),
 		),
+
 		(
 			"certificate_outcomes",
+
 			crate::Validate::Certificate::Outcomes_JSON(&LandRoot),
 		),
+
 		(
 			"savings",
+
 			crate::Validate::Incremental::Savings_JSON(
 				&LandRoot,
+
 				Selection.as_ref(),
+
 				&Hosted::Stage::Read(),
+
 				"Maintain.Gate",
 			),
 		),
+
 		(
 			"selection",
+
 			Selection
 				.as_ref()
 				.map(|Each| Each.To_JSON())
 				.unwrap_or(serde_json::Value::Null),
 		),
+
 		(
 			"verification_prune",
+
 			crate::Validate::Incremental::Last_Prune()
 				.map(|Each| Each.To_JSON())
 				.unwrap_or(serde_json::Value::Null),
@@ -305,11 +332,13 @@ pub fn Fn(
 
 		println!(
 			"{}",
+
 			serde_json::json!({"kind":"shard-provenance","shard_provenance":crate::Provenance::Shard::Report_JSON(&LandRoot)})
 		);
 
 		println!(
 			"{}",
+
 			serde_json::json!({"kind":"certificate-outcomes","certificate_outcomes":crate::Validate::Certificate::Outcomes_JSON(&LandRoot)})
 		);
 
@@ -317,17 +346,22 @@ pub fn Fn(
 			.iter()
 			.find(|Each| Each.0 == "impact")
 			.map(|Each| &Each.1)
+
 		{
 			println!(
 				"{}",
+
 				serde_json::json!({"kind":"impact","impact":Impact})
 			);
 		}
 
 		let Savings = crate::Validate::Incremental::Savings_JSON(
 			&LandRoot,
+
 			Selection.as_ref(),
+
 			&Hosted::Stage::Read(),
+
 			"Maintain.Gate",
 		);
 
@@ -336,6 +370,7 @@ pub fn Fn(
 		if let Some(Prune) = crate::Validate::Incremental::Last_Prune() {
 			println!(
 				"{}",
+
 				serde_json::json!({"kind":"verification-prune","verification_prune":Prune.To_JSON()})
 			);
 		}
@@ -353,17 +388,24 @@ pub fn Fn(
 		if Show_Outcomes {
 			crate::Validate::Incremental::Print_Outcomes(
 				&LandRoot,
+
 				false,
+
 				false,
+
 				false,
 			);
 
 			println!(
 				"SAVINGS {}",
+
 				crate::Validate::Incremental::Savings_Summary(
 					&LandRoot,
+
 					Selection.as_ref(),
+
 					&Hosted::Stage::Read(),
+
 					"Maintain.Gate",
 				)
 			);
@@ -394,6 +436,7 @@ pub fn Fn(
 		false => {
 			Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"gates failed: {}",
+
 				Failed.join(", ")
 			)))
 		},

@@ -24,6 +24,7 @@
 
 /// Render the Sky channel mirror as TypeScript.
 pub fn Fn(Found:&[Channel::ProjectChannelRow]) -> ErrorResultType<String> {
+
 	let mut Segments:Vec<String> = Vec::new();
 
 	let mut Segment_Index:BBTreeMap<String, usize> = BBTreeMap::new();
@@ -75,19 +76,25 @@ pub fn Fn(Found:&[Channel::ProjectChannelRow]) -> ErrorResultType<String> {
 
 		let DomMirror = Intern(
 			&mut DomMirrors,
+
 			&mut DomMirror_Index,
+
 			&Each.DomMirror,
 		);
 
 		Rows.push(format!(
 			"\t[{}, [{}], {}, {}],",
+
 			Name,
+
 			Path_IDs
 				.iter()
 				.map(ToString::to_string)
 				.collect::<Vec<String>>()
 				.join(", "),
+
 			u8::from(Each.ListenedFromSky),
+
 			DomMirror,
 		));
 	}
@@ -115,12 +122,18 @@ pub fn Fn(Found:&[Channel::ProjectChannelRow]) -> ErrorResultType<String> {
 
 	let Rendered = ::Generator::Render::Template::Fill(
 		super::Constants::Template::Const,
+
 		&[
 			("SEGMENTS", Segments_Text.as_str()),
+
 			("PATHS", Paths_Text.as_str()),
+
 			("NAMES", Names_Text.as_str()),
+
 			("DOMMIRRORS", DomMirrors_Text.as_str()),
+
 			("ROWS", Rows_Text.as_str()),
+
 			("COUNT", Count.as_str()),
 		],
 	);
@@ -136,6 +149,7 @@ fn Intern(
 
 	Text:&str,
 ) -> usize {
+
 	if let Some(At) = Index.get(Text) {
 		return *At;
 	}
@@ -151,9 +165,12 @@ fn Intern(
 
 /// Quote one string as a JSON/TypeScript string literal.
 fn Quote(Text:&str) -> String {
+
 	serde_json::to_string(Text).unwrap_or_else(|_| "\"\"".to_string())
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use ::DeriveSkyChannel::SkyChannel::Project::Channel;
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;

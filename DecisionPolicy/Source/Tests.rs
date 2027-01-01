@@ -21,6 +21,7 @@ fn Derive() -> Output { Fn(std::path::Path::new(".")).expect("derive policy") }
 
 #[test]
 fn Fn_Derives_Only_Operation_Class_Decisions() {
+
 	let Output = Derive();
 
 	assert_eq!(Output.Schema, super::Model::Schema);
@@ -37,6 +38,7 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 			.get("OperationClass/Rpc.Request")
 			.expect("operation class row")
 			.Value,
+
 		"TimeoutMs=15000;RetryMs=0"
 	);
 
@@ -44,13 +46,17 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 		assert!(
 			matches!(
 				Row.Kind.as_str(),
+
 				"OperationClass"
 					| "ChannelRouteSwallow"
 					| "ChannelRouteTier"
 					| "ChannelRouteAlias"
 			),
+
 			"unexpected decision family {} {}",
+
 			Row.Kind,
+
 			Row.Key
 		);
 
@@ -58,7 +64,9 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 
 		assert!(
 			!Row.Provenance.trim().is_empty(),
+
 			"empty provenance {}",
+
 			Row.Key
 		);
 	}
@@ -66,19 +74,24 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 	assert!(
 		!Output.Decisions.keys().any(|Each| {
 			Each.starts_with("Feature/")
+
 				|| Each.starts_with("Capability/")
+
 				|| Each.starts_with("ProfileCapability/")
 		}),
+
 		"FeatureCore owns feature, capability and profile-capability defaults"
 	);
 
 	assert!(
 		!Output.Decisions.values().any(|Each| Each.Kind == "RpcOwner"),
+
 		"no RpcOwner decision rows"
 	);
 
 	assert_eq!(
 		Output.Summary.OperationClasses,
+
 		Policy::Operation_Classes.len()
 	);
 
@@ -96,16 +109,19 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 
 	assert_eq!(
 		Output.Summary.ChannelRouteSwallows,
+
 		Common::IPC::Channel::Route::Swallow.len()
 	);
 
 	assert_eq!(
 		Output.Summary.ChannelRouteTiers,
+
 		Common::IPC::Channel::Route::Tier.len()
 	);
 
 	assert_eq!(
 		Output.Summary.ChannelRouteAliases,
+
 		Common::IPC::Channel::Route::Alias.len()
 	);
 
@@ -115,6 +131,7 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 			.get("ChannelRouteTier/storage")
 			.expect("channel route tier row")
 			.Value,
+
 		"Capability=Storage"
 	);
 
@@ -124,6 +141,7 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 			.get("ChannelRouteAlias/localGit")
 			.expect("channel route alias row")
 			.Value,
+
 		"Prefix=git"
 	);
 
@@ -132,6 +150,7 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 
 #[test]
 fn Validate_Rejects_Empty_Provenance_Key_Drift_And_Summary_Drift() {
+
 	let mut Output = Derive();
 
 	Output
@@ -177,6 +196,7 @@ fn Validate_Rejects_Empty_Provenance_Key_Drift_And_Summary_Drift() {
 
 #[test]
 fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
+
 	let First = Derive();
 
 	let Second = Derive();
@@ -224,10 +244,15 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 
 	for Forbidden in [
 		"FeatureDefaults",
+
 		"CapabilityDefaults",
+
 		"ProfileCapabilities",
+
 		"FeatureCore",
+
 		"RpcOwnership",
+
 		"RpcOwner",
 	] {
 		assert!(!TS.contains(Forbidden), "TS must not contain {Forbidden}");
@@ -245,10 +270,15 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 
 	for Forbidden in [
 		"FEATURE_STRATEGIES",
+
 		"CAPABILITY_DEFAULTS",
+
 		"PROFILE_CAPABILITIES",
+
 		"FeatureCore",
+
 		"RPC_OWNERS",
+
 		"Rpc_Owner",
 	] {
 		assert!(!Rust.contains(Forbidden), "Rust must not contain {Forbidden}");
@@ -273,14 +303,18 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 
 #[test]
 fn Operation_Class_Exceptions_Are_Unique_Complete_And_Shared_With_Hosted() {
+
 	assert!(
 		!Policy::Operation_Classes.is_empty(),
+
 		"operation classes are declared"
 	);
 
 	assert_eq!(
 		Policy::Operation_Classes,
+
 		Hosted::Backoff::Policy::Operation_Classes,
+
 		"DecisionPolicy must project the single authored Hosted table"
 	);
 
@@ -303,6 +337,7 @@ fn Operation_Class_Exceptions_Are_Unique_Complete_And_Shared_With_Hosted() {
 
 	assert_eq!(
 		Policy::Operation_Class_Decisions().len(),
+
 		Policy::Operation_Classes.len()
 	);
 }

@@ -3,6 +3,7 @@
 /// Assert a query over a fresh database equals the pure fingerprint.
 #[test]
 fn TheQueryAgreesWithTheKernel() {
+
 	let Each = crate::Support::Record::Fn();
 
 	let mut Database = Database::Store::DatabaseStoreRow::default();

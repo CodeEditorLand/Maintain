@@ -13,6 +13,7 @@
 /// The telemetry stack operations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum TelemetryStackVerbEnum {
+
 	/// Bring the Jaeger telemetry stack up.
 	#[value(name = "Up")]
 	Up,

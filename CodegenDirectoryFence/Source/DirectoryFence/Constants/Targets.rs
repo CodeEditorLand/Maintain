@@ -13,6 +13,7 @@
 /// The three per-owner directory fence files.
 pub const Const:&[super::super::Target::Struct] = &[
 	super::super::Target::Struct {
+
 		Path:"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
 
 		Header:"Gate::Shell::Skip: directory names never walked",
@@ -21,7 +22,9 @@ pub const Const:&[super::super::Target::Struct] = &[
 
 		Wrapper:false,
 	},
+
 	super::super::Target::Struct {
+
 		Path:"Element/Maintain/RunWatcher/Source/Skip.rs",
 
 		Header:"Watcher::Skip: directories the hot-reload watcher never follows",
@@ -30,7 +33,9 @@ pub const Const:&[super::super::Target::Struct] = &[
 
 		Wrapper:true,
 	},
+
 	super::super::Target::Struct {
+
 		Path:"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 
 		Header:"LibraryExchange::Atlas::Skip: directories never walked",

@@ -5,6 +5,7 @@
 /// from the Mountain IPC module tree; no hand count pin is stored.
 #[test]
 fn Handler_Registry_Resolves() {
+
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Vocabulary = std::fs::read_to_string(
@@ -26,8 +27,11 @@ fn Handler_Registry_Resolves() {
 
 	let Wires = HandlerExtract::Record::WireTable::Derived(
 		&Vocabulary,
+
 		&Channel,
+
 		&Dispatcher,
+
 		&Land.join("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers"),
 	)
 	.expect("the dispatcher pins derive");
@@ -45,6 +49,7 @@ fn Handler_Registry_Resolves() {
 
 	assert!(
 		Ipc.contains("pub mod Generated;"),
+
 		"Mountain IPC.rs does not declare the generated IPC registry module"
 	);
 
@@ -53,16 +58,19 @@ fn Handler_Registry_Resolves() {
 
 	assert!(
 		Declares_Module(&Module_Index, "HandlerRegistry"),
+
 		"HandlerRegistry.rs is not declared from IPC/Generated.rs"
 	);
 
 	assert!(
 		Declares_Module(&Module_Index, "DiscardVocabulary"),
+
 		"DiscardVocabulary.rs is not declared from IPC/Generated.rs"
 	);
 
 	assert!(
 		!Declares_Module(&Module_Index, "MissingNegativeControl"),
+
 		"negative control: an undeclared module must not match"
 	);
 
@@ -70,6 +78,7 @@ fn Handler_Registry_Resolves() {
 
 	for Entry in std::fs::read_dir(Mountain.join("IPC/Generated"))
 		.expect("IPC/Generated directory is readable")
+
 	{
 		let Path = Entry.expect("generated IPC entry").path();
 
@@ -84,6 +93,7 @@ fn Handler_Registry_Resolves() {
 
 		assert!(
 			Declares_Module(&Module_Index, Stem),
+
 			"generated IPC module {Stem} is not declared from IPC/Generated.rs"
 		);
 
@@ -92,6 +102,7 @@ fn Handler_Registry_Resolves() {
 
 	assert!(
 		Generated_Files >= 2,
+
 		"expected generated IPC registries under IPC/Generated"
 	);
 
@@ -110,17 +121,23 @@ fn Handler_Registry_Resolves() {
 
 		match HandlerExtract::Read::Join::Fn(
 			"pub async fn Fn() {}\n",
+
 			&Path,
+
 			&Wires,
 		) {
 			Ok(Found)
+
 				if Found.first().map(|Each| Each.WireName.as_str())
+
 					== Some(Row.WireName.as_str()) => {},
 
 			Ok(Found) => {
 				Unresolved.push(format!(
 					"{Module}: got {:?}, expected {:?}",
+
 					Found.first().map(|Each| Each.WireName.as_str()),
+
 					Row.WireName.as_str()
 				))
 			},
@@ -133,13 +150,16 @@ fn Handler_Registry_Resolves() {
 
 	assert!(
 		Unresolved.is_empty(),
+
 		"{} handler registry rows do not resolve to their wire: {Unresolved:?}",
+
 		Unresolved.len()
 	);
 }
 
 /// Whether `Module_Index` declares `Name` as a public module line.
 fn Declares_Module(Module_Index:&str, Name:&str) -> bool {
+
 	let Expected = format!("pub mod {Name};");
 
 	Module_Index.lines().any(|Line| Line.trim() == Expected.as_str())

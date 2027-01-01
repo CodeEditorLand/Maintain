@@ -18,6 +18,7 @@
 ///
 /// Returns a structural refusal.
 pub fn Fn(LandRoot:&Path) -> Result<Family_Manifest, String> {
+
 	let Manifest = Family_Manifest { Schema, Families:Family_Table.to_vec() };
 
 	let mut Names:BBTreeSet<&str> = BBTreeSet::new();
@@ -32,6 +33,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Family_Manifest, String> {
 		if !Names.insert(Family.Name) {
 			return Err(format!(
 				"Common DTO family table: duplicate family `{}`",
+
 				Family.Name
 			));
 		}
@@ -39,6 +41,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Family_Manifest, String> {
 		if !LandRoot.join(Family.Source).is_file() {
 			return Err(format!(
 				"Common DTO family table: family `{}` source `{}` is missing",
+
 				Family.Name, Family.Source
 			));
 		}
@@ -46,6 +49,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Family_Manifest, String> {
 		if Family.Structs.is_empty() {
 			return Err(format!(
 				"Common DTO family table: family `{}` declares no structs",
+
 				Family.Name
 			));
 		}
@@ -53,6 +57,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Family_Manifest, String> {
 		if Family.Outputs.Sky.is_empty() || Family.Outputs.Mountain.is_empty() {
 			return Err(format!(
 				"Common DTO family table: family `{}` has an empty output path",
+
 				Family.Name
 			));
 		}

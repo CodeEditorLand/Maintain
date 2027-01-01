@@ -32,6 +32,7 @@ pub fn Fn(
 
 	Aliases:&[(&str, &str)],
 ) -> ErrorResultType<Vec<(String, String)>> {
+
 	let Events = super::Rows::Fn(LandRoot, Source, Macro, Kind)?;
 
 	let mut Pairs:Vec<(String, String)> = Events
@@ -39,6 +40,7 @@ pub fn Fn(
 		.map(|Each| {
 			(
 				::DeriveChannel::Channel::Project::Name::Fn(&Each.Variant, Aliases),
+
 				Each.Wire.clone(),
 			)
 		})

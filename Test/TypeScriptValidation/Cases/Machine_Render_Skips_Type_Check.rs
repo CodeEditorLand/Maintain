@@ -2,14 +2,17 @@
 
 #[test]
 fn Machine_Render_Skips_Type_Check() {
+
 	let Rendered = Machine::Entry::Render::Fn(
 		"export const Value: number = 1;\n",
+
 		&[("Value".to_string(), Value::String("not a number".to_string()))],
 	)
 	.expect("the render-only entry does not type-check");
 
 	assert!(
 		Rendered.contains("not a number"),
+
 		"the rendered patch is returned: {Rendered}"
 	);
 
@@ -29,6 +32,7 @@ fn Machine_Render_Skips_Type_Check() {
 	assert!(
 		Rendered_Module.contains("Bad")
 			&& Rendered_Module.contains("not a number"),
+
 		"the rendered module is returned: {Rendered_Module}"
 	);
 }

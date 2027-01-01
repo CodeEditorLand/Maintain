@@ -29,12 +29,15 @@ use std::path::Path;
 use Hosted::Stage::{Cache_Status, Why_Rebuilt};
 
 use LibraryMaintain::Gate::Checks;
+
 use LibraryMaintain::Gate::Generation::At::Outcome_Cache;
+
 use LibraryMaintain::Validate::Select;
 
 fn Root() -> std::path::PathBuf { Runtime::Root::Fn::Fn().expect("Land root") }
 
 fn Marker_Count(Root:&Path, Check:&str) -> usize {
+
 	TestSupport::Stage::Marker_Count::Fn(
 		Root,
 
@@ -46,6 +49,7 @@ fn Marker_Count(Root:&Path, Check:&str) -> usize {
 
 #[test]
 fn VariantCoverageCheckCompleteInputsAndOutcomeCache() {
+
 	let _Serial = TestSupport::Serial::Fn();
 
 	let Root = TestSupport::Scratch::Dir::Fn("land-gate-variant-coverage", "cache");
@@ -56,9 +60,13 @@ fn VariantCoverageCheckCompleteInputsAndOutcomeCache() {
 
 	for Path in [
 		"Element/Maintain/Configuration/Source/Gate/Check/Surface/Variant_Coverage_Check.rs",
+
 		"Element/Maintain/FeatureCore/Source/Registry.rs",
+
 		"Element/Maintain/DeriveTransport/Source/Transport/Fn.rs",
+
 		"Element/Common/Configuration/Source/Surface.rs",
+
 		".config/land/profiles.toml",
 	] {
 		TestSupport::Scratch::Write::Fn(&Root, Path, "fixture");
@@ -68,18 +76,28 @@ fn VariantCoverageCheckCompleteInputsAndOutcomeCache() {
 
 	for Expected in [
 		"Element/Maintain/Configuration/Source/Gate/Check/Surface/Variant_Coverage_Check.rs",
+
 		"Element/Maintain/Configuration/Source/FeatureCore",
+
 		"Element/Maintain/FeatureCore/Source",
+
 		"Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor",
+
 		"Element/Maintain/DeriveTransport/Source",
+
 		"Element/Common/Configuration/Source/Surface",
+
 		"Element/Common/Configuration/Source/Surface.rs",
+
 		"Target/Knowledge.redb#DerivedFeatureGraph",
+
 		"Target/Knowledge.redb#Upstream.VSCodeProtocol",
+
 		".config/land/profiles.toml",
 	] {
 		assert!(
 			Declared.iter().any(|Each| *Each == Expected),
+
 			"VariantCoverageCheck inputs must declare {Expected}"
 		);
 	}
@@ -138,6 +156,7 @@ fn VariantCoverageCheckCompleteInputsAndOutcomeCache() {
 
 #[test]
 fn VariantCoverageCheckSelectedForChangedFiles() {
+
 	let Request = Select::Request {
 		Affected:vec![String::from(
 			"Element/Maintain/Configuration/Source/Gate/Check/Surface/Variant_Coverage_Check.rs",
@@ -152,7 +171,9 @@ fn VariantCoverageCheckSelectedForChangedFiles() {
 
 	assert!(
 		Plan.Gates.iter().any(|Each| Each.Name == "VariantCoverageCheck"),
+
 		"gates: {:?}",
+
 		Plan.Gates
 	);
 
@@ -163,7 +184,9 @@ fn VariantCoverageCheckSelectedForChangedFiles() {
 					Reason.contains("Variant_Coverage_Check.rs")
 				})
 		}),
+
 		"selection reasons must name the changed check input: {:?}",
+
 		Plan.Gates
 	);
 
@@ -179,7 +202,9 @@ fn VariantCoverageCheckSelectedForChangedFiles() {
 
 	assert!(
 		Plan.Gates.iter().any(|Each| Each.Name == "VariantCoverageCheck"),
+
 		"FeatureCore changes must select VariantCoverageCheck: {:?}",
+
 		Plan.Gates
 	);
 }

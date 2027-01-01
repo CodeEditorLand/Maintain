@@ -38,6 +38,7 @@
 /// Returns one joined message listing every routing disagreement, or the
 /// ingest error when the authored facts cannot be read.
 pub fn Fn() -> Result<(), String> {
+
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -59,6 +60,7 @@ pub fn Fn() -> Result<(), String> {
 			.ChannelRouteTier
 			.keys()
 			.chain(Values.MountainOwnedRoutes.iter())
+
 		{
 			if !Dispatch.contains_key(Prefix) {
 				Findings.push(format!(
@@ -105,6 +107,7 @@ pub fn Fn() -> Result<(), String> {
 			.Defines
 			.get("__LAND_ROUTE_DISPATCH__")
 			.and_then(|Each| Each.as_deref())
+
 			!= Some(
 				::Generator::KnowledgeDCE::JSON::Compact(
 					&::Generator::KnowledgeDCE::JSON::StrMap(Dispatch),
@@ -208,7 +211,9 @@ pub fn Fn() -> Result<(), String> {
 
 		for Prefix in &Values.ChannelPrefixes {
 			if !Dispatch.contains_key(Prefix)
+
 				&& !Fallback.contains(Prefix.as_str())
+
 			{
 				Findings.push(format!(
 					"profile `{Name}`: channel prefix `{Prefix}` is neither \
@@ -220,6 +225,7 @@ pub fn Fn() -> Result<(), String> {
 
 	let Expected = crate::KnowledgeDCE::Render::RouteDispatch(
 		&Ingested.Values,
+
 		&Ingested.Digests,
 	);
 
@@ -252,7 +258,9 @@ pub fn Fn() -> Result<(), String> {
 	} else {
 		Err(format!(
 			"{} route-dispatch disagreement(s): {}",
+
 			Findings.len(),
+
 			Findings.join("; ")
 		))
 	}

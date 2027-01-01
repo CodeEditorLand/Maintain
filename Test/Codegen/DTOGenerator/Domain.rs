@@ -6,6 +6,7 @@
 /// encoded output, reuses the memory memo and reports the committed tree fresh.
 #[test]
 fn DTO_Domain_Derives_Certified_Artifacts_And_Reuses_Memory_Cache() {
+
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Input = DTO::Input::New(Root.clone());
@@ -26,18 +27,24 @@ fn DTO_Domain_Derives_Certified_Artifacts_And_Reuses_Memory_Cache() {
 	assert!(
 		First.Value.Artifacts.iter().any(|Each| {
 			Each.Relative.as_str()
+
 				== ::CodegenContract::Contract::Render::TypeScript_Runtime_Path
 		}),
+
 		"DTO artifacts include the compact codec runtime module {}",
+
 		::CodegenContract::Contract::Render::TypeScript_Runtime_Path
 	);
 
 	assert!(
 		First.Value.Artifacts.iter().any(|Each| {
 			Each.Relative.as_str()
+
 				== ::CodegenContract::Contract::Render::TypeScript_Path
 		}),
+
 		"DTO artifacts include the cross-language compatibility barrel {}",
+
 		::CodegenContract::Contract::Render::TypeScript_Path
 	);
 
@@ -54,14 +61,18 @@ fn DTO_Domain_Derives_Certified_Artifacts_And_Reuses_Memory_Cache() {
 
 	assert!(
 		Hosted::Certificate::Verify(&Parsed).is_empty(),
+
 		"DTO certificate verifies: {:?}",
+
 		Hosted::Certificate::Verify(&Parsed)
 	);
 
 	assert!(
 		::Generator::Provenance::Digest::Fresh_Certificate(&Parsed, &Root)
 			.is_empty(),
+
 		"DTO certificate is fresh: {:?}",
+
 		::Generator::Provenance::Digest::Fresh_Certificate(&Parsed, &Root)
 	);
 
@@ -72,6 +83,7 @@ fn DTO_Domain_Derives_Certified_Artifacts_And_Reuses_Memory_Cache() {
 	assert_eq!(
 		<DTO::Domain as Hosted::Derivation::Domain>::Decode(&Encoded)
 			.expect("decode DTO output"),
+
 		First.Value
 	);
 
@@ -97,6 +109,7 @@ fn DTO_Domain_Derives_Certified_Artifacts_And_Reuses_Memory_Cache() {
 
 	assert!(
 		Stale.is_empty(),
+
 		"generated DTO outputs differ from a fresh derivation; run `Maintain \
 		 Codegen DTO`: {Stale:?}"
 	);
@@ -109,6 +122,7 @@ use ::CodegenDTO::Derivation::DTO;
 /// typed field model for the contract validator.
 #[test]
 fn SCM_And_QuickPick_Wire_Fields_Are_Derived() {
+
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Project = DeriveDTO::DTO::Derive::Surface::Fn::Fn(&Root)
@@ -147,6 +161,7 @@ fn SCM_And_QuickPick_Wire_Fields_Are_Derived() {
 				.Aliases
 				.iter()
 				.any(|Each| Each == "inputBoxDocumentURI"),
+
 			"{Item_Name} keeps the inputBoxDocumentURI deserialisation alias"
 		);
 	}
@@ -171,6 +186,7 @@ fn SCM_And_QuickPick_Wire_Fields_Are_Derived() {
 				.find(|Each| Each.Wire_Name == Wire)
 				.unwrap_or_else(|| panic!("QuickPickSession lacks {Wire}"))
 				.Optional,
+
 			"QuickPickSession.{Wire} is optional"
 		);
 	}
@@ -183,7 +199,9 @@ fn SCM_And_QuickPick_Wire_Fields_Are_Derived() {
 
 	for Needle in [
 		"parentHandle?: number;",
+
 		"iconPath?: unknown;",
+
 		"inputBoxDocumentUri?: unknown;",
 	] {
 		assert!(Sky.contains(Needle), "SCM declaration lacks `{Needle}`");

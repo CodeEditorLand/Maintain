@@ -25,6 +25,7 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> ErrorResultType<bool> {
+
 	let Info = super::Collect::Fn(LandRoot, Identity)?;
 
 	let Producer = super::Constants::Producer::Const;
@@ -34,7 +35,9 @@ pub fn Fn(
 
 	let mut Changed = ::CodegenOutput::Output::Batch::Bytes(
 		LandRoot,
+
 		DryRun,
+
 		vec![
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(super::Constants::Destination::Rust),
@@ -46,6 +49,7 @@ pub fn Fn(
 						.into_bytes())
 				}),
 			},
+
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(super::Constants::Destination::TypeScript),
 				Producer,
@@ -56,6 +60,7 @@ pub fn Fn(
 						.into_bytes())
 				}),
 			},
+
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(super::Constants::Destination::Docs),
 				Producer,
@@ -81,6 +86,7 @@ fn Write_Tauri(
 
 	DryRun:bool,
 ) -> ErrorResultType<bool> {
+
 	// The tracked `tauri.conf.json` is a Rest fact snapshot input
 	// (`Rest::Fact::Manifest::Inputs`); this splice from the product version is
 	// its only writer. A build script must never rewrite it (the Cargo package
@@ -91,11 +97,17 @@ fn Write_Tauri(
 
 	let Emitted = Emit::Skip::Fn(
 		LandRoot,
+
 		&At,
+
 		super::Constants::Producer::Const,
+
 		"Codegen::Generator::Identity::BuildInfo::Tauri/1",
+
 		&Material,
+
 		DryRun,
+
 		|| {
 			let Current = Hosted::Scan::File::Text(&At)?;
 
@@ -103,6 +115,7 @@ fn Write_Tauri(
 				Splice_Version(&Current, &Info.Version).ok_or_else(|| {
 					RuntimeErrorEnum::Manifest(format!(
 						"BuildInfo: {} has no top-level \"version\" string",
+
 						At.display()
 					))
 				})?;
@@ -119,6 +132,7 @@ fn Write_Tauri(
 /// newline) unchanged. Returns `None` when the document has no `"version"`
 /// string.
 fn Splice_Version(Text:&str, Version:&str) -> Option<String> {
+
 	if {
 		let Eliminated:serde_json::Value = serde_json::from_str(Text).ok()?;
 
@@ -173,9 +187,11 @@ mod tests {
 		assert_eq!(
 			Splice_Version(
 				"{\n\t\"productName\": \"Mountain\",\n\t\"version\": \"0.0.1\"\n}\n",
+
 				"1.118.0"
 			)
 			.expect("the document has a version"),
+
 			"{\n\t\"productName\": \"Mountain\",\n\t\"version\": \"1.118.0\"\n}\n"
 		);
 	}
@@ -192,8 +208,10 @@ mod tests {
 		assert_eq!(
 			Splice_Version(
 				"{\n\t\"productName\": \"Mountain\"\n}\n",
+
 				"1.118.0"
 			),
+
 			None
 		);
 	}

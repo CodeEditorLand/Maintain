@@ -12,6 +12,7 @@
 
 /// Read a `pub const <Name>: usize = <N>usize;` count.
 pub fn Fn(Text:&str, Name:&str) -> usize {
+
 	let Marker = format!("pub const {Name}:");
 
 	let Some(At) = Text.find(&Marker) else {

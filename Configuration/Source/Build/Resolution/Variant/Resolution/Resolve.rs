@@ -16,6 +16,7 @@ pub fn Fn(
 
 	Profile:Option<&str>,
 ) -> ErrorResultType<Resolution> {
+
 	let Requested = Variant.map(str::trim).filter(|Each| !Each.is_empty());
 
 	let NamedShell = Requested.and_then(Find_Shell);
@@ -32,6 +33,7 @@ pub fn Fn(
 			if !Looks_Like_Flavor(Name) {
 				return Err(RuntimeErrorEnum::Refused(format!(
 					"Unknown Variant '{Name}'. Known variants: {}",
+
 					Shells().join(", ")
 				)));
 			}
@@ -52,7 +54,9 @@ pub fn Fn(
 	// A bundled shell always carries the Bundled overlay, even when an explicit
 	// flavor list was supplied.
 	if Shell.starts_with("Bundled/")
+
 		&& !Selected.iter().any(|Each| Each == "Bundled")
+
 	{
 		Selected.push("Bundled".to_string());
 	}
@@ -61,6 +65,7 @@ pub fn Fn(
 
 	let Base = ::CodegenProduct::Product::Environment::WithProduction::Fn(
 		LandRoot,
+
 		Profile.is_some_and(|Name| {
 			let Lower = Name.to_ascii_lowercase();
 
@@ -104,10 +109,15 @@ pub fn Fn(
 
 	let Digest = Digest_Of(
 		&Shell,
+
 		&Shell_Page,
+
 		&Workbench,
+
 		&Selected,
+
 		&Environment,
+
 		&Tiers,
 	);
 
@@ -127,6 +137,7 @@ use std::path::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Generator::Runtime::Error::{
 	RuntimeErrorEnum,
 	Result::ErrorResultType,
@@ -156,4 +167,5 @@ use crate::Build::Resolution::Variant::{
 		Workbench_Entry::Fn as Workbench_Entry,
 	},
 };
+
 use self::Fn as Resolve;

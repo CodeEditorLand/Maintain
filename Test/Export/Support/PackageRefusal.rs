@@ -5,6 +5,7 @@
 pub(crate) fn Fn(
 	Binary: ::ConfigurationCore::Binary::ConfigurationCoreBinary,
 ) -> String {
+
 	let mut Fixture = crate::Support::Context::Fn();
 
 	Fixture.Root =

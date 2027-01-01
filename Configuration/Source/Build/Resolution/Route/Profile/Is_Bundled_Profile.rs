@@ -8,4 +8,5 @@ use crate::Build::Resolution::Route::{
 		Profile::TableProfile as Profile,
 	},
 };
+
 use self::Fn as Is_Bundled_Profile;

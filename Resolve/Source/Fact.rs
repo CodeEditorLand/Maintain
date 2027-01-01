@@ -12,6 +12,7 @@
 /// The document a producer writes beside its output.
 #[derive(Debug, Clone, Deserialize)]
 pub struct ResolveFact {
+
 	/// The schema identifier the document declares.
 	pub Schema: String,
 
@@ -22,6 +23,7 @@ pub struct ResolveFact {
 
 /// Validates one producer fact document: Schema is required.
 pub fn Validate_Fact(Body: &ResolveFact) -> Result<(), String> {
+
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("resolve fact: Schema is required"));
 	}
@@ -32,19 +34,26 @@ pub fn Validate_Fact(Body: &ResolveFact) -> Result<(), String> {
 // Canonical resolve-fact Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	FactKind,
+
 	"ResolveFact",
+
 	ResolveFact,
+
 	Columns = ["Schema", "Services"],
+
 	Validate = Validate_Fact
 );
+
 /// Canonical Container row for one producer fact document.
 pub type FactContainer = Carrier::Row<FactKind>;
 
 impl ResolveFact {
+
 	/// Wraps this fact document as one canonical Container row.
 	pub fn As_Container(&self) -> FactContainer {
 		FactContainer::From_Body(
 			format!("ResolveFact:{}", self.Schema),
+
 			self.clone(),
 		)
 	}

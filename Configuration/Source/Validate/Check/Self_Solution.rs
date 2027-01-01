@@ -33,6 +33,7 @@
 /// What kind of canonical self-solution owner item one reference row proves.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Reference_Kind {
+
 	/// A canonical row type or alias.
 	Symbol,
 
@@ -47,6 +48,7 @@ pub enum Reference_Kind {
 }
 
 impl Reference_Kind {
+
 	/// Canonical label used in findings and pass rows.
 	pub fn As_Str(self) -> &'static str {
 		match self {
@@ -78,6 +80,7 @@ impl Reference_Kind {
 /// that the referenced item resolves through `Common::Notice`.
 #[derive(Clone, Copy)]
 pub struct SelfSolution_Reference_Row {
+
 	/// What kind of owner item the row requires.
 	pub Kind:Reference_Kind,
 
@@ -92,6 +95,7 @@ pub struct SelfSolution_Reference_Row {
 /// One missing or unreexported canonical self-solution reference finding.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Reference_Problem {
+
 	/// Report check name.
 	pub Check:&'static str,
 
@@ -105,6 +109,7 @@ fn Require_Type<T>() {}
 /// Whether a typed relation marker builds one `TypeLink<R>` edge whose `Relation_Of` is the
 /// expected `RelationKind::Enum` and whose label round-trips through the closed relation family.
 fn Relation_Round_Trips<R:Relation>(Expected:RelationKind::Enum) -> bool {
+
 	let Label = Expected.As_Str();
 
 	let Link = TypeLink::<R>::New(
@@ -121,44 +126,77 @@ fn Relation_Round_Trips<R:Relation>(Expected:RelationKind::Enum) -> bool {
 
 /// Every required canonical self-solution owner reference, each with its compile-time proof.
 pub fn Reference_Rows() -> Vec<SelfSolution_Reference_Row> {
+
 	vec![
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"System", Present: || { Require_Type::<System>(); true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"SystemDescriptor", Present: || { Require_Type::<SystemDescriptor>(); true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Realization", Present: || { Require_Type::<Realization>(); true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Solve", Present: || { Require_Type::<Solve>(); true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Realize", Present: || { Require_Type::<Realize>(); true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"VerifyFixedPoint", Present: || { Require_Type::<VerifyFixedPoint>(); true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"FixedPoint", Present: || { Require_Type::<FixedPoint>(); true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Equivalence", Present: || { Require_Type::<Equivalence>(); true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Parity", Present: || { Require_Type::<Parity>(); true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Conformance", Present: || { Require_Type::<Conformance>(); true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Certificate", Present: || { Require_Type::<Certificate>(); true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Evidence", Present: || { Require_Type::<Evidence>(); true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"SolutionScope", Present: || { Require_Type::<SolutionScope>(); true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"SelfSolutionRegister", Present: || { Require_Type::<SelfSolutionRegister>(); true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"ExactnessReport", Present: || { Require_Type::<ExactnessReport>(); true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Canonical_Register", Present: || { let _ = Canonical_Register; true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Check_Exactness", Present: || { let _ = Check_Exactness; true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Verify_Fixed_Point", Present: || { let _ = Verify_Fixed_Point; true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Derive_Obligations", Present: || { let _ = Derive_Obligations; true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Build_Conformance", Present: || { let _ = Build_Conformance; true } },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"RealizationPlane", Present: || RealizationPlane::Enum::ALL.iter().all(|Each| RealizationPlane::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"RealizationLanguage", Present: || RealizationLanguage::Enum::ALL.iter().all(|Each| RealizationLanguage::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"CertificateFamily", Present: || CertificateFamily::Enum::ALL.iter().all(|Each| CertificateFamily::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"EvidenceFamily", Present: || EvidenceFamily::Enum::ALL.iter().all(|Each| EvidenceFamily::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"ConformanceCheckKind", Present: || ConformanceCheckKind::Enum::ALL.iter().all(|Each| ConformanceCheckKind::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"EquivalentTo", Present: || Relation_Round_Trips::<EquivalentTo>(RelationKind::Enum::EquivalentTo) },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"MapsTo", Present: || Relation_Round_Trips::<MapsTo>(RelationKind::Enum::MapsTo) },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Implements", Present: || Relation_Round_Trips::<Implements>(RelationKind::Enum::Implements) },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Provides", Present: || Relation_Round_Trips::<Provides>(RelationKind::Enum::Provides) },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Generates", Present: || Relation_Round_Trips::<Generates>(RelationKind::Enum::Generates) },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Verifies", Present: || Relation_Round_Trips::<Verifies>(RelationKind::Enum::Verifies) },
+
 		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Checks", Present: || Relation_Round_Trips::<Checks>(RelationKind::Enum::Checks) },
 	]
 }
 
 /// Reports every required SelfSolution reference whose compile-time proof is absent.
 pub fn Check_References(Rows:&[SelfSolution_Reference_Row]) -> Vec<Reference_Problem> {
+
 	let mut Problems:Vec<Reference_Problem> = Vec::new();
 
 	for Row in Rows {
@@ -171,7 +209,9 @@ pub fn Check_References(Rows:&[SelfSolution_Reference_Row]) -> Vec<Reference_Pro
 
 			Detail:format!(
 				"canonical self-solution {} `{}` does not resolve through Common::Notice (missing or unreexported owner item)",
+
 				Row.Kind.As_Str(),
+
 				Row.Name
 			),
 		});
@@ -182,6 +222,7 @@ pub fn Check_References(Rows:&[SelfSolution_Reference_Row]) -> Vec<Reference_Pro
 
 /// Runs the self-solution gates over the typed canonical owner references and the typed canonical register.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let _ = Options;
 
 	let mut Out = Report::Report::New("self-solution");
@@ -196,8 +237,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	for Kind in [
 		Reference_Kind::Symbol,
+
 		Reference_Kind::Function,
+
 		Reference_Kind::Closed_Family,
+
 		Reference_Kind::Relation,
 	] {
 		let Total = References.iter().filter(|Each| Each.Kind == Kind).count();
@@ -210,6 +254,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				&format!(
 					"{Total} canonical self-solution {} reference(s) resolve through Common::Notice",
+
 					Kind.As_Str()
 				),
 			);
@@ -245,6 +290,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			} else {
 				Out.Pass(
 					"self-solution-functionality",
+
 					&format!(
 						"{Count} Functionality row(s) joined Scope:Land through Extend_Register"
 					),
@@ -272,9 +318,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Report_Row.Body.Covered.Value() != Report_Row.Body.Required.Value() {
 		Out.Error(
 			"self-solution-coverage",
+
 			&format!(
 				"coverage {}/{} is not complete",
+
 				Report_Row.Body.Covered.Value(),
+
 				Report_Row.Body.Required.Value()
 			),
 		);
@@ -286,10 +335,14 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	{
 		Out.Error(
 			"self-solution-absence",
+
 			&format!(
 				"target scope holds {} Missing, {} Stub and {} FallbackOnly Container(s)",
+
 				Report_Row.Body.Missing.Value(),
+
 				Report_Row.Body.Stub.Value(),
+
 				Report_Row.Body.FallbackOnly.Value()
 			),
 		);
@@ -300,6 +353,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if !Row.Body.Equivalent || !Row.Digest_Equal() {
 				Out.Error(
 					"self-solution-fixed-point",
+
 					"fixed point S = Realize(SystemDescriptor(S)) is not equivalent",
 				);
 			}
@@ -307,6 +361,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if !Row.Body.Stable && Row.Body.ResidualGaps.Value() == 0 {
 				Out.Error(
 					"self-solution-fixed-point",
+
 					"fixed point is not stable without an explicit residual gap Placeholder",
 				);
 			}
@@ -314,6 +369,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		None => Out.Error(
 			"self-solution-fixed-point",
+
 			"fixed point row does not resolve",
 		),
 	}
@@ -321,6 +377,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !Report_Row.Body.ParityHolds {
 		Out.Error(
 			"self-solution-parity",
+
 			"VS Code Rust/Node parity obligations do not all hold",
 		);
 	}
@@ -328,6 +385,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !Report_Row.Body.ConformanceHolds {
 		Out.Error(
 			"self-solution-conformance",
+
 			"one or more realization conformance rows do not hold",
 		);
 	}
@@ -335,6 +393,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !Report_Row.Body.CertificateHolds {
 		Out.Error(
 			"self-solution-certificate",
+
 			"one or more certificates do not hold with resolved evidence",
 		);
 	}
@@ -342,6 +401,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !Report_Row.Is_Exact() && Report_Row.Body.ResidualGaps.Value() == 0 {
 		Out.Error(
 			"self-solution-residual-gap",
+
 			"scope is inexact without an explicit residual gap Placeholder",
 		);
 	}
@@ -355,6 +415,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !VSCode_Parity {
 		Out.Error(
 			"self-solution-vscode-parity",
+
 			"VS Code Rust and VS Code Node parity row is missing or does not hold",
 		);
 	}
@@ -364,6 +425,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if !Row.Stratified() {
 				Out.Error(
 					"self-solution-stratification",
+
 					"SystemDescriptor:Land is not stratified",
 				);
 			}
@@ -371,6 +433,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if !Row.Digest_Holds() {
 				Out.Error(
 					"self-solution-digest",
+
 					"SystemDescriptor:Land digest is stale",
 				);
 			}
@@ -378,6 +441,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		None => Out.Error(
 			"self-solution-descriptor",
+
 			"SystemDescriptor:Land does not resolve",
 		),
 	}
@@ -387,6 +451,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if !Row.Stratified() {
 				Out.Error(
 					"self-solution-stratification",
+
 					"Scope:Land is not stratified",
 				);
 			}
@@ -394,6 +459,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if !Row.Is_Exact_Scope() {
 				Out.Error(
 					"self-solution-scope",
+
 					"Scope:Land allows unresolved rows",
 				);
 			}
@@ -414,12 +480,18 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		Out.Pass(
 			"self-solution",
+
 			&format!(
 				"{Types} self-solution type(s) described; fixed point equivalent; {Parities} parity row(s) and {Conformances} conformance row(s) hold; coverage {}/{}; fulfillment {}/{} with {} explicit residual gap Placeholder(s)",
+
 				Report_Row.Body.Covered.Value(),
+
 				Report_Row.Body.Required.Value(),
+
 				Report_Row.Body.Fulfilled.Value(),
+
 				Report_Row.Body.Required.Value(),
+
 				Report_Row.Body.ResidualGaps.Value()
 			),
 		);
@@ -479,6 +551,7 @@ mod Test {
 
 		assert_eq!(
 			Problems.iter().map(|Each| Each.Check).collect::<Vec<&str>>(),
+
 			vec!["self-solution-function", "self-solution-closed-family", "self-solution-relation"]
 		);
 	}
@@ -505,6 +578,7 @@ mod Test {
 
 		assert_eq!(
 			Problems.iter().map(|Each| Each.Check).collect::<Vec<&str>>(),
+
 			vec!["self-solution-closed-family", "self-solution-relation"]
 		);
 	}

@@ -21,6 +21,7 @@ pub fn Fn(
 
 	Entry:&mut Vec<Entry::RecordEntryRow>,
 ) -> Result<(), Vec<String>> {
+
 	let Some(Init) = &Declarator.init else {
 		return Err(vec![format!("{Path}: `{Name}` is not an object literal")]);
 	};

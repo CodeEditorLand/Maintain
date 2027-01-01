@@ -4,17 +4,20 @@
 /// instance method.
 #[test]
 fn ClassMembersIncludeConstructorStaticAndProperty() {
+
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	let Client = crate::Support::Named::Fn(&Report, "Client");
 
 	assert_eq!(
 		crate::Support::Member::Fn(Client, "constructor").Kind,
+
 		Oracle::Record::MemberKind::RecordMemberKind::Constructor
 	);
 
 	assert_eq!(
 		crate::Support::Member::Fn(Client, "create").Kind,
+
 		Oracle::Record::MemberKind::RecordMemberKind::Method
 	);
 
@@ -22,11 +25,13 @@ fn ClassMembersIncludeConstructorStaticAndProperty() {
 
 	assert_eq!(
 		crate::Support::Member::Fn(Client, "create").Type.as_deref(),
+
 		Some("Client")
 	);
 
 	assert_eq!(
 		crate::Support::Member::Fn(Client, "channel").Kind,
+
 		Oracle::Record::MemberKind::RecordMemberKind::Property
 	);
 
@@ -34,6 +39,7 @@ fn ClassMembersIncludeConstructorStaticAndProperty() {
 
 	assert_eq!(
 		crate::Support::Member::Fn(Client, "channel").Type.as_deref(),
+
 		Some("string")
 	);
 

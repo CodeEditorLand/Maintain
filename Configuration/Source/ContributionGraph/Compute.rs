@@ -32,6 +32,7 @@ use ::ContributionGraph::{
 /// One aggregate finding produced by the pure computation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ComputedFinding {
+
 	pub Severity:&'static str,
 
 	pub Code:String,
@@ -43,6 +44,7 @@ pub struct ComputedFinding {
 
 /// The graph plus its findings.
 pub struct Computed {
+
 	pub Graph:Graph,
 
 	pub Findings:Vec<ComputedFinding>,
@@ -50,6 +52,7 @@ pub struct Computed {
 
 #[derive(Default)]
 struct CommandAccum {
+
 	Side:String,
 
 	Modules:BBTreeSet<String>,
@@ -72,6 +75,7 @@ fn Module_Mask(
 
 	Modules:&BBTreeMap<String, SourceModule>,
 ) -> Vec<bool> {
+
 	let Some(Info) = Modules.get(Module) else {
 		return vec![false; Profiles.len()];
 	};
@@ -91,6 +95,7 @@ fn Ext_Mask(
 
 	Masks:&[Vec<bool>],
 ) -> Vec<bool> {
+
 	Extensions
 		.get(ID)
 		.map(|Index| Masks[*Index].clone())
@@ -100,6 +105,7 @@ fn Ext_Mask(
 fn Count(Mask:&[bool]) -> usize { Mask.iter().filter(|Each| **Each).count() }
 
 fn Union(Target:&mut Vec<bool>, Other:&[bool]) {
+
 	for (Index, Value) in Other.iter().enumerate() {
 		if let Some(Each) = Target.get_mut(Index) {
 			*Each = *Each || *Value;
@@ -108,6 +114,7 @@ fn Union(Target:&mut Vec<bool>, Other:&[bool]) {
 }
 
 fn Theme_Mask(Mask:&[bool], Profiles:&[ProfileRow]) -> Vec<bool> {
+
 	Mask.iter()
 		.zip(Profiles.iter())
 		.map(|(Live, Profile)| {
@@ -117,10 +124,12 @@ fn Theme_Mask(Mask:&[bool], Profiles:&[ProfileRow]) -> Vec<bool> {
 }
 
 fn Tokens(Text:&str, Out:&mut BBTreeSet<String>) {
+
 	let mut Current = String::new();
 
 	for Character in Text.chars() {
 		if Character.is_ascii_alphanumeric()
+
 			|| Character == '_'
 			|| Character == '.'
 			|| Character == '-'
@@ -137,6 +146,7 @@ fn Tokens(Text:&str, Out:&mut BBTreeSet<String>) {
 }
 
 struct SourceModule {
+
 	ReachableIn:Vec<String>,
 
 	ImportedBy:Vec<String>,
@@ -144,6 +154,7 @@ struct SourceModule {
 
 /// Join the canonical inputs into the contribution graph.
 pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
+
 	let mut Findings:Vec<ComputedFinding> = Vec::new();
 
 	let Extensions:Vec<&::ContributionGraph::Facts::ManifestExtension> =
@@ -177,6 +188,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 		.map(|Each| {
 			(
 				Each.Module.clone(),
+
 				SourceModule {
 					ReachableIn:Each.ReachableIn.clone(),
 					ImportedBy:Each.ImportedBy.clone(),
@@ -248,8 +260,11 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 
 		let ID = format!(
 			"menu:{}:{}:{}",
+
 			Module,
+
 			Row.Line.unwrap_or(0),
+
 			Row.Command
 		);
 
@@ -296,6 +311,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 		for (Index, Row) in Extension.Menus.iter().enumerate() {
 			let ID = format!(
 				"menu:{}:{}:{}:{}",
+
 				Extension.ID, Row.Menu, Row.Command, Index
 			);
 
@@ -305,8 +321,11 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 
 			let Mask = Ext_Mask(
 				&Extension.ID,
+
 				Profiles,
+
 				&Extension_Index,
+
 				&Extension_Masks,
 			);
 
@@ -352,9 +371,13 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 
 		let ID = format!(
 			"keybinding:{}:{}:{}:{}",
+
 			Module,
+
 			Row.Line.unwrap_or(0),
+
 			Row.Platform,
+
 			Row.Command
 		);
 
@@ -399,6 +422,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 		for (Index, Row) in Extension.Keybindings.iter().enumerate() {
 			let ID = format!(
 				"keybinding:{}:{}:{}:{}",
+
 				Extension.ID, Row.Command, Row.Platform, Index
 			);
 
@@ -408,8 +432,11 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 
 			let Mask = Ext_Mask(
 				&Extension.ID,
+
 				Profiles,
+
 				&Extension_Index,
+
 				&Extension_Masks,
 			);
 
@@ -489,8 +516,11 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	for Extension in &Extensions {
 		let Mask = Ext_Mask(
 			&Extension.ID,
+
 			Profiles,
+
 			&Extension_Index,
+
 			&Extension_Masks,
 		);
 
@@ -594,8 +624,11 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	for Extension in &Extensions {
 		let Mask = Ext_Mask(
 			&Extension.ID,
+
 			Profiles,
+
 			&Extension_Index,
+
 			&Extension_Masks,
 		);
 
@@ -661,8 +694,11 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	for Extension in &Extensions {
 		let Mask = Ext_Mask(
 			&Extension.ID,
+
 			Profiles,
+
 			&Extension_Index,
+
 			&Extension_Masks,
 		);
 
@@ -762,12 +798,14 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 		let Mask = Module_Mask(&Row.Module, Profiles, &Modules);
 
 		let Referenced = When_Tokens.contains(&Row.ID)
+
 			|| When_Tokens.iter().any(|Token| {
 				Token
 					.strip_prefix(Row.ID.as_str())
 					.map(|Rest| Rest.starts_with('.'))
 					.unwrap_or(false)
 			})
+
 			|| Row.References > 1;
 
 		let Live = Count(&Mask);
@@ -805,15 +843,20 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 
 		for Extension in &Extensions {
 			if Extension.EnabledAPIProposals.iter().any(|Each| Each == &Row.ID)
+
 			{
 				Enabled.push(Extension.ID.clone());
 
 				Union(
 					&mut Mask,
+
 					&Ext_Mask(
 						&Extension.ID,
+
 						Profiles,
+
 						&Extension_Index,
+
 						&Extension_Masks,
 					),
 				);
@@ -853,6 +896,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 
 			let Declared = Extension.ActivationEvents.iter().any(|Each| {
 				Each.as_str() == Event.as_str()
+
 					|| (Each.as_str() == "onUri" && Event.starts_with("onUri:"))
 			});
 
@@ -922,13 +966,17 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	for Extension in &Extensions {
 		let Mask = Ext_Mask(
 			&Extension.ID,
+
 			Profiles,
+
 			&Extension_Index,
+
 			&Extension_Masks,
 		);
 
 		for (Kind, List) in [
 			("Dependency", &Extension.ExtensionDependencies),
+
 			("Pack", &Extension.ExtensionPack),
 		] {
 			for To in List {
@@ -964,14 +1012,19 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 
 	let mut Language_Accum:BBTreeMap<
 		String,
+
 		(BBTreeSet<String>, BBTreeSet<String>, Vec<bool>),
+
 	> = BBTreeMap::new();
 
 	for Extension in &Extensions {
 		let Mask = Ext_Mask(
 			&Extension.ID,
+
 			Profiles,
+
 			&Extension_Index,
+
 			&Extension_Masks,
 		);
 
@@ -984,7 +1037,9 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 				Language_Accum.entry(Row.ID.clone()).or_insert_with(|| {
 					(
 						BBTreeSet::new(),
+
 						BBTreeSet::new(),
+
 						vec![false; Profiles.len()],
 					)
 				});
@@ -1024,8 +1079,11 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	for Extension in &Extensions {
 		let Mask = Ext_Mask(
 			&Extension.ID,
+
 			Profiles,
+
 			&Extension_Index,
+
 			&Extension_Masks,
 		);
 
@@ -1135,6 +1193,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 			&& Each.KeybindingRefs == 0
 			&& Each.ActivationRefs == 0
 			&& Each.Owners.is_empty()
+
 			&& Each.ExtensionRefs == 0;
 
 		for Module in &Each.Modules {
@@ -1174,6 +1233,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 
 		All_Modules.insert(
 			Module.clone(),
+
 			ModuleNode {
 				Module:Module.clone(),
 				ReachableIn:Info.ReachableIn.clone(),
@@ -1192,6 +1252,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 
 		All_Modules.insert(
 			Module.clone(),
+
 			ModuleNode {
 				Module:Module.clone(),
 				ReachableIn:Vec::new(),
@@ -1270,6 +1331,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 				ID:Row.ID.clone(),
 				Reason:format!(
 					"command `{}` has no registration in the graph",
+
 					Row.Command
 				),
 			});
@@ -1289,6 +1351,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 				ID:Row.ID.clone(),
 				Reason:format!(
 					"command `{}` has no registration in the graph",
+
 					Row.Command
 				),
 			});
@@ -1330,6 +1393,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 				ID:Row.ID.clone(),
 				Reason:format!(
 					"container `{}` has no registration in the graph",
+
 					Row.Container
 				),
 			});
@@ -1478,6 +1542,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 				ID:Row.Module.clone(),
 				Reason:format!(
 					"{} fact row(s) reference it but no workbench entry reaches it",
+
 					Row.FactRefs
 				),
 			});
@@ -1568,6 +1633,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 
 	if Facts.Contributions.Skipped > 0 {
 		let Skipped_Names = if Facts.Contributions.SkippedDirectories.is_empty()
+
 		{
 			String::new()
 		} else {
@@ -1726,6 +1792,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 			.iter()
 			.filter(|Each| {
 				Ext_For(&Each.Owner)
+
 					&& Liveness::Workbench_Present(&Profile.Workbench)
 			})
 			.count();
@@ -1860,6 +1927,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 
 /// SHA-256 of the canonical JSON with `Digest` cleared.
 pub fn Digest_Of(Graph:&Graph) -> String {
+
 	let mut Copy = Graph.clone();
 
 	Copy.Digest.clear();

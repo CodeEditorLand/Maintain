@@ -24,6 +24,7 @@ pub mod Header;
 
 /// Report whether the manifest at `At` owns a Cargo workspace.
 pub fn Fn(At:&Path) -> bool {
+
 	let Ok(Handle) = fs::File::open(At) else {
 		return false;
 	};
@@ -59,6 +60,7 @@ mod Tests {
 	fn streams_large_manifest_and_ignores_invalid_utf8() {
 		let Root = std::env::temp_dir().join(format!(
 			"land-update-workspace-{}",
+
 			std::process::id()
 		));
 
@@ -72,6 +74,7 @@ mod Tests {
 
 		std::fs::write(
 			&Manifest,
+
 			format!(
 				"[package]\nname = \"x\"\n# {Padding}\n[workspace]\nmembers = []\n"
 			),

@@ -20,6 +20,7 @@
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use Hosted::Derivation::{
 	Artifact,
 	Context,
@@ -34,11 +35,13 @@ pub struct Domain;
 /// The domain input: the Land root to collect.
 #[derive(Debug, Clone)]
 pub struct Input {
+
 	/// Land repository root.
 	pub Root:PathBuf,
 }
 
 impl Domain_Trait for Domain {
+
 	type Input = Input;
 
 	type Output = super::Model::Map;
@@ -97,8 +100,11 @@ impl Domain_Trait for Domain {
 
 			Detail:format!(
 				"artifacts={} producers={} findings={}",
+
 				Output.Artifacts.len(),
+
 				Output.Producers.len(),
+
 				Output.Findings.len()
 			),
 		}];
@@ -107,21 +113,25 @@ impl Domain_Trait for Domain {
 
 		Metadata.insert(
 			String::from("Artifacts"),
+
 			serde_json::json!(Output.Artifacts.len()),
 		);
 
 		Metadata.insert(
 			String::from("Producers"),
+
 			serde_json::json!(Output.Producers.len()),
 		);
 
 		Metadata.insert(
 			String::from("Findings"),
+
 			serde_json::json!(Output.Findings.len()),
 		);
 
 		Metadata.insert(
 			String::from("Schema"),
+
 			serde_json::Value::String(Output.Schema.clone()),
 		);
 
@@ -134,6 +144,7 @@ impl Domain_Trait for Domain {
 		if let Ok(Text) = super::Render::TOML(Output) {
 			Out.push(Artifact::New(
 				Input.Root.join(super::Contract::Map_Artifact_Relative),
+
 				Text,
 			));
 		}

@@ -34,6 +34,7 @@ use ::ValidateModel::{Options, Report};
 
 /// Runs the canonical SurfaceDescriptor validation checks.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("surface-descriptor");
@@ -50,6 +51,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Rows = match ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
 		&Model,
+
 		&Root,
 	) {
 		Ok(Rows) => Rows,
@@ -67,6 +69,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	match Common::Surface::Validate::Rows(&Bodies) {
 		Ok(()) => Out.Pass(
 			"descriptor-rows",
+
 			&format!("{} SurfaceDescriptor rows validate", Rows.len()),
 		),
 
@@ -82,16 +85,24 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	// removed SettingsPolicy owner) stops requiring its family here.
 	for (Family, Expected) in [
 		("SwallowPolicy", Common::IPC::Channel::Route::Swallow.len()),
+
 		("SkyEvent", Common::IPC::SkyEvent::Enum::All().len()),
+
 		(
 			"DisablePolicy",
+
 			Common::Disable::Policy::Witness.len()
 				+ Common::Disable::Policy::Retained.len(),
 		),
+
 		("NoRendererSink", Common::Surface::Policy::NoSink_Routes().len()),
+
 		("ProviderRegistration", Common::Provider::Registration::Rows.len()),
+
 		("ObjectOwnership", Common::ObjectOwnership::Table::Rows.len()),
+
 		("Policy", Hosted::Backoff::Policy::Operation_Classes.len()),
+
 		("Service", ::FeatureCore::Registry::Capabilities().len()),
 	] {
 		let Actual = Measured.ByFamily.get(Family).copied().unwrap_or(0);
@@ -99,6 +110,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if Actual != Expected {
 			Out.Error(
 				"family-coverage",
+
 				&format!(
 					"surface-descriptor: family `{Family}` has {Actual} rows, expected {Expected} from its typed owner"
 				),
@@ -113,6 +125,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Ok(Matrix) => match crate::FeatureCore::ProfileSurfaces::Validate(&Matrix) {
 			Ok(()) => Out.Pass(
 				"profile-surfaces",
+
 				&crate::FeatureCore::ProfileSurfaces::Summary(&Matrix),
 			),
 
@@ -125,7 +138,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	for Capability in ::FeatureCore::Registry::Capabilities() {
 		let Expected_Owner = ::FeatureCore::Service::Owner_Of(
 			Capability.Domain,
+
 			Capability.Default,
+
 			Capability.Strategy,
 		);
 
@@ -138,11 +153,14 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		let Some(Row) = Rows
 			.iter()
 			.find(|Row| Row.Body.Family == "Service" && Row.Body.Member == Capability.Name)
+
 		else {
 			Out.Error(
 				"service-coverage",
+
 				&format!(
 					"surface-descriptor: missing Service row for capability `{}`",
+
 					Capability.Name
 				),
 			);
@@ -153,8 +171,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if Row.Body.Owner != Expected_Owner {
 			Out.Error(
 				"service-owner",
+
 				&format!(
 					"surface-descriptor: capability `{}` Service row owner `{}` disagrees with FeatureCore::Service owner `{Expected_Owner}`",
+
 					Capability.Name, Row.Body.Owner
 				),
 			);
@@ -163,8 +183,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if Row.Body.Tier != Expected_Tier {
 			Out.Error(
 				"service-tier",
+
 				&format!(
 					"surface-descriptor: capability `{}` Service row tier `{}` disagrees with derived tier default `{Expected_Tier}`",
+
 					Capability.Name, Row.Body.Tier
 				),
 			);
@@ -173,8 +195,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if Row.Body.Capability != Capability.Name {
 			Out.Error(
 				"service-capability",
+
 				&format!(
 					"surface-descriptor: capability `{}` Service row carries capability `{}`",
+
 					Capability.Name, Row.Body.Capability
 				),
 			);
@@ -182,14 +206,17 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		let Expected_Guard = format!(
 			"OwnerGate:{Expected_Host};Tier:{}",
+
 			Capability.TierGate.Key()
 		);
 
 		if Row.Body.Guard != Expected_Guard {
 			Out.Error(
 				"service-guard",
+
 				&format!(
 					"surface-descriptor: capability `{}` Service row guard `{}` disagrees with descriptor policy `{Expected_Guard}`",
+
 					Capability.Name, Row.Body.Guard
 				),
 			);
@@ -197,11 +224,14 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		if Expected_Host == ::FeatureCore::Service::Host_Rust
 			&& !::FeatureCore::Service::Is_Rust_Owner(&Row.Body.Owner)
+
 		{
 			Out.Error(
 				"service-host-owner",
+
 				&format!(
 					"surface-descriptor: RustHost capability `{}` names non-Rust owner `{}`; a native host boundary must have one Rust host owner",
+
 					Capability.Name, Row.Body.Owner
 				),
 			);
@@ -212,10 +242,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		.iter()
 		.filter(|Row| Row.Body.Family == "Service")
 		.count()
+
 		== 0
 	{
 		Out.Error(
 			"service-coverage",
+
 			"surface-descriptor: no Service rows were derived from FeatureCore capabilities",
 		);
 	}
@@ -224,9 +256,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if !Rows
 			.iter()
 			.any(|Row| Row.Body.Shape == "AirService" && Row.Body.Member == RPC)
+
 		{
 			Out.Error(
 				"airservice-coverage",
+
 				&format!(
 					"surface-descriptor: missing AirService RPC row `{RPC}`"
 				),
@@ -236,19 +270,27 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	for Wire in [
 		"update:_applySpecificUpdate",
+
 		"update:_getInitialState",
+
 		"update:applyUpdate",
+
 		"update:checkForUpdates",
+
 		"update:downloadUpdate",
+
 		"update:isLatestVersion",
+
 		"update:quitAndInstall",
 	] {
 		if !Rows
 			.iter()
 			.any(|Row| Row.Body.Shape == "IPC" && Row.Body.Member == Wire)
+
 		{
 			Out.Error(
 				"update-wire-coverage",
+
 				&format!(
 					"surface-descriptor: missing update IPC wire row `{Wire}`"
 				),
@@ -259,19 +301,23 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	for Class in Hosted::Backoff::Policy::Operation_Classes {
 		let Expected_Effect = format!(
 			"TimeoutMs={};RetryMs={}",
+
 			Class.Timeout_Milliseconds, Class.Retry_Milliseconds
 		);
 
 		match Rows
 			.iter()
 			.find(|Row| Row.Body.Shape == "OperationClass" && Row.Body.Member == Class.Class)
+
 		{
 			Some(Row) => {
 				if Row.Body.Family != "Policy" || Row.Body.EffectPolicy != Expected_Effect {
 					Out.Error(
 						"policy-parity",
+
 						&format!(
 							"surface-descriptor: OperationClass `{}` row must carry Family Policy and EffectPolicy `{Expected_Effect}`",
+
 							Class.Class
 						),
 					);
@@ -280,8 +326,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			None => Out.Error(
 				"policy-coverage",
+
 				&format!(
 					"surface-descriptor: missing OperationClass descriptor row `{}`",
+
 					Class.Class
 				),
 			),
@@ -296,6 +344,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Decision_Source.contains("Operation_Class {") {
 		Out.Error(
 			"policy-single-source",
+
 			"surface-descriptor: DecisionPolicy must re-export Hosted::Backoff::Policy::Operation_Classes, not author a second operation-class table",
 		);
 	}
@@ -309,6 +358,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if !Tier_Resolver.contains(Required) {
 			Out.Error(
 				"tier-routing-descriptor",
+
 				&format!(
 					"surface-descriptor: ResolveRouteTier must read the descriptor/FeatureCore policy ({Required} missing)"
 				),
@@ -324,6 +374,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Dispatcher.contains("TierRoutesToNode(\"Tier") || Dispatcher.contains("TierRoutesToNode(Tier") {
 		Out.Error(
 			"tier-routing-literals",
+
 			"surface-descriptor: MountainIPCInvoke must route tier families through FamilyRoutesToNode/Route::Tier descriptors, not hand Tier<Name> literals",
 		);
 	}
@@ -331,6 +382,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	match Common::Surface::Validate::Conform::Rows(&Bodies) {
 		Ok(()) => Out.Pass(
 			"closure-conformance",
+
 			"every SurfaceDescriptor row is derived-source conformant with concrete test/certificate anchors and explicit disable decisions",
 		),
 
@@ -345,6 +397,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	match Common::Surface::Validate::Conform::Coverage(&Bodies, &Required) {
 		Ok(()) => Out.Pass(
 			"closure-coverage",
+
 			&format!("{} derived boundary members each have exactly one conformant row", Required.len()),
 		),
 
@@ -362,10 +415,14 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			match Common::Surface::Gap::Graph::Evaluate(&ClosureGraph) {
 				Ok(Evaluation) => Out.Pass(
 					"closure-graph",
+
 					&format!(
 						"closure graph nodes={} edges={} open_gaps={}",
+
 						Evaluation.Surface,
+
 						Evaluation.Edges,
+
 						Gaps.len()
 					),
 				),
@@ -388,8 +445,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if Out.Counts().Error == 0 {
 				Out.Pass(
 					"type-descriptor-catalog",
+
 					&format!(
 						"{} TypeDescriptor rows validate through the canonical Ontology owner",
+
 						Registry.Len()
 					),
 				);
@@ -400,9 +459,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			match Common::Notice::Validation::Validate_Graph_Body(&Graph.Body) {
 				Ok(()) => Out.Pass(
 					"type-graph",
+
 					&format!(
 						"TypeGraph over {} TypeDescriptor rows has {} typed relations",
+
 						Graph.Body.Descriptors.len(),
+
 						Graph.Body.Relations.len()
 					),
 				),
@@ -417,16 +479,19 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 					match Hosted::Scan::File::Text(&Root.join(Path)) {
 						Ok(Text) if Text.as_ref() == Fresh.as_str() => Out.Pass(
 							"type-descriptor-projection",
+
 							&format!("{Path} equals the fresh TypeDescriptorCatalog projection"),
 						),
 
 						Ok(_) => Out.Error(
 							"type-descriptor-projection",
+
 							&format!("{Path} differs from the fresh TypeDescriptorCatalog projection; run `cargo run -q -p Maintain -- Codegen Transport`"),
 						),
 
 						Err(Error) => Out.Error(
 							"type-descriptor-projection",
+
 							&format!("{Path}: {Error}"),
 						),
 					}
@@ -442,29 +507,38 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	for (Path, Marker) in [
 		(
 			"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
+
 			"pub fn Rows()",
 		),
+
 		(
 			"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
+
 			"GRAPH_EDGES",
 		),
+
 		(
 			"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts",
+
 			"SurfaceGraphEdges",
 		),
+
 		(
 			"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts",
+
 			"SurfaceDescriptorRows",
 		),
 	] {
 		match Hosted::Scan::File::Text(&Root.join(Path)) {
 			Ok(Text) if Text.contains(Marker) => Out.Pass(
 				"generated-projection",
+
 				&format!("{Path} carries {Marker}"),
 			),
 
 			Ok(_) => Out.Error(
 				"generated-projection",
+
 				&format!(
 					"{Path} is stale; run `cargo run -q -p Maintain -- Codegen Transport`"
 				),
@@ -472,6 +546,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			Err(Error) => Out.Error(
 				"generated-projection",
+
 				&format!("{Path}: {Error}"),
 			),
 		}
@@ -480,6 +555,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	match Common::Surface::Validate::Families() {
 		Ok(()) => Out.Pass(
 			"family-contract",
+
 			"Surface closed families are exhaustive and round-trip",
 		),
 

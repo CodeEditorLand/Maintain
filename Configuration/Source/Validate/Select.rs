@@ -77,6 +77,7 @@ pub const Definition_Prefix:&str =
 /// The selection inputs of one plan.
 #[derive(Debug, Clone, Default)]
 pub struct Request {
+
 	/// Include uncommitted git working-tree changes across nested submodules.
 	pub Changed:bool,
 
@@ -94,12 +95,16 @@ pub struct Request {
 }
 
 impl Request {
+
 	/// Whether any explicit selection input was supplied.
 	pub fn Explicit(&self) -> bool {
 		self.Changed
 			|| !self.Affected.is_empty()
+
 			|| !self.Owners.is_empty()
+
 			|| !self.Generators.is_empty()
+
 			|| !self.Shards.is_empty()
 	}
 }
@@ -107,6 +112,7 @@ impl Request {
 /// How the plan was produced.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
+
 	/// No selection input: the complete verification matrix.
 	Full,
 
@@ -121,6 +127,7 @@ pub enum Mode {
 }
 
 impl Mode {
+
 	/// The lower-case wire spelling.
 	pub fn Label(&self) -> &'static str {
 		match self {
@@ -138,6 +145,7 @@ impl Mode {
 /// One selected check with the reasons it is included.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Selected {
+
 	/// Validator, gate, row, generator, anchor, scenario or probe key.
 	pub Name:String,
 
@@ -148,6 +156,7 @@ pub struct Selected {
 /// One owner that contains a changed file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Owner_Hit {
+
 	/// `Registry::Owners` name.
 	pub Name:String,
 
@@ -158,6 +167,7 @@ pub struct Owner_Hit {
 /// One deterministic change-impact verification plan.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Plan {
+
 	/// How the plan was produced.
 	pub Mode:Mode,
 
@@ -202,6 +212,7 @@ pub struct Plan {
 }
 
 impl Plan {
+
 	/// The selected validator names in execution order.
 	pub fn Validator_Names(&self) -> Vec<String> {
 		self.Validators.iter().map(|Each| Each.Name.clone()).collect()
@@ -232,6 +243,7 @@ impl Plan {
 			"gates": {
 				"selected": self.Gates.len(),
 				"total": crate::Gate::Checks::All().len()
+
 					+ crate::Registry::Derivation_Gates().len(),
 			},
 			"generators": {
@@ -322,18 +334,31 @@ impl Plan {
 	pub fn Print(&self, Quiet:bool) {
 		println!(
 			"SELECT  mode={} changed={} unmapped={} rows={} generators={} validators={}/{} gates={} unit-tests={} vitest-tests={} scenarios={} probes={} shards={}",
+
 			self.Mode.Label(),
+
 			self.Changed.len(),
+
 			self.Unmapped.len(),
+
 			self.Rows.len(),
+
 			self.Generators.len(),
+
 			self.Validators.len(),
+
 			crate::Registry::Validators().len(),
+
 			self.Gates.len(),
+
 			self.Unit_Tests.len(),
+
 			self.Vitest_Tests.len(),
+
 			self.Scenarios.len(),
+
 			self.Probes.len(),
+
 			self.Shards.len()
 		);
 
@@ -349,6 +374,7 @@ impl Plan {
 			if Index >= 20 {
 				println!(
 					"SELECT  unmapped (+{} more; use --JSON for the full list)",
+
 					self.Unmapped.len() - 20
 				);
 
@@ -363,7 +389,9 @@ impl Plan {
 		for Owner in &self.Owners {
 			println!(
 				"SELECT  owner {} :: {}",
+
 				Owner.Name,
+
 				Owner.Files.join(", ")
 			);
 		}
@@ -407,6 +435,7 @@ impl Plan {
 }
 
 fn Selected_JSON(List:&[Selected]) -> Vec<serde_json::Value> {
+
 	List.iter()
 		.map(|Each| {
 			serde_json::json!({
@@ -418,12 +447,14 @@ fn Selected_JSON(List:&[Selected]) -> Vec<serde_json::Value> {
 }
 
 fn Print_Selected(Kind:&str, Each:&Selected) {
+
 	println!("SELECT  {} {} :: {}", Kind, Each.Name, Each.Reasons.join("; "));
 }
 
 /// One generator or generation-ledger row projected into a uniform matcher.
 #[derive(Clone, Copy)]
 enum Entry_Kind {
+
 	Generator,
 
 	Derivation,
@@ -432,6 +463,7 @@ enum Entry_Kind {
 }
 
 impl Entry_Kind {
+
 	fn Label(&self) -> &'static str {
 		match self {
 			Self::Generator => "generator",
@@ -445,6 +477,7 @@ impl Entry_Kind {
 
 #[derive(Clone, Copy)]
 struct Entry {
+
 	Kind:Entry_Kind,
 
 	ID:&'static str,
@@ -463,6 +496,7 @@ struct Entry {
 }
 
 fn Entries() -> Vec<Entry> {
+
 	let mut Out:Vec<Entry> = Vec::new();
 
 	for Each in ::GeneratorRegistry::Generators() {
@@ -531,6 +565,7 @@ fn Entries() -> Vec<Entry> {
 /// One explicit validator or gate input declaration flattened for matching.
 #[derive(Clone, Copy)]
 struct Declared_Input {
+
 	Is_Validator:bool,
 
 	Name:&'static str,
@@ -539,6 +574,7 @@ struct Declared_Input {
 }
 
 fn Declarations() -> Vec<Declared_Input> {
+
 	let mut Out:Vec<Declared_Input> = Vec::new();
 
 	for Validator in crate::Registry::Validators() {
@@ -602,6 +638,7 @@ fn Declarations() -> Vec<Declared_Input> {
 }
 
 fn Declaration_Kind(Declaration:&Declared_Input) -> &'static str {
+
 	match Declaration.Is_Validator {
 		true => "validator",
 
@@ -616,6 +653,7 @@ fn Add_Declaration(
 
 	Reason:String,
 ) -> bool {
+
 	match Declaration.Is_Validator {
 		true => Add(&mut Acc.Validators, Declaration.Name, Reason),
 
@@ -624,6 +662,7 @@ fn Add_Declaration(
 }
 
 fn Owner_Root(Name:&str) -> Option<&'static str> {
+
 	::GeneratorRegistry::Owners()
 		.iter()
 		.find(|Each| Each.Name == Name)
@@ -631,6 +670,7 @@ fn Owner_Root(Name:&str) -> Option<&'static str> {
 }
 
 fn Declaration_Matches_File(Input:&Input_Declaration, File:&str) -> bool {
+
 	match Input.Kind {
 		Input_Kind::File => Input_Matches(Input.Value, File),
 
@@ -653,6 +693,7 @@ fn Declaration_Matches_Owner(
 
 	Owner:&::GeneratorRegistry::Owner,
 ) -> bool {
+
 	match Input.Kind {
 		Input_Kind::File => Path_Matches(Input.Value, Owner.Root),
 
@@ -667,14 +708,19 @@ fn Declaration_Matches_Owner(
 }
 
 fn Declaration_Matches_Entry(Input:&Input_Declaration, Entry:&Entry) -> bool {
+
 	match Input.Kind {
 		Input_Kind::File => {
 			Input_Matches(Input.Value, Entry.Source)
+
 				|| Source_Matches(Input.Value, Entry.Source)
+
 				|| Entry.Inputs.iter().any(|Each| {
 					Input_Matches(Input.Value, Each)
+
 						|| Input_Matches(Each, Input.Value)
 				})
+
 				|| Entry
 					.Outputs
 					.iter()
@@ -686,6 +732,7 @@ fn Declaration_Matches_Entry(Input:&Input_Declaration, Entry:&Entry) -> bool {
 				|| Owner_Root(Input.Value)
 					.map(|Root| {
 						Path_Matches(Entry.Source, Root)
+
 							|| Source_Matches(Entry.Source, Root)
 					})
 					.unwrap_or(false)
@@ -694,6 +741,7 @@ fn Declaration_Matches_Entry(Input:&Input_Declaration, Entry:&Entry) -> bool {
 		Input_Kind::Digest => {
 			Entry.Inputs.iter().chain(Entry.Outputs.iter()).any(|Each| {
 				Selector_Matches(Each, Input.Value)
+
 					|| Selector_Matches(Input.Value, Each)
 			})
 		},
@@ -702,6 +750,7 @@ fn Declaration_Matches_Entry(Input:&Input_Declaration, Entry:&Entry) -> bool {
 
 #[derive(Default)]
 struct Accum {
+
 	Rows:BBTreeMap<String, BBTreeSet<String>>,
 
 	Generators:BBTreeMap<String, BBTreeSet<String>>,
@@ -732,10 +781,12 @@ fn Add(
 
 	Reason:String,
 ) -> bool {
+
 	Map.entry(Name.to_string()).or_default().insert(Reason)
 }
 
 fn Select_Shard(Acc:&mut Accum, Name:&str, Reason:String) -> bool {
+
 	Add(&mut Acc.Shards, Name, Reason)
 }
 
@@ -755,13 +806,17 @@ fn Expand_Shard(
 
 	Rows:&[Row],
 ) -> bool {
+
 	let mut Added = false;
 
 	for (Name, Shards) in Validator_Shards {
 		if Shards.iter().any(|Each| Each == Shard)
+
 			&& Add(
 				&mut Acc.Validators,
+
 				Name,
+
 				format!(
 					"{Reason}: validator {Name} reads knowledge shard {Shard}"
 				),
@@ -772,9 +827,12 @@ fn Expand_Shard(
 
 	for (Name, Shards) in Gate_Shards {
 		if Shards.iter().any(|Each| Each == Shard)
+
 			&& Add(
 				&mut Acc.Gates,
+
 				Name,
+
 				format!("{Reason}: gate {Name} reads knowledge shard {Shard}"),
 			) {
 			Added = true;
@@ -785,14 +843,18 @@ fn Expand_Shard(
 		if Row_Shards
 			.get(Row.ID)
 			.is_some_and(|Shards| Shards.iter().any(|Each| Each == Shard))
+
 		{
 			let Was = Acc.Rows.contains_key(Row.ID);
 
 			Select_Row(
 				Acc,
+
 				Row,
+
 				format!(
 					"{Reason}: matrix row {} reads knowledge shard {Shard}",
+
 					Row.ID
 				),
 			);
@@ -808,6 +870,7 @@ fn Expand_Shard(
 
 /// Build the deterministic impact plan for `Request` against `Root`.
 pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
+
 	let Changed = match Request.Changed {
 		true => Changed_Files(Root)?,
 
@@ -827,6 +890,7 @@ pub fn Build_With_Changed(
 
 	Changed:Vec<String>,
 ) -> Result<Plan, String> {
+
 	let Explicit = Request.Explicit();
 
 	if !Explicit {
@@ -844,6 +908,7 @@ pub fn Build_With_Changed(
 		if !Owner_Names.iter().any(|Each| *Each == Name.as_str()) {
 			return Err(format!(
 				"unknown owner '{Name}'; known: {}",
+
 				Owner_Names.join(", ")
 			));
 		}
@@ -855,6 +920,7 @@ pub fn Build_With_Changed(
 		if !Entries
 			.iter()
 			.any(|Each| Each.ID == Name.as_str() || Each.Alias == Name.as_str())
+
 		{
 			return Err(format!(
 				"unknown generator '{Name}'; expected a Registry::Generators, Registry::Derivations or Registry::Other_Artifacts id"
@@ -907,6 +973,7 @@ pub fn Build_With_Changed(
 			.map(|Each| {
 				(
 					Each.Name.to_string(),
+
 					crate::Validate::Shard::Of_Inputs(Each.Inputs),
 				)
 			})
@@ -931,9 +998,12 @@ pub fn Build_With_Changed(
 		.map(|Entry| {
 			(
 				Entry.ID.to_string(),
+
 				crate::Validate::Shard::Of_Entry(
 					Entry.Inputs,
+
 					Entry.Outputs,
+
 					Entry.Source,
 				),
 			)
@@ -968,11 +1038,17 @@ pub fn Build_With_Changed(
 
 			Expand_Shard(
 				&mut Acc,
+
 				&Shard,
+
 				&Reason,
+
 				&Validator_Shards,
+
 				&Gate_Shards,
+
 				&Row_Shards,
+
 				Rows,
 			);
 		}
@@ -983,6 +1059,7 @@ pub fn Build_With_Changed(
 			if Row_Source_Matches(Row, File) {
 				Row_Hits.push(format!(
 					"changed file {File} matches matrix row {} source {}",
+
 					Row.ID, Row.Source
 				));
 			}
@@ -991,6 +1068,7 @@ pub fn Build_With_Changed(
 				if Path_Matches(File, Test.Path) {
 					Row_Hits.push(format!(
 						"changed file {File} matches matrix row {} unit test {}#{}",
+
 						Row.ID, Test.Path, Test.Name
 					));
 				}
@@ -1000,6 +1078,7 @@ pub fn Build_With_Changed(
 				if Path_Matches(File, Test.Path) {
 					Row_Hits.push(format!(
 						"changed file {File} matches matrix row {} vitest test {}#{}",
+
 						Row.ID, Test.Path, Test.Name
 					));
 				}
@@ -1019,10 +1098,13 @@ pub fn Build_With_Changed(
 
 			for Evidence in Row.Evidence {
 				if !Evidence.Path.contains('<')
+
 					&& Path_Matches(File, Evidence.Path)
+
 				{
 					Row_Hits.push(format!(
 						"changed file {File} matches matrix row {} evidence {}",
+
 						Row.ID, Evidence.Path
 					));
 				}
@@ -1031,10 +1113,13 @@ pub fn Build_With_Changed(
 			for Probe in Row.Packaged_Probes {
 				for Evidence in Probe.Evidence {
 					if !Evidence.Path.contains('<')
+
 						&& Path_Matches(File, Evidence.Path)
+
 					{
 						Row_Hits.push(format!(
 							"changed file {File} matches matrix row {} probe evidence {}",
+
 							Row.ID, Evidence.Path
 						));
 					}
@@ -1056,7 +1141,9 @@ pub fn Build_With_Changed(
 			for ID in ::Scenario::Builtin::Identifiers() {
 				Select_Scenario(
 					&mut Acc,
+
 					ID,
+
 					format!(
 						"changed file {File} owns the embedded scenario definitions"
 					),
@@ -1071,9 +1158,12 @@ pub fn Build_With_Changed(
 				}) {
 					Select_Row(
 						&mut Acc,
+
 						Row,
+
 						format!(
 							"changed file {File} owns the scenario definitions declared by matrix row {}",
+
 							Row.ID
 						),
 					);
@@ -1086,7 +1176,9 @@ pub fn Build_With_Changed(
 
 			Select_Scenario(
 				&mut Acc,
+
 				&ID,
+
 				format!(
 					"changed file {File} is the definition of scenario {ID}"
 				),
@@ -1097,6 +1189,7 @@ pub fn Build_With_Changed(
 					.Packaged_Probes
 					.iter()
 					.any(|Probe| Probe.Scenario == ID.as_str())
+
 					|| Row.Negative_Controls.iter().any(|Control| {
 						Control.Kind == Control_Kind::Scenario
 							&& Control.Reference == ID.as_str()
@@ -1105,9 +1198,12 @@ pub fn Build_With_Changed(
 				if Declares {
 					Select_Row(
 						&mut Acc,
+
 						Row,
+
 						format!(
 							"changed file {File} defines scenario {ID} declared by matrix row {}",
+
 							Row.ID
 						),
 					);
@@ -1121,10 +1217,14 @@ pub fn Build_With_Changed(
 
 				Select_Entry(
 					&mut Acc,
+
 					Entry,
+
 					format!(
 						"changed file {File} matches {} {} {How}",
+
 						Entry.Kind.Label(),
+
 						Entry.ID
 					),
 				);
@@ -1139,11 +1239,16 @@ pub fn Build_With_Changed(
 
 				Add_Declaration(
 					&mut Acc,
+
 					Declaration,
+
 					format!(
 						"changed file {File} matches {Kind} {} declared {} input {}",
+
 						Declaration.Name,
+
 						Declaration.Input.Kind.Label(),
+
 						Declaration.Input.Value
 					),
 				);
@@ -1158,7 +1263,9 @@ pub fn Build_With_Changed(
 			{
 				Add(
 					&mut Acc.Gates,
+
 					Check_Name,
+
 					format!(
 						"changed file {File} matches a generation-ledger output"
 					),
@@ -1178,6 +1285,7 @@ pub fn Build_With_Changed(
 			1 => {
 				vec![format!(
 					"full-matrix fallback: changed file {} has no matrix row, generator, ledger or scenario mapping",
+
 					Unmapped[0]
 				)]
 			},
@@ -1205,16 +1313,19 @@ pub fn Build_With_Changed(
 		let Some(Owner) = ::GeneratorRegistry::Owners()
 			.iter()
 			.find(|Each| Each.Name == Name.as_str())
+
 		else {
 			continue;
 		};
 
 		for Row in Rows {
 			let Owns = Path_Matches(Row_Source_Path(Row), Owner.Root)
+
 				|| Row
 					.Unit_Tests
 					.iter()
 					.any(|Test| Path_Matches(Test.Path, Owner.Root))
+
 				|| Row
 					.Vitest_Tests
 					.iter()
@@ -1223,7 +1334,9 @@ pub fn Build_With_Changed(
 			if Owns {
 				Select_Row(
 					&mut Acc,
+
 					Row,
+
 					format!("owner {Name} owns matrix row {}", Row.ID),
 				);
 			}
@@ -1231,14 +1344,20 @@ pub fn Build_With_Changed(
 
 		for Entry in &Entries {
 			if Entry.Owner == Name.as_str()
+
 				|| Path_Matches(Entry.Source, Owner.Root)
+
 			{
 				Select_Entry(
 					&mut Acc,
+
 					Entry,
+
 					format!(
 						"owner {Name} owns {} {}",
+
 						Entry.Kind.Label(),
+
 						Entry.ID
 					),
 				);
@@ -1249,7 +1368,9 @@ pub fn Build_With_Changed(
 			for ID in ::Scenario::Builtin::Identifiers() {
 				Select_Scenario(
 					&mut Acc,
+
 					ID,
+
 					format!("owner {Name} owns built-in scenario {ID}"),
 				);
 			}
@@ -1261,11 +1382,16 @@ pub fn Build_With_Changed(
 
 				Add_Declaration(
 					&mut Acc,
+
 					Declaration,
+
 					format!(
 						"owner {Name} matches {Kind} {} declared {} input {}",
+
 						Declaration.Name,
+
 						Declaration.Input.Kind.Label(),
+
 						Declaration.Input.Value
 					),
 				);
@@ -1278,10 +1404,14 @@ pub fn Build_With_Changed(
 			if Entry.ID == Name.as_str() || Entry.Alias == Name.as_str() {
 				Select_Entry(
 					&mut Acc,
+
 					Entry,
+
 					format!(
 						"{} {} selected explicitly",
+
 						Entry.Kind.Label(),
+
 						Entry.ID
 					),
 				);
@@ -1289,10 +1419,14 @@ pub fn Build_With_Changed(
 				if !Entry.Outputs.is_empty() {
 					Add(
 						&mut Acc.Gates,
+
 						"GenerationProvenanceCheck",
+
 						format!(
 							"{} {} owns generated outputs",
+
 							Entry.Kind.Label(),
+
 							Entry.ID
 						),
 					);
@@ -1302,10 +1436,14 @@ pub fn Build_With_Changed(
 					}) {
 						Add(
 							&mut Acc.Gates,
+
 							"TypeScriptValidity",
+
 							format!(
 								"{} {} owns generated TypeScript outputs",
+
 								Entry.Kind.Label(),
+
 								Entry.ID
 							),
 						);
@@ -1322,20 +1460,31 @@ pub fn Build_With_Changed(
 
 		Expand_Shard(
 			&mut Acc,
+
 			Shard,
+
 			&Reason,
+
 			&Validator_Shards,
+
 			&Gate_Shards,
+
 			&Row_Shards,
+
 			Rows,
 		);
 	}
 
 	if Changed.is_empty()
+
 		&& Request.Affected.is_empty()
+
 		&& Request.Owners.is_empty()
+
 		&& Request.Generators.is_empty()
+
 		&& Request.Shards.is_empty()
+
 	{
 		return Ok(Unchanged_Plan(Changed));
 	}
@@ -1370,11 +1519,14 @@ pub fn Build_With_Changed(
 					Gate.Kind == Gate_Kind::Validator
 						&& Gate.Name == Validator.as_str()
 				}) && !Acc.Rows.contains_key(Row.ID)
+
 				{
 					Acc.Rows.insert(
 						Row.ID.to_string(),
+
 						BBTreeSet::from([format!(
 							"validator {Validator} is mapped by matrix row {}",
+
 							Row.ID
 						)]),
 					);
@@ -1392,11 +1544,14 @@ pub fn Build_With_Changed(
 					Gate.Kind == Gate_Kind::Gate
 						&& Gate.Name == Gate_Name.as_str()
 				}) && !Acc.Rows.contains_key(Row.ID)
+
 				{
 					Acc.Rows.insert(
 						Row.ID.to_string(),
+
 						BBTreeSet::from([format!(
 							"gate {Gate_Name} is mapped by matrix row {}",
+
 							Row.ID
 						)]),
 					);
@@ -1417,12 +1572,18 @@ pub fn Build_With_Changed(
 				if Is_Validator(Entry.Gate) {
 					if Add(
 						&mut Acc.Validators,
+
 						Entry.Gate,
+
 						format!(
 							"{} {} gate {} resolves to validator {}",
+
 							Entry.Kind.Label(),
+
 							Entry.ID,
+
 							Entry.Gate,
+
 							Entry.Gate
 						),
 					) {
@@ -1433,9 +1594,13 @@ pub fn Build_With_Changed(
 					Entry.Gate,
 					format!(
 						"{} {} gate {} resolves to gate {}",
+
 						Entry.Kind.Label(),
+
 						Entry.ID,
+
 						Entry.Gate,
+
 						Entry.Gate
 					),
 				) {
@@ -1447,19 +1612,26 @@ pub fn Build_With_Changed(
 				let Source = Row_Source_Path(Row);
 
 				if Source_Matches(Entry.Source, Source)
+
 					|| Entry
 						.Inputs
 						.iter()
 						.any(|Input| Input_Matches(Input, Source))
+
 				{
 					if !Acc.Rows.contains_key(Row.ID) {
 						Acc.Rows.insert(
 							Row.ID.to_string(),
+
 							BBTreeSet::from([format!(
 								"{} {} owns matrix row {} source {}",
+
 								Entry.Kind.Label(),
+
 								Entry.ID,
+
 								Row.ID,
+
 								Row.Source
 							)]),
 						);
@@ -1480,13 +1652,18 @@ pub fn Build_With_Changed(
 						.iter()
 						.any(|Output| Selector_Matches(Output, Input))
 				}) && !Acc.Generators.contains_key(Other.ID)
+
 				{
 					Acc.Generators.insert(
 						Other.ID.to_string(),
+
 						BBTreeSet::from([format!(
 							"{} {} consumes output of {}",
+
 							Other.Kind.Label(),
+
 							Other.ID,
+
 							Entry.ID
 						)]),
 					);
@@ -1501,13 +1678,20 @@ pub fn Build_With_Changed(
 
 					if Add_Declaration(
 						&mut Acc,
+
 						Declaration,
+
 						format!(
 							"{} {} matches {Kind} {} declared {} input {}",
+
 							Entry.Kind.Label(),
+
 							Entry.ID,
+
 							Declaration.Name,
+
 							Declaration.Input.Kind.Label(),
+
 							Declaration.Input.Value
 						),
 					) {
@@ -1520,7 +1704,9 @@ pub fn Build_With_Changed(
 				for Shard in Shards {
 					let Reason = format!(
 						"{} {} touches knowledge shard {Shard}",
+
 						Entry.Kind.Label(),
+
 						Entry.ID
 					);
 
@@ -1528,11 +1714,17 @@ pub fn Build_With_Changed(
 
 					if Expand_Shard(
 						&mut Acc,
+
 						Shard,
+
 						&Reason,
+
 						&Validator_Shards,
+
 						&Gate_Shards,
+
 						&Row_Shards,
+
 						Rows,
 					) {
 						Changed_Any = true;
@@ -1546,6 +1738,7 @@ pub fn Build_With_Changed(
 }
 
 fn Unchanged_Plan(Changed:Vec<String>) -> Plan {
+
 	Plan {
 		Mode:Mode::Unchanged,
 
@@ -1588,6 +1781,7 @@ fn Full_Plan(
 
 	Reasons:&[String],
 ) -> Plan {
+
 	let Rows = ::VerificationMatrix::Registry::Rows();
 
 	let Entries = Entries();
@@ -1656,6 +1850,7 @@ fn Finalize(
 
 	Acc:Accum,
 ) -> Plan {
+
 	let Rows = ::VerificationMatrix::Registry::Rows();
 
 	let Entries = Entries();
@@ -1850,6 +2045,7 @@ fn Finalize(
 }
 
 fn Gate_Order(Rows:&[Row], Entries:&[Entry]) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Push = |Name:&str| {
@@ -1888,6 +2084,7 @@ fn Gate_Order(Rows:&[Row], Entries:&[Entry]) -> Vec<String> {
 }
 
 fn Anchor_Order(Rows:&[Row], Unit:bool) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Push = |Name:String| {
@@ -1909,7 +2106,9 @@ fn Anchor_Order(Rows:&[Row], Unit:bool) -> Vec<String> {
 
 		for Control in Row.Negative_Controls {
 			if (Unit && Control.Kind == Control_Kind::Unit_Test)
+
 				|| (!Unit && Control.Kind == Control_Kind::Vitest_Test)
+
 			{
 				Push(Control.Reference.to_string());
 			}
@@ -1918,7 +2117,9 @@ fn Anchor_Order(Rows:&[Row], Unit:bool) -> Vec<String> {
 		for Probe in Row.Packaged_Probes {
 			for Control in Probe.Negative_Controls {
 				if (Unit && Control.Kind == Control_Kind::Unit_Test)
+
 					|| (!Unit && Control.Kind == Control_Kind::Vitest_Test)
+
 				{
 					Push(Control.Reference.to_string());
 				}
@@ -1930,6 +2131,7 @@ fn Anchor_Order(Rows:&[Row], Unit:bool) -> Vec<String> {
 }
 
 fn Probe_Order(Rows:&[Row]) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	for Row in Rows {
@@ -1946,16 +2148,19 @@ fn Probe_Order(Rows:&[Row]) -> Vec<String> {
 }
 
 fn Is_Validator(Name:&str) -> bool {
+
 	crate::Registry::Validators().iter().any(|Each| Each.Name == Name)
 }
 
 fn Select_Row(Acc:&mut Accum, Row:&Row, Reason:String) {
+
 	Acc.Rows.entry(Row.ID.to_string()).or_default().insert(Reason);
 
 	Expand_Row(Acc, Row);
 }
 
 fn Expand_Row(Acc:&mut Accum, Row:&Row) -> bool {
+
 	let mut New = false;
 
 	for Gate in Row.Structural_Gates {
@@ -1963,7 +2168,9 @@ fn Expand_Row(Acc:&mut Accum, Row:&Row) -> bool {
 			Gate_Kind::Validator => {
 				New |= Add(
 					&mut Acc.Validators,
+
 					Gate.Name,
+
 					format!("declared by matrix row {}", Row.ID),
 				);
 			},
@@ -1971,7 +2178,9 @@ fn Expand_Row(Acc:&mut Accum, Row:&Row) -> bool {
 			Gate_Kind::Gate => {
 				New |= Add(
 					&mut Acc.Gates,
+
 					Gate.Name,
+
 					format!("declared by matrix row {}", Row.ID),
 				);
 			},
@@ -1981,7 +2190,9 @@ fn Expand_Row(Acc:&mut Accum, Row:&Row) -> bool {
 	for Test in Row.Unit_Tests {
 		New |= Add(
 			&mut Acc.Unit_Tests,
+
 			&format!("{}#{}", Test.Path, Test.Name),
+
 			format!("declared by matrix row {}", Row.ID),
 		);
 	}
@@ -1989,7 +2200,9 @@ fn Expand_Row(Acc:&mut Accum, Row:&Row) -> bool {
 	for Test in Row.Vitest_Tests {
 		New |= Add(
 			&mut Acc.Vitest_Tests,
+
 			&format!("{}#{}", Test.Path, Test.Name),
+
 			format!("declared by matrix row {}", Row.ID),
 		);
 	}
@@ -1997,13 +2210,17 @@ fn Expand_Row(Acc:&mut Accum, Row:&Row) -> bool {
 	for Probe in Row.Packaged_Probes {
 		New |= Add(
 			&mut Acc.Probes,
+
 			&format!("{}#{}", Probe.Scenario, Probe.Token),
+
 			format!("declared by matrix row {}", Row.ID),
 		);
 
 		New |= Add(
 			&mut Acc.Scenarios,
+
 			Probe.Scenario,
+
 			format!("packaged probe declared by matrix row {}", Row.ID),
 		);
 
@@ -2020,6 +2237,7 @@ fn Expand_Row(Acc:&mut Accum, Row:&Row) -> bool {
 }
 
 fn Expand_Control(Acc:&mut Accum, Row:&Row, Control:&Negative_Control) -> bool {
+
 	let Reason = format!("negative control declared by matrix row {}", Row.ID);
 
 	match Control.Kind {
@@ -2038,18 +2256,22 @@ fn Expand_Control(Acc:&mut Accum, Row:&Row, Control:&Negative_Control) -> bool {
 }
 
 fn Select_Entry(Acc:&mut Accum, Entry:&Entry, Reason:String) {
+
 	Add(&mut Acc.Generators, Entry.ID, Reason);
 }
 
 fn Select_Scenario(Acc:&mut Accum, ID:&str, Reason:String) {
+
 	Add(&mut Acc.Scenarios, ID, Reason);
 }
 
 fn Row_Source_Path(Row:&Row) -> &str {
+
 	Row.Source.split('#').next().unwrap_or("")
 }
 
 pub(crate) fn Row_Source_Matches(Row:&Row, File:&str) -> bool {
+
 	let Source = Row_Source_Path(Row);
 
 	if Source.is_empty() {
@@ -2068,6 +2290,7 @@ pub(crate) fn Row_Source_Matches(Row:&Row, File:&str) -> bool {
 }
 
 fn Entry_File_Match(Entry:&Entry, File:&str) -> Option<String> {
+
 	if Source_Matches(Entry.Source, File) {
 		return Some(format!("source {}", Entry.Source));
 	}
@@ -2088,6 +2311,7 @@ fn Entry_File_Match(Entry:&Entry, File:&str) -> Option<String> {
 }
 
 pub(crate) fn Source_Matches(Source:&str, File:&str) -> bool {
+
 	if Source.is_empty() {
 		return false;
 	}
@@ -2104,12 +2328,17 @@ pub(crate) fn Source_Matches(Source:&str, File:&str) -> bool {
 }
 
 pub(crate) fn Input_Matches(Input:&str, File:&str) -> bool {
+
 	let Text = Input.trim();
 
 	if Text.is_empty()
+
 		|| Text.contains(' ')
+
 		|| Text.contains("::")
+
 		|| Text.contains('#')
+
 	{
 		return false;
 	}
@@ -2126,12 +2355,17 @@ pub(crate) fn Input_Matches(Input:&str, File:&str) -> bool {
 }
 
 pub(crate) fn Output_Matches(Output:&str, File:&str) -> bool {
+
 	let Path = Output.split('#').next().unwrap_or("").trim();
 
 	if Path.is_empty()
+
 		|| Path.starts_with("Target/")
+
 		|| Path.contains(' ')
+
 		|| Path.contains("::")
+
 	{
 		return false;
 	}
@@ -2140,6 +2374,7 @@ pub(crate) fn Output_Matches(Output:&str, File:&str) -> bool {
 }
 
 pub(crate) fn Selector_Matches(Output:&str, Input:&str) -> bool {
+
 	let Output = Output.trim();
 
 	let Input = Input.trim();
@@ -2186,6 +2421,7 @@ pub(crate) fn Selector_Matches(Output:&str, Input:&str) -> bool {
 }
 
 fn Glob_Matches(Pattern:&str, Path:&str) -> bool {
+
 	let Pattern_Chars:Vec<char> = Pattern.chars().collect();
 
 	let Path_Chars:Vec<char> = Path.chars().collect();
@@ -2194,6 +2430,7 @@ fn Glob_Matches(Pattern:&str, Path:&str) -> bool {
 }
 
 fn Glob_Here(Pattern:&[char], Path:&[char]) -> bool {
+
 	if Pattern.is_empty() {
 		return Path.is_empty();
 	}
@@ -2241,6 +2478,7 @@ fn Glob_Here(Pattern:&[char], Path:&[char]) -> bool {
 
 /// Normalize a path to forward slashes without a leading `./` or trailing `/`.
 pub fn Normalize(Text:&str) -> String {
+
 	let mut Out = Hosted::Path::Slash::Fn(Text.trim());
 
 	while Out.starts_with("./") {
@@ -2256,6 +2494,7 @@ pub fn Normalize(Text:&str) -> String {
 
 /// Resolve one `--Affected` path to a Land-root-relative normalized path.
 pub fn Relative_Input(Root:&Path, Text:&str) -> String {
+
 	let Normal = Normalize(Text);
 
 	let Candidate = Path::new(&Normal);
@@ -2270,6 +2509,7 @@ pub fn Relative_Input(Root:&Path, Text:&str) -> String {
 /// Whether `File` equals `Target`, is under it, or is a directory containing
 /// it.
 pub(crate) fn Path_Matches(File:&str, Target:&str) -> bool {
+
 	let File = File.trim_end_matches('/');
 
 	let Target = Target.trim_end_matches('/');
@@ -2280,10 +2520,12 @@ pub(crate) fn Path_Matches(File:&str, Target:&str) -> bool {
 
 	File == Target
 		|| File.starts_with(&format!("{Target}/"))
+
 		|| Target.starts_with(&format!("{File}/"))
 }
 
 fn Definition_Scenario(Root:&Path, File:&str) -> Option<String> {
+
 	if !File.starts_with(Definition_Prefix) || !File.ends_with(".toml") {
 		return None;
 	}
@@ -2297,6 +2539,7 @@ fn Definition_Scenario(Root:&Path, File:&str) -> Option<String> {
 	if ::Scenario::Builtin::Identifiers()
 		.iter()
 		.any(|Each| *Each == ID.as_str())
+
 	{
 		Some(ID)
 	} else {
@@ -2307,6 +2550,7 @@ fn Definition_Scenario(Root:&Path, File:&str) -> Option<String> {
 /// Parse one `git status --porcelain` line into changed paths (both sides of a
 /// rename or copy).
 pub fn Parse_Porcelain(Line:&str) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	if Line.len() < 4 {
@@ -2347,9 +2591,11 @@ fn Collect_Repositories(
 
 	Out:&mut Vec<(PathBuf, String)>,
 ) {
+
 	Out.push((Directory.to_path_buf(), Prefix.to_string()));
 
 	let Ok(Text) = Hosted::Scan::File::Text(&Directory.join(".gitmodules"))
+
 	else {
 		return;
 	};
@@ -2394,6 +2640,7 @@ fn Collect_Repositories(
 /// Uncommitted working-tree changes in the Land root and every nested
 /// submodule, Land-root-relative and sorted.
 pub fn Changed_Files(Root:&Path) -> Result<Vec<String>, String> {
+
 	let mut Repositories:Vec<(PathBuf, String)> = Vec::new();
 
 	Collect_Repositories(Root, "", &mut Repositories);
@@ -2411,15 +2658,23 @@ pub fn Changed_Files(Root:&Path) -> Result<Vec<String>, String> {
 
 		let Done = ::Runtime::Command::Run::Fn(
 			"git",
+
 			&[
 				"-c",
+
 				"core.quotePath=false",
+
 				"-C",
+
 				&Directory_Text,
+
 				"status",
+
 				"--porcelain",
+
 				"--untracked-files=all",
 			],
+
 			Root,
 		)
 		.map_err(|Error| format!("git status in {Directory_Text}: {Error}"))?;
@@ -2427,7 +2682,9 @@ pub fn Changed_Files(Root:&Path) -> Result<Vec<String>, String> {
 		if Done.Code != 0 {
 			return Err(format!(
 				"git status in {Directory_Text} exited {}: {}",
+
 				Done.Code,
+
 				Done.Stderr.trim()
 			));
 		}
@@ -2455,6 +2712,7 @@ pub fn Changed_Files(Root:&Path) -> Result<Vec<String>, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use ::GeneratorRegistry::{Input_Declaration, Input_Kind};
 
 use ::VerificationMatrix::Model::{

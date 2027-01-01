@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Into:&mut BBTreeMap<String, PathBuf>,
 ) -> Result<(), Fault::VerifyFaultEnum> {
+
 	for Path in
 		Hosted::Walk::FilesAnyResult::Fn(One, &[]).map_err(Fault::VerifyFaultEnum::Read)?
 	{

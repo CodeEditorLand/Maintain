@@ -3,6 +3,7 @@
 /// The request document Maintain writes for Rest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractRequestRow {
+
 	/// `land.rest.bundle.request.v1`.
 	#[serde(rename = "schema")]
 	pub Schema:String,
@@ -65,6 +66,7 @@ pub struct ContractRequestRow {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::{
 	Deserialize,
 	Serialize,
@@ -78,4 +80,5 @@ use crate::Build::{
 		},
 	},
 };
+
 use self::ContractRequestRow as Request;

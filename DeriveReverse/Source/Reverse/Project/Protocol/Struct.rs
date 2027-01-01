@@ -13,6 +13,7 @@
 /// The selected ExtHost protocol projection.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProjectProtocol {
+
 	/// The `ExtHost*` proxy rows, sorted by `ID` then `Interface`.
 	pub Proxies:Vec<Proxy::ProtocolProxy>,
 
@@ -24,14 +25,19 @@ pub struct ProjectProtocol {
 // Canonical DeriveReverseProjectProtocol Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectProtocolKind,
+
 	"DeriveReverseProjectProtocol",
+
 	ProjectProtocol,
+
 	Columns = ["Proxies", "Shapes"]
 );
+
 /// Canonical Container row for one ProjectProtocol.
 pub type ProjectProtocolContainer = Carrier::Row<ProjectProtocolKind>;
 
 impl ProjectProtocol {
+
 	/// Wraps this ProjectProtocol row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectProtocolContainer {
 		ProjectProtocolContainer::From_Body(String::from("DeriveReverseProjectProtocol"), self.clone())

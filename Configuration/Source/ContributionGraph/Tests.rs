@@ -41,6 +41,7 @@ fn Profile(
 
 	ExtensionHost:&str,
 ) -> ProfileRow {
+
 	ProfileRow {
 		Name:Name.to_string(),
 
@@ -58,7 +59,9 @@ fn Profile(
 
 		ReachableSides:Liveness::Reachable_Sides(
 			Shell,
+
 			Workbench,
+
 			ExtensionHost,
 		),
 
@@ -67,6 +70,7 @@ fn Profile(
 }
 
 fn Empty_Contributions() -> ContributionFact {
+
 	ContributionFact {
 		Schema:String::from("Land.VSCodeContributions/1"),
 		..Default::default()
@@ -74,6 +78,7 @@ fn Empty_Contributions() -> ContributionFact {
 }
 
 fn Fixture() -> (InputFacts, Vec<ProfileRow>) {
+
 	let Extension = ManifestExtension {
 		ID:String::from("test.ext"),
 
@@ -195,8 +200,10 @@ fn Fixture() -> (InputFacts, Vec<ProfileRow>) {
 
 			Inputs:Vec::new(),
 		},
+
 		vec![
 			Profile("desktop", "Tauri", "Bundled", "CocoonNode"),
+
 			Profile("headless", "Browser", "None", "None"),
 		],
 	)
@@ -204,13 +211,16 @@ fn Fixture() -> (InputFacts, Vec<ProfileRow>) {
 
 #[test]
 fn gates_split_desktop_and_web_workbench_entries() {
+
 	assert_eq!(
 		Liveness::Live_Entries("Tauri", "Bundled"),
+
 		vec![String::from("common"), String::from("desktop")]
 	);
 
 	assert_eq!(
 		Liveness::Live_Entries("Browser", "Static"),
+
 		vec![String::from("common"), String::from("web")]
 	);
 
@@ -218,19 +228,24 @@ fn gates_split_desktop_and_web_workbench_entries() {
 
 	assert!(Liveness::Extension_Live(
 		&Profile("browser", "Browser", "None", "WebWorker"),
+
 		"",
+
 		"./out/browser.js",
 	));
 
 	assert!(!Liveness::Extension_Live(
 		&Profile("headless", "Node", "None", "None"),
+
 		"",
+
 		"./out/browser.js",
 	));
 }
 
 #[test]
 fn join_resolves_references_and_flags_orphans() {
+
 	let (Facts, Profiles) = Fixture();
 
 	let First = Compute::Fn(&Facts, &Profiles);
@@ -313,6 +328,7 @@ fn join_resolves_references_and_flags_orphans() {
 
 #[test]
 fn joins_rest_normalized_terminal_profile_and_uri_activation_events() {
+
 	let (mut Facts, Profiles) = Fixture();
 
 	let Extension = &mut Facts.Contributions.Extensions[0];
@@ -322,13 +338,17 @@ fn joins_rest_normalized_terminal_profile_and_uri_activation_events() {
 
 	Extension.ImplicitActivationEvents = vec![
 		String::from("onCommand:test.cmd"),
+
 		String::from("onTerminalProfile:extension.js-debug.debugTerminal"),
 	];
 
 	Extension.NormalizedActivationEvents = vec![
 		String::from("onCommand:test.cmd"),
+
 		String::from("onDebugResolve:node"),
+
 		String::from("onTerminalProfile:extension.js-debug.debugTerminal"),
+
 		String::from("onUri:test.ext"),
 	];
 
@@ -350,6 +370,7 @@ fn joins_rest_normalized_terminal_profile_and_uri_activation_events() {
 
 	assert!(
 		Event("onUri:test.ext").Declared,
+
 		"declared `onUri` normalizes to the scoped event"
 	);
 
@@ -360,6 +381,7 @@ fn joins_rest_normalized_terminal_profile_and_uri_activation_events() {
 
 #[test]
 fn does_not_rederive_activation_events_from_contribution_projections() {
+
 	let (mut Facts, Profiles) = Fixture();
 
 	let Extension = &mut Facts.Contributions.Extensions[0];
@@ -384,6 +406,7 @@ fn does_not_rederive_activation_events_from_contribution_projections() {
 			.ActivationEvents
 			.iter()
 			.any(|Each| Each.Event == "onLanguage:lang.bare"),
+
 		"Rest omits onLanguage without a language configuration; the graph must not add it back"
 	);
 
@@ -392,12 +415,14 @@ fn does_not_rederive_activation_events_from_contribution_projections() {
 			.ActivationEvents
 			.iter()
 			.any(|Each| Each.Event == "onView:view.a"),
+
 		"Rest is the single owner of implicit activation-event normalization"
 	);
 }
 
 #[test]
 fn liveness_counts_follow_the_profile_gates() {
+
 	let (Facts, Profiles) = Fixture();
 
 	let Computed = Compute::Fn(&Facts, &Profiles);
@@ -433,6 +458,7 @@ fn liveness_counts_follow_the_profile_gates() {
 
 #[test]
 fn digest_is_deterministic_and_changes_with_input() {
+
 	let (Facts, Profiles) = Fixture();
 
 	let First = Compute::Fn(&Facts, &Profiles).Graph;
@@ -461,6 +487,7 @@ fn _Unused(_:Graph) {}
 
 #[test]
 fn compact_liveness_projection_is_small_and_profile_only() {
+
 	let (Facts, Profiles) = Fixture();
 
 	let Graph = Compute::Fn(&Facts, &Profiles).Graph;
@@ -477,6 +504,7 @@ fn compact_liveness_projection_is_small_and_profile_only() {
 
 	assert!(
 		Compact.contains("while (Low <= High)"),
+
 		"profile lookup must binary-search the sorted PROFILES table"
 	);
 
@@ -484,6 +512,7 @@ fn compact_liveness_projection_is_small_and_profile_only() {
 
 	assert!(
 		!Compact.contains("PROFILES.find("),
+
 		"profile lookup must not linearly scan PROFILES"
 	);
 
@@ -493,23 +522,30 @@ fn compact_liveness_projection_is_small_and_profile_only() {
 
 	assert!(
 		Compact.contains("const LivenessStrings: readonly string[] = ["),
+
 		"compact liveness projection shares one string pool"
 	);
 
 	assert!(
 		!Compact.contains("\"LiveCommands\":"),
+
 		"compact liveness projection must not carry per-row field names"
 	);
 
 	for Table in [
 		"export const COMMANDS",
+
 		"export const MODULES",
+
 		"export const EXTENSIONS",
+
 		"export const ORPHANS",
+
 		"export function IsLive(",
 	] {
 		assert!(
 			!Compact.contains(Table),
+
 			"compact liveness projection must not carry `{Table}`"
 		);
 	}
@@ -524,19 +560,25 @@ fn compact_liveness_projection_is_small_and_profile_only() {
 
 	for Table in [
 		"export const COMMANDS",
+
 		"export const MODULES",
+
 		"export const EXTENSIONS",
+
 		"export const ORPHANS",
+
 		"export function IsLive(",
 	] {
 		assert!(
 			!Full.contains(Table),
+
 			"full projection must not compile in row table `{Table}`"
 		);
 	}
 }
 
 fn Candidate(Kind:&str, ID:&str, Confidence:&str) -> PruneCandidate {
+
 	PruneCandidate {
 		Kind:String::from(Kind),
 
@@ -550,21 +592,31 @@ fn Candidate(Kind:&str, ID:&str, Confidence:&str) -> PruneCandidate {
 
 #[test]
 fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
+
 {
+
 	let Graph = Graph {
 		Digest:String::from("graph-digest"),
 
 		PruneCandidates:vec![
 			Candidate("WorkbenchModule", "vs/dead/orphan.ts", "High"),
+
 			Candidate("WorkbenchModule", "vs/dead/other.tsx", "High"),
+
 			Candidate(
 				"WorkbenchModule",
+
 				"vs/workbench/workbench.desktop.main.ts",
+
 				"High",
 			),
+
 			Candidate("WorkbenchModule", "extensions/foo/bar.ts", "High"),
+
 			Candidate("WorkbenchModule", "vs/workbench/imported.ts", "High"),
+
 			Candidate("WorkbenchModule", "vs/workbench/live.ts", "High"),
+
 			Candidate("Command", "dead.cmd", "Review"),
 		],
 
@@ -584,6 +636,7 @@ fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
 
 				Orphan:false,
 			},
+
 			ModuleNode {
 				Module:String::from("vs/workbench/live.ts"),
 
@@ -628,6 +681,7 @@ fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
 
 	assert_eq!(
 		Row("vs/workbench/workbench.desktop.main.ts").Reason,
+
 		"required-entry"
 	);
 
@@ -635,6 +689,7 @@ fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
 
 	assert_eq!(
 		Row("vs/workbench/imported.ts").Reason,
+
 		"imported-by-workbench-module"
 	);
 
@@ -654,6 +709,7 @@ fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
 	assert!(
 		Rendered.contains(&format!(
 			"pub const PLAN_DIGEST:&str = {:?};",
+
 			Plan.Digest
 		))
 	);
@@ -669,10 +725,13 @@ fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
 
 #[test]
 fn dce_plan_rejects_tampered_rows() {
+
 	let Graph = Graph {
 		PruneCandidates:vec![Candidate(
 			"WorkbenchModule",
+
 			"vs/dead/orphan.ts",
+
 			"High",
 		)],
 		..Default::default()
@@ -699,6 +758,7 @@ fn dce_plan_rejects_tampered_rows() {
 
 #[test]
 fn Validate_Hooks_Refuse_Empty_Edge_And_Finding_Fields() {
+
 	let Edge = ::ContributionGraph::Model::Edge {
 		From: String::new(),
 

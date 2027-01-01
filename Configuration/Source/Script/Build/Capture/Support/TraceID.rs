@@ -2,6 +2,7 @@
 
 /// A per-run trace id: sixteen random bytes as thirty-two hex digits.
 pub(crate) fn Fn() -> String {
+
 	let mut Bytes = [0u8; 16];
 
 	match fs::File::open("/dev/urandom") {

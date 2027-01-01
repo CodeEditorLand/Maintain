@@ -12,6 +12,7 @@
 /// One selected source module, projected.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct ContractProjection {
+
 	/// The schema this projection was written as.
 	pub Schema:String,
 
@@ -38,6 +39,7 @@ pub struct ContractProjection {
 
 /// Validates one ContractProjection row: Schema is required.
 pub fn Validate_ContractProjection(Body:&ContractProjection) -> Result<(), String> {
+
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("DeriveEditorContractProjection: Schema is required"));
 	}
@@ -48,15 +50,21 @@ pub fn Validate_ContractProjection(Body:&ContractProjection) -> Result<(), Strin
 // Canonical DeriveEditorContractProjection Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractProjectionKind,
+
 	"DeriveEditorContractProjection",
+
 	ContractProjection,
+
 	Columns = ["Schema", "Source", "Module", "Diagnostic", "Generator"],
+
 	Validate = Validate_ContractProjection
 );
+
 /// Canonical Container row for one ContractProjection.
 pub type ContractProjectionContainer = Carrier::Row<ContractProjectionKind>;
 
 impl ContractProjection {
+
 	/// Wraps this ContractProjection row as one canonical Container row.
 	pub fn As_Container(&self) -> ContractProjectionContainer {
 		ContractProjectionContainer::From_Body(format!("DeriveEditorContractProjection:{}", self.Schema), self.clone())

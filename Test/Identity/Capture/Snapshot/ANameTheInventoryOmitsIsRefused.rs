@@ -4,14 +4,18 @@
 /// naming it.
 #[test]
 fn ANameTheInventoryOmitsIsRefused() {
+
 	let mut Inventory = crate::Support::InventoryOf::Fn();
 
 	Inventory.Environment.retain(|Each| Each.Name != "TARGET");
 
 	match Configuration::Read::Fn(
 		Schema::IdentitySchema::Current,
+
 		Profile::IdentityProfile::Declared,
+
 		&Inventory,
+
 		Environment,
 	) {
 		Err(Error::IdentityErrorEnum::Refused(Reason)) => {

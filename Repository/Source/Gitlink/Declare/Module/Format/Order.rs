@@ -3,6 +3,7 @@
 /// Where a key sorts: `path`, `url`, `ignore`, `branch`, then everything else
 /// by name.
 pub fn Fn(Key:&str) -> (u8, String) {
+
 	(
 		match Key {
 			"path" => 0,
@@ -15,6 +16,7 @@ pub fn Fn(Key:&str) -> (u8, String) {
 
 			_ => 4,
 		},
+
 		Key.to_string(),
 	)
 }

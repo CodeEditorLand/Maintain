@@ -26,6 +26,7 @@ pub fn From_Plan(
 
 	Build_Command:bool,
 ) -> ErrorResultType<()> {
+
 	let Entry = &Context.Entry;
 
 	println!("\nProfile:: {}", Context.Plan.Profile.as_str().green());
@@ -115,8 +116,10 @@ pub fn From_Plan(
 	if Build_Command {
 		println!(
 			"\nBuild Command: {}",
+
 			crate::Configuration::Profile::CLI::Inspect::Command::Fn(
 				&Context.Plan.Base,
+
 				Config
 			)
 		);
@@ -128,6 +131,7 @@ pub fn From_Plan(
 }
 
 use colored::Colorize;
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::Configuration;

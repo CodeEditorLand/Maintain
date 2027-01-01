@@ -7,6 +7,7 @@
 /// `Rest server`, so the tree closed through the seam is the one the profile
 /// asked for (`Prepare()` forwards the resolved environment).
 pub(crate) struct ProducerRest_Producer {
+
 	/// The resolved `Rest` binary to run as `Rest server`.
 	pub(crate) Program:String,
 
@@ -22,6 +23,7 @@ pub mod ImplProducer;
 use std::path::PathBuf;
 
 use self::ProducerRest_Producer as Rest_Producer;
+
 use crate::Build::Driver::CLI::{
 	Resolve::{
 		Build::Fn as Build,

@@ -3,6 +3,7 @@
 /// A discovered generator with no registry row is refused.
 #[test]
 fn MissingRowIsRefused() {
+
 	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Ledger = LibraryMaintain::Registry::Ledger::Fn();
@@ -27,6 +28,7 @@ fn MissingRowIsRefused() {
 	assert!(
 		Error.contains("Maintain.Codegen.Reverse")
 			&& Error.contains("registry rows"),
+
 		"unexpected refusal: {Error}"
 	);
 }

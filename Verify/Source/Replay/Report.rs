@@ -12,6 +12,7 @@
 /// The result of one comparison.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReplayReportRow {
+
 	/// True when every relative path exists in both trees with equal
 	/// bytes.
 	pub Identical:bool,
@@ -28,6 +29,7 @@ pub struct ReplayReportRow {
 
 /// Validates one replay report: Identical implies no divergence and Truncated implies recorded divergences.
 pub fn Validate_Replay_Report(Body:&ReplayReportRow) -> Result<(), String> {
+
 	if Body.Identical && !Body.Divergences.is_empty() {
 		return Err(String::from(
 			"verify replay report: Identical requires no Divergences",
@@ -46,15 +48,21 @@ pub fn Validate_Replay_Report(Body:&ReplayReportRow) -> Result<(), String> {
 // Canonical replay-report Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ReplayReportKind,
+
 	"VerifyReplayReport",
+
 	ReplayReportRow,
+
 	Columns = ["Identical", "Compared", "Divergences", "Truncated"],
+
 	Validate = Validate_Replay_Report
 );
+
 /// Canonical Container row for one replay comparison report.
 pub type ReplayReportContainer = Carrier::Row<ReplayReportKind>;
 
 impl ReplayReportRow {
+
 	/// Compared paths measured in Containers (1 path = 1 C).
 	pub fn Compared_Count(&self) -> Carrier::ContainerCount {
 		Carrier::ContainerCount::New(self.Compared as u64)

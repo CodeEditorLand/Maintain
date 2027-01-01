@@ -51,6 +51,7 @@
 
 /// Emit the generated Rust and TypeScript environment accessors.
 pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
+
 	let Rust_At = LandRoot.join("Substrate/Hosted/Source/Environment/Typed.rs");
 
 	let TypeScript_At = LandRoot
@@ -70,26 +71,43 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let mut Jobs: Vec<::CodegenOutput::Output::Batch::Verbatim_Job> = vec![
 		::CodegenOutput::Output::Batch::Verbatim_Job {
 			At: Rust_At,
+
 			Producer,
+
 			Renderer: "Codegen::Generator::EnvironmentRegistry::RenderRust/1",
+
 			Material: Material.clone(),
+
 			Label: "environment registry rust projection",
+
 			Render: Box::new(|| Hosted::Environment::Render::Rust()),
 		},
+
 		::CodegenOutput::Output::Batch::Verbatim_Job {
 			At: TypeScript_At,
+
 			Producer,
+
 			Renderer: "Codegen::Generator::EnvironmentRegistry::RenderTypeScript/1",
+
 			Material: Material.clone(),
+
 			Label: "environment registry typescript projection",
+
 			Render: Box::new(|| Hosted::Environment::Render::TypeScript()),
 		},
+
 		::CodegenOutput::Output::Batch::Verbatim_Job {
 			At: TypeScript_Reader_At,
+
 			Producer,
+
 			Renderer: "Codegen::Generator::EnvironmentRegistry::RenderTypeScriptReader/1",
+
 			Material: Material.clone(),
+
 			Label: "environment registry typescript reader projection",
+
 			Render: Box::new(|| {
 				Hosted::Environment::Render::TypeScript_Reader()
 			}),
@@ -104,6 +122,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		let Owner_Material =
 			::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
 				Material.as_str(),
+
 				Owner,
 			]);
 
@@ -134,8 +153,11 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	Changed |= ::CodegenOutput::Output::Prune::Fn(
 		&LandRoot
 			.join("Element/Common/TypeScript/Generated/EnvironmentRegistry"),
+
 		&Keep,
+
 		DryRun,
+
 		"environment registry",
 	)?;
 

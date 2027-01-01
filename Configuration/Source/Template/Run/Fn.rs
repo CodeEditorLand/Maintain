@@ -27,6 +27,7 @@
 /// `Runtime::Project::Fn` fails, and `Enum::IO` when the existing index cannot
 /// be read for a reason other than absence.
 pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<bool> {
+
 	let Target = match Out {
 		Some(Each) => Each.to_path_buf(),
 
@@ -41,9 +42,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<boo
 
 	let Identity = ::TemplateCore::Stage::Identity(
 		"index",
+
 		&::TemplateCore::Stage::Input(
 			"index",
+
 			&At,
+
 			&Index_Digest(LandRoot, &Metadata),
 		),
 	);
@@ -63,8 +67,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<boo
 	if Hit {
 		Report::Line::Fn(
 			Word::Note,
+
 			&[
 				"template",
+
 				&format!("{} element template(s)", Registry::Names.len()),
 			],
 		);
@@ -92,9 +98,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<boo
 
 			let Identity = ::TemplateCore::Stage::Identity(
 				&format!("card/{Name}"),
+
 				&::TemplateCore::Stage::Input(
 					"card",
+
 					&Card_At,
+
 					&Card_Digest(LandRoot, Name, Emoji, &Url, &Metadata),
 				),
 			);
@@ -106,8 +115,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<boo
 				Some(Text) => {
 					Record_Documentation(
 						Documentation_Kind::Template_Card,
+
 						Card_Cache,
+
 						Card_Why,
+
 						false,
 					);
 
@@ -121,17 +133,24 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<boo
 					if !DryRun {
 						::TemplateCore::Stage::Card_Store(
 							&Manager,
+
 							LandRoot,
+
 							&Identity,
+
 							&Card_At,
+
 							&Text,
 						);
 					}
 
 					Record_Documentation(
 						Documentation_Kind::Template_Card,
+
 						Card_Cache,
+
 						Card_Why,
+
 						true,
 					);
 
@@ -144,7 +163,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<boo
 
 		let Text = Eliminate::Stage::Emit::Form::Fn(
 			&Target,
+
 			&Index::Fn::Fn(&Cards).map_err(RuntimeErrorEnum::Refused)?,
+
 			"Maintain Template",
 		)
 		.map_err(|Each| RuntimeErrorEnum::Refused(Each.to_string()))?;
@@ -159,6 +180,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<boo
 
 		Report::Line::Fn(
 			Word::Note,
+
 			&["template", &format!("{} element template(s)", Cards.len())],
 		);
 
@@ -200,8 +222,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<boo
 
 	Record_Documentation(
 		Documentation_Kind::Template_Index,
+
 		Index_Cache,
+
 		Index_Why,
+
 		Changed,
 	);
 
@@ -214,6 +239,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<boo
 
 		Report::Detail::Fn(
 			Word::Note,
+
 			&["npmrc", if Each { "projected" } else { "unchanged" }],
 		);
 
@@ -224,6 +250,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<boo
 
 		Report::Detail::Fn(
 			Word::Note,
+
 			&["profiles", if Each { "projected" } else { "unchanged" }],
 		);
 
@@ -235,6 +262,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<boo
 
 		Report::Detail::Fn(
 			Word::Note,
+
 			&["cargo-config", if Each { "projected" } else { "unchanged" }],
 		);
 
@@ -245,6 +273,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<boo
 
 		Report::Detail::Fn(
 			Word::Note,
+
 			&["tsconfig-check", if Each { "projected" } else { "unchanged" }],
 		);
 
@@ -255,6 +284,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<boo
 
 		Report::Detail::Fn(
 			Word::Note,
+
 			&["exclusions", if Each { "projected" } else { "unchanged" }],
 		);
 
@@ -266,16 +296,21 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<boo
 
 /// The current semantic input digest of the generated Element index.
 pub fn Input_Digest(LandRoot:&Path) -> String {
+
 	let Metadata = ::TemplateCore::Stage::Metadata_Digest(LandRoot);
 
 	Index_Digest(LandRoot, &Metadata)
 }
 
 fn Index_Digest(LandRoot:&Path, Metadata:&str) -> String {
+
 	let mut Parts:Vec<String> = vec![
 		String::from("land.template-index/1"),
+
 		::TemplateCore::Stage::Generator.to_string(),
+
 		Metadata.to_string(),
+
 		Registry::Names.len().to_string(),
 	];
 
@@ -307,23 +342,32 @@ fn Card_Digest(
 
 	Metadata:&str,
 ) -> String {
+
 	Hosted::Stage::Digest_Parts(&[
 		"land.template-card/1",
+
 		::TemplateCore::Stage::Generator,
+
 		Metadata,
+
 		Name,
+
 		Emoji,
+
 		Url,
+
 		&Source_Digest(LandRoot, Name),
 	])
 }
 
 fn Source_Digest(LandRoot:&Path, Name:&str) -> String {
+
 	Hosted::Digest::File::Fn(&Template_File(LandRoot, Name))
 		.unwrap_or_else(|_| String::from("unavailable"))
 }
 
 fn Template_File(LandRoot:&Path, Name:&str) -> PathBuf {
+
 	let Element_Root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
 
 	let Checkout = LandRoot.join("Element");
@@ -348,12 +392,15 @@ fn Template_File(LandRoot:&Path, Name:&str) -> PathBuf {
 use std::path::{Path, PathBuf};
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+
 use ::Runtime::Report;
 
 use crate::Template::Registry;
 
 use ::TemplateCore::{Index, Model};
+
 use ::PerformanceDocumentation::{
 	Kind as Documentation_Kind, Record as Record_Documentation,
 };

@@ -64,6 +64,7 @@
 /// write its artefact, or `Enum::Refused` when the operation has no
 /// `Registry::Codegen_Verbs` row.
 pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> ErrorResultType<bool> {
+
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
 			let Some(Row) = crate::Registry::Find_Codegen(Operation) else {
@@ -72,9 +73,13 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> ErrorResultType<
 						"codegen operation `{Operation:?}` is not registered \
 						 in Registry::Codegen_Verbs"
 					))),
+
 					Hosted::Stage::Cache_Status::Uncached,
+
 					Hosted::Stage::Why_Rebuilt::Always_Run,
+
 					None,
+
 					None,
 				);
 			};
@@ -90,6 +95,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> ErrorResultType<
 					Ok(true) => {
 						(
 							Hosted::Stage::Cache_Status::Uncached,
+
 							Hosted::Stage::Why_Rebuilt::Output_Changed,
 						)
 					},
@@ -97,6 +103,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> ErrorResultType<
 					Ok(false) => {
 						(
 							Hosted::Stage::Cache_Status::Uncached,
+
 							Hosted::Stage::Why_Rebuilt::Current,
 						)
 					},
@@ -104,6 +111,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> ErrorResultType<
 					Err(_) => {
 						(
 							Hosted::Stage::Cache_Status::Uncached,
+
 							Hosted::Stage::Why_Rebuilt::Unknown,
 						)
 					},
@@ -115,6 +123,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> ErrorResultType<
 			let Input_Digest =
 				::Generator::Provenance::Digest::Declared_Inputs_Digest(
 					LandRoot,
+
 					Generator.Inputs,
 				);
 
@@ -126,15 +135,21 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> ErrorResultType<
 			let Configuration =
 				::Generator::Provenance::Digest::Configuration_Digest(&[
 					("stage", "maintain-codegen"),
+
 					("operation", Row.Name),
+
 					("schema", Generator.Schema),
+
 					("dry-run", if DryRun { "true" } else { "false" }),
+
 					("outputs", Outputs_Digest.as_str()),
 				]);
 
 			let Identity = Hosted::Stage::Cache::Identity::New(
 				"maintain-codegen",
+
 				Row.Name,
+
 				&format!("{}@{}", Generator.ID, Generator.Version),
 			)
 			.With_Input(&Input_Digest)
@@ -146,7 +161,9 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> ErrorResultType<
 				true => {
 					Hosted::Stage::Cache::Probe(
 						&Manager,
+
 						&Identity,
+
 						|Outputs| {
 							::Generator::Provenance::Digest::Declared_Outputs_Current(
 							LandRoot, Outputs,
@@ -158,13 +175,17 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> ErrorResultType<
 				false => {
 					Hosted::Stage::Cache::Probe_Restore_With(
 						&Manager,
+
 						LandRoot,
+
 						&Identity,
+
 						|Outputs| {
 							::Generator::Provenance::Digest::Declared_Outputs_Current(
 							LandRoot, Outputs,
 						)
 						},
+
 						|Output, Bytes| {
 							::Generator::Provenance::Digest::Restore_Stage_Section(
 							LandRoot, Output, Bytes,
@@ -178,9 +199,13 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> ErrorResultType<
 				Hosted::Stage::Cache::Probe::Hit(Marker) => {
 					(
 						Ok(false),
+
 						Hosted::Stage::Cache_Status::Hit,
+
 						Hosted::Stage::Why_Rebuilt::Current,
+
 						Some(Input_Digest),
+
 						Some(Marker.Output_Digest),
 					)
 				},
@@ -204,6 +229,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> ErrorResultType<
 						let Outputs =
 							::Generator::Provenance::Digest::Declared_Outputs(
 								LandRoot,
+
 								Generator.Outputs,
 							);
 
@@ -212,16 +238,23 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> ErrorResultType<
 
 						let Marker = Hosted::Stage::Cache::Marker::New(
 							&format!("Codegen.{}", Row.Name),
+
 							&Identity,
+
 							&Digest,
+
 							Outputs,
 						);
 
 						let _ = Hosted::Stage::Cache::Record_With(
 							&Manager,
+
 							LandRoot,
+
 							&Identity,
+
 							&Marker,
+
 							|Output| {
 								::Generator::Provenance::Digest::Read_Stage_Section(
 									LandRoot, Output,
@@ -245,6 +278,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> ErrorResultType<
 		Err(_) => {
 			Hosted::Stage::Detail::New(
 				Cache,
+
 				Hosted::Stage::Why_Rebuilt::Unknown,
 			)
 			.With_Success(false)
@@ -265,8 +299,11 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> ErrorResultType<
 
 	::Generator::Stage::Record(
 		&format!("Codegen.{Operation:?}"),
+
 		"Element/Maintain/Configuration/Source/Codegen/Engine/Run.rs",
+
 		Measured,
+
 		Detail,
 	);
 
@@ -285,6 +322,7 @@ fn Remove_Stale(
 
 	DryRun:bool,
 ) -> ErrorResultType<bool> {
+
 	let Some(Previous) = Previous else {
 		return Ok(false);
 	};
@@ -303,6 +341,7 @@ fn Remove_Stale(
 		}
 
 		let Some(At) = Hosted::Stage::Cache::Output_Path(LandRoot, &Old.At)
+
 		else {
 			continue;
 		};
@@ -330,6 +369,7 @@ fn Remove_Stale(
 /// `Relative` (or a directory containing it); a stale output claimed by another
 /// owner is never deleted.
 fn Declared_Output(Relative:&str) -> bool {
+
 	let Matches = |Raw:&str| {
 		let File = Raw.split('#').next().unwrap_or(Raw).trim();
 
@@ -344,6 +384,7 @@ fn Declared_Output(Relative:&str) -> bool {
 	if Generators
 		.iter()
 		.any(|Each| Each.Outputs.iter().any(|Declared| Matches(*Declared)))
+
 	{
 		return true;
 	}
@@ -366,6 +407,7 @@ fn Declared_Output(Relative:&str) -> bool {
 use std::path::Path;
 
 use Store::Build::Generation::Effect;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use super::Verb;

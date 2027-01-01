@@ -4,6 +4,7 @@
 /// private members, deduplicating overloads and resolving modifier names.
 #[test]
 fn Contract_Renders_A_Trait_From_The_Boundary_Schema_Members() {
+
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-substitute-schema", "tree");
 
@@ -15,6 +16,7 @@ fn Contract_Renders_A_Trait_From_The_Boundary_Schema_Members() {
 
 	Store::Interface::Boundary::Write(
 		&Knowledge,
+
 		&[Store::Interface::Boundary::Type {
 			Channels:Vec::new(),
 
@@ -31,6 +33,7 @@ fn Contract_Renders_A_Trait_From_The_Boundary_Schema_Members() {
 
 	Store::Contract::Schema::Write(
 		&Knowledge,
+
 		&[Store::Contract::Schema::Type {
 			Derivation:String::from("test"),
 
@@ -124,23 +127,28 @@ fn Contract_Renders_A_Trait_From_The_Boundary_Schema_Members() {
 
 	assert!(
 		!Written.contains("getLoggerEntry"),
+
 		"a private member is left out of the public contract"
 	);
 
 	assert!(
 		Written.contains("fn download(&self);"),
+
 		"a modifier recorded as the member name resolves to the real name in \
 		 the signature"
 	);
 
 	assert!(
 		!Written.contains("fn async(&self);"),
+
 		"the modifier word is not rendered as a method name"
 	);
 
 	assert_eq!(
 		Written.matches("fn get(&self);").count(),
+
 		1,
+
 		"overloads with the same name render once"
 	);
 

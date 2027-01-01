@@ -10,6 +10,7 @@
 //! - Formats only; carries no context beyond the stored reason.
 
 impl fmt::Display for PlanFaultEnum {
+
 	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			PlanFaultEnum::Write(Why) => write!(Form, "plan unwritable: {Why}"),

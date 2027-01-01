@@ -19,6 +19,7 @@
 //!   descriptors are read from their Rust owners in `Ingest`.
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::Oxc::{
 	Allocator,
 	Ast::ast::{
@@ -44,6 +45,7 @@ fn Parsed<'a>(
 
 	Name:&str,
 ) -> Option<ParserReturn<'a>> {
+
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(Allocator, Text, Name);
 
 	match Parsed.diagnostics.is_empty() {
@@ -55,6 +57,7 @@ fn Parsed<'a>(
 
 /// The string name of an object-literal property key.
 fn Key_Name(Key:&PropertyKey) -> Option<String> {
+
 	match Key {
 		PropertyKey::StaticIdentifier(ID) => Some(ID.name.as_str().to_string()),
 
@@ -68,6 +71,7 @@ fn Key_Name(Key:&PropertyKey) -> Option<String> {
 
 /// The value of a string-literal expression.
 fn String_Value(Value:&Expression) -> Option<String> {
+
 	match Value {
 		Expression::StringLiteral(Literal) => {
 			Some(Literal.value.as_str().unwrap_or_default().to_string())
@@ -84,6 +88,7 @@ fn String_Value(Value:&Expression) -> Option<String> {
 /// Parse the flavor overlays from `Overlays.ts`: `{ <Name>: { Tiers: {...},
 /// ProductFlavor: "..." | null } }`.
 pub fn Overlays(Text:&str) -> BBTreeMap<String, Overlay> {
+
 	let Allocator = Allocator::default();
 
 	let Some(Parsed) = Parsed(&Allocator, Text, "Overlays.ts") else {
@@ -150,6 +155,7 @@ pub fn Overlays(Text:&str) -> BBTreeMap<String, Overlay> {
 
 								let (Some(Capability), Some(Value)) = (
 									Key_Name(&TierProperty.key),
+
 									String_Value(&TierProperty.value),
 								) else {
 									continue;
@@ -177,9 +183,11 @@ pub fn Overlays(Text:&str) -> BBTreeMap<String, Overlay> {
 
 /// Parse the Mountain-owned prefix pins from `_IsMountainOwnedRoute.ts`.
 pub fn Pins(Text:&str) -> Vec<String> {
+
 	let Allocator = Allocator::default();
 
 	let Some(Parsed) = Parsed(&Allocator, Text, "_IsMountainOwnedRoute.ts")
+
 	else {
 		return Vec::new();
 	};
@@ -205,6 +213,7 @@ pub fn Pins(Text:&str) -> Vec<String> {
 			}
 
 			let Some(Argument::ArrayExpression(Array)) = New.arguments.first()
+
 			else {
 				continue;
 			};
@@ -227,6 +236,7 @@ pub fn Pins(Text:&str) -> Vec<String> {
 
 /// Parse the allowed shim levels from `Shim/Type/ShimLevel.ts`.
 pub fn ShimLevels(Text:&str) -> Vec<String> {
+
 	let Allocator = Allocator::default();
 
 	let Some(Parsed) = Parsed(&Allocator, Text, "ShimLevel.ts") else {

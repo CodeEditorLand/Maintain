@@ -15,6 +15,7 @@ pub mod Proxies;
 /// Every module a corpus scan reported, and every file it did not.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ScanCorpus {
+
 	/// Where the bytes came from, as the source names itself.
 	pub Origin:String,
 
@@ -39,6 +40,7 @@ pub struct ScanCorpus {
 
 /// Validates one ScanCorpus row: Origin is required.
 pub fn Validate_ScanCorpus(Body:&ScanCorpus) -> Result<(), String> {
+
 	if Body.Origin.trim().is_empty() {
 		return Err(String::from("OracleScanCorpus: Origin is required"));
 	}
@@ -49,15 +51,21 @@ pub fn Validate_ScanCorpus(Body:&ScanCorpus) -> Result<(), String> {
 // Canonical OracleScanCorpus Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ScanCorpusKind,
+
 	"OracleScanCorpus",
+
 	ScanCorpus,
+
 	Columns = ["Origin", "Revision", "Modules", "Skipped", "Ignored", "Demands"],
+
 	Validate = Validate_ScanCorpus
 );
+
 /// Canonical Container row for one ScanCorpus.
 pub type ScanCorpusContainer = Carrier::Row<ScanCorpusKind>;
 
 impl ScanCorpus {
+
 	/// Wraps this ScanCorpus row as one canonical Container row.
 	pub fn As_Container(&self) -> ScanCorpusContainer {
 		ScanCorpusContainer::From_Body(format!("OracleScanCorpus:{}", self.Origin), self.clone())
@@ -65,6 +73,7 @@ impl ScanCorpus {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::Serialize;
 
 use crate::{Record::Report::RecordReportRow as Report, Scan::Skip::ScanSkip as Skip};

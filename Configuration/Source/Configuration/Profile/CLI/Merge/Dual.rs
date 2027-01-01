@@ -21,6 +21,7 @@ pub fn Fn(
 
 	Relevant:fn(&str) -> bool,
 ) -> BBTreeMap<String, String> {
+
 	let mut Environment = BBTreeMap::new();
 
 	// Layer 1: the template defaults are the lowest priority.

@@ -31,6 +31,7 @@ pub fn Declare(
 
 	Variant:&str,
 ) -> Result<Store::Workflow::Claim::WorkflowClaim, String> {
+
 	if Element == From {
 		return Err(format!(
 			"`{Element}` claims its own `{Kind}`: a consumer of its own \
@@ -54,8 +55,11 @@ pub fn Declare(
 
 	let Database = M!(Take_Ok_Or(
 		Database::KnowledgeDatabase::Open(Store),
+
 		Each,
+
 		_,
+
 		M!(Database::KnowledgeDatabase::Fn(Store) |> Text)?
 	));
 
@@ -67,4 +71,5 @@ pub fn Declare(
 use std::path::Path;
 
 use Tabular::Storage::Table;
+
 use ::Knowledge::Database;

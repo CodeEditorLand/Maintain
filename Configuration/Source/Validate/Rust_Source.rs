@@ -30,6 +30,7 @@
 /// Lexical class of one Rust source token.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Token_Kind {
+
 	/// An identifier or keyword.
 	Ident,
 
@@ -46,6 +47,7 @@ pub enum Token_Kind {
 /// One Rust source token with its 1-based line.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Token_Row {
+
 	/// Lexical class of the token.
 	pub Kind:Token_Kind,
 
@@ -60,6 +62,7 @@ pub struct Token_Row {
 /// Parse one Rust source into flat token rows without comments or doc
 /// attributes.
 pub fn Tokenize(Source:&str) -> Result<Vec<Token_Row>, String> {
+
 	let Stream:TokenStream = Source
 		.parse()
 		.map_err(|Why| format!("lex error: {Why}"))?;
@@ -75,6 +78,7 @@ pub fn Tokenize(Source:&str) -> Result<Vec<Token_Row>, String> {
 
 /// Every 1-based line whose consecutive ident/punct tokens equal `Pattern`.
 pub fn Find_Sequence(Tokens:&[Token_Row], Pattern:&[&str]) -> Vec<usize> {
+
 	let mut Lines:Vec<usize> = Vec::new();
 
 	let Some(Last) = Tokens.len().checked_sub(Pattern.len()) else {
@@ -90,6 +94,7 @@ pub fn Find_Sequence(Tokens:&[Token_Row], Pattern:&[&str]) -> Vec<usize> {
 			let Token = &Tokens[Start + Offset];
 
 			matches!(Token.Kind, Token_Kind::Ident | Token_Kind::Punct)
+
 				&& Token.Text == *Expected
 		});
 
@@ -102,6 +107,7 @@ pub fn Find_Sequence(Tokens:&[Token_Row], Pattern:&[&str]) -> Vec<usize> {
 }
 
 fn Flatten(Trees:&[TokenTree], Out:&mut Vec<Token_Row>) {
+
 	let mut Index = 0usize;
 
 	while Index < Trees.len() {
@@ -183,6 +189,7 @@ fn Flatten(Trees:&[TokenTree], Out:&mut Vec<Token_Row>) {
 /// skipping outer and inner doc attributes keeps documentation prose out of
 /// source ratchets.
 fn Skip_Doc_Attribute(Trees:&[TokenTree], Index:usize) -> Option<usize> {
+
 	let Some(TokenTree::Punct(Hash)) = Trees.get(Index) else {
 		return None;
 	};
@@ -215,15 +222,21 @@ fn Skip_Doc_Attribute(Trees:&[TokenTree], Index:usize) -> Option<usize> {
 /// One literal token row: string and byte-string literals decode to their
 /// value; every other literal keeps its spelling.
 fn Literal_Token(Each:&Literal) -> Token_Row {
+
 	let Raw = Each.to_string();
 
 	let Line = Each.span().start().line;
 
 	let Looks_Like_String = Raw.starts_with('"')
+
 		|| Raw.starts_with("r\"")
+
 		|| Raw.starts_with("r#")
+
 		|| Raw.starts_with("b\"")
+
 		|| Raw.starts_with("br\"")
+
 		|| Raw.starts_with("br#");
 
 	if Looks_Like_String {

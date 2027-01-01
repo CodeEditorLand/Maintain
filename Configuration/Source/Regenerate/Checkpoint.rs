@@ -57,6 +57,7 @@ pub const Schema:&str = "land.regenerate-checkpoint/1";
 /// Explicit semantic identity digests of one checkpointed stage.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Digests {
+
 	/// Digest of the stage's semantic inputs.
 	pub Input:String,
 
@@ -73,6 +74,7 @@ pub struct Digests {
 }
 
 impl Digests {
+
 	/// Build one digest set; every field must be non-empty for a cacheable
 	/// checkpoint.
 	pub fn New(
@@ -98,8 +100,11 @@ impl Digests {
 	/// Whether every semantic digest is present.
 	pub fn Valid(&self) -> bool {
 		!self.Input.is_empty()
+
 			&& !self.Owner.is_empty()
+
 			&& !self.Generator.is_empty()
+
 			&& !self.Configuration.is_empty()
 	}
 }
@@ -107,6 +112,7 @@ impl Digests {
 /// Configuration digest for one checkpoint slot; folds the schema and options
 /// through the shared verification configuration owner.
 pub fn Configuration_Digest(Key:&str, Options:&[(&str, &str)]) -> String {
+
 	let mut Pairs:Vec<(&str, &str)> = vec![("checkpoint", Schema)];
 
 	Pairs.extend_from_slice(Options);
@@ -120,6 +126,7 @@ pub fn Identity(
 
 	Digests:&Digests,
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
+
 	if Key.is_empty() || Key.contains('\0') {
 		return Err(String::from("a checkpoint stage key is required"));
 	}
@@ -130,11 +137,17 @@ pub fn Identity(
 
 	crate::Validate::Incremental::Identity_From_Digests(
 		Namespace,
+
 		Stage_ID,
+
 		Key,
+
 		&Digests.Input,
+
 		&Digests.Owner,
+
 		&Digests.Generator,
+
 		&Digests.Configuration,
 	)
 }
@@ -147,6 +160,7 @@ pub fn Probe(
 
 	Digests:&Digests,
 ) -> Hosted::Stage::Cache::Probe {
+
 	match Identity(Key, Digests) {
 		Ok(Identity) => {
 			crate::Validate::Incremental::Probe(Root, &Identity, Stage_ID, Key)
@@ -164,12 +178,14 @@ pub fn Probe(
 
 /// Whether the stage completed with a passing outcome under `Digests`.
 pub fn Is_Current(Root:&std::path::Path, Key:&str, Digests:&Digests) -> bool {
+
 	Probe(Root, Key, Digests).Is_Hit()
 }
 
 /// Record a completed passing outcome for `Key` under `Digests`; a failed
 /// stage never calls this.
 pub fn Record(Root:&std::path::Path, Key:&str, Digests:&Digests) -> bool {
+
 	match Identity(Key, Digests) {
 		Ok(Identity) => {
 			crate::Validate::Incremental::Record(Root, &Identity, Stage_ID, Key)
@@ -181,11 +197,13 @@ pub fn Record(Root:&std::path::Path, Key:&str, Digests:&Digests) -> bool {
 
 /// The virtual pass-outcome row selector for `Key`.
 pub fn Outcome_At(Key:&str) -> String {
+
 	crate::Validate::Incremental::Outcome_At(Stage_ID, Key)
 }
 
 /// The canonical pass-outcome digest for `Key`.
 pub fn Outcome_Digest(Key:&str) -> String {
+
 	crate::Validate::Incremental::Outcome_Digest(Stage_ID, Key)
 }
 
@@ -202,6 +220,7 @@ pub fn Resume_Or_Run<E, F>(
 ) -> Result<bool, E>
 where
 	F: FnOnce() -> Result<(), E>, {
+
 	if Is_Current(Root, Key, Digests) {
 		return Ok(true);
 	}

@@ -34,6 +34,7 @@
 /// Report maintained `.mjs`/`.js`/`.cjs` generator scripts and script wrappers
 /// under `Element/**`.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("generator-scripts");
@@ -81,6 +82,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				|| Text.contains("process.argv")
 				|| Text.contains("child_process")
 				|| Exec_Markers.iter().any(|Each| Text.contains(*Each)))
+
 			{
 				return Ok(Script_Class::Ignored);
 			}
@@ -100,6 +102,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			]
 			.iter()
 			.any(|Each| Text.contains(*Each))
+
 			{
 				Ok(Script_Class::Generator(Relative))
 			} else {
@@ -130,6 +133,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 						|| Text.contains("process.argv")
 						|| Text.contains("child_process")
 						|| Exec_Markers.iter().any(|Each| Text.contains(*Each)))
+
 					{
 						return Script_Class::Ignored;
 					}
@@ -149,6 +153,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 					]
 					.iter()
 					.any(|Each| Text.contains(*Each))
+
 					{
 						Script_Class::Generator(Relative)
 					} else {
@@ -179,7 +184,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Generators.is_empty() {
 		Out.Check(
 			"no-maintained-generator-scripts",
+
 			true,
+
 			"no maintained .mjs/.js/.cjs generator or drift-check scripts under Element",
 		);
 	} else {
@@ -232,29 +239,49 @@ const Test_Entrypoints:&[&str] = &["Element/Cocoon/Source/Smoke.mjs"];
 /// Directory names never scanned: build outputs, vendored code, docs and tests.
 const Ignore_Directories:&[&str] = &[
 	"node_modules",
+
 	"Target",
+
 	"target",
+
 	"dist",
+
 	"Generated",
+
 	"generated",
+
 	"Documentation",
+
 	"fixtures",
+
 	"Fixtures",
+
 	"vendor",
+
 	"Vendor",
+
 	".git",
+
 	".turbo",
+
 	".astro",
+
 	"coverage",
+
 	"Test",
+
 	"tests",
+
 	"TestHarness",
+
 	"Harness",
+
 	"__fixtures__",
 ];
 
 /// One candidate script's classification outcome.
 enum Script_Class {
+
 	Read_Failed(String),
 
 	Ignored,

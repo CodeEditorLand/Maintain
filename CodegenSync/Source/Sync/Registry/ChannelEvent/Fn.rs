@@ -19,6 +19,7 @@ pub fn Fn(
 
 	Emitted:&[ChannelRow::ProjectChannelRow],
 ) -> ErrorResultType<super::super::super::Artefact::SyncArtefact> {
+
 	let Rows = super::Rows::Fn(LandRoot, Emitted)?;
 
 	Ok(super::super::super::Artefact::SyncArtefact {
@@ -30,4 +31,5 @@ pub fn Fn(
 use std::path::Path;
 
 use ::DeriveSkyChannel::SkyChannel::Project::Channel as ChannelRow;
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;

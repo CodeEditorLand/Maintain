@@ -3,6 +3,7 @@
 /// A context whose handlers fail safely without touching the tree: the store
 /// is absent, the contract file is absent and the Rest binary is absent.
 pub(crate) fn Fn() -> (Substitute::Contract::Context::ContractContextRowType, PathBuf) {
+
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-substitute-dispatch", "tree");
 

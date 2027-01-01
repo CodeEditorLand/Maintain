@@ -3,6 +3,7 @@
 /// A complete publication removes the records the previous one selected.
 #[test]
 fn ReplaceRemovesStaleRecords() {
+
 	let Root = crate::Support::Root::Fn("replace");
 
 	let Directory = Root.join("Target/Knowledge/Plan");
@@ -30,17 +31,24 @@ fn ReplaceRemovesStaleRecords() {
 		.Replace(
 			&[
 				Table::Structure::Record::Operation::Const,
+
 				Table::Foundation::Identity::Metadata::Const,
 			],
+
 			&[
 				(
 					Table::Foundation::Identity::Metadata::Const,
+
 					Table::Foundation::Identity::MetadataKey::Const,
+
 					MetadataBytes.as_slice(),
 				),
+
 				(
 					Table::Structure::Record::Operation::Const,
+
 					"key:A",
+
 					crate::Support::Bytes::Fn("A").as_slice(),
 				),
 			],
@@ -51,17 +59,24 @@ fn ReplaceRemovesStaleRecords() {
 		.Replace(
 			&[
 				Table::Structure::Record::Operation::Const,
+
 				Table::Foundation::Identity::Metadata::Const,
 			],
+
 			&[
 				(
 					Table::Foundation::Identity::Metadata::Const,
+
 					Table::Foundation::Identity::MetadataKey::Const,
+
 					MetadataBytes.as_slice(),
 				),
+
 				(
 					Table::Structure::Record::Operation::Const,
+
 					"key:B",
+
 					crate::Support::Bytes::Fn("B").as_slice(),
 				),
 			],
@@ -76,7 +91,9 @@ fn ReplaceRemovesStaleRecords() {
 			.Each(Table::Structure::Record::Operation::Const)
 			.expect("the table reads")
 			.len(),
+
 		1,
+
 		"the stale record is gone"
 	);
 

@@ -40,6 +40,7 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> ErrorResultType<String> {
+
 	let mut Out = String::new();
 
 	match Operation {
@@ -48,7 +49,9 @@ pub fn Fn(
 		Verb::CommandVerbEnum::Hooks => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::Upkeep::Health::Hook::Fn(Target, DryRun)?,
 			)
 		},
@@ -56,7 +59,9 @@ pub fn Fn(
 		Verb::CommandVerbEnum::Sync => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::Gitlink::Sync::Sync::Fn(Target, DryRun)?,
 			)
 		},
@@ -64,7 +69,9 @@ pub fn Fn(
 		Verb::CommandVerbEnum::Absorb => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::Gitlink::Sync::Absorb::Fn(Target, DryRun)?,
 			)
 		},
@@ -72,7 +79,9 @@ pub fn Fn(
 		Verb::CommandVerbEnum::Garbage => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::Upkeep::Health::Garbage::Fn(Target, DryRun)?,
 			)
 		},
@@ -80,7 +89,9 @@ pub fn Fn(
 		Verb::CommandVerbEnum::CommitGraph => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::Upkeep::Health::CommitGraph::Fn(Target, DryRun)?,
 			)
 		},
@@ -88,7 +99,9 @@ pub fn Fn(
 		Verb::CommandVerbEnum::PruneRemote => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::Upkeep::Health::PruneRemote::Fn(Target, DryRun)?,
 			)
 		},
@@ -96,7 +109,9 @@ pub fn Fn(
 		Verb::CommandVerbEnum::Transport => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::RemoteAccess::Auth::Transport::Fn(Target, DryRun)?,
 			)
 		},
@@ -104,7 +119,9 @@ pub fn Fn(
 		Verb::CommandVerbEnum::Origin => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::RemoteAccess::Auth::Origin::Fn(Target, DryRun)?,
 			)
 		},

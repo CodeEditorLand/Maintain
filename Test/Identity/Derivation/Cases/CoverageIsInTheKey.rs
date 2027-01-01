@@ -4,6 +4,7 @@
 /// fingerprint.
 #[test]
 fn CoverageIsInTheKey() {
+
 	let Base = Record();
 
 	assert_ne!(
@@ -16,6 +17,7 @@ fn CoverageIsInTheKey() {
 			),
 			..Base.clone()
 		}),
+
 		Fingerprint::Fn(&Base)
 	);
 }

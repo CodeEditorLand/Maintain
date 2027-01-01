@@ -3,22 +3,36 @@
 /// Every Codegen generator routes writes and comparisons through one stage.
 #[test]
 fn Codegen_Generators_Share_One_Write_Stage() {
+
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	for Name in [
 		"CodegenEngine/Source/Engine/Contract/Fn.rs",
+
 		"CodegenDTO/Source/Derivation/DTO.rs",
+
 		"CodegenDirectoryFence/Source/DirectoryFence/Fn.rs",
+
 		"CodegenIdentity/Source/Identity/Fn.rs",
+
 		"CodegenLanguageFeatureSurface/Source/LanguageFeatureSurface/Fn.rs",
+
 		"CodegenPathLayout/Source/PathLayout.rs",
+
 		"CodegenProtocol/Source/Protocol/Fn.rs",
+
 		"CodegenReverse/Source/Reverse/Fn.rs",
+
 		"CodegenServices/Source/Services/Run.rs",
+
 		"CodegenTransport/Source/Output/Transport/Fn.rs",
+
 		"CodegenProduct/Source/Product/Merge/Fn.rs",
+
 		"CodegenSync/Source/Sync/Run/Fn.rs",
+
 		"CodegenTier/Source/Output/Tier/Fn.rs",
+
 		"CodegenTransport/Source/Output/Transport/Fn.rs",
 	] {
 		let At = Root.join(Name);
@@ -31,6 +45,7 @@ fn Codegen_Generators_Share_One_Write_Stage() {
 				|| Text.contains("Emit::Apply")
 				|| Text.contains("Emit::Skip")
 				|| Text.contains("Eliminated::Fn"),
+
 			"{Name} does not write or form through the shared Generator::Codegen::Engine stage"
 		);
 	}
@@ -66,8 +81,10 @@ fn Codegen_Generators_Share_One_Write_Stage() {
 		let Name = Hosted::Path::Relative::Fn(&Root, At).expect("Codegen path");
 
 		if Name.ends_with("/Tests.rs")
+
 			|| Name == "Tests.rs"
 			|| Name.contains("/Tests/")
+
 		{
 			continue;
 		}
@@ -101,8 +118,11 @@ fn Codegen_Generators_Share_One_Write_Stage() {
 
 		for Forbidden in [
 			"Table::Differs",
+
 			"Table::Write",
+
 			"Hosted::File::WriteChanged",
+
 			"WriteChangedBytes",
 		] {
 			if Name == "CodegenOutput/Source/Output/Batch.rs"
@@ -113,6 +133,7 @@ fn Codegen_Generators_Share_One_Write_Stage() {
 
 			assert!(
 				!Code.contains(Forbidden),
+
 				"{Name} still calls {Forbidden}; use Generator::Codegen::Engine::Emit"
 			);
 		}
@@ -120,7 +141,9 @@ fn Codegen_Generators_Share_One_Write_Stage() {
 		if Name == "CodegenOutput/Source/Output/Batch.rs" {
 			assert_eq!(
 				Code.matches("Hosted::File::WriteChanged").count(),
+
 				1,
+
 				"Batch uses Hosted::File::WriteChanged only for the unstamped Verbatim path"
 			);
 		}
@@ -128,12 +151,15 @@ fn Codegen_Generators_Share_One_Write_Stage() {
 		if Name == "CodegenReverse/Source/Reverse/Fn.rs" {
 			assert_eq!(
 				Code.matches("std::fs::write").count(),
+
 				1,
+
 				"Reverse writes only the authored ReversePolicy section directly"
 			);
 		} else {
 			assert!(
 				!Code.contains("std::fs::write"),
+
 				"{Name} writes a file outside the Generator::Codegen::Engine::Emit stage"
 			);
 		}

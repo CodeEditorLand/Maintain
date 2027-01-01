@@ -21,6 +21,7 @@ pub fn Fn(
 
 	Name:&str,
 ) -> Result<Vec<BBTreeMap<String, String>>, String> {
+
 	let File = syn::parse_file(Text).map_err(|Why| format!("{Path}: {Why}"))?;
 
 	let mut Constants:BBTreeMap<String, &syn::Expr> = BBTreeMap::new();
@@ -71,6 +72,7 @@ pub fn Fn(
 		Constants.get("STRINGS").copied().ok_or_else(|| {
 			format!("{Path}: compact `{Name}` has no STRINGS const")
 		})?,
+
 		Path,
 	)?;
 
@@ -78,6 +80,7 @@ pub fn Fn(
 		Constants.get("COUNT").copied().ok_or_else(|| {
 			format!("{Path}: compact `{Name}` has no COUNT const")
 		})?,
+
 		Path,
 	)?;
 
@@ -85,7 +88,9 @@ pub fn Fn(
 		Constants.get("COLUMNS").copied().ok_or_else(|| {
 			format!("{Path}: compact `{Name}` has no COLUMNS const")
 		})?,
+
 		&Constants,
+
 		Path,
 	)?;
 
@@ -115,6 +120,7 @@ pub fn Fn(
 }
 
 fn Unwrap_Reference(Expr:&syn::Expr) -> &syn::Expr {
+
 	match Expr {
 		syn::Expr::Reference(Each) => &*Each.expr,
 
@@ -123,6 +129,7 @@ fn Unwrap_Reference(Expr:&syn::Expr) -> &syn::Expr {
 }
 
 fn String_Array(Expr:&syn::Expr, Path:&str) -> Result<Vec<String>, String> {
+
 	let syn::Expr::Array(Array) = Unwrap_Reference(Expr) else {
 		return Err(format!("{Path}: STRINGS is not an array"));
 	};
@@ -145,6 +152,7 @@ fn String_Array(Expr:&syn::Expr, Path:&str) -> Result<Vec<String>, String> {
 }
 
 fn Unsigned_Const(Expr:&syn::Expr, Path:&str) -> Result<usize, String> {
+
 	let syn::Expr::Lit(Literal) = Unwrap_Reference(Expr) else {
 		return Err(format!("{Path}: COUNT is not an integer literal"));
 	};
@@ -165,6 +173,7 @@ fn Column_List(
 
 	Path:&str,
 ) -> Result<Vec<(String, Vec<u16>)>, String> {
+
 	let syn::Expr::Array(Array) = Unwrap_Reference(Expr) else {
 		return Err(format!("{Path}: COLUMNS is not an array"));
 	};

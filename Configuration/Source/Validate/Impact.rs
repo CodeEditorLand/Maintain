@@ -72,6 +72,7 @@ pub mod Shards;
 /// One deterministic impact query result.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Query {
+
 	/// How the selection plan was produced.
 	pub Mode:crate::Validate::Select::Mode,
 
@@ -143,6 +144,7 @@ pub struct Query {
 /// reports.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Closure {
+
 	/// How the underlying selection plan was produced.
 	pub Mode:crate::Validate::Select::Mode,
 
@@ -178,6 +180,7 @@ pub struct Closure {
 }
 
 impl Default for Closure {
+
 	fn default() -> Self {
 		Closure {
 			Mode:crate::Validate::Select::Mode::Full,
@@ -206,6 +209,7 @@ impl Default for Closure {
 }
 
 impl Closure {
+
 	/// An empty closure for a full, release or unchanged plan with no changed
 	/// inputs.
 	pub fn Empty(Mode:crate::Validate::Select::Mode) -> Self {
@@ -235,16 +239,27 @@ impl Closure {
 	pub fn Lines(&self, Quiet:bool) -> Vec<String> {
 		let mut Out:Vec<String> = vec![format!(
 			"IMPACT  mode={} full-fallback={} owners={} fact-families={} producers={} artifacts={} stages={} shards={} cross-owner={} cross-shard={} reasons={}",
+
 			self.Mode.Label(),
+
 			self.Full_Fallback,
+
 			self.Owners.len(),
+
 			self.Fact_Families.len(),
+
 			self.Producers.len(),
+
 			self.Artifacts.len(),
+
 			self.Stages.len(),
+
 			self.Shards.len(),
+
 			self.Cross_Owner.len(),
+
 			self.Cross_Shard.len(),
+
 			self.Reasons.len()
 		)];
 
@@ -279,6 +294,7 @@ impl Closure {
 		for Edge in &self.Cross_Owner {
 			Out.push(format!(
 				"IMPACT  cross-owner {} -> {} via {}",
+
 				Edge.From, Edge.To, Edge.Via
 			));
 		}
@@ -286,6 +302,7 @@ impl Closure {
 		for Edge in &self.Cross_Shard {
 			Out.push(format!(
 				"IMPACT  cross-shard {} -> {} via {}",
+
 				Edge.From, Edge.To, Edge.Via
 			));
 		}
@@ -307,6 +324,7 @@ impl Closure {
 }
 
 impl Query {
+
 	/// The serialized query (`Land.ImpactQuery/1`).
 	pub fn To_JSON(&self) -> serde_json::Value {
 		serde_json::json!({
@@ -339,20 +357,35 @@ impl Query {
 	pub fn Print(&self, Quiet:bool) {
 		println!(
 			"IMPACT  mode={} changed={} unmapped={} fact-families={} producers={} artifacts={} stages={} validators={} gates={} rows={} unit-tests={} vitest-tests={} scenarios={} probes={} shards={}",
+
 			self.Mode.Label(),
+
 			self.Changed.len(),
+
 			self.Unmapped.len(),
+
 			self.Fact_Families.len(),
+
 			self.Producers.len(),
+
 			self.Artifacts.len(),
+
 			self.Stages.len(),
+
 			self.Validators.len(),
+
 			self.Gates.len(),
+
 			self.Rows.len(),
+
 			self.Unit_Tests.len(),
+
 			self.Vitest_Tests.len(),
+
 			self.Scenarios.len(),
+
 			self.Probes.len(),
+
 			self.Shards.len()
 		);
 
@@ -362,16 +395,27 @@ impl Query {
 
 		for (Label, Values) in [
 			("fact-family", &self.Fact_Families),
+
 			("producer", &self.Producers),
+
 			("artifact", &self.Artifacts),
+
 			("stage", &self.Stages),
+
 			("validator", &self.Validators),
+
 			("gate", &self.Gates),
+
 			("row", &self.Rows),
+
 			("unit-test", &self.Unit_Tests),
+
 			("vitest-test", &self.Vitest_Tests),
+
 			("scenario", &self.Scenarios),
+
 			("probe", &self.Probes),
+
 			("shard", &self.Shards),
 		] {
 			for Each in Values {
@@ -382,6 +426,7 @@ impl Query {
 		for Edge in &self.Cross_Owner {
 			println!(
 				"IMPACT  cross-owner {} -> {} via {}",
+
 				Edge.From, Edge.To, Edge.Via
 			);
 		}
@@ -389,6 +434,7 @@ impl Query {
 		for Edge in &self.Cross_Shard {
 			println!(
 				"IMPACT  cross-shard {} -> {} via {}",
+
 				Edge.From, Edge.To, Edge.Via
 			);
 		}
@@ -460,6 +506,7 @@ impl Query {
 		for Edge in &self.Cross_Owner {
 			Out.push(format!(
 				"impact closure: cross-owner invalidation {} -> {} via {}",
+
 				Edge.From, Edge.To, Edge.Via
 			));
 		}
@@ -467,6 +514,7 @@ impl Query {
 		for Edge in &self.Cross_Shard {
 			Out.push(format!(
 				"impact closure: cross-shard invalidation {} -> {} via {}",
+
 				Edge.From, Edge.To, Edge.Via
 			));
 		}
@@ -487,14 +535,19 @@ impl Query {
 		}
 
 		if Stage_ID == Stage::Gate.ID()
+
 			&& (!self.Validators.is_empty()
 				|| !self.Gates.is_empty()
 				|| !self.Rows.is_empty())
+
 		{
 			Out.push(format!(
 				"impact closure: {} selected validators, {} selected gates, {} matrix rows",
+
 				self.Validators.len(),
+
 				self.Gates.len(),
+
 				self.Rows.len()
 			));
 		}
@@ -503,10 +556,12 @@ impl Query {
 
 		for ID in &self.Producers {
 			if let Some(Entry) = Entries.iter().find(|Each| Each.ID == ID.as_str())
+
 			{
 				if Entry_Stages(Entry)
 					.iter()
 					.any(|Each| Each.ID() == Stage_ID)
+
 				{
 					Out.push(format!(
 						"impact closure: producer {ID} maps to stage {Stage_ID}"
@@ -518,6 +573,7 @@ impl Query {
 		for Edge in &self.Cross_Shard {
 			Out.push(format!(
 				"impact closure: cross-shard invalidation {} -> {} via {}",
+
 				Edge.From, Edge.To, Edge.Via
 			));
 		}
@@ -525,6 +581,7 @@ impl Query {
 		for Edge in &self.Cross_Owner {
 			Out.push(format!(
 				"impact closure: cross-owner invalidation {} -> {} via {}",
+
 				Edge.From, Edge.To, Edge.Via
 			));
 		}
@@ -540,6 +597,7 @@ impl Query {
 ///
 /// Returns a message when a metadata owner cannot be read.
 pub fn Build(Root:&std::path::Path) -> Result<Graph::Graph, String> {
+
 	let _ = Root;
 
 	Graph::Graph::Build()
@@ -552,6 +610,7 @@ pub fn Build(Root:&std::path::Path) -> Result<Graph::Graph, String> {
 ///
 /// Returns a message when the graph cannot be built on a miss.
 pub fn Load(Root:&std::path::Path) -> Result<Graph::Graph, String> {
+
 	Persist::Load(Root)
 }
 
@@ -561,6 +620,7 @@ pub fn Load(Root:&std::path::Path) -> Result<Graph::Graph, String> {
 ///
 /// Returns a message when the graph cannot be built.
 pub fn Persist(Root:&std::path::Path) -> Result<Persist::Outcome, String> {
+
 	Persist::Persist(Root)
 }
 
@@ -574,8 +634,10 @@ pub fn Persist(Root:&std::path::Path) -> Result<Persist::Outcome, String> {
 /// metadata graph cannot be built.
 pub fn Query(
 	Root:&std::path::Path,
+
 	Changed:&[String],
 ) -> Result<Query, String> {
+
 	let mut Set:BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in Changed {
@@ -600,7 +662,9 @@ pub fn Query(
 
 	let Plan = crate::Validate::Select::Build_With_Changed(
 		Root,
+
 		&Request,
+
 		Vec::new(),
 	)?;
 
@@ -619,6 +683,7 @@ pub fn Query_Request(
 
 	Request:&crate::Validate::Select::Request,
 ) -> Result<Query, String> {
+
 	let Plan = crate::Validate::Select::Build(Root, Request)?;
 
 	let Changed = Plan.Changed.clone();
@@ -637,6 +702,7 @@ pub fn Query_Plan(
 
 	Plan:&crate::Validate::Select::Plan,
 ) -> Result<Query, String> {
+
 	Resolve(Root, Plan, &Plan.Changed)
 }
 
@@ -652,6 +718,7 @@ pub fn Closure_JSON(
 
 	Request:&crate::Validate::Select::Request,
 ) -> Result<serde_json::Value, String> {
+
 	Ok(Query_Request(Root, Request)?.Closure_JSON())
 }
 
@@ -666,6 +733,7 @@ pub fn Closure_From_Plan(
 
 	Plan:&crate::Validate::Select::Plan,
 ) -> Result<serde_json::Value, String> {
+
 	Ok(Query_Plan(Root, Plan)?.Closure_JSON())
 }
 
@@ -681,6 +749,7 @@ pub fn Plan_JSON(
 
 	Plan:&crate::Validate::Select::Plan,
 ) -> Result<serde_json::Value, String> {
+
 	let Closure = Query_Plan(Root, Plan)?.Closure();
 
 	let mut Value = Plan.To_JSON();
@@ -702,6 +771,7 @@ pub fn Print_Plan_Closure(
 
 	Quiet:bool,
 ) {
+
 	match Query_Plan(Root, Plan) {
 		Ok(Query) => Query.Closure().Print(Quiet),
 
@@ -714,6 +784,7 @@ pub fn Print_Plan_Closure(
 }
 
 fn Unchanged_Query() -> Query {
+
 	let Plan = crate::Validate::Select::Plan {
 		Mode:crate::Validate::Select::Mode::Unchanged,
 
@@ -798,6 +869,7 @@ fn Resolve(
 
 	Changed:&[String],
 ) -> Result<Query, String> {
+
 	let Graph = Graph::Graph::Build()?;
 
 	let Entries = Graph::Entries();
@@ -865,8 +937,11 @@ fn Resolve(
 	for Name in &Family_Set {
 		for Producer in Graph.Targets(
 			Graph::Node_Kind::Fact_Family,
+
 			Name,
+
 			Graph::Relation::Feeds,
+
 			Graph::Node_Kind::Producer,
 		) {
 			Producer_Set.insert(Producer);
@@ -877,6 +952,7 @@ fn Resolve(
 		for Entry in &Entries {
 			let Matched = Entry.Outputs.iter().any(|Output| {
 				crate::Validate::Select::Output_Matches(Output, File)
+
 					|| crate::Validate::Select::Selector_Matches(Output, File)
 			});
 
@@ -909,8 +985,11 @@ fn Resolve(
 	for ID in &Producer_Set {
 		for Artifact in Graph.Targets(
 			Graph::Node_Kind::Producer,
+
 			ID,
+
 			Graph::Relation::Produces,
+
 			Graph::Node_Kind::Artifact,
 		) {
 			Artifact_Set.insert(Artifact);
@@ -918,6 +997,7 @@ fn Resolve(
 	}
 
 	for Family in Families.iter().filter(|Each| Family_Set.contains(Each.Name))
+
 	{
 		for Output in Family.Outputs {
 			Artifact_Set.insert((*Output).to_string());
@@ -981,7 +1061,9 @@ fn Resolve(
 	Owner_Seeds.extend(Cross::Owner_Labels(&Entries, &Producers));
 
 	if !Fact_Families.is_empty()
+
 		&& !Owner_Seeds.iter().any(|Each| Each == "Rest")
+
 	{
 		Owner_Seeds.push(String::from("Rest"));
 	}
@@ -1035,10 +1117,12 @@ fn Resolve(
 }
 
 fn Names(List:&[crate::Validate::Select::Selected]) -> Vec<String> {
+
 	List.iter().map(|Each| Each.Name.clone()).collect()
 }
 
 fn Entry_Stages(Entry:&Graph::Entry) -> Vec<Stage> {
+
 	let ID = Entry.ID;
 
 	if ID.starts_with("Rest.Fact") {

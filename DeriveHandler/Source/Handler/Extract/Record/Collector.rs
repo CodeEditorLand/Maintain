@@ -11,6 +11,7 @@
 
 /// The one selection pass over the parsed file.
 pub struct RecordCollector<'a> {
+
 	/// The repository-relative file the symbols were read from.
 	pub File:String,
 

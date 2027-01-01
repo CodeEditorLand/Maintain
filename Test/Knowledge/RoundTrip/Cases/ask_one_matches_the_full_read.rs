@@ -4,6 +4,7 @@
 /// and names an absent pair the same way.
 #[test]
 fn Ask_One_Matches_The_Full_Read() {
+
 	let Root:PathBuf =
 		TestSupport::Scratch::Dir::Fn("Maintain-Knowledge-Ask-One", "tree");
 
@@ -17,9 +18,13 @@ fn Ask_One_Matches_The_Full_Read() {
 
 	let Published = Store::Runtime::Publish::Fn(
 		&Store_Path,
+
 		"Rest",
+
 		"Tree",
+
 		&Tree.display().to_string(),
+
 		"Server",
 	)
 	.expect("publishes");
@@ -38,6 +43,7 @@ fn Ask_One_Matches_The_Full_Read() {
 
 	assert_eq!(
 		&One, Row,
+
 		"the keyed read returns the same record shape as the full read"
 	);
 
@@ -49,7 +55,9 @@ fn Ask_One_Matches_The_Full_Read() {
 
 	let Absent = ::KnowledgeCore::Ask::One::One(
 		&Store_Path,
+
 		"Rest",
+
 		"Absent",
 	)
 	.expect_err("an absent pair is refused");
@@ -64,6 +72,7 @@ fn Ask_One_Matches_The_Full_Read() {
 
 	assert!(
 		Missing_Fault.contains("store absent"),
+
 		"the store refusal keeps its wording: {Missing_Fault}"
 	);
 

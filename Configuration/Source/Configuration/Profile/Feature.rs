@@ -18,6 +18,7 @@
 
 /// Resolve the feature flags one profile contributes.
 pub fn Fn(Config:&MaintainConfigurationRow, Name:&str) -> BBTreeMap<String, bool> {
+
 	let mut Flags:BBTreeMap<String, bool> = match &Config.Features {
 		Some(Declared) => Declared
 			.iter()

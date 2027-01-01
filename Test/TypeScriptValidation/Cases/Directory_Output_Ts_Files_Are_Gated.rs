@@ -2,6 +2,7 @@
 
 #[test]
 fn Directory_Output_Ts_Files_Are_Gated() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("land-tsrs-directory", "tree");
 
 	let DTO = Root.join("Element/Test/Generated/DTO");
@@ -42,6 +43,7 @@ fn Directory_Output_Ts_Files_Are_Gated() {
 
 	std::fs::write(
 		DTO.join("Good.d.ts"),
+
 		"export interface Row { readonly Value: string; }\n",
 	)
 	.expect("write valid DTO");
@@ -53,6 +55,7 @@ fn Directory_Output_Ts_Files_Are_Gated() {
 
 	std::fs::write(
 		DTO.join("Bad.ts"),
+
 		"export const Value: number = \"not a number\";\n",
 	)
 	.expect("write invalid DTO");
@@ -67,6 +70,7 @@ fn Directory_Output_Ts_Files_Are_Gated() {
 
 	assert!(
 		Error.contains("TS2322"),
+
 		"the directory output Gate reports the tsrs diagnostic: {Error}"
 	);
 

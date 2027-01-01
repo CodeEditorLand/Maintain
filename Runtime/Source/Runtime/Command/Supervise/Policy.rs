@@ -15,6 +15,7 @@
 /// The timing and restart bounds of one supervised child.
 #[derive(Clone, Debug)]
 pub struct SupervisePolicy {
+
 	/// How long the generation must stay quiet before a restart.
 	pub Debounce:Duration,
 
@@ -34,6 +35,7 @@ pub struct SupervisePolicy {
 
 /// The default supervision policy.
 pub fn Fn() -> SupervisePolicy {
+
 	SupervisePolicy {
 		Debounce:Duration::from_millis(300),
 
@@ -51,14 +53,19 @@ pub fn Fn() -> SupervisePolicy {
 // Canonical RuntimeSupervisePolicy Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SupervisePolicyKind,
+
 	"RuntimeSupervisePolicy",
+
 	SupervisePolicy,
+
 	Columns = ["Debounce", "Poll", "Cooldown", "StopTimeout", "MaxRestarts"]
 );
+
 /// Canonical Container row for one SupervisePolicy.
 pub type SupervisePolicyContainer = Carrier::Row<SupervisePolicyKind>;
 
 impl SupervisePolicy {
+
 	/// Wraps this SupervisePolicy row as one canonical Container row.
 	pub fn As_Container(&self) -> SupervisePolicyContainer {
 		SupervisePolicyContainer::From_Body(format!("RuntimeSupervisePolicy:{}", self.MaxRestarts), self.clone())

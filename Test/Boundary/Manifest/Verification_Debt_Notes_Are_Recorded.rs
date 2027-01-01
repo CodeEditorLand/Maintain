@@ -3,6 +3,7 @@
 /// The Wind and Maintain READMEs record their verification debt.
 #[test]
 fn Verification_Debt_Notes_Are_Recorded() {
+
 	let Root = crate::Support::Land_Root::Fn();
 
 	for Relative in ["Element/Wind/README.md", "Element/Maintain/README.md"] {
@@ -10,6 +11,7 @@ fn Verification_Debt_Notes_Are_Recorded() {
 			std::fs::read_to_string(Root.join(Relative))
 				.unwrap_or_else(|Error| panic!("read {Relative}: {Error}"))
 				.contains("Verification debt:"),
+
 			"{Relative} must record its verification debt"
 		);
 	}

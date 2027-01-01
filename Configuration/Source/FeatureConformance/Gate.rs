@@ -36,6 +36,7 @@ use super::{
 };
 
 fn Summarize(Label:&str, Items:&[String]) -> String {
+
 	let Total = Items.len();
 
 	let Shown:Vec<String> = Items
@@ -55,7 +56,9 @@ fn Summarize(Label:&str, Items:&[String]) -> String {
 	if Total > 8 {
 		format!(
 			"{Label}: {Total} problem(s): {}; …(+{} more)",
+
 			Shown.join("; "),
+
 			Total - 8
 		)
 	} else {
@@ -64,12 +67,15 @@ fn Summarize(Label:&str, Items:&[String]) -> String {
 }
 
 fn Problems(Matrix:&Matrix, Baseline_Present:bool) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	if !Baseline_Present {
 		Out.push(format!(
 			"behavior-loss baseline is missing at {}; accept it explicitly with `{}`",
+
 			Contract::BaselinePath,
+
 			Contract::Accept_Baseline_Regen
 		));
 	}
@@ -84,6 +90,7 @@ fn Problems(Matrix:&Matrix, Baseline_Present:bool) -> Vec<String> {
 		if Each.Severity == "Error" {
 			Out.push(format!(
 				"{} [{}]: {}",
+
 				Each.Code, Each.Subject, Each.Message
 			));
 		}
@@ -100,6 +107,7 @@ fn Problems(Matrix:&Matrix, Baseline_Present:bool) -> Vec<String> {
 /// Returns a summarized message naming every problem class and the exact
 /// regeneration commands.
 pub fn Check(Root:&Path) -> Result<(), String> {
+
 	let Outcome = Hosted::Derivation::Machine::New()
 		.Derive::<Domain>(&Input::New(Root))
 		.map_err(|Why| format!("feature conformance derive: {Why}"))?;
@@ -116,10 +124,14 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 		crate::Validate::Certificate::Verify_With(
 			&Hosted::Derivation::Drift::Declaration::New(
 				Root,
+
 				&Hosted::Provenance::Emit::Generator::New(
 					Contract::Generator,
+
 					Contract::Version,
+
 					Contract::DomainID,
+
 					Contract::Regen,
 				),
 			)
@@ -128,8 +140,10 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 			.With_Scopes(&[Contract::ArtifactDirectory])
 			.With_Certificate(Contract::CertificatePath)
 			.With_Fresh_Certificate(Outcome.Certificate.clone()),
+
 			::Generator::Provenance::Digest::Resolve_Certificate_Row(
 				&Outcome.Certificate,
+
 				Root,
 			),
 		)
@@ -150,6 +164,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 /// Returns a summarized message when the derivation fails or any invariant,
 /// baseline or error finding fails.
 pub fn Validate(Root:&Path) -> Result<Matrix, String> {
+
 	let Outcome = Hosted::Derivation::Machine::New()
 		.Derive::<Domain>(&Input::New(Root))
 		.map_err(|Why| format!("feature conformance derive: {Why}"))?;

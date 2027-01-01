@@ -3,6 +3,7 @@
 /// Every Common Sky event wire is an Event entry.
 #[test]
 fn Sky_Events_Covered() {
+
 	let Model = crate::Support::Model::Fn();
 
 	let Events = IPCSkyEvent::Enum::All();
@@ -11,7 +12,9 @@ fn Sky_Events_Covered() {
 
 	assert_eq!(
 		Events.len(),
+
 		Measured.ByFamily.get("SkyEvent").copied().unwrap_or(0),
+
 		"SurfaceDescriptor SkyEvent family count equals the Common Sky events"
 	);
 

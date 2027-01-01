@@ -15,6 +15,7 @@
 /// One `sky://` channel and the sides that use it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectChannelRow {
+
 	/// The `sky://` channel address.
 	pub Name:String,
 
@@ -31,6 +32,7 @@ pub struct ProjectChannelRow {
 
 /// Validates one ProjectChannelRow row: Name is required.
 pub fn Validate_ProjectChannelRow(Body:&ProjectChannelRow) -> Result<(), String> {
+
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("DeriveSkyChannelProjectChannelRow: Name is required"));
 	}
@@ -41,15 +43,21 @@ pub fn Validate_ProjectChannelRow(Body:&ProjectChannelRow) -> Result<(), String>
 // Canonical DeriveSkyChannelProjectChannelRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectChannelRowKind,
+
 	"DeriveSkyChannelProjectChannelRow",
+
 	ProjectChannelRow,
+
 	Columns = ["Name", "EmittedFrom", "ListenedFromSky", "DomMirror"],
+
 	Validate = Validate_ProjectChannelRow
 );
+
 /// Canonical Container row for one ProjectChannelRow.
 pub type ProjectChannelRowContainer = Carrier::Row<ProjectChannelRowKind>;
 
 impl ProjectChannelRow {
+
 	/// Wraps this ProjectChannelRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectChannelRowContainer {
 		ProjectChannelRowContainer::From_Body(format!("DeriveSkyChannelProjectChannelRow:{}", self.Name), self.clone())

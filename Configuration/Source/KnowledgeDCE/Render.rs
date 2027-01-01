@@ -20,6 +20,7 @@
 //! - Emits text only; `Run` owns the write-if-changed decision.
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Generator::KnowledgeDCE::{
 	Contract::{
 		ChannelRegistrySource,
@@ -37,6 +38,7 @@ pub fn RouteDispatch(
 
 	Digests:&BBTreeMap<String, String>,
 ) -> String {
+
 	let Short = |Path:&str| -> String {
 		Digests
 			.get(Path)
@@ -58,10 +60,14 @@ pub fn RouteDispatch(
 
 	::Generator::Render::Template::Fill(
 		include_str!("Render/RouteDispatch.template"),
+
 		&[
 			("CHANNEL_ROUTE_MAP", ChannelRouteMap.as_str()),
+
 			("CHANNEL", Channel.as_str()),
+
 			("MOUNTAIN_OWNED_ROUTE", MountainOwned.as_str()),
+
 			("PINS", Pins.as_str()),
 		],
 	)

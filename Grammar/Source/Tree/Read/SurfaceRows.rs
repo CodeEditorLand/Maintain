@@ -30,22 +30,27 @@ pub(crate) fn Fn(
 
 	Family:&str,
 ) -> syn::Result<Vec<String>> {
+
 	let Text = match std::fs::read_to_string(File) {
 		Ok(Each) => Each,
 
 		Err(Why) => {
 			return Err(syn::Error::new(
 				proc_macro2::Span::call_site(),
+
 				format!("cannot read {}: {Why}", File.display()),
 			));
 		},
 	};
 
 	let Descriptor = Text.contains("const STRINGS:")
+
 		&& Text.contains("const MEMBER:")
+
 		&& Text.contains("const FAMILY:");
 
 	let Compact = Text.contains("const STRINGS:")
+
 		&& (Text.contains("const SURFACE_SURFACE:")
 			|| Text.contains("const NATIVE_SURFACE:"));
 
@@ -72,6 +77,7 @@ pub(crate) fn Fn(
 
 /// Decode the canonical SurfaceDescriptor table (`STRINGS` pool + `MEMBER`/`FAMILY` columns).
 fn Descriptor_Rows(Text:&str) -> syn::Result<Vec<String>> {
+
 	let File = syn::parse_file(Text)?;
 
 	let mut Strings:Option<Vec<String>> = None;
@@ -98,9 +104,11 @@ fn Descriptor_Rows(Text:&str) -> syn::Result<Vec<String>> {
 
 	let (Some(Strings), Some(Member_Column), Some(Family_Column)) =
 		(Strings, Member_Column, Family_Column)
+
 	else {
 		return Err(syn::Error::new(
 			proc_macro2::Span::call_site(),
+
 			"Grammar::Tree::Read::SurfaceRows: descriptor table lacks STRINGS/MEMBER/FAMILY columns",
 		));
 	};
@@ -121,9 +129,11 @@ fn Descriptor_Rows(Text:&str) -> syn::Result<Vec<String>> {
 		let Some(Member) = Member_Column
 			.get(Index)
 			.and_then(|Each| Strings.get(*Each))
+
 		else {
 			return Err(syn::Error::new(
 				proc_macro2::Span::call_site(),
+
 				"Grammar::Tree::Read::SurfaceRows: surface row index is outside the `STRINGS` pool",
 			));
 		};
@@ -136,6 +146,7 @@ fn Descriptor_Rows(Text:&str) -> syn::Result<Vec<String>> {
 
 /// Decode the compact `STRINGS` pool and surface columns of a generated table.
 fn Compact_Rows(Text:&str) -> syn::Result<Vec<String>> {
+
 	let File = syn::parse_file(Text)?;
 
 	let mut Strings:Option<Vec<String>> = None;
@@ -174,6 +185,7 @@ fn Compact_Rows(Text:&str) -> syn::Result<Vec<String>> {
 		None => {
 			return Err(syn::Error::new(
 				proc_macro2::Span::call_site(),
+
 				"Grammar::Tree::Read::SurfaceRows: compact table has no `STRINGS` pool",
 			));
 		},
@@ -189,6 +201,7 @@ fn Compact_Rows(Text:&str) -> syn::Result<Vec<String>> {
 				None => {
 					return Err(syn::Error::new(
 						proc_macro2::Span::call_site(),
+
 						format!(
 							"Grammar::Tree::Read::SurfaceRows: surface index {Index} is outside the `STRINGS` pool"
 						),
@@ -205,6 +218,7 @@ fn Compact_Rows(Text:&str) -> syn::Result<Vec<String>> {
 
 /// Decode legacy literal `Surface: "..."` rows.
 fn Literal_Rows(Text:&str) -> Vec<String> {
+
 	let mut Rows:Vec<String> = Vec::new();
 
 	for Line in Text.lines() {
@@ -236,6 +250,7 @@ fn Literal_Rows(Text:&str) -> Vec<String> {
 
 /// Unwrap `&[...]` or `[...]` into its array expression.
 fn Array<'a>(Expression:&'a syn::Expr) -> syn::Result<&'a syn::ExprArray> {
+
 	match Expression {
 		syn::Expr::Reference(Value) => Array(&Value.expr),
 
@@ -243,6 +258,7 @@ fn Array<'a>(Expression:&'a syn::Expr) -> syn::Result<&'a syn::ExprArray> {
 
 		_ => Err(syn::Error::new(
 			proc_macro2::Span::call_site(),
+
 			"Grammar::Tree::Read::SurfaceRows: compact initialiser is not an array",
 		)),
 	}
@@ -250,6 +266,7 @@ fn Array<'a>(Expression:&'a syn::Expr) -> syn::Result<&'a syn::ExprArray> {
 
 /// Decode one `&[&'static str]` array.
 fn String_Array(Expression:&syn::Expr) -> syn::Result<Vec<String>> {
+
 	let Values = Array(Expression)?;
 
 	let mut Out:Vec<String> = Vec::new();
@@ -262,6 +279,7 @@ fn String_Array(Expression:&syn::Expr) -> syn::Result<Vec<String>> {
 				_ => {
 					return Err(syn::Error::new(
 						proc_macro2::Span::call_site(),
+
 						"Grammar::Tree::Read::SurfaceRows: `STRINGS` contains a non-string element",
 					));
 				},
@@ -270,6 +288,7 @@ fn String_Array(Expression:&syn::Expr) -> syn::Result<Vec<String>> {
 			_ => {
 				return Err(syn::Error::new(
 					proc_macro2::Span::call_site(),
+
 					"Grammar::Tree::Read::SurfaceRows: `STRINGS` contains a non-literal element",
 				));
 			},
@@ -281,6 +300,7 @@ fn String_Array(Expression:&syn::Expr) -> syn::Result<Vec<String>> {
 
 /// Decode one `&[u16]` index column.
 fn Index_Array(Expression:&syn::Expr) -> syn::Result<Vec<usize>> {
+
 	let Values = Array(Expression)?;
 
 	let mut Out:Vec<usize> = Vec::new();
@@ -293,6 +313,7 @@ fn Index_Array(Expression:&syn::Expr) -> syn::Result<Vec<usize>> {
 				_ => {
 					return Err(syn::Error::new(
 						proc_macro2::Span::call_site(),
+
 						"Grammar::Tree::Read::SurfaceRows: surface column contains a non-integer element",
 					));
 				},
@@ -301,6 +322,7 @@ fn Index_Array(Expression:&syn::Expr) -> syn::Result<Vec<usize>> {
 			_ => {
 				return Err(syn::Error::new(
 					proc_macro2::Span::call_site(),
+
 					"Grammar::Tree::Read::SurfaceRows: surface column contains a non-literal element",
 				));
 			},
@@ -320,8 +342,10 @@ mod Tests {
 
 		let Directory = TestSupport::Scratch::Dir::Fn(
 			"land-grammar-surface-rows",
+
 			&format!(
 				"{Name}-{}",
+
 				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 			),
 		);
@@ -339,25 +363,31 @@ mod Tests {
 	fn Decodes_Compact_Pooled_Surface_Columns_With_Family_Filter() {
 		let Path = Fixture(
 			"compact",
+
 			"const STRINGS:&[&'static str] = &[\"ExtHostRPC/AlphaShape\", \"Mountain/ExtHostRPC/AlphaShape\", \"VSCodeAPI/window/alpha\", \"Node/fs\", \"ProductTile\"];\nconst SURFACE_SURFACE:&[u16] = &[0, 2, 3];\nconst NATIVE_SURFACE:&[u16] = &[2];\n",
 		);
 
 		assert_eq!(
 			Fn(&Path, "").expect("compact rows"),
+
 			vec![
 				"ExtHostRPC/AlphaShape".to_string(),
+
 				"Node/fs".to_string(),
+
 				"VSCodeAPI/window/alpha".to_string(),
 			]
 		);
 
 		assert_eq!(
 			Fn(&Path, "VSCodeAPI").expect("family rows"),
+
 			vec!["VSCodeAPI/window/alpha".to_string()]
 		);
 
 		assert_eq!(
 			Fn(&Path, "ExtHostRPC").expect("family rows"),
+
 			vec!["ExtHostRPC/AlphaShape".to_string()]
 		);
 
@@ -368,19 +398,23 @@ mod Tests {
 	fn Decodes_Legacy_Literal_Rows_And_Deduplicates() {
 		let Path = Fixture(
 			"legacy",
+
 			"pub const SURFACES:&[Row] = &[\n    Row {\n        Surface: \"VSCodeAPI/window/beta\",\n        Tile: \"t\",\n        Match: \"exact\",\n        Provider: \"Native\",\n        State: \"ProductTile\",\n    },\n    Row {\n        Surface: \"ExtHostRPC/BetaShape\",\n        Tile: \"t\",\n        Match: \"exact\",\n        Provider: \"Passthrough\",\n        State: \"ProductTile\",\n    },\n    Row {\n        Surface: \"VSCodeAPI/window/beta\",\n        Tile: \"t2\",\n        Match: \"exact\",\n        Provider: \"Native\",\n        State: \"ProductTile\",\n    },\n];\n",
 		);
 
 		assert_eq!(
 			Fn(&Path, "").expect("legacy rows"),
+
 			vec![
 				"ExtHostRPC/BetaShape".to_string(),
+
 				"VSCodeAPI/window/beta".to_string(),
 			]
 		);
 
 		assert_eq!(
 			Fn(&Path, "VSCodeAPI").expect("legacy family rows"),
+
 			vec!["VSCodeAPI/window/beta".to_string()]
 		);
 
@@ -391,6 +425,7 @@ mod Tests {
 	fn Refuses_Compact_Surface_Index_Outside_Strings_Pool() {
 		let Path = Fixture(
 			"compact-index-error",
+
 			"const STRINGS:&[&'static str] = &[\"ExtHostRPC/AlphaShape\"];\nconst SURFACE_SURFACE:&[u16] = &[0, 5];\n",
 		);
 
@@ -398,6 +433,7 @@ mod Tests {
 
 		assert!(
 			Error.to_string().contains("outside the `STRINGS` pool"),
+
 			"{Error}"
 		);
 
@@ -408,6 +444,7 @@ mod Tests {
 	fn Refuses_Compact_Non_String_Pool_Element() {
 		let Path = Fixture(
 			"compact-pool-error",
+
 			"const STRINGS:&[&'static str] = &[\"ExtHostRPC/AlphaShape\", 7];\nconst SURFACE_SURFACE:&[u16] = &[0];\n",
 		);
 
@@ -415,6 +452,7 @@ mod Tests {
 
 		assert!(
 			Error.to_string().contains("non-string element"),
+
 			"{Error}"
 		);
 
@@ -425,6 +463,7 @@ mod Tests {
 	fn Refuses_Compact_Non_Integer_Column_Element() {
 		let Path = Fixture(
 			"compact-column-error",
+
 			"const STRINGS:&[&'static str] = &[\"ExtHostRPC/AlphaShape\"];\nconst SURFACE_SURFACE:&[u16] = &[true];\n",
 		);
 
@@ -432,6 +471,7 @@ mod Tests {
 
 		assert!(
 			Error.to_string().contains("non-integer element"),
+
 			"{Error}"
 		);
 

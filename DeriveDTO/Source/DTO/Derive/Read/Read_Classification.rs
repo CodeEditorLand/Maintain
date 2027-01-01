@@ -16,6 +16,7 @@
 ///
 /// Returns a refusal when the typed tables cannot be read.
 pub fn Fn(_LandRoot:&Path) -> Result<Classification, String> {
+
 	Ok(Classification {
 		Schema,
 		Mapped:Mapped_Table.to_vec(),

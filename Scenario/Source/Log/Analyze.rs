@@ -22,6 +22,7 @@
 /// One activation event found by the analyzer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Activation {
+
 	/// Extension identifier.
 	pub Extension:String,
 
@@ -38,6 +39,7 @@ pub struct Activation {
 /// Counts over one line range.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Counts {
+
 	/// Duplicate registration count.
 	pub Already_Registered_Count:usize,
 
@@ -75,6 +77,7 @@ pub struct Counts {
 /// Counts over the whole file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Whole_Counts {
+
 	/// Duplicate registration count.
 	pub Already_Registered_Count:usize,
 
@@ -106,6 +109,7 @@ pub struct Whole_Counts {
 /// Analysis of one extension-host log.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Analysis {
+
 	/// Whether the log text was present.
 	pub Present:bool,
 
@@ -140,26 +144,35 @@ pub struct Analysis {
 /// The seven pinned extension identifiers tracked by the analyzer.
 pub const TARGET_EXTENSIONS:[&str; 7] = [
 	"ms-vscode.js-debug",
+
 	"ms-vscode.js-debug-companion",
+
 	"ms-vscode.vscode-js-profile-table",
+
 	"vscode.mermaid-markdown-features",
+
 	"vscode.pdf-preview",
+
 	"vscode.git",
+
 	"vscode.npm",
 ];
 
 /// Bounds text to `Limit` characters.
 fn Truncate(Text:&str, Limit:usize) -> String {
+
 	Text.chars().take(Limit).collect()
 }
 
 /// Adds one value to a sorted count map.
 fn Count(Map:&mut BBTreeMap<String, usize>, Value:String) {
+
 	*Map.entry(Value).or_insert(0) += 1;
 }
 
 /// Extracts the first quoted value between `Start` and `End` markers.
 fn Between<'A>(Text:&'A str, Start:&str, End:&str) -> Option<&'A str> {
+
 	let Position = Text.find(Start)?;
 
 	let Rest = &Text[Position + Start.len()..];
@@ -171,6 +184,7 @@ fn Between<'A>(Text:&'A str, Start:&str, End:&str) -> Option<&'A str> {
 
 /// Extracts the extension name from `[<name>] provider FAILED`.
 fn Provider_Extension(Line:&str) -> Option<&str> {
+
 	let Close = Line.find("] provider FAILED")?;
 
 	let Open = Line[..Close].rfind('[')?;
@@ -180,6 +194,7 @@ fn Provider_Extension(Line:&str) -> Option<&str> {
 
 /// Extracts the first token after a marker until whitespace, `"` or `'`.
 fn Token_After<'A>(Text:&'A str, Marker:&str) -> Option<&'A str> {
+
 	let Position = Text.find(Marker)?;
 
 	let Rest = &Text[Position + Marker.len()..];
@@ -196,6 +211,7 @@ fn Token_After<'A>(Text:&'A str, Marker:&str) -> Option<&'A str> {
 
 /// Parses one activation line in the analyzer's looser shape.
 fn Parse_Activation(Line:&str) -> Option<Activation> {
+
 	let Marker = "ExtensionService#_doActivateExtension";
 
 	let Position = Line.find(Marker)?;
@@ -255,6 +271,7 @@ fn Parse_Activation(Line:&str) -> Option<Activation> {
 
 /// Whether a line carries the `vscode.lock` EEXIST noise.
 fn Is_Lock_Exists_Noise(Line:&str) -> bool {
+
 	let Marker = "EEXIST: file already exists, open '";
 
 	let Some(Position) = Line.find(Marker) else {
@@ -266,6 +283,7 @@ fn Is_Lock_Exists_Noise(Line:&str) -> bool {
 
 /// Collects the counts for one line range.
 fn Collect(Source_Lines:&[&str]) -> Counts {
+
 	let mut Already_Registered:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Relay_Timeouts:BBTreeMap<String, usize> = BBTreeMap::new();
@@ -284,6 +302,7 @@ fn Collect(Source_Lines:&[&str]) -> Counts {
 		if Line.to_ascii_lowercase().contains("is already registered") {
 			Count(
 				&mut Already_Registered,
+
 				Between(Line, "Extension `", "` is already registered")
 					.or_else(|| {
 						Between(Line, "Extension '", "' is already registered")
@@ -296,6 +315,7 @@ fn Collect(Source_Lines:&[&str]) -> Counts {
 		if Line.contains("Relay:Timeout") {
 			Count(
 				&mut Relay_Timeouts,
+
 				Token_After(Line, "Relay:Timeout:")
 					.map(str::to_string)
 					.unwrap_or_else(|| Truncate(Line.trim(), 200)),
@@ -305,6 +325,7 @@ fn Collect(Source_Lines:&[&str]) -> Counts {
 		if Line.contains("Unable to retrieve document from URI") {
 			Count(
 				&mut Document_Retrieval,
+
 				Between(Line, "Unable to retrieve document from URI '", "'")
 					.map(str::to_string)
 					.unwrap_or_else(|| Truncate(Line.trim(), 160)),
@@ -314,6 +335,7 @@ fn Collect(Source_Lines:&[&str]) -> Counts {
 		if Line.contains("provider FAILED") {
 			Count(
 				&mut Provider_Failed,
+
 				Provider_Extension(Line)
 					.map(str::to_string)
 					.unwrap_or_else(|| Truncate(Line.trim(), 160)),
@@ -368,6 +390,7 @@ pub fn Analyze(
 
 	Run_ID:Option<&str>,
 ) -> Analysis {
+
 	let Lines:Vec<&str> = Text
 		.split('\n')
 		.map(|Line| Line.strip_suffix('\r').unwrap_or(Line))
@@ -458,6 +481,7 @@ pub fn Analyze(
 
 /// Reads and analyzes the log at `Path`; a missing file is `Present: false`.
 pub fn File(Path:&Path, Run_Scoped:bool, Run_ID:Option<&str>) -> Analysis {
+
 	let Display = Path.display().to_string();
 
 	match std::fs::read_to_string(Path) {
@@ -510,6 +534,7 @@ pub fn File(Path:&Path, Run_Scoped:bool, Run_ID:Option<&str>) -> Analysis {
 
 /// Validates one Activation row: Extension is required.
 pub fn Validate_Activation(Body:&Activation) -> Result<(), String> {
+
 	if Body.Extension.trim().is_empty() {
 		return Err(String::from("ScenarioActivation: Extension is required"));
 	}
@@ -520,15 +545,21 @@ pub fn Validate_Activation(Body:&Activation) -> Result<(), String> {
 // Canonical ScenarioActivation Container kind (`Body = Activation`).
 Carrier::Define_Container_Kind!(
 	ActivationKind,
+
 	"ScenarioActivation",
+
 	Activation,
+
 	Columns = ["Extension", "Startup", "Activation_Event", "Timestamp"],
+
 	Validate = Validate_Activation
 );
+
 /// Canonical Container row for one Activation.
 pub type ActivationContainer = Carrier::Row<ActivationKind>;
 
 impl Activation {
+
 	/// Wraps this Activation row as one canonical Container row.
 	pub fn As_Container(&self) -> ActivationContainer {
 		ActivationContainer::From_Body(format!("ScenarioActivation:{}", self.Extension), self.clone())
@@ -538,14 +569,19 @@ impl Activation {
 // Canonical ScenarioCounts Container kind (`Body = Counts`).
 Carrier::Define_Container_Kind!(
 	CountsKind,
+
 	"ScenarioCounts",
+
 	Counts,
+
 	Columns = ["Already_Registered_Count", "Already_Registered_By_Extension", "Relay_Timeout_Count", "Relay_Timeouts_By_Method", "Document_Retrieval_Failure_Count", "Document_Retrieval_By_URI", "Provider_Failed_Count", "Provider_Failed_By_Extension", "Error_Line_Count", "Lock_Exists_Noise", "Activation_Events"]
 );
+
 /// Canonical Container row for one Counts.
 pub type CountsContainer = Carrier::Row<CountsKind>;
 
 impl Counts {
+
 	/// Wraps this Counts row as one canonical Container row.
 	pub fn As_Container(&self) -> CountsContainer {
 		CountsContainer::From_Body(format!("ScenarioCounts:{}", self.Already_Registered_Count), self.clone())
@@ -555,14 +591,19 @@ impl Counts {
 // Canonical ScenarioWhole_Counts Container kind (`Body = Whole_Counts`).
 Carrier::Define_Container_Kind!(
 	Whole_CountsKind,
+
 	"ScenarioWhole_Counts",
+
 	Whole_Counts,
+
 	Columns = ["Already_Registered_Count", "Already_Registered_By_Extension", "Relay_Timeout_Count", "Relay_Timeouts_By_Method", "Document_Retrieval_Failure_Count", "Document_Retrieval_By_URI", "Provider_Failed_Count", "Provider_Failed_By_Extension", "Error_Line_Count"]
 );
+
 /// Canonical Container row for one Whole_Counts.
 pub type Whole_CountsContainer = Carrier::Row<Whole_CountsKind>;
 
 impl Whole_Counts {
+
 	/// Wraps this Whole_Counts row as one canonical Container row.
 	pub fn As_Container(&self) -> Whole_CountsContainer {
 		Whole_CountsContainer::From_Body(format!("ScenarioWhole_Counts:{}", self.Already_Registered_Count), self.clone())
@@ -571,6 +612,7 @@ impl Whole_Counts {
 
 /// Validates one Analysis row: Path is required.
 pub fn Validate_Analysis(Body:&Analysis) -> Result<(), String> {
+
 	if Body.Path.trim().is_empty() {
 		return Err(String::from("ScenarioAnalysis: Path is required"));
 	}
@@ -581,15 +623,21 @@ pub fn Validate_Analysis(Body:&Analysis) -> Result<(), String> {
 // Canonical ScenarioAnalysis Container kind (`Body = Analysis`).
 Carrier::Define_Container_Kind!(
 	AnalysisKind,
+
 	"ScenarioAnalysis",
+
 	Analysis,
+
 	Columns = ["Present", "Path", "Bytes", "Total_Lines", "Run_Scoped", "Latest_Run_Start_Line", "Latest_Run_Started_At", "Latest_Run", "Activated_Extensions", "Whole_File"],
+
 	Validate = Validate_Analysis
 );
+
 /// Canonical Container row for one Analysis.
 pub type AnalysisContainer = Carrier::Row<AnalysisKind>;
 
 impl Analysis {
+
 	/// Wraps this Analysis row as one canonical Container row.
 	pub fn As_Container(&self) -> AnalysisContainer {
 		AnalysisContainer::From_Body(format!("ScenarioAnalysis:{}", self.Path), self.clone())

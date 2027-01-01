@@ -33,6 +33,7 @@
 
 /// Every benchmark row in catalog order.
 pub fn Rows() -> &'static [Benchmark] {
+
 	static ROWS:&[Benchmark] = &[
 		Benchmark {
 			ID:"build.cold",
@@ -502,11 +503,13 @@ pub fn Rows() -> &'static [Benchmark] {
 
 /// Look one benchmark up by stable ID.
 pub fn Find(ID: &str) -> Option<&'static Benchmark> {
+
 	Rows().iter().find(|Each| Each.ID == ID)
 }
 
 /// Structural catalog findings; empty means the table is valid.
 pub fn Validate() -> Vec<String> {
+
 	let mut Findings: Vec<String> = Vec::new();
 
 	let mut Seen: BBTreeSet<&str> = BBTreeSet::new();
@@ -515,6 +518,7 @@ pub fn Validate() -> Vec<String> {
 		if Row.ID.is_empty() || !Seen.insert(Row.ID) {
 			Findings.push(format!(
 				"benchmark id `{}` is empty or repeated",
+
 				Row.ID
 			));
 		}
@@ -522,6 +526,7 @@ pub fn Validate() -> Vec<String> {
 		if Row.Title.is_empty() || Row.Description.is_empty() {
 			Findings.push(format!(
 				"benchmark `{}` has an empty title or description",
+
 				Row.ID
 			));
 		}
@@ -529,6 +534,7 @@ pub fn Validate() -> Vec<String> {
 		if Row.Unit != "milliseconds" && Row.Unit != "bytes" {
 			Findings.push(format!(
 				"benchmark `{}` has unknown unit `{}`",
+
 				Row.ID, Row.Unit
 			));
 		}
@@ -537,6 +543,7 @@ pub fn Validate() -> Vec<String> {
 		{
 			Findings.push(format!(
 				"benchmark `{}` must use positive relative basis-point tolerances",
+
 				Row.ID
 			));
 		}
@@ -544,6 +551,7 @@ pub fn Validate() -> Vec<String> {
 		if Row.Minimum_Samples == 0 {
 			Findings.push(format!(
 				"benchmark `{}` must require at least one sample",
+
 				Row.ID
 			));
 		}
@@ -551,6 +559,7 @@ pub fn Validate() -> Vec<String> {
 		let Compatible = match (Row.Source, Row.Extract) {
 			(
 				Source::Stage_Trace,
+
 				Extract::Stage_Total_Wall | Extract::Stage_Peak_Memory,
 			) => true,
 
@@ -558,6 +567,7 @@ pub fn Validate() -> Vec<String> {
 
 			(
 				Source::Extension_Host_Log,
+
 				Extract::Extension_Activation
 				| Extract::Extension_Activation_Event { .. },
 			) => true,
@@ -568,6 +578,7 @@ pub fn Validate() -> Vec<String> {
 
 			(
 				Source::OTLP_Trace,
+
 				Extract::OTLP_Span { .. } | Extract::OTLP_Offset { .. },
 			) => true,
 
@@ -577,8 +588,11 @@ pub fn Validate() -> Vec<String> {
 		if !Compatible {
 			Findings.push(format!(
 				"benchmark `{}` source `{}` does not match extractor `{}`",
+
 				Row.ID,
+
 				Row.Source.As_Str(),
+
 				Row.Extract.Label()
 			));
 		}
@@ -588,6 +602,7 @@ pub fn Validate() -> Vec<String> {
 		if !Rows().iter().any(|Each| Each.Dimension == Each_Dimension) {
 			Findings.push(format!(
 				"dimension `{}` has no benchmark row",
+
 				Each_Dimension.As_Str()
 			));
 		}
@@ -599,6 +614,7 @@ pub fn Validate() -> Vec<String> {
 /// Machine-readable catalog projection for `Maintain Performance --Plan
 /// --JSON`.
 pub fn Plan_JSON() -> serde_json::Value {
+
 	serde_json::json!({
 		"Rows":Rows().iter().map(|Each| serde_json::json!({
 			"Description":Each.Description,

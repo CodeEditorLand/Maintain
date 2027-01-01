@@ -18,6 +18,7 @@
 
 /// Derive the typed matrix, coverage counts and coverage findings.
 pub fn Derive(Rows: &[Row], Gaps: &'static [Gap]) -> Matrix {
+
 	let mut Findings: Vec<Finding> = Vec::new();
 
 	let mut Coverage = Coverage::default();
@@ -89,10 +90,12 @@ pub fn Derive(Rows: &[Row], Gaps: &'static [Gap]) -> Matrix {
 			ContainerCount::New(Row.Negative_Controls.len() as u64);
 
 		if !Row.Evidence.is_empty()
+
 			|| Row
 				.Packaged_Probes
 				.iter()
 				.any(|Probe| !Probe.Evidence.is_empty())
+
 		{
 			Coverage.Rows_With_Evidence += ContainerCount::One();
 		}
@@ -114,6 +117,7 @@ pub fn Derive(Rows: &[Row], Gaps: &'static [Gap]) -> Matrix {
 					Row: Row.ID.to_string(),
 					Detail: format!(
 						"probe `{}` on row `{}` has no negative control",
+
 						Probe.Scenario, Row.ID
 					),
 				});
@@ -145,6 +149,7 @@ pub fn Derive(Rows: &[Row], Gaps: &'static [Gap]) -> Matrix {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use Carrier::ContainerCount;
 
 use super::Model::{

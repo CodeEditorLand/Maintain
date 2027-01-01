@@ -42,58 +42,85 @@
 pub const Allowed:&[(&str, &str)] = &[
 	(
 		"Element/Maintain/Format/Source/Rule/Markdown.rs",
+
 		"Markdown rule reads UTF-8 text, transforms it and writes it back",
 	),
+
 	(
 		"Element/Maintain/Transfer/Source/Copy/Plan/Same.rs",
+
 		"distinguishes missing target (false) from unreadable source or target IO errors",
 	),
+
 	(
 		"Element/Maintain/Verify/Source/Replay/Fn.rs",
+
 		"divergence report shows both read results, including the bytes, for each side",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Workspace/ConfigurationProvider/UpdateValue/NotifySavedConfiguration.rs",
+
 		"reads saved settings text to parse and diff changed keys; equality is only an early-out",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Filesystem/Relocate.rs",
+
 		"conformance diagnostics include the actual target bytes read",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Filesystem/WriteFile.rs",
+
 		"conformance diagnostics compare direct and fast-path bytes with Expected and report actual bytes",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/Artifact/Inline.rs",
+
 		"distinguishes non-NotFound and invalid-UTF-8 destination read errors before WriteChanged; text equality is only the unchanged fast path",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/Extension/Packages/Incremental.rs",
+
 		"Archive_Of verifies placed files and returns canonical Tree_Archive::Encode bytes stored in the shared tree-cache record; the archive payload is contract-required",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/Fact/Scan/Run/Source.rs",
+
 		"the Source row contract carries full UTF-8 Text consumed by collectors and parsers; the index fast path skips reads when unchanged",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/Fact/Scan/Run/With.rs",
+
 		"the Source row contract carries full UTF-8 Text consumed by collectors and parsers; the index fast path skips reads when unchanged",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/Test/Build/Cache.rs",
+
 		"compiled code and source-map text are cached as content and restored on cache hits; their digests derive from the same text",
 	),
+
 	(
 		"Substrate/Constructive/Source/Requirement/Requirements_Test/Models/maintain_model_current.rs",
+
 		"Build requirement compares Maintain's external model projection text with default-empty missing semantics",
 	),
+
 	(
 		"Substrate/Hosted/Source/Cache/Object.rs",
+
 		"Cache::Object::Read_In returns verified object bytes by contract; a Vec<u8> return must buffer the whole object, while Store_Path and Matches stream",
 	),
+
 	(
 		"Substrate/Projective/Source/File/Gate.rs",
+
 		"model projection gate distinguishes missing from stale text with distinct errors",
 	),
 ];
@@ -101,17 +128,25 @@ pub const Allowed:&[(&str, &str)] = &[
 /// Directory names never scanned.
 const Ignore_Directories:&[&str] = &[
 	"node_modules",
+
 	"Target",
+
 	"target",
+
 	".git",
+
 	"dist",
+
 	"Generated",
+
 	"Documentation",
+
 	"coverage",
 ];
 
 /// Report whole-file reads that feed pure hash, compare or copy paths.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("whole-file-read");
@@ -121,6 +156,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	for Source_Root in Source_Roots(&Root) {
 		for File in Walk(
 			&Source_Root,
+
 			&Walk_Options {
 				Extensions:Some(&[".rs"]),
 
@@ -171,10 +207,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				for Marker in [
 					"Digest::Bytes::Fn",
+
 					"Hash::Digest(",
+
 					"Hash_Bytes::Fn",
+
 					"Rest_Cache::Digest(",
+
 					".windows(",
+
 					"File::Same::Fn",
 				] {
 					if Joined.contains(Marker) {
@@ -201,8 +242,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				if !Reasons.is_empty() {
 					Violations.push(format!(
 						"{Relative}:{}: [{}] {}",
+
 						Index + 1,
+
 						Reasons.join(","),
+
 						Raw[Index].trim()
 					));
 				}
@@ -239,18 +283,26 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// Whether `Relative` is a unit-test file outside the guard.
 fn Is_Unit_Test(Relative:&str) -> bool {
+
 	Relative.contains("/Tests/")
+
 		|| Relative.ends_with("/Tests.rs")
+
 		|| Relative.ends_with("/tests.rs")
+
 		|| Relative.ends_with("_Test.rs")
 }
 
 /// Whether one masked code line contains a whole-file read call.
 fn Has_Read_Call(Line:&str) -> bool {
+
 	[
 		"std::fs::read(",
+
 		"std::fs::read_to_string(",
+
 		"fs::read(",
+
 		"fs::read_to_string(",
 	]
 	.iter()
@@ -260,6 +312,7 @@ fn Has_Read_Call(Line:&str) -> bool {
 /// Whether `Line` contains `Needle` not preceded by an identifier character
 /// (so `fs::read(` does not match inside another path).
 fn Contains_Call(Line:&str, Needle:&str) -> bool {
+
 	let mut Rest = Line;
 
 	while let Some(At) = Rest.find(Needle) {
@@ -278,6 +331,7 @@ fn Contains_Call(Line:&str, Needle:&str) -> bool {
 /// Every `Source` and `Configuration/Source` directory below the `Element`
 /// and `Substrate` crate subtrees of `Root`, honoring workspace excludes.
 fn Source_Roots(Root:&Path) -> Vec<PathBuf> {
+
 	let Excluded = Hosted::Workspace::Exclude_List(Root);
 
 	let mut Out:Vec<PathBuf> = Vec::new();
@@ -303,6 +357,7 @@ fn Discover(
 
 	Out:&mut Vec<PathBuf>,
 ) {
+
 	let Ok(Meta) = std::fs::symlink_metadata(At) else {
 		return;
 	};
@@ -325,10 +380,13 @@ fn Discover(
 		};
 
 		if Dir_Meta.is_dir()
+
 			&& !Hosted::Workspace::Excludes(
 				Excluded,
+
 				&Relative_To(Root, &Dir),
 			)
+
 		{
 			Out.push(Dir);
 		}
@@ -348,8 +406,10 @@ fn Discover(
 		};
 
 		if Ignore_Directories.contains(&Name)
+
 			|| matches!(
 				Name,
+
 				"Configuration"
 					| "Source"
 					| "Documentation"
@@ -357,6 +417,7 @@ fn Discover(
 					| "tests"
 					| "Tests"
 			)
+
 		{
 			continue;
 		}
@@ -367,6 +428,7 @@ fn Discover(
 
 /// Variable names bound to the read call on its line or first match arms.
 fn Bound_Variables(Masked:&[String], Index:usize, Window:&[String]) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	for Prefix in ["let ", "if let "] {
@@ -422,6 +484,7 @@ fn Bound_Variables(Masked:&[String], Index:usize, Window:&[String]) -> Vec<Strin
 
 /// Whether `Line` compares `Variable` with `==` or `!=`.
 fn Compares(Line:&str, Variable:&str) -> bool {
+
 	let mut Rest = Line;
 
 	while let Some(At) = Rest.find(Variable) {
@@ -432,8 +495,10 @@ fn Compares(Line:&str, Variable:&str) -> bool {
 		let After_Char = After.chars().next();
 
 		if !Before.is_some_and(|Each| Each.is_alphanumeric() || Each == '_')
+
 			&& !After_Char
 				.is_some_and(|Each| Each.is_alphanumeric() || Each == '_')
+
 		{
 			let Before = Rest[..At].trim_end();
 
@@ -445,9 +510,13 @@ fn Compares(Line:&str, Variable:&str) -> bool {
 				.trim_start();
 
 			if After.starts_with("==")
+
 				|| After.starts_with("!=")
+
 				|| Before.ends_with("==")
+
 				|| Before.ends_with("!=")
+
 			{
 				return true;
 			}
@@ -461,9 +530,12 @@ fn Compares(Line:&str, Variable:&str) -> bool {
 
 /// Whether `Line` passes `Variable` to a whole-byte write/copy owner.
 fn Copies(Line:&str, Variable:&str) -> bool {
+
 	let Mentions = [
 		"WriteChangedBytes::Fn",
+
 		"WriteAtomicBytes::Fn",
+
 		"CopyChanged::Fn",
 	]
 	.iter()
@@ -483,8 +555,10 @@ fn Copies(Line:&str, Variable:&str) -> bool {
 		let After_Char = After.chars().next();
 
 		if !Before.is_some_and(|Each| Each.is_alphanumeric() || Each == '_')
+
 			&& !After_Char
 				.is_some_and(|Each| Each.is_alphanumeric() || Each == '_')
+
 		{
 			return true;
 		}
@@ -497,6 +571,7 @@ fn Copies(Line:&str, Variable:&str) -> bool {
 
 /// Mask string/char literals and line comments so patterns match code only.
 fn Mask(Line:&str) -> String {
+
 	let mut Out = String::new();
 
 	let Chars:Vec<char> = Line.chars().collect();

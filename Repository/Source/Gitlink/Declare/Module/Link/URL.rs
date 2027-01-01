@@ -2,6 +2,7 @@
 
 /// The URL a missing section should carry.
 pub fn Fn(Handle:&git2::Repository, At:&Path, Path:&str) -> Option<String> {
+
 	match Handle.config() {
 		Ok(Settings) => {
 			match Settings.get_string(&format!("submodule.{}.url", Path)) {

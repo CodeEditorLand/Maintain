@@ -6,6 +6,7 @@
 /// configuration and the build arguments.
 #[derive(Clone)]
 pub struct ContractContextRowType {
+
 	/// The resolved profile name the plan runs for (the base route profile;
 	/// the requested variation is carried by `Plan`).
 	pub Profile:String,
@@ -57,4 +58,5 @@ use crate::Build::Driver::{
 		},
 	},
 };
+
 use self::ContractContextRowType as Context;

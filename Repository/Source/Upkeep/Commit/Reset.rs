@@ -47,6 +47,7 @@ pub mod Write;
 /// Returns an error when the repository scope cannot be resolved, or as
 /// `Enum::Git` when a reference, HEAD or checkout write fails for a mirror.
 pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()> {
+
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Upstream, &["reset", Name]);
@@ -62,8 +63,11 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 	for Target in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			crate::Read::Locate::Handle::Fn(Target),
+
 			Found,
+
 			_,
+
 			continue
 		));
 
@@ -80,6 +84,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 
 			Report::Detail(
 				Word::Upstream,
+
 				&[&Target.Name, "pinned", "not a mirror"],
 			);
 
@@ -92,8 +97,11 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 		if !DryRun {
 			match crate::RemoteAccess::Access::Remote::Fetch::Fn(
 				&Handle,
+
 				"Parent",
+
 				&[],
+
 				git2::AutotagOption::None,
 			) {
 				Ok(()) => {},
@@ -103,7 +111,9 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 
 					Report::Warn(
 						&Target.Path.display().to_string(),
+
 						Word::Upstream,
+
 						&Cause,
 					);
 
@@ -117,7 +127,9 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 
 			Report::Warn(
 				&Target.Path.display().to_string(),
+
 				Word::Upstream,
+
 				"Parent/HEAD could not be resolved",
 			);
 
@@ -126,9 +138,12 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 
 		Report::Detail(
 			Word::Upstream,
+
 			&[
 				&Target.Name,
+
 				&format!("{}..{}", Name, &crate::Read::Walk::Short::Fn(Wanted)),
+
 				::Runtime::Report::Phase::Fn(DryRun, "would reset", "reset"),
 			],
 		);
@@ -137,14 +152,19 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 
 		if Name != "Previous"
 			&& Handle.find_reference("refs/heads/Previous").is_ok()
+
 		{
 			Report::Detail(
 				Word::Branch,
+
 				&[
 					"Previous",
+
 					::Runtime::Report::Phase::Fn(
 						DryRun,
+
 						"would retire",
+
 						"retire",
 					),
 				],
@@ -166,16 +186,23 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 				Some(Each) => {
 					Report::Detail(
 						Word::Branch,
+
 						&[
 							"Integration",
+
 							::Runtime::Report::Phase::Fn(
 								DryRun,
+
 								"would keep",
+
 								"kept",
 							),
+
 							&format!(
 								"{} at {}",
+
 								Name,
+
 								&crate::Read::Walk::Short::Fn(Each)
 							),
 						],
@@ -196,13 +223,17 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 					Handle
 						.reference(
 							"refs/heads/Integration",
+
 							Each,
+
 							true,
+
 							"Reset: keep Integration",
 						)
 						.map_err(|Cause| {
 							RuntimeErrorEnum::Git(format!(
 								"keep Integration {}: {}",
+
 								Target.Name, Cause
 							))
 						})?;
@@ -241,14 +272,22 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			&Moved.to_string(),
+
 			::Runtime::Report::Phase::Fn(DryRun, "to reset", "reset"),
+
 			&Skipped.to_string(),
+
 			"without a Parent",
+
 			&Pinned.to_string(),
+
 			"pinned",
+
 			&Failed.to_string(),
+
 			"unresolved",
 		],
 	);
@@ -259,5 +298,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+
 use ::Runtime::Report;

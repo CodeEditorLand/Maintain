@@ -20,6 +20,7 @@ pub const Output_Schema: &str = "Land.AssetTables/1";
 /// One fingerprinted input file with its SHA-256 digest.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct InputDigest {
+
 	pub Path: String,
 
 	/// `File` for a digested file. Absent optional label tables are recorded
@@ -35,6 +36,7 @@ pub struct InputDigest {
 /// `Hosted::MIME::FromExtension::ROWS` table.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct MIMERow {
+
 	/// Lowercase extension without the leading dot.
 	pub Extension: String,
 
@@ -56,6 +58,7 @@ pub struct MIMERow {
 /// One built-in theme contribution with its resolved label.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ThemeRow {
+
 	/// Extension id (`<publisher>.<name>`) the contribution belongs to.
 	pub ExtensionID: String,
 
@@ -88,6 +91,7 @@ pub struct ThemeRow {
 /// One icon variant row projected from `Icon::Variant::IconVariant::All`.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct IconRow {
+
 	/// Stable variant key (`default`, `rustonly`, `nodefirst`, `full`,
 	/// `bundled`, `embedded` or `reactor`).
 	pub Key: String,
@@ -120,6 +124,7 @@ pub struct IconRow {
 /// One declared asset file with its consumer edges.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct AssetRow {
+
 	/// Land-root-relative path of the declared asset.
 	pub Path: String,
 
@@ -142,6 +147,7 @@ pub struct AssetRow {
 /// One gallery configuration row from the authored product document.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct GalleryRow {
+
 	pub Key: String,
 
 	pub Value: String,
@@ -418,108 +424,165 @@ Common::Define_Notice_Kind!(
 		"Path",
 		"UITheme"
 	],
+
 	Validate = Validate_Theme_Row
 );
+
 /// Canonical Container row for one theme row.
 pub type ThemeRowContainer = Common::Notice::Row<ThemeRowKind>;
 
 // Canonical Container kind for one icon row (`Body = IconRow`).
 Common::Define_Notice_Kind!(
 	IconRowKind,
+
 	"AssetTablesIcon",
+
 	IconRow,
+
 	Columns = [
 		"Key",
+
 		"Label",
+
 		"Source",
+
 		"Accent",
+
 		"MarkFill",
+
 		"MarkOpacity",
+
 		"CodeIcon",
+
 		"TitlebarDark",
+
 		"TitlebarLight"
 	],
+
 	Validate = Validate_Icon_Row
 );
+
 /// Canonical Container row for one icon row.
 pub type IconRowContainer = Common::Notice::Row<IconRowKind>;
 
 // Canonical Container kind for one declared asset row (`Body = AssetRow`).
 Common::Define_Notice_Kind!(
 	AssetRowKind,
+
 	"AssetTablesAsset",
+
 	AssetRow,
+
 	Columns = ["Path", "Kind", "Bytes", "SHA256", "Present", "Consumers"],
+
 	Validate = Validate_Asset_Row
 );
+
 /// Canonical Container row for one declared asset.
 pub type AssetRowContainer = Common::Notice::Row<AssetRowKind>;
 
 // Canonical Container kind for one gallery row (`Body = GalleryRow`).
 Common::Define_Notice_Kind!(
 	GalleryRowKind,
+
 	"AssetTablesGallery",
+
 	GalleryRow,
+
 	Columns = ["Key", "Value", "Consumer"],
+
 	Validate = Validate_Gallery_Row
 );
+
 /// Canonical Container row for one gallery row.
 pub type GalleryRowContainer = Common::Notice::Row<GalleryRowKind>;
 
 // Canonical Container kind for the row counts (`Body = Counts`).
 Common::Define_Notice_Kind!(
 	CountsKind,
+
 	"AssetTablesCounts",
+
 	Counts,
+
 	Columns = [
 		"MIME",
+
 		"Themes",
+
 		"ThemeExtensions",
+
 		"Cacheable",
+
 		"AssetRequest",
+
 		"Icons",
+
 		"Assets",
+
 		"Gallery"
 	]
 );
+
 /// Canonical Container row for the row counts.
 pub type CountsContainer = Common::Notice::Row<CountsKind>;
 
 // Canonical Container kind for one non-fatal finding (`Body = Finding`).
 Common::Define_Notice_Kind!(
 	FindingKind,
+
 	"AssetTablesFinding",
+
 	Finding,
+
 	Columns = ["Severity", "Code", "Message", "Subject"],
+
 	Validate = Validate_Finding
 );
+
 /// Canonical Container row for one non-fatal finding.
 pub type FindingContainer = Common::Notice::Row<FindingKind>;
 
 // Canonical Container kind for the typed derivation output (`Body = Output`).
 Common::Define_Notice_Kind!(
 	OutputKind,
+
 	"AssetTablesOutput",
+
 	Output,
+
 	Columns = [
 		"Schema",
+
 		"Digest",
+
 		"MIME",
+
 		"Themes",
+
 		"Icons",
+
 		"Assets",
+
 		"Gallery",
+
 		"Counts",
+
 		"Findings",
+
 		"Absent_Optional_Inputs",
+
 		"Inputs"
 	],
+
 	Validate = Validate_Output
 );
+
 /// Canonical Container row for the typed derivation output.
 pub type OutputContainer = Common::Notice::Row<OutputKind>;
 
 impl Counts {
+
 	/// Total rows across every table, measured in Containers (1 row = 1 C).
 	pub fn Total(&self) -> Common::Notice::ContainerCount {
 		Common::Notice::ContainerCount::New(
@@ -535,36 +598,43 @@ impl Counts {
 }
 
 impl InputDigest {
+
 	/// Wraps this input row as one canonical Container row.
 	pub fn As_Container(&self) -> InputDigestContainer {
 		InputDigestContainer::From_Body(
 			format!("Input:{}", self.Path),
+
 			self.clone(),
 		)
 	}
 }
 
 impl MIMERow {
+
 	/// Wraps this MIME row as one canonical Container row.
 	pub fn As_Container(&self) -> MIMERowContainer {
 		MIMERowContainer::From_Body(
 			format!("MIME:{}", self.Extension),
+
 			self.clone(),
 		)
 	}
 }
 
 impl ThemeRow {
+
 	/// Wraps this theme row as one canonical Container row.
 	pub fn As_Container(&self) -> ThemeRowContainer {
 		ThemeRowContainer::From_Body(
 			format!("Theme:{}:{}", self.ExtensionID, self.ID),
+
 			self.clone(),
 		)
 	}
 }
 
 impl IconRow {
+
 	/// Wraps this icon row as one canonical Container row.
 	pub fn As_Container(&self) -> IconRowContainer {
 		IconRowContainer::From_Body(format!("Icon:{}", self.Key), self.clone())
@@ -572,44 +642,54 @@ impl IconRow {
 }
 
 impl AssetRow {
+
 	/// Wraps this declared asset as one canonical Container row.
 	pub fn As_Container(&self) -> AssetRowContainer {
 		AssetRowContainer::From_Body(
 			format!("Asset:{}", self.Path),
+
 			self.clone(),
 		)
 	}
 }
 
 impl GalleryRow {
+
 	/// Wraps this gallery row as one canonical Container row.
 	pub fn As_Container(&self) -> GalleryRowContainer {
 		GalleryRowContainer::From_Body(
 			format!("Gallery:{}", self.Key),
+
 			self.clone(),
 		)
 	}
 }
 
 impl Finding {
+
 	/// Wraps this finding as one canonical Container row.
 	pub fn As_Container(&self) -> FindingContainer {
 		FindingContainer::From_Body(
 			format!(
 				"Finding:{}:{}",
+
 				self.Code,
+
 				self.Subject.clone().unwrap_or_default()
 			),
+
 			self.clone(),
 		)
 	}
 }
 
 impl Output {
+
 	/// Wraps this derivation output as one canonical Container row.
 	pub fn As_Container(&self) -> OutputContainer {
 		OutputContainer::From_Body(
 			String::from("AssetTables:Output"),
+
 			self.clone(),
 		)
 	}

@@ -4,6 +4,7 @@
 /// module after the store exists.
 #[test]
 fn Lower_Refuses_An_Absent_Store_And_An_Absent_Source() {
+
 	let Root = TestSupport::Scratch::Dir::Fn("maintain-infer-lower", "tree");
 
 	let Knowledge = Root.join("Knowledge.redb");
@@ -31,11 +32,13 @@ fn Lower_Refuses_An_Absent_Store_And_An_Absent_Source() {
 
 	assert!(
 		Cause.contains("store absent"),
+
 		"the refusal names the absent store, got: {Cause}"
 	);
 
 	Store::Interface::Host::Write(
 		&Knowledge,
+
 		&Store::Interface::Host::Defaults(),
 	)
 	.expect("creates the store");
@@ -48,6 +51,7 @@ fn Lower_Refuses_An_Absent_Store_And_An_Absent_Source() {
 
 	assert!(
 		Cause.contains("derive Editor plan"),
+
 		"the refusal names the derive cause, got: {Cause}"
 	);
 

@@ -27,6 +27,7 @@
 ///
 /// Never fails; the caller's write stage gates the emitted TypeScript.
 pub fn Fn(Rows:&[Route]) -> ErrorResultType<String> {
+
 	let Notification = M!(Counted(Rows, |Each| Each.Kind == "Notification"));
 
 	let Request = M!(Counted(Rows, |Each| Each.Kind == "Request"));
@@ -58,15 +59,21 @@ pub fn Fn(Rows:&[Route]) -> ErrorResultType<String> {
 
 	let Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Indexed,
+
 		|Entry:&(&str, u8, usize, usize, usize)| -> ErrorResultType<String> {
 			let (Key, Kind, Shape, Proxy, Source) = *Entry;
 
 			Ok(format!(
 				"\t[{}, {}, {}, {}, {}],",
+
 				Quote(Key),
+
 				Kind,
+
 				Shape,
+
 				Proxy,
+
 				Source,
 			))
 		},
@@ -126,13 +133,17 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = ReverseRouteValues.map(
 
 	let _ = write!(
 		Out,
+
 		"export const ReverseRowCount = {};\n\n\
 export const ReverseRouteCount = {};\n\n\
 export const ReverseNotificationCount = {};\n\n\
 export const ReverseRequestCount = {};\n",
 		Rows.len(),
+
 		Keys.len(),
+
 		Notification,
+
 		Request,
 	);
 
@@ -147,6 +158,7 @@ fn Intern(
 
 	Text:&str,
 ) -> usize {
+
 	if let Some(At) = Index.get(Text) {
 		return *At;
 	}
@@ -162,6 +174,7 @@ fn Intern(
 
 /// Quote one string as a JSON/TypeScript string literal.
 fn Quote(Text:&str) -> String {
+
 	serde_json::to_string(Text).unwrap_or_else(|_| "\"\"".to_string())
 }
 

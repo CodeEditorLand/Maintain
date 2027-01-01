@@ -16,6 +16,7 @@
 /// Returns `Err` when a named value is missing, is not valid JSON for its
 /// expected type, or contains an empty or duplicate entry.
 pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::ProjectPolicy, Vec<String>> {
+
 	let mut RouteKeys:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let KeyGroups:Vec<KeyGroup> = Parse(Text, "RouteKeyGroups")
@@ -58,8 +59,11 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::ProjectPolicy, Vec<Str
 
 		for Row in Group.Routes {
 			if Row.Key.is_empty()
+
 				|| Row.Shape.is_empty()
+
 				|| Row.Proxy.is_empty()
+
 			{
 				return Err(vec![format!(
 					"{Path}: RouteBindings has an empty key, shape or proxy"
@@ -77,6 +81,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::ProjectPolicy, Vec<Str
 			if RouteBindings.insert(Row.Key.clone(), Entry).is_some() {
 				return Err(vec![format!(
 					"{Path}: duplicate RouteBindings key `{}`",
+
 					Row.Key
 				)]);
 			}
@@ -107,6 +112,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::ProjectPolicy, Vec<Str
 				if Kind != "Notification" && Kind != "Request" {
 					return Err(vec![format!(
 						"{Path}: RouteKindOverrides `{}` has unknown kind `{Kind}`",
+
 						Row.Key
 					)]);
 				}
@@ -121,6 +127,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::ProjectPolicy, Vec<Str
 			if RouteKinds.insert(Row.Key.clone(), Entry).is_some() {
 				return Err(vec![format!(
 					"{Path}: duplicate RouteKindOverrides key `{}`",
+
 					Row.Key
 				)]);
 			}

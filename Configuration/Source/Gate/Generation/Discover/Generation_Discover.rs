@@ -26,10 +26,14 @@ pub fn Fn(
 	LandRoot:&Path,
 ) -> Result<
 	Vec<crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered>,
+
 	String,
+
 > {
+
 	let mut Out:Vec<
 		crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered,
+
 	> = Vec::new();
 
 	// Maintain Codegen: the one `All::Operations` list the build and gate run.
@@ -93,7 +97,9 @@ pub fn Fn(
 			"PrewarmEnvironment" => {
 				(
 					"Maintain.Build.Mountain.Environment",
+
 					"Element/Mountain/Composition/Configuration/Source/Config/Environment.rs",
+
 					"Mountain Build",
 				)
 			},
@@ -101,7 +107,9 @@ pub fn Fn(
 			"EmitEditorModel" => {
 				(
 					"Maintain.Build.Mountain.EditorModel",
+
 					"Element/Mountain/Composition/Configuration/Source/Model.rs",
+
 					"Mountain Build",
 				)
 			},
@@ -109,7 +117,9 @@ pub fn Fn(
 			"EmitTrackModel" => {
 				(
 					"Maintain.Build.Mountain.TrackModel",
+
 					"Element/Mountain/Composition/Configuration/Source/Model.rs",
+
 					"Mountain Build",
 				)
 			},
@@ -117,7 +127,9 @@ pub fn Fn(
 			"EmitCfgFlags" => {
 				(
 					"Maintain.Build.Mountain.Cfg",
+
 					"Element/Mountain/Composition/Configuration/Source/Config/Cfg.rs",
+
 					"Mountain Build",
 				)
 			},
@@ -125,7 +137,9 @@ pub fn Fn(
 			"EmitAgentDirectories" => {
 				(
 					"Maintain.Build.Mountain.Agent",
+
 					"Element/Mountain/Composition/Configuration/Source/Fact/Agent/Fn.rs",
+
 					"Mountain Build",
 				)
 			},
@@ -133,7 +147,9 @@ pub fn Fn(
 			"EmitConstants" => {
 				(
 					"Maintain.Build.Mountain.Constants",
+
 					"Element/Mountain/Composition/Configuration/Source/Fact/Constants/Fn.rs",
+
 					"Mountain Build",
 				)
 			},
@@ -141,7 +157,9 @@ pub fn Fn(
 			"EmitTauriConfig" => {
 				(
 					"Maintain.Build.Mountain.TauriConfig",
+
 					"Element/Mountain/Composition/Configuration/Source/Fact/TauriConfig/Fn.rs",
+
 					"Mountain Build",
 				)
 			},
@@ -149,21 +167,27 @@ pub fn Fn(
 			"EmitLifecycle" => {
 				(
 					"Maintain.Build.Mountain.Lifecycle",
+
 					"Element/Mountain/Composition/Configuration/Source/Fact/Lifecycle/Fn.rs",
+
 					"Mountain Build",
 				)
 			},
 
 			"EmitCommands" => (
 				"Maintain.Build.Mountain.Commands",
+
 				"Element/Mountain/Composition/Configuration/Source/Fact/Commands/Fn.rs",
+
 				::MountainComposition::Fact::Commands::Producer,
 			),
 
 			"SettleExpandedRegistries" => {
 				(
 					"Maintain.Build.Mountain.ExpandedRegistries",
+
 					"Element/Mountain/Composition/Configuration/Source/Registry.rs",
+
 					"Model from Knowledge.redb",
 				)
 			},
@@ -171,7 +195,9 @@ pub fn Fn(
 			"SettleRegistries" => {
 				(
 					"Maintain.Build.Mountain.Registries",
+
 					"Element/Mountain/Composition/Configuration/Source/Registry.rs",
+
 					"Model from Knowledge.redb",
 				)
 			},
@@ -179,7 +205,9 @@ pub fn Fn(
 			"Configure_Tauri" => {
 				(
 					"Maintain.Build.Mountain.Tauri",
+
 					"Element/Mountain/Composition/Configuration/Source/Tauri/Configure_Tauri.rs",
+
 					"Mountain Build",
 				)
 			},
@@ -216,6 +244,7 @@ pub fn Fn(
 		if Ledger.ID.is_empty() {
 			return Err(format!(
 				"derivation `{}` has no resolved ledger row",
+
 				Each.ID
 			));
 		}
@@ -241,7 +270,9 @@ pub fn Fn(
 						if Found.Source.as_str() != Ledger.Source || Found.Producer.as_str() != Ledger.Producer {
 							return Err(format!(
 								"derivation `{}` ledger `{}` differs from the discovered generator source or producer",
+
 								Each.ID,
+
 								Ledger.ID
 							));
 						}
@@ -289,8 +320,11 @@ fn Build_Scripts(
 	LandRoot:&Path,
 ) -> Result<
 	Vec<crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered>,
+
 	String,
+
 > {
+
 	let Root = LandRoot.join("Cargo.toml");
 
 	let Text = Hosted::Scan::File::Text(&Root).map_err(|Each| {
@@ -370,6 +404,7 @@ fn Build_Scripts(
 /// owns its `Verb` link; discovery names that exact `Source` file and never a
 /// hand-maintained Codegen* base-directory list.
 fn Codegen_Source(LandRoot:&Path, Name:&'static str) -> Result<String, String> {
+
 	let Row = ::GeneratorRegistry::Find_Generator_By_Verb(Name).ok_or_else(|| {
 		format!("codegen generator `{Name}` has no GeneratorRegistry::Generators row")
 	})?;
@@ -377,6 +412,7 @@ fn Codegen_Source(LandRoot:&Path, Name:&'static str) -> Result<String, String> {
 	if !LandRoot.join(Row.Source).is_file() {
 		return Err(format!(
 			"codegen generator `{Name}` source `{}` does not exist",
+
 			Row.Source
 		));
 	}
@@ -390,6 +426,7 @@ fn Codegen_Source(LandRoot:&Path, Name:&'static str) -> Result<String, String> {
 /// opening brace). Directive-only underscore emitters and non-emitter calls
 /// return `None`.
 fn Emitter_Name(Line:&str) -> Option<&str> {
+
 	let Candidate = match Line.strip_prefix("Timed(") {
 		Some(Rest) => {
 			let Closure = Rest.split_once("||")?.1.trim_start();
@@ -408,6 +445,7 @@ fn Emitter_Name(Line:&str) -> Option<&str> {
 		|| Name.starts_with("Settle")
 		|| Name.starts_with("Prewarm")
 		|| Name == "Configure_Tauri")
+
 	{
 		return None;
 	}

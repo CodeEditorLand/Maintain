@@ -11,6 +11,7 @@
 
 /// The selection pass.
 pub struct TableExtractorRow<'a> {
+
 	/// The repository-relative path, for refusal messages.
 	pub Path:&'a str,
 }

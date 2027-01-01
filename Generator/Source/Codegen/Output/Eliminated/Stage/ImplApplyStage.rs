@@ -19,6 +19,7 @@
 impl Store::Build::Generation::Effect::Apply::Stage::ApplyStageTrait
 	for super::Contract::StageContract
 {
+
 	fn Write(
 		&self,
 
@@ -32,9 +33,13 @@ impl Store::Build::Generation::Effect::Apply::Stage::ApplyStageTrait
 
 		let Decision = Eliminate::Stage::Emit::Cache::Decide(
 			At,
+
 			&Text,
+
 			Producer,
+
 			super::super::Variant,
+
 			false,
 		);
 
@@ -69,9 +74,13 @@ impl Store::Build::Generation::Effect::Apply::Stage::ApplyStageTrait
 
 		let Decision = Eliminate::Stage::Emit::Cache::Decide(
 			At,
+
 			&Text,
+
 			Producer,
+
 			super::super::Variant,
+
 			true,
 		);
 

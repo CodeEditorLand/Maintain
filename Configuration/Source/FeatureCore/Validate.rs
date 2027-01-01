@@ -23,6 +23,7 @@
 //!   `Fn`.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use ::FeatureCore::{
 	Model::{
 		CapabilityRow,
@@ -38,6 +39,7 @@ use ::FeatureCore::{
 };
 
 fn Checked(ID:&str, Problems:Vec<String>, Ok_Detail:String) -> InvariantRow {
+
 	InvariantRow {
 		ID:ID.to_string(),
 
@@ -61,6 +63,7 @@ pub fn Fn(
 
 	Manifests:&BBTreeMap<String, Vec<String>>,
 ) -> (Vec<InvariantRow>, Vec<GapRow>) {
+
 	let mut Invariants:Vec<InvariantRow> = Vec::new();
 
 	let mut Gaps:Vec<GapRow> = Vec::new();
@@ -87,6 +90,7 @@ pub fn Fn(
 		if !Seen.insert((Row.Owner, Row.ID)) {
 			Problems.push(format!(
 				"duplicate feature ID `{}` in owner `{}`",
+
 				Row.ID, Row.Owner
 			));
 		}
@@ -94,6 +98,7 @@ pub fn Fn(
 		if Row.Owner.is_empty() || Row.Domain.is_empty() {
 			Problems.push(format!(
 				"feature `{}` has an empty owner or domain",
+
 				Row.ID
 			));
 		}
@@ -131,10 +136,13 @@ pub fn Fn(
 	for Row in Features {
 		for Requirement in Row.Requires {
 			if !Feature_IDs.contains(*Requirement)
+
 				&& !Requirement.starts_with("Tier.")
+
 			{
 				Problems.push(format!(
 					"{}: requirement `{Requirement}` names no registered feature",
+
 					Row.ID
 				));
 			}
@@ -143,7 +151,9 @@ pub fn Fn(
 
 	Invariants.push(Checked(
 		"requires-resolve",
+
 		Problems,
+
 		"every feature requirement names a registered feature".to_string(),
 	));
 
@@ -159,6 +169,7 @@ pub fn Fn(
 				if !Capability_Names.contains(Name) {
 					Problems.push(format!(
 						"{}: requirement `{Requirement}` names no registered capability",
+
 						Row.ID
 					));
 				}
@@ -182,6 +193,7 @@ pub fn Fn(
 						None => {
 							Problems.push(format!(
 								"{}: tier requirement `{Requirement}` names no registered capability",
+
 								Row.ID
 							))
 						},
@@ -191,6 +203,7 @@ pub fn Fn(
 				None => {
 					Problems.push(format!(
 						"{}: tier requirement `{Requirement}` is not Capability=Value",
+
 						Row.ID
 					))
 				},
@@ -206,6 +219,7 @@ pub fn Fn(
 						if !Capability.Values.contains(&Row.Value) {
 							Problems.push(format!(
 								"tier-feature row `{}={}` is not an allowed value of `{Name}`",
+
 								Row.Key, Row.Value
 							));
 						}
@@ -214,6 +228,7 @@ pub fn Fn(
 					None => {
 						Problems.push(format!(
 							"tier-feature row key `{}` names no registered capability",
+
 							Row.Key
 						))
 					},
@@ -223,6 +238,7 @@ pub fn Fn(
 			None => {
 				Problems.push(format!(
 					"tier-feature row key `{}` is not a Tier<Capability> key",
+
 					Row.Key
 				))
 			},
@@ -236,6 +252,7 @@ pub fn Fn(
 					if !Capability.Values.contains(&Value.as_str()) {
 						Problems.push(format!(
 							"{}: capability {Name}={Value} is not an allowed value",
+
 							Snapshot.Profile
 						));
 					}
@@ -244,6 +261,7 @@ pub fn Fn(
 				None => {
 					Problems.push(format!(
 						"{}: capability `{Name}` is not a registered capability",
+
 						Snapshot.Profile
 					))
 				},
@@ -286,6 +304,7 @@ pub fn Fn(
 		if Row.NonReactor.trim().is_empty() {
 			Problems.push(format!(
 				"{}: empty non-reactor implementation",
+
 				Row.Name
 			));
 		}
@@ -298,6 +317,7 @@ pub fn Fn(
 		if !Row.Values.contains(&Row.Default) {
 			Problems.push(format!(
 				"{}: default `{}` is not one of its values",
+
 				Row.Name, Row.Default
 			));
 		}
@@ -333,6 +353,7 @@ pub fn Fn(
 			if !Declared.iter().any(|Each| Each.as_str() == Row.ID) {
 				Problems.push(format!(
 					"{Owner}: registry feature `{}` is not declared in {Relative}",
+
 					Row.ID
 				));
 			}
@@ -351,9 +372,12 @@ pub fn Fn(
 
 	Invariants.push(Checked(
 		"declared-features",
+
 		Problems,
+
 		format!(
 			"{} owning manifests match the registry feature-for-feature",
+
 			Registry::Owner_Manifests.len()
 		),
 	));
@@ -390,6 +414,7 @@ pub fn Fn(
 				if Row.Owner != "Mountain"
 					|| !matches!(
 						Row.Policy,
+
 						Policy::Reactor | Policy::BuildOnly
 					) {
 					Problems.push(format!(
@@ -416,7 +441,9 @@ pub fn Fn(
 		Each.Owner == "Mountain" && Each.Policy == Policy::Reactor
 	}) {
 		if !Registry::Reactor_Umbrella_Members.contains(&Row.ID)
+
 			&& !Registry::Reactor_Not_Umbrella.contains(&Row.ID)
+
 		{
 			Problems.push(format!(
 				"{}: Reactor* slice is neither an umbrella member nor a documented not-yet member",
@@ -470,10 +497,12 @@ pub fn Fn(
 
 	for Row in Features {
 		if Row.Strategy.Is_Native()
+
 			&& (Row.Summary.trim().is_empty()
 				|| !Row.Reactor.to_ascii_lowercase().contains("rust-native")
 					&& !Row.Reactor.to_ascii_lowercase().contains("reactor")
 					&& !Row.Reactor.contains("Reactor"))
+
 		{
 			Problems.push(format!(
 				"{}: Rust-native strategy needs a documented host-boundary/reactor implementation",
@@ -485,10 +514,13 @@ pub fn Fn(
 
 	for Row in Capabilities {
 		if Row.Strategy.Is_Native()
+
 			&& (Row.Summary.trim().is_empty() || Row.Reactor.trim().is_empty())
+
 		{
 			Problems.push(format!(
 				"{}: Rust-native capability needs a documented implementation",
+
 				Row.Name
 			));
 		}
@@ -498,6 +530,7 @@ pub fn Fn(
 		.iter()
 		.filter(|Each| Each.Strategy == Strategy::UpstreamTypeScriptShim)
 		.count()
+
 		+ Capabilities
 			.iter()
 			.filter(|Each| Each.Strategy == Strategy::UpstreamTypeScriptShim)
@@ -507,6 +540,7 @@ pub fn Fn(
 		.iter()
 		.filter(|Each| Each.Strategy.Is_Native())
 		.count()
+
 		+ Capabilities.iter().filter(|Each| Each.Strategy.Is_Native()).count();
 
 	if Upstream == 0 {
@@ -553,6 +587,7 @@ pub fn Fn(
 						"{}: default Mountain requires a Rust-native strategy (found {}) or an explicit TierRationale",
 
 						Row.Name,
+
 						Row.Strategy.Key()
 					));
 				}
@@ -566,6 +601,7 @@ pub fn Fn(
 						"{}: default Node requires a non-native strategy (found {}) or an explicit TierRationale",
 
 						Row.Name,
+
 						Row.Strategy.Key()
 					));
 				}
@@ -575,6 +611,7 @@ pub fn Fn(
 				if Row.TierRationale.trim().is_empty() {
 					Problems.push(format!(
 						"{}: NodeDeferred default requires an explicit TierRationale",
+
 						Row.Name
 					));
 				}
@@ -605,6 +642,7 @@ pub fn Fn(
 		if !Names.contains(Snapshot.Base.as_str()) {
 			Problems.push(format!(
 				"{}: base profile `{}` has no snapshot",
+
 				Snapshot.Profile, Snapshot.Base
 			));
 		}
@@ -612,6 +650,7 @@ pub fn Fn(
 		if !Names.contains(format!("{}-reactor", Snapshot.Base).as_str()) {
 			Problems.push(format!(
 				"{}: base `{}` has no -reactor snapshot",
+
 				Snapshot.Profile, Snapshot.Base
 			));
 		}
@@ -619,8 +658,11 @@ pub fn Fn(
 		if Snapshot.Features.len() != Features.len() {
 			Problems.push(format!(
 				"{}: {} feature rows resolved, expected {}",
+
 				Snapshot.Profile,
+
 				Snapshot.Features.len(),
+
 				Features.len()
 			));
 		}
@@ -628,10 +670,12 @@ pub fn Fn(
 		for Feature in &Snapshot.Features {
 			if !Features.iter().any(|Each| {
 				Each.ID == Feature.ID.as_str()
+
 					&& Each.Owner == Feature.Owner.as_str()
 			}) {
 				Problems.push(format!(
 					"{}: snapshot row `{}` ({}) is not in the registry",
+
 					Snapshot.Profile, Feature.ID, Feature.Owner
 				));
 			}
@@ -639,6 +683,7 @@ pub fn Fn(
 			if Feature.Enabled && !Feature.Reachable {
 				Problems.push(format!(
 					"{}: enabled feature `{}` is not reachable",
+
 					Snapshot.Profile, Feature.ID
 				));
 			}
@@ -648,6 +693,7 @@ pub fn Fn(
 			if !Features.iter().any(|Each| Each.ID == Cargo_Feature.as_str()) {
 				Problems.push(format!(
 					"{}: Cargo feature `{Cargo_Feature}` is not in the registry",
+
 					Snapshot.Profile
 				));
 			}
@@ -680,9 +726,11 @@ pub fn Fn(
 				.CargoFeatures
 				.iter()
 				.any(|Each| Each.as_str() == "ReactorBackend")
+
 		{
 			Problems.push(format!(
 				"{}: -reactor profile does not select ReactorBackend",
+
 				Snapshot.Profile
 			));
 		}
@@ -690,10 +738,12 @@ pub fn Fn(
 		if !Snapshot.Reactor {
 			for Feature in &Snapshot.CargoFeatures {
 				if Feature.starts_with("Reactor")
+
 					|| Feature == "RestReactorBuild"
 				{
 					Problems.push(format!(
 						"{}: base profile selects reactor feature `{Feature}`",
+
 						Snapshot.Profile
 					));
 				}
@@ -708,12 +758,14 @@ pub fn Fn(
 			if let Some(Def) = Registry::Find_Feature(&Row.ID) {
 				let Reactor_Row = matches!(
 					Def.Policy,
+
 					Policy::Reactor | Policy::ReactorUmbrella
 				) || Def.Domain == "Reactor";
 
 				if Reactor_Row && !Snapshot.Reactor {
 					Problems.push(format!(
 						"{}: base profile enables reactor row `{}`",
+
 						Snapshot.Profile, Row.ID
 					));
 				}
@@ -721,8 +773,11 @@ pub fn Fn(
 				if Reactor_Row && Row.Availability.Key() != "Reactor" {
 					Problems.push(format!(
 						"{}: enabled reactor row `{}` has availability {}",
+
 						Snapshot.Profile,
+
 						Row.ID,
+
 						Row.Availability.Key()
 					));
 				}
@@ -730,6 +785,7 @@ pub fn Fn(
 				if !Reactor_Row && Row.Availability.Key() == "Reactor" {
 					Problems.push(format!(
 						"{}: non-reactor row `{}` resolved as Reactor",
+
 						Snapshot.Profile, Row.ID
 					));
 				}
@@ -757,11 +813,15 @@ pub fn Fn(
 						.Values
 						.iter()
 						.any(|Each| *Each == Value.as_str())
+
 					{
 						Problems.push(format!(
 							"{}: {}={Value} not in [{}]",
+
 							Snapshot.Profile,
+
 							Capability.Name,
+
 							Capability.Values.join(",")
 						));
 					}
@@ -770,6 +830,7 @@ pub fn Fn(
 				None => {
 					Problems.push(format!(
 						"{}: capability {} unresolved",
+
 						Snapshot.Profile, Capability.Name
 					))
 				},
@@ -779,9 +840,12 @@ pub fn Fn(
 
 	Invariants.push(Checked(
 		"capabilities-resolved",
+
 		Problems,
+
 		format!(
 			"every profile resolves all {} capabilities to an allowed value",
+
 			Capabilities.len()
 		),
 	));
@@ -794,9 +858,11 @@ pub fn Fn(
 		if !Features
 			.iter()
 			.any(|Each| Each.Owner == "Mountain" && Each.ID == Row.Feature)
+
 		{
 			Problems.push(format!(
 				"derived feature `{}` is not a registered Mountain feature",
+
 				Row.Feature
 			));
 		}
@@ -806,6 +872,7 @@ pub fn Fn(
 				if !Capability_Names.contains(Name) {
 					Problems.push(format!(
 						"derived row key `{}` names no registered capability",
+
 						Row.Key
 					));
 				}
@@ -814,6 +881,7 @@ pub fn Fn(
 			None => {
 				Problems.push(format!(
 					"derived row key `{}` is not a Tier<Capability> key",
+
 					Row.Key
 				))
 			},
@@ -852,7 +920,9 @@ pub fn Fn(
 		if Snapshot.Conformance.len() != Enabled {
 			Problems.push(format!(
 				"{}: {} conformance hooks for {Enabled} enabled features",
+
 				Snapshot.Profile,
+
 				Snapshot.Conformance.len()
 			));
 		}
@@ -881,6 +951,7 @@ pub fn Fn(
 		if !Features
 			.iter()
 			.any(|Each| Each.Owner == "Mountain" && Each.ID == *Name)
+
 		{
 			Problems.push(format!(
 				"report-order name `{Name}` is not a registered Mountain feature"
@@ -892,6 +963,7 @@ pub fn Fn(
 		if !Seen_Report.contains(Row.ID) {
 			Problems.push(format!(
 				"{}: Mountain feature missing from the report order",
+
 				Row.ID
 			));
 		}
@@ -899,9 +971,12 @@ pub fn Fn(
 
 	Invariants.push(Checked(
 		"report-order-complete",
+
 		Problems,
+
 		format!(
 			"the diagnostics report order names all {} Mountain features exactly once",
+
 			Features.iter().filter(|Each| Each.Owner == "Mountain").count()
 		),
 	));
@@ -931,6 +1006,7 @@ pub fn Fn(
 				 `--features`/CargoFeatures opt-in names them; no generated \
 				 profile selects them: {}",
 				Opt_In.len(),
+
 				Opt_In.join(", ")
 			),
 		});
@@ -981,6 +1057,7 @@ pub const Tier_Environment_Registry_Source:&str =
 /// lines are skipped; a non-literal or unknown prefix is rejected. A capability
 /// may be gated at several call sites; the agreement check deduplicates names.
 pub fn Gated_Capabilities(Source:&str) -> Result<Vec<&str>, String> {
+
 	let mut Out:Vec<&str> = Vec::new();
 
 	for Line in Source.lines() {
@@ -1011,6 +1088,7 @@ pub fn Gated_Capabilities(Source:&str) -> Result<Vec<&str>, String> {
 				match Common::IPC::Channel::Route::Tier
 					.iter()
 					.find(|(Prefix, _)| *Prefix == Key)
+
 				{
 					Some((_, Capability)) => Out.push(*Capability),
 
@@ -1040,6 +1118,7 @@ pub fn Gated_Capabilities(Source:&str) -> Result<Vec<&str>, String> {
 /// Extract the `tier!("Tier<Name>" | ReadTierName | "<Default>" | ...)` rows
 /// of the Hosted environment registry.
 pub fn Tier_Environment_Defaults(Source:&str) -> Vec<(String, String)> {
+
 	let mut Out:Vec<(String, String)> = Vec::new();
 
 	let mut Rest = Source;
@@ -1086,6 +1165,7 @@ pub fn Tier_Agreement_Problems(
 
 	Resolver:&str,
 ) -> Vec<String> {
+
 	let mut Problems:Vec<String> = Vec::new();
 
 	let Routed:BBTreeSet<&str> = Capabilities
@@ -1152,9 +1232,11 @@ pub fn Tier_Agreement_Problems(
 		if !Environment_Defaults
 			.iter()
 			.any(|(Name, _)| Name.as_str() == Row.Name)
+
 		{
 			Problems.push(format!(
 				"Hosted environment registry has no Tier{} row for capability `{}`",
+
 				Row.Name, Row.Name
 			));
 		}
@@ -1185,6 +1267,7 @@ pub fn Tier_Agreement_Problems(
 /// Returns a message naming the source when it cannot be read or a gate call
 /// is not a literal `Tier<Capability>` key.
 pub fn Tier_Agreement(Root:&std::path::Path) -> Result<Vec<String>, String> {
+
 	let Read = |Relative:&str| -> Result<String, String> {
 		Hosted::Scan::File::Text(&Root.join(Relative))
 			.map(|Text| Text.as_ref().to_string())
@@ -1203,8 +1286,11 @@ pub fn Tier_Agreement(Root:&std::path::Path) -> Result<Vec<String>, String> {
 
 	Ok(Tier_Agreement_Problems(
 		Registry::Capabilities(),
+
 		&Gated,
+
 		&Environment_Defaults,
+
 		&Resolver,
 	))
 }
@@ -1217,6 +1303,7 @@ pub fn Tier_Agreement(Root:&std::path::Path) -> Result<Vec<String>, String> {
 /// Returns a message when the core cannot be derived or a tier source cannot
 /// be read.
 pub fn Check(Root:&std::path::Path) -> Result<Vec<String>, String> {
+
 	let Core = super::Derive::Fn(Root)?;
 
 	let mut Problems:Vec<String> = Core

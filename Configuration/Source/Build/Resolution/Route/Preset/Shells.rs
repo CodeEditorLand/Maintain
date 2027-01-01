@@ -6,6 +6,7 @@
 /// the store table is absent/unreadable. Derived from the one `Shell_Routes`
 /// owner so the names and their representative route ids can never drift.
 pub fn Fn() -> &'static [String] {
+
 	static SHELLS:OnceLock<Vec<String>> = OnceLock::new();
 
 	SHELLS.get_or_init(|| {

@@ -12,6 +12,7 @@
 
 /// Fill the knowledge store from a fact, or show what it holds.
 pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> ErrorResultType<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	// A stable address, not scratch: the store is derived, so it may be
@@ -45,11 +46,14 @@ pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> ErrorResult
 
 	println!(
 		"ingested {} service record(s) into {}",
+
 		::KnowledgeCore::Ingest::Fn::Fn(
 			std::path::Path::new(&Store),
+
 			std::path::Path::new(&Ingest),
 		)
 		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?,
+
 		Store
 	);
 
@@ -57,4 +61,5 @@ pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> ErrorResult
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Root;

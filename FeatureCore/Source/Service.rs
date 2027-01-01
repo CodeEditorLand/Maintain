@@ -51,6 +51,7 @@ pub const Owner_Upstream: &str = "Upstream";
 
 /// Parse the stable kebab-case strategy key used in generated tables.
 pub fn Strategy_Parse(Key: &str) -> Option<Strategy> {
+
 	match Key {
 		"upstream-typescript-shim" => Some(Strategy::UpstreamTypeScriptShim),
 
@@ -72,6 +73,7 @@ pub fn Strategy_Parse(Key: &str) -> Option<Strategy> {
 
 /// Classify one capability from its tier default and strategy.
 pub fn Host_Of(Default: &str, Strategy: Strategy) -> &'static str {
+
 	match Default {
 		"Disabled" => Host_Disabled,
 
@@ -108,6 +110,7 @@ pub fn Host_Of(Default: &str, Strategy: Strategy) -> &'static str {
 /// server transport and extension host name `Upstream`, and other stock shims
 /// name their Element owner (`Wind`, `Sky`, `Cocoon`).
 pub fn Owner_For_Value(Domain: &str, Value: &str, Host: &str) -> &'static str {
+
 	if Host == Host_Disabled {
 		return Owner_None;
 	}
@@ -170,14 +173,18 @@ pub fn Owner_For_Value(Domain: &str, Value: &str, Host: &str) -> &'static str {
 /// strategy.
 pub fn Owner_Of(
 	Domain: &str,
+
 	Default: &str,
+
 	Strategy: Strategy,
 ) -> &'static str {
+
 	Owner_For_Value(Domain, Default, Host_Of(Default, Strategy))
 }
 
 /// The operation-budget class that governs one capability domain.
 pub fn Operation_Class_Of(Domain: &str) -> &'static str {
+
 	match Domain {
 		"Transport" => "Relay.Request",
 
@@ -193,6 +200,7 @@ pub fn Operation_Class_Of(Domain: &str) -> &'static str {
 /// `Hosted::Environment::Registry`, falling back to the capability's declared
 /// default when the environment registry has no row.
 pub fn Tier_Default(Name: &str, Fallback: &str) -> String {
+
 	let Key = format!("Tier{Name}");
 
 	Hosted::Environment::Registry::Find(&Key)
@@ -209,10 +217,14 @@ pub fn Tier_Default(Name: &str, Fallback: &str) -> String {
 /// capabilities are `WorkbenchService`.
 pub fn Surface_Kind_Of(
 	Name: &str,
+
 	Domain: &str,
+
 	Default: &str,
+
 	Strategy: Strategy,
 ) -> Kind::Enum {
+
 	let Host = Host_Of(Default, Strategy);
 
 	if Host == Host_Disabled {
@@ -246,10 +258,14 @@ pub fn Surface_Kind_Of(
 /// domain.
 pub fn Pattern_Of(
 	Name: &str,
+
 	Domain: &str,
+
 	Default: &str,
+
 	Strategy: Strategy,
 ) -> Pattern::Enum {
+
 	match Surface_Kind_Of(Name, Domain, Default, Strategy) {
 		Kind::Enum::ExternalProtocol | Kind::Enum::MainThreadProtocol => {
 			Pattern::Enum::RequestResponse
@@ -273,8 +289,10 @@ pub fn Pattern_Of(
 /// classification and strategy.
 pub fn Implementation_Of(
 	Default: &str,
+
 	Strategy: Strategy,
 ) -> State::Implementation::Enum {
+
 	let Host = Host_Of(Default, Strategy);
 
 	match Host {
@@ -296,8 +314,10 @@ pub fn Implementation_Of(
 
 /// Whether an owner label names a Rust host Element.
 pub fn Is_Rust_Owner(Owner: &str) -> bool {
+
 	matches!(
 		Owner,
+
 		"Mountain"
 			| "Vine"
 			| "Mist"
@@ -315,6 +335,7 @@ pub fn Is_Rust_Owner(Owner: &str) -> bool {
 /// Whether an owner label names a stock TypeScript/Node shim or an external
 /// service.
 pub fn Is_Stock_Owner(Owner: &str) -> bool {
+
 	matches!(Owner, "Wind" | "Sky" | "Cocoon" | "External" | "Upstream" | "None")
 }
 

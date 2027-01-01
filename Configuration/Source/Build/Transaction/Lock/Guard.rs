@@ -2,6 +2,7 @@
 
 /// Holds the lock file open (and therefore locked) until the build finishes.
 pub struct LockGuardRow {
+
 	/// The lock file path that this guard owns.
 	pub(super) Path:PathBuf,
 

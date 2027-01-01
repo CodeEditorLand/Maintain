@@ -38,6 +38,7 @@
 
 /// Render Mountain's generated `RPC.rs`.
 pub fn Mountain_RPC(Rows:&Rows::ProtocolRows) -> String {
+
 	let Header = Hosted::Markdown::Block::FenceBody::Fn(include_str!("Rpc.md"));
 
 	let mut Pool = Pool::New();
@@ -60,12 +61,14 @@ pub fn Mountain_RPC(Rows:&Rows::ProtocolRows) -> String {
 			#Dispatch
 			#Gap
 		},
+
 		&Header,
 	)
 }
 
 /// Render Vine's generated `RPC.rs`.
 pub fn Vine_RPC(Rows:&Rows::ProtocolRows) -> String {
+
 	let Header =
 		Hosted::Markdown::Block::FenceBody::Fn(include_str!("Vine.md"));
 
@@ -80,6 +83,7 @@ pub fn Vine_RPC(Rows:&Rows::ProtocolRows) -> String {
 
 /// Render Vine's generated `Module.rs`.
 pub fn Vine_Module() -> String {
+
 	let Header =
 		Hosted::Markdown::Block::FenceBody::Fn(include_str!("VineModule.md"));
 
@@ -89,12 +93,14 @@ pub fn Vine_Module() -> String {
 			#[path = "RPC.rs"]
 			pub mod RPC;
 		},
+
 		&Header,
 	)
 }
 
 /// Render Vine's generated `Protocol.proto`.
 pub fn Vine_Proto(Rows:&Rows::ProtocolRows) -> String {
+
 	let Header =
 		Hosted::Markdown::Block::FenceBody::Fn(include_str!("VineProto.md"));
 
@@ -133,6 +139,7 @@ pub fn Vine_Proto(Rows:&Rows::ProtocolRows) -> String {
 		::Runtime::Pool::Ordered::Fn::Fn(&Rows.Handlers, |Row| {
 			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(format!(
 				"\t// {} ({})\n\trpc {}(RPCRequest) returns (RPCResponse);\n",
+
 				Row.Surface, Row.Side, Row.Shape
 			))
 		})
@@ -142,6 +149,7 @@ pub fn Vine_Proto(Rows:&Rows::ProtocolRows) -> String {
 				.map(|Row| {
 					format!(
 						"\t// {} ({})\n\trpc {}(RPCRequest) returns (RPCResponse);\n",
+
 						Row.Surface, Row.Side, Row.Shape
 					)
 				})
@@ -159,10 +167,12 @@ pub fn Vine_Proto(Rows:&Rows::ProtocolRows) -> String {
 
 /// Shared string pool for one rendered RPC file.
 struct Pool {
+
 	Entries:Vec<String>,
 }
 
 impl Pool {
+
 	fn New() -> Self {
 		Pool { Entries:Vec::new() }
 	}
@@ -176,6 +186,7 @@ impl Pool {
 
 		assert!(
 			Index <= u16::MAX as usize,
+
 			"RPC string pool exceeds u16 column indices"
 		);
 
@@ -187,6 +198,7 @@ impl Pool {
 
 /// Emit the shared pool and its `Text` column reader.
 fn Pool_Tokens(Pool:&Pool) -> TokenStream {
+
 	let Strings:Vec<TokenStream> = Pool
 		.Entries
 		.iter()
@@ -216,6 +228,7 @@ fn Pool_Tokens(Pool:&Pool) -> TokenStream {
 
 /// Emit one packed string-pool column constant.
 fn Column_Tokens(Name:&str, Values:&[u16]) -> TokenStream {
+
 	let Name = Ident::new(Name, Span::call_site());
 
 	let Values:Vec<TokenStream> = Values
@@ -234,6 +247,7 @@ fn Column_Tokens(Name:&str, Values:&[u16]) -> TokenStream {
 }
 
 fn Shape_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
+
 	let Digest = &Rows.Digests.Handler;
 
 	let Count = Rows.Handlers.len();
@@ -270,11 +284,17 @@ fn Shape_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 
 	let Columns = vec![
 		Column_Tokens("HANDLER_SURFACE", &Surfaces),
+
 		Column_Tokens("HANDLER_SHAPE", &Shapes),
+
 		Column_Tokens("HANDLER_SIDE", &Sides),
+
 		Column_Tokens("HANDLER_TILE", &Tiles),
+
 		Column_Tokens("HANDLER_MATCH", &Matches),
+
 		Column_Tokens("HANDLER_PROVIDER", &Providers),
+
 		Column_Tokens("HANDLER_STATE", &States),
 	];
 
@@ -316,11 +336,17 @@ fn Shape_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 		const fn Build_Handlers() -> [Handler; #Count] {
 			let mut Rows:[Handler; #Count] = [Handler {
 				Surface:"",
+
 				Shape:"",
+
 				Side:"",
+
 				Tile:"",
+
 				Match:"",
+
 				Provider:"",
+
 				State:"",
 			}; #Count];
 
@@ -329,11 +355,17 @@ fn Shape_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 			while Index < #Count {
 				Rows[Index] = Handler {
 					Surface:Text(STRINGS, HANDLER_SURFACE, Index),
+
 					Shape:Text(STRINGS, HANDLER_SHAPE, Index),
+
 					Side:Text(STRINGS, HANDLER_SIDE, Index),
+
 					Tile:Text(STRINGS, HANDLER_TILE, Index),
+
 					Match:Text(STRINGS, HANDLER_MATCH, Index),
+
 					Provider:Text(STRINGS, HANDLER_PROVIDER, Index),
+
 					State:Text(STRINGS, HANDLER_STATE, Index),
 				};
 
@@ -364,6 +396,7 @@ fn Shape_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 }
 
 fn Method_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
+
 	let Digest = &Rows.Digests.Method;
 
 	let Count = Rows.Methods.len();
@@ -388,8 +421,11 @@ fn Method_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 
 	let Columns = vec![
 		Column_Tokens("METHOD_SURFACE", &Surfaces),
+
 		Column_Tokens("METHOD_SHAPE", &Shapes),
+
 		Column_Tokens("METHOD_METHOD", &Methods),
+
 		Column_Tokens("METHOD_SIDE", &Sides),
 	];
 
@@ -423,8 +459,11 @@ fn Method_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 		const fn Build_Methods() -> [Method; #Count] {
 			let mut Rows:[Method; #Count] = [Method {
 				Surface:"",
+
 				Shape:"",
+
 				Method:"",
+
 				Side:"",
 			}; #Count];
 
@@ -433,8 +472,11 @@ fn Method_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 			while Index < #Count {
 				Rows[Index] = Method {
 					Surface:Text(STRINGS, METHOD_SURFACE, Index),
+
 					Shape:Text(STRINGS, METHOD_SHAPE, Index),
+
 					Method:Text(STRINGS, METHOD_METHOD, Index),
+
 					Side:Text(STRINGS, METHOD_SIDE, Index),
 				};
 
@@ -466,6 +508,7 @@ fn Method_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 }
 
 fn Dispatch_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
+
 	let Digest = &Rows.Digests.Dispatch;
 
 	let Count = Rows.Dispatch.len();
@@ -486,7 +529,9 @@ fn Dispatch_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 
 	let Columns = vec![
 		Column_Tokens("DISPATCH_SURFACE", &Surfaces),
+
 		Column_Tokens("DISPATCH_SHAPE", &Shapes),
+
 		Column_Tokens("DISPATCH_METHOD", &Methods),
 	];
 
@@ -516,7 +561,9 @@ fn Dispatch_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 		const fn Build_Dispatch() -> [Dispatch; #Count] {
 			let mut Rows:[Dispatch; #Count] = [Dispatch {
 				Surface:"",
+
 				Shape:"",
+
 				Method:"",
 			}; #Count];
 
@@ -525,7 +572,9 @@ fn Dispatch_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 			while Index < #Count {
 				Rows[Index] = Dispatch {
 					Surface:Text(STRINGS, DISPATCH_SURFACE, Index),
+
 					Shape:Text(STRINGS, DISPATCH_SHAPE, Index),
+
 					Method:Text(STRINGS, DISPATCH_METHOD, Index),
 				};
 
@@ -564,6 +613,7 @@ fn Dispatch_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 }
 
 fn Gap_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
+
 	let Digest = &Rows.Digests.Gap;
 
 	let Count = Rows.Gaps.len();
@@ -584,7 +634,9 @@ fn Gap_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 
 	let Columns = vec![
 		Column_Tokens("GAP_SURFACE", &Surfaces),
+
 		Column_Tokens("GAP_SHAPE", &Shapes),
+
 		Column_Tokens("GAP_REASON", &Reasons),
 	];
 
@@ -616,7 +668,9 @@ fn Gap_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 		const fn Build_Gaps() -> [Gap; #Count] {
 			let mut Rows:[Gap; #Count] = [Gap {
 				Surface:"",
+
 				Shape:"",
+
 				Reason:"",
 			}; #Count];
 
@@ -625,7 +679,9 @@ fn Gap_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 			while Index < #Count {
 				Rows[Index] = Gap {
 					Surface:Text(STRINGS, GAP_SURFACE, Index),
+
 					Shape:Text(STRINGS, GAP_SHAPE, Index),
+
 					Reason:Text(STRINGS, GAP_REASON, Index),
 				};
 
@@ -677,43 +733,70 @@ mod Tests {
 			Handlers:vec![
 				HandlerRow {
 					Surface:"ExtHostRPC/AlphaShape".to_string(),
+
 					Shape:"AlphaShape".to_string(),
+
 					Side:"ExtHost".to_string(),
+
 					Tile:"Mountain/ExtHostRPC/AlphaShape".to_string(),
+
 					Match:"exact".to_string(),
+
 					Provider:"Passthrough".to_string(),
+
 					State:"ProductTile".to_string(),
 				},
+
 				HandlerRow {
 					Surface:"ExtHostRPC/MainThreadBetaShape".to_string(),
+
 					Shape:"MainThreadBetaShape".to_string(),
+
 					Side:"MainThread".to_string(),
+
 					Tile:"Mountain/ExtHostRPC/MainThreadBetaShape".to_string(),
+
 					Match:"exact".to_string(),
+
 					Provider:"Native".to_string(),
+
 					State:"ProductTile".to_string(),
 				},
 			],
+
 			Methods:vec![MethodRow {
 				Surface:"ExtHostRPC/MainThreadBetaShape/$run".to_string(),
+
 				Shape:"MainThreadBetaShape".to_string(),
+
 				Method:"$run".to_string(),
+
 				Side:"MainThread".to_string(),
 			}],
+
 			Dispatch:vec![DispatchRow {
 				Surface:"ExtHostRPC/MainThreadBetaShape/$run".to_string(),
+
 				Shape:"MainThreadBetaShape".to_string(),
+
 				Method:"$run".to_string(),
 			}],
+
 			Gaps:vec![GapRow {
 				Surface:"ExtHostRPC/MainThreadGammaShape".to_string(),
+
 				Shape:"MainThreadGammaShape".to_string(),
+
 				Reason:"NoDispatchRows".to_string(),
 			}],
+
 			Digests:Digests {
 				Handler:"digest-handler".to_string(),
+
 				Method:"digest-method".to_string(),
+
 				Dispatch:"digest-dispatch".to_string(),
+
 				Gap:"digest-gap".to_string(),
 			},
 		}
@@ -751,23 +834,37 @@ mod Tests {
 
 		assert_eq!(
 			Decode_Handlers(&Text),
+
 			vec![
 				(
 					"ExtHostRPC/AlphaShape".to_string(),
+
 					"AlphaShape".to_string(),
+
 					"ExtHost".to_string(),
+
 					"Mountain/ExtHostRPC/AlphaShape".to_string(),
+
 					"exact".to_string(),
+
 					"Passthrough".to_string(),
+
 					"ProductTile".to_string(),
 				),
+
 				(
 					"ExtHostRPC/MainThreadBetaShape".to_string(),
+
 					"MainThreadBetaShape".to_string(),
+
 					"MainThread".to_string(),
+
 					"Mountain/ExtHostRPC/MainThreadBetaShape".to_string(),
+
 					"exact".to_string(),
+
 					"Native".to_string(),
+
 					"ProductTile".to_string(),
 				),
 			]
@@ -784,12 +881,19 @@ mod Tests {
 
 		for Marker in [
 			"const fn Build_Handlers() -> [Handler; 2usize] {",
+
 			"const fn Build_Methods() -> [Method; 1usize] {",
+
 			"const fn Build_Dispatch() -> [Dispatch; 1usize] {",
+
 			"const fn Build_Gaps() -> [Gap; 1usize] {",
+
 			"pub const HANDLERS: &[Handler] = &Build_Handlers();",
+
 			"pub const METHODS: &[Method] = &Build_Methods();",
+
 			"pub const DISPATCH: &[Dispatch] = &Build_Dispatch();",
+
 			"pub const GAPS: &[Gap] = &Build_Gaps();",
 		] {
 			assert!(Text.contains(Marker), "missing {Marker}");
@@ -824,6 +928,7 @@ mod Tests {
 
 		let Strings:Vec<String> = Between(
 			"const STRINGS: &[&'static str] = &[",
+
 			"];",
 		)
 		.lines()
@@ -844,11 +949,17 @@ mod Tests {
 		};
 
 		let Surfaces = Column("HANDLER_SURFACE");
+
 		let Shapes = Column("HANDLER_SHAPE");
+
 		let Sides = Column("HANDLER_SIDE");
+
 		let Tiles = Column("HANDLER_TILE");
+
 		let Matches = Column("HANDLER_MATCH");
+
 		let Providers = Column("HANDLER_PROVIDER");
+
 		let States = Column("HANDLER_STATE");
 
 		Surfaces
@@ -857,11 +968,17 @@ mod Tests {
 			.map(|(Index, Surface)| {
 				(
 					Strings[*Surface].clone(),
+
 					Strings[Shapes[Index]].clone(),
+
 					Strings[Sides[Index]].clone(),
+
 					Strings[Tiles[Index]].clone(),
+
 					Strings[Matches[Index]].clone(),
+
 					Strings[Providers[Index]].clone(),
+
 					Strings[States[Index]].clone(),
 				)
 			})

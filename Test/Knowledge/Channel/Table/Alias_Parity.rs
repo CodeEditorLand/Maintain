@@ -4,6 +4,7 @@
 /// TypeScript spelling to both mirrors.
 #[test]
 fn Alias_Parity() {
+
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Land = Root.join("../..");
@@ -22,7 +23,9 @@ fn Alias_Parity() {
 
 	let ChannelAliases = Extract::Aliases::Fn(
 		&CommonChannelAliases,
+
 		"Channel/Test/Support/Aliases.rs",
+
 		"Const",
 	)
 	.expect("the channel aliases are extracted");
@@ -30,8 +33,10 @@ fn Alias_Parity() {
 	assert!(
 		ChannelAliases.contains(&(
 			"LanguagesGetEncodedLanguageID".to_string(),
+
 			"LanguagesGetEncodedLanguageId".to_string(),
 		)),
+
 		"the channel alias ledger is the one Common declares"
 	);
 
@@ -39,6 +44,7 @@ fn Alias_Parity() {
 		!Extract::Fn::Fn(&CommonChannel, "Channel.rs", "DefineChannels")
 			.expect("the channel table is extracted")
 			.is_empty(),
+
 		"the channel table is non-empty"
 	);
 
@@ -47,21 +53,25 @@ fn Alias_Parity() {
 
 	assert_eq!(
 		Channel.Main.Path,
+
 		Land.join("Element/Wind/Source/IPC/Channel.ts")
 	);
 
 	assert_eq!(
 		Channel.Compact.Path,
+
 		Land.join("Element/Wind/Source/IPC/Channel.Constants.ts")
 	);
 
 	assert_eq!(
 		Channel.Table.Path,
+
 		Land.join("Element/Wind/Source/IPC/Channel.Table.ts")
 	);
 
 	assert!(
 		Channel.Main.Text.contains("export * from \"./Channel.Constants.js\";"),
+
 		"the channel barrel re-exports the compact startup module"
 	);
 
@@ -70,6 +80,7 @@ fn Alias_Parity() {
 			.Main
 			.Text
 			.contains("export { default } from \"./Channel.Table.js\";"),
+
 		"the channel barrel re-exports the default full table"
 	);
 
@@ -77,6 +88,7 @@ fn Alias_Parity() {
 		Channel.Compact.Text.contains(
 			"export const ChannelRoutePrefixes: readonly string[] = ["
 		),
+
 		"the compact module carries the route-prefix list"
 	);
 
@@ -85,6 +97,7 @@ fn Alias_Parity() {
 			.Compact
 			.Text
 			.contains("export const WindowGetZoom = \"window:getZoom\";"),
+
 		"the compact module carries the Preload startup channel"
 	);
 
@@ -92,18 +105,21 @@ fn Alias_Parity() {
 		Channel.Compact.Text.contains(
 			"export const CocoonExtensionHostMessage = \"cocoon:extensionHostMessage\";"
 		),
+
 		"the compact module carries the extension-host port startup channel"
 	);
 
 	for (RustName, TypeScript) in &ChannelAliases {
 		assert!(
 			Channel.Table.Text.contains(&format!("\t{TypeScript}: ")),
+
 			"the channel mirror omits the declared TypeScript alias \
 			 {TypeScript}"
 		);
 
 		assert!(
 			!Channel.Table.Text.contains(&format!("\t{RustName}: ")),
+
 			"the channel mirror kept the Rust spelling {RustName} instead of \
 			 its declared alias"
 		);
@@ -120,6 +136,7 @@ fn Alias_Parity() {
 
 	assert!(
 		SkyEventAliases.is_empty(),
+
 		"the Sky event alias ledger is the one Common declares and has no \
 		 remaining spelling differences"
 	);
@@ -128,6 +145,7 @@ fn Alias_Parity() {
 		!Extract::Fn::Fn(&CommonSkyEvent, "SkyEvent.rs", "DefineSkyEvents")
 			.expect("the Sky event table is extracted")
 			.is_empty(),
+
 		"the Sky event table is non-empty"
 	);
 
@@ -137,12 +155,14 @@ fn Alias_Parity() {
 	for (RustName, TypeScript) in &SkyEventAliases {
 		assert!(
 			SkyEvent.Text.contains(&format!("\t{TypeScript}: ")),
+
 			"the Sky event mirror omits the declared TypeScript alias \
 			 {TypeScript}"
 		);
 
 		assert!(
 			!SkyEvent.Text.contains(&format!("\t{RustName}: ")),
+
 			"the Sky event mirror kept the Rust spelling {RustName} instead of \
 			 its declared alias"
 		);

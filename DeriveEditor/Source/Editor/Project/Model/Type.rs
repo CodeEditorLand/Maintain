@@ -12,6 +12,7 @@
 /// One type the consumer will emit.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct ProjectModelRow {
+
 	/// The type name.
 	pub Name:String,
 
@@ -59,6 +60,7 @@ pub struct ProjectModelRow {
 
 /// Validates one ProjectModelRow row: Name is required.
 pub fn Validate_ProjectModelRow(Body:&ProjectModelRow) -> Result<(), String> {
+
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("DeriveEditorProjectModelRow: Name is required"));
 	}
@@ -69,15 +71,21 @@ pub fn Validate_ProjectModelRow(Body:&ProjectModelRow) -> Result<(), String> {
 // Canonical DeriveEditorProjectModelRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectModelRowKind,
+
 	"DeriveEditorProjectModelRow",
+
 	ProjectModelRow,
+
 	Columns = ["Name", "Span", "Extends", "Field", "Operation", "Fingerprint", "Variant", "Service"],
+
 	Validate = Validate_ProjectModelRow
 );
+
 /// Canonical Container row for one ProjectModelRow.
 pub type ProjectModelRowContainer = Carrier::Row<ProjectModelRowKind>;
 
 impl ProjectModelRow {
+
 	/// Wraps this ProjectModelRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectModelRowContainer {
 		ProjectModelRowContainer::From_Body(format!("DeriveEditorProjectModelRow:{}", self.Name), self.clone())

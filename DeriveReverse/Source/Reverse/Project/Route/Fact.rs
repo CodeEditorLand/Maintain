@@ -12,6 +12,7 @@
 /// One derived reverse route fact.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RouteFact {
+
 	/// The Mountain/Sky wire key.
 	pub Key:String,
 
@@ -28,6 +29,7 @@ pub struct RouteFact {
 
 /// Validates one RouteFact row: Key is required.
 pub fn Validate_RouteFact(Body:&RouteFact) -> Result<(), String> {
+
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("DeriveReverseRouteFact: Key is required"));
 	}
@@ -38,15 +40,21 @@ pub fn Validate_RouteFact(Body:&RouteFact) -> Result<(), String> {
 // Canonical DeriveReverseRouteFact Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RouteFactKind,
+
 	"DeriveReverseRouteFact",
+
 	RouteFact,
+
 	Columns = ["Key", "Kind", "Shape", "Proxy"],
+
 	Validate = Validate_RouteFact
 );
+
 /// Canonical Container row for one RouteFact.
 pub type RouteFactContainer = Carrier::Row<RouteFactKind>;
 
 impl RouteFact {
+
 	/// Wraps this RouteFact row as one canonical Container row.
 	pub fn As_Container(&self) -> RouteFactContainer {
 		RouteFactContainer::From_Body(format!("DeriveReverseRouteFact:{}", self.Key), self.clone())

@@ -37,6 +37,7 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use ::FeatureCoverage::Model;
 
 /// Check the derived view: every structural invariant holds.
@@ -45,6 +46,7 @@ use ::FeatureCoverage::Model;
 ///
 /// Returns a message when the view cannot be derived.
 pub fn Check(Root:&Path) -> Result<Vec<String>, String> {
+
 	let Matrix = super::Derive::Fn(Root)?;
 
 	let mut Problems:Vec<String> = Vec::new();
@@ -90,6 +92,7 @@ pub fn Fn(
 
 	Profiles:usize,
 ) -> (Vec<Model::InvariantRow>, Vec<Model::GapRow>) {
+
 	let mut Invariants:Vec<Model::InvariantRow> = Vec::new();
 
 	let mut Gaps:Vec<Model::GapRow> = Vec::new();
@@ -115,7 +118,9 @@ pub fn Fn(
 
 		Detail:format!(
 			"{} feature row(s) from {} upstream FeatureArea row(s)",
+
 			Features.len(),
+
 			Areas.len()
 		),
 	});
@@ -159,6 +164,7 @@ pub fn Fn(
 	let Api_Count = Kind_Count("ApiNamespace");
 
 	let Kind_Counts_Ok = Workbench_Count == Module_Areas.len()
+
 		&& Builtin_Count == Meta.Scanned as usize
 		&& Product_Count == Pins + 3
 		&& Product_Keys_Ok
@@ -171,8 +177,11 @@ pub fn Fn(
 
 		Detail:format!(
 			"workbench={Workbench_Count}/{} builtin={Builtin_Count}/{} product={Product_Count}/{Pins}+3 api={Api_Count}/{}",
+
 			Module_Areas.len(),
+
 			Meta.Scanned,
+
 			Dts_Namespaces.len()
 		),
 	});
@@ -185,7 +194,9 @@ pub fn Fn(
 
 		Detail:format!(
 			"{} unique id(s) across {} feature row(s)",
+
 			Feature_IDs.len(),
+
 			Features.len()
 		),
 	});
@@ -226,6 +237,7 @@ pub fn Fn(
 
 		Detail:format!(
 			"{Mapped} workbench-contribution row(s) mapped, {Foundation} foundation row(s), {Unmapped_Count} unmapped{}",
+
 			Unmapped.first().map(|Each| format!(" (first: {Each})")).unwrap_or_default()
 		),
 	});
@@ -249,9 +261,13 @@ pub fn Fn(
 		}
 
 		Extension_Entries += Extension.Commands.len()
+
 			+ Extension.Menus.len()
+
 			+ Extension.Keybindings.len()
+
 			+ Extension.Views.len()
+
 			+ Extension.Configurations.len();
 	}
 
@@ -264,7 +280,9 @@ pub fn Fn(
 
 		Detail:format!(
 			"{} extension row(s), {Extension_Entries} contributed entry (entries) mapped by extension id, {Missing_Extension_Count} missing{}",
+
 			Extensions.len(),
+
 			Missing_Extensions
 				.first()
 				.map(|Each| format!(" (first: {Each})"))
@@ -300,8 +318,11 @@ pub fn Fn(
 
 		Detail:format!(
 			"{} dts namespace(s), {} api member(s), {Missing_Surface_Count} unmapped{}",
+
 			Dts_Namespaces.len(),
+
 			Vscode_API.len(),
+
 			Missing_Surfaces
 				.first()
 				.map(|Each| format!(" (first: {Each})"))
@@ -344,6 +365,7 @@ pub fn Fn(
 
 		let Class_Owner_Missing =
 			matches!(Cell.Class.as_str(), "Stock" | "NativeGlue")
+
 				&& Cell.Owner.trim().is_empty();
 
 		if Gap_Owner_Missing || Class_Owner_Missing {
@@ -383,6 +405,7 @@ pub fn Fn(
 
 		Detail:format!(
 			"cells={} expected={Expected} duplicates={Duplicates} bad-class={Bad_Class} missing-reason={Missing_Reason} missing-owner={Missing_Owner} missing-verification={Missing_Verification} missing-group-cells={Missing_Group_Cells}",
+
 			Cells.len()
 		),
 	});
@@ -404,6 +427,7 @@ pub fn Fn(
 
 		Detail:format!(
 			"{} variant group(s) covering {Group_Profiles} of {Profiles} profile(s); all cells grouped={Profiles_Grouped}",
+
 			Groups.len()
 		),
 	});
@@ -443,6 +467,7 @@ fn Mapped_Module(
 
 	Foundation:&mut usize,
 ) {
+
 	if !super::Derive::Is_Workbench_Contribution_Row(Module) {
 		*Foundation += 1;
 

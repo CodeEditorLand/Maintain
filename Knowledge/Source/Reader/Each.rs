@@ -10,6 +10,7 @@
 //! - Propagates the read error from `ReadOnly::KnowledgeReadOnly::Each`.
 
 impl KnowledgeReader {
+
 	/// Read every record in one table through the read-only handle.
 	///
 	/// # Errors

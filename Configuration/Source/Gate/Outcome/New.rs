@@ -9,6 +9,7 @@
 //! - One leaf of `Gate::Outcome`; the parent module owns the shared contract.
 
 impl GateOutcomeRow {
+
 	/// Build one outcome from a result.
 	pub fn New(Name:&str, Result:Result<(), String>) -> Self {
 		match Result {

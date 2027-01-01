@@ -21,6 +21,7 @@ pub mod Open;
 /// observation depend on state the pin does not name.
 #[derive(Clone)]
 pub struct OriginGit {
+
 	Repository:Arc<git2::Repository>,
 
 	Revision:String,
@@ -31,8 +32,11 @@ pub struct OriginGit {
 // Canonical OracleOriginGit Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	OriginGitKind,
+
 	"OracleOriginGit",
+
 	OriginGit,
+
 	Columns = ["Repository", "Revision", "Tree"]
 );
 
@@ -40,6 +44,7 @@ Carrier::Define_Container_Kind!(
 pub type OriginGitContainer = Carrier::Row<OriginGitKind>;
 
 impl OriginGit {
+
 	/// Wraps this OriginGit row as one canonical Container row.
 	pub fn As_Container(&self) -> OriginGitContainer {
 		OriginGitContainer::From_Body(format!("OracleOriginGit:{}", self.Revision), self.clone())

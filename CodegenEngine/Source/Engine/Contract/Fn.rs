@@ -52,6 +52,7 @@
 /// when a projection write fails, and `Enum::Refused` when extraction,
 /// identity or serialisation fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	let File = LandRoot.join(::DeriveChannel::SkyEvent::Constants::Source::Const);
 
 	let Text = Hosted::Scan::File::Text(&File).map_err(RuntimeErrorEnum::IO)?;
@@ -108,9 +109,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 			.map(|Each| {
 				::Generator::Codegen::Engine::Emit::Skip::Begin(
 					LandRoot,
+
 					Each,
+
 					super::Constants::Producer::Const,
+
 					Renderer,
+
 					&Material,
 				)
 			})
@@ -119,6 +124,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Needs_Render = Decisions.iter().any(|Each| {
 		matches!(
 			Each,
+
 			::Generator::Codegen::Engine::Emit::Skip::Decision::Miss(_)
 		)
 	});
@@ -167,12 +173,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		Database::KnowledgeDatabase::Fn(&Plan)?.Publish(&[
 			(
 				Table::Foundation::Identity::Metadata::Const,
+
 				Table::Foundation::Identity::MetadataKey::Const,
+
 				MetadataBytes.as_slice(),
 			),
+
 			(
 				Table::Structure::Record::Operation::Const,
+
 				Key.as_str(),
+
 				Bytes.as_slice(),
 			),
 		])?;
@@ -199,9 +210,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				Places_Changed |=
 					::Generator::Codegen::Engine::Emit::Write::Fn(
 						Each,
+
 						Rendered,
+
 						super::Constants::Producer::Const,
+
 						DryRun,
+
 						None,
 					)?
 					.Changed;
@@ -231,9 +246,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				"contract\tDryRun\t{}\t{}\t{} bytes\t{} rendered \
 				 bytes\tchanged={}",
 				Record.Identity,
+
 				Key,
+
 				Bytes.len(),
+
 				Rendered_Bytes,
+
 				Changed
 			);
 
@@ -255,9 +274,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 			println!(
 				"contract	{}	{}	{} bytes	{} projection bytes",
+
 				Record.Identity,
+
 				Key,
+
 				Bytes.len(),
+
 				Projection.len()
 			);
 
@@ -270,6 +293,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 /// Read the formed projection bytes the write stage left at the first place.
 fn Projection_Text(Places:&[PathBuf]) -> ErrorResultType<String> {
+
 	let First = Places.first().ok_or_else(|| {
 		RuntimeErrorEnum::Manifest("contract: no projection place".to_string())
 	})?;
@@ -280,7 +304,11 @@ fn Projection_Text(Places:&[PathBuf]) -> ErrorResultType<String> {
 use std::path::{Path, PathBuf};
 
 use Tabular::Storage::Table;
+
 use Identity::{Digest, Profile};
+
 use ::Derive::IPC::{Extract, Project::Operation::ProjectOperationRow as Operation};
+
 use ::Knowledge::{Database, Export, ReadOnly, Record, Scope};
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

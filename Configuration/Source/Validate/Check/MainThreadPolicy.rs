@@ -28,6 +28,7 @@
 
 /// Run the MainThread policy inference/validation check.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Output = Report::Report::New("main-thread-policy");
@@ -40,6 +41,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Err(Why) => {
 			Output.Error(
 				"read facts",
+
 				&format!("vscode protocol rows not read: {Why}"),
 			);
 
@@ -49,7 +51,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	match ::CodegenMainThreadProtocol::MainThreadProtocolInference::Infer(
 		&Root,
+
 		&Facts,
+
 		&Policy::Authored,
 	) {
 		Err(Error) => Output.Error("policy inference", &Error),

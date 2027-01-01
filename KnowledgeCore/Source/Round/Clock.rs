@@ -6,10 +6,14 @@ pub(in crate::Round) fn Fn(
 
 	Clock:&Record::Clock::RecordClock,
 ) -> Result<(), String> {
+
 	let Database = M!(Take_Ok_Or(
 		Database::KnowledgeDatabase::Open(Store),
+
 		Each,
+
 		_,
+
 		M!(Database::KnowledgeDatabase::Fn(Store) |> Text)?
 	));
 
@@ -24,4 +28,5 @@ use Tabular::Storage::Table::Foundation::Identity::{
 	Clock::Const as ClockTable,
 	ClockKey::Const as ClockKey,
 };
+
 use ::Knowledge::{Database, Record};

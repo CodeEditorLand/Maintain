@@ -25,12 +25,16 @@
 ///
 /// Returns the first violated descriptor invariant as a message.
 pub fn Fn() -> Result<(), String> {
+
 	Hosted::Environment::Vocabulary::Validate()?;
 
 	Check(
 		super::Source::Layers(),
+
 		super::Source::Inventory(),
+
 		super::Source::Profile_Aliases(),
+
 		super::Source::Environment_Prefixes(),
 	)
 }
@@ -43,16 +47,21 @@ pub fn Fn() -> Result<(), String> {
 /// Returns the first violated descriptor invariant as a message.
 pub fn Check(
 	Layers:&[super::Model::Layer],
+
 	Inventory:&[super::Model::Inventory_Layer],
+
 	Profile_Aliases:&[(&'static str, &'static str)],
+
 	Environment_Prefixes:&[(&'static str, &'static str)],
 ) -> Result<(), String> {
+
 	let mut Files:BBTreeSet<String> = BBTreeSet::new();
 
 	for Layer in Layers {
 		if !Layer.File.starts_with(".env.Land") {
 			return Err(format!(
 				"environment layer descriptor: layer file `{}` is not a `.env.Land*` file",
+
 				Layer.File
 			));
 		}
@@ -60,6 +69,7 @@ pub fn Check(
 		if !Files.insert(Layer.File.to_string()) {
 			return Err(format!(
 				"environment layer descriptor: layer file `{}` is declared twice",
+
 				Layer.File
 			));
 		}
@@ -74,6 +84,7 @@ pub fn Check(
 			if !Identifier(Key) {
 				return Err(format!(
 					"environment layer descriptor: `{}` declares invalid key `{Key}`",
+
 					Layer.File
 				));
 			}
@@ -81,6 +92,7 @@ pub fn Check(
 			if Value.contains('\n') || Value.contains('\r') {
 				return Err(format!(
 					"environment layer descriptor: `{}` key `{Key}` has a multi-line value",
+
 					Layer.File
 				));
 			}
@@ -88,6 +100,7 @@ pub fn Check(
 			if !Keys.insert(*Key) {
 				return Err(format!(
 					"environment layer descriptor: `{}` declares key `{Key}` more than once",
+
 					Layer.File
 				));
 			}
@@ -95,6 +108,7 @@ pub fn Check(
 			if *Active && !Hosted::Environment::Vocabulary::Known(*Key) {
 				return Err(format!(
 					"environment layer descriptor: `{}` active key `{Key}` is not classified by Hosted::Environment::Vocabulary",
+
 					Layer.File
 				));
 			}
@@ -121,6 +135,7 @@ pub fn Check(
 		if Layer.Name.is_empty() || !Layers.insert(Layer.Name) {
 			return Err(format!(
 				"environment layer descriptor: inventory layer `{}` is empty or duplicated",
+
 				Layer.Name
 			));
 		}
@@ -128,6 +143,7 @@ pub fn Check(
 		if Layer.Comment.trim().is_empty() {
 			return Err(format!(
 				"environment layer descriptor: inventory layer `{}` has no comment block",
+
 				Layer.Name
 			));
 		}
@@ -135,9 +151,11 @@ pub fn Check(
 		if !Hosted::Environment::Vocabulary::External_Rows()
 			.iter()
 			.any(|Each| Each.Layer == Layer.Name)
+
 		{
 			return Err(format!(
 				"environment layer descriptor: inventory layer `{}` has no vocabulary rows",
+
 				Layer.Name
 			));
 		}
@@ -147,6 +165,7 @@ pub fn Check(
 		if !Layers.contains(Row.Layer) {
 			return Err(format!(
 				"environment layer descriptor: vocabulary row `{}` names undeclared inventory layer `{}`",
+
 				Row.Name, Row.Layer
 			));
 		}
@@ -193,6 +212,7 @@ pub fn Check(
 ///
 /// Returns a message naming the missing `globalDependencies` patterns or `globalEnv` names.
 pub fn Turbo(LandRoot:&Path) -> Result<(), String> {
+
 	let At = LandRoot.join("turbo.json");
 
 	let Text = Hosted::Scan::File::Text(&At)
@@ -286,6 +306,7 @@ pub fn Turbo(LandRoot:&Path) -> Result<(), String> {
 	if !Missing_Dependencies.is_empty() {
 		Message.push_str(&format!(
 			"; missing globalDependencies: {}",
+
 			Missing_Dependencies.join(", ")
 		));
 	}
@@ -293,6 +314,7 @@ pub fn Turbo(LandRoot:&Path) -> Result<(), String> {
 	if !Missing_Keys.is_empty() {
 		Message.push_str(&format!(
 			"; missing globalEnv: {}",
+
 			Missing_Keys.join(", ")
 		));
 	}
@@ -305,12 +327,14 @@ pub fn Turbo(LandRoot:&Path) -> Result<(), String> {
 }
 
 fn Covered(Patterns:&[String], Name:&str) -> bool {
+
 	Patterns.iter().any(|Each| {
 		Each == Name || (Each.ends_with('*') && Name.starts_with(&Each[..Each.len() - 1]))
 	})
 }
 
 fn Identifier(Value:&str) -> bool {
+
 	let mut Chars = Value.chars();
 
 	match Chars.next() {

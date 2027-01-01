@@ -2,6 +2,7 @@
 
 #[test]
 fn Validate_Gate_Accepts_Valid_And_Refuses_Type_Error() {
+
 	let At = Path::new("Element/Generated/TypeScriptValidation.ts");
 
 	Gate("Valid", "export const Value: number = 1;\n", At)
@@ -13,16 +14,19 @@ fn Validate_Gate_Accepts_Valid_And_Refuses_Type_Error() {
 
 	assert!(
 		Error.contains("Invalid: tsrs type-check failed"),
+
 		"the refusal names the label: {Error}"
 	);
 
 	assert!(
 		Error.contains("TS2322"),
+
 		"the refusal carries the structured tsrs code: {Error}"
 	);
 
 	assert!(
 		Error.contains(":1:"),
+
 		"the refusal carries the one-based position: {Error}"
 	);
 
@@ -31,6 +35,7 @@ fn Validate_Gate_Accepts_Valid_And_Refuses_Type_Error() {
 
 	assert!(
 		Missing.contains("TS2304"),
+
 		"the refusal carries the unknown-name diagnostic: {Missing}"
 	);
 }

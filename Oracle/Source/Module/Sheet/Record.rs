@@ -11,6 +11,7 @@
 //!   contract.
 
 impl ModuleSheet<'_> {
+
 	/// The evidence for one span of this sheet.
 	pub fn Record(&self, Span:Span) -> Evidence {
 		Evidence {
@@ -39,4 +40,5 @@ use crate::{
 	Record::Evidence::RecordEvidence as Evidence,
 	Support::{Hash::Fn as Hash, LineOf::Fn as LineOf, Slice::Fn as Slice},
 };
+
 use super::ModuleSheet;

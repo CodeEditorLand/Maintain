@@ -3,6 +3,7 @@
 /// One generator or artifact family's recorded provenance.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ModelEntryRow {
+
 	/// Ledger row id.
 	pub ID:String,
 

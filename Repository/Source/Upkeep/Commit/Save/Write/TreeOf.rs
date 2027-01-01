@@ -16,6 +16,7 @@ pub fn Fn(
 
 	Handle:&git2::Repository,
 ) -> ErrorResultType<git2::Oid> {
+
 	let mut Temp = git2::Index::open(Copy).map_err(|Cause| {
 		RuntimeErrorEnum::Git(format!("open {}: {}", Copy.display(), Cause))
 	})?;

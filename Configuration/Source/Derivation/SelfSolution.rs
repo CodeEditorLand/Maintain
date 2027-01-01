@@ -71,20 +71,30 @@ pub const Certificate_Relative:&str = "Target/SelfSolution/SelfSolution.certific
 /// Canonical repository-relative inputs, in fingerprint order.
 pub const Inputs:&[&str] = &[
 	"Substrate/Carrier/Source/Ontology/SelfSolution.rs",
+
 	"Substrate/Carrier/Source/Ontology/SelfSolution/*.rs",
+
 	"Substrate/Carrier/Source/Ontology.rs",
+
 	"Substrate/Carrier/Source/ConnectorModel.rs",
+
 	"Element/Common/TypeScript/Interface/Ontology/SelfSolution.ts",
+
 	"Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs",
+
 	"Element/Maintain/Configuration/Source/Gate/Check/Surface/Self_Solution_Check.rs",
 ];
 
 /// The shared provenance identity of this generator.
 pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
+
 	Hosted::Provenance::Emit::Generator::New(
 		Generator,
+
 		Domain_Version,
+
 		Domain_ID,
+
 		Regen_Command,
 	)
 	.With_Policy("BuildOnly")
@@ -93,6 +103,7 @@ pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
 /// Typed input of the self-solution derivation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Input {
+
 	/// Land repository root.
 	pub Root:PathBuf,
 }
@@ -100,6 +111,7 @@ pub struct Input {
 /// Typed output of the self-solution derivation: canonical register claims in Container units.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
+
 	/// Descriptor identity described by the register.
 	pub Descriptor_ID:String,
 
@@ -174,6 +186,7 @@ pub struct Output {
 pub struct Domain;
 
 impl DerivationDomain for Domain {
+
 	type Input = Input;
 
 	type Output = Output;
@@ -193,8 +206,10 @@ impl DerivationDomain for Domain {
 			if Row.Kind == "Missing" || Row.SHA256.is_empty() {
 				return Err(Error::Input(
 					Self::ID,
+
 					format!(
 						"self-solution input is missing or empty: {}",
+
 						Row.Path
 					),
 				));
@@ -243,27 +258,49 @@ impl DerivationDomain for Domain {
 
 		let mut Output = Output {
 			Descriptor_ID:String::new(),
+
 			Descriptor_Digest:String::new(),
+
 			Realized_Digest:String::new(),
+
 			FixedPoint_Equivalent:false,
+
 			FixedPoint_Stable:false,
+
 			Parity_Holds:false,
+
 			Parity_Passed:0,
+
 			Parity_Total:0,
+
 			Conformance_Holds:false,
+
 			Conformance_Count:Register.Body.Conformances.len() as u64,
+
 			Certificate_Holds:false,
+
 			Certificate_Count:Register.Body.Certificates.len() as u64,
+
 			Required:0,
+
 			Covered:0,
+
 			Fulfilled:0,
+
 			Missing:0,
+
 			Stub:0,
+
 			FallbackOnly:0,
+
 			Residual_Gaps:0,
+
 			Exact:false,
+
 			Register_Valid,
+
 			Report_Valid:false,
+
 			Problems:Vec::new(),
 		};
 
@@ -304,6 +341,7 @@ impl DerivationDomain for Domain {
 		Output.Parity_Total = Total;
 
 		Output.Conformance_Holds = !Register.Body.Conformances.is_empty()
+
 			&& Register.Body.Conformances.values().all(|Each| Each.Body.Holds);
 
 		match Check_Exactness(&Register, "Scope:Land") {
@@ -335,6 +373,7 @@ impl DerivationDomain for Domain {
 				if Output.Covered != Output.Required {
 					Problems.push(format!(
 						"coverage-incomplete: {}/{}",
+
 						Output.Covered, Output.Required
 					));
 				}
@@ -342,6 +381,7 @@ impl DerivationDomain for Domain {
 				if Output.Missing > 0 || Output.Stub > 0 || Output.FallbackOnly > 0 {
 					Problems.push(format!(
 						"unresolved-absence: missing={} stub={} fallbackOnly={}",
+
 						Output.Missing, Output.Stub, Output.FallbackOnly
 					));
 				}
@@ -393,8 +433,11 @@ impl DerivationDomain for Domain {
 		for Problem in &Problems {
 			Context.Finding(
 				Severity::Error,
+
 				"self-solution",
+
 				Problem.clone(),
+
 				None,
 			);
 		}
@@ -435,6 +478,7 @@ pub fn Rows(
 
 	Source_Digest:&str,
 ) -> Vec<Store::Derived::Row::DerivedRowType> {
+
 	let Key = match Output.Descriptor_ID.is_empty() {
 		true => String::from(Domain_ID),
 
@@ -461,32 +505,55 @@ pub fn Rows(
 
 	let Values = vec![
 		Unsigned("Certificate_Count", Output.Certificate_Count),
+
 		Flag("Certificate_Holds", Output.Certificate_Holds),
+
 		Unsigned("Conformance_Count", Output.Conformance_Count),
+
 		Flag("Conformance_Holds", Output.Conformance_Holds),
+
 		Unsigned("Covered", Output.Covered),
+
 		Text("Descriptor_Digest", &Output.Descriptor_Digest),
+
 		Text("Descriptor_ID", &Output.Descriptor_ID),
+
 		Flag("Exact", Output.Exact),
+
 		Unsigned("FallbackOnly", Output.FallbackOnly),
+
 		Flag("FixedPoint_Equivalent", Output.FixedPoint_Equivalent),
+
 		Flag("FixedPoint_Stable", Output.FixedPoint_Stable),
+
 		Unsigned("Fulfilled", Output.Fulfilled),
+
 		Unsigned("Missing", Output.Missing),
+
 		Flag("Parity_Holds", Output.Parity_Holds),
+
 		Unsigned("Parity_Passed", Output.Parity_Passed),
+
 		Unsigned("Parity_Total", Output.Parity_Total),
+
 		Store::Derived::Column::DerivedColumn {
 			Name:String::from("Problems"),
 
 			Value:Store::Derived::Value::DerivedValueEnum::TextList(Output.Problems.clone()),
 		},
+
 		Text("Realized_Digest", &Output.Realized_Digest),
+
 		Flag("Register_Valid", Output.Register_Valid),
+
 		Flag("Report_Valid", Output.Report_Valid),
+
 		Unsigned("Required", Output.Required),
+
 		Unsigned("Residual_Gaps", Output.Residual_Gaps),
+
 		Unsigned("Stub", Output.Stub),
+
 		Flag("VerificationPending", !Output.Exact),
 	];
 
@@ -505,11 +572,13 @@ pub fn Rows(
 
 /// Publish the canonical SelfSolutionCertificate row through `Store::Derived::Publish::Fn`.
 pub fn Publish(Store_Path:&Path, Output:&Output) -> Result<usize, String> {
+
 	let Source_Digest = match Output.Descriptor_Digest.len() == 64
 		&& Output
 			.Descriptor_Digest
 			.bytes()
 			.all(|Each| Each.is_ascii_hexdigit())
+
 	{
 		true => Output.Descriptor_Digest.clone(),
 
@@ -523,6 +592,7 @@ pub fn Publish(Store_Path:&Path, Output:&Output) -> Result<usize, String> {
 
 /// Fill the canonical provenance fields of one self-solution certificate.
 pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
+
 	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
 
 	Certificate.Inputs = ::Generator::Provenance::Digest::Inputs(Root, Inputs);
@@ -535,9 +605,13 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 		.map(|Problem| {
 			Finding::New(
 				Domain_ID,
+
 				Severity::Error,
+
 				"self-solution",
+
 				Problem.clone(),
+
 				None,
 			)
 		})
@@ -551,9 +625,11 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 			Detail:format!(
 				"descriptor={} certificateCount={}",
+
 				Output.Descriptor_ID, Output.Certificate_Count
 			),
 		},
+
 		Invariant {
 			ID:String::from("CoverageComplete"),
 
@@ -564,9 +640,11 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 			Detail:format!(
 				"covered={}/{} fulfilled={} residualGaps={}",
+
 				Output.Covered, Output.Required, Output.Fulfilled, Output.Residual_Gaps
 			),
 		},
+
 		Invariant {
 			ID:String::from("FixedPointEquivalent"),
 
@@ -574,9 +652,11 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 			Detail:format!(
 				"descriptorDigest={} realizedDigest={} stable={}",
+
 				Output.Descriptor_Digest, Output.Realized_Digest, Output.FixedPoint_Stable
 			),
 		},
+
 		Invariant {
 			ID:String::from("ParityHolds"),
 
@@ -584,6 +664,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 			Detail:format!("passed={}/{}", Output.Parity_Passed, Output.Parity_Total),
 		},
+
 		Invariant {
 			ID:String::from("ConformanceHolds"),
 
@@ -591,6 +672,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 			Detail:format!("rows={}", Output.Conformance_Count),
 		},
+
 		Invariant {
 			ID:String::from("CertificateHolds"),
 
@@ -598,6 +680,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 			Detail:format!("certificates={}", Output.Certificate_Count),
 		},
+
 		Invariant {
 			ID:String::from("ExplicitResidualGap"),
 
@@ -605,6 +688,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 			Detail:format!(
 				"exact={} residualGaps={}",
+
 				Output.Exact, Output.Residual_Gaps
 			),
 		},
@@ -614,6 +698,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 	Metadata.insert(
 		String::from("DescriptorID"),
+
 		serde_json::json!(Output.Descriptor_ID),
 	);
 
@@ -621,11 +706,13 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 	Metadata.insert(
 		String::from("ResidualGaps"),
+
 		serde_json::json!(Output.Residual_Gaps),
 	);
 
 	Metadata.insert(
 		String::from("VerificationPending"),
+
 		serde_json::json!(!Output.Exact),
 	);
 

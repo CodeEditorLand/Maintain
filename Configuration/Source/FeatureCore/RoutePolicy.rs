@@ -91,11 +91,13 @@ pub fn Is_Rest_Kind(Shell:&str) -> bool { matches!(Shell, "Browser" | "Node") }
 /// Node shells and the Server/RemoteWeb workbench routes): no Land Mountain host
 /// owns the workbench capabilities on these routes.
 pub fn Is_Stock_Route(Shell:&str, Workbench:&str) -> bool {
+
 	Is_Rest_Kind(Shell) || matches!(Workbench, "Server" | "RemoteWeb")
 }
 
 /// The route-conditioned value of the stock `ServerNode` capability.
 pub fn ServerNode_Value(Extension_Host:&str) -> &'static str {
+
 	match Extension_Host {
 		"ServerNode" => "ServerNode",
 
@@ -107,6 +109,7 @@ pub fn ServerNode_Value(Extension_Host:&str) -> &'static str {
 /// extension host runtime: Land Cocoon Process relay, stock ServerNode or
 /// WebWorker host, GroveWASM, or Disabled when the route selects none / Grove).
 pub fn ExtensionHost_Value(Extension_Host:&str) -> &'static str {
+
 	match Extension_Host {
 		"ServerNode" => "ServerNode",
 
@@ -122,6 +125,7 @@ pub fn ExtensionHost_Value(Extension_Host:&str) -> &'static str {
 
 /// The route-conditioned value of the stock `ServerWS` capability.
 pub fn ServerWS_Value(Transport:&str) -> &'static str {
+
 	match Transport {
 		"ServerWS" => "ServerWS",
 
@@ -131,6 +135,7 @@ pub fn ServerWS_Value(Transport:&str) -> &'static str {
 
 /// The route-conditioned value of the `RemoteProcedureCall` capability.
 pub fn RemoteProcedureCall_Value(Transport:&str) -> &'static str {
+
 	match Transport {
 		"VinegRPC" | "VinegRPCWeb" => "gRPC",
 
@@ -146,6 +151,7 @@ pub fn Apply_Capabilities(
 
 	Transport:&str,
 ) {
+
 	Out.insert(
 		String::from("ExtensionHost"),
 
@@ -171,6 +177,7 @@ pub fn Environment_Pairs(
 
 	Transport:&str,
 ) -> Vec<(&'static str, &'static str)> {
+
 	vec![
 		("TierExtensionHost", ExtensionHost_Value(Extension_Host)),
 
@@ -189,6 +196,7 @@ pub fn Environment_Pairs(
 /// One profile's typed capability cell.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CapabilityCell {
+
 	pub Profile:String,
 
 	pub Capability:String,
@@ -215,6 +223,7 @@ pub struct CapabilityCell {
 /// One profile's typed feature cell.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FeatureCell {
+
 	pub Profile:String,
 
 	pub Feature:String,
@@ -235,6 +244,7 @@ pub struct FeatureCell {
 /// One profile's typed extension-command path cell.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CommandCell {
+
 	pub Profile:String,
 
 	pub Path:&'static str,
@@ -253,6 +263,7 @@ pub struct CommandCell {
 /// The derived route-conditioned cells for every resolved profile.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Cells {
+
 	pub Capabilities:Vec<CapabilityCell>,
 
 	pub Features:Vec<FeatureCell>,
@@ -279,6 +290,7 @@ pub fn Capability_Cell(
 
 	Value:&str,
 ) -> Result<(&'static str, &'static str, String), String> {
+
 	let Rest = Is_Stock_Route(Shell, Workbench);
 
 	if Value == "Disabled" {
@@ -537,6 +549,7 @@ pub fn Host_Owner(
 
 	Value:&str,
 ) -> Result<(&'static str, &'static str), String> {
+
 	let (Class, Owner, _) =
 		Capability_Cell(Shell, Workbench, Extension_Host, Transport, Name, Value)?;
 
@@ -554,10 +567,12 @@ pub fn Host_Owner(
 }
 
 fn Known_Feature_Owner(Owner:&str) -> bool {
+
 	Registry::Owner_Manifests.iter().any(|(Each, _)| *Each == Owner)
 }
 
 fn Feature_Row_Of(Snapshot:&::FeatureCore::Model::SnapshotFeature) -> Option<&'static FeatureRow> {
+
 	Registry::Find_Feature_Of(&Snapshot.Owner, &Snapshot.ID)
 		.or_else(|| Registry::Find_Feature(&Snapshot.ID))
 }
@@ -575,12 +590,14 @@ pub fn Feature_Cell(
 
 	Snapshot:&::FeatureCore::Model::SnapshotFeature,
 ) -> Result<(&'static str, &'static str, String), String> {
+
 	let Row = Feature_Row_Of(Snapshot)
 		.ok_or_else(|| format!("route policy: feature `{}` is not in the registry", Snapshot.ID))?;
 
 	if Row.Owner.trim().is_empty() || !Known_Feature_Owner(Row.Owner) {
 		return Err(format!(
 			"route policy: feature `{}` has missing or unknown owner `{}`",
+
 			Row.ID, Row.Owner
 		));
 	}
@@ -588,6 +605,7 @@ pub fn Feature_Cell(
 	if Snapshot.Enabled && Snapshot.Reachable {
 		let Stock = matches!(
 			Row.Strategy,
+
 			Strategy::UpstreamTypeScriptShim | Strategy::Extension
 		);
 
@@ -605,7 +623,9 @@ pub fn Feature_Cell(
 
 				format!(
 					"strategy={}; availability={}",
+
 					Row.Strategy.Key(),
+
 					Snapshot.Availability.Key()
 				),
 			));
@@ -618,7 +638,9 @@ pub fn Feature_Cell(
 
 			format!(
 				"strategy={}; availability={:?}",
+
 				Row.Strategy.Key(),
+
 				Snapshot.Availability
 			),
 		));
@@ -639,6 +661,7 @@ pub fn Command_Cell(
 
 	Path:&str,
 ) -> (&'static str, &'static str, String) {
+
 	match Path {
 		"PaletteCommand" => (
 			Class_Stock,
@@ -709,6 +732,7 @@ pub fn Command_Cell(
 /// Returns a message on an unknown capability, feature, owner, value or route
 /// dimension; no cell is silently omitted.
 pub fn Cells(Profiles:&[FeatureSnapshot]) -> Result<Cells, String> {
+
 	let mut Capabilities:Vec<CapabilityCell> = Vec::new();
 
 	let mut Features:Vec<FeatureCell> = Vec::new();
@@ -726,6 +750,7 @@ pub fn Cells(Profiles:&[FeatureSnapshot]) -> Result<Cells, String> {
 			if !Capability.Values.iter().any(|Each| *Each == Value.as_str()) {
 				return Err(format!(
 					"profile {}: capability {} value `{}` is not an allowed value",
+
 					Profile.Profile, Capability.Name, Value
 				));
 			}
@@ -774,6 +799,7 @@ pub fn Cells(Profiles:&[FeatureSnapshot]) -> Result<Cells, String> {
 			let Row = Feature_Row_Of(Snapshot)
 				.ok_or_else(|| format!(
 					"profile {}: feature `{}` is not in the registry",
+
 					Profile.Profile, Snapshot.ID
 				))?;
 
@@ -825,6 +851,7 @@ pub fn Cells(Profiles:&[FeatureSnapshot]) -> Result<Cells, String> {
 }
 
 fn Known_Dimension(Values:&[&str], Value:&str) -> bool {
+
 	Values.iter().any(|Each| *Each == Value)
 }
 
@@ -832,6 +859,7 @@ fn Known_Dimension(Values:&[&str], Value:&str) -> bool {
 /// profile-surface matrix and the feature-matrix gate.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Claim {
+
 	pub Profile:String,
 
 	pub Shell:String,
@@ -847,6 +875,7 @@ pub struct Claim {
 
 /// Findings for one set of capability claims compared against route dimensions.
 pub fn Claim_Problems(Claims:&[Claim]) -> Vec<String> {
+
 	let mut Findings:Vec<String> = Vec::new();
 
 	for Claim in Claims {
@@ -880,6 +909,7 @@ pub fn Claim_Problems(Claims:&[Claim]) -> Vec<String> {
 			if !Known_Dimension(Canonical, Value) {
 				Findings.push(format!(
 					"capability-route-truth: profile {} has unknown route {Label}={Value}",
+
 					Claim.Profile
 				));
 			}
@@ -890,9 +920,11 @@ pub fn Claim_Problems(Claims:&[Claim]) -> Vec<String> {
 				.Capabilities
 				.iter()
 				.any(|(Name, _)| Name == Capability.Name)
+
 			{
 				Findings.push(format!(
 					"capability-route-truth: profile {} is missing capability cell {}",
+
 					Claim.Profile, Capability.Name
 				));
 			}
@@ -904,6 +936,7 @@ pub fn Claim_Problems(Claims:&[Claim]) -> Vec<String> {
 			let Some(Capability) = Capability else {
 				Findings.push(format!(
 					"capability-route-truth: profile {} claims unknown capability `{Name}`",
+
 					Claim.Profile
 				));
 
@@ -913,6 +946,7 @@ pub fn Claim_Problems(Claims:&[Claim]) -> Vec<String> {
 			if !Capability.Values.iter().any(|Each| *Each == Value.as_str()) {
 				Findings.push(format!(
 					"capability-route-truth: profile {} capability {Name}={Value} is not an allowed value",
+
 					Claim.Profile
 				));
 
@@ -937,6 +971,7 @@ pub fn Claim_Problems(Claims:&[Claim]) -> Vec<String> {
 				if Value.as_str() != Expected {
 					Findings.push(format!(
 						"capability-claim-route-mismatch: profile {} {Name}={Value} but route ExtensionHost={} Transport={} requires {Expected}",
+
 						Claim.Profile, Claim.ExtensionHost, Claim.Transport
 					));
 				}
@@ -962,6 +997,7 @@ pub fn Claim_Problems(Claims:&[Claim]) -> Vec<String> {
 					{
 						Findings.push(format!(
 							"capability-route-truth: profile {} {Name} has unknown class `{Class}`",
+
 							Claim.Profile
 						));
 					}
@@ -969,26 +1005,31 @@ pub fn Claim_Problems(Claims:&[Claim]) -> Vec<String> {
 					if Class == Class_Disabled && Reason.trim().is_empty() {
 						Findings.push(format!(
 							"capability-route-truth: profile {} {Name} is Disabled without a reason",
+
 							Claim.Profile
 						));
 					}
 
 					if Class != Class_Disabled
 						&& (Owner.trim().is_empty() || Owner == "None")
+
 					{
 						Findings.push(format!(
 							"capability-route-truth: profile {} {Name} has no owner",
+
 							Claim.Profile
 						));
 					}
 
 					if Is_Stock_Route(&Claim.Shell, &Claim.Workbench)
+
 						&& Claim.Workbench != "None"
 						&& Capability.Name != "ExtensionHost"
 						&& Class == Class_NativeGlue
 					{
 						Findings.push(format!(
 							"capability-route-truth: profile {} {Name}={Value} claims Land native glue on Rest-kind Shell={} (must be Stock upstream or Disabled)",
+
 							Claim.Profile, Claim.Shell
 						));
 					}
@@ -1006,19 +1047,23 @@ pub fn Claim_Problems(Claims:&[Claim]) -> Vec<String> {
 /// Validate a list of resolved profiles: cell coverage, route-conditioned
 /// claims, closed classes, disabled reasons and known owners.
 pub fn Problems(Profiles:&[FeatureSnapshot]) -> Vec<String> {
+
 	let mut Findings:Vec<String> = Vec::new();
 
 	for Row in Registry::Features() {
 		if Row.Owner.trim().is_empty() || !Known_Feature_Owner(Row.Owner) {
 			Findings.push(format!(
 				"route-conditioned-cells: feature {} has missing or unknown owner `{}`",
+
 				Row.ID, Row.Owner
 			));
+
 			continue;
 		}
 
 		if !matches!(
 			Row.Strategy,
+
 			Strategy::UpstreamTypeScriptShim
 				| Strategy::RustNativeHostBoundary
 				| Strategy::RustNativePerformance
@@ -1029,6 +1074,7 @@ pub fn Problems(Profiles:&[FeatureSnapshot]) -> Vec<String> {
 		) {
 			Findings.push(format!(
 				"route-conditioned-cells: feature {} has unknown strategy",
+
 				Row.ID
 			));
 		}
@@ -1073,6 +1119,7 @@ pub fn Problems(Profiles:&[FeatureSnapshot]) -> Vec<String> {
 				if Cap_Total != Capability_Count {
 					Findings.push(format!(
 						"route-conditioned-cells: profile {} has {Cap_Total} capability cells, expected {Capability_Count}",
+
 						Profile.Profile
 					));
 				}
@@ -1086,6 +1133,7 @@ pub fn Problems(Profiles:&[FeatureSnapshot]) -> Vec<String> {
 				if Feature_Total != Feature_Count {
 					Findings.push(format!(
 						"route-conditioned-cells: profile {} has {Feature_Total} feature cells, expected {Feature_Count}",
+
 						Profile.Profile
 					));
 				}
@@ -1099,7 +1147,9 @@ pub fn Problems(Profiles:&[FeatureSnapshot]) -> Vec<String> {
 				if Command_Total != Command_Paths.len() {
 					Findings.push(format!(
 						"route-conditioned-cells: profile {} has {Command_Total} command cells, expected {}",
+
 						Profile.Profile,
+
 						Command_Paths.len()
 					));
 				}
@@ -1112,6 +1162,7 @@ pub fn Problems(Profiles:&[FeatureSnapshot]) -> Vec<String> {
 				{
 					Findings.push(format!(
 						"route-conditioned-cells: profile {} capability {} has unknown class `{}`",
+
 						Cell.Profile, Cell.Capability, Cell.Class
 					));
 				}
@@ -1120,12 +1171,14 @@ pub fn Problems(Profiles:&[FeatureSnapshot]) -> Vec<String> {
 					if Cell.Owner != "None" || Cell.Reason.trim().is_empty() {
 						Findings.push(format!(
 							"route-conditioned-cells: profile {} capability {} is Disabled without owner None and a reason",
+
 							Cell.Profile, Cell.Capability
 						));
 					}
 				} else if Cell.Owner.trim().is_empty() || Cell.Owner == "None" {
 					Findings.push(format!(
 						"route-conditioned-cells: profile {} capability {} has no owner",
+
 						Cell.Profile, Cell.Capability
 					));
 				}
@@ -1133,6 +1186,7 @@ pub fn Problems(Profiles:&[FeatureSnapshot]) -> Vec<String> {
 				if Cell.Verification.trim().is_empty() {
 					Findings.push(format!(
 						"route-conditioned-cells: profile {} capability {} has no verification",
+
 						Cell.Profile, Cell.Capability
 					));
 				}
@@ -1145,6 +1199,7 @@ pub fn Problems(Profiles:&[FeatureSnapshot]) -> Vec<String> {
 				{
 					Findings.push(format!(
 						"route-conditioned-cells: profile {} feature {} has unknown class `{}`",
+
 						Cell.Profile, Cell.Feature, Cell.Class
 					));
 				}
@@ -1152,15 +1207,18 @@ pub fn Problems(Profiles:&[FeatureSnapshot]) -> Vec<String> {
 				if Cell.Class == Class_Disabled && Cell.Reason.trim().is_empty() {
 					Findings.push(format!(
 						"route-conditioned-cells: profile {} feature {} is Disabled without a reason",
+
 						Cell.Profile, Cell.Feature
 					));
 				}
 
 				if Cell.Class != Class_Disabled
 					&& (Cell.Owner.trim().is_empty() || Cell.Owner == "None")
+
 				{
 					Findings.push(format!(
 						"route-conditioned-cells: profile {} feature {} has no owner",
+
 						Cell.Profile, Cell.Feature
 					));
 				}
@@ -1170,15 +1228,18 @@ pub fn Problems(Profiles:&[FeatureSnapshot]) -> Vec<String> {
 				if Cell.Class == Class_Disabled && Cell.Reason.trim().is_empty() {
 					Findings.push(format!(
 						"route-conditioned-cells: profile {} command path {} is Disabled without a reason",
+
 						Cell.Profile, Cell.Path
 					));
 				}
 
 				if Cell.Class != Class_Disabled
 					&& (Cell.Owner.trim().is_empty() || Cell.Owner == "None")
+
 				{
 					Findings.push(format!(
 						"route-conditioned-cells: profile {} command path {} has no owner",
+
 						Cell.Profile, Cell.Path
 					));
 				}
@@ -1194,6 +1255,7 @@ pub fn Problems(Profiles:&[FeatureSnapshot]) -> Vec<String> {
 /// Validate one profile-surface matrix's capability claims against route
 /// dimensions without rebuilding the snapshot set.
 pub fn Matrix_Problems(Profiles:&[super::ProfileSurfaces::ProfileRow]) -> Vec<String> {
+
 	let Claims:Vec<Claim> = Profiles
 		.iter()
 		.map(|Row| Claim {
@@ -1220,10 +1282,14 @@ pub fn Matrix_Problems(Profiles:&[super::ProfileSurfaces::ProfileRow]) -> Vec<St
 
 /// One-line summary of a derived cell set.
 pub fn Summary(Cells:&Cells) -> String {
+
 	format!(
 		"route-cells capabilities={} features={} commands={}",
+
 		Cells.Capabilities.len(),
+
 		Cells.Features.len(),
+
 		Cells.Commands.len()
 	)
 }

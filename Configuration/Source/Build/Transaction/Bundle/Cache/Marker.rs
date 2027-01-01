@@ -47,6 +47,7 @@ pub(crate) const TEMP_PREFIX:&str = Hosted::Cache::Manager::Temp_Prefix;
 /// One recorded output file of the bundle: relative path, size and SHA-256.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct File_Row {
+
 	pub(crate) Path:String,
 
 	pub(crate) Size:u64,
@@ -58,6 +59,7 @@ pub(crate) struct File_Row {
 /// the manifest's output files.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Marker {
+
 	pub(crate) Fingerprint:String,
 
 	pub(crate) Manifest:String,
@@ -67,6 +69,7 @@ pub(crate) struct Marker {
 
 /// Whether `Path` is a safe relative path below the bundle directory.
 fn Valid_Path(Path:&str) -> bool {
+
 	crate::Build::Transaction::Bundle::Handoff::Safe_Relative::Fn(Path)
 }
 
@@ -74,10 +77,14 @@ fn Valid_Path(Path:&str) -> bool {
 /// `Fingerprint`: canonical digests, safe unique output paths and a non-empty
 /// file list.
 fn Valid(Marker:&Marker, Fingerprint:&str) -> bool {
+
 	if Marker.Fingerprint != Fingerprint
 		|| !Hosted::Digest::Is_Canonical::Fn(Fingerprint)
+
 		|| !Hosted::Digest::Is_Canonical::Fn(&Marker.Manifest)
+
 		|| Marker.Files.is_empty()
+
 	{
 		return false;
 	}
@@ -86,8 +93,11 @@ fn Valid(Marker:&Marker, Fingerprint:&str) -> bool {
 
 	for Each in &Marker.Files {
 		if !Valid_Path(&Each.Path)
+
 			|| !Hosted::Digest::Is_Canonical::Fn(&Each.Digest)
+
 			|| !Seen.insert(Each.Path.as_str())
+
 		{
 			return false;
 		}
@@ -98,6 +108,7 @@ fn Valid(Marker:&Marker, Fingerprint:&str) -> bool {
 
 /// The manager key for one input fingerprint.
 pub(crate) fn Key_Of(Fingerprint:&str) -> Option<Hosted::Cache::Key::Key> {
+
 	Hosted::Cache::Key::Key::Of(NAMESPACE, Fingerprint, FORMAT, Fingerprint)
 		.ok()
 }
@@ -110,6 +121,7 @@ pub(crate) fn Manager_Of(
 
 	Max_Records:usize,
 ) -> Hosted::Cache::Manager::Manager {
+
 	let Limits = Hosted::Cache::Limits {
 		Temp_Grace:Grace,
 
@@ -124,6 +136,7 @@ pub(crate) fn Manager_Of(
 
 	Hosted::Cache::Manager::Manager::New(
 		Dir,
+
 		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(Limits),
 	)
 }
@@ -131,6 +144,7 @@ pub(crate) fn Manager_Of(
 /// Read the record for `Fingerprint`; missing, stale, malformed or mismatched
 /// is `None`.
 pub(crate) fn Read(Dir:&std::path::Path, Fingerprint:&str) -> Option<Marker> {
+
 	let Key = Key_Of(Fingerprint)?;
 
 	let Manager = Manager_Of(Dir, std::time::Duration::from_secs(300), 0);
@@ -165,6 +179,7 @@ pub(crate) fn Write(
 
 	Grace:std::time::Duration,
 ) -> (bool, u64) {
+
 	let Some(Key) = Key_Of(&Marker.Fingerprint) else {
 		return (false, 0);
 	};
@@ -175,10 +190,12 @@ pub(crate) fn Write(
 
 	(
 		Recorded,
+
 		Manager.Collect_Keeping(&Key).Temps_Removed
 			+ Hosted::Cache::Object::Sweep_Temps(Dir, Grace)
 			+ Hosted::Cache::Object::Sweep_Temps(
 				&Dir.join(Hosted::Cache::Object::Directory),
+
 				Grace,
 			),
 	)
@@ -195,6 +212,7 @@ pub(crate) fn Lease(
 
 	Max_Records:usize,
 ) -> Option<Hosted::Cache::Lease::Guard> {
+
 	let Key = Key_Of(Fingerprint)?;
 
 	Manager_Of(Dir, Grace, Max_Records).Lease(&Key)
@@ -212,6 +230,7 @@ pub(crate) fn Collect(
 
 	Grace:std::time::Duration,
 ) -> u64 {
+
 	let Manager = Manager_Of(Dir, Grace, Max_Records);
 
 	let Content = |Entries:&[Hosted::Cache::Entry::Entry]| {
@@ -223,6 +242,7 @@ pub(crate) fn Collect(
 			}
 
 			let Ok(Parsed) = serde_json::from_value::<Marker>(Entry.Payload.clone())
+
 			else {
 				continue;
 			};

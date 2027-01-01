@@ -4,6 +4,7 @@
 /// the fixture bundle when the artefact cannot be verified, naming the setting.
 #[test]
 fn Package_Verifies_Configured_Distribution_Settings() {
+
 	let Empty = || {
 		::ConfigurationCore::Binary::ConfigurationCoreBinary {
 			IdentifierTemplate:None,

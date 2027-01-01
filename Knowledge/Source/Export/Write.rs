@@ -19,6 +19,7 @@ pub(in crate::Export) fn Fn(
 
 	MetadataBytes:&[u8],
 ) -> ErrorResultType<()> {
+
 	match Export.parent() {
 		Some(Directory) => {
 			std::fs::create_dir_all(Directory).map_err(RuntimeErrorEnum::IO)?;
@@ -30,9 +31,12 @@ pub(in crate::Export) fn Fn(
 	Database::KnowledgeDatabase::Fn(Export)?.Publish(&[
 		(
 			Table::Foundation::Identity::Metadata::Const,
+
 			Table::Foundation::Identity::MetadataKey::Const,
+
 			MetadataBytes,
 		),
+
 		(Table::Structure::Record::Receipt::Const, Key, Bytes),
 	])?;
 
@@ -42,6 +46,7 @@ pub(in crate::Export) fn Fn(
 use std::path::Path;
 
 use Tabular::Storage::Table;
+
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::Database;

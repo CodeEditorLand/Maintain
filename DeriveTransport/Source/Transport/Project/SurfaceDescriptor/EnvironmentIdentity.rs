@@ -27,21 +27,29 @@
 
 /// Derive ProductIdentity and build-only EnvironmentInput descriptor rows.
 pub fn Rows(Provenance:&str) -> Vec<Common::Surface::Descriptor::Struct> {
+
 	let mut Rows:Vec<Common::Surface::Descriptor::Struct> = Vec::new();
 
 	for Field in Common::Generated::ProductIdentity::Identity_Fields {
 		let mut Out = Base(
 			Kind::Enum::State,
+
 			Pattern::Enum::StateSnapshot,
+
 			"ProductIdentity",
+
 			Field.Key,
+
 			"Maintain.Codegen.Identity@ProductIdentity",
 		);
 
 		Out.TypeSignature = format!(
 			"ProductIdentity<{};override={};value={}>",
+
 			Field.Key,
+
 			Field.Override,
+
 			Field.Value.unwrap_or("None")
 		);
 
@@ -87,14 +95,19 @@ pub fn Rows(Provenance:&str) -> Vec<Common::Surface::Descriptor::Struct> {
 
 		let mut Out = Base(
 			Kind::Enum::BuildDerivation,
+
 			Pattern::Enum::Derivation,
+
 			"EnvironmentInput",
+
 			Input.Name,
+
 			Provenance,
 		);
 
 		Out.TypeSignature = format!(
 			"EnvironmentInput<{};default={}>",
+
 			Input.Name, Input.Default
 		);
 

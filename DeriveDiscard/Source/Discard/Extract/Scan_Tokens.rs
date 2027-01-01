@@ -17,6 +17,7 @@ pub fn Fn(
 
 	Found:&mut Vec<crate::Discard::Project::Record::ProjectRecordRow>,
 ) {
+
 	let List:Vec<proc_macro2::TokenTree> = Tokens.clone().into_iter().collect();
 
 	let mut Index = 0;
@@ -24,6 +25,7 @@ pub fn Fn(
 	while Index < List.len() {
 		match &List[Index] {
 			proc_macro2::TokenTree::Ident(Value)
+
 				if Value.to_string() == "Ack" =>
 			{
 				let mut Cursor = Index + 1;
@@ -31,12 +33,14 @@ pub fn Fn(
 				while Cursor < List.len() {
 					match &List[Cursor] {
 						proc_macro2::TokenTree::Punct(Value)
+
 							if Value.as_char() == ':' =>
 						{
 							Cursor += 1;
 						},
 
 						proc_macro2::TokenTree::Ident(Value)
+
 							if Value.to_string() == "Fn" =>
 						{
 							Cursor += 1;

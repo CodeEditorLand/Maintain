@@ -41,6 +41,7 @@ pub(crate) fn Fn(
 
 	Release:bool,
 ) -> ErrorResultType<()> {
+
 	let WindDirectory = Root.join("Element/Wind");
 
 	// Same child `PATH` rule as Cocoon: host separator and the resolved shell
@@ -90,6 +91,7 @@ pub(crate) fn Fn(
 	if !Outcome.Success {
 		return Err(RuntimeErrorEnum::Refused(format!(
 			"wind prepublishOnly failed: exit code {:?}",
+
 			Outcome.ExitCode
 		)));
 	}
@@ -103,6 +105,7 @@ pub const Generator:&str = "Maintain.Wind.Compile@1";
 /// Semantic content fingerprint of Wind's compiled outputs.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Fingerprint {
+
 	/// `Hosted::Digest::Tree::Directory` digest of `Element/Wind/Configuration`.
 	pub(crate) Configuration:String,
 
@@ -117,6 +120,7 @@ pub(crate) struct Fingerprint {
 }
 
 impl Fingerprint {
+
 	/// Stage-cache output rows for the two directory outputs.
 	pub(crate) fn Rows(&self) -> Vec<Hosted::Stage::Cache::Output> {
 		vec![
@@ -147,17 +151,21 @@ pub(crate) fn Identity(
 
 	Rewrite_Digest:&str,
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
+
 	let Stage_Root =
 		std::fs::canonicalize(Root).unwrap_or_else(|_| Root.to_path_buf());
 
 	let Slot = format!(
 		"wind-{}",
+
 		Hosted::Stage::Digest_Text(&Stage_Root.display().to_string())
 	);
 
 	let Input = Hosted::Stage::Digest_Parts(&[
 		"land.wind-compile-input/1",
+
 		Input_Digest,
+
 		Rewrite_Digest,
 	]);
 
@@ -170,20 +178,25 @@ pub(crate) fn Identity(
 	let Configuration =
 		::Generator::Provenance::Digest::Configuration_Digest(&[
 			("stage", "maintain-wind-compile"),
+
 			(
 				"release",
+
 				match Release {
 					true => "release",
 
 					false => "debug",
 				},
 			),
+
 			("environment", Environment_Text.as_str()),
 		]);
 
 	let Identity = Hosted::Stage::Cache::Identity::New(
 		"maintain-wind-compile",
+
 		&Slot,
+
 		Generator,
 	)
 	.With_Input(&Input)
@@ -204,6 +217,7 @@ pub(crate) fn Outputs_Current(
 
 	Capture:&std::cell::RefCell<Option<Fingerprint>>,
 ) -> Hosted::Stage::Cache::Output_State {
+
 	if Outputs.is_empty() {
 		return Hosted::Stage::Cache::Output_State::Missing;
 	}
@@ -219,8 +233,11 @@ pub(crate) fn Outputs_Current(
 	let IPC = Root.join("Element/Wind/Target/IPC");
 
 	if std::fs::symlink_metadata(&Configuration).is_err()
+
 		|| std::fs::symlink_metadata(&Target).is_err()
+
 		|| std::fs::symlink_metadata(&IPC).is_err()
+
 	{
 		return Hosted::Stage::Cache::Output_State::Missing;
 	}
@@ -270,6 +287,7 @@ pub(crate) fn Outputs_Current(
 
 /// Digest of Wind's compile inputs without running Rest Compile or tsc.
 pub(crate) fn Input_Digest(Root:&std::path::Path) -> Result<String, String> {
+
 	let Source = Root.join("Element/Wind/Source");
 
 	let mut Paths:Vec<std::path::PathBuf> = Vec::new();
@@ -282,7 +300,9 @@ pub(crate) fn Input_Digest(Root:&std::path::Path) -> Result<String, String> {
 		if !Path.is_file() {
 			return Err(format!(
 				"wind input {} is missing: {}",
+
 				Name,
+
 				Path.display()
 			));
 		}
@@ -324,6 +344,7 @@ pub(crate) fn Input_Digest(Root:&std::path::Path) -> Result<String, String> {
 /// Digest of Wind's compiled outputs: `Configuration/`, `Target/` and the
 /// recursive `Target/IPC` tables; refuses missing or unreadable outputs.
 pub(crate) fn Output_Digest(Root:&std::path::Path) -> Result<String, String> {
+
 	Fingerprint_Of(Root).map(|Each| Each.Combined)
 }
 
@@ -331,6 +352,7 @@ pub(crate) fn Output_Digest(Root:&std::path::Path) -> Result<String, String> {
 pub(crate) fn Fingerprint_Of(
 	Root:&std::path::Path,
 ) -> Result<Fingerprint, String> {
+
 	let Configuration = Root.join("Element/Wind/Configuration");
 
 	let Target = Root.join("Element/Wind/Target");
@@ -339,6 +361,7 @@ pub(crate) fn Fingerprint_Of(
 		Hosted::Digest::Tree::Directory(&Configuration).map_err(|Why| {
 			format!(
 				"wind configuration output {}: {Why}",
+
 				Configuration.display()
 			)
 		})?;
@@ -370,10 +393,12 @@ pub(crate) fn Fingerprint_Of(
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Generator::Runtime::Error::{
 	RuntimeErrorEnum,
 	Result::ErrorResultType,
 };
+
 use ::Runtime::Command::Stream;
 
 use crate::{
@@ -391,4 +416,5 @@ use crate::{
 	},
 	Configuration,
 };
+
 use self::Fn as Compile_Wind;

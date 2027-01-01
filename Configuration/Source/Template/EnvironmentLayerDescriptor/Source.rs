@@ -26,9 +26,11 @@
 
 /// Every layered `.env.Land*` file in projection order.
 pub fn Layers() -> &'static [Layer] {
+
 	static ROWS:&[Layer] = &[
 		Layer {
 			File:r#".env.Land"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# ===========================================================================
 # Land tier-gating flags. Read by:
@@ -49,15 +51,25 @@ pub fn Layers() -> &'static [Layer] {
 
 # Product identity + version (Atom I5, single source of truth) --------------"#),
 				Chunk::Entry { Key:r#"ProductVersion"#, Value:r#""1.118.0""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductCommit"#, Value:r#""dev""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductQuality"#, Value:r#""development""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductNameShort"#, Value:r#""FIDDEE""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductNameLong"#, Value:r#""FIDDEE""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductApplicationName"#, Value:r#""fiddee""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductDataFolderName"#, Value:r#"".fiddee""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductURLProtocol"#, Value:r#""fiddee""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductServerApplicationName"#, Value:r#""fiddee-server""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductEmbedderIdentifier"#, Value:r#""fiddee-desktop""#, Active:true },
+
 				Chunk::Text(r#"# ProductFlavor - 10-char build flavor code (≤10 chars after fiddee-).
 # Encodes routing decisions as 5 two-char groups.
 #   Group 1: IPC mode + WebSocket (IM=IPC Mtn, ID=IPC Node, WD=WS Disabled)
@@ -67,26 +79,37 @@ pub fn Layers() -> &'static [Layer] {
 #   Group 5: Storage + Model + TreeView + NativeHost + Encryption (MM=all Mtn)
 # Set ProductFlavorLong=true to use human-readable names (F8, FR, FN, FC)."#),
 				Chunk::Entry { Key:r#"ProductFlavor"#, Value:r#""IWTNMMMMMM""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductFlavorLong"#, Value:r#"false"#, Active:false },
+
 				Chunk::Text(r#"
 # Network ports (override for parallel sessions) ----------------------------"#),
 				Chunk::Entry { Key:r#"NetworkMountainPort"#, Value:r#"50051"#, Active:true },
+
 				Chunk::Entry { Key:r#"NetworkCocoonPort"#, Value:r#"50052"#, Active:true },
+
 				Chunk::Text(r#"
 # Transport + communication -------------------------------------------------"#),
 				Chunk::Entry { Key:r#"TierRemoteProcedureCall"#, Value:r#"gRPC"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierHTTPProxy"#, Value:r#"HandRolled"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierLogger"#, Value:r#"Standard"#, Active:true },
+
 				Chunk::Text(r#"# IPC routing strategy for Wind/Output TauriMainProcessService:
 #   Mountain     (default) - all calls route to Mountain/Tauri IPC
 #   NodeDeferred - Mountain first; miss falls through to Cocoon Node.js runtime
 #   Node         - all calls bypass Mountain, go directly to Cocoon via gRPC"#),
 				Chunk::Entry { Key:r#"TierIPC"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Text(r#"
 # File system + search ------------------------------------------------------"#),
 				Chunk::Entry { Key:r#"TierFileSystem"#, Value:r#"Layer2"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierFindFiles"#, Value:r#"Layer3"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierGlob"#, Value:r#"JavaScript"#, Active:true },
+
 				Chunk::Text(r#"# Layer4 forwards `createFileSystemWatcher` to Mountain's native `notify`-crate
 # backend in Environment/FileWatcherProvider.rs (FSEvents / inotify /
 # ReadDirectoryChangesW, per-handle debounce, glob-to-regex filter). `Stub`
@@ -94,24 +117,35 @@ pub fn Layers() -> &'static [Layer] {
 # (and every other LSP-driven) extension to disk mutations. Keep Layer4 as
 # the default; flip to Stub only for isolation debugging."#),
 				Chunk::Entry { Key:r#"TierFileWatcher"#, Value:r#"Layer4"#, Active:true },
+
 				Chunk::Text(r#"# Embedded   → assets baked into binary (self-contained, slower builds)
 # FileSystem  → assets served from disk (faster builds, dev-friendly)"#),
 				Chunk::Entry { Key:r#"TierSchemeAssets"#, Value:r#"FileSystem"#, Active:true },
+
 				Chunk::Text(r#"
 # VS Code API surface -------------------------------------------------------"#),
 				Chunk::Entry { Key:r#"TierConfiguration"#, Value:r#"Cache"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierDiagnostics"#, Value:r#"Full"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierClipboard"#, Value:r#"Layer3"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierOpenExternal"#, Value:r#"Layer3"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierDocumentMirror"#, Value:r#"Full"#, Active:true },
+
 				Chunk::Text(r#"
 # Lifecycle + concurrency ---------------------------------------------------"#),
 				Chunk::Entry { Key:r#"TierExtensionActivation"#, Value:r#"Parallel8"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierExtensionScan"#, Value:r#"Sequential"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierModuleCache"#, Value:r#"Simple"#, Active:true },
+
 				Chunk::Text(r#"
 # Telemetry -----------------------------------------------------------------"#),
 				Chunk::Entry { Key:r#"TierTelemetry"#, Value:r#"Synchronous"#, Active:true },
+
 				Chunk::Text(r#"
 # ===========================================================================
 # Per-subsystem routing tiers (compile-time baked, runtime overridable).
@@ -131,41 +165,61 @@ pub fn Layers() -> &'static [Layer] {
 # `set -a; . .env.Land.RustOnly; set +a` before invoking the build.
 # ==========================================================================="#),
 				Chunk::Entry { Key:r#"TierTerminal"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierSCM"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierDebug"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierLanguageFeatures"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierSearch"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierOutputChannel"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierNativeHost"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTreeView"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierStorage"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierModel"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTasks"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Text(r#"# Auth is served natively by Mountain (Authentication::ContractAuthentication); Cocoon has no auth route."#),
+
 				Chunk::Entry { Key:r#"TierAuth"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierEncryption"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierExtensionHost"#, Value:r#"Process"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierWebSocket"#, Value:r#"Disabled"#, Active:true },
+
 				Chunk::Text(r#"# Mist DNS server switch (opt-in; test/dev only).
 #   Disabled - DNS server never starts (default; also compiled out unless the
 #              `MistDNS`/`DNS` feature is enabled)
 #   Enabled  - start the local `editor.land` authoritative server when the
 #              feature is compiled in"#),
 				Chunk::Entry { Key:r#"MistDNS"#, Value:r#"Disabled"#, Active:true },
+
 				Chunk::Text(r#"# TierCommandEventBroadcast - opt-in dual-emit on the gRPC `Command.Execute`
 # arm so `vscode.commands.onDidExecuteCommand` subscribers see commands
 # invoked from extension hosts (not just from the workbench)."#),
 				Chunk::Entry { Key:r#"TierCommandEventBroadcast"#, Value:r#"Off"#, Active:true },
+
 				Chunk::Text(r#"
 # Build/debug switches -------------------------------------------------------
 # Disable=true  => skip ALL Output transforms (vanilla VS Code on Tauri)
 # DisableUIFixes=true => skip only UI/rendering/CSS/animation transforms;
 #   all wire patches, IPC, extensions, rewrites, and overlays remain active."#),
 				Chunk::Entry { Key:r#"Disable"#, Value:r#"false"#, Active:true },
+
 				Chunk::Text(r#"# DisableUIFixes controls CSS/rendering transforms at both Output and Sky
 # build time. Uncomment to pin a value; otherwise the user's shell export
 # or the default (false = apply all transforms) is used."#),
 				Chunk::Entry { Key:r#"DisableUIFixes"#, Value:r#"false"#, Active:false },
+
 				Chunk::Text(r#"# Agent/prompt directory switches (Common::Agent::Directory) ---------------
 # Mountain ensures the VS Code agent directories exist at startup. Each row
 # is switched off by setting its env var to 0/false/off/no; absent = on.
@@ -175,15 +229,21 @@ pub fn Layers() -> &'static [Layer] {
 # The benign-ENOENT classifier keeps every row's substring regardless of the
 # switch, so disabling creation never turns quiet ENOENT probes into noise."#),
 				Chunk::Entry { Key:r#"AgentClaude"#, Value:r#"1"#, Active:false },
+
 				Chunk::Entry { Key:r#"AgentCopilot"#, Value:r#"1"#, Active:false },
+
 				Chunk::Entry { Key:r#"AgentMCP"#, Value:r#"1"#, Active:false },
+
 				Chunk::Text(r#"# Diagnostic/debug vars (Inspect, Trace, Record, Smoke, DebugServer) live
 # in .env.Land.Diagnostics - source that overlay to activate them."#),
 			],
+
 			Sample:Sample::Same,
 		},
+
 		Layer {
 			File:r#".env.Land.Bundled"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# ===========================================================================
 # Land bundled-workbench env knobs. Read by:
@@ -203,16 +263,20 @@ pub fn Layers() -> &'static [Layer] {
 # Vite/Astro-bundled tree. Valid values: electron browser sessions
 # workbench. Empty (default) emits no bundled tree."#),
 				Chunk::Entry { Key:r#"Pack"#, Value:r#""#, Active:true },
+
 				Chunk::Text(r#"
 # When true, index.astro renders the bundled Layout for the active
 # workbench (when its variant is in `Pack`). When false, the existing
 # dynamic-import path is used."#),
 				Chunk::Entry { Key:r#"Boot"#, Value:r#"false"#, Active:true },
 			],
+
 			Sample:Sample::Same,
 		},
+
 		Layer {
 			File:r#".env.Land.Extensions"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# ===========================================================================
 # Land extension directory configuration. Read by:
@@ -229,40 +293,50 @@ pub fn Layers() -> &'static [Layer] {
 # Relative to the Tauri bundle's Resources directory in production, or
 # Element/Sky/Target/Static/Application/extensions in development."#),
 				Chunk::Entry { Key:r#"Ship"#, Value:r#""#, Active:false },
+
 				Chunk::Text(r#"
 # User extension install root ----------------------------------------------
 # Where `InstallVsix` writes and where scanner enumerates user extensions.
 # Default: $HOME/.land/extensions (or %APPDATA%\Land\extensions on Windows).
 # VS Code equivalent: ~/.vscode/extensions."#),
 				Chunk::Entry { Key:r#"Lodge"#, Value:r#""#, Active:false },
+
 				Chunk::Text(r#"
 # Additional extension paths (colon-separated, macOS/Linux; semicolon
 # on Windows). Scanned in order; duplicates by publisher.name are
 # ignored. Matches VS Code's `--extensions-dir=<dir1>:<dir2>` CLI flag."#),
 				Chunk::Entry { Key:r#"Extend"#, Value:r#""#, Active:false },
+
 				Chunk::Text(r#"
 # Development extensions root. Repo-local extensions under active
 # development. Matches VS Code's `--extensionDevelopmentPath=<dir>`.
 # Extensions here always load regardless of enablement state."#),
 				Chunk::Entry { Key:r#"Probe"#, Value:r#""#, Active:false },
+
 				Chunk::Text(r#"
 # Skip built-in extensions (`--disable-extensions` + built-in exclusion).
 # When true, only user + dev extensions load."#),
 				Chunk::Entry { Key:r#"Skip"#, Value:r#"false"#, Active:false },
+
 				Chunk::Text(r#"
 # Mute all extensions (built-in, user, and dev)."#),
 				Chunk::Entry { Key:r#"Mute"#, Value:r#"false"#, Active:false },
+
 				Chunk::Text(r#"
 # Auto-install built-in extensions (run `npm install --production` in each)."#),
 				Chunk::Entry { Key:r#"Wire"#, Value:r#"true"#, Active:false },
+
 				Chunk::Text(r#"
 # Auto-install runtime dependencies for user-installed extensions."#),
 				Chunk::Entry { Key:r#"Install"#, Value:r#"true"#, Active:true },
 			],
+
 			Sample:Sample::Same,
 		},
+
 		Layer {
 			File:r#".env.Land.Node"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# ===========================================================================
 # Land Node.js runtime configuration. Read by:
@@ -283,6 +357,7 @@ pub fn Layers() -> &'static [Layer] {
 #   Pick=/opt/homebrew/opt/node@24/bin/node
 #   Pick=~/.nvm/versions/node/v24.15.0/bin/node"#),
 				Chunk::Entry { Key:r#"Pick"#, Value:r#""#, Active:false },
+
 				Chunk::Text(r#"
 # Minimum Node major version required by Cocoon -----------------------------
 # Cocoon's bundled extension host needs Node >= 20 for the stable
@@ -291,10 +366,13 @@ pub fn Layers() -> &'static [Layer] {
 # mostly still work)."#),
 				Chunk::Entry { Key:r#"Require"#, Value:r#"20"#, Active:true },
 			],
+
 			Sample:Sample::Same,
 		},
+
 		Layer {
 			File:r#".env.Land.Production"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# Sample: copy to `.env.Land.Production` (gitignored) to override locally.
 # ===========================================================================
@@ -319,54 +397,84 @@ pub fn Layers() -> &'static [Layer] {
 # and gates the inline NLS source-map probe. `Commit` should be set by
 # the release pipeline to the actual git SHA at tag time."#),
 				Chunk::Entry { Key:r#"ProductVersion"#, Value:r#""1.118.0""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductCommit"#, Value:r#""release""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductQuality"#, Value:r#""stable""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductNameShort"#, Value:r#""FIDDEE""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductNameLong"#, Value:r#""FIDDEE""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductApplicationName"#, Value:r#""fiddee""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductDataFolderName"#, Value:r#"".fiddee""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductURLProtocol"#, Value:r#""fiddee""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductServerApplicationName"#, Value:r#""fiddee-server""#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductEmbedderIdentifier"#, Value:r#""fiddee-desktop""#, Active:true },
+
 				Chunk::Text(r#"
 # Network ports -------------------------------------------------------------
 # Same defaults as dev; release builds inherit the user's machine. Override
 # in `.env.Land.Local` for parallel installs."#),
 				Chunk::Entry { Key:r#"NetworkMountainPort"#, Value:r#"50051"#, Active:true },
+
 				Chunk::Entry { Key:r#"NetworkCocoonPort"#, Value:r#"50052"#, Active:true },
+
 				Chunk::Text(r#"
 # Transport + communication -------------------------------------------------"#),
 				Chunk::Entry { Key:r#"TierRemoteProcedureCall"#, Value:r#"gRPC"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierHTTPProxy"#, Value:r#"HandRolled"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierLogger"#, Value:r#"Standard"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierIPC"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Text(r#"
 # File system + search ------------------------------------------------------"#),
 				Chunk::Entry { Key:r#"TierFileSystem"#, Value:r#"Layer2"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierFindFiles"#, Value:r#"Layer3"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierGlob"#, Value:r#"JavaScript"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierFileWatcher"#, Value:r#"Layer4"#, Active:true },
+
 				Chunk::Text(r#"# Production ships assets Brotli-baked into the binary (smaller total on
 # distribution; the extra build time is acceptable for a release build).
 # Set to FileSystem to produce a disk-based production build instead."#),
 				Chunk::Entry { Key:r#"TierSchemeAssets"#, Value:r#"Embedded"#, Active:true },
+
 				Chunk::Text(r#"
 # VS Code API surface -------------------------------------------------------"#),
 				Chunk::Entry { Key:r#"TierConfiguration"#, Value:r#"Cache"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierDiagnostics"#, Value:r#"Full"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierClipboard"#, Value:r#"Layer3"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierOpenExternal"#, Value:r#"Layer3"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierDocumentMirror"#, Value:r#"Full"#, Active:true },
+
 				Chunk::Text(r#"
 # Lifecycle + concurrency ---------------------------------------------------"#),
 				Chunk::Entry { Key:r#"TierExtensionActivation"#, Value:r#"Parallel8"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierExtensionScan"#, Value:r#"Sequential"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierModuleCache"#, Value:r#"Simple"#, Active:true },
+
 				Chunk::Text(r#"
 # Telemetry -----------------------------------------------------------------
 # Tier surface only - the actual on/off switch lives in
 # `.env.Land.Production.Telemetry` (`Capture=false`)."#),
 				Chunk::Entry { Key:r#"TierTelemetry"#, Value:r#"Synchronous"#, Active:true },
+
 				Chunk::Text(r#"
 # VS Code surface tiers -----------------------------------------------------
 # Mirror of the `.env.Land` "VS Code surface" block. Production keeps the
@@ -377,20 +485,35 @@ pub fn Layers() -> &'static [Layer] {
 # discoverable from the env-file surface (a fall-through to the build.rs
 # default works but leaves the override invisible to operators)."#),
 				Chunk::Entry { Key:r#"TierTerminal"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierSCM"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierDebug"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierLanguageFeatures"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierSearch"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierOutputChannel"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierNativeHost"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTreeView"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierStorage"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierModel"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTasks"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierAuth"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierEncryption"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierExtensionHost"#, Value:r#"Process"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierWebSocket"#, Value:r#"Disabled"#, Active:true },
+
 				Chunk::Text(r#"
 # Command-event broadcast tier ----------------------------------------------
 # `On` would dual-emit `$acceptCommandExecuted` to Cocoon for every
@@ -400,13 +523,18 @@ pub fn Layers() -> &'static [Layer] {
 # cost; flip to `On` only when an installed peer extension needs the
 # event."#),
 				Chunk::Entry { Key:r#"TierCommandEventBroadcast"#, Value:r#"Off"#, Active:true },
+
 				Chunk::Text(r#""#),
+
 				Chunk::Entry { Key:r#"Disable"#, Value:r#"false"#, Active:true },
 			],
+
 			Sample:Sample::Same,
 		},
+
 		Layer {
 			File:r#".env.Land.Production.Bundled"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# Sample: copy to `.env.Land.Production.Bundled` (gitignored) to override locally.
 # ===========================================================================
@@ -430,15 +558,19 @@ pub fn Layers() -> &'static [Layer] {
 # in `.env.Land.Bundled.Sample` so a release build always has every
 # layout available."#),
 				Chunk::Entry { Key:r#"Pack"#, Value:r#""electron browser sessions workbench""#, Active:true },
+
 				Chunk::Text(r#"
 # Render the bundled Layout for the active workbench at startup.
 # Production overrides the dev default `Boot=false`."#),
 				Chunk::Entry { Key:r#"Boot"#, Value:r#"true"#, Active:true },
 			],
+
 			Sample:Sample::Same,
 		},
+
 		Layer {
 			File:r#".env.Land.Production.Extensions"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# Sample: copy to `.env.Land.Production.Extensions` (gitignored) to override locally.
 # ===========================================================================
@@ -461,27 +593,33 @@ pub fn Layers() -> &'static [Layer] {
 # correct path differs between `.app`, `.dmg`, `.deb`, `.rpm`, `.msi`
 # layouts so a hard-coded value here would break one of them."#),
 				Chunk::Entry { Key:r#"Ship"#, Value:r#""#, Active:false },
+
 				Chunk::Text(r#"
 # User extension install root. Empty = OS default
 # (`$HOME/.fiddee/extensions` on Unix, `%APPDATA%\.fiddee\extensions` on
 # Windows). Override only when shipping a portable layout."#),
 				Chunk::Entry { Key:r#"Lodge"#, Value:r#""#, Active:false },
+
 				Chunk::Text(r#"
 # Additional extension paths - empty in production. Power users set
 # this via the `--extensions-dir=<dir1>:<dir2>` CLI flag at launch."#),
 				Chunk::Entry { Key:r#"Extend"#, Value:r#""#, Active:false },
+
 				Chunk::Text(r#"
 # Development extensions root - never set in production releases."#),
 				Chunk::Entry { Key:r#"Probe"#, Value:r#""#, Active:false },
+
 				Chunk::Text(r#"
 # Skip built-in extensions - OFF in production. The bundled built-ins
 # are the curated set we ship; disabling them produces a near-empty
 # editor."#),
 				Chunk::Entry { Key:r#"Skip"#, Value:r#"false"#, Active:true },
+
 				Chunk::Text(r#"
 # Mute every extension - OFF in production. Used only for the dev-mode
 # kernel-debugging build."#),
 				Chunk::Entry { Key:r#"Mute"#, Value:r#"false"#, Active:true },
+
 				Chunk::Text(r#"
 # Auto-install built-in extensions' runtime dependencies. OFF in
 # production - built-ins are pre-bundled with their `node_modules` at
@@ -489,16 +627,20 @@ pub fn Layers() -> &'static [Layer] {
 # during `astro build` and freezes the result into the resource tree).
 # Re-running the install at boot would just be wasted I/O."#),
 				Chunk::Entry { Key:r#"Wire"#, Value:r#"false"#, Active:true },
+
 				Chunk::Text(r#"
 # Auto-install user-extension runtime dependencies. ON in production -
 # user extensions arrive via `.vsix` / direct copy and may not have
 # their `node_modules` populated yet."#),
 				Chunk::Entry { Key:r#"Install"#, Value:r#"true"#, Active:true },
 			],
+
 			Sample:Sample::Same,
 		},
+
 		Layer {
 			File:r#".env.Land.Production.Node"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# Sample: copy to `.env.Land.Production.Node` (gitignored) to override locally.
 # ===========================================================================
@@ -523,6 +665,7 @@ pub fn Layers() -> &'static [Layer] {
 # a $PATH entry. Setting `Pick=` would force the resolver into PATH
 # fallback even when the bundle is intact."#),
 				Chunk::Entry { Key:r#"Pick"#, Value:r#""#, Active:false },
+
 				Chunk::Text(r#"
 # Minimum Node major version required by Cocoon. Same as dev - Cocoon's
 # bundled extension host needs Node >= 20 for stable AbortSignal and
@@ -530,10 +673,13 @@ pub fn Layers() -> &'static [Layer] {
 # satisfied."#),
 				Chunk::Entry { Key:r#"Require"#, Value:r#"20"#, Active:true },
 			],
+
 			Sample:Sample::Same,
 		},
+
 		Layer {
 			File:r#".env.Land.Production.Telemetry"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# Sample: copy to `.env.Land.Production.Telemetry` (gitignored) to override locally.
 # ===========================================================================
@@ -551,23 +697,30 @@ pub fn Layers() -> &'static [Layer] {
 
 # OTLP collector endpoint. Defaulted to localhost for local diagnosis."#),
 				Chunk::Entry { Key:r#"Pipe"#, Value:r#"http://127.0.0.1:4318"#, Active:true },
+
 				Chunk::Text(r#"
 # OTLP exporter. OFF in production."#),
 				Chunk::Entry { Key:r#"Emit"#, Value:r#"false"#, Active:true },
+
 				Chunk::Text(r#"
 # Master telemetry kill switch - the most important line in this file."#),
 				Chunk::Entry { Key:r#"Capture"#, Value:r#"false"#, Active:true },
+
 				Chunk::Text(r#"
 # Span filter. Empty / unset disables every span emit."#),
 				Chunk::Entry { Key:r#"Trace"#, Value:r#""#, Active:true },
+
 				Chunk::Text(r#"
 # Persist outgoing payloads to per-session NDJSON - OFF in production."#),
 				Chunk::Entry { Key:r#"Record"#, Value:r#"0"#, Active:true },
 			],
+
 			Sample:Sample::Same,
 		},
+
 		Layer {
 			File:r#".env.Land.Production.Diagnostics"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# Sample: copy to `.env.Land.Production.Diagnostics` (gitignored) to override locally.
 # ===========================================================================
@@ -589,16 +742,21 @@ pub fn Layers() -> &'static [Layer] {
 # leak does not survive into the release binary.
 # (dev: `#Inspect=1`)"#),
 				Chunk::Entry { Key:r#"Inspect"#, Value:r#""#, Active:true },
+
 				Chunk::Text(r#"
 # Watch / hot-reload are development-only and stay off in production."#),
 				Chunk::Entry { Key:r#"Watch"#, Value:r#"false"#, Active:true },
+
 				Chunk::Entry { Key:r#"HotReload"#, Value:r#"false"#, Active:true },
+
 				Chunk::Entry { Key:r#"LiveReloadPort"#, Value:r#"8129"#, Active:true },
+
 				Chunk::Text(r#"
 # CommandCatalog smoke harness - OFF in production. Same explicit-empty
 # pattern as `Inspect` for the same reason.
 # (dev: `#Smoke=1`)"#),
 				Chunk::Entry { Key:r#"Smoke"#, Value:r#""#, Active:true },
+
 				Chunk::Text(r#"
 # Debug HTTP servers (Mountain :9933, Cocoon :9934) - OFF in production.
 # `DebugServer=none` is parsed by `WebkitServer.rs::parse_mode()` as
@@ -606,6 +764,7 @@ pub fn Layers() -> &'static [Layer] {
 # default cannot leak via shell environment.
 # (dev: `#DebugServer=both`)"#),
 				Chunk::Entry { Key:r#"DebugServer"#, Value:r#"none"#, Active:true },
+
 				Chunk::Text(r#"
 # Dev-log tag selection - empty string disables all dev-log emit.
 # Mountain's IPC/DevLog reads `Trace`; absent / empty value silences
@@ -613,11 +772,13 @@ pub fn Layers() -> &'static [Layer] {
 # gated so release builds drop it entirely; this is belt-and-braces).
 # (dev: `#Trace=all`)"#),
 				Chunk::Entry { Key:r#"Trace"#, Value:r#""#, Active:true },
+
 				Chunk::Text(r#"
 # Persist Mountain dev-log to disk - OFF in production. The release
 # binary should not write into `<app-data>/logs/<timestamp>/Mountain.dev.log`.
 # (dev: `#Record=1`)"#),
 				Chunk::Entry { Key:r#"Record"#, Value:r#"0"#, Active:true },
+
 				Chunk::Text(r#"
 # Polyfill kill switch. Production keeps polyfills ON - the workbench
 # needs every Land transform (Output rewrites, SkyBridge listeners,
@@ -626,10 +787,13 @@ pub fn Layers() -> &'static [Layer] {
 # (dev: `#Disable=true`)"#),
 				Chunk::Entry { Key:r#"Disable"#, Value:r#"false"#, Active:true },
 			],
+
 			Sample:Sample::Same,
 		},
+
 		Layer {
 			File:r#".env.Land.Production.Shim"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# ===========================================================================
 # Land Shim configuration - PRODUCTION OVERLAY.
@@ -639,8 +803,10 @@ pub fn Layers() -> &'static [Layer] {
 # ===========================================================================
 "#),
 				Chunk::Entry { Key:r#"TierShim"#, Value:r#"None"#, Active:true },
+
 				Chunk::Entry { Key:r#"ProductFlavor"#, Value:r#""IWTNMMMMMM""#, Active:true },
 			],
+
 			Sample:Sample::Own(&[
 				Chunk::Text(r#"# ===========================================================================
 # Land Shim configuration - PRODUCTION OVERLAY SAMPLE.
@@ -652,13 +818,16 @@ pub fn Layers() -> &'static [Layer] {
 
 # Shim activation level. Production must not include the experimental shim."#),
 				Chunk::Entry { Key:r#"TierShim"#, Value:r#"None"#, Active:true },
+
 				Chunk::Text(r#"
 # Keep the production flavor marker free of the experimental Shim suffix."#),
 				Chunk::Entry { Key:r#"ProductFlavor"#, Value:r#""IWTNMMMMMM""#, Active:true },
 			]),
 		},
+
 		Layer {
 			File:r#".env.Land.Telemetry"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# ===========================================================================
 # Land OTLP telemetry configuration - sample overlay.
@@ -673,19 +842,24 @@ pub fn Layers() -> &'static [Layer] {
 
 # OTLP HTTP collector endpoint. Bound to localhost by Compose.yaml."#),
 				Chunk::Entry { Key:r#"Pipe"#, Value:r#"http://127.0.0.1:4318"#, Active:true },
+
 				Chunk::Text(r#"
 # Independent toggle for the OTLP exporter side."#),
 				Chunk::Entry { Key:r#"Emit"#, Value:r#"false"#, Active:true },
+
 				Chunk::Text(r#"
 # Master telemetry kill switch. `Capture=false` stops OTLP everywhere."#),
 				Chunk::Entry { Key:r#"Capture"#, Value:r#"false"#, Active:true },
+
 				Chunk::Text(r#"
 # Span / element filter (RUST_LOG-like). Leave empty to let Diagnostics pick."#),
 				Chunk::Entry { Key:r#"Trace"#, Value:r#""#, Active:true },
+
 				Chunk::Text(r#"
 # Mirror outgoing payloads to a per-session NDJSON log. Enable with `Record=1`."#),
 				Chunk::Entry { Key:r#"Record"#, Value:r#"0"#, Active:true },
 			],
+
 			Sample:Sample::Own(&[
 				Chunk::Text(r#"# ===========================================================================
 # Land OTLP telemetry configuration - sample overlay.
@@ -700,22 +874,28 @@ pub fn Layers() -> &'static [Layer] {
 
 # OTLP HTTP collector endpoint. Bound to localhost by Compose.yaml."#),
 				Chunk::Entry { Key:r#"Pipe"#, Value:r#"http://127.0.0.1:4318"#, Active:true },
+
 				Chunk::Text(r#"
 # Independent toggle for the OTLP exporter side."#),
 				Chunk::Entry { Key:r#"Emit"#, Value:r#"false"#, Active:true },
+
 				Chunk::Text(r#"
 # Master telemetry kill switch. `Capture=false` stops OTLP everywhere."#),
 				Chunk::Entry { Key:r#"Capture"#, Value:r#"false"#, Active:true },
+
 				Chunk::Text(r#"
 # Span / element filter (RUST_LOG-like). Leave empty to let Diagnostics pick."#),
 				Chunk::Entry { Key:r#"Trace"#, Value:r#""#, Active:true },
+
 				Chunk::Text(r#"
 # Mirror outgoing payloads to a per-session NDJSON log. Enable with `Record=1`."#),
 				Chunk::Entry { Key:r#"Record"#, Value:r#"0"#, Active:true },
 			]),
 		},
+
 		Layer {
 			File:r#".env.Land.Diagnostics"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# ===========================================================================
 # Land diagnostic overlay - SAMPLE. Copy to `.env.Land.Diagnostics`
@@ -730,26 +910,35 @@ pub fn Layers() -> &'static [Layer] {
 
 # Auto-open Mountain's WKWebView DevTools at boot. Steals macOS focus."#),
 				Chunk::Entry { Key:r#"Inspect"#, Value:r#"1"#, Active:true },
+
 				Chunk::Text(r#"
 # Watch-mode development: Rest serves the live provider on the Tauri dev URL."#),
 				Chunk::Entry { Key:r#"Watch"#, Value:r#"true"#, Active:true },
+
 				Chunk::Entry { Key:r#"HotReload"#, Value:r#"true"#, Active:true },
+
 				Chunk::Entry { Key:r#"LiveReloadPort"#, Value:r#"8129"#, Active:true },
+
 				Chunk::Text(r#"
 # Expose the Mountain debug server (9933) and Cocoon proxy (9934)."#),
 				Chunk::Entry { Key:r#"DebugServer"#, Value:r#"both"#, Active:true },
+
 				Chunk::Text(r#"
 # Optional explicit override; `build.devUrl` is the normal source."#),
 				Chunk::Entry { Key:r#"LandDevURL"#, Value:r#"https://127.0.0.1:8129"#, Active:false },
+
 				Chunk::Text(r#"
 # Run Wind's CommandCatalog smoke harness against the live workbench."#),
 				Chunk::Entry { Key:r#"Smoke"#, Value:r#"1"#, Active:false },
+
 				Chunk::Text(r#"
 # Dev-log tag selection (comma-list, or `all`)."#),
 				Chunk::Entry { Key:r#"Trace"#, Value:r#"all"#, Active:false },
+
 				Chunk::Text(r#"
 # Persist Mountain dev-log to <app-data>/logs/<timestamp>/Mountain.dev.log."#),
 				Chunk::Entry { Key:r#"Record"#, Value:r#"1"#, Active:false },
+
 				Chunk::Text(r#"
 # Master kill-switch: skip every Land-specific shim, polyfill, and
 # connection attempt (Output transforms, SkyBridge listeners, Cocoon /
@@ -758,18 +947,22 @@ pub fn Layers() -> &'static [Layer] {
 # / Tauri / WKWebView itself. See `.env.Land.Diagnostics` for the full
 # list of read sites."#),
 				Chunk::Entry { Key:r#"Disable"#, Value:r#"true"#, Active:false },
+
 				Chunk::Text(r#"
 # Targeted UI/rendering kill-switch: skips all visual transforms
 # (CSS, rAF, layout hints, compositor hints) while keeping wire
 # patches (IPC, extensions, rewrites, overlays, telemetry) active."#),
 				Chunk::Entry { Key:r#"DisableUIFixes"#, Value:r#"true"#, Active:false },
+
 				Chunk::Text(r#"
 # Activate the debug HTTP server(s). Mountain layer = port 9933,
 # Cocoon layer = port 9934. Values: 1/mountain, cocoon/node, both/all.
 # See `.env.Land.Diagnostics` for the full endpoint reference."#),
 				Chunk::Entry { Key:r#"DebugServer"#, Value:r#"1"#, Active:false },
+
 				Chunk::Entry { Key:r#"DebugServer"#, Value:r#"both"#, Active:false },
 			],
+
 			Sample:Sample::Own(&[
 				Chunk::Text(r#"# ===========================================================================
 # Land diagnostic overlay - SAMPLE. Copy to `.env.Land.Diagnostics`
@@ -784,28 +977,37 @@ pub fn Layers() -> &'static [Layer] {
 
 # Auto-open Mountain's WKWebView DevTools at boot. Steals macOS focus."#),
 				Chunk::Entry { Key:r#"Inspect"#, Value:r#"1"#, Active:false },
+
 				Chunk::Text(r#"
 # WebView2 CDP endpoint for static builds. Debug builds default to 9222 on
 # 127.0.0.1; set a port to override it or 0 to disable it."#),
 				Chunk::Entry { Key:r#"CdpPort"#, Value:r#"9222"#, Active:false },
+
 				Chunk::Text(r#"
 # Live watch defaults used by `pnpm tauri dev` / Rest Watch."#),
 				Chunk::Entry { Key:r#"Watch"#, Value:r#"true"#, Active:true },
+
 				Chunk::Entry { Key:r#"HotReload"#, Value:r#"true"#, Active:true },
+
 				Chunk::Entry { Key:r#"LiveReloadPort"#, Value:r#"8129"#, Active:true },
+
 				Chunk::Text(r#"
 # Explicit override for the live dev server URL. `pnpm tauri dev` also reads
 # `build.devUrl` from `Element/Mountain/tauri.conf.json` when this is unset."#),
 				Chunk::Entry { Key:r#"LandDevURL"#, Value:r#"https://127.0.0.1:8129"#, Active:false },
+
 				Chunk::Text(r#"
 # Run Wind's CommandCatalog smoke harness against the live workbench."#),
 				Chunk::Entry { Key:r#"Smoke"#, Value:r#"1"#, Active:false },
+
 				Chunk::Text(r#"
 # Dev-log tag selection (comma-list, or `all`)."#),
 				Chunk::Entry { Key:r#"Trace"#, Value:r#"all"#, Active:false },
+
 				Chunk::Text(r#"
 # Persist Mountain dev-log to <app-data>/logs/<timestamp>/Mountain.dev.log."#),
 				Chunk::Entry { Key:r#"Record"#, Value:r#"1"#, Active:false },
+
 				Chunk::Text(r#"
 # Master kill-switch: skip every Land-specific shim, polyfill, and
 # connection attempt (Output transforms, SkyBridge listeners, Cocoon /
@@ -814,21 +1016,26 @@ pub fn Layers() -> &'static [Layer] {
 # / Tauri / WKWebView itself. See `.env.Land.Diagnostics` for the full
 # list of read sites."#),
 				Chunk::Entry { Key:r#"Disable"#, Value:r#"true"#, Active:false },
+
 				Chunk::Text(r#"
 # Targeted UI/rendering kill-switch: skips all visual transforms
 # (CSS, rAF, layout hints, compositor hints) while keeping wire
 # patches (IPC, extensions, rewrites, overlays, telemetry) active."#),
 				Chunk::Entry { Key:r#"DisableUIFixes"#, Value:r#"true"#, Active:false },
+
 				Chunk::Text(r#"
 # Activate the debug HTTP server(s). Mountain layer = port 9933,
 # Cocoon layer = port 9934. Values: 1/mountain, cocoon/node, both/all.
 # See `.env.Land.Diagnostics` for the full endpoint reference."#),
 				Chunk::Entry { Key:r#"DebugServer"#, Value:r#"1"#, Active:false },
+
 				Chunk::Entry { Key:r#"DebugServer"#, Value:r#"both"#, Active:false },
 			]),
 		},
+
 		Layer {
 			File:r#".env.Land.Shim"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# Sample: copy to `.env.Land.Shim` (gitignored) to override locally.
 # ===========================================================================
@@ -859,30 +1066,48 @@ pub fn Layers() -> &'static [Layer] {
 #   Own       - Land owns the InstantiationService
 #   Preempt   - Land controls BrowserMain.open()"#),
 				Chunk::Entry { Key:r#"TierShim"#, Value:r#"None"#, Active:true },
+
 				Chunk::Text(r#"
 # ═════════════════════════════════════════════════════════════════════════════
 # TIER OVERRIDES (same as .env.Land defaults - no change)
 # ═════════════════════════════════════════════════════════════════════════════"#),
 				Chunk::Entry { Key:r#"TierIPC"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTerminal"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierSCM"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierDebug"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierLanguageFeatures"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierSearch"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierOutputChannel"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierNativeHost"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTreeView"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierStorage"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierModel"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTasks"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierAuth"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierEncryption"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierExtensionHost"#, Value:r#"Process"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierWebSocket"#, Value:r#"Disabled"#, Active:true },
+
 				Chunk::Text(r#"
 # Shim: IW-TN-AN-MM-MM-MM-S (same as default but with Shim marker)"#),
 				Chunk::Entry { Key:r#"ProductFlavor"#, Value:r#""IWTNMMMMMM""#, Active:true },
 			],
+
 			Sample:Sample::Own(&[
 				Chunk::Text(r#"# Sample: copy to `.env.Land.Shim` (gitignored) to override locally.
 # ===========================================================================
@@ -913,62 +1138,103 @@ pub fn Layers() -> &'static [Layer] {
 #   Own       - Land owns the InstantiationService
 #   Preempt   - Land controls BrowserMain.open()"#),
 				Chunk::Entry { Key:r#"TierShim"#, Value:r#"None"#, Active:true },
+
 				Chunk::Text(r#"
 # ═════════════════════════════════════════════════════════════════════════════
 # TIER OVERRIDES (same as .env.Land defaults - no change)
 # ═════════════════════════════════════════════════════════════════════════════"#),
 				Chunk::Entry { Key:r#"TierIPC"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTerminal"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierSCM"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierDebug"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierLanguageFeatures"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierSearch"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierOutputChannel"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierNativeHost"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTreeView"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierStorage"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierModel"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTasks"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierAuth"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierEncryption"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierExtensionHost"#, Value:r#"Process"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierWebSocket"#, Value:r#"Disabled"#, Active:true },
+
 				Chunk::Text(r#"
 # Shim: IW-TN-AN-MM-MM-MM (same as default when the shim is off)"#),
 				Chunk::Entry { Key:r#"ProductFlavor"#, Value:r#""IWTNMMMMMM""#, Active:true },
 			]),
 		},
+
 		Layer {
 			File:r#".env.Land.RustOnly"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# Flavor overlay: RustOnly - all tiers Mountain (Rust-native, no Node fallback)"#),
+
 				Chunk::Entry { Key:r#"TierIPC"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTerminal"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierSCM"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierDebug"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierLanguageFeatures"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierSearch"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierOutputChannel"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierNativeHost"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTreeView"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierStorage"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierModel"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTasks"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierAuth"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierEncryption"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierExtensionHost"#, Value:r#"Process"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierWebSocket"#, Value:r#"Disabled"#, Active:true },
+
 				Chunk::Text(r#"# RustOnly: IW-TM-AM-MM-MM-MM (IPC Mtn, Tasks Mtn, Auth Mtn, all Mtn)"#),
+
 				Chunk::Entry { Key:r#"ProductFlavor"#, Value:r#""IWTAMMMMMM""#, Active:true },
+
 				Chunk::Text(r#"
 # Shim tier - deep-hook VS Code engine interception (experimental).
 # None (default, zero overhead) | Proxy (audit) | Replace (services) | Own (engine hooks) | Preempt (full control)"#),
 				Chunk::Entry { Key:r#"TierShim"#, Value:r#"None"#, Active:true },
 			],
+
 			Sample:Sample::Absent,
 		},
+
 		Layer {
 			File:r#".env.Land.Reactor"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# ===========================================================================
 # Flavor overlay: Reactor - opt-in Rust reactor/proactor core.
@@ -981,10 +1247,13 @@ pub fn Layers() -> &'static [Layer] {
 # ==========================================================================="#),
 				Chunk::Entry { Key:r#"CargoFeatures"#, Value:r#"ReactorBackend"#, Active:true },
 			],
+
 			Sample:Sample::Absent,
 		},
+
 		Layer {
 			File:r#".env.Land.Full"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# ===========================================================================
 # Flavor overlay: Full - Rust native where it exists, Mist WS, NodeDeferred IPC.
@@ -993,32 +1262,53 @@ pub fn Layers() -> &'static [Layer] {
 # ===========================================================================
 "#),
 				Chunk::Entry { Key:r#"TierIPC"#, Value:r#"NodeDeferred"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTerminal"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierSCM"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierDebug"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierLanguageFeatures"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierSearch"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierOutputChannel"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierNativeHost"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTreeView"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierStorage"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierModel"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTasks"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierAuth"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierEncryption"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierExtensionHost"#, Value:r#"Process"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierWebSocket"#, Value:r#"Mist"#, Active:true },
+
 				Chunk::Text(r#"# Full: ID-TN-MM-MM-MM-MM (IPC NodeDeferred, WS Mist, Tasks Node, Auth Mountain-native, rest Mtn)"#),
+
 				Chunk::Entry { Key:r#"ProductFlavor"#, Value:r#""IFTNMMMMMM""#, Active:true },
+
 				Chunk::Text(r#"
 # Shim tier - deep-hook VS Code engine interception (experimental).
 # None (default, zero overhead) | Proxy (audit) | Replace (services) | Own (engine hooks) | Preempt (full control)"#),
 				Chunk::Entry { Key:r#"TierShim"#, Value:r#"None"#, Active:true },
 			],
+
 			Sample:Sample::Absent,
 		},
+
 		Layer {
 			File:r#".env.Land.NodeFirst"#,
+
 			Chunks:&[
 				Chunk::Text(r#"# Flavor overlay: Node - application tiers route to Cocoon (Node.js waterfall).
 # Native host capabilities (environment paths, native dialogs, clipboard, window
@@ -1029,28 +1319,47 @@ pub fn Layers() -> &'static [Layer] {
 # Mountain's Authentication::ContractAuthentication (Cocoon has no auth route), so TierAuth
 # stays Mountain."#),
 				Chunk::Entry { Key:r#"TierIPC"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTerminal"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierSCM"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierDebug"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierLanguageFeatures"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierSearch"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierOutputChannel"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierNativeHost"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTreeView"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierStorage"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierModel"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierTasks"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierAuth"#, Value:r#"Mountain"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierEncryption"#, Value:r#"Node"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierExtensionHost"#, Value:r#"Process"#, Active:true },
+
 				Chunk::Entry { Key:r#"TierWebSocket"#, Value:r#"Disabled"#, Active:true },
+
 				Chunk::Text(r#"# Node: IN-TN-MM-NN-NN-NN (IPC Node, Tasks Node, Auth Mountain-native, rest Node)"#),
+
 				Chunk::Entry { Key:r#"ProductFlavor"#, Value:r#""INTNNNNNNN""#, Active:true },
+
 				Chunk::Text(r#"
 # Shim tier - deep-hook VS Code engine interception (experimental).
 # None (default, zero overhead) | Proxy (audit) | Replace (services) | Own (engine hooks) | Preempt (full control)"#),
 				Chunk::Entry { Key:r#"TierShim"#, Value:r#"None"#, Active:true },
 			],
+
 			Sample:Sample::Absent,
 		},
 	];
@@ -1060,6 +1369,7 @@ pub fn Layers() -> &'static [Layer] {
 
 /// The land-config inventory layer order and JSDoc comment blocks.
 pub fn Inventory() -> &'static [Inventory_Layer] {
+
 	static ROWS:&[Inventory_Layer] = &[
 		Inventory_Layer { Name:r#"android"#, Comment:r#"		/**
 		 * Android Configuration
@@ -1112,22 +1422,32 @@ pub fn Inventory() -> &'static [Inventory_Layer] {
 
 /// The route/profile alias rows the CLI alias resolver reads.
 pub fn Profile_Aliases() -> &'static [(&'static str, &'static str)] {
+
 	&[
 		(r#"d"#, r#"debug"#),
+
 		(r#"de"#, r#"debug-electron"#),
+
 		(r#"dm"#, r#"debug-mountain"#),
+
 		(r#"p"#, r#"production"#),
+
 		(r#"r"#, r#"release"#),
+
 		(r#"w"#, r#"web-browser"#),
 	]
 }
 
 /// The per-crate environment-variable prefix rows.
 pub fn Environment_Prefixes() -> &'static [(&'static str, &'static str)] {
+
 	&[
 		(r#"air"#, r#"AIR_"#),
+
 		(r#"cocoon"#, r#"MOUNTAIN_"#),
+
 		(r#"grove"#, r#"VSCODE_"#),
+
 		(r#"maintain"#, r#"LAND_"#),
 	]
 }

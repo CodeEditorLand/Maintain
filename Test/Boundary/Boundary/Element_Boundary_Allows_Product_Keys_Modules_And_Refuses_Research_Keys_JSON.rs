@@ -5,13 +5,16 @@
 /// `Keys.json` references and files stay refused.
 #[test]
 fn Element_Boundary_Allows_Product_Keys_Modules_And_Refuses_Research_Keys_JSON() {
+
 	let Root = crate::Support::Temp_Root::Fn("product-keys");
 
 	let Air = crate::Support::Write_Element::Fn(&Root, "Air");
 
 	for Relative in [
 		"Configuration/Source/Key",
+
 		"Configuration/Source/Schema/Operation",
+
 		"Configuration/Generated",
 	] {
 		std::fs::create_dir_all(Air.join(Relative))
@@ -20,24 +23,28 @@ fn Element_Boundary_Allows_Product_Keys_Modules_And_Refuses_Research_Keys_JSON()
 
 	std::fs::write(
 		Air.join("Configuration/Source/Key/Keys.rs"),
+
 		"pub const Policy:&str = \"FeaturePolicy.json\";\n",
 	)
 	.expect("write product Keys.rs");
 
 	std::fs::write(
 		Air.join("Configuration/Source/Key/Lookup.rs"),
+
 		"#[path = \"Keys.rs\"]\npub mod Keys;\n",
 	)
 	.expect("write Lookup.rs");
 
 	std::fs::write(
 		Air.join("Configuration/Source/Schema/Operation/Fn_With_Model.rs"),
+
 		"pub fn Fn() { let _ = \"Schema.json\"; }\n",
 	)
 	.expect("write allowlisted schema writer");
 
 	std::fs::write(
 		Air.join("Configuration/Source/ResearchRef.rs"),
+
 		"pub const Ref:&str = \"Keys.json\";\n",
 	)
 	.expect("write research reference");
@@ -53,8 +60,11 @@ fn Element_Boundary_Allows_Product_Keys_Modules_And_Refuses_Research_Keys_JSON()
 
 	assert_eq!(
 		Summary.Forbidden_Files.len(),
+
 		1,
+
 		"{:?}",
+
 		Summary.Forbidden_Files
 	);
 
@@ -62,7 +72,9 @@ fn Element_Boundary_Allows_Product_Keys_Modules_And_Refuses_Research_Keys_JSON()
 		Summary.Forbidden_Files[0]
 			.replace('\\', "/")
 			.ends_with("Configuration/Generated/Keys.json"),
+
 		"{:?}",
+
 		Summary.Forbidden_Files
 	);
 
@@ -72,7 +84,9 @@ fn Element_Boundary_Allows_Product_Keys_Modules_And_Refuses_Research_Keys_JSON()
 		Summary.Forbidden_Refs[0]
 			.replace('\\', "/")
 			.contains("ResearchRef.rs:1: Keys.json"),
+
 		"{:?}",
+
 		Summary.Forbidden_Refs
 	);
 
@@ -80,7 +94,9 @@ fn Element_Boundary_Allows_Product_Keys_Modules_And_Refuses_Research_Keys_JSON()
 
 	assert!(
 		Summary.Forbidden_Packages.is_empty(),
+
 		"{:?}",
+
 		Summary.Forbidden_Packages
 	);
 

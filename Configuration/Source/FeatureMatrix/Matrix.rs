@@ -24,11 +24,13 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 /// One Mountain Cargo feature gate in the matrix view.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct FeatureGateRow {
+
 	pub Name:String,
 
 	pub CfgRefs:usize,
@@ -45,6 +47,7 @@ pub struct FeatureGateRow {
 /// The VS Code knowledge counts the matrix publishes.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct KnowledgeRow {
+
 	pub Counts:BBTreeMap<String, usize>,
 
 	pub ServicesBySide:BBTreeMap<String, usize>,
@@ -57,6 +60,7 @@ pub struct KnowledgeRow {
 /// One structural invariant that must hold.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct InvariantRow {
+
 	pub ID:String,
 
 	pub Ok:bool,
@@ -67,6 +71,7 @@ pub struct InvariantRow {
 /// One non-fatal gap or follow-up the matrix reports.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct GapRow {
+
 	pub ID:String,
 
 	pub Detail:String,
@@ -75,6 +80,7 @@ pub struct GapRow {
 /// Summary counts of the view.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CountsRow {
+
 	pub Profiles:usize,
 
 	pub Features:usize,
@@ -91,6 +97,7 @@ pub struct CountsRow {
 /// The complete feature-gate x knowledge view over the canonical graph.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Matrix {
+
 	pub Version:String,
 
 	pub Domain:String,
@@ -109,6 +116,7 @@ pub struct Matrix {
 }
 
 impl Matrix {
+
 	/// Whether every structural invariant holds.
 	pub fn Ok(&self) -> bool { self.Invariants.iter().all(|Each| Each.Ok) }
 }
@@ -119,6 +127,7 @@ impl Matrix {
 ///
 /// Returns a message when the matrix cannot be serialised.
 pub fn Digest_Of(Matrix:&Matrix) -> Result<String, String> {
+
 	let mut Copy = Matrix.clone();
 
 	Copy.Digest.clear();
@@ -141,15 +150,20 @@ pub fn Stamp(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
+
 	use Hosted::Certificate::{DigestRow, Invariant};
 
 	Hosted::Provenance::Emit::Attach(
 		&Hosted::Provenance::Emit::Generator::New(
 			"Maintain FeatureMatrix",
+
 			::FeatureMatrix::Contract::Version,
+
 			::FeatureMatrix::Contract::DomainID,
+
 			"cargo run -q -p Maintain -- FeatureMatrix",
 		),
+
 		Certificate,
 	);
 
@@ -211,9 +225,13 @@ pub fn Stamp(
 	for Each in &Matrix.Gaps {
 		let Finding = Hosted::Derivation::Finding::New(
 			::FeatureMatrix::Contract::DomainID,
+
 			Hosted::Derivation::Severity::Note,
+
 			"feature-matrix-gap",
+
 			Each.Detail.clone(),
+
 			Some(Each.ID.as_str()),
 		);
 
@@ -228,11 +246,13 @@ pub fn Stamp(
 
 	Metadata.insert(
 		String::from("OutputSchema"),
+
 		serde_json::Value::String(::FeatureMatrix::Contract::Version.to_string()),
 	);
 
 	Metadata.insert(
 		String::from("Digest"),
+
 		serde_json::Value::String(Matrix.Digest.clone()),
 	);
 
@@ -240,11 +260,13 @@ pub fn Stamp(
 
 	Metadata.insert(
 		String::from("Counts"),
+
 		serde_json::to_value(&Matrix.Counts).unwrap_or(serde_json::Value::Null),
 	);
 
 	Metadata.insert(
 		String::from("Gaps"),
+
 		serde_json::to_value(&Matrix.Gaps).unwrap_or(serde_json::Value::Null),
 	);
 
@@ -262,6 +284,7 @@ pub fn Stamp(
 /// Returns a message when the input key cannot be computed or the certificate
 /// cannot be serialised.
 pub fn Certificate_JSON(Root:&Path, Matrix:&Matrix) -> Result<String, String> {
+
 	let Input = super::Derive::Input::New(Root);
 
 	let Key = Hosted::Derivation::Machine::New()
@@ -270,8 +293,11 @@ pub fn Certificate_JSON(Root:&Path, Matrix:&Matrix) -> Result<String, String> {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Maintain FeatureMatrix",
+
 		::FeatureMatrix::Contract::Version,
+
 		::FeatureMatrix::Contract::DomainID,
+
 		"cargo run -q -p Maintain -- FeatureMatrix",
 	);
 

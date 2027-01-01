@@ -4,6 +4,7 @@
 /// refuses an absent motif.
 #[test]
 fn Ignoring_A_Motif_Records_A_Decision_And_Claims_It() {
+
 	let Fixture = Fixture::New("ignore");
 
 	let Store = Fixture.Store();
@@ -12,7 +13,9 @@ fn Ignoring_A_Motif_Records_A_Decision_And_Claims_It() {
 
 	let Text = ::Mine::Ignore::Fn(
 		&Store,
+
 		"registerFoo",
+
 		"not a fact kind",
 	)
 	.expect("ignore");
@@ -38,12 +41,14 @@ fn Ignoring_A_Motif_Records_A_Decision_And_Claims_It() {
 		M!(Store::Knowledge::Mined::Read(&Store) |> Default)
 			.iter()
 			.any(|Each| Each.Motif == "registerFoo" && Each.Claimed),
+
 		"the ignored motif is claimed"
 	);
 
 	assert!(
 		::Mine::Ignore::Fn(&Store, "absentMotif", "why")
 			.is_err(),
+
 		"an absent motif is refused"
 	);
 }

@@ -48,6 +48,7 @@ const Legacy_Reason:&str = "Legacy wire alias kept for compatibility; the method
 /// One reviewed wire-name override keyed by `Shape/Method`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct WireOverride {
+
 	pub Key:&'static str,
 
 	pub Wire:&'static str,
@@ -60,6 +61,7 @@ pub struct WireOverride {
 /// One legacy wire alias kept for compatibility.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LegacyWireRow {
+
 	pub Key:&'static str,
 
 	pub Wire:&'static str,
@@ -70,6 +72,7 @@ pub struct LegacyWireRow {
 /// One explicit ownership guard.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct GuardValue {
+
 	pub Condition:&'static str,
 
 	pub YieldTo:&'static str,
@@ -78,6 +81,7 @@ pub struct GuardValue {
 /// Guard policy: derive from the owner, explicit null, or an authored guard.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GuardSetting {
+
 	Default,
 
 	Null,
@@ -88,6 +92,7 @@ pub enum GuardSetting {
 /// One explicit provider id owner.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ProviderIDOwnerValue {
+
 	pub Namespace:&'static str,
 
 	pub MintedBy:&'static str,
@@ -98,6 +103,7 @@ pub struct ProviderIDOwnerValue {
 /// Provider id owner policy: derive from the owner, explicit null, or authored.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProviderIDOwnerSetting {
+
 	Default,
 
 	Null,
@@ -108,6 +114,7 @@ pub enum ProviderIDOwnerSetting {
 /// One authored ownership exception keyed by `Shape/Method`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct OwnershipException {
+
 	pub Key:&'static str,
 
 	pub Owner:&'static str,
@@ -128,6 +135,7 @@ pub struct OwnershipException {
 /// One authored refresh route for an event-like method.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RefreshRoute {
+
 	pub Key:&'static str,
 
 	pub Feature:&'static str,
@@ -142,6 +150,7 @@ pub struct RefreshRoute {
 /// One authored shape-less raw method contract keyed by bare method name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RawMethodContract {
+
 	pub Name:&'static str,
 
 	pub Owner:&'static str,
@@ -170,6 +179,7 @@ pub struct RawMethodContract {
 /// Reviewed payload mapping shape.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PayloadKind {
+
 	Positional,
 
 	Object(&'static [(&'static str, usize)]),
@@ -182,6 +192,7 @@ pub enum PayloadKind {
 /// One reviewed payload mapping keyed by bare or shape-qualified method.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PayloadShape {
+
 	pub Method:&'static str,
 
 	pub Kind:PayloadKind,
@@ -200,6 +211,7 @@ pub struct PayloadShape {
 /// Wire-name derivation policy.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct WireDerivation {
+
 	pub SCMSurfaces:&'static [&'static str],
 
 	pub AmbiguousNames:&'static [&'static str],
@@ -214,6 +226,7 @@ pub struct WireDerivation {
 /// Ownership policy: authored exceptions only.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Ownership {
+
 	pub Exceptions:&'static [OwnershipException],
 
 	pub RefreshRoutes:&'static [RefreshRoute],
@@ -224,6 +237,7 @@ pub struct Ownership {
 /// Complete typed MainThread protocol policy.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MainThreadProtocolPolicy {
+
 	pub WireDerivation:WireDerivation,
 
 	pub Ownership:Ownership,
@@ -232,6 +246,7 @@ pub struct MainThreadProtocolPolicy {
 }
 
 impl MainThreadProtocolPolicy {
+
 	/// Find one reviewed wire override by `Shape/Method`.
 	pub fn WireOverride(&self, Key:&str) -> Option<&WireOverride> {
 		self.WireDerivation.WireOverrides.iter().find(|Row| Row.Key == Key)
@@ -265,23 +280,37 @@ impl MainThreadProtocolPolicy {
 
 /// The single authored MainThread protocol policy.
 pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
+
 	WireDerivation:WireDerivation {
 		SCMSurfaces:&["MainThreadSCMShape", "MainThreadQuickDiffShape"],
 
 		AmbiguousNames:&[
 			"show",
+
 			"dispose",
+
 			"reveal",
+
 			"register",
+
 			"close",
+
 			"update",
+
 			"clear",
+
 			"refresh",
+
 			"postMessage",
+
 			"setHtml",
+
 			"setOptions",
+
 			"setTitle",
+
 			"setMessage",
+
 			"setBadge",
 		],
 
@@ -295,6 +324,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadConfigurationShape/$updateConfigurationOption",
 
@@ -304,6 +334,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadDiaglogsShape/$showOpenDialog",
 
@@ -313,6 +344,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadDiaglogsShape/$showSaveDialog",
 
@@ -322,6 +354,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadFileSystemShape/$copy",
 
@@ -331,6 +364,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadFileSystemShape/$delete",
 
@@ -340,6 +374,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadFileSystemShape/$mkdir",
 
@@ -349,6 +384,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadFileSystemShape/$readFile",
 
@@ -358,6 +394,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadFileSystemShape/$readdir",
 
@@ -367,6 +404,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadFileSystemShape/$rename",
 
@@ -376,6 +414,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadFileSystemShape/$stat",
 
@@ -385,6 +424,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadFileSystemShape/$unregisterProvider",
 
@@ -394,6 +434,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadFileSystemShape/$writeFile",
 
@@ -403,6 +444,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadOutputServiceShape/$close",
 
@@ -412,6 +454,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadOutputServiceShape/$dispose",
 
@@ -421,6 +464,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadOutputServiceShape/$register",
 
@@ -430,6 +474,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadOutputServiceShape/$reveal",
 
@@ -439,6 +484,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadOutputServiceShape/$update",
 
@@ -448,6 +494,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTerminalServiceShape/$createTerminal",
 
@@ -457,6 +504,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTerminalServiceShape/$dispose",
 
@@ -466,6 +514,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTerminalServiceShape/$hide",
 
@@ -475,6 +524,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTerminalServiceShape/$registerProfileProvider",
 
@@ -484,6 +534,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTerminalServiceShape/$sendText",
 
@@ -493,6 +544,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTerminalServiceShape/$setEnvironmentVariableCollection",
 
@@ -502,6 +554,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTerminalServiceShape/$show",
 
@@ -511,6 +564,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTerminalServiceShape/$unregisterProfileProvider",
 
@@ -520,6 +574,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTextEditorsShape/$tryShowTextDocument",
 
@@ -529,6 +584,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTreeViewsShape/$disposeTree",
 
@@ -538,6 +594,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTreeViewsShape/$refresh",
 
@@ -547,6 +604,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTreeViewsShape/$registerTreeViewDataProvider",
 
@@ -556,6 +614,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTreeViewsShape/$resolveDropFileData",
 
@@ -565,6 +624,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTreeViewsShape/$reveal",
 
@@ -574,6 +634,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTreeViewsShape/$setBadge",
 
@@ -583,6 +644,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTreeViewsShape/$setMessage",
 
@@ -592,6 +654,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadTreeViewsShape/$setTitle",
 
@@ -601,6 +664,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWebviewPanelsShape/$createWebviewPanel",
 
@@ -610,6 +674,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWebviewPanelsShape/$disposeWebview",
 
@@ -619,6 +684,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWebviewPanelsShape/$reveal",
 
@@ -628,6 +694,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWebviewPanelsShape/$setIconPath",
 
@@ -637,6 +704,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWebviewPanelsShape/$setTitle",
 
@@ -646,6 +714,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWebviewViewsShape/$registerWebviewViewProvider",
 
@@ -655,6 +724,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWebviewViewsShape/$setWebviewViewBadge",
 
@@ -664,6 +734,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWebviewViewsShape/$setWebviewViewDescription",
 
@@ -673,6 +744,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWebviewViewsShape/$setWebviewViewTitle",
 
@@ -682,6 +754,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWebviewViewsShape/$show",
 
@@ -691,6 +764,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWebviewViewsShape/$unregisterWebviewViewProvider",
 
@@ -700,6 +774,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWebviewsShape/$postMessage",
 
@@ -709,6 +784,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWebviewsShape/$setHtml",
 
@@ -718,6 +794,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWebviewsShape/$setOptions",
 
@@ -727,6 +804,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWorkspaceShape/$isResourceTrusted",
 
@@ -736,6 +814,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWorkspaceShape/$requestResourceTrust",
 
@@ -745,6 +824,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWorkspaceShape/$save",
 
@@ -754,6 +834,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWorkspaceShape/$startFileSearch",
 
@@ -763,6 +844,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWorkspaceShape/$startTextSearch",
 
@@ -772,6 +854,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Provenance:None,
 			},
+
 			WireOverride {
 				Key:"MainThreadWorkspaceShape/$updateWorkspaceFolders",
 
@@ -791,6 +874,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Reason:Legacy_Reason,
 			},
+
 			LegacyWireRow {
 				Key:"MainThreadQuickOpenShape/$showInputBox",
 
@@ -798,6 +882,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Reason:Legacy_Reason,
 			},
+
 			LegacyWireRow {
 				Key:"MainThreadTerminalServiceShape/$resize",
 
@@ -805,6 +890,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Reason:Legacy_Reason,
 			},
+
 			LegacyWireRow {
 				Key:"MainThreadTextEditorsShape/$showTextDocument",
 
@@ -812,6 +898,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 				Reason:Legacy_Reason,
 			},
+
 			LegacyWireRow {
 				Key:"MainThreadWorkspaceShape/$saveAs",
 
@@ -848,6 +935,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$reportResponsePart",
 
@@ -863,12 +951,15 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$readFile",
 
 			Kind:PayloadKind::Object(&[
 				("options", 1),
+
 				("path", 0),
+
 				("uri", 0),
 			]),
 
@@ -882,12 +973,15 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$stat",
 
 			Kind:PayloadKind::Object(&[
 				("options", 1),
+
 				("path", 0),
+
 				("uri", 0),
 			]),
 
@@ -901,12 +995,15 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$readdir",
 
 			Kind:PayloadKind::Object(&[
 				("options", 1),
+
 				("path", 0),
+
 				("uri", 0),
 			]),
 
@@ -920,12 +1017,15 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$mkdir",
 
 			Kind:PayloadKind::Object(&[
 				("options", 1),
+
 				("path", 0),
+
 				("uri", 0),
 			]),
 
@@ -939,12 +1039,15 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$delete",
 
 			Kind:PayloadKind::Object(&[
 				("options", 1),
+
 				("path", 0),
+
 				("uri", 0),
 			]),
 
@@ -958,13 +1061,17 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$writeFile",
 
 			Kind:PayloadKind::Object(&[
 				("content", 1),
+
 				("options", 2),
+
 				("path", 0),
+
 				("uri", 0),
 			]),
 
@@ -978,6 +1085,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$rename",
 
@@ -993,6 +1101,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$copy",
 
@@ -1008,6 +1117,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$registerCommand",
 
@@ -1023,6 +1133,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$unregisterCommand",
 
@@ -1038,6 +1149,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$registerProfileProvider",
 
@@ -1053,6 +1165,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$unregisterProfileProvider",
 
@@ -1068,6 +1181,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$getCommands",
 
@@ -1083,13 +1197,17 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$showMessage",
 
 			Kind:PayloadKind::Object(&[
 				("commands", 3),
+
 				("message", 1),
+
 				("options", 2),
+
 				("severity", 0),
 			]),
 
@@ -1103,6 +1221,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$showTextDocument",
 
@@ -1118,6 +1237,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$tryShowTextDocument",
 
@@ -1133,13 +1253,17 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$startFileSearch",
 
 			Kind:PayloadKind::Object(&[
 				("exclude", 2),
+
 				("folder", 1),
+
 				("include", 0),
+
 				("maxResults", 3),
 			]),
 
@@ -1153,13 +1277,17 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$findFiles",
 
 			Kind:PayloadKind::Object(&[
 				("exclude", 2),
+
 				("folder", 1),
+
 				("include", 0),
+
 				("maxResults", 3),
 			]),
 
@@ -1173,12 +1301,15 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$startTextSearch",
 
 			Kind:PayloadKind::Object(&[
 				("folder", 1),
+
 				("options", 2),
+
 				("pattern", 0),
 			]),
 
@@ -1192,12 +1323,15 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$findTextInFiles",
 
 			Kind:PayloadKind::Object(&[
 				("folder", 1),
+
 				("options", 2),
+
 				("pattern", 0),
 			]),
 
@@ -1211,6 +1345,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 			Provenance:None,
 		},
+
 		PayloadShape {
 			Method:"$saveAll",
 
@@ -1231,6 +1366,7 @@ pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 
 /// Validates one WireOverride row: Key is required.
 pub fn Validate_WireOverride(Body:&WireOverride) -> Result<(), String> {
+
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("CodegenMainThreadProtocolWireOverride: Key is required"));
 	}
@@ -1241,15 +1377,21 @@ pub fn Validate_WireOverride(Body:&WireOverride) -> Result<(), String> {
 // Canonical CodegenMainThreadProtocolWireOverride Container kind (`Body = WireOverride`).
 Carrier::Define_Container_Kind!(
 	WireOverrideKind,
+
 	"CodegenMainThreadProtocolWireOverride",
+
 	WireOverride,
+
 	Columns = ["Key", "Wire", "Reason", "Provenance"],
+
 	Validate = Validate_WireOverride
 );
+
 /// Canonical Container row for one WireOverride.
 pub type WireOverrideContainer = Carrier::Row<WireOverrideKind>;
 
 impl WireOverride {
+
 	/// Wraps this WireOverride row as one canonical Container row.
 	pub fn As_Container(&self) -> WireOverrideContainer {
 		WireOverrideContainer::From_Body(format!("CodegenMainThreadProtocolWireOverride:{}", self.Key), self.clone())
@@ -1258,6 +1400,7 @@ impl WireOverride {
 
 /// Validates one LegacyWireRow row: Key is required.
 pub fn Validate_LegacyWireRow(Body:&LegacyWireRow) -> Result<(), String> {
+
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("CodegenMainThreadProtocolLegacyWireRow: Key is required"));
 	}
@@ -1268,15 +1411,21 @@ pub fn Validate_LegacyWireRow(Body:&LegacyWireRow) -> Result<(), String> {
 // Canonical CodegenMainThreadProtocolLegacyWireRow Container kind (`Body = LegacyWireRow`).
 Carrier::Define_Container_Kind!(
 	LegacyWireRowKind,
+
 	"CodegenMainThreadProtocolLegacyWireRow",
+
 	LegacyWireRow,
+
 	Columns = ["Key", "Wire", "Reason"],
+
 	Validate = Validate_LegacyWireRow
 );
+
 /// Canonical Container row for one LegacyWireRow.
 pub type LegacyWireRowContainer = Carrier::Row<LegacyWireRowKind>;
 
 impl LegacyWireRow {
+
 	/// Wraps this LegacyWireRow row as one canonical Container row.
 	pub fn As_Container(&self) -> LegacyWireRowContainer {
 		LegacyWireRowContainer::From_Body(format!("CodegenMainThreadProtocolLegacyWireRow:{}", self.Key), self.clone())
@@ -1285,6 +1434,7 @@ impl LegacyWireRow {
 
 /// Validates one GuardValue row: Condition is required.
 pub fn Validate_GuardValue(Body:&GuardValue) -> Result<(), String> {
+
 	if Body.Condition.trim().is_empty() {
 		return Err(String::from("CodegenMainThreadProtocolGuardValue: Condition is required"));
 	}
@@ -1295,15 +1445,21 @@ pub fn Validate_GuardValue(Body:&GuardValue) -> Result<(), String> {
 // Canonical CodegenMainThreadProtocolGuardValue Container kind (`Body = GuardValue`).
 Carrier::Define_Container_Kind!(
 	GuardValueKind,
+
 	"CodegenMainThreadProtocolGuardValue",
+
 	GuardValue,
+
 	Columns = ["Condition", "YieldTo"],
+
 	Validate = Validate_GuardValue
 );
+
 /// Canonical Container row for one GuardValue.
 pub type GuardValueContainer = Carrier::Row<GuardValueKind>;
 
 impl GuardValue {
+
 	/// Wraps this GuardValue row as one canonical Container row.
 	pub fn As_Container(&self) -> GuardValueContainer {
 		GuardValueContainer::From_Body(format!("CodegenMainThreadProtocolGuardValue:{}", self.Condition), self.clone())
@@ -1312,6 +1468,7 @@ impl GuardValue {
 
 /// Validates one ProviderIDOwnerValue row: Key is required.
 pub fn Validate_ProviderIDOwnerValue(Body:&ProviderIDOwnerValue) -> Result<(), String> {
+
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("CodegenMainThreadProtocolProviderIDOwnerValue: Key is required"));
 	}
@@ -1322,15 +1479,21 @@ pub fn Validate_ProviderIDOwnerValue(Body:&ProviderIDOwnerValue) -> Result<(), S
 // Canonical CodegenMainThreadProtocolProviderIDOwnerValue Container kind (`Body = ProviderIDOwnerValue`).
 Carrier::Define_Container_Kind!(
 	ProviderIDOwnerValueKind,
+
 	"CodegenMainThreadProtocolProviderIDOwnerValue",
+
 	ProviderIDOwnerValue,
+
 	Columns = ["Namespace", "MintedBy", "Key"],
+
 	Validate = Validate_ProviderIDOwnerValue
 );
+
 /// Canonical Container row for one ProviderIDOwnerValue.
 pub type ProviderIDOwnerValueContainer = Carrier::Row<ProviderIDOwnerValueKind>;
 
 impl ProviderIDOwnerValue {
+
 	/// Wraps this ProviderIDOwnerValue row as one canonical Container row.
 	pub fn As_Container(&self) -> ProviderIDOwnerValueContainer {
 		ProviderIDOwnerValueContainer::From_Body(format!("CodegenMainThreadProtocolProviderIDOwnerValue:{}", self.Key), self.clone())
@@ -1339,6 +1502,7 @@ impl ProviderIDOwnerValue {
 
 /// Validates one OwnershipException row: Key is required.
 pub fn Validate_OwnershipException(Body:&OwnershipException) -> Result<(), String> {
+
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("CodegenMainThreadProtocolOwnershipException: Key is required"));
 	}
@@ -1349,15 +1513,21 @@ pub fn Validate_OwnershipException(Body:&OwnershipException) -> Result<(), Strin
 // Canonical CodegenMainThreadProtocolOwnershipException Container kind (`Body = OwnershipException`).
 Carrier::Define_Container_Kind!(
 	OwnershipExceptionKind,
+
 	"CodegenMainThreadProtocolOwnershipException",
+
 	OwnershipException,
+
 	Columns = ["Key", "Owner", "Reason", "SideEffect", "Origin", "ObjectKey", "Guard", "ProviderIDOwner"],
+
 	Validate = Validate_OwnershipException
 );
+
 /// Canonical Container row for one OwnershipException.
 pub type OwnershipExceptionContainer = Carrier::Row<OwnershipExceptionKind>;
 
 impl OwnershipException {
+
 	/// Wraps this OwnershipException row as one canonical Container row.
 	pub fn As_Container(&self) -> OwnershipExceptionContainer {
 		OwnershipExceptionContainer::From_Body(format!("CodegenMainThreadProtocolOwnershipException:{}", self.Key), self.clone())
@@ -1366,6 +1536,7 @@ impl OwnershipException {
 
 /// Validates one RefreshRoute row: Key is required.
 pub fn Validate_RefreshRoute(Body:&RefreshRoute) -> Result<(), String> {
+
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("CodegenMainThreadProtocolRefreshRoute: Key is required"));
 	}
@@ -1376,15 +1547,21 @@ pub fn Validate_RefreshRoute(Body:&RefreshRoute) -> Result<(), String> {
 // Canonical CodegenMainThreadProtocolRefreshRoute Container kind (`Body = RefreshRoute`).
 Carrier::Define_Container_Kind!(
 	RefreshRouteKind,
+
 	"CodegenMainThreadProtocolRefreshRoute",
+
 	RefreshRoute,
+
 	Columns = ["Key", "Feature", "SkyChannel", "MountainEffect", "Reason"],
+
 	Validate = Validate_RefreshRoute
 );
+
 /// Canonical Container row for one RefreshRoute.
 pub type RefreshRouteContainer = Carrier::Row<RefreshRouteKind>;
 
 impl RefreshRoute {
+
 	/// Wraps this RefreshRoute row as one canonical Container row.
 	pub fn As_Container(&self) -> RefreshRouteContainer {
 		RefreshRouteContainer::From_Body(format!("CodegenMainThreadProtocolRefreshRoute:{}", self.Key), self.clone())
@@ -1393,6 +1570,7 @@ impl RefreshRoute {
 
 /// Validates one RawMethodContract row: Name is required.
 pub fn Validate_RawMethodContract(Body:&RawMethodContract) -> Result<(), String> {
+
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("CodegenMainThreadProtocolRawMethodContract: Name is required"));
 	}
@@ -1403,15 +1581,21 @@ pub fn Validate_RawMethodContract(Body:&RawMethodContract) -> Result<(), String>
 // Canonical CodegenMainThreadProtocolRawMethodContract Container kind (`Body = RawMethodContract`).
 Carrier::Define_Container_Kind!(
 	RawMethodContractKind,
+
 	"CodegenMainThreadProtocolRawMethodContract",
+
 	RawMethodContract,
+
 	Columns = ["Name", "Owner", "Reason", "RawRelay", "MountainForward", "StockReply", "MountainReply", "RequiresReplyRouting", "EventForwarding", "SideEffect", "Guard", "Origin"],
+
 	Validate = Validate_RawMethodContract
 );
+
 /// Canonical Container row for one RawMethodContract.
 pub type RawMethodContractContainer = Carrier::Row<RawMethodContractKind>;
 
 impl RawMethodContract {
+
 	/// Wraps this RawMethodContract row as one canonical Container row.
 	pub fn As_Container(&self) -> RawMethodContractContainer {
 		RawMethodContractContainer::From_Body(format!("CodegenMainThreadProtocolRawMethodContract:{}", self.Name), self.clone())
@@ -1420,6 +1604,7 @@ impl RawMethodContract {
 
 /// Validates one PayloadShape row: Method is required.
 pub fn Validate_PayloadShape(Body:&PayloadShape) -> Result<(), String> {
+
 	if Body.Method.trim().is_empty() {
 		return Err(String::from("CodegenMainThreadProtocolPayloadShape: Method is required"));
 	}
@@ -1430,15 +1615,21 @@ pub fn Validate_PayloadShape(Body:&PayloadShape) -> Result<(), String> {
 // Canonical CodegenMainThreadProtocolPayloadShape Container kind (`Body = PayloadShape`).
 Carrier::Define_Container_Kind!(
 	PayloadShapeKind,
+
 	"CodegenMainThreadProtocolPayloadShape",
+
 	PayloadShape,
+
 	Columns = ["Method", "Kind", "Legacy", "AliasOf", "AllowOutOfRangeArguments", "Reason", "Provenance"],
+
 	Validate = Validate_PayloadShape
 );
+
 /// Canonical Container row for one PayloadShape.
 pub type PayloadShapeContainer = Carrier::Row<PayloadShapeKind>;
 
 impl PayloadShape {
+
 	/// Wraps this PayloadShape row as one canonical Container row.
 	pub fn As_Container(&self) -> PayloadShapeContainer {
 		PayloadShapeContainer::From_Body(format!("CodegenMainThreadProtocolPayloadShape:{}", self.Method), self.clone())
@@ -1447,6 +1638,7 @@ impl PayloadShape {
 
 /// Validates one WireDerivation row: DefaultRule is required.
 pub fn Validate_WireDerivation(Body:&WireDerivation) -> Result<(), String> {
+
 	if Body.DefaultRule.trim().is_empty() {
 		return Err(String::from("CodegenMainThreadProtocolWireDerivation: DefaultRule is required"));
 	}
@@ -1457,15 +1649,21 @@ pub fn Validate_WireDerivation(Body:&WireDerivation) -> Result<(), String> {
 // Canonical CodegenMainThreadProtocolWireDerivation Container kind (`Body = WireDerivation`).
 Carrier::Define_Container_Kind!(
 	WireDerivationKind,
+
 	"CodegenMainThreadProtocolWireDerivation",
+
 	WireDerivation,
+
 	Columns = ["SCMSurfaces", "AmbiguousNames", "WireOverrides", "LegacyWireRows", "DefaultRule"],
+
 	Validate = Validate_WireDerivation
 );
+
 /// Canonical Container row for one WireDerivation.
 pub type WireDerivationContainer = Carrier::Row<WireDerivationKind>;
 
 impl WireDerivation {
+
 	/// Wraps this WireDerivation row as one canonical Container row.
 	pub fn As_Container(&self) -> WireDerivationContainer {
 		WireDerivationContainer::From_Body(format!("CodegenMainThreadProtocolWireDerivation:{}", self.DefaultRule), self.clone())
@@ -1475,14 +1673,19 @@ impl WireDerivation {
 // Canonical CodegenMainThreadProtocolOwnership Container kind (`Body = Ownership`).
 Carrier::Define_Container_Kind!(
 	OwnershipKind,
+
 	"CodegenMainThreadProtocolOwnership",
+
 	Ownership,
+
 	Columns = ["Exceptions", "RefreshRoutes", "RawMethodContracts"]
 );
+
 /// Canonical Container row for one Ownership.
 pub type OwnershipContainer = Carrier::Row<OwnershipKind>;
 
 impl Ownership {
+
 	/// Wraps this Ownership row as one canonical Container row.
 	pub fn As_Container(&self) -> OwnershipContainer {
 		OwnershipContainer::From_Body(String::from("CodegenMainThreadProtocolOwnership"), self.clone())
@@ -1492,14 +1695,19 @@ impl Ownership {
 // Canonical CodegenMainThreadProtocolType Container kind (`Body = Type`).
 Carrier::Define_Container_Kind!(
 	TypeKind,
+
 	"CodegenMainThreadProtocolType",
+
 	MainThreadProtocolPolicy,
+
 	Columns = ["WireDerivation", "Ownership", "PayloadShapes"]
 );
+
 /// Canonical Container row for one Type.
 pub type TypeContainer = Carrier::Row<TypeKind>;
 
 impl MainThreadProtocolPolicy {
+
 	/// Wraps this Type row as one canonical Container row.
 	pub fn As_Container(&self) -> TypeContainer {
 		TypeContainer::From_Body(String::from("CodegenMainThreadProtocolType"), self.clone())

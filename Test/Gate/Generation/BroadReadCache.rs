@@ -147,6 +147,7 @@ fn CompleteInputsDigestTracksFilesDirectoriesGlobsAndStampCache() {
 
 #[test]
 fn TemplateCheckCompleteInputsAndOutcomeCache() {
+
 	let _Serial = TestSupport::Serial::Fn();
 
 	let Root = TestSupport::Scratch::Dir::Fn("land-gate-broad-cache", "template");
@@ -157,10 +158,15 @@ fn TemplateCheckCompleteInputsAndOutcomeCache() {
 
 	for Path in [
 		"Element/Test/Source/Template.rs",
+
 		"Element/Test/README.md",
+
 		"Element/README.md",
+
 		".config/land/profiles.toml",
+
 		".npmrc",
+
 		"Element/Mountain/app-icon.svg",
 	] {
 		TestSupport::Scratch::Write::Fn(&Root, Path, "fixture");
@@ -170,15 +176,22 @@ fn TemplateCheckCompleteInputsAndOutcomeCache() {
 
 	for Expected in [
 		"Element/*/Source/Template.rs",
+
 		"Element/*/README.md",
+
 		"Element/README.md",
+
 		".npmrc",
+
 		".config/land/profiles.toml",
+
 		".config/land/generated",
+
 		"Element/Mountain/*.svg",
 	] {
 		assert!(
 			Declared.iter().any(|Each| *Each == Expected),
+
 			"TemplateCheck inputs must declare {Expected}"
 		);
 	}
@@ -247,6 +260,7 @@ fn TemplateCheckCompleteInputsAndOutcomeCache() {
 
 #[test]
 fn ProfileMatrixCheckCompleteInputsAndOutcomeCache() {
+
 	let _Serial = TestSupport::Serial::Fn();
 
 	let Root = TestSupport::Scratch::Dir::Fn("land-gate-broad-cache", "profile");
@@ -257,11 +271,17 @@ fn ProfileMatrixCheckCompleteInputsAndOutcomeCache() {
 
 	for Path in [
 		"Element/Mountain/Cargo.toml",
+
 		"Element/Rest/Cargo.toml",
+
 		".config/land/profiles.toml",
+
 		"Element/Mountain/Configuration/TauriSecurity.json",
+
 		"Element/Mountain/tauri.conf.json",
+
 		"Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor/Invariants.rs",
+
 		"Element/Maintain/Configuration/Source/Build/Resolution/Route/Parse.rs",
 	] {
 		TestSupport::Scratch::Write::Fn(&Root, Path, "fixture");
@@ -271,17 +291,26 @@ fn ProfileMatrixCheckCompleteInputsAndOutcomeCache() {
 
 	for Expected in [
 		"Element/Mountain/Configuration",
+
 		"Element/Mountain/permissions",
+
 		"Element/Mountain/capabilities",
+
 		"Element/Rest/Configuration/Source",
+
 		"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+
 		"Element/Maintain/Configuration/Source/Validate/Check/Tauri_Config.rs",
+
 		"Dependency/Tauri/Dependency/Tauri/crates/tauri/permissions",
+
 		"Dependency/Tauri/Dependency/PluginsWorkspace/plugins/*/permissions/**",
+
 		"Target/Knowledge.redb#Upstream.TauriConfig",
 	] {
 		assert!(
 			Declared.iter().any(|Each| *Each == Expected),
+
 			"ProfileMatrixCheck inputs must declare {Expected}"
 		);
 	}
@@ -341,6 +370,7 @@ fn ProfileMatrixCheckCompleteInputsAndOutcomeCache() {
 
 #[test]
 fn VerificationMatrixCompleteInputsAndOutcomeCache() {
+
 	let _Serial = TestSupport::Serial::Fn();
 
 	let Root = TestSupport::Scratch::Dir::Fn("land-gate-broad-cache", "matrix");
@@ -353,15 +383,22 @@ fn VerificationMatrixCompleteInputsAndOutcomeCache() {
 
 	for Expected in [
 		"Element/Maintain/Configuration/Source/Gate.rs",
+
 		"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 		"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
 		"Element/Maintain/Configuration/Source/VerificationMatrix",
+
 		"Element/Maintain/VerificationMatrix/Source",
+
 		"Element/Maintain/Configuration/Source/Registry.rs",
+
 		"Element/Maintain/Scenario/Source",
 	] {
 		assert!(
 			Inputs.iter().any(|Each| *Each == Expected),
+
 			"VerificationMatrixCheck inputs must declare {Expected}"
 		);
 	}
@@ -369,8 +406,10 @@ fn VerificationMatrixCompleteInputsAndOutcomeCache() {
 	assert!(
 		Inputs.iter().any(|Each| {
 			Each.starts_with("Element/") && Each.ends_with(".rs")
+
 				&& !Each.starts_with("Element/Maintain/Configuration/Source/")
 		}),
+
 		"VerificationMatrixCheck inputs must include matrix test files"
 	);
 
@@ -379,6 +418,7 @@ fn VerificationMatrixCompleteInputsAndOutcomeCache() {
 		.copied()
 		.find(|Each| {
 			Each.starts_with("Element/") && Each.ends_with(".rs")
+
 				&& !Each.starts_with("Element/Maintain/Configuration/Source/")
 		})
 		.expect("a matrix test path");

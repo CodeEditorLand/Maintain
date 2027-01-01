@@ -59,21 +59,28 @@ const Vite_Builtins:&[&str] = &["BASE_URL", "DEV", "MODE", "PROD", "SSR"];
 /// Build-time Node modules in Sky allowed to read `process.env`.
 const Sky_Build_Time_Prefixes:&[&str] = &[
 	"Source/Function/Debug/",
+
 	"Source/Function/Shared/",
+
 	"Source/Function/RestBundle/",
+
 	"Source/Shell/RouteShell",
+
 	"Source/pages/",
+
 	"Source/TestHarness/",
 ];
 
 /// Modules that run only at build time and may read injected tiers ungated.
 const Build_Only_Tier_Readers:&[&str] = &[
 	"Element/Wind/Source/Configuration/Route/Resolve/ResolveRoute.ts",
+
 	"Element/Wind/Source/Configuration/Route/Resolve/TiersOf.ts",
 ];
 
 /// Client source trees scanned for env access.
 struct Client_Tree {
+
 	Directory:&'static str,
 
 	Extensions:&'static [&'static str],
@@ -83,20 +90,25 @@ struct Client_Tree {
 
 const Client_Trees:&[Client_Tree] = &[
 	Client_Tree {
+
 		Directory:"Element/Sky/Source",
 
 		Extensions:&[".ts", ".tsx", ".js", ".jsx", ".mjs", ".astro"],
 
 		Forbid_Process_Environment:true,
 	},
+
 	Client_Tree {
+
 		Directory:"Element/Wind/Source",
 
 		Extensions:&[".ts", ".tsx", ".js", ".jsx", ".mjs"],
 
 		Forbid_Process_Environment:false,
 	},
+
 	Client_Tree {
+
 		Directory:"Element/Worker/Source",
 
 		Extensions:&[".ts", ".tsx", ".js", ".jsx", ".mjs"],
@@ -106,6 +118,7 @@ const Client_Trees:&[Client_Tree] = &[
 ];
 
 fn Is_Test_Or_Spec(Name:&str) -> bool {
+
 	for Marker in [".test.", ".spec."] {
 		if let Some(Position) = Name.rfind(Marker) {
 			let Rest = &Name[Position + Marker.len()..];
@@ -117,6 +130,7 @@ fn Is_Test_Or_Spec(Name:&str) -> bool {
 
 			let Rest =
 				match Rest.strip_prefix('j').or_else(|| Rest.strip_prefix('t'))
+
 				{
 					Some(Rest) => Rest,
 
@@ -139,9 +153,11 @@ fn Is_Test_Or_Spec(Name:&str) -> bool {
 }
 
 fn Is_Tier_Key(Key:&str) -> bool {
+
 	match Key.strip_prefix("Tier") {
 		Some(Rest) => {
 			!Rest.is_empty()
+
 				&& Rest.chars().all(|Each| Each.is_ascii_alphanumeric())
 		},
 
@@ -150,11 +166,13 @@ fn Is_Tier_Key(Key:&str) -> bool {
 }
 
 fn Is_Astro(Path:&std::path::Path) -> bool {
+
 	Path.extension().and_then(|Each| Each.to_str()) == Some("astro")
 }
 
 /// Run the compile-time define checks; returns a report.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("defines");
@@ -177,6 +195,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !Is_File(&Rust_Table_Path) {
 		Report.Error(
 			"read Build::Define::Table",
+
 			&format!("{} is missing", Relative_To(&Root, &Rust_Table_Path)),
 		);
 	} else {
@@ -192,6 +211,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		let Rust_Entries = match Parse::Extract_Rust_Define_Table(
 			&Rust_Text,
+
 			"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
 		) {
 			Ok(Entries) => Entries,
@@ -205,13 +225,16 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		Report.Check(
 			"Build::Define::Table exposes the shared define vocabulary",
+
 			Rust_Entries.len() == 11,
+
 			&format!("found {} entries", Rust_Entries.len()),
 		);
 
 		if !Is_File(&Ts_Table_Path) {
 			Report.Error(
 				"read Wind Defines.ts",
+
 				&format!("{} is missing", Relative_To(&Root, &Ts_Table_Path)),
 			);
 		} else {
@@ -237,6 +260,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			for Entry in &Ts_Entries {
 				if let Some(Key) = Entry.Define.strip_prefix("import.meta.env.")
+
 				{
 					Environment_Keys.insert(Key.to_string());
 				}
@@ -275,7 +299,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				for (Field, Rust_Value, Ts_Value) in [
 					("Env", &Rust_Row.Environment, &Ts_Row.Environment),
+
 					("Default", &Rust_Row.Default, &Ts_Row.Default),
+
 					("Kind", &Rust_Row.Kind, &Ts_Row.Kind),
 				] {
 					if Rust_Value != Ts_Value {
@@ -327,19 +353,25 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			Report.Check(
 				"ResolveDefines iterates the shared DefineTable",
+
 				Flags.Iterates_Table,
+
 				"",
 			);
 
 			Report.Check(
 				"ResolveDefines emits __DEV__ as a bare boolean string",
+
 				Flags.Dev_Bare,
+
 				"",
 			);
 
 			Report.Check(
 				"ResolveDefines emits __INCREMENT__ as a JSON string literal",
+
 				Flags.Increment_JSON,
+
 				"",
 			);
 
@@ -358,6 +390,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !Is_File(&Astro_Path) {
 		Report.Error(
 			"read Sky astro.config.ts",
+
 			&format!("{} is missing", Relative_To(&Root, &Astro_Path)),
 		);
 	} else {
@@ -375,6 +408,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Ok(None) => {
 				Report.Error(
 					"Sky astro.config.ts define block",
+
 					"no `define: {` block found",
 				)
 			},
@@ -390,7 +424,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				Report.Check(
 					"Sky define block emits __LAND_ROUTE__ as JSON.stringify(BakedRoute)",
+
 					Flags.Land_Route,
+
 					"",
 				);
 
@@ -464,10 +500,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			Ignore_Directories:&[
 				"Target",
+
 				"node_modules",
+
 				"Generated",
+
 				"Test",
+
 				"TestHarness",
+
 				"dist",
 			],
 
@@ -479,7 +520,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		for File in Walk(&Directory, &Walk_Options) {
 			Env_Candidates.push((
 				Tree.Forbid_Process_Environment,
+
 				Relative_To(&Root, &File),
+
 				File,
 			));
 		}
@@ -489,7 +532,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	// shared Maintain pool and fold in walk order below so scanned counts,
 	// violations and parse warnings keep the exact sequential order.
 	let Scan_Env = |Relative:&str,
+
 	                Forbid:bool,
+
 	                File:&std::path::Path|
 	 -> (bool, Vec<String>, Vec<(String, String)>) {
 		let Text = match Read_Text(File) {
@@ -498,9 +543,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Err(Error) => {
 				return (
 					false,
+
 					Vec::new(),
+
 					vec![(
 						String::from("client file read skipped"),
+
 						format!("{Relative}: {Error}"),
 					)],
 				);
@@ -525,15 +573,18 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if !Sky_Build_Time_Prefixes
 				.iter()
 				.any(|Prefix| Relative_To_Tree.starts_with(*Prefix))
+
 			{
 				match Parse::Extract_Process_Environment(
 					&Parse_Text,
+
 					&Parse_Path,
 				) {
 					Ok(Offsets) => {
 						for Offset in Offsets {
 							Violations.push(format!(
 								"{Relative}:{} process.env read in a client runtime module",
+
 								Line_At(&Parse_Text, Offset)
 							));
 						}
@@ -542,6 +593,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 					Err(Error) => {
 						Warnings.push((
 							String::from("client file parse skipped"),
+
 							format!("{Relative}: {Error}"),
 						));
 					},
@@ -554,6 +606,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				for Access in Accesses {
 					let Where = format!(
 						"{Relative}:{}",
+
 						Line_At(&Parse_Text, Access.Index)
 					);
 
@@ -576,7 +629,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 							let Key = Access.Key.unwrap_or_default();
 
 							if !Allowed_Environment_Keys.contains(&Key)
+
 								&& !Is_Tier_Key(&Key)
+
 							{
 								Violations.push(format!(
 									"{Where} import.meta.env.{Key} is not a build-time define, Vite built-in or Tier<Capability>"
@@ -592,6 +647,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Err(Error) => {
 				Warnings.push((
 					String::from("client file parse skipped"),
+
 					format!("{Relative}: {Error}"),
 				));
 			},
@@ -603,6 +659,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Env_Scans:Vec<(bool, Vec<String>, Vec<(String, String)>)> =
 		::Runtime::Pool::Ordered::Fn::Fn(
 			&Env_Candidates,
+
 			|(Forbid, Relative, File)| {
 				Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan_Env(
 					Relative, *Forbid, File,
@@ -629,9 +686,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Report.Warn(&Check, &Detail);
 		}
 	}
+
 	Report.Check(
 		"client modules were scanned for runtime env reads",
+
 		Scanned_Files > 0,
+
 		&format!("{Scanned_Files} file(s) scanned"),
 	);
 
@@ -649,6 +709,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if Violations.len() > 40 {
 			Report.Error(
 				"client runtime env access",
+
 				&format!("… +{} more", Violations.len() - 40),
 			);
 		}
@@ -672,10 +733,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			Ignore_Directories:&[
 				"Target",
+
 				"node_modules",
+
 				"Generated",
+
 				"Test",
+
 				"TestHarness",
+
 				"dist",
 			],
 
@@ -700,6 +766,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	// tier read counts, gating violations and parse warnings keep the exact
 	// sequential order.
 	let Scan_Tiers = |Relative:&str,
+
 	                  File:&std::path::Path|
 	 -> (usize, Vec<String>, Vec<(String, String)>) {
 		let Ok(Text) = Read_Text(File) else {
@@ -737,6 +804,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 						.unwrap_or(&[])
 						.windows(7)
 						.any(|Window| Window == b"__DEV__")
+
 					{
 						Violations.push(format!(
 							"{Relative}:{} reads globalThis.__LandTiers without a __DEV__ guard in the preceding 500 characters",
@@ -750,6 +818,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Err(Error) => {
 				Warnings.push((
 					String::from("client file parse skipped"),
+
 					format!("{Relative}: {Error}"),
 				));
 			},
@@ -780,6 +849,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Report.Warn(&Check, &Detail);
 		}
 	}
+
 	if Gating_Violations.is_empty() {
 		Report.Pass(
 			&format!(

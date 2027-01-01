@@ -11,6 +11,7 @@
 
 /// The selection pass.
 pub struct ProjectModelRow<'a> {
+
 	/// The class to project.
 	pub Type:&'a str,
 

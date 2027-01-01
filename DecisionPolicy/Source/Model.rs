@@ -247,42 +247,61 @@ Common::Define_Notice_Kind!(
 		"ChannelRouteAliases",
 		"Total"
 	],
+
 	Validate = Validate_Summary
 );
+
 /// Canonical Container row for the row counts.
 pub type SummaryContainer = Common::Notice::Row<SummaryKind>;
 
 // Canonical Container kind for one finding (`Body = Finding`).
 Common::Define_Notice_Kind!(
 	FindingKind,
+
 	"DecisionPolicyFinding",
+
 	Finding,
+
 	Columns = ["Severity", "Code", "Message", "Subject"],
+
 	Validate = Validate_Finding
 );
+
 /// Canonical Container row for one finding.
 pub type FindingContainer = Common::Notice::Row<FindingKind>;
 
 // Canonical Container kind for the derivation output (`Body = Output`).
 Common::Define_Notice_Kind!(
 	OutputKind,
+
 	"DecisionPolicyOutput",
+
 	Output,
+
 	Columns = [
 		"Schema",
+
 		"Domain",
+
 		"Version",
+
 		"Decisions",
+
 		"Summary",
+
 		"Findings",
+
 		"Digest"
 	],
+
 	Validate = Validate_Output
 );
+
 /// Canonical Container row for the derivation output.
 pub type OutputContainer = Common::Notice::Row<OutputKind>;
 
 impl Summary {
+
 	/// Total decisions measured in Containers (1 decision = 1 C).
 	pub fn Measure(&self) -> Common::Notice::ContainerCount {
 		Common::Notice::ContainerCount::New(self.Total as u64)
@@ -292,36 +311,43 @@ impl Summary {
 	pub fn As_Container(&self) -> SummaryContainer {
 		SummaryContainer::From_Body(
 			String::from("DecisionPolicy:Summary"),
+
 			*self,
 		)
 	}
 }
 
 impl Decision {
+
 	/// Wraps this decision as one canonical Container row.
 	pub fn As_Container(&self) -> DecisionContainer {
 		DecisionContainer::From_Body(
 			format!("Decision:{}/{}", self.Kind, self.Key),
+
 			self.clone(),
 		)
 	}
 }
 
 impl Finding {
+
 	/// Wraps this finding as one canonical Container row.
 	pub fn As_Container(&self) -> FindingContainer {
 		FindingContainer::From_Body(
 			format!("Finding:{}:{}", self.Code, self.Subject),
+
 			self.clone(),
 		)
 	}
 }
 
 impl Output {
+
 	/// Wraps this derivation output as one canonical Container row.
 	pub fn As_Container(&self) -> OutputContainer {
 		OutputContainer::From_Body(
 			String::from("DecisionPolicy:Output"),
+
 			self.clone(),
 		)
 	}

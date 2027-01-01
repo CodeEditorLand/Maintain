@@ -19,6 +19,7 @@
 
 /// Classifies audit findings into gate errors (any finding fails closed).
 pub fn Check_Findings(Findings:&[String]) -> Vec<String> {
+
 	Findings
 		.iter()
 		.filter(|Each| !Each.trim().is_empty())
@@ -28,6 +29,7 @@ pub fn Check_Findings(Findings:&[String]) -> Vec<String> {
 
 /// Runs the persisted Container/Carrier knowledge audit.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("carrier-knowledge");
@@ -41,6 +43,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if Errors.is_empty() {
 				Out.Pass(
 					"carrier-knowledge",
+
 					"all seven Container/Carrier knowledge families satisfy row, facet-subject, measurement-subject, channel-resolution, channel-identity and placeholder laws",
 				);
 			} else {
@@ -52,6 +55,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		Err(Why) => Out.Error(
 			"carrier-knowledge",
+
 			&format!("Store::Knowledge::Carrier::Audit: {Why}"),
 		),
 	}

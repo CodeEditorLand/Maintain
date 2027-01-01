@@ -116,6 +116,7 @@ pub fn Fn(
 
 	JSONL:bool,
 ) -> ErrorResultType<()> {
+
 	let Land_Root = Root::Fn::Fn()?;
 
 	let Force_Full = Full || Release;
@@ -185,7 +186,9 @@ pub fn Fn(
 
 				crate::Validate::Impact::Print_Plan_Closure(
 					&Land_Root,
+
 					&Selected,
+
 					Quiet,
 				);
 			}
@@ -267,13 +270,18 @@ pub fn Fn(
 
 	if !Force_Full
 		&& !crate::Validate::Incremental::Bypass_Active()
+
 		&& Passed
 		&& crate::Validate::Incremental::Last_Prune().is_none()
+
 	{
 		let _ = crate::Validate::Incremental::Prune_Except(
 			&Land_Root,
+
 			crate::Validate::Incremental::Gate_Owned_Namespaces,
+
 			None,
+
 			crate::Validate::Incremental::Maximum_Entries,
 		);
 	}
@@ -283,6 +291,7 @@ pub fn Fn(
 
 		None => crate::Validate::Impact::Closure_JSON(
 			&Land_Root,
+
 			&Select::Request::default(),
 		),
 	}
@@ -291,39 +300,56 @@ pub fn Fn(
 	let Extras:Vec<(&str, serde_json::Value)> = vec![
 		(
 			"full",
+
 			serde_json::json!(Force_Full),
 		),
+
 		("impact", Impact),
+
 		(
 			"outcomes",
+
 			crate::Validate::Incremental::Outcomes_JSON(&Land_Root),
 		),
+
 		(
 			"shard_provenance",
+
 			crate::Provenance::Shard::Report_JSON(&Land_Root),
 		),
+
 		(
 			"certificate_outcomes",
+
 			crate::Validate::Certificate::Outcomes_JSON(&Land_Root),
 		),
+
 		(
 			"savings",
+
 			crate::Validate::Incremental::Savings_JSON(
 				&Land_Root,
+
 				Selection.as_ref(),
+
 				&Hosted::Stage::Read(),
+
 				"Maintain.Validate",
 			),
 		),
+
 		(
 			"selection",
+
 			Selection
 				.as_ref()
 				.map(|Each| Each.To_JSON())
 				.unwrap_or(serde_json::Value::Null),
 		),
+
 		(
 			"verification_prune",
+
 			crate::Validate::Incremental::Last_Prune()
 				.map(|Each| Each.To_JSON())
 				.unwrap_or(serde_json::Value::Null),
@@ -339,11 +365,13 @@ pub fn Fn(
 
 		println!(
 			"{}",
+
 			serde_json::json!({"kind":"shard-provenance","shard_provenance":crate::Provenance::Shard::Report_JSON(&Land_Root)})
 		);
 
 		println!(
 			"{}",
+
 			serde_json::json!({"kind":"certificate-outcomes","certificate_outcomes":crate::Validate::Certificate::Outcomes_JSON(&Land_Root)})
 		);
 
@@ -351,17 +379,22 @@ pub fn Fn(
 			.iter()
 			.find(|Each| Each.0 == "impact")
 			.map(|Each| &Each.1)
+
 		{
 			println!(
 				"{}",
+
 				serde_json::json!({"kind":"impact","impact":Impact})
 			);
 		}
 
 		let Savings = crate::Validate::Incremental::Savings_JSON(
 			&Land_Root,
+
 			Selection.as_ref(),
+
 			&Hosted::Stage::Read(),
+
 			"Maintain.Validate",
 		);
 
@@ -370,6 +403,7 @@ pub fn Fn(
 		if let Some(Prune) = crate::Validate::Incremental::Last_Prune() {
 			println!(
 				"{}",
+
 				serde_json::json!({"kind":"verification-prune","verification_prune":Prune.To_JSON()})
 			);
 		}
@@ -381,7 +415,9 @@ pub fn Fn(
 
 			crate::Validate::Impact::Print_Plan_Closure(
 				&Land_Root,
+
 				Selected,
+
 				Quiet,
 			);
 		}
@@ -389,18 +425,25 @@ pub fn Fn(
 		if Outcomes {
 			crate::Validate::Incremental::Print_Outcomes(
 				&Land_Root,
+
 				false,
+
 				false,
+
 				Quiet,
 			);
 
 			if !Quiet {
 				println!(
 					"SAVINGS {}",
+
 					crate::Validate::Incremental::Savings_Summary(
 						&Land_Root,
+
 						Selection.as_ref(),
+
 						&Hosted::Stage::Read(),
+
 						"Maintain.Validate",
 					)
 				);
@@ -424,8 +467,11 @@ pub fn Fn(
 
 	let _ = crate::Performance::Metrics::Emit_Process_With_Bypass(
 		&Land_Root,
+
 		Metrics_Selection,
+
 		None,
+
 		Force_Full,
 	);
 
@@ -441,6 +487,7 @@ pub fn Fn(
 
 			Err(RuntimeErrorEnum::Refused(format!(
 				"validation failed: {} error(s), {} warning(s)",
+
 				Counts.Error, Counts.Warning
 			)))
 		},
@@ -448,6 +495,7 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+
 use ::Runtime::Root;
 
 use crate::Validate::Select;

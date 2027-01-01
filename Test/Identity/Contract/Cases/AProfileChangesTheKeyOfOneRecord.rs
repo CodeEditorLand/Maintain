@@ -4,6 +4,7 @@
 /// `Sorted`, and both are 64 characters.
 #[test]
 fn AProfileChangesTheKeyOfOneRecord() {
+
 	let Identity = Record();
 
 	let Default = Fingerprint::Fn(&Identity);

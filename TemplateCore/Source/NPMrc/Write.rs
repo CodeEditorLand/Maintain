@@ -17,6 +17,7 @@
 /// Returns an error when the template cannot be rendered, an existing file
 /// cannot be read, or a write fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
+
 	let mut Targets:Vec<std::path::PathBuf> = vec![LandRoot.join(".npmrc")];
 
 	for Entry in Hosted::Workspace::Element_Directories(LandRoot) {
@@ -38,7 +39,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let Digest = Hosted::Stage::Digest_Parts(&[
 		"land.template-npmrc/1",
+
 		super::Source::Const,
+
 		&At_List_Text,
 	]);
 
@@ -46,11 +49,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let Identity = crate::Stage::Identity(
 		"npmrc",
+
 		&crate::Stage::Input("npmrc", &At_List_Text, &Digest),
 	);
 
 	if let Hosted::Stage::Cache::Probe::Hit(_) =
 		crate::Stage::Probe(LandRoot, &Manager, &Identity)
+
 	{
 		return Ok(false);
 	}

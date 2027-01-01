@@ -16,6 +16,7 @@
 /// One artefact a generator wrote, or would write.
 #[derive(Debug, Clone)]
 pub struct EngineEmit {
+
 	/// The file the generator wrote, or would write.
 	pub Path:PathBuf,
 

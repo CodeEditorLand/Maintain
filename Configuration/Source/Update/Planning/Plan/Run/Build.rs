@@ -73,6 +73,7 @@ pub fn Fn(
 
 	Intent:Intent::ModelIntent,
 ) -> ErrorResultType<PlanningPlanRow> {
+
 	let mut Out = PlanningPlanRow {
 		Actions:Vec::new(),
 
@@ -140,8 +141,11 @@ pub fn Fn(
 
 	Out.Summary = format!(
 		"{}: {} action(s), {} refusal(s)",
+
 		Resolved.Mode,
+
 		Out.Actions.len(),
+
 		Out.Refusals.len()
 	);
 

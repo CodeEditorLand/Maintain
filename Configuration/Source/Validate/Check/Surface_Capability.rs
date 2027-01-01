@@ -32,6 +32,7 @@ use ::ValidateModel::{Options, Report};
 
 /// Runs the routed capability-attribution checks over the derived SurfaceDescriptor rows.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("surface-capability");
@@ -62,6 +63,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Errors.is_empty() {
 		Out.Pass(
 			"capability-attribution",
+
 			"every routed capability IPC/handler/surface row and Service row carries the derived capability, owner, tier, guard, implementation, state and anchors",
 		);
 	} else {
@@ -75,6 +77,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// Capability of one IPC wire or handler wire from the single route-tier owner.
 fn Capability_Of_Wire(Wire:&str) -> Option<&'static str> {
+
 	let Prefix = Wire
 		.split(|Each:char| Each == ':' || Each == '.')
 		.next()
@@ -99,6 +102,7 @@ fn Capability_Of_Wire(Wire:&str) -> Option<&'static str> {
 /// Whether a Surface-family member names `Capability` through the derived
 /// `create<Capability>` / exact-name grammar.
 fn Surface_Matches_Capability(Member:&str, Capability:&str) -> bool {
+
 	let Leaf = Member.rsplit('/').next().unwrap_or(Member);
 
 	Leaf == Capability || Leaf.strip_prefix("create") == Some(Capability)
@@ -107,8 +111,10 @@ fn Surface_Matches_Capability(Member:&str, Capability:&str) -> bool {
 /// Checks one routed capability against the derived rows.
 pub fn Check_Capability(
 	Rows:&[Common::Surface::Descriptor::Struct],
+
 	Capability:&str,
 ) -> Vec<String> {
+
 	let mut Errors:Vec<String> = Vec::new();
 
 	let Some(Cap) = ::FeatureCore::Registry::Find_Capability(Capability) else {
@@ -131,6 +137,7 @@ pub fn Check_Capability(
 
 	let Expected_Guard = format!(
 		"OwnerGate:{Expected_Host};Tier:{}",
+
 		Cap.TierGate.Key()
 	);
 
@@ -143,6 +150,7 @@ pub fn Check_Capability(
 			if Row.Capability != Capability {
 				Errors.push(format!(
 					"surface-capability: capability `{Capability}` Service row carries capability `{}`",
+
 					Row.Capability
 				));
 			}
@@ -150,6 +158,7 @@ pub fn Check_Capability(
 			if Row.Owner != Expected_Owner {
 				Errors.push(format!(
 					"surface-capability: capability `{Capability}` Service row owner `{}` disagrees with `{Expected_Owner}`",
+
 					Row.Owner
 				));
 			}
@@ -157,6 +166,7 @@ pub fn Check_Capability(
 			if Row.Tier != Expected_Tier {
 				Errors.push(format!(
 					"surface-capability: capability `{Capability}` Service row tier `{}` disagrees with `{Expected_Tier}`",
+
 					Row.Tier
 				));
 			}
@@ -164,7 +174,9 @@ pub fn Check_Capability(
 			if Row.Implementation != Expected_Implementation {
 				Errors.push(format!(
 					"surface-capability: capability `{Capability}` Service row implementation `{}` disagrees with `{}`",
+
 					Row.Implementation.As_Str(),
+
 					Expected_Implementation.As_Str()
 				));
 			}
@@ -172,6 +184,7 @@ pub fn Check_Capability(
 			if Row.Guard != Expected_Guard {
 				Errors.push(format!(
 					"surface-capability: capability `{Capability}` Service row guard `{}` disagrees with `{Expected_Guard}`",
+
 					Row.Guard
 				));
 			}
@@ -204,6 +217,7 @@ pub fn Check_Capability(
 			if Row.Capability != Capability {
 				Errors.push(format!(
 					"surface-capability: surface row `{}` carries capability `{}`, expected `{Capability}`",
+
 					Row.Member, Row.Capability
 				));
 			}
@@ -211,6 +225,7 @@ pub fn Check_Capability(
 			if Row.Tier != Expected_Tier {
 				Errors.push(format!(
 					"surface-capability: surface row `{}` carries tier `{}`, expected `{Expected_Tier}`",
+
 					Row.Member, Row.Tier
 				));
 			}
@@ -233,6 +248,7 @@ pub fn Check_Capability(
 		if Row.Capability != Capability {
 			Errors.push(format!(
 				"surface-capability: row `{}` carries capability `{}`, expected `{Capability}`",
+
 				Row.Member, Row.Capability
 			));
 		}
@@ -240,16 +256,20 @@ pub fn Check_Capability(
 		if Row.Tier != Expected_Tier {
 			Errors.push(format!(
 				"surface-capability: row `{}` carries tier `{}`, expected `{Expected_Tier}`",
+
 				Row.Member, Row.Tier
 			));
 		}
 
 		if Expected_Host == ::FeatureCore::Service::Host_Rust {
 			if !Row.Guard.contains("OwnerGate:")
+
 				|| !Row.Guard.contains("Tier:")
+
 			{
 				Errors.push(format!(
 					"surface-capability: row `{}` guard `{}` lacks the derived OwnerGate/Tier policy",
+
 					Row.Member, Row.Guard
 				));
 			}
@@ -257,6 +277,7 @@ pub fn Check_Capability(
 			if Row.Owner != Expected_Owner {
 				Errors.push(format!(
 					"surface-capability: Rust-host row `{}` owner `{}` disagrees with `{Expected_Owner}`",
+
 					Row.Member, Row.Owner
 				));
 			}
@@ -264,8 +285,11 @@ pub fn Check_Capability(
 			if Row.Implementation != Expected_Implementation {
 				Errors.push(format!(
 					"surface-capability: Rust-host row `{}` implementation `{}` disagrees with `{}`",
+
 					Row.Member,
+
 					Row.Implementation.As_Str(),
+
 					Expected_Implementation.As_Str()
 				));
 			}
@@ -275,18 +299,22 @@ pub fn Check_Capability(
 			{
 				Errors.push(format!(
 					"surface-capability: Rust-host row `{}` state `{}` is below Implemented",
+
 					Row.Member,
+
 					Row.State.As_Str()
 				));
 			}
 		}
 
 		if Row.Tests.trim().is_empty()
+
 			|| Row.Tests == "None"
 			|| Row.Tests == "Pending"
 		{
 			Errors.push(format!(
 				"surface-capability: row `{}` has no concrete Tests anchor",
+
 				Row.Member
 			));
 		}
@@ -294,6 +322,7 @@ pub fn Check_Capability(
 		if !Common::Surface::Validate::Conform::Is_Derived_Source(&Row.Source) {
 			Errors.push(format!(
 				"surface-capability: row `{}` source `{}` is not derived",
+
 				Row.Member, Row.Source
 			));
 		}
@@ -310,6 +339,7 @@ pub fn Check_Capability(
 
 /// Checks every route-tier routed capability.
 pub fn Check_Rows(Rows:&[Common::Surface::Descriptor::Struct]) -> Vec<String> {
+
 	let mut Errors:Vec<String> = Vec::new();
 
 	let mut Seen:std::collections::BTreeSet<&'static str> =
@@ -329,55 +359,99 @@ pub fn Check_Rows(Rows:&[Common::Surface::Descriptor::Struct]) -> Vec<String> {
 #[cfg(test)]
 mod Test {
 	use super::*;
+
 	use Common::Surface::State::{Implementation, Lifecycle, Verification};
 
 	fn Row(
 		Capability:&str,
+
 		Owner:&str,
+
 		Implementation:Implementation::Enum,
+
 		State:Lifecycle::Enum,
+
 		Guard:&str,
+
 		Tests:&str,
+
 		Source:&str,
+
 		Shape:&str,
+
 		Member:&str,
+
 		Family:&str,
+
 		Tier:&str,
 	) -> Common::Surface::Descriptor::Struct {
 		Common::Surface::Descriptor::Struct {
 			ID:format!("{Shape}:{Shape}.{Member}"),
+
 			Kind:Common::Surface::Kind::Enum::HostBoundaryIPC,
+
 			Pattern:Common::Surface::Pattern::Enum::RequestResponse,
+
 			Shape:Shape.to_string(),
+
 			Member:Member.to_string(),
+
 			TypeSignature:String::new(),
+
 			Direction:"ClientToHost".to_string(),
+
 			Request:String::new(),
+
 			Response:String::new(),
+
 			Event:"None".to_string(),
+
 			Stream:"None".to_string(),
+
 			Handle:"None".to_string(),
+
 			Key:"string".to_string(),
+
 			Codec:"Hosted::Boundary".to_string(),
+
 			Owner:Owner.to_string(),
+
 			ReplyPolicy:"Reply".to_string(),
+
 			EffectPolicy:"None".to_string(),
+
 			Guard:Guard.to_string(),
+
 			SessionScope:"Session".to_string(),
+
 			Capability:Capability.to_string(),
+
 			Tier:Tier.to_string(),
+
 			Provenance:"Maintain.Codegen.Transport@SurfaceDescriptor/1".to_string(),
+
 			Certificate:"Land.SurfaceDescriptor/1".to_string(),
+
 			Tests:Tests.to_string(),
+
 			Family:Family.to_string(),
+
 			Source:Source.to_string(),
+
 			State,
+
 			Implementation,
+
 			Verification:Verification::Enum::Static,
+
 			Weight:1,
+
 			Tile:String::new(),
+
 			Match:String::new(),
+
 			Provider:"DefaultProvider".to_string(),
+
 			RowState:"Descriptor".to_string(),
 		}
 	}
@@ -387,28 +461,49 @@ mod Test {
 		let Good = vec![
 			Row(
 				"OutputChannel",
+
 				"Mountain",
+
 				Implementation::Enum::Native,
+
 				Lifecycle::Enum::Implemented,
+
 				"OwnerGate:RustHost;Tier:Routed",
+
 				"wire-owner:output:",
+
 				"Transport::Manifest::Entry",
+
 				"IPC",
+
 				"output:create",
+
 				"IPC",
+
 				"Mountain",
 			),
+
 			Row(
 				"OutputChannel",
+
 				"Mountain",
+
 				Implementation::Enum::Native,
+
 				Lifecycle::Enum::Described,
+
 				"OwnerGate:RustHost;Tier:Routed",
+
 				"Element/Maintain/Configuration/Source/FeatureCore/Tests.rs",
+
 				"Store::Derived::FeatureGraph",
+
 				"Service",
+
 				"OutputChannel",
+
 				"Service",
+
 				"Mountain",
 			),
 		];

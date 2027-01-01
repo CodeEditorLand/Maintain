@@ -3,6 +3,7 @@
 /// The pinned discard ack yields its reason.
 #[test]
 fn Discard_Pinned_ProgressReport() {
+
 	let Relative = "Element/Mountain/Configuration/Source/IPC/\
 	                WindServiceHandlers/Editor/UI/Progress/ProgressReport.rs";
 
@@ -13,6 +14,7 @@ fn Discard_Pinned_ProgressReport() {
 
 	assert!(
 		Rows.iter().any(|Each| Each.Reason == "UI:ProgressReport"),
+
 		"the ack reason is read: {Rows:?}"
 	);
 }

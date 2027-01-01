@@ -2,6 +2,7 @@
 
 /// A schema-2 record, so a test can seal one record under two profiles.
 pub(crate) fn Fn() -> Identity::IdentityIdentity {
+
 	Identity::IdentityIdentity {
 		Composition:crate::Support::Complete::Fn("composition"),
 

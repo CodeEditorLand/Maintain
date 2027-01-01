@@ -21,6 +21,7 @@
 pub fn Fn(
 	Path: &Path,
 ) -> Result<Vec<Candidate::ResolveCandidate>, Fault::ResolveFaultEnum> {
+
 	let Fact = super::Load::Fn(Path)?;
 
 	let mut Out: Vec<Candidate::ResolveCandidate> = Fact

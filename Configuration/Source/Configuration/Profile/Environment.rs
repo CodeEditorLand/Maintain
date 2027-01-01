@@ -19,6 +19,7 @@
 
 /// Resolve the environment variables one profile contributes.
 pub fn Fn(Config:&MaintainConfigurationRow, Name:&str) -> BBTreeMap<String, String> {
+
 	let mut Vars:BBTreeMap<String, String> = match &Config.Templates {
 		Some(Templates) => Templates
 			.Environment
@@ -41,6 +42,7 @@ pub fn Fn(Config:&MaintainConfigurationRow, Name:&str) -> BBTreeMap<String, Stri
 
 	Vars.insert(
 		crate::Configuration::Workbench::Default::Fn(Config, Name),
+
 		"true".to_string(),
 	);
 

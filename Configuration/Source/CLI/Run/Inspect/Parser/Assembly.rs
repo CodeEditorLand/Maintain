@@ -12,6 +12,7 @@
 
 /// Parse an assembly file and print its digest.
 pub fn Fn(Path:Option<std::path::PathBuf>) -> ErrorResultType<()> {
+
 	match Path {
 		Some(Path) => {
 			let Text = crate::CLI::Run::Contract::ReadFile::Fn(&Path)?;
@@ -29,15 +30,20 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> ErrorResultType<()> {
 
 			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::RecordWord::Done,
+
 				&[&Path.display().to_string(), &Parsed.Digest()],
 			);
 
 			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::RecordWord::Note,
+
 				&[
 					"Declaration",
+
 					&Parsed.Materials.len().to_string(),
+
 					&Parsed.Requires.len().to_string(),
+
 					&Parsed.Provides.len().to_string(),
 				],
 			);
@@ -55,18 +61,25 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> ErrorResultType<()> {
 
 			let Root = Compositional::Graph::Vocabulary::Node::From_Kind::Fn(
 				"assembly",
+
 				&Declaration.Name,
 			)
 			.expect("assembly node kind");
 
 			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::RecordWord::Kind,
+
 				&[
 					"Assembly",
+
 					&Declaration.Name,
+
 					&::MaintainDeclaration::Assembly::Addresses().len().to_string(),
+
 					&Graph.Body.Nodes.len().to_string(),
+
 					&Graph.Body.Connections.len().to_string(),
+
 					&Compositional::Graph::Structure::Connective::Closure::Fn(&Graph, &Root)
 						.len()
 						.to_string(),
@@ -75,10 +88,14 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> ErrorResultType<()> {
 
 			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::RecordWord::Note,
+
 				&[
 					"Declaration",
+
 					&Declaration.Materials.len().to_string(),
+
 					&Declaration.Requires.len().to_string(),
+
 					&Declaration.Provides.len().to_string(),
 				],
 			);

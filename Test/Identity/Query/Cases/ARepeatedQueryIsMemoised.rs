@@ -3,6 +3,7 @@
 /// Assert a repeated query on one database returns the same key.
 #[test]
 fn ARepeatedQueryIsMemoised() {
+
 	let Each = crate::Support::Record::Fn();
 
 	let mut Database = Database::Store::DatabaseStoreRow::default();
@@ -11,6 +12,7 @@ fn ARepeatedQueryIsMemoised() {
 
 	assert_eq!(
 		Build::Fn(&Database, Input).clone(),
+
 		Build::Fn(&Database, Input).clone()
 	);
 }

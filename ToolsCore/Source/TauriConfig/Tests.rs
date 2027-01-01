@@ -5,13 +5,16 @@ use std::path::PathBuf;
 use super::{BASE, Configs, ReadBase, Validate_Configs};
 
 fn TempDirectory(Name:&str) -> PathBuf {
+
 	static Next:std::sync::atomic::AtomicUsize =
 		std::sync::atomic::AtomicUsize::new(0);
 
 	TestSupport::Scratch::Dir::Fn(
 		"land-tauri-config",
+
 		&format!(
 			"{Name}-{}",
+
 			Next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 		),
 	)
@@ -19,6 +22,7 @@ fn TempDirectory(Name:&str) -> PathBuf {
 
 #[test]
 fn ReadBaseAndAccessorsExposeOneTypedModel() {
+
 	let Root = TempDirectory("model");
 
 	let Base = Root.join(BASE);
@@ -42,6 +46,7 @@ fn ReadBaseAndAccessorsExposeOneTypedModel() {
 
 	assert_eq!(
 		Configs.WithGlobalTauri(),
+
 		Some(&serde_json::Value::Bool(false))
 	);
 
@@ -56,15 +61,21 @@ fn ReadBaseAndAccessorsExposeOneTypedModel() {
 
 #[test]
 fn ConfigsValidateRefusesEmptyRecordedErrorMessagesAndAcceptsTypedRows() {
+
 	assert!(Validate_Configs(&Configs::default()).is_ok());
+
 	let Empty = Configs { Errors:vec![String::from("   ")], ..Configs::default() };
+
 	assert!(Validate_Configs(&Empty).is_err());
+
 	let Parse_Error = Configs { Errors:vec![String::from("parse failed")], ..Configs::default() };
+
 	assert!(Validate_Configs(&Parse_Error).is_ok());
 }
 
 #[test]
 fn InvalidOptionalConfigIsRecordedNotDroppedSilently() {
+
 	let Root = TempDirectory("invalid");
 
 	std::fs::create_dir_all(Root.join("Element/Mountain/Configuration"))

@@ -2,9 +2,13 @@
 
 /// Whether `Relative` is a safe path below the bundle directory.
 pub(crate) fn Fn(Relative:&str) -> bool {
+
 	if Relative.is_empty()
+
 		|| Relative.starts_with('/')
+
 		|| Relative.starts_with('\\')
+
 	{
 		return false;
 	}
@@ -30,4 +34,5 @@ use crate::Build::{
 		},
 	},
 };
+
 use self::Fn as Safe_Relative;

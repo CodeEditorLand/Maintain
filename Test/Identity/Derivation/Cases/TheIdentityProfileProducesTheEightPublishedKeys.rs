@@ -3,6 +3,7 @@
 /// Assert the 8 published keys replay, including the exact minimal key.
 #[test]
 fn TheIdentityProfileProducesTheEightPublishedKeys() {
+
 	let Cases = Cases();
 
 	assert_eq!(Cases.len(), 8, "the published vector count");
@@ -14,6 +15,7 @@ fn TheIdentityProfileProducesTheEightPublishedKeys() {
 			.expect("the minimal case")
 			.Build
 			.Text(),
+
 		"957d875d139f5a5a6a78ae140d69ed7aac447516aeb6ed5465ae78d422b81020"
 	);
 

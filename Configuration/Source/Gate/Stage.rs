@@ -90,6 +90,7 @@ pub fn Outcome_At(Name:&str) -> String { format!("gate:{Name}#Outcome") }
 pub fn Outcome_Containers(
 	Outcomes:&[crate::Gate::Outcome::GateOutcomeRow],
 ) -> Vec<crate::Gate::Outcome::GateOutcome> {
+
 	Outcomes
 		.iter()
 		.map(|Each| Each.As_Container(&Each.Name))
@@ -100,6 +101,7 @@ pub fn Outcome_Containers(
 pub fn Validate_Outcomes(
 	Outcomes:&[crate::Gate::Outcome::GateOutcomeRow],
 ) -> Result<(), String> {
+
 	for Container in Outcome_Containers(Outcomes) {
 		Container.Validate()?;
 	}
@@ -109,6 +111,7 @@ pub fn Validate_Outcomes(
 
 /// Append one length-prefixed text field (`<len>:<text>\n`).
 fn Push_Field(Out:&mut Vec<u8>, Value:&str) {
+
 	Out.extend_from_slice(Value.len().to_string().as_bytes());
 
 	Out.push(b':');
@@ -120,6 +123,7 @@ fn Push_Field(Out:&mut Vec<u8>, Value:&str) {
 
 /// Canonical bytes of one ordered outcome row list.
 pub fn Encode_Outcomes(Outcomes:&[crate::Gate::Outcome::GateOutcomeRow]) -> Vec<u8> {
+
 	let mut Out:Vec<u8> = Vec::new();
 
 	Out.extend_from_slice(Schema.as_bytes());
@@ -148,6 +152,7 @@ pub fn Encode_Outcomes(Outcomes:&[crate::Gate::Outcome::GateOutcomeRow]) -> Vec<
 }
 
 fn Take_Line<'a>(Bytes:&'a [u8], At:&mut usize) -> Option<&'a str> {
+
 	let Rest = Bytes.get(*At..)?;
 
 	let End = Rest.iter().position(|Each| *Each == b'\n')?;
@@ -160,6 +165,7 @@ fn Take_Line<'a>(Bytes:&'a [u8], At:&mut usize) -> Option<&'a str> {
 }
 
 fn Take_Field<'a>(Bytes:&'a [u8], At:&mut usize) -> Option<&'a str> {
+
 	let Rest = Bytes.get(*At..)?;
 
 	let Colon = Rest.iter().position(|Each| *Each == b':')?;
@@ -186,6 +192,7 @@ fn Take_Field<'a>(Bytes:&'a [u8], At:&mut usize) -> Option<&'a str> {
 pub fn Decode_Outcomes(
 	Bytes:&[u8],
 ) -> Option<Vec<crate::Gate::Outcome::GateOutcomeRow>> {
+
 	let mut At = 0usize;
 
 	if Take_Line(Bytes, &mut At)? != Schema {
@@ -217,11 +224,13 @@ pub fn Decode_Outcomes(
 
 /// SHA-256 of the canonical encoded outcome rows.
 pub fn Digest_Outcomes(Outcomes:&[crate::Gate::Outcome::GateOutcomeRow]) -> String {
+
 	Hosted::Digest::Bytes::Fn(&Encode_Outcomes(Outcomes))
 }
 
 /// Configuration digest for one gate stage slot.
 pub fn Configuration_Digest(Configuration:&[(&str, &str)]) -> String {
+
 	::Generator::Provenance::Digest::Configuration_Digest(Configuration)
 }
 
@@ -233,6 +242,7 @@ pub fn Identity(
 
 	Configuration_Digest:&str,
 ) -> Hosted::Stage::Cache::Identity {
+
 	Hosted::Stage::Cache::Identity::New(Namespace, Name, &Generator())
 		.With_Input(Input_Digest)
 		.With_Configuration(Configuration_Digest)
@@ -240,6 +250,7 @@ pub fn Identity(
 
 /// Result of one gate outcome cache probe.
 pub enum Decision {
+
 	/// Recorded outcomes were verified from the content-addressed object.
 	Hit { Outcomes:Vec<crate::Gate::Outcome::GateOutcomeRow>, Output_Digest:String },
 
@@ -254,6 +265,7 @@ fn Outcomes_Current(
 
 	Outputs:&[Hosted::Stage::Cache::Output],
 ) -> Hosted::Stage::Cache::Output_State {
+
 	if Outputs.len() != 1 {
 		return Hosted::Stage::Cache::Output_State::Missing;
 	}
@@ -297,6 +309,7 @@ pub fn Probe(
 
 	Configuration_Digest:&str,
 ) -> Decision {
+
 	if crate::Validate::Incremental::Bypass_Active() {
 		return Decision::Miss {
 			Cache:Hosted::Stage::Cache_Status::Uncached,
@@ -323,6 +336,7 @@ pub fn Probe(
 
 			let Some(Bytes) =
 				Hosted::Stage::Cache::Read_Object(Manager, &Each.Digest)
+
 			else {
 				return Decision::Miss {
 					Cache:Hosted::Stage::Cache_Status::Miss,
@@ -366,6 +380,7 @@ pub fn Record(
 
 	Outcomes:&[crate::Gate::Outcome::GateOutcomeRow],
 ) -> bool {
+
 	if crate::Validate::Incremental::Bypass_Active() {
 		return false;
 	}
@@ -387,16 +402,23 @@ pub fn Record(
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Gate",
+
 		&Identity,
+
 		&Output_Digest,
+
 		Outputs,
 	);
 
 	Hosted::Stage::Cache::Record_With(
 		Manager,
+
 		Root,
+
 		&Identity,
+
 		&Marker,
+
 		|Output| {
 			if Output.At == Outcome_At(Name) {
 				Some(Bytes.clone())
@@ -420,22 +442,32 @@ pub fn Run<F>(
 	Body:F,
 ) -> (
 	Vec<crate::Gate::Outcome::GateOutcomeRow>,
+
 	Hosted::Stage::Cache_Status,
+
 	Hosted::Stage::Why_Rebuilt,
+
 	Option<String>,
+
 	Option<String>,
 )
+
 where
 	F: FnOnce() -> Vec<crate::Gate::Outcome::GateOutcomeRow>, {
+
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 	match Probe(&Manager, Name, Input_Digest, Configuration_Digest) {
 		Decision::Hit { Outcomes, Output_Digest } => {
 			(
 				Outcomes,
+
 				Hosted::Stage::Cache_Status::Hit,
+
 				Hosted::Stage::Why_Rebuilt::Current,
+
 				Some(Input_Digest.to_string()),
+
 				Some(Output_Digest),
 			)
 		},
@@ -446,13 +478,20 @@ where
 			let mut Output_Digest = None;
 
 			if !Outcomes.is_empty()
+
 				&& Outcomes.iter().all(|Each| Each.Passed)
+
 				&& Record(
 					&Manager,
+
 					Root,
+
 					Name,
+
 					Input_Digest,
+
 					Configuration_Digest,
+
 					&Outcomes,
 				) {
 				let Outputs = vec![Hosted::Stage::Cache::Output {
@@ -467,9 +506,13 @@ where
 
 			(
 				Outcomes,
+
 				Cache,
+
 				Why,
+
 				Some(Input_Digest.to_string()),
+
 				Output_Digest,
 			)
 		},
@@ -478,18 +521,30 @@ where
 
 /// Semantic input digest of the full gate harness on `Root`.
 pub fn Input_Digest(Root:&std::path::Path) -> String {
+
 	let mut Declared:Vec<String> = [
 		"Element/Maintain/Configuration/Source/Gate",
+
 		"Element/Maintain/Configuration/Source/Gate.rs",
+
 		"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
 		"Element/Maintain/Configuration/Source/Gate/Incremental.rs",
+
 		"Element/Maintain/Configuration/Source/Validate",
+
 		"Element/Maintain/ValidateModel/Source",
+
 		"Element/Maintain/Configuration/Source/Registry.rs",
+
 		"Element/Maintain/Configuration/Source/VerificationMatrix",
+
 		"Element/Maintain/VerificationMatrix/Source",
+
 		"Element/Maintain/Configuration/Source/Provenance",
+
 		"Element/Maintain/Generator/Source/Provenance",
+
 		"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 	]
 	.iter()
@@ -503,6 +558,7 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 					if let Some(Row) = ::GeneratorRegistry::Owners()
 						.iter()
 						.find(|Row| Row.Name == Each.Value)
+
 					{
 						Declared.push(Row.Root.to_string());
 					}
@@ -517,6 +573,7 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 		let Expanded =
 			crate::Validate::Incremental::Declared_Inputs_With_Outputs(
 				Check.Name,
+
 				crate::Gate::Checks::Inputs(Check.Name),
 			);
 
@@ -570,6 +627,7 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 
 				for Family in
 				Rest::CLI::Run::Inspect::Fact::FactTable::Product::Store_Tables()
+
 			{
 				if let Ok(Digest) = Snapshot.Digest(Family) {
 					Family_Parts.push(format!("{Family}={Digest}"));
@@ -593,8 +651,11 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 
 	let mut Fact_Parts:Vec<String> = vec![
 		Facts.Fresh.to_string(),
+
 		Facts.Tables.to_string(),
+
 		Facts.Rows.to_string(),
+
 		Facts.Files.to_string(),
 	];
 
@@ -608,8 +669,11 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 
 	Hosted::Stage::Digest_Parts(&[
 		Declared_Digest.as_str(),
+
 		Manifest_Digest.as_str(),
+
 		Store_Digest.as_str(),
+
 		Facts_Digest.as_str(),
 	])
 }

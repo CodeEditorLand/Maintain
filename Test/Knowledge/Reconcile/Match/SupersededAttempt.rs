@@ -3,6 +3,7 @@
 /// A failed attempt followed by a success is history, not a defect.
 #[test]
 fn SupersededAttempt() {
+
 	let Each = crate::Support::Root::Fn("superseded");
 
 	crate::Support::Plan::Fn(&Each, &["A"]);
@@ -15,17 +16,21 @@ fn SupersededAttempt() {
 
 	assert!(
 		Report.Missing.is_empty(),
+
 		"a successful attempt satisfies the operation"
 	);
 
 	assert!(
 		Report.Failed.is_empty(),
+
 		"the failure is superseded, not outstanding"
 	);
 
 	assert_eq!(
 		Report.Superseded,
+
 		vec!["A".to_string()],
+
 		"the failed attempt is kept as history"
 	);
 

@@ -4,6 +4,7 @@
 /// fingerprint.
 #[test]
 fn ChangingTheRecordMovesTheKey() {
+
 	let Each = crate::Support::Record::Fn();
 
 	let mut Database = Database::Store::DatabaseStoreRow::default();

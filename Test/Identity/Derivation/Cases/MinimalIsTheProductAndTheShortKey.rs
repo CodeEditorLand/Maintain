@@ -3,6 +3,7 @@
 /// Assert the minimal projection is `product/short-key`.
 #[test]
 fn MinimalIsTheProductAndTheShortKey() {
+
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Minimal")
@@ -11,9 +12,12 @@ fn MinimalIsTheProductAndTheShortKey() {
 	assert_eq!(
 		Render::Fn(
 			Render::Projection::RenderProjection::Minimal,
+
 			&Each.Identity,
+
 			&Each.Build
 		),
+
 		"Maintain/957d875d139f"
 	);
 }

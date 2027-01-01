@@ -11,6 +11,7 @@
 //!   contract.
 
 impl RecordClient {
+
 	/// Read the construction configuration from the environment.
 	///
 	/// `Ok(None)` means the caller explicitly chose `Frozen`: no exchange runs
@@ -61,6 +62,7 @@ impl RecordClient {
 					"LAND_MAINTAIN must name a file and LAND_EDITOR a \
 					 directory: {} / {}",
 					Tool.display(),
+
 					Editor.display()
 				));
 			},
@@ -68,6 +70,7 @@ impl RecordClient {
 
 		match Pin.len() == 40
 			&& Pin.bytes().all(|Byte| Byte.is_ascii_hexdigit())
+
 		{
 			true => {},
 
@@ -97,4 +100,5 @@ impl RecordClient {
 }
 
 use crate::Contract::Result::ContractResultType as Result;
+
 use super::RecordClient;

@@ -7,6 +7,7 @@
 /// Propagates `Reader` errors when the Plan database is missing, unreadable, or
 /// has the wrong scope.
 pub fn Fn(LandRoot:&Path) -> ErrorResultType<String> {
+
 	let PlanPath = LandRoot.join("Target/Knowledge/Plan/IPC.redb");
 
 	let Name = PlanPath
@@ -17,9 +18,12 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<String> {
 
 	Ok(format!(
 		"{}#{}",
+
 		Name,
+
 		super::Generation::Fn(
 			&Name,
+
 			&Reader::Fn::Fn(&PlanPath, Scope::KnowledgeScopeEnum::Plan)?
 				.Each(OperationTable)?
 		)
@@ -29,5 +33,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<String> {
 use std::path::Path;
 
 use Tabular::Storage::Table::Structure::Record::Operation::Const as OperationTable;
+
 use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Knowledge::{Reader, Scope};

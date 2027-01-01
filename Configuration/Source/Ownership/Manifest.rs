@@ -38,6 +38,7 @@
 /// One content-addressed row of the generated-artifact manifest.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
+
 	/// SHA-256 of the artifact bytes (`Hosted::Digest::File`).
 	pub Digest:String,
 
@@ -51,6 +52,7 @@ pub struct Entry {
 /// The typed content-addressed artifact manifest (`Land.ArtifactManifest/1`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Manifest {
+
 	/// Manifest schema tag (`Contract::Manifest_Schema`).
 	pub Schema:String,
 
@@ -59,6 +61,7 @@ pub struct Manifest {
 }
 
 impl Manifest {
+
 	/// Number of distinct content digests in the manifest.
 	pub fn Len(&self) -> usize { self.Entries.len() }
 
@@ -93,11 +96,13 @@ impl Manifest {
 
 /// Whether one artifact path lives under a generated root.
 fn Is_Generated(Path:&str) -> bool {
+
 	Path.starts_with(".config/land/generated/") || Path.contains("/Generated/")
 }
 
 /// Build the content-addressed manifest of checked-in generated artifacts.
 pub fn Build(Root:&Path, Map:&super::Model::Map) -> Manifest {
+
 	let mut By_Digest:BBTreeMap<String, Entry> = BBTreeMap::new();
 
 	for Row in &Map.Artifacts {
@@ -131,6 +136,7 @@ pub fn Build(Root:&Path, Map:&super::Model::Map) -> Manifest {
 			None => {
 				By_Digest.insert(
 					Digest.clone(),
+
 					Entry { Digest, Bytes, Paths:vec![Row.Path.clone()] },
 				);
 			},
@@ -152,8 +158,10 @@ pub fn Build(Root:&Path, Map:&super::Model::Map) -> Manifest {
 /// One duplicate-content finding per path of every duplicate group.
 pub fn Findings(
 	Root:&Path,
+
 	Map:&super::Model::Map,
 ) -> Vec<super::Model::Finding> {
+
 	let Manifest = Build(Root, Map);
 
 	let mut Out:Vec<super::Model::Finding> = Vec::new();
@@ -299,9 +307,13 @@ mod Test {
 
 		let Map = Map(&[
 			("Element/Sky/Source/Generated/Alpha.ts", "Maintain.Test.A"),
+
 			("Element/Wind/Source/Generated/Beta.ts", "Maintain.Test.B"),
+
 			("Element/Sky/Source/Generated/Gamma.ts", "Maintain.Test.C"),
+
 			("Element/Sky/capabilities/default.json", "Maintain.Test.D"),
+
 			("Target/Knowledge/Plan/Alpha.ts", "Maintain.Test.A"),
 		]);
 
@@ -317,8 +329,10 @@ mod Test {
 
 		assert_eq!(
 			Duplicates[0].Paths,
+
 			vec![
 				String::from("Element/Sky/Source/Generated/Alpha.ts"),
+
 				String::from("Element/Wind/Source/Generated/Beta.ts"),
 			]
 		);
@@ -348,6 +362,7 @@ mod Test {
 
 		let Map = Map(&[
 			("Element/Sky/Source/Generated/Alpha.ts", "Maintain.Test.A"),
+
 			("Element/Sky/Source/Generated/Beta.ts", "Maintain.Test.B"),
 		]);
 
@@ -370,6 +385,7 @@ mod Test {
 
 		let Map = Map(&[
 			("Element/Sky/Source/Generated/Alpha.ts", "Maintain.Test.A"),
+
 			("Element/Wind/Source/Generated/Beta.ts", "Maintain.Test.B"),
 		]);
 
@@ -403,6 +419,7 @@ mod Test {
 
 		let mut Map = Map(&[
 			("Element/Sky/Source/Generated/Alpha.ts", "Maintain.Test.A"),
+
 			("Element/Wind/Source/Generated/Beta.ts", "Maintain.Test.B"),
 		]);
 

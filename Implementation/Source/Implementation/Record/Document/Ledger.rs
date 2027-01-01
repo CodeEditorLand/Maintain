@@ -12,6 +12,7 @@
 /// The whole implementation-state ledger.
 #[derive(Clone, Serialize)]
 pub struct DocumentLedger {
+
 	/// The ledger schema.
 	pub Schema:String,
 
@@ -61,6 +62,7 @@ pub struct DocumentLedger {
 
 /// Validates one DocumentLedger row: Schema is required.
 pub fn Validate_DocumentLedger(Body:&DocumentLedger) -> Result<(), String> {
+
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("ImplementationDocumentLedger: Schema is required"));
 	}
@@ -71,15 +73,21 @@ pub fn Validate_DocumentLedger(Body:&DocumentLedger) -> Result<(), String> {
 // Canonical ImplementationDocumentLedger Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DocumentLedgerKind,
+
 	"ImplementationDocumentLedger",
+
 	DocumentLedger,
+
 	Columns = ["Schema", "Basis", "Revision", "States", "Transitions", "Invariants", "Sources", "ModuleTrees", "Counts", "Rows", "Missing", "InFlight", "Candidates", "Verification", "Completed"],
+
 	Validate = Validate_DocumentLedger
 );
+
 /// Canonical Container row for one DocumentLedger.
 pub type DocumentLedgerContainer = Carrier::Row<DocumentLedgerKind>;
 
 impl DocumentLedger {
+
 	/// Wraps this DocumentLedger row as one canonical Container row.
 	pub fn As_Container(&self) -> DocumentLedgerContainer {
 		DocumentLedgerContainer::From_Body(format!("ImplementationDocumentLedger:{}", self.Schema), self.clone())

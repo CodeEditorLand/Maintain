@@ -86,6 +86,7 @@ pub const Repository_Directories: &[&str] =
 /// through `Schema::Parse`, sorted and deduplicated. A deleted definition is
 /// omitted so its pass row is pruned by the shared verification ledger GC.
 pub fn Active_Names(Land_Root: &std::path::Path) -> Vec<String> {
+
 	let mut Names: Vec<String> = super::Builtin::Identifiers()
 		.into_iter()
 		.map(|ID| format!("scenario:{ID}"))
@@ -125,39 +126,49 @@ pub fn Active_Names(Land_Root: &std::path::Path) -> Vec<String> {
 /// Whether `Name` is a `scenario:<ID>` slot absent from the active manifest;
 /// non-scenario slot names and an empty manifest are never reported as removed.
 pub fn Removed(Name: &str, Active: &[String]) -> bool {
+
 	!Active.is_empty()
+
 		&& Name.starts_with("scenario:")
+
 		&& !Active.iter().any(|Each| Each == Name)
 }
 
 /// The cache slot name of one scenario definition.
 pub fn Name_Of(Definition: &super::Model::Definition) -> String {
+
 	format!("scenario:{}", Definition.ID)
 }
 
 /// Virtual pass-outcome row location for one scenario slot.
 pub fn Outcome_At(Name: &str) -> String {
+
 	Hosted::Stage::Cache::Verification::Outcome_At(Stage, Name)
 }
 
 /// Canonical pass-outcome digest for one scenario slot.
 pub fn Outcome_Digest(Name: &str) -> String {
+
 	Hosted::Stage::Cache::Verification::Outcome_Digest(Stage, Name)
 }
 
 /// The single virtual pass-outcome row for one scenario slot.
 pub fn Pass_Output(Name: &str) -> Hosted::Stage::Cache::Output {
+
 	Hosted::Stage::Cache::Verification::Pass_Output(Stage, Name)
 }
 
 /// Virtual cached report/artifacts row location for one scenario slot.
 pub fn Report_At(Name: &str) -> String {
+
 	Hosted::Derivation::Output_Identity_At(&format!("ScenarioReport.{Name}"))
 }
 
 /// Whether a scenario is a negative control that must always execute uncached.
 pub fn Is_Negative_Control(Definition: &super::Model::Definition) -> bool {
+
 	Definition.ID.contains("negative-control")
+
 		|| Definition.Steps.iter().any(|Step| {
 			matches!(Step.Expect.as_deref(), Some("fail") | Some("skip"))
 		})
@@ -165,6 +176,7 @@ pub fn Is_Negative_Control(Definition: &super::Model::Definition) -> bool {
 
 #[derive(serde::Serialize, serde::Deserialize)]
 struct Payload {
+
 	Report: super::Report::Report,
 
 	Artifacts: bbtree::unsync::BBTreeMap<String, serde_json::Value>,
@@ -172,6 +184,7 @@ struct Payload {
 
 /// Encode one run result canonically for content-addressed replay.
 pub fn Encode(Result: &super::Runner::Run_Result) -> Vec<u8> {
+
 	serde_json::to_vec(&Payload {
 		Report: Result.Report.clone(),
 
@@ -182,6 +195,7 @@ pub fn Encode(Result: &super::Runner::Run_Result) -> Vec<u8> {
 
 /// Decode one cached run result; `None` when the payload is malformed.
 pub fn Decode(Bytes: &[u8]) -> Option<super::Runner::Run_Result> {
+
 	let Payload: Payload = serde_json::from_slice(Bytes).ok()?;
 
 	Some(super::Runner::Run_Result {
@@ -197,6 +211,7 @@ pub fn Decode(Bytes: &[u8]) -> Option<super::Runner::Run_Result> {
 /// `Summary::Summarize` count of its recorded results. Only such reports are
 /// recorded or replayed from the shared verification cache.
 fn Passes(Report: &super::Report::Report) -> bool {
+
 	Report.Schema == super::Model::REPORT_SCHEMA
 		&& Report.Verdict == super::Report::Verdict::Pass
 		&& Report.Summary.Verdict() == super::Report::Verdict::Pass
@@ -212,18 +227,22 @@ fn Passes(Report: &super::Report::Report) -> bool {
 /// so replay and the verification ledger re-execute/heal them.
 pub fn Decode_Current(
 	Name: &str,
+
 	Bytes: &[u8],
 ) -> Option<super::Runner::Run_Result> {
+
 	let ID = Name.strip_prefix("scenario:")?;
 
 	let Each = Decode(Bytes)?;
 
 	if !Passes(&Each.Report)
+
 		|| !Each
 			.Report
 			.Scenario
 			.as_ref()
 			.is_some_and(|Scenario| Scenario.ID.as_str() == ID)
+
 	{
 		return None;
 	}
@@ -232,6 +251,7 @@ pub fn Decode_Current(
 }
 
 fn Override_Digest(Land_Root: &std::path::Path, Value: &str) -> Option<String> {
+
 	let Candidate = std::path::Path::new(Value);
 
 	let At = match Candidate.is_absolute() {
@@ -263,6 +283,7 @@ pub fn Identity(
 
 	Overrides: &bbtree::unsync::BBTreeMap<String, String>,
 ) -> Result<(Hosted::Stage::Cache::Identity, String), String> {
+
 	let Name = Name_Of(Definition);
 
 	let Definition_Bytes = serde_json::to_vec(Definition)
@@ -272,9 +293,13 @@ pub fn Identity(
 
 	let mut Parts: Vec<String> = vec![
 		String::from("land.scenario-input/1"),
+
 		Schema.to_string(),
+
 		Definition_Digest,
+
 		format!("dry_run={DryRun}"),
+
 		format!("adapter={}", Definition.Adapter),
 	];
 
@@ -292,15 +317,21 @@ pub fn Identity(
 
 	let Owner_Digest = Hosted::Stage::Digest_Parts(&[
 		"land.scenario-owner/1",
+
 		Schema,
+
 		"scenario-runner",
 	]);
 
 	let Generator = Hosted::Stage::Digest_Parts(&[
 		"land.scenario-generator/1",
+
 		Schema,
+
 		Stage,
+
 		Name.as_str(),
+
 		Definition.Adapter.as_str(),
 	]);
 
@@ -312,16 +343,23 @@ pub fn Identity(
 
 	let Configuration = Generator::Provenance::Digest::Configuration_Digest(&[
 		("stage", Stage),
+
 		("schema", Schema),
+
 		("name", Name.as_str()),
+
 		("dry_run", Dry),
+
 		("adapter", Definition.Adapter.as_str()),
 	]);
 
 	let Combined = Hosted::Stage::Digest_Parts(&[
 		"land.verification-identity/1",
+
 		Schema,
+
 		Input.as_str(),
+
 		Owner_Digest.as_str(),
 	]);
 
@@ -340,6 +378,7 @@ pub fn Identity(
 /// Result of probing, running and recording one scenario outcome.
 #[derive(Clone)]
 pub struct Verdict {
+
 	/// Scenario result (a cache hit replays a prior pass).
 	pub Result: Result<super::Runner::Run_Result, String>,
 
@@ -367,9 +406,12 @@ fn Probe_Decision(
 	Name: &str,
 ) -> (
 	Option<super::Runner::Run_Result>,
+
 	Hosted::Stage::Cache_Status,
+
 	Hosted::Stage::Why_Rebuilt,
 ) {
+
 	let Manager = Hosted::Stage::Cache::Manager_Of(Land_Root);
 
 	let Expected = Pass_Output(Name);
@@ -382,6 +424,7 @@ fn Probe_Decision(
 			&& Outputs[0].Digest == Expected.Digest
 			&& Outputs[1].At == Report_Row
 			&& !Outputs[1].Digest.is_empty()
+
 		{
 			Hosted::Stage::Cache::Output_State::Current
 		} else if Outputs.is_empty() {
@@ -397,15 +440,19 @@ fn Probe_Decision(
 				if let Some(Report_Output) = Marker.Outputs.get(1) {
 					if let Some(Bytes) = Hosted::Stage::Cache::Read_Object(
 						&Manager,
+
 						&Report_Output.Digest,
 					) {
 						if Hosted::Digest::Bytes::Fn(&Bytes)
+
 							== Report_Output.Digest
 						{
 							if let Some(Cached) = Decode_Current(Name, &Bytes) {
 								return (
 									Some(Cached),
+
 									Hosted::Stage::Cache_Status::Hit,
+
 									Hosted::Stage::Why_Rebuilt::Current,
 								);
 							}
@@ -417,7 +464,9 @@ fn Probe_Decision(
 
 		return (
 			None,
+
 			Hosted::Stage::Cache_Status::Miss,
+
 			Hosted::Stage::Why_Rebuilt::Output_Changed,
 		);
 	}
@@ -435,6 +484,7 @@ pub fn Record(
 
 	Result: &super::Runner::Run_Result,
 ) -> bool {
+
 	if !Passes(&Result.Report) {
 		return false;
 	}
@@ -455,6 +505,7 @@ pub fn Record(
 
 	let Outputs = vec![
 		Pass_Output(Name),
+
 		Hosted::Stage::Cache::Output { At: Report_At(Name), Digest },
 	];
 
@@ -462,8 +513,11 @@ pub fn Record(
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		Stage,
+
 		Identity,
+
 		&Output_Digest,
+
 		Outputs,
 	);
 
@@ -484,6 +538,7 @@ pub fn Run_Outcome<F>(
 ) -> Verdict
 where
 	F: FnOnce() -> Result<super::Runner::Run_Result, String>, {
+
 	Run_Outcome_With(Land_Root, Definition, DryRun, Overrides, false, Body)
 }
 
@@ -505,6 +560,7 @@ pub fn Run_Outcome_With<F>(
 ) -> Verdict
 where
 	F: FnOnce() -> Result<super::Runner::Run_Result, String>, {
+
 	let Name = Name_Of(Definition);
 
 	let Cacheable = !Bypass && !DryRun && !Is_Negative_Control(Definition);
@@ -512,6 +568,7 @@ where
 	if Cacheable {
 		if let Ok((Identity, Input)) =
 			Identity(Land_Root, Definition, DryRun, Overrides)
+
 		{
 			let (Cached, Cache, Why) =
 				Probe_Decision(Land_Root, &Identity, &Name);
@@ -608,6 +665,7 @@ mod Test {
 	use std::path::PathBuf;
 
 	use super::*;
+
 	use crate::{Model, Report, Runner};
 
 	fn Temp(Label: &str) -> PathBuf {
@@ -616,8 +674,10 @@ mod Test {
 
 		let Root = TestSupport::Scratch::Dir::Fn(
 			"land-scenario-cache",
+
 			&format!(
 				"{Label}-{}",
+
 				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 			),
 		);
@@ -647,6 +707,7 @@ mod Test {
 
 	fn Result_With(
 		Definition: &Model::Definition,
+
 		Verdict: Report::Verdict,
 	) -> Runner::Run_Result {
 		let mut Report =
@@ -663,6 +724,7 @@ mod Test {
 
 	#[test]
 	fn Identity_Is_Semantic_And_Changes_With_Definition_Overrides_And_Path_Digests()
+
 	 {
 		let _Serial = TestSupport::Serial::Fn();
 
@@ -737,6 +799,7 @@ mod Test {
 
 	#[test]
 	fn Negative_Controls_And_Failures_Never_Cache_And_Pass_Replays_And_Invalidates()
+
 	 {
 		let _Serial = TestSupport::Serial::Fn();
 
@@ -965,6 +1028,7 @@ mod Test {
 
 		std::fs::write(
 			&Path,
+
 			"Schema = \"land.scenario-runner.scenario/1\"\nID = \"repo-scenario\"\nAdapter = \"selftest\"\n\n[[Steps]]\nID = \"equal\"\nAction = \"assert\"\nArguments = { actual = '{\"value\":1}', assertions = '[{\"kind\":\"equal\",\"path\":\"value\",\"expected\":1}]' }\n",
 		)
 		.expect("write scenario definition");
@@ -998,19 +1062,25 @@ mod Test {
 // Canonical ScenarioVerdict Container kind (`Body = Verdict`).
 Carrier::Define_Container_Kind!(
 	VerdictKind,
+
 	"ScenarioVerdict",
+
 	Verdict,
+
 	Columns =
 		["Result", "Cache", "Why", "Input_Digest", "Output_Digest", "Recorded"]
 );
+
 /// Canonical Container row for one Verdict.
 pub type VerdictContainer = Carrier::Row<VerdictKind>;
 
 impl Verdict {
+
 	/// Wraps this Verdict row as one canonical Container row.
 	pub fn As_Container(&self) -> VerdictContainer {
 		VerdictContainer::From_Body(
 			format!("ScenarioVerdict:{}", self.Recorded),
+
 			self.clone(),
 		)
 	}

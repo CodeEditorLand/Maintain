@@ -16,10 +16,13 @@ pub const Version:&str = "Maintain.Format.Exclusion@1";
 
 /// Semantic digest of the exclusion descriptor sources under `LandRoot`.
 pub fn Source(LandRoot:&Path) -> String {
+
 	::Generator::Provenance::Digest::Declared_Inputs_Digest(
 		LandRoot,
+
 		&[
 			"Element/Maintain/Format/Source/Exclusion.rs",
+
 			"Element/Maintain/Format/Source/Exclusion",
 		],
 	)

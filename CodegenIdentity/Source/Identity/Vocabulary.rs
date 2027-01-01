@@ -72,6 +72,7 @@ pub mod Render;
 /// refused, or when a migrated consumer still contains a raw vocabulary
 /// literal.
 pub fn Emit(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+
 	let Categories = Facts::Fn(LandRoot).map_err(RuntimeErrorEnum::Manifest)?;
 
 	Banned(LandRoot, &Categories).map_err(RuntimeErrorEnum::Manifest)?;
@@ -80,7 +81,9 @@ pub fn Emit(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let Emits = ::CodegenOutput::Output::Batch::Bytes_Emits(
 		LandRoot,
+
 		DryRun,
+
 		vec![
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(Constants::Rust),
@@ -91,6 +94,7 @@ pub fn Emit(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(Render::Rust::Fn(&Categories).into_bytes())
 				}),
 			},
+
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(Constants::ContextKey_Rust),
 				Producer: Constants::Producer,
@@ -100,6 +104,7 @@ pub fn Emit(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(Render::ContextKey_Rust(&Categories).into_bytes())
 				}),
 			},
+
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(Constants::ContextKey_TypeScript),
 				Producer: Constants::Producer,
@@ -120,8 +125,10 @@ pub fn Emit(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 /// Refuse a migrated consumer that still spells a generated identifier raw.
 fn Banned(LandRoot:&Path, Categories:&Facts::Categories) -> Result<(), String> {
+
 	let Consumers:[(&str, &[String]); 1] = [(
 		"Element/Mountain/Configuration/Source/Environment/Language/LanguageFeatureProvider/SyntaxHighlighting/Languages.rs",
+
 		&Categories.LanguageID[..],
 	)];
 
@@ -145,7 +152,9 @@ fn Banned(LandRoot:&Path, Categories:&Facts::Categories) -> Result<(), String> {
 				let Literal = format!("\"{ID}\"");
 
 				if Line.contains(Literal.as_str())
+
 					&& !Matched.contains(&Literal)
+
 				{
 					Matched.push(Literal);
 				}
@@ -166,6 +175,7 @@ fn Banned(LandRoot:&Path, Categories:&Facts::Categories) -> Result<(), String> {
 	} else {
 		Err(format!(
 			"raw identifier literal(s) remain; consume the generated IdentifierVocabulary constants instead: {}",
+
 			Found.join(", ")
 		))
 	}

@@ -4,6 +4,7 @@
 /// doc comments with a matching digest.
 #[test]
 fn Contract_Renders_The_Pilot_Contract_From_The_Editor_Plan() {
+
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-substitute-contract", "tree");
 
@@ -13,6 +14,7 @@ fn Contract_Renders_The_Pilot_Contract_From_The_Editor_Plan() {
 
 	Store::Build::Plan::Write(
 		&Knowledge,
+
 		&[Store::Build::Plan::Type {
 			Derivation:String::from("test"),
 
@@ -53,6 +55,7 @@ fn Contract_Renders_The_Pilot_Contract_From_The_Editor_Plan() {
 
 	assert!(
 		Written.contains("contract for terminalService@vs/terminal.ts"),
+
 		"the contract names the service it belongs to"
 	);
 

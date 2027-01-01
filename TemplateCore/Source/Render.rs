@@ -26,10 +26,14 @@
 /// Returns `Err` when the current-thread runtime cannot be built or when the
 /// view fails to resolve.
 pub fn Fn<Content: View>(Content: Content) -> Result<String, String> {
+
 	let Runtime = M!(Take_Ok_Or(
 		Hosted::Execution::Runtime::Current_Thread(),
+
 		Each,
+
 		Cause,
+
 		return Err(format!("template view: {Cause}"))
 	));
 

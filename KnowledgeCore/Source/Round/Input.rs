@@ -4,6 +4,7 @@
 pub(in crate::Round) fn Fn(
 	Facts:Option<&Path>,
 ) -> Result<String, String> {
+
 	match Facts {
 		None => Ok(String::new()),
 
@@ -34,6 +35,7 @@ mod Tests {
 
 		assert_eq!(
 			Fn(Some(&Facts)).expect("digest"),
+
 			Hosted::Digest::Bytes::Fn(&Bytes)
 		);
 
@@ -45,6 +47,7 @@ mod Tests {
 
 		assert!(
 			Error.contains("missing.json"),
+
 			"error names the missing path: {Error}"
 		);
 

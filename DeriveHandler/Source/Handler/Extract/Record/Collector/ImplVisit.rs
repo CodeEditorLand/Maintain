@@ -22,6 +22,7 @@
 //!   row.
 
 impl<'ast> syn::visit::Visit<'ast> for RecordCollector<'_> {
+
 	/// Record one handler export item.
 	fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
 		let Name = Node.sig.ident.to_string();

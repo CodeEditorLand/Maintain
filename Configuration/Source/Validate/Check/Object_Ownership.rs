@@ -39,6 +39,7 @@
 
 /// Runs the per-object ownership validation checks.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("object-ownership");
@@ -49,8 +50,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Ok(()) => {
 			Out.Pass(
 				"contract-table",
+
 				&format!(
 					"{} per-object ownership family rows validate",
+
 					Rows.len()
 				),
 			)
@@ -65,6 +68,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Ok(()) => {
 			Out.Pass(
 				"runtime-registries",
+
 				"every runtime registry path and symbol named by the contract exists",
 			)
 		},
@@ -75,10 +79,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Generated:&[(&str, String)] = &[
 		(
 			"Element/Common/Configuration/Source/Generated/ObjectOwnership.rs",
+
 			Common::ObjectOwnership::Render::Rust(),
 		),
+
 		(
 			"Element/Common/TypeScript/Generated/ObjectOwnership.ts",
+
 			Common::ObjectOwnership::Render::TypeScript(),
 		),
 	];
@@ -116,6 +123,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// Checks the generated full command catalogue for unique `(ID, Side)` pairs.
 fn Command_Catalogue(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Path = "Element/Mountain/Configuration/Generated/Rest/Commands.rs";
 
 	let Text = match Hosted::Scan::File::Text(&Root.join(Path)) {
@@ -133,6 +141,7 @@ fn Command_Catalogue(Root:&std::path::Path, Out:&mut Report::Report) {
 	if Strings.len() % 2 != 0 {
 		Out.Error(
 			"command-catalogue",
+
 			&format!(
 				"{Path}: command row strings do not pair into (ID, Side) rows"
 			),
@@ -156,16 +165,20 @@ fn Command_Catalogue(Root:&std::path::Path, Out:&mut Report::Report) {
 	if Duplicates.is_empty() {
 		Out.Pass(
 			"command-catalogue",
+
 			&format!(
 				"{Path}: {} command rows have unique (ID, Side) pairs",
+
 				Strings.len() / 2
 			),
 		);
 	} else {
 		Out.Error(
 			"command-catalogue",
+
 			&format!(
 				"{Path}: duplicate command rows: {}",
+
 				Duplicates.join(", ")
 			),
 		);
@@ -175,8 +188,10 @@ fn Command_Catalogue(Root:&std::path::Path, Out:&mut Report::Report) {
 		if Count != Strings.len() / 2 {
 			Out.Error(
 				"command-catalogue",
+
 				&format!(
 					"{Path}: COUNT is {Count} but ALL carries {} rows",
+
 					Strings.len() / 2
 				),
 			);
@@ -186,6 +201,7 @@ fn Command_Catalogue(Root:&std::path::Path, Out:&mut Report::Report) {
 
 /// Read the body between a declaration marker and the following `];`.
 fn Block<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {
+
 	let Start = Text.find(Marker)?;
 
 	let Rest = &Text[Start + Marker.len()..];
@@ -197,6 +213,7 @@ fn Block<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {
 
 /// Decode one Rust string-literal line from a generated pool.
 fn String_Literal(Line:&str) -> Option<String> {
+
 	let Trimmed = Line.trim().trim_end_matches(',');
 
 	let Inner = Trimmed.strip_prefix('"')?.strip_suffix('"')?;
@@ -234,6 +251,7 @@ fn String_Literal(Line:&str) -> Option<String> {
 /// dispatch columns and handler/reply/disabled consistency (the generated
 /// `ContributionCommand*` columns from the Rest contribution projection).
 fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Path =
 		Rest::Fact::Upstream::Contribution::Projection::Rust_Artifact_Path;
 
@@ -256,6 +274,7 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 		None => {
 			Out.Error(
 				"command-dispatch",
+
 				&format!("{Path}: missing shared STRINGS pool"),
 			);
 
@@ -269,6 +288,7 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 		None => {
 			Out.Error(
 				"command-dispatch",
+
 				&format!("{Path}: missing COMMAND_ID column"),
 			);
 
@@ -283,6 +303,7 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 			None => {
 				Out.Error(
 					"command-dispatch",
+
 					&format!("{Path}: missing COMMAND_SIDE column"),
 				);
 
@@ -292,6 +313,7 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let Handler_Indices = match Column_U16(
 		&Text,
+
 		"const COMMAND_HANDLER_KEY:&[u16] = &[",
 	) {
 		Some(Values) => Values,
@@ -299,6 +321,7 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 		None => {
 			Out.Error(
 				"command-dispatch",
+
 				&format!("{Path}: missing COMMAND_HANDLER_KEY column"),
 			);
 
@@ -313,6 +336,7 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 			None => {
 				Out.Error(
 					"command-dispatch",
+
 					&format!("{Path}: missing COMMAND_REASON column"),
 				);
 
@@ -322,7 +346,9 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let Dispatch_Column = match Token_Column(
 		&Text,
+
 		"const COMMAND_DISPATCH:&[ContributionCommandDispatch] = &[",
+
 		"ContributionCommandDispatch::",
 	) {
 		Some(Values) => Values,
@@ -330,6 +356,7 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 		None => {
 			Out.Error(
 				"command-dispatch",
+
 				&format!("{Path}: missing COMMAND_DISPATCH column"),
 			);
 
@@ -339,7 +366,9 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let Source_Column = match Token_Column(
 		&Text,
+
 		"const COMMAND_SOURCE:&[ContributionCommandSource] = &[",
+
 		"ContributionCommandSource::",
 	) {
 		Some(Values) => Values,
@@ -347,6 +376,7 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 		None => {
 			Out.Error(
 				"command-dispatch",
+
 				&format!("{Path}: missing COMMAND_SOURCE column"),
 			);
 
@@ -356,7 +386,9 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let Owner_Column = match Token_Column(
 		&Text,
+
 		"const COMMAND_OWNER:&[ContributionCommandOwner] = &[",
+
 		"ContributionCommandOwner::",
 	) {
 		Some(Values) => Values,
@@ -364,6 +396,7 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 		None => {
 			Out.Error(
 				"command-dispatch",
+
 				&format!("{Path}: missing COMMAND_OWNER column"),
 			);
 
@@ -373,7 +406,9 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let Reply_Column = match Token_Column(
 		&Text,
+
 		"const COMMAND_REPLY:&[ContributionCommandReply] = &[",
+
 		"ContributionCommandReply::",
 	) {
 		Some(Values) => Values,
@@ -381,6 +416,7 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 		None => {
 			Out.Error(
 				"command-dispatch",
+
 				&format!("{Path}: missing COMMAND_REPLY column"),
 			);
 
@@ -392,16 +428,23 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	for (Name, Len) in [
 		("COMMAND_SIDE", Side_Indices.len()),
+
 		("COMMAND_HANDLER_KEY", Handler_Indices.len()),
+
 		("COMMAND_REASON", Reason_Indices.len()),
+
 		("COMMAND_DISPATCH", Dispatch_Column.len()),
+
 		("COMMAND_SOURCE", Source_Column.len()),
+
 		("COMMAND_OWNER", Owner_Column.len()),
+
 		("COMMAND_REPLY", Reply_Column.len()),
 	] {
 		if Len != Count {
 			Out.Error(
 				"command-dispatch",
+
 				&format!(
 					"{Path}: {Name} has {Len} entries but COMMAND_ID has {Count}"
 				),
@@ -418,11 +461,17 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	const Dispatches:&[&str] = &[
 		"Native",
+
 		"Relay",
+
 		"ForwardRenderer",
+
 		"AwaitedRenderer",
+
 		"ExtHostProxy",
+
 		"Disabled",
+
 		"Discard",
 	];
 
@@ -441,6 +490,7 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 			None => {
 				Problems.push(format!(
 					"COMMAND_ID index {} is outside the STRINGS pool",
+
 					ID_Indices[Index]
 				));
 
@@ -503,6 +553,7 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 
 		let Reply_Expected = matches!(
 			Dispatch,
+
 			"Native" | "Relay" | "AwaitedRenderer" | "ExtHostProxy"
 		);
 
@@ -528,6 +579,7 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 	if Problems.is_empty() {
 		Out.Pass(
 			"command-dispatch",
+
 			&format!(
 				"{Path}: {Count} command dispatch rows have unique IDs, typed \
 				 dispatch values and bound handler keys"
@@ -536,6 +588,7 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 	} else {
 		Out.Error(
 			"command-dispatch",
+
 			&format!("{Path}: {}", Problems.join("; ")),
 		);
 	}
@@ -543,6 +596,7 @@ fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 
 /// Reads one generated packed numeric column as indices.
 fn Column_U16(Text:&str, Marker:&str) -> Option<Vec<usize>> {
+
 	let Body = Block(Text, Marker)?;
 
 	Some(
@@ -554,6 +608,7 @@ fn Column_U16(Text:&str, Marker:&str) -> Option<Vec<usize>> {
 
 /// Reads one generated typed enum-token column, stripping the enum prefix.
 fn Token_Column(Text:&str, Marker:&str, Prefix:&str) -> Option<Vec<String>> {
+
 	let Body = Block(Text, Marker)?;
 
 	Some(
@@ -564,8 +619,10 @@ fn Token_Column(Text:&str, Marker:&str, Prefix:&str) -> Option<Vec<String>> {
 			.collect(),
 	)
 }
+
 /// Returns the text between `pub const ALL` and the following `];`.
 fn All_Body(Text:&str) -> Option<String> {
+
 	let Start = Text.find("pub const ALL")?;
 
 	let After = &Text[Start..];
@@ -579,6 +636,7 @@ fn All_Body(Text:&str) -> Option<String> {
 
 /// Collects double-quoted string literals in order, handling backslash escapes.
 fn Quoted_Strings(Text:&str) -> Vec<String> {
+
 	let mut Output = Vec::new();
 
 	let mut Chars = Text.chars().peekable();
@@ -612,6 +670,7 @@ fn Quoted_Strings(Text:&str) -> Vec<String> {
 
 /// Reads a `pub const NAME: usize = <N>` constant.
 fn Constant_Usize(Text:&str, Prefix:&str) -> Option<usize> {
+
 	let Start = Text.find(Prefix)? + Prefix.len();
 
 	let Digits:String = Text[Start..]

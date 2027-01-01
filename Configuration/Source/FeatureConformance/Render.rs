@@ -35,6 +35,7 @@ use super::{
 };
 
 fn Mark(Cell:&CellRow) -> &'static str {
+
 	if Cell.Profiles == 0 {
 		"·"
 	} else if Cell.Available == Cell.Profiles {
@@ -52,6 +53,7 @@ fn Mark(Cell:&CellRow) -> &'static str {
 /// and compiled into the crate through `Baseline::Projection`; it is never
 /// emitted by `Machine::Emit`.
 pub fn Baseline_Projection(Baseline:&BaselineModel) -> String {
+
 	let mut Out = String::new();
 
 	Out.push_str(
@@ -74,25 +76,33 @@ pub fn Baseline_Projection(Baseline:&BaselineModel) -> String {
 
 	let _ = writeln!(
 		Out,
+
 		"pub const Schema: &str = {};\n",
+
 		format!("\"{}\"", Hosted::Escape::Rust::Fn(&Baseline.Schema))
 	);
 
 	let _ = writeln!(
 		Out,
+
 		"pub const Domain: &str = {};\n",
+
 		format!("\"{}\"", Hosted::Escape::Rust::Fn(&Baseline.Domain))
 	);
 
 	let _ = writeln!(
 		Out,
+
 		"pub const Version: &str = {};\n",
+
 		format!("\"{}\"", Hosted::Escape::Rust::Fn(&Baseline.Version))
 	);
 
 	let _ = writeln!(
 		Out,
+
 		"pub const Digest: &str = {};\n",
+
 		format!("\"{}\"", Hosted::Escape::Rust::Fn(&Baseline.Digest))
 	);
 
@@ -150,13 +160,18 @@ pub fn Baseline_Projection(Baseline:&BaselineModel) -> String {
 
 	for (Name, Values) in [
 		("KIND", &Kind),
+
 		("ID", &ID),
+
 		("AVAILABILITY", &Availability),
+
 		("STRATEGY", &Strategy),
+
 		("SELECTION", &Selection),
 	] {
 		let _ = writeln!(
 			Out,
+
 			"/// Packed column {Name} in row order.\nconst {Name}: &[u16] = &["
 		);
 
@@ -167,6 +182,7 @@ pub fn Baseline_Projection(Baseline:&BaselineModel) -> String {
 
 	let _ = writeln!(
 		Out,
+
 		"/// Packed column PLAN in row order (0 Legacy, 1 Reactor).\nconst PLAN: &[u8] = &["
 	);
 
@@ -176,6 +192,7 @@ pub fn Baseline_Projection(Baseline:&BaselineModel) -> String {
 
 	let _ = writeln!(
 		Out,
+
 		"/// Packed column FLAVOR in row order (index into `Flavor::All()`).\nconst FLAVOR: &[u8] = &["
 	);
 
@@ -227,6 +244,7 @@ pub fn Baseline_Projection(Baseline:&BaselineModel) -> String {
 
 	let _ = writeln!(
 		Out,
+
 		"const fn Build_Cells() -> [{Row_Type}; {Count}] {{\n\tlet mut Rows: [{Row_Type}; {Count}] = [(\"\", \"\", Plan::Legacy, Flavor::Tauri, \"\", \"\", \"\"); {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tRows[Index] = (\n\t\t\tText(STRINGS, KIND, Index),\n\t\t\tText(STRINGS, ID, Index),\n\t\t\tPlan_Of(PLAN[Index]),\n\t\t\tFlavor_Of(FLAVOR[Index]),\n\t\t\tText(STRINGS, AVAILABILITY, Index),\n\t\t\tText(STRINGS, STRATEGY, Index),\n\t\t\tText(STRINGS, SELECTION, Index),\n\t\t);\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n"
 	);
 
@@ -245,6 +263,7 @@ fn Intern<'a>(
 
 	Text:&'a str,
 ) -> u16 {
+
 	if let Some(At) = Seen.get(Text) {
 		return *At;
 	}
@@ -260,6 +279,7 @@ fn Intern<'a>(
 
 /// Append one packed column, sixteen values per line.
 fn Push_Column<T:std::fmt::Display>(Out:&mut String, Values:&[T]) {
+
 	for Chunk in Values.chunks(16) {
 		let Line:Vec<String> =
 			Chunk.iter().map(|Each| Each.to_string()).collect();
@@ -270,13 +290,17 @@ fn Push_Column<T:std::fmt::Display>(Out:&mut String, Values:&[T]) {
 
 /// Deterministic Markdown report of the conformance matrix.
 pub fn Report(Matrix:&Matrix) -> String {
+
 	let mut Out = String::new();
 
 	Out.push_str(
 		&Hosted::Provenance::Emit::Generator::New(
 			Contract::Generator,
+
 			Contract::Version,
+
 			Contract::DomainID,
+
 			Contract::Regen,
 		)
 		.Markdown_Preamble(),
@@ -288,7 +312,9 @@ pub fn Report(Matrix:&Matrix) -> String {
 
 	let _ = writeln!(
 		Out,
+
 		"Domain `{}`, version `{}`, digest `{}`.",
+
 		Matrix.Domain, Matrix.Version, Matrix.Digest
 	);
 
@@ -296,6 +322,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 
 	let _ = writeln!(
 		Out,
+
 		"> Classification note: `Electron` is the legacy Electron-compat shim flavor on Tauri. The four Electron-labeled profiles are Tauri-built Mountain packages; Wind installs Electron globals over Tauri, Rest polyfills `ipcRenderer`/`process`, and Sky's Electron layout uses Tauri events. No profile runs Electron."
 	);
 
@@ -311,18 +338,31 @@ pub fn Report(Matrix:&Matrix) -> String {
 
 	for (Label, Value) in [
 		("Profiles", Matrix.Counts.Profiles),
+
 		("Features", Matrix.Counts.Features),
+
 		("Capabilities", Matrix.Counts.Capabilities),
+
 		("Plan x flavor cells", Matrix.Counts.Cells),
+
 		("Profile assignments", Matrix.Counts.Assignments),
+
 		("Available assignments", Matrix.Counts.Available),
+
 		("Unavailable assignments", Matrix.Counts.Unavailable),
+
 		("Default assignments", Matrix.Counts.Default),
+
 		("Opt-in assignments", Matrix.Counts.OptIn),
+
 		("Omission rows", Matrix.Counts.Omissions),
+
 		("Unclassified omissions", Matrix.Counts.Unclassified),
+
 		("Regressions", Matrix.Counts.Regressions),
+
 		("Error findings", Matrix.Counts.Errors),
+
 		("Warning findings", Matrix.Counts.Warnings),
 	] {
 		let _ = writeln!(Out, "| {Label} | {Value} |");
@@ -341,9 +381,13 @@ pub fn Report(Matrix:&Matrix) -> String {
 	for Each in &Matrix.Invariants {
 		let _ = writeln!(
 			Out,
+
 			"| {} | {} | {} |",
+
 			Each.ID,
+
 			if Each.Ok { "yes" } else { "NO" },
+
 			Each.Detail.replace('|', "\\|").replace('\n', " ")
 		);
 	}
@@ -356,6 +400,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 
 	let _ = writeln!(
 		Out,
+
 		"| Flavor | Legacy profiles | Reactor profiles | Legacy features on | Reactor features on | Legacy capabilities | Reactor capabilities |"
 	);
 
@@ -400,13 +445,21 @@ pub fn Report(Matrix:&Matrix) -> String {
 
 		let _ = writeln!(
 			Out,
+
 			"| {} | {} | {} | {} | {} | {} | {} |",
+
 			Flavor.Label(),
+
 			Profiles(Plan::Legacy),
+
 			Profiles(Plan::Reactor),
+
 			Features_On(Plan::Legacy),
+
 			Features_On(Plan::Reactor),
+
 			Capabilities_On(Plan::Legacy),
+
 			Capabilities_On(Plan::Reactor)
 		);
 	}
@@ -419,7 +472,9 @@ pub fn Report(Matrix:&Matrix) -> String {
 
 	let _ = writeln!(
 		Out,
+
 		"Legend: ✓ available in every profile of the plan x flavor; ~ partial; · unavailable. Flavor order: {}.",
+
 		Flavor::All()
 			.iter()
 			.map(|Each| Each.Label())
@@ -431,6 +486,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 
 	let _ = writeln!(
 		Out,
+
 		"| Feature | Owner | Strategy | Policy | Legacy | Reactor |"
 	);
 
@@ -459,12 +515,19 @@ pub fn Report(Matrix:&Matrix) -> String {
 
 		let _ = writeln!(
 			Out,
+
 			"| {} | {} | {} | {} | {} | {} |",
+
 			Row.Key,
+
 			Row.Owner,
+
 			Row.Strategy,
+
 			Row.Policy,
+
 			Vector(Plan::Legacy),
+
 			Vector(Plan::Reactor)
 		);
 	}
@@ -499,11 +562,17 @@ pub fn Report(Matrix:&Matrix) -> String {
 
 		let _ = writeln!(
 			Out,
+
 			"| {} | {} | {} | {} | {} |",
+
 			Row.Key,
+
 			Row.Strategy,
+
 			Row.Default,
+
 			Vector(Plan::Legacy),
+
 			Vector(Plan::Reactor)
 		);
 	}
@@ -537,11 +606,17 @@ pub fn Report(Matrix:&Matrix) -> String {
 		.map(|Each| {
 			format!(
 				"- {} `{}` - {} / {}: **{}** ({})",
+
 				Each.Kind,
+
 				Each.ID,
+
 				Each.Plan.Label(),
+
 				Each.Flavor.Label(),
+
 				Each.Policy,
+
 				Each.Reason
 			)
 		})
@@ -587,6 +662,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 		.filter(|Each| {
 			matches!(
 				Each.Status.as_str(),
+
 				Contract::Parity_ReactorDropped
 					| Contract::Parity_LegacyDropped
 					| Contract::Parity_DeclaredUnavailable
@@ -596,11 +672,17 @@ pub fn Report(Matrix:&Matrix) -> String {
 		.map(|Each| {
 			format!(
 				"- {} `{}` {}: {} (Legacy={}, Reactor={})",
+
 				Each.Kind,
+
 				Each.ID,
+
 				Each.Flavor.Label(),
+
 				Each.Status,
+
 				Each.Legacy,
+
 				Each.Reactor
 			)
 		})
@@ -625,11 +707,13 @@ pub fn Report(Matrix:&Matrix) -> String {
 	if Matrix.Regressions.is_empty() {
 		let _ = writeln!(
 			Out,
+
 			"No behavior-loss regression against the accepted baseline."
 		);
 	} else {
 		let _ = writeln!(
 			Out,
+
 			"| Kind | ID | Plan | Flavor | Baseline | Current | Status |"
 		);
 
@@ -638,13 +722,21 @@ pub fn Report(Matrix:&Matrix) -> String {
 		for Each in &Matrix.Regressions {
 			let _ = writeln!(
 				Out,
+
 				"| {} | {} | {} | {} | {} | {} | {} |",
+
 				Each.Kind,
+
 				Each.ID,
+
 				Each.Plan.Label(),
+
 				Each.Flavor.Label(),
+
 				Each.Baseline,
+
 				Each.Current,
+
 				Each.Status
 			);
 		}
@@ -680,7 +772,9 @@ pub fn Report(Matrix:&Matrix) -> String {
 		for Each in &Matrix.Findings {
 			let _ = writeln!(
 				Out,
+
 				"- **{}** `{}` [{}] {}",
+
 				Each.Severity, Each.Code, Each.Subject, Each.Message
 			);
 		}
@@ -694,6 +788,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 }
 
 fn Missing(Path:&str) -> Hosted::Certificate::DigestRow {
+
 	Hosted::Certificate::DigestRow {
 		Path:Path.to_string(),
 
@@ -717,15 +812,20 @@ pub fn Stamp(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
+
 	use Hosted::Certificate::{DigestRow, Invariant};
 
 	Hosted::Provenance::Emit::Attach(
 		&Hosted::Provenance::Emit::Generator::New(
 			Contract::Generator,
+
 			Contract::Version,
+
 			Contract::DomainID,
+
 			Contract::Regen,
 		),
+
 		Certificate,
 	);
 
@@ -777,6 +877,7 @@ pub fn Stamp(
 		.map(|Each| {
 			Hosted::Derivation::Finding::New(
 				Contract::DomainID,
+
 				match Each.Severity.as_str() {
 					"Error" => Hosted::Derivation::Severity::Error,
 
@@ -784,8 +885,11 @@ pub fn Stamp(
 
 					_ => Hosted::Derivation::Severity::Note,
 				},
+
 				Each.Code.as_str(),
+
 				Each.Message.as_str(),
+
 				Some(Each.Subject.as_str()),
 			)
 		})
@@ -795,11 +899,13 @@ pub fn Stamp(
 
 	Metadata.insert(
 		String::from("OutputSchema"),
+
 		serde_json::Value::String(Matrix.Schema.clone()),
 	);
 
 	Metadata.insert(
 		String::from("Digest"),
+
 		serde_json::Value::String(Matrix.Digest.clone()),
 	);
 
@@ -807,11 +913,13 @@ pub fn Stamp(
 
 	Metadata.insert(
 		String::from("Counts"),
+
 		serde_json::to_value(&Matrix.Counts).unwrap_or(serde_json::Value::Null),
 	);
 
 	Metadata.insert(
 		String::from("InvariantFailures"),
+
 		serde_json::Value::from(
 			Matrix.Invariants.iter().filter(|Each| !Each.Ok).count() as u64,
 		),
@@ -833,6 +941,7 @@ pub fn Certificate_JSON(
 
 	_Matrix:&Matrix,
 ) -> Result<String, String> {
+
 	// The conformance domain nests `Maintain.FeatureCore` through
 	// `Context::Derive`, so the engine folds that predecessor key and records
 	// its dependency row. Render the certificate from the same fresh engine
@@ -853,12 +962,16 @@ pub fn Stamp_Provenance(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
+
 	let Report_Text = Report(Matrix);
 
 	Stamp(
 		Input,
+
 		Matrix,
+
 		&[(Contract::ReportPath, Report_Text.as_str())],
+
 		Certificate,
 	);
 }
@@ -869,6 +982,7 @@ pub fn Artifacts(
 
 	Output:&Matrix,
 ) -> Vec<Hosted::Derivation::Artifact> {
+
 	let Report_Text = Report(Output);
 
 	let Certificate_Text = Certificate_JSON(&Input.Root, Output)
@@ -877,10 +991,13 @@ pub fn Artifacts(
 	vec![
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(Contract::ReportPath),
+
 			Report_Text,
 		),
+
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(Contract::CertificatePath),
+
 			Certificate_Text,
 		),
 	]
