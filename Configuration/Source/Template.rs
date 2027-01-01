@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `MUST` feed every Element's exported template the one model shape
-//!   `TemplateCore::Model::Struct` and render it through
+//!   `TemplateCore::Model::TemplateCoreModelRow` and render it through
 //!   `TemplateCore::Render::Fn`.
 //! - Refuses a template read at run time from a string: Rust templates are
 //!   compiled through `view!`, so a slot the model does not carry is a compile

@@ -87,7 +87,7 @@ pub fn Closed_Forms(Input: TokenStream) -> TokenStream {
 ///
 /// ```ignore
 /// Grammar::Template! {
-///     Model: ::TemplateCore::Model::Struct,
+///     Model: ::TemplateCore::Model::TemplateCoreModelRow,
 ///     Render: ::TemplateCore::Render::Fn,
 /// }
 /// ```

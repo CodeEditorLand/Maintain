@@ -1,8 +1,10 @@
-//! # Test::Codegen::TransportManifest::Contract::ChatAI_Policy_Covered: chat/LM disabled capability and settings-policy descriptors derive from upstream facts
+//! # Test::Codegen::TransportManifest::Contract::ChatAI_Policy_Covered: chat/LM capability rows are stock capabilities, agent-host disabled rows derive from the channel table, and no settings-policy row is emitted
 
-/// Chat/LM disabled capability rows exist iff the product declares no
-/// `defaultChatAgent` and upstream `vscode.d.ts` carries the namespace;
-/// settings-policy rows resolve their keys from upstream configuration symbols.
+/// Chat/LM capability rows exist for every upstream `vscode.d.ts` namespace and
+/// are stock capabilities (never `DisabledCapability`); the only disabled
+/// capability is the agent-host row derived from the stock channel table's
+/// `AgentHostAbsent` rows; no SettingsPolicy row is emitted because Mountain
+/// injects neither the AI-disable nor the workspace-trust setting.
 #[test]
 fn Fn() {
 	let Model = crate::Support::Model::Fn();
@@ -12,51 +14,75 @@ fn Fn() {
 	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(&Model, &Root)
 		.expect("surface descriptors derive");
 
-	let Product_Text =
-		Hosted::Scan::File::Text(&Root.join("Element/Sky/Public/product.json"))
-			.expect("product.json");
-
-	let Product:serde_json::Value =
-		serde_json::from_str(&Product_Text).expect("product.json parses");
-
-	let Declared_Default_Chat_Agent = Product
-		.get("defaultChatAgent")
-		.map(|Value| !Value.is_null())
-		.unwrap_or(false);
-
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Dts_Rows =
 		Store::Upstream::VSCodeDTSSurface::Read(&Store_Path).expect("vscode.d.ts rows");
 
-	let Capability_Rows:Vec<&Common::Notice::SurfaceDescriptor> = Rows
+	let Chat_Rows:Vec<&Common::Notice::SurfaceDescriptor> = Rows
+		.iter()
+		.filter(|Row| Row.Body.Family == "Capability")
+		.collect();
+
+	let Expected:Vec<&str> = [("chat", "Chat"), ("lm", "LanguageModel")]
+		.iter()
+		.filter(|(Namespace, _)| {
+			Dts_Rows.iter().any(|Row| Row.Namespace == *Namespace)
+		})
+		.map(|(_, Capability)| *Capability)
+		.collect();
+
+	assert_eq!(
+		Chat_Rows.len(),
+		Expected.len(),
+		"chat and language-model capability rows match upstream vscode.d.ts namespaces"
+	);
+
+	for Row in &Chat_Rows {
+		assert_eq!(Row.Body.Kind, Common::Surface::Kind::Enum::WorkbenchService);
+
+		assert_eq!(Row.Body.Pattern, Common::Surface::Pattern::Enum::LocalOnly);
+
+		assert_eq!(
+			Row.Body.Implementation,
+			Common::Surface::State::Implementation::Enum::Stock
+		);
+
+		assert_eq!(
+			Row.Body.Verification,
+			Common::Surface::State::Verification::Enum::Static
+		);
+
+		assert_eq!(Row.Body.Owner, "StockRenderer");
+
+		assert_eq!(Row.Body.EffectPolicy, "None");
+
+		assert!(Expected.contains(&Row.Body.Member.as_str()));
+
+		assert!(Row.Body.TypeSignature.contains("StockCapability"));
+
+		assert!(Row.Body.Source.contains("Store::Upstream::VSCodeDTSSurface"));
+	}
+
+	let Agent_Host_Channels = Common::IPC::Channel::Route::StockChannel::Const
+		.iter()
+		.filter(|(_, Reason)| *Reason == "AgentHostAbsent")
+		.count();
+
+	let Disabled_Rows:Vec<&Common::Notice::SurfaceDescriptor> = Rows
 		.iter()
 		.filter(|Row| Row.Body.Family == "DisabledCapability")
 		.collect();
 
-	let Expected:Vec<&str> = match Declared_Default_Chat_Agent {
-		true => Vec::new(),
-
-		false => [("chat", "Chat"), ("lm", "LanguageModel")]
-			.iter()
-			.filter(|(Namespace, _)| {
-				Dts_Rows.iter().any(|Row| Row.Namespace == *Namespace)
-			})
-			.map(|(_, Capability)| *Capability)
-			.collect(),
-	};
-
 	assert_eq!(
-		Capability_Rows.len(),
-		Expected.len(),
-		"disabled capability rows match product.json + upstream vscode.d.ts namespaces"
+		Disabled_Rows.len(),
+		usize::from(Agent_Host_Channels > 0),
+		"the only disabled capability row is the derived agent-host row"
 	);
 
-	for Row in &Capability_Rows {
-		assert_eq!(Row.Body.Kind, Common::Surface::Kind::Enum::WorkbenchService);
-
-		assert_eq!(Row.Body.Pattern, Common::Surface::Pattern::Enum::LocalOnly);
+	for Row in &Disabled_Rows {
+		assert_eq!(Row.Body.Member, "AgentHost");
 
 		assert_eq!(
 			Row.Body.Implementation,
@@ -68,62 +94,25 @@ fn Fn() {
 			Common::Surface::State::Verification::Enum::None
 		);
 
-		assert_eq!(Row.Body.Owner, "StockRenderer");
+		assert_eq!(Row.Body.Owner, "None");
 
-		assert_eq!(Row.Body.Codec, "None");
+		assert!(Row.Body.TypeSignature.contains("DisabledCapability<AgentHost>"));
 
-		assert_eq!(Row.Body.ReplyPolicy, "None");
-
-		assert!(Expected.contains(&Row.Body.Member.as_str()));
-
-		assert!(Row.Body.Source.contains("Element/Sky/Public/product.json"));
+		assert!(Row.Body.Source.contains("Common::IPC::Channel::Route::StockChannel"));
 	}
 
-	let Configuration_Keys = Store::Upstream::ContributionConfigurationKey::Read(&Store_Path)
-		.expect("configuration key rows");
+	assert!(
+		!Chat_Rows.iter().any(|Row| Row.Body.Member == "AgentHost"),
+		"the agent-host capability is not a stock chat row"
+	);
 
 	let Policy_Rows:Vec<&Common::Notice::SurfaceDescriptor> = Rows
 		.iter()
 		.filter(|Row| Row.Body.Family == "SettingsPolicy")
 		.collect();
 
-	let Resolved:Vec<(&str, String)> = ["ChatAIDisabledSettingId", "WORKSPACE_TRUST_ENABLED"]
-		.iter()
-		.filter_map(|Symbol| {
-			Configuration_Keys
-				.iter()
-				.find(|Row| Row.Symbol == *Symbol)
-				.map(|Row| (*Symbol, Row.Key.clone()))
-		})
-		.collect();
-
-	assert_eq!(
-		Policy_Rows.len(),
-		Resolved.len(),
-		"settings-policy rows match resolved upstream configuration symbols"
+	assert!(
+		Policy_Rows.is_empty(),
+		"no SettingsPolicy rows: Mountain injects no AI-disable or workspace-trust setting"
 	);
-
-	for Row in &Policy_Rows {
-		let (_, Key) = Resolved
-			.iter()
-			.find(|(Symbol, _)| Row.Body.Member == *Symbol)
-			.expect("resolved upstream symbol");
-
-		assert!(Row.Body.Source.contains(Key.as_str()));
-
-		assert!(Row.Body.TypeSignature.contains(Key.as_str()));
-
-		assert_eq!(
-			Row.Body.Implementation,
-			Common::Surface::State::Implementation::Enum::Native
-		);
-
-		assert_eq!(Row.Body.Owner, "Mountain");
-
-		assert_eq!(Row.Body.Codec, "Hosted::Persistence");
-
-		assert_eq!(Row.Body.Kind, Common::Surface::Kind::Enum::State);
-
-		assert_eq!(Row.Body.Pattern, Common::Surface::Pattern::Enum::StateSnapshot);
-	}
 }

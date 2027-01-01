@@ -2,7 +2,7 @@
 
 /// Every mapped Common target names a declared family and struct.
 #[test]
-fn Fn() {
+fn MappedCommonTargetsExist() {
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Families = DTO::Derive::Read::Read_Families::Fn(&Root)

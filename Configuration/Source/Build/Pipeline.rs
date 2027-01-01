@@ -558,7 +558,7 @@ impl Stage {
 	pub const fn Descriptors() -> &'static [StageDescriptor] { Stage_Descriptors }
 
 	/// The one descriptor row for this stage.
-	pub fn Descriptor(&self) -> &'static StageDescriptor {
+	pub const fn Descriptor(&self) -> &'static StageDescriptor {
 		match self {
 			Self::RestInspectFact => &Stage_Descriptors[0],
 			Self::OrderCheck => &Stage_Descriptors[1],
@@ -588,19 +588,19 @@ impl Stage {
 	pub fn Checkpoint_Key(&self) -> &'static str { self.ID() }
 
 	/// The human-readable stage label.
-	pub fn Label(&self) -> &'static str { self.Descriptor().Label }
+	pub const fn Label(&self) -> &'static str { self.Descriptor().Label }
 
 	/// The source owner that implements the stage.
-	pub fn Owner(&self) -> &'static str { self.Descriptor().Owner }
+	pub const fn Owner(&self) -> &'static str { self.Descriptor().Owner }
 
 	/// The exact standalone command (or in-process owner call) for this stage.
-	pub fn Command(&self) -> &'static str { self.Descriptor().Command }
+	pub const fn Command(&self) -> &'static str { self.Descriptor().Command }
 
 	/// What a green result proves.
-	pub fn Green(&self) -> &'static str { self.Descriptor().Green }
+	pub const fn Green(&self) -> &'static str { self.Descriptor().Green }
 
 	/// What a red result names.
-	pub fn Red(&self) -> &'static str { self.Descriptor().Red }
+	pub const fn Red(&self) -> &'static str { self.Descriptor().Red }
 
 	/// One-based position in the semantic stage declaration order.
 	pub fn Order(&self) -> u8 {
@@ -1879,7 +1879,7 @@ fn Codegen_Inputs_Digest(Root:&Path) -> String {
 	let mut Parts:Vec<String> =
 		vec![String::from("land.build-pipeline-codegen/1")];
 
-	for (Name, Operation) in crate::Codegen::Engine::All::Operations::Const {
+	for (Name, Operation) in crate::Codegen::Engine::All::Operations::Const.iter() {
 		let mut Digest = String::from("unregistered");
 
 		if let Some(Row) = crate::Registry::Find_Codegen(*Operation) {
@@ -1941,7 +1941,7 @@ fn Derivations_Inputs_Digest(Root:&Path) -> String {
 
 fn StateAuthority_Inputs_Digest(Root:&Path) -> Option<String> {
 	let Key = Hosted::Derivation::Machine::New()
-		.Key_Of::<crate::StateAuthority::Domain>(&crate::StateAuthority::Input::New(
+		.Key_Of::<::StateAuthority::Domain>(&::StateAuthority::Input::New(
 			Root,
 		))
 		.ok()?;
@@ -1951,7 +1951,7 @@ fn StateAuthority_Inputs_Digest(Root:&Path) -> Option<String> {
 		"Maintain.StateAuthority",
 		&[
 			"Target/Knowledge.redb#DerivedStateAuthority",
-			crate::StateAuthority::TS_Artifact,
+			::StateAuthority::TS_Artifact,
 		],
 	);
 
@@ -1985,10 +1985,10 @@ fn Provenance_Inputs_Digest(Root:&Path) -> Option<String> {
 fn Manual_Inputs_Digest(Root:&Path) -> Option<String> {
 	let Catalog = crate::Manual::Catalog::Fn(Root).ok()?;
 
-	let Catalog_JSON = crate::Manual::JSON::Fn(&Catalog).ok()?;
+	let Catalog_JSON = ::Manual::JSON::Fn(&Catalog).ok()?;
 
 	let Input =
-		crate::Manual::Pages::Input_Digest(&Catalog, &Catalog_JSON).ok()?;
+		::Manual::Pages::Input_Digest(&Catalog, &Catalog_JSON).ok()?;
 
 	let Output = Declared_Output_State(Root, &[::Manual::Paths::Root]);
 
@@ -2187,7 +2187,7 @@ fn Execute_Stage(
 		},
 
 		Stage::StateAuthorityPublish => {
-			let Changed = crate::StateAuthority::Publish(Root)
+			let Changed = ::StateAuthority::Publish(Root)
 				.map_err(|Why| format!("Maintain.StateAuthority: {Why}"))?;
 
 			Ok(Stage_Result::New(Changed > 0, "state authority published"))

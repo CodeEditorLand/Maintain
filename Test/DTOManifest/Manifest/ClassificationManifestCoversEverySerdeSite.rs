@@ -2,7 +2,7 @@
 
 /// Every Mountain serde derive appears exactly once in the classification.
 #[test]
-fn Fn() {
+fn ClassificationManifestCoversEverySerdeSite() {
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Manifest = DTO::Derive::Read::Read_Classification::Fn(&Root)

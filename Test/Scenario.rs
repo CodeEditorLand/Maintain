@@ -26,6 +26,11 @@
 //!   the typed assertion vocabulary and `land.verification.outcome/1`.
 //! - `Parses_The_Conformance_Scenarios`: every packaged conformance definition
 //!   parses through `Schema::Parse` and uses only declared actions/arguments.
+//! - `Resolves_Extension_Suite_Launch_Arguments`: the manifest
+//!   `extensions.suites` launch rows resolve into the packaged app argv, with
+//!   relative paths anchored to the staging root, a temporary workspace folder
+//!   appended, the run-scoped `--user-data-dir` added and a missing launch
+//!   contract refused.
 //! - `Parses_The_Last_Run_Segment`: the segment parser takes the last host
 //!   start, counts failed activations, proposal violations and git errors and
 //!   ignores an earlier run.
@@ -67,7 +72,7 @@ fn Parses_Every_Builtin_Scenario() {
 	let All =
 		::Scenario::Builtin::All().expect("every built-in scenario parses");
 
-	assert_eq!(All.len(), 14);
+	assert_eq!(All.len(), 15);
 
 	let Identifiers: Vec<&str> =
 		All.iter().map(|Value| Value.ID.as_str()).collect();
@@ -95,6 +100,8 @@ fn Parses_Every_Builtin_Scenario() {
 	assert!(Identifiers.contains(&"conformance-terminal"));
 
 	assert!(Identifiers.contains(&"conformance-extension-host-log"));
+
+	assert!(Identifiers.contains(&"conformance-extension-suites"));
 
 	assert!(Identifiers.contains(&"conformance-session-scope-restart"));
 
@@ -146,6 +153,8 @@ fn Emits_The_Scenario_Schema_Artifact() {
 	assert!(Actions.iter().any(|Value| Value == "diagnostics"));
 
 	assert!(Actions.iter().any(|Value| Value == "packaged-launch"));
+
+	assert!(Actions.iter().any(|Value| Value == "extension-suite"));
 
 	assert!(Actions.iter().any(|Value| Value == "workbench-command"));
 
@@ -476,6 +485,20 @@ fn Parses_The_Conformance_Scenarios() {
 	assert_eq!(Log_Definition.Adapter, "packaged-log");
 
 	assert_eq!(Log_Definition.Steps.len(), 1);
+
+	let Suites_Definition = Builtin::Find("conformance-extension-suites")
+		.expect("conformance-extension-suites parses");
+
+	assert_eq!(Suites_Definition.Adapter, "packaged-extension-suites");
+
+	assert_eq!(Suites_Definition.Steps.len(), 1);
+
+	assert_eq!(Suites_Definition.Steps[0].Action, Action::ExtensionSuite);
+
+	assert_eq!(
+		Suites_Definition.Steps[0].Action.Label(),
+		"extension-suite"
+	);
 
 	let Session_Definition = Builtin::Find("conformance-session-scope-restart")
 		.expect("conformance-session-scope-restart parses");
@@ -1816,6 +1839,140 @@ fn Resolves_Versioned_Prettier_Manifest() {
 	assert_eq!(Evidence["prettierMultipleValid"], false);
 
 	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn Resolves_Extension_Suite_Launch_Arguments() {
+	use std::path::{Path, PathBuf};
+
+	use ::Scenario::Runner::{
+		Extension_Suite_Arguments,
+		Extension_Suite_Rows,
+		Extension_Suite_Target_Root,
+	};
+
+	let Manifest: serde_json::Value = serde_json::json!({
+		"extensions": {
+			"suites": [
+				{
+					"id": "git",
+					"launch": {
+						"arguments": [
+							"Open",
+							"--extensionDevelopmentPath",
+							"extensions/git",
+							"--ExtensionTestsPath",
+							"extensions/git/out/test"
+						],
+						"proposedApi": [],
+						"workspaceKind": "temporary"
+					}
+				},
+				{
+					"id": "vscode-api-tests/workspace-tests",
+					"launch": {
+						"arguments": [
+							"Open",
+							"--extensionDevelopmentPath",
+							"extensions/vscode-api-tests",
+							"--ExtensionTestsPath",
+							"extensions/vscode-api-tests/out/workspace-tests",
+							"--Workspace",
+							"extensions/vscode-api-tests/testworkspace.code-workspace",
+							"--EnableProposedAPI",
+							"vscode.vscode-api-tests"
+						],
+						"proposedApi": ["vscode.vscode-api-tests"],
+						"workspaceKind": "workspace"
+					}
+				}
+			]
+		}
+	});
+
+	let Rows = Extension_Suite_Rows(&Manifest, &[]).expect("all suite rows");
+
+	assert_eq!(Rows.len(), 2);
+
+	let Selected = Extension_Suite_Rows(
+		&Manifest,
+		&[String::from("vscode-api-tests/workspace-tests")],
+	)
+	.expect("filtered suite rows");
+
+	assert_eq!(Selected.len(), 1);
+
+	assert!(
+		Extension_Suite_Rows(&Manifest, &[String::from("missing-suite")]).is_err()
+	);
+
+	assert!(
+		Extension_Suite_Rows(&serde_json::json!({}), &[]).is_err(),
+		"a manifest without extensions.suites is refused"
+	);
+
+	let Target_Root = Extension_Suite_Target_Root(Path::new(
+		"C:/Stage/out/vs/land-test/manifest.json",
+	));
+
+	assert_eq!(Target_Root, PathBuf::from("C:/Stage"));
+
+	let Workspace = PathBuf::from("C:/Run/extensions/git/workspace");
+
+	let User_Data = PathBuf::from("C:/Run/extensions/git/userdata");
+
+	let Git = Extension_Suite_Arguments(
+		&Rows[0],
+		&Target_Root,
+		Some(&Workspace),
+		Some(&User_Data),
+	)
+	.expect("git suite arguments");
+
+	assert_eq!(
+		Git,
+		vec![
+			String::from("Open"),
+			String::from("--extensionDevelopmentPath"),
+			String::from("C:/Stage/extensions/git"),
+			String::from("--ExtensionTestsPath"),
+			String::from("C:/Stage/extensions/git/out/test"),
+			String::from("--Folder"),
+			String::from("C:/Run/extensions/git/workspace"),
+			String::from("--user-data-dir"),
+			String::from("C:/Run/extensions/git/userdata"),
+		]
+	);
+
+	assert!(
+		Extension_Suite_Arguments(&Rows[0], &Target_Root, None, None).is_err(),
+		"a temporary workspace suite needs a workspace folder"
+	);
+
+	let Workspace_Arguments =
+		Extension_Suite_Arguments(&Rows[1], &Target_Root, None, None)
+			.expect("workspace suite arguments");
+
+	assert_eq!(
+		Workspace_Arguments,
+		vec![
+			String::from("Open"),
+			String::from("--extensionDevelopmentPath"),
+			String::from("C:/Stage/extensions/vscode-api-tests"),
+			String::from("--ExtensionTestsPath"),
+			String::from("C:/Stage/extensions/vscode-api-tests/out/workspace-tests"),
+			String::from("--Workspace"),
+			String::from("C:/Stage/extensions/vscode-api-tests/testworkspace.code-workspace"),
+			String::from("--EnableProposedAPI"),
+			String::from("vscode.vscode-api-tests"),
+		]
+	);
+
+	assert!(
+		Extension_Suite_Arguments(&serde_json::json!({ "id": "x" }), &Target_Root, None, None)
+			.is_err(),
+		"a suite row without a launch contract is refused, never a silent no-op"
+	);
 }
 
 use bbtree::unsync::BBTreeMap;

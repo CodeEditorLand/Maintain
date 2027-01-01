@@ -1267,7 +1267,7 @@ pub fn Rows() -> &'static [Row] {
 				),
 				Test(
 					"Element/Maintain/Test/Codegen/DTOGenerator/Domain.rs",
-					"Fn",
+					"DTO_Domain_Derives_Certified_Artifacts_And_Reuses_Memory_Cache",
 				),
 				Test(
 					"Element/Maintain/Test/Codegen/DTOGenerator/Domain.rs",
@@ -1275,15 +1275,15 @@ pub fn Rows() -> &'static [Row] {
 				),
 				Test(
 					"Element/Maintain/Test/DTOManifest/Manifest/ClassificationManifestCoversEverySerdeSite.rs",
-					"Fn",
+					"ClassificationManifestCoversEverySerdeSite",
 				),
 				Test(
 					"Element/Maintain/Test/DTOManifest/Manifest/FamilyManifestIsWellFormed.rs",
-					"Fn",
+					"FamilyManifestIsWellFormed",
 				),
 				Test(
 					"Element/Maintain/Test/DTOManifest/Manifest/MappedCommonTargetsExist.rs",
-					"Fn",
+					"MappedCommonTargetsExist",
 				),
 			],
 

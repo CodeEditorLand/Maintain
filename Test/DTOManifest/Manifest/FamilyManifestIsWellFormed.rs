@@ -2,7 +2,7 @@
 
 /// The family manifest is structurally valid and every family source exists.
 #[test]
-fn Fn() {
+fn FamilyManifestIsWellFormed() {
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Manifest = DTO::Derive::Read::Read_Families::Fn(&Root)

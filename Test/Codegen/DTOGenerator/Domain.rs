@@ -5,7 +5,7 @@
 /// canonical certificate equal to the engine certificate, round-trips its
 /// encoded output, reuses the memory memo and reports the committed tree fresh.
 #[test]
-fn Fn() {
+fn DTO_Domain_Derives_Certified_Artifacts_And_Reuses_Memory_Cache() {
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Input = DTO::Input::New(Root.clone());

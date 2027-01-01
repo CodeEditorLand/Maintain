@@ -9,7 +9,10 @@
 //!   transport manifest entries and channels, derived `MainThreadProtocol`
 //!   rows, EffectClaims rows, derived `Surface` rows, `ProviderRegistration`
 //!   families, `ObjectOwnership` families, `ContextKey` rows, `FeatureGraph`
-//!   nodes, `VSCodeDTSSurface` declarations, the Air daemon gRPC
+//!   nodes, `VSCodeDTSSurface` declarations plus the typed `VSCodeAPI`
+//!   signatures for keys without an exported dts pair (so every typed API key
+//!   has a canonical `ExtensionAPI` / family `VSCodeAPI` row, never an
+//!   API-only routing descriptor), the Air daemon gRPC
 //!   `AirService` RPCs parsed from `Element/Air/Proto/Air.proto` (ExternalProtocol
 //!   / RequestResponse rows; no hand table) and one capability `Service` row per
 //!   FeatureCore capability classified by the one `FeatureCore::Service` owner
@@ -47,6 +50,13 @@
 //!   emit the typed Rust and TypeScript projections from the same rows and append
 //!   the universal Graph edges (`SurfaceGraph`), typed edge accessors, graph
 //!   evaluator and consumer OwnerGate/Router/Codec/EffectLedger lookups.
+//! - The canonical `VSCodeAPI` family covers every `Store::Upstream::VSCodeAPI`
+//!   typed key: exported `VSCodeDTSSurface` pairs keep their overload-indexed
+//!   row identity, and typed API keys absent from the dts pairs get one row
+//!   derived from the `Store::Upstream::VSCodeAPI` fact row (namespace = text
+//!   before the first `.`, member = text after the first `.`); each row uses
+//!   the `Source` of its upstream fact family and the same routing
+//!   classification.
 //! - `MUST` derive only from upstream facts and existing typed owners; no
 //!   hand-maintained descriptor table exists (mechanism: reads `Store::Upstream`
 //!   and `Store::Derived` plus Common tables).
@@ -1996,56 +2006,54 @@ pub fn Fn(
 		Rows.push(Out);
 	}
 
-	// --- vscode.d.ts declarations: ExtensionAPI rows ---
+	// --- vscode.d.ts declarations and typed VSCodeAPI keys without an exported
+	// dts pair: ExtensionAPI rows ---
 	let Dts_Rows = Store::Upstream::VSCodeDTSSurface::Read(&Store_Path)
 		.map_err(|Why| format!("surface-descriptor: vscode.d.ts surface rows: {Why}"))?;
 
 	for Dts in &Dts_Rows {
 		let Member = format!("{}#{}", Dts.Name, Dts.Index);
 
-		let mut Out = Base(
-			Kind::Enum::ExtensionAPI,
-			Pattern::Enum::Callback,
+		Rows.push(VSCodeAPI_Row(
 			&Dts.Namespace,
 			&Member,
+			&Dts.Name,
+			"Store::Upstream::VSCodeDTSSurface",
 			"Rest.Fact.Upstream.VSCodeDTSSurface",
-		);
+		));
+	}
 
-		Out.TypeSignature = format!("vscode.{}.{}", Dts.Namespace, Dts.Name);
+	// Every typed VSCodeAPI key has one canonical row. The exported dts pairs
+	// above cover all but the keys declared in a namespace the dts pair
+	// inventory omits (for example `namespace comments` inside `declare module
+	// 'vscode'`); those rows are derived from the typed VSCodeAPI fact rows.
+	let API_Rows = Store::Upstream::VSCodeAPI::Read(&Store_Path)
+		.map_err(|Why| format!("surface-descriptor: vscode API rows: {Why}"))?;
 
-		Out.Direction = "ClientToHost".to_string();
+	let mut API_Endpoints:std::collections::BTreeSet<String> = Dts_Rows
+		.iter()
+		.map(|Dts| format!("{}.{}", Dts.Namespace, Dts.Name))
+		.collect();
 
-		Out.Codec = "Contract::CrossLanguage".to_string();
+	for API in &API_Rows {
+		if API.Key.is_empty() || !API_Endpoints.insert(API.Key.clone()) {
+			continue;
+		}
 
-		Out.Owner = "Node".to_string();
+		let Some((Namespace, Name)) = API.Key.split_once('.') else {
+			return Err(format!(
+				"surface-descriptor: vscode API key `{}` is not a dotted namespace.member key",
+				API.Key
+			));
+		};
 
-		Out.ReplyPolicy = "Reply".to_string();
-
-		Out.EffectPolicy = "None".to_string();
-
-		Out.Guard = "OwnerGate".to_string();
-
-		Out.SessionScope = "Session".to_string();
-
-		Out.Capability = "TierExtensionAPI".to_string();
-
-		Out.Tier = "Node".to_string();
-
-		Out.Family = "VSCodeAPI".to_string();
-
-		Out.Source = "Store::Upstream::VSCodeDTSSurface".to_string();
-
-		Out.Tests = "Element/Maintain/Test/Codegen/TransportManifest".to_string();
-
-		Out.State = State::Lifecycle::Enum::Described;
-
-		Out.Implementation = State::Implementation::Enum::Stock;
-
-		Out.Verification = State::Verification::Enum::Static;
-
-		Out.Weight = 1;
-
-		Rows.push(Out);
+		Rows.push(VSCodeAPI_Row(
+			Namespace,
+			Name,
+			Name,
+			"Store::Upstream::VSCodeAPI",
+			"Rest.Fact.Upstream.VSCodeAPI",
+		));
 	}
 
 	// --- Air daemon gRPC service: ExternalProtocol / RequestResponse rows
@@ -2281,7 +2289,7 @@ pub fn Fn(
 	// Missing/Stub and never a silent no-op).
 	let Agent_Host_Channels:usize = Common::IPC::Channel::Route::StockChannel::Const
 		.iter()
-		.filter(|(_, Reason)| *Reason == "AgentHostAbsent")
+		.filter(|Row| Row.1 == "AgentHostAbsent")
 		.count();
 
 	if Agent_Host_Channels > 0 {
@@ -2333,71 +2341,11 @@ pub fn Fn(
 		Rows.push(Out);
 	}
 
-	// --- Settings-policy rows: upstream-derived setting keys injected into
-	// User/settings.json by Mountain's settings-policy owner. The keys come
-	// from the resolved upstream configuration symbols, never hard-coded
-	// literals, so a VS Code version that lacks or renames a symbol emits no
-	// row and Mountain skips the injection.
-	let Configuration_Keys = Store::Upstream::ContributionConfigurationKey::Read(&Store_Path)
-		.map_err(|Why| format!("surface-descriptor: configuration key rows: {Why}"))?;
-
-	for (Symbol, Policy, Value) in [("WORKSPACE_TRUST_ENABLED", "WorkspaceTrustDisabled", "false")] {
-		let Some(Key_Row) = Configuration_Keys.iter().find(|Row| Row.Symbol == Symbol) else {
-			continue;
-		};
-
-		let mut Out = Base(
-			Kind::Enum::State,
-			Pattern::Enum::StateSnapshot,
-			"SettingsPolicy",
-			Symbol,
-			"Store::Upstream::ContributionConfigurationKey",
-		);
-
-		Out.TypeSignature = format!(
-			"SettingsPolicy<{Policy}:{Symbol}>({}:{Value})",
-			Key_Row.Key
-		);
-
-		Out.Direction = "Local".to_string();
-
-		Out.Codec = "Hosted::Persistence".to_string();
-
-		Out.Owner = "Mountain".to_string();
-
-		Out.ReplyPolicy = "None".to_string();
-
-		Out.EffectPolicy = "None".to_string();
-
-		Out.Guard = "OwnerGate".to_string();
-
-		Out.SessionScope = "Global".to_string();
-
-		Out.Capability = "TierWorkbench".to_string();
-
-		Out.Tier = "Mountain".to_string();
-
-		Out.Family = "SettingsPolicy".to_string();
-
-		Out.Source = format!(
-			"Store::Upstream::ContributionConfigurationKey:{}@{}:{}",
-			Key_Row.Key, Key_Row.Module, Key_Row.Line
-		);
-
-		Out.Tests =
-			"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/Dirs/Resolve.rs"
-				.to_string();
-
-		Out.State = State::Lifecycle::Enum::Owned;
-
-		Out.Implementation = State::Implementation::Enum::Native;
-
-		Out.Verification = State::Verification::Enum::Static;
-
-		Out.Weight = 1;
-
-		Rows.push(Out);
-	}
+	// --- Settings-policy rows: none. Mountain injects no policy setting into
+	// User/settings.json: workspace trust runs through the stock workbench trust
+	// flow with the upstream `security.workspace.trust.enabled` default (`true`),
+	// and chat/language models stay stock-enabled. A row is emitted only when a
+	// hand-authored settings policy owns a key, which is no longer the case.
 
 	// --- Product identity and build-only environment input rows: derived from
 	// the single ProductIdentity and Hosted::Environment::Registry owners ---
@@ -3007,6 +2955,46 @@ fn Base(
 		Provider:"DefaultProvider".to_string(),
 		RowState:"Descriptor".to_string(),
 	}
+}
+
+/// Build one canonical `ExtensionAPI` / `VSCodeAPI` SurfaceDescriptor row for
+/// one declared API endpoint. Routing classification (signature, plane,
+/// mechanism) is owned by the typed `VSCodeAPI` projection; this row owns the
+/// canonical endpoint identity.
+fn VSCodeAPI_Row(
+	Shape:&str,
+	Member:&str,
+	Name:&str,
+	Source:&str,
+	Provenance:&str,
+) -> Common::Surface::Descriptor::Struct {
+	let mut Out = Base(
+		Kind::Enum::ExtensionAPI,
+		Pattern::Enum::Callback,
+		Shape,
+		Member,
+		Provenance,
+	);
+
+	Out.TypeSignature = format!("vscode.{Shape}.{Name}");
+	Out.Direction = "ClientToHost".to_string();
+	Out.Codec = "Contract::CrossLanguage".to_string();
+	Out.Owner = "Node".to_string();
+	Out.ReplyPolicy = "Reply".to_string();
+	Out.EffectPolicy = "None".to_string();
+	Out.Guard = "OwnerGate".to_string();
+	Out.SessionScope = "Session".to_string();
+	Out.Capability = "TierExtensionAPI".to_string();
+	Out.Tier = "Node".to_string();
+	Out.Family = "VSCodeAPI".to_string();
+	Out.Source = Source.to_string();
+	Out.Tests = "Element/Maintain/Test/Codegen/TransportManifest".to_string();
+	Out.State = State::Lifecycle::Enum::Described;
+	Out.Implementation = State::Implementation::Enum::Stock;
+	Out.Verification = State::Verification::Enum::Static;
+	Out.Weight = 1;
+
+	Out
 }
 
 /// Split a source row id at its last `/` into shape and member.

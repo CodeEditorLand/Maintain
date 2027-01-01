@@ -7,7 +7,7 @@
 //!   `crate::Validate::Incremental::{Identity_From_Digests, Probe, Record}` and the
 //!   existing `Hosted::Stage::Cache` manager; no parallel cache exists.
 //! - `Generator()`: the tsrs gate identity
-//!   `tsrs@<Syntactic::TypeScript::Oxc::Core::version()>:TypeCheck::Gate:<Schema>`,
+//!   `tsrs@<Syntactic::TypeScript::Oxc::Tsrs::Core::version()>:TypeCheck::Gate:<Schema>`,
 //!   so a tsrs compiler version or gate configuration change changes the key.
 //! - `Arguments`: the exact virtual compiler argument set of
 //!   `Syntactic::TypeScript::Validate::Gate` (`--noEmit --pretty false
@@ -75,7 +75,7 @@ pub const Recheck_Environment:&str = "LAND_TYPESCRIPT_VALIDITY_RECHECK";
 pub fn Generator() -> String {
 	format!(
 		"tsrs@{}:TypeCheck::Gate:{}",
-		Syntactic::TypeScript::Oxc::Core::version(),
+		Syntactic::TypeScript::Oxc::Tsrs::Core::version(),
 		Schema
 	)
 }
@@ -125,7 +125,7 @@ pub fn Configuration_Digest(LandRoot:&std::path::Path, File:&std::path::Path) ->
 
 	let Tsconfig = Tsconfig_Digest(LandRoot, File);
 
-	let Version = Syntactic::TypeScript::Oxc::Core::version();
+	let Version = Syntactic::TypeScript::Oxc::Tsrs::Core::version();
 
 	let Pairs:[(&str, &str); 4] = [
 		("tsrs", Version),

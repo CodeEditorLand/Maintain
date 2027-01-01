@@ -17,6 +17,12 @@
 //!   plus the run-scoped effect ledger and the Mountain DebugREPL `effects`
 //!   snapshot), language provider uniqueness, DOM identity, terminal output and
 //!   two extension-host kill/restart session-scope cycles.
+//! - `CONFORMANCE_EXTENSION_SUITES`: the packaged upstream extension-host
+//!   suites scenario (`conformance-extension-suites`): reads the Rest-staged
+//!   `manifest.json` `extensions.suites` launch rows and starts the packaged
+//!   app once per suite with that row's `Mountain Open` argv so the stock
+//!   workbench runs the suite and exits through `nativeHost:exit` with the
+//!   test runner's code.
 //! - `CONFORMANCE_PACKAGE_BINDING`: the packaged package/process/extension
 //!   binding scenario (`conformance-package-binding`) over the real launch
 //!   evidence and the shared `ProductionParity::Binding` gate.
@@ -30,7 +36,9 @@
 //!
 //! - Built-ins are compiled into Maintain; a scenario that needs a different
 //!   package directory, extension source, port or log directory overrides it
-//!   through `--Scenario-Argument` or a TOML file path.
+//!   through `--Scenario-Argument` or a TOML file path. The extension-suite
+//!   scenario needs both `package_directory` and `manifest` overrides; a
+//!   missing override fails the step naming the flag.
 
 /// Embedded production-parity plan scenario.
 pub const PRODUCTION_PARITY_PLAN: &str =
@@ -78,6 +86,10 @@ pub const CONFORMANCE_TERMINAL: &str =
 pub const CONFORMANCE_EXTENSION_HOST_LOG: &str =
 	include_str!("Definition/ConformanceExtensionHostLog.toml");
 
+/// Embedded packaged upstream extension-host suites conformance scenario.
+pub const CONFORMANCE_EXTENSION_SUITES: &str =
+	include_str!("Definition/ConformanceExtensionSuites.toml");
+
 /// Embedded packaged session-scope restart conformance scenario.
 pub const CONFORMANCE_SESSION_SCOPE_RESTART: &str =
 	include_str!("Definition/ConformanceSessionScopeRestart.toml");
@@ -121,6 +133,10 @@ pub fn Text(ID: &str) -> Option<&'static str> {
 			Some(CONFORMANCE_EXTENSION_HOST_LOG)
 		},
 
+		"conformance-extension-suites" => {
+			Some(CONFORMANCE_EXTENSION_SUITES)
+		},
+
 		"conformance-session-scope-restart" => {
 			Some(CONFORMANCE_SESSION_SCOPE_RESTART)
 		},
@@ -146,6 +162,7 @@ pub fn Identifiers() -> Vec<&'static str> {
 		"conformance-dom-identity",
 		"conformance-terminal",
 		"conformance-extension-host-log",
+		"conformance-extension-suites",
 		"conformance-session-scope-restart",
 		"conformance-package-binding",
 	]

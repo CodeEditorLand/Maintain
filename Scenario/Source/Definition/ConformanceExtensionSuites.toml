@@ -1,0 +1,31 @@
+# Packaged conformance: upstream extension-host suites staged by Rest run to completion.
+#
+# Self-contained packaged lifecycle through the shared Maintain Test/Scenario
+# owners: reads the Rest-staged manifest `extensions.suites` launch rows and
+# starts the packaged app once per suite with the row's `Mountain Open` argv
+# (`--extensionDevelopmentPath`, `--ExtensionTestsPath`, the workspace folder or
+# `.code-workspace` file, `--EnableProposedAPI` grants and a run-scoped
+# `--user-data-dir`). The stock workbench calls `_handleExtensionTests` ->
+# `$extensionTestsExecute` on the extension host and exits through
+# `nativeHost:exit` with the test runner's exit code. No browser, CDP or
+# DebugREPL is attached and no product source is edited.
+#   Maintain Test --Scenario conformance-extension-suites --Scenario-Argument package_directory=<pkg> --Scenario-Argument manifest=<staged>/out/vs/land-test/manifest.json --Output <report.json>
+
+Schema = "land.scenario-runner.scenario/1"
+ID = "conformance-extension-suites"
+Title = "Upstream extension-host suites run to completion in the packaged app"
+Adapter = "packaged-extension-suites"
+Description = "Every Rest-staged upstream extension-host suite starts in the packaged app and exits with the test runner's success code."
+
+[Metadata]
+lane = "conformance"
+mode = "packaged"
+profile = "production-parity"
+post_hold_command = "Maintain Test --Scenario conformance-extension-suites --Scenario-Argument package_directory=<pkg> --Scenario-Argument manifest=<staged>/out/vs/land-test/manifest.json --Output <report.json>"
+
+[[Steps]]
+ID = "extension-suites"
+Area = "extension-host"
+Title = "Staged upstream extension-host suites exit with the test runner success code"
+Action = "extension-suite"
+Arguments = { expect_code = "0", timeout_ms = "600000", observation = "extension-suites", assertions = '[{"id":"extension-suites.passed-all","kind":"equal","path":"passedAll","expected":true},{"id":"extension-suites.total","kind":"numeric-bounds","path":"total","minimum":1},{"id":"extension-suites.failed.zero","kind":"equal","path":"failed","expected":0}]' }

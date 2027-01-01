@@ -121,7 +121,11 @@ pub fn All_Containers() -> Vec<GateCheck> {
 macro_rules! inputs {
 
 	($($Path:literal),* $(,)?) => {
-		&[$(Declare_File($Path)),*]
+		{
+			const Declared:&'static [Input_Declaration] = &[$(Declare_File($Path)),*];
+
+			Declared
+		}
 	};
 }
 
@@ -1486,7 +1490,8 @@ pub fn All() -> &'static [Check] {
 
 			Needs_Root:false,
 
-			Inputs:&[
+			Inputs:{
+				const Declared:&'static [Input_Declaration] = &[
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Checks.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Knowledge_DCE_Services_Check.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/KnowledgeDCE"),
@@ -1503,7 +1508,10 @@ pub fn All() -> &'static [Check] {
 				Declare_File("Element/Mountain/Configuration/Source"),
 				Declare_Digest("Target/Knowledge.redb#Contract.Service"),
 				Declare_Digest("Target/Knowledge.redb#Projection.Consumer"),
-			],
+				];
+
+				Declared
+			},
 
 			Cache:true,
 

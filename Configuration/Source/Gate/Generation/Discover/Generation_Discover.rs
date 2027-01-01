@@ -369,7 +369,7 @@ fn Build_Scripts(
 /// generator from the single `GeneratorRegistry::Generators()` ledger row that
 /// owns its `Verb` link; discovery names that exact `Source` file and never a
 /// hand-maintained Codegen* base-directory list.
-fn Codegen_Source(LandRoot:&Path, Name:&str) -> Result<String, String> {
+fn Codegen_Source(LandRoot:&Path, Name:&'static str) -> Result<String, String> {
 	let Row = ::GeneratorRegistry::Find_Generator_By_Verb(Name).ok_or_else(|| {
 		format!("codegen generator `{Name}` has no GeneratorRegistry::Generators row")
 	})?;

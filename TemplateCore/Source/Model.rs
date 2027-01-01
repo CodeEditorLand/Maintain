@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the owned strings one Element's template receives: `Element`,
+//! - `TemplateCoreModelRow`: the owned strings one Element's template receives: `Element`,
 //!   `Name`, `URL` and `Emoji`.
 //! - `MUST` own every field as `String`, so the model crosses into the render
 //!   without borrowing (mechanism: field types).
@@ -44,7 +44,7 @@ pub fn Validate_TemplateCoreModelRow(
 	Ok(())
 }
 
-// Canonical TemplateCoreTemplateCoreModelRow Container kind (`Body = Struct`).
+// Canonical TemplateCoreTemplateCoreModelRow Container kind (`Body = TemplateCoreModelRow`).
 Carrier::Define_Container_Kind!(
 	TemplateCoreModelRowKind,
 	"TemplateCoreTemplateCoreModelRow",

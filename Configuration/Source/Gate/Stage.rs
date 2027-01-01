@@ -569,7 +569,7 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 				let mut Family_Parts:Vec<String> = Vec::new();
 
 				for Family in
-				Rest::CLI::Run::Inspect::Fact::FactTable::Product::Store_Tables
+				Rest::CLI::Run::Inspect::Fact::FactTable::Product::Store_Tables()
 			{
 				if let Ok(Digest) = Snapshot.Digest(Family) {
 					Family_Parts.push(format!("{Family}={Digest}"));
