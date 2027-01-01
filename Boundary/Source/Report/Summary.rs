@@ -48,7 +48,7 @@ pub fn Validate_Report_Summary(Body:&ReportSummaryRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical Maintain boundary-report Container kind (`Body = Struct`).
+// Canonical Maintain boundary-report Container kind (`Body = Struct`).
 Common::Define_Notice_Kind!(
 	ReportSummaryKind,
 	"BoundaryReportSummary",

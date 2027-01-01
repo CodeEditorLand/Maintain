@@ -378,8 +378,8 @@ pub fn Validate_Output(Body: &Output) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical Container kind for one fingerprinted input row (`Body =
-/// InputDigest`).
+// Canonical Container kind for one fingerprinted input row (`Body =
+// InputDigest`).
 Common::Define_Notice_Kind!(
 	InputDigestKind,
 	"AssetTablesInput",
@@ -390,7 +390,7 @@ Common::Define_Notice_Kind!(
 /// Canonical Container row for one fingerprinted input.
 pub type InputDigestContainer = Common::Notice::Row<InputDigestKind>;
 
-/// Canonical Container kind for one MIME row (`Body = MIMERow`).
+// Canonical Container kind for one MIME row (`Body = MIMERow`).
 Common::Define_Notice_Kind!(
 	MIMERowKind,
 	"AssetTablesMIME",
@@ -401,7 +401,7 @@ Common::Define_Notice_Kind!(
 /// Canonical Container row for one MIME row.
 pub type MIMERowContainer = Common::Notice::Row<MIMERowKind>;
 
-/// Canonical Container kind for one theme row (`Body = ThemeRow`).
+// Canonical Container kind for one theme row (`Body = ThemeRow`).
 Common::Define_Notice_Kind!(
 	ThemeRowKind,
 	"AssetTablesTheme",
@@ -423,7 +423,7 @@ Common::Define_Notice_Kind!(
 /// Canonical Container row for one theme row.
 pub type ThemeRowContainer = Common::Notice::Row<ThemeRowKind>;
 
-/// Canonical Container kind for one icon row (`Body = IconRow`).
+// Canonical Container kind for one icon row (`Body = IconRow`).
 Common::Define_Notice_Kind!(
 	IconRowKind,
 	"AssetTablesIcon",
@@ -444,7 +444,7 @@ Common::Define_Notice_Kind!(
 /// Canonical Container row for one icon row.
 pub type IconRowContainer = Common::Notice::Row<IconRowKind>;
 
-/// Canonical Container kind for one declared asset row (`Body = AssetRow`).
+// Canonical Container kind for one declared asset row (`Body = AssetRow`).
 Common::Define_Notice_Kind!(
 	AssetRowKind,
 	"AssetTablesAsset",
@@ -455,7 +455,7 @@ Common::Define_Notice_Kind!(
 /// Canonical Container row for one declared asset.
 pub type AssetRowContainer = Common::Notice::Row<AssetRowKind>;
 
-/// Canonical Container kind for one gallery row (`Body = GalleryRow`).
+// Canonical Container kind for one gallery row (`Body = GalleryRow`).
 Common::Define_Notice_Kind!(
 	GalleryRowKind,
 	"AssetTablesGallery",
@@ -466,7 +466,7 @@ Common::Define_Notice_Kind!(
 /// Canonical Container row for one gallery row.
 pub type GalleryRowContainer = Common::Notice::Row<GalleryRowKind>;
 
-/// Canonical Container kind for the row counts (`Body = Counts`).
+// Canonical Container kind for the row counts (`Body = Counts`).
 Common::Define_Notice_Kind!(
 	CountsKind,
 	"AssetTablesCounts",
@@ -485,7 +485,7 @@ Common::Define_Notice_Kind!(
 /// Canonical Container row for the row counts.
 pub type CountsContainer = Common::Notice::Row<CountsKind>;
 
-/// Canonical Container kind for one non-fatal finding (`Body = Finding`).
+// Canonical Container kind for one non-fatal finding (`Body = Finding`).
 Common::Define_Notice_Kind!(
 	FindingKind,
 	"AssetTablesFinding",
@@ -496,7 +496,7 @@ Common::Define_Notice_Kind!(
 /// Canonical Container row for one non-fatal finding.
 pub type FindingContainer = Common::Notice::Row<FindingKind>;
 
-/// Canonical Container kind for the typed derivation output (`Body = Output`).
+// Canonical Container kind for the typed derivation output (`Body = Output`).
 Common::Define_Notice_Kind!(
 	OutputKind,
 	"AssetTablesOutput",

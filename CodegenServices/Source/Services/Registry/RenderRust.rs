@@ -233,7 +233,7 @@ pub fn Lookup(Key:&str) -> Option<&'static Entry> {
 "#,
 	);
 
-	/// Validates one Entry row: Key is required.
+	// Validates one Entry row: Key is required.
 	Out.push_str(
 		r#"
 // Validates one Entry row: Key is required.

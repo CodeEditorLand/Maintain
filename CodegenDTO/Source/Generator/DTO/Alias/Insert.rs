@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Node:&mut Struct, Path:&[String], Name:&str, Target:&str)`: insert one
+//! - `Fn(Node:&mut AliasNode, Path:&[String], Name:&str, Target:&str)`: insert one
 //!   alias at its module path.
 
 /// Insert one alias at its module path.
-pub fn Fn(Node:&mut Struct, Path:&[String], Name:&str, Target:&str) {
+pub fn Fn(Node:&mut AliasNode, Path:&[String], Name:&str, Target:&str) {
 	if let Some((First, Rest)) = Path.split_first() {
 		Fn(Node.Children.entry(First.clone()).or_default(), Rest, Name, Target);
 	} else {

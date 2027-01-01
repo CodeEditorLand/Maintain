@@ -56,7 +56,7 @@ pub fn Validate_Element_Summary(Body:&ElementsElementSummary) -> Result<(), Stri
 	Ok(())
 }
 
-/// Canonical Element boundary-summary Container kind (`Body = Struct`).
+// Canonical Element boundary-summary Container kind (`Body = Struct`).
 Common::Define_Notice_Kind!(
 	ElementSummaryKind,
 	"BoundaryElementSummary",

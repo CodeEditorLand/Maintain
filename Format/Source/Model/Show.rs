@@ -83,6 +83,5 @@ pub fn Fn(Report:&Report::ModelReportRow, Detailed:bool) {
 }
 
 use crate::{
-	Kind,
 	Model::Report,
 };

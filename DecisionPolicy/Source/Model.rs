@@ -224,7 +224,7 @@ pub fn Validate_Output(Body: &Output) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical Container kind for one decision row (`Body = Decision`).
+// Canonical Container kind for one decision row (`Body = Decision`).
 Common::Define_Notice_Kind!(
 	DecisionKind,
 	"DecisionPolicyDecision",
@@ -235,7 +235,7 @@ Common::Define_Notice_Kind!(
 /// Canonical Container row for one decision.
 pub type DecisionContainer = Common::Notice::Row<DecisionKind>;
 
-/// Canonical Container kind for the row counts (`Body = Summary`).
+// Canonical Container kind for the row counts (`Body = Summary`).
 Common::Define_Notice_Kind!(
 	SummaryKind,
 	"DecisionPolicySummary",
@@ -252,7 +252,7 @@ Common::Define_Notice_Kind!(
 /// Canonical Container row for the row counts.
 pub type SummaryContainer = Common::Notice::Row<SummaryKind>;
 
-/// Canonical Container kind for one finding (`Body = Finding`).
+// Canonical Container kind for one finding (`Body = Finding`).
 Common::Define_Notice_Kind!(
 	FindingKind,
 	"DecisionPolicyFinding",
@@ -263,7 +263,7 @@ Common::Define_Notice_Kind!(
 /// Canonical Container row for one finding.
 pub type FindingContainer = Common::Notice::Row<FindingKind>;
 
-/// Canonical Container kind for the derivation output (`Body = Output`).
+// Canonical Container kind for the derivation output (`Body = Output`).
 Common::Define_Notice_Kind!(
 	OutputKind,
 	"DecisionPolicyOutput",

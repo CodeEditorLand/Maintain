@@ -87,7 +87,7 @@ pub fn Validate_Configs(Body: &Configs) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical Tauri-config read-model Container kind (`Body = Configs`).
+// Canonical Tauri-config read-model Container kind (`Body = Configs`).
 Common::Define_Notice_Kind!(
 	ConfigsKind,
 	"TauriConfigs",

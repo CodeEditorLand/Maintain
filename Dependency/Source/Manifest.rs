@@ -482,6 +482,8 @@ mod Tests {
 	}
 }
 
+use bbtree::unsync::BBTreeSet;
+
 use std::path::Path;
 
 use crate::{Crate_Pin, Extension, Gitlink, Package_Manager, Upstream};

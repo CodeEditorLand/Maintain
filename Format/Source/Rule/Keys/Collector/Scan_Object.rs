@@ -97,7 +97,7 @@ impl<'a> KeysCollector<'a> {
 			}
 		}
 
-		use proc_macro2::{TokenStream, TokenTree};
+		use proc_macro2::TokenTree;
 
 		match Entries.len() >= 2 {
 			true => self.Containers.push(KeysObject_Literal { Entries }),

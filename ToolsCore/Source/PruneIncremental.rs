@@ -376,7 +376,7 @@ pub fn Validate_Report(Body: &Report) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical prune-request Container kind (`Body = Options`).
+// Canonical prune-request Container kind (`Body = Options`).
 Common::Define_Notice_Kind!(
 	OptionsKind,
 	"PruneOptions",
@@ -396,7 +396,7 @@ Common::Define_Notice_Kind!(
 /// Canonical Container row for one cleanup request.
 pub type OptionsContainer = Common::Notice::Row<OptionsKind>;
 
-/// Canonical prune-candidate Container kind (`Body = Candidate`).
+// Canonical prune-candidate Container kind (`Body = Candidate`).
 Common::Define_Notice_Kind!(
 	CandidateKind,
 	"PruneCandidate",
@@ -421,7 +421,7 @@ Common::Define_Notice_Kind!(
 /// Canonical Container row for one cleanup candidate.
 pub type CandidateContainer = Common::Notice::Row<CandidateKind>;
 
-/// Canonical prune-section Container kind (`Body = SectionReport`).
+// Canonical prune-section Container kind (`Body = SectionReport`).
 Common::Define_Notice_Kind!(
 	SectionReportKind,
 	"PruneSectionReport",
@@ -443,7 +443,7 @@ Common::Define_Notice_Kind!(
 /// Canonical Container row for one scanned cleanup scope.
 pub type SectionReportContainer = Common::Notice::Row<SectionReportKind>;
 
-/// Canonical prune-report Container kind (`Body = Report`).
+// Canonical prune-report Container kind (`Body = Report`).
 Common::Define_Notice_Kind!(
 	ReportKind,
 	"PruneReport",

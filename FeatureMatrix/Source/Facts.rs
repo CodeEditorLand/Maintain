@@ -81,7 +81,7 @@ pub fn Validate_Knowledge(Body: &Knowledge) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical feature-matrix knowledge Container kind (`Body = Knowledge`).
+// Canonical feature-matrix knowledge Container kind (`Body = Knowledge`).
 Common::Define_Notice_Kind!(
 	KnowledgeKind,
 	"FeatureMatrixKnowledge",

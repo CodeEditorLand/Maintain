@@ -132,7 +132,7 @@ pub fn Validate_Package_Extension(
 	Ok(())
 }
 
-/// Canonical DependencyPackage_Extension Container kind (`Body =
+// Canonical DependencyPackage_Extension Container kind (`Body =
 // Package_Extension`).
 Carrier::Define_Container_Kind!(
 	Package_ExtensionKind,
@@ -167,7 +167,7 @@ pub fn Validate_DependencyPackageManager(
 	Ok(())
 }
 
-/// Canonical DependencyDependencyPackageManager Container kind (`Body =
+// Canonical DependencyDependencyPackageManager Container kind (`Body =
 // Struct`).
 Carrier::Define_Container_Kind!(
 	DependencyPackageManagerKind,

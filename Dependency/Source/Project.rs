@@ -955,7 +955,7 @@ pub fn Validate_Product_Extension(
 	Ok(())
 }
 
-/// Canonical DependencyProduct_Extension Container kind (`Body =
+// Canonical DependencyProduct_Extension Container kind (`Body =
 // Product_Extension`).
 Carrier::Define_Container_Kind!(
 	Product_ExtensionKind,

@@ -63,7 +63,7 @@ pub fn Validate_Manifest(Body: &Manifest) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical feature-matrix manifest Container kind (`Body = Manifest`).
+// Canonical feature-matrix manifest Container kind (`Body = Manifest`).
 Common::Define_Notice_Kind!(
 	ManifestKind,
 	"FeatureMatrixManifest",

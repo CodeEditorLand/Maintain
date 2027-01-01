@@ -71,16 +71,11 @@ pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Outcome::FormatOutcomeRow> 
 
 use std::{
 	fs,
-	path::Path,
 };
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{
 	Outcome,
-	Rule::Blank::{
-		Insert,
-		Scan,
-	},
 	Target,
 };

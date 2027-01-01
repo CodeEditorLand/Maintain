@@ -42,8 +42,8 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<BBTreeMap<String, String>> {
 			}
 
 			let (
-				syn::Expr::Lit(syn::Lit::Str(Wire)),
-				syn::Expr::Lit(syn::Lit::Str(Dom)),
+				syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(Wire), .. }),
+				syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(Dom), .. }),
 			) = (
 				Tuple.elems.first().expect("wire literal"),
 				Tuple.elems.get(1).expect("dom literal"),

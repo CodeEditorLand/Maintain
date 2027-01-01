@@ -551,7 +551,7 @@ fn Evaluate_Inner(Root: Option<&Path>, Path: &Path) -> Evaluation {
 
 		Counts: BBTreeMap::new(),
 
-		Total: 0,
+		Total: ContainerCount::Zero(),
 
 		Errors: Vec::new(),
 

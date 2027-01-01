@@ -122,7 +122,6 @@ pub fn Fn(Source:&str) -> String {
 
 use crate::Rule::Blank::{
 	Insert,
-	Scan,
 	State,
 	Step,
 };

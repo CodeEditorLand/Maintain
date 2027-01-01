@@ -62,7 +62,6 @@ pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Option<Outcome::FormatOutco
 
 use std::{
 	fs,
-	path::Path,
 };
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;

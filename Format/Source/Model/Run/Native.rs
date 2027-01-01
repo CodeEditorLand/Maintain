@@ -82,8 +82,6 @@ pub fn Fn(Targets:&[Target::Struct]) -> ErrorResultType<Vec<Outcome::FormatOutco
 	Ok(Outcomes)
 }
 
-use std::path::Path;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use ::Runtime::Pool;
@@ -91,10 +89,6 @@ use ::Runtime::Pool;
 use crate::{
 	Kind,
 	Outcome,
-	Program::{
-		Rust,
-		TypeScript,
-	},
 	Rule::{
 		Blank,
 		Keys,

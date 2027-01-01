@@ -135,7 +135,7 @@ pub fn Validate_SnapshotFeature(Body: &SnapshotFeature) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical FeatureCoreSnapshotFeature Container kind (`Body =
+// Canonical FeatureCoreSnapshotFeature Container kind (`Body =
 // SnapshotFeature`).
 Carrier::Define_Container_Kind!(
 	SnapshotFeatureKind,
@@ -177,7 +177,7 @@ pub fn Validate_ConformanceHook(Body: &ConformanceHook) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical FeatureCoreConformanceHook Container kind (`Body =
+// Canonical FeatureCoreConformanceHook Container kind (`Body =
 // ConformanceHook`).
 Carrier::Define_Container_Kind!(
 	ConformanceHookKind,
@@ -210,7 +210,7 @@ pub fn Validate_FeatureSnapshot(Body: &FeatureSnapshot) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical FeatureCoreFeatureSnapshot Container kind (`Body =
+// Canonical FeatureCoreFeatureSnapshot Container kind (`Body =
 // FeatureSnapshot`).
 Carrier::Define_Container_Kind!(
 	FeatureSnapshotKind,

@@ -1,4 +1,4 @@
-﻿//! # Format::Rule::Keys::Collector: The Rust AST walk: `json!` brace groups and struct literals.
+//! # Format::Rule::Keys::Collector: The Rust AST walk: `json!` brace groups and struct literals.
 //!
 //! ## Contract
 //!
@@ -21,5 +21,3 @@ pub struct KeysCollector<'a> {
 
 	pub(super) Containers:Vec<Style::Keys::Object_Literal::KeysObject_Literal>,
 }
-
-use Style::Keys::Object_Literal::KeysObject_Literal;

@@ -115,5 +115,4 @@ use crate::{
 		Report,
 		Show,
 	},
-	Rule::Markdown,
 };

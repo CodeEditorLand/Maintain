@@ -22,9 +22,6 @@ pub fn Fn(A:Outcome::FormatOutcomeRow, B:Outcome::FormatOutcomeRow) -> Outcome::
 	}
 }
 
-use std::path::Path;
-
 use crate::{
-	Kind,
 	Outcome,
 };

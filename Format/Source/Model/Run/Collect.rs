@@ -23,7 +23,6 @@ pub fn Fn(Targets:&[Target::Struct], Pass:Kind::FormatKindEnum) -> Vec<PathBuf> 
 }
 
 use std::path::{
-	Path,
 	PathBuf,
 };
 

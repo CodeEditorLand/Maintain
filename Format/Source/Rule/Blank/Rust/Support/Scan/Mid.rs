@@ -33,12 +33,6 @@ Carrier::Define_Container_Kind!(
 	ScanMid,
 	Columns = ["Block", "Depth", "Raw", "Double"]
 );
-/// Canonical Container row for one ScanMid.
-pub type ScanMidContainer = Carrier::Row<ScanMidKind>;
 
 impl ScanMid {
-	/// Wraps this ScanMid row as one canonical Container row.
-	pub fn As_Container(&self) -> ScanMidContainer {
-		ScanMidContainer::From_Body(format!("FormatScanMid:{}", self.Block), self.clone())
-	}
 }
