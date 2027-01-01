@@ -520,7 +520,7 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 
 			Evaluation.Groups = Document.Groups;
 
-			let Expected = Document.Lines;
+			let Expected = Document.Lines.clone();
 
 			let Trimmed = |Lines:&[String]| -> Vec<String> {
 				let mut Out:Vec<String> = Lines.to_vec();
