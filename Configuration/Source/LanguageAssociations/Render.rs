@@ -9,19 +9,28 @@
 //!   `'static` row tables (`EXTENSIONS`, `FILENAMES`, `FILENAME_PATTERNS`,
 //!   `ALIASES`, `LANGUAGE_IDS`). Deterministic: no timestamps, stable row
 //!   order, trailing newline.
+//! - `Air_MIME(Rows)` / `Air_MIME_Text(Input)`: renders the generated Air
+//!   upstream extension media-type projection
+//!   (`Element/Air/Configuration/Generated/ContributionLanguage.rs`) from the
+//!   published `Store::Upstream::ContributionLanguage` rows (one row per
+//!   declared language extension and its first `mimetypes` entry, sorted and
+//!   deduplicated) through the `Hosted::Code` quote/pretty mechanics; the rows
+//!   feed Air's `MIMEClassification::Rows`.
 //! - `Certificate_Text`: renders the canonical `Land.Certificate/1` document
 //!   with the engine base key, input/output digests, computed invariants and
 //!   metadata.
 //! - `Stamp` / `Stamp_Provenance`: fill the engine certificate with the same
 //!   provenance fields so `Outcome.Certificate` equals the committed
 //!   certificate.
-//! - `Artifacts`: the generated Rust table plus its `.certificate.json`.
+//! - `Artifacts`: the generated Rust table, the generated Air extension
+//!   media-type projection and the `.certificate.json`.
 //!
 //! ## Limits
 //!
 //! - Rendering only; writes happen through `Hosted::Derivation::Machine::Emit`.
-//! - The generated file is data, not logic: Mountain owns the matching
-//!   semantics over these tables.
+//! - The generated files are data, not logic: Mountain owns the matching
+//!   semantics over the language-association tables; Air owns MIME
+//!   classification policy over its upstream projection.
 
 use std::fmt::Write as _;
 
