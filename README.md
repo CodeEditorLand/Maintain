@@ -220,13 +220,13 @@ cannot be added to the parser and forgotten.
     tables, [`Rest`][Rest] ⛱️ proxies/schemas and the sender scan. `Services`
     renders the [`Sky`][Sky] 🌌 bridge `Services.d.ts` from the [`Sky`][Sky] 🌌
     services manifest and [`Rest`][Rest] ⛱️ facts. `Protocol` renders
-    [Mountain][Mountain] ⛰️'s RPC handler, method, dispatch and gap tables plus
-    [Vine][Vine] 🌿's RPC table, module index and proto from the [`Rest`][Rest] ⛱️
+    [`Mountain`][Mountain] ⛰️'s RPC handler, method, dispatch and gap tables plus
+    [`Vine`][Vine] 🌿's RPC table, module index and proto from the [`Rest`][Rest] ⛱️
     protocol fact and its typed policy, and publishes the same rows as
     `DerivedProtocol` for `DeriveTransport::Transport`. `Transport` renders the
     Rust and TypeScript transport manifest tables from
     `DeriveTransport::Transport`. `DTO` renders the [`Common`][Common] 🧑🏻‍🏭 DTO
-    families into the [`Sky`][Sky] 🌌 `.d.ts` and [Mountain][Mountain] ⛰️ `.rs`
+    families into the [`Sky`][Sky] 🌌 `.d.ts` and [`Mountain`][Mountain] ⛰️ `.rs`
     outputs plus the folded cross-language contract modules and the contract
     module index, with one DTO certificate; the classification counts are
     derived by `::DeriveDTO::DTO` and checked by `DTOParity`. The generator
@@ -904,7 +904,7 @@ build/smoke scripts (`prepublishOnly.sh`, and `Run.sh` where present), alongside
 Telemetry is OTLP-only and opt-in for development. `.env.Land.Telemetry` sets
 `Pipe=http://127.0.0.1:4318`, `Emit=false`, `Capture=false`, `Trace=` (empty)
 and `Record=0`; code fallback defaults are `Emit=true`, `Capture=true` and
-`Trace=all`. `Record` gates [Mountain][Mountain] ⛰️'s dev-log file sink, not an
+`Trace=all`. `Record` gates [`Mountain`][Mountain] ⛰️'s dev-log file sink, not an
 OTLP payload mirror. `Dev` prints the records captured by the development
 telemetry ring, and `Test --Telemetry` scans built output for forbidden
 telemetry symbols. Span timestamps are Unix-epoch nanoseconds.

@@ -1,7 +1,7 @@
-# Changelog - [Maintain][Maintain] 💪🏻
+# Changelog - [`Maintain`][Maintain] 💪🏻
 
-[Maintain][Maintain] 💪🏻 is our build / CI / GritQL surface - the Rust-driven
-scripts that compile [Mountain][Mountain] ⛰️, the sidecars, and the bundled VS
+[`Maintain`][Maintain] 💪🏻 is our build / CI / GritQL surface - the Rust-driven
+scripts that compile [`Mountain`][Mountain] ⛰️, the sidecars, and the bundled VS
 Code tree across the profile matrix. This file records what we built in our
 voice, version by version. Format adapted from
 [Keep a Changelog](https://keepachangelog.com/).
@@ -63,7 +63,7 @@ repository.
   `Respect::Ignore`) from the Land root, refusing an excluded directory at the
   entry itself so its subtree is never opened, and answering "is this a
   manifest" from the file name alone. Measured 2026-12-15, macOS 26.7.4, 10
-  cores, release build, [Maintain][Maintain] 💪🏻 at `6e89424`, warm page cache,
+  cores, release build, [`Maintain`][Maintain] 💪🏻 at `6e89424`, warm page cache,
   median of three runs (`/usr/bin/time -p`):
     - `Maintain Scopes` 1.55 s → 0.03 s over 34 manifests.
     - `Maintain List` 2.42 s → 0.03 s.
@@ -80,12 +80,12 @@ repository.
 
 ## [v2.1] - Full Workbench Lift (April 2026)
 
-We taught [Maintain][Maintain] 💪🏻 how to build the full bundled-electron profile
+We taught [`Maintain`][Maintain] 💪🏻 how to build the full bundled-electron profile
 matrix and tightened the safety it provides around in-flight config files.
 
 ### Added
 
-- **Multi-profile build support** for [Mountain][Mountain] ⛰️, Electron, and
+- **Multi-profile build support** for [`Mountain`][Mountain] ⛰️, Electron, and
   compiler variants (`214ce63`, 2026-04-20). One entry point now handles every
   profile we ship the binary against.
 - **Comprehensive README expansion** (`f474c38`, 2026-04-05) with a
@@ -98,7 +98,7 @@ matrix and tightened the safety it provides around in-flight config files.
 ### Changed
 
 - **Wildcard re-exports removed**, explicit module paths enforced (`ca7ac56`,
-  2026-04-18). Brought [Maintain][Maintain] 💪🏻 in line with our "no `pub use`
+  2026-04-18). Brought [`Maintain`][Maintain] 💪🏻 in line with our "no `pub use`
   flattening" rule - call sites now spell the full reverse-hierarchical path.
 - **Consistent Rust formatting** applied to Rhai config tests (`9b19fb5`,
   2026-04-11).
@@ -143,7 +143,7 @@ changes through October-December 2025.
   the build-tools surface (`9d3e441`, 2025-07-10; `b2b096d`, 2025-06-26;
   `3eb3bcc`, 2025-06-20).
 - **Node.js sidecar version bundling support** (`a1fe1f2`, 2025-06-23) -
-  [Maintain][Maintain] 💪🏻 now stamps the bundled Node version into the build
+  [`Maintain`][Maintain] 💪🏻 now stamps the bundled Node version into the build
   manifest so [`Cocoon`][Cocoon] 🦋 and the workbench agree on which runtime
   they're loading.
 
@@ -158,7 +158,7 @@ structured build system - the foundation everything in v1.2 and v2.x sits on.
   2025-05-29). End of the "ad-hoc shell scripts" era.
 - **Build-flag restructure + compile environment support** (`1776397`,
   2025-05-31).
-- **Binary build configurability** for [Mountain][Mountain] ⛰️ (`15a5576`,
+- **Binary build configurability** for [`Mountain`][Mountain] ⛰️ (`15a5576`,
   2025-05-29).
 - **Initial `.gitignore`** (`a0b8253`, 2025-05-29). The build now has a clear
   story for what's tracked vs generated.
@@ -184,7 +184,7 @@ commit. The structured build system arrived in v1.1 above.
 
 ## [v0.x] - Project Inception (2024)
 
-[Maintain][Maintain] 💪🏻 existed as the catch-all build/CI repository through
+[`Maintain`][Maintain] 💪🏻 existed as the catch-all build/CI repository through
 2024
 
 - nearly all 200+ commits in this window were `squash!` consolidation or

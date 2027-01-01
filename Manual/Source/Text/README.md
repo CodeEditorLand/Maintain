@@ -31,7 +31,7 @@ as `Reactor` and rendered alongside the flavor page
 
 ## Syntax
 
-Variables use the same `{{Name}}` form as the other [Maintain][Maintain] 💪🏻
+Variables use the same `{{Name}}` form as the other [`Maintain`][Maintain] 💪🏻
 templates:
 
 ```markdown

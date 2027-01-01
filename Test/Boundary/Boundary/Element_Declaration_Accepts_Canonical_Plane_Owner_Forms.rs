@@ -11,7 +11,7 @@ fn Element_Declaration_Accepts_Canonical_Plane_Owner_Forms() {
 		("Wind", "**Plane: Product** \\ **Owner:** [`Wind`][Wind].\n"),
 		(
 			"Maintain",
-			"**Plane / Owner** - [Maintain][Maintain] is the **Maintenance** plane, owner [`Maintain`][Maintain].\n",
+			"**Plane / Owner** - [`Maintain`][Maintain] is the **Maintenance** plane, owner [`Maintain`][Maintain].\n",
 		),
 	] {
 		let Element = crate::Support::Write_Element::Fn(&Root, Name);

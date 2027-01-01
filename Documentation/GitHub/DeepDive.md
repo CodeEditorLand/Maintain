@@ -74,7 +74,7 @@ graph TB
     Dispatch --> Gates
 ```
 
-[Maintain][Maintain] 💪🏻's definitions are atomic: one file per subject under
+[`Maintain`][Maintain] 💪🏻's definitions are atomic: one file per subject under
 `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`, with
 `Library.rs` holding declarations only. The path grammar and the `//!` module
 docs are the architecture.
@@ -235,7 +235,7 @@ artifact-producing verbs are:
 | `Reverse`   | Renders the [`Cocoon`][Cocoon] 🦋 reverse route manifest and adapters and splices the generated `RouteFacts` section; the generated module exports its counts     |
 | `Services`  | Renders the [`Sky`][Sky] 🌌 bridge `Services.d.ts` from the [`Sky`][Sky] services manifest and [`Rest`][Rest] ⛱️ facts                                                |
 | `Transport` | Renders the Rust and TypeScript transport manifest tables from `DeriveTransport::Transport`                                                                     |
-| `DTO`       | Renders the [`Common`][Common] 🧑🏻‍🏭 DTO families into the [`Sky`][Sky] `.d.ts` and [Mountain][Mountain] `.rs` outputs plus the folded cross-language contract modules |
+| `DTO`       | Renders the [`Common`][Common] 🧑🏻‍🏭 DTO families into the [`Sky`][Sky] `.d.ts` and [`Mountain`][Mountain] `.rs` outputs plus the folded cross-language contract modules |
 
 The remaining verbs are `Endpoint`, `DirectoryFence`, `MainThreadProtocol`,
 `Protocol`, `Surface`, `LanguageFeatureSurface`, `SkyBridgeAdapters`,
@@ -252,7 +252,7 @@ nothing, and `Profiles` is emitted by `Template::Profiles::Project` and gated by
   tree differs from the generated output
 - The pure data tables in `Element/Maintain/GeneratorRegistry/Source/Library.rs`
   are the generator registry: 39 generators and 196 outputs owned by
-  [Maintain][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and [`Common`][Common] 🧑🏻‍🏭; they
+  [`Maintain`][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and [`Common`][Common] 🧑🏻‍🏭; they
   also record owners, zero report-mode findings, an empty overlap allowlist and
   the splice allowlist. A generator-section derivation projects its ledger row
   from the single `Generators()` row, and a codegen verb derives its ledger id
@@ -279,7 +279,7 @@ host signing, macOS notarization/staple and updater signing plus `latest.json`.
 `--From`/`--To` range; `--Version`, `--DryRun` and `--Apply` control the plan
 and the write.
 
-[Maintain][Maintain] 💪🏻 ships no `.sh` scripts. Each Element keeps its own
+[`Maintain`][Maintain] 💪🏻 ships no `.sh` scripts. Each Element keeps its own
 build/smoke scripts (`prepublishOnly.sh`, and `Run.sh` where present), alongside
 `Element/Common/Source/RestBinary.source`, `Element/Vine/Test/Run.sh` and
 `Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/ZSHrc.template`.
@@ -349,13 +349,13 @@ decisions and `MaintainBoundary`/`ElementBoundary`. The checks include:
   the Element and Substrate tree
 - Boundary gates: `MaintainBoundary` and `ElementBoundary`
 
-`MountainEffectClaimsCheck` byte-compares [Mountain][Mountain] ⛰️'s committed
+`MountainEffectClaimsCheck` byte-compares [`Mountain`][Mountain] ⛰️'s committed
 `EffectClaims.rs` with a fresh `Rest::Fact::Upstream::EffectClaims::Fn::Fn`
 reflection rendered through
 `Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn`; `TrackModelCheck`
-compares [Mountain][Mountain] ⛰️'s committed `TrackModel.rs` with a fresh
+compares [`Mountain`][Mountain] ⛰️'s committed `TrackModel.rs` with a fresh
 `Lower::Track::Pipeline::Emit::Fn::Fn` derivation. `Assembly` and `Graph` parse,
-validate and digest an assembly or graph file, or [Maintain][Maintain] 💪🏻's own
+validate and digest an assembly or graph file, or [`Maintain`][Maintain] 💪🏻's own
 when `--Path` is absent. `Census` counts Rust files, lines, tests and
 panic-prone tokens; `--Out` writes a report and `--By-Crate` reports one line
 per crate. `Catalogue` prints every Division/Operation address in the
@@ -370,7 +370,7 @@ per crate. `Catalogue` prints every Division/Operation address in the
 `ambient_clock`, `epoch_conversion`, `default_hasher`, `local_atomic_write`,
 `raw_ts_clock` and `raw_ts_timer`) against the removal-only baseline at
 `Element/Maintain/Configuration/Validate/Baseline/shared-framework.json`; see
-[`../Rust/Validate.md`](../Rust/Validate.md) for the rule table, scan scope,
+[`Rust/Validate.md`][Rust/Validate.md] for the rule table, scan scope,
 allowlists and baseline semantics.
 
 ---
@@ -385,7 +385,7 @@ allowlists and baseline semantics.
 | [**Rest**][Rest] ⛱️                                                               | Build target  | `cargo build`                 | Compiler binary                  |
 | [**Exchange**][Exchange] 🔁                                                       | Build target  | `cargo build`                 | Element-agnostic export registry |
 | [**SideCar**][SideCar] 🚃                                                         | Build target  | `cargo build`                 | Node sidecar helper              |
-| **[`Wind`][Wind] 🍃 / [`Sky`][Sky] 🌌 / [`Cocoon`][Cocoon] 🦋 / [Worker][Worker] 🍩** | Build trigger | [Maintain][Maintain] 💪🏻 verbs | Frontend and host builds         |
+| **[`Wind`][Wind] 🍃 / [`Sky`][Sky] 🌌 / [`Cocoon`][Cocoon] 🦋 / [`Worker`][Worker] 🍩** | Build trigger | [`Maintain`][Maintain] 💪🏻 verbs | Frontend and host builds         |
 
 ---
 
@@ -419,7 +419,7 @@ Telemetry is OTLP-only and opt-in for development.
 - `.env.Land.Telemetry` sets `Pipe=http://127.0.0.1:4318`, `Emit=false`,
   `Capture=false`, `Trace=` (empty) and `Record=0`; code fallback defaults are
   `Emit=true`, `Capture=true` and `Trace=all`
-- `Record` gates [Mountain][Mountain] ⛰️'s dev-log file sink, not an OTLP
+- `Record` gates [`Mountain`][Mountain] ⛰️'s dev-log file sink, not an OTLP
   payload mirror
 - `Dev` prints the records captured by the development telemetry ring
 - `Test --Telemetry` scans release output for forbidden telemetry symbols
@@ -429,10 +429,10 @@ Telemetry is OTLP-only and opt-in for development.
 
 ## Related Documentation 📖
 
-- [Architecture](./Architecture.md)
-- [README](./README.md)
-- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md)
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭
+- [Architecture][Architecture.md]
+- [README][README.md]
+- [BuildPipeline][BuildPipeline]
+- [Common][Common Architecture] 🧑🏻‍🏭
 
 ---
 
@@ -464,3 +464,9 @@ Telemetry is OTLP-only and opt-in for development.
 [Water]: https://github.com/CodeEditorLand/Water
 [Wind]: https://github.com/CodeEditorLand/Wind
 [Worker]: https://github.com/CodeEditorLand/Worker
+[Architecture.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/Architecture.md
+[DeepDive.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/DeepDive.md
+[README.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[BuildPipeline]: https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
+[Common Architecture]: https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
+[Rust/Validate.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/Rust/Validate.md

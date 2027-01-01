@@ -31,7 +31,7 @@ scripts.
   invented at the call site.
 - Every definition lives in one atomic file addressed
   `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`.
-- [Maintain][Maintain] 💪🏻 has no `.sh` scripts. Each Element keeps its own
+- [`Maintain`][Maintain] 💪🏻 has no `.sh` scripts. Each Element keeps its own
   build/smoke scripts (`prepublishOnly.sh`, and `Run.sh` where present),
   alongside `Element/Common/Source/RestBinary.source`,
   `Element/Vine/Test/Run.sh` and
@@ -132,7 +132,7 @@ graph TB
     DISPATCH --> BUILD
 ```
 
-[Maintain][Maintain] 💪🏻's definitions are atomic: one file per subject under
+[`Maintain`][Maintain] 💪🏻's definitions are atomic: one file per subject under
 `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`, with
 `Library.rs` holding declarations only. The export names the kind (`Fn`,
 `Struct`, `Enum`, `Const`, `Trait`, `Type`) and the `//!` doc states the
@@ -251,14 +251,14 @@ sender scan; the generated `RouteFacts` section is an output, not an input.
 [`Sky`][Sky] 🌌 services manifest and [`Rest`][Rest] ⛱️ facts. `Transport` renders
 the Rust and TypeScript transport manifest tables from
 `DeriveTransport::Transport`. `DTO` renders the [`Common`][Common] 🧑🏻‍🏭 DTO families
-into the [`Sky`][Sky] 🌌 `.d.ts` and [Mountain][Mountain] ⛰️ `.rs` outputs plus
+into the [`Sky`][Sky] 🌌 `.d.ts` and [`Mountain`][Mountain] ⛰️ `.rs` outputs plus
 the folded cross-language contract modules and the contract module index; the
 classification counts are derived by `::DeriveDTO::DTO` and checked by
 `DTOParity`.
 
 The pure data tables in `Element/Maintain/GeneratorRegistry/Source/Library.rs`
 are the generator registry: 39 generators and 196 outputs, owned by
-[Maintain][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and [`Common`][Common] 🧑🏻‍🏭. A
+[`Maintain`][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and [`Common`][Common] 🧑🏻‍🏭. A
 generator-section derivation projects its ledger row from the single
 `Generators()` row, and a codegen verb derives its ledger id from that same
 `Verb` link. `Registry::Ledger::Fn()` decodes the same
@@ -287,19 +287,19 @@ generation summary in memory with no generated JSON.
 
 | Connecting Element                                                                | Direction     | Mechanism                              | Description                                                            |
 | --------------------------------------------------------------------------------- | ------------- | -------------------------------------- | ---------------------------------------------------------------------- |
-| [**Mountain**][Mountain] ⛰️                                                       | Build target  | `cargo build`                          | Compiles [Mountain][Mountain] in build groups                          |
+| [**Mountain**][Mountain] ⛰️                                                       | Build target  | `cargo build`                          | Compiles [`Mountain`][Mountain] in build groups                          |
 | [**Air**][Air] 🪁                                                                 | Build target  | `cargo build`                          | Compiles the daemon                                                    |
 | [**Echo**][Echo] 📣                                                               | Build target  | `cargo build`                          | Compiles the scheduler                                                 |
 | [**Rest**][Rest] ⛱️                                                               | Build target  | `cargo build`                          | Builds the [`Rest`][Rest] compiler binary                                |
 | [**Exchange**][Exchange] 🔁                                                       | Build target  | `cargo build`                          | Builds the Element-agnostic export registry                            |
 | [**SideCar**][SideCar] 🚃                                                         | Build target  | `cargo build`                          | Builds the Node sidecar helper                                         |
-| **[`Wind`][Wind] 🍃 / [`Sky`][Sky] 🌌 / [`Cocoon`][Cocoon] 🦋 / [Worker][Worker] 🍩** | Build trigger | `pnpm` / [Maintain][Maintain] 💪🏻 verbs | Frontend and host packages built through [Maintain][Maintain] profiles |
+| **[`Wind`][Wind] 🍃 / [`Sky`][Sky] 🌌 / [`Cocoon`][Cocoon] 🦋 / [`Worker`][Worker] 🍩** | Build trigger | `pnpm` / [`Maintain`][Maintain] 💪🏻 verbs | Frontend and host packages built through [`Maintain`][Maintain] profiles |
 
 > [!NOTE]
 >
 > [`Rest`][Rest] ⛱️ owns the compiled VS Code tree consumed by [`Cocoon`][Cocoon] 🦋
 > and [`Sky`][Sky] 🌌. There is no separate compiled-tree Element, and
-> [Maintain][Maintain] 💪🏻 does not invoke a shell script for that step.
+> [`Maintain`][Maintain] 💪🏻 does not invoke a shell script for that step.
 
 ---
 
@@ -329,7 +329,7 @@ report `Triple = "unknown"`, `Name = "Unknown"` and `IsSupported = false`.
 | Boundary gate        | `Boundary::Check::Fn` (the `MaintainBoundary` gate) refuses forbidden tokens and dependencies |
 | Telemetry scan       | `Test --Telemetry` scans release output for forbidden telemetry symbols                       |
 
-- The boundary gate scans [Maintain][Maintain] 💪🏻's `Configuration/Source` and
+- The boundary gate scans [`Maintain`][Maintain] 💪🏻's `Configuration/Source` and
   `Cargo.toml`, plus every workspace Element (root `Cargo.toml`
   `[workspace] exclude` research assets such as `Element/Water` are skipped),
   for research, driver and [Water][Water] 💧 artifacts and for forbidden crates;
@@ -348,7 +348,7 @@ Telemetry is OTLP-only and opt-in for development.
 - `.env.Land.Telemetry` sets `Pipe=http://127.0.0.1:4318`, `Emit=false`,
   `Capture=false`, `Trace=` (empty) and `Record=0`; code fallback defaults are
   `Emit=true`, `Capture=true` and `Trace=all`
-- `Record` gates [Mountain][Mountain] ⛰️'s dev-log file sink, not an OTLP
+- `Record` gates [`Mountain`][Mountain] ⛰️'s dev-log file sink, not an OTLP
   payload mirror
 - `Dev` prints the records captured by the development telemetry ring
 - `Test --Telemetry` scans built output for forbidden telemetry symbols
@@ -358,10 +358,10 @@ Telemetry is OTLP-only and opt-in for development.
 
 ## Related Documentation 📖
 
-- [DeepDive](./DeepDive.md)
-- [README](./README.md)
-- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md)
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭
+- [DeepDive][DeepDive.md]
+- [README][README.md]
+- [BuildPipeline][BuildPipeline]
+- [Common][Common Architecture] 🧑🏻‍🏭
 
 ---
 
@@ -393,3 +393,8 @@ Telemetry is OTLP-only and opt-in for development.
 [Water]: https://github.com/CodeEditorLand/Water
 [Wind]: https://github.com/CodeEditorLand/Wind
 [Worker]: https://github.com/CodeEditorLand/Worker
+[Architecture.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/Architecture.md
+[DeepDive.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/DeepDive.md
+[README.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[BuildPipeline]: https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
+[Common Architecture]: https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
