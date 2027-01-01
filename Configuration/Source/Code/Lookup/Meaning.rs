@@ -23,21 +23,21 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 		Ok(Summary) => {
 			println!(
 				"{} \\ {} byte(s) \\ {} item(s) \\ {} import(s)",
-				Summary.Language,
-				Summary.Bytes,
-				Summary.Items.len(),
-				Summary.Imports.len()
+				Summary.Body.Language,
+				Summary.Body.Bytes,
+				Summary.Body.Items.len(),
+				Summary.Body.Imports.len()
 			);
 
 			let Known_Rows = super::Rows::Fn(Store)?;
 
-			for Item in &Summary.Items {
-				match Known_Rows.iter().find(|Each| Each.Name == Item.Name) {
+			for Item in &Summary.Body.Items {
+				match Known_Rows.iter().find(|Each| Each.Name == Item.Body.Name) {
 					Some(Each) => {
 						println!(
 							"  {:<8} {:<28} known: {} @ {}:{} ({} member(s))",
-							Item.Kind,
-							Item.Name,
+							Item.Body.Kind,
+							Item.Body.Name,
 							Each.Kind,
 							Each.Module,
 							Each.Line.unwrap_or(0),
@@ -48,13 +48,13 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 					None => {
 						println!(
 							"  {:<8} {:<28} hole: not in the VSCode schema",
-							Item.Kind, Item.Name
+							Item.Body.Kind, Item.Body.Name
 						)
 					},
 				}
 			}
 
-			for Import in &Summary.Imports {
+			for Import in &Summary.Body.Imports {
 				println!("  import {}", Import);
 			}
 		},

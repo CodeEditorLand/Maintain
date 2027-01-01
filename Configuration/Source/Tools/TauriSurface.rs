@@ -990,7 +990,6 @@ pub struct ProfileProjection {
 	serde::Serialize,
 	serde::Deserialize,
 )]
-#[derive(Clone)]
 pub struct ProfileSurface {
 	/// Sorted unique shared permission identifiers; the profile-scoped command
 	/// permission is carried by `ProfileSecurity::PermissionIdentifier`.

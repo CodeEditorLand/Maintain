@@ -24,17 +24,17 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 		Ok(Summary) => {
 			println!(
 				"{} \\ {} byte(s) \\ {} item(s) \\ {} import(s)",
-				Summary.Language,
-				Summary.Bytes,
-				Summary.Items.len(),
-				Summary.Imports.len()
+				Summary.Body.Language,
+				Summary.Body.Bytes,
+				Summary.Body.Items.len(),
+				Summary.Body.Imports.len()
 			);
 
-			for Item in &Summary.Items {
-				println!("  {:<8} {}", Item.Kind, Item.Name);
+			for Item in &Summary.Body.Items {
+				println!("  {:<8} {}", Item.Body.Kind, Item.Body.Name);
 			}
 
-			for Import in &Summary.Imports {
+			for Import in &Summary.Body.Imports {
 				println!("  use {}", Import);
 			}
 		},

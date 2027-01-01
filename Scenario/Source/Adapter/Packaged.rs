@@ -3,8 +3,11 @@
 //! ## Contract
 //!
 //! - `Request`: the packaged app directory, workspace, optional Lodge extension
-//!   snapshot root and mode, loopback host and ports, optional run-scoped log
-//!   files, the ready timeout and the process grace.
+//!   snapshot root and mode, the extra `Open` argv forwarded to the executable
+//!   (for example a staged extension suite's `--extensionDevelopmentPath`,
+//!   `--ExtensionTestsPath`, workspace and grant flags), loopback host and
+//!   ports, optional run-scoped log files, the ready timeout and the process
+//!   grace.
 //! - `Launch(Request) -> Result<Launched, String>`: inspects the package,
 //!   leases the CDP and DebugREPL ports through `Fixture::Lease`, builds and
 //!   validates the conformance launch environment through
@@ -44,6 +47,9 @@ pub struct Request {
 
 	/// Workspace the app opens through `Open`.
 	pub Workspace:PathBuf,
+
+	/// Extra `Open` argv forwarded after the executable, unchanged.
+	pub Arguments:Vec<String>,
 
 	/// Extension snapshot root passed through `Lodge` in snapshot mode.
 	pub Extension_Root:Option<PathBuf>,
@@ -210,7 +216,7 @@ pub fn Launch(Request:&Request) -> Result<Launched, String> {
 	let Owned = Process::Owned::Spawn(
 		&Request.Name,
 		&Executable_Path,
-		&[],
+		&Request.Arguments,
 		Some(&Package_Directory),
 		&Entries,
 		Request.Stdout_Log.as_deref(),
@@ -313,7 +319,7 @@ Carrier::Define_Container_Kind!(
 	RequestKind,
 	"ScenarioRequest",
 	Request,
-	Columns = ["Name", "Package_Directory", "Workspace", "Extension_Root", "Extension_Mode", "Host", "CDP_Port", "REPL_Port", "Stdout_Log", "Stderr_Log", "Ready_Timeout", "Grace"],
+	Columns = ["Name", "Package_Directory", "Workspace", "Arguments", "Extension_Root", "Extension_Mode", "Host", "CDP_Port", "REPL_Port", "Stdout_Log", "Stderr_Log", "Ready_Timeout", "Grace"],
 	Validate = Validate_Request
 );
 /// Canonical Container row for one Request.

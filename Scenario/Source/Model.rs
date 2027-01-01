@@ -169,6 +169,13 @@ pub enum Action {
 	#[serde(rename = "packaged-launch")]
 	PackagedLaunch,
 
+	/// Run the Rest-staged upstream extension-host suites: read the manifest
+	/// `extensions.suites` launch rows, start the packaged app once per suite
+	/// with the row's `Mountain Open` argv and record each test runner exit
+	/// code.
+	#[serde(rename = "extension-suite")]
+	ExtensionSuite,
+
 	/// Create one isolated workspace fixture and register it for cleanup.
 	#[serde(rename = "fixture-workspace")]
 	FixtureWorkspace,
@@ -261,6 +268,8 @@ impl Action {
 			Self::ProcessLaunch => "process-launch",
 
 			Self::PackagedLaunch => "packaged-launch",
+
+			Self::ExtensionSuite => "extension-suite",
 
 			Self::FixtureWorkspace => "fixture-workspace",
 
