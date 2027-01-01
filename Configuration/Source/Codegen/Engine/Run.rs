@@ -63,7 +63,7 @@
 /// Returns the selected generator's error when it cannot read, render or
 /// write its artefact, or `Enum::Refused` when the operation has no
 /// `Registry::Codegen_Verbs` row.
-pub fn Fn(LandRoot:&Path, Operation:Verb::EngineVerbEnum, DryRun:bool) -> ErrorResultType<bool> {
+pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> ErrorResultType<bool> {
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
 			let Some(Row) = crate::Registry::Find_Codegen(Operation) else {

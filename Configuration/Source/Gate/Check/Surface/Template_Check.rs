@@ -11,12 +11,12 @@
 //!   `.vscode/settings.json` exclusion mirrors) differs from what its authored
 //!   source would render.
 //! - `Input_Digest(LandRoot)`: complete semantic digest of every Template::Run
-//!   read — template sources (`Element/*/Source/Template.rs`,
+//!   read - template sources (`Element/*/Source/Template.rs`,
 //!   `Element/*/Template.rs`), Element index (`Element/README.md`,
 //!   `Element/*/README.md`), `.npmrc` targets, `.cargo/config.toml`,
 //!   `Element/*/tsconfig.check.json`, `.config/land/generated` outputs,
 //!   `.config/land/profiles.toml`, `.vscode/land-config.json`, `Cargo.toml`,
-//!   `Element/*/Cargo.toml`, Mountain icon art and `tauri.conf.prod.json` —
+//!   `Element/*/Cargo.toml`, Mountain icon art and `tauri.conf.prod.json` -
 //!   through `Gate::Complete_Inputs::Digest` (Hosted::Scan stamp caches).
 //! - The dry-run pass outcome is cached through `Outcome_Cache` (shared
 //!   `maintain-gate` verification ledger, slot `TemplateCheck/outcome`): a

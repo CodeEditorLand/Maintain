@@ -12,7 +12,7 @@
 
 /// Run one code generator over the tree.
 pub fn Fn(
-	Operation:crate::Codegen::Engine::Verb::EngineVerbEnum,
+	Operation:crate::Codegen::Engine::Verb::Enum,
 
 	DryRun:bool,
 

@@ -6,7 +6,7 @@
 //!   (`Target/Knowledge.redb`) and the authored supplemental manifest
 //!   (`Element/Mountain/Configuration/LanguageAssociations.json`); never
 //!   re-scans upstream `package.json` manifests.
-//! - `Model`: typed association tables — lowercased extension suffixes, exact
+//! - `Model`: typed association tables - lowercased extension suffixes, exact
 //!   filenames, filename glob patterns, lowercased aliases and the built-in
 //!   language-id baseline.
 //! - `Compute`: pure normalization over the typed fact rows. Built-in rows keep

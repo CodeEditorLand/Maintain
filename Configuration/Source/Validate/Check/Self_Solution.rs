@@ -20,8 +20,10 @@
 //!   from Realization.Canonical rows, realization conformance checks, certificates with resolved
 //!   evidence, complete coverage, zero Missing/Stub/FallbackOnly, and an explicit residual gap
 //!   Placeholder whenever the scope is not yet exact (verification-pending).
-//! - Covered by VerificationMatrix row contract.self-solution with negative control
-//!   NegativeControlRejectsUnstableFixedPointAndUnprovenParity.
+//! - Covered by VerificationMatrix row contract.self-solution with negative controls
+//!   NegativeControlRejectsUnstableFixedPointAndUnprovenParity,
+//!   NegativeControlRejectsMissingOrUnreexportedSelfSolutionReference and
+//!   NegativeControlRejectsOpenClosedFamilyAndUnknownRelation.
 //!
 //! ## Limits
 //!
@@ -102,7 +104,7 @@ fn Require_Type<T>() {}
 
 /// Whether a typed relation marker builds one `TypeLink<R>` edge whose `Relation_Of` is the
 /// expected `RelationKind::Enum` and whose label round-trips through the closed relation family.
-fn Relation_Round_Trips<R:Common::Notice::Relation>(Expected:RelationKind::Enum) -> bool {
+fn Relation_Round_Trips<R:Relation>(Expected:RelationKind::Enum) -> bool {
 	let Label = Expected.As_Str();
 
 	let Link = TypeLink::<R>::New(
@@ -537,6 +539,7 @@ use Common::Notice::{
 	RealizationLanguage,
 	RealizationPlane,
 	Realize,
+	Relation,
 	RelationKind,
 	SelfSolutionRegister,
 	SolutionScope,

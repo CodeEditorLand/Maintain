@@ -536,7 +536,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 		.filter(|Each| Each.Policy != Contract::Omission_NotApplicable)
 		.map(|Each| {
 			format!(
-				"- {} `{}` — {} / {}: **{}** ({})",
+				"- {} `{}` - {} / {}: **{}** ({})",
 				Each.Kind,
 				Each.ID,
 				Each.Plan.Label(),

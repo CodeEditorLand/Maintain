@@ -394,7 +394,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				Out.Info(
 					"legacy-owner",
 					&format!(
-						"{}: {Count} artifact(s), {Bytes} bytes — {}",
+						"{}: {Count} artifact(s), {Bytes} bytes - {}",
 						Rule.Owner, Rule.Justification
 					),
 				);

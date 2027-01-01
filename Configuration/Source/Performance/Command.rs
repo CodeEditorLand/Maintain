@@ -1600,7 +1600,7 @@ fn Print_Plan(JSON:bool) {
 
 	for Row in ::PerformanceCore::Catalog::Rows() {
 		println!(
-			"{} dimension={} unit={} tolerance={}bp/{}bp minSamples={} source={} extract={} — {}",
+			"{} dimension={} unit={} tolerance={}bp/{}bp minSamples={} source={} extract={} - {}",
 			Row.ID,
 			Row.Dimension.As_Str(),
 			Row.Unit,

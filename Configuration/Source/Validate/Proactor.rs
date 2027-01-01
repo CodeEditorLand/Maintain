@@ -8,7 +8,7 @@
 //!   the same session over a caller-supplied `Runner` (deterministic tests or
 //!   custom job bodies); `Registry_Runner()` is the production runner that
 //!   resolves `Validate::Registry::Find(Name)` and calls the existing
-//!   `Checker::Run(Options)` — no validator logic is duplicated here.
+//!   `Checker::Run(Options)` - no validator logic is duplicated here.
 //! - Typed `Command::Job { Name, Root, Options, Options_Key, Lane, Reply }`
 //!   runs one registered validator. The reply is the existing typed
 //!   `ValidateModel::Report::Report` (`Name` + ordered `Result` rows with `Level`),

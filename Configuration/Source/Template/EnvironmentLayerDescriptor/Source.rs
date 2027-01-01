@@ -58,7 +58,7 @@ pub fn Layers() -> &'static [Layer] {
 				Chunk::Entry { Key:r#"ProductURLProtocol"#, Value:r#""fiddee""#, Active:true },
 				Chunk::Entry { Key:r#"ProductServerApplicationName"#, Value:r#""fiddee-server""#, Active:true },
 				Chunk::Entry { Key:r#"ProductEmbedderIdentifier"#, Value:r#""fiddee-desktop""#, Active:true },
-				Chunk::Text(r#"# ProductFlavor — 10-char build flavor code (≤10 chars after fiddee-).
+				Chunk::Text(r#"# ProductFlavor - 10-char build flavor code (≤10 chars after fiddee-).
 # Encodes routing decisions as 5 two-char groups.
 #   Group 1: IPC mode + WebSocket (IM=IPC Mtn, ID=IPC Node, WD=WS Disabled)
 #   Group 2: Tasks + Auth (TM=Tasks Mtn, TN=Tasks Node, AM=Auth Mtn, AN=Auth Node)
@@ -941,7 +941,7 @@ pub fn Layers() -> &'static [Layer] {
 		Layer {
 			File:r#".env.Land.RustOnly"#,
 			Chunks:&[
-				Chunk::Text(r#"# Flavor overlay: RustOnly — all tiers Mountain (Rust-native, no Node fallback)"#),
+				Chunk::Text(r#"# Flavor overlay: RustOnly - all tiers Mountain (Rust-native, no Node fallback)"#),
 				Chunk::Entry { Key:r#"TierIPC"#, Value:r#"Mountain"#, Active:true },
 				Chunk::Entry { Key:r#"TierTerminal"#, Value:r#"Mountain"#, Active:true },
 				Chunk::Entry { Key:r#"TierSCM"#, Value:r#"Mountain"#, Active:true },
@@ -961,7 +961,7 @@ pub fn Layers() -> &'static [Layer] {
 				Chunk::Text(r#"# RustOnly: IW-TM-AM-MM-MM-MM (IPC Mtn, Tasks Mtn, Auth Mtn, all Mtn)"#),
 				Chunk::Entry { Key:r#"ProductFlavor"#, Value:r#""IWTAMMMMMM""#, Active:true },
 				Chunk::Text(r#"
-# Shim tier — deep-hook VS Code engine interception (experimental).
+# Shim tier - deep-hook VS Code engine interception (experimental).
 # None (default, zero overhead) | Proxy (audit) | Replace (services) | Own (engine hooks) | Preempt (full control)"#),
 				Chunk::Entry { Key:r#"TierShim"#, Value:r#"None"#, Active:true },
 			],
@@ -971,7 +971,7 @@ pub fn Layers() -> &'static [Layer] {
 			File:r#".env.Land.Reactor"#,
 			Chunks:&[
 				Chunk::Text(r#"# ===========================================================================
-# Flavor overlay: Reactor — opt-in Rust reactor/proactor core.
+# Flavor overlay: Reactor - opt-in Rust reactor/proactor core.
 # Enables Mountain's ReactorBackend umbrella, which includes every declared
 # Reactor* gate and the ReactorBuild build-script lane. Orthogonal to the
 # tier flavors and the Bundled packaging overlay; combine them freely.
@@ -987,7 +987,7 @@ pub fn Layers() -> &'static [Layer] {
 			File:r#".env.Land.Full"#,
 			Chunks:&[
 				Chunk::Text(r#"# ===========================================================================
-# Flavor overlay: Full — Rust native where it exists, Mist WS, NodeDeferred IPC.
+# Flavor overlay: Full - Rust native where it exists, Mist WS, NodeDeferred IPC.
 # The "ship it" flavor once Mist is stable. NodeDeferred at IPC layer so
 # unknown commands still waterfall to Cocoon for standard VS Code execution.
 # ===========================================================================
@@ -1011,7 +1011,7 @@ pub fn Layers() -> &'static [Layer] {
 				Chunk::Text(r#"# Full: ID-TN-MM-MM-MM-MM (IPC NodeDeferred, WS Mist, Tasks Node, Auth Mountain-native, rest Mtn)"#),
 				Chunk::Entry { Key:r#"ProductFlavor"#, Value:r#""IFTNMMMMMM""#, Active:true },
 				Chunk::Text(r#"
-# Shim tier — deep-hook VS Code engine interception (experimental).
+# Shim tier - deep-hook VS Code engine interception (experimental).
 # None (default, zero overhead) | Proxy (audit) | Replace (services) | Own (engine hooks) | Preempt (full control)"#),
 				Chunk::Entry { Key:r#"TierShim"#, Value:r#"None"#, Active:true },
 			],
@@ -1020,7 +1020,7 @@ pub fn Layers() -> &'static [Layer] {
 		Layer {
 			File:r#".env.Land.NodeFirst"#,
 			Chunks:&[
-				Chunk::Text(r#"# Flavor overlay: Node — application tiers route to Cocoon (Node.js waterfall).
+				Chunk::Text(r#"# Flavor overlay: Node - application tiers route to Cocoon (Node.js waterfall).
 # Native host capabilities (environment paths, native dialogs, clipboard, window
 # zoom/geometry, OS properties/color scheme) are implemented only by Mountain's
 # Tauri webview; Cocoon is headless and answers null for them, so TierNativeHost
@@ -1047,7 +1047,7 @@ pub fn Layers() -> &'static [Layer] {
 				Chunk::Text(r#"# Node: IN-TN-MM-NN-NN-NN (IPC Node, Tasks Node, Auth Mountain-native, rest Node)"#),
 				Chunk::Entry { Key:r#"ProductFlavor"#, Value:r#""INTNNNNNNN""#, Active:true },
 				Chunk::Text(r#"
-# Shim tier — deep-hook VS Code engine interception (experimental).
+# Shim tier - deep-hook VS Code engine interception (experimental).
 # None (default, zero overhead) | Proxy (audit) | Replace (services) | Own (engine hooks) | Preempt (full control)"#),
 				Chunk::Entry { Key:r#"TierShim"#, Value:r#"None"#, Active:true },
 			],

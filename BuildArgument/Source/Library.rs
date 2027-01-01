@@ -1,6 +1,6 @@
 //! # BuildArgument: the environment-driven argument set
 //!
-//! Classification (Container/Carrier/Ontology): build mechanism descriptor — the clap argument row is a typed input value (Atom), not a Container row.
+//! Classification (Container/Carrier/Ontology): build mechanism descriptor - the clap argument row is a typed input value (Atom), not a Container row.
 //!
 //! ## Contract
 //!

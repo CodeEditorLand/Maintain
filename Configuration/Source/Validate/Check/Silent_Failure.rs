@@ -47,7 +47,7 @@
 //!   explicit `Expires` calendar date (UTC). Every rule in `Rule::All` also has
 //!   `Justification`, `Expires` and the informational site `Count`.
 //!   - A current finding whose `(Rule, Path, Fingerprint)` has no allowance, or
-//!     whose bucket count exceeds the allowance, is an `Error` — even when the
+//!     whose bucket count exceeds the allowance, is an `Error` - even when the
 //!     aggregate rule count is unchanged, so new or changed files cannot
 //!     relocate silent debt into the baseline.
 //!   - A bucket with fewer current findings than baseline entries is `Info`

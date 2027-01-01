@@ -27,15 +27,15 @@
 //!   - `BuildIntegralityCheck`: `Build::Driver::Integrality::Fn` proves the
 //!     normal build graph reaches every registered producer, domain, gate and
 //!     validator.
-//!   - `OwnershipMapCheck`: `Ownership::Check::Fn` — every generated artifact
+//!   - `OwnershipMapCheck`: `Ownership::Check::Fn` - every generated artifact
 //!     has an owner/producer and declared consumers, no internal JSON remains,
 //!     and generated Rust/TS tables, manifests, bundles, packages, databases
 //!     and shared cache outputs stay within relative size ratchets or explicit
 //!     allowances (missing baseline, unexplained regression or invalid/expired
 //!     allowance fails).
-//!   - `BuildOrderCheck`: `Build::Order::Fn` — producer/stage dependencies are
+//!   - `BuildOrderCheck`: `Build::Order::Fn` - producer/stage dependencies are
 //!     acyclic and no new unowned generated input remains.
-//!   - `WorkspaceTopologyCheck`: `WorkspaceTopology::Check::Fn` — package
+//!   - `WorkspaceTopologyCheck`: `WorkspaceTopology::Check::Fn` - package
 //!     exports/dependencies, tsconfig paths, source aliases, Cargo
 //!     members/workspace dependencies and crate edges match the topology
 //!     projection.

@@ -95,6 +95,7 @@ pub fn Fn(
 use std::path::Path;
 
 use prun::Crawl::{
+	self,
 	Entry::Struct as Entry,
 	Request::{
 		Respect,

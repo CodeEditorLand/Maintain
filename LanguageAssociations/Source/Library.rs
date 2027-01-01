@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Model` (typed language-association tables — lowercased extension
+//! - Declares `Model` (typed language-association tables - lowercased extension
 //!   suffixes, exact filenames, filename glob patterns, lowercased aliases and
 //!   the built-in language-id baseline), `Compute` (pure normalization over the
 //!   typed fact rows) and `Facts` (reads the canonical Rest contribution fact

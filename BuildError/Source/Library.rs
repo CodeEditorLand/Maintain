@@ -1,6 +1,6 @@
 //! # BuildError: every way a build fails
 //!
-//! Classification (Container/Carrier/Ontology): closed error taxonomy — a typed
+//! Classification (Container/Carrier/Ontology): closed error taxonomy - a typed
 //! Atom enum with no Container identity/status/provenance.
 //!
 //! ## Contract

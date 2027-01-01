@@ -75,7 +75,7 @@ pub struct Document {
 pub fn Render(Value:&Document) -> String {
 	let mut Lines:Vec<String> = Vec::new();
 
-	Lines.push(format!("# Scenario report — {}", Value.Title));
+	Lines.push(format!("# Scenario report - {}", Value.Title));
 
 	Lines.push(String::new());
 
@@ -87,7 +87,7 @@ pub fn Render(Value:&Document) -> String {
 	Lines.push(format!("- Generated: {}", Value.Generated_At));
 
 	Lines.push(format!(
-		"- Verdict: **{}** — {}/{} passed, {} failed, {} errored, {} skipped",
+		"- Verdict: **{}** - {}/{} passed, {} failed, {} errored, {} skipped",
 		Value.Verdict,
 		Value.Passed,
 		Value.Total,

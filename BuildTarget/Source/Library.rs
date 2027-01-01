@@ -1,6 +1,6 @@
 //! # BuildTarget: the platform a build targets
 //!
-//! Classification (Container/Carrier/Ontology): typed value-row table —
+//! Classification (Container/Carrier/Ontology): typed value-row table -
 //! `Supported::Row`/`Const`/`Find` is the one platform table; `Current` and
 //! `Detect` are projections over it.
 //!

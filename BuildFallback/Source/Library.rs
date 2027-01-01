@@ -1,6 +1,6 @@
 //! # BuildFallback: the values a build falls back to
 //!
-//! Classification (Container/Carrier/Ontology): build mechanism descriptor —
+//! Classification (Container/Carrier/Ontology): build mechanism descriptor -
 //! default literals are typed value Atoms, not Container rows.
 //!
 //! ## Contract

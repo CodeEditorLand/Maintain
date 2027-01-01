@@ -6,7 +6,7 @@
 //!   `Witness:false`) once and compare it with Rest's one witness
 //!   (`Rest::Disable::Witness::Fn`):
 //!   - every witness module must exist in the vendored editor source (no stale
-//!     witness path — the historic `update/electron-browser` entry was removed
+//!     witness path - the historic `update/electron-browser` entry was removed
 //!     for exactly this reason);
 //!   - every `DisabledImpact` row's registrant that is a witness selection must
 //!     be withheld by `Rest::Disable::Retained::Fn` (a module whose services

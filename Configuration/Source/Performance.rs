@@ -7,7 +7,7 @@
 //!   round-trip, peak memory and generated/bundle size; every row carries a
 //!   relative basis-point tolerance, a minimum sample count and the existing
 //!   trace source it reads.
-//! - `Trace`: extracts benchmark samples from existing owners only —
+//! - `Trace`: extracts benchmark samples from existing owners only -
 //!   `Hosted::Stage` trace JSONL, `Scenario::Report` reports,
 //!   `Scenario::Log::Segment` extension-host logs, Mountain startup log lines,
 //!   OTLP trace payloads captured from the existing Mountain/Cocoon

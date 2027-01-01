@@ -3747,7 +3747,7 @@ pub fn CommandsForFeatures(
 /// `crate::FeatureCore::Resolve::All(Root)`: each typed `FeatureSnapshot`
 /// already carries the effective `CargoFeatures` (Cargo default members,
 /// raw profile features, tier-derived features and the Air sidecar projection,
-/// expanded through the registry `Requires` closure — `FeatureCore` implies
+/// expanded through the registry `Requires` closure - `FeatureCore` implies
 /// the five route gates, so `#[cfg(feature = "Route*")]` handlers such as
 /// `MountainChannelFrame` are included exactly when Cargo compiles them).
 /// This module never re-joins `Template::Profiles::Resolve` with

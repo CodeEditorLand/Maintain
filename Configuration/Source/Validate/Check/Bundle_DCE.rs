@@ -367,7 +367,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		);
 	} else {
 		for (Count, ID, Relative, Why) in &Hits {
-			let Message = format!("{Relative}: {Count} x {ID} — {Why}");
+			let Message = format!("{Relative}: {Count} x {ID} - {Why}");
 
 			if Strict {
 				Report.Error("DCE marker survives in bundle", &Message);

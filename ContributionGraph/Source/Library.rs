@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Model` (typed contribution-graph rows — nodes, edges, command
+//! - Declares `Model` (typed contribution-graph rows - nodes, edges, command
 //!   and context metadata, prune candidates and graph counts) and `Facts`
 //!   (reads the canonical Rest contribution fact and store-backed contribution
 //!   rows, returning the typed input facts plus SHA-256 input digests).

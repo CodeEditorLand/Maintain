@@ -1,6 +1,6 @@
 //! # BuildManifest: the `[package]` section a build reads
 //!
-//! Classification (Container/Carrier/Ontology): typed value row (Atom body) —
+//! Classification (Container/Carrier/Ontology): typed value row (Atom body) -
 //! the `[package].version` projection carries no Container
 //! identity/status/provenance.
 //!

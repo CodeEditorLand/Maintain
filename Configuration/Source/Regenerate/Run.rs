@@ -6,7 +6,7 @@
 //!   - `DryRun == true`: print every stage in `Stage::Enum::All()` order with
 //!     its owner, exact command and expected green/red states and change
 //!     nothing.
-//!   - Otherwise run `Build::Pipeline::Run(&Root, Selection::Regenerate)` —
+//!   - Otherwise run `Build::Pipeline::Run(&Root, Selection::Regenerate)` -
 //!     the one stage DAG/checkpoint orchestrator. `--Full` and `--Release`
 //!     bypass every checkpoint cache and never narrow: they call
 //!     `Build::Pipeline::Run_Full` (no checkpoint probe/record, every stage

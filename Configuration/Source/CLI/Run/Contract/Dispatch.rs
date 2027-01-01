@@ -255,10 +255,10 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 			Source,
 			Out,
 			Revision,
-			ErrorResultType,
+			Type,
 			Dependency,
 			DryRun,
-		}) => Derive::Fn(Source, Out, Revision, ErrorResultType, Dependency, DryRun),
+		}) => Derive::Fn(Source, Out, Revision, Type, Dependency, DryRun),
 
 		Some(CLIVerbEnumType::Script {
 			Operation,

@@ -4,7 +4,7 @@
 //!
 //! - `TypeScript_Runtime(&Output)`: renders
 //!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage/CodecRuntime.
-//!   ts` — the shared compact positional codec runtime (`Define_Codec`,
+//!   ts` - the shared compact positional codec runtime (`Define_Codec`,
 //!   `Define_Tuple_Codec`, `Define_Container_Codec`,
 //!   `Define_Tuple_Container_Codec`, primitive tags, field modes, thunked
 //!   references and array type descriptors) imported by the shared and family
@@ -13,7 +13,7 @@
 //!   not re-exported by the compatibility barrel, so the barrel's export
 //!   surface stays unchanged.
 //! - `TypeScript_Shared(&Output)`: renders
-//!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage/Shared.ts` —
+//!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage/Shared.ts` -
 //!   the shared `Codec`/`JSONValue` runtime surface plus the DTO types
 //!   referenced by another contract family (closed over the shared types' own
 //!   references), importing `JSONValue` from the shared Common Boundary owner
@@ -23,7 +23,7 @@
 //!   + `Create<Name>`); shared DTO codecs use the compact positional runtime
 //!   and map flat wire JSON <-> Container rows.
 //! - `TypeScript_Family(&Output, <Family>)`: renders one contract family as
-//!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage/<Family>.ts` —
+//!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage/<Family>.ts` -
 //!   only that family's generated Container row kinds (`<Name>Body`,
 //!   `<Name>Kind`, `<Name>` alias, `Create<Name>`) plus compact positional
 //!   `Define_Container_Codec`/`Define_Tuple_Container_Codec` rows whose
@@ -38,7 +38,7 @@
 //!   family evaluate only that module.
 //! - `Rust(&Output)`: renders
 //!   `Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs`
-//!   — serde structs/tuple structs with camelCase wire names, snake_case Rust
+//!   - serde structs/tuple structs with camelCase wire names, snake_case Rust
 //!   fields, `alias`, `skip_serializing_if` and the file-level `use` block at
 //!   the end; no literal test module is emitted (schema/round-trip behavior is
 //!   owned by the generator freshness gate and canonical DTO contract tests).

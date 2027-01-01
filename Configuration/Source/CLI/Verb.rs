@@ -310,7 +310,7 @@ pub enum CLIVerbEnumType {
 	Codegen {
 		/// The generator to run.
 		#[arg(value_enum)]
-		Operation:crate::Codegen::Engine::Verb::EngineVerbEnum,
+		Operation:crate::Codegen::Engine::Verb::Enum,
 
 		/// Print what the generator would write and change nothing.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]

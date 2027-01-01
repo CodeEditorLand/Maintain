@@ -51,7 +51,7 @@ pub const FactTables: &[&str] = &[
 
 /// Fact tables that plain `Rest Fact` does not emit (only `Rest Service Server
 /// Fact` does). When absent the store reader yields zero rows and the matrix
-/// records a count of 0 — no rows are fabricated. When present the table is
+/// records a count of 0 - no rows are fabricated. When present the table is
 /// counted exactly like a required table; a malformed optional table is still
 /// an error.
 pub const OptionalFactTables: &[&str] = &["packages"];

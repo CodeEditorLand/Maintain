@@ -8,7 +8,7 @@
 //! - Observers never compute verdicts, pass/fail booleans or problems arrays;
 //!   the typed `Assertion` owner evaluates every expectation over the returned
 //!   JSON, so a weak JavaScript check cannot enter the conformance lane.
-//! - `dom-ids`: `{ rootPresent, ids }` — every `id` in the workbench DOM.
+//! - `dom-ids`: `{ rootPresent, ids }` - every `id` in the workbench DOM.
 //! - `statusbar`: `{ barCount, entries: [{ id, text, ariaLabel,
 //!   ariaLabelNormalized, title, role, codiconClasses, visible }] }`.
 //! - `scm`: `{ servicePresent, providerCount, providerCountContextKey,
@@ -20,19 +20,19 @@
 //!   <registry>: { present, entries, providerKeys, selectorMethodKeys } } }`.
 //! - `session-scope`: `{ available, languageFeaturesPresent,
 //!   terminalServicePresent, providerHandles, terminalOwnerKeys,
-//!   terminalOwnerCount }` — flat provider handles across the language
+//!   terminalOwnerCount }` - flat provider handles across the language
 //!   registries and terminal-owner keys across the workbench terminal service
 //!   collections, used by the restart-twice session-scope conformance scenario.
 //! - `notifications`, `dialogs`, `commands`: DOM and optional
 //!   `globalThis.__LAND_CONFORMANCE__` ledger observations for the run-scoped
 //!   conformance extension fixture.
 //! - `effects`: `{ present, entries: [{ kind, requestId, correlationId?, id,
-//!   count }], entryCount, evicted, ledger }` — the optional
+//!   count }], entryCount, evicted, ledger }` - the optional
 //!   `globalThis.__LAND_CONFORMANCE__.effects` applied-effect ledger; missing
 //!   ledger yields `present: false` and fails the effect invariants.
 //! - `terminal`: `{ count, terminals, activeText, activeLines }`.
 //! - `sky-bridge`: `{ installed, workbenchRootPresent, readyState,
-//!   servicesPresent }` — whether the Sky webview bridge installed its
+//!   servicesPresent }` - whether the Sky webview bridge installed its
 //!   `window.__CEL_SKY_BRIDGE_CLEANUP__` cleanup hook (the install marker the
 //!   packaged `sky-bridge-install` startup benchmark polls for).
 //! - `Identifiers()` lists every observer name in catalog order.

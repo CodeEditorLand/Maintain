@@ -263,7 +263,7 @@ pub fn Capabilities() -> &'static [CapabilityRow] { CAPABILITIES }
 pub fn Tier_Feature_Rows() -> &'static [TierFeatureRow] { TIER_FEATURES }
 
 /// Find one feature row by its ID (first match; Cargo names shared across
-/// crates such as `MistDNS`/`TestStage` are distinguished by `Owner` — use
+/// crates such as `MistDNS`/`TestStage` are distinguished by `Owner` - use
 /// `Find_Feature_Of` for those).
 pub fn Find_Feature(ID:&str) -> Option<&'static FeatureRow> {
 	FEATURES.iter().find(|Each| Each.ID == ID)

@@ -44,7 +44,7 @@
 struct Declaration {
 	Name:&'static str,
 
-	Operation:Verb::EngineVerbEnum,
+	Operation:Verb::Enum,
 
 	Inputs:Vec<String>,
 
@@ -56,7 +56,7 @@ struct Declaration {
 }
 
 /// Partition `Operations::Const` into dependency-safe waves.
-pub fn Waves() -> Vec<Vec<(&'static str, Verb::EngineVerbEnum)>> {
+pub fn Waves() -> Vec<Vec<(&'static str, Verb::Enum)>> {
 	let Declared = Declarations();
 
 	let mut Levels:Vec<usize> = vec![0; Declared.len()];
@@ -69,7 +69,7 @@ pub fn Waves() -> Vec<Vec<(&'static str, Verb::EngineVerbEnum)>> {
 		}
 	}
 
-	let mut Waves:Vec<Vec<(&'static str, Verb::EngineVerbEnum)>> =
+	let mut Waves:Vec<Vec<(&'static str, Verb::Enum)>> =
 		match Levels.iter().copied().max() {
 			Some(Maximum) => vec![Vec::new(); Maximum + 1],
 
@@ -90,13 +90,13 @@ pub fn Waves() -> Vec<Vec<(&'static str, Verb::EngineVerbEnum)>> {
 /// Returns the first failure of the earliest failing wave in that wave's input
 /// order, naming the operation through the caller's `Work` error.
 pub fn Run<Out, Work>(
-	Waves:&[Vec<(&'static str, Verb::EngineVerbEnum)>],
+	Waves:&[Vec<(&'static str, Verb::Enum)>],
 
 	Work:Work,
 ) -> ErrorResultType<Vec<(&'static str, Out)>>
 where
 	Out: Send,
-	Work: Fn(&'static str, Verb::EngineVerbEnum) -> ErrorResultType<Out> + Sync, {
+	Work: Fn(&'static str, Verb::Enum) -> ErrorResultType<Out> + Sync, {
 	let mut Results:Vec<(&'static str, Out)> = Vec::new();
 
 	for Wave in Waves {
@@ -328,7 +328,7 @@ mod Test {
 		let Names:Vec<&'static str> =
 			Waves.iter().flatten().map(|(Name, _)| *Name).collect();
 
-		let Work = |Name:&'static str, _:Verb::EngineVerbEnum| -> ErrorResultType<usize> {
+		let Work = |Name:&'static str, _:Verb::Enum| -> ErrorResultType<usize> {
 			Ok(Names.iter().position(|Each| *Each == Name).unwrap_or(0))
 		};
 
@@ -350,7 +350,7 @@ mod Test {
 		let Later = Pair[1].0;
 
 		let Failed =
-			Run(&Waves, |Name:&'static str, _:Verb::EngineVerbEnum| -> ErrorResultType<()> {
+			Run(&Waves, |Name:&'static str, _:Verb::Enum| -> ErrorResultType<()> {
 				if Name == Earlier || Name == Later {
 					Err(RuntimeErrorEnum::Refused(Name.to_string()))
 				} else {

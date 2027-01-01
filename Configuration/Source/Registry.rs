@@ -65,7 +65,7 @@ pub mod Projection;
 /// One `Codegen` verb: enum variant, clap help, build order and dispatch.
 #[derive(Clone, Copy)]
 pub struct Codegen_Verb {
-	pub Enum:crate::Codegen::Engine::Verb::EngineVerbEnum,
+	pub Enum:crate::Codegen::Engine::Verb::Enum,
 
 	pub Name:&'static str,
 
@@ -2299,7 +2299,7 @@ pub fn Validators() -> &'static [Validator] {
 
 /// Codegen operations in build order as `(name, operation)` pairs.
 pub fn Codegen_Operations()
--> Vec<(&'static str, crate::Codegen::Engine::Verb::EngineVerbEnum)> {
+-> Vec<(&'static str, crate::Codegen::Engine::Verb::Enum)> {
 	let mut Rows:Vec<&'static Codegen_Verb> = Codegen_Verbs()
 		.iter()
 		.filter(|Each| Each.Operation_Order.is_some())
@@ -2312,7 +2312,7 @@ pub fn Codegen_Operations()
 
 /// Look up a codegen verb by enum variant.
 pub fn Find_Codegen(
-	Operation:crate::Codegen::Engine::Verb::EngineVerbEnum,
+	Operation:crate::Codegen::Engine::Verb::Enum,
 ) -> Option<&'static Codegen_Verb> {
 	Codegen_Verbs().iter().find(|Each| Each.Enum == Operation)
 }
@@ -3808,6 +3808,9 @@ fn Run_Alembic(Root:&Path, DryRun:bool) -> Type<bool> {
 }
 
 use ::GeneratorRegistry::{
+	Declare_Digest,
+	Declare_File,
+	Declare_Owner,
 	Derivation_Source_Directories,
 	Derivations,
 	Emission_Baselines,
@@ -3816,6 +3819,7 @@ use ::GeneratorRegistry::{
 	Generation_Schema,
 	Generator_Source_Directories,
 	Generators,
+	Input_Declaration,
 	Other_Artifacts,
 	Overlaps,
 	Owners,

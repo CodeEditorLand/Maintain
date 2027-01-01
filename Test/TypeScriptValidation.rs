@@ -27,7 +27,7 @@
 //!   real path; a valid DTO directory passes and an invalid file is refused
 //!   with its structured tsrs diagnostic.
 //! - `Cache` (`TypeScriptValidation/Cache.rs`): the per-file tsrs outcome cache
-//!   matrix — cold/warm/input-change/config-change/forced-recheck and
+//!   matrix - cold/warm/input-change/config-change/forced-recheck and
 //!   disabled-cache coverage plus failed-outcome non-recording and stale-pass
 //!   eviction through `Gate::Generation::At::TypeScript_Validity_Check_At`.
 //! - `MUST` fail loudly on a wrong result; no silent skip (mechanism: `expect`

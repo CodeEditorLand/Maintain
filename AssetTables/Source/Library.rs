@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Model` (typed MIME rows — extension, full media type, bare type
-//!   and the `Cacheable`/`AssetRequest` policy flags — plus typed built-in
+//! - Declares `Model` (typed MIME rows - extension, full media type, bare type
+//!   and the `Cacheable`/`AssetRequest` policy flags - plus typed built-in
 //!   theme contribution rows with resolved labels), `Compute` (pure projection
 //!   over `Hosted::MIME::FromExtension::ROWS` and the contribution fact) and
 //!   `Facts` (reads the canonical Rest contribution fact, the pinned editor's

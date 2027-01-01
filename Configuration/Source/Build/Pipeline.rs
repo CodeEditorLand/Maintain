@@ -548,7 +548,7 @@ pub struct StageRow {
 	pub Generator:String,
 }
 
-Common::Notice::Define_Notice_Kind!(BuildStageKind, "BuildStage", StageRow);
+Common::Define_Notice_Kind!(BuildStageKind, "BuildStage", StageRow);
 
 impl Stage {
 	/// Every semantic stage in declaration order.

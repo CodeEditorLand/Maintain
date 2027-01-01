@@ -304,7 +304,7 @@ pub fn Index(Catalog: &Catalog) -> Result<String, String> {
 				.Overlay
 				.as_deref()
 				.map(Code)
-				.unwrap_or_else(|| String::from("—")),
+				.unwrap_or_else(|| String::from("-")),
 			Flavor.Summary.clone(),
 			Flavor.DefaultForShells.len().to_string(),
 			Flavor.Profiles.len().to_string(),
@@ -784,7 +784,7 @@ pub fn Flavors(Catalog: &Catalog) -> Result<String, String> {
 				.Overlay
 				.as_deref()
 				.map(Code)
-				.unwrap_or_else(|| String::from("—")),
+				.unwrap_or_else(|| String::from("-")),
 			Flavor.Summary.clone(),
 			Flavor.DefaultForShells.len().to_string(),
 			Flavor.Profiles.len().to_string(),
@@ -2108,7 +2108,7 @@ fn Join_Shell_Links(Prefix: &str, Values: &[String]) -> String {
 
 fn Join_Profile_Links(Prefix: &str, Values: &[String]) -> String {
 	match Values.is_empty() {
-		true => String::from("—"),
+		true => String::from("-"),
 
 		false => {
 			Values
@@ -2220,7 +2220,7 @@ fn Code(Value: &str) -> String { format!("`{}`", Escape_Cell(Value)) }
 
 fn Code_Or_Dash(Value: &str) -> String {
 	match Value.is_empty() {
-		true => String::from("—"),
+		true => String::from("-"),
 
 		false => Code(Value),
 	}
@@ -2230,7 +2230,7 @@ fn Env_Value(Environment: &BBTreeMap<String, String>, Key: &str) -> String {
 	match Environment.get(Key) {
 		Some(Value) if !Value.is_empty() => Value.clone(),
 
-		_ => String::from("—"),
+		_ => String::from("-"),
 	}
 }
 

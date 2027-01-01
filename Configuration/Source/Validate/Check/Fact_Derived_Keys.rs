@@ -12,10 +12,10 @@
 //!     Counts }`
 //! - This validator does not re-derive protocol methods or `Route.rs` channels
 //!   itself. It calls the owning Rust API
-//!   `::DeriveFactKeys::FactKeys::Check::At::Fn(&Root)` — which recomputes both
+//!   `::DeriveFactKeys::FactKeys::Check::At::Fn(&Root)` - which recomputes both
 //!   artifacts through `Compute::Fn` and compares the committed `Keys.rs` and
 //!   certificate text (including their input/output digests, sorted/unique
-//!   first-appearance `LanguageFeatureChannels` and counts) — and maps a
+//!   first-appearance `LanguageFeatureChannels` and counts) - and maps a
 //!   refusal into one error finding. This keeps one derivation machine for
 //!   generator, `Maintain FactKeys --Check` and `Maintain Validate`.
 //! - It keeps only the consumer checks: the migrated consumers

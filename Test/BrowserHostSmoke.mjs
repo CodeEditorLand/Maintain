@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Element/Maintain/Test/BrowserHostSmoke.mjs — HTTP smoke for a packaged
+// Element/Maintain/Test/BrowserHostSmoke.mjs - HTTP smoke for a packaged
 // browser-shell Rest tree (WorkerBrowser / GroveWeb profiles) served by the
 // Rust `Maintain Serve` static host (`Stage::Server` -> `<app>/serve.js`
 // launcher -> `Maintain Serve --Root <tree> -- <arguments>`).
@@ -34,7 +34,7 @@ const BROWSER_SHELL_PROFILES = [
 	"production-grove-web-reactor",
 ];
 
-const USAGE = `BrowserHostSmoke.mjs ${VERSION} — packaged Land browser-shell static host smoke
+const USAGE = `BrowserHostSmoke.mjs ${VERSION} - packaged Land browser-shell static host smoke
 
 Usage:
   node Element/Maintain/Test/BrowserHostSmoke.mjs --package <app dir> [options]
@@ -809,18 +809,18 @@ function finish(result, arguments_, child) {
 	if (arguments_.json) {
 		process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
 	} else {
-		console.log(`Land browser host smoke — ${result.applicationDirectory}`);
+		console.log(`Land browser host smoke - ${result.applicationDirectory}`);
 		console.log(
 			`URL: ${result.url ?? "(not started)"}   pid=${child?.pid ?? "-"}`,
 		);
 		for (const check of result.checks) {
 			console.log(
-				`[${check.ok ? "PASS" : check.required ? "FAIL" : "WARN"}] ${check.id} — ${check.detail}`,
+				`[${check.ok ? "PASS" : check.required ? "FAIL" : "WARN"}] ${check.id} - ${check.detail}`,
 			);
 		}
 		for (const warning of result.warnings) console.log(`[WARN] ${warning}`);
 		console.log(
-			`Result: ${result.ok ? "PASS" : "FAIL"} — ${result.checks.length} checks, ${requiredFailed.length} required failed, ${result.durationMs} ms`,
+			`Result: ${result.ok ? "PASS" : "FAIL"} - ${result.checks.length} checks, ${requiredFailed.length} required failed, ${result.durationMs} ms`,
 		);
 		if (!result.ok && result.host?.logTail) {
 			console.log("--- host log tail ---");

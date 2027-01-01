@@ -32,7 +32,7 @@ pub fn Fn(
 		&Source,
 		&Out,
 		Revision.as_deref(),
-		&ErrorResultType,
+		&Type,
 		&Dependency,
 		DryRun,
 	)
