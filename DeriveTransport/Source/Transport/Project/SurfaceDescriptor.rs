@@ -9,10 +9,10 @@
 //!   transport manifest entries and channels, derived `MainThreadProtocol`
 //!   rows, EffectClaims rows, derived `Surface` rows, `ProviderRegistration`
 //!   families, `ObjectOwnership` families, `ContextKey` rows, `FeatureGraph`
-//!   nodes, `VSCodeDTSSurface` declarations plus the typed `VSCodeAPI` rows for
-//!   keys without an exported dts pair (so every typed API key has a canonical
-//!   `ExtensionAPI` / family `VSCodeAPI` row, never an API-only routing
-//!   descriptor), the Air daemon gRPC
+//!   nodes, `VSCodeDTSSurface` declarations (every top-level namespace, including
+//!   ambient declarations without `export`) verified against the typed
+//!   `VSCodeAPI` keys so every typed key has a canonical row and an uncovered key
+//!   refuses derivation (never an API-only routing descriptor), the Air daemon gRPC
 //!   `AirService` RPCs parsed from `Element/Air/Proto/Air.proto` (ExternalProtocol
 //!   / RequestResponse rows; no hand table) and one capability `Service` row per
 //!   FeatureCore capability classified by the one `FeatureCore::Service` owner
@@ -71,13 +71,12 @@
 //!   emit the typed Rust and TypeScript projections from the same rows and append
 //!   the universal Graph edges (`SurfaceGraph`), typed edge accessors, graph
 //!   evaluator and consumer OwnerGate/Router/Codec/EffectLedger lookups.
-//! - The canonical `VSCodeAPI` family covers every `Store::Upstream::VSCodeAPI`
-//!   typed key: exported `VSCodeDTSSurface` pairs keep their overload-indexed
-//!   row identity, and typed API keys absent from the dts pairs get one row
-//!   derived from the `Store::Upstream::VSCodeAPI` fact row (namespace = text
-//!   before the first `.`, member = text after the first `.`); each row uses
-//!   the `Source` of its upstream fact family and the same routing
-//!   classification.
+//! - The canonical `VSCodeAPI` family derives from the `VSCodeDTSSurface` pairs
+//!   (every top-level namespace, including ambient ones without `export`, keeps
+//!   its overload-indexed row identity) and verifies every
+//!   `Store::Upstream::VSCodeAPI` typed key has a canonical pair. An uncovered
+//!   typed key refuses derivation; no typed-only surface row is synthesized and
+//!   no API-only routing descriptor exists.
 //! - `MUST` derive only from upstream facts and existing typed owners; no
 //!   hand-maintained descriptor table exists (mechanism: reads `Store::Upstream`
 //!   and `Store::Derived` plus Common tables).
@@ -2042,8 +2041,7 @@ pub fn Fn(
 		Rows.push(Out);
 	}
 
-	// --- vscode.d.ts declarations and typed VSCodeAPI keys without an exported
-	// dts pair: ExtensionAPI rows ---
+	// --- vscode.d.ts declarations: ExtensionAPI rows ---
 	let Dts_Rows = Store::Upstream::VSCodeDTSSurface::Read(&Store_Path)
 		.map_err(|Why| format!("surface-descriptor: vscode.d.ts surface rows: {Why}"))?;
 
@@ -2059,36 +2057,32 @@ pub fn Fn(
 		));
 	}
 
-	// Every typed VSCodeAPI key has one canonical row. The exported dts pairs
-	// above cover all but the keys declared in a namespace the dts pair
-	// inventory omits (for example `namespace comments` inside `declare module
-	// 'vscode'`); those rows are derived from the typed VSCodeAPI fact rows.
+	// Verify the canonical VSCodeDTSSurface projection covers every typed
+	// VSCodeAPI key. A typed key without a canonical row refuses derivation;
+	// no typed-only surface row is synthesized here.
 	let API_Rows = Store::Upstream::VSCodeAPI::Read(&Store_Path)
 		.map_err(|Why| format!("surface-descriptor: vscode API rows: {Why}"))?;
 
-	let mut API_Endpoints:std::collections::BTreeSet<String> = Dts_Rows
+	let API_Endpoints:std::collections::BTreeSet<String> = Dts_Rows
 		.iter()
 		.map(|Dts| format!("{}.{}", Dts.Namespace, Dts.Name))
 		.collect();
 
+	let mut Uncovered_Keys:Vec<String> = Vec::new();
+
 	for API in &API_Rows {
-		if API.Key.is_empty() || !API_Endpoints.insert(API.Key.clone()) {
-			continue;
+		if !API.Key.is_empty() && !API_Endpoints.contains(API.Key.as_str()) {
+			Uncovered_Keys.push(API.Key.clone());
 		}
+	}
 
-		let Some((Namespace, Name)) = API.Key.split_once('.') else {
-			return Err(format!(
-				"surface-descriptor: vscode API key `{}` is not a dotted namespace.member key",
-				API.Key
-			));
-		};
+	Uncovered_Keys.sort();
 
-		Rows.push(VSCodeAPI_Row(
-			Namespace,
-			Name,
-			Name,
-			"Store::Upstream::VSCodeAPI",
-			"Rest.Fact.Upstream.VSCodeAPI",
+	if !Uncovered_Keys.is_empty() {
+		return Err(format!(
+			"surface-descriptor: {} typed VSCodeAPI key(s) have no canonical VSCodeDTSSurface row: {}",
+			Uncovered_Keys.len(),
+			Uncovered_Keys.join(", ")
 		));
 	}
 
