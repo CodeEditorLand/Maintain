@@ -11,7 +11,7 @@
 
 /// One tree: current renderer, and the policy in force.
 pub fn Fn(
-	Target:&Scope::Struct,
+	Target:&DocumentationScope,
 	Active:&str,
 	Wanted:&str,
 ) -> Result<(), String> {
@@ -43,6 +43,6 @@ pub fn Fn(
 use std::path::Path;
 
 use ::DocumentationCore::{
-	Scope,
+	Scope::DocumentationScope,
 	Tree,
 };

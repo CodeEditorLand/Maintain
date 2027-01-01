@@ -22,7 +22,7 @@
 /// Build one tree's verification cache identity.
 pub fn Fn(
 	LandRoot:&Path,
-	Target:&Scope::Struct,
+	Target:&DocumentationScope,
 	Active:&str,
 	Wanted:&str,
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
@@ -76,6 +76,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::DocumentationCore::Scope;
+use ::DocumentationCore::Scope::DocumentationScope;
 
 use crate::Validate::Incremental;

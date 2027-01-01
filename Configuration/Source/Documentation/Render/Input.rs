@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot, Target) -> Type<String>`: deterministic SHA-256 over the
+//! - `Fn(LandRoot, Target) -> ErrorResultType<String>`: deterministic SHA-256 over the
 //!   Element's own files (excluding its top-level generated `Documentation`
 //!   tree, tests, and build/cache directories), plus the workspace
 //!   `Cargo.toml`, `Cargo.lock`, `.cargo/config.toml` and `rust-toolchain.toml`
@@ -35,7 +35,7 @@ const SKIP_NESTED:&[&str] =
 	&["Target", "target", "node_modules", ".git", "bin", "obj", "dist", "out"];
 
 /// The content digest of one Element tree's inputs.
-pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Type<String> {
+pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> ErrorResultType<String> {
 	let mut Rows:Vec<Hosted::Certificate::DigestRow> = Vec::new();
 
 	for Relative in [
@@ -49,7 +49,7 @@ pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Type<String> {
 		if At.is_file() {
 			let mut Row =
 				Hosted::Certificate::DigestRow::From_File(LandRoot, Relative)
-					.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
+					.map_err(|Why| RuntimeErrorEnum::IO(std::io::Error::other(Why)))?;
 
 			Row.Path = format!("workspace/{Relative}");
 
@@ -83,7 +83,7 @@ pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Type<String> {
 
 	for File in Files {
 		let Relative = File.strip_prefix(&Target.Directory).map_err(|Why| {
-			Enum::Refused(format!("documentation: {}: {}", File.display(), Why))
+			RuntimeErrorEnum::Refused(format!("documentation: {}: {}", File.display(), Why))
 		})?;
 
 		let Parts:Vec<String> = Relative
@@ -97,7 +97,7 @@ pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Type<String> {
 			&Target.Directory,
 			&Relative,
 		)
-		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
+		.map_err(|Why| RuntimeErrorEnum::IO(std::io::Error::other(Why)))?;
 
 		Rows.push(Row);
 	}
@@ -107,6 +107,6 @@ pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Type<String> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
-use ::DocumentationCore::Scope;
+use ::DocumentationCore::Scope::DocumentationScope;

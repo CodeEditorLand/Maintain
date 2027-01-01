@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot, Active, Elements, Build_Tree) -> Type<Vec<Outcome>>`: probe
+//! - `Fn(LandRoot, Active, Elements, Build_Tree) -> ErrorResultType<Vec<Outcome>>`: probe
 //!   every Element tree in plan order, keep current trees as `Current` outcomes
 //!   without scheduling them, and run only affected trees through
 //!   `Step::Finish` on `Pool::Blocking::Within::Fn` bounded by `Within::Fn`.
@@ -20,14 +20,14 @@
 pub fn Fn<F>(
 	LandRoot:&Path,
 	Active:&str,
-	Elements:&[Scope::Struct],
+	Elements:&[DocumentationScope],
 	Build_Tree:F,
-) -> Type<Vec<crate::Documentation::Render::Outcome::Struct>>
+) -> ErrorResultType<Vec<crate::Documentation::Render::Outcome::Struct>>
 where
 	F: Fn(
 			&Path,
-			&Scope::Struct,
-		) -> Type<crate::Documentation::Render::Outcome::Struct>
+			&DocumentationScope,
+		) -> ErrorResultType<crate::Documentation::Render::Outcome::Struct>
 		+ Clone
 		+ Send
 		+ Sync
@@ -35,7 +35,7 @@ where
 	let mut Done:Vec<Option<crate::Documentation::Render::Outcome::Struct>> =
 		vec![None; Elements.len()];
 
-	let mut Affected:Vec<(usize, Scope::Struct, Plan::Enum)> = Vec::new();
+	let mut Affected:Vec<(usize, DocumentationScope, Plan::Enum)> = Vec::new();
 
 	for (Index, Target) in Elements.iter().enumerate() {
 		let Input = Input::Fn(LandRoot, Target)?;
@@ -56,7 +56,7 @@ where
 
 		let Built = Pool::Blocking::Within::Fn(
 			Affected,
-			Arc::new(move |Item:&(usize, Scope::Struct, Plan::Enum)| {
+			Arc::new(move |Item:&(usize, DocumentationScope, Plan::Enum)| {
 				let (Index, Target, Decision) = Item;
 
 				let Outcome = Step::Finish(
@@ -88,9 +88,9 @@ where
 
 use std::{path::Path, sync::Arc};
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Pool;
 
-use ::DocumentationCore::Scope;
+use ::DocumentationCore::Scope::DocumentationScope;
 
 use crate::Documentation::Render::{Input, Plan, Step};

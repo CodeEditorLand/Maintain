@@ -110,7 +110,7 @@ pub fn Cache_Key(Manifest:&Struct) -> String {
 }
 
 /// Build one tree's typed static publish manifest.
-pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Result<Struct, String> {
+pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> Result<Struct, String> {
 	let Doc = Target
 		.Directory
 		.join(::DocumentationCore::Tree::Path)
@@ -201,5 +201,5 @@ pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Result<Struct, String> {
 
 use std::path::Path;
 
-use ::DocumentationCore::{Scope};
+use ::DocumentationCore::Scope::DocumentationScope;
 use crate::Documentation::{Publish::Cache_Policy};

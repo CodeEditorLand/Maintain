@@ -84,7 +84,7 @@ struct Checked_Tree {
 
 fn Verify_Content(
 	LandRoot:&Path,
-	Target:&Scope::Struct,
+	Target:&DocumentationScope,
 	Active:&str,
 	Wanted:&str,
 	Cache:bool,
@@ -180,7 +180,7 @@ fn Verify_Content(
 
 fn Check_Tree(
 	LandRoot:&Path,
-	Target:&Scope::Struct,
+	Target:&DocumentationScope,
 	Active:&str,
 	Wanted:&str,
 	Cache:bool,
@@ -284,15 +284,15 @@ fn Check_Tree(
 
 fn Run(
 	LandRoot:&Path,
-	Targets:&[Scope::Struct],
+	Targets:&[DocumentationScope],
 	Cache:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Active = ::DocumentationCore::Active::Fn()?;
 
 	let Wanted = match Policy::Fn(LandRoot) {
 		Ok(Wanted) => Wanted,
 
-		Err(Cause) => return Err(Enum::Refused(Cause)),
+		Err(Cause) => return Err(RuntimeErrorEnum::Refused(Cause)),
 	};
 
 	Report::Line(
@@ -314,12 +314,12 @@ fn Run(
 	let Bypass = Incremental::Bypass_Active();
 
 	let Checked =
-		::Runtime::Pool::Ordered::Fn::Fn(Targets, |Target:&Scope::Struct| {
+		::Runtime::Pool::Ordered::Fn::Fn(Targets, |Target:&DocumentationScope| {
 			let _Bypass = Incremental::Bypass_Scope::Inherit(Bypass);
 
 			Ok::<
 				(Checked_Tree, Hosted::Stage::Measured),
-				::Generator::Runtime::Error::Enum,
+				::Generator::Runtime::Error::RuntimeErrorEnum,
 			>(Check_Tree(LandRoot, Target, &Active, &Wanted, Cache))
 		})?;
 
@@ -427,7 +427,7 @@ fn Run(
 		0 => Ok(()),
 
 		Count => {
-			Err(Enum::Refused(format!(
+			Err(RuntimeErrorEnum::Refused(format!(
 				"documentation: {} trees are not current",
 				Count
 			)))
@@ -437,17 +437,17 @@ fn Run(
 
 /// Report, per tree, whether it was built by the active rustdoc, reusing
 /// cached passing outcomes for unchanged trees.
-pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct]) -> Type<()> {
+pub fn Fn(LandRoot:&Path, Targets:&[DocumentationScope]) -> ErrorResultType<()> {
 	Run(LandRoot, Targets, true)
 }
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Report;
 
-use ::DocumentationCore::{Policy, Scope};
+use ::DocumentationCore::{Policy, Scope::DocumentationScope};
 use crate::Documentation::{Publish};
 
 use crate::Validate::Incremental;

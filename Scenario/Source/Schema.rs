@@ -40,6 +40,7 @@ pub const ALL_ACTIONS: &[Action] = &[
 	Action::ProcessRun,
 	Action::ProcessLaunch,
 	Action::PackagedLaunch,
+	Action::ExtensionSuite,
 	Action::FixtureWorkspace,
 	Action::ExtensionFixture,
 	Action::GitFixture,
@@ -193,6 +194,7 @@ pub fn Action_Arguments(Action: &Action) -> &'static [&'static str] {
 				"name",
 				"package_directory",
 				"workspace",
+				"arguments",
 				"fixture",
 				"extension_root",
 				"extension_mode",
@@ -203,6 +205,21 @@ pub fn Action_Arguments(Action: &Action) -> &'static [&'static str] {
 				"grace_ms",
 				"stdout_log",
 				"stderr_log",
+				"observation",
+				"assertions",
+				"output",
+			]
+		},
+
+		Action::ExtensionSuite => {
+			&[
+				"package_directory",
+				"manifest",
+				"target_root",
+				"suite",
+				"user_data_dir",
+				"timeout_ms",
+				"expect_code",
 				"observation",
 				"assertions",
 				"output",

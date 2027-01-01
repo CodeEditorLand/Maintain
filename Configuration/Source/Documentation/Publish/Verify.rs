@@ -37,7 +37,7 @@
 /// Verify one tree's publish manifest and compare it with an expected manifest.
 pub fn Fn(
 	LandRoot:&Path,
-	Target:&Scope::Struct,
+	Target:&DocumentationScope,
 	Expected:Option<&Manifest::Struct>,
 ) -> Result<Manifest::Struct, String> {
 	let Manifest = Manifest::Fn(LandRoot, Target)?;
@@ -184,7 +184,7 @@ pub fn Fn(
 		let All = ::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])
 			.map_err(|Why| Why.to_string())?;
 
-		let Covered:Vec<&::DocumentationCore::Scope::Struct> = All
+		let Covered:Vec<&::DocumentationCore::Scope::DocumentationScope> = All
 			.iter()
 			.filter(|Each| Each.Name != crate::Documentation::Render::Aggregate::Const)
 			.collect();
@@ -241,4 +241,4 @@ pub fn Fn(
 use std::path::Path;
 
 use crate::Documentation::Publish::Manifest;
-use ::DocumentationCore::Scope;
+use ::DocumentationCore::Scope::DocumentationScope;

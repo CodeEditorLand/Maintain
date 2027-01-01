@@ -24,17 +24,17 @@
 /// Run one documentation operation over the tree.
 pub fn Fn(
 	LandRoot:&Path,
-	Operation:Verb::Enum,
+	Operation:Verb::DocumentationVerb,
 	Only:&[String],
 	DryRun:bool,
 	Full:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Targets = Scope::Resolve::Fn(LandRoot, Only)?;
 
 	match Operation {
-		Verb::Enum::Render => Render::Fn(LandRoot, &Targets, DryRun),
+		Verb::DocumentationVerb::Render => Render::Fn(LandRoot, &Targets, DryRun),
 
-		Verb::Enum::Verify => {
+		Verb::DocumentationVerb::Verify => {
 			Verify_Selection(LandRoot, &Targets, Full)?;
 
 			if Only.is_empty() {
@@ -49,7 +49,7 @@ pub fn Fn(
 /// Verify the covered trees, selecting full uncached verification when `Full`
 /// is set. Callers that only need verification (Regenerate/Validate/release)
 /// use this owner directly.
-pub fn Verify(LandRoot:&Path, Only:&[String], Full:bool) -> Type<()> {
+pub fn Verify(LandRoot:&Path, Only:&[String], Full:bool) -> ErrorResultType<()> {
 	let Targets = Scope::Resolve::Fn(LandRoot, Only)?;
 
 	Verify_Selection(LandRoot, &Targets, Full)?;
@@ -61,7 +61,7 @@ pub fn Verify(LandRoot:&Path, Only:&[String], Full:bool) -> Type<()> {
 	Ok(())
 }
 
-fn Verify_Cross(LandRoot:&Path) -> Type<()> {
+fn Verify_Cross(LandRoot:&Path) -> ErrorResultType<()> {
 	let Cross = crate::Documentation::Publish::Cross::Fn(LandRoot)?;
 
 	if Cross.Passed() {
@@ -82,7 +82,7 @@ fn Verify_Cross(LandRoot:&Path) -> Type<()> {
 		.map(|Each| format!("{}: {}", Each.Tree, Each.Cause))
 		.collect();
 
-	Err(Enum::Refused(format!(
+	Err(RuntimeErrorEnum::Refused(format!(
 		"documentation: publish verification failed: {}",
 		Details.join("; ")
 	)))
@@ -90,9 +90,9 @@ fn Verify_Cross(LandRoot:&Path) -> Type<()> {
 
 fn Verify_Selection(
 	LandRoot:&Path,
-	Targets:&[Scope::Struct],
+	Targets:&[DocumentationScope],
 	Full:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	match Full {
 		true => Verify::Full::Fn(LandRoot, Targets),
 
@@ -102,9 +102,10 @@ fn Verify_Selection(
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Report;
 
 use ::DocumentationCore::{Scope, Verb};
+use ::DocumentationCore::Scope::DocumentationScope;
 use crate::Documentation::{Render, Verify};

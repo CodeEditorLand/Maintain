@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot, Target, Active, Input_Digest) -> Type<Identity>`: the shared
+//! - `Fn(LandRoot, Target, Active, Input_Digest) -> ErrorResultType<Identity>`: the shared
 //!   `Hosted::Stage::Cache::Identity` for one tree, keyed by the tree name,
 //!   generator identity, input digest, and a configuration digest over the
 //!   stage, tree, active rustdoc version and `_headers` policy bytes.
@@ -20,14 +20,14 @@ pub const Generator:&str = "Maintain.Documentation@1";
 /// The content address of one rustdoc tree.
 pub fn Fn(
 	LandRoot:&Path,
-	Target:&Scope::Struct,
+	Target:&DocumentationScope,
 	Active:&str,
 	Input_Digest:&str,
-) -> Type<Hosted::Stage::Cache::Identity> {
+) -> ErrorResultType<Hosted::Stage::Cache::Identity> {
 	let Policy = match ::DocumentationCore::Policy::Fn(LandRoot) {
 		Ok(Text) => Text,
 
-		Err(Cause) => return Err(Enum::Refused(Cause)),
+		Err(Cause) => return Err(RuntimeErrorEnum::Refused(Cause)),
 	};
 
 	let Policy_Digest = Hosted::Digest::Bytes::Fn(Policy.as_bytes());
@@ -51,6 +51,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
-use ::DocumentationCore::Scope;
+use ::DocumentationCore::Scope::DocumentationScope;

@@ -26,7 +26,7 @@
 //! - `Source_Digest(Element, Crate, Page, Crate_Digest) -> String`: SHA-256 of
 //!   the first existing candidate source file, or the crate semantic digest
 //!   when no candidate resolves so a page is never keyed on a partial input.
-//! - `Sync(Element, Crate, Crate_Digest) -> Type<Stats>`: walk the crate's
+//! - `Sync(Element, Crate, Crate_Digest) -> ErrorResultType<Stats>`: walk the crate's
 //!   rendered HTML pages, compare each page's content and source digest with
 //!   the previous item index row, store changed page bytes as content-addressed
 //!   objects in the same per-target-dir manager, write the new index, and
@@ -99,7 +99,7 @@ pub struct Stats {
 
 /// The forward-slashed HTML/JSON page paths of one crate below the tree's
 /// `doc`.
-pub fn Pages(Element:&Scope::Struct, Crate:&Crate::Target) -> Vec<String> {
+pub fn Pages(Element:&DocumentationScope, Crate:&Crate::Target) -> Vec<String> {
 	let Doc = Element.Directory.join(Tree::Path).join("doc");
 
 	let mut Out:Vec<String> = Vec::new();
@@ -140,7 +140,7 @@ pub fn Pages(Element:&Scope::Struct, Crate:&Crate::Target) -> Vec<String> {
 
 /// Candidate source files for one page, most specific first.
 pub fn Source_Files(
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 	Crate:&Crate::Target,
 	Page:&str,
 ) -> Vec<PathBuf> {
@@ -186,7 +186,7 @@ pub fn Source_Files(
 /// Semantic source digest of one page: the first existing candidate source
 /// file's SHA-256, or the crate digest when no candidate exists.
 pub fn Source_Digest(
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 	Crate:&Crate::Target,
 	Page:&str,
 	Crate_Digest:&str,
@@ -238,10 +238,10 @@ pub(crate) fn Valid_Index(Element:&str, Target_Name:&str, Index:&Index) -> bool 
 
 /// Synchronize one rendered crate's item index with its current pages.
 pub fn Sync(
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 	Crate:&Crate::Target,
 	Crate_Digest:&str,
-) -> Type<Stats> {
+) -> ErrorResultType<Stats> {
 	let Manager = Crate::Manager(Element);
 
 	let Previous = Previous(&Manager, Element, Crate);
@@ -308,7 +308,7 @@ pub fn Sync(
 }
 
 fn Key(
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 	Crate:&Crate::Target,
 	Crate_Digest:&str,
 ) -> Result<Hosted::Cache::Key::Key, String> {
@@ -322,7 +322,7 @@ fn Key(
 
 fn Previous(
 	Manager:&Hosted::Cache::Manager::Manager,
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 	Crate:&Crate::Target,
 ) -> Option<Index> {
 	let Name = format!("{}.{}", Element.Name, Crate.Name);
@@ -340,7 +340,7 @@ fn Previous(
 
 use std::path::PathBuf;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
-use ::DocumentationCore::{Scope, Tree};
+use ::DocumentationCore::{Scope::DocumentationScope, Tree};
 use crate::Documentation::{Render::Crate};

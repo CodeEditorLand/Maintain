@@ -11,7 +11,7 @@
 //!   contract.
 
 /// Remove one tree's output directory, so the build starts from nothing.
-pub fn Fn(Directory:&Path) -> Type<()> {
+pub fn Fn(Directory:&Path) -> ErrorResultType<()> {
 	let Doc = Directory.join(Tree::Path).join("doc");
 
 	match Doc.is_dir() {
@@ -25,6 +25,6 @@ pub fn Fn(Directory:&Path) -> Type<()> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use ::DocumentationCore::Tree;

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Outcome`: `Repaired`, `Recorded`, `Success`, `Reason`, `Manifest`.
-//! - `Fn(LandRoot, Target, Build_Tree) -> Type<Outcome>`: verifies the tree
+//! - `Fn(LandRoot, Target, Build_Tree) -> ErrorResultType<Outcome>`: verifies the tree
 //!   against its recorded publish manifest. A current tree is returned
 //!   unchanged (recording the manifest when none was recorded yet). On a
 //!   mismatch:
@@ -45,21 +45,21 @@ pub struct Outcome {
 /// Repair one tree's publish tamper or refresh its recorded manifest.
 pub fn Fn<F>(
 	LandRoot:&Path,
-	Target:&Scope::Struct,
+	Target:&DocumentationScope,
 	Build_Tree:F,
-) -> Type<Outcome>
+) -> ErrorResultType<Outcome>
 where
 	F: Fn(
 		&Path,
-		&Scope::Struct,
-	) -> Type<crate::Documentation::Render::Outcome::Struct>, {
+		&DocumentationScope,
+	) -> ErrorResultType<crate::Documentation::Render::Outcome::Struct>, {
 	let Stage = format!("Maintain.Documentation.Publish.{}", Target.Name);
 
 	let Owner =
 		"Element/Maintain/Configuration/Source/Documentation/Publish/Repair.rs";
 
 	let ((Result, Cache, Why, Changed), Measured) = Hosted::Stage::Measure(
-		|| -> (Type<Outcome>, Hosted::Stage::Cache_Status, Hosted::Stage::Why_Rebuilt, bool) {
+		|| -> (ErrorResultType<Outcome>, Hosted::Stage::Cache_Status, Hosted::Stage::Why_Rebuilt, bool) {
 			let Expected = super::Cache::Expected(LandRoot, &Target.Name);
 
 			let Shared_Incomplete = Target.Name != crate::Documentation::Render::Aggregate::Const
@@ -103,7 +103,7 @@ where
 
 							Err(Why) => {
 								return (
-									Err(Enum::Refused(Why)),
+									Err(RuntimeErrorEnum::Refused(Why)),
 									Hosted::Stage::Cache_Status::Miss,
 									Hosted::Stage::Why_Rebuilt::Output_Changed,
 									false,
@@ -281,7 +281,7 @@ where
 								},
 
 								Err(Why) => (
-									Err(Enum::Refused(Why)),
+									Err(RuntimeErrorEnum::Refused(Why)),
 									Hosted::Stage::Cache_Status::Miss,
 									Hosted::Stage::Why_Rebuilt::Output_Changed,
 									false,
@@ -342,6 +342,6 @@ where
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
-use ::DocumentationCore::Scope;
+use ::DocumentationCore::Scope::DocumentationScope;

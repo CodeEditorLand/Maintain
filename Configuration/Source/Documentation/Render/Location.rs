@@ -12,7 +12,7 @@
 //!   to the target name when the directory is outside the root.
 
 /// One tree's root-relative doc directory.
-pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> String {
+pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> String {
 	let Relative = match Target.Directory.strip_prefix(LandRoot) {
 		Ok(Relative) => Relative.to_path_buf(),
 
@@ -39,4 +39,4 @@ pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> String {
 
 use std::path::{Path, PathBuf};
 
-use ::DocumentationCore::Scope;
+use ::DocumentationCore::Scope::DocumentationScope;

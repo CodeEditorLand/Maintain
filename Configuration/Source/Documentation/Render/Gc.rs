@@ -4,7 +4,7 @@
 //!
 //! - `Outcome`: pruned crate markers, pruned item-index entries, pruned shared
 //!   metadata markers, pruned publish manifests and pruned tree names.
-//! - `Fn(LandRoot, Covered) -> Type<Outcome>`: for every covered Element opens
+//! - `Fn(LandRoot, Covered) -> ErrorResultType<Outcome>`: for every covered Element opens
 //!   its own `Render::Crate::Manager` (`Documentation/Rust/debug/doc-cache`),
 //!   evicts crate markers whose crate target no longer exists or whose marker
 //!   payload is corrupt, foreign, identity-mismatched, from a foreign
@@ -64,8 +64,8 @@ impl Outcome {
 }
 
 /// Bounded GC of per-tree rustdoc shared metadata/search-index objects and publish manifests.
-pub fn Fn(LandRoot:&Path, Covered:&[String]) -> Type<Outcome> {
-	let (Out, Measured) = Hosted::Stage::Measure(|| -> Type<Outcome> {
+pub fn Fn(LandRoot:&Path, Covered:&[String]) -> ErrorResultType<Outcome> {
+	let (Out, Measured) = Hosted::Stage::Measure(|| -> ErrorResultType<Outcome> {
 		let mut Out = Outcome::default();
 
 		for Name in Covered {
@@ -73,7 +73,7 @@ pub fn Fn(LandRoot:&Path, Covered:&[String]) -> Type<Outcome> {
 				continue;
 			}
 
-			let Element = Scope::Struct {
+			let Element = DocumentationScope {
 				Name:Name.clone(),
 
 				Directory:LandRoot.join("Element").join(Name),
@@ -239,7 +239,7 @@ pub fn Fn(LandRoot:&Path, Covered:&[String]) -> Type<Outcome> {
 fn Valid_Stage_Marker(
 	LandRoot:&Path,
 
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 
 	Entry:&Hosted::Cache::Entry::Entry,
 
@@ -322,8 +322,8 @@ fn Valid_Stage_Marker(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
-use ::DocumentationCore::Scope;
+use ::DocumentationCore::Scope::DocumentationScope;
 
 use bbtree::unsync::BBTreeSet;

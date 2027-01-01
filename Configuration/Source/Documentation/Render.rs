@@ -91,7 +91,7 @@ mod Shown;
 mod Clean;
 
 /// Build every covered tree incrementally, or print the plan.
-pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
+pub fn Fn(LandRoot:&Path, Targets:&[DocumentationScope], DryRun:bool) -> ErrorResultType<()> {
 	Report::Line(
 		Word::Note,
 		&["documentation", &format!("{} trees", Targets.len())],
@@ -196,9 +196,9 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 /// Repair one tree's publish tamper or incomplete shared metadata through the normal tree builder.
 pub fn Repair(
 	LandRoot:&Path,
-	Target:&Scope::Struct,
+	Target:&DocumentationScope,
 	Active:&str,
-) -> Type<crate::Documentation::Publish::Repair::Outcome> {
+) -> ErrorResultType<crate::Documentation::Publish::Repair::Outcome> {
 	match Target.Name == crate::Documentation::Render::Aggregate::Const {
 		true => crate::Documentation::Publish::Repair::Fn(
 			LandRoot,
@@ -222,10 +222,11 @@ pub fn Repair(
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
+use ::Runtime::Report;
 use ::Runtime::Report::Phase;
 
-use ::DocumentationCore::Scope;
+use ::DocumentationCore::Scope::DocumentationScope;

@@ -6,12 +6,12 @@
 //!   package (`Lib` or `Bin`), with its crate name (rustdoc output directory),
 //!   kind, root source file relative to the Element directory, and cargo
 //!   target-selection flags (`--lib`, `--bin <name>`).
-//! - `Targets(Directory) -> Type<Vec<Target>>`: the crate targets of one
+//! - `Targets(Directory) -> ErrorResultType<Vec<Target>>`: the crate targets of one
 //!   Element's `Cargo.toml`: explicit `[lib]` and `[[bin]]` entries plus
 //!   Cargo's default `src/lib.rs`, `src/main.rs` and `src/bin/*` discovery when
 //!   autobins are enabled; sorted by name.
 //! - `Digest(LandRoot, Element, Crate, Active, Library_Digest) ->
-//!   Type<String>`: semantic source digest of one crate: workspace
+//!   ErrorResultType<String>`: semantic source digest of one crate: workspace
 //!   `Cargo.toml`, `Cargo.lock`, `.cargo/config.toml` and
 //!   `rust-toolchain.toml`; the Element `Cargo.toml`; every file below the
 //!   crate's source root through `Hosted::Walk` and
@@ -157,7 +157,7 @@ const SHARED_FILES:&[&str] = &[
 ];
 
 /// The crate targets of one Element package.
-pub fn Targets(Directory:&Path) -> Type<Vec<Target>> {
+pub fn Targets(Directory:&Path) -> ErrorResultType<Vec<Target>> {
 	let Manifest = Directory.join("Cargo.toml");
 
 	// TypeScript-only Elements (no Cargo.toml) have no Rust crates to document.
@@ -166,11 +166,11 @@ pub fn Targets(Directory:&Path) -> Type<Vec<Target>> {
 	}
 
 	let Text = Hosted::File::Read::Fn(&Manifest).map_err(|Why| {
-		Enum::Refused(format!("documentation: {}: {}", Manifest.display(), Why))
+		RuntimeErrorEnum::Refused(format!("documentation: {}: {}", Manifest.display(), Why))
 	})?;
 
 	let Value:toml::Value = toml::from_str(&Text).map_err(|Why| {
-		Enum::Refused(format!("documentation: {}: {}", Manifest.display(), Why))
+		RuntimeErrorEnum::Refused(format!("documentation: {}: {}", Manifest.display(), Why))
 	})?;
 
 	let Package = Value.get("package").and_then(|Each| Each.as_table());
@@ -321,11 +321,11 @@ pub fn Targets(Directory:&Path) -> Type<Vec<Target>> {
 /// Semantic source digest of one crate target.
 pub fn Digest(
 	LandRoot:&Path,
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 	Crate:&Target,
 	Active:&str,
 	Library_Digest:&str,
-) -> Type<String> {
+) -> ErrorResultType<String> {
 	let mut Rows:Vec<Hosted::Certificate::DigestRow> = Vec::new();
 
 	for Relative in [
@@ -339,7 +339,7 @@ pub fn Digest(
 		if At.is_file() {
 			let mut Row =
 				Hosted::Certificate::DigestRow::From_File(LandRoot, Relative)
-					.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
+					.map_err(|Why| RuntimeErrorEnum::IO(std::io::Error::other(Why)))?;
 
 			Row.Path = format!("workspace/{Relative}");
 
@@ -352,7 +352,7 @@ pub fn Digest(
 			&Element.Directory,
 			"Cargo.toml",
 		)
-		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
+		.map_err(|Why| RuntimeErrorEnum::IO(std::io::Error::other(Why)))?;
 
 		Row.Path = format!("element/{}/Cargo.toml", Element.Name);
 
@@ -373,7 +373,7 @@ pub fn Digest(
 		for File in Hosted::Walk::FilesAnySkipping::Fn(&Root, &[], Skip) {
 			let Relative =
 				File.strip_prefix(&Element.Directory).map_err(|Why| {
-					Enum::Refused(format!(
+					RuntimeErrorEnum::Refused(format!(
 						"documentation: {}: {}",
 						File.display(),
 						Why
@@ -391,7 +391,7 @@ pub fn Digest(
 				&Element.Directory,
 				&Relative,
 			)
-			.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
+			.map_err(|Why| RuntimeErrorEnum::IO(std::io::Error::other(Why)))?;
 
 			Row.Path = format!("crate/{}/{}", Element.Name, Relative);
 
@@ -415,7 +415,7 @@ pub fn Digest(
 }
 
 /// The per-Element target-dir cache manager.
-pub fn Manager(Element:&Scope::Struct) -> Hosted::Cache::Manager::Manager {
+pub fn Manager(Element:&DocumentationScope) -> Hosted::Cache::Manager::Manager {
 	let mut Limits = Hosted::Cache::Layout::Limits(Hosted::Cache::Layout::Kind::Stage);
 
 	// This root is dedicated to one Element's rustdoc output: its objects and
@@ -430,13 +430,13 @@ pub fn Manager(Element:&Scope::Struct) -> Hosted::Cache::Manager::Manager {
 
 	Hosted::Cache::Manager::Manager::New(
 		Element.Directory.join(Tree::Path).join("debug").join("doc-cache"),
-		Hosted::Cache::Policy::Struct::Persistent().With_Limits(Limits),
+		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(Limits),
 	)
 }
 
 /// Content address of one crate's rendered doc output.
 pub fn Identity(
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 	Crate:&Target,
 	Active:&str,
 	Input_Digest:&str,
@@ -467,7 +467,7 @@ pub fn Identity(
 
 /// Content address of one tree's shared rustdoc files.
 pub fn Shared_Identity(
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 	Active:&str,
 ) -> Hosted::Stage::Cache::Identity {
 	let Input = Hosted::Stage::Digest_Parts(&[
@@ -495,7 +495,7 @@ pub fn Shared_Identity(
 fn Crate_Paths(
 	LandRoot:&Path,
 
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 
 	Crate:&Target,
 ) -> Vec<(String, PathBuf)> {
@@ -534,7 +534,7 @@ fn Crate_Paths(
 fn Shared_Paths(
 	LandRoot:&Path,
 
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 ) -> Vec<(String, PathBuf)> {
 	let Doc = Element.Directory.join(Tree::Path).join("doc");
 
@@ -589,7 +589,7 @@ fn Digest_Paths(Paths:Vec<(String, PathBuf)>) -> Vec<Hosted::Stage::Cache::Outpu
 pub fn Outputs(
 	LandRoot:&Path,
 
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 
 	Crate:&Target,
 ) -> Vec<Hosted::Stage::Cache::Output> {
@@ -600,7 +600,7 @@ pub fn Outputs(
 pub fn Shared_Outputs(
 	LandRoot:&Path,
 
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 ) -> Vec<Hosted::Stage::Cache::Output> {
 	Digest_Paths(Shared_Paths(LandRoot, Element))
 }
@@ -610,7 +610,7 @@ pub fn Shared_Outputs(
 pub(crate) fn Existing_Outputs(
 	LandRoot:&Path,
 
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 
 	Entry_Name:&str,
 
@@ -650,7 +650,7 @@ pub enum Decision {
 pub fn Probe(
 	Manager:&Hosted::Cache::Manager::Manager,
 	LandRoot:&Path,
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 	Crate:&Target,
 	Active:&str,
 	Input_Digest:&str,
@@ -676,7 +676,7 @@ pub fn Probe(
 pub fn Record(
 	Manager:&Hosted::Cache::Manager::Manager,
 	LandRoot:&Path,
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 	Crate:&Target,
 	Active:&str,
 	Input_Digest:&str,
@@ -704,7 +704,7 @@ pub fn Record(
 	Hosted::Stage::Cache::Record(Manager, LandRoot, &Identity, &Marker)
 }
 
-pub(crate) fn Element_Prefix(LandRoot:&Path, Element:&Scope::Struct) -> String {
+pub(crate) fn Element_Prefix(LandRoot:&Path, Element:&DocumentationScope) -> String {
 	let Relative = match Element.Directory.strip_prefix(LandRoot) {
 		Ok(Relative) => Relative.to_path_buf(),
 
@@ -724,7 +724,7 @@ pub(crate) fn Element_Prefix(LandRoot:&Path, Element:&Scope::Struct) -> String {
 pub(crate) fn Output_Owned(
 	LandRoot:&Path,
 
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 
 	Entry_Name:&str,
 
@@ -758,7 +758,7 @@ pub(crate) fn Output_Owned(
 pub(crate) fn Required_Outputs(
 	LandRoot:&Path,
 
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 
 	Entry_Name:&str,
 ) -> Vec<String> {
@@ -788,7 +788,7 @@ pub(crate) fn Required_Outputs(
 	vec![format!("{Doc_Prefix}{Suffix}")]
 }
 
-fn Stale_Crates(Element:&Scope::Struct, Targets:&[Target]) -> bool {
+fn Stale_Crates(Element:&DocumentationScope, Targets:&[Target]) -> bool {
 	let Doc = Element.Directory.join(Tree::Path).join("doc");
 
 	if !Doc.is_dir() {
@@ -817,7 +817,7 @@ fn Stale_Crates(Element:&Scope::Struct, Targets:&[Target]) -> bool {
 	false
 }
 
-fn Clean_Crate(Element:&Scope::Struct, Crate:&Target) -> Type<()> {
+fn Clean_Crate(Element:&DocumentationScope, Crate:&Target) -> ErrorResultType<()> {
 	let Doc = Element.Directory.join(Tree::Path).join("doc");
 
 	for At in [Doc.join(&Crate.Name), Doc.join("src").join(&Crate.Name)] {
@@ -830,7 +830,7 @@ fn Clean_Crate(Element:&Scope::Struct, Crate:&Target) -> Type<()> {
 }
 
 /// Whether one Element tree's shared rustdoc metadata is complete for its current crate targets.
-pub fn Shared_Complete(Element:&Scope::Struct) -> bool {
+pub fn Shared_Complete(Element:&DocumentationScope) -> bool {
 	match Targets(&Element.Directory) {
 		Ok(Targets) if !Targets.is_empty() => Shared_Complete_For(Element, &Targets),
 
@@ -838,7 +838,7 @@ pub fn Shared_Complete(Element:&Scope::Struct) -> bool {
 	}
 }
 
-fn Shared_Complete_For(Element:&Scope::Struct, Targets:&[Target]) -> bool {
+fn Shared_Complete_For(Element:&DocumentationScope, Targets:&[Target]) -> bool {
 	let Doc = Element.Directory.join(Tree::Path).join("doc");
 
 	let Crates = match std::fs::read_to_string(Doc.join("crates.js")) {
@@ -959,12 +959,12 @@ fn Base_Arguments() -> Vec<String> {
 
 fn Execute_Pass<F>(
 	LandRoot:&Path,
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 	Active:&str,
 	Execute:&F,
-) -> Type<Pass>
+) -> ErrorResultType<Pass>
 where
-	F: Fn(&Path, &[String]) -> Type<::Runtime::Command::Output::Struct>, {
+	F: Fn(&Path, &[String]) -> ErrorResultType<::Runtime::Command::Output::CommandOutputRow>, {
 	let Targets = Targets(&Element.Directory)?;
 
 	// TypeScript-only Elements (no Cargo.toml, no Rust crates): skip entirely.
@@ -1232,7 +1232,7 @@ where
 	}
 
 	if !Shared_Complete_For(Element, &Targets) {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"documentation: shared metadata incomplete for {}",
 			Element.Name
 		)));
@@ -1323,12 +1323,12 @@ where
 /// executor.
 pub fn Run<F>(
 	LandRoot:&Path,
-	Element:&Scope::Struct,
+	Element:&DocumentationScope,
 	Active:&str,
 	Execute:F,
-) -> Type<crate::Documentation::Render::Outcome::Struct>
+) -> ErrorResultType<crate::Documentation::Render::Outcome::Struct>
 where
-	F: Fn(&Path, &[String]) -> Type<::Runtime::Command::Output::Struct>, {
+	F: Fn(&Path, &[String]) -> ErrorResultType<::Runtime::Command::Output::CommandOutputRow>, {
 	let Stage = format!("Maintain.Documentation.Crate.{}", Element.Name);
 
 	let Owner =
@@ -1336,7 +1336,7 @@ where
 
 	let ((Result, Detail), Measured) = Hosted::Stage::Measure(
 		|| -> (
-			Type<crate::Documentation::Render::Outcome::Struct>,
+			ErrorResultType<crate::Documentation::Render::Outcome::Struct>,
 			Hosted::Stage::Detail,
 		) {
 			match Execute_Pass(LandRoot, Element, Active, &Execute) {
@@ -1387,8 +1387,8 @@ where
 /// Render one Element tree incrementally through the per-crate cache.
 pub fn Fn(
 	LandRoot:&Path,
-	Element:&Scope::Struct,
-) -> Type<crate::Documentation::Render::Outcome::Struct> {
+	Element:&DocumentationScope,
+) -> ErrorResultType<crate::Documentation::Render::Outcome::Struct> {
 	let Active = ::DocumentationCore::Active::Fn()?;
 
 	Run(LandRoot, Element, &Active, |Directory, Arguments| {
@@ -1400,8 +1400,8 @@ pub fn Fn(
 
 use std::path::{Path, PathBuf};
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Report;
 
-use ::DocumentationCore::{Scope, Tree};
+use ::DocumentationCore::{Scope::DocumentationScope, Tree};

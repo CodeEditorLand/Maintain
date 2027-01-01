@@ -11,11 +11,11 @@
 
 /// The Element trees, and the workspace tree when the pass covers it.
 pub fn Fn(
-	Targets:&[Scope::Struct],
-) -> (Vec<Scope::Struct>, Option<Scope::Struct>) {
-	let mut Elements:Vec<Scope::Struct> = Vec::new();
+	Targets:&[DocumentationScope],
+) -> (Vec<DocumentationScope>, Option<DocumentationScope>) {
+	let mut Elements:Vec<DocumentationScope> = Vec::new();
 
-	let mut Alone:Option<Scope::Struct> = None;
+	let mut Alone:Option<DocumentationScope> = None;
 
 	for Each in Targets {
 		match Each.Name.as_str() {
@@ -30,4 +30,4 @@ pub fn Fn(
 	(Elements, Alone)
 }
 
-use ::DocumentationCore::Scope;
+use ::DocumentationCore::Scope::DocumentationScope;

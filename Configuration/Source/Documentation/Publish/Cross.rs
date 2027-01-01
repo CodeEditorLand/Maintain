@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Outcome`: `Verified` tree count and `Failures` (`Tree`, `Cause`).
-//! - `Fn(LandRoot) -> Type<Outcome>`: resolves every covered tree, requires a
+//! - `Fn(LandRoot) -> ErrorResultType<Outcome>`: resolves every covered tree, requires a
 //!   recorded publish manifest for each, verifies every manifest against the
 //!   current tree (`Publish::Verify::Fn` with the recorded `Expected`), requires
 //!   the aggregate tree and proves its recorded manifest links every covered
@@ -54,8 +54,8 @@ impl Outcome {
 }
 
 /// Verify all trees' publish manifests and aggregate links.
-pub fn Fn(LandRoot:&Path) -> Type<Outcome> {
-	let (Result, Measured) = Hosted::Stage::Measure(|| -> Type<Outcome> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<Outcome> {
+	let (Result, Measured) = Hosted::Stage::Measure(|| -> ErrorResultType<Outcome> {
 		let All = ::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])?;
 
 		let mut Out = Outcome::default();
@@ -166,4 +166,4 @@ pub fn Fn(LandRoot:&Path) -> Type<Outcome> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

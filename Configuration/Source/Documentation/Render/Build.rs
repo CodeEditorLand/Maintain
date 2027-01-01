@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot, Target) -> Type<Outcome>`: render one Element tree through
+//! - `Fn(LandRoot, Target) -> ErrorResultType<Outcome>`: render one Element tree through
 //!   the per-crate target-dir cache (`Render::Crate::Fn`): unchanged crates and
 //!   shared files are reused from the verified cache, only missed crates are
 //!   rendered with cargo target selection and the shared memory-aware `--jobs`
@@ -18,13 +18,13 @@
 /// One tree: incremental per-crate render through the target-dir cache.
 pub fn Fn(
 	LandRoot:&Path,
-	Target:&Scope::Struct,
-) -> Type<crate::Documentation::Render::Outcome::Struct> {
+	Target:&DocumentationScope,
+) -> ErrorResultType<crate::Documentation::Render::Outcome::Struct> {
 	crate::Documentation::Render::Crate::Fn(LandRoot, Target)
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
-use ::DocumentationCore::Scope;
+use ::DocumentationCore::Scope::DocumentationScope;

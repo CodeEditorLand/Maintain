@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Const`: the workspace tree's name (`aggregate`).
-//! - `Input(LandRoot) -> Type<String>`: the aggregate tree's input digest over
+//! - `Input(LandRoot) -> ErrorResultType<String>`: the aggregate tree's input digest over
 //!   the sorted names of every covered Element tree; content changes inside a
 //!   tree do not change the index bytes, only the tree set does.
 //! - `Html(Active, Targets) -> String`: the aggregate index page linking each
 //!   Element's published rustdoc host
 //!   (`https://rust.documentation.<element>.editor.land/`) and carrying the
 //!   active rustdoc version line so `Verify` accepts the aggregate tree.
-//! - `Build(LandRoot, Target, Active) -> Type<Outcome>`: clean the aggregate
+//! - `Build(LandRoot, Target, Active) -> ErrorResultType<Outcome>`: clean the aggregate
 //!   `doc/` directory, write the index page through
 //!   `Hosted::File::WriteChanged`, and write `_headers` through `Header::Fn`.
 //! - `MUST NOT` invoke `cargo doc` for the aggregate tree: the whole-workspace
@@ -26,7 +26,7 @@
 pub const Const:&str = "aggregate";
 
 /// The aggregate tree's input digest over the covered Element names.
-pub fn Input(LandRoot:&Path) -> Type<String> {
+pub fn Input(LandRoot:&Path) -> ErrorResultType<String> {
 	let All = ::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])?;
 
 	let mut Parts:Vec<String> = vec!["documentation-aggregate/1".to_string()];
@@ -45,7 +45,7 @@ pub fn Input(LandRoot:&Path) -> Type<String> {
 }
 
 /// The aggregate index page linking each Element tree.
-pub fn Html(Active:&str, Targets:&[Scope::Struct]) -> String {
+pub fn Html(Active:&str, Targets:&[DocumentationScope]) -> String {
 	let mut Links = String::new();
 
 	for Target in Targets {
@@ -73,9 +73,9 @@ pub fn Html(Active:&str, Targets:&[Scope::Struct]) -> String {
 /// Build the cheap aggregate index tree from the per-tree outputs.
 pub fn Build(
 	LandRoot:&Path,
-	Target:&Scope::Struct,
+	Target:&DocumentationScope,
 	Active:&str,
-) -> Type<crate::Documentation::Render::Outcome::Struct> {
+) -> ErrorResultType<crate::Documentation::Render::Outcome::Struct> {
 	let All = ::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])?;
 
 	let Page = Html(Active, &All);
@@ -90,7 +90,7 @@ pub fn Build(
 	let Index = Doc.join("index.html");
 
 	Hosted::File::WriteChanged::Fn(&Index, &Page)
-		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
+		.map_err(|Why| RuntimeErrorEnum::IO(std::io::Error::other(Why)))?;
 
 	let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[Index]);
 
@@ -119,6 +119,6 @@ pub fn Build(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
-use ::DocumentationCore::Scope;
+use ::DocumentationCore::Scope::DocumentationScope;
