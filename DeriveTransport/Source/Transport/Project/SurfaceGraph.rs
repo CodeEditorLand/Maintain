@@ -386,7 +386,7 @@ pub fn RenderTs(Edges:&[EdgeRow]) -> String {
 
 	Out.push_str("export const SurfaceGraphByRelation = (Relation: string): readonly SurfaceGraphEdgeRow[] => SurfaceGraphEdges.filter((Each) => Each.Body.Relation === Relation);\n\n");
 
-	Out.push_str("export const SurfaceRowOf = (ID: string): SurfaceDescriptorRow | undefined => SurfaceDescriptorRows.find((Each) => Each.NoticeID === ID);\n\n");
+	Out.push_str("export const SurfaceRowOf = (ID: string): SurfaceDescriptor | undefined => SurfaceDescriptorRows.find((Each) => Each.NoticeID === ID);\n\n");
 
 	Out.push_str("export const SurfaceOwnerOf = (ID: string): string | undefined => SurfaceRowOf(ID)?.Body.Owner;\n\n");
 

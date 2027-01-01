@@ -10,9 +10,10 @@
 //! - The shipping decision comes from the single typed owner
 //!   `Rest::Exclude::BuiltIn::Entries` (directory, decision, capability,
 //!   reason); a directory absent from that owner is `Shipped`. Withheld
-//!   built-ins are `Implementation::Disabled` and their proposals are
-//!   `withheld`; shipped built-ins are `Implementation::Stock` with proposals
-//!   `granted` (matching the product proposal-grant derivation in
+//!   built-ins are `Implementation::Disabled` (`State::Owned`,
+//!   `Verification::None`, proposals `withheld`); shipped built-ins are
+//!   `Implementation::Stock` (`Verification::Static`, proposals `granted`,
+//!   matching the product proposal-grant derivation in
 //!   `Maintain::CodegenProduct::Product::Merge::Collect_Proposals`).
 //! - `TypeSignature` and `EffectPolicy` carry the policy fields:
 //!   `decision=Shipped|TestOnly|Blocked(<dependency>)|Proprietary|PinnedMarketplace`,
@@ -216,7 +217,7 @@ fn Built_In_Row(
 
 	Out.Implementation = Implementation_Of(Withheld);
 
-	Out.Verification = State::Verification::Enum::Static;
+	Out.Verification = Verification_Of(Withheld);
 
 	Out.Weight = 1;
 
@@ -258,6 +259,16 @@ fn Implementation_Of(Withheld:bool) -> State::Implementation::Enum {
 		true => State::Implementation::Enum::Disabled,
 
 		false => State::Implementation::Enum::Stock,
+	}
+}
+
+/// Verification level of one shipping state: withheld rows are explicit owned
+/// disable decisions and stay unverified; shipped rows carry static proof.
+fn Verification_Of(Withheld:bool) -> State::Verification::Enum {
+	match Withheld {
+		true => State::Verification::Enum::None,
+
+		false => State::Verification::Enum::Static,
 	}
 }
 
@@ -315,7 +326,7 @@ fn Read_Product(Text:&str) -> (Vec<(String, String)>, Vec<String>) {
 
 #[cfg(test)]
 mod Test {
-	use super::{Decision_Key, Implementation_Of, Proposal_Grant, Read_Product};
+	use super::{Decision_Key, Implementation_Of, Proposal_Grant, Read_Product, Verification_Of};
 	use Common::Surface::State;
 	use Rest::Exclude::BuiltIn::Decision;
 
@@ -344,8 +355,9 @@ mod Test {
 		assert_eq!(Read_Product("{}"), (Vec::new(), Vec::new()));
 	}
 
-	/// Withheld built-ins are Disabled with withheld proposals; shipped ones
-	/// are Stock with granted proposals; decisions keep their typed key.
+	/// Withheld built-ins are Disabled (Verification::None) with withheld
+	/// proposals; shipped ones are Stock (Verification::Static) with granted
+	/// proposals; decisions keep their typed key.
 	#[test]
 	fn policy_fields_reflect_the_typed_decision() {
 		assert_eq!(Decision_Key(&Decision::Proprietary), "Proprietary");
@@ -367,6 +379,10 @@ mod Test {
 		);
 
 		assert_eq!(Implementation_Of(false), State::Implementation::Enum::Stock);
+
+		assert_eq!(Verification_Of(true), State::Verification::Enum::None);
+
+		assert_eq!(Verification_Of(false), State::Verification::Enum::Static);
 	}
 }
 

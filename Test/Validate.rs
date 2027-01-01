@@ -6326,7 +6326,7 @@ fn inventory_drift_flags_swallow_policy_and_directory_fence_drift() {
 	Write_Fixture(
 		&Fixture,
 		Graph,
-		"export const SurfaceDescriptorRows: readonly SurfaceDescriptorRow[] = [\n\t{\n\t\tFamily: \"SwallowPolicy\",\n\t\tGuard: \"SWALLOW:Wind\",\n\t\tMember: \"statusbar:set\",\n\t},\n\t{\n\t\tFamily: \"SwallowPolicy\",\n\t\tGuard: \"DISCARD:Wind\",\n\t\tMember: \"telemetry:*\",\n\t},\n];\n\nexport const SurfaceDescriptorCount = 2;\n",
+		"export const SurfaceDescriptorRows: readonly SurfaceDescriptor[] = [\n\t{\n\t\tFamily: \"SwallowPolicy\",\n\t\tGuard: \"SWALLOW:Wind\",\n\t\tMember: \"statusbar:set\",\n\t},\n\t{\n\t\tFamily: \"SwallowPolicy\",\n\t\tGuard: \"DISCARD:Wind\",\n\t\tMember: \"telemetry:*\",\n\t},\n];\n\nexport const SurfaceDescriptorCount = 2;\n",
 	);
 
 	let Shared = "Element/Maintain/Runtime/Source/Runtime/Walk/Skip";
@@ -6403,7 +6403,7 @@ fn inventory_drift_flags_swallow_policy_and_directory_fence_drift() {
 	Write_Fixture(
 		&Fixture,
 		Graph,
-		"export const SurfaceDescriptorRows: readonly SurfaceDescriptorRow[] = [\n\t{\n\t\tFamily: \"SwallowPolicy\",\n\t\tGuard: \"SWALLOW:Wind\",\n\t\tMember: \"statusbar:set\",\n\t},\n];\n\nexport const SurfaceDescriptorCount = 1;\n",
+		"export const SurfaceDescriptorRows: readonly SurfaceDescriptor[] = [\n\t{\n\t\tFamily: \"SwallowPolicy\",\n\t\tGuard: \"SWALLOW:Wind\",\n\t\tMember: \"statusbar:set\",\n\t},\n];\n\nexport const SurfaceDescriptorCount = 1;\n",
 	);
 
 	Write_Fixture(

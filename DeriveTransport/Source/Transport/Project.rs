@@ -48,12 +48,6 @@ pub mod Name;
 #[path = "Project/Process.rs"]
 pub mod Process;
 
-#[path = "Project/BuiltInPolicy.rs"]
-pub mod BuiltInPolicy;
-
-#[path = "Project/EnvironmentIdentity.rs"]
-pub mod EnvironmentIdentity;
-
 #[path = "Project/SurfaceDescriptor.rs"]
 pub mod SurfaceDescriptor;
 

@@ -61,6 +61,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		},
 	};
 
+	let Bodies:Vec<Common::Surface::Descriptor::Struct> =
+		Rows.iter().map(|Row| Row.Body.clone()).collect();
+
 	match Common::Surface::Validate::Rows(&Bodies) {
 		Ok(()) => Out.Pass(
 			"descriptor-rows",
@@ -69,9 +72,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		Err(Why) => Out.Error("descriptor-rows", &Why),
 	}
-
-	let Bodies:Vec<Common::Surface::Descriptor::Struct> =
-		Rows.iter().map(|Row| Row.Body.clone()).collect();
 
 	let Measured = Common::Surface::Measurement::Struct::Count(&Bodies);
 

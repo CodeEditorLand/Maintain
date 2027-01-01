@@ -37,6 +37,10 @@
 //!     the typed `Rest::Exclude::BuiltIn` shipping decision and upstream
 //!     `product.json` (`proposals` grant policy,
 //!     `builtInExtensionsEnabledWithAutoUpdates`, package-closure fields).
+//! - `ProductIdentity` and `EnvironmentInput` rows (`EnvironmentIdentity::Rows`)
+//!   project one row per `Common::Generated::ProductIdentity::Identity_Fields`
+//!   field from the product identity projection and one row per
+//!   `Hosted::Environment::Registry` `Scope::Baked` build-only input.
 //! - `Derived::Rows` maps the same rows to `Store::Derived::Kind::SurfaceDescriptor`
 //!   rows plus one `Summary` measurement row, one `RowKind = Edge` row per
 //!   universal Graph edge and one `GraphSummary` row; `RenderRust` and `RenderTs`
@@ -2345,9 +2349,15 @@ pub fn Fn(
 
 		Rows.push(Out);
 	}
-	// TODO: Implement EnvironmentIdentity and BuiltInPolicy projections
-	// Rows.extend(EnvironmentIdentity::Rows(&Provenance));
-	// Rows.extend(BuiltInPolicy::Rows(&Store_Path, LandRoot, &Provenance)?);
+
+	// --- Product identity and build-only environment input rows: derived from
+	// the single ProductIdentity and Hosted::Environment::Registry owners ---
+	Rows.extend(EnvironmentIdentity::Rows(&Provenance));
+
+	// --- Built-in extension shipping/proposal/package-closure policy rows:
+	// derived from Store::Upstream::ContributionExtension, Rest::Exclude::BuiltIn
+	// and upstream product.json ---
+	Rows.extend(BuiltInPolicy::Rows(&Store_Path, LandRoot, &Provenance)?);
 
 	Rows.sort_by(|Left, Right| Left.ID.cmp(&Right.ID));
 
@@ -3514,11 +3524,10 @@ pub fn RenderTs(Rows:&[Common::Notice::SurfaceDescriptor]) -> Result<String, Str
 		Out.push_str(&format!("\treadonly {Name}: string;\n"));
 	}
 	Out.push_str("\treadonly Weight: number;\n}\n\n");
-	Out.push_str("export interface SurfaceDescriptorKind extends Kind {\n\treadonly Body: SurfaceDescriptorBody;\n\treadonly Name: 'SurfaceDescriptor';\n\treadonly Facets: NoFacets;\n}\n\n");
-	Out.push_str("export type SurfaceDescriptor = Container<SurfaceDescriptorKind>;\n");
-	Out.push_str("export type SurfaceDescriptorRow = SurfaceDescriptor;\n\n");
-	Out.push_str("export const CreateSurfaceDescriptor = (NoticeID: NoticeID, Body: SurfaceDescriptorBody, Slots: ContainerSlots<SurfaceDescriptorKind> = {}): SurfaceDescriptor => CreateContainer<SurfaceDescriptorKind>(NoticeID, Body, Slots);\n\n");
-	Out.push_str("export const SurfaceDescriptorRows: readonly SurfaceDescriptorRow[] = [\n");
+	Out.push_str("export interface SurfaceKind extends Kind {\n\treadonly Body: SurfaceDescriptorBody;\n\treadonly Name: 'SurfaceDescriptor';\n\treadonly Facets: NoFacets;\n}\n\n");
+	Out.push_str("export type SurfaceDescriptor = Container<SurfaceKind>;\n\n");
+	Out.push_str("export const CreateSurfaceDescriptor = (NoticeID: NoticeID, Body: SurfaceDescriptorBody, Slots: ContainerSlots<SurfaceKind> = {}): SurfaceDescriptor => CreateContainer<SurfaceKind>(NoticeID, Body, Slots);\n\n");
+	Out.push_str("export const SurfaceDescriptorRows: readonly SurfaceDescriptor[] = [\n");
 	for Row in Rows {
 		Out.push_str("\tCreateSurfaceDescriptor(\n\t\t");
 		Out.push_str(&TS_String(&Row.NoticeID));
@@ -3530,11 +3539,9 @@ pub fn RenderTs(Rows:&[Common::Notice::SurfaceDescriptor]) -> Result<String, Str
 	}
 	Out.push_str("];\n\n");
 	Out.push_str(&format!("export const SurfaceDescriptorCount = {};\n", Rows.len()));
-	Out.push_str("export type SurfaceDescriptorNotice = SurfaceDescriptorRow;\nexport type SurfaceDescriptorContainer = SurfaceDescriptorRow;\n\n");
 	let Edges = super::SurfaceGraph::Edges(Rows)?;
 
 	Out.push_str(&super::SurfaceGraph::RenderTs(&Edges));
-	Out.push_str("// Notice aliases: generated rows/edges are Notice/Channel aliases (task-196).\nexport type NoticeSurfaceDescriptor = SurfaceDescriptorRow;\nexport type NoticeSurfaceRow = SurfaceDescriptorRow;\nexport type NoticeSurfaceContainer = SurfaceDescriptorRow;\nexport type NoticeGraphEdge = SurfaceGraphEdgeRow;\nexport type ChannelKind = string;\nexport type ChannelID = string;\nexport type ChannelKey = string;\nexport type Route = string;\nexport type Table = string;\nexport type Dispatch = string;\nexport type Policy = string;\nexport type Filter = string;\nexport type Subscriber = string;\nexport type Direction = string;\nexport type Scope = string;\nexport type Correlation = string;\nexport type Sequence = number;\nexport type Retention = string;\nexport type Backpressure = string;\nexport type Ack = string;\nexport type Reply = string;\nexport type Wire = string;\nexport type Codec = string;\nexport type Event = string;\nexport type Message = string;\nexport interface NoticeChannel { readonly ChannelKind: ChannelKind; readonly ChannelID: ChannelID; readonly Route: Route; readonly Table: Table; readonly Dispatch: Dispatch; readonly Policy: Policy; readonly Filter: Filter; readonly Subscriber: Subscriber; readonly Direction: Direction; readonly Scope: Scope; readonly Correlation: Correlation; readonly Sequence: Sequence; readonly Retention: Retention; readonly Backpressure: Backpressure; readonly Ack: Ack; readonly Reply: Reply; readonly Wire: Wire; readonly Codec: Codec; readonly Event: Event; readonly Message: Message; }\n");
 	Ok(Out)
 }
 

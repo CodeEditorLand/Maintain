@@ -426,7 +426,7 @@ fn Read_Surface_Descriptor_Swallow_Rows(Text:&str) -> Vec<(String, String, Strin
 
 	let Some(Block) = Read_Between(
 		Text,
-		"export const SurfaceDescriptorRows: readonly SurfaceDescriptorRow[] = [",
+		"export const SurfaceDescriptorRows: readonly SurfaceDescriptor[] = [",
 		"];",
 	) else {
 		return Rows;
@@ -1086,7 +1086,7 @@ mod Test {
 
 	#[test]
 	fn Reads_Surface_Descriptor_Swallow_Rows() {
-		let Descriptor = "export const SurfaceDescriptorRows: readonly SurfaceDescriptorRow[] = [\n\t{\n\t\tFamily: \"SwallowPolicy\",\n\t\tGuard: \"SWALLOW:Wind\",\n\t\tMember: \"statusbar:set\",\n\t},\n\t{\n\t\tFamily: \"SwallowPolicy\",\n\t\tGuard: \"DISCARD:Wind\",\n\t\tMember: \"telemetry:*\",\n\t},\n\t{\n\t\tFamily: \"SkyEvent\",\n\t\tGuard: \"OwnerGate\",\n\t\tMember: \"sky://ignored\",\n\t},\n];\n";
+		let Descriptor = "export const SurfaceDescriptorRows: readonly SurfaceDescriptor[] = [\n\t{\n\t\tFamily: \"SwallowPolicy\",\n\t\tGuard: \"SWALLOW:Wind\",\n\t\tMember: \"statusbar:set\",\n\t},\n\t{\n\t\tFamily: \"SwallowPolicy\",\n\t\tGuard: \"DISCARD:Wind\",\n\t\tMember: \"telemetry:*\",\n\t},\n\t{\n\t\tFamily: \"SkyEvent\",\n\t\tGuard: \"OwnerGate\",\n\t\tMember: \"sky://ignored\",\n\t},\n];\n";
 
 		assert_eq!(
 			Read_Surface_Descriptor_Swallow_Rows(Descriptor),
