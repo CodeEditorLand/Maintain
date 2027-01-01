@@ -37,6 +37,23 @@ pub fn TS_String(Text:&str) -> String {
 /// projections (existing path alias; owner: `Common::Generated::TS_Container_Import`).
 pub use Common::Generated::TS_Container_Import;
 
+
 /// One const string pool and packed u16 index columns for Container-row
 /// projections; canonical owner: `Hosted::Code::Pool::Pool`.
 pub type Pool = Hosted::Code::Pool::Pool;
+
+#[cfg(test)]
+mod Tests {
+	use super::*;
+
+	#[test]
+	fn Delegates_To_Canonical_Escapers_And_Pool_Owner() {
+		assert_eq!(Rust_String("a\"b"), "\"a\\\"b\"");
+		assert_eq!(TS_String("a\"b"), "\"a\\\"b\"");
+		let mut Pool = Pool::New();
+		assert_eq!(Pool.Intern(""), 0);
+		assert_eq!(Pool.Intern("Value"), 1);
+		assert!(Pool.Render_Const_Pool().contains("const STRINGS"));
+		assert!(Pool::Render_Const_Column("value", &[1]).contains("const VALUE"));
+	}
+}

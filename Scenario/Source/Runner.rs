@@ -2476,7 +2476,7 @@ fn Execute(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
 				let Completed = match Adapter::Process::Run(
 					Path::new(&Executable_Text),
 					&Arguments,
-					Some(&Package_Directory),
+					Some(Package_Directory.as_path()),
 					&[],
 					Timeout,
 				) {
