@@ -316,8 +316,8 @@ pub(super) fn Document(
 	let Effect_Claims = Store::Upstream::EffectClaim::Read(&Store_Path)
 		.map_err(|Why| format!("upstream EffectClaim rows: {Why}"))?;
 
-	let Core = Core.ok_or_else(|| String::from("FeatureCore Core not provided; call from Maintain with Evaluate_With_Core"))?;
-	let Service_Plan = Service_Plan.ok_or_else(|| String::from("FeatureCore ServicePlan not provided; call from Maintain with Evaluate_With_Core"))?;
+	let Core = Core;
+	let Service_Plan = Service_Plan;
 
 	let Gap_Rows = super::GapRegister::Derive(Root)
 		.map_err(|Why| format!("gap register: {Why}"))?
