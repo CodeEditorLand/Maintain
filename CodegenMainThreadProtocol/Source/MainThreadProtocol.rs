@@ -769,44 +769,6 @@ struct Derived {
 	Store_Rows: Vec<Store::Derived::Row::DerivedRowType>,
 }
 
-/// Ordered heritage closure of one shape: each extended interface followed by
-/// its own heritage depth-first, guarded against cycles.
-fn Heritage_Chain(
-	Facts: &Store::Upstream::VSCodeProtocol::Fact,
-	Shape: &str,
-) -> Vec<String> {
-	let mut Chain = Vec::new();
-
-	let mut Visited: BBTreeSet<String> = BBTreeSet::new();
-
-	Visited.insert(Shape.to_string());
-
-	Push_Heritage(Facts, Shape, &mut Visited, &mut Chain);
-
-	Chain
-}
-
-fn Push_Heritage(
-	Facts: &Store::Upstream::VSCodeProtocol::Fact,
-	Shape: &str,
-	Visited: &mut BBTreeSet<String>,
-	Chain: &mut Vec<String>,
-) {
-	let Some(Row) = Facts.Shapes.iter().find(|Each| Each.Name == Shape) else {
-		return;
-	};
-
-	for Base in Row.Extends.iter() {
-		if !Visited.insert(Base.clone()) {
-			continue;
-		}
-
-		Chain.push(Base.clone());
-
-		Push_Heritage(Facts, Base, Visited, Chain);
-	}
-}
-
 /// Collect every effective upstream MainThread method (declared or inherited)
 /// and the interface declaring each method key.
 pub fn Collect_Upstream_Methods(
@@ -834,36 +796,25 @@ pub fn Collect_Upstream_Methods(
 			.map(|Each| Each.Name.clone())
 			.unwrap_or_else(|| Shape.Name.clone());
 
-		for Method in Facts.Shape_Methods(&Shape.Name) {
+		for Method in Facts.Effective_Shape_Methods(&Shape.Name) {
 			let Key = format!("{}/{}", Shape.Name, Method.Method);
 
-			Declaring.insert(Key.clone(), Shape.Name.clone());
+			let Declaring_Interface = Facts
+				.Declaring_Shape(&Shape.Name, &Method.Method)
+				.unwrap_or_else(|| Shape.Name.clone());
+
+			let mut Fact = Method.clone();
+
+			if Declaring_Interface != Shape.Name {
+				Fact.Channel = Channel.clone();
+			}
+
+			Declaring.insert(Key.clone(), Declaring_Interface);
 
 			Upstream.insert(
 				Key,
-				(Shape.Name.clone(), Method.Method.clone(), Method.clone()),
+				(Shape.Name.clone(), Method.Method.clone(), Fact),
 			);
-		}
-
-		for Base in Heritage_Chain(Facts, &Shape.Name) {
-			for Method in Facts.Shape_Methods(&Base) {
-				let Key = format!("{}/{}", Shape.Name, Method.Method);
-
-				if Upstream.contains_key(Key.as_str()) {
-					continue;
-				}
-
-				let mut Inherited = Method.clone();
-
-				Inherited.Channel = Channel.clone();
-
-				Declaring.insert(Key.clone(), Base.clone());
-
-				Upstream.insert(
-					Key,
-					(Shape.Name.clone(), Method.Method.clone(), Inherited),
-				);
-			}
 		}
 	}
 
@@ -3089,7 +3040,7 @@ fn InferStockCustomers(
 
 						Registered.insert(Shape.clone());
 
-						for Base in Heritage_Chain(Facts, &Shape) {
+						for Base in Facts.Shape_Heritage_Chain(&Shape) {
 							Registered.insert(Base);
 						}
 
@@ -3121,7 +3072,7 @@ fn InferStockCustomers(
 
 	for (Shape, Methods) in ShapeMethods {
 		if let Some(Customers) = ByShape.get(&Shape) {
-			let Heritage = Heritage_Chain(Facts, &Shape);
+			let Heritage = Facts.Shape_Heritage_Chain(&Shape);
 
 			for Method in Methods {
 				let Direct = Customers
