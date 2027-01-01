@@ -30,7 +30,7 @@
 
 /// One derived parity gap row body (the Container body of `ParityGapKind`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub(super) struct GapRow {
+pub struct GapRow {
 	pub Kind:String,
 
 	pub ID:String,
