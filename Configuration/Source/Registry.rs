@@ -98,7 +98,7 @@ pub struct Gate {
 	pub Description:&'static str,
 
 	/// Typed invariant kind of the generated VerificationMatrix coverage row.
-	pub Kind:::VerificationMatrix::Model::Invariant_Kind,
+	pub Kind: ::VerificationMatrix::Model::Invariant_Kind,
 
 	/// Owning source file for the generated VerificationMatrix coverage row.
 	pub Source:&'static str,
@@ -129,7 +129,7 @@ pub struct Validator {
 	pub Description:&'static str,
 
 	/// Typed invariant kind of the generated VerificationMatrix coverage row.
-	pub Kind:::VerificationMatrix::Model::Invariant_Kind,
+	pub Kind: ::VerificationMatrix::Model::Invariant_Kind,
 
 	/// Owning source file for the generated VerificationMatrix coverage row.
 	pub Source:&'static str,
@@ -165,7 +165,7 @@ const fn Declare_Unit_Control(
 	Reference:&'static str,
 ) -> ::VerificationMatrix::Model::Negative_Control {
 	::VerificationMatrix::Model::Negative_Control {
-		Kind:::VerificationMatrix::Model::Control_Kind::Unit_Test,
+		Kind: ::VerificationMatrix::Model::Control_Kind::Unit_Test,
 		Reference,
 	}
 }
@@ -175,7 +175,7 @@ const fn Declare_Vitest_Control(
 	Reference:&'static str,
 ) -> ::VerificationMatrix::Model::Negative_Control {
 	::VerificationMatrix::Model::Negative_Control {
-		Kind:::VerificationMatrix::Model::Control_Kind::Vitest_Test,
+		Kind: ::VerificationMatrix::Model::Control_Kind::Vitest_Test,
 		Reference,
 	}
 }
@@ -308,7 +308,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"FeatureMatrix::Derive::Fn succeeds and every structural invariant holds",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
@@ -353,7 +353,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"FeatureCore::Validate::Check reports no non-Ok invariant",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
@@ -393,7 +393,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"FeatureCoverage::Validate::Check reports no non-Ok exhaustiveness invariant",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
@@ -432,7 +432,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Reactor conformance rows consistency and fresh canonical certificate",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
@@ -470,7 +470,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Feature x strategy x flavor conformance matrix invariants and freshness",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
@@ -505,7 +505,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"ReactorCommands/ReactorDomainCommands descriptor metadata and ReactorSchema canonical projection derivation report no Problems",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
@@ -536,7 +536,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Static upstream test-build contract derivation reports no Problems",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
@@ -564,7 +564,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Language-association tables and canonical certificate are fresh and valid",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
@@ -601,7 +601,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Static asset MIME rows and localized theme tables are fresh and valid",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
@@ -638,7 +638,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Typed command-wire module and certificate are fresh and valid",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
@@ -669,7 +669,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Decision policy derivation and projections are fresh and valid",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
@@ -704,7 +704,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Single-authority state matrix projection is fresh",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
@@ -736,7 +736,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"The normal build graph reaches every registered producer, domain, gate and validator",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
 
@@ -779,7 +779,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Ownership::Check::Fn: every generated artifact has an owner/producer and declared consumers; no internal JSON remains; generated/bundle/package/database/cache sizes stay within relative ratchets or explicit allowances",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Ownership/Check.rs",
 
@@ -836,7 +836,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Build::Order::Fn: producer/stage dependencies are acyclic and no new unowned generated input remains",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Build/Order.rs",
 
@@ -875,7 +875,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"WorkspaceTopology::Check::Fn: package exports/dependencies, tsconfig paths, source aliases, Cargo members/workspace dependencies and crate edges match the topology projection",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
 
 			Source:"Element/Maintain/WorkspaceTopology/Source/Check.rs",
 
@@ -914,7 +914,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"The whole Validate registry runs through Validate::Run_Gated and reports no Error rows",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
@@ -952,7 +952,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Portable relative performance budgets: catalog invariants hold and recorded traces show no meaningful regression",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Performance/Gate.rs",
 
@@ -987,7 +987,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Functionality::Catalog/Validate/Measure and Claims::Validate_All: no duplicate IDs or claims, required fields and evidence anchors present, closed family/plane/primitive labels, Missing/Stub/FallbackOnly rows as explicit Placeholder Containers, unresolved anchors refused and Container single-unit measurement consistent; persisted FunctionalityRegistry Derived rows (Producer Maintain.Functionality, v2 canonical slots, codec round trip, catalog count, persisted-row equality) validate through Derivation::Functionality::Rows/Publish",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
@@ -1110,7 +1110,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Runtime build-define tables agree with their authored owners",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/FeatureMatrix.rs",
 
@@ -1139,7 +1139,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Tauri configuration invariants",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 
@@ -1169,7 +1169,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"DTO wire-name, alias, optionality and certificate contract checks",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/DTO_Contracts.rs",
 
@@ -1205,7 +1205,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Generated runtime TypeScript parses and matches its owners",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Runtime_Ts.rs",
 
@@ -1240,7 +1240,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Derived fact key tables agree with protocol facts and Route.rs",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",
 
@@ -1274,7 +1274,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Rest fact snapshot exists and is fresh",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",
 
@@ -1313,7 +1313,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Knowledge DCE plan, certificate, state and route dispatch parity",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Knowledge_DCE_Parity.rs",
 
@@ -1347,7 +1347,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Shared-framework hard rules and ratchet baselines",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs",
 
@@ -1378,7 +1378,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Bundle DCE decisions agree with their owners",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/FeatureMatrix.rs",
 
@@ -1403,7 +1403,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Derivation catalog metadata, certificates and profile/feature matrix",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Derivations.rs",
 
@@ -1422,7 +1422,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Generated-artifact provenance manifest digests are fresh and declared generated outputs (including directories, JSON certificates, TOML metadata, protocol and npm configuration outputs) carry no stale source/module paths, retired crate/module markers or template markers",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Ownership/Render.rs",
 
@@ -1458,7 +1458,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Tauri command/ACL/CSP/MIME surface and per-profile capabilities",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 
@@ -1498,7 +1498,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Embedded Tauri runtime scripts parse and carry no unresolved placeholders",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 
@@ -1522,7 +1522,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Tauri global API stays lazy",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 
@@ -1563,7 +1563,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Vendored Tauri/Tao/Wry patch registry and helper wiring",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 
@@ -1592,7 +1592,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Cargo/Tauri build configuration invariants",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/ToolsCore/Source/BuildConfig.rs",
 
@@ -1625,7 +1625,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"NLS localization artifacts and typed projections are current",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/ToolsCore/Source/NLS.rs",
 
@@ -1663,7 +1663,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Derived coverage summary tables and the derived section 6 gap register",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/ToolsCore/Source/CoverageMatrix.rs",
 
@@ -1698,7 +1698,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Static workbench DI, service bag and Tauri state graph",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
 
 			Source:"Element/Maintain/ServiceGraph/Source/Check.rs",
 
@@ -1732,7 +1732,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"OXC parser facade boundaries",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Oxc_Facade.rs",
 
@@ -1760,7 +1760,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Canonical acronym casing, full words and present-tense action names in first-party source and generator output",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Acronym_Naming.rs",
 
@@ -1792,7 +1792,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Dependency graph policy and layering",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Dependency_Graph.rs",
 
@@ -1821,7 +1821,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Typed upstream/dependency pin manifest agrees with Cargo, package, pnpm, product and gitlink pins",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Dependency_Pins.rs",
 
@@ -1861,7 +1861,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Upstream test applicability overlay and owners",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Test_Applicability.rs",
 
@@ -1887,7 +1887,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Authored inventory drift",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Inventory_Drift.rs",
 
@@ -1942,7 +1942,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"No maintained generator or wrapper scripts under Element",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Generator_Scripts.rs",
 
@@ -1971,7 +1971,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"No local test guard or fixture-helper redefinitions where shared TestSupport owners fit",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Guard.rs",
 
@@ -1996,7 +1996,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"JSON is only used at wire, fixture or report boundaries",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Ownership/Contract.rs#Finding_Internal_JSON",
 
@@ -2024,7 +2024,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Protocol handlers decode JSON through the shared boundary runtime, not raw JSON.parse/serde_json",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Boundary_Tokens.rs",
 
@@ -2081,7 +2081,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Certificates are built and rendered through Hosted::Provenance::Emit, not literal builders",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Certificate_Literals.rs",
 
@@ -2127,7 +2127,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"No swallowed failures in first-party source",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
 
@@ -2161,7 +2161,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"MainThread protocol policy invariants",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/MainThreadPolicy.rs",
 
@@ -2185,7 +2185,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Generated artifact ownership map, declared consumers, internal-JSON drift and relative size budgets/ratchets",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Ownership/Contract.rs#Finding_Artifact_Without_Producer",
 
@@ -2222,7 +2222,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Producer and stage build-order graph is acyclic and declares every generated input",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Build/Order.rs",
 
@@ -2248,7 +2248,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Workspace topology: package exports/dependencies, tsconfig paths, source aliases, Cargo members/workspace dependencies and crate edges match the derived topology",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
 
 			Source:"Element/Maintain/WorkspaceTopology/Source/Library.rs",
 
@@ -2280,7 +2280,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Environment registry rows are unique and raw std::env::var/process.env reads stay ratcheted outside Hosted::Environment::Read and the generated EnvironmentRegistry/Reader.ts read/write helpers (the raw-read scan/baselines are owned by Build_Environment_Read_Check)",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs",
 
@@ -2305,7 +2305,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Typed verification matrix: every invariant has a check, every probe has a negative control, and every registered validator and packaged conformance scenario is mapped",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/VerificationMatrix.rs",
 
@@ -2336,7 +2336,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Per-object ownership family contract, runtime registries, generated projections and command-id uniqueness",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Object_Ownership.rs",
 
@@ -2363,7 +2363,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Readiness timeout/retry values come from the authored policy and raw polling timers are ratcheted",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Readiness_Literals.rs",
 
@@ -2399,7 +2399,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Fixed endpoint ports and canonical channel wires come from generated owners, not raw literals",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Port_Channel_Literals.rs",
 
@@ -2437,7 +2437,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Provider-registration, ownership, channel and static DOM identity tables carry one row per key",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
 
 			Source:"Element/Maintain/Scenario/Source/Conformance.rs",
 
@@ -2487,7 +2487,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Authored Markdown generated-path references resolve to existing or declared artifacts",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs",
 
@@ -2524,7 +2524,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Module-level mutable maps in bridge/relay paths are registered session state or ratcheted legacy rows",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
 
 			Source:"Element/Common/tests/SessionScope.test.ts",
 
@@ -2570,7 +2570,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Raw spawn, runtime, pool and process construction live in Hosted::Execution, not per-Element sites",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Execution_Spawn.rs",
 
@@ -2595,7 +2595,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Reload and restart flows use the ordered lifecycle owner phases",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Reload_Lifecycle.rs",
 
@@ -2633,7 +2633,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"First-party stateful and derived collections use bbtree BBTreeMap/BBTreeSet instead of std BTreeMap/BTreeSet/HashMap/HashSet (documented exceptions only), and generated templates and generated Rust outputs emit bbtree maps",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/BBTree_Adoption.rs",
 
@@ -2659,7 +2659,7 @@ pub fn Validators() -> &'static [Validator] {
 	
 			Description:"Whole-file reads in Element and Substrate Source do not feed pure hash, compare or copy paths (streaming owners only; contract-required APIs allowlisted with reasons)",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Whole_File_Read.rs",
 
@@ -2684,7 +2684,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Canonical SurfaceDescriptor rows: every typed VS Code surface member has one row with owner, codec, policy, provenance, state and verification; generated projections are fresh; no hand-written Rust bridge struct exists outside Common::Surface::Runtime",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Surface_Descriptor.rs",
 
@@ -2721,7 +2721,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Routed capability attribution over SurfaceDescriptor rows: every Common::IPC::Channel::Route::Tier routed IPC/handler/surface member carries the derived capability, tier default, OwnerGate/Tier guard, Rust host owner/implementation/state and concrete tests/derived source anchors, with one Service row per routed capability",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs",
 
@@ -2752,7 +2752,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"No new hand-defined fact tables in VS Code fact domains: existing authored or pending-migration tables are owned baseline exceptions with a derived-source replacement; stale exceptions warn",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Hand_Defined.rs",
 
@@ -2786,7 +2786,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Every canonical VS Code shape family (TS declarations, MainThread shapes, transport entries/channels, EffectClaims, providers, objects, context keys, FeatureGraph build/profile rows, Surface rows, Swallow policy, contributions, upstream version) maps to a SurfaceDescriptor row; missing/extra/unrepresented shapes and Missing/Stub implementations fail closed",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Shape_Exhaustiveness.rs",
 
@@ -2823,7 +2823,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Container single-unit measurement, closed dimensions, coverage, fulfillment, impact, capacity and budget gates over the canonical Carrier/Container measurement owner",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Container_Measurement.rs",
 
@@ -2847,7 +2847,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Placeholder typed-hole states, Required/Expected, Resolution/Fallback and unresolved Missing/Stub allowance gates over the canonical Carrier/Container Placeholder owner",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Container_Placeholder.rs",
 
@@ -2871,7 +2871,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"One owner per Carrier/Container concept, Common::Notice re-export, and no parallel roots or legacy shims (SurfaceTaxonomy, Surface::Graph/Schema/Closure, NoticeCompat/NoticeEdge/NoticeNode/NoticeGap, FacetDescriptor, TypedGraph/TypedNode/TypedEdge)",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs",
 
@@ -2895,7 +2895,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Canonical Carrier/Container/Placeholder/measurement/Ontology catalog inventory, one owner per symbol and closed-enum ALL/As_Str/From_Str coverage, fulfillment, impact, capacity and budget gates",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Container_Catalog.rs",
 
@@ -2920,7 +2920,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Canonical Type Ontology owner, closed MetaType/TypeFamily/TypeCategory/TypeRole/Capability/TypeRelation labels, Link<R>-based relations, typed migration manifest and no stringly properties or inheritance tree",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Ontology_Classification.rs",
 
@@ -2947,7 +2947,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Self-solution register laws, digest-keyed fixed point S = Realize(SystemDescriptor(S)), VS Code Rust/Node parity obligations, realization conformance checks, coverage/fulfillment and explicit residual gap Placeholders over the canonical Carrier/Ontology/SelfSolution owner",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs",
 
@@ -2976,7 +2976,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Persisted Container/Carrier knowledge families (Container, ContainerChannel, ContainerRoute, ContainerDelivery, ContainerFacet, ContainerPlaceholder, ContainerMeasurement) satisfy row validation, facet/measurement subject resolution, channel identity/resolution and placeholder laws via Store::Knowledge::Carrier::Audit",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Carrier_Knowledge.rs",
 
@@ -3000,7 +3000,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Rest CLI typed verb/Compile-flag registry projection consumed by prepublishOnly.sh generation and Maintain Rest call sites; refuses raw Rest verb strings, raw or unregistered Compile flags and prepublish script drift",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Rest_CLI_Registry.rs",
 
@@ -3032,7 +3032,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Functionality::Catalog/Validate/Measure and Claims::Validate_All: duplicate IDs/claims, empty owner/source/name/capability, invalid family/plane/primitive labels, Missing/Stub/FallbackOnly rows without explicit Placeholder Containers, missing evidence anchors and unresolved generator/derivation anchors fail closed; Container single-unit measurement (Count/Weight/Coverage/Fulfillment/Support_Score/Disabled) uses ContainerCount/ContainerRatio/ContainerScore; procedural Carrier::ContractModel coverage (closed families from Define_Closed_Module metadata, FunctionalityRegistry→TypeRegistry descriptor projection, absence/measurement/projection/coverage laws) is emitted and required complete; persisted FunctionalityRegistry Derived rows (Producer Maintain.Functionality, v2 canonical slots, codec round trip, catalog count, persisted-row equality) validate through Derivation::Functionality::Rows/Publish",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Functionality_Registry.rs",
 
@@ -3081,7 +3081,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Canonical framework register laws: unique framework names (one owner per framework), closed status, canonical owner/consumer references, resolved relation targets, required-concept coverage and a fresh rendered Documentation/GitHub/FrameworkRegister.md",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs",
 
@@ -3105,7 +3105,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Alembic Register laws A1-A8, benchmark validation/alignment, disjoint-set ratio additivity, measure/benchmark/report equality, single-owner scan (no parallel alembic seed table or TypeScript mirror row) and fresh Documentation/GitHub/AlembicRegister.md + Element/Common/TypeScript/Interface/Alembic.ts + Function/Alembic.ts renders from the Carrier Alembic rows",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Alembic_Register.rs",
 
@@ -3132,7 +3132,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Manifest-driven rename propagation/drift/uniqueness gate: consumes Migration::Rename Propagation_Map/Verify_Propagation/Upstream_Pins/Is_Pinned/Build_Rename_Batch/Generate_Rename_Certificate/Rename_Coverage, checks renamed-flag and Pin_Upstream exemption parity, Migrated path drift, module-scoped inner-name uniqueness and certificate verification",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs",
 
@@ -3156,7 +3156,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Generator schema canonical-name validation (CodegenContract Definition.rs emits canonical Land names; Pin_Upstream exemption via Migration::Rename::Is_Pinned/Upstream_Pins) and generated projection freshness (CrossLanguage.rs + CrossLanguage/*.ts fresh renders; uri.d.ts/SourceControlManagement.d.ts no unexempted legacy names); negative controls for legacy names, pin exemptions and stale renders",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Generated_Projection_Freshness.rs",
 
@@ -3184,7 +3184,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Build::Pipeline semantic stage descriptors: one row per Stage in declaration order, unique non-empty ID/Label/Owner/commands/selectors, declared acyclic dependencies and valid Container<BuildStageKind> projections",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Stage_Descriptors.rs",
 
@@ -3206,7 +3206,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Workspace-wide match-arm derivation ratchet: no hand-written match arm literal duplicates a Lookup!/Trigger!/Routes!/Keyed! Rows table literal across Substrate/Element; parser-backed token scan reports file, arm line, literal and row line",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Connective_Match_Arms.rs",
 
@@ -3230,7 +3230,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Factory Definition.rs shape declaration parity with the compiled shared lexicon: authored L! shape names compile through Factory::Global::Compile::Source and equal the compiled Factory::Global::Compile table, with no missing, extra, duplicate or empty declaration",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Factory_Shape_Definition.rs",
 
@@ -3254,7 +3254,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Store source domain-name ratchet: no createDecorator/registerChannel identifier or string literal in Substrate/Store/Source; comments and doc attributes are ignored by the parser-backed token scan",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Store_Domain_Names.rs",
 
@@ -3277,7 +3277,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Store seal/scratch architecture ratchets: no hand-rolled seal-check token sequences in Substrate/Store/Source outside the canonical owners and typed audit exceptions; no std::env::temp_dir in Substrate/Store/Test outside Support",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Store_Seal_Scratch.rs",
 
@@ -3301,7 +3301,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Store terminal defaults live source-line resolution and exit-shape verification: typed Terminal::Defaults rows have unique non-empty ids and path:line triggers that resolve to non-blank exit-shaped source lines through Every_Exit_Is_Modelled::Is_Exit_Shaped (HardKillCocoon boundary row exempt)",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Store_Terminal_Defaults.rs",
 
@@ -3327,7 +3327,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Tabular template lexeme gate: Substrate/Tabular/Source/Template.rs declares exactly one local L! block named S with no crate-specific atoms or shapes, compiled through Factory::Local::Compile",
 
-			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Tabular_Template_Lexeme.rs",
 
