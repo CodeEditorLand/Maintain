@@ -480,9 +480,9 @@ pub fn Feature_Cell(
 				Owner,
 
 				format!(
-					"strategy={}; availability={:?}",
+					"strategy={}; availability={}",
 					Row.Strategy.Key(),
-					Snapshot.Availability
+					Snapshot.Availability.Key()
 				),
 			));
 		}
@@ -663,7 +663,7 @@ pub fn Cells(Profiles:&[FeatureSnapshot]) -> Result<Cells, String> {
 
 				Strategy:Row.Strategy.Key(),
 
-				Availability:format!("{:?}", Snapshot.Availability),
+				Availability:Snapshot.Availability.Key().to_string(),
 
 				Class,
 
