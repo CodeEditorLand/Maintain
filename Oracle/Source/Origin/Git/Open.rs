@@ -58,7 +58,7 @@ impl OriginGit {
 		drop(Commit);
 
 		Ok(Self {
-			Repository,
+			Repository:Arc::new(Repository),
 
 			Revision:Revision.to_ascii_lowercase(),
 
@@ -68,5 +68,7 @@ impl OriginGit {
 }
 
 use std::path::Path;
+
+use std::sync::Arc;
 
 use super::OriginGit;

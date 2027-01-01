@@ -1,22 +1,27 @@
-//! # Gate::Generation::Discover::Generation_Discover: Discover every generator the tree declares:
+//! # Gate::Generation::Discover::Generation_Discover: Discover every generator, derivation artifact and build script the tree declares:
 //!
 //! ## Contract
 //!
-//! - `Fn`: Discover every generator the tree declares:
+//! - `Fn`: Discover every emitter the tree declares:
+//!   `Codegen::Engine::All::Operations::Const` (each resolved to its concrete
+//!   source file under `Codegen/`), the `MountainComposition` pipeline emitters,
+//!   every catalog derivation row (`Section::Generators` rows resolve to their
+//!   `Generator` row; `Section::Artifacts` rows resolve to their declared
+//!   artifact family), every `Other_Artifacts()` family, and every Element
+//!   Cargo build script (`build = "..."` in a workspace member manifest). A
+//!   pipeline emitter is recognized whether it is called directly or wrapped
+//!   inline in a `Timed(..., || ...)` closure; directive-only underscore
+//!   emitters are skipped, and an unmapped or repeated emitter is refused.
+//!   The Exchange catalog and generation summaries are typed in-memory
+//!   projections with no emitted artifact, so they have no generator row to
+//!   discover.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Gate::Generation::Discover`; the parent module owns the
 //!   shared contract.
 
-/// Discover every generator the tree declares:
-/// `Codegen::Engine::All::Operations::Const` (each resolved to its concrete
-/// source file under `Codegen/`) and the `MountainComposition`
-/// pipeline. A pipeline emitter is recognized whether it is called directly or
-/// wrapped inline in a `Timed(..., || ...)` closure; directive-only underscore
-/// emitters are skipped, and an unmapped or repeated emitter is refused. The
-/// Exchange catalog and generation summaries are typed in-memory projections
-/// with no emitted artifact, so they have no generator row to discover.
+/// Discover every emitter the tree declares.
 pub fn Fn(
 	LandRoot:&Path,
 ) -> Result<
@@ -40,6 +45,7 @@ pub fn Fn(
 				ID:format!("Maintain.Codegen.{Name}"),
 				Producer,
 				Source:Codegen_Source(LandRoot, Name)?,
+				Kind:crate::Gate::Generation::Discover::Discover_Generation_Kind::Discover_Generation_Kind::Generator,
 			},
 		);
 	}
@@ -56,6 +62,7 @@ pub fn Fn(
 				Source:String::from(
 					"Element/Maintain/Implementation/Source/Library.rs",
 				),
+				Kind:crate::Gate::Generation::Discover::Discover_Generation_Kind::Discover_Generation_Kind::Generator,
 			},
 		);
 	}
@@ -69,7 +76,7 @@ pub fn Fn(
 		format!("build mountain pipeline {}: {Each}", Pipeline.display())
 	})?;
 
-	let mut Seen_Mountain:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen_Mountain:bbtree::unsync::BBTreeSet<String> = bbtree::unsync::BBTreeSet::new();
 
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
@@ -196,6 +203,161 @@ pub fn Fn(
 				ID:ID.to_string(),
 				Producer:Producer.to_string(),
 				Source:Source.to_string(),
+				Kind:crate::Gate::Generation::Discover::Discover_Generation_Kind::Discover_Generation_Kind::Generator,
+			},
+		);
+	}
+
+	// Catalog derivations and declared artifact families: every derivation row
+	// resolves to either a Generator row or an Artifact family row.
+	for Each in ::GeneratorRegistry::Derivations() {
+		let Ledger = &Each.Ledger;
+
+		if Ledger.ID.is_empty() {
+			return Err(format!(
+				"derivation `{}` has no resolved ledger row",
+				Each.ID
+			));
+		}
+
+		match Each.Section {
+			::GeneratorRegistry::Section::Artifacts => {
+				Out.push(
+					crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered {
+						ID:Ledger.ID.to_string(),
+						Producer:Ledger.Producer.to_string(),
+						Source:Ledger.Source.to_string(),
+						Kind:crate::Gate::Generation::Discover::Discover_Generation_Kind::Discover_Generation_Kind::Artifact,
+					},
+				);
+			},
+
+			::GeneratorRegistry::Section::Generators => {
+				match Out.iter().find(|Found| {
+					Found.ID == Ledger.ID
+						&& Found.Kind == crate::Gate::Generation::Discover::Discover_Generation_Kind::Discover_Generation_Kind::Generator
+				}) {
+					Some(Found) => {
+						if Found.Source != Ledger.Source || Found.Producer != Ledger.Producer {
+							return Err(format!(
+								"derivation `{}` ledger `{}` differs from the discovered generator source or producer",
+								Each.ID,
+								Ledger.ID
+							));
+						}
+					},
+
+					None => {
+						Out.push(
+							crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered {
+								ID:Ledger.ID.to_string(),
+								Producer:Ledger.Producer.to_string(),
+								Source:Ledger.Source.to_string(),
+								Kind:crate::Gate::Generation::Discover::Discover_Generation_Kind::Discover_Generation_Kind::Generator,
+							},
+						);
+					},
+				}
+			},
+		}
+	}
+
+	for Each in ::GeneratorRegistry::Other_Artifacts() {
+		let Ledger = &Each.Ledger;
+
+		Out.push(
+			crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered {
+				ID:Ledger.ID.to_string(),
+				Producer:Ledger.Producer.to_string(),
+				Source:Ledger.Source.to_string(),
+				Kind:crate::Gate::Generation::Discover::Discover_Generation_Kind::Discover_Generation_Kind::Artifact,
+			},
+		);
+	}
+
+	// Element Cargo build scripts are discovered from the workspace member
+	// manifests so every build-time emitter has one declared source.
+	for Each in Build_Scripts(LandRoot)? {
+		Out.push(Each);
+	}
+
+	Ok(Out)
+}
+
+/// Discover every Element workspace member Cargo build script.
+fn Build_Scripts(
+	LandRoot:&Path,
+) -> Result<
+	Vec<crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered>,
+	String,
+> {
+	let Root = LandRoot.join("Cargo.toml");
+
+	let Text = Hosted::Scan::File::Text(&Root).map_err(|Each| {
+		format!("workspace manifest {}: {Each}", Root.display())
+	})?;
+
+	let mut Members:Vec<String> = Vec::new();
+
+	let mut Inside = false;
+
+	for Line in Text.lines() {
+		let Trimmed = Line.trim();
+
+		if !Inside {
+			if Trimmed.starts_with("members = [") { Inside = true; }
+
+			continue;
+		}
+
+		if Trimmed.starts_with(']') { break; }
+
+		let Some(Start) = Trimmed.find('"') else { continue; };
+
+		let Rest = &Trimmed[Start+1..];
+
+		let Some(End) = Rest.find('"') else { continue; };
+
+		let Member = &Rest[..End];
+
+		if Member.starts_with("Element/") { Members.push(Member.to_string()); }
+	}
+
+	let mut Out = Vec::new();
+
+	for Member in Members {
+		let Manifest = LandRoot.join(&Member).join("Cargo.toml");
+
+		let Ok(Manifest_Text) = Hosted::Scan::File::Text(&Manifest) else { continue; };
+
+		let mut Build:Option<String> = None;
+
+		for Line in Manifest_Text.lines() {
+			let Trimmed = Line.trim();
+
+			if let Some(Rest) = Trimmed.strip_prefix("build = \"") {
+				if let Some(End) = Rest.find('"') {
+					Build = Some(Rest[..End].to_string());
+				}
+			}
+		}
+
+		let Some(Build) = Build else { continue; };
+
+		let Source = format!("{Member}/{Build}");
+
+		if !LandRoot.join(&Source).is_file() {
+			return Err(format!(
+				"build script `{Source}` declared by `{Member}/Cargo.toml` does not exist"
+			));
+		}
+
+		Out.push(
+			crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered {
+				ID:format!("BuildScript.{}", Member.replace('/', ".")),
+				Producer:String::from("Build Script"),
+				Source,
+				Kind:crate::Gate::Generation::Discover::Discover_Generation_Kind::Discover_Generation_Kind::Build_Script,
 			},
 		);
 	}
@@ -264,5 +426,3 @@ fn Emitter_Name(Line:&str) -> Option<&str> {
 }
 
 use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;

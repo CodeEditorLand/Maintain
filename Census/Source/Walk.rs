@@ -15,7 +15,7 @@
 //!   comments and strings are counted too.
 
 /// Accumulate the counts for one directory tree into `Out`.
-pub(crate) fn Fn(Directory: &Path, Out: &mut Struct) -> Result<(), String> {
+pub(crate) fn Fn(Directory: &Path, Out: &mut CensusReportRow) -> Result<(), String> {
 	let Entries = fs::read_dir(Directory).map_err(|Why| {
 		format!("cannot read `{}`: {Why}", Directory.display())
 	})?;

@@ -13,3 +13,5 @@ pub(in crate::Gate) mod Generation_Discovered;
 pub(in crate::Gate) mod Generation_Root;
 
 pub(in crate::Gate) mod Generation_Discover;
+
+pub(in crate::Gate) mod Discover_Generation_Kind;

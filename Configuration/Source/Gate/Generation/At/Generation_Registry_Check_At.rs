@@ -128,6 +128,33 @@ pub fn Check(
 			));
 		}
 
+		if Row.Renderers.is_empty() {
+			return Err(format!("generation row `{}` has no Renderers", Row.ID));
+		}
+
+		if ::GeneratorRegistry::Mechanism::From_Label(&Row.Mechanism).is_none() {
+			return Err(format!(
+				"generation row `{}` has unknown Mechanism `{}`",
+				Row.ID, Row.Mechanism
+			));
+		}
+
+		if ::GeneratorRegistry::Language::From_Label(&Row.Language).is_none() {
+			return Err(format!(
+				"generation row `{}` has unknown Language `{}`",
+				Row.ID, Row.Language
+			));
+		}
+
+		for Renderer in &Row.Renderers {
+			if Renderer.is_empty() || !LandRoot.join(Renderer).is_file() {
+				return Err(format!(
+					"generation row `{}` renderer `{Renderer}` is missing",
+					Row.ID
+				));
+			}
+		}
+
 		let Some(Owner) = Owners.get(Row.Owner.as_str()) else {
 			return Err(format!(
 				"generation row `{}` names unknown owner `{}`",
@@ -171,48 +198,102 @@ pub fn Check(
 
 	let mut Discovered_IDs:BBTreeSet<String> = BBTreeSet::new();
 
+	let mut Discovered_Generators:BBTreeSet<String> = BBTreeSet::new();
+
+	let mut Discovered_Artifacts:BBTreeSet<String> = BBTreeSet::new();
+
+	let mut Discovered_Build_Scripts:BBTreeSet<String> = BBTreeSet::new();
+
 	for Each in &Discovered {
 		if !Discovered_IDs.insert(Each.ID.clone()) {
 			return Err(format!("generator `{}` is discovered twice", Each.ID));
 		}
 
-		let Rows:Vec<&crate::Registry::Ledger::Row::LedgerRowRow> =
-			Ledger.Generators.iter().filter(|Row| Row.ID == Each.ID).collect();
+		match Each.Kind {
+			crate::Gate::Generation::Discover::Discover_Generation_Kind::Discover_Generation_Kind::Generator => {
+				let Rows:Vec<&crate::Registry::Ledger::Row::LedgerRowRow> =
+					Ledger.Generators.iter().filter(|Row| Row.ID == Each.ID).collect();
 
-		if Rows.len() != 1 {
-			return Err(format!(
-				"discovered generator `{}` has {} registry rows, expected 1",
-				Each.ID,
-				Rows.len()
-			));
-		}
+				if Rows.len() != 1 {
+					return Err(format!(
+						"discovered generator `{}` has {} registry rows, expected 1",
+						Each.ID,
+						Rows.len()
+					));
+				}
 
-		let Row = Rows[0];
+				let Row = Rows[0];
 
-		if Row.Status == "Retired" {
-			return Err(format!(
-				"discovered generator `{}` is marked Retired",
-				Each.ID
-			));
-		}
+				if Row.Status == "Retired" {
+					return Err(format!(
+						"discovered generator `{}` is marked Retired",
+						Each.ID
+					));
+				}
 
-		if Row.Source != Each.Source {
-			return Err(format!(
-				"generator `{}` source `{}` differs from discovery `{}`",
-				Each.ID, Row.Source, Each.Source
-			));
-		}
+				if Row.Source != Each.Source {
+					return Err(format!(
+						"generator `{}` source `{}` differs from discovery `{}`",
+						Each.ID, Row.Source, Each.Source
+					));
+				}
 
-		if Row.Producer != Each.Producer {
-			return Err(format!(
-				"generator `{}` producer `{}` differs from discovery `{}`",
-				Each.ID, Row.Producer, Each.Producer
-			));
+				if Row.Producer != Each.Producer {
+					return Err(format!(
+						"generator `{}` producer `{}` differs from discovery `{}`",
+						Each.ID, Row.Producer, Each.Producer
+					));
+				}
+
+				Discovered_Generators.insert(Each.ID.clone());
+			},
+
+			crate::Gate::Generation::Discover::Discover_Generation_Kind::Discover_Generation_Kind::Artifact => {
+				let Rows:Vec<&crate::Registry::Ledger::Artifact::LedgerArtifactRow> =
+					Ledger.Artifacts.iter().filter(|Row| Row.ID == Each.ID).collect();
+
+				if Rows.len() != 1 {
+					return Err(format!(
+						"discovered artifact `{}` has {} registry rows, expected 1",
+						Each.ID,
+						Rows.len()
+					));
+				}
+
+				let Row = Rows[0];
+
+				if Row.Source != Each.Source {
+					return Err(format!(
+						"artifact `{}` source `{}` differs from discovery `{}`",
+						Each.ID, Row.Source, Each.Source
+					));
+				}
+
+				if Row.Producer != Each.Producer {
+					return Err(format!(
+						"artifact `{}` producer `{}` differs from discovery `{}`",
+						Each.ID, Row.Producer, Each.Producer
+					));
+				}
+
+				Discovered_Artifacts.insert(Each.ID.clone());
+			},
+
+			crate::Gate::Generation::Discover::Discover_Generation_Kind::Discover_Generation_Kind::Build_Script => {
+				if !LandRoot.join(&Each.Source).is_file() {
+					return Err(format!(
+						"discovered build script `{}` source `{}` is missing",
+						Each.ID, Each.Source
+					));
+				}
+
+				Discovered_Build_Scripts.insert(Each.Source.clone());
+			},
 		}
 	}
 
 	for Row in &Ledger.Generators {
-		if Discovered_IDs.contains(&Row.ID) || Row.Status == "Retired" {
+		if Discovered_Generators.contains(&Row.ID) || Row.Status == "Retired" {
 			continue;
 		}
 
@@ -226,6 +307,24 @@ pub fn Check(
 			"generation row `{}` is stale: no discovered generator",
 			Row.ID
 		));
+	}
+
+	for Row in &Ledger.Artifacts {
+		if !Discovered_Artifacts.contains(&Row.ID) {
+			return Err(format!(
+				"artifact row `{}` is stale: no discovered derivation or declared artifact",
+				Row.ID
+			));
+		}
+
+		if Row.Source.ends_with("/Configuration/Build.rs")
+			&& !Discovered_Build_Scripts.contains(&Row.Source)
+		{
+			return Err(format!(
+				"artifact row `{}` build script `{}` is not a discovered Element Cargo build script",
+				Row.ID, Row.Source
+			));
+		}
 	}
 
 	// Provenance columns are required on every live generator row and must
@@ -319,6 +418,33 @@ pub fn Check(
 			));
 		}
 
+		if Row.Renderers.is_empty() {
+			return Err(format!("artifact row `{}` has no Renderers", Row.ID));
+		}
+
+		if ::GeneratorRegistry::Mechanism::From_Label(&Row.Mechanism).is_none() {
+			return Err(format!(
+				"artifact row `{}` has unknown Mechanism `{}`",
+				Row.ID, Row.Mechanism
+			));
+		}
+
+		if ::GeneratorRegistry::Language::From_Label(&Row.Language).is_none() {
+			return Err(format!(
+				"artifact row `{}` has unknown Language `{}`",
+				Row.ID, Row.Language
+			));
+		}
+
+		for Renderer in &Row.Renderers {
+			if Renderer.is_empty() || !LandRoot.join(Renderer).is_file() {
+				return Err(format!(
+					"artifact row `{}` renderer `{Renderer}` is missing",
+					Row.ID
+				));
+			}
+		}
+
 		let Expected =
 			::Generator::Provenance::Contract::Expected_Policy(&Row.Outputs);
 
@@ -349,6 +475,90 @@ pub fn Check(
 					Row.ID
 				));
 			}
+		}
+	}
+
+	let mut Registered_Sources:BBTreeSet<String> = BBTreeSet::new();
+
+	for Row in &Ledger.Generators {
+		if Row.Status == "Retired" { continue; }
+		Registered_Sources.insert(Row.Source.clone());
+		for Renderer in &Row.Renderers { Registered_Sources.insert(Renderer.clone()); }
+	}
+
+	for Row in &Ledger.Artifacts {
+		Registered_Sources.insert(Row.Source.clone());
+		for Renderer in &Row.Renderers { Registered_Sources.insert(Renderer.clone()); }
+	}
+
+	let mut Exemption_Keys:BBTreeSet<String> = BBTreeSet::new();
+
+	for Row in &Ledger.EmissionExemptions {
+		if !Registered_Sources.contains(&Row.Source) {
+			return Err(format!(
+				"emission exemption `{}` names no registered ledger source",
+				Row.Source
+			));
+		}
+
+		if ::GeneratorRegistry::Emission_Pattern::From_Label(&Row.Pattern).is_none() {
+			return Err(format!(
+				"emission exemption `{}` has unknown Pattern `{}`",
+				Row.Source, Row.Pattern
+			));
+		}
+
+		if ::GeneratorRegistry::Emission_Kind::From_Label(&Row.Kind).is_none() {
+			return Err(format!(
+				"emission exemption `{}` has unknown Kind `{}`",
+				Row.Source, Row.Kind
+			));
+		}
+
+		if Row.Reason.trim().is_empty() || Row.Owner.trim().is_empty() || Row.Task.trim().is_empty() {
+			return Err(format!(
+				"emission exemption `{}` is missing Reason, Owner or Task",
+				Row.Source
+			));
+		}
+
+		if !Exemption_Keys.insert(format!("{}:{}", Row.Source, Row.Pattern)) {
+			return Err(format!(
+				"emission exemption `{}` pattern `{}` is declared twice",
+				Row.Source, Row.Pattern
+			));
+		}
+	}
+
+	let mut Baseline_Keys:BBTreeSet<String> = BBTreeSet::new();
+
+	for Row in &Ledger.EmissionBaseline {
+		if !Registered_Sources.contains(&Row.Source) {
+			return Err(format!(
+				"emission baseline `{}` names no registered ledger source",
+				Row.Source
+			));
+		}
+
+		if ::GeneratorRegistry::Emission_Pattern::From_Label(&Row.Pattern).is_none() {
+			return Err(format!(
+				"emission baseline `{}` has unknown Pattern `{}`",
+				Row.Source, Row.Pattern
+			));
+		}
+
+		if Row.Count == 0 {
+			return Err(format!(
+				"emission baseline `{}` pattern `{}` has zero Count",
+				Row.Source, Row.Pattern
+			));
+		}
+
+		if !Baseline_Keys.insert(format!("{}:{}", Row.Source, Row.Pattern)) {
+			return Err(format!(
+				"emission baseline `{}` pattern `{}` is declared twice",
+				Row.Source, Row.Pattern
+			));
 		}
 	}
 

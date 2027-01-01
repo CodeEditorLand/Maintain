@@ -20,4 +20,7 @@ pub struct DiscoverGeneration_Discovered {
 
 	/// Generator source relative to the Land root.
 	pub Source:String,
+
+	/// Which ledger section this discovered emitter belongs to.
+	pub Kind:super::Discover_Generation_Kind::Discover_Generation_Kind,
 }

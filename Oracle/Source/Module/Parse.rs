@@ -237,6 +237,8 @@ use Syntactic::TypeScript::Oxc::{
 	},
 };
 
+use Syntactic::TypeScript::Oxc::GetSpan;
+
 use crate::{
 	Build::{
 		ImportOf::Fn as ImportOf,

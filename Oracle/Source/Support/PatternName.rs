@@ -20,4 +20,6 @@ pub fn Fn(Text:&str, Pattern:&BindingPattern) -> String {
 
 use Syntactic::TypeScript::Oxc::Ast::ast::BindingPattern;
 
+use Syntactic::TypeScript::Oxc::GetSpan;
+
 use crate::Support::Slice::Fn as Slice;

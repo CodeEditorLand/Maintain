@@ -57,6 +57,8 @@ pub fn Fn(Sheet:&Sheet, Params:&FormalParameters) -> Vec<Parameter> {
 
 use Syntactic::TypeScript::Oxc::Ast::ast::FormalParameters;
 
+use Syntactic::TypeScript::Oxc::GetSpan;
+
 use crate::{
 	Module::Sheet::ModuleSheet as Sheet,
 	Record::Parameter::RecordParameter as Parameter,

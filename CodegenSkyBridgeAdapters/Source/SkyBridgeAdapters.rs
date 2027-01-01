@@ -179,7 +179,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 			))
 		})?;
 
-	let Handle = std::fs::File::open(LandRoot.join(Constants::Policy))
+	let PolicyText = std::fs::read_to_string(LandRoot.join(Constants::Policy))
 		.map_err(|Why| {
 			RuntimeErrorEnum::Manifest(format!(
 				"sky bridge adapters: policy not read: {Why}"
@@ -187,7 +187,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		})?;
 
 	let Policy:Value =
-		serde_json::from_reader(std::io::BufReader::new(Handle)).map_err(|Why| {
+		serde_json::from_str(&PolicyText).map_err(|Why| {
 			RuntimeErrorEnum::Manifest(format!(
 				"sky bridge adapters: policy invalid JSON: {Why}"
 			))
@@ -1239,14 +1239,14 @@ export interface SkyBridgeGuard {\n\
 \treadonly Condition: \"NativeExtensionHostRPC\" | \"OriginExtHost\";\n\
 \treadonly YieldTo: \"Stock\" | \"Mountain\";\n\
 }\n\n\
-"export interface SkyBridgeEffectPolicyRow {\n\
-"\treadonly Family: string;\n\
-"\treadonly Guard: SkyBridgeGuard | null;\n\
-"\treadonly Origin: SkyBridgeOrigin;\n\
-"\treadonly YieldToStock: boolean;\n\
-"\treadonly LegacyCompatibleOrigin: SkyBridgeOrigin;\n\
-"\treadonly LegacyYieldsToStock: boolean;\n\
-"}\n\n\
+export interface SkyBridgeEffectPolicyRow {\n\
+\treadonly Family: string;\n\
+\treadonly Guard: SkyBridgeGuard | null;\n\
+\treadonly Origin: SkyBridgeOrigin;\n\
+\treadonly YieldToStock: boolean;\n\
+\treadonly LegacyCompatibleOrigin: SkyBridgeOrigin;\n\
+\treadonly LegacyYieldsToStock: boolean;\n\
+}\n\n\
 export interface SkyBridgeParameter {\n\
 \treadonly Name: string;\n\
 \treadonly Type: string;\n\

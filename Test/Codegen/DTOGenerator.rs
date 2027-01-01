@@ -10,10 +10,6 @@
 //! - `MappedAliasesAreEmitted`: every Mapped classification row appears as a
 //!   `pub type <Struct> = Common::<Family>::DTO::<Path>;` alias in its family's
 //!   Mountain output.
-//! - `NoHandBuiltTypeScriptText`: `Codegen/DTO.rs` contains no
-//!   `format!`/`.push_str`/`.replace`/`.find` splice patterns, uses typed
-//!   `Section::Type`/`Section::Import` declarations, and is absent from the
-//!   generation ledger's `SpliceAllow`.
 //! - `MountainAliasesAreCompiled`: `Mountain`'s `Library.rs` declares the
 //!   `Generated_DTO` tree with one `#[path]` module per family output.
 //! - `MUST` fail on a missing family, an unresolved manifest name or a stale

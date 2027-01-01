@@ -12030,38 +12030,64 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 		}
 	}
 
-	for Path in ::GeneratorRegistry::Splice_Allow() {
-		Declared.push((String::from("splice allow"), (*Path).to_string()));
+	let mut Registered_Sources:Vec<&str> = Vec::new();
+	
+	for Row in ::GeneratorRegistry::Generators() {
+		Registered_Sources.push(Row.Source);
+		Registered_Sources.extend(Row.Renderers.iter().copied());
 	}
-
-	let Generator_Sources:Vec<&str> = ::GeneratorRegistry::Generators().iter().map(|Row| Row.Source).collect();
-
-	assert!(!Generator_Sources.is_empty());
-
-	let mut Unregistered_Splices:Vec<&str> = Vec::new();
-
-	for Path in ::GeneratorRegistry::Splice_Allow() {
-		if !Generator_Sources.contains(Path) {
-			Unregistered_Splices.push(*Path);
-		}
+	
+	for Row in ::GeneratorRegistry::Derivations() {
+		Registered_Sources.push(Row.Ledger.Source);
+		Registered_Sources.extend(Row.Ledger.Renderers.iter().copied());
 	}
-
+	
+	for Row in ::GeneratorRegistry::Other_Artifacts() {
+		Registered_Sources.push(Row.Ledger.Source);
+		Registered_Sources.extend(Row.Ledger.Renderers.iter().copied());
+	}
+	
+	assert!(!Registered_Sources.is_empty());
+	
+	let mut Unregistered_Emission_Sources:Vec<&str> = Vec::new();
+	
+	let mut Exemption_Keys:Vec<String> = Vec::new();
+	
+	for Row in ::GeneratorRegistry::Emission_Exemptions() {
+		Declared.push((format!("emission exemption {}", Row.Source), Row.Source.to_string()));
+		if !Registered_Sources.contains(&Row.Source) { Unregistered_Emission_Sources.push(Row.Source); }
+		Exemption_Keys.push(format!("{}:{}", Row.Source, Row.Pattern.Label()));
+	}
+	
+	let mut Baseline_Keys:Vec<String> = Vec::new();
+	
+	for Row in ::GeneratorRegistry::Emission_Baseline() {
+		Declared.push((format!("emission baseline {}", Row.Source), Row.Source.to_string()));
+		assert!(Row.Count > 0, "emission baseline `{}` pattern `{}` must have a positive Count", Row.Source, Row.Pattern.Label());
+		if !Registered_Sources.contains(&Row.Source) { Unregistered_Emission_Sources.push(Row.Source); }
+		Baseline_Keys.push(format!("{}:{}", Row.Source, Row.Pattern.Label()));
+	}
+	
 	assert!(
-		Unregistered_Splices.is_empty(),
-		"splice allowlist paths must name registered generator sources: {Unregistered_Splices:?}"
+		Unregistered_Emission_Sources.is_empty(),
+		"emission exemptions/baseline rows must name registered ledger sources: {Unregistered_Emission_Sources:?}"
 	);
-
-	let mut Unique_Splices = ::GeneratorRegistry::Splice_Allow().to_vec();
-
-	Unique_Splices.sort();
-
-	Unique_Splices.dedup();
-
-	assert_eq!(
-		Unique_Splices.len(),
-		::GeneratorRegistry::Splice_Allow().len(),
-		"splice allowlist paths contain duplicates"
-	);
+	
+	let Exemption_Total = Exemption_Keys.len();
+	
+	Exemption_Keys.sort();
+	
+	Exemption_Keys.dedup();
+	
+	assert_eq!(Exemption_Keys.len(), Exemption_Total, "emission exemptions contain duplicate source/pattern rows");
+	
+	let Baseline_Total = Baseline_Keys.len();
+	
+	Baseline_Keys.sort();
+	
+	Baseline_Keys.dedup();
+	
+	assert_eq!(Baseline_Keys.len(), Baseline_Total, "emission baseline contains duplicate source/pattern rows");
 
 	let Validator_Names:Vec<&str> = LibraryMaintain::Registry::Validators().iter().map(|Row| Row.Name).collect();
 

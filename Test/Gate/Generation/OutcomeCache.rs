@@ -10,7 +10,8 @@
 //!   `LAND_GATE_OUTCOME_RECHECK=1` and `LAND_REACTOR_BUILD=0`.
 //! - `GenerationSpliceCheckCachesPerFileOutcomes`: clean generator sources are
 //!   recorded per file, hit warm, miss on content change, refuse and evict on
-//!   a splicing source outside `SpliceAllow`, and skip allowlisted sources.
+//!   a manual executable-source marker outside exemptions/baseline, and still
+//!   scan typed-exempt sources (no cache marker) to a pass.
 //! - `FileBasedChecksMarkSafeCacheableWithCompleteInputs`: FixtureEnvironment,
 //!   GenerationRegistryCheck, GenerationSpliceCheck and
 //!   KnowledgeDCEServicesCheck are cacheable with the added complete input
@@ -85,6 +86,12 @@ fn Build_Ledger(Producer:&str, Version:&str, Outputs:Vec<String>) -> LibraryMain
 			Effect:String::from("test"),
 
 			Gate:String::from("GenerationProvenanceCheck"),
+
+			Renderers:vec![String::from("Element/Test/Source.rs")],
+
+			Mechanism:String::from("Quote"),
+
+			Language:String::from("Rust"),
 
 			..Default::default()
 		}],
@@ -299,13 +306,13 @@ fn GenerationProvenanceCheckCachesPerFileOutcomes() {
 const SPLICE_CHECK:&str = "GenerationSpliceCheck";
 const SPLICE_OWNER:&str =
 	"Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Splice_Check_At.rs";
-const SPLICE_GENERATOR:&str = "Maintain.Gate.GenerationSpliceCheck@land.generation-splice/1";
+const SPLICE_GENERATOR:&str = "Maintain.Gate.GenerationSpliceCheck@land.generation-emission/1";
 
 fn Splice_Config() -> [(&'static str, &'static str); 3] {
 	[
 		("check", SPLICE_CHECK),
-		("patterns", "land.generation-splice-patterns/1"),
-		("allowlisted", "false"),
+		("patterns", "land.generation-emission-patterns/1"),
+		("emission", "land.generation-emission/1"),
 	]
 }
 
@@ -366,11 +373,11 @@ fn GenerationSpliceCheckCachesPerFileOutcomes() {
 
 	assert_eq!(Marker_Count(&Root, SPLICE_CHECK, Source), 1);
 
-	// A splicing source outside SpliceAllow fails and evicts the pass marker.
+	// A manual executable-source marker outside exemptions/baseline fails and evicts the pass marker.
 	Scratch::Write::Fn(
 		&Root,
 		Source,
-		"pub fn Fn() { let Value = format!(\"x\"); }\n",
+		"pub fn Fn() { let Value = format!(\"pub fn Thing() {}\"); }\n",
 	);
 
 	let Mutated_Digest = Digest(&File);
@@ -384,26 +391,41 @@ fn GenerationSpliceCheckCachesPerFileOutcomes() {
 	let Error = LibraryMaintain::Gate::Generation::At::Generation_Splice_Check_At::Check(
 		&Root, &Ledger,
 	)
-	.expect_err("unallowlisted splicing source is refused");
+	.expect_err("manual source-emission marker is refused");
 
 	assert!(
-		Error.contains("only explicitly allowlisted sources may splice"),
+		Error.contains("manual source-emission site"),
 		"unexpected refusal: {Error}"
 	);
 
 	assert_eq!(Marker_Count(&Root, SPLICE_CHECK, Source), 0);
 
-	// An allowlisted source is skipped without reading and always passes.
-	let Allowlisted = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
-		SpliceAllow:vec![Source.to_string()],
+	// A typed Report exemption suppresses the marker, but the source is still
+	// scanned, so no per-file cache marker is recorded.
+	let Exempt = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
+		EmissionExemptions:vec![LibraryMaintain::Registry::Ledger::Emission_Exemption::LedgerEmissionExemptionRow {
+			Source:Source.to_string(),
+
+			Pattern:String::from("Fmt"),
+
+			Kind:String::from("Report"),
+
+			Reason:String::from("test report text"),
+
+			Owner:String::from("Test"),
+
+			Task:String::from("test"),
+		}],
 
 		..Ledger
 	};
 
 	LibraryMaintain::Gate::Generation::At::Generation_Splice_Check_At::Check(
-		&Root, &Allowlisted,
+		&Root, &Exempt,
 	)
-	.expect("allowlisted splicing source passes");
+	.expect("typed-exempt source passes");
+
+	assert!(!Splice_Probe(&Root, Source, &Mutated_Digest).Is_Hit());
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
@@ -456,4 +478,3 @@ fn FileBasedChecksMarkSafeCacheableWithCompleteInputs() {
 }
 
 use TestSupport::{Environment, Scratch, Serial};
-

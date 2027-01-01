@@ -232,6 +232,8 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 	TSTypeName,
 };
 
+use Syntactic::TypeScript::Oxc::GetSpan;
+
 use crate::{
 	Build::{
 		ClassMembers::Fn as ClassMembers,

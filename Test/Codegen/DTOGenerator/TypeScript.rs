@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `MountainAliasesAreCompiled`,
-//!   `NoHandBuiltTypeScriptText`.
+//! - `Schema index`: declares `MountainAliasesAreCompiled`; manual-emission
+//!   source checks live in the generation emission gate fixtures.
 //!
 //! ## Limits
 //!
@@ -11,6 +11,3 @@
 
 #[path = "TypeScript/MountainAliasesAreCompiled.rs"]
 pub mod MountainAliasesAreCompiled;
-
-#[path = "TypeScript/NoHandBuiltTypeScriptText.rs"]
-pub mod NoHandBuiltTypeScriptText;

@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Coverage_Negative`, `NoHandBuiltRustText`.
+//! - `Schema index`: declares `Coverage_Negative`; manual-emission source checks
+//!   live in the generation emission gate fixtures (`Test::Gate::Generation::
+//!   UnallowlistedSpliceIsRefused`).
 //!
 //! ## Limits
 //!
@@ -10,6 +12,3 @@
 
 #[path = "Generated/Coverage_Negative.rs"]
 pub mod Coverage_Negative;
-
-#[path = "Generated/NoHandBuiltRustText.rs"]
-pub mod NoHandBuiltRustText;

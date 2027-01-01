@@ -180,6 +180,8 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 	PropertyKey,
 };
 
+use Syntactic::TypeScript::Oxc::GetSpan;
+
 use crate::{
 	Build::Parameters::Fn as Parameters,
 	Module::Sheet::ModuleSheet as Sheet,

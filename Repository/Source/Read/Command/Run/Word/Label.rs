@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Change:&Kind::Enum) -> &'static str`: return the lowercase word for
+//! - `Fn(Change:&ChangeKindEnum) -> &'static str`: return the lowercase word for
 //!   `Change`: `added`, `modified`, `deleted`, `renamed`, `untracked` or
 //!   `conflicted`.
 //! - `MUST` cover every `Change::Kind::Enum` variant (mechanism: exhaustive
@@ -33,6 +33,6 @@ Compositional::Names! {
 }
 
 /// The word a report uses for a change.
-pub fn Fn(Change:&Kind::Enum) -> &'static str { Change.Fn() }
+pub fn Fn(Change:&ChangeKindEnum) -> &'static str { Change.Fn() }
 
 use crate::Read::State::Change::Kind::ChangeKindEnum;

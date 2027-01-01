@@ -34,9 +34,6 @@
 //! - `Rest_Facts_Classified`: every Rest channel, proxy, surface and command
 //!   fact row is covered or classified exactly once; counts come from the fact
 //!   rows, not hand literals.
-//! - `NoHandBuiltRustText`: the Rust transport renderer and its helpers build
-//!   `quote!` tokens formatted through `Hosted::Code::Pretty`, with no
-//!   `push_str`/`Hosted::Rust` text splicing.
 //! - `Policy_Rows_Covered`: the SurfaceDescriptor projection carries every
 //!   SwallowPolicy row (pattern + `SWALLOW/DISCARD:<Owner>` Guard), SkyEvent
 //!   row (Shape SkyEvent, Member = wire) and DisablePolicy row (3 Witness + 2

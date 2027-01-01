@@ -56,6 +56,8 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 	TSEnumMemberName,
 };
 
+use Syntactic::TypeScript::Oxc::GetSpan;
+
 use crate::{
 	Module::Sheet::ModuleSheet as Sheet,
 	Record::{
