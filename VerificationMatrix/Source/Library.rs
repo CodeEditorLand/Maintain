@@ -10,7 +10,8 @@
 //! - `MUST` keep validation coverage procedural: Maintain's
 //!   `VerificationMatrix::Rows` builds the full matrix from the authored rows
 //!   plus one generated row per registered validator and derivation gate
-//!   descriptor; this crate never reads Maintain's registry.
+//!   descriptor (typed `Kind`, owning `Source`, real test anchors and negative
+//!   controls); this crate never reads Maintain's registry.
 //! - `MUST` keep all four reachable from `Maintain` through the external crate
 //!   path (`::VerificationMatrix::{Model, Registry, Evaluate, Render}`);
 //!   Maintain's `VerificationMatrix` keeps the tree-checking `Gate` and

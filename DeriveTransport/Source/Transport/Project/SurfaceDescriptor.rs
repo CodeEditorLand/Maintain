@@ -83,6 +83,9 @@ use Common::Surface::{Kind, Measurement, Pattern, State, Validate};
 #[path = "SurfaceDescriptor/BuiltInPolicy.rs"]
 pub mod BuiltInPolicy;
 
+#[path = "SurfaceDescriptor/CommandDispatch.rs"]
+pub mod CommandDispatch;
+
 #[path = "SurfaceDescriptor/EnvironmentIdentity.rs"]
 pub mod EnvironmentIdentity;
 
@@ -1621,64 +1624,10 @@ pub fn Fn(
 		Rows.push(Out);
 	}
 
-	// --- Command registrations: one row per unique command id from the
-	// Store::Contract::Command fact (registration sites deduped by id) ---
-	let Command_Rows = Store::Contract::Command::Read(&Store_Path)
-		.map_err(|Why| format!("surface-descriptor: Command rows: {Why}"))?;
-
-	let mut Seen_Commands:Vec<String> = Vec::new();
-
-	for Each in &Command_Rows {
-		if Each.ID.is_empty() || Seen_Commands.contains(&Each.ID) {
-			continue;
-		}
-
-		Seen_Commands.push(Each.ID.clone());
-
-		let mut Out = Base(
-			Kind::Enum::Contribution,
-			Pattern::Enum::Command,
-			"Command",
-			&Each.ID,
-			"Store::Contract::Command",
-		);
-
-		Out.TypeSignature = format!("Command<{}>", Each.ID);
-
-		Out.Direction = "ClientToHost".to_string();
-
-		Out.Codec = "Hosted::Boundary".to_string();
-
-		Out.Owner = "StockRenderer".to_string();
-
-		Out.ReplyPolicy = "Reply".to_string();
-
-		Out.EffectPolicy = "None".to_string();
-
-		Out.Guard = "OwnerGate".to_string();
-
-		Out.SessionScope = "Window".to_string();
-
-		Out.Capability = "TierCommand".to_string();
-
-		Out.Tier = "Stock".to_string();
-
-		Out.Family = "Command".to_string();
-
-		Out.Source = "Store::Contract::Command".to_string();
-
-		Out.Tests = Contribution_Tests.to_string();
-
-		Out.State = State::Lifecycle::Enum::Described;
-
-		Out.Implementation = State::Implementation::Enum::Stock;
-
-		Out.Verification = State::Verification::Enum::Static;
-
-		Out.Weight = 1;
-
-		Rows.push(Out);
-	}
+	// --- Command dispatch rows: one typed dispatch row per unique command id
+	// from the Rest contribution projection (Store::Derived::ContributionRegistry)
+	// with dispatch completeness, handler-key binding and freshness validation ---
+	Rows.extend(CommandDispatch::Rows(&Store_Path, Contribution_Tests)?);
 
 	// --- vscode.d.ts declared schema rows: normalized TypeShape kind rows ---
 	let Type_Rows = Store::Upstream::VSCodeType::Read(&Store_Path)
