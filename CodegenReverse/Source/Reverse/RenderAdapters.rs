@@ -3,80 +3,23 @@
 //! ## Contract
 //!
 //! - `Fn(Rows:&[Route]) -> Type<String>`: render the typed `ReverseAdapters`
-//!   projection from the derived route rows and the Rest protocol parameter
-//!   names (`Row.Parameters`), for the pass-through routes whose handlers have
-//!   no provider-specific behaviour, as one shared string pool
-//!   (`ReverseAdapterStrings`) plus positional numeric rows and flat
-//!   parameter/codec index arrays decoded at load by `DecodeReverseAdapterRow`.
-//!   The exported interface, array, row order and values are unchanged.
-//! - `MUST` read parameter names from `DeriveReverse::Reverse` rows, never from a
-//!   second hand-maintained table.
+//!   projection for every derived route row from its Rest protocol parameter
+//!   names (`Row.Parameters`), DTO codecs (`Row.Codecs`) and derived marshalling
+//!   mode (`Row.Mode`), as one shared string pool (`ReverseAdapterStrings`) plus
+//!   positional numeric rows and flat parameter/codec index arrays decoded at
+//!   load by `DecodeReverseAdapterRow`.
+//! - `MUST` read parameter names, codecs and mode from `DeriveReverse::Reverse`
+//!   rows, never from a second hand-maintained table (mechanism: one pass over
+//!   `Rows`).
 //! - The shared write stage gates the emitted `.ts` once at its real path; this
 //!   renderer does not type-check.
 //!
 //! ## Limits
 //!
-//! - `Adapter_Entries` is the migration list: a key is added here only after
-//!   its hand handler has been deleted and the generated adapter reproduces its
-//!   decoding (`Arguments` positional/named binding, `Single` whole-payload DTO
-//!   fallback, or `Codec` DTO codec names) and cancellation-token stub.
-//! - Dynamic shape/proxy union rows have no single protocol signature and are
-//!   not emitted.
-
-/// The pass-through route keys and decoding modes served by generated adapters.
-pub const Adapter_Entries:[(&str, &str); 51] = [
-	("$findExecutable", "Arguments"),
-	("$jsonTasksSupported", "Arguments"),
-	("ExtHostTask$findExecutable", "Arguments"),
-	("ExtHostTask$jsonTasksSupported", "Arguments"),
-	("ExtHostTaskService$findExecutable", "Arguments"),
-	("ExtHostTaskService$jsonTasksSupported", "Arguments"),
-	("$waitForInitialCollectionProviders", "Arguments"),
-	("ExtHostMcp$waitForInitialCollectionProviders", "Arguments"),
-	("$onDidChangeWorkspaceTrustedFolders", "Arguments"),
-	("$onDidGrantWorkspaceTrust", "Arguments"),
-	("ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders", "Arguments"),
-	("ExtHostWorkspace$onDidGrantWorkspaceTrust", "Arguments"),
-	("$onDidLockScreen", "Arguments"),
-	("$onDidResume", "Arguments"),
-	("$onDidSuspend", "Arguments"),
-	("$onDidUnlockScreen", "Arguments"),
-	("$onWillShutdown", "Arguments"),
-	("ExtHostPower$onDidLockScreen", "Arguments"),
-	("ExtHostPower$onDidResume", "Arguments"),
-	("ExtHostPower$onDidSuspend", "Arguments"),
-	("ExtHostPower$onDidUnlockScreen", "Arguments"),
-	("ExtHostPower$onWillShutdown", "Arguments"),
-	("test.syncTests", "Arguments"),
-	("$extensionTestsExecute", "Arguments"),
-	("ExtHostChatProvider$onChatModelsChange", "Arguments"),
-	("$resolveMcpLaunch", "Arguments"),
-	("ExtHostMcp$resolveMcpLaunch", "Arguments"),
-	("$sendMessage", "Arguments"),
-	("ExtHostMcp$sendMessage", "Arguments"),
-	("$stopMcp", "Arguments"),
-	("ExtHostMcp$stopMcp", "Arguments"),
-	("ExtHostChatSkills$invokeTool", "Single"),
-	("ExtHostLanguageModelTools$invokeTool", "Single"),
-	("$onDidEndTaskProblemMatchers", "Single"),
-	("$onDidStartTaskProblemMatchers", "Single"),
-	("ExtHostTask$onDidEndTaskProblemMatchers", "Single"),
-	("ExtHostTask$onDidStartTaskProblemMatchers", "Single"),
-	("ExtHostTaskService$onDidEndTaskProblemMatchers", "Single"),
-	("ExtHostTaskService$onDidStartTaskProblemMatchers", "Single"),
-	("scm.provideHistoryItemChanges", "Codec"),
-	("ExtHostSCM$provideHistoryItemChanges", "Codec"),
-	("scm.provideHistoryItemRefs", "Codec"),
-	("ExtHostSCM$provideHistoryItemRefs", "Codec"),
-	("scm.resolveHistoryItem", "Codec"),
-	("ExtHostSCM$resolveHistoryItem", "Codec"),
-	("scm.resolveHistoryItemChatContext", "Codec"),
-	("ExtHostSCM$resolveHistoryItemChatContext", "Codec"),
-	("scm.resolveHistoryItemChangeRangeChatContext", "Codec"),
-	("ExtHostSCM$resolveHistoryItemChangeRangeChatContext", "Codec"),
-	("scm.resolveHistoryItemRefsCommonAncestor", "Codec"),
-	("ExtHostSCM$resolveHistoryItemRefsCommonAncestor", "Codec"),
-];
+//! - Emits contract rows only; the runtime builds a proxy call for `Arguments`,
+//!   `Single` and `Codec` rows and keeps `Dynamic` selector unions and
+//!   `Unresolved` missing-signature rows hand-handled.
+//! - Does not write; `Fn::Fn` owns the dry-run and write decision.
 
 /// Render the typed reverse route adapter projection.
 ///
@@ -94,10 +37,6 @@ pub fn Fn(Rows:&[Route]) -> ErrorResultType<String> {
 		Vec::new();
 
 	for Row in Rows {
-		let Some(Mode) = Adapter_Mode(Row.Key.as_str()) else {
-			continue;
-		};
-
 		let Key = Intern(&mut Pool, &mut Pool_Index, &Row.Key);
 
 		let Shape = Intern(&mut Pool, &mut Pool_Index, &Row.Shape);
@@ -122,12 +61,14 @@ pub fn Fn(Rows:&[Route]) -> ErrorResultType<String> {
 
 		let Kind = if Row.Kind == "Notification" { 0u8 } else { 1u8 };
 
-		let Mode_Code = match Mode {
-			"Arguments" => 0u8,
-
+		let Mode = match Row.Mode.as_str() {
 			"Single" => 1u8,
 
 			"Codec" => 2u8,
+
+			"Dynamic" => 3u8,
+
+			"Unresolved" => 4u8,
 
 			_ => 0u8,
 		};
@@ -141,7 +82,7 @@ pub fn Fn(Rows:&[Route]) -> ErrorResultType<String> {
 			Parameters_Count,
 			Codecs_Start,
 			Codecs_Count,
-			Mode_Code,
+			Mode,
 		));
 	}
 
@@ -191,7 +132,7 @@ pub fn Fn(Rows:&[Route]) -> ErrorResultType<String> {
 \treadonly Proxy: string;\n\n\
 \treadonly Parameters: readonly string[];\n\n\
 \treadonly Codecs: readonly string[];\n\n\
-\treadonly Mode: \"Arguments\" | \"Single\" | \"Codec\";\n\
+\treadonly Mode: \"Arguments\" | \"Single\" | \"Codec\" | \"Dynamic\" | \"Unresolved\";\n\
 }\n\n\
 // Shared string pool for the Key, Shape, Proxy, Parameter and Codec columns.\n\
 const ReverseAdapterStrings: readonly string[] = [\n",
@@ -201,8 +142,8 @@ const ReverseAdapterStrings: readonly string[] = [\n",
 
 	Out.push_str(
 		"\n];\n\n\
-// Positional rows: [Key index, Kind (0 Notification, 1 Request), Shape index, Proxy index, Parameters start, Parameters count, Codecs start, Codecs count, Mode (0 Arguments, 1 Single, 2 Codec)].\n\
-const ReverseAdapterValues: readonly (readonly [number, 0 | 1, number, number, number, number, number, number, 0 | 1 | 2])[] = [\n",
+// Positional rows: [Key index, Kind (0 Notification, 1 Request), Shape index, Proxy index, Parameters start, Parameters count, Codecs start, Codecs count, Mode (0 Arguments, 1 Single, 2 Codec, 3 Dynamic, 4 Unresolved)].\n\
+const ReverseAdapterValues: readonly (readonly [number, 0 | 1, number, number, number, number, number, number, 0 | 1 | 2 | 3 | 4])[] = [\n",
 	);
 
 	Out.push_str(&Values.join("\n"));
@@ -229,7 +170,7 @@ const ReverseAdapterParameters: readonly number[] = [\n",
 
 	Out.push_str(
 		"];\n\n\
-const DecodeReverseAdapterRow = (Values: readonly [number, 0 | 1, number, number, number, number, number, number, 0 | 1 | 2]): ReverseAdapterRow => {\n\
+const DecodeReverseAdapterRow = (Values: readonly [number, 0 | 1, number, number, number, number, number, number, 0 | 1 | 2 | 3 | 4]): ReverseAdapterRow => {\n\
 \tconst [Key, Kind, Shape, Proxy, ParametersStart, ParametersCount, CodecsStart, CodecsCount, Mode] = Values;\n\n\
 \treturn {\n\
 \t\tKey: ReverseAdapterStrings[Key]!,\n\
@@ -238,24 +179,13 @@ const DecodeReverseAdapterRow = (Values: readonly [number, 0 | 1, number, number
 \t\tProxy: ReverseAdapterStrings[Proxy]!,\n\
 \t\tParameters: ReverseAdapterParameters.slice(ParametersStart, ParametersStart + ParametersCount).map((Each) => ReverseAdapterStrings[Each]!),\n\
 \t\tCodecs: ReverseAdapterCodecs.slice(CodecsStart, CodecsStart + CodecsCount).map((Each) => ReverseAdapterStrings[Each]!),\n\
-\t\tMode: Mode === 0 ? \"Arguments\" : Mode === 1 ? \"Single\" : \"Codec\",\n\
+\t\tMode: Mode === 0 ? \"Arguments\" : Mode === 1 ? \"Single\" : Mode === 2 ? \"Codec\" : Mode === 3 ? \"Dynamic\" : \"Unresolved\",\n\
 \t};\n\
 };\n\n\
 export const ReverseAdapters: readonly ReverseAdapterRow[] = ReverseAdapterValues.map(DecodeReverseAdapterRow);\n",
 	);
 
 	Ok(Out)
-}
-
-/// Look up the adapter decoding mode for one route key.
-fn Adapter_Mode(Key:&str) -> Option<&'static str> {
-	for (Entry_Key, Mode) in Adapter_Entries.iter() {
-		if *Entry_Key == Key {
-			return Some(*Mode);
-		}
-	}
-
-	None
 }
 
 /// Format flat pool indexes as deterministic number lines (16 per line).

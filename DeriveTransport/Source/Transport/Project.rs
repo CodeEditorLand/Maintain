@@ -39,6 +39,9 @@ pub mod Claim;
 #[path = "Project/Classified.rs"]
 pub mod Classified;
 
+#[path = "Project/ExtensionAPI.rs"]
+pub mod ExtensionAPI;
+
 #[path = "Project/Model.rs"]
 pub mod Model;
 

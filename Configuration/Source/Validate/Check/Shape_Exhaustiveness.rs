@@ -1012,7 +1012,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		match Hosted::Scan::File::Text(&Root.join(Path)) {
 			Ok(Text) => {
-				if Text != Expected {
+				if Text.as_ref() != Expected {
 					Out.Error(
 						"projection-stale",
 

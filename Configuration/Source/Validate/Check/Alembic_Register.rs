@@ -115,7 +115,7 @@ pub fn Check_No_Parallel_Registers(Root:&std::path::Path) -> Vec<String> {
 /// Compares one generated projection with its fresh render.
 pub fn Check_Fresh(Path:&str, Actual:Result<String, String>, Fresh:&str) -> Option<String> {
 	match Actual {
-		Ok(Text) if Text.as_ref() == Fresh.as_str() => None,
+		Ok(Text) if Text == Fresh => None,
 		Ok(_) => Some(format!("alembic-register: '{Path}' differs from its fresh render; run `cargo run -q -p Maintain -- Codegen Alembic` in the authorized verification phase (task-161), never hand-edit")),
 		Err(Why) => Some(format!("alembic-register: '{Path}' is unreadable: {Why}")),
 	}
