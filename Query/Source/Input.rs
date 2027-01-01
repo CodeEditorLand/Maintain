@@ -23,7 +23,7 @@ pub struct QueryInputRow {
 }
 
 /// Canonical Container row for one QueryInputRow.
-pub type QueryInputRowContainer = Carrier::Row<QueryInputRowKind>;
+pub type QueryInputRowContainer = Carrier::Row<QueryInputRow>;
 
 impl QueryInputRow {
 	/// Wraps this QueryInputRow row as one canonical Container row.

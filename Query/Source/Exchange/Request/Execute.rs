@@ -108,12 +108,14 @@ pub fn Fn(
 
 			let Observed = Surface(&Artifact)?;
 
+			let ArtifactHash = Digest::IdentityDigest::Fn(Artifact.as_bytes())
+				.Text()
+				.to_owned();
+
 			let Observation = Observation {
 				Artifact,
 
-				ArtifactHash: Digest::IdentityDigest::Fn(Artifact.as_bytes())
-					.Text()
-					.to_owned(),
+				ArtifactHash,
 
 				Context,
 

@@ -4,18 +4,18 @@
 #[salsa::input]
 pub(in crate::Demand) struct EvaluationSourceInput {
 	/// The repository-relative locator of the source file.
-	Locator: String,
+	pub Locator: String,
 
 	/// The pinned commit ID the blob is read at.
-	Revision: String,
+	pub Revision: String,
 
 	/// The demanded type name.
-	Symbol: String,
+	pub Symbol: String,
 
 	/// The source text of the blob.
-	Text: String,
+	pub Text: String,
 
 	/// The JSON-encoded import closure (`Evaluation::Dependency::Struct`
 	/// list), read at the same pinned revision and ordered dependencies first.
-	Dependency: String,
+	pub Dependency: String,
 }
