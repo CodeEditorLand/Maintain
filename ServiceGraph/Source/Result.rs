@@ -31,7 +31,7 @@ pub struct ServiceGraphResultRow {
 	pub Tauri: crate::Tauri::ServiceGraphTauri,
 }
 
-/// Canonical ServiceGraphServiceGraphResultRow Container kind (`Body =
+// Canonical ServiceGraphServiceGraphResultRow Container kind (`Body =
 // Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphResultRowKind,

@@ -1261,3 +1261,4 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use ::DeriveHandler::Handler::Project::Handler as Record;
 use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use quote::ToTokens;
+use syn::visit::Visit;

@@ -345,7 +345,7 @@ pub(super) fn Input_Digest(Root:&Path) -> Option<String> {
 	let Fact_Digest = {
 		let Facts = Store::Foundation::Family::Snapshot::Fn(&Store_Path).ok()?;
 		Facts
-			.Digest(Store::Upstream::VSCodeAPI::Descriptor().Name())
+			.Digest(&Store::Upstream::VSCodeAPI::Descriptor().Name())
 			.ok()?
 	};
 

@@ -21,53 +21,53 @@ type Rows_Reader = fn(&Path) -> Result<Vec<serde_json::Value>, String>;
 
 /// Resolve one legacy logical Rest fact key to its typed Store family name and
 /// row reader.
-fn Family(Relative:&str) -> Option<(&'static str, Rows_Reader)> {
+fn Family(Relative:&str) -> Option<(String, Rows_Reader)> {
 	match Relative {
 		"Element/Rest/Generated/Fact/schemas.json" => {
 			Some((
-				Store::Contract::Schema::Descriptor().Name,
+				Store::Contract::Schema::Descriptor().Name(),
 				Store::Contract::Schema::JSON_Rows as Rows_Reader,
 			))
 		},
 
 		"Element/Rest/Generated/Fact/surfaces.json" => {
 			Some((
-				Store::Inventory::Surface::Descriptor().Name,
+				Store::Inventory::Surface::Descriptor().Name(),
 				Store::Inventory::Surface::JSON_Rows as Rows_Reader,
 			))
 		},
 
 		"Element/Rest/Generated/Fact/proxies.json" => {
 			Some((
-				Store::Contract::Proxy::Descriptor().Name,
+				Store::Contract::Proxy::Descriptor().Name(),
 				Store::Contract::Proxy::JSON_Rows as Rows_Reader,
 			))
 		},
 
 		"Element/Rest/Generated/Fact/services.json" => {
 			Some((
-				Store::Contract::Service::Descriptor().Name,
+				Store::Contract::Service::Descriptor().Name(),
 				Store::Contract::Service::JSON_Rows as Rows_Reader,
 			))
 		},
 
 		"Element/Rest/Generated/Fact/channels.json" => {
 			Some((
-				Store::Contract::Channel::Descriptor().Name,
+				Store::Contract::Channel::Descriptor().Name(),
 				Store::Contract::Channel::JSON_Rows as Rows_Reader,
 			))
 		},
 
 		"Element/Rest/Generated/Fact/events.json" => {
 			Some((
-				Store::Lifecycle::Event::Descriptor().Name,
+				Store::Lifecycle::Event::Descriptor().Name(),
 				Store::Lifecycle::Event::JSON_Rows as Rows_Reader,
 			))
 		},
 
 		"Element/Rest/Generated/Fact/commands.json" => {
 			Some((
-				Store::Contract::Command::Descriptor().Name,
+				Store::Contract::Command::Descriptor().Name(),
 				Store::Contract::Command::JSON_Rows as Rows_Reader,
 			))
 		},
@@ -126,7 +126,7 @@ pub fn Digest(
 		};
 
 		let Digest = Snapshot
-			.Digest(Family_Name)
+			.Digest(&Family_Name)
 			.map_err(|Why| format!("implementation: {Key}: {Why}"))?;
 
 		Out.push(((*Key).to_string(), Digest));

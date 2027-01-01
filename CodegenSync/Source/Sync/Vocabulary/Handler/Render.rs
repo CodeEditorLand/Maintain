@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Found:&[Record::Struct]) -> Type<String>`: render the handler registry
+//! - `Fn(Found:&[Record::ProjectHandlerRow], Owners:&WireOwner::Rows) -> Type<String>`: render the handler registry
 //!   as a typed Rust table with `SOURCE`, `COUNT`, `Handler` and `HANDLERS`,
 //!   sorted by wire name, with every string literal body escaped through
 //!   `Hosted::Escape::Rust::Fn`.

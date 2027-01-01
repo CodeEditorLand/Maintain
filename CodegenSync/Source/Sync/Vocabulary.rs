@@ -1,9 +1,9 @@
-//! # CodegenSync::Sync::Vocabulary: the define, handler and discard vocabulary mirrors
+//! # CodegenSync::Sync::Vocabulary: the define, handler, discard and wire-owner vocabulary mirrors
 //!
 //! ## Contract
 //!
 //! - `Schema index`: declares the vocabulary artefact children `Define`,
-//!   `Discard` and `Handler`; owns no definition.
+//!   `Discard`, `Handler` and `WireOwner`; owns no definition.
 //!
 //! ## Limits
 //!
@@ -16,3 +16,5 @@ pub mod Define;
 pub mod Discard;
 
 pub mod Handler;
+
+pub mod WireOwner;

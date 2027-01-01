@@ -55,7 +55,7 @@ impl Default for ServiceGraphOptionsRow {
 	}
 }
 
-/// Canonical ServiceGraphServiceGraphOptionsRow Container kind (`Body =
+// Canonical ServiceGraphServiceGraphOptionsRow Container kind (`Body =
 // Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphOptionsRowKind,

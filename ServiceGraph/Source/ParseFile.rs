@@ -389,4 +389,5 @@ impl Parsed {
 }
 
 use bbtree::unsync::BBTreeMap;
+use Syntactic::TypeScript::Oxc::GetSpan;
 use Syntactic::TypeScript::Traverse::Visit;

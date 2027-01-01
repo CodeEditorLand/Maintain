@@ -93,6 +93,24 @@ pub fn Fn(
 		ParsedFiles.push((Module, Parsed));
 	}
 
+	let VsRootText = VsRoot.to_string_lossy().to_string();
+
+	let Resolver = crate::CreateDecoratorResolver::Fn(
+		&ByModule,
+
+		&BySymbol,
+
+		&ImportsByModule,
+
+		&RefinedByModule,
+
+		&VsRootText,
+	);
+
+	let mut Registrations: Vec<crate::Model::Registration> = Vec::new();
+
+	let mut Unresolved: Vec<crate::Model::Unresolved> = Vec::new();
+
 	let mut Dynamic = Vec::new();
 
 	for (Module, Parsed) in &ParsedFiles {

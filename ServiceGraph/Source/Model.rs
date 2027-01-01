@@ -291,7 +291,7 @@ pub fn Validate_CollectionCall(Body: &CollectionCall) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceGraphCollectionCall Container kind (`Body =
+// Canonical ServiceGraphCollectionCall Container kind (`Body =
 // CollectionCall`).
 Carrier::Define_Container_Kind!(
 	CollectionCallKind,
@@ -425,7 +425,7 @@ pub fn Validate_UnusedRegistration(
 	Ok(())
 }
 
-/// Canonical ServiceGraphUnusedRegistration Container kind (`Body =
+// Canonical ServiceGraphUnusedRegistration Container kind (`Body =
 // UnusedRegistration`).
 Carrier::Define_Container_Kind!(
 	UnusedRegistrationKind,
@@ -490,7 +490,7 @@ pub fn Validate_DynamicOnlyService(
 	Ok(())
 }
 
-/// Canonical ServiceGraphDynamicOnlyService Container kind (`Body =
+// Canonical ServiceGraphDynamicOnlyService Container kind (`Body =
 // DynamicOnlyService`).
 Carrier::Define_Container_Kind!(
 	DynamicOnlyServiceKind,
@@ -523,7 +523,7 @@ pub fn Validate_DuplicateModule(Body: &DuplicateModule) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceGraphDuplicateModule Container kind (`Body =
+// Canonical ServiceGraphDuplicateModule Container kind (`Body =
 // DuplicateModule`).
 Carrier::Define_Container_Kind!(
 	DuplicateModuleKind,
@@ -586,7 +586,7 @@ pub fn Validate_MultiRegistrant(Body: &MultiRegistrant) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceGraphMultiRegistrant Container kind (`Body =
+// Canonical ServiceGraphMultiRegistrant Container kind (`Body =
 // MultiRegistrant`).
 Carrier::Define_Container_Kind!(
 	MultiRegistrantKind,
@@ -681,7 +681,7 @@ pub fn Validate_MissingProvider(Body: &MissingProvider) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceGraphMissingProvider Container kind (`Body =
+// Canonical ServiceGraphMissingProvider Container kind (`Body =
 // MissingProvider`).
 Carrier::Define_Container_Kind!(
 	MissingProviderKind,

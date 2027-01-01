@@ -391,7 +391,7 @@ pub fn Validate_ServiceUpstream(Body: &ServiceUpstream) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceUpstream Container kind (`Body = ServiceUpstream`).
+// Canonical ServiceUpstream Container kind (`Body = ServiceUpstream`).
 Common::Define_Notice_Kind!(
 	ServiceUpstreamKind,
 	"StateAuthorityServiceUpstream",
@@ -423,7 +423,7 @@ pub fn Validate_ServiceFact(Body: &ServiceFact) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceFact Container kind (`Body = ServiceFact`).
+// Canonical ServiceFact Container kind (`Body = ServiceFact`).
 Common::Define_Notice_Kind!(
 	ServiceFactKind,
 	"StateAuthorityServiceFact",
@@ -453,7 +453,7 @@ pub fn Validate_GateFact(Body: &GateFact) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical GateFact Container kind (`Body = GateFact`).
+// Canonical GateFact Container kind (`Body = GateFact`).
 Common::Define_Notice_Kind!(
 	GateFactKind,
 	"StateAuthorityGateFact",
@@ -488,7 +488,7 @@ pub fn Validate_Projection(Body: &Projection) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical Projection Container kind (`Body = Projection`).
+// Canonical Projection Container kind (`Body = Projection`).
 Common::Define_Notice_Kind!(
 	ProjectionKind,
 	"StateAuthorityProjection",
@@ -520,7 +520,7 @@ pub fn Validate_CocoonOwnership(Body: &CocoonOwnership) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CocoonOwnership Container kind (`Body = CocoonOwnership`).
+// Canonical CocoonOwnership Container kind (`Body = CocoonOwnership`).
 Common::Define_Notice_Kind!(
 	CocoonOwnershipKind,
 	"StateAuthorityCocoonOwnership",
@@ -555,7 +555,7 @@ pub fn Validate_Mirror(Body: &Mirror) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical Mirror Container kind (`Body = Mirror`).
+// Canonical Mirror Container kind (`Body = Mirror`).
 Common::Define_Notice_Kind!(
 	MirrorKind,
 	"StateAuthorityMirror",
@@ -585,7 +585,7 @@ pub fn Validate_DomMirror(Body: &DomMirror) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DomMirror Container kind (`Body = DomMirror`).
+// Canonical DomMirror Container kind (`Body = DomMirror`).
 Common::Define_Notice_Kind!(
 	DomMirrorKind,
 	"StateAuthorityDomMirror",
@@ -617,7 +617,7 @@ pub fn Validate_RemovedSymbol(Body: &RemovedSymbol) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical RemovedSymbol Container kind (`Body = RemovedSymbol`).
+// Canonical RemovedSymbol Container kind (`Body = RemovedSymbol`).
 Common::Define_Notice_Kind!(
 	RemovedSymbolKind,
 	"StateAuthorityRemovedSymbol",
@@ -649,7 +649,7 @@ pub fn Validate_InstallSite(Body: &InstallSite) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical InstallSite Container kind (`Body = InstallSite`).
+// Canonical InstallSite Container kind (`Body = InstallSite`).
 Common::Define_Notice_Kind!(
 	InstallSiteKind,
 	"StateAuthorityInstallSite",
@@ -681,7 +681,7 @@ pub fn Validate_DomainRow(Body: &DomainRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DomainRow Container kind (`Body = DomainRow`).
+// Canonical DomainRow Container kind (`Body = DomainRow`).
 Common::Define_Notice_Kind!(
 	DomainRowKind,
 	"StateAuthorityDomainRow",
@@ -728,7 +728,7 @@ pub fn Validate_DerivedFrom(Body: &DerivedFrom) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DerivedFrom Container kind (`Body = DerivedFrom`).
+// Canonical DerivedFrom Container kind (`Body = DerivedFrom`).
 Common::Define_Notice_Kind!(
 	DerivedFromKind,
 	"StateAuthorityDerivedFrom",
@@ -750,7 +750,7 @@ impl DerivedFrom {
 	}
 }
 
-/// Canonical state-authority summary Container kind (`Body = Summary`).
+// Canonical state-authority summary Container kind (`Body = Summary`).
 Common::Define_Notice_Kind!(
 	SummaryKind,
 	"StateAuthoritySummary",
@@ -832,7 +832,7 @@ pub fn Validate_Output(Body: &Output) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical state-authority output Container kind (`Body = Output`).
+// Canonical state-authority output Container kind (`Body = Output`).
 Common::Define_Notice_Kind!(
 	OutputKind,
 	"StateAuthorityOutput",

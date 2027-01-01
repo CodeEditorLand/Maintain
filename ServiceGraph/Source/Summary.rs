@@ -123,7 +123,7 @@ impl FactsSummary {
 	}
 }
 
-/// Canonical ServiceGraphWorkbenchSummary Container kind (`Body =
+// Canonical ServiceGraphWorkbenchSummary Container kind (`Body =
 // WorkbenchSummary`).
 Carrier::Define_Container_Kind!(
 	WorkbenchSummaryKind,
@@ -217,7 +217,7 @@ impl TauriSummary {
 	}
 }
 
-/// Canonical ServiceGraphServiceGraphSummaryRow Container kind (`Body =
+// Canonical ServiceGraphServiceGraphSummaryRow Container kind (`Body =
 // Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphSummaryRowKind,

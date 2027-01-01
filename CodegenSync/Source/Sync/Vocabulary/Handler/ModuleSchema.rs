@@ -61,7 +61,7 @@ Common::Define_Notice_Kind!(
 );
 
 /// One derived row per handler record that carries an ARRT module path.
-pub fn Rows(Handlers:&[Record::Struct], Evidence:&str) -> Vec<Row> {
+pub fn Rows(Handlers:&[Record::ProjectHandlerRow], Evidence:&str) -> Vec<Row> {
 	Handlers
 		.iter()
 		.filter(|Each| !Each.Module.is_empty())
@@ -96,4 +96,4 @@ pub fn Instances(Rows:&[Row]) -> Vec<Common::Notice::Row<HandlerModuleSchema>> {
 		.collect()
 }
 
-use ::DeriveHandler::Handler::Project::Handler::ProjectHandlerRow as Record;
+use ::DeriveHandler::Handler::Project::Handler as Record;

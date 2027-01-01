@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Found:&[Record::Struct]) -> Type<String>`: render the discard
+//! - `Fn(Found:&[Record::ProjectRecordRow]) -> Type<String>`: render the discard
 //!   vocabulary as a typed Rust table with `SOURCE`, `COUNT`, `Row` and
 //!   `REASONS`, sorted by (Reason, File), with every string literal body
 //!   escaped through `Hosted::Escape::Rust::Fn`.

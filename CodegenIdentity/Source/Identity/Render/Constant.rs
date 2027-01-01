@@ -26,5 +26,6 @@ use Syntactic::TypeScript::Model::{
 			New as New_Patch,
 		},
 	},
+	Module::Section::ModuleSection as Section,
 	Value::ModelValueEnum as Value,
 };

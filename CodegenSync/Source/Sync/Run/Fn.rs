@@ -428,7 +428,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				)),
 
 				Render_Task::Route => Ok(Rendered::Route(
-					::DeriveChannel::Channel::Route::Fn::Fn(LandRoot)?.Text,
+					::DeriveChannel::Channel::Route::Fn(LandRoot)?.Text,
 				)),
 
 				Render_Task::Define => {

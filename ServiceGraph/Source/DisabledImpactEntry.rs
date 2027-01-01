@@ -32,7 +32,7 @@ pub fn Validate_ServiceGraphDisabledImpactEntry(
 	Ok(())
 }
 
-/// Canonical ServiceGraphServiceGraphDisabledImpactEntry Container kind (`Body
+// Canonical ServiceGraphServiceGraphDisabledImpactEntry Container kind (`Body
 // = Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphDisabledImpactEntryKind,
