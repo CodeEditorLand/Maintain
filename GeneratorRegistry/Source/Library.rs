@@ -900,6 +900,19 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 			Task: "task-115",
 		},
 		Emission_Exemption {
+			Source: "Element/Maintain/CodegenWindBridge/Source/WindBridge.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text only.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
 			Source: "Element/Maintain/CodegenFramework/Source/Framework.rs",
 
 			Pattern: Emission_Pattern::Fmt,
@@ -911,6 +924,32 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 			Owner: "Maintain",
 
 			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenIdentity/Source/Identity/BuildInfo/Emit.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Kind: Emission_Kind::Config,
+
+			Reason: "tauri.conf.json version splice scans an authored JSON config document, not generated source.",
+
+			Owner: "Maintain",
+
+			Task: "task-152",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenFramework/Source/AlembicRegister.rs",
+
+			Pattern: Emission_Pattern::Replace,
+
+			Kind: Emission_Kind::Doc,
+
+			Reason: "Markdown table cell escaping in the generated Alembic Register document (non-source report text).",
+
+			Owner: "Maintain",
+
+			Task: "task-152",
 		},
 	];
 
@@ -1077,13 +1116,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 			Count: 5,
 		},
 		Emission_Baseline {
-			Source: "Element/Maintain/CodegenDirectoryFence/Source/DirectoryFence/Render.rs",
-
-			Pattern: Emission_Pattern::PushStr,
-
-			Count: 1,
-		},
-		Emission_Baseline {
 			Source: "Element/Maintain/CodegenEndpoint/Source/Endpoint.rs",
 
 			Pattern: Emission_Pattern::PushStr,
@@ -1103,34 +1135,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 			Pattern: Emission_Pattern::Write,
 
 			Count: 7,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenFramework/Source/AlembicRegister.rs",
-
-			Pattern: Emission_Pattern::Replace,
-
-			Count: 6,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenIdentity/Source/Identity/BuildInfo/Emit.rs",
-
-			Pattern: Emission_Pattern::Find,
-
-			Count: 3,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenIdentity/Source/Identity/Render/Rust.rs",
-
-			Pattern: Emission_Pattern::PushStr,
-
-			Count: 3,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenIdentity/Source/Identity/Render/Rust.rs",
-
-			Pattern: Emission_Pattern::Write,
-
-			Count: 1,
 		},
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenIdentity/Source/Identity/Vocabulary/Render.rs",
@@ -1166,27 +1170,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 			Pattern: Emission_Pattern::Find,
 
 			Count: 1,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership/Families.rs",
-
-			Pattern: Emission_Pattern::Fmt,
-
-			Count: 2,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership/Families.rs",
-
-			Pattern: Emission_Pattern::PushStr,
-
-			Count: 6,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership/Families.rs",
-
-			Pattern: Emission_Pattern::Template,
-
-			Count: 2,
 		},
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenProtocol/Source/Protocol/Render.rs",
@@ -1231,20 +1214,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 			Count: 4,
 		},
 		Emission_Baseline {
-			Source: "Element/Maintain/CodegenServices/Source/Services/Registry/RenderRust.rs",
-
-			Pattern: Emission_Pattern::PushStr,
-
-			Count: 7,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenServices/Source/Services/Registry/RenderRust.rs",
-
-			Pattern: Emission_Pattern::Write,
-
-			Count: 1,
-		},
-		Emission_Baseline {
 			Source: "Element/Maintain/CodegenServices/Source/Services/Registry/RenderTypeScript.rs",
 
 			Pattern: Emission_Pattern::PushStr,
@@ -1285,83 +1254,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 			Pattern: Emission_Pattern::Find,
 
 			Count: 1,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenSync/Source/Sync/Registry/Channel/Render.rs",
-
-			Pattern: Emission_Pattern::Write,
-
-			Count: 3,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Define/Render.rs",
-
-			Pattern: Emission_Pattern::Replace,
-
-			Count: 1,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Discard/Render.rs",
-
-			Pattern: Emission_Pattern::Find,
-
-			Count: 2,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Discard/Render.rs",
-
-			Pattern: Emission_Pattern::Fmt,
-
-			Count: 1,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Discard/Render.rs",
-
-			Pattern: Emission_Pattern::PushStr,
-
-			Count: 6,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Discard/Render.rs",
-
-			Pattern: Emission_Pattern::Write,
-
-			Count: 4,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Handler/Render.rs",
-
-			Pattern: Emission_Pattern::PushStr,
-
-			Count: 7,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Handler/Render.rs",
-
-			Pattern: Emission_Pattern::Write,
-
-			Count: 4,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/WireOwner/Render.rs",
-
-			Pattern: Emission_Pattern::PushStr,
-
-			Count: 10,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/WireOwner/Render.rs",
-
-			Pattern: Emission_Pattern::Replace,
-
-			Count: 1,
-		},
-		Emission_Baseline {
-			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/WireOwner/Render.rs",
-
-			Pattern: Emission_Pattern::Write,
-
-			Count: 8,
 		},
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenTerminalRegistry/Source/TerminalRegistry.rs",
@@ -2502,6 +2394,8 @@ pub fn Generators() -> &'static [Generator] {
 				"Target/Knowledge.redb#Contract.Service",
 				"Target/Knowledge.redb#Inventory.Surface",
 				"Target/Knowledge.redb#Lifecycle.Event",
+				"Target/Knowledge.redb#Upstream.EffectClaim",
+				"Target/Knowledge.redb#Upstream.EffectClaimSnapshot",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Alias.rs",
@@ -3327,6 +3221,8 @@ pub fn Generators() -> &'static [Generator] {
 				"Target/Knowledge.redb#DerivedSurface",
 				"Target/Knowledge.redb#DerivedProtocol",
 				"Target/Knowledge.redb#DerivedMainThreadProtocol",
+				"Target/Knowledge.redb#Upstream.EffectClaim",
+				"Target/Knowledge.redb#Upstream.EffectClaimSnapshot",
 				"Element/Common/Configuration/Source/Contract/Authentication/DTO.rs",
 				"Element/Common/Configuration/Source/Contract/Chat/DTO.rs",
 				"Element/Common/Configuration/Source/Contract/Comments/DTO.rs",
@@ -4439,6 +4335,58 @@ pub fn Generators() -> &'static [Generator] {
 			Language: Language::TypeScript,
 		},
 		Generator {
+			ID: "Maintain.Codegen.WindBridge",
+
+			Owner: "Maintain",
+
+			Producer: "Maintain Codegen WindBridge",
+
+			Source: "Element/Maintain/CodegenWindBridge/Source/WindBridge.rs",
+
+			Version: "1.0.0",
+
+			Schema: "Land.Codegen.WindBridge/1",
+
+			Certificate: "",
+
+			Regen: "cargo run -q -p Maintain -- Codegen WindBridge",
+
+			Policy: "CheckedIn",
+
+			Certificate_Policy: "GateOnly",
+
+			Status: "Registered",
+
+			Model: "Common::Domain::WindBridge::{Tiles,Redirects} schema rows validated by Tiles::Validate/Redirects::Validate and rendered through the TypeScript Syntactic machine",
+
+			Inputs: &[
+				"Element/Common/Configuration/Source/Domain/WindBridge",
+			],
+
+			Outputs: &[
+				"Element/Wind/Source/Registry/Tiles/Generated/WindTiles.ts",
+				"Element/Wind/Source/Shim/Generated/ServiceRedirects.ts",
+			],
+
+			Renderer: "Raw",
+
+			Effect: "Emit the Wind bridge tile rows and the swallowed-method redirect rows from the Common WindBridge schema when their bytes differ",
+
+			Gate: "CodegenCheck",
+
+			Verb: "WindBridge",
+
+			Renderers: &[
+				"Element/Maintain/CodegenWindBridge/Source/WindBridge.rs",
+				"Element/Common/Configuration/Source/Domain/WindBridge/Tiles.rs",
+				"Element/Common/Configuration/Source/Domain/WindBridge/Redirects.rs",
+			],
+
+			Mechanism: Mechanism::Syntactic,
+
+			Language: Language::TypeScript,
+		},
+		Generator {
 			ID: "Maintain.Codegen.Framework",
 
 			Owner: "Maintain",
@@ -4885,7 +4833,8 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Common/Configuration/Source/Provider",
 					"Element/Common/Configuration/Source/ObjectOwnership",
 					"Element/Common/Configuration/Source/Generated",
-					"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
+					"Target/Knowledge.redb#Upstream.EffectClaim",
+					"Target/Knowledge.redb#Upstream.EffectClaimSnapshot",
 					"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 				],
 

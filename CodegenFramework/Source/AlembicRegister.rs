@@ -463,11 +463,11 @@ pub fn Render_TypeScript_Interface() -> String {
 		.map(|Each| format!("\t\t\"{Each}\","))
 		.collect::<Vec<_>>()
 		.join("\n");
-	Interface_Template()
-		.replace("__UNION__", &Union)
-		.replace("__FIELDS__", &Fields)
-		.replace("__VALUES__", &Values)
-		.replace("__ALL__", &All)
+	let Template = Interface_Template();
+	let Template = Hosted::Text::ReplaceCaseInsensitive::Fn(Template, "__UNION__", &Union);
+	let Template = Hosted::Text::ReplaceCaseInsensitive::Fn(&Template, "__FIELDS__", &Fields);
+	let Template = Hosted::Text::ReplaceCaseInsensitive::Fn(&Template, "__VALUES__", &Values);
+	Hosted::Text::ReplaceCaseInsensitive::Fn(&Template, "__ALL__", &All)
 }
 
 /// Renders the canonical TypeScript function mirror (constructors, register

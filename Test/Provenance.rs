@@ -1968,6 +1968,10 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 				Namespace: String::from("vscode"),
 
 				Name: String::from("test"),
+
+				Kind: String::from("function"),
+
+				Documentation: String::new(),
 			}],
 		)
 		.expect("change vscode dts surface table");

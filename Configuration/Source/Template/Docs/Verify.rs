@@ -1190,7 +1190,7 @@ fn Check_Caches(LandRoot:&Path, Out:&mut Outcome) {
 }
 
 
-/// Canonical ConfigurationOutcome Container kind (`Body = Outcome`).
+// Canonical ConfigurationOutcome Container kind (`Body = Outcome`).
 Common::Define_Notice_Kind!(
 	OutcomeKind,
 	"ConfigurationOutcome",

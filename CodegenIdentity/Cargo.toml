@@ -36,6 +36,9 @@ Store = { workspace = true }
 Syntactic = { workspace = true }
 
 # --- External crates ---
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
+syn = { workspace = true }
 bbtree = { workspace = true }
 chrono = { workspace = true }
 serde = { workspace = true }

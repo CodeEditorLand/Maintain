@@ -252,6 +252,7 @@ impl Hosted::Derivation::Domain for Domain {
 			"Event",
 			"Surface",
 			"EffectClaim",
+			"EffectClaimSnapshot",
 			"VSCodeAPI",
 			"VSCodeDTSSurface",
 		] {

@@ -76,7 +76,7 @@ pub fn Validate_Artifact(Body:&LedgerArtifactRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ledger-artifact Container kind (`Body = Struct`).
+// Canonical ledger-artifact Container kind (`Body = Struct`).
 Common::Define_Notice_Kind!(
 	LedgerArtifactKind,
 	"LedgerArtifact",

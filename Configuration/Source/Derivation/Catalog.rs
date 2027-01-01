@@ -1034,6 +1034,44 @@ fn Behaviors() -> Vec<Behavior> {
 				)
 			},
 		},
+		Behavior {
+			ID:"Maintain.GroveAPIBridge",
+
+			Domain_ID:|| crate::Derivation::GroveAPIBridge::Domain_ID,
+
+			Version:|| crate::Derivation::GroveAPIBridge::Domain_Version,
+
+			Run:|Machine, Root| {
+				let Outcome = Machine
+					.Derive::<crate::Derivation::GroveAPIBridge::Domain>(
+						&crate::Derivation::GroveAPIBridge::Input {
+							Root:Root.to_path_buf(),
+						},
+					)?;
+
+				Ok(Outcome.Certificate)
+			},
+
+			Emit:|Machine, Root| {
+				Emit_Domain::<crate::Derivation::GroveAPIBridge::Domain>(
+					Root,
+					Machine,
+					&crate::Derivation::GroveAPIBridge::Input {
+						Root:Root.to_path_buf(),
+					},
+				)
+			},
+
+			Check:|Machine, Root| {
+				Check_Domain::<crate::Derivation::GroveAPIBridge::Domain>(
+					Root,
+					Machine,
+					&crate::Derivation::GroveAPIBridge::Input {
+						Root:Root.to_path_buf(),
+					},
+				)
+			},
+		},
 	]
 }
 

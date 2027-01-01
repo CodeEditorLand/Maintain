@@ -378,7 +378,7 @@ pub fn Validate_Resolved(Body:&Resolved) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ConfigurationResolved Container kind (`Body = Resolved`).
+// Canonical ConfigurationResolved Container kind (`Body = Resolved`).
 Common::Define_Notice_Kind!(
 	ResolvedKind,
 	"ConfigurationResolved",

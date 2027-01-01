@@ -148,7 +148,7 @@ pub fn Validate_Counter_Row(Body:&CounterRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical MeasurementCounterRow Container kind (`Body = CounterRow`).
+// Canonical MeasurementCounterRow Container kind (`Body = CounterRow`).
 Common::Define_Notice_Kind!(
 	CounterRowKind,
 	"MeasurementCounterRow",

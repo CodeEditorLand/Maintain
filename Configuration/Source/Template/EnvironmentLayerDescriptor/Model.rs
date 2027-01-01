@@ -79,7 +79,7 @@ pub fn Validate_Layer(Body:&Layer) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ConfigurationLayer Container kind (`Body = Layer`).
+// Canonical ConfigurationLayer Container kind (`Body = Layer`).
 Common::Define_Notice_Kind!(
 	LayerKind,
 	"ConfigurationLayer",
@@ -106,7 +106,7 @@ pub fn Validate_Inventory_Layer(Body:&Inventory_Layer) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ConfigurationInventory_Layer Container kind (`Body = Inventory_Layer`).
+// Canonical ConfigurationInventory_Layer Container kind (`Body = Inventory_Layer`).
 Common::Define_Notice_Kind!(
 	Inventory_LayerKind,
 	"ConfigurationInventory_Layer",

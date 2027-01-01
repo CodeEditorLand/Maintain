@@ -97,6 +97,21 @@ pub struct Gate {
 
 	pub Description:&'static str,
 
+	/// Typed invariant kind of the generated VerificationMatrix coverage row.
+	pub Kind:::VerificationMatrix::Model::Invariant_Kind,
+
+	/// Owning source file for the generated VerificationMatrix coverage row.
+	pub Source:&'static str,
+
+	/// Rust unit-test anchors verified by the generated coverage row.
+	pub Unit_Tests:&'static [::VerificationMatrix::Model::Test_Reference],
+
+	/// Vitest test anchors verified by the generated coverage row.
+	pub Vitest_Tests:&'static [::VerificationMatrix::Model::Test_Reference],
+
+	/// Negative controls that prove this gate can fail.
+	pub Negative_Controls:&'static [::VerificationMatrix::Model::Negative_Control],
+
 	/// Whether the runner needs the resolved Land root.
 	pub Needs_Root:bool,
 
@@ -113,6 +128,21 @@ pub struct Validator {
 
 	pub Description:&'static str,
 
+	/// Typed invariant kind of the generated VerificationMatrix coverage row.
+	pub Kind:::VerificationMatrix::Model::Invariant_Kind,
+
+	/// Owning source file for the generated VerificationMatrix coverage row.
+	pub Source:&'static str,
+
+	/// Rust unit-test anchors verified by the generated coverage row.
+	pub Unit_Tests:&'static [::VerificationMatrix::Model::Test_Reference],
+
+	/// Vitest test anchors verified by the generated coverage row.
+	pub Vitest_Tests:&'static [::VerificationMatrix::Model::Test_Reference],
+
+	/// Negative controls that prove this validator can fail.
+	pub Negative_Controls:&'static [::VerificationMatrix::Model::Negative_Control],
+
 	/// Explicit inputs that map changed files and generator rows to this
 	/// validator.
 	pub Inputs:&'static [Input_Declaration],
@@ -122,6 +152,33 @@ pub struct Validator {
 	) -> ::ValidateModel::Report::Report,
 }
 
+/// Builds one VerificationMatrix test anchor for a registry descriptor row.
+const fn Declare_Test(
+	Path:&'static str,
+	Name:&'static str,
+) -> ::VerificationMatrix::Model::Test_Reference {
+	::VerificationMatrix::Model::Test_Reference { Path, Name }
+}
+
+/// Builds one unit-test negative control anchor for a registry descriptor row.
+const fn Declare_Unit_Control(
+	Reference:&'static str,
+) -> ::VerificationMatrix::Model::Negative_Control {
+	::VerificationMatrix::Model::Negative_Control {
+		Kind:::VerificationMatrix::Model::Control_Kind::Unit_Test,
+		Reference,
+	}
+}
+
+/// Builds one vitest negative control anchor for a registry descriptor row.
+const fn Declare_Vitest_Control(
+	Reference:&'static str,
+) -> ::VerificationMatrix::Model::Negative_Control {
+	::VerificationMatrix::Model::Negative_Control {
+		Kind:::VerificationMatrix::Model::Control_Kind::Vitest_Test,
+		Reference,
+	}
+}
 /// Declares the one authored codegen verb table and emits the clap enum, the
 /// build-operation order and the registry rows from the same declaration.
 ///
@@ -219,6 +276,7 @@ Define_Codegen_Verb_Table! {
 		Route, "Route", "Emit Cocoon's route-policy table and Wind's route catalog and presets from the Common route table.", Some(25), "", Run_Route,
 		Framework, "Framework", "Emit the human-readable framework register document from the Carrier framework descriptor rows.", Some(26), "", Run_Framework,
 		Alembic, "Alembic", "Emit the Alembic Register document and TypeScript mirror from the Carrier Alembic rows and publish the derived alembic flow and benchmark report rows.", Some(27), "", Run_Alembic,
+		WindBridge, "WindBridge", "Emit the Wind bridge tile and redirect projections from the Common WindBridge schema.", Some(28), "", Run_WindBridge,
 }
 
 /// Every `Codegen::Engine::Verb::Enum` variant in clap enum order.
@@ -249,6 +307,19 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Name:"FeatureMatrixCheck",
 
 			Description:"FeatureMatrix::Derive::Fn succeeds and every structural invariant holds",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Unit_Tests:&[
+				Declare_Test("Element/Maintain/Test/FeatureMatrix.rs", "matrix_derives_all_profiles_features_capabilities_and_knowledge"),
+				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "FeatureMatrix_Provenance_Equals_Rendered_Canonical_Certificate"),
+			],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/FeatureMatrix.rs#feature_matrix_validate_rejects_tampered_capability_and_missing_feature")],
 
 			Needs_Root:true,
 
@@ -282,6 +353,19 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"FeatureCore::Validate::Check reports no non-Ok invariant",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Unit_Tests:&[
+				Declare_Test("Element/Maintain/Test/FeatureRouting.rs", "composes_unified_core_for_every_profile"),
+				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
+			],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
+
 			Needs_Root:true,
 
 			Inputs:&[
@@ -308,6 +392,16 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Name:"FeatureCoverageCheck",
 
 			Description:"FeatureCoverage::Validate::Check reports no non-Ok exhaustiveness invariant",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
 
 			Needs_Root:true,
 
@@ -338,6 +432,19 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Reactor conformance rows consistency and fresh canonical certificate",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Unit_Tests:&[
+				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Conformance_Committed_Certificate_Equals_Derived_Outcome"),
+				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Conformance_Domain_Attests_Manifest_And_Reuses"),
+			],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Derivation/Machine.rs#Conformance_Rejects_Inconsistent_Manifest_In_Scratch")],
+
 			Needs_Root:true,
 
 			Inputs:&[
@@ -363,6 +470,19 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Feature x strategy x flavor conformance matrix invariants and freshness",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Unit_Tests:&[
+				Declare_Test("Element/Maintain/Test/FeatureConformance.rs", "conformance_gate_passes_on_the_repository"),
+				Declare_Test("Element/Maintain/Test/FeatureConformance.rs", "conformance_matrix_is_green_for_all_profiles_plans_and_flavors"),
+			],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
+
 			Needs_Root:true,
 
 			Inputs:&[
@@ -385,6 +505,16 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"ReactorCommands/ReactorDomainCommands descriptor metadata and ReactorSchema canonical projection derivation report no Problems",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
+
 			Needs_Root:true,
 
 			Inputs:&[
@@ -406,6 +536,16 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Static upstream test-build contract derivation reports no Problems",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Derivation/TestBuildContract.rs", "TestBuildContract_Derives_Real_Contract_And_Reuses")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Derivation/TestBuildContract.rs#TestBuildContract_Rejects_Drifted_Scratch_Tree")],
+
 			Needs_Root:true,
 
 			Inputs:&[
@@ -423,6 +563,19 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Name:"LanguageAssociationsGate",
 
 			Description:"Language-association tables and canonical certificate are fresh and valid",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Unit_Tests:&[
+				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
+				Declare_Test("Element/Maintain/Test/Provenance.rs", "ManifestCoversEveryLedgerRow"),
+			],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
 
 			Needs_Root:true,
 
@@ -448,6 +601,19 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Static asset MIME rows and localized theme tables are fresh and valid",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Unit_Tests:&[
+				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
+				Declare_Test("Element/Maintain/Test/Provenance.rs", "ManifestCoversEveryLedgerRow"),
+			],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
+
 			Needs_Root:true,
 
 			Inputs:&[
@@ -472,6 +638,16 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Typed command-wire module and certificate are fresh and valid",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Test/CommandWire.rs", "Domain_Derives_Typed_Command_Wire_Tables_And_Certificate")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/CommandWire.rs#Facts_Parse_Variants_Refuses_Undocumented_Variant")],
+
 			Needs_Root:true,
 
 			Inputs:&[
@@ -492,6 +668,19 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Name:"DecisionPolicyCheck",
 
 			Description:"Decision policy derivation and projections are fresh and valid",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Unit_Tests:&[
+				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
+				Declare_Test("Element/Maintain/Test/Provenance.rs", "GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild"),
+			],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
 
 			Needs_Root:true,
 
@@ -515,6 +704,19 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Single-authority state matrix projection is fresh",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Unit_Tests:&[
+				Declare_Test("Element/Maintain/Test/Provenance.rs", "GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild"),
+				Declare_Test("Element/Maintain/Test/StageCache.rs", "StateAuthorityPublishCachesHitAndExplainsChanges"),
+			],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
+
 			Needs_Root:true,
 
 			Inputs:&[
@@ -533,6 +735,19 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Name:"BuildIntegralityCheck",
 
 			Description:"The normal build graph reaches every registered producer, domain, gate and validator",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
+
+			Unit_Tests:&[
+				Declare_Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
+				Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
+			],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
 
 			Needs_Root:true,
 
@@ -563,6 +778,19 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Name:"OwnershipMapCheck",
 
 			Description:"Ownership::Check::Fn: every generated artifact has an owner/producer and declared consumers; no internal JSON remains; generated/bundle/package/database/cache sizes stay within relative ratchets or explicit allowances",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Ownership/Check.rs",
+
+			Unit_Tests:&[
+				Declare_Test("Element/Maintain/Test/Validate.rs", "ownership_flags_declared_checked_in_output_missing_on_disk"),
+				Declare_Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
+			],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
 
 			Needs_Root:true,
 
@@ -608,6 +836,19 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Build::Order::Fn: producer/stage dependencies are acyclic and no new unowned generated input remains",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Build/Order.rs",
+
+			Unit_Tests:&[
+				Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
+				Declare_Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
+			],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
+
 			Needs_Root:true,
 
 			Inputs:&[
@@ -633,6 +874,19 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Name:"WorkspaceTopologyCheck",
 
 			Description:"WorkspaceTopology::Check::Fn: package exports/dependencies, tsconfig paths, source aliases, Cargo members/workspace dependencies and crate edges match the topology projection",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+
+			Source:"Element/Maintain/WorkspaceTopology/Source/Check.rs",
+
+			Unit_Tests:&[
+				Declare_Test("Element/Maintain/Test/Validate.rs", "workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift"),
+				Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
+			],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
 
 			Needs_Root:true,
 
@@ -660,6 +914,19 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"The whole Validate registry runs through Validate::Run_Gated and reports no Error rows",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Unit_Tests:&[
+				Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
+				Declare_Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
+			],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
+
 			Needs_Root:true,
 
 			Inputs:&[
@@ -685,6 +952,19 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Description:"Portable relative performance budgets: catalog invariants hold and recorded traces show no meaningful regression",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Performance/Gate.rs",
+
+			Unit_Tests:&[
+				Declare_Test("Element/Maintain/Test/Performance.rs", "Gate_Validates_Catalog_And_Fails_Only_On_Regression"),
+				Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
+			],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
+
 			Needs_Root:true,
 
 			Inputs:&[
@@ -706,6 +986,16 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Name:"FunctionalityRegistryCheck",
 
 			Description:"Functionality::Catalog/Validate/Measure and Claims::Validate_All: no duplicate IDs or claims, required fields and evidence anchors present, closed family/plane/primitive labels, Missing/Stub/FallbackOnly rows as explicit Placeholder Containers, unresolved anchors refused and Container single-unit measurement consistent; persisted FunctionalityRegistry Derived rows (Producer Maintain.Functionality, v2 canonical slots, codec round trip, catalog count, persisted-row equality) validate through Derivation::Functionality::Rows/Publish",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
 
 			Needs_Root:true,
 
@@ -820,6 +1110,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Runtime build-define tables agree with their authored owners",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/FeatureMatrix.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Test/FeatureMatrix.rs", "cargo_features_of_maps_declared_tiers_and_flags")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/FeatureMatrix.rs#feature_matrix_validate_rejects_tampered_capability_and_missing_feature")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Defines.rs",
@@ -838,6 +1138,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"tauri-config",
 
 			Description:"Tauri configuration invariants",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs", "CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -858,6 +1168,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"dto-contracts",
 
 			Description:"DTO wire-name, alias, optionality and certificate contract checks",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/DTO_Contracts.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/CodegenContract/Source/Contract/Tests.rs", "Renderers_Are_Deterministic_And_Provenanced")],
+
+			Vitest_Tests:&[Declare_Test("Element/Common/tests/CrossLanguage.test.ts", "decodes canonical and legacy Output payloads and encodes canonical wire JSON")],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#dto_contracts_accepts_minimal_manifest_and_flags_structural_violations")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -885,6 +1205,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Generated runtime TypeScript parses and matches its owners",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Runtime_Ts.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#runtime_rust_hits_ignore_value_bindings_named_like_parser_crates")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Runtime_Ts.rs",
@@ -910,6 +1240,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Derived fact key tables agree with protocol facts and Route.rs",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Facts.rs", "Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Facts.rs#Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Fact_Derived_Keys.rs",
@@ -933,6 +1273,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"facts",
 
 			Description:"Rest fact snapshot exists and is fresh",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Facts.rs", "Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Facts.rs#Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -963,6 +1313,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Knowledge DCE plan, certificate, state and route dispatch parity",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Knowledge_DCE_Parity.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Test/KnowledgeDCE.rs", "overlays_parse_nested_tiers_and_product_flavor")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/KnowledgeDCE.rs#stage_keys_change_when_a_decision_changes")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Knowledge_DCE_Parity.rs",
@@ -987,6 +1347,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Shared-framework hard rules and ratchet baselines",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs",
@@ -1008,6 +1378,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Bundle DCE decisions agree with their owners",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/FeatureMatrix.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Test/FeatureMatrix.rs", "cargo_features_of_maps_declared_tiers_and_flags")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/FeatureMatrix.rs#feature_matrix_validate_rejects_tampered_capability_and_missing_feature")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Bundle_DCE.rs",
@@ -1023,6 +1403,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Derivation catalog metadata, certificates and profile/feature matrix",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Derivations.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#derivations_flags_missing_ledger_and_fact_problems")],
+
 			Inputs:Derived_Derivation_Inputs(),
 
 			Run:crate::Validate::Check::Derivations::Run,
@@ -1031,6 +1421,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"provenance",
 
 			Description:"Generated-artifact provenance manifest digests are fresh and declared generated outputs (including directories, JSON certificates, TOML metadata, protocol and npm configuration outputs) carry no stale source/module paths, retired crate/module markers or template markers",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Ownership/Render.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Artifact_Without_Producer")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1057,6 +1457,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"tauri-surface",
 
 			Description:"Tauri command/ACL/CSP/MIME surface and per-profile capabilities",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs", "CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1088,6 +1498,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Embedded Tauri runtime scripts parse and carry no unresolved placeholders",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs", "CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/ToolsCore/Source/TauriScripts.rs",
@@ -1101,6 +1521,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"tauri-global-api",
 
 			Description:"Tauri global API stays lazy",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs", "CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1133,6 +1563,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Vendored Tauri/Tao/Wry patch registry and helper wiring",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs", "CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Tools/TauriPatchBoundary.rs",
@@ -1151,6 +1591,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"build-config",
 
 			Description:"Cargo/Tauri build configuration invariants",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/ToolsCore/Source/BuildConfig.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/ToolsCore/Source/BuildConfig/Tests.rs", "RepositoryBuildConfigPasses")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/ToolsCore/Source/BuildConfig/Tests.rs#ConfigProfileJobsAndLtoAreReported")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1174,6 +1624,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"nls",
 
 			Description:"NLS localization artifacts and typed projections are current",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/ToolsCore/Source/NLS.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/ToolsCore/Source/NLS/Tests.rs", "ConsistentArtefactsPassEveryCheck")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/ToolsCore/Source/NLS/Tests.rs#MetadataMismatchAndMissingSlotAreReported")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1203,6 +1663,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Derived coverage summary tables and the derived section 6 gap register",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/ToolsCore/Source/CoverageMatrix.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/ToolsCore/Source/CoverageMatrix.rs",
@@ -1228,6 +1698,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Static workbench DI, service bag and Tauri state graph",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+
+			Source:"Element/Maintain/ServiceGraph/Source/Check.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Test/ServiceGraph.rs", "Disabled_Impact_Reports_Service_Left_Without_Registrant")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/ServiceGraph.rs#Disabled_Impact_Reports_Service_Left_Without_Registrant")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/ServiceGraph/Source",
@@ -1252,6 +1732,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"OXC parser facade boundaries",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Oxc_Facade.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Test/OxcFacade.rs", "scan_text_counts_direct_imports_ast_visit_and_qualified_paths")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/OxcFacade.rs#scan_text_counts_direct_imports_ast_visit_and_qualified_paths")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Oxc_Facade.rs",
@@ -1269,6 +1759,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"acronym-naming",
 
 			Description:"Canonical acronym casing, full words and present-tense action names in first-party source and generator output",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Acronym_Naming.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#acronym_naming_ratchet_reports_only_words_absent_from_the_baseline")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1292,6 +1792,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Dependency graph policy and layering",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Dependency_Graph.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Dependency_Graph.rs",
@@ -1310,6 +1820,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"dependency-pins",
 
 			Description:"Typed upstream/dependency pin manifest agrees with Cargo, package, pnpm, product and gitlink pins",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Dependency_Pins.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Dependency/Source/Manifest.rs", "a_duplicate_crate_pin_is_refused")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Dependency/Source/Manifest.rs#a_duplicate_crate_pin_is_refused")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1341,6 +1861,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Upstream test applicability overlay and owners",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Test_Applicability.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#test_applicability_rejects_structural_violations")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Test_Applicability.rs",
@@ -1356,6 +1886,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"inventory-drift",
 
 			Description:"Authored inventory drift",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Inventory_Drift.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#inventory_drift_flags_swallow_policy_and_directory_fence_drift")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1402,6 +1942,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"No maintained generator or wrapper scripts under Element",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Generator_Scripts.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Generator_Scripts.rs",
@@ -1421,6 +1971,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"No local test guard or fixture-helper redefinitions where shared TestSupport owners fit",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Guard.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#duplicate_guard_reports_local_guards_and_accepts_shared_owners")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Guard.rs",
@@ -1435,6 +1995,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"json-boundary",
 
 			Description:"JSON is only used at wire, fixture or report boundaries",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Ownership/Contract.rs#Finding_Internal_JSON",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Internal_JSON")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1453,6 +2023,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"boundary-tokens",
 
 			Description:"Protocol handlers decode JSON through the shared boundary runtime, not raw JSON.parse/serde_json",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Boundary_Tokens.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[Declare_Test("Element/Wind/Test/BoundaryCodec.test.ts", "DecodeJSON rejects malformed, forbidden and over-depth payloads")],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1501,6 +2081,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Certificates are built and rendered through Hosted::Provenance::Emit, not literal builders",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Certificate_Literals.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Provenance.rs#CoverageRequiresExplicitCertificatePolicy")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Certificate_Literals.rs",
@@ -1537,6 +2127,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"No swallowed failures in first-party source",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline")],
+
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs"),
 				Declare_File("Element/Maintain/Configuration/Validate/Baseline/silent-failure.json"),
@@ -1561,6 +2161,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"MainThread protocol policy invariants",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/MainThreadPolicy.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs", "Contract_Rejects_Missing_Explicit_Contract_Fields")],
+
+			Vitest_Tests:&[Declare_Test("Element/Cocoon/Test/MainThreadOwnership.test.ts", "counts the explicit contract and classifies all 35 language registrations as StockRenderer")],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs#Contract_Rejects_Missing_Explicit_Contract_Fields")],
+
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/MainThreadPolicy.rs"),
 				Declare_File("Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol"),
@@ -1574,6 +2184,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"ownership",
 
 			Description:"Generated artifact ownership map, declared consumers, internal-JSON drift and relative size budgets/ratchets",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Ownership/Contract.rs#Finding_Artifact_Without_Producer",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Artifact_Without_Producer")],
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Ownership"),
@@ -1602,6 +2222,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Producer and stage build-order graph is acyclic and declares every generated input",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Build/Order.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Build/Order/Tests.rs", "Stages_Derive_Export_And_Legacy_Order_From_Declarations")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Build/Order/Tests.rs#Check_Refuses_Producer_Cycle")],
+
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Build/Order.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Build/Order"),
@@ -1617,6 +2247,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"workspace-topology",
 
 			Description:"Workspace topology: package exports/dependencies, tsconfig paths, source aliases, Cargo members/workspace dependencies and crate edges match the derived topology",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
+
+			Source:"Element/Maintain/WorkspaceTopology/Source/Library.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/WorkspaceTopology/Source/Tests.rs", "Relative_Path_Resolves_Source_Alias_Targets")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift")],
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/WorkspaceTopology/Source"),
@@ -1640,6 +2280,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Environment registry rows are unique and raw std::env::var/process.env reads stay ratcheted outside Hosted::Environment::Read and the generated EnvironmentRegistry/Reader.ts read/write helpers (the raw-read scan/baselines are owned by Build_Environment_Read_Check)",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs", "mountain_consumers_resolve_the_generated_environment")],
+
+			Vitest_Tests:&[Declare_Test("Element/Common/tests/EnvironmentRegistry.test.ts", "re-exports the compact reader/writer and owner modules from the main projection")],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#environment_registry_flags_new_raw_reads")],
+
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs"),
 				Declare_File("Element"),
@@ -1654,6 +2304,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"verification-matrix",
 
 			Description:"Typed verification matrix: every invariant has a check, every probe has a negative control, and every registered validator and packaged conformance scenario is mapped",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/VerificationMatrix.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/VerificationMatrix/Tests.rs#Probe_Without_Negative_Control_Fails")],
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/VerificationMatrix"),
@@ -1676,6 +2336,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Per-object ownership family contract, runtime registries, generated projections and command-id uniqueness",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Object_Ownership.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Common/Configuration/Source/ObjectOwnership/Test.rs", "Authored_Table_Validates_And_Covers_Every_Family")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Common/Configuration/Source/ObjectOwnership/Test.rs#Duplicate_Prefix_And_Missing_Family_Are_Refused")],
+
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Object_Ownership.rs"),
 				Declare_File("Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership.rs"),
@@ -1692,6 +2362,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"readiness-literals",
 
 			Description:"Readiness timeout/retry values come from the authored policy and raw polling timers are ratcheted",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Readiness_Literals.rs",
+
+			Unit_Tests:&[Declare_Test("Substrate/Hosted/Test/Policy.rs", "Retries_Transient_Failure_With_Bounded_Backoff")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Substrate/Hosted/Test/Policy.rs#Authored_Operation_Classes_Back_Class_Ceilings")],
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Readiness_Literals.rs"),
@@ -1718,6 +2398,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"port-channel-literals",
 
 			Description:"Fixed endpoint ports and canonical channel wires come from generated owners, not raw literals",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Port_Channel_Literals.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#port_channel_literals_flags_raw_literals_and_skips_tests_and_comments")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1746,6 +2436,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"duplicate-identity",
 
 			Description:"Provider-registration, ownership, channel and static DOM identity tables carry one row per key",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[Declare_Test("Element/Sky/Test/BridgeOwnership.test.ts", "Bridge registers one listener per channel")],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Invariants")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1787,6 +2487,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Authored Markdown generated-path references resolve to existing or declared artifacts",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs", "GeneratedReferencesExcludeTemplatesAndUpstreamPaths")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs#GeneratedReferencesExcludeTemplatesAndUpstreamPaths")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs",
@@ -1813,6 +2523,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"session-scope",
 
 			Description:"Module-level mutable maps in bridge/relay paths are registered session state or ratcheted legacy rows",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+
+			Source:"Element/Common/tests/SessionScope.test.ts",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[Declare_Test("Element/Common/tests/SessionScope.test.ts", "two restarts leave no stale handles, providers or terminal owners")],
+
+			Negative_Controls:&[Declare_Vitest_Control("Element/Common/tests/SessionScope.test.ts#two restarts leave no stale handles, providers or terminal owners")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1850,6 +2570,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Raw spawn, runtime, pool and process construction live in Hosted::Execution, not per-Element sites",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Execution_Spawn.rs",
+
+			Unit_Tests:&[Declare_Test("Substrate/Hosted/Test/Process.rs", "Captures_Stdout_And_Exit_Code")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Execution_Spawn.rs",
@@ -1864,6 +2594,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"reload-lifecycle",
 
 			Description:"Reload and restart flows use the ordered lifecycle owner phases",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Reload_Lifecycle.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs", "Canonical_Order_Is_Quiesce_Through_Restore")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1893,6 +2633,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"First-party stateful and derived collections use bbtree BBTreeMap/BBTreeSet instead of std BTreeMap/BTreeSet/HashMap/HashSet (documented exceptions only), and generated templates and generated Rust outputs emit bbtree maps",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/BBTree_Adoption.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/BBTree_Adoption.rs",
@@ -1908,6 +2658,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"whole-file-read",
 	
 			Description:"Whole-file reads in Element and Substrate Source do not feed pure hash, compare or copy paths (streaming owners only; contract-required APIs allowlisted with reasons)",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Whole_File_Read.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners")],
 	
 			Inputs:inputs!(
 				Declare_File(
@@ -1923,6 +2683,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"surface-descriptor",
 
 			Description:"Canonical SurfaceDescriptor rows: every typed VS Code surface member has one row with owner, codec, policy, provenance, state and verification; generated projections are fresh; no hand-written Rust bridge struct exists outside Common::Surface::Runtime",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Surface_Descriptor.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Common/Configuration/Source/Surface/Test.rs", "Descriptor_Rejects_Missing_Owner_And_Duplicate_Address")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Common/Configuration/Source/Surface/Test.rs#Descriptor_Rejects_Missing_Owner_And_Duplicate_Address")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1951,6 +2721,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Routed capability attribution over SurfaceDescriptor rows: every Common::IPC::Channel::Route::Tier routed IPC/handler/surface member carries the derived capability, tier default, OwnerGate/Tier guard, Rust host owner/implementation/state and concrete tests/derived source anchors, with one Service row per routed capability",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs", "NegativeControlRejectsMisattributedCapabilityRow")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs#NegativeControlRejectsMisattributedCapabilityRow")],
+
 			Inputs:inputs!(
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs",
@@ -1971,6 +2751,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"hand-defined",
 
 			Description:"No new hand-defined fact tables in VS Code fact domains: existing authored or pending-migration tables are owned baseline exceptions with a derived-source replacement; stale exceptions warn",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Hand_Defined.rs",
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#hand_defined_flags_new_table_and_stale_baseline")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1995,6 +2785,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"shape-exhaustiveness",
 
 			Description:"Every canonical VS Code shape family (TS declarations, MainThread shapes, transport entries/channels, EffectClaims, providers, objects, context keys, FeatureGraph build/profile rows, Surface rows, Swallow policy, contributions, upstream version) maps to a SurfaceDescriptor row; missing/extra/unrepresented shapes and Missing/Stub implementations fail closed",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Shape_Exhaustiveness.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Shape_Exhaustiveness.rs", "Missing_Addresses_Reports_Missing_Shape_And_Accepts_Present_Shape")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#shape_exhaustiveness_fails_closed_without_facts")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2023,6 +2823,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Container single-unit measurement, closed dimensions, coverage, fulfillment, impact, capacity and budget gates over the canonical Carrier/Container measurement owner",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Container_Measurement.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Container_Measurement.rs", "NegativeControlRejectsAdHocCounterRowAndViolatedLaw")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Container_Measurement.rs#NegativeControlRejectsAdHocCounterRowAndViolatedLaw")],
+
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Measurement.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Scan.rs"),
@@ -2036,6 +2846,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"container-placeholder",
 
 			Description:"Placeholder typed-hole states, Required/Expected, Resolution/Fallback and unresolved Missing/Stub allowance gates over the canonical Carrier/Container Placeholder owner",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Container_Placeholder.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Container_Placeholder.rs", "NegativeControlRejectsNullAndUnresolvedLinkTargets")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Container_Placeholder.rs#NegativeControlRejectsNullAndUnresolvedLinkTargets")],
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Placeholder.rs"),
@@ -2051,6 +2871,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"One owner per Carrier/Container concept, Common::Notice re-export, and no parallel roots or legacy shims (SurfaceTaxonomy, Surface::Graph/Schema/Closure, NoticeCompat/NoticeEdge/NoticeNode/NoticeGap, FacetDescriptor, TypedGraph/TypedNode/TypedEdge)",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs", "NegativeControlRejectsParallelRootAndLegacyShim")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs#NegativeControlRejectsParallelRootAndLegacyShim")],
+
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Scan.rs"),
@@ -2064,6 +2894,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"container-catalog",
 
 			Description:"Canonical Carrier/Container/Placeholder/measurement/Ontology catalog inventory, one owner per symbol and closed-enum ALL/As_Str/From_Str coverage, fulfillment, impact, capacity and budget gates",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Container_Catalog.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Container_Catalog.rs", "NegativeControlRejectsMissingTypeAndOpenEnum")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Container_Catalog.rs#NegativeControlRejectsMissingTypeAndOpenEnum")],
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Catalog.rs"),
@@ -2080,6 +2920,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Canonical Type Ontology owner, closed MetaType/TypeFamily/TypeCategory/TypeRole/Capability/TypeRelation labels, Link<R>-based relations, typed migration manifest and no stringly properties or inheritance tree",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Ontology_Classification.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Ontology_Classification.rs", "NegativeControlRejectsInvalidMigrationManifestRows")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Ontology_Classification.rs#NegativeControlRejectsInvalidMigrationManifestRows")],
+
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Ontology_Classification.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Scan.rs"),
@@ -2087,6 +2937,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Common/Configuration/Source/Generated/TypeDescriptorCatalog.rs"),
 				Declare_File("Substrate"),
 				Declare_File("Element/Common/Configuration/Source"),
+				Declare_File("Element/Maintain/Configuration/Source/Validate"),
 			),
 
 			Run:crate::Validate::Check::Ontology_Classification::Run,
@@ -2096,12 +2947,25 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Self-solution register laws, digest-keyed fixed point S = Realize(SystemDescriptor(S)), VS Code Rust/Node parity obligations, realization conformance checks, coverage/fulfillment and explicit residual gap Placeholders over the canonical Carrier/Ontology/SelfSolution owner",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs", "NegativeControlRejectsUnstableFixedPointAndUnprovenParity")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs#NegativeControlRejectsUnstableFixedPointAndUnprovenParity")],
+
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs"),
 				Declare_File("Substrate/Carrier/Source/Ontology/SelfSolution.rs"),
 				Declare_File("Substrate/Carrier/Source/Ontology/SelfSolution"),
 				Declare_File("Substrate/Carrier/Source/Ontology.rs"),
 				Declare_File("Substrate/Carrier/Source/ConnectorModel.rs"),
+				Declare_File("Substrate/Carrier/Source/RelationModel.rs"),
+				Declare_File("Substrate/Carrier/Source/Ontology/Relations.rs"),
+				Declare_File("Element/Common/Configuration/Source/NoticeSupport.rs"),
 				Declare_File("Element/Common/Configuration/Source/Notice.rs"),
 			),
 
@@ -2111,6 +2975,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"carrier-knowledge",
 
 			Description:"Persisted Container/Carrier knowledge families (Container, ContainerChannel, ContainerRoute, ContainerDelivery, ContainerFacet, ContainerPlaceholder, ContainerMeasurement) satisfy row validation, facet/measurement subject resolution, channel identity/resolution and placeholder laws via Store::Knowledge::Carrier::Audit",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Carrier_Knowledge.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Carrier_Knowledge.rs", "NegativeControlRejectsCarrierKnowledgeFindings")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Carrier_Knowledge.rs#NegativeControlRejectsCarrierKnowledgeFindings")],
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Carrier_Knowledge.rs"),
@@ -2125,6 +2999,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"rest-cli-registry",
 
 			Description:"Rest CLI typed verb/Compile-flag registry projection consumed by prepublishOnly.sh generation and Maintain Rest call sites; refuses raw Rest verb strings, raw or unregistered Compile flags and prepublish script drift",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Rest_CLI_Registry.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Rest_CLI_Registry.rs", "NegativeControl_Unregistered_Compile_Flag_And_Raw_Rest_Verb_Are_Rejected")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Rest_CLI_Registry.rs#NegativeControl_Unregistered_Compile_Flag_And_Raw_Rest_Verb_Are_Rejected")],
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Rest_CLI_Registry.rs"),
@@ -2147,6 +3031,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"functionality-registry",
 
 			Description:"Functionality::Catalog/Validate/Measure and Claims::Validate_All: duplicate IDs/claims, empty owner/source/name/capability, invalid family/plane/primitive labels, Missing/Stub/FallbackOnly rows without explicit Placeholder Containers, missing evidence anchors and unresolved generator/derivation anchors fail closed; Container single-unit measurement (Count/Weight/Coverage/Fulfillment/Support_Score/Disabled) uses ContainerCount/ContainerRatio/ContainerScore; procedural Carrier::ContractModel coverage (closed families from Define_Closed_Module metadata, FunctionalityRegistry→TypeRegistry descriptor projection, absence/measurement/projection/coverage laws) is emitted and required complete; persisted FunctionalityRegistry Derived rows (Producer Maintain.Functionality, v2 canonical slots, codec round trip, catalog count, persisted-row equality) validate through Derivation::Functionality::Rows/Publish",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Functionality_Registry.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Functionality_Registry.rs", "NegativeControlRejectsDuplicateEmptyUnanchoredAndPlaceholderRows")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Functionality_Registry.rs#NegativeControlRejectsDuplicateEmptyUnanchoredAndPlaceholderRows")],
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2187,6 +3081,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Canonical framework register laws: unique framework names (one owner per framework), closed status, canonical owner/consumer references, resolved relation targets, required-concept coverage and a fresh rendered Documentation/GitHub/FrameworkRegister.md",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs", "NegativeControlRejectsDuplicateOwnerlessUnresolvedAndUncoveredRegisters")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs#NegativeControlRejectsDuplicateOwnerlessUnresolvedAndUncoveredRegisters")],
+
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs"),
 				Declare_File("Substrate/Carrier/Source/Ontology/Framework.rs"),
@@ -2200,6 +3104,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"alembic-register",
 
 			Description:"Alembic Register laws A1-A8, benchmark validation/alignment, disjoint-set ratio additivity, measure/benchmark/report equality, single-owner scan (no parallel alembic seed table or TypeScript mirror row) and fresh Documentation/GitHub/AlembicRegister.md + Element/Common/TypeScript/Interface/Alembic.ts + Function/Alembic.ts renders from the Carrier Alembic rows",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Alembic_Register.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Alembic_Register.rs", "NegativeControlRejectsViolatedLawAndOutOfRangeRatio")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Alembic_Register.rs#NegativeControlRejectsViolatedLawAndOutOfRangeRatio")],
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Alembic_Register.rs"),
@@ -2218,6 +3132,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Manifest-driven rename propagation/drift/uniqueness gate: consumes Migration::Rename Propagation_Map/Verify_Propagation/Upstream_Pins/Is_Pinned/Build_Rename_Batch/Generate_Rename_Certificate/Rename_Coverage, checks renamed-flag and Pin_Upstream exemption parity, Migrated path drift, module-scoped inner-name uniqueness and certificate verification",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs", "NegativeControlRejectsRenameDriftDuplicatesAndBadCertificate")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs#NegativeControlRejectsRenameDriftDuplicatesAndBadCertificate")],
+
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs"),
 				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Rename.rs"),
@@ -2231,6 +3155,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"generated-projection-freshness",
 
 			Description:"Generator schema canonical-name validation (CodegenContract Definition.rs emits canonical Land names; Pin_Upstream exemption via Migration::Rename::Is_Pinned/Upstream_Pins) and generated projection freshness (CrossLanguage.rs + CrossLanguage/*.ts fresh renders; uri.d.ts/SourceControlManagement.d.ts no unexempted legacy names); negative controls for legacy names, pin exemptions and stale renders",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Generated_Projection_Freshness.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Generated_Projection_Freshness.rs", "NegativeControlRejectsLegacySchemaNameAndHonorsPinUpstream")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Generated_Projection_Freshness.rs#NegativeControlRejectsLegacySchemaNameAndHonorsPinUpstream")],
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Generated_Projection_Freshness.rs"),
@@ -2250,6 +3184,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Build::Pipeline semantic stage descriptors: one row per Stage in declaration order, unique non-empty ID/Label/Owner/commands/selectors, declared acyclic dependencies and valid Container<BuildStageKind> projections",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Stage_Descriptors.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Build/Pipeline/Tests.rs", "Stage_Descriptors_Are_Consistent_And_Project_To_Valid_Containers")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[],
+
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Stage_Descriptors.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Build/Pipeline.rs"),
@@ -2261,6 +3205,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"connective-match-arms",
 
 			Description:"Workspace-wide match-arm derivation ratchet: no hand-written match arm literal duplicates a Lookup!/Trigger!/Routes!/Keyed! Rows table literal across Substrate/Element; parser-backed token scan reports file, arm line, literal and row line",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Connective_Match_Arms.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Validate.rs", "connective_match_arms_refuses_duplicate_and_accepts_declared_rows")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#connective_match_arms_refuses_duplicate_and_accepts_declared_rows")],
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Connective_Match_Arms.rs"),
@@ -2276,6 +3230,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Factory Definition.rs shape declaration parity with the compiled shared lexicon: authored L! shape names compile through Factory::Global::Compile::Source and equal the compiled Factory::Global::Compile table, with no missing, extra, duplicate or empty declaration",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Factory_Shape_Definition.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Validate.rs", "factory_shape_definition_checks_authored_parity")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#factory_shape_definition_checks_authored_parity")],
+
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Factory_Shape_Definition.rs"),
 				Declare_File("Substrate/Factory/Source/Definition.rs"),
@@ -2290,6 +3254,16 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Store source domain-name ratchet: no createDecorator/registerChannel identifier or string literal in Substrate/Store/Source; comments and doc attributes are ignored by the parser-backed token scan",
 
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Store_Domain_Names.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Validate.rs", "store_domain_names_flags_tokens_not_comments")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#store_domain_names_flags_tokens_not_comments")],
+
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Domain_Names.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Rust_Source.rs"),
@@ -2302,6 +3276,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"store-seal-scratch",
 
 			Description:"Store seal/scratch architecture ratchets: no hand-rolled seal-check token sequences in Substrate/Store/Source outside the canonical owners and typed audit exceptions; no std::env::temp_dir in Substrate/Store/Test outside Support",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Store_Seal_Scratch.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Validate.rs", "store_seal_scratch_ratchet_flags_hand_rolled_patterns")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#store_seal_scratch_ratchet_flags_hand_rolled_patterns")],
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Seal_Scratch.rs"),
@@ -2316,6 +3300,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"store-terminal-defaults",
 
 			Description:"Store terminal defaults live source-line resolution and exit-shape verification: typed Terminal::Defaults rows have unique non-empty ids and path:line triggers that resolve to non-blank exit-shaped source lines through Every_Exit_Is_Modelled::Is_Exit_Shaped (HardKillCocoon boundary row exempt)",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Store_Terminal_Defaults.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Validate.rs", "store_terminal_defaults_checks_live_exit_lines")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#store_terminal_defaults_checks_live_exit_lines")],
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Terminal_Defaults.rs"),
@@ -2332,6 +3326,16 @@ pub fn Validators() -> &'static [Validator] {
 			Name:"tabular-template-lexeme",
 
 			Description:"Tabular template lexeme gate: Substrate/Tabular/Source/Template.rs declares exactly one local L! block named S with no crate-specific atoms or shapes, compiled through Factory::Local::Compile",
+
+			Kind:::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Tabular_Template_Lexeme.rs",
+
+			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Validate.rs", "tabular_template_lexeme_accepts_only_local_s")],
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#tabular_template_lexeme_accepts_only_local_s")],
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Tabular_Template_Lexeme.rs"),
@@ -3846,6 +4850,10 @@ fn Run_EnvironmentDescriptor(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 fn Run_Route(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenRoute::Route::Fn(Root, DryRun)
+}
+
+fn Run_WindBridge(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
+	::CodegenWindBridge::WindBridge::Fn(Root, DryRun)
 }
 
 fn Run_Framework(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {

@@ -84,7 +84,7 @@ pub fn Validate_Generator(Body:&LedgerRowRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ledger-generator Container kind (`Body = Struct`).
+// Canonical ledger-generator Container kind (`Body = Struct`).
 Common::Define_Notice_Kind!(
 	LedgerGeneratorKind,
 	"LedgerGenerator",

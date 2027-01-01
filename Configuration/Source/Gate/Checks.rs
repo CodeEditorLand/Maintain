@@ -94,7 +94,7 @@ pub fn Validate_Check(Body:&Check) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical GateCheck Container kind (`Body = Gate::Checks::Check`).
+// Canonical GateCheck Container kind (`Body = Gate::Checks::Check`).
 Common::Define_Notice_Kind!(
 	GateCheckKind,
 	"GateCheck",

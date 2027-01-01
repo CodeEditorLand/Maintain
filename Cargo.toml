@@ -80,7 +80,6 @@ CodegenProduct = { workspace = true }
 CodegenProtocol = { workspace = true }
 CodegenReverse = { workspace = true }
 CodegenRoute = { workspace = true }
-CodegenWindBridge = { workspace = true }
 CodegenServices = { workspace = true }
 CodegenSkyBridgeAdapters = { workspace = true }
 CodegenSync = { workspace = true }
@@ -89,6 +88,7 @@ CodegenTransport = { workspace = true }
 CodegenTerminalRegistry = { workspace = true }
 CodegenURISchemeRegistry = { workspace = true }
 CodegenValueConverters = { workspace = true }
+CodegenWindBridge = { workspace = true }
 Common = { workspace = true }
 # The build-time TypeScript template compiler: folds and validates a `.ts`
 # template into the generator crate.

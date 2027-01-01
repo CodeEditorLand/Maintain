@@ -74,7 +74,7 @@ pub fn Validate_Pairing(Body:&Pairing) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ConfigurationPairing Container kind (`Body = Pairing`).
+// Canonical ConfigurationPairing Container kind (`Body = Pairing`).
 Common::Define_Notice_Kind!(
 	PairingKind,
 	"ConfigurationPairing",

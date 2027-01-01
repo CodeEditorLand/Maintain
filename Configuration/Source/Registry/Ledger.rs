@@ -71,7 +71,7 @@ pub fn Validate_RegistryLedgerRow(Body:&RegistryLedgerRow) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical ConfigurationRegistryLedgerRow Container kind (`Body = Struct`).
+// Canonical ConfigurationRegistryLedgerRow Container kind (`Body = Struct`).
 Common::Define_Notice_Kind!(
 	RegistryLedgerRowKind,
 	"ConfigurationRegistryLedgerRow",

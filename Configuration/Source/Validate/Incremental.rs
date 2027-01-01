@@ -143,12 +143,12 @@
 //!   corrupt object is a miss.
 //! - The cache stores only pass outcomes; a check that fails always re-runs.
 
-/// Thread-local bypass depth used by `--Full` / `--Release`: while active,
-/// shared verification probes are `Cache_Disabled` misses and records are
-/// skipped, so nested certificate/validator/gate checks never reuse a pass.
-/// Pool owners capture `Bypass_Active()` before dispatch and call
-/// `Bypass_Scope::Inherit` on each worker so the bypass also covers rayon work
-/// closures that spawn nested verification checks.
+// Thread-local bypass depth used by `--Full` / `--Release`: while active,
+// shared verification probes are `Cache_Disabled` misses and records are
+// skipped, so nested certificate/validator/gate checks never reuse a pass.
+// Pool owners capture `Bypass_Active()` before dispatch and call
+// `Bypass_Scope::Inherit` on each worker so the bypass also covers rayon work
+// closures that spawn nested verification checks.
 std::thread_local! {
 	static BYPASS_DEPTH:std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }

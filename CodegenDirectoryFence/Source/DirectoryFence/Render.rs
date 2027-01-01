@@ -5,7 +5,8 @@
 //! - `Fn(Target:&Target::Struct) -> String`: render one fence file from the
 //!   union of the shared `Runtime::Walk::Skip` `Const` lists, sorted and
 //!   deduplicated, as a `Const:&[&str]` table (plus `Fn(Name) -> bool` when the
-//!   target requests the wrapper).
+//!   target requests the wrapper), built as `quote!` tokens through
+//!   `Hosted::Code::Pretty`.
 //! - `Material(Target:&Target::Struct) -> String`: the canonical pre-render
 //!   material over the target fields and the shared fence names.
 //! - `MUST` read only the shared `Runtime::Walk::Skip` lists (mechanism: one
@@ -21,29 +22,36 @@
 pub fn Fn(Target:&super::Target::Struct) -> String {
 	let Names = Names();
 
-	let mut Out = String::new();
+	let Header = format!("# {}\n\n## Contract\n\n- `Const`: names projected from `Runtime::Walk::Skip`; do not edit.\n\n## Limits\n\n- Thin projection of the shared fence; no per-owner names.", Target.Header);
 
-	let _ = write!(
-		Out,
-		"//! # {}\n//!\n//! ## Contract\n//!\n//! - `Const`: names projected from `Runtime::Walk::Skip`; do not edit.\n//!\n//! ## Limits\n//!\n//! - Thin projection of the shared fence; no per-owner names.\n\n",
-		Target.Header
-	);
+	let Visibility = match Target.Visibility.trim() {
+		"" => quote! { pub },
 
-	let _ = write!(Out, "{} Const:&[&str] = &[\n", Target.Visibility);
+		Other => match syn::parse_str::<syn::Visibility>(Other) {
+			Ok(Visibility) => quote! { #Visibility },
 
-	for Name in &Names {
-		let _ = write!(Out, "\t{Name:?},\n");
-	}
+			Err(_) => quote! { pub },
+		},
+	};
 
-	Out.push_str("];\n");
+	let Wrapper = match Target.Wrapper {
+		true => quote! {
+			/// Whether a watched directory entry is skipped.
+			pub fn Fn(Name:&str) -> bool { Const.contains(&Name) }
+		},
 
-	if Target.Wrapper {
-		Out.push_str(
-			"\n/// Whether a watched directory entry is skipped.\npub fn Fn(Name:&str) -> bool { Const.contains(&Name) }\n",
-		);
-	}
+		false => quote! {},
+	};
 
-	Out
+	let Tokens = quote! {
+		#![doc = #Header]
+
+		#Visibility const Const:&[&str] = &[ #(#Names),* ];
+
+		#Wrapper
+	};
+
+	Hosted::Code::Pretty::Fn(Tokens, "")
 }
 
 /// The canonical pre-render material over the target fields and shared fence
@@ -84,4 +92,4 @@ fn Names() -> Vec<&'static str> {
 	Names
 }
 
-use std::fmt::Write as _;
+use quote::quote;

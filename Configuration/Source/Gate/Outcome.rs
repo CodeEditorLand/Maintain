@@ -31,7 +31,7 @@ pub fn Validate_Outcome(Body:&GateOutcomeRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical GateOutcome Container kind (`Body = Outcome::Struct`).
+// Canonical GateOutcome Container kind (`Body = Outcome::Struct`).
 Common::Define_Notice_Kind!(GateOutcomeKind, "GateOutcome", GateOutcomeRow, Validate_Outcome);
 
 /// Canonical GateOutcome Container row: one named gate result as `Container<GateOutcomeKind>`.

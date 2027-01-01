@@ -29,4 +29,6 @@ Common = { workspace = true }
 Generator = { workspace = true }
 Store = { workspace = true }
 
+Hosted = { workspace = true }
+Syntactic = { workspace = true }
 # --- External crates ---

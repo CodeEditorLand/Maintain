@@ -9,9 +9,10 @@
 //! - `Gate_Reference`: a structural gate by `Validator` name
 //!   (`Validate::Registry::Validators`) or `Gate` name (`Gate::Fn`).
 //! - `Gate_Descriptor`: one registered validator or derivation-gate
-//!   descriptor (reference, registry description, owning registry source) from
-//!   which the matrix generator derives its coverage row; no hand-maintained
-//!   validator/gate mapping table exists beside the registry.
+//!   descriptor (reference, typed row kind, owning suite and source, registry
+//!   description, and the real unit/vitest test anchors and negative controls)
+//!   from which the matrix generator derives its coverage row; no
+//!   hand-maintained validator/gate mapping table exists beside the registry.
 //! - `Gate_Input`: explicit inputs (files/owners/digests) for a named
 //!   `Gate::Fn` gate that is not a `Registry::Derivation_Gates` row, so
 //!   change-impact selection can map changed files and generator rows to it.
@@ -105,17 +106,33 @@ pub struct Gate_Reference {
 }
 
 /// One registered validator or derivation-gate descriptor: the reference, the
-/// registered one-line statement and the owning registry source.
+/// typed row kind, the owning suite and source, and the real test and
+/// negative-control anchors the generated coverage row carries.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Gate_Descriptor {
 	/// Registered gate reference (validator or derivation gate).
 	pub Reference: Gate_Reference,
+
+	/// Typed invariant kind of the generated coverage row.
+	pub Kind: Invariant_Kind,
+
+	/// Owning suite label (`Maintain.Validate` or `Maintain.Gate`).
+	pub Suite: &'static str,
 
 	/// Registered one-line invariant statement (the registry description).
 	pub Description: &'static str,
 
 	/// Owning source file of the registered descriptor.
 	pub Source: &'static str,
+
+	/// Rust unit-test anchors verified by the generated coverage row.
+	pub Unit_Tests: &'static [Test_Reference],
+
+	/// Vitest test anchors verified by the generated coverage row.
+	pub Vitest_Tests: &'static [Test_Reference],
+
+	/// Negative controls that prove the validator or gate can fail.
+	pub Negative_Controls: &'static [Negative_Control],
 }
 
 /// One named `Gate::Fn` gate and its explicit input declarations.
@@ -677,17 +694,27 @@ impl Gate_Reference {
 	}
 }
 
-/// Validates one Gate_Descriptor row: Name, Description and Source are
-/// required so its generated coverage row is a real invariant.
+/// Validates one Gate_Descriptor row: Name, Suite, Description and Source and
+/// every declared test and negative-control anchor are required so its
+/// generated coverage row is a real invariant.
 pub fn Validate_Gate_Descriptor(Body: &Gate_Descriptor) -> Result<(), String> {
 	if Body.Reference.Name.trim().is_empty()
+		|| Body.Suite.trim().is_empty()
 		|| Body.Description.trim().is_empty()
 		|| Body.Source.trim().is_empty()
 	{
 		return Err(format!(
-			"VerificationMatrixGate_Descriptor `{}`: Name, Description and Source are required",
+			"VerificationMatrixGate_Descriptor `{}`: Name, Suite, Description and Source are required",
 			Body.Reference.Name
 		));
+	}
+
+	for Test in Body.Unit_Tests.iter().chain(Body.Vitest_Tests.iter()) {
+		Validate_Test_Reference(Test)?;
+	}
+
+	for Control in Body.Negative_Controls {
+		Validate_Negative_Control(Control)?;
 	}
 
 	Ok(())
@@ -699,7 +726,16 @@ Carrier::Define_Container_Kind!(
 	Gate_DescriptorKind,
 	"VerificationMatrixGate_Descriptor",
 	Gate_Descriptor,
-	Columns = ["Reference", "Description", "Source"],
+	Columns = [
+		"Reference",
+		"Kind",
+		"Suite",
+		"Description",
+		"Source",
+		"Unit_Tests",
+		"Vitest_Tests",
+		"Negative_Controls",
+	],
 	Validate = Validate_Gate_Descriptor
 );
 /// Canonical Container row for one Gate_Descriptor.

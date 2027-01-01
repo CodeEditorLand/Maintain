@@ -160,7 +160,6 @@ pub const FingerprintFiles:&[&str] = &[
 	"Element/Maintain/Cargo.toml",
 	"Element/Air/Cargo.toml",
 	"Element/Common/Configuration/Source/Surface.rs",
-	"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 	"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 ];
 

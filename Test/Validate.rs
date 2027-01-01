@@ -13431,4 +13431,3 @@ fn factory_shape_definition_checks_authored_parity() {
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
 
-use std::fmt::Write as _;

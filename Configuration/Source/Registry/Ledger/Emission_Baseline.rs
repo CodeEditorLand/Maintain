@@ -37,7 +37,7 @@ pub fn Validate_Emission_Baseline(Body:&LedgerEmissionBaselineRow) -> Result<(),
 	Ok(())
 }
 
-/// Canonical ledger-emission-baseline Container kind (`Body = Struct`).
+// Canonical ledger-emission-baseline Container kind (`Body = Struct`).
 Common::Define_Notice_Kind!(
 	LedgerEmissionBaselineKind,
 	"LedgerEmissionBaseline",

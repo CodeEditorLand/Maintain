@@ -27,6 +27,10 @@ path = "Source/Library.rs"
 Carrier = { workspace = true }
 CodegenOutput = { workspace = true }
 Generator = { workspace = true }
+Hosted = { workspace = true }
 Runtime = { workspace = true }
 
 # --- External crates ---
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
+syn = { workspace = true }

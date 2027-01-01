@@ -34,7 +34,7 @@ pub fn Validate_Owner(Body:&LedgerOwnerRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ledger-owner Container kind (`Body = Struct`).
+// Canonical ledger-owner Container kind (`Body = Struct`).
 Common::Define_Notice_Kind!(
 	LedgerOwnerKind,
 	"LedgerOwner",

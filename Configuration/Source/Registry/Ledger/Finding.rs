@@ -40,7 +40,7 @@ pub fn Validate_Finding(Body:&LedgerFindingRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ledger-finding Container kind (`Body = Struct`).
+// Canonical ledger-finding Container kind (`Body = Struct`).
 Common::Define_Notice_Kind!(
 	LedgerFindingKind,
 	"LedgerFinding",

@@ -51,7 +51,7 @@ pub fn Validate_Emission_Exemption(Body:&LedgerEmissionExemptionRow) -> Result<(
 	Ok(())
 }
 
-/// Canonical ledger-emission-exemption Container kind (`Body = Struct`).
+// Canonical ledger-emission-exemption Container kind (`Body = Struct`).
 Common::Define_Notice_Kind!(
 	LedgerEmissionExemptionKind,
 	"LedgerEmissionExemption",

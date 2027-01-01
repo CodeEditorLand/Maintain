@@ -42,8 +42,11 @@ pub fn Fn(Rows:&[Row::ProjectRowRow]) -> ErrorResultType<String> {
 		}),
 	)];
 
-	let Skeleton = super::Constants::Template::Const
-		.replace("__SOURCE__", ::DeriveChannel::SkyEvent::Constants::Source::Const);
+	let Skeleton = Hosted::Text::ReplaceCaseInsensitive::Fn(
+		super::Constants::Template::Const,
+		"__SOURCE__",
+		::DeriveChannel::SkyEvent::Constants::Source::Const,
+	);
 
 	let Rendered = Render::Fn(&Skeleton, &Patches)
 		.map_err(|Each| RuntimeErrorEnum::Manifest(format!("Defines: {Each}")))?;

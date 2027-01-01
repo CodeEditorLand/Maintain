@@ -32,3 +32,6 @@ Hosted = { workspace = true }
 Store = { workspace = true }
 
 # --- External crates ---
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
+syn = { workspace = true }

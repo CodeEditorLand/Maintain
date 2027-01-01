@@ -4,54 +4,21 @@
 //!
 //! - `Fn(Found:&[Record::ProjectHandlerRow], Owners:&WireOwner::Rows) -> Type<String>`: render the handler registry
 //!   as a typed Rust table with `SOURCE`, `COUNT`, `Handler` and `HANDLERS`,
-//!   sorted by wire name, with every string literal body escaped through
-//!   `Hosted::Escape::Rust::Fn`.
-//! - The rows are packed once into one shared `STRINGS` pool and four `u16`
-//!   columns; `COLUMNS` names each struct field's column and the `const fn`
-//!   `Build_Handlers` decodes `HANDLERS`, so no per-row struct literal repeats
-//!   a string.
+//!   sorted by wire name, built as `quote!` tokens with one shared `STRINGS` pool
+//!   and four `u16` packed columns decoded by `const fn Build_Handlers`
+//!   (`Hosted::Code::Pool`), formatted through `Hosted::Code::Try_Pretty`.
+//! - The canonical Container projection module is composed as `quote!` tokens
+//!   through `Try_Pretty`; the WireOwner tables follow the handler table.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
 /// Render the handler registry as a typed Rust table, followed by the derived
 /// per-wire owner classification and stock main-process channel mapping tables.
 pub fn Fn(Found:&[Record::ProjectHandlerRow], Owners:&super::super::WireOwner::Rows) -> ErrorResultType<String> {
-	let mut Text = String::new();
+	let Source_Literal = Hosted::Code::Literal::Fn(super::Constants::Producer::Const);
 
-	Text.push_str(
-		"// One typed handler registry row per Mountain IPC handler export.\n",
-	);
+	let Column_Count = Found.len();
 
-	Text.push_str("// Do not edit by hand; run `Maintain Codegen Sync`.\n\n");
-
-	let _ = write!(
-		Text,
-		"/// The generator that wrote this table.\npub const SOURCE: &str = {};\n\n",
-		RustString(super::Constants::Producer::Const),
-	);
-
-	let _ = write!(
-		Text,
-		"/// Number of handler rows.\npub const COUNT: usize = {}usize;\n\n",
-		Found.len(),
-	);
-
-	Text.push_str(
-		"/// One handler registry row.\n#[allow(non_snake_case)]\n#[derive(Clone, Copy, Debug)]\npub struct Handler {\n",
-	);
-
-	Text.push_str("\t/// The handler function name (`Route` or `Fn`).\n\tpub FunctionName: &'static str,\n\n");
-
-	Text.push_str("\t/// The wire the handler is registered under.\n\tpub WireName: &'static str,\n\n");
-
-	Text.push_str(
-		"\t/// The handler source file.\n\tpub File: &'static str,\n\n",
-	);
-
-	Text.push_str(
-		"\t/// The handler module path.\n\tpub Module: &'static str,\n}\n\n",
-	);
-
-	let mut Pool:Vec<&str> = Vec::new();
+	let mut Pool = Hosted::Code::Pool::Pool::Empty();
 
 	let mut FunctionNames:Vec<u16> = Vec::new();
 
@@ -62,79 +29,108 @@ pub fn Fn(Found:&[Record::ProjectHandlerRow], Owners:&super::super::WireOwner::R
 	let mut Modules:Vec<u16> = Vec::new();
 
 	for Each in Found {
-		FunctionNames.push(Intern(&mut Pool, &Each.FunctionName));
+		FunctionNames.push(Pool.Intern(&Each.FunctionName));
 
-		WireNames.push(Intern(&mut Pool, &Each.WireName));
+		WireNames.push(Pool.Intern(&Each.WireName));
 
-		Files.push(Intern(&mut Pool, &Each.File));
+		Files.push(Pool.Intern(&Each.File));
 
-		Modules.push(Intern(&mut Pool, &Each.Module));
+		Modules.push(Pool.Intern(&Each.Module));
 	}
 
-	Text.push_str(
-		"/// Shared handler string pool.\nconst STRINGS: &[&'static str] = &[\n",
-	);
+	let Strings = Pool.Render_Strings("STRINGS");
 
-	for Value in &Pool {
-		let _ = write!(Text, "\t{},\n", RustString(Value));
-	}
+	let Text_Fn = Hosted::Code::Pool::Pool::Render_Text_Fn("Text");
 
-	Text.push_str("];\n\n");
+	let Columns = [
+		Hosted::Code::Pool::Pool::Render_Column_u16("FUNCTION_NAME", &FunctionNames),
 
-	for (Name, Values) in [
-		("FUNCTION_NAME", &FunctionNames),
-		("WIRE_NAME", &WireNames),
-		("FILE", &Files),
-		("MODULE", &Modules),
-	] {
-		let _ = write!(
-			Text,
-			"/// Packed column {Name} in row order.\nconst {Name}: &[u16] = &[\n"
-		);
+		Hosted::Code::Pool::Pool::Render_Column_u16("WIRE_NAME", &WireNames),
 
-		for Chunk in Values.chunks(16) {
-			let Line:Vec<String> =
-				Chunk.iter().map(|Each| Each.to_string()).collect();
+		Hosted::Code::Pool::Pool::Render_Column_u16("FILE", &Files),
 
-			let _ = write!(Text, "\t{},\n", Line.join(", "));
+		Hosted::Code::Pool::Pool::Render_Column_u16("MODULE", &Modules),
+	];
+
+	let Tokens = quote! {
+		/// Shared handler string pool.
+		#Strings
+
+		/// Maps each Handler field to its packed column, in struct field order.
+		const COLUMNS:&[(&str, &[u16])] = &[
+			("FunctionName", FUNCTION_NAME),
+			("WireName", WIRE_NAME),
+			("File", FILE),
+			("Module", MODULE),
+		];
+
+		#(#Columns)*
+
+		#Text_Fn
+
+		const fn Build_Handlers() -> [Handler; #Column_Count] {
+			let mut Rows:[Handler; #Column_Count] = [Handler { FunctionName:"", WireName:"", File:"", Module:"" }; #Column_Count];
+
+			let mut Index = 0usize;
+
+			while Index < #Column_Count {
+				Rows[Index] = Handler {
+					FunctionName: Text(STRINGS, FUNCTION_NAME, Index),
+					WireName: Text(STRINGS, WIRE_NAME, Index),
+					File: Text(STRINGS, FILE, Index),
+					Module: Text(STRINGS, MODULE, Index),
+				};
+
+				Index += 1;
+			}
+
+			Rows
 		}
 
-		Text.push_str("];\n\n");
-	}
+		/// Every handler row, sorted by WireName.
+		pub const HANDLERS:&[Handler] = &Build_Handlers();
+	};
 
-	Text.push_str("/// Maps each Handler field to its packed column, in struct field order.\nconst COLUMNS: &[(&str, &[u16])] = &[\n");
+	let Header = quote! {
+		/// The generator that wrote this table.
+		pub const SOURCE:&str = #Source_Literal;
 
-	Text.push_str("\t(\"FunctionName\", FUNCTION_NAME),\n\t(\"WireName\", WIRE_NAME),\n\t(\"File\", FILE),\n\t(\"Module\", MODULE),\n");
+		/// Number of handler rows.
+		pub const COUNT:usize = #Column_Count;
 
-	Text.push_str("];\n\n");
+		/// One handler registry row.
+		#[allow(non_snake_case)]
+		#[derive(Clone, Copy, Debug)]
+		pub struct Handler {
+			/// The handler function name (`Route` or `Fn`).
+			pub FunctionName:&'static str,
 
-	Text.push_str("const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize) -> &'static str {\n\tPool[Column[Index] as usize]\n}\n\n");
+			/// The wire the handler is registered under.
+			pub WireName:&'static str,
 
-	let _ = write!(
-		Text,
-		"const fn Build_Handlers() -> [Handler; {}] {{\n\tlet mut Rows: [Handler; {}] = [Handler {{\n\t\tFunctionName: \"\",\n\t\tWireName: \"\",\n\t\tFile: \"\",\n\t\tModule: \"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = Handler {{\n\t\t\tFunctionName: Text(STRINGS, FUNCTION_NAME, Index),\n\t\t\tWireName: Text(STRINGS, WIRE_NAME, Index),\n\t\t\tFile: Text(STRINGS, FILE, Index),\n\t\t\tModule: Text(STRINGS, MODULE, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n",
-		Found.len(),
-		Found.len(),
-		Found.len(),
-		Found.len()
-	);
+			/// The handler source file.
+			pub File:&'static str,
 
-	Text.push_str(
-		"/// Every handler row, sorted by WireName.\npub const HANDLERS: &[Handler] = &Build_Handlers();\n",
-	);
+			/// The handler module path.
+			pub Module:&'static str,
+		}
+	};
+
+	let mut Text = String::from("// One typed handler registry row per Mountain IPC handler export.\n// Do not edit by hand; run `Maintain Codegen Sync`.\n\n");
+
+	Text.push_str(&Hosted::Code::Try_Pretty::Fn(quote! { #Header #Tokens }).map_err(RuntimeErrorEnum::Manifest)?);
 
 	Text.push_str(&super::super::WireOwner::Render::Fn(Owners));
 
-	Text.push_str(&Containers());
+	Text.push_str(&Containers()?);
 
 	Ok(Text)
 }
 
 /// Render the canonical Container projection of the handler registry rows.
-fn Containers() -> String {
-	let mut Text = String::new();
+fn Containers() -> ErrorResultType<String> {
+	Hosted::Code::Try_Pretty::Fn(quote! {
 
-	Text.push_str(r##"
 /// Canonical Container projection of every handler registry row.
 pub mod Containers {
 	use Common::Notice::{
@@ -226,28 +222,11 @@ pub mod Containers {
 			.collect()
 	}
 }
-"##);
 
-	Text
+	}).map_err(RuntimeErrorEnum::Manifest)
 }
 
-/// Quote and escape one Rust string literal.
-fn RustString(Text:&str) -> String {
-	format!("\"{}\"", Hosted::Escape::Rust::Fn(Text))
-}
-
-/// Intern one string into the shared pool and return its `u16` index.
-fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
-	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
-		return Index as u16;
-	}
-
-	Pool.push(Value);
-
-	(Pool.len() - 1) as u16
-}
-
-use std::fmt::Write as _;
+use quote::quote;
 
 use ::DeriveHandler::Handler::Project::Handler as Record;
-use ::Generator::Runtime::Error::Result::ErrorResultType;
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

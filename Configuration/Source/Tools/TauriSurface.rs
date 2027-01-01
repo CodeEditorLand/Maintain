@@ -54,7 +54,7 @@
 //! registrations the binary compiles, not hand-maintained in parallel.
 
 
-/// Canonical ConfigurationCapabilityPolicy Container kind (`Body = CapabilityPolicy`).
+// Canonical ConfigurationCapabilityPolicy Container kind (`Body = CapabilityPolicy`).
 Common::Define_Notice_Kind!(
 	CapabilityPolicyKind,
 	"ConfigurationCapabilityPolicy",
@@ -71,7 +71,7 @@ impl CapabilityPolicy {
 	}
 }
 
-/// Canonical ConfigurationRemotePolicy Container kind (`Body = RemotePolicy`).
+// Canonical ConfigurationRemotePolicy Container kind (`Body = RemotePolicy`).
 Common::Define_Notice_Kind!(
 	RemotePolicyKind,
 	"ConfigurationRemotePolicy",
@@ -88,7 +88,7 @@ impl RemotePolicy {
 	}
 }
 
-/// Canonical ConfigurationDescriptor Container kind (`Body = Descriptor`).
+// Canonical ConfigurationDescriptor Container kind (`Body = Descriptor`).
 Common::Define_Notice_Kind!(
 	DescriptorKind,
 	"ConfigurationDescriptor",
@@ -114,7 +114,7 @@ pub fn Validate_Capability(Body:&Capability) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ConfigurationCapability Container kind (`Body = Capability`).
+// Canonical ConfigurationCapability Container kind (`Body = Capability`).
 Common::Define_Notice_Kind!(
 	CapabilityKind,
 	"ConfigurationCapability",
@@ -141,7 +141,7 @@ pub fn Validate_HandlerEntry(Body:&HandlerEntry) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ConfigurationHandlerEntry Container kind (`Body = HandlerEntry`).
+// Canonical ConfigurationHandlerEntry Container kind (`Body = HandlerEntry`).
 Common::Define_Notice_Kind!(
 	HandlerEntryKind,
 	"ConfigurationHandlerEntry",
@@ -168,7 +168,7 @@ pub fn Validate_RegisteredCommand(Body:&RegisteredCommand) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical ConfigurationRegisteredCommand Container kind (`Body = RegisteredCommand`).
+// Canonical ConfigurationRegisteredCommand Container kind (`Body = RegisteredCommand`).
 Common::Define_Notice_Kind!(
 	RegisteredCommandKind,
 	"ConfigurationRegisteredCommand",
@@ -195,7 +195,7 @@ pub fn Validate_CommandDefinition(Body:&CommandDefinition) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical ConfigurationCommandDefinition Container kind (`Body = CommandDefinition`).
+// Canonical ConfigurationCommandDefinition Container kind (`Body = CommandDefinition`).
 Common::Define_Notice_Kind!(
 	CommandDefinitionKind,
 	"ConfigurationCommandDefinition",
@@ -213,7 +213,7 @@ impl CommandDefinition {
 	}
 }
 
-/// Canonical ConfigurationParsedPermissions Container kind (`Body = ParsedPermissions`).
+// Canonical ConfigurationParsedPermissions Container kind (`Body = ParsedPermissions`).
 Common::Define_Notice_Kind!(
 	ParsedPermissionsKind,
 	"ConfigurationParsedPermissions",
@@ -239,7 +239,7 @@ pub fn Validate_PermissionReference(Body:&PermissionReference) -> Result<(), Str
 	Ok(())
 }
 
-/// Canonical ConfigurationPermissionReference Container kind (`Body = PermissionReference`).
+// Canonical ConfigurationPermissionReference Container kind (`Body = PermissionReference`).
 Common::Define_Notice_Kind!(
 	PermissionReferenceKind,
 	"ConfigurationPermissionReference",
@@ -257,7 +257,7 @@ impl PermissionReference {
 	}
 }
 
-/// Canonical ConfigurationPermissionCatalog Container kind (`Body = PermissionCatalog`).
+// Canonical ConfigurationPermissionCatalog Container kind (`Body = PermissionCatalog`).
 Common::Define_Notice_Kind!(
 	PermissionCatalogKind,
 	"ConfigurationPermissionCatalog",
@@ -283,7 +283,7 @@ pub fn Validate_ClassifiedPermission(Body:&ClassifiedPermission) -> Result<(), S
 	Ok(())
 }
 
-/// Canonical ConfigurationClassifiedPermission Container kind (`Body = ClassifiedPermission`).
+// Canonical ConfigurationClassifiedPermission Container kind (`Body = ClassifiedPermission`).
 Common::Define_Notice_Kind!(
 	ClassifiedPermissionKind,
 	"ConfigurationClassifiedPermission",
@@ -310,7 +310,7 @@ pub fn Validate_RedundantGrant(Body:&RedundantGrant) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ConfigurationRedundantGrant Container kind (`Body = RedundantGrant`).
+// Canonical ConfigurationRedundantGrant Container kind (`Body = RedundantGrant`).
 Common::Define_Notice_Kind!(
 	RedundantGrantKind,
 	"ConfigurationRedundantGrant",
@@ -328,7 +328,7 @@ impl RedundantGrant {
 	}
 }
 
-/// Canonical ConfigurationPermissionValidation Container kind (`Body = PermissionValidation`).
+// Canonical ConfigurationPermissionValidation Container kind (`Body = PermissionValidation`).
 Common::Define_Notice_Kind!(
 	PermissionValidationKind,
 	"ConfigurationPermissionValidation",
@@ -354,7 +354,7 @@ pub fn Validate_MIMERow(Body:&MIMERow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ConfigurationMIMERow Container kind (`Body = MIMERow`).
+// Canonical ConfigurationMIMERow Container kind (`Body = MIMERow`).
 Common::Define_Notice_Kind!(
 	MIMERowKind,
 	"ConfigurationMIMERow",
@@ -372,7 +372,7 @@ impl MIMERow {
 	}
 }
 
-/// Canonical ConfigurationArtifacts Container kind (`Body = Artifacts`).
+// Canonical ConfigurationArtifacts Container kind (`Body = Artifacts`).
 Common::Define_Notice_Kind!(
 	ArtifactsKind,
 	"ConfigurationArtifacts",
@@ -398,7 +398,7 @@ pub fn Validate_ProfileProjection(Body:&ProfileProjection) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical ConfigurationProfileProjection Container kind (`Body = ProfileProjection`).
+// Canonical ConfigurationProfileProjection Container kind (`Body = ProfileProjection`).
 Common::Define_Notice_Kind!(
 	ProfileProjectionKind,
 	"ConfigurationProfileProjection",
@@ -416,7 +416,7 @@ impl ProfileProjection {
 	}
 }
 
-/// Canonical ConfigurationProfileSurface Container kind (`Body = ProfileSurface`).
+// Canonical ConfigurationProfileSurface Container kind (`Body = ProfileSurface`).
 Common::Define_Notice_Kind!(
 	ProfileSurfaceKind,
 	"ConfigurationProfileSurface",
@@ -442,7 +442,7 @@ pub fn Validate_ProfileManifestRow(Body:&ProfileManifestRow) -> Result<(), Strin
 	Ok(())
 }
 
-/// Canonical ConfigurationProfileManifestRow Container kind (`Body = ProfileManifestRow`).
+// Canonical ConfigurationProfileManifestRow Container kind (`Body = ProfileManifestRow`).
 Common::Define_Notice_Kind!(
 	ProfileManifestRowKind,
 	"ConfigurationProfileManifestRow",
@@ -460,7 +460,7 @@ impl ProfileManifestRow {
 	}
 }
 
-/// Canonical ConfigurationValidation Container kind (`Body = Validation`).
+// Canonical ConfigurationValidation Container kind (`Body = Validation`).
 Common::Define_Notice_Kind!(
 	ValidationKind,
 	"ConfigurationValidation",
@@ -486,7 +486,7 @@ pub fn Validate_ManifestArtifact(Body:&ManifestArtifact) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ConfigurationManifestArtifact Container kind (`Body = ManifestArtifact`).
+// Canonical ConfigurationManifestArtifact Container kind (`Body = ManifestArtifact`).
 Common::Define_Notice_Kind!(
 	ManifestArtifactKind,
 	"ConfigurationManifestArtifact",
@@ -513,7 +513,7 @@ pub fn Validate_SurfaceManifest(Body:&SurfaceManifest) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ConfigurationSurfaceManifest Container kind (`Body = SurfaceManifest`).
+// Canonical ConfigurationSurfaceManifest Container kind (`Body = SurfaceManifest`).
 Common::Define_Notice_Kind!(
 	SurfaceManifestKind,
 	"ConfigurationSurfaceManifest",

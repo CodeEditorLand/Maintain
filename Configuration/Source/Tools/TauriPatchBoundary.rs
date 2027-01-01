@@ -36,7 +36,7 @@ pub fn Validate_Fork(Body:&Fork) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ConfigurationFork Container kind (`Body = Fork`).
+// Canonical ConfigurationFork Container kind (`Body = Fork`).
 Common::Define_Notice_Kind!(
 	ForkKind,
 	"ConfigurationFork",

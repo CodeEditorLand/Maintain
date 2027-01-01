@@ -404,25 +404,25 @@ pub struct Summary {
 	pub Failed:usize,
 }
 
-/// Canonical Container kind for one incremental test request (`Body = Request`).
+// Canonical Container kind for one incremental test request (`Body = Request`).
 Common::Define_Notice_Kind!(TestImpactRequestKind, "TestImpactRequest", Request);
 
 /// Canonical Container row for one incremental test request.
 pub type TestImpactRequest = Common::Notice::Row<TestImpactRequestKind>;
 
-/// Canonical Container kind for one selected test suite (`Body = Suite`).
+// Canonical Container kind for one selected test suite (`Body = Suite`).
 Common::Define_Notice_Kind!(TestImpactSuiteKind, "TestImpactSuite", Suite);
 
 /// Canonical Container row for one selected test suite.
 pub type TestImpactSuite = Common::Notice::Row<TestImpactSuiteKind>;
 
-/// Canonical Container kind for one deterministic test-impact plan (`Body = Plan`).
+// Canonical Container kind for one deterministic test-impact plan (`Body = Plan`).
 Common::Define_Notice_Kind!(TestImpactPlanKind, "TestImpactPlan", Plan);
 
 /// Canonical Container row for one deterministic test-impact plan.
 pub type TestImpactPlan = Common::Notice::Row<TestImpactPlanKind>;
 
-/// Canonical Container kind for one incremental test run summary (`Body = Summary`).
+// Canonical Container kind for one incremental test run summary (`Body = Summary`).
 Common::Define_Notice_Kind!(TestImpactSummaryKind, "TestImpactSummary", Summary);
 
 /// Canonical Container row for one incremental test run summary.

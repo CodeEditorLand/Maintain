@@ -364,11 +364,15 @@ fn Generated_Rows_Cover_Every_Registered_Validator_And_Derivation_Gate() {
 	for Validator in Validators {
 		assert!(
 			Rows.iter().any(|Row| Row.ID == Validator.Name
-				&& Row.Kind == Invariant_Kind::Contract_Invariant
+				&& Row.Kind == Validator.Kind
 				&& Row.Statement == Validator.Description
+				&& Row.Source == Validator.Source
 				&& Row.Structural_Gates.len() == 1
 				&& Row.Structural_Gates[0].Kind == Gate_Kind::Validator
-				&& Row.Structural_Gates[0].Name == Validator.Name),
+				&& Row.Structural_Gates[0].Name == Validator.Name
+				&& Row.Unit_Tests == Validator.Unit_Tests
+				&& Row.Vitest_Tests == Validator.Vitest_Tests
+				&& Row.Negative_Controls == Validator.Negative_Controls),
 			"validator `{}` must have one generated coverage row",
 			Validator.Name
 		);
@@ -377,11 +381,15 @@ fn Generated_Rows_Cover_Every_Registered_Validator_And_Derivation_Gate() {
 	for Gate in Gates {
 		assert!(
 			Rows.iter().any(|Row| Row.ID == Gate.Name
-				&& Row.Kind == Invariant_Kind::Contract_Invariant
+				&& Row.Kind == Gate.Kind
 				&& Row.Statement == Gate.Description
+				&& Row.Source == Gate.Source
 				&& Row.Structural_Gates.len() == 1
 				&& Row.Structural_Gates[0].Kind == Gate_Kind::Gate
-				&& Row.Structural_Gates[0].Name == Gate.Name),
+				&& Row.Structural_Gates[0].Name == Gate.Name
+				&& Row.Unit_Tests == Gate.Unit_Tests
+				&& Row.Vitest_Tests == Gate.Vitest_Tests
+				&& Row.Negative_Controls == Gate.Negative_Controls),
 			"derivation gate `{}` must have one generated coverage row",
 			Gate.Name
 		);
@@ -394,6 +402,40 @@ fn Generated_Rows_Cover_Every_Registered_Validator_And_Derivation_Gate() {
 		"full matrix findings: {:?}",
 		Matrix.Findings
 	);
+}
+
+#[test]
+fn Generated_Rows_Own_Derivation_Gate_Anchors_And_Remove_Authored_Rows() {
+	let Authored = Registry::Rows();
+
+	for Gate in crate::Registry::Derivation_Gates() {
+		assert!(
+			Authored.iter().all(|Row| Row.Structural_Gates.iter().all(|Each| {
+				!(Each.Kind == Gate_Kind::Gate && Each.Name == Gate.Name)
+			})),
+			"derivation gate `{}` must be owned by its generated descriptor row, not an authored row",
+			Gate.Name
+		);
+	}
+
+	let Rows = super::Rows();
+
+	for Gate in crate::Registry::Derivation_Gates() {
+		let Row = Rows
+			.iter()
+			.find(|Row| Row.ID == Gate.Name)
+			.unwrap_or_else(|| panic!("missing generated row for `{}`", Gate.Name));
+
+		assert_eq!(Row.Kind, Gate.Kind);
+
+		assert_eq!(Row.Source, Gate.Source);
+
+		assert_eq!(Row.Unit_Tests, Gate.Unit_Tests);
+
+		assert_eq!(Row.Vitest_Tests, Gate.Vitest_Tests);
+
+		assert_eq!(Row.Negative_Controls, Gate.Negative_Controls);
+	}
 }
 
 #[test]

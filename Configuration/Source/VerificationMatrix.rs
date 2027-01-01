@@ -70,8 +70,13 @@ fn Descriptors() -> &'static [Gate_Descriptor] {
 						Kind: Gate_Kind::Validator,
 						Name: Row.Name,
 					},
+					Kind: Row.Kind,
+					Suite: "Maintain.Validate",
 					Description: Row.Description,
-					Source: "Element/Maintain/Configuration/Source/Registry.rs",
+					Source: Row.Source,
+					Unit_Tests: Row.Unit_Tests,
+					Vitest_Tests: Row.Vitest_Tests,
+					Negative_Controls: Row.Negative_Controls,
 				});
 			}
 
@@ -81,8 +86,13 @@ fn Descriptors() -> &'static [Gate_Descriptor] {
 						Kind: Gate_Kind::Gate,
 						Name: Row.Name,
 					},
+					Kind: Row.Kind,
+					Suite: "Maintain.Gate",
 					Description: Row.Description,
-					Source: "Element/Maintain/Configuration/Source/Registry.rs",
+					Source: Row.Source,
+					Unit_Tests: Row.Unit_Tests,
+					Vitest_Tests: Row.Vitest_Tests,
+					Negative_Controls: Row.Negative_Controls,
 				});
 			}
 

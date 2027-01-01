@@ -96,10 +96,11 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::Output::ChannelOutputRow> {
 		::DeriveChannel::SkyEvent::Constants::Source::Const,
 		&Pairs,
 		&StartupPairs,
-	);
+	)
+	.map_err(RuntimeErrorEnum::Manifest)?;
 
-	let MainText =
-		super::Render::Main(::DeriveChannel::SkyEvent::Constants::Source::Const);
+	let MainText = super::Render::Main(::DeriveChannel::SkyEvent::Constants::Source::Const)
+		.map_err(RuntimeErrorEnum::Manifest)?;
 
 	Ok(super::Output::ChannelOutputRow {
 		Main:super::super::super::Artefact::SyncArtefact {

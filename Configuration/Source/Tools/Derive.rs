@@ -51,7 +51,7 @@
 //! instead of reading generated projections or re-implementing the parsers.
 
 
-/// Canonical ConfigurationTauriSurfaceInput Container kind (`Body = TauriSurfaceInput`).
+// Canonical ConfigurationTauriSurfaceInput Container kind (`Body = TauriSurfaceInput`).
 Common::Define_Notice_Kind!(
 	TauriSurfaceInputKind,
 	"ConfigurationTauriSurfaceInput",
@@ -77,7 +77,7 @@ pub fn Validate_RenderedFile(Body:&RenderedFile) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ConfigurationRenderedFile Container kind (`Body = RenderedFile`).
+// Canonical ConfigurationRenderedFile Container kind (`Body = RenderedFile`).
 Common::Define_Notice_Kind!(
 	RenderedFileKind,
 	"ConfigurationRenderedFile",
@@ -95,7 +95,7 @@ impl RenderedFile {
 	}
 }
 
-/// Canonical ConfigurationTauriSurfaceOutput Container kind (`Body = TauriSurfaceOutput`).
+// Canonical ConfigurationTauriSurfaceOutput Container kind (`Body = TauriSurfaceOutput`).
 Common::Define_Notice_Kind!(
 	TauriSurfaceOutputKind,
 	"ConfigurationTauriSurfaceOutput",
@@ -112,7 +112,7 @@ impl TauriSurfaceOutput {
 	}
 }
 
-/// Canonical ConfigurationBuildConfigurationInput Container kind (`Body = BuildConfigurationInput`).
+// Canonical ConfigurationBuildConfigurationInput Container kind (`Body = BuildConfigurationInput`).
 Common::Define_Notice_Kind!(
 	BuildConfigurationInputKind,
 	"ConfigurationBuildConfigurationInput",
@@ -129,7 +129,7 @@ impl BuildConfigurationInput {
 	}
 }
 
-/// Canonical ConfigurationBuildConfigurationOutput Container kind (`Body = BuildConfigurationOutput`).
+// Canonical ConfigurationBuildConfigurationOutput Container kind (`Body = BuildConfigurationOutput`).
 Common::Define_Notice_Kind!(
 	BuildConfigurationOutputKind,
 	"ConfigurationBuildConfigurationOutput",
@@ -146,7 +146,7 @@ impl BuildConfigurationOutput {
 	}
 }
 
-/// Canonical ConfigurationNLSInput Container kind (`Body = NLSInput`).
+// Canonical ConfigurationNLSInput Container kind (`Body = NLSInput`).
 Common::Define_Notice_Kind!(
 	NLSInputKind,
 	"ConfigurationNLSInput",
@@ -172,7 +172,7 @@ pub fn Validate_NLSOutput(Body:&NLSOutput) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ConfigurationNLSOutput Container kind (`Body = NLSOutput`).
+// Canonical ConfigurationNLSOutput Container kind (`Body = NLSOutput`).
 Common::Define_Notice_Kind!(
 	NLSOutputKind,
 	"ConfigurationNLSOutput",
