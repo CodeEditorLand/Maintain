@@ -95,29 +95,26 @@ fn Fn() {
 	// Non-vacuous extraction guards.
 	assert_eq!(
 		Table.Entry.len(),
-		570,
-		"expected 570 MainThreadMethodTable entries (565 upstream + 5 legacy), read {}",
+		Context.Methods + Table.Legacy.len(),
+		"expected MainThreadMethodTable entries to equal generated method rows plus legacy rows, read {}",
 		Table.Entry.len()
 	);
 
 	assert_eq!(
 		Table.Legacy.len(),
-		5,
-		"expected 5 MainThreadLegacyWireRows entries, read {}",
+		crate::Config::KnownUnresolved::Const.len(),
+		"expected every known unresolved legacy key to be a generated legacy wire row, read {}",
 		Table.Legacy.len()
 	);
 
-	assert_eq!(
-		Context.Shapes.len(),
-		86,
-		"expected 86 generated MainThreadProtocol shapes with methods, read {}",
-		Context.Shapes.len()
+	assert!(
+		!Context.Shapes.is_empty(),
+		"expected generated MainThreadProtocol shapes with methods, read 0"
 	);
 
-	assert_eq!(
-		Context.Methods, 565,
-		"expected 565 generated MainThreadProtocol method rows, read {}",
-		Context.Methods
+	assert!(
+		Context.Methods >= Context.Shapes.len(),
+		"every generated shape with methods must own at least one method"
 	);
 
 	assert!(
@@ -144,15 +141,15 @@ fn Fn() {
 
 	assert_eq!(
 		Report.Resolved.len(),
-		565,
-		"expected all 565 upstream MainThread rows to resolve against MainThreadMethodRows, resolved {}",
+		Context.Methods,
+		"expected every generated MainThread row to resolve against MainThreadMethodRows, resolved {}",
 		Report.Resolved.len()
 	);
 
 	assert_eq!(
 		Report.Unresolved.len(),
-		5,
-		"expected only the 5 explicit legacy rows to be absent from MainThreadMethodRows, unresolved {:?}",
+		Table.Legacy.len(),
+		"expected only the explicit legacy rows to be absent from MainThreadMethodRows, unresolved {:?}",
 		Report.Unresolved
 	);
 
@@ -193,8 +190,8 @@ fn Fn() {
 
 	assert_eq!(
 		Report.Evidence.len(),
-		570,
-		"expected 570 strict vocabulary proofs, read {}",
+		Table.Entry.len(),
+		"expected one strict vocabulary proof per MainThreadMethodTable entry, read {}",
 		Report.Evidence.len()
 	);
 

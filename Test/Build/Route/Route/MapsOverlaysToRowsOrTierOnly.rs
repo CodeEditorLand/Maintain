@@ -67,4 +67,4 @@ fn Fn() {
 	);
 }
 
-use LibraryMaintain::Build::Resolution::Route::Overlay::For_Overlay::Fn;
+use LibraryMaintain::Build::Resolution::Route::Overlay::For_Overlay::Fn as For_Overlay;

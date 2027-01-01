@@ -79,8 +79,6 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<Common::Notice::Process>, String> {
 
 		let mut Row = From_Process_Label(&Label, &Label, Owner);
 
-		Row.Name = Row.Kind.clone();
-
 		Row.ID = format!("process/{}", Row.Name.to_lowercase());
 
 		Row.Supported_Schemas = Schemas.into_iter().collect();

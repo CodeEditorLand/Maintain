@@ -6,8 +6,9 @@
 //!   protocol rows (`Store::Upstream::VSCodeProtocol` in
 //!   `Target/Knowledge.redb`) and the typed authored policy owner
 //!   (`CodegenMainThreadProtocol::MainThreadProtocol::Policy::Authored`),
-//!   derive one row for every upstream `MainThread*Shape` method (wire name,
-//!   ownership, parameter shape, payload mapping) in the pure `Derived_Rows`
+//!   derive one row for every upstream `MainThread*Shape` method, declared or
+//!   inherited through upstream interface heritage (wire name, ownership,
+//!   parameter shape, payload mapping), in the pure `Derived_Rows`
 //!   step, render the TypeScript module through `Render` wrapped in
 //!   `Emit::Skip::Fn` keyed on the already-computed `Source_Digest` (protocol
 //!   facts plus policy source), the renderer identity/version and the producer,
@@ -77,6 +78,12 @@
 //!   `Enum::Manifest` before rendering).
 //! - `MUST` derive every row from facts plus the typed policy, never from the
 //!   committed generated module (mechanism: only facts and policy are read).
+//! - `MUST` include methods inherited through the upstream
+//!   `VSCodeProtocolShape::Extends` heritage closure (transitive, own
+//!   declarations winning) using the declaring interface's method signature and
+//!   the owner/relay/reply/guard policy derived from the declaring interface;
+//!   the inheriting shape supplies the row shape, object key and provider
+//!   namespace, and the declaring fact supplies the target shape's channel.
 //! - `MUST NOT` write or record a pre-render marker in a dry run (mechanism:
 //!   `Emit::Skip::Fn` and `Emit::Write` receive `DryRun`, and `Ticket::Record`
 //!   is a no-op on a dry run).
@@ -762,6 +769,107 @@ struct Derived {
 	Store_Rows: Vec<Store::Derived::Row::DerivedRowType>,
 }
 
+/// Ordered heritage closure of one shape: each extended interface followed by
+/// its own heritage depth-first, guarded against cycles.
+fn Heritage_Chain(
+	Facts: &Store::Upstream::VSCodeProtocol::Fact,
+	Shape: &str,
+) -> Vec<String> {
+	let mut Chain = Vec::new();
+
+	let mut Visited: BBTreeSet<String> = BBTreeSet::new();
+
+	Visited.insert(Shape.to_string());
+
+	Push_Heritage(Facts, Shape, &mut Visited, &mut Chain);
+
+	Chain
+}
+
+fn Push_Heritage(
+	Facts: &Store::Upstream::VSCodeProtocol::Fact,
+	Shape: &str,
+	Visited: &mut BBTreeSet<String>,
+	Chain: &mut Vec<String>,
+) {
+	let Some(Row) = Facts.Shapes.iter().find(|Each| Each.Name == Shape) else {
+		return;
+	};
+
+	for Base in Row.Extends.iter() {
+		if !Visited.insert(Base.clone()) {
+			continue;
+		}
+
+		Chain.push(Base.clone());
+
+		Push_Heritage(Facts, Base, Visited, Chain);
+	}
+}
+
+/// Collect every effective upstream MainThread method (declared or inherited)
+/// and the interface declaring each method key.
+pub fn Collect_Upstream_Methods(
+	Facts: &Store::Upstream::VSCodeProtocol::Fact,
+) -> (
+	BBTreeMap<String, (String, String, Store::Upstream::VSCodeProtocolMethod::Type)>,
+	BBTreeMap<String, String>,
+) {
+	let mut Upstream: BBTreeMap<
+		String,
+		(String, String, Store::Upstream::VSCodeProtocolMethod::Type),
+	> = BBTreeMap::new();
+
+	let mut Declaring: BBTreeMap<String, String> = BBTreeMap::new();
+
+	for Shape in Facts.Shapes.iter() {
+		if !Shape.Name.starts_with("MainThread") {
+			continue;
+		}
+
+		let Channel = Facts
+			.Channels
+			.iter()
+			.find(|Each| Each.Shape == Shape.Name)
+			.map(|Each| Each.Name.clone())
+			.unwrap_or_else(|| Shape.Name.clone());
+
+		for Method in Facts.Shape_Methods(&Shape.Name) {
+			let Key = format!("{}/{}", Shape.Name, Method.Method);
+
+			Declaring.insert(Key.clone(), Shape.Name.clone());
+
+			Upstream.insert(
+				Key,
+				(Shape.Name.clone(), Method.Method.clone(), Method.clone()),
+			);
+		}
+
+		for Base in Heritage_Chain(Facts, &Shape.Name) {
+			for Method in Facts.Shape_Methods(&Base) {
+				let Key = format!("{}/{}", Shape.Name, Method.Method);
+
+				if Upstream.contains_key(Key.as_str()) {
+					continue;
+				}
+
+				let mut Inherited = Method.clone();
+
+				Inherited.Channel = Channel.clone();
+
+				Declaring.insert(Key.clone(), Base.clone());
+
+				Upstream.insert(
+					Key,
+					(Shape.Name.clone(), Method.Method.clone(), Inherited),
+				);
+			}
+		}
+	}
+
+	(Upstream, Declaring)
+}
+
 fn Derived_Rows(
 	LandRoot: &Path,
 
@@ -773,23 +881,7 @@ fn Derived_Rows(
 ) -> Result<Derived, String> {
 	let mut Errors: Vec<String> = Vec::new();
 
-	let mut Upstream: BBTreeMap<
-		String,
-		(String, String, Store::Upstream::VSCodeProtocolMethod::Type),
-	> = BBTreeMap::new();
-
-	for Shape in Facts.Shapes.iter() {
-		if !Shape.Name.starts_with("MainThread") {
-			continue;
-		}
-
-		for Method in Facts.Shape_Methods(&Shape.Name) {
-			Upstream.insert(
-				format!("{}/{}", Shape.Name, Method.Method),
-				(Shape.Name.clone(), Method.Method.clone(), Method.clone()),
-			);
-		}
-	}
+	let (Upstream, Declaring_By_Key) = Collect_Upstream_Methods(Facts);
 
 	// --- wire names ------------------------------------------------------
 	let Wire = &Authored.WireDerivation;
@@ -1048,7 +1140,7 @@ fn Derived_Rows(
 		}
 	}
 
-	let StockCustomers = InferStockCustomers(LandRoot, &Upstream)?;
+	let StockCustomers = InferStockCustomers(LandRoot, Facts, &Upstream)?;
 
 	// --- payload mappings ------------------------------------------------
 	let PayloadPolicy = Authored.PayloadShapes;
@@ -1183,7 +1275,10 @@ fn Derived_Rows(
 	let mut Store_Rows: Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	for (Key, (Shape, Method, Fact)) in &Upstream {
-		let Customer = StockCustomers.get(Shape).and_then(|Customers| {
+		let Declaring =
+			Declaring_By_Key.get(Key.as_str()).map(String::as_str).unwrap_or(Shape);
+
+		let Customer = StockCustomers.get(Declaring).and_then(|Customers| {
 			Customers.iter().find(|Customer| Customer.Methods.contains(Method))
 		});
 
@@ -2872,6 +2967,8 @@ fn ExtractClassMethods(Body: &str) -> BBTreeSet<String> {
 fn InferStockCustomers(
 	LandRoot: &Path,
 
+	Facts: &Store::Upstream::VSCodeProtocol::Fact,
+
 	Upstream: &BBTreeMap<
 		String,
 		(String, String, Store::Upstream::VSCodeProtocolMethod::Type),
@@ -2988,11 +3085,25 @@ fn InferStockCustomers(
 					let Methods = ExtractClassMethods(&Text[Brace + 1..End]);
 
 					for Shape in ShapeTokens {
-						ByShape.entry(Shape).or_default().push(StockCustomer {
-							File: File.clone(),
-							Class: Class.clone(),
-							Methods: Methods.clone(),
-						});
+						let mut Registered: BBTreeSet<String> = BBTreeSet::new();
+
+						Registered.insert(Shape.clone());
+
+						for Base in Heritage_Chain(Facts, &Shape) {
+							Registered.insert(Base);
+						}
+
+						for Registered_Shape in Registered {
+							ByShape.entry(Registered_Shape).or_default().push(
+								StockCustomer {
+									File: File.clone(),
+
+									Class: Class.clone(),
+
+									Methods: Methods.clone(),
+								},
+							);
+						}
 					}
 				}
 			}
@@ -3010,11 +3121,22 @@ fn InferStockCustomers(
 
 	for (Shape, Methods) in ShapeMethods {
 		if let Some(Customers) = ByShape.get(&Shape) {
+			let Heritage = Heritage_Chain(Facts, &Shape);
+
 			for Method in Methods {
-				if !Customers
+				let Direct = Customers
 					.iter()
-					.any(|Customer| Customer.Methods.contains(&Method))
-				{
+					.any(|Customer| Customer.Methods.contains(&Method));
+
+				let Inherited = Heritage.iter().any(|Base| {
+					ByShape.get(Base).is_some_and(|Base_Customers| {
+						Base_Customers
+							.iter()
+							.any(|Customer| Customer.Methods.contains(&Method))
+					})
+				});
+
+				if !Direct && !Inherited {
 					let Found = Customers
 						.iter()
 						.map(|Customer| {

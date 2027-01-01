@@ -29,6 +29,7 @@ Common = { workspace = true }
 DeriveTransport = { workspace = true }
 Generator = { workspace = true }
 Hosted = { workspace = true }
+Store = { workspace = true }
 
 # --- External crates ---
 bbtree = { workspace = true }

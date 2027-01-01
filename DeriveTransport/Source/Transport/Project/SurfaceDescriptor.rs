@@ -70,8 +70,10 @@ use ::FeatureCore::Service;
 
 use Common::Surface::{Kind, Measurement, Pattern, State, Validate};
 
+#[path = "SurfaceDescriptor/BuiltInPolicy.rs"]
 pub mod BuiltInPolicy;
 
+#[path = "SurfaceDescriptor/EnvironmentIdentity.rs"]
 pub mod EnvironmentIdentity;
 
 /// Derive one SurfaceDescriptor row per typed VS Code surface member.

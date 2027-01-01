@@ -11,8 +11,14 @@
 //!   ShapeDescription rows through one typed mapping into Common::Notice::TypeDescriptor
 //!   rows (TypeID = NoticeID = "TypeDescriptor:<Module>.<Name>", closed
 //!   TypeFamily/TypeCategory/MetaType, multi-valued TypeRole/Capability, typed TypeField
-//!   rows, Module/Source) and builds the canonical TypeRegistry; descriptors and the
-//!   registry are validated through Common::Notice::Validation before return.
+//!   rows, Module/Source), projects them into canonical `Store::Derived` TypeDescriptor
+//!   rows through `Store::Derived::Ontology::Descriptor_Row`, and derives the typed
+//!   TypeRegistry read model from those canonical rows through
+//!   `Store::Derived::Ontology::Registry_From_Rows`; descriptor, registry and graph laws
+//!   validate the canonical rows before return.
+//! - Rows(LandRoot) -> Result<Vec<Store::Derived::Row::DerivedRowType>, String> returns
+//!   the same canonical TypeDescriptor derived rows after `Store::Derived::Ontology`
+//!   validates every descriptor, resolved target and acyclic hierarchy/containment law.
 //! - Render_Rust(LandRoot) emits the checked-in TypeDescriptorCatalog.rs projection
 //!   referencing crate::Notice aliases (TypeDescriptor/TypeRegistry/TypeGraph rows).
 //! - One scanner feeds both the Surface self-description catalog and the Ontology
@@ -48,19 +54,31 @@ pub fn Catalog(LandRoot:&Path) -> Result<DescriptionCatalog, String> {
 
 /// Derives the framework self-description TypeRegistry from its own source.
 pub fn Fn(LandRoot:&Path) -> Result<TypeRegistry, String> {
+	Store::Derived::Ontology::Registry_From_Rows(&Source_Rows(LandRoot)?)
+}
+
+/// Canonical TypeDescriptor derived rows, validated against every Ontology law.
+pub fn Rows(LandRoot:&Path) -> Result<Vec<Store::Derived::Row::DerivedRowType>, String> {
+	let Rows = Source_Rows(LandRoot)?;
+
+	Store::Derived::Ontology::Validate_Rows(&Rows)?;
+
+	Ok(Rows)
+}
+
+/// Projects the self-description catalog into canonical TypeDescriptor derived rows.
+fn Source_Rows(LandRoot:&Path) -> Result<Vec<Store::Derived::Row::DerivedRowType>, String> {
 	let Catalog = Catalog(LandRoot)?;
 
-	let Descriptors:Vec<TypeDescriptor> = Catalog.Rows.iter().map(To_Descriptor).collect();
+	Ok(Catalog
+		.Rows
+		.iter()
+		.map(|Shape| {
+			let Descriptor = To_Descriptor(Shape);
 
-	for Descriptor in &Descriptors {
-		Common::Notice::Validation::Validate_Descriptor(Descriptor)?;
-	}
-
-	let Registry = TypeRegistry::From_Descriptors(Descriptors);
-
-	Registry.Validate()?;
-
-	Ok(Registry)
+			Store::Derived::Ontology::Descriptor_Row(&Descriptor, "")
+		})
+		.collect())
 }
 
 /// Projects every self-description row onto the canonical Notice<TypeShapeKind> row.

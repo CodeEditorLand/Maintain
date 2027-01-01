@@ -64,4 +64,4 @@ fn Fn() {
 	);
 }
 
-use LibraryMaintain::Build::Resolution::Route::Profile::All_Profiles::Fn;
+use LibraryMaintain::Build::Resolution::Route::Profile::All_Profiles::Fn as All_Profiles;

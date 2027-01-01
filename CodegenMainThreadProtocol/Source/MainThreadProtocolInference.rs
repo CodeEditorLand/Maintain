@@ -5,7 +5,8 @@
 //! - `Infer::Fn(LandRoot:&Path, Facts:&Store::Upstream::VSCodeProtocol::Fact,
 //!   Policy:&Policy::Type) -> Result<Inference, String>`: derives the default
 //!   wire name for every upstream `MainThread*Shape` method from the typed Rest
-//!   protocol rows (`Store::Upstream::VSCodeProtocol`), derives shape-qualified
+//!   protocol rows (`Store::Upstream::VSCodeProtocol`), including methods
+//!   inherited through upstream interface heritage, derives shape-qualified
 //!   ambiguity names from Mountain's accepted wire vocabulary, infers every
 //!   wire override that has exactly one Mountain-backed candidate, infers
 //!   payload shapes from parameter type markers and Mountain field readers, and
@@ -1312,21 +1313,7 @@ pub fn InferWithIndex(
 ) -> Result<Inference, String> {
 	let mut Result = Inference::default();
 
-	let mut Upstream: BBTreeMap<String, (String, String, Method_Fact)> =
-		BBTreeMap::new();
-
-	for Shape in Facts.Shapes.iter() {
-		if !Shape.Name.starts_with("MainThread") {
-			continue;
-		}
-
-		for Method in Facts.Shape_Methods(&Shape.Name) {
-			Upstream.insert(
-				format!("{}/{}", Shape.Name, Method.Method),
-				(Shape.Name.clone(), Method.Method.clone(), Method.clone()),
-			);
-		}
-	}
+	let (Upstream, _) = super::MainThreadProtocol::Collect_Upstream_Methods(Facts);
 
 	let Wire = &Policy.WireDerivation;
 
@@ -2136,6 +2123,8 @@ mod Tests {
 	) -> Store::Upstream::VSCodeProtocolShape::Type {
 		Store::Upstream::VSCodeProtocolShape::Type {
 			Name: Name.to_string(),
+
+			Extends: Vec::new(),
 
 			Methods: Methods.iter().map(|Each| Each.to_string()).collect(),
 		}
