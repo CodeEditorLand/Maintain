@@ -330,7 +330,7 @@ fn Fn() {
 		assert!(
 			Surfaces
 				.iter()
-				.any(|Row| Row.Body.Provider == Provider),
+				.any(|Row| Row.Body.Provider.as_str() == Provider),
 			"Surface rows carry the `{Provider}` provider family"
 		);
 	}

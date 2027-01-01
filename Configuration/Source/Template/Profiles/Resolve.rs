@@ -277,11 +277,11 @@ fn One(
 	// `ResolveRoute(process.env)` (and Sky's build-time `BakedRoute`) reads the
 	// preset's own dimensions instead of reconstructing them from the shared
 	// `LandRoute` id. The R-id catalog shape is lossy: R3 is both `Sidecar`
-	// (TauriIPC) and `VinegRPC`/`VinegRPCWeb`, R5 is both `Static/TauriIPC`
-	// and the `IPC` preset (`Bundled/TauriChannel`), and R33 is both
-	// `Headless` and `ServerNode`. Without these fields a `debug-vine-grpc`
-	// build resolved `Transport=TauriIPC` and never selected the gRPC
-	// renderer bridge.
+	// (TauriIPC) and `VinegRPC`/`VinegRPCWeb`, and R5 is both `Static/TauriIPC`
+	// and the `IPC` preset (`Bundled/TauriChannel`) (`ServerNode` resolves to
+	// the wired pure Node server route R1; R33 is `Headless` only). Without
+	// these fields a `debug-vine-grpc` build resolved `Transport=TauriIPC` and
+	// never selected the gRPC renderer bridge.
 	Environment.insert(String::from(Common::Domain::Route::Environment::Shell), Preset_Row.Shell.clone());
 
 	Environment
