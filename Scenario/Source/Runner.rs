@@ -1999,6 +1999,9 @@ fn Execute(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
 
 			let Name = Arg_Or(Step, Context, "name", "packaged-mountain");
 
+			let Arguments =
+				Split_Arguments(&Arg_Or(Step, Context, "arguments", ""));
+
 			let Workspace = if let Some(Text) = Arg(Step, Context, "workspace")
 			{
 				PathBuf::from(Text)
@@ -2100,6 +2103,8 @@ fn Execute(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
 				Package_Directory: PathBuf::from(&Directory),
 
 				Workspace: Workspace.clone(),
+
+				Arguments: Arguments.clone(),
 
 				Extension_Root: Extension_Root.clone(),
 
