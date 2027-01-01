@@ -222,7 +222,9 @@ pub fn Check_Stale_Names(
 /// Compares one generated file with its fresh render.
 pub fn Check_Fresh(
 	Path: &str,
+
 	Actual: Result<String, String>,
+
 	Fresh: &str,
 ) -> Option<String> {
 	match Actual {
@@ -344,6 +346,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 						Some(Error) => {
 							Fresh_Errors += 1;
+
 							Out.Error("projection-fresh", &Error);
 						},
 					}
@@ -449,8 +452,11 @@ mod Test {
 
 	fn Propagation(
 		OldName: &str,
+
 		CanonicalName: &str,
+
 		OldPath: &str,
+
 		Exempt: bool,
 	) -> PropagationMap {
 		PropagationMap::From_Body(
@@ -481,6 +487,7 @@ mod Test {
 
 		let Legacy = vec![Schema_Name {
 			Name: String::from("ITerminalDimensionsDto"),
+
 			Contract: String::from("Protocol"),
 		}];
 
@@ -492,6 +499,7 @@ mod Test {
 
 		let Canonical = vec![Schema_Name {
 			Name: String::from("ITerminalDimensionsDTO"),
+
 			Contract: String::from("Protocol"),
 		}];
 

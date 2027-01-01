@@ -19,6 +19,7 @@
 /// those suffixes keeps an unreachable wire out of the emitter's provenance.
 pub fn Fn(
 	Source: &syn::File,
+
 	Events: &[Event::ProjectEventRow],
 ) -> Vec<String> {
 	struct LiteralCollector {

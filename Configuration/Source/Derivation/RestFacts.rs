@@ -216,6 +216,7 @@ impl DerivationDomain for Domain {
 
 	fn Artifacts(
 		_Input: &Self::Input,
+
 		_Output: &Self::Output,
 	) -> Vec<Artifact> {
 		Vec::new()

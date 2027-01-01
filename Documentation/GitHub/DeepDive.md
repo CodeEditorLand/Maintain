@@ -210,8 +210,8 @@ named arm; a new verb cannot be parsed and then forgotten.
 - `--DryRun` stops before the child process and writes no store rows or receipts
 - Profile environment merges in layer order: compiler default, template, shell
   when `--MergeEnv` is true, profile, then CLI overrides
-- `Build::Driver::CLI` does not implement the Tauri or [`Rest`][Rest] ⛱️ build; it
-  resolves a profile and invokes the child binaries
+- `Build::Driver::CLI` does not implement the Tauri or [`Rest`][Rest] ⛱️ build;
+  it resolves a profile and invokes the child binaries
 - `BuildTarget::Supported` lists the four release platforms:
   `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-gnu` and
   `x86_64-pc-windows-msvc`; `Target::Current` reports `unknown` and
@@ -224,17 +224,17 @@ named arm; a new verb cannot be parsed and then forgotten.
 `Codegen` runs the generators declared by `Codegen::Engine::Verb::Enum`; the
 artifact-producing verbs are:
 
-| Generator   | Output                                                                                                                                                          |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Product`   | Merges the resolved `Product*` variables into `product.json` when the bytes differ                                                                              |
-| `Identity`  | Emits the typed product identity module and fans `product.json` copies into runtime targets                                                                     |
-| `Sync`      | Emits the handler registry and the IPC channel, route, define and stub mirrors                                                                                  |
-| `Contract`  | Extracts one upstream operation and writes its plan                                                                                                             |
-| `Reconcile` | Compares the plan against the export that claims it                                                                                                             |
-| `Tier`      | Emits the [`Wind`][Wind] 🍃 tier mirror from the capability table                                                                                               |
-| `Reverse`   | Renders the [`Cocoon`][Cocoon] 🦋 reverse route manifest and adapters and splices the generated `RouteFacts` section; the generated module exports its counts     |
+| Generator   | Output                                                                                                                                                                |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Product`   | Merges the resolved `Product*` variables into `product.json` when the bytes differ                                                                                    |
+| `Identity`  | Emits the typed product identity module and fans `product.json` copies into runtime targets                                                                           |
+| `Sync`      | Emits the handler registry and the IPC channel, route, define and stub mirrors                                                                                        |
+| `Contract`  | Extracts one upstream operation and writes its plan                                                                                                                   |
+| `Reconcile` | Compares the plan against the export that claims it                                                                                                                   |
+| `Tier`      | Emits the [`Wind`][Wind] 🍃 tier mirror from the capability table                                                                                                     |
+| `Reverse`   | Renders the [`Cocoon`][Cocoon] 🦋 reverse route manifest and adapters and splices the generated `RouteFacts` section; the generated module exports its counts         |
 | `Services`  | Renders the [`Sky`][Sky] 🌌 bridge `Services.d.ts` from the [`Sky`][Sky] services manifest and [`Rest`][Rest] ⛱️ facts                                                |
-| `Transport` | Renders the Rust and TypeScript transport manifest tables from `DeriveTransport::Transport`                                                                     |
+| `Transport` | Renders the Rust and TypeScript transport manifest tables from `DeriveTransport::Transport`                                                                           |
 | `DTO`       | Renders the [`Common`][Common] 🧑🏻‍🏭 DTO families into the [`Sky`][Sky] `.d.ts` and [`Mountain`][Mountain] `.rs` outputs plus the folded cross-language contract modules |
 
 The remaining verbs are `Endpoint`, `DirectoryFence`, `MainThreadProtocol`,
@@ -252,11 +252,11 @@ nothing, and `Profiles` is emitted by `Template::Profiles::Project` and gated by
   tree differs from the generated output
 - The pure data tables in `Element/Maintain/GeneratorRegistry/Source/Library.rs`
   are the generator registry: 42 generators and 213 outputs owned by
-  [`Maintain`][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and [`Common`][Common] 🧑🏻‍🏭; they
-  also record owners, zero report-mode findings, an empty overlap allowlist and
-  the splice allowlist. A generator-section derivation projects its ledger row
-  from the single `Generators()` row, and a codegen verb derives its ledger id
-  from that same `Verb` link
+  [`Maintain`][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and
+  [`Common`][Common] 🧑🏻‍🏭; they also record owners, zero report-mode findings, an
+  empty overlap allowlist and the splice allowlist. A generator-section
+  derivation projects its ledger row from the single `Generators()` row, and a
+  codegen verb derives its ledger id from that same `Verb` link
 - `Registry::Ledger::Fn()` decodes the same `Registry::Projection::Rows()` that
   `Registry::Projection::Publish` publishes as
   `Target/Knowledge.redb#DerivedGenerationRegistry` rows;
@@ -355,8 +355,8 @@ reflection rendered through
 `Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn`; `TrackModelCheck`
 compares [`Mountain`][Mountain] ⛰️'s committed `TrackModel.rs` with a fresh
 `Lower::Track::Pipeline::Emit::Fn::Fn` derivation. `Assembly` and `Graph` parse,
-validate and digest an assembly or graph file, or [`Maintain`][Maintain] 💪🏻's own
-when `--Path` is absent. `Census` counts Rust files, lines, tests and
+validate and digest an assembly or graph file, or [`Maintain`][Maintain] 💪🏻's
+own when `--Path` is absent. `Census` counts Rust files, lines, tests and
 panic-prone tokens; `--Out` writes a report and `--By-Crate` reports one line
 per crate. `Catalogue` prints every Division/Operation address in the
 `Composite` catalogue.
@@ -377,14 +377,14 @@ allowlists and baseline semantics.
 
 ## Integration Points 🔌
 
-| Connecting Element                                                                | Direction     | Mechanism                     | Description                      |
-| --------------------------------------------------------------------------------- | ------------- | ----------------------------- | -------------------------------- |
-| [**Mountain**][Mountain] ⛰️                                                       | Build target  | `cargo build`                 | Native host                      |
-| [**Air**][Air] 🪁                                                                 | Build target  | `cargo build`                 | Background daemon                |
-| [**Echo**][Echo] 📣                                                               | Build target  | `cargo build`                 | Task scheduler                   |
-| [**Rest**][Rest] ⛱️                                                               | Build target  | `cargo build`                 | Compiler binary                  |
-| [**Exchange**][Exchange] 🔁                                                       | Build target  | `cargo build`                 | Element-agnostic export registry |
-| [**SideCar**][SideCar] 🚃                                                         | Build target  | `cargo build`                 | Node sidecar helper              |
+| Connecting Element                                                                      | Direction     | Mechanism                       | Description                      |
+| --------------------------------------------------------------------------------------- | ------------- | ------------------------------- | -------------------------------- |
+| [**Mountain**][Mountain] ⛰️                                                             | Build target  | `cargo build`                   | Native host                      |
+| [**Air**][Air] 🪁                                                                       | Build target  | `cargo build`                   | Background daemon                |
+| [**Echo**][Echo] 📣                                                                     | Build target  | `cargo build`                   | Task scheduler                   |
+| [**Rest**][Rest] ⛱️                                                                     | Build target  | `cargo build`                   | Compiler binary                  |
+| [**Exchange**][Exchange] 🔁                                                             | Build target  | `cargo build`                   | Element-agnostic export registry |
+| [**SideCar**][SideCar] 🚃                                                               | Build target  | `cargo build`                   | Node sidecar helper              |
 | **[`Wind`][Wind] 🍃 / [`Sky`][Sky] 🌌 / [`Cocoon`][Cocoon] 🦋 / [`Worker`][Worker] 🍩** | Build trigger | [`Maintain`][Maintain] 💪🏻 verbs | Frontend and host builds         |
 
 ---
@@ -464,9 +464,15 @@ Telemetry is OTLP-only and opt-in for development.
 [Water]: https://github.com/CodeEditorLand/Water
 [Wind]: https://github.com/CodeEditorLand/Wind
 [Worker]: https://github.com/CodeEditorLand/Worker
-[Architecture.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/Architecture.md
-[DeepDive.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/DeepDive.md
-[README.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
-[BuildPipeline]: https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
-[Common Architecture]: https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
-[Rust/Validate.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/Rust/Validate.md
+[Architecture.md]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/Architecture.md
+[DeepDive.md]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/DeepDive.md
+[README.md]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[BuildPipeline]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
+[Common Architecture]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
+[Rust/Validate.md]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/Rust/Validate.md

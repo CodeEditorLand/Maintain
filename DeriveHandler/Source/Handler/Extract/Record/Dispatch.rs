@@ -310,6 +310,7 @@ fn Is_Export(Name: &str) -> bool { matches!(Name, "Fn" | "Route" | "route") }
 /// Collect every `Compositional::Trigger!` group in the token stream.
 fn Find_Triggers(
 	Tokens: proc_macro2::TokenStream,
+
 	Out: &mut Vec<proc_macro2::Group>,
 ) {
 	let List: Vec<proc_macro2::TokenTree> = Tokens.into_iter().collect();

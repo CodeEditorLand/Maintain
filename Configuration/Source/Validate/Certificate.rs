@@ -293,6 +293,7 @@ pub fn Verify_Certificate_With<F>(
 where
 	F: Fn(
 			&Hosted::Certificate::DigestRow,
+
 			&Path,
 		) -> Option<Result<(String, u64), String>>
 		+ Sync, {
@@ -315,6 +316,7 @@ pub fn Verify_With<F>(
 where
 	F: Fn(
 			&Hosted::Certificate::DigestRow,
+
 			&Path,
 		) -> Option<Result<(String, u64), String>>
 		+ Sync, {
@@ -380,6 +382,7 @@ mod Test {
 
 	fn Certificate(
 		Root: &Path,
+
 		Input: &str,
 	) -> Hosted::Derivation::Certificate {
 		let Row = Hosted::Certificate::DigestRow::From_File(Root, Input)
@@ -450,6 +453,7 @@ mod Test {
 
 		let Resolve =
 			|_: &Hosted::Certificate::DigestRow,
+
 			 _: &Path|
 			 -> Option<Result<(String, u64), String>> { None };
 

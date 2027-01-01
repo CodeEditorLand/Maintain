@@ -183,7 +183,9 @@ pub fn Placeholders(Rows: &[Functionality]) -> Vec<Placeholder> {
 /// Refuses a label outside a closed family label set.
 pub fn Label_Error(
 	Label: &str,
+
 	Field: &str,
+
 	Closed: &[&str],
 ) -> Option<String> {
 	match Closed.contains(&Label) {

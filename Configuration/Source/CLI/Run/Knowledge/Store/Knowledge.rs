@@ -13,7 +13,9 @@
 /// Fill the knowledge store from a fact, or show what it holds.
 pub fn Fn(
 	Ingest: Option<String>,
+
 	Store: Option<String>,
+
 	Show: bool,
 ) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;

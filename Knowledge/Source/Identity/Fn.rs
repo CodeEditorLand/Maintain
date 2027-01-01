@@ -15,6 +15,7 @@
 /// The logical identity of one metadata record.
 pub fn Fn(
 	Profile: Profile::IdentityProfile,
+
 	Value: &Metadata::RecordMetadata,
 ) -> Digest::IdentityDigest {
 	let Name = Domain::Name::Fn(

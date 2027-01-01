@@ -268,6 +268,7 @@ fn Column(
 
 fn Text_Column(
 	Name: &str,
+
 	Value: &str,
 ) -> Store::Derived::Column::DerivedColumn {
 	Column(
@@ -278,6 +279,7 @@ fn Text_Column(
 
 fn Unsigned_Column(
 	Name: &str,
+
 	Value: usize,
 ) -> Store::Derived::Column::DerivedColumn {
 	Column(

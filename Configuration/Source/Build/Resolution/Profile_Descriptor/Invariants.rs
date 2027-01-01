@@ -128,7 +128,9 @@ const fn Text_Ends_With(Text: &str, Suffix: &str) -> bool {
 /// Whether `Name` is exactly `Base` followed by `Suffix`.
 const fn Name_Is_Base_Plus_Suffix(
 	Name: &str,
+
 	Base: &str,
+
 	Suffix: &str,
 ) -> bool {
 	let N = Name.as_bytes();

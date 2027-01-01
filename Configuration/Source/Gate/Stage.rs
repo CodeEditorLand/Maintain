@@ -245,6 +245,7 @@ pub enum Decision {
 	/// Recorded outcomes were verified from the content-addressed object.
 	Hit {
 		Outcomes: Vec<crate::Gate::Outcome::GateOutcomeRow>,
+
 		Output_Digest: String,
 	},
 

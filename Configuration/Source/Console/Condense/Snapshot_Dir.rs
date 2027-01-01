@@ -12,6 +12,7 @@
 /// Digest every Markdown file in one Model directory.
 pub(in crate::Console) fn Fn(
 	Model: &Path,
+
 	Out: &mut BBTreeMap<PathBuf, String>,
 ) {
 	for At in Hosted::Walk::Entries::Fn(Model) {

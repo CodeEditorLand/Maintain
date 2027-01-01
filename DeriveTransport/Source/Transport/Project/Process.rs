@@ -82,9 +82,11 @@ pub fn Fn(LandRoot: &Path) -> Result<Vec<Common::Notice::Process>, String> {
 
 		let Schema = match Member.starts_with("ExtHostRPC/") {
 			true => "MainThreadProtocol",
+
 			false => {
 				match Member.starts_with("VSCodeAPI/") {
 					true => "ExtensionAPI",
+
 					false => "SurfaceDescriptor",
 				}
 			},
@@ -106,10 +108,15 @@ pub fn Fn(LandRoot: &Path) -> Result<Vec<Common::Notice::Process>, String> {
 	for (Label, (Count, Schemas, Instances)) in Groups {
 		let Owner = match Label.as_str() {
 			"RPC" => "Node",
+
 			"Child" => "External",
+
 			"Worker" => "Node",
+
 			"MessagePort" => "Shared",
+
 			"CDP" | "Renderer" => "StockTS",
+
 			_ => "Rust",
 		};
 
@@ -148,6 +155,7 @@ pub fn Fn(LandRoot: &Path) -> Result<Vec<Common::Notice::Process>, String> {
 	for Row in &Upstream_Rows {
 		let Name = match Row.Process.trim().is_empty() {
 			true => Row.Role.clone(),
+
 			false => Row.Process.clone(),
 		};
 
@@ -295,6 +303,7 @@ fn Cell(Row: &Store::Derived::Row::DerivedRowType, Name: &str) -> String {
 				Store::Derived::Value::DerivedValueEnum::Text(Text) => {
 					Text.clone()
 				},
+
 				_ => String::new(),
 			}
 		},
@@ -310,6 +319,7 @@ fn Unsigned_Cell(Row: &Store::Derived::Row::DerivedRowType, Name: &str) -> u64 {
 				Store::Derived::Value::DerivedValueEnum::Unsigned(Value) => {
 					*Value
 				},
+
 				_ => 0,
 			}
 		},
@@ -333,6 +343,7 @@ fn Row_From_Derived(
 	ProcessRow {
 		ID: match Identity.is_empty() {
 			true => Derived.Key.clone(),
+
 			false => Identity,
 		},
 
@@ -451,6 +462,7 @@ pub fn RenderTs(Rows: &[Common::Notice::Process]) -> String {
 /// Project Process Container rows to Store::Derived::Kind::Process rows.
 pub fn Derived_Rows(
 	Rows: &[Common::Notice::Process],
+
 	Source_Digest: &str,
 ) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let Provenance = "Maintain.Codegen.Transport@Process/1";
@@ -495,20 +507,24 @@ pub fn Derived_Rows(
 
 fn Text_Column(
 	Name: &str,
+
 	Value: &str,
 ) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
 		Name: Name.to_string(),
+
 		Value: Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()),
 	}
 }
 
 fn Unsigned_Column(
 	Name: &str,
+
 	Value: u64,
 ) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
 		Name: Name.to_string(),
+
 		Value: Store::Derived::Value::DerivedValueEnum::Unsigned(Value),
 	}
 }

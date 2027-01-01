@@ -158,6 +158,7 @@ impl Lane {
 pub type Runner = Arc<
 	dyn Fn(
 			&str,
+
 			&::ValidateModel::Options::ValidateModelOptionsRow,
 		) -> Result<Report, String>
 		+ Send

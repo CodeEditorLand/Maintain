@@ -59,52 +59,72 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"ProductVersion"#,
+
 					Value: r#""1.118.0""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductCommit"#,
+
 					Value: r#""dev""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductQuality"#,
+
 					Value: r#""development""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductNameShort"#,
+
 					Value: r#""FIDDEE""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductNameLong"#,
+
 					Value: r#""FIDDEE""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductApplicationName"#,
+
 					Value: r#""fiddee""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductDataFolderName"#,
+
 					Value: r#"".fiddee""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductURLProtocol"#,
+
 					Value: r#""fiddee""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductServerApplicationName"#,
+
 					Value: r#""fiddee-server""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductEmbedderIdentifier"#,
+
 					Value: r#""fiddee-desktop""#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -119,12 +139,16 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"ProductFlavor"#,
+
 					Value: r#""IWTNMMMMMM""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductFlavorLong"#,
+
 					Value: r#"false"#,
+
 					Active: false,
 				},
 				Chunk::Text(
@@ -133,12 +157,16 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"NetworkMountainPort"#,
+
 					Value: r#"50051"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"NetworkCocoonPort"#,
+
 					Value: r#"50052"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -147,17 +175,23 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierRemoteProcedureCall"#,
+
 					Value: r#"gRPC"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierHTTPProxy"#,
+
 					Value: r#"HandRolled"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierLogger"#,
+
 					Value: r#"Standard"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -168,7 +202,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierIPC"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -177,17 +213,23 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierFileSystem"#,
+
 					Value: r#"Layer2"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierFindFiles"#,
+
 					Value: r#"Layer3"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierGlob"#,
+
 					Value: r#"JavaScript"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -200,7 +242,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierFileWatcher"#,
+
 					Value: r#"Layer4"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -209,7 +253,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierSchemeAssets"#,
+
 					Value: r#"FileSystem"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -218,27 +264,37 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierConfiguration"#,
+
 					Value: r#"Cache"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierDiagnostics"#,
+
 					Value: r#"Full"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierClipboard"#,
+
 					Value: r#"Layer3"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierOpenExternal"#,
+
 					Value: r#"Layer3"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierDocumentMirror"#,
+
 					Value: r#"Full"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -247,17 +303,23 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierExtensionActivation"#,
+
 					Value: r#"Parallel8"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierExtensionScan"#,
+
 					Value: r#"Sequential"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierModuleCache"#,
+
 					Value: r#"Simple"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -266,7 +328,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierTelemetry"#,
+
 					Value: r#"Synchronous"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -291,57 +355,79 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierTerminal"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierSCM"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierDebug"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierLanguageFeatures"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierSearch"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierOutputChannel"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierNativeHost"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTreeView"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierStorage"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierModel"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTasks"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -349,22 +435,30 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierAuth"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierEncryption"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierExtensionHost"#,
+
 					Value: r#"Process"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierWebSocket"#,
+
 					Value: r#"Disabled"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -376,7 +470,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"MistDNS"#,
+
 					Value: r#"Disabled"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -386,7 +482,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierCommandEventBroadcast"#,
+
 					Value: r#"Off"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -398,7 +496,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Disable"#,
+
 					Value: r#"false"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -408,7 +508,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"DisableUIFixes"#,
+
 					Value: r#"false"#,
+
 					Active: false,
 				},
 				Chunk::Text(
@@ -423,17 +525,23 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"AgentClaude"#,
+
 					Value: r#"1"#,
+
 					Active: false,
 				},
 				Chunk::Entry {
 					Key: r#"AgentCopilot"#,
+
 					Value: r#"1"#,
+
 					Active: false,
 				},
 				Chunk::Entry {
 					Key: r#"AgentMCP"#,
+
 					Value: r#"1"#,
+
 					Active: false,
 				},
 				Chunk::Text(
@@ -476,7 +584,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Boot"#,
+
 					Value: r#"false"#,
+
 					Active: true,
 				},
 			],
@@ -533,7 +643,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Skip"#,
+
 					Value: r#"false"#,
+
 					Active: false,
 				},
 				Chunk::Text(
@@ -542,7 +654,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Mute"#,
+
 					Value: r#"false"#,
+
 					Active: false,
 				},
 				Chunk::Text(
@@ -551,7 +665,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Wire"#,
+
 					Value: r#"true"#,
+
 					Active: false,
 				},
 				Chunk::Text(
@@ -560,7 +676,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Install"#,
+
 					Value: r#"true"#,
+
 					Active: true,
 				},
 			],
@@ -602,7 +720,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Require"#,
+
 					Value: r#"20"#,
+
 					Active: true,
 				},
 			],
@@ -639,52 +759,72 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"ProductVersion"#,
+
 					Value: r#""1.118.0""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductCommit"#,
+
 					Value: r#""release""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductQuality"#,
+
 					Value: r#""stable""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductNameShort"#,
+
 					Value: r#""FIDDEE""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductNameLong"#,
+
 					Value: r#""FIDDEE""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductApplicationName"#,
+
 					Value: r#""fiddee""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductDataFolderName"#,
+
 					Value: r#"".fiddee""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductURLProtocol"#,
+
 					Value: r#""fiddee""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductServerApplicationName"#,
+
 					Value: r#""fiddee-server""#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductEmbedderIdentifier"#,
+
 					Value: r#""fiddee-desktop""#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -695,12 +835,16 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"NetworkMountainPort"#,
+
 					Value: r#"50051"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"NetworkCocoonPort"#,
+
 					Value: r#"50052"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -709,22 +853,30 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierRemoteProcedureCall"#,
+
 					Value: r#"gRPC"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierHTTPProxy"#,
+
 					Value: r#"HandRolled"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierLogger"#,
+
 					Value: r#"Standard"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierIPC"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -733,22 +885,30 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierFileSystem"#,
+
 					Value: r#"Layer2"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierFindFiles"#,
+
 					Value: r#"Layer3"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierGlob"#,
+
 					Value: r#"JavaScript"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierFileWatcher"#,
+
 					Value: r#"Layer4"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -758,7 +918,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierSchemeAssets"#,
+
 					Value: r#"Embedded"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -767,27 +929,37 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierConfiguration"#,
+
 					Value: r#"Cache"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierDiagnostics"#,
+
 					Value: r#"Full"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierClipboard"#,
+
 					Value: r#"Layer3"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierOpenExternal"#,
+
 					Value: r#"Layer3"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierDocumentMirror"#,
+
 					Value: r#"Full"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -796,17 +968,23 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierExtensionActivation"#,
+
 					Value: r#"Parallel8"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierExtensionScan"#,
+
 					Value: r#"Sequential"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierModuleCache"#,
+
 					Value: r#"Simple"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -817,7 +995,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierTelemetry"#,
+
 					Value: r#"Synchronous"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -833,77 +1013,107 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierTerminal"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierSCM"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierDebug"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierLanguageFeatures"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierSearch"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierOutputChannel"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierNativeHost"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTreeView"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierStorage"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierModel"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTasks"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierAuth"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierEncryption"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierExtensionHost"#,
+
 					Value: r#"Process"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierWebSocket"#,
+
 					Value: r#"Disabled"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -918,13 +1128,17 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierCommandEventBroadcast"#,
+
 					Value: r#"Off"#,
+
 					Active: true,
 				},
 				Chunk::Text(r#""#),
 				Chunk::Entry {
 					Key: r#"Disable"#,
+
 					Value: r#"false"#,
+
 					Active: true,
 				},
 			],
@@ -960,7 +1174,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Pack"#,
+
 					Value: r#""electron browser sessions workbench""#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1026,7 +1242,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Skip"#,
+
 					Value: r#"false"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1036,7 +1254,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Mute"#,
+
 					Value: r#"false"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1049,7 +1269,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Wire"#,
+
 					Value: r#"false"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1060,7 +1282,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Install"#,
+
 					Value: r#"true"#,
+
 					Active: true,
 				},
 			],
@@ -1105,7 +1329,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Require"#,
+
 					Value: r#"20"#,
+
 					Active: true,
 				},
 			],
@@ -1135,7 +1361,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Pipe"#,
+
 					Value: r#"http://127.0.0.1:4318"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1144,7 +1372,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Emit"#,
+
 					Value: r#"false"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1153,7 +1383,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Capture"#,
+
 					Value: r#"false"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1202,17 +1434,23 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Watch"#,
+
 					Value: r#"false"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"HotReload"#,
+
 					Value: r#"false"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"LiveReloadPort"#,
+
 					Value: r#"8129"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1232,7 +1470,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"DebugServer"#,
+
 					Value: r#"none"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1261,7 +1501,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Disable"#,
+
 					Value: r#"false"#,
+
 					Active: true,
 				},
 			],
@@ -1283,12 +1525,16 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierShim"#,
+
 					Value: r#"None"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"ProductFlavor"#,
+
 					Value: r#""IWTNMMMMMM""#,
+
 					Active: true,
 				},
 			],
@@ -1341,7 +1587,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Pipe"#,
+
 					Value: r#"http://127.0.0.1:4318"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1350,7 +1598,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Emit"#,
+
 					Value: r#"false"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1359,7 +1609,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Capture"#,
+
 					Value: r#"false"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1449,17 +1701,23 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Watch"#,
+
 					Value: r#"true"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"HotReload"#,
+
 					Value: r#"true"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"LiveReloadPort"#,
+
 					Value: r#"8129"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1468,7 +1726,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"DebugServer"#,
+
 					Value: r#"both"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1477,7 +1737,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"LandDevURL"#,
+
 					Value: r#"https://127.0.0.1:8129"#,
+
 					Active: false,
 				},
 				Chunk::Text(
@@ -1491,7 +1753,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Trace"#,
+
 					Value: r#"all"#,
+
 					Active: false,
 				},
 				Chunk::Text(
@@ -1510,7 +1774,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"Disable"#,
+
 					Value: r#"true"#,
+
 					Active: false,
 				},
 				Chunk::Text(
@@ -1521,7 +1787,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"DisableUIFixes"#,
+
 					Value: r#"true"#,
+
 					Active: false,
 				},
 				Chunk::Text(
@@ -1532,12 +1800,16 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"DebugServer"#,
+
 					Value: r#"1"#,
+
 					Active: false,
 				},
 				Chunk::Entry {
 					Key: r#"DebugServer"#,
+
 					Value: r#"both"#,
+
 					Active: false,
 				},
 			],
@@ -1699,7 +1971,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierShim"#,
+
 					Value: r#"None"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1710,82 +1984,114 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierIPC"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTerminal"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierSCM"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierDebug"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierLanguageFeatures"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierSearch"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierOutputChannel"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierNativeHost"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTreeView"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierStorage"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierModel"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTasks"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierAuth"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierEncryption"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierExtensionHost"#,
+
 					Value: r#"Process"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierWebSocket"#,
+
 					Value: r#"Disabled"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -1794,7 +2100,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"ProductFlavor"#,
+
 					Value: r#""IWTNMMMMMM""#,
+
 					Active: true,
 				},
 			],
@@ -1941,82 +2249,114 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierIPC"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTerminal"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierSCM"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierDebug"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierLanguageFeatures"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierSearch"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierOutputChannel"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierNativeHost"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTreeView"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierStorage"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierModel"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTasks"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierAuth"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierEncryption"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierExtensionHost"#,
+
 					Value: r#"Process"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierWebSocket"#,
+
 					Value: r#"Disabled"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -2024,7 +2364,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"ProductFlavor"#,
+
 					Value: r#""IWTAMMMMMM""#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -2034,7 +2376,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierShim"#,
+
 					Value: r#"None"#,
+
 					Active: true,
 				},
 			],
@@ -2058,7 +2402,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"CargoFeatures"#,
+
 					Value: r#"ReactorBackend"#,
+
 					Active: true,
 				},
 			],
@@ -2079,82 +2425,114 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierIPC"#,
+
 					Value: r#"NodeDeferred"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTerminal"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierSCM"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierDebug"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierLanguageFeatures"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierSearch"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierOutputChannel"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierNativeHost"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTreeView"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierStorage"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierModel"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTasks"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierAuth"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierEncryption"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierExtensionHost"#,
+
 					Value: r#"Process"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierWebSocket"#,
+
 					Value: r#"Mist"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -2162,7 +2540,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"ProductFlavor"#,
+
 					Value: r#""IFTNMMMMMM""#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -2172,7 +2552,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierShim"#,
+
 					Value: r#"None"#,
+
 					Active: true,
 				},
 			],
@@ -2195,82 +2577,114 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierIPC"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTerminal"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierSCM"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierDebug"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierLanguageFeatures"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierSearch"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierOutputChannel"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierNativeHost"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTreeView"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierStorage"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierModel"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierTasks"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierAuth"#,
+
 					Value: r#"Mountain"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierEncryption"#,
+
 					Value: r#"Node"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierExtensionHost"#,
+
 					Value: r#"Process"#,
+
 					Active: true,
 				},
 				Chunk::Entry {
 					Key: r#"TierWebSocket"#,
+
 					Value: r#"Disabled"#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -2278,7 +2692,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"ProductFlavor"#,
+
 					Value: r#""INTNNNNNNN""#,
+
 					Active: true,
 				},
 				Chunk::Text(
@@ -2288,7 +2704,9 @@ pub fn Layers() -> &'static [Layer] {
 				),
 				Chunk::Entry {
 					Key: r#"TierShim"#,
+
 					Value: r#"None"#,
+
 					Active: true,
 				},
 			],
@@ -2305,6 +2723,7 @@ pub fn Inventory() -> &'static [Inventory_Layer] {
 	static ROWS: &[Inventory_Layer] = &[
 		Inventory_Layer {
 			Name: r#"android"#,
+
 			Comment: r#"		/**
 		 * Android Configuration
 		 * Android SDK and NDK settings.
@@ -2312,6 +2731,7 @@ pub fn Inventory() -> &'static [Inventory_Layer] {
 		},
 		Inventory_Layer {
 			Name: r#"api"#,
+
 			Comment: r#"		/**
 		 * API Configuration
 		 * External API settings.
@@ -2319,6 +2739,7 @@ pub fn Inventory() -> &'static [Inventory_Layer] {
 		},
 		Inventory_Layer {
 			Name: r#"apple"#,
+
 			Comment: r#"		/**
 		 * Apple Signing Configuration
 		 * Apple developer account and signing settings.
@@ -2326,6 +2747,7 @@ pub fn Inventory() -> &'static [Inventory_Layer] {
 		},
 		Inventory_Layer {
 			Name: r#"build_config"#,
+
 			Comment: r#"		/**
 		 * Build Configuration
 		 * String values for build configuration.
@@ -2333,6 +2755,7 @@ pub fn Inventory() -> &'static [Inventory_Layer] {
 		},
 		Inventory_Layer {
 			Name: r#"build_flags"#,
+
 			Comment: r#"		/**
 		 * Build Flags
 		 * Boolean flags that control build behavior.
@@ -2340,6 +2763,7 @@ pub fn Inventory() -> &'static [Inventory_Layer] {
 		},
 		Inventory_Layer {
 			Name: r#"ci"#,
+
 			Comment: r#"		/**
 		 * CI/CD Configuration
 		 * Continuous integration settings.
@@ -2347,6 +2771,7 @@ pub fn Inventory() -> &'static [Inventory_Layer] {
 		},
 		Inventory_Layer {
 			Name: r#"mountain"#,
+
 			Comment: r#"		/**
 		 * Mountain/Cocoon Configuration
 		 * Mountain binary and service settings.
@@ -2354,6 +2779,7 @@ pub fn Inventory() -> &'static [Inventory_Layer] {
 		},
 		Inventory_Layer {
 			Name: r#"node"#,
+
 			Comment: r#"		/**
 		 * Node.js Configuration
 		 * Node.js runtime settings.
@@ -2361,6 +2787,7 @@ pub fn Inventory() -> &'static [Inventory_Layer] {
 		},
 		Inventory_Layer {
 			Name: r#"other"#,
+
 			Comment: r#"		/**
 		 * Other Configuration
 		 * Miscellaneous environment variables.
@@ -2368,6 +2795,7 @@ pub fn Inventory() -> &'static [Inventory_Layer] {
 		},
 		Inventory_Layer {
 			Name: r#"rust"#,
+
 			Comment: r#"		/**
 		 * Rust Configuration
 		 * Rust runtime settings.
@@ -2375,6 +2803,7 @@ pub fn Inventory() -> &'static [Inventory_Layer] {
 		},
 		Inventory_Layer {
 			Name: r#"tauri"#,
+
 			Comment: r#"		/**
 		 * Tauri Configuration
 		 * Tauri-specific environment variables.

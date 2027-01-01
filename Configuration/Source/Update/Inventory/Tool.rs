@@ -46,7 +46,9 @@ pub mod Inventory;
 /// The `Tools` operation: install what was asked for, then report.
 pub fn Fn(
 	LandRoot: &Path,
+
 	Provision: bool,
+
 	DryRun: bool,
 ) -> ErrorResultType<()> {
 	let Require =

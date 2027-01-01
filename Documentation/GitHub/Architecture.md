@@ -248,24 +248,24 @@ the OXC TypeScript machine (parse, OXC codegen, round-trip, tsrs gate).
 from the policy's authored tables, [`Rest`][Rest] ⛱️ proxies/schemas and the
 sender scan; the generated `RouteFacts` section is an output, not an input.
 `Services` renders the [`Sky`][Sky] 🌌 bridge `Services.d.ts` from the
-[`Sky`][Sky] 🌌 services manifest and [`Rest`][Rest] ⛱️ facts. `Transport` renders
-the Rust and TypeScript transport manifest tables from
-`DeriveTransport::Transport`. `DTO` renders the [`Common`][Common] 🧑🏻‍🏭 DTO families
-into the [`Sky`][Sky] 🌌 `.d.ts` and [`Mountain`][Mountain] ⛰️ `.rs` outputs plus
-the folded cross-language contract modules and the contract module index; the
-classification counts are derived by `::DeriveDTO::DTO` and checked by
-`DTOParity`.
+[`Sky`][Sky] 🌌 services manifest and [`Rest`][Rest] ⛱️ facts. `Transport`
+renders the Rust and TypeScript transport manifest tables from
+`DeriveTransport::Transport`. `DTO` renders the [`Common`][Common] 🧑🏻‍🏭 DTO
+families into the [`Sky`][Sky] 🌌 `.d.ts` and [`Mountain`][Mountain] ⛰️ `.rs`
+outputs plus the folded cross-language contract modules and the contract module
+index; the classification counts are derived by `::DeriveDTO::DTO` and checked
+by `DTOParity`.
 
 The pure data tables in `Element/Maintain/GeneratorRegistry/Source/Library.rs`
 are the generator registry: 42 generators and 213 outputs, owned by
-[`Maintain`][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and [`Common`][Common] 🧑🏻‍🏭. A
-generator-section derivation projects its ledger row from the single
+[`Maintain`][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and [`Common`][Common] 🧑🏻‍🏭.
+A generator-section derivation projects its ledger row from the single
 `Generators()` row, and a codegen verb derives its ledger id from that same
 `Verb` link. `Registry::Ledger::Fn()` decodes the same
 `Registry::Projection::Rows()` that `Registry::Projection::Publish` publishes as
-`Target/Knowledge.redb#DerivedGenerationRegistry` rows; [`Exchange`][Exchange] 🔁
-reads them through `Exchange::Generation::Fn`, which returns the typed
-generation summary in memory with no generated JSON.
+`Target/Knowledge.redb#DerivedGenerationRegistry` rows;
+[`Exchange`][Exchange] 🔁 reads them through `Exchange::Generation::Fn`, which
+returns the typed generation summary in memory with no generated JSON.
 
 ### Template, Documentation and Derive 📚
 
@@ -285,21 +285,22 @@ generation summary in memory with no generated JSON.
 
 ## Integration Points 🔌
 
-| Connecting Element                                                                | Direction     | Mechanism                              | Description                                                            |
-| --------------------------------------------------------------------------------- | ------------- | -------------------------------------- | ---------------------------------------------------------------------- |
-| [**Mountain**][Mountain] ⛰️                                                       | Build target  | `cargo build`                          | Compiles [`Mountain`][Mountain] in build groups                          |
-| [**Air**][Air] 🪁                                                                 | Build target  | `cargo build`                          | Compiles the daemon                                                    |
-| [**Echo**][Echo] 📣                                                               | Build target  | `cargo build`                          | Compiles the scheduler                                                 |
-| [**Rest**][Rest] ⛱️                                                               | Build target  | `cargo build`                          | Builds the [`Rest`][Rest] compiler binary                                |
-| [**Exchange**][Exchange] 🔁                                                       | Build target  | `cargo build`                          | Builds the Element-agnostic export registry                            |
-| [**SideCar**][SideCar] 🚃                                                         | Build target  | `cargo build`                          | Builds the Node sidecar helper                                         |
+| Connecting Element                                                                      | Direction     | Mechanism                                | Description                                                              |
+| --------------------------------------------------------------------------------------- | ------------- | ---------------------------------------- | ------------------------------------------------------------------------ |
+| [**Mountain**][Mountain] ⛰️                                                             | Build target  | `cargo build`                            | Compiles [`Mountain`][Mountain] in build groups                          |
+| [**Air**][Air] 🪁                                                                       | Build target  | `cargo build`                            | Compiles the daemon                                                      |
+| [**Echo**][Echo] 📣                                                                     | Build target  | `cargo build`                            | Compiles the scheduler                                                   |
+| [**Rest**][Rest] ⛱️                                                                     | Build target  | `cargo build`                            | Builds the [`Rest`][Rest] compiler binary                                |
+| [**Exchange**][Exchange] 🔁                                                             | Build target  | `cargo build`                            | Builds the Element-agnostic export registry                              |
+| [**SideCar**][SideCar] 🚃                                                               | Build target  | `cargo build`                            | Builds the Node sidecar helper                                           |
 | **[`Wind`][Wind] 🍃 / [`Sky`][Sky] 🌌 / [`Cocoon`][Cocoon] 🦋 / [`Worker`][Worker] 🍩** | Build trigger | `pnpm` / [`Maintain`][Maintain] 💪🏻 verbs | Frontend and host packages built through [`Maintain`][Maintain] profiles |
 
 > [!NOTE]
 >
-> [`Rest`][Rest] ⛱️ owns the compiled VS Code tree consumed by [`Cocoon`][Cocoon] 🦋
-> and [`Sky`][Sky] 🌌. There is no separate compiled-tree Element, and
-> [`Maintain`][Maintain] 💪🏻 does not invoke a shell script for that step.
+> [`Rest`][Rest] ⛱️ owns the compiled VS Code tree consumed by
+> [`Cocoon`][Cocoon] 🦋 and [`Sky`][Sky] 🌌. There is no separate compiled-tree
+> Element, and [`Maintain`][Maintain] 💪🏻 does not invoke a shell script for that
+> step.
 
 ---
 
@@ -393,8 +394,13 @@ Telemetry is OTLP-only and opt-in for development.
 [Water]: https://github.com/CodeEditorLand/Water
 [Wind]: https://github.com/CodeEditorLand/Wind
 [Worker]: https://github.com/CodeEditorLand/Worker
-[Architecture.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/Architecture.md
-[DeepDive.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/DeepDive.md
-[README.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
-[BuildPipeline]: https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
-[Common Architecture]: https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
+[Architecture.md]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/Architecture.md
+[DeepDive.md]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/DeepDive.md
+[README.md]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[BuildPipeline]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
+[Common Architecture]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md

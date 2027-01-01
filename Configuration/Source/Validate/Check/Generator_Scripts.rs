@@ -67,9 +67,12 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 				Ok(Text) => Text,
 
 				Err(Why) => {
-					return Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(
-						Script_Class::Read_Failed(Why),
-					);
+					return Ok::<
+						_,
+						::Generator::Runtime::Error::RuntimeErrorEnum,
+					>(Script_Class::Read_Failed(
+						Why,
+					));
 				},
 			};
 

@@ -494,6 +494,7 @@ pub fn Load(Root: &std::path::Path) -> Result<Graph::Graph, String> {
 
 	let Outputs = vec![Hosted::Stage::Cache::Output {
 		At: Output_At.to_string(),
+
 		Digest,
 	}];
 

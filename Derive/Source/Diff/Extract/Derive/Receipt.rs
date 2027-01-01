@@ -21,6 +21,7 @@
 /// `Editor::Parse::Fn::Fn`.
 pub fn Fn(
 	Text: &str,
+
 	Path: &str,
 ) -> Result<Receipt::ProjectReceiptRow, Vec<String>> {
 	let Each = ::DeriveEditor::Editor::Parse::Fn::Fn(Text, Path, Extractor)?;

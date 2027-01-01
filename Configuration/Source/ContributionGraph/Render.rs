@@ -358,6 +358,7 @@ fn Flag(Name: &str, Value: bool) -> Store::Derived::Column::DerivedColumn {
 
 fn Strings(
 	Name: &str,
+
 	Value: &[String],
 ) -> Store::Derived::Column::DerivedColumn {
 	Column(

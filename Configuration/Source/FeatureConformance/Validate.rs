@@ -81,6 +81,7 @@ fn Has_Finding(Matrix: &Matrix, Codes: &[&str]) -> Vec<String> {
 /// Evaluate every structural invariant of one assembled matrix.
 pub fn Invariants(
 	Matrix: &Matrix,
+
 	Baseline_Present: bool,
 ) -> Vec<InvariantRow> {
 	let mut Out: Vec<InvariantRow> = Vec::new();

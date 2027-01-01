@@ -63,6 +63,7 @@ fn Flag(Name: &str, Value: bool) -> Store::Derived::Column::DerivedColumn {
 
 fn List(
 	Name: &str,
+
 	Values: Vec<String>,
 ) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {

@@ -91,6 +91,7 @@ struct TileBinding {
 /// no effective provider.
 pub fn Rows(
 	LandRoot: &Path,
+
 	Surfaces: &[String],
 ) -> Result<Vec<Classification>, String> {
 	Policy::Validate().map_err(|Why| format!("extension-api policy: {Why}"))?;
@@ -408,6 +409,7 @@ fn First_Evidence(Path: &Path, Surface: &str) -> Result<String, String> {
 /// Collects every `Contract/SURFACE.rs` file below one source directory.
 fn Collect_Surface_Files(
 	Directory: &Path,
+
 	Out: &mut Vec<PathBuf>,
 ) -> Result<(), String> {
 	let Entries = std::fs::read_dir(Directory).map_err(|Why| {

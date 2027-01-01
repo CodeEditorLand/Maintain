@@ -56,8 +56,11 @@ pub fn Fn(
 		match Each {
 			Action::ModelActionEnum::Command {
 				Label,
+
 				Program,
+
 				Args,
+
 				CWD,
 				..
 			} => {

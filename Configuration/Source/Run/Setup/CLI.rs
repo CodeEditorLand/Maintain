@@ -69,6 +69,7 @@ pub mod Resolve;
 /// Run one configuration-driven development run, or one of its subcommands.
 pub fn Fn(
 	Argument: &ContractArgumentRow,
+
 	Subcommand: Option<Verb>,
 ) -> ErrorResultType<()> {
 	let ConfigPath = Argument

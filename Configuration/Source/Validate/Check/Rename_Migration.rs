@@ -349,8 +349,11 @@ mod Test {
 
 	fn Row(
 		ID: &str,
+
 		OldName: &str,
+
 		CanonicalName: &str,
+
 		Module: &str,
 	) -> RenameGateRow {
 		RenameGateRow {
@@ -433,11 +436,13 @@ mod Test {
 		let Pinned_Exemption = vec![
 			RenameGateRow {
 				Exempt: true,
+
 				Pinned: true,
 				..Row("Crate::A::Old1", "Old1", "New", "A")
 			},
 			RenameGateRow {
 				Exempt: true,
+
 				Pinned: true,
 				..Row("Crate::A::Old2", "Old2", "New", "A")
 			},

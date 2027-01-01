@@ -135,7 +135,9 @@ pub fn Ordered(Found: &[String]) -> Vec<String> {
 
 fn Entry_Shards(
 	Inputs: &[&str],
+
 	Outputs: &[&str],
+
 	Source: &str,
 ) -> Vec<String> {
 	let mut Found: Vec<String> =

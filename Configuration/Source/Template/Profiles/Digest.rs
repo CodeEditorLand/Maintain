@@ -148,6 +148,7 @@ fn Fields<T: AsRef<str>>(Out: &mut String, Values: &[T]) {
 
 fn Environment_Fields(
 	Out: &mut String,
+
 	Environment: &BBTreeMap<String, String>,
 ) {
 	let _ = write!(Out, "{}:", Environment.len());

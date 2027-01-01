@@ -82,6 +82,7 @@ pub mod Relative {
 /// `Submodules::Fn` or `Handle::Fn`.
 pub fn Fn(
 	Target: &crate::RepositoryRepository,
+
 	DryRun: bool,
 ) -> ErrorResultType<String> {
 	let Declared = crate::Gitlink::Declare::Submodules::Fn(Target)?;

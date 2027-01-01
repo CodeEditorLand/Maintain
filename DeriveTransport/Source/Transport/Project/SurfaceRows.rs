@@ -178,6 +178,7 @@ pub fn Ensure(LandRoot: &Path) -> Result<usize, String> {
 fn Text(Name: &str, Value: &str) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
 		Name: Name.to_string(),
+
 		Value: Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()),
 	}
 }
@@ -185,6 +186,7 @@ fn Text(Name: &str, Value: &str) -> Store::Derived::Column::DerivedColumn {
 fn Unsigned(Name: &str, Value: u64) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
 		Name: Name.to_string(),
+
 		Value: Store::Derived::Value::DerivedValueEnum::Unsigned(Value),
 	}
 }

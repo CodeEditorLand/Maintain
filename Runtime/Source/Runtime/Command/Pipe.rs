@@ -35,8 +35,11 @@
 /// and `Enum::IO` when writing to standard input fails.
 pub fn Fn(
 	Program: &str,
+
 	Args: &[&str],
+
 	CWD: &Path,
+
 	Input: &str,
 ) -> ErrorResultType<CommandOutputRow> {
 	let Resolved = crate::Command::Resolve::Fn::Fn(Program);

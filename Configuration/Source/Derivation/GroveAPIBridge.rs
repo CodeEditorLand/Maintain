@@ -173,6 +173,7 @@ impl Hosted::Derivation::Domain for Domain {
 
 	fn Derive(
 		Input: &Self::Input,
+
 		_Context: &Hosted::Derivation::Context<'_>,
 	) -> Result<Self::Output, Hosted::Derivation::Error> {
 		let Derived_Rows = Rows(&Input.Root)
@@ -200,7 +201,9 @@ impl Hosted::Derivation::Domain for Domain {
 
 	fn Provenance(
 		_Input: &Self::Input,
+
 		Output: &Self::Output,
+
 		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
 		Certificate.Generator = Producer.to_string();
@@ -229,6 +232,7 @@ impl Hosted::Derivation::Domain for Domain {
 
 	fn Artifacts(
 		_Input: &Self::Input,
+
 		Output: &Self::Output,
 	) -> Vec<Hosted::Derivation::Artifact> {
 		vec![Hosted::Derivation::Artifact::New(

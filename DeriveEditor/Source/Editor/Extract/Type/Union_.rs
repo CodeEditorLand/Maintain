@@ -16,7 +16,9 @@
 /// outside the vocabulary and refuses rather than becoming a guess.
 pub fn Fn(
 	Union: &ast::TSUnionType<'_>,
+
 	Selected: &str,
+
 	Known: &[Type],
 ) -> String {
 	let mut Inner: Option<&ast::TSType<'_>> = None;

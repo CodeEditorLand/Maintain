@@ -225,7 +225,9 @@ fn Argument_Text(Argument: &Value) -> String {
 /// Records one CDP event frame into `Events`.
 fn Record_Event(
 	Message: &Value,
+
 	Events: &mut Events,
+
 	Capture_Timestamps: bool,
 ) {
 	let Method = Message.get("method").and_then(Value::as_str).unwrap_or("");

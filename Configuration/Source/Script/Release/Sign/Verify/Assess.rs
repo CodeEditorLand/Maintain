@@ -3,7 +3,9 @@
 /// The `spctl --assess` step a configured `gatekeeper_assess: true` asks for.
 pub(crate) fn Fn(
 	LandRoot: &Path,
+
 	App: &Path,
+
 	DryRun: bool,
 ) -> ErrorResultType<()> {
 	crate::Script::Release::Sign::Support::Command::Run::Fn(

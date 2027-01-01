@@ -3159,7 +3159,9 @@ fn Variant_Words(Variant: &str) -> Vec<String> { Split_Words(Variant) }
 
 fn Method_Words(
 	Method: &str,
+
 	Strips: &[&str],
+
 	Suffixes: &[&str],
 ) -> Vec<String> {
 	let mut Words = Split_Words(Method);
@@ -3376,6 +3378,7 @@ fn Shape_Prefix(ID: &str) -> &str {
 /// Map a manifest entry prefix and kind to the surface kind and pattern.
 fn Entry_Kind(
 	ID: &str,
+
 	Manifest_Kind: Common::Transport::Manifest::Entry::Kind,
 ) -> (Kind::Enum, Pattern::Enum) {
 	let PatternValue = match Manifest_Kind {
@@ -3494,6 +3497,7 @@ fn Cell_Text(Row: &Store::Derived::Row::DerivedRowType, Name: &str) -> bool {
 /// Read one text column of a derived row, or the empty string.
 fn Cell_Text_Value(
 	Row: &Store::Derived::Row::DerivedRowType,
+
 	Name: &str,
 ) -> String {
 	match Row.Values.iter().find(|Each| Each.Name == Name) {
@@ -3529,6 +3533,7 @@ fn Cell_Flag(Row: &Store::Derived::Row::DerivedRowType, Name: &str) -> bool {
 /// Read one text-list column of a derived row.
 fn Cell_List(
 	Row: &Store::Derived::Row::DerivedRowType,
+
 	Name: &str,
 ) -> Vec<String> {
 	match Row.Values.iter().find(|Each| Each.Name == Name) {
@@ -3638,6 +3643,7 @@ pub fn Derived_Rows(
 
 fn Text_Column(
 	Name: &str,
+
 	Value: &str,
 ) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
@@ -3649,6 +3655,7 @@ fn Text_Column(
 
 fn Unsigned_Column(
 	Name: &str,
+
 	Value: u64,
 ) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
@@ -3696,6 +3703,7 @@ const COLUMN_NAMES: &[&str] = &[
 
 fn Field<'a>(
 	Row: &'a Common::Notice::SurfaceDescriptor,
+
 	Name: &str,
 ) -> &'a str {
 	let Body = &Row.Body;

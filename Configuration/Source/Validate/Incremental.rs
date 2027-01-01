@@ -292,6 +292,7 @@ impl Session {
 	/// One declared path/digest row, memoized for the session.
 	pub fn Row(
 		&self,
+
 		Declared: &'static str,
 	) -> Hosted::Certificate::DigestRow {
 		{
@@ -2822,6 +2823,7 @@ pub fn Invalidate_Generator(
 /// 0 without removing rows.
 pub fn Invalidate_Cross_Owner(
 	Root: &std::path::Path,
+
 	Changed: &[String],
 ) -> usize {
 	if Bypass_Active() {

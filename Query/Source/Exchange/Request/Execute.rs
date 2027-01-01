@@ -9,8 +9,11 @@
 /// record is invalid, or a record cannot be published.
 pub fn Fn(
 	Editor: &Path,
+
 	Pin: &str,
+
 	Store: &Path,
+
 	Request: Request,
 ) -> ErrorResultType<Reply> {
 	match Store.is_absolute() {

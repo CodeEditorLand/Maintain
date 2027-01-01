@@ -9,6 +9,7 @@ impl TransactionGuard {
 	/// conversion when copying the original fails.
 	pub fn New(
 		OriginalPath: PathBuf,
+
 		Description: String,
 	) -> Result<Self, BuildError> {
 		let BackupPath = OriginalPath.with_extension(format!(

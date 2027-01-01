@@ -31,7 +31,9 @@
 /// collision, the rendered value or the type tail.
 pub fn Fn(
 	Source: &str,
+
 	Rows: &[(String, String)],
+
 	Tail: &str,
 ) -> ErrorResultType<String> {
 	use Syntactic::TypeScript::{

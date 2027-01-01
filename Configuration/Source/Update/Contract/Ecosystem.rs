@@ -40,6 +40,7 @@ pub mod Keep {
 	/// Whether a run scoped to `Scope` includes `Each`.
 	pub fn Fn(
 		Each: Kind::ManifestKindEnum,
+
 		Scope: Option<Kind::ManifestKindEnum>,
 	) -> bool {
 		match Scope {

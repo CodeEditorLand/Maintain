@@ -12,6 +12,7 @@
 /// The paths of one pass, in walk order.
 pub fn Fn(
 	Targets: &[Target::Struct],
+
 	Pass: Kind::FormatKindEnum,
 ) -> Vec<PathBuf> {
 	let mut Out: Vec<PathBuf> = Vec::new();

@@ -379,6 +379,7 @@ fn Read_Protocol_Rows(
 
 fn Row_Text(
 	Row: &Store::Derived::Row::DerivedRowType,
+
 	Name: &str,
 ) -> Option<String> {
 	Row.Values.iter().find(|Each| Each.Name == Name).and_then(|Each| {
@@ -394,6 +395,7 @@ fn Row_Text(
 
 fn Row_Flag(
 	Row: &Store::Derived::Row::DerivedRowType,
+
 	Name: &str,
 ) -> Option<bool> {
 	Row.Values.iter().find(|Each| Each.Name == Name).and_then(|Each| {

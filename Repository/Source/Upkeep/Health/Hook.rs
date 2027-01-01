@@ -36,6 +36,7 @@ pub mod Vendored;
 /// cannot be read, or `core.hooksPath` cannot be set.
 pub fn Fn(
 	Target: &crate::RepositoryRepository,
+
 	DryRun: bool,
 ) -> ErrorResultType<String> {
 	if Vendored::Fn(&Target.Path) {

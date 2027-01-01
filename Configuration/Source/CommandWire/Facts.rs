@@ -70,6 +70,7 @@ pub fn Read_Input(Root: &Path, Relative: &str) -> Result<String, String> {
 /// no variants, or has a variant without a documented backticked wire.
 pub fn Parse_Variants(
 	Source: &str,
+
 	Label: &str,
 ) -> Result<Vec<Variant>, String> {
 	let File =

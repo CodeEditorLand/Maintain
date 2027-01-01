@@ -295,7 +295,9 @@ impl Batch {
 
 		Batch {
 			Paths: Set.into_iter().collect(),
+
 			Offered: Paths.len(),
+
 			Dropped,
 		}
 	}
@@ -318,7 +320,9 @@ impl Batch {
 
 		Batch {
 			Paths: Set.into_iter().collect(),
+
 			Offered: Events.len(),
+
 			Dropped,
 		}
 	}

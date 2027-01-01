@@ -29,6 +29,7 @@
 /// repository.
 pub fn Fn(
 	Out: &mut String,
+
 	Target: &crate::RepositoryRepository,
 ) -> ErrorResultType<()> {
 	let Summary = crate::Read::State::Report::StateReportRow {

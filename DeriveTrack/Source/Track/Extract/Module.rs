@@ -14,6 +14,7 @@
 /// `Fn` functions a domain must carry.
 pub fn Fn(
 	Base: &Path,
+
 	Name: &str,
 ) -> Result<Domain::ProjectDomain, Vec<String>> {
 	let Matches = Read(&Base.join(Name).join("Matches.rs"))?;

@@ -11,7 +11,9 @@
 /// Resumes a worker thread's panic in the caller.
 pub fn Fn<F, V>(
 	Root: &std::path::Path,
+
 	Fence: F,
+
 	Visit: V,
 ) -> Found::WalkFound
 where

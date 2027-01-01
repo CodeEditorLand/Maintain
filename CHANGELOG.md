@@ -80,8 +80,9 @@ repository.
 
 ## [v2.1] - Full Workbench Lift (April 2026)
 
-We taught [`Maintain`][Maintain] 💪🏻 how to build the full bundled-electron profile
-matrix and tightened the safety it provides around in-flight config files.
+We taught [`Maintain`][Maintain] 💪🏻 how to build the full bundled-electron
+profile matrix and tightened the safety it provides around in-flight config
+files.
 
 ### Added
 

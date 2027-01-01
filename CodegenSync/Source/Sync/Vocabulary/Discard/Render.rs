@@ -240,6 +240,7 @@ mod Tests {
 	fn Row(Reason: &str, File: &str) -> Record::ProjectRecordRow {
 		Record::ProjectRecordRow {
 			Reason: Reason.to_string(),
+
 			File: File.to_string(),
 		}
 	}

@@ -64,6 +64,7 @@ Common::Define_Notice_Kind!(
 /// One derived row per handler record that carries an ARRT module path.
 pub fn Rows(
 	Handlers: &[Record::ProjectHandlerRow],
+
 	Evidence: &str,
 ) -> Vec<Row> {
 	Handlers

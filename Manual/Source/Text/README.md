@@ -85,7 +85,7 @@ not expanded recursively.
 | `CargoProfile`, `CargoProfileCode`     | Cargo profile name, plain and code-formatted              |
 | `CargoFeatures`                        | Cargo feature list                                        |
 | `LandRoute`, `LandRouteCode`           | [`Wind`][Wind] 🍃 route id                                |
-| `Product`, `ProductCode`               | [`Rest`][Rest] ⛱️ product name                              |
+| `Product`, `ProductCode`               | [`Rest`][Rest] ⛱️ product name                            |
 | `Pack`, `PackCode`, `Boot`, `BootCode` | Route pack and boot flags                                 |
 | `AtAGlanceTable`                       | Route property table                                      |
 | `DimensionsTable`                      | Shell/workbench/extension-host/transport/compile table    |

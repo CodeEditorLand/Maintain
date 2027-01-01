@@ -113,6 +113,7 @@ fn Edge_Row(
 
 fn Collect_Links<R: Common::Notice::Relation>(
 	Out: &mut Vec<EdgeRow>,
+
 	Links: &[Common::Notice::Link<R>],
 ) {
 	for Link in Links {
@@ -267,6 +268,7 @@ pub fn Validate(
 /// (RowKind = "Edge") plus one GraphSummary row.
 pub fn Derived_Rows(
 	Edges: &[EdgeRow],
+
 	Source_Digest: &str,
 ) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let Provenance = "Maintain.Codegen.Transport@SurfaceGraph/1";
@@ -325,6 +327,7 @@ pub fn Derived_Rows(
 
 fn Text_Column(
 	Name: &str,
+
 	Value: &str,
 ) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
@@ -336,6 +339,7 @@ fn Text_Column(
 
 fn Unsigned_Column(
 	Name: &str,
+
 	Value: u64,
 ) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {

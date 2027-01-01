@@ -3,6 +3,7 @@
 /// Read both trees and record which files differ.
 pub(crate) fn Fn(
 	Source: &Path,
+
 	Destination: &Path,
 ) -> ErrorResultType<TransferTransfer> {
 	let mut Request = Request::Fn(Source.to_path_buf());

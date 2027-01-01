@@ -12,6 +12,7 @@
 /// Combine two outcomes of the same file: changed if either changed.
 pub fn Fn(
 	A: Outcome::FormatOutcomeRow,
+
 	B: Outcome::FormatOutcomeRow,
 ) -> Outcome::FormatOutcomeRow {
 	Outcome::FormatOutcomeRow {

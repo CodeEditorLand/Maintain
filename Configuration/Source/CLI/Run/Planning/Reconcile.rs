@@ -13,6 +13,7 @@
 /// Compare a plan with a receipt; the difference is the next requirement.
 pub fn Fn(
 	Plan: Option<String>,
+
 	Receipt: Option<String>,
 ) -> ErrorResultType<()> {
 	let Plan = Plan.ok_or_else(|| {

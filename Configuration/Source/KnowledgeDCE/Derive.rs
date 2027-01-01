@@ -161,7 +161,9 @@ pub fn Fn(
 	let Stages: Vec<Stage> = vec![
 		Stage {
 			Name: "ingest".to_string(),
+
 			Key: IngestKey,
+
 			Digest: IngestDigest,
 		},
 		Stage {

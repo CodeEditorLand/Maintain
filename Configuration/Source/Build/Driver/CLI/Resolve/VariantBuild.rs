@@ -3,6 +3,7 @@
 /// Build one shell variant through the single-name resolution path.
 pub(crate) fn Fn(
 	Argument: &BuildArgumentRow,
+
 	Config: &Configuration::MaintainConfigurationRow,
 ) -> ErrorResultType<()> {
 	let LandRoot = ::Runtime::Root::Fn::Fn()?;

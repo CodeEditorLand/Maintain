@@ -386,6 +386,7 @@ fn Section_Digest(
 /// family table resolved here.
 fn Family_Table(
 	Store: &Path,
+
 	Section: &str,
 ) -> Option<Result<Vec<u8>, String>> {
 	let Bytes = match Section {
@@ -634,6 +635,7 @@ pub fn Clean(Declared: &str) -> &str {
 /// Classify and digest one declared input.
 pub fn Input(
 	Root: &Path,
+
 	Declared: &str,
 ) -> super::Model::Digest_Row::ModelDigest_RowRow {
 	Input_With(Root, Declared, None)
@@ -642,6 +644,7 @@ pub fn Input(
 /// Classify and digest every declared input in declaration order.
 pub fn Inputs(
 	Root: &Path,
+
 	Declared: &[&str],
 ) -> Vec<super::Model::Digest_Row::ModelDigest_RowRow> {
 	Declared.iter().map(|Each| Input(Root, *Each)).collect()
@@ -743,6 +746,7 @@ pub fn Input_With(
 /// Classify and digest one declared output.
 pub fn Output(
 	Root: &Path,
+
 	Declared: &str,
 ) -> super::Model::Digest_Row::ModelDigest_RowRow {
 	Output_With(Root, Declared, None)
@@ -1028,6 +1032,7 @@ impl<'a> Session<'a> {
 	/// Classify and digest one declared input, memoized for this session.
 	pub fn Input(
 		&self,
+
 		Declared: &str,
 	) -> super::Model::Digest_Row::ModelDigest_RowRow {
 		let Path = Clean(Declared).to_string();
@@ -1045,6 +1050,7 @@ impl<'a> Session<'a> {
 
 	fn Compute_Input(
 		&self,
+
 		Path: &str,
 	) -> super::Model::Digest_Row::ModelDigest_RowRow {
 		let Has_Glob = Path.contains('*') || Path.contains('?');
@@ -1132,6 +1138,7 @@ impl<'a> Session<'a> {
 	/// Classify and digest one declared output, memoized for this session.
 	pub fn Output(
 		&self,
+
 		Declared: &str,
 	) -> super::Model::Digest_Row::ModelDigest_RowRow {
 		if let Some(Found) = Lock(&self.Outputs).get(Declared) {

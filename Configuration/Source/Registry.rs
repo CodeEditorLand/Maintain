@@ -5484,6 +5484,7 @@ fn Run_Protocol(Root: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 fn Run_LanguageFeatureSurface(
 	Root: &Path,
+
 	DryRun: bool,
 ) -> ErrorResultType<bool> {
 	::CodegenLanguageFeatureSurface::LanguageFeatureSurface::Fn::Fn(
@@ -5542,6 +5543,7 @@ fn Run_PathLayout(Root: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 fn Run_EnvironmentDescriptor(
 	Root: &Path,
+
 	DryRun: bool,
 ) -> ErrorResultType<bool> {
 	::CodegenEnvironmentDescriptor::EnvironmentDescriptor::Fn(Root, DryRun)

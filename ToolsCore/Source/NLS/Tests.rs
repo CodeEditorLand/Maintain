@@ -309,6 +309,7 @@ fn Write_Projection_Fixture(Root: &std::path::Path) {
 
 fn Write_Projection_Files(
 	Root: &std::path::Path,
+
 	Derived: &Projection::Output,
 ) {
 	for File in &Derived.Files {

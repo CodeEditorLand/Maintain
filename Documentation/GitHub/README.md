@@ -55,10 +55,10 @@ Refer to [Architecture.md][Architecture.md] for the layer map and
   is an operation in `Codegen::Engine::All::Operations::Const`. The pure data
   tables in `Element/Maintain/GeneratorRegistry/Source/Library.rs` are the
   generator registry: 42 generators and 213 outputs owned by
-  [`Maintain`][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and [`Common`][Common] 🧑🏻‍🏭. A
-  generator-section derivation projects its ledger row from the single
-  `Generators()` row, and a codegen verb derives its ledger id from that same
-  `Verb` link. `Registry::Ledger::Fn()` decodes the same
+  [`Maintain`][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and
+  [`Common`][Common] 🧑🏻‍🏭. A generator-section derivation projects its ledger row
+  from the single `Generators()` row, and a codegen verb derives its ledger id
+  from that same `Verb` link. `Registry::Ledger::Fn()` decodes the same
   `Registry::Projection::Rows()` that `Registry::Projection::Publish` publishes
   as `Target/Knowledge.redb#DerivedGenerationRegistry` rows that
   [`Exchange`][Exchange] 🔁 reads through `Exchange::Generation::Fn`, which
@@ -193,19 +193,20 @@ Refer to [Architecture.md][Architecture.md] for the layer map and
   `Extension`, `Harness`, `Oracle`, `Shock`, `Coverage`, `Parity`, `Reverse`,
   `Flow`, `Addon`, `Script`, `Compile`, `Keys`, `Research`, `Driver`).
   `Test/Boundary.rs` pins it.
-- [`Maintain`][Maintain] 💪🏻 never reads `Research/Keys` or Water/Route ledgers to
-  decide a maintenance act; the gate is a static boundary check over
-  [`Maintain`][Maintain] 💪🏻 itself and every workspace Element (root `Cargo.toml`
-  `[workspace] exclude` research assets skipped).
-- [`Rest`][Rest] ⛱️ owns the compiled VS Code tree consumed by [`Cocoon`][Cocoon] 🦋
-  and [`Sky`][Sky] 🌌. There is no separate compiled-tree Element, and
-  [`Maintain`][Maintain] 💪🏻 does not invoke a shell script for that step.
+- [`Maintain`][Maintain] 💪🏻 never reads `Research/Keys` or Water/Route ledgers
+  to decide a maintenance act; the gate is a static boundary check over
+  [`Maintain`][Maintain] 💪🏻 itself and every workspace Element (root
+  `Cargo.toml` `[workspace] exclude` research assets skipped).
+- [`Rest`][Rest] ⛱️ owns the compiled VS Code tree consumed by
+  [`Cocoon`][Cocoon] 🦋 and [`Sky`][Sky] 🌌. There is no separate compiled-tree
+  Element, and [`Maintain`][Maintain] 💪🏻 does not invoke a shell script for that
+  step.
 - The [`Vine`][Vine] 🌿 gRPC contract between [`Mountain`][Mountain] ⛰️ and
   [`Cocoon`][Cocoon] 🦋 is loopback-only, token-authenticated and optionally
   TLS-wrapped.
 - Telemetry is OTLP-only and dev-opt-in; `Record` gates
-  [`Mountain`][Mountain] ⛰️'s dev-log file sink, not an OTLP payload mirror. Span
-  timestamps are Unix-epoch nanoseconds.
+  [`Mountain`][Mountain] ⛰️'s dev-log file sink, not an OTLP payload mirror.
+  Span timestamps are Unix-epoch nanoseconds.
 - Builds are single-Variant through `Maintain Build --Variant <name>` or a named
   `--Profile <name>`; the two forms are distinct entry points.
 
@@ -247,8 +248,13 @@ Refer to [Architecture.md][Architecture.md] for the layer map and
 [Water]: https://github.com/CodeEditorLand/Water
 [Wind]: https://github.com/CodeEditorLand/Wind
 [Worker]: https://github.com/CodeEditorLand/Worker
-[Architecture.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/Architecture.md
-[DeepDive.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/DeepDive.md
-[README.md]: https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
-[BuildPipeline]: https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
-[Common Architecture]: https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
+[Architecture.md]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/Architecture.md
+[DeepDive.md]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/DeepDive.md
+[README.md]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[BuildPipeline]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
+[Common Architecture]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md

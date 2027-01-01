@@ -30,6 +30,7 @@ impl Fixture {
 
 		Fixture {
 			Root,
+
 			View: crate::Registry::Ledger::RegistryLedgerRow::default(),
 		}
 	}
@@ -46,6 +47,7 @@ impl Fixture {
 
 	fn Ledger(
 		&mut self,
+
 		Producers: &[crate::Registry::Ledger::Row::LedgerRowRow],
 	) {
 		self.View = crate::Registry::Ledger::RegistryLedgerRow {

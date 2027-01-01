@@ -166,6 +166,7 @@ pub struct LinkTargetRow {
 /// have a null target.
 pub fn Check_Absence_Rows(
 	Rows: &[LinkTargetRow],
+
 	Known: &[&str],
 ) -> Vec<String> {
 	let mut Errors: Vec<String> = Vec::new();

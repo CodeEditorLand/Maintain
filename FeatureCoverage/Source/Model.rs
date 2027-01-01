@@ -100,8 +100,11 @@ impl CoverageClass {
 /// Key of one `(Variant, Shell, Workbench, Preset)` variant group.
 pub fn Group_Key(
 	Variant: &str,
+
 	Shell: &str,
+
 	Workbench: &str,
+
 	Preset: &str,
 ) -> String {
 	format!("{Variant}|{Shell}|{Workbench}|{Preset}")
@@ -279,6 +282,7 @@ fn Text(Name: &str, Value: &str) -> Store::Derived::Column::DerivedColumn {
 
 fn List(
 	Name: &str,
+
 	Values: &[String],
 ) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {

@@ -816,6 +816,7 @@ pub fn Fn(LandRoot: &Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 fn Protocol_Cell(
 	Row: &Store::Derived::Row::DerivedRowType,
+
 	Name: &str,
 ) -> ErrorResultType<String> {
 	let Some(Column) = Row.Values.iter().find(|Each| Each.Name == Name) else {

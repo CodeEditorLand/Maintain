@@ -111,6 +111,7 @@ pub fn Fn(LandRoot: &Path) -> ErrorResultType<Protocol> {
 
 fn Cell(
 	Row: &Store::Derived::Row::DerivedRowType,
+
 	Name: &str,
 ) -> Result<String, String> {
 	let Some(Column) = Row.Values.iter().find(|Each| Each.Name == Name) else {
@@ -134,6 +135,7 @@ fn Cell(
 
 fn Required(
 	Row: &Store::Derived::Row::DerivedRowType,
+
 	Name: &str,
 ) -> ErrorResultType<String> {
 	Cell(Row, Name).map_err(RuntimeErrorEnum::Manifest)

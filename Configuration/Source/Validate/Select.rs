@@ -2023,7 +2023,9 @@ fn Expand_Row(Acc: &mut Accum, Row: &Row) -> bool {
 
 fn Expand_Control(
 	Acc: &mut Accum,
+
 	Row: &Row,
+
 	Control: &Negative_Control,
 ) -> bool {
 	let Reason = format!("negative control declared by matrix row {}", Row.ID);

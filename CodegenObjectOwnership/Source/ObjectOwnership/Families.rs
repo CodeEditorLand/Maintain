@@ -111,7 +111,9 @@ pub fn Fn(Store_Path: &Path) -> Result<Derived, String> {
 /// Whether the upstream facts declare the family evidence.
 fn Detect(
 	Protocol: &Store::Upstream::VSCodeProtocol::Fact,
+
 	API: &[Store::Upstream::VSCodeAPI::Type],
+
 	Slug: &str,
 ) -> bool {
 	match Slug {
@@ -1021,7 +1023,9 @@ fn Provider_Row(Slug: &str) -> Option<Common::Provider::Registration::Row> {
 /// Write or compare the generated family table projections.
 pub fn Emit(
 	LandRoot: &Path,
+
 	Derived: &Derived,
+
 	DryRun: bool,
 ) -> Result<bool, String> {
 	let Ownership_Text =
@@ -1061,6 +1065,7 @@ pub fn Emit(
 
 fn Render_Ownership_Table(
 	Rows: &[Common::ObjectOwnership::Row::Row],
+
 	Provenance: &str,
 ) -> String {
 	let Provenance_Literal = Hosted::Code::Literal::Fn(Provenance);
@@ -1139,6 +1144,7 @@ fn Render_Ownership_Table(
 
 fn Render_Provider_Table(
 	Rows: &[Common::Provider::Registration::Row],
+
 	Provenance: &str,
 ) -> String {
 	let Provenance_Literal = Hosted::Code::Literal::Fn(Provenance);

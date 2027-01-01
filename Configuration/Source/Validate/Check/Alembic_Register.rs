@@ -145,8 +145,11 @@ pub fn Check_No_Parallel_Registers(Root: &std::path::Path) -> Vec<String> {
 
 	let Options = Walk_Options {
 		Extensions: Some(&[".ts"]),
+
 		Ignore_Directories: super::Container_Scan::Ignore_Directories,
+
 		Ignore_File: None,
+
 		Max_Bytes: None,
 	};
 
@@ -172,10 +175,12 @@ pub fn Check_No_Parallel_Registers(Root: &std::path::Path) -> Vec<String> {
 
 			let Text = match Read_Text(&At) {
 				Ok(Text) => Text,
+
 				Err(Why) => {
 					Errors.push(format!(
 						"alembic-register: {Relative} cannot be read: {Why}"
 					));
+
 					continue;
 				},
 			};
@@ -194,7 +199,9 @@ pub fn Check_No_Parallel_Registers(Root: &std::path::Path) -> Vec<String> {
 /// Compares one generated projection with its fresh render.
 pub fn Check_Fresh(
 	Path: &str,
+
 	Actual: Result<String, String>,
+
 	Fresh: &str,
 ) -> Option<String> {
 	match Actual {

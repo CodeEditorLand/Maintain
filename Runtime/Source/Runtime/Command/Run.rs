@@ -34,7 +34,9 @@
 /// cannot be collected.
 pub fn Fn(
 	Program: &str,
+
 	Args: &[&str],
+
 	CWD: &Path,
 ) -> ErrorResultType<CommandOutputRow> {
 	let Resolved = crate::Command::Resolve::Fn::Fn(Program);

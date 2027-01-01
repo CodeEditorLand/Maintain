@@ -51,6 +51,7 @@ fn Column(
 
 fn Text_Column(
 	Name: &str,
+
 	Value: &str,
 ) -> Store::Derived::Column::DerivedColumn {
 	Column(

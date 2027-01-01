@@ -479,7 +479,9 @@ fn Unique_Directory(Root: &Path, Name: &str) -> PathBuf {
 /// Writes one file relative to the fixture root, creating parents.
 fn Write_File(
 	Root: &Path,
+
 	Relative: &str,
+
 	Content: &str,
 ) -> Result<(), String> {
 	let Target = Root.join(Safe_Relative(Relative)?);

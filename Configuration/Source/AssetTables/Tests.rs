@@ -181,7 +181,9 @@ fn Fixture() -> InputFacts {
 
 fn Asset(
 	Path: &str,
+
 	Kind: &str,
+
 	Consumers: &[&str],
 ) -> ::AssetTables::Model::AssetRow {
 	::AssetTables::Model::AssetRow {

@@ -6,7 +6,9 @@
 /// time.
 pub(crate) fn Fn(
 	Artefact: &Path,
+
 	Signature: &str,
+
 	Pubkey: &str,
 ) -> ErrorResultType<()> {
 	let PublicKey =

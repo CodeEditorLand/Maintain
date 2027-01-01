@@ -26,8 +26,11 @@
 /// for it fails, or when the deadline expires.
 pub fn Fn(
 	Program: &str,
+
 	Args: &[&str],
+
 	CWD: &Path,
+
 	Seconds: u64,
 ) -> ErrorResultType<CommandOutputRow> {
 	let Resolved = crate::Command::Resolve::Fn::Fn(Program);

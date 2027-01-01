@@ -3,7 +3,9 @@
 /// Write the document back, and report whether the text changed.
 pub fn Fn(
 	At: &Path,
+
 	Before: &str,
+
 	Document: &DocumentMut,
 ) -> ErrorResultType<bool> {
 	let Next = Document.to_string();

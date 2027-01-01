@@ -217,6 +217,7 @@ impl Hosted::Derivation::Domain for Domain {
 
 	fn Artifacts(
 		_Input: &Self::Input,
+
 		Output: &Self::Output,
 	) -> Vec<Hosted::Derivation::Artifact> {
 		vec![
@@ -434,6 +435,7 @@ pub fn Publish(Store_Path: &Path) -> Result<usize, String> {
 /// the kind.
 pub fn Publish_Rows(
 	Store_Path: &Path,
+
 	Rows: &[Store::Derived::Row::DerivedRowType],
 ) -> Result<usize, String> {
 	for Row in Rows {
@@ -467,6 +469,7 @@ pub mod Projection;
 
 fn Column(
 	Name: &str,
+
 	Value: Store::Derived::Value::DerivedValueEnum,
 ) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn { Name: Name.to_string(), Value }
@@ -488,6 +491,7 @@ fn Unsigned(Name: &str, Value: usize) -> Store::Derived::Column::DerivedColumn {
 
 fn List(
 	Name: &str,
+
 	Values: &[String],
 ) -> Store::Derived::Column::DerivedColumn {
 	Column(

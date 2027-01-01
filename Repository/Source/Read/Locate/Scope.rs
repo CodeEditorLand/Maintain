@@ -29,6 +29,7 @@
 /// Returns the error from `Open::Fn` or `Tree::Fn`.
 pub fn Fn(
 	Root: &Path,
+
 	Tree: bool,
 ) -> ErrorResultType<Vec<crate::RepositoryRepository>> {
 	match Tree {

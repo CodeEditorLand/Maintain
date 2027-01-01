@@ -17,6 +17,7 @@
 /// `Editor::Parse::Fn::Fn`.
 pub fn Fn(
 	Text: &str,
+
 	Path: &str,
 ) -> Result<Vec<Service::ProjectService>, Vec<String>> {
 	Parse::Fn::Fn(Text, Path, Extractor).map(|Each| Each.Records)

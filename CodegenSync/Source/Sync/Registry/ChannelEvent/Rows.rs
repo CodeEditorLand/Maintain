@@ -23,6 +23,7 @@
 /// registry or its route aliases/predicates, or a wire has no Mountain emitter.
 pub fn Fn(
 	LandRoot: &Path,
+
 	Emitted: &[ChannelRow::ProjectChannelRow],
 ) -> ErrorResultType<Vec<Row>> {
 	let Events = ::DeriveChannel::SkyEvent::Spelled::Fn(LandRoot)?;

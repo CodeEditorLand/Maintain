@@ -9,7 +9,9 @@
 /// be recorded.
 pub fn Fn(
 	LandRoot: &Path,
+
 	Store: &Path,
+
 	Variant: &str,
 ) -> Result<String, String> {
 	// Sky consumes the Route record, not a raw variant name: `Route_Env` maps

@@ -29,6 +29,7 @@
 /// `git commit-graph write` fails.
 pub fn Fn(
 	Target: &crate::RepositoryRepository,
+
 	DryRun: bool,
 ) -> ErrorResultType<String> {
 	if DryRun {

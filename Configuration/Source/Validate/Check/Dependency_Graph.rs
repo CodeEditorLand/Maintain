@@ -552,8 +552,11 @@ fn Skip_Character(Bytes: &[u8], Index: usize) -> usize {
 
 fn Skip_Delimited(
 	Bytes: &[u8],
+
 	Open: usize,
+
 	Opening: u8,
+
 	Closing: u8,
 ) -> usize {
 	let Len = Bytes.len();

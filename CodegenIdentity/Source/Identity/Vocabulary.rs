@@ -122,6 +122,7 @@ pub fn Emit(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 /// Refuse a migrated consumer that still spells a generated identifier raw.
 fn Banned(
 	LandRoot: &Path,
+
 	Categories: &Facts::Categories,
 ) -> Result<(), String> {
 	let Consumers: [(&str, &[String]); 1] = [(

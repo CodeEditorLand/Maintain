@@ -8,8 +8,11 @@
 /// One documented `export const` declaration section.
 pub fn Fn(
 	Comment: &str,
+
 	Name: &str,
+
 	Type: Option<&str>,
+
 	Value: Value,
 ) -> Section {
 	Section::Declaration(New_Patch(Patch_Body {

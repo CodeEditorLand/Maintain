@@ -285,7 +285,9 @@ fn Resolves(Root: &std::path::Path, Token: &str, Document: &str) -> bool {
 /// Root-relative candidate paths for one reference token.
 fn Candidates(
 	Token: &str,
+
 	Document: &str,
+
 	Root: &std::path::Path,
 ) -> Vec<String> {
 	let Token = Token.replace('\\', "/");

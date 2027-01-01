@@ -1018,7 +1018,9 @@ pub fn Validate_Descriptors() -> Result<(), String> {
 /// Depth-first dependency cycle check over the semantic stage table.
 fn Visit_Stage(
 	Stage: Stage,
+
 	Visiting: &mut Vec<Stage>,
+
 	Done: &mut Vec<Stage>,
 ) -> Result<(), String> {
 	if Done.contains(&Stage) {
@@ -1219,6 +1221,7 @@ impl Report {
 	/// this run; returns the updated report for chaining.
 	pub fn With_Impact(
 		mut self,
+
 		Impact: crate::Validate::Impact::Closure,
 	) -> Self {
 		self.Impact = Some(Impact);
@@ -1442,6 +1445,7 @@ pub fn Plan(
 /// transitive dependents, in DAG order.
 pub fn Affected(
 	_Root: &Path,
+
 	Changed: &[String],
 ) -> Result<Vec<Stage>, String> {
 	let mut Hit: Vec<Stage> = Vec::new();
@@ -1586,6 +1590,7 @@ pub fn Run(Root: &Path, Selection_Kind: Selection) -> Result<Report, String> {
 /// nor recorded); the full stage set always runs and never narrows.
 pub fn Run_Full(
 	Root: &Path,
+
 	Selection_Kind: Selection,
 ) -> Result<Report, String> {
 	Run_Mode(Root, Selection_Kind, true)
@@ -1690,6 +1695,7 @@ pub fn Run_Stages(Root: &Path, Stages: &[Stage]) -> Result<Report, String> {
 /// Run an arbitrary stage subset with every checkpoint cache bypassed.
 pub fn Run_Stages_Full(
 	Root: &Path,
+
 	Stages: &[Stage],
 ) -> Result<Report, String> {
 	Run_Stages_Mode(Root, Stages, true, true)
@@ -1700,6 +1706,7 @@ pub fn Run_Stages_Full(
 /// invalidation/prune pass after its scenario and test phases).
 pub fn Run_Stages_Deferred(
 	Root: &Path,
+
 	Stages: &[Stage],
 ) -> Result<Report, String> {
 	Run_Stages_Mode(Root, Stages, false, false)
@@ -1709,6 +1716,7 @@ pub fn Run_Stages_Deferred(
 /// caller so a Watch cycle never prunes twice.
 pub fn Run_Stages_Full_Deferred(
 	Root: &Path,
+
 	Stages: &[Stage],
 ) -> Result<Report, String> {
 	Run_Stages_Mode(Root, Stages, true, false)
@@ -2049,7 +2057,9 @@ fn Derivation_Selected(Entry: &crate::Derivation::Catalog::Entry) -> bool {
 
 fn Gate_Row_Inputs_Digest(
 	Root: &Path,
+
 	Name: &str,
+
 	Fallback: &[&str],
 ) -> String {
 	if let Some(Row) = crate::Registry::Derivation_Gates()

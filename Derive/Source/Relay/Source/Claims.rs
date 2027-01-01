@@ -20,6 +20,7 @@
 /// tables are missing, malformed or out of range.
 pub fn Fn(
 	Text: &str,
+
 	Path: &str,
 ) -> Result<Vec<Claim::RecordClaim>, Vec<String>> {
 	let File = syn::parse_file(Text)
@@ -156,6 +157,7 @@ pub fn Fn(
 
 fn Array_Items<'a>(
 	File: &'a syn::File,
+
 	Name: &str,
 ) -> Option<&'a syn::ExprArray> {
 	for Item in &File.items {

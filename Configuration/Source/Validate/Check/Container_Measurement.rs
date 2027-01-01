@@ -352,112 +352,156 @@ pub struct Mechanism_Snapshot_Row {
 pub const Mechanism_Snapshot_Rows: &[Mechanism_Snapshot_Row] = &[
 	Mechanism_Snapshot_Row {
 		Path: "Substrate/Hosted/Source/Cache/Metrics.rs",
+
 		Struct: "Snapshot",
+
 		Rationale: "Hosted cache mechanism snapshot",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Substrate/Hosted/Source/Cache/Metrics.rs",
+
 		Struct: "Shard_Snapshot",
+
 		Rationale: "Hosted cache shard mechanism snapshot",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Substrate/Hosted/Source/Cache/Stats.rs",
+
 		Struct: "Snapshot",
+
 		Rationale: "Hosted cache statistics mechanism snapshot",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Substrate/Hosted/Source/Scan/Metrics.rs",
+
 		Struct: "Snapshot",
+
 		Rationale: "Hosted scan mechanism snapshot",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Substrate/Hosted/Source/Execution/Metrics.rs",
+
 		Struct: "LaneSnapshot",
+
 		Rationale: "Hosted execution lane mechanism snapshot",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Substrate/Hosted/Source/Execution/Metrics.rs",
+
 		Struct: "Snapshot",
+
 		Rationale: "Hosted execution mechanism snapshot",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Substrate/Hosted/Source/Debounce/Stats.rs",
+
 		Struct: "Stats",
+
 		Rationale: "Hosted debounce mechanism statistics",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Element/Maintain/Configuration/Source/Performance/Metrics.rs",
+
 		Struct: "Selection",
+
 		Rationale: "Performance selection JSON/JSONL wire report projection",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Element/Maintain/Configuration/Source/Performance/Metrics.rs",
+
 		Struct: "Selection_Row",
+
 		Rationale: "Performance selection row wire report projection",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Element/Maintain/Configuration/Source/Performance/Metrics.rs",
+
 		Struct: "Test_Selection",
+
 		Rationale: "Performance test selection wire report projection",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Substrate/Reactor/Source/Job/Snapshot.rs",
+
 		Struct: "Snapshot",
+
 		Rationale: "Reactor job broker point-in-time mechanism view",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Substrate/Reactor/Source/Routing/ObservationReport.rs",
+
 		Struct: "ObservationReport",
+
 		Rationale: "Reactor routing observation point-in-time mechanism view",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Substrate/Reactor/Source/Routing/EndpointStats.rs",
+
 		Struct: "EndpointStats",
+
 		Rationale: "Reactor routing endpoint point-in-time mechanism view",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Substrate/Reactor/Source/Routing/PlanReport.rs",
+
 		Struct: "PlanReport",
+
 		Rationale: "Reactor routing plan point-in-time mechanism view",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/Debug/Reactor/PendingSnapshot.rs",
+
 		Struct: "PendingSnapshot",
+
 		Rationale: "Mountain debug reactor pending mechanism snapshot",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Git/Process/Snapshot.rs",
+
 		Struct: "Snapshot",
+
 		Rationale: "Mountain source-control process mechanism snapshot",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Element/Mountain/Configuration/Source/RunTime/Lifecycle/Snapshot.rs",
+
 		Struct: "Snapshot",
+
 		Rationale: "Mountain runtime lifecycle mechanism snapshot",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/State/SearchReactor/Snapshot.rs",
+
 		Struct: "Snapshot",
+
 		Rationale: "Mountain search reactor mechanism snapshot",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Element/Mountain/Configuration/Source/IPC/ReactorObservation/Report.rs",
+
 		Struct: "Report",
+
 		Rationale: "Mountain reactor observation CLI report projection",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Element/Maintain/ValidateModel/Source/Report.rs",
+
 		Struct: "Counts",
+
 		Rationale: "ValidateModel report counts wire projection",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Element/Maintain/Scenario/Source/Report.rs",
+
 		Struct: "Report",
+
 		Rationale: "Scenario runner report wire projection",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Substrate/Store/Source/Upstream/FactSnapshot.rs",
+
 		Struct: "FactSnapshotTable",
+
 		Rationale: "Store upstream fact snapshot wire projection",
 	},
 ];

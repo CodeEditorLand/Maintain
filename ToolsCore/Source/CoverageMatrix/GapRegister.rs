@@ -88,8 +88,11 @@ pub(super) type Row = Common::Notice::Row<ParityGapKind>;
 /// Builds one canonical parity-gap Container row with a stable identity.
 pub(super) fn Row_Of(
 	Kind: &str,
+
 	ID: String,
+
 	Status: &str,
+
 	Detail: String,
 ) -> Row {
 	Row::From_Body(
@@ -392,6 +395,7 @@ pub(super) fn Render(Rows: &[Row]) -> Vec<Vec<String>> {
 /// Compare the table rows read from the matrix with the derived rows.
 pub(super) fn Compare(
 	Actual: &[Vec<String>],
+
 	Expected: &[Vec<String>],
 ) -> Vec<String> {
 	let Actual_Keys: Vec<String> = Actual
@@ -505,6 +509,7 @@ fn Is_Gap_Provider(Provider: &str) -> bool {
 
 fn Cell(
 	Row: &Store::Derived::Row::DerivedRowType,
+
 	Name: &str,
 ) -> Option<String> {
 	Row.Values.iter().find_map(|Column| {
@@ -532,6 +537,7 @@ fn Cell(
 
 fn Unsigned(
 	Row: &Store::Derived::Row::DerivedRowType,
+
 	Name: &str,
 ) -> Option<usize> {
 	Row.Values.iter().find_map(|Column| {

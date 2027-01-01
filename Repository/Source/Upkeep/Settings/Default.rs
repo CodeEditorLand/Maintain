@@ -31,8 +31,11 @@
 /// as warnings.
 pub fn Fn(
 	Root: &Path,
+
 	Whole: bool,
+
 	Name: &str,
+
 	DryRun: bool,
 ) -> ErrorResultType<()> {
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;

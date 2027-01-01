@@ -268,6 +268,7 @@ pub fn Stamp(
 /// cannot be serialised.
 pub fn Certificate_JSON(
 	Root: &Path,
+
 	Matrix: &Matrix,
 ) -> Result<String, String> {
 	let Input = super::Derive::Input::New(Root);

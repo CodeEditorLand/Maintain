@@ -164,6 +164,7 @@ pub fn Run_Cancellable(Root: &Path, Cancel: &AtomicBool) -> Result<(), String> {
 
 fn Run_Cancellable_Inner(
 	Root: &Path,
+
 	Cancel: &AtomicBool,
 ) -> Result<(), String> {
 	let Binary = Binary(Root).ok_or_else(|| {

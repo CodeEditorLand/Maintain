@@ -11,6 +11,7 @@
 /// unavailable or an item is not run.
 pub fn Fn<Item, Out, Work>(
 	Items: Vec<Item>,
+
 	Work: Arc<Work>,
 ) -> ErrorResultType<Vec<Out>>
 where

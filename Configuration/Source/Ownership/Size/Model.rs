@@ -187,8 +187,11 @@ impl Finding {
 	/// Build one finding row.
 	pub fn New(
 		Kind: &str,
+
 		Category: Category,
+
 		ID: &str,
+
 		Detail: String,
 	) -> Self {
 		Finding { Kind: Kind.to_string(), Category, ID: ID.to_string(), Detail }

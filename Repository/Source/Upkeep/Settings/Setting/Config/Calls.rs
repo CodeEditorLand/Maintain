@@ -25,7 +25,9 @@ pub const Const: [super::super::Model::Call::ModelCall; 6] = [
 	},
 	super::super::Model::Call::ModelCall {
 		Field: &[],
+
 		Method: "PUT",
+
 		Path: "",
 	},
 	super::super::Model::Call::ModelCall {

@@ -30,6 +30,7 @@
 /// no Land mapping and no typed disable row.
 pub fn Fn(
 	LandRoot: &Path,
+
 	HandlerRows: &[Record::ProjectHandlerRow],
 ) -> ErrorResultType<super::Rows> {
 	let Invoke_Text =
@@ -306,6 +307,7 @@ pub fn Native_Host_Methods(
 /// Classify one upstream nativeHost wire against the Mountain router routes.
 fn Native_Host_Class(
 	Wire: &str,
+
 	Routed: &BBTreeSet<String>,
 ) -> (&'static str, String) {
 	if Routed.iter().any(|Each| Each == Wire) {
@@ -765,6 +767,7 @@ fn Collect_Notification_Methods(
 
 fn Collect_Effect_Mutators(
 	Text: &str,
+
 	Out: &mut Vec<String>,
 ) -> ErrorResultType<()> {
 	let File = syn::parse_file(Text).map_err(|Why| {
@@ -786,6 +789,7 @@ fn Collect_Effect_Mutators(
 
 fn Pattern_Names(
 	Pattern: &syn::Pat,
+
 	Mechanism: &BBTreeMap<String, String>,
 ) -> Vec<String> {
 	let mut Out: Vec<String> = Vec::new();
@@ -978,6 +982,7 @@ fn Classify(
 /// baseline.
 fn Routes_To_Node(
 	Tier: &str,
+
 	Tier_Defaults: &BBTreeMap<String, String>,
 ) -> bool {
 	match Tier_Defaults.get(Tier) {
@@ -1006,6 +1011,7 @@ fn Tier_Defaults() -> BBTreeMap<String, String> {
 /// Parse every `Compositional::Trigger!` `Rows` arm in source order.
 fn Arms(
 	Text: &str,
+
 	Vocabulary: &BBTreeMap<String, String>,
 ) -> ErrorResultType<Vec<Arm>> {
 	let Stream: proc_macro2::TokenStream = Text.parse().map_err(|Why| {
@@ -1064,6 +1070,7 @@ fn Arms(
 /// the token stream.
 fn Find_Triggers(
 	Tokens: proc_macro2::TokenStream,
+
 	Out: &mut Vec<proc_macro2::Group>,
 ) {
 	let List: Vec<proc_macro2::TokenTree> = Tokens.into_iter().collect();
@@ -1131,6 +1138,7 @@ fn Rows_Group(Tokens: &[proc_macro2::TokenTree]) -> Option<proc_macro2::Group> {
 /// Parse one raw arm token list into an `Arm`, or `None` when it has no `=>`.
 fn Arm_Of(
 	Tokens: &[proc_macro2::TokenTree],
+
 	Vocabulary: &BBTreeMap<String, String>,
 ) -> Option<Arm> {
 	let mut Arrow: Option<usize> = None;

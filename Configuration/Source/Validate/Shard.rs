@@ -275,7 +275,9 @@ pub fn Of_Row(Row: &Row) -> Vec<String> {
 /// Knowledge shards of one generation-ledger row.
 pub fn Of_Entry(
 	Inputs: &[&str],
+
 	Outputs: &[&str],
+
 	Source: &str,
 ) -> Vec<String> {
 	let mut Found: Vec<String> = Vec::new();

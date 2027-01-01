@@ -3758,6 +3758,7 @@ pub fn Savings_Summary(
 /// namespace.
 pub fn Write_Report(
 	Root: &std::path::Path,
+
 	Report: &Report,
 ) -> Result<(), String> {
 	::PerformanceCore::Store::Write_As(
@@ -3779,6 +3780,7 @@ pub fn Read_Report(Root: &std::path::Path) -> Result<Option<Report>, String> {
 /// namespace.
 pub fn Write_Baseline(
 	Root: &std::path::Path,
+
 	Report: &Report,
 ) -> Result<(), String> {
 	::PerformanceCore::Store::Write_As(

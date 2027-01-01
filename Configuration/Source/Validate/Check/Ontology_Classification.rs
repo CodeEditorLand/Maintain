@@ -625,7 +625,9 @@ fn Migration_Module_Coverage(Root: &std::path::Path) -> Result<String, String> {
 /// than `#[path]` are skipped.
 fn Module_Declarations(
 	File: &str,
+
 	Text: &str,
+
 	Root: &std::path::Path,
 ) -> Result<Vec<String>, String> {
 	let Tokens = Tokenize(Text).map_err(|Why| format!("{File}: {Why}"))?;
@@ -778,17 +780,22 @@ fn Module_Declarations(
 /// path.
 fn Resolve_Module_File(
 	File: &str,
+
 	Name: &str,
+
 	Attr: Option<&str>,
+
 	Root: &std::path::Path,
 ) -> Result<String, String> {
 	let Directory = match File.rfind('/') {
 		Some(Index) => &File[..Index],
+
 		None => "",
 	};
 
 	let Stem = match File.rfind('/') {
 		Some(Index) => &File[Index + 1..],
+
 		None => File,
 	};
 
@@ -798,6 +805,7 @@ fn Resolve_Module_File(
 		Some(Value) => {
 			let Joined = match Directory.is_empty() {
 				true => Value.to_string(),
+
 				false => format!("{Directory}/{Value}"),
 			};
 
@@ -1015,11 +1023,13 @@ mod Test {
 		Duplicate.Fields = vec![
 			TypeField {
 				Name: "X".to_string(),
+
 				Type: "String".to_string(),
 				..Default::default()
 			},
 			TypeField {
 				Name: "X".to_string(),
+
 				Type: "String".to_string(),
 				..Default::default()
 			},

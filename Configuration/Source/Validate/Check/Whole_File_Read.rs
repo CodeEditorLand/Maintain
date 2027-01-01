@@ -365,7 +365,9 @@ fn Discover(
 /// Variable names bound to the read call on its line or first match arms.
 fn Bound_Variables(
 	Masked: &[String],
+
 	Index: usize,
+
 	Window: &[String],
 ) -> Vec<String> {
 	let mut Out: Vec<String> = Vec::new();

@@ -358,6 +358,7 @@ fn Validate_Test_Reference(
 
 pub(super) fn Validate_Validator_Coverage(
 	Matrix: &Matrix,
+
 	Errors: &mut Vec<String>,
 ) {
 	let Mapped: BBTreeSet<&str> = Matrix
@@ -380,6 +381,7 @@ pub(super) fn Validate_Validator_Coverage(
 
 pub(super) fn Validate_Derivation_Gate_Coverage(
 	Matrix: &Matrix,
+
 	Errors: &mut Vec<String>,
 ) {
 	let Mapped: BBTreeSet<&str> = Matrix

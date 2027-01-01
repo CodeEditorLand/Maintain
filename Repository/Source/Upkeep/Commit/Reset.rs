@@ -48,8 +48,11 @@ pub mod Write;
 /// `Enum::Git` when a reference, HEAD or checkout write fails for a mirror.
 pub fn Fn(
 	Root: &Path,
+
 	Whole: bool,
+
 	Name: &str,
+
 	DryRun: bool,
 ) -> ErrorResultType<()> {
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;

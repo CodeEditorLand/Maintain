@@ -12,6 +12,7 @@
 /// The build command a profile kind runs.
 pub fn Fn(
 	Name: &str,
+
 	Config: &Configuration::MaintainConfigurationRow,
 ) -> String {
 	// Determine the command from the profile kind.

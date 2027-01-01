@@ -15,7 +15,9 @@
 /// machines; advance reducers as you develop.
 pub fn Fn(
 	Store: Option<String>,
+
 	Publish: bool,
+
 	Run: bool,
 ) -> ErrorResultType<()> {
 	match (Publish, Run) {

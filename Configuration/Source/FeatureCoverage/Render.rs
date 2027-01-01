@@ -171,6 +171,7 @@ pub fn Stamp(
 /// cannot be serialised.
 pub fn Certificate_JSON(
 	Root: &Path,
+
 	Matrix: &Model::Matrix,
 ) -> Result<String, String> {
 	let Input = super::Derive::Input::New(Root);
@@ -203,6 +204,7 @@ pub fn Certificate_JSON(
 /// transaction fails.
 pub fn Publish_To(
 	Store_Path: &Path,
+
 	Matrix: &Model::Matrix,
 ) -> Result<usize, String> {
 	let Rows = Model::Rows(Matrix);

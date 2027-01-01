@@ -13,7 +13,9 @@
 /// Record an `Ignore` decision for a mined motif and claim it.
 pub fn Fn(
 	Motif: String,
+
 	Why: String,
+
 	Store: Option<String>,
 ) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;

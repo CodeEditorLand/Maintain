@@ -66,7 +66,9 @@ fn Tree_Scope(Tree: &str) -> (PathBuf, &'static [&'static str]) {
 /// Recursively list files under `Directory` whose name ends with an extension.
 fn Walk_Files(
 	Directory: &Path,
+
 	Extensions: &[&str],
+
 	Output: &mut Vec<PathBuf>,
 ) {
 	let Options = Hosted::Scan::Options::ScanOptionsRow {

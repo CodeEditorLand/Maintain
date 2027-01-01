@@ -788,8 +788,11 @@ fn Check_Stale_Claims(Path: &Path, Text: &str, Out: &mut Outcome) {
 
 fn Check_Relative_Links(
 	LandRoot: &Path,
+
 	Path: &Path,
+
 	Text: &str,
+
 	Out: &mut Outcome,
 ) {
 	Out.Counts += 1;
@@ -901,8 +904,11 @@ fn Check_Relative_Links(
 
 fn Check_Source_Paths(
 	LandRoot: &Path,
+
 	Path: &Path,
+
 	Text: &str,
+
 	Out: &mut Outcome,
 ) {
 	Out.Counts += 1;

@@ -165,7 +165,9 @@ pub fn Probe(
 /// Whether the stage completed with a passing outcome under `Digests`.
 pub fn Is_Current(
 	Root: &std::path::Path,
+
 	Key: &str,
+
 	Digests: &Digests,
 ) -> bool {
 	Probe(Root, Key, Digests).Is_Hit()

@@ -30,6 +30,7 @@
 /// Returns `Enum::Refused` when `Text` is not JSON or has no `Entries` object.
 pub fn Fn(
 	Text: &str,
+
 	Path: &str,
 ) -> ErrorResultType<Vec<Entry::ProjectEntryRow>> {
 	let Value: serde_json::Value =

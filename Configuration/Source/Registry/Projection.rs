@@ -619,6 +619,7 @@ fn Unsigned(Name: &str, Value: usize) -> Store::Derived::Column::DerivedColumn {
 
 fn List(
 	Name: &str,
+
 	Values: &[&'static str],
 ) -> Store::Derived::Column::DerivedColumn {
 	Column(

@@ -204,7 +204,9 @@ fn Mechanism_Exempt(Mechanism: Mechanism) -> bool {
 
 fn Row_Languages(
 	Language_Label: &str,
+
 	Outputs: &[String],
+
 	Row_ID: &str,
 ) -> Result<Vec<Language>, String> {
 	let Declared = Language::From_Label(Language_Label).ok_or_else(|| {
@@ -609,7 +611,9 @@ fn Pattern_Index(Pattern: Emission_Pattern) -> usize {
 
 fn Flag(
 	Source: &str,
+
 	Text: &str,
+
 	Languages: &[Language],
 ) -> Result<[usize; 6], String> {
 	let Rust = Languages.contains(&Language::Rust);

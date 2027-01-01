@@ -370,6 +370,7 @@ impl Output {
 
 fn Read_Text(
 	Root: &Path,
+
 	Relative: &str,
 ) -> Result<std::sync::Arc<str>, Error> {
 	Hosted::Scan::File::Text(&Root.join(Relative)).map_err(|Why| {
@@ -1698,6 +1699,7 @@ pub fn Stamp(Root: &Path, Output: &Output, Certificate: &mut Certificate) {
 /// Returns a message when the input fingerprint or serialization fails.
 pub fn Certificate_Text(
 	Root: &Path,
+
 	Output: &Output,
 ) -> Result<String, String> {
 	let Input = Input { Root: Root.to_path_buf() };

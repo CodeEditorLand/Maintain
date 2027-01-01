@@ -60,6 +60,7 @@ const PINNED_PROPOSALS: &[(&str, &str, &[&str])] = &[(
 /// table covers that exact pin.
 fn Pinned_Proposal_Row(
 	Name: &str,
+
 	Version: &str,
 ) -> Option<&'static [&'static str]> {
 	PINNED_PROPOSALS

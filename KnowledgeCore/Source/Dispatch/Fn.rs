@@ -9,6 +9,7 @@
 /// producer exits non-zero.
 pub fn Fn(
 	Store: &Path,
+
 	Cap: u32,
 ) -> Result<super::Outcome::DispatchOutcomeRow, String> {
 	if !Store.is_file() {

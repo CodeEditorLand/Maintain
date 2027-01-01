@@ -673,6 +673,7 @@ struct Upstream_Field {
 
 fn Upstream_Type(
 	Text: &str,
+
 	Name: &str,
 ) -> Result<Vec<Upstream_Field>, String> {
 	let Interface = format!("export interface {Name}");

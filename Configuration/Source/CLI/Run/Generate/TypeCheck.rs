@@ -13,7 +13,9 @@
 /// Type-check a TypeScript file or project with the tsrs compiler.
 pub fn Fn(
 	Path: std::path::PathBuf,
+
 	Fast: bool,
+
 	SkipLibCheck: bool,
 ) -> ErrorResultType<()> {
 	let Checked = ::Generator::TypeCheck::Fn(&Path, Fast, SkipLibCheck)

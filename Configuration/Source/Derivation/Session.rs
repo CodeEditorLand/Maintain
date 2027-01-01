@@ -542,6 +542,7 @@ fn Map_Snapshot(
 /// Project one broker transition event into the session's public event.
 fn Map_Event(
 	Source: BrokerEvent<Flight_Key, Error>,
+
 	Timeout: Duration,
 ) -> Event {
 	match Source {
@@ -606,6 +607,7 @@ fn Map_Event(
 		BrokerEvent::Invalidated { generation, superseded } => {
 			Event::Invalidated {
 				Generation: generation,
+
 				Superseded: superseded,
 			}
 		},

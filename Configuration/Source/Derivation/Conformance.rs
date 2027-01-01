@@ -1140,6 +1140,7 @@ pub fn Stamp(Root: &Path, Output: &Output, Certificate: &mut Certificate) {
 /// Returns a message when the input fingerprint or serialization fails.
 pub fn Certificate_Text(
 	Root: &Path,
+
 	Output: &Output,
 ) -> Result<String, String> {
 	let Input = Input { Root: Root.to_path_buf() };

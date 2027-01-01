@@ -26,6 +26,7 @@
 /// Returns an error when the command seam cannot run `git`.
 pub fn Fn(
 	Target: &crate::RepositoryRepository,
+
 	DryRun: bool,
 ) -> ErrorResultType<String> {
 	if DryRun {

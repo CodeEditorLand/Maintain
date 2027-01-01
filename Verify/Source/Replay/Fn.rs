@@ -25,6 +25,7 @@
 /// cannot be read.
 pub fn Fn(
 	A: &Path,
+
 	B: &Path,
 ) -> Result<Report::ReplayReportRow, Fault::VerifyFaultEnum> {
 	let Left = Collect::Fn(A)?;

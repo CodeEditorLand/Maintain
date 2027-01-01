@@ -146,6 +146,7 @@ fn Commands_Table(Root: &std::path::Path, Out: &mut Report::Report) {
 /// route rows in `Target/Knowledge.redb`.
 fn Check_Contribution_Registry(
 	Root: &std::path::Path,
+
 	Out: &mut Report::Report,
 ) {
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);

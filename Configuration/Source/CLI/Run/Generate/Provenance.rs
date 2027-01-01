@@ -19,7 +19,9 @@
 /// Write or verify the generated-artifact provenance manifest.
 pub fn Fn(
 	Root: Option<std::path::PathBuf>,
+
 	Check: bool,
+
 	JSON: bool,
 ) -> ErrorResultType<()> {
 	let Root = match Root {

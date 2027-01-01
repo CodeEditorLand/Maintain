@@ -3,7 +3,9 @@
 /// The `xattr -cr` step the shell ran before signing.
 pub(crate) fn Fn(
 	LandRoot: &Path,
+
 	App: &Path,
+
 	DryRun: bool,
 ) -> ErrorResultType<()> {
 	crate::Script::Release::Sign::Support::Command::Run::Fn(
