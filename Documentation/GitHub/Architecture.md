@@ -25,7 +25,7 @@
 [`Land`][Land] 🏞️ tree. It is driven by one exhaustive verb enum, not by shell
 scripts.
 
-- `Configuration/Source/CLI/Verb.rs` declares 64 verbs with explicit command
+- `Configuration/Source/CLI/Verb.rs` declares 91 verbs with explicit command
   spellings and PascalCase flags.
 - `CLI::Run::Contract::Dispatch::Fn` matches the enum exhaustively; no verb is
   invented at the call site.
@@ -112,7 +112,7 @@ scripts.
 graph TB
     subgraph Maintain["Maintain CLI"]
         ROOT["CLI::Root<br/>clap parser"]
-        VERB["CLI::Verb::Enum<br/>64 verbs"]
+        VERB["CLI::Verb::Enum<br/>91 verbs"]
         DISPATCH["CLI::Run::Contract::Dispatch::Fn<br/>exhaustive match"]
         WORKSPACE["Workspace<br/>Policy · Scopes · Dev · Debug · List · Integration"]
         OPS["Operations<br/>Repository · Update · Format · Transfer · Test · Script · Release"]
@@ -257,7 +257,7 @@ classification counts are derived by `::DeriveDTO::DTO` and checked by
 `DTOParity`.
 
 The pure data tables in `Element/Maintain/GeneratorRegistry/Source/Library.rs`
-are the generator registry: 39 generators and 196 outputs, owned by
+are the generator registry: 42 generators and 213 outputs, owned by
 [`Maintain`][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and [`Common`][Common] 🧑🏻‍🏭. A
 generator-section derivation projects its ledger row from the single
 `Generators()` row, and a codegen verb derives its ledger id from that same

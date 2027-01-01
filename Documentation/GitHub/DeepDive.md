@@ -49,7 +49,7 @@ definition lives in one atomic file under `Configuration/Source`.
 ```mermaid
 graph TB
     subgraph "Maintain CLI"
-        Verb["Configuration/Source/CLI/Verb.rs<br/>64 verbs"]
+        Verb["Configuration/Source/CLI/Verb.rs<br/>91 verbs"]
         Root["Configuration/Source/CLI/Root.rs<br/>clap parser"]
         Dispatch["Configuration/Source/CLI/Run/Contract/Dispatch.rs<br/>exhaustive dispatch"]
         Policy["Policy / Update"]
@@ -251,7 +251,7 @@ nothing, and `Profiles` is emitted by `Template::Profiles::Project` and gated by
 - `--DryRun` prints what the generator would write; `--Check` fails when the
   tree differs from the generated output
 - The pure data tables in `Element/Maintain/GeneratorRegistry/Source/Library.rs`
-  are the generator registry: 39 generators and 196 outputs owned by
+  are the generator registry: 42 generators and 213 outputs owned by
   [`Maintain`][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and [`Common`][Common] 🧑🏻‍🏭; they
   also record owners, zero report-mode findings, an empty overlap allowlist and
   the splice allowlist. A generator-section derivation projects its ledger row
