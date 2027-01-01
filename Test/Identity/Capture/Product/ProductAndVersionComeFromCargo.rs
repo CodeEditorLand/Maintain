@@ -3,7 +3,7 @@
 /// Assert the record names the current schema, `Maintain` and version
 /// `0.0.1`.
 #[test]
-fn Fn() {
+fn ProductAndVersionComeFromCargo() {
 	let Each = crate::Support::Captured::Fn();
 
 	assert_eq!(Each.Schema, Schema::IdentitySchema::Current);

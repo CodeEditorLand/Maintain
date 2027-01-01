@@ -2,7 +2,7 @@
 
 /// Assert an unparseable source is refused with a parse diagnostic message.
 #[test]
-fn Fn() {
+fn ASourceThatDoesNotParseIsRefused() {
 	match Oracle::Module::Parse::Fn(
 		"const = ;",
 		"broken.ts",

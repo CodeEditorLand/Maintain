@@ -3,7 +3,7 @@
 /// Assert the event table yields the input-box wire name, call site and joined
 /// route.
 #[test]
-fn Fn() {
+fn Event_Table_Yields_InputBox_Wire_Name_Call_Site_And_Joined_Route() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../Common/Configuration/Source/Workbench/IPC/SkyEvent.rs");
 

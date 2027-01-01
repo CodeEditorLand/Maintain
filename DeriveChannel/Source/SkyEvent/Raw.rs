@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Vec<Event::Struct>>`: the `DefineSkyEvents!`
+//! - `Fn(LandRoot:&Path) -> Type<Vec<Event::ProjectEventRow>>`: the `DefineSkyEvents!`
 //!   table with the Rust variant spelling, for consumers that resolve a
 //!   `SkyEvent::Enum::<Variant>` path in Rust source.
 //! - `MUST` derive the rows from `DeriveChannel::Channel::Extract::Fn::Fn` with the

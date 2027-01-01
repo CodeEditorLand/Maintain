@@ -6,7 +6,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: deserialises the `[package]` section of a `Cargo.toml`.
+//! - `BuildManifest`: deserialises the `[package]` section of a `Cargo.toml`.
 //! - `Struct::Version(&self) -> &str`: the version the manifest states.
 //! - `MUST` the serde keys stay `package` and `version`.
 //! - Refuses a manifest missing `package.version` when deserialisation fails
@@ -17,7 +17,7 @@
 //! - Reads only the version; ignores every other manifest field.
 //!
 //! Implementation detail: `Meta` is the nested `[package]` table this
-//! struct deserialises and is read by `Struct` alone.
+//! struct deserialises and is read by `BuildManifest` alone.
 
 #![allow(
 	non_snake_case,

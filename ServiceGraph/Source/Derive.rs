@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Input { Root: PathBuf, Options: Options::Struct }`: the typed input of
+//! - `Input { Root: PathBuf, Options: Options::ServiceGraphOptionsRow }`: the typed input of
 //!   the service-graph derivation domain.
-//! - `Fn(Input) -> Result<Result::Struct, String>`: pure compute over the Land
+//! - `Fn(Input) -> Result<Result::ServiceGraphResultRow, String>`: pure compute over the Land
 //!   root and options; no file is written. A generic Deriver engine can wrap
 //!   this function as a domain (fingerprint the root path plus the options
 //!   fields, encode the typed result, and project `Report::JSON::Fn` into an

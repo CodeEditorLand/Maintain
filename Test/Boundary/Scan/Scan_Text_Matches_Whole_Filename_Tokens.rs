@@ -4,7 +4,7 @@
 /// `EnvKeys.rs`, `StorageKeys.rs` and `*Policy.json` names are not hits, while
 /// `Keys.json` and `Research/` remain refused.
 #[test]
-fn Fn() {
+fn Scan_Text_Matches_Whole_Filename_Tokens() {
 	let Text = "let a = \"Element/Mountain/Configuration/Generated/Fact/Keys.rs\";\nlet b = \"Substrate/Hosted/Source/Code/EnvKeys.rs\";\nlet c = \"StorageKeys.rs\";\nlet d = \"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json\";\nlet e = \"Configuration/DisablePolicy.json\";\nlet f = \"Keys.json\";\nlet g = \"Research/Keys.rs\";\n";
 
 	assert_eq!(

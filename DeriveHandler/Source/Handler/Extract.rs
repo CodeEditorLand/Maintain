@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text:&str, Path:&str) -> Result<Vec<Handler::Struct>, Vec<String>>`:
+//! - `Fn(Text:&str, Path:&str) -> Result<Vec<Handler::ProjectHandlerRow>, Vec<String>>`:
 //!   parses the Rust source and returns one record per handler export, in
 //!   source order: a legacy `pub async fn handle_*` item with the wire name
 //!   `Project::Wire` derives, and a Mountain ARRT `pub [async] fn Fn` / `pub

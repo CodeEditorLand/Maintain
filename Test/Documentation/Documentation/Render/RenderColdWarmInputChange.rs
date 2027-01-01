@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Render::RenderColdWarmInputChange: RenderColdWarmInputChange
 
 #[test]
-fn Fn() {
+fn RenderColdWarmInputChange() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("render-cold-warm");

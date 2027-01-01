@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The generated MainThreadProtocol method index.
+//! - `SourceMainContext`: The generated MainThreadProtocol method index.
 //!
 //! ## Limits
 //!

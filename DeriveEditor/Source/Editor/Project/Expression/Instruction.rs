@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: One lowered step of an operation body.
+//! - `ExpressionInstruction`: One lowered step of an operation body.
 //!
 //! ## Limits
 //!

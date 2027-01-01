@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one menu entry naming its `Menu`, the referenced `Command` and
+//! - `ProjectContribution`: one menu entry naming its `Menu`, the referenced `Command` and
 //!   the optional `Group` it is placed in.
 //! - `MUST NOT` install a handler: the record has no handler field (mechanism:
 //!   type).

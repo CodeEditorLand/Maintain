@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: where a member came from: declared on the type itself or inherited
+//! - `RecordCoverageEnum`: where a member came from: declared on the type itself or inherited
 //!   from a base declared in the same file.
 //!
 //! ## Limits

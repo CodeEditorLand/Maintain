@@ -17,7 +17,7 @@
 //!   `Disable::Liveness` guard; see `DCE`) and
 //!   `.config/land/generated/contribution-graph/Certificate.json` (input/output
 //!   SHA-256 provenance).
-//! - `Rows(&Graph) -> Vec<Row::Type>` projects every per-entity graph row, the
+//! - `Rows(&Graph) -> Vec<Row::DerivedRowType>` projects every per-entity graph row, the
 //!   structured report and the liveness rows into typed
 //!   `Derived::ContributionGraphReport` rows; `Publish_To` / `Publish` store
 //!   them in `Target/Knowledge.redb`. No JSON report is emitted.

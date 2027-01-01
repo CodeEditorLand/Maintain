@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of predicate forms: `Exact`, `Prefix`, `Suffix` and
+//! - `ProjectPredicateEnum`: the closed set of predicate forms: `Exact`, `Prefix`, `Suffix` and
 //!   `Other`.
 //! - `MUST` keep the form distinct: a prefix claim and an exact claim are not
 //!   interchangeable (mechanism: separate variants).

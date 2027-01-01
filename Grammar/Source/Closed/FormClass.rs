@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one class of closed forms: `Class("name" => "help", ...)`.
+//! - `ClosedFormClass`: one class of closed forms: `Class("name" => "help", ...)`.
 //!
 //! ## Limits
 //!

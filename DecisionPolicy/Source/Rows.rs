@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Rows(Output) -> Vec<Store::Derived::Row::Type>`: one
+//! - `Rows(Output) -> Vec<Store::Derived::Row::DerivedRowType>`: one
 //!   `Derived::DecisionPolicy` row per decision, keyed `Kind/Key`, carrying the
 //!   declared `Key`, `Kind`, `Provenance`, `Reason` and `Value` columns.
 //! - `Publish_To(StorePath, Output) -> Result<usize, String>`: replace the

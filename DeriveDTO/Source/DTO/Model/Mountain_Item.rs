@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One mapped Mountain serde item with its Rust and wire names.
+//! - `ModelMountain_Item`: One mapped Mountain serde item with its Rust and wire names.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,7 @@
 /// One mapped Mountain serde item with its Rust and wire names.
 #[derive(Debug, Clone)]
 pub struct ModelMountain_Item {
-	/// `Struct` or `Enum`.
+	/// `ModelMountain_Item` or `Enum`.
 	pub Kind:Item_Kind,
 
 	/// Declared Rust field names (skipped fields excluded).

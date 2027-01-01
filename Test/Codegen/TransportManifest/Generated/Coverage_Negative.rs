@@ -3,7 +3,7 @@
 /// The row-set coverage helper reports a missing row, an extra row, refuses an
 /// empty expectation, and accepts an exact match.
 #[test]
-fn Fn() {
+fn Coverage_Negative() {
 	let mut Expected = bbtree::unsync::BBTreeSet::new();
 
 	let mut Actual = bbtree::unsync::BBTreeSet::new();

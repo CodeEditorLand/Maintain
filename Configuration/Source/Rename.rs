@@ -36,7 +36,7 @@
 
 /// Source roots scanned by the rename generator.
 const Roots: &[&str] =
-	&["Element", "Substrate", "Container", "Script", "Require"];
+	&["Element", "Substrate", "TelemetryStack", "Script", "Require"];
 
 /// Source suffixes scanned by the rename generator.
 const Extensions: &[&str] =

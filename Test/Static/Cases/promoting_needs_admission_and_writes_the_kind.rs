@@ -3,7 +3,7 @@
 /// Assert `Promote` refuses an unadmitted candidate, then writes the claimed
 /// `FactKind` row and claims the motif after admission.
 #[test]
-fn Fn() {
+fn Promoting_Needs_Admission_And_Writes_The_Kind() {
 	let Fixture = Fixture::New("promote");
 
 	let Store = Fixture.Store();

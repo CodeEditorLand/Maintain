@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: one Plan-versus-Export comparison: operation and receipt counts,
+//! - `RecordReconciliation`: one Plan-versus-Export comparison: operation and receipt counts,
 //!   plus the `Missing`, `Stale`, `Failed`, `Superseded`, `Foreign`, `Legacy`,
 //!   `Drifted` and `Unverified` lists.
 //! - `Missing` names Plan operations with no successful receipt.

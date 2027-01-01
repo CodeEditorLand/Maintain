@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one authored channel-event binding; the wire is resolved from
+//! - `ChannelEventBinding`: one authored channel-event binding; the wire is resolved from
 //!   `SkyEvent.rs`.
 
 /// One authored channel-event binding; the wire is resolved from `SkyEvent.rs`.

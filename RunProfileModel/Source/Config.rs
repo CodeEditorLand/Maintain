@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the run settings of one profile with `HotReload`, `Watch`,
+//! - `RunProfileModelConfiguration`: the run settings of one profile with `HotReload`, `Watch`,
 //!   `LiveReloadPort` and `Features`, serialized as `hot_reload`, `watch`,
 //!   `live_reload_port` and `features`.
 //! - `MUST` pin every serialized key with `#[serde(rename = ...)]` and default

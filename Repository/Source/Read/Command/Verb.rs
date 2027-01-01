@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of repository operations
+//! - `CommandVerbEnum`: the closed set of repository operations
 //!   `Repository::Read::Command::Run::Fn` dispatches, one variant per
 //!   operation, each with `#[value(name = "<Variant>")]`.
 //! - `MUST` accept only these variants from the command line (mechanism:

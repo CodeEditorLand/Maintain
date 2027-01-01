@@ -6,7 +6,7 @@
 //!   address, the staging counter and the record path.
 //! - `ReadRecord::Fn` and `Commit::Fn`: read back a record after validating it,
 //!   and commit one immutable record under its content address.
-//! - `Reconciled::Struct` and `Reconcile::Fn`: the reconciled observation and
+//! - `Reconciled::RecordReconciled` and `Reconcile::Fn`: the reconciled observation and
 //!   its construction from a receipt, observation and offer.
 //!
 //! ## Limits

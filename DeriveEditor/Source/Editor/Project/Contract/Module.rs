@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The types one projection selects.
+//! - `ContractModule`: The types one projection selects.
 //!
 //! ## Limits
 //!

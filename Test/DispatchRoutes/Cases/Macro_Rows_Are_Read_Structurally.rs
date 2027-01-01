@@ -3,7 +3,7 @@
 /// Asserts a `Compositional::Trigger!` `Rows` group is read from its token
 /// stream even though the file has no `syn::ExprMatch` for its arms.
 #[test]
-fn Fn() {
+fn Macro_Rows_Are_Read_Structurally() {
 	let File = syn::parse_file(
 		r#"
 		fn Route() {

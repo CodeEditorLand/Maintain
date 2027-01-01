@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Rows:&[Row::Struct]) -> Type<String>`: compose the nested
+//! - `Fn(Rows:&[Row::ChannelEventRowRow]) -> Type<String>`: compose the nested
 //!   `ChannelEventRows` object as a `Model::Value::Enum::Object`, patch it at
 //!   its OXC span through the TypeScript `Syntactic::TypeScript::Machine`
 //!   without the tsrs gate; the shared write stage gates the emitted `.ts` once

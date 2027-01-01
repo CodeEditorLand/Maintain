@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: one generation attempt: schema, attempt digest, element,
+//! - `RecordReceipt`: one generation attempt: schema, attempt digest, element,
 //!   projection, operation, artifact, bytes, status and evidence.
 //! - `Status` names what the attempt did: `Generated` or `Unchanged`.
 //! - `MUST` name `Artifact` relative to the Land root, not as a host path.
@@ -18,7 +18,7 @@
 //! Because: a file on disk may be stale, partial or from another run, and a
 //! receipt binds the attempt to the artifact it names.
 //!
-//! Schema index: this file declares its children and owns `Type`.
+//! Schema index: this file declares its children and owns `RecordReceipt`.
 
 #[path = "Receipt/ImplCanonicalSealed.rs"]
 pub mod ImplCanonicalSealed;

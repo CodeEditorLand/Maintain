@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path, Receipt) -> Result<Type::Struct, Fault::Enum>`: writes a receipt
+//! - `Fn(Path, Receipt) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum>`: writes a receipt
 //!   document as pretty JSON plus a trailing newline and returns a clone.
 //!
 //! ## Limits

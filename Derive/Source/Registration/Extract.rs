@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text, Path) -> Result<Vec<Service::Struct>, Vec<String>>`: walks a
+//! - `Fn(Text, Path) -> Result<Vec<Service::ProjectService>, Vec<String>>`: walks a
 //!   module for `registerSingleton(Service, Implementation,
 //!   InstantiationType.X)` and `services.set(Service, Instance)` calls and
-//!   returns each readable call as a `Service::Struct`.
-//! - `Receipt(Text, Path) -> Result<Receipt::Struct, Vec<String>>`: counts
+//!   returns each readable call as a `Service::ProjectService`.
+//! - `Receipt(Text, Path) -> Result<Receipt::ProjectReceiptRowType, Vec<String>>`: counts
 //!   every registration-shaped call as `Candidate`, each produced record as
 //!   `Recognized`, and the difference as `Unsupported`.
 //! - `MUST` distinguish `Singleton` from `Collection` registrations: the two

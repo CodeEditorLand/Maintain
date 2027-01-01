@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishAggregateMissingHeaders: PublishAggregateMissingHeaders
 
 #[test]
-fn Fn() {
+fn PublishAggregateMissingHeaders() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-aggregate-missing-headers");

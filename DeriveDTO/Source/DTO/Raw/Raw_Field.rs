@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One parsed field before type resolution.
+//! - `RawRaw_Field`: One parsed field before type resolution.
 //!
 //! ## Limits
 //!

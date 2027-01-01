@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the `ProviderType` variants in declaration order and the three
+//! - `LanguageFeatureSurfaceDerive`: the `ProviderType` variants in declaration order and the three
 //!   emitted arm tables (`Surfaces`: variant -> `VSCodeAPI/languages/<method>`,
 //!   `Provides`: variant -> `$provide*` method, `Prepares`: operation -> `$`
 //!   method).

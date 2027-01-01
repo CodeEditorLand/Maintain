@@ -490,7 +490,6 @@ fn Json_Manifests(Root:&std::path::Path) -> Vec<String> {
 	for Start_Relative in [
 		"Element/Common/Configuration/Source/Ontology",
 		"Substrate/Carrier/Source/Ontology",
-		"Substrate/Container/Source/Ontology",
 		"Substrate/Ontology",
 	] {
 		let Start = Root.join(Start_Relative);

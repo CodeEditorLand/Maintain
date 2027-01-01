@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path) -> Result<Type::Struct, Fault::Enum>`: reads a plan and refuses
+//! - `Fn(Path) -> Result<Type::PlanPlanRow, Fault::PlanFaultEnum>`: reads a plan and refuses
 //!   a schema other than `Schema::Const`.
 //!
 //! ## Limits
@@ -14,8 +14,8 @@
 ///
 /// # Errors
 ///
-/// Returns `Fault::Enum::Read` when the file cannot be read or parsed, and
-/// `Fault::Enum::Schema` when the declared schema is not `Schema::Const`.
+/// Returns `Fault::PlanFaultEnum::Read` when the file cannot be read or parsed, and
+/// `Fault::PlanFaultEnum::Schema` when the declared schema is not `Schema::Const`.
 pub fn Fn(Path: &Path) -> Result<Type::PlanPlanRow, Fault::PlanFaultEnum> {
 	let Handle = std::fs::File::open(Path).map_err(|Each| {
 		Fault::PlanFaultEnum::Read(format!("{}: {Each}", Path.display()))

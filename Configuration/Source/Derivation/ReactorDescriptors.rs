@@ -1025,7 +1025,7 @@ fn Parse_Source_Rows(
 	Err(format!("{Label}: ROWS table not found"))
 }
 
-/// Parse one `args: &[ArgSpec::Struct { ... }, ...]` list.
+/// Parse one `args: &[ArgSpec::ArgumentSpec { ... }, ...]` list.
 fn Parse_Args(Expression:&syn::Expr) -> Result<Vec<Source_Argument>, String> {
 	let Array = Array_Of(Expression)?;
 
@@ -1081,7 +1081,7 @@ fn Parse_Args(Expression:&syn::Expr) -> Result<Vec<Source_Argument>, String> {
 	Ok(Out)
 }
 
-/// Render one `ArgSource::Enum` expression canonically.
+/// Render one `ArgSource::ArgumentSource` expression canonically.
 fn Parse_Arg_Source(Expression:&syn::Expr) -> Result<String, String> {
 	match Expression {
 		syn::Expr::Call(Call) => {

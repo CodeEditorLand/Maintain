@@ -3,7 +3,7 @@
 /// Assert schema 1 and 2 are accepted, 0 and 3 are refused by `Fn` and serde,
 /// and 2 is `Current`.
 #[test]
-fn Fn() {
+fn SchemaRejectsWhatIsNotASchema() {
 	assert!(Schema::IdentitySchema::Fn(0).is_none());
 
 	assert!(Schema::IdentitySchema::Fn(3).is_none());

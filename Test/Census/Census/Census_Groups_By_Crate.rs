@@ -2,7 +2,7 @@
 
 /// Assert `By_Crate` reports one row with the fixture crate's counts.
 #[test]
-fn Fn() {
+fn Census_Groups_By_Crate() {
 	let Path = crate::Support::Temp_Tree::Fn("crates");
 
 	fs::create_dir_all(Path.join("Element/Foo")).unwrap();

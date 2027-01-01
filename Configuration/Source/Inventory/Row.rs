@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` carries one row: `Kind`, absolute `Path`, and `Name`/`Version`.
+//! - `InventoryRowRow` carries one row: `Kind`, absolute `Path`, and `Name`/`Version`.
 //! - `MUST` represent an undeclared name or version as `None`, never an
 //!   invented value (mechanism: `Option<String>` fields).
 //! - `MUST` report only what the manifest declares or the workspace version it

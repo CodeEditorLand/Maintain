@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Handle: &git2::Repository) -> Type<Repository::Struct>`: return the
+//! - `Fn(Handle: &git2::Repository) -> Type<Repository::RepositoryRepository>`: return the
 //!   canonical work-tree path and its report name for an open repository.
 //! - Refuses a bare repository with `Enum::Refused` (mechanism:
 //!   `Option::ok_or_else` on `Handle.workdir()`).

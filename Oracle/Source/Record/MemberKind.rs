@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: what kind of member a declaration carries.
+//! - `RecordMemberKind`: what kind of member a declaration carries.
 //!
 //! ## Limits
 //!

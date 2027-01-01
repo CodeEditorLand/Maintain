@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: An arithmetic operation the consumer has a lowering for.
+//! - `ExpressionArithmetic`: An arithmetic operation the consumer has a lowering for.
 //!
 //! ## Limits
 //!

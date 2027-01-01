@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `__CEL_SERVICES__` bag key, its generated Rust identifier
+//! - `RegistryRowRow`: one `__CEL_SERVICES__` bag key, its generated Rust identifier
 //!   and the Rest fact identity behind it (empty strings for an authored key).
 
 /// One typed service registry row.

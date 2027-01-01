@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: What the producer managed to do with one module.
+//! - `ContractDiagnostic`: What the producer managed to do with one module.
 //!
 //! ## Limits
 //!

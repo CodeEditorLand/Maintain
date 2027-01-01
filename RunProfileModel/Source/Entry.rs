@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one run profile with `Name`, `Description`, `Workbench`,
+//! - `RunProfileModelEntryRow`: one run profile with `Name`, `Description`, `Workbench`,
 //!   `Environment` and optional `RunConfig`, serialized as `name`,
 //!   `description`, `workbench`, `env` and `run_config`.
 //! - `MUST` pin every serialized key with `#[serde(rename = ...)]`.

@@ -4,7 +4,7 @@
 /// and vocabulary wire; the same source outside the handler tree yields no
 /// row.
 #[test]
-fn Fn() {
+fn Handler_Pinned_TextfileRead() {
 	let Relative = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Model/Textfile/TextfileRead.rs";
 
 	let Text = crate::Support::Land::Fn(Relative);

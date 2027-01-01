@@ -2,7 +2,7 @@
 
 /// Assert the `settle` handler reports the profile digest, command and gate.
 #[test]
-fn Fn() {
+fn Settle_Handler_Digests_The_Profile() {
 	let Handler =
 		Infer::Pipeline::Handler_For::Fn("settle").expect("settle handler");
 

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the result of one comparison: `Identical`, `Compared`,
+//! - `ReplayReportRow`: the result of one comparison: `Identical`, `Compared`,
 //!   `Divergences` and `Truncated`.
 //!
 //! ## Limits

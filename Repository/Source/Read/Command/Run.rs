@@ -6,7 +6,7 @@
 //!   `Block` renders one repository's block, `Label` names a change kind,
 //!   `Line` prints one repository line, `Show` renders the status block and
 //!   `State` names a submodule's presence.
-//! - `Fn(Root:&Path, Whole:bool, Operation:Verb::Enum, DryRun:bool,
+//! - `Fn(Root:&Path, Whole:bool, Operation:Verb::CommandVerbEnum, DryRun:bool,
 //!   Name:Option<&str>) -> Type<()>`: dispatch `Operation` to the context that
 //!   owns it; the per-repository operations run through `Block` on
 //!   `Runtime::Pool` and print in tree order.

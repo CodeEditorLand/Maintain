@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the OXC visitor that collects listener uses.
+//! - `ListenTypeScriptCollector`: the OXC visitor that collects listener uses.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Rows(&Output) -> Vec<Store::Derived::Row::Type>` projects every authored
+//! - `Rows(&Output) -> Vec<Store::Derived::Row::DerivedRowType>` projects every authored
 //!   cross-language contract type into one flat `Kind::CrossLanguage` row: key
 //!   = type name, columns `Contract`, `Kind`, `Fields` (text list of
 //!   `name:type[?][|null][=alias,...]`), `Pins` (text list of

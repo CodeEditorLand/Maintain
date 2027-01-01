@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One named value in a record literal.
+//! - `ModelRecordField`: One named value in a record literal.
 //!
 //! ## Limits
 //!

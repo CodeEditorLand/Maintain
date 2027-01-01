@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The static verification record.
+//! - `StateVerification`: The static verification record.
 //!
 //! ## Limits
 //!

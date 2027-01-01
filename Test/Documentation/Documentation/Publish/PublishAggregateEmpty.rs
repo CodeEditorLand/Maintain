@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishAggregateEmpty: PublishAggregateEmpty
 
 #[test]
-fn Fn() {
+fn PublishAggregateEmpty() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-aggregate-empty");

@@ -3,7 +3,7 @@
 /// Assert the plan derives one `Pending` step per non-retire substitute hook
 /// in port order.
 #[test]
-fn Fn() {
+fn Plan_Derives_One_Pending_Step_Per_Substitute_Hook_In_Order() {
 	let Steps = crate::Support::Planned::Fn();
 
 	assert_eq!(

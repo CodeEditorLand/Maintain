@@ -3,7 +3,7 @@
 /// Assert the `settle` handler digests `settle|<Service>` and names its
 /// command and gate.
 #[test]
-fn Fn() {
+fn Settle_Handler_Digests_The_Service_Key() {
 	let Handler = Substitute::Pipeline::Handler_For::Fn("settle")
 		.expect("settle handler");
 

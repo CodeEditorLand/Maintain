@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishRepairMissingAndCacheArtifact: PublishRepairMissingAndCacheArtifact
 
 #[test]
-fn Fn() {
+fn PublishRepairMissingAndCacheArtifact() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Scratch::Fn("documentation-publish-repair-missing");

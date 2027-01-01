@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one registration reduced to four facts: `Service`,
+//! - `ProjectService`: one registration reduced to four facts: `Service`,
 //!   `Implementation`, `Lifecycle` and `Kind`.
 //! - `MUST` keep `Kind` distinct: `Singleton` for `registerSingleton`,
 //!   `Collection` for `services.set` (mechanism: field set by `Extract`).

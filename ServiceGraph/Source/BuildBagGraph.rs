@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root, Graph, Options) -> Result<Bag::Struct, String>`: read the
+//! - `Fn(Root, Graph, Options) -> Result<Bag::ServiceGraphBag, String>`: read the
 //!   `CelServicesProbe` declaration and the `CELExposeAccessor` source (both
 //!   optional), resolve exposed `Resolve()` decorators through the accessor's
 //!   imports and the workbench graph, read Sky/Wind readers, and derive the

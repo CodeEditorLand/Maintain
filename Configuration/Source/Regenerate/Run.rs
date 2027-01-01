@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(DryRun, Full, Release, Outcomes, JSON, JSONL) -> Type<()>`:
-//!   - `DryRun == true`: print every stage in `Stage::Enum::All()` order with
+//!   - `DryRun == true`: print every stage in `Stage::RegenerateStageEnum::All()` order with
 //!     its owner, exact command and expected green/red states and change
 //!     nothing.
 //!   - Otherwise run `Build::Pipeline::Run(&Root, Selection::Regenerate)` -

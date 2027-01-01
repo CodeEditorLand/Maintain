@@ -3,7 +3,7 @@
 /// The derived Sky channel rows cover every SkyEvent wire, name existing
 /// emitter files, and agree with a fresh Sky listener scan.
 #[test]
-fn Fn() {
+fn SkyChannels_Coverage() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Land = Root.join("../..");

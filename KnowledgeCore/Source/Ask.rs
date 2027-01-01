@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Store, Element) -> Result<Vec<Record::Artefact::Type>, String>`:
+//! - `Fn::Fn(Store, Element) -> Result<Vec<Record::Artefact::RecordArtefact>, String>`:
 //!   reads every published artefact, or only one Element's, through
 //!   `Store::Runtime::Ask::Fn` and `Store::Inventory::Query::Artefact::All`.
-//! - `One::Fn(Store, Element, Kind) -> Result<Record::Artefact::Type, String>`:
+//! - `One::Fn(Store, Element, Kind) -> Result<Record::Artefact::RecordArtefact, String>`:
 //!   returns one artefact by element and kind through the keyed
 //!   `Store::Runtime::Ask::One::Fn`, or an error naming the missing pair.
 //! - `MUST` read only; neither function writes to the store.

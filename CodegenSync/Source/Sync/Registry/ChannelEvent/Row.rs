@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one derived bridge row.
+//! - `ChannelEventRowRow`: one derived bridge row.
 
 /// One derived bridge row.
 pub struct ChannelEventRowRow {

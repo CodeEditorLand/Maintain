@@ -10,7 +10,7 @@
 //!   `EmissionBaseline/<Source>:<Pattern>` rows. Every row carries
 //!   `Provenance:"Maintain.Registry@Land.Generation/1"`
 //!   and an empty `Source_Digest`; `Order` preserves committed ledger order.
-//! - `From_Rows(&[Row])`: rebuilds the owned `Registry::Ledger::Struct` view
+//! - `From_Rows(&[Row])`: rebuilds the owned `Registry::Ledger::RegistryLedgerRow` view
 //!   from published rows for drift checks; missing columns decode as empty.
 //! - `Publish(Root)`: publishes the rows through `Store::Derived::Publish::Fn`
 //!   only when the previous rows differ; answers whether they changed. It is

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one line of a plan that is neither a command nor a write.
+//! - `ModelNote`: one line of a plan that is neither a command nor a write.
 //! - `MUST` name its subject in `Text` (mechanism: single `String` field filled
 //!   by the planner).
 //!

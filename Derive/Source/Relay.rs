@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Table::Fn(Text, Path) -> Result<Table::Struct, Vec<String>>`: parses
+//! - `Table::Fn(Text, Path) -> Result<Table::RecordTable, Vec<String>>`: parses
 //!   `Protocol/Generated/MainThreadProtocol.ts` and reads the
 //!   `MainThreadMethodTable` object literal (`<Shape>/$<method>` -> Mountain
 //!   wire name), the explicit `MainThreadLegacyWireRows` object literal, the
@@ -20,7 +20,7 @@
 //! - `Fallback(Table, Surface, Method) -> String`: mirrors `RelayMethod`: table
 //!   hit, then `$scm:` + stripped method for `SCMSurfaces`, then
 //!   `<Shape>.<stripped>` for `AmbiguousNames`, else the stripped method.
-//! - `MainContext::Fn(Text, Path) -> Result<MainContext::Struct, Vec<String>>`:
+//! - `MainContext::Fn(Text, Path) -> Result<MainContext::SourceMainContext, Vec<String>>`:
 //!   projects the generated `MainThreadProtocol.ts` table read by
 //!   `Record::Table` into `Shape -> {Method}` and the declared method-row
 //!   count, excluding the explicit `MainThreadLegacyWireRows` fallback rows.
@@ -31,19 +31,19 @@
 //! - `Channel::Fn`, `Claims::Fn`, `Routes::Fn`: read Common's `DefineChannels!`
 //!   wires, Mountain's generated `EffectClaims::Rows` and Mountain's explicit
 //!   `Routes` static literal keys.
-//! - `Vocabulary::Struct::Resolve(Wire) -> Option<String>`: a wire resolves
+//! - `Vocabulary::CheckVocabulary::Resolve(Wire) -> Option<String>`: a wire resolves
 //!   when it equals a `DefineChannels!` wire, equals an `Exact` claim, starts
 //!   with a `Prefix` claim, ends with a `Suffix` claim, or equals a literal key
 //!   of Mountain's `Routes` static; the returned string is the matching
 //!   evidence (`Channel:<wire>`, `Claim:<Domain>:<Pattern>:<Kind>`,
 //!   `Route:<wire>`).
-//! - `Validate(Table, Context, Vocabulary) -> Report::Struct`: resolves every
+//! - `Validate(Table, Context, Vocabulary) -> Report::CheckReportRow`: resolves every
 //!   table key against the generated `MainThreadMethodRows` inventory and every
 //!   table value against the wire vocabulary; a key absent from the inventory
 //!   is reported in `Unresolved` and a value absent from the vocabulary in
 //!   `Dangling`, never guessed.
-//! - `MUST` preserve the table's declaration order in `Table::Struct::Entry`
-//!   and in `Report::Struct::Resolved`/`Unresolved` (mechanism: `Vec` push
+//! - `MUST` preserve the table's declaration order in `Table::RecordTable::Entry`
+//!   and in `Report::CheckReportRow::Resolved`/`Unresolved` (mechanism: `Vec` push
 //!   order).
 //! - Refuses an unparseable TypeScript or Rust source with `Err(Vec<String>)`
 //!   prefixed with `Path` (mechanism: `Editor::Parse::Fn::Fn` and `syn`).

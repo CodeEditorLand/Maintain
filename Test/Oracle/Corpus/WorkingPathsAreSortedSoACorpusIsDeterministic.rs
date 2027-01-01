@@ -3,7 +3,7 @@
 /// Assert source paths are returned in sorted order regardless of filesystem
 /// traversal order.
 #[test]
-fn Fn() {
+fn WorkingPathsAreSortedSoACorpusIsDeterministic() {
 	let Root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("Oracle-Sorted");
 
 	match std::fs::remove_dir_all(&Root) {

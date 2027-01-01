@@ -24,7 +24,7 @@
 //!   `ExtHostRPC` service method per handler row named with the exact shape
 //!   name, sorted by shape, plus the generic `RPCRequest`/`RPCResponse`
 //!   envelopes.
-//! - `MUST` render every table from the one `Rows::Struct` passed in; the
+//! - `MUST` render every table from the one `Rows::ProtocolRows` passed in; the
 //!   handler digest is shared by Mountain and Vine.
 //!
 //! ## Limits

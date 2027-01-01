@@ -13,7 +13,7 @@
 //!   vocabularies into the ones that truly fold at compile time (`LanguageID`,
 //!   consumed as constants) and the runtime-data vocabularies published into
 //!   redb.
-//! - `Rows(Input) -> Vec<Store::Derived::Row::Type>`: one typed
+//! - `Rows(Input) -> Vec<Store::Derived::Row::DerivedRowType>`: one typed
 //!   `IdentifierVocabulary` row per stored identifier, keyed
 //!   `<Vocabulary>/<ExactIdentifier>`, with `Vocabulary`, `Identifier`,
 //!   `Member` and `Ordinal` columns, provenance and the canonical input digest,

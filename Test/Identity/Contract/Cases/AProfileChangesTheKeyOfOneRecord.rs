@@ -3,7 +3,7 @@
 /// Assert the default fingerprint equals the `Declared` profile, differs from
 /// `Sorted`, and both are 64 characters.
 #[test]
-fn Fn() {
+fn AProfileChangesTheKeyOfOneRecord() {
 	let Identity = Record();
 
 	let Default = Fingerprint::Fn(&Identity);

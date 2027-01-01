@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `ExtHost*` interface of the ext-host protocol module with
+//! - `ProtocolShapeRow`: one `ExtHost*` interface of the ext-host protocol module with
 //!   its unique `$` method names in deterministic order.
 //!
 //! ## Limits

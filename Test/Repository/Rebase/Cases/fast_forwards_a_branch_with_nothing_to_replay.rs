@@ -3,7 +3,7 @@
 /// Assert an empty patch set moves `Integration` to `Current` instead of
 /// replaying.
 #[test]
-fn Fn() {
+fn Fast_Forwards_A_Branch_With_Nothing_To_Replay() {
 	let At = crate::Support::Scratch::Fn("rebase-forward");
 
 	let Handle = crate::Support::Opened::Fn(&At);

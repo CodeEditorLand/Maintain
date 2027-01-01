@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: Resolved and unresolved keys plus dangling values.
+//! - `CheckReportRow`: Resolved and unresolved keys plus dangling values.
 //!
 //! ## Limits
 //!

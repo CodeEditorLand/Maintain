@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one emitted route joining `Variant`, the table's `Wire` string,
+//! - `ProjectRoute`: one emitted route joining `Variant`, the table's `Wire` string,
 //!   and the emitting `Function`.
 //! - `MUST` state emission only: the record has no listener field (mechanism:
 //!   type).

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root:&Path) -> Result<Vec<(String, Report::Struct)>, String>`: runs
+//! - `Fn(Root:&Path) -> Result<Vec<(String, Report::CensusReportRow)>, String>`: runs
 //!   `Fn::Fn` on each crate directory below workspace `Element/*` and
 //!   `Substrate/*`; root Cargo workspace excludes are skipped.
 //!

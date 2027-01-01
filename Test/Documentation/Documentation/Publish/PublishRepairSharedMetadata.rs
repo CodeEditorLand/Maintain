@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishRepairSharedMetadata: PublishRepairSharedMetadata
 
 #[test]
-fn Fn() {
+fn PublishRepairSharedMetadata() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-shared-repair");

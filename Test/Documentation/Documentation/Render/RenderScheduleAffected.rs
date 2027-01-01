@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Render::RenderScheduleAffected: RenderScheduleAffected
 
 #[test]
-fn Fn() {
+fn RenderScheduleAffected() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("render-schedule");

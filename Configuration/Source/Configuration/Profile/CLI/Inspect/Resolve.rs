@@ -5,7 +5,7 @@
 //! - `From_Plan(&Plan::Context, Indent, Route) -> Type<()>`: render the profile
 //!   resolution in the default `Table` format.
 //! - `With_Format_From_Plan(&Plan::Context, Indent, Route, Format) ->
-//!   Type<()>`: honour every `ConfigurationCore::Output::Format::Enum`: `Table`
+//!   Type<()>`: honour every `ConfigurationCore::Output::Format::OutputFormat`: `Table`
 //!   keeps the human report, `JSON` prints one JSON object, and `Environment`
 //!   prints sorted `KEY='VALUE'` shell assignments.
 //! - `Model::From_Plan` owns the format-neutral data; this module only renders

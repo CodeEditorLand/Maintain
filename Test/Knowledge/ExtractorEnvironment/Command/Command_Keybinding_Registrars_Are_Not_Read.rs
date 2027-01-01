@@ -8,7 +8,7 @@
 /// `Registration` row names them.
 #[test]
 #[ignore = "Derive::Command::Extract Limits: registerCommandAndKeybindingRule is not classified"]
-fn Fn() {
+fn Command_Keybinding_Registrars_Are_Not_Read() {
 	assert!(
 		CommandExtract::Fn::Fn(
 			&crate::Support::Pinned::Fn(

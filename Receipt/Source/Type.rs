@@ -1,8 +1,8 @@
-//! # Receipt::Type: one observation of one tree
+//! # Receipt::RecordReceipt: one observation of one tree
 //!
 //! ## Contract
 //!
-//! - `Struct`: one observation of one tree: `Schema`, `Subject`, `Variant`,
+//! - `ReceiptReceipt`: one observation of one tree: `Schema`, `Subject`, `Variant`,
 //!   `Observed` and `Verdict`.
 //!
 //! ## Limits

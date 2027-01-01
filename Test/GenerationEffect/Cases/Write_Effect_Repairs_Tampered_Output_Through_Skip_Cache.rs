@@ -1,7 +1,7 @@
 //! # Test::GenerationEffect::Cases::Write_Effect_Repairs_Tampered_Output_Through_Skip_Cache: A write whose on-disk output was altered after the skip cache recorded it is a miss that restores the formed bytes; a clean rerun and a dry run report unchanged.
 
 #[test]
-fn Fn() {
+fn Write_Effect_Repairs_Tampered_Output_Through_Skip_Cache() {
 	let Scratch = Scratch::New("skip-cache-repair");
 
 	let At = Scratch.At("Out.json");

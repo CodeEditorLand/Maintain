@@ -1,7 +1,7 @@
 //! # Test::TypeScript::Cases::Artifact_Machine_Runs_Plan_Model_Render_Verify_Commit: The generic artifact machine drives a kind through the lifecycle and returns a write effect.
 
 #[test]
-fn Fn() {
+fn Artifact_Machine_Runs_Plan_Model_Render_Verify_Commit() {
 	let mut Each = Artifact::Machine::ArtifactMachine::New(Echo, "");
 
 	Each.Plan(&"Out.ts".to_string()).expect("plan");

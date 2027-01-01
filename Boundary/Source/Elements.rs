@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot) -> Result<Vec<ElementSummary::Struct>, String>`: audits
+//! - `Fn(LandRoot) -> Result<Vec<ElementSummary::ElementsElementSummary>, String>`: audits
 //!   every workspace Element for its README plane/owner declaration, forbidden
 //!   references, files, `Cargo.toml` dependencies, `package.json` dependencies
 //!   and cross-plane `pub use` facades through the shared
@@ -12,7 +12,7 @@
 //!   Element's own `Boundary` rule files are not scanned as product references.
 //!   Element directories excluded by the root `Cargo.toml` `[workspace]
 //!   exclude` list are skipped.
-//! - `ElementSummary::Struct`: `Passed` is true when the Element declares its
+//! - `ElementSummary::ElementsElementSummary`: `Passed` is true when the Element declares its
 //!   plane and carries no forbidden artifacts.
 //!
 //! ## Limits

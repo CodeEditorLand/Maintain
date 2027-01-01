@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Validation, Profile) -> ProfileResult::Struct`: a service is reachable
+//! - `Fn(Validation, Profile) -> ProfileResult::ServiceGraphProfileResult`: a service is reachable
 //!   when its fact `Side` is `both`, listed in `ReachableSides`, or `unknown`
 //!   with `IncludeUnknown`. `pruneCandidates` are the zero-dependent services
 //!   reachable on those sides; `disabledImpact` is `DisabledImpact::Fn` over

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One Mountain-internal serde type that stays authored.
+//! - `ManifestAllow`: One Mountain-internal serde type that stays authored.
 //! - `Const`: Every Allow row in manifest order.
 //!
 //! ## Limits

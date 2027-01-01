@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot, &Policy::Struct) -> Type<()>`: discovers manifests through
+//! - `Fn(LandRoot, &Policy::MaintainPolicy) -> Type<()>`: discovers manifests through
 //!   `Policy::Scope::Discover`, reads Cargo `package`, Python `project` and NPM
 //!   `name`/`version`, and prints one row per manifest plus `total`.
 //! - `MUST` use the policy's scope so the inventory sees the same manifests as

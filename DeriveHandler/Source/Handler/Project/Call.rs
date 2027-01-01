@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one wire a dispatch table arm answers, the module path of the
+//! - `ProjectCall`: one wire a dispatch table arm answers, the module path of the
 //!   handler it calls, the export name that module answers with, and the
 //!   repository-relative file the arm was read from.
 //! - `MUST` keep `Wire` as the exact wire string the arm pattern or guard

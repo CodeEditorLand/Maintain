@@ -2,7 +2,7 @@
 
 /// Assert a repeated query on one database returns the same key.
 #[test]
-fn Fn() {
+fn ARepeatedQueryIsMemoised() {
 	let Each = crate::Support::Record::Fn();
 
 	let mut Database = Database::Store::DatabaseStoreRow::default();

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the dependencies Land does not take from the public registry,
+//! - `PolicyRegistry`: the dependencies Land does not take from the public registry,
 //!   the organisations that own their forks, Land's own decision per name, and
 //!   the lookup used outside the chain.
 //! - `Chain` names the dependencies Land decides: a crate whose name is in
@@ -13,7 +13,7 @@
 //!   written to; a name in `Chain` with no entry is reported and left alone
 //!   (mechanism: `match` on the map lookup).
 //! - A name outside `Chain` is public and takes the expansion rule
-//!   (`Cargo::Struct::ExpandVersions`) (mechanism:
+//!   (`Cargo::PolicyCargo::ExpandVersions`) (mechanism:
 //!   `Update::Planning::Plan::Run::Build::Write::Pin::Fn`).
 //!
 //! ## Limits

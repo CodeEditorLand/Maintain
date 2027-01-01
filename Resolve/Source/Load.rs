@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path:&Path) -> Result<Fact::Struct, Fault::Enum>`: reads and parses a
+//! - `Fn(Path:&Path) -> Result<Fact::ResolveFact, Fault::ResolveFaultEnum>`: reads and parses a
 //!   services fact, refusing any `Schema` value other than `Schema::Const`.
 //! - Refuses a missing, unreadable or wrongly-schemed fact as
-//!   `Fault::Enum::Missing`, `Fault::Enum::Read` or `Fault::Enum::Schema`.
+//!   `Fault::ResolveFaultEnum::Missing`, `Fault::ResolveFaultEnum::Read` or `Fault::ResolveFaultEnum::Schema`.
 //!
 //! ## Limits
 //!
@@ -20,9 +20,9 @@
 ///
 /// # Errors
 ///
-/// Returns `Fault::Enum::Missing` when `Path` is not a file,
-/// `Fault::Enum::Read` when it cannot be read or parsed, and
-/// `Fault::Enum::Schema` when the declared schema is not `Schema::Const`.
+/// Returns `Fault::ResolveFaultEnum::Missing` when `Path` is not a file,
+/// `Fault::ResolveFaultEnum::Read` when it cannot be read or parsed, and
+/// `Fault::ResolveFaultEnum::Schema` when the declared schema is not `Schema::Const`.
 pub fn Fn(Path: &Path) -> Result<Fact::ResolveFact, Fault::ResolveFaultEnum> {
 	M!(Guard(
 		Path.is_file(),

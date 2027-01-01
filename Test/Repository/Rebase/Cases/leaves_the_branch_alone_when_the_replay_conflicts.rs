@@ -3,7 +3,7 @@
 /// Assert a conflicting replay leaves `Integration` at its old tip and the
 /// repository clean.
 #[test]
-fn Fn() {
+fn Leaves_The_Branch_Alone_When_The_Replay_Conflicts() {
 	let At = crate::Support::Scratch::Fn("rebase-conflict");
 
 	let Handle = crate::Support::Opened::Fn(&At);

@@ -3,7 +3,7 @@
 /// Assert `package` refuses an absent bundle by path and digests a present
 /// one.
 #[test]
-fn Fn() {
+fn Package_Digests_The_Bundle_Or_Refuses_Its_Absence() {
 	let Root = TestSupport::Scratch::Dir::Fn("maintain-export-package", "tree");
 
 	// The package hook resolves the host's bundle layout (`.app` on macOS, an

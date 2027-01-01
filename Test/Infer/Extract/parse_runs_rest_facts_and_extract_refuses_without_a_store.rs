@@ -2,7 +2,7 @@
 
 /// Assert `parse` runs `Rest facts` and `extract` refuses without a store.
 #[test]
-fn Fn() {
+fn Parse_Runs_Rest_Facts_And_Extract_Refuses_Without_A_Store() {
 	let Plan = crate::Support::Planned::Fn();
 
 	let Fixture = Infer::Contract::Context::ContractContextRowType {

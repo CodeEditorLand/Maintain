@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `ExtHost*` proxy row with its `ID` and shape `Interface`.
+//! - `ProtocolProxy`: one `ExtHost*` proxy row with its `ID` and shape `Interface`.
 //!
 //! ## Limits
 //!

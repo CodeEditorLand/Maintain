@@ -2,20 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the mode, summary line, ordered actions, refusals and notes one
+//! - `PlanningPlanRow`: the mode, summary line, ordered actions, refusals and notes one
 //!   update run decided.
-//! - `MUST` take the mode from `Policy::Mode::Enum`, never a local mode list
+//! - `MUST` take the mode from `Policy::Mode::PolicyModeEnum`, never a local mode list
 //!   (mechanism: `Mode` field type).
 //! - `MUST` hold every command and write in one ordered `Actions` list so a
 //!   printed plan and an applied plan are the same list (mechanism: `Actions:
-//!   Vec<Action::Enum>`).
+//!   Vec<Action::ModelActionEnum>`).
 //! - `MUST` carry every entry the pass saw and left alone as a
-//!   `Refusal::Struct` with a reason, never as an absence (mechanism:
+//!   `Refusal::ModelRefusal` with a reason, never as an absence (mechanism:
 //!   `Refusals` field).
 //!
 //! ## Limits
 //!
-//! - Owns only the `Struct` shape; `Build` builds a plan, `Apply` carries it
+//! - Owns only the `PlanningPlanRow` shape; `Build` builds a plan, `Apply` carries it
 //!   out, and `Action`, `Intent`, `Note`, `Outcome` and `Refusal` own their
 //!   shapes.
 //! - Does not enforce the order of actions beyond their position in `Actions`;

@@ -2,7 +2,7 @@
 
 /// Every Common Sky event wire is an Event entry.
 #[test]
-fn Fn() {
+fn Sky_Events_Covered() {
 	let Model = crate::Support::Model::Fn();
 
 	let Events = IPCSkyEvent::Enum::All();

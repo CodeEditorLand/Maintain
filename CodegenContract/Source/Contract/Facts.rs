@@ -349,7 +349,7 @@ pub fn Types() -> Vec<Type_Def> {
 			Kind:String::from("struct"),
 
 			Doc:String::from(
-				"One stored key/value pair (Common Storage::DTO::StorageEntry::Struct, camelCase wire). value is arbitrary JSON (the Memento payload).",
+				"One stored key/value pair (Common Storage::DTO::StorageEntry::DTOStorageEntry, camelCase wire). value is arbitrary JSON (the Memento payload).",
 			),
 
 			Pins:vec![Pin_Of(
@@ -374,7 +374,7 @@ pub fn Types() -> Vec<Type_Def> {
 			Kind:String::from("struct"),
 
 			Doc:String::from(
-				"Keys changed in one storage scope (Common Storage::DTO::StorageChangeEvent::Struct, camelCase wire).",
+				"Keys changed in one storage scope (Common Storage::DTO::StorageChangeEvent::DTOStorageChangeEvent, camelCase wire).",
 			),
 
 			Pins:vec![Pin_Of(

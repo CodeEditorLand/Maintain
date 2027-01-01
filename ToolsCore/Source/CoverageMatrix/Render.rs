@@ -32,8 +32,13 @@
 //!   definitions; the hand-authored preamble above the table of contents is
 //!   preserved by `CoverageMatrix::Run`.
 //! - Pure rendering; writes nothing.
+//! - `Rendered` is the internal render output value and the local `Operation`
+//!   struct is a render-time grouping accumulator; neither is a domain row or
+//!   Container body.
 
-/// The document body rendered from the rows.
+/// Internal render output value for one matrix document: body lines plus the
+/// operation and namespace-group display counts. Not a domain row or Container
+/// body.
 pub(super) struct Rendered {
 	/// Body lines from the `## Table of Contents` heading through the link
 	/// definitions, in document order.
@@ -319,6 +324,8 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 	let Effective = Effective_Providers(&Surface_Rows);
 
 	// --- section 1 operations grouped by namespace ----------------------
+ 	/// Internal render-time grouping accumulator for one API operation; not a
+ 	/// domain row or Container body.
 	struct Operation {
 		Key:String,
 
@@ -1260,4 +1267,3 @@ fn Effects(Rows:&[Store::Upstream::EffectClaim::Type]) -> BBTreeSet<String> {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-

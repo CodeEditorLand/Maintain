@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One active change and the paths it owns.
+//! - `StateFlight`: One active change and the paths it owns.
 //!
 //! ## Limits
 //!

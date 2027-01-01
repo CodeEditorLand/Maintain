@@ -3,7 +3,7 @@
 /// Assert `Triage` ignores every unclaimed motif once and reports `ignored=0`
 /// on a second run.
 #[test]
-fn Fn() {
+fn Triage_Ignores_Every_Unclaimed_Motif() {
 	let Fixture = Fixture::New("triage");
 
 	let Store = Fixture.Store();

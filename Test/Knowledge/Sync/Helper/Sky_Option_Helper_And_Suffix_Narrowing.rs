@@ -4,7 +4,7 @@
 /// arms resolves through `?`, and a dynamic `format!` prefix narrows to the
 /// suffix literals named in the module instead of every wire sharing it.
 #[test]
-fn Fn() {
+fn Sky_Option_Helper_And_Suffix_Narrowing() {
 	let Events = vec![
 		DeriveChannel::Channel::Project::Event::ProjectEventRow {
 			Variant:"WebviewSetTitle".to_string(),

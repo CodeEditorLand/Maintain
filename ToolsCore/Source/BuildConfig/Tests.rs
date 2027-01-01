@@ -597,13 +597,13 @@ fn IdentityScopedGuardRequiresTreeSealAndDependencyClosure() {
 
 	std::fs::write(
 		Root.join("Substrate/Identity/Source/Snapshot.rs"),
-		"pub struct Struct { pub Tree:Tree::Struct }\n",
+		"pub struct Struct { pub Tree:Tree::SnapshotTree }\n",
 	)
 	.expect("write scoped snapshot fixture");
 
 	std::fs::write(
 		Root.join("Substrate/Identity/Source/Snapshot/Read.rs"),
-		"Tree:super::Tree::Struct { Entries }\n",
+		"Tree:super::Tree::SnapshotTree { Entries }\n",
 	)
 	.expect("write scoped read fixture");
 

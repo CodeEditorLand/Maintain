@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: Collect every string literal of one expression.
+//! - `RoutesLiterals`: Collect every string literal of one expression.
 //!
 //! ## Limits
 //!

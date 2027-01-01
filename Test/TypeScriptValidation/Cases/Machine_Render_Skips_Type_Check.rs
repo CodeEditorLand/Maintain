@@ -1,7 +1,7 @@
 //! # Test::TypeScriptValidation::Cases::Machine_Render_Skips_Type_Check: `Machine::Entry::Render::Fn` and `Machine::Entry::Render_Module::Fn` render without the tsrs gate, so the shared write stage is the one gate for generator outputs.
 
 #[test]
-fn Fn() {
+fn Machine_Render_Skips_Type_Check() {
 	let Rendered = Machine::Entry::Render::Fn(
 		"export const Value: number = 1;\n",
 		&[("Value".to_string(), Value::String("not a number".to_string()))],

@@ -3,7 +3,7 @@
 /// The TypeScript module renderer emits every generated declaration class and
 /// the inline row layouts round-trip through the machine.
 #[test]
-fn Fn() {
+fn TypeScript_Module_Renders_Typed_Declarations() {
 	let Declare =
 		Machine::Entry::Declare::Fn("declare var __X__: string | undefined;")
 			.expect("declare var parses");

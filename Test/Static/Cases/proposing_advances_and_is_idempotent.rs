@@ -3,7 +3,7 @@
 /// Assert `Propose` writes one `Proposed` candidate once, writes nothing on a
 /// dry run and returns empty on a repeat.
 #[test]
-fn Fn() {
+fn Proposing_Advances_And_Is_Idempotent() {
 	let Fixture = Fixture::New("propose");
 
 	let Store = Fixture.Store();

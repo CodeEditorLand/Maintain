@@ -17,7 +17,7 @@
 //!   `Hosted::Process::Status::TimedOut` mapped to the legacy message).
 //! - `MUST` return `Err(Enum::Command)` only when the program cannot be
 //!   spawned, waiting fails or the deadline expires; a non-zero exit is
-//!   returned as `Code` (mechanism: `Result` and `Output::Struct`).
+//!   returned as `Code` (mechanism: `Result` and `Output::CommandOutputRow`).
 //! - Refuses a shell: `Program` and `Args` are passed as a list (mechanism:
 //!   `std::process::Command::args`).
 //! - `MUST` resolve a bare `Program` with the host's executable suffixes and

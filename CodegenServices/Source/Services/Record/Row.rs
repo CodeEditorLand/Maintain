@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `Services.d.ts` interface, bag or derived row: its name,
+//! - `RecordRowRow`: one `Services.d.ts` interface, bag or derived row: its name,
 //!   kind, doc, fact reference, derivation, members and bag keys.
 
 /// One `Services.d.ts` interface, bag or derived row.

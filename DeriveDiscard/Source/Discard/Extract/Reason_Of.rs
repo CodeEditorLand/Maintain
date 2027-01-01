@@ -1,9 +1,9 @@
-//! # DeriveDiscard::Discard::Extract::Reason_Of: The reason literal when one call is a `Discard::Ack::Fn(Reason::Struct::New("..."))`.
+//! # DeriveDiscard::Discard::Extract::Reason_Of: The reason literal when one call is a `Discard::Ack::Fn(Reason::DiscardReasonRow::New("..."))`.
 //!
 //! ## Contract
 //!
 //! - `Fn`: The reason literal when one call is a
-//!   `Discard::Ack::Fn(Reason::Struct::New("..."))` or
+//!   `Discard::Ack::Fn(Reason::DiscardReasonRow::New("..."))` or
 //!   `Discard::Ack::Fn(Reason::New("..."))`.
 //!
 //! ## Limits
@@ -12,7 +12,7 @@
 //!   contract.
 
 /// The reason literal when one call is a
-/// `Discard::Ack::Fn(Reason::Struct::New("..."))`.
+/// `Discard::Ack::Fn(Reason::DiscardReasonRow::New("..."))`.
 pub fn Fn(Node:&syn::ExprCall) -> Option<String> {
 	let Func = match &*Node.func {
 		syn::Expr::Path(Value) => &Value.path,

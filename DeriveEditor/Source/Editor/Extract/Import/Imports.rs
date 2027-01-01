@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The import scan.
+//! - `ImportImports`: The import scan.
 //!
 //! ## Limits
 //!

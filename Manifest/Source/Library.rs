@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one manifest: absolute `Path` and `Directory`, `Scope` relative
+//! - `ManifestManifest`: one manifest: absolute `Path` and `Directory`, `Scope` relative
 //!   to the Land root, `Kind`, and `Dependent`.
 //! - `MUST` store an absolute `Path`, a forward-slash `Scope` and a
-//!   `Kind::Enum`; discovery decides `Dependent` once.
-//! - Refuses a fourth ecosystem: `Kind::Enum` has exactly `Cargo`, `NPM` and
+//!   `Kind::ManifestKindEnum`; discovery decides `Dependent` once.
+//! - Refuses a fourth ecosystem: `Kind::ManifestKindEnum` has exactly `Cargo`, `NPM` and
 //!   `Python` (mechanism: enum type).
 //! - Refuses a relative path or re-derived scope: callers read the recorded
 //!   fields (mechanism: type).

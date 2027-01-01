@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one installed command registration: `Kind` (`Command` or
+//! - `ProjectRegistration`: one installed command registration: `Kind` (`Command` or
 //!   `Alias`), the `Command` identity, and the forwarding `Detail` for an
 //!   alias.
 //! - `MUST` keep duplicate occurrences as separate records (mechanism: one
-//!   `Struct` per call site in `Extraction`).
+//!   `ProjectRegistration` per call site in `Extraction`).
 //! - Refuses a handler body: the record states what was installed, not what it
 //!   does (mechanism: type has no body field).
 //!

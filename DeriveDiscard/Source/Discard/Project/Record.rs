@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `Discard::Ack::Fn(Reason::Struct::New("..."))` call site,
+//! - `ProjectRecordRow`: one `Discard::Ack::Fn(Reason::DiscardReasonRow::New("..."))` call site,
 //!   the literal reason text and the repository-relative file it was written
 //!   in.
 //! - `MUST` carry the file locator so a row can be traced to its call site

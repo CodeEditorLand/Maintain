@@ -2,7 +2,7 @@
 
 /// The Maintain boundary gate passes on the current tree.
 #[test]
-fn Fn() {
+fn Maintain_Boundary_Passes() {
 	let Root = crate::Support::Land_Root::Fn();
 
 	let Detail = Boundary::Check::Fn(&Root).expect("boundary gate");

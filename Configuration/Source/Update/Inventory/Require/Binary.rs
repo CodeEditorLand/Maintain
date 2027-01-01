@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one program the update pass needs: `Name`, `Why`, `Probe` and
+//! - `RequireBinary`: one program the update pass needs: `Name`, `Why`, `Probe` and
 //!   per-platform `Installers`.
 //! - `MUST` keep `Probe` a program plus arguments, never a command line
 //!   (mechanism: `Vec<String>`).

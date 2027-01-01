@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one generator row of the `Land.Generation/1` ledger.
+//! - `LedgerRowRow`: one generator row of the `Land.Generation/1` ledger.
 //!
 //! ## Limits
 //!

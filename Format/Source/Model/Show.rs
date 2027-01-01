@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Report::Struct, bool)`: print one `kind` count line per pass in
+//! - `Fn(&Report::ModelReportRow, bool)`: print one `kind` count line per pass in
 //!   `Order::Const`, then when `Report.Outcomes` is non-empty print `changed`
 //!   and `skipped` totals and, when `Detailed`, one `write` line per changed
 //!   path.

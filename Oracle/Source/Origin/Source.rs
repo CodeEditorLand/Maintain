@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait`: a pinned source of module paths and bytes, labelled with one
+//! - `OriginSourceTrait`: a pinned source of module paths and bytes, labelled with one
 //!   revision.
 //!
 //! ## Limits

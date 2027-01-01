@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One parsed variant before type resolution.
+//! - `RawRaw_Variant`: One parsed variant before type resolution.
 //!
 //! ## Limits
 //!

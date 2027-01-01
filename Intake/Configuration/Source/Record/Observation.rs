@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: what an Element actually emitted, as observed by an independent
+//! - `RecordObservation`: what an Element actually emitted, as observed by an independent
 //!   parser.
 //!
 //! ## Limits

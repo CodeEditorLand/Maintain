@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one artefact, its `Path` and whether its bytes `Changed`.
+//! - `EngineEmit`: one artefact, its `Path` and whether its bytes `Changed`.
 //! - `MUST` carry only the path and the change answer (mechanism: two-field
 //!   struct).
 //! - Refuses a count, a message or write behaviour: none has a field
@@ -10,7 +10,7 @@
 //!
 //! ## Limits
 //!
-//! - `Struct` does not tally emits, explain why a file did not change, or write
+//! - `EngineEmit` does not tally emits, explain why a file did not change, or write
 //!   anything; the renderer and the generator own those.
 
 /// One artefact a generator wrote, or would write.

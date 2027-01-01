@@ -2,7 +2,7 @@
 
 /// Assert moving each of the seven fields changes the fingerprint.
 #[test]
-fn Fn() {
+fn EveryFieldMovesTheKey() {
 	let Base = Record();
 
 	let Key = Fingerprint::Fn(&Base);

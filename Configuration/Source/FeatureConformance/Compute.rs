@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Facts::Struct) -> Result<Matrix, String>`: pure projection. Every
+//! - `Fn(&Facts::FeatureConformanceFactsRow) -> Result<Matrix, String>`: pure projection. Every
 //!   registry feature and capability gets one assignment per profile and 16
 //!   aggregated cells (2 plans x 8 flavors); every unavailable cell gets an
 //!   explicit omission policy; every feature/capability x flavor gets a

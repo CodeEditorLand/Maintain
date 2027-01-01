@@ -2,7 +2,7 @@
 
 /// Codegen, Derive and Generator leaf docs, crate metadata, path literals, renderer identities and GeneratorRegistry prose stay canonical.
 #[test]
-fn Fn() {
+fn Codegen_Derive_Metadata_Stay_Canonical() {
 	let Root = crate::Support::Land_Root::Fn();
 
 	let Maintain = Root.join("Element/Maintain");
@@ -661,7 +661,7 @@ fn Negative_Controls() {
 	assert!(Old_Codegen("//! `Element/Maintain/CodegenOutput/Source/Output/Tier.rs`"));
 	assert!(Old_Codegen("CodegenGenerator"));
 	assert!(!Old_Codegen("//! `Generator::Codegen::Engine::Emit::Skip`"));
-	assert!(!Old_Codegen("//! `CodegenIdentity::Identity::Struct`"));
+	assert!(!Old_Codegen("//! `CodegenIdentity::Identity::IdentityIdentity`"));
 	assert!(Old_Codegen_Path("//! `Element/Maintain/Codegen/Source/Output/Tier.rs`"));
 	assert!(!Old_Codegen_Path("//! `Codegen::Engine::Emit::Skip`"));
 	assert!(Moved_Derive("//! `Derive::Transport::Project`"));

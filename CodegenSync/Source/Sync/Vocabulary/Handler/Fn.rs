@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: walk the Mountain handler
+//! - `Fn(LandRoot:&Path) -> Type<Artefact::SyncArtefact>`: walk the Mountain handler
 //!   tree, read every handler export (`pub async fn handle_*`, and the ARRT
 //!   `pub [async] fn Fn` / `Route` exports classified by dispatcher-derived
 //!   pins and vocabulary/channel resolution) through

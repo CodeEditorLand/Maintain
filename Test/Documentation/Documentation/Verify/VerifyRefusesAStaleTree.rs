@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Verify::VerifyRefusesAStaleTree: VerifyRefusesAStaleTree
 
 #[test]
-fn Fn() {
+fn VerifyRefusesAStaleTree() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Scratch::Fn("documentation-verify");

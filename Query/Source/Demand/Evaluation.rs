@@ -5,8 +5,8 @@
 //! - `Lower::Fn(Database, Input) -> String`: lowers one pinned source and its
 //!   imported class modules into a behavioral projection inside a tracked Salsa
 //!   function, carrying either the projection or the refusal reason in
-//!   `Lowered::Enum`.
-//! - `SourceInput::Struct`: the interned source and its pinned import closure
+//!   `Lowered::EvaluationLowered`.
+//! - `SourceInput::EvaluationSourceInput`: the interned source and its pinned import closure
 //!   one lowering reads.
 //! - `Dependency::Struct`: one imported module with the exported class names
 //!   the importer names.
@@ -14,7 +14,7 @@
 //!   pinned locators; `Locate::Package` does the same for a bare specifier as a
 //!   path below `src/`, and `Locate::Specifier` dispatches between them.
 //! - `Refused::Fn`: serialises a refusal so the tracked function can carry it.
-//! - `Lowered::Enum`: the serialisable projection-or-refusal envelope.
+//! - `Lowered::EvaluationLowered`: the serialisable projection-or-refusal envelope.
 //!
 //! ## Limits
 //!

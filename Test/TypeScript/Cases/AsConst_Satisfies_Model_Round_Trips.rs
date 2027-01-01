@@ -1,7 +1,7 @@
 //! # Test::TypeScript::Cases::AsConst_Satisfies_Model_Round_Trips: An `as const satisfies` array round-trips through OXC, including a `readonly T[]` type tail.
 
 #[test]
-fn Fn() {
+fn AsConst_Satisfies_Model_Round_Trips() {
 	let Patches = [(
 		"Rows".to_string(),
 		Value::Satisfies(

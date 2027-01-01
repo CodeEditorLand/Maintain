@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a file a corpus scan did not report.
+//! - `ScanSkip`: a file a corpus scan did not report.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one prefix string served by a `starts_with("<prefix>:")`
+//! - `ProjectPredicateRow`: one prefix string served by a `starts_with("<prefix>:")`
 //!   predicate (`DispatchMatch.rs`) rather than a literal wire row.
 //! - `MUST` keep the prefix verbatim from the `Route::Predicate` table
 //!   (mechanism: plain `String` field).

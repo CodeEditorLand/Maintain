@@ -2,7 +2,7 @@
 
 /// Assert imports record specifier names and whether they are type-only.
 #[test]
-fn Fn() {
+fn ImportsRecordSpecifierNamesAndTypeOnly() {
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	assert_eq!(Report.Imports.len(), 2);

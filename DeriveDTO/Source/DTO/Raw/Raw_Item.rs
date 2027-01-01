@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One parsed item before type resolution.
+//! - `RawRaw_Item`: One parsed item before type resolution.
 //!
 //! ## Limits
 //!

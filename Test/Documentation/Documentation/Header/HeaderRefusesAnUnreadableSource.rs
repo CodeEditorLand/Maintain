@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Header::HeaderRefusesAnUnreadableSource: HeaderRefusesAnUnreadableSource
 
 #[test]
-fn Fn() {
+fn HeaderRefusesAnUnreadableSource() {
 	let At = crate::Support::Scratch::Fn("documentation-unreadable");
 
 	let Source = At.join("Element/Maintain/DocumentationCore/Source");

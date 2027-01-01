@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the authored Services manifest row set: the header, the
+//! - `RecordManifest`: the authored Services manifest row set: the header, the
 //!   `__CEL_SERVICES__` declaration, and one `Row` per `Services.d.ts`
 //!   interface, bag key or derived shape.
 //! - `Fn() -> Struct`: the ONE authored manifest table, held as typed Rust rows

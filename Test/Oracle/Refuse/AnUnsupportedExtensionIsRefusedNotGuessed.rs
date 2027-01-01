@@ -2,7 +2,7 @@
 
 /// Assert an unsupported extension is refused rather than read as TypeScript.
 #[test]
-fn Fn() {
+fn AnUnsupportedExtensionIsRefusedNotGuessed() {
 	match Oracle::Module::Parse::Fn(
 		"",
 		"view.vue",

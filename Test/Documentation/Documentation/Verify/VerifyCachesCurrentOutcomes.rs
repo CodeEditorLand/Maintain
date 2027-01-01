@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Verify::VerifyCachesCurrentOutcomes: VerifyCachesCurrentOutcomes
 
 #[test]
-fn Fn() {
+fn VerifyCachesCurrentOutcomes() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Scratch::Fn("documentation-verify-cache");

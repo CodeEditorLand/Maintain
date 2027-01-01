@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target:&Target::Struct) -> Type<Option<Outcome::Struct>>`: apply the
+//! - `Fn(Target:&Target::Struct) -> Type<Option<Outcome::FormatOutcomeRow>>`: apply the
 //!   blank-line rule to one file; `Ok(None)` when the extension is not `ts`,
 //!   `tsx`, `js` or `jsx`.
 //! - `MUST` delegate the text transform to

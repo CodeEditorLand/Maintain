@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a realization selected for one downstream consumer.
+//! - `RecordConsumerProjection`: a realization selected for one downstream consumer.
 //!
 //! ## Limits
 //!

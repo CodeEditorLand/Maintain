@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the derived handler, method, dispatch and gap rows plus their
+//! - `ProtocolRows`: the derived handler, method, dispatch and gap rows plus their
 //!   four digests.
 //! - `Derive(<Facts>, <Policy>) -> Result<Struct, String>`: takes the upstream
 //!   shape set as `Inventory.ShapeNames` union `ProxyOrder`, removes the

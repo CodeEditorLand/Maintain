@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the text, its identity, and the offsets evidence is measured in.
+//! - `ModuleSheet`: the text, its identity, and the offsets evidence is measured in.
 //!
 //! ## Limits
 //!

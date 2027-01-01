@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Out:&mut String, Target:&Repository::Struct) -> Type<()>`: append the
+//! - `Fn(Out:&mut String, Target:&Repository::RepositoryRepository) -> Type<()>`: append the
 //!   status block: `<Path>\t<count> changes\t<count> submodules`, one
 //!   `\t<label>\t<path>` line per change and one
 //!   `\tsubmodule\t<name>\t<path>\t<state>` line per submodule.

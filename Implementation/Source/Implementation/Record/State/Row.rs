@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One implementation-state row.
+//! - `StateRowRow`: One implementation-state row.
 //!
 //! ## Limits
 //!

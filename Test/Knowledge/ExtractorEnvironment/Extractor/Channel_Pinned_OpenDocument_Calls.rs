@@ -3,7 +3,7 @@
 /// The pinned document provider yields its call sites and their joined wires;
 /// the tuple-returning helper and the test module are recorded as blind spots.
 #[test]
-fn Fn() {
+fn Channel_Pinned_OpenDocument_Calls() {
 	let Text = crate::Support::Land::Fn(
 		"Element/Mountain/Configuration/Source/Environment/Workspace/DocumentProvider/OpenDocument.rs",
 	);

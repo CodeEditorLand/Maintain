@@ -3,7 +3,7 @@
 /// Assert member evidence spans the exact declared bytes and carries distinct
 /// source and span digests.
 #[test]
-fn Fn() {
+fn EvidenceSpanSlicesTheDeclaredBytes() {
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	let Evidence = &crate::Support::Member::Fn(

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: optional source overrides and the `Witness` / `IncludeUnknown`
+//! - `ServiceGraphOptionsRow`: optional source overrides and the `Witness` / `IncludeUnknown`
 //!   switches. `Default` keeps `Witness:true`, `IncludeUnknown:false` and no
 //!   overrides.
 //!

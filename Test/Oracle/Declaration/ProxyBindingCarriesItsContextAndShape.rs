@@ -2,7 +2,7 @@
 
 /// Assert a proxy binding reports its context, property, proxy and shape.
 #[test]
-fn Fn() {
+fn ProxyBindingCarriesItsContextAndShape() {
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	assert_eq!(Report.Proxies.len(), 1);

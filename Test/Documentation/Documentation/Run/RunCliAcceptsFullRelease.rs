@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Run::RunCliAcceptsFullRelease: RunCliAcceptsFullRelease
 
 #[test]
-fn Fn() {
+fn RunCliAcceptsFullRelease() {
 	use clap::Parser;
 	use LibraryMaintain::CLI::{Root::Struct as CLIRoot, Verb::Enum as Verb};
 

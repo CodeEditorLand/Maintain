@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index:` declares the format context: the values (`Kind::Enum`,
-//!   `Outcome::Struct`, `Target::Struct`), `Context` (the walk `Tree`, the
+//! - `Schema index:` declares the format context: the values (`Kind::FormatKindEnum`,
+//!   `Outcome::FormatOutcomeRow`, `Target::Struct`), `Context` (the walk `Tree`, the
 //!   ownership table `Dispatch`, the generated-file fence `Generated`),
 //!   `Exclusion` (the one canonical exclusion descriptor and its
 //!   formatter/editor/walk mirror projections), `Model` (`Run`, `Show`,

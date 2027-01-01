@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Render::RenderItemCache: RenderItemCache
 
 #[test]
-fn Fn() {
+fn RenderItemCache() {
 	let Root_Path = TestSupport::Scratch::Dir::Fn(
 		"maintain-documentation-item-cache",
 		"item",

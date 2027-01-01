@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one digest claimed by more than one key: `Digest` and `Keys`.
+//! - `DuplicateGroup`: one digest claimed by more than one key: `Digest` and `Keys`.
 //!
 //! ## Limits
 //!

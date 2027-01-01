@@ -1,7 +1,7 @@
 //! # Test::TypeScript::Cases::Replaces_Only_The_Generated_Initialiser: The TypeScript machine replaces one declaration initialiser through OXC and leaves the header and every other declaration byte-identical.
 
 #[test]
-fn Fn() {
+fn Replaces_Only_The_Generated_Initialiser() {
 	let Patches =
 		[("RouteFacts".to_string(), Value::Array(vec![Row("Key", "$a")]))];
 

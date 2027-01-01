@@ -22,7 +22,7 @@
 //!   `Common::Surface::Inventory::Descriptors` ->
 //!   `Common::Surface::Functionality::From_Rows`), `Project_Packages` (TS/Node
 //!   package manifests and scripts) and `Project_Crates`
-//!   (Element/Substrate/Container Cargo manifests).
+//!   (Element/Substrate/TelemetryStack Cargo manifests).
 //! - `Validate` validates the projected registry; `Measure` returns the
 //!   Container single-unit measurement
 //!   (Count/Weight/Coverage/Fulfillment/Support_Score/Disabled); `Summary`
@@ -499,11 +499,11 @@ pub fn Project_Packages(Root: &Path) -> Result<Vec<Functionality>, String> {
 	Ok(Out)
 }
 
-/// Projects Element, Substrate and Container Cargo manifests to crate
+/// Projects Element, Substrate and TelemetryStack Cargo manifests to crate
 /// functionality rows.
 pub fn Project_Crates(Root: &Path) -> Result<Vec<Functionality>, String> {
 	let mut Out: Vec<Functionality> = Vec::new();
-	for Group in ["Element", "Substrate", "Container"] {
+	for Group in ["Element", "Substrate", "TelemetryStack"] {
 		let Directory = Root.join(Group);
 		if !Directory.is_dir() {
 			continue;
@@ -544,7 +544,7 @@ pub fn Project_Crates(Root: &Path) -> Result<Vec<Functionality>, String> {
 			}
 			let Plane = match Group {
 				"Substrate" => FunctionalityPlane::Enum::Substrate,
-				"Container" => FunctionalityPlane::Enum::Crate,
+				"TelemetryStack" => FunctionalityPlane::Enum::Crate,
 				_ => FunctionalityPlane::Enum::Element,
 			};
 			Out.push(

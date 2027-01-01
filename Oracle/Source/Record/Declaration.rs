@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one top-level declaration.
+//! - `RecordDeclaration`: one top-level declaration.
 //!
 //! ## Limits
 //!

@@ -20,7 +20,7 @@
 //!   (mechanism: only facts and policy are read).
 //! - `MUST` emit Mountain's handler table, Vine's handler table and Vine's
 //!   proto service from the same handler rows and digest (mechanism: one
-//!   `Rows::Struct` passed to every renderer).
+//!   `Rows::ProtocolRows` passed to every renderer).
 //! - Each rendered file probes the shared `Hosted::Stage::Cache` through
 //!   `Output::Batch::Bytes`/`Emit::Skip::Begin` with the canonical
 //!   protocol-fact/policy material (the serialized upstream protocol fact

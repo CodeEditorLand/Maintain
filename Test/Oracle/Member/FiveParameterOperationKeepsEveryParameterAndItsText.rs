@@ -3,7 +3,7 @@
 /// Assert a five-parameter method keeps every parameter name, optionality and
 /// type text.
 #[test]
-fn Fn() {
+fn FiveParameterOperationKeepsEveryParameterAndItsText() {
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	let Hover = crate::Support::Member::Fn(

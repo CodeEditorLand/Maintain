@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one subject the plan selects: `ID` (serde `ID`) and `Digest`.
+//! - `PlanSelection`: one subject the plan selects: `ID` (serde `ID`) and `Digest`.
 //!
 //! ## Limits
 //!

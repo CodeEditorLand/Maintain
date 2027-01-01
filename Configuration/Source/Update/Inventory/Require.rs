@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the whole tooling inventory of Land: `Binaries` and `Packages`.
+//! - `InventoryRequire`: the whole tooling inventory of Land: `Binaries` and `Packages`.
 //! - `MUST` deserialize with `camelCase` keys and default each list to empty
 //!   when absent (mechanism: `serde` attributes).
 //! - Refuses a guessed version: a pinned package states its `Version` in the
-//!   data (mechanism: `Package::Struct::Version`).
+//!   data (mechanism: `Package::RequirePackage::Version`).
 //!
 //! ## Limits
 //!

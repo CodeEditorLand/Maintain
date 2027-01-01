@@ -2,7 +2,7 @@
 
 /// Assert two fresh databases return the same key for the same record.
 #[test]
-fn Fn() {
+fn AFreshDatabaseAgrees() {
 	let Each = crate::Support::Record::Fn();
 
 	let mut First = Database::Store::DatabaseStoreRow::default();

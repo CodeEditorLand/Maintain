@@ -3,7 +3,7 @@
 /// Assert an unknown export hook is refused by name and kept as a
 /// `Refused` step.
 #[test]
-fn Fn() {
+fn Run_Refuses_Unknown_Export_Hook_By_Name() {
 	let mut PlannedSteps = crate::Support::Planned::Fn();
 
 	let mut Step = PlannedSteps.remove(0);

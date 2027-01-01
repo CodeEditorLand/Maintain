@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One Mountain wire type still waiting for a Common DTO.
+//! - `ManifestPending`: One Mountain wire type still waiting for a Common DTO.
 //! - `Const`: Every Pending row in manifest order.
 //!
 //! ## Limits
@@ -610,7 +610,7 @@ pub const Const:&[ManifestPending] = &[
 
 		Family:"IPC",
 
-		Missing:"Common IPC::DTO lacks IPCCommand::Struct.",
+		Missing:"Common IPC::DTO lacks IPCCommand::MessageTypeIPCCommandRow.",
 
 		Owner:"Common::IPC",
 	},

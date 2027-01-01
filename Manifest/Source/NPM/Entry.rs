@@ -4,7 +4,7 @@
 //!
 //! - `Fn(File) -> Vec<Struct>`: flatten the four dependency blocks into
 //!   `(Group, Name, Version)` declarations.
-//! - `Struct`: one declaration with its `Group`, `Name` and `Version`
+//! - `NPMEntryRow`: one declaration with its `Group`, `Name` and `Version`
 //!   specifier.
 //! - `MUST` read only `dependencies`, `devDependencies`, `optionalDependencies`
 //!   and `peerDependencies`, and only string values.

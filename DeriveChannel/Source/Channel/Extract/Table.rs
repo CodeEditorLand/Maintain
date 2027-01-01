@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the invocation's grammar: `Variant => "wire",` repeated.
+//! - `ExtractTable`: the invocation's grammar: `Variant => "wire",` repeated.
 //!
 //! ## Limits
 //!

@@ -1,7 +1,7 @@
 //! # Test::Build::Variant::Route::RouteTableMatchesSkyShellTable: RouteTableMatchesSkyShellTable
 
 #[test]
-fn Fn() {
+fn RouteTableMatchesSkyShellTable() {
 	let Expected = [
 		("Browser", "R1"),
 		("BrowserProxy", "R8"),

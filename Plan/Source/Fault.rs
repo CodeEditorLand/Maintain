@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: why a plan could not be written or read: `Write`, `Read` and
+//! - `PlanFaultEnum`: why a plan could not be written or read: `Write`, `Read` and
 //!   `Schema`.
 //! - `ImplDisplay`: the `Display` message for each fault.
 //!
@@ -10,7 +10,7 @@
 //!
 //! - Carries a reason string; it never retries.
 //!
-//! Schema index: this file declares its children and owns `Enum`.
+//! Schema index: this file declares its children and owns `PlanFaultEnum`.
 
 pub mod ImplDisplay;
 

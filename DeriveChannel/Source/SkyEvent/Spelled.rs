@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Vec<Event::Struct>>`: the `DefineSkyEvents!`
+//! - `Fn(LandRoot:&Path) -> Type<Vec<Event::ProjectEventRow>>`: the `DefineSkyEvents!`
 //!   table with the TypeScript property spelling, for consumers that match a
 //!   `SkyEvent.<Variant>` reference in TypeScript source.
 //! - `MUST` read the alias pairs from the Common source's `const Aliases`

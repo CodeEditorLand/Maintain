@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishCrossMetrics: PublishCrossMetrics
 
 #[test]
-fn Fn() {
+fn PublishCrossMetrics() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-cross-metrics");

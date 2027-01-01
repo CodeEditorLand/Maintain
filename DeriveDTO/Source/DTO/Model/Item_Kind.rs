@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: The declaration class of one DTO item.
+//! - `ModelItem_Kind`: The declaration class of one DTO item.
 //!
 //! ## Limits
 //!

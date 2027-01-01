@@ -2,19 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Type::Struct`: an immutable plan: `Schema`, `Variant`, `Inputs` and
+//! - `Type::PlanPlanRow`: an immutable plan: `Schema`, `Variant`, `Inputs` and
 //!   `Selection`.
-//! - `Write::Fn(Path, Variant, Inputs, Selection) -> Result<Type::Struct,
-//!   Fault::Enum>`: sort inputs and selection by `ID`, dedup selection by `ID`,
+//! - `Write::Fn(Path, Variant, Inputs, Selection) -> Result<Type::PlanPlanRow,
+//!   Fault::PlanFaultEnum>`: sort inputs and selection by `ID`, dedup selection by `ID`,
 //!   write pretty JSON plus a trailing newline, and return the plan.
-//! - `Check::Fn(Path) -> Result<Type::Struct, Fault::Enum>`: read a plan and
+//! - `Check::Fn(Path) -> Result<Type::PlanPlanRow, Fault::PlanFaultEnum>`: read a plan and
 //!   refuse a schema other than `Schema::Const`.
 //! - `MUST` write `Schema::Const` and check it on read; a reader refuses an
-//!   unknown shape (mechanism: `Fault::Enum::Schema`).
+//!   unknown shape (mechanism: `Fault::PlanFaultEnum::Schema`).
 //! - `MUST` name each selection subject once: `Write::Fn` sorts and
 //!   deduplicates by `ID`.
-//! - Refuses a read, parse or write failure as `Fault::Enum::Read` /
-//!   `Fault::Enum::Write` (mechanism: `Result`).
+//! - Refuses a read, parse or write failure as `Fault::PlanFaultEnum::Read` /
+//!   `Fault::PlanFaultEnum::Write` (mechanism: `Result`).
 //!
 //! ## Limits
 //!

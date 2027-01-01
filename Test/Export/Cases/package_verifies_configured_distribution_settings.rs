@@ -3,7 +3,7 @@
 /// Assert `package` verifies each configured distribution setting and refuses
 /// the fixture bundle when the artefact cannot be verified, naming the setting.
 #[test]
-fn Fn() {
+fn Package_Verifies_Configured_Distribution_Settings() {
 	let Empty = || {
 		::ConfigurationCore::Binary::ConfigurationCoreBinary {
 			IdentifierTemplate:None,

@@ -19,7 +19,7 @@
 //!   check.
 //! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 //!
-//! Schema index: this file declares its children and owns `Type`.
+//! Schema index: this file declares its children and owns `KnowledgeReadOnly`.
 
 #[path = "ReadOnly/Each.rs"]
 pub mod Each;

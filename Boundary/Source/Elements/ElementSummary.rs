@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one Element's boundary summary fields.
+//! - `ElementsElementSummary`: one Element's boundary summary fields.
 //! - `Passed::Fn`: whether the Element declares its plane and carries no
 //!   forbidden artifacts.
 //! - `Detail::Fn`: deterministic one-line detail.
@@ -12,7 +12,7 @@
 //! - A plain data shape; `Elements::Fn` fills it and
 //!   `Check::Check_Elements::Fn` reads `Passed::Fn`.
 //!
-//! Schema index: this file declares its children and owns `Struct`.
+//! Schema index: this file declares its children and owns `ElementsElementSummary`.
 
 pub mod Detail;
 

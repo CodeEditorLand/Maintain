@@ -3,7 +3,7 @@
 /// `Knowledge::Ask::One::One` reads the same record as `Knowledge::Ask::Fn::Fn`
 /// and names an absent pair the same way.
 #[test]
-fn Fn() {
+fn Ask_One_Matches_The_Full_Read() {
 	let Root:PathBuf =
 		TestSupport::Scratch::Dir::Fn("Maintain-Knowledge-Ask-One", "tree");
 

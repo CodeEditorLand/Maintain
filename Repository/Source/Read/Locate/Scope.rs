@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root:&Path, Tree:bool) -> Type<Vec<Repository::Struct>>`: return the
+//! - `Fn(Root:&Path, Tree:bool) -> Type<Vec<Repository::RepositoryRepository>>`: return the
 //!   one repository that owns `Root`, or - when `Tree` is true - the repository
 //!   owning `Root` and every initialised submodule below it.
 //! - `MUST` return only the repository that owns `Root` when `Tree` is false

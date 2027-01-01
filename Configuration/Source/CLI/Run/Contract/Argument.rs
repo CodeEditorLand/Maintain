@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the clap argument set for one configuration-driven run: the
+//! - `ContractArgumentRow`: the clap argument set for one configuration-driven run: the
 //!   optional `Verb::Enum` subcommand, the profile shortcut, the shared global
 //!   overrides and the run-only `HotReload`, `Watch` and `LiveReloadPort`
 //!   switches. The three switches are written to the child environment as

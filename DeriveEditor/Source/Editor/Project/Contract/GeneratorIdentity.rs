@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The identity of the program that wrote a projection.
+//! - `ContractGeneratorIdentity`: The identity of the program that wrote a projection.
 //! - `Producer`: the producer program name (`Maintain`), the program that owns
 //!   this leaf crate; `Current` names it rather than the library crate.
 //!

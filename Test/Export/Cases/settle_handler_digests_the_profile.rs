@@ -2,7 +2,7 @@
 
 /// Assert `settle` reports the profile digest, command and gate.
 #[test]
-fn Fn() {
+fn Settle_Handler_Digests_The_Profile() {
 	let Handler = Handler_For("settle").expect("settle handler");
 
 	let Outcome = Handler(&crate::Support::Context::Fn())

@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Rows(<Source>, <Source_Digest>) -> Vec<Store::Derived::Row::Type>`: build
+//! - `Rows(<Source>, <Source_Digest>) -> Vec<Store::Derived::Row::DerivedRowType>`: build
 //!   one typed `Kind::Protocol` row per handler (`Handler/<Surface>`), method
 //!   (`Method/<Surface>`), dispatch (`Dispatch/<Surface>`) and gap
 //!   (`Gap/<Surface>`) row plus one `Summary` row carrying the four table
 //!   digests and counts; every row carries provenance
 //!   `Maintain.Codegen.Protocol` and the derivation source digest.
 //! - `MUST` project the same rows and digests the generated tables are rendered
-//!   from (mechanism: one `Rows::Struct` input).
+//!   from (mechanism: one `Rows::ProtocolRows` input).
 //! - Refuses nothing: the row set was validated by `Rows::Derive`; store schema
 //!   validation stays in `Store::Derived::Publish`.
 //!

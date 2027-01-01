@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Verify::VerifyRefusesAStalePolicy: VerifyRefusesAStalePolicy
 
 #[test]
-fn Fn() {
+fn VerifyRefusesAStalePolicy() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Scratch::Fn("documentation-policy");

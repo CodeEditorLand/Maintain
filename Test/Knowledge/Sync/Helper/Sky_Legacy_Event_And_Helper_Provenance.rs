@@ -4,7 +4,7 @@
 /// rows, a module-level `EVENT` wire contributes one, and a
 /// `...::<Module>::Fn` reference attributes the helper's wire to the caller.
 #[test]
-fn Fn() {
+fn Sky_Legacy_Event_And_Helper_Provenance() {
 	assert!(
 		SkyChannel::Extract::Emit::Rust::Fn(
 			concat!(

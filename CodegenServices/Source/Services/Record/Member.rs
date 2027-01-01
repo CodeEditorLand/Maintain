@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one member of an interface row: its exact TypeScript member text
+//! - `RecordMember`: one member of an interface row: its exact TypeScript member text
 //!   and its upstream schema member name, when one exists.
 
 /// One member of an interface row.

@@ -3,7 +3,7 @@
 /// Assert `Split` is deterministic across runs, puts each session on one side,
 /// refuses zero units and `Eval` reports `chain=ok`.
 #[test]
-fn Fn() {
+fn Splitting_Sessions_Is_Deterministic() {
 	let Fixture = Fixture::New("split");
 
 	let Store = Fixture.Store();

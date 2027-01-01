@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Verify::VerifyFullBypassesCache: VerifyFullBypassesCache
 
 #[test]
-fn Fn() {
+fn VerifyFullBypassesCache() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Scratch::Fn("documentation-verify-full");

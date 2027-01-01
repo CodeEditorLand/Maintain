@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one member of the `linesDiffComputers` factory: the selector
+//! - `ProjectRealization`: one member of the `linesDiffComputers` factory: the selector
 //!   `Name` and the producing `Expression` form.
 //! - `MUST NOT` claim what a backend computes: only the selector and expression
 //!   form are stored (mechanism: type).

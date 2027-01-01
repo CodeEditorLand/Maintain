@@ -3,7 +3,7 @@
 /// Assert `Run` marks `resolve` `Ran`, refuses `contract` by name without a
 /// store and leaves later steps `Pending`.
 #[test]
-fn Fn() {
+fn Run_Folds_Resolve_To_Ran_And_Refuses_Contract_When_No_Store() {
 	let Plan = crate::Support::Planned::Fn();
 
 	let (Steps, Outcome) =

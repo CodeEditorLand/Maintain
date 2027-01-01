@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the complete policy every verb reads; each key takes its
+//! - `MaintainPolicy`: the complete policy every verb reads; each key takes its
 //!   `Policy::Fallback` default and `Policy::Defaults::Fn` constructs it.
-//! - `MUST` keep one mode type: `Mode::Enum` is the only place the three modes
+//! - `MUST` keep one mode type: `Mode::PolicyModeEnum` is the only place the three modes
 //!   exist.
 //! - `MUST` keep the wire spelling: `#[serde(rename_all = "camelCase")]`, with
 //!   `$schema` for `Schema` and `npm` for `NPM` (mechanism: serde attributes).

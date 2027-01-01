@@ -11,7 +11,7 @@
 //!   `InFlight`, and return the ledger with states, transitions, invariants,
 //!   sources, module trees, counts, pins, candidates and the static
 //!   verification record.
-//! - `Rows::Fn(&Ledger) -> Vec<Store::Derived::Row::Type>`: project every
+//! - `Rows::Fn(&Ledger) -> Vec<Store::Derived::Row::DerivedRowType>`: project every
 //!   ledger section into typed `Derived::ImplementationState` rows.
 //! - `Rows::Publish(LandRoot, InFlight) -> Result<usize, String>`: the
 //!   `Maintain.Implementation` stage. It derives one declared input identity

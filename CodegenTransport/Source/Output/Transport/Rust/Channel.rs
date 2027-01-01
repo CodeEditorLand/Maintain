@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Rows:&[Channel], Table:&mut super::Table::Struct)`: intern every
+//! - `Fn(Rows:&[Channel], Table:&mut super::Table::RustTable)`: intern every
 //!   channel string into the shared pool and append one `&[...]` column token
 //!   list per
 //!   `Common::Transport::Manifest::Entry::Compact::Columns::Channel::Struct`

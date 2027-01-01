@@ -1,7 +1,7 @@
 //! # Test::Build::Variant::Route::ApplyShellCarriesLandRoute: ApplyShellCarriesLandRoute
 
 #[test]
-fn Fn() {
+fn ApplyShellCarriesLandRoute() {
 	let mut Mountain = BBTreeMap::new();
 
 	Apply_Shell("Mountain", &mut Mountain);

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot) -> Result<Summary::Struct, String>`: scans Maintain's
+//! - `Fn(LandRoot) -> Result<Summary::ReportSummaryRow, String>`: scans Maintain's
 //!   `Configuration/Source` (skipping Maintain's own `Boundary` rule files and
 //!   `Boundary.rs`), every Maintain leaf crate's source (`Boundary/Source`,
-//!   `Codegen*/Source`, `Compile/Source`, `Container/Source`,
+//!   `Codegen*/Source`, `Compile/Source`, `TelemetryStack/Source`,
 //!   `DecisionPolicy/Source`, `Dependency/Source`, `Derive*/Source`,
 //!   `FeatureCore/Source`, `Facts/Source`, `Fixture/Source`, `Format/Source`,
 //!   `Generator/Source`, `GeneratorRegistry/Source`, `Grammar/Source`,
@@ -35,7 +35,7 @@
 //!   cross-plane `pub use` facades through the shared
 //!   `Common::Boundary::Rule::{FacadeRoot, FacadeAllowed}` rule and exception
 //!   owner; local barrel re-exports are allowed.
-//! - `Summary::Struct`: `Passed` is true when no forbidden references, files,
+//! - `Summary::ReportSummaryRow`: `Passed` is true when no forbidden references, files,
 //!   dependencies or cross-plane facades.
 //! - `Crate_Root::Fn(LandRoot)`: resolves the Maintain crate root from either
 //!   LandRoot or MaintainRoot.
@@ -89,7 +89,7 @@ pub fn Fn(LandRoot: &Path) -> Result<Summary::ReportSummaryRow, String> {
 		Root.join("Configuration/Source"),
 		Root.join("Boundary/Source"),
 		Root.join("Dependency/Source"),
-		Root.join("Container/Source"),
+		Root.join("TelemetryStack/Source"),
 		Root.join("DecisionPolicy/Source"),
 		Root.join("Facts/Source"),
 		Root.join("Fixture/Source"),

@@ -1,9 +1,9 @@
-//! # Test::Identity::Contract::Cases::DigestRejectsWhatIsNotADigest: Assert `Digest::Type::Parse` refuses every non-digest shape and accepts a published digest.
+//! # Test::Identity::Contract::Cases::DigestRejectsWhatIsNotADigest: Assert `Digest::IdentityDigest::Parse` refuses every non-digest shape and accepts a published digest.
 
-/// Assert `Digest::Type::Parse` refuses every non-digest shape and accepts a
+/// Assert `Digest::IdentityDigest::Parse` refuses every non-digest shape and accepts a
 /// published digest.
 #[test]
-fn Fn() {
+fn DigestRejectsWhatIsNotADigest() {
 	assert!(Digest::IdentityDigest::Parse("").is_none());
 
 	assert!(Digest::IdentityDigest::Parse("XYZ").is_none());

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one declared generated-artifact family of the
+//! - `LedgerArtifactRow`: one declared generated-artifact family of the
 //!   `Land.Generation/1` ledger that is not discovered from a generator scan.
 //!
 //! ## Limits

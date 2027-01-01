@@ -3,7 +3,7 @@
 /// Assert the `verify` handler reports `Store::Build::Check::Run::Fn` and `0
 /// diagnostics` with no store file present.
 #[test]
-fn Fn() {
+fn Verify_Handler_Reports_Zero_Diagnostics_Without_A_Store() {
 	let Handler = Substitute::Pipeline::Handler_For::Fn("verify")
 		.expect("verify handler");
 

@@ -3,7 +3,7 @@
 /// Workspace-excluded Element research assets are skipped while real Elements
 /// stay audited.
 #[test]
-fn Fn() {
+fn Excluded_Elements_Are_Skipped() {
 	let Root = crate::Support::Temp_Root::Fn("excluded");
 
 	std::fs::write(

@@ -8,7 +8,7 @@
 //! - `MUST` classify a failed receipt as `Failed` and `Missing`, supersede it
 //!   after a later success, and reject receipts from another generation, legacy
 //!   bare name, foreign projection, drifted artifact or absent artifact.
-//! - `Database::Type::Replace(<Tables>, <Entries>)`: removes records the
+//! - `Database::KnowledgeDatabase::Replace(<Tables>, <Entries>)`: removes records the
 //!   previous publication selected, leaving one operation record.
 //!
 //! ## Limits

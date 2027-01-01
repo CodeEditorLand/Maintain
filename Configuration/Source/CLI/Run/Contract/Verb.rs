@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of five development-run subcommands: `Run`,
+//! - `ContractVerbEnumType`: the closed set of five development-run subcommands: `Run`,
 //!   `ListProfiles`, `ShowProfile`, `ValidateProfile` and `Resolve`.
 //! - `MUST` each variant state its `#[command(name = ...)]` and every long flag
 //!   be PascalCase.

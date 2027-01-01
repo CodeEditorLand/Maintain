@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text:&str, Path:&str) -> Type<Vec<Entry::Struct>>`: parse SideCar's
+//! - `Fn(Text:&str, Path:&str) -> Type<Vec<Entry::ProjectEntryRow>>`: parse SideCar's
 //!   `Cache.json` text into runtime entries sorted by `Arch` then `Major`; each
 //!   `<arch>/NODE/<major>` key with a string value yields one entry with the
 //!   value's leading `v` removed.

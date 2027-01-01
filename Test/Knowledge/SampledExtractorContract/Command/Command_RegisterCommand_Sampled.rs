@@ -3,7 +3,7 @@
 /// Sampled `registerCommand` contract: extractor ids agree with the simple
 /// reader and every recognized id appears in the sampled file text.
 #[test]
-fn Fn() {
+fn Command_RegisterCommand_Sampled() {
 	let Corpus = crate::Support::Files::Fn("registerCommand(");
 
 	assert!(

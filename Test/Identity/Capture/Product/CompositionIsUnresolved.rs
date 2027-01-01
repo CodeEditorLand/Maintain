@@ -2,7 +2,7 @@
 
 /// Assert composition is `Unresolved` and carries no digest.
 #[test]
-fn Fn() {
+fn CompositionIsUnresolved() {
 	let Each = crate::Support::Captured::Fn();
 
 	assert!(matches!(Each.Composition, Coverage::IdentityCoverageEnum::Unresolved));

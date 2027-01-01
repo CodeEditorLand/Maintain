@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One byte range in the source that was parsed.
+//! - `ContractSpan`: One byte range in the source that was parsed.
 //!
 //! ## Limits
 //!

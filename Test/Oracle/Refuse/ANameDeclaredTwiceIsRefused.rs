@@ -3,7 +3,7 @@
 /// Assert a name declared twice is refused with a diagnostic naming the
 /// duplicate.
 #[test]
-fn Fn() {
+fn ANameDeclaredTwiceIsRefused() {
 	let Broken = format!(
 		"{}\ninterface HoverShape {{ $again(): void; }}\n",
 		crate::Config::Fixture::Const

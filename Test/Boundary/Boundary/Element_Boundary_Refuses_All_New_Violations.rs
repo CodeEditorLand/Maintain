@@ -3,7 +3,7 @@
 /// The Element scan refuses forbidden files, Cargo/npm dependencies and
 /// cross-plane facades; barrel re-exports are allowed.
 #[test]
-fn Fn() {
+fn Element_Boundary_Refuses_All_New_Violations() {
 	let Root = crate::Support::Temp_Root::Fn("violations");
 
 	let Air = crate::Support::Write_Element::Fn(&Root, "Air");

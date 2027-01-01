@@ -3,7 +3,7 @@
 /// Assert `lower` refuses an absent contract and renders an impl with
 /// `todo!()` methods from a contract file.
 #[test]
-fn Fn() {
+fn Lower_Renders_The_Provider_From_The_Contract() {
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-substitute-lower", "tree");
 

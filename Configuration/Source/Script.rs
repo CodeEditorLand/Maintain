@@ -7,7 +7,7 @@
 //!   `Environment`, `Marker`, `Clean`, `Capture`, `Sign`, `Notarize`,
 //!   `Updater`).
 //! - `MUST` keep the parser's closed sets and the dispatcher's arms the same:
-//!   `Verb::Enum` and `Action::Enum` have no catch-all variant.
+//!   `Verb::Enum` and `Action::ContractActionEnum` have no catch-all variant.
 //! - `MUST` pass `--DryRun` to every script arm, so each module decides with it
 //!   and a dry run writes nothing.
 //!

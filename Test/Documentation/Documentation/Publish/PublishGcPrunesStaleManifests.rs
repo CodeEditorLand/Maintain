@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishGcPrunesStaleManifests: PublishGcPrunesStaleManifests
 
 #[test]
-fn Fn() {
+fn PublishGcPrunesStaleManifests() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-gc");

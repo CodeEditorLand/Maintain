@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Path, Scope::Enum) -> Result::Type<Type>`: opens a database
+//! - `Fn::Fn(Path, Scope::KnowledgeScopeEnum) -> Result::Type<Type>`: opens a database
 //!   read-only, reads and decodes its metadata record, checks its schema and
 //!   scope, and returns a handle only when both match.
-//! - `Metadata::Fn(&Type) -> &Metadata::Type`: returns the metadata the
+//! - `Metadata::Fn(&Type) -> &Metadata::RecordMetadata`: returns the metadata the
 //!   database was opened with.
 //! - `Each::Fn(&Type, Table) -> Result::Type<Vec<(String, Vec<u8>)>>` and
 //!   `Read::Fn(&Type, Table, Key) -> Result::Type<Option<Vec<u8>>>`: read
@@ -17,9 +17,9 @@
 //! ## Limits
 //!
 //! - Does not validate records in tables beyond the metadata check.
-//! - Has no write method; the handle is read-only (`ReadOnly::Type`).
+//! - Has no write method; the handle is read-only (`ReadOnly::KnowledgeReadOnly`).
 //!
-//! Schema index: this file declares its children and owns `Type`.
+//! Schema index: this file declares its children and owns `KnowledgeReader`.
 
 #[path = "Reader/Each.rs"]
 pub mod Each;

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Profile, &Receipt::Type) -> Digest::Type`: logical identity of one
+//! - `Fn(Profile, &Receipt::RecordReceipt) -> Digest::IdentityDigest`: logical identity of one
 //!   receipt record.
 //! - `MUST` derive the domain from `Domain::Name` under the `Knowledge`
-//!   question, `Schema::Type::Current` and the supplied profile, and seal
+//!   question, `Schema::IdentitySchema::Current` and the supplied profile, and seal
 //!   through `Identity::Seal`.
 //!
 //! ## Limits

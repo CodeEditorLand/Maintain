@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the typed `land-config.json` root: `Version`, `Workbench`,
+//! - `MaintainConfigurationRow`: the typed `land-config.json` root: `Version`, `Workbench`,
 //!   `Features`, `Binary`, `Profiles`, `Templates`, `EnvironmentPrefixes`,
 //!   `BuildCommands`, `EnvironmentVariables` and `CLI`.
 //! - `MUST` pin every serde key with an explicit `#[serde(rename = "...")]`
 //!   (mechanism: per-field attributes).
 //! - `Schema index`: declares `Build`, `Load`, `Profile` and `Workbench` beside
-//!   `Struct`; the schema-only sections `Binary`, `CLI`, `Environment`,
+//!   `MaintainConfigurationRow`; the schema-only sections `Binary`, `CLI`, `Environment`,
 //!   `Feature`, `Output::Format`, `Parse` and `Template` live in the
 //!   `ConfigurationCore` leaf crate and are reached through
 //!   `::ConfigurationCore::<Module>`.

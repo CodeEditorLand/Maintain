@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the seven Regenerate CLI stages in execution order. `All()`
+//! - `RegenerateStageEnum`: the seven Regenerate CLI stages in execution order. `All()`
 //!   returns that order once; no second list exists. Each variant projects the
 //!   semantic metadata (`Label`, `Owner`, `Command`, `Green`, `Red`) and stage
 //!   grouping from the single DAG owner `Build::Pipeline::Stage`; this module

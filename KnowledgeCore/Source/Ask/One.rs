@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Store, Element, Kind) -> Result<Record::Artefact::Type, String>`:
+//! - `Fn(Store, Element, Kind) -> Result<Record::Artefact::RecordArtefact, String>`:
 //!   returns one artefact by element and kind through the keyed
 //!   `Store::Runtime::Ask::One::Fn`, or an error naming the missing pair.
 //! - `MUST` read only; does not write to the store.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: what one pass produced.
+//! - `ExtractFoundRow`: what one pass produced.
 //!
 //! ## Limits
 //!

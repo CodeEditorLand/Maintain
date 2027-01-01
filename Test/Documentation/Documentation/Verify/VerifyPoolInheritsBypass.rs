@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Verify::VerifyPoolInheritsBypass: VerifyPoolInheritsBypass
 
 #[test]
-fn Fn() {
+fn VerifyPoolInheritsBypass() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Scratch::Fn("documentation-verify-pool-bypass");

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `LegacyAliasGroups` entry.
+//! - `RowLegacyGroup`: one `LegacyAliasGroups` entry.
 //!
 //! ## Limits
 //!

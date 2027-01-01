@@ -10,7 +10,7 @@
 //!
 //! - A plain data shape; `Fn::Fn` fills it.
 //!
-//! Schema index: this file declares its children and owns `Struct`.
+//! Schema index: this file declares its children and owns `ReconcileDelta`.
 
 pub mod Empty;
 

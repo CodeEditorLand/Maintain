@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Profile, &Metadata::Type) -> Digest::Type`: logical identity of one
+//! - `Fn(Profile, &Metadata::RecordMetadata) -> Digest::IdentityDigest`: logical identity of one
 //!   metadata record.
 //! - `MUST` derive the domain from `Domain::Name` under the `Knowledge`
-//!   question, `Schema::Type::Current` and the supplied profile, and seal
+//!   question, `Schema::IdentitySchema::Current` and the supplied profile, and seal
 //!   through `Identity::Seal`.
 //!
 //! ## Limits

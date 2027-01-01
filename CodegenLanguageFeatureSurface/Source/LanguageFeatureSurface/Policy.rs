@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: the one typed policy value
+//! - `LanguageFeatureSurfacePolicy`: the one typed policy value
 //!   `Maintain.Codegen.LanguageFeatureSurface` reads: the `ProviderType`
 //!   variant -> `ILanguageFeaturesService` field table (`VariantFields`), the
 //!   variant -> `ExtHostLanguageFeaturesShape` provide method table

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Vec<Channel::Struct>>`: read the
+//! - `Fn(LandRoot:&Path) -> Type<Vec<Channel::ProjectChannelRow>>`: read the
 //!   `DefineSkyEvents!` table for the variant-to-wire map, scan the Mountain
 //!   and Vine Rust call sites through
 //!   `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::Fn` with that table plus the

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Store, Element, From, Kind, Variant) ->
-//!   Result<Store::Workflow::Claim::Type, String>`: writes one claim record for
+//!   Result<Store::Workflow::Claim::WorkflowClaim, String>`: writes one claim record for
 //!   `(Element, From, Kind, Variant)` under its key, creating the store if
 //!   absent.
 //! - `MUST` refuse a claim where `Element == From` (mechanism: `Result` returns

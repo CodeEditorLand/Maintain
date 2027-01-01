@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one declared feature flag: `Description`, `Default` and
+//! - `ConfigurationCoreFeature`: one declared feature flag: `Description`, `Default` and
 //!   `DependsOn`, all optional.
 //! - `Fn(Flags) -> BBTreeMap<String, String>`: turns each resolved flag into a
 //!   `FEATURE_<NAME>` variable, where `NAME` is the flag name upper-cased with

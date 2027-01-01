@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `reachableSides`, `pruneCandidates` (zero-dependent services
+//! - `ServiceGraphProfileResult`: `reachableSides`, `pruneCandidates` (zero-dependent services
 //!   reachable on those sides) and `disabledImpact`; derives
 //!   `serde::Serialize`.
 //!

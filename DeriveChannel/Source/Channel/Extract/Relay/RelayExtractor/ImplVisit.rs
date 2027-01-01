@@ -1,8 +1,8 @@
-//! # DeriveChannel::Channel::Extract::Relay::RelayExtractor::ImplVisit: `Parse::Visit::Trait<Vec<Relay::Struct>> for RelayExtractor` implementation
+//! # DeriveChannel::Channel::Extract::Relay::RelayExtractor::ImplVisit: `Parse::Visit::ParseVisit<Vec<Relay::ProjectRelay>> for RelayExtractor` implementation
 //!
 //! ## Contract
 //!
-//! - `impl `Parse::Visit::Trait<Vec<Relay::Struct>> for RelayExtractor``: reads
+//! - `impl `Parse::Visit::ParseVisit<Vec<Relay::ProjectRelay>> for RelayExtractor``: reads
 //!   the top-level relay arrays of one TypeScript module.
 //!
 //! ## Limits

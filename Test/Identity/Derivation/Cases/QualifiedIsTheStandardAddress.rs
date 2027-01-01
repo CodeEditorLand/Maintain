@@ -2,7 +2,7 @@
 
 /// Assert the qualified projection is the standard address path.
 #[test]
-fn Fn() {
+fn QualifiedIsTheStandardAddress() {
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Minimal")

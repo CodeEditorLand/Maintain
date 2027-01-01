@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishHeaderCachePolicy: PublishHeaderCachePolicy
 
 #[test]
-fn Fn() {
+fn PublishHeaderCachePolicy() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-header-policy");

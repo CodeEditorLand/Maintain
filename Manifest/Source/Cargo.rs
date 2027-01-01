@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(At) -> Type<File::Struct>`: read a `Cargo.toml` into its lines and
+//! - `Fn(At) -> Type<File::CargoFile>`: read a `Cargo.toml` into its lines and
 //!   dependency entries, tracking `[section]` headers and inline-table brace
 //!   depth.
 //! - `MUST` recognise dependency sections (`workspace.dependencies`,

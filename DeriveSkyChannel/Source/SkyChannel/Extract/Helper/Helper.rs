@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `...::<Module>::Fn` path reference that may name an emitting
+//! - `HelperHelper`: one `...::<Module>::Fn` path reference that may name an emitting
 //!   helper.
 //!
 //! ## Limits

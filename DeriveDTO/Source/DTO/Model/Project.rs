@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The derived Common DTO project.
+//! - `ModelProject`: The derived Common DTO project.
 //!
 //! ## Limits
 //!

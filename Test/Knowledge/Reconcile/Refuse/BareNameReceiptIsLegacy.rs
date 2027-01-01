@@ -2,7 +2,7 @@
 
 /// A v1 receipt names the family without a generation; it is reported.
 #[test]
-fn Fn() {
+fn BareNameReceiptIsLegacy() {
 	let Each = crate::Support::Root::Fn("legacy");
 
 	crate::Support::Plan::Fn(&Each, &["A"]);

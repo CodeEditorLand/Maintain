@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, Operation:Verb::Enum) -> Type<()>`: brings the Jaeger
+//! - `Fn(LandRoot:&Path, Operation:Verb::TelemetryStackVerbEnum) -> Type<()>`: brings the Jaeger
 //!   telemetry compose stack up or down, or the Console collector stack up or
 //!   down.
 //! - `MUST` degrade gracefully when docker, a compose implementation or the

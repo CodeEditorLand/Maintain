@@ -2,7 +2,7 @@
 
 /// A failed attempt followed by a success is history, not a defect.
 #[test]
-fn Fn() {
+fn SupersededAttempt() {
 	let Each = crate::Support::Root::Fn("superseded");
 
 	crate::Support::Plan::Fn(&Each, &["A"]);

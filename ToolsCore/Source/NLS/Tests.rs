@@ -103,6 +103,48 @@ fn ConsistentArtefactsPassEveryCheck() {
 }
 
 #[test]
+fn ProjectionValidateHooksRefuseEmptyKeyIdLabelPathAndDigest() {
+	let Package = Projection::PackageRow {
+		Extension:String::from("extension"),
+		Locale:String::from("default"),
+		Key:String::from("message.key"),
+		Message:String::from("Message"),
+		Comment:String::new(),
+	};
+	assert!(Projection::Validate_PackageRow(&Package).is_ok());
+	assert!(Projection::Validate_PackageRow(&Projection::PackageRow { Key:String::new(), ..Package }).is_err());
+	let Locale = Projection::LocaleRow {
+		ID:String::from("en"),
+		Folder:String::from("en"),
+		Translation:String::from("en"),
+		Default:true,
+	};
+	assert!(Projection::Validate_LocaleRow(&Locale).is_ok());
+	assert!(Projection::Validate_LocaleRow(&Projection::LocaleRow { ID:String::new(), ..Locale }).is_err());
+	let Label = Projection::LabelRow {
+		Alias:String::from("en"),
+		Label:String::from("English"),
+	};
+	assert!(Projection::Validate_LabelRow(&Label).is_ok());
+	assert!(Projection::Validate_LabelRow(&Projection::LabelRow { Label:String::new(), ..Label }).is_err());
+	let File = Projection::OutputFile {
+		Path:String::from("Generated/Locales.rs"),
+		Text:String::from("content"),
+	};
+	assert!(Projection::Validate_OutputFile(&File).is_ok());
+	assert!(Projection::Validate_OutputFile(&Projection::OutputFile { Path:String::new(), ..File }).is_err());
+	let Output = Projection::Output {
+		Packages:Vec::new(),
+		Locales:Vec::new(),
+		Labels:Vec::new(),
+		Digest:String::from("digest"),
+		Files:Vec::new(),
+	};
+	assert!(Projection::Validate_Output(&Output).is_ok());
+	assert!(Projection::Validate_Output(&Projection::Output { Digest:String::new(), ..Output }).is_err());
+}
+
+#[test]
 fn MetadataMismatchAndMissingSlotAreReported() {
 	let Root = TempDirectory("mismatch");
 

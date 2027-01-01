@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: one command that resolves versions or one write of a version into
+//! - `ModelActionEnum`: one command that resolves versions or one write of a version into
 //!   a manifest entry, in plan order.
 //! - `MUST` keep a command's program and arguments as a list, never a shell
 //!   string (mechanism: `Program: String` and `Args: Vec<String>`).

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the five facts one probe reports: `Name`, `Version`, `Present`,
+//! - `RequireStatusRow`: the five facts one probe reports: `Name`, `Version`, `Present`,
 //!   `Why` and `Install`.
 //! - `MUST` keep `Name` as the name a maintainer knows the entry by, with its
 //!   version suffix when the entry is a pinned package (mechanism:

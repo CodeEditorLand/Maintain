@@ -4,7 +4,7 @@
 /// the shared `TokenAllowed` exception for Rest's schema writer, while research
 /// `Keys.json` references and files stay refused.
 #[test]
-fn Fn() {
+fn Element_Boundary_Allows_Product_Keys_Modules_And_Refuses_Research_Keys_JSON() {
 	let Root = crate::Support::Temp_Root::Fn("product-keys");
 
 	let Air = crate::Support::Write_Element::Fn(&Root, "Air");

@@ -2,7 +2,7 @@
 
 /// Assert the 3 recorded sorted vectors match the `Sorted` profile contract.
 #[test]
-fn Fn() {
+fn TheSortedProfileReproducesTheRecordedVectors() {
 	let Vectors = Vectors();
 
 	assert_eq!(Vectors.Sorted.Vectors.len(), 3, "the recorded sorted vectors");

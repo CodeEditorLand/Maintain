@@ -1,7 +1,7 @@
 //! # Test::Build::Route::Route::ParsesTheSingleRouteRecordTables: ParsesTheSingleRouteRecordTables
 
 #[test]
-fn Fn() {
+fn ParsesTheSingleRouteRecordTables() {
 	let Tables = Tables(&crate::Support::LandRoot::Fn())
 		.expect("the Route record parses");
 

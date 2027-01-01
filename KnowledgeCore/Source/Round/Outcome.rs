@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: rounds that ran, whether the run converged or oscillated, and
+//! - `RoundOutcomeRow`: rounds that ran, whether the run converged or oscillated, and
 //!   the state hash it ended on.
 //! - `Display`: renders the outcome as `converged|oscillated|unsettled after N
 //!   round(s), state ...`.

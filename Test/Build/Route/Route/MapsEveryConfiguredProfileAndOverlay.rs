@@ -1,7 +1,7 @@
 //! # Test::Build::Route::Route::MapsEveryConfiguredProfileAndOverlay: MapsEveryConfiguredProfileAndOverlay
 
 #[test]
-fn Fn() {
+fn MapsEveryConfiguredProfileAndOverlay() {
 	let Root = crate::Support::LandRoot::Fn();
 
 	let Config = std::fs::read_to_string(Root.join(".vscode/land-config.json"))

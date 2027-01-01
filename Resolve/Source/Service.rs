@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one service, as the producer derived it: `ID`, `Symbol`,
+//! - `ResolveService`: one service, as the producer derived it: `ID`, `Symbol`,
 //!   `Module`, `Side`, `Dependents` and `Resolution`.
 //!
 //! ## Limits

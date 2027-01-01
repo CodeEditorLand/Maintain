@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one repository, its differing paths, and its declared
+//! - `StateReportRow`: one repository, its differing paths, and its declared
 //!   submodules.
 //! - `MUST NOT` own a repository handle; every field is a value (mechanism:
 //!   field types).

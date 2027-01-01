@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one pinned package: `Name`, `Kind`, `Version`, `Why`, `Probe`
+//! - `RequirePackage`: one pinned package: `Name`, `Kind`, `Version`, `Why`, `Probe`
 //!   and per-platform `Installers`.
 //! - `MUST` pin an exact `Version` string given to the installer, never a range
 //!   (mechanism: `Version: String`).

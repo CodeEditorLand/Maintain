@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one pass over one module, counting `Candidate` factory members,
+//! - `ProjectReceiptRow`: one pass over one module, counting `Candidate` factory members,
 //!   `Recognized` readable members, and `Unsupported` the gap.
 //! - `MUST` count at the member level: an unreadable member stays in
 //!   `Candidate` and is omitted from `Recognized`.

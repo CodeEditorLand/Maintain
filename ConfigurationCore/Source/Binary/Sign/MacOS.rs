@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the macOS signing settings: `Identity`, `Entitlements`,
+//! - `SignMacOSRow`: the macOS signing settings: `Identity`, `Entitlements`,
 //!   `HardenedRuntime` and `GatekeeperAssess`, all optional.
 //! - `MUST` pin the serde keys to the shipped spellings `identity`,
 //!   `entitlements`, `hardened_runtime` and `gatekeeper_assess` (mechanism:

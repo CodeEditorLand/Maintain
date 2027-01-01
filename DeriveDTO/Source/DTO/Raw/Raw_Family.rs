@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One parsed family before type resolution.
+//! - `RawRaw_Family`: One parsed family before type resolution.
 //!
 //! ## Limits
 //!

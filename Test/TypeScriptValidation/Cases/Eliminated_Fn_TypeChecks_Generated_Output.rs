@@ -1,7 +1,7 @@
 //! # Test::TypeScriptValidation::Cases::Eliminated_Fn_TypeChecks_Generated_Output: `Generator::Codegen::Output::Eliminated::Fn::Fn` refuses a type error in generated `.ts` output and returns the stamped text for a valid output.
 
 #[test]
-fn Fn() {
+fn Eliminated_Fn_TypeChecks_Generated_Output() {
 	let At = Path::new("Element/Generated/EliminatedCheck.ts");
 
 	let Error = Eliminated::Fn::Fn(

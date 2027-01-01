@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: What one pass produced.
+//! - `ContractFound`: What one pass produced.
 //!
 //! ## Limits
 //!

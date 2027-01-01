@@ -2,7 +2,7 @@
 
 /// Assert the filesystem projection joins the address with hyphens.
 #[test]
-fn Fn() {
+fn FilesystemJoinsTheAddress() {
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Minimal")

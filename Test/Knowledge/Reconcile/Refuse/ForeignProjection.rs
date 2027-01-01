@@ -2,7 +2,7 @@
 
 /// A receipt from another projection never satisfies this Plan.
 #[test]
-fn Fn() {
+fn ForeignProjection() {
 	let Each = crate::Support::Root::Fn("foreign");
 
 	crate::Support::Plan::Fn(&Each, &["A"]);

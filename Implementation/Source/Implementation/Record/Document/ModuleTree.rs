@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One derived module tree and its surface coverage.
+//! - `DocumentModuleTree`: One derived module tree and its surface coverage.
 //!
 //! ## Limits
 //!

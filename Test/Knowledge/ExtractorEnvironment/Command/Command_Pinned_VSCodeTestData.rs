@@ -4,7 +4,7 @@
 /// `commands.test.ts` registers are read from the pinned test module.
 #[test]
 #[ignore = "Derive::Command::Extract Limits: calls inside function bodies (VS Code test() callbacks) are not read"]
-fn Fn() {
+fn Command_Pinned_VSCodeTestData() {
 	let Text = crate::Support::Pinned::Fn(
 		"vs/platform/commands/test/common/commands.test.ts",
 	);

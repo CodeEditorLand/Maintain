@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Root:&Path, Pattern:&str, Options:&Options::Struct) ->
-//!   Result::Type<Stats::Struct>`: compile the matcher, collect the selected
+//!   Result::Type<Stats::CLIEliminateStatsRow>`: compile the matcher, collect the selected
 //!   files, run `File::Fn::Fn` on each over `Runtime::Pool::Ordered::Each::Fn`,
 //!   print the per-file `--Verbose` lines and dry-run previews in discovery
 //!   order, and return the summed totals.

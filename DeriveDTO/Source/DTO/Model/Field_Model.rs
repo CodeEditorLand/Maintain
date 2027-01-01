@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One serialized struct field.
+//! - `ModelField_Model`: One serialized struct field.
 //!
 //! ## Limits
 //!

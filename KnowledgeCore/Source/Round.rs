@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Store, Facts) -> Result<Outcome::Struct, String>`: express one
+//! - `Fn::Fn(Store, Facts) -> Result<Outcome::RoundOutcomeRow, String>`: express one
 //!   round as a `Step(&State, Pass)` and drive it with `Kernel::Fix::Run::Fn`
 //!   (at most `Cap::Const` passes) until the state hash stops moving,
 //!   oscillates, or the cap is reached.

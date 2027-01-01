@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One selected source module, projected.
+//! - `ContractProjection`: One selected source module, projected.
 //!
 //! ## Limits
 //!

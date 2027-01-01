@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one emitted reverse route row.
+//! - `ProjectRoute`: one emitted reverse route row.
 //!
 //! ## Limits
 //!

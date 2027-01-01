@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target:&Repository::Struct, DryRun:bool) -> Type<String>`: read every
+//! - `Fn(Target:&Repository::RepositoryRepository, DryRun:bool) -> Type<String>`: read every
 //!   remote of `Target` and normalise each GitHub URL - `url` and `pushurl` -
 //!   to the `ssh://git@github.com/...` spelling, also renaming each anonymous
 //!   promisor remote section; return a summary line.

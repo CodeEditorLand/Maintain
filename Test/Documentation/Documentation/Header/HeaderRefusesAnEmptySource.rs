@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Header::HeaderRefusesAnEmptySource: HeaderRefusesAnEmptySource
 
 #[test]
-fn Fn() {
+fn HeaderRefusesAnEmptySource() {
 	let At = crate::Support::Scratch::Fn("documentation-empty");
 
 	let Source = At.join("Element/Maintain/DocumentationCore/Source");

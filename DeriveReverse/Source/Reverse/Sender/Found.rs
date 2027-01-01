@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: every sender key the extractor found, with its sender files and
+//! - `SenderFound`: every sender key the extractor found, with its sender files and
 //!   kinds.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One state-machine transition.
+//! - `StateTransition`: One state-machine transition.
 //!
 //! ## Limits
 //!

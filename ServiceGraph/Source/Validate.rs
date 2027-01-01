@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root, Options) -> Result<Result::Struct, String>`: read the facts,
+//! - `Fn(Root, Options) -> Result<Result::ServiceGraphResultRow, String>`: read the facts,
 //!   build the workbench DI graph, bag graph and Tauri state graph, analyze the
 //!   graph, and return named findings (errors fail the gate; warnings are
 //!   advisory) plus summary counts and the reusable structures.

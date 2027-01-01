@@ -29,10 +29,10 @@
 //!   files no Element may keep under its own tree (`Keys.json`,
 //!   `Classification.json`, ledgers and generated contracts); product `Keys.rs`
 //!   modules are allowed.
-//! - `Report::Fn(LandRoot) -> Result<Summary::Struct, String>`: scans
+//! - `Report::Fn(LandRoot) -> Result<Summary::ReportSummaryRow, String>`: scans
 //!   Maintain's `Configuration/Source` and every Maintain leaf crate source
 //!   (`Boundary/Source`, `Codegen*/Source`, `Compile/Source`,
-//!   `Container/Source`, `DecisionPolicy/Source`, `Derive*/Source`,
+//!   `TelemetryStack/Source`, `DecisionPolicy/Source`, `Derive*/Source`,
 //!   `FeatureCore/Source`, `Facts/Source`, `Fixture/Source`, `Format/Source`,
 //!   `Generator/Source`, `GeneratorRegistry/Source`, `Grammar/Source`,
 //!   `Icon/Source`, `Implementation/Source`, `Intake/Configuration/Source`,
@@ -61,7 +61,7 @@
 //!   dependencies and cross-plane `pub use` facades.
 //! - `Report::Summary::Passed`: no forbidden references, files, dependencies or
 //!   cross-plane facades.
-//! - `Elements::Fn(LandRoot) -> Result<Vec<ElementSummary::Struct>, String>`:
+//! - `Elements::Fn(LandRoot) -> Result<Vec<ElementSummary::ElementsElementSummary>, String>`:
 //!   audits every workspace Element for its README plane/owner declaration,
 //!   forbidden references, files, `Cargo.toml` dependencies, `package.json`
 //!   dependencies and cross-plane `pub use` facades; forbidden token hits honor

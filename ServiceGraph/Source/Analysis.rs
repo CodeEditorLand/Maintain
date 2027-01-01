@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `Unused` zero-dependent services, `DynamicOnly` consumed
+//! - `ServiceGraphAnalysis`: `Unused` zero-dependent services, `DynamicOnly` consumed
 //!   services with no static registrant, `DuplicateIDs`, `DuplicateSymbols` and
 //!   `MultiRegistrant` groups.
 //!

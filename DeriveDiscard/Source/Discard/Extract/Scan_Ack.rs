@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn`: Walk the argument group of one `Ack` call for a
-//!   `Reason::Struct::New` or `Reason::New` literal.
+//!   `Reason::DiscardReasonRow::New` or `Reason::New` literal.
 //!
 //! ## Limits
 //!

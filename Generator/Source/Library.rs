@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the support modules every Maintain generator writes through:
-//!   `Runtime::Error` (the one error enum and `Result::Type`),
+//!   `Runtime::Error` (the one error enum and `Result::ErrorResultType`),
 //!   `Codegen::Engine::{Emit, Show, Table}`, `Codegen::Output::Eliminated`,
 //!   `TypeCheck`, `Render::Template`, `Fact::{Read, Legacy, Regen_Instruction}`
 //!   `Stage` (the stage telemetry and derived-row digest bridge),

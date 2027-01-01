@@ -1,7 +1,7 @@
 //! # Test::Reverse::Cases::Route_Facts_Are_Not_Parsed_From_Policy: Route_Facts_Are_Not_Parsed_From_Policy
 
 #[test]
-fn Fn() {
+fn Route_Facts_Are_Not_Parsed_From_Policy() {
 	// The policy parser must ignore the generated RouteFacts section: replace
 	// it with an empty array and prove the authored policy still parses.
 	let Current = crate::Support::Read::Fn(

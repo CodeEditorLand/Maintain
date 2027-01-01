@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one entry the pass saw and did not touch: `File`, `Name` and
+//! - `ModelRefusal`: one entry the pass saw and did not touch: `File`, `Name` and
 //!   `Reason`.
 //! - `MUST` carry a non-empty reason naming the rule that refused the entry
 //!   (mechanism: `Reason: String`).

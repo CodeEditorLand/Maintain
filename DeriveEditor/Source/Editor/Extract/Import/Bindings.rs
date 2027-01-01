@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the binding scan, reporting named, default and namespace imports
+//! - `ImportBindings`: the binding scan, reporting named, default and namespace imports
 //!   of every import declaration in source order.
 //!
 //! ## Limits

@@ -3,7 +3,7 @@
 /// Assert the inventory watches only existing semantic inputs and never an
 /// over-broad metadata, documentation, test, generated, platform or VCS path.
 #[test]
-fn Fn() {
+fn TheInventoryWatchesOnlyExistingSemanticInputs() {
 	let Inventory = crate::Support::InventoryOf::Fn();
 
 	for Excluded in [

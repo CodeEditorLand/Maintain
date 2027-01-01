@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: one answer to one request, tagged `Offered`, `Observed` or
+//! - `RecordReply`: one answer to one request, tagged `Offered`, `Observed` or
 //!   `Projected`.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one key of the `CelServicesProbe` bag: its name, exact
+//! - `RecordBagKey`: one key of the `CelServicesProbe` bag: its name, exact
 //!   TypeScript key text, the Rest fact row behind it and its upstream schema
 //!   member name.
 

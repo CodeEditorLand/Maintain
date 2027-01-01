@@ -2,7 +2,7 @@
 
 /// Every generated manifest row validates and every id is unique.
 #[test]
-fn Fn() {
+fn Manifest_Rows_Validate() {
 	let Model = crate::Support::Model::Fn();
 
 	Validate::Manifest(&Model.Entries, &Model.Channels)

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::Struct`: the product document as `Path`, the `Text` it was read
+//! - `Struct::CodegenProductProduct`: the product document as `Path`, the `Text` it was read
 //!   from and the parsed `Data`.
 //! - `MUST` keep the original text and parsed value together so an unchanged
 //!   write can be skipped and unknown keys survive a round trip (mechanism: the

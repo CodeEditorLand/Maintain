@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: what one apply run ran, wrote, skipped and failed on, in the
+//! - `RunOutcomeRowType`: what one apply run ran, wrote, skipped and failed on, in the
 //!   plan's own terms.
 //! - `MUST` name the first command that stopped the run in `Failed` (mechanism:
 //!   `Option<String>` set by `Apply::Run`).

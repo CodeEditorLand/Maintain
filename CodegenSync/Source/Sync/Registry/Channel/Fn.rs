@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Output::Struct>`: render the `DefineChannels!`
+//! - `Fn(LandRoot:&Path) -> Type<Output::ChannelOutputRow>`: render the `DefineChannels!`
 //!   table once through `Mirror::Pairs::Fn` and emit three files: the main
 //!   `Channel.ts` barrel, the compact `Channel.Constants.ts` startup projection
 //!   (`ChannelRoutePrefixes` plus the declared `Startup` variants resolved from
@@ -19,7 +19,7 @@
 //! - `MUST` refuse a declared startup variant absent from the derived table or
 //!   listed twice, naming the variant (mechanism: the `Startup` lookup).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
-//!   (mechanism: returns an `Output::Struct` holding the three `Artefact`s).
+//!   (mechanism: returns an `Output::ChannelOutputRow` holding the three `Artefact`s).
 //!
 //! ## Limits
 //!

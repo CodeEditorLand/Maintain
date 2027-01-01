@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the facts a fence or visitor asks about: `Path`, `Relative`,
+//! - `WalkEntryRow`: the facts a fence or visitor asks about: `Path`, `Relative`,
 //!   `Name`, `Directory` and `File`.
 //! - `Struct::Fn(<Path>, <Relative>, <Name>, <Directory>, <File>) -> Self`:
 //!   builds one entry from the facts a directory read already returned.
@@ -16,7 +16,7 @@
 //! - Does not validate that `Path`, `Relative` and `Name` describe the same
 //!   entry.
 //!
-//! Schema index: this file declares its child and owns `Struct`.
+//! Schema index: this file declares its child and owns `WalkEntryRow`.
 
 #[path = "Entry/Fn.rs"]
 pub mod Fn;

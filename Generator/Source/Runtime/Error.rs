@@ -2,17 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: closed set of failure variants `Policy`, `Manifest`, `Git`, `IO`,
+//! - `RuntimeErrorEnum`: closed set of failure variants `Policy`, `Manifest`, `Git`, `IO`,
 //!   `Command`, `Refused` and `Knowledge`, each rendered with its layer prefix
 //!   by `thiserror`.
-//! - `Result::Type<T>`: alias for `std::result::Result<T, Enum>`.
-//! - `MUST` keep the list closed: a failure is returned as `Result::Type<T>`
-//!   and matched by variant, never parsed from a message (mechanism: `Enum` and
-//!   `Result::Type`).
+//! - `Result::ErrorResultType<T>`: alias for `std::result::Result<T, Enum>`.
+//! - `MUST` keep the list closed: a failure is returned as `Result::ErrorResultType<T>`
+//!   and matched by variant, never parsed from a message (mechanism: `RuntimeErrorEnum` and
+//!   `Result::ErrorResultType`).
 //! - `MUST` name the layer that failed: every variant is classified, not an
 //!   unclassified string (mechanism: the enum's variants).
 //! - Refuses a second error parameter: the enum is fixed by the path
-//!   (mechanism: `Result::Type`).
+//!   (mechanism: `Result::ErrorResultType`).
 //!
 //! ## Limits
 //!
@@ -62,11 +62,11 @@ pub mod Result {
 	//!
 	//! ## Contract
 	//!
-	//! - `Type<T>`: alias for `std::result::Result<T, Runtime::Error::Enum>`.
+	//! - `Type<T>`: alias for `std::result::Result<T, Runtime::Error::RuntimeErrorEnum>`.
 	//!
 	//! ## Limits
 	//!
-	//! - Nothing at this level: type alias; `Runtime::Error::Enum` owns every
+	//! - Nothing at this level: type alias; `Runtime::Error::RuntimeErrorEnum` owns every
 	//!   failure variant.
 
 	/// The result every maintenance verb returns.

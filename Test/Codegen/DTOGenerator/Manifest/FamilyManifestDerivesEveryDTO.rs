@@ -3,7 +3,7 @@
 /// Every declared Common DTO resolves to one item and both outputs carry the
 /// producer banner.
 #[test]
-fn Fn() {
+fn FamilyManifestDerivesEveryDTO() {
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Manifest = DeriveDTO::DTO::Derive::Read::Read_Families::Fn(&Root)

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: child directories, sorted by module name, and leaf files in this
+//! - `ContractTreeDirectory`: child directories, sorted by module name, and leaf files in this
 //!   directory.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one authored `Shape`/`Proxy` target for a route key, with its
+//! - `PolicyBinding`: one authored `Shape`/`Proxy` target for a route key, with its
 //!   reason.
 //!
 //! ## Limits

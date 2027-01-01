@@ -2,7 +2,7 @@
 
 /// A generated output without its producer banner is refused.
 #[test]
-fn Fn() {
+fn BadProvenanceHeaderIsRefused() {
 	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Ledger = LibraryMaintain::Registry::Ledger::Fn();

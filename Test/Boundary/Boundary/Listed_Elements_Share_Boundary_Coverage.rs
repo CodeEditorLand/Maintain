@@ -3,7 +3,7 @@
 /// The sixteen workspace Elements are audited and the listed Elements share
 /// boundary coverage.
 #[test]
-fn Fn() {
+fn Listed_Elements_Share_Boundary_Coverage() {
 	let Root = crate::Support::Land_Root::Fn();
 
 	let Summaries = Boundary::Elements::Fn(&Root).expect("elements audit");

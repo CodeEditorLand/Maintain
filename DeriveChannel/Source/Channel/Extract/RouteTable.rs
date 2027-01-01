@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text:&str, Path:&str) -> Result<(Vec<Alias::Struct>,
-//!   Vec<Predicate::Struct>, Vec<Tier::Struct>, Vec<Swallow::Struct>),
+//! - `Fn(Text:&str, Path:&str) -> Result<(Vec<Alias::ProjectAlias>,
+//!   Vec<Predicate::ProjectPredicateRow>, Vec<Tier::ProjectTier>, Vec<Swallow::ProjectSwallow>),
 //!   Vec<String>>`: parses the Rust source, finds the `Route` module and
 //!   returns the `Alias`, `Predicate`, `Tier` and `Swallow` constants' rows in
 //!   declaration order.

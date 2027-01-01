@@ -3,7 +3,7 @@
 /// Assert v1 names omit the profile and v2 names carry `Declared` or
 /// `Sorted`.
 #[test]
-fn Fn() {
+fn TheNamespaceNamesTheSchemaAndTheProfile() {
 	let Second = Schema::IdentitySchema::Current;
 
 	assert_eq!(

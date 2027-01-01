@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `RouteBindings` group: a reason and the authored targets it
+//! - `RowBindingGroup`: one `RouteBindings` group: a reason and the authored targets it
 //!   covers.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 
 /// A pre-render marker skips the renderer for an unchanged artifact.
 #[test]
-fn Fn() {
+fn Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache() {
 	use std::sync::atomic::{AtomicUsize, Ordering};
 
 	let Scratch = Scratch::New("pre-render-skip");

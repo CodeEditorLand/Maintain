@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: Why one construct was not lowered.
+//! - `ContractRefusal`: Why one construct was not lowered.
 //!
 //! ## Limits
 //!

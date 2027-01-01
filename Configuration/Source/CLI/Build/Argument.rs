@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: clap parser for a configuration-driven build: subcommand,
+//! - `BuildArgumentRow`: clap parser for a configuration-driven build: subcommand,
 //!   profile, configuration path, global overrides (`Workbench`, `NodeVersion`,
 //!   `Environment`, `Dependency`, repeatable `Env`), `DryRun`, `Verbose`,
 //!   `MergeEnvironment`, the opt-in upstream-test axis (`Test`, `TestRoots`),

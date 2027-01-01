@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root, Options) -> Result<Graph::Struct, String>`: read the Rest
+//! - `Fn(Root, Options) -> Result<Graph::ServiceGraphGraphRow, String>`: read the Rest
 //!   service facts, walk `vs/**/*.ts` below the editor source root, parse each
 //!   module once through `ParseFile::Fn`, build import/refined maps, and
 //!   resolve every registration call through `CreateDecoratorResolver::Fn`.

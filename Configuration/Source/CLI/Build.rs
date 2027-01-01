@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Argument::Struct`: clap parser for a configuration-driven build:
+//! - `Argument::BuildArgumentRow`: clap parser for a configuration-driven build:
 //!   subcommand, profile, configuration path, global overrides (`Workbench`,
 //!   `NodeVersion`, `Environment`, `Dependency`, repeatable `Env`), `DryRun`,
 //!   `Verbose`, `MergeEnvironment` and passthrough `BuildArgs`.
@@ -20,7 +20,7 @@
 //!   profile strings at parse time; only the root `--Profile` and `Build
 //!   --Profile` use `Profile::Fn`.
 //!
-//! Cohesive mechanism: `Argument::Struct` and `Verb::Enum` are the parser and
+//! Cohesive mechanism: `Argument::BuildArgumentRow` and `Verb::Enum` are the parser and
 //! its subcommand set; the flags and the subcommands they qualify stay in one
 //! module tree.
 //!

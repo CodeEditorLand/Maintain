@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: A comparison the consumer has a lowering for.
+//! - `ExpressionComparison`: A comparison the consumer has a lowering for.
 //!
 //! ## Limits
 //!

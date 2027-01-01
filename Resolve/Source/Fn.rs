@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path:&Path) -> Result<Vec<Candidate::Struct>, Fault::Enum>`: returns
+//! - `Fn(Path:&Path) -> Result<Vec<Candidate::ResolveCandidate>, Fault::ResolveFaultEnum>`: returns
 //!   the `Side == "node"` services sorted by `Dependents` then `ID`.
 //! - `MUST NOT` include a side other than `node` (mechanism: `filter` on `Side
 //!   == "node"`).
-//! - Refuses any `Fault::Enum` from `Load::Fn`.
+//! - Refuses any `Fault::ResolveFaultEnum` from `Load::Fn`.
 //!
 //! ## Limits
 //!
@@ -17,7 +17,7 @@
 ///
 /// # Errors
 ///
-/// Returns any `Fault::Enum` from `Load::Fn`.
+/// Returns any `Fault::ResolveFaultEnum` from `Load::Fn`.
 pub fn Fn(
 	Path: &Path,
 ) -> Result<Vec<Candidate::ResolveCandidate>, Fault::ResolveFaultEnum> {

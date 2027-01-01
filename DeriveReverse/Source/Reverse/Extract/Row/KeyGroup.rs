@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `RouteKeyGroups` entry: a reason and the keys it allowlists.
+//! - `RowKeyGroup`: one `RouteKeyGroups` entry: a reason and the keys it allowlists.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text, Path) -> Result<Extraction::Struct, Vec<String>>`: parses one
+//! - `Fn(Text, Path) -> Result<Extraction::ProjectExtraction, Vec<String>>`: parses one
 //!   TypeScript module and records top-level
 //!   `CommandsRegistry.registerCommand`,
 //!   `CommandsRegistry.registerCommandAlias` and `MenuRegistry.appendMenuItem`

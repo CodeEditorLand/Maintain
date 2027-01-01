@@ -2,7 +2,7 @@
 
 /// Assert the revision digest is 64 hexadecimal characters.
 #[test]
-fn Fn() {
+fn RevisionIsASixtyFourCharacterDigest() {
 	let Each = crate::Support::Captured::Fn();
 
 	let Text = Each

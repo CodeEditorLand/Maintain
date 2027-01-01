@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One member, collected before anything is lowered.
+//! - `ProjectionPending`: One member, collected before anything is lowered.
 //!
 //! ## Limits
 //!

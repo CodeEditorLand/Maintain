@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one report-mode overlap finding of the `Land.Generation/1`
+//! - `LedgerFindingRow`: one report-mode overlap finding of the `Land.Generation/1`
 //!   ledger.
 //!
 //! ## Limits

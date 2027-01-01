@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a frozen resolution: `Schema`, `Variant`, `Inputs` and
+//! - `PlanPlanRow`: a frozen resolution: `Schema`, `Variant`, `Inputs` and
 //!   `Selection`.
 //!
 //! ## Limits

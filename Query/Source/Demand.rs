@@ -2,23 +2,23 @@
 //!
 //! ## Contract
 //!
-//! - `Session::Struct::Open(Editor, Revision) -> Result::Type<Self>`: opens the
+//! - `Session::DemandSession::Open(Editor, Revision) -> Result::ContractResultType<Self>`: opens the
 //!   pinned upstream repository; nothing is read from the tree until a demand
 //!   asks.
-//! - `Session::Struct::Read(&self, Locator) -> Result::Type<String>`: reads one
+//! - `Session::DemandSession::Read(&self, Locator) -> Result::ContractResultType<String>`: reads one
 //!   pinned blob under `src/` ending in `.ts`.
-//! - `Session::Struct::Evaluate(&self, Request, Name) -> Result::Type<Reply>`:
+//! - `Session::DemandSession::Evaluate(&self, Request, Name) -> Result::ContractResultType<Reply>`:
 //!   answers one named demand by lowering its type and its class import closure
 //!   (named, default, namespace and re-exported) through
 //!   `DeriveEditor::Editor::Extract::Projection::Fn::Fn` inside a tracked Salsa
 //!   function.
-//! - `Load::Fn(Path) -> Result::Type<Request>`: reads a `Require` TOML document
+//! - `Load::Fn(Path) -> Result::ContractResultType<Request>`: reads a `Require` TOML document
 //!   from disk.
 //! - `MUST` run lowering inside a tracked Salsa function so a second demand
 //!   over the same source does not re-extract it (mechanism:
 //!   `#[salsa::tracked]` `Evaluation::Lower::Fn` and
-//!   `Evaluation::SourceInput::Struct`).
-//! - `MUST` reply with status `Candidate` (mechanism: `Contract::Reply::Struct`
+//!   `Evaluation::SourceInput::EvaluationSourceInput`).
+//! - `MUST` reply with status `Candidate` (mechanism: `Contract::Reply::ContractReply`
 //!   construction).
 //! - Refuses a revision that is not a full 40-hex commit ID or is absent from
 //!   the repository, a locator outside `src/`, containing `..`, a backslash, a
@@ -46,7 +46,7 @@
 //! second implementation of how to answer it.
 //!
 //! Cohesive mechanism: `Contract::{Request,Demand,Reply,Result}`,
-//! `Session::Struct`, `Load::Fn` and the `Evaluation` internals form one
+//! `Session::DemandSession`, `Load::Fn` and the `Evaluation` internals form one
 //! upstream-demand evaluation; splitting the stored schema from the session
 //! that answers it would separate one contract.
 //!

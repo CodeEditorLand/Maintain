@@ -2,7 +2,7 @@
 
 /// Assert the unresolved vector case reports `Unresolved` with no digest.
 #[test]
-fn Fn() {
+fn UnresolvedCarriesNoDigest() {
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Unresolved")

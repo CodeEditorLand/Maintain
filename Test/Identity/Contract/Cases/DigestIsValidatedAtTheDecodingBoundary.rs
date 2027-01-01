@@ -2,7 +2,7 @@
 
 /// Assert serde rejects invalid digest strings and accepts a valid one.
 #[test]
-fn Fn() {
+fn DigestIsValidatedAtTheDecodingBoundary() {
 	assert!(serde_json::from_str::<Digest::IdentityDigest>("\"\"").is_err());
 
 	assert!(

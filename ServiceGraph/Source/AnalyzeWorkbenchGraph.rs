@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Graph) -> Analysis::Struct`: zero-dependent services with their
+//! - `Fn(Graph) -> Analysis::ServiceGraphAnalysis`: zero-dependent services with their
 //!   registrations, consumed services with no static registrant, duplicate
 //!   service ids and decorator symbols, and services with more than one
 //!   registrant module.

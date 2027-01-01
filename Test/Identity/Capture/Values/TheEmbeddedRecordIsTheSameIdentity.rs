@@ -3,7 +3,7 @@
 /// Assert the embedded version record round-trips and matches its build key
 /// and version projection.
 #[test]
-fn Fn() {
+fn TheEmbeddedRecordIsTheSameIdentity() {
 	let Envelope:serde_json::Value =
 		serde_json::from_str(LibraryMaintain::CLI::Version::Record::Const)
 			.expect("the embedded record parses");

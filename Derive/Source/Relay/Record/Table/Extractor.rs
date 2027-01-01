@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The selection pass.
+//! - `TableExtractorRow`: The selection pass.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The Mountain classification manifest built from the typed
+//! - `ManifestClassification`: The Mountain classification manifest built from the typed
 //!   classification tables.
 //! - `Schema`: The manifest schema version.
 //!

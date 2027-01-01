@@ -2,7 +2,7 @@
 
 /// Read the pinned Common channel table and route metadata.
 #[test]
-fn Fn() {
+fn Read_Pinned_Common_Channel_Table_And_Route_Metadata() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Channel = std::fs::read_to_string(

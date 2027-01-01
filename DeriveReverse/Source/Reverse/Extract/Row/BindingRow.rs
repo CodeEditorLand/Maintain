@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `RouteBindings` route row.
+//! - `RowBindingRow`: one `RouteBindings` route row.
 //!
 //! ## Limits
 //!

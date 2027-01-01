@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: one record per artefact an Element publishes: element, kind,
+//! - `RecordArtefact`: one record per artefact an Element publishes: element, kind,
 //!   tree-relative address, digest, variant and round.
 //! - `Key::Fn(&Type) -> String`: the store key `Element/Kind`.
 //! - `Schema::Const`: the record schema this module writes.
@@ -19,7 +19,7 @@
 //! Because: an address plus a digest lets a consumer ask for what shipped
 //! instead of guessing a directory path.
 //!
-//! Schema index: this file declares its children and owns `Type`.
+//! Schema index: this file declares its children and owns `RecordArtefact`.
 
 #[path = "Artefact/ImplCanonicalSealed.rs"]
 pub mod ImplCanonicalSealed;

@@ -2,7 +2,7 @@
 
 /// Every recorded source digest equals the module file's SHA-256.
 #[test]
-fn Fn() {
+fn Digests_Match() {
 	if !crate::Support::Store::Fn().exists() {
 		println!("NotEvaluated: store missing");
 

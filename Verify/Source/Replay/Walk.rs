@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - A read failure is `Fault::Enum::Read` through
+//! - A read failure is `Fault::VerifyFaultEnum::Read` through
 //!   `Hosted::Walk::FilesAnyResult`.
 
 /// Add every file below `One` to `Into`, keyed by its path relative to

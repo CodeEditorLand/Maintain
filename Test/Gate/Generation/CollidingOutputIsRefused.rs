@@ -3,7 +3,7 @@
 /// Two live rows writing one output are refused unless the overlap is
 /// report-mode allowlisted.
 #[test]
-fn Fn() {
+fn CollidingOutputIsRefused() {
 	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Output = String::from("Element/Synthetic/Output.rs");

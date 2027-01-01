@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of Feature verbs, one variant per command spelling
+//! - `CLIVerbEnum`: the closed set of Feature verbs, one variant per command spelling
 //!   (`Known`, `Line`, `Manifest`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit

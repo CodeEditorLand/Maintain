@@ -2,7 +2,7 @@
 
 /// Assert the minimal projection is `product/short-key`.
 #[test]
-fn Fn() {
+fn MinimalIsTheProductAndTheShortKey() {
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Minimal")

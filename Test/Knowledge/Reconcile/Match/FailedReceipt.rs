@@ -2,7 +2,7 @@
 
 /// A receipt that reports failure does not satisfy its operation.
 #[test]
-fn Fn() {
+fn FailedReceipt() {
 	let Each = crate::Support::Root::Fn("failed");
 
 	crate::Support::Plan::Fn(&Each, &["A"]);

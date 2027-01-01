@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one parameter of a declared callable.
+//! - `RecordParameter`: one parameter of a declared callable.
 //!
 //! ## Limits
 //!

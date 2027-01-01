@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target: &Repository::Struct, DryRun: bool) -> Type<String>`: run `git
+//! - `Fn(Target: &Repository::RepositoryRepository, DryRun: bool) -> Type<String>`: run `git
 //!   gc --prune=now` in `Target.Path` and return the outcome line, or the plan
 //!   line on `DryRun`.
 //! - `MUST NOT` spawn a process when `DryRun` is true (mechanism: early

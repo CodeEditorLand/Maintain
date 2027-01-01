@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the two ways a comparison fails: `Missing(String)` for an absent
+//! - `VerifyFaultEnum`: the two ways a comparison fails: `Missing(String)` for an absent
 //!   root and `Read(String)` for a failed read.
 //! - `ImplDisplay`: the `Display` message for each fault.
 //!
@@ -10,7 +10,7 @@
 //!
 //! - Carries a reason string; it never retries.
 //!
-//! Schema index: this file declares its children and owns `Enum`.
+//! Schema index: this file declares its children and owns `VerifyFaultEnum`.
 
 pub mod ImplDisplay;
 

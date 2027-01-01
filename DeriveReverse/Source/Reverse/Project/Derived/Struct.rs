@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the emitted reverse route rows and the ExtHost protocol
+//! - `ProjectDerived`: the emitted reverse route rows and the ExtHost protocol
 //!   projection produced by one redb fact read.
 //!
 //! ## Limits

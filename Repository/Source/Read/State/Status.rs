@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target:&Repository::Struct) -> Type<Vec<Change::Struct>>`: return
+//! - `Fn(Target:&Repository::RepositoryRepository) -> Type<Vec<Change::StateChange>>`: return
 //!   every tracked, untracked and conflicted path of one repository with
 //!   exactly one kind, sorted by path.
 //! - `MUST` exclude ignored paths and recurse untracked directories instead of
@@ -30,7 +30,7 @@ pub mod Classify {
 	//!
 	//! ## Contract
 	//!
-	//! - `Fn(Bits:git2::Status) -> Kind::Enum`: return the first matching class
+	//! - `Fn(Bits:git2::Status) -> Kind::ChangeKindEnum`: return the first matching class
 	//!   in the priority order conflicted, renamed, deleted, added, untracked,
 	//!   modified.
 	//! - `MUST` return exactly one kind for every bitmask (mechanism:

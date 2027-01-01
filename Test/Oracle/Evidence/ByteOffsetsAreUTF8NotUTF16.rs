@@ -2,7 +2,7 @@
 
 /// Assert evidence offsets count UTF-8 bytes, not UTF-16 code units.
 #[test]
-fn Fn() {
+fn ByteOffsetsAreUTF8NotUTF16() {
 	// The emoji is four UTF-8 bytes and two UTF-16 code units, so a UTF-16
 	// offset would land two bytes short of the declaration.
 	let Text = "// \u{1F600}\ninterface Shape {\n$ping(): void;\n}\n";

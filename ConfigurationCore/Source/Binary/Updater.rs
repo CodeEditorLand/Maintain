@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the in-app updater settings: `Enabled`, `Endpoints` and
+//! - `BinaryUpdater`: the in-app updater settings: `Enabled`, `Endpoints` and
 //!   `Pubkey`, all optional.
 //! - `MUST` pin the serde keys to the shipped spellings `enabled`, `endpoints`
 //!   and `pubkey` (mechanism: `#[serde(rename = "...")]`).

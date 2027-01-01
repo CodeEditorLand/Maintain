@@ -2,7 +2,7 @@
 
 /// A registered row that no discovery finds is refused.
 #[test]
-fn Fn() {
+fn StaleRowIsRefused() {
 	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Ledger = LibraryMaintain::Registry::Ledger::Fn();

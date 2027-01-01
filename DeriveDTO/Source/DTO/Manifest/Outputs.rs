@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The generated output paths of one family.
+//! - `ManifestOutputs`: The generated output paths of one family.
 //!
 //! ## Limits
 //!

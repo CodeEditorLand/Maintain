@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one source file a transfer would carry: `Path`, `Relative` and
+//! - `TransferFile`: one source file a transfer would carry: `Path`, `Relative` and
 //!   `Same`.
 //! - `MUST` record sameness from a full byte comparison of both sides, never
 //!   from a timestamp or a size (mechanism: `Copy::Same`).

@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>, <Resolved>, <Targets>, <Ecosystem>, <Intent>) ->
-//!   Type<Plan::Struct>`: builds the ordered actions, refusals and notes one
+//!   Type<Plan::PlanningPlanRow>`: builds the ordered actions, refusals and notes one
 //!   mode and one intent decide, reading the manifests, the lock file and the
 //!   policy.
 //! - `MUST` read only: a plan names writes and never performs one (mechanism:
 //!   no write call in this file).
-//! - `MUST` take modes from `Policy::Mode::Enum` and intents from
-//!   `Intent::Enum`, never a string (mechanism: parameter types).
-//! - `MUST` record every entry seen and left alone as a `Refusal::Struct` with
+//! - `MUST` take modes from `Policy::Mode::PolicyModeEnum` and intents from
+//!   `Intent::ModelIntent`, never a string (mechanism: parameter types).
+//! - `MUST` record every entry seen and left alone as a `Refusal::ModelRefusal` with
 //!   its reason (mechanism: `Util::Record::Fn` calls `Refuse::Fn`).
 //! - `MUST` take a chained dependency's version from `registry.effectiveLatest`
 //!   or leave it alone with a note (mechanism:

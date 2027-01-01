@@ -7,14 +7,14 @@
 //!
 //! ## Limits
 //!
-//! - Propagates the read error from `ReadOnly::Type::Each`.
+//! - Propagates the read error from `ReadOnly::KnowledgeReadOnly::Each`.
 
 impl KnowledgeReader {
 	/// Read every record in one table through the read-only handle.
 	///
 	/// # Errors
 	///
-	/// Propagates the read error from `ReadOnly::Type::Each`.
+	/// Propagates the read error from `ReadOnly::KnowledgeReadOnly::Each`.
 	pub fn Each(
 		&self,
 

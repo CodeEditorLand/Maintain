@@ -6,7 +6,7 @@
 /// command is missing; disabled rows stay typed-disabled with a reason; counts
 /// come from the rows, not literals.
 #[test]
-fn Fn() {
+fn Command_Dispatch_Covered() {
 	let Model = crate::Support::Model::Fn();
 
 	let Root = crate::Support::Root::Fn();

@@ -33,7 +33,7 @@
 //! Action policy, and both are wrong for a mirror that is force-pushed and
 //! built from CI.
 //!
-//! Cohesive mechanism: `Fn`, `Model::Call::Struct`, `Config::Calls::Const`,
+//! Cohesive mechanism: `Fn`, `Model::Call::ModelCall`, `Config::Calls::Const`,
 //! `Config::Version::Const` and `API::Fn` share the one settings table;
 //! `API::Fn` builds the argument list of one row.
 
@@ -42,7 +42,7 @@ pub mod API {
 	//!
 	//! ## Contract
 	//!
-	//! - `Fn(Path:&str, Each:&super::Model::Call::Struct) -> Result<(),
+	//! - `Fn(Path:&str, Each:&super::Model::Call::ModelCall) -> Result<(),
 	//!   String>`: build the argument list - `api`, `--method`, the JSON accept
 	//!   header, the `Version::Const` header, the path, `--silent`, then one
 	//!   `-f key=value` per field - and run it through `GitHub::API::Fn`.

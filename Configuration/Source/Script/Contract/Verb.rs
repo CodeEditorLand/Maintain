@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the eight script operations the `Script` command dispatches:
+//! - `ContractVerbEnumType`: the eight script operations the `Script` command dispatches:
 //!   profile, environment, marker, clean, capture, sign, notarize and updater.
 //! - `MUST` declare a PascalCase `#[value(name)]` on every variant, so the
 //!   command surface is PascalCase like the rest of `Maintain`.

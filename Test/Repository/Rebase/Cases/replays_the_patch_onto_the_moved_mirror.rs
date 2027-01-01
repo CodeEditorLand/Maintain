@@ -3,7 +3,7 @@
 /// Assert the patch is replayed as a new commit onto the moved mirror without
 /// switching the repository.
 #[test]
-fn Fn() {
+fn Replays_The_Patch_Onto_The_Moved_Mirror() {
 	let At = crate::Support::Scratch::Fn("rebase-replay");
 
 	let Handle = crate::Support::Opened::Fn(&At);

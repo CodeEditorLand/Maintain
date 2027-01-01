@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the template environment `Environment`, deserialised from the
+//! - `ConfigurationCoreTemplate`: the template environment `Environment`, deserialised from the
 //!   key `env`.
 //! - `MUST` pin the serde key to the shipped spelling `env` (mechanism:
 //!   `#[serde(rename = "...")]`).

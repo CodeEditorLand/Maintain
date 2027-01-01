@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the exported class and enum names a module declares or exports
+//! - `ImportExport`: the exported class and enum names a module declares or exports
 //!   by name, the class or enum name its default export stands for, the named
 //!   re-exports it forwards, and the specifiers it re-exports wholesale.
 //!

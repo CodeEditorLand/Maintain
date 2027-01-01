@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the resolved profile name, the optional Route/Variant summary,
+//! - `ResolveModelRow`: the resolved profile name, the optional Route/Variant summary,
 //!   the description, the workbench, and the profile's environment and features
 //!   as sorted maps.
 //! - `From_Plan(&Plan::Context, Route) -> Struct`: project the profile the

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the boundary around the vendored fork roots and the dependents
+//! - `PolicyDangerous`: the boundary around the vendored fork roots and the dependents
 //!   of anything inside them.
 //! - `Dependents` MUST be false unless a caller sets it (mechanism:
 //!   `#[serde(default)]` on a `bool`, and `Policy::Defaults::Fn` sets false).

@@ -1,7 +1,7 @@
 //! # Test::Reverse::Cases::Policy_Section_Matches_Derived_Rows: Policy_Section_Matches_Derived_Rows
 
 #[test]
-fn Fn() {
+fn Policy_Section_Matches_Derived_Rows() {
 	let Rows = Reverse::Fn::Fn(&crate::Support::Root::Fn())
 		.expect("reverse rows derive");
 

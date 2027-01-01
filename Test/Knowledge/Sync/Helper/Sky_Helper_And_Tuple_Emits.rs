@@ -3,7 +3,7 @@
 /// The Rust emit reader resolves an `Emit*` helper whose channel is argument 1
 /// and a `LogSkyEmit` channel bound by destructuring a tuple-returning helper.
 #[test]
-fn Fn() {
+fn Sky_Helper_And_Tuple_Emits() {
 	let Emits = SkyChannel::Extract::Emit::Rust::Fn(
 		concat!(
 			"fn EmitSky(handle:&Handle, Channel:&str, Payload:Value) {\n",

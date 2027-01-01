@@ -3,7 +3,7 @@
 /// Assert `contract` renders a trait from boundary schema members, omitting
 /// private members, deduplicating overloads and resolving modifier names.
 #[test]
-fn Fn() {
+fn Contract_Renders_A_Trait_From_The_Boundary_Schema_Members() {
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-substitute-schema", "tree");
 

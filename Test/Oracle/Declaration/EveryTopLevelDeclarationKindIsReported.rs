@@ -3,7 +3,7 @@
 /// Assert every top-level declaration kind is reported with schema, status,
 /// language and source digest.
 #[test]
-fn Fn() {
+fn EveryTopLevelDeclarationKindIsReported() {
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	assert_eq!(

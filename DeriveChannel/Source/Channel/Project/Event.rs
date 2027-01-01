@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one event variant and the exact wire string it is transported
+//! - `ProjectEventRow`: one event variant and the exact wire string it is transported
 //!   as.
 //! - `MUST NOT` interpret `Wire` as a pattern: it is the exact wire name
 //!   (mechanism: exact `String` equality at consumers).

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(A:&Path, B:&Path) -> Result<Report::Struct, Fault::Enum>`: walks
+//! - `Fn::Fn(A:&Path, B:&Path) -> Result<Report::ReplayReportRow, Fault::VerifyFaultEnum>`: walks
 //!   both roots, matches files by relative path and compares their bytes.
 //! - `Collect::Fn(Root:&Path) -> Result<BBTreeMap<String, PathBuf>,
-//!   Fault::Enum>`: every file under `Root`, keyed by its `/`-normalised
+//!   Fault::VerifyFaultEnum>`: every file under `Root`, keyed by its `/`-normalised
 //!   relative path.
 //! - `Cap::Const`: the maximum number of divergences recorded before the report
 //!   stops collecting.
@@ -13,8 +13,8 @@
 //!   were recorded (mechanism: `Truncated = true` before `break`).
 //! - `MUST` normalise paths to `/` so a Windows-built tree and a POSIX-built
 //!   tree compare by the same names (mechanism: `Hosted::Path::Relative_Or`).
-//! - Refuses a missing root as `Fault::Enum::Missing` and a read failure as
-//!   `Fault::Enum::Read` (mechanism: `Guard` and `map_err`).
+//! - Refuses a missing root as `Fault::VerifyFaultEnum::Missing` and a read failure as
+//!   `Fault::VerifyFaultEnum::Read` (mechanism: `Guard` and `map_err`).
 //!
 //! ## Limits
 //!

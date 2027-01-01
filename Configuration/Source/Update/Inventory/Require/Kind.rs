@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: how one package is installed: `NPMGlobal`, `Cargo` or `System`.
+//! - `RequireKindEnum`: how one package is installed: `NPMGlobal`, `Cargo` or `System`.
 //! - `MUST` accept only the three declared kinds; an unknown kind fails to
 //!   parse (mechanism: `serde` enum, no catch-all).
 //! - `MUST` accept both the lowercase wire name and its PascalCase alias for
@@ -12,7 +12,7 @@
 //!
 //! - Does not choose or run the install command; the command a kind implies is
 //!   chosen where it is run.
-//! - Does not describe the package itself; `Package::Struct` owns its name,
+//! - Does not describe the package itself; `Package::RequirePackage` owns its name,
 //!   version and probe.
 
 /// How one package is installed.

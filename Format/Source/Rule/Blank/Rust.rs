@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target:&Target::Struct) -> Type<Outcome::Struct>`: apply the
+//! - `Fn(Target:&Target::Struct) -> Type<Outcome::FormatOutcomeRow>`: apply the
 //!   blank-line rule to one Rust file; return `Changed`, `Unchanged` or
 //!   `Skipped`.
 //! - `Transform(Source:&str) -> String`: the source with a blank line after
 //!   every boundary that earns one.
 //! - `MUST` leave a line inside a multi-line string, a raw string, a character
-//!   literal or a block comment as written (mechanism: `Mid::Struct`,
+//!   literal or a block comment as written (mechanism: `Mid::ScanMid`,
 //!   `Scan::String`, `Scan::Block`).
 //! - `MUST` skip a path under a `Runtime::Walk::Skip::Directory::Fn` directory,
 //!   a file that is not UTF-8 and a file the walk cannot read (mechanism:
@@ -24,13 +24,13 @@
 //! ## Limits
 //!
 //! - Scans line by line; a string, raw string or block comment spanning lines
-//!   is tracked through `Mid::Struct`, including the nesting depth of Rust
+//!   is tracked through `Mid::ScanMid`, including the nesting depth of Rust
 //!   block comments, so only the `*/` matching the outermost `/*` closes the
 //!   comment.
 //! - Does not decide whether the file is generated; `Tree` asks `Generated`
 //!   before a target reaches this pass.
 //!
-//! Implementation detail: `OpenBraceMaxDepth::Const`, `Mid::Struct`,
+//! Implementation detail: `OpenBraceMaxDepth::Const`, `Mid::ScanMid`,
 //! `Read::Fn`, `Keep::Fn`, `Attribute`, `Use`, `Local`, `Macro`, `Module`,
 //! `Comment`, `Changed`, `Unchanged` and `Skipped` are the module's own, used
 //! only by `Fn` and `Transform::Fn`.

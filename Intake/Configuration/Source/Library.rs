@@ -6,16 +6,16 @@
 //!   `Bytes`, delegated to `Hosted::Digest::Bytes::Fn`.
 //! - `Codec::Seal::Fn<T:Serialize>(Record:&T) -> Result<String>`: SHA-256 of
 //!   the record's JSON bytes; refuses a serialization failure.
-//! - `Record::Context::Struct::Cargo() -> Result<Self>`: the build context from
+//! - `Record::Context::RecordContextRow::Cargo() -> Result<Self>`: the build context from
 //!   Cargo environment variables.
-//! - `Record::Client::Struct::Cargo() -> Result<Option<Self>>`: read the
+//! - `Record::Client::RecordClient::Cargo() -> Result<Option<Self>>`: read the
 //!   exchange configuration; `Ok(None)` when `LAND_QUERY_MODE=Frozen`.
-//! - `Record::Client::Struct::Call(&self, Request:&Request) -> Result<Reply>`:
+//! - `Record::Client::RecordClient::Call(&self, Request:&Request) -> Result<Reply>`:
 //!   spawn the Maintain tool's `Exchange` subcommand, send one JSON request on
 //!   stdin and parse one JSON reply.
-//! - `Record::Client::Struct::ReadRequire(Path:&Path) -> Result<String>`: read
+//! - `Record::Client::RecordClient::ReadRequire(Path:&Path) -> Result<String>`: read
 //!   and watch a `Require` document.
-//! - `Record::Client::Struct::RecordPath(&self, Scope:&str, Identity:&str) ->
+//! - `Record::Client::RecordClient::RecordPath(&self, Scope:&str, Identity:&str) ->
 //!   Result<PathBuf>`: the path of one content-addressed record.
 //! - `File::WriteIfChanged::Fn(Path:&Path, Bytes:&[u8]) -> Result<()>`:
 //!   atomically write bytes unless the file already holds them.
@@ -28,11 +28,11 @@
 //!   `Contract::RequireLimit::Const`, a generator source symlink or non-UTF-8
 //!   path, and a record scope outside `Map`/`Plan`/`Export` or an identity not
 //!   64 lowercase hex characters (mechanism: `Result` `Err` checks in
-//!   `Record::Client::Struct::Cargo`, `Call`, `ReadRequire`, `RecordPath` and
+//!   `Record::Client::RecordClient::Cargo`, `Call`, `ReadRequire`, `RecordPath` and
 //!   `File::GeneratorSource::Fn`).
 //! - `MUST` emit `cargo:rerun-if-changed` for every tracked environment
 //!   variable, watched file and directory it reads (mechanism:
-//!   `Compositional::Build::Build::Struct::Emit_Watch_Env` and `Emit_Watch`).
+//!   `Compositional::Build::Build::BuildBuild::Emit_Watch_Env` and `Emit_Watch`).
 //!
 //! ## Limits
 //!
@@ -51,8 +51,8 @@
 //! the mechanism graph.
 //!
 //! Implementation detail: `File::Read::Fn` is used by
-//! `Record::Context::Struct::Cargo`; `File::Absolute::Fn` is used by
-//! `Record::Client::Struct::Cargo`; `File::Walk::Fn` is used by
+//! `Record::Context::RecordContextRow::Cargo`; `File::Absolute::Fn` is used by
+//! `Record::Client::RecordClient::Cargo`; `File::Walk::Fn` is used by
 //! `File::GeneratorSource::Fn`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]

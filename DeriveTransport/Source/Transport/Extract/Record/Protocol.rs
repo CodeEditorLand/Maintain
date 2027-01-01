@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the derived handler, method, dispatch and gap RPC rows read from
+//! - `RecordProtocol`: the derived handler, method, dispatch and gap RPC rows read from
 //!   the typed `Store::Derived::Kind::Protocol` rows.
 //!
 //! ## Limits

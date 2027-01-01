@@ -2,19 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(A, B) -> Result<Replay::Report::Struct, Fault::Enum>`: compare two
+//! - `Fn::Fn(A, B) -> Result<Replay::Report::ReplayReportRow, Fault::VerifyFaultEnum>`: compare two
 //!   trees through `Replay::Fn`.
-//! - `Fault::Enum`: the two ways a comparison fails: `Missing(String)` for an
+//! - `Fault::VerifyFaultEnum`: the two ways a comparison fails: `Missing(String)` for an
 //!   absent root and `Read(String)` for a failed read.
 //! - `MUST` compare bytes directly, not digests (mechanism: `One == Two` on
 //!   `fs::read` bytes; digests are computed only to name a divergence).
-//! - `MUST` refuse an absent root as `Fault::Enum::Missing` (mechanism:
+//! - `MUST` refuse an absent root as `Fault::VerifyFaultEnum::Missing` (mechanism:
 //!   `Guard(Root.is_dir(), ...)`).
 //! - `MUST` normalise relative paths to `/` (mechanism:
 //!   `Hosted::Path::Relative_Or`).
 //! - `MUST` record at most `Replay::Cap::Const` divergences and set `Truncated`
 //!   when more exist (mechanism: `Divergences.len() == Cap` breaks the loop).
-//! - Refuses a read failure as `Fault::Enum::Read` (mechanism: `map_err` on
+//! - Refuses a read failure as `Fault::VerifyFaultEnum::Read` (mechanism: `map_err` on
 //!   `read_dir` and its entries).
 //!
 //! ## Limits

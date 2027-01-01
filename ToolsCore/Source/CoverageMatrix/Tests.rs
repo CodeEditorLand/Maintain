@@ -19,6 +19,8 @@ use std::path::PathBuf;
 
 use super::{Evaluate, Evaluate_At, Generator, Render, Sections, Verify_Path};
 
+use super::GapRegister::{GapRow, Row_Of, Validate_Gap_Row};
+
 fn TempDirectory(Name:&str) -> PathBuf {
 	static Next:std::sync::atomic::AtomicUsize =
 		std::sync::atomic::AtomicUsize::new(0);
@@ -173,4 +175,33 @@ fn RendererAlignsTableColumns() {
 #[test]
 fn GeneratorIdentityIsVersioned() {
 	assert!(Generator.starts_with("Maintain.Tools.CoverageMatrix@"));
+}
+
+#[test]
+fn ParityGapValidateRefusesEmptySlotsThroughTheKindHook() {
+	let Complete = GapRow {
+		Kind:String::from("Missing"),
+		ID:String::from("VSCodeAPI/foo"),
+		Status:String::from("Missing"),
+		Detail:String::from("evidence"),
+	};
+	assert!(Validate_Gap_Row(&Complete).is_ok());
+	for (Kind, ID, Status, Detail) in [
+		("", "VSCodeAPI/foo", "Missing", "evidence"),
+		("Missing", "", "Missing", "evidence"),
+		("Missing", "VSCodeAPI/foo", "", "evidence"),
+		("Missing", "VSCodeAPI/foo", "Missing", ""),
+	] {
+		let Invalid = GapRow {
+			Kind:String::from(Kind),
+			ID:String::from(ID),
+			Status:String::from(Status),
+			Detail:String::from(Detail),
+		};
+		assert!(Validate_Gap_Row(&Invalid).is_err(), "empty slot must be refused");
+	}
+	let Row = Row_Of("Missing", String::from("VSCodeAPI/foo"), "Missing", String::from("evidence"));
+	assert!(Row.Validate().is_ok());
+	let Empty = Row_Of("Missing", String::from(""), "Missing", String::from("evidence"));
+	assert!(Empty.Validate().is_err());
 }

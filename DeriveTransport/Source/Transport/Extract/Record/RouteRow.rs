@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one Common Domain Route preset, profile or overlay row.
+//! - `RecordRouteRow`: one Common Domain Route preset, profile or overlay row.
 //!
 //! ## Limits
 //!

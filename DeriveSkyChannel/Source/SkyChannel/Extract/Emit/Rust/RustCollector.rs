@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the one selection pass over a parsed Rust module.
+//! - `RustRustCollector`: the one selection pass over a parsed Rust module.
 //!
 //! ## Limits
 //!

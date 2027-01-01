@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one derived reverse route fact.
+//! - `RouteFact`: one derived reverse route fact.
 //!
 //! ## Limits
 //!

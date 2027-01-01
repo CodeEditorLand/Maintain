@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the clap root parser named `Maintain` with one optional
+//! - `CLIRootRow`: the clap root parser named `Maintain` with one optional
 //!   `CLI::Verb::Enum` subcommand.
 //! - `MUST` an absent verb yield `None` and dispatch nothing (mechanism:
 //!   `Option` field).

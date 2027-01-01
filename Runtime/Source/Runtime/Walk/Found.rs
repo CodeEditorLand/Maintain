@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the kept `Paths`, the count of reached entries `Scanned` and the
+//! - `WalkFound`: the kept `Paths`, the count of reached entries `Scanned` and the
 //!   walk's `Elapsed` time.
 //! - `MUST` count every entry the walk reached in `Scanned`, including the ones
 //!   the visitor refused (mechanism: `Walk::Fn::Fn` increments the counter for

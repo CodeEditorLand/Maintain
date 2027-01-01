@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: every switch the standalone `Run::Entry::Execute` entry accepts
+//! - `RunArgumentRunArgument`: every switch the standalone `Run::Entry::Execute` entry accepts
 //!   - working directory, profile, hot-reload, watch, live-reload port,
 //!   workbench, debug, level, Node.js environment and version, dependency
 //!   source, `KEY=VALUE` environment overrides, verbose, dry-run and the

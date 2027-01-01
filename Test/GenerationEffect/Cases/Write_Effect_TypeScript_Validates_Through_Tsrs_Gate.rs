@@ -1,7 +1,7 @@
 //! # Test::GenerationEffect::Cases::Write_Effect_TypeScript_Validates_Through_Tsrs_Gate: A `.ts` write refuses a tsrs type error on both the real and dry run without writing, and writes a valid script through the `Eliminate::Emit` gate.
 
 #[test]
-fn Fn() {
+fn Write_Effect_TypeScript_Validates_Through_Tsrs_Gate() {
 	let Scratch = Scratch::New("ts-gate");
 
 	let Bad = Scratch.At("Bad.ts");

@@ -3,7 +3,7 @@
 /// Assert `Save` commits the staged blob bytes and leaves the author's index
 /// intact.
 #[test]
-fn Fn() {
+fn Commits_The_Index_And_Keeps_It() {
 	let At = crate::Support::Scratch::Fn("save");
 
 	let Handle = crate::Support::Opened::Fn(&At);

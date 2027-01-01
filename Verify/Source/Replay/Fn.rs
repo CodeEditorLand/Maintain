@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(A:&Path, B:&Path) -> Result<Report::Struct, Fault::Enum>`: walks both
+//! - `Fn(A:&Path, B:&Path) -> Result<Report::ReplayReportRow, Fault::VerifyFaultEnum>`: walks both
 //!   roots, matches files by relative path and compares their bytes.
 //! - `MUST` compare bytes directly, not digests (mechanism: `One == Two` on
 //!   `fs::read` bytes; digests are computed only to name a divergence).
@@ -19,8 +19,8 @@
 ///
 /// # Errors
 ///
-/// Returns `Fault::Enum::Missing` when either root is not a directory, and
-/// `Fault::Enum::Read` when a directory or file cannot be read.
+/// Returns `Fault::VerifyFaultEnum::Missing` when either root is not a directory, and
+/// `Fault::VerifyFaultEnum::Read` when a directory or file cannot be read.
 pub fn Fn(A:&Path, B:&Path) -> Result<Report::ReplayReportRow, Fault::VerifyFaultEnum> {
 	let Left = Collect::Fn(A)?;
 

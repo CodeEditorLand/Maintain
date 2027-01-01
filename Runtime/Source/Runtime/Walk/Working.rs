@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a guard holding the walk's `Pending` counter; dropping it
+//! - `WalkWorking`: a guard holding the walk's `Pending` counter; dropping it
 //!   decrements the counter.
 //! - `Drop`: decrements `Pending` with `Ordering::SeqCst` so a waiting worker
 //!   sees the released slot.

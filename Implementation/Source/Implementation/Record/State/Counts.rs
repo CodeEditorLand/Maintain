@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The derived counts.
+//! - `StateCountsRow`: The derived counts.
 //!
 //! ## Limits
 //!

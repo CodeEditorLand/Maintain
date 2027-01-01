@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: The TypeScript shape of one resolved Rust type.
+//! - `ModelTs_Shape`: The TypeScript shape of one resolved Rust type.
 //!
 //! ## Limits
 //!

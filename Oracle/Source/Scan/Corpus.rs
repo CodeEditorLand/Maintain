@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: every module a corpus scan reported, and every file it did not.
+//! - `ScanCorpus`: every module a corpus scan reported, and every file it did not.
 //!
 //! ## Limits
 //!

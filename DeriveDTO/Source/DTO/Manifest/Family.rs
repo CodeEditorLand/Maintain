@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One Common DTO family in the typed family table.
+//! - `ManifestFamilyRow`: One Common DTO family in the typed family table.
 //! - `Const`: Every Common DTO family in manifest order.
 //!
 //! ## Limits
@@ -257,21 +257,21 @@ pub const Const:&[ManifestFamilyRow] = &[
 
 		Structs:&[
 			"Completion::CompletionContext::Struct",
-			"Completion::CompletionContext::TriggerKind::Enum",
+			"Completion::CompletionContext::TriggerKind::CompletionContextTriggerKind",
 			"Completion::CompletionItem::CompletionCompletionItem",
-			"Completion::CompletionList::Struct",
-			"Span::HoverResult::Struct",
-			"Span::MarkdownString::Struct",
+			"Completion::CompletionList::DTOCompletionList",
+			"Span::HoverResult::DTOHoverResult",
+			"Span::MarkdownString::DTOMarkdownString",
 			"Span::Location::Struct",
-			"Language::LanguageStatusItem::LanguageStatusSeverity::Enum",
-			"Language::LanguageStatusItem::Struct",
+			"Language::LanguageStatusItem::LanguageStatusSeverity::LanguageStatusItemLanguageStatusSeverity",
+			"Language::LanguageStatusItem::DTOLanguageStatusItem",
 			"Span::Position::Struct",
-			"Language::ProviderType::Enum",
+			"Language::ProviderType::DTOProviderType",
 			"Span::Range::Struct",
 			"Span::TextEdit::Struct",
-			"Language::SyntaxHighlighting::SyntaxHighlightingTokenFontStyle::Enum",
-			"Language::SyntaxHighlighting::Token::Struct",
-			"Language::SyntaxHighlighting::Struct",
+			"Language::SyntaxHighlighting::SyntaxHighlightingTokenFontStyle::SyntaxHighlightingSyntaxHighlightingTokenFontStyle",
+			"Language::SyntaxHighlighting::Token::SyntaxHighlightingToken",
+			"Language::SyntaxHighlighting::DTOSyntaxHighlighting",
 		],
 
 		Outputs:Outputs {
@@ -467,15 +467,15 @@ pub const Const:&[ManifestFamilyRow] = &[
 		Source:"Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO.rs",
 
 		Structs:&[
-			"Dialogs::Dialog::Struct",
-			"Dialogs::FileFilter::Struct",
+			"Dialogs::Dialog::DTODialog",
+			"Dialogs::FileFilter::DTOFileFilter",
 			"Prompts::InputBox::Struct",
 			"Dialogs::Message::Struct",
-			"Dialogs::Severity::Enum",
-			"Dialogs::OpenDialog::Struct",
-			"Prompts::QuickPickItem::Struct",
-			"Prompts::QuickPick::Struct",
-			"Dialogs::SaveDialog::Struct",
+			"Dialogs::Severity::DTOSeverityEnum",
+			"Dialogs::OpenDialog::DTOOpenDialog",
+			"Prompts::QuickPickItem::DTOQuickPickItem",
+			"Prompts::QuickPick::DTOQuickPick",
+			"Dialogs::SaveDialog::DTOSaveDialog",
 		],
 
 		Outputs:Outputs {
@@ -550,19 +550,19 @@ pub const Const:&[ManifestFamilyRow] = &[
 			"TextDiff::TextDiffMove::TextDiffTextDiffMove",
 			"TextDiff::TextDiffComplete::TextDiffTextDiffComplete",
 			"TextDiff::TextDiffResponse::TextDiffTextDiffResponse",
-			"Search::FileSearch::FindFiles2Options::Struct",
-			"Search::FileSearch::ExcludeSettingOptions::Enum",
+			"Search::FileSearch::FindFiles2Options::SearchFindFiles2Options",
+			"Search::FileSearch::ExcludeSettingOptions::SearchExcludeSettingOptions",
 			"Folder::WorkspaceEditUndoStep::FolderWorkspaceEditUndoStep",
 			"Folder::RemoteExecServer::FolderRemoteExecServer",
-			"Search::Shared::SearchOptions::Struct",
-			"Search::FileSearch::FileSearchQuery::Struct",
-			"Search::FileSearch::FileSearchOptions::Struct",
+			"Search::Shared::SearchOptions::SearchSearchOptions",
+			"Search::FileSearch::FileSearchQuery::SearchFileSearchQuery",
+			"Search::FileSearch::FileSearchOptions::SearchFileSearchOptions",
 			"Search::TextSearch::TextSearchQuery::Struct",
-			"Search::TextSearch::TextSearchPreviewOptions::Struct",
+			"Search::TextSearch::TextSearchPreviewOptions::SearchTextSearchPreviewOptions",
 			"Search::TextSearch::TextSearchOptions::Struct",
 			"Match::TextSearchRequestOptions::MatchTextSearchRequestOptions",
-			"Search::TextSearch::TextSearchResult::Struct",
-			"Search::TextSearch::TextSearchComplete::Struct",
+			"Search::TextSearch::TextSearchResult::SearchTextSearchResult",
+			"Search::TextSearch::TextSearchComplete::SearchTextSearchComplete",
 			"Match::ColumnRange::MatchColumnRange",
 			"Match::CaptureGroup::MatchCaptureGroup",
 			"Match::TextMatch::MatchTextMatch",

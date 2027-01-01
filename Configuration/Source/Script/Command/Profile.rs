@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>, <Chosen>, <Name>, <DryRun>) -> Type<()>`: runs one
-//!   `Action::Enum` against `.vscode/land-config.json` or one of the two static
+//!   `Action::ContractActionEnum` against `.vscode/land-config.json` or one of the two static
 //!   tables.
 //! - `MUST` read the profiles from `Configuration::Load::Workspace`, never a
 //!   second list (mechanism: `Source::Load::Fn`).

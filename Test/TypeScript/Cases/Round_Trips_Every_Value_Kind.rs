@@ -1,7 +1,7 @@
 //! # Test::TypeScript::Cases::Round_Trips_Every_Value_Kind: Every value kind round-trips through OXC.
 
 #[test]
-fn Fn() {
+fn Round_Trips_Every_Value_Kind() {
 	let Value = Value::Object(vec![
 		("Text".to_string(), Value::String("x".to_string())),
 		("Count".to_string(), Value::Number(7.0)),

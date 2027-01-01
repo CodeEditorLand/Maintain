@@ -3,7 +3,7 @@
 /// Assert changing a domain from `Complete` to `Partial` changes the
 /// fingerprint.
 #[test]
-fn Fn() {
+fn CoverageIsInTheKey() {
 	let Base = Record();
 
 	assert_ne!(

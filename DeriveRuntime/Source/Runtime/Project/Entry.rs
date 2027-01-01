@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one cache entry: `Arch`, the major-version directory `Major`,
+//! - `ProjectEntryRow`: one cache entry: `Arch`, the major-version directory `Major`,
 //!   and the exact installed `Version` without its leading `v`.
 //! - `MUST` carry the exact installed version, not the directory's major
 //!   (mechanism: separate `Major` and `Version` fields).

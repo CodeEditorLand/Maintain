@@ -2,7 +2,7 @@
 
 /// Every Codegen generator routes writes and comparisons through one stage.
 #[test]
-fn Fn() {
+fn Codegen_Generators_Share_One_Write_Stage() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	for Name in [

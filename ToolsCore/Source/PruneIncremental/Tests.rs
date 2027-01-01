@@ -19,8 +19,12 @@ use super::{
 	Render_JSON,
 	Run_With_Probe,
 	Scope,
+ 	SectionReport,
 	Session_Pattern,
 	Trash_Directory,
+ 	Validate_Candidate,
+ 	Validate_Options,
+ 	Validate_Section_Report,
 };
 
 fn TempDirectory(Name:&str) -> PathBuf {
@@ -1148,4 +1152,45 @@ fn BuildGcHookIsOffByDefaultAndParsesExplicitModes() {
 		Build_Gc_Mode_From_Value(Some("unexpected")),
 		Build_Gc_Mode::Off
 	);
+}
+
+#[test]
+fn ValidateHooksRefuseEmptyNamesIncompleteRowsAndCountMismatches() {
+	assert!(Validate_Options(&Options::default()).is_ok());
+	assert!(Validate_Options(&Options { Keep:0, ..Options::default() }).is_err());
+	assert!(Validate_Options(&Options { Budget:Some(0), ..Options::default() }).is_err());
+	let Complete = Candidate {
+		Kind:String::from("Session"),
+		Profile:None,
+		Crate:None,
+		Mode:None,
+		Name:String::from("LibraryMountain-a1b2c3d4-debug"),
+		Bytes:1,
+		MtimeMs:0,
+		Path:String::from("Target/debug/incremental/LibraryMountain-a1b2c3d4-debug"),
+		Selected:true,
+		Removed:false,
+		Parent:PathBuf::from("Target/debug/incremental"),
+		Full:PathBuf::from("Target/debug/incremental/LibraryMountain-a1b2c3d4-debug"),
+		IsDirectory:true,
+	};
+	assert!(Validate_Candidate(&Complete).is_ok());
+	for (Kind, Name, Path) in [
+		("", "LibraryMountain-a1b2c3d4-debug", "Target/debug/incremental/LibraryMountain-a1b2c3d4-debug"),
+		("Session", "", "Target/debug/incremental/LibraryMountain-a1b2c3d4-debug"),
+		("Session", "LibraryMountain-a1b2c3d4-debug", ""),
+	] {
+		let Invalid = Candidate {
+			Kind:String::from(Kind),
+			Name:String::from(Name),
+			Path:String::from(Path),
+			..Complete.clone()
+		};
+		assert!(Validate_Candidate(&Invalid).is_err(), "empty Kind, Name or Path must be refused");
+	}
+	assert!(Validate_Candidate(&Candidate { Removed:true, Selected:false, ..Complete }).is_err());
+	assert!(Validate_Section_Report(&SectionReport { Kind:String::from("Incremental"), Path:String::from("Target/debug/incremental"), CandidateCount:1, SelectedCount:1, ..SectionReport::default() }).is_ok());
+	assert!(Validate_Section_Report(&SectionReport { Kind:String::new(), Path:String::from("Target/debug/incremental"), ..SectionReport::default() }).is_err());
+	assert!(Validate_Section_Report(&SectionReport { Kind:String::from("Incremental"), Path:String::new(), ..SectionReport::default() }).is_err());
+	assert!(Validate_Section_Report(&SectionReport { Kind:String::from("Incremental"), Path:String::from("Target/debug/incremental"), CandidateCount:1, SelectedCount:2, ..SectionReport::default() }).is_err());
 }

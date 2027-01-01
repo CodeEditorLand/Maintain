@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One state of the implementation-state machine.
+//! - `StateStateRowRow`: One state of the implementation-state machine.
 //!
 //! ## Limits
 //!

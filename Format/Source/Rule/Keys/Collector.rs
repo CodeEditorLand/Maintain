@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The Rust AST walk: `json!` brace groups and struct literals.
+//! - `KeysCollector`: The Rust AST walk: `json!` brace groups and struct literals.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: A boolean connective the consumer has a lowering for.
+//! - `ExpressionLogic`: A boolean connective the consumer has a lowering for.
 //!
 //! ## Limits
 //!

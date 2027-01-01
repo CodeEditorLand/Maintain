@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the Element package name, host triple, target triple, Cargo
+//! - `RecordContextRow`: the Element package name, host triple, target triple, Cargo
 //!   profile and sorted enabled features; `Cargo` reads them from Cargo's
 //!   environment.
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a `Cargo.toml` as `Path`, `Lines` split on `\n`, and recognised
+//! - `CargoFile`: a `Cargo.toml` as `Path`, `Lines` split on `\n`, and recognised
 //!   dependency `Entries`.
 //! - `Lines` MUST join with `\n` to reproduce the file exactly.
 //! - `Entries` MUST index lines in `Lines`.

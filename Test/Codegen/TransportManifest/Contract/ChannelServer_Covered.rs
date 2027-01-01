@@ -2,7 +2,7 @@
 
 /// Every ChannelServer pair aliases an IPC channel or is classified.
 #[test]
-fn Fn() {
+fn ChannelServer_Covered() {
 	let Model = crate::Support::Model::Fn();
 
 	let Pairs = crate::Support::ChannelServer::Fn();

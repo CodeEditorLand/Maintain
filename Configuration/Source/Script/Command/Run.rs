@@ -9,7 +9,7 @@
 //!   error until it has an arm (mechanism: `match Operation`).
 //! - `MUST` pass `<DryRun>` to every arm, and `<LandRoot>` unchanged
 //!   (mechanism: each arm's call).
-//! - `MUST` default `Profile`'s action to `Action::Enum::List` when the caller
+//! - `MUST` default `Profile`'s action to `Action::ContractActionEnum::List` when the caller
 //!   gave none (mechanism: `Take_Some_Or` in the `Profile` arm).
 //!
 //! ## Limits

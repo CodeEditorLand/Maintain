@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<Resolved>) -> String`: render `mode <mode> | roots <roots> | chain
 //!   <count>` from `Resolved.Mode`, `Scope::Struct::Roots` and the length of
-//!   `Registry::Struct::Chain`.
+//!   `Registry::PolicyRegistry::Chain`.
 //! - `MUST` name what it counts: the line labels `mode`, `roots` and `chain`.
 //! - `MUST NOT` judge the policy: it reports the resolved fields only.
 //!

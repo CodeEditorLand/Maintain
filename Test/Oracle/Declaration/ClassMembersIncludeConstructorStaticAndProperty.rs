@@ -3,7 +3,7 @@
 /// Assert a class reports its constructor, static method, property and
 /// instance method.
 #[test]
-fn Fn() {
+fn ClassMembersIncludeConstructorStaticAndProperty() {
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	let Client = crate::Support::Named::Fn(&Report, "Client");

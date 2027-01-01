@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one handler export, its derived wire name and the
+//! - `ProjectHandlerRow`: one handler export, its derived wire name and the
 //!   repository-relative file it was declared in. A legacy `pub async fn
 //!   handle_*` row carries its Rust function name and leaves `Module` empty; a
 //!   Mountain ARRT export carries its Rust export name (`Fn`, `Route`,

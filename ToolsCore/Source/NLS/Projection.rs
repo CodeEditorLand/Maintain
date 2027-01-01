@@ -43,6 +43,9 @@
 //!   `Common::Localization::LocaleLabels` registry.
 //! - No JSON intermediate is written: rows are typed structs rendered directly
 //!   to Rust and TypeScript.
+//! - `Locale_Visitor` is the internal lifetime-bound OXC AST visitor that
+//!   accumulates `LocaleRow`s and discovery flags; it is parser mechanism
+//!   state, not a domain row or Container body.
 //!
 //! Because: extension manifest localization and locale labels are derived once
 //! from the pinned inputs into typed projections that consumers compile, while
@@ -636,7 +639,9 @@ fn Collect_Label_Rows() -> Vec<LabelRow> {
 	Rows
 }
 
-/// Visitor extracting the two upstream locale arrays.
+/// Internal OXC AST visitor state extracting the two upstream locale arrays
+/// into typed rows; carries discovery flags. Not a domain row or Container
+/// body.
 struct Locale_Visitor {
 	Rows:Vec<LocaleRow>,
 

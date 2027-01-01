@@ -8,7 +8,7 @@
 //!   and `HashSet` wherever the key or element is ordered and no external
 //!   contract requires the std type.
 //! - Scanned scopes: every `.rs` file under `Substrate`, `Element` and
-//!   `Container`; workspace-excluded paths, `Generated`/`generated`,
+//!   `TelemetryStack`; workspace-excluded paths, `Generated`/`generated`,
 //!   `Documentation`, build output, caches and vendored `Dependency` trees are
 //!   skipped.
 //! - The scanner masks line and nested block comments, normal and byte

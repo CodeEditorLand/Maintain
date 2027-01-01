@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait`: The one operation a caller may perform while the arena is alive.
+//! - `ParseVisit`: The one operation a caller may perform while the arena is alive.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 
 /// Rest fact rows are each covered or classified exactly once.
 #[test]
-fn Fn() {
+fn Rest_Facts_Classified() {
 	let Model = crate::Support::Model::Fn();
 
 	let Knowledge = crate::Support::Root::Fn().join("Target/Knowledge.redb");

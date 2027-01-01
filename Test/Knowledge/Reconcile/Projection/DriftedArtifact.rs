@@ -2,7 +2,7 @@
 
 /// A receipt whose artifact was rewritten no longer qualifies the operation.
 #[test]
-fn Fn() {
+fn DriftedArtifact() {
 	let Each = crate::Support::Root::Fn("drifted");
 
 	crate::Support::Plan::Fn(&Each, &["A"]);

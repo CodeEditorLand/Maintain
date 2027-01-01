@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one extraction pass over one module: `Candidate` call sites
+//! - `ProjectReceiptRowType`: one extraction pass over one module: `Candidate` call sites
 //!   seen, `Recognized` sites that produced a record, and `Unsupported` sites
 //!   whose arguments could not be read.
 //! - `MUST` keep `Unsupported` as the difference between `Candidate` and

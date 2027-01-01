@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: What one extraction is asked for.
+//! - `ExtractRequestRow`: What one extraction is asked for.
 //!
 //! ## Limits
 //!

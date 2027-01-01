@@ -2,7 +2,7 @@
 
 /// The pinned channel registry yields its wires and route metadata.
 #[test]
-fn Fn() {
+fn Channel_Table_Pinned_ChannelRs() {
 	let Text = crate::Support::Land::Fn(
 		"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 	);

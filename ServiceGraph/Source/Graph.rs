@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: services and consumers from the Rest facts, import/refined maps
+//! - `ServiceGraphGraphRow`: services and consumers from the Rest facts, import/refined maps
 //!   per module, statically resolved registrations indexed by service id, and
 //!   unresolved/dynamic registration rows.
 //!

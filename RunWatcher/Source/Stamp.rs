@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the byte length and last-modified time observed for one file.
+//! - `RunWatcherStamp`: the byte length and last-modified time observed for one file.
 //!
 //! ## Limits
 //!

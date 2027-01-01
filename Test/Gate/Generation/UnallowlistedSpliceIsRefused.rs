@@ -15,7 +15,7 @@
 //!   tree Gate or writes generated artifacts.
 
 #[test]
-fn Fn() {
+fn UnallowlistedSpliceIsRefused() {
 	let _Serial = Serial::Fn();
 
 	let Root = Scratch::Dir::Fn("land-gate-emission", "fixtures");

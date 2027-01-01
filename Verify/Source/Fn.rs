@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(A, B) -> Result<Replay::Report::Struct, Fault::Enum>`: compares two
+//! - `Fn(A, B) -> Result<Replay::Report::ReplayReportRow, Fault::VerifyFaultEnum>`: compares two
 //!   trees through `Replay::Fn`.
-//! - Refuses an absent root as `Fault::Enum::Missing` and a read failure as
-//!   `Fault::Enum::Read`.
+//! - Refuses an absent root as `Fault::VerifyFaultEnum::Missing` and a read failure as
+//!   `Fault::VerifyFaultEnum::Read`.
 //!
 //! ## Limits
 //!
@@ -15,8 +15,8 @@
 ///
 /// # Errors
 ///
-/// Returns `Fault::Enum::Missing` when either root is not a directory, and
-/// `Fault::Enum::Read` when a directory or file cannot be read.
+/// Returns `Fault::VerifyFaultEnum::Missing` when either root is not a directory, and
+/// `Fault::VerifyFaultEnum::Read` when a directory or file cannot be read.
 pub fn Fn(
 	A: &Path,
 	B: &Path,

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the three totals of one pass: `FilesProcessed`, `FilesModified`
+//! - `CLIEliminateStatsRow`: the three totals of one pass: `FilesProcessed`, `FilesModified`
 //!   and `BindingsInlined`.
 //! - `Struct::default() -> Struct`: every total zero (mechanism: derived
 //!   `Default`).

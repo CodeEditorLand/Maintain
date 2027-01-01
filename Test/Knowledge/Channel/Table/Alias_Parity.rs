@@ -3,7 +3,7 @@
 /// The generators read the Common alias consts and apply the declared
 /// TypeScript spelling to both mirrors.
 #[test]
-fn Fn() {
+fn Alias_Parity() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Land = Root.join("../..");

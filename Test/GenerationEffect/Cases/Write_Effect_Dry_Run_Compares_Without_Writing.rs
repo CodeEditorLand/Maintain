@@ -1,7 +1,7 @@
 //! # Test::GenerationEffect::Cases::Write_Effect_Dry_Run_Compares_Without_Writing: A dry-run `Write` reports whether the bytes differ without creating the file.
 
 #[test]
-fn Fn() {
+fn Write_Effect_Dry_Run_Compares_Without_Writing() {
 	let Scratch = Scratch::New("dry-write");
 
 	let At = Scratch.At("Out.json");

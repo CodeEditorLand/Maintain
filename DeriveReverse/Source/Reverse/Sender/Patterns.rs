@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the compiled patterns one sender scan reuses.
+//! - `SenderPatterns`: the compiled patterns one sender scan reuses.
 //!
 //! ## Limits
 //!

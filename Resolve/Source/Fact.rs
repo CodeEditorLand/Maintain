@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the document a producer writes beside its output: `Schema` and
+//! - `ResolveFact`: the document a producer writes beside its output: `Schema` and
 //!   `Services`.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 
 /// Every Mapped row appears as a Rust alias in its family's Mountain output.
 #[test]
-fn Fn() {
+fn MappedAliasesAreEmitted() {
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Project = DeriveDTO::DTO::Derive::Surface::Fn::Fn(&Root)

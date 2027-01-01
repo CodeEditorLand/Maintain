@@ -2,7 +2,7 @@
 
 /// Assert every pair of vector cases has a distinct build key.
 #[test]
-fn Fn() {
+fn EveryCaseIsADistinctBuild() {
 	let Cases = Cases();
 
 	for (Index, Each) in Cases.iter().enumerate() {

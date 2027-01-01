@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishCrossVerifiesAllTrees: PublishCrossVerifiesAllTrees
 
 #[test]
-fn Fn() {
+fn PublishCrossVerifiesAllTrees() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-cross");

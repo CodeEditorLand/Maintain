@@ -2,18 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the opened upstream repository, the validated pinned commit, the
+//! - `DemandSession`: the opened upstream repository, the validated pinned commit, the
 //!   Salsa database that memoises lowerings and the interned source inputs
 //!   keyed by `(scope, type)`.
-//! - `Open::Fn(Editor, Revision) -> Result::Type<Self>`: opens the pinned
+//! - `Open::Fn(Editor, Revision) -> Result::ContractResultType<Self>`: opens the pinned
 //!   upstream repository; nothing is read from the tree until a demand asks.
-//! - `Read::Fn(&self, Locator) -> Result::Type<String>`: reads one pinned blob
+//! - `Read::Fn(&self, Locator) -> Result::ContractResultType<String>`: reads one pinned blob
 //!   under `src/` ending in `.ts`.
-//! - `Imported::Fn(&self, Locator, Text) -> Result::Type<Vec<Dependency>>`:
+//! - `Imported::Fn(&self, Locator, Text) -> Result::ContractResultType<Vec<Dependency>>`:
 //!   resolves the class imports of one pinned module at the same revision,
 //!   dependencies first, including default, namespace and re-exported types and
 //!   types reachable only through an import cycle.
-//! - `Evaluate::Fn(&self, Request, Name) -> Result::Type<Reply>`: answers one
+//! - `Evaluate::Fn(&self, Request, Name) -> Result::ContractResultType<Reply>`: answers one
 //!   named demand by lowering its type and import closure through
 //!   `DeriveEditor::Editor::Extract::Projection::Fn::Fn` inside a tracked Salsa
 //!   function.

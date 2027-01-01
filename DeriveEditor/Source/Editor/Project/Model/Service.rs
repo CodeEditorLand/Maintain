@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One service identity.
+//! - `ModelService`: One service identity.
 //!
 //! ## Limits
 //!

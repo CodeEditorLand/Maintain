@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `sky://` provenance row: the channel wire name and the
+//! - `ProjectEmit`: one `sky://` provenance row: the channel wire name and the
 //!   repository-relative file that emits it, declares its `EVENT` wire or
 //!   resolves as a helper caller of an emitting module.
 //! - `MUST` carry the exact wire literal from the call argument (mechanism:

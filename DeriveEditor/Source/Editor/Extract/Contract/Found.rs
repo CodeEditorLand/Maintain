@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: What one walk of the program produced.
+//! - `ContractFound`: What one walk of the program produced.
 //!
 //! ## Limits
 //!

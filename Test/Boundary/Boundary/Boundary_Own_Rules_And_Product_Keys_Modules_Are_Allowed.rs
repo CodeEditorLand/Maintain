@@ -4,7 +4,7 @@
 /// `Fact/Keys.rs` paths and `*Policy.json` names are not forbidden references;
 /// a real `Research/Keys.rs` reference is still refused.
 #[test]
-fn Fn() {
+fn Boundary_Own_Rules_And_Product_Keys_Modules_Are_Allowed() {
 	let Root = crate::Support::Temp_Root::Fn("boundary-self-scan");
 
 	let Maintain = Root.join("Element/Maintain");

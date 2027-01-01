@@ -2,7 +2,7 @@
 
 /// Every EffectClaims row resolves or is classified.
 #[test]
-fn Fn() {
+fn Effect_Claims_Covered() {
 	let Model = crate::Support::Model::Fn();
 
 	let Store_Path = crate::Support::Root::Fn()

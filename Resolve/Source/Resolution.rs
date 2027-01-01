@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the mechanism a service is resolved by, as the fact declares it:
+//! - `ResolveResolution`: the mechanism a service is resolved by, as the fact declares it:
 //!   `Mechanism`, `Module`, `Key` and `Evidence`.
 //!
 //! ## Limits

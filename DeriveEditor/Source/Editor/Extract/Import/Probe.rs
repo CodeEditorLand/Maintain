@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The declaration probe.
+//! - `ImportProbe`: The declaration probe.
 //!
 //! ## Limits
 //!

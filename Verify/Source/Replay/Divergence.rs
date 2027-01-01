@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one file that differs between the two trees: `Path`, `A` and
+//! - `ReplayDivergence`: one file that differs between the two trees: `Path`, `A` and
 //!   `B`.
 //!
 //! ## Limits

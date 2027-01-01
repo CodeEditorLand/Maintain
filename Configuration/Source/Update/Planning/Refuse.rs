@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Resolved>, <Target>, <Name>, <Parsed>) -> Option<Refusal::Struct>`:
+//! - `Fn(<Resolved>, <Target>, <Name>, <Parsed>) -> Option<Refusal::ModelRefusal>`:
 //!   decides whether one write to one entry is refused, in order: vendored
 //!   boundary, unreadable manifest, policy reject list.
 //! - `MUST` refuse a manifest inside `Dependency/` unless

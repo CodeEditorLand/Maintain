@@ -4,7 +4,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: clap `Parser` for every environment-driven build switch; each
+//! - `BuildArgument`: clap `Parser` for every environment-driven build switch; each
 //!   switch field has a PascalCase long flag and an environment variable name,
 //!   the directory, name and prefix fields have a `Fallback` default, and
 //!   `Command` is the required trailing command.

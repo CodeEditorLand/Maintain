@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One operation parameter.
+//! - `ModelParameter`: One operation parameter.
 //!
 //! ## Limits
 //!

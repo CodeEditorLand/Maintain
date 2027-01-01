@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target: &Repository::Struct, DryRun: bool) -> Type<String>`: rename
+//! - `Fn(Target: &Repository::RepositoryRepository, DryRun: bool) -> Type<String>`: rename
 //!   `origin` to `Source` when `origin` exists and `Source` does not, returning
 //!   a status line.
 //! - `MUST NOT` rename when both `origin` and `Source` exist or when `origin`

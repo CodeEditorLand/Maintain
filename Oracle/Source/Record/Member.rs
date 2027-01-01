@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one member of a declaration.
+//! - `RecordMember`: one member of a declaration.
 //!
 //! ## Limits
 //!

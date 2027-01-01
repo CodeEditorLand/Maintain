@@ -3,7 +3,7 @@
 /// Assert the reader asks for exactly the environment names the inventory
 /// declares.
 #[test]
-fn Fn() {
+fn TheReaderAsksOnlyForTheDeclaredNames() {
 	let Inventory = crate::Support::InventoryOf::Fn();
 
 	let Asked:RefCell<Vec<String>> = RefCell::new(Vec::new());

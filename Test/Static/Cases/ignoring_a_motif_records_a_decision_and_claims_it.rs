@@ -3,7 +3,7 @@
 /// Assert `Ignore` records the `Ignore` decision, claims the motif and
 /// refuses an absent motif.
 #[test]
-fn Fn() {
+fn Ignoring_A_Motif_Records_A_Decision_And_Claims_It() {
 	let Fixture = Fixture::New("ignore");
 
 	let Store = Fixture.Store();

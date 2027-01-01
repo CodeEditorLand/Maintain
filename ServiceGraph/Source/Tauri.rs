@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `Consumers` managed type -> consuming files, `Providers` with
+//! - `ServiceGraphTauri`: `Consumers` managed type -> consuming files, `Providers` with
 //!   derived types, `MissingProviders`, `UnresolvedProviders` and
 //!   `ManagedWithoutConsumers`.
 //!

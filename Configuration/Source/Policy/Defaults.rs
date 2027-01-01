@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Policy::Struct`: return the complete policy every verb reads:
+//! - `Fn() -> Policy::MaintainPolicy`: return the complete policy every verb reads:
 //!   each key takes its `Policy::Fallback` default and every list is empty.
 //! - `MUST` return a complete policy: every nested shape is constructed here,
 //!   so a verb never sees a missing field (mechanism: struct literal).

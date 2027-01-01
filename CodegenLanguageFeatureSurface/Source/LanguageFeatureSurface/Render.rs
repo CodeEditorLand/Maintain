@@ -9,7 +9,7 @@
 //!   "Surface_Generated")]` functions: the artifact function
 //!   (`ProviderType::DTOProviderType -> Option<&'static str>` surface), `Provide_Method`
 //!   and `Prepare_Method`.
-//! - `MUST` render every arm from the one `Derive::Struct` passed in.
+//! - `MUST` render every arm from the one `Derive::LanguageFeatureSurfaceDerive` passed in.
 //!
 //! ## Limits
 //!

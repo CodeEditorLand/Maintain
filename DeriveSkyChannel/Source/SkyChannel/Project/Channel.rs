@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `sky://` channel, the files whose emit or resolved helper
+//! - `ProjectChannelRow`: one `sky://` channel, the files whose emit or resolved helper
 //!   call names it, and whether Sky has a listener for it.
 //! - `MUST` keep the emitter files in scan order and allow a file to appear
 //!   once per call site (mechanism: `Vec`).

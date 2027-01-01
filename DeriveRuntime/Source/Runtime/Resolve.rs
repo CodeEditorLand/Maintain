@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Entries:&[Entry::Struct], Requirement:&str, Arch:&str) ->
-//!   Type<Resolution::Struct>`: find the entry for `Arch` and the requirement's
+//! - `Fn(Entries:&[Entry::ProjectEntryRow], Requirement:&str, Arch:&str) ->
+//!   Type<Resolution::ProjectResolution>`: find the entry for `Arch` and the requirement's
 //!   major, and return whether its `Version` equals the requirement exactly.
 //! - `MUST` strip one leading `v` from `Requirement` before comparing
 //!   (mechanism: `trim_start_matches('v')`).

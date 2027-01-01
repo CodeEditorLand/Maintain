@@ -3,7 +3,7 @@
 /// Assert every case's build key equals the recorded key and is 64
 /// lower-case hexadecimal characters.
 #[test]
-fn Fn() {
+fn BuildIsTheVectorKey() {
 	for Each in Cases() {
 		let Key = Fingerprint::Fn(&Each.Identity);
 

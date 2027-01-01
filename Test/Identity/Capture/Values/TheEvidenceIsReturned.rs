@@ -3,7 +3,7 @@
 /// Assert the returned evidence matches the record's revision and
 /// configuration digests and the inventory's lockfile.
 #[test]
-fn Fn() {
+fn TheEvidenceIsReturned() {
 	let Inventory = crate::Support::InventoryOf::Fn();
 
 	let (Record, Evidence) = Capture::Fn(&Inventory, Environment)

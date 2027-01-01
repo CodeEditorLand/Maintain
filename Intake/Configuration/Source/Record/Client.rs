@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a configured development-mode exchange client; `Cargo` builds it
+//! - `RecordClient`: a configured development-mode exchange client; `Cargo` builds it
 //!   from the environment, `Call` sends one request, `ReadRequire` reads a
 //!   `Require` document and `RecordPath` names a content-addressed record.
 //!

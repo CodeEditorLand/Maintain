@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one workbench's feature set: `Description`, `Coverage`,
+//! - `WorkbenchFeatureRow`: one workbench's feature set: `Description`, `Coverage`,
 //!   `Complexity`, `Polyfills`, `MountainProviders`, `WindServices`,
 //!   `ElectronAPIs`, `Recommended` and `RecommendedFor`, all optional.
 //! - `Lookup::Fn(Configuration, Name) -> Option<&Struct>`: the feature set
@@ -20,7 +20,7 @@
 //! - Does not treat an absent switch as off: an absent switch is `None`, and
 //!   the reader decides.
 //!
-//! Cohesive mechanism: `Lookup::Fn` borrows the `Struct` it looks up; the
+//! Cohesive mechanism: `Lookup::Fn` borrows the `WorkbenchFeatureRow` it looks up; the
 //! record and its lookup stay in the one file.
 
 pub mod Lookup {
@@ -28,7 +28,7 @@ pub mod Lookup {
 	//!
 	//! ## Contract
 	//!
-	//! - `Fn(Configuration, Name) -> Option<&Feature::Struct>`: the feature set
+	//! - `Fn(Configuration, Name) -> Option<&Feature::WorkbenchFeatureRow>`: the feature set
 	//!   `Configuration.Workbench.Features` declares under `Name`.
 	//! - `MUST NOT` panic on a miss: an absent block or an unknown name is
 	//!   `None` (mechanism: `Option` and the `match` arms).

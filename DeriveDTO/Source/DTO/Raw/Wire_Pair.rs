@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One parsed wire pair of the `DefineTargets!` macro.
+//! - `RawWire_Pair`: One parsed wire pair of the `DefineTargets!` macro.
 //!
 //! ## Limits
 //!

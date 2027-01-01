@@ -3,7 +3,7 @@
 /// Assert one absorb moves the store, writes a working pointer and is a
 /// no-op the second time.
 #[test]
-fn Fn() {
+fn Moves_The_Store_And_Leaves_A_Working_Pointer() {
 	let At = crate::Support::Scratch::Fn("absorb");
 
 	let Handle = crate::Support::Opened::Fn(&At);

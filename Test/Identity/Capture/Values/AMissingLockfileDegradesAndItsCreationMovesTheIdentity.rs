@@ -3,7 +3,7 @@
 /// Assert a missing lockfile degrades dependency coverage and creating it
 /// moves the identity.
 #[test]
-fn Fn() {
+fn AMissingLockfileDegradesAndItsCreationMovesTheIdentity() {
 	let Package = TestSupport::Scratch::Dir::Fn("Maintain-Identity", "package");
 
 	let Lock = Package.join("Cargo.lock");

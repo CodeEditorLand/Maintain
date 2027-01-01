@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Canonical::Fn::Fn(Profile::Enum::Declared, <Case>)`: equals the canonical
+//! - `Canonical::Fn::Fn(Profile::IdentityProfile::Declared, <Case>)`: equals the canonical
 //!   bytes recorded in `Fixture/Cases.json` for every case.
 //! - `Fingerprint::Fn(<Case>)`: equals the recorded build key, is 64 lower-case
 //!   hexadecimal characters, and is distinct per case.

@@ -8,11 +8,11 @@
 //!   unresolved items.
 //! - `Scan::Tree::Fn(Source) -> Corpus`: run `Module::Parse::Fn` over every
 //!   module a `Source` exposes, recording skipped files and ignored extensions.
-//! - `Origin::Source::Trait`: a pinned source of module paths and bytes,
+//! - `Origin::Source::OriginSourceTrait`: a pinned source of module paths and bytes,
 //!   labelled with one revision.
-//! - `Origin::Working::Struct`: a working-tree source labelled with a
+//! - `Origin::Working::OriginWorking`: a working-tree source labelled with a
 //!   caller-asserted revision.
-//! - `Origin::Git::Struct`: a source pinned to a 40-character commit ID in a
+//! - `Origin::Git::OriginGit`: a source pinned to a 40-character commit ID in a
 //!   Git repository.
 //! - `MUST` record `Evidence` for every declaration and member: source SHA-256,
 //!   byte range, line range and span SHA-256.
@@ -41,7 +41,7 @@
 //! and verify the claim.
 //!
 //! Cohesive mechanism: the report schema types, `Module::Parse::Fn`,
-//! `Scan::Tree::Fn` and the `Origin::Source::Trait` implementations form one
+//! `Scan::Tree::Fn` and the `Origin::Source::OriginSourceTrait` implementations form one
 //! declaration-surface mechanism; the categories separate the schema, scan,
 //! origin and parse helpers.
 //!

@@ -60,7 +60,7 @@
 //!
 //! - The ratchet patterns are line-oriented Rust `regex` scans over production
 //!   Rust and TypeScript/JavaScript. Rust scans `Element`, `Substrate` and
-//!   `Container` (root Cargo workspace excludes are skipped); TypeScript scans
+//!   `TelemetryStack` (root Cargo workspace excludes are skipped); TypeScript scans
 //!   `Element/Sky/Source`, `Element/Cocoon/Source`, `Element/Wind/Source` and
 //!   `Element/Common/TypeScript`. Test files, items carrying `#[cfg(test)]`
 //!   (parsed with `syn` for their line ranges), generated output, test-harness
@@ -70,7 +70,7 @@
 //!   Hosted/Common owners and legitimate exceptions: persisted or external ID
 //!   hashing, the Wind timer proxy and Hosted process monotonic deadlines.
 //! - The `.fcd` scan covers the authored trees (`Element`, `Substrate`,
-//!   `Container`, `Script`, `Documentation`, `Model`, `Require`, `.config`,
+//!   `TelemetryStack`, `Script`, `Documentation`, `Model`, `Require`, `.config`,
 //!   `.github`, `.vscode`, `.cargo`) plus the top-level authored files, while
 //!   skipping build output, vendored dependencies and generated rustdoc. It
 //!   excludes only the validator's own sources/tests and the validator
@@ -111,7 +111,7 @@ pub const Baseline_Relative:&str =
 /// Language scanned by one ratchet rule.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Ratchet_Language {
-	/// Production Rust under `Element`, `Substrate` and `Container`.
+	/// Production Rust under `Element`, `Substrate` and `TelemetryStack`.
 	Rust,
 
 	/// Production TypeScript/JavaScript under the shared TypeScript roots.

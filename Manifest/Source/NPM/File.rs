@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `package.json` with `Path`, the original `Text` and the
+//! - `NPMFileRow`: one `package.json` with `Path`, the original `Text` and the
 //!   parsed strict-JSON `Data`.
 //! - `MUST` keep `Text` so a write can prove whether the serialised result
 //!   differs.

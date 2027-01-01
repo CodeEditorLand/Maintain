@@ -2,7 +2,7 @@
 
 /// A complete publication removes the records the previous one selected.
 #[test]
-fn Fn() {
+fn ReplaceRemovesStaleRecords() {
 	let Root = crate::Support::Root::Fn("replace");
 
 	let Directory = Root.join("Target/Knowledge/Plan");

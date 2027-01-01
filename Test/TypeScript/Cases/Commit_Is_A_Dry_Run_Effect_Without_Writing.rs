@@ -1,7 +1,7 @@
 //! # Test::TypeScript::Cases::Commit_Is_A_Dry_Run_Effect_Without_Writing: A dry-run commit reports the changed bytes without writing.
 
 #[test]
-fn Fn() {
+fn Commit_Is_A_Dry_Run_Effect_Without_Writing() {
 	let mut Each = TypeScriptMachine::Read("export const A = 1;\n").expect("reads");
 
 	Each.Compose("A", Value::Number(2.0)).expect("compose");

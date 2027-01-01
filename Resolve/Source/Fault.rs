@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: why a resolution could not be performed: `Missing`, `Read` and
+//! - `ResolveFaultEnum`: why a resolution could not be performed: `Missing`, `Read` and
 //!   `Schema`.
 //! - `ImplDisplay`: the `Display` message for each fault.
 //!
@@ -10,7 +10,7 @@
 //!
 //! - Carries a reason string; it never retries.
 //!
-//! Schema index: this file declares its children and owns `Enum`.
+//! Schema index: this file declares its children and owns `ResolveFaultEnum`.
 
 pub mod ImplDisplay;
 

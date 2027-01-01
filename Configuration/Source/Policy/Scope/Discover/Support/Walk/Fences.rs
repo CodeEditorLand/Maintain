@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The policy's two fences, prepared once for the whole walk.
+//! - `WalkFences`: The policy's two fences, prepared once for the whole walk.
 //!
 //! ## Limits
 //!

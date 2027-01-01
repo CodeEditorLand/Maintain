@@ -29,7 +29,7 @@
 //! Because: the ignore files already answer what is ignored, without opening
 //! every ignored directory.
 //!
-//! Implementation detail: `Names::Const`, `Fences::Struct`, `Enter`,
+//! Implementation detail: `Names::Const`, `Fences::WalkFences`, `Enter`,
 //! `Keep::Fn`, `Record::Fn`, `Below::Fn`, `IsVendor::Fn`, `Cleaned::Fn`,
 //! `Clean::Fn`, `UnderRoots::Fn` and `Classify::Fn` are used by `Fn` alone.
 

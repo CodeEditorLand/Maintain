@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the specifier as written, the imported or local name, and the
+//! - `ImportBinding`: the specifier as written, the imported or local name, and the
 //!   kind of binding that takes it.
 //!
 //! ## Limits

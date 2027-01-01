@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: why a reconciliation could not be performed: `Plan`, `Receipt` and
+//! - `ReconcileFaultEnum`: why a reconciliation could not be performed: `Plan`, `Receipt` and
 //!   `Variant`.
 //! - `ImplDisplay`: the `Display` message for each fault.
 //!
@@ -10,7 +10,7 @@
 //!
 //! - Carries a reason string; it never retries.
 //!
-//! Schema index: this file declares its children and owns `Enum`.
+//! Schema index: this file declares its children and owns `ReconcileFaultEnum`.
 
 pub mod ImplDisplay;
 

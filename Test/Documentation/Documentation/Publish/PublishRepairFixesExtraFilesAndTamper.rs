@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishRepairFixesExtraFilesAndTamper: PublishRepairFixesExtraFilesAndTamper
 
 #[test]
-fn Fn() {
+fn PublishRepairFixesExtraFilesAndTamper() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Scratch::Fn("documentation-publish-repair");

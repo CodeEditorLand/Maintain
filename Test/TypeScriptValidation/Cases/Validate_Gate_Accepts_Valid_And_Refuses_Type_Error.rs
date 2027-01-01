@@ -1,7 +1,7 @@
 //! # Test::TypeScriptValidation::Cases::Validate_Gate_Accepts_Valid_And_Refuses_Type_Error: `Validate::Gate::Fn` accepts a well-typed script and refuses a type error with the structured `TS` diagnostic code, label and position.
 
 #[test]
-fn Fn() {
+fn Validate_Gate_Accepts_Valid_And_Refuses_Type_Error() {
 	let At = Path::new("Element/Generated/TypeScriptValidation.ts");
 
 	Gate("Valid", "export const Value: number = 1;\n", At)

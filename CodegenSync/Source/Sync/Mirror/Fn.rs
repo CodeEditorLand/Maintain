@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<LandRoot>, Request::Struct) -> Type<Artefact::Struct>`: read the
+//! - `Fn(<LandRoot>, Request::MirrorRequestRow) -> Type<Artefact::SyncArtefact>`: read the
 //!   sorted pairs through `Pairs::Fn`, render the `default` table through
 //!   `Render::Fn` (`Generator::Codegen::Engine::Table::Render`; TypeScript
 //!   `Model::Value::Enum` through the `Machine` without the tsrs gate) and

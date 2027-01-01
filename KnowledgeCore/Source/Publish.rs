@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Store, Element, Kind, At, Variant, Round) ->
-//!   Result<Record::Artefact::Type, String>`: delegates digesting and writing
+//!   Result<Record::Artefact::RecordArtefact, String>`: delegates digesting and writing
 //!   to `Store::Runtime::Publish::Fn` and returns the artefact record with the
 //!   caller's `Round` and the record schema.
 //! - `MUST` use `Store::Runtime::Publish::Fn` as the only digest and store

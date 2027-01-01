@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target:&Repository::Struct, Operation:Verb::Enum, DryRun:bool) ->
+//! - `Fn(Target:&Repository::RepositoryRepository, Operation:Verb::CommandVerbEnum, DryRun:bool) ->
 //!   Type<String>`: render one repository's block for `Operation`: `Show::Fn`
 //!   for `Status`, a `Line::Fn` over the operation's result for `Hooks`,
 //!   `Sync`, `Absorb`, `Garbage`, `CommitGraph`, `PruneRemote`, `Transport` and
@@ -10,7 +10,7 @@
 //!   itself.
 //! - `MUST` return the block as a value, never print from inside a worker
 //!   (mechanism: `Type<String>` return).
-//! - `MUST` name every `Verb::Enum` variant with an arm (mechanism: exhaustive
+//! - `MUST` name every `Verb::CommandVerbEnum` variant with an arm (mechanism: exhaustive
 //!   `match`).
 //! - Refuses a selected operation's failure by returning it (mechanism:
 //!   `Result` via `?`).

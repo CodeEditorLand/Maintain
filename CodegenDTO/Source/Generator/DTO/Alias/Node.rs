@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one node of the Mountain alias module tree: the `(alias name,
+//! - `AliasNode`: one node of the Mountain alias module tree: the `(alias name,
 //!   Common path)` rows in this module and its child modules by name.
 
 /// One node of the Mountain alias module tree.

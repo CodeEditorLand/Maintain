@@ -71,7 +71,7 @@ fn Read_Tree(Root:&Path, Relative:&str) -> String {
 
 /// The Rust emit reader descends into macro DSL token groups.
 #[test]
-fn Fn() {
+fn Sky_Macro_Emits() {
 	let Emits = SkyChannel::Extract::Emit::Rust::Fn(
 		concat!(
 			"fn f() {\n",

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one declared environment variable: `VarType`, `Description`,
+//! - `EnvironmentInfo`: one declared environment variable: `VarType`, `Description`,
 //!   `Values`, `Default`, `ConfigPath` and `Sensitive`, all optional.
 //! - `MUST` pin the serde keys to the shipped spellings `type`, `description`,
 //!   `values`, `default`, `config_path` and `sensitive` (mechanism:

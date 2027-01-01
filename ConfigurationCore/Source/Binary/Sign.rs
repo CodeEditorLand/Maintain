@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the signing settings of each platform: optional `MacOS`,
+//! - `BinarySign`: the signing settings of each platform: optional `MacOS`,
 //!   `Windows` and `Linux` blocks.
 //! - `MUST` pin the serde keys `macos`, `windows` and `linux` (mechanism:
 //!   `#[serde(rename)]`).
-//! - `Schema index`: declares `Linux`, `MacOS` and `Windows` beside `Struct`.
+//! - `Schema index`: declares `Linux`, `MacOS` and `Windows` beside `BinarySign`.
 //!
 //! ## Limits
 //!

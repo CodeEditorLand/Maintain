@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: the identity of one knowledge database: record schema, scope,
+//! - `RecordMetadata`: the identity of one knowledge database: record schema, scope,
 //!   derivation and projection.
 //! - `MUST` name the derivation that produced the records.
 //! - Refuses a timestamp or a path: neither field exists (mechanism: type).
@@ -15,7 +15,7 @@
 //! Because: a reader that opens a file without this record cannot tell a Map
 //! from a Plan, or one projection from another.
 //!
-//! Schema index: this file declares its children and owns `Type`.
+//! Schema index: this file declares its children and owns `RecordMetadata`.
 
 #[path = "Metadata/ImplCanonicalSealed.rs"]
 pub mod ImplCanonicalSealed;

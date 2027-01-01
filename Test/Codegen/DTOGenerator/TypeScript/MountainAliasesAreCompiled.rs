@@ -2,7 +2,7 @@
 
 /// Every generated Mountain DTO family is declared from the crate root.
 #[test]
-fn Fn() {
+fn MountainAliasesAreCompiled() {
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Library = std::fs::read_to_string(

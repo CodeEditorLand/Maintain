@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The whole implementation-state ledger.
+//! - `DocumentLedger`: The whole implementation-state ledger.
 //!
 //! ## Limits
 //!

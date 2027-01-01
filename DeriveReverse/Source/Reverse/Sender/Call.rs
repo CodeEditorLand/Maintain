@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one parsed Rust call: callee name, byte index and top-level
+//! - `SenderCall`: one parsed Rust call: callee name, byte index and top-level
 //!   arguments.
 //!
 //! ## Limits

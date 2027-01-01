@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target: &Repository::Struct) -> Type<git2::Repository>`: open the work
+//! - `Fn(Target: &Repository::RepositoryRepository) -> Type<git2::Repository>`: open the work
 //!   tree at `Target.Path` with libgit2.
 //! - Refuses a failed open as `Enum::Git` carrying the path and the libgit2
 //!   cause (mechanism: `Result` via `map_err`).

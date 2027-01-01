@@ -3,7 +3,7 @@
 /// The provider rows derive from the channel swallow policy in `Route::Swallow`
 /// and map to one swallow rule per active row.
 #[test]
-fn Fn() {
+fn Provider_Pinned_Swallow_Policy() {
 	let Rows = DeriveChannel::Provider::Fn::Fn(&crate::Support::LandRoot::Fn())
 		.expect("the provider rows derive from Route::Swallow");
 

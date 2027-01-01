@@ -1,7 +1,7 @@
 //! # Test::Build::Variant::Environment::RouteEnvMapsShellsToLandRouteAndCanonicalVariant: RouteEnvMapsShellsToLandRouteAndCanonicalVariant
 
 #[test]
-fn Fn() {
+fn RouteEnvMapsShellsToLandRouteAndCanonicalVariant() {
 	assert_eq!(
 		Route_Env("mountain").expect("mountain resolves"),
 		vec![

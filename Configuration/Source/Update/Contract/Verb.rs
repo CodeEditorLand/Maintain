@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the seven `ValueEnum` operations `Plan`, `Apply`, `Install`,
+//! - `ContractVerbEnumType`: the seven `ValueEnum` operations `Plan`, `Apply`, `Install`,
 //!   `Pin`, `Verify`, `Tools` and `Scopes`.
 //! - `MUST` accept only these PascalCase command values (mechanism:
 //!   `#[value(name = ...)]` on every variant under clap's `ValueEnum`).

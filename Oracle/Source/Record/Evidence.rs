@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a declaration's position in a pinned source, and the digest of
+//! - `RecordEvidence`: a declaration's position in a pinned source, and the digest of
 //!   its bytes.
 //!
 //! ## Limits

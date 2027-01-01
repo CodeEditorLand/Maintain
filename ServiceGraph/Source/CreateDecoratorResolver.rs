@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(ByModule, BySymbol, ImportsByModule, RefinedByModule, VsRoot) ->
-//!   Resolver::Struct` with the borrowed maps.
+//!   Resolver::ServiceGraphResolver` with the borrowed maps.
 //!
 //! ## Limits
 //!

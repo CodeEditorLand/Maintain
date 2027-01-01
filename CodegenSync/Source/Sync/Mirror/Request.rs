@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the strings one table mirror needs: `Source` (the Rust file),
+//! - `MirrorRequestRow`: the strings one table mirror needs: `Source` (the Rust file),
 //!   `Destination` (the TypeScript mirror), `Macro` (the declaring macro),
 //!   `Aliases` (the Rust-to-TypeScript spelling pairs), `Kind` (the empty-table
 //!   label), `Tag` (the validator label) and `Tail` (the `satisfies` type).

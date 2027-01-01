@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The string and comment state a line leaves open, including the
+//! - `ScanMid`: The string and comment state a line leaves open, including the
 //!   nesting depth of an open `/* */` comment (Rust block comments nest).
 //!
 //! ## Limits

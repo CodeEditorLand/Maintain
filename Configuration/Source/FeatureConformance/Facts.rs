@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the normalized, owned conformance facts: the FeatureCore derived
+//! - `FeatureConformanceFactsRow`: the normalized, owned conformance facts: the FeatureCore derived
 //!   features and capabilities, the resolved profile snapshots, the committed
 //!   typed behavior-loss baseline projection (when present) and the findings
 //!   projected from the canonical core (its failed invariants and non-fatal

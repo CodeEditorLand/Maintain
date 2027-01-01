@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the three passes a plan can serve: `Update`, `Pin` and `Install`.
+//! - `ModelIntent`: the three passes a plan can serve: `Update`, `Pin` and `Install`.
 //! - `MUST` stay a closed set: a fourth intent fails to compile at every
 //!   `match` (mechanism: enum).
 //! - Refuses a string or a mode: intent and mode are separate questions

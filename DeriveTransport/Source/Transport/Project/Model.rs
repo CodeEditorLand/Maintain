@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the derived transport manifest.
+//! - `ProjectModelRow`: the derived transport manifest.
 //!
 //! ## Limits
 //!

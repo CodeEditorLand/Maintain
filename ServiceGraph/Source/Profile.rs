@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `ReachableSides` (for example `browser`, `node`, `both`),
+//! - `ServiceGraphProfile`: `ReachableSides` (for example `browser`, `node`, `both`),
 //!   `DisabledModules`, and `IncludeUnknown`. `Default` is an empty selection.
 //!
 //! ## Limits

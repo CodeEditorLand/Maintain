@@ -1,7 +1,7 @@
 //! # Test::GenerationEffect::Cases::Emit_Write_Builds_And_Applies_Write_Effect: `Generator::Codegen::Engine::Emit::Write` builds the `Write` effect, reports the changed answer and honors a dry run.
 
 #[test]
-fn Fn() {
+fn Emit_Write_Builds_And_Applies_Write_Effect() {
 	let Scratch = Scratch::New("emit-write");
 
 	let At = Scratch.At("Out.json");

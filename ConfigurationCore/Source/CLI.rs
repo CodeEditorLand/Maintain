@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the CLI settings: `DefaultProfile`, `ConfigFile`, `LogFormat`,
+//! - `ConfigurationCoreCLI`: the CLI settings: `DefaultProfile`, `ConfigFile`, `LogFormat`,
 //!   `Colors`, `Progress`, `DryRunDefault` and the `ProfileAliases` map, all
 //!   optional except `ProfileAliases`.
 //! - `MUST` pin the serde keys to the shipped spellings `default_profile`,

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the exported name, the local or target name it stands for, and
+//! - `ImportReexport`: the exported name, the local or target name it stands for, and
 //!   the specifier it comes from (`None` for a local `export { Name }`).
 //!
 //! ## Limits

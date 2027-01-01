@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the fact rows a derived row comes from and why the shape is
+//! - `RecordDerived`: the fact rows a derived row comes from and why the shape is
 //!   authored rather than a direct subset.
 
 /// The derivation of a row with no single upstream interface.

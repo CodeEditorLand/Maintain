@@ -1,7 +1,7 @@
 //! # Test::RelayTable::Cases::Fallback_Matches_RelayMethod: Fallback_Matches_RelayMethod
 
 #[test]
-fn Fn() {
+fn Fallback_Matches_RelayMethod() {
 	let RelayText = crate::Support::Read::Fn(
 		&crate::Support::Root::Fn()
 			.join("../Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts"),

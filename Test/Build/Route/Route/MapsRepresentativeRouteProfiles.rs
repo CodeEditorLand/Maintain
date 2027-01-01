@@ -1,7 +1,7 @@
 //! # Test::Build::Route::Route::MapsRepresentativeRouteProfiles: MapsRepresentativeRouteProfiles
 
 #[test]
-fn Fn() {
+fn MapsRepresentativeRouteProfiles() {
 	let Root = crate::Support::LandRoot::Fn();
 
 	for (Profile, Preset, Route, Variant, Pack, Boot, Rest) in [

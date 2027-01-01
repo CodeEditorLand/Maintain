@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `TemplateDecl::Struct`, `TemplatePath::Fn` and `Expand::Fn`: the
+//! - `TemplateDecl::TemplateTemplateDecl`, `TemplatePath::Fn` and `Expand::Fn`: the
 //!   `Template!` declaration, its path parser and its expansion.
 //!
 //! ## Limits

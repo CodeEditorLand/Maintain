@@ -1,7 +1,7 @@
 //! # Test::GenerationEffect::Cases::Delete_Effect_Removes_File_And_Dry_Run_Keeps_It: A dry-run `Delete` reports whether the file exists and keeps it; a real `Delete` removes it and a second delete reports `Changed:false`.
 
 #[test]
-fn Fn() {
+fn Delete_Effect_Removes_File_And_Dry_Run_Keeps_It() {
 	let Scratch = Scratch::New("delete");
 
 	let At = Scratch.At("Out.txt");

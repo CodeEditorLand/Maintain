@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(<Root>, <Fence>, <Visit>) -> Found::Struct`: walks `Root` in
+//! - `Fn::Fn(<Root>, <Fence>, <Visit>) -> Found::WalkFound`: walks `Root` in
 //!   parallel, asks `Fence` whether a directory may be entered, and asks
 //!   `Visit` whether a reached entry belongs in the answer.
 //! - `MUST` ask `Fence` only for a directory, and `MUST NOT` open a directory
@@ -21,7 +21,7 @@
 //! - Does not guarantee a record of the tree for an unwind: a panicking visitor
 //!   resumes in the caller.
 //!
-//! Implementation detail: `Shared::Struct`, `Working::Struct` and
+//! Implementation detail: `Shared::WalkShared`, `Working::WalkWorking` and
 //! `Shared::Next::Fn` are used by `Fn::Fn` alone. The two callbacks and the
 //! answer are the public surface.
 //!

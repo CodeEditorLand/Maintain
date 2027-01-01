@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The extracted table and fallback sets.
+//! - `RecordTable`: The extracted table and fallback sets.
 //!
 //! ## Limits
 //!

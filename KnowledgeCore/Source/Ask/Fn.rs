@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Store, Element) -> Result<Vec<Record::Artefact::Type>, String>`: reads
+//! - `Fn(Store, Element) -> Result<Vec<Record::Artefact::RecordArtefact>, String>`: reads
 //!   every published artefact, or only one Element's, through
 //!   `Store::Runtime::Ask::Fn` and `Store::Inventory::Query::Artefact::All`.
 //! - `MUST` read only; does not write to the store.

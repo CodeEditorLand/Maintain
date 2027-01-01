@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Text:&str, Path:&str, Events:&[Event::Struct]) ->
-//!   Result<Vec<Emit::Struct>, String>`: read `SendUserInterfaceRequest` call
+//!   Result<Vec<Emit::ProjectEmit>, String>`: read `SendUserInterfaceRequest` call
 //!   sites in one Rust module whose second argument resolves to a `sky://`
 //!   wire.
 //! - `MUST` ignore a module whose leading doc header carries `//! ## Legacy`.

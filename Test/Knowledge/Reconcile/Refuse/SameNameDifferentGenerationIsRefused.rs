@@ -2,7 +2,7 @@
 
 /// A receipt from one generation of `IPC` cannot satisfy the next.
 #[test]
-fn Fn() {
+fn SameNameDifferentGenerationIsRefused() {
 	let Each = crate::Support::Root::Fn("generation");
 
 	crate::Support::Plan::Fn(&Each, &["A"]);

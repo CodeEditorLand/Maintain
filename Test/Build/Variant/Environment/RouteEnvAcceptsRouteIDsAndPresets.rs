@@ -1,7 +1,7 @@
 //! # Test::Build::Variant::Environment::RouteEnvAcceptsRouteIDsAndPresets: RouteEnvAcceptsRouteIDsAndPresets
 
 #[test]
-fn Fn() {
+fn RouteEnvAcceptsRouteIDsAndPresets() {
 	assert_eq!(
 		Route_Env("R30").expect("R30 resolves"),
 		vec![("LandRoute", "R30".to_string())]

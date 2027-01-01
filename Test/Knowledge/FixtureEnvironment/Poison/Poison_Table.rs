@@ -2,7 +2,7 @@
 
 /// Every poison row meets its expected outcome in its direction.
 #[test]
-fn Fn() {
+fn Poison_Table() {
 	if !crate::Support::Store::Fn().exists() {
 		println!("NotEvaluated: store missing");
 

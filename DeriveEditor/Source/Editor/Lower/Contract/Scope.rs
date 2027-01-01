@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The names one body may refer to, and the type of each.
+//! - `ContractScopeRow`: The names one body may refer to, and the type of each.
 //!
 //! ## Limits
 //!

@@ -6,7 +6,7 @@
 /// `AgentHostAbsent` rows; no SettingsPolicy row is emitted because Mountain
 /// injects neither the AI-disable nor the workspace-trust setting.
 #[test]
-fn Fn() {
+fn ChatAI_Policy_Covered() {
 	let Model = crate::Support::Model::Fn();
 
 	let Root = crate::Support::Root::Fn();

@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishManifestVerifiesLayoutHeadersAndHashes: PublishManifestVerifiesLayoutHeadersAndHashes
 
 #[test]
-fn Fn() {
+fn PublishManifestVerifiesLayoutHeadersAndHashes() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Scratch::Fn("documentation-publish");

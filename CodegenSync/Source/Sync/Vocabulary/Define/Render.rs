@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Rows:&[Row::Struct]) -> Type<String>`: sort the rows by `Define` so
+//! - `Fn(Rows:&[Row::ChannelEventRowRow]) -> Type<String>`: sort the rows by `Define` so
 //!   the mirror is independent of declaration order (mechanism: `sort_by`).
 //! - `MUST` render through the sibling `Defines.ts` skeleton and the TypeScript
 //!   `Syntactic::TypeScript::Machine`: the `DefineTable` rows are composed as a

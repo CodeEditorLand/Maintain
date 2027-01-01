@@ -1,7 +1,7 @@
 //! # Test::TypeScriptValidation::Cases::Directory_Output_Ts_Files_Are_Gated: `Gate::Generation::At::TypeScript_Validity_Check_At::Check` walks a directory output from the generation-ledger view and Gates each `.ts`/`.d.ts` file at its real path; a valid DTO directory passes and an invalid file is refused with its structured tsrs diagnostic.
 
 #[test]
-fn Fn() {
+fn Directory_Output_Ts_Files_Are_Gated() {
 	let Root = TestSupport::Scratch::Dir::Fn("land-tsrs-directory", "tree");
 
 	let DTO = Root.join("Element/Test/Generated/DTO");

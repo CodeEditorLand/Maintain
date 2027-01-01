@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path, Subject, Variant, Tree, Facts) -> Result<Type::Struct,
-//!   Fault::Enum>`: records each service ID from `Facts` with the digest of its
+//! - `Fn(Path, Subject, Variant, Tree, Facts) -> Result<Type::ReceiptReceipt,
+//!   Fault::ReceiptFaultEnum>`: records each service ID from `Facts` with the digest of its
 //!   module, or `"absent"`, sorted by `ID`, with verdict `"observed"`.
-//! - Refuses facts that cannot be loaded as `Fault::Enum::Tree` and a receipt
-//!   that cannot be serialised or written as `Fault::Enum::Write`.
+//! - Refuses facts that cannot be loaded as `Fault::ReceiptFaultEnum::Tree` and a receipt
+//!   that cannot be serialised or written as `Fault::ReceiptFaultEnum::Write`.
 //!
 //! ## Limits
 //!
@@ -22,8 +22,8 @@
 ///
 /// # Errors
 ///
-/// Returns `Fault::Enum::Tree` when `Facts` cannot be loaded, and
-/// `Fault::Enum::Write` when the receipt cannot be serialised or written.
+/// Returns `Fault::ReceiptFaultEnum::Tree` when `Facts` cannot be loaded, and
+/// `Fault::ReceiptFaultEnum::Write` when the receipt cannot be serialised or written.
 pub fn Fn(
 	Path: &Path,
 

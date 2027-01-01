@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(&Store::Runtime::Publish::Published::Struct) ->
-//!   Record::Artefact::Type`: re-shapes one store row into the record the CLI
+//!   Record::Artefact::RecordArtefact`: re-shapes one store row into the record the CLI
 //!   prints, setting `Round` to 0.
 //!
 //! ## Limits

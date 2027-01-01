@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the three rendered channel artefacts before the write decision:
+//! - `ChannelOutputRow`: the three rendered channel artefacts before the write decision:
 //!   `Main` (the `Channel.ts` barrel), `Compact` (the startup constants module)
 //!   and `Table` (the full row table).
 

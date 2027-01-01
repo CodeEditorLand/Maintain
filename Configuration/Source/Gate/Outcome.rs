@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One named gate result.
+//! - `GateOutcomeRow`: One named gate result.
 //!
 //! ## Limits
 //!

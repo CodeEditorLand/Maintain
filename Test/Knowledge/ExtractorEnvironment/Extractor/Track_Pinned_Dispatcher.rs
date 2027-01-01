@@ -4,7 +4,7 @@
 /// exact and prefix predicates of non-`match` `Matches` bodies, and the
 /// `Other` form for an unclassified predicate.
 #[test]
-fn Fn() {
+fn Track_Pinned_Dispatcher() {
 	let Root = crate::Support::Root::Fn().join(
 		"../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
 	);

@@ -2,7 +2,7 @@
 
 /// The Rust emit reader resolves module `const` chains and `match` arms.
 #[test]
-fn Fn() {
+fn Sky_Const_And_Match_Emits() {
 	let Emits = SkyChannel::Extract::Emit::Rust::Fn(
 		concat!(
 			"const WIRE: &str = \"sky://fixture/const\";\n",

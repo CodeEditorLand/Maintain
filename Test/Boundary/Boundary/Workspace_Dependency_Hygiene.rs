@@ -8,7 +8,7 @@
 /// declares the packages its `tsconfig*.json` `compilerOptions.types` name,
 /// and no Element tsconfig configures `ts-node` without a `ts-node` dependency.
 #[test]
-fn Fn() {
+fn Workspace_Dependency_Hygiene() {
 	let Root = crate::Support::Land_Root::Fn();
 
 	let Root_Text =

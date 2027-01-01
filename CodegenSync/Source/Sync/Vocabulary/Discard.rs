@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: walk the Mountain
+//! - `Fn::Fn(LandRoot:&Path) -> Type<Artefact::SyncArtefact>`: walk the Mountain
 //!   handler tree, read every intentional null acknowledgement through
 //!   `DeriveDiscard::Discard::Extract::Fn::Fn`, sort the rows by (Reason, File) and
 //!   render the typed Rust `DiscardVocabulary.rs` table.
@@ -16,7 +16,7 @@
 //!
 //! ## Limits
 //!
-//! - Recognises only `Discard::Ack::Fn(Reason::Struct::New("..."))` and
+//! - Recognises only `Discard::Ack::Fn(Reason::DiscardReasonRow::New("..."))` and
 //!   `Discard::Ack::Fn(Reason::New("..."))` call sites, including those inside
 //!   macro token streams; a reason built from a constant or a `format!` yields
 //!   no row.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One completed change reflected by this ledger refresh.
+//! - `StateCompleted`: One completed change reflected by this ledger refresh.
 //!
 //! ## Limits
 //!

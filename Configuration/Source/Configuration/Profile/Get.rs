@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Configuration, Name) -> Option<&Profile::Struct>`: the profile
+//! - `Fn(Configuration, Name) -> Option<&Profile::ConfigurationProfileRow>`: the profile
 //!   `Configuration.Profiles` stores under `Name`, borrowed.
 //! - `MUST NOT` panic on a miss: an absent name is `None` (mechanism:
 //!   `BBTreeMap::get` returning `Option`).

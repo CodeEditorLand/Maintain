@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the counts for one tree walk: `Files`, `Lines`, `Tests`,
+//! - `CensusReportRow`: the counts for one tree walk: `Files`, `Lines`, `Tests`,
 //!   panic-prone token counts, `Raw_Cfg`, `Build_Script_Lines`,
 //!   `Element_Assemblies` and `Materials`.
 //!

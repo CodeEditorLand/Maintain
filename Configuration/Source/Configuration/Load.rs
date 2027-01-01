@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(ConfigPath) -> Result<Configuration::Struct, String>`: reads the file
+//! - `Fn(ConfigPath) -> Result<Configuration::MaintainConfigurationRow, String>`: reads the file
 //!   at `ConfigPath` and parses it as JSON5.
-//! - `Workspace::Fn(WorkspaceRoot) -> Result<Configuration::Struct, String>`:
+//! - `Workspace::Fn(WorkspaceRoot) -> Result<Configuration::MaintainConfigurationRow, String>`:
 //!   joins `.vscode/land-config.json` onto `WorkspaceRoot` and delegates to
 //!   `Fn`.
 //! - `MUST` accept comments in the file (mechanism: `json5::from_str`).
@@ -27,7 +27,7 @@ pub mod Workspace {
 	//!
 	//! ## Contract
 	//!
-	//! - `Fn(WorkspaceRoot) -> Result<Configuration::Struct, String>`: joins
+	//! - `Fn(WorkspaceRoot) -> Result<Configuration::MaintainConfigurationRow, String>`: joins
 	//!   `.vscode/land-config.json` onto `WorkspaceRoot` and delegates to the
 	//!   parent `Fn`.
 	//!

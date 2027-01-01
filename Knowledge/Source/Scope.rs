@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of ownership scopes: `Map`, `Plan`, `Export`.
+//! - `KnowledgeScopeEnum`: the closed set of ownership scopes: `Map`, `Plan`, `Export`.
 //! - `Text::Fn(&Enum) -> &'static str`: the word the database names for the
 //!   scope.
 //! - `MUST` stay a closed enum: adding a fourth scope is a variant every
@@ -17,7 +17,7 @@
 //! Because: the three databases hold the same record shapes and answer
 //! different questions.
 //!
-//! Schema index: this file declares its children and owns `Enum`.
+//! Schema index: this file declares its children and owns `KnowledgeScopeEnum`.
 
 #[path = "Scope/Text.rs"]
 pub mod Text;

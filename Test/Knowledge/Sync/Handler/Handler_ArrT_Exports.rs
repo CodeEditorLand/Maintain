@@ -2,7 +2,7 @@
 
 /// An ARRT handler export yields one row with its module path and derived wire.
 #[test]
-fn Fn() {
+fn Handler_ArrT_Exports() {
 	let Found = Handler::Extract::Read::Fn::Fn(
 		concat!(
 			"pub async fn Fn() {}\n",

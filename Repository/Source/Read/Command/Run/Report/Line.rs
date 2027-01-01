@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Out:&mut String, Target:&Repository::Struct, Message:&str)`: append
+//! - `Fn(Out:&mut String, Target:&Repository::RepositoryRepository, Message:&str)`: append
 //!   `<Path>\t<Message>\n` to `Out`.
 //! - `MUST NOT` fail: the write target is a `String` (mechanism: `writeln!`
 //!   into a `String`, result discarded).

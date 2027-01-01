@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the typed identity constants a product document yields: the
+//! - `IdentityTyped`: the typed identity constants a product document yields: the
 //!   required and optional product fields and the complete product
 //!   configuration object.
 

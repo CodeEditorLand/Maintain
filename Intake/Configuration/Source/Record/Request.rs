@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: one construction request, tagged `Query`, `Export` or `Consume`.
+//! - `RecordRequestEnum`: one construction request, tagged `Query`, `Export` or `Consume`.
 //!
 //! ## Limits
 //!

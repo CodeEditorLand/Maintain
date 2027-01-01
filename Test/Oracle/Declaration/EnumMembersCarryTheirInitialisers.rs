@@ -2,7 +2,7 @@
 
 /// Assert enum members carry their initialiser text.
 #[test]
-fn Fn() {
+fn EnumMembersCarryTheirInitialisers() {
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	let Enumeration = crate::Support::Named::Fn(&Report, "FileType");

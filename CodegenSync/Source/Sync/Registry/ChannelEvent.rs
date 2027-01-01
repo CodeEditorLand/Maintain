@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Rows::Fn(LandRoot:&Path, Emitted:&[Channel::Struct]) ->
-//!   Type<Vec<Row::Struct>>`: resolve the authored channel-event policy
+//!   Type<Vec<Row::ChannelEventRowRow>>`: resolve the authored channel-event policy
 //!   bindings against the Sky event table (`SkyEvent.rs` variant → wire), the
 //!   channel registry (`Channel.rs` channels plus `Route` aliases/predicates)
 //!   and the Mountain `sky://` emit set, returning one row per binding.
 //! - `Fn::Fn(LandRoot:&Path, Emitted:&[Channel::Struct]) ->
-//!   Type<Artefact::Struct>`: render
+//!   Type<Artefact::SyncArtefact>`: render
 //!   `Element/Wind/Source/IPC/Generated/ChannelEvent.ts` from `Rows`.
 //! - `MUST` resolve every wire from the `DefineSkyEvents` table through
 //!   `DeriveChannel::Channel::Extract::Fn::Fn`, never from a literal or a regex over

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `RouteKindOverrides` route row.
+//! - `RowKindRow`: one `RouteKindOverrides` route row.
 //!
 //! ## Limits
 //!

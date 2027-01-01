@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the generator-facing view of the authored policy table.
+//! - `ProjectPolicy`: the generator-facing view of the authored policy table.
 //!
 //! ## Limits
 //!

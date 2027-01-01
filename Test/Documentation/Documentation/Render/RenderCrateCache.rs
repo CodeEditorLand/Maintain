@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Render::RenderCrateCache: RenderCrateCache
 
 #[test]
-fn Fn() {
+fn RenderCrateCache() {
 	let Root_Path = TestSupport::Scratch::Dir::Fn(
 		"maintain-documentation-crate-cache",
 		"cache",

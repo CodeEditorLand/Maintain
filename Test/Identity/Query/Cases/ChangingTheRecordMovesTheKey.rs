@@ -3,7 +3,7 @@
 /// Assert changing the record moves the key and still equals the pure
 /// fingerprint.
 #[test]
-fn Fn() {
+fn ChangingTheRecordMovesTheKey() {
 	let Each = crate::Support::Record::Fn();
 
 	let mut Database = Database::Store::DatabaseStoreRow::default();

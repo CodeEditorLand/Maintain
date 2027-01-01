@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path, Scope::Enum) -> Result::Type<Type>`: opens a database read-only,
+//! - `Fn(Path, Scope::KnowledgeScopeEnum) -> Result::Type<Type>`: opens a database read-only,
 //!   reads and decodes its metadata record, checks its schema and scope, and
 //!   returns a handle only when both match.
 //! - Refuses a missing metadata record, a metadata record that does not decode,

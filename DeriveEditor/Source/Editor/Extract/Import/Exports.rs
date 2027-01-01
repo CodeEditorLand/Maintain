@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the export scan, reporting the exported class and enum names,
+//! - `ImportExports`: the export scan, reporting the exported class and enum names,
 //!   the default export's class or enum name, and the named and star re-exports
 //!   of one module.
 //!

@@ -9,8 +9,8 @@
 //!   a spawn site of this module (mechanism: `Apply` and `Require` call
 //!   `Runtime::Command::Run::Fn`).
 //! - `MUST` record every entry a run saw and left alone as a
-//!   `Update::Planning::Plan::Model::Refusal::Struct` carrying its reason
-//!   (mechanism: `Refusals` field of `Update::Planning::Plan::Struct`).
+//!   `Update::Planning::Plan::Model::Refusal::ModelRefusal` carrying its reason
+//!   (mechanism: `Refusals` field of `Update::Planning::Plan::PlanningPlanRow`).
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One owned field.
+//! - `ModelField`: One owned field.
 //!
 //! ## Limits
 //!

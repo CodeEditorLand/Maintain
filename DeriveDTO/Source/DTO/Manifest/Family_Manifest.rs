@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The Common family manifest built from the typed family table.
+//! - `ManifestFamily_Manifest`: The Common family manifest built from the typed family table.
 //! - `Schema`: The manifest schema version.
 //!
 //! ## Limits

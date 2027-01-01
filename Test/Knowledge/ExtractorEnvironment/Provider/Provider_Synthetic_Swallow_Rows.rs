@@ -4,7 +4,7 @@
 /// `Route::Swallow` row becomes one active RendererMain provider whose digest
 /// validates, and each maps to the swallow rule the Wind shim consumes.
 #[test]
-fn Fn() {
+fn Provider_Synthetic_Swallow_Rows() {
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-provider-swallow", "tree");
 

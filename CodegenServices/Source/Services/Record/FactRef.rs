@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one reference to a Rest fact row: its table, ID, symbol, module,
+//! - `RecordFactRef`: one reference to a Rest fact row: its table, ID, symbol, module,
 //!   line and `SourceSHA256`.
 
 /// One reference to a Rest fact row.

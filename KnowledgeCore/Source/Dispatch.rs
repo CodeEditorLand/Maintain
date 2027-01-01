@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Store, Cap) -> Result<Outcome::Struct, String>`: reads every
+//! - `Fn::Fn(Store, Cap) -> Result<Outcome::DispatchOutcomeRow, String>`: reads every
 //!   claim, evaluates readiness through `Store::Runtime::Poll::Fn`, groups
 //!   waiting claims by producer, runs each declared producer command from the
 //!   Land root, and repeats until no producer is needed or `Rounds > Cap`.
-//! - `Outcome::Struct` records evaluation rounds, producers run, still-waiting
+//! - `Outcome::DispatchOutcomeRow` records evaluation rounds, producers run, still-waiting
 //!   claims, and the round row from `Store::Flow::Round::Advance::Fn`.
 //! - `MUST` run only producers in `Producers::Const` and refuse an undeclared
 //!   producer by name (mechanism: `Result`).
@@ -24,7 +24,7 @@
 //!   its directory on the child `PATH`); shell interpretation is part of the
 //!   declared command.
 //!
-//! Cohesive mechanism: `Outcome::Struct` is the result of `Fn::Fn`;
+//! Cohesive mechanism: `Outcome::DispatchOutcomeRow` is the result of `Fn::Fn`;
 //! `Producers::Const` and `Command_For::Fn` are its declaration table and
 //! lookup.
 //!

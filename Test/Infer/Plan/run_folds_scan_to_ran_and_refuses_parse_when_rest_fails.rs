@@ -3,7 +3,7 @@
 /// Assert `scan` runs, a failing `Rest facts` refuses `parse` by name, and
 /// later steps stay pending.
 #[test]
-fn Fn() {
+fn Run_Folds_Scan_To_Ran_And_Refuses_Parse_When_Rest_Fails() {
 	let Plan = crate::Support::Planned::Fn();
 
 	let Fixture = Infer::Contract::Context::ContractContextRowType {

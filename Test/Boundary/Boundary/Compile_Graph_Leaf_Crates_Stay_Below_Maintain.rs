@@ -4,7 +4,7 @@
 /// acyclic, heavy dependencies live in their leaf owners, and Implementation
 /// no longer depends on Codegen.
 #[test]
-fn Fn() {
+fn Compile_Graph_Leaf_Crates_Stay_Below_Maintain() {
 	let Root = crate::Support::Land_Root::Fn();
 
 	let Maintain = Root.join("Element/Maintain");
@@ -49,7 +49,6 @@ fn Fn() {
 		"CodegenValueConverters",
 		"Compile",
 		"ConfigurationCore",
-		"Container",
 		"DecisionPolicy",
 		"Dependency",
 		"Derive",
@@ -118,6 +117,7 @@ fn Fn() {
 		"Serve",
 		"ServiceGraph",
 		"StateAuthority",
+		"TelemetryStack",
 		"TemplateCore",
 		"ToolsCore",
 		"Transfer",

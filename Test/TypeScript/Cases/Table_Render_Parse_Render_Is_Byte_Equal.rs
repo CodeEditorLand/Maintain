@@ -1,7 +1,7 @@
 //! # Test::TypeScript::Cases::Table_Render_Parse_Render_Is_Byte_Equal: `Generator::Codegen::Engine::Table::Render` renders through the TypeScript machine and re-rendering the produced text is byte-equal.
 
 #[test]
-fn Fn() {
+fn Table_Render_Parse_Render_Is_Byte_Equal() {
 	let Rows = vec![
 		("AuthCreateSession".to_string(), "auth:createSession".to_string()),
 		(

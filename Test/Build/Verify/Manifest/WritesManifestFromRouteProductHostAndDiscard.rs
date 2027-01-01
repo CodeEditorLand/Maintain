@@ -1,7 +1,7 @@
 //! # Test::Build::Verify::Manifest::WritesManifestFromRouteProductHostAndDiscard: WritesManifestFromRouteProductHostAndDiscard
 
 #[test]
-fn Fn() {
+fn WritesManifestFromRouteProductHostAndDiscard() {
 	let Root = crate::Support::LandRoot::Fn();
 
 	let Row = For_Profile(&Root, "debug-mountain")

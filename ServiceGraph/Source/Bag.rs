@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `Declared` probe keys, `AccessorKeys` populated keys, `Readers`
+//! - `ServiceGraphBag`: `Declared` probe keys, `AccessorKeys` populated keys, `Readers`
 //!   key -> shell files, `Exposed` resolved exposures, and the derived drift
 //!   lists (`UndeclaredReads`, `UnpopulatedReads`, `DeclaredNotPopulated`,
 //!   `UnreadAccessorKeys`, `UnusedDeclared`).

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Handle: &git2::Repository, Target: &Repository::Struct) ->
+//! - `Fn(Handle: &git2::Repository, Target: &Repository::RepositoryRepository) ->
 //!   Type<git2::Signature<'static>>`: return the repository's configured
 //!   signature, falling back to `Maintain <Maintain@Editor.Land>`.
 //! - Refuses a signature that cannot be built even with the fallback as

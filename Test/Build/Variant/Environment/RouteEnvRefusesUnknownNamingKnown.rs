@@ -1,7 +1,7 @@
 //! # Test::Build::Variant::Environment::RouteEnvRefusesUnknownNamingKnown: RouteEnvRefusesUnknownNamingKnown
 
 #[test]
-fn Fn() {
+fn RouteEnvRefusesUnknownNamingKnown() {
 	match Route_Env("Nope").expect_err("unknown is refused") {
 		RuntimeErrorEnum::Refused(Message) => {
 			assert!(

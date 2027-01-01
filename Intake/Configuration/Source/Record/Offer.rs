@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: what Maintain derived for a demand; immutable once published.
+//! - `RecordOffer`: what Maintain derived for a demand; immutable once published.
 //!
 //! ## Limits
 //!

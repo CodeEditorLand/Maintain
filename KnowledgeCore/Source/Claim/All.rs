@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Store) -> Result<Vec<Store::Workflow::Claim::Type>, String>`: returns
+//! - `Fn(Store) -> Result<Vec<Store::Workflow::Claim::WorkflowClaim>, String>`: returns
 //!   every declared claim from one snapshot.
 //! - Refuses an absent store (mechanism: `Store.is_file` guard returns
 //!   `Result`).

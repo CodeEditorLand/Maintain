@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishRepairBuilderFailure: PublishRepairBuilderFailure
 
 #[test]
-fn Fn() {
+fn PublishRepairBuilderFailure() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Scratch::Fn("documentation-publish-repair-failure");

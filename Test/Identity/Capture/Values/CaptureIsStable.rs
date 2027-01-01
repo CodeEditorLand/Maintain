@@ -3,7 +3,7 @@
 /// Assert two captures of this checkout produce equal domain digests and
 /// fingerprint.
 #[test]
-fn Fn() {
+fn CaptureIsStable() {
 	let First = crate::Support::Captured::Fn();
 
 	let Second = crate::Support::Captured::Fn();

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One enum variant.
+//! - `ModelVariant`: One enum variant.
 //!
 //! ## Limits
 //!

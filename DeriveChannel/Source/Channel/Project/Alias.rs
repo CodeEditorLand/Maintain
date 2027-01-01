@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `(Channel, Prefix)` route alias: the channel id the renderer
+//! - `ProjectAlias`: one `(Channel, Prefix)` route alias: the channel id the renderer
 //!   asks for and the Mountain wire prefix that serves it.
 //! - `MUST` keep both strings verbatim from the `Route::Alias` table
 //!   (mechanism: plain `String` fields).

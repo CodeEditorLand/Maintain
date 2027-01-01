@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishGcPrunesInvalidManifests: PublishGcPrunesInvalidManifests
 
 #[test]
-fn Fn() {
+fn PublishGcPrunesInvalidManifests() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-gc-invalid");

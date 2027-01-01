@@ -3,7 +3,7 @@
 /// Canonical linked-owner and plane-owner README declarations are accepted
 /// while an undeclared README is refused.
 #[test]
-fn Fn() {
+fn Element_Declaration_Accepts_Canonical_Plane_Owner_Forms() {
 	let Root = crate::Support::Temp_Root::Fn("declaration");
 
 	for (Name, Declaration) in [

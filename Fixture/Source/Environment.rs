@@ -14,7 +14,7 @@
 //!   `Poison::Check::Poison_Store_Row::Fn`,
 //!   `Poison::Check::Poison_Source_Byte::Fn`, `Verify::No_Test_Fixtures::Fn`:
 //!   the individual checks; the test target calls them one by one.
-//! - `Poison::Table::Poison::Struct` and `Poisons()`: the poison table, one row
+//! - `Poison::Table::Poison::TablePoison` and `Poisons()`: the poison table, one row
 //!   per poison (`Name`, `Kind`, `Expect`, `Apply`). Adding a poison is one
 //!   row, not a new branch in `Check`.
 //! - `Poison::Table::Poison_Table::Fn(StorePath, SourceRoot) -> Vec<(String,

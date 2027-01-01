@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the captured result of one finished command: `Code`, `Stdout`
+//! - `CommandOutputRow`: the captured result of one finished command: `Code`, `Stdout`
 //!   and `Stderr`; `Code` is the exit code or `-1` when the process was
 //!   signalled.
 //! - `MUST NOT` interpret a non-zero code as an error (mechanism: the type has

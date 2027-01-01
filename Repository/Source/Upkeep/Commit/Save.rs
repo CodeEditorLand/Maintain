@@ -5,7 +5,7 @@
 //! - `Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> Type<()>`: for every
 //!   repository in `Scope::Fn`, commit the staged paths one directory at a time
 //!   from a tree built beside the real index, then push and fast-forward.
-//! - `Pinned(Target:&Repository::Struct) -> Type<String>`: commit the moved
+//! - `Pinned(Target:&Repository::RepositoryRepository) -> Type<String>`: commit the moved
 //!   gitlinks of one repository in a single commit and push the branch,
 //!   returning a summary line.
 //! - `MUST` build each commit's tree from a copy of the real index, never from

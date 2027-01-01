@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a working tree, labelled with a revision the caller asserts.
+//! - `OriginWorking`: a working tree, labelled with a revision the caller asserts.
 //!
 //! ## Limits
 //!

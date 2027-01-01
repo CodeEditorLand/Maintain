@@ -1,7 +1,7 @@
 //! # Test::TypeScriptValidation::Cases::Machine_Module_TypeChecks_Rendered_Module: `Machine::Entry::Module::Fn` refuses a typed declaration whose value does not satisfy its annotation.
 
 #[test]
-fn Fn() {
+fn Machine_Module_TypeChecks_Rendered_Module() {
 	let Bad = New_Module(Module_Body {
 		Sections:vec![Section::Declaration(New_Patch(Patch_Body {
 			Name:"Bad".to_string(),

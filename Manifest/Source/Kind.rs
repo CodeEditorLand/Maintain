@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set `Cargo`, `NPM`, `Python`, each with an explicit
+//! - `ManifestKindEnum`: the closed set `Cargo`, `NPM`, `Python`, each with an explicit
 //!   clap value name (`Cargo`, `NPM`, `Python`).
 //! - `MUST NOT` add a catch-all variant; an unclassified file never becomes a
 //!   manifest.

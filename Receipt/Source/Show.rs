@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path) -> Result<Type::Struct, Fault::Enum>`: reads a receipt and
+//! - `Fn(Path) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum>`: reads a receipt and
 //!   checks its schema.
-//! - Refuses an unreadable or unparsable receipt as `Fault::Enum::Read` and a
-//!   schema other than `Schema::Const` as `Fault::Enum::Schema`.
+//! - Refuses an unreadable or unparsable receipt as `Fault::ReceiptFaultEnum::Read` and a
+//!   schema other than `Schema::Const` as `Fault::ReceiptFaultEnum::Schema`.
 //!
 //! ## Limits
 //!
@@ -15,8 +15,8 @@
 ///
 /// # Errors
 ///
-/// Returns `Fault::Enum::Read` when the file cannot be read or parsed, and
-/// `Fault::Enum::Schema` when its schema differs from `Schema::Const`.
+/// Returns `Fault::ReceiptFaultEnum::Read` when the file cannot be read or parsed, and
+/// `Fault::ReceiptFaultEnum::Schema` when its schema differs from `Schema::Const`.
 pub fn Fn(
 	Path: &Path,
 ) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum> {

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: read the
+//! - `Fn::Fn(LandRoot:&Path) -> Type<Artefact::SyncArtefact>`: read the
 //!   `Common::Runtime::Build::Define::Table::Const` constant through
 //!   `Derive::Define::Extract::Fn::Fn`, render `Defines.ts` (the table plus
 //!   `ResolveDefines`) and return its path and text.

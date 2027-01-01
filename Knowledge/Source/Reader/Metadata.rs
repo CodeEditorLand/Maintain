@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Type) -> &Metadata::Type`: returns the metadata the database was
+//! - `Fn(&Type) -> &Metadata::RecordMetadata`: returns the metadata the database was
 //!   opened with.
 //!
 //! ## Limits

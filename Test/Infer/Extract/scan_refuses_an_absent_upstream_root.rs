@@ -2,7 +2,7 @@
 
 /// Assert the `scan` handler refuses a root with no upstream checkout.
 #[test]
-fn Fn() {
+fn Scan_Refuses_An_Absent_Upstream_Root() {
 	let Root = TestSupport::Scratch::Dir::Fn("maintain-infer-absent", "tree");
 
 	let Fixture = Infer::Contract::Context::ContractContextRowType {

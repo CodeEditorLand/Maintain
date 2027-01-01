@@ -2,7 +2,7 @@
 
 /// Assert `By_Crate` includes the crates below `Substrate/*`.
 #[test]
-fn Fn() {
+fn Census_Groups_Substrate_Crates() {
 	let Path = crate::Support::Temp_Tree::Fn("substrate");
 
 	fs::create_dir_all(Path.join("Substrate/Bar")).unwrap();

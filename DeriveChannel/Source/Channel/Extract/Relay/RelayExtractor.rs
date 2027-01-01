@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the relay selection pass.
+//! - `RelayRelayExtractor`: the relay selection pass.
 //!
 //! ## Limits
 //!

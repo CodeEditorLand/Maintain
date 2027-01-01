@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Run::RunVerifySelectsFull: RunVerifySelectsFull
 
 #[test]
-fn Fn() {
+fn RunVerifySelectsFull() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Scratch::Fn("documentation-run-verify");

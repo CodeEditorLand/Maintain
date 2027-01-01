@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: for one domain, `Claimed` exact methods, `Implemented`
+//! - `ProjectSelection`: for one domain, `Claimed` exact methods, `Implemented`
 //!   operations, `Unimplemented` claims with no handler arm, and `Unclaimed`
 //!   handlers no predicate form reaches.
 //! - `MUST` keep `Unclaimed` computed against every predicate form, not just

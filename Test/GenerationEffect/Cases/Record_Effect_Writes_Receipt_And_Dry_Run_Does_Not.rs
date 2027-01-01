@@ -1,7 +1,7 @@
 //! # Test::GenerationEffect::Cases::Record_Effect_Writes_Receipt_And_Dry_Run_Does_Not: A dry-run `Record` returns the receipt without opening the store; a real `Record` writes one `Receipt` row; a record without a store is refused.
 
 #[test]
-fn Fn() {
+fn Record_Effect_Writes_Receipt_And_Dry_Run_Does_Not() {
 	let Scratch = Scratch::New("record");
 
 	let Store = Scratch.Store();

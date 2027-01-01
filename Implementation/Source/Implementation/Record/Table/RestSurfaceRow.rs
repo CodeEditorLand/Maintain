@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The Rest surface fact row.
+//! - `TableRestSurfaceRow`: The Rest surface fact row.
 //!
 //! ## Limits
 //!

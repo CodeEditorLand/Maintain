@@ -3,7 +3,7 @@
 /// Assert `lower` renders a provider struct and trait impl with `todo!()`
 /// methods for a trait contract.
 #[test]
-fn Fn() {
+fn Lower_Renders_A_Provider_Impl_For_A_Trait_Contract() {
 	let Root = TestSupport::Scratch::Dir::Fn(
 		"maintain-substitute-lower-trait",
 		"tree",

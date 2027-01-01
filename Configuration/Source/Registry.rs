@@ -1779,7 +1779,7 @@ pub fn Validators() -> &'static [Validator] {
 				),
 				Declare_File("Element"),
 				Declare_File("Substrate"),
-				Declare_File("Container"),
+				Declare_File("TelemetryStack"),
 				Declare_File("Script"),
 				Declare_File("Require"),
 				Declare_File("Documentation"),
@@ -2649,7 +2649,7 @@ pub fn Validators() -> &'static [Validator] {
 				),
 				Declare_File("Substrate"),
 				Declare_File("Element"),
-				Declare_File("Container"),
+				Declare_File("TelemetryStack"),
 			),
 
 			Run:crate::Validate::Check::BBTree_Adoption::Run,

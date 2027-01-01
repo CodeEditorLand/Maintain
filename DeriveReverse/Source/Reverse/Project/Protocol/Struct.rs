@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the `ExtHost*` proxy rows and the `ExtHost*` interface shape
+//! - `ProjectProtocol`: the `ExtHost*` proxy rows and the `ExtHost*` interface shape
 //!   rows selected from the Rest fact rows.
 //!
 //! ## Limits

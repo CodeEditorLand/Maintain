@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One Mountain wire type already mapped to a Common DTO.
+//! - `ManifestMapped`: One Mountain wire type already mapped to a Common DTO.
 //! - `Const`: Every Mapped row in manifest order.
 //!
 //! ## Limits

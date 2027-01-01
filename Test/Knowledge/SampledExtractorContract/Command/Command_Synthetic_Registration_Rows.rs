@@ -4,7 +4,7 @@
 /// registrations and aliases are read in source order, an identifier identity
 /// is reported unresolved, and a call inside a function body is not read.
 #[test]
-fn Fn() {
+fn Command_Synthetic_Registration_Rows() {
 	let Found = CommandExtract::Fn::Fn(
 		concat!(
 			"CommandsRegistry.registerCommand('fixture.one');\n",

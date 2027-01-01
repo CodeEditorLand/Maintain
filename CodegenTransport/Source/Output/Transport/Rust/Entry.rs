@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Rows:&[Entry], Table:&mut super::Table::Struct)`: intern every entry
+//! - `Fn(Rows:&[Entry], Table:&mut super::Table::RustTable)`: intern every entry
 //!   string into the shared pool and append one `&[...]` column token list per
 //!   `Common::Transport::Manifest::Entry::Compact::Columns::Entry::Struct`
 //!   field, in field order: `ID`, `Kind`, `Direction`, `Wire`, `ShapeSource`,

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the codegen half of the generation effect interpreter's single
+//! - `StageContract`: the codegen half of the generation effect interpreter's single
 //!   write stage: `Write` and `Changed` form and stamp through `Eliminated::Fn`
 //!   (`Eliminate::Stage::Emit::Form::Checked::Fn`), which gates `.ts` through
 //!   the shared tsrs `Syntactic::TypeScript::Validate::Gate`; the stage

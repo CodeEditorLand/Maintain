@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishAggregateCachePolicy: PublishAggregateCachePolicy
 
 #[test]
-fn Fn() {
+fn PublishAggregateCachePolicy() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-aggregate-policy");

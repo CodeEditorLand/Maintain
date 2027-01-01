@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Rust(Text:&str, Path:&str, Events:&[Event::Struct]) ->
-//!   Result<Vec<Emit::Struct>, Vec<String>>`: parses one Rust module and
+//!   Result<Vec<Emit::ProjectEmit>, Vec<String>>`: parses one Rust module and
 //!   returns every call whose callee is `Emit*`/`emit`/`emit_str` (channel is
 //!   the first argument), `emit_to` (the target is the first argument and the
 //!   channel is the second argument), `LogSkyEmit` (channel is the second
@@ -40,18 +40,18 @@
 //!   reference with at least two module segments (a call callee or a
 //!   function-pointer table entry), in source order; it descends into macro
 //!   token groups whose tokens parse as a block or match arms.
-//! - `Resolve(Emits:&[Emit::Struct], Helpers:&[Helper]) -> Vec<Emit::Struct>`:
+//! - `Resolve(Emits:&[Emit::ProjectEmit], Helpers:&[Helper]) -> Vec<Emit::ProjectEmit>`:
 //!   adds one emit row per helper reference whose module path suffix (at least
 //!   two segments, longest suffix first) matches the module path of a scanned
 //!   file that emits a wire, so the live caller file is recorded in
 //!   `EmittedFrom`.
 //! - `TypeScript(Text:&str, Path:&str, Events:&[Event::Struct]) ->
-//!   Result<Vec<Listen::Struct>, Vec<String>>`: parses one TypeScript module
+//!   Result<Vec<Listen::ProjectListen>, Vec<String>>`: parses one TypeScript module
 //!   and returns every `listen`/`Register` call with a `sky://` string literal
 //!   plus every `SkyEvent.<Variant>` member resolved through `Events`, in
 //!   source order.
-//! - `Join(Emits:&[Emit::Struct], Listens:&[Listen::Struct]) ->
-//!   Vec<Channel::Struct>`: folds both sides into one row per channel, in
+//! - `Join(Emits:&[Emit::ProjectEmit], Listens:&[Listen::ProjectListen]) ->
+//!   Vec<Channel::ProjectChannelRow>`: folds both sides into one row per channel, in
 //!   wire-name order (`BBTreeMap`), keeping the emitter files in input order
 //!   and listing each emitting file once.
 //! - `MUST` match the callee by its identifier, never by a substring of the

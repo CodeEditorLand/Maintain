@@ -17,7 +17,7 @@
 //!   round-trips through `Encode`/`Decode`, and the second call is a memory
 //!   hit.
 //! - `ServiceGraph_Domain_Returns_Typed_Result_And_Reuses`: the typed
-//!   `Result::Struct` summary/findings match the direct `ServiceGraph::Derive`
+//!   `Result::ServiceGraphResultRow` summary/findings match the direct `ServiceGraph::Derive`
 //!   call, the certificate stamps canonical provenance (generator, regen,
 //!   policy, findings and summary metadata), the typed result round-trips
 //!   through `Encode`/`Decode` and the second call is a memory hit.

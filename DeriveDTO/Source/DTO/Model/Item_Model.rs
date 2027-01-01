@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One derived Common DTO item.
+//! - `ModelItem_Model`: One derived Common DTO item.
 //!
 //! ## Limits
 //!

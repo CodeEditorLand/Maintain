@@ -3,7 +3,7 @@
 /// Assert a same-file base resolves and its members arrive as `Inherited`
 /// without an unresolved obligation.
 #[test]
-fn Fn() {
+fn SameFileBaseMembersArriveMarkedInherited() {
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	let Shape = crate::Support::Named::Fn(&Report, "HoverShape");

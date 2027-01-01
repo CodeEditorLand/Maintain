@@ -1,7 +1,7 @@
 //! # Test::TypeScriptValidation::Cases::Table_Validate_TypeChecks_Emitted_Text: `Generator::Codegen::Engine::Table::Validate` refuses a type error in emitted text and accepts valid emitted text.
 
 #[test]
-fn Fn() {
+fn Table_Validate_TypeChecks_Emitted_Text() {
 	let Error = Table::Validate::Fn(
 		"InvalidTable",
 		"export const Value: number = \"not a number\";\n",

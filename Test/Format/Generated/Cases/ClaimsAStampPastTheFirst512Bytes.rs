@@ -12,7 +12,7 @@ use ::Format::{
 
 /// A long documented header pushes both stamps past the first 512 bytes.
 #[test]
-fn Fn() {
+fn ClaimsAStampPastTheFirst512Bytes() {
 	let Root = crate::Support::Fixture::Fn("Documented");
 
 	let Tile = Root.join("Surface/Views.rs");

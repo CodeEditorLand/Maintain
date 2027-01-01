@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target:&Repository::Struct, DryRun:bool) -> Type<String>`: write every
+//! - `Fn(Target:&Repository::RepositoryRepository, DryRun:bool) -> Type<String>`: write every
 //!   declared non-empty submodule URL over `submodule.<Name>.url` in `Target`'s
 //!   git config and return a status line.
 //! - `MUST` treat `.gitmodules` as the authority and never rewrite it

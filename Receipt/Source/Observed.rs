@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one observed file: `ID` (serde `ID`) and `Digest`.
+//! - `ReceiptObserved`: one observed file: `ID` (serde `ID`) and `Digest`.
 //! - `MUST` keep the persisted key spelling `ID` (mechanism: `#[serde(rename =
 //!   "ID")]`).
 //!

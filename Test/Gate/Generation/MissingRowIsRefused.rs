@@ -2,7 +2,7 @@
 
 /// A discovered generator with no registry row is refused.
 #[test]
-fn Fn() {
+fn MissingRowIsRefused() {
 	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Ledger = LibraryMaintain::Registry::Ledger::Fn();

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: what kind of declaration a top-level statement is.
+//! - `RecordKindEnum`: what kind of declaration a top-level statement is.
 //!
 //! ## Limits
 //!

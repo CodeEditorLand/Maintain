@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Header::HeaderWritesOnce: HeaderWritesOnce
 
 #[test]
-fn Fn() {
+fn HeaderWritesOnce() {
 	let At = crate::Support::Scratch::Fn("documentation-header");
 
 	let File = At.join(Tree::Path).join("doc").join("_headers");

@@ -1,7 +1,7 @@
 //! # Test::GenerationEffect::Cases::Watch_Effect_Records_Intent_Without_Writing: `Watch` returns the watched path and never creates a file.
 
 #[test]
-fn Fn() {
+fn Watch_Effect_Records_Intent_Without_Writing() {
 	let Scratch = Scratch::New("watch");
 
 	let At = Scratch.At("Watched.ts");

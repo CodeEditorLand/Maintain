@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use super::{BASE, Configs, ReadBase};
+use super::{BASE, Configs, ReadBase, Validate_Configs};
 
 fn TempDirectory(Name:&str) -> PathBuf {
 	static Next:std::sync::atomic::AtomicUsize =
@@ -52,6 +52,15 @@ fn ReadBaseAndAccessorsExposeOneTypedModel() {
 	assert!(ReadBase(&Root).is_ok());
 
 	TestSupport::Scratch::Clean::Fn(&Root);
+}
+
+#[test]
+fn ConfigsValidateRefusesEmptyRecordedErrorMessagesAndAcceptsTypedRows() {
+	assert!(Validate_Configs(&Configs::default()).is_ok());
+	let Empty = Configs { Errors:vec![String::from("   ")], ..Configs::default() };
+	assert!(Validate_Configs(&Empty).is_err());
+	let Parse_Error = Configs { Errors:vec![String::from("parse failed")], ..Configs::default() };
+	assert!(Validate_Configs(&Parse_Error).is_ok());
 }
 
 #[test]

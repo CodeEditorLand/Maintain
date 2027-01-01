@@ -3,7 +3,7 @@
 /// Assert the compact ReverseProtocol/ReverseAdapters projections stay aligned
 /// with the derived rows and the committed generated files.
 #[test]
-fn Fn() {
+fn Compact_Projections_Match_Derived_Rows() {
 	let Root = crate::Support::Root::Fn();
 
 	let Derived = Reverse::Fn::Derive(&Root)

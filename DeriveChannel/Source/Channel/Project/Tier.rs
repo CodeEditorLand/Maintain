@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `(Prefix, Capability)` route tier row: the Mountain wire
+//! - `ProjectTier`: one `(Prefix, Capability)` route tier row: the Mountain wire
 //!   prefix and the tier capability (`Tier<Capability>`) that governs its IPC
 //!   family.
 //! - `MUST` keep both strings verbatim from the `Route::Tier` table (mechanism:

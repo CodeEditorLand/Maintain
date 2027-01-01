@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Graph, Modules) -> Vec<DisabledImpactEntry::Struct>`: normalize each
+//! - `Fn(Graph, Modules) -> Vec<DisabledImpactEntry::ServiceGraphDisabledImpactEntry>`: normalize each
 //!   module (`.js` -> `.ts`, ensure `vs/` prefix), find services whose every
 //!   static registrant lies in the disabled set while consumers outside the set
 //!   remain, and return one entry per such service sorted by service id.

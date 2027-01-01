@@ -1,7 +1,7 @@
 //! # Test::TypeScript::Cases::Store_Generation_Machine_Advances_And_Validates_Effect: The authored `Generation` rows advance through `Store::Build::Generation::Advance` and the pure `Effect::Enum` validates a write.
 
 #[test]
-fn Fn() {
+fn Store_Generation_Machine_Advances_And_Validates_Effect() {
 	assert_eq!(Advance::Fn("Discovered", "Plan").expect("plan"), "Planned");
 
 	assert_eq!(Advance::Fn("Compared", "Skip").expect("skip"), "Unchanged");

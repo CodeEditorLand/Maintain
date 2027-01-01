@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: everything one module declares.
+//! - `RecordReportRow`: everything one module declares.
 //!
 //! ## Limits
 //!

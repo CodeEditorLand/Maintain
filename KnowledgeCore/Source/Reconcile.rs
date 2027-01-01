@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(LandRoot) -> Type<Record::Reconciliation::Type>`: compares the
+//! - `Fn::Fn(LandRoot) -> Type<Record::Reconciliation::RecordReconciliation>`: compares the
 //!   Plan's `Operation` records with the Export's `Receipt` records under
 //!   `Target/Knowledge/{Plan,Export}/IPC.redb`, returning Missing, Stale,
 //!   Failed, Superseded, Foreign, Legacy, Drifted and Unverified lists.
@@ -12,7 +12,7 @@
 //!   the sorted operation records.
 //! - `MUST` verify an artifact's bytes against the receipt's recorded `Attempt`
 //!   before the receipt can satisfy an operation (mechanism: `Verify::Fn`
-//!   returns `Verdict::Enum`).
+//!   returns `Verdict::ReconcileVerdictEnum`).
 //! - Refuses a missing Plan or Export file (mechanism: `Result` returns
 //!   `Enum::Refused`), a wrong scope (mechanism: `Reader::Fn::Fn` returns
 //!   `Result`), and an undecodable record or missing string field (mechanism:

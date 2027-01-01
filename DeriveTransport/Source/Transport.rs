@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Project::Model::Struct>`: derives one
+//! - `Fn(LandRoot:&Path) -> Type<Project::Model::ProjectModelRow>`: derives one
 //!   transport manifest from the existing source tables, reusing their row
 //!   types and readers instead of a parallel hand list:
 //!   - `Common::IPC::Channel::Enum::All()` (their priority lane and

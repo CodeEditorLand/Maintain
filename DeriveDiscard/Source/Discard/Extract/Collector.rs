@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The one selection pass over the parsed file.
+//! - `ExtractCollector`: The one selection pass over the parsed file.
 //!
 //! ## Limits
 //!

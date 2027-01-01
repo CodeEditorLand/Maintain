@@ -682,7 +682,7 @@ fn Manage_Calls_Keep_Nested_Arguments_Whole() {
 		"    app.manage(service_registry);",
 		"    app_handle.manage(Reporter::Clone::Fn(&ReporterState::Fn(runtime)));",
 		"    Builder.manage(Prepared.AppStateArc.clone());",
-		"    app.manage(DNSPort::Struct(0));",
+		"    app.manage(DNSPort::SchemeDNSPort(0));",
 		"}",
 	]
 	.join("\n");
@@ -693,7 +693,7 @@ fn Manage_Calls_Keep_Nested_Arguments_Whole() {
 			"service_registry",
 			"Reporter::Clone::Fn(&ReporterState::Fn(runtime))",
 			"Prepared.AppStateArc.clone()",
-			"DNSPort::Struct(0)",
+			"DNSPort::SchemeDNSPort(0)",
 		]
 	);
 }
@@ -701,7 +701,7 @@ fn Manage_Calls_Keep_Nested_Arguments_Whole() {
 #[test]
 fn Rust_Aliases_And_Type_Names() {
 	let Text = [
-		"use crate::state::SharedApplicationState::Type as SharedApplicationState;",
+		"use crate::state::SharedApplicationState::ApplicationStateSharedApplicationState as SharedApplicationState;",
 		"use crate::Binary::ServiceRegistry::Struct as ServiceRegistryFn;",
 		"pub struct Prepared { pub AppStateArc: SharedApplicationState }",
 		"pub enum Mode { A }",
@@ -716,7 +716,7 @@ fn Rust_Aliases_And_Type_Names() {
 			.get("SharedApplicationState")
 			.expect("plain alias is read")
 			.as_str(),
-		"crate::state::SharedApplicationState::Type"
+		"crate::state::SharedApplicationState::ApplicationStateSharedApplicationState"
 	);
 
 	assert_eq!(
@@ -748,7 +748,7 @@ fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
 	std::fs::write(
 		Root.join("state").join("Prepared.rs"),
 		[
-			"use crate::state::SharedApplicationState::Type as SharedApplicationState;",
+			"use crate::state::SharedApplicationState::ApplicationStateSharedApplicationState as SharedApplicationState;",
 			"pub struct Struct { pub AppStateArc:SharedApplicationState }",
 		]
 		.join("\n"),
@@ -758,14 +758,14 @@ fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
 	std::fs::write(
 		Root.join("main.rs"),
 		[
-			"use crate::state::Prepared::Struct as Prepared;",
+			"use crate::state::Prepared::StatePrepared as Prepared;",
 			"pub struct ApplicationRunTime {}",
 			"pub struct DNSPort(pub u16);",
 			"fn boot(prepared: Prepared) {",
 			"  let Runtime = Arc::new(ApplicationRunTime::Create(1));",
 			"  app.manage(Runtime.clone());",
 			"  app.manage(prepared.AppStateArc.clone());",
-			"  app.manage(DNSPort::Struct(0));",
+			"  app.manage(DNSPort::SchemeDNSPort(0));",
 			"}",
 		]
 		.join("\n"),

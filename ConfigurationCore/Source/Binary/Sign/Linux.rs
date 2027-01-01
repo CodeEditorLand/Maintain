@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the Linux package-signing settings: `GPGKey` and
+//! - `SignLinux`: the Linux package-signing settings: `GPGKey` and
 //!   `GPGPassphraseEnvironmentVariable`, both optional.
 //! - `MUST` pin the serde keys to the shipped spellings `gpg_key` and
 //!   `gpg_passphrase_env` (mechanism: `#[serde(rename = "...")]`).

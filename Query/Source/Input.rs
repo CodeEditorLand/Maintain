@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct { Record }`: one Salsa input carrying the whole `Identity::Struct`
+//! - `Struct { Record }`: one Salsa input carrying the whole `Identity::IdentityIdentity`
 //!   record.
 //! - `MUST` be set by the caller, so no tracked query performs I/O (mechanism:
 //!   `#[salsa::input]` type).

@@ -3,7 +3,7 @@
 /// Assert a dry round over a store failing its checks is refused, names the
 /// first diagnostic and writes no candidate.
 #[test]
-fn Fn() {
+fn A_Dry_Run_Refuses_A_Store_That_Fails_Its_Checks() {
 	let Fixture = Fixture::New("dry");
 
 	let Store = Fixture.Store();

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Infer::Fn(LandRoot:&Path, Facts:&Store::Upstream::VSCodeProtocol::Fact,
-//!   Policy:&Policy::Type) -> Result<Inference, String>`: derives the default
+//!   Policy:&Policy::MainThreadProtocolPolicy) -> Result<Inference, String>`: derives the default
 //!   wire name for every upstream `MainThread*Shape` method from the typed Rest
 //!   protocol rows (`Store::Upstream::VSCodeProtocol`), including methods
 //!   inherited through upstream interface heritage, derives shape-qualified

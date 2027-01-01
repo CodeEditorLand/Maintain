@@ -3,7 +3,7 @@
 /// Assert a Cargo-set value is not watched as an environment directive, the
 /// external variables are watched, and changing it moves the key.
 #[test]
-fn Fn() {
+fn ACargoValueIsNotWatchedButStillMovesTheKey() {
 	let Inventory = crate::Support::InventoryOf::Fn();
 
 	let Lines = Inventory::Directive::Fn(&Inventory);

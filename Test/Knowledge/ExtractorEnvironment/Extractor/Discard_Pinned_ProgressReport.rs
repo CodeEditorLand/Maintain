@@ -2,7 +2,7 @@
 
 /// The pinned discard ack yields its reason.
 #[test]
-fn Fn() {
+fn Discard_Pinned_ProgressReport() {
 	let Relative = "Element/Mountain/Configuration/Source/IPC/\
 	                WindServiceHandlers/Editor/UI/Progress/ProgressReport.rs";
 

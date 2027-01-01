@@ -1,7 +1,7 @@
 //! # Test::TypeScript::Cases::Refuses_A_Schema_Collision: An array whose object elements disagree on their key set is refused before rendering.
 
 #[test]
-fn Fn() {
+fn Refuses_A_Schema_Collision() {
 	let Patches = [(
 		"Rows".to_string(),
 		Value::Array(vec![Row("Key", "a"), Row("Other", "b")]),

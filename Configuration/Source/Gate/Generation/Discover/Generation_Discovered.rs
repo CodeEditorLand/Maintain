@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One discovered generator, derivation artifact family or Element
+//! - `DiscoverGeneration_Discovered`: One discovered generator, derivation artifact family or Element
 //!   build script: the id, producer, source and ledger kind the tree declares.
 //!
 //! ## Limits

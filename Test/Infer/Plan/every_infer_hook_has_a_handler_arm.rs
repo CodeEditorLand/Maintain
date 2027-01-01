@@ -4,7 +4,7 @@
 /// reaches that handler through the runner, while `retire` and an unknown
 /// hook have none.
 #[test]
-fn Fn() {
+fn Every_Infer_Hook_Has_A_Handler_Arm() {
 	let Plan = crate::Support::Planned::Fn();
 
 	let (Fixture, Root) = crate::Support::DispatchContext::Fn();

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One type the consumer will emit.
+//! - `ProjectModelRow`: One type the consumer will emit.
 //!
 //! ## Limits
 //!

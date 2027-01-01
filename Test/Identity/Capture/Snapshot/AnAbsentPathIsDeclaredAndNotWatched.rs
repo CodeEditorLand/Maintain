@@ -3,7 +3,7 @@
 /// Assert an absent lockfile is declared and never emitted as a
 /// `rerun-if-changed` directive.
 #[test]
-fn Fn() {
+fn AnAbsentPathIsDeclaredAndNotWatched() {
 	let Inventory = crate::Support::InventoryOf::Fn();
 
 	// The package has no lockfile of its own: the workspace's sits above it,

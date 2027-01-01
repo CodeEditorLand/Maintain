@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One hand-authored declaration that could be derived
+//! - `StateCandidate`: One hand-authored declaration that could be derived
 //!   procedurally.
 //!
 //! ## Limits

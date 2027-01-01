@@ -3,7 +3,7 @@
 /// Derived protocol RPC rows, route rows and MainThreadProtocol rows are
 /// covered.
 #[test]
-fn Fn() {
+fn Protocol_MainThread_Covered() {
 	let Model = crate::Support::Model::Fn();
 
 	let Protocol = crate::Support::Protocol::Fn();

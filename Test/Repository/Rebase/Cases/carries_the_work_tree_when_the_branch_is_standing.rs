@@ -3,7 +3,7 @@
 /// Assert a checked-out `Integration` follows the moved branch in the work
 /// tree.
 #[test]
-fn Fn() {
+fn Carries_The_Work_Tree_When_The_Branch_Is_Standing() {
 	let At = crate::Support::Scratch::Fn("rebase-standing");
 
 	let Handle = crate::Support::Opened::Fn(&At);

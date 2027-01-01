@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one imported module and the names taken from it.
+//! - `ScanImport`: one imported module and the names taken from it.
 //!
 //! ## Limits
 //!

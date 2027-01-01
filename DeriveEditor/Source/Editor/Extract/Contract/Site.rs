@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: Where a projected type sits, which is what decides its numeric
+//! - `ContractSite`: Where a projected type sits, which is what decides its numeric
 //!   domain.
 //!
 //! ## Limits

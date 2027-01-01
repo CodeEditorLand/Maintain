@@ -8,7 +8,7 @@
 //!   `syn::parse_file`; the generated Rest service facts (`services.json`,
 //!   `consumers.json`) supply the service declarations and consumer edges. No
 //!   file is written by the analysis.
-//! - `Validate::Fn(Root, Options) -> Result<Result::Struct, String>` runs every
+//! - `Validate::Fn(Root, Options) -> Result<Result::ServiceGraphResultRow, String>` runs every
 //!   check and returns named findings (errors fail the gate, warnings are
 //!   advisory), the summary counts and the reusable graph, analysis, bag and
 //!   Tauri structures.

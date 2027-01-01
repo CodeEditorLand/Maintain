@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Render::RenderAggregateIndex: RenderAggregateIndex
 
 #[test]
-fn Fn() {
+fn RenderAggregateIndex() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("render-aggregate");

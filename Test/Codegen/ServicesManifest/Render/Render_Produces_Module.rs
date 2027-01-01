@@ -2,7 +2,7 @@
 
 /// The OXC TypeScript renderer produces the service-bag declarations.
 #[test]
-fn Fn() {
+fn Render_Produces_Module() {
 	let (_Root, Manifest) = crate::Support::Load::Fn();
 
 	let Rendered = Services::Render::Fn(&Manifest).expect("services render");

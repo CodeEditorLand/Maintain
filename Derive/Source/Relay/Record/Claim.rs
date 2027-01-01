@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One `(Domain, Pattern, Kind)` row.
+//! - `RecordClaim`: One `(Domain, Pattern, Kind)` row.
 //!
 //! ## Limits
 //!

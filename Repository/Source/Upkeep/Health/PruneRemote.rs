@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target: &Repository::Struct, DryRun: bool) -> Type<String>`: prune
+//! - `Fn(Target: &Repository::RepositoryRepository, DryRun: bool) -> Type<String>`: prune
 //!   stale tracking references for every remote of `Target`, returning a status
 //!   line.
 //! - `MUST NOT` contact any remote when `DryRun` is true (mechanism: early

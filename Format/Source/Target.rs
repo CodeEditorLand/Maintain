@@ -6,7 +6,7 @@
 //! - `MUST` name one pass per target so a batch handed to a program cannot mix
 //!   languages (mechanism: one `Kind` field).
 //! - Refuses a relative path, a second kind and a status (mechanism: fields are
-//!   only `PathBuf` and `Kind::Enum`).
+//!   only `PathBuf` and `Kind::FormatKindEnum`).
 //!
 //! ## Limits
 //!

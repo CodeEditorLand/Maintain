@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root, Options) -> Result<Tauri::Struct, String>`: walk Mountain's
+//! - `Fn(Root, Options) -> Result<Tauri::ServiceGraphTauri, String>`: walk Mountain's
 //!   authored `.rs` sources, collect `State<T>` consumers, `.manage(expr)`
 //!   providers, `use ... as` aliases, declared type names and `pub` struct
 //!   field types, then derive each provider's managed type from the Rust source

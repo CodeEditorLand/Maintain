@@ -1,7 +1,7 @@
 //! # Test::GenerationEffect::Cases::Artifact_Machine_Commit_Applies_Write_Then_Record: The generic `Artifact::Machine` commit effect applies through the same interpreter, writing once and recording an unchanged receipt on the next run.
 
 #[test]
-fn Fn() {
+fn Artifact_Machine_Commit_Applies_Write_Then_Record() {
 	let Scratch = Scratch::New("machine");
 
 	let At = Scratch.At("Out.txt");

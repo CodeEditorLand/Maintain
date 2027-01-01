@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the three output formats `Table`, `JSON` and `Environment`,
+//! - `OutputFormat`: the three output formats `Table`, `JSON` and `Environment`,
 //!   accepted by clap under the value names `Table`, `JSON` and `Env`.
 //! - `MUST` state each clap value name explicitly (mechanism: `#[value(name =
 //!   "...")]`).

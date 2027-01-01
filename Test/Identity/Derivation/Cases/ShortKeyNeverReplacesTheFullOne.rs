@@ -3,7 +3,7 @@
 /// Assert the JSON projection contains the full key and no `+Build.` short
 /// form.
 #[test]
-fn Fn() {
+fn ShortKeyNeverReplacesTheFullOne() {
 	let Identity = Record();
 
 	let Build = Fingerprint::Fn(&Identity);

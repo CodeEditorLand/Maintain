@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the requirement spelling a Cargo write uses, the bounds it may
+//! - `PolicyCargo`: the requirement spelling a Cargo write uses, the bounds it may
 //!   cross, and the crates it leaves alone.
 //! - `MUST` keep one spelling: `PinStyle` is the only pin style; `exact` writes
 //!   `=<Version>` and any other value writes a bare version.

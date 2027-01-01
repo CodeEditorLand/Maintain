@@ -2,7 +2,7 @@
 
 /// Assert configuration coverage is `Partial` with a 64-character digest.
 #[test]
-fn Fn() {
+fn ConfigurationAdmitsItsGaps() {
 	let Each = crate::Support::Captured::Fn();
 
 	assert!(matches!(Each.Configuration, Coverage::IdentityCoverageEnum::Partial(_)));

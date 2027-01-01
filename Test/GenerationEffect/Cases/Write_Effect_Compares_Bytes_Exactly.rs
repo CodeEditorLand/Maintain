@@ -1,7 +1,7 @@
 //! # Test::GenerationEffect::Cases::Write_Effect_Compares_Bytes_Exactly: A passthrough extension writes and compares the exact bytes; a changed byte reports `Changed:true`.
 
 #[test]
-fn Fn() {
+fn Write_Effect_Compares_Bytes_Exactly() {
 	let Scratch = Scratch::New("bytes");
 
 	let At = Scratch.At("Out.json");

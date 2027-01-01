@@ -2,7 +2,7 @@
 
 /// A generator row declared twice is refused.
 #[test]
-fn Fn() {
+fn DuplicateRowIsRefused() {
 	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Ledger = LibraryMaintain::Registry::Ledger::Fn();

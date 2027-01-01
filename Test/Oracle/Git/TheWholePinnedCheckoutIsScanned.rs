@@ -5,7 +5,7 @@
 /// with `cargo test -p Maintain --test Oracle -- --ignored --nocapture`.
 #[test]
 #[ignore = "reads the whole upstream checkout"]
-fn Fn() {
+fn TheWholePinnedCheckoutIsScanned() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor");
 

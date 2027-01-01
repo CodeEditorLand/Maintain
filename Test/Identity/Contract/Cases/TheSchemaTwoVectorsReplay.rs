@@ -3,7 +3,7 @@
 /// Assert all 8 schema-2 cases match their recorded canonical bytes and build
 /// keys under both profiles.
 #[test]
-fn Fn() {
+fn TheSchemaTwoVectorsReplay() {
 	let Vectors = Vectors();
 
 	assert_eq!(Vectors.Cases.len(), 8, "the schema-2 vector count");

@@ -3,7 +3,7 @@
 /// Sampled `services.set` / `registerSingleton` contract: the receipt invariant
 /// holds and every recognized binding is counted as a candidate.
 #[test]
-fn Fn() {
+fn Registration_Sampled_Invariants() {
 	let Corpus = crate::Support::Files::Fn("services.set(");
 
 	assert!(

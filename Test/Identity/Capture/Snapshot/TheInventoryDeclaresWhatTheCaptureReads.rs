@@ -3,7 +3,7 @@
 /// Assert the inventory declares the lockfile, `Source` directory,
 /// references, directives and a revision digest the capture reads.
 #[test]
-fn Fn() {
+fn TheInventoryDeclaresWhatTheCaptureReads() {
 	let Inventory = crate::Support::InventoryOf::Fn();
 
 	let (Record, _) = Capture::Fn(&Inventory, Environment)

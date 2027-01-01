@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: One lowered expression.
+//! - `ExpressionExpression`: One lowered expression.
 //!
 //! ## Limits
 //!

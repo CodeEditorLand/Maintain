@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Render::RenderSharedMetadataGc: RenderSharedMetadataGc
 
 #[test]
-fn Fn() {
+fn RenderSharedMetadataGc() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-shared-gc");

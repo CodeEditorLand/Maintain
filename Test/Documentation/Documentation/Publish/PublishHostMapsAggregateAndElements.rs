@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishHostMapsAggregateAndElements: PublishHostMapsAggregateAndElements
 
 #[test]
-fn Fn() {
+fn PublishHostMapsAggregateAndElements() {
 	use LibraryMaintain::Documentation::Publish::Host;
 
 	assert_eq!(Host::Fn("aggregate"), "https://rust.documentation.editor.land/");

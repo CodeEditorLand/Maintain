@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the `Land.Generation/1` ledger shape (`Schema`, `Owners`,
+//! - `RegistryLedgerRow`: the `Land.Generation/1` ledger shape (`Schema`, `Owners`,
 //!   `Generators`, `Artifacts`, `Findings`, `Overlaps`, `EmissionExemptions`,
 //!   `EmissionBaseline`).
 //! - `Fn()`: builds the view by decoding `Registry::Projection::Rows()` through

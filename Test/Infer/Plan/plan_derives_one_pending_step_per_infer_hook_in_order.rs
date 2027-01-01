@@ -3,7 +3,7 @@
 /// Assert the plan holds one pending digest step per non-retire infer hook
 /// in port order.
 #[test]
-fn Fn() {
+fn Plan_Derives_One_Pending_Step_Per_Infer_Hook_In_Order() {
 	let Steps = crate::Support::Planned::Fn();
 
 	assert_eq!(

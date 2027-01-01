@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: a declaration node, however the statement wraps it.
+//! - `ModuleNode`: a declaration node, however the statement wraps it.
 //!
 //! ## Limits
 //!

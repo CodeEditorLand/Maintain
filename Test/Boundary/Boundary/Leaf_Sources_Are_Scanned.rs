@@ -5,7 +5,7 @@
 /// `Oracle`, `Release`, `Query`) and refuses forbidden research references
 /// found in them.
 #[test]
-fn Fn() {
+fn Leaf_Sources_Are_Scanned() {
 	let Root = crate::Support::Temp_Root::Fn("leaf-sources");
 
 	let Maintain = Root.join("Element/Maintain");

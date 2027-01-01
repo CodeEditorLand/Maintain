@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One table row in declaration order.
+//! - `RecordEntryRow`: One table row in declaration order.
 //!
 //! ## Limits
 //!

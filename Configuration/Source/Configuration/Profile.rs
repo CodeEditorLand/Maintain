@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one profile: `Description`, `Workbench`, `Environment` and
+//! - `ConfigurationProfileRow`: one profile: `Description`, `Workbench`, `Environment` and
 //!   `Features`, all optional.
 //! - `MUST` pin the serde keys to the shipped spellings `description`,
 //!   `workbench`, `env` and `features` (mechanism: `#[serde(rename = "...")]`).
@@ -13,7 +13,7 @@
 //!
 //! - Does not store a build command: `Configuration::Build` reads
 //!   `Configuration.BuildCommands`.
-//! - Does not store aliases: `ConfigurationCore::CLI::Struct::ProfileAliases` owns
+//! - Does not store aliases: `ConfigurationCore::CLI::ConfigurationCoreCLI::ProfileAliases` owns
 //!   them.
 //! - Does not supply defaults: an absent field deserialises to `None`.
 

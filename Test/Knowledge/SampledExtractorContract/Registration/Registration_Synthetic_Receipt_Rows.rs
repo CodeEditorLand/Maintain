@@ -5,7 +5,7 @@
 /// is omitted from both, and an unreadable implementation is a candidate with
 /// no record.
 #[test]
-fn Fn() {
+fn Registration_Synthetic_Receipt_Rows() {
 	let Text = concat!(
 		"services.set(IFileService, fileService);\n",
 		"export function Setup() {\n",

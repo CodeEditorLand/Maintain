@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the Maintain plane boundary report fields.
+//! - `ReportSummaryRow`: the Maintain plane boundary report fields.
 //! - `Passed::Fn`: whether every Maintain boundary condition holds.
 //! - `Detail::Fn`: deterministic one-line detail with every count.
 //!
@@ -11,7 +11,7 @@
 //! - A plain data shape; `Report::Fn` fills it and `Check::Fn` reads
 //!   `Passed::Fn`.
 //!
-//! Schema index: this file declares its children and owns `Struct`.
+//! Schema index: this file declares its children and owns `ReportSummaryRow`.
 
 pub mod Detail;
 

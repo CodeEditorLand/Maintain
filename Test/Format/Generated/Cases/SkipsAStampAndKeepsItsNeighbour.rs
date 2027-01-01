@@ -13,7 +13,7 @@ use ::Format::{
 /// Assert the walk keeps the hand-written files and drops both stamped
 /// projections, comparing target paths as a set.
 #[test]
-fn Fn() {
+fn SkipsAStampAndKeepsItsNeighbour() {
 	let Root = crate::Support::Fixture::Fn("Walk");
 
 	let Targets = Tree::Fn(&Root).expect("the fixture is walked");

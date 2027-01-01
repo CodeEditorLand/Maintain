@@ -1,7 +1,7 @@
 //! # Test::RelayTable::Cases::Method_Table_Resolves: Method_Table_Resolves
 
 #[test]
-fn Fn() {
+fn Method_Table_Resolves() {
 	let Base = crate::Support::Root::Fn();
 
 	let RelayText = crate::Support::Read::Fn(

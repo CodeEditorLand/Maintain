@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: every `package.json` dependency block a pass visits, how many
+//! - `PolicyNPM`: every `package.json` dependency block a pass visits, how many
 //!   registry lookups may run at once, what a lookup asks for, and the packages
 //!   the pass leaves alone.
 //! - `MUST` pass the policy to `ncu`: `DepGroups` as `--dep`, `Concurrency` as

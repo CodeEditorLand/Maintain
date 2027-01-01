@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(From: &Path) -> Type<Repository::Struct>`: discover the repository
+//! - `Fn(From: &Path) -> Type<Repository::RepositoryRepository>`: discover the repository
 //!   containing `From` and return its canonical work tree.
 //! - Refuses a discovery failure as `Enum::Git` (mechanism: `Result` via
 //!   `map_err`).

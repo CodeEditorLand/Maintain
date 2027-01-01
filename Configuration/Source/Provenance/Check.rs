@@ -19,7 +19,7 @@
 //!   ledger; recompute every recorded input/output digest; check the producer
 //!   banner of every checked-in code/Markdown output.
 //! - `Fn_From(Root, &Ledger)` and `Coverage_From(Root, &Ledger)`: the same
-//!   checks over an explicit typed ledger view (`Registry::Ledger::Struct`).
+//!   checks over an explicit typed ledger view (`Registry::Ledger::RegistryLedgerRow`).
 //! - `Fn_With(Root, Snapshot)` and `Fn_From_With(Root, &Ledger, Snapshot)`
 //!   accept one caller-owned `Store::Derived::Read::Snapshot` so a caller that
 //!   also reads the stored manifest shares one verified read transaction; `Fn`

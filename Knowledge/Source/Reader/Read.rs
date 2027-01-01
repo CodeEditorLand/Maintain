@@ -7,14 +7,14 @@
 //!
 //! ## Limits
 //!
-//! - Propagates the read error from `ReadOnly::Type::Read`.
+//! - Propagates the read error from `ReadOnly::KnowledgeReadOnly::Read`.
 
 impl KnowledgeReader {
 	/// Read one canonical record through the read-only handle.
 	///
 	/// # Errors
 	///
-	/// Propagates the read error from `ReadOnly::Type::Read`.
+	/// Propagates the read error from `ReadOnly::KnowledgeReadOnly::Read`.
 	pub fn Read(
 		&self,
 

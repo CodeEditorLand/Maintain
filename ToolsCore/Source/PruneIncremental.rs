@@ -45,6 +45,10 @@
 //! - Only `cargo`, `rustc`, `Maintain` and `Rest` are watched; linker, Tauri,
 //!   Node or package-manager helper processes are not probed.
 //! - `--TargetDir` resolves relative to the Land root, defaulting to `Target`.
+//! - `Session` is internal incremental-scan state for one discovered session
+//!   directory (full path, name, mtime, mode); not a domain row or Container
+//!   body. The typed rows are `Options`, `Candidate`, `SectionReport` and
+//!   `Report`.
 //! - `--Keep` is per crate, per profile, and the newest session per crate is
 //!   always kept even when `--Keep 0` is passed.
 //! - `--Budget` measures the whole target directory even when `--Profile`
@@ -1744,7 +1748,8 @@ fn DirBytes(Path: &Path) -> u64 {
 	Total
 }
 
-/// One incremental session directory discovered during the scan.
+/// Internal incremental-scan state for one discovered session directory
+/// (full path, name, mtime, mode). Not a domain row or Container body.
 struct Session {
 	Full: PathBuf,
 

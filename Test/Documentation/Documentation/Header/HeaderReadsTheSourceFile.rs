@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Header::HeaderReadsTheSourceFile: HeaderReadsTheSourceFile
 
 #[test]
-fn Fn() {
+fn HeaderReadsTheSourceFile() {
 	let At = crate::Support::Scratch::Fn("documentation-source");
 
 	let Source = At.join("Element/Maintain/DocumentationCore/Source");

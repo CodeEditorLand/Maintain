@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `service`, the disabled `registrants`, and the outside
+//! - `ServiceGraphDisabledImpactEntry`: `service`, the disabled `registrants`, and the outside
 //!   `consumersOutside` that would remain.
 //!
 //! ## Limits

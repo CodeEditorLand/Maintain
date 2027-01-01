@@ -5,7 +5,7 @@
 /// that is neither pinned nor resolvable is a derived helper leaf (no hand
 /// skip list), and an explicit dispatcher pin resolves the module.
 #[test]
-fn Fn() {
+fn Handler_Unresolved_Refused() {
 	let Base = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
 
 	let Empty = HandlerExtract::Record::WireTable::Fn("", "");

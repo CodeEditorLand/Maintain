@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Ledger) -> Vec<Store::Derived::Row::Type>`: one
+//! - `Fn(&Ledger) -> Vec<Store::Derived::Row::DerivedRowType>`: one
 //!   `Derived::ImplementationState` row per ledger entry: metadata, states,
 //!   transitions, invariants, sources, module trees, counts, per-entity rows,
 //!   missing ids, in-flight changes, candidates, verification and completed

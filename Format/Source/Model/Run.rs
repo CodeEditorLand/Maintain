@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Path, Option<Vec<Kind::Enum>>, bool) -> Type<()>`: walk the tree,
+//! - `Fn(&Path, Option<Vec<Kind::FormatKindEnum>>, bool) -> Type<()>`: walk the tree,
 //!   filter targets, run the native passes and then the four external programs,
 //!   and render the report.
 //! - `MUST` filter the finished walk once rather than re-walk for `--Only`

@@ -3,7 +3,7 @@
 /// Extract the dispatch arms and cross-check against the channel and handler
 /// registries.
 #[test]
-fn Fn() {
+fn Dispatch_Routes_Resolve() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let DispatchPath = Root.join(

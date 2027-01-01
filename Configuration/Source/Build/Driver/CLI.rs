@@ -23,7 +23,7 @@
 //!   (`Environment::Test_Build`), so the Rest tree always bundles the current
 //!   Wind channel tables, the current Rewrite program/polyfill sources and the
 //!   explicit test selection.
-//! - `Execute(&str, &Configuration::Struct, &BBTreeMap<String, String>,
+//! - `Execute(&str, &Configuration::MaintainConfigurationRow, &BBTreeMap<String, String>,
 //!   &[String]) -> Type<()>`: builds Cocoon (`Compile_Cocoon`) when the route
 //!   spawns the Cocoon extension host, then starts the `Maintain` binary with
 //!   `Legacy -- <command>` and the resolved environment.

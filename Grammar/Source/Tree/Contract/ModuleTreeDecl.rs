@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the Source directory to scan and the surface table its
+//! - `ContractModuleTreeDecl`: the Source directory to scan and the surface table its
 //!   implemented files must be declared in.
 //!
 //! ## Limits

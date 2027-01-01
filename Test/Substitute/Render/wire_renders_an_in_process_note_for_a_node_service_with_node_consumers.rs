@@ -3,7 +3,7 @@
 /// Assert `wire` renders an in-process note with the node consumer count for a
 /// node service with node consumers.
 #[test]
-fn Fn() {
+fn Wire_Renders_An_In_Process_Note_For_A_Node_Service_With_Node_Consumers() {
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-substitute-inprocess", "tree");
 

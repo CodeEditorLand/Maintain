@@ -599,7 +599,7 @@ pub fn Types() -> Vec<Type_Def> {
 		Struct_Def(
 			"TelemetryConfigurationDTO",
 			"Telemetry",
-			"Common Environment::Values::DTO::TelemetryConfiguration::Struct: telemetry enablement and user control flags.",
+			"Common Environment::Values::DTO::TelemetryConfiguration::DTOTelemetryConfigurationRow: telemetry enablement and user control flags.",
 			vec![Pin_Rust_DTO(Telemetry_DTO)],
 			vec![Flag("isEnabled"), Flag("isUserControlled")],
 		),
@@ -632,7 +632,7 @@ pub fn Types() -> Vec<Type_Def> {
 		Struct_Def(
 			"TreeViewOptionsDTO",
 			"TreeView",
-			"Common TreeView::DTO::Options::Struct: tree view registration options.",
+			"Common TreeView::DTO::Options::ContractOptionsRow: tree view registration options.",
 			vec![Pin_Rust_DTO(TreeView_Options_DTO)],
 			vec![
 				Flag("canSelectMany"),

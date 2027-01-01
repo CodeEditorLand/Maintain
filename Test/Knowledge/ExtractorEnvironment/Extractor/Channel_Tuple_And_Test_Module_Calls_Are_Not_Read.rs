@@ -6,7 +6,7 @@
 /// helper and the nested test module's calls would be read once walked.
 #[test]
 #[ignore = "DeriveChannel::Channel::Extract Limits: tuple expressions and nested modules are not walked"]
-fn Fn() {
+fn Channel_Tuple_And_Test_Module_Calls_Are_Not_Read() {
 	let Calls = ChannelExtract::Call::Fn(
 		concat!(
 			"fn Open() {\n",

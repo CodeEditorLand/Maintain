@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The identity of the source text one projection was derived from.
+//! - `ContractSourceIdentity`: The identity of the source text one projection was derived from.
 //!
 //! ## Limits
 //!

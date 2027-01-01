@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `createProxyIdentifier<Shape>('Name')` binding.
+//! - `ScanProxy`: one `createProxyIdentifier<Shape>('Name')` binding.
 //!
 //! ## Limits
 //!

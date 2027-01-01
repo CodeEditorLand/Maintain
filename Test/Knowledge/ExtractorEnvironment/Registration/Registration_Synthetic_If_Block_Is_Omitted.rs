@@ -5,7 +5,7 @@
 /// records and candidates, and an unreadable implementation counts as
 /// unsupported.
 #[test]
-fn Fn() {
+fn Registration_Synthetic_If_Block_Is_Omitted() {
 	let Text = concat!(
 		"services.set(IFileService, fileService);\n",
 		"export function Setup() {\n",

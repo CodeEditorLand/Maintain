@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the resolved plan row: `Profile`, `Route`, `LandRoute`, `Mode`,
+//! - `ContractDecisionRow`: the resolved plan row: `Profile`, `Route`, `LandRoute`, `Mode`,
 //!   `Variant`, `Entry`, `Base`, `Shims`, `Overlays`, `BuildID`, `Release`,
 //!   `Defines` and `Externals`.
 //! - `Resolve(Profile, Row, Environment) -> Type<Struct>`: resolves the profile

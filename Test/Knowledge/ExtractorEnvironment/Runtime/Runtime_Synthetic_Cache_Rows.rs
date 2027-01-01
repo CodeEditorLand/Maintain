@@ -4,7 +4,7 @@
 /// `<arch>/NODE/<major>` key becomes one entry, versions lose their leading
 /// `v`, invalid keys are skipped, and entries sort by architecture then major.
 #[test]
-fn Fn() {
+fn Runtime_Synthetic_Cache_Rows() {
 	let Entries = RuntimeExtract::Fn(
 		r#"{"Entries":{
 		"x86_64-pc-windows-msvc/NODE/16":"v16.20.2",

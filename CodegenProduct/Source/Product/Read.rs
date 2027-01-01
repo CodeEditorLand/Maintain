@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Struct::Struct>`: read
+//! - `Fn(LandRoot:&Path) -> Type<Struct::CodegenProductProduct>`: read
 //!   `Element/Sky/Public/product.json` and return its path, text and parsed
 //!   value.
 //! - `MUST` parse strict JSON (mechanism: `serde_json::from_str`).

@@ -3,7 +3,7 @@
 /// Assert `wire` renders reaching channels and refuses a service no channel
 /// reaches by name.
 #[test]
-fn Fn() {
+fn Wire_Refuses_When_No_Channel_Reaches_And_Renders_The_Reaching_Channels() {
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-substitute-wire", "tree");
 

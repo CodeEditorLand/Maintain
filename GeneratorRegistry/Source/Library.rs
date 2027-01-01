@@ -951,6 +951,32 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-152",
 		},
+		Emission_Exemption {
+			Source: "Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal messages and generated projection labels only.",
+
+			Owner: "Maintain",
+
+			Task: "task-119",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge/Policy.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text only.",
+
+			Owner: "Maintain",
+
+			Task: "task-119",
+		},
 	];
 
 	ROWS
@@ -1822,6 +1848,13 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 4,
 		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge.rs",
+
+			Pattern: Emission_Pattern::Template,
+
+			Count: 1,
+		},
 	];
 
 	ROWS
@@ -2494,6 +2527,58 @@ pub fn Generators() -> &'static [Generator] {
 			Renderers: &[
 				"Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs",
 				"Element/Maintain/Configuration/Source/Derivation/Functionality.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
+		},
+		Generator {
+			ID: "Maintain.GroveAPIBridge",
+
+			Owner: "Maintain",
+
+			Producer: "Maintain GroveAPIBridge",
+
+			Source: "Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge.rs",
+
+			Version: "grove-api-bridge/1",
+
+			Schema: "Land.Derived.GroveAPIBridgeRows/1",
+
+			Certificate: "",
+
+			Regen: "cargo run -q -p Maintain -- Derivations Emit --Only Maintain.GroveAPIBridge",
+
+			Policy: "CheckedIn",
+
+			Certificate_Policy: "GateOnly",
+
+			Status: "Registered",
+
+			Model: "Store::Upstream::VSCodeDTSSurface rows and typed Grove APIBridge policy rows projected into the Grove BuiltinMethods generated projection",
+
+			Inputs: &[
+				"Target/Knowledge.redb#Upstream.VSCodeDTSSurface",
+				"Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge.rs",
+				"Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge/Policy.rs",
+			],
+
+			Outputs: &[
+				"Element/Grove/Configuration/Generated/BuiltinMethods.rs",
+			],
+
+			Renderer: "Quote",
+
+			Effect: "Emit the Grove built-in API method rows (upstream vscode.d.ts surface facts plus typed policy) as the generated BuiltinMethods projection when its bytes differ",
+
+			Gate: "derivations",
+
+			Verb: "",
+
+			Renderers: &[
+				"Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge.rs",
+				"Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge/Policy.rs",
 			],
 
 			Mechanism: Mechanism::Quote,
@@ -5625,6 +5710,21 @@ pub fn Derivations() -> &'static [Derivation] {
 			Version: "functionality/1",
 
 			Description: "Canonical FunctionalityRegistry rows, typed Rust/TypeScript projections and Store::Derived publication",
+
+			Verb: "Derivations",
+
+			Section: Section::Generators,
+
+			Artifact_Order: None,
+
+			Ledger: Empty_Ledger,
+		},
+		Derivation {
+			ID: "Maintain.GroveAPIBridge",
+
+			Version: "grove-api-bridge/1",
+
+			Description: "Grove built-in API method rows derived from upstream vscode.d.ts surface facts and typed APIBridge policy rows",
 
 			Verb: "Derivations",
 

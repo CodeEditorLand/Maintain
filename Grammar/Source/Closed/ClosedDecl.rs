@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `Closed_Forms!` declaration: every class, in source order.
+//! - `ClosedClosedDecl`: one `Closed_Forms!` declaration: every class, in source order.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the debounce quiet period, the poll slice, the minimum cooldown
+//! - `SupervisePolicy`: the debounce quiet period, the poll slice, the minimum cooldown
 //!   between restarts, the stop timeout and the maximum number of restarts.
 //! - `Fn() -> Struct`: the default policy: 300 ms debounce, 50 ms poll, 500 ms
 //!   cooldown, 2 s stop timeout and at most 16 restarts.

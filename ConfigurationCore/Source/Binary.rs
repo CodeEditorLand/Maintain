@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the product naming and shipping settings: `NameTemplate`,
+//! - `ConfigurationCoreBinary`: the product naming and shipping settings: `NameTemplate`,
 //!   `IdentifierTemplate`, `VersionFormat`, `Sign`, `Notarize` and `Updater`.
 //! - `MUST` pin every serde key with an explicit `#[serde(rename = "...")]`
 //!   (mechanism: per-field attributes).
-//! - `Schema index`: declares `Notarize`, `Sign` and `Updater` beside `Struct`.
+//! - `Schema index`: declares `Notarize`, `Sign` and `Updater` beside `ConfigurationCoreBinary`.
 //!
 //! ## Limits
 //!

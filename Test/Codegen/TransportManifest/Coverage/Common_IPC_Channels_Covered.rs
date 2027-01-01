@@ -2,7 +2,7 @@
 
 /// Every Common IPC channel wire is an entry and a channel method.
 #[test]
-fn Fn() {
+fn Common_IPC_Channels_Covered() {
 	let Model = crate::Support::Model::Fn();
 
 	let Wires = IPCChannel::Enum::All();

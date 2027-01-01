@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the walk's `Targets` and the native passes' `Outcomes` in one
+//! - `ModelReportRow`: the walk's `Targets` and the native passes' `Outcomes` in one
 //!   value.
 //! - `MUST` keep `Targets` and `Outcomes` separate; neither is derived from the
 //!   other (mechanism: two independent fields).

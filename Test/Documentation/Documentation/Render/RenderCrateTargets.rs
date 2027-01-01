@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Render::RenderCrateTargets: RenderCrateTargets
 
 #[test]
-fn Fn() {
+fn RenderCrateTargets() {
 	let At = TestSupport::Scratch::Dir::Fn(
 		"maintain-documentation-crate-targets",
 		"parse",

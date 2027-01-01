@@ -1,9 +1,9 @@
-//! # Derive::Command::Extract::Extractor::ImplVisit: `Parse::Visit<Extraction::Struct> for Extractor` implementation
+//! # Derive::Command::Extract::Extractor::ImplVisit: `Parse::Visit<Extraction::ProjectExtraction> for Extractor` implementation
 //!
 //! ## Contract
 //!
-//! - `impl `Parse::Visit<Extraction::Struct> for Extractor``:
-//!   `Parse::Visit<Extraction::Struct> for Extractor` implementation
+//! - `impl `Parse::Visit<Extraction::ProjectExtraction> for Extractor``:
+//!   `Parse::Visit<Extraction::ProjectExtraction> for Extractor` implementation
 //!
 //! ## Limits
 //!

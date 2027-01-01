@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The realization selection pass.
+//! - `ReadExtractorRow`: The realization selection pass.
 //!
 //! ## Limits
 //!

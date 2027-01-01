@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one tier-gated capability: the property name, its allowed values
+//! - `TableCapability`: one tier-gated capability: the property name, its allowed values
 //!   and the default (which must be one of the values).
 
 /// One tier-gated capability: the property name, its allowed values and the

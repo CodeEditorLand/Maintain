@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: A Rust type reduced to the shapes the generator maps.
+//! - `RawRaw_Type`: A Rust type reduced to the shapes the generator maps.
 //!
 //! ## Limits
 //!

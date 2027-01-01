@@ -3,7 +3,7 @@
 /// Assert the first two export steps run in plan order with digests,
 /// commands and gates.
 #[test]
-fn Fn() {
+fn Run_Folds_The_First_Two_Steps_To_Ran() {
 	let Plan:Vec<Store::Workflow::Step::Type> =
 		crate::Support::Planned::Fn().into_iter().take(2).collect();
 

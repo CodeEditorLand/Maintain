@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: Four digests over one projection, so invalidation can be scoped.
+//! - `ContractFingerprint`: Four digests over one projection, so invalidation can be scoped.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 
 /// The Rust emit reader finds a `sky://` call site in the pinned dispatch file.
 #[test]
-fn Fn() {
+fn Sky_Emits() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Dispatch = std::fs::read_to_string(Root.join(

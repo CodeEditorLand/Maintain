@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Database, Input) -> String`: lowers the demanded module and every
 //!   imported class module carried by `Input.Dependency` inside one tracked
-//!   Salsa function, returning the projection or a refusal in `Lowered::Enum`.
+//!   Salsa function, returning the projection or a refusal in `Lowered::EvaluationLowered`.
 //! - `MUST` project imported modules before the demanded module, passing the
 //!   accumulated types as `Known`, so a type named across the module boundary
 //!   is resolved by the same extraction kernel.

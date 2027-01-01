@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Root:&Path) -> Result<Report::Struct, String>`: walk `Root` and
+//! - `Fn::Fn(Root:&Path) -> Result<Report::CensusReportRow, String>`: walk `Root` and
 //!   count Rust files, lines, tests, panic-prone tokens, raw capability
 //!   attributes and Element assembly declarations.
-//! - `By_Crate::Fn(Root:&Path) -> Result<Vec<(String, Report::Struct)>,
+//! - `By_Crate::Fn(Root:&Path) -> Result<Vec<(String, Report::CensusReportRow)>,
 //!   String>`: run `Fn::Fn` on each crate directory below `Element/*` and
 //!   `Substrate/*`.
 //! - `MUST` skip `Target`, `node_modules` and `.git` directories (mechanism:

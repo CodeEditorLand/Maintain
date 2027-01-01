@@ -3,7 +3,7 @@
 /// Assert the `lower` handler refuses an absent store, then an absent source
 /// module after the store exists.
 #[test]
-fn Fn() {
+fn Lower_Refuses_An_Absent_Store_And_An_Absent_Source() {
 	let Root = TestSupport::Scratch::Dir::Fn("maintain-infer-lower", "tree");
 
 	let Knowledge = Root.join("Knowledge.redb");

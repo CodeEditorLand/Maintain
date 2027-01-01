@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(PlanPath, ReceiptPath) -> Result<Delta::Struct, Fault::Enum>`:
+//! - `Fn(PlanPath, ReceiptPath) -> Result<Delta::ReconcileDelta, Fault::ReconcileFaultEnum>`:
 //!   compares the plan's selection with the receipt's observation; `Missing` is
 //!   selected but not observed, `Extra` is observed but not selected, `Changed`
 //!   is selected and observed with a different non-empty digest.
 //! - `MUST NOT` treat an empty expected digest as a match or a change
 //!   (mechanism: `!Digest.is_empty()` guard).
 //! - Refuses a receipt whose `Variant` differs from the plan's (mechanism:
-//!   `Fault::Enum::Variant`), and an unreadable plan or receipt (mechanism:
-//!   `Fault::Enum::Plan` / `Fault::Enum::Receipt`).
+//!   `Fault::ReconcileFaultEnum::Variant`), and an unreadable plan or receipt (mechanism:
+//!   `Fault::ReconcileFaultEnum::Plan` / `Fault::ReconcileFaultEnum::Receipt`).
 //!
 //! ## Limits
 //!
@@ -21,9 +21,9 @@
 ///
 /// # Errors
 ///
-/// Returns `Fault::Enum::Plan` when the plan cannot be checked,
-/// `Fault::Enum::Receipt` when the receipt cannot be shown, and
-/// `Fault::Enum::Variant` when the variants differ.
+/// Returns `Fault::ReconcileFaultEnum::Plan` when the plan cannot be checked,
+/// `Fault::ReconcileFaultEnum::Receipt` when the receipt cannot be shown, and
+/// `Fault::ReconcileFaultEnum::Variant` when the variants differ.
 pub fn Fn(
 	PlanPath: &Path,
 

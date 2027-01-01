@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one input the resolution read: `ID` (serde `ID`) and `Digest`.
+//! - `PlanInputRow`: one input the resolution read: `ID` (serde `ID`) and `Digest`.
 //!
 //! ## Limits
 //!

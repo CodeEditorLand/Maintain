@@ -1,8 +1,8 @@
-//! # DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScriptExtractor::ImplVisit: `Parse::Visit<Vec<Listen::Struct>> for TypeScriptExtractor` implementation
+//! # DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScriptExtractor::ImplVisit: `Parse::Visit<Vec<Listen::ProjectListen>> for TypeScriptExtractor` implementation
 //!
 //! ## Contract
 //!
-//! - `impl `Parse::Visit<Vec<Listen::Struct>> for TypeScriptExtractor``: runs
+//! - `impl `Parse::Visit<Vec<Listen::ProjectListen>> for TypeScriptExtractor``: runs
 //!   the OXC listener visitor over one parsed program.
 //!
 //! ## Limits

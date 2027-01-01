@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: A qualified intrinsic the consumer has a lowering for.
+//! - `ExpressionIntrinsic`: A qualified intrinsic the consumer has a lowering for.
 //!
 //! ## Limits
 //!

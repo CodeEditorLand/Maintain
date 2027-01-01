@@ -6,7 +6,7 @@
 /// read once the block is walked.
 #[test]
 #[ignore = "Derive::Registration::Extract Limits: if/else bindings are not walked"]
-fn Fn() {
+fn Registration_Telemetry_Bindings_Inside_If() {
 	let Text = concat!(
 		"services.set(IFileService, fileService);\n",
 		"if (supportsTelemetry()) {\n",

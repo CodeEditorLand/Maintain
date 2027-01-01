@@ -2,7 +2,7 @@
 
 /// Assert the 8 published keys replay, including the exact minimal key.
 #[test]
-fn Fn() {
+fn TheIdentityProfileProducesTheEightPublishedKeys() {
 	let Cases = Cases();
 
 	assert_eq!(Cases.len(), 8, "the published vector count");

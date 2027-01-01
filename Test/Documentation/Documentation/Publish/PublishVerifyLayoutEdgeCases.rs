@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishVerifyLayoutEdgeCases: PublishVerifyLayoutEdgeCases
 
 #[test]
-fn Fn() {
+fn PublishVerifyLayoutEdgeCases() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-layout-edges");

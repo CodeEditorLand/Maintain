@@ -3,7 +3,7 @@
 /// The pinned factory yields exactly its four selectable realizations through
 /// the `satisfies` wrapper.
 #[test]
-fn Fn() {
+fn Diff_Pinned_LinesDiffComputers() {
 	let Text = crate::Support::Pinned::Fn(
 		"vs/editor/common/diff/linesDiffComputers.ts",
 	);

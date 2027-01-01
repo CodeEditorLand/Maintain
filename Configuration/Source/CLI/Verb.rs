@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of maintenance verbs, one variant per command
+//! - `CLIVerbEnumType`: the closed set of maintenance verbs, one variant per command
 //!   spelling (`Policy`, `Scopes`, `Repository`, `Update`, `Format`, `Codegen`,
 //!   `Script`, `Release`, `Integration`, `List`, `Test`, `Transfer`, `Debug`,
 //!   `Build`, `Run`, `Watch`, `Eliminate`, `Clean`, `Legacy`, and the remaining

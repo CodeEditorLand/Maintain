@@ -2,21 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text, Path, Macro) -> Result<Vec<Event::Struct>, Vec<String>>`: parses
+//! - `Fn(Text, Path, Macro) -> Result<Vec<Event::ProjectEventRow>, Vec<String>>`: parses
 //!   the Rust source and returns the `Variant => "wire"` pairs of the first
 //!   top-level `Macro` invocation, in source order.
 //! - `Aliases(Text, Path) -> Result<Vec<(String, String)>, Vec<String>>`:
 //!   returns every `("Rust", "TypeScript")` pair of the `const Aliases`
 //!   declaration in the source, whether that declaration is a module item or a
 //!   local item inside a test function.
-//! - `Relay(Text, Path, Events) -> Result<Vec<Relay::Struct>, Vec<String>>`:
+//! - `Relay(Text, Path, Events) -> Result<Vec<Relay::ProjectRelay>, Vec<String>>`:
 //!   reads every top-level array-of-arrays pair whose first element is a string
 //!   literal or a `SkyEvent.<Variant>` member resolved through `Events`, and
 //!   whose second is a call with a string-literal first argument.
-//! - `Closure(Events, Calls) -> Vec<Route::Struct::Struct>`: joins each call's
+//! - `Closure(Events, Calls) -> Vec<Route::ProjectRoute::Struct>`: joins each call's
 //!   variant to the wire name the table states; a call whose variant the table
 //!   omits yields no route.
-//! - `Call(Text, Path) -> Result<Vec<Call::Struct>, Vec<String>>`: walks free
+//! - `Call(Text, Path) -> Result<Vec<Call::ProjectCall>, Vec<String>>`: walks free
 //!   functions and `impl` methods for `SkyEvent::Enum::<Variant>.AsStr()`
 //!   calls.
 //! - `MUST` keep the table in declaration order (mechanism: `Vec`).

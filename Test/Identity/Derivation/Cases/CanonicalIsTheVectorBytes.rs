@@ -2,7 +2,7 @@
 
 /// Assert every case's `Declared` canonical bytes equal the recorded vector.
 #[test]
-fn Fn() {
+fn CanonicalIsTheVectorBytes() {
 	for Each in Cases() {
 		assert_eq!(
 			Canonical::Fn::Fn(Profile::IdentityProfile::Declared, &Each.Identity),

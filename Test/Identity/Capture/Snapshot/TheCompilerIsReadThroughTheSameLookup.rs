@@ -3,7 +3,7 @@
 /// Assert a compiler lookup that fails is refused as a command error naming
 /// the compiler path.
 #[test]
-fn Fn() {
+fn TheCompilerIsReadThroughTheSameLookup() {
 	match Configuration::Read::Fn(
 		Schema::IdentitySchema::Current,
 		Profile::IdentityProfile::Declared,

@@ -1579,11 +1579,11 @@ fn Identity_Scoped_Guard(Root: &Path) -> (bool, String) {
 		Missing.push("Snapshot::Digest seals Snapshot.Tree only");
 	}
 
-	if !Snapshot.contains("pub Tree:Tree::Struct") {
+	if !Snapshot.contains("pub Tree:Tree::SnapshotTree") {
 		Missing.push("Snapshot::Struct Tree field");
 	}
 
-	if !Read.contains("Tree:super::Tree::Struct") {
+	if !Read.contains("Tree:super::Tree::SnapshotTree") {
 		Missing.push("Snapshot::Read semantic package tree");
 	}
 

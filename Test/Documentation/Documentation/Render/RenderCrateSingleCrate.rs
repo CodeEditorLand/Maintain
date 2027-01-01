@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Render::RenderCrateSingleCrate: RenderCrateSingleCrate
 
 #[test]
-fn Fn() {
+fn RenderCrateSingleCrate() {
 	let Root_Path = TestSupport::Scratch::Dir::Fn(
 		"maintain-documentation-crate-single",
 		"single",

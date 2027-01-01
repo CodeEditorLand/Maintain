@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Publish::PublishAggregateLinksMatchIndex: PublishAggregateLinksMatchIndex
 
 #[test]
-fn Fn() {
+fn PublishAggregateLinksMatchIndex() {
 	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-aggregate");

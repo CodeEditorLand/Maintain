@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Input` is `ServiceGraph::Derive::Input { Root, Options }`; `Output` is
-//!   the existing typed `ServiceGraph::Result::Struct` (findings, summary,
+//!   the existing typed `ServiceGraph::Result::ServiceGraphResultRow` (findings, summary,
 //!   graph, analysis, bag and Tauri state).
 //! - `Fingerprint` records the root, every option and a conservative digest of
 //!   every source tree/file the analysis reads: the default editor, Sky, Wind
@@ -19,7 +19,7 @@
 //!   regeneration command, `DirectiveOnly` policy (no emitted artifact), the
 //!   `Findings` invariant (`Ok` when no error finding remains) and the typed
 //!   `Summary`/counts/options in `Metadata`.
-//! - `Encode`/`Decode` persist the complete typed `Result::Struct` as compact
+//! - `Encode`/`Decode` persist the complete typed `Result::ServiceGraphResultRow` as compact
 //!   JSON; every reachable graph/analysis/bag/Tauri row derives
 //!   `Serialize`/`Deserialize`, so a persistent hit restores the same value and
 //!   certificate without re-running the analysis. Malformed bytes are a cache

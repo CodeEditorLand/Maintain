@@ -18,7 +18,7 @@
 //!   digests are unchanged.
 //! - `JSON::Fn(&Manifest) -> String`: deterministic pretty JSON with a trailing
 //!   newline, field order owned by the model structs.
-//! - `Rows(&Manifest) -> Vec<Row::Type>` projects the manifest header and every
+//! - `Rows(&Manifest) -> Vec<Row::DerivedRowType>` projects the manifest header and every
 //!   entry into typed `Derived::ProvenanceLedger` rows.
 //! - `Read::Fn(Root) -> Manifest`: read and rebuild the manifest from the typed
 //!   rows in `Target/Knowledge.redb`, naming the regeneration command when the

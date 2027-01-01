@@ -3,7 +3,7 @@
 /// Assert a required name the inventory omits is refused with a reason
 /// naming it.
 #[test]
-fn Fn() {
+fn ANameTheInventoryOmitsIsRefused() {
 	let mut Inventory = crate::Support::InventoryOf::Fn();
 
 	Inventory.Environment.retain(|Each| Each.Name != "TARGET");

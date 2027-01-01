@@ -3,7 +3,7 @@
 /// Assert `contract` renders the `Editor` plan pilot as structs and operation
 /// doc comments with a matching digest.
 #[test]
-fn Fn() {
+fn Contract_Renders_The_Pilot_Contract_From_The_Editor_Plan() {
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-substitute-contract", "tree");
 

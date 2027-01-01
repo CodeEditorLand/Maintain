@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(FilePath:&Path, Options:&CLIEliminate::Struct) ->
-//!   Result::Type<(Stats::Struct, Option<String>)>`: read the file, run the
+//! - `Fn(FilePath:&Path, Options:&CLIEliminate::CLIEliminateCLIEliminate) ->
+//!   Result::Type<(Stats::CLIEliminateStatsRow, Option<String>)>`: read the file, run the
 //!   byte-preserving inliner (`Stage::TypeScript::Checked::Fn` with
 //!   `Generator::TypeCheck::Counts` for a script extension,
 //!   `Transform::Apply::Preserve::Counted::Fn` otherwise), format the result

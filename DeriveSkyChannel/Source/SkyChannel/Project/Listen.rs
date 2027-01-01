@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one listener use of a `sky://` channel: the wire name and the
+//! - `ProjectListen`: one listener use of a `sky://` channel: the wire name and the
 //!   repository-relative file that uses it.
 //! - `MUST` carry the exact wire name the listener call states or the
 //!   `DefineSkyEvents!` table gives the `SkyEvent.<Variant>` reference

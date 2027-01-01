@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: Channel wires, effect claims and explicit route keys.
+//! - `CheckVocabulary`: Channel wires, effect claims and explicit route keys.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one owner row of the `Land.Generation/1` ledger (`Name`, `Root`,
+//! - `LedgerOwnerRow`: one owner row of the `Land.Generation/1` ledger (`Name`, `Root`,
 //!   `Provides`).
 //!
 //! ## Limits

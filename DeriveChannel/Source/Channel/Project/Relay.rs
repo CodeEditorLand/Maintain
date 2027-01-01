@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one relay pair: the Tauri event channel `Source` and the DOM
+//! - `ProjectRelay`: one relay pair: the Tauri event channel `Source` and the DOM
 //!   event `Target` it is re-dispatched as.
 //! - `MUST NOT` represent a request-completing handler: a relay is a forward
 //!   (mechanism: type has no handler or request field).

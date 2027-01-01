@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target: &Repository::Struct, DryRun: bool) -> Type<String>`: set
+//! - `Fn(Target: &Repository::RepositoryRepository, DryRun: bool) -> Type<String>`: set
 //!   `core.hooksPath=.githooks` for `Target` and mark tracked hooks executable,
 //!   or return what it would do.
 //! - `MUST NOT` touch a vendored tree or a repository without `.githooks`

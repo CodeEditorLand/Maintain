@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Verb: Option<Enum>) -> Result<(), String>`: dispatch each parsed verb
 //!   to `Feature`; `None` is refused because every verb is explicit.
-//! - `MUST` cover every `CLI::Verb::Enum` variant with a named arm (mechanism:
+//! - `MUST` cover every `CLI::Verb::CLIVerbEnum` variant with a named arm (mechanism:
 //!   exhaustive `match`).
 //! - Refuses a failed answer from `Feature::Line` or `Feature::Manifest`
 //!   (mechanism: `Result<(), String>`).
@@ -14,7 +14,7 @@
 //! - Has no dependencies; does not write a manifest or change an
 //!   already-started Cargo build.
 //!
-//! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
+//! Because: an exhaustive `match` over `CLI::Verb::CLIVerbEnum` means a new verb
 //! cannot be parsed and then silently ignored.
 
 /// Dispatch one parsed verb to `Feature`.

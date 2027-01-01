@@ -3,7 +3,7 @@
 /// The channel-event bridge rows resolve SkyEvent variants to wires and
 /// validate against the channel registry and the Mountain emit set.
 #[test]
-fn Fn() {
+fn Channel_Event_Bridge() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let LandRoot =

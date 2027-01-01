@@ -2,17 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Load::Fn(Path:&Path) -> Result<Fact::Struct, Fault::Enum>`: read and
+//! - `Load::Fn(Path:&Path) -> Result<Fact::ResolveFact, Fault::ResolveFaultEnum>`: read and
 //!   parse a services fact, refusing any `Schema` value other than
 //!   `Schema::Const`.
-//! - `Fn::Fn(Path:&Path) -> Result<Vec<Candidate::Struct>, Fault::Enum>`:
+//! - `Fn::Fn(Path:&Path) -> Result<Vec<Candidate::ResolveCandidate>, Fault::ResolveFaultEnum>`:
 //!   return the `Side == "node"` services sorted by `Dependents` then `ID`.
 //! - `MUST` read the schema from `Schema::Const` and refuse any other
-//!   (mechanism: `if Fact.Schema != Schema::Const` -> `Fault::Enum::Schema`).
+//!   (mechanism: `if Fact.Schema != Schema::Const` -> `Fault::ResolveFaultEnum::Schema`).
 //! - `MUST NOT` include a side other than `node` (mechanism: `filter` on `Side
 //!   == "node"`).
 //! - Refuses a missing, unreadable or wrongly-schemed fact as
-//!   `Fault::Enum::Missing`, `Fault::Enum::Read` or `Fault::Enum::Schema`
+//!   `Fault::ResolveFaultEnum::Missing`, `Fault::ResolveFaultEnum::Read` or `Fault::ResolveFaultEnum::Schema`
 //!   (mechanism: `Result` via `Guard` and `map_err`).
 //!
 //! ## Limits

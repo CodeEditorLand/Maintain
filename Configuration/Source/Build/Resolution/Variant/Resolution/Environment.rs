@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Environment) -> Icon::Variant::Enum`: when `IconVariant` is already
+//! - `Fn(Environment) -> Icon::Variant::IconVariant`: when `IconVariant` is already
 //!   published use `Icon::Variant::Of_Environment`; otherwise a generated
 //!   `LandBundleProfile` descriptor owns the icon key and only a custom profile
 //!   falls back to the environment/flavour resolution.

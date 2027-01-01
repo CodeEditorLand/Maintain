@@ -2,7 +2,7 @@
 
 /// The pinned Sky bridge yields its SkyEvent listeners through the event table.
 #[test]
-fn Fn() {
+fn SkyChannel_TypeScript_Pinned_InstallDebug() {
 	let Text = crate::Support::Land::Fn(
 		"Element/Sky/Source/Function/Sky/Bridge/InstallDebug.ts",
 	);

@@ -2,7 +2,7 @@
 
 /// Assert a type alias records its target type text.
 #[test]
-fn Fn() {
+fn TypeAliasRecordsItsTarget() {
 	assert_eq!(
 		crate::Support::Named::Fn(
 			&crate::Support::Read::Fn(crate::Config::Fixture::Const),

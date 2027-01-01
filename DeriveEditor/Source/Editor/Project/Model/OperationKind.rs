@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: Whether an operation is reached through the type or through an
+//! - `ModelOperationKind`: Whether an operation is reached through the type or through an
 //!   instance.
 //!
 //! ## Limits

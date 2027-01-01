@@ -85,7 +85,7 @@ pub struct ThemeRow {
 	pub UITheme: String,
 }
 
-/// One icon variant row projected from `Icon::Variant::Enum::All`.
+/// One icon variant row projected from `Icon::Variant::IconVariant::All`.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct IconRow {
 	/// Stable variant key (`default`, `rustonly`, `nodefirst`, `full`,

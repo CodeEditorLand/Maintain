@@ -1,7 +1,7 @@
 //! # Test::TypeScriptValidation::Cases::Artifact_Verify_Uses_Tsrs_Gate: The Store `Artifact::Machine` Verify state fails a TypeScript artifact through the same tsrs gate.
 
 #[test]
-fn Fn() {
+fn Artifact_Verify_Uses_Tsrs_Gate() {
 	let At = "Element/Generated/ArtifactCheck.ts".to_string();
 
 	let mut Valid = Artifact::Machine::ArtifactMachine::New(Checked, "");

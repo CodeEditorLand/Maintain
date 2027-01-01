@@ -8,7 +8,7 @@
 //!   handler-internal match cannot become an external operation (mechanism:
 //!   `Extract::Dispatcher::Find::Fn`).
 //! - `MUST` record an unclassified predicate form as `Other`, never widen it
-//!   into a prefix (mechanism: `Predicate::Enum::Other`).
+//!   into a prefix (mechanism: `Predicate::ProjectPredicateEnum::Other`).
 //! - `MUST NOT` change behaviour or repair a discrepancy; the extraction
 //!   reports what the source does (mechanism: read-only records).
 //!

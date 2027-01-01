@@ -3,7 +3,7 @@
 /// The pinned action module yields its command, menu contribution and the
 /// registrar calls its contract does not classify.
 #[test]
-fn Fn() {
+fn Command_Pinned_WindowActions() {
 	let Text = crate::Support::Pinned::Fn(
 		"vs/workbench/browser/actions/windowActions.ts",
 	);

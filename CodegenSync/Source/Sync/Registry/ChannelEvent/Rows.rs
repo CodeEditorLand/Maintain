@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, Emitted:&[Channel::Struct]) ->
-//!   Type<Vec<Row::Struct>>`: resolve the authored channel-event policy
+//!   Type<Vec<Row::ChannelEventRowRow>>`: resolve the authored channel-event policy
 //!   bindings against the Sky event table (`SkyEvent.rs` variant → wire), the
 //!   channel registry (`Channel.rs` channels plus `Route` aliases/predicates)
 //!   and the Mountain `sky://` emit set, returning one row per binding.

@@ -2,7 +2,7 @@
 
 /// No ingested row comes from a test fixture path.
 #[test]
-fn Fn() {
+fn No_Test_Fixtures() {
 	if !crate::Support::Store::Fn().exists() {
 		println!("NotEvaluated: store missing");
 

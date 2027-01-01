@@ -4,7 +4,7 @@
 /// normalised module name matches, including acronym spellings, and falls
 /// back to the path-derived wire when no vocabulary wire matches.
 #[test]
-fn Fn() {
+fn Handler_Vocabulary_Wires() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Vocabulary = std::fs::read_to_string(

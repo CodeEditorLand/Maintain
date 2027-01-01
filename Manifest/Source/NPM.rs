@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(At) -> Type<Option<File::Struct>>`: read a `package.json`; return
-//!   `Some(File::Struct)` when it is strict JSON, `None` when it is not.
+//! - `Fn(At) -> Type<Option<File::NPMFileRow>>`: read a `package.json`; return
+//!   `Some(File::NPMFileRow)` when it is strict JSON, `None` when it is not.
 //! - `MUST` refuse a non-JSON manifest as `None` rather than rewriting it.
 //! - Refuses a read failure as `Enum::Manifest` carrying the path (mechanism:
 //!   `Result`).

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the Windows signing settings: `Certificate`, `Thumbprint`,
+//! - `SignWindows`: the Windows signing settings: `Certificate`, `Thumbprint`,
 //!   `TimestampServer` and `TsaCanOnlyAccessURLs`, all optional.
 //! - `Certificate` names a certificate file (`signtool /f`); `Thumbprint` names
 //!   a certificate in the Windows certificate store (`signtool /sha1`). One of

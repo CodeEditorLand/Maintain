@@ -4,7 +4,7 @@
 /// the `services.set` calls inside the telemetry `if` block are counted as
 /// missing candidates rather than silently presented as full coverage.
 #[test]
-fn Fn() {
+fn Registration_Pinned_Services() {
 	let Text = crate::Support::Pinned::Fn(
 		"vs/workbench/api/common/extHost.common.services.ts",
 	);

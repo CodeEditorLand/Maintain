@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `facts`, `workbench`, `bag` and `tauri` counts with the exact
+//! - `ServiceGraphSummaryRow`: `facts`, `workbench`, `bag` and `tauri` counts with the exact
 //!   camelCase field names of the report; derives `serde::Serialize`.
 //!
 //! ## Limits

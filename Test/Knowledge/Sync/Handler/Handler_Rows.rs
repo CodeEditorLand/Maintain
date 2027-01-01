@@ -2,7 +2,7 @@
 
 /// A synthetic handler fixture yields one record with its wire name.
 #[test]
-fn Fn() {
+fn Handler_Rows() {
 	let Found = Handler::Extract::Read::Fn::Fn(
 		concat!(
 			"pub async fn handle_file_read() {}\n",

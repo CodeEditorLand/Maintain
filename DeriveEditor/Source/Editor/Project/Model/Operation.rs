@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One member of the selected type.
+//! - `ModelOperationRow`: One member of the selected type.
 //!
 //! ## Limits
 //!

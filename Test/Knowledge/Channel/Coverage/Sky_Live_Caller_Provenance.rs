@@ -3,7 +3,7 @@
 /// The previously legacy-only rows name live callers; the dead task channels
 /// are absent from the catalog.
 #[test]
-fn Fn() {
+fn Sky_Live_Caller_Provenance() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Land = Root.join("../..");

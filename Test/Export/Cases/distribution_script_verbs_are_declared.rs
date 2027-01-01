@@ -4,7 +4,7 @@
 /// updater writes the manifest from the configured base URL, refusing an
 /// unsigned artefact when no signing key is set.
 #[test]
-fn Fn() {
+fn Distribution_Script_Verbs_Are_Declared() {
 	for (Name, Variant) in [
 		("Sign", Verb::Sign),
 		("Notarize", Verb::Notarize),

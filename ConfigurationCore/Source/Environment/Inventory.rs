@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one optional `BBTreeMap<String, super::Info::Struct>` per layer:
+//! - `EnvironmentInventory`: one optional `BBTreeMap<String, super::Info::EnvironmentInfo>` per layer:
 //!   `BuildFlags`, `BuildConfig`, `Node`, `Rust`, `Mountain`, `Tauri`, `Apple`,
 //!   `Android`, `CI`, `API` and `Other`.
 //! - `MUST` pin the serde keys to the shipped spellings `build_flags`,
@@ -15,7 +15,7 @@
 //!   them.
 //! - Does not supply a default: an absent layer deserialises to `None`.
 //! - Does not read a variable or supply its runtime value;
-//!   `super::Info::Struct` describes each declared variable.
+//!   `super::Info::EnvironmentInfo` describes each declared variable.
 
 /// The environment variables the build knows, by layer.
 #[derive(Debug, Deserialize, Clone)]

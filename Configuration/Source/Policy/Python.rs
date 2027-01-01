@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the manager that owns `requirements.txt` and the packages a pass
+//! - `PolicyPython`: the manager that owns `requirements.txt` and the packages a pass
 //!   leaves alone.
 //! - `Manager` MUST be `uv` for a write: only `uv` runs `uv lock --upgrade`;
 //!   every other value, `none` included, is report-only (mechanism:

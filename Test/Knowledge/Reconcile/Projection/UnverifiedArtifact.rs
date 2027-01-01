@@ -2,7 +2,7 @@
 
 /// A receipt whose artifact is absent is unverified, not accepted.
 #[test]
-fn Fn() {
+fn UnverifiedArtifact() {
 	let Each = crate::Support::Root::Fn("unverified");
 
 	crate::Support::Plan::Fn(&Each, &["A"]);

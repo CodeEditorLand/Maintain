@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one Cargo dependency declaration: `Name`, `Section`, `Version`,
+//! - `CargoEntryRow`: one Cargo dependency declaration: `Name`, `Section`, `Version`,
 //!   `Exact` and zero-based `Line`.
 //! - `Exact` is `true` when the declared version starts with `=`; `Version` is
 //!   `None` when the declaration names none.
 //! - `Line` MUST index the declaration's starting line in the scanned
-//!   `File::Struct::Lines`.
+//!   `File::CargoFile::Lines`.
 //!
 //! ## Limits
 //!

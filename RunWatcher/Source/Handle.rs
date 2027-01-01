@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one watcher thread together with its stop flag.
+//! - `RunWatcherHandle`: one watcher thread together with its stop flag.
 //! - `Stop(&mut self)`: sets the stop flag and joins the thread.
 //! - `Detach(mut self)`: drops the stop control and the join handle, leaving
 //!   the thread running until the process exits.

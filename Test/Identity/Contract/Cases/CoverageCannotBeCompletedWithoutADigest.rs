@@ -3,7 +3,7 @@
 /// Assert deserialisation refuses coverage with a missing or invalid digest
 /// and coverage that carries a digest when it should not.
 #[test]
-fn Fn() {
+fn CoverageCannotBeCompletedWithoutADigest() {
 	for Each in [
 		r#"{"Digest":"","Coverage":"Complete"}"#,
 		r#"{"Digest":"","Coverage":"Partial"}"#,

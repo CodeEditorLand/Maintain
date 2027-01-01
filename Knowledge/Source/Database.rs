@@ -25,7 +25,7 @@
 //!   semantics.
 //! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 //!
-//! Schema index: this file declares its children and owns `Type`.
+//! Schema index: this file declares its children and owns `KnowledgeDatabase`.
 
 #[path = "Database/Fn.rs"]
 pub mod Fn;

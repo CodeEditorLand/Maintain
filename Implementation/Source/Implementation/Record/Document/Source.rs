@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One source table or fact the ledger reads.
+//! - `DocumentSourceRow`: One source table or fact the ledger reads.
 //!
 //! ## Limits
 //!

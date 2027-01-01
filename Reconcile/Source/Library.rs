@@ -2,18 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Delta::Struct { Missing, Extra, Changed }`: the three ways a receipt can
+//! - `Delta::ReconcileDelta { Missing, Extra, Changed }`: the three ways a receipt can
 //!   differ from a plan.
 //! - `Delta::Empty::Fn(&Struct) -> bool`: true when all three lists are empty.
-//! - `Fn::Fn(PlanPath, ReceiptPath) -> Result<Delta::Struct, Fault::Enum>`:
+//! - `Fn::Fn(PlanPath, ReceiptPath) -> Result<Delta::ReconcileDelta, Fault::ReconcileFaultEnum>`:
 //!   compares the plan's selection with the receipt's observation; `Missing` is
 //!   selected but not observed, `Extra` is observed but not selected, `Changed`
 //!   is selected and observed with a different non-empty digest.
 //! - `MUST NOT` treat an empty expected digest as a match or a change
 //!   (mechanism: `!Digest.is_empty()` guard in `Fn::Fn`).
 //! - Refuses a receipt whose `Variant` differs from the plan's (mechanism:
-//!   `Fault::Enum::Variant`), and an unreadable plan or receipt (mechanism:
-//!   `Fault::Enum::Plan` / `Fault::Enum::Receipt`).
+//!   `Fault::ReconcileFaultEnum::Variant`), and an unreadable plan or receipt (mechanism:
+//!   `Fault::ReconcileFaultEnum::Plan` / `Fault::ReconcileFaultEnum::Receipt`).
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one requirement on one architecture: `Requirement`, `Arch`,
+//! - `ProjectResolution`: one requirement on one architecture: `Requirement`, `Arch`,
 //!   `Satisfied`, and `Actual` (what the cache holds under the requirement's
 //!   major, if anything).
 //! - `MUST` set `Satisfied` only when `Actual` equals `Requirement` exactly

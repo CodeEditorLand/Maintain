@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Profile, Value) -> Digest::Type`: seals `Value`'s canonical bytes
-//!   under the `Knowledge` question at `Schema::Type::Current` and the given
+//!   under the `Knowledge` question at `Schema::IdentitySchema::Current` and the given
 //!   profile, using `Identity::Seal::Fn`.
 //! - `MUST` derive the domain from the question, schema and profile; no
 //!   caller-chosen namespace and no path or revision enters the digest

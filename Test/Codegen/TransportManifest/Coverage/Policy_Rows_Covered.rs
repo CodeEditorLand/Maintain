@@ -8,7 +8,7 @@
 /// shared-owner bridge, Passthrough is stock or explicit override); counts come
 /// from the owning Common tables, never hand literals.
 #[test]
-fn Fn() {
+fn Policy_Rows_Covered() {
 	let Rows = crate::Support::DescriptorRows::Fn();
 
 	let Swallow:Vec<&Common::Notice::SurfaceDescriptor> = Rows

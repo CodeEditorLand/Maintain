@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Render::RenderSharedMetadataFallback: RenderSharedMetadataFallback
 
 #[test]
-fn Fn() {
+fn RenderSharedMetadataFallback() {
 	let Root_Path = TestSupport::Scratch::Dir::Fn(
 		"maintain-documentation-shared-metadata",
 		"fallback",

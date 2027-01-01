@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target:&Target::Struct) -> Type<Outcome::Struct>`: replace `\r\n` with
+//! - `Fn(Target:&Target::Struct) -> Type<Outcome::FormatOutcomeRow>`: replace `\r\n` with
 //!   `\n` and append a final `\n` when missing, writing the file only when the
 //!   text changed.
 //! - `MUST` inspect at most the first 8000 bytes for a null byte and skip a

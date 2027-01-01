@@ -2,7 +2,7 @@
 
 /// The fixture render is deterministic and its provenance resolves.
 #[test]
-fn Fn() {
+fn Fixture_Render_Is_Deterministic_And_Provenance_Resolves() {
 	if !crate::Support::Store::Fn().exists() {
 		println!("NotEvaluated: store missing");
 

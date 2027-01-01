@@ -3,7 +3,7 @@
 /// Every reverse route row is an entry and a method/event of the reverse
 /// channel.
 #[test]
-fn Fn() {
+fn Reverse_Routes_Covered() {
 	let Model = crate::Support::Model::Fn();
 
 	let Rows = crate::Support::Reverse::Fn();

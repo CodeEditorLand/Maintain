@@ -3,7 +3,7 @@
 /// The Rust emit reader resolves `SkyEvent::Enum::<Variant>.AsStr()` through
 /// the event table, the `LogSkyEmit` channel argument and a local `let`.
 #[test]
-fn Fn() {
+fn Sky_Enum_Emits() {
 	let Events = vec![
 		DeriveChannel::Channel::Project::Event::ProjectEventRow {
 			Variant:"DocumentsOpen".to_string(),

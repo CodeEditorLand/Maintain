@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `RouteKindOverrides` group: a reason and the authored kinds
+//! - `RowKindGroup`: one `RouteKindOverrides` group: a reason and the authored kinds
 //!   it covers.
 //!
 //! ## Limits

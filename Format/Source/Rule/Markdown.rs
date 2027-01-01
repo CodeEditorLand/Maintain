@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target:&Target::Struct) -> Type<Outcome::Struct>`: read the file, run
+//! - `Fn(Target:&Target::Struct) -> Type<Outcome::FormatOutcomeRow>`: read the file, run
 //!   `Hosted::Markdown::Table::Format::Fn` on its text, and write it back
 //!   through `Hosted::File::WriteChanged::Fn` only when the bytes changed.
 //! - `MUST NOT` re-implement table formatting;

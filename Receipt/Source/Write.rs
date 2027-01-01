@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path, Subject, Variant, Tree, Verdict) -> Result<Type::Struct,
-//!   Fault::Enum>`: observes every file under `Tree` via
+//! - `Fn(Path, Subject, Variant, Tree, Verdict) -> Result<Type::ReceiptReceipt,
+//!   Fault::ReceiptFaultEnum>`: observes every file under `Tree` via
 //!   `Verify::Replay::Collect::Fn`, hashes it, sorts by `ID`, and writes the
 //!   receipt.
-//! - Refuses a tree that cannot be walked or read as `Fault::Enum::Tree` and a
-//!   receipt that cannot be serialised or written as `Fault::Enum::Write`.
+//! - Refuses a tree that cannot be walked or read as `Fault::ReceiptFaultEnum::Tree` and a
+//!   receipt that cannot be serialised or written as `Fault::ReceiptFaultEnum::Write`.
 //!
 //! ## Limits
 //!
@@ -23,8 +23,8 @@
 ///
 /// # Errors
 ///
-/// Returns `Fault::Enum::Tree` when the tree cannot be walked or a file read,
-/// and `Fault::Enum::Write` when the receipt cannot be serialised or written.
+/// Returns `Fault::ReceiptFaultEnum::Tree` when the tree cannot be walked or a file read,
+/// and `Fault::ReceiptFaultEnum::Write` when the receipt cannot be serialised or written.
 pub fn Fn(
 	Path: &Path,
 

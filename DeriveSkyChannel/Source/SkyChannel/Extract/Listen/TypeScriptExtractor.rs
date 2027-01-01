@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the one selection pass over a parsed TypeScript module.
+//! - `ListenTypeScriptExtractor`: the one selection pass over a parsed TypeScript module.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one generated RPC handler, method, dispatch or gap row.
+//! - `RecordRPCRow`: one generated RPC handler, method, dispatch or gap row.
 //!
 //! ## Limits
 //!

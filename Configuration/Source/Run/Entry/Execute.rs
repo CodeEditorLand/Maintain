@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: parse `RunArgument::Struct` from the process arguments,
+//! - `Fn()`: parse `RunArgument::RunArgumentRunArgument` from the process arguments,
 //!   call `Run::Lifecycle::Process::Orchestrate::Fn`, report success, or log
 //!   the failure and exit with status 1.
 //! - `MUST` exit with status 1 when orchestration returns `Err`.

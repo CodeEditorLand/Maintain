@@ -2,7 +2,7 @@
 
 /// Assert dependency coverage is `Complete` with a 64-character digest.
 #[test]
-fn Fn() {
+fn DependencyIsTheLockfile() {
 	let Each = crate::Support::Captured::Fn();
 
 	assert!(matches!(Each.Dependency, Coverage::IdentityCoverageEnum::Complete(_)));

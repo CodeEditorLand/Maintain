@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One row of the poison table: a named poison, its direction, the
+//! - `TablePoison`: One row of the poison table: a named poison, its direction, the
 //!   expected
 //!
 //! ## Limits

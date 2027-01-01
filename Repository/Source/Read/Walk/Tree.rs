@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root:&Path) -> Type<Vec<Repository::Struct>>`: breadth-first walk of
+//! - `Fn(Root:&Path) -> Type<Vec<Repository::RepositoryRepository>>`: breadth-first walk of
 //!   the repository owning `Root`, then every initialised submodule it
 //!   declares, then every submodule those declare, up to depth `Cap`.
 //! - `MUST` visit each resolved work tree once (mechanism: `BBTreeSet` on

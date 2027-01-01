@@ -3,7 +3,7 @@
 /// The pinned SideCar cache yields every key, sorted by architecture and
 /// major, with the `v` prefix stripped.
 #[test]
-fn Fn() {
+fn Runtime_Pinned_Cache() {
 	let Text = crate::Support::Land::Fn("Element/SideCar/Cache.json");
 
 	let Entries =

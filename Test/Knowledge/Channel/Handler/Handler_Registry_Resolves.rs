@@ -4,7 +4,7 @@
 /// registry is non-empty, and every generated IPC registry table is declared
 /// from the Mountain IPC module tree; no hand count pin is stored.
 #[test]
-fn Fn() {
+fn Handler_Registry_Resolves() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Vocabulary = std::fs::read_to_string(

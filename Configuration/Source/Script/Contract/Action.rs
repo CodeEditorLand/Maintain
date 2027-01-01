@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the five `Profile` actions: `List`, `Show`, `Validate`,
+//! - `ContractActionEnum`: the five `Profile` actions: `List`, `Show`, `Validate`,
 //!   `Workbenches` and `Features`.
 //! - `MUST` accept only these five command words; an unknown word is a clap
 //!   parse error because there is no catch-all variant.

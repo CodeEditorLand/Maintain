@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the selection pass state over one parsed Rust module: the file,
+//! - `SkyChannelRequestCollector`: the selection pass state over one parsed Rust module: the file,
 //!   the call sites found, the event table and the open block scopes.
 
 /// The one selection pass over a parsed Rust module for

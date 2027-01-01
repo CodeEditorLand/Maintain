@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `Template!` declaration: the calling crate's model and
+//! - `TemplateTemplateDecl`: one `Template!` declaration: the calling crate's model and
 //!   renderer paths.
 //!
 //! ## Limits

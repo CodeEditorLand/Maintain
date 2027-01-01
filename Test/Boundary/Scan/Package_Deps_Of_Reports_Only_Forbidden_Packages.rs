@@ -2,7 +2,7 @@
 
 /// npm dependency scan reports only forbidden packages.
 #[test]
-fn Fn() {
+fn Package_Deps_Of_Reports_Only_Forbidden_Packages() {
 	assert_eq!(
 		Boundary::Manifest::Package_Deps_Of::Fn(
 			r#"{

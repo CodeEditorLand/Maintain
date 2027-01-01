@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One derived Common DTO family.
+//! - `ModelFamily_Model`: One derived Common DTO family.
 //!
 //! ## Limits
 //!

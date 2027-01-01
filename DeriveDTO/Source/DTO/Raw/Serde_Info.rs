@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The serde attributes of one item, field or variant.
+//! - `RawSerde_Info`: The serde attributes of one item, field or variant.
 //!
 //! ## Limits
 //!

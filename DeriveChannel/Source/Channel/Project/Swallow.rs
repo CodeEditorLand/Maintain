@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `(Channel, Kind, Owner)` provider policy row: the channel or
+//! - `ProjectSwallow`: one `(Channel, Kind, Owner)` provider policy row: the channel or
 //!   channel prefix the renderer swallows, the provider kind (`Native` or
 //!   `Discard`) and the Element or service that serves it.
 //! - `MUST` keep all three strings verbatim from the `Route::Swallow` table

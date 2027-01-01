@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The Rest proxy fact row.
+//! - `TableRestProxyRow`: The Rest proxy fact row.
 //!
 //! ## Limits
 //!

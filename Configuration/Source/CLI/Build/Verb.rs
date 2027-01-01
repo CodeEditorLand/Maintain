@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the six subcommands `Build`, `ListProfiles`, `ShowProfile`,
+//! - `BuildVerbEnum`: the six subcommands `Build`, `ListProfiles`, `ShowProfile`,
 //!   `ValidateProfile`, `Resolve`, `Plan` and `Package`.
 //! - `MUST` every long flag and command name be written out in PascalCase; no
 //!   `rename_all`.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: why a receipt could not be written or read: `Write`, `Read`,
+//! - `ReceiptFaultEnum`: why a receipt could not be written or read: `Write`, `Read`,
 //!   `Schema` and `Tree`.
 //! - `ImplDisplay`: the `Display` message for each fault.
 //!
@@ -10,7 +10,7 @@
 //!
 //! - Carries a reason string; it never retries.
 //!
-//! Schema index: this file declares its children and owns `Enum`.
+//! Schema index: this file declares its children and owns `ReceiptFaultEnum`.
 
 pub mod ImplDisplay;
 

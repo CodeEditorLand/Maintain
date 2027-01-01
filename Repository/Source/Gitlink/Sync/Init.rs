@@ -20,7 +20,7 @@
 //! - Does not recurse past `Cap` (8) levels of nested submodules.
 //! - Does not verify that the remote is reachable before attempting `update`.
 //!
-//! Implementation detail: `Walk::Fn::Fn`, `Cap::Const` and `Counts::Struct` are
+//! Implementation detail: `Walk::Fn::Fn`, `Cap::Const` and `Counts::InitCountsRow` are
 //! used by `Fn` alone.
 
 pub mod Cap;

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one HandlerRegistry row.
+//! - `RecordHandlerRow`: one HandlerRegistry row.
 //!
 //! ## Limits
 //!

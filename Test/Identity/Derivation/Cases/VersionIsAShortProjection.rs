@@ -2,7 +2,7 @@
 
 /// Assert the version projection uses the short build key prefix.
 #[test]
-fn Fn() {
+fn VersionIsAShortProjection() {
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Minimal")

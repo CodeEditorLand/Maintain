@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `(Define, Env, Default, Kind)` row, in declaration order.
+//! - `ProjectRowRow`: one `(Define, Env, Default, Kind)` row, in declaration order.
 //! - `MUST` keep the four source strings verbatim; the row is data, not an
 //!   evaluation (mechanism: plain `String` fields).
 //!

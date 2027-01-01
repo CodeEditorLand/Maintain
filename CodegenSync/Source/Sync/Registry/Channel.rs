@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(LandRoot:&Path) -> Type<Output::Struct>`: render the
+//! - `Fn::Fn(LandRoot:&Path) -> Type<Output::ChannelOutputRow>`: render the
 //!   `DefineChannels!` table through `CodegenSync::Sync::Mirror` into the main
 //!   `Channel.ts` barrel, the compact `Channel.Constants.ts` startup projection
 //!   (`ChannelRoutePrefixes` plus the declared `Startup` variants) and the lazy
@@ -19,7 +19,7 @@
 //! - `MUST` refuse an empty table naming the source path (mechanism: the
 //!   `Mirror::Rows::Fn` check).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
-//!   (mechanism: returns an `Output::Struct` holding the three `Artefact`s).
+//!   (mechanism: returns an `Output::ChannelOutputRow` holding the three `Artefact`s).
 //!
 //! ## Limits
 //!

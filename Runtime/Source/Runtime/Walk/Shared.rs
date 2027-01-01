@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the injector, the stealers, the pending and scanned counters,
+//! - `WalkShared`: the injector, the stealers, the pending and scanned counters,
 //!   and the fence and visitor callbacks, borrowed by every worker thread.
 //! - `Scan::Fn`: scans directories from the local deque until no work is left
 //!   anywhere.

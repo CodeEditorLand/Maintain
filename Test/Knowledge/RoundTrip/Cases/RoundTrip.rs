@@ -2,7 +2,7 @@
 
 /// Write, close, reopen, read.
 #[test]
-fn Fn() {
+fn RoundTrip() {
 	let Root:PathBuf = TestSupport::Scratch::File::Fn(
 		"Maintain-Knowledge-RoundTrip",
 		"store",

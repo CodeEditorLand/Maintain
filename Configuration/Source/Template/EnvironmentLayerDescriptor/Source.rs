@@ -141,7 +141,7 @@ pub fn Layers() -> &'static [Layer] {
 				Chunk::Entry { Key:r#"TierStorage"#, Value:r#"Mountain"#, Active:true },
 				Chunk::Entry { Key:r#"TierModel"#, Value:r#"Mountain"#, Active:true },
 				Chunk::Entry { Key:r#"TierTasks"#, Value:r#"Node"#, Active:true },
-				Chunk::Text(r#"# Auth is served natively by Mountain (Authentication::Trait); Cocoon has no auth route."#),
+				Chunk::Text(r#"# Auth is served natively by Mountain (Authentication::ContractAuthentication); Cocoon has no auth route."#),
 				Chunk::Entry { Key:r#"TierAuth"#, Value:r#"Mountain"#, Active:true },
 				Chunk::Entry { Key:r#"TierEncryption"#, Value:r#"Mountain"#, Active:true },
 				Chunk::Entry { Key:r#"TierExtensionHost"#, Value:r#"Process"#, Active:true },
@@ -1026,7 +1026,7 @@ pub fn Layers() -> &'static [Layer] {
 # Tauri webview; Cocoon is headless and answers null for them, so TierNativeHost
 # stays Mountain. Wind also pins the nativeHost/window/dialog/nativeDialog
 # prefixes to Mountain regardless of this value. Auth is served natively by
-# Mountain's Authentication::Trait (Cocoon has no auth route), so TierAuth
+# Mountain's Authentication::ContractAuthentication (Cocoon has no auth route), so TierAuth
 # stays Mountain."#),
 				Chunk::Entry { Key:r#"TierIPC"#, Value:r#"Node"#, Active:true },
 				Chunk::Entry { Key:r#"TierTerminal"#, Value:r#"Node"#, Active:true },

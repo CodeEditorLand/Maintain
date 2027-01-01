@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: one of `Named`, `Default` or `Namespace`, matching the three
+//! - `ImportKindEnum`: one of `Named`, `Default` or `Namespace`, matching the three
 //!   import specifier forms TypeScript allows.
 //!
 //! ## Limits

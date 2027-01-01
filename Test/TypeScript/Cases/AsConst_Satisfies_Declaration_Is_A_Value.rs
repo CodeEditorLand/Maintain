@@ -1,7 +1,7 @@
 //! # Test::TypeScript::Cases::AsConst_Satisfies_Declaration_Is_A_Value: A declaration whose initialiser is `[] as const satisfies ...` is classified as a value and can be patched.
 
 #[test]
-fn Fn() {
+fn AsConst_Satisfies_Declaration_Is_A_Value() {
 	let mut Each =
 		TypeScriptMachine::Read(
 			"interface Row { Name: string }\n\nexport const Rows = [] as const satisfies readonly Row[];\n",

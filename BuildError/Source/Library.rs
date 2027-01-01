@@ -5,7 +5,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: closed `thiserror` enum of build failures: disk I/O, TOML edit and
+//! - `BuildError`: closed `thiserror` enum of build failures: disk I/O, TOML edit and
 //!   parse, JSON and JSON5 parse, missing directory, failed command, absent
 //!   command, absent configuration file, existing backup, UTF-8 conversion,
 //!   plist parse, missing environment variable, missing Node sidecar and

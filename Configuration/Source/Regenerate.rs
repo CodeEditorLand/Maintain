@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Stage::Enum::All()` is the seven-stage CLI view over the one semantic
+//! - `Stage::RegenerateStageEnum::All()` is the seven-stage CLI view over the one semantic
 //!   stage DAG `Build::Pipeline` (shared with `Build::Driver::Derive::Fn`):
 //!   1. `Rest Inspect Fact` (`Rest.exe Fact`, working directory
 //!      `Element/Rest`);

@@ -2,7 +2,7 @@
 
 /// One appended source byte changes the digest the environment compares.
 #[test]
-fn Fn() {
+fn Poison_Source_Byte() {
 	if !crate::Support::Store::Fn().exists() {
 		println!("NotEvaluated: store missing");
 

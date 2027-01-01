@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: one record per store: round number, input digest, state hash and
+//! - `RecordClock`: one record per store: round number, input digest, state hash and
 //!   settled count.
 //! - `Schema::Const`: the record schema this module writes.
 //! - `MUST` record the round number counting from one.
@@ -19,7 +19,7 @@
 //! Because: the automaton needs a round counter and a state hash to tell
 //! convergence from oscillation.
 //!
-//! Schema index: this file declares its children and owns `Type`.
+//! Schema index: this file declares its children and owns `RecordClock`.
 
 #[path = "Clock/ImplCanonicalSealed.rs"]
 pub mod ImplCanonicalSealed;

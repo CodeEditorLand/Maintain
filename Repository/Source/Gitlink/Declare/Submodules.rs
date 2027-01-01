@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target:&Repository::Struct) -> Type<Vec<Submodule::Struct>>`: read the
+//! - `Fn(Target:&Repository::RepositoryRepository) -> Type<Vec<Submodule::DeclareSubmodule>>`: read the
 //!   committed `.gitmodules`, return every declared submodule with its path,
 //!   URL, ignore rule and whether `<Path>/.git` exists, sorted by name.
 //! - `MUST` read the declaration as a file, not through libgit2's submodule

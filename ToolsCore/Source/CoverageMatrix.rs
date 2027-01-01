@@ -37,6 +37,10 @@
 //! - Renders the generated body only; the preamble above `## Table of Contents`
 //!   stays hand-authored and is preserved by `--Fix`.
 //! - Writes only with `--Fix`.
+//! - `Evaluation` is internal parser/evaluator state for one matrix file
+//!   (path, EOL, lines, anchor, rendered body, display counts, errors, drifts);
+//!   `Render::Rendered` and the render-local `Operation` accumulator are
+//!   internal render values; none is a domain row or Container body.
 //!
 //! Because: derived tables, statuses and counts drift silently when only a row
 //! is edited, and a truncated document must fail loudly instead of skipping the
@@ -76,7 +80,10 @@ const Sections:&[&str] = &[
 	"## Related Documentation",
 ];
 
-/// The full evaluation of one matrix file.
+/// Internal parser/evaluator state for one matrix file (path, EOL, source
+/// lines, anchor index, rendered body, operation/group display counts,
+/// structural errors and generated-body drifts). Not a domain row or Container
+/// body; typed rows remain owned by `Render` and `GapRegister`.
 struct Evaluation {
 	Path:PathBuf,
 
