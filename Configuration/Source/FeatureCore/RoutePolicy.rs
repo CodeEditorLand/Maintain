@@ -87,10 +87,34 @@ pub const Command_Paths:[&str; 4] = [
 /// Tauri/Mountain host tree (Browser and Node shells).
 pub fn Is_Rest_Kind(Shell:&str) -> bool { matches!(Shell, "Browser" | "Node") }
 
+/// Whether a route serves the stock upstream workbench/server path (Browser/
+/// Node shells and the Server/RemoteWeb workbench routes): no Land Mountain host
+/// owns the workbench capabilities on these routes.
+pub fn Is_Stock_Route(Shell:&str, Workbench:&str) -> bool {
+	Is_Rest_Kind(Shell) || matches!(Workbench, "Server" | "RemoteWeb")
+}
+
 /// The route-conditioned value of the stock `ServerNode` capability.
 pub fn ServerNode_Value(Extension_Host:&str) -> &'static str {
 	match Extension_Host {
 		"ServerNode" => "ServerNode",
+
+		_ => "Disabled",
+	}
+}
+
+/// The route-conditioned value of the `ExtensionHost` capability (the active
+/// extension host runtime: Land Cocoon Process relay, stock ServerNode or
+/// WebWorker host, GroveWASM, or Disabled when the route selects none / Grove).
+pub fn ExtensionHost_Value(Extension_Host:&str) -> &'static str {
+	match Extension_Host {
+		"ServerNode" => "ServerNode",
+
+		"CocoonNode" | "CocoonInProcess" => "Process",
+
+		"WebWorker" => "WebWorker",
+
+		"GroveWASM" => "Disabled",
 
 		_ => "Disabled",
 	}
@@ -122,6 +146,12 @@ pub fn Apply_Capabilities(
 
 	Transport:&str,
 ) {
+	Out.insert(
+		String::from("ExtensionHost"),
+
+		String::from(ExtensionHost_Value(Extension_Host)),
+	);
+
 	Out.insert(String::from("ServerNode"), String::from(ServerNode_Value(Extension_Host)));
 
 	Out.insert(String::from("ServerWS"), String::from(ServerWS_Value(Transport)));
@@ -142,6 +172,8 @@ pub fn Environment_Pairs(
 	Transport:&str,
 ) -> Vec<(&'static str, &'static str)> {
 	vec![
+		("TierExtensionHost", ExtensionHost_Value(Extension_Host)),
+
 		("TierServerNode", ServerNode_Value(Extension_Host)),
 
 		("TierServerWS", ServerWS_Value(Transport)),
@@ -237,6 +269,8 @@ pub struct Cells {
 pub fn Capability_Cell(
 	Shell:&str,
 
+	Workbench:&str,
+
 	Extension_Host:&str,
 
 	Transport:&str,
@@ -245,7 +279,7 @@ pub fn Capability_Cell(
 
 	Value:&str,
 ) -> Result<(&'static str, &'static str, String), String> {
-	let Rest = Is_Rest_Kind(Shell);
+	let Rest = Is_Stock_Route(Shell, Workbench);
 
 	if Value == "Disabled" {
 		let Reason = match Name {
@@ -260,6 +294,24 @@ pub fn Capability_Cell(
 			"RemoteProcedureCall" => format!(
 				"route transport={Transport}: Vine gRPC relay not selected; the stock route transport serves the route"
 			),
+
+			"WebSocket" => format!(
+				"Land Mist WebSocket tier disabled (route transport={Transport}); the stock upstream server WebSocket is the separate ServerWS capability"
+			),
+
+			"ExtensionHost" => match Extension_Host {
+				"GroveWASM" => String::from(
+					"GroveWASM extension host unavailable (Manifest ExtensionHostGrove unavailable; R6/R18 Disabled): extension->workbench, awaited results and extension-defined commands are Disabled; palette commands stay stock local workbench",
+				),
+
+				"None" => String::from(
+					"route ExtensionHost=None: no extension host; extension->workbench, awaited results and extension-defined commands are N/A/Disabled; palette commands stay stock local workbench",
+				),
+
+				_ => format!(
+					"route ExtensionHost={Extension_Host}: Land Cocoon Process relay not selected"
+				),
+			},
 
 			_ => format!("route policy: capability {Name} resolves Disabled"),
 		};
@@ -310,6 +362,74 @@ pub fn Capability_Cell(
 			),
 		)),
 
+		"WebSocket" => match Value {
+			"Mist" => Ok((
+				Class_NativeGlue,
+
+				"Mist",
+
+				format!("Land Mist WebSocket transport tier (TierWebSocket={Value})"),
+			)),
+
+			"Mountain" => Ok((
+				Class_NativeGlue,
+
+				"Mountain",
+
+				format!("Land Mountain WebSocket host boundary (TierWebSocket={Value})"),
+			)),
+
+			_ => Err(format!(
+				"route policy: WebSocket capability value `{Value}` is not classified"
+			)),
+		},
+
+		"ExtensionHost" => match Value {
+			"ServerNode" => Ok((
+				Class_Stock,
+
+				Owner_Upstream,
+
+				format!(
+					"stock upstream ServerNode extension host selected by route ExtensionHost={Extension_Host}"
+				),
+			)),
+
+			"Process" => Ok((
+				Class_NativeGlue,
+
+				"Cocoon",
+
+				format!(
+					"Land Cocoon Process extension-host relay over the generated bridge (route ExtensionHost={Extension_Host})"
+				),
+			)),
+
+			"WebWorker" => Ok((
+				Class_Stock,
+
+				Owner_Upstream,
+
+				format!(
+					"stock upstream WebWorker extension host (extensionHostWorker.js in renderer/webview) selected by route ExtensionHost={Extension_Host}; stock/automatic pending packaged browser probe"
+				),
+			)),
+
+			"GroveWASM" => Ok((
+				Class_NativeGlue,
+
+				"Grove",
+
+				format!(
+					"GroveWASM extension host selected by route ExtensionHost={Extension_Host}"
+				),
+			)),
+
+			_ => Err(format!(
+				"route policy: ExtensionHost capability value `{Value}` is not classified"
+			)),
+		},
+
 		_ => {
 			if Rest {
 				return Ok((
@@ -318,7 +438,7 @@ pub fn Capability_Cell(
 					Owner_Upstream,
 
 					format!(
-						"stock upstream workbench/server path on Shell={Shell}: no Land Mountain/Cocoon host compiled for this capability"
+						"stock upstream workbench/server path on Shell={Shell} Workbench={Workbench}: no Land Mountain/Cocoon host compiled for this capability"
 					),
 				));
 			}
@@ -407,6 +527,8 @@ pub fn Capability_Cell(
 pub fn Host_Owner(
 	Shell:&str,
 
+	Workbench:&str,
+
 	Extension_Host:&str,
 
 	Transport:&str,
@@ -416,16 +538,16 @@ pub fn Host_Owner(
 	Value:&str,
 ) -> Result<(&'static str, &'static str), String> {
 	let (Class, Owner, _) =
-		Capability_Cell(Shell, Extension_Host, Transport, Name, Value)?;
+		Capability_Cell(Shell, Workbench, Extension_Host, Transport, Name, Value)?;
 
-	let Host = match Class {
-		Class_Stock => ::FeatureCore::Service::Host_Stock,
-
-		Class_NativeGlue => ::FeatureCore::Service::Host_Rust,
-
-		Class_Disabled => ::FeatureCore::Service::Host_Disabled,
-
-		_ => return Err(format!("route policy: unknown class `{Class}`")),
+	let Host = if Class == Class_Stock {
+		::FeatureCore::Service::Host_Stock
+	} else if Class == Class_NativeGlue {
+		::FeatureCore::Service::Host_Rust
+	} else if Class == Class_Disabled {
+		::FeatureCore::Service::Host_Disabled
+	} else {
+		return Err(format!("route policy: unknown class `{Class}`"));
 	};
 
 	Ok((Host, Owner))
@@ -449,6 +571,8 @@ fn Feature_Row_Of(Snapshot:&::FeatureCore::Model::SnapshotFeature) -> Option<&'s
 pub fn Feature_Cell(
 	Shell:&str,
 
+	Workbench:&str,
+
 	Snapshot:&::FeatureCore::Model::SnapshotFeature,
 ) -> Result<(&'static str, &'static str, String), String> {
 	let Row = Feature_Row_Of(Snapshot)
@@ -468,7 +592,7 @@ pub fn Feature_Cell(
 		);
 
 		if Stock {
-			let Owner = if Is_Rest_Kind(Shell) {
+			let Owner = if Is_Stock_Route(Shell, Workbench) {
 				Owner_Upstream
 			} else {
 				Row.Owner
@@ -609,6 +733,8 @@ pub fn Cells(Profiles:&[FeatureSnapshot]) -> Result<Cells, String> {
 			let (Class, Owner, Reason) = Capability_Cell(
 				&Profile.Shell,
 
+				&Profile.Workbench,
+
 				&Profile.ExtensionHost,
 
 				&Profile.Transport,
@@ -651,8 +777,9 @@ pub fn Cells(Profiles:&[FeatureSnapshot]) -> Result<Cells, String> {
 					Profile.Profile, Snapshot.ID
 				))?;
 
-			let (Class, Owner, Reason) = Feature_Cell(&Profile.Shell, Snapshot)
-				.map_err(|Each| format!("profile {}: {Each}", Profile.Profile))?;
+			let (Class, Owner, Reason) =
+				Feature_Cell(&Profile.Shell, &Profile.Workbench, Snapshot)
+					.map_err(|Each| format!("profile {}: {Each}", Profile.Profile))?;
 
 			Features.push(FeatureCell {
 				Profile:Profile.Profile.clone(),
@@ -793,6 +920,8 @@ pub fn Claim_Problems(Claims:&[Claim]) -> Vec<String> {
 			}
 
 			let Expected = match Capability.Name {
+				"ExtensionHost" => Some(ExtensionHost_Value(&Claim.ExtensionHost)),
+
 				"ServerNode" => Some(ServerNode_Value(&Claim.ExtensionHost)),
 
 				"ServerWS" => Some(ServerWS_Value(&Claim.Transport)),
@@ -805,7 +934,7 @@ pub fn Claim_Problems(Claims:&[Claim]) -> Vec<String> {
 			};
 
 			if let Some(Expected) = Expected {
-				if Value != Expected {
+				if Value.as_str() != Expected {
 					Findings.push(format!(
 						"capability-claim-route-mismatch: profile {} {Name}={Value} but route ExtensionHost={} Transport={} requires {Expected}",
 						Claim.Profile, Claim.ExtensionHost, Claim.Transport
@@ -816,6 +945,8 @@ pub fn Claim_Problems(Claims:&[Claim]) -> Vec<String> {
 			match Capability_Cell(
 				&Claim.Shell,
 
+				&Claim.Workbench,
+
 				&Claim.ExtensionHost,
 
 				&Claim.Transport,
@@ -825,7 +956,9 @@ pub fn Claim_Problems(Claims:&[Claim]) -> Vec<String> {
 				Value,
 			) {
 				Ok((Class, Owner, Reason)) => {
-					if !matches!(Class, Class_Stock | Class_NativeGlue | Class_Disabled)
+					if Class != Class_Stock
+						&& Class != Class_NativeGlue
+						&& Class != Class_Disabled
 					{
 						Findings.push(format!(
 							"capability-route-truth: profile {} {Name} has unknown class `{Class}`",
@@ -849,7 +982,11 @@ pub fn Claim_Problems(Claims:&[Claim]) -> Vec<String> {
 						));
 					}
 
-					if Is_Rest_Kind(&Claim.Shell) && Class == Class_NativeGlue {
+					if Is_Stock_Route(&Claim.Shell, &Claim.Workbench)
+						&& Claim.Workbench != "None"
+						&& Capability.Name != "ExtensionHost"
+						&& Class == Class_NativeGlue
+					{
 						Findings.push(format!(
 							"capability-route-truth: profile {} {Name}={Value} claims Land native glue on Rest-kind Shell={} (must be Stock upstream or Disabled)",
 							Claim.Profile, Claim.Shell
@@ -969,10 +1106,10 @@ pub fn Problems(Profiles:&[FeatureSnapshot]) -> Vec<String> {
 			}
 
 			for Cell in &Cells.Capabilities {
-				if !matches!(
-					Cell.Class,
-					Class_Stock | Class_NativeGlue | Class_Disabled
-				) {
+				if Cell.Class != Class_Stock
+					&& Cell.Class != Class_NativeGlue
+					&& Cell.Class != Class_Disabled
+				{
 					Findings.push(format!(
 						"route-conditioned-cells: profile {} capability {} has unknown class `{}`",
 						Cell.Profile, Cell.Capability, Cell.Class
@@ -1002,10 +1139,10 @@ pub fn Problems(Profiles:&[FeatureSnapshot]) -> Vec<String> {
 			}
 
 			for Cell in &Cells.Features {
-				if !matches!(
-					Cell.Class,
-					Class_Stock | Class_NativeGlue | Class_Disabled
-				) {
+				if Cell.Class != Class_Stock
+					&& Cell.Class != Class_NativeGlue
+					&& Cell.Class != Class_Disabled
+				{
 					Findings.push(format!(
 						"route-conditioned-cells: profile {} feature {} has unknown class `{}`",
 						Cell.Profile, Cell.Feature, Cell.Class

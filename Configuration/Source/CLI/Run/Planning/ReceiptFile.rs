@@ -15,9 +15,9 @@ pub fn Fn(Path:std::path::PathBuf) -> ErrorResultType<()> {
 	crate::CLI::Run::Contract::ShowRecord::Fn(
 		&Path,
 		"receipt",
-		Operational::Activation::Receipt::ActivationReceipt::Parse,
-		|Each| Each.Check(),
-		|Each| Each.Digest(),
+		Operational::Activation::Receipt::Parse::Fn,
+		|Each| Operational::Activation::Receipt::Check::Fn(Each),
+		|Each| Operational::Activation::Receipt::Digest::Fn(Each),
 	)
 }
 

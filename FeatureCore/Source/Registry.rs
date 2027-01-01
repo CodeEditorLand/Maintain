@@ -2033,6 +2033,40 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 	),
 
 	CapabilityRow::New(
+		"WebSocket",
+
+		"Transport",
+
+		"Disabled",
+
+		&["Disabled", "Mountain", "Mist"],
+
+		"Land Mist WebSocket transport tier (distinct from the stock upstream ServerWS transport)",
+	)
+	.Strategy(Strategy::UpstreamTypeScriptShim)
+	.Impl(
+		"Land Mist WebSocket transport at the Rust host boundary; disabled by default, stock routes use the separate ServerWS capability",
+
+		"Same Land Mist WebSocket transport under ReactorBackend; Stock routes use ServerWS",
+	),
+	CapabilityRow::New(
+		"ExtensionHost",
+
+		"ExtensionHost",
+
+		"Process",
+
+		&["Process", "ServerNode", "WebWorker", "GroveWASM", "Disabled"],
+
+		"Extension host runtime tier: Land Cocoon Process relay, stock ServerNode/WebWorker hosts, GroveWASM, or disabled",
+	)
+	.Strategy(Strategy::UpstreamTypeScriptShim)
+	.Impl(
+		"Land Cocoon Process relay over the generated bridge or the stock upstream ServerNode/WebWorker extension host selected by the route",
+
+		"Same extension host runtime under ReactorBackend; the route-conditioned capability value selects the host",
+	),
+	CapabilityRow::New(
 		"ServerNode",
 
 		"ExtensionHost",

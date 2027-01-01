@@ -317,7 +317,7 @@ pub fn Verify(LandRoot:&Path) -> Result<Outcome, String> {
 		return Err(format!("{}: {Why}", Element_Root.display()));
 	}
 
-	let Elements:Vec<String> = Hosted::Workspace::Element_Directories(LandRoot)
+	let mut Elements:Vec<String> = Hosted::Workspace::Element_Directories(LandRoot)
 		.into_iter()
 		.filter_map(|Path| {
 			Path.file_name().map(|Each| Each.to_string_lossy().to_string())

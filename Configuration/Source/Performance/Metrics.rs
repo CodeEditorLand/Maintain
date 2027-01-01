@@ -2068,24 +2068,24 @@ pub fn Build(Sample:&Sample) -> Report {
 		Cache_Layout:Sample.Cache_Layout.clone(),
 
 		Cache:Sample.Cache.as_ref().map(|Snapshot| {
-			let mut Row = Cache_Row::From(Snapshot);
+			let mut Row = Cache_Row::from(Snapshot);
 
 			Row.Shards = Sample
 				.Shards
 				.as_deref()
 				.unwrap_or(&[])
 				.iter()
-				.map(Cache_Shard_Row::From)
+				.map(Cache_Shard_Row::from)
 				.collect();
 
 			Row
 		}),
 
-		Fact_Scan:Sample.Fact_Scan.as_ref().map(Fact_Row::From),
+		Fact_Scan:Sample.Fact_Scan.as_ref().map(Fact_Row::from),
 
 		Side_Pass:Sample.Side_Pass.as_ref().map(Side_Pass::Row::from),
 
-		Scan:Sample.Scan.as_ref().map(Scan_Row::From),
+		Scan:Sample.Scan.as_ref().map(Scan_Row::from),
 
 		Documentation,
 
@@ -2101,7 +2101,7 @@ pub fn Build(Sample:&Sample) -> Report {
 
 		Pipeline:Sample.Pipeline.clone(),
 
-		Execution:Sample.Execution.as_ref().map(Execution_Row::From),
+		Execution:Sample.Execution.as_ref().map(Execution_Row::from),
 
 		Fanout:Fanout_Row {
 			Stages:Stage_Set.len(),

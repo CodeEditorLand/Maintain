@@ -368,6 +368,8 @@ fn Build_Matrix(
 			let (Host, Owner) = match super::RoutePolicy::Host_Owner(
 				&Snapshot.Shell,
 
+				&Snapshot.Workbench,
+
 				&Snapshot.ExtensionHost,
 
 				&Snapshot.Transport,

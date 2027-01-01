@@ -484,7 +484,7 @@ pub fn Air_MIME(Rows:&[Store::Upstream::ContributionLanguage::Type]) -> String {
 		pub const Rows:&[Row] = &[ #(#Row_Tokens),* ];
 	};
 
-	match Hosted::Code::Try_Pretty::Fn(Tokens) {
+	match Hosted::Code::Try_Pretty::Fn(Tokens.clone()) {
 		Ok(Text) => format!("{Air_MIME_Header}\n{Text}"),
 
 		Err(_) => Hosted::Code::Render::Fn(Tokens, Air_MIME_Header),

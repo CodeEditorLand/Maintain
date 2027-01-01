@@ -15,9 +15,9 @@ pub fn Fn(Path:std::path::PathBuf) -> ErrorResultType<()> {
 	crate::CLI::Run::Contract::ShowRecord::Fn(
 		&Path,
 		"cell",
-		Compositional::Graph::Structure::Cell::StructureCell::Parse,
-		|Each| Each.Check(),
-		|Each| Each.Digest(),
+		Compositional::Graph::Structure::Cell::Parse::Fn,
+		|Each| Compositional::Graph::Structure::Cell::Check::Fn(Each),
+		|Each| Compositional::Graph::Structure::Cell::Digest::Fn(Each),
 	)
 }
 

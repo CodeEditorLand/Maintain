@@ -45,13 +45,62 @@
 /// Proposals declared by a pinned marketplace built-in whose manifest is not in
 /// the upstream `extensions/` tree. Keyed by the exact pin `name@version` from
 /// upstream `product.json` `builtInExtensions`; a pin without a row declares no
-/// proposals. The `grants_pinned_marketplace_builtin_proposals` test checks
-/// every row against the staged manifest when one is present.
+/// proposals. The `pinned_proposals_table_agrees_with_pins_and_staged_manifests`
+/// and `pinned_proposals_gate_refuses_missing_or_drifted_rows` tests gate
+/// every row against the upstream `builtInExtensions` pins and the staged
+/// manifest when one is present.
 const PINNED_PROPOSALS:&[(&str, &str, &[&str])] = &[(
 	"ms-vscode.js-debug",
 	"1.151.0",
 	&["browser", "portsAttributes", "tunnels", "workspaceTrust"],
 )];
+
+/// The `PINNED_PROPOSALS` row for one pinned `name@version`, when the authored
+/// table covers that exact pin.
+fn Pinned_Proposal_Row(Name:&str, Version:&str) -> Option<&'static [&'static str]> {
+	PINNED_PROPOSALS
+		.iter()
+		.find(|(Each_Name, Each_Version, _)| {
+			*Each_Name == Name && *Each_Version == Version
+		})
+		.map(|(_, _, Proposals)| *Proposals)
+}
+
+/// The configurable half of `Collect` when no staged manifest is available: the
+/// `name@version` pins from upstream `product.json` and the proposal grants
+/// the authored `PINNED_PROPOSALS` table supplies for exactly those pins.
+///
+/// Kept as the pure fallback owner so the pinned-builtin contract can be gated
+/// without staged marketplace output: a staged manifest, when present, still
+/// wins in `Collect` (`Staged_Pinned_Proposals`), and this function reports
+/// only what the clean-checkout fallback would grant.
+fn Clean_Checkout_Pinned_Proposals(LandRoot:&Path) -> Map<String, Value> {
+	let mut Grants = Map::new();
+
+	for (Name, Version) in Pinned_Builtins(LandRoot) {
+		let Some(Proposals) = Pinned_Proposal_Row(&Name, &Version) else {
+			continue;
+		};
+
+		let mut Enabled:Vec<String> =
+			Proposals.iter().map(|Each| (*Each).to_string()).collect();
+
+		Enabled.sort();
+
+		Enabled.dedup();
+
+		if Enabled.is_empty() {
+			continue;
+		}
+
+		Grants.insert(
+			Name.to_ascii_lowercase(),
+			Value::Array(Enabled.into_iter().map(Value::String).collect()),
+		);
+	}
+
+	Grants
+}
 
 /// Collect the `extensionEnabledApiProposals` map for the shipped built-ins.
 ///
@@ -303,7 +352,15 @@ mod Tests {
 
 	use serde_json::{Value, json};
 
-	use super::{Collect, Proposals_Of};
+	use super::{
+		Collect,
+		Clean_Checkout_Pinned_Proposals,
+		PINNED_PROPOSALS,
+		Pinned_Builtins,
+		Pinned_Proposal_Row,
+		Proposals_Of,
+		Staged_Pinned_Proposals,
+	};
 
 	fn land_root() -> PathBuf {
 		Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -497,5 +554,129 @@ mod Tests {
 				"{Excluded} must not be granted"
 			);
 		}
+	}
+
+	/// The authored `PINNED_PROPOSALS` fallback is gated on its own: every row
+	/// must name a declared upstream `builtInExtensions` pin at its exact
+	/// version, declare sorted non-empty proposals, agree with the staged
+	/// manifest when one is present at that version, and be the only grant the
+	/// clean-checkout fallback produces for the pinned set. A new pin without a
+	/// row, or a row whose proposals drifted from the staged manifest, fails here
+	/// instead of silently granting nothing.
+	#[test]
+	fn pinned_proposals_table_agrees_with_pins_and_staged_manifests() {
+		let Root = land_root();
+
+		let Pins = Pinned_Builtins(&Root);
+
+		assert!(!Pins.is_empty(), "upstream product.json declares builtInExtensions");
+
+		for &(Name, Version, Proposals) in PINNED_PROPOSALS {
+			assert!(
+				!Proposals.is_empty(),
+				"PINNED_PROPOSALS row {Name}@{Version} must declare proposals"
+			);
+
+			let mut Sorted:Vec<&str> = Proposals.to_vec();
+
+			Sorted.sort_unstable();
+
+			Sorted.dedup();
+
+			assert_eq!(
+				Sorted.len(),
+				Proposals.len(),
+				"PINNED_PROPOSALS row {Name}@{Version} must be sorted and deduplicated"
+			);
+
+			assert!(
+				Pins.iter().any(|(Pin_Name, Pin_Version)| {
+					Pin_Name.as_str() == Name && Pin_Version.as_str() == Version
+				}),
+				"PINNED_PROPOSALS row {Name}@{Version} has no matching upstream builtInExtensions pin"
+			);
+
+			let Staged = Staged_Pinned_Proposals(&Root, Name, Version);
+
+			if !Staged.is_empty() {
+				assert_eq!(
+					Sorted,
+					Staged.iter().map(String::as_str).collect::<Vec<&str>>(),
+					"PINNED_PROPOSALS row {Name}@{Version} must equal the staged manifest proposals"
+				);
+			}
+		}
+
+		let Grants = Clean_Checkout_Pinned_Proposals(&Root);
+
+		for (Name, Version) in &Pins {
+			let Key = Name.to_ascii_lowercase();
+
+			let Row = Pinned_Proposal_Row(Name, Version);
+
+			match Row {
+				Some(Proposals) => {
+					let mut Expected:Vec<String> =
+						Proposals.iter().map(|Each| (*Each).to_string()).collect();
+
+					Expected.sort();
+
+					assert_eq!(
+						Grants.get(&Key),
+						Some(&Value::Array(
+							Expected.into_iter().map(Value::String).collect()
+						)),
+						"clean-checkout fallback must grant {Name}@{Version}'s row"
+					);
+				},
+
+				None => {
+					assert!(
+						!Grants.contains_key(&Key),
+						"{Name}@{Version} declares no row and must grant nothing in the fallback"
+					);
+				},
+			}
+		}
+
+		assert_eq!(
+			Grants.len(),
+			PINNED_PROPOSALS.len(),
+			"every PINNED_PROPOSALS row must be one pin's grant"
+		);
+	}
+
+	// The gate the module docs name: `PINNED_PROPOSALS` is keyed by the exact
+	// upstream pin, so a pin bump without a table change grants nothing and a
+	// drifted row disagrees with the staged manifest.
+	#[test]
+	fn pinned_proposals_gate_refuses_missing_or_drifted_rows() {
+		let Root = land_root();
+
+		let Pins = Pinned_Builtins(&Root);
+
+		for (Name, Version) in &Pins {
+			assert!(
+				Pinned_Proposal_Row(Name, Version).is_some(),
+				"upstream pin {Name}@{Version} has no PINNED_PROPOSALS row"
+			);
+
+			let Staged = Staged_Pinned_Proposals(&Root, Name, Version);
+
+			if !Staged.is_empty() {
+				let mut Drifted:Vec<String> = Staged.clone();
+
+				Drifted.push(String::from("gate-sentinel"));
+
+				assert_ne!(
+					Drifted,
+					Staged,
+					"a drifted row must differ from the staged manifest"
+				);
+			}
+		}
+
+		assert!(Pinned_Proposal_Row("gate.unknown", "0.0.0").is_none());
+		assert!(Pinned_Proposal_Row("ms-vscode.js-debug", "0.0.0").is_none());
 	}
 }

@@ -142,7 +142,7 @@ docs are the architecture.
 | `Element/Maintain/BuildError/Source/` | Pure build error `Enum` (`thiserror`) in the `BuildError` leaf crate; Maintain `Build` keeps argument parsing and build execution |
 | `Element/Maintain/BuildArgument/Source/` | Environment-driven build switches clap parser (`Struct`) in the `BuildArgument` leaf crate; Maintain `Build` keeps argument parsing and build execution |
 | `Configuration/Source/Gate.rs`                                            | Shared-model gates, including the committed `EffectClaims` and `TrackModel` byte checks                                               |
-| `Element/Maintain/TelemetryStack/Source/`                                 | Telemetry compose stack operations (`Up`, `Down`, `ConsoleUp`, `ConsoleDown`) in the `TelemetryStack` leaf crate (renamed from `Container`) |
+| `Element/Maintain/TelemetryStack/Source/`                                 | Telemetry compose stack operations (`Up`, `Down`, `ConsoleUp`, `ConsoleDown`) in the `TelemetryStack` leaf crate |
 | `Element/Maintain/Icon/Source/`                                           | App icon set generation from the shared or Reactor SVG template in the `Icon` leaf crate                                              |
 | `Element/Maintain/Boundary/Source/`                                       | Maintenance-plane boundary gate in the `Boundary` leaf crate                                                                          |
 | `Element/Maintain/CLIEliminate/Source/`                                   | Eliminate argument set and filesystem layer (`Format`, `Process`, `Run`, `Stats`) in the `CLIEliminate` leaf crate                           |

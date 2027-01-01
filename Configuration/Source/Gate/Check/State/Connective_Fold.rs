@@ -12,30 +12,26 @@
 
 /// Fold two nodes with one edge, validate, and require a matching digest.
 pub fn Fn() -> Result<(), String> {
-	let Graph = Graph_Type::Fold(
+	let Graph = Graph_Type::Fold::Fn(
 		vec![
-			Compositional::Graph::Vocabulary::Node::VocabularyNode::Assembly(
-				"Gate".to_string(),
-			),
-			Compositional::Graph::Vocabulary::Node::VocabularyNode::Material(
-				"Check".to_string(),
-			),
+			Compositional::Graph::Vocabulary::Node::From_Kind::Fn("assembly", "Gate")
+				.expect("assembly node kind"),
+			Compositional::Graph::Vocabulary::Node::From_Kind::Fn("material", "Check")
+				.expect("material node kind"),
 		],
-		vec![Compositional::Graph::Structure::Connection::StructureConnection::New(
-			Compositional::Graph::Vocabulary::Node::VocabularyNode::Assembly(
-				"Gate".to_string(),
-			),
+		vec![Compositional::Graph::Structure::Connection::New::Fn(
+			Compositional::Graph::Vocabulary::Node::From_Kind::Fn("assembly", "Gate")
+				.expect("assembly node kind"),
 			Compositional::Graph::Vocabulary::Edge::VocabularyEdge::Uses,
-			Compositional::Graph::Vocabulary::Node::VocabularyNode::Material(
-				"Check".to_string(),
-			),
+			Compositional::Graph::Vocabulary::Node::From_Kind::Fn("material", "Check")
+				.expect("material node kind"),
 		)],
 	)
 	.map_err(|Why| Why.Text())?;
 
-	Graph.Validate()?;
+	Graph_Type::Validate::Fn(&Graph)?;
 
-	match Graph.Check_Digest() {
+	match Graph_Type::Check_Digest::Fn(&Graph) {
 		true => Ok(()),
 
 		false => {
@@ -44,6 +40,4 @@ pub fn Fn() -> Result<(), String> {
 	}
 }
 
-use Compositional::Graph::Structure::Connective::StructureConnective as Graph_Type;
-
-use ::MaintainDeclaration::Assembly;
+use Compositional::Graph::Structure::Connective as Graph_Type;

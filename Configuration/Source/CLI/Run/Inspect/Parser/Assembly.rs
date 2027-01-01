@@ -53,9 +53,11 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> ErrorResultType<()> {
 			let Graph = ::MaintainDeclaration::Assembly::Graph()
 				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
-			let Root = Compositional::Graph::Vocabulary::Node::VocabularyNode::Assembly(
-				Declaration.Name.clone(),
-			);
+			let Root = Compositional::Graph::Vocabulary::Node::From_Kind::Fn(
+				"assembly",
+				&Declaration.Name,
+			)
+			.expect("assembly node kind");
 
 			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::RecordWord::Kind,
@@ -63,9 +65,11 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> ErrorResultType<()> {
 					"Assembly",
 					&Declaration.Name,
 					&::MaintainDeclaration::Assembly::Addresses().len().to_string(),
-					&Graph.Nodes.len().to_string(),
-					&Graph.Connections.len().to_string(),
-					&Graph.Closure(&Root).len().to_string(),
+					&Graph.Body.Nodes.len().to_string(),
+					&Graph.Body.Connections.len().to_string(),
+					&Compositional::Graph::Structure::Connective::Closure::Fn(&Graph, &Root)
+						.len()
+						.to_string(),
 				],
 			);
 

@@ -12,6 +12,11 @@
 //!   the typed rows with SHA-256 input digests; never substitutes empty tables
 //!   for malformed input.
 //! - `Fn(<LandRoot>)`: reads both files and delegates to `From_Text`.
+//! - `Supplemental_Fact(<Root>) -> Supplemental`: the typed fact built from the
+//!   supplemental manifest: the one reader for the Land.LanguageAssociationsSupplemental/1
+//!   JSON boundary. It verifies the schema tag and returns the sorted, deduplicated
+//!   `Languages`, `Aliases` and `AlwaysIDs` rows; `From_Facts` shares the same
+//!   validation, so the typed fact and the derivation never disagree.
 //! - `Filenames` and `FilenamePatterns` are `Option<Vec<String>>` so a stale
 //!   contribution fact produced before the Rest manifest projection emitted
 //!   those fields is distinguishable from a language that genuinely declares
@@ -139,6 +144,28 @@ fn Digest_Of(Relative: &str, Bytes: &[u8]) -> InputDigest {
 	}
 }
 
+/// The typed `Land.LanguageAssociationsSupplemental/1` fact: parse one
+/// supplemental manifest text, refuse a foreign or missing schema tag, and
+/// return the typed rows in the manifest's declared order. `From_Facts`
+/// validates with this same parser, so the typed fact and the derivation
+/// share one schema contract; the declaration order is load-bearing for the
+/// last-registered alias rule in `Compute`, so it is never re-sorted here.
+pub fn Supplemental_Fact(Text: &str) -> Result<Supplemental, String> {
+	let Supplemental: Supplemental =
+		serde_json::from_str(Text).map_err(|Why| {
+			format!("language-association supplemental {Supplemental_Path}: {Why}")
+		})?;
+
+	if Supplemental.Schema != Supplemental_Schema {
+		return Err(format!(
+			"language-association supplemental {Supplemental_Path} has schema `{}`, expected `{Supplemental_Schema}`",
+			Supplemental.Schema
+		));
+	}
+
+	Ok(Supplemental)
+}
+
 /// Join the typed contribution rows with the supplemental manifest text and
 /// compute their input digests.
 pub fn From_Facts(
@@ -155,19 +182,7 @@ pub fn From_Facts(
 		));
 	}
 
-	let Supplemental: Supplemental = serde_json::from_str(Supplemental_Text)
-		.map_err(|Why| {
-			format!(
-				"language-association supplemental {Supplemental_Path}: {Why}"
-			)
-		})?;
-
-	if Supplemental.Schema != Supplemental_Schema {
-		return Err(format!(
-			"language-association supplemental {Supplemental_Path} has schema `{}`, expected `{Supplemental_Schema}`",
-			Supplemental.Schema
-		));
-	}
+	let Supplemental = Supplemental_Fact(Supplemental_Text)?;
 
 	Ok(InputFacts {
 		Contributions,

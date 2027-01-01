@@ -13,17 +13,17 @@
 /// Round-trip a folded graph through text, validate it, and check closure,
 /// subgraph and merge.
 pub fn Fn() -> Result<(), String> {
-	let Assembly = Compositional::Graph::Vocabulary::Node::VocabularyNode::Assembly(
-		"Gate".to_string(),
-	);
+	let Assembly =
+		Compositional::Graph::Vocabulary::Node::From_Kind::Fn("assembly", "Gate")
+			.expect("assembly node kind");
 
-	let Material = Compositional::Graph::Vocabulary::Node::VocabularyNode::Material(
-		"Check".to_string(),
-	);
+	let Material =
+		Compositional::Graph::Vocabulary::Node::From_Kind::Fn("material", "Check")
+			.expect("material node kind");
 
-	let Graph = Graph_Type::Fold(
+	let Graph = Graph_Type::Fold::Fn(
 		vec![Assembly.clone(), Material.clone()],
-		vec![Compositional::Graph::Structure::Connection::StructureConnection::New(
+		vec![Compositional::Graph::Structure::Connection::New::Fn(
 			Assembly.clone(),
 			Compositional::Graph::Vocabulary::Edge::VocabularyEdge::Uses,
 			Material.clone(),
@@ -31,22 +31,24 @@ pub fn Fn() -> Result<(), String> {
 	)
 	.map_err(|Why| Why.Text())?;
 
-	Graph.Validate()?;
+	Graph_Type::Validate::Fn(&Graph)?;
 
-	let Parsed = Graph_Type::Parse(&Graph.Text()).map_err(|Why| Why.Text())?;
+	let Text = Graph_Type::Text::Fn(&Graph);
+
+	let Parsed = Graph_Type::Parse::Fn(&Text).map_err(|Why| Why.Text())?;
 
 	M!(Guard(
-		Parsed.Check_Digest(),
+		Graph_Type::Check_Digest::Fn(&Parsed),
 		String::from("parsed graph digest does not match")
 	));
 
-	if Graph.Closure(&Assembly).len() != 2 {
+	if Graph_Type::Closure::Fn(&Graph, &Assembly).len() != 2 {
 		return Err(String::from("closure missed a node"));
 	}
 
-	if Graph
-		.Subgraph(&[Assembly.clone()])
+	if Graph_Type::Subgraph::Fn(&Graph, &[Assembly.clone()])
 		.map_err(|Why| Why.Text())?
+		.Body
 		.Nodes
 		.len()
 		!= 1
@@ -54,15 +56,13 @@ pub fn Fn() -> Result<(), String> {
 		return Err(String::from("subgraph kept the wrong nodes"));
 	}
 
-	let Merged = Graph.Merge(&Graph).map_err(|Why| Why.Text())?;
+	let Merged = Graph_Type::Merge::Fn(&Graph, &Graph).map_err(|Why| Why.Text())?;
 
-	match Merged.Nodes.len() == 2 {
+	match Merged.Body.Nodes.len() == 2 {
 		true => Ok(()),
 
 		false => Err(String::from("merge changed the node count")),
 	}
 }
 
-use Compositional::Graph::Structure::Connective::StructureConnective as Graph_Type;
-
-use ::MaintainDeclaration::Assembly;
+use Compositional::Graph::Structure::Connective as Graph_Type;

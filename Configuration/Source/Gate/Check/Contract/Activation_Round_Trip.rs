@@ -12,29 +12,29 @@
 
 /// Build a completed activation receipt and require it to pass its checks.
 pub fn Fn() -> Result<(), String> {
-	let Activation = Operational::Activation::Activation::ActivationActivation::New(
-		Operational::Activation::Cue::ActivationCue::New(
+	let Activation = Operational::Activation::Activation::New::Fn(
+		Operational::Activation::Cue::New::Fn(
 			"gate.cell",
 			Operational::Activation::Machine::ActivationMachine::Build,
 		),
-		Operational::Activation::Guard::ActivationGuard::New("allowed", true),
+		Operational::Activation::Guard::New::Fn("allowed", true),
 	);
 
-	Activation.Check()?;
+	Operational::Activation::Activation::Check::Fn(&Activation)?;
 
-	let Attempt = Operational::Activation::Invocation::ActivationInvocation::New(Activation);
+	let Attempt = Operational::Activation::Invocation::New::Fn(Activation);
 
-	Attempt.Check()?;
+	Operational::Activation::Invocation::Check::Fn(&Attempt)?;
 
-	let Receipt = Operational::Activation::Receipt::ActivationReceipt::New(
+	let Receipt = Operational::Activation::Receipt::New::Fn(
 		Attempt,
 		Operational::Activation::Outcome::ActivationOutcomeEnum::Completed,
 		"digest",
 	);
 
-	Receipt.Check()?;
+	Operational::Activation::Receipt::Check::Fn(&Receipt)?;
 
-	match Receipt.Passed() {
+	match Operational::Activation::Receipt::Passed::Fn(&Receipt) {
 		true => Ok(()),
 
 		false => Err(String::from("completed receipt did not pass")),

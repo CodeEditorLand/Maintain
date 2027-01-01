@@ -175,6 +175,8 @@ pub fn From_Rows(
 		}
 	}
 
+	drop(Seen);
+
 	let mut Sorted = Entries.clone();
 
 	Sorted.sort_by(|Left, Right| {

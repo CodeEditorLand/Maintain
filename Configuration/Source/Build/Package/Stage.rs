@@ -966,7 +966,7 @@ fn Materialize(
 				let Outputs = vec![Hosted::Stage::Cache::Output {
 					At:Source.App_Root.clone(),
 
-					Digest:Tree,
+					Digest:Tree.clone(),
 				}];
 
 				let Output_Digest =
