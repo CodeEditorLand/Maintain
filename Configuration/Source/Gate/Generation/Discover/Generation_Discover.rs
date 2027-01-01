@@ -234,11 +234,11 @@ pub fn Fn(
 
 			::GeneratorRegistry::Section::Generators => {
 				match Out.iter().find(|Found| {
-					Found.ID == Ledger.ID
+					Found.ID.as_str() == Ledger.ID
 						&& Found.Kind == crate::Gate::Generation::Discover::Discover_Generation_Kind::Discover_Generation_Kind::Generator
 				}) {
 					Some(Found) => {
-						if Found.Source != Ledger.Source || Found.Producer != Ledger.Producer {
+						if Found.Source.as_str() != Ledger.Source || Found.Producer.as_str() != Ledger.Producer {
 							return Err(format!(
 								"derivation `{}` ledger `{}` differs from the discovered generator source or producer",
 								Each.ID,

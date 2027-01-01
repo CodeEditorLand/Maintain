@@ -1629,3 +1629,45 @@ mod Tests {
 		let Beta = Root.join("Element/Beta");
 
 		let Gamma = Root.join("Element/Gamma");
+
+		std::fs::create_dir_all(&Alpha).expect("alpha dir");
+
+		std::fs::create_dir_all(&Beta).expect("beta dir");
+
+		std::fs::create_dir_all(&Gamma).expect("gamma dir");
+
+		let Padding = "x".repeat(200_000);
+
+		std::fs::write(
+			Alpha.join("package.json"),
+			format!(
+				"{{\"scripts\":{{\"test\":\"vitest run\"}},\"pad\":\"{Padding}\"}}"
+			),
+		)
+		.expect("alpha manifest");
+
+		std::fs::write(
+			Beta.join("package.json"),
+			format!("{{\"pad\":\"{Padding}\"}}"),
+		)
+		.expect("beta manifest");
+
+		std::fs::write(Gamma.join("package.json"), [0xffu8, b'{'])
+			.expect("gamma manifest");
+
+		assert_eq!(
+			vec![String::from("Element/Alpha")],
+			Full_Vitest_Packages(&Root)
+		);
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+}
+
+use std::io::BufRead;
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Validate::{Incremental, Select};

@@ -5,9 +5,12 @@
 //! - `Schema index`: declares `DuplicateRowIsRefused`, `MissingRowIsRefused`,
 //!   `RetiredRowIsRefused`, `StaleRowIsRefused`, `CollidingOutputIsRefused`,
 //!   `UnallowlistedSpliceIsRefused`, `BadProvenanceHeaderIsRefused`.
-//! - Every child builds an explicit ledger view from the live typed ledger and
-//!   mutates one field so the pure `Gate::Generation::At::*::Check` refuses the
-//!   broken view, with a positive control proving the unmutated view passes.
+//! - Every child builds an explicit ledger view (live or scratch) and mutates
+//!   one field so the pure `Gate::Generation::At::*::Check` refuses the broken
+//!   view, with a positive control proving the unmutated view passes;
+//!   `UnallowlistedSpliceIsRefused` also covers the emission gate's AST markers,
+//!   typed exemptions, mechanism exemptions and the per-source/per-pattern
+//!   baseline ratchet.
 //!
 //! ## Limits
 //!

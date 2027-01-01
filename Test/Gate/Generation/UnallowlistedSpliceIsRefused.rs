@@ -135,8 +135,6 @@ fn Fn() {
 	assert!(Error.contains("emission baseline increase"), "unexpected refusal: {Error}");
 
 	// 5. Legacy Find splicing needs a RowLookup exemption or a baseline.
-	Scratch::Write::Fn(&Root, Source, "pub fn Fn(Items: &[String]) -> Option<usize> { Items.iter().position(|Each| Each == \"x\") }\n");
-
 	Scratch::Write::Fn(&Root, Source, "pub fn Fn(Items: &[String]) -> Option<usize> { let _ = Items.iter().find(|Each| **Each == \"x\"); None }\n");
 
 	let Error = Check(&Root, &Ledger(Source, "Quote", "Rust", "Element/Test/Output.rs", Vec::new(), Vec::new()))

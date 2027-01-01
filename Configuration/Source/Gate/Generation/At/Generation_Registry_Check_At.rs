@@ -2,7 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: The generation registry check at an explicit root.
+//! - `Fn(LandRoot)` / `Check(LandRoot, Ledger)`: validates the generation
+//!   ledger view: owner roots, generator rows (metadata `Renderers`,
+//!   `Mechanism`, `Language`, existing source/renderers, unique ids, status,
+//!   policy vs outputs, certificate), declared artifact rows (same metadata and
+//!   provenance), discovery coverage of generators, derivation/other artifacts
+//!   and Element Cargo build scripts, and the structural shape of typed
+//!   `EmissionExemptions` and `EmissionBaseline` rows (registered source,
+//!   closed pattern/kind labels, positive baseline counts, unique keys).
 //!
 //! ## Limits
 //!

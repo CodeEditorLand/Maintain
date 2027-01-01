@@ -117,9 +117,6 @@ pub fn Fn(Target:&crate::RepositoryRepository) -> ErrorResultType<String> {
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use ::Runtime::Report;

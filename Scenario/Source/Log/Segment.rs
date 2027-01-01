@@ -297,9 +297,6 @@ pub fn Truncate(Text:&str, Limit:usize) -> String {
 	Text.chars().take(Limit).collect()
 }
 
-/// The first `Limit` characters of one line.
-fn Head(Line:&str, Limit:usize) -> String { Truncate(Line, Limit) }
-
 /// Parses one start line.
 fn Parse_Start(Line:&str) -> Option<Start> {
 	let Timestamp = Timestamp_Prefix(Line)?;

@@ -178,20 +178,6 @@ fn Provider_Extension(Line:&str) -> Option<&str> {
 	Some(&Line[Open + 1..Close])
 }
 
-/// Extracts the first token of ASCII word characters after a marker.
-fn Word_After<'A>(Text:&'A str, Marker:&str) -> Option<&'A str> {
-	let Position = Text.find(Marker)?;
-
-	let Rest = &Text[Position + Marker.len()..];
-
-	let Count = Rest
-		.bytes()
-		.take_while(|Value| Value.is_ascii_alphanumeric() || *Value == b'_')
-		.count();
-
-	if Count == 0 { None } else { Some(&Rest[..Count]) }
-}
-
 /// Extracts the first token after a marker until whitespace, `"` or `'`.
 fn Token_After<'A>(Text:&'A str, Marker:&str) -> Option<&'A str> {
 	let Position = Text.find(Marker)?;

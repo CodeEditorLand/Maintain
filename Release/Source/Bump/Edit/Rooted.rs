@@ -40,7 +40,6 @@ use toml_edit::{
 	DocumentMut,
 	Item,
 	Table,
-	Value,
 	value,
 };
 

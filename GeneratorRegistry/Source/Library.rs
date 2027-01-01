@@ -9,7 +9,7 @@
 //!   `Derivation`, `Extra_Artifact`, `Input_Kind`/`Input_Declaration` with
 //!   `Declare_File`/`Declare_Owner`/`Declare_Digest`, `CLI_Kind`/`CLI_Verb`,
 //!   and the committed tables `Owners()`, `Findings()`, `Overlaps()`,
-//!   `Emission_Exemptions()`, `Emission_Baseline()`, `Generators()`, `Derivations()`,
+//!   `Emission_Exemptions()`, `Emission_Baselines()`, `Generators()`, `Derivations()`,
 //!   `Other_Artifacts()`, `Find_Derivation()` and `CLI_Verbs()`. Generator and
 //!   ledger rows carry `Renderers`, `Mechanism` and `Language` metadata; typed
 //!   `Emission_Exemption` and `Emission_Baseline` rows drive the generation
@@ -920,7 +920,7 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 /// Committed per-source/per-pattern manual-emission baseline counts. The
 /// emission gate fails on a new source, a new pattern, an increased count or
 /// a stale count; burn the rows down to empty as emitters convert.
-pub fn Emission_Baseline() -> &'static [Emission_Baseline] {
+pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 	static ROWS: &[Emission_Baseline] = &[
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs",
@@ -1263,7 +1263,7 @@ pub fn Emission_Baseline() -> &'static [Emission_Baseline] {
 
 			Pattern: Emission_Pattern::PushStr,
 
-			Count: 15,
+			Count: 14,
 		},
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
@@ -6165,11 +6165,11 @@ fn Generator_Ledger(ID: &str) -> Ledger_Row {
 
 				Gate: Generator.Gate,
 
-			Renderers: Generator.Renderers,
+				Renderers: Generator.Renderers,
 
-			Mechanism: Generator.Mechanism,
+				Mechanism: Generator.Mechanism,
 
-			Language: Generator.Language,
+				Language: Generator.Language,
 			}
 		},
 
@@ -6736,8 +6736,8 @@ pub fn Validate_Ledger_Finding(Body: &Ledger_Finding) -> Result<(), String> {
 	Ok(())
 }
 
-/// Validates one ledger row: identity, domain, producer, source, version and
-/// schema are required.
+/// Validates one ledger row: identity, domain, producer, source, version,
+/// schema and Renderers are required.
 pub fn Validate_Ledger_Row(Body: &Ledger_Row) -> Result<(), String> {
 	if Body.ID.trim().is_empty()
 		|| Body.Domain.trim().is_empty()
@@ -6745,9 +6745,10 @@ pub fn Validate_Ledger_Row(Body: &Ledger_Row) -> Result<(), String> {
 		|| Body.Source.trim().is_empty()
 		|| Body.Version.trim().is_empty()
 		|| Body.Schema.trim().is_empty()
+		|| Body.Renderers.is_empty()
 	{
 		return Err(format!(
-			"generator-registry ledger row `{}`: ID, Domain, Producer, Source, Version and Schema are required",
+			"generator-registry ledger row `{}`: ID, Domain, Producer, Source, Version, Schema and Renderers are required",
 			Body.ID
 		));
 	}
@@ -6756,7 +6757,7 @@ pub fn Validate_Ledger_Row(Body: &Ledger_Row) -> Result<(), String> {
 }
 
 /// Validates one generator row: identity, owner, producer, source, version,
-/// schema, policy, status and model are required.
+/// schema, policy, status, model and Renderers are required.
 pub fn Validate_Generator(Body: &Generator) -> Result<(), String> {
 	if Body.ID.trim().is_empty()
 		|| Body.Owner.trim().is_empty()
@@ -6767,9 +6768,10 @@ pub fn Validate_Generator(Body: &Generator) -> Result<(), String> {
 		|| Body.Policy.trim().is_empty()
 		|| Body.Status.trim().is_empty()
 		|| Body.Model.trim().is_empty()
+		|| Body.Renderers.is_empty()
 	{
 		return Err(format!(
-			"generator-registry generator `{}`: ID, Owner, Producer, Source, Version, Schema, Policy, Status and Model are required",
+			"generator-registry generator `{}`: ID, Owner, Producer, Source, Version, Schema, Policy, Status, Model and Renderers are required",
 			Body.ID
 		));
 	}

@@ -429,7 +429,7 @@ pub fn Validate_ProfileLiveness(Body: &ProfileLiveness) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ProfileLiveness Container kind (`Body = ProfileLiveness`).
+// Canonical ProfileLiveness Container kind (`Body = ProfileLiveness`).
 Common::Define_Notice_Kind!(
 	ProfileLivenessKind,
 	"ContributionGraphProfileLiveness",
@@ -490,7 +490,7 @@ pub fn Validate_GraphFinding(Body: &GraphFinding) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical GraphFinding Container kind (`Body = GraphFinding`).
+// Canonical GraphFinding Container kind (`Body = GraphFinding`).
 Common::Define_Notice_Kind!(
 	GraphFindingKind,
 	"ContributionGraphGraphFinding",
@@ -522,7 +522,7 @@ pub fn Validate_GateDefinition(Body: &GateDefinition) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical GateDefinition Container kind (`Body = GateDefinition`).
+// Canonical GateDefinition Container kind (`Body = GateDefinition`).
 Common::Define_Notice_Kind!(
 	GateDefinitionKind,
 	"ContributionGraphGateDefinition",
@@ -554,7 +554,7 @@ pub fn Validate_InputDigest(Body: &InputDigest) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical InputDigest Container kind (`Body = InputDigest`).
+// Canonical InputDigest Container kind (`Body = InputDigest`).
 Common::Define_Notice_Kind!(
 	InputDigestKind,
 	"ContributionGraphInputDigest",
@@ -589,7 +589,7 @@ pub fn Validate_Orphan(Body: &Orphan) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical Orphan Container kind (`Body = Orphan`).
+// Canonical Orphan Container kind (`Body = Orphan`).
 Common::Define_Notice_Kind!(
 	OrphanKind,
 	"ContributionGraphOrphan",
@@ -625,7 +625,7 @@ pub fn Validate_PruneCandidate(Body: &PruneCandidate) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical PruneCandidate Container kind (`Body = PruneCandidate`).
+// Canonical PruneCandidate Container kind (`Body = PruneCandidate`).
 Common::Define_Notice_Kind!(
 	PruneCandidateKind,
 	"ContributionGraphPruneCandidate",
@@ -660,7 +660,7 @@ pub fn Validate_Edge(Body: &Edge) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical Edge Container kind (`Body = Edge`).
+// Canonical Edge Container kind (`Body = Edge`).
 Common::Define_Notice_Kind!(
 	EdgeKind,
 	"ContributionGraphEdge",
@@ -689,7 +689,7 @@ pub fn Validate_CommandNode(Body: &CommandNode) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CommandNode Container kind (`Body = CommandNode`).
+// Canonical CommandNode Container kind (`Body = CommandNode`).
 Common::Define_Notice_Kind!(
 	CommandNodeKind,
 	"ContributionGraphCommandNode",
@@ -736,7 +736,7 @@ pub fn Validate_MenuNode(Body: &MenuNode) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical MenuNode Container kind (`Body = MenuNode`).
+// Canonical MenuNode Container kind (`Body = MenuNode`).
 Common::Define_Notice_Kind!(
 	MenuNodeKind,
 	"ContributionGraphMenuNode",
@@ -784,7 +784,7 @@ pub fn Validate_KeybindingNode(Body: &KeybindingNode) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical KeybindingNode Container kind (`Body = KeybindingNode`).
+// Canonical KeybindingNode Container kind (`Body = KeybindingNode`).
 Common::Define_Notice_Kind!(
 	KeybindingNodeKind,
 	"ContributionGraphKeybindingNode",
@@ -833,7 +833,7 @@ pub fn Validate_ExtensionPointNode(
 	Ok(())
 }
 
-/// Canonical ExtensionPointNode Container kind (`Body = ExtensionPointNode`).
+// Canonical ExtensionPointNode Container kind (`Body = ExtensionPointNode`).
 Common::Define_Notice_Kind!(
 	ExtensionPointNodeKind,
 	"ContributionGraphExtensionPointNode",
@@ -871,7 +871,7 @@ pub fn Validate_ConfigurationNode(
 	Ok(())
 }
 
-/// Canonical ConfigurationNode Container kind (`Body = ConfigurationNode`).
+// Canonical ConfigurationNode Container kind (`Body = ConfigurationNode`).
 Common::Define_Notice_Kind!(
 	ConfigurationNodeKind,
 	"ContributionGraphConfigurationNode",
@@ -909,7 +909,7 @@ pub fn Validate_ViewNode(Body: &ViewNode) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ViewNode Container kind (`Body = ViewNode`).
+// Canonical ViewNode Container kind (`Body = ViewNode`).
 Common::Define_Notice_Kind!(
 	ViewNodeKind,
 	"ContributionGraphViewNode",
@@ -959,7 +959,7 @@ pub fn Validate_ViewContainerNode(
 	Ok(())
 }
 
-/// Canonical ViewContainerNode Container kind (`Body = ViewContainerNode`).
+// Canonical ViewContainerNode Container kind (`Body = ViewContainerNode`).
 Common::Define_Notice_Kind!(
 	ViewContainerNodeKind,
 	"ContributionGraphViewContainerNode",
@@ -1001,7 +1001,7 @@ pub fn Validate_ContextKeyNode(Body: &ContextKeyNode) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ContextKeyNode Container kind (`Body = ContextKeyNode`).
+// Canonical ContextKeyNode Container kind (`Body = ContextKeyNode`).
 Common::Define_Notice_Kind!(
 	ContextKeyNodeKind,
 	"ContributionGraphContextKeyNode",
@@ -1041,7 +1041,7 @@ pub fn Validate_APIProposalNode(Body: &APIProposalNode) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical APIProposalNode Container kind (`Body = APIProposalNode`).
+// Canonical APIProposalNode Container kind (`Body = APIProposalNode`).
 Common::Define_Notice_Kind!(
 	APIProposalNodeKind,
 	"ContributionGraphAPIProposalNode",
@@ -1078,7 +1078,7 @@ pub fn Validate_ActivationEventNode(
 	Ok(())
 }
 
-/// Canonical ActivationEventNode Container kind (`Body = ActivationEventNode`).
+// Canonical ActivationEventNode Container kind (`Body = ActivationEventNode`).
 Common::Define_Notice_Kind!(
 	ActivationEventNodeKind,
 	"ContributionGraphActivationEventNode",
@@ -1118,8 +1118,8 @@ pub fn Validate_ExtensionDependencyNode(
 	Ok(())
 }
 
-/// Canonical ExtensionDependencyNode Container kind (`Body =
-/// ExtensionDependencyNode`).
+// Canonical ExtensionDependencyNode Container kind (`Body =
+// ExtensionDependencyNode`).
 Common::Define_Notice_Kind!(
 	ExtensionDependencyNodeKind,
 	"ContributionGraphExtensionDependencyNode",
@@ -1153,7 +1153,7 @@ pub fn Validate_LanguageNode(Body: &LanguageNode) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical LanguageNode Container kind (`Body = LanguageNode`).
+// Canonical LanguageNode Container kind (`Body = LanguageNode`).
 Common::Define_Notice_Kind!(
 	LanguageNodeKind,
 	"ContributionGraphLanguageNode",
@@ -1189,7 +1189,7 @@ pub fn Validate_GrammarNode(Body: &GrammarNode) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical GrammarNode Container kind (`Body = GrammarNode`).
+// Canonical GrammarNode Container kind (`Body = GrammarNode`).
 Common::Define_Notice_Kind!(
 	GrammarNodeKind,
 	"ContributionGraphGrammarNode",
@@ -1233,7 +1233,7 @@ pub fn Validate_ThemeNode(Body: &ThemeNode) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ThemeNode Container kind (`Body = ThemeNode`).
+// Canonical ThemeNode Container kind (`Body = ThemeNode`).
 Common::Define_Notice_Kind!(
 	ThemeNodeKind,
 	"ContributionGraphThemeNode",
@@ -1274,7 +1274,7 @@ pub fn Validate_ExtensionNode(Body: &ExtensionNode) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ExtensionNode Container kind (`Body = ExtensionNode`).
+// Canonical ExtensionNode Container kind (`Body = ExtensionNode`).
 Common::Define_Notice_Kind!(
 	ExtensionNodeKind,
 	"ContributionGraphExtensionNode",
@@ -1306,7 +1306,7 @@ pub fn Validate_ModuleNode(Body: &ModuleNode) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ModuleNode Container kind (`Body = ModuleNode`).
+// Canonical ModuleNode Container kind (`Body = ModuleNode`).
 Common::Define_Notice_Kind!(
 	ModuleNodeKind,
 	"ContributionGraphModuleNode",
@@ -1334,7 +1334,7 @@ impl ModuleNode {
 	}
 }
 
-/// Canonical contribution-graph counts Container kind (`Body = Counts`).
+// Canonical contribution-graph counts Container kind (`Body = Counts`).
 Common::Define_Notice_Kind!(
 	CountsKind,
 	"ContributionGraphCounts",
@@ -1457,7 +1457,7 @@ pub fn Validate_Graph(Body: &Graph) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical contribution-graph Container kind (`Body = Graph`).
+// Canonical contribution-graph Container kind (`Body = Graph`).
 Common::Define_Notice_Kind!(
 	GraphKind,
 	"ContributionGraphGraph",

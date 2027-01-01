@@ -22,7 +22,6 @@ pub fn Fn(Document:&mut DocumentMut, Target:&str) -> Option<String> {
 use toml_edit::{
 	DocumentMut,
 	Item,
-	Table,
 	Value,
 	value,
 };

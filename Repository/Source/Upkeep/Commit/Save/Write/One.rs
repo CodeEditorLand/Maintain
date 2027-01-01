@@ -83,8 +83,6 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<(
 	Ok(())
 }
 
-use std::path::Path;
-
 use Evidential::Record::Word::Enum::RecordWord as Word;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;

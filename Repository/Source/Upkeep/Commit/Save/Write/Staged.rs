@@ -36,8 +36,6 @@ pub fn Fn(
 	Ok(Paths)
 }
 
-use std::path::Path;
-
 use ::Generator::Runtime::Error::{
 	RuntimeErrorEnum,
 	Result::ErrorResultType,

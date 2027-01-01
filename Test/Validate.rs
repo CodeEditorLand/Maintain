@@ -12061,7 +12061,7 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 	
 	let mut Baseline_Keys:Vec<String> = Vec::new();
 	
-	for Row in ::GeneratorRegistry::Emission_Baseline() {
+	for Row in ::GeneratorRegistry::Emission_Baselines() {
 		Declared.push((format!("emission baseline {}", Row.Source), Row.Source.to_string()));
 		assert!(Row.Count > 0, "emission baseline `{}` pattern `{}` must have a positive Count", Row.Source, Row.Pattern.Label());
 		if !Registered_Sources.contains(&Row.Source) { Unregistered_Emission_Sources.push(Row.Source); }

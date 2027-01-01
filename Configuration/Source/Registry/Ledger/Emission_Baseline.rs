@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - A view row only; `Registry::Emission_Baseline()` owns the source table.
+//! - A view row only; `Registry::Emission_Baselines()` owns the source table.
 
 /// One emission baseline row of the generation-ledger view.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

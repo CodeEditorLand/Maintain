@@ -89,11 +89,6 @@ fn Pick<'A>(Document: &'A Value, Keys: &[&str]) -> Option<&'A Value> {
 	None
 }
 
-/// Turns an optional JSON value into a JSON null when absent.
-fn Or_Null(Value: Option<&Value>) -> Value {
-	Value.cloned().unwrap_or(Value::Null)
-}
-
 /// Formats one epoch-millisecond stamp as UTC RFC 3339 milliseconds.
 fn Iso_Millis(Milliseconds: u128) -> String {
 	chrono::DateTime::<chrono::Utc>::from_timestamp_millis(

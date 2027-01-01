@@ -2,8 +2,3 @@
 
 /// The key a package declares its own name under.
 pub const Const:&str = "name";
-
-use toml_edit::{
-	Value,
-	value,
-};

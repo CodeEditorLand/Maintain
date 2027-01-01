@@ -17,11 +17,7 @@ pub fn Fn(At:&Path, Before:&str, Document:&DocumentMut) -> ErrorResultType<bool>
 
 use std::path::Path;
 
-use toml_edit::{
-	DocumentMut,
-	Value,
-	value,
-};
+use toml_edit::DocumentMut;
 
 use ::Generator::Runtime::Error::{
 	RuntimeErrorEnum,

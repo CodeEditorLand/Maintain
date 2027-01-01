@@ -11,7 +11,7 @@
 //!   `Owner`, `Ledger_Finding`, `Section`, `Ledger_Row`, `Generator`,
 //!   `Derivation`, `Extra_Artifact`, `Input_Kind`/`Input_Declaration` and
 //!   `Declare_*`, `CLI_Kind`/`CLI_Verb`, `Owners()`, `Findings()`,
-//!   `Overlaps()`, `Emission_Exemptions()`, `Emission_Baseline()`,
+//!   `Overlaps()`, `Emission_Exemptions()`, `Emission_Baselines()`,
 //!   `Generators()`, `Derivations()`,
 //!   `Other_Artifacts()`, `Find_Derivation()`, `CLI_Verbs()`) live in the
 //!   lower `::GeneratorRegistry` owner so the `Implementation` leaf crate and
@@ -2621,7 +2621,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 
 	if Ledger.EmissionBaseline != {
 		let Eliminated:Vec<crate::Registry::Ledger::Emission_Baseline::LedgerEmissionBaselineRow> =
-			Emission_Baseline()
+			Emission_Baselines()
 				.iter()
 				.map(|Row| crate::Registry::Ledger::Emission_Baseline::LedgerEmissionBaselineRow {
 					Source:Row.Source.to_string(),
@@ -2639,7 +2639,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 			"LedgerSectionDrift",
 			String::from(
 				"generation ledger section `EmissionBaseline` differs from \
-				 Registry::Emission_Baseline()",
+				 Registry::Emission_Baselines()",
 			),
 			None,
 		);
@@ -3810,7 +3810,7 @@ fn Run_Alembic(Root:&Path, DryRun:bool) -> Type<bool> {
 use ::GeneratorRegistry::{
 	Derivation_Source_Directories,
 	Derivations,
-	Emission_Baseline,
+	Emission_Baselines,
 	Emission_Exemptions,
 	Findings,
 	Generation_Schema,

@@ -173,7 +173,7 @@ pub fn Rows() -> Vec<Store::Derived::Row::DerivedRowType> {
 	}
 	
 	for (Order, Value) in
-		::GeneratorRegistry::Emission_Baseline().iter().enumerate()
+		::GeneratorRegistry::Emission_Baselines().iter().enumerate()
 	{
 		Out.push(Row(
 			&format!(
