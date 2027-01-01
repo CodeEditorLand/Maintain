@@ -42,6 +42,9 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one CLIRootRow.
 pub type CLIRootRowContainer = Carrier::Row<CLIRootRowKind>;
 
+/// Type alias expected by `Hosted::CLI_Main!`.
+pub type Struct = CLIRootRow;
+
 impl CLIRootRow {
 	/// Wraps this CLIRootRow row as one canonical Container row.
 	pub fn As_Container(&self) -> CLIRootRowContainer {
