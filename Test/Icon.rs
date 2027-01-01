@@ -856,8 +856,6 @@ fn release_profiles_use_the_descriptor_over_the_name_heuristic() {
 		"web-browser-reactor",
 		"oxc-bundle",
 		"oxc-bundle-reactor",
-		"swc-bundle",
-		"swc-bundle-reactor",
 	] {
 		Environment
 			.insert(String::from("NODE_ENV"), String::from("development"));

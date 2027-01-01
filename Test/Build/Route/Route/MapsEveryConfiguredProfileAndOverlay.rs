@@ -20,7 +20,6 @@ fn MapsEveryConfiguredProfileAndOverlay() {
 		"oxc-bundle",
 		"production",
 		"release",
-		"swc-bundle",
 		"web-browser",
 	] {
 		assert!(
@@ -59,7 +58,7 @@ fn MapsEveryConfiguredProfileAndOverlay() {
 	}
 
 	assert_eq!(
-		ConfigProfiles, 9,
+		ConfigProfiles, 8,
 		"every configured profile appears in the Route record PROFILES"
 	);
 }

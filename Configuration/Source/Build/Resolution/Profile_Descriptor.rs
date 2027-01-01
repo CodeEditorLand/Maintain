@@ -98,7 +98,7 @@ pub fn Icon_Of_Profile(Name: &str) -> Option<&'static str> {
 /// descriptor (`Cargo_Profile`), so the descriptor is authoritative even when
 /// the caller passes a development `NODE_ENV` or the profile name does not
 /// start with `production`/`release` (for example `web-browser`, `oxc-bundle`
-/// and `swc-bundle` are release profiles). A custom profile without a
+/// are release profiles). A custom profile without a
 /// descriptor keeps the `Configuration::Profile::Kind::Is_Release` fallback
 /// over its name and `NODE_ENV`; a custom name that merely contains
 /// `release`/`production` is release too, matching the historical Tauri

@@ -65,7 +65,7 @@ Refer to [Architecture.md][Architecture.md] for the layer map and
   returns the typed generation summary in memory with no generated JSON.
 - **Build.** `Maintain Build --Profile <name>` builds one named profile (for
   example `debug`, `debug-electron`, `debug-mountain`, `production`, `release`,
-  `web-browser`, `bundler-preparation`, `oxc-bundle`, `swc-bundle` and route
+  `web-browser`, `bundler-preparation`, `oxc-bundle` and route
   aliases); `Maintain Build --Variant <name>` builds one shell variant.
   `--Flavor` selects overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`,
   `Reactor`) joined by `+`; `Reactor` enables the opt-in Reactor/Proactor core

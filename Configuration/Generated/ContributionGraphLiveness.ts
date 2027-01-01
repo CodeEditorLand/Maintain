@@ -132,8 +132,6 @@ const LivenessStrings: readonly string[] = [
 	"release-server-reactor",
 	"release-sidecar",
 	"release-sidecar-reactor",
-	"swc-bundle",
-	"swc-bundle-reactor",
 	"web-browser",
 	"web-browser-reactor",
 	"WorkbenchModule",
