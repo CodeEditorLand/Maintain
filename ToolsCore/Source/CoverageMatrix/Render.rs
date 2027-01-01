@@ -143,7 +143,7 @@ fn Implementation_Meaning(Label:&str) -> &'static str {
 
 		"Missing" => "Missing coverage evidence; listed in the gap register",
 
-		"_" => "Unknown state",
+		_ => "Unknown state",
 	}
 }
 
@@ -157,7 +157,7 @@ fn Class_Meaning(Label:&str) -> &'static str {
 
 		"Gap" => "Missing coverage evidence; the cell names the owner that must close it",
 
-		"_" => "Unknown class",
+		_ => "Unknown class",
 	}
 }
 
@@ -312,10 +312,10 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 	let Effect_Claims = Store::Upstream::EffectClaim::Read(&Store_Path)
 		.map_err(|Why| format!("upstream EffectClaim rows: {Why}"))?;
 
-	let Core = crate::FeatureCore::Derive::Fn(Root)
+	let Core = ::FeatureCore::Derive::Fn(Root)
 		.map_err(|Why| format!("FeatureCore derive: {Why}"))?;
 
-	let Service_Plan = crate::FeatureCore::ServicePlan::Rows(&Core);
+	let Service_Plan = ::FeatureCore::ServicePlan::Rows(&Core);
 
 	let Gap_Rows = super::GapRegister::Derive(Root)
 		.map_err(|Why| format!("gap register: {Why}"))?
@@ -905,7 +905,7 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	let Native_Rows:Vec<Vec<String>> = Service_Plan
 		.iter()
-		.filter(|Each| Each.Host == ::FeatureCore::Service::Host_Rust)
+		.filter(|Each| Each.Host == Service::Host_Rust)
 		.map(|Each| {
 			vec![
 				Clean(&Each.Service),
@@ -1255,3 +1255,6 @@ fn Effects(Rows:&[Store::Upstream::EffectClaim::Type]) -> BBTreeSet<String> {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use ::FeatureCore::Service;
+use ::FeatureCoverage::Model::CoverageClass;
