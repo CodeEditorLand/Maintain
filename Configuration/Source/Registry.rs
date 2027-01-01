@@ -312,14 +312,14 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
-			Unit_Tests:&[
+			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/FeatureMatrix.rs", "matrix_derives_all_profiles_features_capabilities_and_knowledge"),
 				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "FeatureMatrix_Provenance_Equals_Rendered_Canonical_Certificate"),
-			],
+			] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/FeatureMatrix.rs#feature_matrix_validate_rejects_tampered_capability_and_missing_feature")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/FeatureMatrix.rs#feature_matrix_validate_rejects_tampered_capability_and_missing_feature")] },
 
 			Needs_Root:true,
 
@@ -357,10 +357,10 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
-			Unit_Tests:&[
+			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/FeatureRouting.rs", "composes_unified_core_for_every_profile"),
 				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
-			],
+			] },
 
 			Vitest_Tests:&[],
 
@@ -436,14 +436,14 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
-			Unit_Tests:&[
+			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Conformance_Committed_Certificate_Equals_Derived_Outcome"),
 				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Conformance_Domain_Attests_Manifest_And_Reuses"),
-			],
+			] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Derivation/Machine.rs#Conformance_Rejects_Inconsistent_Manifest_In_Scratch")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Derivation/Machine.rs#Conformance_Rejects_Inconsistent_Manifest_In_Scratch")] },
 
 			Needs_Root:true,
 
@@ -474,10 +474,10 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
-			Unit_Tests:&[
+			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/FeatureConformance.rs", "conformance_gate_passes_on_the_repository"),
 				Declare_Test("Element/Maintain/Test/FeatureConformance.rs", "conformance_matrix_is_green_for_all_profiles_plans_and_flavors"),
-			],
+			] },
 
 			Vitest_Tests:&[],
 
@@ -509,7 +509,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass")] },
 
 			Vitest_Tests:&[],
 
@@ -540,11 +540,11 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Derivation/TestBuildContract.rs", "TestBuildContract_Derives_Real_Contract_And_Reuses")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Derivation/TestBuildContract.rs", "TestBuildContract_Derives_Real_Contract_And_Reuses")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Derivation/TestBuildContract.rs#TestBuildContract_Rejects_Drifted_Scratch_Tree")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Derivation/TestBuildContract.rs#TestBuildContract_Rejects_Drifted_Scratch_Tree")] },
 
 			Needs_Root:true,
 
@@ -568,10 +568,10 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
-			Unit_Tests:&[
+			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
 				Declare_Test("Element/Maintain/Test/Provenance.rs", "ManifestCoversEveryLedgerRow"),
-			],
+			] },
 
 			Vitest_Tests:&[],
 
@@ -605,10 +605,10 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
-			Unit_Tests:&[
+			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
 				Declare_Test("Element/Maintain/Test/Provenance.rs", "ManifestCoversEveryLedgerRow"),
-			],
+			] },
 
 			Vitest_Tests:&[],
 
@@ -642,11 +642,11 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Test/CommandWire.rs", "Domain_Derives_Typed_Command_Wire_Tables_And_Certificate")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/CommandWire.rs", "Domain_Derives_Typed_Command_Wire_Tables_And_Certificate")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/CommandWire.rs#Facts_Parse_Variants_Refuses_Undocumented_Variant")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/CommandWire.rs#Facts_Parse_Variants_Refuses_Undocumented_Variant")] },
 
 			Needs_Root:true,
 
@@ -673,10 +673,10 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
-			Unit_Tests:&[
+			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
 				Declare_Test("Element/Maintain/Test/Provenance.rs", "GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild"),
-			],
+			] },
 
 			Vitest_Tests:&[],
 
@@ -708,10 +708,10 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
-			Unit_Tests:&[
+			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Provenance.rs", "GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild"),
 				Declare_Test("Element/Maintain/Test/StageCache.rs", "StateAuthorityPublishCachesHitAndExplainsChanges"),
-			],
+			] },
 
 			Vitest_Tests:&[],
 
@@ -740,10 +740,10 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
 
-			Unit_Tests:&[
+			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
 				Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
-			],
+			] },
 
 			Vitest_Tests:&[],
 
@@ -783,10 +783,10 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Ownership/Check.rs",
 
-			Unit_Tests:&[
+			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Validate.rs", "ownership_flags_declared_checked_in_output_missing_on_disk"),
 				Declare_Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
-			],
+			] },
 
 			Vitest_Tests:&[],
 
@@ -840,10 +840,10 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Build/Order.rs",
 
-			Unit_Tests:&[
+			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
 				Declare_Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
-			],
+			] },
 
 			Vitest_Tests:&[],
 
@@ -879,10 +879,10 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/WorkspaceTopology/Source/Check.rs",
 
-			Unit_Tests:&[
+			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Validate.rs", "workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift"),
 				Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
-			],
+			] },
 
 			Vitest_Tests:&[],
 
@@ -918,10 +918,10 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
-			Unit_Tests:&[
+			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
 				Declare_Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
-			],
+			] },
 
 			Vitest_Tests:&[],
 
@@ -956,10 +956,10 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Source:"Element/Maintain/Configuration/Source/Performance/Gate.rs",
 
-			Unit_Tests:&[
+			Unit_Tests:const { &[
 				Declare_Test("Element/Maintain/Test/Performance.rs", "Gate_Validates_Catalog_And_Fails_Only_On_Regression"),
 				Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
-			],
+			] },
 
 			Vitest_Tests:&[],
 
@@ -1114,11 +1114,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/FeatureMatrix.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Test/FeatureMatrix.rs", "cargo_features_of_maps_declared_tiers_and_flags")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/FeatureMatrix.rs", "cargo_features_of_maps_declared_tiers_and_flags")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/FeatureMatrix.rs#feature_matrix_validate_rejects_tampered_capability_and_missing_feature")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/FeatureMatrix.rs#feature_matrix_validate_rejects_tampered_capability_and_missing_feature")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1143,11 +1143,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs", "CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs", "CapabilityPermissionsRejectUnknownAndRedundantGrants")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1173,11 +1173,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/DTO_Contracts.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/CodegenContract/Source/Contract/Tests.rs", "Renderers_Are_Deterministic_And_Provenanced")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/CodegenContract/Source/Contract/Tests.rs", "Renderers_Are_Deterministic_And_Provenanced")] },
 
-			Vitest_Tests:&[Declare_Test("Element/Common/tests/CrossLanguage.test.ts", "decodes canonical and legacy Output payloads and encodes canonical wire JSON")],
+			Vitest_Tests:const { &[Declare_Test("Element/Common/tests/CrossLanguage.test.ts", "decodes canonical and legacy Output payloads and encodes canonical wire JSON")] },
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#dto_contracts_accepts_minimal_manifest_and_flags_structural_violations")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#dto_contracts_accepts_minimal_manifest_and_flags_structural_violations")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1213,7 +1213,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#runtime_rust_hits_ignore_value_bindings_named_like_parser_crates")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#runtime_rust_hits_ignore_value_bindings_named_like_parser_crates")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1244,11 +1244,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Facts.rs", "Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Facts.rs", "Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Facts.rs#Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Facts.rs#Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1278,11 +1278,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Facts.rs", "Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Facts.rs", "Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Facts.rs#Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Facts.rs#Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1317,11 +1317,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Knowledge_DCE_Parity.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Test/KnowledgeDCE.rs", "overlays_parse_nested_tiers_and_product_flavor")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/KnowledgeDCE.rs", "overlays_parse_nested_tiers_and_product_flavor")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/KnowledgeDCE.rs#stage_keys_change_when_a_decision_changes")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/KnowledgeDCE.rs#stage_keys_change_when_a_decision_changes")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1355,7 +1355,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1382,11 +1382,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/FeatureMatrix.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Test/FeatureMatrix.rs", "cargo_features_of_maps_declared_tiers_and_flags")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/FeatureMatrix.rs", "cargo_features_of_maps_declared_tiers_and_flags")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/FeatureMatrix.rs#feature_matrix_validate_rejects_tampered_capability_and_missing_feature")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/FeatureMatrix.rs#feature_matrix_validate_rejects_tampered_capability_and_missing_feature")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1407,11 +1407,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Derivations.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#derivations_flags_missing_ledger_and_fact_problems")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#derivations_flags_missing_ledger_and_fact_problems")] },
 
 			Inputs:Derived_Derivation_Inputs(),
 
@@ -1430,7 +1430,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Artifact_Without_Producer")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Artifact_Without_Producer")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1462,11 +1462,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs", "CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs", "CapabilityPermissionsRejectUnknownAndRedundantGrants")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1502,11 +1502,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs", "CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs", "CapabilityPermissionsRejectUnknownAndRedundantGrants")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1526,11 +1526,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs", "CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs", "CapabilityPermissionsRejectUnknownAndRedundantGrants")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1567,11 +1567,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs", "CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs", "CapabilityPermissionsRejectUnknownAndRedundantGrants")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1596,11 +1596,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/ToolsCore/Source/BuildConfig.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/ToolsCore/Source/BuildConfig/Tests.rs", "RepositoryBuildConfigPasses")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/ToolsCore/Source/BuildConfig/Tests.rs", "RepositoryBuildConfigPasses")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/ToolsCore/Source/BuildConfig/Tests.rs#ConfigProfileJobsAndLtoAreReported")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/ToolsCore/Source/BuildConfig/Tests.rs#ConfigProfileJobsAndLtoAreReported")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1629,11 +1629,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/ToolsCore/Source/NLS.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/ToolsCore/Source/NLS/Tests.rs", "ConsistentArtefactsPassEveryCheck")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/ToolsCore/Source/NLS/Tests.rs", "ConsistentArtefactsPassEveryCheck")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/ToolsCore/Source/NLS/Tests.rs#MetadataMismatchAndMissingSlotAreReported")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/ToolsCore/Source/NLS/Tests.rs#MetadataMismatchAndMissingSlotAreReported")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1702,11 +1702,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/ServiceGraph/Source/Check.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Test/ServiceGraph.rs", "Disabled_Impact_Reports_Service_Left_Without_Registrant")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/ServiceGraph.rs", "Disabled_Impact_Reports_Service_Left_Without_Registrant")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/ServiceGraph.rs#Disabled_Impact_Reports_Service_Left_Without_Registrant")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/ServiceGraph.rs#Disabled_Impact_Reports_Service_Left_Without_Registrant")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1736,11 +1736,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Oxc_Facade.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Test/OxcFacade.rs", "scan_text_counts_direct_imports_ast_visit_and_qualified_paths")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/OxcFacade.rs", "scan_text_counts_direct_imports_ast_visit_and_qualified_paths")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/OxcFacade.rs#scan_text_counts_direct_imports_ast_visit_and_qualified_paths")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/OxcFacade.rs#scan_text_counts_direct_imports_ast_visit_and_qualified_paths")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1768,7 +1768,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#acronym_naming_ratchet_reports_only_words_absent_from_the_baseline")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#acronym_naming_ratchet_reports_only_words_absent_from_the_baseline")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1800,7 +1800,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1825,11 +1825,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Dependency_Pins.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Dependency/Source/Manifest.rs", "a_duplicate_crate_pin_is_refused")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Dependency/Source/Manifest.rs", "a_duplicate_crate_pin_is_refused")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Dependency/Source/Manifest.rs#a_duplicate_crate_pin_is_refused")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Dependency/Source/Manifest.rs#a_duplicate_crate_pin_is_refused")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1869,7 +1869,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#test_applicability_rejects_structural_violations")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#test_applicability_rejects_structural_violations")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1895,7 +1895,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#inventory_drift_flags_swallow_policy_and_directory_fence_drift")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#inventory_drift_flags_swallow_policy_and_directory_fence_drift")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1950,7 +1950,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1979,7 +1979,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#duplicate_guard_reports_local_guards_and_accepts_shared_owners")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#duplicate_guard_reports_local_guards_and_accepts_shared_owners")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2004,7 +2004,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Internal_JSON")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Internal_JSON")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2030,9 +2030,9 @@ pub fn Validators() -> &'static [Validator] {
 
 			Unit_Tests:&[],
 
-			Vitest_Tests:&[Declare_Test("Element/Wind/Test/BoundaryCodec.test.ts", "DecodeJSON rejects malformed, forbidden and over-depth payloads")],
+			Vitest_Tests:const { &[Declare_Test("Element/Wind/Test/BoundaryCodec.test.ts", "DecodeJSON rejects malformed, forbidden and over-depth payloads")] },
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2089,7 +2089,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Provenance.rs#CoverageRequiresExplicitCertificatePolicy")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Provenance.rs#CoverageRequiresExplicitCertificatePolicy")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2135,7 +2135,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs"),
@@ -2165,11 +2165,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/MainThreadPolicy.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs", "Contract_Rejects_Missing_Explicit_Contract_Fields")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs", "Contract_Rejects_Missing_Explicit_Contract_Fields")] },
 
-			Vitest_Tests:&[Declare_Test("Element/Cocoon/Test/MainThreadOwnership.test.ts", "counts the explicit contract and classifies all 35 language registrations as StockRenderer")],
+			Vitest_Tests:const { &[Declare_Test("Element/Cocoon/Test/MainThreadOwnership.test.ts", "counts the explicit contract and classifies all 35 language registrations as StockRenderer")] },
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs#Contract_Rejects_Missing_Explicit_Contract_Fields")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs#Contract_Rejects_Missing_Explicit_Contract_Fields")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/MainThreadPolicy.rs"),
@@ -2193,7 +2193,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Artifact_Without_Producer")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Artifact_Without_Producer")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Ownership"),
@@ -2226,11 +2226,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Build/Order.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Build/Order/Tests.rs", "Stages_Derive_Export_And_Legacy_Order_From_Declarations")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Build/Order/Tests.rs", "Stages_Derive_Export_And_Legacy_Order_From_Declarations")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Build/Order/Tests.rs#Check_Refuses_Producer_Cycle")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Build/Order/Tests.rs#Check_Refuses_Producer_Cycle")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Build/Order.rs"),
@@ -2252,11 +2252,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/WorkspaceTopology/Source/Library.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/WorkspaceTopology/Source/Tests.rs", "Relative_Path_Resolves_Source_Alias_Targets")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/WorkspaceTopology/Source/Tests.rs", "Relative_Path_Resolves_Source_Alias_Targets")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/WorkspaceTopology/Source"),
@@ -2284,11 +2284,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs", "mountain_consumers_resolve_the_generated_environment")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs", "mountain_consumers_resolve_the_generated_environment")] },
 
-			Vitest_Tests:&[Declare_Test("Element/Common/tests/EnvironmentRegistry.test.ts", "re-exports the compact reader/writer and owner modules from the main projection")],
+			Vitest_Tests:const { &[Declare_Test("Element/Common/tests/EnvironmentRegistry.test.ts", "re-exports the compact reader/writer and owner modules from the main projection")] },
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#environment_registry_flags_new_raw_reads")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#environment_registry_flags_new_raw_reads")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs"),
@@ -2313,7 +2313,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/VerificationMatrix/Tests.rs#Probe_Without_Negative_Control_Fails")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/VerificationMatrix/Tests.rs#Probe_Without_Negative_Control_Fails")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/VerificationMatrix"),
@@ -2340,11 +2340,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Object_Ownership.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Common/Configuration/Source/ObjectOwnership/Test.rs", "Authored_Table_Validates_And_Covers_Every_Family")],
+			Unit_Tests:const { &[Declare_Test("Element/Common/Configuration/Source/ObjectOwnership/Test.rs", "Authored_Table_Validates_And_Covers_Every_Family")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Common/Configuration/Source/ObjectOwnership/Test.rs#Duplicate_Prefix_And_Missing_Family_Are_Refused")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Common/Configuration/Source/ObjectOwnership/Test.rs#Duplicate_Prefix_And_Missing_Family_Are_Refused")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Object_Ownership.rs"),
@@ -2367,11 +2367,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Readiness_Literals.rs",
 
-			Unit_Tests:&[Declare_Test("Substrate/Hosted/Test/Policy.rs", "Retries_Transient_Failure_With_Bounded_Backoff")],
+			Unit_Tests:const { &[Declare_Test("Substrate/Hosted/Test/Policy.rs", "Retries_Transient_Failure_With_Bounded_Backoff")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Substrate/Hosted/Test/Policy.rs#Authored_Operation_Classes_Back_Class_Ceilings")],
+			Negative_Controls:const { &[Declare_Unit_Control("Substrate/Hosted/Test/Policy.rs#Authored_Operation_Classes_Back_Class_Ceilings")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Readiness_Literals.rs"),
@@ -2407,7 +2407,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#port_channel_literals_flags_raw_literals_and_skips_tests_and_comments")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#port_channel_literals_flags_raw_literals_and_skips_tests_and_comments")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2443,9 +2443,9 @@ pub fn Validators() -> &'static [Validator] {
 
 			Unit_Tests:&[],
 
-			Vitest_Tests:&[Declare_Test("Element/Sky/Test/BridgeOwnership.test.ts", "Bridge registers one listener per channel")],
+			Vitest_Tests:const { &[Declare_Test("Element/Sky/Test/BridgeOwnership.test.ts", "Bridge registers one listener per channel")] },
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Invariants")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Invariants")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2491,11 +2491,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs", "GeneratedReferencesExcludeTemplatesAndUpstreamPaths")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs", "GeneratedReferencesExcludeTemplatesAndUpstreamPaths")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs#GeneratedReferencesExcludeTemplatesAndUpstreamPaths")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs#GeneratedReferencesExcludeTemplatesAndUpstreamPaths")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2530,9 +2530,9 @@ pub fn Validators() -> &'static [Validator] {
 
 			Unit_Tests:&[],
 
-			Vitest_Tests:&[Declare_Test("Element/Common/tests/SessionScope.test.ts", "two restarts leave no stale handles, providers or terminal owners")],
+			Vitest_Tests:const { &[Declare_Test("Element/Common/tests/SessionScope.test.ts", "two restarts leave no stale handles, providers or terminal owners")] },
 
-			Negative_Controls:&[Declare_Vitest_Control("Element/Common/tests/SessionScope.test.ts#two restarts leave no stale handles, providers or terminal owners")],
+			Negative_Controls:const { &[Declare_Vitest_Control("Element/Common/tests/SessionScope.test.ts#two restarts leave no stale handles, providers or terminal owners")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2574,11 +2574,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Execution_Spawn.rs",
 
-			Unit_Tests:&[Declare_Test("Substrate/Hosted/Test/Process.rs", "Captures_Stdout_And_Exit_Code")],
+			Unit_Tests:const { &[Declare_Test("Substrate/Hosted/Test/Process.rs", "Captures_Stdout_And_Exit_Code")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2599,11 +2599,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Reload_Lifecycle.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs", "Canonical_Order_Is_Quiesce_Through_Restore")],
+			Unit_Tests:const { &[Declare_Test("Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs", "Canonical_Order_Is_Quiesce_Through_Restore")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2641,7 +2641,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2667,7 +2667,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners")] },
 	
 			Inputs:inputs!(
 				Declare_File(
@@ -2688,11 +2688,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Surface_Descriptor.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Common/Configuration/Source/Surface/Test.rs", "Descriptor_Rejects_Missing_Owner_And_Duplicate_Address")],
+			Unit_Tests:const { &[Declare_Test("Element/Common/Configuration/Source/Surface/Test.rs", "Descriptor_Rejects_Missing_Owner_And_Duplicate_Address")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Common/Configuration/Source/Surface/Test.rs#Descriptor_Rejects_Missing_Owner_And_Duplicate_Address")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Common/Configuration/Source/Surface/Test.rs#Descriptor_Rejects_Missing_Owner_And_Duplicate_Address")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2725,11 +2725,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs", "NegativeControlRejectsMisattributedCapabilityRow")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs", "NegativeControlRejectsMisattributedCapabilityRow")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs#NegativeControlRejectsMisattributedCapabilityRow")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs#NegativeControlRejectsMisattributedCapabilityRow")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2760,7 +2760,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#hand_defined_flags_new_table_and_stale_baseline")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#hand_defined_flags_new_table_and_stale_baseline")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2790,11 +2790,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Shape_Exhaustiveness.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Shape_Exhaustiveness.rs", "Missing_Addresses_Reports_Missing_Shape_And_Accepts_Present_Shape")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Shape_Exhaustiveness.rs", "Missing_Addresses_Reports_Missing_Shape_And_Accepts_Present_Shape")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#shape_exhaustiveness_fails_closed_without_facts")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#shape_exhaustiveness_fails_closed_without_facts")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2827,11 +2827,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Container_Measurement.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Container_Measurement.rs", "NegativeControlRejectsAdHocCounterRowAndViolatedLaw")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Container_Measurement.rs", "NegativeControlRejectsAdHocCounterRowAndViolatedLaw")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Container_Measurement.rs#NegativeControlRejectsAdHocCounterRowAndViolatedLaw")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Container_Measurement.rs#NegativeControlRejectsAdHocCounterRowAndViolatedLaw")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Measurement.rs"),
@@ -2851,11 +2851,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Container_Placeholder.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Container_Placeholder.rs", "NegativeControlRejectsNullAndUnresolvedLinkTargets")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Container_Placeholder.rs", "NegativeControlRejectsNullAndUnresolvedLinkTargets")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Container_Placeholder.rs#NegativeControlRejectsNullAndUnresolvedLinkTargets")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Container_Placeholder.rs#NegativeControlRejectsNullAndUnresolvedLinkTargets")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Placeholder.rs"),
@@ -2875,11 +2875,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs", "NegativeControlRejectsParallelRootAndLegacyShim")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs", "NegativeControlRejectsParallelRootAndLegacyShim")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs#NegativeControlRejectsParallelRootAndLegacyShim")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs#NegativeControlRejectsParallelRootAndLegacyShim")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs"),
@@ -2899,11 +2899,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Container_Catalog.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Container_Catalog.rs", "NegativeControlRejectsMissingTypeAndOpenEnum")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Container_Catalog.rs", "NegativeControlRejectsMissingTypeAndOpenEnum")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Container_Catalog.rs#NegativeControlRejectsMissingTypeAndOpenEnum")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Container_Catalog.rs#NegativeControlRejectsMissingTypeAndOpenEnum")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Catalog.rs"),
@@ -2924,11 +2924,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Ontology_Classification.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Ontology_Classification.rs", "NegativeControlRejectsInvalidMigrationManifestRows")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Ontology_Classification.rs", "NegativeControlRejectsInvalidMigrationManifestRows")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Ontology_Classification.rs#NegativeControlRejectsInvalidMigrationManifestRows")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Ontology_Classification.rs#NegativeControlRejectsInvalidMigrationManifestRows")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Ontology_Classification.rs"),
@@ -2951,11 +2951,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs", "NegativeControlRejectsUnstableFixedPointAndUnprovenParity")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs", "NegativeControlRejectsUnstableFixedPointAndUnprovenParity")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs#NegativeControlRejectsUnstableFixedPointAndUnprovenParity")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs#NegativeControlRejectsUnstableFixedPointAndUnprovenParity")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs"),
@@ -2980,11 +2980,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Carrier_Knowledge.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Carrier_Knowledge.rs", "NegativeControlRejectsCarrierKnowledgeFindings")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Carrier_Knowledge.rs", "NegativeControlRejectsCarrierKnowledgeFindings")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Carrier_Knowledge.rs#NegativeControlRejectsCarrierKnowledgeFindings")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Carrier_Knowledge.rs#NegativeControlRejectsCarrierKnowledgeFindings")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Carrier_Knowledge.rs"),
@@ -3004,11 +3004,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Rest_CLI_Registry.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Rest_CLI_Registry.rs", "NegativeControl_Unregistered_Compile_Flag_And_Raw_Rest_Verb_Are_Rejected")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Rest_CLI_Registry.rs", "NegativeControl_Unregistered_Compile_Flag_And_Raw_Rest_Verb_Are_Rejected")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Rest_CLI_Registry.rs#NegativeControl_Unregistered_Compile_Flag_And_Raw_Rest_Verb_Are_Rejected")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Rest_CLI_Registry.rs#NegativeControl_Unregistered_Compile_Flag_And_Raw_Rest_Verb_Are_Rejected")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Rest_CLI_Registry.rs"),
@@ -3036,11 +3036,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Functionality_Registry.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Functionality_Registry.rs", "NegativeControlRejectsDuplicateEmptyUnanchoredAndPlaceholderRows")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Functionality_Registry.rs", "NegativeControlRejectsDuplicateEmptyUnanchoredAndPlaceholderRows")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Functionality_Registry.rs#NegativeControlRejectsDuplicateEmptyUnanchoredAndPlaceholderRows")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Functionality_Registry.rs#NegativeControlRejectsDuplicateEmptyUnanchoredAndPlaceholderRows")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -3085,11 +3085,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs", "NegativeControlRejectsDuplicateOwnerlessUnresolvedAndUncoveredRegisters")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs", "NegativeControlRejectsDuplicateOwnerlessUnresolvedAndUncoveredRegisters")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs#NegativeControlRejectsDuplicateOwnerlessUnresolvedAndUncoveredRegisters")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs#NegativeControlRejectsDuplicateOwnerlessUnresolvedAndUncoveredRegisters")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs"),
@@ -3109,11 +3109,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Alembic_Register.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Alembic_Register.rs", "NegativeControlRejectsViolatedLawAndOutOfRangeRatio")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Alembic_Register.rs", "NegativeControlRejectsViolatedLawAndOutOfRangeRatio")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Alembic_Register.rs#NegativeControlRejectsViolatedLawAndOutOfRangeRatio")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Alembic_Register.rs#NegativeControlRejectsViolatedLawAndOutOfRangeRatio")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Alembic_Register.rs"),
@@ -3136,11 +3136,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs", "NegativeControlRejectsRenameDriftDuplicatesAndBadCertificate")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs", "NegativeControlRejectsRenameDriftDuplicatesAndBadCertificate")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs#NegativeControlRejectsRenameDriftDuplicatesAndBadCertificate")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs#NegativeControlRejectsRenameDriftDuplicatesAndBadCertificate")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs"),
@@ -3160,11 +3160,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Generated_Projection_Freshness.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Generated_Projection_Freshness.rs", "NegativeControlRejectsLegacySchemaNameAndHonorsPinUpstream")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Validate/Check/Generated_Projection_Freshness.rs", "NegativeControlRejectsLegacySchemaNameAndHonorsPinUpstream")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Generated_Projection_Freshness.rs#NegativeControlRejectsLegacySchemaNameAndHonorsPinUpstream")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Configuration/Source/Validate/Check/Generated_Projection_Freshness.rs#NegativeControlRejectsLegacySchemaNameAndHonorsPinUpstream")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Generated_Projection_Freshness.rs"),
@@ -3188,7 +3188,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Stage_Descriptors.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Configuration/Source/Build/Pipeline/Tests.rs", "Stage_Descriptors_Are_Consistent_And_Project_To_Valid_Containers")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Configuration/Source/Build/Pipeline/Tests.rs", "Stage_Descriptors_Are_Consistent_And_Project_To_Valid_Containers")] },
 
 			Vitest_Tests:&[],
 
@@ -3210,11 +3210,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Connective_Match_Arms.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Validate.rs", "connective_match_arms_refuses_duplicate_and_accepts_declared_rows")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate.rs", "connective_match_arms_refuses_duplicate_and_accepts_declared_rows")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#connective_match_arms_refuses_duplicate_and_accepts_declared_rows")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#connective_match_arms_refuses_duplicate_and_accepts_declared_rows")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Connective_Match_Arms.rs"),
@@ -3234,11 +3234,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Factory_Shape_Definition.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Validate.rs", "factory_shape_definition_checks_authored_parity")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate.rs", "factory_shape_definition_checks_authored_parity")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#factory_shape_definition_checks_authored_parity")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#factory_shape_definition_checks_authored_parity")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Factory_Shape_Definition.rs"),
@@ -3258,11 +3258,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Store_Domain_Names.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Validate.rs", "store_domain_names_flags_tokens_not_comments")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate.rs", "store_domain_names_flags_tokens_not_comments")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#store_domain_names_flags_tokens_not_comments")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#store_domain_names_flags_tokens_not_comments")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Domain_Names.rs"),
@@ -3281,11 +3281,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Store_Seal_Scratch.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Validate.rs", "store_seal_scratch_ratchet_flags_hand_rolled_patterns")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate.rs", "store_seal_scratch_ratchet_flags_hand_rolled_patterns")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#store_seal_scratch_ratchet_flags_hand_rolled_patterns")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#store_seal_scratch_ratchet_flags_hand_rolled_patterns")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Seal_Scratch.rs"),
@@ -3305,11 +3305,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Store_Terminal_Defaults.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Validate.rs", "store_terminal_defaults_checks_live_exit_lines")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate.rs", "store_terminal_defaults_checks_live_exit_lines")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#store_terminal_defaults_checks_live_exit_lines")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#store_terminal_defaults_checks_live_exit_lines")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Terminal_Defaults.rs"),
@@ -3331,11 +3331,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Tabular_Template_Lexeme.rs",
 
-			Unit_Tests:&[Declare_Test("Element/Maintain/Test/Validate.rs", "tabular_template_lexeme_accepts_only_local_s")],
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate.rs", "tabular_template_lexeme_accepts_only_local_s")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:&[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#tabular_template_lexeme_accepts_only_local_s")],
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#tabular_template_lexeme_accepts_only_local_s")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Tabular_Template_Lexeme.rs"),

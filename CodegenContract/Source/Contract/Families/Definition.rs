@@ -632,7 +632,7 @@ pub fn Types() -> Vec<Type_Def> {
 		Struct_Def(
 			"TreeViewOptionsDTO",
 			"TreeView",
-			"Common TreeView::DTO::Options::ContractOptionsRow: tree view registration options.",
+				"Common TreeView::DTO::Options::DTOOptionsRow: tree view registration options.",
 			vec![Pin_Rust_DTO(TreeView_Options_DTO)],
 			vec![
 				Flag("canSelectMany"),
