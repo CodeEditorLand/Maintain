@@ -22,7 +22,7 @@ pub struct QueryInputRow {
 	pub Record: Identity::IdentityIdentity,
 }
 
-/// Canonical Container kind for QueryInputRow.
+// Canonical Container kind for QueryInputRow.
 Carrier::Define_Container_Kind!(
 	QueryInputRowKind,
 	"QueryQueryInputRow",
