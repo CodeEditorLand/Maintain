@@ -30,20 +30,16 @@
 /// Returns `Enum::Manifest` when a capability default is not one of its
 /// values, the mirror cannot be rendered, or the mirror cannot be compared or
 /// written.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
-
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let Capabilities = super::Table::Capabilities::All();
 
-	let mut Parts:Vec<String> = Capabilities
+	let mut Parts: Vec<String> = Capabilities
 		.iter()
 		.map(|Each| {
 			format!(
 				"{}\t{}\t{}",
-
 				Each.Name,
-
 				Each.Values.join("\u{1f}"),
-
 				Each.Default
 			)
 		})
@@ -55,23 +51,29 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	Parts.push(super::Constants::TierSentinel::Const.to_string());
 
-	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 	let Material =
 		::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&Refs);
 
-	let Jobs:Vec<::CodegenOutput::Output::Batch::Job> = super::Table::Mirrors::Const
-		.iter()
-		.map(|(Element, Relative)| ::CodegenOutput::Output::Batch::Job {
-			At: LandRoot.join(Relative),
-			Producer: super::Constants::Producer::Const,
-			Renderer: "Codegen::Output::Tier::Render/1",
-			Material: Material.clone(),
-			Render: Box::new(move || Ok(super::Render::Fn(Element)?.into_bytes())),
-		})
-		.collect();
+	let Jobs: Vec<::CodegenOutput::Output::Batch::Job> =
+		super::Table::Mirrors::Const
+			.iter()
+			.map(|(Element, Relative)| {
+				::CodegenOutput::Output::Batch::Job {
+					At: LandRoot.join(Relative),
+					Producer: super::Constants::Producer::Const,
+					Renderer: "Codegen::Output::Tier::Render/1",
+					Material: Material.clone(),
+					Render: Box::new(move || {
+						Ok(super::Render::Fn(Element)?.into_bytes())
+					}),
+				}
+			})
+			.collect();
 
-	let Emits = ::CodegenOutput::Output::Batch::Bytes_Emits(LandRoot, DryRun, Jobs)?;
+	let Emits =
+		::CodegenOutput::Output::Batch::Bytes_Emits(LandRoot, DryRun, Jobs)?;
 
 	Ok(::Generator::Codegen::Engine::Show::Fn("tier", &Emits))
 }

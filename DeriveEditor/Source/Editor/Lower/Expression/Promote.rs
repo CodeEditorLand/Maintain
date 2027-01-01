@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module
+//!   owns the shared contract.
 
 /// Promote an argument to `Some(..)` when the callee expects an optional.
 ///
@@ -16,13 +16,12 @@
 /// directly. Rust does not, so the call site is where the promotion belongs -
 /// and it is the call site that knows which parameter it is filling.
 pub fn Fn(
-	Argument:Vec<Expression>,
+	Argument: Vec<Expression>,
 
-	Expected:Option<&Vec<String>>,
+	Expected: Option<&Vec<String>>,
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Vec<Expression> {
-
 	let Expected = M!(Take_Some_Or(Expected, Expected, return Argument));
 
 	Argument
@@ -49,7 +48,8 @@ pub fn Fn(
 
 use crate::Editor::{
 	Lower::Contract::Scope::ContractScopeRow as Scope,
-	Project::Expression::Expression::ExpressionExpression,
+	Project::Expression::Expression::{
+		ExpressionExpression,
+		ExpressionExpression as Expression,
+	},
 };
-
-use crate::Editor::Project::Expression::Expression::ExpressionExpression as Expression;

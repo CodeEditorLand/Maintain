@@ -8,25 +8,22 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module
+//!   owns the shared contract.
 
 /// Collect the `Try!`/`TryDeclining!` names in one statement list, descending
 /// into the generated `if` branch that selects a domain through
 /// `EffectClaims::Domain`.
 pub fn Fn(
-	Statements:&[Stmt],
+	Statements: &[Stmt],
 
-	Names:&mut Vec<String>,
+	Names: &mut Vec<String>,
 ) -> Result<(), Vec<String>> {
-
 	for Each in Statements {
 		match Each {
 			Stmt::Macro(Value) => {
 				match Value.mac.path.is_ident("Try")
-
 					|| Value.mac.path.is_ident("TryDeclining")
-
 				{
 					true => {
 						match Value.mac.parse_body::<syn::Ident>() {

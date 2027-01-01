@@ -24,13 +24,12 @@
 /// Returns the libgit2 error text when the remote cannot be found or the push
 /// fails.
 pub fn Fn(
-	Handle:&git2::Repository,
+	Handle: &git2::Repository,
 
-	Remote:&str,
+	Remote: &str,
 
-	RefSpec:&str,
+	RefSpec: &str,
 ) -> Result<(), String> {
-
 	let mut Found = Handle
 		.find_remote(Remote)
 		.map_err(|Cause| format!("remote {}: {}", Remote, Cause))?;
@@ -45,9 +44,7 @@ pub fn Fn(
 		Err(Cause) if Cause.class() == git2::ErrorClass::Ssh => {
 			let Done = ::Runtime::Command::Run::Fn(
 				"git",
-
 				&["push", Remote, RefSpec],
-
 				Handle.workdir().unwrap_or_else(|| Handle.path()),
 			)
 			.map_err(|Each| Each.to_string())?;
@@ -58,11 +55,8 @@ pub fn Fn(
 				_ => {
 					Err(format!(
 						"push {}: {} (libgit2: {})",
-
 						Remote,
-
 						Done.Stderr.trim(),
-
 						Cause
 					))
 				},

@@ -15,8 +15,7 @@
 ///
 /// Returns an error for an unsupported extension, for any parse diagnostic, or
 /// for a top-level interface or class declared twice in the same file.
-pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
-
+pub fn Fn(Text: &str, Path: &str, Revision: &str) -> Result<Report, String> {
 	let Language = LanguageOf(Path)?;
 
 	let Allocator = Allocator::default();
@@ -28,7 +27,7 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 		true => {},
 
 		false => {
-			let Errors:Vec<String> = Parsed
+			let Errors: Vec<String> = Parsed
 				.diagnostics
 				.iter()
 				.map(|Each| Each.to_string())
@@ -40,13 +39,13 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 
 	let Program = Parsed.program;
 
-	let Sheet = Sheet { Digest:Hash(Text.as_bytes()), Path, Revision, Text };
+	let Sheet = Sheet { Digest: Hash(Text.as_bytes()), Path, Revision, Text };
 
 	// Two passes: heritage resolves against names, so every name has to be
 	// known before any member list is built.
-	let mut Interfaces:Vec<(&str, &TSInterfaceDeclaration)> = Vec::new();
+	let mut Interfaces: Vec<(&str, &TSInterfaceDeclaration)> = Vec::new();
 
-	let mut Classes:Vec<(&str, &Class)> = Vec::new();
+	let mut Classes: Vec<(&str, &Class)> = Vec::new();
 
 	for Each in &Program.body {
 		match NodeOf(Each) {
@@ -57,7 +56,6 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 					true => {
 						return Err(format!(
 							"{}: interface {} declared twice",
-
 							Path, Name
 						));
 					},
@@ -76,12 +74,10 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 						match Classes
 							.iter()
 							.any(|(Existing, _)| *Existing == Name)
-
 						{
 							true => {
 								return Err(format!(
 									"{}: class {} declared twice",
-
 									Path, Name
 								));
 							},
@@ -101,29 +97,29 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 	}
 
 	let mut Report = Report {
-		Declarations:Vec::new(),
+		Declarations: Vec::new(),
 
-		Demands:Vec::new(),
+		Demands: Vec::new(),
 
-		Exports:Vec::new(),
+		Exports: Vec::new(),
 
-		Imports:Vec::new(),
+		Imports: Vec::new(),
 
-		Language:LanguageName(Path),
+		Language: LanguageName(Path),
 
-		Path:Path.to_string(),
+		Path: Path.to_string(),
 
-		Proxies:Vec::new(),
+		Proxies: Vec::new(),
 
-		Revision:Revision.to_string(),
+		Revision: Revision.to_string(),
 
-		Schema:Schema.to_string(),
+		Schema: Schema.to_string(),
 
-		SourceSHA256:Sheet.Digest.clone(),
+		SourceSHA256: Sheet.Digest.clone(),
 
-		Status:Observed.to_string(),
+		Status: Observed.to_string(),
 
-		Unresolved:Vec::new(),
+		Unresolved: Vec::new(),
 	};
 
 	for Each in &Program.body {
@@ -169,33 +165,33 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 						});
 
 						Report.Declarations.push(Declaration {
-							Evidence:Sheet.Record(It.span),
+							Evidence: Sheet.Record(It.span),
 
-							Heritage:Vec::new(),
+							Heritage: Vec::new(),
 
-							Kind:Kind::Function,
+							Kind: Kind::Function,
 
-							Members:vec![Member {
-								Name:"call".to_string(),
+							Members: vec![Member {
+								Name: "call".to_string(),
 
-								Kind:MemberKind::Method,
+								Kind: MemberKind::Method,
 
-								Parameters:Parameters(&Sheet, &It.params),
+								Parameters: Parameters(&Sheet, &It.params),
 
-								Type:Returns,
+								Type: Returns,
 
-								Optional:false,
+								Optional: false,
 
-								Static:false,
+								Static: false,
 
-								Coverage:Coverage::Declared,
+								Coverage: Coverage::Declared,
 
-								Evidence:Sheet.Record(It.span),
+								Evidence: Sheet.Record(It.span),
 							}],
 
 							Name,
 
-							Target:None,
+							Target: None,
 						});
 					},
 
@@ -234,14 +230,9 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 
 use Syntactic::TypeScript::Oxc::{
 	Allocator,
-	Ast::ast::{
-		Class,
-		Statement,
-		TSInterfaceDeclaration,
-	},
+	Ast::ast::{Class, Statement, TSInterfaceDeclaration},
+	GetSpan,
 };
-
-use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::{
 	Build::{
@@ -249,10 +240,7 @@ use crate::{
 		NameOfExport::Fn as NameOfExport,
 		Parameters::Fn as Parameters,
 	},
-	Contract::{
-		Observed::Const as Observed,
-		Schema::Const as Schema,
-	},
+	Contract::{Observed::Const as Observed, Schema::Const as Schema},
 	Module::{
 		Declarations::Fn as Declarations,
 		Node::ModuleNode as Node,

@@ -4,7 +4,6 @@
 /// fingerprint.
 #[test]
 fn ChangingTheRecordMovesTheKey() {
-
 	let Each = crate::Support::Record::Fn();
 
 	let mut Database = Database::Store::DatabaseStoreRow::default();
@@ -13,8 +12,10 @@ fn ChangingTheRecordMovesTheKey() {
 
 	let Before = Build::Fn(&Database, Input).clone();
 
-	let Moved =
-		Identity::IdentityIdentity { Version:"0.0.2".to_string(), ..Each.clone() };
+	let Moved = Identity::IdentityIdentity {
+		Version: "0.0.2".to_string(),
+		..Each.clone()
+	};
 
 	Input.set_Record(&mut Database).to(Moved.clone());
 
@@ -25,11 +26,6 @@ fn ChangingTheRecordMovesTheKey() {
 	assert_eq!(After.clone(), Fingerprint::Fn(&Moved));
 }
 
-use ::Query::{
-	Build,
-	Input,
-};
-
+use ::Query::{Build, Input};
 use LibraryMaintain::Identity::Fingerprint;
-
 use Store::Inventory::Query::Database;

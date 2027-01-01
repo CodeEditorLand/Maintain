@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Exports` and `Tree` (helper-module exclusion is derived from the dispatcher pins/vocabulary resolution, not a hand list).
+//! - `Schema index`: declares `Exports` and `Tree` (helper-module exclusion is
+//!   derived from the dispatcher pins/vocabulary resolution, not a hand list).
 //!
 //! ## Limits
 //!

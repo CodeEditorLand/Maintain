@@ -1,15 +1,11 @@
 //! # Repository::Upkeep::Commit::Save::Remote::Pull: Fetch the upstream and fast-forward to it, or report why not.
 
 /// Fetch the upstream and fast-forward to it, or report why not.
-pub fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
-
+pub fn Fn(Handle: &git2::Repository, Remote: &str, Branch: &str) {
 	match crate::RemoteAccess::Access::Remote::Fetch::Fn(
 		Handle,
-
 		Remote,
-
 		&[Branch],
-
 		git2::AutotagOption::Unspecified,
 	) {
 		Ok(()) => {},
@@ -17,9 +13,7 @@ pub fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
-
 				Word::Upstream,
-
 				&Cause,
 			);
 
@@ -45,9 +39,7 @@ pub fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 	if !Handle.graph_descendant_of(Wanted, Head.id()).unwrap_or(false) {
 		Report::Warn(
 			&Handle.path().display().to_string(),
-
 			Word::Behind,
-
 			"diverged from upstream - left alone",
 		);
 
@@ -66,9 +58,7 @@ pub fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
-
 				Word::Upstream,
-
 				&format!("fast-forward {}: {}", Name, Cause),
 			);
 
@@ -88,9 +78,7 @@ pub fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
-
 				Word::Upstream,
-
 				&format!("checkout: {} - branch moved, work tree not", Cause),
 			);
 		},
@@ -98,5 +86,4 @@ pub fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 }
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Runtime::Report;

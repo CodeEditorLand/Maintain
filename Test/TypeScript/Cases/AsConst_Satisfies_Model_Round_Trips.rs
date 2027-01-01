@@ -2,15 +2,12 @@
 
 #[test]
 fn AsConst_Satisfies_Model_Round_Trips() {
-
 	let Patches = [(
 		"Rows".to_string(),
-
 		Value::Satisfies(
 			Box::new(Value::AsConst(Box::new(Value::Array(vec![Row(
 				"Name", "sky://a",
 			)])))),
-
 			Type::ReadonlyArray(Box::new(Type::Named("Row".to_string()))),
 		),
 	)];
@@ -20,13 +17,11 @@ fn AsConst_Satisfies_Model_Round_Trips() {
 
 	assert!(
 		Output.contains("\"Name\": \"sky://a\""),
-
 		"the row is rendered: {Output}"
 	);
 
 	assert!(
 		Output.contains("] as const satisfies readonly Row[];"),
-
 		"the readonly array tail is rendered: {Output}"
 	);
 
@@ -37,7 +32,10 @@ fn AsConst_Satisfies_Model_Round_Trips() {
 
 use Syntactic::TypeScript::{
 	Machine::Entry::Run::Fn as Run,
-	Model::{Type::TypeScriptModelEnum as Type, Value::ModelValueEnum as Value},
+	Model::{
+		Type::TypeScriptModelEnum as Type,
+		Value::ModelValueEnum as Value,
+	},
 };
 
 use crate::Support::Row::Fn as Row;

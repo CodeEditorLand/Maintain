@@ -9,17 +9,19 @@
 /// # Panics
 ///
 /// Resumes a worker thread's panic in the caller.
-pub fn Fn<F, V>(Root:&std::path::Path, Fence:F, Visit:V) -> Found::WalkFound
+pub fn Fn<F, V>(
+	Root: &std::path::Path,
+	Fence: F,
+	Visit: V,
+) -> Found::WalkFound
 where
 	F: Fn(&Entry::WalkEntryRow) -> bool + Sync,
-
 	V: Fn(&Entry::WalkEntryRow) -> bool + Sync, {
-
 	let Clock = Hosted::Time::System_Clock::New();
 
 	let Started = Clock.Uptime();
 
-	let Injector:Injector<(PathBuf, PathBuf)> = Injector::new();
+	let Injector: Injector<(PathBuf, PathBuf)> = Injector::new();
 
 	Injector.push((Root.to_path_buf(), PathBuf::new()));
 
@@ -29,9 +31,9 @@ where
 
 	let Count = crate::Pool::Capacity::Workers::Fn().max(1);
 
-	let mut Deques:Vec<Worker<(PathBuf, PathBuf)>> = Vec::with_capacity(Count);
+	let mut Deques: Vec<Worker<(PathBuf, PathBuf)>> = Vec::with_capacity(Count);
 
-	let mut Stealers:Vec<Stealer<(PathBuf, PathBuf)>> =
+	let mut Stealers: Vec<Stealer<(PathBuf, PathBuf)>> =
 		Vec::with_capacity(Count);
 
 	for _ in 0..Count {
@@ -43,20 +45,20 @@ where
 	}
 
 	let Shared = Shared::WalkShared {
-		Fence:&Fence,
+		Fence: &Fence,
 
-		Injector:&Injector,
+		Injector: &Injector,
 
-		Pending:&Pending,
+		Pending: &Pending,
 
-		Scanned:&Scanned,
+		Scanned: &Scanned,
 
-		Stealers:&Stealers,
+		Stealers: &Stealers,
 
-		Visit:&Visit,
+		Visit: &Visit,
 	};
 
-	let Collected:Vec<Vec<PathBuf>> = std::thread::scope(|Scope| {
+	let Collected: Vec<Vec<PathBuf>> = std::thread::scope(|Scope| {
 		let mut Handles = Vec::with_capacity(Count);
 
 		for (Identifier, Local) in Deques.into_iter().enumerate() {
@@ -65,7 +67,7 @@ where
 			Handles.push(Scope.spawn(move || View.Scan(Identifier, Local)));
 		}
 
-		let mut Out:Vec<Vec<PathBuf>> = Vec::with_capacity(Count);
+		let mut Out: Vec<Vec<PathBuf>> = Vec::with_capacity(Count);
 
 		for Handle in Handles {
 			match Handle.join() {
@@ -78,7 +80,7 @@ where
 		Out
 	});
 
-	let mut Paths:Vec<PathBuf> = Vec::new();
+	let mut Paths: Vec<PathBuf> = Vec::new();
 
 	for Each in Collected {
 		Paths.extend(Each);
@@ -89,30 +91,19 @@ where
 	Paths.dedup();
 
 	Found::WalkFound {
-		Elapsed:Clock.Uptime().saturating_sub(Started),
+		Elapsed: Clock.Uptime().saturating_sub(Started),
 
 		Paths,
 
-		Scanned:Scanned.load(Ordering::Relaxed),
+		Scanned: Scanned.load(Ordering::Relaxed),
 	}
 }
 
 use std::{
 	path::PathBuf,
-	sync::atomic::{
-		AtomicUsize,
-		Ordering,
-	},
+	sync::atomic::{AtomicUsize, Ordering},
 };
 
-use crossbeam_deque::{
-	Injector,
-	Stealer,
-	Worker,
-};
+use crossbeam_deque::{Injector, Stealer, Worker};
 
-use super::{
-	Entry,
-	Found,
-	Shared,
-};
+use super::{Entry, Found, Shared};

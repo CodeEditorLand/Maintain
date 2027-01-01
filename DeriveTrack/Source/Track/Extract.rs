@@ -2,17 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root:&Path) -> Result<Vec<Domain::ProjectDomain>, Vec<String>>`: read the
-//!   dispatcher at `Root` with `.rs` appended for the ordered
+//! - `Fn(Root:&Path) -> Result<Vec<Domain::ProjectDomain>, Vec<String>>`: read
+//!   the dispatcher at `Root` with `.rs` appended for the ordered
 //!   `Try!`/`TryDeclining!` sequence, descending into the generated
 //!   `EffectClaims::Domain` branch so a conditionally reached domain keeps its
 //!   place, then each `<Root>/<Name>/Matches.rs` for the predicate its
 //!   `Matches::Fn` states and `<Root>/<Name>/CreateEffect.rs` for the
 //!   operations its `CreateEffect::Fn` implements, returning one
 //!   `Domain::ProjectDomain` per domain in dispatcher order.
-//! - `Compare(Domains:&[Domain::ProjectDomain]) -> Vec<Selection::ProjectSelection>`: for each
-//!   domain, compare the exact methods its predicate claims with the operations
-//!   its handler implements and report `Unimplemented` and `Unclaimed`.
+//! - `Compare(Domains:&[Domain::ProjectDomain]) ->
+//!   Vec<Selection::ProjectSelection>`: for each domain, compare the exact
+//!   methods its predicate claims with the operations its handler implements
+//!   and report `Unimplemented` and `Unclaimed`.
 //! - `MUST` assign `Order` from the domain's position in the dispatcher
 //!   sequence (mechanism: enumeration index in `Fn`).
 //! - `MUST` read only the outer `match` on `MethodName` (mechanism: `Find`).

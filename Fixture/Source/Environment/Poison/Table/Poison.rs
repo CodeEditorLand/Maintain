@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `TablePoison`: One row of the poison table: a named poison, its direction, the
-//!   expected
+//! - `TablePoison`: One row of the poison table: a named poison, its direction,
+//!   the expected
 //!
 //! ## Limits
 //!
@@ -13,19 +13,18 @@
 /// One row of the poison table: a named poison, its direction, the expected
 /// outcome and the function that applies and verifies it.
 pub struct TablePoison {
-
 	/// Stable row name.
-	pub Name:&'static str,
+	pub Name: &'static str,
 
 	/// `semantic` (must be detected) or `cosmetic` (must not change facts).
-	pub Kind:&'static str,
+	pub Kind: &'static str,
 
 	/// `detected`, `refused` or `unchanged`.
-	pub Expect:&'static str,
+	pub Expect: &'static str,
 
 	/// Applies the poison to a scratch store (and source root) and returns
 	/// `Ok(())` only when the expected outcome is observed.
-	pub Apply:fn(&Path, &Path) -> Result<(), String>,
+	pub Apply: fn(&Path, &Path) -> Result<(), String>,
 }
 
 use std::path::Path;

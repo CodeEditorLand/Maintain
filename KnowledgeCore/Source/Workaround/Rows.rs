@@ -2,64 +2,62 @@
 
 /// The declared workaround rows.
 pub fn Fn() -> Vec<Type> {
-
 	vec![
 		Type {
-			ID:String::from("Rest/Extension.Shared_Alias"),
+			ID: String::from("Rest/Extension.Shared_Alias"),
 
-			Element:String::from("Rest"),
+			Element: String::from("Rest"),
 
-			Kind:String::from("Workaround"),
+			Kind: String::from("Workaround"),
 
-			Regime:Vec::new(),
+			Regime: Vec::new(),
 
-			Target:String::from(
+			Target: String::from(
 				"Element/Rest/Configuration/Source/Extension/Packages.rs",
 			),
 
-			Mechanism:String::from("substitute"),
+			Mechanism: String::from("substitute"),
 
-			Cause:String::from("Obligation/Extension::Shared_Alias"),
+			Cause: String::from("Obligation/Extension::Shared_Alias"),
 
-			Retire:String::from(
+			Retire: String::from(
 				"derive the runtime requirement \
 				 (node_modules/typescript/lib/tsserver.js) from the \
 				 extension's own manifest/source and select the distribution \
 				 by it",
 			),
 
-			Witness:String::from("Rest/Test/Extension::Runtime_Entry_Exists"),
+			Witness: String::from("Rest/Test/Extension::Runtime_Entry_Exists"),
 
-			Evidence:String::from(
+			Evidence: String::from(
 				"Element/Rest/Configuration/Source/Extension/Packages.rs:\
 				 Extension::Catalog::Shared",
 			),
 
-			Status:String::from("Open"),
+			Status: String::from("Open"),
 
-			Derivation:String::from("maintain:workaround"),
+			Derivation: String::from("maintain:workaround"),
 		},
-
 		Type {
-			ID:String::from("Rest/Extensions.GitHub_Excluded"),
+			ID: String::from("Rest/Extensions.GitHub_Excluded"),
 
-			Element:String::from("Rest"),
+			Element: String::from("Rest"),
 
-			Kind:String::from("Workaround"),
+			Kind: String::from("Workaround"),
 
-			Regime:Vec::new(),
+			Regime: Vec::new(),
 
-			Target:String::from(
+			Target: String::from(
 				"Element/Rest/Configuration/Source/Exclude/Family.rs",
 			),
 
-			Mechanism:String::from("exclude"),
+			Mechanism: String::from("exclude"),
 
-			Cause:String::from(
+			Cause: String::from(
 				"Obligation/Extension::Shared_Dependency_Conflict",
 			),
 
-			Retire:String::from(
+			Retire: String::from(
 				"per-extension dependency resolution or per-extension \
 				 bundling, as upstream does (landed: github stays an ESM \
 				 package and Extension::Packages writes a per-extension \
@@ -67,240 +65,233 @@ pub fn Fn() -> Vec<Type> {
 				 reporter)",
 			),
 
-			Witness:String::from(
+			Witness: String::from(
 				"Rest/Test/Extension::Excluded_Extensions_Have_No_Row",
 			),
 
-			Evidence:String::from(
+			Evidence: String::from(
 				"Element/Rest/Configuration/Source/Extension/Packages/\
 				 Compatibility.rs; Element/Rest/Configuration/Source/\
 				 Extension/Compile.rs:Package_Is_Module",
 			),
 
-			Status:String::from("Retired"),
+			Status: String::from("Retired"),
 
-			Derivation:String::from("maintain:workaround"),
+			Derivation: String::from("maintain:workaround"),
 		},
-
 		Type {
-			ID:String::from("Rest/Manifest.Location_And_Staging"),
+			ID: String::from("Rest/Manifest.Location_And_Staging"),
 
-			Element:String::from("Rest"),
+			Element: String::from("Rest"),
 
-			Kind:String::from("Workaround"),
+			Kind: String::from("Workaround"),
 
-			Regime:Vec::new(),
+			Regime: Vec::new(),
 
-			Target:String::from(
+			Target: String::from(
 				"Element/Rest/Configuration/Source/Extension.rs",
 			),
 
-			Mechanism:String::from("rewrite"),
+			Mechanism: String::from("rewrite"),
 
-			Cause:String::from("Obligation/Extension::Location_Authority"),
+			Cause: String::from("Obligation/Extension::Location_Authority"),
 
-			Retire:String::from(
+			Retire: String::from(
 				"scanner owns extension location; the manifest is a manifest \
 				 cache only",
 			),
 
-			Witness:String::from(
+			Witness: String::from(
 				"Rest/Test/Extension::Manifest_Has_No_Staging_Path",
 			),
 
-			Evidence:String::from(
+			Evidence: String::from(
 				"Element/Rest/Configuration/Source/Extension/Manifest/Scan.rs",
 			),
 
-			Status:String::from("Open"),
+			Status: String::from("Open"),
 
-			Derivation:String::from("maintain:workaround"),
+			Derivation: String::from("maintain:workaround"),
 		},
-
 		Type {
-			ID:String::from("Rest/Enablement.Mirror"),
+			ID: String::from("Rest/Enablement.Mirror"),
 
-			Element:String::from("Rest"),
+			Element: String::from("Rest"),
 
-			Kind:String::from("Workaround"),
+			Kind: String::from("Workaround"),
 
-			Regime:Vec::new(),
+			Regime: Vec::new(),
 
-			Target:String::from(
+			Target: String::from(
 				"Element/Rest/Configuration/Source/Rewrite/Shapes/Program/Enablement.rs",
 			),
 
-			Mechanism:String::from("mirror"),
+			Mechanism: String::from("mirror"),
 
-			Cause:String::from("Obligation/Extension::Enablement_Owner"),
+			Cause: String::from("Obligation/Extension::Enablement_Owner"),
 
-			Retire:String::from(
+			Retire: String::from(
 				"one extension-management owner for enablement state",
 			),
 
-			Witness:String::from("Rest/Test/Enablement::Single_Owner"),
+			Witness: String::from("Rest/Test/Enablement::Single_Owner"),
 
-			Evidence:String::from(
+			Evidence: String::from(
 				"Element/Rest/Configuration/Source/Rewrite/Shapes/Program/Enablement.rs",
 			),
 
-			Status:String::from("Open"),
+			Status: String::from("Open"),
 
-			Derivation:String::from("maintain:workaround"),
+			Derivation: String::from("maintain:workaround"),
 		},
-
 		Type {
-			ID:String::from("Rest/Server.Builtin_Filter"),
+			ID: String::from("Rest/Server.Builtin_Filter"),
 
-			Element:String::from("Rest"),
+			Element: String::from("Rest"),
 
-			Kind:String::from("Workaround"),
+			Kind: String::from("Workaround"),
 
-			Regime:Vec::new(),
+			Regime: Vec::new(),
 
-			Target:String::from(
+			Target: String::from(
 				"Element/Rest/Configuration/Source/Server/Dependency.rs",
 			),
 
-			Mechanism:String::from("filter"),
+			Mechanism: String::from("filter"),
 
-			Cause:String::from("Obligation/Walker::Specifier_Classification"),
+			Cause: String::from("Obligation/Walker::Specifier_Classification"),
 
-			Retire:String::from(
+			Retire: String::from(
 				"classify language/host builtins in the walker at collection",
 			),
 
-			Witness:String::from("Rest/Test/Server::No_Builtin_Placements"),
+			Witness: String::from("Rest/Test/Server::No_Builtin_Placements"),
 
-			Evidence:String::from(
+			Evidence: String::from(
 				"Element/Rest/Configuration/Source/Server/Dependency.rs",
 			),
 
-			Status:String::from("Open"),
+			Status: String::from("Open"),
 
-			Derivation:String::from("maintain:workaround"),
+			Derivation: String::from("maintain:workaround"),
 		},
-
 		Type {
-			ID:String::from("Worker/Build.Define_Escape"),
+			ID: String::from("Worker/Build.Define_Escape"),
 
-			Element:String::from("Worker"),
+			Element: String::from("Worker"),
 
-			Kind:String::from("Workaround"),
+			Kind: String::from("Workaround"),
 
-			Regime:Vec::new(),
+			Regime: Vec::new(),
 
-			Target:String::from("Element/Worker/Source/prepublishOnly.sh"),
+			Target: String::from("Element/Worker/Source/prepublishOnly.sh"),
 
-			Mechanism:String::from("esbuild"),
+			Mechanism: String::from("esbuild"),
 
-			Cause:String::from("Obligation/Compiler::Define"),
+			Cause: String::from("Obligation/Compiler::Define"),
 
-			Retire:String::from(
+			Retire: String::from(
 				"Rest gains --define and Worker compiles through \
 				 Compiler=Rest with a byte-identical tree",
 			),
 
-			Witness:String::from(
+			Witness: String::from(
 				"Worker/Test/Telemetry::Defines_Survive_Rest_Compile",
 			),
 
-			Evidence:String::from(
+			Evidence: String::from(
 				"Element/Worker/Source/prepublishOnly.sh:Rest has no --define \
 				 (migration landed)",
 			),
 
-			Status:String::from("Retired"),
+			Status: String::from("Retired"),
 
-			Derivation:String::from("maintain:workaround"),
+			Derivation: String::from("maintain:workaround"),
 		},
-
 		Type {
-			ID:String::from("Wind/Build.Esbuild_Default"),
+			ID: String::from("Wind/Build.Esbuild_Default"),
 
-			Element:String::from("Wind"),
+			Element: String::from("Wind"),
 
-			Kind:String::from("Workaround"),
+			Kind: String::from("Workaround"),
 
-			Regime:Vec::new(),
+			Regime: Vec::new(),
 
-			Target:String::from("Element/Wind/Source/prepublishOnly.sh"),
+			Target: String::from("Element/Wind/Source/prepublishOnly.sh"),
 
-			Mechanism:String::from("esbuild"),
+			Mechanism: String::from("esbuild"),
 
-			Cause:String::from("Obligation/Compiler::Per_Element_ESBuild"),
+			Cause: String::from("Obligation/Compiler::Per_Element_ESBuild"),
 
-			Retire:String::from(
+			Retire: String::from(
 				"Rest becomes Wind's default compiler (Compiler=Rest) and the \
 				 esbuild default is removed",
 			),
 
-			Witness:String::from("Wind/Test/Build::Rest_Default_Compiles"),
+			Witness: String::from("Wind/Test/Build::Rest_Default_Compiles"),
 
-			Evidence:String::from(
+			Evidence: String::from(
 				"Element/Wind/Source/prepublishOnly.sh (migration landed)",
 			),
 
-			Status:String::from("Retired"),
+			Status: String::from("Retired"),
 
-			Derivation:String::from("maintain:workaround"),
+			Derivation: String::from("maintain:workaround"),
 		},
-
 		Type {
-			ID:String::from("Common/Build.Esbuild_Compile"),
+			ID: String::from("Common/Build.Esbuild_Compile"),
 
-			Element:String::from("Common"),
+			Element: String::from("Common"),
 
-			Kind:String::from("Workaround"),
+			Kind: String::from("Workaround"),
 
-			Regime:Vec::new(),
+			Regime: Vec::new(),
 
-			Target:String::from("Element/Common/package.json"),
+			Target: String::from("Element/Common/package.json"),
 
-			Mechanism:String::from("esbuild"),
+			Mechanism: String::from("esbuild"),
 
-			Cause:String::from("Obligation/Compiler::Per_Element_ESBuild"),
+			Cause: String::from("Obligation/Compiler::Per_Element_ESBuild"),
 
-			Retire:String::from(
+			Retire: String::from(
 				"Common's prepublishOnly compiles through Rest and the \
 				 per-Element esbuild config is removed",
 			),
 
-			Witness:String::from("Common/Test/Build::Rest_Compiles"),
+			Witness: String::from("Common/Test/Build::Rest_Compiles"),
 
-			Evidence:String::from(
+			Evidence: String::from(
 				"Element/Common/package.json:prepublishOnly (migration landed)",
 			),
 
-			Status:String::from("Retired"),
+			Status: String::from("Retired"),
 
-			Derivation:String::from("maintain:workaround"),
+			Derivation: String::from("maintain:workaround"),
 		},
-
 		Type {
-			ID:String::from("Grove/Transport.WASM_Mock_Response"),
+			ID: String::from("Grove/Transport.WASM_Mock_Response"),
 
-			Element:String::from("Grove"),
+			Element: String::from("Grove"),
 
-			Kind:String::from("Workaround"),
+			Kind: String::from("Workaround"),
 
-			Regime:Vec::new(),
+			Regime: Vec::new(),
 
-			Target:String::from(
+			Target: String::from(
 				"Element/Grove/Configuration/Source/Transport/Channel/WASMTransport.rs",
 			),
 
-			Mechanism:String::from("stub"),
+			Mechanism: String::from("stub"),
 
-			Cause:String::from("Obligation/Grove::WASM_Invoke"),
+			Cause: String::from("Obligation/Grove::WASM_Invoke"),
 
-			Retire:String::from(
+			Retire: String::from(
 				"call the loaded WASM function and return its bytes",
 			),
 
-			Witness:String::from("Grove/Test/WASM::Invoke_Calls_Function"),
+			Witness: String::from("Grove/Test/WASM::Invoke_Calls_Function"),
 
-			Evidence:String::from(
+			Evidence: String::from(
 				"Element/Grove/Configuration/Source/Transport/Channel/\
 				 WASMTransport/Methods/Execution/CallWASMFunction.rs:15 \
 				 (CallWASMFunction); Element/Grove/Configuration/Source/\
@@ -308,33 +299,32 @@ pub fn Fn() -> Vec<Type> {
 				 (test_call_wasm_function_invokes_export)",
 			),
 
-			Status:String::from("Retired"),
+			Status: String::from("Retired"),
 
-			Derivation:String::from("maintain:workaround"),
+			Derivation: String::from("maintain:workaround"),
 		},
-
 		Type {
-			ID:String::from("Grove/Host.Dropped_Receiver"),
+			ID: String::from("Grove/Host.Dropped_Receiver"),
 
-			Element:String::from("Grove"),
+			Element: String::from("Grove"),
 
-			Kind:String::from("Workaround"),
+			Kind: String::from("Workaround"),
 
-			Regime:Vec::new(),
+			Regime: Vec::new(),
 
-			Target:String::from(
+			Target: String::from(
 				"Element/Grove/Configuration/Source/WASM/Bridge/HostBridge.rs",
 			),
 
-			Mechanism:String::from("stub"),
+			Mechanism: String::from("stub"),
 
-			Cause:String::from("Obligation/Grove::Host_Bridge"),
+			Cause: String::from("Obligation/Grove::Host_Bridge"),
 
-			Retire:String::from("wire host_to_wasm and dispatch callbacks"),
+			Retire: String::from("wire host_to_wasm and dispatch callbacks"),
 
-			Witness:String::from("Grove/Test/HostBridge::Callbacks_Dispatch"),
+			Witness: String::from("Grove/Test/HostBridge::Callbacks_Dispatch"),
 
-			Evidence:String::from(
+			Evidence: String::from(
 				"Element/Grove/Configuration/Source/WASM/Bridge/HostBridge/\
 				 Methods/Construction/New.rs:13 (Struct::new); \
 				 Element/Grove/Configuration/Source/WASM/Bridge/HostBridge/\
@@ -343,65 +333,63 @@ pub fn Fn() -> Vec<Type> {
 				 Test.rs:206 (Struct as HostBridgeImpl)",
 			),
 
-			Status:String::from("Retired"),
+			Status: String::from("Retired"),
 
-			Derivation:String::from("maintain:workaround"),
+			Derivation: String::from("maintain:workaround"),
 		},
-
 		Type {
-			ID:String::from("Air/HealthCheck.Simulated_Auth"),
+			ID: String::from("Air/HealthCheck.Simulated_Auth"),
 
-			Element:String::from("Air"),
+			Element: String::from("Air"),
 
-			Kind:String::from("Workaround"),
+			Kind: String::from("Workaround"),
 
-			Regime:Vec::new(),
+			Regime: Vec::new(),
 
-			Target:String::from(
+			Target: String::from(
 				"Element/Air/Configuration/Source/HealthCheck/Manager/\
 				 HealthCheckManager/New/Check/CheckAuthenticationService.rs",
 			),
 
-			Mechanism:String::from("stub"),
+			Mechanism: String::from("stub"),
 
-			Cause:String::from("Obligation/Air::Auth_Health_Probe"),
+			Cause: String::from("Obligation/Air::Auth_Health_Probe"),
 
-			Retire:String::from(
+			Retire: String::from(
 				"probe the authentication process/endpoint and token store",
 			),
 
-			Witness:String::from(
+			Witness: String::from(
 				"Air/Test/HealthCheck::Auth_Probe_Reflects_Service",
 			),
 
-			Evidence:String::from(
+			Evidence: String::from(
 				"Element/Air/Configuration/Source/HealthCheck/Manager/\
 				 HealthCheckManager/New/Check/CheckAuthenticationService.rs:12; \
 				 Element/Air/Configuration/Source/HealthCheck/Manager/\
 				 HealthCheckManager/New/New/ProbeServiceStatus.rs:18",
 			),
 
-			Status:String::from("Retired"),
+			Status: String::from("Retired"),
 
-			Derivation:String::from("maintain:workaround"),
+			Derivation: String::from("maintain:workaround"),
 		},
-
 		Type {
-			ID:String::from("Sky/Build.Inline_Transforms"),
+			ID: String::from("Sky/Build.Inline_Transforms"),
 
-			Element:String::from("Sky"),
+			Element: String::from("Sky"),
 
-			Kind:String::from("Workaround"),
+			Kind: String::from("Workaround"),
 
-			Regime:Vec::new(),
+			Regime: Vec::new(),
 
-			Target:String::from("Element/Sky/astro.config.ts"),
+			Target: String::from("Element/Sky/astro.config.ts"),
 
-			Mechanism:String::from("rewrite"),
+			Mechanism: String::from("rewrite"),
 
-			Cause:String::from("Obligation/Rest::Rewrite_Transforms"),
+			Cause: String::from("Obligation/Rest::Rewrite_Transforms"),
 
-			Retire:String::from(
+			Retire: String::from(
 				"move the three writeFile patches (WorkbenchJS, \
 				 DesktopMainJS, page HTML) into Rest Rewrite modules with \
 				 markers and idempotence tests (landed: Rest \
@@ -411,11 +399,11 @@ pub fn Fn() -> Vec<Type> {
 				 Sky keeps only its InjectModulePreload page-shell step)",
 			),
 
-			Witness:String::from(
+			Witness: String::from(
 				"Rest/Test/Rewrite::Transforms_Are_Idempotent",
 			),
 
-			Evidence:String::from(
+			Evidence: String::from(
 				"Element/Rest/Configuration/Source/Rewrite/Shapes/Payload/\
 				 Entry/Workbench_Entries.rs:8; Element/Rest/Configuration/\
 				 Source/Rewrite/Shapes/Program/Contract/Sets.rs:6; \
@@ -429,47 +417,46 @@ pub fn Fn() -> Vec<Type> {
 				 Pre_Index_Rewrites_Every_Patch_And_Second_Run_Is_Satisfied.rs:69",
 			),
 
-			Status:String::from("Retired"),
+			Status: String::from("Retired"),
 
-			Derivation:String::from("maintain:workaround"),
+			Derivation: String::from("maintain:workaround"),
 		},
-
 		Type {
-			ID:String::from("Mountain/Process.Bootstrap_Layout_Probe"),
+			ID: String::from("Mountain/Process.Bootstrap_Layout_Probe"),
 
-			Element:String::from("Mountain"),
+			Element: String::from("Mountain"),
 
-			Kind:String::from("Workaround"),
+			Kind: String::from("Workaround"),
 
-			Regime:Vec::new(),
+			Regime: Vec::new(),
 
-			Target:String::from(
+			Target: String::from(
 				"Element/Mountain/Configuration/Source/ProcessManagement/\
 				 CocoonManagement/Launch/ResolveBootstrapScript.rs",
 			),
 
-			Mechanism:String::from("probe"),
+			Mechanism: String::from("probe"),
 
-			Cause:String::from("Obligation/Packaging::Layout_Authority"),
+			Cause: String::from("Obligation/Packaging::Layout_Authority"),
 
-			Retire:String::from(
+			Retire: String::from(
 				"read the bootstrap location from HostEntry/Placement rows \
 				 instead of path walking and script hints",
 			),
 
-			Witness:String::from(
+			Witness: String::from(
 				"Mountain/Test/Bootstrap::Location_From_HostEntry",
 			),
 
-			Evidence:String::from(
+			Evidence: String::from(
 				"Element/Mountain/Configuration/Source/ProcessManagement/\
 				 CocoonManagement/Launch/ResolveBootstrapScript.rs:79 \
 				 (Candidates.iter().find)",
 			),
 
-			Status:String::from("Open"),
+			Status: String::from("Open"),
 
-			Derivation:String::from("maintain:workaround"),
+			Derivation: String::from("maintain:workaround"),
 		},
 	]
 }

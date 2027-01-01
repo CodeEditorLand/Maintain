@@ -4,7 +4,6 @@
 /// table (`Supported::Find` by the compile-time OS and architecture); an
 /// unsupported or unknown pair reports `unknown` and `false`.
 pub fn Fn() -> crate::Architecture::BuildTargetArchitecture {
-
 	match crate::Supported::Find(std::env::consts::OS, std::env::consts::ARCH) {
 		Some(Row) if Row.IsSupported => {
 			crate::Architecture::BuildTargetArchitecture {

@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Collect`; the parent
-//!   module owns the shared contract.
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Collect`; the
+//!   parent module owns the shared contract.
 
 /// The module-level functions in one parsed file whose last expression resolves
 /// to a `sky://` target, mapped to that target.
@@ -20,24 +20,22 @@
 /// `Option<(&str, Value)>` with `Some((Const, ...))` match arms
 /// (`Webview::Event_Of`) resolves the same way, including through `?`.
 pub fn Fn(
-	Source:&syn::File,
+	Source: &syn::File,
 
-	Events:&[Event::ProjectEventRow],
+	Events: &[Event::ProjectEventRow],
 
-	Consts:&BBTreeMap<String, Target>,
+	Consts: &BBTreeMap<String, Target>,
 ) -> BBTreeMap<String, Target> {
-
 	struct RawCollector {
 		/// Every function name and its last expression, in source order.
-		Raw:Vec<(String, syn::Expr)>,
+		Raw: Vec<(String, syn::Expr)>,
 	}
 
 	impl<'ast> syn::visit::Visit<'ast> for RawCollector {
 		/// Remember one function's name and the expression its block ends with.
-		fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
+		fn visit_item_fn(&mut self, Node: &'ast syn::ItemFn) {
 			if let Some(syn::Stmt::Expr(Expression, _)) =
 				Node.block.stmts.last()
-
 			{
 				self.Raw.push((Node.sig.ident.to_string(), Expression.clone()));
 			}
@@ -46,20 +44,19 @@ pub fn Fn(
 		}
 	}
 
-	let mut Raw = RawCollector { Raw:Vec::new() };
+	let mut Raw = RawCollector { Raw: Vec::new() };
 
 	syn::visit::Visit::visit_file(&mut Raw, Source);
 
-	let mut Tuples:BBTreeMap<String, Target> = BBTreeMap::new();
+	let mut Tuples: BBTreeMap<String, Target> = BBTreeMap::new();
 
-	let NoScopes:Vec<BBTreeMap<String, Target>> = Vec::new();
+	let NoScopes: Vec<BBTreeMap<String, Target>> = Vec::new();
 
-	let NoTuples:BBTreeMap<String, Target> = BBTreeMap::new();
+	let NoTuples: BBTreeMap<String, Target> = BBTreeMap::new();
 
 	for (Name, Expression) in &Raw.Raw {
 		if let Some(Target) =
 			Resolve_Expression(Expression, &NoScopes, Consts, &NoTuples, Events)
-
 		{
 			if Target.Sky() {
 				Tuples.insert(Name.clone(), Target);
@@ -71,12 +68,9 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	SkyChannel::Extract::Emit::{
-		Resolve::Resolve_Expression::Fn as Resolve_Expression,
-		Target::Enum as Target,
-	},
-};
-
 use ::DeriveChannel::Channel::Project::Event;
+
+use crate::SkyChannel::Extract::Emit::{
+	Resolve::Resolve_Expression::Fn as Resolve_Expression,
+	Target::Enum as Target,
+};

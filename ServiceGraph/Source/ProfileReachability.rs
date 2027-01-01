@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Validation, Profile) -> ProfileResult::ServiceGraphProfileResult`: a service is reachable
-//!   when its fact `Side` is `both`, listed in `ReachableSides`, or `unknown`
-//!   with `IncludeUnknown`. `pruneCandidates` are the zero-dependent services
-//!   reachable on those sides; `disabledImpact` is `DisabledImpact::Fn` over
-//!   `DisabledModules` (empty when no module is disabled).
+//! - `Fn(Validation, Profile) -> ProfileResult::ServiceGraphProfileResult`: a
+//!   service is reachable when its fact `Side` is `both`, listed in
+//!   `ReachableSides`, or `unknown` with `IncludeUnknown`. `pruneCandidates`
+//!   are the zero-dependent services reachable on those sides; `disabledImpact`
+//!   is `DisabledImpact::Fn` over `DisabledModules` (empty when no module is
+//!   disabled).
 //!
 //! ## Limits
 //!
@@ -19,7 +20,6 @@ pub fn Fn(
 
 	Profile: &crate::Profile::ServiceGraphProfile,
 ) -> crate::ProfileResult::ServiceGraphProfileResult {
-
 	let Sides: Vec<String> = Profile
 		.ReachableSides
 		.iter()
@@ -30,7 +30,6 @@ pub fn Fn(
 	let Reachable = |Side: &str| {
 		Side == "both"
 			|| Sides.iter().any(|Each| Each == Side)
-
 			|| (Side == "unknown" && Profile.IncludeUnknown)
 	};
 
@@ -40,7 +39,6 @@ pub fn Fn(
 		false => {
 			crate::DisabledImpact::Fn(
 				&Validation.Graph,
-
 				&Profile.DisabledModules,
 			)
 		},

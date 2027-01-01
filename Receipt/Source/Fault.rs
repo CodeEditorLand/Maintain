@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ReceiptFaultEnum`: why a receipt could not be written or read: `Write`, `Read`,
-//!   `Schema` and `Tree`.
+//! - `ReceiptFaultEnum`: why a receipt could not be written or read: `Write`,
+//!   `Read`, `Schema` and `Tree`.
 //! - `ImplDisplay`: the `Display` message for each fault.
 //!
 //! ## Limits
@@ -17,7 +17,6 @@ pub mod ImplDisplay;
 /// Why a receipt could not be written or read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ReceiptFaultEnum {
-
 	/// The receipt could not be written.
 	Write(String),
 

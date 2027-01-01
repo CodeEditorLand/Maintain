@@ -16,11 +16,8 @@ fn PublishGcPrunesStaleManifests() {
 
 	let Targets = vec![
 		crate::Support::Land::Element(&At, "Alpha", "pub fn alpha() {}\n"),
-
 		crate::Support::Land::Element(&At, "Beta", "pub fn beta() {}\n"),
-
 		crate::Support::Land::Element(&At, "Gamma", "pub fn gamma() {}\n"),
-
 		crate::Support::Land::Element(&At, "Delta", "pub fn delta() {}\n"),
 	];
 
@@ -40,7 +37,8 @@ fn PublishGcPrunesStaleManifests() {
 
 	let Covered = vec!["Alpha".to_string(), "Beta".to_string()];
 
-	let Epsilon = crate::Support::Land::Element(&At, "Epsilon", "pub fn epsilon() {}\n");
+	let Epsilon =
+		crate::Support::Land::Element(&At, "Epsilon", "pub fn epsilon() {}\n");
 
 	Header::Fn(&At, &Epsilon.Directory).expect("epsilon policy");
 
@@ -53,7 +51,8 @@ fn PublishGcPrunesStaleManifests() {
 	let Epsilon_Manifest =
 		Publish::Manifest::Fn(&At, &Epsilon).expect("epsilon manifest");
 
-	let mut Legacy = serde_json::to_value(&Epsilon_Manifest).expect("legacy value");
+	let mut Legacy =
+		serde_json::to_value(&Epsilon_Manifest).expect("legacy value");
 
 	Legacy.as_object_mut().expect("legacy object").remove("Cache_Policy");
 
@@ -65,9 +64,11 @@ fn PublishGcPrunesStaleManifests() {
 	)
 	.expect("legacy key");
 
-	assert!(Hosted::Stage::Cache::Manager_Of(&At)
-		.Write_At(&Legacy_Key, &Legacy, 1)
-		.is_ok());
+	assert!(
+		Hosted::Stage::Cache::Manager_Of(&At)
+			.Write_At(&Legacy_Key, &Legacy, 1)
+			.is_ok()
+	);
 
 	let Outcome = Publish::Gc::Fn(&At, &Covered);
 
@@ -97,14 +98,7 @@ fn PublishGcPrunesStaleManifests() {
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::DocumentationCore::{
-	Header,
-	Tree,
-};
-
+use ::DocumentationCore::{Header, Tree};
 use LibraryMaintain::Documentation::Publish;

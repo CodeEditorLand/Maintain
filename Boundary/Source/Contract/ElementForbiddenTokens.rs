@@ -15,24 +15,15 @@
 //!   `Scan::Scan_Tokens::Fn`.
 
 /// Research/driver artifacts every product Element must never reference.
-pub const Const:[&str; 10] = [
+pub const Const: [&str; 10] = [
 	"Keys.json",
-
 	"Research/",
-
 	"ResearchKeys",
-
 	"Classification.json",
-
 	"Policy.json",
-
 	"Schema.json",
-
 	"Dictionary.json",
-
 	"Protocol.json",
-
 	"Shortcuts.json",
-
 	"RouteState.json",
 ];

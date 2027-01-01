@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Path, Variant, Inputs, Selection) -> Result<Type::PlanPlanRow,
-//!   Fault::PlanFaultEnum>`: sorts inputs and selection by `ID`, dedups selection by
-//!   `ID`, writes pretty JSON plus a trailing newline, and returns the plan.
+//!   Fault::PlanFaultEnum>`: sorts inputs and selection by `ID`, dedups
+//!   selection by `ID`, writes pretty JSON plus a trailing newline, and returns
+//!   the plan.
 //!
 //! ## Limits
 //!
@@ -14,7 +15,8 @@
 ///
 /// # Errors
 ///
-/// Returns `Fault::PlanFaultEnum::Write` when serialisation or writing the file fails.
+/// Returns `Fault::PlanFaultEnum::Write` when serialisation or writing the file
+/// fails.
 pub fn Fn(
 	Path: &Path,
 
@@ -24,7 +26,6 @@ pub fn Fn(
 
 	mut Selection: Vec<Selection::PlanSelection>,
 ) -> Result<Type::PlanPlanRow, Fault::PlanFaultEnum> {
-
 	Inputs.sort_by(|A, B| A.ID.cmp(&B.ID));
 
 	Selection.sort_by(|A, B| A.ID.cmp(&B.ID));

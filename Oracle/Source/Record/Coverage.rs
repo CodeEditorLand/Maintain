@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `RecordCoverageEnum`: where a member came from: declared on the type itself or inherited
-//!   from a base declared in the same file.
+//! - `RecordCoverageEnum`: where a member came from: declared on the type
+//!   itself or inherited from a base declared in the same file.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,6 @@
 /// Where a member came from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum RecordCoverageEnum {
-
 	/// Declared on the type itself.
 	Declared,
 

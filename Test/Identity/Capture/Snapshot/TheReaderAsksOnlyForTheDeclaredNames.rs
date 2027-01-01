@@ -4,18 +4,14 @@
 /// declares.
 #[test]
 fn TheReaderAsksOnlyForTheDeclaredNames() {
-
 	let Inventory = crate::Support::InventoryOf::Fn();
 
-	let Asked:RefCell<Vec<String>> = RefCell::new(Vec::new());
+	let Asked: RefCell<Vec<String>> = RefCell::new(Vec::new());
 
 	let _ = Configuration::Read::Fn(
 		Schema::IdentitySchema::Current,
-
 		Profile::IdentityProfile::Declared,
-
 		&Inventory,
-
 		|Name| {
 			Asked.borrow_mut().push(Name.to_string());
 
@@ -27,25 +23,17 @@ fn TheReaderAsksOnlyForTheDeclaredNames() {
 
 	Asked.sort();
 
-	let mut Declared:Vec<String> =
+	let mut Declared: Vec<String> =
 		Inventory.Environment.iter().map(|Each| Each.Name.clone()).collect();
 
 	Declared.sort();
 
 	assert_eq!(
 		Asked, Declared,
-
 		"the reader asks for exactly the declared names"
 	);
 }
 
 use std::cell::RefCell;
 
-use Identity::{
-	Capture,
-	Configuration,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-};
+use Identity::{Capture, Configuration, Inventory, Profile, Schema, Snapshot};

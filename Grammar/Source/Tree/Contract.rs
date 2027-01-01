@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ModuleTreeDecl::ContractModuleTreeDecl`, `TreeDirectory::ContractTreeDirectory`: the `ModuleTree!`
-//!   declaration and one derived directory node.
+//! - `ModuleTreeDecl::ContractModuleTreeDecl`,
+//!   `TreeDirectory::ContractTreeDirectory`: the `ModuleTree!` declaration and
+//!   one derived directory node.
 //!
 //! ## Limits
 //!

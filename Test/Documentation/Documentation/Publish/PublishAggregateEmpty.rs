@@ -15,9 +15,9 @@ fn PublishAggregateEmpty() {
 	fs::create_dir_all(At.join(Tree::Path).join("doc")).expect("aggregate doc");
 
 	let Aggregate = Scope::Struct {
-		Name:Render::Aggregate::Const.to_string(),
+		Name: Render::Aggregate::Const.to_string(),
 
-		Directory:At.clone(),
+		Directory: At.clone(),
 	};
 
 	let Active = Runtime::Command::Version::Fn("rustdoc", &["--version"]);
@@ -29,7 +29,8 @@ fn PublishAggregateEmpty() {
 
 	assert_eq!(Outcome.Code, 0);
 
-	let Manifest = Publish::Manifest::Fn(&At, &Aggregate).expect("aggregate manifest");
+	let Manifest =
+		Publish::Manifest::Fn(&At, &Aggregate).expect("aggregate manifest");
 
 	assert!(Manifest.Links.is_empty());
 
@@ -48,12 +49,14 @@ fn PublishAggregateEmpty() {
 
 	assert_eq!(Cross.Verified, 1);
 
-	let Expected =
-		Publish::Cache::Expected(&At, Render::Aggregate::Const).expect("expected");
+	let Expected = Publish::Cache::Expected(&At, Render::Aggregate::Const)
+		.expect("expected");
 
-	Publish::Verify::Fn(&At, &Aggregate, Some(&Expected)).expect("verify recorded empty aggregate");
+	Publish::Verify::Fn(&At, &Aggregate, Some(&Expected))
+		.expect("verify recorded empty aggregate");
 
-	let Gc = Render::Gc::Fn(&At, &["aggregate".to_string()]).expect("gc empty aggregate");
+	let Gc = Render::Gc::Fn(&At, &["aggregate".to_string()])
+		.expect("gc empty aggregate");
 
 	assert_eq!(Gc.Pruned_Publish_Manifests, 0);
 
@@ -73,7 +76,7 @@ fn PublishAggregateEmpty() {
 
 	assert!(Docs.Failures.iter().any(|Each| Each.Tree == "docs"));
 
-	let Records:Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
+	let Records: Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
 		.into_iter()
 		.filter(|Each| Each.Stage.starts_with("Maintain.Documentation.Publish"))
 		.collect();
@@ -82,22 +85,22 @@ fn PublishAggregateEmpty() {
 		Each.Stage == "Maintain.Documentation.Publish.Docs" && !Each.Success
 	}));
 
-	assert!(!Records.iter().any(|Each| {
-		Each.Stage == "Maintain.Documentation.Publish.Cross"
-	}));
+	assert!(
+		!Records.iter().any(|Each| {
+			Each.Stage == "Maintain.Documentation.Publish.Cross"
+		})
+	);
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(
 		&LibraryMaintain::Performance::Metrics::Sample {
-			Stages:Records,
+			Stages: Records,
 
 			..LibraryMaintain::Performance::Metrics::Sample::default()
 		},
 	);
 
-	let Documentation = Report
-		.Documentation
-		.as_ref()
-		.expect("documentation row");
+	let Documentation =
+		Report.Documentation.as_ref().expect("documentation row");
 
 	assert_eq!(Documentation.Publish_Failures, 1);
 
@@ -109,8 +112,8 @@ fn PublishAggregateEmpty() {
 
 	Hosted::Stage::Reset();
 
-	let Missing_Manifest =
-		Publish::Cross::Fn(&At).expect("cross missing aggregate manifest and docs");
+	let Missing_Manifest = Publish::Cross::Fn(&At)
+		.expect("cross missing aggregate manifest and docs");
 
 	assert!(!Missing_Manifest.Passed());
 
@@ -123,7 +126,7 @@ fn PublishAggregateEmpty() {
 
 	assert!(Missing_Manifest.Failures.iter().any(|Each| Each.Tree == "docs"));
 
-	let Records:Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
+	let Records: Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
 		.into_iter()
 		.filter(|Each| Each.Stage.starts_with("Maintain.Documentation.Publish"))
 		.collect();
@@ -138,16 +141,14 @@ fn PublishAggregateEmpty() {
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(
 		&LibraryMaintain::Performance::Metrics::Sample {
-			Stages:Records,
+			Stages: Records,
 
 			..LibraryMaintain::Performance::Metrics::Sample::default()
 		},
 	);
 
-	let Documentation = Report
-		.Documentation
-		.as_ref()
-		.expect("documentation row");
+	let Documentation =
+		Report.Documentation.as_ref().expect("documentation row");
 
 	assert_eq!(Documentation.Publish_Failures, 2);
 
@@ -157,7 +158,8 @@ fn PublishAggregateEmpty() {
 
 	Hosted::Stage::Reset();
 
-	let Missing_Tree = Publish::Cross::Fn(&At).expect("cross missing aggregate tree and docs");
+	let Missing_Tree =
+		Publish::Cross::Fn(&At).expect("cross missing aggregate tree and docs");
 
 	assert!(!Missing_Tree.Passed());
 
@@ -170,7 +172,7 @@ fn PublishAggregateEmpty() {
 
 	assert!(Missing_Tree.Failures.iter().any(|Each| Each.Tree == "docs"));
 
-	let Records:Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
+	let Records: Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
 		.into_iter()
 		.filter(|Each| Each.Stage.starts_with("Maintain.Documentation.Publish"))
 		.collect();
@@ -185,16 +187,14 @@ fn PublishAggregateEmpty() {
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(
 		&LibraryMaintain::Performance::Metrics::Sample {
-			Stages:Records,
+			Stages: Records,
 
 			..LibraryMaintain::Performance::Metrics::Sample::default()
 		},
 	);
 
-	let Documentation = Report
-		.Documentation
-		.as_ref()
-		.expect("documentation row");
+	let Documentation =
+		Report.Documentation.as_ref().expect("documentation row");
 
 	assert_eq!(Documentation.Publish_Failures, 2);
 

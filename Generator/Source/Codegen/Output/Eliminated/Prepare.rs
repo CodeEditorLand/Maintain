@@ -13,8 +13,7 @@
 
 /// Form, stamp and (for TypeScript extensions) tsrs-validate one generated
 /// text before it is compared or written.
-pub fn Fn(At:&Path, Text:&str, Producer:&str) -> Result<String, String> {
-
+pub fn Fn(At: &Path, Text: &str, Producer: &str) -> Result<String, String> {
 	let Final = M!((super::Fn::Fn(At, Text, Producer)) |> Text)?;
 
 	super::ValidateScript::Fn(At, &Final)?;

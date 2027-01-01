@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Store, Element, Kind, At, Variant, Round) ->
-//!   Result<Record::Artefact::RecordArtefact, String>`: delegates digesting and writing
-//!   to `Store::Runtime::Publish::Fn` and returns the artefact record with the
-//!   caller's `Round` and the record schema.
+//!   Result<Record::Artefact::RecordArtefact, String>`: delegates digesting and
+//!   writing to `Store::Runtime::Publish::Fn` and returns the artefact record
+//!   with the caller's `Round` and the record schema.
 //! - `MUST` use `Store::Runtime::Publish::Fn` as the only digest and store
 //!   writer.
 //! - Refuses an empty element or kind, an absent address, or an address outside
@@ -44,7 +44,6 @@ pub fn Fn(
 
 	Round: u64,
 ) -> Result<Record::Artefact::RecordArtefact, String> {
-
 	let Published =
 		Store::Runtime::Publish::Fn(Store, Element, Kind, At, Variant)?;
 
@@ -68,5 +67,4 @@ pub fn Fn(
 use std::path::Path;
 
 use Identity::Digest;
-
 use ::Knowledge::Record;

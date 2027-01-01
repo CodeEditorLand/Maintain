@@ -20,11 +20,10 @@
 /// Returns `Err` naming `Path` when `Expression` is neither an array nor a
 /// reference to one.
 pub fn Fn<'a>(
-	Expression:&'a syn::Expr,
+	Expression: &'a syn::Expr,
 
-	Path:&str,
+	Path: &str,
 ) -> Result<&'a syn::ExprArray, Vec<String>> {
-
 	match Expression {
 		syn::Expr::Reference(Value) => {
 			match &*Value.expr {

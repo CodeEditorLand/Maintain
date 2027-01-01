@@ -32,8 +32,11 @@
 ///
 /// Returns `Enum::Command` when the program cannot be started or its output
 /// cannot be collected.
-pub fn Fn(Program:&str, Args:&[&str], CWD:&Path) -> ErrorResultType<CommandOutputRow> {
-
+pub fn Fn(
+	Program: &str,
+	Args: &[&str],
+	CWD: &Path,
+) -> ErrorResultType<CommandOutputRow> {
 	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
 	let mut Specification = Hosted::Process::Specification::New(&Resolved)
@@ -46,22 +49,18 @@ pub fn Fn(Program:&str, Args:&[&str], CWD:&Path) -> ErrorResultType<CommandOutpu
 	if crate::Shell::Resolve::Present::Fn() {
 		Specification.Environment.push((
 			String::from("PATH"),
-
 			crate::Shell::Environment::Path::Fn(&[]),
 		));
 	}
 
 	let Outcome = Hosted::Process::Run::Block(
 		&Specification,
-
 		&Hosted::Process::Cancellation::New(),
 	)
 	.map_err(|Why| {
 		let Message = match Why {
 			Hosted::Process::Error::Spawn { Message, .. }
-
 			| Hosted::Process::Error::Wait { Message }
-
 			| Hosted::Process::Error::Runtime { Message } => Message,
 		};
 
@@ -69,16 +68,16 @@ pub fn Fn(Program:&str, Args:&[&str], CWD:&Path) -> ErrorResultType<CommandOutpu
 	})?;
 
 	Ok(CommandOutputRow {
-		Code:Outcome.ExitCode.unwrap_or(-1),
+		Code: Outcome.ExitCode.unwrap_or(-1),
 
-		Stderr:Outcome.Stderr.Text(),
+		Stderr: Outcome.Stderr.Text(),
 
-		Stdout:Outcome.Stdout.Text(),
+		Stdout: Outcome.Stdout.Text(),
 	})
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Command::Output::CommandOutputRow;

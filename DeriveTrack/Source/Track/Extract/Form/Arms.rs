@@ -6,15 +6,14 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns
+//!   the shared contract.
 
 /// The operation literals one `CreateEffect` body implements.
-pub fn Fn(Statements:&[Stmt]) -> Vec<String> {
-
+pub fn Fn(Statements: &[Stmt]) -> Vec<String> {
 	match Find(Statements) {
 		Some(Value) => {
-			let mut Operations:Vec<String> = Vec::new();
+			let mut Operations: Vec<String> = Vec::new();
 
 			for Arm in &Value.arms {
 				Operations.extend(Patterns(&Arm.pat));

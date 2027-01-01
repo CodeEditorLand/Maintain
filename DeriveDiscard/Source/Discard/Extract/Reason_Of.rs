@@ -8,13 +8,12 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveDiscard::Discard::Extract`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveDiscard::Discard::Extract`; the parent module owns the
+//!   shared contract.
 
 /// The reason literal when one call is a
 /// `Discard::Ack::Fn(Reason::DiscardReasonRow::New("..."))`.
-pub fn Fn(Node:&syn::ExprCall) -> Option<String> {
-
+pub fn Fn(Node: &syn::ExprCall) -> Option<String> {
 	let Func = match &*Node.func {
 		syn::Expr::Path(Value) => &Value.path,
 
@@ -25,7 +24,6 @@ pub fn Fn(Node:&syn::ExprCall) -> Option<String> {
 		|| Path_Ends(Func, &["Ack", "Fn"])
 		|| Path_Ends(Func, &["Discard", "Ack"])
 		|| Path_Ends(Func, &["Ack"]))
-
 		|| Node.args.len() != 1
 	{
 		return None;
@@ -46,7 +44,6 @@ pub fn Fn(Node:&syn::ExprCall) -> Option<String> {
 	if !(Path_Ends(Reason, &["Reason", "Struct", "New"])
 		|| Path_Ends(Reason, &["Struct", "New"])
 		|| Path_Ends(Reason, &["Reason", "New"]))
-
 	{
 		return None;
 	}

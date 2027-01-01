@@ -5,7 +5,6 @@
 /// callees, never comments, strings or other calls.
 #[test]
 fn Sky_Expression_Macro_Emits() {
-
 	let Emits = SkyChannel::Extract::Emit::Rust::Fn(
 		concat!(
 			"fn failed_emit_records_gap() {\n",
@@ -37,15 +36,14 @@ fn Sky_Expression_Macro_Emits() {
 	)
 	.expect("the expression-macro fixture parses");
 
-	let Names:Vec<&str> = Emits.iter().map(|Each| Each.Name.as_str()).collect();
+	let Names: Vec<&str> =
+		Emits.iter().map(|Each| Each.Name.as_str()).collect();
 
 	assert_eq!(
 		Names,
-
 		vec!["sky://fixture/assert-failure", "sky://fixture/assert-direct"]
 	);
 }
 
 use ::DeriveChannel::Channel::Extract;
-
 use ::DeriveSkyChannel::SkyChannel;

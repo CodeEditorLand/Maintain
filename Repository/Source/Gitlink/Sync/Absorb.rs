@@ -46,10 +46,10 @@ pub mod Relative {
 	//! - Does not check that the result resolves to `To`.
 
 	/// The path from one directory to another, both absolute.
-	pub fn Fn(From:&Path, To:&Path) -> PathBuf {
-		let Left:Vec<_> = From.components().collect();
+	pub fn Fn(From: &Path, To: &Path) -> PathBuf {
+		let Left: Vec<_> = From.components().collect();
 
-		let Right:Vec<_> = To.components().collect();
+		let Right: Vec<_> = To.components().collect();
 
 		let Common = Left
 			.iter()
@@ -80,8 +80,10 @@ pub mod Relative {
 /// Returns `Enum::IO` when a directory move or pointer write fails, `Enum::Git`
 /// when the store config cannot be opened or written, and an error from
 /// `Submodules::Fn` or `Handle::Fn`.
-pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
-
+pub fn Fn(
+	Target: &crate::RepositoryRepository,
+	DryRun: bool,
+) -> ErrorResultType<String> {
 	let Declared = crate::Gitlink::Declare::Submodules::Fn(Target)?;
 
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
@@ -140,23 +142,27 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 		// directory as bare.
 		let mut Settings =
 			git2::Config::open(&Store.join("config")).map_err(|Cause| {
-				RuntimeErrorEnum::Git(format!("config {}: {}", Store.display(), Cause))
+				RuntimeErrorEnum::Git(format!(
+					"config {}: {}",
+					Store.display(),
+					Cause
+				))
 			})?;
 
 		Settings
 			.set_str(
 				"core.worktree",
-
 				&Relative::Fn(&Store, &Work).display().to_string(),
 			)
-			.map_err(|Cause| RuntimeErrorEnum::Git(format!("core.worktree: {}", Cause)))?;
+			.map_err(|Cause| {
+				RuntimeErrorEnum::Git(format!("core.worktree: {}", Cause))
+			})?;
 	}
 
 	Ok(match DryRun {
 		true => {
 			format!(
 				"would absorb {} submodule git dir(s), {} already, {} refused",
-
 				Absorbed, Already, Refused
 			)
 		},
@@ -164,7 +170,6 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 		false => {
 			format!(
 				"absorbed {} submodule git dir(s), {} already, {} refused",
-
 				Absorbed, Already, Refused
 			)
 		},
@@ -173,4 +178,4 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 
 use std::fs;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

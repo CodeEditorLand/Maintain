@@ -12,109 +12,98 @@
 
 /// The poison table: semantic poisons must be detected, cosmetic poisons must
 /// leave the extracted fact rows unchanged.
-pub fn Fn()
-
--> &'static [crate::Environment::Poison::Table::Poison::TablePoison] {
-
+pub fn Fn() -> &'static [crate::Environment::Poison::Table::Poison::TablePoison]
+{
 	&[
 		crate::Environment::Poison::Table::Poison::TablePoison {
-			Name:"tamper-store-row",
+			Name: "tamper-store-row",
 
-			Kind:"semantic",
+			Kind: "semantic",
 
-			Expect:"detected",
+			Expect: "detected",
 
-			Apply:Poison_Tamper_Row::Fn,
+			Apply: Poison_Tamper_Row::Fn,
 		},
-
 		crate::Environment::Poison::Table::Poison::TablePoison {
-			Name:"empty-channel-id",
+			Name: "empty-channel-id",
 
-			Kind:"semantic",
+			Kind: "semantic",
 
-			Expect:"refused",
+			Expect: "refused",
 
-			Apply:Poison_Empty_Channel_ID::Fn,
+			Apply: Poison_Empty_Channel_ID::Fn,
 		},
-
 		crate::Environment::Poison::Table::Poison::TablePoison {
-			Name:"digest-mismatch",
+			Name: "digest-mismatch",
 
-			Kind:"semantic",
+			Kind: "semantic",
 
-			Expect:"detected",
+			Expect: "detected",
 
-			Apply:Poison_Digest_Mismatch::Fn,
+			Apply: Poison_Digest_Mismatch::Fn,
 		},
-
 		crate::Environment::Poison::Table::Poison::TablePoison {
-			Name:"missing-module",
+			Name: "missing-module",
 
-			Kind:"semantic",
+			Kind: "semantic",
 
-			Expect:"detected",
+			Expect: "detected",
 
-			Apply:Poison_Missing_Module::Fn,
+			Apply: Poison_Missing_Module::Fn,
 		},
-
 		crate::Environment::Poison::Table::Poison::TablePoison {
-			Name:"line-past-end",
+			Name: "line-past-end",
 
-			Kind:"semantic",
+			Kind: "semantic",
 
-			Expect:"detected",
+			Expect: "detected",
 
-			Apply:Poison_Line_Past_End::Fn,
+			Apply: Poison_Line_Past_End::Fn,
 		},
-
 		crate::Environment::Poison::Table::Poison::TablePoison {
-			Name:"test-path-row",
+			Name: "test-path-row",
 
-			Kind:"semantic",
+			Kind: "semantic",
 
-			Expect:"detected",
+			Expect: "detected",
 
-			Apply:Poison_Test_Path::Fn,
+			Apply: Poison_Test_Path::Fn,
 		},
-
 		crate::Environment::Poison::Table::Poison::TablePoison {
-			Name:"duplicate-row",
+			Name: "duplicate-row",
 
-			Kind:"semantic",
+			Kind: "semantic",
 
-			Expect:"refused",
+			Expect: "refused",
 
-			Apply:Poison_Duplicate_Row::Fn,
+			Apply: Poison_Duplicate_Row::Fn,
 		},
-
 		crate::Environment::Poison::Table::Poison::TablePoison {
-			Name:"truncated-store",
+			Name: "truncated-store",
 
-			Kind:"semantic",
+			Kind: "semantic",
 
-			Expect:"detected",
+			Expect: "detected",
 
-			Apply:Poison_Truncated_Store::Fn,
+			Apply: Poison_Truncated_Store::Fn,
 		},
-
 		crate::Environment::Poison::Table::Poison::TablePoison {
-			Name:"append-comment",
+			Name: "append-comment",
 
-			Kind:"cosmetic",
+			Kind: "cosmetic",
 
-			Expect:"unchanged",
+			Expect: "unchanged",
 
-			Apply:Poison_Append_Comment::Fn,
+			Apply: Poison_Append_Comment::Fn,
 		},
-
 		crate::Environment::Poison::Table::Poison::TablePoison {
-			Name:"append-whitespace",
+			Name: "append-whitespace",
 
-			Kind:"cosmetic",
+			Kind: "cosmetic",
 
-			Expect:"unchanged",
+			Expect: "unchanged",
 
-			Apply:Poison_Append_Whitespace::Fn,
+			Apply: Poison_Append_Whitespace::Fn,
 		},
 	]
 }

@@ -14,8 +14,7 @@
 /// # Errors
 ///
 /// Returns an error when rendering, reading or writing fails.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
-
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
 	let Models = super::Models::Fn();
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(LandRoot);
@@ -24,7 +23,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	for Entry in Hosted::Workspace::Element_Directories(LandRoot) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
-
 		else {
 			continue;
 		};
@@ -36,7 +34,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 		}
 
 		let Some((_, Model)) = Models.iter().find(|(Key, _)| *Key == Name)
-
 		else {
 			continue;
 		};
@@ -45,9 +42,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 		let Input_Digest = Hosted::Stage::Digest_Parts(&[
 			"land.template-tsconfig/1",
-
 			Name,
-
 			&At,
 		]);
 
@@ -55,13 +50,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 		let Identity = crate::Stage::Identity(
 			&Slot,
-
 			&crate::Stage::Input("tsconfig", &At, &Input_Digest),
 		);
 
 		if let Hosted::Stage::Cache::Probe::Hit(_) =
 			crate::Stage::Probe(LandRoot, &Manager, &Identity)
-
 		{
 			continue;
 		}
@@ -91,9 +84,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 		let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[Target.clone()]);
 
-		crate::Stage::Record_File(
-			LandRoot, &Manager, &Identity, &At, &Target,
-		);
+		crate::Stage::Record_File(LandRoot, &Manager, &Identity, &At, &Target);
 	}
 
 	Ok(Changed)

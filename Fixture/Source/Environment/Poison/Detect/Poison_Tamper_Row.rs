@@ -11,8 +11,7 @@
 //! - Ignores the source root; only the store copy is read.
 
 /// A tampered channel id changes the fixture text.
-pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
-
+pub fn Fn(StorePath: &Path, _SourceRoot: &Path) -> Result<(), String> {
 	With_Scratch::Fn(StorePath, "tamper-store-row", |Scratch| {
 		let Before = Fixture::Fn(StorePath);
 

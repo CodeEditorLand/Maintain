@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `PlanFaultEnum`: why a plan could not be written or read: `Write`, `Read` and
-//!   `Schema`.
+//! - `PlanFaultEnum`: why a plan could not be written or read: `Write`, `Read`
+//!   and `Schema`.
 //! - `ImplDisplay`: the `Display` message for each fault.
 //!
 //! ## Limits
@@ -17,7 +17,6 @@ pub mod ImplDisplay;
 /// Why a plan could not be written or read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PlanFaultEnum {
-
 	/// The plan could not be serialised or written.
 	Write(String),
 

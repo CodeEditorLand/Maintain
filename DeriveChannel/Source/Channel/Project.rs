@@ -41,4 +41,4 @@ pub mod Swallow;
 pub mod Tier;
 
 /// The record schema these values are written against.
-pub const Schema:&str = "Land.Channel.Event/0";
+pub const Schema: &str = "Land.Channel.Event/0";

@@ -10,8 +10,7 @@
 //!   the shared contract.
 
 /// The name a callee expression denotes.
-pub fn Fn<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
-
+pub fn Fn<'a>(Value: &'a ast::Expression<'a>) -> Option<&'a str> {
 	match Value {
 		ast::Expression::Identifier(Each) => Some(Each.name.as_str()),
 

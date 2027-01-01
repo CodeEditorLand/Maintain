@@ -10,7 +10,8 @@ fn PublishVerifyLayoutEdgeCases() {
 
 	Hosted::Stage::Reset();
 
-	let Alpha = crate::Support::Land::Element(&At, "Alpha", "pub fn alpha() {}\n");
+	let Alpha =
+		crate::Support::Land::Element(&At, "Alpha", "pub fn alpha() {}\n");
 
 	Header::Fn(&At, &Alpha.Directory).expect("policy");
 
@@ -25,20 +26,20 @@ fn PublishVerifyLayoutEdgeCases() {
 	Publish::Verify::Fn(&At, &Alpha, None).expect("verify alpha");
 
 	let Wrong_Name = Scope::Struct {
-		Name:"Beta".to_string(),
+		Name: "Beta".to_string(),
 
-		Directory:Alpha.Directory.clone(),
+		Directory: Alpha.Directory.clone(),
 	};
 
-	let Layout =
-		Publish::Verify::Fn(&At, &Wrong_Name, None).expect_err("layout mismatch");
+	let Layout = Publish::Verify::Fn(&At, &Wrong_Name, None)
+		.expect_err("layout mismatch");
 
 	assert!(Layout.contains("element tree layout mismatch"), "{Layout}");
 
 	let Wrong_Aggregate = Scope::Struct {
-		Name:Render::Aggregate::Const.to_string(),
+		Name: Render::Aggregate::Const.to_string(),
 
-		Directory:Alpha.Directory.clone(),
+		Directory: Alpha.Directory.clone(),
 	};
 
 	let Aggregate = Publish::Verify::Fn(&At, &Wrong_Aggregate, None)
@@ -67,7 +68,8 @@ fn PublishVerifyLayoutEdgeCases() {
 
 	fs::create_dir_all(Bad_Dir.join(Tree::Path).join("doc")).expect("bad doc");
 
-	fs::write(Bad_Dir.join("Cargo.toml"), "not = [valid").expect("bad manifest");
+	fs::write(Bad_Dir.join("Cargo.toml"), "not = [valid")
+		.expect("bad manifest");
 
 	Header::Fn(&At, &Bad_Dir).expect("bad policy");
 
@@ -77,11 +79,12 @@ fn PublishVerifyLayoutEdgeCases() {
 	)
 	.expect("bad index");
 
-	let Bad = Scope::Struct { Name:"Bad".to_string(), Directory:Bad_Dir };
+	let Bad = Scope::Struct { Name: "Bad".to_string(), Directory: Bad_Dir };
 
 	Publish::Manifest::Fn(&At, &Bad).expect("bad manifest inventory");
 
-	let Targets_Error = Publish::Verify::Fn(&At, &Bad, None).expect_err("bad targets");
+	let Targets_Error =
+		Publish::Verify::Fn(&At, &Bad, None).expect_err("bad targets");
 
 	assert!(Targets_Error.contains("Cargo.toml"), "{Targets_Error}");
 
@@ -99,15 +102,15 @@ fn PublishVerifyLayoutEdgeCases() {
 	.expect("no manifest index");
 
 	let No_Manifest = Scope::Struct {
-		Name:"NoManifest".to_string(),
+		Name: "NoManifest".to_string(),
 
-		Directory:Missing_Manifest_Dir,
+		Directory: Missing_Manifest_Dir,
 	};
 
 	Publish::Manifest::Fn(&At, &No_Manifest).expect("no manifest inventory");
 
-	let Missing_Manifest =
-		Publish::Verify::Fn(&At, &No_Manifest, None).expect_err("missing Cargo.toml");
+	let Missing_Manifest = Publish::Verify::Fn(&At, &No_Manifest, None)
+		.expect_err("missing Cargo.toml");
 
 	assert!(Missing_Manifest.contains("Cargo.toml"), "{Missing_Manifest}");
 

@@ -42,39 +42,36 @@
 type Digest_Row = super::Model::Digest_Row::ModelDigest_RowRow;
 
 /// Schema tag folded into one Merkle leaf digest.
-pub const Leaf_Schema:&str = "land.provenance-merkle-leaf/1";
+pub const Leaf_Schema: &str = "land.provenance-merkle-leaf/1";
 
 /// Schema tag folded into one Merkle node digest.
-pub const Node_Schema:&str = "land.provenance-merkle-node/1";
+pub const Node_Schema: &str = "land.provenance-merkle-node/1";
 
 /// Schema tag folded into one content-addressed node cache key.
-pub const Key_Schema:&str = "land.provenance-merkle-key/1";
+pub const Key_Schema: &str = "land.provenance-merkle-key/1";
 
 /// Maximum content-addressed node digests kept in the process-local memo.
-const NODE_CACHE_BOUND:usize = 8192;
+const NODE_CACHE_BOUND: usize = 8192;
 
 /// Shared-cache namespace of persistent Merkle node digests.
-pub const Persistent_Namespace:&str = "provenance-merkle";
+pub const Persistent_Namespace: &str = "provenance-merkle";
 
 /// Producer identity of a persistent Merkle node digest.
-pub const Persistent_Producer:&str = "land.provenance-merkle-node/1";
+pub const Persistent_Producer: &str = "land.provenance-merkle-node/1";
 
 struct Node_Memo {
+	Count: usize,
 
-	Count:usize,
-
-	Entries:bbtree::unsync::BBTreeMap<String, String>,
+	Entries: bbtree::unsync::BBTreeMap<String, String>,
 }
 
-fn Lock<T>(Value:&std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
-
+fn Lock<T>(Value: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 	Value.lock().unwrap_or_else(|Each| Each.into_inner())
 }
 
 /// Drop the process-local node memo; persistent records stay advisory and are
 /// re-consulted on the next fold.
 pub fn Clear() {
-
 	let mut Cache = Lock(Memo());
 
 	Cache.Entries.clear();
@@ -82,57 +79,45 @@ pub fn Clear() {
 	Cache.Count = 0;
 }
 
-fn Persistent_Key(Content:&str) -> Option<Hosted::Cache::Key::Key> {
-
+fn Persistent_Key(Content: &str) -> Option<Hosted::Cache::Key::Key> {
 	Hosted::Cache::Key::Key::Of(
 		Persistent_Namespace,
-
 		Content,
-
 		Persistent_Producer,
-
 		Content,
 	)
 	.ok()
 }
 
 fn Memo() -> &'static std::sync::Mutex<Node_Memo> {
-
-	static MEMO:std::sync::OnceLock<std::sync::Mutex<Node_Memo>> =
+	static MEMO: std::sync::OnceLock<std::sync::Mutex<Node_Memo>> =
 		std::sync::OnceLock::new();
 
 	MEMO.get_or_init(|| {
 		std::sync::Mutex::new(Node_Memo {
-			Count:0,
+			Count: 0,
 
-			Entries:bbtree::unsync::BBTreeMap::new(),
+			Entries: bbtree::unsync::BBTreeMap::new(),
 		})
 	})
 }
 
 /// Canonical leaf digest of one recorded or current digest row.
-pub fn Leaf(Row:&Digest_Row) -> String {
-
+pub fn Leaf(Row: &Digest_Row) -> String {
 	let Bytes = Row.Bytes.to_string();
 
 	Hosted::Stage::Digest_Parts(&[
 		Leaf_Schema,
-
 		Row.Path.as_str(),
-
 		Row.Kind.as_str(),
-
 		Row.SHA256.as_str(),
-
 		Bytes.as_str(),
-
 		Row.Policy.as_str(),
 	])
 }
 
-fn Node(Scope:&str, Children:&[String]) -> String {
-
-	let mut Key_Parts:Vec<&str> = Vec::with_capacity(Children.len() + 2);
+fn Node(Scope: &str, Children: &[String]) -> String {
+	let mut Key_Parts: Vec<&str> = Vec::with_capacity(Children.len() + 2);
 
 	Key_Parts.push(Key_Schema);
 
@@ -158,11 +143,9 @@ fn Node(Scope:&str, Children:&[String]) -> String {
 	if Hosted::Cache::Enabled::Fn() {
 		if let (Some(Object), Some(Manager)) =
 			(Persistent_Key(&Key), Hosted::Scan::Cache::Persistent())
-
 		{
 			if let Hosted::Cache::Manager::Read::Hit(Digest) =
 				Manager.Read::<String>(&Object)
-
 			{
 				{
 					let mut Cache = Lock(Memo());
@@ -173,7 +156,11 @@ fn Node(Scope:&str, Children:&[String]) -> String {
 						Cache.Count = 0;
 					}
 
-					if Cache.Entries.insert(Key.clone(), Digest.clone()).is_none() {
+					if Cache
+						.Entries
+						.insert(Key.clone(), Digest.clone())
+						.is_none()
+					{
 						Cache.Count += 1;
 					}
 				}
@@ -183,7 +170,7 @@ fn Node(Scope:&str, Children:&[String]) -> String {
 		}
 	}
 
-	let mut Parts:Vec<&str> = Vec::with_capacity(Children.len() + 2);
+	let mut Parts: Vec<&str> = Vec::with_capacity(Children.len() + 2);
 
 	Parts.push(Node_Schema);
 
@@ -198,7 +185,6 @@ fn Node(Scope:&str, Children:&[String]) -> String {
 	if Hosted::Cache::Enabled::Fn() {
 		if let (Some(Object), Some(Manager)) =
 			(Persistent_Key(&Key), Hosted::Scan::Cache::Persistent())
-
 		{
 			let _ = Manager.Write(&Object, &Digest);
 		}
@@ -222,9 +208,8 @@ fn Node(Scope:&str, Children:&[String]) -> String {
 }
 
 /// Sorted leaf digests of one row set.
-fn Leaves(Rows:&[Digest_Row]) -> Vec<String> {
-
-	let mut Out:Vec<String> = Rows.iter().map(Leaf).collect();
+fn Leaves(Rows: &[Digest_Row]) -> Vec<String> {
+	let mut Out: Vec<String> = Rows.iter().map(Leaf).collect();
 
 	Out.sort();
 
@@ -232,12 +217,11 @@ fn Leaves(Rows:&[Digest_Row]) -> Vec<String> {
 }
 
 /// Merkle root over one input or output section's row set.
-pub fn Section(Rows:&[Digest_Row]) -> String { Node("section", &Leaves(Rows)) }
+pub fn Section(Rows: &[Digest_Row]) -> String { Node("section", &Leaves(Rows)) }
 
 /// Top-level path subtree name of one row path: the first forward-slashed
 /// segment, or the whole path when it has none.
-fn Subtree_Name(Path:&str) -> &str {
-
+fn Subtree_Name(Path: &str) -> &str {
 	match Path.split_once('/') {
 		Some((Head, _)) => Head,
 
@@ -247,9 +231,8 @@ fn Subtree_Name(Path:&str) -> &str {
 
 /// Sorted `(subtree-name, Merkle-root)` rows of one row set, grouped by the
 /// first path segment.
-pub fn Subtrees(Rows:&[Digest_Row]) -> Vec<(String, String)> {
-
-	let mut Groups:BBTreeMap<String, Vec<Digest_Row>> = BBTreeMap::new();
+pub fn Subtrees(Rows: &[Digest_Row]) -> Vec<(String, String)> {
+	let mut Groups: BBTreeMap<String, Vec<Digest_Row>> = BBTreeMap::new();
 
 	for Row in Rows {
 		Groups
@@ -269,9 +252,8 @@ pub fn Subtrees(Rows:&[Digest_Row]) -> Vec<(String, String)> {
 }
 
 /// Merkle root over one row set's top-level path subtrees.
-pub fn Root(Rows:&[Digest_Row]) -> String {
-
-	let Children:Vec<String> = Subtrees(Rows)
+pub fn Root(Rows: &[Digest_Row]) -> String {
+	let Children: Vec<String> = Subtrees(Rows)
 		.into_iter()
 		.map(|(Name, Root)| format!("{Name}\t{Root}"))
 		.collect();
@@ -282,18 +264,17 @@ pub fn Root(Rows:&[Digest_Row]) -> String {
 /// Subtree names whose recorded and current roots differ, in sorted order;
 /// subtrees present on only one side are included.
 pub fn Changed_Subtrees(
-	Recorded:&[Digest_Row],
+	Recorded: &[Digest_Row],
 
-	Current:&[Digest_Row],
+	Current: &[Digest_Row],
 ) -> Vec<String> {
-
-	let Left:BBTreeMap<String, String> =
+	let Left: BBTreeMap<String, String> =
 		Subtrees(Recorded).into_iter().collect();
 
-	let Right:BBTreeMap<String, String> =
+	let Right: BBTreeMap<String, String> =
 		Subtrees(Current).into_iter().collect();
 
-	let mut Names:Vec<String> =
+	let mut Names: Vec<String> =
 		Left.keys().chain(Right.keys()).cloned().collect();
 
 	Names.sort();
@@ -304,18 +285,19 @@ pub fn Changed_Subtrees(
 }
 
 /// Project one certificate digest row into the provenance row shape.
-pub fn From_Certificate_Row(Row:&Hosted::Certificate::DigestRow) -> Digest_Row {
-
+pub fn From_Certificate_Row(
+	Row: &Hosted::Certificate::DigestRow,
+) -> Digest_Row {
 	Digest_Row {
-		Path:Row.Path.clone(),
+		Path: Row.Path.clone(),
 
-		Kind:Row.Kind.clone(),
+		Kind: Row.Kind.clone(),
 
-		SHA256:Row.SHA256.clone(),
+		SHA256: Row.SHA256.clone(),
 
-		Bytes:Row.Bytes,
+		Bytes: Row.Bytes,
 
-		Policy:Row.Policy.clone(),
+		Policy: Row.Policy.clone(),
 	}
 }
 
@@ -323,50 +305,42 @@ pub fn From_Certificate_Row(Row:&Hosted::Certificate::DigestRow) -> Digest_Row {
 mod Test {
 	use super::*;
 
-	fn Row(Path:&str, SHA:&str, Bytes:u64) -> Digest_Row {
+	fn Row(Path: &str, SHA: &str, Bytes: u64) -> Digest_Row {
 		Digest_Row {
-			Path:Path.to_string(),
+			Path: Path.to_string(),
 
-			Kind:String::from("File"),
+			Kind: String::from("File"),
 
-			SHA256:SHA.to_string(),
+			SHA256: SHA.to_string(),
 
 			Bytes,
 
-			Policy:String::new(),
+			Policy: String::new(),
 		}
 	}
 
 	fn Sample() -> Vec<Digest_Row> {
 		vec![
 			Row("Element/A/One.rs", "aa", 1),
-
 			Row("Element/B/Two.rs", "bb", 2),
-
 			Row("Substrate/C/One.rs", "cc", 3),
-
 			Row("Target/Plan.json", "dd", 4),
 		]
 	}
 
 	/// Independent full verification: two row sets are equal iff every
 	/// canonical row appears with the same multiplicity.
-	fn Full_Equal(Left:&[Digest_Row], Right:&[Digest_Row]) -> bool {
-		let Canon = |Rows:&[Digest_Row]| {
-			let mut Out:Vec<String> = Rows
+	fn Full_Equal(Left: &[Digest_Row], Right: &[Digest_Row]) -> bool {
+		let Canon = |Rows: &[Digest_Row]| {
+			let mut Out: Vec<String> = Rows
 				.iter()
 				.map(|Each| {
 					format!(
 						"{}\t{}\t{}\t{}\t{}",
-
 						Each.Path,
-
 						Each.Kind,
-
 						Each.SHA256,
-
 						Each.Bytes,
-
 						Each.Policy
 					)
 				})
@@ -380,7 +354,7 @@ mod Test {
 		Canon(Left) == Canon(Right)
 	}
 
-	fn Subtree_Root(Rows:&[Digest_Row], Name:&str) -> Option<String> {
+	fn Subtree_Root(Rows: &[Digest_Row], Name: &str) -> Option<String> {
 		Subtrees(Rows)
 			.into_iter()
 			.find(|(Each, _)| Each == Name)
@@ -421,26 +395,22 @@ mod Test {
 
 		assert_eq!(
 			Changed_Subtrees(&Recorded, &Current),
-
 			vec![String::from("Substrate")]
 		);
 
 		assert_ne!(
 			Subtree_Root(&Recorded, "Substrate"),
-
 			Subtree_Root(&Current, "Substrate")
 		);
 
 		// The sibling subtrees keep their exact node digests.
 		assert_eq!(
 			Subtree_Root(&Recorded, "Element"),
-
 			Subtree_Root(&Current, "Element")
 		);
 
 		assert_eq!(
 			Subtree_Root(&Recorded, "Target"),
-
 			Subtree_Root(&Current, "Target")
 		);
 	}
@@ -457,7 +427,6 @@ mod Test {
 
 		assert_eq!(
 			Changed_Subtrees(&Recorded, &Removed),
-
 			vec![String::from("Substrate")]
 		);
 
@@ -470,7 +439,6 @@ mod Test {
 
 		assert_eq!(
 			Changed_Subtrees(&Recorded, &Partial),
-
 			vec![String::from("Element")]
 		);
 
@@ -480,7 +448,6 @@ mod Test {
 
 		assert_eq!(
 			Changed_Subtrees(&Recorded, &Added),
-
 			vec![String::from("Common")]
 		);
 	}
@@ -489,9 +456,8 @@ mod Test {
 	fn MerkleRootEqualityMatchesFullRowVerification() {
 		let Base = Sample();
 
-		let Mutations:Vec<Vec<Digest_Row>> = vec![
+		let Mutations: Vec<Vec<Digest_Row>> = vec![
 			Base.clone(),
-
 			{
 				let mut Rows = Base.clone();
 
@@ -499,7 +465,6 @@ mod Test {
 
 				Rows
 			},
-
 			{
 				let mut Rows = Base.clone();
 
@@ -507,7 +472,6 @@ mod Test {
 
 				Rows
 			},
-
 			{
 				let mut Rows = Base.clone();
 
@@ -515,7 +479,6 @@ mod Test {
 
 				Rows
 			},
-
 			{
 				let mut Rows = Base.clone();
 
@@ -523,7 +486,6 @@ mod Test {
 
 				Rows
 			},
-
 			{
 				let mut Rows = Base.clone();
 
@@ -531,7 +493,6 @@ mod Test {
 
 				Rows
 			},
-
 			{
 				let mut Rows = Base.clone();
 
@@ -539,7 +500,6 @@ mod Test {
 
 				Rows
 			},
-
 			{
 				let mut Rows = Base.clone();
 
@@ -547,7 +507,6 @@ mod Test {
 
 				Rows
 			},
-
 			{
 				let mut Rows = Base.clone();
 
@@ -562,13 +521,11 @@ mod Test {
 
 			assert_eq!(
 				Section(&Base) == Section(Other),
-
 				Full_Equal(&Base, Other)
 			);
 
 			assert_eq!(
 				Changed_Subtrees(&Base, Other).is_empty(),
-
 				Full_Equal(&Base, Other)
 			);
 		}
@@ -599,15 +556,15 @@ mod Test {
 	#[test]
 	fn CertificateRowProjectsIntoTheSharedLeafShape() {
 		let Cert = Hosted::Certificate::DigestRow {
-			Path:String::from("Inputs/One.txt"),
+			Path: String::from("Inputs/One.txt"),
 
-			Kind:String::from("File"),
+			Kind: String::from("File"),
 
-			SHA256:String::from("aa"),
+			SHA256: String::from("aa"),
 
-			Bytes:3,
+			Bytes: 3,
 
-			Policy:String::from("CheckedIn"),
+			Policy: String::from("CheckedIn"),
 		};
 
 		let Row = From_Certificate_Row(&Cert);

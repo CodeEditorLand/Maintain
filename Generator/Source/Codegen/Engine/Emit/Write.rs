@@ -27,17 +27,16 @@
 ///
 /// Returns `Enum::Manifest` naming the invalid effect, parse or write refusal.
 pub fn Fn(
-	At:&Path,
+	At: &Path,
 
-	Text:&str,
+	Text: &str,
 
-	Producer:&str,
+	Producer: &str,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Store:Option<&Path>,
+	Store: Option<&Path>,
 ) -> ErrorResultType<super::Struct::EngineEmit> {
-
 	Bytes::Fn(At, Text.as_bytes().to_vec(), Producer, DryRun, Store)
 }
 
@@ -45,24 +44,22 @@ pub mod Bytes;
 
 /// The one provenance header for a generated output path.
 pub fn Header(
-	At:&Path,
+	At: &Path,
 
-	Generator:&Hosted::Provenance::Emit::Generator,
+	Generator: &Hosted::Provenance::Emit::Generator,
 ) -> String {
-
 	Generator.Banner_At(At)
 }
 
 /// Build the canonical `Land.Certificate/1` envelope through the shared
 /// provenance emitter.
 pub fn Certificate(
-	Generator:&Hosted::Provenance::Emit::Generator,
+	Generator: &Hosted::Provenance::Emit::Generator,
 
-	Input:&Hosted::Derivation::Key,
+	Input: &Hosted::Derivation::Key,
 
-	Dependencies:&[Hosted::Derivation::Dependency],
+	Dependencies: &[Hosted::Derivation::Dependency],
 ) -> Hosted::Derivation::Certificate {
-
 	Hosted::Provenance::Emit::Draft(Generator, Input, Dependencies)
 }
 
@@ -72,12 +69,11 @@ pub fn Certificate(
 ///
 /// Returns a message when the certificate cannot be serialized.
 pub fn Certificate_JSON(
-	Certificate:&Hosted::Derivation::Certificate,
+	Certificate: &Hosted::Derivation::Certificate,
 ) -> Result<String, String> {
-
 	Hosted::Provenance::Emit::JSON(Certificate)
 }
 
 use std::path::Path;
 
-use crate::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use crate::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

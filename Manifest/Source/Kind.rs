@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ManifestKindEnum`: the closed set `Cargo`, `NPM`, `Python`, each with an explicit
-//!   clap value name (`Cargo`, `NPM`, `Python`).
+//! - `ManifestKindEnum`: the closed set `Cargo`, `NPM`, `Python`, each with an
+//!   explicit clap value name (`Cargo`, `NPM`, `Python`).
 //! - `MUST NOT` add a catch-all variant; an unclassified file never becomes a
 //!   manifest.
 //! - Refuses a free-form string: the ecosystem is the enum type, not a string
@@ -20,7 +20,6 @@
 /// Which ecosystem owns one manifest.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum ManifestKindEnum {
-
 	/// A `Cargo.toml`, whose entries live in dependency sections.
 	#[value(name = "Cargo")]
 	Cargo,

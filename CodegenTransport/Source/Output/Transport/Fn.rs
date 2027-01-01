@@ -5,11 +5,11 @@
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the model through
 //!   `DeriveTransport::Transport::Fn`, validate it with
 //!   `Common::Transport::Manifest::Validate::Manifest`, project the canonical
-//!   canonical `Common::Notice::SurfaceDescriptor` (`Container<SurfaceKind>`) rows through
-//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Fn` (NoticeID + Body, including
-//!   the SkyEvent, SwallowPolicy and DisablePolicy policy rows formerly owned by
-//!   DispatchGraph), emit the universal Graph edges and type-shape catalog, and
-//!   write each generated file through
+//!   canonical `Common::Notice::SurfaceDescriptor` (`Container<SurfaceKind>`)
+//!   rows through `DeriveTransport::Transport::Project::SurfaceDescriptor::Fn`
+//!   (NoticeID + Body, including the SkyEvent, SwallowPolicy and DisablePolicy
+//!   policy rows formerly owned by DispatchGraph), emit the universal Graph
+//!   edges and type-shape catalog, and write each generated file through
 //!   `Generator::Codegen::Engine::Emit::Write` only when its bytes differ and
 //!   `DryRun` is false; return whether any file changed. The manifest is
 //!   emitted as
@@ -29,29 +29,31 @@
 //!   refuses a missing, duplicate, disabled or uncovered process row; the
 //!   per-process/per-schema Catalog measurement stays with `Summary`.
 //! - `MUST` derive the rows, never read the committed manifest as input
-//!   (mechanism: `DeriveTransport::Transport::Fn` reads only the source tables).
+//!   (mechanism: `DeriveTransport::Transport::Fn` reads only the source
+//!   tables).
 //! - Each rendered file probes the shared `Hosted::Stage::Cache` through
-//!   `Output::Batch::Bytes`/`Emit::Skip::Begin` with the canonical derived-model
-//!   or dispatch-row material, renderer identity and producer before rendering
-//!   and parsing the generated Rust; a hit whose existing output still has its
-//!   recorded SHA-256 skips rendering and writing, missed files render and
-//!   parse concurrently on the bounded ordered pool, then write through the one
-//!   write stage in declaration order and record their pre-render markers on a
-//!   real run.
+//!   `Output::Batch::Bytes`/`Emit::Skip::Begin` with the canonical
+//!   derived-model or dispatch-row material, renderer identity and producer
+//!   before rendering and parsing the generated Rust; a hit whose existing
+//!   output still has its recorded SHA-256 skips rendering and writing, missed
+//!   files render and parse concurrently on the bounded ordered pool, then
+//!   write through the one write stage in declaration order and record their
+//!   pre-render markers on a real run.
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
 //!   and compares without writing).
 //! - Emits the universal Graph edges from the same descriptor rows through
-//!   `DeriveTransport::Transport::Project::SurfaceGraph`: typed
-//!   canonical `Common::Notice::Link<R>`/`Edge<R>` accessors, consumer OwnerGate/Router/
+//!   `DeriveTransport::Transport::Project::SurfaceGraph`: typed canonical
+//!   `Common::Notice::Link<R>`/`Edge<R>` accessors, consumer OwnerGate/Router/
 //!   Codec/EffectLedger lookups, and `Store::Derived::SurfaceDescriptor`
-//!   `RowKind = Edge` / `GraphSummary` rows. `SurfaceGraph::Validate` builds the
-//!   closure graph through `Common::Surface::Gap::Graph::Build`/`Evaluate` and refuses a
-//!   missing, extra, duplicate or unknown edge before any write.
-//! - A real run publishes the canonical `Common::Notice::TypeDescriptor` rows through
-//!   `Store::Derived::Ontology::Publish` (kind `TypeDescriptor`) alongside the
-//!   SurfaceDescriptor and Process rows; the publication validates the descriptor,
-//!   registry and graph laws on the persisted rows, and
-//!   `Store::Knowledge::Carrier::Project` projects them into Container/facet rows.
+//!   `RowKind = Edge` / `GraphSummary` rows. `SurfaceGraph::Validate` builds
+//!   the closure graph through `Common::Surface::Gap::Graph::Build`/`Evaluate`
+//!   and refuses a missing, extra, duplicate or unknown edge before any write.
+//! - A real run publishes the canonical `Common::Notice::TypeDescriptor` rows
+//!   through `Store::Derived::Ontology::Publish` (kind `TypeDescriptor`)
+//!   alongside the SurfaceDescriptor and Process rows; the publication
+//!   validates the descriptor, registry and graph laws on the persisted rows,
+//!   and `Store::Knowledge::Carrier::Project` projects them into
+//!   Container/facet rows.
 //! - Refuses a derivation, validation, rendering or write failure as
 //!   `Enum::Manifest`.
 //!
@@ -63,85 +65,110 @@
 //! - Does not verify that a row's handler executes or that a wire is mounted;
 //!   the coverage tests check the source-to-manifest relation.
 
-/// Emit the generated Rust transport manifest and SurfaceDescriptor projections.
+/// Emit the generated Rust transport manifest and SurfaceDescriptor
+/// projections.
 ///
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when the rows cannot be derived, validated or
 /// rendered, or when a target cannot be compared or written.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
-
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let Model = ::DeriveTransport::Transport::Fn::Fn(LandRoot)?;
 
 	Common::Transport::Manifest::Validate::Manifest(
 		&Model.Entries,
-
 		&Model.Channels,
 	)
 	.map_err(|Why| RuntimeErrorEnum::Manifest(format!("transport: {Why}")))?;
 
 	let Model_Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
 		"transport-model",
-
 		std::slice::from_ref(&Model),
 	);
 
 	::DeriveTransport::Transport::Project::SurfaceRows::Ensure(LandRoot)
-		.map_err(|Why| RuntimeErrorEnum::Manifest(format!("surface-rows: {Why}")))?;
+		.map_err(|Why| {
+			RuntimeErrorEnum::Manifest(format!("surface-rows: {Why}"))
+		})?;
 
 	let SurfaceRows =
-		::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(&Model, LandRoot)
-			.map_err(|Why| RuntimeErrorEnum::Manifest(format!("surface-descriptor: {Why}")))?;
+		::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
+			&Model, LandRoot,
+		)
+		.map_err(|Why| {
+			RuntimeErrorEnum::Manifest(format!("surface-descriptor: {Why}"))
+		})?;
 
-	let SurfaceBodies:Vec<Common::Surface::Descriptor::Struct> =
+	let SurfaceBodies: Vec<Common::Surface::Descriptor::Struct> =
 		SurfaceRows.iter().map(|Row| Row.Body.clone()).collect();
 
-	let SurfaceMeasured = Common::Surface::Measurement::Struct::Count(&SurfaceBodies);
+	let SurfaceMeasured =
+		Common::Surface::Measurement::Struct::Count(&SurfaceBodies);
 
 	let SurfaceGraphEdges =
-		::DeriveTransport::Transport::Project::SurfaceGraph::Edges(&SurfaceRows)
-			.map_err(|Why| RuntimeErrorEnum::Manifest(format!("surface-graph: {Why}")))?;
+		::DeriveTransport::Transport::Project::SurfaceGraph::Edges(
+			&SurfaceRows,
+		)
+		.map_err(|Why| {
+			RuntimeErrorEnum::Manifest(format!("surface-graph: {Why}"))
+		})?;
 
 	::DeriveTransport::Transport::Project::SurfaceGraph::Validate(
 		&SurfaceRows,
-
 		&SurfaceGraphEdges,
 	)
-	.map_err(|Why| RuntimeErrorEnum::Manifest(format!("surface-graph: {Why}")))?;
+	.map_err(|Why| {
+		RuntimeErrorEnum::Manifest(format!("surface-graph: {Why}"))
+	})?;
 
 	let Surface_Material =
 		::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
 			"surface-descriptor",
-
 			&SurfaceRows,
 		);
 
-	let TypeShape_Catalog = ::DeriveTransport::Transport::Project::TypeShape::Fn(LandRoot)
-		.map_err(|Why| RuntimeErrorEnum::Manifest(format!("type-shape-catalog: {Why}")))?;
+	let TypeShape_Catalog =
+		::DeriveTransport::Transport::Project::TypeShape::Fn(LandRoot)
+			.map_err(|Why| {
+				RuntimeErrorEnum::Manifest(format!("type-shape-catalog: {Why}"))
+			})?;
 
 	let TypeShape_Rows: Vec<Common::Notice::TypeDescriptor> =
 		TypeShape_Catalog.Descriptors().into_iter().cloned().collect();
 
-	let TypeShape_Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
-		"type-descriptor-catalog",
+	let TypeShape_Material =
+		::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
+			"type-descriptor-catalog",
+			&TypeShape_Rows,
+		);
 
-		&TypeShape_Rows,
-	);
+	let Process_Rows = ::DeriveTransport::Transport::Project::Process::Fn(
+		LandRoot,
+	)
+	.map_err(|Why| RuntimeErrorEnum::Manifest(format!("process: {Why}")))?;
 
-	let Process_Rows = ::DeriveTransport::Transport::Project::Process::Fn(LandRoot)
-		.map_err(|Why| RuntimeErrorEnum::Manifest(format!("process: {Why}")))?;
-
-	let Process_Bodies:Vec<Common::Surface::Process::Row> =
+	let Process_Bodies: Vec<Common::Surface::Process::Row> =
 		Process_Rows.iter().map(|Row| Row.Body.clone()).collect();
 
-	Common::Surface::Process::Coverage_Gate(&Process_Bodies, &["MainThreadProtocol", "SurfaceDescriptor", "ExtensionAPI"])
-		.map_err(|Why| RuntimeErrorEnum::Manifest(format!("process-coverage: {Why}")))?;
+	Common::Surface::Process::Coverage_Gate(
+		&Process_Bodies,
+		&["MainThreadProtocol", "SurfaceDescriptor", "ExtensionAPI"],
+	)
+	.map_err(|Why| {
+		RuntimeErrorEnum::Manifest(format!("process-coverage: {Why}"))
+	})?;
 
-	let Process_Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Rows("process", &Process_Rows);
+	let Process_Material =
+		::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
+			"process",
+			&Process_Rows,
+		);
 
-	let ProcessRustPath = LandRoot.join("Element/Mountain/Configuration/Generated/Transport/Process.rs");
+	let ProcessRustPath = LandRoot
+		.join("Element/Mountain/Configuration/Generated/Transport/Process.rs");
 
-	let ProcessTsPath = LandRoot.join("Element/Wind/Source/Transport/Generated/Process.ts");
+	let ProcessTsPath =
+		LandRoot.join("Element/Wind/Source/Transport/Generated/Process.ts");
 
 	let SurfaceRustPath = LandRoot.join(
 		"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
@@ -154,9 +181,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let Changed = ::CodegenOutput::Output::Batch::Bytes(
 		LandRoot,
-
 		DryRun,
-
 		vec![
 			::CodegenOutput::Output::Batch::Job {
 				At: RustPath,
@@ -175,7 +200,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(Rust.into_bytes())
 				}),
 			},
-
 			::CodegenOutput::Output::Batch::Job {
 				At: SurfaceRustPath,
 				Producer: super::Constants::Producer::Const,
@@ -197,7 +221,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(SurfaceRust.into_bytes())
 				}),
 			},
-
 			::CodegenOutput::Output::Batch::Job {
 				At: SurfaceTsPath,
 				Producer: super::Constants::Producer::Const,
@@ -213,9 +236,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(SurfaceTs.into_bytes())
 				}),
 			},
-
 			::CodegenOutput::Output::Batch::Job {
-				At: LandRoot.join("Element/Common/Configuration/Source/Generated/TypeDescriptorCatalog.rs"),
+				At: LandRoot.join(
+					"Element/Common/Configuration/Source/Generated/TypeDescriptorCatalog.rs",
+				),
 				Producer: super::Constants::Producer::Const,
 				Renderer: "Codegen::Output::Transport::TypeDescriptor::RenderRust/1",
 				Material: TypeShape_Material.clone(),
@@ -224,13 +248,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 						.map_err(|Why| RuntimeErrorEnum::Manifest(format!("type-shape-catalog: {Why}")))?;
 
 					syn::parse_file(&TypeShapeRust).map_err(|Why| {
-						RuntimeErrorEnum::Manifest(format!("type-shape-catalog: generated Rust does not parse: {Why}"))
+						RuntimeErrorEnum::Manifest(format!(
+							"type-shape-catalog: generated Rust does not parse: {Why}"
+						))
 					})?;
 
 					Ok(TypeShapeRust.into_bytes())
 				}),
 			},
-
 			::CodegenOutput::Output::Batch::Job {
 				At: ProcessRustPath,
 				Producer: super::Constants::Producer::Const,
@@ -239,18 +264,23 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				Render: Box::new(|| {
 					let ProcessRust = ::DeriveTransport::Transport::Project::Process::RenderRust(&Process_Rows);
 
-					syn::parse_file(&ProcessRust).map_err(|Why| RuntimeErrorEnum::Manifest(format!("process: generated Rust does not parse: {Why}")))?;
+					syn::parse_file(&ProcessRust).map_err(|Why| {
+						RuntimeErrorEnum::Manifest(format!(
+							"process: generated Rust does not parse: {Why}"
+						))
+					})?;
 
 					Ok(ProcessRust.into_bytes())
 				}),
 			},
-
 			::CodegenOutput::Output::Batch::Job {
 				At: ProcessTsPath,
 				Producer: super::Constants::Producer::Const,
 				Renderer: "Codegen::Output::Transport::Process::RenderTs/1",
 				Material: Process_Material,
-				Render: Box::new(|| Ok(::DeriveTransport::Transport::Project::Process::RenderTs(&Process_Rows).into_bytes())),
+				Render: Box::new(|| {
+					Ok(::DeriveTransport::Transport::Project::Process::RenderTs(&Process_Rows).into_bytes())
+				}),
 			},
 		],
 	)?;
@@ -262,13 +292,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		let Source_Digest = Hosted::Digest::Bytes::Fn(
 			format!(
 				"{}:{}:{}:{}",
-
 				SurfaceRows.len(),
-
 				SurfaceMeasured.Total,
-
 				SurfaceMeasured.Weight,
-
 				SurfaceGraphEdges.len()
 			)
 			.as_bytes(),
@@ -285,34 +311,48 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 			.map_err(|Why| RuntimeErrorEnum::Manifest(format!("surface-descriptor: {Why}")))?;
 
 		Store::Derived::Publish::Fn(&Store_Path, &Derived).map_err(|Why| {
-			RuntimeErrorEnum::Manifest(format!("surface-descriptor: publish: {Why}"))
+			RuntimeErrorEnum::Manifest(format!(
+				"surface-descriptor: publish: {Why}"
+			))
 		})?;
 
-		let Process_Digest = Hosted::Digest::Bytes::Fn(format!("process:{}", Process_Rows.len()).as_bytes());
+		let Process_Digest = Hosted::Digest::Bytes::Fn(
+			format!("process:{}", Process_Rows.len()).as_bytes(),
+		);
 
-		let Process_Derived = ::DeriveTransport::Transport::Project::Process::Derived_Rows(&Process_Rows, &Process_Digest);
+		let Process_Derived =
+			::DeriveTransport::Transport::Project::Process::Derived_Rows(
+				&Process_Rows,
+				&Process_Digest,
+			);
 
-		Store::Derived::Publish::Fn(&Store_Path, &Process_Derived).map_err(|Why| {
-			RuntimeErrorEnum::Manifest(format!("process: publish: {Why}"))
-		})?;
+		Store::Derived::Publish::Fn(&Store_Path, &Process_Derived).map_err(
+			|Why| {
+				RuntimeErrorEnum::Manifest(format!("process: publish: {Why}"))
+			},
+		)?;
 
-		::DeriveTransport::Transport::Project::Process::Published_Gate(LandRoot).map_err(|Why| {
+		::DeriveTransport::Transport::Project::Process::Published_Gate(
+			LandRoot,
+		)
+		.map_err(|Why| {
 			RuntimeErrorEnum::Manifest(format!("process-coverage: {Why}"))
 		})?;
 
 		let TypeDescriptor_Digest = Hosted::Digest::Bytes::Fn(
-			format!("type-descriptor-catalog:{}", TypeShape_Catalog.Len()).as_bytes(),
+			format!("type-descriptor-catalog:{}", TypeShape_Catalog.Len())
+				.as_bytes(),
 		);
 
 		Store::Derived::Ontology::Publish(
 			&Store_Path,
-
 			&TypeShape_Catalog,
-
 			&TypeDescriptor_Digest,
 		)
 		.map_err(|Why| {
-			RuntimeErrorEnum::Manifest(format!("type-descriptor: publish: {Why}"))
+			RuntimeErrorEnum::Manifest(format!(
+				"type-descriptor: publish: {Why}"
+			))
 		})?;
 	}
 
@@ -321,4 +361,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Support::Scratch: A fresh scratch directory with a tree's `doc/` in place.
 
 /// A fresh scratch directory with a tree's `doc/` in place.
-pub(crate) fn Fn(Name:&str) -> PathBuf {
+pub(crate) fn Fn(Name: &str) -> PathBuf {
 	let At = TestSupport::Scratch::Dir::Fn("maintain-doc", Name);
 
 	fs::create_dir_all(At.join(Tree::Path).join("doc")).expect("scratch");
@@ -11,10 +11,7 @@ pub(crate) fn Fn(Name:&str) -> PathBuf {
 
 use std::{
 	fs,
-	path::{
-		Path,
-		PathBuf,
-	},
+	path::{Path, PathBuf},
 };
 
 use ::DocumentationCore::Tree;

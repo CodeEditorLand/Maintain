@@ -14,4 +14,4 @@
 ///
 /// This is a declared Land policy: upstream names the channel, Land decides
 /// which Mountain wire prefix carries it.
-pub const Const:&str = "file";
+pub const Const: &str = "file";

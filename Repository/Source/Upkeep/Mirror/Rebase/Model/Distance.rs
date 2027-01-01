@@ -3,29 +3,24 @@
 /// How far one repository's two branches sit apart, and the commits they name.
 #[derive(Clone)]
 pub struct ModelDistance {
-
 	/// Commits `Patch` carries that `Mirror` does not.
-	pub Ahead:usize,
+	pub Ahead: usize,
 
 	/// Commits `Mirror` carries that `Patch` does not.
-	pub Behind:usize,
+	pub Behind: usize,
 
 	/// The commit `Patch` names.
-	pub From:git2::Oid,
+	pub From: git2::Oid,
 
 	/// The commit `Mirror` names.
-	pub Onto:git2::Oid,
+	pub Onto: git2::Oid,
 }
-
 
 // Canonical RepositoryModelDistance Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelDistanceKind,
-
 	"RepositoryModelDistance",
-
 	ModelDistance,
-
 	Columns = ["Ahead", "Behind", "From", "Onto"]
 );
 
@@ -33,9 +28,11 @@ Carrier::Define_Container_Kind!(
 pub type ModelDistanceContainer = Carrier::Row<ModelDistanceKind>;
 
 impl ModelDistance {
-
 	/// Wraps this ModelDistance row as one canonical Container row.
 	pub fn As_Container(&self) -> ModelDistanceContainer {
-		ModelDistanceContainer::From_Body(format!("RepositoryModelDistance:{}", self.Ahead), self.clone())
+		ModelDistanceContainer::From_Body(
+			format!("RepositoryModelDistance:{}", self.Ahead),
+			self.clone(),
+		)
 	}
 }

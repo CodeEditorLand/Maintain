@@ -10,7 +10,6 @@
 
 /// A declaration node, however the statement wraps it.
 pub enum ModuleNode<'a, 'b> {
-
 	Interface(&'b TSInterfaceDeclaration<'a>),
 
 	Class(&'b Class<'a>),

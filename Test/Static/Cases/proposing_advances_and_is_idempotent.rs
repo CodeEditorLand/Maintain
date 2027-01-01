@@ -4,7 +4,6 @@
 /// dry run and returns empty on a repeat.
 #[test]
 fn Proposing_Advances_And_Is_Idempotent() {
-
 	let Fixture = Fixture::New("propose");
 
 	let Store = Fixture.Store();
@@ -14,22 +13,17 @@ fn Proposing_Advances_And_Is_Idempotent() {
 	let Mined = M!(Store::Knowledge::Mined::Read(&Store) |> Default);
 
 	assert_eq!(
-		::Mine::Propose::Fn(&Store, &Mined, &[], true)
-			.expect("dry propose"),
-
+		::Mine::Propose::Fn(&Store, &Mined, &[], true).expect("dry propose"),
 		vec![String::from("motif-registerFoo")]
 	);
 
 	assert!(
 		M!(Store::Knowledge::Candidate::Read(&Store) |> Default).is_empty(),
-
 		"a dry propose writes nothing"
 	);
 
 	assert_eq!(
-		::Mine::Propose::Fn(&Store, &Mined, &[], false)
-			.expect("propose"),
-
+		::Mine::Propose::Fn(&Store, &Mined, &[], false).expect("propose"),
 		vec![String::from("motif-registerFoo")]
 	);
 
@@ -49,7 +43,6 @@ fn Proposing_Advances_And_Is_Idempotent() {
 		::Mine::Propose::Fn(&Store, &Mined, &Candidates, false)
 			.expect("second")
 			.is_empty(),
-
 		"an already proposed motif is not proposed again"
 	);
 }

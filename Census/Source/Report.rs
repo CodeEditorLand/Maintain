@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CensusReportRow`: the counts for one tree walk: `Files`, `Lines`, `Tests`,
-//!   panic-prone token counts, `Raw_Cfg`, `Build_Script_Lines`,
+//! - `CensusReportRow`: the counts for one tree walk: `Files`, `Lines`,
+//!   `Tests`, panic-prone token counts, `Raw_Cfg`, `Build_Script_Lines`,
 //!   `Element_Assemblies` and `Materials`.
 //!
 //! ## Limits
@@ -13,7 +13,6 @@
 /// The counts for one tree walk.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CensusReportRow {
-
 	/// Number of `.rs` files read.
 	pub Files: usize,
 

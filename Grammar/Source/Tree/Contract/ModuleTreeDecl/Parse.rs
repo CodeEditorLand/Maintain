@@ -10,18 +10,17 @@
 //!   owns the shared contract.
 
 impl Parse for ContractModuleTreeDecl {
+	fn parse(Input: ParseStream) -> syn::Result<Self> {
+		let mut Module: Option<Ident> = None;
 
-	fn parse(Input:ParseStream) -> syn::Result<Self> {
-		let mut Module:Option<Ident> = None;
+		let mut Directory: Option<LitStr> = None;
 
-		let mut Directory:Option<LitStr> = None;
+		let mut Family: Option<LitStr> = None;
 
-		let mut Family:Option<LitStr> = None;
-
-		let mut Surfaces:Option<LitStr> = None;
+		let mut Surfaces: Option<LitStr> = None;
 
 		while !Input.is_empty() {
-			let Key:Ident = Input.parse()?;
+			let Key: Ident = Input.parse()?;
 
 			Input.parse::<Token![:]>()?;
 
@@ -37,14 +36,13 @@ impl Parse for ContractModuleTreeDecl {
 				Other => {
 					return Err(syn::Error::new(
 						Key.span(),
-
 						format!("unknown ModuleTree key `{Other}`"),
 					));
 				},
 			}
 
 			if Input.peek(Token![,]) {
-				let _Comma:Token![,] = Input.parse()?;
+				let _Comma: Token![,] = Input.parse()?;
 			}
 		}
 
@@ -54,7 +52,6 @@ impl Parse for ContractModuleTreeDecl {
 			None => {
 				return Err(syn::Error::new(
 					proc_macro2::Span::call_site(),
-
 					"ModuleTree requires a `Directory`",
 				));
 			},

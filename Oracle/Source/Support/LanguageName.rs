@@ -9,8 +9,7 @@
 //! - One leaf of `Oracle::Support`; the parent module owns the shared contract.
 
 /// The language name a report carries.
-pub fn Fn(FilePath:&str) -> String {
-
+pub fn Fn(FilePath: &str) -> String {
 	match Syntactic::TypeScript::SourceType::Fn::Fn(Path::new(FilePath)) {
 		Some(Kind) if Kind.is_typescript() => "typescript".to_string(),
 

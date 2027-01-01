@@ -23,30 +23,29 @@
 ///
 /// Returns `Enum::Manifest` naming the invalid effect, parse or write refusal.
 pub fn Fn(
-	At:&Path,
+	At: &Path,
 
-	Bytes:Vec<u8>,
+	Bytes: Vec<u8>,
 
-	Producer:&str,
+	Producer: &str,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Store:Option<&Path>,
+	Store: Option<&Path>,
 ) -> ErrorResultType<super::super::Struct::EngineEmit> {
-
 	let Effect = Effect::GenerationEffect::Write {
-		Path:At.display().to_string(),
+		Path: At.display().to_string(),
 
 		Bytes,
 
-		Producer:Producer.to_string(),
+		Producer: Producer.to_string(),
 	};
 
 	let Outcome = super::super::Apply::Fn(&Effect, DryRun, Store)?;
 
 	Ok(super::super::Struct::EngineEmit {
-		Path:At.to_path_buf(),
-		Changed:Outcome.Changed,
+		Path: At.to_path_buf(),
+		Changed: Outcome.Changed,
 	})
 }
 
@@ -54,4 +53,4 @@ use std::path::Path;
 
 use Store::Build::Generation::Effect;
 
-use crate::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use crate::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

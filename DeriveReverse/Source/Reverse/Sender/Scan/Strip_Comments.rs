@@ -7,12 +7,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns
+//!   the shared contract.
 
 /// Remove Rust line and block comments without touching string literals.
-pub fn Fn(Text:&str) -> String {
-
+pub fn Fn(Text: &str) -> String {
 	let mut Out = String::new();
 
 	let mut Cursor = 0;
@@ -25,7 +24,6 @@ pub fn Fn(Text:&str) -> String {
 
 	while Cursor < Text.len() {
 		let Some((Char, Length)) = Hosted::Text::Next_Char::Fn(Text, Cursor)
-
 		else {
 			break;
 		};
@@ -65,7 +63,6 @@ pub fn Fn(Text:&str) -> String {
 			if Char == '\\' {
 				if let Some((Escaped, Width)) =
 					Hosted::Text::Next_Char::Fn(Text, Cursor + Length)
-
 				{
 					Out.push(Escaped);
 

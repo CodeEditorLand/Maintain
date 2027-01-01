@@ -6,9 +6,9 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveImplementation::Implementation::Path::Routes`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveImplementation::Implementation::Path::Routes`; the
+//!   parent module owns the shared contract.
 
 /// The authored Vine route table.
-pub const Const:&str =
+pub const Const: &str =
 	"Element/Vine/Configuration/Source/Route/Table/Routes.rs";

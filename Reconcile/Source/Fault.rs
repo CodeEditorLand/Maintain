@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ReconcileFaultEnum`: why a reconciliation could not be performed: `Plan`, `Receipt` and
-//!   `Variant`.
+//! - `ReconcileFaultEnum`: why a reconciliation could not be performed: `Plan`,
+//!   `Receipt` and `Variant`.
 //! - `ImplDisplay`: the `Display` message for each fault.
 //!
 //! ## Limits
@@ -17,7 +17,6 @@ pub mod ImplDisplay;
 /// Why a reconciliation could not be performed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ReconcileFaultEnum {
-
 	/// The plan could not be checked or read.
 	Plan(String),
 

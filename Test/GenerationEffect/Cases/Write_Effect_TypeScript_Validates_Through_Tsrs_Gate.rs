@@ -53,4 +53,7 @@ fn Write_Effect_TypeScript_Validates_Through_Tsrs_Gate() {
 
 use ::Generator::Codegen::Engine::Emit;
 
-use crate::Support::{Scratch::SupportScratch as Scratch, Write_At::Fn as Write_At};
+use crate::Support::{
+	Scratch::SupportScratch as Scratch,
+	Write_At::Fn as Write_At,
+};

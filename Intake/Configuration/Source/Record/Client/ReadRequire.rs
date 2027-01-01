@@ -11,14 +11,13 @@
 //!   contract.
 
 impl RecordClient {
-
 	/// Read a `Require` document and declare it as a build input.
 	///
 	/// # Errors
 	///
 	/// Returns `Err` when the watch cannot be emitted, the file cannot be
 	/// read, or its length exceeds `RequireLimit`.
-	pub fn ReadRequire(Path:&Path) -> Result<String> {
+	pub fn ReadRequire(Path: &Path) -> Result<String> {
 		Compositional::Build::Build::BuildBuild::Emit_Watch(
 			&Path.display().to_string(),
 		)?;
@@ -29,9 +28,7 @@ impl RecordClient {
 			Err(Cause) => {
 				return Err(format!(
 					"cannot read {}: {}",
-
 					Path.display(),
-
 					Cause
 				));
 			},
@@ -43,11 +40,8 @@ impl RecordClient {
 			false => {
 				Err(format!(
 					"{} is {} bytes, above the {} byte budget",
-
 					Path.display(),
-
 					Text.len(),
-
 					crate::Contract::RequireLimit::Const
 				))
 			},
@@ -58,5 +52,4 @@ impl RecordClient {
 use std::{fs, path::Path};
 
 use crate::Contract::Result::ContractResultType as Result;
-
 use super::RecordClient;

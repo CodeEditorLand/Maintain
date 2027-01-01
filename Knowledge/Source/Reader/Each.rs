@@ -10,7 +10,6 @@
 //! - Propagates the read error from `ReadOnly::KnowledgeReadOnly::Each`.
 
 impl KnowledgeReader {
-
 	/// Read every record in one table through the read-only handle.
 	///
 	/// # Errors
@@ -19,8 +18,10 @@ impl KnowledgeReader {
 	pub fn Each(
 		&self,
 
-		Table:redb::TableDefinition<'static, &'static str, &'static [u8]>,
-	) -> ::Generator::Runtime::Error::Result::ErrorResultType<Vec<(String, Vec<u8>)>> {
+		Table: redb::TableDefinition<'static, &'static str, &'static [u8]>,
+	) -> ::Generator::Runtime::Error::Result::ErrorResultType<
+		Vec<(String, Vec<u8>)>,
+	> {
 		self.Store.Each(Table)
 	}
 }

@@ -45,22 +45,23 @@
 /// Proposals declared by a pinned marketplace built-in whose manifest is not in
 /// the upstream `extensions/` tree. Keyed by the exact pin `name@version` from
 /// upstream `product.json` `builtInExtensions`; a pin without a row declares no
-/// proposals. The `pinned_proposals_table_agrees_with_pins_and_staged_manifests`
+/// proposals. The
+/// `pinned_proposals_table_agrees_with_pins_and_staged_manifests`
 /// and `pinned_proposals_gate_refuses_missing_or_drifted_rows` tests gate
 /// every row against the upstream `builtInExtensions` pins and the staged
 /// manifest when one is present.
-const PINNED_PROPOSALS:&[(&str, &str, &[&str])] = &[(
+const PINNED_PROPOSALS: &[(&str, &str, &[&str])] = &[(
 	"ms-vscode.js-debug",
-
 	"1.151.0",
-
 	&["browser", "portsAttributes", "tunnels", "workspaceTrust"],
 )];
 
 /// The `PINNED_PROPOSALS` row for one pinned `name@version`, when the authored
 /// table covers that exact pin.
-fn Pinned_Proposal_Row(Name:&str, Version:&str) -> Option<&'static [&'static str]> {
-
+fn Pinned_Proposal_Row(
+	Name: &str,
+	Version: &str,
+) -> Option<&'static [&'static str]> {
 	PINNED_PROPOSALS
 		.iter()
 		.find(|(Each_Name, Each_Version, _)| {
@@ -77,8 +78,7 @@ fn Pinned_Proposal_Row(Name:&str, Version:&str) -> Option<&'static [&'static str
 /// without staged marketplace output: a staged manifest, when present, still
 /// wins in `Collect` (`Staged_Pinned_Proposals`), and this function reports
 /// only what the clean-checkout fallback would grant.
-fn Clean_Checkout_Pinned_Proposals(LandRoot:&Path) -> Map<String, Value> {
-
+fn Clean_Checkout_Pinned_Proposals(LandRoot: &Path) -> Map<String, Value> {
 	let mut Grants = Map::new();
 
 	for (Name, Version) in Pinned_Builtins(LandRoot) {
@@ -86,7 +86,7 @@ fn Clean_Checkout_Pinned_Proposals(LandRoot:&Path) -> Map<String, Value> {
 			continue;
 		};
 
-		let mut Enabled:Vec<String> =
+		let mut Enabled: Vec<String> =
 			Proposals.iter().map(|Each| (*Each).to_string()).collect();
 
 		Enabled.sort();
@@ -99,7 +99,6 @@ fn Clean_Checkout_Pinned_Proposals(LandRoot:&Path) -> Map<String, Value> {
 
 		Grants.insert(
 			Name.to_ascii_lowercase(),
-
 			Value::Array(Enabled.into_iter().map(Value::String).collect()),
 		);
 	}
@@ -113,12 +112,11 @@ fn Clean_Checkout_Pinned_Proposals(LandRoot:&Path) -> Map<String, Value> {
 ///
 /// Returns `Enum::Manifest` when the upstream extensions directory cannot be
 /// read.
-pub fn Collect(LandRoot:&Path) -> ErrorResultType<Value> {
-
+pub fn Collect(LandRoot: &Path) -> ErrorResultType<Value> {
 	let Root =
 		LandRoot.join(::Generator::Fact::Upstream_Root).join("extensions");
 
-	let Excluded:Vec<String> = Rest::Exclude::Family::Fn()
+	let Excluded: Vec<String> = Rest::Exclude::Family::Fn()
 		.into_iter()
 		.filter(|Each| Each.Identity == "BuiltIn")
 		.flat_map(|Each| {
@@ -132,7 +130,7 @@ pub fn Collect(LandRoot:&Path) -> ErrorResultType<Value> {
 		RuntimeErrorEnum::Manifest(format!("{}: {}", Root.display(), Cause))
 	})?;
 
-	let mut Directories:Vec<(String, PathBuf)> = Vec::new();
+	let mut Directories: Vec<(String, PathBuf)> = Vec::new();
 
 	for Entry in Entries.flatten() {
 		let Directory = Entry.path();
@@ -145,7 +143,6 @@ pub fn Collect(LandRoot:&Path) -> ErrorResultType<Value> {
 			.file_name()
 			.and_then(|Each| Each.to_str())
 			.map(str::to_string)
-
 		else {
 			continue;
 		};
@@ -167,7 +164,7 @@ pub fn Collect(LandRoot:&Path) -> ErrorResultType<Value> {
 	// among themselves, and a pinned marketplace built-in sorts where its
 	// staged directory name would (`ms-vscode.js-debug` between `mermaid-*`
 	// and `npm`).
-	let mut Collected:Vec<(String, String, Vec<String>)> = Vec::new();
+	let mut Collected: Vec<(String, String, Vec<String>)> = Vec::new();
 
 	for (Directory_Name, Directory) in Directories {
 		let ManifestPath = Directory.join("package.json");
@@ -176,16 +173,14 @@ pub fn Collect(LandRoot:&Path) -> ErrorResultType<Value> {
 			continue;
 		};
 
-		let Some(Manifest) =
-			serde_json::from_reader::<_, Value>(std::io::BufReader::new(Handle))
-				.ok()
-
-		else {
+		let Some(Manifest) = serde_json::from_reader::<_, Value>(
+			std::io::BufReader::new(Handle),
+		)
+		.ok() else {
 			continue;
 		};
 
 		let Some(Publisher) = Manifest.get("publisher").and_then(Value::as_str)
-
 		else {
 			continue;
 		};
@@ -210,9 +205,7 @@ pub fn Collect(LandRoot:&Path) -> ErrorResultType<Value> {
 
 		Collected.push((
 			Directory_Name,
-
 			format!("{Publisher}.{Name}").to_ascii_lowercase(),
-
 			Enabled,
 		));
 	}
@@ -240,7 +233,6 @@ pub fn Collect(LandRoot:&Path) -> ErrorResultType<Value> {
 	for (_, Identifier, Enabled) in Collected {
 		Grants.insert(
 			Identifier,
-
 			Value::Array(Enabled.into_iter().map(Value::String).collect()),
 		);
 	}
@@ -250,15 +242,13 @@ pub fn Collect(LandRoot:&Path) -> ErrorResultType<Value> {
 
 /// The `enabledApiProposals` a manifest declares, sorted and deduplicated.
 /// Accepts the array form and the object-keys form Rest accepts elsewhere.
-fn Proposals_Of(Manifest:&Value) -> Vec<String> {
-
+fn Proposals_Of(Manifest: &Value) -> Vec<String> {
 	Hosted::ExtensionCompatibility::Proposals_Of(Manifest)
 }
 
 /// The `name@version` pins declared by upstream `product.json`
 /// `builtInExtensions`, sorted by name and version.
-fn Pinned_Builtins(LandRoot:&Path) -> Vec<(String, String)> {
-
+fn Pinned_Builtins(LandRoot: &Path) -> Vec<(String, String)> {
 	let ProductPath =
 		LandRoot.join(::Generator::Fact::Upstream_Root).join("product.json");
 
@@ -267,20 +257,19 @@ fn Pinned_Builtins(LandRoot:&Path) -> Vec<(String, String)> {
 	};
 
 	let Some(Product) =
-		serde_json::from_reader::<_, Value>(std::io::BufReader::new(Handle)).ok()
-
+		serde_json::from_reader::<_, Value>(std::io::BufReader::new(Handle))
+			.ok()
 	else {
 		return Vec::new();
 	};
 
 	let Some(Items) =
 		Product.get("builtInExtensions").and_then(Value::as_array)
-
 	else {
 		return Vec::new();
 	};
 
-	let mut Pins:Vec<(String, String)> = Items
+	let mut Pins: Vec<(String, String)> = Items
 		.iter()
 		.filter_map(|Each| {
 			let Name = Each.get("name")?.as_str()?.to_string();
@@ -305,13 +294,12 @@ fn Pinned_Builtins(LandRoot:&Path) -> Vec<(String, String)> {
 /// The proposals declared by a staged marketplace built-in manifest when the
 /// staged directory exists at exactly the pinned version; empty otherwise.
 fn Staged_Pinned_Proposals(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Name:&str,
+	Name: &str,
 
-	Version:&str,
+	Version: &str,
 ) -> Vec<String> {
-
 	let ManifestPath = LandRoot
 		.join("Element/Rest/Target/Microsoft/VSCode/extensions")
 		.join(Name)
@@ -322,8 +310,8 @@ fn Staged_Pinned_Proposals(
 	};
 
 	let Some(Manifest) =
-		serde_json::from_reader::<_, Value>(std::io::BufReader::new(Handle)).ok()
-
+		serde_json::from_reader::<_, Value>(std::io::BufReader::new(Handle))
+			.ok()
 	else {
 		return Vec::new();
 	};
@@ -339,11 +327,10 @@ fn Staged_Pinned_Proposals(
 
 /// The authored proposals for one pinned `name@version`, sorted; empty when
 /// the pin declares none or is not in the table.
-fn Pinned_Proposals(Name:&str, Version:&str) -> Vec<String> {
-
+fn Pinned_Proposals(Name: &str, Version: &str) -> Vec<String> {
 	for (Each_Name, Each_Version, Each_Proposals) in PINNED_PROPOSALS {
 		if *Each_Name == Name && *Each_Version == Version {
-			let mut Enabled:Vec<String> =
+			let mut Enabled: Vec<String> =
 				Each_Proposals.iter().map(|Each| (*Each).to_string()).collect();
 
 			Enabled.sort();
@@ -363,8 +350,7 @@ use std::{
 };
 
 use serde_json::{Map, Value};
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 #[cfg(test)]
 mod Tests {
@@ -373,8 +359,8 @@ mod Tests {
 	use serde_json::{Value, json};
 
 	use super::{
-		Collect,
 		Clean_Checkout_Pinned_Proposals,
+		Collect,
 		PINNED_PROPOSALS,
 		Pinned_Builtins,
 		Pinned_Proposal_Row,
@@ -404,19 +390,16 @@ mod Tests {
 				.expect("git proposal array")
 				.iter()
 				.any(|Each| Each.as_str() == Some("workspaceFolderLocations")),
-
 			"vscode.git must grant workspaceFolderLocations"
 		);
 
 		assert_eq!(
 			Map.get("vscode.npm"),
-
 			Some(&json!(["terminalQuickFixProvider"]))
 		);
 
 		assert_eq!(
 			Map.get("vscode.ipynb"),
-
 			Some(&json!(["diffContentOptions"]))
 		);
 
@@ -428,45 +411,31 @@ mod Tests {
 						Proposal.as_str() == Some("authIssuers")
 					})
 				}),
-
 			"vscode.github-authentication must grant authIssuers"
 		);
 
 		assert_eq!(
 			Map.get("vscode.github"),
-
 			Some(&json!([
 				"canonicalUriProvider",
-
 				"chatSessionsProvider",
-
 				"contribEditSessions",
-
 				"contribShareMenu",
-
 				"contribSourceControlHistoryItemMenu",
-
 				"scmHistoryProvider",
-
 				"shareProvider"
 			])),
-
 			"the restored github built-in must keep every proposal it declares"
 		);
 
 		assert_eq!(
 			Map.get("vscode.microsoft-authentication"),
-
 			Some(&json!([
 				"authIssuers",
-
 				"authSessionExpiration",
-
 				"authenticationChallenges",
-
 				"nativeWindowHandle"
 			])),
-
 			"the restored Microsoft authentication built-in must grant every \
 			 proposal it declares"
 		);
@@ -486,14 +455,10 @@ mod Tests {
 
 		assert_eq!(
 			Map.get("ms-vscode.js-debug"),
-
 			Some(&json!([
 				"browser",
-
 				"portsAttributes",
-
 				"tunnels",
-
 				"workspaceTrust"
 			]))
 		);
@@ -502,7 +467,7 @@ mod Tests {
 
 		assert!(!Map.contains_key("ms-vscode.vscode-js-profile-table"));
 
-		let Product:Value = serde_json::from_str(
+		let Product: Value = serde_json::from_str(
 			&std::fs::read_to_string(
 				Root.join(::Generator::Fact::Upstream_Root)
 					.join("product.json"),
@@ -538,11 +503,10 @@ mod Tests {
 				continue;
 			};
 
-			let Manifest:Value =
+			let Manifest: Value =
 				serde_json::from_str(&Text).expect("staged pin manifest");
 
 			if Manifest.get("version").and_then(Value::as_str) != Some(Version)
-
 			{
 				continue;
 			}
@@ -555,7 +519,6 @@ mod Tests {
 				true => {
 					assert!(
 						!Map.contains_key(&Key),
-
 						"{Name}@{Version} declares no proposals and must not be \
 					 granted"
 					)
@@ -564,11 +527,9 @@ mod Tests {
 				false => {
 					assert_eq!(
 						Map.get(&Key),
-
 						Some(&Value::Array(
 							Expected.into_iter().map(Value::String).collect()
 						)),
-
 						"{Name}@{Version} must grant exactly the proposals its \
 					 staged manifest declares"
 					)
@@ -591,14 +552,11 @@ mod Tests {
 
 		for Excluded in [
 			"github.copilot-chat",
-
 			"vscode.tunnel-forwarding",
-
 			"vscode.vscode-api-tests",
 		] {
 			assert!(
 				!Map.contains_key(Excluded),
-
 				"{Excluded} must not be granted"
 			);
 		}
@@ -609,24 +567,26 @@ mod Tests {
 	/// version, declare sorted non-empty proposals, agree with the staged
 	/// manifest when one is present at that version, and be the only grant the
 	/// clean-checkout fallback produces for the pinned set. A new pin without a
-	/// row, or a row whose proposals drifted from the staged manifest, fails here
-	/// instead of silently granting nothing.
+	/// row, or a row whose proposals drifted from the staged manifest, fails
+	/// here instead of silently granting nothing.
 	#[test]
 	fn pinned_proposals_table_agrees_with_pins_and_staged_manifests() {
 		let Root = land_root();
 
 		let Pins = Pinned_Builtins(&Root);
 
-		assert!(!Pins.is_empty(), "upstream product.json declares builtInExtensions");
+		assert!(
+			!Pins.is_empty(),
+			"upstream product.json declares builtInExtensions"
+		);
 
 		for &(Name, Version, Proposals) in PINNED_PROPOSALS {
 			assert!(
 				!Proposals.is_empty(),
-
 				"PINNED_PROPOSALS row {Name}@{Version} must declare proposals"
 			);
 
-			let mut Sorted:Vec<&str> = Proposals.to_vec();
+			let mut Sorted: Vec<&str> = Proposals.to_vec();
 
 			Sorted.sort_unstable();
 
@@ -634,9 +594,7 @@ mod Tests {
 
 			assert_eq!(
 				Sorted.len(),
-
 				Proposals.len(),
-
 				"PINNED_PROPOSALS row {Name}@{Version} must be sorted and deduplicated"
 			);
 
@@ -644,7 +602,6 @@ mod Tests {
 				Pins.iter().any(|(Pin_Name, Pin_Version)| {
 					Pin_Name.as_str() == Name && Pin_Version.as_str() == Version
 				}),
-
 				"PINNED_PROPOSALS row {Name}@{Version} has no matching upstream builtInExtensions pin"
 			);
 
@@ -653,9 +610,7 @@ mod Tests {
 			if !Staged.is_empty() {
 				assert_eq!(
 					Sorted,
-
 					Staged.iter().map(String::as_str).collect::<Vec<&str>>(),
-
 					"PINNED_PROPOSALS row {Name}@{Version} must equal the staged manifest proposals"
 				);
 			}
@@ -670,18 +625,18 @@ mod Tests {
 
 			match Row {
 				Some(Proposals) => {
-					let mut Expected:Vec<String> =
-						Proposals.iter().map(|Each| (*Each).to_string()).collect();
+					let mut Expected: Vec<String> = Proposals
+						.iter()
+						.map(|Each| (*Each).to_string())
+						.collect();
 
 					Expected.sort();
 
 					assert_eq!(
 						Grants.get(&Key),
-
 						Some(&Value::Array(
 							Expected.into_iter().map(Value::String).collect()
 						)),
-
 						"clean-checkout fallback must grant {Name}@{Version}'s row"
 					);
 				},
@@ -689,7 +644,6 @@ mod Tests {
 				None => {
 					assert!(
 						!Grants.contains_key(&Key),
-
 						"{Name}@{Version} declares no row and must grant nothing in the fallback"
 					);
 				},
@@ -698,9 +652,7 @@ mod Tests {
 
 		assert_eq!(
 			Grants.len(),
-
 			PINNED_PROPOSALS.len(),
-
 			"every PINNED_PROPOSALS row must be one pin's grant"
 		);
 	}
@@ -717,22 +669,18 @@ mod Tests {
 		for (Name, Version) in &Pins {
 			assert!(
 				Pinned_Proposal_Row(Name, Version).is_some(),
-
 				"upstream pin {Name}@{Version} has no PINNED_PROPOSALS row"
 			);
 
 			let Staged = Staged_Pinned_Proposals(&Root, Name, Version);
 
 			if !Staged.is_empty() {
-				let mut Drifted:Vec<String> = Staged.clone();
+				let mut Drifted: Vec<String> = Staged.clone();
 
 				Drifted.push(String::from("gate-sentinel"));
 
 				assert_ne!(
-					Drifted,
-
-					Staged,
-
+					Drifted, Staged,
 					"a drifted row must differ from the staged manifest"
 				);
 			}

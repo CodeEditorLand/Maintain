@@ -4,7 +4,6 @@
 /// channel.
 #[test]
 fn Reverse_Routes_Covered() {
-
 	let Model = crate::Support::Model::Fn();
 
 	let Rows = crate::Support::Reverse::Fn();
@@ -16,9 +15,7 @@ fn Reverse_Routes_Covered() {
 
 	assert_eq!(
 		Notifications + Requests,
-
 		Rows.len(),
-
 		"every reverse route row is Request or Notification"
 	);
 
@@ -34,20 +31,24 @@ fn Reverse_Routes_Covered() {
 
 	assert_eq!(Channel.Body.Events.len(), Notifications, "reverse events");
 
-	let Expected:BBTreeSet<String> = Rows
+	let Expected: BBTreeSet<String> = Rows
 		.iter()
 		.map(|Row| format!("Reverse/{}/{}", Row.Key, Row.Kind))
 		.collect();
 
-	let Actual:BBTreeSet<String> = Model
+	let Actual: BBTreeSet<String> = Model
 		.Entries
 		.iter()
 		.filter(|Each| Each.NoticeID.starts_with("Reverse/"))
 		.map(|Each| Each.NoticeID.clone())
 		.collect();
 
-	crate::Support::Coverage::Fn(&Expected, &Actual, "reverse manifest entries")
-		.expect("every reverse route row has exactly one manifest entry");
+	crate::Support::Coverage::Fn(
+		&Expected,
+		&Actual,
+		"reverse manifest entries",
+	)
+	.expect("every reverse route row has exactly one manifest entry");
 
 	for Row in &Rows {
 		let ID = format!("Reverse/{}/{}", Row.Key, Row.Kind);
@@ -64,7 +65,6 @@ fn Reverse_Routes_Covered() {
 
 				assert!(
 					Channel.Body.Methods.contains(&Row.Key),
-
 					"{ID} not a reverse method"
 				);
 			},
@@ -74,7 +74,6 @@ fn Reverse_Routes_Covered() {
 
 				assert!(
 					Channel.Body.Events.contains(&Row.Key),
-
 					"{ID} not a reverse event"
 				);
 			},
@@ -84,26 +83,22 @@ fn Reverse_Routes_Covered() {
 
 		assert!(Entry.Body.Proxy.is_some(), "{ID} proxy ref");
 
-		assert_eq!(Entry.Body.Shape.Source, ShapeSource::Rest, "{ID} shape source");
+		assert_eq!(
+			Entry.Body.Shape.Source,
+			ShapeSource::Rest,
+			"{ID} shape source"
+		);
 
 		assert!(!Entry.Body.Shape.Name.is_empty(), "{ID} shape name");
 
 		assert_eq!(
 			Entry.Body.ChannelID.as_ref().map(|Each| Each.AsStr()),
-
 			Some("Reverse"),
-
 			"{ID} channel id"
 		);
 	}
 }
 
 use bbtree::unsync::BBTreeSet;
-
-use Common::Transport::Manifest::Entry::{
-	ChannelKind,
-	Kind,
-	ShapeSource,
-};
-
+use Common::Transport::Manifest::Entry::{ChannelKind, Kind, ShapeSource};
 use ::DeriveTransport::Transport;

@@ -2,14 +2,13 @@
 
 /// One repository's renames, as the block it contributes to the report.
 pub fn Fn(
-	Target:&crate::RepositoryRepository,
+	Target: &crate::RepositoryRepository,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<(String, Vec<String>, usize, usize)> {
-
 	let mut Block = String::new();
 
-	let mut Warnings:Vec<String> = Vec::new();
+	let mut Warnings: Vec<String> = Vec::new();
 
 	let mut Moved = 0usize;
 
@@ -31,10 +30,8 @@ pub fn Fn(
 
 	let Found = ::Runtime::Walk::Fn::Fn(
 		&Here,
-
-		|Entry:&Entry| !super::Prune::Fn(&Entry.Path, &Here),
-
-		|Entry:&Entry| Entry.File && super::Wanted::Fn(&Entry.Path),
+		|Entry: &Entry| !super::Prune::Fn(&Entry.Path, &Here),
+		|Entry: &Entry| Entry.File && super::Wanted::Fn(&Entry.Path),
 	);
 
 	for At in &Found.Paths {
@@ -47,9 +44,7 @@ pub fn Fn(
 
 			Warnings.push(Evidential::Record::Refused::Fn(
 				&At.display().to_string(),
-
 				Word::Skip,
-
 				&format!("{} already exists", super::Canonical::Const),
 			));
 
@@ -60,12 +55,9 @@ pub fn Fn(
 
 		Block.push_str(&Evidential::Record::Nested::Fn(
 			Word::Moved,
-
 			&[
 				&At.display().to_string(),
-
 				&Destination.display().to_string(),
-
 				::Runtime::Report::Phase::Fn(DryRun, "would rename", "renamed"),
 			],
 		));
@@ -83,7 +75,5 @@ pub fn Fn(
 }
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Walk::Entry::WalkEntryRow as Entry;

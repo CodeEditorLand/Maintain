@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns
+//!   the shared contract.
 
 /// The slash-normalised path relative to `Root`.
-pub fn Fn(Root:&Path, File:&Path) -> String {
-
+pub fn Fn(Root: &Path, File: &Path) -> String {
 	Hosted::Path::Relative_Or::Fn(Root, File)
 }
 

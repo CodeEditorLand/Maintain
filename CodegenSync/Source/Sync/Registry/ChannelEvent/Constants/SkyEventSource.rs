@@ -5,4 +5,5 @@
 //! - `Const`: the single source of truth for the Sky event registry.
 
 /// The single source of truth for the Sky event registry.
-pub const Const:&str = ::DeriveImplementation::Implementation::Path::Common::SkyEvent::Const;
+pub const Const: &str =
+	::DeriveImplementation::Implementation::Path::Common::SkyEvent::Const;

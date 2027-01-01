@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ServiceGraphGraphRow`: services and consumers from the Rest facts, import/refined maps
-//!   per module, statically resolved registrations indexed by service id, and
-//!   unresolved/dynamic registration rows.
+//! - `ServiceGraphGraphRow`: services and consumers from the Rest facts,
+//!   import/refined maps per module, statically resolved registrations indexed
+//!   by service id, and unresolved/dynamic registration rows.
 //!
 //! ## Limits
 //!
@@ -14,7 +14,6 @@
 /// The workbench DI graph.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ServiceGraphGraphRow {
-
 	pub Root: std::path::PathBuf,
 
 	pub VsRoot: std::path::PathBuf,
@@ -44,34 +43,20 @@ pub struct ServiceGraphGraphRow {
 // Canonical ServiceGraphServiceGraphGraphRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphGraphRowKind,
-
 	"ServiceGraphServiceGraphGraphRow",
-
 	ServiceGraphGraphRow,
-
 	Columns = [
 		"Root",
-
 		"VsRoot",
-
 		"Services",
-
 		"Consumers",
-
 		"ByModule",
-
 		"BySymbol",
-
 		"ImportsByModule",
-
 		"RefinedByModule",
-
 		"Registrations",
-
 		"RegistrantsByID",
-
 		"Unresolved",
-
 		"Dynamic"
 	]
 );
@@ -80,12 +65,10 @@ Carrier::Define_Container_Kind!(
 pub type ServiceGraphGraphRowContainer = Carrier::Row<ServiceGraphGraphRowKind>;
 
 impl ServiceGraphGraphRow {
-
 	/// Wraps this ServiceGraphGraphRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ServiceGraphGraphRowContainer {
 		ServiceGraphGraphRowContainer::From_Body(
 			String::from("ServiceGraphServiceGraphGraphRow"),
-
 			self.clone(),
 		)
 	}

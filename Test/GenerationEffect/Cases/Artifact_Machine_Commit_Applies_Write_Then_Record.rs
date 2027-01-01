@@ -2,7 +2,6 @@
 
 #[test]
 fn Artifact_Machine_Commit_Applies_Write_Then_Record() {
-
 	let Scratch = Scratch::New("machine");
 
 	let At = Scratch.At("Out.txt");
@@ -24,14 +23,11 @@ fn Artifact_Machine_Commit_Applies_Write_Then_Record() {
 	assert!(
 		Emit::Apply::Fn(
 			&Each.Commit(false).expect("commit"),
-
 			false,
-
 			Some(&Store)
 		)
 		.expect("apply write")
 		.Changed,
-
 		"the first run writes the artifact"
 	);
 
@@ -54,15 +50,12 @@ fn Artifact_Machine_Commit_Applies_Write_Then_Record() {
 	assert!(
 		Emit::Apply::Fn(
 			&Again.Commit(false).expect("commit unchanged"),
-
 			false,
-
 			Some(&Store)
 		)
 		.expect("apply record")
 		.Receipt
 		.is_some(),
-
 		"an unchanged run records its receipt"
 	);
 
@@ -70,7 +63,9 @@ fn Artifact_Machine_Commit_Applies_Write_Then_Record() {
 }
 
 use ::Generator::Codegen::Engine::Emit;
-
 use Store::{Build::Generation::Artifact, Workflow::Receipt};
 
-use crate::Support::{Echo::SupportEchoRow as Echo, Scratch::SupportScratch as Scratch};
+use crate::Support::{
+	Echo::SupportEchoRow as Echo,
+	Scratch::SupportScratch as Scratch,
+};

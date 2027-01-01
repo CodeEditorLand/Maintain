@@ -22,15 +22,14 @@
 
 /// Merge two profiles, the second overriding the first field by field and
 /// environment key by key.
-pub fn Fn(Base:&Profile, Override:&Profile) -> Profile {
-
+pub fn Fn(Base: &Profile, Override: &Profile) -> Profile {
 	Profile {
-		Description:Override
+		Description: Override
 			.Description
 			.clone()
 			.or_else(|| Base.Description.clone()),
 
-		Environment:{
+		Environment: {
 			let mut Environment = M!(Base.Environment.clone() |> Default);
 
 			match &Override.Environment {
@@ -50,11 +49,17 @@ pub fn Fn(Base:&Profile, Override:&Profile) -> Profile {
 			}
 		},
 
-		Name:Base.Name.clone(),
+		Name: Base.Name.clone(),
 
-		RunConfig:Override.RunConfig.clone().or_else(|| Base.RunConfig.clone()),
+		RunConfig: Override
+			.RunConfig
+			.clone()
+			.or_else(|| Base.RunConfig.clone()),
 
-		Workbench:Override.Workbench.clone().or_else(|| Base.Workbench.clone()),
+		Workbench: Override
+			.Workbench
+			.clone()
+			.or_else(|| Base.Workbench.clone()),
 	}
 }
 

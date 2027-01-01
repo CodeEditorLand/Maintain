@@ -108,8 +108,8 @@ fn RenderColdWarmInputChange() {
 
 	assert_eq!(Calls.load(Ordering::SeqCst), 3);
 
-	let Policy_File = Root
-		.join("Element/Maintain/DocumentationCore/Source/_headers");
+	let Policy_File =
+		Root.join("Element/Maintain/DocumentationCore/Source/_headers");
 
 	fs::create_dir_all(Policy_File.parent().expect("policy parent"))
 		.expect("policy directory");

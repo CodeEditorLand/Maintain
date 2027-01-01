@@ -1,8 +1,7 @@
 //! # Release::Bump::Edit::Rooted: Stamp the workspace version, creating the table when the root has none.
 
 /// Stamp the workspace version, creating the table when the root has none.
-pub fn Fn(Document:&mut DocumentMut, Target:&str) -> ErrorResultType<()> {
-
+pub fn Fn(Document: &mut DocumentMut, Target: &str) -> ErrorResultType<()> {
 	let Root = Document.as_table_mut();
 
 	if !Root.contains_key("workspace") {
@@ -37,14 +36,5 @@ pub fn Fn(Document:&mut DocumentMut, Target:&str) -> ErrorResultType<()> {
 	Ok(())
 }
 
-use toml_edit::{
-	DocumentMut,
-	Item,
-	Table,
-	value,
-};
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use toml_edit::{DocumentMut, Item, Table, value};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

@@ -2,13 +2,12 @@
 
 /// Whether the tree at `Commit` carries `File`.
 pub(crate) fn Fn(
-	Handle:&git2::Repository,
+	Handle: &git2::Repository,
 
-	Commit:git2::Oid,
+	Commit: git2::Oid,
 
-	File:&str,
+	File: &str,
 ) -> bool {
-
 	Handle
 		.find_commit(Commit)
 		.expect("commit")

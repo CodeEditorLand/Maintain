@@ -2,10 +2,8 @@
 
 #[test]
 fn Refuses_A_Schema_Collision() {
-
 	let Patches = [(
 		"Rows".to_string(),
-
 		Value::Array(vec![Row("Key", "a"), Row("Other", "b")]),
 	)];
 
@@ -14,7 +12,6 @@ fn Refuses_A_Schema_Collision() {
 
 	assert!(
 		Error.contains("changes the object schema"),
-
 		"the refusal names the schema collision: {Error}"
 	);
 }

@@ -4,7 +4,8 @@
 //!
 //! - `Fn(Database, Input) -> String`: lowers the demanded module and every
 //!   imported class module carried by `Input.Dependency` inside one tracked
-//!   Salsa function, returning the projection or a refusal in `Lowered::EvaluationLowered`.
+//!   Salsa function, returning the projection or a refusal in
+//!   `Lowered::EvaluationLowered`.
 //! - `MUST` project imported modules before the demanded module, passing the
 //!   accumulated types as `Known`, so a type named across the module boundary
 //!   is resolved by the same extraction kernel.
@@ -27,11 +28,10 @@
 /// projection.
 #[salsa::tracked]
 pub(in crate::Demand) fn Fn(
-	Database:&dyn Store::Inventory::Query::Database::Trait::QueryDatabase,
+	Database: &dyn Store::Inventory::Query::Database::Trait::QueryDatabase,
 
-	Input:SourceInput,
+	Input: SourceInput,
 ) -> String {
-
 	let Text = Input.Text(Database);
 
 	let Locator = Input.Locator(Database);
@@ -42,7 +42,7 @@ pub(in crate::Demand) fn Fn(
 
 	let Encoded = Input.Dependency(Database);
 
-	let Dependencies:Vec<Dependency> = match serde_json::from_str(&Encoded) {
+	let Dependencies: Vec<Dependency> = match serde_json::from_str(&Encoded) {
 		Ok(It) => It,
 
 		Err(Cause) => {
@@ -57,9 +57,9 @@ pub(in crate::Demand) fn Fn(
 		return Refused(Cause.join("; "));
 	}
 
-	let mut Known:Vec<Type> = Vec::new();
+	let mut Known: Vec<Type> = Vec::new();
 
-	let mut Provenance:Vec<SourceIdentity> = Vec::new();
+	let mut Provenance: Vec<SourceIdentity> = Vec::new();
 
 	let mut SymbolCount = 0usize;
 
@@ -67,7 +67,7 @@ pub(in crate::Demand) fn Fn(
 
 	let mut Unsupported = 0usize;
 
-	let mut Note:Vec<String> = Vec::new();
+	let mut Note: Vec<String> = Vec::new();
 
 	for Each in &Dependencies {
 		for Name in &Each.Names {
@@ -82,15 +82,15 @@ pub(in crate::Demand) fn Fn(
 
 			let Dep = match Extract::Projection::Fn::Fn(
 				&Extract::Contract::Request::ContractRequestRow {
-					Known:&Known,
+					Known: &Known,
 
-					Path:&Each.Path,
+					Path: &Each.Path,
 
-					Revision:&Revision,
+					Revision: &Revision,
 
-					Text:&Each.Text,
+					Text: &Each.Text,
 
-					Type:Name,
+					Type: Name,
 				},
 			) {
 				Ok(It) => It,
@@ -98,9 +98,7 @@ pub(in crate::Demand) fn Fn(
 				Err(Cause) => {
 					return Refused(format!(
 						"imported type `{Name}` from `{}`: {}",
-
 						Each.Path,
-
 						Cause.join("; ")
 					));
 				},
@@ -122,24 +120,25 @@ pub(in crate::Demand) fn Fn(
 		}
 	}
 
-	let mut Projection =
-		match Extract::Projection::Fn::Fn(&Extract::Contract::Request::ContractRequestRow {
-			Known:&Known,
+	let mut Projection = match Extract::Projection::Fn::Fn(
+		&Extract::Contract::Request::ContractRequestRow {
+			Known: &Known,
 
-			Path:&Locator,
+			Path: &Locator,
 
-			Revision:&Revision,
+			Revision: &Revision,
 
-			Text:&Text,
+			Text: &Text,
 
-			Type:&Symbol,
-		}) {
-			Ok(It) => It,
+			Type: &Symbol,
+		},
+	) {
+		Ok(It) => It,
 
-			Err(Cause) => {
-				return Refused(Cause.join("; "));
-			},
-		};
+		Err(Cause) => {
+			return Refused(Cause.join("; "));
+		},
+	};
 
 	Projection.Source.Dependency = Provenance;
 
@@ -153,15 +152,15 @@ pub(in crate::Demand) fn Fn(
 
 	let Documentation = Digest(Comments(&Text).as_bytes());
 
-	let Fingerprints:Vec<Fingerprint> = Projection
+	let Fingerprints: Vec<Fingerprint> = Projection
 		.Module
 		.Type
 		.iter()
 		.map(|Each| {
 			Fingerprint {
-				Behaviour:Behaviour(std::slice::from_ref(Each)),
+				Behaviour: Behaviour(std::slice::from_ref(Each)),
 
-				Contract:Contract(std::slice::from_ref(Each)),
+				Contract: Contract(std::slice::from_ref(Each)),
 
 				Documentation,
 
@@ -186,35 +185,31 @@ pub(in crate::Demand) fn Fn(
 	// there is no second hashing pass here: one kernel, one identity.
 	M!(Take_Ok_Or(
 		serde_json::to_string(&Lowered::Projection(Projection)),
-
 		It,
-
 		Cause,
-
 		Refused(Cause.to_string())
 	))
 }
 
-use ::DeriveEditor::{Editor::{
-		Extract,
-		Project::{
-			Contract::{
-				Fingerprint::ContractFingerprint as Fingerprint,
-				SourceIdentity::ContractSourceIdentity as SourceIdentity,
-			},
-			Model::Type::ProjectModelRow as Type,
+use ::DeriveEditor::Editor::{
+	Extract,
+	Project::{
+		Contract::{
+			Fingerprint::ContractFingerprint as Fingerprint,
+			SourceIdentity::ContractSourceIdentity as SourceIdentity,
 		},
-	}};
-
-use ::DeriveRun::{Run::{
-		Analyse::Closure::Fn as Closure,
-		Fingerprint::{
-			Behaviour::Fn as Behaviour,
-			Comments::Fn as Comments,
-			Contract::Fn as Contract,
-			Digest::Fn as Digest,
-		},
-	}};
+		Model::Type::ProjectModelRow as Type,
+	},
+};
+use ::DeriveRun::Run::{
+	Analyse::Closure::Fn as Closure,
+	Fingerprint::{
+		Behaviour::Fn as Behaviour,
+		Comments::Fn as Comments,
+		Contract::Fn as Contract,
+		Digest::Fn as Digest,
+	},
+};
 
 use super::{
 	Dependency::Struct as Dependency,

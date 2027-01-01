@@ -4,14 +4,10 @@
 /// the compiler path.
 #[test]
 fn TheCompilerIsReadThroughTheSameLookup() {
-
 	match Configuration::Read::Fn(
 		Schema::IdentitySchema::Current,
-
 		Profile::IdentityProfile::Declared,
-
 		&crate::Support::InventoryOf::Fn(),
-
 		|Name| {
 			match Name {
 				"RUSTC" => Some("/nonexistent/rustc-maintain".to_string()),
@@ -30,11 +26,4 @@ fn TheCompilerIsReadThroughTheSameLookup() {
 	}
 }
 
-use Identity::{
-	Capture,
-	Configuration,
-	Error,
-	Profile,
-	Schema,
-	Snapshot,
-};
+use Identity::{Capture, Configuration, Error, Profile, Schema, Snapshot};

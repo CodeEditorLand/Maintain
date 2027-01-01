@@ -9,20 +9,17 @@
 /// and no Element tsconfig configures `ts-node` without a `ts-node` dependency.
 #[test]
 fn Workspace_Dependency_Hygiene() {
-
 	let Root = crate::Support::Land_Root::Fn();
 
-	let Root_Text =
-		std::fs::read_to_string(Root.join("Cargo.toml")).expect("read root Cargo.toml");
+	let Root_Text = std::fs::read_to_string(Root.join("Cargo.toml"))
+		.expect("read root Cargo.toml");
 
-	let Root_Manifest:toml::Value =
+	let Root_Manifest: toml::Value =
 		toml::from_str(&Root_Text).expect("parse root Cargo.toml");
 
-	let Workspace = Root_Manifest
-		.get("workspace")
-		.expect("workspace table");
+	let Workspace = Root_Manifest.get("workspace").expect("workspace table");
 
-	let Members:Vec<String> = Workspace
+	let Members: Vec<String> = Workspace
 		.get("members")
 		.and_then(toml::Value::as_array)
 		.expect("workspace members")
@@ -31,7 +28,7 @@ fn Workspace_Dependency_Hygiene() {
 		.map(str::to_string)
 		.collect();
 
-	let Excluded:Vec<String> = Workspace
+	let Excluded: Vec<String> = Workspace
 		.get("exclude")
 		.and_then(toml::Value::as_array)
 		.map(|Items| {
@@ -43,12 +40,12 @@ fn Workspace_Dependency_Hygiene() {
 		})
 		.unwrap_or_default();
 
-	let Active:Vec<String> = Members
+	let Active: Vec<String> = Members
 		.into_iter()
 		.filter(|Member| {
-			!Excluded
-				.iter()
-				.any(|Each| Member == Each || Member.starts_with(&format!("{Each}/")))
+			!Excluded.iter().any(|Each| {
+				Member == Each || Member.starts_with(&format!("{Each}/"))
+			})
 		})
 		.collect();
 
@@ -57,17 +54,20 @@ fn Workspace_Dependency_Hygiene() {
 		.and_then(toml::Value::as_table)
 		.expect("workspace dependencies");
 
-	let mut Manifests:Vec<(String, toml::Value)> = Vec::new();
+	let mut Manifests: Vec<(String, toml::Value)> = Vec::new();
 
 	for Member in &Active {
-		let Text = std::fs::read_to_string(Root.join(Member).join("Cargo.toml"))
-			.unwrap_or_else(|Why| panic!("read {Member}/Cargo.toml: {Why}"));
+		let Text =
+			std::fs::read_to_string(Root.join(Member).join("Cargo.toml"))
+				.unwrap_or_else(|Why| {
+					panic!("read {Member}/Cargo.toml: {Why}")
+				});
 
 		Manifests.push((
 			Member.clone(),
-
-			toml::from_str(&Text)
-				.unwrap_or_else(|Why| panic!("parse {Member}/Cargo.toml: {Why}")),
+			toml::from_str(&Text).unwrap_or_else(|Why| {
+				panic!("parse {Member}/Cargo.toml: {Why}")
+			}),
 		));
 	}
 
@@ -75,15 +75,14 @@ fn Workspace_Dependency_Hygiene() {
 
 	assert!(
 		Duplicates.is_empty(),
-
 		"member dependencies repeat workspace-enabled features: {Duplicates:?}"
 	);
 
-	let Unreferenced = Unreferenced_External(Workspace_Dependencies, &Manifests);
+	let Unreferenced =
+		Unreferenced_External(Workspace_Dependencies, &Manifests);
 
 	assert!(
 		Unreferenced.is_empty(),
-
 		"external [workspace.dependencies] entries are not referenced by any member: {Unreferenced:?}"
 	);
 
@@ -112,10 +111,11 @@ fn Workspace_Dependency_Hygiene() {
 		Duplicate_Features(Synthetic_Workspace, &Synthetic_Manifests);
 
 	assert!(
-		Synthetic_Duplicates
-			.iter()
-			.any(|Each| Each.contains("Synthetic") && Each.contains("tokio") && Each.contains("rt")),
-
+		Synthetic_Duplicates.iter().any(|Each| {
+			Each.contains("Synthetic")
+				&& Each.contains("tokio")
+				&& Each.contains("rt")
+		}),
 		"duplicate feature negative control was not detected: {Synthetic_Duplicates:?}"
 	);
 
@@ -124,21 +124,21 @@ fn Workspace_Dependency_Hygiene() {
 
 	assert!(
 		Synthetic_Unreferenced.iter().any(|Each| Each == "Unused"),
-
 		"unreferenced external workspace entry negative control was not detected: {Synthetic_Unreferenced:?}"
 	);
 
 	assert!(
 		!Synthetic_Unreferenced.iter().any(|Each| Each == "tokio"),
-
 		"referenced external workspace entry was reported: {Synthetic_Unreferenced:?}"
 	);
 
-	let Prettier_Text = std::fs::read_to_string(Root.join("prettier.config.js"))
-		.expect("read prettier.config.js");
+	let Prettier_Text =
+		std::fs::read_to_string(Root.join("prettier.config.js"))
+			.expect("read prettier.config.js");
 
-	let Package:serde_json::Value = serde_json::from_str(
-		&std::fs::read_to_string(Root.join("package.json")).expect("read package.json"),
+	let Package: serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(Root.join("package.json"))
+			.expect("read package.json"),
 	)
 	.expect("parse package.json");
 
@@ -146,13 +146,11 @@ fn Workspace_Dependency_Hygiene() {
 
 	assert!(
 		Problems.is_empty(),
-
 		"prettier plugin/devDependency drift: {Problems:?}"
 	);
 
 	let Synthetic_Problems = Plugin_Problems(
 		"export default { plugins: [\"prettier-plugin-missing\", \"prettier-plugin-present\"] };",
-
 		&serde_json::json!({
 			"devDependencies": {
 				"prettier-plugin-extra": "1.0.0",
@@ -165,7 +163,6 @@ fn Workspace_Dependency_Hygiene() {
 		Synthetic_Problems
 			.iter()
 			.any(|Each| Each.contains("prettier-plugin-missing")),
-
 		"missing plugin negative control was not detected: {Synthetic_Problems:?}"
 	);
 
@@ -173,7 +170,6 @@ fn Workspace_Dependency_Hygiene() {
 		Synthetic_Problems
 			.iter()
 			.any(|Each| Each.contains("prettier-plugin-extra")),
-
 		"extra plugin devDependency negative control was not detected: {Synthetic_Problems:?}"
 	);
 
@@ -181,17 +177,13 @@ fn Workspace_Dependency_Hygiene() {
 
 	assert!(
 		Type_Problems.is_empty(),
-
- 		"Element tsconfig problems: {Type_Problems:?}"
+		"Element tsconfig problems: {Type_Problems:?}"
 	);
 
 	let Synthetic_Types = Type_Packages(&[
 		String::from("node"),
-
 		String::from("@types/node"),
-
 		String::from("@cloudflare/workers-types/experimental"),
-
 		String::from("astro/client"),
 	]);
 
@@ -199,50 +191,52 @@ fn Workspace_Dependency_Hygiene() {
 		Synthetic_Types.contains("@types/node")
 			&& Synthetic_Types.contains("@cloudflare/workers-types")
 			&& Synthetic_Types.contains("astro"),
-
 		"type package mapping negative control failed: {Synthetic_Types:?}"
 	);
 
-	let Synthetic_Config:serde_json::Value = serde_json::json!({
+	let Synthetic_Config: serde_json::Value = serde_json::json!({
 		"compilerOptions": { "types": ["node"] },
 		"ts-node": { "esm": true }
 	});
 
-	let Empty_Declared:BTreeSet<String> = BTreeSet::new();
+	let Empty_Declared: BTreeSet<String> = BTreeSet::new();
 
-	let Synthetic_Tsconfig =
-		Tsconfig_Problems("Synthetic", "tsconfig.json", &Synthetic_Config, &Empty_Declared);
+	let Synthetic_Tsconfig = Tsconfig_Problems(
+		"Synthetic",
+		"tsconfig.json",
+		&Synthetic_Config,
+		&Empty_Declared,
+	);
 
 	assert!(
-		Synthetic_Tsconfig
-			.iter()
-			.any(|Each| Each.contains("@types/node")),
-
+		Synthetic_Tsconfig.iter().any(|Each| Each.contains("@types/node")),
 		"missing types package negative control was not detected: {Synthetic_Tsconfig:?}"
 	);
 
 	assert!(
-		Synthetic_Tsconfig
-			.iter()
-			.any(|Each| Each.contains("ts-node")),
-
+		Synthetic_Tsconfig.iter().any(|Each| Each.contains("ts-node")),
 		"ts-node without dependency negative control was not detected: {Synthetic_Tsconfig:?}"
 	);
 }
 
 /// Every dependency table of one manifest (top-level and target-specific).
-fn Dependency_Tables(Manifest:&toml::Value) -> Vec<&toml::value::Table> {
-
-	let mut Out:Vec<&toml::value::Table> = Vec::new();
+fn Dependency_Tables(Manifest: &toml::Value) -> Vec<&toml::value::Table> {
+	let mut Out: Vec<&toml::value::Table> = Vec::new();
 
 	for Section in ["dependencies", "dev-dependencies", "build-dependencies"] {
-		if let Some(Table) = Manifest.get(Section).and_then(toml::Value::as_table) {
+		if let Some(Table) =
+			Manifest.get(Section).and_then(toml::Value::as_table)
+		{
 			Out.push(Table);
 		}
 
-		if let Some(Targets) = Manifest.get("target").and_then(toml::Value::as_table) {
+		if let Some(Targets) =
+			Manifest.get("target").and_then(toml::Value::as_table)
+		{
 			for (_, Target) in Targets {
-				if let Some(Table) = Target.get(Section).and_then(toml::Value::as_table) {
+				if let Some(Table) =
+					Target.get(Section).and_then(toml::Value::as_table)
+				{
 					Out.push(Table);
 				}
 			}
@@ -254,12 +248,11 @@ fn Dependency_Tables(Manifest:&toml::Value) -> Vec<&toml::value::Table> {
 
 /// Member `workspace = true` features that the workspace entry already enables.
 fn Duplicate_Features(
-	Workspace_Dependencies:&toml::value::Table,
+	Workspace_Dependencies: &toml::value::Table,
 
-	Manifests:&[(String, toml::Value)],
+	Manifests: &[(String, toml::Value)],
 ) -> Vec<String> {
-
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	for (Member, Manifest) in Manifests {
 		for Table in Dependency_Tables(Manifest) {
@@ -268,40 +261,36 @@ fn Duplicate_Features(
 					continue;
 				};
 
-				if Spec.get("workspace").and_then(toml::Value::as_bool) != Some(true) {
+				if Spec.get("workspace").and_then(toml::Value::as_bool)
+					!= Some(true)
+				{
 					continue;
 				}
 
-				let Some(Workspace_Spec) =
-					Workspace_Dependencies.get(Key).and_then(toml::Value::as_table)
-
+				let Some(Workspace_Spec) = Workspace_Dependencies
+					.get(Key)
+					.and_then(toml::Value::as_table)
 				else {
 					continue;
 				};
 
-				let Workspace_Features:BTreeSet<&str> = Workspace_Spec
+				let Workspace_Features: BTreeSet<&str> = Workspace_Spec
 					.get("features")
 					.and_then(toml::Value::as_array)
 					.map(|Items| {
-						Items
-							.iter()
-							.filter_map(toml::Value::as_str)
-							.collect()
+						Items.iter().filter_map(toml::Value::as_str).collect()
 					})
 					.unwrap_or_default();
 
-				let Member_Features:BTreeSet<&str> = Spec
+				let Member_Features: BTreeSet<&str> = Spec
 					.get("features")
 					.and_then(toml::Value::as_array)
 					.map(|Items| {
-						Items
-							.iter()
-							.filter_map(toml::Value::as_str)
-							.collect()
+						Items.iter().filter_map(toml::Value::as_str).collect()
 					})
 					.unwrap_or_default();
 
-				let Repeated:Vec<&&str> =
+				let Repeated: Vec<&&str> =
 					Member_Features.intersection(&Workspace_Features).collect();
 
 				if !Repeated.is_empty() {
@@ -318,12 +307,11 @@ fn Duplicate_Features(
 
 /// External `[workspace.dependencies]` entries no member references.
 fn Unreferenced_External(
-	Workspace_Dependencies:&toml::value::Table,
+	Workspace_Dependencies: &toml::value::Table,
 
-	Manifests:&[(String, toml::Value)],
+	Manifests: &[(String, toml::Value)],
 ) -> Vec<String> {
-
-	let mut Referenced:BTreeSet<String> = BTreeSet::new();
+	let mut Referenced: BTreeSet<String> = BTreeSet::new();
 
 	for (_, Manifest) in Manifests {
 		for Table in Dependency_Tables(Manifest) {
@@ -332,9 +320,7 @@ fn Unreferenced_External(
 					.as_table()
 					.and_then(|Each| Each.get("workspace"))
 					.and_then(toml::Value::as_bool)
-
 					== Some(true)
-
 				{
 					Referenced.insert(Key.clone());
 				}
@@ -342,7 +328,7 @@ fn Unreferenced_External(
 		}
 	}
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	for (Key, Spec) in Workspace_Dependencies {
 		let Internal = Spec
@@ -364,19 +350,20 @@ fn Unreferenced_External(
 }
 
 /// Prettier config plugins vs root `package.json` `devDependencies` drift.
-fn Plugin_Problems(Prettier:&str, Package:&serde_json::Value) -> Vec<String> {
-
-	let mut Problems:Vec<String> = Vec::new();
+fn Plugin_Problems(Prettier: &str, Package: &serde_json::Value) -> Vec<String> {
+	let mut Problems: Vec<String> = Vec::new();
 
 	let Start = Prettier.find("plugins:").expect("prettier plugins key");
 
-	let Open = Start + Prettier[Start..].find('[').expect("prettier plugins array");
+	let Open =
+		Start + Prettier[Start..].find('[').expect("prettier plugins array");
 
-	let Close = Open + Prettier[Open..].find(']').expect("prettier plugins close");
+	let Close =
+		Open + Prettier[Open..].find(']').expect("prettier plugins close");
 
 	let Body = &Prettier[Open + 1..Close];
 
-	let mut Plugins:BTreeSet<String> = BTreeSet::new();
+	let mut Plugins: BTreeSet<String> = BTreeSet::new();
 
 	for Line in Body.lines() {
 		let Code = Line.split("//").next().unwrap_or("");
@@ -413,9 +400,7 @@ fn Plugin_Problems(Prettier:&str, Package:&serde_json::Value) -> Vec<String> {
 		if (Name.starts_with("prettier-plugin-")
 			|| Name.starts_with("@prettier/plugin-")
 			|| Name.starts_with("@ianvs/prettier-plugin-"))
-
 			&& !Plugins.contains(Name)
-
 		{
 			Problems.push(format!(
 				"root devDependency `{Name}` is not listed in prettier.config.js plugins"
@@ -429,9 +414,8 @@ fn Plugin_Problems(Prettier:&str, Package:&serde_json::Value) -> Vec<String> {
 }
 
 /// Package names named by `compilerOptions.types` entries.
-fn Type_Packages(Types:&[String]) -> BTreeSet<String> {
-
-	let mut Out:BTreeSet<String> = BTreeSet::new();
+fn Type_Packages(Types: &[String]) -> BTreeSet<String> {
+	let mut Out: BTreeSet<String> = BTreeSet::new();
 
 	for Each in Types {
 		let Name = match Each.as_str() {
@@ -441,11 +425,7 @@ fn Type_Packages(Types:&[String]) -> BTreeSet<String> {
 				Other.split('/').take(2).collect::<Vec<_>>().join("/")
 			},
 
-			Other => Other
-				.split('/')
-				.next()
-				.unwrap_or(Other)
-				.to_string(),
+			Other => Other.split('/').next().unwrap_or(Other).to_string(),
 		};
 
 		Out.insert(Name);
@@ -454,10 +434,10 @@ fn Type_Packages(Types:&[String]) -> BTreeSet<String> {
 	Out
 }
 
-/// Element packages whose `tsconfig*.json` types or `ts-node` config are not declared in their manifest.
-fn Tsconfig_Type_Problems(Root:&std::path::Path) -> Vec<String> {
-
-	let mut Problems:Vec<String> = Vec::new();
+/// Element packages whose `tsconfig*.json` types or `ts-node` config are not
+/// declared in their manifest.
+fn Tsconfig_Type_Problems(Root: &std::path::Path) -> Vec<String> {
+	let mut Problems: Vec<String> = Vec::new();
 
 	let Ok(Entries) = std::fs::read_dir(Root.join("Element")) else {
 		return Problems;
@@ -470,31 +450,26 @@ fn Tsconfig_Type_Problems(Root:&std::path::Path) -> Vec<String> {
 			continue;
 		}
 
-		let Ok(Package_Text) = std::fs::read_to_string(Directory.join("package.json"))
-
+		let Ok(Package_Text) =
+			std::fs::read_to_string(Directory.join("package.json"))
 		else {
 			continue;
 		};
 
-		let Ok(Package) = serde_json::from_str::<serde_json::Value>(&Package_Text) else {
+		let Ok(Package) =
+			serde_json::from_str::<serde_json::Value>(&Package_Text)
+		else {
 			continue;
 		};
 
-		let Declared:BTreeSet<String> = [
-			"dependencies",
-
-			"devDependencies",
-
-			"optionalDependencies",
-		]
-		.iter()
-		.filter_map(|Section| {
-			Package
-				.get(*Section)
-				.and_then(serde_json::Value::as_object)
-		})
-		.flat_map(|Table| Table.keys().cloned())
-		.collect();
+		let Declared: BTreeSet<String> =
+			["dependencies", "devDependencies", "optionalDependencies"]
+				.iter()
+				.filter_map(|Section| {
+					Package.get(*Section).and_then(serde_json::Value::as_object)
+				})
+				.flat_map(|Table| Table.keys().cloned())
+				.collect();
 
 		let Ok(Files) = std::fs::read_dir(&Directory) else {
 			continue;
@@ -503,7 +478,8 @@ fn Tsconfig_Type_Problems(Root:&std::path::Path) -> Vec<String> {
 		for File in Files.filter_map(Result::ok) {
 			let Path = File.path();
 
-			let Name = Path.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
+			let Name =
+				Path.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
 			if !(Name.starts_with("tsconfig") && Name.ends_with(".json")) {
 				continue;
@@ -517,15 +493,12 @@ fn Tsconfig_Type_Problems(Root:&std::path::Path) -> Vec<String> {
 				continue;
 			};
 
- 			Problems.extend(Tsconfig_Problems(
- 				&Entry.file_name().to_string_lossy(),
-
- 				Name,
-
- 				&Config,
-
- 				&Declared,
- 			));
+			Problems.extend(Tsconfig_Problems(
+				&Entry.file_name().to_string_lossy(),
+				Name,
+				&Config,
+				&Declared,
+			));
 		}
 	}
 
@@ -534,47 +507,47 @@ fn Tsconfig_Type_Problems(Root:&std::path::Path) -> Vec<String> {
 	Problems
 }
 
-/// One Element tsconfig's undeclared `compilerOptions.types` packages and `ts-node` config.
+/// One Element tsconfig's undeclared `compilerOptions.types` packages and
+/// `ts-node` config.
 fn Tsconfig_Problems(
- 	Package:&str,
+	Package: &str,
 
- 	Name:&str,
+	Name: &str,
 
- 	Config:&serde_json::Value,
+	Config: &serde_json::Value,
 
- 	Declared:&BTreeSet<String>,
+	Declared: &BTreeSet<String>,
 ) -> Vec<String> {
+	let mut Problems: Vec<String> = Vec::new();
 
- 	let mut Problems:Vec<String> = Vec::new();
+	let Types: Vec<String> = Config
+		.get("compilerOptions")
+		.and_then(|Each| Each.get("types"))
+		.and_then(serde_json::Value::as_array)
+		.map(|Items| {
+			Items
+				.iter()
+				.filter_map(serde_json::Value::as_str)
+				.map(str::to_string)
+				.collect()
+		})
+		.unwrap_or_default();
 
- 	let Types:Vec<String> = Config
- 		.get("compilerOptions")
- 		.and_then(|Each| Each.get("types"))
- 		.and_then(serde_json::Value::as_array)
- 		.map(|Items| {
- 			Items
- 				.iter()
- 				.filter_map(serde_json::Value::as_str)
- 				.map(str::to_string)
- 				.collect()
- 		})
- 		.unwrap_or_default();
-
- 	for Needed in Type_Packages(&Types) {
- 		if !Declared.contains(&Needed) {
- 			Problems.push(format!(
+	for Needed in Type_Packages(&Types) {
+		if !Declared.contains(&Needed) {
+			Problems.push(format!(
  				"{Package}: `{Name}` types entry needs package `{Needed}` declared in package.json"
  			));
- 		}
- 	}
+		}
+	}
 
- 	if Config.get("ts-node").is_some() && !Declared.contains("ts-node") {
- 		Problems.push(format!(
- 			"{Package}: `{Name}` configures ts-node without a ts-node dependency"
- 		));
- 	}
+	if Config.get("ts-node").is_some() && !Declared.contains("ts-node") {
+		Problems.push(format!(
+			"{Package}: `{Name}` configures ts-node without a ts-node dependency"
+		));
+	}
 
- 	Problems
+	Problems
 }
 
 use std::collections::BTreeSet;

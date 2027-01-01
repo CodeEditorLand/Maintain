@@ -20,8 +20,8 @@
 //!
 //! - Does not report which entries were skipped; a malformed entry is silently
 //!   omitted.
-//! - Does not validate a loaded profile; `RunProfile::Apply::Validate`
-//!   owns that.
+//! - Does not validate a loaded profile; `RunProfile::Apply::Validate` owns
+//!   that.
 
 /// Load every profile a configuration file declares.
 ///
@@ -29,12 +29,12 @@
 ///
 /// Returns `Enum::ConfigNotFound` when `ConfigPath` cannot be read and
 /// `Enum::ConfigParse` when its text is not valid JSON.
-pub fn Fn(ConfigPath:&Path) -> RunErrorResultType<BBTreeMap<String, Profile>> {
+pub fn Fn(ConfigPath: &Path) -> RunErrorResultType<BBTreeMap<String, Profile>> {
+	let Content = Hosted::Scan::File::Text(ConfigPath).map_err(|_Cause| {
+		RunErrorRunError::ConfigNotFound(ConfigPath.to_path_buf())
+	})?;
 
-	let Content = Hosted::Scan::File::Text(ConfigPath)
-		.map_err(|_Cause| RunErrorRunError::ConfigNotFound(ConfigPath.to_path_buf()))?;
-
-	let Config:serde_json::Value = serde_json::from_str(&Content)
+	let Config: serde_json::Value = serde_json::from_str(&Content)
 		.map_err(|Cause| RunErrorRunError::ConfigParse(Cause.to_string()))?;
 
 	let mut Profiles = BBTreeMap::new();
@@ -61,8 +61,5 @@ pub fn Fn(ConfigPath:&Path) -> RunErrorResultType<BBTreeMap<String, Profile>> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
-use ::RunError::{RunErrorRunError, Result::RunErrorResultType};
-
+use ::RunError::{Result::RunErrorResultType, RunErrorRunError};
 use ::RunProfileModel::Entry::RunProfileModelEntryRow as Profile;
-

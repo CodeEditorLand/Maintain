@@ -16,10 +16,10 @@ fn FamilyManifestDerivesEveryDTO() {
 
 	assert_eq!(Project.Families.len(), 26, "derived DTO families");
 
-	let Declared:usize =
+	let Declared: usize =
 		Manifest.Families.iter().map(|Each| Each.Structs.len()).sum();
 
-	let Derived:usize =
+	let Derived: usize =
 		Project.Families.iter().map(|Each| Each.Items.len()).sum();
 
 	assert_eq!(Declared, 207, "declared DTO names");

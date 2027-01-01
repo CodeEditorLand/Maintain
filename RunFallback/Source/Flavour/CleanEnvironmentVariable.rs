@@ -9,4 +9,4 @@
 //! - Does not read or validate the variable; callers read the literal.
 
 /// The variable enabling the clean flavour.
-pub const Const:&str = "Clean";
+pub const Const: &str = "Clean";

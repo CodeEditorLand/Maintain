@@ -13,19 +13,16 @@
 /// unavailable or a worker panics. When several items fail, the first failure
 /// in input order is returned after every item has settled.
 pub fn Fn<Item, Out, Work>(
-	Items:Vec<Item>,
+	Items: Vec<Item>,
 
-	Work:Arc<Work>,
+	Work: Arc<Work>,
 
-	Workers:usize,
+	Workers: usize,
 ) -> ErrorResultType<Vec<Out>>
 where
 	Item: Send + Sync + Clone + 'static,
-
 	Out: Send + 'static,
-
 	Work: Fn(&Item) -> ErrorResultType<Out> + Send + Sync + 'static, {
-
 	if Items.is_empty() {
 		return Ok(Vec::new());
 	}
@@ -54,9 +51,9 @@ where
 			Handles.push(Handle);
 		}
 
-		let mut Done:Vec<Out> = Vec::with_capacity(Handles.len());
+		let mut Done: Vec<Out> = Vec::with_capacity(Handles.len());
 
-		let mut Failure:Option<RuntimeErrorEnum> = None;
+		let mut Failure: Option<RuntimeErrorEnum> = None;
 
 		for Handle in Handles {
 			match Handle.await {
@@ -88,4 +85,4 @@ where
 
 use std::sync::Arc;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

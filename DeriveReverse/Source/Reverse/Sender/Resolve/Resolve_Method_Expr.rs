@@ -6,28 +6,24 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module
+//!   owns the shared contract.
 
 /// Resolves a method argument expression at a call position.
 pub fn Fn(
-	Expr:&str,
+	Expr: &str,
 
-	Text:&str,
+	Text: &str,
 
-	Before:usize,
+	Before: usize,
 
-	Patterns:&Patterns,
+	Patterns: &Patterns,
 ) -> (bool, String) {
-
 	let Value = Normalize(Expr, Patterns);
 
 	if Value.starts_with('"')
-
 		|| Value.starts_with("format!")
-
 		|| Value.contains("Store::Foundation::Vocabulary")
-
 	{
 		return Resolve_Direct(&Value, Text, Before, Patterns);
 	}
@@ -35,11 +31,8 @@ pub fn Fn(
 	if Is_Identifier(&Value) {
 		if let Some((Index, RHS)) = Preceding_Assignment(Text, &Value, Before) {
 			if RHS.starts_with('"')
-
 				|| RHS.starts_with("format!")
-
 				|| RHS.contains("Store::Foundation::Vocabulary")
-
 			{
 				return Resolve_Direct(&RHS, Text, Index, Patterns);
 			}

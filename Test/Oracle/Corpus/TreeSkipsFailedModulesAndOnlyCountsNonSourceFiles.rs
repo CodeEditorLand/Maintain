@@ -4,7 +4,6 @@
 /// files without listing them as skipped.
 #[test]
 fn TreeSkipsFailedModulesAndOnlyCountsNonSourceFiles() {
-
 	let Root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("Oracle-Tree");
 
 	match std::fs::remove_dir_all(&Root) {
@@ -17,7 +16,6 @@ fn TreeSkipsFailedModulesAndOnlyCountsNonSourceFiles() {
 
 	std::fs::write(
 		Root.join("good.ts"),
-
 		"export interface Good { run(): void; }\n",
 	)
 	.expect("good module");
@@ -28,11 +26,12 @@ fn TreeSkipsFailedModulesAndOnlyCountsNonSourceFiles() {
 	std::fs::write(Root.join("view.vue"), "<template></template>\n")
 		.expect("unsupported module");
 
-	let Corpus = Oracle::Scan::Tree::Fn(&Oracle::Origin::Working::OriginWorking {
-		Label:"0123456789012345678901234567890123456789".to_string(),
+	let Corpus =
+		Oracle::Scan::Tree::Fn(&Oracle::Origin::Working::OriginWorking {
+			Label: "0123456789012345678901234567890123456789".to_string(),
 
-		Root:Root.clone(),
-	});
+			Root: Root.clone(),
+		});
 
 	assert_eq!(Corpus.Modules.len(), 1);
 

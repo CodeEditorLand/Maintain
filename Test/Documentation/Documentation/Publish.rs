@@ -6,14 +6,12 @@
 //!   `PublishAggregateEmpty`, `PublishAggregateMissingHeaders`,
 //!   `PublishCrossMetrics`, `PublishCrossVerifiesAllTrees`,
 //!   `PublishAggregateCachePolicy`, `PublishGcPrunesStaleManifests`,
-//!   `PublishGcPrunesInvalidManifests`,
-//!   `PublishHostMapsAggregateAndElements`,
+//!   `PublishGcPrunesInvalidManifests`, `PublishHostMapsAggregateAndElements`,
 //!   `PublishHeaderCachePolicy`,
 //!   `PublishManifestVerifiesLayoutHeadersAndHashes`,
-//!   `PublishRepairFixesExtraFilesAndTamper`,
-//!   `PublishRepairBuilderFailure`, `PublishRepairMissingAndCacheArtifact`,
-//!   `PublishRepairSharedMetadata`, `PublishRepairSharedMetadataFailure`,
-//!   `PublishVerifyLayoutEdgeCases`.
+//!   `PublishRepairFixesExtraFilesAndTamper`, `PublishRepairBuilderFailure`,
+//!   `PublishRepairMissingAndCacheArtifact`, `PublishRepairSharedMetadata`,
+//!   `PublishRepairSharedMetadataFailure`, `PublishVerifyLayoutEdgeCases`.
 //!
 //! ## Limits
 //!

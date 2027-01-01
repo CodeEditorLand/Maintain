@@ -42,7 +42,6 @@
 
 /// Emit the generated TypeScript diagnostic registry and its compact constants.
 pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
-
 	let At = LandRoot
 		.join("Element/Common/TypeScript/Function/DiagnosticRegistry.ts");
 
@@ -59,9 +58,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 	::CodegenOutput::Output::Batch::Verbatim(
 		LandRoot,
-
 		DryRun,
-
 		vec![
 			::CodegenOutput::Output::Batch::Verbatim_Job {
 				At,
@@ -73,7 +70,6 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 					Hosted::Diagnostic::CodeRegistry::Render_TypeScript()
 				}),
 			},
-
 			::CodegenOutput::Output::Batch::Verbatim_Job {
 				At: ConstantsAt,
 				Producer,

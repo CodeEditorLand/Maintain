@@ -1,12 +1,11 @@
-//! Unit tests for `ToolsCore::TauriScripts`: template substitution and OXC parse
-//! diagnostics (the runtime transport harness stays a minimal Node test).
+//! Unit tests for `ToolsCore::TauriScripts`: template substitution and OXC
+//! parse diagnostics (the runtime transport harness stays a minimal Node test).
 
 use std::path::{Path, PathBuf};
 
 use super::{Check, SubstituteIPCTemplate};
 
 fn RepoRoot() -> PathBuf {
-
 	Path::new(env!("CARGO_MANIFEST_DIR"))
 		.ancestors()
 		.find(|Each| Each.join("pnpm-workspace.yaml").is_file())
@@ -16,14 +15,10 @@ fn RepoRoot() -> PathBuf {
 
 #[test]
 fn SubstituteIPCTemplateReplacesEveryPlaceholderOnce() {
-
 	let Template = [
 		"__RAW_process_ipc_message_fn__",
-
 		"__TEMPLATE_invoke_key__",
-
 		"__TEMPLATE_os_name__",
-
 		"__TEMPLATE_fetch_channel_data_command__",
 	]
 	.join("\n");
@@ -49,7 +44,6 @@ fn SubstituteIPCTemplateReplacesEveryPlaceholderOnce() {
 
 #[test]
 fn ParsesValidJavaScriptAndRejectsSyntaxErrors() {
-
 	let mut Report = ::ValidateModel::Report::Report::New("fixture");
 
 	super::ParseCheck(&mut Report, "valid.js", "const answer = 42;");
@@ -69,7 +63,6 @@ fn ParsesValidJavaScriptAndRejectsSyntaxErrors() {
 
 #[test]
 fn RepositoryTauriScriptsPassEveryStaticCheck() {
-
 	let Report = Check(&RepoRoot());
 
 	let Failures = Report

@@ -330,7 +330,6 @@ fn fallback_templates_render_every_page_kind() {
 
 #[test]
 fn reactor_manual_documents_both_cores_and_its_icon() {
-
 	let Catalog = Catalog::Fn(&root()).expect("manual catalog");
 
 	let Icon = Catalog
@@ -448,14 +447,12 @@ fn reactor_manual_documents_both_cores_and_its_icon() {
 		assert!(
 			Base_Page.contains("Reactor")
 				&& Base_Page.contains("../Reactor.md"),
-
 			"{Name} documents Reactor composition"
 		);
 
 		assert!(
 			Base_Page.contains(&format!("{Name}+Reactor"))
 				|| Base_Page.contains("--Flavor Reactor"),
-
 			"{Name} gives a Reactor-enabled selection"
 		);
 	}
@@ -474,7 +471,6 @@ fn reactor_manual_documents_both_cores_and_its_icon() {
 
 #[test]
 fn metadata_digest_invalidates_manual_pages_and_whole_input() {
-
 	let A = ::Manual::Model::Catalog {
 		Profiles: Vec::new(),
 
@@ -499,7 +495,6 @@ fn metadata_digest_invalidates_manual_pages_and_whole_input() {
 
 	assert_ne!(
 		Pages::Input_Digest(&A, Json).expect("digest a"),
-
 		Pages::Input_Digest(&B, Json).expect("digest b")
 	);
 
@@ -522,7 +517,6 @@ fn metadata_digest_invalidates_manual_pages_and_whole_input() {
 
 	assert_eq!(
 		Real.Metadata_Digest,
-
 		::TemplateCore::Stage::Metadata_Digest(&root())
 	);
 

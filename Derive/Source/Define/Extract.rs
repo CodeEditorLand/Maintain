@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text:&str, Path:&str) -> Result<Vec<Row::ProjectRowRow>, Vec<String>>`:
-//!   parses the Rust source and returns the `(Define, Env, Default, Kind)` rows
-//!   of the top-level `Table` constant, in declaration order.
+//! - `Fn(Text:&str, Path:&str) -> Result<Vec<Row::ProjectRowRow>,
+//!   Vec<String>>`: parses the Rust source and returns the `(Define, Env,
+//!   Default, Kind)` rows of the top-level `Table` constant, in declaration
+//!   order.
 //! - `MUST` read the rows from the constant's initialiser, never from a regex
 //!   over the file text (mechanism: `syn::parse_file` and a typed
 //!   `syn::Expr::Array` walk).

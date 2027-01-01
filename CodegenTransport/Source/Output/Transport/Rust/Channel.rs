@@ -4,8 +4,7 @@
 //!
 //! - `Fn(Rows:&[Channel], Table:&mut super::Table::RustTable)`: intern every
 //!   channel string into the shared pool and append one `&[...]` column token
-//!   list per
-//!   `Common::Transport::Manifest::Entry::Compact::Columns::Channel::Struct`
+//!   list per `Common::Transport::Manifest::Entry::Compact::Columns::Channel::Struct`
 //!   field, in field order: `ID`, `Wire`, `NumericID`, `Kind`, `MethodStart`,
 //!   `Methods`, `EventStart`, `Events`, `ProxyID`, `ProxyInterface`,
 //!   `HandlerWire`, `HandlerModule` and `HandlerFunction`.
@@ -21,14 +20,13 @@
 //!   independent output files are parallelized by `Output::Transport::Fn`.
 
 /// Pack every manifest channel into column tokens.
-pub fn Fn(Rows:&[Channel], Table:&mut super::Table::RustTable) {
-
-	let ID:Vec<TokenStream> =
+pub fn Fn(Rows: &[Channel], Table: &mut super::Table::RustTable) {
+	let ID: Vec<TokenStream> =
 		Rows.iter().map(|Row| Table.Index(Row.NoticeID.as_str())).collect();
 
 	Table.Column("ID", ID);
 
-	let Wire:Vec<TokenStream> = Rows
+	let Wire: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			let Variant = format_ident!("{}", Row.Body.Wire.Rust());
@@ -39,7 +37,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::RustTable) {
 
 	Table.Column("Wire", Wire);
 
-	let NumericID:Vec<TokenStream> = Rows
+	let NumericID: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			let Literal = Literal::u32_unsuffixed(Row.Body.NumericID);
@@ -50,7 +48,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::RustTable) {
 
 	Table.Column("NumericID", NumericID);
 
-	let Kind:Vec<TokenStream> = Rows
+	let Kind: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			let Variant = format_ident!("{}", format!("{:?}", Row.Body.Kind));
@@ -61,15 +59,15 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::RustTable) {
 
 	Table.Column("Kind", Kind);
 
-	let mut MethodStart:Vec<TokenStream> = Vec::with_capacity(Rows.len() + 1);
+	let mut MethodStart: Vec<TokenStream> = Vec::with_capacity(Rows.len() + 1);
 
 	let Zero = Literal::u16_unsuffixed(0);
 
 	MethodStart.push(quote! { #Zero });
 
-	let mut Methods:Vec<TokenStream> = Vec::new();
+	let mut Methods: Vec<TokenStream> = Vec::new();
 
-	let mut MethodOffset:usize = 0;
+	let mut MethodOffset: usize = 0;
 
 	for Row in Rows {
 		for Name in &Row.Body.Methods {
@@ -93,13 +91,13 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::RustTable) {
 
 	Table.Column("Methods", Methods);
 
-	let mut EventStart:Vec<TokenStream> = Vec::with_capacity(Rows.len() + 1);
+	let mut EventStart: Vec<TokenStream> = Vec::with_capacity(Rows.len() + 1);
 
 	EventStart.push(quote! { #Zero });
 
-	let mut Events:Vec<TokenStream> = Vec::new();
+	let mut Events: Vec<TokenStream> = Vec::new();
 
-	let mut EventOffset:usize = 0;
+	let mut EventOffset: usize = 0;
 
 	for Row in Rows {
 		for Name in &Row.Body.Events {
@@ -123,7 +121,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::RustTable) {
 
 	Table.Column("Events", Events);
 
-	let ProxyID:Vec<TokenStream> = Rows
+	let ProxyID: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			match &Row.Body.Proxy {
@@ -136,7 +134,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::RustTable) {
 
 	Table.Column("ProxyID", ProxyID);
 
-	let ProxyInterface:Vec<TokenStream> = Rows
+	let ProxyInterface: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			match &Row.Body.Proxy {
@@ -149,7 +147,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::RustTable) {
 
 	Table.Column("ProxyInterface", ProxyInterface);
 
-	let HandlerWire:Vec<TokenStream> = Rows
+	let HandlerWire: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			match &Row.Body.Handler {
@@ -162,7 +160,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::RustTable) {
 
 	Table.Column("HandlerWire", HandlerWire);
 
-	let HandlerModule:Vec<TokenStream> = Rows
+	let HandlerModule: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			match &Row.Body.Handler {
@@ -175,7 +173,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::RustTable) {
 
 	Table.Column("HandlerModule", HandlerModule);
 
-	let HandlerFunction:Vec<TokenStream> = Rows
+	let HandlerFunction: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			match &Row.Body.Handler {
@@ -190,7 +188,5 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::RustTable) {
 }
 
 use Common::Transport::Manifest::Entry::Channel;
-
 use proc_macro2::{Literal, TokenStream};
-
 use quote::{format_ident, quote};

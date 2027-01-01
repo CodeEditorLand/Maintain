@@ -22,32 +22,33 @@
 /// Returns `Err` with the parser diagnostics when `Text` does not parse, as
 /// reported by `Editor::Parse::Fn::Fn`.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Path:&str,
+	Path: &str,
 
-	Local:&str,
+	Local: &str,
 ) -> Result<Vec<String>, Vec<String>> {
-
-	crate::Editor::Parse::Fn::Fn(Text, Path, ImportUsage { Local:Local.to_string() })
+	crate::Editor::Parse::Fn::Fn(
+		Text,
+		Path,
+		ImportUsage { Local: Local.to_string() },
+	)
 }
 
 /// The namespace-usage visitor request.
 struct ImportUsage {
-
 	/// The local namespace binding name to look for.
-	Local:String,
+	Local: String,
 }
 
 impl crate::Editor::Parse::Visit::ParseVisit<Vec<String>> for ImportUsage {
-
 	fn Fn(
 		&self,
 
-		Program:&ast::Program<'_>,
+		Program: &ast::Program<'_>,
 	) -> Result<Vec<String>, Vec<String>> {
 		let mut Collector =
-			Collector { Local:self.Local.clone(), Out:Vec::new() };
+			Collector { Local: self.Local.clone(), Out: Vec::new() };
 
 		Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
 
@@ -63,20 +64,18 @@ impl crate::Editor::Parse::Visit::ParseVisit<Vec<String>> for ImportUsage {
 
 /// The OXC visitor that records `Local.Member` reads.
 struct Collector {
-
 	/// The local namespace binding name to look for.
-	Local:String,
+	Local: String,
 
 	/// The member names observed, possibly repeated.
-	Out:Vec<String>,
+	Out: Vec<String>,
 }
 
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector {
-
 	fn visit_static_member_expression(
 		&mut self,
 
-		Node:&ast::StaticMemberExpression<'a>,
+		Node: &ast::StaticMemberExpression<'a>,
 	) {
 		if let ast::Expression::Identifier(Object) = &Node.object {
 			if Object.name.as_str() == self.Local.as_str() {
@@ -89,7 +88,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector {
 		);
 	}
 
-	fn visit_ts_qualified_name(&mut self, Node:&ast::TSQualifiedName<'a>) {
+	fn visit_ts_qualified_name(&mut self, Node: &ast::TSQualifiedName<'a>) {
 		if let ast::TSTypeName::IdentifierReference(Identifier) = &Node.left {
 			if Identifier.name.as_str() == self.Local.as_str() {
 				self.Out.push(Node.right.name.as_str().to_string());

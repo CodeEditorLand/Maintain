@@ -12,20 +12,16 @@
 /// Returns the first `Err(Cause)` from `Work` in input order, after all items
 /// have been evaluated.
 pub fn Fn<Item, Out, Cause, Work>(
-	Items:&[Item],
+	Items: &[Item],
 
-	Work:Work,
+	Work: Work,
 ) -> Result<Vec<Out>, Cause>
 where
 	Item: Sync,
-
 	Out: Send,
-
 	Cause: Send,
-
 	Work: Fn(&Item) -> Result<Out, Cause> + Sync, {
-
-	let Done:Vec<Result<Out, Cause>> = match Rayon::Fn() {
+	let Done: Vec<Result<Out, Cause>> = match Rayon::Fn() {
 		Some(Pool) => {
 			Pool.install(|| Items.par_iter().map(|Each| Work(Each)).collect())
 		},
@@ -33,7 +29,7 @@ where
 		None => Items.iter().map(|Each| Work(Each)).collect(),
 	};
 
-	let mut Out:Vec<Out> = Vec::with_capacity(Done.len());
+	let mut Out: Vec<Out> = Vec::with_capacity(Done.len());
 
 	for Each in Done {
 		match Each {

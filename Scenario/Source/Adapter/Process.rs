@@ -12,16 +12,15 @@
 //!   `process-run` steps rely on that additive behavior).
 //! - `Owned::Spawn(Name, Program, Arguments, Working_Directory, Environment,
 //!   Stdout_Log, Stderr_Log, Grace)`: launches one long-lived child through
-//!   `Hosted::Process::Spawn::Live` with an owned lease (Windows
-//!   kill-on-close job object; Unix process group), an exclusive environment
+//!   `Hosted::Process::Spawn::Live` with an owned lease (Windows kill-on-close
+//!   job object; Unix process group), an exclusive environment
 //!   (`ClearEnvironment` removes the inherited parent environment first and
-//!   exactly the given `Environment` entries are applied, so no parent
-//!   variable (for example `Smoke`, `USER_DATA_PATH` or `DebugREPL`)
-//!   reaches the child unless the caller put it in the map), the explicit
-//!   working directory and arguments, and the given `Grace` as the tree
-//!   kill grace. stdout/stderr are redirected to the given run-scoped log
-//!   files when provided through `Hosted::Execution::Spawn::Thread` log
-//!   pumps (null otherwise).
+//!   exactly the given `Environment` entries are applied, so no parent variable
+//!   (for example `Smoke`, `USER_DATA_PATH` or `DebugREPL`) reaches the child
+//!   unless the caller put it in the map), the explicit working directory and
+//!   arguments, and the given `Grace` as the tree kill grace. stdout/stderr are
+//!   redirected to the given run-scoped log files when provided through
+//!   `Hosted::Execution::Spawn::Thread` log pumps (null otherwise).
 //! - `Owned::Terminate`: terminates the owned tree through
 //!   `Hosted::Process::Child::Terminate`, polls `Child::Try_Wait` until the
 //!   direct child settles and joins the log pumps; `Drop` calls it.
@@ -30,49 +29,48 @@
 //!
 //! ## Limits
 //!
-//! - Long-lived children are spawned and owned by `Hosted::Process` (`Spawn::Live`
-//!   plus `Child`); stdout/stderr are discarded unless the caller names
-//!   run-scoped log files. The spawner never reads the parent environment or
-//!   adds platform variables of its own: callers pass the complete map.
+//! - Long-lived children are spawned and owned by `Hosted::Process`
+//!   (`Spawn::Live` plus `Child`); stdout/stderr are discarded unless the
+//!   caller names run-scoped log files. The spawner never reads the parent
+//!   environment or adds platform variables of its own: callers pass the
+//!   complete map.
 //! - A lease is in-process: another Maintain process is not coordinated here
 //!   (the external Node lease remains the cross-process owner).
 
 /// One completed one-shot command.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Completed {
-
 	/// Settlement label.
-	pub Status:String,
+	pub Status: String,
 
 	/// Exit code when the OS reported one.
-	pub Exit_Code:Option<i32>,
+	pub Exit_Code: Option<i32>,
 
 	/// Whether the command exited with code 0.
-	pub Success:bool,
+	pub Success: bool,
 
 	/// Bounded stdout text.
-	pub Stdout:String,
+	pub Stdout: String,
 
 	/// Bounded stderr text.
-	pub Stderr:String,
+	pub Stderr: String,
 
 	/// Wall time in milliseconds.
-	pub Elapsed_Milliseconds:u64,
+	pub Elapsed_Milliseconds: u64,
 }
 
 /// Runs one one-shot command through `Hosted::Process`.
 pub fn Run(
-	Program:&Path,
+	Program: &Path,
 
-	Arguments:&[String],
+	Arguments: &[String],
 
-	Working_Directory:Option<&Path>,
+	Working_Directory: Option<&Path>,
 
-	Environment:&[(String, String)],
+	Environment: &[(String, String)],
 
-	Timeout:Option<Duration>,
+	Timeout: Option<Duration>,
 ) -> Result<Completed, String> {
-
 	let mut Specification = Hosted::Process::Specification::New(Program);
 
 	Specification.Arguments = Arguments.to_vec();
@@ -98,68 +96,66 @@ pub fn Run(
 	};
 
 	Ok(Completed {
-		Status:String::from(Status),
+		Status: String::from(Status),
 
-		Exit_Code:Outcome.ExitCode,
+		Exit_Code: Outcome.ExitCode,
 
-		Success:Outcome.Success,
+		Success: Outcome.Success,
 
-		Stdout:Outcome.Stdout.Text(),
+		Stdout: Outcome.Stdout.Text(),
 
-		Stderr:Outcome.Stderr.Text(),
+		Stderr: Outcome.Stderr.Text(),
 
-		Elapsed_Milliseconds:Outcome.Elapsed.as_millis() as u64,
+		Elapsed_Milliseconds: Outcome.Elapsed.as_millis() as u64,
 	})
 }
 
 /// One long-lived child held under a `Hosted::Process` owned lease.
 pub struct Owned {
+	Name: String,
 
-	Name:String,
+	PID: u32,
 
-	PID:u32,
+	Child: Hosted::Process::Child,
 
-	Child:Hosted::Process::Child,
-
-	Log_Threads:Vec<std::thread::JoinHandle<()>>,
+	Log_Threads: Vec<std::thread::JoinHandle<()>>,
 }
 
 impl Owned {
-
 	/// Launches one long-lived child and attaches it to an owned lease.
 	pub fn Spawn(
-		Name:&str,
+		Name: &str,
 
-		Program:&Path,
+		Program: &Path,
 
-		Arguments:&[String],
+		Arguments: &[String],
 
-		Working_Directory:Option<&Path>,
+		Working_Directory: Option<&Path>,
 
-		Environment:&[(String, String)],
+		Environment: &[(String, String)],
 
-		Stdout_Log:Option<&Path>,
+		Stdout_Log: Option<&Path>,
 
-		Stderr_Log:Option<&Path>,
+		Stderr_Log: Option<&Path>,
 
-		Grace:Duration,
+		Grace: Duration,
 	) -> Result<Self, String> {
 		let Stdout_File = match Stdout_Log {
-			Some(Path_Text) => Some(std::fs::File::create(Path_Text).map_err(
-				|Error| {
+			Some(Path_Text) => {
+				Some(std::fs::File::create(Path_Text).map_err(|Error| {
 					format!("stdout log {}: {Error}", Path_Text.display())
-				},
-			)?),
+				})?)
+			},
 
 			None => None,
 		};
 
 		let Stderr_File = match Stderr_Log {
-			Some(Path_Text) => Some(std::fs::File::create(Path_Text).map_err(
-				|Error| {
+			Some(Path_Text) => {
+				Some(std::fs::File::create(Path_Text).map_err(|Error| {
 					format!("stderr log {}: {Error}", Path_Text.display())
-				},
-			)?),
+				})?)
+			},
 
 			None => None,
 		};
@@ -195,16 +191,14 @@ impl Owned {
 
 		let mut Child = Hosted::Process::Spawn::Live(
 			&Specification,
-
 			Hosted::Platform::Process::Policy::Owned,
-
 			None,
 		)
 		.map_err(|Error| format!("launch {}: {Error}", Program.display()))?;
 
 		let PID = Child.PID();
 
-		let mut Log_Threads:Vec<std::thread::JoinHandle<()>> = Vec::new();
+		let mut Log_Threads: Vec<std::thread::JoinHandle<()>> = Vec::new();
 
 		if let Some(File) = Stdout_File {
 			let Some(Pipe) = Child.Take_Stdout() else {
@@ -219,9 +213,7 @@ impl Owned {
 
 			match Hosted::Execution::Spawn::Thread(
 				"scenario-process-log",
-
 				0,
-
 				move || {
 					let _ = std::io::copy(&mut Pipe, &mut File);
 				},
@@ -249,9 +241,7 @@ impl Owned {
 
 			match Hosted::Execution::Spawn::Thread(
 				"scenario-process-log",
-
 				0,
-
 				move || {
 					let _ = std::io::copy(&mut Pipe, &mut File);
 				},
@@ -266,7 +256,7 @@ impl Owned {
 			}
 		}
 
-		Ok(Self { Name:Name.to_string(), PID, Child, Log_Threads })
+		Ok(Self { Name: Name.to_string(), PID, Child, Log_Threads })
 	}
 
 	/// The leased process identifier.
@@ -301,16 +291,14 @@ impl Owned {
 }
 
 impl Drop for Owned {
-
 	fn drop(&mut self) { self.Terminate(); }
 }
 
 /// Whether a process is currently alive, through the shared owner.
-pub fn Is_Alive(PID:u32) -> bool { Hosted::Platform::Process::Is_Alive(PID) }
+pub fn Is_Alive(PID: u32) -> bool { Hosted::Platform::Process::Is_Alive(PID) }
 
 /// Validates one Completed row: Status is required.
-pub fn Validate_Completed(Body:&Completed) -> Result<(), String> {
-
+pub fn Validate_Completed(Body: &Completed) -> Result<(), String> {
 	if Body.Status.trim().is_empty() {
 		return Err(String::from("ScenarioCompleted: Status is required"));
 	}
@@ -321,13 +309,16 @@ pub fn Validate_Completed(Body:&Completed) -> Result<(), String> {
 // Canonical ScenarioCompleted Container kind (`Body = Completed`).
 Carrier::Define_Container_Kind!(
 	CompletedKind,
-
 	"ScenarioCompleted",
-
 	Completed,
-
-	Columns = ["Status", "Exit_Code", "Success", "Stdout", "Stderr", "Elapsed_Milliseconds"],
-
+	Columns = [
+		"Status",
+		"Exit_Code",
+		"Success",
+		"Stdout",
+		"Stderr",
+		"Elapsed_Milliseconds"
+	],
 	Validate = Validate_Completed
 );
 
@@ -335,10 +326,12 @@ Carrier::Define_Container_Kind!(
 pub type CompletedContainer = Carrier::Row<CompletedKind>;
 
 impl Completed {
-
 	/// Wraps this Completed row as one canonical Container row.
 	pub fn As_Container(&self) -> CompletedContainer {
-		CompletedContainer::From_Body(format!("ScenarioCompleted:{}", self.Status), self.clone())
+		CompletedContainer::From_Body(
+			format!("ScenarioCompleted:{}", self.Status),
+			self.clone(),
+		)
 	}
 }
 

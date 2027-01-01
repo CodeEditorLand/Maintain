@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Corpus::ScanCorpus`, `Skip::ScanSkip`, `Proxy::ScanProxy`, `Import::ScanImport` and
-//!   `Tree::Fn`: the corpus report, the skipped files, the proxy/import rows
-//!   and the scan entry.
+//! - `Corpus::ScanCorpus`, `Skip::ScanSkip`, `Proxy::ScanProxy`,
+//!   `Import::ScanImport` and `Tree::Fn`: the corpus report, the skipped files,
+//!   the proxy/import rows and the scan entry.
 //!
 //! ## Limits
 //!

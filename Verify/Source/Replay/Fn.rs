@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(A:&Path, B:&Path) -> Result<Report::ReplayReportRow, Fault::VerifyFaultEnum>`: walks both
-//!   roots, matches files by relative path and compares their bytes.
+//! - `Fn(A:&Path, B:&Path) -> Result<Report::ReplayReportRow,
+//!   Fault::VerifyFaultEnum>`: walks both roots, matches files by relative path
+//!   and compares their bytes.
 //! - `MUST` compare bytes directly, not digests (mechanism: `One == Two` on
 //!   `fs::read` bytes; digests are computed only to name a divergence).
 //! - `MUST` record at most `Cap::Const` divergences and set `Truncated` when
@@ -19,15 +20,18 @@
 ///
 /// # Errors
 ///
-/// Returns `Fault::VerifyFaultEnum::Missing` when either root is not a directory, and
-/// `Fault::VerifyFaultEnum::Read` when a directory or file cannot be read.
-pub fn Fn(A:&Path, B:&Path) -> Result<Report::ReplayReportRow, Fault::VerifyFaultEnum> {
-
+/// Returns `Fault::VerifyFaultEnum::Missing` when either root is not a
+/// directory, and `Fault::VerifyFaultEnum::Read` when a directory or file
+/// cannot be read.
+pub fn Fn(
+	A: &Path,
+	B: &Path,
+) -> Result<Report::ReplayReportRow, Fault::VerifyFaultEnum> {
 	let Left = Collect::Fn(A)?;
 
 	let Right = Collect::Fn(B)?;
 
-	let mut Keys:BBTreeSet<&String> = BBTreeSet::new();
+	let mut Keys: BBTreeSet<&String> = BBTreeSet::new();
 
 	for Each in Left.keys().chain(Right.keys()) {
 		Keys.insert(Each);
@@ -38,13 +42,16 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report::ReplayReportRow, Fault::VerifyFaul
 	// sorted key order. Each side is read once here; the digest for a
 	// divergence is taken from those same bytes rather than re-reading the
 	// file.
-	let Ordered:Vec<String> = Keys.iter().map(|Each| (*Each).clone()).collect();
+	let Ordered: Vec<String> =
+		Keys.iter().map(|Each| (*Each).clone()).collect();
 
-	let Checked:Vec<Option<Divergence::ReplayDivergence>> =
+	let Checked: Vec<Option<Divergence::ReplayDivergence>> =
 		::Runtime::Pool::Ordered::Each::Fn(
 			&Ordered,
-
-			|Key:&String| -> Result<Option<Divergence::ReplayDivergence>, Fault::VerifyFaultEnum> {
+			|Key: &String| -> Result<
+				Option<Divergence::ReplayDivergence>,
+				Fault::VerifyFaultEnum,
+			> {
 				let L = Left.get(Key);
 
 				let R = Right.get(Key);
@@ -62,11 +69,11 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report::ReplayReportRow, Fault::VerifyFaul
 
 					false => {
 						Ok(Some(Divergence::ReplayDivergence {
-							A:Show::Fn(&First),
+							A: Show::Fn(&First),
 
-							B:Show::Fn(&Second),
+							B: Show::Fn(&Second),
 
-							Path:Key.clone(),
+							Path: Key.clone(),
 						}))
 					},
 				}
@@ -92,9 +99,9 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report::ReplayReportRow, Fault::VerifyFaul
 	}
 
 	Ok(Report::ReplayReportRow {
-		Compared:Keys.len(),
+		Compared: Keys.len(),
 
-		Identical:Divergences.is_empty(),
+		Identical: Divergences.is_empty(),
 
 		Divergences,
 

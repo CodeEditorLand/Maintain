@@ -4,7 +4,6 @@
 /// diagnostics` with no store file present.
 #[test]
 fn Verify_Handler_Reports_Zero_Diagnostics_Without_A_Store() {
-
 	let Handler = Substitute::Pipeline::Handler_For::Fn("verify")
 		.expect("verify handler");
 

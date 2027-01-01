@@ -13,35 +13,34 @@
 
 /// Walk one directory tree collecting `.rs` surface files.
 pub fn Fn(
-	Base:&Path,
+	Base: &Path,
 
-	At:&Path,
+	At: &Path,
 
-	Family:&str,
+	Family: &str,
 
-	Out:&mut Vec<String>,
+	Out: &mut Vec<String>,
 ) -> Result<(), String> {
-
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
-		Extensions:&["rs"],
+		Extensions: &["rs"],
 
-		Suffixes:&[],
+		Suffixes: &[],
 
-		Skip_Directories:&[],
+		Skip_Directories: &[],
 
-		Skip_Directory_Prefix:&[],
+		Skip_Directory_Prefix: &[],
 
-		Skip_File:None,
+		Skip_File: None,
 
-		Excluded:&[],
+		Excluded: &[],
 
-		Root:None,
+		Root: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 
-		Follow_Links:true,
+		Follow_Links: true,
 
-		Refuse_Errors:true,
+		Refuse_Errors: true,
 	};
 
 	let Files = Hosted::Scan::Files::Try(At, &Options).map_err(|Why| {

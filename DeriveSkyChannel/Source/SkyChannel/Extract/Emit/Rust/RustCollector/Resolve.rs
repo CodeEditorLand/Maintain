@@ -7,22 +7,18 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::RustCollector`; the
+//! - One leaf of
+//!   `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::RustCollector`; the
 //!   parent module owns the shared contract.
 
 impl RustRustCollector<'_> {
-
 	/// The channel target an expression resolves to, when it resolves.
-	pub fn Resolve(&self, Expression:&syn::Expr) -> Option<Target> {
+	pub fn Resolve(&self, Expression: &syn::Expr) -> Option<Target> {
 		Resolve_Expression(
 			Expression,
-
 			&self.Scopes,
-
 			self.Consts,
-
 			self.Tuples,
-
 			self.Events,
 		)
 	}

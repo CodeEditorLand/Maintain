@@ -5,9 +5,8 @@
 //! - `Wire`: the `sky://` wire an expression resolves to, when it resolves.
 
 impl SkyChannelRequestCollector<'_> {
-
 	/// The `sky://` wire an expression resolves to, when it resolves.
-	pub fn Wire(&self, Expression:&syn::Expr) -> Option<String> {
+	pub fn Wire(&self, Expression: &syn::Expr) -> Option<String> {
 		match Expression {
 			syn::Expr::Lit(_) => ::Derive::Table::Str::Fn(Expression),
 
@@ -26,7 +25,7 @@ impl SkyChannelRequestCollector<'_> {
 			},
 
 			syn::Expr::Path(Value) => {
-				let Segments:Vec<String> = Value
+				let Segments: Vec<String> = Value
 					.path
 					.segments
 					.iter()

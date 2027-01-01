@@ -3,7 +3,6 @@
 /// Assert the revision digest is 64 hexadecimal characters.
 #[test]
 fn RevisionIsASixtyFourCharacterDigest() {
-
 	let Each = crate::Support::Captured::Fn();
 
 	let Text = Each
@@ -17,7 +16,4 @@ fn RevisionIsASixtyFourCharacterDigest() {
 	assert!(Text.chars().all(|Each| Each.is_ascii_hexdigit()));
 }
 
-use Identity::{
-	Capture,
-	Digest,
-};
+use Identity::{Capture, Digest};

@@ -11,17 +11,17 @@
 //!   (`Render`), write each missed file through `Output::Batch::Bytes` (shared
 //!   `Emit::Skip::Begin`/`Emit::Write`, ordered writes) only when bytes differ
 //!   and `DryRun` is false, and publish the same rows as typed
-//!   `Store::Derived::Kind::Protocol` rows through `Store::Derived::Publish::Fn`
-//!   after a real emit.
+//!   `Store::Derived::Kind::Protocol` rows through
+//!   `Store::Derived::Publish::Fn` after a real emit.
 //! - Each artifact probes the shared `Hosted::Stage::Cache` through
 //!   `Output::Batch::Bytes`/`Emit::Skip::Begin` with the canonical
-//!   protocol-fact/policy material (the serialized upstream protocol fact digest
-//!   and the `Policy::Path` source digest), its renderer identity/version and
-//!   the generator producer before rendering; a hit whose existing output still
-//!   has its recorded SHA-256 skips rendering and writing, missed artifacts
-//!   render concurrently on the bounded ordered pool, then write through the one
-//!   write stage in declaration order and record their pre-render markers on a
-//!   real run.
+//!   protocol-fact/policy material (the serialized upstream protocol fact
+//!   digest and the `Policy::Path` source digest), its renderer
+//!   identity/version and the generator producer before rendering; a hit whose
+//!   existing output still has its recorded SHA-256 skips rendering and
+//!   writing, missed artifacts render concurrently on the bounded ordered pool,
+//!   then write through the one write stage in declaration order and record
+//!   their pre-render markers on a real run.
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Skip::Fn` receives
 //!   `DryRun`, `Ticket::Record` is a no-op on a dry run, and the derived store
 //!   is published only when `DryRun` is false).
@@ -44,14 +44,15 @@
 ///
 /// Returns `Enum::Manifest` when facts cannot be read, the policy or facts are
 /// refused, or a write or publish is refused.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
-
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Facts =
 		Store::Upstream::VSCodeProtocol::Read(&Store_Path).map_err(|Why| {
-			RuntimeErrorEnum::Manifest(format!("protocol: facts not read: {Why}"))
+			RuntimeErrorEnum::Manifest(format!(
+				"protocol: facts not read: {Why}"
+			))
 		})?;
 
 	let Facts_Text = serde_json::to_string(&Facts).map_err(|Why| {
@@ -73,15 +74,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let Material = Emit::Skip::Digest_Material(&[
 		Facts_Digest.as_str(),
-
 		Policy_Digest.as_str(),
 	]);
 
 	let Changed = ::CodegenOutput::Output::Batch::Bytes(
 		LandRoot,
-
 		DryRun,
-
 		vec![
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(Constants::Mountain_Target),
@@ -92,7 +90,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(super::Render::Mountain_RPC(&Rows).into_bytes())
 				}),
 			},
-
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(Constants::Vine_RPC_Target),
 				Producer: Constants::Producer,
@@ -102,7 +99,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(super::Render::Vine_RPC(&Rows).into_bytes())
 				}),
 			},
-
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(Constants::Vine_Module_Target),
 				Producer: Constants::Producer,
@@ -112,7 +108,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(super::Render::Vine_Module().into_bytes())
 				}),
 			},
-
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(Constants::Vine_Proto_Target),
 				Producer: Constants::Producer,
@@ -140,7 +135,7 @@ use std::path::Path;
 
 use ::Generator::{
 	Codegen::Engine::Emit,
-	Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType},
+	Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum},
 };
 
 use super::{Constants, Policy};

@@ -11,27 +11,24 @@
 /// One `createProxyIdentifier<Shape>('Name')` binding.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ScanProxy {
-
 	/// The object binding the proxy, when it sits in an object literal.
-	pub Context:String,
+	pub Context: String,
 
 	/// The object property name holding the proxy.
-	pub Property:String,
+	pub Property: String,
 
 	/// The proxy identifier name.
-	pub Proxy:String,
+	pub Proxy: String,
 
 	/// The proxy shape type argument.
-	pub Shape:String,
+	pub Shape: String,
 
 	/// The proxy call's source span and digest.
-	pub Evidence:Evidence,
+	pub Evidence: Evidence,
 }
 
-
 /// Validates one ScanProxy row: Context is required.
-pub fn Validate_ScanProxy(Body:&ScanProxy) -> Result<(), String> {
-
+pub fn Validate_ScanProxy(Body: &ScanProxy) -> Result<(), String> {
 	if Body.Context.trim().is_empty() {
 		return Err(String::from("OracleScanProxy: Context is required"));
 	}
@@ -42,13 +39,9 @@ pub fn Validate_ScanProxy(Body:&ScanProxy) -> Result<(), String> {
 // Canonical OracleScanProxy Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ScanProxyKind,
-
 	"OracleScanProxy",
-
 	ScanProxy,
-
 	Columns = ["Context", "Property", "Proxy", "Shape", "Evidence"],
-
 	Validate = Validate_ScanProxy
 );
 
@@ -56,10 +49,12 @@ Carrier::Define_Container_Kind!(
 pub type ScanProxyContainer = Carrier::Row<ScanProxyKind>;
 
 impl ScanProxy {
-
 	/// Wraps this ScanProxy row as one canonical Container row.
 	pub fn As_Container(&self) -> ScanProxyContainer {
-		ScanProxyContainer::From_Body(format!("OracleScanProxy:{}", self.Context), self.clone())
+		ScanProxyContainer::From_Body(
+			format!("OracleScanProxy:{}", self.Context),
+			self.clone(),
+		)
 	}
 }
 

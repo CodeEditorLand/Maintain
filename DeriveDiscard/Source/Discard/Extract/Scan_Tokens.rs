@@ -6,26 +6,25 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveDiscard::Discard::Extract`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveDiscard::Discard::Extract`; the parent module owns the
+//!   shared contract.
 
 /// Walk one macro token stream for acknowledgement calls.
 pub fn Fn(
-	Tokens:&proc_macro2::TokenStream,
+	Tokens: &proc_macro2::TokenStream,
 
-	File:&str,
+	File: &str,
 
-	Found:&mut Vec<crate::Discard::Project::Record::ProjectRecordRow>,
+	Found: &mut Vec<crate::Discard::Project::Record::ProjectRecordRow>,
 ) {
-
-	let List:Vec<proc_macro2::TokenTree> = Tokens.clone().into_iter().collect();
+	let List: Vec<proc_macro2::TokenTree> =
+		Tokens.clone().into_iter().collect();
 
 	let mut Index = 0;
 
 	while Index < List.len() {
 		match &List[Index] {
 			proc_macro2::TokenTree::Ident(Value)
-
 				if Value.to_string() == "Ack" =>
 			{
 				let mut Cursor = Index + 1;
@@ -33,14 +32,12 @@ pub fn Fn(
 				while Cursor < List.len() {
 					match &List[Cursor] {
 						proc_macro2::TokenTree::Punct(Value)
-
 							if Value.as_char() == ':' =>
 						{
 							Cursor += 1;
 						},
 
 						proc_macro2::TokenTree::Ident(Value)
-
 							if Value.to_string() == "Fn" =>
 						{
 							Cursor += 1;

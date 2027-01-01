@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Rows(Provenance) -> Vec<Common::Surface::Descriptor::Struct>` projects two descriptor
-//!   families from their single generated/typed owners:
+//! - `Rows(Provenance) -> Vec<Common::Surface::Descriptor::Struct>` projects
+//!   two descriptor families from their single generated/typed owners:
 //!   - `ProductIdentity` (`State` / `StateSnapshot`, shape `ProductIdentity`,
 //!     one row per `Common::Generated::ProductIdentity::Identity_Fields` field)
 //!     from the `Maintain Codegen Identity` projection, carrying the
@@ -26,30 +26,22 @@
 //!   projections and `Store::Derived::SurfaceDescriptor` rows.
 
 /// Derive ProductIdentity and build-only EnvironmentInput descriptor rows.
-pub fn Rows(Provenance:&str) -> Vec<Common::Surface::Descriptor::Struct> {
-
-	let mut Rows:Vec<Common::Surface::Descriptor::Struct> = Vec::new();
+pub fn Rows(Provenance: &str) -> Vec<Common::Surface::Descriptor::Struct> {
+	let mut Rows: Vec<Common::Surface::Descriptor::Struct> = Vec::new();
 
 	for Field in Common::Generated::ProductIdentity::Identity_Fields {
 		let mut Out = Base(
 			Kind::Enum::State,
-
 			Pattern::Enum::StateSnapshot,
-
 			"ProductIdentity",
-
 			Field.Key,
-
 			"Maintain.Codegen.Identity@ProductIdentity",
 		);
 
 		Out.TypeSignature = format!(
 			"ProductIdentity<{};override={};value={}>",
-
 			Field.Key,
-
 			Field.Override,
-
 			Field.Value.unwrap_or("None")
 		);
 
@@ -73,9 +65,11 @@ pub fn Rows(Provenance:&str) -> Vec<Common::Surface::Descriptor::Struct> {
 
 		Out.Family = "ProductIdentity".to_string();
 
-		Out.Source = "Common::Generated::ProductIdentity::Identity_Fields".to_string();
+		Out.Source =
+			"Common::Generated::ProductIdentity::Identity_Fields".to_string();
 
-		Out.Tests = "Element/Maintain/Test/Codegen/TransportManifest".to_string();
+		Out.Tests =
+			"Element/Maintain/Test/Codegen/TransportManifest".to_string();
 
 		Out.State = State::Lifecycle::Enum::Described;
 
@@ -95,19 +89,14 @@ pub fn Rows(Provenance:&str) -> Vec<Common::Surface::Descriptor::Struct> {
 
 		let mut Out = Base(
 			Kind::Enum::BuildDerivation,
-
 			Pattern::Enum::Derivation,
-
 			"EnvironmentInput",
-
 			Input.Name,
-
 			Provenance,
 		);
 
 		Out.TypeSignature = format!(
 			"EnvironmentInput<{};default={}>",
-
 			Input.Name, Input.Default
 		);
 
@@ -133,7 +122,8 @@ pub fn Rows(Provenance:&str) -> Vec<Common::Surface::Descriptor::Struct> {
 
 		Out.Source = "Hosted::Environment::Registry::Rows".to_string();
 
-		Out.Tests = "Element/Maintain/Test/Codegen/TransportManifest".to_string();
+		Out.Tests =
+			"Element/Maintain/Test/Codegen/TransportManifest".to_string();
 
 		Out.State = State::Lifecycle::Enum::Described;
 

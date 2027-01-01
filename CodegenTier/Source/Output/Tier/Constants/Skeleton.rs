@@ -7,4 +7,4 @@
 
 /// The authored `Tier.ts` skeleton the TypeScript machine splits into its head,
 /// resolution code and tail.
-pub const Const:&str = include_str!("../../../Tier.ts");
+pub const Const: &str = include_str!("../../../Tier.ts");

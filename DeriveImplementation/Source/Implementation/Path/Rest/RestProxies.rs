@@ -8,9 +8,9 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveImplementation::Implementation::Path::Rest`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveImplementation::Implementation::Path::Rest`; the parent
+//!   module owns the shared contract.
 
 /// The legacy logical key for the Rest proxy fact rows in
 /// `Target/Knowledge.redb`; not a file.
-pub const Const:&str = "Element/Rest/Generated/Fact/proxies.json";
+pub const Const: &str = "Element/Rest/Generated/Fact/proxies.json";

@@ -3,7 +3,6 @@
 /// The cross-Element boundary audit passes on the current tree.
 #[test]
 fn All_Elements_Declare_Boundary() {
-
 	let Root = crate::Support::Land_Root::Fn();
 
 	let Detail =

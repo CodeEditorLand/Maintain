@@ -14,9 +14,9 @@
 //!   `Poison::Check::Poison_Store_Row::Fn`,
 //!   `Poison::Check::Poison_Source_Byte::Fn`, `Verify::No_Test_Fixtures::Fn`:
 //!   the individual checks; the test target calls them one by one.
-//! - `Poison::Table::Poison::TablePoison` and `Poisons()`: the poison table, one row
-//!   per poison (`Name`, `Kind`, `Expect`, `Apply`). Adding a poison is one
-//!   row, not a new branch in `Check`.
+//! - `Poison::Table::Poison::TablePoison` and `Poisons()`: the poison table,
+//!   one row per poison (`Name`, `Kind`, `Expect`, `Apply`). Adding a poison is
+//!   one row, not a new branch in `Check`.
 //! - `Poison::Table::Poison_Table::Fn(StorePath, SourceRoot) -> Vec<(String,
 //!   String, bool)>`: runs every row over a scratch copy and reports `(Name,
 //!   Kind, Passed)`.
@@ -52,7 +52,6 @@ pub mod Verify;
 
 /// Run every environment check in order and return the first failure.
 pub fn Check(StorePath: &Path, SourceRoot: &Path) -> Result<(), String> {
-
 	if !StorePath.exists() {
 		return Ok(());
 	}

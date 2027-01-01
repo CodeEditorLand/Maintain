@@ -10,8 +10,7 @@
 //!   contract.
 
 /// The identifier an expression is, when it is a bare one.
-pub fn Fn(Expression:&ast::Expression<'_>) -> Option<String> {
-
+pub fn Fn(Expression: &ast::Expression<'_>) -> Option<String> {
 	match Expression {
 		ast::Expression::Identifier(Value) => {
 			Some(Value.name.as_str().to_string())

@@ -16,37 +16,38 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveHandler::Handler::Extract::Record::Collector`; the parent
-//!   module owns the shared contract.
+//! - One leaf of `DeriveHandler::Handler::Extract::Record::Collector`; the
+//!   parent module owns the shared contract.
 //! - Reads only item functions; a trait default body or a closure yields no
 //!   row.
 
 impl<'ast> syn::visit::Visit<'ast> for RecordCollector<'_> {
-
 	/// Record one handler export item.
-	fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
+	fn visit_item_fn(&mut self, Node: &'ast syn::ItemFn) {
 		let Name = Node.sig.ident.to_string();
 
 		if matches!(Node.vis, syn::Visibility::Public(_)) {
 			if Name.starts_with("handle_") {
 				if Node.sig.asyncness.is_some() {
 					self.Found.push(Handler::ProjectHandlerRow {
-						FunctionName:Name.clone(),
+						FunctionName: Name.clone(),
 
-						WireName:Wire::Fn(&Name),
+						WireName: Wire::Fn(&Name),
 
-						File:self.File.clone(),
+						File: self.File.clone(),
 
-						Module:String::new(),
+						Module: String::new(),
 					});
 				}
 			} else if Exports.contains(&Name.as_str()) {
 				if let Some(Module) = &self.Module {
 					let Resolved = match self.Wires {
-						Some(Wires) => match Wires.Pins.get(Module) {
-							Some(Wire) => Some(Wire.clone()),
+						Some(Wires) => {
+							match Wires.Pins.get(Module) {
+								Some(Wire) => Some(Wire.clone()),
 
-							None => Wires.Resolve(Module),
+								None => Wires.Resolve(Module),
+							}
 						},
 
 						None => Some(WireOf(Module)),
@@ -60,13 +61,13 @@ impl<'ast> syn::visit::Visit<'ast> for RecordCollector<'_> {
 					};
 
 					self.Found.push(Handler::ProjectHandlerRow {
-						FunctionName:Name,
+						FunctionName: Name,
 
 						WireName,
 
-						File:self.File.clone(),
+						File: self.File.clone(),
 
-						Module:Module.clone(),
+						Module: Module.clone(),
 					});
 				}
 			}

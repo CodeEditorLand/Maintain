@@ -14,6 +14,6 @@
 //! Because: a write may touch the disk only when the text actually changed.
 
 /// The text the file holds as its lines stand now.
-pub fn Fn(File:&File::CargoFile) -> String { File.Lines.join("\n") }
+pub fn Fn(File: &File::CargoFile) -> String { File.Lines.join("\n") }
 
 use crate::Cargo::File;

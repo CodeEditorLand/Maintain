@@ -15,6 +15,5 @@
 
 /// Parse instance registration calls from TypeScript/JavaScript text.
 pub fn Fn(Text: &str) -> Vec<crate::Model::CollectionCall> {
-
 	crate::ParseFile::Fn(Text, "File.ts").Sets
 }

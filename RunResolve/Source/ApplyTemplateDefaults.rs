@@ -2,17 +2,14 @@
 
 /// Populate the template defaults, the lowest-priority layer.
 pub(crate) fn Fn(Environment: &mut BBTreeMap<String, String>) {
-
 	// The lowest-priority Node default is the newest runtime provisioned
 	// under SideCar for this host; the shell, profile and overrides still win.
 	if !Environment.contains_key("NODE_VERSION") {
 		if let (Ok(Root), Ok(Triple)) =
 			(::Runtime::Root::Fn::Fn(), ::BuildTarget::Detect::Fn())
-
 		{
 			if let Ok(Version) =
 				::BuildTarget::Node::Resolve::Fn(&Root, &Triple, None)
-
 			{
 				Environment.insert("NODE_VERSION".to_string(), Version);
 			}
@@ -37,5 +34,4 @@ pub(crate) fn Fn(Environment: &mut BBTreeMap<String, String>) {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use ::RunFallback::Port::DefaultLiveReloadPort::Const as DefaultLiveReloadPort;

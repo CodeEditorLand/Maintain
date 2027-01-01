@@ -1,8 +1,7 @@
 //! # Test::Knowledge::Reconcile::Support::Plan: Write a Plan holding these operation identities.
 
 /// Write a Plan holding these operation identities.
-pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
-
+pub(crate) fn Fn(Root: &Path, Identities: &[&str]) {
 	let Directory = Root.join("Target/Knowledge/Plan");
 
 	std::fs::create_dir_all(&Directory).expect("the plan directory is created");
@@ -11,33 +10,29 @@ pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 		.expect("the plan opens");
 
 	let Metadata = Record::Metadata::RecordMetadata {
-		Derivation:"Test".to_string(),
+		Derivation: "Test".to_string(),
 
-		Projection:"IPC".to_string(),
+		Projection: "IPC".to_string(),
 
-		Schema:Record::Schema::Const.to_string(),
+		Schema: Record::Schema::Const.to_string(),
 
-		Scope:Scope::KnowledgeScopeEnum::Plan.Text().to_string(),
+		Scope: Scope::KnowledgeScopeEnum::Plan.Text().to_string(),
 	};
 
 	let MetadataBytes =
 		serde_json::to_vec(&Metadata).expect("the metadata serialises");
 
-	let mut Entries:Vec<(
+	let mut Entries: Vec<(
 		redb::TableDefinition<'static, &'static str, &'static [u8]>,
-
 		&str,
-
 		&[u8],
 	)> = vec![(
 		Table::Foundation::Identity::Metadata::Const,
-
 		Table::Foundation::Identity::MetadataKey::Const,
-
 		&MetadataBytes,
 	)];
 
-	let Values:Vec<(String, Vec<u8>)> = Identities
+	let Values: Vec<(String, Vec<u8>)> = Identities
 		.iter()
 		.map(|Each| (format!("key:{Each}"), crate::Support::Bytes::Fn(Each)))
 		.collect();
@@ -45,9 +40,7 @@ pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 	for (Key, Value) in &Values {
 		Entries.push((
 			Table::Structure::Record::Operation::Const,
-
 			Key.as_str(),
-
 			Value.as_slice(),
 		));
 	}
@@ -57,12 +50,6 @@ pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 
 use std::path::Path;
 
-use ::Knowledge::{
-	Database,
-	Record,
-	Scope,
-};
-
+use ::Knowledge::{Database, Record, Scope};
 use ::KnowledgeCore::Reconcile;
-
 use Tabular::Storage::Table;

@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `FormClass::ClosedFormClass`, `ClosedDecl::ClosedClosedDecl`, `Pascal::Fn` and `Expand::Fn`:
-//!   the `Closed_Forms!` declaration, its parse types and its expansion.
+//! - `FormClass::ClosedFormClass`, `ClosedDecl::ClosedClosedDecl`, `Pascal::Fn`
+//!   and `Expand::Fn`: the `Closed_Forms!` declaration, its parse types and its
+//!   expansion.
 //!
 //! ## Limits
 //!

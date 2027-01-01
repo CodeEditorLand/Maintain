@@ -10,4 +10,4 @@
 //! - Does not split profile names; callers apply the literal.
 
 /// The delimiter between a profile and its workbench.
-pub const Const:&str = "-";
+pub const Const: &str = "-";

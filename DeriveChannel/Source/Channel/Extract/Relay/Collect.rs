@@ -6,18 +6,17 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveChannel::Channel::Extract::Relay`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveChannel::Channel::Extract::Relay`; the parent module
+//!   owns the shared contract.
 
 /// Collect the relay pairs from one array of arrays.
 pub fn Fn<'a>(
 	Elements:&'a [Syntactic::TypeScript::Oxc::Ast::ast::ArrayExpressionElement<'a>],
 
-	Events:&[Event::ProjectEventRow],
+	Events: &[Event::ProjectEventRow],
 
-	Pairs:&mut Vec<Relay::ProjectRelay>,
+	Pairs: &mut Vec<Relay::ProjectRelay>,
 ) {
-
 	for Each in Elements {
 		let Inner = match Each {
 			Syntactic::TypeScript::Oxc::Ast::ast::ArrayExpressionElement::ArrayExpression(Value) => {

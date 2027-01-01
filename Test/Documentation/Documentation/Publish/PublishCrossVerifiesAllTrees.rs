@@ -10,7 +10,8 @@ fn PublishCrossVerifiesAllTrees() {
 
 	Hosted::Stage::Reset();
 
-	let Alpha = crate::Support::Land::Element(&At, "Alpha", "pub fn alpha() {}\n");
+	let Alpha =
+		crate::Support::Land::Element(&At, "Alpha", "pub fn alpha() {}\n");
 
 	let Beta = crate::Support::Land::Element(&At, "Beta", "pub fn beta() {}\n");
 
@@ -33,14 +34,15 @@ fn PublishCrossVerifiesAllTrees() {
 	}
 
 	let Aggregate = Scope::Struct {
-		Name:Render::Aggregate::Const.to_string(),
+		Name: Render::Aggregate::Const.to_string(),
 
-		Directory:At.clone(),
+		Directory: At.clone(),
 	};
 
 	Render::Aggregate::Build(&At, &Aggregate, &Active).expect("aggregate");
 
-	let Manifest = Publish::Manifest::Fn(&At, &Aggregate).expect("aggregate manifest");
+	let Manifest =
+		Publish::Manifest::Fn(&At, &Aggregate).expect("aggregate manifest");
 
 	assert!(Publish::Cache::Record(&At, &Manifest));
 
@@ -91,7 +93,8 @@ fn PublishCrossVerifiesAllTrees() {
 
 	let Page = fs::read_to_string(&Index).expect("aggregate index");
 
-	let Tampered = Page.replace(&Publish::Host::Fn("Beta"), "https://example.invalid/");
+	let Tampered =
+		Page.replace(&Publish::Host::Fn("Beta"), "https://example.invalid/");
 
 	assert_ne!(Tampered, Page);
 
@@ -103,13 +106,16 @@ fn PublishCrossVerifiesAllTrees() {
 
 	assert!(Cross.Failures.iter().any(|Each| Each.Tree == "aggregate"));
 
-	Render::Aggregate::Build(&At, &Aggregate, &Active).expect("restore aggregate");
+	Render::Aggregate::Build(&At, &Aggregate, &Active)
+		.expect("restore aggregate");
 
-	let Manifest = Publish::Manifest::Fn(&At, &Aggregate).expect("restore manifest");
+	let Manifest =
+		Publish::Manifest::Fn(&At, &Aggregate).expect("restore manifest");
 
 	assert!(Publish::Cache::Record(&At, &Manifest));
 
-	let Gamma = crate::Support::Land::Element(&At, "Gamma", "pub fn gamma() {}\n");
+	let Gamma =
+		crate::Support::Land::Element(&At, "Gamma", "pub fn gamma() {}\n");
 
 	Header::Fn(&At, &Gamma.Directory).expect("policy");
 
@@ -138,23 +144,28 @@ fn PublishCrossVerifiesAllTrees() {
 
 	let _ = fs::remove_dir_all(&Gamma.Directory);
 
-	let Pruned = Publish::Gc::Fn(&At, &["Alpha".to_string(), "Beta".to_string()]);
+	let Pruned =
+		Publish::Gc::Fn(&At, &["Alpha".to_string(), "Beta".to_string()]);
 
 	assert_eq!(Pruned.Pruned_Trees, vec!["aggregate".to_string()]);
 
-	let Cross = Publish::Cross::Fn(&At).expect("cross verify aggregate manifest missing");
+	let Cross = Publish::Cross::Fn(&At)
+		.expect("cross verify aggregate manifest missing");
 
 	assert!(!Cross.Passed());
 
 	assert!(Cross.Failures.iter().any(|Each| {
-		Each.Tree == "aggregate" && Each.Cause == "publish manifest not recorded"
+		Each.Tree == "aggregate"
+			&& Each.Cause == "publish manifest not recorded"
 	}));
 
-	let Manifest = Publish::Manifest::Fn(&At, &Aggregate).expect("restore aggregate manifest");
+	let Manifest = Publish::Manifest::Fn(&At, &Aggregate)
+		.expect("restore aggregate manifest");
 
 	assert!(Publish::Cache::Record(&At, &Manifest));
 
-	let Cross = Publish::Cross::Fn(&At).expect("cross verify restored aggregate manifest");
+	let Cross = Publish::Cross::Fn(&At)
+		.expect("cross verify restored aggregate manifest");
 
 	assert!(Cross.Passed());
 
@@ -162,7 +173,8 @@ fn PublishCrossVerifiesAllTrees() {
 
 	fs::remove_dir_all(At.join(Tree::Path)).expect("remove aggregate tree");
 
-	let Cross = Publish::Cross::Fn(&At).expect("cross verify aggregate tree missing");
+	let Cross =
+		Publish::Cross::Fn(&At).expect("cross verify aggregate tree missing");
 
 	assert!(!Cross.Passed());
 
@@ -179,19 +191,7 @@ fn PublishCrossVerifiesAllTrees() {
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::DocumentationCore::{
-	Header,
-	Scope,
-	Tree,
-};
-
-use LibraryMaintain::Documentation::{
-	Publish,
-	Render,
-	Run,
-};
+use ::DocumentationCore::{Header, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render, Run};

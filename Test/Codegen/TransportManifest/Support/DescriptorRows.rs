@@ -2,7 +2,6 @@
 
 /// Derive the canonical SurfaceDescriptor rows for the current model.
 pub(crate) fn Fn() -> Vec<Common::Notice::SurfaceDescriptor> {
-
 	let Model = crate::Support::Model::Fn();
 
 	let Root = crate::Support::Root::Fn();

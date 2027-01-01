@@ -23,17 +23,14 @@
 ///
 /// Returns `Enum::Manifest` when a capability default is not one of its
 /// values.
-pub fn Fn(Element:&str) -> ErrorResultType<String> {
-
+pub fn Fn(Element: &str) -> ErrorResultType<String> {
 	let Capabilities = super::Table::Capabilities::All();
 
 	for Each in &Capabilities {
 		M!(Guard(
 			Each.Values.contains(&Each.Default),
-
 			RuntimeErrorEnum::Manifest(format!(
 				"tier {} default `{}` is not one of its values",
-
 				Each.Name, Each.Default
 			))
 		));
@@ -44,34 +41,38 @@ pub fn Fn(Element:&str) -> ErrorResultType<String> {
 	let (Head, Rest) = super::Constants::Skeleton::Const
 		.split_once(super::Constants::ResolutionMarker::Const)
 		.ok_or_else(|| {
-			RuntimeErrorEnum::Manifest("tier skeleton has no resolution marker".to_string())
+			RuntimeErrorEnum::Manifest(
+				"tier skeleton has no resolution marker".to_string(),
+			)
 		})?;
 
 	let (Middle, Tail) = Rest
 		.split_once(super::Constants::TierSentinel::Const)
 		.ok_or_else(|| {
-			RuntimeErrorEnum::Manifest("tier skeleton has no Tier declaration".to_string())
+			RuntimeErrorEnum::Manifest(
+				"tier skeleton has no Tier declaration".to_string(),
+			)
 		})?;
 
-	let mut Sections:Vec<Section> = Vec::new();
+	let mut Sections: Vec<Section> = Vec::new();
 
 	Sections.push(Section::Text(Head.to_string()));
 
 	for Each in &Capabilities {
-		let Values:Vec<Value> = Each
+		let Values: Vec<Value> = Each
 			.Values
 			.iter()
 			.map(|Value| Value::String(Value.to_string()))
 			.collect();
 
 		Sections.push(Section::Declaration(New_Patch(Patch_Body {
-			Name:format!("Tier{}Value", Each.Name),
-			Value:Value::Union(Values),
-			Kind:Kind::TypeAlias,
-			Export:true,
-			Doc:None,
-			Type:None,
-			Members:Vec::new(),
+			Name: format!("Tier{}Value", Each.Name),
+			Value: Value::Union(Values),
+			Kind: Kind::TypeAlias,
+			Export: true,
+			Doc: None,
+			Type: None,
+			Members: Vec::new(),
 		})));
 	}
 
@@ -151,11 +152,10 @@ pub fn Fn(Element:&str) -> ErrorResultType<String> {
 
 	Sections.push(Section::Text(Tail.to_string()));
 
-	let Rendered =
-		Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&New_Module(
-			Module_Body { Sections },
-		))
-		.map_err(RuntimeErrorEnum::Manifest)?;
+	let Rendered = Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(
+		&New_Module(Module_Body { Sections }),
+	)
+	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	Ok(Rendered)
 }
@@ -163,10 +163,7 @@ pub fn Fn(Element:&str) -> ErrorResultType<String> {
 use Syntactic::TypeScript::Model::{
 	Declare::{
 		Kind::DeclareKindEnum as Kind,
-		Patch::{
-			Body as Patch_Body,
-			New as New_Patch,
-		},
+		Patch::{Body as Patch_Body, New as New_Patch},
 	},
 	Module::{
 		Body as Module_Body,
@@ -175,8 +172,4 @@ use Syntactic::TypeScript::Model::{
 	},
 	Value::ModelValueEnum as Value,
 };
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

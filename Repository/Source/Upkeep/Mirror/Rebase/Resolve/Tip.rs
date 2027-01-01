@@ -1,8 +1,7 @@
 //! # Repository::Upkeep::Mirror::Rebase::Resolve::Tip: The commit one local branch names.
 
 /// The commit one local branch names.
-pub fn Fn(Handle:&git2::Repository, Name:&str) -> Option<git2::Oid> {
-
+pub fn Fn(Handle: &git2::Repository, Name: &str) -> Option<git2::Oid> {
 	Handle
 		.find_branch(Name, git2::BranchType::Local)
 		.ok()

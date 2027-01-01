@@ -13,11 +13,9 @@
 //! - Does not start the command; the caller owns the process.
 
 /// Print the start line of one run command.
-pub fn Fn(Command:&str) {
-
+pub fn Fn(Command: &str) {
 	Report::Line(Word::Note, &[&format!("Starting run: {}", Command)]);
 }
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Runtime::Report;

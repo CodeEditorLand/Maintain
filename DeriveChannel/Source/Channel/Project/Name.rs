@@ -12,8 +12,7 @@
 //! - Returns the first matching alias; duplicate aliases are not diagnosed.
 
 /// The TypeScript property spelling of one Rust variant.
-pub fn Fn(Variant:&str, Aliases:&[(&str, &str)]) -> String {
-
+pub fn Fn(Variant: &str, Aliases: &[(&str, &str)]) -> String {
 	Aliases
 		.iter()
 		.find(|(RustName, _)| *RustName == Variant)

@@ -2,17 +2,14 @@
 
 /// Point `Patch` at `Tip`, carrying the work tree along when it stands there.
 pub fn Fn(
-	Handle:&git2::Repository,
+	Handle: &git2::Repository,
 
-	Target:&crate::RepositoryRepository,
+	Target: &crate::RepositoryRepository,
 
-	Tip:git2::Oid,
+	Tip: git2::Oid,
 ) -> Result<(), String> {
-
 	if crate::Upkeep::Mirror::Rebase::Resolve::Here::Fn(Handle).as_deref()
-
 		== Some(crate::Upkeep::Mirror::Rebase::Branch::Patch::Const)
-
 	{
 		// The files have to follow the branch, so the tree is checked out
 		// before the reference moves: `HEAD` is still the old tip here, which
@@ -42,9 +39,7 @@ pub fn Fn(
 		|Cause| {
 			format!(
 				"move {}: {}",
-
 				crate::Upkeep::Mirror::Rebase::Branch::Patch::Const,
-
 				Cause
 			)
 		},

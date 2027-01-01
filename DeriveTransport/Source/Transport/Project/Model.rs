@@ -6,21 +6,20 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveTransport::Transport::Project`; the parent module owns
+//!   the shared contract.
 
 /// The derived transport manifest.
 #[derive(Debug, Clone)]
 pub struct ProjectModelRow {
-
 	/// Every manifest entry row, in declaration order.
-	pub Entries:Vec<Entry>,
+	pub Entries: Vec<Entry>,
 
 	/// Every manifest channel row, in declaration order.
-	pub Channels:Vec<Channel>,
+	pub Channels: Vec<Channel>,
 
 	/// Every source row that is not a manifest row, sorted by source then id.
-	pub Classified:Vec<Classified>,
+	pub Classified: Vec<Classified>,
 }
 
 use Common::Transport::Manifest::Entry::{Channel, Entry};

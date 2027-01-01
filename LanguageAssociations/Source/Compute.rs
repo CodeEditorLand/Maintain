@@ -42,7 +42,6 @@ use super::{
 };
 
 fn Push_Part(Buffer: &mut Vec<u8>, Text: &str) {
-
 	Buffer.extend_from_slice(&(Text.len() as u64).to_le_bytes());
 
 	Buffer.extend_from_slice(Text.as_bytes());
@@ -50,7 +49,6 @@ fn Push_Part(Buffer: &mut Vec<u8>, Text: &str) {
 
 /// Length-prefixed SHA-256 of the canonical typed tables.
 pub fn Digest_Of(Output: &Output) -> String {
-
 	let mut Buffer: Vec<u8> = Vec::new();
 
 	Push_Part(&mut Buffer, Output.Schema.as_str());
@@ -58,7 +56,6 @@ pub fn Digest_Of(Output: &Output) -> String {
 	for Row in &Output.Extensions {
 		Push_Part(
 			&mut Buffer,
-
 			&format!("E\t{}\t{}", Row.Extension, Row.Language),
 		);
 	}
@@ -66,7 +63,6 @@ pub fn Digest_Of(Output: &Output) -> String {
 	for Row in &Output.Filenames {
 		Push_Part(
 			&mut Buffer,
-
 			&format!("F\t{}\t{}", Row.Filename, Row.Language),
 		);
 	}
@@ -74,14 +70,10 @@ pub fn Digest_Of(Output: &Output) -> String {
 	for Row in &Output.FilenamePatterns {
 		Push_Part(
 			&mut Buffer,
-
 			&format!(
 				"P\t{}\t{}\t{}",
-
 				Row.Pattern,
-
 				Row.Language,
-
 				match Row.OnPath {
 					true => "true",
 
@@ -104,7 +96,6 @@ pub fn Digest_Of(Output: &Output) -> String {
 
 /// Keep the last occurrence of each key, preserving the surviving row order.
 fn Dedup_Last<T>(Rows: Vec<T>, Key: impl Fn(&T) -> String) -> Vec<T> {
-
 	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Out: Vec<T> = Vec::new();
@@ -129,7 +120,6 @@ fn Insert_Alias(
 
 	Target: String,
 ) {
-
 	if Key.is_empty() || Target.is_empty() {
 		return;
 	}
@@ -152,7 +142,6 @@ fn Alias_Key(Text: &str) -> String { Text.trim().to_ascii_lowercase() }
 fn Language_Rows<'a>(
 	Extensions: &'a [ManifestExtension],
 ) -> Vec<&'a ManifestExtension> {
-
 	let mut Out: Vec<&'a ManifestExtension> = Extensions.iter().collect();
 
 	Out.sort_by(|A, B| A.ID.cmp(&B.ID));
@@ -169,7 +158,6 @@ fn Collect_Collisions(
 
 	Rows: Vec<(String, String)>,
 ) {
-
 	let mut Languages: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for (Key, Language) in Rows {
@@ -196,7 +184,6 @@ fn Collect_Collisions(
 
 /// Normalize the typed inputs into the association tables.
 pub fn Fn(Input: &InputFacts) -> Result<Output, String> {
-
 	let Contributions: &ContributionFact = &Input.Contributions;
 
 	let Supplemental: &Supplemental = &Input.Supplemental;
@@ -230,17 +217,14 @@ pub fn Fn(Input: &InputFacts) -> Result<Output, String> {
 			let Some(Filenames) = Language.Filenames.as_ref() else {
 				return Err(format!(
 					"language-association fact {} language `{ID}` has no `Filenames` field; refresh the Target/Knowledge.redb contribution rows with `Rest Fact` (the Rest contribution projection emits `Filenames` and `FilenamePatterns`)",
-
 					Extension.ID
 				));
 			};
 
 			let Some(FilenamePatterns) = Language.FilenamePatterns.as_ref()
-
 			else {
 				return Err(format!(
 					"language-association fact {} language `{ID}` has no `FilenamePatterns` field; refresh the Target/Knowledge.redb contribution rows with `Rest Fact` (the Rest contribution projection emits `Filenames` and `FilenamePatterns`)",
-
 					Extension.ID
 				));
 			};
@@ -251,22 +235,16 @@ pub fn Fn(Input: &InputFacts) -> Result<Output, String> {
 
 			Insert_Alias(
 				&mut Aliases,
-
 				&mut Conflicts,
-
 				Alias_Key(ID),
-
 				Target.clone(),
 			);
 
 			for Alias in &Language.Aliases {
 				Insert_Alias(
 					&mut Aliases,
-
 					&mut Conflicts,
-
 					Alias_Key(Alias),
-
 					Target.clone(),
 				);
 			}
@@ -328,22 +306,16 @@ pub fn Fn(Input: &InputFacts) -> Result<Output, String> {
 
 		Insert_Alias(
 			&mut Aliases,
-
 			&mut Conflicts,
-
 			Alias_Key(ID),
-
 			Target.clone(),
 		);
 
 		for Alias in &Language.Aliases {
 			Insert_Alias(
 				&mut Aliases,
-
 				&mut Conflicts,
-
 				Alias_Key(Alias),
-
 				Target.clone(),
 			);
 		}
@@ -421,7 +393,6 @@ pub fn Fn(Input: &InputFacts) -> Result<Output, String> {
 		if !Known.contains(Target) {
 			return Err(format!(
 				"language-association supplemental alias `{}` targets unknown language `{Target}`",
-
 				Alias.Alias
 			));
 		}
@@ -450,11 +421,8 @@ pub fn Fn(Input: &InputFacts) -> Result<Output, String> {
 
 	Collect_Collisions(
 		&mut Findings,
-
 		"extension-collision",
-
 		"extension",
-
 		Extensions
 			.iter()
 			.map(|Row| (Row.Extension.clone(), Row.Language.clone()))
@@ -463,11 +431,8 @@ pub fn Fn(Input: &InputFacts) -> Result<Output, String> {
 
 	Collect_Collisions(
 		&mut Findings,
-
 		"filename-collision",
-
 		"filename",
-
 		Filenames
 			.iter()
 			.map(|Row| (Row.Filename.clone(), Row.Language.clone()))
@@ -476,11 +441,8 @@ pub fn Fn(Input: &InputFacts) -> Result<Output, String> {
 
 	Collect_Collisions(
 		&mut Findings,
-
 		"filename-pattern-collision",
-
 		"filename pattern",
-
 		FilenamePatterns
 			.iter()
 			.map(|Row| (Row.Pattern.clone(), Row.Language.clone()))

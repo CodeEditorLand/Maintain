@@ -25,29 +25,30 @@
 /// One submodule a repository declares.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DeclareSubmodule {
-
 	/// The section name the declaration uses.
-	pub Name:String,
+	pub Name: String,
 
 	/// The path, relative to the work tree that declares it.
-	pub Path:PathBuf,
+	pub Path: PathBuf,
 
 	/// The remote the submodule is cloned from.
-	pub URL:String,
+	pub URL: String,
 
 	/// Whether git ignores this submodule's changes.
-	pub Ignored:bool,
+	pub Ignored: bool,
 
 	/// Whether the submodule has a repository of its own on disk.
-	pub Initialised:bool,
+	pub Initialised: bool,
 }
 
-
 /// Validates one DeclareSubmodule row: Name is required.
-pub fn Validate_DeclareSubmodule(Body:&DeclareSubmodule) -> Result<(), String> {
-
+pub fn Validate_DeclareSubmodule(
+	Body: &DeclareSubmodule,
+) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
-		return Err(String::from("RepositoryDeclareSubmodule: Name is required"));
+		return Err(String::from(
+			"RepositoryDeclareSubmodule: Name is required",
+		));
 	}
 
 	Ok(())
@@ -56,13 +57,9 @@ pub fn Validate_DeclareSubmodule(Body:&DeclareSubmodule) -> Result<(), String> {
 // Canonical RepositoryDeclareSubmodule Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DeclareSubmoduleKind,
-
 	"RepositoryDeclareSubmodule",
-
 	DeclareSubmodule,
-
 	Columns = ["Name", "Path", "URL", "Ignored", "Initialised"],
-
 	Validate = Validate_DeclareSubmodule
 );
 
@@ -70,10 +67,12 @@ Carrier::Define_Container_Kind!(
 pub type DeclareSubmoduleContainer = Carrier::Row<DeclareSubmoduleKind>;
 
 impl DeclareSubmodule {
-
 	/// Wraps this DeclareSubmodule row as one canonical Container row.
 	pub fn As_Container(&self) -> DeclareSubmoduleContainer {
-		DeclareSubmoduleContainer::From_Body(format!("RepositoryDeclareSubmodule:{}", self.Name), self.clone())
+		DeclareSubmoduleContainer::From_Body(
+			format!("RepositoryDeclareSubmodule:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 

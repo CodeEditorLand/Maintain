@@ -5,20 +5,20 @@
 //! - `Rows::Fn(LandRoot:&Path) -> Type<Vec<Channel::Struct>>`: read the
 //!   `DefineSkyEvents!` table for the variant-to-wire map, scan the Mountain
 //!   and Vine Rust call sites through
-//!   `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::Fn` with that table plus the
-//!   `SendUserInterfaceRequest` helper scan (`RequestEmits::Fn`), scan the Sky
-//!   TypeScript uses through
-//!   `DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScript::Fn`, read each Rust
-//!   file's `...::<Module>::Fn` helper references through
-//!   `DeriveSkyChannel::SkyChannel::Extract::Helper::Helpers::Fn` and resolve them
-//!   against the scanned files' module paths through
-//!   `DeriveSkyChannel::SkyChannel::Extract::Helper::Resolve::Fn` so a live dispatcher
-//!   caller is recorded in `EmittedFrom`, join them with
-//!   `DeriveSkyChannel::SkyChannel::Extract::Join::Fn`; the rows feed `Render::Fn`,
-//!   `ChannelEvent::Rows::Fn` and `Warn::Fn`. `Emit::Rust::Fn` narrows a
-//!   `format!("sky://...")` literal prefix (directly or through a local
-//!   binding) to the suffix literals named in the module when any match a table
-//!   wire, otherwise to every table wire that starts with it, resolves
+//!   `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::Fn` with that table
+//!   plus the `SendUserInterfaceRequest` helper scan (`RequestEmits::Fn`), scan
+//!   the Sky TypeScript uses through
+//!   `DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScript::Fn`, read each
+//!   Rust file's `...::<Module>::Fn` helper references through
+//!   `DeriveSkyChannel::SkyChannel::Extract::Helper::Helpers::Fn` and resolve
+//!   them against the scanned files' module paths through
+//!   `DeriveSkyChannel::SkyChannel::Extract::Helper::Resolve::Fn` so a live
+//!   dispatcher caller is recorded in `EmittedFrom`, join them with
+//!   `DeriveSkyChannel::SkyChannel::Extract::Join::Fn`; the rows feed
+//!   `Render::Fn`, `ChannelEvent::Rows::Fn` and `Warn::Fn`. `Emit::Rust::Fn`
+//!   narrows a `format!("sky://...")` literal prefix (directly or through a
+//!   local binding) to the suffix literals named in the module when any match a
+//!   table wire, otherwise to every table wire that starts with it, resolves
 //!   module-level `const` channels and `match` expressions whose arms name
 //!   `sky://` wires, reads `SendNotification::Fn`/`RelayToSky::Fn` channel
 //!   arguments, reads an `Emit*` helper's argument-1 channel (`EmitSky(handle,
@@ -45,10 +45,10 @@
 //! - `MUST` key the rendered mirror through
 //!   `Generator::Codegen::Engine::Emit::Skip` in `Sync::Run::Fn` on the
 //!   canonical row digest plus the authored template source digest, with
-//!   renderer identity/version `CodegenSync::Sync::Registry::SkyChannel::Render/1`
-//!   and the Sync producer: a hit skips the template fill while the scanned
-//!   rows still reach `ChannelEvent` and the warnings (mechanism: the one
-//!   `Emit::Skip::Begin`).
+//!   renderer identity/version
+//!   `CodegenSync::Sync::Registry::SkyChannel::Render/1` and the Sync producer:
+//!   a hit skips the template fill while the scanned rows still reach
+//!   `ChannelEvent` and the warnings (mechanism: the one `Emit::Skip::Begin`).
 //! - `MUST` fail on an unreadable file (mechanism: `Read::Fn`).
 //! - `MUST NOT` write; the caller owns the pre-render, dry-run and write
 //!   decision (mechanism: `Rows::Fn` returns rows and `Render::Fn` returns the

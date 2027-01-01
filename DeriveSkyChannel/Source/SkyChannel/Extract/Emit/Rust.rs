@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit`; the parent
+//!   module owns the shared contract.
 
 /// Read every `sky://` emit call site in one Rust module.
 ///
@@ -15,13 +15,12 @@
 ///
 /// Returns `Err` when `Text` does not parse.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Path:&str,
+	Path: &str,
 
-	Events:&[Event::ProjectEventRow],
+	Events: &[Event::ProjectEventRow],
 ) -> Result<Vec<Emit::ProjectEmit>, Vec<String>> {
-
 	// Legacy unreachable handlers are retained as reference only; they are not
 	// live provenance for a channel.
 	if Legacy(Text) {
@@ -39,19 +38,19 @@ pub fn Fn(
 	let Suffixes = Collect_Suffixes(&Source, Events);
 
 	let mut Collector = RustCollector_Row {
-		File:Path.to_string(),
+		File: Path.to_string(),
 
-		Found:Vec::new(),
+		Found: Vec::new(),
 
 		Events,
 
-		Consts:&Consts,
+		Consts: &Consts,
 
-		Tuples:&Tuples,
+		Tuples: &Tuples,
 
-		Suffixes:&Suffixes,
+		Suffixes: &Suffixes,
 
-		Scopes:Vec::new(),
+		Scopes: Vec::new(),
 	};
 
 	// A VSCodeAPI tile names its relay event in a module-level `EVENT` const;
@@ -60,9 +59,9 @@ pub fn Fn(
 	if let Some(Enum::Wire(Wire)) = Consts.get("EVENT") {
 		if Wire.starts_with("sky://") {
 			Collector.Found.push(Emit::ProjectEmit {
-				File:Path.to_string(),
+				File: Path.to_string(),
 
-				Name:Wire.clone(),
+				Name: Wire.clone(),
 			});
 		}
 	}
@@ -81,20 +80,18 @@ pub mod RustCollector;
 #[path = "Rust/Visit_Group.rs"]
 pub mod Visit_Group;
 
-use crate::{
-	SkyChannel::{
-		Extract::Emit::{
-			Collect::{
-				Collect_Consts::Fn as Collect_Consts,
-				Collect_Tuples::Fn as Collect_Tuples,
-			},
-			Legacy::Fn as Legacy,
-			Rust::RustCollector::RustRustCollector as RustCollector_Row,
-			Suffix::Collect_Suffixes::Fn as Collect_Suffixes,
-			Target::Enum,
-		},
-		Project::Emit,
-	},
-};
-
 use ::DeriveChannel::Channel::Project::Event;
+
+use crate::SkyChannel::{
+	Extract::Emit::{
+		Collect::{
+			Collect_Consts::Fn as Collect_Consts,
+			Collect_Tuples::Fn as Collect_Tuples,
+		},
+		Legacy::Fn as Legacy,
+		Rust::RustCollector::RustRustCollector as RustCollector_Row,
+		Suffix::Collect_Suffixes::Fn as Collect_Suffixes,
+		Target::Enum,
+	},
+	Project::Emit,
+};

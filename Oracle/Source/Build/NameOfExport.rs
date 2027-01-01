@@ -10,8 +10,7 @@
 //! - One leaf of `Oracle::Build`; the parent module owns the shared contract.
 
 /// The text of an export or import name.
-pub fn Fn(Name:&ModuleExportName) -> String {
-
+pub fn Fn(Name: &ModuleExportName) -> String {
 	match Name {
 		ModuleExportName::IdentifierName(It) => It.name.to_string(),
 

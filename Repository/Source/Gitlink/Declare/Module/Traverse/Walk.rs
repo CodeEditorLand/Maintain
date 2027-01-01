@@ -5,9 +5,8 @@
 ///
 /// The skip list keeps a build directory's copy of a dependency's own
 /// `.gitmodules` out of the rewrite.
-pub fn Fn(Root:&Path) -> Vec<PathBuf> {
-
-	const Skipped:&[&str] = &["Target", "node_modules", ".git", "vendor"];
+pub fn Fn(Root: &Path) -> Vec<PathBuf> {
+	const Skipped: &[&str] = &["Target", "node_modules", ".git", "vendor"];
 
 	let mut Found = Vec::new();
 
@@ -19,7 +18,7 @@ pub fn Fn(Root:&Path) -> Vec<PathBuf> {
 		}
 
 		if Level >= {
-			let Eliminated:usize = 6;
+			let Eliminated: usize = 6;
 
 			Eliminated
 		} {
@@ -51,8 +50,5 @@ pub fn Fn(Root:&Path) -> Vec<PathBuf> {
 use std::{
 	collections::VecDeque,
 	fs,
-	path::{
-		Path,
-		PathBuf,
-	},
+	path::{Path, PathBuf},
 };

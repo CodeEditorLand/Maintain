@@ -10,7 +10,8 @@ fn PublishCrossMetrics() {
 
 	Hosted::Stage::Reset();
 
-	let Alpha = crate::Support::Land::Element(&At, "Alpha", "pub fn alpha() {}\n");
+	let Alpha =
+		crate::Support::Land::Element(&At, "Alpha", "pub fn alpha() {}\n");
 
 	let Beta = crate::Support::Land::Element(&At, "Beta", "pub fn beta() {}\n");
 
@@ -33,14 +34,15 @@ fn PublishCrossMetrics() {
 	}
 
 	let Aggregate = Scope::Struct {
-		Name:Render::Aggregate::Const.to_string(),
+		Name: Render::Aggregate::Const.to_string(),
 
-		Directory:At.clone(),
+		Directory: At.clone(),
 	};
 
 	Render::Aggregate::Build(&At, &Aggregate, &Active).expect("aggregate");
 
-	let Manifest = Publish::Manifest::Fn(&At, &Aggregate).expect("aggregate manifest");
+	let Manifest =
+		Publish::Manifest::Fn(&At, &Aggregate).expect("aggregate manifest");
 
 	assert!(Publish::Cache::Record(&At, &Manifest));
 
@@ -50,7 +52,7 @@ fn PublishCrossMetrics() {
 
 	assert!(Cross.Passed());
 
-	let Records:Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
+	let Records: Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
 		.into_iter()
 		.filter(|Each| Each.Stage == "Maintain.Documentation.Publish.Cross")
 		.collect();
@@ -61,16 +63,14 @@ fn PublishCrossMetrics() {
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(
 		&LibraryMaintain::Performance::Metrics::Sample {
-			Stages:Records,
+			Stages: Records,
 
 			..LibraryMaintain::Performance::Metrics::Sample::default()
 		},
 	);
 
-	let Documentation = Report
-		.Documentation
-		.as_ref()
-		.expect("documentation row");
+	let Documentation =
+		Report.Documentation.as_ref().expect("documentation row");
 
 	assert_eq!(Documentation.Publish_Verified, 1);
 
@@ -98,7 +98,7 @@ fn PublishCrossMetrics() {
 
 	assert!(!Failed.Passed());
 
-	let Records:Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
+	let Records: Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
 		.into_iter()
 		.filter(|Each| Each.Stage == "Maintain.Documentation.Publish.Cross")
 		.collect();
@@ -109,16 +109,14 @@ fn PublishCrossMetrics() {
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(
 		&LibraryMaintain::Performance::Metrics::Sample {
-			Stages:Records,
+			Stages: Records,
 
 			..LibraryMaintain::Performance::Metrics::Sample::default()
 		},
 	);
 
-	let Documentation = Report
-		.Documentation
-		.as_ref()
-		.expect("documentation row");
+	let Documentation =
+		Report.Documentation.as_ref().expect("documentation row");
 
 	assert_eq!(Documentation.Publish_Verified, 0);
 
@@ -155,7 +153,7 @@ fn PublishCrossMetrics() {
 
 	assert_eq!(Multi.Failures.len(), 2);
 
-	let Records:Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
+	let Records: Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
 		.into_iter()
 		.filter(|Each| Each.Stage == "Maintain.Documentation.Publish.Cross")
 		.collect();
@@ -166,16 +164,14 @@ fn PublishCrossMetrics() {
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(
 		&LibraryMaintain::Performance::Metrics::Sample {
-			Stages:Records,
+			Stages: Records,
 
 			..LibraryMaintain::Performance::Metrics::Sample::default()
 		},
 	);
 
-	let Documentation = Report
-		.Documentation
-		.as_ref()
-		.expect("documentation row");
+	let Documentation =
+		Report.Documentation.as_ref().expect("documentation row");
 
 	assert_eq!(Documentation.Publish_Failures, 2);
 
@@ -198,7 +194,7 @@ fn PublishCrossMetrics() {
 
 	assert!(Docs.Failures.iter().any(|Each| Each.Tree == "docs"));
 
-	let Records:Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
+	let Records: Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
 		.into_iter()
 		.filter(|Each| Each.Stage.starts_with("Maintain.Documentation.Publish"))
 		.collect();
@@ -207,28 +203,29 @@ fn PublishCrossMetrics() {
 		Each.Stage == "Maintain.Documentation.Publish.Docs" && !Each.Success
 	}));
 
-	assert!(!Records.iter().any(|Each| {
-		Each.Stage == "Maintain.Documentation.Publish.Cross"
-	}));
+	assert!(
+		!Records.iter().any(|Each| {
+			Each.Stage == "Maintain.Documentation.Publish.Cross"
+		})
+	);
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(
 		&LibraryMaintain::Performance::Metrics::Sample {
-			Stages:Records,
+			Stages: Records,
 
 			..LibraryMaintain::Performance::Metrics::Sample::default()
 		},
 	);
 
-	let Documentation = Report
-		.Documentation
-		.as_ref()
-		.expect("documentation row");
+	let Documentation =
+		Report.Documentation.as_ref().expect("documentation row");
 
 	assert_eq!(Documentation.Publish_Failures, 1);
 
 	assert_eq!(Documentation.Publish_Verified, 0);
 
-	let Pruned = Publish::Gc::Fn(&At, &["Alpha".to_string(), "Beta".to_string()]);
+	let Pruned =
+		Publish::Gc::Fn(&At, &["Alpha".to_string(), "Beta".to_string()]);
 
 	assert_eq!(Pruned.Pruned_Trees, vec!["aggregate".to_string()]);
 
@@ -247,7 +244,7 @@ fn PublishCrossMetrics() {
 
 	assert_eq!(Both.Verified, 2);
 
-	let Records:Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
+	let Records: Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
 		.into_iter()
 		.filter(|Each| Each.Stage.starts_with("Maintain.Documentation.Publish"))
 		.collect();
@@ -262,16 +259,14 @@ fn PublishCrossMetrics() {
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(
 		&LibraryMaintain::Performance::Metrics::Sample {
-			Stages:Records,
+			Stages: Records,
 
 			..LibraryMaintain::Performance::Metrics::Sample::default()
 		},
 	);
 
-	let Documentation = Report
-		.Documentation
-		.as_ref()
-		.expect("documentation row");
+	let Documentation =
+		Report.Documentation.as_ref().expect("documentation row");
 
 	assert_eq!(Documentation.Publish_Failures, 2);
 
@@ -280,18 +275,7 @@ fn PublishCrossMetrics() {
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::DocumentationCore::{
-	Header,
-	Scope,
-	Tree,
-};
-
-use LibraryMaintain::Documentation::{
-	Publish,
-	Render,
-};
+use ::DocumentationCore::{Header, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render};

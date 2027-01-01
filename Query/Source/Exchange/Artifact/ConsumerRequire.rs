@@ -4,21 +4,20 @@
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(in crate::Exchange) struct ArtifactConsumerRequire {
-
 	/// The consumer Require version; only `1` is accepted.
-	pub Version:u32,
+	pub Version: u32,
 
 	/// The consuming Element's name.
-	pub Element:String,
+	pub Element: String,
 
 	/// The Element that produced the observation.
-	pub Producer:String,
+	pub Producer: String,
 
 	/// The demand name the offer answers.
-	pub Demand:String,
+	pub Demand: String,
 
 	/// The required observation stage (`Materialized`).
-	pub Stage:String,
+	pub Stage: String,
 }
 
 use serde::Deserialize;

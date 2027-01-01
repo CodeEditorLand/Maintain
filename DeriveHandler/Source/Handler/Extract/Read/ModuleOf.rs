@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveHandler::Handler::Extract::Read`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveHandler::Handler::Extract::Read`; the parent module
+//!   owns the shared contract.
 
 /// The `::`-joined module path of a file under the ARRT handler tree.
-pub fn Fn(Path:&str) -> Option<String> {
-
+pub fn Fn(Path: &str) -> Option<String> {
 	let Rest = Path.split_once(Tree)?.1;
 
 	let Stem = Rest.strip_suffix(".rs").unwrap_or(Rest);

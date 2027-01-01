@@ -11,22 +11,21 @@
 
 /// Record one declaration into the report.
 pub fn Fn(
-	Sheet:&Sheet,
+	Sheet: &Sheet,
 
-	Report:&mut Report,
+	Report: &mut Report,
 
-	It:Node,
+	It: Node,
 
-	Interfaces:&[(&str, &TSInterfaceDeclaration)],
+	Interfaces: &[(&str, &TSInterfaceDeclaration)],
 
-	Classes:&[(&str, &Class)],
+	Classes: &[(&str, &Class)],
 ) {
-
 	match It {
 		Node::Interface(It) => {
 			let Name = It.id.name.to_string();
 
-			let mut Heritage:Vec<String> = Vec::new();
+			let mut Heritage: Vec<String> = Vec::new();
 
 			for Each in &It.extends {
 				match &Each.type_name {
@@ -37,41 +36,35 @@ pub fn Fn(
 					_ => {
 						Report.Unresolved.push(format!(
 							"{}: heritage clause is qualified",
-
 							Name
 						));
 					},
 				}
 			}
 
-			let mut Members:Vec<Member> = Vec::new();
+			let mut Members: Vec<Member> = Vec::new();
 
 			InterfaceMembers(
 				Sheet,
-
 				It,
-
 				Interfaces,
-
 				&mut Members,
-
 				&mut Report.Unresolved,
-
 				0,
 			);
 
 			Report.Declarations.push(Declaration {
-				Evidence:Sheet.Record(It.span),
+				Evidence: Sheet.Record(It.span),
 
 				Heritage,
 
-				Kind:Kind::Interface,
+				Kind: Kind::Interface,
 
 				Members,
 
 				Name,
 
-				Target:None,
+				Target: None,
 			});
 		},
 
@@ -82,7 +75,7 @@ pub fn Fn(
 				None => "default".to_string(),
 			};
 
-			let mut Heritage:Vec<String> = Vec::new();
+			let mut Heritage: Vec<String> = Vec::new();
 
 			match &It.heritage {
 				Some(Each) => {
@@ -94,7 +87,6 @@ pub fn Fn(
 						_ => {
 							Report.Unresolved.push(format!(
 								"{}: super class is not an identifier",
-
 								Name
 							));
 						},
@@ -113,26 +105,20 @@ pub fn Fn(
 					_ => {
 						Report.Unresolved.push(format!(
 							"{}: implemented type is qualified",
-
 							Name
 						));
 					},
 				}
 			}
 
-			let mut Members:Vec<Member> = Vec::new();
+			let mut Members: Vec<Member> = Vec::new();
 
 			ClassMembers(
 				Sheet,
-
 				It,
-
 				Classes,
-
 				&mut Members,
-
 				&mut Report.Unresolved,
-
 				0,
 			);
 
@@ -149,7 +135,7 @@ pub fn Fn(
 					},
 				};
 
-				let mut Target:Option<&TSInterfaceDeclaration> = None;
+				let mut Target: Option<&TSInterfaceDeclaration> = None;
 
 				for (Name, Inner) in Interfaces {
 					match *Name == Base.as_str() {
@@ -167,15 +153,10 @@ pub fn Fn(
 
 						InterfaceMembers(
 							Sheet,
-
 							Interface,
-
 							Interfaces,
-
 							&mut Members,
-
 							&mut Report.Unresolved,
-
 							0,
 						);
 
@@ -187,7 +168,6 @@ pub fn Fn(
 					None => {
 						Report.Unresolved.push(format!(
 							"heritage {} not declared in this file",
-
 							Base
 						));
 					},
@@ -195,49 +175,49 @@ pub fn Fn(
 			}
 
 			Report.Declarations.push(Declaration {
-				Evidence:Sheet.Record(It.span),
+				Evidence: Sheet.Record(It.span),
 
 				Heritage,
 
-				Kind:Kind::Class,
+				Kind: Kind::Class,
 
 				Members,
 
 				Name,
 
-				Target:None,
+				Target: None,
 			});
 		},
 
 		Node::Enum(It) => {
 			Report.Declarations.push(Declaration {
-				Evidence:Sheet.Record(It.span),
+				Evidence: Sheet.Record(It.span),
 
-				Heritage:Vec::new(),
+				Heritage: Vec::new(),
 
-				Kind:Kind::Enum,
+				Kind: Kind::Enum,
 
-				Members:EnumMembers(Sheet, It),
+				Members: EnumMembers(Sheet, It),
 
-				Name:It.id.name.to_string(),
+				Name: It.id.name.to_string(),
 
-				Target:None,
+				Target: None,
 			});
 		},
 
 		Node::Alias(It) => {
 			Report.Declarations.push(Declaration {
-				Evidence:Sheet.Record(It.span),
+				Evidence: Sheet.Record(It.span),
 
-				Heritage:Vec::new(),
+				Heritage: Vec::new(),
 
-				Kind:Kind::TypeAlias,
+				Kind: Kind::TypeAlias,
 
-				Members:Vec::new(),
+				Members: Vec::new(),
 
-				Name:It.id.name.to_string(),
+				Name: It.id.name.to_string(),
 
-				Target:Some(
+				Target: Some(
 					Slice(Sheet.Text, It.type_annotation.span()).to_string(),
 				),
 			});
@@ -245,14 +225,10 @@ pub fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	Class,
-	Expression,
-	TSInterfaceDeclaration,
-	TSTypeName,
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{Class, Expression, TSInterfaceDeclaration, TSTypeName},
+	GetSpan,
 };
-
-use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::{
 	Build::{
@@ -260,10 +236,7 @@ use crate::{
 		EnumMembers::Fn as EnumMembers,
 		InterfaceMembers::Fn as InterfaceMembers,
 	},
-	Module::{
-		Node::ModuleNode as Node,
-		Sheet::ModuleSheet as Sheet,
-	},
+	Module::{Node::ModuleNode as Node, Sheet::ModuleSheet as Sheet},
 	Record::{
 		Coverage::RecordCoverageEnum as Coverage,
 		Declaration::RecordDeclaration as Declaration,

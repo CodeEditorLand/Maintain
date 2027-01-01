@@ -7,5 +7,5 @@
 //!   `LookupCelService`.
 
 /// The generated TypeScript registry row table module.
-pub const Const:&str =
+pub const Const: &str =
 	"Element/Sky/Source/Function/Sky/Bridge/Services.Table.ts";

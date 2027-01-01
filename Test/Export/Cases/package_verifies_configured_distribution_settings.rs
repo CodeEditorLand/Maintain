@@ -4,88 +4,94 @@
 /// the fixture bundle when the artefact cannot be verified, naming the setting.
 #[test]
 fn Package_Verifies_Configured_Distribution_Settings() {
-
 	let Empty = || {
 		::ConfigurationCore::Binary::ConfigurationCoreBinary {
-			IdentifierTemplate:None,
+			IdentifierTemplate: None,
 
-			NameTemplate:None,
+			NameTemplate: None,
 
-			Notarize:None,
+			Notarize: None,
 
-			Sign:None,
+			Sign: None,
 
-			Updater:None,
+			Updater: None,
 
-			VersionFormat:None,
+			VersionFormat: None,
 		}
 	};
 
 	assert!(
 		PackageRefusal(::ConfigurationCore::Binary::ConfigurationCoreBinary {
-		Sign:Some(::ConfigurationCore::Binary::Sign::BinarySign {
-			Linux:None,
+			Sign: Some(::ConfigurationCore::Binary::Sign::BinarySign {
+				Linux: None,
 
-			MacOS:Some(
-				::ConfigurationCore::Binary::Sign::MacOS::SignMacOSRow {
-					Entitlements:None,
+				MacOS: Some(
+					::ConfigurationCore::Binary::Sign::MacOS::SignMacOSRow {
+						Entitlements: None,
 
-					GatekeeperAssess:None,
+						GatekeeperAssess: None,
 
-					HardenedRuntime:None,
+						HardenedRuntime: None,
 
-					Identity:Some(String::from("Developer ID Application")),
-				},
-			),
+						Identity: Some(String::from(
+							"Developer ID Application"
+						)),
+					},
+				),
 
-			Windows:None,
-		}),
+				Windows: None,
+			}),
 
-		..Empty()
-	}).contains("binary.sign.macos.identity is set")
+			..Empty()
+		})
+		.contains("binary.sign.macos.identity is set")
 	);
 
 	assert!(
 		PackageRefusal(::ConfigurationCore::Binary::ConfigurationCoreBinary {
-		Sign:Some(::ConfigurationCore::Binary::Sign::BinarySign {
-			Linux:None,
+			Sign: Some(::ConfigurationCore::Binary::Sign::BinarySign {
+				Linux: None,
 
-			MacOS:None,
+				MacOS: None,
 
-			Windows:Some(
-				::ConfigurationCore::Binary::Sign::Windows::SignWindows {
-					Certificate:Some(String::from("certificate.pfx")),
+				Windows: Some(
+					::ConfigurationCore::Binary::Sign::Windows::SignWindows {
+						Certificate: Some(String::from("certificate.pfx")),
 
-					TsaCanOnlyAccessURLs:None,
+						TsaCanOnlyAccessURLs: None,
 
-					Thumbprint:None,
+						Thumbprint: None,
 
-					TimestampServer:None,
-				},
-			),
-		}),
+						TimestampServer: None,
+					},
+				),
+			}),
 
-		..Empty()
-	}).contains("binary.sign.windows is configured")
+			..Empty()
+		})
+		.contains("binary.sign.windows is configured")
 	);
 
-	assert!(PackageRefusal(::ConfigurationCore::Binary::ConfigurationCoreBinary {
-		Sign:Some(::ConfigurationCore::Binary::Sign::BinarySign {
-			Linux:Some(
-				::ConfigurationCore::Binary::Sign::Linux::SignLinux {
-					GPGKey:Some(String::from("key-id")),
+	assert!(
+		PackageRefusal(::ConfigurationCore::Binary::ConfigurationCoreBinary {
+			Sign: Some(::ConfigurationCore::Binary::Sign::BinarySign {
+				Linux: Some(
+					::ConfigurationCore::Binary::Sign::Linux::SignLinux {
+						GPGKey: Some(String::from("key-id")),
 
-					GPGPassphraseEnvironmentVariable:None,
-				},
-			),
+						GPGPassphraseEnvironmentVariable: None,
+					},
+				),
 
-			MacOS:None,
+				MacOS: None,
 
-			Windows:None,
-		}),
+				Windows: None,
+			}),
 
-		..Empty()
-	}).contains("binary.sign.linux.gpg_key is set"));
+			..Empty()
+		})
+		.contains("binary.sign.linux.gpg_key is set")
+	);
 
 	assert!(
 		PackageRefusal(::ConfigurationCore::Binary::ConfigurationCoreBinary {
@@ -116,13 +122,13 @@ fn Package_Verifies_Configured_Distribution_Settings() {
 
 	assert!(
 		PackageRefusal(::ConfigurationCore::Binary::ConfigurationCoreBinary {
-			Updater:Some(
+			Updater: Some(
 				::ConfigurationCore::Binary::Updater::BinaryUpdater {
-					Enabled:Some(true),
+					Enabled: Some(true),
 
-					Endpoints:None,
+					Endpoints: None,
 
-					Pubkey:Some(String::from("public-key")),
+					Pubkey: Some(String::from("public-key")),
 				}
 			),
 

@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `RecordClient`: a configured development-mode exchange client; `Cargo` builds it
-//!   from the environment, `Call` sends one request, `ReadRequire` reads a
-//!   `Require` document and `RecordPath` names a content-addressed record.
+//! - `RecordClient`: a configured development-mode exchange client; `Cargo`
+//!   builds it from the environment, `Call` sends one request, `ReadRequire`
+//!   reads a `Require` document and `RecordPath` names a content-addressed
+//!   record.
 //!
 //! ## Limits
 //!
@@ -25,32 +26,27 @@ pub mod Store;
 /// A configured development-mode exchange client.
 #[derive(Clone)]
 pub struct RecordClient {
-
 	/// The Maintain executable to spawn.
-	Tool:PathBuf,
+	Tool: PathBuf,
 
 	/// The Editor root directory.
-	Editor:PathBuf,
+	Editor: PathBuf,
 
 	/// The pinned upstream revision, lowercased.
-	Pin:String,
+	Pin: String,
 
 	/// The knowledge store root records publish into.
-	Store:PathBuf,
+	Store: PathBuf,
 
 	/// The build identity the client is scoped to.
-	pub Context:Context,
+	pub Context: Context,
 }
-
 
 // Canonical IntakeRecordClient Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordClientKind,
-
 	"IntakeRecordClient",
-
 	RecordClient,
-
 	Columns = ["Tool", "Editor", "Pin", "Store", "Context"]
 );
 
@@ -58,10 +54,12 @@ Carrier::Define_Container_Kind!(
 pub type RecordClientContainer = Carrier::Row<RecordClientKind>;
 
 impl RecordClient {
-
 	/// Wraps this RecordClient row as one canonical Container row.
 	pub fn As_Container(&self) -> RecordClientContainer {
-		RecordClientContainer::From_Body(String::from("IntakeRecordClient"), self.clone())
+		RecordClientContainer::From_Body(
+			String::from("IntakeRecordClient"),
+			self.clone(),
+		)
 	}
 }
 

@@ -6,5 +6,5 @@
 //!   `Common::Generated::ServiceRegistry`.
 
 /// The generated Rust registry module.
-pub const Const:&str =
+pub const Const: &str =
 	"Element/Common/Configuration/Source/Generated/ServiceRegistry.rs";

@@ -49,8 +49,7 @@ pub mod Traverse;
 ///
 /// Returns `Enum::IO` when a file cannot be read or written, or
 /// `Enum::Manifest` when a file cannot be parsed.
-pub fn Fn(Root:&Path, DryRun:bool) -> ErrorResultType<()> {
-
+pub fn Fn(Root: &Path, DryRun: bool) -> ErrorResultType<()> {
 	let Tree = crate::Gitlink::Declare::Module::Traverse::Walk::Fn(Root);
 
 	// Every file is its own read, parse, index reconcile and render, so the
@@ -58,14 +57,14 @@ pub fn Fn(Root:&Path, DryRun:bool) -> ErrorResultType<()> {
 	// so a reader sees the same output as a sequential pass.
 	let Outcomes = Pool::Ordered::Fn::Fn(
 		&Tree,
-
-		|Target:&PathBuf| -> ErrorResultType<Model::Outcome::ModelOutcomeRow> {
+		|Target: &PathBuf| -> ErrorResultType<Model::Outcome::ModelOutcomeRow> {
 			let File = Target.join(".gitmodules");
 
 			// Every `.gitmodules` in this tree is ours to shape: vendored
 			// repositories declare the same sections and keys, so skipping them
 			// would leave one tree in two formats.
-			let Held = fs::read_to_string(&File).map_err(RuntimeErrorEnum::IO)?;
+			let Held =
+				fs::read_to_string(&File).map_err(RuntimeErrorEnum::IO)?;
 
 			let mut Document =
 				crate::Gitlink::Declare::Module::Format::Parse::Fn(&Held)?;
@@ -73,7 +72,6 @@ pub fn Fn(Root:&Path, DryRun:bool) -> ErrorResultType<()> {
 			let (Found, Warnings) =
 				crate::Gitlink::Declare::Module::Link::Reconcile::Fn(
 					Target,
-
 					&mut Document,
 				)?;
 
@@ -81,7 +79,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> ErrorResultType<()> {
 				File,
 				Found,
 				Held,
-				Rendered:Format::Render::Fn(&Document),
+				Rendered: Format::Render::Fn(&Document),
 				Warnings,
 			})
 		},
@@ -103,12 +101,9 @@ pub fn Fn(Root:&Path, DryRun:bool) -> ErrorResultType<()> {
 		for Each in &Outcome.Found {
 			Report::Detail(
 				Word::Write,
-
 				&[
 					&File.display().to_string(),
-
 					::Runtime::Report::Phase::Fn(DryRun, "would add", "added"),
-
 					Each,
 				],
 			);
@@ -126,15 +121,11 @@ pub fn Fn(Root:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 		Report::Detail(
 			Word::Write,
-
 			&[
 				&File.display().to_string(),
-
 				::Runtime::Report::Phase::Fn(
 					DryRun,
-
 					"would normalise",
-
 					"normalised",
 				),
 			],
@@ -144,24 +135,19 @@ pub fn Fn(Root:&Path, DryRun:bool) -> ErrorResultType<()> {
 			continue;
 		}
 
-		Hosted::File::WriteChanged::Fn(&File, &Outcome.Rendered)
-			.map_err(|Cause| RuntimeErrorEnum::IO(std::io::Error::other(Cause)))?;
+		Hosted::File::WriteChanged::Fn(&File, &Outcome.Rendered).map_err(
+			|Cause| RuntimeErrorEnum::IO(std::io::Error::other(Cause)),
+		)?;
 	}
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			&Written.to_string(),
-
 			::Runtime::Report::Phase::Fn(DryRun, "to write", "written"),
-
 			&Clean.to_string(),
-
 			"already",
-
 			&Added.to_string(),
-
 			"sections added",
 		],
 	);
@@ -171,20 +157,9 @@ pub fn Fn(Root:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 use std::{
 	fs,
-	path::{
-		Path,
-		PathBuf,
-	},
+	path::{Path, PathBuf},
 };
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
-use ::Runtime::{
-	Pool,
-	Report,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
+use ::Runtime::{Pool, Report};

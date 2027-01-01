@@ -3,7 +3,6 @@
 /// The pinned Common define table yields its rows.
 #[test]
 fn Define_Pinned_DefineRs() {
-
 	let Text = crate::Support::Land::Fn(
 		"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
 	);
@@ -17,7 +16,6 @@ fn Define_Pinned_DefineRs() {
 				&& Each.Env == "NODE_ENV"
 				&& Each.Kind == "Dev"
 		}),
-
 		"the __DEV__ row is read"
 	);
 

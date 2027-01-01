@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveHandler::Handler::Extract::Record`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveHandler::Handler::Extract::Record`; the parent module
+//!   owns the shared contract.
 
 /// The vocabulary and channel wire strings an ARRT handler can resolve to.
 ///
@@ -23,27 +23,23 @@
 /// ambiguous.
 #[derive(Debug, Default, Clone)]
 pub struct RecordWires {
-
 	/// Normalised name to exact wire string.
-	pub Map:BBTreeMap<String, String>,
+	pub Map: BBTreeMap<String, String>,
 
 	/// Dispatcher-derived module path to exact wire pins (one source fact per
-	/// `Compositional::Trigger!` arm; replaces the removed hand override table).
-	pub Pins:BBTreeMap<String, String>,
+	/// `Compositional::Trigger!` arm; replaces the removed hand override
+	/// table).
+	pub Pins: BBTreeMap<String, String>,
 }
 
 #[path = "Wires/Resolve.rs"]
 pub mod Resolve;
 
-
 // Canonical DeriveHandlerRecordWires Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordWiresKind,
-
 	"DeriveHandlerRecordWires",
-
 	RecordWires,
-
 	Columns = ["Map", "Pins"]
 );
 
@@ -51,10 +47,12 @@ Carrier::Define_Container_Kind!(
 pub type RecordWiresContainer = Carrier::Row<RecordWiresKind>;
 
 impl RecordWires {
-
 	/// Wraps this RecordWires row as one canonical Container row.
 	pub fn As_Container(&self) -> RecordWiresContainer {
-		RecordWiresContainer::From_Body(String::from("DeriveHandlerRecordWires"), self.clone())
+		RecordWiresContainer::From_Body(
+			String::from("DeriveHandlerRecordWires"),
+			self.clone(),
+		)
 	}
 }
 

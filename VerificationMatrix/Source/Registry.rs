@@ -12,11 +12,12 @@
 //!   registry descriptors (`::Validate::Registry::Validators` and
 //!   `::Validate::Registry::Derivation_Gates` through Maintain's
 //!   `VerificationMatrix::Rows`). Each generated row carries the descriptor's
-//!   typed `Kind`, owning `Source`, real `Unit_Tests`/`Vitest_Tests` anchors and
-//!   `Negative_Controls`; the derivation-gate descriptors are the one owner of
-//!   those rows, so no authored derivation-gate row exists beside them. Coverage
-//!   never depends on a hand-maintained validator/gate list: a new registered
-//!   validator or derivation gate is covered the moment it is registered.
+//!   typed `Kind`, owning `Source`, real `Unit_Tests`/`Vitest_Tests` anchors
+//!   and `Negative_Controls`; the derivation-gate descriptors are the one owner
+//!   of those rows, so no authored derivation-gate row exists beside them.
+//!   Coverage never depends on a hand-maintained validator/gate list: a new
+//!   registered validator or derivation gate is covered the moment it is
+//!   registered.
 //! - `Gate_Inputs()`: explicit input declarations (files, owners, digests) for
 //!   every named `Gate::Fn` gate referenced by the matrix rows or ledger gates,
 //!   so change-impact selection maps changed files and generator rows to those
@@ -37,32 +38,26 @@
 //!   makes `VerificationMatrix::Gate::Check` fail.
 
 const fn Validator(Name: &'static str) -> Gate_Reference {
-
 	Gate_Reference { Kind: Gate_Kind::Validator, Name }
 }
 
 const fn Gate(Name: &'static str) -> Gate_Reference {
-
 	Gate_Reference { Kind: Gate_Kind::Gate, Name }
 }
 
 const fn Test(Path: &'static str, Name: &'static str) -> Test_Reference {
-
 	Test_Reference { Path, Name }
 }
 
 const fn Scenario_Control(Reference: &'static str) -> Negative_Control {
-
 	Negative_Control { Kind: Control_Kind::Scenario, Reference }
 }
 
 const fn Unit_Control(Reference: &'static str) -> Negative_Control {
-
 	Negative_Control { Kind: Control_Kind::Unit_Test, Reference }
 }
 
 const fn Vitest_Control(Reference: &'static str) -> Negative_Control {
-
 	Negative_Control { Kind: Control_Kind::Vitest_Test, Reference }
 }
 
@@ -71,7 +66,6 @@ const fn Evidence(
 
 	Path: &'static str,
 ) -> Evidence_Reference {
-
 	Evidence_Reference { Schema, Path }
 }
 
@@ -84,19 +78,16 @@ const fn Probe(
 
 	Negative_Controls: &'static [Negative_Control],
 ) -> Probe_Reference {
-
 	Probe_Reference { Scenario, Token, Evidence, Negative_Controls }
 }
 
 const OWNERSHIP_EVIDENCE: &[Evidence_Reference] = &[Evidence(
 	"Land.Ownership/1",
-
 	".config/land/generated/ownership/Ownership.toml",
 )];
 
 const PROBE_EVIDENCE: &[Evidence_Reference] = &[
 	Evidence("land.verification.outcome/1", "<Output stem>.outcomes.json"),
-
 	Evidence("land.scenario-runner.report/1", "<Output>"),
 ];
 
@@ -105,7 +96,6 @@ const REPORT_EVIDENCE: &[Evidence_Reference] =
 
 const PLAN_EVIDENCE: &[Evidence_Reference] = &[
 	Evidence("land.scenario-runner.report/1", "<Output>"),
-
 	Evidence("land.production-parity.report/1", "<Output stem>.parity.json"),
 ];
 
@@ -114,11 +104,9 @@ const RUNNER_NEGATIVE: &[Negative_Control] =
 
 const CONFORMANCE_NEGATIVE: &[Negative_Control] = &[
 	Scenario_Control("runner-negative-control"),
-
 	Unit_Control(
 		"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Invariants",
 	),
-
 	Unit_Control(
 		"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Effect_And_Exact_Identity_Invariants",
 	),
@@ -126,7 +114,6 @@ const CONFORMANCE_NEGATIVE: &[Negative_Control] = &[
 
 const ASSERTION_NEGATIVE: &[Negative_Control] = &[
 	Scenario_Control("runner-negative-control"),
-
 	Unit_Control(
 		"Element/Maintain/Test/Scenario.rs#Evaluates_Typed_Assertion_Rules",
 	),
@@ -134,214 +121,152 @@ const ASSERTION_NEGATIVE: &[Negative_Control] = &[
 
 const PROBE_STATUS_ITEM: &[Probe_Reference] = &[Probe(
 	"conformance-statusbar-prettier",
-
 	"status-item-once",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_STATUSBAR_DUPLICATES: &[Probe_Reference] = &[Probe(
 	"conformance-statusbar-prettier",
-
 	"statusbar-duplicates-absent",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_DOM_IDS: &[Probe_Reference] = &[Probe(
 	"conformance-dom-identity",
-
 	"dom.ids.unique",
-
 	PROBE_EVIDENCE,
-
 	ASSERTION_NEGATIVE,
 )];
 
 const PROBE_SCM_PROVIDER: &[Probe_Reference] = &[Probe(
 	"conformance-scm-git-changes",
-
 	"scm-provider-once",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_SCM_ROWS: &[Probe_Reference] = &[Probe(
 	"conformance-scm-git-changes",
-
 	"scm-rows-match-git",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_GIT_ROUND_TRIP: &[Probe_Reference] = &[Probe(
 	"conformance-scm-git-changes",
-
 	"git-action-round-trip",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_EDIT_ONCE: &[Probe_Reference] = &[Probe(
 	"conformance-extension-roundtrip",
-
 	"edit.marker.once",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_FORMAT_ONCE: &[Probe_Reference] = &[Probe(
 	"conformance-prettier-format-once",
-
 	"editors.format.exact-text",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_TOAST_ONCE: &[Probe_Reference] = &[Probe(
 	"conformance-extension-roundtrip",
-
 	"toast-once-per-request",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_DIALOG_ONCE: &[Probe_Reference] = &[Probe(
 	"conformance-extension-roundtrip",
-
 	"dialog-once-per-request",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_COMMAND_ONCE: &[Probe_Reference] = &[Probe(
 	"conformance-extension-roundtrip",
-
 	"command-executed-once",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_LANGUAGE_PROVIDERS: &[Probe_Reference] = &[Probe(
 	"conformance-language-providers",
-
 	"language-providers-unique",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_EXTENSION_HOST_CLEAN: &[Probe_Reference] = &[Probe(
 	"conformance-extension-host-log",
-
 	"extension-host-clean",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_EXTENSION_SUITES: &[Probe_Reference] = &[Probe(
 	"conformance-extension-suites",
-
 	"extension-suites.passed-all",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_SESSION_SCOPE_RESTART: &[Probe_Reference] = &[Probe(
 	"conformance-session-scope-restart",
-
 	"restart-two-session-scope",
-
 	PROBE_EVIDENCE,
-
 	ASSERTION_NEGATIVE,
 )];
 
 const PROBE_TERMINAL: &[Probe_Reference] = &[Probe(
 	"conformance-terminal",
-
 	"terminal.marker.once",
-
 	PROBE_EVIDENCE,
-
 	ASSERTION_NEGATIVE,
 )];
 
 const PROBE_RUNTIME_ATTACH: &[Probe_Reference] = &[Probe(
 	"runtime-probe-attach",
-
 	"repl-ready",
-
 	REPORT_EVIDENCE,
-
 	RUNNER_NEGATIVE,
 )];
 
 const PROBE_PRODUCTION_PARITY: &[Probe_Reference] = &[Probe(
 	"production-parity-plan",
-
 	"parity-package",
-
 	PLAN_EVIDENCE,
-
 	RUNNER_NEGATIVE,
 )];
 
 const PROBE_PACKAGE_BINDING: &[Probe_Reference] = &[Probe(
 	"conformance-package-binding",
-
 	"package.binding",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const SCENARIO_TESTS: &[Test_Reference] = &[
 	Test(
 		"Element/Maintain/Test/Scenario.rs",
-
 		"Evaluates_Conformance_Invariants",
 	),
-
 	Test(
 		"Element/Maintain/Test/Scenario.rs",
-
 		"Runs_The_Typed_Assertion_Negative_Control",
 	),
 ];
 
 const SCENARIO_PARSE_TESTS: &[Test_Reference] = &[
 	Test("Element/Maintain/Test/Scenario.rs", "Parses_Every_Builtin_Scenario"),
-
 	Test(
 		"Element/Maintain/Test/Scenario.rs",
-
 		"Parses_The_Conformance_Scenarios",
 	),
 ];
@@ -363,7 +288,6 @@ const MATRIX_TESTS: &str =
 
 /// The authored verification matrix rows.
 pub fn Rows() -> &'static [Row] {
-
 	static ROWS: &[Row] = &[
 		Row {
 			ID: "ownership.artifact-producer",
@@ -378,7 +302,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[Test(
 				OWNERSHIP_TESTS,
-
 				"Check_Refuses_Artifact_Without_Producer",
 			)],
 
@@ -392,7 +315,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Artifact_Without_Producer",
 			)],
 		},
-
 		Row {
 			ID: "ownership.missing-artifact",
 
@@ -406,7 +328,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[Test(
 				VALIDATE_TESTS,
-
 				"ownership_flags_declared_checked_in_output_missing_on_disk",
 			)],
 
@@ -420,7 +341,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#ownership_flags_declared_checked_in_output_missing_on_disk",
 			)],
 		},
-
 		Row {
 			ID: "ownership.write-outside-owned-path",
 
@@ -434,10 +354,8 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(OWNERSHIP_TESTS, "Check_Refuses_Write_Outside_Owned_Path"),
-
 				Test(
 					OWNERSHIP_TESTS,
-
 					"Write_Reference_Refuses_Source_Relative_Literal_Outside_Owned_Paths",
 				),
 			],
@@ -452,7 +370,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Write_Outside_Owned_Path",
 			)],
 		},
-
 		Row {
 			ID: "ownership.consumer-read-undeclared",
 
@@ -466,7 +383,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[Test(
 				OWNERSHIP_TESTS,
-
 				"Check_Refuses_Consumer_Read_Undeclared",
 			)],
 
@@ -480,7 +396,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Consumer_Read_Undeclared",
 			)],
 		},
-
 		Row {
 			ID: "ownership.internal-json",
 
@@ -492,7 +407,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates: &[
 				Validator("ownership"),
-
 				Validator("json-boundary"),
 			],
 
@@ -508,7 +422,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Internal_JSON",
 			)],
 		},
-
 		Row {
 			ID: "ownership.ratchet-shrink-only",
 
@@ -523,19 +436,14 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					OWNERSHIP_TESTS,
-
 					"Check_Blocks_Declared_Internal_JSON_And_New_Orphan",
 				),
-
 				Test(
 					OWNERSHIP_TESTS,
-
 					"Check_Allows_Clean_Declared_Projections",
 				),
-
 				Test(
 					OWNERSHIP_TESTS,
-
 					"Ratchet_Is_Sorted_Unique_And_Shrink_Only",
 				),
 			],
@@ -550,7 +458,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Blocks_Declared_Internal_JSON_And_New_Orphan",
 			)],
 		},
-
 		Row {
 			ID: "ownership.map-projection",
 
@@ -562,13 +469,11 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates: &[
 				Validator("ownership"),
-
 				Validator("provenance"),
 			],
 
 			Unit_Tests: &[
 				Test(OWNERSHIP_TESTS, "Render_Is_Deterministic_And_Typed"),
-
 				Test(OWNERSHIP_TESTS, "Emit_Writes_Only_Changed_Projections"),
 			],
 
@@ -582,7 +487,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Artifact_Without_Producer",
 			)],
 		},
-
 		Row {
 			ID: "ownership.size-budget",
 
@@ -597,25 +501,18 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					SIZE_BUDGET_TESTS,
-
 					"Evaluate_Flags_Unexplained_Growth_And_Accepts_Explained_Allowance",
 				),
-
 				Test(
 					SIZE_BUDGET_TESTS,
-
 					"Baseline_Rejects_Tampered_Digest_And_Unknown_Category",
 				),
-
 				Test(
 					SIZE_BUDGET_TESTS,
-
 					"Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache",
 				),
-
 				Test(
 					SIZE_BUDGET_TESTS,
-
 					"Allowance_Rejects_Missing_Reason_Invalid_Expiry_And_Expired_Rows",
 				),
 			],
@@ -630,13 +527,11 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Ownership/Size/Tests.rs#Evaluate_Flags_Unexplained_Growth_And_Accepts_Explained_Allowance",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Ownership/Size/Tests.rs#Baseline_Rejects_Tampered_Digest_And_Unknown_Category",
 				),
 			],
 		},
-
 		Row {
 			ID: "ownership.build-order",
 
@@ -651,55 +546,38 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
-
 					"Stages_Derive_Export_And_Legacy_Order_From_Declarations",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
-
 					"Build_Orders_Producers_By_Declared_Inputs_And_Aggregates",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
-
 					"Build_Maps_Facts_And_Derive_Producers_To_Stages",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
-
 					"Check_Refuses_Producer_Cycle",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
-
 					"Check_Refuses_Unowned_Generated_Input",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
-
 					"Check_Blocks_Unowned_Legacy_Input_After_Ratchet_Burndown",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
-
 					"Allowlisted_Duplicate_Producer_Read_Write_Path_Does_Not_Cycle",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
-
 					"Reader_Of_Allowlisted_Output_Keeps_Producer_Dependency",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
-
 					"Non_Allowlisted_Duplicate_Producer_Read_Write_Path_Still_Cycles",
 				),
 			],
@@ -714,17 +592,14 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs#Check_Refuses_Producer_Cycle",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs#Check_Refuses_Unowned_Generated_Input",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs#Non_Allowlisted_Duplicate_Producer_Read_Write_Path_Still_Cycles",
 				),
 			],
 		},
-
 		Row {
 			ID: "ownership.workspace-topology",
 
@@ -739,43 +614,30 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/WorkspaceTopology/Source/Tests.rs",
-
 					"Relative_Path_Resolves_Source_Alias_Targets",
 				),
-
 				Test(
 					"Element/Maintain/WorkspaceTopology/Source/Tests.rs",
-
 					"Splice_Replaces_Nested_JSON_Member_And_Keeps_External_Entries",
 				),
-
 				Test(
 					"Element/Maintain/WorkspaceTopology/Source/Tests.rs",
-
 					"Splice_Inserts_Missing_Dependency_Member_Into_Existing_Group",
 				),
-
 				Test(
 					"Element/Maintain/WorkspaceTopology/Source/Tests.rs",
-
 					"Splice_Extracts_And_Replaces_Marked_Alias_Block",
 				),
-
 				Test(
 					"Element/Maintain/WorkspaceTopology/Source/Tests.rs",
-
 					"Owner_Declarations_Are_Internally_Consistent",
 				),
-
 				Test(
 					"Element/Maintain/WorkspaceTopology/Source/Tests.rs",
-
 					"Discovered_Crates_Expose_Internal_Members_And_Edges",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift",
 				),
 			],
@@ -790,7 +652,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift",
 			)],
 		},
-
 		Row {
 			ID: "ownership.service-graph",
 
@@ -805,13 +666,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/Test/ServiceGraph.rs",
-
 					"Disabled_Impact_Reports_Service_Left_Without_Registrant",
 				),
-
 				Test(
 					"Element/Maintain/Test/ServiceGraph.rs",
-
 					"Validate_Land_Root_Reports_Summary",
 				),
 			],
@@ -826,7 +684,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/ServiceGraph.rs#Disabled_Impact_Reports_Service_Left_Without_Registrant",
 			)],
 		},
-
 		Row {
 			ID: "ownership.dependency-graph",
 
@@ -840,7 +697,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[Test(
 				VALIDATE_TESTS,
-
 				"dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt",
 			)],
 
@@ -854,7 +710,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt",
 			)],
 		},
-
 		Row {
 			ID: "ownership.generator-scripts",
 
@@ -868,7 +723,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[Test(
 				VALIDATE_TESTS,
-
 				"generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests",
 			)],
 
@@ -882,7 +736,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests",
 			)],
 		},
-
 		Row {
 			ID: "ownership.shared-test-fixtures",
 
@@ -896,7 +749,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[Test(
 				VALIDATE_TESTS,
-
 				"duplicate_guard_reports_local_guards_and_accepts_shared_owners",
 			)],
 
@@ -910,7 +762,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#duplicate_guard_reports_local_guards_and_accepts_shared_owners",
 			)],
 		},
-
 		Row {
 			ID: "contract.whole-file-read-guard",
 
@@ -924,7 +775,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[Test(
 				VALIDATE_TESTS,
-
 				"whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners",
 			)],
 
@@ -938,7 +788,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners",
 			)],
 		},
-
 		Row {
 			ID: "contract.feature-matrix",
 
@@ -950,72 +799,50 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates: &[
 				Gate("TemplateCheck"),
-
 				Gate("ProfileMatrixCheck"),
-
 				Validator("defines"),
-
 				Validator("bundle-dce"),
 			],
 
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/Test/FeatureMatrix.rs",
-
 					"cargo_features_of_maps_declared_tiers_and_flags",
 				),
-
 				Test(
 					"Element/Maintain/Test/FeatureMatrix.rs",
-
 					"mountain_manifest_declares_reactor_umbrella_and_cfg_refs",
 				),
-
 				Test(
 					"Element/Maintain/Test/FeatureMatrix.rs",
-
 					"matrix_derives_all_profiles_features_capabilities_and_knowledge",
 				),
-
 				Test(
 					"Element/Maintain/Test/FeatureMatrix.rs",
-
 					"matrix_is_deterministic_and_artifacts_are_stable",
 				),
-
 				Test(
 					"Element/Maintain/Test/FeatureMatrix.rs",
-
 					"domain_adapter_fingerprints_round_trips_and_renders_artifacts",
 				),
-
 				Test(
 					"Element/Maintain/Test/FeatureMatrix.rs",
-
 					"facts_reader_reports_sides_and_slices",
 				),
-
 				Test(
 					"Element/Maintain/Test/FeatureMatrix.rs",
-
 					"feature_matrix_validate_rejects_tampered_capability_and_missing_feature",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"defines_flags_forbidden_client_environment_reads_and_missing_define_owners",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"bundle_dce_flags_markers_and_budgets_in_built_assets",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"template_profile_validation_folds_the_preset_and_icon_checks",
 				),
 			],
@@ -1030,21 +857,17 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/FeatureMatrix.rs#feature_matrix_validate_rejects_tampered_capability_and_missing_feature",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#defines_flags_forbidden_client_environment_reads_and_missing_define_owners",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#bundle_dce_flags_markers_and_budgets_in_built_assets",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#template_profile_validation_folds_the_preset_and_icon_checks",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.tauri-surface",
 
@@ -1056,44 +879,31 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates: &[
 				Validator("tauri-config"),
-
 				Validator("tauri-surface"),
-
 				Validator("tauri-scripts"),
-
 				Validator("tauri-global-api"),
-
 				Validator("tauri-patch-boundary"),
 			],
 
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs",
-
 					"CapabilityPermissionsRejectUnknownAndRedundantGrants",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs",
-
 					"ValidateCspRejectsUnknownDirectivesAndMalformedSources",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs",
-
 					"ValidateMIMERowsRequiresUniqueSortedCanonicalRows",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs",
-
 					"ProfileProjectionMapsFeaturesToExactCommandsAndCsp",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs",
-
 					"AggregateDefaultArtifactsStillListEveryRegisteredCommand",
 				),
 			],
@@ -1108,17 +918,14 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#ValidateCspRejectsUnknownDirectivesAndMalformedSources",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#ValidateMIMERowsRequiresUniqueSortedCanonicalRows",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.build-config",
 
@@ -1133,13 +940,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/ToolsCore/Source/BuildConfig/Tests.rs",
-
 					"RepositoryBuildConfigPasses",
 				),
-
 				Test(
 					"Element/Maintain/ToolsCore/Source/BuildConfig/Tests.rs",
-
 					"ConfigProfileJobsAndLtoAreReported",
 				),
 			],
@@ -1154,7 +958,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/ToolsCore/Source/BuildConfig/Tests.rs#ConfigProfileJobsAndLtoAreReported",
 			)],
 		},
-
 		Row {
 			ID: "contract.facts",
 
@@ -1168,7 +971,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[Test(
 				"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",
-
 				"Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale",
 			)],
 
@@ -1182,7 +984,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs#Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale",
 			)],
 		},
-
 		Row {
 			ID: "contract.knowledge-dce",
 
@@ -1197,43 +998,30 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/Test/KnowledgeDCE.rs",
-
 					"overlays_parse_nested_tiers_and_product_flavor",
 				),
-
 				Test(
 					"Element/Maintain/Test/KnowledgeDCE.rs",
-
 					"pins_and_shim_levels_parse_the_authored_typescript",
 				),
-
 				Test(
 					"Element/Maintain/Test/KnowledgeDCE.rs",
-
 					"ingest_reuses_the_rust_tables_and_compiled_descriptors",
 				),
-
 				Test(
 					"Element/Maintain/Test/KnowledgeDCE.rs",
-
 					"machine_is_deterministic_complete_and_internally_consistent",
 				),
-
 				Test(
 					"Element/Maintain/Test/KnowledgeDCE.rs",
-
 					"stage_keys_change_when_a_decision_changes",
 				),
-
 				Test(
 					"Element/Maintain/Test/KnowledgeDCE.rs",
-
 					"canonical_and_pretty_json_are_sorted_key_deterministic",
 				),
-
 				Test(
 					"Element/Maintain/Test/KnowledgeDCE.rs",
-
 					"knowledge_dce_validator_skips_without_artifacts_and_flags_partial_artifacts",
 				),
 			],
@@ -1248,13 +1036,11 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/KnowledgeDCE.rs#stage_keys_change_when_a_decision_changes",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/KnowledgeDCE.rs#knowledge_dce_validator_skips_without_artifacts_and_flags_partial_artifacts",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.shared-framework",
 
@@ -1269,37 +1055,26 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					VALIDATE_TESTS,
-
 					"fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"fcd_scan_reports_no_legacy_reference_in_the_authored_tree",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"shared_framework_update_baseline_locks_in_the_measured_counts",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"shared_framework_extended_ratchets_flag_debt_and_respect_allowlists",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"shared_framework_update_baseline_is_removal_only",
 				),
 			],
@@ -1314,17 +1089,14 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#shared_framework_extended_ratchets_flag_debt_and_respect_allowlists",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.derivations",
 
@@ -1339,13 +1111,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/Test/Derivation/Registration.rs",
-
 					"RegistryDrivesValidatorsGatesAndCLIVerbs",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"derivations_flags_missing_ledger_and_fact_problems",
 				),
 			],
@@ -1360,7 +1129,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#derivations_flags_missing_ledger_and_fact_problems",
 			)],
 		},
-
 		Row {
 			ID: "contract.provenance",
 
@@ -1374,88 +1142,60 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(PROVENANCE_TESTS, "LedgerRowsAreCertificateOrGateCovered"),
-
 				Test(
 					PROVENANCE_TESTS,
-
 					"CertificateCoveredRowCountsAsCertificateCovered",
 				),
-
 				Test(
 					PROVENANCE_TESTS,
-
 					"CheckReportsTypedCoverageAndCertificateKinds",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"provenance_generated_marker_scan_flags_stale_paths_and_markers_with_regen_guidance",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"provenance_generated_scan_negative_controls_cover_directories_json_toml_and_module_siblings",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"provenance_generated_scan_flags_retired_module_markers_with_regen_guidance",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"provenance_generated_scan_flags_markers_in_json_and_toml_outputs",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"provenance_generated_regen_commands_skip_empty_and_preserve_finding_order",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"provenance_generated_regen_clause_guides_empty_command_to_producer_and_row",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"provenance_generated_scan_leaves_std_map_code_tokens_to_bbtree_adoption",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"provenance_generated_scan_covers_css_html_yaml_yml_outputs",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"provenance_generated_scan_covers_tsx_outputs",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"provenance_generated_scan_flags_markers_in_proto_npmrc_css_yaml_yml_outputs",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"registry_metadata_paths_exist_and_have_no_retired_split_roots",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split_roots",
 				),
 			],
@@ -1470,57 +1210,44 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/Provenance.rs#CoverageRequiresExplicitCertificatePolicy",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#provenance_generated_marker_scan_flags_stale_paths_and_markers_with_regen_guidance",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#provenance_generated_scan_negative_controls_cover_directories_json_toml_and_module_siblings",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#provenance_generated_scan_flags_retired_module_markers_with_regen_guidance",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#provenance_generated_scan_flags_markers_in_json_and_toml_outputs",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#provenance_generated_regen_commands_skip_empty_and_preserve_finding_order",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#provenance_generated_regen_clause_guides_empty_command_to_producer_and_row",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#provenance_generated_scan_leaves_std_map_code_tokens_to_bbtree_adoption",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#provenance_generated_scan_covers_css_html_yaml_yml_outputs",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#provenance_generated_scan_covers_tsx_outputs",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#provenance_generated_scan_flags_markers_in_proto_npmrc_css_yaml_yml_outputs",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#registry_metadata_paths_exist_and_have_no_retired_split_roots",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split_roots",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.dto-contracts",
 
@@ -1535,55 +1262,38 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					VALIDATE_TESTS,
-
 					"dto_contracts_accepts_minimal_manifest_and_flags_structural_violations",
 				),
-
 				Test(
 					"Element/Maintain/CodegenContract/Source/Contract/Tests.rs",
-
 					"Renderers_Are_Deterministic_And_Provenanced",
 				),
-
 				Test(
 					"Element/Maintain/CodegenContract/Source/Contract/Tests.rs",
-
 					"Cross_Family_References_Stay_In_The_Shared_Module",
 				),
-
 				Test(
 					"Element/Maintain/CodegenContract/Source/Contract/Tests.rs",
-
 					"Schema_Rejects_Non_CamelCase_And_Alias_Collision",
 				),
-
 				Test(
 					"Element/Maintain/Test/Codegen/DTOGenerator/Domain.rs",
-
 					"DTO_Domain_Derives_Certified_Artifacts_And_Reuses_Memory_Cache",
 				),
-
 				Test(
 					"Element/Maintain/Test/Codegen/DTOGenerator/Domain.rs",
-
 					"SCM_And_QuickPick_Wire_Fields_Are_Derived",
 				),
-
 				Test(
 					"Element/Maintain/Test/DTOManifest/Manifest/ClassificationManifestCoversEverySerdeSite.rs",
-
 					"ClassificationManifestCoversEverySerdeSite",
 				),
-
 				Test(
 					"Element/Maintain/Test/DTOManifest/Manifest/FamilyManifestIsWellFormed.rs",
-
 					"FamilyManifestIsWellFormed",
 				),
-
 				Test(
 					"Element/Maintain/Test/DTOManifest/Manifest/MappedCommonTargetsExist.rs",
-
 					"MappedCommonTargetsExist",
 				),
 			],
@@ -1591,61 +1301,42 @@ pub fn Rows() -> &'static [Row] {
 			Vitest_Tests: &[
 				Test(
 					"Element/Common/tests/CrossLanguage.test.ts",
-
 					"decodes canonical and legacy Output payloads and encodes canonical wire JSON",
 				),
-
 				Test(
 					"Element/Common/tests/CrossLanguage.test.ts",
-
 					"preserves compact runtime boundary errors and omission semantics",
 				),
-
 				Test(
 					"Element/Common/tests/CrossLanguage.test.ts",
-
 					"carries only the Output family and not other contract families",
 				),
-
 				Test(
 					"Element/Common/tests/CrossLanguage.test.ts",
-
 					"re-exports the same codec bindings as the split modules",
 				),
-
 				Test(
 					"Element/Common/tests/CrossLanguage.test.ts",
-
 					"round-trips arrays, tuples and referenced codecs through the shared runtime",
 				),
-
 				Test(
 					"Element/Common/tests/CrossLanguage.test.ts",
-
 					"omits optional nullable fields on both sides",
 				),
-
 				Test(
 					"Element/Common/tests/CrossLanguage.test.ts",
-
 					"round-trips AccessibilityInformation and the TreeView payload that embeds it",
 				),
-
 				Test(
 					"Element/Common/tests/CrossLanguage.test.ts",
-
 					"accepts null for required JSON fields and round-trips referenced codecs",
 				),
-
 				Test(
 					"Element/Sky/Test/CrossLanguageSplit.test.ts",
-
 					"loads only the Output DTO family module from the Sky bridge installer",
 				),
-
 				Test(
 					"Element/Sky/Test/CrossLanguageSplit.test.ts",
-
 					"re-exports the shared module and every family module from the compatibility barrel",
 				),
 			],
@@ -1658,17 +1349,14 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#dto_contracts_accepts_minimal_manifest_and_flags_structural_violations",
 				),
-
 				Unit_Control(
 					"Element/Maintain/CodegenContract/Source/Contract/Tests.rs#Schema_Rejects_Non_CamelCase_And_Alias_Collision",
 				),
-
 				Vitest_Control(
 					"Element/Common/tests/CrossLanguage.test.ts#preserves compact runtime boundary errors and omission semantics",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.runtime-typescript",
 
@@ -1683,19 +1371,14 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					VALIDATE_TESTS,
-
 					"runtime_rust_hits_extract_use_trees_calls_and_nested_paths",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"runtime_rust_hits_ignore_value_bindings_named_like_parser_crates",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"runtime_ts_flags_runtime_parser_calls_and_client_imports",
 				),
 			],
@@ -1710,13 +1393,11 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#runtime_rust_hits_ignore_value_bindings_named_like_parser_crates",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#runtime_ts_flags_runtime_parser_calls_and_client_imports",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.nls",
 
@@ -1731,31 +1412,22 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/ToolsCore/Source/NLS/Tests.rs",
-
 					"ConsistentArtefactsPassEveryCheck",
 				),
-
 				Test(
 					"Element/Maintain/ToolsCore/Source/NLS/Tests.rs",
-
 					"MetadataMismatchAndMissingSlotAreReported",
 				),
-
 				Test(
 					"Element/Maintain/ToolsCore/Source/NLS/Tests.rs",
-
 					"LocaleMissingAndUnusedTranslationsAreReported",
 				),
-
 				Test(
 					"Element/Maintain/ToolsCore/Source/NLS/Tests.rs",
-
 					"ProjectionDriftReportsMissingAndStaleFilesWithoutWriting",
 				),
-
 				Test(
 					"Element/Maintain/ToolsCore/Source/NLS/Tests.rs",
-
 					"ProjectionRefusesMalformedUpstreamInputs",
 				),
 			],
@@ -1770,21 +1442,17 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/ToolsCore/Source/NLS/Tests.rs#MetadataMismatchAndMissingSlotAreReported",
 				),
-
 				Unit_Control(
 					"Element/Maintain/ToolsCore/Source/NLS/Tests.rs#LocaleMissingAndUnusedTranslationsAreReported",
 				),
-
 				Unit_Control(
 					"Element/Maintain/ToolsCore/Source/NLS/Tests.rs#ProjectionDriftReportsMissingAndStaleFilesWithoutWriting",
 				),
-
 				Unit_Control(
 					"Element/Maintain/ToolsCore/Source/NLS/Tests.rs#ProjectionRefusesMalformedUpstreamInputs",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.coverage-matrix",
 
@@ -1799,19 +1467,14 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/ToolsCore/Source/CoverageMatrix/Tests.rs",
-
 					"StructuralFixturePassesWithoutAStore",
 				),
-
 				Test(
 					"Element/Maintain/ToolsCore/Source/CoverageMatrix/Tests.rs",
-
 					"MissingStoreIsALoudFailureNotAnEmptyMatrix",
 				),
-
 				Test(
 					"Element/Maintain/ToolsCore/Source/CoverageMatrix/Tests.rs",
-
 					"MissingAnchorIsAStructuralError",
 				),
 			],
@@ -1826,13 +1489,11 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/ToolsCore/Source/CoverageMatrix/Tests.rs#MissingStoreIsALoudFailureNotAnEmptyMatrix",
 				),
-
 				Unit_Control(
 					"Element/Maintain/ToolsCore/Source/CoverageMatrix/Tests.rs#MissingAnchorIsAStructuralError",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.oxc-facade",
 
@@ -1847,19 +1508,14 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/Test/OxcFacade.rs",
-
 					"scan_text_counts_direct_imports_ast_visit_and_qualified_paths",
 				),
-
 				Test(
 					"Element/Maintain/Test/OxcFacade.rs",
-
 					"scan_text_accepts_facade_paths_and_ignores_comments",
 				),
-
 				Test(
 					"Element/Maintain/Test/OxcFacade.rs",
-
 					"live_tree_has_no_direct_upstream_imports_outside_syntactic",
 				),
 			],
@@ -1874,13 +1530,11 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/OxcFacade.rs#scan_text_counts_direct_imports_ast_visit_and_qualified_paths",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/OxcFacade.rs#scan_text_accepts_facade_paths_and_ignores_comments",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.acronym-naming",
 
@@ -1895,37 +1549,26 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					VALIDATE_TESTS,
-
 					"acronym_naming_normalizes_boundary_words_and_preserves_canonical_ones",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"acronym_naming_scan_skips_comments_strings_and_environment_names",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"acronym_naming_ratchet_reports_only_words_absent_from_the_baseline",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"naming_full_words_flag_abbreviations_and_action_names_with_boundaries",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"naming_scan_flags_abbreviations_and_action_names_but_preserves_language_names",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"naming_ratchet_scans_generated_output_and_abbreviations_with_removal_only_baseline",
 				),
 			],
@@ -1940,13 +1583,11 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#acronym_naming_ratchet_reports_only_words_absent_from_the_baseline",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#naming_ratchet_scans_generated_output_and_abbreviations_with_removal_only_baseline",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.test-applicability",
 
@@ -1961,13 +1602,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					VALIDATE_TESTS,
-
 					"test_applicability_accepts_the_authored_profile",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"test_applicability_rejects_structural_violations",
 				),
 			],
@@ -1982,7 +1620,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#test_applicability_rejects_structural_violations",
 			)],
 		},
-
 		Row {
 			ID: "contract.inventory-drift",
 
@@ -1996,7 +1633,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[Test(
 				VALIDATE_TESTS,
-
 				"inventory_drift_flags_swallow_policy_and_directory_fence_drift",
 			)],
 
@@ -2010,7 +1646,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#inventory_drift_flags_swallow_policy_and_directory_fence_drift",
 			)],
 		},
-
 		Row {
 			ID: "contract.main-thread-policy",
 
@@ -2025,13 +1660,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
-
 					"Contract_Rejects_Missing_Explicit_Contract_Fields",
 				),
-
 				Test(
 					"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
-
 					"Contract_Accepts_Explicit_Non_Overlapping_Split",
 				),
 			],
@@ -2039,25 +1671,18 @@ pub fn Rows() -> &'static [Row] {
 			Vitest_Tests: &[
 				Test(
 					"Element/Cocoon/Test/MainThreadOwnership.test.ts",
-
 					"counts the explicit contract and classifies all 35 language registrations as StockRenderer",
 				),
-
 				Test(
 					"Element/Cocoon/Test/MainThreadOwnership.test.ts",
-
 					"keeps raw relay and Mountain forwarding mutually exclusive for every row and raw contract",
 				),
-
 				Test(
 					"Element/Cocoon/Test/MainThreadOwnership.test.ts",
-
 					"resolves reply routes only from the explicit generated contract",
 				),
-
 				Test(
 					"Element/Cocoon/Test/Protocol/MainThreadProtocolGeneration.test.ts",
-
 					"emits no implicit Split and no both-path row without an explicit side-effect contract",
 				),
 			],
@@ -2070,17 +1695,14 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs#Contract_Rejects_Missing_Explicit_Contract_Fields",
 				),
-
 				Unit_Control(
 					"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs#Contract_Rejects_Implicit_Both_Paths_And_Implicit_Split",
 				),
-
 				Vitest_Control(
 					"Element/Cocoon/Test/MainThreadOwnership.test.ts#keeps raw relay and Mountain forwarding mutually exclusive for every row and raw contract",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.environment-registry",
 
@@ -2092,86 +1714,60 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates: &[
 				Validator("environment-registry"),
-
 				Gate("BuildEnvReadCheck"),
 			],
 
 			Unit_Tests: &[
 				Test(
 					VALIDATE_TESTS,
-
 					"environment_registry_accepts_owner_reads_and_unique_rows",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"environment_registry_flags_new_raw_reads",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"environment_registry_ratchets_known_areas_below_baseline",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs",
-
 					"mountain_consumers_resolve_the_generated_environment",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs",
-
 					"cocoon_websocket_config_requires_mist_websocket_feature",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs",
-
 					"build_script_watches_the_baked_registry_keys",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
-
 					"build_keys_are_classified",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
-
 					"allowlist_rows_are_unique_and_justified",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
-
 					"tree_matches_the_build_environment_read_ratchet",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
-
 					"mountain_profile_reads_use_the_generated_owners",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
-
 					"compare_flags_stale_and_duplicate_allow_rows",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
-
 					"area_baseline_flags_new_raw_reads_and_below_baseline_areas",
 				),
 			],
@@ -2179,19 +1775,14 @@ pub fn Rows() -> &'static [Row] {
 			Vitest_Tests: &[
 				Test(
 					"Element/Common/tests/EnvironmentRegistry.test.ts",
-
 					"re-exports the compact reader/writer and owner modules from the main projection",
 				),
-
 				Test(
 					"Element/Common/tests/EnvironmentRegistry.test.ts",
-
 					"writes one variable on the process environment by default",
 				),
-
 				Test(
 					"Element/Common/tests/EnvironmentRegistry.test.ts",
-
 					"replaces every entry of an explicit environment record in place",
 				),
 			],
@@ -2204,21 +1795,17 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#environment_registry_flags_new_raw_reads",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#environment_registry_ratchets_known_areas_below_baseline",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs#area_baseline_flags_new_raw_reads_and_below_baseline_areas",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.dependency-pins",
 
@@ -2233,25 +1820,18 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/Dependency/Source/Manifest.rs",
-
 					"a_duplicate_crate_pin_is_refused",
 				),
-
 				Test(
 					"Element/Maintain/Dependency/Source/Project.rs",
-
 					"an_exact_pin_is_stripped",
 				),
-
 				Test(
 					"Element/Maintain/Dependency/Source/Project.rs",
-
 					"a_package_manager_is_split",
 				),
-
 				Test(
 					"Element/Maintain/Dependency/Source/Project.rs",
-
 					"the_pnpm_workspace_pins_are_read",
 				),
 			],
@@ -2266,7 +1846,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Dependency/Source/Manifest.rs#a_duplicate_crate_pin_is_refused",
 			)],
 		},
-
 		Row {
 			ID: "bugclass.json-boundary",
 
@@ -2281,13 +1860,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					VALIDATE_TESTS,
-
 					"json_boundary_pattern_matches_segments_and_wildcards",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manifests",
 				),
 			],
@@ -2302,7 +1878,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manifests",
 			)],
 		},
-
 		Row {
 			ID: "bugclass.bbtree-adoption",
 
@@ -2317,31 +1892,22 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					VALIDATE_TESTS,
-
 					"bbtree_adoption_scan_text_ignores_comments_and_literals",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"bbtree_adoption_template_scan_flags_std_map_injection",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"bbtree_adoption_generated_artifact_scan_flags_std_maps",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"bbtree_ordering_and_serde_match_std_btree_map_and_set",
 				),
 			],
@@ -2356,7 +1922,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings",
 			)],
 		},
-
 		Row {
 			ID: "bugclass.boundary-tokens",
 
@@ -2370,13 +1935,11 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[Test(
 				VALIDATE_TESTS,
-
 				"boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files",
 			)],
 
 			Vitest_Tests: &[Test(
 				"Element/Wind/Test/BoundaryCodec.test.ts",
-
 				"DecodeJSON rejects malformed, forbidden and over-depth payloads",
 			)],
 
@@ -2388,13 +1951,11 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files",
 				),
-
 				Vitest_Control(
 					"Element/Wind/Test/BoundaryCodec.test.ts#DecodeJSON rejects malformed, forbidden and over-depth payloads",
 				),
 			],
 		},
-
 		Row {
 			ID: "bugclass.certificate-literals",
 
@@ -2409,13 +1970,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					PROVENANCE_TESTS,
-
 					"CoverageClassifiesCertificateGateAndDirectiveRows",
 				),
-
 				Test(
 					PROVENANCE_TESTS,
-
 					"CoverageRequiresExplicitCertificatePolicy",
 				),
 			],
@@ -2430,7 +1988,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Provenance.rs#CoverageRequiresExplicitCertificatePolicy",
 			)],
 		},
-
 		Row {
 			ID: "bugclass.silent-failure",
 
@@ -2444,7 +2001,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[Test(
 				VALIDATE_TESTS,
-
 				"silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline",
 			)],
 
@@ -2458,7 +2014,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline",
 			)],
 		},
-
 		Row {
 			ID: "bugclass.duplicate-dom-provider-identities",
 
@@ -2472,10 +2027,8 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(SCENARIO_TESTS_FILE, "Evaluates_Conformance_Invariants"),
-
 				Test(
 					SCENARIO_TESTS_FILE,
-
 					"Evaluates_Conformance_Effect_And_Exact_Identity_Invariants",
 				),
 			],
@@ -2483,25 +2036,18 @@ pub fn Rows() -> &'static [Row] {
 			Vitest_Tests: &[
 				Test(
 					"Element/Sky/Test/BridgeOwnership.test.ts",
-
 					"Bridge registers one listener per channel",
 				),
-
 				Test(
 					"Element/Sky/Test/LanguageFeatures.test.ts",
-
 					"makes stock MainThreadLanguageFeatures the single owner of every provider and refresh event",
 				),
-
 				Test(
 					"Element/Sky/Test/NativeExtensionHostRPC.test.ts",
-
 					"splits sky://command/execute ownership so round-trip replies are answered once",
 				),
-
 				Test(
 					"Element/Sky/Test/StatusbarBridge.test.ts",
-
 					"leaves extension entries to stock MainThreadStatusBar",
 				),
 			],
@@ -2509,51 +2055,32 @@ pub fn Rows() -> &'static [Row] {
 			Packaged_Probes: &[
 				Probe(
 					"conformance-dom-identity",
-
 					"dom.ids.unique",
-
 					PROBE_EVIDENCE,
-
 					ASSERTION_NEGATIVE,
 				),
-
 				Probe(
 					"conformance-scm-git-changes",
-
 					"scm-provider-once",
-
 					PROBE_EVIDENCE,
-
 					CONFORMANCE_NEGATIVE,
 				),
-
 				Probe(
 					"conformance-language-providers",
-
 					"language-providers-unique",
-
 					PROBE_EVIDENCE,
-
 					CONFORMANCE_NEGATIVE,
 				),
-
 				Probe(
 					"conformance-extension-roundtrip",
-
 					"effect-once-per-request",
-
 					PROBE_EVIDENCE,
-
 					CONFORMANCE_NEGATIVE,
 				),
-
 				Probe(
 					"conformance-extension-roundtrip",
-
 					"effect-counters-unique",
-
 					PROBE_EVIDENCE,
-
 					CONFORMANCE_NEGATIVE,
 				),
 			],
@@ -2564,15 +2091,12 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Invariants",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Effect_And_Exact_Identity_Invariants",
 				),
-
 				Scenario_Control("runner-negative-control"),
 			],
 		},
-
 		Row {
 			ID: "probe.runtime-attach",
 
@@ -2594,7 +2118,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: RUNNER_NEGATIVE,
 		},
-
 		Row {
 			ID: "probe.production-parity-plan",
 
@@ -2608,7 +2131,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[Test(
 				SCENARIO_TESTS_FILE,
-
 				"Builds_And_Validates_The_Parity_Environment",
 			)],
 
@@ -2620,7 +2142,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: RUNNER_NEGATIVE,
 		},
-
 		Row {
 			ID: "ui.status-item-once",
 
@@ -2642,7 +2163,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID: "ui.statusbar-duplicates-absent",
 
@@ -2664,7 +2184,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID: "ui.dom-ids-unique",
 
@@ -2686,7 +2205,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID: "ui.scm-provider-once",
 
@@ -2708,7 +2226,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID: "ui.scm-rows-match-git",
 
@@ -2730,7 +2247,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID: "ui.git-action-round-trip",
 
@@ -2752,7 +2268,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID: "ui.edit-once",
 
@@ -2768,7 +2283,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Vitest_Tests: &[Test(
 				"Element/Sky/Test/EditorStateSingleWriter.test.ts",
-
 				"skips legacy active/visible/tab forwarders but still applies text edits",
 			)],
 
@@ -2778,7 +2292,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID: "ui.format-once",
 
@@ -2800,7 +2313,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID: "ui.toast-once-per-request",
 
@@ -2822,7 +2334,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID: "ui.dialog-once-per-request",
 
@@ -2844,7 +2355,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID: "ui.command-executed-once",
 
@@ -2860,7 +2370,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Vitest_Tests: &[Test(
 				"Element/Sky/Test/CommandsBridge.test.ts",
-
 				"executes round-trip payloads and resolves the command result",
 			)],
 
@@ -2870,7 +2379,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID: "ui.language-providers-unique",
 
@@ -2886,7 +2394,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Vitest_Tests: &[Test(
 				"Element/Sky/Test/LanguageFeatures.test.ts",
-
 				"makes stock MainThreadLanguageFeatures the single owner of every provider and refresh event",
 			)],
 
@@ -2896,7 +2403,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID: "ui.extension-host-clean",
 
@@ -2918,7 +2424,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID: "ui.extension-suites",
 
@@ -2940,7 +2445,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID: "ui.package-binding",
 
@@ -2954,24 +2458,17 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(SCENARIO_TESTS_FILE, "Evaluates_Conformance_Invariants"),
-
 				Test(SCENARIO_TESTS_FILE, "Evaluates_ProductionParity_Binding"),
-
 				Test(
 					SCENARIO_TESTS_FILE,
-
 					"Builds_And_Validates_The_Conformance_Environment",
 				),
-
 				Test(
 					SCENARIO_TESTS_FILE,
-
 					"Generates_The_Conformance_Extension_Text",
 				),
-
 				Test(
 					SCENARIO_TESTS_FILE,
-
 					"Orders_The_Packaged_Conformance_Scenarios",
 				),
 			],
@@ -2986,7 +2483,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Scenario.rs#Evaluates_ProductionParity_Binding",
 			)],
 		},
-
 		Row {
 			ID: "ui.terminal-output",
 
@@ -3008,7 +2504,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: ASSERTION_NEGATIVE,
 		},
-
 		Row {
 			ID: "bugclass.session-scope",
 
@@ -3024,7 +2519,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Vitest_Tests: &[Test(
 				"Element/Common/tests/SessionScope.test.ts",
-
 				"two restarts leave no stale handles, providers or terminal owners",
 			)],
 
@@ -3036,7 +2530,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Common/tests/SessionScope.test.ts#two restarts leave no stale handles, providers or terminal owners",
 			)],
 		},
-
 		Row {
 			ID: "meta.verification-matrix",
 
@@ -3048,13 +2541,11 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates: &[
 				Validator("verification-matrix"),
-
 				Gate("VerificationMatrixCheck"),
 			],
 
 			Unit_Tests: &[Test(
 				MATRIX_TESTS,
-
 				"Probe_Without_Negative_Control_Fails",
 			)],
 
@@ -3068,7 +2559,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/VerificationMatrix/Tests.rs#Probe_Without_Negative_Control_Fails",
 			)],
 		},
-
 		Row {
 			ID: "bugclass.object-ownership",
 
@@ -3083,13 +2573,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Common/Configuration/Source/ObjectOwnership/Test.rs",
-
 					"Authored_Table_Validates_And_Covers_Every_Family",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/ObjectOwnership/Test.rs",
-
 					"Duplicate_Prefix_And_Missing_Family_Are_Refused",
 				),
 			],
@@ -3104,7 +2591,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Common/Configuration/Source/ObjectOwnership/Test.rs#Duplicate_Prefix_And_Missing_Family_Are_Refused",
 			)],
 		},
-
 		Row {
 			ID: "bugclass.readiness-literals",
 
@@ -3119,67 +2605,46 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Substrate/Hosted/Test/Policy.rs",
-
 					"Retries_Transient_Failure_With_Bounded_Backoff",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Policy.rs",
-
 					"Budget_Exhaustion_Bounds_Hanging_Attempts",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Policy.rs",
-
 					"Nested_Retry_Clamped_To_One_Attempt_And_Parent_Deadline",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Policy.rs",
-
 					"Cancellation_Stops_Attempts_And_Waits",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Policy.rs",
-
 					"Resolve_Classes_Have_Bounded_Defaults_And_Narrow_Clamps",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Policy.rs",
-
 					"Authored_Operation_Classes_Back_Class_Ceilings",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Policy.rs",
-
 					"Manual_Clock_Drives_Governor_Deadline_And_Wall_Jump_Does_Not_Extend_It",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Policy.rs",
-
 					"One_Policy_Per_Class_And_All_Actions_Represented",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Policy.rs",
-
 					"Idempotent_Retry_Uses_Shared_Backoff_And_Budget",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Policy.rs",
-
 					"Non_Idempotent_Class_Only_Retries_Not_Committed_Failures",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Policy.rs",
-
 					"Budget_Exhaustion_And_Remaining_Budget_Take_Exhausted_Action",
 				),
 			],
@@ -3194,25 +2659,20 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Substrate/Hosted/Test/Policy.rs#Authored_Operation_Classes_Back_Class_Ceilings",
 				),
-
 				Unit_Control(
 					"Substrate/Hosted/Test/Policy.rs#Resolve_Classes_Have_Bounded_Defaults_And_Narrow_Clamps",
 				),
-
 				Unit_Control(
 					"Substrate/Hosted/Test/Policy.rs#Cancellation_Stops_Attempts_And_Waits",
 				),
-
 				Unit_Control(
 					"Substrate/Hosted/Test/Policy.rs#Non_Idempotent_Class_Only_Retries_Not_Committed_Failures",
 				),
-
 				Unit_Control(
 					"Substrate/Hosted/Test/Policy.rs#Budget_Exhaustion_And_Remaining_Budget_Take_Exhausted_Action",
 				),
 			],
 		},
-
 		Row {
 			ID: "bugclass.port-channel-literals",
 
@@ -3226,7 +2686,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[Test(
 				VALIDATE_TESTS,
-
 				"port_channel_literals_flags_raw_literals_and_skips_tests_and_comments",
 			)],
 
@@ -3240,7 +2699,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#port_channel_literals_flags_raw_literals_and_skips_tests_and_comments",
 			)],
 		},
-
 		Row {
 			ID: "bugclass.generated-doc-links",
 
@@ -3255,13 +2713,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs",
-
 					"GeneratedReferencesExcludeTemplatesAndUpstreamPaths",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs",
-
 					"NormalizeResolvesParentSegments",
 				),
 			],
@@ -3276,7 +2731,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs#GeneratedReferencesExcludeTemplatesAndUpstreamPaths",
 			)],
 		},
-
 		Row {
 			ID: "bugclass.execution-spawn",
 
@@ -3291,73 +2745,50 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					VALIDATE_TESTS,
-
 					"execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"execution_spawn_skips_cfg_test_owner_home_and_test_directories",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Process.rs",
-
 					"Captures_Stdout_And_Exit_Code",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Process.rs",
-
 					"Reports_Nonzero_Exit_As_Structured_Outcome",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Process.rs",
-
 					"Bounds_Captured_Output_And_Keeps_Draining",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Process.rs",
-
 					"Applies_Environment_And_WorkingDirectory",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Process.rs",
-
 					"Spawn_Failure_Is_An_Error",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Process.rs",
-
 					"Pre_Cancelled_Token_Wins_And_Is_Not_Success",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Process.rs",
-
 					"Times_Out_And_Kills_Grandchild",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Process.rs",
-
 					"Cancels_Running_Tree_And_Kills_Grandchild",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Process.rs",
-
 					"Dropping_Run_Future_Kills_Grandchild",
 				),
-
 				Test(
 					"Substrate/Hosted/Test/Process.rs",
-
 					"Zero_Timeout_Settles_TimedOut",
 				),
 			],
@@ -3372,41 +2803,32 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#execution_spawn_skips_cfg_test_owner_home_and_test_directories",
 				),
-
 				Unit_Control(
 					"Substrate/Hosted/Test/Process.rs#Reports_Nonzero_Exit_As_Structured_Outcome",
 				),
-
 				Unit_Control(
 					"Substrate/Hosted/Test/Process.rs#Spawn_Failure_Is_An_Error",
 				),
-
 				Unit_Control(
 					"Substrate/Hosted/Test/Process.rs#Pre_Cancelled_Token_Wins_And_Is_Not_Success",
 				),
-
 				Unit_Control(
 					"Substrate/Hosted/Test/Process.rs#Times_Out_And_Kills_Grandchild",
 				),
-
 				Unit_Control(
 					"Substrate/Hosted/Test/Process.rs#Cancels_Running_Tree_And_Kills_Grandchild",
 				),
-
 				Unit_Control(
 					"Substrate/Hosted/Test/Process.rs#Dropping_Run_Future_Kills_Grandchild",
 				),
-
 				Unit_Control(
 					"Substrate/Hosted/Test/Process.rs#Zero_Timeout_Settles_TimedOut",
 				),
 			],
 		},
-
 		Row {
 			ID: "bugclass.reload-lifecycle",
 
@@ -3421,67 +2843,46 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					VALIDATE_TESTS,
-
 					"reload_lifecycle_accepts_ordered_owner_and_reports_migrated_handlers",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"reload_lifecycle_reports_pending_handler_migration_as_warning",
 				),
-
 				Test(
 					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
-
 					"Canonical_Order_Is_Quiesce_Through_Restore",
 				),
-
 				Test(
 					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
-
 					"Every_Flow_Plan_Is_A_Strict_Subsequence_Of_The_Canonical_Order",
 				),
-
 				Test(
 					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
-
 					"Restart_Flows_Include_Supervisor_Stop_And_Session_Release",
 				),
-
 				Test(
 					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
-
 					"Begin_Completes_And_Refuses_Skipped_Or_Out_Of_Order_Phases",
 				),
-
 				Test(
 					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
-
 					"Stale_Generation_Is_Rejected_After_A_New_Run_Begins",
 				),
-
 				Test(
 					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
-
 					"Failure_Is_Terminal_And_A_New_Generation_Resets_Completed",
 				),
-
 				Test(
 					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
-
 					"Apply_Dispatches_Typed_Events",
 				),
-
 				Test(
 					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
-
 					"History_Is_Bounded_And_Sequences_Monotonic",
 				),
 			],
@@ -3496,25 +2897,20 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers",
 				),
-
 				Unit_Control(
 					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs#Every_Flow_Plan_Is_A_Strict_Subsequence_Of_The_Canonical_Order",
 				),
-
 				Unit_Control(
 					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs#Begin_Completes_And_Refuses_Skipped_Or_Out_Of_Order_Phases",
 				),
-
 				Unit_Control(
 					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs#Stale_Generation_Is_Rejected_After_A_New_Run_Begins",
 				),
-
 				Unit_Control(
 					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs#Failure_Is_Terminal_And_A_New_Generation_Resets_Completed",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.rest-fact-families",
 
@@ -3529,19 +2925,14 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/Test/Facts.rs",
-
 					"Fresh_Snapshot_Passes_Then_Detects_Source_And_Table_Drift",
 				),
-
 				Test(
 					"Element/Maintain/Test/Facts.rs",
-
 					"RestFacts_Domain_Key_Changes_When_Facts_Are_Regenerated",
 				),
-
 				Test(
 					"Element/Maintain/Test/Provenance.rs",
-
 					"ManifestCoversEveryLedgerRow",
 				),
 			],
@@ -3556,7 +2947,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Facts.rs#Read_Only_Ensure_Refuses_Stale_Facts_Without_Writing",
 			)],
 		},
-
 		Row {
 			ID: "contract.vscode-absorption-consumers",
 
@@ -3571,13 +2961,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/Test/Provenance.rs",
-
 					"ManifestCoversEveryLedgerRow",
 				),
-
 				Test(
 					"Element/Maintain/Test/Provenance.rs",
-
 					"LedgerRowsAreCertificateOrGateCovered",
 				),
 			],
@@ -3590,7 +2977,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[],
 		},
-
 		Row {
 			ID: "contract.surface-descriptor",
 
@@ -3605,31 +2991,22 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"Descriptor_Rejects_Missing_Owner_And_Duplicate_Address",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"Local_Only_Requires_No_Transport_Codec",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"Measurement_Counts_Disabled_Separately_From_Missing",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"Bridge_Specializes_Surface_For_Communication",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"Notice_Row_Validates_Through_Descriptor_Hook",
 				),
 			],
@@ -3644,13 +3021,11 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Common/Configuration/Source/Surface/Test.rs#Descriptor_Rejects_Missing_Owner_And_Duplicate_Address",
 				),
-
 				Unit_Control(
 					"Element/Common/Configuration/Source/Surface/Test.rs#Local_Only_Requires_No_Transport_Codec",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.surface-capability",
 
@@ -3664,7 +3039,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[Test(
 				"Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs",
-
 				"NegativeControlRejectsMisattributedCapabilityRow",
 			)],
 
@@ -3678,7 +3052,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs#NegativeControlRejectsMisattributedCapabilityRow",
 			)],
 		},
-
 		Row {
 			ID: "contract.type-shape-self-description",
 
@@ -3693,43 +3066,30 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"TypeShape_Catalog_Describes_Core_Types_And_Closes_Gaps",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"TypeShape_Coverage_Rejects_Missing_Core_Type",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"TypeShape_Validation_Rejects_Duplicate_Identity",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"TypeShape_Validation_Rejects_Mismatched_Member_Kind",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"TypeShape_Open_Gap_Gets_Closure_Steps",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"TypeShape_Parse_RoundTrips_Closed_Kind_Samples",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"TypeShape_Fact_Overlay_Reports_Removed_Shapes",
 				),
 			],
@@ -3744,25 +3104,20 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Common/Configuration/Source/Surface/Test.rs#TypeShape_Coverage_Rejects_Missing_Core_Type",
 				),
-
 				Unit_Control(
 					"Element/Common/Configuration/Source/Surface/Test.rs#TypeShape_Validation_Rejects_Duplicate_Identity",
 				),
-
 				Unit_Control(
 					"Element/Common/Configuration/Source/Surface/Test.rs#TypeShape_Validation_Rejects_Mismatched_Member_Kind",
 				),
-
 				Unit_Control(
 					"Element/Common/Configuration/Source/Surface/Test.rs#TypeShape_Open_Gap_Gets_Closure_Steps",
 				),
-
 				Unit_Control(
 					"Element/Common/Configuration/Source/Surface/Test.rs#TypeShape_Fact_Overlay_Reports_Removed_Shapes",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.surface-closure",
 
@@ -3777,43 +3132,30 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"Conform_Rejects_Hand_Defined_Source_And_Duplicate_Address",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"Conform_Rejects_Verified_Row_With_Pending_Anchors",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"Conform_Rejects_Disabled_Row_With_Verification",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"Coverage_Requires_Exactly_One_Row_Per_Boundary_Member",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"Operation_Rejects_Disabled_And_Unimplemented_Execution",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"Report_Separates_Closed_Disabled_And_Open_Gaps",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/Surface/Test.rs",
-
 					"Gap_Graph_Rejects_Hand_Defined_Source_And_Missing_Edge_Source",
 				),
 			],
@@ -3828,29 +3170,23 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Common/Configuration/Source/Surface/Test.rs#Conform_Rejects_Hand_Defined_Source_And_Duplicate_Address",
 				),
-
 				Unit_Control(
 					"Element/Common/Configuration/Source/Surface/Test.rs#Conform_Rejects_Verified_Row_With_Pending_Anchors",
 				),
-
 				Unit_Control(
 					"Element/Common/Configuration/Source/Surface/Test.rs#Conform_Rejects_Disabled_Row_With_Verification",
 				),
-
 				Unit_Control(
 					"Element/Common/Configuration/Source/Surface/Test.rs#Coverage_Requires_Exactly_One_Row_Per_Boundary_Member",
 				),
-
 				Unit_Control(
 					"Element/Common/Configuration/Source/Surface/Test.rs#Operation_Rejects_Disabled_And_Unimplemented_Execution",
 				),
-
 				Unit_Control(
 					"Element/Common/Configuration/Source/Surface/Test.rs#Gap_Graph_Rejects_Hand_Defined_Source_And_Missing_Edge_Source",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.surface-variant-coverage",
 
@@ -3865,25 +3201,18 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces/Test.rs",
-
 					"Capability_Name_Resolves_Tier_Prefix_And_Family",
 				),
-
 				Test(
 					"Element/Maintain/Test/Gate/Gate/Variant_Coverage.rs",
-
 					"VariantCoverageCheckCompleteInputsAndOutcomeCache",
 				),
-
 				Test(
 					"Element/Maintain/Test/Gate/Gate/Variant_Coverage.rs",
-
 					"VariantCoverageCheckSelectedForChangedFiles",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Variant_Coverage_Check.rs",
-
 					"Validate_Matrix_Refuses_Invalid_Capability_Value_Owner_And_Variant_Gaps",
 				),
 			],
@@ -3898,21 +3227,17 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces/Test.rs#Validate_Refuses_Findings_And_Accepts_Empty",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Gate/Gate/Variant_Coverage.rs#VariantCoverageCheckCompleteInputsAndOutcomeCache",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Gate/Gate/Variant_Coverage.rs#VariantCoverageCheckSelectedForChangedFiles",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Variant_Coverage_Check.rs#Validate_Matrix_Refuses_Invalid_Capability_Value_Owner_And_Variant_Gaps",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.hand-defined-tables",
 
@@ -3926,7 +3251,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[Test(
 				VALIDATE_TESTS,
-
 				"hand_defined_flags_new_table_and_stale_baseline",
 			)],
 
@@ -3940,7 +3264,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#hand_defined_flags_new_table_and_stale_baseline",
 			)],
 		},
-
 		Row {
 			ID: "contract.shape-exhaustiveness",
 
@@ -3955,13 +3278,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Element/Maintain/Configuration/Source/Validate/Check/Shape_Exhaustiveness.rs",
-
 					"Missing_Addresses_Reports_Missing_Shape_And_Accepts_Present_Shape",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"shape_exhaustiveness_fails_closed_without_facts",
 				),
 			],
@@ -3976,13 +3296,11 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#shape_exhaustiveness_fails_closed_without_facts",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Validate/Check/Shape_Exhaustiveness.rs#Missing_Addresses_Reports_Missing_Shape_And_Accepts_Present_Shape",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.carrier-law-model",
 
@@ -3997,13 +3315,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Substrate/Carrier/Test/Law/LawKind_Families_Round_Trip_And_Classify.rs",
-
 					"Round_Trip_Law_Kind_Codes_And_Families",
 				),
-
 				Test(
 					"Substrate/Carrier/Test/Law/LawRows_Hold_Violate_Evaluate_And_Coverage.rs",
-
 					"Hold_Violate_Evaluate_Law_Rows_And_Measure_Coverage",
 				),
 			],
@@ -4018,13 +3333,11 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Substrate/Carrier/Test/Law/LawKind_Families_Round_Trip_And_Classify.rs#Round_Trip_Law_Kind_Codes_And_Families",
 				),
-
 				Unit_Control(
 					"Substrate/Carrier/Test/Law/LawRows_Hold_Violate_Evaluate_And_Coverage.rs#Hold_Violate_Evaluate_Law_Rows_And_Measure_Coverage",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.carrier-term-model",
 
@@ -4039,13 +3352,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Substrate/Carrier/Test/Law/Term_Interpret_Reify_Round_Trips_Closed_Terms.rs",
-
 					"Interpret_Reify_And_Round_Trip_Closed_Terms",
 				),
-
 				Test(
 					"Substrate/Carrier/Test/Law/Algebra_And_IdentityMorphism_Contract.rs",
-
 					"Report_Algebra_Arity_And_Map_Identity_Morphism",
 				),
 			],
@@ -4060,13 +3370,11 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Substrate/Carrier/Test/Law/Term_Interpret_Reify_Round_Trips_Closed_Terms.rs#Interpret_Reify_And_Round_Trip_Closed_Terms",
 				),
-
 				Unit_Control(
 					"Substrate/Carrier/Test/Law/Algebra_And_IdentityMorphism_Contract.rs#Report_Algebra_Arity_And_Map_Identity_Morphism",
 				),
 			],
 		},
-
 		Row {
 			ID: "contract.carrier-measure-row-model",
 
@@ -4081,13 +3389,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Substrate/Carrier/Test/Law/Measurement_Row_Refusals_And_Coverage_Monotonicity.rs",
-
 					"Refuse_Invalid_Measurement_Rows_And_Measure_Coverage_Monotonicity",
 				),
-
 				Test(
 					"Substrate/Carrier/Source/Test.rs",
-
 					"Measurement_Algebra_Is_Typed_And_Validated",
 				),
 			],
@@ -4102,7 +3407,6 @@ pub fn Rows() -> &'static [Row] {
 				"Substrate/Carrier/Test/Law/Measurement_Row_Refusals_And_Coverage_Monotonicity.rs#Refuse_Invalid_Measurement_Rows_And_Measure_Coverage_Monotonicity",
 			)],
 		},
-
 		Row {
 			ID: "contract.carrier-schema-model",
 
@@ -4117,13 +3421,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Substrate/Carrier/Source/Test.rs",
-
 					"Expanded_Measurement_Rows_Project_From_ContainerMeasure",
 				),
-
 				Test(
 					"Substrate/Carrier/Source/Test.rs",
-
 					"Expanded_Operation_Boundary_Runtime_Collection_Rows_Validate",
 				),
 			],
@@ -4138,7 +3439,6 @@ pub fn Rows() -> &'static [Row] {
 				"Substrate/Carrier/Source/Test.rs#Expanded_Measurement_Rows_Project_From_ContainerMeasure",
 			)],
 		},
-
 		Row {
 			ID: "contract.carrier-connector-model",
 
@@ -4153,13 +3453,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Substrate/Carrier/Test/Law/Connector_And_Projection_Descriptors_Round_Trip_And_Validate.rs",
-
 					"Round_Trip_Connector_And_Projection_Kind_Families",
 				),
-
 				Test(
 					"Substrate/Carrier/Test/Law/Connector_And_Projection_Descriptors_Round_Trip_And_Validate.rs",
-
 					"Validate_Connector_And_Projection_Descriptors_And_Refuse_Invalid_Rows",
 				),
 			],
@@ -4186,7 +3483,6 @@ pub fn Rows() -> &'static [Row] {
 /// controls come from the descriptor's anchor fields. Descriptors keep registry
 /// order.
 pub fn Generated_Rows(Descriptors: &'static [Gate_Descriptor]) -> Vec<Row> {
-
 	let mut Out: Vec<Row> = Vec::with_capacity(Descriptors.len());
 
 	for Descriptor in Descriptors {
@@ -4219,7 +3515,6 @@ pub fn Generated_Rows(Descriptors: &'static [Gate_Descriptor]) -> Vec<Row> {
 /// Explicit inputs for named `Gate::Fn` gates referenced by the matrix or
 /// ledger.
 pub fn Gate_Inputs() -> &'static [Gate_Input] {
-
 	static ROWS: &[Gate_Input] = &[
 		Gate_Input {
 			Name: "CodegenCheck",
@@ -4228,85 +3523,53 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Codegen_Check.rs",
 				),
-
 				Declare_File("Element/Maintain/Configuration/Source/Codegen"),
-
 				Declare_File("Element/Maintain/CodegenEngine/Source"),
-
 				Declare_File("Element/Maintain/CodegenOutput/Source"),
-
 				Declare_File("Element/Maintain/CodegenProduct/Source"),
-
 				Declare_File("Element/Maintain/CodegenSync/Source"),
-
 				Declare_File("Element/Maintain/CodegenContract/Source"),
-
 				Declare_File("Element/Maintain/CodegenDTO/Source"),
-
 				Declare_File("Element/Maintain/CodegenDTOModel/Source"),
-
 				Declare_File("Element/Maintain/CodegenTier/Source"),
-
 				Declare_File("Element/Maintain/CodegenTransport/Source"),
-
 				Declare_File(
 					"Element/Maintain/CodegenDiagnosticRegistry/Source",
 				),
-
 				Declare_File("Element/Maintain/CodegenDirectoryFence/Source"),
-
 				Declare_File("Element/Maintain/CodegenEndpoint/Source"),
-
 				Declare_File(
 					"Element/Maintain/CodegenEnvironmentDescriptor/Source",
 				),
-
 				Declare_File(
 					"Element/Maintain/CodegenEnvironmentRegistry/Source",
 				),
-
 				Declare_File("Element/Maintain/CodegenIdentity/Source"),
-
 				Declare_File(
 					"Element/Maintain/CodegenLanguageFeatureSurface/Source",
 				),
-
 				Declare_File(
 					"Element/Maintain/CodegenMainThreadProtocol/Source",
 				),
-
 				Declare_File("Element/Maintain/CodegenObjectOwnership/Source"),
-
 				Declare_File("Element/Maintain/CodegenPathLayout/Source"),
-
 				Declare_File("Element/Maintain/CodegenProtocol/Source"),
-
 				Declare_File("Element/Maintain/CodegenReverse/Source"),
-
 				Declare_File("Element/Maintain/CodegenServices/Source"),
-
 				Declare_File(
 					"Element/Maintain/CodegenSkyBridgeAdapters/Source",
 				),
-
 				Declare_File("Element/Maintain/CodegenTransport/Source"),
-
 				Declare_File("Element/Maintain/CodegenTerminalRegistry/Source"),
-
 				Declare_File(
 					"Element/Maintain/CodegenURISchemeRegistry/Source",
 				),
-
 				Declare_File("Element/Maintain/CodegenValueConverters/Source"),
-
 				Declare_File("Element/Maintain/FeatureCore/Source"),
-
 				Declare_File("Element/Maintain/Knowledge/Source"),
-
 				Declare_Owner("Maintain"),
 			],
 		},
-
 		Gate_Input {
 			Name: "DTOParity",
 
@@ -4314,25 +3577,18 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Check/State/DTO_Parity.rs",
 				),
-
 				Declare_File(
 					"Element/Maintain/CodegenDTO/Source/Generator/DTO.rs",
 				),
-
 				Declare_File("Element/Maintain/DeriveDTO/Source/DTO"),
-
 				Declare_File("Element/Mountain/Configuration/Source"),
-
 				Declare_File("Element/Common/Configuration/Source/Contract"),
-
 				Declare_File("Element/Sky/Source/Generated/DTO"),
-
 				Declare_File(
 					"Element/Common/Configuration/Source/Generated/Contract",
 				),
 			],
 		},
-
 		Gate_Input {
 			Name: "TemplateCheck",
 
@@ -4340,81 +3596,49 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Template_Check.rs",
 				),
-
 				Declare_File("Element/Maintain/Configuration/Source/Template"),
-
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Template.rs",
 				),
-
 				Declare_File(".env.Land*"),
-
 				Declare_File("Element/Maintain/Format/Source/Exclusion"),
-
 				Declare_File("Element/Maintain/Format/Source/Exclusion.rs"),
-
 				Declare_File(".prettierignore"),
-
 				Declare_File("rustfmt.toml"),
-
 				Declare_File(".vscode/settings.json"),
-
 				Declare_File(".gitignore"),
-
 				Declare_File("turbo.json"),
-
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
-
 				Declare_File(
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 				),
-
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Configuration",
 				),
-
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Configuration.rs",
 				),
-
 				Declare_File("Element/Maintain/ConfigurationCore/Source"),
-
 				Declare_File("Element/Maintain/ConfigurationCore/Cargo.toml"),
-
 				Declare_File(".config/land/profiles.toml"),
-
 				Declare_File(".vscode/land-config.json"),
-
 				Declare_File("Cargo.toml"),
-
 				Declare_File("Element/*/Cargo.toml"),
-
 				Declare_File(".config/land/generated"),
-
 				Declare_File(".npmrc"),
-
 				Declare_File("Element/*/.npmrc"),
-
 				Declare_File(".cargo/config.toml"),
-
 				Declare_File("Element/*/tsconfig.check.json"),
-
 				Declare_File("Element/README.md"),
-
 				Declare_File("Element/*/README.md"),
-
 				Declare_File("Element/*/Source/Template.rs"),
-
 				Declare_File("Element/*/Template.rs"),
-
 				Declare_File("Element/Mountain/*.svg"),
-
 				Declare_File("Element/Mountain/tauri.conf.prod.json"),
 			],
 		},
-
 		Gate_Input {
 			Name: "ProfileMatrixCheck",
 
@@ -4422,23 +3646,17 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Profile_Matrix_Check.rs",
 				),
-
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor",
 				),
-
 				Declare_File(
 					"Element/Common/Configuration/Source/Domain/Profile",
 				),
-
 				Declare_File("Element/Mountain/Cargo.toml"),
-
 				Declare_File(".config/land/generated/Profile_Descriptors.rs"),
-
 				Declare_File(".config/land/generated/pairings.toml"),
 			],
 		},
-
 		Gate_Input {
 			Name: "BuildEnvReadCheck",
 
@@ -4446,13 +3664,10 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
 				),
-
 				Declare_File("Element"),
-
 				Declare_File("Substrate"),
 			],
 		},
-
 		Gate_Input {
 			Name: "ContributionGraphCheck",
 
@@ -4460,23 +3675,18 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Contribution_Graph_Check.rs",
 				),
-
 				Declare_File(
 					"Element/Maintain/Configuration/Source/ContributionGraph",
 				),
-
 				Declare_File(
 					"Element/Maintain/Configuration/Source/ContributionGraph.rs",
 				),
-
 				Declare_File("Element/Maintain/ContributionGraph/Source"),
-
 				Declare_Digest(
 					"Target/Knowledge.redb#DerivedContributionGraphReport",
 				),
 			],
 		},
-
 		Gate_Input {
 			Name: "ImplementationStateCheck",
 
@@ -4484,21 +3694,17 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Implementation_State_Check.rs",
 				),
-
 				Declare_File(
 					"Element/Maintain/Implementation/Source/Library.rs",
 				),
-
 				Declare_File(
 					"Element/Maintain/Implementation/Source/Implementation",
 				),
-
 				Declare_Digest(
 					"Target/Knowledge.redb#DerivedImplementationState",
 				),
 			],
 		},
-
 		Gate_Input {
 			Name: "MountainSourceGeneratedCheck",
 
@@ -4506,17 +3712,12 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Mountain_Source_Generated_Check.rs",
 				),
-
 				Declare_File("Element/Mountain/Configuration/Generated/Rest"),
-
 				Declare_File("Element/Mountain/Configuration/Source"),
-
 				Declare_File("Element/Rest/Configuration/Source/Fact"),
-
 				Declare_Digest("Target/Knowledge.redb#Upstream.FactSnapshot"),
 			],
 		},
-
 		Gate_Input {
 			Name: "TrackModelCheck",
 
@@ -4524,51 +3725,38 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Track_Model_Check.rs",
 				),
-
 				Declare_File(
 					"Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
 				),
-
 				Declare_File("Element/Mountain/Lower"),
-
 				Declare_File("Element/Mountain/Configuration/Source"),
 			],
 		},
-
 		Gate_Input {
 			Name: "VerificationMatrixCheck",
 
 			Inputs: &[
 				Declare_File("Element/Maintain/Configuration/Source/Gate.rs"),
-
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Checks.rs",
 				),
-
 				Declare_File(
 					"Element/Maintain/Configuration/Source/VerificationMatrix",
 				),
-
 				Declare_File(
 					"Element/Maintain/Configuration/Source/VerificationMatrix.rs",
 				),
-
 				Declare_File("Element/Maintain/VerificationMatrix/Source"),
-
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
-
 				Declare_File(
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 				),
-
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
-
 				Declare_File("Element/Maintain/Scenario/Source"),
 			],
 		},
-
 		Gate_Input {
 			Name: "VariantCoverageCheck",
 
@@ -4576,58 +3764,40 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Variant_Coverage_Check.rs",
 				),
-
 				Declare_File(
 					"Element/Maintain/Configuration/Source/FeatureCore",
 				),
-
 				Declare_File(
 					"Element/Maintain/Configuration/Source/FeatureCore.rs",
 				),
-
 				Declare_File("Element/Maintain/FeatureCore/Source"),
-
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor",
 				),
-
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Build/Resolution/Route",
 				),
-
 				Declare_File("Element/Maintain/Configuration/Source/Template"),
-
 				Declare_File("Element/Maintain/DeriveTransport/Source"),
-
 				Declare_File("Element/Common/Configuration/Source/Surface"),
-
 				Declare_File("Element/Common/Configuration/Source/Surface.rs"),
-
 				Declare_File(".config/land/generated/Profile_Descriptors.rs"),
-
 				Declare_File(".config/land/profiles.toml"),
-
 				Declare_File(
 					"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 				),
-
 				Declare_Digest(
 					"Target/Knowledge.redb#DerivedMainThreadProtocol",
 				),
-
 				Declare_Digest("Target/Knowledge.redb#DerivedSurface"),
-
 				Declare_Digest("Target/Knowledge.redb#DerivedFeatureGraph"),
-
 				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeProtocol"),
-
 				Declare_Digest(
 					"Target/Knowledge.redb#Upstream.VSCodeDTSSurface",
 				),
-
 				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeSchema"),
 			],
-		}
+		},
 	];
 
 	ROWS
@@ -4635,7 +3805,6 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 
 /// Known bug-class rules with no effective registered check yet.
 pub fn Gaps() -> &'static [Gap] {
-
 	static GAPS: &[Gap] = &[];
 
 	GAPS

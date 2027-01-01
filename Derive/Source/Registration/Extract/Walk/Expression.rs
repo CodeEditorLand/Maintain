@@ -10,8 +10,7 @@
 //!   the shared contract.
 
 /// Walk one expression, recording registrations.
-pub fn Fn(Value:&ast::Expression<'_>, Out:&mut Found) {
-
+pub fn Fn(Value: &ast::Expression<'_>, Out: &mut Found) {
 	match Value {
 		ast::Expression::CallExpression(Each) => {
 			match Callee(&Each.callee) {

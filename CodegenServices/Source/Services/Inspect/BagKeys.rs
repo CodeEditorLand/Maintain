@@ -14,28 +14,25 @@
 
 /// The top-level key names of the `CelServicesProbe` bag in a `Services.d.ts`
 /// text.
-pub fn Fn(Text:&str) -> Vec<String> { Collect(Text, true, true) }
+pub fn Fn(Text: &str) -> Vec<String> { Collect(Text, true, true) }
 
 /// The top-level non-`readonly` property names of the `CelServicesProbe` bag:
 /// the declaration keys a populated accessor can assign. Method signatures are
 /// not properties and are skipped.
-pub fn Writable(Text:&str) -> Vec<String> { Collect(Text, false, false) }
+pub fn Writable(Text: &str) -> Vec<String> { Collect(Text, false, false) }
 
 fn Collect(
-	Text:&str,
+	Text: &str,
 
-	IncludeReadonly:bool,
+	IncludeReadonly: bool,
 
-	IncludeMethods:bool,
+	IncludeMethods: bool,
 ) -> Vec<String> {
-
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		"Services.d.ts",
 	);
 

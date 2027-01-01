@@ -8,8 +8,8 @@
 //!   unresolved items.
 //! - `Scan::Tree::Fn(Source) -> Corpus`: run `Module::Parse::Fn` over every
 //!   module a `Source` exposes, recording skipped files and ignored extensions.
-//! - `Origin::Source::OriginSourceTrait`: a pinned source of module paths and bytes,
-//!   labelled with one revision.
+//! - `Origin::Source::OriginSourceTrait`: a pinned source of module paths and
+//!   bytes, labelled with one revision.
 //! - `Origin::Working::OriginWorking`: a working-tree source labelled with a
 //!   caller-asserted revision.
 //! - `Origin::Git::OriginGit`: a source pinned to a 40-character commit ID in a
@@ -41,9 +41,9 @@
 //! and verify the claim.
 //!
 //! Cohesive mechanism: the report schema types, `Module::Parse::Fn`,
-//! `Scan::Tree::Fn` and the `Origin::Source::OriginSourceTrait` implementations form one
-//! declaration-surface mechanism; the categories separate the schema, scan,
-//! origin and parse helpers.
+//! `Scan::Tree::Fn` and the `Origin::Source::OriginSourceTrait` implementations
+//! form one declaration-surface mechanism; the categories separate the schema,
+//! scan, origin and parse helpers.
 //!
 //! Schema index: `Oracle` declares the contract constants, the record schema,
 //! the scan entry, the source implementations, the module parser and its

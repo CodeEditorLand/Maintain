@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `ImportBindings`: the binding scan, reporting named, default and namespace imports
-//!   of every import declaration in source order.
+//! - `ImportBindings`: the binding scan, reporting named, default and namespace
+//!   imports of every import declaration in source order.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Import`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Import`; the parent module
+//!   owns the shared contract.
 
 /// The binding scan.
 pub struct ImportBindings;

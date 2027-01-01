@@ -22,16 +22,12 @@
 ///
 /// Returns `Err` when `Text` has no `=`, when the key fails `K::from_str`, or
 /// when the value fails `V::from_str`.
-pub fn Fn<K, V>(Text:&str) -> Result<(K, V), String>
+pub fn Fn<K, V>(Text: &str) -> Result<(K, V), String>
 where
 	K: std::str::FromStr,
-
 	V: std::str::FromStr,
-
 	K::Err: std::fmt::Display,
-
 	V::Err: std::fmt::Display, {
-
 	let At = Text.find('=').ok_or_else(|| {
 		format!("invalid KEY=value: no `=` found in `{Text}`")
 	})?;
@@ -39,7 +35,6 @@ where
 	Ok((
 		M!((Text[..At]
 			.parse()) |> Context("key parse error"))?,
-
 		M!((Text[At + 1..]
 			.parse()) |> Context("value parse error"))?,
 	))

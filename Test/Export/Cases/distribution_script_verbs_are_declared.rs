@@ -5,26 +5,20 @@
 /// unsigned artefact when no signing key is set.
 #[test]
 fn Distribution_Script_Verbs_Are_Declared() {
-
 	for (Name, Variant) in [
 		("Sign", Verb::Sign),
-
 		("Notarize", Verb::Notarize),
-
 		("Updater", Verb::Updater),
 	] {
 		assert_eq!(
 			Variant.to_possible_value().expect("a declared name").get_name(),
-
 			Name,
-
 			"the {Name} script verb is declared"
 		);
 
 		assert!(
 			Verb::from_str(Name, false).expect("the declared name parses")
 				== Variant,
-
 			"the {Name} script verb parses from its declared name"
 		);
 	}
@@ -42,7 +36,6 @@ fn Distribution_Script_Verbs_Are_Declared() {
 
 	std::fs::write(
 		Root.join("Element/Mountain/tauri.conf.json"),
-
 		r#"{"version":"9.9.9"}"#,
 	)
 	.expect("writes the tauri configuration");
@@ -69,7 +62,6 @@ fn Distribution_Script_Verbs_Are_Declared() {
 
 	let _Base = Environment::Set(
 		"LAND_UPDATER_BASE_URL",
-
 		"https://updates.example.test/releases/",
 	);
 
@@ -88,14 +80,13 @@ fn Distribution_Script_Verbs_Are_Declared() {
 	let ManifestPath =
 		Root.join("Element/Mountain/Target/debug/bundle/updater/latest.json");
 
-	let Manifest:serde_json::Value = serde_json::from_str(
+	let Manifest: serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(&ManifestPath).expect("writes latest.json"),
 	)
 	.expect("the manifest is JSON");
 
 	assert_eq!(
 		Manifest.get("version").and_then(|Each| Each.as_str()),
-
 		Some("9.9.9")
 	);
 
@@ -110,17 +101,13 @@ fn Distribution_Script_Verbs_Are_Declared() {
 
 	assert_eq!(
 		Entry.get("url").and_then(|Each| Each.as_str()),
-
 		Some(format!("https://updates.example.test/releases/{Name}").as_str()),
-
 		"the manifest URL comes from LAND_UPDATER_BASE_URL"
 	);
 
 	assert_eq!(
 		Entry.get("signature").and_then(|Each| Each.as_str()),
-
 		Some("RWQAAQIDBAUGBw=="),
-
 		"the verified signature enters the manifest"
 	);
 
@@ -137,14 +124,12 @@ fn Distribution_Script_Verbs_Are_Declared() {
 
 	assert!(
 		Cause.contains("TAURI_SIGNING_PRIVATE_KEY"),
-
 		"the refusal names the signing key variables, got: {Cause}"
 	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 
 	use clap::ValueEnum;
-
 	use LibraryMaintain::Script::{
 		Contract::Verb::ContractVerbEnumType as Verb,
 		Release::Updater,

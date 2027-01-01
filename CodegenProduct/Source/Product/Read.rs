@@ -23,8 +23,7 @@
 ///
 /// Returns `Enum::Manifest` naming the path when the file cannot be read or
 /// parsed.
-pub fn Fn(LandRoot:&Path) -> ErrorResultType<CodegenProductProduct> {
-
+pub fn Fn(LandRoot: &Path) -> ErrorResultType<CodegenProductProduct> {
 	let At = LandRoot
 		.join(Common::Profile::Layout::Manifest::ProductManifest::Const);
 
@@ -36,11 +35,11 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<CodegenProductProduct> {
 		RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
-	Ok(CodegenProductProduct { Data, Path:At, Text })
+	Ok(CodegenProductProduct { Data, Path: At, Text })
 }
 
 use std::{fs, path::Path};
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use super::Struct::CodegenProductProduct;

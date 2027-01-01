@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Policy::Claim`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveTransport::Transport::Policy::Claim`; the parent module
+//!   owns the shared contract.
 
 /// The classification reason for an exact effect claim with no manifest row.
-pub const Const:&str = "ClaimWithoutTransportRow";
+pub const Const: &str = "ClaimWithoutTransportRow";

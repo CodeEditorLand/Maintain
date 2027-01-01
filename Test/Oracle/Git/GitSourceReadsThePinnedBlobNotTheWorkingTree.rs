@@ -5,8 +5,7 @@
 #[test]
 #[ignore = "reads the pinned upstream repository"]
 fn GitSourceReadsThePinnedBlobNotTheWorkingTree() {
-
-	const Pin:&str = "ae1b7c7c0623bca7060a32be5702ef7a99716391";
+	const Pin: &str = "ae1b7c7c0623bca7060a32be5702ef7a99716391";
 
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor");
@@ -27,9 +26,13 @@ fn GitSourceReadsThePinnedBlobNotTheWorkingTree() {
 		Err(Cause) => panic!("{}", Cause),
 	};
 
-	assert_eq!(Oracle::Origin::Source::OriginSourceTrait::Revision(&Holder), Pin);
+	assert_eq!(
+		Oracle::Origin::Source::OriginSourceTrait::Revision(&Holder),
+		Pin
+	);
 
-	let Paths = Oracle::Origin::Source::OriginSourceTrait::Paths(&Holder).expect("paths");
+	let Paths = Oracle::Origin::Source::OriginSourceTrait::Paths(&Holder)
+		.expect("paths");
 
 	assert!(Paths.len() > 1000, "the pin exposes {} blobs", Paths.len());
 
@@ -39,7 +42,6 @@ fn GitSourceReadsThePinnedBlobNotTheWorkingTree() {
 	assert!(
 		Oracle::Origin::Source::OriginSourceTrait::Read(
 			&Holder,
-
 			"src/vs/workbench/api/common/extHost.protocol.ts",
 		)
 		.expect("the protocol module")
@@ -48,8 +50,11 @@ fn GitSourceReadsThePinnedBlobNotTheWorkingTree() {
 
 	// A path outside the commit is a refusal, never an empty read.
 	assert!(
-		Oracle::Origin::Source::OriginSourceTrait::Read(&Holder, "src/does/not/exist.ts")
-			.is_err()
+		Oracle::Origin::Source::OriginSourceTrait::Read(
+			&Holder,
+			"src/does/not/exist.ts"
+		)
+		.is_err()
 	);
 }
 

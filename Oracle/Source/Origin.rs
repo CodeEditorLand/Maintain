@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Source::OriginSourceTrait`, `Working::OriginWorking`, `Git::OriginGit` and `Collect::Fn`: the
-//!   pinned-source contract, its working-tree and Git implementations and the
-//!   Git blob collector.
+//! - `Source::OriginSourceTrait`, `Working::OriginWorking`, `Git::OriginGit`
+//!   and `Collect::Fn`: the pinned-source contract, its working-tree and Git
+//!   implementations and the Git blob collector.
 //!
 //! ## Limits
 //!

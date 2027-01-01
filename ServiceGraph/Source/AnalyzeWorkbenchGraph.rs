@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Graph) -> Analysis::ServiceGraphAnalysis`: zero-dependent services with their
-//!   registrations, consumed services with no static registrant, duplicate
-//!   service ids and decorator symbols, and services with more than one
-//!   registrant module.
+//! - `Fn(Graph) -> Analysis::ServiceGraphAnalysis`: zero-dependent services
+//!   with their registrations, consumed services with no static registrant,
+//!   duplicate service ids and decorator symbols, and services with more than
+//!   one registrant module.
 //! - Groups keep first-appearance order; registrant lists are sorted.
 //!
 //! ## Limits
@@ -16,7 +16,6 @@
 pub fn Fn(
 	Graph: &crate::Graph::ServiceGraphGraphRow,
 ) -> crate::Analysis::ServiceGraphAnalysis {
-
 	let Unused = Graph
 		.Services
 		.iter()
@@ -89,7 +88,6 @@ pub fn Fn(
 		}
 
 		let Some(Rows) = Graph.RegistrantsByID.get(&Registration.service)
-
 		else {
 			continue;
 		};
@@ -124,7 +122,6 @@ fn GroupBy<Pick: Fn(&crate::Model::Service) -> String>(
 
 	Key: Pick,
 ) -> Vec<crate::Model::Duplicate> {
-
 	let mut Groups: Vec<(String, Vec<&crate::Model::Service>)> = Vec::new();
 
 	for Service in Services {

@@ -24,13 +24,12 @@
 /// Returns `Enum::Manifest` when the policy text does not parse, does not
 /// carry a `RouteFacts` declaration with an initialiser, or the rewritten
 /// module does not round-trip.
-pub fn Fn(Rows:&[Route], Current:&str) -> ErrorResultType<String> {
+pub fn Fn(Rows: &[Route], Current: &str) -> ErrorResultType<String> {
+	let mut Pool: Vec<String> = Vec::new();
 
-	let mut Pool:Vec<String> = Vec::new();
+	let mut Pool_Index: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Pool_Index:BBTreeMap<String, usize> = BBTreeMap::new();
-
-	let mut Indexed:Vec<(&str, u8, usize, usize)> =
+	let mut Indexed: Vec<(&str, u8, usize, usize)> =
 		Vec::with_capacity(Rows.len());
 
 	for Row in Rows {
@@ -43,42 +42,27 @@ pub fn Fn(Rows:&[Route], Current:&str) -> ErrorResultType<String> {
 		Indexed.push((Row.Key.as_str(), Kind, Shape, Proxy));
 	}
 
-	let Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
+	let Values: Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Indexed,
-
-		|Entry:&(&str, u8, usize, usize)| -> ErrorResultType<String> {
+		|Entry: &(&str, u8, usize, usize)| -> ErrorResultType<String> {
 			let (Key, Kind, Shape, Proxy) = *Entry;
 
-			Ok(format!(
-				"\t[{}, {}, {}, {}],",
-
-				Quote(Key),
-
-				Kind,
-
-				Shape,
-
-				Proxy,
-			))
+			Ok(format!("\t[{}, {}, {}, {}],", Quote(Key), Kind, Shape, Proxy,))
 		},
 	)?;
 
-	let Pool_Lines:Vec<String> =
+	let Pool_Lines: Vec<String> =
 		Pool.iter().map(|Each| format!("\t{},", Quote(Each))).collect();
 
 	let Initializer = format!(
 		"((Strings: readonly string[]) => ([\n{}\n] as const).map(([Key, Kind, Shape, Proxy]) => ({{ Key, Kind: Kind === 0 ? \"Notification\" : \"Request\", Shape: Strings[Shape]!, Proxy: Strings[Proxy]! }})))([\n{}\n])",
-
 		Values.join("\n"),
-
 		Pool_Lines.join("\n"),
 	);
 
 	let Rewritten = Syntactic::TypeScript::Rewrite::Fn::Fn(
 		Current,
-
 		"ReversePolicy.ts",
-
 		|Program, Edits| {
 			let Span = Find_RouteFacts(Program).ok_or_else(|| {
 				Syntactic::TypeScript::Rewrite::Fault::RewriteFaultEnum::Missing(
@@ -96,9 +80,8 @@ pub fn Fn(Rows:&[Route], Current:&str) -> ErrorResultType<String> {
 
 /// Locate the initialiser span of the `RouteFacts` declaration.
 fn Find_RouteFacts(
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'_>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'_>,
 ) -> Option<Syntactic::TypeScript::Oxc::Span> {
-
 	for Statement in &Program.body {
 		let Declaration = match Statement {
 			Syntactic::TypeScript::Oxc::Ast::ast::Statement::VariableDeclaration(
@@ -144,13 +127,12 @@ fn Find_RouteFacts(
 
 /// Intern one string in the shared pool, returning its index.
 fn Intern(
-	Pool:&mut Vec<String>,
+	Pool: &mut Vec<String>,
 
-	Index:&mut BBTreeMap<String, usize>,
+	Index: &mut BBTreeMap<String, usize>,
 
-	Text:&str,
+	Text: &str,
 ) -> usize {
-
 	if let Some(At) = Index.get(Text) {
 		return *At;
 	}
@@ -165,18 +147,11 @@ fn Intern(
 }
 
 /// Quote one string as a JSON/TypeScript string literal.
-fn Quote(Text:&str) -> String {
-
+fn Quote(Text: &str) -> String {
 	serde_json::to_string(Text).unwrap_or_else(|_| "\"\"".to_string())
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::Oxc::GetSpan;
-
 use ::DeriveReverse::Reverse::Project::Route::Struct::ProjectRoute as Route;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

@@ -11,24 +11,22 @@
 //!   regardless of separators.
 
 /// Whether a package name crosses the research/keys boundary.
-pub(crate) fn Fn(Name:&str) -> bool {
-
+pub(crate) fn Fn(Name: &str) -> bool {
 	let Lower = Name.to_ascii_lowercase();
 
 	if {
-		let Eliminated:String =
+		let Eliminated: String =
 			Lower.chars().filter(|Each| Each.is_ascii_alphanumeric()).collect();
 
 		Eliminated
 	}
 	.contains("researchkeys")
-
 	{
 		return true;
 	}
 
 	Lower
-		.split(|Each:char| !Each.is_ascii_alphanumeric())
+		.split(|Each: char| !Each.is_ascii_alphanumeric())
 		.any(|Each| ForbiddenPackageTokens::Const.contains(&Each))
 }
 

@@ -13,7 +13,6 @@
 /// One serialisable validator row in an adapter output.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct CheckRow {
-
 	/// Short check name.
 	pub Check: String,
 

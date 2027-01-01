@@ -4,14 +4,11 @@
 /// reader and every recognized id appears in the sampled file text.
 #[test]
 fn Command_RegisterCommand_Sampled() {
-
 	let Corpus = crate::Support::Files::Fn("registerCommand(");
 
 	assert!(
 		Corpus.len() >= 5,
-
 		"the corpus has registerCommand files: {}",
-
 		Corpus.len()
 	);
 
@@ -21,7 +18,7 @@ fn Command_RegisterCommand_Sampled() {
 
 	let mut Recognized_Total = 0usize;
 
-	let mut Rows:Vec<serde_json::Value> = Vec::new();
+	let mut Rows: Vec<serde_json::Value> = Vec::new();
 
 	for (Path, Relative) in &Picked {
 		let Text = std::fs::read_to_string(Path).expect("read");
@@ -32,7 +29,7 @@ fn Command_RegisterCommand_Sampled() {
 		let Found = CommandExtract::Fn::Fn(&Text, Relative)
 			.expect("the sampled module is extracted");
 
-		let IDs:Vec<&str> = Found
+		let IDs: Vec<&str> = Found
 			.Registration
 			.iter()
 			.filter(|Each| Each.Kind == "Command")
@@ -42,13 +39,11 @@ fn Command_RegisterCommand_Sampled() {
 		for ID in &IDs {
 			assert!(
 				Text.contains(ID),
-
 				"recognized id {ID} appears in {Relative}"
 			);
 
 			assert!(
 				Oracle.iter().any(|Each| Each == ID),
-
 				"extractor id {ID} is not in the simple reader's set {Oracle:?} for {Relative}"
 			);
 		}
@@ -70,7 +65,6 @@ fn Command_RegisterCommand_Sampled() {
 		"coverage registerCommand: corpus={Corpus_Total} recognized={Recognized_Total} \
 		 unsupported={Unsupported} (sampled {} of {} files)",
 		Picked.len(),
-
 		Corpus.len()
 	);
 

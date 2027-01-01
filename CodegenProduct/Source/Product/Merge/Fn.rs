@@ -41,18 +41,22 @@
 ///
 /// Returns `Enum::Refused` when the environment cannot be resolved and
 /// `Enum::Manifest` when rendering or writing fails.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Emit::Struct::EngineEmit> {
-
+pub fn Fn(
+	LandRoot: &Path,
+	DryRun: bool,
+) -> ErrorResultType<Emit::Struct::EngineEmit> {
 	let Values = super::super::Environment::Fn::Fn(LandRoot)?;
 
 	let At = LandRoot
 		.join(Common::Profile::Layout::Manifest::ProductManifest::Const);
 
 	let mut Data = match std::fs::File::open(&At) {
-		Ok(Handle) => serde_json::from_reader::<_, serde_json::Value>(
-			std::io::BufReader::new(Handle),
-		)
-		.unwrap_or_else(|_| serde_json::json!({})),
+		Ok(Handle) => {
+			serde_json::from_reader::<_, serde_json::Value>(
+				std::io::BufReader::new(Handle),
+			)
+			.unwrap_or_else(|_| serde_json::json!({}))
+		},
 
 		Err(_) => serde_json::json!({}),
 	};
@@ -62,7 +66,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Emit::Struct::EngineEm
 	}
 
 	let Object = M!(Take_Some_Or(Data.as_object_mut(), Object, {
-		return Err(RuntimeErrorEnum::Manifest(format!("{}: not an object", At.display())));
+		return Err(RuntimeErrorEnum::Manifest(format!(
+			"{}: not an object",
+			At.display()
+		)));
 	}));
 
 	let Short = super::Pick::Fn(&Values, "ProductNameShort", "FIDDEE");
@@ -85,24 +92,18 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Emit::Struct::EngineEm
 
 	Object.insert(
 		"applicationName".into(),
-
 		serde_json::json!(super::Pick::Fn(
 			&Values,
-
 			"ProductApplicationName",
-
 			"fiddee"
 		)),
 	);
 
 	Object.insert(
 		"dataFolderName".into(),
-
 		serde_json::json!(super::Pick::Fn(
 			&Values,
-
 			"ProductDataFolderName",
-
 			".fiddee"
 		)),
 	);
@@ -113,78 +114,59 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Emit::Struct::EngineEm
 	// names cannot drift into two authorities.
 	Object.insert(
 		"sharedDataFolderName".into(),
-
 		serde_json::json!(super::Pick::Fn(
 			&Values,
-
 			"ProductSharedDataFolderName",
-
 			super::Pick::Fn(&Values, "ProductDataFolderName", ".fiddee")
 		)),
 	);
 
 	Object.insert(
 		"urlProtocol".into(),
-
 		serde_json::json!(super::Pick::Fn(
 			&Values,
-
 			"ProductURLProtocol",
-
 			"fiddee"
 		)),
 	);
 
 	Object.insert(
 		"serverApplicationName".into(),
-
 		serde_json::json!(super::Pick::Fn(
 			&Values,
-
 			"ProductServerApplicationName",
-
 			"fiddee-server"
 		)),
 	);
 
 	Object.insert(
 		"embedderIdentifier".into(),
-
 		serde_json::json!(super::Pick::Fn(
 			&Values,
-
 			"ProductEmbedderIdentifier",
-
 			"fiddee-desktop"
 		)),
 	);
 
 	Object.insert(
 		"version".into(),
-
 		serde_json::json!(super::Pick::Fn(
 			&Values,
-
 			"ProductVersion",
-
 			"1.118.0"
 		)),
 	);
 
 	Object.insert(
 		"commit".into(),
-
 		serde_json::json!(super::Pick::Fn(&Values, "ProductCommit", "dev")),
 	);
 
 	Object.insert(
 		"quality".into(),
-
 		serde_json::json!(super::Pick::Fn(
 			&Values,
-
 			"ProductQuality",
-
 			"development"
 		)),
 	);
@@ -203,33 +185,26 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Emit::Struct::EngineEm
 
 	Object.insert("extensionEnabledApiProposals".into(), Proposals);
 
-	let Data_Bytes = serde_json::to_vec(&Data)
-		.map_err(|Each| RuntimeErrorEnum::Refused(format!("product: {Each}")))?;
+	let Data_Bytes = serde_json::to_vec(&Data).map_err(|Each| {
+		RuntimeErrorEnum::Refused(format!("product: {Each}"))
+	})?;
 
 	let Material =
 		Emit::Skip::Digest_Material(&[&Hosted::Digest::Bytes::Fn(&Data_Bytes)]);
 
 	let Emitted = Emit::Skip::Fn(
 		LandRoot,
-
 		&At,
-
 		super::Constants::Producer::Const,
-
 		"Codegen::Product::Merge::Render/1",
-
 		&Material,
-
 		DryRun,
-
 		|| Ok(super::Render::Fn(&Data)?.into_bytes()),
 	)?;
 
 	println!(
 		"product\t{}\t{}",
-
 		At.display(),
-
 		match Emitted.Changed {
 			true => "changed",
 			false => "unchanged",
@@ -243,5 +218,5 @@ use std::{fs, path::Path};
 
 use ::Generator::{
 	Codegen::Engine::Emit,
-	Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType},
+	Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum},
 };

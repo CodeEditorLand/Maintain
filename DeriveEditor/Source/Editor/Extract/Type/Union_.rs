@@ -7,23 +7,25 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Type`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Type`; the parent module owns
+//!   the shared contract.
 
 /// A union of one carried type and `null`/`undefined` is an optional value.
 ///
 /// Any other union - two records, a string literal set, an intersection - is
 /// outside the vocabulary and refuses rather than becoming a guess.
-pub fn Fn(Union:&ast::TSUnionType<'_>, Selected:&str, Known:&[Type]) -> String {
-
-	let mut Inner:Option<&ast::TSType<'_>> = None;
+pub fn Fn(
+	Union: &ast::TSUnionType<'_>,
+	Selected: &str,
+	Known: &[Type],
+) -> String {
+	let mut Inner: Option<&ast::TSType<'_>> = None;
 
 	let mut Absent = false;
 
 	for Each in Union.types.iter() {
 		match Each {
 			ast::TSType::TSNullKeyword(_)
-
 			| ast::TSType::TSUndefinedKeyword(_) => Absent = true,
 
 			Other => {
@@ -59,6 +61,7 @@ pub fn Fn(Union:&ast::TSUnionType<'_>, Selected:&str, Known:&[Type]) -> String {
 
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
-use crate::Editor::Extract::Type::Collapse::Fn as Collapse;
-
-use crate::Editor::Project::Model::Type::ProjectModelRow as Type;
+use crate::Editor::{
+	Extract::Type::Collapse::Fn as Collapse,
+	Project::Model::Type::ProjectModelRow as Type,
+};

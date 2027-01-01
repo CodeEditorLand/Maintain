@@ -77,14 +77,8 @@ fn RunVerifySelectsFull() {
 
 	assert_eq!(Hit_Record.Why_Rebuilt, Hosted::Stage::Why_Rebuilt::Current);
 
-	Run::Fn(
-		&At,
-		::DocumentationCore::Verb::Enum::Verify,
-		&Only,
-		false,
-		true,
-	)
-	.expect("dispatcher full verify");
+	Run::Fn(&At, ::DocumentationCore::Verb::Enum::Verify, &Only, false, true)
+		.expect("dispatcher full verify");
 
 	let Dispatcher_Full_Record = Hosted::Stage::Read()
 		.into_iter()
@@ -112,14 +106,8 @@ fn RunVerifySelectsFull() {
 
 	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
 
-	Run::Fn(
-		&At,
-		::DocumentationCore::Verb::Enum::Verify,
-		&Only,
-		false,
-		true,
-	)
-	.expect("dispatcher full verify no manifest");
+	Run::Fn(&At, ::DocumentationCore::Verb::Enum::Verify, &Only, false, true)
+		.expect("dispatcher full verify no manifest");
 
 	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
 
@@ -129,31 +117,15 @@ fn RunVerifySelectsFull() {
 	)
 	.expect("changed index");
 
-	Run::Fn(
-		&At,
-		::DocumentationCore::Verb::Enum::Verify,
-		&Only,
-		false,
-		false,
-	)
-	.expect("dispatcher incremental verify manifest");
+	Run::Fn(&At, ::DocumentationCore::Verb::Enum::Verify, &Only, false, false)
+		.expect("dispatcher incremental verify manifest");
 
 	assert!(Publish::Cache::Expected(&At, "Alpha").is_some());
 
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::DocumentationCore::{
-	Header,
-	Tree,
-};
-
-use LibraryMaintain::Documentation::{
-	Publish,
-	Run,
-};
+use ::DocumentationCore::{Header, Tree};
+use LibraryMaintain::Documentation::{Publish, Run};

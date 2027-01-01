@@ -7,18 +7,16 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `ConfigurationCore::Feature`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `ConfigurationCore::Feature`; the parent module owns the
+//!   shared contract.
 
 /// Maps a feature map to `FEATURE_*` variables with boolean strings.
-pub fn Fn(Flags:&BBTreeMap<String, bool>) -> BBTreeMap<String, String> {
-
+pub fn Fn(Flags: &BBTreeMap<String, bool>) -> BBTreeMap<String, String> {
 	Flags
 		.iter()
 		.map(|(Name, Value)| {
 			(
 				format!("FEATURE_{}", Name.to_uppercase().replace("-", "_")),
-
 				Value.to_string(),
 			)
 		})
@@ -42,13 +40,11 @@ mod Tests {
 
 		assert_eq!(
 			Environment.get("FEATURE_TAURI_IPC"),
-
 			Some(&"true".to_string())
 		);
 
 		assert_eq!(
 			Environment.get("FEATURE_WIND_SERVICES"),
-
 			Some(&"false".to_string())
 		);
 	}

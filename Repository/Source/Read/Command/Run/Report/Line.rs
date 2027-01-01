@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Out:&mut String, Target:&Repository::RepositoryRepository, Message:&str)`: append
-//!   `<Path>\t<Message>\n` to `Out`.
+//! - `Fn(Out:&mut String, Target:&Repository::RepositoryRepository,
+//!   Message:&str)`: append `<Path>\t<Message>\n` to `Out`.
 //! - `MUST NOT` fail: the write target is a `String` (mechanism: `writeln!`
 //!   into a `String`, result discarded).
 //!
@@ -16,8 +16,11 @@
 //! one separator keeps the tab the report standard fixes in one place.
 
 /// Render one line for one repository and the message its verb returned.
-pub fn Fn(Out:&mut String, Target:&crate::RepositoryRepository, Message:&str) {
-
+pub fn Fn(
+	Out: &mut String,
+	Target: &crate::RepositoryRepository,
+	Message: &str,
+) {
 	let _ = writeln!(Out, "{}\t{}", Target.Path.display(), Message);
 }
 

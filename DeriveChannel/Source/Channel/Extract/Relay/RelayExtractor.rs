@@ -6,14 +6,13 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveChannel::Channel::Extract::Relay`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveChannel::Channel::Extract::Relay`; the parent module
+//!   owns the shared contract.
 
 /// The relay selection pass.
 pub struct RelayRelayExtractor<'a> {
-
 	/// The event table that turns a variant name into its wire string.
-	pub Events:&'a [Event::ProjectEventRow],
+	pub Events: &'a [Event::ProjectEventRow],
 }
 
 #[path = "RelayExtractor/ImplVisit.rs"]

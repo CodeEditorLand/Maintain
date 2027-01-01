@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, Operation:Verb::TelemetryStackVerbEnum) -> Type<()>`: brings the Jaeger
-//!   telemetry compose stack up or down, or the Console collector stack up or
-//!   down.
+//! - `Fn(LandRoot:&Path, Operation:Verb::TelemetryStackVerbEnum) -> Type<()>`:
+//!   brings the Jaeger telemetry compose stack up or down, or the Console
+//!   collector stack up or down.
 //! - `MUST` degrade gracefully when docker, a compose implementation or the
 //!   compose file is absent: warn and return `Ok(())`.
 //! - `MUST` never shell out: every docker invocation goes through
@@ -27,7 +27,6 @@ pub fn Fn(
 
 	Operation: Verb::TelemetryStackVerbEnum,
 ) -> ErrorResultType<()> {
-
 	let (Compose, Action) = match Operation {
 		Verb::TelemetryStackVerbEnum::Up => {
 			("TelemetryStack/Compose.yaml", "up")
@@ -51,7 +50,6 @@ pub fn Fn(
 	if !ComposeFile.is_file() {
 		eprintln!(
 			"[Land/TelemetryStack] WARN: compose file not found at {} - skipping.",
-
 			ComposeFile.display()
 		);
 
@@ -109,7 +107,6 @@ pub fn Fn(
 	if Done.Code != 0 {
 		eprintln!(
 			"[Land/TelemetryStack] WARN: {} exited {} - continuing.",
-
 			Program, Done.Code
 		);
 
@@ -132,7 +129,6 @@ pub fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Command::{Has, Run};
 
 use super::Verb;

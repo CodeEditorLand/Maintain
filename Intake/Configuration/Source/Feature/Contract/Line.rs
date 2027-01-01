@@ -15,7 +15,6 @@
 /// # Errors
 ///
 /// Returns `Err` for the same reasons as `Resolve`.
-pub fn Fn(Required:&[&str]) -> Result<String, String> {
-
+pub fn Fn(Required: &[&str]) -> Result<String, String> {
 	Ok(crate::Feature::Mechanism::Resolve::Fn(Required)?.join(","))
 }

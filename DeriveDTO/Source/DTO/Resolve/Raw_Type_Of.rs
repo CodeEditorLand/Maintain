@@ -10,18 +10,17 @@
 //!   contract.
 
 /// Reduce one `syn::Type` to a `Raw_Type`.
-pub fn Fn(Type:&Type) -> Raw_Type {
-
+pub fn Fn(Type: &Type) -> Raw_Type {
 	match Type {
 		Type::Path(Path) => {
-			let Segments:Vec<String> = Path
+			let Segments: Vec<String> = Path
 				.path
 				.segments
 				.iter()
 				.map(|Each| Each.ident.to_string())
 				.collect();
 
-			let mut Args:Vec<Raw_Type> = Vec::new();
+			let mut Args: Vec<Raw_Type> = Vec::new();
 
 			if let Some(Last) = Path.path.segments.last() {
 				if let PathArguments::AngleBracketed(Bracketed) =
@@ -60,11 +59,6 @@ pub fn Fn(Type:&Type) -> Raw_Type {
 
 use std::path::Path;
 
-use syn::{
-	GenericArgument,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
+use syn::{GenericArgument, PathArguments, Type, parse::Parser as _};
 
 use crate::DTO::Raw::Raw_Type::RawRaw_Type as Raw_Type;

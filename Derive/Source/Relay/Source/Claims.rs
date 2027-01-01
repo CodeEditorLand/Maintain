@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn`: Read every `(Domain, Pattern, Kind)` row of the `Rows` const from
-//!   the compact `STRINGS` pool + `ROW_DOMAIN`/`ROW_METHOD`/`ROW_KIND` columns or
-//!   from a literal tuple-array `Rows` const.
+//!   the compact `STRINGS` pool + `ROW_DOMAIN`/`ROW_METHOD`/`ROW_KIND` columns
+//!   or from a literal tuple-array `Rows` const.
 //!
 //! ## Limits
 //!
@@ -18,8 +18,10 @@
 /// Returns `Err` when `Text` does not parse, the `Rows` const is missing, a
 /// legacy row is not a three-string tuple, or the compact `STRINGS`/`ROW_*`
 /// tables are missing, malformed or out of range.
-pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::RecordClaim>, Vec<String>> {
-
+pub fn Fn(
+	Text: &str,
+	Path: &str,
+) -> Result<Vec<Claim::RecordClaim>, Vec<String>> {
 	let File = syn::parse_file(Text)
 		.map_err(|Cause| vec![format!("{Path}: {Cause}")])?;
 
@@ -52,7 +54,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::RecordClaim>, Vec<String>> 
 	};
 
 	if let Some(Array) = Legacy {
-		let mut Out:Vec<Claim::RecordClaim> = Vec::new();
+		let mut Out: Vec<Claim::RecordClaim> = Vec::new();
 
 		for Element in &Array.elems {
 			let syn::Expr::Tuple(Tuple) = Element else {
@@ -61,7 +63,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::RecordClaim>, Vec<String>> 
 				)]);
 			};
 
-			let Parts:Vec<String> = Tuple
+			let Parts: Vec<String> = Tuple
 				.elems
 				.iter()
 				.map(|Part| {
@@ -88,17 +90,16 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::RecordClaim>, Vec<String>> 
 			if Parts.len() != 3 {
 				return Err(vec![format!(
 					"{Path}: a `Rows` tuple has {} elements",
-
 					Parts.len()
 				)]);
 			}
 
 			Out.push(Claim::RecordClaim {
-				Domain:Parts[0].clone(),
+				Domain: Parts[0].clone(),
 
-				Kind:Parts[2].clone(),
+				Kind: Parts[2].clone(),
 
-				Pattern:Parts[1].clone(),
+				Pattern: Parts[1].clone(),
 			});
 		}
 
@@ -128,34 +129,24 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::RecordClaim>, Vec<String>> 
 		.ok_or_else(Compact_Error)?;
 
 	if Strings.is_empty()
-
 		|| Domains.is_empty()
-
 		|| Domains.len() != Methods.len()
-
 		|| Methods.len() != Kinds.len()
-
 	{
 		return Err(Compact_Error());
 	}
 
-	let mut Out:Vec<Claim::RecordClaim> = Vec::with_capacity(Domains.len());
+	let mut Out: Vec<Claim::RecordClaim> = Vec::with_capacity(Domains.len());
 
 	for Index in 0..Domains.len() {
-		let Domain = Strings
-			.get(Domains[Index])
-			.cloned()
-			.ok_or_else(Compact_Error)?;
+		let Domain =
+			Strings.get(Domains[Index]).cloned().ok_or_else(Compact_Error)?;
 
-		let Pattern = Strings
-			.get(Methods[Index])
-			.cloned()
-			.ok_or_else(Compact_Error)?;
+		let Pattern =
+			Strings.get(Methods[Index]).cloned().ok_or_else(Compact_Error)?;
 
-		let Kind = Strings
-			.get(Kinds[Index])
-			.cloned()
-			.ok_or_else(Compact_Error)?;
+		let Kind =
+			Strings.get(Kinds[Index]).cloned().ok_or_else(Compact_Error)?;
 
 		Out.push(Claim::RecordClaim { Domain, Kind, Pattern });
 	}
@@ -163,8 +154,10 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::RecordClaim>, Vec<String>> 
 	Ok(Out)
 }
 
-fn Array_Items<'a>(File:&'a syn::File, Name:&str) -> Option<&'a syn::ExprArray> {
-
+fn Array_Items<'a>(
+	File: &'a syn::File,
+	Name: &str,
+) -> Option<&'a syn::ExprArray> {
 	for Item in &File.items {
 		let syn::Item::Const(Constant) = Item else {
 			continue;
@@ -192,8 +185,7 @@ fn Array_Items<'a>(File:&'a syn::File, Name:&str) -> Option<&'a syn::ExprArray> 
 	None
 }
 
-fn Strings_From(Array:&syn::ExprArray) -> Option<Vec<String>> {
-
+fn Strings_From(Array: &syn::ExprArray) -> Option<Vec<String>> {
 	Array
 		.elems
 		.iter()
@@ -213,8 +205,7 @@ fn Strings_From(Array:&syn::ExprArray) -> Option<Vec<String>> {
 		.collect()
 }
 
-fn Indices_From(Array:&syn::ExprArray) -> Option<Vec<usize>> {
-
+fn Indices_From(Array: &syn::ExprArray) -> Option<Vec<usize>> {
 	Array
 		.elems
 		.iter()
@@ -222,7 +213,9 @@ fn Indices_From(Array:&syn::ExprArray) -> Option<Vec<usize>> {
 			match Element {
 				syn::Expr::Lit(Literal) => {
 					match &Literal.lit {
-						syn::Lit::Int(Value) => Value.base10_parse::<usize>().ok(),
+						syn::Lit::Int(Value) => {
+							Value.base10_parse::<usize>().ok()
+						},
 
 						_ => None,
 					}

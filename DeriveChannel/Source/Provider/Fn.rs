@@ -16,9 +16,8 @@
 /// Returns `Err` when `Channel.rs` cannot be read or its `Route::Swallow`
 /// table cannot be extracted.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 ) -> Result<Vec<Store::Inventory::Provider::Type>, String> {
-
 	let At = LandRoot.join(Source);
 
 	let Text = M!((Hosted::Scan::File::Text(&At)) |> Context(At.display()))?;
@@ -26,40 +25,38 @@ pub fn Fn(
 	let (_, _, _, Swallows) = RouteTable::Fn::Fn(LandRoot, &Text, Source)
 		.map_err(|Each| Each.join("; "))?;
 
-	let mut Out:Vec<Store::Inventory::Provider::Type> =
+	let mut Out: Vec<Store::Inventory::Provider::Type> =
 		Vec::with_capacity(Swallows.len());
 
 	for Each in Swallows {
 		let ID = Store::Inventory::Provider::ID_Of::Fn(
 			"RendererMain",
-
 			&Each.Channel,
-
 			"",
 		);
 
 		let mut Row = Store::Inventory::Provider::Type {
-			Channel:Each.Channel,
+			Channel: Each.Channel,
 
-			Checks:Vec::new(),
+			Checks: Vec::new(),
 
-			Digest:String::new(),
+			Digest: String::new(),
 
-			Handler:String::new(),
+			Handler: String::new(),
 
 			ID,
 
-			Kind:Each.Kind,
+			Kind: Each.Kind,
 
-			Method:String::new(),
+			Method: String::new(),
 
-			Mock:String::new(),
+			Mock: String::new(),
 
-			Owner:Each.Owner,
+			Owner: Each.Owner,
 
-			Plane:String::from("RendererMain"),
+			Plane: String::from("RendererMain"),
 
-			State:String::from("Active"),
+			State: String::from("Active"),
 		};
 
 		Row.Digest = Store::Inventory::Provider::Digest_For::Fn(&Row);

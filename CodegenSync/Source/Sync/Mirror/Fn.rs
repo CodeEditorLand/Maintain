@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<LandRoot>, Request::MirrorRequestRow) -> Type<Artefact::SyncArtefact>`: read the
-//!   sorted pairs through `Pairs::Fn`, render the `default` table through
-//!   `Render::Fn` (`Generator::Codegen::Engine::Table::Render`; TypeScript
+//! - `Fn(<LandRoot>, Request::MirrorRequestRow) ->
+//!   Type<Artefact::SyncArtefact>`: read the sorted pairs through `Pairs::Fn`,
+//!   render the `default` table through `Render::Fn`
+//!   (`Generator::Codegen::Engine::Table::Render`; TypeScript
 //!   `Model::Value::Enum` through the `Machine` without the tsrs gate) and
 //!   attach the destination; the shared write stage gates the emitted `.ts`
 //!   once at its real path.
@@ -25,20 +26,15 @@
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
 /// is empty, or the rendered TypeScript does not parse.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Request:super::Request::MirrorRequestRow<'_>,
+	Request: super::Request::MirrorRequestRow<'_>,
 ) -> ErrorResultType<super::super::Artefact::SyncArtefact> {
-
 	let Pairs = super::Pairs::Fn(
 		LandRoot,
-
 		Request.Source,
-
 		Request.Macro,
-
 		Request.Kind,
-
 		Request.Aliases,
 	)?;
 
@@ -46,9 +42,9 @@ pub fn Fn(
 		super::Render::Fn(Request.Source, &Pairs, Request.Tail, Request.Tag)?;
 
 	Ok(super::super::Artefact::SyncArtefact {
-		Path:LandRoot.join(Request.Destination),
+		Path: LandRoot.join(Request.Destination),
 
-		Text:Rendered,
+		Text: Rendered,
 	})
 }
 

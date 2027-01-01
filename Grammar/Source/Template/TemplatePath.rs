@@ -12,17 +12,15 @@
 
 /// Read one named path of a `Template!` declaration.
 pub(crate) fn Fn(
-	Input:syn::parse::ParseStream,
+	Input: syn::parse::ParseStream,
 
-	Wanted:&str,
+	Wanted: &str,
 ) -> syn::Result<syn::Path> {
-
-	let Key:syn::Ident = Input.parse()?;
+	let Key: syn::Ident = Input.parse()?;
 
 	if Key != Wanted {
 		return Err(syn::Error::new(
 			Key.span(),
-
 			format!("expected `{Wanted}`"),
 		));
 	}

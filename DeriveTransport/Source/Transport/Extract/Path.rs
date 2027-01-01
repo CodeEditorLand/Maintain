@@ -8,7 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Holds locations only; `DeriveTransport::Transport::Extract::Entry` owns the reads.
+//! - Holds locations only; `DeriveTransport::Transport::Extract::Entry` owns
+//!   the reads.
 //!
 //! Because: the generated tables are one authored inventory shared by the
 //! extraction and its parity checks.

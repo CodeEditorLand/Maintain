@@ -6,36 +6,35 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module
+//!   owns the shared contract.
 
 /// One member, collected before anything is lowered.
 pub struct ProjectionPending<'a> {
-
 	/// The member name, in upstream spelling.
-	pub Name:String,
+	pub Name: String,
 
 	/// Where the member sits in its source.
-	pub Span:Span,
+	pub Span: Span,
 
 	/// Whether it is reached through the type or an instance.
-	pub Kind:OperationKind,
+	pub Kind: OperationKind,
 
 	/// Its parameters.
-	pub Parameter:Vec<PendingParameter<'a>>,
+	pub Parameter: Vec<PendingParameter<'a>>,
 
 	/// Its projected return type.
-	pub Return:String,
+	pub Return: String,
 
 	/// Its type parameters, in source order.
 	///
 	/// The source states them and states no bounds, so the consumer emits them
 	/// and invents nothing. A parameter named here is a name the consumer may
 	/// spell as a Rust generic.
-	pub TypeParameter:Vec<String>,
+	pub TypeParameter: Vec<String>,
 
 	/// Its body, still borrowed from the arena.
-	pub Body:Option<&'a ast::FunctionBody<'a>>,
+	pub Body: Option<&'a ast::FunctionBody<'a>>,
 }
 
 use Syntactic::TypeScript::Oxc::Ast::ast;

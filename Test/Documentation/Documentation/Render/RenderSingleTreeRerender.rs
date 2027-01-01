@@ -26,7 +26,7 @@ fn RenderSingleTreeRerender() {
 		Alpha_Manager.Root().to_path_buf(),
 		Alpha.Directory.join(Tree::Path).join("debug").join("doc-cache")
 	);
-	
+
 	assert_eq!(
 		Beta_Manager.Root().to_path_buf(),
 		Beta.Directory.join(Tree::Path).join("debug").join("doc-cache")

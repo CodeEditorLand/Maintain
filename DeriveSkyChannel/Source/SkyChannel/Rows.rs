@@ -5,19 +5,19 @@
 //! - `Fn(LandRoot:&Path) -> Type<Vec<Channel::ProjectChannelRow>>`: read the
 //!   `DefineSkyEvents!` table for the variant-to-wire map, scan the Mountain
 //!   and Vine Rust call sites through
-//!   `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::Fn` with that table plus the
-//!   `SendUserInterfaceRequest` helper scan (`RequestEmits::Fn`), scan the Sky
-//!   TypeScript uses through
-//!   `DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScript::Fn`, read each Rust
-//!   file's `...::<Module>::Fn` helper references through
-//!   `DeriveSkyChannel::SkyChannel::Extract::Helper::Helpers::Fn` and resolve them
-//!   against the scanned files' module paths through
-//!   `DeriveSkyChannel::SkyChannel::Extract::Helper::Resolve::Fn` so a live dispatcher
-//!   caller is recorded in `EmittedFrom`, and join them with
-//!   `DeriveSkyChannel::SkyChannel::Extract::Join::Fn`. `Emit::Rust::Fn` narrows a
-//!   `format!("sky://...")` literal prefix (directly or through a local
-//!   binding) to the suffix literals named in the module when any match a table
-//!   wire, otherwise to every table wire that starts with it, resolves
+//!   `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::Fn` with that table
+//!   plus the `SendUserInterfaceRequest` helper scan (`RequestEmits::Fn`), scan
+//!   the Sky TypeScript uses through
+//!   `DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScript::Fn`, read each
+//!   Rust file's `...::<Module>::Fn` helper references through
+//!   `DeriveSkyChannel::SkyChannel::Extract::Helper::Helpers::Fn` and resolve
+//!   them against the scanned files' module paths through
+//!   `DeriveSkyChannel::SkyChannel::Extract::Helper::Resolve::Fn` so a live
+//!   dispatcher caller is recorded in `EmittedFrom`, and join them with
+//!   `DeriveSkyChannel::SkyChannel::Extract::Join::Fn`. `Emit::Rust::Fn`
+//!   narrows a `format!("sky://...")` literal prefix (directly or through a
+//!   local binding) to the suffix literals named in the module when any match a
+//!   table wire, otherwise to every table wire that starts with it, resolves
 //!   module-level `const` channels and `match` expressions whose arms name
 //!   `sky://` wires, reads `SendNotification::Fn`/`RelayToSky::Fn` channel
 //!   arguments, reads an `Emit*` helper's argument-1 channel (`EmitSky(handle,
@@ -73,8 +73,7 @@
 ///
 /// Returns `Enum::Manifest` when a source cannot be read or parsed or the event
 /// table is empty.
-pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Channel::ProjectChannelRow>> {
-
+pub fn Fn(LandRoot: &Path) -> ErrorResultType<Vec<Channel::ProjectChannelRow>> {
 	// The listener scan matches the TypeScript property the code writes, so
 	// resolve `SkyEvent.<Variant>` through the mirror's spelling; the Rust
 	// scan resolves `SkyEvent::Enum::<Variant>` through the raw variant names.
@@ -97,27 +96,24 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Channel::ProjectChannelRow>> {
 	// Each file is read and scanned on the pool; the per-file captures are
 	// merged below in walk order, so each channel's emitter list keeps the
 	// order the sequential scan produced.
-	let MountainFound:Vec<(
+	let MountainFound: Vec<(
 		Vec<Emit::ProjectEmit>,
-
 		Vec<crate::SkyChannel::Extract::Helper::Helper::HelperHelper>,
 	)> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&MountainPaths,
-
-		|At:&PathBuf| -> ErrorResultType<(
+		|At: &PathBuf| -> ErrorResultType<(
 			Vec<Emit::ProjectEmit>,
-
 			Vec<crate::SkyChannel::Extract::Helper::Helper::HelperHelper>,
 		)> {
 			if !matches!(
 				Eliminate::Contract::Language::Of::Fn(At),
-
 				Some(Eliminate::Contract::Language::ContractLanguage::Rust)
 			) {
 				return Ok((Vec::new(), Vec::new()));
 			}
 
-			let Text = ::Hosted::File::Read::Fn(At).map_err(RuntimeErrorEnum::Manifest)?;
+			let Text = ::Hosted::File::Read::Fn(At)
+				.map_err(RuntimeErrorEnum::Manifest)?;
 
 			let Relative = ::Spatial::Path::Relative_Or::Fn(LandRoot, At);
 
@@ -136,7 +132,6 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Channel::ProjectChannelRow>> {
 
 			Ok((
 				Emits,
-
 				crate::SkyChannel::Extract::Helper::Helpers::Fn(
 					&Text, &Relative,
 				)
@@ -149,45 +144,44 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Channel::ProjectChannelRow>> {
 		&LandRoot.join(super::Constants::Sky::Const),
 	);
 
-	let SkyFound:Vec<Vec<Listen::ProjectListen>> = ::Runtime::Pool::Ordered::Fn::Fn(
-		&SkyPaths,
+	let SkyFound: Vec<Vec<Listen::ProjectListen>> =
+		::Runtime::Pool::Ordered::Fn::Fn(
+			&SkyPaths,
+			move |At: &PathBuf| -> ErrorResultType<Vec<Listen::ProjectListen>> {
+				match At.extension().and_then(|Each| Each.to_str()) {
+					Some("ts") | Some("tsx") => {},
 
-		move |At:&PathBuf| -> ErrorResultType<Vec<Listen::ProjectListen>> {
-			match At.extension().and_then(|Each| Each.to_str()) {
-				Some("ts") | Some("tsx") => {},
+					_ => return Ok(Vec::new()),
+				}
 
-				_ => return Ok(Vec::new()),
-			}
+				crate::SkyChannel::Extract::Listen::TypeScript::Fn(
+					&::Hosted::File::Read::Fn(At)
+						.map_err(RuntimeErrorEnum::Manifest)?,
+					&::Spatial::Path::Relative_Or::Fn(LandRoot, At),
+					&Spelled,
+				)
+				.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))
+			},
+		)?;
 
-			crate::SkyChannel::Extract::Listen::TypeScript::Fn(
-				&::Hosted::File::Read::Fn(At).map_err(RuntimeErrorEnum::Manifest)?,
-
-				&::Spatial::Path::Relative_Or::Fn(LandRoot, At),
-
-				&Spelled,
-			)
-			.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))
-		},
-	)?;
-
-	let Emits:Vec<Emit::ProjectEmit> =
+	let Emits: Vec<Emit::ProjectEmit> =
 		MountainFound.iter().flat_map(|(Each, _)| Each.clone()).collect();
 
-	let Helpers:Vec<crate::SkyChannel::Extract::Helper::Helper::HelperHelper> =
+	let Helpers: Vec<crate::SkyChannel::Extract::Helper::Helper::HelperHelper> =
 		MountainFound.into_iter().flat_map(|(_, Each)| Each).collect();
 
 	let Emits =
 		crate::SkyChannel::Extract::Helper::Resolve::Fn(&Emits, &Helpers);
 
-	let Listens:Vec<Listen::ProjectListen> = SkyFound.into_iter().flatten().collect();
+	let Listens: Vec<Listen::ProjectListen> =
+		SkyFound.into_iter().flatten().collect();
 
 	let mut Channels = crate::SkyChannel::Extract::Join::Fn(&Emits, &Listens);
 
 	let DomMirrors = crate::SkyChannel::Extract::DomMirror::Fn(LandRoot)?;
 
 	for Row in &mut Channels {
-		Row.DomMirror =
-			DomMirrors.get(&Row.Name).cloned().unwrap_or_default();
+		Row.DomMirror = DomMirrors.get(&Row.Name).cloned().unwrap_or_default();
 	}
 
 	Ok(Channels)
@@ -195,6 +189,6 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Channel::ProjectChannelRow>> {
 
 use std::path::{Path, PathBuf};
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::SkyChannel::Project::{Channel, Emit, Listen};

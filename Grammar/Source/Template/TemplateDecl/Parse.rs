@@ -10,8 +10,7 @@
 //!   shared contract.
 
 impl Parse for TemplateTemplateDecl {
-
-	fn parse(Input:ParseStream) -> syn::Result<Self> {
+	fn parse(Input: ParseStream) -> syn::Result<Self> {
 		let Model = TemplatePath(Input, "Model")?;
 
 		Input.parse::<syn::Token![,]>()?;
@@ -33,5 +32,4 @@ impl Parse for TemplateTemplateDecl {
 use syn::parse::{Parse, ParseStream};
 
 use crate::Template::TemplatePath::Fn as TemplatePath;
-
 use super::TemplateTemplateDecl;

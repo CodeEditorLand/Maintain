@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Policy::Handler`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTransport::Transport::Policy::Handler`; the parent
+//!   module owns the shared contract.
 
 /// The generated Surface RPC handler module.
-pub const Const:&str = "Generated::Surface::RPC";
+pub const Const: &str = "Generated::Surface::RPC";

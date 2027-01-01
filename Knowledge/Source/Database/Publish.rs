@@ -11,7 +11,6 @@
 //!   between the two commits.
 
 impl KnowledgeDatabase {
-
 	/// Write a record set and commit once, so a reader sees all of it or none.
 	///
 	/// Publication is the unit: two records written separately can be observed
@@ -24,11 +23,9 @@ impl KnowledgeDatabase {
 	pub fn Publish(
 		&self,
 
-		Entries:&[(
+		Entries: &[(
 			TableDefinition<'static, &'static str, &'static [u8]>,
-
 			&str,
-
 			&[u8],
 		)],
 	) -> Result::ErrorResultType<()> {
@@ -39,21 +36,24 @@ impl KnowledgeDatabase {
 
 		{
 			for (Table, Key, Value) in Entries {
-				let mut Each = Transaction
-					.open_table(*Table)
-					.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
+				let mut Each =
+					Transaction.open_table(*Table).map_err(|Each| {
+						RuntimeErrorEnum::Knowledge(format!("{Each}"))
+					})?;
 
-				Each.insert(*Key, *Value)
-					.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
+				Each.insert(*Key, *Value).map_err(|Each| {
+					RuntimeErrorEnum::Knowledge(format!("{Each}"))
+				})?;
 			}
 		}
 
-		Transaction.commit().map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))
+		Transaction
+			.commit()
+			.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))
 	}
 }
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
+use ::Generator::Runtime::Error::{Result, RuntimeErrorEnum};
 
 use super::KnowledgeDatabase;

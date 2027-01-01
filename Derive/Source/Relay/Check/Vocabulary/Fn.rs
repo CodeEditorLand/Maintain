@@ -11,13 +11,12 @@
 
 /// Assemble one vocabulary from its three sources.
 pub fn Fn(
-	Channel:BBTreeSet<String>,
+	Channel: BBTreeSet<String>,
 
-	Claims:Vec<Claim::RecordClaim>,
+	Claims: Vec<Claim::RecordClaim>,
 
-	Routes:BBTreeSet<String>,
+	Routes: BBTreeSet<String>,
 ) -> CheckVocabulary {
-
 	CheckVocabulary { Channel, Claims, Routes }
 }
 

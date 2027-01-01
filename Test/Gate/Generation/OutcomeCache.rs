@@ -9,8 +9,8 @@
 //!   failing banner and evicts the stale pass marker, and honors
 //!   `LAND_GATE_OUTCOME_RECHECK=1` and `LAND_REACTOR_BUILD=0`.
 //! - `GenerationSpliceCheckCachesPerFileOutcomes`: clean generator sources are
-//!   recorded per file, hit warm, miss on content change, refuse and evict on
-//!   a manual executable-source marker outside exemptions/baseline, and still
+//!   recorded per file, hit warm, miss on content change, refuse and evict on a
+//!   manual executable-source marker outside exemptions/baseline, and still
 //!   scan typed-exempt sources (no cache marker) to a pass.
 //! - `FileBasedChecksMarkSafeCacheableWithCompleteInputs`: FixtureEnvironment,
 //!   GenerationRegistryCheck, GenerationSpliceCheck and
@@ -45,67 +45,76 @@
 use std::path::Path;
 
 use Hosted::Stage::{Cache_Status, Why_Rebuilt};
-
 use LibraryMaintain::Gate::Generation::At::Outcome_Cache;
 
-fn Digest(File:&Path) -> String {
+fn Digest(File: &Path) -> String {
 	Hosted::Digest::File::Fn(File).expect("file digest")
 }
 
-fn Marker_Count(Root:&Path, Check:&str, Name:&str) -> usize {
+fn Marker_Count(Root: &Path, Check: &str, Name: &str) -> usize {
 	let Slot = Outcome_Cache::Slot(Check, Name);
 
 	TestSupport::Stage::Marker_Count::Fn(Root, Outcome_Cache::Namespace, &Slot)
 }
 
-fn Build_Ledger(Producer:&str, Version:&str, Outputs:Vec<String>) -> LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
+fn Build_Ledger(
+	Producer: &str,
+	Version: &str,
+	Outputs: Vec<String>,
+) -> LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 	LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
-		Schema:String::from("Land.Generation/1"),
+		Schema: String::from("Land.Generation/1"),
 
-		Generators:vec![LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
-			ID:String::from("Test.Generator"),
+		Generators: vec![
+			LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
+				ID: String::from("Test.Generator"),
 
-			Owner:String::from("Test"),
+				Owner: String::from("Test"),
 
-			Producer:Producer.to_string(),
+				Producer: Producer.to_string(),
 
-			Source:String::from("Element/Test/Source.rs"),
+				Source: String::from("Element/Test/Source.rs"),
 
-			Version:Version.to_string(),
+				Version: Version.to_string(),
 
-			Status:String::from("Registered"),
+				Status: String::from("Registered"),
 
-			Model:String::from("test"),
+				Model: String::from("test"),
 
-			Inputs:Vec::new(),
+				Inputs: Vec::new(),
 
-			Outputs,
+				Outputs,
 
-			Renderer:String::from("Raw"),
+				Renderer: String::from("Raw"),
 
-			Effect:String::from("test"),
+				Effect: String::from("test"),
 
-			Gate:String::from("GenerationProvenanceCheck"),
+				Gate: String::from("GenerationProvenanceCheck"),
 
-			Renderers:vec![String::from("Element/Test/Source.rs")],
+				Renderers: vec![String::from("Element/Test/Source.rs")],
 
-			Mechanism:String::from("Quote"),
+				Mechanism: String::from("Quote"),
 
-			Language:String::from("Rust"),
+				Language: String::from("Rust"),
 
-			..Default::default()
-		}],
+				..Default::default()
+			},
+		],
 
 		..Default::default()
 	}
 }
 
-const PROVENANCE_CHECK:&str = "GenerationProvenanceCheck";
-const PROVENANCE_OWNER:&str = "Element/Maintain/Configuration/Source/Provenance/Header.rs";
-const PROVENANCE_GENERATOR:&str =
+const PROVENANCE_CHECK: &str = "GenerationProvenanceCheck";
+const PROVENANCE_OWNER: &str =
+	"Element/Maintain/Configuration/Source/Provenance/Header.rs";
+const PROVENANCE_GENERATOR: &str =
 	"Maintain.Gate.GenerationProvenanceCheck@land.generation-provenance/1";
 
-fn Provenance_Config<'a>(Producer:&'a str, Version:&'a str) -> [(&'a str, &'a str); 4] {
+fn Provenance_Config<'a>(
+	Producer: &'a str,
+	Version: &'a str,
+) -> [(&'a str, &'a str); 4] {
 	[
 		("check", PROVENANCE_CHECK),
 		("producer", Producer),
@@ -115,31 +124,25 @@ fn Provenance_Config<'a>(Producer:&'a str, Version:&'a str) -> [(&'a str, &'a st
 }
 
 fn Provenance_Probe(
-	Root:&Path,
+	Root: &Path,
 
-	Path:&str,
+	Path: &str,
 
-	Digest:&str,
+	Digest: &str,
 
-	Producer:&str,
+	Producer: &str,
 
-	Version:&str,
+	Version: &str,
 ) -> Hosted::Stage::Cache::Probe {
 	let Config = Provenance_Config(Producer, Version);
 
 	Outcome_Cache::Probe(
 		Root,
-
 		PROVENANCE_CHECK,
-
 		Path,
-
 		Digest,
-
 		PROVENANCE_OWNER,
-
 		PROVENANCE_GENERATOR,
-
 		&Config,
 	)
 	.expect("provenance cache identity")
@@ -165,14 +168,18 @@ fn GenerationProvenanceCheckCachesPerFileOutcomes() {
 
 	let Cold_Digest = Digest(&File);
 
-	assert!(!Provenance_Probe(&Root, Relative, &Cold_Digest, "Test", "1").Is_Hit());
+	assert!(
+		!Provenance_Probe(&Root, Relative, &Cold_Digest, "Test", "1").Is_Hit()
+	);
 
 	LibraryMaintain::Gate::Generation::At::Generation_Provenance_Check_At::Check(
 		&Root, &Ledger,
 	)
 	.expect("cold provenance check");
 
-	assert!(Provenance_Probe(&Root, Relative, &Cold_Digest, "Test", "1").Is_Hit());
+	assert!(
+		Provenance_Probe(&Root, Relative, &Cold_Digest, "Test", "1").Is_Hit()
+	);
 
 	assert_eq!(Marker_Count(&Root, PROVENANCE_CHECK, Relative), 1);
 
@@ -193,7 +200,8 @@ fn GenerationProvenanceCheckCachesPerFileOutcomes() {
 
 	let Changed_Digest = Digest(&File);
 
-	let Changed_Probe = Provenance_Probe(&Root, Relative, &Changed_Digest, "Test", "1");
+	let Changed_Probe =
+		Provenance_Probe(&Root, Relative, &Changed_Digest, "Test", "1");
 
 	assert!(!Changed_Probe.Is_Hit());
 
@@ -204,10 +212,14 @@ fn GenerationProvenanceCheckCachesPerFileOutcomes() {
 	)
 	.expect("changed provenance check");
 
-	assert!(Provenance_Probe(&Root, Relative, &Changed_Digest, "Test", "1").Is_Hit());
+	assert!(
+		Provenance_Probe(&Root, Relative, &Changed_Digest, "Test", "1")
+			.Is_Hit()
+	);
 
 	// Producer/version configuration change invalidates the same file content.
-	let Config_Probe = Provenance_Probe(&Root, Relative, &Changed_Digest, "Test", "2");
+	let Config_Probe =
+		Provenance_Probe(&Root, Relative, &Changed_Digest, "Test", "2");
 
 	assert!(!Config_Probe.Is_Hit());
 
@@ -220,7 +232,10 @@ fn GenerationProvenanceCheckCachesPerFileOutcomes() {
 	)
 	.expect("version-changed provenance check");
 
-	assert!(Provenance_Probe(&Root, Relative, &Changed_Digest, "Test", "2").Is_Hit());
+	assert!(
+		Provenance_Probe(&Root, Relative, &Changed_Digest, "Test", "2")
+			.Is_Hit()
+	);
 
 	// A failing banner is never cached and evicts the stale pass marker.
 	Scratch::Write::Fn(&Root, Relative, "export const Value: number = 3;\n");
@@ -236,7 +251,10 @@ fn GenerationProvenanceCheckCachesPerFileOutcomes() {
 
 	assert_eq!(Marker_Count(&Root, PROVENANCE_CHECK, Relative), 0);
 
-	assert!(!Provenance_Probe(&Root, Relative, &Broken_Digest, "Test", "2").Is_Hit());
+	assert!(
+		!Provenance_Probe(&Root, Relative, &Broken_Digest, "Test", "2")
+			.Is_Hit()
+	);
 
 	// Forced recheck bypasses the probe; disabled cache records nothing.
 	Scratch::Write::Fn(&Root, Relative, Good);
@@ -248,7 +266,9 @@ fn GenerationProvenanceCheckCachesPerFileOutcomes() {
 	)
 	.expect("valid provenance check");
 
-	assert!(Provenance_Probe(&Root, Relative, &Good_Digest, "Test", "1").Is_Hit());
+	assert!(
+		Provenance_Probe(&Root, Relative, &Good_Digest, "Test", "1").Is_Hit()
+	);
 
 	let _Forced = Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", Some("1"));
 
@@ -267,13 +287,17 @@ fn GenerationProvenanceCheckCachesPerFileOutcomes() {
 
 	drop(_Forced);
 
-	assert!(Provenance_Probe(&Root, Relative, &Good_Digest, "Test", "1").Is_Hit());
+	assert!(
+		Provenance_Probe(&Root, Relative, &Good_Digest, "Test", "1").Is_Hit()
+	);
 
-	let Disabled = Scratch::Dir::Fn("land-gate-outcome-cache", "provenance-disabled");
+	let Disabled =
+		Scratch::Dir::Fn("land-gate-outcome-cache", "provenance-disabled");
 
 	let _Disabled = Environment::Cache::Fn(&Disabled, false);
 
-	let _Disabled_Recheck = Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", None);
+	let _Disabled_Recheck =
+		Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", None);
 
 	let Disabled_File = Scratch::Write::Fn(&Disabled, Relative, Good);
 
@@ -303,10 +327,10 @@ fn GenerationProvenanceCheckCachesPerFileOutcomes() {
 	let _ = std::fs::remove_dir_all(&Disabled);
 }
 
-const SPLICE_CHECK:&str = "GenerationSpliceCheck";
-const SPLICE_OWNER:&str =
-	"Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Splice_Check_At.rs";
-const SPLICE_GENERATOR:&str = "Maintain.Gate.GenerationSpliceCheck@land.generation-emission/1";
+const SPLICE_CHECK: &str = "GenerationSpliceCheck";
+const SPLICE_OWNER: &str = "Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Splice_Check_At.rs";
+const SPLICE_GENERATOR: &str =
+	"Maintain.Gate.GenerationSpliceCheck@land.generation-emission/1";
 
 fn Splice_Config() -> [(&'static str, &'static str); 3] {
 	[
@@ -316,22 +340,20 @@ fn Splice_Config() -> [(&'static str, &'static str); 3] {
 	]
 }
 
-fn Splice_Probe(Root:&Path, Source:&str, Digest:&str) -> Hosted::Stage::Cache::Probe {
+fn Splice_Probe(
+	Root: &Path,
+	Source: &str,
+	Digest: &str,
+) -> Hosted::Stage::Cache::Probe {
 	let Config = Splice_Config();
 
 	Outcome_Cache::Probe(
 		Root,
-
 		SPLICE_CHECK,
-
 		Source,
-
 		Digest,
-
 		SPLICE_OWNER,
-
 		SPLICE_GENERATOR,
-
 		&Config,
 	)
 	.expect("splice cache identity")
@@ -349,7 +371,8 @@ fn GenerationSpliceCheckCachesPerFileOutcomes() {
 
 	let Source = "Element/Test/Generator.rs";
 
-	let File = Scratch::Write::Fn(&Root, Source, "pub fn Fn() { let Value = 1; }\n");
+	let File =
+		Scratch::Write::Fn(&Root, Source, "pub fn Fn() { let Value = 1; }\n");
 
 	let Ledger = Build_Ledger("Test", "1", Vec::new());
 
@@ -373,7 +396,8 @@ fn GenerationSpliceCheckCachesPerFileOutcomes() {
 
 	assert_eq!(Marker_Count(&Root, SPLICE_CHECK, Source), 1);
 
-	// A manual executable-source marker outside exemptions/baseline fails and evicts the pass marker.
+	// A manual executable-source marker outside exemptions/baseline fails and
+	// evicts the pass marker.
 	Scratch::Write::Fn(
 		&Root,
 		Source,
@@ -465,11 +489,9 @@ fn FileBasedChecksMarkSafeCacheableWithCompleteInputs() {
 			&& Each.Value == "Target/Knowledge.redb#Contract.Service"
 	}));
 
-	for Name in [
-		"TemplateCheck",
-		"ProfileMatrixCheck",
-		"VerificationMatrixCheck",
-	] {
+	for Name in
+		["TemplateCheck", "ProfileMatrixCheck", "VerificationMatrixCheck"]
+	{
 		assert!(
 			!Checks::Find(Name).expect("gate check row").Cache,
 			"{Name} keeps its own complete-digest outcome cache instead of the declared-input slot"

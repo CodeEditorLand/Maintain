@@ -15,7 +15,7 @@ fn PublishRepairFixesExtraFilesAndTamper() {
 	Header::Fn(&At, &At).expect("policy");
 
 	let Target =
-		Scope::Struct { Name:"scratch".to_string(), Directory:At.clone() };
+		Scope::Struct { Name: "scratch".to_string(), Directory: At.clone() };
 
 	let Active = Runtime::Command::Version::Fn("rustdoc", &["--version"]);
 
@@ -32,7 +32,9 @@ fn PublishRepairFixesExtraFilesAndTamper() {
 	let Repaired_Extra = Publish::Repair::Fn(
 		&At,
 		&Target,
-		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|_Root: &Path,
+		 _Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			panic!("extra-file repair must not rebuild")
 		},
 	)
@@ -59,7 +61,10 @@ fn PublishRepairFixesExtraFilesAndTamper() {
 
 	assert_eq!(Extra_Record.Cache, Hosted::Stage::Cache_Status::Repair);
 
-	assert_eq!(Extra_Record.Why_Rebuilt, Hosted::Stage::Why_Rebuilt::Output_Changed);
+	assert_eq!(
+		Extra_Record.Why_Rebuilt,
+		Hosted::Stage::Why_Rebuilt::Output_Changed
+	);
 
 	assert!(Extra_Record.Success);
 
@@ -72,9 +77,15 @@ fn PublishRepairFixesExtraFilesAndTamper() {
 	let Repaired_Changed = Publish::Repair::Fn(
 		&At,
 		&Target,
-		move |Root:&Path, Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		move |Root: &Path,
+		      Target: &Scope::Struct|
+		      -> Type<Render::Outcome::Struct> {
 			fs::write(
-				Target.Directory.join(Tree::Path).join("doc").join("index.html"),
+				Target
+					.Directory
+					.join(Tree::Path)
+					.join("doc")
+					.join("index.html"),
 				&Restored,
 			)
 			.expect("restore index");
@@ -82,23 +93,23 @@ fn PublishRepairFixesExtraFilesAndTamper() {
 			Header::Fn(Root, &Target.Directory).expect("restore policy");
 
 			Ok(Render::Outcome::Struct {
-				Name:Target.Name.clone(),
+				Name: Target.Name.clone(),
 
-				Code:0,
+				Code: 0,
 
-				Stdout:String::new(),
+				Stdout: String::new(),
 
-				Stderr:String::new(),
+				Stderr: String::new(),
 
-				Cache:Hosted::Stage::Cache_Status::Uncached,
+				Cache: Hosted::Stage::Cache_Status::Uncached,
 
-				Why:Hosted::Stage::Why_Rebuilt::Always_Run,
+				Why: Hosted::Stage::Why_Rebuilt::Always_Run,
 
-				Input_Digest:String::new(),
+				Input_Digest: String::new(),
 
-				Output_Digest:None,
+				Output_Digest: None,
 
-				Changed:false,
+				Changed: false,
 			})
 		},
 	)
@@ -110,21 +121,24 @@ fn PublishRepairFixesExtraFilesAndTamper() {
 
 	assert!(Repaired_Changed.Success);
 
-	assert_eq!(fs::read_to_string(Doc.join("index.html")).expect("index"), Original);
+	assert_eq!(
+		fs::read_to_string(Doc.join("index.html")).expect("index"),
+		Original
+	);
 
 	let Expected = Publish::Cache::Expected(&At, "scratch").expect("expected");
 
 	Publish::Verify::Fn(&At, &Target, Some(&Expected))
 		.expect("publish current after tamper repair");
 
-	let Records:Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
+	let Records: Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
 		.into_iter()
 		.filter(|Each| Each.Stage == "Maintain.Documentation.Publish.scratch")
 		.collect();
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(
 		&LibraryMaintain::Performance::Metrics::Sample {
-			Stages:Records,
+			Stages: Records,
 
 			..LibraryMaintain::Performance::Metrics::Sample::default()
 		},
@@ -144,26 +158,17 @@ fn PublishRepairFixesExtraFilesAndTamper() {
 
 	assert_eq!(Row.Failed, 0);
 
-	assert!(Row.Why.iter().any(|Each| Each.Reason == "output-changed" && Each.Count == 2));
+	assert!(
+		Row.Why
+			.iter()
+			.any(|Each| Each.Reason == "output-changed" && Each.Count == 2)
+	);
 
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
 use ::Generator::Runtime::Error::Result::Type;
-
-use ::DocumentationCore::{
-	Header,
-	Scope,
-	Tree,
-};
-
-use LibraryMaintain::Documentation::{
-	Publish,
-	Render,
-	Verify,
-};
+use ::DocumentationCore::{Header, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render, Verify};

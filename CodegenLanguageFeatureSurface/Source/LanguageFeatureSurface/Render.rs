@@ -7,28 +7,28 @@
 //!   inner `//!` docs or `#![...]` attributes because `Library/Generated.rs`
 //!   pulls the artifact in with `include!`) with the three `#[cfg(feature =
 //!   "Surface_Generated")]` functions: the artifact function
-//!   (`ProviderType::DTOProviderType -> Option<&'static str>` surface), `Provide_Method`
-//!   and `Prepare_Method`.
-//! - `MUST` render every arm from the one `Derive::LanguageFeatureSurfaceDerive` passed in.
+//!   (`ProviderType::DTOProviderType -> Option<&'static str>` surface),
+//!   `Provide_Method` and `Prepare_Method`.
+//! - `MUST` render every arm from the one
+//!   `Derive::LanguageFeatureSurfaceDerive` passed in.
 //!
 //! ## Limits
 //!
 //! - Rust output is formatted by `Hosted::Code::Pretty` (prettyplease).
 //! - Arm `quote!` construction and prettyplease stay intentionally serial:
-//!   `proc_macro2::TokenStream` is `!Send`/`!Sync`; the verb has one output file
-//!   and stays on the shared `Emit::Skip::Fn`/`Emit::Write` path.
+//!   `proc_macro2::TokenStream` is `!Send`/`!Sync`; the verb has one output
+//!   file and stays on the shared `Emit::Skip::Fn`/`Emit::Write` path.
 //! - Does not emit redb rows or JSON.
 //! - Does not probe the pre-render cache or write; `Fn::Fn` owns that through
 //!   `Generator::Codegen::Engine::Emit::Skip`.
 
 /// Render the `ProviderType` language-feature surface map.
-pub fn Map(Derived:&Derive::LanguageFeatureSurfaceDerive) -> String {
-
+pub fn Map(Derived: &Derive::LanguageFeatureSurfaceDerive) -> String {
 	let Header = Hosted::Markdown::Block::FenceBody::Fn(include_str!(
 		"LanguageFeatureSurface.md"
 	));
 
-	let Arms:Vec<TokenStream> = Derived
+	let Arms: Vec<TokenStream> = Derived
 		.Surfaces
 		.iter()
 		.map(|Pair| {
@@ -42,7 +42,7 @@ pub fn Map(Derived:&Derive::LanguageFeatureSurfaceDerive) -> String {
 		})
 		.collect();
 
-	let Provide_Arms:Vec<TokenStream> = Derived
+	let Provide_Arms: Vec<TokenStream> = Derived
 		.Provides
 		.iter()
 		.map(|Pair| {
@@ -56,7 +56,7 @@ pub fn Map(Derived:&Derive::LanguageFeatureSurfaceDerive) -> String {
 		})
 		.collect();
 
-	let Prepare_Arms:Vec<TokenStream> = Derived
+	let Prepare_Arms: Vec<TokenStream> = Derived
 		.Prepares
 		.iter()
 		.map(|Pair| {
@@ -70,7 +70,7 @@ pub fn Map(Derived:&Derive::LanguageFeatureSurfaceDerive) -> String {
 		})
 		.collect();
 
-	let Registration_Arms:Vec<TokenStream> = Derived
+	let Registration_Arms: Vec<TokenStream> = Derived
 		.Registrations
 		.iter()
 		.map(|Pair| {
@@ -117,13 +117,11 @@ pub fn Map(Derived:&Derive::LanguageFeatureSurfaceDerive) -> String {
 				#(#Registration_Arms,)*
 			];
 		},
-
 		&Header,
 	)
 }
 
 use proc_macro2::TokenStream;
-
 use quote::quote;
 
 use super::{Constants, Derive};

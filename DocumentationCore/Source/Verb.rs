@@ -21,7 +21,6 @@
 /// One documentation operation the `Documentation` verb dispatches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum DocumentationVerb {
-
 	/// Build the rustdoc tree of every Element and the aggregate.
 	#[value(name = "Render")]
 	Render,

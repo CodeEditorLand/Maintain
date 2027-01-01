@@ -6,16 +6,15 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module
+//!   owns the shared contract.
 
 /// Lower `new Type(..)` into a field-ordered construction.
 pub fn Fn(
-	New:&ast::NewExpression<'_>,
+	New: &ast::NewExpression<'_>,
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Result<Expression, Refusal> {
-
 	let Name = match &New.callee {
 		ast::Expression::Identifier(Identifier) => {
 			Identifier.name.as_str().to_string()
@@ -46,7 +45,6 @@ pub fn Fn(
 				 declares {} fields: the field order is the only mapping the \
 				 vocabulary can prove",
 				New.arguments.len(),
-
 				Field.len()
 			)));
 		},
@@ -74,7 +72,8 @@ use crate::Editor::{
 		},
 		Statement::Value_::Fn as Value_,
 	},
-	Project::Expression::Expression::ExpressionExpression,
+	Project::Expression::Expression::{
+		ExpressionExpression,
+		ExpressionExpression as Expression,
+	},
 };
-
-use crate::Editor::Project::Expression::Expression::ExpressionExpression as Expression;

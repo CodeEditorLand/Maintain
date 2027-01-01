@@ -12,20 +12,18 @@
 
 /// Require `Name` to be one of `Schema`'s recorded member names.
 pub fn Fn(
-	Schema:&Store::Contract::Schema::Type,
+	Schema: &Store::Contract::Schema::Type,
 
-	Name:&str,
+	Name: &str,
 
-	Owner:&str,
+	Owner: &str,
 ) -> Result<(), String> {
-
 	match Schema.Members.iter().any(|Each| Each.Name == Name) {
 		true => Ok(()),
 
 		false => {
 			Err(format!(
 				"{Owner}: fact member `{Name}` is absent from schema {}",
-
 				Schema.ID
 			))
 		},

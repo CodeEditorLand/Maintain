@@ -13,6 +13,6 @@
 //! same measure.
 
 /// Count how deep `At` sits, measured in path components.
-pub fn Fn(At:&Path) -> usize { At.components().count() }
+pub fn Fn(At: &Path) -> usize { At.components().count() }
 
 use std::path::Path;

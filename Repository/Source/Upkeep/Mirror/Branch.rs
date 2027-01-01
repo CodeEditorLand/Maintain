@@ -32,8 +32,12 @@
 ///
 /// Returns an error from `Scope::Fn`, or `Enum::Git` when a branch or head
 /// reference cannot be created or set.
-pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()> {
-
+pub fn Fn(
+	Root: &Path,
+	Whole: bool,
+	Name: &str,
+	DryRun: bool,
+) -> ErrorResultType<()> {
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Branch, &[Name]);
@@ -47,11 +51,8 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 	for Target in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			crate::Read::Locate::Handle::Fn(Target),
-
 			Found,
-
 			_,
-
 			continue
 		));
 
@@ -60,9 +61,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 			.ok()
 			.and_then(|Each| Each.shorthand().ok().map(|Each| Each.to_string()))
 			.as_deref()
-
 			== Some(Name)
-
 		{
 			Already += 1;
 
@@ -75,10 +74,8 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 
 		Report::Detail(
 			Word::Branch,
-
 			&[
 				&Target.Name,
-
 				match (Exists, DryRun) {
 					(true, true) => "would switch",
 
@@ -102,34 +99,32 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 			Handle
 				.branch(
 					Name,
-
 					&M!(Let_Some(Head, Head, {
 						Refused += 1;
 
 						Report::Warn(
 							&Target.Path.display().to_string(),
-
 							Word::Branch,
-
 							"no commit to branch from",
 						);
 
 						continue;
 					})),
-
 					false,
 				)
 				.map_err(|Cause| {
 					RuntimeErrorEnum::Git(format!(
 						"branch {} {}: {}",
-
 						Name, Target.Name, Cause
 					))
 				})?;
 		}
 
 		Handle.set_head(&format!("refs/heads/{}", Name)).map_err(|Cause| {
-			RuntimeErrorEnum::Git(format!("head {} {}: {}", Name, Target.Name, Cause))
+			RuntimeErrorEnum::Git(format!(
+				"head {} {}: {}",
+				Name, Target.Name, Cause
+			))
 		})?;
 
 		let mut Options = git2::build::CheckoutBuilder::new();
@@ -144,12 +139,9 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 
 				Report::Warn(
 					&Target.Path.display().to_string(),
-
 					Word::Branch,
-
 					&format!(
 						"checkout {}: {} - work tree left alone",
-
 						Name, Cause
 					),
 				);
@@ -159,18 +151,12 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			&Moved.to_string(),
-
 			::Runtime::Report::Phase::Fn(DryRun, "to move", "moved"),
-
 			&Already.to_string(),
-
 			"already",
-
 			&Refused.to_string(),
-
 			"refused",
 		],
 	);
@@ -181,7 +167,5 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()>
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Report;

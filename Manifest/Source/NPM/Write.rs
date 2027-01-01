@@ -27,8 +27,7 @@ mod Render;
 ///
 /// Returns `Enum::Manifest` when serialisation, UTF-8 conversion or writing
 /// the file fails.
-pub fn Fn(File:&File::NPMFileRow) -> ErrorResultType<bool> {
-
+pub fn Fn(File: &File::NPMFileRow) -> ErrorResultType<bool> {
 	let Next = crate::NPM::Write::Render::Fn(&File.Data)?;
 
 	if Next == File.Text {
@@ -36,12 +35,16 @@ pub fn Fn(File:&File::NPMFileRow) -> ErrorResultType<bool> {
 	}
 
 	Hosted::File::WriteChanged::Fn(&File.Path, &Next).map_err(|Cause| {
-		RuntimeErrorEnum::Manifest(format!("{}: {}", File.Path.display(), Cause))
+		RuntimeErrorEnum::Manifest(format!(
+			"{}: {}",
+			File.Path.display(),
+			Cause
+		))
 	})?;
 
 	Ok(true)
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::NPM::File;

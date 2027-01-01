@@ -9,8 +9,7 @@
 //! - One leaf of `Oracle::Support`; the parent module owns the shared contract.
 
 /// The one-based line a byte offset falls on.
-pub fn Fn(Text:&str, At:u32) -> u32 {
-
+pub fn Fn(Text: &str, At: u32) -> u32 {
 	let Index = (At as usize).min(Text.len());
 
 	let mut Line = 1u32;

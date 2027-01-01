@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Project::Contract`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Project::Contract`; the parent module
+//!   owns the shared contract.
 
 /// One byte range in the source that was parsed.
 ///
@@ -17,23 +17,18 @@
 /// span is the part of that warrant the producer can always supply.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ContractSpan {
-
 	/// The first byte of the construct.
-	pub Start:u32,
+	pub Start: u32,
 
 	/// One past its last byte.
-	pub End:u32,
+	pub End: u32,
 }
-
 
 // Canonical DeriveEditorContractSpan Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractSpanKind,
-
 	"DeriveEditorContractSpan",
-
 	ContractSpan,
-
 	Columns = ["Start", "End"]
 );
 
@@ -41,10 +36,12 @@ Carrier::Define_Container_Kind!(
 pub type ContractSpanContainer = Carrier::Row<ContractSpanKind>;
 
 impl ContractSpan {
-
 	/// Wraps this ContractSpan row as one canonical Container row.
 	pub fn As_Container(&self) -> ContractSpanContainer {
-		ContractSpanContainer::From_Body(format!("DeriveEditorContractSpan:{}", self.Start), self.clone())
+		ContractSpanContainer::From_Body(
+			format!("DeriveEditorContractSpan:{}", self.Start),
+			self.clone(),
+		)
 	}
 }
 

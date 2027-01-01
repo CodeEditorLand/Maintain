@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Extract::Source`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTransport::Transport::Extract::Source`; the parent
+//!   module owns the shared contract.
 
 /// The value of one named string cell, or an empty string.
-pub fn Fn(Row:&BBTreeMap<String, String>, Name:&str) -> String {
-
+pub fn Fn(Row: &BBTreeMap<String, String>, Name: &str) -> String {
 	Row.get(Name).cloned().unwrap_or_default()
 }
 

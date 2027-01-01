@@ -28,7 +28,6 @@
 /// (prefix, capability) and Alias (channel, prefix). Keys are unique within
 /// each kind; values carry the structured fields for typed renderers.
 pub fn Channel_Route_Decisions() -> Vec<Decision> {
-
 	let mut Out: Vec<Decision> = Vec::new();
 
 	for (Channel, Kind, Owner) in Common::IPC::Channel::Route::Swallow {
@@ -82,7 +81,6 @@ pub fn Channel_Route_Decisions() -> Vec<Decision> {
 
 /// Build the authored operation-class decision rows.
 pub fn Operation_Class_Decisions() -> Vec<Decision> {
-
 	let mut Out: Vec<Decision> = Vec::new();
 
 	for Each in Operation_Classes {
@@ -93,7 +91,6 @@ pub fn Operation_Class_Decisions() -> Vec<Decision> {
 
 			Value: format!(
 				"TimeoutMs={};RetryMs={}",
-
 				Each.Timeout_Milliseconds, Each.Retry_Milliseconds
 			),
 

@@ -4,8 +4,8 @@
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render and write each
 //!   target in `Constants::Targets::Const` through
-//!   `Generator::Codegen::Engine::Emit::Write`, honoring `DryRun`, and return whether any
-//!   file changed.
+//!   `Generator::Codegen::Engine::Emit::Write`, honoring `DryRun`, and return
+//!   whether any file changed.
 //! - Each target probes the shared `Hosted::Stage::Cache` through
 //!   `Output::Batch::Bytes`/`Emit::Skip::Begin` with its fence material,
 //!   renderer identity and producer before rendering; a hit whose existing
@@ -28,22 +28,25 @@
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when a target cannot be compared or written.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
+	let Jobs: Vec<::CodegenOutput::Output::Batch::Job> =
+		super::Constants::Targets::Const
+			.iter()
+			.map(|Target| {
+				::CodegenOutput::Output::Batch::Job {
+					At: LandRoot.join(Target.Path),
+					Producer: super::Constants::Producer::Const,
+					Renderer: "Codegen::Generator::DirectoryFence::Render/1",
+					Material: super::Render::Material(Target),
+					Render: Box::new(move || {
+						Ok(super::Render::Fn(Target).into_bytes())
+					}),
+				}
+			})
+			.collect();
 
-	let Jobs:Vec<::CodegenOutput::Output::Batch::Job> = super::Constants::Targets::Const
-		.iter()
-		.map(|Target| ::CodegenOutput::Output::Batch::Job {
-			At: LandRoot.join(Target.Path),
-			Producer: super::Constants::Producer::Const,
-			Renderer: "Codegen::Generator::DirectoryFence::Render/1",
-			Material: super::Render::Material(Target),
-			Render: Box::new(move || {
-				Ok(super::Render::Fn(Target).into_bytes())
-			}),
-		})
-		.collect();
-
-	let Emits = ::CodegenOutput::Output::Batch::Bytes_Emits(LandRoot, DryRun, Jobs)?;
+	let Emits =
+		::CodegenOutput::Output::Batch::Bytes_Emits(LandRoot, DryRun, Jobs)?;
 
 	Ok(::Generator::Codegen::Engine::Show::Fn("directory-fence", &Emits))
 }

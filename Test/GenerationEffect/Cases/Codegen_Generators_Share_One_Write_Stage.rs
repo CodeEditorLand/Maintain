@@ -3,36 +3,22 @@
 /// Every Codegen generator routes writes and comparisons through one stage.
 #[test]
 fn Codegen_Generators_Share_One_Write_Stage() {
-
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	for Name in [
 		"CodegenEngine/Source/Engine/Contract/Fn.rs",
-
 		"CodegenDTO/Source/Derivation/DTO.rs",
-
 		"CodegenDirectoryFence/Source/DirectoryFence/Fn.rs",
-
 		"CodegenIdentity/Source/Identity/Fn.rs",
-
 		"CodegenLanguageFeatureSurface/Source/LanguageFeatureSurface/Fn.rs",
-
 		"CodegenPathLayout/Source/PathLayout.rs",
-
 		"CodegenProtocol/Source/Protocol/Fn.rs",
-
 		"CodegenReverse/Source/Reverse/Fn.rs",
-
 		"CodegenServices/Source/Services/Run.rs",
-
 		"CodegenTransport/Source/Output/Transport/Fn.rs",
-
 		"CodegenProduct/Source/Product/Merge/Fn.rs",
-
 		"CodegenSync/Source/Sync/Run/Fn.rs",
-
 		"CodegenTier/Source/Output/Tier/Fn.rs",
-
 		"CodegenTransport/Source/Output/Transport/Fn.rs",
 	] {
 		let At = Root.join(Name);
@@ -45,7 +31,6 @@ fn Codegen_Generators_Share_One_Write_Stage() {
 				|| Text.contains("Emit::Apply")
 				|| Text.contains("Emit::Skip")
 				|| Text.contains("Eliminated::Fn"),
-
 			"{Name} does not write or form through the shared Generator::Codegen::Engine stage"
 		);
 	}
@@ -66,103 +51,97 @@ fn Codegen_Generators_Share_One_Write_Stage() {
 		}
 
 		for Entry in walkdir::WalkDir::new(&Source) {
-		let Entry = Entry.expect("walk Codegen sources");
+			let Entry = Entry.expect("walk Codegen sources");
 
-		if !Entry.file_type().is_file() {
-			continue;
-		}
-
-		let At = Entry.path();
-
-		if At.extension().and_then(|Each| Each.to_str()) != Some("rs") {
-			continue;
-		}
-
-		let Name = Hosted::Path::Relative::Fn(&Root, At).expect("Codegen path");
-
-		if Name.ends_with("/Tests.rs")
-
-			|| Name == "Tests.rs"
-			|| Name.contains("/Tests/")
-
-		{
-			continue;
-		}
-
-		let Text = std::fs::read_to_string(At)
-			.unwrap_or_else(|Cause| panic!("{Name}: {Cause}"));
-
-		// Inline test modules are not generator production code; they are declared at file end.
-		let Test_Module = Text.lines().enumerate().find_map(|(Index, Line)| {
-			if Line.trim() != "#[cfg(test)]" {
-				return None;
+			if !Entry.file_type().is_file() {
+				continue;
 			}
 
-			let Next = Text.lines().nth(Index + 1).unwrap_or("");
+			let At = Entry.path();
 
-			Next.trim_start().starts_with("mod ").then_some(Index)
-		});
+			if At.extension().and_then(|Each| Each.to_str()) != Some("rs") {
+				continue;
+			}
 
-		let Production = match Test_Module {
-			Some(At) => Text.lines().take(At).collect::<Vec<_>>().join("\n"),
+			let Name =
+				Hosted::Path::Relative::Fn(&Root, At).expect("Codegen path");
 
-			None => Text,
-		};
-
-		// Doc comments name the shared owners without calling them.
-		let Code = Production
-			.lines()
-			.filter(|Line| !Line.trim_start().starts_with("//"))
-			.collect::<Vec<_>>()
-			.join("\n");
-
-		for Forbidden in [
-			"Table::Differs",
-
-			"Table::Write",
-
-			"Hosted::File::WriteChanged",
-
-			"WriteChangedBytes",
-		] {
-			if Name == "CodegenOutput/Source/Output/Batch.rs"
-				&& Forbidden == "Hosted::File::WriteChanged"
+			if Name.ends_with("/Tests.rs")
+				|| Name == "Tests.rs"
+				|| Name.contains("/Tests/")
 			{
 				continue;
 			}
 
-			assert!(
-				!Code.contains(Forbidden),
+			let Text = std::fs::read_to_string(At)
+				.unwrap_or_else(|Cause| panic!("{Name}: {Cause}"));
 
-				"{Name} still calls {Forbidden}; use Generator::Codegen::Engine::Emit"
-			);
-		}
+			// Inline test modules are not generator production code; they are
+			// declared at file end.
+			let Test_Module =
+				Text.lines().enumerate().find_map(|(Index, Line)| {
+					if Line.trim() != "#[cfg(test)]" {
+						return None;
+					}
 
-		if Name == "CodegenOutput/Source/Output/Batch.rs" {
-			assert_eq!(
-				Code.matches("Hosted::File::WriteChanged").count(),
+					let Next = Text.lines().nth(Index + 1).unwrap_or("");
 
-				1,
+					Next.trim_start().starts_with("mod ").then_some(Index)
+				});
 
-				"Batch uses Hosted::File::WriteChanged only for the unstamped Verbatim path"
-			);
-		}
+			let Production = match Test_Module {
+				Some(At) => {
+					Text.lines().take(At).collect::<Vec<_>>().join("\n")
+				},
 
-		if Name == "CodegenReverse/Source/Reverse/Fn.rs" {
-			assert_eq!(
-				Code.matches("std::fs::write").count(),
+				None => Text,
+			};
 
-				1,
+			// Doc comments name the shared owners without calling them.
+			let Code = Production
+				.lines()
+				.filter(|Line| !Line.trim_start().starts_with("//"))
+				.collect::<Vec<_>>()
+				.join("\n");
 
-				"Reverse writes only the authored ReversePolicy section directly"
-			);
-		} else {
-			assert!(
-				!Code.contains("std::fs::write"),
+			for Forbidden in [
+				"Table::Differs",
+				"Table::Write",
+				"Hosted::File::WriteChanged",
+				"WriteChangedBytes",
+			] {
+				if Name == "CodegenOutput/Source/Output/Batch.rs"
+					&& Forbidden == "Hosted::File::WriteChanged"
+				{
+					continue;
+				}
 
-				"{Name} writes a file outside the Generator::Codegen::Engine::Emit stage"
-			);
-		}
+				assert!(
+					!Code.contains(Forbidden),
+					"{Name} still calls {Forbidden}; use Generator::Codegen::Engine::Emit"
+				);
+			}
+
+			if Name == "CodegenOutput/Source/Output/Batch.rs" {
+				assert_eq!(
+					Code.matches("Hosted::File::WriteChanged").count(),
+					1,
+					"Batch uses Hosted::File::WriteChanged only for the unstamped Verbatim path"
+				);
+			}
+
+			if Name == "CodegenReverse/Source/Reverse/Fn.rs" {
+				assert_eq!(
+					Code.matches("std::fs::write").count(),
+					1,
+					"Reverse writes only the authored ReversePolicy section directly"
+				);
+			} else {
+				assert!(
+					!Code.contains("std::fs::write"),
+					"{Name} writes a file outside the Generator::Codegen::Engine::Emit stage"
+				);
+			}
 		}
 	}
 }

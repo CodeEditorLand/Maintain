@@ -23,7 +23,6 @@ pub const Supplemental_Schema: &str = "Land.LanguageAssociationsSupplemental/1";
 /// One fingerprinted input file with its digest.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct InputDigest {
-
 	pub Path: String,
 
 	pub SHA256: String,
@@ -34,7 +33,6 @@ pub struct InputDigest {
 /// One lowercased extension suffix association in canonical registration order.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ExtensionRow {
-
 	pub Extension: String,
 
 	pub Language: String,
@@ -43,7 +41,6 @@ pub struct ExtensionRow {
 /// One lowercased exact filename association in canonical registration order.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct FilenameRow {
-
 	pub Filename: String,
 
 	pub Language: String,
@@ -52,7 +49,6 @@ pub struct FilenameRow {
 /// One lowercased filename glob association in canonical registration order.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct PatternRow {
-
 	pub Pattern: String,
 
 	pub Language: String,
@@ -63,7 +59,6 @@ pub struct PatternRow {
 /// One lowercased language id or alias mapped to its canonical language id.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct AliasRow {
-
 	pub Alias: String,
 
 	pub Language: String,
@@ -334,13 +329,9 @@ pub type CountsContainer = Carrier::Row<CountsKind>;
 // Canonical Container kind for one non-fatal finding (`Body = Finding`).
 Carrier::Define_Container_Kind!(
 	FindingKind,
-
 	"LanguageAssociationFinding",
-
 	Finding,
-
 	Columns = ["Severity", "Code", "Message", "Subject"],
-
 	Validate = Validate_Finding
 );
 
@@ -350,33 +341,20 @@ pub type FindingContainer = Carrier::Row<FindingKind>;
 // Canonical Container kind for the typed derivation output (`Body = Output`).
 Carrier::Define_Container_Kind!(
 	OutputKind,
-
 	"LanguageAssociationOutput",
-
 	Output,
-
 	Columns = [
 		"Schema",
-
 		"Digest",
-
 		"Extensions",
-
 		"Filenames",
-
 		"FilenamePatterns",
-
 		"Aliases",
-
 		"LanguageIDs",
-
 		"Counts",
-
 		"Findings",
-
 		"Inputs"
 	],
-
 	Validate = Validate_Output
 );
 
@@ -384,7 +362,6 @@ Carrier::Define_Container_Kind!(
 pub type OutputContainer = Carrier::Row<OutputKind>;
 
 impl Counts {
-
 	/// Total rows across every table, measured in Containers (1 row = 1 C).
 	pub fn Total(&self) -> Carrier::ContainerCount {
 		Carrier::ContainerCount::New(
@@ -401,97 +378,80 @@ impl Counts {
 	pub fn As_Container(&self) -> CountsContainer {
 		CountsContainer::From_Body(
 			String::from("LanguageAssociations:Counts"),
-
 			*self,
 		)
 	}
 }
 
 impl InputDigest {
-
 	/// Wraps this input row as one canonical Container row.
 	pub fn As_Container(&self) -> InputDigestContainer {
 		InputDigestContainer::From_Body(
 			format!("Input:{}", self.Path),
-
 			self.clone(),
 		)
 	}
 }
 
 impl ExtensionRow {
-
 	/// Wraps this extension association as one canonical Container row.
 	pub fn As_Container(&self) -> ExtensionRowContainer {
 		ExtensionRowContainer::From_Body(
 			format!("Extension:{}:{}", self.Extension, self.Language),
-
 			self.clone(),
 		)
 	}
 }
 
 impl FilenameRow {
-
 	/// Wraps this filename association as one canonical Container row.
 	pub fn As_Container(&self) -> FilenameRowContainer {
 		FilenameRowContainer::From_Body(
 			format!("Filename:{}:{}", self.Filename, self.Language),
-
 			self.clone(),
 		)
 	}
 }
 
 impl PatternRow {
-
 	/// Wraps this filename pattern as one canonical Container row.
 	pub fn As_Container(&self) -> PatternRowContainer {
 		PatternRowContainer::From_Body(
 			format!("Pattern:{}:{}", self.Pattern, self.Language),
-
 			self.clone(),
 		)
 	}
 }
 
 impl AliasRow {
-
 	/// Wraps this alias association as one canonical Container row.
 	pub fn As_Container(&self) -> AliasRowContainer {
 		AliasRowContainer::From_Body(
 			format!("Alias:{}:{}", self.Alias, self.Language),
-
 			self.clone(),
 		)
 	}
 }
 
 impl Finding {
-
 	/// Wraps this finding as one canonical Container row.
 	pub fn As_Container(&self) -> FindingContainer {
 		FindingContainer::From_Body(
 			format!(
 				"Finding:{}:{}",
-
 				self.Code,
-
 				self.Subject.clone().unwrap_or_default()
 			),
-
 			self.clone(),
 		)
 	}
 }
 
 impl Output {
-
 	/// Wraps this derivation output as one canonical Container row.
 	pub fn As_Container(&self) -> OutputContainer {
 		OutputContainer::From_Body(
 			String::from("LanguageAssociations:Output"),
-
 			self.clone(),
 		)
 	}

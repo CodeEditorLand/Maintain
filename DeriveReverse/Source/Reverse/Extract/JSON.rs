@@ -7,12 +7,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Extract`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveReverse::Reverse::Extract`; the parent module owns the
+//!   shared contract.
 
 /// Locate one named top-level `export const <Name>` JSON array/object body.
-pub fn Fn<'a>(Text:&'a str, Name:&str) -> Option<&'a str> {
-
+pub fn Fn<'a>(Text: &'a str, Name: &str) -> Option<&'a str> {
 	let Marker = format!("export const {Name}");
 
 	let Start = Text.find(Marker.as_str())?;
@@ -23,7 +22,7 @@ pub fn Fn<'a>(Text:&'a str, Name:&str) -> Option<&'a str> {
 
 	let Rest = &After[Equal + 3..];
 
-	let Begin = Rest.find(|Each:char| !Each.is_whitespace())?;
+	let Begin = Rest.find(|Each: char| !Each.is_whitespace())?;
 
 	let Open = Rest[Begin..].chars().next()?;
 
@@ -31,7 +30,7 @@ pub fn Fn<'a>(Text:&'a str, Name:&str) -> Option<&'a str> {
 		return None;
 	}
 
-	let mut Depth:i32 = 0;
+	let mut Depth: i32 = 0;
 
 	let mut InString = false;
 

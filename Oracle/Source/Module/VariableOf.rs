@@ -11,9 +11,8 @@
 
 /// The variable statement a statement carries, whether exported or not.
 pub fn Fn<'a, 'b>(
-	Each:&'b Statement<'a>,
+	Each: &'b Statement<'a>,
 ) -> Option<&'b VariableDeclaration<'a>> {
-
 	match Each {
 		Statement::VariableDeclaration(It) => Some(It),
 

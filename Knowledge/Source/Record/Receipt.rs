@@ -29,39 +29,36 @@ pub mod ImplCanonicalValue;
 /// One generation attempt.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RecordReceipt {
-
 	/// The record schema this value is written against.
-	pub Schema:String,
+	pub Schema: String,
 
 	/// The digest of the artifact this attempt produced.
-	pub Attempt:String,
+	pub Attempt: String,
 
 	/// The Element that produced it.
-	pub Element:String,
+	pub Element: String,
 
 	/// The projection it belongs to.
-	pub Projection:String,
+	pub Projection: String,
 
 	/// The operation it concerns.
-	pub Operation:String,
+	pub Operation: String,
 
 	/// The artifact, relative to the Land root.
-	pub Artifact:String,
+	pub Artifact: String,
 
 	/// The artifact's size in bytes.
-	pub Bytes:u64,
+	pub Bytes: u64,
 
 	/// What the attempt did: `Generated` or `Unchanged`.
-	pub Status:String,
+	pub Status: String,
 
 	/// The derivation that produced it.
-	pub Evidence:String,
+	pub Evidence: String,
 }
 
-
 /// Validates one Type row: Schema is required.
-pub fn Validate_Type(Body:&RecordReceipt) -> Result<(), String> {
-
+pub fn Validate_Type(Body: &RecordReceipt) -> Result<(), String> {
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("KnowledgeType: Schema is required"));
 	}
@@ -72,13 +69,19 @@ pub fn Validate_Type(Body:&RecordReceipt) -> Result<(), String> {
 // Canonical KnowledgeType Container kind (`Body = Type`).
 Carrier::Define_Container_Kind!(
 	TypeKind,
-
 	"KnowledgeType",
-
 	RecordReceipt,
-
-	Columns = ["Schema", "Attempt", "Element", "Projection", "Operation", "Artifact", "Bytes", "Status", "Evidence"],
-
+	Columns = [
+		"Schema",
+		"Attempt",
+		"Element",
+		"Projection",
+		"Operation",
+		"Artifact",
+		"Bytes",
+		"Status",
+		"Evidence"
+	],
 	Validate = Validate_Type
 );
 
@@ -86,10 +89,12 @@ Carrier::Define_Container_Kind!(
 pub type TypeContainer = Carrier::Row<TypeKind>;
 
 impl RecordReceipt {
-
 	/// Wraps this Type row as one canonical Container row.
 	pub fn As_Container(&self) -> TypeContainer {
-		TypeContainer::From_Body(format!("KnowledgeType:{}", self.Schema), self.clone())
+		TypeContainer::From_Body(
+			format!("KnowledgeType:{}", self.Schema),
+			self.clone(),
+		)
 	}
 }
 

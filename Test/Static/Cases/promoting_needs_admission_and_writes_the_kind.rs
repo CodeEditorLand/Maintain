@@ -4,7 +4,6 @@
 /// `FactKind` row and claims the motif after admission.
 #[test]
 fn Promoting_Needs_Admission_And_Writes_The_Kind() {
-
 	let Fixture = Fixture::New("promote");
 
 	let Store = Fixture.Store();
@@ -19,15 +18,13 @@ fn Promoting_Needs_Admission_And_Writes_The_Kind() {
 
 	assert!(
 		::Mine::Promote::Fn(&Store, &ID).is_err(),
-
 		"a proposed candidate is not promoted before admission"
 	);
 
 	Store::Knowledge::Candidate::Admit::Fn(&Store, &ID, "review", "in", "out")
 		.expect("admits");
 
-	let Text =
-		::Mine::Promote::Fn(&Store, &ID).expect("promotes");
+	let Text = ::Mine::Promote::Fn(&Store, &ID).expect("promotes");
 
 	assert!(Text.contains("promoted	candidate=motif-registerFoo"), "{Text}");
 
@@ -52,7 +49,6 @@ fn Promoting_Needs_Admission_And_Writes_The_Kind() {
 		M!(Store::Knowledge::Mined::Read(&Store) |> Default)
 			.iter()
 			.any(|Each| Each.Motif == "registerFoo" && Each.Claimed),
-
 		"the mined motif is claimed"
 	);
 }

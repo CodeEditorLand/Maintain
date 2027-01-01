@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Rows:&[Entry], Table:&mut super::Table::RustTable)`: intern every entry
-//!   string into the shared pool and append one `&[...]` column token list per
-//!   `Common::Transport::Manifest::Entry::Compact::Columns::Entry::Struct`
+//! - `Fn(Rows:&[Entry], Table:&mut super::Table::RustTable)`: intern every
+//!   entry string into the shared pool and append one `&[...]` column token
+//!   list per `Common::Transport::Manifest::Entry::Compact::Columns::Entry::Struct`
 //!   field, in field order: `ID`, `Kind`, `Direction`, `Wire`, `ShapeSource`,
 //!   `ShapeName`, `ShapeSchemaID`, `ProxyID`, `ProxyInterface`, `HandlerWire`,
 //!   `HandlerModule`, `HandlerFunction`, `EffectClaimDomain`,
@@ -22,14 +22,13 @@
 //!   independent output files are parallelized by `Output::Transport::Fn`.
 
 /// Pack every manifest entry into column tokens.
-pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
-
-	let ID:Vec<TokenStream> =
+pub fn Fn(Rows: &[Entry], Table: &mut super::Table::RustTable) {
+	let ID: Vec<TokenStream> =
 		Rows.iter().map(|Row| Table.Index(&Row.NoticeID)).collect();
 
 	Table.Column("ID", ID);
 
-	let Kind:Vec<TokenStream> = Rows
+	let Kind: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			let Variant = format_ident!("{}", format!("{:?}", Row.Body.Kind));
@@ -40,10 +39,11 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 
 	Table.Column("Kind", Kind);
 
-	let Direction:Vec<TokenStream> = Rows
+	let Direction: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			let Variant = format_ident!("{}", format!("{:?}", Row.Body.Direction));
+			let Variant =
+				format_ident!("{}", format!("{:?}", Row.Body.Direction));
 
 			quote! { Direction::#Variant }
 		})
@@ -51,7 +51,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 
 	Table.Column("Direction", Direction);
 
-	let Wire:Vec<TokenStream> = Rows
+	let Wire: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			let Variant = format_ident!("{}", Row.Body.Wire.Rust());
@@ -62,7 +62,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 
 	Table.Column("Wire", Wire);
 
-	let ShapeSource:Vec<TokenStream> = Rows
+	let ShapeSource: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			let Variant =
@@ -74,7 +74,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 
 	Table.Column("ShapeSource", ShapeSource);
 
-	let ShapeName:Vec<TokenStream> = Rows
+	let ShapeName: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			match Row.Body.Shape.Source {
@@ -87,7 +87,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 
 	Table.Column("ShapeName", ShapeName);
 
-	let ShapeSchemaID:Vec<TokenStream> = Rows
+	let ShapeSchemaID: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			match Row.Body.Shape.Source {
@@ -100,7 +100,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 
 	Table.Column("ShapeSchemaID", ShapeSchemaID);
 
-	let ProxyID:Vec<TokenStream> = Rows
+	let ProxyID: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			match &Row.Body.Proxy {
@@ -113,7 +113,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 
 	Table.Column("ProxyID", ProxyID);
 
-	let ProxyInterface:Vec<TokenStream> = Rows
+	let ProxyInterface: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			match &Row.Body.Proxy {
@@ -126,22 +126,24 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 
 	Table.Column("ProxyInterface", ProxyInterface);
 
-	let HandlerWire:Vec<TokenStream> =
+	let HandlerWire: Vec<TokenStream> =
 		Rows.iter().map(|Row| Table.Index(&Row.Body.Handler.Wire)).collect();
 
 	Table.Column("HandlerWire", HandlerWire);
 
-	let HandlerModule:Vec<TokenStream> =
+	let HandlerModule: Vec<TokenStream> =
 		Rows.iter().map(|Row| Table.Index(&Row.Body.Handler.Module)).collect();
 
 	Table.Column("HandlerModule", HandlerModule);
 
-	let HandlerFunction:Vec<TokenStream> =
-		Rows.iter().map(|Row| Table.Index(&Row.Body.Handler.Function)).collect();
+	let HandlerFunction: Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| Table.Index(&Row.Body.Handler.Function))
+		.collect();
 
 	Table.Column("HandlerFunction", HandlerFunction);
 
-	let EffectClaimDomain:Vec<TokenStream> = Rows
+	let EffectClaimDomain: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			match &Row.Body.EffectClaim {
@@ -154,7 +156,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 
 	Table.Column("EffectClaimDomain", EffectClaimDomain);
 
-	let EffectClaimMethod:Vec<TokenStream> = Rows
+	let EffectClaimMethod: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			match &Row.Body.EffectClaim {
@@ -167,7 +169,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 
 	Table.Column("EffectClaimMethod", EffectClaimMethod);
 
-	let ChannelID:Vec<TokenStream> = Rows
+	let ChannelID: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			match &Row.Body.ChannelID {
@@ -180,7 +182,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 
 	Table.Column("ChannelID", ChannelID);
 
-	let Priority:Vec<TokenStream> = Rows
+	let Priority: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			let Variant = format_ident!("{}", PriorityName(&Row.Body.Priority));
@@ -191,7 +193,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 
 	Table.Column("Priority", Priority);
 
-	let Owner:Vec<TokenStream> = Rows
+	let Owner: Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
 			let Variant = format_ident!("{}", Row.Body.Owner.AsStr());
@@ -202,16 +204,16 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 
 	Table.Column("Owner", Owner);
 
-	let mut TransportStart:Vec<TokenStream> =
+	let mut TransportStart: Vec<TokenStream> =
 		Vec::with_capacity(Rows.len() + 1);
 
 	let Zero = Literal::u16_unsuffixed(0);
 
 	TransportStart.push(quote! { #Zero });
 
-	let mut Transports:Vec<TokenStream> = Vec::new();
+	let mut Transports: Vec<TokenStream> = Vec::new();
 
-	let mut Offset:usize = 0;
+	let mut Offset: usize = 0;
 
 	for Row in Rows {
 		for Each in &Row.Body.Transports {
@@ -237,7 +239,5 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 }
 
 use Common::Transport::Manifest::Entry::{Entry, PriorityName, ShapeSource};
-
 use proc_macro2::{Literal, TokenStream};
-
 use quote::{format_ident, quote};

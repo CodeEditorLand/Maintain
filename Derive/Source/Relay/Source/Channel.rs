@@ -15,8 +15,7 @@
 ///
 /// Returns `Err` when `Text` does not parse or no `DefineChannels!`
 /// invocation exists.
-pub fn Fn(Text:&str, Path:&str) -> Result<BBTreeSet<String>, Vec<String>> {
-
+pub fn Fn(Text: &str, Path: &str) -> Result<BBTreeSet<String>, Vec<String>> {
 	let File = syn::parse_file(Text)
 		.map_err(|Cause| vec![format!("{Path}: {Cause}")])?;
 
@@ -38,12 +37,11 @@ pub fn Fn(Text:&str, Path:&str) -> Result<BBTreeSet<String>, Vec<String>> {
 			.last()
 			.map(|Segment| Segment.ident == "DefineChannels")
 			.unwrap_or(false)
-
 		{
 			continue;
 		}
 
-		let mut Wires:BBTreeSet<String> = BBTreeSet::new();
+		let mut Wires: BBTreeSet<String> = BBTreeSet::new();
 
 		for Tree in Each.mac.tokens.clone() {
 			let proc_macro2::TokenTree::Literal(Value) = Tree else {

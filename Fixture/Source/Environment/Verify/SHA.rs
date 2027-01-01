@@ -10,4 +10,4 @@
 //!   shared contract.
 
 /// The SHA-256 hex of one byte slice.
-pub fn Fn(Bytes:&[u8]) -> String { Hosted::Digest::Bytes::Fn(Bytes) }
+pub fn Fn(Bytes: &[u8]) -> String { Hosted::Digest::Bytes::Fn(Bytes) }

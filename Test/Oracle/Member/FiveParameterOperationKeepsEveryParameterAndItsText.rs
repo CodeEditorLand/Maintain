@@ -4,16 +4,17 @@
 /// type text.
 #[test]
 fn FiveParameterOperationKeepsEveryParameterAndItsText() {
-
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	let Hover = crate::Support::Member::Fn(
 		crate::Support::Named::Fn(&Report, "HoverShape"),
-
 		"$provideHover",
 	);
 
-	assert_eq!(Hover.Kind, Oracle::Record::MemberKind::RecordMemberKind::Method);
+	assert_eq!(
+		Hover.Kind,
+		Oracle::Record::MemberKind::RecordMemberKind::Method
+	);
 
 	assert_eq!(Hover.Parameters.len(), 5);
 
@@ -28,7 +29,6 @@ fn FiveParameterOperationKeepsEveryParameterAndItsText() {
 
 	assert_eq!(
 		Hover.Parameters[3].Type.as_deref(),
-
 		Some("languages.HoverContext<{ id: number }> | undefined")
 	);
 

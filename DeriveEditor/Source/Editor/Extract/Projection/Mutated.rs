@@ -6,16 +6,15 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module
+//!   owns the shared contract.
 
 /// Collect every name the body appends to or assigns.
 ///
 /// Used only to decide which parameters need a `mut` binding. The consumer
 /// never sees the body, and a parameter that is never written must not be
 /// declared mutable - a warning the source does not earn.
-pub fn Fn(Instructions:&[Instruction], Into:&mut BBTreeSet<String>) {
-
+pub fn Fn(Instructions: &[Instruction], Into: &mut BBTreeSet<String>) {
 	for Each in Instructions {
 		match Each {
 			crate::Editor::Project::Expression::Instruction::ExpressionInstruction::Assign { Name, .. } => {

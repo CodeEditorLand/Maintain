@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Validate`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveReverse::Reverse::Validate`; the parent module owns the
+//!   shared contract.
 
 /// Derive the kind from the ext-host method signature.
 ///
@@ -16,16 +16,15 @@
 /// Returns `Enum::Manifest` when a shape/method has no signature or the
 /// targets disagree on the kind.
 pub fn Fn(
-	Key:&str,
+	Key: &str,
 
-	Facts:&Protocol,
+	Facts: &Protocol,
 
-	Shapes:&[&str],
+	Shapes: &[&str],
 
-	Proxies:&[&str],
+	Proxies: &[&str],
 ) -> ErrorResultType<Vec<String>> {
-
-	let mut Kinds:BBTreeSet<String> = BBTreeSet::new();
+	let mut Kinds: BBTreeSet<String> = BBTreeSet::new();
 
 	for (Shape, Proxy) in Shapes.iter().zip(Proxies.iter()) {
 		let Signature =
@@ -56,7 +55,6 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Reverse::Protocol::Struct::ReverseProtocolRow as Protocol;

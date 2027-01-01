@@ -8,19 +8,19 @@
 //!   `STATE_CHANGING_NOTIFICATIONS` as typed Rust tables appended to the
 //!   generated `HandlerRegistry.rs`, built as `quote!` tokens with one shared
 //!   `STRINGS` pool per table and packed `u16` columns decoded by a `const fn`
-//!   builder (`Hosted::Code::Pool`), then formatted through `Hosted::Code::Pretty`.
+//!   builder (`Hosted::Code::Pool`), then formatted through
+//!   `Hosted::Code::Pretty`.
 //! - `MUST NOT` write; the Handler renderer owns the artefact text.
 
 /// Render the per-wire owner and stock-channel tables.
-pub fn Fn(Owners:&super::Rows) -> String {
-
+pub fn Fn(Owners: &super::Rows) -> String {
 	let mut Wire_Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut Wires:Vec<u16> = Vec::new();
+	let mut Wires: Vec<u16> = Vec::new();
 
-	let mut Classes:Vec<u16> = Vec::new();
+	let mut Classes: Vec<u16> = Vec::new();
 
-	let mut Details:Vec<u16> = Vec::new();
+	let mut Details: Vec<u16> = Vec::new();
 
 	for Row in &Owners.Wires {
 		Wires.push(Wire_Pool.Intern(&Row.Wire));
@@ -32,13 +32,13 @@ pub fn Fn(Owners:&super::Rows) -> String {
 
 	let mut Stock_Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut Channels:Vec<u16> = Vec::new();
+	let mut Channels: Vec<u16> = Vec::new();
 
-	let mut Dispositions:Vec<u16> = Vec::new();
+	let mut Dispositions: Vec<u16> = Vec::new();
 
-	let mut Targets:Vec<u16> = Vec::new();
+	let mut Targets: Vec<u16> = Vec::new();
 
-	let mut Reasons:Vec<u16> = Vec::new();
+	let mut Reasons: Vec<u16> = Vec::new();
 
 	for Row in &Owners.Stock {
 		Channels.push(Stock_Pool.Intern(&Row.Channel));
@@ -52,13 +52,13 @@ pub fn Fn(Owners:&super::Rows) -> String {
 
 	let mut Native_Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut Native_Wires:Vec<u16> = Vec::new();
+	let mut Native_Wires: Vec<u16> = Vec::new();
 
-	let mut Methods:Vec<u16> = Vec::new();
+	let mut Methods: Vec<u16> = Vec::new();
 
-	let mut Native_Classes:Vec<u16> = Vec::new();
+	let mut Native_Classes: Vec<u16> = Vec::new();
 
-	let mut Native_Details:Vec<u16> = Vec::new();
+	let mut Native_Details: Vec<u16> = Vec::new();
 
 	for Row in &Owners.NativeHost {
 		Native_Wires.push(Native_Pool.Intern(&Row.Wire));
@@ -70,7 +70,7 @@ pub fn Fn(Owners:&super::Rows) -> String {
 		Native_Details.push(Native_Pool.Intern(&Row.Detail));
 	}
 
-	let Notifications:Vec<String> = Owners
+	let Notifications: Vec<String> = Owners
 		.Notifications
 		.iter()
 		.map(|Row| Hosted::Code::Literal::Fn(&Row.Method))
@@ -86,41 +86,65 @@ pub fn Fn(Owners:&super::Rows) -> String {
 
 	let Wire_Columns = [
 		Hosted::Code::Pool::Pool::Render_Column_u16("WIRE_OWNER_WIRE", &Wires),
-
-		Hosted::Code::Pool::Pool::Render_Column_u16("WIRE_OWNER_CLASS", &Classes),
-
-		Hosted::Code::Pool::Pool::Render_Column_u16("WIRE_OWNER_DETAIL", &Details),
+		Hosted::Code::Pool::Pool::Render_Column_u16(
+			"WIRE_OWNER_CLASS",
+			&Classes,
+		),
+		Hosted::Code::Pool::Pool::Render_Column_u16(
+			"WIRE_OWNER_DETAIL",
+			&Details,
+		),
 	];
 
 	let Stock_Strings = Stock_Pool.Render_Strings("STOCK_CHANNEL_STRINGS");
 
 	let Stock_Columns = [
-		Hosted::Code::Pool::Pool::Render_Column_u16("STOCK_CHANNEL_CHANNEL", &Channels),
-
-		Hosted::Code::Pool::Pool::Render_Column_u16("STOCK_CHANNEL_DISPOSITION", &Dispositions),
-
-		Hosted::Code::Pool::Pool::Render_Column_u16("STOCK_CHANNEL_TARGET", &Targets),
-
-		Hosted::Code::Pool::Pool::Render_Column_u16("STOCK_CHANNEL_REASON", &Reasons),
+		Hosted::Code::Pool::Pool::Render_Column_u16(
+			"STOCK_CHANNEL_CHANNEL",
+			&Channels,
+		),
+		Hosted::Code::Pool::Pool::Render_Column_u16(
+			"STOCK_CHANNEL_DISPOSITION",
+			&Dispositions,
+		),
+		Hosted::Code::Pool::Pool::Render_Column_u16(
+			"STOCK_CHANNEL_TARGET",
+			&Targets,
+		),
+		Hosted::Code::Pool::Pool::Render_Column_u16(
+			"STOCK_CHANNEL_REASON",
+			&Reasons,
+		),
 	];
 
 	let Native_Strings = Native_Pool.Render_Strings("NATIVE_HOST_STRINGS");
 
 	let Native_Columns = [
-		Hosted::Code::Pool::Pool::Render_Column_u16("NATIVE_HOST_WIRE", &Native_Wires),
-
-		Hosted::Code::Pool::Pool::Render_Column_u16("NATIVE_HOST_METHOD", &Methods),
-
-		Hosted::Code::Pool::Pool::Render_Column_u16("NATIVE_HOST_CLASS", &Native_Classes),
-
-		Hosted::Code::Pool::Pool::Render_Column_u16("NATIVE_HOST_DETAIL", &Native_Details),
+		Hosted::Code::Pool::Pool::Render_Column_u16(
+			"NATIVE_HOST_WIRE",
+			&Native_Wires,
+		),
+		Hosted::Code::Pool::Pool::Render_Column_u16(
+			"NATIVE_HOST_METHOD",
+			&Methods,
+		),
+		Hosted::Code::Pool::Pool::Render_Column_u16(
+			"NATIVE_HOST_CLASS",
+			&Native_Classes,
+		),
+		Hosted::Code::Pool::Pool::Render_Column_u16(
+			"NATIVE_HOST_DETAIL",
+			&Native_Details,
+		),
 	];
 
 	let Wire_Text = Hosted::Code::Pool::Pool::Render_Text_Fn("Wire_Owner_Text");
 
-	let Stock_Text = Hosted::Code::Pool::Pool::Render_Text_Fn("Stock_Channel_Text");
+	let Stock_Text =
+		Hosted::Code::Pool::Pool::Render_Text_Fn("Stock_Channel_Text");
 
-	let Native_Text = Hosted::Code::Pool::Pool::Render_Text_Fn("Native_Host_Text");
+	let Native_Text =
+		Hosted::Code::Pool::Pool::Render_Text_Fn("Native_Host_Text");
 
 	let Tokens = quote! {
 		/// Per-wire IPC owner classification: one row per Common IPC wire.

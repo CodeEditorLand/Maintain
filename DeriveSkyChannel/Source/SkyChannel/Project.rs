@@ -22,4 +22,4 @@ pub mod Emit;
 pub mod Listen;
 
 /// The record schema these values are written against.
-pub const Schema:&str = "Land.Channel.Sky/0";
+pub const Schema: &str = "Land.Channel.Sky/0";

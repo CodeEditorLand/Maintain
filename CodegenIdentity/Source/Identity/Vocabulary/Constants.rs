@@ -19,19 +19,20 @@
 //!   bytes differ, and publishes the derived rows into the shared store.
 
 /// The provenance producer stamp.
-pub const Producer:&str = "Maintain Codegen Identity";
+pub const Producer: &str = "Maintain Codegen Identity";
 
 /// The derived-row provenance stamp.
-pub const Provenance:&str = "Maintain.Codegen.Identity@identifier-vocabulary/1";
+pub const Provenance: &str =
+	"Maintain.Codegen.Identity@identifier-vocabulary/1";
 
 /// The generated Rust vocabulary module.
-pub const Rust:&str =
+pub const Rust: &str =
 	"Element/Common/Configuration/Source/Generated/IdentifierVocabulary.rs";
 
 /// The generated shared Rust context-key catalog module.
-pub const ContextKey_Rust:&str =
+pub const ContextKey_Rust: &str =
 	"Element/Common/Configuration/Source/Generated/ContextKey.rs";
 
 /// The generated shared TypeScript context-key catalog module.
-pub const ContextKey_TypeScript:&str =
+pub const ContextKey_TypeScript: &str =
 	"Element/Common/TypeScript/Generated/ContextKey.ts";

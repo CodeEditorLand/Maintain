@@ -5,4 +5,4 @@
 //! - `Const`: the generated declarations target.
 
 /// The generated declarations.
-pub const Const:&str = "Element/Sky/Source/Function/Sky/Bridge/Services.d.ts";
+pub const Const: &str = "Element/Sky/Source/Function/Sky/Bridge/Services.d.ts";

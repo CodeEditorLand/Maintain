@@ -13,20 +13,19 @@
 /// Validate every table key against the generated `MainThreadProtocol`
 /// inventory and every value against the wire vocabulary.
 pub fn Fn(
-	Table:&Table::RecordTable,
+	Table: &Table::RecordTable,
 
-	Context:&MainContext::SourceMainContext,
+	Context: &MainContext::SourceMainContext,
 
-	Vocabulary:&Vocabulary::CheckVocabulary,
+	Vocabulary: &Vocabulary::CheckVocabulary,
 ) -> Report::CheckReportRow {
+	let mut Resolved: Vec<String> = Vec::new();
 
-	let mut Resolved:Vec<String> = Vec::new();
+	let mut Unresolved: Vec<String> = Vec::new();
 
-	let mut Unresolved:Vec<String> = Vec::new();
+	let mut Dangling: Vec<(String, String)> = Vec::new();
 
-	let mut Dangling:Vec<(String, String)> = Vec::new();
-
-	let mut Evidence:Vec<(String, String)> = Vec::new();
+	let mut Evidence: Vec<(String, String)> = Vec::new();
 
 	for Each in &Table.Entry {
 		match Context
@@ -34,7 +33,6 @@ pub fn Fn(
 			.get(&Each.Shape)
 			.map(|Methods| Methods.contains(&Each.Method))
 			.unwrap_or(false)
-
 		{
 			true => Resolved.push(Each.Key.clone()),
 

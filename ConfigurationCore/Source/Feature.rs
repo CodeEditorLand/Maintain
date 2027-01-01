@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ConfigurationCoreFeature`: one declared feature flag: `Description`, `Default` and
-//!   `DependsOn`, all optional.
+//! - `ConfigurationCoreFeature`: one declared feature flag: `Description`,
+//!   `Default` and `DependsOn`, all optional.
 //! - `Fn(Flags) -> BBTreeMap<String, String>`: turns each resolved flag into a
 //!   `FEATURE_<NAME>` variable, where `NAME` is the flag name upper-cased with
 //!   `-` replaced by `_`, and the value is `bool::to_string()`.
@@ -27,7 +27,6 @@ pub mod Flags;
 /// One declared feature flag.
 #[derive(Debug, Deserialize, Clone)]
 pub struct ConfigurationCoreFeature {
-
 	/// The prose that describes the feature.
 	#[serde(rename = "description")]
 	pub Description: Option<String>,
@@ -45,11 +44,8 @@ pub struct ConfigurationCoreFeature {
 // Struct`).
 Carrier::Define_Container_Kind!(
 	ConfigurationCoreFeatureKind,
-
 	"ConfigurationCoreConfigurationCoreFeature",
-
 	ConfigurationCoreFeature,
-
 	Columns = ["Description", "Default", "DependsOn"]
 );
 
@@ -58,12 +54,10 @@ pub type ConfigurationCoreFeatureContainer =
 	Carrier::Row<ConfigurationCoreFeatureKind>;
 
 impl ConfigurationCoreFeature {
-
 	/// Wraps this ConfigurationCoreFeature row as one canonical Container row.
 	pub fn As_Container(&self) -> ConfigurationCoreFeatureContainer {
 		ConfigurationCoreFeatureContainer::From_Body(
 			String::from("ConfigurationCoreConfigurationCoreFeature"),
-
 			self.clone(),
 		)
 	}

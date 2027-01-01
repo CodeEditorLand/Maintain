@@ -10,8 +10,7 @@
 //!   shared contract.
 
 /// The fixture render is deterministic and its provenance resolves.
-pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
-
+pub fn Fn(StorePath: &Path, SourceRoot: &Path) -> Result<(), String> {
 	if !StorePath.exists() {
 		return Ok(());
 	}
@@ -35,14 +34,11 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	for Each in &Channels {
 		if !crate::Environment::Verify::Resolves::Fn(
 			SourceRoot,
-
 			&Each.Module,
-
 			Each.Line,
 		) {
 			return Err(format!(
 				"channel {} provenance does not resolve: {}:{:?}",
-
 				Each.ID, Each.Module, Each.Line
 			));
 		}
@@ -57,14 +53,11 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	for Each in &Services {
 		if !crate::Environment::Verify::Resolves::Fn(
 			SourceRoot,
-
 			&Each.Module,
-
 			Each.Line,
 		) {
 			return Err(format!(
 				"service {} provenance does not resolve: {}:{:?}",
-
 				Each.ID, Each.Module, Each.Line
 			));
 		}

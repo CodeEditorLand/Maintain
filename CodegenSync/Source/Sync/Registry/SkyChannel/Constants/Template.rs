@@ -5,4 +5,4 @@
 //! - `Const`: compiled `SkyChannels.ts` template (Rest, build time).
 
 /// Compiled `SkyChannels.ts` template (Rest, build time).
-pub const Const:&str = Compile::Template!("Source/Sync/SkyChannels.ts");
+pub const Const: &str = Compile::Template!("Source/Sync/SkyChannels.ts");

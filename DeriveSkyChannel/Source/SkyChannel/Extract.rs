@@ -40,20 +40,20 @@
 //!   reference with at least two module segments (a call callee or a
 //!   function-pointer table entry), in source order; it descends into macro
 //!   token groups whose tokens parse as a block or match arms.
-//! - `Resolve(Emits:&[Emit::ProjectEmit], Helpers:&[Helper]) -> Vec<Emit::ProjectEmit>`:
-//!   adds one emit row per helper reference whose module path suffix (at least
-//!   two segments, longest suffix first) matches the module path of a scanned
-//!   file that emits a wire, so the live caller file is recorded in
-//!   `EmittedFrom`.
+//! - `Resolve(Emits:&[Emit::ProjectEmit], Helpers:&[Helper]) ->
+//!   Vec<Emit::ProjectEmit>`: adds one emit row per helper reference whose
+//!   module path suffix (at least two segments, longest suffix first) matches
+//!   the module path of a scanned file that emits a wire, so the live caller
+//!   file is recorded in `EmittedFrom`.
 //! - `TypeScript(Text:&str, Path:&str, Events:&[Event::Struct]) ->
-//!   Result<Vec<Listen::ProjectListen>, Vec<String>>`: parses one TypeScript module
-//!   and returns every `listen`/`Register` call with a `sky://` string literal
-//!   plus every `SkyEvent.<Variant>` member resolved through `Events`, in
-//!   source order.
+//!   Result<Vec<Listen::ProjectListen>, Vec<String>>`: parses one TypeScript
+//!   module and returns every `listen`/`Register` call with a `sky://` string
+//!   literal plus every `SkyEvent.<Variant>` member resolved through `Events`,
+//!   in source order.
 //! - `Join(Emits:&[Emit::ProjectEmit], Listens:&[Listen::ProjectListen]) ->
-//!   Vec<Channel::ProjectChannelRow>`: folds both sides into one row per channel, in
-//!   wire-name order (`BBTreeMap`), keeping the emitter files in input order
-//!   and listing each emitting file once.
+//!   Vec<Channel::ProjectChannelRow>`: folds both sides into one row per
+//!   channel, in wire-name order (`BBTreeMap`), keeping the emitter files in
+//!   input order and listing each emitting file once.
 //! - `MUST` match the callee by its identifier, never by a substring of the
 //!   file text (mechanism: `syn` and OXC visitors).
 //! - `MUST` ignore comments and string contents that are not call arguments

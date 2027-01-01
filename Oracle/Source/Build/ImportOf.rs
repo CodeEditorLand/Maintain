@@ -10,9 +10,8 @@
 //! - One leaf of `Oracle::Build`; the parent module owns the shared contract.
 
 /// One import declaration as a module edge.
-pub fn Fn(Statement:&ImportDeclaration) -> Import {
-
-	let mut Names:Vec<String> = Vec::new();
+pub fn Fn(Statement: &ImportDeclaration) -> Import {
+	let mut Names: Vec<String> = Vec::new();
 
 	match &Statement.specifiers {
 		Some(It) => {
@@ -49,7 +48,7 @@ pub fn Fn(Statement:&ImportDeclaration) -> Import {
 	Import {
 		Names,
 
-		Specifier:Statement.source.value.as_str().unwrap_or("").to_string(),
+		Specifier: Statement.source.value.as_str().unwrap_or("").to_string(),
 
 		TypeOnly,
 	}

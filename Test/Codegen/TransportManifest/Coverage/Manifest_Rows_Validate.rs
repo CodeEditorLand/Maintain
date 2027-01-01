@@ -3,7 +3,6 @@
 /// Every generated manifest row validates and every id is unique.
 #[test]
 fn Manifest_Rows_Validate() {
-
 	let Model = crate::Support::Model::Fn();
 
 	Validate::Manifest(&Model.Entries, &Model.Channels)
@@ -17,76 +16,59 @@ fn Manifest_Rows_Validate() {
 
 	assert_eq!(
 		Catalog.Channels.len(),
-
 		Model.Channels.len(),
-
 		"catalog channels"
 	);
 
 	assert!(Catalog.Channel("Reverse").is_some(), "reverse channel");
 
-	let mut IDs:BBTreeSet<&str> = BBTreeSet::new();
+	let mut IDs: BBTreeSet<&str> = BBTreeSet::new();
 
 	for Each in &Model.Entries {
-		assert!(
-			!Each.NoticeID.is_empty(),
-
-			"entry row NoticeID is non-empty"
-		);
+		assert!(!Each.NoticeID.is_empty(), "entry row NoticeID is non-empty");
 
 		assert!(
 			IDs.insert(Each.NoticeID.as_str()),
-
 			"duplicate entry id {}",
-
 			Each.NoticeID
 		);
 	}
 
-	let mut Channel_IDs:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Channel_IDs: BBTreeSet<&str> = BBTreeSet::new();
 
 	for Each in &Model.Channels {
-		assert!(
-			!Each.NoticeID.is_empty(),
-
-			"channel row NoticeID is non-empty"
-		);
+		assert!(!Each.NoticeID.is_empty(), "channel row NoticeID is non-empty");
 
 		assert!(
 			Channel_IDs.insert(Each.NoticeID.as_str()),
-
 			"duplicate channel id {}",
-
 			Each.NoticeID
 		);
 	}
 
-	let mut Classified:BBTreeSet<String> = BBTreeSet::new();
+	let mut Classified: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Classified_IDs:BBTreeSet<String> = BBTreeSet::new();
+	let mut Classified_IDs: BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in &Model.Classified {
-		assert!(!Each.NoticeID.is_empty(), "classification NoticeID is non-empty");
+		assert!(
+			!Each.NoticeID.is_empty(),
+			"classification NoticeID is non-empty"
+		);
 
 		assert!(
 			Classified_IDs.insert(Each.NoticeID.clone()),
-
 			"duplicate classification id {}",
-
 			Each.NoticeID
 		);
 
 		assert!(
 			Classified.insert(format!(
 				"{}|{}|{}",
-
 				Each.Body.Source, Each.Body.ID, Each.Body.Reason
 			)),
-
 			"duplicate classification {} {}",
-
 			Each.Body.Source,
-
 			Each.Body.ID
 		);
 	}
@@ -98,7 +80,6 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeSet;
-
 use Common::{
 	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
 	Transport::Manifest::{
@@ -107,13 +88,11 @@ use Common::{
 		Validate,
 	},
 };
-
 use Generator::Fact;
-
 use LibraryMaintain::Codegen::Engine::{All, Run, Verb};
-
 use ::CodegenTransport::Output::Transport as TransportCodegen;
-
-use ::Derive::{Relay};
-
-use ::DeriveTransport::{Transport, Transport::{Extract, Policy, Project}};
+use ::Derive::Relay;
+use ::DeriveTransport::{
+	Transport,
+	Transport::{Extract, Policy, Project},
+};

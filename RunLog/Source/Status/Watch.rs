@@ -14,13 +14,11 @@
 //! - Does not decide whether watch mode is enabled; the caller passes it.
 
 /// Print the watch-mode status line of one run.
-pub fn Fn(Enabled:bool) {
-
+pub fn Fn(Enabled: bool) {
 	match Enabled {
 		true => {
 			Report::Detail(
 				Word::Note,
-
 				&[&format!("Watch mode {}", "enabled".green())],
 			);
 		},
@@ -32,7 +30,5 @@ pub fn Fn(Enabled:bool) {
 }
 
 use colored::Colorize;
-
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Runtime::Report;

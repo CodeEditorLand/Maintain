@@ -7,25 +7,27 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScriptCollector`;
-//!   the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScriptCollector`; the
+//!   parent module owns the shared contract.
 
-impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for ListenTypeScriptCollector<'a> {
-
+impl<'a> Syntactic::TypeScript::Traverse::Visit<'a>
+	for ListenTypeScriptCollector<'a>
+{
 	/// Record a `listen`/`Register` call with a `sky://` string literal.
 	fn visit_call_expression(
 		&mut self,
 
-		Node:&Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'a>,
+		Node: &Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'a>,
 	) {
 		if let Some(Name) = CallName(&Node.callee) {
 			if Name == "listen" || Name == "Register" {
 				if let Some(Wire) = FirstArgument(&Node.arguments) {
 					if Wire.starts_with("sky://") {
 						self.Found.push(Listen::ProjectListen {
-							File:self.File.to_string(),
+							File: self.File.to_string(),
 
-							Name:Wire,
+							Name: Wire,
 						});
 					}
 				}
@@ -39,7 +41,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for ListenTypeScriptCollecto
 	fn visit_static_member_expression(
 		&mut self,
 
-		Node:&Syntactic::TypeScript::Oxc::Ast::ast::StaticMemberExpression<'a>,
+		Node: &Syntactic::TypeScript::Oxc::Ast::ast::StaticMemberExpression<'a>,
 	) {
 		if let Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(
 			Object,
@@ -50,12 +52,11 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for ListenTypeScriptCollecto
 					.Events
 					.iter()
 					.find(|Each| Each.Variant == Node.property.name.as_str())
-
 				{
 					self.Found.push(Listen::ProjectListen {
-						File:self.File.to_string(),
+						File: self.File.to_string(),
 
-						Name:Each.Wire.clone(),
+						Name: Each.Wire.clone(),
 					});
 				}
 			}

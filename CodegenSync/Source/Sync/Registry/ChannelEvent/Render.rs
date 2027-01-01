@@ -14,9 +14,8 @@
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
 /// Render the derived rows as TypeScript.
-pub fn Fn(Rows:&[Row]) -> ErrorResultType<String> {
-
-	let mut Order:Vec<&str> = Vec::new();
+pub fn Fn(Rows: &[Row]) -> ErrorResultType<String> {
+	let mut Order: Vec<&str> = Vec::new();
 
 	for Each in Rows {
 		if !Order.contains(&Each.Channel.as_str()) {
@@ -24,27 +23,23 @@ pub fn Fn(Rows:&[Row]) -> ErrorResultType<String> {
 		}
 	}
 
-	let Patches:[(String, Value); 1] = [(
+	let Patches: [(String, Value); 1] = [(
 		"ChannelEventRows".to_string(),
-
 		Value::Object({
-			let Eliminated:Vec<(String, Value)> = Order
+			let Eliminated: Vec<(String, Value)> = Order
 				.iter()
 				.map(|Channel| {
 					(
 						(*Channel).to_string(),
-
 						Value::Object({
-							let Eliminated:Vec<(String, Value)> = Rows
+							let Eliminated: Vec<(String, Value)> = Rows
 								.iter()
 								.filter(|Each| Each.Channel == *Channel)
 								.map(|Each| {
 									(
 										Each.Event.clone(),
-
 										Value::Object(vec![(
 											"Channel".to_string(),
-
 											Value::String(Each.Wire.clone()),
 										)]),
 									)
@@ -62,7 +57,9 @@ pub fn Fn(Rows:&[Row]) -> ErrorResultType<String> {
 	)];
 
 	let Rendered = Render::Fn(super::Constants::Template::Const, &Patches)
-		.map_err(|Each| RuntimeErrorEnum::Manifest(format!("ChannelEvent: {Each}")))?;
+		.map_err(|Each| {
+			RuntimeErrorEnum::Manifest(format!("ChannelEvent: {Each}"))
+		})?;
 
 	Ok(Rendered)
 }
@@ -71,7 +68,6 @@ use Syntactic::TypeScript::{
 	Machine::Entry::Render,
 	Model::Value::ModelValueEnum as Value,
 };
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use super::Row::ChannelEventRowRow as Row;

@@ -25,7 +25,6 @@
 pub fn Sample_Map(
 	Samples: &[Hosted::Stage::Budget::Sample],
 ) -> BBTreeMap<String, Vec<u64>> {
-
 	let mut Out = BBTreeMap::new();
 
 	for Each in Samples {
@@ -43,7 +42,6 @@ pub fn Build_Samples(
 
 	Sources: &BBTreeMap<String, Vec<String>>,
 ) -> Vec<Hosted::Stage::Budget::Sample> {
-
 	let mut Out = Vec::new();
 
 	for Row in Rows {
@@ -82,7 +80,6 @@ pub fn Evaluate_Rows(
 
 	Measured: &BBTreeMap<String, Vec<u64>>,
 ) -> Vec<Hosted::Stage::Budget::Evaluation_Row> {
-
 	let mut Out = Vec::new();
 
 	for Row in Rows {
@@ -98,9 +95,7 @@ pub fn Evaluate_Rows(
 
 		let Policy = Hosted::Stage::Budget::Policy::New(
 			Row.Regression_Basis_Points,
-
 			Row.Improvement_Basis_Points,
-
 			Row.Minimum_Samples,
 		);
 
@@ -133,7 +128,6 @@ pub fn Build_Report(
 
 	Measured: Vec<Hosted::Stage::Budget::Sample>,
 ) -> Hosted::Stage::Budget::Report {
-
 	let Baseline_Map = Sample_Map(&Baseline);
 
 	let Measured_Map = Sample_Map(&Measured);
@@ -145,7 +139,6 @@ pub fn Build_Report(
 
 /// Fail only on meaningful regressions; summarize every regressed row.
 pub fn Check(Report: &Hosted::Stage::Budget::Report) -> Result<(), String> {
-
 	let Regressions = Report.Regressions();
 
 	if Regressions.is_empty() {
@@ -169,15 +162,10 @@ pub fn Check(Report: &Hosted::Stage::Budget::Report) -> Result<(), String> {
 
 		Parts.push(format!(
 			"{} baseline={} measured={} ratio={} tolerance={}bp",
-
 			Row.Benchmark,
-
 			Baseline,
-
 			Measured,
-
 			Ratio,
-
 			Row.Evaluation.Tolerance_Basis_Points
 		));
 	}

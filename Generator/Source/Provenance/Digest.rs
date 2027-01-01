@@ -13,8 +13,8 @@
 //!   one ledger input/output. `Inputs(Root, Declared)` returns the same input
 //!   rows for a declared list in declaration order. Inputs are `File`,
 //!   `Directory`, `Glob`, `Missing` or `Symbolic`; outputs are `File`,
-//!   `Directory`, `Section`, `Missing` and
-//!   carry their `CheckedIn`/`BuildOnly` policy.
+//!   `Directory`, `Section`, `Missing` and carry their `CheckedIn`/`BuildOnly`
+//!   policy.
 //! - `Input_With` / `Output_With` and `Fresh_Certificate_With` /
 //!   `Resolve_Certificate_Row_With` accept one caller-owned
 //!   `Store::Derived::Read::Snapshot` so an operation verifies every derived
@@ -58,20 +58,17 @@ use std::path::Path;
 use bbtree::unsync::BBTreeMap;
 
 /// SHA-256 and byte length of one file.
-pub fn File(Path:&Path) -> Result<(String, u64), String> {
-
+pub fn File(Path: &Path) -> Result<(String, u64), String> {
 	Hosted::Digest::Tree::File(Path)
 }
 
 /// Digest one directory tree.
-pub fn Directory(Dir:&Path) -> Result<(String, u64), String> {
-
+pub fn Directory(Dir: &Path) -> Result<(String, u64), String> {
 	Hosted::Digest::Tree::Directory(Dir)
 }
 
 /// Digest the files matched by one root-relative glob pattern.
-pub fn Glob(Root:&Path, Pattern:&str) -> Result<(String, u64), String> {
-
+pub fn Glob(Root: &Path, Pattern: &str) -> Result<(String, u64), String> {
 	Hosted::Digest::Tree::Glob(Root, Pattern)
 }
 
@@ -84,11 +81,10 @@ pub fn Glob(Root:&Path, Pattern:&str) -> Result<(String, u64), String> {
 /// and keys stay unchanged. Every other row and domain uses
 /// `Hosted::Certificate::Fresh` directly.
 pub fn Fresh_Certificate(
-	Certificate:&Hosted::Derivation::Certificate,
+	Certificate: &Hosted::Derivation::Certificate,
 
-	Root:&Path,
+	Root: &Path,
 ) -> Vec<Hosted::Certificate::Problem> {
-
 	let Snapshot = match Certificate_Uses_Derived(Certificate) {
 		true => Open_Derived_Snapshot(Root),
 
@@ -101,18 +97,15 @@ pub fn Fresh_Certificate(
 /// Freshness verification with one caller-owned derived read snapshot shared
 /// by every certificate row resolved in the operation.
 pub fn Fresh_Certificate_With(
-	Certificate:&Hosted::Derivation::Certificate,
+	Certificate: &Hosted::Derivation::Certificate,
 
-	Root:&Path,
+	Root: &Path,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
+	Snapshot: Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Vec<Hosted::Certificate::Problem> {
-
 	Hosted::Certificate::Fresh_With(
 		Certificate,
-
 		Root,
-
 		Resolve_Certificate_Row_With(Certificate, Root, Snapshot),
 	)
 }
@@ -128,9 +121,9 @@ pub fn Fresh_Certificate_With(
 /// `Hosted::Derivation::Drift::Verify_Certificate_With` so gates and the
 /// provenance manifest use one resolver.
 pub fn Resolve_Certificate_Row(
-	Certificate:&Hosted::Derivation::Certificate,
+	Certificate: &Hosted::Derivation::Certificate,
 
-	Root:&Path,
+	Root: &Path,
 ) -> impl Fn(
 	&Hosted::Certificate::DigestRow,
 
@@ -138,7 +131,6 @@ pub fn Resolve_Certificate_Row(
 ) -> Option<Result<(String, u64), String>>
 + Sync
 + 'static {
-
 	let Snapshot = match Certificate_Uses_Derived(Certificate) {
 		true => Open_Derived_Snapshot(Root),
 
@@ -157,11 +149,11 @@ pub fn Resolve_Certificate_Row(
 /// The owning generator's digest resolver over a caller-owned derived read
 /// snapshot shared by every row resolved in the operation.
 pub fn Resolve_Certificate_Row_With<'a>(
-	Certificate:&Hosted::Derivation::Certificate,
+	Certificate: &Hosted::Derivation::Certificate,
 
-	Root:&'a Path,
+	Root: &'a Path,
 
-	Snapshot:Option<&'a Store::Derived::Read::Snapshot::ReadSnapshotType>,
+	Snapshot: Option<&'a Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> impl Fn(
 	&Hosted::Certificate::DigestRow,
 
@@ -169,21 +161,18 @@ pub fn Resolve_Certificate_Row_With<'a>(
 ) -> Option<Result<(String, u64), String>>
 + Sync
 + 'a {
-
 	let Digests = Certificate_Digests(Certificate, Root);
 
 	move |Row, _| Resolve_Certificate_Digest(Row, &Digests, Root, Snapshot)
 }
 
 fn Certificate_Digests(
-	Certificate:&Hosted::Derivation::Certificate,
+	Certificate: &Hosted::Derivation::Certificate,
 
-	Root:&Path,
+	Root: &Path,
 ) -> Option<BBTreeMap<String, String>> {
-
 	match Certificate.Domain == crate::KnowledgeDCE::Contract::Domain_ID
 		&& Certificate.Inputs.iter().any(|Row| Row.Kind == "Glob")
-
 	{
 		true => crate::KnowledgeDCE::Digest::Digests_Only(Root).ok(),
 
@@ -192,9 +181,8 @@ fn Certificate_Digests(
 }
 
 fn Certificate_Uses_Derived(
-	Certificate:&Hosted::Derivation::Certificate,
+	Certificate: &Hosted::Derivation::Certificate,
 ) -> bool {
-
 	Certificate
 		.Inputs
 		.iter()
@@ -203,15 +191,14 @@ fn Certificate_Uses_Derived(
 }
 
 fn Resolve_Certificate_Digest(
-	Row:&Hosted::Certificate::DigestRow,
+	Row: &Hosted::Certificate::DigestRow,
 
-	Digests:&Option<BBTreeMap<String, String>>,
+	Digests: &Option<BBTreeMap<String, String>>,
 
-	Root:&Path,
+	Root: &Path,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
+	Snapshot: Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Option<Result<(String, u64), String>> {
-
 	if Row.Kind == "Glob" {
 		return Digests
 			.as_ref()?
@@ -230,17 +217,15 @@ fn Resolve_Certificate_Digest(
 
 /// Whether a declared path names a `Target/Knowledge.redb#Derived<Kind>`
 /// section.
-pub fn Derived_Section_Path(Path:&str) -> bool {
-
+pub fn Derived_Section_Path(Path: &str) -> bool {
 	Clean(Path).starts_with("Target/Knowledge.redb#Derived")
 }
 
 /// Open one derived read snapshot when the store file exists; `None` when it
 /// is absent or cannot be opened so callers keep the per-kind error path.
 pub fn Open_Derived_Snapshot(
-	Root:&Path,
+	Root: &Path,
 ) -> Option<Store::Derived::Read::Snapshot::ReadSnapshotType> {
-
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	match Store.is_file() {
@@ -262,13 +247,12 @@ pub fn Open_Derived_Snapshot(
 /// output; `Read_Stage_Section` and `Restore_Stage_Section` share this one
 /// encoder.
 pub fn Section_Bytes(
-	Root:&Path,
+	Root: &Path,
 
-	Path:&str,
+	Path: &str,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
+	Snapshot: Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Option<Result<Vec<u8>, String>> {
-
 	let Section = Path.strip_prefix("Target/Knowledge.redb#")?;
 
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -305,7 +289,7 @@ pub fn Section_Bytes(
 			}
 
 			Store::Build::Plan::Read(&Store).and_then(|Rows| {
-				let Selected:Vec<&Store::Build::Plan::Type> =
+				let Selected: Vec<&Store::Build::Plan::Type> =
 					Rows.iter().filter(|Each| Each.ID.as_str() == ID).collect();
 
 				serde_json::to_vec(&Selected).map_err(|Why| Why.to_string())
@@ -318,7 +302,6 @@ pub fn Section_Bytes(
 			let Some(Kind) = Store::Derived::Kind::All()
 				.into_iter()
 				.find(|Kind| Kind.Name() == Name)
-
 			else {
 				return None;
 			};
@@ -353,7 +336,6 @@ pub fn Section_Bytes(
 				None => {
 					let Tables =
 						match crate::ContributionGraph::Facts::Store_Rows(Root)
-
 						{
 							Ok(Tables) => Tables,
 
@@ -362,7 +344,6 @@ pub fn Section_Bytes(
 
 					let Some((_, Bytes)) =
 						Tables.into_iter().find(|(Name, _)| *Name == Section)
-
 					else {
 						return None;
 					};
@@ -384,13 +365,12 @@ pub fn Section_Bytes(
 /// typed store tables. Every other row falls through to the canonical
 /// `Hosted::Digest::Tree` verifier.
 fn Section_Digest(
-	Root:&Path,
+	Root: &Path,
 
-	Path:&str,
+	Path: &str,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
+	Snapshot: Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Option<Result<(String, u64), String>> {
-
 	Section_Bytes(Root, Path, Snapshot).map(|Bytes| {
 		Bytes.map(|Bytes| {
 			(Hosted::Digest::Bytes::Fn(&Bytes), Bytes.len() as u64)
@@ -404,8 +384,10 @@ fn Section_Digest(
 /// same canonical row encoding `ContributionGraph::Facts::Store_Rows` uses
 /// for the contribution tables. `None` when the selector names no typed
 /// family table resolved here.
-fn Family_Table(Store:&Path, Section:&str) -> Option<Result<Vec<u8>, String>> {
-
+fn Family_Table(
+	Store: &Path,
+	Section: &str,
+) -> Option<Result<Vec<u8>, String>> {
 	let Bytes = match Section {
 		"Build.Freeze" => JSON_Rows(Store::Build::Freeze::Read(Store)),
 
@@ -562,27 +544,21 @@ fn Family_Table(Store:&Path, Section:&str) -> Option<Result<Vec<u8>, String>> {
 }
 
 /// Canonical JSON bytes of one typed store row list.
-fn JSON_Rows<T:serde::Serialize>(
-	Rows:Result<Vec<T>, String>,
+fn JSON_Rows<T: serde::Serialize>(
+	Rows: Result<Vec<T>, String>,
 ) -> Result<Vec<u8>, String> {
-
 	Rows.and_then(|Rows| {
 		serde_json::to_vec(&Rows).map_err(|Why| Why.to_string())
 	})
 }
 
 /// Deterministic text encoding of one derived row for a stable section digest.
-fn Encode_Derived_Row(Row:&Store::Derived::Row::DerivedRowType) -> String {
-
+fn Encode_Derived_Row(Row: &Store::Derived::Row::DerivedRowType) -> String {
 	let mut Out = format!(
 		"{}\t{}\t{}\t{}",
-
 		Row.Kind.Name(),
-
 		Row.Key,
-
 		Row.Provenance,
-
 		Row.Source_Digest
 	);
 
@@ -594,7 +570,9 @@ fn Encode_Derived_Row(Row:&Store::Derived::Row::DerivedRowType) -> String {
 		Out.push('=');
 
 		match &Column.Value {
-			Store::Derived::Value::DerivedValueEnum::Text(Text) => Out.push_str(Text),
+			Store::Derived::Value::DerivedValueEnum::Text(Text) => {
+				Out.push_str(Text)
+			},
 
 			Store::Derived::Value::DerivedValueEnum::Flag(Flag) => {
 				Out.push_str(if *Flag { "true" } else { "false" })
@@ -613,40 +591,37 @@ fn Encode_Derived_Row(Row:&Store::Derived::Row::DerivedRowType) -> String {
 	Out
 }
 
-fn Symbolic(Path:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
-
+fn Symbolic(Path: &str) -> super::Model::Digest_Row::ModelDigest_RowRow {
 	super::Model::Digest_Row::ModelDigest_RowRow {
-		Path:Path.to_string(),
+		Path: Path.to_string(),
 
-		Kind:String::from("Symbolic"),
+		Kind: String::from("Symbolic"),
 
-		SHA256:String::new(),
+		SHA256: String::new(),
 
-		Bytes:0,
+		Bytes: 0,
 
-		Policy:String::new(),
+		Policy: String::new(),
 	}
 }
 
-fn Missing(Path:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
-
+fn Missing(Path: &str) -> super::Model::Digest_Row::ModelDigest_RowRow {
 	super::Model::Digest_Row::ModelDigest_RowRow {
-		Path:Path.to_string(),
+		Path: Path.to_string(),
 
-		Kind:String::from("Missing"),
+		Kind: String::from("Missing"),
 
-		SHA256:String::new(),
+		SHA256: String::new(),
 
-		Bytes:0,
+		Bytes: 0,
 
-		Policy:String::new(),
+		Policy: String::new(),
 	}
 }
 
-fn Pathish(Text:&str) -> bool { Text.contains('/') || Text.contains('.') }
+fn Pathish(Text: &str) -> bool { Text.contains('/') || Text.contains('.') }
 
-pub fn Clean(Declared:&str) -> &str {
-
+pub fn Clean(Declared: &str) -> &str {
 	let Trimmed = Declared.trim();
 
 	match Trimmed.find(" (") {
@@ -657,37 +632,37 @@ pub fn Clean(Declared:&str) -> &str {
 }
 
 /// Classify and digest one declared input.
-pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
-
+pub fn Input(
+	Root: &Path,
+	Declared: &str,
+) -> super::Model::Digest_Row::ModelDigest_RowRow {
 	Input_With(Root, Declared, None)
 }
 
 /// Classify and digest every declared input in declaration order.
-pub fn Inputs(Root:&Path, Declared:&[&str]) -> Vec<super::Model::Digest_Row::ModelDigest_RowRow> {
-
+pub fn Inputs(
+	Root: &Path,
+	Declared: &[&str],
+) -> Vec<super::Model::Digest_Row::ModelDigest_RowRow> {
 	Declared.iter().map(|Each| Input(Root, *Each)).collect()
 }
 
 /// Classify and digest one declared input, reading derived sections from one
 /// caller-owned snapshot when present.
 pub fn Input_With(
-	Root:&Path,
+	Root: &Path,
 
-	Declared:&str,
+	Declared: &str,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
+	Snapshot: Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> super::Model::Digest_Row::ModelDigest_RowRow {
-
 	let Path = Clean(Declared);
 
 	let Has_Glob = Path.contains('*') || Path.contains('?');
 
 	if Path.is_empty()
-
 		|| (!Pathish(Path) && !Has_Glob)
-
 		|| (Path.contains(' ') && !Path.contains('/'))
-
 	{
 		return Symbolic(Path);
 	}
@@ -695,15 +670,15 @@ pub fn Input_With(
 	if Path.starts_with("Target/Knowledge.redb#") {
 		if let Some(Ok((SHA, Bytes))) = Section_Digest(Root, Path, Snapshot) {
 			return super::Model::Digest_Row::ModelDigest_RowRow {
-				Path:Path.to_string(),
+				Path: Path.to_string(),
 
-				Kind:String::from("File"),
+				Kind: String::from("File"),
 
-				SHA256:SHA,
+				SHA256: SHA,
 
 				Bytes,
 
-				Policy:String::new(),
+				Policy: String::new(),
 			};
 		}
 	}
@@ -713,15 +688,15 @@ pub fn Input_With(
 	if Full.is_file() {
 		if let Ok((SHA, Bytes)) = File(&Full) {
 			return super::Model::Digest_Row::ModelDigest_RowRow {
-				Path:Path.to_string(),
+				Path: Path.to_string(),
 
-				Kind:String::from("File"),
+				Kind: String::from("File"),
 
-				SHA256:SHA,
+				SHA256: SHA,
 
 				Bytes,
 
-				Policy:String::new(),
+				Policy: String::new(),
 			};
 		}
 	}
@@ -729,15 +704,15 @@ pub fn Input_With(
 	if Full.is_dir() {
 		if let Ok((SHA, Bytes)) = Directory(&Full) {
 			return super::Model::Digest_Row::ModelDigest_RowRow {
-				Path:Path.to_string(),
+				Path: Path.to_string(),
 
-				Kind:String::from("Directory"),
+				Kind: String::from("Directory"),
 
-				SHA256:SHA,
+				SHA256: SHA,
 
 				Bytes,
 
-				Policy:String::new(),
+				Policy: String::new(),
 			};
 		}
 	}
@@ -745,15 +720,15 @@ pub fn Input_With(
 	if Has_Glob {
 		if let Ok((SHA, Bytes)) = Glob(Root, Path) {
 			return super::Model::Digest_Row::ModelDigest_RowRow {
-				Path:Path.to_string(),
+				Path: Path.to_string(),
 
-				Kind:String::from("Glob"),
+				Kind: String::from("Glob"),
 
-				SHA256:SHA,
+				SHA256: SHA,
 
 				Bytes,
 
-				Policy:String::new(),
+				Policy: String::new(),
 			};
 		}
 	}
@@ -766,21 +741,22 @@ pub fn Input_With(
 }
 
 /// Classify and digest one declared output.
-pub fn Output(Root:&Path, Declared:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
-
+pub fn Output(
+	Root: &Path,
+	Declared: &str,
+) -> super::Model::Digest_Row::ModelDigest_RowRow {
 	Output_With(Root, Declared, None)
 }
 
 /// Classify and digest one declared output, reading derived sections from one
 /// caller-owned snapshot when present.
 pub fn Output_With(
-	Root:&Path,
+	Root: &Path,
 
-	Declared:&str,
+	Declared: &str,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
+	Snapshot: Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> super::Model::Digest_Row::ModelDigest_RowRow {
-
 	let (Path, Section) = match Declared.split_once('#') {
 		Some((Path, _)) => (Path, true),
 
@@ -810,9 +786,7 @@ pub fn Output_With(
 
 						false => "File",
 					},
-
 					SHA,
-
 					Bytes,
 				)
 			},
@@ -830,15 +804,15 @@ pub fn Output_With(
 	};
 
 	super::Model::Digest_Row::ModelDigest_RowRow {
-		Path:Declared.to_string(),
+		Path: Declared.to_string(),
 
-		Kind:Kind.to_string(),
+		Kind: Kind.to_string(),
 
-		SHA256:SHA,
+		SHA256: SHA,
 
 		Bytes,
 
-		Policy:Policy.to_string(),
+		Policy: Policy.to_string(),
 	}
 }
 
@@ -858,68 +832,60 @@ pub fn Output_With(
 /// parsed metadata reuse across runs. Mutex-backed maps keep the session
 /// `Sync` for the bounded parallel manifest and check pools.
 pub struct Session<'a> {
+	Root: &'a Path,
 
-	Root:&'a Path,
+	Snapshot: Option<&'a Store::Derived::Read::Snapshot::ReadSnapshotType>,
 
-	Snapshot:Option<&'a Store::Derived::Read::Snapshot::ReadSnapshotType>,
-
-	Persistent:Option<Hosted::Derivation::Incremental::Policy>,
+	Persistent: Option<Hosted::Derivation::Incremental::Policy>,
 
 	Inputs: std::sync::Mutex<
-		bbtree::unsync::BBTreeMap<String, super::Model::Digest_Row::ModelDigest_RowRow>,
-
+		bbtree::unsync::BBTreeMap<
+			String,
+			super::Model::Digest_Row::ModelDigest_RowRow,
+		>,
 	>,
 
 	Outputs: std::sync::Mutex<
-		bbtree::unsync::BBTreeMap<String, super::Model::Digest_Row::ModelDigest_RowRow>,
-
+		bbtree::unsync::BBTreeMap<
+			String,
+			super::Model::Digest_Row::ModelDigest_RowRow,
+		>,
 	>,
 
 	Files: std::sync::Mutex<
 		bbtree::unsync::BBTreeMap<String, Option<(String, u64)>>,
-
 	>,
 
 	Directories: std::sync::Mutex<
 		bbtree::unsync::BBTreeMap<String, Option<(String, u64)>>,
-
 	>,
 
 	Globs: std::sync::Mutex<
 		bbtree::unsync::BBTreeMap<String, Option<(String, u64)>>,
-
 	>,
 
 	Sections: std::sync::Mutex<
 		bbtree::unsync::BBTreeMap<
 			String,
-
 			Option<Result<(String, u64), String>>,
-
 		>,
-
 	>,
 
 	Certificate_Rows: std::sync::Mutex<
 		bbtree::unsync::BBTreeMap<
 			String,
-
 			Option<Result<(String, u64), String>>,
-
 		>,
-
 	>,
 
-	Knowledge_DCE:std::sync::OnceLock<Option<BBTreeMap<String, String>>>,
+	Knowledge_DCE: std::sync::OnceLock<Option<BBTreeMap<String, String>>>,
 }
 
-fn Lock<T>(Value:&std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
-
+fn Lock<T>(Value: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 	Value.lock().unwrap_or_else(|Each| Each.into_inner())
 }
 
-fn Certificate_Row_Path(Row:&Hosted::Certificate::DigestRow) -> &str {
-
+fn Certificate_Row_Path(Row: &Hosted::Certificate::DigestRow) -> &str {
 	if Row.Kind == "Section" {
 		Row.Path
 			.split_once('#')
@@ -931,23 +897,23 @@ fn Certificate_Row_Path(Row:&Hosted::Certificate::DigestRow) -> &str {
 }
 
 impl<'a> Session<'a> {
-
 	/// Start one session over `Root` and one derived read snapshot.
 	pub fn New(
-		Root:&'a Path,
+		Root: &'a Path,
 
-		Snapshot:Option<&'a Store::Derived::Read::Snapshot::ReadSnapshotType>,
+		Snapshot: Option<&'a Store::Derived::Read::Snapshot::ReadSnapshotType>,
 	) -> Self {
 		Hosted::Scan::Cache::Bind(Root);
 
 		let Persistent = match Hosted::Cache::Enabled::Fn() {
-			true => Some(Hosted::Derivation::Incremental::Policy::With_Root(
-				Hosted::Cache::Layout::Resolve(
-					Root,
-
-					Hosted::Cache::Layout::Kind::Scan,
-				),
-			)),
+			true => {
+				Some(Hosted::Derivation::Incremental::Policy::With_Root(
+					Hosted::Cache::Layout::Resolve(
+						Root,
+						Hosted::Cache::Layout::Kind::Scan,
+					),
+				))
+			},
 
 			false => None,
 		};
@@ -959,30 +925,30 @@ impl<'a> Session<'a> {
 
 			Persistent,
 
-			Inputs:std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
+			Inputs: std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
 
-			Outputs:std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
+			Outputs: std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
 
-			Files:std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
+			Files: std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
 
-			Directories:std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
+			Directories: std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
 
-			Globs:std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
+			Globs: std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
 
-			Sections:std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
+			Sections: std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
 
-			Certificate_Rows:std::sync::Mutex::new(
+			Certificate_Rows: std::sync::Mutex::new(
 				bbtree::unsync::BBTreeMap::new(),
 			),
 
-			Knowledge_DCE:std::sync::OnceLock::new(),
+			Knowledge_DCE: std::sync::OnceLock::new(),
 		}
 	}
 
 	/// The root this session reads.
 	pub fn Root(&self) -> &Path { self.Root }
 
-	fn File_Digest(&self, Full:&Path) -> Option<(String, u64)> {
+	fn File_Digest(&self, Full: &Path) -> Option<(String, u64)> {
 		let Key = Full.to_string_lossy().into_owned();
 
 		if let Some(Found) = Lock(&self.Files).get(&Key) {
@@ -995,10 +961,12 @@ impl<'a> Session<'a> {
 					.ok()
 			},
 
-			None => match File(Full) {
-				Ok((SHA, Bytes)) => Some((SHA, Bytes)),
+			None => {
+				match File(Full) {
+					Ok((SHA, Bytes)) => Some((SHA, Bytes)),
 
-				Err(_) => None,
+					Err(_) => None,
+				}
 			},
 		};
 
@@ -1007,7 +975,7 @@ impl<'a> Session<'a> {
 		Value
 	}
 
-	fn Directory_Digest(&self, Full:&Path) -> Option<(String, u64)> {
+	fn Directory_Digest(&self, Full: &Path) -> Option<(String, u64)> {
 		let Key = Full.to_string_lossy().into_owned();
 
 		if let Some(Found) = Lock(&self.Directories).get(&Key) {
@@ -1025,7 +993,7 @@ impl<'a> Session<'a> {
 		Value
 	}
 
-	fn Glob_Digest(&self, Pattern:&str) -> Option<(String, u64)> {
+	fn Glob_Digest(&self, Pattern: &str) -> Option<(String, u64)> {
 		if let Some(Found) = Lock(&self.Globs).get(Pattern) {
 			return Found.clone();
 		}
@@ -1044,7 +1012,7 @@ impl<'a> Session<'a> {
 	fn Section_Digest(
 		&self,
 
-		Selector:&str,
+		Selector: &str,
 	) -> Option<Result<(String, u64), String>> {
 		if let Some(Found) = Lock(&self.Sections).get(Selector) {
 			return Found.clone();
@@ -1058,7 +1026,10 @@ impl<'a> Session<'a> {
 	}
 
 	/// Classify and digest one declared input, memoized for this session.
-	pub fn Input(&self, Declared:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
+	pub fn Input(
+		&self,
+		Declared: &str,
+	) -> super::Model::Digest_Row::ModelDigest_RowRow {
 		let Path = Clean(Declared).to_string();
 
 		if let Some(Found) = Lock(&self.Inputs).get(&Path) {
@@ -1072,15 +1043,15 @@ impl<'a> Session<'a> {
 		Row
 	}
 
-	fn Compute_Input(&self, Path:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
+	fn Compute_Input(
+		&self,
+		Path: &str,
+	) -> super::Model::Digest_Row::ModelDigest_RowRow {
 		let Has_Glob = Path.contains('*') || Path.contains('?');
 
 		if Path.is_empty()
-
 			|| (!Pathish(Path) && !Has_Glob)
-
 			|| (Path.contains(' ') && !Path.contains('/'))
-
 		{
 			return Symbolic(Path);
 		}
@@ -1088,15 +1059,15 @@ impl<'a> Session<'a> {
 		if Path.starts_with("Target/Knowledge.redb#") {
 			if let Some(Ok((SHA, Bytes))) = self.Section_Digest(Path) {
 				return super::Model::Digest_Row::ModelDigest_RowRow {
-					Path:Path.to_string(),
+					Path: Path.to_string(),
 
-					Kind:String::from("File"),
+					Kind: String::from("File"),
 
-					SHA256:SHA,
+					SHA256: SHA,
 
 					Bytes,
 
-					Policy:String::new(),
+					Policy: String::new(),
 				};
 			}
 		}
@@ -1106,15 +1077,15 @@ impl<'a> Session<'a> {
 		if Full.is_file() {
 			if let Some((SHA, Bytes)) = self.File_Digest(&Full) {
 				return super::Model::Digest_Row::ModelDigest_RowRow {
-					Path:Path.to_string(),
+					Path: Path.to_string(),
 
-					Kind:String::from("File"),
+					Kind: String::from("File"),
 
-					SHA256:SHA,
+					SHA256: SHA,
 
 					Bytes,
 
-					Policy:String::new(),
+					Policy: String::new(),
 				};
 			}
 		}
@@ -1122,15 +1093,15 @@ impl<'a> Session<'a> {
 		if Full.is_dir() {
 			if let Some((SHA, Bytes)) = self.Directory_Digest(&Full) {
 				return super::Model::Digest_Row::ModelDigest_RowRow {
-					Path:Path.to_string(),
+					Path: Path.to_string(),
 
-					Kind:String::from("Directory"),
+					Kind: String::from("Directory"),
 
-					SHA256:SHA,
+					SHA256: SHA,
 
 					Bytes,
 
-					Policy:String::new(),
+					Policy: String::new(),
 				};
 			}
 		}
@@ -1138,15 +1109,15 @@ impl<'a> Session<'a> {
 		if Has_Glob {
 			if let Some((SHA, Bytes)) = self.Glob_Digest(Path) {
 				return super::Model::Digest_Row::ModelDigest_RowRow {
-					Path:Path.to_string(),
+					Path: Path.to_string(),
 
-					Kind:String::from("Glob"),
+					Kind: String::from("Glob"),
 
-					SHA256:SHA,
+					SHA256: SHA,
 
 					Bytes,
 
-					Policy:String::new(),
+					Policy: String::new(),
 				};
 			}
 		}
@@ -1159,7 +1130,10 @@ impl<'a> Session<'a> {
 	}
 
 	/// Classify and digest one declared output, memoized for this session.
-	pub fn Output(&self, Declared:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
+	pub fn Output(
+		&self,
+		Declared: &str,
+	) -> super::Model::Digest_Row::ModelDigest_RowRow {
 		if let Some(Found) = Lock(&self.Outputs).get(Declared) {
 			return Found.clone();
 		}
@@ -1174,7 +1148,7 @@ impl<'a> Session<'a> {
 	fn Compute_Output(
 		&self,
 
-		Declared:&str,
+		Declared: &str,
 	) -> super::Model::Digest_Row::ModelDigest_RowRow {
 		let (Path, Section) = match Declared.split_once('#') {
 			Some((Path, _)) => (Path, true),
@@ -1205,9 +1179,7 @@ impl<'a> Session<'a> {
 
 							false => "File",
 						},
-
 						SHA,
-
 						Bytes,
 					)
 				},
@@ -1225,15 +1197,15 @@ impl<'a> Session<'a> {
 		};
 
 		super::Model::Digest_Row::ModelDigest_RowRow {
-			Path:Declared.to_string(),
+			Path: Declared.to_string(),
 
-			Kind:Kind.to_string(),
+			Kind: Kind.to_string(),
 
-			SHA256:SHA,
+			SHA256: SHA,
 
 			Bytes,
 
-			Policy:Policy.to_string(),
+			Policy: Policy.to_string(),
 		}
 	}
 
@@ -1246,7 +1218,7 @@ impl<'a> Session<'a> {
 	}
 
 	fn Certificate_Uses_Knowledge_DCE(
-		Certificate:&Hosted::Derivation::Certificate,
+		Certificate: &Hosted::Derivation::Certificate,
 	) -> bool {
 		Certificate.Domain == crate::KnowledgeDCE::Contract::Domain_ID
 			&& Certificate.Inputs.iter().any(|Row| Row.Kind == "Glob")
@@ -1259,19 +1231,16 @@ impl<'a> Session<'a> {
 	pub fn Certificate_Row(
 		&self,
 
-		Certificate:&Hosted::Derivation::Certificate,
+		Certificate: &Hosted::Derivation::Certificate,
 
-		Row:&Hosted::Certificate::DigestRow,
+		Row: &Hosted::Certificate::DigestRow,
 	) -> Option<Result<(String, u64), String>> {
 		let DCE = Self::Certificate_Uses_Knowledge_DCE(Certificate);
 
 		let Key = format!(
 			"{}\u{1f}{}\u{1f}{}",
-
 			if DCE { "dce" } else { "canonical" },
-
 			Row.Kind,
-
 			Row.Path
 		);
 
@@ -1289,9 +1258,9 @@ impl<'a> Session<'a> {
 	fn Compute_Certificate_Row(
 		&self,
 
-		DCE:bool,
+		DCE: bool,
 
-		Row:&Hosted::Certificate::DigestRow,
+		Row: &Hosted::Certificate::DigestRow,
 	) -> Option<Result<(String, u64), String>> {
 		if Row.Kind == "Glob" {
 			if DCE {
@@ -1340,9 +1309,9 @@ impl<'a> Session<'a> {
 	fn Certificate_Row_State(
 		&self,
 
-		Certificate:&Hosted::Derivation::Certificate,
+		Certificate: &Hosted::Derivation::Certificate,
 
-		Row:&Hosted::Certificate::DigestRow,
+		Row: &Hosted::Certificate::DigestRow,
 	) -> (&'static str, String, u64) {
 		if let Some(Custom) = self.Certificate_Row(Certificate, Row) {
 			return match Custom {
@@ -1351,13 +1320,10 @@ impl<'a> Session<'a> {
 				Err(Why) => {
 					(
 						"Unreadable",
-
 						Hosted::Stage::Digest_Parts(&[
 							"land.provenance-certificate-error/1",
-
 							Why.as_str(),
 						]),
-
 						0,
 					)
 				},
@@ -1382,13 +1348,10 @@ impl<'a> Session<'a> {
 
 								(
 									"Unreadable",
-
 									Hosted::Stage::Digest_Parts(&[
 										"land.provenance-certificate-error/1",
-
 										Lossy.as_ref(),
 									]),
-
 									0,
 								)
 							},
@@ -1412,13 +1375,10 @@ impl<'a> Session<'a> {
 
 						(
 							"Unreadable",
-
 							Hosted::Stage::Digest_Parts(&[
 								"land.provenance-certificate-error/1",
-
 								Lossy.as_ref(),
 							]),
-
 							0,
 						)
 					},
@@ -1436,13 +1396,10 @@ impl<'a> Session<'a> {
 					None => {
 						(
 							"Unreadable",
-
 							Hosted::Stage::Digest_Parts(&[
 								"land.provenance-certificate-error/1",
-
 								Row.Path.as_str(),
 							]),
-
 							0,
 						)
 					},
@@ -1461,26 +1418,26 @@ impl<'a> Session<'a> {
 	pub fn Certificate_Section_Root(
 		&self,
 
-		Certificate:&Hosted::Derivation::Certificate,
+		Certificate: &Hosted::Derivation::Certificate,
 
-		Rows:&[Hosted::Certificate::DigestRow],
+		Rows: &[Hosted::Certificate::DigestRow],
 	) -> String {
-		let Current:Vec<super::Model::Digest_Row::ModelDigest_RowRow> = Rows
+		let Current: Vec<super::Model::Digest_Row::ModelDigest_RowRow> = Rows
 			.iter()
 			.map(|Row| {
 				let (State, SHA, Bytes) =
 					self.Certificate_Row_State(Certificate, Row);
 
 				super::Model::Digest_Row::ModelDigest_RowRow {
-					Path:Row.Path.clone(),
+					Path: Row.Path.clone(),
 
-					Kind:format!("{}\u{1f}{State}", Row.Kind),
+					Kind: format!("{}\u{1f}{State}", Row.Kind),
 
-					SHA256:SHA,
+					SHA256: SHA,
 
 					Bytes,
 
-					Policy:Row.Policy.clone(),
+					Policy: Row.Policy.clone(),
 				}
 			})
 			.collect();
@@ -1495,13 +1452,12 @@ impl<'a> Session<'a> {
 /// falls through to `Hosted::Certificate::Fresh_With`'s canonical verifier,
 /// preserving exact problem codes and details.
 pub fn Fresh_Certificate_Session(
-	Certificate:&Hosted::Derivation::Certificate,
+	Certificate: &Hosted::Derivation::Certificate,
 
-	Root:&Path,
+	Root: &Path,
 
-	Session:&Session<'_>,
+	Session: &Session<'_>,
 ) -> Vec<Hosted::Certificate::Problem> {
-
 	Hosted::Certificate::Fresh_With(Certificate, Root, |Row, _| {
 		Session.Certificate_Row(Certificate, Row)
 	})
@@ -1513,17 +1469,15 @@ pub fn Fresh_Certificate_Session(
 ///
 /// This is the input identity a stage cache records for a generator or
 /// derivation whose inputs are declared in the typed registry ledger.
-pub fn Declared_Inputs_Digest(Root:&Path, Declared:&[&str]) -> String {
-
+pub fn Declared_Inputs_Digest(Root: &Path, Declared: &[&str]) -> String {
 	let Snapshot = match Declared.iter().any(|Each| Derived_Section_Path(Each))
-
 	{
 		true => Open_Derived_Snapshot(Root),
 
 		false => None,
 	};
 
-	let Parts:Vec<String> = Declared
+	let Parts: Vec<String> = Declared
 		.iter()
 		.map(|Each| {
 			let Row = Input_With(Root, Each, Snapshot.as_ref());
@@ -1532,7 +1486,7 @@ pub fn Declared_Inputs_Digest(Root:&Path, Declared:&[&str]) -> String {
 		})
 		.collect();
 
-	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 	Hosted::Stage::Digest_Parts(&Refs)
 }
@@ -1543,13 +1497,11 @@ pub fn Declared_Inputs_Digest(Root:&Path, Declared:&[&str]) -> String {
 /// missing and the next probe returns `Output_Missing` instead of omitting
 /// the declaration.
 pub fn Declared_Outputs(
-	Root:&Path,
+	Root: &Path,
 
-	Declared:&[&str],
+	Declared: &[&str],
 ) -> Vec<Hosted::Stage::Cache::Output> {
-
 	let Snapshot = match Declared.iter().any(|Each| Derived_Section_Path(Each))
-
 	{
 		true => Open_Derived_Snapshot(Root),
 
@@ -1562,9 +1514,9 @@ pub fn Declared_Outputs(
 			let Row = Output_With(Root, Each, Snapshot.as_ref());
 
 			Hosted::Stage::Cache::Output {
-				At:(*Each).to_string(),
+				At: (*Each).to_string(),
 
-				Digest:match Row.Kind.as_str() {
+				Digest: match Row.Kind.as_str() {
 					"Missing" => String::new(),
 
 					_ => Row.SHA256,
@@ -1577,11 +1529,10 @@ pub fn Declared_Outputs(
 /// Whether every recorded declared output still exists with its recorded
 /// digest; an empty recorded list is `Missing` because it proves no output.
 pub fn Declared_Outputs_Current(
-	Root:&Path,
+	Root: &Path,
 
-	Outputs:&[Hosted::Stage::Cache::Output],
+	Outputs: &[Hosted::Stage::Cache::Output],
 ) -> Hosted::Stage::Cache::Output_State {
-
 	if Outputs.is_empty() {
 		return Hosted::Stage::Cache::Output_State::Missing;
 	}
@@ -1614,11 +1565,10 @@ pub fn Declared_Outputs_Current(
 /// names a `Target/Knowledge.redb#<Section>` selector; `None` for file,
 /// file-section, directory and virtual rows.
 pub fn Read_Stage_Section(
-	Root:&Path,
+	Root: &Path,
 
-	Output:&Hosted::Stage::Cache::Output,
+	Output: &Hosted::Stage::Cache::Output,
 ) -> Option<Vec<u8>> {
-
 	if !Output.At.starts_with("Target/Knowledge.redb#") {
 		return None;
 	}
@@ -1638,13 +1588,12 @@ pub fn Read_Stage_Section(
 /// upstream facts and build-plan selectors) have no typed restore hook here
 /// and stay local-verified.
 pub fn Restore_Stage_Section(
-	Root:&Path,
+	Root: &Path,
 
-	Output:&Hosted::Stage::Cache::Output,
+	Output: &Hosted::Stage::Cache::Output,
 
-	Bytes:&[u8],
+	Bytes: &[u8],
 ) -> bool {
-
 	if Hosted::Digest::Bytes::Fn(Bytes) != Output.Digest {
 		return false;
 	}
@@ -1666,7 +1615,6 @@ pub fn Restore_Stage_Section(
 	let Some(Kind) = Store::Derived::Kind::All()
 		.into_iter()
 		.find(|Kind| Kind.Name() == Name)
-
 	else {
 		return false;
 	};
@@ -1699,11 +1647,10 @@ pub fn Restore_Stage_Section(
 /// Decode canonical `Encode_Derived_Row` lines back into typed rows for one
 /// kind; requires the decoded rows to re-encode to exactly `Bytes`.
 fn Decode_Derived_Rows(
-	Kind:Store::Derived::Kind::DerivedKindEnum,
+	Kind: Store::Derived::Kind::DerivedKindEnum,
 
-	Bytes:&[u8],
+	Bytes: &[u8],
 ) -> Option<Vec<Store::Derived::Row::DerivedRowType>> {
-
 	if Bytes.is_empty() {
 		return Some(Vec::new());
 	}
@@ -1714,16 +1661,16 @@ fn Decode_Derived_Rows(
 
 	let Schema = Store::Derived::Schema::For::Fn(Kind);
 
-	let mut Rows:Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
+	let mut Rows: Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	for Line in Body.split('\n') {
-		let Fields:Vec<&str> = Line.split('\t').collect();
+		let Fields: Vec<&str> = Line.split('\t').collect();
 
 		if Fields.len() < 4 || Fields[0] != Kind.Name() {
 			return None;
 		}
 
-		let mut Values:Vec<Store::Derived::Column::DerivedColumn> = Vec::new();
+		let mut Values: Vec<Store::Derived::Column::DerivedColumn> = Vec::new();
 
 		for Field in &Fields[4..] {
 			let (Name, Raw) = Field.split_once('=')?;
@@ -1736,7 +1683,9 @@ fn Decode_Derived_Rows(
 
 			let Value = match Declared.Shapes[0] {
 				Store::Derived::Schema::Shape::SchemaShapeEnum::Text => {
-					Store::Derived::Value::DerivedValueEnum::Text(Raw.to_string())
+					Store::Derived::Value::DerivedValueEnum::Text(
+						Raw.to_string(),
+					)
 				},
 
 				Store::Derived::Schema::Shape::SchemaShapeEnum::Flag => {
@@ -1750,24 +1699,26 @@ fn Decode_Derived_Rows(
 				},
 
 				Store::Derived::Schema::Shape::SchemaShapeEnum::Unsigned => {
-					Store::Derived::Value::DerivedValueEnum::Unsigned(Raw.parse().ok()?)
+					Store::Derived::Value::DerivedValueEnum::Unsigned(
+						Raw.parse().ok()?,
+					)
 				},
 
 				Store::Derived::Schema::Shape::SchemaShapeEnum::TextList => {
-					Store::Derived::Value::DerivedValueEnum::TextList(
-						match Raw.is_empty() {
-							true => Vec::new(),
+					Store::Derived::Value::DerivedValueEnum::TextList(match Raw
+						.is_empty()
+					{
+						true => Vec::new(),
 
-							false => {
-								Raw.split('\u{1f}').map(String::from).collect()
-							},
+						false => {
+							Raw.split('\u{1f}').map(String::from).collect()
 						},
-					)
+					})
 				},
 			};
 
 			Values.push(Store::Derived::Column::DerivedColumn {
-				Name:Name.to_string(),
+				Name: Name.to_string(),
 
 				Value,
 			});
@@ -1776,13 +1727,13 @@ fn Decode_Derived_Rows(
 		let Row = Store::Derived::Row::DerivedRowType {
 			Kind,
 
-			Key:Fields[1].to_string(),
+			Key: Fields[1].to_string(),
 
 			Values,
 
-			Provenance:Fields[2].to_string(),
+			Provenance: Fields[2].to_string(),
 
-			Source_Digest:Fields[3].to_string(),
+			Source_Digest: Fields[3].to_string(),
 		};
 
 		Row.Validate().ok()?;
@@ -1814,14 +1765,13 @@ fn Decode_Derived_Rows(
 /// identity.
 ///
 /// Only a digest is recorded; no environment value is stored or printed.
-pub fn Configuration_Digest(Configuration:&[(&str, &str)]) -> String {
-
-	let mut Parts:Vec<String> = Configuration
+pub fn Configuration_Digest(Configuration: &[(&str, &str)]) -> String {
+	let mut Parts: Vec<String> = Configuration
 		.iter()
 		.map(|(Name, Value)| format!("{Name}={Value}"))
 		.collect();
 
-	let mut Environment:Vec<(String, String)> =
+	let mut Environment: Vec<(String, String)> =
 		Hosted::Environment::Read::Variables_OS()
 			.into_iter()
 			.filter_map(|(Name, Value)| {
@@ -1839,7 +1789,7 @@ pub fn Configuration_Digest(Configuration:&[(&str, &str)]) -> String {
 		Parts.push(format!("environment:{Name}={Value}"));
 	}
 
-	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 	Hosted::Stage::Digest_Parts(&Refs)
 }
@@ -1847,21 +1797,14 @@ pub fn Configuration_Digest(Configuration:&[(&str, &str)]) -> String {
 /// Whether an environment variable only selects where cached artifacts live,
 /// whether caching is enabled, or cache tuning, and therefore never changes
 /// the bytes a stage produces.
-fn Cache_Location(Name:&str) -> bool {
-
-	const FIXED:&[&str] = &[
+fn Cache_Location(Name: &str) -> bool {
+	const FIXED: &[&str] = &[
 		"LAND_SHARED_CACHE",
-
 		"LAND_DERIVER_CACHE",
-
 		"LAND_DERIVER_CACHE_DIR",
-
 		"LAND_REACTOR_BUILD",
-
 		"LAND_FACT_CACHE",
-
 		"LAND_FACT_CACHE_DIR",
-
 		"LAND_FACT_SCAN_THREADS",
 	];
 
@@ -1873,30 +1816,28 @@ fn Cache_Location(Name:&str) -> bool {
 		.flat_map(|Kind| [Kind.Limits_Prefix(), Kind.Override_Env()])
 		.flatten();
 
-	FIXED
-		.iter()
-		.copied()
-		.chain(Layout_Prefixes)
-		.any(|Prefix| {
-			Name == Prefix
-				|| Name
-					.strip_prefix(Prefix)
-					.is_some_and(|Rest| Rest.starts_with('_'))
-		})
+	FIXED.iter().copied().chain(Layout_Prefixes).any(|Prefix| {
+		Name == Prefix
+			|| Name
+				.strip_prefix(Prefix)
+				.is_some_and(|Rest| Rest.starts_with('_'))
+	})
 }
 
 #[cfg(test)]
 mod Test {
 	use super::*;
 
-	fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
-		static NEXT:std::sync::atomic::AtomicUsize =
+	fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
+		static NEXT: std::sync::atomic::AtomicUsize =
 			std::sync::atomic::AtomicUsize::new(0);
 
 		let Temp = TestSupport::Scratch::Temp::Fn(
 			"land-provenance-section",
-
-			&format!("{Label}-{}", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)),
+			&format!(
+				"{Label}-{}",
+				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+			),
 		);
 
 		std::fs::create_dir_all(Temp.Root.join("Target"))
@@ -1906,46 +1847,46 @@ mod Test {
 	}
 
 	fn Row(
-		Key:&str,
+		Key: &str,
 
-		Authority:&str,
+		Authority: &str,
 
-		Channels:Vec<&str>,
+		Channels: Vec<&str>,
 
-		Deleted:u64,
+		Deleted: u64,
 	) -> Store::Derived::Row::DerivedRowType {
 		Store::Derived::Row::DerivedRowType {
-			Kind:Store::Derived::Kind::DerivedKindEnum::StateAuthority,
+			Kind: Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 
-			Key:Key.to_string(),
+			Key: Key.to_string(),
 
-			Values:vec![
+			Values: vec![
 				Store::Derived::Column::DerivedColumn {
-					Name:String::from("Authority"),
+					Name: String::from("Authority"),
 
-					Value:Store::Derived::Value::DerivedValueEnum::Text(
+					Value: Store::Derived::Value::DerivedValueEnum::Text(
 						Authority.to_string(),
 					),
 				},
-
 				Store::Derived::Column::DerivedColumn {
-					Name:String::from("Channels"),
+					Name: String::from("Channels"),
 
-					Value:Store::Derived::Value::DerivedValueEnum::TextList(
+					Value: Store::Derived::Value::DerivedValueEnum::TextList(
 						Channels.into_iter().map(String::from).collect(),
 					),
 				},
-
 				Store::Derived::Column::DerivedColumn {
-					Name:String::from("Deleted"),
+					Name: String::from("Deleted"),
 
-					Value:Store::Derived::Value::DerivedValueEnum::Unsigned(Deleted),
+					Value: Store::Derived::Value::DerivedValueEnum::Unsigned(
+						Deleted,
+					),
 				},
 			],
 
-			Provenance:String::from("test@1"),
+			Provenance: String::from("test@1"),
 
-			Source_Digest:String::new(),
+			Source_Digest: String::new(),
 		}
 	}
 
@@ -1959,15 +1900,12 @@ mod Test {
 
 		let Rows = vec![
 			Row("Authority", "Fixture", vec!["alpha", "beta"], 7),
-
 			Row("Second", "Other", Vec::new(), 0),
 		];
 
 		Store::Derived::Replace::Fn(
 			&Store,
-
 			Store::Derived::Kind::DerivedKindEnum::StateAuthority,
-
 			&Rows,
 		)
 		.expect("seed state authority rows");
@@ -1981,14 +1919,13 @@ mod Test {
 		let Digest = Hosted::Digest::Bytes::Fn(&Bytes);
 
 		let Output = Hosted::Stage::Cache::Output {
-			At:At.to_string(),
+			At: At.to_string(),
 
-			Digest:Digest.clone(),
+			Digest: Digest.clone(),
 		};
 
 		assert_eq!(
 			Read_Stage_Section(Root, &Output).as_deref(),
-
 			Some(Bytes.as_slice())
 		);
 
@@ -1996,9 +1933,7 @@ mod Test {
 		// canonical bytes and typed rows.
 		Store::Derived::Replace::Fn(
 			&Store,
-
 			Store::Derived::Kind::DerivedKindEnum::StateAuthority,
-
 			&[],
 		)
 		.expect("clear state authority rows");
@@ -2007,7 +1942,6 @@ mod Test {
 			Section_Bytes(Root, At, None)
 				.expect("cleared selector")
 				.expect("cleared bytes"),
-
 			Bytes
 		);
 
@@ -2016,17 +1950,14 @@ mod Test {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Store,
-
 				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			)
 			.expect("restored rows"),
-
 			Rows
 		);
 
 		assert_eq!(
 			Read_Stage_Section(Root, &Output).as_deref(),
-
 			Some(Bytes.as_slice())
 		);
 
@@ -2040,11 +1971,9 @@ mod Test {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Store,
-
 				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			)
 			.expect("rows unchanged"),
-
 			Rows
 		);
 
@@ -2055,9 +1984,9 @@ mod Test {
 				.to_vec();
 
 		let Invalid_Output = Hosted::Stage::Cache::Output {
-			At:At.to_string(),
+			At: At.to_string(),
 
-			Digest:Hosted::Digest::Bytes::Fn(&Invalid),
+			Digest: Hosted::Digest::Bytes::Fn(&Invalid),
 		};
 
 		assert!(!Restore_Stage_Section(Root, &Invalid_Output, &Invalid));
@@ -2065,35 +1994,33 @@ mod Test {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Store,
-
 				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			)
 			.expect("rows still unchanged"),
-
 			Rows
 		);
 
 		// Non-derived selectors and unknown kinds have no typed restore hook.
 		let Family = Hosted::Stage::Cache::Output {
-			At:String::from("Target/Knowledge.redb#Contract.Command"),
+			At: String::from("Target/Knowledge.redb#Contract.Command"),
 
-			Digest:Digest.clone(),
+			Digest: Digest.clone(),
 		};
 
 		assert!(!Restore_Stage_Section(Root, &Family, &Bytes));
 
 		let Unknown = Hosted::Stage::Cache::Output {
-			At:String::from("Target/Knowledge.redb#DerivedNoSuchKind"),
+			At: String::from("Target/Knowledge.redb#DerivedNoSuchKind"),
 
-			Digest:Digest.clone(),
+			Digest: Digest.clone(),
 		};
 
 		assert!(!Restore_Stage_Section(Root, &Unknown, &Bytes));
 
 		let File_Section = Hosted::Stage::Cache::Output {
-			At:String::from("Element/Other.ts#Section"),
+			At: String::from("Element/Other.ts#Section"),
 
-			Digest:Digest.clone(),
+			Digest: Digest.clone(),
 		};
 
 		assert!(Read_Stage_Section(Root, &File_Section).is_none());
@@ -2108,7 +2035,6 @@ mod Test {
 			Section_Bytes(&Fresh.Root, At, None)
 				.expect("fresh selector")
 				.expect("fresh bytes"),
-
 			Bytes
 		);
 	}
@@ -2118,19 +2044,21 @@ mod Test {
 		// FeatureGraph declares Reactor with both Text and Flag shapes; its
 		// canonical text is ambiguous and must be refused rather than guessed.
 		let Row = Store::Derived::Row::DerivedRowType {
-			Kind:Store::Derived::Kind::DerivedKindEnum::FeatureGraph,
+			Kind: Store::Derived::Kind::DerivedKindEnum::FeatureGraph,
 
-			Key:String::from("Node"),
+			Key: String::from("Node"),
 
-			Values:vec![Store::Derived::Column::DerivedColumn {
-				Name:String::from("Reactor"),
+			Values: vec![Store::Derived::Column::DerivedColumn {
+				Name: String::from("Reactor"),
 
-				Value:Store::Derived::Value::DerivedValueEnum::Text(String::from("true")),
+				Value: Store::Derived::Value::DerivedValueEnum::Text(
+					String::from("true"),
+				),
 			}],
 
-			Provenance:String::from("test@1"),
+			Provenance: String::from("test@1"),
 
-			Source_Digest:String::new(),
+			Source_Digest: String::new(),
 		};
 
 		let Text = format!("{}\n", Encode_Derived_Row(&Row));
@@ -2138,7 +2066,6 @@ mod Test {
 		assert!(
 			Decode_Derived_Rows(
 				Store::Derived::Kind::DerivedKindEnum::FeatureGraph,
-
 				Text.as_bytes(),
 			)
 			.is_none()
@@ -2147,21 +2074,21 @@ mod Test {
 		// A value containing a tab splits into an undeclared column and fails
 		// the exact re-encode round-trip.
 		let Tabbed = Store::Derived::Row::DerivedRowType {
-			Kind:Store::Derived::Kind::DerivedKindEnum::StateAuthority,
+			Kind: Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 
-			Key:String::from("Authority"),
+			Key: String::from("Authority"),
 
-			Values:vec![Store::Derived::Column::DerivedColumn {
-				Name:String::from("Authority"),
+			Values: vec![Store::Derived::Column::DerivedColumn {
+				Name: String::from("Authority"),
 
-				Value:Store::Derived::Value::DerivedValueEnum::Text(String::from(
-					"alpha\tNotAColumn=1",
-				)),
+				Value: Store::Derived::Value::DerivedValueEnum::Text(
+					String::from("alpha\tNotAColumn=1"),
+				),
 			}],
 
-			Provenance:String::from("test@1"),
+			Provenance: String::from("test@1"),
 
-			Source_Digest:String::new(),
+			Source_Digest: String::new(),
 		};
 
 		let Text = format!("{}\n", Encode_Derived_Row(&Tabbed));
@@ -2169,7 +2096,6 @@ mod Test {
 		assert!(
 			Decode_Derived_Rows(
 				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
-
 				Text.as_bytes(),
 			)
 			.is_none()
@@ -2180,7 +2106,6 @@ mod Test {
 		assert!(
 			Decode_Derived_Rows(
 				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
-
 				b"Other\tAuthority\ttest@1\t\tAuthority=x\n",
 			)
 			.is_none()
@@ -2189,7 +2114,6 @@ mod Test {
 		assert!(
 			Decode_Derived_Rows(
 				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
-
 				b"StateAuthority\tAuthority\ttest@1\t\tAuthority=x",
 			)
 			.is_none()
@@ -2198,7 +2122,6 @@ mod Test {
 
 	#[test]
 	fn SessionFreshnessMatchesCanonicalFreshnessForUnchangedChangedAndRemovedRows()
-
 	 {
 		let Temp = Temp("session-fresh");
 
@@ -2219,10 +2142,8 @@ mod Test {
 		let Inputs = vec![
 			Hosted::Certificate::DigestRow::From_File(Root, "Inputs/One.txt")
 				.expect("file row"),
-
 			Hosted::Certificate::DigestRow::From_Directory(Root, "Inputs/Tree")
 				.expect("directory row"),
-
 			Hosted::Certificate::DigestRow::From_Glob(Root, "Inputs/*.txt")
 				.expect("glob row"),
 		];
@@ -2234,40 +2155,40 @@ mod Test {
 		];
 
 		let Certificate = Hosted::Derivation::Certificate {
-			Schema:Hosted::Certificate::Schema.to_string(),
+			Schema: Hosted::Certificate::Schema.to_string(),
 
-			Machine:Hosted::Derivation::MachineVersion.to_string(),
+			Machine: Hosted::Derivation::MachineVersion.to_string(),
 
-			Domain:String::from("Maintain.Test"),
+			Domain: String::from("Maintain.Test"),
 
-			Generator:String::from("Maintain Test"),
+			Generator: String::from("Maintain Test"),
 
-			Version:String::from("test/1"),
+			Version: String::from("test/1"),
 
-			Input:Hosted::Derivation::Key(String::new()),
+			Input: Hosted::Derivation::Key(String::new()),
 
-			Key:Hosted::Derivation::Key(String::new()),
+			Key: Hosted::Derivation::Key(String::new()),
 
-			Dependencies:Vec::new(),
+			Dependencies: Vec::new(),
 
-			Stages:Vec::new(),
+			Stages: Vec::new(),
 
-			Inputs:Inputs.clone(),
+			Inputs: Inputs.clone(),
 
-			Outputs:Outputs.clone(),
+			Outputs: Outputs.clone(),
 
-			Findings:Vec::new(),
+			Findings: Vec::new(),
 
-			Invariants:Vec::new(),
+			Invariants: Vec::new(),
 
-			Regen:String::new(),
+			Regen: String::new(),
 
-			Policy:String::new(),
+			Policy: String::new(),
 
-			Metadata:Default::default(),
+			Metadata: Default::default(),
 		};
 
-		let Check = |Session:&Session<'_>| {
+		let Check = |Session: &Session<'_>| {
 			let Canonical = Fresh_Certificate(&Certificate, Root);
 
 			let Sessioned =
@@ -2332,7 +2253,6 @@ mod Test {
 		for Declared in ["File.txt", "Tree", "Missing.txt", "SymbolicName"] {
 			assert_eq!(
 				Session.Input(Declared),
-
 				Input_With(Root, Declared, None)
 			);
 		}
@@ -2340,7 +2260,6 @@ mod Test {
 		for Declared in ["Output.txt", "Tree", "Missing.txt"] {
 			assert_eq!(
 				Session.Output(Declared),
-
 				Output_With(Root, Declared, None)
 			);
 		}
@@ -2354,13 +2273,11 @@ mod Test {
 			for Prefix in [Kind.Limits_Prefix(), Kind.Override_Env()]
 				.into_iter()
 				.flatten()
-
 			{
 				assert!(Cache_Location(Prefix), "prefix {Prefix}");
 
 				assert!(
 					Cache_Location(&format!("{Prefix}_MAX_ENTRIES")),
-
 					"knob {Prefix}_MAX_ENTRIES"
 				);
 			}
@@ -2411,26 +2328,23 @@ mod Test {
 
 		assert_eq!(
 			Rows.iter().map(|Each| Each.Path.as_str()).collect::<Vec<&str>>(),
-
 			vec!["File.txt", "Tree", "Missing.txt", "SymbolicName"]
 		);
 
-		let Parts:Vec<String> = Rows
+		let Parts: Vec<String> = Rows
 			.iter()
 			.map(|Each| {
 				format!(
 					"{}\t{}\t{}\t{}",
-
 					Each.Path, Each.Kind, Each.SHA256, Each.Bytes
 				)
 			})
 			.collect();
 
-		let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+		let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 		assert_eq!(
 			Declared_Inputs_Digest(Root, &Declared),
-
 			Hosted::Stage::Digest_Parts(&Refs)
 		);
 	}

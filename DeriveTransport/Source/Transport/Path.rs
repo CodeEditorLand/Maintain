@@ -10,7 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Holds locations only; `DeriveTransport::Transport::Fn::Fn` owns the derivation.
+//! - Holds locations only; `DeriveTransport::Transport::Fn::Fn` owns the
+//!   derivation.
 //!
 //! Because: the fact tree and generated cross-check tables are one authored
 //! statement shared by the derivation and its audit.

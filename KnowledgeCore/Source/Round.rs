@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Store, Facts) -> Result<Outcome::RoundOutcomeRow, String>`: express one
-//!   round as a `Step(&State, Pass)` and drive it with `Kernel::Fix::Run::Fn`
-//!   (at most `Cap::Const` passes) until the state hash stops moving,
-//!   oscillates, or the cap is reached.
+//! - `Fn::Fn(Store, Facts) -> Result<Outcome::RoundOutcomeRow, String>`:
+//!   express one round as a `Step(&State, Pass)` and drive it with
+//!   `Kernel::Fix::Run::Fn` (at most `Cap::Const` passes) until the state hash
+//!   stops moving, oscillates, or the cap is reached.
 //! - `State::Fn(Store) -> Result<String, String>`: digest the sorted Service,
 //!   Artefact and Claim rows; a non-file store hashes as `"empty"`.
 //! - `MUST` ingest `Facts` only when its digest differs from the recorded clock

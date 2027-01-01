@@ -20,29 +20,27 @@
 /// The authored Services manifest.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct RecordManifest {
-
 	/// The manifest schema tag.
-	pub Schema:String,
+	pub Schema: String,
 
 	/// The tree-relative generated file this manifest renders.
-	pub Source:String,
+	pub Source: String,
 
 	/// The leading comment block of `Services.d.ts`.
-	pub Header:String,
+	pub Header: String,
 
 	/// The `__CEL_SERVICES__` declaration line.
-	pub Declare:String,
+	pub Declare: String,
 
 	/// The interface after which the declaration is emitted.
-	pub DeclareAfter:String,
+	pub DeclareAfter: String,
 
 	/// The interface rows, in source order.
-	pub Interfaces:Vec<Row>,
+	pub Interfaces: Vec<Row>,
 }
 
 /// The authored Services manifest rows.
 pub fn Fn() -> RecordManifest {
-
 	RecordManifest {
 		Schema:"Land.Sky.Services/1".to_string(),
 
@@ -5354,12 +5352,12 @@ pub fn Fn() -> RecordManifest {
 	}
 }
 
-
 /// Validates one RecordManifest row: Schema is required.
-pub fn Validate_RecordManifest(Body:&RecordManifest) -> Result<(), String> {
-
+pub fn Validate_RecordManifest(Body: &RecordManifest) -> Result<(), String> {
 	if Body.Schema.trim().is_empty() {
-		return Err(String::from("CodegenServicesRecordManifest: Schema is required"));
+		return Err(String::from(
+			"CodegenServicesRecordManifest: Schema is required",
+		));
 	}
 
 	Ok(())
@@ -5368,13 +5366,10 @@ pub fn Validate_RecordManifest(Body:&RecordManifest) -> Result<(), String> {
 // Canonical CodegenServicesRecordManifest Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordManifestKind,
-
 	"CodegenServicesRecordManifest",
-
 	RecordManifest,
-
-	Columns = ["Schema", "Source", "Header", "Declare", "DeclareAfter", "Interfaces"],
-
+	Columns =
+		["Schema", "Source", "Header", "Declare", "DeclareAfter", "Interfaces"],
 	Validate = Validate_RecordManifest
 );
 
@@ -5382,10 +5377,12 @@ Carrier::Define_Container_Kind!(
 pub type RecordManifestContainer = Carrier::Row<RecordManifestKind>;
 
 impl RecordManifest {
-
 	/// Wraps this RecordManifest row as one canonical Container row.
 	pub fn As_Container(&self) -> RecordManifestContainer {
-		RecordManifestContainer::From_Body(format!("CodegenServicesRecordManifest:{}", self.Schema), self.clone())
+		RecordManifestContainer::From_Body(
+			format!("CodegenServicesRecordManifest:{}", self.Schema),
+			self.clone(),
+		)
 	}
 }
 

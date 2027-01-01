@@ -6,178 +6,140 @@
 //!   event variant).
 
 /// The authored semantic bindings (channel → event method → Sky event variant).
-pub const Const:&[Binding] = &[
+pub const Const: &[Binding] = &[
 	Binding {
+		Channel: "configuration",
 
-		Channel:"configuration",
+		Event: "onDidChangeConfiguration",
 
-		Event:"onDidChangeConfiguration",
-
-		Variant:"ConfigurationChanged",
+		Variant: "ConfigurationChanged",
 	},
-
 	Binding {
+		Channel: "extensions",
 
-		Channel:"extensions",
+		Event: "onDidInstallExtension",
 
-		Event:"onDidInstallExtension",
-
-		Variant:"ExtensionsInstalled",
+		Variant: "ExtensionsInstalled",
 	},
-
 	Binding {
+		Channel: "extensions",
 
-		Channel:"extensions",
+		Event: "onDidUninstallExtension",
 
-		Event:"onDidUninstallExtension",
-
-		Variant:"ExtensionsUninstalled",
+		Variant: "ExtensionsUninstalled",
 	},
-
 	Binding {
+		Channel: "extensions",
 
-		Channel:"extensions",
+		Event: "onDidInstallExtensions",
 
-		Event:"onDidInstallExtensions",
-
-		Variant:"ExtensionsInstalled",
+		Variant: "ExtensionsInstalled",
 	},
-
 	Binding {
+		Channel: "extensions",
 
-		Channel:"extensions",
+		Event: "onInstallExtension",
 
-		Event:"onInstallExtension",
-
-		Variant:"ExtensionsInstalled",
+		Variant: "ExtensionsInstalled",
 	},
-
 	Binding {
+		Channel: "extensions",
 
-		Channel:"extensions",
+		Event: "onUninstallExtension",
 
-		Event:"onUninstallExtension",
-
-		Variant:"ExtensionsUninstalled",
+		Variant: "ExtensionsUninstalled",
 	},
-
-	Binding { Channel:"file", Event:"fileChange", Variant:"VFSFileChange" },
-
+	Binding { Channel: "file", Event: "fileChange", Variant: "VFSFileChange" },
 	Binding {
+		Channel: "lifecycle",
 
-		Channel:"lifecycle",
+		Event: "onDidChangePhase",
 
-		Event:"onDidChangePhase",
-
-		Variant:"LifecyclePhaseChanged",
+		Variant: "LifecyclePhaseChanged",
 	},
-
 	Binding {
+		Channel: "lifecycle",
 
-		Channel:"lifecycle",
+		Event: "onWillShutdown",
 
-		Event:"onWillShutdown",
-
-		Variant:"LifecycleWillShutdown",
+		Variant: "LifecycleWillShutdown",
 	},
-
 	Binding {
+		Channel: "localFilesystem",
 
-		Channel:"localFilesystem",
+		Event: "fileChange",
 
-		Event:"fileChange",
-
-		Variant:"VFSFileChange",
+		Variant: "VFSFileChange",
 	},
-
 	Binding {
+		Channel: "localPty",
 
-		Channel:"localPty",
+		Event: "onProcessData",
 
-		Event:"onProcessData",
-
-		Variant:"TerminalData",
+		Variant: "TerminalData",
 	},
-
 	Binding {
+		Channel: "localPty",
 
-		Channel:"localPty",
+		Event: "onProcessExit",
 
-		Event:"onProcessExit",
-
-		Variant:"TerminalExit",
+		Variant: "TerminalExit",
 	},
-
 	Binding {
+		Channel: "localPty",
 
-		Channel:"localPty",
+		Event: "onProcessReady",
 
-		Event:"onProcessReady",
-
-		Variant:"TerminalCreate",
+		Variant: "TerminalCreate",
 	},
-
 	Binding {
+		Channel: "localPty",
 
-		Channel:"localPty",
+		Event: "onDidChangeProperty",
 
-		Event:"onDidChangeProperty",
-
-		Variant:"TerminalPropertyChanged",
+		Variant: "TerminalPropertyChanged",
 	},
-
 	Binding {
+		Channel: "localPty",
 
-		Channel:"localPty",
+		Event: "onProcessReplay",
 
-		Event:"onProcessReplay",
-
-		Variant:"TerminalReplay",
+		Variant: "TerminalReplay",
 	},
-
 	Binding {
+		Channel: "storage",
 
-		Channel:"storage",
+		Event: "onDidChangeStorage",
 
-		Event:"onDidChangeStorage",
-
-		Variant:"StorageChanged",
+		Variant: "StorageChanged",
 	},
-
 	Binding {
+		Channel: "terminal",
 
-		Channel:"terminal",
+		Event: "onTerminalCreate",
 
-		Event:"onTerminalCreate",
-
-		Variant:"TerminalCreate",
+		Variant: "TerminalCreate",
 	},
-
 	Binding {
+		Channel: "terminal",
 
-		Channel:"terminal",
+		Event: "onTerminalData",
 
-		Event:"onTerminalData",
-
-		Variant:"TerminalData",
+		Variant: "TerminalData",
 	},
-
 	Binding {
+		Channel: "terminal",
 
-		Channel:"terminal",
+		Event: "onTerminalExit",
 
-		Event:"onTerminalExit",
-
-		Variant:"TerminalExit",
+		Variant: "TerminalExit",
 	},
-
 	Binding {
+		Channel: "workspaces",
 
-		Channel:"workspaces",
+		Event: "onDidChangeWorkspaceFolders",
 
-		Event:"onDidChangeWorkspaceFolders",
-
-		Variant:"WorkSpacesChanged",
+		Variant: "WorkSpacesChanged",
 	},
 ];
 

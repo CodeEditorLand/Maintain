@@ -7,12 +7,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Validate`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveReverse::Reverse::Validate`; the parent module owns the
+//!   shared contract.
 
 /// Split an `ExtHost*$*` legacy alias key into its prefix and `$` method.
-pub fn Fn(Key:&str) -> Option<(String, String)> {
-
+pub fn Fn(Key: &str) -> Option<(String, String)> {
 	let Index = Key.find('$')?;
 
 	if Index == 0 {

@@ -13,15 +13,14 @@
 /// One imported module carried into the tracked lowering.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub(in crate::Demand) struct Struct {
-
 	/// The repository-relative locator of the imported module.
-	pub Path:String,
+	pub Path: String,
 
 	/// The pinned source text of the imported module.
-	pub Text:String,
+	pub Text: String,
 
 	/// The exported class names imported from this module.
-	pub Names:Vec<String>,
+	pub Names: Vec<String>,
 }
 
 use serde::{Deserialize, Serialize};

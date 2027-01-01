@@ -7,9 +7,9 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Path`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveReverse::Reverse::Path`; the parent module owns the
+//!   shared contract.
 
 /// The Rest protocol schema facts read through
 /// `Build::Contract::Fact::Read::Fn`.
-pub const Const:&str = "schemas";
+pub const Const: &str = "schemas";

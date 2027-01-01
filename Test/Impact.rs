@@ -535,7 +535,6 @@ fn impact_graph_closure_terminates_on_cycles_and_is_deterministic() {
 
 	assert_eq!(
 		First,
-
 		vec![String::from("A"), String::from("B"), String::from("C")]
 	);
 
@@ -558,7 +557,6 @@ fn impact_graph_closure_terminates_on_cycles_and_is_deterministic() {
 
 #[test]
 fn impact_handles_rename_both_sides_and_empty_changes() {
-
 	let Root = Root();
 
 	let Empty = Impact::Query(&Root, &[]).expect("empty query");
@@ -635,22 +633,18 @@ fn impact_handles_rename_both_sides_and_empty_changes() {
 
 #[test]
 fn impact_shards_map_file_owner_generator_and_section() {
-
 	assert_eq!(
 		Shards::Of_Section("Contract.Service"),
-
 		vec![String::from("Contract")]
 	);
 
 	assert_eq!(
 		Shards::Of_Section("Target/Knowledge.redb#Upstream.Contribution"),
-
 		vec![String::from("Upstream")]
 	);
 
 	assert_eq!(
 		Shards::Of_Section("DerivedGenerationRegistry"),
-
 		vec![String::from("Derived")]
 	);
 
@@ -689,12 +683,10 @@ fn impact_shards_map_file_owner_generator_and_section() {
 }
 
 fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
-
 	static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 	let Temp = TestSupport::Scratch::Temp::Fn(
 		"land-test-impact-graph",
-
 		&format!("{Label}-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
 	);
 
@@ -706,7 +698,6 @@ fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
 
 #[test]
 fn impact_persist_round_trips_compact_rows_and_load_verifies() {
-
 	let _Guard = Serial::Fn();
 
 	let Temp = Temp("persist");
@@ -742,7 +733,6 @@ fn impact_persist_round_trips_compact_rows_and_load_verifies() {
 	if First.Recorded {
 		assert!(
 			Second.Hit,
-
 			"a recorded graph object must hit on the next persist"
 		);
 	}
@@ -754,7 +744,6 @@ fn impact_persist_round_trips_compact_rows_and_load_verifies() {
 
 #[test]
 fn impact_closure_exposes_cross_shard_and_cross_owner_invalidation() {
-
 	let Root = Root();
 
 	let Changed = vec![String::from(
@@ -765,17 +754,13 @@ fn impact_closure_exposes_cross_shard_and_cross_owner_invalidation() {
 
 	assert!(
 		Query.Impact_Owners.iter().any(|Each| Each == "Maintain"),
-
 		"{:?}",
-
 		Query.Impact_Owners
 	);
 
 	assert!(
 		Query.Impact_Owners.iter().any(|Each| Each == "Rest"),
-
 		"{:?}",
-
 		Query.Impact_Owners
 	);
 
@@ -815,7 +800,6 @@ fn impact_closure_exposes_cross_shard_and_cross_owner_invalidation() {
 
 	assert_eq!(
 		JSON["cross_shard"],
-
 		serde_json::json!(
 			Query
 				.Cross_Shard
@@ -841,9 +825,7 @@ fn impact_closure_exposes_cross_shard_and_cross_owner_invalidation() {
 
 	assert!(
 		Stage_Reasons.iter().any(|Each| Each.contains("fact family")),
-
 		"{:?}",
-
 		Stage_Reasons
 	);
 
@@ -867,7 +849,6 @@ fn impact_closure_exposes_cross_shard_and_cross_owner_invalidation() {
 
 #[test]
 fn impact_cross_dependencies_are_deterministic_and_transitive() {
-
 	let Dependencies =
 		Impact::Cross::Shard_Dependencies().expect("shard dependencies");
 
@@ -884,7 +865,6 @@ fn impact_cross_dependencies_are_deterministic_and_transitive() {
 
 	let Sorted = Dependencies.windows(2).all(|Pair| {
 		(Pair[0].From.as_str(), Pair[0].To.as_str())
-
 			<= (Pair[1].From.as_str(), Pair[1].To.as_str())
 	});
 
@@ -896,7 +876,6 @@ fn impact_cross_dependencies_are_deterministic_and_transitive() {
 
 	let (Shards, Edges) = Impact::Cross::Shard_Invalidation_Of(
 		&Graph,
-
 		&[String::from("Contract")],
 	);
 
@@ -932,7 +911,6 @@ fn impact_cross_dependencies_are_deterministic_and_transitive() {
 
 #[test]
 fn test_impact_plan_carries_impact_closure() {
-
 	let Root = Root();
 
 	let Request = LibraryMaintain::Test::Impact::Request {
@@ -953,17 +931,13 @@ fn test_impact_plan_carries_impact_closure() {
 			.Producers
 			.iter()
 			.any(|Each| Each == "Maintain.Codegen.Endpoint"),
-
 		"{:?}",
-
 		Plan.Impact.Producers
 	);
 
 	assert!(
 		Plan.Impact.Stages.iter().any(|Each| Each == "codegen"),
-
 		"{:?}",
-
 		Plan.Impact.Stages
 	);
 
@@ -987,7 +961,6 @@ fn test_impact_plan_carries_impact_closure() {
 
 #[test]
 fn impact_stage_selection_and_reasons_use_pipeline_stage_owner() {
-
 	let Root = Root();
 
 	let Request = Select::Request {
@@ -1030,7 +1003,6 @@ fn impact_stage_selection_and_reasons_use_pipeline_stage_owner() {
 
 #[test]
 fn impact_closure_json_matches_report_selection_projections() {
-
 	let Root = Root();
 
 	let Request = Select::Request {
@@ -1053,13 +1025,11 @@ fn impact_closure_json_matches_report_selection_projections() {
 
 	assert_eq!(
 		JSON,
-
 		Impact::Closure_JSON(&Root, &Request).expect("closure json")
 	);
 
 	assert_eq!(
 		JSON,
-
 		Impact::Closure_From_Plan(&Root, &Query.Plan).expect("closure plan")
 	);
 
@@ -1067,27 +1037,16 @@ fn impact_closure_json_matches_report_selection_projections() {
 
 	for Key in [
 		"artifacts",
-
 		"cross_owner",
-
 		"cross_shard",
-
 		"fact_families",
-
 		"full_fallback",
-
 		"mode",
-
 		"owners",
-
 		"producers",
-
 		"reasons",
-
 		"schema",
-
 		"shards",
-
 		"stages",
 	] {
 		assert!(JSON.get(Key).is_some(), "closure key {Key} missing");
@@ -1102,7 +1061,6 @@ fn impact_closure_json_matches_report_selection_projections() {
 
 	assert_eq!(
 		Counts.Fact_Families.Value(),
-
 		Closure.Fact_Families.len() as u64
 	);
 
@@ -1122,7 +1080,6 @@ fn impact_closure_json_matches_report_selection_projections() {
 
 	assert_eq!(
 		Counts.Total.Value(),
-
 		(Closure.Owners.len()
 			+ Closure.Fact_Families.len()
 			+ Closure.Producers.len()
@@ -1147,7 +1104,6 @@ fn impact_closure_json_matches_report_selection_projections() {
 
 	assert_eq!(
 		Selection_Impact.Producers.Value(),
-
 		Closure.Producers.len() as u64
 	);
 
@@ -1155,10 +1111,8 @@ fn impact_closure_json_matches_report_selection_projections() {
 
 	let Watch_Plan = LibraryMaintain::Build::Watch::Map(
 		&Root,
-
 		&LibraryMaintain::Build::Watch::Batch::From_Paths(
 			&Root,
-
 			&[String::from("Element/Maintain/Configuration/Source/Gate.rs")],
 		),
 	)
@@ -1182,5 +1136,4 @@ fn impact_closure_json_matches_report_selection_projections() {
 }
 
 use LibraryMaintain::Build::Pipeline::Stage;
-
 use TestSupport::{Environment, Scratch, Serial};

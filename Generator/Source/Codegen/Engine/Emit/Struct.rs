@@ -10,18 +10,17 @@
 //!
 //! ## Limits
 //!
-//! - `EngineEmit` does not tally emits, explain why a file did not change, or write
-//!   anything; the renderer and the generator own those.
+//! - `EngineEmit` does not tally emits, explain why a file did not change, or
+//!   write anything; the renderer and the generator own those.
 
 /// One artefact a generator wrote, or would write.
 #[derive(Debug, Clone)]
 pub struct EngineEmit {
-
 	/// The file the generator wrote, or would write.
-	pub Path:PathBuf,
+	pub Path: PathBuf,
 
 	/// Whether the bytes on disk differ from the bytes the run produced.
-	pub Changed:bool,
+	pub Changed: bool,
 }
 
 use std::path::PathBuf;

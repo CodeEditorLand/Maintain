@@ -19,9 +19,9 @@ fn PublishAggregateLinksMatchIndex() {
 	let Active = Active.trim_start_matches("rustdoc ").trim().to_string();
 
 	let Target = Scope::Struct {
-		Name:Render::Aggregate::Const.to_string(),
+		Name: Render::Aggregate::Const.to_string(),
 
-		Directory:At.clone(),
+		Directory: At.clone(),
 	};
 
 	let Outcome = Render::Aggregate::Build(&At, &Target, &Active)
@@ -29,7 +29,8 @@ fn PublishAggregateLinksMatchIndex() {
 
 	assert_eq!(Outcome.Code, 0);
 
-	let Manifest = Publish::Manifest::Fn(&At, &Target).expect("aggregate manifest");
+	let Manifest =
+		Publish::Manifest::Fn(&At, &Target).expect("aggregate manifest");
 
 	assert_eq!(Manifest.Base_URL, "https://rust.documentation.editor.land/");
 
@@ -37,15 +38,13 @@ fn PublishAggregateLinksMatchIndex() {
 
 	assert_eq!(Manifest.Links.len(), 2);
 
-	assert!(Manifest
-		.Links
-		.iter()
-		.any(|Each| Each.Name == "Alpha" && Each.URL == Publish::Host::Fn("Alpha")));
+	assert!(Manifest.Links.iter().any(|Each| {
+		Each.Name == "Alpha" && Each.URL == Publish::Host::Fn("Alpha")
+	}));
 
-	assert!(Manifest
-		.Links
-		.iter()
-		.any(|Each| Each.Name == "Beta" && Each.URL == Publish::Host::Fn("Beta")));
+	assert!(Manifest.Links.iter().any(|Each| {
+		Each.Name == "Beta" && Each.URL == Publish::Host::Fn("Beta")
+	}));
 
 	Publish::Verify::Fn(&At, &Target, None).expect("aggregate publish verify");
 
@@ -53,7 +52,8 @@ fn PublishAggregateLinksMatchIndex() {
 
 	let Page = fs::read_to_string(&Index).expect("index");
 
-	let Tampered = Page.replace(&Publish::Host::Fn("Beta"), "https://example.invalid/");
+	let Tampered =
+		Page.replace(&Publish::Host::Fn("Beta"), "https://example.invalid/");
 
 	assert_ne!(Tampered, Page);
 
@@ -64,17 +64,7 @@ fn PublishAggregateLinksMatchIndex() {
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::DocumentationCore::{
-	Scope,
-	Tree,
-};
-
-use LibraryMaintain::Documentation::{
-	Publish,
-	Render,
-};
+use ::DocumentationCore::{Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render};

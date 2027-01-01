@@ -6,18 +6,17 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Project::Expression`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Project::Expression`; the parent module
+//!   owns the shared contract.
 
 /// One lowered step of an operation body.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "Kind")]
 pub enum ExpressionInstruction {
-
 	/// Return one expression.
 	Return {
 		/// The returned expression.
-		Value:Expression,
+		Value: Expression,
 	},
 
 	/// Bind one expression to a local name.
@@ -28,17 +27,17 @@ pub enum ExpressionInstruction {
 	/// escapes it.
 	Let {
 		/// The bound name, in upstream spelling.
-		Name:String,
+		Name: String,
 
 		/// The bound value.
-		Value:Expression,
+		Value: Expression,
 
 		/// Whether a later statement in this block assigns to the name.
 		///
 		/// Rust requires the binding to be mutable for that, and the producer
 		/// knows it because it has already lowered the whole block.
 		#[serde(default)]
-		Mutable:bool,
+		Mutable: bool,
 	},
 
 	/// Declare one local without a value: `let x: number;`.
@@ -48,31 +47,31 @@ pub enum ExpressionInstruction {
 	/// assignment analysis is what proves the source's guarantee.
 	Declare {
 		/// The declared name, in upstream spelling.
-		Name:String,
+		Name: String,
 
 		/// The projected type from the annotation.
-		Type:String,
+		Type: String,
 	},
 
 	/// Assign to a local that was declared earlier: `x = value;`.
 	Assign {
 		/// The assigned name, in upstream spelling.
-		Name:String,
+		Name: String,
 
 		/// The assigned value.
-		Value:Expression,
+		Value: Expression,
 	},
 
 	/// Branch on one expression, with both arms lowered.
 	If {
 		/// The condition.
-		Condition:Expression,
+		Condition: Expression,
 
 		/// The steps taken when the condition holds.
-		Then:Vec<ExpressionInstruction>,
+		Then: Vec<ExpressionInstruction>,
 
 		/// The steps taken when it does not.
-		Otherwise:Vec<ExpressionInstruction>,
+		Otherwise: Vec<ExpressionInstruction>,
 	},
 
 	/// Append one value to an array: `target.push(value)`.
@@ -83,10 +82,10 @@ pub enum ExpressionInstruction {
 	/// unused, which is what the source does.
 	Push {
 		/// The array being appended to.
-		Target:Expression,
+		Target: Expression,
 
 		/// The value appended.
-		Value:Expression,
+		Value: Expression,
 	},
 
 	/// Repeat while one expression holds.
@@ -96,10 +95,10 @@ pub enum ExpressionInstruction {
 	/// machine, and the desugaring keeps the IR to one loop node.
 	While {
 		/// The condition, re-evaluated before each iteration.
-		Condition:Expression,
+		Condition: Expression,
 
 		/// The steps of one iteration.
-		Body:Vec<ExpressionInstruction>,
+		Body: Vec<ExpressionInstruction>,
 	},
 }
 

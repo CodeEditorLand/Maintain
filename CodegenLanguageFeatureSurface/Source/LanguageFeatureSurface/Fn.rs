@@ -7,8 +7,9 @@
 //!   facts and the Common `ProviderType` DTO source, hash them with the typed
 //!   policy source into the derivation source digest, derive and gate the arm
 //!   tables (`Derive::Fn`), render `ILanguageFeaturesService.rs`
-//!   (`Render::Map`) and write it through `Generator::Codegen::Engine::Emit::Skip::Fn`
-//!   only when bytes differ and `DryRun` is false.
+//!   (`Render::Map`) and write it through
+//!   `Generator::Codegen::Engine::Emit::Skip::Fn` only when bytes differ and
+//!   `DryRun` is false.
 //! - The map probes the shared `Hosted::Stage::Cache` through `Emit::Skip::Fn`
 //!   with the canonical facts/ProviderType/policy material (the serialized
 //!   schema and protocol fact digests, the `ProviderType_Source` file digest
@@ -27,8 +28,8 @@
 //! - Does not compile-check the rendered Rust beyond `Hosted::Code::Pretty`;
 //!   the Rust compile happens in Mountain.
 //! - Does not touch the surface table, contract, module index or RPC outputs;
-//!   `CodegenTransport::Output::Transport::SurfaceDescriptor` and `CodegenProtocol::Protocol` own
-//!   those.
+//!   `CodegenTransport::Output::Transport::SurfaceDescriptor` and
+//!   `CodegenProtocol::Protocol` own those.
 //! - Single output stays on shared `Emit::Skip::Fn`/`Emit::Write`; the
 //!   TokenStream renderer is intentionally serial because
 //!   `proc_macro2::TokenStream` is `!Send`/`!Sync`.
@@ -39,8 +40,7 @@
 ///
 /// Returns `Enum::Manifest` when facts or the ProviderType source cannot be
 /// read, the policy or facts are refused, or the write is refused.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
-
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -78,7 +78,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		))
 	})?;
 
-	let mut Digest_Input:Vec<u8> = Vec::new();
+	let mut Digest_Input: Vec<u8> = Vec::new();
 
 	Digest_Input.extend_from_slice(Schema_Text.as_bytes());
 
@@ -92,11 +92,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let Derived = super::Derive::Fn(
 		&Provider_Type_Text,
-
 		&Schema,
-
 		&Protocol,
-
 		&Policy::Authored,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
@@ -112,27 +109,18 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let Material = Emit::Skip::Digest_Material(&[
 		Schema_Digest.as_str(),
-
 		Protocol_Digest.as_str(),
-
 		Provider_Digest.as_str(),
-
 		Policy_Digest.as_str(),
 	]);
 
 	let Emitted = Emit::Skip::Fn(
 		LandRoot,
-
 		&LandRoot.join(Constants::Target),
-
 		Constants::Producer,
-
 		"Codegen::Generator::LanguageFeatureSurface::Render::Map/3",
-
 		&Material,
-
 		DryRun,
-
 		|| Ok(super::Render::Map(&Derived).into_bytes()),
 	)?;
 
@@ -143,7 +131,7 @@ use std::path::Path;
 
 use ::Generator::{
 	Codegen::Engine::Emit,
-	Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType},
+	Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum},
 };
 
 use super::{Constants, Policy};

@@ -28,104 +28,57 @@ use std::path::{Path, PathBuf};
 /// Source roots walked for `__TAURI__` references.
 pub const SOURCE_ROOTS: &[&str] = &[
 	"Element/Sky/Source",
-
 	"Element/Wind/Source",
-
 	"Element/Rest/Configuration/Source",
-
 	"Element/Cocoon/Source",
-
 	"Element/Common/Source",
-
 	"Element/Worker/Source",
-
 	"Element/Mountain/Configuration/Source",
-
 	"Element/Maintain/Configuration/Source",
-
 	"Element/Maintain/Implementation/Source",
-
 	"Element/Maintain/Generator/Source",
-
 	"Element/Maintain/Runtime/Source",
-
 	"Element/Maintain/CodegenEngine/Source",
-
 	"Element/Maintain/CodegenOutput/Source",
-
 	"Element/Maintain/CodegenProduct/Source",
-
 	"Element/Maintain/CodegenSync/Source",
-
 	"Element/Maintain/CodegenContract/Source",
-
 	"Element/Maintain/CodegenDTO/Source",
-
 	"Element/Maintain/CodegenDTOModel/Source",
-
 	"Element/Maintain/CodegenTier/Source",
-
 	"Element/Maintain/CodegenTransport/Source",
-
 	"Element/Maintain/CodegenDiagnosticRegistry/Source",
-
 	"Element/Maintain/CodegenDirectoryFence/Source",
-
 	"Element/Maintain/CodegenEndpoint/Source",
-
 	"Element/Maintain/CodegenEnvironmentDescriptor/Source",
-
 	"Element/Maintain/CodegenEnvironmentRegistry/Source",
-
 	"Element/Maintain/CodegenFramework/Source",
-
 	"Element/Maintain/CodegenIdentity/Source",
-
 	"Element/Maintain/CodegenLanguageFeatureSurface/Source",
-
 	"Element/Maintain/CodegenMainThreadProtocol/Source",
-
 	"Element/Maintain/CodegenObjectOwnership/Source",
-
 	"Element/Maintain/CodegenPathLayout/Source",
-
 	"Element/Maintain/CodegenProtocol/Source",
-
 	"Element/Maintain/CodegenReverse/Source",
-
 	"Element/Maintain/CodegenServices/Source",
-
 	"Element/Maintain/CodegenSkyBridgeAdapters/Source",
-
 	"Element/Maintain/CodegenTransport/Source",
-
 	"Element/Maintain/CodegenTerminalRegistry/Source",
-
 	"Element/Maintain/CodegenURISchemeRegistry/Source",
-
 	"Element/Maintain/CodegenValueConverters/Source",
-
 	"Element/Maintain/FeatureCore/Source",
-
 	"Element/Maintain/Knowledge/Source",
 ];
 
 /// Directories skipped by the authored-source walk.
 const SKIPPED_DIRS: &[&str] = &[
 	"node_modules",
-
 	"Target",
-
 	"target",
-
 	".git",
-
 	"Documentation",
-
 	"Generated",
-
 	"dist",
-
 	"out",
 ];
 
@@ -142,25 +95,15 @@ pub const TAURI_CONFIG_OVERRIDE: &str = "Element/Maintain/Configuration/Source/B
 /// The Tauri port names the Store host template must bind.
 const PORTS: &[&str] = &[
 	"Invoke",
-
 	"OpenWindow",
-
 	"ReadFile",
-
 	"WriteFile",
-
 	"ShowDialog",
-
 	"Clipboard",
-
 	"Emit",
-
 	"Listen",
-
 	"Path",
-
 	"Env",
-
 	"Exit",
 ];
 
@@ -171,7 +114,6 @@ const DIAGNOSTIC_ONLY: &str = "Element/Mountain/Configuration/Source/Binary/Buil
 ///
 /// Registered as `tauri-global-api` by `Validate::Registry`.
 pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
-
 	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("tauri-global-api");
@@ -188,7 +130,6 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	for (Name, Config) in [
 		("tauri.conf.json", Configs.Base.as_ref()),
-
 		("tauri.conf.prod.json", Configs.Prod.as_ref()),
 	] {
 		let Some(Config) = Config else {
@@ -204,12 +145,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 		Report.Check(
 			&format!("{Name}: app.withGlobalTauri is false"),
-
 			IsFalse,
-
 			&format!(
 				"got {}",
-
 				Value
 					.map(|Each| Each.to_string())
 					.unwrap_or_else(|| "undefined".to_string())
@@ -221,10 +159,8 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"TauriConfigOverride does not emit withGlobalTauri",
-
 		!OverrideSource.contains("withGlobalTauri")
 			&& !OverrideSource.contains("with_global_tauri"),
-
 		"",
 	);
 
@@ -235,28 +171,22 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"Store host template names no __TAURI__ global",
-
 		!TemplateSource.contains("__TAURI__"),
-
 		"",
 	);
 
 	Report.Check(
 		"Store host template names no globalThis.__TAURI",
-
 		!TemplateSource.contains("globalThis.__TAURI"),
-
 		"",
 	);
 
 	for Port in PORTS {
 		Report.Check(
 			&format!("Store host template binds {Port} to __LAND_HOST__"),
-
 			TemplateSource.contains(&format!(
 				"String::from(\"{Port}=globalThis.__LAND_HOST__?.{Port}\")"
 			)),
-
 			"",
 		);
 	}
@@ -291,14 +221,11 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 			}
 
 			let HasFallback = Text.contains("__TAURI_INTERNALS__")
-
 				|| Text.contains("@tauri-apps/api");
 
 			Report.Check(
 				&format!("fallback present: {Relative}"),
-
 				HasFallback,
-
 				"references __TAURI__ without __TAURI_INTERNALS__ or @tauri-apps/api",
 			);
 		}
@@ -306,9 +233,7 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	Report.Check(
 		"authored sources still inspected",
-
 		!Mentions.is_empty(),
-
 		"no __TAURI__ references found; walker may be misconfigured",
 	);
 
@@ -351,7 +276,6 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 		&format!(
 			"EAGER {Total:>6} B  total no longer injected per main-frame document"
 		),
-
 		"",
 	);
 
@@ -360,13 +284,10 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 /// Read and parse one JSON file, returning a rendered error on failure.
 fn ReadJSON(Path: &Path) -> Result<serde_json::Value, String> {
-
 	let Parsed =
 		Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
 			"tauri-global-api-json",
-
 			Path,
-
 			|Text| {
 				serde_json::from_str(Text).map_err(|Cause| {
 					format!("{}: invalid JSON ({Cause})", Path.display())
@@ -386,7 +307,6 @@ fn ReadJSON(Path: &Path) -> Result<serde_json::Value, String> {
 /// the shared `Hosted::Scan::Files` walker (links followed, extension suffixes
 /// and skipped directory names as authored).
 fn Walk(Directory: &Path, Found: &mut Vec<PathBuf>) {
-
 	let Skip_File = |Name: &str| Name.ends_with(".d.ts");
 
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
@@ -416,7 +336,6 @@ fn Walk(Directory: &Path, Found: &mut Vec<PathBuf>) {
 
 /// Print the standalone `Tools TauriGlobalAPI` report and return its exit code.
 pub fn Run(Root: &Path) -> i32 {
-
 	let Report = Check(Root);
 
 	for Result in &Report.Results {

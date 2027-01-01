@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot, HandlerRows) -> Type<Rows>`: classify every Common IPC
-//!   wire from the existing owners (handler rows, Mountain dispatcher arms,
+//! - `Fn(LandRoot, HandlerRows) -> Type<Rows>`: classify every Common IPC wire
+//!   from the existing owners (handler rows, Mountain dispatcher arms,
 //!   FeatureCore tier defaults, Cocoon bridge and typed disable rows) and map
 //!   every distinct Rest stock channel to its Land wire domain/alias or typed
 //!   disable row.
@@ -28,26 +28,29 @@
 /// Returns `Enum::Manifest` when the dispatcher or vocabulary cannot be read
 /// or parsed, when a wire has no typed owner, or when a Rest stock channel has
 /// no Land mapping and no typed disable row.
-pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::ProjectHandlerRow]) -> ErrorResultType<super::Rows> {
+pub fn Fn(
+	LandRoot: &Path,
+	HandlerRows: &[Record::ProjectHandlerRow],
+) -> ErrorResultType<super::Rows> {
+	let Invoke_Text =
+		std::fs::read_to_string(LandRoot.join(super::Constants::Invoke))
+			.map_err(|Why| {
+				RuntimeErrorEnum::Manifest(format!(
+					"wire-owner: cannot read `{}`: {Why}",
+					super::Constants::Invoke
+				))
+			})?;
 
-	let Invoke_Text = std::fs::read_to_string(LandRoot.join(super::Constants::Invoke))
-		.map_err(|Why| {
+	let Vocabulary_Path =
+		LandRoot.join(super::super::Handler::Constants::Vocabulary::Const);
+
+	let Vocabulary_Text =
+		std::fs::read_to_string(&Vocabulary_Path).map_err(|Why| {
 			RuntimeErrorEnum::Manifest(format!(
 				"wire-owner: cannot read `{}`: {Why}",
-
-				super::Constants::Invoke
+				Vocabulary_Path.display()
 			))
 		})?;
-
-	let Vocabulary_Path = LandRoot.join(super::super::Handler::Constants::Vocabulary::Const);
-
-	let Vocabulary_Text = std::fs::read_to_string(&Vocabulary_Path).map_err(|Why| {
-		RuntimeErrorEnum::Manifest(format!(
-			"wire-owner: cannot read `{}`: {Why}",
-
-			Vocabulary_Path.display()
-		))
-	})?;
 
 	let Vocabulary = Vocabulary_Map(&Vocabulary_Text);
 
@@ -55,12 +58,13 @@ pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::ProjectHandlerRow]) -> ErrorResu
 
 	let Tier_Defaults = Tier_Defaults();
 
-	let Handler_Wires:BBTreeSet<String> =
+	let Handler_Wires: BBTreeSet<String> =
 		HandlerRows.iter().map(|Each| Each.WireName.clone()).collect();
 
-	let Disabled_Rows:&[(&str, &str)] = Common::IPC::Channel::Route::DisabledWire::Const;
+	let Disabled_Rows: &[(&str, &str)] =
+		Common::IPC::Channel::Route::DisabledWire::Const;
 
-	let Ack_Only:Vec<String> = Arms
+	let Ack_Only: Vec<String> = Arms
 		.iter()
 		.filter(|Arm| Arm.AckOnly)
 		.flat_map(|Arm| {
@@ -75,14 +79,12 @@ pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::ProjectHandlerRow]) -> ErrorResu
 	if !Ack_Only.is_empty() {
 		return Err(RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: {} ack-only no-op dispatch arm wire(s) with no host action: {}; implement a host action or add typed disable rows in Common::IPC::Channel::Route::DisabledWire and remove the arm",
-
 			Ack_Only.len(),
-
 			Ack_Only.join(", ")
 		)));
 	}
 
-	let mut Seen_Disabled:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen_Disabled: BBTreeSet<String> = BBTreeSet::new();
 
 	for (Wire, Reason) in Disabled_Rows {
 		if !super::WIRE_DISABLE_REASONS.contains(Reason) {
@@ -91,7 +93,10 @@ pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::ProjectHandlerRow]) -> ErrorResu
 			)));
 		}
 
-		if !Common::IPC::Channel::Enum::All().iter().any(|Variant| Variant.AsStr() == *Wire) {
+		if !Common::IPC::Channel::Enum::All()
+			.iter()
+			.any(|Variant| Variant.AsStr() == *Wire)
+		{
 			return Err(RuntimeErrorEnum::Manifest(format!(
 				"wire-owner: DisabledWire row `{Wire}` is not a Common::IPC::Channel::Enum wire"
 			)));
@@ -104,17 +109,15 @@ pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::ProjectHandlerRow]) -> ErrorResu
 		}
 	}
 
-	let mut Wires:Vec<super::WireRow> = Vec::new();
+	let mut Wires: Vec<super::WireRow> = Vec::new();
 
-	let mut Unimplemented:Vec<String> = Vec::new();
+	let mut Unimplemented: Vec<String> = Vec::new();
 
 	for Variant in Common::IPC::Channel::Enum::All() {
 		let Wire = Variant.AsStr().to_string();
 
-		if let Some((_, Reason)) = Disabled_Rows
-			.iter()
-			.find(|(Name, _)| *Name == Wire.as_str())
-
+		if let Some((_, Reason)) =
+			Disabled_Rows.iter().find(|(Name, _)| *Name == Wire.as_str())
 		{
 			if Arms.iter().any(|Arm| {
 				!Arm.Family && Arm.Exact.iter().any(|Each| Each == &Wire)
@@ -133,9 +136,9 @@ pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::ProjectHandlerRow]) -> ErrorResu
 			Wires.push(super::WireRow {
 				Wire,
 
-				Class:"Disabled",
+				Class: "Disabled",
 
-				Detail:(*Reason).to_string(),
+				Detail: (*Reason).to_string(),
 			});
 
 			continue;
@@ -154,9 +157,7 @@ pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::ProjectHandlerRow]) -> ErrorResu
 	if !Unimplemented.is_empty() {
 		return Err(RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: {} IPC wire(s) have no typed owner: {}",
-
 			Unimplemented.len(),
-
 			Unimplemented.join(", ")
 		)));
 	}
@@ -167,15 +168,7 @@ pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::ProjectHandlerRow]) -> ErrorResu
 
 	let Notifications = State_Changing_Notifications(LandRoot)?;
 
-	Ok(super::Rows {
-		Wires,
-
-		Stock,
-
-		NativeHost,
-
-		Notifications,
-	})
+	Ok(super::Rows { Wires, Stock, NativeHost, Notifications })
 }
 
 /// Derive one row per upstream `ICommonNativeHostService` method from the Rest
@@ -186,27 +179,29 @@ pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::ProjectHandlerRow]) -> ErrorResu
 /// Returns `Enum::Manifest` when the schemas fact or router cannot be read,
 /// when the upstream nativeHost interface is absent, or when an upstream
 /// method has no `NativeHost::Router` arm.
-pub fn Native_Host_Methods(LandRoot:&Path) -> ErrorResultType<Vec<super::NativeHostRow>> {
-
-	let Knowledge = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
+pub fn Native_Host_Methods(
+	LandRoot: &Path,
+) -> ErrorResultType<Vec<super::NativeHostRow>> {
+	let Knowledge =
+		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Schemas = ::Generator::Fact::Read::Fn(
 		&Knowledge,
-
 		"schemas",
-
 		Store::Contract::Schema::Read,
 	)
 	.map_err(|Why| {
-		RuntimeErrorEnum::Manifest(format!("wire-owner: Rest schemas fact: {Why}"))
+		RuntimeErrorEnum::Manifest(format!(
+			"wire-owner: Rest schemas fact: {Why}"
+		))
 	})?;
 
-	let mut Pending:Vec<String> =
+	let mut Pending: Vec<String> =
 		vec![String::from(super::Constants::NativeHostInterface)];
 
-	let mut Visited:BBTreeSet<String> = BBTreeSet::new();
+	let mut Visited: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Methods:BBTreeSet<String> = BBTreeSet::new();
+	let mut Methods: BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Found_Interface = false;
 
@@ -237,7 +232,6 @@ pub fn Native_Host_Methods(LandRoot:&Path) -> ErrorResultType<Vec<super::NativeH
 	if !Found_Interface {
 		return Err(RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: Rest schemas fact has no `{}` interface row; run `Rest Inspect Fact`",
-
 			super::Constants::NativeHostInterface
 		)));
 	}
@@ -245,20 +239,20 @@ pub fn Native_Host_Methods(LandRoot:&Path) -> ErrorResultType<Vec<super::NativeH
 	if Methods.is_empty() {
 		return Err(RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: `{}` declares no method members in the Rest schemas fact",
-
 			super::Constants::NativeHostInterface
 		)));
 	}
 
-	let Vocabulary_Path = LandRoot.join(super::super::Handler::Constants::Vocabulary::Const);
+	let Vocabulary_Path =
+		LandRoot.join(super::super::Handler::Constants::Vocabulary::Const);
 
-	let Vocabulary_Text = std::fs::read_to_string(&Vocabulary_Path).map_err(|Why| {
-		RuntimeErrorEnum::Manifest(format!(
-			"wire-owner: cannot read `{}`: {Why}",
-
-			Vocabulary_Path.display()
-		))
-	})?;
+	let Vocabulary_Text =
+		std::fs::read_to_string(&Vocabulary_Path).map_err(|Why| {
+			RuntimeErrorEnum::Manifest(format!(
+				"wire-owner: cannot read `{}`: {Why}",
+				Vocabulary_Path.display()
+			))
+		})?;
 
 	let Vocabulary = Vocabulary_Map(&Vocabulary_Text);
 
@@ -268,16 +262,15 @@ pub fn Native_Host_Methods(LandRoot:&Path) -> ErrorResultType<Vec<super::NativeH
 	.map_err(|Why| {
 		RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: cannot read `{}`: {Why}",
-
 			super::Constants::NativeHostRouter
 		))
 	})?;
 
 	let Routed = Routed_Wires(&Router_Text, &Vocabulary)?;
 
-	let mut Rows:Vec<super::NativeHostRow> = Vec::new();
+	let mut Rows: Vec<super::NativeHostRow> = Vec::new();
 
-	let mut Unimplemented:Vec<String> = Vec::new();
+	let mut Unimplemented: Vec<String> = Vec::new();
 
 	for Method in &Methods {
 		let Wire = format!("nativeHost:{}", Method);
@@ -291,7 +284,7 @@ pub fn Native_Host_Methods(LandRoot:&Path) -> ErrorResultType<Vec<super::NativeH
 		Rows.push(super::NativeHostRow {
 			Wire,
 
-			Method:Method.clone(),
+			Method: Method.clone(),
 
 			Class,
 
@@ -302,9 +295,7 @@ pub fn Native_Host_Methods(LandRoot:&Path) -> ErrorResultType<Vec<super::NativeH
 	if !Unimplemented.is_empty() {
 		return Err(RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: {} upstream nativeHost method(s) have no owner: {}",
-
 			Unimplemented.len(),
-
 			Unimplemented.join(", ")
 		)));
 	}
@@ -313,8 +304,10 @@ pub fn Native_Host_Methods(LandRoot:&Path) -> ErrorResultType<Vec<super::NativeH
 }
 
 /// Classify one upstream nativeHost wire against the Mountain router routes.
-fn Native_Host_Class(Wire:&str, Routed:&BBTreeSet<String>) -> (&'static str, String) {
-
+fn Native_Host_Class(
+	Wire: &str,
+	Routed: &BBTreeSet<String>,
+) -> (&'static str, String) {
 	if Routed.iter().any(|Each| Each == Wire) {
 		return ("MountainHandler", String::from("NativeHost::Router"));
 	}
@@ -324,31 +317,33 @@ fn Native_Host_Class(Wire:&str, Routed:&BBTreeSet<String>) -> (&'static str, Str
 
 /// Collect every `nativeHost:` wire matched by a `NativeHost::Router` row.
 fn Routed_Wires(
-	Text:&str,
+	Text: &str,
 
-	Vocabulary:&BBTreeMap<String, String>,
+	Vocabulary: &BBTreeMap<String, String>,
 ) -> ErrorResultType<BBTreeSet<String>> {
-
-	let Stream:proc_macro2::TokenStream = Text.parse().map_err(|Why| {
-		RuntimeErrorEnum::Manifest(format!("wire-owner: nativeHost router tokens: {Why}"))
+	let Stream: proc_macro2::TokenStream = Text.parse().map_err(|Why| {
+		RuntimeErrorEnum::Manifest(format!(
+			"wire-owner: nativeHost router tokens: {Why}"
+		))
 	})?;
 
-	let mut Macros:Vec<proc_macro2::Group> = Vec::new();
+	let mut Macros: Vec<proc_macro2::Group> = Vec::new();
 
 	Find_Triggers(Stream, &mut Macros);
 
-	let mut Wires:BBTreeSet<String> = BBTreeSet::new();
+	let mut Wires: BBTreeSet<String> = BBTreeSet::new();
 
 	for Macro in Macros {
-		let Tokens:Vec<proc_macro2::TokenTree> = Macro.stream().into_iter().collect();
+		let Tokens: Vec<proc_macro2::TokenTree> =
+			Macro.stream().into_iter().collect();
 
 		let Some(Rows) = Rows_Group(&Tokens) else {
 			continue;
 		};
 
-		let mut Raw_Arms:Vec<Vec<proc_macro2::TokenTree>> = Vec::new();
+		let mut Raw_Arms: Vec<Vec<proc_macro2::TokenTree>> = Vec::new();
 
-		let mut Current:Vec<proc_macro2::TokenTree> = Vec::new();
+		let mut Current: Vec<proc_macro2::TokenTree> = Vec::new();
 
 		for Token in Rows.stream() {
 			if let proc_macro2::TokenTree::Punct(Punct) = &Token {
@@ -383,12 +378,11 @@ fn Routed_Wires(
 /// Extract every string-literal and vocabulary-constant wire from one arm's
 /// pattern tokens (the tokens before the top-level `=>`).
 fn Pattern_Wires(
-	Tokens:&[proc_macro2::TokenTree],
+	Tokens: &[proc_macro2::TokenTree],
 
-	Vocabulary:&BBTreeMap<String, String>,
+	Vocabulary: &BBTreeMap<String, String>,
 ) -> Vec<String> {
-
-	let mut Arrow:Option<usize> = None;
+	let mut Arrow: Option<usize> = None;
 
 	for Index in 0..Tokens.len().saturating_sub(1) {
 		let Equal = matches!(&Tokens[Index], proc_macro2::TokenTree::Punct(Each) if Each.as_char() == '=');
@@ -406,7 +400,7 @@ fn Pattern_Wires(
 
 	let Pattern = Flatten(&Tokens[..End]);
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	let mut Index = 0usize;
 
@@ -416,14 +410,15 @@ fn Pattern_Wires(
 
 			Flat::Ident(Name) if Name == "IPC" => {
 				if Index >= 5 && Index + 3 < Pattern.len() {
-					let Before = matches!(&Pattern[Index - 1], Flat::Punct(':'))
-
-						&& matches!(&Pattern[Index - 2], Flat::Punct(':'))
-
-						&& matches!(&Pattern[Index - 3], Flat::Ident(Each) if Each == "Vocabulary");
+					let Before = matches!(
+						&Pattern[Index - 1],
+						Flat::Punct(':')
+					) && matches!(
+						&Pattern[Index - 2],
+						Flat::Punct(':')
+					) && matches!(&Pattern[Index - 3], Flat::Ident(Each) if Each == "Vocabulary");
 
 					let After = matches!(&Pattern[Index + 1], Flat::Punct(':'))
-
 						&& matches!(&Pattern[Index + 2], Flat::Punct(':'));
 
 					if Before && After {
@@ -434,9 +429,9 @@ fn Pattern_Wires(
 						}
 					}
 				}
-			}
+			},
 
-			_ => {}
+			_ => {},
 		}
 
 		Index += 1;
@@ -445,29 +440,30 @@ fn Pattern_Wires(
 	Out
 }
 
-/// Derive the stock main-process channel mapping rows from the Rest `channels` fact.
+/// Derive the stock main-process channel mapping rows from the Rest `channels`
+/// fact.
 ///
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when the channels fact cannot be read, when a
 /// disable row names an unknown reason, or when a stock channel has no Land
 /// wire domain, alias or typed disable row.
-pub fn Stock_Rows(LandRoot:&Path) -> ErrorResultType<Vec<super::StockRow>> {
-
-	let Knowledge = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
+pub fn Stock_Rows(LandRoot: &Path) -> ErrorResultType<Vec<super::StockRow>> {
+	let Knowledge =
+		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Channels = ::Generator::Fact::Read::Fn(
 		&Knowledge,
-
 		"channels",
-
 		Store::Contract::Channel::Read,
 	)
 	.map_err(|Why| {
-		RuntimeErrorEnum::Manifest(format!("wire-owner: Rest channels fact: {Why}"))
+		RuntimeErrorEnum::Manifest(format!(
+			"wire-owner: Rest channels fact: {Why}"
+		))
 	})?;
 
-	let mut Domains:BBTreeSet<String> = BBTreeSet::new();
+	let mut Domains: BBTreeSet<String> = BBTreeSet::new();
 
 	for Variant in Common::IPC::Channel::Enum::All() {
 		let Wire = Variant.AsStr();
@@ -477,7 +473,7 @@ pub fn Stock_Rows(LandRoot:&Path) -> ErrorResultType<Vec<super::StockRow>> {
 		Domains.insert(Domain.to_string());
 	}
 
-	let mut Names:Vec<String> = Channels
+	let mut Names: Vec<String> = Channels
 		.iter()
 		.map(|Each| Each.ID.clone())
 		.filter(|Each| !Each.is_empty())
@@ -487,21 +483,20 @@ pub fn Stock_Rows(LandRoot:&Path) -> ErrorResultType<Vec<super::StockRow>> {
 
 	Names.dedup();
 
-	let mut Stock:Vec<super::StockRow> = Vec::new();
+	let mut Stock: Vec<super::StockRow> = Vec::new();
 
-	let mut Unmapped:Vec<String> = Vec::new();
+	let mut Unmapped: Vec<String> = Vec::new();
 
 	for Name in Names {
 		if let Some((_, Target)) = Common::IPC::Channel::Route::Alias
 			.iter()
 			.find(|(Channel, _)| *Channel == Name.as_str())
-
 		{
 			Stock.push(super::StockRow {
-				Channel:Name,
-				Disposition:"Mapped",
-				Target:(*Target).to_string(),
-				Reason:String::new(),
+				Channel: Name,
+				Disposition: "Mapped",
+				Target: (*Target).to_string(),
+				Reason: String::new(),
 			});
 
 			continue;
@@ -509,10 +504,10 @@ pub fn Stock_Rows(LandRoot:&Path) -> ErrorResultType<Vec<super::StockRow>> {
 
 		if Domains.contains(&Name) {
 			Stock.push(super::StockRow {
-				Channel:Name.clone(),
-				Disposition:"Mapped",
-				Target:Name,
-				Reason:String::new(),
+				Channel: Name.clone(),
+				Disposition: "Mapped",
+				Target: Name,
+				Reason: String::new(),
 			});
 
 			continue;
@@ -521,7 +516,6 @@ pub fn Stock_Rows(LandRoot:&Path) -> ErrorResultType<Vec<super::StockRow>> {
 		if let Some((_, Reason)) = Common::IPC::Channel::Route::StockChannel
 			.iter()
 			.find(|(Channel, _)| *Channel == Name.as_str())
-
 		{
 			if !super::DISABLE_REASONS.contains(Reason) {
 				return Err(RuntimeErrorEnum::Manifest(format!(
@@ -530,10 +524,10 @@ pub fn Stock_Rows(LandRoot:&Path) -> ErrorResultType<Vec<super::StockRow>> {
 			}
 
 			Stock.push(super::StockRow {
-				Channel:Name,
-				Disposition:"Disabled",
-				Target:String::new(),
-				Reason:(*Reason).to_string(),
+				Channel: Name,
+				Disposition: "Disabled",
+				Target: String::new(),
+				Reason: (*Reason).to_string(),
 			});
 
 			continue;
@@ -545,9 +539,7 @@ pub fn Stock_Rows(LandRoot:&Path) -> ErrorResultType<Vec<super::StockRow>> {
 	if !Unmapped.is_empty() {
 		return Err(RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: {} stock channel(s) have no Land wire mapping and no typed disable row in Common::IPC::Channel::Route::StockChannel: {}",
-
 			Unmapped.len(),
-
 			Unmapped.join(", ")
 		)));
 	}
@@ -555,41 +547,49 @@ pub fn Stock_Rows(LandRoot:&Path) -> ErrorResultType<Vec<super::StockRow>> {
 	Ok(Stock)
 }
 
-/// Derive the state-changing notification method set from the GenericNotification
-/// dispatcher result signatures and the generated RPC method facts.
+/// Derive the state-changing notification method set from the
+/// GenericNotification dispatcher result signatures and the generated RPC
+/// method facts.
 ///
 /// # Errors
 ///
-/// Returns `Enum::Manifest` when a source or the derived Protocol rows cannot be
-/// read, when a state-changing arm pattern cannot be resolved, or when the
+/// Returns `Enum::Manifest` when a source or the derived Protocol rows cannot
+/// be read, when a state-changing arm pattern cannot be resolved, or when the
 /// derived set is empty.
-pub fn State_Changing_Notifications(LandRoot:&Path) -> ErrorResultType<Vec<super::NotificationRow>> {
+pub fn State_Changing_Notifications(
+	LandRoot: &Path,
+) -> ErrorResultType<Vec<super::NotificationRow>> {
+	let Dispatcher_Path =
+		LandRoot.join(super::Constants::GenericNotificationDispatcher);
 
-	let Dispatcher_Path = LandRoot.join(super::Constants::GenericNotificationDispatcher);
+	let Dispatcher_Text =
+		std::fs::read_to_string(&Dispatcher_Path).map_err(|Why| {
+			RuntimeErrorEnum::Manifest(format!(
+				"wire-owner: cannot read `{}`: {Why}",
+				Dispatcher_Path.display()
+			))
+		})?;
 
-	let Dispatcher_Text = std::fs::read_to_string(&Dispatcher_Path).map_err(|Why| {
-		RuntimeErrorEnum::Manifest(format!(
-			"wire-owner: cannot read `{}`: {Why}",
+	let Vocabulary_Path =
+		LandRoot.join(super::super::Handler::Constants::Vocabulary::Const);
 
-			Dispatcher_Path.display()
-		))
-	})?;
-
-	let Vocabulary_Path = LandRoot.join(super::super::Handler::Constants::Vocabulary::Const);
-
-	let Vocabulary_Text = std::fs::read_to_string(&Vocabulary_Path).map_err(|Why| {
-		RuntimeErrorEnum::Manifest(format!(
-			"wire-owner: cannot read `{}`: {Why}",
-
-			Vocabulary_Path.display()
-		))
-	})?;
+	let Vocabulary_Text =
+		std::fs::read_to_string(&Vocabulary_Path).map_err(|Why| {
+			RuntimeErrorEnum::Manifest(format!(
+				"wire-owner: cannot read `{}`: {Why}",
+				Vocabulary_Path.display()
+			))
+		})?;
 
 	let Mechanism = Module_Map(&Vocabulary_Text, "Mechanism");
 
-	let mut From_Dispatcher:Vec<String> = Vec::new();
+	let mut From_Dispatcher: Vec<String> = Vec::new();
 
-	Collect_Notification_Methods(&Dispatcher_Text, &Mechanism, &mut From_Dispatcher)?;
+	Collect_Notification_Methods(
+		&Dispatcher_Text,
+		&Mechanism,
+		&mut From_Dispatcher,
+	)?;
 
 	From_Dispatcher.sort();
 
@@ -600,12 +600,11 @@ pub fn State_Changing_Notifications(LandRoot:&Path) -> ErrorResultType<Vec<super
 	let Effect_Text = std::fs::read_to_string(&Effect_Path).map_err(|Why| {
 		RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: cannot read `{}`: {Why}",
-
 			Effect_Path.display()
 		))
 	})?;
 
-	let mut Mutators:Vec<String> = Vec::new();
+	let mut Mutators: Vec<String> = Vec::new();
 
 	Collect_Effect_Mutators(&Effect_Text, &mut Mutators)?;
 
@@ -613,13 +612,18 @@ pub fn State_Changing_Notifications(LandRoot:&Path) -> ErrorResultType<Vec<super
 
 	Mutators.dedup();
 
-	let Knowledge = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Knowledge =
+		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let Protocol_Rows =
-		Store::Derived::Read::Fn(&Knowledge, Store::Derived::Kind::DerivedKindEnum::Protocol)
-			.map_err(|Why| {
-				RuntimeErrorEnum::Manifest(format!("wire-owner: derived Protocol rows: {Why}"))
-			})?;
+	let Protocol_Rows = Store::Derived::Read::Fn(
+		&Knowledge,
+		Store::Derived::Kind::DerivedKindEnum::Protocol,
+	)
+	.map_err(|Why| {
+		RuntimeErrorEnum::Manifest(format!(
+			"wire-owner: derived Protocol rows: {Why}"
+		))
+	})?;
 
 	if Protocol_Rows.is_empty() {
 		return Err(RuntimeErrorEnum::Manifest(String::from(
@@ -627,7 +631,7 @@ pub fn State_Changing_Notifications(LandRoot:&Path) -> ErrorResultType<Vec<super
 		)));
 	}
 
-	let mut Protocol_Methods:BBTreeSet<String> = BBTreeSet::new();
+	let mut Protocol_Methods: BBTreeSet<String> = BBTreeSet::new();
 
 	for Row in &Protocol_Rows {
 		let Method = Cell_Text(Row, "Method");
@@ -637,13 +641,15 @@ pub fn State_Changing_Notifications(LandRoot:&Path) -> ErrorResultType<Vec<super
 		}
 	}
 
-	let mut Rows:Vec<super::NotificationRow> = Vec::new();
+	let mut Rows: Vec<super::NotificationRow> = Vec::new();
 
 	for Method in &From_Dispatcher {
 		Rows.push(super::NotificationRow {
-			Method:Method.clone(),
+			Method: Method.clone(),
 
-			Evidence:String::from("GenericNotification:StateChanging|Degraded"),
+			Evidence: String::from(
+				"GenericNotification:StateChanging|Degraded",
+			),
 		});
 	}
 
@@ -654,11 +660,12 @@ pub fn State_Changing_Notifications(LandRoot:&Path) -> ErrorResultType<Vec<super
 
 		let Dollar = format!("${}", Method);
 
-		if Protocol_Methods.iter().any(|Each| Each == &Dollar || Each == Method) {
+		if Protocol_Methods.iter().any(|Each| Each == &Dollar || Each == Method)
+		{
 			Rows.push(super::NotificationRow {
-				Method:Method.clone(),
+				Method: Method.clone(),
 
-				Evidence:String::from("SecretsEffect+DerivedProtocol"),
+				Evidence: String::from("SecretsEffect+DerivedProtocol"),
 			});
 		}
 	}
@@ -675,22 +682,19 @@ pub fn State_Changing_Notifications(LandRoot:&Path) -> ErrorResultType<Vec<super
 }
 
 struct Notification_Visitor<'a> {
+	Mechanism: &'a BBTreeMap<String, String>,
 
-	Mechanism:&'a BBTreeMap<String, String>,
-
-	Out:&'a mut Vec<String>,
+	Out: &'a mut Vec<String>,
 }
 
 impl<'a> syn::visit::Visit<'a> for Notification_Visitor<'a> {
-
-	fn visit_expr_match(&mut self, Node:&'a syn::ExprMatch) {
+	fn visit_expr_match(&mut self, Node: &'a syn::ExprMatch) {
 		for Arm in &Node.arms {
-			let Compact = Arm.body.to_token_stream().to_string().replace(' ', "");
+			let Compact =
+				Arm.body.to_token_stream().to_string().replace(' ', "");
 
 			if Compact.contains("Notification::StateChanging")
-
 				|| Compact.contains("Notification::Degraded")
-
 			{
 				let Names = Pattern_Names(&Arm.pat, self.Mechanism);
 
@@ -707,19 +711,19 @@ impl<'a> syn::visit::Visit<'a> for Notification_Visitor<'a> {
 }
 
 struct Effect_Visitor<'a> {
-
-	Out:&'a mut Vec<String>,
+	Out: &'a mut Vec<String>,
 }
 
 impl<'a> syn::visit::Visit<'a> for Effect_Visitor<'a> {
-
-	fn visit_expr_match(&mut self, Node:&'a syn::ExprMatch) {
+	fn visit_expr_match(&mut self, Node: &'a syn::ExprMatch) {
 		for Arm in &Node.arms {
-			let Compact = Arm.body.to_token_stream().to_string().replace(' ', "");
+			let Compact =
+				Arm.body.to_token_stream().to_string().replace(' ', "");
 
-			if Compact.contains("json!(\"set\")") || Compact.contains("json!(\"delete\")") {
-				self.Out
-					.extend(Pattern_Names(&Arm.pat, &BBTreeMap::new()));
+			if Compact.contains("json!(\"set\")")
+				|| Compact.contains("json!(\"delete\")")
+			{
+				self.Out.extend(Pattern_Names(&Arm.pat, &BBTreeMap::new()));
 			}
 		}
 
@@ -728,13 +732,12 @@ impl<'a> syn::visit::Visit<'a> for Effect_Visitor<'a> {
 }
 
 fn Collect_Notification_Methods(
-	Text:&str,
+	Text: &str,
 
-	Mechanism:&BBTreeMap<String, String>,
+	Mechanism: &BBTreeMap<String, String>,
 
-	Out:&mut Vec<String>,
+	Out: &mut Vec<String>,
 ) -> ErrorResultType<()> {
-
 	let File = syn::parse_file(Text).map_err(|Why| {
 		RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: GenericNotification dispatcher: {Why}"
@@ -747,7 +750,9 @@ fn Collect_Notification_Methods(
 
 	Visitor.visit_file(&File);
 
-	if Visitor.Out.len() == Before || Visitor.Out.iter().any(|Each| Each == "<unresolved>") {
+	if Visitor.Out.len() == Before
+		|| Visitor.Out.iter().any(|Each| Each == "<unresolved>")
+	{
 		return Err(RuntimeErrorEnum::Manifest(String::from(
 			"wire-owner: GenericNotification dispatcher has a state-changing arm with no resolvable method name",
 		)));
@@ -758,8 +763,10 @@ fn Collect_Notification_Methods(
 	Ok(())
 }
 
-fn Collect_Effect_Mutators(Text:&str, Out:&mut Vec<String>) -> ErrorResultType<()> {
-
+fn Collect_Effect_Mutators(
+	Text: &str,
+	Out: &mut Vec<String>,
+) -> ErrorResultType<()> {
 	let File = syn::parse_file(Text).map_err(|Why| {
 		RuntimeErrorEnum::Manifest(format!("wire-owner: Secrets effect: {Why}"))
 	})?;
@@ -777,22 +784,24 @@ fn Collect_Effect_Mutators(Text:&str, Out:&mut Vec<String>) -> ErrorResultType<(
 	Ok(())
 }
 
-fn Pattern_Names(Pattern:&syn::Pat, Mechanism:&BBTreeMap<String, String>) -> Vec<String> {
-
-	let mut Out:Vec<String> = Vec::new();
+fn Pattern_Names(
+	Pattern: &syn::Pat,
+	Mechanism: &BBTreeMap<String, String>,
+) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
 
 	match Pattern {
 		syn::Pat::Lit(Literal) => {
 			if let syn::Lit::Str(Value) = &Literal.lit {
 				Out.push(Value.value());
 			}
-		}
+		},
 
 		syn::Pat::Or(Or) => {
 			for Case in &Or.cases {
 				Out.extend(Pattern_Names(Case, Mechanism));
 			}
-		}
+		},
 
 		syn::Pat::Path(Path) => {
 			if let Some(Ident) = Path.path.segments.last() {
@@ -800,13 +809,15 @@ fn Pattern_Names(Pattern:&syn::Pat, Mechanism:&BBTreeMap<String, String>) -> Vec
 					Out.push(Value.clone());
 				}
 			}
-		}
+		},
 
-		syn::Pat::Paren(Paren) => Out.extend(Pattern_Names(&Paren.pat, Mechanism)),
+		syn::Pat::Paren(Paren) => {
+			Out.extend(Pattern_Names(&Paren.pat, Mechanism))
+		},
 
 		syn::Pat::Reference(Reference) => {
 			Out.extend(Pattern_Names(&Reference.pat, Mechanism));
-		}
+		},
 
 		_ => {},
 	}
@@ -814,22 +825,24 @@ fn Pattern_Names(Pattern:&syn::Pat, Mechanism:&BBTreeMap<String, String>) -> Vec
 	Out
 }
 
-fn Cell_Text(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> String {
-
+fn Cell_Text(Row: &Store::Derived::Row::DerivedRowType, Name: &str) -> String {
 	match Row.Values.iter().find(|Each| Each.Name == Name) {
-		Some(Column) => match &Column.Value {
-			Store::Derived::Value::DerivedValueEnum::Text(Text) => Text.clone(),
+		Some(Column) => {
+			match &Column.Value {
+				Store::Derived::Value::DerivedValueEnum::Text(Text) => {
+					Text.clone()
+				},
 
-			_ => String::new(),
+				_ => String::new(),
+			}
 		},
 
 		None => String::new(),
 	}
 }
 
-fn Module_Map(Text:&str, Module_Name:&str) -> BBTreeMap<String, String> {
-
-	let mut Map:BBTreeMap<String, String> = BBTreeMap::new();
+fn Module_Map(Text: &str, Module_Name: &str) -> BBTreeMap<String, String> {
+	let mut Map: BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Ok(File) = syn::parse_file(Text) else {
 		return Map;
@@ -846,7 +859,10 @@ fn Module_Map(Text:&str, Module_Name:&str) -> BBTreeMap<String, String> {
 					if let syn::Item::Const(Constant) = Each {
 						if let syn::Expr::Lit(Literal) = &*Constant.expr {
 							if let syn::Lit::Str(Value) = &Literal.lit {
-								Map.insert(Constant.ident.to_string(), Value.value());
+								Map.insert(
+									Constant.ident.to_string(),
+									Value.value(),
+								);
 							}
 						}
 					}
@@ -861,28 +877,26 @@ fn Module_Map(Text:&str, Module_Name:&str) -> BBTreeMap<String, String> {
 /// One parsed `MountainIPCInvoke` dispatch arm.
 #[derive(Debug, Clone, Default)]
 struct Arm {
+	Exact: Vec<String>,
 
-	Exact:Vec<String>,
+	Prefixes: Vec<String>,
 
-	Prefixes:Vec<String>,
+	Tier: Option<String>,
 
-	Tier:Option<String>,
+	NegTier: Option<String>,
 
-	NegTier:Option<String>,
+	Cocoon: bool,
 
-	Cocoon:bool,
+	Forward: bool,
 
-	Forward:bool,
+	AckOnly: bool,
 
-	AckOnly:bool,
-
-	Family:bool,
+	Family: bool,
 }
 
 /// One flattened token of a pattern or arm body.
 #[derive(Debug, Clone)]
 enum Flat {
-
 	Str(String),
 
 	Ident(String),
@@ -892,15 +906,14 @@ enum Flat {
 
 /// Classify one wire from the existing owners.
 fn Classify(
-	Wire:&str,
+	Wire: &str,
 
-	Handler_Wires:&BBTreeSet<String>,
+	Handler_Wires: &BBTreeSet<String>,
 
-	Arms:&[Arm],
+	Arms: &[Arm],
 
-	Tier_Defaults:&BBTreeMap<String, String>,
+	Tier_Defaults: &BBTreeMap<String, String>,
 ) -> (&'static str, String) {
-
 	if Wire.starts_with("cocoon:") {
 		return ("CocoonBridge", String::from("Cocoon::Notify/Request bridge"));
 	}
@@ -908,7 +921,6 @@ fn Classify(
 	if Wire == "MountainIPCInvoke" {
 		return (
 			"MountainHandler",
-
 			String::from("DispatchMatch::Invoke::MountainIPCInvoke::Fn"),
 		);
 	}
@@ -919,7 +931,6 @@ fn Classify(
 
 	for Arm in Arms {
 		let Matched = Arm.Exact.iter().any(|Each| Each == Wire)
-
 			|| Arm.Prefixes.iter().any(|Each| Wire.starts_with(Each.as_str()));
 
 		if !Matched {
@@ -963,9 +974,12 @@ fn Classify(
 	("Unimplemented", String::new())
 }
 
-/// Whether a `Tier*` capability routes to Cocoon under its compile-time baseline.
-fn Routes_To_Node(Tier:&str, Tier_Defaults:&BBTreeMap<String, String>) -> bool {
-
+/// Whether a `Tier*` capability routes to Cocoon under its compile-time
+/// baseline.
+fn Routes_To_Node(
+	Tier: &str,
+	Tier_Defaults: &BBTreeMap<String, String>,
+) -> bool {
 	match Tier_Defaults.get(Tier) {
 		Some(Value) => Value == "Node" || Value == "NodeDeferred",
 
@@ -974,15 +988,13 @@ fn Routes_To_Node(Tier:&str, Tier_Defaults:&BBTreeMap<String, String>) -> bool {
 }
 
 /// Read the `Store::Foundation::Vocabulary::IPC` constant map.
-fn Vocabulary_Map(Text:&str) -> BBTreeMap<String, String> {
-
+fn Vocabulary_Map(Text: &str) -> BBTreeMap<String, String> {
 	Module_Map(Text, "IPC")
 }
 
 /// Read the default of every `Tier*` capability from the FeatureCore registry.
 fn Tier_Defaults() -> BBTreeMap<String, String> {
-
-	let mut Map:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Map: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Row in ::FeatureCore::Registry::Capabilities() {
 		Map.insert(format!("Tier{}", Row.Name), Row.Default.to_string());
@@ -992,28 +1004,33 @@ fn Tier_Defaults() -> BBTreeMap<String, String> {
 }
 
 /// Parse every `Compositional::Trigger!` `Rows` arm in source order.
-fn Arms(Text:&str, Vocabulary:&BBTreeMap<String, String>) -> ErrorResultType<Vec<Arm>> {
-
-	let Stream:proc_macro2::TokenStream = Text.parse().map_err(|Why| {
-		RuntimeErrorEnum::Manifest(format!("wire-owner: dispatcher tokens: {Why}"))
+fn Arms(
+	Text: &str,
+	Vocabulary: &BBTreeMap<String, String>,
+) -> ErrorResultType<Vec<Arm>> {
+	let Stream: proc_macro2::TokenStream = Text.parse().map_err(|Why| {
+		RuntimeErrorEnum::Manifest(format!(
+			"wire-owner: dispatcher tokens: {Why}"
+		))
 	})?;
 
-	let mut Triggers:Vec<proc_macro2::Group> = Vec::new();
+	let mut Triggers: Vec<proc_macro2::Group> = Vec::new();
 
 	Find_Triggers(Stream, &mut Triggers);
 
-	let mut Out:Vec<Arm> = Vec::new();
+	let mut Out: Vec<Arm> = Vec::new();
 
 	for Trigger in Triggers {
-		let Tokens:Vec<proc_macro2::TokenTree> = Trigger.stream().into_iter().collect();
+		let Tokens: Vec<proc_macro2::TokenTree> =
+			Trigger.stream().into_iter().collect();
 
 		let Some(Rows) = Rows_Group(&Tokens) else {
 			continue;
 		};
 
-		let mut Raw_Arms:Vec<Vec<proc_macro2::TokenTree>> = Vec::new();
+		let mut Raw_Arms: Vec<Vec<proc_macro2::TokenTree>> = Vec::new();
 
-		let mut Current:Vec<proc_macro2::TokenTree> = Vec::new();
+		let mut Current: Vec<proc_macro2::TokenTree> = Vec::new();
 
 		for Token in Rows.stream() {
 			if let proc_macro2::TokenTree::Punct(Punct) = &Token {
@@ -1043,10 +1060,13 @@ fn Arms(Text:&str, Vocabulary:&BBTreeMap<String, String>) -> ErrorResultType<Vec
 	Ok(Out)
 }
 
-/// Collect every `Compositional::Trigger!` or `Compositional::Lookup!` group in the token stream.
-fn Find_Triggers(Tokens:proc_macro2::TokenStream, Out:&mut Vec<proc_macro2::Group>) {
-
-	let List:Vec<proc_macro2::TokenTree> = Tokens.into_iter().collect();
+/// Collect every `Compositional::Trigger!` or `Compositional::Lookup!` group in
+/// the token stream.
+fn Find_Triggers(
+	Tokens: proc_macro2::TokenStream,
+	Out: &mut Vec<proc_macro2::Group>,
+) {
+	let List: Vec<proc_macro2::TokenTree> = Tokens.into_iter().collect();
 
 	let mut Index = 0usize;
 
@@ -1062,7 +1082,9 @@ fn Find_Triggers(Tokens:proc_macro2::TokenStream, Out:&mut Vec<proc_macro2::Grou
 				let Bang = matches!(&List[Index + 4], proc_macro2::TokenTree::Punct(Each) if Each.as_char() == '!');
 
 				if Colon_1 && Colon_2 && Trigger && Bang {
-					if let proc_macro2::TokenTree::Group(Group) = &List[Index + 5] {
+					if let proc_macro2::TokenTree::Group(Group) =
+						&List[Index + 5]
+					{
 						if Group.delimiter() == proc_macro2::Delimiter::Brace {
 							Out.push(Group.clone());
 
@@ -1084,15 +1106,16 @@ fn Find_Triggers(Tokens:proc_macro2::TokenStream, Out:&mut Vec<proc_macro2::Grou
 }
 
 /// The `Rows: { ... }` group of one `Trigger!` invocation.
-fn Rows_Group(Tokens:&[proc_macro2::TokenTree]) -> Option<proc_macro2::Group> {
-
+fn Rows_Group(Tokens: &[proc_macro2::TokenTree]) -> Option<proc_macro2::Group> {
 	for Index in 0..Tokens.len() {
 		if let proc_macro2::TokenTree::Ident(Ident) = &Tokens[Index] {
 			if Ident == "Rows" && Index + 2 < Tokens.len() {
 				let Colon = matches!(&Tokens[Index + 1], proc_macro2::TokenTree::Punct(Each) if Each.as_char() == ':');
 
 				if Colon {
-					if let proc_macro2::TokenTree::Group(Group) = &Tokens[Index + 2] {
+					if let proc_macro2::TokenTree::Group(Group) =
+						&Tokens[Index + 2]
+					{
 						if Group.delimiter() == proc_macro2::Delimiter::Brace {
 							return Some(Group.clone());
 						}
@@ -1106,9 +1129,11 @@ fn Rows_Group(Tokens:&[proc_macro2::TokenTree]) -> Option<proc_macro2::Group> {
 }
 
 /// Parse one raw arm token list into an `Arm`, or `None` when it has no `=>`.
-fn Arm_Of(Tokens:&[proc_macro2::TokenTree], Vocabulary:&BBTreeMap<String, String>) -> Option<Arm> {
-
-	let mut Arrow:Option<usize> = None;
+fn Arm_Of(
+	Tokens: &[proc_macro2::TokenTree],
+	Vocabulary: &BBTreeMap<String, String>,
+) -> Option<Arm> {
+	let mut Arrow: Option<usize> = None;
 
 	for Index in 0..Tokens.len().saturating_sub(1) {
 		let Equal = matches!(&Tokens[Index], proc_macro2::TokenTree::Punct(Each) if Each.as_char() == '=');
@@ -1136,22 +1161,23 @@ fn Arm_Of(Tokens:&[proc_macro2::TokenTree], Vocabulary:&BBTreeMap<String, String
 		match &Pattern[Index] {
 			Flat::Str(Value) => {
 				// Every string literal is a candidate exact wire; `Classify`
-				// compares against the Common wire strings, so a literal that is
-				// not a wire (a tag, a field name, a snake_case command such as
-				// `mountain_get_status`) never matches anything.
+				// compares against the Common wire strings, so a literal that
+				// is not a wire (a tag, a field name, a snake_case command such
+				// as `mountain_get_status`) never matches anything.
 				Arm.Exact.push(Value.clone());
-			}
+			},
 
 			Flat::Ident(Name) if Name == "IPC" => {
 				if Index >= 5 && Index + 3 < Pattern.len() {
-					let Before = matches!(&Pattern[Index - 1], Flat::Punct(':'))
-
-						&& matches!(&Pattern[Index - 2], Flat::Punct(':'))
-
-						&& matches!(&Pattern[Index - 3], Flat::Ident(Each) if Each == "Vocabulary");
+					let Before = matches!(
+						&Pattern[Index - 1],
+						Flat::Punct(':')
+					) && matches!(
+						&Pattern[Index - 2],
+						Flat::Punct(':')
+					) && matches!(&Pattern[Index - 3], Flat::Ident(Each) if Each == "Vocabulary");
 
 					let After = matches!(&Pattern[Index + 1], Flat::Punct(':'))
-
 						&& matches!(&Pattern[Index + 2], Flat::Punct(':'));
 
 					if Before && After {
@@ -1162,21 +1188,26 @@ fn Arm_Of(Tokens:&[proc_macro2::TokenTree], Vocabulary:&BBTreeMap<String, String
 						}
 					}
 				}
-			}
+			},
 
 			Flat::Ident(Name) if Name == "starts_with" => {
 				if let Some(Flat::Str(Prefix)) = Pattern.get(Index + 1) {
 					Arm.Prefixes.push(Prefix.clone());
 				}
-			}
+			},
 
 			Flat::Ident(Name) if Name == "TierRoutesToNode" => {
-				let Negated = Index > 0 && matches!(Pattern[Index - 1], Flat::Punct('!'));
+				let Negated =
+					Index > 0 && matches!(Pattern[Index - 1], Flat::Punct('!'));
 
-				let Tier = Pattern[Index + 1..].iter().find_map(|Each| match Each {
-					Flat::Ident(Value) if Value.starts_with("Tier") => Some(Value.clone()),
+				let Tier = Pattern[Index + 1..].iter().find_map(|Each| {
+					match Each {
+						Flat::Ident(Value) if Value.starts_with("Tier") => {
+							Some(Value.clone())
+						},
 
-					_ => None,
+						_ => None,
+					}
 				});
 
 				if let Some(Tier) = Tier {
@@ -1186,11 +1217,11 @@ fn Arm_Of(Tokens:&[proc_macro2::TokenTree], Vocabulary:&BBTreeMap<String, String
 						Arm.Tier = Some(Tier);
 					}
 				}
-			}
+			},
 
 			Flat::Ident(Name) if Name == "FamilyRoutesToNode" => {
 				Arm.Family = true;
-			}
+			},
 
 			_ => {},
 		}
@@ -1198,53 +1229,68 @@ fn Arm_Of(Tokens:&[proc_macro2::TokenTree], Vocabulary:&BBTreeMap<String, String
 		Index += 1;
 	}
 
-	Arm.Forward = Body.iter().any(|Each| matches!(Each, Flat::Ident(Name) if Name == "forward_to_cocoon"));
+	Arm.Forward = Body.iter().any(
+		|Each| matches!(Each, Flat::Ident(Name) if Name == "forward_to_cocoon"),
+	);
 
 	Arm.Cocoon = Has_Sequence(&Body, &["Cocoon", ":", ":", "Notify"])
-
 		|| Has_Sequence(&Body, &["Cocoon", ":", ":", "Request"]);
 
 	Arm.AckOnly = !Body.is_empty()
-
 		&& Has_Sequence(&Body, &["Discard", ":", ":", "Ack"])
+		&& Body.iter().all(|Each| {
+			match Each {
+				Flat::Ident(Name) => {
+					matches!(
+						Name.as_str(),
+						"Discard"
+							| "Ack"
+							| "Fn"
+							| "Reason"
+							| "New"
+							| "return"
+							| "Some"
+							| "Ok"
+					)
+				},
 
-		&& Body.iter().all(|Each| match Each {
-			Flat::Ident(Name) => matches!(
-				Name.as_str(),
+				Flat::Punct(Value) => *Value == ':',
 
-				"Discard" | "Ack" | "Fn" | "Reason" | "New" | "return" | "Some" | "Ok"
-			),
-
-			Flat::Punct(Value) => *Value == ':',
-
-			Flat::Str(_) => true,
+				Flat::Str(_) => true,
+			}
 		});
 
 	Some(Arm)
 }
 
 /// Flatten a token list recursively into strings, identifiers and punctuation.
-fn Flatten(Tokens:&[proc_macro2::TokenTree]) -> Vec<Flat> {
-
-	let mut Out:Vec<Flat> = Vec::new();
+fn Flatten(Tokens: &[proc_macro2::TokenTree]) -> Vec<Flat> {
+	let mut Out: Vec<Flat> = Vec::new();
 
 	for Token in Tokens {
 		match Token {
-			proc_macro2::TokenTree::Ident(Ident) => Out.push(Flat::Ident(Ident.to_string())),
+			proc_macro2::TokenTree::Ident(Ident) => {
+				Out.push(Flat::Ident(Ident.to_string()))
+			},
 
-			proc_macro2::TokenTree::Punct(Punct) => Out.push(Flat::Punct(Punct.as_char())),
+			proc_macro2::TokenTree::Punct(Punct) => {
+				Out.push(Flat::Punct(Punct.as_char()))
+			},
 
 			proc_macro2::TokenTree::Literal(Literal) => {
 				let Raw = Literal.to_string();
 
-				if Raw.starts_with('"') && Raw.ends_with('"') && Raw.len() >= 2 {
+				if Raw.starts_with('"') && Raw.ends_with('"') && Raw.len() >= 2
+				{
 					Out.push(Flat::Str(Raw[1..Raw.len() - 1].to_string()));
 				}
-			}
+			},
 
 			proc_macro2::TokenTree::Group(Group) => {
-				Out.extend(Flatten(&Group.stream().into_iter().collect::<Vec<_>>()));
-			}
+				Out.extend(Flatten(
+					&Group.stream().into_iter().collect::<Vec<_>>(),
+				));
+			},
 		}
 	}
 
@@ -1252,8 +1298,7 @@ fn Flatten(Tokens:&[proc_macro2::TokenTree]) -> Vec<Flat> {
 }
 
 /// Whether the flattened tokens contain a `Ident : : Ident` style sequence.
-fn Has_Sequence(Body:&[Flat], Pattern:&[&str]) -> bool {
-
+fn Has_Sequence(Body: &[Flat], Pattern: &[&str]) -> bool {
 	if Pattern.len() > Body.len() {
 		return false;
 	}
@@ -1263,7 +1308,11 @@ fn Has_Sequence(Body:&[Flat], Pattern:&[&str]) -> bool {
 
 		for (Offset, Expected) in Pattern.iter().enumerate() {
 			let Hit = match (&Body[Start + Offset], *Expected) {
-				(Flat::Ident(Name), "Cocoon" | "Discard" | "Notify" | "Request" | "Ack" | "Fn" | "Route") => Name == Expected,
+				(
+					Flat::Ident(Name),
+					"Cocoon" | "Discard" | "Notify" | "Request" | "Ack" | "Fn"
+					| "Route",
+				) => Name == Expected,
 
 				(Flat::Punct(Value), ":") => *Value == ':',
 
@@ -1289,7 +1338,7 @@ fn Has_Sequence(Body:&[Flat], Pattern:&[&str]) -> bool {
 mod Tests {
 	use super::*;
 
-	fn Arm_Rows(Source:&str) -> Vec<Arm> {
+	fn Arm_Rows(Source: &str) -> Vec<Arm> {
 		Arms(Source, &BBTreeMap::new()).expect("arms parse")
 	}
 
@@ -1299,28 +1348,44 @@ mod Tests {
 			"Compositional::Trigger! { Match: command.as_str(), Rows: { Store::Foundation::Vocabulary::IPC::Logger_Log => { dev_log!(\"vscode-log\", \"{}\", command); return Discard::Ack::Fn(Reason::New(\"Logger:Forwarded\")) }, \"meteredConnection:\" => { Discard::Ack::Fn(Reason::New(\"Metered\")) }, _ if command.starts_with(\"tasks:\") && TierRoutesToNode(TierTasks, \"TierTasks\") => { forward_to_cocoon!(\"tasks\", command, Arguments) }, _ if command.starts_with(\"terminal:\") && TierRoutesToNode(TierTerminal, \"TierTerminal\") => { forward_to_cocoon!(\"terminal\", command, Arguments) }, command if command.starts_with(\"terminal:\") => { Handle(Arguments).await }, command if command.starts_with(\"storage:\") && FamilyRoutesToNode(\"storage\") => { forward_to_cocoon!(\"storage\", command, Arguments) }, } } }",
 		);
 
-		let mut Defaults:BBTreeMap<String, String> = BBTreeMap::new();
+		let mut Defaults: BBTreeMap<String, String> = BBTreeMap::new();
 
 		Defaults.insert(String::from("TierTasks"), String::from("Node"));
 
 		Defaults.insert(String::from("TierTerminal"), String::from("Mountain"));
 
-		let Handlers:BBTreeSet<String> = BBTreeSet::new();
+		let Handlers: BBTreeSet<String> = BBTreeSet::new();
 
-		assert_eq!(Classify("logger:log", &Handlers, &Arms, &Defaults).0, "MountainPrefixArm");
+		assert_eq!(
+			Classify("logger:log", &Handlers, &Arms, &Defaults).0,
+			"MountainPrefixArm"
+		);
 
-		assert_eq!(Classify("tasks:getTasks", &Handlers, &Arms, &Defaults).0, "NodeTier");
+		assert_eq!(
+			Classify("tasks:getTasks", &Handlers, &Arms, &Defaults).0,
+			"NodeTier"
+		);
 
-		assert_eq!(Classify("terminal:create", &Handlers, &Arms, &Defaults).0, "MountainPrefixArm");
+		assert_eq!(
+			Classify("terminal:create", &Handlers, &Arms, &Defaults).0,
+			"MountainPrefixArm"
+		);
 
-		assert_eq!(Classify("unknown:wire", &Handlers, &Arms, &Defaults).0, "Unimplemented");
+		assert_eq!(
+			Classify("unknown:wire", &Handlers, &Arms, &Defaults).0,
+			"Unimplemented"
+		);
 
-		assert_eq!(Classify("cocoon:notify", &Handlers, &Arms, &Defaults).0, "CocoonBridge");
+		assert_eq!(
+			Classify("cocoon:notify", &Handlers, &Arms, &Defaults).0,
+			"CocoonBridge"
+		);
 
 		// Gate: a body that only answers Discard::Ack is an ack-only no-op arm
 		// and must become a typed Disabled row; a host action before the ack is
 		// a Mountain action. A family tier gate is marked as a guard arm.
-		let Ack_Only:Vec<&Arm> = Arms.iter().filter(|Each| Each.AckOnly).collect();
+		let Ack_Only: Vec<&Arm> =
+			Arms.iter().filter(|Each| Each.AckOnly).collect();
 
 		assert_eq!(Ack_Only.len(), 1);
 
@@ -1331,17 +1396,16 @@ mod Tests {
 
 	#[test]
 	fn Disabled_Rows_Name_Known_Wires_And_Closed_Reasons() {
-		let Known:BBTreeSet<&str> = Common::IPC::Channel::Enum::All()
+		let Known: BBTreeSet<&str> = Common::IPC::Channel::Enum::All()
 			.iter()
 			.map(|Each| Each.AsStr())
 			.collect();
 
-		let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
+		let mut Seen: BBTreeSet<&str> = BBTreeSet::new();
 
 		for (Wire, Reason) in Common::IPC::Channel::Route::DisabledWire::Const {
 			assert!(
 				super::super::WIRE_DISABLE_REASONS.contains(Reason),
-
 				"{Wire} names a closed disable reason"
 			);
 
@@ -1355,11 +1419,10 @@ mod Tests {
 
 	#[test]
 	fn Routed_Wires_Reads_Lookup_Rows() {
-		let mut Vocabulary:BBTreeMap<String, String> = BBTreeMap::new();
+		let mut Vocabulary: BBTreeMap<String, String> = BBTreeMap::new();
 
 		Vocabulary.insert(
 			String::from("Native_Host_Show_Toast"),
-
 			String::from("nativeHost:showToast"),
 		);
 
@@ -1379,19 +1442,17 @@ mod Tests {
 
 	#[test]
 	fn Native_Host_Methods_Without_Route_Are_Unimplemented() {
-		let mut Routed:BBTreeSet<String> = BBTreeSet::new();
+		let mut Routed: BBTreeSet<String> = BBTreeSet::new();
 
 		Routed.insert(String::from("nativeHost:showToast"));
 
 		assert_eq!(
 			Native_Host_Class("nativeHost:showToast", &Routed).0,
-
 			"MountainHandler"
 		);
 
 		assert_eq!(
 			Native_Host_Class("nativeHost:missing", &Routed).0,
-
 			"Unimplemented"
 		);
 	}
@@ -1400,15 +1461,14 @@ mod Tests {
 	fn State_Changing_Notifications_Read_Dispatcher_And_Effect_Signatures() {
 		let Dispatcher = "async fn Fn() { match Method { Store::Foundation::Vocabulary::Mechanism::Register_Command => { Notification::Degraded(Method); }, \"storeSecret\" => { return Notification::StateChanging(Method, Outcome); }, \"delivered\" => { Notification::Delivered(Method); } } }";
 
-		let mut Mechanism:BBTreeMap<String, String> = BBTreeMap::new();
+		let mut Mechanism: BBTreeMap<String, String> = BBTreeMap::new();
 
 		Mechanism.insert(
 			String::from("Register_Command"),
-
 			String::from("registerCommand"),
 		);
 
-		let mut Out:Vec<String> = Vec::new();
+		let mut Out: Vec<String> = Vec::new();
 
 		Collect_Notification_Methods(Dispatcher, &Mechanism, &mut Out)
 			.expect("dispatcher");
@@ -1421,7 +1481,7 @@ mod Tests {
 
 		let Effect = "fn Fn() { match MethodName { \"setPassword\" => { Run_Secret(provider, vec![json!(\"set\"), json!(FullKey)]); }, \"getPassword\" => { Run_Secret(provider, vec![json!(\"get\"), json!(FullKey)]); } } }";
 
-		let mut Mutators:Vec<String> = Vec::new();
+		let mut Mutators: Vec<String> = Vec::new();
 
 		Collect_Effect_Mutators(Effect, &mut Mutators).expect("effect");
 
@@ -1437,11 +1497,8 @@ mod Tests {
 		for Row in ::FeatureCore::Registry::Capabilities() {
 			assert_eq!(
 				Defaults.get(&format!("Tier{}", Row.Name)).map(String::as_str),
-
 				Some(Row.Default),
-
 				"Tier{} must default to the FeatureCore capability default",
-
 				Row.Name
 			);
 		}
@@ -1451,11 +1508,7 @@ mod Tests {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use ::DeriveHandler::Handler::Project::Handler as Record;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use quote::ToTokens;
-
 use syn::visit::Visit;

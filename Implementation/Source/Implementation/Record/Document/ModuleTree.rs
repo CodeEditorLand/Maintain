@@ -12,35 +12,36 @@
 /// One derived module tree and its surface coverage.
 #[derive(Clone, Serialize)]
 pub struct DocumentModuleTree {
-
 	/// The module name.
-	pub Module:String,
+	pub Module: String,
 
 	/// The scanned directory.
-	pub Directory:String,
+	pub Directory: String,
 
 	/// The surface family prefix.
-	pub Family:String,
+	pub Family: String,
 
 	/// The number of implemented surface files.
-	pub Implemented:usize,
+	pub Implemented: usize,
 
 	/// The unique surface rows with no implemented file.
-	pub Missing:usize,
+	pub Missing: usize,
 
 	/// The unique surface rows for the family.
-	pub SurfaceRows:usize,
+	pub SurfaceRows: usize,
 
 	/// The static note for the tree.
-	pub Note:String,
+	pub Note: String,
 }
 
-
 /// Validates one DocumentModuleTree row: Family is required.
-pub fn Validate_DocumentModuleTree(Body:&DocumentModuleTree) -> Result<(), String> {
-
+pub fn Validate_DocumentModuleTree(
+	Body: &DocumentModuleTree,
+) -> Result<(), String> {
 	if Body.Family.trim().is_empty() {
-		return Err(String::from("ImplementationDocumentModuleTree: Family is required"));
+		return Err(String::from(
+			"ImplementationDocumentModuleTree: Family is required",
+		));
 	}
 
 	Ok(())
@@ -49,13 +50,17 @@ pub fn Validate_DocumentModuleTree(Body:&DocumentModuleTree) -> Result<(), Strin
 // Canonical ImplementationDocumentModuleTree Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DocumentModuleTreeKind,
-
 	"ImplementationDocumentModuleTree",
-
 	DocumentModuleTree,
-
-	Columns = ["Module", "Directory", "Family", "Implemented", "Missing", "SurfaceRows", "Note"],
-
+	Columns = [
+		"Module",
+		"Directory",
+		"Family",
+		"Implemented",
+		"Missing",
+		"SurfaceRows",
+		"Note"
+	],
 	Validate = Validate_DocumentModuleTree
 );
 
@@ -63,10 +68,12 @@ Carrier::Define_Container_Kind!(
 pub type DocumentModuleTreeContainer = Carrier::Row<DocumentModuleTreeKind>;
 
 impl DocumentModuleTree {
-
 	/// Wraps this DocumentModuleTree row as one canonical Container row.
 	pub fn As_Container(&self) -> DocumentModuleTreeContainer {
-		DocumentModuleTreeContainer::From_Body(format!("ImplementationDocumentModuleTree:{}", self.Family), self.clone())
+		DocumentModuleTreeContainer::From_Body(
+			format!("ImplementationDocumentModuleTree:{}", self.Family),
+			self.clone(),
+		)
 	}
 }
 

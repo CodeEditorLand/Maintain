@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Policy::Handler`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTransport::Transport::Policy::Handler`; the parent
+//!   module owns the shared contract.
 
 /// The Sky event handler module.
-pub const Const:&str = "SkyEvent";
+pub const Const: &str = "SkyEvent";

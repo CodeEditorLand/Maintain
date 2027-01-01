@@ -2,21 +2,20 @@
 
 /// A record built from scratch, so a test can move one field at a time.
 pub(crate) fn Fn() -> Identity::IdentityIdentity {
-
 	Identity::IdentityIdentity {
-		Composition:crate::Support::Complete::Fn("composition"),
+		Composition: crate::Support::Complete::Fn("composition"),
 
-		Configuration:crate::Support::Complete::Fn("configuration"),
+		Configuration: crate::Support::Complete::Fn("configuration"),
 
-		Dependency:crate::Support::Complete::Fn("dependency"),
+		Dependency: crate::Support::Complete::Fn("dependency"),
 
-		Product:"Maintain".to_string(),
+		Product: "Maintain".to_string(),
 
-		Revision:crate::Support::Complete::Fn("revision"),
+		Revision: crate::Support::Complete::Fn("revision"),
 
-		Schema:Schema::IdentitySchema::Current,
+		Schema: Schema::IdentitySchema::Current,
 
-		Version:"0.0.1".to_string(),
+		Version: "0.0.1".to_string(),
 	}
 }
 

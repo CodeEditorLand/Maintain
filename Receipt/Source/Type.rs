@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ReceiptReceipt`: one observation of one tree: `Schema`, `Subject`, `Variant`,
-//!   `Observed` and `Verdict`.
+//! - `ReceiptReceipt`: one observation of one tree: `Schema`, `Subject`,
+//!   `Variant`, `Observed` and `Verdict`.
 //!
 //! ## Limits
 //!
@@ -13,7 +13,6 @@
 /// One observation of one tree.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ReceiptReceipt {
-
 	/// The schema identifier, `Land.Receipt/0`.
 	pub Schema: String,
 
@@ -34,15 +33,10 @@ pub struct ReceiptReceipt {
 /// Validates one observation receipt: schema, subject, variant, verdict and
 /// ordered unique observed keys.
 pub fn Validate_Receipt(Body: &ReceiptReceipt) -> Result<(), String> {
-
 	if Body.Schema.trim().is_empty()
-
 		|| Body.Subject.trim().is_empty()
-
 		|| Body.Variant.trim().is_empty()
-
 		|| Body.Verdict.trim().is_empty()
-
 	{
 		return Err(String::from(
 			"receipt: Schema, Subject, Variant and Verdict are required",
@@ -53,7 +47,6 @@ pub fn Validate_Receipt(Body: &ReceiptReceipt) -> Result<(), String> {
 		if Window[0].ID >= Window[1].ID {
 			return Err(format!(
 				"receipt: Observed must be ordered by unique ID at `{}`",
-
 				Window[1].ID
 			));
 		}
@@ -65,13 +58,9 @@ pub fn Validate_Receipt(Body: &ReceiptReceipt) -> Result<(), String> {
 // Canonical receipt Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ReceiptKind,
-
 	"Receipt",
-
 	ReceiptReceipt,
-
 	Columns = ["Schema", "Subject", "Variant", "Observed", "Verdict"],
-
 	Validate = Validate_Receipt
 );
 
@@ -79,12 +68,10 @@ Carrier::Define_Container_Kind!(
 pub type ReceiptContainer = Carrier::Row<ReceiptKind>;
 
 impl ReceiptReceipt {
-
 	/// Wraps this receipt as one canonical Container row.
 	pub fn As_Container(&self) -> ReceiptContainer {
 		ReceiptContainer::From_Body(
 			format!("Receipt:{}", self.Subject),
-
 			self.clone(),
 		)
 	}

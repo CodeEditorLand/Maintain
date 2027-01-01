@@ -12,9 +12,11 @@ fn RenderSharedMetadataGc() {
 
 	let Alpha_Dir = At.join("Element").join("Alpha");
 
-	fs::create_dir_all(Alpha_Dir.join("Configuration/Source")).expect("alpha source");
+	fs::create_dir_all(Alpha_Dir.join("Configuration/Source"))
+		.expect("alpha source");
 
-	fs::create_dir_all(Alpha_Dir.join("Documentation/Rust/doc")).expect("alpha doc");
+	fs::create_dir_all(Alpha_Dir.join("Documentation/Rust/doc"))
+		.expect("alpha doc");
 
 	fs::write(
 		Alpha_Dir.join("Cargo.toml"),
@@ -28,11 +30,13 @@ fn RenderSharedMetadataGc() {
 	)
 	.expect("alpha lib");
 
-	let Alpha = Scope::Struct { Name:"Alpha".to_string(), Directory:Alpha_Dir };
+	let Alpha =
+		Scope::Struct { Name: "Alpha".to_string(), Directory: Alpha_Dir };
 
 	let Beta = crate::Support::Land::Element(&At, "Beta", "pub fn beta() {}\n");
 
-	let Gamma = crate::Support::Land::Element(&At, "Gamma", "pub fn gamma() {}\n");
+	let Gamma =
+		crate::Support::Land::Element(&At, "Gamma", "pub fn gamma() {}\n");
 
 	let Alpha_Manager = Crate::Manager(&Alpha);
 
@@ -57,7 +61,7 @@ fn RenderSharedMetadataGc() {
 
 		let Element_Name = match Name.starts_with("Alpha.") {
 			true => "Alpha",
-	
+
 			false => "Beta",
 		};
 
@@ -65,25 +69,30 @@ fn RenderSharedMetadataGc() {
 			.strip_prefix(&format!("{Element_Name}."))
 			.expect("marker suffix");
 
-		let Doc_Prefix = format!("Element/{Element_Name}/Documentation/Rust/doc/");
+		let Doc_Prefix =
+			format!("Element/{Element_Name}/Documentation/Rust/doc/");
 
-		let Names:Vec<&str> = match Suffix {
-			"shared.metadata" => vec![
-				"crates.js",
-				"src-files.js",
-				"index.html",
-				"search.index",
-				"static.files",
-			],
+		let Names: Vec<&str> = match Suffix {
+			"shared.metadata" => {
+				vec![
+					"crates.js",
+					"src-files.js",
+					"index.html",
+					"search.index",
+					"static.files",
+				]
+			},
 
 			Other => vec![Other],
 		};
 
-		let Outputs:Vec<Hosted::Stage::Cache::Output> = Names
+		let Outputs: Vec<Hosted::Stage::Cache::Output> = Names
 			.into_iter()
-			.map(|Name| Hosted::Stage::Cache::Output {
-				At:format!("{Doc_Prefix}{Name}"),
-				Digest:"0".repeat(64),
+			.map(|Name| {
+				Hosted::Stage::Cache::Output {
+					At: format!("{Doc_Prefix}{Name}"),
+					Digest: "0".repeat(64),
+				}
 			})
 			.collect();
 
@@ -116,13 +125,13 @@ fn RenderSharedMetadataGc() {
 
 		if Name == "Alpha.LibraryAlpha" {
 			let Index = Item::Index {
-				Schema:Item::Schema.to_string(),
+				Schema: Item::Schema.to_string(),
 
-				Tree:"Alpha".to_string(),
+				Tree: "Alpha".to_string(),
 
-				Crate:"LibraryAlpha".to_string(),
+				Crate: "LibraryAlpha".to_string(),
 
-				Rows:Vec::new(),
+				Rows: Vec::new(),
 			};
 
 			Manager.Write(&Key, &Index).expect("write valid item marker");
@@ -145,14 +154,15 @@ fn RenderSharedMetadataGc() {
 	)
 	.expect("gamma index");
 
-	let Gamma_Manifest = Publish::Manifest::Fn(&At, &Gamma).expect("gamma manifest");
+	let Gamma_Manifest =
+		Publish::Manifest::Fn(&At, &Gamma).expect("gamma manifest");
 
 	assert!(Publish::Cache::Record(&At, &Gamma_Manifest));
 
 	let Aggregate = Scope::Struct {
-		Name:Render::Aggregate::Const.to_string(),
+		Name: Render::Aggregate::Const.to_string(),
 
-		Directory:At.clone(),
+		Directory: At.clone(),
 	};
 
 	Render::Aggregate::Build(&At, &Aggregate, &Active).expect("aggregate");
@@ -162,11 +172,8 @@ fn RenderSharedMetadataGc() {
 
 	assert!(Publish::Cache::Record(&At, &Aggregate_Manifest));
 
-	let Covered = vec![
-		"Alpha".to_string(),
-		"Beta".to_string(),
-		"aggregate".to_string(),
-	];
+	let Covered =
+		vec!["Alpha".to_string(), "Beta".to_string(), "aggregate".to_string()];
 
 	let Outcome = Render::Gc::Fn(&At, &Covered).expect("gc");
 
@@ -190,7 +197,9 @@ fn RenderSharedMetadataGc() {
 
 	assert!(Alpha_Entries.iter().any(|Each| Each.Name == "Alpha.LibraryAlpha"));
 
-	assert!(Alpha_Entries.iter().any(|Each| Each.Name == "Alpha.shared.metadata"));
+	assert!(
+		Alpha_Entries.iter().any(|Each| Each.Name == "Alpha.shared.metadata")
+	);
 
 	assert!(Alpha_Entries.iter().any(|Each| {
 		Each.Namespace == "maintain-documentation-item"
@@ -201,14 +210,14 @@ fn RenderSharedMetadataGc() {
 
 	assert!(Beta_Manager.Entries().is_empty());
 
-	let Records:Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
+	let Records: Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
 		.into_iter()
 		.filter(|Each| Each.Stage.starts_with("Maintain.Documentation"))
 		.collect();
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(
 		&LibraryMaintain::Performance::Metrics::Sample {
-			Stages:Records,
+			Stages: Records,
 
 			..LibraryMaintain::Performance::Metrics::Sample::default()
 		},
@@ -240,10 +249,8 @@ fn RenderSharedMetadataGc() {
 
 	assert_eq!(Publish_Row.Runs, 1);
 
-	let Documentation = Report
-		.Documentation
-		.as_ref()
-		.expect("documentation metrics row");
+	let Documentation =
+		Report.Documentation.as_ref().expect("documentation metrics row");
 
 	assert_eq!(Documentation.Documentation_Gc_Runs, 1);
 
@@ -254,23 +261,11 @@ fn RenderSharedMetadataGc() {
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::DocumentationCore::{
-	Header,
-	Scope,
-	Tree,
-};
-
+use ::DocumentationCore::{Header, Scope, Tree};
 use LibraryMaintain::Documentation::{
 	Publish,
 	Render,
-};
-
-use LibraryMaintain::Documentation::Render::{
-	Crate,
-	Item,
+	Render::{Crate, Item},
 };

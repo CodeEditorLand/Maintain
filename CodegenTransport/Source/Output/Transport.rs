@@ -7,10 +7,9 @@
 //!   derived `Project::Model` as `quote!` tokens printed through
 //!   `Hosted::Code::Pretty`: `ENTRY_COUNT`, `CHANNEL_COUNT`, the shared
 //!   `STRINGS` pool, the packed `ENTRY_COLUMNS` and `CHANNEL_COLUMNS` const
-//!   tables over
-//!   `Common::Transport::Manifest::Entry::Compact::Columns`, the thin
-//!   `Entries()` and `Channels()` wrappers over the Common compact builder, and
-//!   `Catalog()`.
+//!   tables over `Common::Transport::Manifest::Entry::Compact::Columns`, the
+//!   thin `Entries()` and `Channels()` wrappers over the Common compact
+//!   builder, and `Catalog()`.
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the model
 //!   through `DeriveTransport::Transport::Fn`, validate it with
 //!   `Common::Transport::Manifest::Validate::Manifest`, render the Rust
@@ -18,7 +17,8 @@
 //!   `Generator::Codegen::Engine::Emit::Write` only when its bytes differ and
 //!   `DryRun` is false; return whether any file changed.
 //! - `MUST` derive the rows, never read the committed manifest as input
-//!   (mechanism: `DeriveTransport::Transport::Fn` reads only the source tables).
+//!   (mechanism: `DeriveTransport::Transport::Fn` reads only the source
+//!   tables).
 //! - `MUST` reuse the `Common::Transport::Manifest::Entry` types and spellings
 //!   (`Wire::AsStr`, `Plane::AsStr`, `PriorityName`) rather than a second enum
 //!   table (mechanism: direct type use).
@@ -36,15 +36,16 @@
 //!   allocate the owned rows because `Entry::Transports`, `Channel::Methods`
 //!   and `Channel::Events` are owned vectors.
 //! - Source rows that are not manifest rows stay in
-//!   `DeriveTransport::Transport::Project::Model::Classified`; they are generation-time
-//!   diagnostics and are not compiled into the Mountain manifest module.
+//!   `DeriveTransport::Transport::Project::Model::Classified`; they are
+//!   generation-time diagnostics and are not compiled into the Mountain
+//!   manifest module.
 //! - Does not switch a runtime dispatcher to the generated rows; the manifest
 //!   is a declaration table and the adapters consume it later.
 //! - Does not verify that a row's handler executes or that a wire is mounted;
 //!   the coverage tests check the source-to-manifest relation.
 //!
-//! Because: the manifest is a pure projection of `DeriveTransport::Transport`, so the
-//! build and `Codegen --Check` compare the same bytes.
+//! Because: the manifest is a pure projection of `DeriveTransport::Transport`,
+//! so the build and `Codegen --Check` compare the same bytes.
 //!
 //! Schema index: `Transport` declares its children and owns no definition of
 //! its own.

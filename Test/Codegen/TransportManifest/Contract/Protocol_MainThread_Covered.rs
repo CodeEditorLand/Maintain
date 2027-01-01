@@ -4,52 +4,37 @@
 /// covered.
 #[test]
 fn Protocol_MainThread_Covered() {
-
 	let Model = crate::Support::Model::Fn();
 
 	let Protocol = crate::Support::Protocol::Fn();
 
-	assert!(
-		!Protocol.Handlers.is_empty(),
+	assert!(!Protocol.Handlers.is_empty(), "derived RPC handlers are present");
 
-		"derived RPC handlers are present"
-	);
-
-	assert!(
-		!Protocol.Methods.is_empty(),
-
-		"derived RPC methods are present"
-	);
+	assert!(!Protocol.Methods.is_empty(), "derived RPC methods are present");
 
 	assert!(
 		!Protocol.Dispatch.is_empty(),
-
 		"derived RPC dispatch rows are present"
 	);
 
-	let Channels:BBTreeSet<&str> = Model
+	let Channels: BBTreeSet<&str> = Model
 		.Channels
 		.iter()
 		.filter(|Each| Each.NoticeID.starts_with("ExtHostRPC/"))
 		.map(|Each| Each.NoticeID.as_str())
 		.collect();
 
-	let Expected_Channels:usize = Protocol
+	let Expected_Channels: usize = Protocol
 		.Handlers
 		.iter()
 		.filter(|Handler| {
-			Protocol
-				.Methods
-				.iter()
-				.any(|Each| Each.Shape == Handler.Shape)
+			Protocol.Methods.iter().any(|Each| Each.Shape == Handler.Shape)
 		})
 		.count();
 
 	assert_eq!(
 		Channels.len(),
-
 		Expected_Channels,
-
 		"every ExtHostRPC handler shape with methods has a channel row"
 	);
 
@@ -61,41 +46,35 @@ fn Protocol_MainThread_Covered() {
 			.iter()
 			.filter(|Each| Each.Shape == Handler.Shape)
 			.count()
-
 			== 0
 		{
 			assert!(
 				Model.Classified.iter().any(|Each| {
-					Each.Body.Source == "Protocol" && Each.Body.ID == Handler.Surface
+					Each.Body.Source == "Protocol"
+						&& Each.Body.ID == Handler.Surface
 				}),
-
 				"empty shape {} is not classified",
-
 				Handler.Surface
 			);
 		} else {
 			assert!(
 				Channels.contains(ID.as_str()),
-
 				"shape {} has no channel row",
-
 				Handler.Shape
 			);
 		}
 	}
 
-	let Handler_Shapes:BBTreeSet<&str> =
+	let Handler_Shapes: BBTreeSet<&str> =
 		Protocol.Handlers.iter().map(|Each| Each.Shape.as_str()).collect();
 
-	let Method_Surfaces:BBTreeSet<&str> =
+	let Method_Surfaces: BBTreeSet<&str> =
 		Protocol.Methods.iter().map(|Each| Each.Surface.as_str()).collect();
 
 	for Row in &Protocol.Methods {
 		assert!(
 			Handler_Shapes.contains(Row.Shape.as_str()),
-
 			"method {} names no handler shape",
-
 			Row.Surface
 		);
 	}
@@ -103,9 +82,7 @@ fn Protocol_MainThread_Covered() {
 	for Row in &Protocol.Gaps {
 		assert!(
 			Protocol.Handlers.iter().any(|Each| Each.Surface == Row.Surface),
-
 			"gap {} names no handler surface",
-
 			Row.Surface
 		);
 	}
@@ -113,9 +90,7 @@ fn Protocol_MainThread_Covered() {
 	for Row in &Protocol.Dispatch {
 		assert!(
 			Method_Surfaces.contains(Row.Surface.as_str()),
-
 			"dispatch {} has no method row",
-
 			Row.Surface
 		);
 	}
@@ -125,28 +100,23 @@ fn Protocol_MainThread_Covered() {
 
 	assert!(!Routes.is_empty(), "Common Domain Route rows are present");
 
-	let mut Kinds:BBTreeMap<&str, usize> = BBTreeMap::new();
+	let mut Kinds: BBTreeMap<&str, usize> = BBTreeMap::new();
 
 	for Row in &Routes {
 		*Kinds.entry(Row.Kind.as_str()).or_default() += 1;
 
 		assert!(
-			Model
-				.Classified
-				.iter()
-				.any(|Each| Each.Body.Source == "CommonRoute" && Each.Body.ID == Row.ID),
-
+			Model.Classified.iter().any(|Each| {
+				Each.Body.Source == "CommonRoute" && Each.Body.ID == Row.ID
+			}),
 			"route {} is not classified",
-
 			Row.ID
 		);
 	}
 
 	assert_eq!(
 		Kinds.values().copied().sum::<usize>(),
-
 		Routes.len(),
-
 		"every Common Domain Route row is counted by kind"
 	);
 
@@ -155,18 +125,17 @@ fn Protocol_MainThread_Covered() {
 
 	let Main_Rows = ::Store::Derived::Read::Fn(
 		&Store_Path,
-
 		::Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 	)
 	.expect("derived MainThreadProtocol rows");
 
 	assert!(
 		!Main_Rows.is_empty(),
-
 		"derived MainThreadProtocol rows are published"
 	);
 
-	let mut Main_Shapes:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut Main_Shapes: BBTreeMap<String, BBTreeSet<String>> =
+		BBTreeMap::new();
 
 	for Row in &Main_Rows {
 		let Shape = Cell(Row, "Shape");
@@ -182,15 +151,14 @@ fn Protocol_MainThread_Covered() {
 
 	assert!(
 		!Main_Shapes.is_empty(),
-
 		"MainThreadProtocol shapes with methods are present"
 	);
 
-	let Main_Methods:usize = Main_Shapes.values().map(|Each| Each.len()).sum();
+	let Main_Methods: usize = Main_Shapes.values().map(|Each| Each.len()).sum();
 
 	assert!(Main_Methods > 0, "MainThreadProtocol methods are present");
 
-	let Dispatch:BBTreeSet<(String, String)> = Protocol
+	let Dispatch: BBTreeSet<(String, String)> = Protocol
 		.Dispatch
 		.iter()
 		.map(|Each| (Each.Shape.clone(), Each.Method.clone()))
@@ -202,9 +170,9 @@ fn Protocol_MainThread_Covered() {
 		if !Model.Channels.iter().any(|Each| Each.NoticeID == ID) {
 			assert!(
 				Model.Classified.iter().any(|Each| {
-					Each.Body.Source == "MainThreadProtocol" && Each.Body.ID == ID
+					Each.Body.Source == "MainThreadProtocol"
+						&& Each.Body.ID == ID
 				}),
-
 				"MainThreadProtocol shape {Shape} is neither a channel nor classified"
 			);
 		}
@@ -212,7 +180,6 @@ fn Protocol_MainThread_Covered() {
 		for Method in Methods {
 			assert!(
 				Dispatch.contains(&(Shape.clone(), Method.clone())),
-
 				"MainThreadProtocol method {Shape}/{Method} has no dispatch row"
 			);
 		}
@@ -223,22 +190,21 @@ fn Protocol_MainThread_Covered() {
 			Model.Entries.iter().any(|Each| {
 				Each.NoticeID == format!("Protocol/Dispatch/{}", Row.Surface)
 			}),
-
 			"dispatch {} has no entry",
-
 			Row.Surface
 		);
 	}
 }
 
-fn Cell(Row:&::Store::Derived::Row::DerivedRowType, Name:&str) -> String {
-
+fn Cell(Row: &::Store::Derived::Row::DerivedRowType, Name: &str) -> String {
 	Row.Values
 		.iter()
 		.find(|Each| Each.Name == Name)
 		.and_then(|Each| {
 			match &Each.Value {
-				::Store::Derived::Value::DerivedValueEnum::Text(Text) => Some(Text.clone()),
+				::Store::Derived::Value::DerivedValueEnum::Text(Text) => {
+					Some(Text.clone())
+				},
 
 				_ => None,
 			}
@@ -246,14 +212,6 @@ fn Cell(Row:&::Store::Derived::Row::DerivedRowType, Name:&str) -> String {
 		.unwrap_or_default()
 }
 
-use bbtree::unsync::{
-	BBTreeMap,
-	BBTreeSet,
-};
-
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Common::Transport::Manifest::Entry::Kind;
-
-use ::DeriveTransport::{
-	Transport,
-	Transport::Extract,
-};
+use ::DeriveTransport::{Transport, Transport::Extract};

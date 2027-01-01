@@ -1,8 +1,11 @@
 //! # Release::Bump::Edit::Commit: Write the document back, and report whether the text changed.
 
 /// Write the document back, and report whether the text changed.
-pub fn Fn(At:&Path, Before:&str, Document:&DocumentMut) -> ErrorResultType<bool> {
-
+pub fn Fn(
+	At: &Path,
+	Before: &str,
+	Document: &DocumentMut,
+) -> ErrorResultType<bool> {
 	let Next = Document.to_string();
 
 	if Next == Before {
@@ -19,8 +22,4 @@ pub fn Fn(At:&Path, Before:&str, Document:&DocumentMut) -> ErrorResultType<bool>
 use std::path::Path;
 
 use toml_edit::DocumentMut;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

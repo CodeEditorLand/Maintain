@@ -5,4 +5,4 @@
 //! - `Const`: the marker that starts the authored resolution code.
 
 /// The marker that starts the authored resolution code.
-pub const Const:&str = "// Resolution:";
+pub const Const: &str = "// Resolution:";

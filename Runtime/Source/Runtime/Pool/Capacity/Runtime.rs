@@ -17,8 +17,7 @@
 
 /// The tokio runtime, sized once from the Hosted Maintain topology.
 pub(in crate::Pool) fn Fn() -> Option<&'static tokio::runtime::Runtime> {
-
-	static Tokio:OnceLock<Option<tokio::runtime::Runtime>> = OnceLock::new();
+	static Tokio: OnceLock<Option<tokio::runtime::Runtime>> = OnceLock::new();
 
 	Tokio
 		.get_or_init(|| {

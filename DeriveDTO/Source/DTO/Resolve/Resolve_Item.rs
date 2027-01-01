@@ -11,19 +11,18 @@
 
 /// Resolve a type path to one derived item.
 pub fn Fn(
-	All:&BBTreeMap<(String, String), String>,
+	All: &BBTreeMap<(String, String), String>,
 
-	Family:&str,
+	Family: &str,
 
-	Module:&[String],
+	Module: &[String],
 
-	Imports:&BBTreeMap<String, Vec<String>>,
+	Imports: &BBTreeMap<String, Vec<String>>,
 
-	Segments:&[String],
+	Segments: &[String],
 
-	Depth:usize,
+	Depth: usize,
 ) -> Option<(String, String)> {
-
 	if Depth > 16 {
 		return None;
 	}
@@ -54,7 +53,7 @@ pub fn Fn(
 		return Fn(All, Family, Module, Imports, &Full, Depth + 1);
 	}
 
-	let Join = |Parts:&[String]| Parts.join("::");
+	let Join = |Parts: &[String]| Parts.join("::");
 
 	// A `use` alias substitutes its normalized path.
 	if let Some(Target) = Imports.get(&Segments[0]) {
@@ -109,7 +108,7 @@ pub fn Fn(
 	// Any item in the family whose key ends with the path.
 	let Suffix = Join(Segments);
 
-	let Matches:Vec<(String, String)> = All
+	let Matches: Vec<(String, String)> = All
 		.keys()
 		.filter(|(Each_Family, Key)| {
 			Each_Family == Family
@@ -135,7 +134,7 @@ pub fn Fn(
 		// The source may name a re-exported module path rather than the
 		// physical category path (for example `LanguageFeature::DTO::Range`
 		// for the item declared at `LanguageFeature::DTO::Span::Range`).
-		let Matches:Vec<(String, String)> = All
+		let Matches: Vec<(String, String)> = All
 			.keys()
 			.filter(|(Each_Family, Each_Key)| {
 				Each_Family == Family

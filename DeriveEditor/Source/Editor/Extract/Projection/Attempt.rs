@@ -6,25 +6,24 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module
+//!   owns the shared contract.
 
 /// Lower one member's parameters and body, or name why not.
 pub fn Fn(
-	Definition:&Pending<'_>,
+	Definition: &Pending<'_>,
 
-	Realised:&BBTreeMap<String, String>,
+	Realised: &BBTreeMap<String, String>,
 
-	Field:&BBTreeMap<String, String>,
+	Field: &BBTreeMap<String, String>,
 
-	KnownTypes:&[Type],
+	KnownTypes: &[Type],
 
-	Signature:&BBTreeMap<String, Vec<String>>,
+	Signature: &BBTreeMap<String, Vec<String>>,
 
-	Owner:&str,
+	Owner: &str,
 ) -> (Vec<Parameter>, Option<Vec<Instruction>>, Option<String>, String) {
-
-	let mut Known:BBTreeMap<String, BBTreeMap<String, String>> = KnownTypes
+	let mut Known: BBTreeMap<String, BBTreeMap<String, String>> = KnownTypes
 		.iter()
 		.map(|Each| {
 			let Field = Each
@@ -44,17 +43,17 @@ pub fn Fn(
 	let mut Scope = crate::Editor::Lower::Contract::Scope::ContractScopeRow {
 		Known,
 
-		Local:BBTreeMap::new(),
+		Local: BBTreeMap::new(),
 
-		Operation:Realised.clone(),
+		Operation: Realised.clone(),
 
-		Owner:Owner.to_string(),
+		Owner: Owner.to_string(),
 
-		Parameter:BBTreeMap::new(),
+		Parameter: BBTreeMap::new(),
 
-		Return:Definition.Return.clone(),
+		Return: Definition.Return.clone(),
 
-		Signature:Signature.clone(),
+		Signature: Signature.clone(),
 	};
 
 	for Each in &Definition.Parameter {
@@ -79,7 +78,7 @@ pub fn Fn(
 		.map(|Each| Each.Type.as_str())
 		.find(|Each| matches!(*Each, "Any" | "Unknown" | "Unsupported"));
 
-	let mut Refusal:Option<String> =
+	let mut Refusal: Option<String> =
 		match (Any && !All, Unspellable) {
 			(true, _) => Some(
 				"some but not all parameters have defaults: a partial default \
@@ -97,7 +96,7 @@ pub fn Fn(
 			(false, None) => None,
 		};
 
-	let mut Parameter:Vec<Parameter> =
+	let mut Parameter: Vec<Parameter> =
 		Vec::with_capacity(Definition.Parameter.len());
 
 	for Each in &Definition.Parameter {
@@ -149,13 +148,10 @@ pub fn Fn(
 	let Body = M!(Take_Some_Or(Definition.Body, Body, {
 		return (
 			Parameter,
-
 			None,
-
 			Some(
 				Refusal.unwrap_or_else(|| "operation has no body".to_string()),
 			),
-
 			Definition.Return.clone(),
 		);
 	}));
@@ -168,14 +164,13 @@ pub fn Fn(
 		None => {
 			match crate::Editor::Lower::Statement::Block::Fn(
 				&Body.statements,
-
 				&Scope,
 			) {
 				Ok(Instructions) => {
 					// A parameter the body appends to or assigns is bound
 					// `mut`; the consumer never sees the body, so this is the
 					// only place it can be known.
-					let mut Touched:BBTreeSet<String> = BBTreeSet::new();
+					let mut Touched: BBTreeSet<String> = BBTreeSet::new();
 
 					Mutated(&Instructions, &mut Touched);
 
@@ -187,13 +182,12 @@ pub fn Fn(
 
 					if !matches!(
 						Declared.as_str(),
-
 						"Any" | "Unknown" | "Unsupported"
 					) {
 						return (Parameter, Some(Instructions), None, Declared);
 					}
 
-					let mut Returned:Vec<Expression> = Vec::new();
+					let mut Returned: Vec<Expression> = Vec::new();
 
 					Inferred(&Instructions, &mut Returned);
 
@@ -209,16 +203,13 @@ pub fn Fn(
 								None => {
 									(
 										Parameter,
-
 										None,
-
 										Some(format!(
 											"the member declares no result \
 											 type and its returned expression \
 											 has no type this projection can \
 											 name"
 										)),
-
 										Declared,
 									)
 								},
@@ -231,16 +222,13 @@ pub fn Fn(
 						_ => {
 							(
 								Parameter,
-
 								None,
-
 								Some(format!(
 									"the member declares no result type and \
 									 its body returns {} expressions: the \
 									 vocabulary will not invent a union",
 									Returned.len()
 								)),
-
 								Declared,
 							)
 						},
@@ -250,11 +238,8 @@ pub fn Fn(
 				Err(Why) => {
 					(
 						Parameter,
-
 						None,
-
 						Some(Why.Reason),
-
 						Definition.Return.clone(),
 					)
 				},
@@ -263,10 +248,7 @@ pub fn Fn(
 	}
 }
 
-use bbtree::unsync::{
-	BBTreeMap,
-	BBTreeSet,
-};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Editor::{
 	Extract::{

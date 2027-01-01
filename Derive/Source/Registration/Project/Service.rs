@@ -23,27 +23,24 @@
 /// One service registration.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectService {
-
 	/// The service identifier.
-	pub Service:String,
+	pub Service: String,
 
 	/// The implementing class, or the instance bound directly.
-	pub Implementation:String,
+	pub Implementation: String,
 
 	/// When the container creates it: the last segment of the third argument
 	/// (e.g. `Eager`, `Delayed`, `Singleton`), `Instance` for a `services.set`
 	/// binding, or `Unspecified` when a `registerSingleton` states none.
-	pub Lifecycle:String,
+	pub Lifecycle: String,
 
 	/// How the binding was made: `Singleton` for `registerSingleton`,
 	/// `Collection` for a `services.set` binding.
-	pub Kind:String,
+	pub Kind: String,
 }
 
-
 /// Validates one ProjectService row: Kind is required.
-pub fn Validate_ProjectService(Body:&ProjectService) -> Result<(), String> {
-
+pub fn Validate_ProjectService(Body: &ProjectService) -> Result<(), String> {
 	if Body.Kind.trim().is_empty() {
 		return Err(String::from("DeriveProjectService: Kind is required"));
 	}
@@ -54,13 +51,9 @@ pub fn Validate_ProjectService(Body:&ProjectService) -> Result<(), String> {
 // Canonical DeriveProjectService Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectServiceKind,
-
 	"DeriveProjectService",
-
 	ProjectService,
-
 	Columns = ["Service", "Implementation", "Lifecycle", "Kind"],
-
 	Validate = Validate_ProjectService
 );
 
@@ -68,10 +61,12 @@ Carrier::Define_Container_Kind!(
 pub type ProjectServiceContainer = Carrier::Row<ProjectServiceKind>;
 
 impl ProjectService {
-
 	/// Wraps this ProjectService row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectServiceContainer {
-		ProjectServiceContainer::From_Body(format!("DeriveProjectService:{}", self.Kind), self.clone())
+		ProjectServiceContainer::From_Body(
+			format!("DeriveProjectService:{}", self.Kind),
+			self.clone(),
+		)
 	}
 }
 

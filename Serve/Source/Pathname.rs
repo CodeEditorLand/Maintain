@@ -22,7 +22,6 @@
 
 /// Extract the pathname from one HTTP request target.
 pub fn Fn(Target: &str) -> Option<String> {
-
 	let Target = Target.trim_matches(|Each: char| Each <= ' ');
 
 	if Target.is_empty() {
@@ -76,7 +75,6 @@ pub fn Fn(Target: &str) -> Option<String> {
 
 /// The final extension of a pathname, with `path.extname` semantics.
 pub fn Find_Extension(Pathname: &str) -> Option<&str> {
-
 	let Segment = match Pathname.rfind('/') {
 		Some(At) => &Pathname[At + 1..],
 
@@ -98,12 +96,10 @@ pub fn Find_Extension(Pathname: &str) -> Option<&str> {
 
 /// Whether a pathname has a final extension.
 pub fn Has_Extension(Pathname: &str) -> bool {
-
 	Find_Extension(Pathname).is_some()
 }
 
 fn Find_Scheme_End(Text: &str) -> Option<usize> {
-
 	let Bytes = Text.as_bytes();
 
 	if Bytes.is_empty() || !Bytes[0].is_ascii_alphabetic() {
@@ -120,7 +116,6 @@ fn Find_Scheme_End(Text: &str) -> Option<usize> {
 		}
 
 		if Byte.is_ascii_alphanumeric()
-
 			|| Byte == b'+'
 			|| Byte == b'-'
 			|| Byte == b'.'
@@ -135,7 +130,6 @@ fn Find_Scheme_End(Text: &str) -> Option<usize> {
 }
 
 fn Normalize(Path: &str) -> String {
-
 	let mut Input = Path;
 
 	let mut Output = String::new();
@@ -186,7 +180,6 @@ fn Normalize(Path: &str) -> String {
 }
 
 fn Remove_Last(Output: &mut String) {
-
 	match Output.rfind('/') {
 		Some(At) => Output.truncate(At),
 

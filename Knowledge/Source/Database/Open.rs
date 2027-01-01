@@ -9,22 +9,22 @@
 //! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 
 impl KnowledgeDatabase {
-
 	/// Open an existing database at this path.
 	///
 	/// # Errors
 	///
 	/// Returns `Enum::Knowledge` when redb cannot open the database.
-	pub fn Open(Path:&Path) -> Result::ErrorResultType<KnowledgeDatabase> {
+	pub fn Open(Path: &Path) -> Result::ErrorResultType<KnowledgeDatabase> {
 		Ok(KnowledgeDatabase {
-			Inner:redb::Database::open(Path)
-				.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?,
+			Inner: redb::Database::open(Path).map_err(|Each| {
+				RuntimeErrorEnum::Knowledge(format!("{Each}"))
+			})?,
 		})
 	}
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
+use ::Generator::Runtime::Error::{Result, RuntimeErrorEnum};
 
 use super::KnowledgeDatabase;

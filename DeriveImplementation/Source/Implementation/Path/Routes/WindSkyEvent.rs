@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveImplementation::Implementation::Path::Routes`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveImplementation::Implementation::Path::Routes`; the
+//!   parent module owns the shared contract.
 
 /// The generated Wind sky event mirror.
-pub const Const:&str = "Element/Wind/Source/IPC/SkyEvent.ts";
+pub const Const: &str = "Element/Wind/Source/IPC/SkyEvent.ts";

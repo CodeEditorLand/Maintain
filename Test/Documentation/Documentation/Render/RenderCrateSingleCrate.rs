@@ -29,7 +29,7 @@ fn RenderCrateSingleCrate() {
 
 	fs::create_dir_all(Directory.join(Tree::Path).join("doc")).expect("doc");
 
-	let Element = Scope::Struct { Name:"Pair".to_string(), Directory };
+	let Element = Scope::Struct { Name: "Pair".to_string(), Directory };
 
 	let Active = "1.0.0-nightly (test)";
 
@@ -41,10 +41,10 @@ fn RenderCrateSingleCrate() {
 
 	let Merge = AtomicBool::new(true);
 
-	let Log:Mutex<Vec<Vec<String>>> = Mutex::new(Vec::new());
+	let Log: Mutex<Vec<Vec<String>>> = Mutex::new(Vec::new());
 
-	let Execute = |Directory:&Path,
-	               Arguments:&[String]|
+	let Execute = |Directory: &Path,
+	               Arguments: &[String]|
 	 -> Type<::Runtime::Command::Output::Struct> {
 		Calls.fetch_add(1, Ordering::SeqCst);
 
@@ -54,7 +54,7 @@ fn RenderCrateSingleCrate() {
 
 		fs::create_dir_all(&Doc).expect("fake doc");
 
-		let mut Selected:Vec<String> = Vec::new();
+		let mut Selected: Vec<String> = Vec::new();
 
 		let mut Iterator = Arguments.iter();
 
@@ -68,7 +68,7 @@ fn RenderCrateSingleCrate() {
 
 		let Full = Selected.is_empty();
 
-		let Wanted:Vec<&str> = Targets
+		let Wanted: Vec<&str> = Targets
 			.iter()
 			.filter(|Each| {
 				Full || Selected.iter().any(|Name| Name == &Each.Name)
@@ -104,7 +104,7 @@ fn RenderCrateSingleCrate() {
 			.expect("source page");
 		}
 
-		let Listed:Vec<String> = if !Merge.load(Ordering::SeqCst) && !Full {
+		let Listed: Vec<String> = if !Merge.load(Ordering::SeqCst) && !Full {
 			Wanted.iter().map(|Name| Name.to_string()).collect()
 		} else {
 			Targets
@@ -114,7 +114,7 @@ fn RenderCrateSingleCrate() {
 				.collect()
 		};
 
-		let Entries:Vec<String> =
+		let Entries: Vec<String> =
 			Listed.iter().map(|Name| format!("{{\"c\":\"{Name}\"}}")).collect();
 
 		fs::write(
@@ -123,7 +123,7 @@ fn RenderCrateSingleCrate() {
 		)
 		.expect("crates.js");
 
-		let Files:Vec<String> =
+		let Files: Vec<String> =
 			Listed.iter().map(|Name| format!("[\"{Name}\",[]]")).collect();
 
 		fs::write(
@@ -152,19 +152,19 @@ fn RenderCrateSingleCrate() {
 		.expect("static css");
 
 		Ok(::Runtime::Command::Output::Struct {
-			Code:0,
+			Code: 0,
 
-			Stdout:String::new(),
+			Stdout: String::new(),
 
-			Stderr:String::new(),
+			Stderr: String::new(),
 		})
 	};
 
-	let Last = |Index:usize| -> Vec<String> {
+	let Last = |Index: usize| -> Vec<String> {
 		Log.lock().expect("log").get(Index).cloned().unwrap_or_default()
 	};
 
-	let Has = |Arguments:&[String], Name:&str| {
+	let Has = |Arguments: &[String], Name: &str| {
 		Arguments.iter().any(|Each| Each.as_str() == Name)
 	};
 

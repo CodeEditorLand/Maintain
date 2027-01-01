@@ -6,17 +6,18 @@
 //!   `Bytes`, delegated to `Hosted::Digest::Bytes::Fn`.
 //! - `Codec::Seal::Fn<T:Serialize>(Record:&T) -> Result<String>`: SHA-256 of
 //!   the record's JSON bytes; refuses a serialization failure.
-//! - `Record::Context::RecordContextRow::Cargo() -> Result<Self>`: the build context from
-//!   Cargo environment variables.
+//! - `Record::Context::RecordContextRow::Cargo() -> Result<Self>`: the build
+//!   context from Cargo environment variables.
 //! - `Record::Client::RecordClient::Cargo() -> Result<Option<Self>>`: read the
 //!   exchange configuration; `Ok(None)` when `LAND_QUERY_MODE=Frozen`.
-//! - `Record::Client::RecordClient::Call(&self, Request:&Request) -> Result<Reply>`:
-//!   spawn the Maintain tool's `Exchange` subcommand, send one JSON request on
-//!   stdin and parse one JSON reply.
-//! - `Record::Client::RecordClient::ReadRequire(Path:&Path) -> Result<String>`: read
-//!   and watch a `Require` document.
-//! - `Record::Client::RecordClient::RecordPath(&self, Scope:&str, Identity:&str) ->
-//!   Result<PathBuf>`: the path of one content-addressed record.
+//! - `Record::Client::RecordClient::Call(&self, Request:&Request) ->
+//!   Result<Reply>`: spawn the Maintain tool's `Exchange` subcommand, send one
+//!   JSON request on stdin and parse one JSON reply.
+//! - `Record::Client::RecordClient::ReadRequire(Path:&Path) -> Result<String>`:
+//!   read and watch a `Require` document.
+//! - `Record::Client::RecordClient::RecordPath(&self, Scope:&str,
+//!   Identity:&str) -> Result<PathBuf>`: the path of one content-addressed
+//!   record.
 //! - `File::WriteIfChanged::Fn(Path:&Path, Bytes:&[u8]) -> Result<()>`:
 //!   atomically write bytes unless the file already holds them.
 //! - `File::GeneratorSource::Fn(Root:&Path) -> Result<String>`: digest of every
@@ -28,11 +29,12 @@
 //!   `Contract::RequireLimit::Const`, a generator source symlink or non-UTF-8
 //!   path, and a record scope outside `Map`/`Plan`/`Export` or an identity not
 //!   64 lowercase hex characters (mechanism: `Result` `Err` checks in
-//!   `Record::Client::RecordClient::Cargo`, `Call`, `ReadRequire`, `RecordPath` and
-//!   `File::GeneratorSource::Fn`).
+//!   `Record::Client::RecordClient::Cargo`, `Call`, `ReadRequire`, `RecordPath`
+//!   and `File::GeneratorSource::Fn`).
 //! - `MUST` emit `cargo:rerun-if-changed` for every tracked environment
 //!   variable, watched file and directory it reads (mechanism:
-//!   `Compositional::Build::Build::BuildBuild::Emit_Watch_Env` and `Emit_Watch`).
+//!   `Compositional::Build::Build::BuildBuild::Emit_Watch_Env` and
+//!   `Emit_Watch`).
 //!
 //! ## Limits
 //!

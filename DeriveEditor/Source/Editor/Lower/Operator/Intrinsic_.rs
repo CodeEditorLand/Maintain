@@ -6,18 +6,17 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module
+//!   owns the shared contract.
 
 /// Lower one qualified intrinsic: `Math.max` or `Math.min`.
 pub fn Fn(
-	Call:&ast::CallExpression<'_>,
+	Call: &ast::CallExpression<'_>,
 
-	Method:&str,
+	Method: &str,
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Result<Expression, Refusal> {
-
 	let Intrinsic = match Method {
 		"max" => crate::Editor::Project::Expression::Intrinsic::ExpressionIntrinsic::Max,
 

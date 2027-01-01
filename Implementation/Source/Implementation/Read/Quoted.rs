@@ -10,8 +10,7 @@
 //!   contract.
 
 /// Read every double-quoted string between `Start` and `End`.
-pub fn Fn(Text:&str, Start:&str, End:&str) -> Vec<String> {
-
+pub fn Fn(Text: &str, Start: &str, End: &str) -> Vec<String> {
 	let Some(Begin) = Text.find(Start) else {
 		return Vec::new();
 	};
@@ -24,7 +23,7 @@ pub fn Fn(Text:&str, Start:&str, End:&str) -> Vec<String> {
 
 	let Body = &Rest[..Finish];
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	let mut Chars = Body.chars().peekable();
 

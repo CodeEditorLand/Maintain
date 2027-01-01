@@ -11,15 +11,14 @@
 
 /// Collect every blob path in a tree, recursively.
 pub fn Fn(
-	Repository:&git2::Repository,
+	Repository: &git2::Repository,
 
-	Tree:&git2::Tree,
+	Tree: &git2::Tree,
 
-	Prefix:&str,
+	Prefix: &str,
 
-	Into:&mut Vec<String>,
+	Into: &mut Vec<String>,
 ) -> Result<(), String> {
-
 	for Each in Tree.iter() {
 		let Name = M!(Take_Ok(Each.name(), It, Cause, {
 			return Err(format!("a tree entry name is not UTF-8: {}", Cause));
@@ -44,13 +43,10 @@ pub fn Fn(
 
 				crate::Origin::Collect::Fn(
 					Repository,
-
 					&M!(Take_Ok(Inner.into_tree(), It, _, {
 						return Err(format!("{}: not a tree", Path));
 					})),
-
 					&Path,
-
 					Into,
 				)?;
 			},

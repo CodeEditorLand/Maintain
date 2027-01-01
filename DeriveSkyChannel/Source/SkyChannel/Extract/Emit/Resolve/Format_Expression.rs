@@ -7,13 +7,12 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Resolve`; the parent
-//!   module owns the shared contract.
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Resolve`; the
+//!   parent module owns the shared contract.
 
 /// The channel target a `format!` macro names: its literal text before the
 /// first placeholder, or the whole literal when there is none.
-pub fn Fn(Expression:&syn::ExprMacro) -> Option<Enum> {
-
+pub fn Fn(Expression: &syn::ExprMacro) -> Option<Enum> {
 	if Expression.mac.path.segments.last()?.ident.to_string() != "format" {
 		return None;
 	}

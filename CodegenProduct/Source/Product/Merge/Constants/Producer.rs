@@ -5,4 +5,4 @@
 //! - `Const`: the provenance producer stamped on the merged product document.
 
 /// The provenance producer stamped on the merged product document.
-pub const Const:&str = "Maintain Codegen Product";
+pub const Const: &str = "Maintain Codegen Product";

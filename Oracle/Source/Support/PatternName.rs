@@ -10,8 +10,7 @@
 //! - One leaf of `Oracle::Support`; the parent module owns the shared contract.
 
 /// A binding pattern's name, or its source text when it is not an identifier.
-pub fn Fn(Text:&str, Pattern:&BindingPattern) -> String {
-
+pub fn Fn(Text: &str, Pattern: &BindingPattern) -> String {
 	match Pattern {
 		BindingPattern::BindingIdentifier(It) => It.name.to_string(),
 
@@ -19,8 +18,6 @@ pub fn Fn(Text:&str, Pattern:&BindingPattern) -> String {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::BindingPattern;
-
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{Ast::ast::BindingPattern, GetSpan};
 
 use crate::Support::Slice::Fn as Slice;

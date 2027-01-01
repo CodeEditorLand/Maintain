@@ -5,27 +5,26 @@
 //! - `Fn(Item:&Item_Model) -> Vec<Type_Decl>`: map one derived DTO item to its
 //!   typed declaration rows. A record struct becomes the canonical Container
 //!   row triple: `<Name>Body` interface (serialized fields), `<Name>Kind`
-//!   interface extending `Kind` (Body/Name/Facets slots) and
-//!   `<Name> = Container<<Name>Kind>` alias. A newtype struct or enum stays a
-//!   value-alias declaration (atoms are slot payloads, not rows).
+//!   interface extending `Kind` (Body/Name/Facets slots) and `<Name> =
+//!   Container<<Name>Kind>` alias. A newtype struct or enum stays a value-alias
+//!   declaration (atoms are slot payloads, not rows).
 
 /// Map one derived DTO item to its typed declaration rows.
-pub fn Fn(Item:&Item_Model) -> Vec<Type_Decl> {
-
+pub fn Fn(Item: &Item_Model) -> Vec<Type_Decl> {
 	match Item.Kind {
 		Item_Kind::Struct => {
 			match &Item.Inner {
 				Some(Inner) => {
 					vec![New_Type_Decl(Type_Decl_Body {
-						Name:Item.Name.clone(),
+						Name: Item.Name.clone(),
 
-						Export:true,
+						Export: true,
 
-						Members:Vec::new(),
+						Members: Vec::new(),
 
-						Extends:Vec::new(),
+						Extends: Vec::new(),
 
-						Alias:Some(super::Shape::Fn(Inner)),
+						Alias: Some(super::Shape::Fn(Inner)),
 					})]
 				},
 
@@ -36,69 +35,68 @@ pub fn Fn(Item:&Item_Model) -> Vec<Type_Decl> {
 
 					vec![
 						New_Type_Decl(Type_Decl_Body {
-							Name:Body_Name.clone(),
+							Name: Body_Name.clone(),
 
-							Export:true,
+							Export: true,
 
-							Members:Item
+							Members: Item
 								.Fields
 								.iter()
 								.map(super::Member::Fn)
 								.collect(),
 
-							Extends:Vec::new(),
+							Extends: Vec::new(),
 
-							Alias:None,
+							Alias: None,
 						}),
-
 						New_Type_Decl(Type_Decl_Body {
-							Name:Kind_Name.clone(),
+							Name: Kind_Name.clone(),
 
-							Export:true,
+							Export: true,
 
-							Members:vec![
+							Members: vec![
 								New_Type_Member(Type_Member_Body {
-									Name:String::from("Body"),
+									Name: String::from("Body"),
 
-									Type:Type_Model::Named(Body_Name),
+									Type: Type_Model::Named(Body_Name),
 
-									Optional:false,
+									Optional: false,
 								}),
 								New_Type_Member(Type_Member_Body {
-									Name:String::from("Name"),
+									Name: String::from("Name"),
 
-									Type:Type_Model::Literal(Item.Name.clone()),
+									Type: Type_Model::Literal(
+										Item.Name.clone(),
+									),
 
-									Optional:false,
+									Optional: false,
 								}),
 								New_Type_Member(Type_Member_Body {
-									Name:String::from("Facets"),
+									Name: String::from("Facets"),
 
-									Type:Type_Model::Named(String::from(
+									Type: Type_Model::Named(String::from(
 										"NoFacets",
 									)),
 
-									Optional:false,
+									Optional: false,
 								}),
 							],
 
-							Extends:vec![String::from("Kind")],
+							Extends: vec![String::from("Kind")],
 
-							Alias:None,
+							Alias: None,
 						}),
-
 						New_Type_Decl(Type_Decl_Body {
-							Name:Item.Name.clone(),
+							Name: Item.Name.clone(),
 
-							Export:true,
+							Export: true,
 
-							Members:Vec::new(),
+							Members: Vec::new(),
 
-							Extends:Vec::new(),
+							Extends: Vec::new(),
 
-							Alias:Some(Type_Model::Generic(
+							Alias: Some(Type_Model::Generic(
 								String::from("Container"),
-
 								vec![Type_Model::Named(Kind_Name)],
 							)),
 						}),
@@ -109,10 +107,9 @@ pub fn Fn(Item:&Item_Model) -> Vec<Type_Decl> {
 
 		Item_Kind::Enum => {
 			if Item.Variants.iter().any(|Each| Each.Payload.is_some())
-
 				&& Item.Tagged
 			{
-				let Items:Vec<Type_Model> = Item
+				let Items: Vec<Type_Model> = Item
 					.Variants
 					.iter()
 					.map(|Each| {
@@ -125,33 +122,33 @@ pub fn Fn(Item:&Item_Model) -> Vec<Type_Decl> {
 					.collect();
 
 				vec![New_Type_Decl(Type_Decl_Body {
-					Name:Item.Name.clone(),
+					Name: Item.Name.clone(),
 
-					Export:true,
+					Export: true,
 
-					Members:Vec::new(),
+					Members: Vec::new(),
 
-					Extends:Vec::new(),
+					Extends: Vec::new(),
 
-					Alias:Some(Type_Model::Union(Items)),
+					Alias: Some(Type_Model::Union(Items)),
 				})]
 			} else {
-				let Items:Vec<Type_Model> = Item
+				let Items: Vec<Type_Model> = Item
 					.Variants
 					.iter()
 					.map(|Each| Type_Model::Literal(Each.Wire_Name.clone()))
 					.collect();
 
 				vec![New_Type_Decl(Type_Decl_Body {
-					Name:Item.Name.clone(),
+					Name: Item.Name.clone(),
 
-					Export:true,
+					Export: true,
 
-					Members:Vec::new(),
+					Members: Vec::new(),
 
-					Extends:Vec::new(),
+					Extends: Vec::new(),
 
-					Alias:Some(Type_Model::Union(Items)),
+					Alias: Some(Type_Model::Union(Items)),
 				})]
 			}
 		},
@@ -162,17 +159,13 @@ use Syntactic::TypeScript::Model::{
 	Declare::{
 		Type_Decl::{
 			Body as Type_Decl_Body,
-			New as New_Type_Decl,
 			DeclareType_Decl as Type_Decl,
+			New as New_Type_Decl,
 		},
-		Type_Member::{
-			Body as Type_Member_Body,
-			New as New_Type_Member,
-		},
+		Type_Member::{Body as Type_Member_Body, New as New_Type_Member},
 	},
 	Type::TypeScriptModelEnum as Type_Model,
 };
-
 use ::DeriveDTO::DTO::Model::{
 	Item_Kind::ModelItem_Kind as Item_Kind,
 	Item_Model::ModelItem_Model as Item_Model,

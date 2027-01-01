@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `RecordClock`: one record per store: round number, input digest, state hash and
-//!   settled count.
+//! - `RecordClock`: one record per store: round number, input digest, state
+//!   hash and settled count.
 //! - `Schema::Const`: the record schema this module writes.
 //! - `MUST` record the round number counting from one.
 //! - `MUST` record the digest of the input the round consumed, empty when it
@@ -33,28 +33,25 @@ pub mod Schema;
 /// One round of the automaton.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RecordClock {
-
 	/// The record schema this module writes.
-	pub Schema:String,
+	pub Schema: String,
 
 	/// Which round this is, counting from one.
-	pub Round:u64,
+	pub Round: u64,
 
 	/// The digest of the input the round consumed, or empty when it consumed
 	/// none.
-	pub Input:String,
+	pub Input: String,
 
 	/// The hash of the state the round left behind.
-	pub State:String,
+	pub State: String,
 
 	/// How many rounds ran before the state stopped moving.
-	pub Settled:u64,
+	pub Settled: u64,
 }
 
-
 /// Validates one Type row: Schema is required.
-pub fn Validate_Type(Body:&RecordClock) -> Result<(), String> {
-
+pub fn Validate_Type(Body: &RecordClock) -> Result<(), String> {
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("KnowledgeType: Schema is required"));
 	}
@@ -65,13 +62,9 @@ pub fn Validate_Type(Body:&RecordClock) -> Result<(), String> {
 // Canonical KnowledgeType Container kind (`Body = Type`).
 Carrier::Define_Container_Kind!(
 	TypeKind,
-
 	"KnowledgeType",
-
 	RecordClock,
-
 	Columns = ["Schema", "Round", "Input", "State", "Settled"],
-
 	Validate = Validate_Type
 );
 
@@ -79,10 +72,12 @@ Carrier::Define_Container_Kind!(
 pub type TypeContainer = Carrier::Row<TypeKind>;
 
 impl RecordClock {
-
 	/// Wraps this Type row as one canonical Container row.
 	pub fn As_Container(&self) -> TypeContainer {
-		TypeContainer::From_Body(format!("KnowledgeType:{}", self.Schema), self.clone())
+		TypeContainer::From_Body(
+			format!("KnowledgeType:{}", self.Schema),
+			self.clone(),
+		)
 	}
 }
 

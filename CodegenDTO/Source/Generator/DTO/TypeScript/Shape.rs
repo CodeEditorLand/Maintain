@@ -6,8 +6,7 @@
 //!   typed TypeScript model.
 
 /// Map one resolved DTO shape to the typed TypeScript model.
-pub fn Fn(Shape:&Ts_Shape) -> Type_Model {
-
+pub fn Fn(Shape: &Ts_Shape) -> Type_Model {
 	match Shape {
 		Ts_Shape::String => Type_Model::Named(String::from("string")),
 
@@ -28,7 +27,6 @@ pub fn Fn(Shape:&Ts_Shape) -> Type_Model {
 		Ts_Shape::Record(Inner) => {
 			Type_Model::Generic(
 				String::from("Record"),
-
 				vec![Type_Model::Named(String::from("string")), Fn(Inner)],
 			)
 		},
@@ -42,7 +40,6 @@ pub fn Fn(Shape:&Ts_Shape) -> Type_Model {
 		Ts_Shape::Nullable(Inner) => {
 			Type_Model::Union(vec![
 				Fn(Inner),
-
 				Type_Model::Named(String::from("null")),
 			])
 		},
@@ -50,5 +47,4 @@ pub fn Fn(Shape:&Ts_Shape) -> Type_Model {
 }
 
 use Syntactic::TypeScript::Model::Type::TypeScriptModelEnum as Type_Model;
-
 use ::DeriveDTO::DTO::Model::Ts_Shape::ModelTs_Shape as Ts_Shape;

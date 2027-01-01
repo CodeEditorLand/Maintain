@@ -57,27 +57,27 @@ pub mod MacOS {
 	pub struct NotarizeMacOS {
 		/// The Apple ID the notarization runs as.
 		#[serde(rename = "apple_id")]
-		pub AppleID:Option<String>,
+		pub AppleID: Option<String>,
 
 		/// The environment variable that carries the Apple ID password.
 		#[serde(rename = "password_env")]
-		pub PasswordEnvironmentVariable:Option<String>,
+		pub PasswordEnvironmentVariable: Option<String>,
 
 		/// The team identifier the product belongs to.
 		#[serde(rename = "team_id")]
-		pub TeamID:Option<String>,
+		pub TeamID: Option<String>,
 
 		/// The path of the App Store Connect API key (`.p8`) file.
 		#[serde(rename = "key_path")]
-		pub KeyPath:Option<String>,
+		pub KeyPath: Option<String>,
 
 		/// The App Store Connect API key identifier.
 		#[serde(rename = "key_id")]
-		pub KeyID:Option<String>,
+		pub KeyID: Option<String>,
 
 		/// The App Store Connect API key issuer identifier.
 		#[serde(rename = "issuer")]
-		pub Issuer:Option<String>,
+		pub Issuer: Option<String>,
 	}
 
 	use serde::Deserialize;
@@ -86,21 +86,16 @@ pub mod MacOS {
 /// The notarization settings of each platform.
 #[derive(Debug, Deserialize, Clone)]
 pub struct BinaryNotarize {
-
 	/// The macOS notarization settings.
 	#[serde(rename = "macos")]
-	pub MacOS:Option<MacOS::NotarizeMacOS>,
+	pub MacOS: Option<MacOS::NotarizeMacOS>,
 }
-
 
 // Canonical ConfigurationCoreNotarizeMacOS Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	NotarizeMacOSKind,
-
 	"ConfigurationCoreNotarizeMacOS",
-
 	BinaryNotarize,
-
 	Columns = ["MacOS"]
 );
 
@@ -108,10 +103,12 @@ Carrier::Define_Container_Kind!(
 pub type NotarizeMacOSContainer = Carrier::Row<NotarizeMacOSKind>;
 
 impl BinaryNotarize {
-
 	/// Wraps this NotarizeMacOS row as one canonical Container row.
 	pub fn As_Container(&self) -> NotarizeMacOSContainer {
-		NotarizeMacOSContainer::From_Body(String::from("ConfigurationCoreNotarizeMacOS"), self.clone())
+		NotarizeMacOSContainer::From_Body(
+			String::from("ConfigurationCoreNotarizeMacOS"),
+			self.clone(),
+		)
 	}
 }
 

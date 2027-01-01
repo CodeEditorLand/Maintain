@@ -48,7 +48,6 @@ pub const Producer: &str = "Maintain Codegen Alembic";
 
 /// Emit the Alembic Register document, TypeScript mirror and derived rows.
 pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
-
 	let Register = Carrier::Seed_Register();
 
 	Validate_Register(&Register).map_err(|Cause| {
@@ -60,7 +59,6 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 			&Emit::Skip::Digest_File(
 				&LandRoot.join("Substrate/Carrier/Source/AlembicModel.rs"),
 			),
-
 			&::Generator::Provenance::Digest::Directory(
 				&LandRoot.join("Element/Maintain/CodegenFramework/Source"),
 			)
@@ -72,55 +70,34 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 	Changed |= Emit::Skip::Verbatim(
 		LandRoot,
-
 		&LandRoot.join(Register_Path),
-
 		Producer,
-
 		"Codegen::Generator::Alembic::Register/1",
-
 		&Material,
-
 		DryRun,
-
 		"alembic-register projection",
-
 		Render_Register,
 	)?;
 
 	Changed |= Emit::Skip::Verbatim(
 		LandRoot,
-
 		&LandRoot.join(Interface_Path),
-
 		Producer,
-
 		"Codegen::Generator::Alembic::Interface/1",
-
 		&Material,
-
 		DryRun,
-
 		"alembic-interface projection",
-
 		Render_TypeScript_Interface,
 	)?;
 
 	Changed |= Emit::Skip::Verbatim(
 		LandRoot,
-
 		&LandRoot.join(Function_Path),
-
 		Producer,
-
 		"Codegen::Generator::Alembic::Function/1",
-
 		&Material,
-
 		DryRun,
-
 		"alembic-function projection",
-
 		Render_TypeScript_Function,
 	)?;
 
@@ -146,7 +123,6 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 pub fn Validate_Register(
 	Register: &Carrier::AlembicRegister,
 ) -> Result<(), String> {
-
 	Register.Validate()?;
 
 	let Laws = Register.Evaluate_Laws();
@@ -154,9 +130,7 @@ pub fn Validate_Register(
 	if !Laws.is_empty() {
 		return Err(format!(
 			"alembic-register: {} Alembic law violation(s): {}",
-
 			Laws.len(),
-
 			Laws.iter()
 				.map(|Each| Each.As_Str())
 				.collect::<Vec<_>>()
@@ -171,44 +145,29 @@ pub fn Validate_Register(
 	if !Benchmark.Is_Aligned() {
 		return Err(format!(
 			"alembic-register: benchmark is not aligned (travel {}/{}, genetic distance {}/{})",
-
 			Benchmark.Travel.Numerator.0,
-
 			Benchmark.Travel.Denominator.0,
-
 			Benchmark.GeneticDistance.Numerator.0,
-
 			Benchmark.GeneticDistance.Denominator.0
 		));
 	}
 
 	let (
 		mut Travel_Numerator,
-
 		mut Travel_Denominator,
-
 		mut Distance_Numerator,
-
 		mut Distance_Denominator,
 	) = (0u64, 0u64, 0u64, 0u64);
 
 	let (
 		mut Reused,
-
 		mut Flows,
-
 		mut Complete,
-
 		mut Disabled,
-
 		mut Covered,
-
 		mut Fulfilled,
-
 		mut Weight,
-
 		mut Consolidations,
-
 		mut Deletions,
 	) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
 
@@ -236,11 +195,8 @@ pub fn Validate_Register(
 		Deletions += Body.Deletions.len() as u64;
 
 		if Body.Travel.Validate().is_ok()
-
 			&& Body.GeneticDistance.Validate().is_ok()
-
 			&& !Body.CanonicalRestatement.trim().is_empty()
-
 		{
 			Covered += 1;
 		}
@@ -259,36 +215,25 @@ pub fn Validate_Register(
 	let Aggregates = [
 		(
 			"Travel",
-
 			Register.Travel(),
-
 			Carrier::ContainerRatio::New(
 				Carrier::ContainerCount::New(Travel_Numerator),
-
 				Carrier::ContainerCount::New(Travel_Denominator),
 			),
 		),
-
 		(
 			"GeneticDistance",
-
 			Register.Genetic_Distance(),
-
 			Carrier::ContainerRatio::New(
 				Carrier::ContainerCount::New(Distance_Numerator),
-
 				Carrier::ContainerCount::New(Distance_Denominator),
 			),
 		),
-
 		(
 			"Reuse",
-
 			Register.Reuse(),
-
 			Carrier::ContainerRatio::New(
 				Carrier::ContainerCount::New(Reused),
-
 				Carrier::ContainerCount::New(Flows),
 			),
 		),
@@ -298,20 +243,15 @@ pub fn Validate_Register(
 		if Actual != Expected {
 			return Err(format!(
 				"alembic-register: {Name} ratio is not additive: {}/{} != {}/{}",
-
 				Actual.Numerator.0,
-
 				Actual.Denominator.0,
-
 				Expected.Numerator.0,
-
 				Expected.Denominator.0
 			));
 		}
 	}
 
 	if Register.Consolidations() != Carrier::ContainerCount::New(Consolidations)
-
 	{
 		return Err(String::from(
 			"alembic-register: consolidation count is not additive",
@@ -329,7 +269,6 @@ pub fn Validate_Register(
 	if Measure.Count != Carrier::ContainerCount::New(Flows) {
 		return Err(format!(
 			"alembic-register: measure count {} does not match {} flow(s)",
-
 			Measure.Count.0, Flows
 		));
 	}
@@ -337,7 +276,6 @@ pub fn Validate_Register(
 	if Measure.Weight != Carrier::ContainerWeight::New(Weight) {
 		return Err(format!(
 			"alembic-register: measure weight {} does not match {} reuse link(s)",
-
 			Measure.Weight.0, Weight
 		));
 	}
@@ -345,7 +283,6 @@ pub fn Validate_Register(
 	if Measure.Coverage
 		!= Carrier::ContainerRatio::Coverage(
 			Carrier::ContainerCount::New(Covered),
-
 			Carrier::ContainerCount::New(Flows),
 		) {
 		return Err(String::from(
@@ -356,7 +293,6 @@ pub fn Validate_Register(
 	if Measure.Fulfillment
 		!= Carrier::ContainerRatio::Fulfillment(
 			Carrier::ContainerCount::New(Fulfilled),
-
 			Carrier::ContainerCount::New(Flows),
 		) {
 		return Err(String::from(
@@ -371,21 +307,14 @@ pub fn Validate_Register(
 	}
 
 	if Benchmark.Flows != Carrier::ContainerCount::New(Flows)
-
 		|| Benchmark.Travel != Register.Travel()
-
 		|| Benchmark.GeneticDistance != Register.Genetic_Distance()
-
 		|| Benchmark.Reuse != Register.Reuse()
-
 		|| Benchmark.Consolidations
 			!= Carrier::ContainerCount::New(Consolidations)
-
 		|| Benchmark.Deletions != Carrier::ContainerCount::New(Deletions)
-
 		|| Benchmark.Measure != Measure
 		|| Benchmark.Complete != (Complete == Flows)
-
 	{
 		return Err(String::from(
 			"alembic-register: benchmark does not equal the register aggregates",
@@ -408,19 +337,16 @@ pub fn Validate_Register(
 /// Escapes one Markdown table cell: pipes become `\|` and line breaks become
 /// spaces.
 fn Cell(Text: &str) -> String {
-
 	Text.replace('|', "\\|").replace(['\n', '\r'], " ")
 }
 
 /// Renders one ratio as `numerator/denominator` (no floating-point formatting).
 fn Ratio_Text(Ratio: &Carrier::ContainerRatio) -> String {
-
 	format!("{}/{}", Ratio.Numerator.0, Ratio.Denominator.0)
 }
 
 /// Renders one boolean as `true`/`false`.
 fn Bool_Text(Value: bool) -> &'static str {
-
 	if Value { "true" } else { "false" }
 }
 
@@ -430,7 +356,6 @@ fn Joined(Items: &[String]) -> String { Items.join(", ") }
 /// Renders the canonical Alembic Register Markdown from
 /// `Carrier::Seed_Register()`.
 pub fn Render_Register() -> String {
-
 	let Register = Carrier::Seed_Register();
 
 	let Benchmark = Register.Benchmark();
@@ -451,9 +376,7 @@ pub fn Render_Register() -> String {
 
 	let _ = writeln!(
 		Out,
-
 		"| GeneticDistance | {} |",
-
 		Ratio_Text(&Benchmark.GeneticDistance)
 	);
 
@@ -472,17 +395,13 @@ pub fn Render_Register() -> String {
 
 	let _ = writeln!(
 		Out,
-
 		"| MeasureCoverage | {} |",
-
 		Ratio_Text(&Measure.Coverage)
 	);
 
 	let _ = writeln!(
 		Out,
-
 		"| MeasureFulfillment | {} |",
-
 		Ratio_Text(&Measure.Fulfillment)
 	);
 
@@ -495,21 +414,13 @@ pub fn Render_Register() -> String {
 
 		let _ = writeln!(
 			Out,
-
 			"| {} | {} | {} | {} | {} | {} | {} |",
-
 			Cell(&Body.FlowID),
-
 			Body.Transformation.As_Str(),
-
 			Cell(&Body.Owner),
-
 			Body.State.As_Str(),
-
 			Ratio_Text(&Body.Travel),
-
 			Ratio_Text(&Body.GeneticDistance),
-
 			Bool_Text(Body.Preserved)
 		);
 	}
@@ -534,9 +445,7 @@ pub fn Render_Register() -> String {
 
 		let _ = writeln!(
 			Out,
-
 			"- Canonical restatement: {}",
-
 			Body.CanonicalRestatement
 		);
 
@@ -548,13 +457,9 @@ pub fn Render_Register() -> String {
 			.map(|Each| {
 				format!(
 					"{} -> {} ({}) {}",
-
 					Each.Source,
-
 					Each.Target,
-
 					Each.Relation.As_Str(),
-
 					Each.Label
 				)
 			})
@@ -570,9 +475,7 @@ pub fn Render_Register() -> String {
 
 		let _ = writeln!(
 			Out,
-
 			"- Genetic distance: {}",
-
 			Ratio_Text(&Body.GeneticDistance)
 		);
 
@@ -598,7 +501,6 @@ pub fn Render_Register() -> String {
 		.iter()
 		.copied()
 		.filter(|Each| Each.Family() == Carrier::LawFamily::Enum::Alembic)
-
 	{
 		let Held = Rows
 			.iter()
@@ -612,15 +514,10 @@ pub fn Render_Register() -> String {
 
 		let _ = writeln!(
 			Out,
-
 			"| {} | {} | {} | {} |",
-
 			Law.As_Str(),
-
 			Law.Name(),
-
 			Held,
-
 			Violated
 		);
 	}
@@ -645,7 +542,6 @@ pub fn Render_Register() -> String {
 /// Renders the canonical TypeScript interface mirror from the closed
 /// transformation family and row schema.
 pub fn Render_TypeScript_Interface() -> String {
-
 	let Labels: Vec<&'static str> = Carrier::AlembicTransformation::Enum::ALL
 		.iter()
 		.map(|Each| Each.As_Str())
@@ -677,11 +573,20 @@ pub fn Render_TypeScript_Interface() -> String {
 
 	let Template = Interface_Template();
 
-	let Template = Hosted::Text::ReplaceCaseInsensitive::Fn(Template, "__UNION__", &Union);
+	let Template =
+		Hosted::Text::ReplaceCaseInsensitive::Fn(Template, "__UNION__", &Union);
 
-	let Template = Hosted::Text::ReplaceCaseInsensitive::Fn(&Template, "__FIELDS__", &Fields);
+	let Template = Hosted::Text::ReplaceCaseInsensitive::Fn(
+		&Template,
+		"__FIELDS__",
+		&Fields,
+	);
 
-	let Template = Hosted::Text::ReplaceCaseInsensitive::Fn(&Template, "__VALUES__", &Values);
+	let Template = Hosted::Text::ReplaceCaseInsensitive::Fn(
+		&Template,
+		"__VALUES__",
+		&Values,
+	);
 
 	Hosted::Text::ReplaceCaseInsensitive::Fn(&Template, "__ALL__", &All)
 }
@@ -689,12 +594,10 @@ pub fn Render_TypeScript_Interface() -> String {
 /// Renders the canonical TypeScript function mirror (constructors, register
 /// views and benchmark).
 pub fn Render_TypeScript_Function() -> String {
-
 	String::from(Function_Template())
 }
 
 fn Interface_Template() -> &'static str {
-
 	r#"/**
  * # Common/TypeScript/Interface/Alembic: alembic flows, the Alembic Register and the travel/genetic-distance benchmark.
  *
@@ -829,7 +732,6 @@ export type AlembicBenchmarkReport = Container<AlembicBenchmarkReportKind>;
 }
 
 fn Function_Template() -> &'static str {
-
 	r#"/**
  * # Common/TypeScript/Function/Alembic: runtime constructors and views for alembic flows, the Alembic Register and the benchmark.
  *

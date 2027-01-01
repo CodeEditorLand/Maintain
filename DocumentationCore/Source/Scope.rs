@@ -31,7 +31,6 @@ mod Covers;
 /// One rustdoc tree a pass covers.
 #[derive(Debug, Clone)]
 pub struct DocumentationScope {
-
 	/// The Element's name, or `aggregate` for the workspace tree.
 	pub Name: String,
 
@@ -43,7 +42,6 @@ pub struct DocumentationScope {
 pub fn Validate_DocumentationScope(
 	Body: &DocumentationScope,
 ) -> Result<(), String> {
-
 	if Body.Name.trim().is_empty() {
 		return Err(String::from(
 			"DocumentationCoreDocumentationScope: Name is required",
@@ -57,13 +55,9 @@ pub fn Validate_DocumentationScope(
 // Struct`).
 Carrier::Define_Container_Kind!(
 	DocumentationScopeKind,
-
 	"DocumentationCoreDocumentationScope",
-
 	DocumentationScope,
-
 	Columns = ["Name", "Directory"],
-
 	Validate = Validate_DocumentationScope
 );
 
@@ -71,12 +65,10 @@ Carrier::Define_Container_Kind!(
 pub type DocumentationScopeContainer = Carrier::Row<DocumentationScopeKind>;
 
 impl DocumentationScope {
-
 	/// Wraps this DocumentationScope row as one canonical Container row.
 	pub fn As_Container(&self) -> DocumentationScopeContainer {
 		DocumentationScopeContainer::From_Body(
 			format!("DocumentationCoreDocumentationScope:{}", self.Name),
-
 			self.clone(),
 		)
 	}

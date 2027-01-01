@@ -30,44 +30,46 @@
 /// The Windows signing settings.
 #[derive(Debug, Deserialize, Clone)]
 pub struct SignWindows {
-
 	/// The path of the signing certificate.
 	#[serde(rename = "certificate")]
-	pub Certificate:Option<String>,
+	pub Certificate: Option<String>,
 
 	/// The SHA-1 thumbprint of a certificate in the Windows certificate store.
 	#[serde(rename = "thumbprint")]
-	pub Thumbprint:Option<String>,
+	pub Thumbprint: Option<String>,
 
 	/// The timestamp server the signature is dated by.
 	#[serde(rename = "timestamp_server")]
-	pub TimestampServer:Option<String>,
+	pub TimestampServer: Option<String>,
 
 	/// The URLs the timestamp authority may reach.
 	#[serde(rename = "tsa_can_only_access_urls")]
-	pub TsaCanOnlyAccessURLs:Option<Vec<String>>,
+	pub TsaCanOnlyAccessURLs: Option<Vec<String>>,
 }
-
 
 // Canonical ConfigurationCoreSignWindows Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SignWindowsKind,
-
 	"ConfigurationCoreSignWindows",
-
 	SignWindows,
-
-	Columns = ["Certificate", "Thumbprint", "TimestampServer", "TsaCanOnlyAccessURLs"]
+	Columns = [
+		"Certificate",
+		"Thumbprint",
+		"TimestampServer",
+		"TsaCanOnlyAccessURLs"
+	]
 );
 
 /// Canonical Container row for one SignWindows.
 pub type SignWindowsContainer = Carrier::Row<SignWindowsKind>;
 
 impl SignWindows {
-
 	/// Wraps this SignWindows row as one canonical Container row.
 	pub fn As_Container(&self) -> SignWindowsContainer {
-		SignWindowsContainer::From_Body(String::from("ConfigurationCoreSignWindows"), self.clone())
+		SignWindowsContainer::From_Body(
+			String::from("ConfigurationCoreSignWindows"),
+			self.clone(),
+		)
 	}
 }
 

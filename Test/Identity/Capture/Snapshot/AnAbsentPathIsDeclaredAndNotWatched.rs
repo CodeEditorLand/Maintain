@@ -4,7 +4,6 @@
 /// `rerun-if-changed` directive.
 #[test]
 fn AnAbsentPathIsDeclaredAndNotWatched() {
-
 	let Inventory = crate::Support::InventoryOf::Fn();
 
 	// The package has no lockfile of its own: the workspace's sits above it,
@@ -22,14 +21,9 @@ fn AnAbsentPathIsDeclaredAndNotWatched() {
 			!Lines
 				.iter()
 				.any(|Line| Line == &format!("cargo:rerun-if-changed={Each}")),
-
 			"{Each} is absent, so watching it would rerun every build"
 		);
 	}
 }
 
-use Identity::{
-	Capture,
-	Inventory,
-	Snapshot,
-};
+use Identity::{Capture, Inventory, Snapshot};

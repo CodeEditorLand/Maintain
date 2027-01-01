@@ -9,17 +9,17 @@
 //!   (write-if-changed, atomic), publishes the typed `CrossLanguage` rows to
 //!   `Target/Knowledge.redb` through `Contract::Derived::Publish`, and reports
 //!   whether any artifact changed.
-//! - `MUST` read the DTO facts from `DeriveDTO::DTO`, never from a second DTO list
-//!   (mechanism: one `Domain`, one `Project`).
+//! - `MUST` read the DTO facts from `DeriveDTO::DTO`, never from a second DTO
+//!   list (mechanism: one `Domain`, one `Project`).
 //! - The DTO domain probes the shared `Hosted::Stage::Cache` per family and
 //!   contract artifact before rendering through `Emit::Skip::Begin`; a real
 //!   emit (`!DryRun`) marks the input `Record` so a miss records the pre-render
 //!   marker after its one tsrs gate, while a check or dry run never records.
 //! - `MUST NOT` write in a dry run (mechanism: `Machine::Check` never writes).
-//! - After the emission or check, `CodegenOutput::Output::Prune::Fn` deletes every
-//!   file under the Sky and Mountain DTO output directories that the current
-//!   artifact set does not emit, so a removed DTO family leaves no stale module
-//!   behind; a dry run reports stale files without deleting them.
+//! - After the emission or check, `CodegenOutput::Output::Prune::Fn` deletes
+//!   every file under the Sky and Mountain DTO output directories that the
+//!   current artifact set does not emit, so a removed DTO family leaves no
+//!   stale module behind; a dry run reports stale files without deleting them.
 //! - Refuses a derivation, render, parse, type-check or write failure as
 //!   `Enum::Manifest`.
 //!
@@ -36,8 +36,7 @@
 ///
 /// Returns `Enum::Manifest` when the DTO domain cannot be derived, rendered,
 /// type-checked, compared or written.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
-
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let Input =
 		crate::Derivation::DTO::Input::New(LandRoot).With_Record(!DryRun);
 
@@ -61,8 +60,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let Pruned = Prune_Directories(LandRoot, &Emission.Emitted, DryRun)?;
 
-	::CodegenContract::Contract::Derived::Publish(LandRoot)
-		.map_err(|Why| RuntimeErrorEnum::Manifest(format!("dto derived store: {Why}")))?;
+	::CodegenContract::Contract::Derived::Publish(LandRoot).map_err(|Why| {
+		RuntimeErrorEnum::Manifest(format!("dto derived store: {Why}"))
+	})?;
 
 	Ok(Emission.Emitted.iter().any(|Each| Each.Changed) || Pruned)
 }
@@ -70,23 +70,21 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 /// Delete stale family files under the two generated DTO output directories
 /// that the current artifact set no longer emits.
 fn Prune_Directories(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Emitted:&[Hosted::Derivation::Emitted],
+	Emitted: &[Hosted::Derivation::Emitted],
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<bool> {
-
 	let mut Changed = false;
 
 	for Directory in [
 		crate::Derivation::DTO::Sky_Output_Directory,
-
 		crate::Derivation::DTO::Mountain_Output_Directory,
 	] {
 		let Prefix = format!("{Directory}/");
 
-		let mut Keep:Vec<String> = Vec::new();
+		let mut Keep: Vec<String> = Vec::new();
 
 		for Each in Emitted {
 			let Relative = Hosted::Path::Relative::Fn(LandRoot, &Each.Path)
@@ -99,11 +97,8 @@ fn Prune_Directories(
 
 		Changed |= ::CodegenOutput::Output::Prune::Fn(
 			&LandRoot.join(Directory),
-
 			&Keep,
-
 			DryRun,
-
 			"dto",
 		)?;
 	}
@@ -111,11 +106,10 @@ fn Prune_Directories(
 	Ok(Changed)
 }
 
-fn Refusal(Each:Hosted::Derivation::Error) -> RuntimeErrorEnum {
-
+fn Refusal(Each: Hosted::Derivation::Error) -> RuntimeErrorEnum {
 	RuntimeErrorEnum::Manifest(format!("dto: {Each}"))
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

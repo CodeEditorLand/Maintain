@@ -2,107 +2,94 @@
 
 /// The decision table keyed by Element directory name.
 pub(in crate::TsconfigCheck) fn Fn() -> Vec<(&'static str, Model)> {
-
 	vec![
 		(
 			"Cocoon",
-
 			Model {
-				RootDir:".",
+				RootDir: ".",
 
-				Include:&["Source"],
+				Include: &["Source"],
 
-				Declaration:Some(false),
+				Declaration: Some(false),
 
-				EmitDeclarationOnly:Some(false),
+				EmitDeclarationOnly: Some(false),
 
-				Types:Some(&["node"]),
+				Types: Some(&["node"]),
 
-				TypeRoots:None,
+				TypeRoots: None,
 			},
 		),
-
 		(
 			"Common",
-
 			Model {
-				RootDir:".",
+				RootDir: ".",
 
-				Include:&["TypeScript"],
+				Include: &["TypeScript"],
 
-				Declaration:Some(false),
+				Declaration: Some(false),
 
-				EmitDeclarationOnly:Some(false),
+				EmitDeclarationOnly: Some(false),
 
-				Types:None,
+				Types: None,
 
-				TypeRoots:None,
+				TypeRoots: None,
 			},
 		),
-
 		(
 			"Sky",
-
 			Model {
-				RootDir:".",
+				RootDir: ".",
 
-				Include:&["Source", "Configuration/Override"],
+				Include: &["Source", "Configuration/Override"],
 
-				Declaration:None,
+				Declaration: None,
 
-				EmitDeclarationOnly:None,
+				EmitDeclarationOnly: None,
 
-				Types:None,
+				Types: None,
 
-				TypeRoots:Some(&[
+				TypeRoots: Some(&[
 					"./node_modules/@types",
-
 					"./node_modules",
-
 					"../../node_modules/@types",
-
 					"../../node_modules",
 				]),
 			},
 		),
-
 		(
 			"Wind",
-
 			Model {
-				RootDir:"..",
+				RootDir: "..",
 
-				Include:&[
+				Include: &[
 					"Source",
 					"Configuration/Generated",
 					"Configuration/Override",
 				],
 
-				Declaration:None,
+				Declaration: None,
 
-				EmitDeclarationOnly:Some(false),
+				EmitDeclarationOnly: Some(false),
 
-				Types:None,
+				Types: None,
 
-				TypeRoots:None,
+				TypeRoots: None,
 			},
 		),
-
 		(
 			"Worker",
-
 			Model {
-				RootDir:".",
+				RootDir: ".",
 
-				Include:&["Source"],
+				Include: &["Source"],
 
-				Declaration:Some(false),
+				Declaration: Some(false),
 
-				EmitDeclarationOnly:Some(false),
+				EmitDeclarationOnly: Some(false),
 
-				Types:None,
+				Types: None,
 
-				TypeRoots:None,
+				TypeRoots: None,
 			},
 		),
 	]

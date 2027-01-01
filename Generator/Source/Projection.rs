@@ -26,18 +26,17 @@
 //!   projection owner.
 
 /// Shared Rust string literal escaping for generated projections.
-pub fn Rust_String(Text:&str) -> String { Hosted::Code::Literal::Fn(Text) }
+pub fn Rust_String(Text: &str) -> String { Hosted::Code::Literal::Fn(Text) }
 
 /// Shared TypeScript string literal escaping for generated projections.
-pub fn TS_String(Text:&str) -> String {
-
+pub fn TS_String(Text: &str) -> String {
 	Syntactic::TypeScript::Emit::String::Fn(Text)
 }
 
 /// Canonical TypeScript Container-owner import header for generated
-/// projections (existing path alias; owner: `Common::Generated::TS_Container_Import`).
+/// projections (existing path alias; owner:
+/// `Common::Generated::TS_Container_Import`).
 pub use Common::Generated::TS_Container_Import;
-
 
 /// One const string pool and packed u16 index columns for Container-row
 /// projections; canonical owner: `Hosted::Code::Pool::Pool`.
@@ -61,6 +60,8 @@ mod Tests {
 
 		assert!(Pool.Render_Const_Pool().contains("const STRINGS"));
 
-		assert!(Pool::Render_Const_Column("value", &[1]).contains("const VALUE"));
+		assert!(
+			Pool::Render_Const_Column("value", &[1]).contains("const VALUE")
+		);
 	}
 }

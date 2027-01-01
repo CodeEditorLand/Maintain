@@ -20,25 +20,20 @@
 /// The Linux signing settings.
 #[derive(Debug, Deserialize, Clone)]
 pub struct SignLinux {
-
 	/// The GPG key that signs the package.
 	#[serde(rename = "gpg_key")]
-	pub GPGKey:Option<String>,
+	pub GPGKey: Option<String>,
 
 	/// The environment variable that carries the key's passphrase.
 	#[serde(rename = "gpg_passphrase_env")]
-	pub GPGPassphraseEnvironmentVariable:Option<String>,
+	pub GPGPassphraseEnvironmentVariable: Option<String>,
 }
-
 
 // Canonical ConfigurationCoreSignLinux Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SignLinuxKind,
-
 	"ConfigurationCoreSignLinux",
-
 	SignLinux,
-
 	Columns = ["GPGKey", "GPGPassphraseEnvironmentVariable"]
 );
 
@@ -46,10 +41,12 @@ Carrier::Define_Container_Kind!(
 pub type SignLinuxContainer = Carrier::Row<SignLinuxKind>;
 
 impl SignLinux {
-
 	/// Wraps this SignLinux row as one canonical Container row.
 	pub fn As_Container(&self) -> SignLinuxContainer {
-		SignLinuxContainer::From_Body(String::from("ConfigurationCoreSignLinux"), self.clone())
+		SignLinuxContainer::From_Body(
+			String::from("ConfigurationCoreSignLinux"),
+			self.clone(),
+		)
 	}
 }
 

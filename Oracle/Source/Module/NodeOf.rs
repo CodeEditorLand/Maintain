@@ -10,8 +10,7 @@
 //! - One leaf of `Oracle::Module`; the parent module owns the shared contract.
 
 /// The declaration a statement carries, whether exported or not.
-pub fn Fn<'a, 'b>(Each:&'b Statement<'a>) -> Option<Node<'a, 'b>> {
-
+pub fn Fn<'a, 'b>(Each: &'b Statement<'a>) -> Option<Node<'a, 'b>> {
 	match Each {
 		Statement::TSInterfaceDeclaration(It) => Some(Node::Interface(It)),
 

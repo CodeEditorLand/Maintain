@@ -22,7 +22,6 @@
 /// Returns an error naming each stale artifact or an input that cannot be
 /// derived.
 pub fn Fn() -> Result<(), String> {
-
 	let Root = ::Runtime::Root::Fn::Fn().map_err(|Why| Why.to_string())?;
 
 	At::Fn(&Root)
@@ -42,23 +41,21 @@ pub mod At {
 	///
 	/// Returns an error naming each stale artifact or an input that cannot be
 	/// derived.
-	pub fn Fn(Root:&std::path::Path) -> Result<(), String> {
+	pub fn Fn(Root: &std::path::Path) -> Result<(), String> {
 		let Artifacts = crate::FactKeys::Compute::Fn(Root)?;
 
-		let mut Stale:Vec<&str> = Vec::new();
+		let mut Stale: Vec<&str> = Vec::new();
 
 		for (Relative, Text) in [
 			(crate::FactKeys::Constants::KeysRust, Artifacts.Keys.as_str()),
-
 			(
 				crate::FactKeys::Constants::Certificate,
-
 				Artifacts.Certificate.as_str(),
 			),
 		] {
-		if !Hosted::File::Same::Fn(&Root.join(Relative), Text.as_bytes()) {
-			Stale.push(Relative);
-		}
+			if !Hosted::File::Same::Fn(&Root.join(Relative), Text.as_bytes()) {
+				Stale.push(Relative);
+			}
 		}
 
 		if Stale.is_empty() {
@@ -66,9 +63,7 @@ pub mod At {
 		} else {
 			Err(format!(
 				"stale: {} generated key artifact(s) differ: {}; run `Maintain FactKeys`",
-
 				Stale.len(),
-
 				Stale.join(", ")
 			))
 		}

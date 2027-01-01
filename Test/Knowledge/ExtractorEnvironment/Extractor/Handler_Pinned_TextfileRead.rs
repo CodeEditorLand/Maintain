@@ -5,7 +5,6 @@
 /// row.
 #[test]
 fn Handler_Pinned_TextfileRead() {
-
 	let Relative = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Model/Textfile/TextfileRead.rs";
 
 	let Text = crate::Support::Land::Fn(Relative);
@@ -63,7 +62,6 @@ fn Handler_Pinned_TextfileRead() {
 		HandlerExtract::Read::Fn::Fn(&Text, Outside)
 			.expect("the source parses")
 			.is_empty(),
-
 		"the same source outside the handler tree yields no ARRT row"
 	);
 }

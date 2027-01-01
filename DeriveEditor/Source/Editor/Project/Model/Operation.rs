@@ -6,31 +6,30 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Project::Model`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Project::Model`; the parent module owns
+//!   the shared contract.
 
 /// One member of the selected type.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct ModelOperationRow {
-
 	/// The member name, in upstream spelling.
-	pub Name:String,
+	pub Name: String,
 
 	/// Where the member sits in its source.
-	pub Span:Span,
+	pub Span: Span,
 
 	/// Whether the consumer emits it as an associated function or a
 	/// method.
-	pub Kind:OperationKind,
+	pub Kind: OperationKind,
 
 	/// The parameters, in source order.
-	pub Parameter:Vec<Parameter>,
+	pub Parameter: Vec<Parameter>,
 
 	/// The projected return type.
-	pub Return:String,
+	pub Return: String,
 
 	/// The lowered body, or `None` when `Unsupported` says why not.
-	pub Body:Option<Vec<Instruction>>,
+	pub Body: Option<Vec<Instruction>>,
 
 	/// The operation's type parameters, in source order.
 	///
@@ -38,7 +37,7 @@ pub struct ModelOperationRow {
 	/// and invents nothing. A name here is a name the consumer may spell as a
 	/// Rust generic.
 	#[serde(default)]
-	pub TypeParameter:Vec<String>,
+	pub TypeParameter: Vec<String>,
 
 	/// The base type this operation is inherited from, when it is.
 	///
@@ -47,18 +46,20 @@ pub struct ModelOperationRow {
 	/// fields and calls the base's own realisation. A copy would duplicate
 	/// behaviour and let the two drift.
 	#[serde(default)]
-	pub Delegate:Option<String>,
+	pub Delegate: Option<String>,
 
 	/// Why this member was not lowered. Never set beside a body.
-	pub Unsupported:Option<String>,
+	pub Unsupported: Option<String>,
 }
 
-
 /// Validates one ModelOperationRow row: Name is required.
-pub fn Validate_ModelOperationRow(Body:&ModelOperationRow) -> Result<(), String> {
-
+pub fn Validate_ModelOperationRow(
+	Body: &ModelOperationRow,
+) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
-		return Err(String::from("DeriveEditorModelOperationRow: Name is required"));
+		return Err(String::from(
+			"DeriveEditorModelOperationRow: Name is required",
+		));
 	}
 
 	Ok(())
@@ -67,13 +68,19 @@ pub fn Validate_ModelOperationRow(Body:&ModelOperationRow) -> Result<(), String>
 // Canonical DeriveEditorModelOperationRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelOperationRowKind,
-
 	"DeriveEditorModelOperationRow",
-
 	ModelOperationRow,
-
-	Columns = ["Name", "Span", "Kind", "Parameter", "Return", "Body", "TypeParameter", "Delegate", "Unsupported"],
-
+	Columns = [
+		"Name",
+		"Span",
+		"Kind",
+		"Parameter",
+		"Return",
+		"Body",
+		"TypeParameter",
+		"Delegate",
+		"Unsupported"
+	],
 	Validate = Validate_ModelOperationRow
 );
 
@@ -81,10 +88,12 @@ Carrier::Define_Container_Kind!(
 pub type ModelOperationRowContainer = Carrier::Row<ModelOperationRowKind>;
 
 impl ModelOperationRow {
-
 	/// Wraps this ModelOperationRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ModelOperationRowContainer {
-		ModelOperationRowContainer::From_Body(format!("DeriveEditorModelOperationRow:{}", self.Name), self.clone())
+		ModelOperationRowContainer::From_Body(
+			format!("DeriveEditorModelOperationRow:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 

@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module
+//!   owns the shared contract.
 
 /// Project one source module.
 ///
@@ -16,14 +16,11 @@
 /// Returns `Err` when `Text` does not parse or the selected class, enum or
 /// service is absent, and when an enum has a computed member name or a
 /// non-literal initialiser.
-pub fn Fn(Request:&Request<'_>) -> Result<Projection, Vec<String>> {
-
+pub fn Fn(Request: &Request<'_>) -> Result<Projection, Vec<String>> {
 	let Found = crate::Editor::Parse::Fn::Fn(
 		Request.Text,
-
 		Request.Path,
-
-		Extractor { Known:Request.Known, Type:Request.Type },
+		Extractor { Known: Request.Known, Type: Request.Type },
 	)?;
 
 	Ok(Projection {

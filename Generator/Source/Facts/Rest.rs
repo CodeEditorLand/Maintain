@@ -10,15 +10,17 @@
 //!   inherited stdio and no deadline, and refuses a non-zero exit with the exit
 //!   code in the message.
 //! - `Run_Cancellable(Root, Cancel) -> Result<(), String>`: the same run with a
-//!   scoped watcher that mirrors `Cancel` into a `Hosted::Process::Cancellation`;
-//!   cancellation terminates the whole process tree.
+//!   scoped watcher that mirrors `Cancel` into a
+//!   `Hosted::Process::Cancellation`; cancellation terminates the whole process
+//!   tree.
 //! - Refuses a missing binary with the exact build and regeneration
 //!   instruction; it never invokes cargo or any build system itself.
 //!
 //! ## Limits
 //!
-//! - Stage-cache probing is owned by the caller's `Facts::Runner` (Maintain wraps
-//!   `Rest::CLI::Run::Inspect::Fact::Stage`); this module only spawns the binary.
+//! - Stage-cache probing is owned by the caller's `Facts::Runner` (Maintain
+//!   wraps `Rest::CLI::Run::Inspect::Fact::Stage`); this module only spawns the
+//!   binary.
 //! - No environment beyond the inherited process environment is set; the caller
 //!   runs from the resolved Land root.
 use std::{
@@ -38,28 +40,23 @@ use Hosted::Process::{
 };
 
 /// Interval between cancellation-flag checks while a cancellable run is active.
-const Poll:Duration = Duration::from_millis(25);
+const Poll: Duration = Duration::from_millis(25);
 
 /// The Rest executable candidates in priority order.
-fn Candidates(Root:&Path) -> Vec<PathBuf> {
-
+fn Candidates(Root: &Path) -> Vec<PathBuf> {
 	let Suffix = std::env::consts::EXE_SUFFIX;
 
 	[
 		Root.join("Element/Rest/Target/debug").join(format!("Rest{Suffix}")),
-
 		Root.join("Element/Rest/Target/release").join(format!("Rest{Suffix}")),
-
 		Root.join("Target/debug").join(format!("Rest{Suffix}")),
-
 		Root.join("Target/release").join(format!("Rest{Suffix}")),
 	]
 	.to_vec()
 }
 
 /// The Rest executable to run, when one exists.
-pub fn Binary(Root:&Path) -> Option<PathBuf> {
-
+pub fn Binary(Root: &Path) -> Option<PathBuf> {
 	if let Some(Override) = Hosted::Environment::Read::OS("LAND_REST_BIN") {
 		let Path = PathBuf::from(Override);
 
@@ -72,8 +69,7 @@ pub fn Binary(Root:&Path) -> Option<PathBuf> {
 }
 
 /// The inherited-stdio `Rest Fact` command specification.
-fn Fact_Specification(Binary:&Path, Directory:&Path) -> Specification {
-
+fn Fact_Specification(Binary: &Path, Directory: &Path) -> Specification {
 	let mut Specification = Specification::New(Binary.to_path_buf())
 		.With_Arguments(["Fact"])
 		.With_WorkingDirectory(Directory)
@@ -87,11 +83,10 @@ fn Fact_Specification(Binary:&Path, Directory:&Path) -> Specification {
 
 /// Maps a structured process outcome to the existing `Result<(), String>`.
 fn Refuse_Unsuccessful(
-	Binary:&Path,
+	Binary: &Path,
 
-	Outcome:&Process_Outcome,
+	Outcome: &Process_Outcome,
 ) -> Result<(), String> {
-
 	match Outcome.Status {
 		Status::Exited if Outcome.Success => Ok(()),
 
@@ -116,9 +111,7 @@ fn Refuse_Unsuccessful(
 		Status::TimedOut => {
 			Err(format!(
 				"{} Fact timed out after {:?}",
-
 				Binary.display(),
-
 				Outcome.Elapsed
 			))
 		},
@@ -131,10 +124,9 @@ fn Refuse_Unsuccessful(
 ///
 /// Returns the missing-binary instruction, or the spawn, wait or non-zero
 /// exit detail with the binary path.
-pub fn Run(Root:&Path) -> Result<(), String> { Run_Inner(Root) }
+pub fn Run(Root: &Path) -> Result<(), String> { Run_Inner(Root) }
 
-fn Run_Inner(Root:&Path) -> Result<(), String> {
-
+fn Run_Inner(Root: &Path) -> Result<(), String> {
 	let Binary = Binary(Root).ok_or_else(|| {
 		format!(
 			"Rest binary not found (looked in Element/Rest/Target and Target); \
@@ -146,15 +138,12 @@ fn Run_Inner(Root:&Path) -> Result<(), String> {
 
 	println!(
 		"facts: regenerating stale Rest facts via {} Fact (cwd {})",
-
 		Binary.display(),
-
 		Directory.display()
 	);
 
 	let Outcome = Process_Run::Block(
 		&Fact_Specification(&Binary, &Directory),
-
 		&Cancellation::New(),
 	)
 	.map_err(|Why| format!("run {} Fact: {Why}", Binary.display()))?;
@@ -169,13 +158,14 @@ fn Run_Inner(Root:&Path) -> Result<(), String> {
 ///
 /// Returns the missing-binary instruction, the spawn/wait error, the non-zero
 /// exit detail or the cancellation message.
-pub fn Run_Cancellable(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
-
+pub fn Run_Cancellable(Root: &Path, Cancel: &AtomicBool) -> Result<(), String> {
 	Run_Cancellable_Inner(Root, Cancel)
 }
 
-fn Run_Cancellable_Inner(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
-
+fn Run_Cancellable_Inner(
+	Root: &Path,
+	Cancel: &AtomicBool,
+) -> Result<(), String> {
 	let Binary = Binary(Root).ok_or_else(|| {
 		format!(
 			"Rest binary not found (looked in Element/Rest/Target and Target); \
@@ -187,9 +177,7 @@ fn Run_Cancellable_Inner(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
 
 	println!(
 		"facts: regenerating stale Rest facts via {} Fact (cwd {})",
-
 		Binary.display(),
-
 		Directory.display()
 	);
 

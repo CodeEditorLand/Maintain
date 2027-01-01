@@ -1,11 +1,10 @@
 //! # Manual::Text::Defaults: fallback page layouts for builds without authored text
 
 /// The fallback page layout for one page key.
-pub fn Fn(Key:&str) -> &'static str {
-
+pub fn Fn(Key: &str) -> &'static str {
 	match Key {
 		"Index" => {
-			let Eliminated:&str = r##"# {{Title}}
+			let Eliminated: &str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -87,7 +86,7 @@ pub fn Fn(Key:&str) -> &'static str {
 		},
 
 		"Profiles" => {
-			let Eliminated:&str = r##"# {{Title}}
+			let Eliminated: &str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -107,7 +106,7 @@ pub fn Fn(Key:&str) -> &'static str {
 		},
 
 		"Flavors" => {
-			let Eliminated:&str = r##"# {{Title}}
+			let Eliminated: &str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -125,7 +124,7 @@ pub fn Fn(Key:&str) -> &'static str {
 		},
 
 		"Shells" => {
-			let Eliminated:&str = r##"# {{Title}}
+			let Eliminated: &str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -143,7 +142,7 @@ pub fn Fn(Key:&str) -> &'static str {
 		},
 
 		"Presets" => {
-			let Eliminated:&str = r##"# {{Title}}
+			let Eliminated: &str = r##"# {{Title}}
 
 {{Notice}}
 
@@ -159,7 +158,7 @@ pub fn Fn(Key:&str) -> &'static str {
 		},
 
 		"Reactor" => {
-			let Eliminated:&str = r##"# {{Title}}
+			let Eliminated: &str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -183,7 +182,7 @@ pub fn Fn(Key:&str) -> &'static str {
 		},
 
 		Key if Key.starts_with("Profiles/") => {
-			let Eliminated:&str = r##"# {{Title}}
+			let Eliminated: &str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -207,7 +206,7 @@ pub fn Fn(Key:&str) -> &'static str {
 		},
 
 		Key if Key.starts_with("Flavors/") => {
-			let Eliminated:&str = r##"# {{Title}}
+			let Eliminated: &str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -245,7 +244,7 @@ pub fn Fn(Key:&str) -> &'static str {
 		},
 
 		Key if Key.starts_with("Shells/") => {
-			let Eliminated:&str = r##"# {{Title}}
+			let Eliminated: &str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -277,7 +276,7 @@ pub fn Fn(Key:&str) -> &'static str {
 		},
 
 		_ => {
-			let Eliminated:&str = r##"# {{Title}}
+			let Eliminated: &str = r##"# {{Title}}
 
 {{Icon}}
 

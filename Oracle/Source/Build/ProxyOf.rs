@@ -11,13 +11,12 @@
 
 /// Read one object property as a proxy binding, when it is one.
 pub fn Fn(
-	Sheet:&Sheet,
+	Sheet: &Sheet,
 
-	Property:&ObjectPropertyKind,
+	Property: &ObjectPropertyKind,
 
-	Context:&str,
+	Context: &str,
 ) -> Option<Proxy> {
-
 	let Entry = match Property {
 		ObjectPropertyKind::ObjectProperty(It) => It,
 
@@ -97,11 +96,11 @@ pub fn Fn(
 	};
 
 	Some(Proxy {
-		Context:Context.to_string(),
+		Context: Context.to_string(),
 
-		Evidence:Sheet.Record(Entry.span),
+		Evidence: Sheet.Record(Entry.span),
 
-		Property:PropertyName,
+		Property: PropertyName,
 
 		Proxy,
 
@@ -118,4 +117,7 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 	TSTypeName,
 };
 
-use crate::{Module::Sheet::ModuleSheet as Sheet, Scan::Proxy::ScanProxy as Proxy};
+use crate::{
+	Module::Sheet::ModuleSheet as Sheet,
+	Scan::Proxy::ScanProxy as Proxy,
+};

@@ -2,7 +2,6 @@
 
 #[test]
 fn MapsEveryConfiguredProfileAndOverlay() {
-
 	let Root = crate::Support::LandRoot::Fn();
 
 	let Config = std::fs::read_to_string(Root.join(".vscode/land-config.json"))
@@ -10,31 +9,22 @@ fn MapsEveryConfiguredProfileAndOverlay() {
 
 	let Profiles = All_Profiles(&Root).expect("profiles map");
 
-	let Names:Vec<&str> =
+	let Names: Vec<&str> =
 		Profiles.iter().map(|Each| Each.Profile.as_str()).collect();
 
 	for Expected in [
 		"bundler-preparation",
-
 		"debug",
-
 		"debug-electron",
-
 		"debug-mountain",
-
 		"oxc-bundle",
-
 		"production",
-
 		"release",
-
 		"swc-bundle",
-
 		"web-browser",
 	] {
 		assert!(
 			Names.contains(&Expected),
-
 			"configured profile {Expected} is mapped onto a Route row"
 		);
 	}
@@ -62,7 +52,6 @@ fn MapsEveryConfiguredProfileAndOverlay() {
 
 				assert!(
 					Names.contains(&Name),
-
 					"config profile {Name} is in the Route record PROFILES"
 				);
 			}
@@ -71,7 +60,6 @@ fn MapsEveryConfiguredProfileAndOverlay() {
 
 	assert_eq!(
 		ConfigProfiles, 9,
-
 		"every configured profile appears in the Route record PROFILES"
 	);
 }

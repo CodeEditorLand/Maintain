@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `RecordRequestEnum`: one construction request, tagged `Query`, `Export` or `Consume`.
+//! - `RecordRequestEnum`: one construction request, tagged `Query`, `Export` or
+//!   `Consume`.
 //!
 //! ## Limits
 //!
@@ -12,44 +13,43 @@
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "Kind", deny_unknown_fields)]
 pub enum RecordRequestEnum {
-
 	/// Ask Maintain for a construction declared in a `Require` document.
 	Query {
 		/// The build identity the request is scoped to.
-		Context:Context,
+		Context: Context,
 
 		/// The `Require` document text.
-		Require:String,
+		Require: String,
 
 		/// The demand name inside the requirement.
-		Demand:String,
+		Demand: String,
 	},
 
 	/// Return the bytes an Element actually generated.
 	Export {
 		/// The build identity the request is scoped to.
-		Context:Context,
+		Context: Context,
 
 		/// The offer the Element realizes.
-		Offer:String,
+		Offer: String,
 
 		/// The generator source identity.
-		GeneratorSource:String,
+		GeneratorSource: String,
 
 		/// The generated artifact bytes.
-		Artifact:String,
+		Artifact: String,
 	},
 
 	/// Ask for a realization selected for a downstream consumer.
 	Consume {
 		/// The build identity the request is scoped to.
-		Context:Context,
+		Context: Context,
 
 		/// The `Require` document text.
-		Require:String,
+		Require: String,
 
 		/// The receipt of the producer.
-		Receipt:String,
+		Receipt: String,
 	},
 }
 

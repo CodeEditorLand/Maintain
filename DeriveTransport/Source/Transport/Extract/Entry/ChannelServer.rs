@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Extract::Entry`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTransport::Transport::Extract::Entry`; the parent
+//!   module owns the shared contract.
 
 /// Read the Mountain ChannelServer `Const` pairs.
 ///
@@ -15,8 +15,7 @@
 ///
 /// Returns `Enum::Manifest` when the file is unreadable, does not parse or the
 /// `Const` table is missing.
-pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<(String, String)>> {
-
+pub fn Fn(LandRoot: &Path) -> ErrorResultType<Vec<(String, String)>> {
 	let Text = Read(LandRoot, ChannelServerPath)?;
 
 	Pairs(&Text, ChannelServerPath, "Const").map_err(RuntimeErrorEnum::Manifest)
@@ -24,7 +23,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<(String, String)>> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Transport::Extract::{
 	Path::ChannelServer::Const as ChannelServerPath,

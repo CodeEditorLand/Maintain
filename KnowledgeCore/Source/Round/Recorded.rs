@@ -1,10 +1,7 @@
 //! # Knowledge::Round::Recorded: the input digest the clock recorded, if any
 
 /// The input digest the clock recorded, if any.
-pub(in crate::Round) fn Fn(
-	Store:&Path,
-) -> Result<Option<String>, String> {
-
+pub(in crate::Round) fn Fn(Store: &Path) -> Result<Option<String>, String> {
 	if !Store.is_file() {
 		return Ok(None);
 	}
@@ -16,7 +13,7 @@ pub(in crate::Round) fn Fn(
 		None => Ok(None),
 
 		Some(Bytes) => {
-			let Clock:Record::Clock::RecordClock =
+			let Clock: Record::Clock::RecordClock =
 				M!(Store::Foundation::Family::Codec::Decode(&Bytes) |> Text)?;
 
 			Ok(Some(Clock.Input))
@@ -30,5 +27,4 @@ use Tabular::Storage::Table::Foundation::Identity::{
 	Clock::Const as ClockTable,
 	ClockKey::Const as ClockKey,
 };
-
 use ::Knowledge::{ReadOnly, Record};

@@ -83,14 +83,13 @@ use std::{
 };
 
 /// Schema tag folded into the pre-render configuration identity.
-const Schema:&str = "land.codegen-render/1";
+const Schema: &str = "land.codegen-render/1";
 
 /// Cache namespace of pre-render records in the shared stage-cache manager.
-const Namespace:&str = "maintain-codegen-render";
+const Namespace: &str = "maintain-codegen-render";
 
 /// Pre-render decision for one artifact.
 pub enum Decision {
-
 	/// The recorded identity matches and the output file has its recorded
 	/// digest: skip rendering and writing, report unchanged.
 	Hit,
@@ -102,18 +101,17 @@ pub enum Decision {
 
 /// One pre-render cache miss awaiting its rendered and written output.
 pub struct Ticket {
+	LandRoot: PathBuf,
 
-	LandRoot:PathBuf,
+	At: PathBuf,
 
-	At:PathBuf,
+	Relative: String,
 
-	Relative:String,
+	Stage: String,
 
-	Stage:String,
+	Identity: Hosted::Stage::Cache::Identity,
 
-	Identity:Hosted::Stage::Cache::Identity,
-
-	Cacheable:bool,
+	Cacheable: bool,
 }
 
 /// Probe the shared stage cache for one artifact before rendering it.
@@ -122,17 +120,16 @@ pub struct Ticket {
 /// and the existing output file still has its recorded SHA-256. Never renders,
 /// writes or panics.
 pub fn Begin(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	At:&Path,
+	At: &Path,
 
-	Producer:&str,
+	Producer: &str,
 
-	Renderer:&str,
+	Renderer: &str,
 
-	Material:&str,
+	Material: &str,
 ) -> Decision {
-
 	let Relative = At
 		.strip_prefix(LandRoot)
 		.ok()
@@ -140,13 +137,9 @@ pub fn Begin(
 		.unwrap_or_default();
 
 	let Cacheable = !Relative.is_empty()
-
 		&& !Relative.contains('\0')
-
 		&& !Renderer.is_empty()
-
 		&& !Producer.is_empty()
-
 		&& !Material.is_empty();
 
 	if !Cacheable {
@@ -178,17 +171,17 @@ pub fn Begin(
 
 		Hosted::Stage::Cache::Probe::Miss { .. } => {
 			Decision::Miss(Ticket {
-				LandRoot:LandRoot.to_path_buf(),
+				LandRoot: LandRoot.to_path_buf(),
 
-				At:At.to_path_buf(),
+				At: At.to_path_buf(),
 
-				Stage:format!("Codegen.Render.{Relative}"),
+				Stage: format!("Codegen.Render.{Relative}"),
 
 				Relative,
 
 				Identity,
 
-				Cacheable:true,
+				Cacheable: true,
 			})
 		},
 	}
@@ -197,33 +190,30 @@ pub fn Begin(
 /// An uncacheable miss: the caller renders and writes, and `Ticket::Record`
 /// publishes nothing because the identity is incomplete.
 fn Uncacheable(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	At:&Path,
+	At: &Path,
 
-	Relative:String,
+	Relative: String,
 
-	Renderer:&str,
+	Renderer: &str,
 ) -> Decision {
-
 	Decision::Miss(Ticket {
-		LandRoot:LandRoot.to_path_buf(),
+		LandRoot: LandRoot.to_path_buf(),
 
-		At:At.to_path_buf(),
+		At: At.to_path_buf(),
 
 		Relative,
 
-		Stage:String::new(),
+		Stage: String::new(),
 
-		Identity:Hosted::Stage::Cache::Identity::New(
+		Identity: Hosted::Stage::Cache::Identity::New(
 			Namespace,
-
 			"uncacheable",
-
 			Renderer,
 		),
 
-		Cacheable:false,
+		Cacheable: false,
 	})
 }
 
@@ -238,24 +228,26 @@ fn Uncacheable(
 ///
 /// Returns `Enum::Manifest` when `Render` or the shared write stage refuses.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	At:&Path,
+	At: &Path,
 
-	Producer:&str,
+	Producer: &str,
 
-	Renderer:&str,
+	Renderer: &str,
 
-	Material:&str,
+	Material: &str,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Render:impl FnOnce() -> crate::Runtime::Error::Result::ErrorResultType<Vec<u8>>,
+	Render: impl FnOnce() -> crate::Runtime::Error::Result::ErrorResultType<Vec<u8>>,
 ) -> crate::Runtime::Error::Result::ErrorResultType<super::Struct::EngineEmit> {
-
 	match Begin(LandRoot, At, Producer, Renderer, Material) {
 		Decision::Hit => {
-			Ok(super::Struct::EngineEmit { Path:At.to_path_buf(), Changed:false })
+			Ok(super::Struct::EngineEmit {
+				Path: At.to_path_buf(),
+				Changed: false,
+			})
 		},
 
 		Decision::Miss(Ticket) => {
@@ -279,23 +271,22 @@ pub fn Fn(
 ///
 /// Returns `Enum::Manifest` prefixed with `Label` when the write fails.
 pub fn Verbatim(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	At:&Path,
+	At: &Path,
 
-	Producer:&str,
+	Producer: &str,
 
-	Renderer:&str,
+	Renderer: &str,
 
-	Material:&str,
+	Material: &str,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Label:&str,
+	Label: &str,
 
-	Render:impl FnOnce() -> String,
+	Render: impl FnOnce() -> String,
 ) -> crate::Runtime::Error::Result::ErrorResultType<bool> {
-
 	match Begin(LandRoot, At, Producer, Renderer, Material) {
 		Decision::Hit => Ok(false),
 
@@ -303,8 +294,9 @@ pub fn Verbatim(
 			let Text = Render();
 
 			if DryRun {
-				return Ok(!Hosted::File::Same::Text(At, &Text)
-					.unwrap_or(false));
+				return Ok(
+					!Hosted::File::Same::Text(At, &Text).unwrap_or(false)
+				);
 			}
 
 			let Changed =
@@ -322,14 +314,13 @@ pub fn Verbatim(
 }
 
 impl Ticket {
-
 	/// The artifact path this ticket was begun for.
 	pub fn Path(&self) -> &Path { &self.At }
 
 	/// Record the written output's digest and publish the pre-render marker on
 	/// a real run; a dry run, an uncacheable identity or an unreadable output
 	/// is a no-op.
-	pub fn Record(&self, DryRun:bool) {
+	pub fn Record(&self, DryRun: bool) {
 		if DryRun || !self.Cacheable {
 			return;
 		}
@@ -343,7 +334,7 @@ impl Ticket {
 
 	/// Record the expected final digest of an artifact whose write happens
 	/// after derivation; a dry run or an uncacheable identity is a no-op.
-	pub fn Record_Bytes(&self, DryRun:bool, Bytes:&[u8]) {
+	pub fn Record_Bytes(&self, DryRun: bool, Bytes: &[u8]) {
 		if DryRun || !self.Cacheable {
 			return;
 		}
@@ -351,9 +342,9 @@ impl Ticket {
 		self.Publish(Hosted::Digest::Bytes::Fn(Bytes));
 	}
 
-	fn Publish(&self, Digest:String) {
+	fn Publish(&self, Digest: String) {
 		let Outputs = vec![Hosted::Stage::Cache::Output {
-			At:self.Relative.clone(),
+			At: self.Relative.clone(),
 
 			Digest,
 		}];
@@ -362,11 +353,8 @@ impl Ticket {
 
 		let Marker = Hosted::Stage::Cache::Marker::New(
 			&self.Stage,
-
 			&self.Identity,
-
 			&Output_Digest,
-
 			Outputs,
 		);
 
@@ -374,31 +362,26 @@ impl Ticket {
 
 		let _ = Hosted::Stage::Cache::Record(
 			&Manager,
-
 			&self.LandRoot,
-
 			&self.Identity,
-
 			&Marker,
 		);
 	}
 }
 
 /// Canonical SHA-256 over the ordered row parts of one renderer's material.
-pub fn Digest_Material(Parts:&[&str]) -> String {
-
+pub fn Digest_Material(Parts: &[&str]) -> String {
 	Hosted::Stage::Digest_Parts(Parts)
 }
 
 /// Canonical SHA-256 over one labelled typed row list's `Debug` projection.
-pub fn Digest_Rows<T:std::fmt::Debug>(Label:&str, Rows:&[T]) -> String {
-
-	let Encoded:Vec<String> =
+pub fn Digest_Rows<T: std::fmt::Debug>(Label: &str, Rows: &[T]) -> String {
+	let Encoded: Vec<String> =
 		Rows.iter().map(|Each| format!("{Each:?}")).collect();
 
-	let Refs:Vec<&str> = Encoded.iter().map(String::as_str).collect();
+	let Refs: Vec<&str> = Encoded.iter().map(String::as_str).collect();
 
-	let mut Parts:Vec<&str> = Vec::with_capacity(Refs.len() + 1);
+	let mut Parts: Vec<&str> = Vec::with_capacity(Refs.len() + 1);
 
 	Parts.push(Label);
 
@@ -409,17 +392,16 @@ pub fn Digest_Rows<T:std::fmt::Debug>(Label:&str, Rows:&[T]) -> String {
 
 /// SHA-256 of one source file whose rows a renderer extracts; empty when it
 /// cannot be read.
-pub fn Digest_File(At:&Path) -> String {
-
+pub fn Digest_File(At: &Path) -> String {
 	Hosted::Digest::File::Fn(At).unwrap_or_default()
 }
 
 /// SHA-256 of the renderer, write stage and machine source trees, cached per
 /// process; empty when those trees are absent, `Err` when a source tree
 /// cannot be read.
-pub fn Source_Digest(LandRoot:&Path) -> Result<String, String> {
-
-	static Cached:OnceLock<(PathBuf, Result<String, String>)> = OnceLock::new();
+pub fn Source_Digest(LandRoot: &Path) -> Result<String, String> {
+	static Cached: OnceLock<(PathBuf, Result<String, String>)> =
+		OnceLock::new();
 
 	let Known = Cached.get_or_init(|| {
 		(LandRoot.to_path_buf(), Compute_Source_Digest(LandRoot))
@@ -432,31 +414,33 @@ pub fn Source_Digest(LandRoot:&Path) -> Result<String, String> {
 	}
 }
 
-fn Compute_Source_Digest(LandRoot:&Path) -> Result<String, String> {
+fn Compute_Source_Digest(LandRoot: &Path) -> Result<String, String> {
+	let mut Material: Vec<u8> = Vec::new();
 
-	let mut Material:Vec<u8> = Vec::new();
-
-	let mut Roots:Vec<(String, String)> = vec![
+	let mut Roots: Vec<(String, String)> = vec![
 		("Eliminate".to_string(), "Substrate/Eliminate/Source".to_string()),
-
 		("Hosted".to_string(), "Substrate/Hosted/Source".to_string()),
-
 		("Syntactic".to_string(), "Substrate/Syntactic/Source".to_string()),
-
-		("Generator".to_string(), "Element/Maintain/Generator/Source".to_string()),
+		(
+			"Generator".to_string(),
+			"Element/Maintain/Generator/Source".to_string(),
+		),
 	];
 
 	if let Ok(Entries) = std::fs::read_dir(LandRoot.join("Element/Maintain")) {
 		for Entry in Entries.flatten() {
 			let Name = Entry.file_name().to_string_lossy().into_owned();
 
-			if !Name.starts_with("Codegen") || !Entry.path().join("Source").is_dir()
-
+			if !Name.starts_with("Codegen")
+				|| !Entry.path().join("Source").is_dir()
 			{
 				continue;
 			}
 
-			Roots.push((Name.clone(), format!("Element/Maintain/{Name}/Source")));
+			Roots.push((
+				Name.clone(),
+				format!("Element/Maintain/{Name}/Source"),
+			));
 		}
 	}
 
@@ -465,11 +449,10 @@ fn Compute_Source_Digest(LandRoot:&Path) -> Result<String, String> {
 	for (Crate, Relative) in &Roots {
 		let Root = LandRoot.join(Relative.as_str());
 
-		let mut Files:Vec<String> = Vec::new();
+		let mut Files: Vec<String> = Vec::new();
 
 		if let Err(Why) =
 			Hosted::Cache::Collect_Sources::Fn(&Root, &Root, &mut Files)
-
 		{
 			let Absent = std::fs::metadata(&Root).err().is_some_and(|Error| {
 				Error.kind() == std::io::ErrorKind::NotFound
@@ -515,18 +498,22 @@ fn Compute_Source_Digest(LandRoot:&Path) -> Result<String, String> {
 mod Tests {
 	use super::*;
 
-	fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
-		static NEXT:std::sync::atomic::AtomicUsize =
+	fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
+		static NEXT: std::sync::atomic::AtomicUsize =
 			std::sync::atomic::AtomicUsize::new(0);
 
 		let Temp = TestSupport::Scratch::Temp::Fn(
 			"land-codegen-source-digest",
-
-			&format!("{Label}-{}", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)),
+			&format!(
+				"{Label}-{}",
+				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+			),
 		);
 
-		std::fs::create_dir_all(Temp.Root.join("Element/Maintain/CodegenTransport/Source"))
-			.expect("create temporary root");
+		std::fs::create_dir_all(
+			Temp.Root.join("Element/Maintain/CodegenTransport/Source"),
+		)
+		.expect("create temporary root");
 
 		Temp
 	}
@@ -537,13 +524,13 @@ mod Tests {
 
 		let Root = &Temp.Root;
 
-		let Leaf = Root.join("Element/Maintain/CodegenTransport/Source/Surface.rs");
+		let Leaf =
+			Root.join("Element/Maintain/CodegenTransport/Source/Surface.rs");
 
 		std::fs::write(&Leaf, "pub fn First() {}\n").expect("write leaf");
 
 		std::fs::write(
 			Root.join("Element/Maintain/CodegenDTOModel/Source/Model.rs"),
-
 			"pub fn Model() {}\n",
 		)
 		.expect("write second leaf");
@@ -560,7 +547,6 @@ mod Tests {
 
 		std::fs::write(
 			Root.join("Element/Maintain/Other/Source/Test.rs"),
-
 			"pub fn Ignored() {}\n",
 		)
 		.expect("write ignored directory");

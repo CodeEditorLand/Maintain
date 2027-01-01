@@ -3,7 +3,7 @@
 /// A module carrying every declaration kind, one same-file base, two external
 /// heritage names, a proxy binding, two imports and two export forms.
 /// Deliberately unindented, so an assertion can name a byte offset.
-pub(crate) const Const:&str = "\
+pub(crate) const Const: &str = "\
 import { Uri } from '../../base/common/uri.js';
 
 import type { IDisposable } from '../../base/common/lifecycle.js';

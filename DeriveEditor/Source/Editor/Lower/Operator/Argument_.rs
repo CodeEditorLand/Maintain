@@ -6,16 +6,15 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module
+//!   owns the shared contract.
 
 /// Lower every call argument.
 pub fn Fn(
-	Call:&ast::CallExpression<'_>,
+	Call: &ast::CallExpression<'_>,
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Result<Vec<Expression>, Refusal> {
-
 	let mut Argument = Vec::with_capacity(Call.arguments.len());
 
 	for Each in &Call.arguments {
@@ -27,12 +26,13 @@ pub fn Fn(
 
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
-use crate::Editor::Lower::{
-	Contract::{
-		Refusal::ContractRefusal as Refusal,
-		Scope::ContractScopeRow as Scope,
+use crate::Editor::{
+	Lower::{
+		Contract::{
+			Refusal::ContractRefusal as Refusal,
+			Scope::ContractScopeRow as Scope,
+		},
+		Statement::Value_::Fn as Value_,
 	},
-	Statement::Value_::Fn as Value_,
+	Project::Expression::Expression::ExpressionExpression as Expression,
 };
-
-use crate::Editor::Project::Expression::Expression::ExpressionExpression as Expression;

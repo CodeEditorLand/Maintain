@@ -6,20 +6,19 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Type`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Type`; the parent module owns
+//!   the shared contract.
 
 /// The projected type one TypeScript annotation names.
 pub fn Fn(
-	Annotated:Option<&ast::TSTypeAnnotation<'_>>,
+	Annotated: Option<&ast::TSTypeAnnotation<'_>>,
 
-	Selected:&str,
+	Selected: &str,
 
-	Site:Site,
+	Site: Site,
 
-	Known:&[Type],
+	Known: &[Type],
 ) -> String {
-
 	let Annotated = M!(Take_Some_Or(Annotated, Each, return "Any".to_string()));
 
 	TypeOf(&Annotated.type_annotation, Selected, Site, Known)
@@ -27,9 +26,10 @@ pub fn Fn(
 
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
-use crate::Editor::Extract::{
-	Contract::Site::ContractSite as Site,
-	Type::TypeOf::Fn as TypeOf,
+use crate::Editor::{
+	Extract::{
+		Contract::Site::ContractSite as Site,
+		Type::TypeOf::Fn as TypeOf,
+	},
+	Project::Model::Type::ProjectModelRow as Type,
 };
-
-use crate::Editor::Project::Model::Type::ProjectModelRow as Type;

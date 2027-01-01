@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text:&str, Path:&str) -> Result<Vec<Record::ProjectRecordRow>, Vec<String>>`:
-//!   parses the Rust source and returns one record per
+//! - `Fn(Text:&str, Path:&str) -> Result<Vec<Record::ProjectRecordRow>,
+//!   Vec<String>>`: parses the Rust source and returns one record per
 //!   `Discard::Ack::Fn(Reason::DiscardReasonRow::New("..."))` or
 //!   `Discard::Ack::Fn(Reason::New("..."))` call site, with the literal reason
 //!   and the file it was written in, sorted by (File, Reason) and deduplicated.
 //! - `MUST` recognise the acknowledgement by its syntax (`syn::Expr::Call` with
 //!   a path ending in `Discard::Ack::Fn`, `Ack::Fn`, `Discard::Ack` or `Ack`,
-//!   whose single argument is a `Reason::DiscardReasonRow::New`, `Struct::New` or
-//!   `Reason::New` call with a string literal first argument), never by a regex
-//!   (mechanism: `syn::visit::Visit`).
+//!   whose single argument is a `Reason::DiscardReasonRow::New`, `Struct::New`
+//!   or `Reason::New` call with a string literal first argument), never by a
+//!   regex (mechanism: `syn::visit::Visit`).
 //! - `MUST` also read call sites inside macro token streams
 //!   (`Compositional::Trigger!` rows and `macro_rules!` bodies) because `syn`
 //!   does not parse macro DSL bodies as expressions (mechanism: recursive

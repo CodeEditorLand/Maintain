@@ -4,12 +4,11 @@
 /// fingerprint.
 #[test]
 fn CoverageIsInTheKey() {
-
 	let Base = Record();
 
 	assert_ne!(
 		Fingerprint::Fn(&Identity::IdentityIdentity {
-			Configuration:Coverage::IdentityCoverageEnum::Partial(
+			Configuration: Coverage::IdentityCoverageEnum::Partial(
 				Base.Configuration
 					.Digest()
 					.expect("a complete configuration carries a digest")
@@ -17,7 +16,6 @@ fn CoverageIsInTheKey() {
 			),
 			..Base.clone()
 		}),
-
 		Fingerprint::Fn(&Base)
 	);
 }

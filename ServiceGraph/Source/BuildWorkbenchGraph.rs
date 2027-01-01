@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root, Options) -> Result<Graph::ServiceGraphGraphRow, String>`: read the Rest
-//!   service facts, walk `vs/**/*.ts` below the editor source root, parse each
-//!   module once through `ParseFile::Fn`, build import/refined maps, and
-//!   resolve every registration call through `CreateDecoratorResolver::Fn`.
+//! - `Fn(Root, Options) -> Result<Graph::ServiceGraphGraphRow, String>`: read
+//!   the Rest service facts, walk `vs/**/*.ts` below the editor source root,
+//!   parse each module once through `ParseFile::Fn`, build import/refined maps,
+//!   and resolve every registration call through `CreateDecoratorResolver::Fn`.
 //!   Calls whose first argument is neither a known decorator (`I[A-Z]...` or in
 //!   the fact symbols) nor locally resolvable are recorded as `Dynamic`;
 //!   decorator-like unresolved calls are recorded as `Unresolved`.
@@ -29,7 +29,6 @@ pub fn Fn(
 
 	Options: &crate::Options::ServiceGraphOptionsRow,
 ) -> Result<crate::Graph::ServiceGraphGraphRow, String> {
-
 	Hosted::Scan::Cache::Bind(Root);
 
 	let VsRoot = Root.join(
@@ -65,9 +64,7 @@ pub fn Fn(
 
 	let mut ImportsByModule: BBTreeMap<
 		String,
-
 		BBTreeMap<String, crate::Model::ImportBinding>,
-
 	> = BBTreeMap::new();
 
 	let mut RefinedByModule: BBTreeMap<String, BBTreeMap<String, String>> =
@@ -79,9 +76,7 @@ pub fn Fn(
 
 		let Ok(Parsed) = Hosted::Scan::File::Parsed::<crate::ParseFile::Parsed>(
 			"servicegraph-workbench-module",
-
 			File,
-
 			|Text| crate::ParseFile::Fn(Text, &Module),
 		) else {
 			continue;
@@ -102,13 +97,9 @@ pub fn Fn(
 
 	let Resolver = crate::CreateDecoratorResolver::Fn(
 		&ByModule,
-
 		&BySymbol,
-
 		&ImportsByModule,
-
 		&RefinedByModule,
-
 		&VsRootText,
 	);
 
@@ -151,9 +142,7 @@ pub fn Fn(
 					if (Bytes.len() >= 2
 						&& Bytes[0] == b'I'
 						&& Bytes[1].is_ascii_uppercase())
-
 						|| BySymbol.contains_key(&Call.symbol)
-
 					{
 						Unresolved.push(crate::Model::Unresolved {
 							kind: String::from("registerSingleton"),
@@ -214,9 +203,7 @@ pub fn Fn(
 
 	let mut RegistrantsByID: BBTreeMap<
 		String,
-
 		Vec<crate::Model::Registration>,
-
 	> = BBTreeMap::new();
 
 	for Registration in &Registrations {

@@ -4,32 +4,30 @@
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(in crate::Exchange) struct RecordReconciled {
-
 	/// The schema identifier the reconciled record carries.
-	pub Schema:String,
+	pub Schema: String,
 
 	/// The content identity of the observation receipt.
-	pub Receipt:String,
+	pub Receipt: String,
 
 	/// The content identity of the offer the observation answers.
-	pub Offer:String,
+	pub Offer: String,
 
 	/// The build context that produced the observation.
-	pub Producer:Context,
+	pub Producer: Context,
 
 	/// The pinned upstream commit ID the offer was derived at.
-	pub Revision:String,
+	pub Revision: String,
 
 	/// The SHA-256 identity of the artifact bytes.
-	pub ArtifactHash:String,
+	pub ArtifactHash: String,
 
 	/// The public surface observed in the artifact.
-	pub Surface:Vec<String>,
+	pub Surface: Vec<String>,
 
 	/// The stage the observation records (`Materialized`).
-	pub Stage:String,
+	pub Stage: String,
 }
 
 use serde::{Deserialize, Serialize};
-
 use Intake::Record::Context::RecordContextRow as Context;

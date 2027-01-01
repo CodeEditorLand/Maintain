@@ -2,7 +2,6 @@
 
 #[test]
 fn Directory_Output_Ts_Files_Are_Gated() {
-
 	let Root = TestSupport::Scratch::Dir::Fn("land-tsrs-directory", "tree");
 
 	let DTO = Root.join("Element/Test/Generated/DTO");
@@ -10,40 +9,41 @@ fn Directory_Output_Ts_Files_Are_Gated() {
 	std::fs::create_dir_all(&DTO).expect("DTO directory");
 
 	let Ledger = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
-		Schema:String::from("Land.Generation/1"),
+		Schema: String::from("Land.Generation/1"),
 
-		Generators:vec![LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
-			ID:String::from("Test.DTO"),
+		Generators: vec![
+			LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
+				ID: String::from("Test.DTO"),
 
-			Owner:String::from("Test"),
+				Owner: String::from("Test"),
 
-			Producer:String::from("Test"),
+				Producer: String::from("Test"),
 
-			Source:String::from("Element/Test/Source.rs"),
+				Source: String::from("Element/Test/Source.rs"),
 
-			Status:String::from("Registered"),
+				Status: String::from("Registered"),
 
-			Model:String::from("test DTO directory"),
+				Model: String::from("test DTO directory"),
 
-			Inputs:Vec::new(),
+				Inputs: Vec::new(),
 
-			Outputs:vec![String::from("Element/Test/Generated/DTO")],
+				Outputs: vec![String::from("Element/Test/Generated/DTO")],
 
-			Renderer:String::from("tsrs"),
+				Renderer: String::from("tsrs"),
 
-			Effect:String::from("test"),
+				Effect: String::from("test"),
 
-			Gate:String::from("DTOParity"),
+				Gate: String::from("DTOParity"),
 
-			..Default::default()
-		}],
+				..Default::default()
+			},
+		],
 
 		..Default::default()
 	};
 
 	std::fs::write(
 		DTO.join("Good.d.ts"),
-
 		"export interface Row { readonly Value: string; }\n",
 	)
 	.expect("write valid DTO");
@@ -55,7 +55,6 @@ fn Directory_Output_Ts_Files_Are_Gated() {
 
 	std::fs::write(
 		DTO.join("Bad.ts"),
-
 		"export const Value: number = \"not a number\";\n",
 	)
 	.expect("write invalid DTO");
@@ -70,7 +69,6 @@ fn Directory_Output_Ts_Files_Are_Gated() {
 
 	assert!(
 		Error.contains("TS2322"),
-
 		"the directory output Gate reports the tsrs diagnostic: {Error}"
 	);
 

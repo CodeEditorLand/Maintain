@@ -3,7 +3,6 @@
 /// Assert the snapshot of this package is read without error.
 #[test]
 fn SnapshotReadsThisCheckout() {
-
 	match Snapshot::Read::Fn(&crate::Support::InventoryOf::Fn()) {
 		Ok(_) => {},
 
@@ -11,7 +10,4 @@ fn SnapshotReadsThisCheckout() {
 	}
 }
 
-use Identity::{
-	Capture,
-	Snapshot,
-};
+use Identity::{Capture, Snapshot};

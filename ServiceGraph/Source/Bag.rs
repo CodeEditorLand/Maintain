@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ServiceGraphBag`: `Declared` probe keys, `AccessorKeys` populated keys, `Readers`
-//!   key -> shell files, `Exposed` resolved exposures, and the derived drift
-//!   lists (`UndeclaredReads`, `UnpopulatedReads`, `DeclaredNotPopulated`,
-//!   `UnreadAccessorKeys`, `UnusedDeclared`).
+//! - `ServiceGraphBag`: `Declared` probe keys, `AccessorKeys` populated keys,
+//!   `Readers` key -> shell files, `Exposed` resolved exposures, and the
+//!   derived drift lists (`UndeclaredReads`, `UnpopulatedReads`,
+//!   `DeclaredNotPopulated`, `UnreadAccessorKeys`, `UnusedDeclared`).
 //!
 //! ## Limits
 //!
@@ -14,7 +14,6 @@
 /// The `__CEL_SERVICES__` bag graph and its findings.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ServiceGraphBag {
-
 	pub Declared: BBTreeSet<String>,
 
 	pub AccessorKeys: BBTreeSet<String>,
@@ -37,28 +36,17 @@ pub struct ServiceGraphBag {
 // Canonical ServiceGraphServiceGraphBag Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphBagKind,
-
 	"ServiceGraphServiceGraphBag",
-
 	ServiceGraphBag,
-
 	Columns = [
 		"Declared",
-
 		"AccessorKeys",
-
 		"Readers",
-
 		"Exposed",
-
 		"UndeclaredReads",
-
 		"UnpopulatedReads",
-
 		"DeclaredNotPopulated",
-
 		"UnreadAccessorKeys",
-
 		"UnusedDeclared"
 	]
 );
@@ -67,12 +55,10 @@ Carrier::Define_Container_Kind!(
 pub type ServiceGraphBagContainer = Carrier::Row<ServiceGraphBagKind>;
 
 impl ServiceGraphBag {
-
 	/// Wraps this ServiceGraphBag row as one canonical Container row.
 	pub fn As_Container(&self) -> ServiceGraphBagContainer {
 		ServiceGraphBagContainer::From_Body(
 			String::from("ServiceGraphServiceGraphBag"),
-
 			self.clone(),
 		)
 	}

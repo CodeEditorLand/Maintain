@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender`; the parent module owns the
+//!   shared contract.
 
 /// Witness every requested reverse key in the Mountain sender files.
 ///
@@ -15,23 +15,23 @@
 ///
 /// Returns `Enum::IO` when a `.rs` file cannot be read.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Keys:&[String],
+	Keys: &[String],
 ) -> ErrorResultType<BBTreeMap<String, Vec<String>>> {
-
 	let Root = LandRoot.join(Mountain);
 
-	let mut Files:Vec<PathBuf> = Vec::new();
+	let mut Files: Vec<PathBuf> = Vec::new();
 
 	Walk(&Root, &mut Files);
 
 	Files.sort();
 
-	let mut Out:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
+	let mut Out: BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for File in Files {
-		let Text = Hosted::Scan::File::Text(&File).map_err(RuntimeErrorEnum::IO)?;
+		let Text =
+			Hosted::Scan::File::Text(&File).map_err(RuntimeErrorEnum::IO)?;
 
 		if !Markers.iter().any(|Each| Text.contains(*Each)) {
 			continue;
@@ -62,8 +62,7 @@ pub fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Reverse::Sender::Scan::{
 	Markers::Const as Markers,

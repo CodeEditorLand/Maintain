@@ -36,8 +36,8 @@
 //! ## Limits
 //!
 //! - Most fixtures are in-memory strings; the directory-output test builds a
-//!   typed `Registry::Ledger::RegistryLedgerRow` view and writes DTO `.d.ts` files under
-//!   the temp directory and removes them.
+//!   typed `Registry::Ledger::RegistryLedgerRow` view and writes DTO `.d.ts`
+//!   files under the temp directory and removes them.
 //! - The valid and invalid fixtures cover a type mismatch (`TS2322`) and an
 //!   unknown-name error (`TS2304`); they do not enumerate every diagnostic.
 //!

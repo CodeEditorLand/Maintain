@@ -5,5 +5,5 @@
 //! - `Const`: the generated TypeScript mirror of the channel registry.
 
 /// The generated TypeScript mirror of the channel registry.
-pub const Const:&str =
+pub const Const: &str =
 	::DeriveImplementation::Implementation::Path::Routes::WindChannel::Const;

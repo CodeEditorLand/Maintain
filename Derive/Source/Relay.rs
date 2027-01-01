@@ -20,9 +20,9 @@
 //! - `Fallback(Table, Surface, Method) -> String`: mirrors `RelayMethod`: table
 //!   hit, then `$scm:` + stripped method for `SCMSurfaces`, then
 //!   `<Shape>.<stripped>` for `AmbiguousNames`, else the stripped method.
-//! - `MainContext::Fn(Text, Path) -> Result<MainContext::SourceMainContext, Vec<String>>`:
-//!   projects the generated `MainThreadProtocol.ts` table read by
-//!   `Record::Table` into `Shape -> {Method}` and the declared method-row
+//! - `MainContext::Fn(Text, Path) -> Result<MainContext::SourceMainContext,
+//!   Vec<String>>`: projects the generated `MainThreadProtocol.ts` table read
+//!   by `Record::Table` into `Shape -> {Method}` and the declared method-row
 //!   count, excluding the explicit `MainThreadLegacyWireRows` fallback rows.
 //!   This is the sole method/ownership/wire inventory; the same generated
 //!   `MainThreadProtocol.ts` module also carries `MainThreadShapeRows` (all 89
@@ -31,19 +31,20 @@
 //! - `Channel::Fn`, `Claims::Fn`, `Routes::Fn`: read Common's `DefineChannels!`
 //!   wires, Mountain's generated `EffectClaims::Rows` and Mountain's explicit
 //!   `Routes` static literal keys.
-//! - `Vocabulary::CheckVocabulary::Resolve(Wire) -> Option<String>`: a wire resolves
-//!   when it equals a `DefineChannels!` wire, equals an `Exact` claim, starts
-//!   with a `Prefix` claim, ends with a `Suffix` claim, or equals a literal key
-//!   of Mountain's `Routes` static; the returned string is the matching
-//!   evidence (`Channel:<wire>`, `Claim:<Domain>:<Pattern>:<Kind>`,
+//! - `Vocabulary::CheckVocabulary::Resolve(Wire) -> Option<String>`: a wire
+//!   resolves when it equals a `DefineChannels!` wire, equals an `Exact` claim,
+//!   starts with a `Prefix` claim, ends with a `Suffix` claim, or equals a
+//!   literal key of Mountain's `Routes` static; the returned string is the
+//!   matching evidence (`Channel:<wire>`, `Claim:<Domain>:<Pattern>:<Kind>`,
 //!   `Route:<wire>`).
-//! - `Validate(Table, Context, Vocabulary) -> Report::CheckReportRow`: resolves every
-//!   table key against the generated `MainThreadMethodRows` inventory and every
-//!   table value against the wire vocabulary; a key absent from the inventory
-//!   is reported in `Unresolved` and a value absent from the vocabulary in
-//!   `Dangling`, never guessed.
-//! - `MUST` preserve the table's declaration order in `Table::RecordTable::Entry`
-//!   and in `Report::CheckReportRow::Resolved`/`Unresolved` (mechanism: `Vec` push
+//! - `Validate(Table, Context, Vocabulary) -> Report::CheckReportRow`: resolves
+//!   every table key against the generated `MainThreadMethodRows` inventory and
+//!   every table value against the wire vocabulary; a key absent from the
+//!   inventory is reported in `Unresolved` and a value absent from the
+//!   vocabulary in `Dangling`, never guessed.
+//! - `MUST` preserve the table's declaration order in
+//!   `Table::RecordTable::Entry` and in
+//!   `Report::CheckReportRow::Resolved`/`Unresolved` (mechanism: `Vec` push
 //!   order).
 //! - Refuses an unparseable TypeScript or Rust source with `Err(Vec<String>)`
 //!   prefixed with `Path` (mechanism: `Editor::Parse::Fn::Fn` and `syn`).

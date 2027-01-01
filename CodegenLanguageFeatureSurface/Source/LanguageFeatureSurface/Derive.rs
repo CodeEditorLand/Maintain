@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `LanguageFeatureSurfaceDerive`: the `ProviderType` variants in declaration order and the three
-//!   emitted arm tables (`Surfaces`: variant -> `VSCodeAPI/languages/<method>`,
-//!   `Provides`: variant -> `$provide*` method, `Prepares`: operation -> `$`
-//!   method).
+//! - `LanguageFeatureSurfaceDerive`: the `ProviderType` variants in declaration
+//!   order and the three emitted arm tables (`Surfaces`: variant ->
+//!   `VSCodeAPI/languages/<method>`, `Provides`: variant -> `$provide*` method,
+//!   `Prepares`: operation -> `$` method).
 //! - `Fn(<ProviderType_Text>, <Schema>, <Protocol>, <Policy>) -> Result<Struct,
-//!   String>`: parses the Common `ProviderType::DTOProviderType` variants with `syn`,
-//!   finds the `ILanguageFeaturesService` schema interface, resolves the exact
-//!   `languages.register*` method for each mapped schema field
+//!   String>`: parses the Common `ProviderType::DTOProviderType` variants with
+//!   `syn`, finds the `ILanguageFeaturesService` schema interface, resolves the
+//!   exact `languages.register*` method for each mapped schema field
 //!   (`Resolve_Method`), gates every emitted identifier against the schema and
 //!   the exact `ExtHostLanguageFeaturesShape` `$` methods, and returns the arm
 //!   tables.
@@ -28,32 +28,30 @@
 /// One emitted match arm pair.
 #[derive(Clone)]
 pub struct Pair {
-
 	/// Left side: the ProviderType variant name or the prepare operation name.
-	pub Key:String,
+	pub Key: String,
 
 	/// Right side: the exact surface, provide method or prepare method.
-	pub Value:String,
+	pub Value: String,
 }
 
 /// The derived language-feature surface arm tables.
 #[derive(Clone)]
 pub struct LanguageFeatureSurfaceDerive {
-
 	/// `ProviderType::DTOProviderType` variants in declaration order.
-	pub Variants:Vec<String>,
+	pub Variants: Vec<String>,
 
 	/// Variant -> exact `VSCodeAPI/languages/<method>` surface arms.
-	pub Surfaces:Vec<Pair>,
+	pub Surfaces: Vec<Pair>,
 
 	/// Variant -> exact `ExtHostLanguageFeaturesShape` provide method arms.
-	pub Provides:Vec<Pair>,
+	pub Provides: Vec<Pair>,
 
 	/// Prepare operation -> exact `ExtHostLanguageFeaturesShape` method arms.
-	pub Prepares:Vec<Pair>,
+	pub Prepares: Vec<Pair>,
 
 	/// ProviderType variant -> legacy snake-case registration wire arms.
-	pub Registrations:Vec<Pair>,
+	pub Registrations: Vec<Pair>,
 }
 
 /// Derive and gate the language-feature surface arm tables.
@@ -63,15 +61,14 @@ pub struct LanguageFeatureSurfaceDerive {
 /// Returns a message when the ProviderType source, schema, protocol fact or
 /// policy is invalid or a naming gate refuses an emitted identifier.
 pub fn Fn(
-	Provider_Type_Text:&str,
+	Provider_Type_Text: &str,
 
-	Schema:&Store::Upstream::VSCodeSchema::Fact,
+	Schema: &Store::Upstream::VSCodeSchema::Fact,
 
-	Protocol:&Store::Upstream::VSCodeProtocol::Fact,
+	Protocol: &Store::Upstream::VSCodeProtocol::Fact,
 
-	Authored:&Policy::LanguageFeatureSurfacePolicy,
+	Authored: &Policy::LanguageFeatureSurfacePolicy,
 ) -> Result<LanguageFeatureSurfaceDerive, String> {
-
 	let Variants = Parse_Variants(Provider_Type_Text)?;
 
 	let Interface = Schema
@@ -81,12 +78,11 @@ pub fn Fn(
 		.ok_or_else(|| {
 			format!(
 				"language-feature surface: schema has no `{}` interface",
-
 				Constants::Interface
 			)
 		})?;
 
-	let Methods:Vec<&Store::Upstream::VSCodeSchemaMethod::Type> = Schema
+	let Methods: Vec<&Store::Upstream::VSCodeSchemaMethod::Type> = Schema
 		.Methods
 		.iter()
 		.filter(|Each| Each.Owner == "languages")
@@ -99,14 +95,13 @@ pub fn Fn(
 		.ok_or_else(|| {
 		format!(
 			"language-feature surface: shape `{}` is not in the upstream protocol fact",
-
 			Constants::Shape
 		)
 	})?;
 
 	Validate_Policy(Authored, &Variants)?;
 
-	let mut Map:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Map: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Variant, FieldName) in Authored.VariantFields {
 		if !Variants.iter().any(|Name| Name.as_str() == *Variant) {
@@ -115,7 +110,6 @@ pub fn Fn(
 
 		let Some(Field) =
 			Interface.Fields.iter().find(|Each| Each.Name == *FieldName)
-
 		else {
 			return Err(format!(
 				"language-feature surface: schema missing field `{FieldName}` for ProviderType variant `{Variant}`"
@@ -126,21 +120,19 @@ pub fn Fn(
 
 		Map.insert(
 			Field.Name.clone(),
-
 			format!("VSCodeAPI/{}/{}", Method.Owner, Method.Name),
 		);
 	}
 
 	Gate(&Map, Interface, Schema)?;
 
-	let mut Surfaces:Vec<Pair> = Vec::new();
+	let mut Surfaces: Vec<Pair> = Vec::new();
 
 	for Variant in &Variants {
 		let Some((_, FieldName)) = Authored
 			.VariantFields
 			.iter()
 			.find(|(Name, _)| *Name == Variant.as_str())
-
 		else {
 			continue;
 		};
@@ -149,17 +141,16 @@ pub fn Fn(
 			continue;
 		};
 
-		Surfaces.push(Pair { Key:Variant.clone(), Value:Surface.clone() });
+		Surfaces.push(Pair { Key: Variant.clone(), Value: Surface.clone() });
 	}
 
-	let mut Provides:Vec<Pair> = Vec::new();
+	let mut Provides: Vec<Pair> = Vec::new();
 
 	for Variant in &Variants {
 		let Some((_, Method)) = Authored
 			.ProvideMethods
 			.iter()
 			.find(|(Name, _)| *Name == Variant.as_str())
-
 		else {
 			continue;
 		};
@@ -167,50 +158,48 @@ pub fn Fn(
 		if !Shape_Methods.iter().any(|Name| Name.as_str() == *Method) {
 			return Err(format!(
 				"Naming gate refused: method `{Method}` for `{Variant}` is not an exact `{}` method",
-
 				Constants::Shape
 			));
 		}
 
 		Provides.push(Pair {
-			Key:Variant.clone(),
+			Key: Variant.clone(),
 
-			Value:(*Method).to_string(),
+			Value: (*Method).to_string(),
 		});
 	}
 
-	let mut Prepares:Vec<Pair> = Vec::new();
+	let mut Prepares: Vec<Pair> = Vec::new();
 
 	for (Operation, Method) in Authored.PrepareMethods {
 		if !Shape_Methods.iter().any(|Name| Name.as_str() == *Method) {
 			return Err(format!(
 				"Naming gate refused: method `{Method}` for `{Operation}` is not an exact `{}` method",
-
 				Constants::Shape
 			));
 		}
 
 		Prepares.push(Pair {
-			Key:(*Operation).to_string(),
+			Key: (*Operation).to_string(),
 
-			Value:(*Method).to_string(),
+			Value: (*Method).to_string(),
 		});
 	}
 
-	let MainThread_Methods:Vec<String> = Protocol
+	let MainThread_Methods: Vec<String> = Protocol
 		.Inventory
 		.ShapeMethods
 		.get("MainThreadLanguageFeaturesShape")
 		.cloned()
 		.unwrap_or_default();
 
-	let mut Aliases:BBTreeMap<&str, &str> = BBTreeMap::new();
+	let mut Aliases: BBTreeMap<&str, &str> = BBTreeMap::new();
 
 	for (Variant, Wire, _Reason) in Authored.LegacyWireAliases {
 		Aliases.insert(*Variant, *Wire);
 	}
 
-	let mut Registrations:Vec<Pair> = Vec::new();
+	let mut Registrations: Vec<Pair> = Vec::new();
 
 	for Variant in &Variants {
 		let Has_Surface = Surfaces.iter().any(|Pair| Pair.Key == *Variant);
@@ -225,7 +214,6 @@ pub fn Fn(
 			let Token = Register_Token(Method);
 
 			!Token.is_empty()
-
 				&& (Snake == Token
 					|| Snake.ends_with(&format!("_{Token}"))
 					|| Token.ends_with(&format!("_{Snake}")))
@@ -238,36 +226,44 @@ pub fn Fn(
 		let Wire = match Aliases.get(Variant.as_str()) {
 			Some(Wire) => (*Wire).to_string(),
 
-			None => match Surfaces.iter().find(|Pair| Pair.Key == *Variant) {
-				Some(Pair) => {
-					let Method = Pair.Value.rsplit('/').next().unwrap_or("");
+			None => {
+				match Surfaces.iter().find(|Pair| Pair.Key == *Variant) {
+					Some(Pair) => {
+						let Method =
+							Pair.Value.rsplit('/').next().unwrap_or("");
 
-					let Core = Method
-						.strip_prefix("register")
-						.unwrap_or(Method)
-						.strip_suffix("Provider")
-						.unwrap_or(Method);
+						let Core = Method
+							.strip_prefix("register")
+							.unwrap_or(Method)
+							.strip_suffix("Provider")
+							.unwrap_or(Method);
 
-					format!("register_{}_provider", Snake_Case(Core))
-				},
+						format!("register_{}_provider", Snake_Case(Core))
+					},
 
-				None => format!("register_{}_provider", Snake),
+					None => format!("register_{}_provider", Snake),
+				}
 			},
 		};
 
-		Registrations.push(Pair { Key:Variant.clone(), Value:Wire });
+		Registrations.push(Pair { Key: Variant.clone(), Value: Wire });
 	}
 
-	Ok(LanguageFeatureSurfaceDerive { Variants, Surfaces, Provides, Prepares, Registrations })
+	Ok(LanguageFeatureSurfaceDerive {
+		Variants,
+		Surfaces,
+		Provides,
+		Prepares,
+		Registrations,
+	})
 }
 
 fn Validate_Policy(
-	Authored:&Policy::LanguageFeatureSurfacePolicy,
+	Authored: &Policy::LanguageFeatureSurfacePolicy,
 
-	Variants:&[String],
+	Variants: &[String],
 ) -> Result<(), String> {
-
-	let mut Seen_Fields:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Seen_Fields: BBTreeSet<&str> = BBTreeSet::new();
 
 	for (Variant, Field) in Authored.VariantFields {
 		if Variant.is_empty() || Field.is_empty() {
@@ -289,7 +285,7 @@ fn Validate_Policy(
 		}
 	}
 
-	let mut Seen_Provides:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Seen_Provides: BBTreeSet<&str> = BBTreeSet::new();
 
 	for (Variant, Method) in Authored.ProvideMethods {
 		if Variant.is_empty() || Method.is_empty() {
@@ -311,7 +307,7 @@ fn Validate_Policy(
 		}
 	}
 
-	let mut Seen_Prepares:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Seen_Prepares: BBTreeSet<&str> = BBTreeSet::new();
 
 	for (Operation, Method) in Authored.PrepareMethods {
 		if Operation.is_empty() || Method.is_empty() {
@@ -327,19 +323,14 @@ fn Validate_Policy(
 		}
 	}
 
-	let mut Seen_Aliases:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Seen_Aliases: BBTreeSet<&str> = BBTreeSet::new();
 
 	for (Variant, Wire, Reason) in Authored.LegacyWireAliases {
 		if Variant.is_empty()
-
 			|| Wire.is_empty()
-
 			|| Reason.is_empty()
-
 			|| !Wire.starts_with("register_")
-
 			|| !Wire.ends_with("_provider")
-
 		{
 			return Err(String::from(
 				"LanguageFeatureSurfacePolicy.LegacyWireAliases: variant, legacy wire (register_*_provider) and reason must be non-empty",
@@ -363,24 +354,23 @@ fn Validate_Policy(
 }
 
 fn Gate(
-	Map:&BBTreeMap<String, String>,
+	Map: &BBTreeMap<String, String>,
 
-	Interface:&Store::Upstream::VSCodeSchemaInterface::Type,
+	Interface: &Store::Upstream::VSCodeSchemaInterface::Type,
 
-	Schema:&Store::Upstream::VSCodeSchema::Fact,
+	Schema: &Store::Upstream::VSCodeSchema::Fact,
 ) -> Result<(), String> {
-
-	let Fields:BBTreeSet<&str> =
+	let Fields: BBTreeSet<&str> =
 		Interface.Fields.iter().map(|Field| Field.Name.as_str()).collect();
 
-	let Methods:BBTreeSet<&str> = Schema
+	let Methods: BBTreeSet<&str> = Schema
 		.Methods
 		.iter()
 		.filter(|Method| Method.Owner == "languages")
 		.map(|Method| Method.Name.as_str())
 		.collect();
 
-	let mut Violations:Vec<String> = Vec::new();
+	let mut Violations: Vec<String> = Vec::new();
 
 	for (Key, Surface) in Map {
 		if !Fields.contains(Key.as_str()) {
@@ -406,11 +396,10 @@ fn Gate(
 
 /// Resolves the exact `languages.register*Provider` method for a schema field.
 fn Resolve_Method<'a>(
-	Field:&Store::Upstream::VSCodeSchemaInterface::VSCodeSchemaField,
+	Field: &Store::Upstream::VSCodeSchemaInterface::VSCodeSchemaField,
 
-	Methods:&[&'a Store::Upstream::VSCodeSchemaMethod::Type],
+	Methods: &[&'a Store::Upstream::VSCodeSchemaMethod::Type],
 ) -> Result<&'a Store::Upstream::VSCodeSchemaMethod::Type, String> {
-
 	let Exact = Register_Name(&Field.Name);
 
 	if let Some(Method) = Methods.iter().find(|Method| Method.Name == Exact) {
@@ -420,7 +409,6 @@ fn Resolve_Method<'a>(
 	if let Some(Method) = Methods
 		.iter()
 		.find(|Method| Method.Targets.iter().any(|Target| Target == &Exact))
-
 	{
 		return Ok(*Method);
 	}
@@ -428,7 +416,6 @@ fn Resolve_Method<'a>(
 	let Some(TypeArgument) = Type_Argument(&Field.Type) else {
 		return Err(format!(
 			"cannot derive provider type from schema field `{}` type `{}`",
-
 			Field.Name, Field.Type
 		));
 	};
@@ -442,11 +429,10 @@ fn Resolve_Method<'a>(
 		return Ok(*Method);
 	}
 
-	let Matches:Vec<&&Store::Upstream::VSCodeSchemaMethod::Type> = Methods
+	let Matches: Vec<&&Store::Upstream::VSCodeSchemaMethod::Type> = Methods
 		.iter()
 		.filter(|Method| {
 			Method.Name.ends_with(TypeArgument)
-
 				|| Method
 					.Targets
 					.iter()
@@ -460,7 +446,6 @@ fn Resolve_Method<'a>(
 		0 => {
 			Err(format!(
 				"schema has no register method for field `{}` (type `{}`)",
-
 				Field.Name, Field.Type
 			))
 		},
@@ -468,11 +453,8 @@ fn Resolve_Method<'a>(
 		_ => {
 			Err(format!(
 				"schema has ambiguous register methods for field `{}` (type `{}`): {}",
-
 				Field.Name,
-
 				Field.Type,
-
 				Matches
 					.iter()
 					.map(|Method| Method.Name.as_str())
@@ -484,8 +466,7 @@ fn Resolve_Method<'a>(
 }
 
 /// `register` + the field name with its first character upper-cased.
-fn Register_Name(Field:&str) -> String {
-
+fn Register_Name(Field: &str) -> String {
 	let mut Chars = Field.chars();
 
 	match Chars.next() {
@@ -498,8 +479,7 @@ fn Register_Name(Field:&str) -> String {
 }
 
 /// Extracts the trimmed generic argument between `<` and `>`.
-fn Type_Argument(Type:&str) -> Option<&str> {
-
+fn Type_Argument(Type: &str) -> Option<&str> {
 	let Open = Type.find('<')?;
 
 	let Close = Type.rfind('>')?;
@@ -519,22 +499,21 @@ fn Type_Argument(Type:&str) -> Option<&str> {
 /// The typed owner declares exactly one top-level enum, so the variant set is
 /// read from that enum without naming its identifier here; a source with no
 /// discriminator enum or more than one is refused.
-fn Parse_Variants(Text:&str) -> Result<Vec<String>, String> {
-
+fn Parse_Variants(Text: &str) -> Result<Vec<String>, String> {
 	let File = syn::parse_file(Text).map_err(|Error| {
 		format!(
 			"language-feature surface: ProviderType source is not valid Rust: {Error}"
 		)
 	})?;
 
-	let mut Found:Vec<Vec<String>> = Vec::new();
+	let mut Found: Vec<Vec<String>> = Vec::new();
 
 	for Item in File.items {
 		let syn::Item::Enum(Item) = Item else {
 			continue;
 		};
 
-		let Variants:Vec<String> = Item
+		let Variants: Vec<String> = Item
 			.variants
 			.into_iter()
 			.filter(|Variant| Variant.discriminant.is_some())
@@ -549,32 +528,41 @@ fn Parse_Variants(Text:&str) -> Result<Vec<String>, String> {
 	match Found.len() {
 		1 => Ok(Found.remove(0)),
 
-		0 => Err(String::from(
-			"language-feature surface: ProviderType source declares no enum with explicit discriminants",
-		)),
+		0 => {
+			Err(String::from(
+				"language-feature surface: ProviderType source declares no enum with explicit discriminants",
+			))
+		},
 
-		_ => Err(String::from(
-			"language-feature surface: ProviderType source declares more than one enum with explicit discriminants",
-		)),
+		_ => {
+			Err(String::from(
+				"language-feature surface: ProviderType source declares more than one enum with explicit discriminants",
+			))
+		},
 	}
 }
 
 /// Snake-case a CamelCase/PascalCase identifier, keeping acronym boundaries
-/// (`URIHandler` -> `uri_handler`, `ExternalURIOpener` -> `external_uri_opener`).
-fn Snake_Case(Text:&str) -> String {
-
-	let Chars:Vec<char> = Text.chars().collect();
+/// (`URIHandler` -> `uri_handler`, `ExternalURIOpener` ->
+/// `external_uri_opener`).
+fn Snake_Case(Text: &str) -> String {
+	let Chars: Vec<char> = Text.chars().collect();
 
 	let mut Out = String::new();
 
 	for (Index, &Character) in Chars.iter().enumerate() {
 		if Character.is_ascii_uppercase() {
-			let Previous = if Index > 0 { Some(Chars[Index - 1]) } else { None };
+			let Previous =
+				if Index > 0 { Some(Chars[Index - 1]) } else { None };
 
 			let Next = Chars.get(Index + 1).copied();
 
 			let Boundary = match Previous {
-				Some(Each) if Each.is_ascii_lowercase() || Each.is_ascii_digit() => true,
+				Some(Each)
+					if Each.is_ascii_lowercase() || Each.is_ascii_digit() =>
+				{
+					true
+				},
 
 				Some(Each) if Each.is_ascii_uppercase() => {
 					matches!(Next, Some(Following) if Following.is_ascii_lowercase())
@@ -599,8 +587,7 @@ fn Snake_Case(Text:&str) -> String {
 /// Normalize a `MainThreadLanguageFeaturesShape` register method
 /// (`$registerCallHierarchyProvider`) to its snake-case kind token
 /// (`call_hierarchy`).
-fn Register_Token(Method:&str) -> String {
-
+fn Register_Token(Method: &str) -> String {
 	let Core = Method.strip_prefix("$register").unwrap_or(Method);
 
 	let Core = Core.strip_suffix("Provider").unwrap_or(Core);
@@ -610,12 +597,12 @@ fn Register_Token(Method:&str) -> String {
 	Snake_Case(Core)
 }
 
-
 /// Validates one Pair row: Key is required.
-pub fn Validate_Pair(Body:&Pair) -> Result<(), String> {
-
+pub fn Validate_Pair(Body: &Pair) -> Result<(), String> {
 	if Body.Key.trim().is_empty() {
-		return Err(String::from("CodegenLanguageFeatureSurfacePair: Key is required"));
+		return Err(String::from(
+			"CodegenLanguageFeatureSurfacePair: Key is required",
+		));
 	}
 
 	Ok(())
@@ -624,13 +611,9 @@ pub fn Validate_Pair(Body:&Pair) -> Result<(), String> {
 // Canonical CodegenLanguageFeatureSurfacePair Container kind (`Body = Pair`).
 Carrier::Define_Container_Kind!(
 	PairKind,
-
 	"CodegenLanguageFeatureSurfacePair",
-
 	Pair,
-
 	Columns = ["Key", "Value"],
-
 	Validate = Validate_Pair
 );
 
@@ -638,32 +621,38 @@ Carrier::Define_Container_Kind!(
 pub type PairContainer = Carrier::Row<PairKind>;
 
 impl Pair {
-
 	/// Wraps this Pair row as one canonical Container row.
 	pub fn As_Container(&self) -> PairContainer {
-		PairContainer::From_Body(format!("CodegenLanguageFeatureSurfacePair:{}", self.Key), self.clone())
+		PairContainer::From_Body(
+			format!("CodegenLanguageFeatureSurfacePair:{}", self.Key),
+			self.clone(),
+		)
 	}
 }
 
-// Canonical CodegenLanguageFeatureSurfaceLanguageFeatureSurfaceDerive Container kind (`Body = Struct`).
+// Canonical CodegenLanguageFeatureSurfaceLanguageFeatureSurfaceDerive Container
+// kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	LanguageFeatureSurfaceDeriveKind,
-
 	"CodegenLanguageFeatureSurfaceLanguageFeatureSurfaceDerive",
-
 	LanguageFeatureSurfaceDerive,
-
 	Columns = ["Variants", "Surfaces", "Provides", "Prepares", "Registrations"]
 );
 
 /// Canonical Container row for one LanguageFeatureSurfaceDerive.
-pub type LanguageFeatureSurfaceDeriveContainer = Carrier::Row<LanguageFeatureSurfaceDeriveKind>;
+pub type LanguageFeatureSurfaceDeriveContainer =
+	Carrier::Row<LanguageFeatureSurfaceDeriveKind>;
 
 impl LanguageFeatureSurfaceDerive {
-
-	/// Wraps this LanguageFeatureSurfaceDerive row as one canonical Container row.
+	/// Wraps this LanguageFeatureSurfaceDerive row as one canonical Container
+	/// row.
 	pub fn As_Container(&self) -> LanguageFeatureSurfaceDeriveContainer {
-		LanguageFeatureSurfaceDeriveContainer::From_Body(String::from("CodegenLanguageFeatureSurfaceLanguageFeatureSurfaceDerive"), self.clone())
+		LanguageFeatureSurfaceDeriveContainer::From_Body(
+			String::from(
+				"CodegenLanguageFeatureSurfaceLanguageFeatureSurfaceDerive",
+			),
+			self.clone(),
+		)
 	}
 }
 

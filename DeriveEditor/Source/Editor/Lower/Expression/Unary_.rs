@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module
+//!   owns the shared contract.
 
 /// Lower one unary expression.
 ///
@@ -15,11 +15,10 @@
 /// type decides which: a boolean is negated, an optional is tested for absence.
 /// Guessing either would compile and then disagree with the reference.
 pub fn Fn(
-	Unary:&ast::UnaryExpression<'_>,
+	Unary: &ast::UnaryExpression<'_>,
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Result<Expression, Refusal> {
-
 	match Unary.operator {
 		ast::UnaryOperator::LogicalNot => {
 			let Value = Value_(&Unary.argument, Scope)?;
@@ -60,7 +59,8 @@ use crate::Editor::{
 		},
 		Statement::Value_::Fn as Value_,
 	},
-	Project::Expression::Expression::ExpressionExpression,
+	Project::Expression::Expression::{
+		ExpressionExpression,
+		ExpressionExpression as Expression,
+	},
 };
-
-use crate::Editor::Project::Expression::Expression::ExpressionExpression as Expression;

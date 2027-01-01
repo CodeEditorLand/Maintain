@@ -4,7 +4,8 @@
 fn PublishRepairMissingAndCacheArtifact() {
 	let _Serial = TestSupport::Serial::Fn();
 
-	let At = crate::Support::Scratch::Fn("documentation-publish-repair-missing");
+	let At =
+		crate::Support::Scratch::Fn("documentation-publish-repair-missing");
 
 	let _Environment = TestSupport::Environment::Cache::Fn(&At, true);
 
@@ -14,7 +15,8 @@ fn PublishRepairMissingAndCacheArtifact() {
 
 	Header::Fn(&At, &At).expect("policy");
 
-	let Target = Scope::Struct { Name:"scratch".to_string(), Directory:At.clone() };
+	let Target =
+		Scope::Struct { Name: "scratch".to_string(), Directory: At.clone() };
 
 	let Original = "<p>original</p>";
 
@@ -26,7 +28,8 @@ fn PublishRepairMissingAndCacheArtifact() {
 
 	fs::remove_file(Doc.join("index.html")).expect("remove index");
 
-	let Missing = Publish::Verify::Fn(&At, &Target, None).expect_err("missing index");
+	let Missing =
+		Publish::Verify::Fn(&At, &Target, None).expect_err("missing index");
 
 	assert_eq!(Missing, "index.html missing from publish manifest");
 
@@ -35,31 +38,34 @@ fn PublishRepairMissingAndCacheArtifact() {
 	let Repaired = Publish::Repair::Fn(
 		&At,
 		&Target,
-		move |Root:&Path, Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		move |Root: &Path,
+		      Target: &Scope::Struct|
+		      -> Type<Render::Outcome::Struct> {
 			let Doc = Target.Directory.join(Tree::Path).join("doc");
 
-			fs::write(Doc.join("index.html"), &Restored).expect("restore index");
+			fs::write(Doc.join("index.html"), &Restored)
+				.expect("restore index");
 
 			Header::Fn(Root, &Target.Directory).expect("restore policy");
 
 			Ok(Render::Outcome::Struct {
-				Name:Target.Name.clone(),
+				Name: Target.Name.clone(),
 
-				Code:0,
+				Code: 0,
 
-				Stdout:String::new(),
+				Stdout: String::new(),
 
-				Stderr:String::new(),
+				Stderr: String::new(),
 
-				Cache:Hosted::Stage::Cache_Status::Uncached,
+				Cache: Hosted::Stage::Cache_Status::Uncached,
 
-				Why:Hosted::Stage::Why_Rebuilt::Always_Run,
+				Why: Hosted::Stage::Why_Rebuilt::Always_Run,
 
-				Input_Digest:String::new(),
+				Input_Digest: String::new(),
 
-				Output_Digest:None,
+				Output_Digest: None,
 
-				Changed:false,
+				Changed: false,
 			})
 		},
 	)
@@ -73,25 +79,31 @@ fn PublishRepairMissingAndCacheArtifact() {
 
 	let Expected = Publish::Cache::Expected(&At, "scratch").expect("expected");
 
-	Publish::Verify::Fn(&At, &Target, Some(&Expected)).expect("verify restored");
+	Publish::Verify::Fn(&At, &Target, Some(&Expected))
+		.expect("verify restored");
 
 	let Artifact = Doc.join("debug").join("cache.bin");
 
-	fs::create_dir_all(Artifact.parent().expect("debug parent")).expect("debug dir");
+	fs::create_dir_all(Artifact.parent().expect("debug parent"))
+		.expect("debug dir");
 
 	fs::write(&Artifact, "cache").expect("artifact");
 
-	let Artifact_Error = Publish::Verify::Fn(&At, &Target, None).expect_err("artifact");
+	let Artifact_Error =
+		Publish::Verify::Fn(&At, &Target, None).expect_err("artifact");
 
 	assert!(
-		Artifact_Error.contains("cache artifact in publish tree: debug/cache.bin"),
+		Artifact_Error
+			.contains("cache artifact in publish tree: debug/cache.bin"),
 		"{Artifact_Error}"
 	);
 
 	let Extra = Publish::Repair::Fn(
 		&At,
 		&Target,
-		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|_Root: &Path,
+		 _Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			panic!("extra cache artifact must not rebuild")
 		},
 	)
@@ -105,7 +117,8 @@ fn PublishRepairMissingAndCacheArtifact() {
 
 	assert!(!Artifact.exists());
 
-	Publish::Verify::Fn(&At, &Target, Some(&Expected)).expect("verify artifact removed");
+	Publish::Verify::Fn(&At, &Target, Some(&Expected))
+		.expect("verify artifact removed");
 
 	fs::remove_file(Doc.join("_headers")).expect("remove headers");
 
@@ -117,27 +130,29 @@ fn PublishRepairMissingAndCacheArtifact() {
 	let Restored_Headers = Publish::Repair::Fn(
 		&At,
 		&Target,
-		|Root:&Path, Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|Root: &Path,
+		 Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			Header::Fn(Root, &Target.Directory).expect("restore headers");
 
 			Ok(Render::Outcome::Struct {
-				Name:Target.Name.clone(),
+				Name: Target.Name.clone(),
 
-				Code:0,
+				Code: 0,
 
-				Stdout:String::new(),
+				Stdout: String::new(),
 
-				Stderr:String::new(),
+				Stderr: String::new(),
 
-				Cache:Hosted::Stage::Cache_Status::Uncached,
+				Cache: Hosted::Stage::Cache_Status::Uncached,
 
-				Why:Hosted::Stage::Why_Rebuilt::Always_Run,
+				Why: Hosted::Stage::Why_Rebuilt::Always_Run,
 
-				Input_Digest:String::new(),
+				Input_Digest: String::new(),
 
-				Output_Digest:None,
+				Output_Digest: None,
 
-				Changed:false,
+				Changed: false,
 			})
 		},
 	)
@@ -149,27 +164,17 @@ fn PublishRepairMissingAndCacheArtifact() {
 
 	assert!(Restored_Headers.Success);
 
-	let Expected = Publish::Cache::Expected(&At, "scratch").expect("expected headers");
+	let Expected =
+		Publish::Cache::Expected(&At, "scratch").expect("expected headers");
 
-	Publish::Verify::Fn(&At, &Target, Some(&Expected)).expect("verify headers restored");
+	Publish::Verify::Fn(&At, &Target, Some(&Expected))
+		.expect("verify headers restored");
 
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
 use ::Generator::Runtime::Error::Result::Type;
-
-use ::DocumentationCore::{
-	Header,
-	Scope,
-	Tree,
-};
-
-use LibraryMaintain::Documentation::{
-	Publish,
-	Render,
-};
+use ::DocumentationCore::{Header, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render};

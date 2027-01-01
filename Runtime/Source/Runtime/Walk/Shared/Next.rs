@@ -3,21 +3,18 @@
 impl<F, V> super::WalkShared<'_, F, V>
 where
 	F: Fn(&Entry::WalkEntryRow) -> bool + Sync,
-
 	V: Fn(&Entry::WalkEntryRow) -> bool + Sync,
-
 {
-
 	/// Takes one unit of work: the local deque first, then the injector, then
 	/// a peer's deque, round-robin from the caller's own slot.
 	pub(super) fn Next(
-		Local:&Worker<(PathBuf, PathBuf)>,
+		Local: &Worker<(PathBuf, PathBuf)>,
 
-		Injector:&Injector<(PathBuf, PathBuf)>,
+		Injector: &Injector<(PathBuf, PathBuf)>,
 
-		Stealers:&[Stealer<(PathBuf, PathBuf)>],
+		Stealers: &[Stealer<(PathBuf, PathBuf)>],
 
-		Cursor:&mut usize,
+		Cursor: &mut usize,
 	) -> Option<(PathBuf, PathBuf)> {
 		match Local.pop() {
 			Some(Work) => return Some(Work),

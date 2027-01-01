@@ -2,14 +2,9 @@
 
 /// The derived protocol tables.
 pub(crate) fn Fn() -> Extract::Record::Protocol::RecordProtocol {
-
 	Extract::Entry::Protocol::Fn(&crate::Support::Root::Fn())
 		.expect("derived protocol rows")
 }
 
 use Common::Transport::Manifest::Entry::Kind;
-
-use ::DeriveTransport::{
-	Transport,
-	Transport::Extract,
-};
+use ::DeriveTransport::{Transport, Transport::Extract};

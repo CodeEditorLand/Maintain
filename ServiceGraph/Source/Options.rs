@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ServiceGraphOptionsRow`: optional source overrides and the `Witness` / `IncludeUnknown`
-//!   switches. `Default` keeps `Witness:true`, `IncludeUnknown:false` and no
-//!   overrides.
+//! - `ServiceGraphOptionsRow`: optional source overrides and the `Witness` /
+//!   `IncludeUnknown` switches. `Default` keeps `Witness:true`,
+//!   `IncludeUnknown:false` and no overrides.
 //!
 //! ## Limits
 //!
@@ -13,7 +13,6 @@
 /// Inputs to the static service-graph analysis.
 #[derive(Debug, Clone)]
 pub struct ServiceGraphOptionsRow {
-
 	/// Emit the `Disable::Witness` impact warnings.
 	pub Witness: bool,
 
@@ -37,7 +36,6 @@ pub struct ServiceGraphOptionsRow {
 }
 
 impl Default for ServiceGraphOptionsRow {
-
 	fn default() -> Self {
 		Self {
 			Witness: true,
@@ -61,24 +59,15 @@ impl Default for ServiceGraphOptionsRow {
 // Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphOptionsRowKind,
-
 	"ServiceGraphServiceGraphOptionsRow",
-
 	ServiceGraphOptionsRow,
-
 	Columns = [
 		"Witness",
-
 		"EditorSource",
-
 		"BagDeclaration",
-
 		"AccessorSource",
-
 		"ReaderDirectories",
-
 		"MountainSource",
-
 		"IncludeUnknown"
 	]
 );
@@ -88,12 +77,10 @@ pub type ServiceGraphOptionsRowContainer =
 	Carrier::Row<ServiceGraphOptionsRowKind>;
 
 impl ServiceGraphOptionsRow {
-
 	/// Wraps this ServiceGraphOptionsRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ServiceGraphOptionsRowContainer {
 		ServiceGraphOptionsRowContainer::From_Body(
 			format!("ServiceGraphServiceGraphOptionsRow:{}", self.Witness),
-
 			self.clone(),
 		)
 	}

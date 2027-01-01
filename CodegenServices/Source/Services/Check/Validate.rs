@@ -27,22 +27,20 @@
 /// Returns a message naming the first unresolved fact, absent fact member,
 /// duplicate interface or duplicate bag key.
 pub fn Fn(
-	Manifest:&Manifest,
+	Manifest: &Manifest,
 
-	Services:&[Store::Contract::Service::Type],
+	Services: &[Store::Contract::Service::Type],
 
-	Schemas:&[Store::Contract::Schema::Type],
+	Schemas: &[Store::Contract::Schema::Type],
 ) -> Result<(), String> {
-
 	if Manifest.Source != Target {
 		return Err(format!(
 			"manifest source `{}` differs from target {Target}",
-
 			Manifest.Source
 		));
 	}
 
-	let mut Names:BBTreeMap<&str, usize> = BBTreeMap::new();
+	let mut Names: BBTreeMap<&str, usize> = BBTreeMap::new();
 
 	let mut Bags = 0usize;
 
@@ -62,7 +60,7 @@ pub fn Fn(
 					return Err(format!("bag {} has no keys", Row.Name));
 				}
 
-				let mut Keys:BBTreeMap<&str, usize> = BBTreeMap::new();
+				let mut Keys: BBTreeMap<&str, usize> = BBTreeMap::new();
 
 				for Key in &Row.BagKeys {
 					*Keys.entry(Key.Name.as_str()).or_default() += 1;
@@ -76,9 +74,7 @@ pub fn Fn(
 							if Fact.Table == "schemas" {
 								super::MemberExists::Fn(
 									super::SchemaFor::Fn(Fact, Schemas)?,
-
 									Member,
-
 									&format!("bag key {}", Key.Name),
 								)?;
 							}
@@ -86,7 +82,6 @@ pub fn Fn(
 					} else if Key.FactMember.is_some() {
 						return Err(format!(
 							"bag key {} names a fact member without a fact row",
-
 							Key.Name
 						));
 					}
@@ -96,7 +91,6 @@ pub fn Fn(
 					if *Count != 1 {
 						return Err(format!(
 							"bag key {Name} appears {Count} times in {}",
-
 							Row.Name
 						));
 					}
@@ -118,9 +112,7 @@ pub fn Fn(
 					if let Some(Name) = &Member.FactMember {
 						super::MemberExists::Fn(
 							Schema,
-
 							Name,
-
 							&format!("interface {}", Row.Name),
 						)?;
 					}
@@ -131,7 +123,6 @@ pub fn Fn(
 				if Row.Fact.is_some() {
 					return Err(format!(
 						"derived row {} must use Derived::From, not Fact",
-
 						Row.Name
 					));
 				}
@@ -143,7 +134,6 @@ pub fn Fn(
 				if Derived.From.is_empty() {
 					return Err(format!(
 						"derived row {} names no source fact",
-
 						Row.Name
 					));
 				}
@@ -165,16 +155,13 @@ pub fn Fn(
 						let Schema = Schema.ok_or_else(|| {
 							format!(
 								"derived row {} names fact member `{Name}` without a schema source",
-
 								Row.Name
 							)
 						})?;
 
 						super::MemberExists::Fn(
 							Schema,
-
 							Name,
-
 							&format!("derived row {}", Row.Name),
 						)?;
 					}
@@ -184,7 +171,6 @@ pub fn Fn(
 			Other => {
 				return Err(format!(
 					"row {} has unknown kind `{Other}`",
-
 					Row.Name
 				));
 			},
@@ -213,5 +199,4 @@ pub fn Fn(
 use bbtree::unsync::BBTreeMap;
 
 use crate::Services::Record::Manifest::RecordManifest as Manifest;
-
 use super::super::Constants::Target::Const as Target;

@@ -6,30 +6,31 @@
 /// instead of filled from a tree that does not exist, so the first save of a
 /// fresh repository commits exactly its staged entries.
 pub fn Fn(
-	Copy:&Path,
+	Copy: &Path,
 
-	Real:&git2::Index,
+	Real: &git2::Index,
 
-	Head:Option<&git2::Tree<'_>>,
+	Head: Option<&git2::Tree<'_>>,
 
-	Files:&[String],
+	Files: &[String],
 
-	Handle:&git2::Repository,
+	Handle: &git2::Repository,
 ) -> ErrorResultType<git2::Oid> {
-
 	let mut Temp = git2::Index::open(Copy).map_err(|Cause| {
 		RuntimeErrorEnum::Git(format!("open {}: {}", Copy.display(), Cause))
 	})?;
 
 	match Head {
 		Some(Found) => {
-			Temp.read_tree(Found)
-				.map_err(|Cause| RuntimeErrorEnum::Git(format!("read-tree: {}", Cause)))?;
+			Temp.read_tree(Found).map_err(|Cause| {
+				RuntimeErrorEnum::Git(format!("read-tree: {}", Cause))
+			})?;
 		},
 
 		None => {
-			Temp.clear()
-				.map_err(|Cause| RuntimeErrorEnum::Git(format!("clear: {}", Cause)))?;
+			Temp.clear().map_err(|Cause| {
+				RuntimeErrorEnum::Git(format!("clear: {}", Cause))
+			})?;
 		},
 	}
 
@@ -39,7 +40,11 @@ pub fn Fn(
 		match Real.get_path(At, 0) {
 			Some(Entry) => {
 				Temp.add(&Entry).map_err(|Cause| {
-					RuntimeErrorEnum::Git(format!("add {}: {}", At.display(), Cause))
+					RuntimeErrorEnum::Git(format!(
+						"add {}: {}",
+						At.display(),
+						Cause
+					))
 				})?;
 			},
 
@@ -49,13 +54,11 @@ pub fn Fn(
 		}
 	}
 
-	Temp.write_tree_to(Handle)
-		.map_err(|Cause| RuntimeErrorEnum::Git(format!("write-tree: {}", Cause)))
+	Temp.write_tree_to(Handle).map_err(|Cause| {
+		RuntimeErrorEnum::Git(format!("write-tree: {}", Cause))
+	})
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

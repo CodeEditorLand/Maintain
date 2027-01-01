@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares the clap argument set `CLIEliminateCLIEliminate` and Maintain's
-//!   filesystem layer `Format`, `Process`, `Run` and `Stats`; the text
-//!   transform lives in the `Eliminate` crate.
-//! - `CLIEliminateCLIEliminate`: the clap argument set for one inlining pass: `Path`, `Glob`,
-//!   `DryRun`, `MaxSize`, `InlineComments`, `Verbose` and `Reformat`.
+//! - `Schema index`: declares the clap argument set `CLIEliminateCLIEliminate`
+//!   and Maintain's filesystem layer `Format`, `Process`, `Run` and `Stats`;
+//!   the text transform lives in the `Eliminate` crate.
+//! - `CLIEliminateCLIEliminate`: the clap argument set for one inlining pass:
+//!   `Path`, `Glob`, `DryRun`, `MaxSize`, `InlineComments`, `Verbose` and
+//!   `Reformat`.
 //! - `MUST` every long flag be PascalCase and the `Glob`/`MaxSize` defaults
 //!   come from `Eliminate::Fallback`.
 //! - Refuses a lowercase flag spelling when clap parses the command line

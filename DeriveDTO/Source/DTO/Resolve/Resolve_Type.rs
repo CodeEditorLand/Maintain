@@ -11,22 +11,19 @@
 
 /// Resolve one raw type to its TypeScript shape.
 pub fn Fn(
-	Raw:&Raw_Type,
+	Raw: &Raw_Type,
 
-	Family:&str,
+	Family: &str,
 
-	Module:&[String],
+	Module: &[String],
 
-	Imports:&BBTreeMap<String, Vec<String>>,
+	Imports: &BBTreeMap<String, Vec<String>>,
 
-	All:&BBTreeMap<(String, String), String>,
+	All: &BBTreeMap<(String, String), String>,
 ) -> Ts_Shape {
-
 	match Raw {
 		Raw_Type::Ref(Inner)
-
 		| Raw_Type::Slice(Inner)
-
 		| Raw_Type::Array(Inner) => {
 			let Shape = Fn(Inner, Family, Module, Imports, All);
 
@@ -51,7 +48,7 @@ pub fn Fn(
 		Raw_Type::Path(Segments, Args) => {
 			let Last = Segments.last().map(String::as_str).unwrap_or_default();
 
-			let Inner = |Index:usize| -> Ts_Shape {
+			let Inner = |Index: usize| -> Ts_Shape {
 				Args.get(Index)
 					.map(|Each| Fn(Each, Family, Module, Imports, All))
 					.unwrap_or(Ts_Shape::Unknown)
@@ -91,14 +88,13 @@ pub fn Fn(
 				_ => {
 					if let Some((Target_Family, Key)) =
 						Resolve_Item(All, Family, Module, Imports, Segments, 0)
-
 					{
 						let Name = All
 							.get(&(Target_Family.clone(), Key))
 							.cloned()
 							.unwrap_or_else(|| String::from("unknown"));
 
-						Ts_Shape::Named { Family:Target_Family, Name }
+						Ts_Shape::Named { Family: Target_Family, Name }
 					} else {
 						Ts_Shape::Unknown
 					}
@@ -108,13 +104,9 @@ pub fn Fn(
 	}
 }
 
-use std::path::{
-	Path,
-	PathBuf,
-};
+use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use syn::parse::Parser;
 
 use crate::DTO::{

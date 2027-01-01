@@ -1,7 +1,6 @@
 //! # RunConfig::New: build one configuration from the switches
 
 impl RunConfiguration {
-
 	/// Build one configuration from the switches and a resolved environment.
 	pub fn New(
 		Argument: &Argument,
@@ -29,7 +28,6 @@ impl RunConfiguration {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use ::RunArgument::RunArgumentRunArgument as Argument;
 
 use super::RunConfiguration;

@@ -21,7 +21,6 @@
 //!   Maintain.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use LibraryMaintain::Build::Resolution::Profile_Descriptor::{
 	Descriptor,
 	Invariants,
@@ -29,10 +28,9 @@ use LibraryMaintain::Build::Resolution::Profile_Descriptor::{
 
 fn Root() -> std::path::PathBuf { Runtime::Root::Fn::Fn().expect("Land root") }
 
-fn Features_Of(Relative:&str) -> BBTreeMap<String, Vec<String>> {
-
+fn Features_Of(Relative: &str) -> BBTreeMap<String, Vec<String>> {
 	{
-		let Eliminated:toml::Value = toml::from_str(
+		let Eliminated: toml::Value = toml::from_str(
 			&std::fs::read_to_string(Root().join(Relative))
 				.expect("read Cargo manifest"),
 		)
@@ -47,7 +45,6 @@ fn Features_Of(Relative:&str) -> BBTreeMap<String, Vec<String>> {
 	.map(|(Name, Value)| {
 		(
 			Name.clone(),
-
 			Value
 				.as_array()
 				.map(|Each| {
@@ -62,15 +59,13 @@ fn Features_Of(Relative:&str) -> BBTreeMap<String, Vec<String>> {
 	.collect()
 }
 
-fn Descriptor_Named(Name:&str) -> Descriptor {
-
+fn Descriptor_Named(Name: &str) -> Descriptor {
 	*LibraryMaintain::Build::Resolution::Profile_Descriptor::Find(Name)
 		.unwrap_or_else(|| panic!("descriptor {Name} exists"))
 }
 
 #[test]
 fn Invalid_Combinations_Are_Refused() {
-
 	let Production = Descriptor_Named("production");
 
 	assert!(Invariants::Check(&Production).is_empty());
@@ -84,7 +79,6 @@ fn Invalid_Combinations_Are_Refused() {
 
 	assert!(
 		Reasons.iter().any(|Each| Each.contains("name/base/reactor/icon")),
-
 		"{Reasons:?}"
 	);
 
@@ -100,7 +94,6 @@ fn Invalid_Combinations_Are_Refused() {
 
 	assert!(
 		Reasons.iter().any(|Each| Each.contains("Rest-kind Reactor")),
-
 		"{Reasons:?}"
 	);
 
@@ -108,7 +101,6 @@ fn Invalid_Combinations_Are_Refused() {
 		Reasons
 			.iter()
 			.any(|Each| Each.contains("canonical feature composition")),
-
 		"{Reasons:?}"
 	);
 
@@ -124,7 +116,6 @@ fn Invalid_Combinations_Are_Refused() {
 
 	assert!(
 		Reasons.iter().any(|Each| Each.contains("Rest-kind Reactor")),
-
 		"{Reasons:?}"
 	);
 
@@ -144,7 +135,6 @@ fn Invalid_Combinations_Are_Refused() {
 		Reasons.iter().any(|Each| {
 			Each.contains("Route_Features") && Each.contains("RouteEmbedded")
 		}),
-
 		"{Reasons:?}"
 	);
 
@@ -157,7 +147,6 @@ fn Invalid_Combinations_Are_Refused() {
 
 	assert!(
 		Reasons.iter().any(|Each| Each.contains("Tauri-shell mapping failed")),
-
 		"{Reasons:?}"
 	);
 
@@ -176,17 +165,16 @@ fn Invalid_Combinations_Are_Refused() {
 		Reasons
 			.iter()
 			.any(|Each| Each.contains("Electron-shell mapping failed")),
-
 		"{Reasons:?}"
 	);
 
 	// Undeclared feature.
-	let Mountain:BBTreeSet<String> = ["ReactorBackend", "RouteWindow"]
+	let Mountain: BBTreeSet<String> = ["ReactorBackend", "RouteWindow"]
 		.into_iter()
 		.map(str::to_string)
 		.collect();
 
-	let Rest:BBTreeSet<String> = BBTreeSet::new();
+	let Rest: BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Undeclared = Production;
 
@@ -198,7 +186,6 @@ fn Invalid_Combinations_Are_Refused() {
 		Reasons.iter().any(|Each| {
 			Each.contains("NotADeclaredFeature") && Each.contains("Mountain")
 		}),
-
 		"{Reasons:?}"
 	);
 
@@ -211,25 +198,22 @@ fn Invalid_Combinations_Are_Refused() {
 		Missing_Last
 			.iter()
 			.any(|Each| Each.contains("no generated -reactor variation")),
-
 		"{Missing_Last:?}"
 	);
 
-	let Mutated:Vec<Descriptor> =
+	let Mutated: Vec<Descriptor> =
 		All.iter().copied().chain(std::iter::once(All[0])).collect();
 
 	let Duplicate = Invariants::Check_Coverage(&Mutated);
 
 	assert!(
 		Duplicate.iter().any(|Each| Each.contains("duplicate descriptor name")),
-
 		"{Duplicate:?}"
 	);
 }
 
 #[test]
 fn Mountain_Umbrella_And_Route_Gates_Are_Enforced() {
-
 	let Mountain = Features_Of("Element/Mountain/Cargo.toml");
 
 	let mut Missing_Gate = Mountain.clone();
@@ -241,10 +225,8 @@ fn Mountain_Umbrella_And_Route_Gates_Are_Enforced() {
 	assert!(
 		Reasons.iter().any(|Each| {
 			Each.contains("RouteEmbedded")
-
 				&& Each.contains("not a declared feature")
 		}),
-
 		"{Reasons:?}"
 	);
 
@@ -260,7 +242,6 @@ fn Mountain_Umbrella_And_Route_Gates_Are_Enforced() {
 		Reasons.iter().any(|Each| {
 			Each.contains("ReactorBackend") && Each.contains("ReactorTerminal")
 		}),
-
 		"{Reasons:?}"
 	);
 
@@ -278,7 +259,6 @@ fn Mountain_Umbrella_And_Route_Gates_Are_Enforced() {
 		Reasons.iter().any(|Each| {
 			Each.contains("FeatureCore") && Each.contains("RouteEmbedded")
 		}),
-
 		"{Reasons:?}"
 	);
 
@@ -302,10 +282,8 @@ fn Mountain_Umbrella_And_Route_Gates_Are_Enforced() {
 	assert!(
 		Reasons.iter().any(|Each| {
 			Each.contains("ReactorBackend")
-
 				&& Each.contains("MountainComposition/Reactor")
 		}),
-
 		"{Reasons:?}"
 	);
 
@@ -319,23 +297,21 @@ fn Mountain_Umbrella_And_Route_Gates_Are_Enforced() {
 
 	assert!(
 		Reasons.iter().any(|Each| Each.contains("Other/Feature")),
-
 		"{Reasons:?}"
 	);
 }
 
 #[test]
 fn Host_Facts_Apply_Only_To_Tauri_Shells() {
-
 	let Descriptors =
 		LibraryMaintain::Build::Resolution::Profile_Descriptor::All();
 
 	let Facts = Invariants::Host_Facts {
-		Capability_Errors:vec![String::from(
+		Capability_Errors: vec![String::from(
 			"Element/Mountain/capabilities/default.json: missing",
 		)],
 
-		Plugin_Errors:vec![String::from(
+		Plugin_Errors: vec![String::from(
 			"plugin used in Mountain source is not declared",
 		)],
 	};
@@ -347,26 +323,21 @@ fn Host_Facts_Apply_Only_To_Tauri_Shells() {
 	assert!(
 		Findings.iter().any(|Each| {
 			Each.contains("production-sidecar")
-
 				&& Each.contains("capability requirement")
 		}),
-
 		"{Findings:?}"
 	);
 
 	assert!(
 		Findings.iter().any(|Each| {
 			Each.contains("production-sidecar")
-
 				&& Each.contains("plugin requirement")
 		}),
-
 		"{Findings:?}"
 	);
 
 	assert!(
 		!Findings.iter().any(|Each| Each.contains("debug-electron")),
-
 		"Electron/Browser/Node profiles do not require the Tauri capability surface"
 	);
 

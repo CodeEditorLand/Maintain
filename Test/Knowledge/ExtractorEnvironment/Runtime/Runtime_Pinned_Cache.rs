@@ -4,7 +4,6 @@
 /// major, with the `v` prefix stripped.
 #[test]
 fn Runtime_Pinned_Cache() {
-
 	let Text = crate::Support::Land::Fn("Element/SideCar/Cache.json");
 
 	let Entries =
@@ -16,11 +15,10 @@ fn Runtime_Pinned_Cache() {
 		Entries
 			.iter()
 			.all(|Each| !Each.Arch.is_empty() && !Each.Version.is_empty()),
-
 		"every cache key yields an architecture and version"
 	);
 
-	let mut Keys:Vec<(&str, u32)> =
+	let mut Keys: Vec<(&str, u32)> =
 		Entries.iter().map(|Each| (Each.Arch.as_str(), Each.Major)).collect();
 
 	Keys.sort();
@@ -29,15 +27,12 @@ fn Runtime_Pinned_Cache() {
 
 	assert_eq!(
 		Keys.len(),
-
 		Entries.len(),
-
 		"each architecture/major pair is read once"
 	);
 
 	assert!(
 		Entries.iter().all(|Each| !Each.Version.starts_with('v')),
-
 		"the leading v is stripped from every version"
 	);
 
@@ -48,7 +43,6 @@ fn Runtime_Pinned_Cache() {
 			Left.Arch < Right.Arch
 				|| (Left.Arch == Right.Arch && Left.Major < Right.Major)
 		}),
-
 		"entries are sorted by architecture then major"
 	);
 
@@ -58,7 +52,6 @@ fn Runtime_Pinned_Cache() {
 				&& Each.Major == 24
 				&& Each.Version == "24.24.0"
 		}),
-
 		"the local architecture has a v24 entry"
 	);
 
@@ -68,7 +61,6 @@ fn Runtime_Pinned_Cache() {
 				&& Each.Major == 16
 				&& Each.Version == "16.20.2"
 		}),
-
 		"a different architecture is read from the same cache"
 	);
 
@@ -80,7 +72,4 @@ fn Runtime_Pinned_Cache() {
 	assert_eq!(Pinned.Actual.as_deref(), Some("24.24.0"));
 }
 
-use ::DeriveRuntime::Runtime::{
-	Extract as RuntimeExtract,
-	Resolve,
-};
+use ::DeriveRuntime::Runtime::{Extract as RuntimeExtract, Resolve};

@@ -17,14 +17,11 @@
 /// Top-level keys of the object literal assigned to
 /// `globalThis.__CEL_SERVICES__`.
 pub fn Fn(Text: &str) -> Vec<String> {
-
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		"CELExposeAccessor.ts",
 	);
 
@@ -42,7 +39,6 @@ pub fn Fn(Text: &str) -> Vec<String> {
 }
 
 struct Collector<'a> {
-
 	Keys: Vec<String>,
 
 	Seen: BBTreeSet<String>,
@@ -51,7 +47,6 @@ struct Collector<'a> {
 }
 
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
-
 	fn visit_assignment_expression(
 		&mut self,
 
@@ -118,7 +113,6 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 fn PropertyName(
 	Key: &Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey<'_>,
 ) -> Option<String> {
-
 	match Key {
 		Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey::StaticIdentifier(Ident) => {
 			Some(Ident.name.to_string())
@@ -137,5 +131,4 @@ fn PropertyName(
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::Traverse::Visit;

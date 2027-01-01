@@ -12,11 +12,10 @@
 
 /// The string literal one declarator binds, when it is the selected name.
 pub fn Fn(
-	Declaration:&ast::VariableDeclaration<'_>,
+	Declaration: &ast::VariableDeclaration<'_>,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<Option<String>, Vec<String>> {
-
 	for Each in &Declaration.declarations {
 		match (match &Each.id {
 			ast::BindingPattern::BindingIdentifier(Identifier) => {

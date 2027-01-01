@@ -4,9 +4,9 @@
 //!
 //! - `Handlers(LandRoot)`: reads the typed `HandlerRegistry.rs` table into
 //!   `Handler { FunctionName, WireName, File, Module }` rows.
-//! - `Reverse(LandRoot)`: returns the typed `DeriveReverse::Reverse::Fn::Fn` rows
-//!   (`Key`, `Kind`, `Shape`, `Proxy`, `Family`, `HandlerID`, `Source`), the
-//!   same derivation that renders `Generated/ReverseRoutes.ts`, never by
+//! - `Reverse(LandRoot)`: returns the typed `DeriveReverse::Reverse::Fn::Fn`
+//!   rows (`Key`, `Kind`, `Shape`, `Proxy`, `Family`, `HandlerID`, `Source`),
+//!   the same derivation that renders `Generated/ReverseRoutes.ts`, never by
 //!   parsing the generated text.
 //! - `Protocol(LandRoot)`: reads the typed `Store::Derived::Kind::Protocol`
 //!   rows from `Target/Knowledge.redb` into handler, method, dispatch and gap

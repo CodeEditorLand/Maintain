@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module
+//!   owns the shared contract.
 
 /// Lower one assignment statement.
 ///
@@ -15,11 +15,10 @@
 /// assignment is arithmetic with an implicit read, and a property assignment
 /// mutates a value this vocabulary has no mutation rule for.
 pub fn Fn(
-	Value:&ast::Expression<'_>,
+	Value: &ast::Expression<'_>,
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	let Assignment = match Value {
 		ast::Expression::AssignmentExpression(Assignment) => Assignment,
 

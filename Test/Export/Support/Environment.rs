@@ -2,10 +2,9 @@
 
 /// Restores one process environment variable when dropped.
 pub(crate) struct SupportEnvironment {
+	Key: String,
 
-	Key:String,
-
-	Previous:Option<std::ffi::OsString>,
+	Previous: Option<std::ffi::OsString>,
 }
 
 #[path = "Environment/ImplDrop.rs"]

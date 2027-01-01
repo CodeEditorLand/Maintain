@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Build the ext-host protocol index from the Rest fact rows.
-//!   `Members` records each ExtHost proxy ID and, when absent, the
+//! - `Fn`: Build the ext-host protocol index from the Rest fact rows. `Members`
+//!   records each ExtHost proxy ID and, when absent, the
 //!   interface-minus-`Shape` alias so authored RouteBindings shapes resolve the
 //!   same protocol signatures.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Protocol`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveReverse::Reverse::Protocol`; the parent module owns the
+//!   shared contract.
 
 /// Build the ext-host protocol index from the Rest fact rows.
 ///
@@ -18,12 +18,11 @@
 ///
 /// Returns `Err` when a proxy names an interface absent from the schema rows.
 pub fn Fn(
-	Proxies:&[Store::Contract::Proxy::Type],
+	Proxies: &[Store::Contract::Proxy::Type],
 
-	Schemas:&[Store::Contract::Schema::Type],
+	Schemas: &[Store::Contract::Schema::Type],
 ) -> Result<ReverseProtocolRow, Vec<String>> {
-
-	let mut Interfaces:BBTreeMap<&str, &Store::Contract::Schema::Type> =
+	let mut Interfaces: BBTreeMap<&str, &Store::Contract::Schema::Type> =
 		BBTreeMap::new();
 
 	for Each in Schemas {
@@ -33,16 +32,16 @@ pub fn Fn(
 	}
 
 	let mut Out = ReverseProtocolRow {
-		Shapes:BBTreeSet::new(),
+		Shapes: BBTreeSet::new(),
 
-		Members:BBTreeMap::new(),
+		Members: BBTreeMap::new(),
 
-		Owners:BBTreeMap::new(),
+		Owners: BBTreeMap::new(),
 
-		MainThread:BBTreeSet::new(),
+		MainThread: BBTreeSet::new(),
 	};
 
-	let mut Errors:Vec<String> = Vec::new();
+	let mut Errors: Vec<String> = Vec::new();
 
 	for Each in Proxies {
 		let Interface = match Interfaces.get(Each.Interface.as_str()) {
@@ -66,7 +65,7 @@ pub fn Fn(
 
 			Out.Shapes.insert(Alias.clone());
 
-			let mut Members:BBTreeMap<String, String> = BBTreeMap::new();
+			let mut Members: BBTreeMap<String, String> = BBTreeMap::new();
 
 			for Member in &Interface.Members {
 				if Member.Kind != "method" {

@@ -6,18 +6,17 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveDTO::DTO::Derive::Read`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveDTO::DTO::Derive::Read`; the parent module owns the
+//!   shared contract.
 
 /// Expand `#[serde(flatten)]` fields in every family struct.
-pub fn Fn(Families:&mut [Family_Model]) {
-
-	let Snapshot:Vec<Family_Model> = Families.to_vec();
+pub fn Fn(Families: &mut [Family_Model]) {
+	let Snapshot: Vec<Family_Model> = Families.to_vec();
 
 	for Family in Families.iter_mut() {
-		let Lookup = |Target_Family:&str,
+		let Lookup = |Target_Family: &str,
 
-		              Target_Name:&str|
+		              Target_Name: &str|
 		 -> Option<Vec<Field_Model>> {
 			let Source =
 				Snapshot.iter().find(|Each| Each.Name == Target_Family)?;
@@ -33,7 +32,7 @@ pub fn Fn(Families:&mut [Family_Model]) {
 				continue;
 			}
 
-			let mut Expanded:Vec<Field_Model> = Vec::new();
+			let mut Expanded: Vec<Field_Model> = Vec::new();
 
 			for Field in &Item.Fields {
 				if !Field.Flatten {
@@ -62,12 +61,7 @@ pub fn Fn(Families:&mut [Family_Model]) {
 	}
 }
 
-use syn::{
-	Fields,
-	Item,
-	Type,
-	parse::Parser as _,
-};
+use syn::{Fields, Item, Type, parse::Parser as _};
 
 use crate::DTO::{
 	Manifest::Family::ManifestFamilyRow as Family,

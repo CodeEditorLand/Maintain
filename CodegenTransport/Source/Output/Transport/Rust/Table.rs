@@ -18,27 +18,25 @@
 
 /// One shared manifest string pool and named column set.
 pub struct RustTable {
+	Strings: Vec<String>,
 
-	Strings:Vec<String>,
+	Seen: BBTreeMap<String, u16>,
 
-	Seen:BBTreeMap<String, u16>,
-
-	Columns:Vec<(&'static str, TokenStream)>,
+	Columns: Vec<(&'static str, TokenStream)>,
 }
 
 impl RustTable {
-
 	/// An empty table whose string pool holds only the absent-value index 0.
 	pub fn New() -> Self {
-		let mut Seen:BBTreeMap<String, u16> = BBTreeMap::new();
+		let mut Seen: BBTreeMap<String, u16> = BBTreeMap::new();
 
 		Seen.insert(String::new(), 0);
 
-		Self { Strings:vec![String::new()], Seen, Columns:Vec::new() }
+		Self { Strings: vec![String::new()], Seen, Columns: Vec::new() }
 	}
 
 	/// The index of `Value`, interning it when it is new.
-	pub fn Intern(&mut self, Value:&str) -> u16 {
+	pub fn Intern(&mut self, Value: &str) -> u16 {
 		if let Some(Index) = self.Seen.get(Value) {
 			return *Index;
 		}
@@ -55,7 +53,7 @@ impl RustTable {
 	}
 
 	/// The unsuffixed `u16` index literal of a required string.
-	pub fn Index(&mut self, Value:&str) -> TokenStream {
+	pub fn Index(&mut self, Value: &str) -> TokenStream {
 		let Index = self.Intern(Value);
 
 		let Literal = Literal::u16_unsuffixed(Index);
@@ -65,12 +63,11 @@ impl RustTable {
 
 	/// The unsuffixed `u16` index literal of an optional string: `None` is
 	/// index 0, and a present value must be non-empty.
-	pub fn OptionalIndex(&mut self, Value:Option<&str>) -> TokenStream {
+	pub fn OptionalIndex(&mut self, Value: Option<&str>) -> TokenStream {
 		let Index = match Value {
 			Some(Text) => {
 				assert!(
 					!Text.is_empty(),
-
 					"transport manifest optional string must be non-empty"
 				);
 
@@ -86,14 +83,12 @@ impl RustTable {
 	}
 
 	/// Append one `&[...]` column under `Name`.
-	pub fn Column(&mut self, Name:&'static str, Values:Vec<TokenStream>) {
+	pub fn Column(&mut self, Name: &'static str, Values: Vec<TokenStream>) {
 		self.Columns.push((Name, quote! { &[#(#Values),*] }));
 	}
 
 	/// Clear the collected columns so the same pool can back another table.
-	pub fn Clear_Columns(&mut self) {
-		self.Columns.clear();
-	}
+	pub fn Clear_Columns(&mut self) { self.Columns.clear(); }
 
 	/// The string pool values, index 0 first.
 	pub fn Strings(&self) -> &[String] { &self.Strings }
@@ -103,7 +98,5 @@ impl RustTable {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use proc_macro2::{Literal, TokenStream};
-
 use quote::quote;

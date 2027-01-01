@@ -5,4 +5,4 @@
 //! - `Const`: compiled `Table.ts` template (Rest, build time).
 
 /// Compiled `Table.ts` template (Rest, build time).
-pub const Const:&str = Compile::Template!("Source/Codegen/Table.ts");
+pub const Const: &str = Compile::Template!("Source/Codegen/Table.ts");

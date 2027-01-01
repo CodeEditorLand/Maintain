@@ -12,5 +12,5 @@
 
 /// Monotonic suffix so two poison rows (or two test threads) never share a
 /// scratch directory.
-pub static Const:std::sync::atomic::AtomicUsize =
+pub static Const: std::sync::atomic::AtomicUsize =
 	std::sync::atomic::AtomicUsize::new(0);

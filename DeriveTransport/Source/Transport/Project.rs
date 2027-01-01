@@ -13,8 +13,8 @@
 //!   the `Common::Transport::Manifest::Entry` types, never a parallel row type.
 //! - `Classified`: one source row that is not a manifest row, carrying its
 //!   source table (`EffectClaim`, `Protocol`, `CommonRoute`, `ChannelServer`,
-//!   `RestChannel`, `Proxy`, `Surface`, `Command`, `MainThreadProtocol`),
-//!   its source id and why it is not a manifest row.
+//!   `RestChannel`, `Proxy`, `Surface`, `Command`, `MainThreadProtocol`), its
+//!   source id and why it is not a manifest row.
 //! - `ClaimNames(Entries, Channels) -> BBTreeSet<String>`: the transport-name
 //!   index an effect claim resolves against: handler wires, shape names,
 //!   channel ids, channel methods, channel events and handler functions,

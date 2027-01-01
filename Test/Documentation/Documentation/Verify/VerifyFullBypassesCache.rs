@@ -15,7 +15,7 @@ fn VerifyFullBypassesCache() {
 	Header::Fn(&At, &At).expect("policy");
 
 	let Target =
-		Scope::Struct { Name:"scratch".to_string(), Directory:At.clone() };
+		Scope::Struct { Name: "scratch".to_string(), Directory: At.clone() };
 
 	let Active = Runtime::Command::Version::Fn("rustdoc", &["--version"]);
 
@@ -26,12 +26,14 @@ fn VerifyFullBypassesCache() {
 
 	let Wanted = Policy::Fn(&At).expect("policy text");
 
-	let Identity = Verify::Identity::Fn(&At, &Target, &Active, &Wanted)
-		.expect("identity");
+	let Identity =
+		Verify::Identity::Fn(&At, &Target, &Active, &Wanted).expect("identity");
 
 	Verify::Full::Fn(&At, std::slice::from_ref(&Target)).expect("full current");
 
-	assert!(!Incremental::Probe(&At, &Identity, Verify::Stage, "scratch").Is_Hit());
+	assert!(
+		!Incremental::Probe(&At, &Identity, Verify::Stage, "scratch").Is_Hit()
+	);
 
 	assert!(Publish::Cache::Expected(&At, "scratch").is_none());
 
@@ -49,7 +51,9 @@ fn VerifyFullBypassesCache() {
 
 	Verify::Fn(&At, std::slice::from_ref(&Target)).expect("cached current");
 
-	assert!(Incremental::Probe(&At, &Identity, Verify::Stage, "scratch").Is_Hit());
+	assert!(
+		Incremental::Probe(&At, &Identity, Verify::Stage, "scratch").Is_Hit()
+	);
 
 	assert!(Publish::Cache::Expected(&At, "scratch").is_some());
 
@@ -78,26 +82,16 @@ fn VerifyFullBypassesCache() {
 
 	Header::Fn(&At, &At).expect("restore policy");
 
-	Verify::Full::Fn(&At, std::slice::from_ref(&Target)).expect("full current restored");
+	Verify::Full::Fn(&At, std::slice::from_ref(&Target))
+		.expect("full current restored");
 
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::DocumentationCore::{
-	Header,
-	Policy,
-	Scope,
-	Tree,
+use ::DocumentationCore::{Header, Policy, Scope, Tree};
+use LibraryMaintain::{
+	Documentation::{Publish, Verify},
+	Validate::Incremental,
 };
-
-use LibraryMaintain::Documentation::{
-	Publish,
-	Verify,
-};
-
-use LibraryMaintain::Validate::Incremental;

@@ -12,7 +12,6 @@
 /// A frozen resolution.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlanPlanRow {
-
 	/// The schema this plan declares.
 	pub Schema: String,
 
@@ -29,7 +28,6 @@ pub struct PlanPlanRow {
 /// Validates a frozen resolution: schema, variant and ordered unique selection
 /// keys.
 pub fn Validate_Plan(Body: &PlanPlanRow) -> Result<(), String> {
-
 	if Body.Schema.trim().is_empty() || Body.Variant.trim().is_empty() {
 		return Err(String::from("plan: Schema and Variant are required"));
 	}
@@ -38,7 +36,6 @@ pub fn Validate_Plan(Body: &PlanPlanRow) -> Result<(), String> {
 		if Window[0].ID >= Window[1].ID {
 			return Err(format!(
 				"plan: Selection must be ordered by unique ID at `{}`",
-
 				Window[1].ID
 			));
 		}
@@ -50,13 +47,9 @@ pub fn Validate_Plan(Body: &PlanPlanRow) -> Result<(), String> {
 // Canonical plan Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	PlanKind,
-
 	"Plan",
-
 	PlanPlanRow,
-
 	Columns = ["Schema", "Variant", "Inputs", "Selection"],
-
 	Validate = Validate_Plan
 );
 
@@ -64,7 +57,6 @@ Carrier::Define_Container_Kind!(
 pub type PlanContainer = Carrier::Row<PlanKind>;
 
 impl PlanPlanRow {
-
 	/// Wraps this frozen resolution as one canonical Container row.
 	pub fn As_Container(&self) -> PlanContainer {
 		PlanContainer::From_Body(format!("Plan:{}", self.Variant), self.clone())

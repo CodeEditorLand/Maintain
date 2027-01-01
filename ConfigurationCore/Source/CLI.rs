@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ConfigurationCoreCLI`: the CLI settings: `DefaultProfile`, `ConfigFile`, `LogFormat`,
-//!   `Colors`, `Progress`, `DryRunDefault` and the `ProfileAliases` map, all
-//!   optional except `ProfileAliases`.
+//! - `ConfigurationCoreCLI`: the CLI settings: `DefaultProfile`, `ConfigFile`,
+//!   `LogFormat`, `Colors`, `Progress`, `DryRunDefault` and the
+//!   `ProfileAliases` map, all optional except `ProfileAliases`.
 //! - `MUST` pin the serde keys to the shipped spellings `default_profile`,
 //!   `config_file`, `log_format`, `colors`, `progress`, `dry_run_default` and
 //!   `profile_aliases` (mechanism: `#[serde(rename = "...")]`).
@@ -20,7 +20,6 @@
 /// The CLI settings of the configuration file.
 #[derive(Debug, Deserialize, Clone)]
 pub struct ConfigurationCoreCLI {
-
 	/// The profile used when none is named.
 	#[serde(rename = "default_profile")]
 	pub DefaultProfile: Option<String>,
@@ -54,24 +53,15 @@ pub struct ConfigurationCoreCLI {
 // Struct`).
 Carrier::Define_Container_Kind!(
 	ConfigurationCoreCLIKind,
-
 	"ConfigurationCoreConfigurationCoreCLI",
-
 	ConfigurationCoreCLI,
-
 	Columns = [
 		"DefaultProfile",
-
 		"ConfigFile",
-
 		"LogFormat",
-
 		"Colors",
-
 		"Progress",
-
 		"DryRunDefault",
-
 		"ProfileAliases"
 	]
 );
@@ -80,17 +70,14 @@ Carrier::Define_Container_Kind!(
 pub type ConfigurationCoreCLIContainer = Carrier::Row<ConfigurationCoreCLIKind>;
 
 impl ConfigurationCoreCLI {
-
 	/// Wraps this ConfigurationCoreCLI row as one canonical Container row.
 	pub fn As_Container(&self) -> ConfigurationCoreCLIContainer {
 		ConfigurationCoreCLIContainer::From_Body(
 			String::from("ConfigurationCoreConfigurationCoreCLI"),
-
 			self.clone(),
 		)
 	}
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::Deserialize;

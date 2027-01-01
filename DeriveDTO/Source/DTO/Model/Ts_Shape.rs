@@ -12,7 +12,6 @@
 /// The TypeScript shape of one resolved Rust type.
 #[derive(Debug, Clone)]
 pub enum ModelTs_Shape {
-
 	/// `string`.
 	String,
 
@@ -40,10 +39,10 @@ pub enum ModelTs_Shape {
 	/// A named DTO item in a family.
 	Named {
 		/// Owning family.
-		Family:String,
+		Family: String,
 
 		/// Generated TypeScript name.
-		Name:String,
+		Name: String,
 	},
 
 	/// `A | B`.

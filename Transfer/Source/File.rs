@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `TransferFile`: one source file a transfer would carry: `Path`, `Relative` and
-//!   `Same`.
+//! - `TransferFile`: one source file a transfer would carry: `Path`, `Relative`
+//!   and `Same`.
 //! - `MUST` record sameness from a full byte comparison of both sides, never
 //!   from a timestamp or a size (mechanism: `Copy::Same`).
 //!
@@ -17,7 +17,6 @@
 /// One file a transfer would carry.
 #[derive(Debug, Clone)]
 pub struct TransferFile {
-
 	/// The file in the source tree.
 	pub Path: PathBuf,
 
@@ -31,11 +30,8 @@ pub struct TransferFile {
 // Canonical TransferTransferFile Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	TransferFileKind,
-
 	"TransferTransferFile",
-
 	TransferFile,
-
 	Columns = ["Path", "Relative", "Same"]
 );
 
@@ -43,12 +39,10 @@ Carrier::Define_Container_Kind!(
 pub type TransferFileContainer = Carrier::Row<TransferFileKind>;
 
 impl TransferFile {
-
 	/// Wraps this TransferFile row as one canonical Container row.
 	pub fn As_Container(&self) -> TransferFileContainer {
 		TransferFileContainer::From_Body(
 			format!("TransferTransferFile:{}", self.Same),
-
 			self.clone(),
 		)
 	}

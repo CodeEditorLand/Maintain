@@ -3,7 +3,6 @@
 /// A matching pair reports no difference.
 #[test]
 fn Matching_Pair_Reports_No_Difference() {
-
 	let Each = crate::Support::Root::Fn("matching");
 
 	crate::Support::Plan::Fn(&Each, &["A"]);

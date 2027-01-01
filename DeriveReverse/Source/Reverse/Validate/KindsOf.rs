@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Validate`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveReverse::Reverse::Validate`; the parent module owns the
+//!   shared contract.
 
 /// Resolve the route kinds for one key.
 ///
@@ -16,20 +16,19 @@
 /// Returns `Enum::Manifest` when no kind can be derived and no override exists,
 /// or when the kind is not `Notification`/`Request`.
 pub fn Fn(
-	Key:&str,
+	Key: &str,
 
-	Policy:&Policy::Struct::ProjectPolicy,
+	Policy: &Policy::Struct::ProjectPolicy,
 
-	Sender:&Sender,
+	Sender: &Sender,
 
-	Facts:&Protocol,
+	Facts: &Protocol,
 
-	Shapes:&[&str],
+	Shapes: &[&str],
 
-	Proxies:&[&str],
+	Proxies: &[&str],
 ) -> ErrorResultType<Vec<String>> {
-
-	let Kinds:Vec<String> = match Policy.RouteKinds.get(Key) {
+	let Kinds: Vec<String> = match Policy.RouteKinds.get(Key) {
 		Some(Override) => Override.Kinds.clone(),
 
 		None => {
@@ -70,7 +69,7 @@ pub fn Fn(
 	Ok(Sorted)
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Reverse::{
 	Project::Policy,

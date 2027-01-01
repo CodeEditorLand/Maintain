@@ -10,9 +10,8 @@
 //!   contract.
 
 /// Every type name one projected type mentions.
-pub fn Fn(Type:&Type) -> BBTreeSet<String> {
-
-	let mut Written:Vec<String> = Vec::new();
+pub fn Fn(Type: &Type) -> BBTreeSet<String> {
+	let mut Written: Vec<String> = Vec::new();
 
 	for Each in &Type.Field {
 		Written.push(Each.Type.clone());
@@ -42,10 +41,6 @@ pub fn Fn(Type:&Type) -> BBTreeSet<String> {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use ::DeriveEditor::Editor::Project::Model::Type::ProjectModelRow as Type;
 
-use crate::Run::Analyse::{
-	Bare::Fn as Bare,
-	Walk::Fn as Walk,
-};
+use crate::Run::Analyse::{Bare::Fn as Bare, Walk::Fn as Walk};

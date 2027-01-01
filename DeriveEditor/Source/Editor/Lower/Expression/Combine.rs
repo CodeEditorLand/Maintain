@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module
+//!   owns the shared contract.
 
 /// Whether two projected types are numeric, and in which domain.
 ///
@@ -15,9 +15,8 @@
 /// operand's domain. Two different concrete domains are refused: emitting
 /// arithmetic between `u32` and `i32` would be a Rust type error inside
 /// generated code rather than a refusal a reader can act on.
-pub fn Fn(Left:&str, Right:&str) -> Result<&'static str, Refusal> {
-
-	let Numeric = |Each:&str| matches!(Each, "U32" | "I32" | Number);
+pub fn Fn(Left: &str, Right: &str) -> Result<&'static str, Refusal> {
+	let Numeric = |Each: &str| matches!(Each, "U32" | "I32" | Number);
 
 	match (Numeric(Left), Numeric(Right)) {
 		(true, true) => {},

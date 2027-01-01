@@ -26,7 +26,6 @@ pub fn Fn(
 
 	Arguments: Vec<String>,
 ) -> ErrorResultType<()> {
-
 	let Parsed = ParseArgument::Fn(&Arguments);
 
 	let Host = Host.unwrap_or(Parsed.Host);
@@ -54,7 +53,6 @@ pub fn Fn(
 	Server::Fn(&Root, &Host, Port).map_err(|Cause| {
 		RuntimeErrorEnum::Command(format!(
 			"Serve {Host}:{Port} from {}: {Cause}",
-
 			Root.display()
 		))
 	})?;

@@ -2,13 +2,12 @@
 
 /// The first quoted string literal after `Callee(` - a simple lexical reader,
 /// independent of the extractor.
-pub(crate) fn Fn(Text:&str, Callee:&str) -> Vec<String> {
-
+pub(crate) fn Fn(Text: &str, Callee: &str) -> Vec<String> {
 	let Bytes = Text.as_bytes();
 
 	let Needle = Callee.as_bytes();
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	let mut Index = 0usize;
 
@@ -35,12 +34,11 @@ pub(crate) fn Fn(Text:&str, Callee:&str) -> Vec<String> {
 
 		let mut Cursor = After + 1;
 
-		let mut First:Option<String> = None;
+		let mut First: Option<String> = None;
 
 		while Cursor < Bytes.len() && Depth > 0 {
 			match Bytes[Cursor] {
 				b'/' if Cursor + 1 < Bytes.len()
-
 					&& Bytes[Cursor + 1] == b'/' =>
 				{
 					Cursor += 2;
@@ -51,15 +49,12 @@ pub(crate) fn Fn(Text:&str, Callee:&str) -> Vec<String> {
 				},
 
 				b'/' if Cursor + 1 < Bytes.len()
-
 					&& Bytes[Cursor + 1] == b'*' =>
 				{
 					Cursor += 2;
 
 					while Cursor + 1 < Bytes.len()
-
 						&& !(Bytes[Cursor] == b'*' && Bytes[Cursor + 1] == b'/')
-
 					{
 						Cursor += 1;
 					}

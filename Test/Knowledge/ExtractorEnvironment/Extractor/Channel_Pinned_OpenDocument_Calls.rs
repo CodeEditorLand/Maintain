@@ -4,7 +4,6 @@
 /// the tuple-returning helper and the test module are recorded as blind spots.
 #[test]
 fn Channel_Pinned_OpenDocument_Calls() {
-
 	let Text = crate::Support::Land::Fn(
 		"Element/Mountain/Configuration/Source/Environment/Workspace/DocumentProvider/OpenDocument.rs",
 	);
@@ -16,15 +15,12 @@ fn Channel_Pinned_OpenDocument_Calls() {
 		Calls.iter().any(|Each| {
 			Each.Function == "OpenDocument" && Each.Variant == "DocumentsOpen"
 		}),
-
 		"the open emit inside OpenDocument is read"
 	);
 
 	assert_eq!(
 		Calls.len(),
-
 		1,
-
 		"only the top-level function's direct call site is read"
 	);
 
@@ -34,7 +30,6 @@ fn Channel_Pinned_OpenDocument_Calls() {
 	// omitted from `Calls`.
 	assert!(
 		!Calls.iter().any(|Each| Each.Function == "AlreadyOpenEvent"),
-
 		"the tuple-returning helper's call is not walked"
 	);
 

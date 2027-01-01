@@ -29,18 +29,14 @@ pub const Regen: &str = "cargo run -q -p Maintain -- DecisionPolicy";
 ///
 /// Returns the joined error findings and stale/missing artifact paths.
 pub fn Check(Root: &Path) -> Result<(), String> {
-
 	let Outcome = Hosted::Derivation::Machine::New()
 		.Derive::<super::Derive::Domain>(&super::Derive::Input::New(Root))
 		.map_err(|Why| Why.to_string())?;
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Maintain DecisionPolicy",
-
 		super::Model::Version,
-
 		super::Model::Domain,
-
 		Regen,
 	);
 
@@ -52,7 +48,6 @@ pub fn Check(Root: &Path) -> Result<(), String> {
 			.With_Outputs(super::Render::Artifacts(&Input, &Outcome.Value))
 			.With_Scopes(&[
 				"Element/Mountain/Configuration/Generated/DecisionPolicy",
-
 				"Element/Common/TypeScript/Generated/DecisionPolicy",
 			])
 			.With_Findings(&Outcome.Findings),

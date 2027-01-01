@@ -17,11 +17,14 @@ use super::Capability::TableCapability;
 
 /// The declared capabilities, in registry order, as the tier mirror's rows.
 pub fn All() -> Vec<TableCapability> {
-
 	::FeatureCore::Registry::Capabilities()
 		.iter()
 		.map(|Row| {
-			TableCapability { Default:Row.Default, Name:Row.Name, Values:Row.Values }
+			TableCapability {
+				Default: Row.Default,
+				Name: Row.Name,
+				Values: Row.Values,
+			}
 		})
 		.collect()
 }

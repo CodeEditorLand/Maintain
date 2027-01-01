@@ -3,7 +3,6 @@
 /// A generated output without its producer banner is refused.
 #[test]
 fn BadProvenanceHeaderIsRefused() {
-
 	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Ledger = LibraryMaintain::Registry::Ledger::Fn();
@@ -15,14 +14,10 @@ fn BadProvenanceHeaderIsRefused() {
 		.find_map(|Each| {
 			Each.Outputs.iter().find_map(|Output| {
 				let Banner = !Output.contains('#')
-
 					&& !Output.starts_with("Target/")
-
 					&& !Output.contains("/Target/")
-
 					&& !Output
 						.starts_with(".config/land/generated/platform-freeze/")
-
 					&& (Output.ends_with(".rs")
 						|| Output.ends_with(".ts")
 						|| Output.ends_with(".md"));
@@ -37,15 +32,15 @@ fn BadProvenanceHeaderIsRefused() {
 		.expect("a live generated code or markdown output exists");
 
 	let Broken = LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
-		Producer:String::from("Synthetic Producer"),
+		Producer: String::from("Synthetic Producer"),
 
-		Outputs:vec![Output],
+		Outputs: vec![Output],
 
 		..Generator_Row
 	};
 
 	let Mutated = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
-		Generators:vec![Broken],
+		Generators: vec![Broken],
 
 		..Default::default()
 	};
@@ -60,12 +55,11 @@ fn BadProvenanceHeaderIsRefused() {
 	assert!(
 		Error.contains("Synthetic Producer")
 			&& Error.contains("provenance header"),
-
 		"unexpected refusal: {Error}"
 	);
 
 	let Restored = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
-		Generators:vec![Generator_Row],
+		Generators: vec![Generator_Row],
 
 		..Default::default()
 	};

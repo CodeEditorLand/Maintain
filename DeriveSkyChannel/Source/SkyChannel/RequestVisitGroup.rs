@@ -8,26 +8,24 @@
 /// Visit one macro group's tokens as a block or a match-arm list; whether it
 /// parsed.
 pub fn Fn(
-	Stream:&proc_macro2::TokenStream,
+	Stream: &proc_macro2::TokenStream,
 
-	File:&str,
+	File: &str,
 
-	Events:&[Event::ProjectEventRow],
+	Events: &[Event::ProjectEventRow],
 
-	Found:&mut Vec<Emit::ProjectEmit>,
+	Found: &mut Vec<Emit::ProjectEmit>,
 ) -> bool {
-
 	if let Ok(Block) = syn::parse2::<syn::Block>(quote::quote! { { #Stream } })
-
 	{
 		let mut Collector = RequestCollector {
-			File:File.to_string(),
+			File: File.to_string(),
 
-			Found:std::mem::take(Found),
+			Found: std::mem::take(Found),
 
 			Events,
 
-			Scopes:Vec::new(),
+			Scopes: Vec::new(),
 		};
 
 		syn::visit::Visit::visit_block(&mut Collector, &Block);
@@ -39,16 +37,15 @@ pub fn Fn(
 
 	if let Ok(Expression) =
 		syn::parse2::<syn::Expr>(quote::quote! { match __Land { #Stream } })
-
 	{
 		let mut Collector = RequestCollector {
-			File:File.to_string(),
+			File: File.to_string(),
 
-			Found:std::mem::take(Found),
+			Found: std::mem::take(Found),
 
 			Events,
 
-			Scopes:Vec::new(),
+			Scopes: Vec::new(),
 		};
 
 		syn::visit::Visit::visit_expr(&mut Collector, &Expression);
@@ -61,8 +58,7 @@ pub fn Fn(
 	false
 }
 
-use crate::SkyChannel::Project::Emit;
-
 use ::DeriveChannel::Channel::Project::Event;
 
+use crate::SkyChannel::Project::Emit;
 use super::RequestCollector::Struct::SkyChannelRequestCollector as RequestCollector;

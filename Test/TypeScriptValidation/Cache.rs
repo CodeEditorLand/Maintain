@@ -85,30 +85,24 @@ fn Generation_Ledger(
 }
 
 fn Digest(File: &Path) -> String {
-
 	Hosted::Digest::File::Fn(File).expect("file digest")
 }
 
 fn Probe_Hit(Root: &Path, File: &Path) -> bool {
-
 	Cache::Probe(Root, File, &Digest(File))
 		.expect("valid cache identity")
 		.Is_Hit()
 }
 
 fn Marker_Count_Of_File(Root: &Path, File: &Path) -> usize {
-
 	Marker_Count::Fn(
 		Root,
-
 		Cache::Namespace,
-
 		&Hosted::Path::Relative_Or::Fn(Root, File),
 	)
 }
 
 fn Assert_Stage(Cache: Cache_Status, Why: Why_Rebuilt, Success: bool) {
-
 	let Stage = Capture::Last::Fn("Maintain.TypeScriptValidity");
 
 	assert_eq!(Stage.Cache, Cache, "stage cache status");
@@ -120,7 +114,6 @@ fn Assert_Stage(Cache: Cache_Status, Why: Why_Rebuilt, Success: bool) {
 
 #[test]
 fn ColdWarmInputConfigAndDisabledCacheMatrix() {
-
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -136,9 +129,7 @@ fn ColdWarmInputConfigAndDisabledCacheMatrix() {
 
 	let File = Scratch::Write::Fn(
 		&Root,
-
 		Relative,
-
 		"export const Value: number = 1;\n",
 	);
 
@@ -195,9 +186,7 @@ fn ColdWarmInputConfigAndDisabledCacheMatrix() {
 	// Configuration change: the nearest tsconfig digest enters the identity.
 	Scratch::Write::Fn(
 		&Root,
-
 		"tsconfig.json",
-
 		"{\"compilerOptions\":{\"strict\":true}}\n",
 	);
 
@@ -214,9 +203,7 @@ fn ColdWarmInputConfigAndDisabledCacheMatrix() {
 
 	Scratch::Write::Fn(
 		&Root,
-
 		"tsconfig.json",
-
 		"{\"compilerOptions\":{\"strict\":false}}\n",
 	);
 
@@ -256,9 +243,7 @@ fn ColdWarmInputConfigAndDisabledCacheMatrix() {
 
 	let Disabled_File = Scratch::Write::Fn(
 		&Disabled,
-
 		Relative,
-
 		"export const Value: number = 3;\n",
 	);
 
@@ -268,7 +253,6 @@ fn ColdWarmInputConfigAndDisabledCacheMatrix() {
 
 	LibraryMaintain::Gate::Generation::At::TypeScript_Validity_Check_At::Check(
 		&Disabled,
-
 		&Disabled_Ledger,
 	)
 	.expect("disabled valid check");
@@ -284,7 +268,6 @@ fn ColdWarmInputConfigAndDisabledCacheMatrix() {
 
 #[test]
 fn FailedOutcomeIsNeverCachedAndEvictsStalePass() {
-
 	let _Serial = Serial::Fn();
 
 	let _Capture = Capture::Guard::Install();
@@ -300,9 +283,7 @@ fn FailedOutcomeIsNeverCachedAndEvictsStalePass() {
 
 	let File = Scratch::Write::Fn(
 		&Root,
-
 		Relative,
-
 		"export const Value: number = 1;\n",
 	);
 
@@ -321,9 +302,7 @@ fn FailedOutcomeIsNeverCachedAndEvictsStalePass() {
 	// pass marker.
 	Scratch::Write::Fn(
 		&Root,
-
 		Relative,
-
 		"export const Value: number = \"not a number\";\n",
 	);
 
@@ -352,9 +331,7 @@ fn FailedOutcomeIsNeverCachedAndEvictsStalePass() {
 
 	let Cold_File = Scratch::Write::Fn(
 		&Cold,
-
 		Relative,
-
 		"export const Value: number = \"bad\";\n",
 	);
 

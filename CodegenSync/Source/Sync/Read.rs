@@ -20,12 +20,12 @@
 /// # Errors
 ///
 /// Returns `Enum::Manifest` naming the path when it cannot be read.
-pub fn Fn(At:&Path) -> ErrorResultType<String> {
-
-	fs::read_to_string(At)
-		.map_err(|Cause| RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause)))
+pub fn Fn(At: &Path) -> ErrorResultType<String> {
+	fs::read_to_string(At).map_err(|Cause| {
+		RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))
+	})
 }
 
 use std::{fs, path::Path};
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

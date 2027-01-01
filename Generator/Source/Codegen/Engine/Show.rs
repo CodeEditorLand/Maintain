@@ -24,8 +24,7 @@
 /// a **value**, not a process-global: a generator that runs concurrently with
 /// another must not be able to reset the other's observation, and the caller
 /// must not depend on the order in which classes were rendered.
-pub fn Fn(Class:&str, Emits:&[Emit::Struct::EngineEmit]) -> bool {
-
+pub fn Fn(Class: &str, Emits: &[Emit::Struct::EngineEmit]) -> bool {
 	let mut Changed = false;
 
 	for Each in Emits {
@@ -35,11 +34,8 @@ pub fn Fn(Class:&str, Emits:&[Emit::Struct::EngineEmit]) -> bool {
 
 		println!(
 			"{}\t{}\t{}",
-
 			Class,
-
 			Each.Path.display(),
-
 			match Each.Changed {
 				true => "changed",
 				false => "unchanged",

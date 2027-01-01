@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `WalkFound`: the kept `Paths`, the count of reached entries `Scanned` and the
-//!   walk's `Elapsed` time.
+//! - `WalkFound`: the kept `Paths`, the count of reached entries `Scanned` and
+//!   the walk's `Elapsed` time.
 //! - `MUST` count every entry the walk reached in `Scanned`, including the ones
 //!   the visitor refused (mechanism: `Walk::Fn::Fn` increments the counter for
 //!   every entry).
@@ -18,26 +18,21 @@
 /// One finished walk.
 #[derive(Clone)]
 pub struct WalkFound {
-
 	/// The paths the visitor kept, sorted and de-duplicated.
-	pub Paths:Vec<PathBuf>,
+	pub Paths: Vec<PathBuf>,
 
 	/// How many entries the walk reached.
-	pub Scanned:usize,
+	pub Scanned: usize,
 
 	/// How long the walk took.
-	pub Elapsed:Duration,
+	pub Elapsed: Duration,
 }
-
 
 // Canonical RuntimeWalkFound Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	WalkFoundKind,
-
 	"RuntimeWalkFound",
-
 	WalkFound,
-
 	Columns = ["Paths", "Scanned", "Elapsed"]
 );
 
@@ -45,10 +40,12 @@ Carrier::Define_Container_Kind!(
 pub type WalkFoundContainer = Carrier::Row<WalkFoundKind>;
 
 impl WalkFound {
-
 	/// Wraps this WalkFound row as one canonical Container row.
 	pub fn As_Container(&self) -> WalkFoundContainer {
-		WalkFoundContainer::From_Body(format!("RuntimeWalkFound:{}", self.Scanned), self.clone())
+		WalkFoundContainer::From_Body(
+			format!("RuntimeWalkFound:{}", self.Scanned),
+			self.clone(),
+		)
 	}
 }
 

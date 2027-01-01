@@ -2,7 +2,6 @@
 
 #[test]
 fn Write_Effect_Repairs_Tampered_Output_Through_Skip_Cache() {
-
 	let Scratch = Scratch::New("skip-cache-repair");
 
 	let At = Scratch.At("Out.json");
@@ -11,13 +10,11 @@ fn Write_Effect_Repairs_Tampered_Output_Through_Skip_Cache() {
 
 	assert!(
 		Emit::Apply::Fn(&Effect, false, None).expect("write").Changed,
-
 		"the first write records the output digest"
 	);
 
 	assert!(
 		!Emit::Apply::Fn(&Effect, false, None).expect("unchanged").Changed,
-
 		"the recorded input and output digests hit"
 	);
 
@@ -25,35 +22,28 @@ fn Write_Effect_Repairs_Tampered_Output_Through_Skip_Cache() {
 
 	assert!(
 		Emit::Apply::Fn(&Effect, true, None).expect("dry tampered").Changed,
-
 		"a dry run sees the altered output digest as changed"
 	);
 
 	assert_eq!(
 		std::fs::read(&At).expect("read"),
-
 		b"{\"A\":2}".to_vec(),
-
 		"a dry run leaves the tampered output untouched"
 	);
 
 	assert!(
 		Emit::Apply::Fn(&Effect, false, None).expect("repair").Changed,
-
 		"an altered output digest is a miss that rewrites the formed bytes"
 	);
 
 	assert_eq!(
 		std::fs::read(&At).expect("read"),
-
 		b"{\"A\":1}".to_vec(),
-
 		"the formed bytes replace the tampered output"
 	);
 
 	assert!(
 		!Emit::Apply::Fn(&Effect, true, None).expect("dry current").Changed,
-
 		"a dry run of a current output reports unchanged"
 	);
 }

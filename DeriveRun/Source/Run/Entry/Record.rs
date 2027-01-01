@@ -10,8 +10,7 @@
 //!   contract.
 
 /// The repository-relative path a projection records.
-pub fn Fn(LandRoot:&Path, Source:&Path) -> String {
-
+pub fn Fn(LandRoot: &Path, Source: &Path) -> String {
 	Spatial::Path::Relative_Or::Fn(LandRoot, Source)
 }
 

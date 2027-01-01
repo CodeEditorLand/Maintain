@@ -4,9 +4,9 @@
 //!
 //! - Declares `Model` (the typed verification matrix schema
 //!   `Land.VerificationMatrix/1`), `Registry` (the authored invariant rows and
-//!   the descriptor-driven `Generated_Rows` coverage-row generator),
-//!   `Evaluate` (the pure projection of rows into the matrix, coverage counts
-//!   and findings) and `Render` (deterministic Markdown and JSON projections).
+//!   the descriptor-driven `Generated_Rows` coverage-row generator), `Evaluate`
+//!   (the pure projection of rows into the matrix, coverage counts and
+//!   findings) and `Render` (deterministic Markdown and JSON projections).
 //! - `MUST` keep validation coverage procedural: Maintain's
 //!   `VerificationMatrix::Rows` builds the full matrix from the authored rows
 //!   plus one generated row per registered validator and derivation gate

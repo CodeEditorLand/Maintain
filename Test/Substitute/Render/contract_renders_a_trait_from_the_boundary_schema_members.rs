@@ -4,7 +4,6 @@
 /// private members, deduplicating overloads and resolving modifier names.
 #[test]
 fn Contract_Renders_A_Trait_From_The_Boundary_Schema_Members() {
-
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-substitute-schema", "tree");
 
@@ -16,86 +15,84 @@ fn Contract_Renders_A_Trait_From_The_Boundary_Schema_Members() {
 
 	Store::Interface::Boundary::Write(
 		&Knowledge,
-
 		&[Store::Interface::Boundary::Type {
-			Channels:Vec::new(),
+			Channels: Vec::new(),
 
-			Holes:0,
+			Holes: 0,
 
-			Proxies:Vec::new(),
+			Proxies: Vec::new(),
 
-			Schemas:vec![format!("{Module}#ITerminal")],
+			Schemas: vec![format!("{Module}#ITerminal")],
 
-			Service:Key.clone(),
+			Service: Key.clone(),
 		}],
 	)
 	.expect("writes the boundary");
 
 	Store::Contract::Schema::Write(
 		&Knowledge,
-
 		&[Store::Contract::Schema::Type {
-			Derivation:String::from("test"),
+			Derivation: String::from("test"),
 
-			Extends:Vec::new(),
+			Extends: Vec::new(),
 
-			Holes:Vec::new(),
+			Holes: Vec::new(),
 
-			ID:format!("{Module}#ITerminal"),
+			ID: format!("{Module}#ITerminal"),
 
-			Kind:String::from("interface"),
+			Kind: String::from("interface"),
 
-			Line:Some(1),
+			Line: Some(1),
 
-			Members:vec![
+			Members: vec![
 				Store::Contract::Schema::Member {
-					Name:String::from("get"),
+					Name: String::from("get"),
 
-					Kind:String::from("method"),
+					Kind: String::from("method"),
 
-					Signature:String::from(
+					Signature: String::from(
 						"get(id: number): ITerminal | undefined",
 					),
 				},
 				Store::Contract::Schema::Member {
-					Name:String::from("get"),
+					Name: String::from("get"),
 
-					Kind:String::from("method"),
+					Kind: String::from("method"),
 
-					Signature:String::from("get(): ITerminal[]"),
+					Signature: String::from("get(): ITerminal[]"),
 				},
 				Store::Contract::Schema::Member {
-					Name:String::from("onDidChange"),
+					Name: String::from("onDidChange"),
 
-					Kind:String::from("property"),
+					Kind: String::from("property"),
 
-					Signature:String::from("onDidChange: Event<ITerminal>"),
+					Signature: String::from("onDidChange: Event<ITerminal>"),
 				},
 				Store::Contract::Schema::Member {
-					Name:String::from("private"),
+					Name: String::from("private"),
 
-					Kind:String::from("method"),
+					Kind: String::from("method"),
 
-					Signature:String::from(
+					Signature: String::from(
 						"private getLoggerEntry(id: string)",
 					),
 				},
 				Store::Contract::Schema::Member {
-					Name:String::from("async"),
+					Name: String::from("async"),
 
-					Kind:String::from("method"),
+					Kind: String::from("method"),
 
-					Signature:String::from("async download(resource: URI)"),
+					Signature: String::from("async download(resource: URI)"),
 				},
 			],
 
-			Module:String::from(Module),
+			Module: String::from(Module),
 
-			Name:String::from("ITerminal"),
+			Name: String::from("ITerminal"),
 
-			Side:String::from("both"),
+			Side: String::from("both"),
 
-			SourceSHA256:None,
+			SourceSHA256: None,
 		}],
 	)
 	.expect("writes the schema");
@@ -127,28 +124,23 @@ fn Contract_Renders_A_Trait_From_The_Boundary_Schema_Members() {
 
 	assert!(
 		!Written.contains("getLoggerEntry"),
-
 		"a private member is left out of the public contract"
 	);
 
 	assert!(
 		Written.contains("fn download(&self);"),
-
 		"a modifier recorded as the member name resolves to the real name in \
 		 the signature"
 	);
 
 	assert!(
 		!Written.contains("fn async(&self);"),
-
 		"the modifier word is not rendered as a method name"
 	);
 
 	assert_eq!(
 		Written.matches("fn get(&self);").count(),
-
 		1,
-
 		"overloads with the same name render once"
 	);
 

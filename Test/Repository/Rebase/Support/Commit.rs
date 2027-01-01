@@ -2,17 +2,16 @@
 
 /// Write one file, stage it, and commit it on `HEAD`.
 pub(crate) fn Fn(
-	At:&Path,
+	At: &Path,
 
-	Handle:&git2::Repository,
+	Handle: &git2::Repository,
 
-	File:&str,
+	File: &str,
 
-	Body:&str,
+	Body: &str,
 
-	Message:&str,
+	Message: &str,
 ) -> git2::Oid {
-
 	fs::write(At.join(File), Body).expect("write");
 
 	{
@@ -31,26 +30,18 @@ pub(crate) fn Fn(
 
 	let Parent = Handle.head().ok().and_then(|Each| Each.peel_to_commit().ok());
 
-	let Parents:Vec<&git2::Commit> = Parent.iter().collect();
+	let Parents: Vec<&git2::Commit> = Parent.iter().collect();
 
 	Handle
 		.commit(
 			Some("HEAD"),
-
 			&Signature,
-
 			&Signature,
-
 			Message,
-
 			&Object,
-
 			&Parents,
 		)
 		.expect("commit")
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};

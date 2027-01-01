@@ -14,21 +14,20 @@
 /// Read the generated `MainThreadMethodTable`, `MainThreadLegacyWireRows`,
 /// `MainThreadSCMSurfaces` and `MainThreadAmbiguousNames` declarators.
 pub fn Fn(
-	Declaration:&ast::VariableDeclaration<'_>,
+	Declaration: &ast::VariableDeclaration<'_>,
 
-	Path:&str,
+	Path: &str,
 
-	Entry:&mut Vec<Entry::RecordEntryRow>,
+	Entry: &mut Vec<Entry::RecordEntryRow>,
 
-	Legacy:&mut BBTreeMap<String, String>,
+	Legacy: &mut BBTreeMap<String, String>,
 
-	SCMSurfaces:&mut BBTreeSet<String>,
+	SCMSurfaces: &mut BBTreeSet<String>,
 
-	Ambiguous:&mut BBTreeSet<String>,
+	Ambiguous: &mut BBTreeSet<String>,
 
-	Found:&mut bool,
+	Found: &mut bool,
 ) -> Result<(), Vec<String>> {
-
 	for Declarator in &Declaration.declarations {
 		let Name = match &Declarator.id {
 			ast::BindingPattern::BindingIdentifier(Identifier) => {
@@ -46,7 +45,7 @@ pub fn Fn(
 			},
 
 			"MainThreadLegacyWireRows" => {
-				let mut Rows:Vec<Entry::RecordEntryRow> = Vec::new();
+				let mut Rows: Vec<Entry::RecordEntryRow> = Vec::new();
 
 				ReadTable(Declarator, Path, Name, &mut Rows)?;
 
@@ -71,7 +70,6 @@ pub fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Relay::Record::{

@@ -6,14 +6,13 @@
 //!   as Rust tokens.
 
 /// Render one alias node and its children as Rust tokens.
-pub fn Fn(Node:&AliasNode) -> TokenStream {
-
+pub fn Fn(Node: &AliasNode) -> TokenStream {
 	let mut Out = TokenStream::new();
 
 	for (Name, Target) in &Node.Aliases {
 		let Ident = Ident::new(Name, Span::call_site());
 
-		let Target_Path:syn::Path =
+		let Target_Path: syn::Path =
 			syn::parse_str(Target).unwrap_or_else(|_| {
 				syn::parse_str::<syn::Path>("Common::Unknown")
 					.expect("static path")
@@ -34,7 +33,6 @@ pub fn Fn(Node:&AliasNode) -> TokenStream {
 }
 
 use proc_macro2::{Ident, Span, TokenStream};
-
 use quote::quote;
 
 use super::Node::AliasNode;

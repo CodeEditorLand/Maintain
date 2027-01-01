@@ -11,8 +11,7 @@
 //!   contract.
 
 /// Read a `pub const <Name>: usize = <N>usize;` count.
-pub fn Fn(Text:&str, Name:&str) -> usize {
-
+pub fn Fn(Text: &str, Name: &str) -> usize {
 	let Marker = format!("pub const {Name}:");
 
 	let Some(At) = Text.find(&Marker) else {
@@ -30,7 +29,7 @@ pub fn Fn(Text:&str, Name:&str) -> usize {
 	};
 
 	{
-		let Eliminated:String = Rest
+		let Eliminated: String = Rest
 			.trim_start()
 			.chars()
 			.take_while(|Each| Each.is_ascii_digit())

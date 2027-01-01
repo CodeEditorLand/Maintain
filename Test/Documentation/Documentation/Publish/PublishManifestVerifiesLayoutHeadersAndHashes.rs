@@ -15,7 +15,7 @@ fn PublishManifestVerifiesLayoutHeadersAndHashes() {
 	Header::Fn(&At, &At).expect("policy");
 
 	let Target =
-		Scope::Struct { Name:"scratch".to_string(), Directory:At.clone() };
+		Scope::Struct { Name: "scratch".to_string(), Directory: At.clone() };
 
 	let Active = Runtime::Command::Version::Fn("rustdoc", &["--version"]);
 
@@ -100,8 +100,10 @@ fn PublishManifestVerifiesLayoutHeadersAndHashes() {
 
 	assert!(Publish::Cache::Current(&At, &Manifest));
 
-	assert!(Publish::Cache::Expected(&At, "scratch")
-		.is_some_and(|Each| Each.Cache_Key == Manifest.Cache_Key));
+	assert!(
+		Publish::Cache::Expected(&At, "scratch")
+			.is_some_and(|Each| Each.Cache_Key == Manifest.Cache_Key)
+	);
 
 	Verify::Fn(&At, std::slice::from_ref(&Target)).expect("verify current");
 
@@ -112,7 +114,8 @@ fn PublishManifestVerifiesLayoutHeadersAndHashes() {
 
 	fs::write(Doc.join("extra.html"), "<p>extra</p>").expect("extra file");
 
-	let Changed = Publish::Manifest::Fn(&At, &Target).expect("changed manifest");
+	let Changed =
+		Publish::Manifest::Fn(&At, &Target).expect("changed manifest");
 
 	assert_ne!(Changed.Cache_Key, Manifest.Cache_Key);
 
@@ -124,7 +127,8 @@ fn PublishManifestVerifiesLayoutHeadersAndHashes() {
 
 	fs::remove_file(Doc.join("extra.html")).expect("remove extra");
 
-	Verify::Fn(&At, std::slice::from_ref(&Target)).expect("verify after remove");
+	Verify::Fn(&At, std::slice::from_ref(&Target))
+		.expect("verify after remove");
 
 	fs::write(Doc.join("_headers"), "/*\n  stale\n").expect("stale headers");
 
@@ -135,19 +139,7 @@ fn PublishManifestVerifiesLayoutHeadersAndHashes() {
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::DocumentationCore::{
-	Header,
-	Policy,
-	Scope,
-	Tree,
-};
-
-use LibraryMaintain::Documentation::{
-	Publish,
-	Verify,
-};
+use ::DocumentationCore::{Header, Policy, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Verify};

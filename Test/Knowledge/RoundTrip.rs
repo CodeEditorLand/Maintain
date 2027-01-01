@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Database::KnowledgeDatabase::Fn(<Root>)` / `Write` / drop / `Open` / `Read`: returns
-//!   the exact written bytes for the metadata record.
+//! - `Database::KnowledgeDatabase::Fn(<Root>)` / `Write` / drop / `Open` /
+//!   `Read`: returns the exact written bytes for the metadata record.
 //! - `Reader::Fn(<Root>, Scope::Enum::Map)`: returns metadata with `Derivation`
 //!   equal to `"Test"`.
 //! - Refuses `Reader::Fn(<Root>, Scope::Enum::Plan)` when the database has no

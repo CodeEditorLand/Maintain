@@ -21,8 +21,7 @@
 /// # Errors
 ///
 /// Returns `Enum::Manifest` carrying the path when writing the file fails.
-pub fn Fn(File:&File::CargoFile, Original:&str) -> ErrorResultType<bool> {
-
+pub fn Fn(File: &File::CargoFile, Original: &str) -> ErrorResultType<bool> {
 	let Next = crate::Cargo::Text::Fn(File);
 
 	if Next == Original {
@@ -30,12 +29,16 @@ pub fn Fn(File:&File::CargoFile, Original:&str) -> ErrorResultType<bool> {
 	}
 
 	Hosted::File::WriteChanged::Fn(&File.Path, &Next).map_err(|Cause| {
-		RuntimeErrorEnum::Manifest(format!("{}: {}", File.Path.display(), Cause))
+		RuntimeErrorEnum::Manifest(format!(
+			"{}: {}",
+			File.Path.display(),
+			Cause
+		))
 	})?;
 
 	Ok(true)
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Cargo::File;

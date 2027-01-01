@@ -2,11 +2,10 @@
 
 /// Whether a receipt's artifact still holds the bytes its attempt recorded.
 pub(in crate::Reconcile) fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Bytes:&[u8],
+	Bytes: &[u8],
 ) -> ErrorResultType<Verdict> {
-
 	let Artifact = super::Field::Fn(Bytes, "Artifact")?;
 
 	let Attempt = super::Field::Fn(Bytes, "Attempt")?;
@@ -26,56 +25,45 @@ pub(in crate::Reconcile) fn Fn(
 	}
 }
 
-
 #[cfg(test)]
 mod Tests {
-	use super::Fn;
-
-	use super::super::Verdict::ReconcileVerdictEnum as Verdict;
+	use super::{super::Verdict::ReconcileVerdictEnum as Verdict, Fn};
 
 	#[test]
 	fn streams_large_artifact_digest_and_reports_match_drift_unreadable() {
-		let Root = TestSupport::Scratch::Dir::Fn("land-knowledge-reconcile", "root");
+		let Root =
+			TestSupport::Scratch::Dir::Fn("land-knowledge-reconcile", "root");
 
 		let Artifact = Root.join("artifact.bin");
 
-		let Bytes:Vec<u8> = (0..200_000usize)
-			.map(|Index| ((Index * 11) % 251) as u8)
-			.collect();
+		let Bytes: Vec<u8> =
+			(0..200_000usize).map(|Index| ((Index * 11) % 251) as u8).collect();
 
 		std::fs::write(&Artifact, &Bytes).expect("artifact write");
 
 		let Digest = Hosted::Digest::Bytes::Fn(&Bytes);
 
-		let Record = serde_json::json!({"Artifact":"artifact.bin","Attempt":Digest});
+		let Record =
+			serde_json::json!({"Artifact":"artifact.bin","Attempt":Digest});
 
 		let Record_Bytes = serde_json::to_vec(&Record).expect("record encode");
 
-		assert!(matches!(
-			Fn(&Root, &Record_Bytes),
+		assert!(matches!(Fn(&Root, &Record_Bytes), Ok(Verdict::Match)));
 
-			Ok(Verdict::Match)
-		));
-
-		let Drifted = serde_json::json!({"Artifact":"artifact.bin","Attempt":"00"});
+		let Drifted =
+			serde_json::json!({"Artifact":"artifact.bin","Attempt":"00"});
 
 		let Drifted_Bytes = serde_json::to_vec(&Drifted).expect("drift encode");
 
-		assert!(matches!(
-			Fn(&Root, &Drifted_Bytes),
+		assert!(matches!(Fn(&Root, &Drifted_Bytes), Ok(Verdict::Drift)));
 
-			Ok(Verdict::Drift)
-		));
+		let Missing =
+			serde_json::json!({"Artifact":"missing.bin","Attempt":"00"});
 
-		let Missing = serde_json::json!({"Artifact":"missing.bin","Attempt":"00"});
+		let Missing_Bytes =
+			serde_json::to_vec(&Missing).expect("missing encode");
 
-		let Missing_Bytes = serde_json::to_vec(&Missing).expect("missing encode");
-
-		assert!(matches!(
-			Fn(&Root, &Missing_Bytes),
-
-			Ok(Verdict::Unreadable)
-		));
+		assert!(matches!(Fn(&Root, &Missing_Bytes), Ok(Verdict::Unreadable)));
 
 		TestSupport::Scratch::Clean::Fn(&Root);
 	}

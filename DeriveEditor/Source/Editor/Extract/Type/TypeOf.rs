@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Type`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Type`; the parent module owns
+//!   the shared contract.
 
 /// The projected name of one type expression.
 ///
@@ -15,15 +15,14 @@
 /// is a `Vec<T>`, and the element goes through exactly the same rules as a bare
 /// `T` would.
 pub fn Fn(
-	Annotated:&ast::TSType<'_>,
+	Annotated: &ast::TSType<'_>,
 
-	Selected:&str,
+	Selected: &str,
 
-	Site:Site,
+	Site: Site,
 
-	Known:&[Type],
+	Known: &[Type],
 ) -> String {
-
 	match Annotated {
 		ast::TSType::TSNumberKeyword(_) => {
 			match Site {
@@ -58,18 +57,15 @@ pub fn Fn(
 		// `impl Fn` would reject them. The cost is one allocation, which is the
 		// price of not narrowing the contract.
 		ast::TSType::TSFunctionType(Function) => {
-			let Argument:Vec<String> = Function
+			let Argument: Vec<String> = Function
 				.params
 				.items
 				.iter()
 				.map(|Each| {
 					TypeName(
 						Each.type_annotation.as_deref(),
-
 						Selected,
-
 						Site::Parameter,
-
 						Known,
 					)
 				})
@@ -77,16 +73,11 @@ pub fn Fn(
 
 			format!(
 				"Fn~{}~{}",
-
 				Argument.join(","),
-
 				Fn(
 					&Function.return_type.type_annotation,
-
 					Selected,
-
 					Site::Return,
-
 					Known,
 				)
 			)

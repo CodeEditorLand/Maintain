@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares the channel and event artefact children
-//!   `Channel`, `ChannelEvent`, `Route`, `SkyChannel` and `SkyEvent`;
-//!   owns no definition.
+//!   `Channel`, `ChannelEvent`, `Route`, `SkyChannel` and `SkyEvent`; owns no
+//!   definition.
 //!
 //! ## Limits
 //!

@@ -11,11 +11,10 @@
 
 /// One named property of an object literal.
 pub fn Fn<'a>(
-	Object:&'a ast::ObjectExpression<'a>,
+	Object: &'a ast::ObjectExpression<'a>,
 
-	Name:&str,
+	Name: &str,
 ) -> Option<&'a ast::Expression<'a>> {
-
 	for Each in &Object.properties {
 		match Each {
 			ast::ObjectPropertyKind::ObjectProperty(Value) => {

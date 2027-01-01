@@ -11,7 +11,7 @@ fn VerifyRefusesAStaleTree() {
 	Header::Fn(&At, &At).expect("policy");
 
 	let Target =
-		Scope::Struct { Name:"scratch".to_string(), Directory:At.clone() };
+		Scope::Struct { Name: "scratch".to_string(), Directory: At.clone() };
 
 	let Active = Runtime::Command::Version::Fn("rustdoc", &["--version"]);
 
@@ -33,15 +33,7 @@ fn VerifyRefusesAStaleTree() {
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::DocumentationCore::{
-	Header,
-	Scope,
-	Tree,
-};
-
+use ::DocumentationCore::{Header, Scope, Tree};
 use LibraryMaintain::Documentation::Verify;

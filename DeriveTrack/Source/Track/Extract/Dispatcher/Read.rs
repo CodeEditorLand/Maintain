@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module
+//!   owns the shared contract.
 
 /// Read and parse one Rust file.
-pub fn Fn(Path:&Path) -> Result<File, Vec<String>> {
-
+pub fn Fn(Path: &Path) -> Result<File, Vec<String>> {
 	Hosted::Code::Parse::Fn(Path)
 }
 

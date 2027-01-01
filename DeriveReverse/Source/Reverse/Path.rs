@@ -14,7 +14,8 @@
 //!
 //! ## Limits
 //!
-//! - Holds locations only; `DeriveReverse::Reverse::Fn::Fn` owns the derivation.
+//! - Holds locations only; `DeriveReverse::Reverse::Fn::Fn` owns the
+//!   derivation.
 //!
 //! Because: the policy and fact locations are one authored statement shared by
 //! the derivation and its audit.

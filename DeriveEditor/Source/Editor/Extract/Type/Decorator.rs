@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Type`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Type`; the parent module owns
+//!   the shared contract.
 
 /// The service one exported binding declares, when it declares one.
 ///
@@ -19,8 +19,7 @@
 ///
 /// Anything that is not that exact shape returns nothing rather than a partial
 /// service: a binding that merely mentions `createDecorator` is not one.
-pub fn Fn(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
-
+pub fn Fn(Each: &ast::VariableDeclarator<'_>) -> Option<Service> {
 	let Name = match &Each.id {
 		ast::BindingPattern::BindingIdentifier(Identifier) => {
 			Identifier.name.as_str().to_string()
@@ -37,7 +36,6 @@ pub fn Fn(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 
 	match &Call.callee {
 		ast::Expression::Identifier(Identifier)
-
 			if Identifier.name.as_str() == "createDecorator" => {},
 
 		_ => return None,
@@ -45,7 +43,6 @@ pub fn Fn(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 
 	let Contract =
 		match Call.type_arguments.as_ref().and_then(|Each| Each.params.first())
-
 		{
 			Some(ast::TSType::TSTypeReference(Reference)) => {
 				match &Reference.type_name {
@@ -62,7 +59,7 @@ pub fn Fn(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 
 	Some(Service {
 		Contract,
-		Identity:match Call.arguments.first() {
+		Identity: match Call.arguments.first() {
 			Some(ast::Argument::StringLiteral(Text)) => {
 				M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
 			},

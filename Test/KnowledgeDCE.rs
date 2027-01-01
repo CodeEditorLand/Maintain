@@ -65,25 +65,21 @@ fn overlays_parse_nested_tiers_and_product_flavor() {
 
 	assert_eq!(
 		Overlays["Bundled"].Tiers.get("Shim").map(String::as_str),
-
 		Some("None")
 	);
 
 	assert_eq!(
 		Overlays["NodeFirst"].ProductFlavor.as_deref(),
-
 		Some("INTNNNNNNN")
 	);
 
 	assert_eq!(
 		Overlays["NodeFirst"].Tiers.get("IPC").map(String::as_str),
-
 		Some("Node")
 	);
 
 	assert_eq!(
 		Overlays["NodeFirst"].Tiers.get("NativeHost").map(String::as_str),
-
 		Some("Mountain")
 	);
 
@@ -92,19 +88,14 @@ fn overlays_parse_nested_tiers_and_product_flavor() {
 
 #[test]
 fn pins_and_shim_levels_parse_the_authored_typescript() {
-
 	assert_eq!(
 		Parse::Pins(
 			"const S: ReadonlySet<string> = new Set([\n\t\"nativeHost\",\n\t\"window\",\n\t\"dialog\",\n\t\"nativeDialog\",\n]);\nexport default (P: string | null): boolean => P !== null && S.has(P);",
 		),
-
 		vec![
 			"dialog".to_string(),
-
 			"nativeDialog".to_string(),
-
 			"nativeHost".to_string(),
-
 			"window".to_string()
 		]
 	);
@@ -113,16 +104,11 @@ fn pins_and_shim_levels_parse_the_authored_typescript() {
 		Parse::ShimLevels(
 			"type Type = \"None\" | \"Proxy\" | \"Replace\" | \"Own\" | \"Preempt\";\nexport type { Type as default };",
 		),
-
 		vec![
 			"None".to_string(),
-
 			"Proxy".to_string(),
-
 			"Replace".to_string(),
-
 			"Own".to_string(),
-
 			"Preempt".to_string()
 		]
 	);
@@ -130,7 +116,6 @@ fn pins_and_shim_levels_parse_the_authored_typescript() {
 
 #[test]
 fn ingest_reuses_the_rust_tables_and_compiled_descriptors() {
-
 	let Ingested = Ingest::Fn(&root()).expect("ingest");
 
 	let Values = &Ingested.Values;
@@ -147,12 +132,9 @@ fn ingest_reuses_the_rust_tables_and_compiled_descriptors() {
 
 	assert_eq!(
 		IPC.Allowed,
-
 		vec![
 			"Mountain".to_string(),
-
 			"Node".to_string(),
-
 			"NodeDeferred".to_string()
 		]
 	);
@@ -160,7 +142,6 @@ fn ingest_reuses_the_rust_tables_and_compiled_descriptors() {
 	// The channel route mirror is the Common IPC route table.
 	assert_eq!(
 		Values.ChannelRouteTier.get("auth").map(String::as_str),
-
 		Some("Auth")
 	);
 
@@ -168,7 +149,6 @@ fn ingest_reuses_the_rust_tables_and_compiled_descriptors() {
 
 	assert_eq!(
 		Values.RoutePredicatePrefixes,
-
 		vec!["extensionHostStarter".to_string(), "localPty".to_string()]
 	);
 
@@ -184,30 +164,21 @@ fn ingest_reuses_the_rust_tables_and_compiled_descriptors() {
 
 	assert_eq!(
 		Values.MountainOwnedRoutes,
-
 		vec![
 			"dialog".to_string(),
-
 			"nativeDialog".to_string(),
-
 			"nativeHost".to_string(),
-
 			"window".to_string()
 		]
 	);
 
 	assert_eq!(
 		Values.ShimLevels,
-
 		vec![
 			"None".to_string(),
-
 			"Proxy".to_string(),
-
 			"Replace".to_string(),
-
 			"Own".to_string(),
-
 			"Preempt".to_string()
 		]
 	);
@@ -226,13 +197,11 @@ fn ingest_reuses_the_rust_tables_and_compiled_descriptors() {
 		Values.ProfileEnvs["production-ipc"]
 			.get("NODE_ENV")
 			.map(String::as_str),
-
 		Some("production")
 	);
 
 	assert_eq!(
 		Values.ProfileEnvs["production-ipc"].get("TierIPC").map(String::as_str),
-
 		Some("Mountain")
 	);
 
@@ -243,7 +212,6 @@ fn ingest_reuses_the_rust_tables_and_compiled_descriptors() {
 
 #[test]
 fn machine_is_deterministic_complete_and_internally_consistent() {
-
 	let Root = root();
 
 	let Options = Run::Options { Write: false, Services: false };
@@ -261,7 +229,6 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(
 		First.State["PlanDigest"], Second.State["PlanDigest"],
-
 		"plan digest is deterministic"
 	);
 
@@ -279,31 +246,26 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(
 		First.Certificate["Metadata"]["PlanDigest"].as_str(),
-
 		Some(ExpectedDigest.as_str())
 	);
 
 	assert_eq!(
 		First.Certificate["Schema"].as_str(),
-
 		Some("Land.Certificate/1")
 	);
 
 	assert_eq!(
 		First.Certificate["Domain"].as_str(),
-
 		Some("Maintain.KnowledgeDCE")
 	);
 
 	assert_eq!(
 		First.Certificate["Machine"].as_str(),
-
 		Some("land-derivation/1")
 	);
 
 	assert_eq!(
 		First.Certificate["Metadata"]["OutputSchema"].as_str(),
-
 		Some("knowledge-dce/5")
 	);
 
@@ -314,9 +276,7 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert!(
 		Hosted::Certificate::Verify(&Parsed).is_empty(),
-
 		"canonical certificate verifies: {:?}",
-
 		Hosted::Certificate::Verify(&Parsed)
 	);
 
@@ -338,7 +298,6 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(
 		json_text(&Plan["Summary"]["TierExtras"]),
-
 		"[\"CommandEventBroadcast\"]"
 	);
 
@@ -361,9 +320,7 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 		for Prefix in ["dialog", "nativeDialog", "nativeHost", "window"] {
 			assert_eq!(
 				Profile["RouteDispatch"][Prefix].as_str(),
-
 				Some("Mountain"),
-
 				"{Name}:{Prefix}"
 			);
 		}
@@ -382,7 +339,6 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(
 		Production["Defines"]["__INCREMENT__"].as_str(),
-
 		Some("\"PRODUCTION-Unversioned\"")
 	);
 
@@ -401,25 +357,21 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(
 		json_text(&Assets["production-embedded"]),
-
 		"{\"EmbeddedAssets\":true,\"SchemeAssets\":\"Embedded\"}"
 	);
 
 	assert_eq!(
 		json_text(&Assets["debug-embedded"]),
-
 		"{\"EmbeddedAssets\":true,\"SchemeAssets\":\"FileSystem\"}"
 	);
 
 	assert_eq!(
 		json_text(&Assets["production-server"]),
-
 		"{\"EmbeddedAssets\":false,\"SchemeAssets\":\"Embedded\"}"
 	);
 
 	assert_eq!(
 		json_text(&Assets["production-ipc"]),
-
 		"{\"EmbeddedAssets\":true,\"SchemeAssets\":\"Embedded\"}"
 	);
 
@@ -427,7 +379,6 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 	// host `Tauri` (FileSystem scheme, Bundled preset) and still embeds.
 	assert_eq!(
 		json_text(&Assets["bundler-preparation"]),
-
 		"{\"EmbeddedAssets\":true,\"SchemeAssets\":\"FileSystem\"}"
 	);
 
@@ -437,7 +388,6 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(
 		json_text(&IPC_View["Prefixes"]),
-
 		json_text(&serde_json::Value::Array(
 			Production["RouteDispatch"]
 				.as_object()
@@ -473,7 +423,6 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(
 		Plan["Summary"]["ProfileIPCTiers"].as_object().map(|Each| Each.len()),
-
 		Some(96)
 	);
 
@@ -483,13 +432,11 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(
 		Node_First["Defines"]["__LandTier_IPC__"].as_str(),
-
 		Some("\"Node\"")
 	);
 
 	assert_eq!(
 		Node_First["Defines"]["import.meta.env.TierIPC"].as_str(),
-
 		Some("\"Node\"")
 	);
 
@@ -535,22 +482,18 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(
 		First.Certificate["Metadata"]["Counts"]["Variants"].as_u64(),
-
 		Some(672)
 	);
 
 	assert_eq!(
 		First.Certificate["Metadata"]["Counts"]["PruneCandidates"].as_u64(),
-
 		Some(0),
-
 		"services skipped: no prune candidates"
 	);
 }
 
 #[test]
 fn stage_keys_change_when_a_decision_changes() {
-
 	let Root = root();
 
 	let Ingested = Ingest::Fn(&Root).expect("ingest");
@@ -578,9 +521,7 @@ fn stage_keys_change_when_a_decision_changes() {
 
 	assert_ne!(
 		JSON::SHA256(&JSON::Canonical(&Tampered.View_JSON())),
-
 		Before,
-
 		"one changed tier literal changes the decision digest"
 	);
 
@@ -600,18 +541,13 @@ fn stage_keys_change_when_a_decision_changes() {
 
 #[test]
 fn canonical_and_pretty_json_are_sorted_key_deterministic() {
-
 	let Value = JSON::Object(vec![
 		("Zed", serde_json::Value::from(1u64)),
-
 		("Alpha", serde_json::Value::String("x".to_string())),
-
 		(
 			"Nested",
-
 			JSON::Object(vec![
 				("B", serde_json::Value::Null),
-
 				("A", serde_json::Value::Bool(true)),
 			]),
 		),
@@ -619,30 +555,24 @@ fn canonical_and_pretty_json_are_sorted_key_deterministic() {
 
 	assert_eq!(
 		JSON::Canonical(&Value),
-
 		"{\"Alpha\":\"x\",\"Nested\":{\"A\":true,\"B\":null},\"Zed\":1}"
 	);
 
 	assert_eq!(
 		JSON::Pretty(&Value),
-
 		"{\n  \"Alpha\": \"x\",\n  \"Nested\": {\n    \"A\": true,\n    \"B\": null\n  },\n  \"Zed\": 1\n}\n"
 	);
 
 	assert_eq!(
 		JSON::SHA256("abc"),
-
 		"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 	);
 }
 
 #[test]
 fn knowledge_dce_validator_skips_without_artifacts_and_flags_partial_artifacts()
-
 {
-
 	use ::ValidateModel::{Options, Report};
-
 	use LibraryMaintain::Validate::Check;
 
 	let Fixture =
@@ -665,9 +595,7 @@ fn knowledge_dce_validator_skips_without_artifacts_and_flags_partial_artifacts()
 				&& Each.Check == "knowledge-DCE artifacts"
 				&& Each.Detail.contains("skipped")
 		}),
-
 		"{:?}",
-
 		Empty.Results
 	);
 
@@ -686,9 +614,7 @@ fn knowledge_dce_validator_skips_without_artifacts_and_flags_partial_artifacts()
 				&& Each.Check == "knowledge-DCE artifacts complete"
 				&& Each.Detail.contains("must both exist")
 		}),
-
 		"{:?}",
-
 		Partial.Results
 	);
 

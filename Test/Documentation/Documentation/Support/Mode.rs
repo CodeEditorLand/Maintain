@@ -1,7 +1,7 @@
 //! # Test::Documentation::Documentation::Support::Mode: Set one file's mode, so a write that should not happen would fail.
 
 /// Set one file's mode, so a write that should not happen would fail.
-pub(crate) fn Fn(File:&Path, Bits:u32) {
+pub(crate) fn Fn(File: &Path, Bits: u32) {
 	let mut Permissions = fs::metadata(File).expect("metadata").permissions();
 
 	#[cfg(unix)]
@@ -19,7 +19,4 @@ pub(crate) fn Fn(File:&Path, Bits:u32) {
 	fs::set_permissions(File, Permissions).expect("permissions");
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};

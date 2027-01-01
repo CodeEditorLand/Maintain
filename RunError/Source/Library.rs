@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `RunErrorRunError`: closed set of failure variants, each naming the layer that failed.
+//! - `RunErrorRunError`: closed set of failure variants, each naming the layer
+//!   that failed.
 //! - `IO` and `JSON` wrap `io::Error` and `serde_json::Error` via `#[from]` so
 //!   the cause keeps its type.
 //! - `Result::RunErrorResultType<T>` is `std::result::Result<T, Enum>`.
@@ -107,12 +108,13 @@ pub mod Result {
 	//!
 	//! ## Contract
 	//!
-	//! - `Type<T>`: alias for `std::result::Result<T, RunError::RunErrorRunError>`.
+	//! - `Type<T>`: alias for `std::result::Result<T,
+	//!   RunError::RunErrorRunError>`.
 	//!
 	//! ## Limits
 	//!
-	//! - Nothing at this level: type alias; `RunError::RunErrorRunError` owns every failure
-	//!   variant.
+	//! - Nothing at this level: type alias; `RunError::RunErrorRunError` owns
+	//!   every failure variant.
 
 	/// The result every fallible run step returns.
 	pub type RunErrorResultType<T> =

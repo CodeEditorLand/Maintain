@@ -2,35 +2,37 @@
 
 /// Reconcile one observation against the offer that asked for it.
 pub(in crate::Exchange) fn Fn(
-	Receipt:&str,
+	Receipt: &str,
 
-	Observation:&Observation,
+	Observation: &Observation,
 
-	Offer:&Offer,
+	Offer: &Offer,
 ) -> Reconciled {
-
 	Reconciled {
-		ArtifactHash:Observation.ArtifactHash.clone(),
+		ArtifactHash: Observation.ArtifactHash.clone(),
 
-		Offer:Observation.Offer.clone(),
+		Offer: Observation.Offer.clone(),
 
-		Producer:Observation.Context.clone(),
+		Producer: Observation.Context.clone(),
 
-		Receipt:Receipt.to_owned(),
+		Receipt: Receipt.to_owned(),
 
-		Revision:Offer.Revision.clone(),
+		Revision: Offer.Revision.clone(),
 
-		Schema:Schema.to_owned(),
+		Schema: Schema.to_owned(),
 
-		Stage:Observation.Stage.clone(),
+		Stage: Observation.Stage.clone(),
 
-		Surface:Observation.Surface.clone(),
+		Surface: Observation.Surface.clone(),
 	}
 }
 
 use Intake::{
 	Contract::Schema::Const as Schema,
-	Record::{Observation::RecordObservation as Observation, Offer::RecordOffer as Offer},
+	Record::{
+		Observation::RecordObservation as Observation,
+		Offer::RecordOffer as Offer,
+	},
 };
 
 use super::Reconciled::RecordReconciled as Reconciled;

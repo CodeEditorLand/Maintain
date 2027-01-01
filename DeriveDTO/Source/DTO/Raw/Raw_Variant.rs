@@ -12,20 +12,17 @@
 /// One parsed variant before type resolution.
 #[derive(Debug, Clone)]
 pub struct RawRaw_Variant {
+	pub Name: String,
 
-	pub Name:String,
+	pub Wire_Name: String,
 
-	pub Wire_Name:String,
+	pub Aliases: Vec<String>,
 
-	pub Aliases:Vec<String>,
-
-	pub Payload:Option<Raw_Type>,
+	pub Payload: Option<Raw_Type>,
 }
 
-
 /// Validates one RawRaw_Variant row: Name is required.
-pub fn Validate_RawRaw_Variant(Body:&RawRaw_Variant) -> Result<(), String> {
-
+pub fn Validate_RawRaw_Variant(Body: &RawRaw_Variant) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("DeriveDTORawRaw_Variant: Name is required"));
 	}
@@ -36,13 +33,9 @@ pub fn Validate_RawRaw_Variant(Body:&RawRaw_Variant) -> Result<(), String> {
 // Canonical DeriveDTORawRaw_Variant Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RawRaw_VariantKind,
-
 	"DeriveDTORawRaw_Variant",
-
 	RawRaw_Variant,
-
 	Columns = ["Name", "Wire_Name", "Aliases", "Payload"],
-
 	Validate = Validate_RawRaw_Variant
 );
 
@@ -50,10 +43,12 @@ Carrier::Define_Container_Kind!(
 pub type RawRaw_VariantContainer = Carrier::Row<RawRaw_VariantKind>;
 
 impl RawRaw_Variant {
-
 	/// Wraps this RawRaw_Variant row as one canonical Container row.
 	pub fn As_Container(&self) -> RawRaw_VariantContainer {
-		RawRaw_VariantContainer::From_Body(format!("DeriveDTORawRaw_Variant:{}", self.Name), self.clone())
+		RawRaw_VariantContainer::From_Body(
+			format!("DeriveDTORawRaw_Variant:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 

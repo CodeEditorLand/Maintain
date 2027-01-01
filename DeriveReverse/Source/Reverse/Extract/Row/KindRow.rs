@@ -6,21 +6,19 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Extract::Row`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveReverse::Reverse::Extract::Row`; the parent module owns
+//!   the shared contract.
 
 /// One `RouteKindOverrides` route row.
 #[derive(serde::Deserialize, Clone)]
 pub struct RowKindRow {
+	pub Key: String,
 
-	pub Key:String,
-
-	pub Kinds:Vec<String>,
+	pub Kinds: Vec<String>,
 }
 
 /// Validates one RowKindRow row: Key is required.
-pub fn Validate_RowKindRow(Body:&RowKindRow) -> Result<(), String> {
-
+pub fn Validate_RowKindRow(Body: &RowKindRow) -> Result<(), String> {
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("DeriveReverseRowKindRow: Key is required"));
 	}
@@ -31,13 +29,9 @@ pub fn Validate_RowKindRow(Body:&RowKindRow) -> Result<(), String> {
 // Canonical DeriveReverseRowKindRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RowKindRowKind,
-
 	"DeriveReverseRowKindRow",
-
 	RowKindRow,
-
 	Columns = ["Key", "Kinds"],
-
 	Validate = Validate_RowKindRow
 );
 
@@ -45,9 +39,11 @@ Carrier::Define_Container_Kind!(
 pub type RowKindRowContainer = Carrier::Row<RowKindRowKind>;
 
 impl RowKindRow {
-
 	/// Wraps this RowKindRow row as one canonical Container row.
 	pub fn As_Container(&self) -> RowKindRowContainer {
-		RowKindRowContainer::From_Body(format!("DeriveReverseRowKindRow:{}", self.Key), self.clone())
+		RowKindRowContainer::From_Body(
+			format!("DeriveReverseRowKindRow:{}", self.Key),
+			self.clone(),
+		)
 	}
 }

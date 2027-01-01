@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module
+//!   owns the shared contract.
 
 /// One named function in a file.
-pub fn Fn<'a>(Source:&'a File, Name:&str) -> Option<&'a syn::ItemFn> {
-
+pub fn Fn<'a>(Source: &'a File, Name: &str) -> Option<&'a syn::ItemFn> {
 	for Each in &Source.items {
 		match Each {
 			Item::Fn(Value) => {

@@ -5,4 +5,4 @@
 //! - `Const`: the Vine source tree the channel scan reads.
 
 /// The Vine source tree the channel scan reads.
-pub const Const:&str = "Element/Vine/Configuration/Source";
+pub const Const: &str = "Element/Vine/Configuration/Source";

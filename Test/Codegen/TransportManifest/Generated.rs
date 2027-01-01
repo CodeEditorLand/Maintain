@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Coverage_Negative`; manual-emission source checks
-//!   live in the generation emission gate fixtures (`Test::Gate::Generation::
-//!   UnallowlistedSpliceIsRefused`).
+//! - `Schema index`: declares `Coverage_Negative`; manual-emission source
+//!   checks live in the generation emission gate fixtures
+//!   (`Test::Gate::Generation:: UnallowlistedSpliceIsRefused`).
 //!
 //! ## Limits
 //!

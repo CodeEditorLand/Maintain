@@ -4,40 +4,39 @@
 /// node service with node consumers.
 #[test]
 fn Wire_Renders_An_In_Process_Note_For_A_Node_Service_With_Node_Consumers() {
-
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-substitute-inprocess", "tree");
 
 	let Knowledge = Root.join("Knowledge.redb");
 
 	let Service = Store::Contract::Service::Type {
-		Dependents:2,
+		Dependents: 2,
 
-		Derivation:String::from("test"),
+		Derivation: String::from("test"),
 
-		ID:String::from("agentHostStateManager"),
+		ID: String::from("agentHostStateManager"),
 
-		Line:Some(1),
+		Line: Some(1),
 
-		Module:String::from("vs/agentHostStateManager.ts"),
+		Module: String::from("vs/agentHostStateManager.ts"),
 
-		Resolution:Store::Contract::Service::Resolution {
-			Evidence:String::from("createDecorator"),
+		Resolution: Store::Contract::Service::Resolution {
+			Evidence: String::from("createDecorator"),
 
-			Key:String::from("ID"),
+			Key: String::from("ID"),
 
-			Mechanism:String::from("createDecorator"),
+			Mechanism: String::from("createDecorator"),
 
-			Module:String::from("vs/instantiation.ts"),
+			Module: String::from("vs/instantiation.ts"),
 		},
 
-		Side:String::from("node"),
+		Side: String::from("node"),
 
-		SourceSHA256:None,
+		SourceSHA256: None,
 
-		Symbol:String::from("IAgentHostStateManager"),
+		Symbol: String::from("IAgentHostStateManager"),
 
-		Type:String::new(),
+		Type: String::new(),
 	};
 
 	Store::Contract::Service::Write(&Knowledge, &[Service])
@@ -47,28 +46,26 @@ fn Wire_Renders_An_In_Process_Note_For_A_Node_Service_With_Node_Consumers() {
 
 	Store::Projection::Consumer::Write(
 		&Knowledge,
-
 		&vec![
 			Store::Projection::Consumer::Type {
-				Service:String::from(Key),
+				Service: String::from(Key),
 
-				Symbol:String::from("IAgentHostStateManager"),
+				Symbol: String::from("IAgentHostStateManager"),
 
-				Module:String::from("vs/agentHost/node/agentHostMain.ts"),
+				Module: String::from("vs/agentHost/node/agentHostMain.ts"),
 
-				Context:String::from("node"),
+				Context: String::from("node"),
 			},
-
 			Store::Projection::Consumer::Type {
-				Service:String::from(Key),
+				Service: String::from(Key),
 
-				Symbol:String::from("IAgentHostStateManager"),
+				Symbol: String::from("IAgentHostStateManager"),
 
-				Module:String::from(
+				Module: String::from(
 					"vs/agentHost/node/agentHostChatOwnershipService.ts",
 				),
 
-				Context:String::from("node"),
+				Context: String::from("node"),
 			},
 		],
 	)

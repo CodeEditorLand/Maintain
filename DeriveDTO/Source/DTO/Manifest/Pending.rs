@@ -13,861 +13,732 @@
 /// One Mountain wire type still waiting for a Common DTO.
 #[derive(Debug, Clone, Copy)]
 pub struct ManifestPending {
-
 	/// Mountain source path, repo-relative.
-	pub Path:&'static str,
+	pub Path: &'static str,
 
 	/// The serde-derived Rust item name.
-	pub Struct:&'static str,
+	pub Struct: &'static str,
 
 	/// The Common DTO family the shape belongs to.
-	pub Family:&'static str,
+	pub Family: &'static str,
 
 	/// The missing Common shape.
-	pub Missing:&'static str,
+	pub Missing: &'static str,
 
 	/// The Common owner that will add the shape.
-	pub Owner:&'static str,
+	pub Owner: &'static str,
 }
 
 /// Every Mountain wire type still waiting for a Common DTO, in manifest order.
-pub const Const:&[ManifestPending] = &[
+pub const Const: &[ManifestPending] = &[
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Editor/Keybindings/KeybindingEntry.rs",
 
-		Path:"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Editor/Keybindings/KeybindingEntry.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "Keybinding",
 
-		Family:"Keybinding",
+		Missing: "Common Keybinding has no DTO module for KeybindingEntry.",
 
-		Missing:"Common Keybinding has no DTO module for KeybindingEntry.",
-
-		Owner:"Common::Keybinding",
+		Owner: "Common::Keybinding",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/Environment/Language/KeybindingProvider/State/KeybindingRule.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Environment/Language/KeybindingProvider/State/KeybindingRule.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "Keybinding",
 
-		Family:"Keybinding",
+		Missing: "Common Keybinding has no DTO module for KeybindingRule.",
 
-		Missing:"Common Keybinding has no DTO module for KeybindingRule.",
-
-		Owner:"Common::Keybinding",
+		Owner: "Common::Keybinding",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/RPC/Service/Telemetry/TraceSpan.rs",
 
-		Path:"Element/Mountain/Configuration/Source/RPC/Service/Telemetry/TraceSpan.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "Telemetry",
 
-		Family:"Telemetry",
+		Missing: "Common Telemetry has no DTO module for TraceSpan.",
 
-		Missing:"Common Telemetry has no DTO module for TraceSpan.",
-
-		Owner:"Common::Telemetry",
+		Owner: "Common::Telemetry",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/RPC/Service/Telemetry/ServiceMetrics.rs",
 
-		Path:"Element/Mountain/Configuration/Source/RPC/Service/Telemetry/ServiceMetrics.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "Telemetry",
 
-		Family:"Telemetry",
+		Missing: "Common Telemetry has no DTO module for ServiceMetrics.",
 
-		Missing:"Common Telemetry has no DTO module for ServiceMetrics.",
-
-		Owner:"Common::Telemetry",
+		Owner: "Common::Telemetry",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/RPC/Service/Vine/VineServiceStatus.rs",
 
-		Path:"Element/Mountain/Configuration/Source/RPC/Service/Vine/VineServiceStatus.rs",
+		Struct: "Enum",
 
-		Struct:"Enum",
+		Family: "Vine",
 
-		Family:"Vine",
+		Missing: "Common has no Vine DTO module for VineServiceStatus.",
 
-		Missing:"Common has no Vine DTO module for VineServiceStatus.",
-
-		Owner:"Common::Vine",
+		Owner: "Common::Vine",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/RPC/Service/Vine/VineConnectionInfo.rs",
 
-		Path:"Element/Mountain/Configuration/Source/RPC/Service/Vine/VineConnectionInfo.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "Vine",
 
-		Family:"Vine",
+		Missing: "Common has no Vine DTO module for VineConnectionInfo.",
 
-		Missing:"Common has no Vine DTO module for VineConnectionInfo.",
-
-		Owner:"Common::Vine",
+		Owner: "Common::Vine",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/Binary/IPC/Workspace/VineSubscribeCommand/NotificationFramePayload.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Binary/IPC/Workspace/VineSubscribeCommand/NotificationFramePayload.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "Vine",
 
-		Family:"Vine",
+		Missing: "Common has no Vine DTO module for NotificationFramePayload.",
 
-		Missing:"Common has no Vine DTO module for NotificationFramePayload.",
-
-		Owner:"Common::Vine",
+		Owner: "Common::Vine",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/RPC/Service/Commands/Command.rs",
 
-		Path:"Element/Mountain/Configuration/Source/RPC/Service/Commands/Command.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "Command",
 
-		Family:"Command",
+		Missing: "Common Command has no DTO module for Command::Struct.",
 
-		Missing:"Common Command has no DTO module for Command::Struct.",
-
-		Owner:"Common::Command",
+		Owner: "Common::Command",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider/Types/UserInterfaceRequest.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider/Types/UserInterfaceRequest.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "UserInterface",
 
-		Family:"UserInterface",
+		Missing: "Common UserInterface::DTO lacks the UserInterfaceRequest<TPayload> envelope.",
 
-		Missing:"Common UserInterface::DTO lacks the UserInterfaceRequest<TPayload> envelope.",
-
-		Owner:"Common::UserInterface",
+		Owner: "Common::UserInterface",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Messaging/Types/WebviewMessage.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Messaging/Types/WebviewMessage.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "Webview",
 
-		Family:"Webview",
+		Missing: "Common Webview::DTO lacks WebviewMessage.",
 
-		Missing:"Common Webview::DTO lacks WebviewMessage.",
-
-		Owner:"Common::Webview",
+		Owner: "Common::Webview",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/WebviewMessage.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/WebviewMessage.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "Webview",
 
-		Family:"Webview",
+		Missing: "Common Webview::DTO lacks WebviewMessage.",
 
-		Missing:"Common Webview::DTO lacks WebviewMessage.",
-
-		Owner:"Common::Webview",
+		Owner: "Common::Webview",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/ConfigurationBridge/ConfigurationStatus.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/ConfigurationBridge/ConfigurationStatus.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks ConfigurationStatus.",
 
-		Missing:"Common IPC::DTO lacks ConfigurationStatus.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/ChannelServer/Contract/ChannelFrame.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/ChannelServer/Contract/ChannelFrame.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks ChannelFrame.",
 
-		Missing:"Common IPC::DTO lacks ChannelFrame.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/ChannelServer/Contract/ChannelReply.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/ChannelServer/Contract/ChannelReply.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks ChannelReply.",
 
-		Missing:"Common IPC::DTO lacks ChannelReply.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Server/TauriIPCMessage.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Server/TauriIPCMessage.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks TauriIPCMessage.",
 
-		Missing:"Common IPC::DTO lacks TauriIPCMessage.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Server/ConnectionStatus.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Server/ConnectionStatus.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks the TauriIPCServer ConnectionStatus.",
 
-		Missing:"Common IPC::DTO lacks the TauriIPCServer ConnectionStatus.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Security/EncryptedMessage.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Security/EncryptedMessage.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks EncryptedMessage.",
 
-		Missing:"Common IPC::DTO lacks EncryptedMessage.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/Common/ServiceInfo/ServiceState.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/Common/ServiceInfo/ServiceState.rs",
+		Struct: "Enum",
 
-		Struct:"Enum",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks ServiceState.",
 
-		Missing:"Common IPC::DTO lacks ServiceState.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/Common/ServiceInfo/ServicePerformance.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/Common/ServiceInfo/ServicePerformance.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks ServicePerformance.",
 
-		Missing:"Common IPC::DTO lacks ServicePerformance.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/Common/ServiceInfo/ServiceInfo.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/Common/ServiceInfo/ServiceInfo.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks ServiceInfo.",
 
-		Missing:"Common IPC::DTO lacks ServiceInfo.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/Common/ServiceInfo/ServiceEndpoint.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/Common/ServiceInfo/ServiceEndpoint.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks ServiceEndpoint.",
 
-		Missing:"Common IPC::DTO lacks ServiceEndpoint.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/Common/PerformanceMetrics/PerformanceMetrics.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/Common/PerformanceMetrics/PerformanceMetrics.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks PerformanceMetrics.",
 
-		Missing:"Common IPC::DTO lacks PerformanceMetrics.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/AdvancedFeatures/PerformanceStats.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/AdvancedFeatures/PerformanceStats.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks PerformanceStats.",
 
-		Missing:"Common IPC::DTO lacks PerformanceStats.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/AdvancedFeatures/CollaborationSession.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/AdvancedFeatures/CollaborationSession.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks CollaborationSession.",
 
-		Missing:"Common IPC::DTO lacks CollaborationSession.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/AdvancedFeatures/CollaborationPermissions.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/AdvancedFeatures/CollaborationPermissions.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks CollaborationPermissions.",
 
-		Missing:"Common IPC::DTO lacks CollaborationPermissions.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/WindDesktopConfiguration.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/WindDesktopConfiguration.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks WindDesktopConfiguration.",
 
-		Missing:"Common IPC::DTO lacks WindDesktopConfiguration.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/Profiles.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/Profiles.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks Profiles.",
 
-		Missing:"Common IPC::DTO lacks Profiles.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/OSInfo.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/OSInfo.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks OSInfo.",
 
-		Missing:"Common IPC::DTO lacks OSInfo.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/Logger.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/Logger.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks Logger.",
 
-		Missing:"Common IPC::DTO lacks Logger.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/FileToOpenOrCreate.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/FileToOpenOrCreate.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks FileToOpenOrCreate.",
 
-		Missing:"Common IPC::DTO lacks FileToOpenOrCreate.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/FileToDiff.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/FileToDiff.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks FileToDiff.",
 
-		Missing:"Common IPC::DTO lacks FileToDiff.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/FilesToWait.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/FilesToWait.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks FilesToWait.",
 
-		Missing:"Common IPC::DTO lacks FilesToWait.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/WindAdvancedSync/Document/SyncStatus.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/WindAdvancedSync/Document/SyncStatus.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks SyncStatus.",
 
-		Missing:"Common IPC::DTO lacks SyncStatus.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/WindAdvancedSync/UI/RealTimeUpdate.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/WindAdvancedSync/UI/RealTimeUpdate.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks RealTimeUpdate.",
 
-		Missing:"Common IPC::DTO lacks RealTimeUpdate.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/HealthMonitor.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/HealthMonitor.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks StatusReporter::HealthMonitor.",
 
-		Missing:"Common IPC::DTO lacks StatusReporter::HealthMonitor.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/HealthIssueType.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/HealthIssueType.rs",
+		Struct: "Enum",
 
-		Struct:"Enum",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks StatusReporter::HealthIssueType.",
 
-		Missing:"Common IPC::DTO lacks StatusReporter::HealthIssueType.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/HealthIssue.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/HealthIssue.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks StatusReporter::HealthIssue.",
 
-		Missing:"Common IPC::DTO lacks StatusReporter::HealthIssue.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/ConnectionStatus.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/ConnectionStatus.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks StatusReporter::ConnectionStatus.",
 
-		Missing:"Common IPC::DTO lacks StatusReporter::ConnectionStatus.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/ComprehensiveStatusReport.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/ComprehensiveStatusReport.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks StatusReporter::ComprehensiveStatusReport.",
 
-		Missing:"Common IPC::DTO lacks StatusReporter::ComprehensiveStatusReport.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/SeverityLevel.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/SeverityLevel.rs",
+		Struct: "Enum",
 
-		Struct:"Enum",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks StatusReporter::SeverityLevel.",
 
-		Missing:"Common IPC::DTO lacks StatusReporter::SeverityLevel.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceStatus.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceStatus.rs",
+		Struct: "Enum",
 
-		Struct:"Enum",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks StatusReporter::ServiceStatus.",
 
-		Missing:"Common IPC::DTO lacks StatusReporter::ServiceStatus.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceRegistry.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceRegistry.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks StatusReporter::ServiceRegistry.",
 
-		Missing:"Common IPC::DTO lacks StatusReporter::ServiceRegistry.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceMetrics.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceMetrics.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks StatusReporter::ServiceMetrics.",
 
-		Missing:"Common IPC::DTO lacks StatusReporter::ServiceMetrics.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceInfo.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceInfo.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks StatusReporter::ServiceInfo.",
 
-		Missing:"Common IPC::DTO lacks StatusReporter::ServiceInfo.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/PerformanceMetrics.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/PerformanceMetrics.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks StatusReporter::PerformanceMetrics.",
 
-		Missing:"Common IPC::DTO lacks StatusReporter::PerformanceMetrics.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/MessageStats.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/MessageStats.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks StatusReporter::MessageStats.",
 
-		Missing:"Common IPC::DTO lacks StatusReporter::MessageStats.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/IPCStatusReport.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/IPCStatusReport.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks StatusReporter::IPCStatusReport.",
 
-		Missing:"Common IPC::DTO lacks StatusReporter::IPCStatusReport.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/Common/HealthStatus/HealthMonitor.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/Common/HealthStatus/HealthMonitor.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks HealthStatus::HealthMonitor.",
 
-		Missing:"Common IPC::DTO lacks HealthStatus::HealthMonitor.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/Common/HealthStatus/HealthIssue.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/Common/HealthStatus/HealthIssue.rs",
+		Struct: "Enum",
 
-		Struct:"Enum",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks HealthStatus::HealthIssue.",
 
-		Missing:"Common IPC::DTO lacks HealthStatus::HealthIssue.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/Common/ConnectionStatus/ConnectionState.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/Common/ConnectionStatus/ConnectionState.rs",
+		Struct: "Enum",
 
-		Struct:"Enum",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks ConnectionState.",
 
-		Missing:"Common IPC::DTO lacks ConnectionState.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/Common/ConnectionStatus.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/Common/ConnectionStatus.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks the Common ConnectionStatus.",
 
-		Missing:"Common IPC::DTO lacks the Common ConnectionStatus.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/Common/MessageType/IPCCommand/Enum.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/Common/MessageType/IPCCommand/Enum.rs",
+		Struct: "Enum",
 
-		Struct:"Enum",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks IPCCommand::Enum.",
 
-		Missing:"Common IPC::DTO lacks IPCCommand::Enum.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/Common/MessageType/IPCCommand.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/Common/MessageType/IPCCommand.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks IPCCommand::MessageTypeIPCCommandRow.",
 
-		Missing:"Common IPC::DTO lacks IPCCommand::MessageTypeIPCCommandRow.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/Common/MessageType/IPCMessage.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/Common/MessageType/IPCMessage.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks IPCMessage.",
 
-		Missing:"Common IPC::DTO lacks IPCMessage.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/IPC/Common/MessageType/IPCResponse.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/Common/MessageType/IPCResponse.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "IPC",
 
-		Family:"IPC",
+		Missing: "Common IPC::DTO lacks IPCResponse.",
 
-		Missing:"Common IPC::DTO lacks IPCResponse.",
-
-		Owner:"Common::IPC",
+		Owner: "Common::IPC",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/ZoneRecord.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/ZoneRecord.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "DNS",
 
-		Family:"DNS",
+		Missing: "Common has no DNS DTO module for ZoneRecord.",
 
-		Missing:"Common has no DNS DTO module for ZoneRecord.",
-
-		Owner:"Common::DNS",
+		Owner: "Common::DNS",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/ForwardAllowList.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/ForwardAllowList.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "DNS",
 
-		Family:"DNS",
+		Missing: "Common has no DNS DTO module for ForwardAllowList.",
 
-		Missing:"Common has no DNS DTO module for ForwardAllowList.",
-
-		Owner:"Common::DNS",
+		Owner: "Common::DNS",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/ZoneInfo.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/ZoneInfo.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "DNS",
 
-		Family:"DNS",
+		Missing: "Common has no DNS DTO module for ZoneInfo.",
 
-		Missing:"Common has no DNS DTO module for ZoneInfo.",
-
-		Owner:"Common::DNS",
+		Owner: "Common::DNS",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/DNSResolutionResult.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/DNSResolutionResult.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "DNS",
 
-		Family:"DNS",
+		Missing: "Common has no DNS DTO module for DNSResolutionResult.",
 
-		Missing:"Common has no DNS DTO module for DNSResolutionResult.",
-
-		Owner:"Common::DNS",
+		Owner: "Common::DNS",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/DNSServerInfo.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/DNSServerInfo.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "DNS",
 
-		Family:"DNS",
+		Missing: "Common has no DNS DTO module for DNSServerInfo.",
 
-		Missing:"Common has no DNS DTO module for DNSServerInfo.",
-
-		Owner:"Common::DNS",
+		Owner: "Common::DNS",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/DNSHealthStatus.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/DNSHealthStatus.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "DNS",
 
-		Family:"DNS",
+		Missing: "Common has no DNS DTO module for DNSHealthStatus.",
 
-		Missing:"Common has no DNS DTO module for DNSHealthStatus.",
-
-		Owner:"Common::DNS",
+		Owner: "Common::DNS",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/Environment/Runtime/DiagnosticProvider/History/Entry.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Environment/Runtime/DiagnosticProvider/History/Entry.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "Diagnostic",
 
-		Family:"Diagnostic",
+		Missing: "Common Diagnostic::DTO lacks the bounded diagnostic history entry shape (Entry).",
 
-		Missing:"Common Diagnostic::DTO lacks the bounded diagnostic history entry shape (Entry).",
-
-		Owner:"Common::Diagnostic",
+		Owner: "Common::Diagnostic",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/Environment/Runtime/DiagnosticProvider/Suppression/Rule.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Environment/Runtime/DiagnosticProvider/Suppression/Rule.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "Diagnostic",
 
-		Family:"Diagnostic",
+		Missing: "Common Diagnostic::DTO lacks the diagnostic suppression rule shape (Rule).",
 
-		Missing:"Common Diagnostic::DTO lacks the diagnostic suppression rule shape (Rule).",
-
-		Owner:"Common::Diagnostic",
+		Owner: "Common::Diagnostic",
 	},
-
 	ManifestPending {
+		Path: "Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider/TerminalDataEvent.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider/TerminalDataEvent.rs",
+		Struct: "Struct",
 
-		Struct:"Struct",
+		Family: "Terminal",
 
-		Family:"Terminal",
+		Missing: "Common Terminal DTO lacks the sky://terminal/data event payload shape (TerminalDataEvent).",
 
-		Missing:"Common Terminal DTO lacks the sky://terminal/data event payload shape (TerminalDataEvent).",
-
-		Owner:"Common::Terminal",
+		Owner: "Common::Terminal",
 	},
 ];
 
 /// Validates one ManifestPending row: Path is required.
-pub fn Validate_ManifestPending(Body:&ManifestPending) -> Result<(), String> {
-
+pub fn Validate_ManifestPending(Body: &ManifestPending) -> Result<(), String> {
 	if Body.Path.trim().is_empty() {
 		return Err(String::from("DeriveDTOManifestPending: Path is required"));
 	}
@@ -878,13 +749,9 @@ pub fn Validate_ManifestPending(Body:&ManifestPending) -> Result<(), String> {
 // Canonical DeriveDTOManifestPending Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ManifestPendingKind,
-
 	"DeriveDTOManifestPending",
-
 	ManifestPending,
-
 	Columns = ["Path", "Struct", "Family", "Missing", "Owner"],
-
 	Validate = Validate_ManifestPending
 );
 
@@ -892,9 +759,11 @@ Carrier::Define_Container_Kind!(
 pub type ManifestPendingContainer = Carrier::Row<ManifestPendingKind>;
 
 impl ManifestPending {
-
 	/// Wraps this ManifestPending row as one canonical Container row.
 	pub fn As_Container(&self) -> ManifestPendingContainer {
-		ManifestPendingContainer::From_Body(format!("DeriveDTOManifestPending:{}", self.Path), self.clone())
+		ManifestPendingContainer::From_Body(
+			format!("DeriveDTOManifestPending:{}", self.Path),
+			self.clone(),
+		)
 	}
 }

@@ -20,12 +20,7 @@
 
 /// Every file under `Root` that the matcher selects; a `Root` that is already
 /// a file is returned as-is.
-pub(in crate::Process) fn Fn(
-	Root:&Path,
-
-	Matcher:&GlobSet,
-) -> Vec<PathBuf> {
-
+pub(in crate::Process) fn Fn(Root: &Path, Matcher: &GlobSet) -> Vec<PathBuf> {
 	match Root.is_file() {
 		true => return vec![Root.to_path_buf()],
 
@@ -34,16 +29,14 @@ pub(in crate::Process) fn Fn(
 
 	::Runtime::Walk::Fn::Fn(
 		Root,
-
-		|Entry:&Entry| {
+		|Entry: &Entry| {
 			match Entry.Name.to_str() {
 				Some(Name) => super::Keep::Fn(Name),
 
 				None => true,
 			}
 		},
-
-		|Entry:&Entry| Entry.File && Matcher.is_match(&Entry.Relative),
+		|Entry: &Entry| Entry.File && Matcher.is_match(&Entry.Relative),
 	)
 	.Paths
 }
@@ -51,5 +44,4 @@ pub(in crate::Process) fn Fn(
 use std::path::{Path, PathBuf};
 
 use globset::GlobSet;
-
 use ::Runtime::Walk::Entry::WalkEntryRow as Entry;

@@ -41,8 +41,7 @@ pub mod Owns;
 ///
 /// Returns an error from `Scope::Fn`, or `Enum::Git` when deleting `origin`,
 /// setting a remote URL, or adding `Parent` fails.
-pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
-
+pub fn Fn(Root: &Path, Whole: bool, DryRun: bool) -> ErrorResultType<()> {
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["configure", "remotes"]);
@@ -58,11 +57,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 	for Target in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			crate::Read::Locate::Handle::Fn(Target),
-
 			Found,
-
 			_,
-
 			continue
 		));
 
@@ -82,9 +78,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 		let Wanted = M!(Take_Some_Or(
 			crate::RemoteAccess::Access::URL::Normalise::Fn(&URL),
-
 			Found,
-
 			URL.trim().to_string()
 		));
 
@@ -116,17 +110,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 		Report::Detail(
 			Word::Write,
-
 			&[
 				&Target.Name,
-
 				&Wanted,
-
 				&format!(
 					"{}{}",
-
 					Name,
-
 					match (HasOrigin, DryRun) {
 						(true, true) => " would drop origin",
 
@@ -146,14 +135,20 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 		if HasOrigin {
 			Handle.remote_delete("origin").map_err(|Cause| {
-				RuntimeErrorEnum::Git(format!("delete origin {}: {}", Target.Name, Cause))
+				RuntimeErrorEnum::Git(format!(
+					"delete origin {}: {}",
+					Target.Name, Cause
+				))
 			})?;
 		}
 
 		match Handle.find_remote(Name) {
 			Ok(_) => {
 				Handle.remote_set_url(Name, &Wanted).map_err(|Cause| {
-					RuntimeErrorEnum::Git(format!("set-url {}: {}", Target.Name, Cause))
+					RuntimeErrorEnum::Git(format!(
+						"set-url {}: {}",
+						Target.Name, Cause
+					))
 				})?;
 			},
 
@@ -161,7 +156,6 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 				Handle.remote(Name, &Wanted).map_err(|Cause| {
 					RuntimeErrorEnum::Git(format!(
 						"add {} {}: {}",
-
 						Name, Target.Name, Cause
 					))
 				})?;
@@ -176,9 +170,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 		if Name == "Source" && !Adopt::Fn(&Handle) {
 			Report::Warn(
 				&Target.Path.display().to_string(),
-
 				Word::Write,
-
 				"pushDefault not written",
 			);
 		}
@@ -191,26 +183,19 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 			match Handle.config().ok().and_then(|Each| {
 				Some(format!(
 					"ssh://git@github.com/{}/{}.git",
-
 					Each.get_string("Parent.Owner").ok()?,
-
 					Each.get_string("Parent.Name").ok()?
 				))
 			}) {
 				Some(URL) => {
 					Report::Detail(
 						Word::Upstream,
-
 						&[
 							&Target.Name,
-
 							&URL,
-
 							::Runtime::Report::Phase::Fn(
 								DryRun,
-
 								"would add Parent",
-
 								"added Parent",
 							),
 						],
@@ -220,7 +205,6 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 						Handle.remote("Parent", &URL).map_err(|Cause| {
 							RuntimeErrorEnum::Git(format!(
 								"add Parent {}: {}",
-
 								Target.Name, Cause
 							))
 						})?;
@@ -234,22 +218,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			&Written.to_string(),
-
 			::Runtime::Report::Phase::Fn(DryRun, "to configure", "configured"),
-
 			&Clean.to_string(),
-
 			"already",
-
 			&Missing.to_string(),
-
 			"without a remote",
-
 			&Parents.to_string(),
-
 			"with a Parent",
 		],
 	);
@@ -260,7 +236,5 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Report;

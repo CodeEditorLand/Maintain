@@ -10,8 +10,7 @@
 //!   contract.
 
 /// Parse the serde attributes of one attribute list.
-pub fn Fn(Attrs:&[Attribute]) -> Serde_Info {
-
+pub fn Fn(Attrs: &[Attribute]) -> Serde_Info {
 	let mut Info = Serde_Info::default();
 
 	for Attr in Attrs {
@@ -98,11 +97,6 @@ pub fn Fn(Attrs:&[Attribute]) -> Serde_Info {
 	Info
 }
 
-use syn::{
-	Attribute,
-	Lit,
-	LitStr,
-	parse::Parser as _,
-};
+use syn::{Attribute, Lit, LitStr, parse::Parser as _};
 
 use crate::DTO::Raw::Serde_Info::RawSerde_Info as Serde_Info;

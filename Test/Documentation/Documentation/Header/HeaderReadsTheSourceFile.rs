@@ -21,12 +21,6 @@ fn HeaderReadsTheSourceFile() {
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::DocumentationCore::{
-	Header,
-	Tree,
-};
+use ::DocumentationCore::{Header, Tree};

@@ -15,18 +15,16 @@
 /// Refuses an unknown name and a recursion depth above 32 (mechanism:
 /// `Result` `Err` arms).
 pub(crate) fn Fn(
-	Name:&str,
+	Name: &str,
 
-	Into:&mut Vec<String>,
+	Into: &mut Vec<String>,
 
-	Depth:u32,
+	Depth: u32,
 ) -> Result<(), String> {
-
 	match Depth > 32 {
 		true => {
 			return Err(format!(
 				"the mechanism graph does not terminate at {}",
-
 				Name
 			));
 		},
@@ -37,16 +35,13 @@ pub(crate) fn Fn(
 	let Dependencies = match crate::Feature::Contract::Graph::Const
 		.iter()
 		.find(|Each| Each.0 == Name)
-
 	{
 		Some(It) => It.1,
 
 		None => {
 			return Err(format!(
 				"unknown mechanism `{}`; known mechanisms are {}",
-
 				Name,
-
 				crate::Feature::Contract::Known::Fn().join(", ")
 			));
 		},

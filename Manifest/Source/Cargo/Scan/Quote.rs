@@ -12,4 +12,4 @@
 /// The double quote a TOML string value is wrapped in.
 ///
 /// Named once here because four scanners below have to recognise it.
-pub const Const:char = '\u{22}';
+pub const Const: char = '\u{22}';

@@ -11,8 +11,7 @@
 //!   owns the shared contract.
 
 impl<'ast> Visit<'ast> for RoutesLiterals {
-
-	fn visit_lit_str(&mut self, Node:&'ast syn::LitStr) {
+	fn visit_lit_str(&mut self, Node: &'ast syn::LitStr) {
 		self.0.insert(Node.value());
 
 		visit::visit_lit_str(self, Node);
@@ -20,7 +19,6 @@ impl<'ast> Visit<'ast> for RoutesLiterals {
 }
 
 use Syntactic::TypeScript::Oxc::Ast::ast;
-
 use syn::visit::{self, Visit};
 
 use crate::Relay::Source::Routes::Literals::RoutesLiterals;

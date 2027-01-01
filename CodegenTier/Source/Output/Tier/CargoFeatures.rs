@@ -21,7 +21,6 @@
 
 /// The flag-to-Cargo-feature mapping rows: `(Key, Value, Feature)`.
 pub fn Rows() -> Vec<(&'static str, &'static str, &'static str)> {
-
 	::FeatureCore::Registry::Tier_Feature_Rows()
 		.iter()
 		.map(|Row| (Row.Key, Row.Value, Row.Feature))
@@ -31,7 +30,6 @@ pub fn Rows() -> Vec<(&'static str, &'static str, &'static str)> {
 /// The Cargo features a resolved environment selects through the core
 /// registry and the truthy `MistDNS` flag. Order follows the mapping rows,
 /// then `MistDNS`; duplicates are dropped.
-pub fn Of<'a>(Lookup:impl Fn(&str) -> Option<&'a str>) -> Vec<&'static str> {
-
+pub fn Of<'a>(Lookup: impl Fn(&str) -> Option<&'a str>) -> Vec<&'static str> {
 	::FeatureCore::Registry::Tier_Feature_Of(Lookup)
 }

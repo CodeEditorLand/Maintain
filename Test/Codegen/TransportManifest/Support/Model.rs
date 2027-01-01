@@ -2,8 +2,7 @@
 
 /// The derived model, once per test.
 pub(crate) fn Fn() -> Project::Model::ProjectModelRow {
-
-	static MODEL:OnceLock<Project::Model::ProjectModelRow> = OnceLock::new();
+	static MODEL: OnceLock<Project::Model::ProjectModelRow> = OnceLock::new();
 
 	MODEL
 		.get_or_init(|| {
@@ -16,8 +15,4 @@ pub(crate) fn Fn() -> Project::Model::ProjectModelRow {
 use std::sync::OnceLock;
 
 use Common::Transport::Manifest::Entry::Kind;
-
-use ::DeriveTransport::{
-	Transport,
-	Transport::Project,
-};
+use ::DeriveTransport::{Transport, Transport::Project};

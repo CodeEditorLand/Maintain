@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(LandRoot) -> Type<Record::Reconciliation::RecordReconciliation>`: compares the
-//!   Plan's `Operation` records with the Export's `Receipt` records under
-//!   `Target/Knowledge/{Plan,Export}/IPC.redb`, returning Missing, Stale,
-//!   Failed, Superseded, Foreign, Legacy, Drifted and Unverified lists.
+//! - `Fn::Fn(LandRoot) -> Type<Record::Reconciliation::RecordReconciliation>`:
+//!   compares the Plan's `Operation` records with the Export's `Receipt`
+//!   records under `Target/Knowledge/{Plan,Export}/IPC.redb`, returning
+//!   Missing, Stale, Failed, Superseded, Foreign, Legacy, Drifted and
+//!   Unverified lists.
 //! - `Projection::Fn(LandRoot) -> Type<String>`: returns the
 //!   `Family#Generation` projection the Plan requires.
 //! - `Generation::Fn(Name, Operation) -> String`: digests the family name and

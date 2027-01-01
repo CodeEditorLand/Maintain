@@ -1,8 +1,7 @@
 //! # Repository::Upkeep::Commit::Save::Record::Changed: The gitlink paths whose index entry differs from HEAD's tree.
 
 /// The gitlink paths whose index entry differs from HEAD's tree.
-pub fn Fn(Handle:&git2::Repository) -> ErrorResultType<Vec<String>> {
-
+pub fn Fn(Handle: &git2::Repository) -> ErrorResultType<Vec<String>> {
 	let Head = Handle.head().ok().and_then(|Each| Each.peel_to_tree().ok());
 
 	let Index = Handle
@@ -36,7 +35,4 @@ pub fn Fn(Handle:&git2::Repository) -> ErrorResultType<Vec<String>> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

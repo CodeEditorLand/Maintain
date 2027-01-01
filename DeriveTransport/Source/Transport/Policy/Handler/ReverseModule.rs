@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Policy::Handler`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTransport::Transport::Policy::Handler`; the parent
+//!   module owns the shared contract.
 
 /// The reverse route handler module.
-pub const Const:&str = "Protocol/Reverse.ts";
+pub const Const: &str = "Protocol/Reverse.ts";

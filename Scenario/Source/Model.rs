@@ -38,7 +38,6 @@ pub const SCHEMA_ARTIFACT: &str = "land.scenario-runner.schema/1";
 /// Report status vocabulary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Status {
-
 	/// The step met its expectation.
 	#[serde(rename = "PASS")]
 	Pass,
@@ -61,7 +60,6 @@ pub enum Status {
 }
 
 impl Status {
-
 	/// The report spelling of this status.
 	pub fn Label(&self) -> &'static str {
 		match self {
@@ -454,7 +452,6 @@ Carrier::Define_Container_Kind!(
 		"Metadata",
 		"Steps"
 	],
-
 	Validate = Validate_Definition
 );
 
@@ -462,17 +459,14 @@ Carrier::Define_Container_Kind!(
 pub type DefinitionContainer = Carrier::Row<DefinitionKind>;
 
 impl Definition {
-
 	/// Wraps this Definition row as one canonical Container row.
 	pub fn As_Container(&self) -> DefinitionContainer {
 		DefinitionContainer::From_Body(
 			format!("ScenarioDefinition:{}", self.ID),
-
 			self.clone(),
 		)
 	}
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};

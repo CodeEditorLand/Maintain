@@ -6,4 +6,5 @@
 //!   registry.
 
 /// The single source of truth for the Wind ↔ Mountain IPC channel registry.
-pub const Const:&str = ::DeriveImplementation::Implementation::Path::Common::Channel::Const;
+pub const Const: &str =
+	::DeriveImplementation::Implementation::Path::Common::Channel::Const;

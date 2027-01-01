@@ -11,14 +11,13 @@
 //!   contract.
 
 impl RecordClient {
-
 	/// The path a content-addressed record lives at.
 	///
 	/// # Errors
 	///
 	/// Returns `Err` when `Scope` is not `Map`, `Plan` or `Export`, or when
 	/// `Identity` is not 64 lowercase hex characters.
-	pub fn RecordPath(&self, Scope:&str, Identity:&str) -> Result<PathBuf> {
+	pub fn RecordPath(&self, Scope: &str, Identity: &str) -> Result<PathBuf> {
 		match matches!(Scope, "Map" | "Plan" | "Export") {
 			true => {},
 
@@ -31,7 +30,6 @@ impl RecordClient {
 			&& Identity
 				.bytes()
 				.all(|Byte| matches!(Byte, b'0'..=b'9' | b'a'..=b'f'))
-
 		{
 			true => {},
 
@@ -53,5 +51,4 @@ impl RecordClient {
 use std::path::PathBuf;
 
 use crate::Contract::Result::ContractResultType as Result;
-
 use super::RecordClient;

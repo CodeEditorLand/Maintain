@@ -10,8 +10,7 @@
 //! - One leaf of `Oracle::Build`; the parent module owns the shared contract.
 
 /// One interface property signature as a member.
-pub fn Fn(Sheet:&Sheet, Signature:&TSPropertySignature) -> Member {
-
+pub fn Fn(Sheet: &Sheet, Signature: &TSPropertySignature) -> Member {
 	let Name = match &Signature.key {
 		PropertyKey::StaticIdentifier(It) => It.name.to_string(),
 
@@ -19,32 +18,30 @@ pub fn Fn(Sheet:&Sheet, Signature:&TSPropertySignature) -> Member {
 	};
 
 	Member {
-		Coverage:Coverage::Declared,
+		Coverage: Coverage::Declared,
 
-		Evidence:Sheet.Record(Signature.span),
+		Evidence: Sheet.Record(Signature.span),
 
-		Kind:MemberKind::Property,
+		Kind: MemberKind::Property,
 
 		Name,
 
-		Optional:Signature.optional,
+		Optional: Signature.optional,
 
-		Parameters:Vec::new(),
+		Parameters: Vec::new(),
 
-		Static:false,
+		Static: false,
 
-		Type:Signature.type_annotation.as_ref().map(|Each| {
+		Type: Signature.type_annotation.as_ref().map(|Each| {
 			Slice(Sheet.Text, Each.type_annotation.span()).to_string()
 		}),
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	PropertyKey,
-	TSPropertySignature,
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{PropertyKey, TSPropertySignature},
+	GetSpan,
 };
-
-use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::{
 	Module::Sheet::ModuleSheet as Sheet,

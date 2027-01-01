@@ -2,22 +2,21 @@
 
 #[test]
 fn Machine_Module_TypeChecks_Rendered_Module() {
-
 	let Bad = New_Module(Module_Body {
-		Sections:vec![Section::Declaration(New_Patch(Patch_Body {
-			Name:"Bad".to_string(),
+		Sections: vec![Section::Declaration(New_Patch(Patch_Body {
+			Name: "Bad".to_string(),
 
-			Value:Value::String("not a number".to_string()),
+			Value: Value::String("not a number".to_string()),
 
-			Kind:Kind::Const,
+			Kind: Kind::Const,
 
-			Export:true,
+			Export: true,
 
-			Doc:None,
+			Doc: None,
 
-			Type:Some("number".to_string()),
+			Type: Some("number".to_string()),
 
-			Members:Vec::new(),
+			Members: Vec::new(),
 		}))],
 	});
 
@@ -26,25 +25,24 @@ fn Machine_Module_TypeChecks_Rendered_Module() {
 
 	assert!(
 		Error.contains("TS2322"),
-
 		"Machine::Entry::Module::Fn reports the tsrs diagnostic: {Error}"
 	);
 
 	Run_Module(&New_Module(Module_Body {
-		Sections:vec![Section::Declaration(New_Patch(Patch_Body {
-			Name:"Good".to_string(),
+		Sections: vec![Section::Declaration(New_Patch(Patch_Body {
+			Name: "Good".to_string(),
 
-			Value:Value::Number(1.0),
+			Value: Value::Number(1.0),
 
-			Kind:Kind::Const,
+			Kind: Kind::Const,
 
-			Export:true,
+			Export: true,
 
-			Doc:None,
+			Doc: None,
 
-			Type:Some("number".to_string()),
+			Type: Some("number".to_string()),
 
-			Members:Vec::new(),
+			Members: Vec::new(),
 		}))],
 	}))
 	.expect("a well-typed module renders");
@@ -55,16 +53,13 @@ use Syntactic::TypeScript::{
 	Model::{
 		Declare::{
 			Kind::DeclareKindEnum as Kind,
-			Patch::{
-				Body as Patch_Body,
-				New as New_Patch,
-			},
+			Patch::{Body as Patch_Body, New as New_Patch},
 		},
 		Module::{
 			Body as Module_Body,
+			ModelModule as Module,
 			New as New_Module,
 			Section::ModuleSection as Section,
-			ModelModule as Module,
 		},
 		Value::ModelValueEnum as Value,
 	},

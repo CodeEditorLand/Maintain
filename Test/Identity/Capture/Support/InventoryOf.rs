@@ -2,13 +2,8 @@
 
 /// The inventory of this package.
 pub(crate) fn Fn() -> Inventory::IdentityInventory {
-
 	Inventory::Read::Fn(&crate::Support::Package::Fn())
 		.expect("the inventory reads this package")
 }
 
-use Identity::{
-	Capture,
-	Inventory,
-	IdentityIdentity,
-};
+use Identity::{Capture, IdentityIdentity, Inventory};

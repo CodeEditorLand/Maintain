@@ -30,7 +30,6 @@
 /// be resolved, the Tokio runtime cannot start, the Rest `Watch --Live` verb
 /// cannot be parsed, or the watcher returns an error.
 pub fn Fn(Port: Option<u16>, Variant: Option<String>) -> ErrorResultType<()> {
-
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	let From_Env = Hosted::Environment::Read::String("LiveReloadPort");
@@ -57,7 +56,6 @@ pub fn Fn(Port: Option<u16>, Variant: Option<String>) -> ErrorResultType<()> {
 
 	Hosted::Execution::Runtime::Block_On_Owned(
 		&Runtime,
-
 		Rest::CLI::Run::Fn::Fn(Some(Verb)),
 	)
 	.map_err(|Cause| {

@@ -10,27 +10,26 @@
 //!   shared contract.
 
 impl Parse for ClosedFormClass {
-
-	fn parse(Input:ParseStream) -> syn::Result<Self> {
-		let Class:Ident = Input.parse()?;
+	fn parse(Input: ParseStream) -> syn::Result<Self> {
+		let Class: Ident = Input.parse()?;
 
 		let Content;
 
 		syn::parenthesized!(Content in Input);
 
-		let mut Rows:Vec<(String, String)> = Vec::new();
+		let mut Rows: Vec<(String, String)> = Vec::new();
 
 		while !Content.is_empty() {
-			let Name:LitStr = Content.parse()?;
+			let Name: LitStr = Content.parse()?;
 
-			let _Arrow:Token![=>] = Content.parse()?;
+			let _Arrow: Token![=>] = Content.parse()?;
 
-			let Help:LitStr = Content.parse()?;
+			let Help: LitStr = Content.parse()?;
 
 			Rows.push((Name.value(), Help.value()));
 
 			if Content.peek(Token![,]) {
-				let _Comma:Token![,] = Content.parse()?;
+				let _Comma: Token![,] = Content.parse()?;
 			}
 		}
 

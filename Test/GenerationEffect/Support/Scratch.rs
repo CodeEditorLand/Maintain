@@ -2,9 +2,8 @@
 
 /// A unique scratch directory for one test, removed when the value drops.
 pub(crate) struct SupportScratch {
-
 	/// The scratch root.
-	Root:PathBuf,
+	Root: PathBuf,
 }
 
 #[path = "Scratch/At.rs"]

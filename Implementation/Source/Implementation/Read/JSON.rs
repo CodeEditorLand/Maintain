@@ -21,13 +21,11 @@ type Rows_Reader = fn(&Path) -> Result<Vec<serde_json::Value>, String>;
 
 /// Resolve one legacy logical Rest fact key to its typed Store family name and
 /// row reader.
-fn Family(Relative:&str) -> Option<(String, Rows_Reader)> {
-
+fn Family(Relative: &str) -> Option<(String, Rows_Reader)> {
 	match Relative {
 		"Element/Rest/Generated/Fact/schemas.json" => {
 			Some((
 				Store::Contract::Schema::Descriptor().Name(),
-
 				Store::Contract::Schema::JSON_Rows as Rows_Reader,
 			))
 		},
@@ -35,7 +33,6 @@ fn Family(Relative:&str) -> Option<(String, Rows_Reader)> {
 		"Element/Rest/Generated/Fact/surfaces.json" => {
 			Some((
 				Store::Inventory::Surface::Descriptor().Name(),
-
 				Store::Inventory::Surface::JSON_Rows as Rows_Reader,
 			))
 		},
@@ -43,7 +40,6 @@ fn Family(Relative:&str) -> Option<(String, Rows_Reader)> {
 		"Element/Rest/Generated/Fact/proxies.json" => {
 			Some((
 				Store::Contract::Proxy::Descriptor().Name(),
-
 				Store::Contract::Proxy::JSON_Rows as Rows_Reader,
 			))
 		},
@@ -51,7 +47,6 @@ fn Family(Relative:&str) -> Option<(String, Rows_Reader)> {
 		"Element/Rest/Generated/Fact/services.json" => {
 			Some((
 				Store::Contract::Service::Descriptor().Name(),
-
 				Store::Contract::Service::JSON_Rows as Rows_Reader,
 			))
 		},
@@ -59,7 +54,6 @@ fn Family(Relative:&str) -> Option<(String, Rows_Reader)> {
 		"Element/Rest/Generated/Fact/channels.json" => {
 			Some((
 				Store::Contract::Channel::Descriptor().Name(),
-
 				Store::Contract::Channel::JSON_Rows as Rows_Reader,
 			))
 		},
@@ -67,7 +61,6 @@ fn Family(Relative:&str) -> Option<(String, Rows_Reader)> {
 		"Element/Rest/Generated/Fact/events.json" => {
 			Some((
 				Store::Lifecycle::Event::Descriptor().Name(),
-
 				Store::Lifecycle::Event::JSON_Rows as Rows_Reader,
 			))
 		},
@@ -75,7 +68,6 @@ fn Family(Relative:&str) -> Option<(String, Rows_Reader)> {
 		"Element/Rest/Generated/Fact/commands.json" => {
 			Some((
 				Store::Contract::Command::Descriptor().Name(),
-
 				Store::Contract::Command::JSON_Rows as Rows_Reader,
 			))
 		},
@@ -86,12 +78,11 @@ fn Family(Relative:&str) -> Option<(String, Rows_Reader)> {
 
 /// Resolve one legacy logical Rest fact key to typed redb rows, or read one
 /// JSON array file for any other repository-relative path.
-pub fn Fn<T:serde::de::DeserializeOwned>(
-	LandRoot:&Path,
+pub fn Fn<T: serde::de::DeserializeOwned>(
+	LandRoot: &Path,
 
-	Relative:&str,
+	Relative: &str,
 ) -> Result<Vec<T>, String> {
-
 	let Store = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if let Some((_, Rows)) = Family(Relative) {
@@ -118,17 +109,16 @@ pub fn Fn<T:serde::de::DeserializeOwned>(
 /// Canonical row digests of the legacy logical Rest fact keys in `Keys`,
 /// resolved to their typed Store family tables through one family snapshot.
 pub fn Digest(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Keys:&[&str],
+	Keys: &[&str],
 ) -> Result<Vec<(String, String)>, String> {
-
 	let Store = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Snapshot = Store::Foundation::Family::Snapshot::Fn(&Store)
 		.map_err(|Why| format!("implementation: Rest fact store: {Why}"))?;
 
-	let mut Out:Vec<(String, String)> = Vec::new();
+	let mut Out: Vec<(String, String)> = Vec::new();
 
 	for Key in Keys {
 		let Some((Family_Name, _)) = Family(*Key) else {
@@ -151,27 +141,27 @@ mod Tests {
 
 	#[test]
 	fn reads_large_json_array_and_preserves_error_contexts() {
-		let Root = TestSupport::Scratch::Dir::Fn("land-implementation-json", "root");
+		let Root =
+			TestSupport::Scratch::Dir::Fn("land-implementation-json", "root");
 
 		let Padding = "x".repeat(200_000);
 
 		std::fs::write(Root.join("large.json"), format!("[\"{Padding}\"]"))
 			.expect("write large json");
 
-		let Rows:Vec<String> =
+		let Rows: Vec<String> =
 			Fn(&Root, "large.json").expect("read large array");
 
 		assert_eq!(Rows.len(), 1);
 
 		assert_eq!(Rows[0].len(), 200_000);
 
-		let Missing =
-			Fn::<serde_json::Value>(&Root, "missing.json").expect_err("missing");
+		let Missing = Fn::<serde_json::Value>(&Root, "missing.json")
+			.expect_err("missing");
 
 		assert!(
 			Missing.contains("implementation: cannot read")
 				&& Missing.contains("missing.json"),
-
 			"{Missing}"
 		);
 

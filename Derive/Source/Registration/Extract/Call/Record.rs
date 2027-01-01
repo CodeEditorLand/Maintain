@@ -10,8 +10,7 @@
 //!   the shared contract.
 
 /// Record one registration call.
-pub fn Fn(Each:&ast::CallExpression<'_>, Out:&mut Found, Kind:&str) {
-
+pub fn Fn(Each: &ast::CallExpression<'_>, Out: &mut Found, Kind: &str) {
 	let Service =
 		M!(Take_Some_Or(Each.arguments.first().and_then(Name), Each, return));
 
@@ -42,7 +41,7 @@ pub fn Fn(Each:&ast::CallExpression<'_>, Out:&mut Found, Kind:&str) {
 	Out.Records.push(Service::ProjectService {
 		Implementation,
 
-		Kind:Kind.to_string(),
+		Kind: Kind.to_string(),
 
 		Lifecycle,
 

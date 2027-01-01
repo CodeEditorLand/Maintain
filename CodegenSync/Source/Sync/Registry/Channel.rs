@@ -11,15 +11,16 @@
 //!   `Model::Value::Enum::Object_Spaced` patched into the `default` table at
 //!   its OXC span) with the channel destination, aliases and `satisfies` type.
 //! - `MUST` read the alias pairs from the Common source's `const Aliases`
-//!   through `DeriveChannel::Channel::Extract::Aliases::Fn`, never from a local copy
-//!   (mechanism: the one `Extract::Aliases::Fn` call).
-//! - `MUST` derive the rows from `DeriveChannel::Channel::Extract::Fn::Fn` with the
-//!   `DefineChannels` macro, never from a regex over the file text (mechanism:
-//!   the one `Mirror::Pairs::Fn` call).
+//!   through `DeriveChannel::Channel::Extract::Aliases::Fn`, never from a local
+//!   copy (mechanism: the one `Extract::Aliases::Fn` call).
+//! - `MUST` derive the rows from `DeriveChannel::Channel::Extract::Fn::Fn` with
+//!   the `DefineChannels` macro, never from a regex over the file text
+//!   (mechanism: the one `Mirror::Pairs::Fn` call).
 //! - `MUST` refuse an empty table naming the source path (mechanism: the
 //!   `Mirror::Rows::Fn` check).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
-//!   (mechanism: returns an `Output::ChannelOutputRow` holding the three `Artefact`s).
+//!   (mechanism: returns an `Output::ChannelOutputRow` holding the three
+//!   `Artefact`s).
 //!
 //! ## Limits
 //!

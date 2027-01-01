@@ -4,37 +4,35 @@
 /// report-mode allowlisted.
 #[test]
 fn CollidingOutputIsRefused() {
-
 	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Output = String::from("Element/Synthetic/Output.rs");
 
 	let Rows = vec![
 		LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
-			ID:String::from("Synthetic.Generator.A"),
+			ID: String::from("Synthetic.Generator.A"),
 
-			Status:String::from("Registered"),
+			Status: String::from("Registered"),
 
-			Outputs:vec![Output.clone()],
+			Outputs: vec![Output.clone()],
 
 			..Default::default()
 		},
-
 		LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
-			ID:String::from("Synthetic.Generator.B"),
+			ID: String::from("Synthetic.Generator.B"),
 
-			Status:String::from("Registered"),
+			Status: String::from("Registered"),
 
-			Outputs:vec![Output.clone()],
+			Outputs: vec![Output.clone()],
 
 			..Default::default()
 		},
 	];
 
 	let Colliding = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
-		Schema:String::from("Land.Generation/1"),
+		Schema: String::from("Land.Generation/1"),
 
-		Generators:Rows.clone(),
+		Generators: Rows.clone(),
 
 		..Default::default()
 	};
@@ -49,12 +47,11 @@ fn CollidingOutputIsRefused() {
 	assert!(
 		Error.contains("two producers")
 			&& Error.contains("Synthetic.Generator.A"),
-
 		"unexpected refusal: {Error}"
 	);
 
 	let Allowlisted = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
-		Overlaps:vec![Output],
+		Overlaps: vec![Output],
 		..Colliding
 	};
 

@@ -19,7 +19,6 @@
 //! - Does not search the current directory unless it is on `PATH`.
 
 /// Report whether a file named `Program` is on the search path.
-pub fn Fn(Program:&str) -> bool {
-
+pub fn Fn(Program: &str) -> bool {
 	crate::Command::Resolve::Path::Fn(Program).is_some()
 }

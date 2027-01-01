@@ -23,25 +23,24 @@
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when the text does not parse.
-pub fn Fn(At:&Path, Text:&str, Producer:&str) -> ErrorResultType<String> {
-
+pub fn Fn(At: &Path, Text: &str, Producer: &str) -> ErrorResultType<String> {
 	match Eliminate::Stage::Emit::Form::Checked::Fn(
 		At,
-
 		Text,
-
 		crate::TypeCheck::Counts,
-
 		Producer,
 	) {
 		Ok(Done) => Ok(Done),
 
 		Err(Cause) => {
-			Err(RuntimeErrorEnum::Manifest(format!("eliminate {}: {Cause}", At.display())))
+			Err(RuntimeErrorEnum::Manifest(format!(
+				"eliminate {}: {Cause}",
+				At.display()
+			)))
 		},
 	}
 }
 
 use std::path::Path;
 
-use crate::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use crate::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

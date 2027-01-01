@@ -7,12 +7,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Import::Probe`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Import::Probe`; the parent
+//!   module owns the shared contract.
 
 impl crate::Editor::Parse::Visit::ParseVisit<bool> for ImportProbe<'_> {
-
-	fn Fn(&self, Program:&ast::Program<'_>) -> Result<bool, Vec<String>> {
+	fn Fn(&self, Program: &ast::Program<'_>) -> Result<bool, Vec<String>> {
 		for Each in &Program.body {
 			match &(match &(match Each {
 				ast::Statement::ExportDeclaration(Export) => Export,

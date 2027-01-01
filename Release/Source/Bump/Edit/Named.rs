@@ -1,8 +1,7 @@
 //! # Release::Bump::Edit::Named: The name a member declares, or none when it declares none.
 
 /// The name a member declares, or none when it declares none.
-pub fn Fn(Document:&DocumentMut) -> Option<String> {
-
+pub fn Fn(Document: &DocumentMut) -> Option<String> {
 	let Package = match Document.as_table().get("package") {
 		Some(Item::Table(Each)) => Each,
 
@@ -18,8 +17,4 @@ pub fn Fn(Document:&DocumentMut) -> Option<String> {
 	}
 }
 
-use toml_edit::{
-	DocumentMut,
-	Item,
-	Value,
-};
+use toml_edit::{DocumentMut, Item, Value};

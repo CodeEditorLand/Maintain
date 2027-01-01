@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text:&str, Path:&str) -> Result<Vec<Handler::ProjectHandlerRow>, Vec<String>>`:
-//!   parses the Rust source and returns one record per handler export, in
-//!   source order: a legacy `pub async fn handle_*` item with the wire name
-//!   `Project::Wire` derives, and a Mountain ARRT `pub [async] fn Fn` / `pub
-//!   [async] fn Route` export under `WindServiceHandlers` with its `::`-joined
-//!   module path in `Module` and the resolved, pinned or path-derived wire
-//!   name.
+//! - `Fn(Text:&str, Path:&str) -> Result<Vec<Handler::ProjectHandlerRow>,
+//!   Vec<String>>`: parses the Rust source and returns one record per handler
+//!   export, in source order: a legacy `pub async fn handle_*` item with the
+//!   wire name `Project::Wire` derives, and a Mountain ARRT `pub [async] fn Fn`
+//!   / `pub [async] fn Route` export under `WindServiceHandlers` with its
+//!   `::`-joined module path in `Module` and the resolved, pinned or
+//!   path-derived wire name.
 //! - `MUST` recognise the symbol by its syntax (`syn::ItemFn`, `pub`
 //!   visibility, name), never by regex (mechanism: `syn` visitor).
 //! - `MUST` treat an ARRT export that is neither dispatcher-pinned nor
@@ -18,8 +18,8 @@
 //! - Refuses a source that does not parse with `Err(Vec<String>)` prefixed with
 //!   `Path` (mechanism: `Result`).
 //! - `MUST` refuse a dispatched ARRT module whose wire is ambiguous or has no
-//!   exact wire and no vocabulary/channel match (mechanism: `Record::Dispatch::Pins`
-//!   and `Join`'s `Result`).
+//!   exact wire and no vocabulary/channel match (mechanism:
+//!   `Record::Dispatch::Pins` and `Join`'s `Result`).
 //!
 //! ## Limits
 //!
@@ -30,8 +30,8 @@
 //!   `Common::IPC::Channel` by alphanumeric lower-case name (so
 //!   `LocalPTYCreateProcess` matches `Local_PTY_Create_Process`), trying the
 //!   whole module path and then each shorter suffix, with dispatcher-derived
-//!   pins (`Record::Dispatch::Pins`) winning over a suffix match; a module
-//!   with neither is a derived helper leaf rather than a path-derived wire.
+//!   pins (`Record::Dispatch::Pins`) winning over a suffix match; a module with
+//!   neither is a derived helper leaf rather than a path-derived wire.
 //! - Does not descend into trait default bodies or closures; only item
 //!   functions (including those nested in modules and `impl` blocks).
 //!

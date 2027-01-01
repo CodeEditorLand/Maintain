@@ -10,4 +10,4 @@
 //! - Does not check that the profile exists in the configuration.
 
 /// The profile a run falls back to.
-pub const Const:&str = "debug";
+pub const Const: &str = "debug";

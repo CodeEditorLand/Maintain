@@ -16,21 +16,20 @@
 /// One parameter of a protocol operation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectParameter {
-
 	/// Its position in the argument list.
-	pub Index:u32,
+	pub Index: u32,
 
 	/// Its type, exactly as the annotation writes it.
-	pub Type:String,
+	pub Type: String,
 
 	/// Whether the caller must supply it.
-	pub Required:bool,
+	pub Required: bool,
 }
 
-
 /// Validates one ProjectParameter row: Type is required.
-pub fn Validate_ProjectParameter(Body:&ProjectParameter) -> Result<(), String> {
-
+pub fn Validate_ProjectParameter(
+	Body: &ProjectParameter,
+) -> Result<(), String> {
 	if Body.Type.trim().is_empty() {
 		return Err(String::from("DeriveProjectParameter: Type is required"));
 	}
@@ -41,13 +40,9 @@ pub fn Validate_ProjectParameter(Body:&ProjectParameter) -> Result<(), String> {
 // Canonical DeriveProjectParameter Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectParameterKind,
-
 	"DeriveProjectParameter",
-
 	ProjectParameter,
-
 	Columns = ["Index", "Type", "Required"],
-
 	Validate = Validate_ProjectParameter
 );
 
@@ -55,10 +50,12 @@ Carrier::Define_Container_Kind!(
 pub type ProjectParameterContainer = Carrier::Row<ProjectParameterKind>;
 
 impl ProjectParameter {
-
 	/// Wraps this ProjectParameter row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectParameterContainer {
-		ProjectParameterContainer::From_Body(format!("DeriveProjectParameter:{}", self.Type), self.clone())
+		ProjectParameterContainer::From_Body(
+			format!("DeriveProjectParameter:{}", self.Type),
+			self.clone(),
+		)
 	}
 }
 

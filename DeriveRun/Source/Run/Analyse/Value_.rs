@@ -10,8 +10,7 @@
 //!   contract.
 
 /// Collect every type one expression constructs or names.
-pub fn Fn(Expression:&Expression, Into:&mut Vec<String>) {
-
+pub fn Fn(Expression: &Expression, Into: &mut Vec<String>) {
 	match Expression {
 		::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Construct {
 			Type,

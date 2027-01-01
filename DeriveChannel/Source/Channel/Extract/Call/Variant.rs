@@ -6,15 +6,14 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveChannel::Channel::Extract::Call`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveChannel::Channel::Extract::Call`; the parent module
+//!   owns the shared contract.
 
 /// The variant a `SkyEvent::Enum::<Variant>` path names.
-pub fn Fn(Expression:&syn::Expr) -> Option<String> {
-
+pub fn Fn(Expression: &syn::Expr) -> Option<String> {
 	match Expression {
 		syn::Expr::Path(Value) => {
-			let Segments:Vec<String> = Value
+			let Segments: Vec<String> = Value
 				.path
 				.segments
 				.iter()

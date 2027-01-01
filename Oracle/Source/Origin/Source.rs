@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `OriginSourceTrait`: a pinned source of module paths and bytes, labelled with one
-//!   revision.
+//! - `OriginSourceTrait`: a pinned source of module paths and bytes, labelled
+//!   with one revision.
 //!
 //! ## Limits
 //!
@@ -16,7 +16,6 @@
 /// cannot honestly claim a commit, and a source that reads a commit cannot see
 /// an uncommitted edit. `Fn` takes text and never asks where it came from.
 pub trait OriginSourceTrait {
-
 	/// The revision every path and every byte in this source belongs to.
 	fn Revision(&self) -> &str;
 
@@ -39,5 +38,5 @@ pub trait OriginSourceTrait {
 	/// # Errors
 	///
 	/// Returns an error when the path cannot be read from the source.
-	fn Read(&self, Path:&str) -> Result<String, String>;
+	fn Read(&self, Path: &str) -> Result<String, String>;
 }

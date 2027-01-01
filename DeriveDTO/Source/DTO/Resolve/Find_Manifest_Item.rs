@@ -10,13 +10,12 @@
 //!   contract.
 
 /// Find the item index one manifest name names in one family.
-pub fn Fn(Items:&[Raw_Item], Name:&str) -> Result<usize, String> {
-
+pub fn Fn(Items: &[Raw_Item], Name: &str) -> Result<usize, String> {
 	if let Some(Index) = Items.iter().position(|Each| Each.Key == Name) {
 		return Ok(Index);
 	}
 
-	let Parts:Vec<&str> = Name.split("::").collect();
+	let Parts: Vec<&str> = Name.split("::").collect();
 
 	let Final = *Parts.last().unwrap_or(&Name);
 
@@ -26,20 +25,18 @@ pub fn Fn(Items:&[Raw_Item], Name:&str) -> Result<usize, String> {
 		None
 	};
 
-	let Matches:Vec<usize> = Items
+	let Matches: Vec<usize> = Items
 		.iter()
 		.enumerate()
 		.filter(|(_, Each)| {
 			if {
-				let Eliminated:Vec<&str> = Each.Key.split("::").collect();
+				let Eliminated: Vec<&str> = Each.Key.split("::").collect();
 
 				Eliminated
 			}
 			.last()
 			.copied()
-
 				!= Some(Final)
-
 			{
 				return false;
 			}
@@ -60,7 +57,6 @@ pub fn Fn(Items:&[Raw_Item], Name:&str) -> Result<usize, String> {
 	if Matches.len() > 1 {
 		return Err(format!(
 			"manifest DTO `{Name}` is ambiguous: {}",
-
 			Matches
 				.iter()
 				.map(|Index| Items[*Index].Key.clone())

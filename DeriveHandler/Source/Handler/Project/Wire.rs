@@ -18,12 +18,11 @@
 //!   the trailing segments.
 
 /// Derive the wire name from one `handle_*` symbol.
-pub fn Fn(Function:&str) -> String {
-
+pub fn Fn(Function: &str) -> String {
 	let Stripped =
 		M!(Take_Some_Or(Function.strip_prefix("handle_"), Rest, Function));
 
-	let Segments:Vec<&str> = Stripped.split('_').collect();
+	let Segments: Vec<&str> = Stripped.split('_').collect();
 
 	let mut Out = String::new();
 

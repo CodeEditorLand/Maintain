@@ -11,4 +11,4 @@
 //! - A constant; `Report::Summary::Detail` prints it.
 
 /// The plane Maintain belongs to.
-pub const Const:&str = "Maintenance";
+pub const Const: &str = "Maintenance";

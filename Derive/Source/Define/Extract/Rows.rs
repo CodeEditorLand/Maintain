@@ -11,14 +11,13 @@
 
 /// Read the rows of the array the constant initialises.
 pub fn Fn(
-	Expression:&syn::Expr,
+	Expression: &syn::Expr,
 
-	Path:&str,
+	Path: &str,
 ) -> Result<Vec<crate::Define::Project::Row::ProjectRowRow>, Vec<String>> {
-
 	let Array = crate::Table::Array::Fn(Expression, Path)?;
 
-	let mut Out:Vec<crate::Define::Project::Row::ProjectRowRow> = Vec::new();
+	let mut Out: Vec<crate::Define::Project::Row::ProjectRowRow> = Vec::new();
 
 	for Each in &Array.elems {
 		let Fields = match Each {
@@ -29,7 +28,7 @@ pub fn Fn(
 			},
 		};
 
-		let mut Texts:Vec<String> = Vec::new();
+		let mut Texts: Vec<String> = Vec::new();
 
 		for Field in Fields {
 			match crate::Table::Str::Fn(Field) {
@@ -46,13 +45,13 @@ pub fn Fn(
 		match Texts.as_slice() {
 			[Define, Env, Default, Kind] => {
 				Out.push(crate::Define::Project::Row::ProjectRowRow {
-					Define:Define.clone(),
+					Define: Define.clone(),
 
-					Env:Env.clone(),
+					Env: Env.clone(),
 
-					Default:Default.clone(),
+					Default: Default.clone(),
 
-					Kind:Kind.clone(),
+					Kind: Kind.clone(),
 				})
 			},
 

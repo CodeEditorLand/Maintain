@@ -13,8 +13,7 @@
 //! - Returns `None` when neither remote has a URL (mechanism: `Option`).
 
 /// The URL the fork remote currently holds, from `Source` or `origin`.
-pub fn Fn(Handle:&git2::Repository) -> Option<String> {
-
+pub fn Fn(Handle: &git2::Repository) -> Option<String> {
 	["Source", "origin"].iter().find_map(|Name| {
 		crate::RemoteAccess::Access::Remote::URL::Fn(Handle, Name)
 	})

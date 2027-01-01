@@ -22,8 +22,7 @@
 ///
 /// Returns a message from `All::Fn` or from `Store::Runtime::Poll::Fn` when a
 /// claim cannot be evaluated.
-pub fn Ready(Store:&Path) -> Result<(Vec<String>, Vec<String>), String> {
-
+pub fn Ready(Store: &Path) -> Result<(Vec<String>, Vec<String>), String> {
 	let Claim = super::All::Fn(Store)?;
 
 	let mut Ready = Vec::new();
@@ -33,13 +32,12 @@ pub fn Ready(Store:&Path) -> Result<(Vec<String>, Vec<String>), String> {
 	for Each in &Claim {
 		let Outcome = Store::Runtime::Poll::Fn(
 			Store,
-
 			&[Store::Runtime::Poll::Need::PollNeed {
-				From:&Each.From,
+				From: &Each.From,
 
-				Kind:&Each.Kind,
+				Kind: &Each.Kind,
 
-				Variant:&Each.Variant,
+				Variant: &Each.Variant,
 			}],
 		)?;
 

@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust`; the
+//!   parent module owns the shared contract.
 
 /// Descend into the tokens of a macro invocation, visiting the whole stream
 /// and then any group whose tokens parse as Rust statements, a match-arm list
@@ -23,23 +23,22 @@
 /// parses as a list of match arms is wrapped in a `match` and visited as an
 /// expression; any other group is descended into token tree by token tree.
 pub fn Fn(
-	Tokens:&proc_macro2::TokenStream,
+	Tokens: &proc_macro2::TokenStream,
 
-	File:&str,
+	File: &str,
 
-	Events:&[Event::ProjectEventRow],
+	Events: &[Event::ProjectEventRow],
 
-	Consts:&BBTreeMap<String, Target>,
+	Consts: &BBTreeMap<String, Target>,
 
-	Tuples:&BBTreeMap<String, Target>,
+	Tuples: &BBTreeMap<String, Target>,
 
-	Suffixes:&[String],
+	Suffixes: &[String],
 
-	Scopes:&[BBTreeMap<String, Target>],
+	Scopes: &[BBTreeMap<String, Target>],
 
-	Found:&mut Vec<Emit::ProjectEmit>,
+	Found: &mut Vec<Emit::ProjectEmit>,
 ) {
-
 	// An expression macro (`assert_eq!`, `assert!`, ...) carries its arguments
 	// directly in its token stream rather than inside a brace group; try the
 	// whole stream first so an emit call nested in that list is read as the
@@ -70,15 +69,12 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	SkyChannel::{
-		Extract::Emit::{
-			Rust::Visit_Group::Fn as Visit_Group,
-			Target::Enum as Target,
-		},
-		Project::Emit,
-	},
-};
-
 use ::DeriveChannel::Channel::Project::Event;
+
+use crate::SkyChannel::{
+	Extract::Emit::{
+		Rust::Visit_Group::Fn as Visit_Group,
+		Target::Enum as Target,
+	},
+	Project::Emit,
+};

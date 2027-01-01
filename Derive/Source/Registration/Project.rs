@@ -27,4 +27,4 @@ pub mod Service;
 pub mod Receipt;
 
 /// The record schema these values are written against.
-pub const Schema:&str = "Land.Registration.Service/0";
+pub const Schema: &str = "Land.Registration.Service/0";

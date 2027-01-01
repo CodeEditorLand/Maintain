@@ -14,8 +14,10 @@
 //! - Does not return an error for a non-zero exit; the failure is text.
 
 /// Render one seam result as the line a repository verb prints.
-pub fn Fn(What:&str, Done:&::Runtime::Command::Output::CommandOutputRow) -> String {
-
+pub fn Fn(
+	What: &str,
+	Done: &::Runtime::Command::Output::CommandOutputRow,
+) -> String {
 	if Done.Code == 0 {
 		return format!("{} ok", What);
 	}

@@ -2,11 +2,10 @@
 
 /// Every path the index reports as staged, sorted and deduplicated.
 pub fn Fn(
-	Handle:&git2::Repository,
+	Handle: &git2::Repository,
 
-	Target:&crate::RepositoryRepository,
+	Target: &crate::RepositoryRepository,
 ) -> ErrorResultType<Vec<String>> {
-
 	let mut Options = git2::StatusOptions::new();
 
 	Options
@@ -15,7 +14,11 @@ pub fn Fn(
 		.recurse_untracked_dirs(false);
 
 	let Listed = Handle.statuses(Some(&mut Options)).map_err(|Cause| {
-		RuntimeErrorEnum::Git(format!("status {}: {}", Target.Path.display(), Cause))
+		RuntimeErrorEnum::Git(format!(
+			"status {}: {}",
+			Target.Path.display(),
+			Cause
+		))
 	})?;
 
 	let Staged = git2::Status::INDEX_NEW
@@ -24,7 +27,7 @@ pub fn Fn(
 		| git2::Status::INDEX_RENAMED
 		| git2::Status::INDEX_TYPECHANGE;
 
-	let mut Paths:Vec<String> = Listed
+	let mut Paths: Vec<String> = Listed
 		.iter()
 		.filter(|Each| Each.status().intersects(Staged))
 		.filter_map(|Each| Each.path().ok().map(|At| At.to_string()))
@@ -37,7 +40,4 @@ pub fn Fn(
 	Ok(Paths)
 }
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

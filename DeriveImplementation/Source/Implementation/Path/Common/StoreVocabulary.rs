@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveImplementation::Implementation::Path::Common`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveImplementation::Implementation::Path::Common`; the
+//!   parent module owns the shared contract.
 
 /// The authored Store IPC wire vocabulary.
-pub const Const:&str = "Substrate/Store/Source/Foundation/Vocabulary.rs";
+pub const Const: &str = "Substrate/Store/Source/Foundation/Vocabulary.rs";

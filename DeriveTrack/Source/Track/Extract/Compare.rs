@@ -7,21 +7,24 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTrack::Track::Extract`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveTrack::Track::Extract`; the parent module owns the
+//!   shared contract.
 
 /// The disagreement between what each domain claims and what it implements.
-pub fn Fn(Domains:&[Domain::ProjectDomain]) -> Vec<Selection::ProjectSelection> {
-
-	let mut Selections:Vec<Selection::ProjectSelection> = Vec::new();
+pub fn Fn(
+	Domains: &[Domain::ProjectDomain],
+) -> Vec<Selection::ProjectSelection> {
+	let mut Selections: Vec<Selection::ProjectSelection> = Vec::new();
 
 	for Domain in Domains {
-		let Claimed:Vec<String> = Domain
+		let Claimed: Vec<String> = Domain
 			.Predicate
 			.iter()
 			.filter_map(|Each| {
 				match Each {
-					Predicate::ProjectPredicateEnum::Exact(Text) => Some(Text.clone()),
+					Predicate::ProjectPredicateEnum::Exact(Text) => {
+						Some(Text.clone())
+					},
 
 					_ => None,
 				}
@@ -30,13 +33,13 @@ pub fn Fn(Domains:&[Domain::ProjectDomain]) -> Vec<Selection::ProjectSelection> 
 
 		let Implemented = Domain.Operation.clone();
 
-		let Unimplemented:Vec<String> = Claimed
+		let Unimplemented: Vec<String> = Claimed
 			.iter()
 			.filter(|Text| !Implemented.iter().any(|Value| Value == *Text))
 			.cloned()
 			.collect();
 
-		let Unclaimed:Vec<String> = Implemented
+		let Unclaimed: Vec<String> = Implemented
 			.iter()
 			.filter(|Text| {
 				!Domain.Predicate.iter().any(|Form| Accepts(Form, Text))
@@ -47,7 +50,7 @@ pub fn Fn(Domains:&[Domain::ProjectDomain]) -> Vec<Selection::ProjectSelection> 
 		Selections.push(Selection::ProjectSelection {
 			Claimed,
 
-			Domain:Domain.Name.clone(),
+			Domain: Domain.Name.clone(),
 
 			Implemented,
 

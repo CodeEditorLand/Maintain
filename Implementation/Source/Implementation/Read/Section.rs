@@ -10,8 +10,7 @@
 //!   contract.
 
 /// One named TypeScript const block up to its closing `];` or `};`.
-pub fn Fn<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {
-
+pub fn Fn<'a>(Text: &'a str, Marker: &str) -> Option<&'a str> {
 	let Start = Text.find(Marker)?;
 
 	let Rest = &Text[Start..];

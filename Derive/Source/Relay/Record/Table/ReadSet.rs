@@ -11,13 +11,12 @@
 
 /// Read one generated string-array declaration.
 pub fn Fn(
-	Declarator:&ast::VariableDeclarator<'_>,
+	Declarator: &ast::VariableDeclarator<'_>,
 
-	Path:&str,
+	Path: &str,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<BBTreeSet<String>, Vec<String>> {
-
 	let Some(Init) = &Declarator.init else {
 		return Err(vec![format!("{Path}: `{Name}` is not an array literal")]);
 	};
@@ -26,7 +25,7 @@ pub fn Fn(
 		return Err(vec![format!("{Path}: `{Name}` is not an array literal")]);
 	};
 
-	let mut Out:BBTreeSet<String> = BBTreeSet::new();
+	let mut Out: BBTreeSet<String> = BBTreeSet::new();
 
 	for Element in &Array.elements {
 		let ast::ArrayExpressionElement::StringLiteral(Text) = Element else {
@@ -42,7 +41,6 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Relay::Record::Unwrap::Fn as Unwrap;

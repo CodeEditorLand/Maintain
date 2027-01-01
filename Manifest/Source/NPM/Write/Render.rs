@@ -10,8 +10,7 @@
 //!   contract.
 
 /// Serialise a document with tab indentation and one trailing newline.
-pub fn Fn(Data:&serde_json::Value) -> ErrorResultType<String> {
-
+pub fn Fn(Data: &serde_json::Value) -> ErrorResultType<String> {
 	let mut Text = Tabular::Record::JSON::Encode::Tabbed::Fn(Data)
 		.map_err(RuntimeErrorEnum::Manifest)?;
 
@@ -20,7 +19,4 @@ pub fn Fn(Data:&serde_json::Value) -> ErrorResultType<String> {
 	Ok(Text)
 }
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

@@ -4,7 +4,6 @@
 /// registries.
 #[test]
 fn Dispatch_Routes_Resolve() {
-
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let DispatchPath = Root.join(
@@ -27,7 +26,7 @@ fn Dispatch_Routes_Resolve() {
 		panic!("DispatchMatch.rs did not parse: {Cause}")
 	});
 
-	let mut Visitor = Collector { Out:Extracted::default() };
+	let mut Visitor = Collector { Out: Extracted::default() };
 
 	Visitor.visit_file(&DispatchFile);
 
@@ -45,19 +44,18 @@ fn Dispatch_Routes_Resolve() {
 	let Channel = ChannelWires(&ChannelText)
 		.unwrap_or_else(|Cause| panic!("Channel.rs did not parse: {Cause}"));
 
-	let HandlerRows =
-		DeriveTransport::Transport::Extract::Entry::Handlers::Fn(&Root.join("../.."))
-			.unwrap_or_else(|Cause| {
-				panic!("HandlerRegistry.rs unreadable: {Cause}")
-			});
+	let HandlerRows = DeriveTransport::Transport::Extract::Entry::Handlers::Fn(
+		&Root.join("../.."),
+	)
+	.unwrap_or_else(|Cause| panic!("HandlerRegistry.rs unreadable: {Cause}"));
 
-	let Registry:BBTreeSet<String> =
+	let Registry: BBTreeSet<String> =
 		HandlerRows.iter().map(|Each| Each.WireName.clone()).collect();
 
 	// Resolve every referenced constant through the vocabulary table.
-	let mut Unresolved:Vec<String> = Vec::new();
+	let mut Unresolved: Vec<String> = Vec::new();
 
-	let mut ConstWires:BBTreeSet<String> = BBTreeSet::new();
+	let mut ConstWires: BBTreeSet<String> = BBTreeSet::new();
 
 	for Name in Extracted.Consts.keys() {
 		match Vocabulary.get(Name) {
@@ -70,7 +68,7 @@ fn Dispatch_Routes_Resolve() {
 	}
 
 	// Every resolved wire must be a channel wire or a registry row.
-	let mut Dangling:Vec<String> = Vec::new();
+	let mut Dangling: Vec<String> = Vec::new();
 
 	for Wire in &ConstWires {
 		if !Channel.contains(Wire) && !Registry.contains(Wire) {
@@ -78,10 +76,10 @@ fn Dispatch_Routes_Resolve() {
 		}
 	}
 
-	let Literals:BBTreeSet<String> =
+	let Literals: BBTreeSet<String> =
 		Extracted.Literals.iter().cloned().collect();
 
-	let DispatchWires:BBTreeSet<String> =
+	let DispatchWires: BBTreeSet<String> =
 		ConstWires.union(&Literals).cloned().collect();
 
 	// The main routing table lives inside `Compositional::Trigger!`; its
@@ -89,49 +87,37 @@ fn Dispatch_Routes_Resolve() {
 	// so the token-group descent is what sees these literal wires.
 	assert!(
 		Literals.contains("cocoon:notify"),
-
 		"the Trigger! Rows literal arm `cocoon:notify` was not extracted"
 	);
 
 	assert!(
 		Literals.contains("cocoon:request"),
-
 		"the Trigger! Rows literal arm `cocoon:request` was not extracted"
 	);
 
-	let DispatchOnly:Vec<String> =
+	let DispatchOnly: Vec<String> =
 		DispatchWires.difference(&Registry).cloned().collect();
 
-	let RegistryOnly:Vec<String> =
+	let RegistryOnly: Vec<String> =
 		Registry.difference(&DispatchWires).cloned().collect();
 
 	println!(
 		"macros={} const_refs={} consts={} literal_wires={} dispatch_wires={} \
 		 channel_wires={} registry_wires={}",
 		Extracted.Macros,
-
 		Extracted.Consts.values().sum::<usize>(),
-
 		Extracted.Consts.len(),
-
 		Literals.len(),
-
 		DispatchWires.len(),
-
 		Channel.len(),
-
 		Registry.len(),
 	);
 
 	println!(
 		"unresolved_consts={} dangling_wires={} dispatch_only={} registry_only={}",
-
 		Unresolved.len(),
-
 		Dangling.len(),
-
 		DispatchOnly.len(),
-
 		RegistryOnly.len(),
 	);
 
@@ -154,29 +140,23 @@ fn Dispatch_Routes_Resolve() {
 	// Non-vacuous guards.
 	assert!(
 		Extracted.Macros >= 1,
-
 		"no Trigger!/Lookup! macro found in DispatchMatch.rs"
 	);
 
 	assert!(
 		Extracted.Consts.len() >= 100,
-
 		"only {} distinct IPC constants extracted",
-
 		Extracted.Consts.len()
 	);
 
 	assert!(
 		Registry.len() >= 200,
-
 		"only {} HandlerRegistry rows read",
-
 		Registry.len()
 	);
 
 	assert!(
 		Unresolved.is_empty(),
-
 		"{} Store::Foundation::Vocabulary::IPC constants in dispatch arms are \
 		 missing from Vocabulary.rs: {Unresolved:?}",
 		Unresolved.len()
@@ -184,7 +164,6 @@ fn Dispatch_Routes_Resolve() {
 
 	assert!(
 		Dangling.is_empty(),
-
 		"{} dispatch constants resolve to wires in neither Channel.rs nor \
 		 HandlerRegistry.rs: {Dangling:?}",
 		Dangling.len()
@@ -194,7 +173,6 @@ fn Dispatch_Routes_Resolve() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeSet;
-
 use syn::visit::Visit;
 
 use crate::Support::{

@@ -30,89 +30,85 @@
 /// Shape of one isolated Git repository fixture.
 #[derive(Clone, Debug)]
 pub struct Options {
-
 	/// Fixture name recorded in observations and used as the directory prefix.
-	pub Name:String,
+	pub Name: String,
 
 	/// Tracked file that is committed in the baseline and then modified.
-	pub Modified_File:String,
+	pub Modified_File: String,
 
 	/// Untracked file created after the baseline commit.
-	pub Untracked_File:String,
+	pub Untracked_File: String,
 
 	/// Optional tracked file committed in the baseline and then modified and
 	/// staged.
-	pub Staged_File:Option<String>,
+	pub Staged_File: Option<String>,
 
 	/// Whether to create the baseline commit before modifying files.
-	pub Baseline_Commit:bool,
+	pub Baseline_Commit: bool,
 
 	/// Git executable name or absolute path.
-	pub Git_Program:String,
+	pub Git_Program: String,
 
 	/// Baseline content of the tracked file(s).
-	pub Baseline_Content:String,
+	pub Baseline_Content: String,
 
 	/// Modified worktree content of `Modified_File`.
-	pub Modified_Content:String,
+	pub Modified_Content: String,
 
 	/// Content of `Untracked_File`.
-	pub Untracked_Content:String,
+	pub Untracked_Content: String,
 
 	/// Modified content of `Staged_File` when set.
-	pub Staged_Content:Option<String>,
+	pub Staged_Content: Option<String>,
 }
 
 impl Options {
-
 	/// The default fixture shape for `Name`.
-	pub fn New(Name:&str) -> Self {
+	pub fn New(Name: &str) -> Self {
 		Self {
-			Name:Name.to_string(),
+			Name: Name.to_string(),
 
-			Modified_File:String::from("src/app.js"),
+			Modified_File: String::from("src/app.js"),
 
-			Untracked_File:String::from("notes/untracked-note.txt"),
+			Untracked_File: String::from("notes/untracked-note.txt"),
 
-			Staged_File:None,
+			Staged_File: None,
 
-			Baseline_Commit:true,
+			Baseline_Commit: true,
 
-			Git_Program:String::from("git"),
+			Git_Program: String::from("git"),
 
-			Baseline_Content:String::from(
+			Baseline_Content: String::from(
 				"// scenario fixture baseline\nexport const value = 1;\n",
 			),
 
-			Modified_Content:String::from(
+			Modified_Content: String::from(
 				"// scenario fixture modified\nexport const value = 2;\n",
 			),
 
-			Untracked_Content:String::from("untracked note\n"),
+			Untracked_Content: String::from("untracked note\n"),
 
-			Staged_Content:None,
+			Staged_Content: None,
 		}
 	}
 }
 
 /// One isolated Git repository fixture.
 pub struct Repository {
+	Path: PathBuf,
 
-	Path:PathBuf,
+	Name: String,
 
-	Name:String,
+	Program: String,
 
-	Program:String,
+	Baseline_Commit: bool,
 
-	Baseline_Commit:bool,
-
-	Disposed:bool,
+	Disposed: bool,
 }
 
 impl Repository {
-
 	/// Creates one unique repository fixture under `Root`.
-	pub fn Create(Root:&Path, Options:&Options) -> Result<Self, String> {
+	pub fn Create(Root: &Path, Options: &Options) -> Result<Self, String> {
 		let Directory = Unique_Directory(Root, &Options.Name);
 
 		std::fs::create_dir_all(&Directory).map_err(|Error| {
@@ -120,15 +116,15 @@ impl Repository {
 		})?;
 
 		let mut Repository = Self {
-			Path:Directory,
+			Path: Directory,
 
-			Name:Options.Name.clone(),
+			Name: Options.Name.clone(),
 
-			Program:Options.Git_Program.clone(),
+			Program: Options.Git_Program.clone(),
 
-			Baseline_Commit:Options.Baseline_Commit,
+			Baseline_Commit: Options.Baseline_Commit,
 
-			Disposed:false,
+			Disposed: false,
 		};
 
 		if let Err(Error) = Repository.Initialize(Options) {
@@ -147,23 +143,19 @@ impl Repository {
 	pub fn Name(&self) -> &str { &self.Name }
 
 	/// Creates the baseline commit and the modified/untracked/staged files.
-	fn Initialize(&self, Options:&Options) -> Result<(), String> {
+	fn Initialize(&self, Options: &Options) -> Result<(), String> {
 		self.Git(&["init", "-q"])?;
 
 		Write_File(
 			&self.Path,
-
 			&Options.Modified_File,
-
 			&Options.Baseline_Content,
 		)?;
 
 		if let Some(Staged) = &Options.Staged_File {
 			Write_File(
 				&self.Path,
-
 				Staged,
-
 				Options
 					.Staged_Content
 					.as_deref()
@@ -184,7 +176,7 @@ impl Repository {
 				None => None,
 			};
 
-			let mut Add_Arguments:Vec<&str> =
+			let mut Add_Arguments: Vec<&str> =
 				vec!["add", "--", Modified_Text.as_str()];
 
 			if let Some(Staged_Text) = &Staged_Text {
@@ -198,26 +190,20 @@ impl Repository {
 
 		Write_File(
 			&self.Path,
-
 			&Options.Modified_File,
-
 			&Options.Modified_Content,
 		)?;
 
 		Write_File(
 			&self.Path,
-
 			&Options.Untracked_File,
-
 			&Options.Untracked_Content,
 		)?;
 
 		if let Some(Staged) = &Options.Staged_File {
 			Write_File(
 				&self.Path,
-
 				Staged,
-
 				Options
 					.Staged_Content
 					.as_deref()
@@ -226,9 +212,7 @@ impl Repository {
 
 			self.Git(&[
 				"add",
-
 				"--",
-
 				Safe_Relative(Staged)?.to_string_lossy().into_owned().as_str(),
 			])?;
 		}
@@ -237,12 +221,12 @@ impl Repository {
 	}
 
 	/// Stages the given relative paths.
-	pub fn Stage(&self, Paths:&[String]) -> Result<(), String> {
+	pub fn Stage(&self, Paths: &[String]) -> Result<(), String> {
 		if Paths.is_empty() {
 			return Err(String::from("git-stage needs at least one path"));
 		}
 
-		let mut Arguments:Vec<&str> = vec!["add", "--"];
+		let mut Arguments: Vec<&str> = vec!["add", "--"];
 
 		for Path_Text in Paths {
 			Arguments.push(Path_Text.as_str());
@@ -252,12 +236,12 @@ impl Repository {
 	}
 
 	/// Unstages the given relative paths back to the baseline `HEAD`.
-	pub fn Unstage(&self, Paths:&[String]) -> Result<(), String> {
+	pub fn Unstage(&self, Paths: &[String]) -> Result<(), String> {
 		if Paths.is_empty() {
 			return Err(String::from("git-unstage needs at least one path"));
 		}
 
-		let mut Arguments:Vec<&str> = if self.Baseline_Commit {
+		let mut Arguments: Vec<&str> = if self.Baseline_Commit {
 			vec!["reset", "-q", "HEAD", "--"]
 		} else {
 			vec!["rm", "--cached", "-q", "--"]
@@ -274,19 +258,16 @@ impl Repository {
 	pub fn Observe(&self) -> Result<Value, String> {
 		let Status = self.Git(&[
 			"status",
-
 			"--porcelain=v1",
-
 			"-z",
-
 			"--untracked-files=all",
 		])?;
 
 		let Raw_Entries = Split_Nul(&Status.Stdout);
 
-		let mut Porcelain:Vec<Value> = Vec::new();
+		let mut Porcelain: Vec<Value> = Vec::new();
 
-		let mut Porcelain_Lines:Vec<String> = Vec::new();
+		let mut Porcelain_Lines: Vec<String> = Vec::new();
 
 		let mut Index = 0usize;
 
@@ -307,7 +288,7 @@ impl Repository {
 
 			let Path_Text = Entry[3..].to_string();
 
-			let mut Original_Path:Option<String> = None;
+			let mut Original_Path: Option<String> = None;
 
 			if Index_Status == "R"
 				|| Index_Status == "C"
@@ -331,20 +312,17 @@ impl Repository {
 
 			Entry_Map.insert(
 				String::from("indexStatus"),
-
 				Value::String(Index_Status),
 			);
 
 			Entry_Map.insert(
 				String::from("worktreeStatus"),
-
 				Value::String(Worktree_Status),
 			);
 
 			if let Some(Original) = Original_Path {
 				Entry_Map.insert(
 					String::from("originalPath"),
-
 					Value::String(Original),
 				);
 			}
@@ -377,7 +355,6 @@ impl Repository {
 			if let Some(Path_Text) = Entry.get("path").and_then(Value::as_str) {
 				Worktree_Exists.insert(
 					Path_Text.to_string(),
-
 					Value::Bool(self.Path.join(Path_Text).exists()),
 				);
 			}
@@ -408,26 +385,17 @@ impl Repository {
 	}
 
 	/// Runs one isolated Git command with verbatim arguments.
-	fn Git(&self, Arguments:&[&str]) -> Result<Completed, String> {
-		let mut Full:Vec<String> = vec![
+	fn Git(&self, Arguments: &[&str]) -> Result<Completed, String> {
+		let mut Full: Vec<String> = vec![
 			String::from("-c"),
-
 			String::from("user.name=Land Scenario Fixture"),
-
 			String::from("-c"),
-
 			String::from("user.email=land-scenario@example.invalid"),
-
 			String::from("-c"),
-
 			String::from("commit.gpgsign=false"),
-
 			String::from("-c"),
-
 			String::from("core.autocrlf=false"),
-
 			String::from("-c"),
-
 			String::from("core.safecrlf=false"),
 		];
 
@@ -439,45 +407,31 @@ impl Repository {
 
 		let Environment = vec![
 			(String::from("GIT_CONFIG_NOSYSTEM"), String::from("1")),
-
 			(String::from("GIT_CONFIG_GLOBAL"), String::from(Null_Device)),
-
 			(String::from("GIT_TERMINAL_PROMPT"), String::from("0")),
-
 			(
 				String::from("GIT_AUTHOR_NAME"),
-
 				String::from("Land Scenario Fixture"),
 			),
-
 			(
 				String::from("GIT_AUTHOR_EMAIL"),
-
 				String::from("land-scenario@example.invalid"),
 			),
-
 			(
 				String::from("GIT_COMMITTER_NAME"),
-
 				String::from("Land Scenario Fixture"),
 			),
-
 			(
 				String::from("GIT_COMMITTER_EMAIL"),
-
 				String::from("land-scenario@example.invalid"),
 			),
 		];
 
 		let Completed = Adapter::Process::Run(
 			Path::new(&self.Program),
-
 			&Full,
-
 			Some(&self.Path),
-
 			&Environment,
-
 			Some(Duration::from_secs(30)),
 		)
 		.map_err(|Error| format!("git {}: {Error}", Arguments.join(" ")))?;
@@ -485,11 +439,8 @@ impl Repository {
 		if !Completed.Success {
 			return Err(format!(
 				"git {} failed (exit {:?}): {}",
-
 				Arguments.join(" "),
-
 				Completed.Exit_Code,
-
 				Completed.Stderr.trim()
 			));
 		}
@@ -499,14 +450,12 @@ impl Repository {
 }
 
 impl Drop for Repository {
-
 	fn drop(&mut self) { self.Dispose(); }
 }
 
 /// Sanitizes and uniquely names one fixture directory.
-fn Unique_Directory(Root:&Path, Name:&str) -> PathBuf {
-
-	let Clean:String = Name
+fn Unique_Directory(Root: &Path, Name: &str) -> PathBuf {
+	let Clean: String = Name
 		.chars()
 		.map(|Value| {
 			if Value.is_ascii_alphanumeric() || Value == '-' || Value == '_' {
@@ -528,8 +477,11 @@ fn Unique_Directory(Root:&Path, Name:&str) -> PathBuf {
 }
 
 /// Writes one file relative to the fixture root, creating parents.
-fn Write_File(Root:&Path, Relative:&str, Content:&str) -> Result<(), String> {
-
+fn Write_File(
+	Root: &Path,
+	Relative: &str,
+	Content: &str,
+) -> Result<(), String> {
 	let Target = Root.join(Safe_Relative(Relative)?);
 
 	if let Some(Parent) = Target.parent() {
@@ -543,19 +495,17 @@ fn Write_File(Root:&Path, Relative:&str, Content:&str) -> Result<(), String> {
 }
 
 /// Splits NUL-terminated Git output into non-empty entries.
-fn Split_Nul(Text:&str) -> Vec<String> {
-
+fn Split_Nul(Text: &str) -> Vec<String> {
 	Text.split('\0')
 		.filter(|Item| !Item.is_empty())
 		.map(str::to_string)
 		.collect()
 }
 
-static NEXT_FIXTURE:AtomicU64 = AtomicU64::new(0);
+static NEXT_FIXTURE: AtomicU64 = AtomicU64::new(0);
 
 /// Validates one Options row: Name is required.
-pub fn Validate_Options(Body:&Options) -> Result<(), String> {
-
+pub fn Validate_Options(Body: &Options) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("ScenarioOptions: Name is required"));
 	}
@@ -566,13 +516,20 @@ pub fn Validate_Options(Body:&Options) -> Result<(), String> {
 // Canonical ScenarioOptions Container kind (`Body = Options`).
 Carrier::Define_Container_Kind!(
 	OptionsKind,
-
 	"ScenarioOptions",
-
 	Options,
-
-	Columns = ["Name", "Modified_File", "Untracked_File", "Staged_File", "Baseline_Commit", "Git_Program", "Baseline_Content", "Modified_Content", "Untracked_Content", "Staged_Content"],
-
+	Columns = [
+		"Name",
+		"Modified_File",
+		"Untracked_File",
+		"Staged_File",
+		"Baseline_Commit",
+		"Git_Program",
+		"Baseline_Content",
+		"Modified_Content",
+		"Untracked_Content",
+		"Staged_Content"
+	],
 	Validate = Validate_Options
 );
 
@@ -580,10 +537,12 @@ Carrier::Define_Container_Kind!(
 pub type OptionsContainer = Carrier::Row<OptionsKind>;
 
 impl Options {
-
 	/// Wraps this Options row as one canonical Container row.
 	pub fn As_Container(&self) -> OptionsContainer {
-		OptionsContainer::From_Body(format!("ScenarioOptions:{}", self.Name), self.clone())
+		OptionsContainer::From_Body(
+			format!("ScenarioOptions:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 
@@ -596,9 +555,6 @@ use std::{
 use serde_json::{Value, json};
 
 use super::{
-	super::{
-		Adapter,
-		Adapter::Process::Completed,
-	},
+	super::{Adapter, Adapter::Process::Completed},
 	Safe_Relative,
 };

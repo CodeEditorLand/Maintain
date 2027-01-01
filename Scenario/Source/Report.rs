@@ -32,7 +32,6 @@ pub mod Markdown;
 /// Step counts for one report.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Summary {
-
 	/// Total step results.
 	#[serde(rename = "total")]
 	pub Total: usize,
@@ -59,7 +58,6 @@ pub struct Summary {
 }
 
 impl Summary {
-
 	/// Counts every result status once.
 	pub fn Summarize(Results: &[Step_Result]) -> Self {
 		let mut Counts = Self::default();
@@ -96,7 +94,6 @@ impl Summary {
 /// Report verdict.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Verdict {
-
 	/// No step failed or errored.
 	#[serde(rename = "PASS")]
 	Pass,
@@ -107,7 +104,6 @@ pub enum Verdict {
 }
 
 impl Verdict {
-
 	/// The report spelling of this verdict.
 	pub fn Label(&self) -> &'static str {
 		match self {
@@ -121,7 +117,6 @@ impl Verdict {
 /// One recorded step result.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Step_Result {
-
 	/// Step identifier.
 	#[serde(rename = "id")]
 	pub ID: String,
@@ -410,7 +405,6 @@ Carrier::Define_Container_Kind!(
 		"Detail",
 		"Error"
 	],
-
 	Validate = Validate_Step_Result
 );
 
@@ -418,12 +412,10 @@ Carrier::Define_Container_Kind!(
 pub type Step_ResultContainer = Carrier::Row<Step_ResultKind>;
 
 impl Step_Result {
-
 	/// Wraps this Step_Result row as one canonical Container row.
 	pub fn As_Container(&self) -> Step_ResultContainer {
 		Step_ResultContainer::From_Body(
 			format!("ScenarioStep_Result:{}", self.ID),
-
 			self.clone(),
 		)
 	}
@@ -433,7 +425,6 @@ impl Step_Result {
 pub fn Validate_Scenario_Reference(
 	Body: &Scenario_Reference,
 ) -> Result<(), String> {
-
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("ScenarioScenario_Reference: ID is required"));
 	}
@@ -441,16 +432,13 @@ pub fn Validate_Scenario_Reference(
 	Ok(())
 }
 
-// Canonical ScenarioScenario_Reference Container kind (`Body = Scenario_Reference`).
+// Canonical ScenarioScenario_Reference Container kind (`Body =
+// Scenario_Reference`).
 Carrier::Define_Container_Kind!(
 	Scenario_ReferenceKind,
-
 	"ScenarioScenario_Reference",
-
 	Scenario_Reference,
-
 	Columns = ["Schema", "ID", "Title", "Adapter"],
-
 	Validate = Validate_Scenario_Reference
 );
 
@@ -458,12 +446,10 @@ Carrier::Define_Container_Kind!(
 pub type Scenario_ReferenceContainer = Carrier::Row<Scenario_ReferenceKind>;
 
 impl Scenario_Reference {
-
 	/// Wraps this Scenario_Reference row as one canonical Container row.
 	pub fn As_Container(&self) -> Scenario_ReferenceContainer {
 		Scenario_ReferenceContainer::From_Body(
 			format!("ScenarioScenario_Reference:{}", self.ID),
-
 			self.clone(),
 		)
 	}
@@ -471,7 +457,6 @@ impl Scenario_Reference {
 
 /// Validates one Report row: Schema is required.
 pub fn Validate_Report(Body: &Report) -> Result<(), String> {
-
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("ScenarioReport: Schema is required"));
 	}
@@ -482,35 +467,21 @@ pub fn Validate_Report(Body: &Report) -> Result<(), String> {
 // Canonical ScenarioReport Container kind (`Body = Report`).
 Carrier::Define_Container_Kind!(
 	ReportKind,
-
 	"ScenarioReport",
-
 	Report,
-
 	Columns = [
 		"Schema",
-
 		"Runner",
-
 		"Generated_At",
-
 		"Started_At",
-
 		"Finished_At",
-
 		"Elapsed_Milliseconds",
-
 		"Verdict",
-
 		"Scenario",
-
 		"Metadata",
-
 		"Results",
-
 		"Summary"
 	],
-
 	Validate = Validate_Report
 );
 
@@ -518,12 +489,10 @@ Carrier::Define_Container_Kind!(
 pub type ReportContainer = Carrier::Row<ReportKind>;
 
 impl Report {
-
 	/// Wraps this Report row as one canonical Container row.
 	pub fn As_Container(&self) -> ReportContainer {
 		ReportContainer::From_Body(
 			format!("ScenarioReport:{}", self.Schema),
-
 			self.clone(),
 		)
 	}
@@ -532,7 +501,6 @@ impl Report {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
 
 use super::Model::{Definition, REPORT_SCHEMA, RUNNER_VERSION, Status};

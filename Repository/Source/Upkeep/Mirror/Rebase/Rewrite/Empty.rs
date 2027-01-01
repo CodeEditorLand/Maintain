@@ -1,8 +1,7 @@
 //! # Repository::Upkeep::Mirror::Rebase::Rewrite::Empty: The tree with no entries, for a commit that has no parent.
 
 /// The tree with no entries, for a commit that has no parent.
-pub fn Fn(Handle:&git2::Repository) -> Result<git2::Tree<'_>, String> {
-
+pub fn Fn(Handle: &git2::Repository) -> Result<git2::Tree<'_>, String> {
 	let Written = M!(Handle
 		.treebuilder(None)
 		.and_then(|Builder| Builder.write())

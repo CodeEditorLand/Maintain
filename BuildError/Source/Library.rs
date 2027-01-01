@@ -5,11 +5,11 @@
 //!
 //! ## Contract
 //!
-//! - `BuildError`: closed `thiserror` enum of build failures: disk I/O, TOML edit and
-//!   parse, JSON and JSON5 parse, missing directory, failed command, absent
-//!   command, absent configuration file, existing backup, UTF-8 conversion,
-//!   plist parse, missing environment variable, missing Node sidecar and
-//!   unsupported target.
+//! - `BuildError`: closed `thiserror` enum of build failures: disk I/O, TOML
+//!   edit and parse, JSON and JSON5 parse, missing directory, failed command,
+//!   absent command, absent configuration file, existing backup, UTF-8
+//!   conversion, plist parse, missing environment variable, missing Node
+//!   sidecar and unsupported target.
 //! - `MUST` each variant name the layer that failed and keep its source error
 //!   where one exists.
 //! - Converts each underlying library error once through `#[from]` (mechanism:

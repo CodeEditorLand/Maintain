@@ -43,7 +43,6 @@ pub fn Fn(
 
 	Bypass_Cache: bool,
 ) -> ErrorResultType<()> {
-
 	if Scenario_Schema {
 		let Text = Schema::JSON();
 
@@ -110,18 +109,14 @@ pub fn Fn(
 	} else {
 		Err(RuntimeErrorEnum::Refused(format!(
 			"scenario {} failed: {} failed, {} errored of {} steps",
-
 			Result
 				.Report
 				.Scenario
 				.as_ref()
 				.map(|Value| Value.ID.as_str())
 				.unwrap_or(ID),
-
 			Result.Report.Summary.Failed,
-
 			Result.Report.Summary.Errored,
-
 			Result.Report.Summary.Total
 		)))
 	}
@@ -130,7 +125,6 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use super::{Report, Report::Verdict, Runner, Schema};

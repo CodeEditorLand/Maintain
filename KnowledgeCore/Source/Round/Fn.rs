@@ -12,11 +12,10 @@
 /// Returns an error string when opening or reading the store fails, when
 /// `Facts` cannot be read, or when ingesting or writing the clock fails.
 pub fn Fn(
-	Store:&Path,
+	Store: &Path,
 
-	Facts:Option<&Path>,
+	Facts: Option<&Path>,
 ) -> Result<super::Outcome::RoundOutcomeRow, String> {
-
 	// The state before any round runs; each round is compared against the one
 	// before it, so "settled" means a round that produced no change - not a
 	// round that ran.
@@ -24,9 +23,7 @@ pub fn Fn(
 
 	let Result = Kernel::Fix::Run::Fn(
 		Initial,
-
 		super::Cap::Const as usize,
-
 		|Previous, Pass| {
 			let Round = Pass as u64;
 
@@ -36,9 +33,7 @@ pub fn Fn(
 					let Now = super::Input::Fn(Some(Facts))?;
 
 					if super::Recorded::Fn(Store)?.as_deref()
-
 						!= Some(Now.as_str())
-
 					{
 						Ingest::Fn::Fn(Store, Facts)?;
 					}
@@ -54,17 +49,16 @@ pub fn Fn(
 			if Now == *Previous {
 				super::Clock::Fn(
 					Store,
-
 					&Record::Clock::RecordClock {
-						Input:super::Input::Fn(Facts)?,
+						Input: super::Input::Fn(Facts)?,
 
 						Round,
 
-						Schema:Record::Clock::Schema::Const.to_string(),
+						Schema: Record::Clock::Schema::Const.to_string(),
 
-						Settled:Round,
+						Settled: Round,
 
-						State:Now.clone(),
+						State: Now.clone(),
 					},
 				)?;
 			}
@@ -76,13 +70,13 @@ pub fn Fn(
 	match Result {
 		Ok((Settled, Pass)) => {
 			Ok(super::Outcome::RoundOutcomeRow {
-				Converged:true,
+				Converged: true,
 
-				Oscillated:false,
+				Oscillated: false,
 
-				Rounds:Pass as u64,
+				Rounds: Pass as u64,
 
-				State:Settled,
+				State: Settled,
 			})
 		},
 
@@ -91,11 +85,11 @@ pub fn Fn(
 		// A state that repeats an earlier round is a circle, not a fixed point.
 		Err(Kernel::Fix::Error::FixErrorEnum::Oscillates { Passes, State }) => {
 			Ok(super::Outcome::RoundOutcomeRow {
-				Converged:false,
+				Converged: false,
 
-				Oscillated:true,
+				Oscillated: true,
 
-				Rounds:Passes as u64,
+				Rounds: Passes as u64,
 
 				State,
 			})
@@ -103,11 +97,11 @@ pub fn Fn(
 
 		Err(Kernel::Fix::Error::FixErrorEnum::Unsettled { Passes, State }) => {
 			Ok(super::Outcome::RoundOutcomeRow {
-				Converged:false,
+				Converged: false,
 
-				Oscillated:false,
+				Oscillated: false,
 
-				Rounds:Passes as u64,
+				Rounds: Passes as u64,
 
 				State,
 			})

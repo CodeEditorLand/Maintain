@@ -2,18 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot) -> Result<Vec<ElementSummary::ElementsElementSummary>, String>`: audits
-//!   every workspace Element for its README plane/owner declaration, forbidden
-//!   references, files, `Cargo.toml` dependencies, `package.json` dependencies
-//!   and cross-plane `pub use` facades through the shared
-//!   `Common::Boundary::Rule::{FacadeRoot, FacadeAllowed}` rule and exception
-//!   owner; local barrel re-exports are allowed. Forbidden token hits honor the
-//!   shared `Common::Boundary::Rule::TokenAllowed` exception owner, and each
-//!   Element's own `Boundary` rule files are not scanned as product references.
-//!   Element directories excluded by the root `Cargo.toml` `[workspace]
-//!   exclude` list are skipped.
-//! - `ElementSummary::ElementsElementSummary`: `Passed` is true when the Element declares its
-//!   plane and carries no forbidden artifacts.
+//! - `Fn(LandRoot) -> Result<Vec<ElementSummary::ElementsElementSummary>,
+//!   String>`: audits every workspace Element for its README plane/owner
+//!   declaration, forbidden references, files, `Cargo.toml` dependencies,
+//!   `package.json` dependencies and cross-plane `pub use` facades through the
+//!   shared `Common::Boundary::Rule::{FacadeRoot, FacadeAllowed}` rule and
+//!   exception owner; local barrel re-exports are allowed. Forbidden token hits
+//!   honor the shared `Common::Boundary::Rule::TokenAllowed` exception owner,
+//!   and each Element's own `Boundary` rule files are not scanned as product
+//!   references. Element directories excluded by the root `Cargo.toml`
+//!   `[workspace] exclude` list are skipped.
+//! - `ElementSummary::ElementsElementSummary`: `Passed` is true when the
+//!   Element declares its plane and carries no forbidden artifacts.
 //!
 //! ## Limits
 //!
@@ -34,12 +34,10 @@ pub mod ElementSummary;
 pub fn Fn(
 	LandRoot: &Path,
 ) -> Result<Vec<ElementSummary::ElementsElementSummary>, String> {
-
 	let mut Out = Vec::new();
 
 	for Entry in Hosted::Workspace::Element_Directories(LandRoot) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
-
 		else {
 			continue;
 		};
@@ -49,7 +47,6 @@ pub fn Fn(
 		let Readme = M!((Hosted::Scan::File::Text(&ReadmePath)) |> Context(ReadmePath.display()))?;
 
 		let Declared = Readme.contains("Plane")
-
 			&& (Readme.contains("Owner") || Readme.contains("Plane:"));
 
 		let ManifestPath = Entry.join("Cargo.toml");
@@ -86,26 +83,18 @@ pub fn Fn(
 
 		for File in Hosted::Walk::FilesAnySkipping::Fn(
 			&Entry,
-
 			&[],
-
 			&[
 				"Target",
-
 				"node_modules",
-
 				".git",
-
 				"Documentation",
-
 				"Research",
-
 				"Test",
 			],
 		) {
 			let Some(FileName) =
 				File.file_name().and_then(|Each| Each.to_str())
-
 			else {
 				continue;
 			};
@@ -117,20 +106,13 @@ pub fn Fn(
 
 		for File in Hosted::Walk::FilesAnySkipping::Fn(
 			&Entry,
-
 			&["rs", "ts"],
-
 			&[
 				"Target",
-
 				"node_modules",
-
 				".git",
-
 				"Documentation",
-
 				"Research",
-
 				"Test",
 			],
 		) {
@@ -144,7 +126,6 @@ pub fn Fn(
 
 			for (Line, Token) in
 				Scan_Tokens::Fn(&Text, &ElementForbiddenTokens::Const)
-
 			{
 				if TokenAllowed::Fn(&Relative, Token) {
 					continue;

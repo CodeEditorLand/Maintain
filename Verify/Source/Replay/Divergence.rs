@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ReplayDivergence`: one file that differs between the two trees: `Path`, `A` and
-//!   `B`.
+//! - `ReplayDivergence`: one file that differs between the two trees: `Path`,
+//!   `A` and `B`.
 //!
 //! ## Limits
 //!
@@ -12,13 +12,12 @@
 /// One file that differs between the two trees.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReplayDivergence {
-
 	/// The tree-relative path, normalised to `/`.
-	pub Path:String,
+	pub Path: String,
 
 	/// The digest in the first tree, or `absent`.
-	pub A:String,
+	pub A: String,
 
 	/// The digest in the second tree, or `absent`.
-	pub B:String,
+	pub B: String,
 }

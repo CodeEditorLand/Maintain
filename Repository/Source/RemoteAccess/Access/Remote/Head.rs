@@ -16,8 +16,7 @@
 //!   `Credentials`.
 
 /// The ref name the remote's HEAD points at, or `None` when it advertises none.
-pub fn Fn(Handle:&git2::Repository, Remote:&str) -> Option<String> {
-
+pub fn Fn(Handle: &git2::Repository, Remote: &str) -> Option<String> {
 	let mut Found = Handle.find_remote(Remote).ok()?;
 
 	Found

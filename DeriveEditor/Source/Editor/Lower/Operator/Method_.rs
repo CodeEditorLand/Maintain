@@ -6,18 +6,17 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module
+//!   owns the shared contract.
 
 /// Lower `this.name(..)`.
 pub fn Fn(
-	Name:&str,
+	Name: &str,
 
-	Argument:Vec<Expression>,
+	Argument: Vec<Expression>,
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Result<Expression, Refusal> {
-
 	let Argument = Promote(Argument, Scope.Signature.get(Name), Scope);
 
 	match Scope.Operation.contains_key(Name) {
@@ -39,7 +38,6 @@ pub fn Fn(
 				"`this.{Name}(..)` passes {} arguments but the projection \
 				 declares {}: a partial default call is not representable",
 				Argument.len(),
-
 				Expected.len()
 			)));
 		},
@@ -65,7 +63,8 @@ use crate::Editor::{
 		},
 		Expression::Promote::Fn as Promote,
 	},
-	Project::Expression::Expression::ExpressionExpression,
+	Project::Expression::Expression::{
+		ExpressionExpression,
+		ExpressionExpression as Expression,
+	},
 };
-
-use crate::Editor::Project::Expression::Expression::ExpressionExpression as Expression;

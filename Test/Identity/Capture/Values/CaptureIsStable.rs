@@ -4,7 +4,6 @@
 /// fingerprint.
 #[test]
 fn CaptureIsStable() {
-
 	let First = crate::Support::Captured::Fn();
 
 	let Second = crate::Support::Captured::Fn();
@@ -18,10 +17,4 @@ fn CaptureIsStable() {
 	assert_eq!(Fingerprint::Fn(&First), Fingerprint::Fn(&Second));
 }
 
-use Identity::{
-	Capture,
-	Configuration,
-	Dependency,
-	Digest,
-	Fingerprint,
-};
+use Identity::{Capture, Configuration, Dependency, Digest, Fingerprint};

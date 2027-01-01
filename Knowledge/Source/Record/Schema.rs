@@ -10,4 +10,4 @@
 //! - A constant; `Export::Fn` and `Codegen::Engine::Contract` write it.
 
 /// The schema every metadata record is written against.
-pub const Const:&str = "Land.Knowledge.Metadata/0";
+pub const Const: &str = "Land.Knowledge.Metadata/0";

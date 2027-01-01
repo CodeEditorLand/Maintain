@@ -6,16 +6,15 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module
+//!   owns the shared contract.
 
 /// Coerce a value to the operation's declared result domain.
 ///
 /// Promotes a non-optional value to `Some` when the declared result is
 /// optional, and wraps a `U32` or `Number` value in `Int32Coerce` when the
 /// declared result is `I32`.
-pub fn Fn(Value:Expression, Scope:&Scope) -> Expression {
-
+pub fn Fn(Value: Expression, Scope: &Scope) -> Expression {
 	// A value reaching an optional result is promoted exactly as an optional
 	// parameter promotes at the call: TypeScript lets `Range` flow into
 	// `Range | null`, Rust does not.
@@ -46,7 +45,8 @@ pub fn Fn(Value:Expression, Scope:&Scope) -> Expression {
 
 use crate::Editor::{
 	Lower::Contract::Scope::ContractScopeRow as Scope,
-	Project::Expression::Expression::ExpressionExpression,
+	Project::Expression::Expression::{
+		ExpressionExpression,
+		ExpressionExpression as Expression,
+	},
 };
-
-use crate::Editor::Project::Expression::Expression::ExpressionExpression as Expression;

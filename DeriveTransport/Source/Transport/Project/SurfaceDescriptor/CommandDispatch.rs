@@ -2,27 +2,30 @@
 //!
 //! ## Contract
 //!
-//! - `Rows(StorePath, Tests) -> Result<Vec<Common::Surface::Descriptor::Struct>, String>`:
-//!   reads the Rest contribution command dispatch rows from the shared knowledge
-//!   store (`Store::Derived::Kind::ContributionRegistry`, keys `Command/*`) and
-//!   projects one canonical `Contribution:Command.<ID>` SurfaceDescriptor row per
-//!   unique command id.
-//! - Each row carries the typed dispatch contract in the existing surface policy
-//!   slots: `Provider` is the dispatch class (`Native`, `Relay`,
-//!   `ForwardRenderer`, `AwaitedRenderer`, `ExtHostProxy`, `Disabled`, `Discard`);
-//!   `ReplyPolicy` is the reply shape (`Reply`/`None`); `Owner` is the closed
-//!   owning plane mapped from the dispatch owner (`StockRenderer`, `Mountain`,
-//!   `ExtHost` -> `Node`, `Disabled` -> `None`); `Guard` is
+//! - `Rows(StorePath, Tests) ->
+//!   Result<Vec<Common::Surface::Descriptor::Struct>, String>`: reads the Rest
+//!   contribution command dispatch rows from the shared knowledge store
+//!   (`Store::Derived::Kind::ContributionRegistry`, keys `Command/*`) and
+//!   projects one canonical `Contribution:Command.<ID>` SurfaceDescriptor row
+//!   per unique command id.
+//! - Each row carries the typed dispatch contract in the existing surface
+//!   policy slots: `Provider` is the dispatch class (`Native`, `Relay`,
+//!   `ForwardRenderer`, `AwaitedRenderer`, `ExtHostProxy`, `Disabled`,
+//!   `Discard`); `ReplyPolicy` is the reply shape (`Reply`/`None`); `Owner` is
+//!   the closed owning plane mapped from the dispatch owner (`StockRenderer`,
+//!   `Mountain`, `ExtHost` -> `Node`, `Disabled` -> `None`); `Guard` is
 //!   `OwnerGate:<dispatch owner>` and, for a typed reason, appends
-//!   `;Reason:<reason>`; `Match` is `Source:<source>;Side:<merged side>`; `Tile`
-//!   is `Command`; `Source` is `Store::Derived::ContributionRegistry`; `Disabled`
-//!   rows are Implementation `Disabled`, State `Owned`, Verification `None`.
+//!   `;Reason:<reason>`; `Match` is `Source:<source>;Side:<merged side>`;
+//!   `Tile` is `Command`; `Source` is `Store::Derived::ContributionRegistry`;
+//!   `Disabled` rows are Implementation `Disabled`, State `Owned`, Verification
+//!   `None`.
 //! - `MUST` refuse incomplete or stale dispatch facts: missing rows, duplicate
 //!   ids, unknown Source/Owner/Dispatch/Reply/Side values, inconsistent
 //!   reply/dispatch or disabled owner/reason pairs, a `Native`/`Relay` row with
 //!   no handler-key binding to a typed route row (or `Relay` for a
 //!   workbench-internal relay row), a catalog command id or typed route command
-//!   without a dispatch row, and rows with an empty or inconsistent source digest.
+//!   without a dispatch row, and rows with an empty or inconsistent source
+//!   digest.
 //! - `MUST` derive only from the typed dispatch rows and typed route rows; no
 //!   command id lists or prefixes exist here.
 //!
@@ -36,37 +39,34 @@
 
 /// One command dispatch row read from the Rest contribution projection.
 struct Dispatch_Row {
+	ID: String,
 
-	ID:String,
+	Side: String,
 
-	Side:String,
+	Source: String,
 
-	Source:String,
+	Owner: String,
 
-	Owner:String,
+	Dispatch: String,
 
-	Dispatch:String,
+	Reply: String,
 
-	Reply:String,
+	Reason: String,
 
-	Reason:String,
+	Handler_Key: String,
 
-	Handler_Key:String,
-
-	Routed:bool,
+	Routed: bool,
 }
 
 /// Read the typed dispatch rows, validate completeness, binding and freshness,
 /// and build one canonical SurfaceDescriptor row per unique command id.
 pub fn Rows(
-	Store_Path:&Path,
+	Store_Path: &Path,
 
-	Tests:&str,
+	Tests: &str,
 ) -> Result<Vec<Descriptor::Struct>, String> {
-
 	let Derived = Store::Derived::Read::Fn(
 		Store_Path,
-
 		Store::Derived::Kind::DerivedKindEnum::ContributionRegistry,
 	)
 	.map_err(|Why| {
@@ -76,9 +76,9 @@ pub fn Rows(
 		)
 	})?;
 
-	let mut Dispatch_Map:BBTreeMap<String, Dispatch_Row> = BBTreeMap::new();
+	let mut Dispatch_Map: BBTreeMap<String, Dispatch_Row> = BBTreeMap::new();
 
-	let mut Source_Digest:Option<String> = None;
+	let mut Source_Digest: Option<String> = None;
 
 	for Row in &Derived {
 		if !Row.Key.starts_with("Command/") {
@@ -90,7 +90,6 @@ pub fn Rows(
 		if ID.is_empty() {
 			return Err(format!(
 				"surface-descriptor: dispatch row `{}` has an empty ID",
-
 				Row.Key
 			));
 		}
@@ -114,7 +113,7 @@ pub fn Rows(
 			Some(Existing) if Existing != &Row.Source_Digest => {
 				return Err(String::from(
 					"surface-descriptor: command dispatch rows carry mixed source \
-					 digests; run Rest Inspect Fact"
+					 digests; run Rest Inspect Fact",
 				));
 			},
 
@@ -122,23 +121,23 @@ pub fn Rows(
 		}
 
 		let Entry = Dispatch_Row {
-			ID:ID.clone(),
+			ID: ID.clone(),
 
-			Side:super::Cell_Text_Value(Row, "Side"),
+			Side: super::Cell_Text_Value(Row, "Side"),
 
-			Source:super::Cell_Text_Value(Row, "Source"),
+			Source: super::Cell_Text_Value(Row, "Source"),
 
-			Owner:super::Cell_Text_Value(Row, "Owner"),
+			Owner: super::Cell_Text_Value(Row, "Owner"),
 
-			Dispatch:super::Cell_Text_Value(Row, "Dispatch"),
+			Dispatch: super::Cell_Text_Value(Row, "Dispatch"),
 
-			Reply:super::Cell_Text_Value(Row, "Reply"),
+			Reply: super::Cell_Text_Value(Row, "Reply"),
 
-			Reason:super::Cell_Text_Value(Row, "Reason"),
+			Reason: super::Cell_Text_Value(Row, "Reason"),
 
-			Handler_Key:super::Cell_Text_Value(Row, "Handler_Key"),
+			Handler_Key: super::Cell_Text_Value(Row, "Handler_Key"),
 
-			Routed:super::Cell_Flag(Row, "Routed"),
+			Routed: super::Cell_Flag(Row, "Routed"),
 		};
 
 		Validate_Values(&Entry)?;
@@ -149,21 +148,23 @@ pub fn Rows(
 	if Dispatch_Map.is_empty() {
 		return Err(String::from(
 			"surface-descriptor: no contribution command dispatch rows in the \
-			 knowledge store; run Rest Inspect Fact"
+			 knowledge store; run Rest Inspect Fact",
 		));
 	}
 
-	let Route_Rows = Store::Contract::Route::Read(Store_Path).map_err(|Why| {
-		format!("surface-descriptor: route rows for dispatch binding: {Why}")
-	})?;
+	let Route_Rows =
+		Store::Contract::Route::Read(Store_Path).map_err(|Why| {
+			format!(
+				"surface-descriptor: route rows for dispatch binding: {Why}"
+			)
+		})?;
 
-	let mut Routes:BBTreeMap<String, (String, String)> = BBTreeMap::new();
+	let mut Routes: BBTreeMap<String, (String, String)> = BBTreeMap::new();
 
 	for Each in &Route_Rows {
 		if !Each.Command.is_empty() {
 			Routes.insert(
 				Each.Command.clone(),
-
 				(Each.Handler.clone(), Each.Capability.clone()),
 			);
 		}
@@ -173,11 +174,12 @@ pub fn Rows(
 		Bind_Handler(Entry, &Routes)?;
 	}
 
-	let Command_Rows = Store::Contract::Command::Read(Store_Path).map_err(|Why| {
-		format!("surface-descriptor: catalog command rows: {Why}")
-	})?;
+	let Command_Rows =
+		Store::Contract::Command::Read(Store_Path).map_err(|Why| {
+			format!("surface-descriptor: catalog command rows: {Why}")
+		})?;
 
-	let mut Catalog_IDs:BBTreeSet<String> = BBTreeSet::new();
+	let mut Catalog_IDs: BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in &Command_Rows {
 		if !Each.ID.is_empty() {
@@ -201,7 +203,7 @@ pub fn Rows(
 		}
 	}
 
-	let mut Out:Vec<Descriptor::Struct> =
+	let mut Out: Vec<Descriptor::Struct> =
 		Vec::with_capacity(Dispatch_Map.len());
 
 	for Entry in Dispatch_Map.values() {
@@ -213,37 +215,30 @@ pub fn Rows(
 
 /// Validates the closed typed values and the dispatch/reply/owner/reason rules
 /// of one dispatch row.
-fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
-
-	const Sources:&[&str] =
+fn Validate_Values(Entry: &Dispatch_Row) -> Result<(), String> {
+	const Sources: &[&str] =
 		&["Route", "Extension", "ExtHostAPI", "Workbench", "Reference"];
 
-	const Owners:&[&str] = &["StockRenderer", "Mountain", "ExtHost", "Disabled"];
+	const Owners: &[&str] =
+		&["StockRenderer", "Mountain", "ExtHost", "Disabled"];
 
-	const Dispatches:&[&str] = &[
+	const Dispatches: &[&str] = &[
 		"Native",
-
 		"Relay",
-
 		"ForwardRenderer",
-
 		"AwaitedRenderer",
-
 		"ExtHostProxy",
-
 		"Disabled",
-
 		"Discard",
 	];
 
-	const Replies:&[&str] = &["Reply", "None"];
+	const Replies: &[&str] = &["Reply", "None"];
 
-	const Sides:&[&str] = &["browser", "node", "both", "unknown"];
+	const Sides: &[&str] = &["browser", "node", "both", "unknown"];
 
 	if !Sources.contains(&Entry.Source.as_str()) {
 		return Err(format!(
 			"surface-descriptor: command `{}` has unknown dispatch source `{}`",
-
 			Entry.ID, Entry.Source
 		));
 	}
@@ -251,7 +246,6 @@ fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
 	if !Owners.contains(&Entry.Owner.as_str()) {
 		return Err(format!(
 			"surface-descriptor: command `{}` has unknown dispatch owner `{}`",
-
 			Entry.ID, Entry.Owner
 		));
 	}
@@ -259,7 +253,6 @@ fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
 	if !Dispatches.contains(&Entry.Dispatch.as_str()) {
 		return Err(format!(
 			"surface-descriptor: command `{}` has unknown dispatch class `{}`",
-
 			Entry.ID, Entry.Dispatch
 		));
 	}
@@ -267,7 +260,6 @@ fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
 	if !Replies.contains(&Entry.Reply.as_str()) {
 		return Err(format!(
 			"surface-descriptor: command `{}` has unknown reply shape `{}`",
-
 			Entry.ID, Entry.Reply
 		));
 	}
@@ -275,21 +267,18 @@ fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
 	if !Sides.contains(&Entry.Side.as_str()) {
 		return Err(format!(
 			"surface-descriptor: command `{}` has unknown merged side `{}`",
-
 			Entry.ID, Entry.Side
 		));
 	}
 
 	let Reply_Expected = matches!(
 		Entry.Dispatch.as_str(),
-
 		"Native" | "Relay" | "AwaitedRenderer" | "ExtHostProxy"
 	);
 
 	if (Entry.Reply == "Reply") != Reply_Expected {
 		return Err(format!(
 			"surface-descriptor: command `{}` dispatch `{}` with reply `{}`",
-
 			Entry.ID, Entry.Dispatch, Entry.Reply
 		));
 	}
@@ -313,22 +302,15 @@ fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
 	if Entry.Dispatch == "Discard" && Entry.Reason.is_empty() {
 		return Err(format!(
 			"surface-descriptor: discard command `{}` needs a typed reason",
-
 			Entry.ID
 		));
 	}
 
 	if Entry.Routed
-		&& !matches!(
-			Entry.Dispatch.as_str(),
-
-			"Native" | "Relay" | "Disabled"
-		)
-
+		&& !matches!(Entry.Dispatch.as_str(), "Native" | "Relay" | "Disabled")
 	{
 		return Err(format!(
 			"surface-descriptor: routed command `{}` has dispatch `{}`",
-
 			Entry.ID, Entry.Dispatch
 		));
 	}
@@ -340,16 +322,14 @@ fn Validate_Values(Entry:&Dispatch_Row) -> Result<(), String> {
 /// workbench-internal `Relay` handler key); a missing or disagreeing binding is
 /// refused.
 fn Bind_Handler(
-	Entry:&Dispatch_Row,
+	Entry: &Dispatch_Row,
 
-	Routes:&BBTreeMap<String, (String, String)>,
+	Routes: &BBTreeMap<String, (String, String)>,
 ) -> Result<(), String> {
-
 	if Entry.Dispatch == "Native" {
 		if !Entry.Routed {
 			return Err(format!(
 				"surface-descriptor: native command `{}` is not route-backed",
-
 				Entry.ID
 			));
 		}
@@ -357,7 +337,6 @@ fn Bind_Handler(
 		if Entry.Handler_Key.is_empty() {
 			return Err(format!(
 				"surface-descriptor: native command `{}` has no handler key",
-
 				Entry.ID
 			));
 		}
@@ -381,7 +360,6 @@ fn Bind_Handler(
 		if Entry.Handler_Key.is_empty() {
 			return Err(format!(
 				"surface-descriptor: relay command `{}` has no handler key",
-
 				Entry.ID
 			));
 		}
@@ -390,7 +368,6 @@ fn Bind_Handler(
 			let Some((Handler, Capability)) = Routes.get(&Entry.ID) else {
 				return Err(format!(
 					"surface-descriptor: relay route `{}` has no route row",
-
 					Entry.ID
 				));
 			};
@@ -424,17 +401,12 @@ fn Bind_Handler(
 
 /// Builds the canonical `Contribution:Command.<ID>` SurfaceDescriptor row from
 /// one validated dispatch row.
-fn Descriptor_Row(Entry:&Dispatch_Row, Tests:&str) -> Descriptor::Struct {
-
+fn Descriptor_Row(Entry: &Dispatch_Row, Tests: &str) -> Descriptor::Struct {
 	let mut Out = super::Base(
 		Kind::Enum::Contribution,
-
 		Pattern::Enum::Command,
-
 		"Command",
-
 		&Entry.ID,
-
 		"Store::Derived::ContributionRegistry",
 	);
 
@@ -503,8 +475,7 @@ fn Descriptor_Row(Entry:&Dispatch_Row, Tests:&str) -> Descriptor::Struct {
 }
 
 /// Maps the dispatch owner to the closed Surface owning plane.
-fn Owner_Plane(Owner:&str) -> &'static str {
-
+fn Owner_Plane(Owner: &str) -> &'static str {
 	match Owner {
 		"StockRenderer" => "StockRenderer",
 
@@ -518,8 +489,7 @@ fn Owner_Plane(Owner:&str) -> &'static str {
 
 /// Builds the parameterized owner-gate label carrying the exact dispatch owner
 /// and, when present, the typed disable/discard reason.
-fn Guard_Label(Entry:&Dispatch_Row) -> String {
-
+fn Guard_Label(Entry: &Dispatch_Row) -> String {
 	if Entry.Reason.is_empty() {
 		format!("OwnerGate:{}", Entry.Owner)
 	} else {
@@ -530,5 +500,4 @@ fn Guard_Label(Entry:&Dispatch_Row) -> String {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Common::Surface::{Descriptor, Kind, Pattern, State};

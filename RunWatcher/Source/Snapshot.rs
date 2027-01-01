@@ -20,7 +20,6 @@ pub type Map = bbtree::unsync::BBTreeMap<String, Stamp>;
 
 /// Snapshot every regular file under the watched paths.
 pub fn Fn(Paths: &[String]) -> Map {
-
 	let mut Out: Map = Map::new();
 
 	for Each in Paths {
@@ -32,7 +31,6 @@ pub fn Fn(Paths: &[String]) -> Map {
 
 /// Add one path and, when it is a directory, its descendants to the snapshot.
 fn Walk(Path: &std::path::Path, Out: &mut Map) {
-
 	let Meta = match std::fs::metadata(Path) {
 		Ok(It) => It,
 
@@ -43,7 +41,6 @@ fn Walk(Path: &std::path::Path, Out: &mut Map) {
 		true => {
 			Out.insert(
 				Path.display().to_string(),
-
 				Stamp { Len: Meta.len(), Modified: Meta.modified().ok() },
 			);
 
@@ -98,7 +95,6 @@ fn Walk(Path: &std::path::Path, Out: &mut Map) {
 
 				Out.insert(
 					Child.display().to_string(),
-
 					Stamp { Len: Meta.len(), Modified: Meta.modified().ok() },
 				);
 			},

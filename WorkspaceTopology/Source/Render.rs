@@ -19,7 +19,6 @@
 pub fn Exports_Value(
 	Rules: &[&super::Model::Export_Rule],
 ) -> serde_json::Value {
-
 	let mut Object = serde_json::Map::new();
 
 	for Rule in Rules {
@@ -30,13 +29,11 @@ pub fn Exports_Value(
 
 			Conditions.insert(
 				String::from("types"),
-
 				serde_json::Value::String(Rule.Types.clone()),
 			);
 
 			Conditions.insert(
 				String::from("default"),
-
 				serde_json::Value::String(Rule.Default.clone()),
 			);
 
@@ -51,13 +48,11 @@ pub fn Exports_Value(
 
 /// Build the parsed `compilerOptions.paths` value from projected pairs.
 pub fn Paths_Value(Pairs: &[(&str, &str)]) -> serde_json::Value {
-
 	let mut Object = serde_json::Map::new();
 
 	for (Specifier, Target) in Pairs {
 		Object.insert(
 			(*Specifier).to_string(),
-
 			serde_json::Value::Array(vec![serde_json::Value::String(
 				(*Target).to_string(),
 			)]),
@@ -73,7 +68,6 @@ pub fn Exports_Text(
 
 	Base_Indent: usize,
 ) -> Result<String, String> {
-
 	let Outer = "\t".repeat(Base_Indent);
 
 	let Inner = "\t".repeat(Base_Indent + 1);
@@ -88,23 +82,16 @@ pub fn Exports_Text(
 		if Rule.Types.is_empty() {
 			let _ = write!(
 				Out,
-
 				"{Inner}{}: {}{Comma}\n",
-
 				JSON_Quote(&Rule.Subpath)?,
-
 				JSON_Quote(&Rule.Default)?
 			);
 		} else {
 			let _ = write!(
 				Out,
-
 				"{Inner}{}: {{\n{Deep}\"types\": {},\n{Deep}\"default\": {}\n{Inner}}}{Comma}\n",
-
 				JSON_Quote(&Rule.Subpath)?,
-
 				JSON_Quote(&Rule.Types)?,
-
 				JSON_Quote(&Rule.Default)?
 			);
 		}
@@ -124,7 +111,6 @@ pub fn Paths_Text(
 
 	Base_Indent: usize,
 ) -> Result<String, String> {
-
 	let Outer = "\t".repeat(Base_Indent);
 
 	let Inner = "\t".repeat(Base_Indent + 1);
@@ -136,11 +122,8 @@ pub fn Paths_Text(
 
 		let _ = write!(
 			Out,
-
 			"{Inner}{}: [{}]{Comma}\n",
-
 			JSON_Quote(Specifier)?,
-
 			JSON_Quote(Target)?
 		);
 	}
@@ -156,7 +139,6 @@ pub fn Paths_Text(
 pub fn Alias_Block(
 	Rows: &[&super::Model::Source_Alias],
 ) -> Result<String, String> {
-
 	let mut Out = String::new();
 
 	for Row in Rows {
@@ -168,7 +150,6 @@ pub fn Alias_Block(
 
 		let _ = write!(
 			Out,
-
 			"{Indent}{Specifier}: fileURLToPath(\n{Indent}\tnew URL({Relative}, import.meta.url),\n{Indent}),\n"
 		);
 	}
@@ -178,7 +159,6 @@ pub fn Alias_Block(
 
 /// Quote one string as a JSON/TypeScript string literal.
 pub fn JSON_Quote(Text: &str) -> Result<String, String> {
-
 	serde_json::to_string(Text)
 		.map_err(|Why| format!("workspace topology render: {Why}"))
 }

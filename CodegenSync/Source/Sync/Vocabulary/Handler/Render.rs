@@ -2,32 +2,36 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Found:&[Record::ProjectHandlerRow], Owners:&WireOwner::Rows) -> Type<String>`: render the handler registry
-//!   as a typed Rust table with `SOURCE`, `COUNT`, `Handler` and `HANDLERS`,
-//!   sorted by wire name, built as `quote!` tokens with one shared `STRINGS` pool
-//!   and four `u16` packed columns decoded by `const fn Build_Handlers`
-//!   (`Hosted::Code::Pool`), formatted through `Hosted::Code::Try_Pretty`.
+//! - `Fn(Found:&[Record::ProjectHandlerRow], Owners:&WireOwner::Rows) ->
+//!   Type<String>`: render the handler registry as a typed Rust table with
+//!   `SOURCE`, `COUNT`, `Handler` and `HANDLERS`, sorted by wire name, built as
+//!   `quote!` tokens with one shared `STRINGS` pool and four `u16` packed
+//!   columns decoded by `const fn Build_Handlers` (`Hosted::Code::Pool`),
+//!   formatted through `Hosted::Code::Try_Pretty`.
 //! - The canonical Container projection module is composed as `quote!` tokens
 //!   through `Try_Pretty`; the WireOwner tables follow the handler table.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
 /// Render the handler registry as a typed Rust table, followed by the derived
 /// per-wire owner classification and stock main-process channel mapping tables.
-pub fn Fn(Found:&[Record::ProjectHandlerRow], Owners:&super::super::WireOwner::Rows) -> ErrorResultType<String> {
-
-	let Source_Literal = Hosted::Code::Literal::Fn(super::Constants::Producer::Const);
+pub fn Fn(
+	Found: &[Record::ProjectHandlerRow],
+	Owners: &super::super::WireOwner::Rows,
+) -> ErrorResultType<String> {
+	let Source_Literal =
+		Hosted::Code::Literal::Fn(super::Constants::Producer::Const);
 
 	let Column_Count = Found.len();
 
 	let mut Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut FunctionNames:Vec<u16> = Vec::new();
+	let mut FunctionNames: Vec<u16> = Vec::new();
 
-	let mut WireNames:Vec<u16> = Vec::new();
+	let mut WireNames: Vec<u16> = Vec::new();
 
-	let mut Files:Vec<u16> = Vec::new();
+	let mut Files: Vec<u16> = Vec::new();
 
-	let mut Modules:Vec<u16> = Vec::new();
+	let mut Modules: Vec<u16> = Vec::new();
 
 	for Each in Found {
 		FunctionNames.push(Pool.Intern(&Each.FunctionName));
@@ -44,12 +48,12 @@ pub fn Fn(Found:&[Record::ProjectHandlerRow], Owners:&super::super::WireOwner::R
 	let Text_Fn = Hosted::Code::Pool::Pool::Render_Text_Fn("Text");
 
 	let Columns = [
-		Hosted::Code::Pool::Pool::Render_Column_u16("FUNCTION_NAME", &FunctionNames),
-
+		Hosted::Code::Pool::Pool::Render_Column_u16(
+			"FUNCTION_NAME",
+			&FunctionNames,
+		),
 		Hosted::Code::Pool::Pool::Render_Column_u16("WIRE_NAME", &WireNames),
-
 		Hosted::Code::Pool::Pool::Render_Column_u16("FILE", &Files),
-
 		Hosted::Code::Pool::Pool::Render_Column_u16("MODULE", &Modules),
 	];
 
@@ -123,9 +127,14 @@ pub fn Fn(Found:&[Record::ProjectHandlerRow], Owners:&super::super::WireOwner::R
 		}
 	};
 
-	let mut Text = String::from("// One typed handler registry row per Mountain IPC handler export.\n// Do not edit by hand; run `Maintain Codegen Sync`.\n\n");
+	let mut Text = String::from(
+		"// One typed handler registry row per Mountain IPC handler export.\n// Do not edit by hand; run `Maintain Codegen Sync`.\n\n",
+	);
 
-	Text.push_str(&Hosted::Code::Try_Pretty::Fn(quote! { #Header #Tokens }).map_err(RuntimeErrorEnum::Manifest)?);
+	Text.push_str(
+		&Hosted::Code::Try_Pretty::Fn(quote! { #Header #Tokens })
+			.map_err(RuntimeErrorEnum::Manifest)?,
+	);
 
 	Text.push_str(&super::super::WireOwner::Render::Fn(Owners));
 
@@ -136,7 +145,6 @@ pub fn Fn(Found:&[Record::ProjectHandlerRow], Owners:&super::super::WireOwner::R
 
 /// Render the canonical Container projection of the handler registry rows.
 fn Containers() -> ErrorResultType<String> {
-
 	Hosted::Code::Try_Pretty::Fn(quote! {
 
 /// Canonical Container projection of every handler registry row.
@@ -267,7 +275,5 @@ pub mod Containers {
 }
 
 use quote::quote;
-
 use ::DeriveHandler::Handler::Project::Handler as Record;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

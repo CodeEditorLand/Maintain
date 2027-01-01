@@ -128,12 +128,10 @@ pub const Inputs: &[&str] = &[
 /// Input of the state-authority derivation: the Land root.
 #[derive(Clone, Debug, Default)]
 pub struct Input {
-
 	pub Root: std::path::PathBuf,
 }
 
 impl Input {
-
 	pub fn New(Root: impl Into<std::path::PathBuf>) -> Self {
 		Input { Root: Root.into() }
 	}
@@ -700,7 +698,6 @@ Common::Define_Notice_Kind!(
 		"Mirrors",
 		"InstallSites"
 	],
-
 	Validate = Validate_DomainRow
 );
 
@@ -708,12 +705,10 @@ Common::Define_Notice_Kind!(
 pub type DomainRowContainer = Common::Notice::Row<DomainRowKind>;
 
 impl DomainRow {
-
 	/// Wraps this row as one canonical Container row.
 	pub fn As_Container(&self) -> DomainRowContainer {
 		DomainRowContainer::From_Body(
 			format!("DomainRow:{}", self.Domain),
-
 			self.clone(),
 		)
 	}
@@ -722,13 +717,9 @@ impl DomainRow {
 /// Validates one DerivedFrom row: UpstreamServices, CocoonOwnershipPolicy,
 /// SkyBridgeDirectory are required.
 pub fn Validate_DerivedFrom(Body: &DerivedFrom) -> Result<(), String> {
-
 	if Body.UpstreamServices.trim().is_empty()
-
 		|| Body.CocoonOwnershipPolicy.trim().is_empty()
-
 		|| Body.SkyBridgeDirectory.trim().is_empty()
-
 	{
 		return Err(format!(
 			"state-authority DerivedFrom: UpstreamServices, CocoonOwnershipPolicy, SkyBridgeDirectory are required"
@@ -741,14 +732,10 @@ pub fn Validate_DerivedFrom(Body: &DerivedFrom) -> Result<(), String> {
 // Canonical DerivedFrom Container kind (`Body = DerivedFrom`).
 Common::Define_Notice_Kind!(
 	DerivedFromKind,
-
 	"StateAuthorityDerivedFrom",
-
 	DerivedFrom,
-
 	Columns =
 		["UpstreamServices", "CocoonOwnershipPolicy", "SkyBridgeDirectory"],
-
 	Validate = Validate_DerivedFrom
 );
 
@@ -756,12 +743,10 @@ Common::Define_Notice_Kind!(
 pub type DerivedFromContainer = Common::Notice::Row<DerivedFromKind>;
 
 impl DerivedFrom {
-
 	/// Wraps this row as one canonical Container row.
 	pub fn As_Container(&self) -> DerivedFromContainer {
 		DerivedFromContainer::From_Body(
 			format!("DerivedFrom:{}", self.UpstreamServices),
-
 			self.clone(),
 		)
 	}
@@ -770,26 +755,16 @@ impl DerivedFrom {
 // Canonical state-authority summary Container kind (`Body = Summary`).
 Common::Define_Notice_Kind!(
 	SummaryKind,
-
 	"StateAuthoritySummary",
-
 	Summary,
-
 	Columns = [
 		"Domains",
-
 		"Deleted",
-
 		"Gated",
-
 		"Pending",
-
 		"ReportOnly",
-
 		"UpstreamLanguageMethods",
-
 		"UpstreamDiagnosticsMethods",
-
 		"UpstreamDecorationMethods"
 	]
 );
@@ -798,7 +773,6 @@ Common::Define_Notice_Kind!(
 pub type SummaryContainer = Common::Notice::Row<SummaryKind>;
 
 impl Summary {
-
 	/// Domain rows measured in Containers (1 domain = 1 C).
 	pub fn Measure(&self) -> Common::Notice::ContainerCount {
 		Common::Notice::ContainerCount::New(self.Domains as u64)
@@ -808,7 +782,6 @@ impl Summary {
 	pub fn As_Container(&self) -> SummaryContainer {
 		SummaryContainer::From_Body(
 			String::from("StateAuthority:Summary"),
-
 			self.clone(),
 		)
 	}
@@ -817,11 +790,9 @@ impl Summary {
 /// Validates the state-authority output: schema/domain/version tags, summary
 /// count and digest.
 pub fn Validate_Output(Body: &Output) -> Result<(), String> {
-
 	if Body.Schema != Schema {
 		return Err(format!(
 			"state-authority schema `{}`, expected `{Schema}`",
-
 			Body.Schema
 		));
 	}
@@ -829,7 +800,6 @@ pub fn Validate_Output(Body: &Output) -> Result<(), String> {
 	if Body.Domain != Domain_ID {
 		return Err(format!(
 			"state-authority domain `{}`, expected `{Domain_ID}`",
-
 			Body.Domain
 		));
 	}
@@ -837,7 +807,6 @@ pub fn Validate_Output(Body: &Output) -> Result<(), String> {
 	if Body.Version != Version {
 		return Err(format!(
 			"state-authority version `{}`, expected `{Version}`",
-
 			Body.Version
 		));
 	}
@@ -849,9 +818,7 @@ pub fn Validate_Output(Body: &Output) -> Result<(), String> {
 	if Body.Summary.Domains != Body.Domains.len() {
 		return Err(format!(
 			"state-authority summary domains {} != domain rows {}",
-
 			Body.Summary.Domains,
-
 			Body.Domains.len()
 		));
 	}
@@ -860,7 +827,6 @@ pub fn Validate_Output(Body: &Output) -> Result<(), String> {
 		if Row.Domain.trim().is_empty() || Row.Authority.trim().is_empty() {
 			return Err(format!(
 				"state-authority domain `{}`: Domain and Authority are required",
-
 				Row.Domain
 			));
 		}
@@ -872,33 +838,20 @@ pub fn Validate_Output(Body: &Output) -> Result<(), String> {
 // Canonical state-authority output Container kind (`Body = Output`).
 Common::Define_Notice_Kind!(
 	OutputKind,
-
 	"StateAuthorityOutput",
-
 	Output,
-
 	Columns = [
 		"Schema",
-
 		"Domain",
-
 		"Version",
-
 		"GeneratedBy",
-
 		"Regen",
-
 		"DerivedFrom",
-
 		"Summary",
-
 		"SourceDigests",
-
 		"Domains",
-
 		"Digest"
 	],
-
 	Validate = Validate_Output
 );
 
@@ -906,12 +859,10 @@ Common::Define_Notice_Kind!(
 pub type OutputContainer = Common::Notice::Row<OutputKind>;
 
 impl Output {
-
 	/// Wraps this derivation output as one canonical Container row.
 	pub fn As_Container(&self) -> OutputContainer {
 		OutputContainer::From_Body(
 			String::from("StateAuthority:Output"),
-
 			self.clone(),
 		)
 	}
@@ -919,7 +870,6 @@ impl Output {
 
 /// Read one repository-relative source, retrying transient Windows locks.
 fn Read(Root: &std::path::Path, Relative: &str) -> Result<String, String> {
-
 	let At = Root.join(Relative);
 
 	for Attempt in 0..5 {
@@ -928,7 +878,6 @@ fn Read(Root: &std::path::Path, Relative: &str) -> Result<String, String> {
 
 			Err(Cause) => {
 				if matches!(Cause.raw_os_error(), Some(32) | Some(33))
-
 					&& Attempt < 4
 				{
 					std::thread::sleep(std::time::Duration::from_millis(100));
@@ -938,7 +887,6 @@ fn Read(Root: &std::path::Path, Relative: &str) -> Result<String, String> {
 
 				return Err(format!(
 					"state-authority: {}: {Cause}",
-
 					At.display()
 				));
 			},
@@ -953,7 +901,6 @@ fn Sha256(Text: &str) -> String { Hosted::Digest::Bytes::Fn(Text.as_bytes()) }
 
 /// Derive `const <Symbol> = <Expression>;` from one source, or None.
 fn DeriveConstant(Source: &str, Symbol: &str) -> Option<String> {
-
 	let Marker = format!("const {Symbol}");
 
 	let Start = Source.find(&Marker)?;
@@ -971,7 +918,6 @@ fn DeriveConstant(Source: &str, Symbol: &str) -> Option<String> {
 
 /// Read one identifier (`[A-Za-z0-9_]`) starting at `At`.
 fn IdentifierAt(Text: &str, At: usize) -> String {
-
 	let Bytes = Text.as_bytes();
 
 	let mut End = At;
@@ -992,7 +938,6 @@ fn IdentifierAt(Text: &str, At: usize) -> String {
 /// Parse the authored SkyBridgeAdapters policy into its family names and
 /// channel rows (`(family, key) -> SkyEvent.<Name>` or channel string).
 fn ParseAdapterPolicy(Source: &str) -> Result<AdapterPolicy, String> {
-
 	let File: AdapterPolicyFile =
 		serde_json::from_str(Source).map_err(|Cause| {
 			format!(
@@ -1034,7 +979,6 @@ fn ResolveAdapterChannel(
 
 	AdapterChannels: &BBTreeMap<(String, String), String>,
 ) -> Option<String> {
-
 	let (Adapter, Property) = Reference.split_once('.')?;
 
 	let Family = Adapter.strip_prefix("Sky")?.strip_suffix("Adapter")?;
@@ -1061,7 +1005,6 @@ fn ScanRegistrations(
 
 	AdapterChannels: &BBTreeMap<(String, String), String>,
 ) -> Result<Vec<(String, String, String)>, String> {
-
 	let mut Out = Vec::new();
 
 	let mut Index = 0usize;
@@ -1070,7 +1013,6 @@ fn ScanRegistrations(
 		let mut Pos = Index + Relative + "Register(".len();
 
 		while Pos < Source.len() && Source.as_bytes()[Pos].is_ascii_whitespace()
-
 		{
 			Pos += 1;
 		}
@@ -1093,11 +1035,8 @@ fn ScanRegistrations(
 			let After = Pos + Receiver.len();
 
 			let Property = if Receiver.starts_with("Sky")
-
 				&& Receiver.ends_with("Adapter")
-
 				&& Source.as_bytes().get(After) == Some(&b'.')
-
 			{
 				IdentifierAt(Source, After + 1)
 			} else {
@@ -1128,9 +1067,7 @@ fn ScanRegistrations(
 		let mut Tail = Pos + Length;
 
 		while Tail < Source.len()
-
 			&& Source.as_bytes()[Tail].is_ascii_whitespace()
-
 		{
 			Tail += 1;
 		}
@@ -1140,9 +1077,7 @@ fn ScanRegistrations(
 			Tail += 1;
 
 			while Tail < Source.len()
-
 				&& Source.as_bytes()[Tail].is_ascii_whitespace()
-
 			{
 				Tail += 1;
 			}
@@ -1167,7 +1102,6 @@ fn NormalizeChannels(
 
 	EventByChannel: &BBTreeMap<String, String>,
 ) -> Vec<(String, String, String)> {
-
 	Raw.into_iter()
 		.map(|(Token, _, Handler)| {
 			let Channel = if let Some(Name) = Token.strip_prefix("SkyEvent.") {
@@ -1193,7 +1127,6 @@ fn HasRegistration(
 
 	Handler: &str,
 ) -> bool {
-
 	Registrations
 		.iter()
 		.any(|(_, Found, Name)| Found == Channel && Name == Handler)
@@ -1201,13 +1134,11 @@ fn HasRegistration(
 
 /// Derive channel tokens in source order.
 fn DeriveChannels(Registrations: &[(String, String, String)]) -> Vec<String> {
-
 	Registrations.iter().map(|(Token, ..)| Token.clone()).collect()
 }
 
 /// Derive the `SkyEvent.Name -> sky://...` map from Wind's generated table.
 fn ParseEventNames(Source: &str) -> BBTreeMap<String, String> {
-
 	let mut Out = BBTreeMap::new();
 
 	for Line in Source.lines() {
@@ -1232,7 +1163,6 @@ fn ParseEventNames(Source: &str) -> BBTreeMap<String, String> {
 
 /// Derive the `DOMMirrorChannels` `SkyEvent.Name -> "cel:*"` table.
 fn DeriveDomMirrorTable(Source: &str) -> Vec<(String, String)> {
-
 	let Some(Start) = Source.find("const DOMMirrorChannels") else {
 		return Vec::new();
 	};
@@ -1259,7 +1189,6 @@ fn DeriveDomMirrorTable(Source: &str) -> Vec<(String, String)> {
 		let AfterName = NameStart + Name.len();
 
 		let Some(Colon) = Block[AfterName..].find(':').map(|At| AfterName + At)
-
 		else {
 			break;
 		};
@@ -1292,7 +1221,6 @@ fn DomMirrorFor(
 
 	Mirrors: &[(String, String)],
 ) -> Option<String> {
-
 	let Name = Channel
 		.strip_prefix("SkyEvent.")
 		.map(str::to_string)
@@ -1308,7 +1236,6 @@ fn DomMirrorsFor(
 
 	Mirrors: &[(String, String)],
 ) -> Vec<DomMirror> {
-
 	Channels
 		.iter()
 		.map(|Channel| {
@@ -1327,7 +1254,6 @@ fn ServiceFacts(
 
 	Keys: &[&str],
 ) -> Vec<ServiceFact> {
-
 	let Bag = Services.Interfaces.iter().find(|Row| Row.Kind == "Bag");
 
 	Keys.iter()
@@ -1371,7 +1297,6 @@ fn StockMethods(
 
 	Shape: &str,
 ) -> Vec<String> {
-
 	let mut Out: Vec<String> = Vec::new();
 
 	for Row in Rows {
@@ -1402,7 +1327,6 @@ fn Text(
 
 	Name: &str,
 ) -> Option<String> {
-
 	Row.Values.iter().find(|Each| Each.Name == Name).and_then(|Each| {
 		match &Each.Value {
 			Store::Derived::Value::DerivedValueEnum::Text(Value) => {
@@ -1420,7 +1344,6 @@ fn Fingerprint_Rows(
 
 	Rows: &[Store::Derived::Row::DerivedRowType],
 ) {
-
 	Fingerprint.Text(MainThreadProtocolRows);
 
 	Fingerprint.Usize(Rows.len());
@@ -1476,7 +1399,6 @@ fn CocoonFact(
 
 	Methods: Vec<String>,
 ) -> CocoonOwnership {
-
 	CocoonOwnership {
 		Source: MainThreadProtocolRows.to_string(),
 
@@ -1492,13 +1414,10 @@ fn CocoonFact(
 
 /// Whether a gate expression is a generated native-RPC ownership consequence.
 fn NativeRPCGate(Expression: Option<&str>) -> bool {
-
 	matches!(Expression, Some("IsNativeExtensionHostRPC()") | Some("true"))
-
 		|| Expression
 			.map(|Value| {
 				Value.ends_with(".NativeExtensionHostOwns()")
-
 					|| Value.ends_with(".StockOwnsExtHost")
 			})
 			.unwrap_or(false)
@@ -1506,7 +1425,6 @@ fn NativeRPCGate(Expression: Option<&str>) -> bool {
 
 /// Build a gate fact from one source constant.
 fn GateFactOf(Source: &str, Symbol: &str) -> GateFact {
-
 	let Expression = DeriveConstant(Source, Symbol);
 
 	GateFact {
@@ -1523,7 +1441,6 @@ fn GateFactOf(Source: &str, Symbol: &str) -> GateFact {
 /// Build a gate fact from a generated adapter ownership call
 /// (`Sky<Family>Adapter.NativeExtensionHostOwns()`) used directly in `Source`.
 fn AdapterGateFactOf(Source: &str, Families: &BBTreeSet<String>) -> GateFact {
-
 	let Expression = Families.iter().find_map(|Family| {
 		let Candidate = format!("Sky{Family}Adapter.NativeExtensionHostOwns()");
 
@@ -1549,7 +1466,6 @@ fn AdapterGateFactOf(Source: &str, Families: &BBTreeSet<String>) -> GateFact {
 }
 
 fn Mirror(Path: &str, Symbol: &str, Status: &str) -> Mirror {
-
 	Mirror {
 		Path: Path.to_string(),
 
@@ -1566,10 +1482,8 @@ fn Mirror(Path: &str, Symbol: &str, Status: &str) -> Mirror {
 /// Returns a message naming the source when a required fact or file is
 /// missing, unparsable or carries no StockRenderer ownership methods.
 pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
-
 	let MainThread_Rows = Store::Derived::Read::Fn(
 		&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
-
 		Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 	)
 	.map_err(|Why| {
@@ -1601,13 +1515,11 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 
 	let Decorations = Read(
 		Root,
-
 		&format!("{BridgeDirectory}/InstallTasksAndDecorations.ts"),
 	)?;
 
 	let Terminal = Read(
 		Root,
-
 		&format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"),
 	)?;
 
@@ -1625,13 +1537,11 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 
 	let StatusbarRegistrations = NormalizeChannels(
 		ScanRegistrations(&Statusbar, &AdapterPolicy.Channels)?,
-
 		&EventByChannel,
 	);
 
 	let DiagnosticsRegistrations = NormalizeChannels(
 		ScanRegistrations(&Diagnostics, &AdapterPolicy.Channels)?,
-
 		&EventByChannel,
 	);
 
@@ -1641,11 +1551,8 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 
 	let StatusbarEntryChannels = [
 		"sky://statusbar/update",
-
 		"sky://statusbar/set-entry",
-
 		"sky://statusbar/dispose",
-
 		"sky://statusbar/dispose-entry",
 	];
 
@@ -1655,17 +1562,11 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 
 	let RemovedSymbols = [
 		"StatusbarAccessors",
-
 		"StatusbarGate",
-
 		"ApplyEntry",
-
 		"BuildEntry",
-
 		"NormalizeColor",
-
 		"AlignmentToNumber",
-
 		"SetOrUpdateEntry =",
 	]
 	.iter()
@@ -1688,11 +1589,8 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 		StockMethods(&MainThread_Rows, "MainThreadDecorationsShape");
 
 	if LanguageMethods.is_empty()
-
 		|| DiagnosticsMethods.is_empty()
-
 		|| DecorationMethods.is_empty()
-
 	{
 		return Err(format!(
 			"state-authority: {MainThreadProtocolRows} has no StockRenderer rows for a required shape"
@@ -1717,13 +1615,11 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 
 	let LanguageGate = GateFactOf(
 		&LanguageFeatures,
-
 		"NativeExtensionHostOwnsLanguageFeatures",
 	);
 
 	let InlineGate = GateFactOf(
 		&InlineCompletions,
-
 		"NativeExtensionHostOwnsInlineCompletions",
 	);
 
@@ -2024,7 +1920,6 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 	if let Some(First) = MainThread_Rows.first() {
 		SourceDigests.insert(
 			MainThreadProtocolRows.to_string(),
-
 			First.Source_Digest.clone(),
 		);
 	}
@@ -2044,9 +1939,7 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 			.iter()
 			.filter(|Row| {
 				Row.Status.starts_with("gated")
-
 					|| Row.Status.starts_with("disabled")
-
 					|| Row.Status.starts_with("unreachable")
 			})
 			.count(),
@@ -2106,7 +1999,6 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 
 /// Render the typed TypeScript projection consumed by Sky's static test.
 pub fn TypeScript(Output: &Output) -> String {
-
 	let mut Text = Hosted::Provenance::Emit::Generator::New(
 		Generator, Version, Domain_ID, Regen,
 	)
@@ -2134,10 +2026,8 @@ pub fn Artifacts(
 
 	Output: &Output,
 ) -> Vec<Hosted::Derivation::Artifact> {
-
 	vec![Hosted::Derivation::Artifact::New(
 		Input.Root.join(TS_Artifact),
-
 		TypeScript(Output),
 	)]
 }
@@ -2148,13 +2038,11 @@ fn Column(
 
 	Value: Store::Derived::Value::DerivedValueEnum,
 ) -> Store::Derived::Column::DerivedColumn {
-
 	Store::Derived::Column::DerivedColumn { Name: Name.to_string(), Value }
 }
 
 /// Build the typed `Derived::StateAuthority` rows for the redb store.
 pub fn Rows(Output: &Output) -> Vec<Store::Derived::Row::DerivedRowType> {
-
 	let SourceDigests: Vec<String> = Output
 		.SourceDigests
 		.iter()
@@ -2178,9 +2066,7 @@ pub fn Rows(Output: &Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 				.iter()
 				.filter(|Row| {
 					Row.Status.starts_with("gated")
-
 						|| Row.Status.starts_with("disabled")
-
 						|| Row.Status.starts_with("unreachable")
 				})
 				.count() as u64;
@@ -2188,14 +2074,12 @@ pub fn Rows(Output: &Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 			let Values = vec![
 				Column(
 					"Authority",
-
 					Store::Derived::Value::DerivedValueEnum::Text(
 						Each.Authority.clone(),
 					),
 				),
 				Column(
 					"UpstreamServices",
-
 					Store::Derived::Value::DerivedValueEnum::TextList(
 						Each.Services
 							.iter()
@@ -2203,7 +2087,6 @@ pub fn Rows(Output: &Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 								Service.Upstream.as_ref().map(|Upstream| {
 									format!(
 										"{}={}",
-
 										Service.BagKey, Upstream.Symbol
 									)
 								})
@@ -2213,26 +2096,20 @@ pub fn Rows(Output: &Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 				),
 				Column(
 					"Projections",
-
 					Store::Derived::Value::DerivedValueEnum::TextList(
 						Each.Projections
 							.iter()
 							.map(|Projection| {
 								format!(
 									"{}:{}:{}={}:{}",
-
 									Projection.Component,
-
 									Projection.Path,
-
 									Projection.Gate.Symbol,
-
 									Projection
 										.Gate
 										.Expression
 										.clone()
 										.unwrap_or_default(),
-
 									Projection.Gate.Present
 								)
 							})
@@ -2241,14 +2118,12 @@ pub fn Rows(Output: &Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 				),
 				Column(
 					"Channels",
-
 					Store::Derived::Value::DerivedValueEnum::TextList(
 						Each.Channels.clone(),
 					),
 				),
 				Column(
 					"DomMirrors",
-
 					Store::Derived::Value::DerivedValueEnum::TextList(
 						Each.DomMirrors
 							.iter()
@@ -2262,7 +2137,6 @@ pub fn Rows(Output: &Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 				),
 				Column(
 					"RemovedSymbols",
-
 					Store::Derived::Value::DerivedValueEnum::TextList(
 						Each.RemovedSymbols
 							.iter()
@@ -2272,7 +2146,6 @@ pub fn Rows(Output: &Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 				),
 				Column(
 					"Mirrors",
-
 					Store::Derived::Value::DerivedValueEnum::TextList(
 						Each.Mirrors
 							.iter()
@@ -2284,18 +2157,14 @@ pub fn Rows(Output: &Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 				),
 				Column(
 					"InstallSites",
-
 					Store::Derived::Value::DerivedValueEnum::TextList(
 						Each.InstallSites
 							.iter()
 							.map(|Site| {
 								format!(
 									"{}:{}:{}",
-
 									Site.Symbol,
-
 									Site.Path,
-
 									Site.NativeGatePresent
 								)
 							})
@@ -2304,33 +2173,28 @@ pub fn Rows(Output: &Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 				),
 				Column(
 					"Deleted",
-
 					Store::Derived::Value::DerivedValueEnum::Unsigned(Count(
 						"deleted",
 					)),
 				),
 				Column(
 					"Gated",
-
 					Store::Derived::Value::DerivedValueEnum::Unsigned(Gated),
 				),
 				Column(
 					"Pending",
-
 					Store::Derived::Value::DerivedValueEnum::Unsigned(Count(
 						"pending",
 					)),
 				),
 				Column(
 					"ReportOnly",
-
 					Store::Derived::Value::DerivedValueEnum::Unsigned(Count(
 						"report-only",
 					)),
 				),
 				Column(
 					"SourceDigests",
-
 					Store::Derived::Value::DerivedValueEnum::TextList(
 						SourceDigests.clone(),
 					),
@@ -2358,7 +2222,6 @@ pub fn Publish_To(
 
 	Output: &Output,
 ) -> Result<usize, String> {
-
 	let Rows = Rows(Output);
 
 	Store::Derived::Publish::Fn(StorePath, &Rows)
@@ -2366,7 +2229,6 @@ pub fn Publish_To(
 
 /// Derive and publish the typed StateAuthority rows to `Target/Knowledge.redb`.
 pub fn Publish(Root: &std::path::Path) -> Result<usize, String> {
-
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
 			let Input_Digest = Hosted::Derivation::Machine::New()
@@ -2377,19 +2239,15 @@ pub fn Publish(Root: &std::path::Path) -> Result<usize, String> {
 			let Identity = Input_Digest.as_deref().map(|Input| {
 				Hosted::Stage::Cache::Identity::New(
 					"maintain-state-authority",
-
 					"publish",
-
 					&format!("{}@{}@{}", Domain_ID, Version, Generator),
 				)
 				.With_Input(Input)
 				.With_Configuration(
 					&::Generator::Provenance::Digest::Configuration_Digest(&[
 						("stage", "maintain-state-authority-publish"),
-
 						(
 							"section",
-
 							"Target/Knowledge.redb#DerivedStateAuthority",
 						),
 					]),
@@ -2402,17 +2260,13 @@ pub fn Publish(Root: &std::path::Path) -> Result<usize, String> {
 				Some(Identity) => {
 					Hosted::Stage::Cache::Probe_Restore_With(
 						&Manager,
-
 						Root,
-
 						Identity,
-
 						|Outputs| {
 							::Generator::Provenance::Digest::Declared_Outputs_Current(
 							Root, Outputs,
 						)
 						},
-
 						|Output, Bytes| {
 							::Generator::Provenance::Digest::Restore_Stage_Section(
 							Root, Output, Bytes,
@@ -2433,13 +2287,9 @@ pub fn Publish(Root: &std::path::Path) -> Result<usize, String> {
 			if let Hosted::Stage::Cache::Probe::Hit(Marker) = &Decision {
 				return (
 					Ok(0),
-
 					Hosted::Stage::Cache_Status::Hit,
-
 					Hosted::Stage::Why_Rebuilt::Current,
-
 					Input_Digest,
-
 					Some(Marker.Output_Digest.clone()),
 				);
 			}
@@ -2452,13 +2302,9 @@ pub fn Publish(Root: &std::path::Path) -> Result<usize, String> {
 				Err(Why) => {
 					return (
 						Err(Why),
-
 						Cache,
-
 						Hosted::Stage::Why_Rebuilt::Unknown,
-
 						Input_Digest,
-
 						None,
 					);
 				},
@@ -2466,7 +2312,6 @@ pub fn Publish(Root: &std::path::Path) -> Result<usize, String> {
 
 			let Outcome = Publish_To(
 				&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
-
 				&Output,
 			);
 
@@ -2477,7 +2322,6 @@ pub fn Publish(Root: &std::path::Path) -> Result<usize, String> {
 					let Outputs =
 						::Generator::Provenance::Digest::Declared_Outputs(
 							Root,
-
 							&["Target/Knowledge.redb#DerivedStateAuthority"],
 						);
 
@@ -2485,23 +2329,16 @@ pub fn Publish(Root: &std::path::Path) -> Result<usize, String> {
 
 					let Marker = Hosted::Stage::Cache::Marker::New(
 						"Maintain.StateAuthority",
-
 						Identity,
-
 						&Digest,
-
 						Outputs,
 					);
 
 					let _ = Hosted::Stage::Cache::Record_With(
 						&Manager,
-
 						Root,
-
 						Identity,
-
 						&Marker,
-
 						|Output| {
 							::Generator::Provenance::Digest::Read_Stage_Section(
 								Root, Output,
@@ -2535,7 +2372,6 @@ pub fn Publish(Root: &std::path::Path) -> Result<usize, String> {
 		Err(_) => {
 			let mut Detail = Hosted::Stage::Detail::New(
 				Cache,
-
 				Hosted::Stage::Why_Rebuilt::Unknown,
 			)
 			.With_Success(false);
@@ -2550,11 +2386,8 @@ pub fn Publish(Root: &std::path::Path) -> Result<usize, String> {
 
 	::Generator::Stage::Record(
 		"Maintain.StateAuthority",
-
 		"Element/Maintain/StateAuthority/Source/Library.rs",
-
 		Measured,
-
 		Detail,
 	);
 
@@ -2565,7 +2398,6 @@ pub fn Publish(Root: &std::path::Path) -> Result<usize, String> {
 pub struct Domain;
 
 impl Domain {
-
 	/// Stable domain id (inherent mirror of the trait constant).
 	pub const ID: &'static str = Domain_ID;
 
@@ -2574,7 +2406,6 @@ impl Domain {
 }
 
 impl Hosted::Derivation::Domain for Domain {
-
 	type Input = Input;
 
 	type Output = Output;
@@ -2603,7 +2434,6 @@ impl Hosted::Derivation::Domain for Domain {
 
 		let MainThread_Rows = Store::Derived::Read::Fn(
 			&Input.Root.join(Common::Profile::Layout::Build::StoreFile::Const),
-
 			Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 		)
 		.map_err(|Why| Hosted::Derivation::Error::Input(Self::ID, Why))?;
@@ -2655,14 +2485,12 @@ impl Hosted::Derivation::Domain for Domain {
 /// Returns the drift findings naming the derivation error or stale/missing
 /// artifact with the exact regeneration command.
 pub fn Check(Root: &std::path::Path) -> Result<(), String> {
-
 	let (Outcome, Measured) = Hosted::Stage::Measure(|| Check_Inner(Root));
 
 	let Detail = match &Outcome {
 		Ok(()) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
-
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 		},
@@ -2670,7 +2498,6 @@ pub fn Check(Root: &std::path::Path) -> Result<(), String> {
 		Err(_) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
-
 				Hosted::Stage::Why_Rebuilt::Unknown,
 			)
 			.With_Success(false)
@@ -2679,11 +2506,8 @@ pub fn Check(Root: &std::path::Path) -> Result<(), String> {
 
 	::Generator::Stage::Record(
 		"Maintain.StateAuthority.Check",
-
 		"Element/Maintain/StateAuthority/Source/Library.rs",
-
 		Measured,
-
 		Detail,
 	);
 
@@ -2691,7 +2515,6 @@ pub fn Check(Root: &std::path::Path) -> Result<(), String> {
 }
 
 fn Check_Inner(Root: &std::path::Path) -> Result<(), String> {
-
 	let Outcome = Hosted::Derivation::Machine::New()
 		.Derive::<Domain>(&Input::New(Root))
 		.map_err(|Why| Why.to_string())?;
@@ -2722,10 +2545,8 @@ mod Test {
 
 		let Temp = TestSupport::Scratch::Temp::Fn(
 			"land-state-authority-cache",
-
 			&format!(
 				"{Label}-{}",
-
 				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 			),
 		);
@@ -2763,9 +2584,7 @@ mod Test {
 		for &Relative in Inputs {
 			TestSupport::Scratch::Write::Fn(
 				&Temp.Root,
-
 				Relative,
-
 				"// fixture input\n",
 			);
 		}
@@ -2779,9 +2598,7 @@ mod Test {
 
 		Store::Derived::Replace::Fn(
 			&Store_Path,
-
 			Store::Derived::Kind::DerivedKindEnum::StateAuthority,
-
 			&[Row()],
 		)
 		.expect("seed rows");
@@ -2792,33 +2609,26 @@ mod Test {
 
 		let Identity = Hosted::Stage::Cache::Identity::New(
 			"maintain-state-authority",
-
 			"publish",
-
 			&format!("{}@{}@{}", Domain_ID, Version, Generator),
 		)
 		.With_Input(&Input.0)
 		.With_Configuration(
 			&::Generator::Provenance::Digest::Configuration_Digest(&[
 				("stage", "maintain-state-authority-publish"),
-
 				("section", "Target/Knowledge.redb#DerivedStateAuthority"),
 			]),
 		);
 
 		let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
 			Root,
-
 			&["Target/Knowledge.redb#DerivedStateAuthority"],
 		);
 
 		let Marker = Hosted::Stage::Cache::Marker::New(
 			"Maintain.StateAuthority",
-
 			&Identity,
-
 			&Hosted::Stage::Cache::Digest_Outputs(&Outputs),
-
 			Outputs,
 		);
 
@@ -2826,13 +2636,9 @@ mod Test {
 
 		assert!(Hosted::Stage::Cache::Record_With(
 			&Manager,
-
 			Root,
-
 			&Identity,
-
 			&Marker,
-
 			|Output| {
 				::Generator::Provenance::Digest::Read_Stage_Section(
 					Root, Output,
@@ -2842,7 +2648,6 @@ mod Test {
 
 		let Object = Hosted::Stage::Cache::Object_Path(
 			&Manager,
-
 			&Marker.Outputs[0].Digest,
 		)
 		.expect("section object path");
@@ -2853,9 +2658,7 @@ mod Test {
 		// object, then reports the hit with Ok(0).
 		Store::Derived::Replace::Fn(
 			&Store_Path,
-
 			Store::Derived::Kind::DerivedKindEnum::StateAuthority,
-
 			&[],
 		)
 		.expect("clear rows");
@@ -2865,11 +2668,9 @@ mod Test {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Store_Path,
-
 				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			)
 			.expect("restored rows"),
-
 			vec![Row()]
 		);
 
@@ -2879,9 +2680,7 @@ mod Test {
 
 		Store::Derived::Replace::Fn(
 			&Store_Path,
-
 			Store::Derived::Kind::DerivedKindEnum::StateAuthority,
-
 			&[],
 		)
 		.expect("clear rows again");
@@ -2908,12 +2707,9 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 
 		assert_eq!(
 			Tokens,
-
 			vec![
 				"SkyEvent.DiagnosticsChanged",
-
 				"sky://literal/channel",
-
 				"SkyEvent.StatusBarUpdate",
 			]
 		);
@@ -2928,7 +2724,6 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 
 		let Error = ScanRegistrations(
 			"await Register(SkyDiagnosticsAdapter.MissingChannel, Handler);",
-
 			&Policy.Channels,
 		)
 		.expect_err("unresolved adapter channel must be refused");
@@ -2967,32 +2762,26 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 		assert_eq!(
 			ResolveAdapterChannel(
 				"SkyDiagnosticsAdapter.ChangedChannel",
-
 				&Policy.Channels
 			)
 			.as_deref(),
-
 			Some("SkyEvent.DiagnosticsChanged")
 		);
 
 		assert_eq!(
 			ResolveAdapterChannel(
 				"SkyLanguageFeaturesAdapter.CancelRequestChannel",
-
 				&Policy.Channels
 			)
 			.as_deref(),
-
 			Some("language:cancelRequest")
 		);
 
 		assert_eq!(
 			ResolveAdapterChannel(
 				"SkyDiagnosticsAdapter.Changed",
-
 				&Policy.Channels
 			),
-
 			None
 		);
 	}
@@ -3009,15 +2798,12 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 
 		let DomMirrors = DomMirrorsFor(
 			&[String::from("SkyEvent.DiagnosticsChanged")],
-
 			&EventByChannel,
-
 			&Mirrors,
 		);
 
 		assert_eq!(
 			DomMirrors,
-
 			vec![DomMirror {
 				Channel: String::from("SkyEvent.DiagnosticsChanged"),
 
@@ -3034,7 +2820,6 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 
 		assert_eq!(
 			Gate.Expression.as_deref(),
-
 			Some("SkyDiagnosticsAdapter.NativeExtensionHostOwns()")
 		);
 
@@ -3065,7 +2850,6 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 
 		assert_eq!(
 			Gate.Expression.as_deref(),
-
 			Some("SkyTerminalAdapter.NativeExtensionHostOwns()")
 		);
 
@@ -3110,7 +2894,6 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 
 		assert_eq!(
 			Gate.Expression.as_deref(),
-
 			Some("SkyDiagnosticsAdapter.NativeExtensionHostOwns()")
 		);
 
@@ -3134,7 +2917,6 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 
 		let Terminal = Read(
 			&Root,
-
 			&format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"),
 		)
 		.expect("terminal installer");
@@ -3143,7 +2925,6 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 
 		assert_eq!(
 			TerminalGate.Expression.as_deref(),
-
 			Some("SkyTerminalAdapter.NativeExtensionHostOwns()")
 		);
 
@@ -3154,5 +2935,4 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use ::CodegenServices::Services::Record::Manifest::RecordManifest as ServicesManifest;

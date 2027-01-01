@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(Root:&Path, Pattern:&str, Options:&Options::Struct) ->
-//!   Result::Type<Stats::CLIEliminateStatsRow>`: compile the matcher, collect the selected
-//!   files, run `File::Fn::Fn` on each over `Runtime::Pool::Ordered::Each::Fn`,
-//!   print the per-file `--Verbose` lines and dry-run previews in discovery
-//!   order, and return the summed totals.
+//!   Result::Type<Stats::CLIEliminateStatsRow>`: compile the matcher, collect
+//!   the selected files, run `File::Fn::Fn` on each over
+//!   `Runtime::Pool::Ordered::Each::Fn`, print the per-file `--Verbose` lines
+//!   and dry-run previews in discovery order, and return the summed totals.
 //! - `MUST` process every collected path and count it once (mechanism: `zip` of
 //!   `Files` with the pool results).
 //! - `MUST` report the first failure in discovery order (mechanism:
@@ -32,24 +32,21 @@
 /// Returns `Err` when the pattern does not compile or any file's pass fails;
 /// the first failure in discovery order is returned after every file has run.
 pub fn Fn(
-	Root:&Path,
+	Root: &Path,
 
-	Pattern:&str,
+	Pattern: &str,
 
-	Options:&crate::CLIEliminateCLIEliminate,
+	Options: &crate::CLIEliminateCLIEliminate,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<
 	crate::Stats::CLIEliminateStatsRow,
-
 > {
-
 	let Matcher = super::Glob::Fn(Pattern)?;
 
 	let Files = super::Collect::Fn::Fn(Root, &Matcher);
 
 	let Done = ::Runtime::Pool::Ordered::Each::Fn(
 		&Files,
-
-		|FilePath:&std::path::PathBuf| super::File::Fn::Fn(FilePath, Options),
+		|FilePath: &std::path::PathBuf| super::File::Fn::Fn(FilePath, Options),
 	)?;
 
 	let mut Totals = crate::Stats::CLIEliminateStatsRow::default();
@@ -67,7 +64,6 @@ pub fn Fn(
 
 				Report::Detail::Fn(
 					Word::Changed,
-
 					&[&FilePath.display().to_string(), &Count],
 				);
 			},
@@ -81,9 +77,7 @@ pub fn Fn(
 			Some(Text) => {
 				println!(
 					"--- {} (dry-run, not written) ---\n{}",
-
 					FilePath.display(),
-
 					Text
 				);
 			},
@@ -104,5 +98,4 @@ pub fn Fn(
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Runtime::Report;

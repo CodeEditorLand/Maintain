@@ -53,16 +53,12 @@
 use std::path::Path;
 
 use Hosted::Stage::{Cache_Status, Why_Rebuilt};
+use LibraryMaintain::Gate::{Checks, Generation::At::Outcome_Cache};
 
-use LibraryMaintain::Gate::Generation::At::Outcome_Cache;
-use LibraryMaintain::Gate::Checks;
-
-fn Marker_Count(Root:&Path, Check:&str) -> usize {
+fn Marker_Count(Root: &Path, Check: &str) -> usize {
 	TestSupport::Stage::Marker_Count::Fn(
 		Root,
-
 		Outcome_Cache::Namespace,
-
 		&Outcome_Cache::Slot(Check, "outcome"),
 	)
 }
@@ -75,7 +71,8 @@ fn FullReleaseBypassScopeDisablesOutcomeCaches() {
 
 	let _Environment = TestSupport::Environment::Cache::Fn(&Root, true);
 
-	let _Recheck = TestSupport::Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", None);
+	let _Recheck =
+		TestSupport::Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", None);
 
 	TestSupport::Scratch::Write::Fn(&Root, ".npmrc", "fixture");
 
@@ -84,7 +81,8 @@ fn FullReleaseBypassScopeDisablesOutcomeCaches() {
 	assert!(Checks::Template_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
 
 	{
-		let _Bypass = LibraryMaintain::Validate::Incremental::Bypass_Scope::Enter();
+		let _Bypass =
+			LibraryMaintain::Validate::Incremental::Bypass_Scope::Enter();
 
 		let Probe = Checks::Template_Check_Cache_Probe(&Root).expect("probe");
 
@@ -106,35 +104,44 @@ fn CompleteInputsDigestTracksFilesDirectoriesGlobsAndStampCache() {
 
 	let Root = TestSupport::Scratch::Dir::Fn("land-gate-broad-cache", "digest");
 
-	let Entries = [
-		"Element/Test/File.ts",
-		"Element/Test/Directory",
-		"Element/Test/*.ts",
-	];
+	let Entries =
+		["Element/Test/File.ts", "Element/Test/Directory", "Element/Test/*.ts"];
 
-	let Missing = LibraryMaintain::Gate::Complete_Inputs::Digest(&Root, &Entries);
+	let Missing =
+		LibraryMaintain::Gate::Complete_Inputs::Digest(&Root, &Entries);
 
 	TestSupport::Scratch::Write::Fn(&Root, "Element/Test/File.ts", "a");
 
-	let Created = LibraryMaintain::Gate::Complete_Inputs::Digest(&Root, &Entries);
+	let Created =
+		LibraryMaintain::Gate::Complete_Inputs::Digest(&Root, &Entries);
 
 	assert_ne!(Missing, Created, "creating a file must change the digest");
 
-	let Stable = LibraryMaintain::Gate::Complete_Inputs::Digest(&Root, &Entries);
+	let Stable =
+		LibraryMaintain::Gate::Complete_Inputs::Digest(&Root, &Entries);
 
 	assert_eq!(Created, Stable, "unchanged inputs keep the digest");
 
 	TestSupport::Scratch::Write::Fn(&Root, "Element/Test/File.ts", "b");
 
-	let Edited = LibraryMaintain::Gate::Complete_Inputs::Digest(&Root, &Entries);
+	let Edited =
+		LibraryMaintain::Gate::Complete_Inputs::Digest(&Root, &Entries);
 
 	assert_ne!(Created, Edited, "editing a file must change the digest");
 
-	TestSupport::Scratch::Write::Fn(&Root, "Element/Test/Directory/Nested.ts", "c");
+	TestSupport::Scratch::Write::Fn(
+		&Root,
+		"Element/Test/Directory/Nested.ts",
+		"c",
+	);
 
-	let Directory = LibraryMaintain::Gate::Complete_Inputs::Digest(&Root, &Entries);
+	let Directory =
+		LibraryMaintain::Gate::Complete_Inputs::Digest(&Root, &Entries);
 
-	assert_ne!(Edited, Directory, "adding a directory file must change the digest");
+	assert_ne!(
+		Edited, Directory,
+		"adding a directory file must change the digest"
+	);
 
 	TestSupport::Scratch::Write::Fn(&Root, "Element/Test/Other.ts", "d");
 
@@ -147,26 +154,22 @@ fn CompleteInputsDigestTracksFilesDirectoriesGlobsAndStampCache() {
 
 #[test]
 fn TemplateCheckCompleteInputsAndOutcomeCache() {
-
 	let _Serial = TestSupport::Serial::Fn();
 
-	let Root = TestSupport::Scratch::Dir::Fn("land-gate-broad-cache", "template");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("land-gate-broad-cache", "template");
 
 	let _Environment = TestSupport::Environment::Cache::Fn(&Root, true);
 
-	let _Recheck = TestSupport::Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", None);
+	let _Recheck =
+		TestSupport::Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", None);
 
 	for Path in [
 		"Element/Test/Source/Template.rs",
-
 		"Element/Test/README.md",
-
 		"Element/README.md",
-
 		".config/land/profiles.toml",
-
 		".npmrc",
-
 		"Element/Mountain/app-icon.svg",
 	] {
 		TestSupport::Scratch::Write::Fn(&Root, Path, "fixture");
@@ -176,29 +179,24 @@ fn TemplateCheckCompleteInputsAndOutcomeCache() {
 
 	for Expected in [
 		"Element/*/Source/Template.rs",
-
 		"Element/*/README.md",
-
 		"Element/README.md",
-
 		".npmrc",
-
 		".config/land/profiles.toml",
-
 		".config/land/generated",
-
 		"Element/Mountain/*.svg",
 	] {
 		assert!(
 			Declared.iter().any(|Each| *Each == Expected),
-
 			"TemplateCheck inputs must declare {Expected}"
 		);
 	}
 
 	let First = Checks::Template_Check_Input_Digest(&Root);
 
-	assert!(!Checks::Template_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(
+		!Checks::Template_Check_Cache_Probe(&Root).expect("probe").Is_Hit()
+	);
 
 	assert!(Checks::Template_Check_Cache_Record(&Root));
 
@@ -206,7 +204,11 @@ fn TemplateCheckCompleteInputsAndOutcomeCache() {
 
 	assert_eq!(Marker_Count(&Root, "TemplateCheck"), 1);
 
-	TestSupport::Scratch::Write::Fn(&Root, ".config/land/profiles.toml", "edited");
+	TestSupport::Scratch::Write::Fn(
+		&Root,
+		".config/land/profiles.toml",
+		"edited",
+	);
 
 	let Changed = Checks::Template_Check_Input_Digest(&Root);
 
@@ -222,9 +224,14 @@ fn TemplateCheckCompleteInputsAndOutcomeCache() {
 
 	assert!(Checks::Template_Check_Cache_Invalidate(&Root));
 
-	assert!(!Checks::Template_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(
+		!Checks::Template_Check_Cache_Probe(&Root).expect("probe").Is_Hit()
+	);
 
-	let _Forced = TestSupport::Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", Some("1"));
+	let _Forced = TestSupport::Environment::Set::Fn(
+		"LAND_GATE_OUTCOME_RECHECK",
+		Some("1"),
+	);
 
 	let Forced = Checks::Template_Check_Cache_Probe(&Root).expect("probe");
 
@@ -234,7 +241,10 @@ fn TemplateCheckCompleteInputsAndOutcomeCache() {
 
 	drop(_Forced);
 
-	let Disabled = TestSupport::Scratch::Dir::Fn("land-gate-broad-cache", "template-disabled");
+	let Disabled = TestSupport::Scratch::Dir::Fn(
+		"land-gate-broad-cache",
+		"template-disabled",
+	);
 
 	let _Disabled = TestSupport::Environment::Cache::Fn(&Disabled, false);
 
@@ -243,7 +253,8 @@ fn TemplateCheckCompleteInputsAndOutcomeCache() {
 
 	TestSupport::Scratch::Write::Fn(&Disabled, ".npmrc", "fixture");
 
-	let Disabled_Probe = Checks::Template_Check_Cache_Probe(&Disabled).expect("probe");
+	let Disabled_Probe =
+		Checks::Template_Check_Cache_Probe(&Disabled).expect("probe");
 
 	assert_eq!(Disabled_Probe.Cache(), Cache_Status::Uncached);
 
@@ -260,28 +271,23 @@ fn TemplateCheckCompleteInputsAndOutcomeCache() {
 
 #[test]
 fn ProfileMatrixCheckCompleteInputsAndOutcomeCache() {
-
 	let _Serial = TestSupport::Serial::Fn();
 
-	let Root = TestSupport::Scratch::Dir::Fn("land-gate-broad-cache", "profile");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("land-gate-broad-cache", "profile");
 
 	let _Environment = TestSupport::Environment::Cache::Fn(&Root, true);
 
-	let _Recheck = TestSupport::Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", None);
+	let _Recheck =
+		TestSupport::Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", None);
 
 	for Path in [
 		"Element/Mountain/Cargo.toml",
-
 		"Element/Rest/Cargo.toml",
-
 		".config/land/profiles.toml",
-
 		"Element/Mountain/Configuration/TauriSecurity.json",
-
 		"Element/Mountain/tauri.conf.json",
-
 		"Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor/Invariants.rs",
-
 		"Element/Maintain/Configuration/Source/Build/Resolution/Route/Parse.rs",
 	] {
 		TestSupport::Scratch::Write::Fn(&Root, Path, "fixture");
@@ -291,45 +297,42 @@ fn ProfileMatrixCheckCompleteInputsAndOutcomeCache() {
 
 	for Expected in [
 		"Element/Mountain/Configuration",
-
 		"Element/Mountain/permissions",
-
 		"Element/Mountain/capabilities",
-
 		"Element/Rest/Configuration/Source",
-
 		"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
-
 		"Element/Maintain/Configuration/Source/Validate/Check/Tauri_Config.rs",
-
 		"Dependency/Tauri/Dependency/Tauri/crates/tauri/permissions",
-
 		"Dependency/Tauri/Dependency/PluginsWorkspace/plugins/*/permissions/**",
-
 		"Target/Knowledge.redb#Upstream.TauriConfig",
 	] {
 		assert!(
 			Declared.iter().any(|Each| *Each == Expected),
-
 			"ProfileMatrixCheck inputs must declare {Expected}"
 		);
 	}
 
 	let First = Checks::Profile_Matrix_Check_Input_Digest(&Root);
 
-	assert!(!Checks::Profile_Matrix_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(
+		!Checks::Profile_Matrix_Check_Cache_Probe(&Root)
+			.expect("probe")
+			.Is_Hit()
+	);
 
 	assert!(Checks::Profile_Matrix_Check_Cache_Record(&Root));
 
-	assert!(Checks::Profile_Matrix_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(
+		Checks::Profile_Matrix_Check_Cache_Probe(&Root)
+			.expect("probe")
+			.Is_Hit()
+	);
 
 	assert_eq!(Marker_Count(&Root, "ProfileMatrixCheck"), 1);
 
 	TestSupport::Scratch::Write::Fn(
 		&Root,
-
 		"Element/Mountain/Configuration/TauriSecurity.json",
-
 		"edited",
 	);
 
@@ -347,13 +350,21 @@ fn ProfileMatrixCheckCompleteInputsAndOutcomeCache() {
 
 	assert!(Checks::Profile_Matrix_Check_Cache_Invalidate(&Root));
 
-	assert!(!Checks::Profile_Matrix_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(
+		!Checks::Profile_Matrix_Check_Cache_Probe(&Root)
+			.expect("probe")
+			.Is_Hit()
+	);
 
-	let Disabled = TestSupport::Scratch::Dir::Fn("land-gate-broad-cache", "profile-disabled");
+	let Disabled = TestSupport::Scratch::Dir::Fn(
+		"land-gate-broad-cache",
+		"profile-disabled",
+	);
 
 	let _Disabled = TestSupport::Environment::Cache::Fn(&Disabled, false);
 
-	let Disabled_Probe = Checks::Profile_Matrix_Check_Cache_Probe(&Disabled).expect("probe");
+	let Disabled_Probe =
+		Checks::Profile_Matrix_Check_Cache_Probe(&Disabled).expect("probe");
 
 	assert_eq!(Disabled_Probe.Cache(), Cache_Status::Uncached);
 
@@ -370,46 +381,38 @@ fn ProfileMatrixCheckCompleteInputsAndOutcomeCache() {
 
 #[test]
 fn VerificationMatrixCompleteInputsAndOutcomeCache() {
-
 	let _Serial = TestSupport::Serial::Fn();
 
 	let Root = TestSupport::Scratch::Dir::Fn("land-gate-broad-cache", "matrix");
 
 	let _Environment = TestSupport::Environment::Cache::Fn(&Root, true);
 
-	let _Recheck = TestSupport::Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", None);
+	let _Recheck =
+		TestSupport::Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", None);
 
 	let Inputs = Checks::Verification_Matrix_Inputs();
 
 	for Expected in [
 		"Element/Maintain/Configuration/Source/Gate.rs",
-
 		"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 		"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-
 		"Element/Maintain/Configuration/Source/VerificationMatrix",
-
 		"Element/Maintain/VerificationMatrix/Source",
-
 		"Element/Maintain/Configuration/Source/Registry.rs",
-
 		"Element/Maintain/Scenario/Source",
 	] {
 		assert!(
 			Inputs.iter().any(|Each| *Each == Expected),
-
 			"VerificationMatrixCheck inputs must declare {Expected}"
 		);
 	}
 
 	assert!(
 		Inputs.iter().any(|Each| {
-			Each.starts_with("Element/") && Each.ends_with(".rs")
-
+			Each.starts_with("Element/")
+				&& Each.ends_with(".rs")
 				&& !Each.starts_with("Element/Maintain/Configuration/Source/")
 		}),
-
 		"VerificationMatrixCheck inputs must include matrix test files"
 	);
 
@@ -417,19 +420,25 @@ fn VerificationMatrixCompleteInputsAndOutcomeCache() {
 		.iter()
 		.copied()
 		.find(|Each| {
-			Each.starts_with("Element/") && Each.ends_with(".rs")
-
+			Each.starts_with("Element/")
+				&& Each.ends_with(".rs")
 				&& !Each.starts_with("Element/Maintain/Configuration/Source/")
 		})
 		.expect("a matrix test path");
 
 	let First = Checks::Verification_Matrix_Input_Digest(&Root);
 
-	assert!(!Checks::Verification_Matrix_Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(
+		!Checks::Verification_Matrix_Cache_Probe(&Root)
+			.expect("probe")
+			.Is_Hit()
+	);
 
 	assert!(Checks::Verification_Matrix_Cache_Record(&Root));
 
-	assert!(Checks::Verification_Matrix_Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(
+		Checks::Verification_Matrix_Cache_Probe(&Root).expect("probe").Is_Hit()
+	);
 
 	assert_eq!(Marker_Count(&Root, "VerificationMatrixCheck"), 1);
 
@@ -437,7 +446,10 @@ fn VerificationMatrixCompleteInputsAndOutcomeCache() {
 
 	let Changed = Checks::Verification_Matrix_Input_Digest(&Root);
 
-	assert_ne!(First, Changed, "editing a matrix test file must change the digest");
+	assert_ne!(
+		First, Changed,
+		"editing a matrix test file must change the digest"
+	);
 
 	let Probe = Checks::Verification_Matrix_Cache_Probe(&Root).expect("probe");
 
@@ -449,7 +461,11 @@ fn VerificationMatrixCompleteInputsAndOutcomeCache() {
 
 	assert!(Checks::Verification_Matrix_Cache_Invalidate(&Root));
 
-	assert!(!Checks::Verification_Matrix_Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(
+		!Checks::Verification_Matrix_Cache_Probe(&Root)
+			.expect("probe")
+			.Is_Hit()
+	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

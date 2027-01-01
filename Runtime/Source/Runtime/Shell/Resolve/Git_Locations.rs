@@ -4,8 +4,7 @@
 /// implied by any `git.exe` on `PATH`, in probe order.
 #[cfg(windows)]
 pub(super) fn Fn() -> Vec<PathBuf> {
-
-	let mut Roots:Vec<PathBuf> = Vec::new();
+	let mut Roots: Vec<PathBuf> = Vec::new();
 
 	for Variable in
 		["ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "LOCALAPPDATA"]
@@ -23,7 +22,7 @@ pub(super) fn Fn() -> Vec<PathBuf> {
 		}
 	}
 
-	let mut Out:Vec<PathBuf> = Vec::new();
+	let mut Out: Vec<PathBuf> = Vec::new();
 
 	for Root in &Roots {
 		Out.push(Root.join("Git").join("usr").join("bin").join("sh.exe"));

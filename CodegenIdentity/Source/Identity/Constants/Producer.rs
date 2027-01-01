@@ -7,4 +7,4 @@
 
 /// The provenance producer stamped on every identity file this generator
 /// writes.
-pub const Const:&str = "Maintain Codegen Identity";
+pub const Const: &str = "Maintain Codegen Identity";

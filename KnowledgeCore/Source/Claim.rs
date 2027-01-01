@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Declare::Fn(Store, Element, From, Kind, Variant) ->
-//!   Result<Store::Workflow::Claim::WorkflowClaim, String>`: writes one claim record for
-//!   `(Element, From, Kind, Variant)` under its key, creating the store if
-//!   absent.
-//! - `All::Fn(Store) -> Result<Vec<Store::Workflow::Claim::WorkflowClaim>, String>`:
-//!   returns every declared claim from one snapshot.
+//!   Result<Store::Workflow::Claim::WorkflowClaim, String>`: writes one claim
+//!   record for `(Element, From, Kind, Variant)` under its key, creating the
+//!   store if absent.
+//! - `All::Fn(Store) -> Result<Vec<Store::Workflow::Claim::WorkflowClaim>,
+//!   String>`: returns every declared claim from one snapshot.
 //! - `Ready::Fn(Store) -> Result<(Vec<String>, Vec<String>), String>`:
 //!   evaluates each claim through `Store::Runtime::Poll::Fn`, returning ready
 //!   and waiting labels.

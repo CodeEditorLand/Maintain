@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `VerifyFaultEnum`: the two ways a comparison fails: `Missing(String)` for an absent
-//!   root and `Read(String)` for a failed read.
+//! - `VerifyFaultEnum`: the two ways a comparison fails: `Missing(String)` for
+//!   an absent root and `Read(String)` for a failed read.
 //! - `ImplDisplay`: the `Display` message for each fault.
 //!
 //! ## Limits
@@ -17,7 +17,6 @@ pub mod ImplDisplay;
 /// What stopped a comparison from being a measurement.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum VerifyFaultEnum {
-
 	/// A root that does not exist, so there is nothing to compare.
 	Missing(String),
 

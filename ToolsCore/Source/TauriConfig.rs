@@ -54,7 +54,6 @@ pub const CONFIGURE_SOURCE: &str = "Element/Mountain/Composition/Configuration/S
 /// The typed read result of Mountain's Tauri config surface.
 #[derive(Debug, Clone, Default)]
 pub struct Configs {
-
 	/// The base config, when it exists and parses.
 	pub Base: Option<Value>,
 
@@ -77,7 +76,6 @@ pub struct Configs {
 /// Validates the Tauri config read model: the base config is present whenever
 /// no parse error was recorded for it.
 pub fn Validate_Configs(Body: &Configs) -> Result<(), String> {
-
 	for Error in &Body.Errors {
 		if Error.trim().is_empty() {
 			return Err(String::from(
@@ -92,13 +90,9 @@ pub fn Validate_Configs(Body: &Configs) -> Result<(), String> {
 // Canonical Tauri-config read-model Container kind (`Body = Configs`).
 Common::Define_Notice_Kind!(
 	ConfigsKind,
-
 	"TauriConfigs",
-
 	Configs,
-
 	Columns = ["Base", "Prod", "Store", "Override", "Execute", "Errors"],
-
 	Validate = Validate_Configs
 );
 
@@ -106,19 +100,16 @@ Common::Define_Notice_Kind!(
 pub type ConfigsContainer = Common::Notice::Row<ConfigsKind>;
 
 impl Configs {
-
 	/// Wraps this read model as one canonical Container row.
 	pub fn As_Container(&self) -> ConfigsContainer {
 		ConfigsContainer::From_Body(
 			String::from("TauriConfig:Configs"),
-
 			self.clone(),
 		)
 	}
 }
 
 impl Configs {
-
 	/// Read every config file and source once.
 	pub fn Read(Root: &Path) -> Self {
 		let mut Configs = Configs::default();
@@ -174,14 +165,11 @@ impl Configs {
 /// Returns a message when the base config is missing, unreadable or invalid
 /// JSON.
 pub fn ReadBase(Root: &Path) -> Result<Value, String> {
-
 	let At = Root.join(BASE);
 
 	let Scanned = Hosted::Scan::File::Parsed::<Result<Value, String>>(
 		"maintain-tauri-config-json",
-
 		&At,
-
 		|Text| {
 			serde_json::from_str::<Value>(Text)
 				.map_err(|Cause| format!("{BASE}: invalid JSON ({Cause})"))
@@ -205,7 +193,6 @@ fn ReadOptional(
 
 	Errors: &mut Vec<String>,
 ) -> Option<Value> {
-
 	let Path = Root.join(Relative);
 
 	if !Path.exists() {
@@ -214,9 +201,7 @@ fn ReadOptional(
 
 	match Hosted::Scan::File::Parsed::<Result<Value, String>>(
 		"maintain-tauri-config-json",
-
 		&Path,
-
 		|Text| {
 			serde_json::from_str::<Value>(Text)
 				.map_err(|Cause| format!("{Relative}: invalid JSON ({Cause})"))

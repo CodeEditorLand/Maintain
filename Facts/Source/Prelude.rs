@@ -28,12 +28,10 @@
 pub struct Prelude;
 
 impl Hosted::Derivation::Prelude for Prelude {
-
 	fn Prepare(&self, _Domain: &str) -> Result<(), Hosted::Derivation::Error> {
 		let Root = ::Runtime::Root::Fn::Fn().map_err(|Why| {
 			Hosted::Derivation::Error::Input(
 				"Facts.Prelude",
-
 				format!("cannot resolve Land root: {Why}"),
 			)
 		})?;

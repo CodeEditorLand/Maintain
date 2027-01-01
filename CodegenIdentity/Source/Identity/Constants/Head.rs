@@ -6,4 +6,4 @@
 //!   starts with.
 
 /// The authored `ProductIdentity.ts` head the TypeScript module starts with.
-pub const Const:&str = include_str!("../../ProductIdentity.ts");
+pub const Const: &str = include_str!("../../ProductIdentity.ts");

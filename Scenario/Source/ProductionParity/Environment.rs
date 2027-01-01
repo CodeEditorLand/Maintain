@@ -45,45 +45,30 @@
 //!   module `MUST` stay dependency-free for the extracted Node selftest.
 
 /// Environment keys that would make a run synthetic or isolated.
-pub const FORBIDDEN:[&str; 15] = [
+pub const FORBIDDEN: [&str; 15] = [
 	"Smoke",
-
 	"VSCODE_SMOKE_TEST_DRIVER",
-
 	"USER_DATA_PATH",
-
 	"LAND_TAURI_DISABLE_LODGE",
-
 	"DebugREPL",
-
 	"DebugREPLPort",
-
 	"MountainSingleInstance",
-
 	"LandTestMode",
-
 	"Probe",
-
 	"DisableExtensions",
-
 	"Skip",
-
 	"Extend",
-
 	"Ship",
-
 	"VSCODE_TEST",
-
 	"ELECTRON_RUN_AS_NODE",
 ];
 
 /// Environment keys the parity lane may forward.
-pub const ALLOWED:[&str; 2] = ["Open", "Lodge"];
+pub const ALLOWED: [&str; 2] = ["Open", "Lodge"];
 
 /// Launch profile selecting the closed environment vocabulary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Profile {
-
 	/// Production-parity lane: only `Open` and `Lodge`.
 	ProductionParity,
 
@@ -92,7 +77,6 @@ pub enum Profile {
 }
 
 impl Profile {
-
 	/// Stable profile label recorded in reports.
 	pub fn Label(&self) -> &'static str {
 		match self {
@@ -104,130 +88,96 @@ impl Profile {
 }
 
 /// Environment keys the conformance lane may forward.
-pub const CONFORMANCE_ALLOWED:[&str; 5] =
+pub const CONFORMANCE_ALLOWED: [&str; 5] =
 	["Open", "Lodge", "CdpPort", "DebugREPL", "DebugREPLPort"];
 
 /// Environment keys forbidden in the conformance lane: the parity list minus
 /// the two conformance-allowed DebugREPL keys.
-pub const CONFORMANCE_FORBIDDEN:[&str; 13] = [
+pub const CONFORMANCE_FORBIDDEN: [&str; 13] = [
 	"Smoke",
-
 	"VSCODE_SMOKE_TEST_DRIVER",
-
 	"USER_DATA_PATH",
-
 	"LAND_TAURI_DISABLE_LODGE",
-
 	"MountainSingleInstance",
-
 	"LandTestMode",
-
 	"Probe",
-
 	"DisableExtensions",
-
 	"Skip",
-
 	"Extend",
-
 	"Ship",
-
 	"VSCODE_TEST",
-
 	"ELECTRON_RUN_AS_NODE",
 ];
 
 /// Platform runtime variables a packaged launch needs besides the validated
 /// launch map. Missing parent variables are omitted.
-pub const PLATFORM_KEYS:[&str; 20] = [
+pub const PLATFORM_KEYS: [&str; 20] = [
 	"PATH",
-
 	"HOME",
-
 	"TMPDIR",
-
 	"USER",
-
 	"LANG",
-
 	"LC_ALL",
-
 	"SystemRoot",
-
 	"WINDIR",
-
 	"USERPROFILE",
-
 	"APPDATA",
-
 	"LOCALAPPDATA",
-
 	"TEMP",
-
 	"TMP",
-
 	"COMSPEC",
-
 	"PATHEXT",
-
 	"PROGRAMFILES",
-
 	"PROGRAMFILES(X86)",
-
 	"PROGRAMDATA",
-
 	"HOMEDRIVE",
-
 	"HOMEPATH",
 ];
 
 /// The two loopback ports a conformance launch leases.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Ports {
-
 	/// CDP remote-debugging port (`CdpPort`).
-	pub CDP:u16,
+	pub CDP: u16,
 
 	/// DebugREPL TCP port (`DebugREPLPort`).
-	pub REPL:u16,
+	pub REPL: u16,
 }
 
 /// One validation outcome.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Gate {
-
 	/// Whether every check passed.
-	pub Pass:bool,
+	pub Pass: bool,
 
 	/// Failed check names in check order.
-	pub Failed:Vec<String>,
+	pub Failed: Vec<String>,
 
 	/// Every check name with its boolean outcome, in check order.
-	pub Checks:Vec<(String, bool)>,
+	pub Checks: Vec<(String, bool)>,
 
 	/// Environment keys present, in sorted order.
-	pub Keys:Vec<String>,
+	pub Keys: Vec<String>,
 
 	/// Forbidden keys present.
-	pub Forbidden_Keys_Present:Vec<String>,
+	pub Forbidden_Keys_Present: Vec<String>,
 
 	/// Keys outside the allowed set.
-	pub Unexpected_Keys:Vec<String>,
+	pub Unexpected_Keys: Vec<String>,
 }
 
 /// Builds the launch environment for one profile.
 pub fn Build_For(
-	Lane:Profile,
+	Lane: Profile,
 
-	Workspace_Path:&str,
+	Workspace_Path: &str,
 
-	Extension_Root:Option<&str>,
+	Extension_Root: Option<&str>,
 
-	Extension_Mode:&str,
+	Extension_Mode: &str,
 
-	Port_Assignment:Option<Ports>,
+	Port_Assignment: Option<Ports>,
 ) -> Result<BBTreeMap<String, String>, String> {
-
 	if Workspace_Path.is_empty() {
 		return Err(String::from("workspacePath is required"));
 	}
@@ -236,13 +186,12 @@ pub fn Build_For(
 		return Err(format!("unsupported extensionMode: {Extension_Mode}"));
 	}
 
-	let mut Environment:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Environment: BBTreeMap<String, String> = BBTreeMap::new();
 
 	Environment.insert(String::from("Open"), Workspace_Path.to_string());
 
 	if Extension_Mode == "snapshot" {
 		let Some(Root) = Extension_Root.filter(|Value| !Value.is_empty())
-
 		else {
 			return Err(String::from(
 				"extensionRoot is required in snapshot mode",
@@ -265,7 +214,6 @@ pub fn Build_For(
 		{
 			return Err(format!(
 				"invalid conformance ports: cdp={} repl={}",
-
 				Assigned.CDP, Assigned.REPL
 			));
 		}
@@ -283,36 +231,30 @@ pub fn Build_For(
 
 /// Builds the production-parity launch environment.
 pub fn Build(
-	Workspace_Path:&str,
+	Workspace_Path: &str,
 
-	Extension_Root:Option<&str>,
+	Extension_Root: Option<&str>,
 
-	Extension_Mode:&str,
+	Extension_Mode: &str,
 ) -> Result<BBTreeMap<String, String>, String> {
-
 	Build_For(
 		Profile::ProductionParity,
-
 		Workspace_Path,
-
 		Extension_Root,
-
 		Extension_Mode,
-
 		None,
 	)
 }
 
 /// Validates one launch environment against the profile's closed vocabulary.
 pub fn Validate_For(
-	Lane:Profile,
+	Lane: Profile,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 
-	Extension_Mode:&str,
+	Extension_Mode: &str,
 ) -> Gate {
-
-	let (Allowed, Forbidden):(&[&str], &[&str]) = match Lane {
+	let (Allowed, Forbidden): (&[&str], &[&str]) = match Lane {
 		Profile::ProductionParity => (&ALLOWED[..], &FORBIDDEN[..]),
 
 		Profile::Conformance => {
@@ -320,23 +262,23 @@ pub fn Validate_For(
 		},
 	};
 
-	let Keys:Vec<String> = Environment.keys().cloned().collect();
+	let Keys: Vec<String> = Environment.keys().cloned().collect();
 
-	let Forbidden_Present:Vec<String> = Keys
+	let Forbidden_Present: Vec<String> = Keys
 		.iter()
 		.filter(|Key| Forbidden.contains(&Key.as_str()))
 		.cloned()
 		.collect();
 
-	let Unexpected:Vec<String> = Keys
+	let Unexpected: Vec<String> = Keys
 		.iter()
 		.filter(|Key| !Allowed.contains(&Key.as_str()))
 		.cloned()
 		.collect();
 
-	let Has = |Name:&str| Keys.iter().any(|Key| Key == Name);
+	let Has = |Name: &str| Keys.iter().any(|Key| Key == Name);
 
-	let Non_Empty = |Name:&str| {
+	let Non_Empty = |Name: &str| {
 		Environment.get(Name).map(|Value| !Value.is_empty()).unwrap_or(false)
 	};
 
@@ -344,27 +286,22 @@ pub fn Validate_For(
 
 	let Override_Keys = [
 		"Smoke",
-
 		"VSCODE_SMOKE_TEST_DRIVER",
-
 		"USER_DATA_PATH",
-
 		"LAND_TAURI_DISABLE_LODGE",
-
 		"Lodge",
 	];
 
-	let Override_Present:Vec<String> = Forbidden_Present
+	let Override_Present: Vec<String> = Forbidden_Present
 		.iter()
 		.filter(|Key| !Override_Keys.contains(&Key.as_str()))
 		.cloned()
 		.collect();
 
-	let mut Checks:Vec<(String, bool)> = Vec::new();
+	let mut Checks: Vec<(String, bool)> = Vec::new();
 
 	Checks.push((
 		String::from("noSyntheticSmokeDriver"),
-
 		!Has("Smoke") && !Has("VSCODE_SMOKE_TEST_DRIVER"),
 	));
 
@@ -372,13 +309,11 @@ pub fn Validate_For(
 
 	Checks.push((
 		String::from("noDisabledLodgeEscapeHatch"),
-
 		!Has("LAND_TAURI_DISABLE_LODGE"),
 	));
 
 	Checks.push((
 		String::from("noDebugREPLOrTestOverrides"),
-
 		Override_Present.is_empty(),
 	));
 
@@ -391,18 +326,16 @@ pub fn Validate_For(
 
 	Checks.push((
 		String::from("lodgeOnlyForSnapshot"),
-
 		if Is_Snapshot { Non_Empty("Lodge") } else { !Has("Lodge") },
 	));
 
 	Checks.push((
 		String::from("lodgeIsNotForbiddenOverride"),
-
 		!Has("LAND_TAURI_DISABLE_LODGE"),
 	));
 
 	if Lane == Profile::Conformance {
-		let Numeric_Port = |Name:&str| {
+		let Numeric_Port = |Name: &str| {
 			Environment
 				.get(Name)
 				.and_then(|Value| Value.parse::<u16>().ok())
@@ -415,31 +348,28 @@ pub fn Validate_For(
 
 		Checks.push((
 			String::from("debugReplEnabled"),
-
 			Environment.get("DebugREPL").map(String::as_str) == Some("1"),
 		));
 
 		Checks.push((
 			String::from("debugReplPortConfigured"),
-
 			Numeric_Port("DebugREPLPort"),
 		));
 
 		Checks.push((
 			String::from("portsDistinct"),
-
 			Environment.get("CdpPort") != Environment.get("DebugREPLPort"),
 		));
 	}
 
-	let Failed:Vec<String> = Checks
+	let Failed: Vec<String> = Checks
 		.iter()
 		.filter(|(_, Pass)| !*Pass)
 		.map(|(Name, _)| Name.clone())
 		.collect();
 
 	Gate {
-		Pass:Failed.is_empty(),
+		Pass: Failed.is_empty(),
 
 		Failed,
 
@@ -447,26 +377,24 @@ pub fn Validate_For(
 
 		Keys,
 
-		Forbidden_Keys_Present:Forbidden_Present,
+		Forbidden_Keys_Present: Forbidden_Present,
 
-		Unexpected_Keys:Unexpected,
+		Unexpected_Keys: Unexpected,
 	}
 }
 
 /// Validates the production-parity launch environment.
 pub fn Validate(
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 
-	Extension_Mode:&str,
+	Extension_Mode: &str,
 ) -> Gate {
-
 	Validate_For(Profile::ProductionParity, Environment, Extension_Mode)
 }
 
 /// Builds the documented platform runtime baseline from the parent process.
 pub fn Platform() -> BBTreeMap<String, String> {
-
-	let mut Environment:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Environment: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Key in PLATFORM_KEYS {
 		if let Ok(Value) = std::env::var(Key) {
@@ -480,9 +408,8 @@ pub fn Platform() -> BBTreeMap<String, String> {
 /// Composes the complete child environment: platform baseline plus the
 /// validated launch map, which wins on any key collision.
 pub fn Compose(
-	Launch_Environment:&BBTreeMap<String, String>,
+	Launch_Environment: &BBTreeMap<String, String>,
 ) -> BBTreeMap<String, String> {
-
 	let mut Environment = Platform();
 
 	for (Key, Value) in Launch_Environment {
@@ -492,15 +419,11 @@ pub fn Compose(
 	Environment
 }
 
-
 // Canonical ScenarioPorts Container kind (`Body = Ports`).
 Carrier::Define_Container_Kind!(
 	PortsKind,
-
 	"ScenarioPorts",
-
 	Ports,
-
 	Columns = ["CDP", "REPL"]
 );
 
@@ -508,32 +431,40 @@ Carrier::Define_Container_Kind!(
 pub type PortsContainer = Carrier::Row<PortsKind>;
 
 impl Ports {
-
 	/// Wraps this Ports row as one canonical Container row.
 	pub fn As_Container(&self) -> PortsContainer {
-		PortsContainer::From_Body(format!("ScenarioPorts:{}", self.CDP), self.clone())
+		PortsContainer::From_Body(
+			format!("ScenarioPorts:{}", self.CDP),
+			self.clone(),
+		)
 	}
 }
 
 // Canonical ScenarioGate Container kind (`Body = Gate`).
 Carrier::Define_Container_Kind!(
 	GateKind,
-
 	"ScenarioGate",
-
 	Gate,
-
-	Columns = ["Pass", "Failed", "Checks", "Keys", "Forbidden_Keys_Present", "Unexpected_Keys"]
+	Columns = [
+		"Pass",
+		"Failed",
+		"Checks",
+		"Keys",
+		"Forbidden_Keys_Present",
+		"Unexpected_Keys"
+	]
 );
 
 /// Canonical Container row for one Gate.
 pub type GateContainer = Carrier::Row<GateKind>;
 
 impl Gate {
-
 	/// Wraps this Gate row as one canonical Container row.
 	pub fn As_Container(&self) -> GateContainer {
-		GateContainer::From_Body(format!("ScenarioGate:{}", self.Pass), self.clone())
+		GateContainer::From_Body(
+			format!("ScenarioGate:{}", self.Pass),
+			self.clone(),
+		)
 	}
 }
 

@@ -11,9 +11,8 @@
 
 /// The selection pass.
 pub struct TableExtractorRow<'a> {
-
 	/// The repository-relative path, for refusal messages.
-	pub Path:&'a str,
+	pub Path: &'a str,
 }
 
 #[path = "Extractor/ImplVisit.rs"]

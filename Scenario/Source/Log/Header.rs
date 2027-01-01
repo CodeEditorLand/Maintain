@@ -20,39 +20,37 @@
 /// One parsed `[land-run]` header.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Header {
-
 	/// The first line of the log.
-	pub First_Line:String,
+	pub First_Line: String,
 
 	/// Parent process identifier.
-	pub Parent_PID:u32,
+	pub Parent_PID: u32,
 
 	/// Extension-host process identifier.
-	pub PID:u32,
+	pub PID: u32,
 
 	/// Run identifier.
-	pub Run_ID:String,
+	pub Run_ID: String,
 
 	/// Optional start timestamp token.
-	pub Started_At:Option<String>,
+	pub Started_At: Option<String>,
 }
 
 /// Parses the first line of a run-scoped log.
-pub fn Parse_Line(First_Line:&str) -> Option<Header> {
-
+pub fn Parse_Line(First_Line: &str) -> Option<Header> {
 	let Marker = First_Line.find("[land-run]")?;
 
 	let Rest = &First_Line[Marker + "[land-run]".len()..];
 
 	let mut Tokens = Rest.split_whitespace();
 
-	let mut Run_ID:Option<String> = None;
+	let mut Run_ID: Option<String> = None;
 
-	let mut PID:Option<u32> = None;
+	let mut PID: Option<u32> = None;
 
-	let mut Parent:Option<u32> = None;
+	let mut Parent: Option<u32> = None;
 
-	let mut Started_At:Option<String> = None;
+	let mut Started_At: Option<String> = None;
 
 	for Token in Tokens.by_ref() {
 		if let Some(Value) = Token.strip_prefix("runID=") {
@@ -83,21 +81,20 @@ pub fn Parse_Line(First_Line:&str) -> Option<Header> {
 	}
 
 	Some(Header {
-		First_Line:First_Line.to_string(),
+		First_Line: First_Line.to_string(),
 
-		Parent_PID:Parent?,
+		Parent_PID: Parent?,
 
-		PID:PID?,
+		PID: PID?,
 
-		Run_ID:Run_ID?,
+		Run_ID: Run_ID?,
 
 		Started_At,
 	})
 }
 
 /// Parses the first line of the file at `Path`.
-pub fn Parse_File(Path:&Path) -> Option<Header> {
-
+pub fn Parse_File(Path: &Path) -> Option<Header> {
 	let mut File = std::fs::File::open(Path).ok()?;
 
 	let mut Buffer = vec![0u8; 4096];
@@ -113,10 +110,8 @@ pub fn Parse_File(Path:&Path) -> Option<Header> {
 	Parse_Line(First)
 }
 
-
 /// Validates one Header row: First_Line is required.
-pub fn Validate_Header(Body:&Header) -> Result<(), String> {
-
+pub fn Validate_Header(Body: &Header) -> Result<(), String> {
 	if Body.First_Line.trim().is_empty() {
 		return Err(String::from("ScenarioHeader: First_Line is required"));
 	}
@@ -127,13 +122,9 @@ pub fn Validate_Header(Body:&Header) -> Result<(), String> {
 // Canonical ScenarioHeader Container kind (`Body = Header`).
 Carrier::Define_Container_Kind!(
 	HeaderKind,
-
 	"ScenarioHeader",
-
 	Header,
-
 	Columns = ["First_Line", "Parent_PID", "PID", "Run_ID", "Started_At"],
-
 	Validate = Validate_Header
 );
 
@@ -141,10 +132,12 @@ Carrier::Define_Container_Kind!(
 pub type HeaderContainer = Carrier::Row<HeaderKind>;
 
 impl Header {
-
 	/// Wraps this Header row as one canonical Container row.
 	pub fn As_Container(&self) -> HeaderContainer {
-		HeaderContainer::From_Body(format!("ScenarioHeader:{}", self.First_Line), self.clone())
+		HeaderContainer::From_Body(
+			format!("ScenarioHeader:{}", self.First_Line),
+			self.clone(),
+		)
 	}
 }
 

@@ -21,29 +21,24 @@
 /// The in-app updater settings.
 #[derive(Debug, Deserialize, Clone)]
 pub struct BinaryUpdater {
-
 	/// Whether the product updates itself.
 	#[serde(rename = "enabled")]
-	pub Enabled:Option<bool>,
+	pub Enabled: Option<bool>,
 
 	/// The endpoints the updater asks for a release.
 	#[serde(rename = "endpoints")]
-	pub Endpoints:Option<Vec<String>>,
+	pub Endpoints: Option<Vec<String>>,
 
 	/// The public key a release must be signed with.
 	#[serde(rename = "pubkey")]
-	pub Pubkey:Option<String>,
+	pub Pubkey: Option<String>,
 }
-
 
 // Canonical ConfigurationCoreBinaryUpdater Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	BinaryUpdaterKind,
-
 	"ConfigurationCoreBinaryUpdater",
-
 	BinaryUpdater,
-
 	Columns = ["Enabled", "Endpoints", "Pubkey"]
 );
 
@@ -51,10 +46,12 @@ Carrier::Define_Container_Kind!(
 pub type BinaryUpdaterContainer = Carrier::Row<BinaryUpdaterKind>;
 
 impl BinaryUpdater {
-
 	/// Wraps this BinaryUpdater row as one canonical Container row.
 	pub fn As_Container(&self) -> BinaryUpdaterContainer {
-		BinaryUpdaterContainer::From_Body(String::from("ConfigurationCoreBinaryUpdater"), self.clone())
+		BinaryUpdaterContainer::From_Body(
+			String::from("ConfigurationCoreBinaryUpdater"),
+			self.clone(),
+		)
 	}
 }
 

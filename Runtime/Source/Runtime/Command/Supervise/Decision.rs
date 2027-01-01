@@ -21,7 +21,6 @@
 /// What the supervisor should do at one poll boundary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Action {
-
 	/// Nothing to restart yet.
 	Wait,
 
@@ -35,43 +34,41 @@ pub enum Action {
 /// The debounced restart state of one supervised child.
 #[derive(Clone)]
 pub struct SuperviseDecisionRow {
-
 	/// The bounds and timing this state enforces.
-	Policy:super::Policy::SupervisePolicy,
+	Policy: super::Policy::SupervisePolicy,
 
 	/// The last observed change generation.
-	Seen:u64,
+	Seen: u64,
 
 	/// When the latest generation change was observed, while a batch is
 	/// waiting out its debounce.
-	Pending:Option<Duration>,
+	Pending: Option<Duration>,
 
 	/// How many restarts have been decided so far.
-	Restarts:usize,
+	Restarts: usize,
 
 	/// When the last restart was decided.
-	LastRestart:Option<Duration>,
+	LastRestart: Option<Duration>,
 }
 
 impl SuperviseDecisionRow {
-
 	/// Start from an already-observed generation with no pending change.
-	pub fn New(Policy:&super::Policy::SupervisePolicy, Seen:u64) -> Self {
+	pub fn New(Policy: &super::Policy::SupervisePolicy, Seen: u64) -> Self {
 		Self {
-			Policy:Policy.clone(),
+			Policy: Policy.clone(),
 
 			Seen,
 
-			Pending:None,
+			Pending: None,
 
-			Restarts:0,
+			Restarts: 0,
 
-			LastRestart:None,
+			LastRestart: None,
 		}
 	}
 
 	/// Observe one generation at one instant and decide what to do.
-	pub fn Observe(&mut self, Generation:u64, Now:Duration) -> Action {
+	pub fn Observe(&mut self, Generation: u64, Now: Duration) -> Action {
 		if Generation != self.Seen {
 			self.Seen = Generation;
 
@@ -109,15 +106,11 @@ impl SuperviseDecisionRow {
 	}
 }
 
-
 // Canonical RuntimeSuperviseDecisionRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SuperviseDecisionRowKind,
-
 	"RuntimeSuperviseDecisionRow",
-
 	SuperviseDecisionRow,
-
 	Columns = ["Policy", "Seen", "Pending", "Restarts", "LastRestart"]
 );
 
@@ -125,10 +118,12 @@ Carrier::Define_Container_Kind!(
 pub type SuperviseDecisionRowContainer = Carrier::Row<SuperviseDecisionRowKind>;
 
 impl SuperviseDecisionRow {
-
 	/// Wraps this SuperviseDecisionRow row as one canonical Container row.
 	pub fn As_Container(&self) -> SuperviseDecisionRowContainer {
-		SuperviseDecisionRowContainer::From_Body(format!("RuntimeSuperviseDecisionRow:{}", self.Seen), self.clone())
+		SuperviseDecisionRowContainer::From_Body(
+			format!("RuntimeSuperviseDecisionRow:{}", self.Seen),
+			self.clone(),
+		)
 	}
 }
 

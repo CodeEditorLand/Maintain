@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module
+//!   owns the shared contract.
 
 /// The connective one logical operator names.
-pub fn Fn(Operator:ast::LogicalOperator) -> Result<Logic, Refusal> {
-
+pub fn Fn(Operator: ast::LogicalOperator) -> Result<Logic, Refusal> {
 	match Operator {
 		ast::LogicalOperator::And => {
 			Ok(crate::Editor::Project::Expression::Logic::ExpressionLogic::And)

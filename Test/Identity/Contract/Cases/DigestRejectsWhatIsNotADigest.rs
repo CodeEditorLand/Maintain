@@ -1,10 +1,9 @@
 //! # Test::Identity::Contract::Cases::DigestRejectsWhatIsNotADigest: Assert `Digest::IdentityDigest::Parse` refuses every non-digest shape and accepts a published digest.
 
-/// Assert `Digest::IdentityDigest::Parse` refuses every non-digest shape and accepts a
-/// published digest.
+/// Assert `Digest::IdentityDigest::Parse` refuses every non-digest shape and
+/// accepts a published digest.
 #[test]
 fn DigestRejectsWhatIsNotADigest() {
-
 	assert!(Digest::IdentityDigest::Parse("").is_none());
 
 	assert!(Digest::IdentityDigest::Parse("XYZ").is_none());
@@ -21,8 +20,9 @@ fn DigestRejectsWhatIsNotADigest() {
 		"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36";
 
 	assert_eq!(
-		Digest::IdentityDigest::Parse(Text).expect("the published digest parses").Text(),
-
+		Digest::IdentityDigest::Parse(Text)
+			.expect("the published digest parses")
+			.Text(),
 		Text
 	);
 }

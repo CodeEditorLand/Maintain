@@ -11,36 +11,36 @@
 
 /// Record what this run actually produced, in the Export database.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Each:&Operation,
+	Each: &Operation,
 
-	Projection:&str,
+	Projection: &str,
 
-	Status:&str,
+	Status: &str,
 ) -> ErrorResultType<()> {
-
 	Export::Fn::Fn(
 		LandRoot,
-
 		&Record::Receipt::RecordReceipt {
-			Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
+			Artifact: "Target/Knowledge/Plan/IPCStat.ts".to_string(),
 
-			Attempt:Digest::IdentityDigest::Fn(Projection.as_bytes()).Text().to_string(),
+			Attempt: Digest::IdentityDigest::Fn(Projection.as_bytes())
+				.Text()
+				.to_string(),
 
-			Bytes:Projection.len() as u64,
+			Bytes: Projection.len() as u64,
 
-			Element:"Maintain".to_string(),
+			Element: "Maintain".to_string(),
 
-			Evidence:"Codegen::Engine::Contract".to_string(),
+			Evidence: "Codegen::Engine::Contract".to_string(),
 
-			Operation:Each.Identity.clone(),
+			Operation: Each.Identity.clone(),
 
-			Projection:"IPC".to_string(),
+			Projection: "IPC".to_string(),
 
-			Schema:Record::ReceiptSchema::Const.to_string(),
+			Schema: Record::ReceiptSchema::Const.to_string(),
 
-			Status:Status.to_string(),
+			Status: Status.to_string(),
 		},
 	)?;
 
@@ -50,9 +50,6 @@ pub fn Fn(
 use std::path::Path;
 
 use Identity::Digest;
-
 use ::Derive::IPC::Project::Operation::ProjectOperationRow as Operation;
-
 use ::Knowledge::{Export, Record};
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;

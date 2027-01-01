@@ -13,13 +13,10 @@
 //! - Does not choose the subject or record word; both are fixed here.
 
 /// Print one warning message in yellow.
-pub fn Fn(Message:&str) {
-
+pub fn Fn(Message: &str) {
 	Report::Warn("run", Word::Warn, &format!("{}", Message.yellow()));
 }
 
 use colored::Colorize;
-
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Runtime::Report;

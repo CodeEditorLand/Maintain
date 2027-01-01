@@ -9,14 +9,14 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveImplementation::Implementation::Path::Routes`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveImplementation::Implementation::Path::Routes`; the
+//!   parent module owns the shared contract.
 
 /// The generated Wind channel mirror barrel.
-pub const Const:&str = "Element/Wind/Source/IPC/Channel.ts";
+pub const Const: &str = "Element/Wind/Source/IPC/Channel.ts";
 
 /// The compact generated startup projection.
-pub const Constants:&str = "Element/Wind/Source/IPC/Channel.Constants.ts";
+pub const Constants: &str = "Element/Wind/Source/IPC/Channel.Constants.ts";
 
 /// The generated full channel row table.
-pub const Table:&str = "Element/Wind/Source/IPC/Channel.Table.ts";
+pub const Table: &str = "Element/Wind/Source/IPC/Channel.Table.ts";

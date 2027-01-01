@@ -44,22 +44,20 @@
 /// Build one console-owning command specification with the resolved program
 /// and host PATH.
 fn Prepare(
-	Program:&str,
+	Program: &str,
 
-	Args:&[&str],
+	Args: &[&str],
 
-	CWD:&Path,
+	CWD: &Path,
 
-	Environment:&[(&str, &str)],
+	Environment: &[(&str, &str)],
 ) -> (String, Hosted::Process::Specification) {
-
 	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
 	let Path = match Environment
 		.iter()
 		.find(|Pair| Pair.0.eq_ignore_ascii_case("PATH"))
 		.map(|Pair| Pair.1)
-
 	{
 		Some(Base) => {
 			Some(crate::Shell::Environment::Path_Value::Fn(Base, &[]))
@@ -74,7 +72,7 @@ fn Prepare(
 		},
 	};
 
-	let mut Extra:Vec<(String, String)> = Environment
+	let mut Extra: Vec<(String, String)> = Environment
 		.iter()
 		.map(|(Key, Value)| (Key.to_string(), Value.to_string()))
 		.collect();
@@ -100,36 +98,36 @@ fn Prepare(
 ///
 /// Returns `Enum::Command` when the program cannot be started or waited on.
 pub fn Fn(
-	Program:&str,
+	Program: &str,
 
-	Args:&[&str],
+	Args: &[&str],
 
-	CWD:&Path,
+	CWD: &Path,
 
-	Environment:&[(&str, &str)],
+	Environment: &[(&str, &str)],
 ) -> ErrorResultType<i32> {
-
 	Run_Child(Program, Args, CWD, Environment).map(|(Code, _Usage)| Code)
 }
 
 /// Run one console-owning child and return its exit code plus the child usage
 /// the shared platform owner exposes.
 fn Run_Child(
-	Program:&str,
+	Program: &str,
 
-	Args:&[&str],
+	Args: &[&str],
 
-	CWD:&Path,
+	CWD: &Path,
 
-	Environment:&[(&str, &str)],
+	Environment: &[(&str, &str)],
 ) -> ErrorResultType<(i32, Hosted::Platform::Process::Usage::Usage)> {
-
 	let (Resolved, Specification) = Prepare(Program, Args, CWD, Environment);
 
 	let Cancel = Hosted::Process::Cancellation::New();
 
 	let Outcome = Hosted::Process::Run::Block(&Specification, &Cancel)
-		.map_err(|Cause| RuntimeErrorEnum::Command(format!("{}: {}", Resolved, Cause)))?;
+		.map_err(|Cause| {
+			RuntimeErrorEnum::Command(format!("{}: {}", Resolved, Cause))
+		})?;
 
 	Ok((Outcome.ExitCode.unwrap_or(-1), Outcome.Usage))
 }
@@ -141,19 +139,18 @@ fn Run_Child(
 ///
 /// Returns `Enum::Command` when the program cannot be started or waited on.
 pub fn Measured(
-	Stage:&str,
+	Stage: &str,
 
-	Owner:&str,
+	Owner: &str,
 
-	Program:&str,
+	Program: &str,
 
-	Args:&[&str],
+	Args: &[&str],
 
-	CWD:&Path,
+	CWD: &Path,
 
-	Environment:&[(&str, &str)],
+	Environment: &[(&str, &str)],
 ) -> ErrorResultType<i32> {
-
 	let (Outcome, Measured) = Hosted::Stage::Measure_Child(|| {
 		match Run_Child(Program, Args, CWD, Environment) {
 			Ok((Code, Usage)) => (Ok(Code), Usage),
@@ -168,7 +165,6 @@ pub fn Measured(
 		Ok(Code) if *Code == 0 => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
-
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Changed(true)
@@ -177,7 +173,6 @@ pub fn Measured(
 		Ok(_) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
-
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Success(false)
@@ -186,7 +181,6 @@ pub fn Measured(
 		Err(_) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
-
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Success(false)
@@ -205,59 +199,59 @@ pub fn Measured(
 ///
 /// Returns `Enum::Command` when the program cannot be started or waited on.
 pub fn Supervised(
-	Program:&str,
+	Program: &str,
 
-	Args:&[&str],
+	Args: &[&str],
 
-	CWD:&Path,
+	CWD: &Path,
 
-	Environment:&[(&str, &str)],
+	Environment: &[(&str, &str)],
 
-	Generation:&AtomicU64,
+	Generation: &AtomicU64,
 
-	Policy:&crate::Command::Supervise::Policy::SupervisePolicy,
+	Policy: &crate::Command::Supervise::Policy::SupervisePolicy,
 ) -> ErrorResultType<i32> {
-
 	let ProgramOwned = Program.to_string();
 
-	let ArgsOwned:Vec<String> = M!(Texted_List(Args));
+	let ArgsOwned: Vec<String> = M!(Texted_List(Args));
 
 	let CWDOwned = CWD.to_path_buf();
 
-	let EnvironmentOwned:Vec<(String, String)> =
+	let EnvironmentOwned: Vec<(String, String)> =
 		M!(Mapped(Environment, |(Key, Value)| {
 			(Key.to_string(), Value.to_string())
 		}));
 
 	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
-	let mut Spawn = move || -> Result<Hosted::Process::Child, Hosted::Process::Error> {
-		let Args:Vec<&str> =
-			ArgsOwned.iter().map(|Each| Each.as_str()).collect();
+	let mut Spawn =
+		move || -> Result<Hosted::Process::Child, Hosted::Process::Error> {
+			let Args: Vec<&str> =
+				ArgsOwned.iter().map(|Each| Each.as_str()).collect();
 
-		let Environment:Vec<(&str, &str)> = EnvironmentOwned
-			.iter()
-			.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
-			.collect();
+			let Environment: Vec<(&str, &str)> = EnvironmentOwned
+				.iter()
+				.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
+				.collect();
 
-		let (_, Specification) =
-			Prepare(&ProgramOwned, &Args, &CWDOwned, &Environment);
+			let (_, Specification) =
+				Prepare(&ProgramOwned, &Args, &CWDOwned, &Environment);
 
-		Hosted::Process::Spawn::Live(
-			&Specification,
-
-			Hosted::Platform::Process::Policy::Owned,
-
-			None,
-		)
-	};
+			Hosted::Process::Spawn::Live(
+				&Specification,
+				Hosted::Platform::Process::Policy::Owned,
+				None,
+			)
+		};
 
 	let Outcome = crate::Command::Supervise::Fn(&mut Spawn, Generation, Policy)
-		.map_err(|Cause| RuntimeErrorEnum::Command(format!("{}: {}", Resolved, Cause)))?;
+		.map_err(|Cause| {
+			RuntimeErrorEnum::Command(format!("{}: {}", Resolved, Cause))
+		})?;
 
 	Ok(Outcome.ExitCode.unwrap_or(-1))
 }
 
 use std::{path::Path, sync::atomic::AtomicU64};
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

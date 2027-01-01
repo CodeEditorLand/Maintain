@@ -6,26 +6,24 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module
+//!   owns the shared contract.
 
 /// Resolves a direct string literal, `format!` or vocabulary constant.
 pub fn Fn(
-	Expr:&str,
+	Expr: &str,
 
-	Text:&str,
+	Text: &str,
 
-	Before:usize,
+	Before: usize,
 
-	Patterns:&Patterns,
+	Patterns: &Patterns,
 ) -> (bool, String) {
-
 	let Value = Normalize(Expr, Patterns);
 
 	if let Some(Each) = Patterns.Literal.captures(&Value) {
 		return (
 			true,
-
 			Each.get(1)
 				.map(|Match| Match.as_str().to_string())
 				.unwrap_or_default(),

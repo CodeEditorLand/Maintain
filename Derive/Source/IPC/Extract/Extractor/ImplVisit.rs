@@ -10,12 +10,13 @@
 //! - One leaf of `Derive::IPC::Extract::Extractor`; the parent module owns the
 //!   shared contract.
 
-impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Operation> for ExtractExtractorRowType<'_> {
+impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Operation>
+	for ExtractExtractorRowType<'_>
+{
+	fn Fn(&self, Program: &ast::Program<'_>) -> Result<Operation, Vec<String>> {
+		let mut Channel: Option<String> = None;
 
-	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Operation, Vec<String>> {
-		let mut Channel:Option<String> = None;
-
-		let mut Body:Option<&ast::ClassBody<'_>> = None;
+		let mut Body: Option<&ast::ClassBody<'_>> = None;
 
 		for Each in &Program.body {
 			match Each {
@@ -64,7 +65,6 @@ impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Operation> for ExtractExtr
 		let Channel = M!(Take_Some_Or(Channel, Each, {
 			return Err(vec![format!(
 				"no string constant named `{}` in the selected module",
-
 				self.Constant
 			)]);
 		}));
@@ -72,12 +72,11 @@ impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Operation> for ExtractExtr
 		let Body = M!(Take_Some_Or(Body, Each, {
 			return Err(vec![format!(
 				"no class named `{}` in the selected module",
-
 				self.Class
 			)]);
 		}));
 
-		let mut Found:Option<&ast::MethodDefinition<'_>> = None;
+		let mut Found: Option<&ast::MethodDefinition<'_>> = None;
 
 		for Each in &Body.body {
 			match Each {
@@ -104,12 +103,11 @@ impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Operation> for ExtractExtr
 		let Method = M!(Take_Some_Or(Found, Each, {
 			return Err(vec![format!(
 				"no method named `{}` on class `{}`",
-
 				self.Method, self.Class
 			)]);
 		}));
 
-		let mut Parameter:Vec<Parameter> = Vec::new();
+		let mut Parameter: Vec<Parameter> = Vec::new();
 
 		let mut ExplicitToken = false;
 
@@ -147,9 +145,9 @@ impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Operation> for ExtractExtr
 			}
 
 			Parameter.push(Parameter {
-				Index:Index as u32,
+				Index: Index as u32,
 
-				Required:!Each.optional,
+				Required: !Each.optional,
 
 				Type,
 			});
@@ -163,7 +161,6 @@ impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Operation> for ExtractExtr
 			None => {
 				return Err(vec![format!(
 					"method `{}` has no return type annotation",
-
 					self.Method
 				)]);
 			},
@@ -172,30 +169,29 @@ impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Operation> for ExtractExtr
 		let Asynchronous = ResultType.starts_with("Promise");
 
 		Ok(Operation {
-			Cancellation:Cancellation { ExplicitToken },
+			Cancellation: Cancellation { ExplicitToken },
 
-			Effect:None,
+			Effect: None,
 
-			Identity:format!("VSCode.{Channel}.{}", self.Method),
+			Identity: format!("VSCode.{Channel}.{}", self.Method),
 
-			Invocation:match Asynchronous {
+			Invocation: match Asynchronous {
 				true => "RequestResponse".to_string(),
 
 				false => "Unspecified".to_string(),
 			},
 
-			Outcome:Outcome { Asynchronous, Type:ResultType },
+			Outcome: Outcome { Asynchronous, Type: ResultType },
 
 			Parameter,
 
-			Schema:Schema.to_string(),
+			Schema: Schema.to_string(),
 		})
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast;
-
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{Ast::ast, GetSpan};
+use ::DeriveEditor::Editor::Parse;
 
 use crate::IPC::{
 	Extract::{
@@ -212,5 +208,3 @@ use crate::IPC::{
 		Schema::Const as Schema,
 	},
 };
-
-use ::DeriveEditor::Editor::Parse;

@@ -29,7 +29,7 @@ fn RenderSharedMetadataFallback() {
 
 	fs::create_dir_all(Directory.join(Tree::Path).join("doc")).expect("doc");
 
-	let Element = Scope::Struct { Name:"Pair".to_string(), Directory };
+	let Element = Scope::Struct { Name: "Pair".to_string(), Directory };
 
 	let Active = "1.0.0-nightly (test)";
 
@@ -39,8 +39,8 @@ fn RenderSharedMetadataFallback() {
 
 	let Mode = AtomicUsize::new(0);
 
-	let Execute = |Directory:&Path,
-	               Arguments:&[String]|
+	let Execute = |Directory: &Path,
+	               Arguments: &[String]|
 	 -> Type<::Runtime::Command::Output::Struct> {
 		Calls.fetch_add(1, Ordering::SeqCst);
 
@@ -48,7 +48,7 @@ fn RenderSharedMetadataFallback() {
 
 		fs::create_dir_all(&Doc).expect("fake doc");
 
-		let mut Selected:Vec<String> = Vec::new();
+		let mut Selected: Vec<String> = Vec::new();
 
 		let mut Iterator = Arguments.iter();
 
@@ -64,7 +64,7 @@ fn RenderSharedMetadataFallback() {
 
 		let Current_Mode = Mode.load(Ordering::SeqCst);
 
-		let Wanted:Vec<&str> = Targets
+		let Wanted: Vec<&str> = Targets
 			.iter()
 			.filter(|Each| {
 				Full || Selected.iter().any(|Name| Name == &Each.Name)
@@ -100,17 +100,19 @@ fn RenderSharedMetadataFallback() {
 			let _ = fs::remove_dir_all(Doc.join("static.files"));
 		}
 
-		let Listed:Vec<String> = match (!Full && Current_Mode == 1) {
+		let Listed: Vec<String> = match (!Full && Current_Mode == 1) {
 			true => Wanted.iter().map(|Name| Name.to_string()).collect(),
 
-			false => Targets
-				.iter()
-				.filter(|Each| Doc.join(&Each.Name).is_dir())
-				.map(|Each| Each.Name.clone())
-				.collect(),
+			false => {
+				Targets
+					.iter()
+					.filter(|Each| Doc.join(&Each.Name).is_dir())
+					.map(|Each| Each.Name.clone())
+					.collect()
+			},
 		};
 
-		let Entries:Vec<String> =
+		let Entries: Vec<String> =
 			Listed.iter().map(|Name| format!("{{\"c\":\"{Name}\"}}")).collect();
 
 		if Current_Mode == 7 && !Full {
@@ -123,7 +125,7 @@ fn RenderSharedMetadataFallback() {
 			.expect("crates.js");
 		}
 
-		let Files:Vec<String> =
+		let Files: Vec<String> =
 			Listed.iter().map(|Name| format!("[\"{Name}\",[]]")).collect();
 
 		if Current_Mode == 9 && !Full {
@@ -160,7 +162,7 @@ fn RenderSharedMetadataFallback() {
 		.expect("static css");
 
 		if Current_Mode == 3 {
-			let Legacy:Vec<String> = match Full {
+			let Legacy: Vec<String> = match Full {
 				true => Listed.clone(),
 
 				false => vec!["Alpha".to_string()],
@@ -174,7 +176,7 @@ fn RenderSharedMetadataFallback() {
 		}
 
 		if Current_Mode == 4 {
-			let Legacy:Vec<String> = match Full {
+			let Legacy: Vec<String> = match Full {
 				true => Listed.clone(),
 
 				false => vec!["Alpha".to_string()],
@@ -188,7 +190,7 @@ fn RenderSharedMetadataFallback() {
 		}
 
 		if Current_Mode == 5 {
-			let Shards:Vec<String> = match Full {
+			let Shards: Vec<String> = match Full {
 				true => Listed.clone(),
 
 				false => vec!["Alpha".to_string()],
@@ -230,21 +232,23 @@ fn RenderSharedMetadataFallback() {
 		if !Full && Current_Mode == 11 {
 			let _ = fs::remove_dir_all(Doc.join("search.index"));
 
-			fs::create_dir_all(Doc.join("search.index")).expect("empty search index");
+			fs::create_dir_all(Doc.join("search.index"))
+				.expect("empty search index");
 		}
 
 		if !Full && Current_Mode == 6 {
 			let _ = fs::remove_dir_all(Doc.join("static.files"));
 
-			fs::create_dir_all(Doc.join("static.files")).expect("empty static files");
+			fs::create_dir_all(Doc.join("static.files"))
+				.expect("empty static files");
 		}
 
 		Ok(::Runtime::Command::Output::Struct {
-			Code:0,
+			Code: 0,
 
-			Stdout:String::new(),
+			Stdout: String::new(),
 
-			Stderr:String::new(),
+			Stderr: String::new(),
 		})
 	};
 
@@ -260,7 +264,8 @@ fn RenderSharedMetadataFallback() {
 	)
 	.expect("alpha change");
 
-	let Partial = Crate::Run(Root, &Element, Active, &Execute).expect("partial");
+	let Partial =
+		Crate::Run(Root, &Element, Active, &Execute).expect("partial");
 
 	assert_eq!(Partial.Code, 0);
 
@@ -278,13 +283,15 @@ fn RenderSharedMetadataFallback() {
 	)
 	.expect("alpha change");
 
-	let Mismatch = Crate::Run(Root, &Element, Active, &Execute).expect("mismatch");
+	let Mismatch =
+		Crate::Run(Root, &Element, Active, &Execute).expect("mismatch");
 
 	assert_eq!(Mismatch.Code, 0);
 
 	assert_eq!(Calls.load(Ordering::SeqCst), 4);
 
-	let Crates_Text = fs::read_to_string(Doc.join("crates.js")).expect("crates.js");
+	let Crates_Text =
+		fs::read_to_string(Doc.join("crates.js")).expect("crates.js");
 
 	assert!(Crates_Text.contains("Alpha"));
 
@@ -298,7 +305,8 @@ fn RenderSharedMetadataFallback() {
 	)
 	.expect("alpha change");
 
-	let Missing = Crate::Run(Root, &Element, Active, &Execute).expect("missing");
+	let Missing =
+		Crate::Run(Root, &Element, Active, &Execute).expect("missing");
 
 	assert_eq!(Missing.Code, 0);
 
@@ -322,9 +330,11 @@ fn RenderSharedMetadataFallback() {
 
 	assert_eq!(Calls.load(Ordering::SeqCst), 8);
 
-	assert!(fs::read_to_string(Doc.join("search-index.js"))
-		.expect("legacy search index")
-		.contains("Beta"));
+	assert!(
+		fs::read_to_string(Doc.join("search-index.js"))
+			.expect("legacy search index")
+			.contains("Beta")
+	);
 
 	Mode.store(4, Ordering::SeqCst);
 
@@ -334,15 +344,18 @@ fn RenderSharedMetadataFallback() {
 	)
 	.expect("alpha change");
 
-	let Legacy_JSON = Crate::Run(Root, &Element, Active, &Execute).expect("legacy json");
+	let Legacy_JSON =
+		Crate::Run(Root, &Element, Active, &Execute).expect("legacy json");
 
 	assert_eq!(Legacy_JSON.Code, 0);
 
 	assert_eq!(Calls.load(Ordering::SeqCst), 10);
 
-	assert!(fs::read_to_string(Doc.join("search-index.json"))
-		.expect("legacy search index json")
-		.contains("Beta"));
+	assert!(
+		fs::read_to_string(Doc.join("search-index.json"))
+			.expect("legacy search index json")
+			.contains("Beta")
+	);
 
 	Mode.store(5, Ordering::SeqCst);
 
@@ -352,7 +365,8 @@ fn RenderSharedMetadataFallback() {
 	)
 	.expect("alpha change");
 
-	let Crate_Names = Crate::Run(Root, &Element, Active, &Execute).expect("crate names");
+	let Crate_Names =
+		Crate::Run(Root, &Element, Active, &Execute).expect("crate names");
 
 	assert_eq!(Crate_Names.Code, 0);
 
@@ -368,7 +382,8 @@ fn RenderSharedMetadataFallback() {
 	)
 	.expect("alpha change");
 
-	let Empty_Static = Crate::Run(Root, &Element, Active, &Execute).expect("empty static");
+	let Empty_Static =
+		Crate::Run(Root, &Element, Active, &Execute).expect("empty static");
 
 	assert_eq!(Empty_Static.Code, 0);
 
@@ -384,7 +399,8 @@ fn RenderSharedMetadataFallback() {
 	)
 	.expect("alpha change");
 
-	let Missing_Crates = Crate::Run(Root, &Element, Active, &Execute).expect("missing crates");
+	let Missing_Crates =
+		Crate::Run(Root, &Element, Active, &Execute).expect("missing crates");
 
 	assert_eq!(Missing_Crates.Code, 0);
 
@@ -400,7 +416,8 @@ fn RenderSharedMetadataFallback() {
 	)
 	.expect("alpha change");
 
-	let Missing_Index = Crate::Run(Root, &Element, Active, &Execute).expect("missing index");
+	let Missing_Index =
+		Crate::Run(Root, &Element, Active, &Execute).expect("missing index");
 
 	assert_eq!(Missing_Index.Code, 0);
 
@@ -416,7 +433,8 @@ fn RenderSharedMetadataFallback() {
 	)
 	.expect("alpha change");
 
-	let Missing_Sources = Crate::Run(Root, &Element, Active, &Execute).expect("missing sources");
+	let Missing_Sources =
+		Crate::Run(Root, &Element, Active, &Execute).expect("missing sources");
 
 	assert_eq!(Missing_Sources.Code, 0);
 
@@ -432,8 +450,8 @@ fn RenderSharedMetadataFallback() {
 	)
 	.expect("alpha change");
 
-	let Empty_Crate_Names =
-		Crate::Run(Root, &Element, Active, &Execute).expect("empty crate names");
+	let Empty_Crate_Names = Crate::Run(Root, &Element, Active, &Execute)
+		.expect("empty crate names");
 
 	assert_eq!(Empty_Crate_Names.Code, 0);
 
@@ -449,7 +467,8 @@ fn RenderSharedMetadataFallback() {
 	)
 	.expect("alpha change");
 
-	let Empty_Search = Crate::Run(Root, &Element, Active, &Execute).expect("empty search");
+	let Empty_Search =
+		Crate::Run(Root, &Element, Active, &Execute).expect("empty search");
 
 	assert_eq!(Empty_Search.Code, 0);
 
@@ -457,9 +476,11 @@ fn RenderSharedMetadataFallback() {
 
 	assert!(Doc.join("search.index/root.js").is_file());
 
-	let Expected = Publish::Cache::Expected(Root, "Pair").expect("crate publish manifest");
+	let Expected =
+		Publish::Cache::Expected(Root, "Pair").expect("crate publish manifest");
 
-	Publish::Verify::Fn(Root, &Element, Some(&Expected)).expect("crate publish verified");
+	Publish::Verify::Fn(Root, &Element, Some(&Expected))
+		.expect("crate publish verified");
 
 	let _ = fs::remove_dir_all(Root);
 }
@@ -467,12 +488,9 @@ fn RenderSharedMetadataFallback() {
 use std::{
 	fs,
 	path::Path,
-	sync::{
-		atomic::{AtomicUsize, Ordering},
-	},
+	sync::atomic::{AtomicUsize, Ordering},
 };
 
 use ::Generator::Runtime::Error::Result::Type;
-
 use ::DocumentationCore::{Scope, Tree};
 use LibraryMaintain::Documentation::{Publish, Render::Crate};

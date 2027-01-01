@@ -2,10 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Request::ContractRequestRow`: one Element's stored construction questions.
+//! - `Request::ContractRequestRow`: one Element's stored construction
+//!   questions.
 //! - `Demand::ContractDemand`: one named question.
 //! - `Reply::ContractReply`: one answered question.
-//! - `Result::ContractResultType<T>`: the refusal reason alias, not an error chain.
+//! - `Result::ContractResultType<T>`: the refusal reason alias, not an error
+//!   chain.
 //!
 //! ## Limits
 //!

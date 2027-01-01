@@ -2,13 +2,12 @@
 
 /// The path one content-addressed record lives at.
 pub(in crate::Exchange) fn Fn(
-	Store:&Path,
+	Store: &Path,
 
-	ScopeName:&str,
+	ScopeName: &str,
 
-	Identity:&str,
+	Identity: &str,
 ) -> ErrorResultType<PathBuf> {
-
 	match Digest::IdentityDigest::Parse(Identity).is_some() {
 		true => {},
 
@@ -26,7 +25,6 @@ pub(in crate::Exchange) fn Fn(
 use std::path::{Path, PathBuf};
 
 use Identity::Digest;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use super::super::Contract::Error::Fn as Error;

@@ -10,21 +10,20 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Extract::Source`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTransport::Transport::Extract::Source`; the parent
+//!   module owns the shared contract.
 
 /// Read a `const <Name>: &[Struct]` table into named string cells.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Path:&str,
+	Path: &str,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<Vec<BBTreeMap<String, String>>, String> {
-
 	let File = syn::parse_file(Text).map_err(|Why| format!("{Path}: {Why}"))?;
 
-	let mut Constants:BBTreeMap<String, &syn::Expr> = BBTreeMap::new();
+	let mut Constants: BBTreeMap<String, &syn::Expr> = BBTreeMap::new();
 
 	for Item in &File.items {
 		if let syn::Item::Const(Constant) = Item {
@@ -39,14 +38,14 @@ pub fn Fn(
 	let Expr = Unwrap_Reference(Expr);
 
 	if let syn::Expr::Array(Array) = Expr {
-		let mut Out:Vec<BBTreeMap<String, String>> = Vec::new();
+		let mut Out: Vec<BBTreeMap<String, String>> = Vec::new();
 
 		for Element in &Array.elems {
 			let syn::Expr::Struct(Struct) = Element else {
 				continue;
 			};
 
-			let mut Row:BBTreeMap<String, String> = BBTreeMap::new();
+			let mut Row: BBTreeMap<String, String> = BBTreeMap::new();
 
 			for Field in &Struct.fields {
 				let Key = match &Field.member {
@@ -72,7 +71,6 @@ pub fn Fn(
 		Constants.get("STRINGS").copied().ok_or_else(|| {
 			format!("{Path}: compact `{Name}` has no STRINGS const")
 		})?,
-
 		Path,
 	)?;
 
@@ -80,7 +78,6 @@ pub fn Fn(
 		Constants.get("COUNT").copied().ok_or_else(|| {
 			format!("{Path}: compact `{Name}` has no COUNT const")
 		})?,
-
 		Path,
 	)?;
 
@@ -88,16 +85,14 @@ pub fn Fn(
 		Constants.get("COLUMNS").copied().ok_or_else(|| {
 			format!("{Path}: compact `{Name}` has no COLUMNS const")
 		})?,
-
 		&Constants,
-
 		Path,
 	)?;
 
-	let mut Out:Vec<BBTreeMap<String, String>> = Vec::with_capacity(Count);
+	let mut Out: Vec<BBTreeMap<String, String>> = Vec::with_capacity(Count);
 
 	for Index in 0..Count {
-		let mut Row:BBTreeMap<String, String> = BBTreeMap::new();
+		let mut Row: BBTreeMap<String, String> = BBTreeMap::new();
 
 		for (Field, Column) in &Columns {
 			let At = *Column.get(Index).ok_or_else(|| {
@@ -119,8 +114,7 @@ pub fn Fn(
 	Ok(Out)
 }
 
-fn Unwrap_Reference(Expr:&syn::Expr) -> &syn::Expr {
-
+fn Unwrap_Reference(Expr: &syn::Expr) -> &syn::Expr {
 	match Expr {
 		syn::Expr::Reference(Each) => &*Each.expr,
 
@@ -128,13 +122,12 @@ fn Unwrap_Reference(Expr:&syn::Expr) -> &syn::Expr {
 	}
 }
 
-fn String_Array(Expr:&syn::Expr, Path:&str) -> Result<Vec<String>, String> {
-
+fn String_Array(Expr: &syn::Expr, Path: &str) -> Result<Vec<String>, String> {
 	let syn::Expr::Array(Array) = Unwrap_Reference(Expr) else {
 		return Err(format!("{Path}: STRINGS is not an array"));
 	};
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	for Element in &Array.elems {
 		let syn::Expr::Lit(Literal) = Element else {
@@ -151,8 +144,7 @@ fn String_Array(Expr:&syn::Expr, Path:&str) -> Result<Vec<String>, String> {
 	Ok(Out)
 }
 
-fn Unsigned_Const(Expr:&syn::Expr, Path:&str) -> Result<usize, String> {
-
+fn Unsigned_Const(Expr: &syn::Expr, Path: &str) -> Result<usize, String> {
 	let syn::Expr::Lit(Literal) = Unwrap_Reference(Expr) else {
 		return Err(format!("{Path}: COUNT is not an integer literal"));
 	};
@@ -167,18 +159,17 @@ fn Unsigned_Const(Expr:&syn::Expr, Path:&str) -> Result<usize, String> {
 }
 
 fn Column_List(
-	Expr:&syn::Expr,
+	Expr: &syn::Expr,
 
-	Constants:&BBTreeMap<String, &syn::Expr>,
+	Constants: &BBTreeMap<String, &syn::Expr>,
 
-	Path:&str,
+	Path: &str,
 ) -> Result<Vec<(String, Vec<u16>)>, String> {
-
 	let syn::Expr::Array(Array) = Unwrap_Reference(Expr) else {
 		return Err(format!("{Path}: COLUMNS is not an array"));
 	};
 
-	let mut Out:Vec<(String, Vec<u16>)> = Vec::new();
+	let mut Out: Vec<(String, Vec<u16>)> = Vec::new();
 
 	for Element in &Array.elems {
 		let syn::Expr::Tuple(Tuple) = Element else {
@@ -226,7 +217,7 @@ fn Column_List(
 			));
 		};
 
-		let mut Values:Vec<u16> = Vec::new();
+		let mut Values: Vec<u16> = Vec::new();
 
 		for Cell in &Column.elems {
 			let syn::Expr::Lit(Literal) = Cell else {

@@ -6,61 +6,71 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender`; the parent module owns the
+//!   shared contract.
 
 /// The compiled patterns one sender scan reuses.
 #[derive(Clone)]
 pub struct SenderPatterns {
+	pub Prefilter: Regex,
 
-	pub Prefilter:Regex,
+	pub Send: Regex,
 
-	pub Send:Regex,
+	pub Helper: Regex,
 
-	pub Helper:Regex,
+	pub Language: Regex,
 
-	pub Language:Regex,
+	pub Resolve: Regex,
 
-	pub Resolve:Regex,
+	pub Format: Regex,
 
-	pub Format:Regex,
+	pub Prefix: Regex,
 
-	pub Prefix:Regex,
+	pub Literal: Regex,
 
-	pub Literal:Regex,
+	pub Suffix: Regex,
 
-	pub Suffix:Regex,
+	pub Invoke: Regex,
 
-	pub Invoke:Regex,
+	pub FS: Regex,
 
-	pub FS:Regex,
-
-	pub TreeView:Regex,
+	pub TreeView: Regex,
 }
 
 #[path = "Patterns/Fn.rs"]
 pub mod Fn;
 
-
 // Canonical DeriveReverseSenderPatterns Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SenderPatternsKind,
-
 	"DeriveReverseSenderPatterns",
-
 	SenderPatterns,
-
-	Columns = ["Prefilter", "Send", "Helper", "Language", "Resolve", "Format", "Prefix", "Literal", "Suffix", "Invoke", "FS", "TreeView"]
+	Columns = [
+		"Prefilter",
+		"Send",
+		"Helper",
+		"Language",
+		"Resolve",
+		"Format",
+		"Prefix",
+		"Literal",
+		"Suffix",
+		"Invoke",
+		"FS",
+		"TreeView"
+	]
 );
 
 /// Canonical Container row for one SenderPatterns.
 pub type SenderPatternsContainer = Carrier::Row<SenderPatternsKind>;
 
 impl SenderPatterns {
-
 	/// Wraps this SenderPatterns row as one canonical Container row.
 	pub fn As_Container(&self) -> SenderPatternsContainer {
-		SenderPatternsContainer::From_Body(String::from("DeriveReverseSenderPatterns"), self.clone())
+		SenderPatternsContainer::From_Body(
+			String::from("DeriveReverseSenderPatterns"),
+			self.clone(),
+		)
 	}
 }
 

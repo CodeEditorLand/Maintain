@@ -38,7 +38,6 @@ pub mod Extension;
 /// Shape of one isolated workspace fixture.
 #[derive(Clone, Debug)]
 pub struct Options {
-
 	/// Fixture name recorded in reports and used as the directory name.
 	pub Name: String,
 
@@ -56,7 +55,6 @@ pub struct Options {
 }
 
 impl Options {
-
 	/// The default fixture shape for `Name`.
 	pub fn New(Name: &str) -> Self {
 		Self {
@@ -77,7 +75,6 @@ impl Options {
 
 /// One isolated workspace fixture.
 pub struct Workspace {
-
 	Path: PathBuf,
 
 	Name: String,
@@ -86,7 +83,6 @@ pub struct Workspace {
 }
 
 impl Workspace {
-
 	/// Creates one isolated workspace under `Root`.
 	pub fn Create(Root: &Path, Name: &str) -> Result<Self, String> {
 		Self::Create_With(Root, &Options::New(Name))
@@ -165,13 +161,11 @@ impl Workspace {
 }
 
 impl Drop for Workspace {
-
 	fn drop(&mut self) { self.Dispose(); }
 }
 
 /// Refuses an absolute or parent-escaping fixture path.
 pub fn Safe_Relative(Text: &str) -> Result<PathBuf, String> {
-
 	let Candidate = Path::new(Text);
 
 	if Candidate.is_absolute() {
@@ -203,14 +197,12 @@ pub fn Safe_Relative(Text: &str) -> Result<PathBuf, String> {
 
 /// One named in-process port lease.
 pub struct Lease {
-
 	Name: String,
 
 	Ports: Vec<u16>,
 }
 
 impl Lease {
-
 	/// Checks that every port is free of listeners and returns the lease.
 	pub fn Acquire(Name: &str, Ports: &[u16]) -> Result<Self, String> {
 		for Port in Ports {
@@ -222,7 +214,6 @@ impl Lease {
 
 				return Err(format!(
 					"port {Port} is already held by PID(s) {}",
-
 					Holders.join(", ")
 				));
 			}
@@ -241,12 +232,9 @@ impl Lease {
 	pub fn Record(&self, PID: u32, Grace: Duration) -> Result<(), String> {
 		let _ = Hosted::Platform::Process::Registry::Hold(
 			&self.Name,
-
 			Hosted::Platform::Process::Lease::Attach(
 				PID,
-
 				Hosted::Platform::Process::Policy::Owned,
-
 				Grace,
 			)?,
 		);
@@ -272,13 +260,11 @@ impl Lease {
 }
 
 impl Drop for Lease {
-
 	fn drop(&mut self) { let _ = self.Release(); }
 }
 
 /// Validates one Options row: Name is required.
 pub fn Validate_Options(Body: &Options) -> Result<(), String> {
-
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("ScenarioOptions: Name is required"));
 	}
@@ -289,23 +275,15 @@ pub fn Validate_Options(Body: &Options) -> Result<(), String> {
 // Canonical ScenarioOptions Container kind (`Body = Options`).
 Carrier::Define_Container_Kind!(
 	OptionsKind,
-
 	"ScenarioOptions",
-
 	Options,
-
 	Columns = [
 		"Name",
-
 		"Modified_File",
-
 		"Untracked_File",
-
 		"Modified_Content",
-
 		"Untracked_Content"
 	],
-
 	Validate = Validate_Options
 );
 
@@ -313,12 +291,10 @@ Carrier::Define_Container_Kind!(
 pub type OptionsContainer = Carrier::Row<OptionsKind>;
 
 impl Options {
-
 	/// Wraps this Options row as one canonical Container row.
 	pub fn As_Container(&self) -> OptionsContainer {
 		OptionsContainer::From_Body(
 			format!("ScenarioOptions:{}", self.Name),
-
 			self.clone(),
 		)
 	}

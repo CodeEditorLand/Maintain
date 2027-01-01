@@ -2,7 +2,6 @@
 
 #[test]
 fn AsConst_Satisfies_Declaration_Is_A_Value() {
-
 	let mut Each =
 		TypeScriptMachine::Read(
 			"interface Row { Name: string }\n\nexport const Rows = [] as const satisfies readonly Row[];\n",
@@ -11,12 +10,10 @@ fn AsConst_Satisfies_Declaration_Is_A_Value() {
 
 	Each.Compose(
 		"Rows",
-
 		Value::Satisfies(
 			Box::new(Value::AsConst(Box::new(Value::Array(vec![Row(
 				"Name", "sky://a",
 			)])))),
-
 			Type::ReadonlyArray(Box::new(Type::Named("Row".to_string()))),
 		),
 	)
@@ -29,7 +26,10 @@ fn AsConst_Satisfies_Declaration_Is_A_Value() {
 
 use Syntactic::TypeScript::{
 	Machine::TypeScriptMachine,
-	Model::{Type::TypeScriptModelEnum as Type, Value::ModelValueEnum as Value},
+	Model::{
+		Type::TypeScriptModelEnum as Type,
+		Value::ModelValueEnum as Value,
+	},
 };
 
 use crate::Support::Row::Fn as Row;

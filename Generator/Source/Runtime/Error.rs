@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `RuntimeErrorEnum`: closed set of failure variants `Policy`, `Manifest`, `Git`, `IO`,
-//!   `Command`, `Refused` and `Knowledge`, each rendered with its layer prefix
-//!   by `thiserror`.
+//! - `RuntimeErrorEnum`: closed set of failure variants `Policy`, `Manifest`,
+//!   `Git`, `IO`, `Command`, `Refused` and `Knowledge`, each rendered with its
+//!   layer prefix by `thiserror`.
 //! - `Result::ErrorResultType<T>`: alias for `std::result::Result<T, Enum>`.
-//! - `MUST` keep the list closed: a failure is returned as `Result::ErrorResultType<T>`
-//!   and matched by variant, never parsed from a message (mechanism: `RuntimeErrorEnum` and
-//!   `Result::ErrorResultType`).
+//! - `MUST` keep the list closed: a failure is returned as
+//!   `Result::ErrorResultType<T>` and matched by variant, never parsed from a
+//!   message (mechanism: `RuntimeErrorEnum` and `Result::ErrorResultType`).
 //! - `MUST` name the layer that failed: every variant is classified, not an
 //!   unclassified string (mechanism: the enum's variants).
 //! - Refuses a second error parameter: the enum is fixed by the path
@@ -27,7 +27,6 @@
 /// Every way a maintenance verb can fail.
 #[derive(Debug, Error)]
 pub enum RuntimeErrorEnum {
-
 	/// The policy file is missing, unreadable or contradicts the schema.
 	#[error("policy: {0}")]
 	Policy(String),
@@ -63,15 +62,17 @@ pub mod Result {
 	//!
 	//! ## Contract
 	//!
-	//! - `Type<T>`: alias for `std::result::Result<T, Runtime::Error::RuntimeErrorEnum>`.
+	//! - `Type<T>`: alias for `std::result::Result<T,
+	//!   Runtime::Error::RuntimeErrorEnum>`.
 	//!
 	//! ## Limits
 	//!
-	//! - Nothing at this level: type alias; `Runtime::Error::RuntimeErrorEnum` owns every
-	//!   failure variant.
+	//! - Nothing at this level: type alias; `Runtime::Error::RuntimeErrorEnum`
+	//!   owns every failure variant.
 
 	/// The result every maintenance verb returns.
-	pub type ErrorResultType<T> = std::result::Result<T, super::RuntimeErrorEnum>;
+	pub type ErrorResultType<T> =
+		std::result::Result<T, super::RuntimeErrorEnum>;
 }
 
 use std::io;

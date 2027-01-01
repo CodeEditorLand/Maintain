@@ -9,14 +9,15 @@
 //!   `Derivation`, `Extra_Artifact`, `Input_Kind`/`Input_Declaration` with
 //!   `Declare_File`/`Declare_Owner`/`Declare_Digest`, `CLI_Kind`/`CLI_Verb`,
 //!   and the committed tables `Owners()`, `Findings()`, `Overlaps()`,
-//!   `Emission_Exemptions()`, `Emission_Baselines()`, `Generators()`, `Derivations()`,
-//!   `Other_Artifacts()`, `Find_Derivation()` and `CLI_Verbs()`. Generator and
-//!   ledger rows carry `Renderers`, `Mechanism` and `Language` metadata; typed
-//!   `Emission_Exemption` and `Emission_Baseline` rows drive the generation
-//!   emission gate. A `Section::Generators` derivation row carries no authored
-//!   ledger copy: `Derivations()` resolves its `Ledger` projection from the
-//!   single `Generators()` row with the same id, so generator ledger data is
-//!   authored once.
+//!   `Emission_Exemptions()`, `Emission_Baselines()`, `Generators()`,
+//!   `Derivations()`, `Other_Artifacts()`, `Find_Derivation()` and
+//!   `CLI_Verbs()`. Generator and ledger rows carry `Renderers`, `Mechanism`
+//!   and `Language` metadata; typed `Emission_Exemption` and
+//!   `Emission_Baseline` rows drive the generation emission gate. A
+//!   `Section::Generators` derivation row carries no authored ledger copy:
+//!   `Derivations()` resolves its `Ledger` projection from the single
+//!   `Generators()` row with the same id, so generator ledger data is authored
+//!   once.
 
 #![allow(
 	non_snake_case,
@@ -251,7 +252,8 @@ pub enum Mechanism {
 	/// Rust tokens built by `quote!` and printed by `Hosted::Code::Pretty`.
 	Quote,
 
-	/// TypeScript AST built by `Syntactic::TypeScript` and rendered by its machine.
+	/// TypeScript AST built by `Syntactic::TypeScript` and rendered by its
+	/// machine.
 	Syntactic,
 
 	/// Compile-time macro or proc-macro expansion.
@@ -605,7 +607,6 @@ pub fn Owners() -> &'static [Owner] {
 
 /// Every report-mode overlap finding in committed generation-ledger order.
 pub fn Findings() -> &'static [Ledger_Finding] {
-
 	static ROWS: &[Ledger_Finding] = &[];
 
 	ROWS
@@ -626,7 +627,6 @@ pub fn Overlaps() -> &'static [&'static str] { &[] }
 /// names a registered ledger source and must match at least one occurrence in
 /// that source; exempt sources are still scanned and counted.
 pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
-
 	static ROWS: &[Emission_Exemption] = &[
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenReverse/Source/Reverse/Fn.rs",
@@ -641,7 +641,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Mountain/Composition/Configuration/Source/Fact/Commands/Fn.rs",
 
@@ -655,7 +654,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenDTO/Source/Generator/DTO/Fn.rs",
 
@@ -669,7 +667,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
 
@@ -683,7 +680,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
 
@@ -697,7 +693,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenProtocol/Source/Protocol/Fn.rs",
 
@@ -711,7 +706,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenLanguageFeatureSurface/Source/LanguageFeatureSurface/Fn.rs",
 
@@ -725,7 +719,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenEndpoint/Source/Endpoint.rs",
 
@@ -739,7 +732,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenEndpoint/Source/Endpoint.rs",
 
@@ -753,7 +745,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
 
@@ -767,7 +758,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
 
@@ -781,7 +771,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenEnvironmentRegistry/Source/EnvironmentRegistry.rs",
 
@@ -795,7 +784,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenURISchemeRegistry/Source/URISchemeRegistry.rs",
 
@@ -809,7 +797,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenURISchemeRegistry/Source/URISchemeRegistry.rs",
 
@@ -823,7 +810,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenTerminalRegistry/Source/TerminalRegistry.rs",
 
@@ -837,7 +823,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenTerminalRegistry/Source/TerminalRegistry.rs",
 
@@ -851,7 +836,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
 
@@ -865,7 +849,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
 
@@ -879,7 +862,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership.rs",
 
@@ -893,7 +875,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenPathLayout/Source/PathLayout.rs",
 
@@ -907,7 +888,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenRoute/Source/Route.rs",
 
@@ -921,7 +901,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenWindBridge/Source/WindBridge.rs",
 
@@ -935,7 +914,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenFramework/Source/Framework.rs",
 
@@ -949,7 +927,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-115",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenIdentity/Source/Identity/BuildInfo/Emit.rs",
 
@@ -963,7 +940,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-152",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenFramework/Source/AlembicRegister.rs",
 
@@ -977,7 +953,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-152",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge.rs",
 
@@ -991,7 +966,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 
 			Task: "task-119",
 		},
-
 		Emission_Exemption {
 			Source: "Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge/Policy.rs",
 
@@ -1014,7 +988,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 /// emission gate fails on a new source, a new pattern, an increased count or
 /// a stale count; burn the rows down to empty as emitters convert.
 pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
-
 	static ROWS: &[Emission_Baseline] = &[
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs",
@@ -1023,7 +996,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs",
 
@@ -1031,7 +1003,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 32,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs",
 
@@ -1039,7 +1010,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 13,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Communication/Transport/Policy.rs",
 
@@ -1047,7 +1017,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Communication/Transport/Policy.rs",
 
@@ -1055,7 +1024,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 97,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Communication/Transport/Policy.rs",
 
@@ -1063,7 +1031,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Communication/Transport/Policy.rs",
 
@@ -1071,7 +1038,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Domain/EnvironmentDescriptor/Project.rs",
 
@@ -1079,7 +1045,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 22,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Domain/EnvironmentDescriptor/Project.rs",
 
@@ -1087,7 +1052,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Domain/EnvironmentDescriptor/Project.rs",
 
@@ -1095,7 +1059,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 7,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Domain/Route/Project.rs",
 
@@ -1103,7 +1066,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 17,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Domain/Route/Project.rs",
 
@@ -1111,7 +1073,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Domain/RouteShell/Project.rs",
 
@@ -1119,7 +1080,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 8,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/ObjectOwnership/Render.rs",
 
@@ -1127,7 +1087,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/ObjectOwnership/Render.rs",
 
@@ -1135,7 +1094,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/ObjectOwnership/Render.rs",
 
@@ -1143,7 +1101,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/ObjectOwnership/Render.rs",
 
@@ -1151,7 +1108,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Provider/Registration.rs",
 
@@ -1159,7 +1115,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 25,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Provider/Registration.rs",
 
@@ -1167,7 +1122,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 5,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenContract/Source/Contract/Render.rs",
 
@@ -1175,7 +1129,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 10,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenContract/Source/Contract/Render.rs",
 
@@ -1183,7 +1136,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenContract/Source/Contract/Render.rs",
 
@@ -1191,7 +1143,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 5,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenEndpoint/Source/Endpoint.rs",
 
@@ -1199,7 +1150,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 6,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenEndpoint/Source/Endpoint.rs",
 
@@ -1207,7 +1157,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenEndpoint/Source/Endpoint.rs",
 
@@ -1215,7 +1164,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 7,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenIdentity/Source/Identity/Vocabulary/Render.rs",
 
@@ -1223,7 +1171,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenIdentity/Source/Identity/Vocabulary/Render.rs",
 
@@ -1231,7 +1178,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 13,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenIdentity/Source/Identity/Vocabulary/Render.rs",
 
@@ -1239,7 +1185,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
 
@@ -1247,7 +1192,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 9,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership/Families.rs",
 
@@ -1255,7 +1199,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenProtocol/Source/Protocol/Render.rs",
 
@@ -1263,7 +1206,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenReverse/Source/Reverse/Render.rs",
 
@@ -1271,7 +1213,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenReverse/Source/Reverse/Render.rs",
 
@@ -1279,7 +1220,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenReverse/Source/Reverse/Render.rs",
 
@@ -1287,7 +1227,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenReverse/Source/Reverse/RenderAdapters.rs",
 
@@ -1295,7 +1234,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 5,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenReverse/Source/Reverse/RenderProtocol.rs",
 
@@ -1303,7 +1241,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 4,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenServices/Source/Services/Registry/RenderTypeScript.rs",
 
@@ -1311,7 +1248,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 8,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
 
@@ -1319,7 +1255,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
 
@@ -1327,7 +1262,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 14,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
 
@@ -1335,7 +1269,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
 
@@ -1343,7 +1276,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 13,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenSync/Source/Sync/Registry/Channel/Render.rs",
 
@@ -1351,7 +1283,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenTerminalRegistry/Source/TerminalRegistry.rs",
 
@@ -1359,7 +1290,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 9,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenTerminalRegistry/Source/TerminalRegistry.rs",
 
@@ -1367,7 +1297,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenTerminalRegistry/Source/TerminalRegistry.rs",
 
@@ -1375,7 +1304,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 13,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenURISchemeRegistry/Source/URISchemeRegistry.rs",
 
@@ -1383,7 +1311,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 11,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenURISchemeRegistry/Source/URISchemeRegistry.rs",
 
@@ -1391,7 +1318,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenURISchemeRegistry/Source/URISchemeRegistry.rs",
 
@@ -1399,7 +1325,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 4,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
 
@@ -1407,7 +1332,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 12,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
 
@@ -1415,7 +1339,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 6,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
 
@@ -1423,7 +1346,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
 
@@ -1431,7 +1353,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
 
@@ -1439,7 +1360,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 10,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/CommandWire/Render.rs",
 
@@ -1447,7 +1367,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs",
 
@@ -1455,7 +1374,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 5,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs",
 
@@ -1463,7 +1381,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs",
 
@@ -1471,7 +1388,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces.rs",
 
@@ -1479,7 +1395,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces.rs",
 
@@ -1487,7 +1402,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 6,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces.rs",
 
@@ -1495,7 +1409,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/FeatureCore/Render.rs",
 
@@ -1503,7 +1416,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/FeatureCore/Render.rs",
 
@@ -1511,7 +1423,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 6,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/FeatureCore/Render.rs",
 
@@ -1519,7 +1430,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 49,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/FeatureCore/Render.rs",
 
@@ -1527,7 +1437,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/FeatureCore/Render.rs",
 
@@ -1535,7 +1444,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 9,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/FeatureCore/ServicePlan.rs",
 
@@ -1543,7 +1451,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/FeatureCore/ServicePlan.rs",
 
@@ -1551,7 +1458,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 6,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/FeatureCore/ServicePlan.rs",
 
@@ -1559,7 +1465,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/FeatureCore/ServicePlan.rs",
 
@@ -1567,7 +1472,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 5,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/Tools/Derive.rs",
 
@@ -1575,7 +1479,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 
@@ -1583,7 +1486,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 6,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 
@@ -1591,7 +1493,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 
@@ -1599,7 +1500,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 8,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 
@@ -1607,7 +1507,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DecisionPolicy/Source/Render.rs",
 
@@ -1615,7 +1514,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DecisionPolicy/Source/Render.rs",
 
@@ -1623,7 +1521,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 17,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DecisionPolicy/Source/Render.rs",
 
@@ -1631,7 +1528,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 5,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DeriveFactKeys/Source/FactKeys/Render.rs",
 
@@ -1639,7 +1535,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/Process.rs",
 
@@ -1647,7 +1542,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/Process.rs",
 
@@ -1655,7 +1549,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/Process.rs",
 
@@ -1663,7 +1556,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 9,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/Process.rs",
 
@@ -1671,7 +1563,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
 
@@ -1679,7 +1570,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 6,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
 
@@ -1687,7 +1577,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
 
@@ -1695,7 +1584,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 20,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceGraph.rs",
 
@@ -1703,7 +1591,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceGraph.rs",
 
@@ -1711,7 +1598,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceGraph.rs",
 
@@ -1719,7 +1605,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 22,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/TypeShape.rs",
 
@@ -1727,7 +1612,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/TypeShape.rs",
 
@@ -1735,7 +1619,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/TypeShape.rs",
 
@@ -1743,7 +1626,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 8,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Implementation/Source/Implementation/Derive/Fn.rs",
 
@@ -1751,7 +1633,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/StateAuthority/Source/Library.rs",
 
@@ -1759,7 +1640,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 16,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/StateAuthority/Source/Library.rs",
 
@@ -1767,7 +1647,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/StateAuthority/Source/Library.rs",
 
@@ -1775,7 +1654,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/ToolsCore/Source/NLS/Projection.rs",
 
@@ -1783,7 +1661,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 6,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/ToolsCore/Source/NLS/Projection.rs",
 
@@ -1791,7 +1668,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 40,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/ToolsCore/Source/NLS/Projection.rs",
 
@@ -1799,7 +1675,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 28,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Rest/Configuration/Source/Bundle/Manifest/Schema.rs",
 
@@ -1807,7 +1682,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 4,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Rest/Configuration/Source/Bundle/Manifest/Schema.rs",
 
@@ -1815,7 +1689,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 6,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Rest/Configuration/Source/Bundle/Manifest/Schema.rs",
 
@@ -1823,7 +1696,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Rest/Configuration/Source/Fact/Upstream/Contribution/ConfigurationModel.rs",
 
@@ -1831,7 +1703,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 7,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Rest/Configuration/Source/Fact/Upstream/Contribution/ConfigurationModel.rs",
 
@@ -1839,7 +1710,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Rest/Configuration/Source/Fact/Upstream/Contribution/ConfigurationModel.rs",
 
@@ -1847,7 +1717,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 22,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Rest/Configuration/Source/Fact/Upstream/Contribution/Projection.rs",
 
@@ -1855,7 +1724,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 4,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Rest/Configuration/Source/Fact/Upstream/Contribution/Projection.rs",
 
@@ -1863,7 +1731,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 4,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Rest/Configuration/Source/Fact/Upstream/Contribution/Projection.rs",
 
@@ -1871,7 +1738,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 26,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Rest/Configuration/Source/Fact/Upstream/VSCodeSchema/Write.rs",
 
@@ -1879,7 +1745,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 5,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Rest/Configuration/Source/Fact/Upstream/VSCodeSchema/Write.rs",
 
@@ -1887,7 +1752,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs",
 
@@ -1895,7 +1759,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs",
 
@@ -1903,7 +1766,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 19,
 		},
-
 		Emission_Baseline {
 			Source: "Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs",
 
@@ -1911,7 +1773,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 2,
 		},
-
 		Emission_Baseline {
 			Source: "Substrate/Hosted/Source/Diagnostic/MessageCatalog.rs",
 
@@ -1919,7 +1780,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Substrate/Hosted/Source/Diagnostic/MessageCatalog.rs",
 
@@ -1927,7 +1787,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 4,
 		},
-
 		Emission_Baseline {
 			Source: "Substrate/Hosted/Source/Environment/Render.rs",
 
@@ -1935,7 +1794,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 11,
 		},
-
 		Emission_Baseline {
 			Source: "Substrate/Hosted/Source/Environment/Render.rs",
 
@@ -1943,7 +1801,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 3,
 		},
-
 		Emission_Baseline {
 			Source: "Substrate/Hosted/Source/Environment/Render.rs",
 
@@ -1951,7 +1808,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 17,
 		},
-
 		Emission_Baseline {
 			Source: "Substrate/Hosted/Source/ErrorTaxonomy.rs",
 
@@ -1959,7 +1815,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 11,
 		},
-
 		Emission_Baseline {
 			Source: "Substrate/Hosted/Source/ErrorTaxonomy.rs",
 
@@ -1967,7 +1822,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 29,
 		},
-
 		Emission_Baseline {
 			Source: "Substrate/Hosted/Source/ErrorTaxonomy.rs",
 
@@ -1975,7 +1829,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Substrate/Identity/Source/BuildInfo/Render/Rust.rs",
 
@@ -1983,7 +1836,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 1,
 		},
-
 		Emission_Baseline {
 			Source: "Substrate/Identity/Source/BuildInfo/Render/Rust.rs",
 
@@ -1991,7 +1843,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 5,
 		},
-
 		Emission_Baseline {
 			Source: "Substrate/Identity/Source/BuildInfo/Render/TypeScript.rs",
 
@@ -1999,7 +1850,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 			Count: 4,
 		},
-
 		Emission_Baseline {
 			Source: "Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge.rs",
 
@@ -2014,7 +1864,6 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 
 /// Every `Generators[]` row in committed ledger order.
 pub fn Generators() -> &'static [Generator] {
-
 	static ROWS: &[Generator] = &[
 		Generator {
 			ID: "Maintain.Codegen.Product",
@@ -2043,61 +1892,35 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Sky/Public/product.json",
-
 				".env.Land",
-
 				".env.Land.Production",
-
 				".env.Land.Node",
-
 				".env.Land.Extensions",
-
 				".env.Land.Telemetry",
-
 				".env.Land.Diagnostics",
-
 				".env.Land.Bundled",
-
 				".env.Land.Shim",
-
 				".env.Land.Production.Node",
-
 				".env.Land.Production.Extensions",
-
 				".env.Land.Production.Telemetry",
-
 				".env.Land.Production.Diagnostics",
-
 				".env.Land.Production.Bundled",
-
 				".env.Land.Production.Shim",
-
 				"Product* environment variables",
-
 				"Dependency/Microsoft/Dependency/Editor/extensions/*/package.json",
-
 				"Dependency/Microsoft/Dependency/Editor/product.json",
-
 				"Element/Rest/Target/Microsoft/VSCode/extensions/*/package.json",
-
 				"Element/Rest/Configuration/Source/Exclude/Family.rs",
-
 				"Element/Common/Configuration/Source/Runtime/Environment/Keys/Caller.rs",
-
 				"Element/Rest/Configuration/Source/Bundle/Manifest/Schema.rs",
-
 				"Element/Rest/Configuration/Source/Bundle/Manifest/Model/Manifest.rs",
-
 				"Element/Rest/Configuration/Source/Bundle/Manifest/Model/Runtime.rs",
-
 				"Element/Rest/Configuration/Source/Bundle/Manifest/Constants/Manifest_Schema.rs",
-
 				"Element/Common/Configuration/Source/Bundle/Manifest/Model/File.rs",
 			],
 
 			Outputs: &[
 				"Element/Sky/Public/product.json",
-
 				"Element/Common/TypeScript/Generated/RestBundle.ts",
 			],
 
@@ -2111,7 +1934,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenProduct/Source/Product.rs",
-
 				"Element/Rest/Configuration/Source/Bundle/Manifest/Schema.rs",
 			],
 
@@ -2119,7 +1941,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::TypeScript,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.Identity",
 
@@ -2147,87 +1968,48 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Sky/Public/product.json",
-
 				"Element/Maintain/CodegenIdentity/Source/ProductIdentity.ts",
-
 				"Element/Common/Configuration/Source/Runtime/Environment/Keys/Caller.rs",
-
 				".env.Land",
-
 				".env.Land.Production",
-
 				".env.Land.Node",
-
 				".env.Land.Extensions",
-
 				".env.Land.Telemetry",
-
 				".env.Land.Diagnostics",
-
 				".env.Land.Bundled",
-
 				".env.Land.Shim",
-
 				".env.Land.Production.Node",
-
 				".env.Land.Production.Extensions",
-
 				".env.Land.Production.Telemetry",
-
 				".env.Land.Production.Diagnostics",
-
 				".env.Land.Production.Bundled",
-
 				".env.Land.Production.Shim",
-
 				"Target/Knowledge.redb#Contract.Command",
-
 				"Target/Knowledge.redb#Inventory.Menu",
-
 				"Target/Knowledge.redb#Inventory.Keybinding",
-
 				"Target/Knowledge.redb#Upstream.Contribution",
-
 				"Element/Mountain/Configuration/LanguageAssociations.json",
-
 				"Element/Mountain/Configuration/Source/Environment/Language/LanguageFeatureProvider/SyntaxHighlighting/Languages.rs",
-
 				"Element/Mountain/tauri.conf.json",
-
 				"LandBuildDate/LandBuildKind/LandBuildPlatform/LandBuildFeatures environment variables",
 			],
 
 			Outputs: &[
 				"Element/Common/TypeScript/Generated/ProductIdentity.ts",
-
 				"Element/Common/TypeScript/Generated/ProductIdentity/Constants.ts",
-
 				"Element/Common/Configuration/Source/Generated/ProductIdentity.rs",
-
 				"Element/Common/Configuration/Source/Generated/BuildInfo.rs",
-
 				"Element/Common/TypeScript/Generated/BuildInfo.ts",
-
 				"Documentation/Generated/BuildInfo.md",
-
 				"Element/Mountain/tauri.conf.json",
-
 				"Element/Common/Configuration/Source/Generated/IdentifierVocabulary.rs",
-
 				"Element/Common/Configuration/Source/Generated/ContextKey.rs",
-
 				"Element/Common/TypeScript/Generated/ContextKey.ts",
-
 				"Target/Knowledge.redb#DerivedIdentifierVocabulary",
-
 				"Element/Mountain/Target/release/product.json",
-
 				"Element/Mountain/Target/debug/product.json",
-
 				"Element/Sky/Target/product.json",
-
 				"Target/release/product.json",
-
 				"Target/debug/product.json",
 			],
 
@@ -2241,21 +2023,13 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenIdentity/Source/Identity/Fn.rs",
-
 				"Element/Maintain/CodegenIdentity/Source/Identity/Vocabulary/Render.rs",
-
 				"Element/Maintain/CodegenIdentity/Source/Identity/Render/Render.rs",
-
 				"Element/Maintain/CodegenIdentity/Source/Identity/Render/Rust.rs",
-
 				"Element/Maintain/CodegenIdentity/Source/Identity/Render/Pretty.rs",
-
 				"Element/Maintain/CodegenIdentity/Source/Identity/Render/Constant.rs",
-
 				"Element/Maintain/CodegenIdentity/Source/Identity/BuildInfo/Emit.rs",
-
 				"Substrate/Identity/Source/BuildInfo/Render/Rust.rs",
-
 				"Substrate/Identity/Source/BuildInfo/Render/TypeScript.rs",
 			],
 
@@ -2263,7 +2037,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.Sync",
 
@@ -2291,69 +2064,39 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Alias.rs",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/StockChannel.rs",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Tier.rs",
-
 				"Target/Knowledge.redb#Contract.Channel",
-
 				"Target/Knowledge.redb#Contract.Schema",
-
 				"Target/Knowledge.redb#DerivedProtocol",
-
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Router.rs",
-
 				"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/Dispatcher.rs",
-
 				"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Secrets/CreateEffect.rs",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Test/Support/Aliases.rs",
-
 				"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
-
 				"Substrate/Store/Source/Foundation/Vocabulary.rs",
-
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers",
-
 				"Element/Mountain/Configuration/Source",
-
 				"Element/Sky/Source",
-
 				"Element/Vine/Configuration/Source",
-
 				"Element/Maintain/CodegenSync/Source/Sync/SkyChannels.ts",
-
 				"Element/Maintain/CodegenSync/Source/Sync/ChannelEvent.ts",
-
 				"Element/Maintain/DeriveChannel/Source/Sync/ChannelRouteMap.ts",
-
 				"Element/Maintain/CodegenSync/Source/Sync/Defines.ts",
 			],
 
 			Outputs: &[
 				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
-
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts",
-
 				"Element/Wind/Source/IPC/SkyEvent.ts",
-
 				"Element/Wind/Source/IPC/Channel.ts",
-
 				"Element/Wind/Source/IPC/Channel.Constants.ts",
-
 				"Element/Wind/Source/IPC/Channel.Table.ts",
-
 				"Element/Wind/Source/IPC/Generated/ChannelEvent.ts",
-
 				"Element/Wind/Source/IPC/ChannelRouteMap.ts",
-
 				"Element/Wind/Source/Configuration/Defines.ts",
-
 				"Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.rs",
 			],
 
@@ -2367,21 +2110,13 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenSync/Source/Sync.rs",
-
 				"Element/Maintain/CodegenSync/Source/Sync/Mirror/Render.rs",
-
 				"Element/Maintain/CodegenSync/Source/Sync/Vocabulary/WireOwner/Render.rs",
-
 				"Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Handler/Render.rs",
-
 				"Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Discard/Render.rs",
-
 				"Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Define/Render.rs",
-
 				"Element/Maintain/CodegenSync/Source/Sync/Registry/Channel/Render.rs",
-
 				"Element/Maintain/CodegenSync/Source/Sync/Registry/ChannelEvent/Render.rs",
-
 				"Element/Maintain/CodegenSync/Source/Sync/Registry/SkyChannel/Render.rs",
 			],
 
@@ -2389,7 +2124,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.Contract",
 
@@ -2421,9 +2155,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Outputs: &[
 				"Target/Knowledge/Plan/IPC.redb",
-
 				"Target/Knowledge/Plan/IPCStat.ts",
-
 				"Element/Wind/Source/Service/Generated/IPCStat.ts",
 			],
 
@@ -2437,7 +2169,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenEngine/Source/Engine/Contract.rs",
-
 				"Element/Maintain/CodegenContract/Source/Contract/Render.rs",
 			],
 
@@ -2445,7 +2176,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.Tier",
 
@@ -2473,7 +2203,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Maintain/CodegenTier/Source/Tier.ts",
-
 				"Element/Maintain/FeatureCore/Source/Registry.rs",
 			],
 
@@ -2489,7 +2218,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenTier/Source/Output/Tier.rs",
-
 				"Element/Maintain/CodegenTier/Source/Output/Tier/Render.rs",
 			],
 
@@ -2497,7 +2225,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::TypeScript,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.DirectoryFence",
 
@@ -2525,19 +2252,14 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Maintain/Runtime/Source/Runtime/Walk/Skip/Build.rs",
-
 				"Element/Maintain/Runtime/Source/Runtime/Walk/Skip/Dependency.rs",
-
 				"Element/Maintain/Runtime/Source/Runtime/Walk/Skip/Generated.rs",
-
 				"Element/Maintain/Runtime/Source/Runtime/Walk/Skip/Cache.rs",
 			],
 
 			Outputs: &[
 				"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
-
 				"Element/Maintain/RunWatcher/Source/Skip.rs",
-
 				"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 			],
 
@@ -2551,7 +2273,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenDirectoryFence/Source/DirectoryFence/Fn.rs",
-
 				"Element/Maintain/CodegenDirectoryFence/Source/DirectoryFence/Render.rs",
 			],
 
@@ -2559,7 +2280,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.Reverse",
 
@@ -2587,21 +2307,15 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts (authored sections)",
-
 				"Element/Mountain/Configuration/Source",
-
 				"Target/Knowledge.redb#Contract.Proxy",
-
 				"Target/Knowledge.redb#Contract.Schema",
 			],
 
 			Outputs: &[
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-
 				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts#RouteFacts",
-
 				"Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts",
-
 				"Element/Cocoon/Source/Protocol/Generated/ReverseProtocol.ts",
 			],
 
@@ -2615,13 +2329,9 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenReverse/Source/Reverse/Fn.rs",
-
 				"Element/Maintain/CodegenReverse/Source/Reverse/Render.rs",
-
 				"Element/Maintain/CodegenReverse/Source/Reverse/RenderAdapters.rs",
-
 				"Element/Maintain/CodegenReverse/Source/Reverse/RenderProtocol.rs",
-
 				"Element/Maintain/CodegenReverse/Source/Reverse/RenderPolicy.rs",
 			],
 
@@ -2629,7 +2339,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::TypeScript,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.Services",
 
@@ -2657,19 +2366,14 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Maintain/CodegenServices/Source/Services/Record/Manifest.rs",
-
 				"Target/Knowledge.redb#Contract.Service",
-
 				"Target/Knowledge.redb#Contract.Schema",
 			],
 
 			Outputs: &[
 				"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
-
 				"Element/Sky/Source/Function/Sky/Bridge/Services.Registry.ts",
-
 				"Element/Sky/Source/Function/Sky/Bridge/Services.Table.ts",
-
 				"Element/Common/Configuration/Source/Generated/ServiceRegistry.rs",
 			],
 
@@ -2683,11 +2387,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenServices/Source/Services/Run.rs",
-
 				"Element/Maintain/CodegenServices/Source/Services/Render.rs",
-
 				"Element/Maintain/CodegenServices/Source/Services/Registry/RenderRust.rs",
-
 				"Element/Maintain/CodegenServices/Source/Services/Registry/RenderTypeScript.rs",
 			],
 
@@ -2695,7 +2396,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.Transport",
 
@@ -2723,57 +2423,33 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Target/Knowledge.redb#Contract.Channel",
-
 				"Target/Knowledge.redb#Contract.Command",
-
 				"Target/Knowledge.redb#Contract.Proxy",
-
 				"Target/Knowledge.redb#Contract.Schema",
-
 				"Target/Knowledge.redb#Contract.Service",
-
 				"Target/Knowledge.redb#Inventory.Surface",
-
 				"Target/Knowledge.redb#Lifecycle.Event",
-
 				"Target/Knowledge.redb#Upstream.EffectClaim",
-
 				"Target/Knowledge.redb#Upstream.EffectClaimSnapshot",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Alias.rs",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Predicate.rs",
-
 				"Target/Knowledge.redb#DerivedProtocol",
-
 				"Target/Knowledge.redb#DerivedMainThreadProtocol",
-
 				"Element/Common/Configuration/Source/Domain/Route/Presets.rs",
-
 				"Element/Common/Configuration/Source/Domain/Route/Profiles.rs",
-
 				"Element/Common/Configuration/Source/Domain/Route/Overlays.rs",
-
 				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts",
-
 				"Element/Mountain/Configuration/Source",
-
 				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
-
 				"Element/Mountain/Configuration/Source/IPC/ChannelServer/Registry/Channels.rs",
 			],
 
 			Outputs: &[
 				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
-
 				"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
-
 				"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts",
-
 				"Element/Common/Configuration/Source/Generated/TypeDescriptorCatalog.rs",
 			],
 
@@ -2787,15 +2463,10 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenTransport/Source/Output/Transport.rs",
-
 				"Element/Maintain/CodegenTransport/Source/Output/Transport/Rust/RenderRust.rs",
-
 				"Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
-
 				"Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceGraph.rs",
-
 				"Element/Maintain/DeriveTransport/Source/Transport/Project/Process.rs",
-
 				"Element/Maintain/DeriveTransport/Source/Transport/Project/TypeShape.rs",
 			],
 
@@ -2803,7 +2474,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Functionality",
 
@@ -2831,31 +2501,20 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Maintain/Configuration/Source/Functionality.rs",
-
 				"Element/Maintain/Configuration/Source/Functionality",
-
 				"Element/Maintain/Configuration/Source/Derivation/Functionality.rs",
-
 				"Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs",
-
 				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
-
 				"Element/Maintain/Configuration/Source/Registry.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/VerificationMatrix/Source/Registry.rs",
-
 				"Substrate/Carrier/Source/FunctionalityModel.rs",
-
 				"Substrate/Carrier/Source/ContractModel.rs",
 			],
 
 			Outputs: &[
 				"Element/Maintain/Configuration/Generated/FunctionalityRegistry.rs",
-
 				"Element/Maintain/Configuration/Generated/FunctionalityRegistry.ts",
-
 				"Target/Knowledge.redb#DerivedFunctionalityRegistry",
 			],
 
@@ -2869,7 +2528,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs",
-
 				"Element/Maintain/Configuration/Source/Derivation/Functionality.rs",
 			],
 
@@ -2877,7 +2535,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.GroveAPIBridge",
 
@@ -2905,9 +2562,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Target/Knowledge.redb#Upstream.VSCodeDTSSurface",
-
 				"Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge.rs",
-
 				"Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge/Policy.rs",
 			],
 
@@ -2925,7 +2580,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge.rs",
-
 				"Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge/Policy.rs",
 			],
 
@@ -2933,7 +2587,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Build.Mountain.Environment",
 
@@ -2961,39 +2614,22 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Resolved .env.Land* environment",
-
 				"Discovered environment keys",
-
 				".env.Land",
-
 				".env.Land.Production",
-
 				".env.Land.Node",
-
 				".env.Land.Extensions",
-
 				".env.Land.Telemetry",
-
 				".env.Land.Diagnostics",
-
 				".env.Land.Bundled",
-
 				".env.Land.Shim",
-
 				".env.Land.Production.Node",
-
 				".env.Land.Production.Extensions",
-
 				".env.Land.Production.Telemetry",
-
 				".env.Land.Production.Diagnostics",
-
 				".env.Land.Production.Bundled",
-
 				".env.Land.Production.Shim",
-
 				"Element/Common/Configuration/Source/Runtime/Environment/Keys/Caller.rs",
-
 				"Substrate/Compositional/Source/Environment.md",
 			],
 
@@ -3015,7 +2651,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Other,
 		},
-
 		Generator {
 			ID: "Maintain.Build.Mountain.EditorModel",
 
@@ -3043,9 +2678,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Target/Knowledge.redb#Build.Plan.Editor",
-
 				"Element/Mountain/Lower/Configuration/Source",
-
 				"Element/Mountain/Composition/Configuration/Source/Model/Header/EditorModel.md",
 			],
 
@@ -3069,7 +2702,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Build.Mountain.TrackModel",
 
@@ -3097,11 +2729,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Mountain/Lower/Configuration/Source",
-
 				"Element/Mountain/Configuration/Source",
-
 				"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
-
 				"Element/Mountain/Composition/Configuration/Source/Model/Header/TrackModel.md",
 			],
 
@@ -3125,7 +2754,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Build.Mountain.Cfg",
 
@@ -3153,23 +2781,14 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Target/Knowledge.redb#Contract.Selection",
-
 				"Target/Knowledge.redb#Contract.Capability",
-
 				"Target/Knowledge.redb#Contract.Composition",
-
 				"Target/Knowledge.redb#Contract.Route",
-
 				"Target/Knowledge.redb#Flow.Rail",
-
 				"Target/Knowledge.redb#Projection.Subscription",
-
 				"Substrate/Store/Source/Contract/Capability/Defaults_Decl.rs",
-
 				"Substrate/Store/Source/Contract/Composition/Defaults_Decl.rs",
-
 				"Substrate/Store/Source/Contract/Constraint/Defaults_Decl.rs",
-
 				"Substrate/Store/Source/Contract/Selection/Defaults_Decl.rs",
 			],
 
@@ -3191,7 +2810,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Other,
 		},
-
 		Generator {
 			ID: "Maintain.Build.Mountain.Agent",
 
@@ -3219,13 +2837,9 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Target/Knowledge.redb#Upstream.PromptLocation",
-
 				"Element/Common/Configuration/Source/Domain/Agent/Directory/Table/Rules.rs",
-
 				"Element/Common/Configuration/Source/Domain/Agent/Directory/Table/Extras.rs",
-
 				"Element/Common/Configuration/Source/Domain/Agent/Directory/Table/Origin_Extras.rs",
-
 				"Element/Common/Configuration/Source/Domain/Agent/Directory/Toggle/Toggle_MCP.rs",
 			],
 
@@ -3249,7 +2863,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Build.Mountain.Constants",
 
@@ -3297,7 +2910,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Build.Mountain.TauriConfig",
 
@@ -3345,7 +2957,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Build.Mountain.Lifecycle",
 
@@ -3393,7 +3004,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Build.Mountain.ExpandedRegistries",
 
@@ -3421,7 +3031,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Target/Knowledge.redb#Contract.Command",
-
 				"Target/Knowledge.redb#Lifecycle.Terminal",
 			],
 
@@ -3445,7 +3054,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Build.Mountain.Registries",
 
@@ -3473,131 +3081,70 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Target/Knowledge.redb#Contract.Condition",
-
 				"Target/Knowledge.redb#Knowledge.Mined",
-
 				"Target/Knowledge.redb#Projection.Consumer",
-
 				"Target/Knowledge.redb#Contract.Schema",
-
 				"Target/Knowledge.redb#Contract.Service",
-
 				"Target/Knowledge.redb#Interface.Boundary",
-
 				"Target/Knowledge.redb#Contract.Channel",
-
 				"Target/Knowledge.redb#Contract.Proxy",
-
 				"Target/Knowledge.redb#Interface.ExtensionPoint",
-
 				"Target/Knowledge.redb#Lifecycle.StateFamily",
-
 				"Target/Knowledge.redb#Inventory.Menu",
-
 				"Target/Knowledge.redb#Interface.Host",
-
 				"Target/Knowledge.redb#Interface.Host.Declaration.Entry",
-
 				"Target/Knowledge.redb#Contract.Capability",
-
 				"Target/Knowledge.redb#Interface.Extension",
-
 				"Target/Knowledge.redb#Inventory.Keybinding",
-
 				"Target/Knowledge.redb#Projection.Requirement",
-
 				"Target/Knowledge.redb#Flow.Hook",
-
 				"Target/Knowledge.redb#Contract.Composition",
-
 				"Target/Knowledge.redb#Contract.Selection",
-
 				"Target/Knowledge.redb#Flow.Rail",
-
 				"Target/Knowledge.redb#Projection.Subscription",
-
 				"Target/Knowledge.redb#Flow.Connection",
-
 				"Target/Knowledge.redb#Build.Freeze",
-
 				"Target/Knowledge.redb#Build.Lock",
-
 				"Target/Knowledge.redb#Projection.View",
-
 				"Target/Knowledge.redb#Knowledge.Concept",
-
 				"Target/Knowledge.redb#Projection.Column",
-
 				"Target/Knowledge.redb#Projection.Filter",
-
 				"Target/Knowledge.redb#Projection.Listener",
-
 				"Target/Knowledge.redb#Projection.Index",
 			],
 
 			Outputs: &[
 				"Element/Mountain/Configuration/Generated/Rest/Conditions.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Mined.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Consumers.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Schemas.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Services.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Boundaries.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Channels.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Proxies.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/ExtensionPoints.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/StateFamilies.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Menus.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Hosts.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/HostEntries.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Capabilities.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Extensions.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Keybindings.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Requirement.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Hooks.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Compositions.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Selections.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Rails.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Subscriptions.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Connections.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Freezes.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Locks.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Views.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Concepts.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Columns.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Filters.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Listeners.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Indexes.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Settlement.rs",
 			],
 
@@ -3617,7 +3164,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Build.Mountain.Commands",
 
@@ -3665,7 +3211,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Build.Mountain.Tauri",
 
@@ -3693,33 +3238,19 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Mountain/tauri.conf.json",
-
 				"Element/Mountain/Cargo.toml",
-
 				"Element/Mountain/Proto/Vine.proto",
-
 				"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon",
-
 				"Substrate/Store/Source/Interface/Host/Declaration/Entry.rs",
-
 				"Element/Sky/Target",
-
 				"Element/Rest/Target/Microsoft/VSCode/out/vs",
-
 				"Element/Rest/Target/Microsoft/VSCode/extensions",
-
 				"Element/Rest/Target/Microsoft/VSCode/extensions.manifest.json",
-
 				"Element/Rest/Target/Microsoft/VSCode/node_modules.asar",
-
 				"Element/Rest/Target/Microsoft/VSCode/product.json",
-
 				"Element/Rest/Target/Microsoft/VSCode/node_modules",
-
 				"Element/Worker/Target/Worker.js",
-
 				"Element/Worker/Target/Worker",
-
 				"Element/Worker/Target/Telemetry",
 			],
 
@@ -3741,7 +3272,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Other,
 		},
-
 		Generator {
 			ID: "Maintain.Derive.Implementation",
 
@@ -3769,145 +3299,75 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Target/Knowledge.redb#Contract.Channel",
-
 				"Target/Knowledge.redb#Contract.Command",
-
 				"Target/Knowledge.redb#Contract.Proxy",
-
 				"Target/Knowledge.redb#Contract.Schema",
-
 				"Target/Knowledge.redb#Contract.Service",
-
 				"Target/Knowledge.redb#Inventory.Surface",
-
 				"Target/Knowledge.redb#Lifecycle.Event",
-
 				"Target/Knowledge.redb#DerivedSurface",
-
 				"Target/Knowledge.redb#DerivedProtocol",
-
 				"Target/Knowledge.redb#DerivedMainThreadProtocol",
-
 				"Target/Knowledge.redb#Upstream.EffectClaim",
-
 				"Target/Knowledge.redb#Upstream.EffectClaimSnapshot",
-
 				"Element/Common/Configuration/Source/Contract/Authentication/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Chat/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Comments/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Configuration/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Debug/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Decoration/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Diagnostic/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Document/DTO.rs",
-
 				"Element/Common/Configuration/Source/Runtime/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/LanguageModel/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/Localization/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/Notebook/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/Progress/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Surface/StatusBar/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Project/Storage/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Project/Tasks/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Quality/Testing/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Surface/TreeView/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Surface/Webview/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Surface/Window/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Project/Workspace/DTO.rs",
-
 				"Element/Common/Configuration/Source/Domain/Route/Routes.rs",
-
 				"Element/Common/Configuration/Source/Domain/Route/Presets.rs",
-
 				"Element/Common/Configuration/Source/Domain/Route/Profiles.rs",
-
 				"Element/Common/Configuration/Source/Domain/Route/Overlays.rs",
-
 				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
-
 				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts",
-
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-
 				"Element/Cocoon/Source/Configuration/Route/Value/RoutePolicies.ts",
-
 				"Element/Wind/Source/IPC/SkyEvent.ts",
-
 				"Element/Wind/Source/IPC/Channel.ts",
-
 				"Element/Vine/Configuration/Source/Route/Table/Routes.rs",
-
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts",
-
 				"Element/Sky/Source",
-
 				"Element/Maintain/CodegenSync/Source/Sync/SkyChannels.ts",
-
 				"Element/Mountain/Configuration/Source",
-
 				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
-
 				"Element/Mountain/Configuration/Source/IPC/ChannelServer/Registry/Channels.rs",
-
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers",
-
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch",
-
 				"Element/Mountain/Configuration/Source/VSCodeAPI",
-
 				"Element/Mountain/Configuration/Source/ExtHostRPC",
-
 				"Element/Mountain/Configuration/Source/VSCode",
-
 				"Element/Mountain/Configuration/Source/Tile/Registry/Tiles.rs",
-
 				"Element/Mountain/Configuration/Source/Binary/IPC/Message/InvokeCommand.rs",
-
 				"Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-
 				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
-
 				"Substrate/Store/Source/Foundation/Vocabulary.rs",
-
 				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
-
 				"Element/Maintain/DeriveDTO/Source/DTO/Manifest",
-
 				"Element/Vine/Configuration/Source",
 			],
 
@@ -3923,7 +3383,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/Implementation/Source/Library.rs",
-
 				"Element/Maintain/Implementation/Source/Implementation/Derive/Fn.rs",
 			],
 
@@ -3931,7 +3390,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::TypeScript,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.DTO",
 
@@ -3959,179 +3417,94 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Maintain/DeriveDTO/Source/DTO/Manifest.rs",
-
 				"Element/Maintain/DeriveDTO/Source/DTO/Manifest",
-
 				"Element/Common/Configuration/Source/Contract/Authentication/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Chat/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Comments/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Configuration/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Debug/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Decoration/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Diagnostic/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Document/DTO.rs",
-
 				"Element/Common/Configuration/Source/Runtime/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/LanguageModel/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/Localization/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/Notebook/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/Progress/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Surface/StatusBar/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Project/Storage/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Project/Tasks/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Quality/Testing/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Surface/TreeView/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Surface/Webview/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Surface/Window/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Project/Workspace/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Authentication/DTO",
-
 				"Element/Common/Configuration/Source/Contract/Chat/DTO",
-
 				"Element/Common/Configuration/Source/Contract/Comments/DTO",
-
 				"Element/Common/Configuration/Source/Contract/Configuration/DTO",
-
 				"Element/Common/Configuration/Source/Contract/Debug/DTO",
-
 				"Element/Common/Configuration/Source/Contract/Diagnostic/DTO",
-
 				"Element/Common/Configuration/Source/Contract/Document/DTO",
-
 				"Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/DTO",
-
 				"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO",
-
 				"Element/Common/Configuration/Source/Workbench/LanguageModel/DTO",
-
 				"Element/Common/Configuration/Source/Workbench/Localization/DTO",
-
 				"Element/Common/Configuration/Source/Workbench/Notebook/DTO",
-
 				"Element/Common/Configuration/Source/Workbench/Progress/DTO",
-
 				"Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO",
-
 				"Element/Common/Configuration/Source/Services/Project/Storage/DTO",
-
 				"Element/Common/Configuration/Source/Services/Project/Tasks/DTO",
-
 				"Element/Common/Configuration/Source/Services/Quality/Testing/DTO",
-
 				"Element/Common/Configuration/Source/Services/Surface/TreeView/DTO",
-
 				"Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO",
-
 				"Element/Common/Configuration/Source/Services/Surface/Window/DTO",
-
 				"Element/Common/Configuration/Source/Services/Project/Workspace/DTO",
-
 				"Element/Common/Configuration/Source/Runtime/Environment/Values/DTO/TelemetryConfiguration.rs",
-
 				"Element/Maintain/CodegenContract/Source/Contract.rs",
-
 				"Element/Maintain/CodegenContract/Source/Contract",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/platform/accessibility/common/accessibility.ts",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/shared/tasks.ts",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/contrib/testing/common/testTypes.ts",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/common/views.ts",
-
 				"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageEntry.rs",
-
 				"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageChangeEvent.rs",
-
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
 			],
 
 			Outputs: &[
 				"Element/Sky/Source/Generated/DTO",
-
 				"Element/Mountain/Configuration/Generated/DTO",
-
 				"Element/Sky/Source/Generated/DTO/Certificate.json",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Shared.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/CodecRuntime.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/StatusBar.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/SourceControl.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Storage.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Terminal.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Task.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Debug.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Notebook.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Comments.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Webview.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Authentication.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Telemetry.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/TreeView.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Output.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Configuration.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Workspace.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Chat.ts",
-
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Testing.ts",
-
 				"Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs",
-
 				"Element/Common/Configuration/Source/Generated/Contract.rs",
-
 				"Target/Knowledge.redb#DerivedCrossLanguage",
 			],
 
@@ -4145,11 +3518,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenDTO/Source/Generator/DTO/Fn.rs",
-
 				"Element/Maintain/CodegenDTO/Source/Generator/DTO/RenderRust.rs",
-
 				"Element/Maintain/CodegenDTO/Source/Generator/DTO/RenderTs.rs",
-
 				"Element/Maintain/CodegenDTO/Source/Generator/DTO/Alias/Tokens.rs",
 			],
 
@@ -4157,7 +3527,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.MainThreadProtocol",
 
@@ -4185,15 +3554,12 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
-
 				"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Policy.rs",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser/mainThread*.ts",
 			],
 
 			Outputs: &[
 				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
-
 				"Target/Knowledge.redb#DerivedMainThreadProtocol",
 			],
 
@@ -4213,7 +3579,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::TypeScript,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.Protocol",
 
@@ -4241,27 +3606,18 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
-
 				"Element/Maintain/CodegenProtocol/Source/Protocol/Policy.rs",
-
 				"Element/Maintain/CodegenProtocol/Source/Protocol/Rpc.md",
-
 				"Element/Maintain/CodegenProtocol/Source/Protocol/Vine.md",
-
 				"Element/Maintain/CodegenProtocol/Source/Protocol/VineModule.md",
-
 				"Element/Maintain/CodegenProtocol/Source/Protocol/VineProto.md",
 			],
 
 			Outputs: &[
 				"Element/Mountain/Configuration/Generated/Surface/RPC.rs",
-
 				"Element/Vine/Configuration/Generated/RPC.rs",
-
 				"Element/Vine/Configuration/Generated/Module.rs",
-
 				"Element/Vine/Configuration/Generated/Protocol.proto",
-
 				"Target/Knowledge.redb#DerivedProtocol",
 			],
 
@@ -4275,7 +3631,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenProtocol/Source/Protocol/Fn.rs",
-
 				"Element/Maintain/CodegenProtocol/Source/Protocol/Render.rs",
 			],
 
@@ -4283,7 +3638,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.LanguageFeatureSurface",
 
@@ -4311,13 +3665,9 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Target/Knowledge.redb#Upstream.VSCodeSchema",
-
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
-
 				"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/ProviderType.rs",
-
 				"Element/Maintain/CodegenLanguageFeatureSurface/Source/LanguageFeatureSurface/Policy.rs",
-
 				"Element/Maintain/CodegenLanguageFeatureSurface/Source/LanguageFeatureSurface/LanguageFeatureSurface.md",
 			],
 
@@ -4335,7 +3685,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenLanguageFeatureSurface/Source/LanguageFeatureSurface/Fn.rs",
-
 				"Element/Maintain/CodegenLanguageFeatureSurface/Source/LanguageFeatureSurface/Render.rs",
 			],
 
@@ -4343,7 +3692,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.Endpoint",
 
@@ -4371,17 +3719,13 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/Endpoint/Table.rs",
-
 				"Element/Common/Configuration/Source/Endpoint/Row.rs",
-
 				"Element/Common/Configuration/Source/Endpoint/Validate.rs",
 			],
 
 			Outputs: &[
 				"Element/Common/Configuration/Source/Generated/Endpoint.rs",
-
 				"Element/Common/TypeScript/Generated/Endpoint.ts",
-
 				"Element/Common/TypeScript/Generated/Endpoint/Constants.ts",
 			],
 
@@ -4393,15 +3737,12 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb: "Endpoint",
 
-			Renderers: &[
-				"Element/Maintain/CodegenEndpoint/Source/Endpoint.rs",
-			],
+			Renderers: &["Element/Maintain/CodegenEndpoint/Source/Endpoint.rs"],
 
 			Mechanism: Mechanism::Quote,
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.SkyBridgeAdapters",
 
@@ -4429,47 +3770,28 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
-
 				"Target/Knowledge.redb#DerivedMainThreadProtocol",
-
 				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
-
 				"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json",
 			],
 
 			Outputs: &[
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Shared.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/MethodRows.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Diagnostics.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/SCM.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Commands.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Dialogs.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Messages.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Decorations.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/EditorAndOutput.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/EditorOperations.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Debug.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Testing.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Task.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Terminal.ts",
-
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/WebView.ts",
 			],
 
@@ -4489,7 +3811,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::TypeScript,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.DiagnosticRegistry",
 
@@ -4517,15 +3838,12 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs",
-
 				"Substrate/Hosted/Source/Diagnostic/MessageCatalog.rs",
-
 				"Substrate/Hosted/Source/ErrorTaxonomy.rs",
 			],
 
 			Outputs: &[
 				"Element/Common/TypeScript/Function/DiagnosticRegistry.ts",
-
 				"Element/Common/TypeScript/Function/DiagnosticRegistry/Constants.ts",
 			],
 
@@ -4539,9 +3857,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenDiagnosticRegistry/Source/DiagnosticRegistry.rs",
-
 				"Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs",
-
 				"Substrate/Hosted/Source/Diagnostic/MessageCatalog.rs",
 			],
 
@@ -4549,7 +3865,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::TypeScript,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.EnvironmentRegistry",
 
@@ -4577,49 +3892,29 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Substrate/Hosted/Source/Environment/Registry.rs",
-
 				"Substrate/Hosted/Source/Environment/Render.rs",
 			],
 
 			Outputs: &[
 				"Substrate/Hosted/Source/Environment/Typed.rs",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Reader.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Hosted.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Store.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Console.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/OTel.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Mist.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Cache.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Mountain.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Maintain.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Grove.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/OS.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Air.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Node.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Test.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Cocoon.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Wind.ts",
-
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Rest.ts",
 			],
 
@@ -4633,7 +3928,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenEnvironmentRegistry/Source/EnvironmentRegistry.rs",
-
 				"Substrate/Hosted/Source/Environment/Render.rs",
 			],
 
@@ -4641,7 +3935,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.URISchemeRegistry",
 
@@ -4669,17 +3962,13 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/URI/Scheme/Table.rs",
-
 				"Element/Common/Configuration/Source/URI/Scheme/Row.rs",
-
 				"Element/Common/Configuration/Source/URI/Scheme/Validate.rs",
 			],
 
 			Outputs: &[
 				"Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs",
-
 				"Element/Common/TypeScript/Generated/URISchemeRegistry.ts",
-
 				"Element/Common/TypeScript/Generated/URISchemeRegistry/Constants.ts",
 			],
 
@@ -4699,7 +3988,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.TerminalRegistry",
 
@@ -4727,29 +4015,19 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/Terminal/Table.rs",
-
 				"Element/Common/Configuration/Source/Terminal/Shell.rs",
-
 				"Element/Common/Configuration/Source/Terminal/Profile.rs",
-
 				"Element/Common/Configuration/Source/Terminal/DefaultStep.rs",
-
 				"Element/Common/Configuration/Source/Terminal/Environment.rs",
-
 				"Element/Common/Configuration/Source/Terminal/OSC.rs",
-
 				"Element/Common/Configuration/Source/Terminal/PTY.rs",
-
 				"Element/Common/Configuration/Source/Terminal/Persistence.rs",
-
 				"Element/Common/Configuration/Source/Terminal/Validate.rs",
 			],
 
 			Outputs: &[
 				"Element/Common/Configuration/Source/Generated/TerminalRegistry.rs",
-
 				"Element/Common/TypeScript/Generated/TerminalRegistry.ts",
-
 				"Element/Common/TypeScript/Generated/TerminalRegistry/Constants.ts",
 			],
 
@@ -4769,7 +4047,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.ValueConverters",
 
@@ -4797,163 +4074,86 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/Value/Converter/Table.rs",
-
 				"Element/Common/Configuration/Source/Value/Converter/Field.rs",
-
 				"Element/Common/Configuration/Source/Value/Converter/Row.rs",
-
 				"Element/Common/Configuration/Source/Value/Converter/Transform.rs",
-
 				"Element/Common/Configuration/Source/Value/Converter/Kind.rs",
-
 				"Element/Common/Configuration/Source/Value/Converter/Validate.rs",
-
 				"Element/Maintain/DeriveDTO/Source/DTO/Manifest/Family.rs",
-
 				"Element/Maintain/DeriveDTO/Source/DTO/Manifest",
-
 				"Element/Common/Configuration/Source/Contract/Authentication/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Chat/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Comments/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Configuration/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Debug/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Decoration/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Diagnostic/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Document/DTO.rs",
-
 				"Element/Common/Configuration/Source/Runtime/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/LanguageModel/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/Localization/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/Notebook/DTO.rs",
-
 				"Element/Common/Configuration/Source/Workbench/Progress/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Surface/StatusBar/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Project/Storage/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Project/Tasks/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Quality/Testing/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Surface/TreeView/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Surface/Webview/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Surface/Window/DTO.rs",
-
 				"Element/Common/Configuration/Source/Services/Project/Workspace/DTO.rs",
-
 				"Element/Common/Configuration/Source/Contract/Authentication/DTO",
-
 				"Element/Common/Configuration/Source/Contract/Chat/DTO",
-
 				"Element/Common/Configuration/Source/Contract/Comments/DTO",
-
 				"Element/Common/Configuration/Source/Contract/Configuration/DTO",
-
 				"Element/Common/Configuration/Source/Contract/Debug/DTO",
-
 				"Element/Common/Configuration/Source/Contract/Diagnostic/DTO",
-
 				"Element/Common/Configuration/Source/Contract/Document/DTO",
-
 				"Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO",
-
 				"Element/Common/Configuration/Source/Workbench/IPC/DTO",
-
 				"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO",
-
 				"Element/Common/Configuration/Source/Workbench/LanguageModel/DTO",
-
 				"Element/Common/Configuration/Source/Workbench/Localization/DTO",
-
 				"Element/Common/Configuration/Source/Workbench/Notebook/DTO",
-
 				"Element/Common/Configuration/Source/Workbench/Progress/DTO",
-
 				"Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO",
-
 				"Element/Common/Configuration/Source/Services/Project/Storage/DTO",
-
 				"Element/Common/Configuration/Source/Services/Project/Tasks/DTO",
-
 				"Element/Common/Configuration/Source/Services/Quality/Testing/DTO",
-
 				"Element/Common/Configuration/Source/Services/Surface/TreeView/DTO",
-
 				"Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO",
-
 				"Element/Common/Configuration/Source/Services/Surface/Window/DTO",
-
 				"Element/Common/Configuration/Source/Services/Project/Workspace/DTO",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/position.ts",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/range.ts",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/selection.ts",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/location.ts",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/textEdit.ts",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/diagnostic.ts",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/markdownString.ts",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/notebooks.ts",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/contrib/debug/common/debugProtocol.d.ts",
 			],
 
 			Outputs: &[
 				"Element/Common/Configuration/Source/Generated/ValueConverters.rs",
-
 				"Element/Common/TypeScript/Generated/ValueConverters.ts",
-
 				"Element/Common/TypeScript/Generated/ValueConverters",
-
 				"Element/Common/TypeScript/Generated/ValueConverters/Shared.ts",
-
 				"Element/Common/TypeScript/Generated/ValueConverters/Position.ts",
-
 				"Element/Common/TypeScript/Generated/ValueConverters/Range.ts",
-
 				"Element/Common/TypeScript/Generated/ValueConverters/Selection.ts",
-
 				"Element/Common/TypeScript/Generated/ValueConverters/Location.ts",
-
 				"Element/Common/TypeScript/Generated/ValueConverters/TextEdit.ts",
-
 				"Element/Common/TypeScript/Generated/ValueConverters/Diagnostic.ts",
-
 				"Element/Common/TypeScript/Generated/ValueConverters/MarkdownString.ts",
-
 				"Element/Common/TypeScript/Generated/ValueConverters/NotebookRange.ts",
-
 				"Element/Common/TypeScript/Generated/ValueConverters/DebugThread.ts",
-
 				"Element/Common/TypeScript/Generated/ValueConverters/DebugStackFrame.ts",
 			],
 
@@ -4973,7 +4173,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.ObjectOwnership",
 
@@ -5001,61 +4200,35 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/ObjectOwnership/Table.rs",
-
 				"Element/Common/Configuration/Source/ObjectOwnership/Row.rs",
-
 				"Element/Common/Configuration/Source/ObjectOwnership/Validate.rs",
-
 				"Element/Common/Configuration/Source/ObjectOwnership/Render.rs",
-
 				"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Diagnostics/Markers.rs",
-
 				"Element/Mountain/Configuration/Source/Environment/Interface/StatusBarProvider/EntryManagement/SetStatusBarEntryImpl.rs",
-
 				"Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts",
-
 				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
-
 				"Element/Mountain/Test/App/FunctionalSmoke.mjs",
-
 				"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
-
 				"Element/Mountain/Configuration/Generated/ContributionRegistry.rs",
-
 				"Element/Mountain/Configuration/Source/Command/Registry.rs",
-
 				"Element/Mountain/Configuration/Source/Command/Bootstrap/Registration/RegisterNativeCommands.rs",
-
 				"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Surface/Webviews/WebviewState.rs",
-
 				"Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs",
-
 				"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Surface/Terminals.rs",
-
 				"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs",
-
 				"Element/Mountain/Configuration/Source/Environment/Runtime/TestProvider/Contract/ImplTesting.rs",
-
 				"Element/Mountain/Configuration/Source/Environment/Runtime/TestProvider.rs",
-
 				"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/MainThreadFeatures/Testing/TestingState.rs",
-
 				"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/MainThreadFeatures/Features/ServiceState.rs",
-
 				"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/Debug/DebugState.rs",
-
 				"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/Debug/DebugState/RegisterDebugConfigurationProvider.rs",
-
 				"Element/Mountain/Configuration/Source/ApplicationState/State/ExtensionState/ProviderRegistration.rs",
-
 				"Element/Mountain/Configuration/Source/ApplicationState/State/ExtensionState/ProviderRegistration/RegisterProvider.rs",
-
 				"Element/Mountain/Configuration/Source/Environment/Language/LanguageFeatureProvider/Registration/RegisterProvider.rs",
 			],
 
 			Outputs: &[
 				"Element/Common/Configuration/Source/Generated/ObjectOwnership.rs",
-
 				"Element/Common/TypeScript/Generated/ObjectOwnership.ts",
 			],
 
@@ -5069,9 +4242,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership.rs",
-
 				"Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership/Families.rs",
-
 				"Element/Common/Configuration/Source/ObjectOwnership/Render.rs",
 			],
 
@@ -5079,7 +4250,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.PathLayout",
 
@@ -5127,7 +4297,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::TypeScript,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.EnvironmentDescriptor",
 
@@ -5155,23 +4324,14 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/Domain/EnvironmentDescriptor/Schema.rs",
-
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Resolve.rs",
-
 				"Element/Common/Configuration/Source/Domain/EnvironmentDescriptor/Project.rs",
-
 				"Element/Common/Configuration/Source/Domain/Profile/Layout/Storage/DefaultProfileID.rs",
-
 				"Element/Common/Configuration/Source/Domain/Profile/Layout/Storage/DefaultProfileName.rs",
-
 				"Element/Common/Configuration/Source/Domain/Profile/Layout/Storage/UserDir.rs",
-
 				"Element/Common/Configuration/Source/Domain/Profile/Layout/Storage/ProfilesDir.rs",
-
 				"Element/Common/Configuration/Source/Domain/Profile/Layout/Table/Resources.rs",
-
 				"Element/Common/Configuration/Source/Domain/Profile/Layout/Resolve.rs",
-
 				"Element/Common/Configuration/Source/Domain/Profile/Layout/Row.rs",
 			],
 
@@ -5189,7 +4349,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenEnvironmentDescriptor/Source/EnvironmentDescriptor.rs",
-
 				"Element/Common/Configuration/Source/Domain/EnvironmentDescriptor/Project.rs",
 			],
 
@@ -5197,7 +4356,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::TypeScript,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.Route",
 
@@ -5225,33 +4383,21 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/Domain/Route",
-
 				"Element/Common/Configuration/Source/Domain/RouteShell",
 			],
 
 			Outputs: &[
 				"Element/Cocoon/Source/Configuration/Route/Value/RoutePolicies.ts",
-
 				"Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts",
-
 				"Element/Wind/Source/Configuration/Route/Dimension/ExtensionHostValue.ts",
-
 				"Element/Wind/Source/Configuration/Route/Dimension/ShellValue.ts",
-
 				"Element/Wind/Source/Configuration/Route/Dimension/TransportValue.ts",
-
 				"Element/Wind/Source/Configuration/Route/Dimension/WorkbenchValue.ts",
-
 				"Element/Wind/Source/Configuration/Route/Value/Overlays.ts",
-
 				"Element/Wind/Source/Configuration/Route/Value/ProfileRoutes.ts",
-
 				"Element/Wind/Source/Configuration/Route/Value/Profiles.ts",
-
 				"Element/Wind/Source/Configuration/Route/Value/RoutePresets.ts",
-
 				"Element/Wind/Source/Configuration/Route/Value/ShellVariants.ts",
-
 				"Element/Wind/Source/Configuration/RouteCatalog/Value/RouteCatalog.ts",
 			],
 
@@ -5265,9 +4411,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenRoute/Source/Route.rs",
-
 				"Element/Common/Configuration/Source/Domain/Route/Project.rs",
-
 				"Element/Common/Configuration/Source/Domain/RouteShell/Project.rs",
 			],
 
@@ -5275,7 +4419,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::TypeScript,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.WindBridge",
 
@@ -5301,13 +4444,10 @@ pub fn Generators() -> &'static [Generator] {
 
 			Model: "Common::Domain::WindBridge::{Tiles,Redirects} schema rows validated by Tiles::Validate/Redirects::Validate and rendered through the TypeScript Syntactic machine",
 
-			Inputs: &[
-				"Element/Common/Configuration/Source/Domain/WindBridge",
-			],
+			Inputs: &["Element/Common/Configuration/Source/Domain/WindBridge"],
 
 			Outputs: &[
 				"Element/Wind/Source/Registry/Tiles/Generated/WindTiles.ts",
-
 				"Element/Wind/Source/Shim/Generated/ServiceRedirects.ts",
 			],
 
@@ -5321,9 +4461,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderers: &[
 				"Element/Maintain/CodegenWindBridge/Source/WindBridge.rs",
-
 				"Element/Common/Configuration/Source/Domain/WindBridge/Tiles.rs",
-
 				"Element/Common/Configuration/Source/Domain/WindBridge/Redirects.rs",
 			],
 
@@ -5331,7 +4469,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::TypeScript,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.Framework",
 
@@ -5359,7 +4496,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Substrate/Carrier/Source/Ontology/Framework.rs",
-
 				"Element/Maintain/CodegenFramework/Source",
 			],
 
@@ -5381,7 +4517,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Language: Language::Other,
 		},
-
 		Generator {
 			ID: "Maintain.Codegen.Alembic",
 
@@ -5409,19 +4544,14 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Substrate/Carrier/Source/AlembicModel.rs",
-
 				"Element/Maintain/CodegenFramework/Source",
 			],
 
 			Outputs: &[
 				"Documentation/GitHub/AlembicRegister.md",
-
 				"Element/Common/TypeScript/Interface/Alembic.ts",
-
 				"Element/Common/TypeScript/Function/Alembic.ts",
-
 				"Target/Knowledge.redb#DerivedAlembicFlow",
-
 				"Target/Knowledge.redb#DerivedAlembicBenchmarkReport",
 			],
 
@@ -5449,7 +4579,6 @@ pub fn Generators() -> &'static [Generator] {
 /// The canonical source directories of every registered generator, derived from
 /// the `Source` parent directory of each `Generators()` row in committed order.
 pub fn Generator_Source_Directories() -> Vec<&'static str> {
-
 	let mut Out: Vec<&'static str> = Vec::new();
 
 	for Row in Generators() {
@@ -5471,14 +4600,12 @@ pub fn Generator_Source_Directories() -> Vec<&'static str> {
 /// artifact, derived from the ledger `Source` parent directory in committed
 /// order.
 pub fn Derivation_Source_Directories() -> Vec<&'static str> {
-
 	let mut Out: Vec<&'static str> = Vec::new();
 
 	for Source in Derivations()
 		.iter()
 		.map(|Row| Row.Ledger.Source)
 		.chain(Other_Artifacts().iter().map(|Row| Row.Ledger.Source))
-
 	{
 		let Directory = match Source.rsplit_once('/') {
 			Some((Parent, _)) => Parent,
@@ -5498,13 +4625,11 @@ pub fn Derivation_Source_Directories() -> Vec<&'static str> {
 pub fn Find_Generator_By_Verb(
 	Verb: &'static str,
 ) -> Option<&'static Generator> {
-
 	Generators().iter().find(|Each| Each.Verb == Verb)
 }
 
 /// Every catalog derivation in `Catalog::All` order.
 pub fn Derivations() -> &'static [Derivation] {
-
 	static AUTHORED: &[Derivation] = &[
 		Derivation {
 			ID: "Maintain.FactKeys",
@@ -5536,13 +4661,11 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Target/Knowledge.redb#Upstream.VSCodeProtocol",
-
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs",
 				],
 
 				Outputs: &[
 					"Element/Mountain/Configuration/Generated/Fact/Keys.rs",
-
 					"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
 				],
 
@@ -5556,7 +4679,6 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Renderers: &[
 					"Element/Maintain/DeriveFactKeys/Source/FactKeys/Compute.rs",
-
 					"Element/Maintain/DeriveFactKeys/Source/FactKeys/Render.rs",
 				],
 
@@ -5565,7 +4687,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Rust,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.KnowledgeDCE",
 
@@ -5596,33 +4717,21 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					".config/land/generated/Profile_Descriptors.rs",
-
 					".config/land/generated/profiles",
-
 					"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
-
 					"Target/Knowledge.redb#Upstream.FactScan",
-
 					"Element/Wind/Source/Configuration/Route/Value/Overlays.ts",
-
 					"Element/Wind/Source/IPC/Channel.Table.ts",
-
 					"Element/Wind/Source/IPC/ChannelRouteMap.ts",
-
 					"Element/Wind/Source/Service/TauriMainProcessService/Tier/_IsMountainOwnedRoute.ts",
-
 					"Element/Wind/Source/Shim/Type/ShimLevel.ts",
-
 					"Element/Wind/Source/Utility/Tier.ts",
 				],
 
 				Outputs: &[
 					".config/land/generated/knowledge-dce/Certificate.json",
-
 					"Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts",
-
 					"Target/Knowledge.redb#DerivedKnowledgeDCEPlan",
-
 					"Target/Knowledge.redb#DerivedKnowledgeDCEState",
 				],
 
@@ -5636,7 +4745,6 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Renderers: &[
 					"Element/Maintain/Configuration/Source/KnowledgeDCE/Run.rs",
-
 					"Element/Maintain/Configuration/Source/KnowledgeDCE/Render.rs",
 				],
 
@@ -5645,7 +4753,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::TypeScript,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.ServiceGraph",
 
@@ -5676,17 +4783,11 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Dependency/Microsoft/Dependency/Editor/src",
-
 					"Element/Sky/Source",
-
 					"Element/Wind/Source",
-
 					"Element/Mountain/Configuration/Source",
-
 					"Target/Knowledge.redb#Contract.Service",
-
 					"Target/Knowledge.redb#Projection.Consumer",
-
 					"Element/Rest/Generated/Fact",
 				],
 
@@ -5709,7 +4810,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Other,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain::FeatureMatrix",
 
@@ -5740,25 +4840,15 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					".config/land/profiles.toml",
-
 					".config/land/generated/pairings.toml",
-
 					".config/land/generated/Profile_Descriptors.rs",
-
 					"Element/Mountain/Cargo.toml",
-
 					".config/land/generated/profiles",
-
 					"Element/Maintain/Configuration/Source/FeatureCore",
-
 					"Element/Maintain/FeatureCore/Source",
-
 					"Element/Maintain/Configuration/Source/FeatureMatrix",
-
 					"Element/Maintain/FeatureMatrix/Source",
-
 					"Element/Mountain/Configuration/Source",
-
 					"Target/Knowledge.redb#Upstream.VSCodeAPI",
 				],
 
@@ -5783,7 +4873,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Other,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.FeatureCore",
 
@@ -5814,63 +4903,36 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					".config/land/profiles.toml",
-
 					".config/land/generated/pairings.toml",
-
 					".config/land/generated/Profile_Descriptors.rs",
-
 					"Element/Mountain/Cargo.toml",
-
 					"Element/Rest/Cargo.toml",
-
 					"Element/Maintain/Cargo.toml",
-
 					"Element/Air/Cargo.toml",
-
 					".config/land/generated/profiles",
-
 					"Element/Maintain/Configuration/Source/FeatureCore",
-
 					"Element/Maintain/FeatureCore/Source",
-
 					"Element/Maintain/DeriveTransport/Source",
-
 					"Element/Common/Configuration/Source/Surface",
-
 					"Element/Common/Configuration/Source/Surface.rs",
-
 					"Element/Common/Configuration/Source/Provider",
-
 					"Element/Common/Configuration/Source/ObjectOwnership",
-
 					"Element/Common/Configuration/Source/Generated",
-
 					"Target/Knowledge.redb#Upstream.EffectClaim",
-
 					"Target/Knowledge.redb#Upstream.EffectClaimSnapshot",
-
 					"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 				],
 
 				Outputs: &[
 					".config/land/generated/feature-core/Certificate.json",
-
 					"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
-
 					"Element/Sky/Source/Generated/FeatureCore/Defines.ts",
-
 					"Element/Common/TypeScript/Generated/FeatureCore/Capability.ts",
-
 					"Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts",
-
 					"Element/Mountain/Configuration/Generated/FeatureCore/ServicePlan.rs",
-
 					"Element/Common/TypeScript/Generated/FeatureCore/ServicePlan.ts",
-
 					"Element/Mountain/Configuration/Generated/FeatureCore/ProfileSurfaces.rs",
-
 					"Element/Common/TypeScript/Generated/FeatureCore/ProfileSurfaces.ts",
-
 					"Target/Knowledge.redb#DerivedFeatureGraph",
 				],
 
@@ -5884,11 +4946,8 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Renderers: &[
 					"Element/Maintain/Configuration/Source/FeatureCore/Derive.rs",
-
 					"Element/Maintain/Configuration/Source/FeatureCore/Render.rs",
-
 					"Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces.rs",
-
 					"Element/Maintain/Configuration/Source/FeatureCore/ServicePlan.rs",
 				],
 
@@ -5897,7 +4956,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Rust,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.FeatureConformance",
 
@@ -5928,33 +4986,21 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					".config/land/profiles.toml",
-
 					".config/land/generated/pairings.toml",
-
 					".config/land/generated/Profile_Descriptors.rs",
-
 					"Element/Mountain/Cargo.toml",
-
 					"Element/Rest/Cargo.toml",
-
 					"Element/Maintain/Cargo.toml",
-
 					"Element/Air/Cargo.toml",
-
 					".config/land/generated/profiles",
-
 					"Element/Maintain/Configuration/Source/FeatureCore",
-
 					"Element/Maintain/FeatureCore/Source",
-
 					"Element/Maintain/Configuration/Source/FeatureConformance",
-
 					"Element/Maintain/Configuration/FeatureConformance/Baseline.rs",
 				],
 
 				Outputs: &[
 					".config/land/generated/feature-conformance/Report.md",
-
 					".config/land/generated/feature-conformance/Certificate.json",
 				],
 
@@ -5968,7 +5014,6 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Renderers: &[
 					"Element/Maintain/Configuration/Source/FeatureConformance/Derive.rs",
-
 					"Element/Maintain/Configuration/Source/FeatureConformance/Render.rs",
 				],
 
@@ -5977,7 +5022,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Other,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.FeatureCoverage",
 
@@ -6008,37 +5052,23 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Element/Maintain/FeatureCoverage",
-
 					"Element/Maintain/Configuration/Source/FeatureCoverage",
-
 					"Element/Maintain/Configuration/Source/FeatureCoverage.rs",
-
 					"Element/Rest/Configuration/Source/Fact/Upstream/FeatureArea",
-
 					"Element/Common/Configuration/Source/Disable",
-
 					"Element/Rest/Configuration/Source/Exclude",
-
 					"Element/Maintain/Configuration/Source/FeatureCore",
-
 					"Element/Maintain/FeatureCore/Source",
-
 					"Target/Knowledge.redb#Upstream.FeatureArea",
-
 					"Target/Knowledge.redb#DerivedFeatureArea",
-
 					"Target/Knowledge.redb#DerivedFeatureCoverage",
-
 					"Target/Knowledge.redb#DerivedSurface",
-
 					"Target/Knowledge.redb#DerivedContainer",
 				],
 
 				Outputs: &[
 					".config/land/generated/feature-coverage/Certificate.json",
-
 					"Target/Knowledge.redb#DerivedFeatureArea",
-
 					"Target/Knowledge.redb#DerivedFeatureCoverage",
 				],
 
@@ -6052,9 +5082,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Renderers: &[
 					"Element/Maintain/Configuration/Source/FeatureCoverage/Derive.rs",
-
 					"Element/Maintain/Configuration/Source/FeatureCoverage/Render.rs",
-
 					"Element/Maintain/Configuration/Source/FeatureCoverage/Validate.rs",
 				],
 
@@ -6063,7 +5091,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Other,
 			},
 		},
-
 		Derivation {
 			ID: "Store.Freeze.Platform",
 
@@ -6117,7 +5144,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Other,
 			},
 		},
-
 		Derivation {
 			ID: "tools.tauri-surface",
 
@@ -6148,53 +5174,31 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Element/Mountain/Configuration/TauriSecurity.json",
-
 					"Element/Mountain/Configuration/Source/Binary/Main/Entry/Window/Build.rs",
-
 					"Element/Mountain/tauri.conf.json",
-
 					"Element/Mountain/Configuration/Source",
-
 					"Element/Sky/Source",
-
 					"Element/Wind/Source",
-
 					"Element/Rest/Configuration/Source",
-
 					"Element/Common/Configuration/Source",
-
 					"Element/Cocoon/Source",
-
 					"Substrate/Hosted/Source/MIME/FromExtension.rs",
-
 					".config/land/profiles.toml",
-
 					".config/land/generated/pairings.toml",
-
 					".config/land/generated/Profile_Descriptors.rs",
-
 					".config/land/generated/profiles",
-
 					"Element/Mountain/Cargo.toml",
-
 					"Element/Maintain/CodegenTier/Source/Output/Tier/CargoFeatures.rs",
-
 					"Element/Maintain/CodegenTier/Source/Output/Tier/Table/Capabilities.rs",
-
 					"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
 				],
 
 				Outputs: &[
 					"Element/Mountain/Configuration/Generated/Tauri/Security.rs",
-
 					"Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs",
-
 					"Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
-
 					"Element/Mountain/permissions/default.toml",
-
 					"Element/Mountain/permissions/profiles",
-
 					"Element/Mountain/capabilities",
 				],
 
@@ -6215,7 +5219,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Rust,
 			},
 		},
-
 		Derivation {
 			ID: "tools.build-config",
 
@@ -6246,15 +5249,10 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					".cargo/config.toml",
-
 					"Cargo.toml",
-
 					"Element/Mountain/tauri.conf.json",
-
 					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs",
-
 					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs",
-
 					"Element/Mountain/Composition/Configuration/Source/Tauri/Configure_Tauri.rs",
 				],
 
@@ -6277,7 +5275,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Other,
 			},
 		},
-
 		Derivation {
 			ID: "tools.nls",
 
@@ -6308,27 +5305,18 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Element/Rest/Target/Bundle",
-
 					"Dependency/Microsoft/Dependency/Editor/build/lib/i18n.ts",
-
 					"Dependency/Microsoft/Dependency/Editor/extensions/*/package.nls*.json",
-
 					"Element/Maintain/ToolsCore/Source/NLS.rs",
-
 					"Element/Maintain/ToolsCore/Source/NLS/Projection.rs",
-
 					"Element/Maintain/Configuration/Source/Tools/Derive.rs",
-
 					"Element/Common/Configuration/Source/Workbench/Localization/LocaleLabels.rs",
 				],
 
 				Outputs: &[
 					"Element/Common/Configuration/Source/Generated/NLS/PackageBundles.rs",
-
 					"Element/Common/Configuration/Source/Generated/NLS/Locales.rs",
-
 					"Element/Sky/Source/Generated/NLS/PackageBundles.ts",
-
 					"Element/Sky/Source/Generated/NLS/Locales.ts",
 				],
 
@@ -6342,7 +5330,6 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Renderers: &[
 					"Element/Maintain/Configuration/Source/Tools/Derive.rs",
-
 					"Element/Maintain/ToolsCore/Source/NLS/Projection.rs",
 				],
 
@@ -6351,7 +5338,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Rust,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.Provenance",
 
@@ -6382,13 +5368,9 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Element/Maintain/Configuration/Source/Registry.rs",
-
 					"Element/Maintain/Configuration/Source/Registry",
-
 					"Element/Maintain/Configuration/Source/Provenance",
-
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
-
 					"Element/Maintain/Generator/Source/Provenance",
 				],
 
@@ -6411,7 +5393,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Other,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.RestFacts",
 
@@ -6461,7 +5442,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Other,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.ContributionGraph",
 
@@ -6492,27 +5472,18 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Target/Knowledge.redb#Contract.Command",
-
 					"Target/Knowledge.redb#Inventory.Menu",
-
 					"Target/Knowledge.redb#Inventory.Keybinding",
-
 					"Target/Knowledge.redb#Interface.ExtensionPoint",
-
 					"Target/Knowledge.redb#Upstream.Contribution",
 				],
 
 				Outputs: &[
 					"Element/Maintain/Configuration/Generated/ContributionGraph.rs",
-
 					"Element/Maintain/Configuration/Generated/ContributionGraph.ts",
-
 					"Element/Maintain/Configuration/Generated/ContributionGraphLiveness.ts",
-
 					"Element/Rest/Configuration/Generated/ContributionLiveness.rs",
-
 					".config/land/generated/contribution-graph/Certificate.json",
-
 					"Target/Knowledge.redb#DerivedContributionGraphReport",
 				],
 
@@ -6526,9 +5497,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Renderers: &[
 					"Element/Maintain/Configuration/Source/ContributionGraph/Derive.rs",
-
 					"Element/Maintain/Configuration/Source/ContributionGraph/Render.rs",
-
 					"Element/Maintain/Configuration/Source/ContributionGraph/DCE/Render.rs",
 				],
 
@@ -6537,7 +5506,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Rust,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.Conformance",
 
@@ -6568,13 +5536,9 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*.rs",
-
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*/*.rs",
-
 					"Substrate/Reactor/Source/Conformance.rs",
-
 					"Substrate/Reactor/Source/Conformance/*.rs",
-
 					"Target/Knowledge.redb#DerivedReactorConformanceCertificate",
 				],
 
@@ -6599,7 +5563,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Other,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.LanguageAssociations",
 
@@ -6630,15 +5593,12 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Target/Knowledge.redb#Upstream.Contribution",
-
 					"Element/Mountain/Configuration/LanguageAssociations.json",
 				],
 
 				Outputs: &[
 					"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.rs",
-
 					"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.certificate.json",
-
 					"Element/Air/Configuration/Generated/ContributionLanguage.rs",
 				],
 
@@ -6652,7 +5612,6 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Renderers: &[
 					"Element/Maintain/Configuration/Source/LanguageAssociations/Derive.rs",
-
 					"Element/Maintain/Configuration/Source/LanguageAssociations/Render.rs",
 				],
 
@@ -6661,7 +5620,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Rust,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.AssetTables",
 
@@ -6692,39 +5650,24 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Substrate/Hosted/Source/MIME/FromExtension.rs",
-
 					"Target/Knowledge.redb#Upstream.Contribution",
-
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-abyss/package.nls.json",
-
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/package.nls.json",
-
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-kimbie-dark/package.nls.json",
-
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-modern-icons/package.nls.json",
-
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai-dimmed/package.nls.json",
-
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai/package.nls.json",
-
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-quietlight/package.nls.json",
-
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-red/package.nls.json",
-
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-seti/package.nls.json",
-
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-dark/package.nls.json",
-
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-light/package.nls.json",
-
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-tomorrow-night-blue/package.nls.json",
 				],
 
 				Outputs: &[
 					"Element/Mountain/Configuration/Generated/Asset/Tables.rs",
-
 					"Element/Sky/Source/Generated/Asset/Themes.ts",
-
 					"Element/Mountain/Configuration/Generated/Asset/Tables.certificate.json",
 				],
 
@@ -6738,7 +5681,6 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Renderers: &[
 					"Element/Maintain/Configuration/Source/AssetTables/Derive.rs",
-
 					"Element/Maintain/Configuration/Source/AssetTables/Render.rs",
 				],
 
@@ -6747,7 +5689,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Rust,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.Codegen.DTO",
 
@@ -6763,7 +5704,6 @@ pub fn Derivations() -> &'static [Derivation] {
 
 			Ledger: Empty_Ledger,
 		},
-
 		Derivation {
 			ID: "Maintain.Functionality",
 
@@ -6779,7 +5719,6 @@ pub fn Derivations() -> &'static [Derivation] {
 
 			Ledger: Empty_Ledger,
 		},
-
 		Derivation {
 			ID: "Maintain.GroveAPIBridge",
 
@@ -6795,7 +5734,6 @@ pub fn Derivations() -> &'static [Derivation] {
 
 			Ledger: Empty_Ledger,
 		},
-
 		Derivation {
 			ID: "Maintain.ReactorDescriptors",
 
@@ -6826,25 +5764,15 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
-
 					"Substrate/Store/Source/Foundation/Vocabulary.rs",
-
 					"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/FileRows.rs",
-
 					"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/DomainRows.rs",
-
 					"Element/Mountain/Configuration/Source/IPC/ReactorSchema/Canonical.rs",
-
 					"Element/Mountain/Configuration/Source/IPC/ReactorSchema/Projection.rs",
-
 					"Element/Mountain/Configuration/Source/IPC/ReactorSchema/VSCodeDts.rs",
-
 					"Element/Mountain/Configuration/Source/IPC/ReactorSchema/VSCodeAPI.rs",
-
 					"Element/Mountain/Configuration/Source/IPC/ReactorSchema/EffectClaim.rs",
-
 					"Element/Mountain/Configuration/Source/IPC/ReactorSchema/Reverse.rs",
 				],
 
@@ -6867,7 +5795,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Other,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.CommandWire",
 
@@ -6898,23 +5825,16 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
-
 					"Element/Mountain/Configuration/Source/IPC/CommandRuntime/Command/File.rs",
-
 					"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/FileRows.rs",
-
 					"Element/Mountain/Configuration/Source/IPC/CommandRuntime/Command/Domain.rs",
-
 					"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/DomainRows.rs",
-
 					"Substrate/Store/Source/Foundation/Vocabulary.rs",
 				],
 
 				Outputs: &[
 					"Element/Mountain/Configuration/Generated/IPC/CommandWire.rs",
-
 					"Element/Mountain/Configuration/Generated/IPC/CommandWire.certificate.json",
 				],
 
@@ -6928,7 +5848,6 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Renderers: &[
 					"Element/Maintain/Configuration/Source/CommandWire/Derive.rs",
-
 					"Element/Maintain/Configuration/Source/CommandWire/Render.rs",
 				],
 
@@ -6937,7 +5856,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Rust,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.TestBuildContract",
 
@@ -6968,33 +5886,19 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Element/Rest/Configuration/Source/Test/Stage/Harness.rs",
-
 					"Element/Rest/Configuration/Source/Test/Gate/Roots.rs",
-
 					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Environment/Test_Build.rs",
-
 					"package.json",
-
 					"Element/Rest/Test/Upstream/Applicability/land.json",
-
 					"Element/Sky/Source/Workbench/TestHarness",
-
 					"Element/Rest/Test/Upstream/Run.mjs",
-
 					"Element/Rest/Test/Upstream/Build.ps1",
-
 					"Element/Rest/Test/Upstream/ElectronOracle.mjs",
-
 					"Element/Mountain/Test/Run.ps1",
-
 					"Element/Mountain/Test/App/TauriIPCTransport.test.mjs",
-
 					"Element/Rest/Configuration/Test/Program.json",
-
 					"Element/Rest/Configuration/Source/Test/Build/Program.rs",
-
 					"Element/Mountain/Configuration/Test/Program.json",
-
 					"Element/Cocoon/Configuration/Test/Program.json",
 				],
 
@@ -7019,7 +5923,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Other,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.DecisionPolicy",
 
@@ -7050,15 +5953,12 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Element/Maintain/DecisionPolicy/Source",
-
 					"Substrate/Hosted/Source/Backoff/Policy.rs",
 				],
 
 				Outputs: &[
 					"Element/Common/TypeScript/Generated/DecisionPolicy/DecisionPolicy.ts",
-
 					"Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.rs",
-
 					"Target/Knowledge.redb#DerivedDecisionPolicy",
 				],
 
@@ -7072,7 +5972,6 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Renderers: &[
 					"Element/Maintain/DecisionPolicy/Source/Derive.rs",
-
 					"Element/Maintain/DecisionPolicy/Source/Render.rs",
 				],
 
@@ -7081,7 +5980,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Rust,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.StateAuthority",
 
@@ -7112,21 +6010,15 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Element/Maintain/CodegenServices/Source/Services/Record/Manifest.rs",
-
 					"Target/Knowledge.redb#DerivedMainThreadProtocol",
-
 					"Element/Sky/Source/Function/Sky/Bridge",
-
 					"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
-
 					"Element/Wind/Source/IPC/SkyEvent.ts",
-
 					"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json",
 				],
 
 				Outputs: &[
 					"Element/Common/TypeScript/Generated/StateAuthority/StateAuthority.ts",
-
 					"Target/Knowledge.redb#DerivedStateAuthority",
 				],
 
@@ -7147,7 +6039,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::TypeScript,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.Ownership",
 
@@ -7178,17 +6069,11 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Element/Maintain/Configuration/Source/Registry.rs",
-
 					"Element/Maintain/Configuration/Source/Registry",
-
 					"Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs",
-
 					"Element/Maintain/Configuration/Source/Ownership.rs",
-
 					"Element/*/Configuration/Generated",
-
 					"Element/*/Source/Generated",
-
 					".config/land/generated",
 				],
 
@@ -7204,9 +6089,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Renderers: &[
 					"Element/Maintain/Configuration/Source/Ownership.rs",
-
 					"Element/Maintain/Configuration/Source/Ownership/Render.rs",
-
 					"Element/Maintain/Configuration/Source/Ownership/Size/Render.rs",
 				],
 
@@ -7215,7 +6098,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Other,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.WorkspaceTopology",
 
@@ -7246,49 +6128,27 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Element/Maintain/WorkspaceTopology/Source",
-
 					"package.json",
-
 					"Element/Common/package.json",
-
 					"Element/Wind/package.json",
-
 					"Element/Sky/package.json",
-
 					"Element/Cocoon/package.json",
-
 					"Element/Rest/package.json",
-
 					"Element/Worker/package.json",
-
 					"Element/Echo/package.json",
-
 					"Element/Common/tsconfig.base.json",
-
 					"Element/Common/tsconfig.json",
-
 					"Element/Sky/tsconfig.json",
-
 					"Element/Wind/tsconfig.json",
-
 					"Element/Cocoon/tsconfig.json",
-
 					"Element/Echo/tsconfig.base.json",
-
 					"Element/Worker/tsconfig.base.json",
-
 					"Element/Cocoon/vitest.config.ts",
-
 					"Element/Sky/vitest.config.ts",
-
 					"Element/Wind/vitest.config.ts",
-
 					"Element/Sky/astro.config.ts",
-
 					"Cargo.toml",
-
 					"Element/*/Cargo.toml",
-
 					"Substrate/*/Cargo.toml",
 				],
 
@@ -7304,7 +6164,6 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Renderers: &[
 					"Element/Maintain/WorkspaceTopology/Source/Library.rs",
-
 					"Element/Maintain/WorkspaceTopology/Source/Render.rs",
 				],
 
@@ -7313,7 +6172,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				Language: Language::Other,
 			},
 		},
-
 		Derivation {
 			ID: "Maintain.SelfSolution",
 
@@ -7344,17 +6202,11 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Substrate/Carrier/Source/Ontology/SelfSolution.rs",
-
 					"Substrate/Carrier/Source/Ontology/SelfSolution/*.rs",
-
 					"Substrate/Carrier/Source/Ontology.rs",
-
 					"Substrate/Carrier/Source/ConnectorModel.rs",
-
 					"Element/Common/TypeScript/Interface/Ontology/SelfSolution.ts",
-
 					"Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs",
-
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Self_Solution_Check.rs",
 				],
 
@@ -7403,7 +6255,6 @@ pub fn Derivations() -> &'static [Derivation] {
 /// Project the single authored `Generators()` row for `ID` into the ledger
 /// shape used by `Derivation::Ledger` for `Section::Generators` rows.
 fn Generator_Ledger(ID: &str) -> Ledger_Row {
-
 	match Generators().iter().find(|Each| Each.ID == ID) {
 		Some(Generator) => {
 			Ledger_Row {
@@ -7447,7 +6298,6 @@ fn Generator_Ledger(ID: &str) -> Ledger_Row {
 
 /// Declared artifact families that are not catalog derivations.
 pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
-
 	static ROWS: &[Extra_Artifact] = &[
 		Extra_Artifact {
 			Order: 3,
@@ -7469,39 +6319,24 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs: &[
 					".config/land/profiles.toml",
-
 					"Element/Maintain/Configuration/Source/Template",
-
 					"Element/Maintain/TemplateCore/Source",
-
 					".vscode/land-config.json",
 				],
 
 				Outputs: &[
 					".config/land/generated/Profile_Descriptors.rs",
-
 					".config/land/generated/pairings.toml",
-
 					".config/land/generated/aliases.toml",
-
 					".config/land/generated/profiles",
-
 					".npmrc",
-
 					".cargo/config.toml",
-
 					"Element/README.md",
-
 					".env.Land*",
-
 					".vscode/land-config.json",
-
 					".gitignore",
-
 					".prettierignore",
-
 					"rustfmt.toml",
-
 					".vscode/settings.json",
 				],
 
@@ -7515,11 +6350,8 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Renderers: &[
 					"Element/Maintain/Configuration/Source/Template/Run/Fn.rs",
-
 					"Element/Maintain/Configuration/Source/Template/Profiles/Render/Descriptors.rs",
-
 					"Element/Maintain/Format/Source/Exclusion/Render.rs",
-
 					"Element/Maintain/Configuration/Source/Template/EnvironmentLayerDescriptor/Render.rs",
 				],
 
@@ -7528,7 +6360,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Language: Language::Other,
 			},
 		},
-
 		Extra_Artifact {
 			Order: 8,
 
@@ -7568,7 +6399,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Language: Language::Other,
 			},
 		},
-
 		Extra_Artifact {
 			Order: 26,
 
@@ -7589,39 +6419,24 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs: &[
 					"Substrate/Hosted/Source/ErrorTaxonomy.rs",
-
 					"Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs",
-
 					"Element/Common/Configuration/Source/Provider/Registration.rs",
-
 					"Element/Common/Configuration/Source/Communication/Transport/Policy.rs",
-
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 				],
 
 				Outputs: &[
 					"Element/Common/Configuration/Source/Generated/ErrorTaxonomy.rs",
-
 					"Element/Common/Configuration/Source/Generated/TelemetrySchema.rs",
-
 					"Element/Common/Configuration/Source/Generated/ProviderRegistration.rs",
-
 					"Element/Common/Configuration/Source/Generated/TransportPolicy.rs",
-
 					"Element/Common/TypeScript/Generated/TelemetrySchema.ts",
-
 					"Element/Common/TypeScript/Generated/TelemetrySchema/Constants.ts",
-
 					"Element/Common/TypeScript/Generated/ProviderRegistration/ProviderRegistration.ts",
-
 					"Element/Common/TypeScript/Generated/TransportPolicy.ts",
-
 					"Element/Common/TypeScript/Generated/TransportPolicy/Constants.ts",
-
 					"Element/Common/TypeScript/Generated/TransportPolicy/Policy.ts",
-
 					"Element/Common/TypeScript/Function/ErrorTaxonomy.ts",
-
 					"Element/Common/TypeScript/Function/ErrorTaxonomy/Constants.ts",
 				],
 
@@ -7635,13 +6450,9 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Renderers: &[
 					"Element/Common/Configuration/Build.rs",
-
 					"Substrate/Hosted/Source/ErrorTaxonomy.rs",
-
 					"Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs",
-
 					"Element/Common/Configuration/Source/Provider/Registration.rs",
-
 					"Element/Common/Configuration/Source/Communication/Transport/Policy.rs",
 				],
 
@@ -7650,7 +6461,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Language: Language::Rust,
 			},
 		},
-
 		Extra_Artifact {
 			Order: 29,
 
@@ -7671,9 +6481,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs: &[
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance.rs",
-
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report.rs",
-
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report/Export.rs",
 				],
 
@@ -7698,7 +6506,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Language: Language::Other,
 			},
 		},
-
 		Extra_Artifact {
 			Order: 33,
 
@@ -7719,19 +6526,14 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs: &[
 					"Target/Knowledge.redb#Upstream.Contribution",
-
 					"Element/Rest/Configuration/Source/Fact/Upstream/Contribution.rs",
 				],
 
 				Outputs: &[
 					"Element/Mountain/Configuration/Generated/ConfigurationModel.rs",
-
 					"Element/Mountain/Configuration/Generated/ContributionRegistry.rs",
-
 					"Element/Sky/Source/Generated/ContributionRegistry.ts",
-
 					"Target/Knowledge.redb#DerivedContributionRegistry",
-
 					"Target/Knowledge.redb#DerivedConfigurationModel",
 				],
 
@@ -7745,7 +6547,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Renderers: &[
 					"Element/Rest/Configuration/Source/Fact/Upstream/Contribution/Projection.rs",
-
 					"Element/Rest/Configuration/Source/Fact/Upstream/Contribution/ConfigurationModel.rs",
 				],
 
@@ -7754,7 +6555,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Language: Language::Rust,
 			},
 		},
-
 		Extra_Artifact {
 			Order: 38,
 
@@ -7775,25 +6575,15 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs: &[
 					"Element/Mountain/Configuration/Generated/ConfigurationModel.rs",
-
 					"Element/Mountain/Configuration/Generated/Surface/Surfaces.rs",
-
 					"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
-
 					"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
-
 					"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
-
 					"Element/Mountain/Configuration/Generated/Fact/Keys.rs",
-
 					"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
-
 					"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs",
-
 					"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.rs",
-
 					"Element/Mountain/Configuration/Generated/Asset/Tables.rs",
-
 					"Element/Mountain/Configuration/Generated/IPC/CommandWire.rs",
 				],
 
@@ -7816,7 +6606,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Language: Language::Other,
 			},
 		},
-
 		Extra_Artifact {
 			Order: 39,
 
@@ -7837,7 +6626,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs: &[
 					"Element/Mountain/Configuration/Generated/ContributionRegistry.rs",
-
 					"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
 				],
 
@@ -7860,7 +6648,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Language: Language::Other,
 			},
 		},
-
 		Extra_Artifact {
 			Order: 40,
 
@@ -7881,7 +6668,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs: &[
 					"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
-
 					"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs",
 				],
 
@@ -7904,7 +6690,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Language: Language::Other,
 			},
 		},
-
 		Extra_Artifact {
 			Order: 41,
 
@@ -7925,17 +6710,13 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs: &[
 					"Element/Rest/Configuration/Source/Fact/Upstream/VSCodeSchema/Write.rs",
-
 					"Target/Knowledge.redb#Upstream.VSCodeAPI",
-
 					"Target/Knowledge.redb#Upstream.VSCodeDTS",
-
 					"Target/Knowledge.redb#Upstream.VSCodeDTSSurface",
 				],
 
 				Outputs: &[
 					"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
-
 					"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs",
 				],
 
@@ -7956,7 +6737,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Language: Language::Rust,
 			},
 		},
-
 		Extra_Artifact {
 			Order: 42,
 
@@ -7977,11 +6757,8 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs: &[
 					"Element/Maintain/Configuration/Source/Registry.rs",
-
 					"Element/Maintain/Configuration/Source/Registry",
-
 					"Element/Maintain/Configuration/Source/Registry/Projection.rs",
-
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 				],
 
@@ -8011,14 +6788,12 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 /// Look up a catalog derivation by domain id.
 pub fn Find_Derivation(ID: &str) -> Option<&'static Derivation> {
-
 	Derivations().iter().find(|Each| Each.ID == ID)
 }
 
 /// Registry-backed CLI verbs derived from `Codegen`, `Derivations` and the
 /// `Verb` of every derivation row.
 pub fn CLI_Verbs() -> Vec<CLI_Verb> {
-
 	let mut Out: Vec<CLI_Verb> = vec![
 		CLI_Verb {
 			Name: "Codegen",
@@ -8027,7 +6802,6 @@ pub fn CLI_Verbs() -> Vec<CLI_Verb> {
 
 			Kind: CLI_Kind::Codegen,
 		},
-
 		CLI_Verb {
 			Name: "Derivations",
 
@@ -8039,9 +6813,7 @@ pub fn CLI_Verbs() -> Vec<CLI_Verb> {
 
 	for Each in Derivations() {
 		if Each.Verb.is_empty()
-
 			|| Out.iter().any(|Known| Known.Name == Each.Verb)
-
 		{
 			continue;
 		}
@@ -8058,11 +6830,9 @@ pub fn CLI_Verbs() -> Vec<CLI_Verb> {
 
 /// Validates one owner row: Name and Root are required.
 pub fn Validate_Owner(Body: &Owner) -> Result<(), String> {
-
 	if Body.Name.trim().is_empty() || Body.Root.trim().is_empty() {
 		return Err(format!(
 			"generator-registry owner `{}`: Name and Root are required",
-
 			Body.Name
 		));
 	}
@@ -8072,16 +6842,12 @@ pub fn Validate_Owner(Body: &Owner) -> Result<(), String> {
 
 /// Validates one ledger finding row: ID, Detail and Mode=Report are required.
 pub fn Validate_Ledger_Finding(Body: &Ledger_Finding) -> Result<(), String> {
-
 	if Body.ID.trim().is_empty()
-
 		|| Body.Detail.trim().is_empty()
-
 		|| Body.Mode != "Report"
 	{
 		return Err(format!(
 			"generator-registry finding `{}`: ID, Detail and Mode=Report are required",
-
 			Body.ID
 		));
 	}
@@ -8092,25 +6858,16 @@ pub fn Validate_Ledger_Finding(Body: &Ledger_Finding) -> Result<(), String> {
 /// Validates one ledger row: identity, domain, producer, source, version,
 /// schema and Renderers are required.
 pub fn Validate_Ledger_Row(Body: &Ledger_Row) -> Result<(), String> {
-
 	if Body.ID.trim().is_empty()
-
 		|| Body.Domain.trim().is_empty()
-
 		|| Body.Producer.trim().is_empty()
-
 		|| Body.Source.trim().is_empty()
-
 		|| Body.Version.trim().is_empty()
-
 		|| Body.Schema.trim().is_empty()
-
 		|| Body.Renderers.is_empty()
-
 	{
 		return Err(format!(
 			"generator-registry ledger row `{}`: ID, Domain, Producer, Source, Version, Schema and Renderers are required",
-
 			Body.ID
 		));
 	}
@@ -8121,31 +6878,19 @@ pub fn Validate_Ledger_Row(Body: &Ledger_Row) -> Result<(), String> {
 /// Validates one generator row: identity, owner, producer, source, version,
 /// schema, policy, status, model and Renderers are required.
 pub fn Validate_Generator(Body: &Generator) -> Result<(), String> {
-
 	if Body.ID.trim().is_empty()
-
 		|| Body.Owner.trim().is_empty()
-
 		|| Body.Producer.trim().is_empty()
-
 		|| Body.Source.trim().is_empty()
-
 		|| Body.Version.trim().is_empty()
-
 		|| Body.Schema.trim().is_empty()
-
 		|| Body.Policy.trim().is_empty()
-
 		|| Body.Status.trim().is_empty()
-
 		|| Body.Model.trim().is_empty()
-
 		|| Body.Renderers.is_empty()
-
 	{
 		return Err(format!(
 			"generator-registry generator `{}`: ID, Owner, Producer, Source, Version, Schema, Policy, Status, Model and Renderers are required",
-
 			Body.ID
 		));
 	}
@@ -8155,17 +6900,12 @@ pub fn Validate_Generator(Body: &Generator) -> Result<(), String> {
 
 /// Validates one derivation row: ID, Version and Description are required.
 pub fn Validate_Derivation(Body: &Derivation) -> Result<(), String> {
-
 	if Body.ID.trim().is_empty()
-
 		|| Body.Version.trim().is_empty()
-
 		|| Body.Description.trim().is_empty()
-
 	{
 		return Err(format!(
 			"generator-registry derivation `{}`: ID, Version and Description are required",
-
 			Body.ID
 		));
 	}
@@ -8175,7 +6915,6 @@ pub fn Validate_Derivation(Body: &Derivation) -> Result<(), String> {
 
 /// Validates one declared extra artifact: its ledger row is required.
 pub fn Validate_Extra_Artifact(Body: &Extra_Artifact) -> Result<(), String> {
-
 	Validate_Ledger_Row(&Body.Ledger)
 }
 
@@ -8183,7 +6922,6 @@ pub fn Validate_Extra_Artifact(Body: &Extra_Artifact) -> Result<(), String> {
 pub fn Validate_Input_Declaration(
 	Body: &Input_Declaration,
 ) -> Result<(), String> {
-
 	if Body.Value.trim().is_empty() {
 		return Err(String::from(
 			"generator-registry input declaration: Value is required",
@@ -8195,11 +6933,9 @@ pub fn Validate_Input_Declaration(
 
 /// Validates one CLI verb row: Name and Description are required.
 pub fn Validate_CLI_Verb(Body: &CLI_Verb) -> Result<(), String> {
-
 	if Body.Name.trim().is_empty() || Body.Description.trim().is_empty() {
 		return Err(format!(
 			"generator-registry CLI verb `{}`: Name and Description are required",
-
 			Body.Name
 		));
 	}
@@ -8210,13 +6946,9 @@ pub fn Validate_CLI_Verb(Body: &CLI_Verb) -> Result<(), String> {
 // Canonical owner-row Container kind (`Body = Owner`).
 Carrier::Define_Container_Kind!(
 	OwnerKind,
-
 	"GeneratorRegistryOwner",
-
 	Owner,
-
 	Columns = ["Name", "Root", "Provides"],
-
 	Validate = Validate_Owner
 );
 
@@ -8226,13 +6958,9 @@ pub type OwnerRow = Carrier::Row<OwnerKind>;
 // Canonical ledger-finding-row Container kind (`Body = Ledger_Finding`).
 Carrier::Define_Container_Kind!(
 	LedgerFindingKind,
-
 	"GeneratorRegistryFinding",
-
 	Ledger_Finding,
-
 	Columns = ["ID", "Detail", "Mode", "Writers"],
-
 	Validate = Validate_Ledger_Finding
 );
 
@@ -8242,45 +6970,26 @@ pub type FindingRow = Carrier::Row<LedgerFindingKind>;
 // Canonical ledger-row Container kind (`Body = Ledger_Row`).
 Carrier::Define_Container_Kind!(
 	LedgerRowKind,
-
 	"GeneratorRegistryLedgerRow",
-
 	Ledger_Row,
-
 	Columns = [
 		"ID",
-
 		"Domain",
-
 		"Producer",
-
 		"Source",
-
 		"Version",
-
 		"Schema",
-
 		"Certificate",
-
 		"Certificate_Policy",
-
 		"Inputs",
-
 		"Outputs",
-
 		"Regen",
-
 		"Policy",
-
 		"Gate",
-
 		"Renderers",
-
 		"Mechanism",
-
 		"Language"
 	],
-
 	Validate = Validate_Ledger_Row
 );
 
@@ -8290,55 +6999,31 @@ pub type LedgerRow = Carrier::Row<LedgerRowKind>;
 // Canonical generator-row Container kind (`Body = Generator`).
 Carrier::Define_Container_Kind!(
 	GeneratorKind,
-
 	"GeneratorRegistryGenerator",
-
 	Generator,
-
 	Columns = [
 		"ID",
-
 		"Owner",
-
 		"Producer",
-
 		"Source",
-
 		"Version",
-
 		"Schema",
-
 		"Certificate",
-
 		"Certificate_Policy",
-
 		"Regen",
-
 		"Policy",
-
 		"Status",
-
 		"Model",
-
 		"Inputs",
-
 		"Outputs",
-
 		"Renderer",
-
 		"Effect",
-
 		"Gate",
-
 		"Verb",
-
 		"Renderers",
-
 		"Mechanism",
-
 		"Language"
 	],
-
 	Validate = Validate_Generator
 );
 
@@ -8348,27 +7033,17 @@ pub type GeneratorRow = Carrier::Row<GeneratorKind>;
 // Canonical derivation-row Container kind (`Body = Derivation`).
 Carrier::Define_Container_Kind!(
 	DerivationKind,
-
 	"GeneratorRegistryDerivation",
-
 	Derivation,
-
 	Columns = [
 		"ID",
-
 		"Version",
-
 		"Description",
-
 		"Verb",
-
 		"Section",
-
 		"Artifact_Order",
-
 		"Ledger"
 	],
-
 	Validate = Validate_Derivation
 );
 
@@ -8378,13 +7053,9 @@ pub type DerivationRow = Carrier::Row<DerivationKind>;
 // Canonical extra-artifact-row Container kind (`Body = Extra_Artifact`).
 Carrier::Define_Container_Kind!(
 	ExtraArtifactKind,
-
 	"GeneratorRegistryExtraArtifact",
-
 	Extra_Artifact,
-
 	Columns = ["Order", "Ledger"],
-
 	Validate = Validate_Extra_Artifact
 );
 
@@ -8394,13 +7065,9 @@ pub type ExtraArtifactRow = Carrier::Row<ExtraArtifactKind>;
 // Canonical input-declaration Container kind (`Body = Input_Declaration`).
 Carrier::Define_Container_Kind!(
 	InputDeclarationKind,
-
 	"GeneratorRegistryInputDeclaration",
-
 	Input_Declaration,
-
 	Columns = ["Kind", "Value"],
-
 	Validate = Validate_Input_Declaration
 );
 
@@ -8410,13 +7077,9 @@ pub type InputDeclarationRow = Carrier::Row<InputDeclarationKind>;
 // Canonical CLI-verb-row Container kind (`Body = CLI_Verb`).
 Carrier::Define_Container_Kind!(
 	CLIVerbKind,
-
 	"GeneratorRegistryCLIVerb",
-
 	CLI_Verb,
-
 	Columns = ["Name", "Description", "Kind"],
-
 	Validate = Validate_CLI_Verb
 );
 
@@ -8424,7 +7087,6 @@ Carrier::Define_Container_Kind!(
 pub type CLIVerbRow = Carrier::Row<CLIVerbKind>;
 
 impl Owner {
-
 	/// Wraps this owner row as one canonical Container row.
 	pub fn As_Container(&self) -> OwnerRow {
 		OwnerRow::From_Body(format!("Owner/{}", self.Name), *self)
@@ -8432,7 +7094,6 @@ impl Owner {
 }
 
 impl Ledger_Finding {
-
 	/// Wraps this ledger finding row as one canonical Container row.
 	pub fn As_Container(&self) -> FindingRow {
 		FindingRow::From_Body(format!("Finding/{}", self.ID), *self)
@@ -8440,7 +7101,6 @@ impl Ledger_Finding {
 }
 
 impl Ledger_Row {
-
 	/// Wraps this ledger row as one canonical Container row.
 	pub fn As_Container(&self) -> LedgerRow {
 		LedgerRow::From_Body(format!("Ledger/{}", self.ID), *self)
@@ -8448,7 +7108,6 @@ impl Ledger_Row {
 }
 
 impl Generator {
-
 	/// Wraps this generator row as one canonical Container row.
 	pub fn As_Container(&self) -> GeneratorRow {
 		GeneratorRow::From_Body(format!("Generator/{}", self.ID), *self)
@@ -8456,7 +7115,6 @@ impl Generator {
 }
 
 impl Derivation {
-
 	/// Wraps this derivation row as one canonical Container row.
 	pub fn As_Container(&self) -> DerivationRow {
 		DerivationRow::From_Body(format!("Derivation/{}", self.ID), *self)
@@ -8464,48 +7122,41 @@ impl Derivation {
 }
 
 impl Extra_Artifact {
-
 	/// Wraps this extra artifact row as one canonical Container row.
 	pub fn As_Container(&self) -> ExtraArtifactRow {
 		ExtraArtifactRow::From_Body(
 			format!("Artifact/{}", self.Ledger.ID),
-
 			*self,
 		)
 	}
 }
 
 impl Input_Declaration {
-
 	/// Wraps this input declaration as one canonical Container row.
 	pub fn As_Container(&self) -> InputDeclarationRow {
 		InputDeclarationRow::From_Body(
 			format!("Input:{}:{}", self.Kind.Label(), self.Value),
-
 			*self,
 		)
 	}
 }
 
 impl CLI_Verb {
-
 	/// Wraps this CLI verb row as one canonical Container row.
 	pub fn As_Container(&self) -> CLIVerbRow {
 		CLIVerbRow::From_Body(format!("CLIVerb/{}", self.Name), *self)
 	}
 }
 
-/// Validates one typed emission exemption: Source, Reason, Owner and Task are required.
-pub fn Validate_Emission_Exemption(Body: &Emission_Exemption) -> Result<(), String> {
-
+/// Validates one typed emission exemption: Source, Reason, Owner and Task are
+/// required.
+pub fn Validate_Emission_Exemption(
+	Body: &Emission_Exemption,
+) -> Result<(), String> {
 	if Body.Source.trim().is_empty()
-
 		|| Body.Reason.trim().is_empty()
-
 		|| Body.Owner.trim().is_empty()
-
 		|| Body.Task.trim().is_empty()
-
 	{
 		return Err(String::from(
 			"generator-registry emission exemption: Source, Reason, Owner and Task are required",
@@ -8515,13 +7166,14 @@ pub fn Validate_Emission_Exemption(Body: &Emission_Exemption) -> Result<(), Stri
 	Ok(())
 }
 
-/// Validates one emission baseline row: Source is required and Count is positive.
-pub fn Validate_Emission_Baseline(Body: &Emission_Baseline) -> Result<(), String> {
-
+/// Validates one emission baseline row: Source is required and Count is
+/// positive.
+pub fn Validate_Emission_Baseline(
+	Body: &Emission_Baseline,
+) -> Result<(), String> {
 	if Body.Source.trim().is_empty() || Body.Count == 0 {
 		return Err(format!(
 			"generator-registry emission baseline `{}`: Source is required and Count must be positive",
-
 			Body.Source
 		));
 	}
@@ -8532,13 +7184,9 @@ pub fn Validate_Emission_Baseline(Body: &Emission_Baseline) -> Result<(), String
 // Canonical emission-exemption Container kind (`Body = Emission_Exemption`).
 Carrier::Define_Container_Kind!(
 	EmissionExemptionKind,
-
 	"GeneratorRegistryEmissionExemption",
-
 	Emission_Exemption,
-
 	Columns = ["Source", "Pattern", "Kind", "Reason", "Owner", "Task"],
-
 	Validate = Validate_Emission_Exemption
 );
 
@@ -8548,13 +7196,9 @@ pub type EmissionExemptionRow = Carrier::Row<EmissionExemptionKind>;
 // Canonical emission-baseline Container kind (`Body = Emission_Baseline`).
 Carrier::Define_Container_Kind!(
 	EmissionBaselineKind,
-
 	"GeneratorRegistryEmissionBaseline",
-
 	Emission_Baseline,
-
 	Columns = ["Source", "Pattern", "Count"],
-
 	Validate = Validate_Emission_Baseline
 );
 
@@ -8562,24 +7206,28 @@ Carrier::Define_Container_Kind!(
 pub type EmissionBaselineRow = Carrier::Row<EmissionBaselineKind>;
 
 impl Emission_Exemption {
-
 	/// Wraps this exemption row as one canonical Container row.
 	pub fn As_Container(&self) -> EmissionExemptionRow {
 		EmissionExemptionRow::From_Body(
-			format!("EmissionExemption/{}:{}", self.Source, self.Pattern.Label()),
-
+			format!(
+				"EmissionExemption/{}:{}",
+				self.Source,
+				self.Pattern.Label()
+			),
 			*self,
 		)
 	}
 }
 
 impl Emission_Baseline {
-
 	/// Wraps this baseline row as one canonical Container row.
 	pub fn As_Container(&self) -> EmissionBaselineRow {
 		EmissionBaselineRow::From_Body(
-			format!("EmissionBaseline/{}:{}", self.Source, self.Pattern.Label()),
-
+			format!(
+				"EmissionBaseline/{}:{}",
+				self.Source,
+				self.Pattern.Label()
+			),
 			*self,
 		)
 	}

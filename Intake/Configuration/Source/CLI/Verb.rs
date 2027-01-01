@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CLIVerbEnum`: the closed set of Feature verbs, one variant per command spelling
-//!   (`Known`, `Line`, `Manifest`).
+//! - `CLIVerbEnum`: the closed set of Feature verbs, one variant per command
+//!   spelling (`Known`, `Line`, `Manifest`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
 //!   attributes; no `rename_all`).
@@ -23,7 +23,6 @@
 /// The Feature verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum CLIVerbEnum {
-
 	/// List every mechanism
 	#[command(name = "Known")]
 	Known,
@@ -38,7 +37,7 @@ pub enum CLIVerbEnum {
 			required = true,
 			alias = "mechanism"
 		)]
-		Mechanism:Vec<String>,
+		Mechanism: Vec<String>,
 	},
 
 	/// Print the build-dependencies line for one manifest
@@ -46,7 +45,7 @@ pub enum CLIVerbEnum {
 	Manifest {
 		/// The manifest file to read
 		#[arg(long = "Path", alias = "path")]
-		Path:PathBuf,
+		Path: PathBuf,
 
 		/// The mechanisms to resolve; repeatable and comma-separated
 		#[arg(
@@ -55,7 +54,7 @@ pub enum CLIVerbEnum {
 			required = true,
 			alias = "mechanism"
 		)]
-		Mechanism:Vec<String>,
+		Mechanism: Vec<String>,
 	},
 }
 

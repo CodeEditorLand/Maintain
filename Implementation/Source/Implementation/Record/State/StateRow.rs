@@ -12,20 +12,21 @@
 /// One state of the implementation-state machine.
 #[derive(Clone, Serialize)]
 pub struct StateStateRowRow {
-
 	/// The state name.
-	pub Name:String,
+	pub Name: String,
 
 	/// What the state means for one row.
-	pub Meaning:String,
+	pub Meaning: String,
 }
 
-
 /// Validates one StateStateRowRow row: Name is required.
-pub fn Validate_StateStateRowRow(Body:&StateStateRowRow) -> Result<(), String> {
-
+pub fn Validate_StateStateRowRow(
+	Body: &StateStateRowRow,
+) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
-		return Err(String::from("ImplementationStateStateRowRow: Name is required"));
+		return Err(String::from(
+			"ImplementationStateStateRowRow: Name is required",
+		));
 	}
 
 	Ok(())
@@ -34,13 +35,9 @@ pub fn Validate_StateStateRowRow(Body:&StateStateRowRow) -> Result<(), String> {
 // Canonical ImplementationStateStateRowRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	StateStateRowRowKind,
-
 	"ImplementationStateStateRowRow",
-
 	StateStateRowRow,
-
 	Columns = ["Name", "Meaning"],
-
 	Validate = Validate_StateStateRowRow
 );
 
@@ -48,10 +45,12 @@ Carrier::Define_Container_Kind!(
 pub type StateStateRowRowContainer = Carrier::Row<StateStateRowRowKind>;
 
 impl StateStateRowRow {
-
 	/// Wraps this StateStateRowRow row as one canonical Container row.
 	pub fn As_Container(&self) -> StateStateRowRowContainer {
-		StateStateRowRowContainer::From_Body(format!("ImplementationStateStateRowRow:{}", self.Name), self.clone())
+		StateStateRowRowContainer::From_Body(
+			format!("ImplementationStateStateRowRow:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 

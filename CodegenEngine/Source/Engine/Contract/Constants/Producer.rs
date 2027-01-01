@@ -5,4 +5,4 @@
 //! - `Const`: the provenance producer stamped on the contract projection.
 
 /// The provenance producer stamped on the contract projection.
-pub const Const:&str = "Maintain";
+pub const Const: &str = "Maintain";

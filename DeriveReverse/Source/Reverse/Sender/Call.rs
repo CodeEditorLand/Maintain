@@ -7,23 +7,21 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender`; the parent module owns the
+//!   shared contract.
 
 /// One parsed Rust call: callee name, byte index and top-level arguments.
 #[derive(Clone)]
 pub struct SenderCall {
+	pub Name: String,
 
-	pub Name:String,
+	pub Index: usize,
 
-	pub Index:usize,
-
-	pub Args:Vec<String>,
+	pub Args: Vec<String>,
 }
 
 /// Validates one SenderCall row: Name is required.
-pub fn Validate_SenderCall(Body:&SenderCall) -> Result<(), String> {
-
+pub fn Validate_SenderCall(Body: &SenderCall) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("DeriveReverseSenderCall: Name is required"));
 	}
@@ -34,13 +32,9 @@ pub fn Validate_SenderCall(Body:&SenderCall) -> Result<(), String> {
 // Canonical DeriveReverseSenderCall Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SenderCallKind,
-
 	"DeriveReverseSenderCall",
-
 	SenderCall,
-
 	Columns = ["Name", "Index", "Args"],
-
 	Validate = Validate_SenderCall
 );
 
@@ -48,9 +42,11 @@ Carrier::Define_Container_Kind!(
 pub type SenderCallContainer = Carrier::Row<SenderCallKind>;
 
 impl SenderCall {
-
 	/// Wraps this SenderCall row as one canonical Container row.
 	pub fn As_Container(&self) -> SenderCallContainer {
-		SenderCallContainer::From_Body(format!("DeriveReverseSenderCall:{}", self.Name), self.clone())
+		SenderCallContainer::From_Body(
+			format!("DeriveReverseSenderCall:{}", self.Name),
+			self.clone(),
+		)
 	}
 }

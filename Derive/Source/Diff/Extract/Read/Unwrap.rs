@@ -13,8 +13,7 @@
 ///
 /// `satisfies`, `as` and parentheses are transparent for finding the object
 /// literal; none of them changes which members the literal declares.
-pub fn Fn<'a>(Value:&'a ast::Expression<'a>) -> &'a ast::Expression<'a> {
-
+pub fn Fn<'a>(Value: &'a ast::Expression<'a>) -> &'a ast::Expression<'a> {
 	match Value {
 		ast::Expression::TSSatisfiesExpression(Each) => Fn(&Each.expression),
 

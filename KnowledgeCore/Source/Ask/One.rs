@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Store, Element, Kind) -> Result<Record::Artefact::RecordArtefact, String>`:
-//!   returns one artefact by element and kind through the keyed
+//! - `Fn(Store, Element, Kind) -> Result<Record::Artefact::RecordArtefact,
+//!   String>`: returns one artefact by element and kind through the keyed
 //!   `Store::Runtime::Ask::One::Fn`, or an error naming the missing pair.
 //! - `MUST` read only; does not write to the store.
 //! - Refuses a missing `Element`/`Kind` pair (mechanism: `Result<_, String>`).
@@ -21,13 +21,12 @@
 /// unreadable store, or a malformed record), or a message naming the missing
 /// `Element/Kind` pair.
 pub fn One(
-	Store:&Path,
+	Store: &Path,
 
-	Element:&str,
+	Element: &str,
 
-	Kind:&str,
+	Kind: &str,
 ) -> Result<Record::Artefact::RecordArtefact, String> {
-
 	Store::Runtime::Ask::One::Fn(Store, Element, Kind)?
 		.as_ref()
 		.map(Row::Fn)

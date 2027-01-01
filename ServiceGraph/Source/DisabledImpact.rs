@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Graph, Modules) -> Vec<DisabledImpactEntry::ServiceGraphDisabledImpactEntry>`: normalize each
+//! - `Fn(Graph, Modules) ->
+//!   Vec<DisabledImpactEntry::ServiceGraphDisabledImpactEntry>`: normalize each
 //!   module (`.js` -> `.ts`, ensure `vs/` prefix), find services whose every
 //!   static registrant lies in the disabled set while consumers outside the set
 //!   remain, and return one entry per such service sorted by service id.
@@ -18,7 +19,6 @@ pub fn Fn(
 
 	Modules: &[String],
 ) -> Vec<crate::DisabledImpactEntry::ServiceGraphDisabledImpactEntry> {
-
 	let Disabled: BBTreeSet<String> =
 		Modules.iter().map(|Each| crate::NormalizeModule::Fn(Each)).collect();
 
@@ -31,7 +31,6 @@ pub fn Fn(
 
 		if let Some(Entry) =
 			Affected.iter_mut().find(|Each| Each.0 == Registration.service)
-
 		{
 			Entry.1.insert(Registration.registrant.clone());
 		} else {
@@ -54,7 +53,6 @@ pub fn Fn(
 			.iter()
 			.filter(|Registration| !Disabled.contains(&Registration.registrant))
 			.count()
-
 			> 0
 		{
 			continue;
@@ -65,9 +63,7 @@ pub fn Fn(
 			.iter()
 			.filter(|Consumer| {
 				Consumer.Service.split('@').next().unwrap_or("")
-
 					== Service.as_str()
-
 					&& !Disabled.contains(&Consumer.Module)
 			})
 			.map(|Consumer| Consumer.Module.clone())

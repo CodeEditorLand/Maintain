@@ -4,7 +4,6 @@
 /// digest and fingerprint but not the revision.
 #[test]
 fn TheProfileMovesTheConfiguration() {
-
 	let Release = crate::Support::Captured::Fn();
 
 	let Debug = Capture::Fn(&crate::Support::InventoryOf::Fn(), |Name| {
@@ -26,10 +25,4 @@ fn TheProfileMovesTheConfiguration() {
 	assert_eq!(Release.Revision.Digest(), Debug.Revision.Digest());
 }
 
-use Identity::{
-	Capture,
-	Configuration,
-	Digest,
-	Fingerprint,
-	Profile,
-};
+use Identity::{Capture, Configuration, Digest, Fingerprint, Profile};

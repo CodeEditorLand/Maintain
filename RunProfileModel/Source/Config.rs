@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `RunProfileModelConfiguration`: the run settings of one profile with `HotReload`, `Watch`,
-//!   `LiveReloadPort` and `Features`, serialized as `hot_reload`, `watch`,
-//!   `live_reload_port` and `features`.
+//! - `RunProfileModelConfiguration`: the run settings of one profile with
+//!   `HotReload`, `Watch`, `LiveReloadPort` and `Features`, serialized as
+//!   `hot_reload`, `watch`, `live_reload_port` and `features`.
 //! - `MUST` pin every serialized key with `#[serde(rename = ...)]` and default
 //!   `HotReload` and `Watch` to `true` and `LiveReloadPort` to
 //!   `RunFallback::Port::DefaultLiveReloadPort::Const`.
@@ -26,7 +26,6 @@ pub mod True;
 /// The run settings of one profile.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RunProfileModelConfiguration {
-
 	/// Whether hot reload is enabled.
 	#[serde(rename = "hot_reload", default = "True::Fn")]
 	pub HotReload: bool,
@@ -45,5 +44,4 @@ pub struct RunProfileModelConfiguration {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};

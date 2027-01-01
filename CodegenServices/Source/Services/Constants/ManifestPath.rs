@@ -7,5 +7,5 @@
 //!   it as its manifest source and hashes it into `SourceDigests`.
 
 /// The typed Services manifest owner that holds the interface rows.
-pub const Const:&str =
+pub const Const: &str =
 	"Element/Maintain/CodegenServices/Source/Services/Record/Manifest.rs";

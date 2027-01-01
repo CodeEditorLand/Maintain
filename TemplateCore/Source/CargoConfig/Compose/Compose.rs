@@ -2,7 +2,6 @@
 
 /// Compose the workspace-root document: parsed head and parsed tail.
 pub(in crate::CargoConfig) fn Fn() -> Result<String, String> {
-
 	let HeadDocument = super::Parse::Fn(Head::Const, "CargoConfig/Head.toml")?;
 
 	let TailDocument = super::Parse::Fn(Tail::Const, "CargoConfig/Tail.toml")?;

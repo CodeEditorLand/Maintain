@@ -90,6 +90,5 @@ pub const Finding_Definition_Invalid: &str = "DefinitionInvalid";
 /// Whether a path is an internal workspace crate path (`Element/` or
 /// `Substrate/`).
 pub fn Is_Internal_Crate_Path(Path: &str) -> bool {
-
 	Path.starts_with("Element/") || Path.starts_with("Substrate/")
 }

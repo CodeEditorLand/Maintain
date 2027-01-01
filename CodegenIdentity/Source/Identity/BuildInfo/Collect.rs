@@ -8,14 +8,13 @@
 /// Returns `Enum::Refused` when the `.env.Land*` environment cannot be
 /// resolved and `Enum::Manifest` when a required build info field is empty.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Identity:&super::super::Typed::IdentityTyped,
+	Identity: &super::super::Typed::IdentityTyped,
 ) -> ErrorResultType<::Identity::BuildInfo::Model::Struct> {
-
 	let Values = ::CodegenProduct::Product::Environment::Fn::Fn(LandRoot)?;
 
-	let Pick = |Key:&str| -> Option<String> {
+	let Pick = |Key: &str| -> Option<String> {
 		Values.get(Key).cloned().filter(|Each| !Each.trim().is_empty())
 	};
 
@@ -33,7 +32,7 @@ pub fn Fn(
 
 	let Platform = Pick("LandBuildPlatform").or_else(|| Pick("BuildPlatform"));
 
-	let Features:Vec<String> = Pick("LandBuildFeatures")
+	let Features: Vec<String> = Pick("LandBuildFeatures")
 		.map(|Each| {
 			Each.split([',', ' '])
 				.map(str::trim)
@@ -43,26 +42,28 @@ pub fn Fn(
 		})
 		.unwrap_or_default();
 
-	::Identity::BuildInfo::Collect::Fn(&::Identity::BuildInfo::Input::BuildInfoInputRow {
-		Product:Identity.NameShort.clone(),
+	::Identity::BuildInfo::Collect::Fn(
+		&::Identity::BuildInfo::Input::BuildInfoInputRow {
+			Product: Identity.NameShort.clone(),
 
-		Version:Identity.Version.clone(),
+			Version: Identity.Version.clone(),
 
-		Channel:Identity
-			.Quality
-			.clone()
-			.unwrap_or_else(|| String::from("development")),
+			Channel: Identity
+				.Quality
+				.clone()
+				.unwrap_or_else(|| String::from("development")),
 
-		Commit:Identity.Commit.clone(),
+			Commit: Identity.Commit.clone(),
 
-		Build_Date,
+			Build_Date,
 
-		Build_Kind,
+			Build_Kind,
 
-		Platform,
+			Platform,
 
-		Features,
-	})
+			Features,
+		},
+	)
 	.map_err(RuntimeErrorEnum::Manifest)
 }
 
@@ -75,11 +76,10 @@ pub fn Fn(
 /// `Enum::Manifest` when the product document is not an object, a required
 /// product field is missing, or a required build info field is empty.
 pub fn From_Product(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Data:&serde_json::Value,
+	Data: &serde_json::Value,
 ) -> ErrorResultType<::Identity::BuildInfo::Model::Struct> {
-
 	let Typed = super::super::Decode::Resolve::Fn(Data)?;
 
 	Fn(LandRoot, &Typed)
@@ -87,4 +87,4 @@ pub fn From_Product(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

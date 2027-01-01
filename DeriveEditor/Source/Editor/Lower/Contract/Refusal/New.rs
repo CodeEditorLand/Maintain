@@ -6,14 +6,13 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Contract::Refusal`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Contract::Refusal`; the parent
+//!   module owns the shared contract.
 
 impl ContractRefusal {
-
 	/// Name one refusal.
-	pub fn New(Reason:impl Into<String>) -> Self {
-		Self { Reason:Reason.into() }
+	pub fn New(Reason: impl Into<String>) -> Self {
+		Self { Reason: Reason.into() }
 	}
 }
 

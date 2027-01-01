@@ -10,4 +10,4 @@
 //!   contract.
 
 /// The largest generated artifact a caller may export.
-pub const Const:usize = 4 * 1024 * 1024;
+pub const Const: usize = 4 * 1024 * 1024;

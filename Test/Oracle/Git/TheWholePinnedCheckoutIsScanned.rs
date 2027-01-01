@@ -6,7 +6,6 @@
 #[test]
 #[ignore = "reads the whole upstream checkout"]
 fn TheWholePinnedCheckoutIsScanned() {
-
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor");
 
@@ -23,27 +22,23 @@ fn TheWholePinnedCheckoutIsScanned() {
 	// The label is a claim about the working tree, not a verified pin: `Tree`
 	// observes whatever the source hands it. A Git-backed source is what turns
 	// the revision into a fact.
-	let Corpus = Oracle::Scan::Tree::Fn(&Oracle::Origin::Working::OriginWorking {
-		Label:"ae1b7c7c0623bca7060a32be5702ef7a99716391".to_string(),
+	let Corpus =
+		Oracle::Scan::Tree::Fn(&Oracle::Origin::Working::OriginWorking {
+			Label: "ae1b7c7c0623bca7060a32be5702ef7a99716391".to_string(),
 
-		Root:Root.clone(),
-	});
+			Root: Root.clone(),
+		});
 
-	let Parsed:usize = Corpus.Modules.len();
+	let Parsed: usize = Corpus.Modules.len();
 
-	let Skipped:usize = Corpus.Skipped.len();
+	let Skipped: usize = Corpus.Skipped.len();
 
 	println!(
 		"modules={} declarations={} proxies={} skipped={} ignored={}",
-
 		Parsed,
-
 		Corpus.Declarations(),
-
 		Corpus.Proxies(),
-
 		Skipped,
-
 		Corpus.Ignored.values().sum::<usize>()
 	);
 

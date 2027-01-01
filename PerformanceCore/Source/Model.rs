@@ -104,7 +104,6 @@ impl Dimension {
 /// Existing trace owner a benchmark row reads.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Source {
-
 	/// `Hosted::Stage` structured trace JSONL.
 	Stage_Trace,
 
@@ -127,7 +126,6 @@ pub enum Source {
 }
 
 impl Source {
-
 	/// Canonical label used in the catalog plan.
 	pub fn As_Str(self) -> &'static str {
 		match self {
@@ -149,7 +147,6 @@ impl Source {
 /// One addressable timestamp inside an OTLP trace payload.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OTLP_Point {
-
 	/// The generated `land:<tier>:session:start` event of the Mountain tier
 	/// (`Common::Generated::TelemetrySchema::SessionStartName`).
 	Session_Start,
@@ -160,7 +157,6 @@ pub enum OTLP_Point {
 }
 
 impl OTLP_Point {
-
 	/// Canonical label used in the catalog plan.
 	pub fn Label(self) -> String {
 		match self {
@@ -180,7 +176,6 @@ impl OTLP_Point {
 /// Typed value a benchmark row extracts from its source.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Extract {
-
 	/// Sum of every recorded stage wall time in a stage trace.
 	Stage_Total_Wall,
 
@@ -215,7 +210,6 @@ pub enum Extract {
 }
 
 impl Extract {
-
 	/// Canonical label used in the catalog plan.
 	pub fn Label(self) -> String {
 		match self {
@@ -253,7 +247,6 @@ impl Extract {
 /// One portable benchmark definition.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Benchmark {
-
 	/// Stable benchmark identifier used in reports and `--Sample ID=Path`.
 	pub ID: &'static str,
 
@@ -289,7 +282,6 @@ pub struct Benchmark {
 
 /// Validates one Benchmark row: ID is required.
 pub fn Validate_Benchmark(Body: &Benchmark) -> Result<(), String> {
-
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("PerformanceCoreBenchmark: ID is required"));
 	}
@@ -300,33 +292,20 @@ pub fn Validate_Benchmark(Body: &Benchmark) -> Result<(), String> {
 // Canonical PerformanceCoreBenchmark Container kind (`Body = Benchmark`).
 Carrier::Define_Container_Kind!(
 	BenchmarkKind,
-
 	"PerformanceCoreBenchmark",
-
 	Benchmark,
-
 	Columns = [
 		"ID",
-
 		"Dimension",
-
 		"Title",
-
 		"Description",
-
 		"Unit",
-
 		"Regression_Basis_Points",
-
 		"Improvement_Basis_Points",
-
 		"Minimum_Samples",
-
 		"Source",
-
 		"Extract"
 	],
-
 	Validate = Validate_Benchmark
 );
 
@@ -334,12 +313,10 @@ Carrier::Define_Container_Kind!(
 pub type BenchmarkContainer = Carrier::Row<BenchmarkKind>;
 
 impl Benchmark {
-
 	/// Wraps this Benchmark row as one canonical Container row.
 	pub fn As_Container(&self) -> BenchmarkContainer {
 		BenchmarkContainer::From_Body(
 			format!("PerformanceCoreBenchmark:{}", self.ID),
-
 			self.clone(),
 		)
 	}

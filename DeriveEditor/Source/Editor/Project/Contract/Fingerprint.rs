@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `ContractFingerprint`: Four digests over one projection, so invalidation can be scoped.
+//! - `ContractFingerprint`: Four digests over one projection, so invalidation
+//!   can be scoped.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Project::Contract`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Project::Contract`; the parent module
+//!   owns the shared contract.
 
 /// Four digests over one projection, so invalidation can be scoped.
 ///
@@ -17,34 +18,29 @@
 /// Salsa session would compare against, not the session itself.
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 pub struct ContractFingerprint {
-
 	/// The source text, byte for byte.
-	pub Source:u64,
+	pub Source: u64,
 
 	/// The lowered behaviour, with spans and notes excluded, so moving a
 	/// member or reflowing a comment does not read as a behavioural change.
-	pub Behaviour:u64,
+	pub Behaviour: u64,
 
 	/// The declared surface: type names, field types, parameter and result
 	/// types, and variant values. No bodies.
-	pub Contract:u64,
+	pub Contract: u64,
 
 	/// The comment text, in source order.
 	///
 	/// Separate from `Source` so a documentation-only change can be told from
 	/// a whitespace change: both move `Source`, only one moves this.
-	pub Documentation:u64,
+	pub Documentation: u64,
 }
-
 
 // Canonical DeriveEditorContractFingerprint Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractFingerprintKind,
-
 	"DeriveEditorContractFingerprint",
-
 	ContractFingerprint,
-
 	Columns = ["Source", "Behaviour", "Contract", "Documentation"]
 );
 
@@ -52,10 +48,12 @@ Carrier::Define_Container_Kind!(
 pub type ContractFingerprintContainer = Carrier::Row<ContractFingerprintKind>;
 
 impl ContractFingerprint {
-
 	/// Wraps this ContractFingerprint row as one canonical Container row.
 	pub fn As_Container(&self) -> ContractFingerprintContainer {
-		ContractFingerprintContainer::From_Body(format!("DeriveEditorContractFingerprint:{}", self.Source), self.clone())
+		ContractFingerprintContainer::From_Body(
+			format!("DeriveEditorContractFingerprint:{}", self.Source),
+			self.clone(),
+		)
 	}
 }
 

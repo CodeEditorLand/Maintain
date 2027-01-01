@@ -9,11 +9,12 @@
 //!   its OXC span) with the Sky event destination, aliases and `satisfies`
 //!   type.
 //! - `MUST` read the alias pairs from the Common source's `const Aliases`
-//!   through `DeriveChannel::Channel::Extract::Aliases::Fn`, never from a local copy
-//!   (mechanism: the one `Extract::Aliases::Fn` call in `CommonAliases::Fn`).
-//! - `MUST` derive the rows from `DeriveChannel::Channel::Extract::Fn::Fn` with the
-//!   `DefineSkyEvents` macro, never from a regex over the file text (mechanism:
-//!   the one `Mirror::Rows::Fn` call).
+//!   through `DeriveChannel::Channel::Extract::Aliases::Fn`, never from a local
+//!   copy (mechanism: the one `Extract::Aliases::Fn` call in
+//!   `CommonAliases::Fn`).
+//! - `MUST` derive the rows from `DeriveChannel::Channel::Extract::Fn::Fn` with
+//!   the `DefineSkyEvents` macro, never from a regex over the file text
+//!   (mechanism: the one `Mirror::Rows::Fn` call).
 //! - `MUST` refuse an empty table naming the source path (mechanism: the
 //!   `Mirror::Rows::Fn` check).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
@@ -33,32 +34,32 @@
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
 /// is empty, the alias table is missing, or the rendered TypeScript does not
 /// parse.
-pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::SyncArtefact> {
-
+pub fn Fn(
+	LandRoot: &Path,
+) -> ErrorResultType<super::super::super::Artefact::SyncArtefact> {
 	let Pairs = ::DeriveChannel::SkyEvent::CommonAliases::Fn(LandRoot)?;
 
-	let Aliases:Vec<(&str, &str)> = Pairs
+	let Aliases: Vec<(&str, &str)> = Pairs
 		.iter()
 		.map(|(Rust, TypeScript)| (Rust.as_str(), TypeScript.as_str()))
 		.collect();
 
 	super::super::super::Mirror::Fn::Fn(
 		LandRoot,
-
 		super::super::super::Mirror::Request::MirrorRequestRow {
-			Aliases:&Aliases,
+			Aliases: &Aliases,
 
-			Destination:super::Constants::Destination::Const,
+			Destination: super::Constants::Destination::Const,
 
-			Kind:"Sky event",
+			Kind: "Sky event",
 
-			Macro:DeriveChannel::SkyEvent::Constants::Macro::Const,
+			Macro: DeriveChannel::SkyEvent::Constants::Macro::Const,
 
-			Source:DeriveChannel::SkyEvent::Constants::Source::Const,
+			Source: DeriveChannel::SkyEvent::Constants::Source::Const,
 
-			Tag:"SkyEvent",
+			Tag: "SkyEvent",
 
-			Tail:"Readonly<Record<string, `sky://${string}`>>",
+			Tail: "Readonly<Record<string, `sky://${string}`>>",
 		},
 	)
 }

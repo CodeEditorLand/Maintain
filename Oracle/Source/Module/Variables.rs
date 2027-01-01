@@ -10,8 +10,7 @@
 //! - One leaf of `Oracle::Module`; the parent module owns the shared contract.
 
 /// Record every object-literal binding in a variable statement.
-pub fn Fn(Sheet:&Sheet, Report:&mut Report, Statement:&VariableDeclaration) {
-
+pub fn Fn(Sheet: &Sheet, Report: &mut Report, Statement: &VariableDeclaration) {
 	for Each in &Statement.declarations {
 		let Name = match &Each.id {
 			BindingPattern::BindingIdentifier(It) => It.name.to_string(),
@@ -29,7 +28,7 @@ pub fn Fn(Sheet:&Sheet, Report:&mut Report, Statement:&VariableDeclaration) {
 			},
 		};
 
-		let mut Members:Vec<Member> = Vec::new();
+		let mut Members: Vec<Member> = Vec::new();
 
 		for Property in &Object.properties {
 			match ProxyOf(Sheet, Property, &Name) {
@@ -57,36 +56,36 @@ pub fn Fn(Sheet:&Sheet, Report:&mut Report, Statement:&VariableDeclaration) {
 			};
 
 			Members.push(Member {
-				Coverage:Coverage::Declared,
+				Coverage: Coverage::Declared,
 
-				Evidence:Sheet.Record(Entry.span),
+				Evidence: Sheet.Record(Entry.span),
 
-				Kind:MemberKind::Property,
+				Kind: MemberKind::Property,
 
-				Name:Key,
+				Name: Key,
 
-				Optional:false,
+				Optional: false,
 
-				Parameters:Vec::new(),
+				Parameters: Vec::new(),
 
-				Static:false,
+				Static: false,
 
-				Type:None,
+				Type: None,
 			});
 		}
 
 		Report.Declarations.push(Declaration {
-			Evidence:Sheet.Record(Each.span),
+			Evidence: Sheet.Record(Each.span),
 
-			Heritage:Vec::new(),
+			Heritage: Vec::new(),
 
-			Kind:Kind::Variable,
+			Kind: Kind::Variable,
 
 			Members,
 
 			Name,
 
-			Target:None,
+			Target: None,
 		});
 	}
 }

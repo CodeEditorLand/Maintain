@@ -3,12 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(Spawn, Generation, Policy) -> Result<Hosted::Process::Outcome,
-//!   Hosted::Process::Error>`: spawn once through the caller's closure returning
-//!   a `Hosted::Process::Child`; while the child runs, poll `Generation`; when
-//!   it advances, wait out the debounce quiet period, terminate the old child
-//!   tree and spawn a replacement; return the settled outcome of the child
-//!   that finally exits on its own. Debounce and stop-timeout deadlines read
-//!   one shared `Hosted::Time::System_Clock` monotonic uptime.
+//!   Hosted::Process::Error>`: spawn once through the caller's closure
+//!   returning a `Hosted::Process::Child`; while the child runs, poll
+//!   `Generation`; when it advances, wait out the debounce quiet period,
+//!   terminate the old child tree and spawn a replacement; return the settled
+//!   outcome of the child that finally exits on its own. Debounce and
+//!   stop-timeout deadlines read one shared `Hosted::Time::System_Clock`
+//!   monotonic uptime.
 //! - `MUST` restart only when `Generation` advances; a child that exits on its
 //!   own is never restarted (mechanism: the `Try_Wait` arm returns first).
 //! - `MUST` coalesce a burst of changes: a new generation resets the debounce
@@ -51,17 +52,18 @@ pub mod Policy;
 /// Returns the Hosted::Process error when the child cannot be spawned or
 /// waited on.
 pub fn Fn<F>(
-	mut Spawn:F,
+	mut Spawn: F,
 
-	Generation:&AtomicU64,
+	Generation: &AtomicU64,
 
-	Policy:&Policy::SupervisePolicy,
+	Policy: &Policy::SupervisePolicy,
 ) -> Result<Hosted::Process::Outcome, Hosted::Process::Error>
 where
 	F: FnMut() -> Result<Hosted::Process::Child, Hosted::Process::Error>, {
-
-	let mut State =
-		Decision::SuperviseDecisionRow::New(Policy, Generation.load(Ordering::SeqCst));
+	let mut State = Decision::SuperviseDecisionRow::New(
+		Policy,
+		Generation.load(Ordering::SeqCst),
+	);
 
 	let Clock = Hosted::Time::System_Clock::New();
 
@@ -84,7 +86,6 @@ where
 			Decision::Action::Restart => {
 				Report::Detail(
 					Word::Note,
-
 					&[
 						"Hot-reload: configuration changed; restarting the development child",
 					],
@@ -103,7 +104,6 @@ where
 							if Clock.Uptime() >= Deadline {
 								Report::Detail(
 									Word::Note,
-
 									&[
 										"Hot-reload: child did not stop before the timeout; starting its replacement",
 									],
@@ -125,10 +125,8 @@ where
 			Decision::Action::Exhausted => {
 				Report::Detail(
 					Word::Note,
-
 					&[&format!(
 						"Hot-reload: restart limit {} reached; keeping the current child",
-
 						Policy.MaxRestarts
 					)],
 				);
@@ -143,7 +141,6 @@ where
 struct Guard(Hosted::Process::Child);
 
 impl Drop for Guard {
-
 	fn drop(&mut self) { self.0.Terminate(); }
 }
 

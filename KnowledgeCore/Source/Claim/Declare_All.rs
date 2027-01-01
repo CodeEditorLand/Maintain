@@ -14,8 +14,7 @@
 /// # Errors
 ///
 /// Returns the first error from `Declare`.
-pub fn Declare_All(Store:&Path) -> Result<usize, String> {
-
+pub fn Declare_All(Store: &Path) -> Result<usize, String> {
 	let mut Count = 0usize;
 
 	for &(Element, From, Kind, Variant) in Declared::Const {

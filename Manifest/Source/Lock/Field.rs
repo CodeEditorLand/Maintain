@@ -9,8 +9,7 @@
 //! - One leaf of `Manifest::Lock`; the parent module owns the shared contract.
 
 /// The quoted value of a `key = "..."` line.
-pub fn Fn(Line:&str, Prefix:&str) -> Option<String> {
-
+pub fn Fn(Line: &str, Prefix: &str) -> Option<String> {
 	let Rest = Line.strip_prefix(Prefix)?;
 
 	let End = Rest.rfind('"')?;

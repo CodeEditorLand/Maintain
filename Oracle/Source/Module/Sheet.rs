@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ModuleSheet`: the text, its identity, and the offsets evidence is measured in.
+//! - `ModuleSheet`: the text, its identity, and the offsets evidence is
+//!   measured in.
 //!
 //! ## Limits
 //!
@@ -12,12 +13,11 @@ pub mod Record;
 
 /// The text, its identity, and the offsets evidence is measured in.
 pub struct ModuleSheet<'a> {
+	pub Text: &'a str,
 
-	pub Text:&'a str,
+	pub Path: &'a str,
 
-	pub Path:&'a str,
+	pub Revision: &'a str,
 
-	pub Revision:&'a str,
-
-	pub Digest:String,
+	pub Digest: String,
 }

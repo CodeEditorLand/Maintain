@@ -6,11 +6,10 @@
 ///
 /// Returns the error from `Template::Render::Fn` when the view cannot be
 /// resolved.
-pub fn Fn(Cards:&[(String, String)]) -> Result<String, String> {
-
+pub fn Fn(Cards: &[(String, String)]) -> Result<String, String> {
 	let cx = Cx::new();
 
-	let mut Lines:Vec<String> = Vec::new();
+	let mut Lines: Vec<String> = Vec::new();
 
 	Lines.push(String::from(super::Heading::Const));
 
@@ -19,10 +18,10 @@ pub fn Fn(Cards:&[(String, String)]) -> Result<String, String> {
 	let Separator = format!("|{}\n", " --- |".repeat(Columns));
 
 	for (Index, Chunk) in Cards.chunks(Columns).enumerate() {
-		let mut Cells:Vec<String> =
+		let mut Cells: Vec<String> =
 			Chunk.iter().map(|Cell| Cell.1.clone()).collect();
 
-		let mut Widths:Vec<usize> =
+		let mut Widths: Vec<usize> =
 			Cells.iter().map(|Cell| Cell.chars().count()).collect();
 
 		for _ in Chunk.len()..Columns {

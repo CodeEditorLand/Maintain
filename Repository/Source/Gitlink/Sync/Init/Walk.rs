@@ -2,15 +2,14 @@
 
 /// Initialise one repository's submodules, then descend into each of them.
 pub fn Fn(
-	At:&Path,
+	At: &Path,
 
-	Depth:usize,
+	Depth: usize,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Tally:&mut super::Counts::InitCountsRow,
+	Tally: &mut super::Counts::InitCountsRow,
 ) -> ErrorResultType<()> {
-
 	if Depth > super::Cap::Const || !At.is_dir() {
 		return Ok(());
 	}
@@ -26,7 +25,7 @@ pub fn Fn(
 
 	// Names first: `update` needs an owned `Submodule`, and the iterator
 	// hands out references.
-	let Names:Vec<String> = Declared
+	let Names: Vec<String> = Declared
 		.iter()
 		.filter_map(|Each| Each.name().ok().map(|Name| Name.to_string()))
 		.collect();
@@ -45,9 +44,7 @@ pub fn Fn(
 
 			Report::Warn(
 				&Where.display().to_string(),
-
 				Word::Submodule,
-
 				"declared in .gitmodules but not in the index",
 			);
 
@@ -69,7 +66,6 @@ pub fn Fn(
 			// even an empty one left behind by an interrupted run - plain
 			// `git submodule update --init` clears it, so do the same.
 			let Empty = Where.is_dir()
-
 				&& std::fs::read_dir(&Where)
 					.map(|mut Entries| Entries.next().is_none())
 					.unwrap_or(false);
@@ -90,9 +86,7 @@ pub fn Fn(
 
 					Report::Warn(
 						&Where.display().to_string(),
-
 						Word::Submodule,
-
 						&format!("clone: {}", Cause),
 					);
 				},
@@ -108,7 +102,5 @@ pub fn Fn(
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Report;

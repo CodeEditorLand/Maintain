@@ -3,15 +3,16 @@
 //! ## Contract
 //!
 //! - `Schema::Const`: the schema identifier `Land.Receipt/0`.
-//! - `Write::Fn(Path, Subject, Variant, Tree, Verdict) -> Result<Type::ReceiptReceipt,
-//!   Fault::ReceiptFaultEnum>`: observes every file under `Tree` via
-//!   `Verify::Replay::Collect::Fn`, hashes it, sorts by `ID`, and writes the
-//!   receipt.
-//! - `Observe::Fn(Path, Subject, Variant, Tree, Facts) -> Result<Type::ReceiptReceipt,
-//!   Fault::ReceiptFaultEnum>`: records each service ID from `Facts` with the digest of its
-//!   module, or `"absent"`, sorted by `ID`, with verdict `"observed"`.
-//! - `Show::Fn(Path) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum>`: reads a receipt and
-//!   checks its schema.
+//! - `Write::Fn(Path, Subject, Variant, Tree, Verdict) ->
+//!   Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum>`: observes every
+//!   file under `Tree` via `Verify::Replay::Collect::Fn`, hashes it, sorts by
+//!   `ID`, and writes the receipt.
+//! - `Observe::Fn(Path, Subject, Variant, Tree, Facts) ->
+//!   Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum>`: records each
+//!   service ID from `Facts` with the digest of its module, or `"absent"`,
+//!   sorted by `ID`, with verdict `"observed"`.
+//! - `Show::Fn(Path) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum>`:
+//!   reads a receipt and checks its schema.
 //! - `MUST` keep the persisted key spelling `ID` for `Observed::ID` (mechanism:
 //!   `#[serde(rename = "ID")]`).
 //! - Refuses a receipt whose schema differs from `Schema::Const` (mechanism:

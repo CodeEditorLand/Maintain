@@ -10,8 +10,7 @@
 //! - Returns the full slash-normalised `Path` when it is not under `Root`.
 
 /// Relative path with forward slashes from `Root`.
-pub(crate) fn Fn(Root:&Path, Path:&Path) -> String {
-
+pub(crate) fn Fn(Root: &Path, Path: &Path) -> String {
 	Hosted::Path::Relative_Or::Fn(Root, Path)
 }
 

@@ -7,11 +7,10 @@
 ///
 /// Returns a message when `Resolve::Load` fails, a service has no `Resolution`,
 /// serialisation fails, or the store cannot be opened, created, or replaced.
-pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
-
+pub fn Fn(Store: &Path, Facts: &Path) -> Result<usize, String> {
 	let Facts_ = M!(Resolve::Load::Fn(Facts) |> Text)?;
 
-	let mut Records:Vec<(String, Vec<u8>)> =
+	let mut Records: Vec<(String, Vec<u8>)> =
 		Vec::with_capacity(Facts_.Services.len());
 
 	for Each in &Facts_.Services {
@@ -24,33 +23,33 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		})?;
 
 		let Record = Store::Contract::Service::Type {
-			Dependents:Each.Dependents,
+			Dependents: Each.Dependents,
 
-			Derivation:format!("ingest:{}", Facts.display()),
+			Derivation: format!("ingest:{}", Facts.display()),
 
-			ID:Each.ID.clone(),
+			ID: Each.ID.clone(),
 
-			Line:None,
+			Line: None,
 
-			Module:Each.Module.clone(),
+			Module: Each.Module.clone(),
 
-			Resolution:Store::Contract::Service::Resolution {
-				Evidence:Resolution.Evidence.clone(),
+			Resolution: Store::Contract::Service::Resolution {
+				Evidence: Resolution.Evidence.clone(),
 
-				Key:Resolution.Key.clone(),
+				Key: Resolution.Key.clone(),
 
-				Mechanism:Resolution.Mechanism.clone(),
+				Mechanism: Resolution.Mechanism.clone(),
 
-				Module:Resolution.Module.clone(),
+				Module: Resolution.Module.clone(),
 			},
 
-			Side:Each.Side.clone(),
+			Side: Each.Side.clone(),
 
-			SourceSHA256:None,
+			SourceSHA256: None,
 
-			Symbol:Each.Symbol.clone(),
+			Symbol: Each.Symbol.clone(),
 
-			Type:String::new(),
+			Type: String::new(),
 		};
 
 		Records.push((
@@ -61,42 +60,36 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 	}
 
 	let Metadata = Record::Metadata::RecordMetadata {
-		Derivation:format!("ingest:{}", Facts.display()),
+		Derivation: format!("ingest:{}", Facts.display()),
 
-		Projection:String::from("services"),
+		Projection: String::from("services"),
 
-		Schema:Store::Contract::Service::SCHEMA.to_string(),
+		Schema: Store::Contract::Service::SCHEMA.to_string(),
 
-		Scope:super::Scope::Const.to_string(),
+		Scope: super::Scope::Const.to_string(),
 	};
 
 	let MetadataKey = Tabular::Storage::Table::Metadata_For::Fn("services");
 
 	let Metadata_JSON = M!(serde_json::to_value(&Metadata) |> Text)?;
 
-	let MetadataBytes =
-		M!(Store::Foundation::Metadata::Encode(&MetadataKey, &Metadata_JSON) |> Text)?;
+	let MetadataBytes = M!(Store::Foundation::Metadata::Encode(&MetadataKey, &Metadata_JSON) |> Text)?;
 
 	// Open when the store exists, create it when it does not: `create` would
 	// truncate a store that already holds something.
 	let Database = M!(Take_Ok_Or(
 		Database::KnowledgeDatabase::Open(Store),
-
 		Each,
-
 		_,
-
 		M!(Database::KnowledgeDatabase::Fn(Store) |> Text)?
 	));
 
 	// Borrow keys and bytes straight from `Records`: `Replace` writes them
 	// before `Records` or `MetadataKey` are dropped, so no second copy is
 	// needed.
-	let mut Borrowed:Vec<(
+	let mut Borrowed: Vec<(
 		TableDefinition<'static, &'static str, &'static [u8]>,
-
 		&str,
-
 		&[u8],
 	)> = Vec::with_capacity(Records.len() + 1);
 
@@ -106,9 +99,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 	Borrowed.push((
 		MetadataTable,
-
 		MetadataKey.as_str(),
-
 		MetadataBytes.as_slice(),
 	));
 
@@ -121,12 +112,9 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 use std::path::Path;
 
 use redb::TableDefinition;
-
 use Tabular::Storage::Table::{
 	Contract::Service::Service::Const as Service,
 	Foundation::Identity::Metadata::Const as MetadataTable,
 };
-
 use ::Knowledge::{Database, Record};
-
 use ::Resolve;

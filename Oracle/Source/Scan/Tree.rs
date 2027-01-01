@@ -10,24 +10,23 @@
 //! - One leaf of `Oracle::Scan`; the parent module owns the shared contract.
 
 /// Read every module a source exposes.
-pub fn Fn(Source:&dyn Source) -> Corpus {
-
+pub fn Fn(Source: &dyn Source) -> Corpus {
 	let mut Out = Corpus {
-		Demands:Vec::new(),
+		Demands: Vec::new(),
 
-		Ignored:BBTreeMap::new(),
+		Ignored: BBTreeMap::new(),
 
-		Modules:Vec::new(),
+		Modules: Vec::new(),
 
-		Origin:Source.Origin(),
+		Origin: Source.Origin(),
 
-		Revision:Source.Revision().to_string(),
+		Revision: Source.Revision().to_string(),
 
-		Skipped:Vec::new(),
+		Skipped: Vec::new(),
 	};
 
 	let Paths = M!(Take_Ok(Source.Paths(), It, Cause, {
-		Out.Skipped.push(Skip { Path:Out.Origin.clone(), Reason:Cause });
+		Out.Skipped.push(Skip { Path: Out.Origin.clone(), Reason: Cause });
 
 		return Out;
 	}));
@@ -37,12 +36,12 @@ pub fn Fn(Source:&dyn Source) -> Corpus {
 	// not touch the source again, so the reads stay sequential and ordered
 	// while the CPU work fans out. Chunks keep memory bounded and the merged
 	// module/skip order identical to a sequential pass.
-	const Chunk:usize = 64;
+	const Chunk: usize = 64;
 
 	let Revision = Source.Revision().to_string();
 
 	for Group in Paths.chunks(Chunk) {
-		let mut Item:Vec<Result<(String, String), Skip>> = Vec::new();
+		let mut Item: Vec<Result<(String, String), Skip>> = Vec::new();
 
 		for Relative in Group {
 			// A file this scanner has no language for is counted, not skipped:
@@ -70,13 +69,16 @@ pub fn Fn(Source:&dyn Source) -> Corpus {
 				Ok(It) => Item.push(Ok((Relative.clone(), It))),
 
 				Err(Cause) => {
-					Item.push(Err(Skip { Path:Relative.clone(), Reason:Cause }))
+					Item.push(Err(Skip {
+						Path: Relative.clone(),
+						Reason: Cause,
+					}))
 				},
 			}
 		}
 
-		let Parsed:Vec<(usize, Result<Report, String>)> = {
-			let Tasks:Vec<(usize, &String, &String)> = Item
+		let Parsed: Vec<(usize, Result<Report, String>)> = {
+			let Tasks: Vec<(usize, &String, &String)> = Item
 				.iter()
 				.enumerate()
 				.filter_map(|(Index, Each)| {
@@ -124,13 +126,13 @@ pub fn Fn(Source:&dyn Source) -> Corpus {
 
 						Some((_, Err(Cause))) => {
 							Out.Skipped
-								.push(Skip { Path:Relative, Reason:Cause })
+								.push(Skip { Path: Relative, Reason: Cause })
 						},
 
 						None => {
 							Out.Skipped.push(Skip {
-								Path:Relative,
-								Reason:String::from(
+								Path: Relative,
+								Reason: String::from(
 									"oracle: a module was not parsed",
 								),
 							})

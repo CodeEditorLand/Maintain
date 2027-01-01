@@ -10,4 +10,4 @@
 //! - Does not read or validate the variable; callers read the literal.
 
 /// The variable enabling watch mode.
-pub const Const:&str = "WATCH";
+pub const Const: &str = "WATCH";

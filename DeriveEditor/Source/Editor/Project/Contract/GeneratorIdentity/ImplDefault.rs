@@ -7,19 +7,18 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Project::Contract::GeneratorIdentity`; the
-//!   parent module owns the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Project::Contract::GeneratorIdentity`;
+//!   the parent module owns the shared contract.
 
 impl Default for ContractGeneratorIdentity {
-
 	/// A plan that predates this field names no generator, and says so.
 	fn default() -> Self {
 		Self {
-			Build:"unrecorded".to_string(),
+			Build: "unrecorded".to_string(),
 
-			Name:"unrecorded".to_string(),
+			Name: "unrecorded".to_string(),
 
-			Version:"unrecorded".to_string(),
+			Version: "unrecorded".to_string(),
 		}
 	}
 }

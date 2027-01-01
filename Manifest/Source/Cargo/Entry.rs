@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CargoEntryRow`: one Cargo dependency declaration: `Name`, `Section`, `Version`,
-//!   `Exact` and zero-based `Line`.
+//! - `CargoEntryRow`: one Cargo dependency declaration: `Name`, `Section`,
+//!   `Version`, `Exact` and zero-based `Line`.
 //! - `Exact` is `true` when the declared version starts with `=`; `Version` is
 //!   `None` when the declaration names none.
 //! - `Line` MUST index the declaration's starting line in the scanned
@@ -21,26 +21,24 @@
 /// One dependency declaration of a `Cargo.toml`.
 #[derive(Debug, Clone)]
 pub struct CargoEntryRow {
-
 	/// The dependency name, as the key of the declaration.
-	pub Name:String,
+	pub Name: String,
 
 	/// The section header the declaration sits under.
-	pub Section:String,
+	pub Section: String,
 
 	/// The version string the declaration names, if it names one.
-	pub Version:Option<String>,
+	pub Version: Option<String>,
 
 	/// Whether the version was already pinned with a leading `=`.
-	pub Exact:bool,
+	pub Exact: bool,
 
 	/// The zero-based line the declaration starts on.
-	pub Line:usize,
+	pub Line: usize,
 }
 
 /// Validates one CargoEntryRow row: Name is required.
-pub fn Validate_CargoEntryRow(Body:&CargoEntryRow) -> Result<(), String> {
-
+pub fn Validate_CargoEntryRow(Body: &CargoEntryRow) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("ManifestCargoEntryRow: Name is required"));
 	}
@@ -51,13 +49,9 @@ pub fn Validate_CargoEntryRow(Body:&CargoEntryRow) -> Result<(), String> {
 // Canonical ManifestCargoEntryRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	CargoEntryRowKind,
-
 	"ManifestCargoEntryRow",
-
 	CargoEntryRow,
-
 	Columns = ["Name", "Section", "Version", "Exact", "Line"],
-
 	Validate = Validate_CargoEntryRow
 );
 
@@ -65,9 +59,11 @@ Carrier::Define_Container_Kind!(
 pub type CargoEntryRowContainer = Carrier::Row<CargoEntryRowKind>;
 
 impl CargoEntryRow {
-
 	/// Wraps this CargoEntryRow row as one canonical Container row.
 	pub fn As_Container(&self) -> CargoEntryRowContainer {
-		CargoEntryRowContainer::From_Body(format!("ManifestCargoEntryRow:{}", self.Name), self.clone())
+		CargoEntryRowContainer::From_Body(
+			format!("ManifestCargoEntryRow:{}", self.Name),
+			self.clone(),
+		)
 	}
 }

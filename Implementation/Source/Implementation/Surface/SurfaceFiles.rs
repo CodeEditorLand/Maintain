@@ -13,18 +13,17 @@
 
 /// Every surface-root file under one directory, as `<Family>/<relative-stem>`.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Directory:&str,
+	Directory: &str,
 
-	Family:&str,
+	Family: &str,
 ) -> Result<Vec<String>, String> {
-
 	Hosted::Scan::Cache::Bind(LandRoot);
 
 	let Root = LandRoot.join(Directory);
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	Walk(&Root, &Root, Family, &mut Out)?;
 

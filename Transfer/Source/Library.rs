@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `TransferTransfer`: one tree copied into another, with `Source`, `Destination` and
-//!   every source file as `File::TransferFile` sorted by `Relative`.
+//! - `TransferTransfer`: one tree copied into another, with `Source`,
+//!   `Destination` and every source file as `File::TransferFile` sorted by
+//!   `Relative`.
 //! - `MUST` decide sameness by byte equality; timestamps and digests are never
 //!   consulted (mechanism: `Copy::Same` compares full bytes).
 //! - Refuses a deletion: the plan names files to write and never files to
@@ -17,8 +18,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns only the `TransferTransfer` entry shape; `Copy`, `File` and `Repository` own
-//!   walking, comparing, copying and the move.
+//! - Owns only the `TransferTransfer` entry shape; `Copy`, `File` and
+//!   `Repository` own walking, comparing, copying and the move.
 //! - Does not make a repository move repeatable; `Repository` checks the source
 //!   and destination first because the API call is not idempotent.
 //! - Does not hash files; sameness is byte equality of the two sides.

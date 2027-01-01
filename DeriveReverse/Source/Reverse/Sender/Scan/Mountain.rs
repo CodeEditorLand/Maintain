@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns
+//!   the shared contract.
 
 /// The Mountain source tree the sender scan reads.
-pub const Const:&str = "Element/Mountain/Configuration/Source";
+pub const Const: &str = "Element/Mountain/Configuration/Source";

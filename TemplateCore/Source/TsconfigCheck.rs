@@ -6,8 +6,9 @@
 //!   `TsconfigCheck/Source.json.template` through `include_str!`; this module
 //!   only substitutes the per-Element variables, validates the JSON and renders
 //!   (mechanism: `include_str!` + `serde_json`).
-//! - `Model::TsconfigCheckModelRow`: the variables one Element contributes: `RootDir`,
-//!   `Include`, `Declaration`, `EmitDeclarationOnly`, `Types` and `TypeRoots`.
+//! - `Model::TsconfigCheckModelRow`: the variables one Element contributes:
+//!   `RootDir`, `Include`, `Declaration`, `EmitDeclarationOnly`, `Types` and
+//!   `TypeRoots`.
 //! - `Text::Fn(<Name>, <Model>) -> Result<String, String>`: substitutes the
 //!   variables into the shared source, parses the result with `serde_json` and
 //!   renders it through `Template::Render::Fn`.

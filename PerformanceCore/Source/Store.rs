@@ -28,24 +28,19 @@
 
 /// The existing stage-cache manager for the Land root.
 pub fn Manager(Root: &std::path::Path) -> Hosted::Cache::Manager::Manager {
-
 	Hosted::Stage::Cache::Manager_Of(Root)
 }
 
 /// The fixed cache key for one performance report slot.
 pub fn Key(Name: &str) -> Result<Hosted::Cache::Key::Key, String> {
-
 	let Producer = Hosted::Stage::Digest_Text("land.performance.producer/1");
 
 	let Source = Hosted::Stage::Digest_Text("land.performance.source/1");
 
 	Hosted::Cache::Key::Key::Of(
 		super::Contract::Namespace,
-
 		Name,
-
 		&Producer,
-
 		&Source,
 	)
 }
@@ -56,7 +51,6 @@ pub fn Read_As<T: serde::de::DeserializeOwned>(
 
 	Name: &str,
 ) -> Result<Option<T>, String> {
-
 	let Key = Key(Name)?;
 
 	match Manager(Root).Read::<T>(&Key) {
@@ -80,7 +74,6 @@ pub fn Write_As<T: serde::Serialize>(
 
 	Value: &T,
 ) -> Result<(), String> {
-
 	let Key = Key(Name)?;
 
 	Manager(Root).Write(&Key, Value)
@@ -92,7 +85,6 @@ pub fn Read(
 
 	Name: &str,
 ) -> Result<Option<Hosted::Stage::Budget::Report>, String> {
-
 	let Report = Read_As::<Hosted::Stage::Budget::Report>(Root, Name)?;
 
 	match Report {
@@ -100,7 +92,6 @@ pub fn Read(
 			if Report.Schema.as_str() != super::Contract::Schema {
 				return Err(format!(
 					"performance entry `{Name}` has schema `{}`",
-
 					Report.Schema
 				));
 			}
@@ -120,6 +111,5 @@ pub fn Write(
 
 	Report: &Hosted::Stage::Budget::Report,
 ) -> Result<(), String> {
-
 	Write_As(Root, Name, Report)
 }

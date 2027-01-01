@@ -6,4 +6,4 @@
 //!   declarations.
 
 /// The provenance producer stamped on the generated Services declarations.
-pub const Const:&str = "Maintain Codegen Services";
+pub const Const: &str = "Maintain Codegen Services";

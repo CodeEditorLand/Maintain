@@ -6,19 +6,18 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveChannel::Channel::Extract`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveChannel::Channel::Extract`; the parent module owns the
+//!   shared contract.
 
 /// The string pairs of a `&[("Rust", "TypeScript"), ...]` initializer.
-pub fn Fn(Expression:&syn::Expr) -> Option<Vec<(String, String)>> {
-
+pub fn Fn(Expression: &syn::Expr) -> Option<Vec<(String, String)>> {
 	match Expression {
 		syn::Expr::Reference(Value) => {
 			crate::Channel::Extract::AliasPairs::Fn(&Value.expr)
 		},
 
 		syn::Expr::Array(Value) => {
-			let mut Pairs:Vec<(String, String)> = Vec::new();
+			let mut Pairs: Vec<(String, String)> = Vec::new();
 
 			for Each in &Value.elems {
 				let syn::Expr::Tuple(Tuple) = Each else {

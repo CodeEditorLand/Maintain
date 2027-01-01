@@ -7,9 +7,9 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveImplementation::Implementation::Path::Routes`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveImplementation::Implementation::Path::Routes`; the
+//!   parent module owns the shared contract.
 
 /// The authored Common route table for Wind's route presets.
-pub const Const:&str =
+pub const Const: &str =
 	"Element/Common/Configuration/Source/Domain/Route/Routes.rs";

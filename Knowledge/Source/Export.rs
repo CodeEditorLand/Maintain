@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(LandRoot, &Record::Receipt::RecordReceipt) -> Type<bool>`: writes a receipt
-//!   and its metadata into `Target/Knowledge/Export/IPC.redb` under the
-//!   receipt's logical identity, and returns whether the database changed.
+//! - `Fn::Fn(LandRoot, &Record::Receipt::RecordReceipt) -> Type<bool>`: writes
+//!   a receipt and its metadata into `Target/Knowledge/Export/IPC.redb` under
+//!   the receipt's logical identity, and returns whether the database changed.
 //! - `MUST` write the metadata and receipt in one transaction through
 //!   `Database::Publish`.
 //! - `MUST` return `false` without writing when the same receipt bytes already

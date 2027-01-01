@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root, Graph, Options) -> Result<Bag::ServiceGraphBag, String>`: read the
-//!   `CelServicesProbe` declaration and the `CELExposeAccessor` source (both
-//!   optional), resolve exposed `Resolve()` decorators through the accessor's
-//!   imports and the workbench graph, read Sky/Wind readers, and derive the
-//!   declared/populated/read drift lists.
+//! - `Fn(Root, Graph, Options) -> Result<Bag::ServiceGraphBag, String>`: read
+//!   the `CelServicesProbe` declaration and the `CELExposeAccessor` source
+//!   (both optional), resolve exposed `Resolve()` decorators through the
+//!   accessor's imports and the workbench graph, read Sky/Wind readers, and
+//!   derive the declared/populated/read drift lists.
 //!
 //! ## Limits
 //!
@@ -25,7 +25,6 @@ pub fn Fn(
 
 	Options: &crate::Options::ServiceGraphOptionsRow,
 ) -> Result<crate::Bag::ServiceGraphBag, String> {
-
 	let DeclarationPath = Root.join(
 		Options
 			.BagDeclaration
@@ -74,7 +73,6 @@ pub fn Fn(
 
 	ImportsByModule.insert(
 		String::from(crate::Constants::DefaultAccessorModule),
-
 		AccessorImports,
 	);
 
@@ -86,13 +84,9 @@ pub fn Fn(
 
 	let Resolver = crate::CreateDecoratorResolver::Fn(
 		&Graph.ByModule,
-
 		&Graph.BySymbol,
-
 		&ImportsByModule,
-
 		&Graph.RefinedByModule,
-
 		&VsRootText,
 	);
 

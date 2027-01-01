@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target:&Repository::RepositoryRepository, Operation:Verb::CommandVerbEnum, DryRun:bool) ->
-//!   Type<String>`: render one repository's block for `Operation`: `Show::Fn`
-//!   for `Status`, a `Line::Fn` over the operation's result for `Hooks`,
-//!   `Sync`, `Absorb`, `Garbage`, `CommitGraph`, `PruneRemote`, `Transport` and
-//!   `Origin`, and an empty string for every operation `Run::Fn` dispatches
-//!   itself.
+//! - `Fn(Target:&Repository::RepositoryRepository,
+//!   Operation:Verb::CommandVerbEnum, DryRun:bool) -> Type<String>`: render one
+//!   repository's block for `Operation`: `Show::Fn` for `Status`, a `Line::Fn`
+//!   over the operation's result for `Hooks`, `Sync`, `Absorb`, `Garbage`,
+//!   `CommitGraph`, `PruneRemote`, `Transport` and `Origin`, and an empty
+//!   string for every operation `Run::Fn` dispatches itself.
 //! - `MUST` return the block as a value, never print from inside a worker
 //!   (mechanism: `Type<String>` return).
-//! - `MUST` name every `Verb::CommandVerbEnum` variant with an arm (mechanism: exhaustive
-//!   `match`).
+//! - `MUST` name every `Verb::CommandVerbEnum` variant with an arm (mechanism:
+//!   exhaustive `match`).
 //! - Refuses a selected operation's failure by returning it (mechanism:
 //!   `Result` via `?`).
 //!
@@ -34,13 +34,12 @@
 /// Returns the error of the selected operation, or of `Show::Fn` for
 /// `Status`.
 pub fn Fn(
-	Target:&crate::RepositoryRepository,
+	Target: &crate::RepositoryRepository,
 
-	Operation:Verb::CommandVerbEnum,
+	Operation: Verb::CommandVerbEnum,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<String> {
-
 	let mut Out = String::new();
 
 	match Operation {
@@ -49,9 +48,7 @@ pub fn Fn(
 		Verb::CommandVerbEnum::Hooks => {
 			Line::Fn(
 				&mut Out,
-
 				Target,
-
 				&crate::Upkeep::Health::Hook::Fn(Target, DryRun)?,
 			)
 		},
@@ -59,9 +56,7 @@ pub fn Fn(
 		Verb::CommandVerbEnum::Sync => {
 			Line::Fn(
 				&mut Out,
-
 				Target,
-
 				&crate::Gitlink::Sync::Sync::Fn(Target, DryRun)?,
 			)
 		},
@@ -69,9 +64,7 @@ pub fn Fn(
 		Verb::CommandVerbEnum::Absorb => {
 			Line::Fn(
 				&mut Out,
-
 				Target,
-
 				&crate::Gitlink::Sync::Absorb::Fn(Target, DryRun)?,
 			)
 		},
@@ -79,9 +72,7 @@ pub fn Fn(
 		Verb::CommandVerbEnum::Garbage => {
 			Line::Fn(
 				&mut Out,
-
 				Target,
-
 				&crate::Upkeep::Health::Garbage::Fn(Target, DryRun)?,
 			)
 		},
@@ -89,9 +80,7 @@ pub fn Fn(
 		Verb::CommandVerbEnum::CommitGraph => {
 			Line::Fn(
 				&mut Out,
-
 				Target,
-
 				&crate::Upkeep::Health::CommitGraph::Fn(Target, DryRun)?,
 			)
 		},
@@ -99,9 +88,7 @@ pub fn Fn(
 		Verb::CommandVerbEnum::PruneRemote => {
 			Line::Fn(
 				&mut Out,
-
 				Target,
-
 				&crate::Upkeep::Health::PruneRemote::Fn(Target, DryRun)?,
 			)
 		},
@@ -109,9 +96,7 @@ pub fn Fn(
 		Verb::CommandVerbEnum::Transport => {
 			Line::Fn(
 				&mut Out,
-
 				Target,
-
 				&crate::RemoteAccess::Auth::Transport::Fn(Target, DryRun)?,
 			)
 		},
@@ -119,9 +104,7 @@ pub fn Fn(
 		Verb::CommandVerbEnum::Origin => {
 			Line::Fn(
 				&mut Out,
-
 				Target,
-
 				&crate::RemoteAccess::Auth::Origin::Fn(Target, DryRun)?,
 			)
 		},

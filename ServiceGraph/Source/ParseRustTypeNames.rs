@@ -12,7 +12,6 @@
 
 /// Collect declared type names (`struct`, `enum`, `pub type`) from Rust text.
 pub fn Fn(Text: &str) -> BBTreeSet<String> {
-
 	let Ok(File) = syn::parse_file(Text) else {
 		return BBTreeSet::new();
 	};
@@ -25,12 +24,10 @@ pub fn Fn(Text: &str) -> BBTreeSet<String> {
 }
 
 struct Collector {
-
 	Names: BBTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
-
 	fn visit_item_struct(&mut self, Node: &'ast syn::ItemStruct) {
 		Insert(&mut self.Names, &Node.ident.to_string());
 
@@ -53,13 +50,11 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 }
 
 fn Insert(Names: &mut BBTreeSet<String>, Name: &str) {
-
 	if Name
 		.chars()
 		.next()
 		.map(|Character| Character.is_ascii_uppercase())
 		.unwrap_or(false)
-
 	{
 		Names.insert(Name.to_string());
 	}

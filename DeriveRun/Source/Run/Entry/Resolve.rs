@@ -10,8 +10,7 @@
 //!   contract.
 
 /// The path a caller wrote, resolved against the Land root.
-pub fn Fn(LandRoot:&Path, Written:&str) -> PathBuf {
-
+pub fn Fn(LandRoot: &Path, Written: &str) -> PathBuf {
 	let Candidate = Path::new(Written);
 
 	match Candidate.is_absolute() {

@@ -15,7 +15,7 @@ fn VerifyPoolInheritsBypass() {
 	Header::Fn(&At, &At).expect("policy");
 
 	let Target =
-		Scope::Struct { Name:"scratch".to_string(), Directory:At.clone() };
+		Scope::Struct { Name: "scratch".to_string(), Directory: At.clone() };
 
 	let Active = Runtime::Command::Version::Fn("rustdoc", &["--version"]);
 
@@ -26,18 +26,23 @@ fn VerifyPoolInheritsBypass() {
 
 	let Wanted = Policy::Fn(&At).expect("policy text");
 
-	let Identity = Verify::Identity::Fn(&At, &Target, &Active, &Wanted)
-		.expect("identity");
+	let Identity =
+		Verify::Identity::Fn(&At, &Target, &Active, &Wanted).expect("identity");
 
-	assert!(!Incremental::Probe(&At, &Identity, Verify::Stage, "scratch").Is_Hit());
+	assert!(
+		!Incremental::Probe(&At, &Identity, Verify::Stage, "scratch").Is_Hit()
+	);
 
 	{
 		let _Bypass = Incremental::Bypass_Scope::Enter();
 
-		Verify::Fn(&At, std::slice::from_ref(&Target)).expect("verify under bypass");
+		Verify::Fn(&At, std::slice::from_ref(&Target))
+			.expect("verify under bypass");
 	}
 
-	assert!(!Incremental::Probe(&At, &Identity, Verify::Stage, "scratch").Is_Hit());
+	assert!(
+		!Incremental::Probe(&At, &Identity, Verify::Stage, "scratch").Is_Hit()
+	);
 
 	let Bypass_Record = Hosted::Stage::Read()
 		.into_iter()
@@ -47,13 +52,19 @@ fn VerifyPoolInheritsBypass() {
 
 	assert_eq!(Bypass_Record.Cache, Hosted::Stage::Cache_Status::Uncached);
 
-	assert_eq!(Bypass_Record.Why_Rebuilt, Hosted::Stage::Why_Rebuilt::Cache_Disabled);
+	assert_eq!(
+		Bypass_Record.Why_Rebuilt,
+		Hosted::Stage::Why_Rebuilt::Cache_Disabled
+	);
 
 	assert!(Bypass_Record.Success);
 
-	Verify::Fn(&At, std::slice::from_ref(&Target)).expect("verify outside bypass");
+	Verify::Fn(&At, std::slice::from_ref(&Target))
+		.expect("verify outside bypass");
 
-	assert!(Incremental::Probe(&At, &Identity, Verify::Stage, "scratch").Is_Hit());
+	assert!(
+		Incremental::Probe(&At, &Identity, Verify::Stage, "scratch").Is_Hit()
+	);
 
 	let Normal_Record = Hosted::Stage::Read()
 		.into_iter()
@@ -70,18 +81,7 @@ fn VerifyPoolInheritsBypass() {
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::DocumentationCore::{
-	Header,
-	Policy,
-	Scope,
-	Tree,
-};
-
-use LibraryMaintain::Documentation::Verify;
-
-use LibraryMaintain::Validate::Incremental;
+use ::DocumentationCore::{Header, Policy, Scope, Tree};
+use LibraryMaintain::{Documentation::Verify, Validate::Incremental};

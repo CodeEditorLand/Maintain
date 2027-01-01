@@ -12,7 +12,6 @@
 //! - Does not serialize or validate records; callers supply canonical bytes.
 
 impl KnowledgeDatabase {
-
 	/// Write one canonical record and commit before returning.
 	///
 	/// # Errors
@@ -22,11 +21,11 @@ impl KnowledgeDatabase {
 	pub fn Write(
 		&self,
 
-		Table:TableDefinition<'static, &'static str, &'static [u8]>,
+		Table: TableDefinition<'static, &'static str, &'static [u8]>,
 
-		Key:&str,
+		Key: &str,
 
-		Value:&[u8],
+		Value: &[u8],
 	) -> Result::ErrorResultType<()> {
 		let Transaction = self
 			.Inner
@@ -34,20 +33,22 @@ impl KnowledgeDatabase {
 			.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 
 		{
-			let mut Each = Transaction
-				.open_table(Table)
-				.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
+			let mut Each = Transaction.open_table(Table).map_err(|Each| {
+				RuntimeErrorEnum::Knowledge(format!("{Each}"))
+			})?;
 
-			Each.insert(Key, Value)
-				.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
+			Each.insert(Key, Value).map_err(|Each| {
+				RuntimeErrorEnum::Knowledge(format!("{Each}"))
+			})?;
 		}
 
-		Transaction.commit().map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))
+		Transaction
+			.commit()
+			.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))
 	}
 }
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
+use ::Generator::Runtime::Error::{Result, RuntimeErrorEnum};
 
 use super::KnowledgeDatabase;

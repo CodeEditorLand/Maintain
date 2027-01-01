@@ -30,49 +30,46 @@
 /// One parsed DebugREPL reply.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Reply {
-
 	/// Whether the reply was `ok` or a bare line.
-	pub OK:bool,
+	pub OK: bool,
 
 	/// Parsed JSON value, or the raw text when the payload was not JSON.
-	pub Value:Option<Value>,
+	pub Value: Option<Value>,
 
 	/// Parsed JSON error, or the raw error text.
-	pub Error:Option<Value>,
+	pub Error: Option<Value>,
 
 	/// The raw reply line.
-	pub Raw:String,
+	pub Raw: String,
 
 	/// Wall time from send to reply.
-	pub Elapsed_Milliseconds:u64,
+	pub Elapsed_Milliseconds: u64,
 
 	/// Workbench command serialized flag.
-	pub Serialized:Option<bool>,
+	pub Serialized: Option<bool>,
 
 	/// Workbench command transport label.
-	pub Via:Option<Value>,
+	pub Via: Option<Value>,
 
 	/// Workbench command note.
-	pub Note:Option<Value>,
+	pub Note: Option<Value>,
 }
 
 /// One buffered line client over the DebugREPL TCP port.
 pub struct Client {
+	Host: String,
 
-	Host:String,
+	Port: u16,
 
-	Port:u16,
+	Stream: Option<TcpStream>,
 
-	Stream:Option<TcpStream>,
-
-	Buffer:Vec<u8>,
+	Buffer: Vec<u8>,
 }
 
 impl Client {
-
 	/// Creates a client for `Host:Port`.
-	pub fn New(Host:&str, Port:u16) -> Self {
-		Self { Host:Host.to_string(), Port, Stream:None, Buffer:Vec::new() }
+	pub fn New(Host: &str, Port: u16) -> Self {
+		Self { Host: Host.to_string(), Port, Stream: None, Buffer: Vec::new() }
 	}
 
 	/// The port this client dials.
@@ -83,7 +80,7 @@ impl Client {
 
 	/// Dials the endpoint once; connecting an already connected client is a
 	/// no-op.
-	pub fn Connect(&mut self, Timeout:Duration) -> Result<(), String> {
+	pub fn Connect(&mut self, Timeout: Duration) -> Result<(), String> {
 		if self.Stream.is_some() {
 			return Ok(());
 		}
@@ -126,9 +123,9 @@ impl Client {
 	pub fn Send_Line(
 		&mut self,
 
-		Line:&str,
+		Line: &str,
 
-		Timeout:Duration,
+		Timeout: Duration,
 	) -> Result<String, String> {
 		let Some(Stream) = self.Stream.as_mut() else {
 			return Err(String::from("DebugREPL client is not connected"));
@@ -157,9 +154,8 @@ impl Client {
 		loop {
 			if let Some(Position) =
 				self.Buffer.iter().position(|Value| *Value == b'\n')
-
 			{
-				let Raw:Vec<u8> = self.Buffer.drain(..=Position).collect();
+				let Raw: Vec<u8> = self.Buffer.drain(..=Position).collect();
 
 				return Ok(String::from_utf8_lossy(&Raw[..Raw.len() - 1])
 					.trim_end_matches('\r')
@@ -178,17 +174,14 @@ impl Client {
 				Ok(Count) => self.Buffer.extend_from_slice(&Chunk[..Count]),
 
 				Err(Error)
-
 					if matches!(
 						Error.kind(),
-
 						std::io::ErrorKind::WouldBlock
 							| std::io::ErrorKind::TimedOut
 					) =>
 				{
 					return Err(format!(
 						"DebugREPL reply timeout after {}ms",
-
 						Timeout.as_millis()
 					));
 				},
@@ -201,71 +194,71 @@ impl Client {
 	}
 
 	/// Parses one raw reply line with the shared `ok`/`err`/bare rules.
-	fn Parse_Raw(Raw:String, Started:Instant) -> Reply {
+	fn Parse_Raw(Raw: String, Started: Instant) -> Reply {
 		let Elapsed = Started.elapsed().as_millis() as u64;
 
 		if let Some(Rest) = Raw.strip_prefix("ok ") {
 			return Reply {
-				OK:true,
+				OK: true,
 
-				Value:Some(
+				Value: Some(
 					serde_json::from_str::<Value>(Rest)
 						.unwrap_or_else(|_| Value::String(Rest.to_string())),
 				),
 
-				Error:None,
+				Error: None,
 
 				Raw,
 
-				Elapsed_Milliseconds:Elapsed,
+				Elapsed_Milliseconds: Elapsed,
 
-				Serialized:None,
+				Serialized: None,
 
-				Via:None,
+				Via: None,
 
-				Note:None,
+				Note: None,
 			};
 		}
 
 		if let Some(Rest) = Raw.strip_prefix("err ") {
 			return Reply {
-				OK:false,
+				OK: false,
 
-				Value:None,
+				Value: None,
 
-				Error:Some(
+				Error: Some(
 					serde_json::from_str::<Value>(Rest)
 						.unwrap_or_else(|_| Value::String(Rest.to_string())),
 				),
 
 				Raw,
 
-				Elapsed_Milliseconds:Elapsed,
+				Elapsed_Milliseconds: Elapsed,
 
-				Serialized:None,
+				Serialized: None,
 
-				Via:None,
+				Via: None,
 
-				Note:None,
+				Note: None,
 			};
 		}
 
 		Reply {
-			OK:true,
+			OK: true,
 
-			Value:Some(Value::String(Raw.clone())),
+			Value: Some(Value::String(Raw.clone())),
 
-			Error:None,
+			Error: None,
 
 			Raw,
 
-			Elapsed_Milliseconds:Elapsed,
+			Elapsed_Milliseconds: Elapsed,
 
-			Serialized:None,
+			Serialized: None,
 
-			Via:None,
+			Via: None,
 
-			Note:None,
+			Note: None,
 		}
 	}
 
@@ -273,9 +266,9 @@ impl Client {
 	pub fn Request(
 		&mut self,
 
-		Payload:&Value,
+		Payload: &Value,
 
-		Timeout:Duration,
+		Timeout: Duration,
 	) -> Result<Reply, String> {
 		let Line = serde_json::to_string(Payload)
 			.map_err(|Error| format!("DebugREPL payload: {Error}"))?;
@@ -287,9 +280,9 @@ impl Client {
 	pub fn Request_Text(
 		&mut self,
 
-		Payload:&str,
+		Payload: &str,
 
-		Timeout:Duration,
+		Timeout: Duration,
 	) -> Result<Reply, String> {
 		let Started = Instant::now();
 
@@ -300,9 +293,9 @@ impl Client {
 	pub fn Evaluate(
 		&mut self,
 
-		JavaScript:&str,
+		JavaScript: &str,
 
-		Timeout:Duration,
+		Timeout: Duration,
 	) -> Result<Reply, String> {
 		let Payload = serde_json::json!({
 			"form": "eval",
@@ -317,11 +310,11 @@ impl Client {
 	pub fn Invoke_Workbench_Command(
 		&mut self,
 
-		Command:&str,
+		Command: &str,
 
-		Arguments:&[Value],
+		Arguments: &[Value],
 
-		Timeout:Duration,
+		Timeout: Duration,
 	) -> Result<Reply, String> {
 		let Payload = serde_json::json!({
 			"args": Arguments,
@@ -361,11 +354,11 @@ impl Client {
 	pub fn Call_Renderer_Method(
 		&mut self,
 
-		Method:&str,
+		Method: &str,
 
-		Parameters:&[Value],
+		Parameters: &[Value],
 
-		Timeout:Duration,
+		Timeout: Duration,
 	) -> Result<Reply, String> {
 		let Payload = serde_json::json!({
 			"form": "call",
@@ -392,11 +385,11 @@ impl Client {
 	pub fn Wait_Until_Ready(
 		&mut self,
 
-		Timeout:Duration,
+		Timeout: Duration,
 	) -> Result<String, String> {
 		let Deadline = Instant::now() + Timeout;
 
-		let mut Last:Option<String> = None;
+		let mut Last: Option<String> = None;
 
 		while Instant::now() < Deadline {
 			match self.Request_Text("state", Duration::from_secs(5)) {
@@ -416,17 +409,14 @@ impl Client {
 
 		Err(format!(
 			"DebugREPL did not become ready on port {}: {}",
-
 			self.Port,
-
 			Last.unwrap_or_else(|| String::from("unknown"))
 		))
 	}
 }
 
 /// Validates one Reply row: Raw is required.
-pub fn Validate_Reply(Body:&Reply) -> Result<(), String> {
-
+pub fn Validate_Reply(Body: &Reply) -> Result<(), String> {
 	if Body.Raw.trim().is_empty() {
 		return Err(String::from("ScenarioReply: Raw is required"));
 	}
@@ -437,13 +427,18 @@ pub fn Validate_Reply(Body:&Reply) -> Result<(), String> {
 // Canonical ScenarioReply Container kind (`Body = Reply`).
 Carrier::Define_Container_Kind!(
 	ReplyKind,
-
 	"ScenarioReply",
-
 	Reply,
-
-	Columns = ["OK", "Value", "Error", "Raw", "Elapsed_Milliseconds", "Serialized", "Via", "Note"],
-
+	Columns = [
+		"OK",
+		"Value",
+		"Error",
+		"Raw",
+		"Elapsed_Milliseconds",
+		"Serialized",
+		"Via",
+		"Note"
+	],
 	Validate = Validate_Reply
 );
 
@@ -451,10 +446,12 @@ Carrier::Define_Container_Kind!(
 pub type ReplyContainer = Carrier::Row<ReplyKind>;
 
 impl Reply {
-
 	/// Wraps this Reply row as one canonical Container row.
 	pub fn As_Container(&self) -> ReplyContainer {
-		ReplyContainer::From_Body(format!("ScenarioReply:{}", self.Raw), self.clone())
+		ReplyContainer::From_Body(
+			format!("ScenarioReply:{}", self.Raw),
+			self.clone(),
+		)
 	}
 }
 

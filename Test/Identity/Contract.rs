@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Digest::IdentityDigest::Parse(<Text>)`: accepts exactly 64 lower-case hexadecimal
-//!   characters and refuses every other shape; serde decoding enforces the same
-//!   boundary.
+//! - `Digest::IdentityDigest::Parse(<Text>)`: accepts exactly 64 lower-case
+//!   hexadecimal characters and refuses every other shape; serde decoding
+//!   enforces the same boundary.
 //! - `Coverage::Enum`: refuses `Complete` or `Partial` without a valid digest
 //!   and `Unresolved` or `NotApplicable` with one (mechanism: serde
 //!   deserialisation), and serialises as `{ Digest, Coverage }`.

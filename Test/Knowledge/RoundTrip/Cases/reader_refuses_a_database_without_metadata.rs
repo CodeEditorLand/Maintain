@@ -3,16 +3,14 @@
 /// A database that cannot state its schema or scope is not a Plan.
 #[test]
 fn Reader_Refuses_A_Database_Without_Metadata() {
-
-	let Root:PathBuf = TestSupport::Scratch::File::Fn(
+	let Root: PathBuf = TestSupport::Scratch::File::Fn(
 		"Maintain-Knowledge-Reader",
-
 		"store",
-
 		"redb",
 	);
 
-	let _ = Database::KnowledgeDatabase::Fn(&Root).expect("the database is created");
+	let _ = Database::KnowledgeDatabase::Fn(&Root)
+		.expect("the database is created");
 
 	match Reader::Fn::Fn(&Root, Scope::KnowledgeScopeEnum::Plan) {
 		Ok(_) => panic!("a database without metadata is not a Plan"),
@@ -25,8 +23,4 @@ fn Reader_Refuses_A_Database_Without_Metadata() {
 
 use std::path::PathBuf;
 
-use ::Knowledge::{
-	Database,
-	Reader,
-	Scope,
-};
+use ::Knowledge::{Database, Reader, Scope};

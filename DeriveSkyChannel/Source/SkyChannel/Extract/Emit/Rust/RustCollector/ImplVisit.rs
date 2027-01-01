@@ -7,13 +7,13 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::RustCollector`; the
+//! - One leaf of
+//!   `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::RustCollector`; the
 //!   parent module owns the shared contract.
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for RustRustCollector<'a> {
-
 	/// Record a free or path call whose callee is an emitter.
-	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
+	fn visit_expr_call(&mut self, Node: &'ast syn::ExprCall) {
 		if let Some(Name) = match &*Node.func {
 			syn::Expr::Path(Value) => {
 				Value.path.segments.last().map(|Each| Each.ident.to_string())
@@ -44,7 +44,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RustRustCollector<'a> {
 	}
 
 	/// Record a method call whose method is an emitter.
-	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
+	fn visit_expr_method_call(&mut self, Node: &'ast syn::ExprMethodCall) {
 		let Name = Node.method.to_string();
 
 		if Name == "emit_to" {
@@ -57,7 +57,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RustRustCollector<'a> {
 	}
 
 	/// Push a scope for a block, visit it, and drop its local bindings.
-	fn visit_block(&mut self, Node:&'ast syn::Block) {
+	fn visit_block(&mut self, Node: &'ast syn::Block) {
 		self.Scopes.push(BBTreeMap::new());
 
 		syn::visit::visit_block(self, Node);
@@ -67,7 +67,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RustRustCollector<'a> {
 
 	/// Record a `let` binding whose initializer resolves to a `sky://` wire
 	/// or a `format!` prefix.
-	fn visit_local(&mut self, Node:&'ast syn::Local) {
+	fn visit_local(&mut self, Node: &'ast syn::Local) {
 		if let Some(Init) = &Node.init {
 			if let Some(Name) = match &Node.pat {
 				syn::Pat::Ident(Ident) => Some(Ident.ident.to_string()),
@@ -102,22 +102,15 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RustRustCollector<'a> {
 
 	/// Descend into an expression-position macro's token stream for Rust the
 	/// syntax tree cannot see (macro DSLs such as `Compositional::Trigger!`).
-	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
+	fn visit_expr_macro(&mut self, Node: &'ast syn::ExprMacro) {
 		MacroTokens(
 			&Node.mac.tokens,
-
 			&self.File,
-
 			self.Events,
-
 			self.Consts,
-
 			self.Tuples,
-
 			self.Suffixes,
-
 			&self.Scopes,
-
 			&mut self.Found,
 		);
 
@@ -125,22 +118,15 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RustRustCollector<'a> {
 	}
 
 	/// Descend into a statement-position macro's token stream.
-	fn visit_stmt_macro(&mut self, Node:&'ast syn::StmtMacro) {
+	fn visit_stmt_macro(&mut self, Node: &'ast syn::StmtMacro) {
 		MacroTokens(
 			&Node.mac.tokens,
-
 			&self.File,
-
 			self.Events,
-
 			self.Consts,
-
 			self.Tuples,
-
 			self.Suffixes,
-
 			&self.Scopes,
-
 			&mut self.Found,
 		);
 
@@ -148,22 +134,15 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RustRustCollector<'a> {
 	}
 
 	/// Descend into an item-position macro's token stream.
-	fn visit_item_macro(&mut self, Node:&'ast syn::ItemMacro) {
+	fn visit_item_macro(&mut self, Node: &'ast syn::ItemMacro) {
 		MacroTokens(
 			&Node.mac.tokens,
-
 			&self.File,
-
 			self.Events,
-
 			self.Consts,
-
 			self.Tuples,
-
 			self.Suffixes,
-
 			&self.Scopes,
-
 			&mut self.Found,
 		);
 

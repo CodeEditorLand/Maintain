@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveRun::Run::Fingerprint`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveRun::Run::Fingerprint`; the parent module owns the
+//!   shared contract.
 
 /// The digest of what the projection declares, with bodies excluded.
-pub fn Fn(Type:&[Type]) -> u64 {
-
+pub fn Fn(Type: &[Type]) -> u64 {
 	let mut Written = Hosted::Text::Builder::TextBuilderRow::New();
 
 	for Each in Type {

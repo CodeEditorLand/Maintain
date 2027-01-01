@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Extract::Entry`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTransport::Transport::Extract::Entry`; the parent
+//!   module owns the shared contract.
 //! - Reads the authored Common Domain Route tables directly; no generated text
 //!   table is parsed.
 
@@ -21,33 +21,31 @@
 ///
 /// Returns `Enum::Manifest` when a profile or overlay names an unknown preset.
 pub fn Fn() -> ErrorResultType<Vec<RouteRow>> {
-
-	let mut Out:Vec<RouteRow> = Vec::new();
+	let mut Out: Vec<RouteRow> = Vec::new();
 
 	for &(Name, _Shell, _Workbench, _ExtensionHost, Transport, _Compile) in
 		Common::Domain::Route::Presets::Const.iter()
-
 	{
 		Out.push(RouteRow {
-			ID:format!("Preset/{Name}"),
+			ID: format!("Preset/{Name}"),
 
-			Kind:String::from("Preset"),
+			Kind: String::from("Preset"),
 
-			Transport:Transport.to_string(),
+			Transport: Transport.to_string(),
 
-			Route:Name.to_string(),
+			Route: Name.to_string(),
 		});
 	}
 
 	for &(Profile, Preset) in Common::Domain::Route::Profiles::Const.iter() {
 		Out.push(RouteRow {
-			ID:format!("Profile/{Profile}"),
+			ID: format!("Profile/{Profile}"),
 
-			Kind:String::from("Profile"),
+			Kind: String::from("Profile"),
 
-			Transport:Preset_Transport(Preset)?.to_string(),
+			Transport: Preset_Transport(Preset)?.to_string(),
 
-			Route:Preset.to_string(),
+			Route: Preset.to_string(),
 		});
 	}
 
@@ -61,9 +59,9 @@ pub fn Fn() -> ErrorResultType<Vec<RouteRow>> {
 		};
 
 		Out.push(RouteRow {
-			ID:format!("Overlay/{}", Overlay.Name),
+			ID: format!("Overlay/{}", Overlay.Name),
 
-			Kind:String::from("Overlay"),
+			Kind: String::from("Overlay"),
 
 			Transport,
 
@@ -74,8 +72,7 @@ pub fn Fn() -> ErrorResultType<Vec<RouteRow>> {
 	Ok(Out)
 }
 
-fn Preset_Transport(Preset:&str) -> ErrorResultType<&'static str> {
-
+fn Preset_Transport(Preset: &str) -> ErrorResultType<&'static str> {
 	Common::Domain::Route::Presets::Const
 		.iter()
 		.find(|Row| Row.0 == Preset)
@@ -87,6 +84,6 @@ fn Preset_Transport(Preset:&str) -> ErrorResultType<&'static str> {
 		})
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Transport::Extract::Record::RouteRow::RecordRouteRow as RouteRow;

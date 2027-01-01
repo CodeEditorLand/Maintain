@@ -2,14 +2,13 @@
 
 #[test]
 fn WritesManifestFromRouteProductHostAndDiscard() {
-
 	let Root = crate::Support::LandRoot::Fn();
 
 	let Row = For_Profile(&Root, "debug-mountain")
 		.expect("Route record parses")
 		.expect("debug-mountain maps to a row");
 
-	let mut Environment:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Environment: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Key, Value) in Environment_Pairs(&Row) {
 		Environment.insert(Key.to_string(), Value);
@@ -31,7 +30,7 @@ fn WritesManifestFromRouteProductHostAndDiscard() {
 		std::fs::read_to_string(Root.join("Target/Verify/Manifest.json"))
 			.expect("Target/Verify/Manifest.json exists");
 
-	let Data:serde_json::Value =
+	let Data: serde_json::Value =
 		serde_json::from_str(&Text).expect("the manifest is JSON");
 
 	assert_eq!(Data["Profile"], "debug-mountain");
@@ -48,14 +47,12 @@ fn WritesManifestFromRouteProductHostAndDiscard() {
 
 	assert!(
 		Data["Resources"]["Min"].as_u64().unwrap_or(0) > 0,
-
 		"the host resolution lists resources"
 	);
 
 	assert!(
 		Data["IPC"]["AllowNoop"].as_array().map(|Rows| Rows.len()).unwrap_or(0)
 			> 0,
-
 		"the discard vocabulary supplies allowNoop reasons"
 	);
 
@@ -64,21 +61,17 @@ fn WritesManifestFromRouteProductHostAndDiscard() {
 			.as_str()
 			.map(|Value| Value.contains("Build/Verify.rs"))
 			.unwrap_or(false),
-
 		"the manifest names its producer"
 	);
 
 	assert_eq!(
 		Data["Digest"].as_str().map(|Value| Value.len()),
-
 		Some(64),
-
 		"the manifest carries the 64-hex digest of its body"
 	);
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryMaintain::Build::{
 	Driver::Verify,
 	Resolution::Route::{

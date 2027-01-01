@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Handle: &git2::Repository) -> Type<Repository::RepositoryRepository>`: return the
-//!   canonical work-tree path and its report name for an open repository.
+//! - `Fn(Handle: &git2::Repository) -> Type<Repository::RepositoryRepository>`:
+//!   return the canonical work-tree path and its report name for an open
+//!   repository.
 //! - Refuses a bare repository with `Enum::Refused` (mechanism:
 //!   `Option::ok_or_else` on `Handle.workdir()`).
 //! - Refuses a path that cannot be canonicalised as `Enum::IO` (mechanism:
@@ -21,15 +22,18 @@
 ///
 /// Returns `Enum::Refused` for a bare repository and `Enum::IO` when the
 /// work tree cannot be canonicalised.
-pub fn Fn(Handle:&git2::Repository) -> ErrorResultType<crate::RepositoryRepository> {
-
+pub fn Fn(
+	Handle: &git2::Repository,
+) -> ErrorResultType<crate::RepositoryRepository> {
 	let Work = Handle.workdir().ok_or_else(|| {
-		RuntimeErrorEnum::Refused("a bare repository has no work tree".to_string())
+		RuntimeErrorEnum::Refused(
+			"a bare repository has no work tree".to_string(),
+		)
 	})?;
 
 	let Root = Work.canonicalize().map_err(RuntimeErrorEnum::IO)?;
 
-	Ok(crate::RepositoryRepository { Name:super::Name::Fn(&Root), Path:Root })
+	Ok(crate::RepositoryRepository { Name: super::Name::Fn(&Root), Path: Root })
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

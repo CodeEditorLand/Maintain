@@ -13,15 +13,14 @@
 /// Add every file below `One` to `Into`, keyed by its path relative to
 /// `Base` with `\\` normalised to `/`.
 pub(crate) fn Fn(
-	Base:&Path,
+	Base: &Path,
 
-	One:&Path,
+	One: &Path,
 
-	Into:&mut BBTreeMap<String, PathBuf>,
+	Into: &mut BBTreeMap<String, PathBuf>,
 ) -> Result<(), Fault::VerifyFaultEnum> {
-
-	for Path in
-		Hosted::Walk::FilesAnyResult::Fn(One, &[]).map_err(Fault::VerifyFaultEnum::Read)?
+	for Path in Hosted::Walk::FilesAnyResult::Fn(One, &[])
+		.map_err(Fault::VerifyFaultEnum::Read)?
 	{
 		let Relative = Hosted::Path::Relative_Or::Fn(Base, &Path);
 

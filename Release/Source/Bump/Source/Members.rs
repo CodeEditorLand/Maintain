@@ -1,8 +1,7 @@
 //! # Release::Bump::Source::Members: The member directories the root declares, in the order it declares them.
 
 /// The member directories the root declares, in the order it declares them.
-pub fn Fn(Document:&DocumentMut) -> Vec<String> {
-
+pub fn Fn(Document: &DocumentMut) -> Vec<String> {
 	let Workspace = match Document.as_table().get("workspace") {
 		Some(Item::Table(Each)) => Each,
 
@@ -15,7 +14,7 @@ pub fn Fn(Document:&DocumentMut) -> Vec<String> {
 		_ => return Vec::new(),
 	};
 
-	let mut Found:Vec<String> = Vec::new();
+	let mut Found: Vec<String> = Vec::new();
 
 	for Each in Listed.iter() {
 		match Each.as_str() {
@@ -28,8 +27,4 @@ pub fn Fn(Document:&DocumentMut) -> Vec<String> {
 	Found
 }
 
-use toml_edit::{
-	DocumentMut,
-	Item,
-	Value,
-};
+use toml_edit::{DocumentMut, Item, Value};

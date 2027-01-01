@@ -7,13 +7,12 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Suffix`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Suffix`; the
+//!   parent module owns the shared contract.
 
 /// The kebab-case spelling of a camelCase suffix (`setHtml` -> `set-html`).
-pub fn Fn(Text:&str) -> String {
-
-	let Chars:Vec<char> = Text.chars().collect();
+pub fn Fn(Text: &str) -> String {
+	let Chars: Vec<char> = Text.chars().collect();
 
 	let mut Out = String::new();
 
@@ -24,9 +23,7 @@ pub fn Fn(Text:&str) -> String {
 					|| Chars
 						.get(Index + 1)
 						.is_some_and(|Next| Next.is_ascii_lowercase()))
-
 				&& !Out.ends_with('-')
-
 			{
 				Out.push('-');
 			}

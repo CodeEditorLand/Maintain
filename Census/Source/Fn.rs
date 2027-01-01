@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root:&Path) -> Result<Report::CensusReportRow, String>`: walks `Root` and
-//!   counts Rust files, lines, tests, panic-prone tokens, raw capability
+//! - `Fn(Root:&Path) -> Result<Report::CensusReportRow, String>`: walks `Root`
+//!   and counts Rust files, lines, tests, panic-prone tokens, raw capability
 //!   attributes and Element assembly declarations.
 //! - Refuses a missing root or an unreadable directory (mechanism: `Guard` and
 //!   `Result` from `fs::read_dir`).
@@ -20,10 +20,8 @@
 /// Returns `Err` when `Root` does not exist or a directory below it cannot
 /// be read.
 pub fn Fn(Root: &Path) -> Result<CensusReportRow, String> {
-
 	M!(Guard(
 		Root.exists(),
-
 		format!("census root `{}` does not exist", Root.display())
 	));
 

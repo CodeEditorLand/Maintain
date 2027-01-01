@@ -12,15 +12,15 @@
 //!   contract.
 
 /// Expand one `ModuleTree!` declaration.
-pub(crate) fn Fn(Decl:ModuleTreeDecl) -> syn::Result<proc_macro2::TokenStream> {
-
+pub(crate) fn Fn(
+	Decl: ModuleTreeDecl,
+) -> syn::Result<proc_macro2::TokenStream> {
 	let Root = match Hosted::Environment::Read::String("CARGO_MANIFEST_DIR") {
 		Some(Each) => std::path::PathBuf::from(Each),
 
 		None => {
 			return Err(syn::Error::new(
 				proc_macro2::Span::call_site(),
-
 				"CARGO_MANIFEST_DIR unavailable",
 			));
 		},
@@ -31,7 +31,6 @@ pub(crate) fn Fn(Decl:ModuleTreeDecl) -> syn::Result<proc_macro2::TokenStream> {
 	if !Directory.is_dir() {
 		return Err(syn::Error::new(
 			proc_macro2::Span::call_site(),
-
 			format!("ModuleTree: {} is not a directory", Directory.display()),
 		));
 	}
@@ -50,21 +49,16 @@ pub(crate) fn Fn(Decl:ModuleTreeDecl) -> syn::Result<proc_macro2::TokenStream> {
 
 	let mut Tree = TreeDirectory::New();
 
-	let mut Implemented:Vec<String> = Vec::new();
+	let mut Implemented: Vec<String> = Vec::new();
 
-	let mut Watches:Vec<String> = Vec::new();
+	let mut Watches: Vec<String> = Vec::new();
 
 	WalkModuleTree(
 		&Directory,
-
 		"",
-
 		&Family,
-
 		&mut Tree,
-
 		&mut Implemented,
-
 		&mut Watches,
 	)?;
 
@@ -75,12 +69,11 @@ pub(crate) fn Fn(Decl:ModuleTreeDecl) -> syn::Result<proc_macro2::TokenStream> {
 	if Implemented.is_empty() {
 		return Err(syn::Error::new(
 			proc_macro2::Span::call_site(),
-
 			format!("ModuleTree: no `.rs` files under {}", Directory.display()),
 		));
 	}
 
-	let mut Declared:Vec<String> = Vec::new();
+	let mut Declared: Vec<String> = Vec::new();
 
 	if let Some(Surfaces) = &Decl.Surfaces {
 		let File = Root.join(Surfaces.value());
@@ -90,10 +83,8 @@ pub(crate) fn Fn(Decl:ModuleTreeDecl) -> syn::Result<proc_macro2::TokenStream> {
 		if Rows.is_empty() {
 			return Err(syn::Error::new(
 				proc_macro2::Span::call_site(),
-
 				format!(
 					"ModuleTree: {} has no `Surface` rows for family `{Family}`",
-
 					File.display()
 				),
 			));
@@ -103,10 +94,8 @@ pub(crate) fn Fn(Decl:ModuleTreeDecl) -> syn::Result<proc_macro2::TokenStream> {
 			if !Rows.iter().any(|Row| SameSurface(Row, Surface)) {
 				return Err(syn::Error::new(
 					proc_macro2::Span::call_site(),
-
 					format!(
 						"ModuleTree: implemented surface `{Surface}` is absent from {}",
-
 						File.display()
 					),
 				));
@@ -123,17 +112,17 @@ pub(crate) fn Fn(Decl:ModuleTreeDecl) -> syn::Result<proc_macro2::TokenStream> {
 		Watches.push(File.to_string_lossy().to_string());
 	}
 
-	let Implemented_Literals:Vec<LitStr> = Implemented
+	let Implemented_Literals: Vec<LitStr> = Implemented
 		.iter()
 		.map(|Each| LitStr::new(Each, proc_macro2::Span::call_site()))
 		.collect();
 
-	let Missing_Literals:Vec<LitStr> = Declared
+	let Missing_Literals: Vec<LitStr> = Declared
 		.iter()
 		.map(|Each| LitStr::new(Each, proc_macro2::Span::call_site()))
 		.collect();
 
-	let Watch_Items:Vec<proc_macro2::TokenStream> = Watches
+	let Watch_Items: Vec<proc_macro2::TokenStream> = Watches
 		.iter()
 		.map(|Each| {
 			let Path = LitStr::new(Each, proc_macro2::Span::call_site());
@@ -177,7 +166,6 @@ pub(crate) fn Fn(Decl:ModuleTreeDecl) -> syn::Result<proc_macro2::TokenStream> {
 }
 
 use quote::quote;
-
 use syn::LitStr;
 
 use crate::Tree::{

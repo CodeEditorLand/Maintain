@@ -11,12 +11,11 @@
 
 /// Parse every family tree into raw items.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Manifest:&Family_Manifest,
+	Manifest: &Family_Manifest,
 ) -> Result<Vec<Raw_Family>, String> {
-
-	let mut Out:Vec<Raw_Family> = Vec::new();
+	let mut Out: Vec<Raw_Family> = Vec::new();
 
 	for Family in &Manifest.Families {
 		let File = LandRoot.join(&Family.Source);
@@ -31,38 +30,31 @@ pub fn Fn(
 			},
 		};
 
-		let mut Items:Vec<Raw_Item> = Vec::new();
+		let mut Items: Vec<Raw_Item> = Vec::new();
 
-		let mut Imports:BBTreeMap<String, BBTreeMap<String, Vec<String>>> =
+		let mut Imports: BBTreeMap<String, BBTreeMap<String, Vec<String>>> =
 			BBTreeMap::new();
 
 		Parse_File(
 			&Family.Name,
-
 			&File,
-
 			&Dir,
-
 			&[],
-
 			&mut Items,
-
 			&mut Imports,
-
 			0,
 		)?;
 
 		if Items.is_empty() {
 			return Err(format!(
 				"family `{}` declares no DTO items",
-
 				Family.Name
 			));
 		}
 
 		Out.push(Raw_Family {
-			Name:Family.Name.to_string(),
-			Outputs:Family.Outputs,
+			Name: Family.Name.to_string(),
+			Outputs: Family.Outputs,
 			Items,
 			Imports,
 		});

@@ -11,15 +11,14 @@
 
 /// Flatten one `use` tree into alias -> normalized path.
 pub fn Fn(
-	Tree:&syn::UseTree,
+	Tree: &syn::UseTree,
 
-	Prefix:&[String],
+	Prefix: &[String],
 
-	Module:&[String],
+	Module: &[String],
 
-	Out:&mut BBTreeMap<String, Vec<String>>,
+	Out: &mut BBTreeMap<String, Vec<String>>,
 ) {
-
 	match Tree {
 		syn::UseTree::Path(Path) => {
 			let mut Next = Prefix.to_vec();
@@ -58,7 +57,6 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use syn::parse::Parser;
 
 use crate::DTO::Parse::Normalize_Use::Fn as Normalize_Use;

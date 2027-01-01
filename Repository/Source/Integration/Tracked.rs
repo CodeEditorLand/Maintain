@@ -11,11 +11,10 @@
 
 /// The remote-tracking branch a local branch tracks, when it tracks one.
 pub(in crate::Integration) fn Fn(
-	Handle:&git2::Repository,
+	Handle: &git2::Repository,
 
-	Branch:&str,
+	Branch: &str,
 ) -> Option<String> {
-
 	let Local = Compositional::Recover! {
 		Result: Handle.find_branch(Branch, git2::BranchType::Local),
 

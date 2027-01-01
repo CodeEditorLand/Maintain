@@ -24,65 +24,60 @@
 /// One binding expectation.
 #[derive(Clone, Debug, Default)]
 pub struct Request {
-
 	/// Expected executable SHA-256 (hex, case-insensitive).
-	pub Expected_SHA256:Option<String>,
+	pub Expected_SHA256: Option<String>,
 
 	/// Expected process id.
-	pub Expected_PID:Option<u32>,
+	pub Expected_PID: Option<u32>,
 
 	/// Expected effective extension root.
-	pub Expected_Extension_Root:Option<String>,
+	pub Expected_Extension_Root: Option<String>,
 
 	/// Whether the real Prettier extension manifest must be valid.
-	pub Require_Prettier:bool,
+	pub Require_Prettier: bool,
 
 	/// Whether a real launch must have been executed.
-	pub Require_Launch:bool,
+	pub Require_Launch: bool,
 
 	/// Observed process id from the launch/attach adapter, when available.
-	pub Process_ID:Option<u32>,
+	pub Process_ID: Option<u32>,
 }
 
 /// One binding gate outcome.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Gate {
-
 	/// Whether every check passed.
-	pub Pass:bool,
+	pub Pass: bool,
 
 	/// Failed check names in check order.
-	pub Failed:Vec<String>,
+	pub Failed: Vec<String>,
 
 	/// Every check name with its boolean outcome, in check order.
-	pub Checks:Vec<(String, bool)>,
+	pub Checks: Vec<(String, bool)>,
 
 	/// JSON projection recorded in the parity report.
-	pub Value:Value,
+	pub Value: Value,
 }
 
 /// Normalizes one path for binding comparison.
-fn Normalize_Path(Text:&str) -> String {
-
+fn Normalize_Path(Text: &str) -> String {
 	Text.trim().replace('\\', "/").trim_end_matches('/').to_ascii_lowercase()
 }
 
 /// Whether two hashes are non-empty and equal ignoring case.
-fn Same_Hash(Left:&str, Right:&str) -> bool {
-
+fn Same_Hash(Left: &str, Right: &str) -> bool {
 	!Left.is_empty() && !Right.is_empty() && Left.eq_ignore_ascii_case(Right)
 }
 
 fn Record(
-	Name:&str,
+	Name: &str,
 
-	Pass:bool,
+	Pass: bool,
 
-	Checks:&mut Vec<(String, bool)>,
+	Checks: &mut Vec<(String, bool)>,
 
-	Failed:&mut Vec<String>,
+	Failed: &mut Vec<String>,
 ) {
-
 	Checks.push((Name.to_string(), Pass));
 
 	if !Pass {
@@ -91,22 +86,22 @@ fn Record(
 }
 
 /// Evaluates the package/process/extension binding gate.
-pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
+pub fn Evaluate(
+	Package: &Value,
+	Extensions: &Value,
+	Request: &Request,
+) -> Gate {
+	let mut Checks: Vec<(String, bool)> = Vec::new();
 
-	let mut Checks:Vec<(String, bool)> = Vec::new();
-
-	let mut Failed:Vec<String> = Vec::new();
+	let mut Failed: Vec<String> = Vec::new();
 
 	Record(
 		"executableExists",
-
 		Package
 			.get("executableExists")
 			.and_then(Value::as_bool)
 			.unwrap_or(false),
-
 		&mut Checks,
-
 		&mut Failed,
 	);
 
@@ -118,11 +113,8 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 
 	Record(
 		"executableSHA256Recorded",
-
 		!Executable_SHA.is_empty(),
-
 		&mut Checks,
-
 		&mut Failed,
 	);
 
@@ -136,11 +128,8 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 	if !Declared.is_empty() {
 		Record(
 			"declaredSHA256Matches",
-
 			Same_Hash(&Declared, &Executable_SHA),
-
 			&mut Checks,
-
 			&mut Failed,
 		);
 	}
@@ -148,11 +137,8 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 	if let Some(Expected) = &Request.Expected_SHA256 {
 		Record(
 			"expectedSHA256Matches",
-
 			Same_Hash(Expected, &Executable_SHA),
-
 			&mut Checks,
-
 			&mut Failed,
 		);
 	}
@@ -160,14 +146,11 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 	if Request.Require_Launch {
 		Record(
 			"launchExecuted",
-
 			Package
 				.get("launchExecuted")
 				.and_then(Value::as_bool)
 				.unwrap_or(false),
-
 			&mut Checks,
-
 			&mut Failed,
 		);
 	}
@@ -183,21 +166,15 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 	if let Some(Expected) = Request.Expected_PID {
 		Record(
 			"processIDRecorded",
-
 			Observed_Process_ID.is_some(),
-
 			&mut Checks,
-
 			&mut Failed,
 		);
 
 		Record(
 			"processIDMatchesExpected",
-
 			Observed_Process_ID == Some(Expected),
-
 			&mut Checks,
-
 			&mut Failed,
 		);
 	} else if let Some(Observed) = Observed_Process_ID {
@@ -206,11 +183,8 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 
 	Record(
 		"extensionDirectoryExists",
-
 		Extensions.get("exists").and_then(Value::as_bool).unwrap_or(false),
-
 		&mut Checks,
-
 		&mut Failed,
 	);
 
@@ -222,11 +196,8 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 	if Request.Require_Prettier {
 		Record(
 			"prettierExtensionValid",
-
 			Prettier_Valid,
-
 			&mut Checks,
-
 			&mut Failed,
 		);
 	}
@@ -237,18 +208,15 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 
 		Record(
 			"effectiveExtensionRootMatches",
-
 			Normalize_Path(Expected_Root) == Normalize_Path(Directory),
-
 			&mut Checks,
-
 			&mut Failed,
 		);
 	}
 
 	let Pass = Failed.is_empty();
 
-	let Check_Map:serde_json::Map<String, Value> = Checks
+	let Check_Map: serde_json::Map<String, Value> = Checks
 		.iter()
 		.map(|(Name, Passed)| {
 			(Name.clone(), serde_json::json!({"pass": Passed}))
@@ -274,37 +242,39 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 	Gate { Pass, Failed, Checks, Value }
 }
 
-
 // Canonical ScenarioRequest Container kind (`Body = Request`).
 Carrier::Define_Container_Kind!(
 	RequestKind,
-
 	"ScenarioRequest",
-
 	Request,
-
-	Columns = ["Expected_SHA256", "Expected_PID", "Expected_Extension_Root", "Require_Prettier", "Require_Launch", "Process_ID"]
+	Columns = [
+		"Expected_SHA256",
+		"Expected_PID",
+		"Expected_Extension_Root",
+		"Require_Prettier",
+		"Require_Launch",
+		"Process_ID"
+	]
 );
 
 /// Canonical Container row for one Request.
 pub type RequestContainer = Carrier::Row<RequestKind>;
 
 impl Request {
-
 	/// Wraps this Request row as one canonical Container row.
 	pub fn As_Container(&self) -> RequestContainer {
-		RequestContainer::From_Body(format!("ScenarioRequest:{}", self.Require_Prettier), self.clone())
+		RequestContainer::From_Body(
+			format!("ScenarioRequest:{}", self.Require_Prettier),
+			self.clone(),
+		)
 	}
 }
 
 // Canonical ScenarioGate Container kind (`Body = Gate`).
 Carrier::Define_Container_Kind!(
 	GateKind,
-
 	"ScenarioGate",
-
 	Gate,
-
 	Columns = ["Pass", "Failed", "Checks", "Value"]
 );
 
@@ -312,10 +282,12 @@ Carrier::Define_Container_Kind!(
 pub type GateContainer = Carrier::Row<GateKind>;
 
 impl Gate {
-
 	/// Wraps this Gate row as one canonical Container row.
 	pub fn As_Container(&self) -> GateContainer {
-		GateContainer::From_Body(format!("ScenarioGate:{}", self.Pass), self.clone())
+		GateContainer::From_Body(
+			format!("ScenarioGate:{}", self.Pass),
+			self.clone(),
+		)
 	}
 }
 

@@ -20,29 +20,30 @@
 /// One domain's claimed and implemented sets.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectSelection {
-
 	/// The domain's module name.
-	pub Domain:String,
+	pub Domain: String,
 
 	/// The exact methods its predicate claims.
-	pub Claimed:Vec<String>,
+	pub Claimed: Vec<String>,
 
 	/// The operations its handler implements.
-	pub Implemented:Vec<String>,
+	pub Implemented: Vec<String>,
 
 	/// Claimed exactly, but with no handler arm.
-	pub Unimplemented:Vec<String>,
+	pub Unimplemented: Vec<String>,
 
 	/// Implemented, but no predicate form accepts it.
-	pub Unclaimed:Vec<String>,
+	pub Unclaimed: Vec<String>,
 }
 
-
 /// Validates one ProjectSelection row: Domain is required.
-pub fn Validate_ProjectSelection(Body:&ProjectSelection) -> Result<(), String> {
-
+pub fn Validate_ProjectSelection(
+	Body: &ProjectSelection,
+) -> Result<(), String> {
 	if Body.Domain.trim().is_empty() {
-		return Err(String::from("DeriveTrackProjectSelection: Domain is required"));
+		return Err(String::from(
+			"DeriveTrackProjectSelection: Domain is required",
+		));
 	}
 
 	Ok(())
@@ -51,13 +52,10 @@ pub fn Validate_ProjectSelection(Body:&ProjectSelection) -> Result<(), String> {
 // Canonical DeriveTrackProjectSelection Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectSelectionKind,
-
 	"DeriveTrackProjectSelection",
-
 	ProjectSelection,
-
-	Columns = ["Domain", "Claimed", "Implemented", "Unimplemented", "Unclaimed"],
-
+	Columns =
+		["Domain", "Claimed", "Implemented", "Unimplemented", "Unclaimed"],
 	Validate = Validate_ProjectSelection
 );
 
@@ -65,10 +63,12 @@ Carrier::Define_Container_Kind!(
 pub type ProjectSelectionContainer = Carrier::Row<ProjectSelectionKind>;
 
 impl ProjectSelection {
-
 	/// Wraps this ProjectSelection row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectSelectionContainer {
-		ProjectSelectionContainer::From_Body(format!("DeriveTrackProjectSelection:{}", self.Domain), self.clone())
+		ProjectSelectionContainer::From_Body(
+			format!("DeriveTrackProjectSelection:{}", self.Domain),
+			self.clone(),
+		)
 	}
 }
 

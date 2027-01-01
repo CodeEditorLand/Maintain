@@ -19,39 +19,33 @@ use super::{
 	Render_JSON,
 	Run_With_Probe,
 	Scope,
- 	SectionReport,
+	SectionReport,
 	Session_Pattern,
 	Trash_Directory,
- 	Validate_Candidate,
- 	Validate_Options,
- 	Validate_Section_Report,
+	Validate_Candidate,
+	Validate_Options,
+	Validate_Section_Report,
 };
 
-fn TempDirectory(Name:&str) -> PathBuf {
-
-	static Next:AtomicUsize = AtomicUsize::new(0);
+fn TempDirectory(Name: &str) -> PathBuf {
+	static Next: AtomicUsize = AtomicUsize::new(0);
 
 	TestSupport::Scratch::Dir::Fn(
 		"land-clean",
-
 		&format!("{Name}-{}", Next.fetch_add(1, Ordering::Relaxed)),
 	)
 }
 
-fn Write_File(Path:&Path, Bytes:usize) {
-
+fn Write_File(Path: &Path, Bytes: usize) {
 	let Parent = Path.parent().expect("write parent");
 
-	let Name = Path
-		.file_name()
-		.and_then(|Each| Each.to_str())
-		.expect("write name");
+	let Name =
+		Path.file_name().and_then(|Each| Each.to_str()).expect("write name");
 
 	TestSupport::Scratch::Write::Fn(Parent, Name, &"0".repeat(Bytes));
 }
 
-fn Create_Session(Directory:&Path, Name:&str, Bytes:usize) -> PathBuf {
-
+fn Create_Session(Directory: &Path, Name: &str, Bytes: usize) -> PathBuf {
 	let Full = Directory.join(Name);
 
 	std::fs::create_dir_all(&Full).expect("create session");
@@ -64,29 +58,27 @@ fn Create_Session(Directory:&Path, Name:&str, Bytes:usize) -> PathBuf {
 
 fn Tick() { std::thread::sleep(std::time::Duration::from_millis(12)); }
 
-fn Quiet_Options(Scope:Scope, Apply:bool) -> Options {
-
+fn Quiet_Options(Scope: Scope, Apply: bool) -> Options {
 	Options {
 		Scope,
 
 		Apply,
 
-		Force:true,
+		Force: true,
 
-		Keep:1,
+		Keep: 1,
 
-		TargetDir:None,
+		TargetDir: None,
 
-		Profile:None,
+		Profile: None,
 
-		Budget:None,
+		Budget: None,
 
-		JSON:false,
+		JSON: false,
 	}
 }
 
-fn Run_Quiet(Root:&Path, Options:&Options) -> super::Report {
-
+fn Run_Quiet(Root: &Path, Options: &Options) -> super::Report {
 	let Probe = || Vec::<String>::new();
 
 	Run_With_Probe(Root, Options, &Probe)
@@ -94,33 +86,30 @@ fn Run_Quiet(Root:&Path, Options:&Options) -> super::Report {
 
 #[test]
 fn MissingTargetDirectoryReturnsOne() {
-
 	let Root = TempDirectory("missing");
 
 	assert_eq!(
 		Run_Quiet(
 			&Root,
-
 			&Options {
-				Scope:Scope::Incremental,
+				Scope: Scope::Incremental,
 
-				Apply:false,
+				Apply: false,
 
-				Force:true,
+				Force: true,
 
-				Keep:1,
+				Keep: 1,
 
-				TargetDir:Some(Root.join("NoSuchTarget")),
+				TargetDir: Some(Root.join("NoSuchTarget")),
 
-				Profile:None,
+				Profile: None,
 
-				Budget:None,
+				Budget: None,
 
-				JSON:false,
+				JSON: false,
 			},
 		)
 		.ExitCode,
-
 		1
 	);
 
@@ -129,7 +118,6 @@ fn MissingTargetDirectoryReturnsOne() {
 
 #[test]
 fn DryRunKeepsEverySessionAndApplyRemovesStaleOnes() {
-
 	let Root = TempDirectory("apply");
 
 	let Target = Root.join("Target");
@@ -187,7 +175,6 @@ fn DryRunKeepsEverySessionAndApplyRemovesStaleOnes() {
 
 #[test]
 fn KeepKeepsNewestPerCratePerProfile() {
-
 	let Root = TempDirectory("keep");
 
 	let Target = Root.join("Target");
@@ -227,7 +214,8 @@ fn KeepKeepsNewestPerCratePerProfile() {
 	let ReleaseMountainNewest =
 		Create_Session(&Release, "LibraryMountain-eeeeeeee-release", 1000);
 
-	let Options = Options { Keep:2, ..Quiet_Options(Scope::Incremental, true) };
+	let Options =
+		Options { Keep: 2, ..Quiet_Options(Scope::Incremental, true) };
 
 	let Report = Run_Quiet(&Root, &Options);
 
@@ -262,19 +250,16 @@ fn KeepKeepsNewestPerCratePerProfile() {
 
 #[test]
 fn NoTwelveSessionCapRemovesEveryStaleSession() {
-
 	let Root = TempDirectory("nocap");
 
 	let Incremental = Root.join("Target").join("debug").join("incremental");
 
-	let mut Sessions:Vec<PathBuf> = Vec::new();
+	let mut Sessions: Vec<PathBuf> = Vec::new();
 
 	for Index in 0..21u32 {
 		Sessions.push(Create_Session(
 			&Incremental,
-
 			&format!("LibraryMountain-{Index:08x}-debug"),
-
 			64,
 		));
 
@@ -298,9 +283,7 @@ fn NoTwelveSessionCapRemovesEveryStaleSession() {
 	for Session in Sessions.iter().take(20) {
 		assert!(
 			!Session.exists(),
-
 			"stale session survived: {}",
-
 			Session.display()
 		);
 	}
@@ -310,7 +293,6 @@ fn NoTwelveSessionCapRemovesEveryStaleSession() {
 			.expect("read incremental")
 			.filter_map(Result::ok)
 			.count(),
-
 		1
 	);
 
@@ -321,7 +303,6 @@ fn NoTwelveSessionCapRemovesEveryStaleSession() {
 
 #[test]
 fn ActiveBuildGuardRefusesWithoutForceAndAllowsWithForce() {
-
 	let Root = TempDirectory("guard");
 
 	let Target = Root.join("Target");
@@ -337,9 +318,9 @@ fn ActiveBuildGuardRefusesWithoutForceAndAllowsWithForce() {
 		Create_Session(&Incremental, "LibraryMountain-bbbbbbbb-debug", 512);
 
 	let Guarded = Options {
-		Apply:true,
+		Apply: true,
 
-		Force:false,
+		Force: false,
 
 		..Quiet_Options(Scope::Incremental, true)
 	};
@@ -364,7 +345,7 @@ fn ActiveBuildGuardRefusesWithoutForceAndAllowsWithForce() {
 
 	assert!(!Target.join(Trash_Directory).exists());
 
-	let Forced = Options { Force:true, ..Guarded.clone() };
+	let Forced = Options { Force: true, ..Guarded.clone() };
 
 	let Report = Run_With_Probe(&Root, &Forced, &Probe);
 
@@ -383,7 +364,6 @@ fn ActiveBuildGuardRefusesWithoutForceAndAllowsWithForce() {
 
 #[test]
 fn ActiveBuildGuardRechecksImmediatelyBeforeDeleting() {
-
 	let Root = TempDirectory("recheck");
 
 	let Target = Root.join("Target");
@@ -399,9 +379,9 @@ fn ActiveBuildGuardRechecksImmediatelyBeforeDeleting() {
 		Create_Session(&Incremental, "LibraryMountain-bbbbbbbb-debug", 512);
 
 	let Guarded = Options {
-		Apply:true,
+		Apply: true,
 
-		Force:false,
+		Force: false,
 
 		..Quiet_Options(Scope::Incremental, true)
 	};
@@ -437,29 +417,20 @@ fn ActiveBuildGuardRechecksImmediatelyBeforeDeleting() {
 
 #[test]
 fn ActiveProcessParsingExcludesOwnPID() {
-
 	assert_eq!(
 		super::Parse_Windows_Tasklist(
 			concat!(
 				"\"cargo.exe\",\"4242\",\"Console\",\"1\",\"10,000 K\"\r\n",
-
 				"\"maintain.exe\",\"100\",\"Console\",\"1\",\"10,000 K\"\r\n",
-
 				"\"Rest.exe\",\"77\",\"Console\",\"1\",\"10,000 K\"\r\n",
-
 				"\"notepad.exe\",\"88\",\"Console\",\"1\",\"10,000 K\"\r\n",
-
 				"\"rustc.exe\",\"99\",\"Console\",\"1\",\"10,000 K\"\r\n"
 			),
-
 			100
 		),
-
 		vec![
 			"cargo.exe(4242)".to_string(),
-
 			"rest.exe(77)".to_string(),
-
 			"rustc.exe(99)".to_string(),
 		]
 	);
@@ -467,7 +438,6 @@ fn ActiveProcessParsingExcludesOwnPID() {
 
 #[test]
 fn JSONReportIsMachineReadable() {
-
 	let Root = TempDirectory("json");
 
 	let Incremental = Root.join("Target").join("debug").join("incremental");
@@ -481,13 +451,13 @@ fn JSONReportIsMachineReadable() {
 		Create_Session(&Incremental, "LibraryMountain-bbbbbbbb-debug", 512);
 
 	let Options =
-		Options { JSON:true, ..Quiet_Options(Scope::Incremental, false) };
+		Options { JSON: true, ..Quiet_Options(Scope::Incremental, false) };
 
 	let Report = Run_Quiet(&Root, &Options);
 
 	let Text = Render_JSON(&Report).expect("render json");
 
-	let Value:serde_json::Value =
+	let Value: serde_json::Value =
 		serde_json::from_str(&Text).expect("parse json");
 
 	assert_eq!(Value["schema"].as_str(), Some("land.maintain-clean/v1"));
@@ -512,25 +482,22 @@ fn JSONReportIsMachineReadable() {
 
 	assert_eq!(
 		Value["sections"][0]["candidates"][0]["name"].as_str(),
-
 		Some("LibraryMountain-aaaaaaaa-debug")
 	);
 
 	assert_eq!(
 		Value["sections"][0]["candidates"][0]["selected"].as_bool(),
-
 		Some(true)
 	);
 
 	assert_eq!(
 		Value["sections"][0]["candidates"][0]["removed"].as_bool(),
-
 		Some(false)
 	);
 
 	assert!(Older.exists());
 
-	let Refused = Options { Apply:true, Force:false, ..Options.clone() };
+	let Refused = Options { Apply: true, Force: false, ..Options.clone() };
 
 	let Probe = || vec!["cargo.exe(1)".to_string()];
 
@@ -538,7 +505,7 @@ fn JSONReportIsMachineReadable() {
 
 	let Text = Render_JSON(&Refused).expect("render refused json");
 
-	let Value:serde_json::Value =
+	let Value: serde_json::Value =
 		serde_json::from_str(&Text).expect("parse refused json");
 
 	assert_eq!(Value["refused"].as_bool(), Some(true));
@@ -554,7 +521,6 @@ fn JSONReportIsMachineReadable() {
 
 #[test]
 fn ParseBudgetAcceptsBytesAndBinarySuffixes() {
-
 	assert_eq!(Parse_Bytes("1024").expect("bytes"), 1024);
 
 	assert_eq!(Parse_Bytes("2KiB").expect("KiB"), 2048);
@@ -578,7 +544,6 @@ fn ParseBudgetAcceptsBytesAndBinarySuffixes() {
 
 #[test]
 fn BudgetSelectsLargestCandidatesUntilUnderBudget() {
-
 	let Root = TempDirectory("budget");
 
 	let Target = Root.join("Target");
@@ -603,7 +568,7 @@ fn BudgetSelectsLargestCandidatesUntilUnderBudget() {
 		Create_Session(&Incremental, "LibraryMountain-ffffffff-debug", 512);
 
 	let Dry = Options {
-		Budget:Some(10240),
+		Budget: Some(10240),
 
 		..Quiet_Options(Scope::Incremental, false)
 	};
@@ -633,7 +598,6 @@ fn BudgetSelectsLargestCandidatesUntilUnderBudget() {
 
 	assert_eq!(
 		Report.Sections[0].Candidates[0].Name,
-
 		"LibraryMountain-aaaaaaaa-debug"
 	);
 
@@ -645,7 +609,7 @@ fn BudgetSelectsLargestCandidatesUntilUnderBudget() {
 
 	assert!(StaleSmall.exists());
 
-	let Applied = Options { Apply:true, ..Dry.clone() };
+	let Applied = Options { Apply: true, ..Dry.clone() };
 
 	let Report = Run_Quiet(&Root, &Applied);
 
@@ -671,7 +635,7 @@ fn BudgetSelectsLargestCandidatesUntilUnderBudget() {
 
 	// Budget 1000 cannot be met: the only remaining stale session is removed
 	// and the report says the projected footprint still exceeds the budget.
-	let Unmet = Options { Apply:true, Budget:Some(1000), ..Dry.clone() };
+	let Unmet = Options { Apply: true, Budget: Some(1000), ..Dry.clone() };
 
 	let Report = Run_Quiet(&Root, &Unmet);
 
@@ -698,7 +662,6 @@ fn BudgetSelectsLargestCandidatesUntilUnderBudget() {
 
 #[test]
 fn TempAndCacheScopesCleanOnlyTheirOwnEntries() {
-
 	let Root = TempDirectory("temp-cache");
 
 	let Target = Root.join("Target");
@@ -724,9 +687,7 @@ fn TempAndCacheScopesCleanOnlyTheirOwnEntries() {
 
 	let Session = Create_Session(
 		&Target.join("debug").join("incremental"),
-
 		"LibraryMountain-aaaaaaaa-debug",
-
 		1024,
 	);
 
@@ -787,7 +748,6 @@ fn TempAndCacheScopesCleanOnlyTheirOwnEntries() {
 
 #[test]
 fn AllScopeCleansIncrementalTempAndCacheTogether() {
-
 	let Root = TempDirectory("all");
 
 	let Target = Root.join("Target");
@@ -808,7 +768,6 @@ fn AllScopeCleansIncrementalTempAndCacheTogether() {
 
 	Write_File(
 		&Target.join("build-reactor").join("bundle-cache").join("cache.bin"),
-
 		2048,
 	);
 
@@ -849,7 +808,6 @@ fn AllScopeCleansIncrementalTempAndCacheTogether() {
 
 #[test]
 fn ProfileFilterRestrictsIncrementalScopeAndRejectsUnsafeNames() {
-
 	let Root = TempDirectory("profile");
 
 	let Target = Root.join("Target");
@@ -877,7 +835,7 @@ fn ProfileFilterRestrictsIncrementalScopeAndRejectsUnsafeNames() {
 		Create_Session(&Release, "LibraryMountain-dddddddd-release", 512);
 
 	let DebugOnly = Options {
-		Profile:Some("debug".to_string()),
+		Profile: Some("debug".to_string()),
 
 		..Quiet_Options(Scope::Incremental, true)
 	};
@@ -898,19 +856,15 @@ fn ProfileFilterRestrictsIncrementalScopeAndRejectsUnsafeNames() {
 
 	for Bad in [
 		"../debug",
-
 		"debug/../release",
-
 		"",
-
 		".land-clean-trash",
-
 		"debug\\release",
 	] {
 		let BadOptions = Options {
-			Profile:Some(Bad.to_string()),
+			Profile: Some(Bad.to_string()),
 
-			Apply:true,
+			Apply: true,
 
 			..Quiet_Options(Scope::Incremental, true)
 		};
@@ -923,7 +877,7 @@ fn ProfileFilterRestrictsIncrementalScopeAndRejectsUnsafeNames() {
 	}
 
 	let TempWithProfile = Options {
-		Profile:Some("debug".to_string()),
+		Profile: Some("debug".to_string()),
 
 		..Quiet_Options(Scope::Temp, true)
 	};
@@ -937,7 +891,7 @@ fn ProfileFilterRestrictsIncrementalScopeAndRejectsUnsafeNames() {
 	assert!(ReleaseOld.exists());
 
 	let ReleaseOnly = Options {
-		Profile:Some("release".to_string()),
+		Profile: Some("release".to_string()),
 
 		..Quiet_Options(Scope::Incremental, true)
 	};
@@ -957,7 +911,6 @@ fn ProfileFilterRestrictsIncrementalScopeAndRejectsUnsafeNames() {
 
 #[test]
 fn ApplyIsIdempotentAndRetriesLeftoverTrash() {
-
 	let Root = TempDirectory("idempotent");
 
 	let Target = Root.join("Target");
@@ -974,7 +927,6 @@ fn ApplyIsIdempotentAndRetriesLeftoverTrash() {
 
 	Write_File(
 		&Target.join(Trash_Directory).join("run-old").join("leftover.bin"),
-
 		512,
 	);
 
@@ -1007,7 +959,6 @@ fn ApplyIsIdempotentAndRetriesLeftoverTrash() {
 
 #[test]
 fn RemoveCandidateRejectsPathOutsideExpectedParent() {
-
 	let Root = TempDirectory("escape");
 
 	let Target = Root.join("Target");
@@ -1017,31 +968,31 @@ fn RemoveCandidateRejectsPathOutsideExpectedParent() {
 	Write_File(&Outside, 64);
 
 	let Candidate = Candidate {
-		Kind:"incremental".to_string(),
+		Kind: "incremental".to_string(),
 
-		Profile:Some("debug".to_string()),
+		Profile: Some("debug".to_string()),
 
-		Crate:Some("LibraryMountain".to_string()),
+		Crate: Some("LibraryMountain".to_string()),
 
-		Mode:Some("debug".to_string()),
+		Mode: Some("debug".to_string()),
 
-		Name:"outside.bin".to_string(),
+		Name: "outside.bin".to_string(),
 
-		Bytes:64,
+		Bytes: 64,
 
-		MtimeMs:0,
+		MtimeMs: 0,
 
-		Path:Outside.to_string_lossy().to_string(),
+		Path: Outside.to_string_lossy().to_string(),
 
-		Selected:true,
+		Selected: true,
 
-		Removed:false,
+		Removed: false,
 
-		Parent:Target.join("debug").join("incremental"),
+		Parent: Target.join("debug").join("incremental"),
 
-		Full:Outside.clone(),
+		Full: Outside.clone(),
 
-		IsDirectory:false,
+		IsDirectory: false,
 	};
 
 	let RunDir = Target.join(Trash_Directory).join("run-test");
@@ -1055,7 +1006,6 @@ fn RemoveCandidateRejectsPathOutsideExpectedParent() {
 
 #[test]
 fn SessionPatternSplitsCrateHashAndMode() {
-
 	let Pattern = Hosted::Regex::Compile::Fn(Session_Pattern).expect("regex");
 
 	let Capture =
@@ -1069,17 +1019,16 @@ fn SessionPatternSplitsCrateHashAndMode() {
 
 	assert!(Pattern.captures("plain-name").is_none());
 
-	let _:&Path = Path::new("Target");
+	let _: &Path = Path::new("Target");
 }
 
 #[test]
 fn ParallelSizeScanMatchesSequentialDirectoryBytes() {
-
 	let Root = TempDirectory("parallel-size");
 
 	let Target = Root.join("Target");
 
-	let mut Expected:Vec<(String, u64)> = Vec::new();
+	let mut Expected: Vec<(String, u64)> = Vec::new();
 
 	let mut Sequence = 0u64;
 
@@ -1105,21 +1054,18 @@ fn ParallelSizeScanMatchesSequentialDirectoryBytes() {
 
 				std::fs::write(
 					Full.join("session.bin"),
-
 					vec![0u8; Root_Bytes as usize],
 				)
 				.expect("root file");
 
 				std::fs::write(
 					Full.join("nested").join("object.o"),
-
 					vec![0u8; Nested_Bytes as usize],
 				)
 				.expect("nested file");
 
 				std::fs::write(
 					Full.join("nested").join("deeper").join("dep.d"),
-
 					vec![0u8; Deep_Bytes as usize],
 				)
 				.expect("deep file");
@@ -1145,7 +1091,7 @@ fn ParallelSizeScanMatchesSequentialDirectoryBytes() {
 
 	assert_eq!(Report.SelectedCount, Expected.len());
 
-	let Expected_Total:u64 = Expected.iter().map(|Each| Each.1).sum();
+	let Expected_Total: u64 = Expected.iter().map(|Each| Each.1).sum();
 
 	assert_eq!(Report.CandidateBytes, Expected_Total);
 
@@ -1161,9 +1107,7 @@ fn ParallelSizeScanMatchesSequentialDirectoryBytes() {
 
 			assert_eq!(
 				Candidate.Bytes, Sequential,
-
 				"candidate {} bytes must equal the sequential directory sum",
-
 				Candidate.Name
 			);
 
@@ -1184,7 +1128,6 @@ fn ParallelSizeScanMatchesSequentialDirectoryBytes() {
 
 #[test]
 fn BuildGcHookIsOffByDefaultAndParsesExplicitModes() {
-
 	assert_eq!(Build_Gc_Mode_From_Value(None), Build_Gc_Mode::Off);
 
 	assert_eq!(Build_Gc_Mode_From_Value(Some("")), Build_Gc_Mode::Off);
@@ -1195,7 +1138,6 @@ fn BuildGcHookIsOffByDefaultAndParsesExplicitModes() {
 
 	assert_eq!(
 		Build_Gc_Mode_From_Value(Some("dry-run")),
-
 		Build_Gc_Mode::DryRun
 	);
 
@@ -1207,76 +1149,131 @@ fn BuildGcHookIsOffByDefaultAndParsesExplicitModes() {
 
 	assert_eq!(
 		Build_Gc_Mode_From_Value(Some("unexpected")),
-
 		Build_Gc_Mode::Off
 	);
 }
 
 #[test]
 fn ValidateHooksRefuseEmptyNamesIncompleteRowsAndCountMismatches() {
-
 	assert!(Validate_Options(&Options::default()).is_ok());
 
-	assert!(Validate_Options(&Options { Keep:0, ..Options::default() }).is_err());
+	assert!(
+		Validate_Options(&Options { Keep: 0, ..Options::default() }).is_err()
+	);
 
-	assert!(Validate_Options(&Options { Budget:Some(0), ..Options::default() }).is_err());
+	assert!(
+		Validate_Options(&Options { Budget: Some(0), ..Options::default() })
+			.is_err()
+	);
 
 	let Complete = Candidate {
-		Kind:String::from("Session"),
+		Kind: String::from("Session"),
 
-		Profile:None,
+		Profile: None,
 
-		Crate:None,
+		Crate: None,
 
-		Mode:None,
+		Mode: None,
 
-		Name:String::from("LibraryMountain-a1b2c3d4-debug"),
+		Name: String::from("LibraryMountain-a1b2c3d4-debug"),
 
-		Bytes:1,
+		Bytes: 1,
 
-		MtimeMs:0,
+		MtimeMs: 0,
 
-		Path:String::from("Target/debug/incremental/LibraryMountain-a1b2c3d4-debug"),
+		Path: String::from(
+			"Target/debug/incremental/LibraryMountain-a1b2c3d4-debug",
+		),
 
-		Selected:true,
+		Selected: true,
 
-		Removed:false,
+		Removed: false,
 
-		Parent:PathBuf::from("Target/debug/incremental"),
+		Parent: PathBuf::from("Target/debug/incremental"),
 
-		Full:PathBuf::from("Target/debug/incremental/LibraryMountain-a1b2c3d4-debug"),
+		Full: PathBuf::from(
+			"Target/debug/incremental/LibraryMountain-a1b2c3d4-debug",
+		),
 
-		IsDirectory:true,
+		IsDirectory: true,
 	};
 
 	assert!(Validate_Candidate(&Complete).is_ok());
 
 	for (Kind, Name, Path) in [
-		("", "LibraryMountain-a1b2c3d4-debug", "Target/debug/incremental/LibraryMountain-a1b2c3d4-debug"),
-
-		("Session", "", "Target/debug/incremental/LibraryMountain-a1b2c3d4-debug"),
-
+		(
+			"",
+			"LibraryMountain-a1b2c3d4-debug",
+			"Target/debug/incremental/LibraryMountain-a1b2c3d4-debug",
+		),
+		(
+			"Session",
+			"",
+			"Target/debug/incremental/LibraryMountain-a1b2c3d4-debug",
+		),
 		("Session", "LibraryMountain-a1b2c3d4-debug", ""),
 	] {
 		let Invalid = Candidate {
-			Kind:String::from(Kind),
+			Kind: String::from(Kind),
 
-			Name:String::from(Name),
+			Name: String::from(Name),
 
-			Path:String::from(Path),
+			Path: String::from(Path),
 			..Complete.clone()
 		};
 
-		assert!(Validate_Candidate(&Invalid).is_err(), "empty Kind, Name or Path must be refused");
+		assert!(
+			Validate_Candidate(&Invalid).is_err(),
+			"empty Kind, Name or Path must be refused"
+		);
 	}
 
-	assert!(Validate_Candidate(&Candidate { Removed:true, Selected:false, ..Complete }).is_err());
+	assert!(
+		Validate_Candidate(&Candidate {
+			Removed: true,
+			Selected: false,
+			..Complete
+		})
+		.is_err()
+	);
 
-	assert!(Validate_Section_Report(&SectionReport { Kind:String::from("Incremental"), Path:String::from("Target/debug/incremental"), CandidateCount:1, SelectedCount:1, ..SectionReport::default() }).is_ok());
+	assert!(
+		Validate_Section_Report(&SectionReport {
+			Kind: String::from("Incremental"),
+			Path: String::from("Target/debug/incremental"),
+			CandidateCount: 1,
+			SelectedCount: 1,
+			..SectionReport::default()
+		})
+		.is_ok()
+	);
 
-	assert!(Validate_Section_Report(&SectionReport { Kind:String::new(), Path:String::from("Target/debug/incremental"), ..SectionReport::default() }).is_err());
+	assert!(
+		Validate_Section_Report(&SectionReport {
+			Kind: String::new(),
+			Path: String::from("Target/debug/incremental"),
+			..SectionReport::default()
+		})
+		.is_err()
+	);
 
-	assert!(Validate_Section_Report(&SectionReport { Kind:String::from("Incremental"), Path:String::new(), ..SectionReport::default() }).is_err());
+	assert!(
+		Validate_Section_Report(&SectionReport {
+			Kind: String::from("Incremental"),
+			Path: String::new(),
+			..SectionReport::default()
+		})
+		.is_err()
+	);
 
-	assert!(Validate_Section_Report(&SectionReport { Kind:String::from("Incremental"), Path:String::from("Target/debug/incremental"), CandidateCount:1, SelectedCount:2, ..SectionReport::default() }).is_err());
+	assert!(
+		Validate_Section_Report(&SectionReport {
+			Kind: String::from("Incremental"),
+			Path: String::from("Target/debug/incremental"),
+			CandidateCount: 1,
+			SelectedCount: 2,
+			..SectionReport::default()
+		})
+		.is_err()
+	);
 }

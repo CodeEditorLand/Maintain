@@ -19,8 +19,7 @@ use std::path::Path;
 /// Canonical bytes of the store-backed contribution tables, for derivation
 /// fingerprinting. The rows are read from `Target/Knowledge.redb`; the store
 /// is the only home of these tables.
-pub fn Store_Rows(Root:&Path) -> Result<Vec<(&'static str, Vec<u8>)>, String> {
-
+pub fn Store_Rows(Root: &Path) -> Result<Vec<(&'static str, Vec<u8>)>, String> {
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Commands = Store::Contract::Command::Read(&Store)
@@ -35,20 +34,16 @@ pub fn Store_Rows(Root:&Path) -> Result<Vec<(&'static str, Vec<u8>)>, String> {
 	let ExtensionPoints = Store::Interface::ExtensionPoint::Read(&Store)
 		.map_err(|Why| format!("contribution extensionpoints fact: {Why}"))?;
 
-	let mut Out:Vec<(&'static str, Vec<u8>)> = Vec::with_capacity(5);
+	let mut Out: Vec<(&'static str, Vec<u8>)> = Vec::with_capacity(5);
 
 	for (Name, Bytes) in [
 		("commands", serde_json::to_vec(&Commands)),
-
 		("menus", serde_json::to_vec(&Menus)),
-
 		("keybindings", serde_json::to_vec(&Keybindings)),
-
 		("extensionpoints", serde_json::to_vec(&ExtensionPoints)),
 	] {
 		Out.push((
 			Name,
-
 			Bytes.map_err(|Why| {
 				format!("contribution {Name} fingerprint: {Why}")
 			})?,
@@ -57,7 +52,6 @@ pub fn Store_Rows(Root:&Path) -> Result<Vec<(&'static str, Vec<u8>)>, String> {
 
 	Out.push((
 		"contributions",
-
 		serde_json::to_vec(
 			&Store::Upstream::Contribution::Value(&Store)
 				.map_err(|Why| format!("contribution fact: {Why}"))?,

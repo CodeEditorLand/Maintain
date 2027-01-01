@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `OriginGit`: a pinned commit: these bytes belong to that revision because Git
-//!   says so; `Open` opens one commit and `ImplSource` reads its tree.
+//! - `OriginGit`: a pinned commit: these bytes belong to that revision because
+//!   Git says so; `Open` opens one commit and `ImplSource` reads its tree.
 //!
 //! ## Limits
 //!
@@ -21,22 +21,18 @@ pub mod Open;
 /// observation depend on state the pin does not name.
 #[derive(Clone)]
 pub struct OriginGit {
+	Repository: Arc<git2::Repository>,
 
-	Repository:Arc<git2::Repository>,
+	Revision: String,
 
-	Revision:String,
-
-	Tree:git2::Oid,
+	Tree: git2::Oid,
 }
 
 // Canonical OracleOriginGit Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	OriginGitKind,
-
 	"OracleOriginGit",
-
 	OriginGit,
-
 	Columns = ["Repository", "Revision", "Tree"]
 );
 
@@ -44,10 +40,12 @@ Carrier::Define_Container_Kind!(
 pub type OriginGitContainer = Carrier::Row<OriginGitKind>;
 
 impl OriginGit {
-
 	/// Wraps this OriginGit row as one canonical Container row.
 	pub fn As_Container(&self) -> OriginGitContainer {
-		OriginGitContainer::From_Body(format!("OracleOriginGit:{}", self.Revision), self.clone())
+		OriginGitContainer::From_Body(
+			format!("OracleOriginGit:{}", self.Revision),
+			self.clone(),
+		)
 	}
 }
 

@@ -16,11 +16,10 @@
 /// Returns `Err` when `Text` does not parse, the `Const` constant is absent or
 /// its initialiser is not a string tuple array.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Path:&str,
+	Path: &str,
 ) -> Result<Vec<crate::Define::Project::Row::ProjectRowRow>, Vec<String>> {
-
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));

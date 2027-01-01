@@ -40,7 +40,6 @@
 //!   with the source; the tracked lowering itself performs no Git I/O.
 
 impl super::DemandSession {
-
 	/// Resolve the class imports of one pinned module, dependencies first.
 	///
 	/// # Errors
@@ -50,15 +49,15 @@ impl super::DemandSession {
 	pub(super) fn Imported(
 		&self,
 
-		Locator:&str,
+		Locator: &str,
 
-		Text:&str,
+		Text: &str,
 	) -> Result<Vec<Dependency>, String> {
-		let mut Ordered:Vec<Dependency> = Vec::new();
+		let mut Ordered: Vec<Dependency> = Vec::new();
 
-		let mut Active:Vec<String> = Vec::new();
+		let mut Active: Vec<String> = Vec::new();
 
-		let mut Wanted:Vec<(String, Vec<String>)> = Vec::new();
+		let mut Wanted: Vec<(String, Vec<String>)> = Vec::new();
 
 		let Modules = self.Modules(Locator, Text)?;
 
@@ -71,23 +70,25 @@ impl super::DemandSession {
 	fn Modules(
 		&self,
 
-		Locator:&str,
+		Locator: &str,
 
-		Text:&str,
+		Text: &str,
 	) -> Result<Vec<(String, String, Vec<String>)>, String> {
 		let Bindings =
-			::DeriveEditor::Editor::Extract::Import::ReadBindings::Fn(Text, Locator)
-				.map_err(|Errors| {
-					format!("{Locator} did not parse: {}", Errors.join("; "))
-				})?;
+			::DeriveEditor::Editor::Extract::Import::ReadBindings::Fn(
+				Text, Locator,
+			)
+			.map_err(|Errors| {
+				format!("{Locator} did not parse: {}", Errors.join("; "))
+			})?;
 
-		let mut Out:Vec<(String, String, Vec<String>)> = Vec::new();
+		let mut Out: Vec<(String, String, Vec<String>)> = Vec::new();
 
 		for Each in Bindings {
 			// A named import asks for its imported name, a default import for
 			// the target's default export, and a namespace import for each
 			// member the importer actually reads through the binding.
-			let Requested:Vec<(String, bool)> = match Each.Kind {
+			let Requested: Vec<(String, bool)> = match Each.Kind {
 				Kind::Named => vec![(Each.Name.clone(), false)],
 
 				Kind::Default => vec![(Each.Name.clone(), true)],
@@ -99,7 +100,6 @@ impl super::DemandSession {
 					.map_err(|Errors| {
 						format!(
 							"{Locator} did not parse: {}",
-
 							Errors.join("; ")
 						)
 					})?
@@ -121,7 +121,7 @@ impl super::DemandSession {
 						Err(_) => continue,
 					};
 
-					let mut Visiting:Vec<String> = Vec::new();
+					let mut Visiting: Vec<String> = Vec::new();
 
 					let (Path, Text, ResolvedName) = match match IsDefault {
 						true => {
@@ -131,11 +131,8 @@ impl super::DemandSession {
 						false => {
 							self.Resolve(
 								&Candidate,
-
 								&Declared,
-
 								&Name,
-
 								&mut Visiting,
 							)?
 						},
@@ -148,7 +145,6 @@ impl super::DemandSession {
 					match Out
 						.iter()
 						.position(|Each| Each.0.as_str() == Path.as_str())
-
 					{
 						Some(Index) => {
 							if !Out[Index].2.contains(&ResolvedName) {
@@ -172,13 +168,13 @@ impl super::DemandSession {
 	fn Resolve(
 		&self,
 
-		Locator:&str,
+		Locator: &str,
 
-		Text:&str,
+		Text: &str,
 
-		Name:&str,
+		Name: &str,
 
-		Visiting:&mut Vec<String>,
+		Visiting: &mut Vec<String>,
 	) -> Result<Option<(String, String, String)>, String> {
 		let Key = format!("{Locator}#{Name}");
 
@@ -199,26 +195,25 @@ impl super::DemandSession {
 	fn ResolveInner(
 		&self,
 
-		Locator:&str,
+		Locator: &str,
 
-		Text:&str,
+		Text: &str,
 
-		Name:&str,
+		Name: &str,
 
-		Visiting:&mut Vec<String>,
+		Visiting: &mut Vec<String>,
 	) -> Result<Option<(String, String, String)>, String> {
-		let Exports =
-			::DeriveEditor::Editor::Extract::Import::ReadExports::Fn(Text, Locator)
-				.map_err(|Errors| {
-				format!("{Locator} did not parse: {}", Errors.join("; "))
-			})?;
+		let Exports = ::DeriveEditor::Editor::Extract::Import::ReadExports::Fn(
+			Text, Locator,
+		)
+		.map_err(|Errors| {
+			format!("{Locator} did not parse: {}", Errors.join("; "))
+		})?;
 
 		if Exports.Class.iter().any(|Each| Each.as_str() == Name) {
 			return Ok(Some((
 				Locator.to_string(),
-
 				Text.to_string(),
-
 				Name.to_string(),
 			)));
 		}
@@ -260,11 +255,11 @@ impl super::DemandSession {
 	fn Default(
 		&self,
 
-		Locator:&str,
+		Locator: &str,
 
-		Text:&str,
+		Text: &str,
 
-		Visiting:&mut Vec<String>,
+		Visiting: &mut Vec<String>,
 	) -> Result<Option<(String, String, String)>, String> {
 		let Key = format!("{Locator}#default");
 
@@ -285,24 +280,23 @@ impl super::DemandSession {
 	fn DefaultInner(
 		&self,
 
-		Locator:&str,
+		Locator: &str,
 
-		Text:&str,
+		Text: &str,
 
-		Visiting:&mut Vec<String>,
+		Visiting: &mut Vec<String>,
 	) -> Result<Option<(String, String, String)>, String> {
-		let Exports =
-			::DeriveEditor::Editor::Extract::Import::ReadExports::Fn(Text, Locator)
-				.map_err(|Errors| {
-				format!("{Locator} did not parse: {}", Errors.join("; "))
-			})?;
+		let Exports = ::DeriveEditor::Editor::Extract::Import::ReadExports::Fn(
+			Text, Locator,
+		)
+		.map_err(|Errors| {
+			format!("{Locator} did not parse: {}", Errors.join("; "))
+		})?;
 
 		if let Some(Name) = &Exports.Default {
 			return Ok(Some((
 				Locator.to_string(),
-
 				Text.to_string(),
-
 				Name.clone(),
 			)));
 		}
@@ -338,19 +332,18 @@ impl super::DemandSession {
 	fn Follow(
 		&self,
 
-		Locator:&str,
+		Locator: &str,
 
-		From:&str,
+		From: &str,
 
-		Name:&str,
+		Name: &str,
 
-		IsDefault:bool,
+		IsDefault: bool,
 
-		Visiting:&mut Vec<String>,
+		Visiting: &mut Vec<String>,
 	) -> Result<Option<(String, String, String)>, String> {
 		for Candidate in
 			crate::Demand::Evaluation::Locate::Specifier(Locator, From)
-
 		{
 			let Declared = match self.Read(&Candidate) {
 				Ok(It) => It,
@@ -376,13 +369,13 @@ impl super::DemandSession {
 	fn Visit(
 		&self,
 
-		Modules:Vec<(String, String, Vec<String>)>,
+		Modules: Vec<(String, String, Vec<String>)>,
 
-		Active:&mut Vec<String>,
+		Active: &mut Vec<String>,
 
-		Wanted:&mut Vec<(String, Vec<String>)>,
+		Wanted: &mut Vec<(String, Vec<String>)>,
 
-		Ordered:&mut Vec<Dependency>,
+		Ordered: &mut Vec<Dependency>,
 	) -> Result<(), String> {
 		for (Path, Text, Names) in Modules {
 			// Remember every name any importer takes from `Path`, including a
@@ -393,7 +386,6 @@ impl super::DemandSession {
 			match Wanted
 				.iter_mut()
 				.find(|Each| Each.0.as_str() == Path.as_str())
-
 			{
 				Some(Existing) => {
 					for Name in &Names {
@@ -429,7 +421,6 @@ impl super::DemandSession {
 			match Ordered
 				.iter_mut()
 				.find(|Each| Each.Path.as_str() == Path.as_str())
-
 			{
 				Some(Existing) => {
 					for Name in Accumulated {
@@ -450,7 +441,7 @@ impl super::DemandSession {
 						false => {},
 					}
 
-					Ordered.push(Dependency { Names:Accumulated, Path, Text });
+					Ordered.push(Dependency { Names: Accumulated, Path, Text });
 				},
 			}
 		}
@@ -465,16 +456,14 @@ use crate::Demand::Evaluation::Dependency::Struct as Dependency;
 
 #[cfg(test)]
 mod Tests {
-	use std::{
-		fs,
-		path::Path,
-	};
+	use std::{fs, path::Path};
 
 	use super::*;
 
 	/// A unique scratch repository removed on drop.
-	fn Temp(Name:&str) -> TestSupport::Scratch::Temp::Guard {
-		let Temp = TestSupport::Scratch::Temp::Fn("land-query-imported-test", Name);
+	fn Temp(Name: &str) -> TestSupport::Scratch::Temp::Guard {
+		let Temp =
+			TestSupport::Scratch::Temp::Fn("land-query-imported-test", Name);
 
 		fs::create_dir_all(Temp.Root.join("src")).expect("mkdir");
 
@@ -482,7 +471,7 @@ mod Tests {
 	}
 
 	/// Write the fixture files and commit them as the pinned revision.
-	fn Commit(Root:&Path, Files:&[(&str, &str)]) -> String {
+	fn Commit(Root: &Path, Files: &[(&str, &str)]) -> String {
 		let Handle = git2::Repository::init(Root).expect("init");
 
 		{
@@ -522,15 +511,10 @@ mod Tests {
 		Handle
 			.commit(
 				Some("HEAD"),
-
 				&Signature,
-
 				&Signature,
-
 				"fixture",
-
 				&Object,
-
 				&[],
 			)
 			.expect("commit")
@@ -546,11 +530,9 @@ mod Tests {
 
 		let Revision = Commit(
 			&Scratch.Root,
-
 			&[
 				(
 					"src/a.ts",
-
 					"import { B } from './b.js';\n\
 					 import Default from './default.js';\n\
 					 import * as ns from './ns.js';\n\
@@ -559,67 +541,54 @@ mod Tests {
 					 export class A { b: B; d: Default; n: ns.Thing; r: Re; }\n\
 					 export class Helper { h: number = 0; }\n",
 				),
-
 				(
 					"src/b.ts",
-
 					"import { A, Helper } from './a.js';\n\
 					 export class B { a: A; h: Helper; }\n",
 				),
-
 				(
 					"src/default.ts",
-
 					"class Default { value: number = 1; }\n\
 					 export default Default;\n",
 				),
-
 				(
 					"src/ns.ts",
-
 					"export class Thing { x: number = 0; }\n\
 					 export class Unused { y: number = 0; }\n",
 				),
-
 				("src/leaf.ts", "export class Re { z: number = 0; }\n"),
-
 				("src/barrel.ts", "export { Re } from './leaf.js';\n"),
 			],
 		);
 
-		let Session =
-			crate::Demand::Session::DemandSession::Open(&Scratch.Root, &Revision)
-				.expect("open");
+		let Session = crate::Demand::Session::DemandSession::Open(
+			&Scratch.Root,
+			&Revision,
+		)
+		.expect("open");
 
 		let Text = Session.Read("src/a.ts").expect("read");
 
 		let Dependencies =
 			Session.Imported("src/a.ts", &Text).expect("closure");
 
-		let Paths:Vec<&str> =
+		let Paths: Vec<&str> =
 			Dependencies.iter().map(|Each| Each.Path.as_str()).collect();
 
 		assert_eq!(
 			Paths,
-
 			vec![
 				"src/default.ts",
-
 				"src/ns.ts",
-
 				"src/leaf.ts",
-
 				"src/a.ts",
-
 				"src/b.ts",
 			],
-
 			"dependencies precede importers and the barrel resolves to its leaf"
 		);
 
 		assert!(
 			!Paths.iter().any(|Each| Each.contains("external")),
-
 			"an external package with no pinned blob is skipped"
 		);
 
@@ -629,7 +598,6 @@ mod Tests {
 				.find(|Each| Each.Path == "src/leaf.ts")
 				.expect("leaf dependency")
 				.Names,
-
 			vec!["Re".to_string()]
 		);
 
@@ -639,9 +607,7 @@ mod Tests {
 				.find(|Each| Each.Path == "src/ns.ts")
 				.expect("namespace dependency")
 				.Names,
-
 			vec!["Thing".to_string()],
-
 			"only the member read through the namespace is resolved"
 		);
 
@@ -651,7 +617,6 @@ mod Tests {
 				.find(|Each| Each.Path == "src/default.ts")
 				.expect("default dependency")
 				.Names,
-
 			vec!["Default".to_string()]
 		);
 
@@ -664,9 +629,7 @@ mod Tests {
 
 		assert!(
 			Cycle.Names.contains(&"Helper".to_string()),
-
 			"back-edge names are merged into the active module: {:?}",
-
 			Cycle.Names
 		);
 	}

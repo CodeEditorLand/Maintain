@@ -6,14 +6,13 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Listen`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Listen`; the parent
+//!   module owns the shared contract.
 
 /// The first argument as a string, when it is a string literal.
 pub fn Fn(
-	Arguments:&[Syntactic::TypeScript::Oxc::Ast::ast::Argument<'_>],
+	Arguments: &[Syntactic::TypeScript::Oxc::Ast::ast::Argument<'_>],
 ) -> Option<String> {
-
 	match Arguments.first() {
 		Some(
 			Syntactic::TypeScript::Oxc::Ast::ast::Argument::StringLiteral(

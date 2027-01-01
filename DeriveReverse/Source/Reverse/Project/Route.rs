@@ -13,7 +13,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate itself; `DeriveReverse::Reverse::Fn::Fn` owns validation.
+//! - Does not validate itself; `DeriveReverse::Reverse::Fn::Fn` owns
+//!   validation.
 //! - Does not carry the route `Run` handler; the registry only emits metadata
 //!   while `Protocol/Reverse.ts` keeps the handler behaviour.
 //!

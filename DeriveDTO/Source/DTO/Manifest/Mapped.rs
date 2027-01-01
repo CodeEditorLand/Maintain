@@ -13,257 +13,214 @@
 /// One Mountain wire type already mapped to a Common DTO.
 #[derive(Debug, Clone, Copy)]
 pub struct ManifestMapped {
-
 	/// Mountain source path, repo-relative.
-	pub Path:&'static str,
+	pub Path: &'static str,
 
 	/// The serde-derived Rust item name.
-	pub Struct:&'static str,
+	pub Struct: &'static str,
 
 	/// The Common target (`Family::DTO::Struct`).
-	pub Common:&'static str,
+	pub Common: &'static str,
 
 	/// Migration mode (`Alias` or `Adapt`).
-	pub Mode:&'static str,
+	pub Mode: &'static str,
 }
 
 /// Every Mountain wire type mapped to a Common DTO, in manifest order.
-pub const Const:&[ManifestMapped] = &[
+pub const Const: &[ManifestMapped] = &[
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/ApplicationState/DTO/Workspace/WorkSpaceFolderStateDTO.rs",
 
-		Path:"Element/Mountain/Configuration/Source/ApplicationState/DTO/Workspace/WorkSpaceFolderStateDTO.rs",
+		Struct: "WorkspaceWorkSpaceFolderStateDTORow",
 
-		Struct:"WorkspaceWorkSpaceFolderStateDTORow",
+		Common: "Workspace::DTO::Folder::WorkspaceFolder::FolderWorkspaceFolder",
 
-		Common:"Workspace::DTO::Folder::WorkspaceFolder::FolderWorkspaceFolder",
-
-		Mode:"Adapt",
+		Mode: "Adapt",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Editor/Decorations/DecorationData.rs",
 
-		Path:"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Editor/Decorations/DecorationData.rs",
+		Struct: "DecorationsDecorationDataRow",
 
-		Struct:"DecorationsDecorationDataRow",
+		Common: "Decoration::DTO::FileDecoration",
 
-		Common:"Decoration::DTO::FileDecoration",
-
-		Mode:"Adapt",
+		Mode: "Adapt",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/ApplicationState/DTO/Document/RPCRangeDTO.rs",
 
-		Path:"Element/Mountain/Configuration/Source/ApplicationState/DTO/Document/RPCRangeDTO.rs",
+		Struct: "DocumentRPCRangeDTORow",
 
-		Struct:"DocumentRPCRangeDTORow",
+		Common: "LanguageFeature::DTO::Span::Range::Struct",
 
-		Common:"LanguageFeature::DTO::Span::Range::Struct",
-
-		Mode:"Adapt",
+		Mode: "Adapt",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/Environment/Runtime/TestProvider/TestRunStatus.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Environment/Runtime/TestProvider/TestRunStatus.rs",
+		Struct: "TestProviderTestRunStatusEnum",
 
-		Struct:"TestProviderTestRunStatusEnum",
+		Common: "Testing::DTO::Item::TestResultState::ItemTestResultState",
 
-		Common:"Testing::DTO::Item::TestResultState::ItemTestResultState",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/TextSearchQuery.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/TextSearchQuery.rs",
+		Struct: "TypesTextSearchQueryRow",
 
-		Struct:"TypesTextSearchQueryRow",
+		Common: "Workspace::DTO::Search::TextSearch::TextSearchQuery::SearchTextSearchQuery",
 
-		Common:"Workspace::DTO::Search::TextSearch::TextSearchQuery::SearchTextSearchQuery",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/Binary/IPC/Workspace/WorkSpaceFolderCommand/WorkSpaceFolderPayload.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Binary/IPC/Workspace/WorkSpaceFolderCommand/WorkSpaceFolderPayload.rs",
+		Struct: "WorkSpaceFolderCommandWorkSpaceFolderPayloadRow",
 
-		Struct:"WorkSpaceFolderCommandWorkSpaceFolderPayloadRow",
+		Common: "Workspace::DTO::Folder::WorkspaceFolder::FolderWorkspaceFolder",
 
-		Common:"Workspace::DTO::Folder::WorkspaceFolder::FolderWorkspaceFolder",
-
-		Mode:"Adapt",
+		Mode: "Adapt",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/TextSearchOptions.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/TextSearchOptions.rs",
+		Struct: "TypesTextSearchOptionsRow",
 
-		Struct:"TypesTextSearchOptionsRow",
+		Common: "Workspace::DTO::Match::TextSearchRequestOptions::MatchTextSearchRequestOptions",
 
-		Common:"Workspace::DTO::Match::TextSearchRequestOptions::MatchTextSearchRequestOptions",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/ColumnRange.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/ColumnRange.rs",
+		Struct: "TypesColumnRangeRow",
 
-		Struct:"TypesColumnRangeRow",
+		Common: "Workspace::DTO::Match::ColumnRange::MatchColumnRange",
 
-		Common:"Workspace::DTO::Match::ColumnRange::MatchColumnRange",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/CaptureGroup.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/CaptureGroup.rs",
+		Struct: "TypesCaptureGroupRow",
 
-		Struct:"TypesCaptureGroupRow",
+		Common: "Workspace::DTO::Match::CaptureGroup::MatchCaptureGroup",
 
-		Common:"Workspace::DTO::Match::CaptureGroup::MatchCaptureGroup",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/TextMatch.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/TextMatch.rs",
+		Struct: "TypesTextMatchRow",
 
-		Struct:"TypesTextMatchRow",
+		Common: "Workspace::DTO::Match::TextMatch::MatchTextMatch",
 
-		Common:"Workspace::DTO::Match::TextMatch::MatchTextMatch",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/FileMatch.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/FileMatch.rs",
+		Struct: "TypesFileMatchRow",
 
-		Struct:"TypesFileMatchRow",
+		Common: "Workspace::DTO::Match::FileMatch::MatchFileMatch",
 
-		Common:"Workspace::DTO::Match::FileMatch::MatchFileMatch",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/RPC/Service/Workspace/WorkspaceFolder.rs",
 
-		Path:"Element/Mountain/Configuration/Source/RPC/Service/Workspace/WorkspaceFolder.rs",
+		Struct: "WorkspaceWorkspaceFolderRow",
 
-		Struct:"WorkspaceWorkspaceFolderRow",
+		Common: "Workspace::DTO::Folder::WorkspaceFolderRef::FolderWorkspaceFolderRef",
 
-		Common:"Workspace::DTO::Folder::WorkspaceFolderRef::FolderWorkspaceFolderRef",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/ApplicationState/DTO/Surface/WindowStateDTO.rs",
 
-		Path:"Element/Mountain/Configuration/Source/ApplicationState/DTO/Surface/WindowStateDTO.rs",
+		Struct: "SurfaceWindowStateDTORow",
 
-		Struct:"SurfaceWindowStateDTORow",
+		Common: "Window::DTO::State::WindowStateSnapshot::StateWindowStateSnapshot",
 
-		Common:"Window::DTO::State::WindowStateSnapshot::StateWindowStateSnapshot",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/ApplicationState/DTO/Document/RPCModelContentChangeDTO.rs",
 
-		Path:"Element/Mountain/Configuration/Source/ApplicationState/DTO/Document/RPCModelContentChangeDTO.rs",
+		Struct: "DocumentRPCModelContentChangeDTORow",
 
-		Struct:"DocumentRPCModelContentChangeDTORow",
+		Common: "Document::DTO::ModelContentChange::DTOModelContentChange",
 
-		Common:"Document::DTO::ModelContentChange::DTOModelContentChange",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/RPC/Service/Workspace/TextDocumentInfo.rs",
 
-		Path:"Element/Mountain/Configuration/Source/RPC/Service/Workspace/TextDocumentInfo.rs",
+		Struct: "WorkspaceTextDocumentInfoRow",
 
-		Struct:"WorkspaceTextDocumentInfoRow",
+		Common: "Document::DTO::TextDocumentInfo::DTOTextDocumentInfo",
 
-		Common:"Document::DTO::TextDocumentInfo::DTOTextDocumentInfo",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/Debug/BreakpointEntry.rs",
 
-		Path:"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/Debug/BreakpointEntry.rs",
+		Struct: "DebugBreakpointEntryRow",
 
-		Struct:"DebugBreakpointEntryRow",
+		Common: "Debug::DTO::Breakpoint::BreakpointEntry::BreakpointBreakpointEntry",
 
-		Common:"Debug::DTO::Breakpoint::BreakpointEntry::BreakpointBreakpointEntry",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/Environment/Runtime/TestProvider/TestResult.rs",
 
-		Path:"Element/Mountain/Configuration/Source/Environment/Runtime/TestProvider/TestResult.rs",
+		Struct: "TestProviderTestResultRow",
 
-		Struct:"TestProviderTestResultRow",
+		Common: "Testing::DTO::Run::TestResult::RunTestResult",
 
-		Common:"Testing::DTO::Run::TestResult::RunTestResult",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/RPC/Service/Configuration/ConfigurationUpdate.rs",
 
-		Path:"Element/Mountain/Configuration/Source/RPC/Service/Configuration/ConfigurationUpdate.rs",
+		Struct: "ConfigurationConfigurationUpdateRow",
 
-		Struct:"ConfigurationConfigurationUpdateRow",
+		Common: "Configuration::DTO::Update::DTOUpdateRow",
 
-		Common:"Configuration::DTO::Update::DTOUpdateRow",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/RPC/Service/Configuration/ConfigurationScope.rs",
 
-		Path:"Element/Mountain/Configuration/Source/RPC/Service/Configuration/ConfigurationScope.rs",
+		Struct: "ConfigurationConfigurationScopeEnum",
 
-		Struct:"ConfigurationConfigurationScopeEnum",
+		Common: "Configuration::DTO::ProviderScope::DTOProviderScope",
 
-		Common:"Configuration::DTO::ProviderScope::DTOProviderScope",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/IPC/Common/HealthStatus/SeverityLevel.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/Common/HealthStatus/SeverityLevel.rs",
+		Struct: "HealthStatusSeverityLevelEnum",
 
-		Struct:"HealthStatusSeverityLevelEnum",
+		Common: "IPC::DTO::HealthStatus::SeverityLevel::HealthStatusSeverityLevel",
 
-		Common:"IPC::DTO::HealthStatus::SeverityLevel::HealthStatusSeverityLevel",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
-
 	ManifestMapped {
+		Path: "Element/Mountain/Configuration/Source/IPC/Common/MessageType/MessagePriority.rs",
 
-		Path:"Element/Mountain/Configuration/Source/IPC/Common/MessageType/MessagePriority.rs",
+		Struct: "MessageTypeMessagePriorityEnum",
 
-		Struct:"MessageTypeMessagePriorityEnum",
+		Common: "IPC::DTO::MessageType::MessagePriority::MessageTypeMessagePriority",
 
-		Common:"IPC::DTO::MessageType::MessagePriority::MessageTypeMessagePriority",
-
-		Mode:"Alias",
+		Mode: "Alias",
 	},
 ];
 
 /// Validates one ManifestMapped row: Path is required.
-pub fn Validate_ManifestMapped(Body:&ManifestMapped) -> Result<(), String> {
-
+pub fn Validate_ManifestMapped(Body: &ManifestMapped) -> Result<(), String> {
 	if Body.Path.trim().is_empty() {
 		return Err(String::from("DeriveDTOManifestMapped: Path is required"));
 	}
@@ -274,13 +231,9 @@ pub fn Validate_ManifestMapped(Body:&ManifestMapped) -> Result<(), String> {
 // Canonical DeriveDTOManifestMapped Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ManifestMappedKind,
-
 	"DeriveDTOManifestMapped",
-
 	ManifestMapped,
-
 	Columns = ["Path", "Struct", "Common", "Mode"],
-
 	Validate = Validate_ManifestMapped
 );
 
@@ -288,9 +241,11 @@ Carrier::Define_Container_Kind!(
 pub type ManifestMappedContainer = Carrier::Row<ManifestMappedKind>;
 
 impl ManifestMapped {
-
 	/// Wraps this ManifestMapped row as one canonical Container row.
 	pub fn As_Container(&self) -> ManifestMappedContainer {
-		ManifestMappedContainer::From_Body(format!("DeriveDTOManifestMapped:{}", self.Path), self.clone())
+		ManifestMappedContainer::From_Body(
+			format!("DeriveDTOManifestMapped:{}", self.Path),
+			self.clone(),
+		)
 	}
 }

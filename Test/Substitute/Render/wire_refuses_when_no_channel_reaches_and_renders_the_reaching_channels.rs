@@ -4,7 +4,6 @@
 /// reaches by name.
 #[test]
 fn Wire_Refuses_When_No_Channel_Reaches_And_Renders_The_Reaching_Channels() {
-
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-substitute-wire", "tree");
 
@@ -12,58 +11,56 @@ fn Wire_Refuses_When_No_Channel_Reaches_And_Renders_The_Reaching_Channels() {
 
 	Store::Contract::Service::Write(
 		&Knowledge,
-
 		&[Store::Contract::Service::Type {
-			Dependents:1,
+			Dependents: 1,
 
-			Derivation:String::from("test"),
+			Derivation: String::from("test"),
 
-			ID:String::from("terminalService"),
+			ID: String::from("terminalService"),
 
-			Line:Some(1),
+			Line: Some(1),
 
-			Module:String::from("vs/terminal.ts"),
+			Module: String::from("vs/terminal.ts"),
 
-			Resolution:Store::Contract::Service::Resolution {
-				Evidence:String::from("createDecorator"),
+			Resolution: Store::Contract::Service::Resolution {
+				Evidence: String::from("createDecorator"),
 
-				Key:String::from("ID"),
+				Key: String::from("ID"),
 
-				Mechanism:String::from("createDecorator"),
+				Mechanism: String::from("createDecorator"),
 
-				Module:String::from("vs/instantiation.ts"),
+				Module: String::from("vs/instantiation.ts"),
 			},
 
-			Side:String::from("node"),
+			Side: String::from("node"),
 
-			SourceSHA256:None,
+			SourceSHA256: None,
 
-			Symbol:String::from("ITerminalService"),
+			Symbol: String::from("ITerminalService"),
 
-			Type:String::new(),
+			Type: String::new(),
 		}],
 	)
 	.expect("writes the service");
 
 	Store::Contract::Channel::Write(
 		&Knowledge,
-
 		&[Store::Contract::Channel::Type {
-			Derivation:String::from("test"),
+			Derivation: String::from("test"),
 
-			ID:String::from("terminal"),
+			ID: String::from("terminal"),
 
-			Line:Some(1),
+			Line: Some(1),
 
-			Module:String::from("vs/terminalIPC.ts"),
+			Module: String::from("vs/terminalIPC.ts"),
 
-			Service:String::new(),
+			Service: String::new(),
 
-			Side:String::from("node"),
+			Side: String::from("node"),
 
-			SourceSHA256:None,
+			SourceSHA256: None,
 
-			Target:String::from("new TerminalChannel(terminalService)"),
+			Target: String::from("new TerminalChannel(terminalService)"),
 		}],
 	)
 	.expect("writes the channel");
@@ -111,7 +108,6 @@ fn Wire_Refuses_When_No_Channel_Reaches_And_Renders_The_Reaching_Channels() {
 
 	assert!(
 		Cause.contains("wire refused: no channel reaches"),
-
 		"the refusal names the missing reach, got: {Cause}"
 	);
 

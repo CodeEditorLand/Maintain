@@ -18,8 +18,7 @@
 ///
 /// Returns an error when a source cannot be parsed, an existing file cannot be
 /// read, or a write fails.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
-
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
 	let Target = LandRoot.join(".cargo/config.toml");
 
 	let At = crate::Stage::At(LandRoot, &Target);
@@ -43,13 +42,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let Identity = crate::Stage::Identity(
 		&Slot,
-
 		&crate::Stage::Input("cargo-config", &At, &Input_Digest),
 	);
 
 	if let Hosted::Stage::Cache::Probe::Hit(_) =
 		crate::Stage::Probe(LandRoot, &Manager, &Identity)
-
 	{
 		return Ok(false);
 	}
@@ -83,9 +80,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[Target.clone()]);
 
-	crate::Stage::Record_File(
-		LandRoot, &Manager, &Identity, &At, &Target,
-	);
+	crate::Stage::Record_File(LandRoot, &Manager, &Identity, &At, &Target);
 
 	Ok(true)
 }

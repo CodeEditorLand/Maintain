@@ -3,32 +3,25 @@
 /// Add a section for every index gitlink the file does not declare, returning
 /// the added paths and warnings.
 pub fn Fn(
-	At:&Path,
+	At: &Path,
 
-	Document:&mut super::super::Model::Document::ModelDocument,
+	Document: &mut super::super::Model::Document::ModelDocument,
 ) -> ErrorResultType<(Vec<String>, Vec<String>)> {
-
 	let Handle = M!(Take_Ok_Or(
 		git2::Repository::open(At),
-
 		Found,
-
 		_,
-
 		return Ok((Vec::new(), Vec::new()))
 	));
 
 	let Index = M!(Take_Ok_Or(
 		Handle.index(),
-
 		Found,
-
 		_,
-
 		return Ok((Vec::new(), Vec::new()))
 	));
 
-	let Declared:BBTreeSet<String> = Document
+	let Declared: BBTreeSet<String> = Document
 		.Sections
 		.iter()
 		.filter_map(|Each| {
@@ -56,13 +49,10 @@ pub fn Fn(
 
 		let URL = M!(Let_Some(
 			crate::Gitlink::Declare::Module::Link::URL::Fn(&Handle, At, &Path),
-
 			URL,
-
 			{
 				Warnings.push(format!(
 					"{} has no recorded URL - section not added",
-
 					Path
 				));
 
@@ -70,11 +60,9 @@ pub fn Fn(
 			}
 		));
 
-		let mut Keys:Vec<(String, String)> = vec![
+		let mut Keys: Vec<(String, String)> = vec![
 			("path".to_string(), Path.clone()),
-
 			("url".to_string(), URL),
-
 			("ignore".to_string(), "all".to_string()),
 		];
 
@@ -87,11 +75,11 @@ pub fn Fn(
 		}
 
 		Document.Sections.push(super::super::Model::Section::ModelSection {
-			Comments:Vec::new(),
+			Comments: Vec::new(),
 
 			Keys,
 
-			Name:Path.clone(),
+			Name: Path.clone(),
 		});
 
 		Added.push(Path);
@@ -103,5 +91,4 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;

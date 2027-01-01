@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target:&Repository::RepositoryRepository) -> Type<Vec<Submodule::DeclareSubmodule>>`: read the
-//!   committed `.gitmodules`, return every declared submodule with its path,
-//!   URL, ignore rule and whether `<Path>/.git` exists, sorted by name.
+//! - `Fn(Target:&Repository::RepositoryRepository) ->
+//!   Type<Vec<Submodule::DeclareSubmodule>>`: read the committed `.gitmodules`,
+//!   return every declared submodule with its path, URL, ignore rule and
+//!   whether `<Path>/.git` exists, sorted by name.
 //! - `MUST` read the declaration as a file, not through libgit2's submodule
 //!   enumeration (mechanism: `git2::Config::open` on `.gitmodules`; nothing
 //!   opens the object database).
@@ -39,25 +40,27 @@ pub mod Load;
 /// Returns `Enum::Git` when the `.gitmodules` entries cannot be listed or
 /// iterated.
 pub fn Fn(
-	Target:&crate::RepositoryRepository,
-) -> ErrorResultType<Vec<crate::Gitlink::Declare::Submodule::DeclareSubmodule>> {
-
-	let mut Found:Vec<crate::Gitlink::Declare::Submodule::DeclareSubmodule> = Vec::new();
+	Target: &crate::RepositoryRepository,
+) -> ErrorResultType<Vec<crate::Gitlink::Declare::Submodule::DeclareSubmodule>>
+{
+	let mut Found: Vec<crate::Gitlink::Declare::Submodule::DeclareSubmodule> =
+		Vec::new();
 
 	let Settings = M!(Let_Some(
 		crate::Gitlink::Declare::Submodules::Load::Read::Fn(&Target.Path),
-
 		Settings,
-
 		{
 			return Ok(Found);
 		}
 	));
 
-	let mut Names:Vec<String> = Vec::new();
+	let mut Names: Vec<String> = Vec::new();
 
 	let mut Entries = Settings.entries(None).map_err(|Cause| {
-		RuntimeErrorEnum::Git(format!("submodules {}: {Cause}", Target.Path.display()))
+		RuntimeErrorEnum::Git(format!(
+			"submodules {}: {Cause}",
+			Target.Path.display()
+		))
 	})?;
 
 	loop {
@@ -67,7 +70,6 @@ pub fn Fn(
 			Some(Err(Cause)) => {
 				return Err(RuntimeErrorEnum::Git(format!(
 					"submodules {}: {Cause}",
-
 					Target.Path.display()
 				)));
 			},
@@ -128,7 +130,7 @@ pub fn Fn(
 
 			Name,
 
-			Path:PathBuf::from(Path),
+			Path: PathBuf::from(Path),
 
 			URL,
 		});
@@ -141,4 +143,4 @@ pub fn Fn(
 
 use std::path::PathBuf;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

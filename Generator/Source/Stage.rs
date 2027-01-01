@@ -31,7 +31,6 @@
 
 /// Forward one stage record to Console telemetry and the shared Hosted ring.
 pub fn Emit(Record: &Hosted::Stage::Record) {
-
 	let Attributes = Attributes(Record);
 
 	let Borrowed: Vec<(&str, &str)> =
@@ -39,11 +38,8 @@ pub fn Emit(Record: &Hosted::Stage::Record) {
 
 	Console::Telemetry::Emit::Events::Event_Gated::Fn(
 		"land.build.stage",
-
 		"build",
-
 		&Borrowed,
-
 		false,
 	);
 
@@ -60,7 +56,6 @@ pub fn Record(
 
 	Detail: Hosted::Stage::Detail,
 ) -> Hosted::Stage::Record {
-
 	let Record = Hosted::Stage::Record::From(Stage, Owner, Measured, Detail);
 
 	Emit(&Record);
@@ -72,20 +67,13 @@ pub fn Record(
 pub fn Attributes(
 	Record: &Hosted::Stage::Record,
 ) -> Vec<(&'static str, String)> {
-
 	let mut Out: Vec<(&'static str, String)> = vec![
 		("stage.name", Record.Stage.clone()),
-
 		("stage.owner", Record.Owner.clone()),
-
 		("stage.wallMilliseconds", Record.Wall_Millis.to_string()),
-
 		("stage.cache", Record.Cache.As_Str().to_string()),
-
 		("stage.whyRebuilt", Record.Why_Rebuilt.As_Str().to_string()),
-
 		("stage.changed", Record.Changed.to_string()),
-
 		("stage.success", Record.Success.to_string()),
 	];
 
@@ -112,7 +100,6 @@ pub fn Attributes(
 pub fn Digest_Derived_Rows(
 	Rows: &[Store::Derived::Row::DerivedRowType],
 ) -> String {
-
 	let mut Entries: Vec<String> = Rows
 		.iter()
 		.map(|Row| format!("{}\t{:?}", Row.Key, Row.Values))
@@ -133,7 +120,6 @@ pub fn Digest_Derived_Rows(
 
 /// SHA-256 of one file when it is readable.
 pub fn Digest_File(At: &std::path::Path) -> Option<String> {
-
 	Hosted::Digest::File::Fn(At).ok()
 }
 
@@ -143,7 +129,6 @@ pub fn Digest_Directory(
 
 	Relative: &str,
 ) -> Option<String> {
-
 	Hosted::Certificate::DigestRow::From_Directory(Root, Relative)
 		.ok()
 		.map(|Row| Row.SHA256)

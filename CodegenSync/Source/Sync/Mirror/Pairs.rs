@@ -22,25 +22,26 @@
 /// Returns `Enum::Manifest` when the source cannot be read or parsed or the
 /// table is empty.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Source:&str,
+	Source: &str,
 
-	Macro:&str,
+	Macro: &str,
 
-	Kind:&str,
+	Kind: &str,
 
-	Aliases:&[(&str, &str)],
+	Aliases: &[(&str, &str)],
 ) -> ErrorResultType<Vec<(String, String)>> {
-
 	let Events = super::Rows::Fn(LandRoot, Source, Macro, Kind)?;
 
-	let mut Pairs:Vec<(String, String)> = Events
+	let mut Pairs: Vec<(String, String)> = Events
 		.iter()
 		.map(|Each| {
 			(
-				::DeriveChannel::Channel::Project::Name::Fn(&Each.Variant, Aliases),
-
+				::DeriveChannel::Channel::Project::Name::Fn(
+					&Each.Variant,
+					Aliases,
+				),
 				Each.Wire.clone(),
 			)
 		})

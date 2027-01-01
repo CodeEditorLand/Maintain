@@ -10,9 +10,8 @@
 //! - One leaf of `Oracle::Build`; the parent module owns the shared contract.
 
 /// Collect an enum's members.
-pub fn Fn(Sheet:&Sheet, Enum:&TSEnumDeclaration) -> Vec<Member> {
-
-	let mut Members:Vec<Member> = Vec::new();
+pub fn Fn(Sheet: &Sheet, Enum: &TSEnumDeclaration) -> Vec<Member> {
+	let mut Members: Vec<Member> = Vec::new();
 
 	for Each in &Enum.body.members {
 		let Name = match &Each.id {
@@ -28,21 +27,21 @@ pub fn Fn(Sheet:&Sheet, Enum:&TSEnumDeclaration) -> Vec<Member> {
 		};
 
 		Members.push(Member {
-			Coverage:Coverage::Declared,
+			Coverage: Coverage::Declared,
 
-			Evidence:Sheet.Record(Each.span),
+			Evidence: Sheet.Record(Each.span),
 
-			Kind:MemberKind::EnumMember,
+			Kind: MemberKind::EnumMember,
 
 			Name,
 
-			Optional:false,
+			Optional: false,
 
-			Parameters:Vec::new(),
+			Parameters: Vec::new(),
 
-			Static:false,
+			Static: false,
 
-			Type:Each
+			Type: Each
 				.initializer
 				.as_ref()
 				.map(|It| Slice(Sheet.Text, It.span()).to_string()),
@@ -52,12 +51,10 @@ pub fn Fn(Sheet:&Sheet, Enum:&TSEnumDeclaration) -> Vec<Member> {
 	Members
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	TSEnumDeclaration,
-	TSEnumMemberName,
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{TSEnumDeclaration, TSEnumMemberName},
+	GetSpan,
 };
-
-use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::{
 	Module::Sheet::ModuleSheet as Sheet,

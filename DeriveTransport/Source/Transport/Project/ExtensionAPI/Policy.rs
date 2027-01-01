@@ -6,17 +6,17 @@
 //!   surface that has no manual Mountain tile: `Surface`, the effective
 //!   `Provider` (`Discard` or `Passthrough`) and the closed typed `Reason`.
 //! - `Native` and `Relay` rows are never authored here: `ExtensionAPI::Rows`
-//!   derives them from the Mountain manual-tile contracts (`Contract/SURFACE.rs`,
-//!   `Contract/TILE.rs`, `Contract/EVIDENCE.rs` and the `Effect/Resolve.rs` or
-//!   `Effect/Relay.rs` handler source).
+//!   derives them from the Mountain manual-tile contracts
+//!   (`Contract/SURFACE.rs`, `Contract/TILE.rs`, `Contract/EVIDENCE.rs` and the
+//!   `Effect/Resolve.rs` or `Effect/Relay.rs` handler source).
 //! - `Reasons`: the closed disabled/unsupported reason vocabulary. `Discard`
-//!   rows carry `StockExtHost:*` because the stock extension host owns the member
-//!   in-process (events, registrations, factories and plain members); the one
-//!   explicit `Passthrough` row (`VSCodeAPI/env/openExternal`) carries the
-//!   `HostBoundary:OpenExternal` reason so the gap register reports it.
+//!   rows carry `StockExtHost:*` because the stock extension host owns the
+//!   member in-process (events, registrations, factories and plain members);
+//!   the one explicit `Passthrough` row (`VSCodeAPI/env/openExternal`) carries
+//!   the `HostBoundary:OpenExternal` reason so the gap register reports it.
 //! - `Validate`: checks the provider vocabulary, the reason vocabulary and the
-//!   surface-name order and uniqueness; `ExtensionAPI::Rows` calls it before any
-//!   member is classified and refuses a malformed policy row.
+//!   surface-name order and uniqueness; `ExtensionAPI::Rows` calls it before
+//!   any member is classified and refuses a malformed policy row.
 //! - `Path`: the authored policy path named by provenance and evidence rows.
 //!
 //! ## Limits
@@ -28,1638 +28,1289 @@
 //! Because: a silent `Passthrough` default leaves every unclassified API member
 //! with an unknown effective provider and no typed disabled reason.
 
-/// Provider of a member served by a manual Mountain tile with a `Resolve` effect.
-pub const ProviderNative:&str = "Native";
+/// Provider of a member served by a manual Mountain tile with a `Resolve`
+/// effect.
+pub const ProviderNative: &str = "Native";
 
 /// Provider of a member served by a manual Mountain tile with a `Relay` effect.
-pub const ProviderRelay:&str = "Relay";
+pub const ProviderRelay: &str = "Relay";
 
 /// Provider of a member the stock extension host owns without a Land tile.
-pub const ProviderDiscard:&str = "Discard";
+pub const ProviderDiscard: &str = "Discard";
 
 /// Provider of a member that falls through to the generic host passthrough.
-pub const ProviderPassthrough:&str = "Passthrough";
+pub const ProviderPassthrough: &str = "Passthrough";
 
 /// Reason of a stock extension host event member.
-pub const ReasonEvent:&str = "StockExtHost:Event";
+pub const ReasonEvent: &str = "StockExtHost:Event";
 
 /// Reason of a stock extension host registration member.
-pub const ReasonRegistration:&str = "StockExtHost:Registration";
+pub const ReasonRegistration: &str = "StockExtHost:Registration";
 
 /// Reason of a stock extension host factory member.
-pub const ReasonFactory:&str = "StockExtHost:Factory";
+pub const ReasonFactory: &str = "StockExtHost:Factory";
 
 /// Reason of a stock extension host plain member.
-pub const ReasonMember:&str = "StockExtHost:Member";
+pub const ReasonMember: &str = "StockExtHost:Member";
 
 /// Reason of the explicit host-boundary passthrough member.
-pub const ReasonOpenExternal:&str = "HostBoundary:OpenExternal";
+pub const ReasonOpenExternal: &str = "HostBoundary:OpenExternal";
 
 /// The closed disabled/unsupported reason vocabulary.
-pub const Reasons:&[&str] = &[
+pub const Reasons: &[&str] = &[
 	ReasonEvent,
-
 	ReasonRegistration,
-
 	ReasonFactory,
-
 	ReasonMember,
-
 	ReasonOpenExternal,
 ];
 
 /// The authored classification policy path.
-pub const Path:&str =
-	"Element/Maintain/DeriveTransport/Source/Transport/Project/ExtensionAPI/Policy.rs";
+pub const Path: &str = "Element/Maintain/DeriveTransport/Source/Transport/Project/ExtensionAPI/Policy.rs";
 
 /// One typed VSCodeAPI member classification row.
 #[derive(Clone, Copy)]
 pub struct RuleRow {
-
 	/// Exact `VSCodeAPI/<namespace>/<member>` surface.
-	pub Surface:&'static str,
+	pub Surface: &'static str,
 
 	/// Effective provider (`Discard` or `Passthrough`).
-	pub Provider:&'static str,
+	pub Provider: &'static str,
 
 	/// Typed disabled/unsupported reason.
-	pub Reason:&'static str,
+	pub Reason: &'static str,
 }
 
-/// Authored classification rows for every VSCodeAPI member without a manual tile, sorted by `Surface`.
-pub const Rows:&[RuleRow] = &[
+/// Authored classification rows for every VSCodeAPI member without a manual
+/// tile, sorted by `Surface`.
+pub const Rows: &[RuleRow] = &[
 	RuleRow {
+		Surface: "VSCodeAPI/authentication/onDidChangeSessions",
 
-		Surface:"VSCodeAPI/authentication/onDidChangeSessions",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/authentication/registerAuthenticationProvider",
 
-		Surface:"VSCodeAPI/authentication/registerAuthenticationProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/chat/createChatParticipant",
+		Surface: "VSCodeAPI/chat/createChatParticipant",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonFactory,
+		Reason: ReasonFactory,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/commands/registerCommand",
+		Surface: "VSCodeAPI/commands/registerCommand",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/commands/registerTextEditorCommand",
 
-		Surface:"VSCodeAPI/commands/registerTextEditorCommand",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/comments/createCommentController",
 
-		Surface:"VSCodeAPI/comments/createCommentController",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonFactory,
+		Reason: ReasonFactory,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/debug/activeDebugConsole",
 
-		Surface:"VSCodeAPI/debug/activeDebugConsole",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/debug/activeDebugSession",
+		Surface: "VSCodeAPI/debug/activeDebugSession",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/debug/activeStackItem",
 
-		Surface:"VSCodeAPI/debug/activeStackItem",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/debug/addBreakpoints",
 
-		Surface:"VSCodeAPI/debug/addBreakpoints",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/debug/asDebugSourceUri",
+		Surface: "VSCodeAPI/debug/asDebugSourceUri",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/debug/onDidChangeActiveDebugSession",
+		Surface: "VSCodeAPI/debug/onDidChangeActiveDebugSession",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/debug/onDidChangeActiveStackItem",
 
-		Surface:"VSCodeAPI/debug/onDidChangeActiveStackItem",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/debug/onDidChangeBreakpoints",
 
-		Surface:"VSCodeAPI/debug/onDidChangeBreakpoints",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/debug/onDidReceiveDebugSessionCustomEvent",
 
-		Surface:"VSCodeAPI/debug/onDidReceiveDebugSessionCustomEvent",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/debug/onDidStartDebugSession",
+		Surface: "VSCodeAPI/debug/onDidStartDebugSession",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/debug/onDidTerminateDebugSession",
+		Surface: "VSCodeAPI/debug/onDidTerminateDebugSession",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/debug/registerDebugAdapterDescriptorFactory",
 
-		Surface:"VSCodeAPI/debug/registerDebugAdapterDescriptorFactory",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/debug/registerDebugAdapterTrackerFactory",
 
-		Surface:"VSCodeAPI/debug/registerDebugAdapterTrackerFactory",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/debug/registerDebugConfigurationProvider",
+		Surface: "VSCodeAPI/debug/registerDebugConfigurationProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/debug/removeBreakpoints",
 
-		Surface:"VSCodeAPI/debug/removeBreakpoints",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/debug/startDebugging",
 
-		Surface:"VSCodeAPI/debug/startDebugging",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/debug/stopDebugging",
 
-		Surface:"VSCodeAPI/debug/stopDebugging",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/env/clipboard",
+		Surface: "VSCodeAPI/env/clipboard",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/env/createTelemetryLogger",
+		Surface: "VSCodeAPI/env/createTelemetryLogger",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonFactory,
+		Reason: ReasonFactory,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/env/isTelemetryEnabled",
 
-		Surface:"VSCodeAPI/env/isTelemetryEnabled",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/env/onDidChangeLogLevel",
 
-		Surface:"VSCodeAPI/env/onDidChangeLogLevel",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/env/onDidChangeShell",
 
-		Surface:"VSCodeAPI/env/onDidChangeShell",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/env/onDidChangeTelemetryEnabled",
+		Surface: "VSCodeAPI/env/onDidChangeTelemetryEnabled",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/env/openExternal",
 
-		Surface:"VSCodeAPI/env/openExternal",
+		Provider: ProviderPassthrough,
 
-		Provider:ProviderPassthrough,
-
-		Reason:ReasonOpenExternal,
+		Reason: ReasonOpenExternal,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/extensions/getExtension",
 
-		Surface:"VSCodeAPI/extensions/getExtension",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/extensions/onDidChange",
+		Surface: "VSCodeAPI/extensions/onDidChange",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/l10n/bundle",
+		Surface: "VSCodeAPI/l10n/bundle",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/l10n/t",
 
-		Surface:"VSCodeAPI/l10n/t",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/l10n/uri",
 
-		Surface:"VSCodeAPI/l10n/uri",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/languages/createDiagnosticCollection",
+		Surface: "VSCodeAPI/languages/createDiagnosticCollection",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonFactory,
+		Reason: ReasonFactory,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/createLanguageStatusItem",
 
-		Surface:"VSCodeAPI/languages/createLanguageStatusItem",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonFactory,
+		Reason: ReasonFactory,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/getDiagnostics",
 
-		Surface:"VSCodeAPI/languages/getDiagnostics",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/getLanguages",
 
-		Surface:"VSCodeAPI/languages/getLanguages",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/languages/match",
+		Surface: "VSCodeAPI/languages/match",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/onDidChangeDiagnostics",
 
-		Surface:"VSCodeAPI/languages/onDidChangeDiagnostics",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerCallHierarchyProvider",
 
-		Surface:"VSCodeAPI/languages/registerCallHierarchyProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/languages/registerCodeActionsProvider",
+		Surface: "VSCodeAPI/languages/registerCodeActionsProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/languages/registerCodeLensProvider",
+		Surface: "VSCodeAPI/languages/registerCodeLensProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerColorProvider",
 
-		Surface:"VSCodeAPI/languages/registerColorProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerCompletionItemProvider",
 
-		Surface:"VSCodeAPI/languages/registerCompletionItemProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerDeclarationProvider",
 
-		Surface:"VSCodeAPI/languages/registerDeclarationProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/languages/registerDefinitionProvider",
+		Surface: "VSCodeAPI/languages/registerDefinitionProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/languages/registerDocumentDropEditProvider",
+		Surface: "VSCodeAPI/languages/registerDocumentDropEditProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerDocumentFormattingEditProvider",
 
-		Surface:"VSCodeAPI/languages/registerDocumentFormattingEditProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerDocumentHighlightProvider",
 
-		Surface:"VSCodeAPI/languages/registerDocumentHighlightProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/languages/registerDocumentLinkProvider",
+		Surface: "VSCodeAPI/languages/registerDocumentLinkProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerDocumentPasteEditProvider",
 
-		Surface:"VSCodeAPI/languages/registerDocumentPasteEditProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider",
 
-		Surface:"VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerDocumentRangeSemanticTokensProvider",
 
-		Surface:"VSCodeAPI/languages/registerDocumentRangeSemanticTokensProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/languages/registerDocumentSemanticTokensProvider",
+		Surface: "VSCodeAPI/languages/registerDocumentSemanticTokensProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerDocumentSymbolProvider",
 
-		Surface:"VSCodeAPI/languages/registerDocumentSymbolProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerEvaluatableExpressionProvider",
 
-		Surface:"VSCodeAPI/languages/registerEvaluatableExpressionProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/languages/registerFoldingRangeProvider",
+		Surface: "VSCodeAPI/languages/registerFoldingRangeProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/languages/registerHoverProvider",
+		Surface: "VSCodeAPI/languages/registerHoverProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerImplementationProvider",
 
-		Surface:"VSCodeAPI/languages/registerImplementationProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerInlayHintsProvider",
 
-		Surface:"VSCodeAPI/languages/registerInlayHintsProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/languages/registerInlineCompletionItemProvider",
+		Surface: "VSCodeAPI/languages/registerInlineCompletionItemProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerInlineValuesProvider",
 
-		Surface:"VSCodeAPI/languages/registerInlineValuesProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerLinkedEditingRangeProvider",
 
-		Surface:"VSCodeAPI/languages/registerLinkedEditingRangeProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerOnTypeFormattingEditProvider",
 
-		Surface:"VSCodeAPI/languages/registerOnTypeFormattingEditProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/languages/registerReferenceProvider",
+		Surface: "VSCodeAPI/languages/registerReferenceProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/languages/registerRenameProvider",
+		Surface: "VSCodeAPI/languages/registerRenameProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerSelectionRangeProvider",
 
-		Surface:"VSCodeAPI/languages/registerSelectionRangeProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerSignatureHelpProvider",
 
-		Surface:"VSCodeAPI/languages/registerSignatureHelpProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerTypeDefinitionProvider",
 
-		Surface:"VSCodeAPI/languages/registerTypeDefinitionProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/languages/registerTypeHierarchyProvider",
+		Surface: "VSCodeAPI/languages/registerTypeHierarchyProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/languages/registerWorkspaceSymbolProvider",
 
-		Surface:"VSCodeAPI/languages/registerWorkspaceSymbolProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/lm/invokeTool",
 
-		Surface:"VSCodeAPI/lm/invokeTool",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/lm/onDidChangeChatModels",
+		Surface: "VSCodeAPI/lm/onDidChangeChatModels",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/lm/registerLanguageModelChatProvider",
+		Surface: "VSCodeAPI/lm/registerLanguageModelChatProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/lm/registerMcpServerDefinitionProvider",
 
-		Surface:"VSCodeAPI/lm/registerMcpServerDefinitionProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/lm/registerTool",
 
-		Surface:"VSCodeAPI/lm/registerTool",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/lm/selectChatModels",
+		Surface: "VSCodeAPI/lm/selectChatModels",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/lm/tools",
 
-		Surface:"VSCodeAPI/lm/tools",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/notebooks/createNotebookController",
 
-		Surface:"VSCodeAPI/notebooks/createNotebookController",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonFactory,
+		Reason: ReasonFactory,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/notebooks/createRendererMessaging",
 
-		Surface:"VSCodeAPI/notebooks/createRendererMessaging",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonFactory,
+		Reason: ReasonFactory,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/notebooks/registerNotebookCellStatusBarItemProvider",
+		Surface: "VSCodeAPI/notebooks/registerNotebookCellStatusBarItemProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/scm/inputBox",
 
-		Surface:"VSCodeAPI/scm/inputBox",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/tasks/executeTask",
 
-		Surface:"VSCodeAPI/tasks/executeTask",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/tasks/fetchTasks",
+		Surface: "VSCodeAPI/tasks/fetchTasks",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/tasks/onDidEndTask",
+		Surface: "VSCodeAPI/tasks/onDidEndTask",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/tasks/onDidEndTaskProcess",
 
-		Surface:"VSCodeAPI/tasks/onDidEndTaskProcess",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/tasks/onDidStartTask",
 
-		Surface:"VSCodeAPI/tasks/onDidStartTask",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/tasks/onDidStartTaskProcess",
 
-		Surface:"VSCodeAPI/tasks/onDidStartTaskProcess",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/tasks/registerTaskProvider",
+		Surface: "VSCodeAPI/tasks/registerTaskProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/tests/createTestController",
+		Surface: "VSCodeAPI/tests/createTestController",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonFactory,
+		Reason: ReasonFactory,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/activeColorTheme",
 
-		Surface:"VSCodeAPI/window/activeColorTheme",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/activeNotebookEditor",
 
-		Surface:"VSCodeAPI/window/activeNotebookEditor",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/window/activeTerminal",
+		Surface: "VSCodeAPI/window/activeTerminal",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/activeTextEditor",
 
-		Surface:"VSCodeAPI/window/activeTextEditor",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/createInputBox",
 
-		Surface:"VSCodeAPI/window/createInputBox",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonFactory,
+		Reason: ReasonFactory,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/createQuickPick",
 
-		Surface:"VSCodeAPI/window/createQuickPick",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonFactory,
+		Reason: ReasonFactory,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/window/createStatusBarItem",
+		Surface: "VSCodeAPI/window/createStatusBarItem",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonFactory,
+		Reason: ReasonFactory,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/window/createTerminal",
+		Surface: "VSCodeAPI/window/createTerminal",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonFactory,
+		Reason: ReasonFactory,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/createTextEditorDecorationType",
 
-		Surface:"VSCodeAPI/window/createTextEditorDecorationType",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonFactory,
+		Reason: ReasonFactory,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/onDidChangeActiveColorTheme",
 
-		Surface:"VSCodeAPI/window/onDidChangeActiveColorTheme",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/onDidChangeActiveNotebookEditor",
 
-		Surface:"VSCodeAPI/window/onDidChangeActiveNotebookEditor",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/window/onDidChangeActiveTerminal",
+		Surface: "VSCodeAPI/window/onDidChangeActiveTerminal",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/onDidChangeActiveTextEditor",
 
-		Surface:"VSCodeAPI/window/onDidChangeActiveTextEditor",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/onDidChangeNotebookEditorSelection",
 
-		Surface:"VSCodeAPI/window/onDidChangeNotebookEditorSelection",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/window/onDidChangeNotebookEditorVisibleRanges",
+		Surface: "VSCodeAPI/window/onDidChangeNotebookEditorVisibleRanges",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/window/onDidChangeTerminalShellIntegration",
+		Surface: "VSCodeAPI/window/onDidChangeTerminalShellIntegration",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/onDidChangeTerminalState",
 
-		Surface:"VSCodeAPI/window/onDidChangeTerminalState",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/onDidChangeTextEditorOptions",
 
-		Surface:"VSCodeAPI/window/onDidChangeTextEditorOptions",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/onDidChangeTextEditorSelection",
 
-		Surface:"VSCodeAPI/window/onDidChangeTextEditorSelection",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/window/onDidChangeTextEditorViewColumn",
+		Surface: "VSCodeAPI/window/onDidChangeTextEditorViewColumn",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/window/onDidChangeTextEditorVisibleRanges",
+		Surface: "VSCodeAPI/window/onDidChangeTextEditorVisibleRanges",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/onDidChangeVisibleNotebookEditors",
 
-		Surface:"VSCodeAPI/window/onDidChangeVisibleNotebookEditors",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/onDidChangeVisibleTextEditors",
 
-		Surface:"VSCodeAPI/window/onDidChangeVisibleTextEditors",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/window/onDidChangeWindowState",
+		Surface: "VSCodeAPI/window/onDidChangeWindowState",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/onDidCloseTerminal",
 
-		Surface:"VSCodeAPI/window/onDidCloseTerminal",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/onDidEndTerminalShellExecution",
 
-		Surface:"VSCodeAPI/window/onDidEndTerminalShellExecution",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/onDidOpenTerminal",
 
-		Surface:"VSCodeAPI/window/onDidOpenTerminal",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/window/onDidStartTerminalShellExecution",
+		Surface: "VSCodeAPI/window/onDidStartTerminalShellExecution",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/registerCustomEditorProvider",
 
-		Surface:"VSCodeAPI/window/registerCustomEditorProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/registerFileDecorationProvider",
 
-		Surface:"VSCodeAPI/window/registerFileDecorationProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/window/registerTerminalLinkProvider",
+		Surface: "VSCodeAPI/window/registerTerminalLinkProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/window/registerTerminalProfileProvider",
+		Surface: "VSCodeAPI/window/registerTerminalProfileProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/registerTreeDataProvider",
 
-		Surface:"VSCodeAPI/window/registerTreeDataProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/registerUriHandler",
 
-		Surface:"VSCodeAPI/window/registerUriHandler",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/window/registerWebviewPanelSerializer",
+		Surface: "VSCodeAPI/window/registerWebviewPanelSerializer",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/registerWebviewViewProvider",
 
-		Surface:"VSCodeAPI/window/registerWebviewViewProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/setStatusBarMessage",
 
-		Surface:"VSCodeAPI/window/setStatusBarMessage",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/state",
 
-		Surface:"VSCodeAPI/window/state",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/window/tabGroups",
+		Surface: "VSCodeAPI/window/tabGroups",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/window/terminals",
+		Surface: "VSCodeAPI/window/terminals",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/visibleNotebookEditors",
 
-		Surface:"VSCodeAPI/window/visibleNotebookEditors",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/visibleTextEditors",
 
-		Surface:"VSCodeAPI/window/visibleTextEditors",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/window/withScmProgress",
 
-		Surface:"VSCodeAPI/window/withScmProgress",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/workspace/asRelativePath",
+		Surface: "VSCodeAPI/workspace/asRelativePath",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/createFileSystemWatcher",
 
-		Surface:"VSCodeAPI/workspace/createFileSystemWatcher",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonFactory,
+		Reason: ReasonFactory,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/decode",
 
-		Surface:"VSCodeAPI/workspace/decode",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/workspace/encode",
+		Surface: "VSCodeAPI/workspace/encode",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/workspace/fs",
+		Surface: "VSCodeAPI/workspace/fs",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/getWorkspaceFolder",
 
-		Surface:"VSCodeAPI/workspace/getWorkspaceFolder",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/isAgentManaged",
 
-		Surface:"VSCodeAPI/workspace/isAgentManaged",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/workspace/notebookDocuments",
+		Surface: "VSCodeAPI/workspace/notebookDocuments",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/onDidChangeConfiguration",
 
-		Surface:"VSCodeAPI/workspace/onDidChangeConfiguration",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/onDidChangeNotebookDocument",
 
-		Surface:"VSCodeAPI/workspace/onDidChangeNotebookDocument",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/onDidChangeTextDocument",
 
-		Surface:"VSCodeAPI/workspace/onDidChangeTextDocument",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/workspace/onDidChangeWorkspaceFolders",
+		Surface: "VSCodeAPI/workspace/onDidChangeWorkspaceFolders",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/onDidCloseNotebookDocument",
 
-		Surface:"VSCodeAPI/workspace/onDidCloseNotebookDocument",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/onDidCloseTextDocument",
 
-		Surface:"VSCodeAPI/workspace/onDidCloseTextDocument",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/workspace/onDidCreateFiles",
+		Surface: "VSCodeAPI/workspace/onDidCreateFiles",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/workspace/onDidDeleteFiles",
+		Surface: "VSCodeAPI/workspace/onDidDeleteFiles",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/onDidGrantWorkspaceTrust",
 
-		Surface:"VSCodeAPI/workspace/onDidGrantWorkspaceTrust",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/onDidOpenNotebookDocument",
 
-		Surface:"VSCodeAPI/workspace/onDidOpenNotebookDocument",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/onDidOpenTextDocument",
 
-		Surface:"VSCodeAPI/workspace/onDidOpenTextDocument",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/workspace/onDidRenameFiles",
+		Surface: "VSCodeAPI/workspace/onDidRenameFiles",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/workspace/onDidSaveNotebookDocument",
+		Surface: "VSCodeAPI/workspace/onDidSaveNotebookDocument",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/onDidSaveTextDocument",
 
-		Surface:"VSCodeAPI/workspace/onDidSaveTextDocument",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/onWillCreateFiles",
 
-		Surface:"VSCodeAPI/workspace/onWillCreateFiles",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/workspace/onWillDeleteFiles",
+		Surface: "VSCodeAPI/workspace/onWillDeleteFiles",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/onWillRenameFiles",
 
-		Surface:"VSCodeAPI/workspace/onWillRenameFiles",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/onWillSaveNotebookDocument",
 
-		Surface:"VSCodeAPI/workspace/onWillSaveNotebookDocument",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/onWillSaveTextDocument",
 
-		Surface:"VSCodeAPI/workspace/onWillSaveTextDocument",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonEvent,
+		Reason: ReasonEvent,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/workspace/openNotebookDocument",
+		Surface: "VSCodeAPI/workspace/openNotebookDocument",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/registerFileSystemProvider",
 
-		Surface:"VSCodeAPI/workspace/registerFileSystemProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/registerNotebookSerializer",
 
-		Surface:"VSCodeAPI/workspace/registerNotebookSerializer",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/workspace/registerTaskProvider",
+		Surface: "VSCodeAPI/workspace/registerTaskProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/workspace/registerTextDocumentContentProvider",
+		Surface: "VSCodeAPI/workspace/registerTextDocumentContentProvider",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/registerTimelineProvider",
 
-		Surface:"VSCodeAPI/workspace/registerTimelineProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/registerWorkspaceTimelineProvider",
 
-		Surface:"VSCodeAPI/workspace/registerWorkspaceTimelineProvider",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonRegistration,
+		Reason: ReasonRegistration,
 	},
-
 	RuleRow {
-
-		Surface:"VSCodeAPI/workspace/saveAs",
+		Surface: "VSCodeAPI/workspace/saveAs",
 
-		Provider:ProviderDiscard,
+		Provider: ProviderDiscard,
 
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 	RuleRow {
+		Surface: "VSCodeAPI/workspace/textDocuments",
 
-		Surface:"VSCodeAPI/workspace/textDocuments",
+		Provider: ProviderDiscard,
 
-		Provider:ProviderDiscard,
-
-		Reason:ReasonMember,
+		Reason: ReasonMember,
 	},
-
 ];
 
-/// Validates every policy row: VSCodeAPI surface form, provider vocabulary, reason vocabulary, sorted uniqueness.
+/// Validates every policy row: VSCodeAPI surface form, provider vocabulary,
+/// reason vocabulary, sorted uniqueness.
 pub fn Validate() -> Result<(), String> {
-
-	let mut Previous:Option<&'static str> = None;
+	let mut Previous: Option<&'static str> = None;
 
 	for Row in Rows {
-		if !Row.Surface.starts_with("VSCodeAPI/") || Row.Surface.split('/').count() != 3 {
+		if !Row.Surface.starts_with("VSCodeAPI/")
+			|| Row.Surface.split('/').count() != 3
+		{
 			return Err(format!(
 				"extension-api policy: `{}` is not a `VSCodeAPI/<namespace>/<member>` surface",
-
 				Row.Surface
 			));
 		}
 
-		if Row.Provider != ProviderDiscard && Row.Provider != ProviderPassthrough {
+		if Row.Provider != ProviderDiscard
+			&& Row.Provider != ProviderPassthrough
+		{
 			return Err(format!(
 				"extension-api policy: `{}` has provider `{}`; Native and Relay are derived from manual tiles only",
-
-				Row.Surface,
-
-				Row.Provider
+				Row.Surface, Row.Provider
 			));
 		}
 
 		if !Reasons.contains(&Row.Reason) {
 			return Err(format!(
 				"extension-api policy: `{}` has unknown reason `{}`",
-
-				Row.Surface,
-
-				Row.Reason
+				Row.Surface, Row.Reason
 			));
 		}
 
@@ -1667,7 +1318,6 @@ pub fn Validate() -> Result<(), String> {
 			if Earlier >= Row.Surface {
 				return Err(format!(
 					"extension-api policy: `{}` is duplicated or out of order after `{Earlier}`",
-
 					Row.Surface
 				));
 			}
@@ -1678,4 +1328,3 @@ pub fn Validate() -> Result<(), String> {
 
 	Ok(())
 }
-

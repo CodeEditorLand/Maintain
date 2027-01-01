@@ -45,7 +45,6 @@ pub fn Fn(
 
 	Apply: bool,
 ) -> ErrorResultType<()> {
-
 	if DryRun && Apply {
 		return Err(RuntimeErrorEnum::Refused(
 			"--dry-run and --apply contradict each other".to_string(),

@@ -10,4 +10,4 @@
 //! - Does not bind or validate the port.
 
 /// The port a development server listens on.
-pub const Const:u16 = 3000;
+pub const Const: u16 = 3000;

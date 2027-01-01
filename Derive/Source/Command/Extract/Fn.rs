@@ -16,13 +16,15 @@
 /// Returns `Err` when `Text` does not parse, as reported by
 /// `Editor::Parse::Fn::Fn`.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Path:&str,
-) -> Result<crate::Command::Project::Extraction::ProjectExtraction, Vec<String>> {
-
+	Path: &str,
+) -> Result<crate::Command::Project::Extraction::ProjectExtraction, Vec<String>>
+{
 	::DeriveEditor::Editor::Parse::Fn::Fn(Text, Path, Extractor)
 }
+
+use ::DeriveEditor::Editor::Parse;
 
 use crate::Command::{
 	Extract::{
@@ -31,5 +33,3 @@ use crate::Command::{
 	},
 	Project::Extraction,
 };
-
-use ::DeriveEditor::Editor::Parse;

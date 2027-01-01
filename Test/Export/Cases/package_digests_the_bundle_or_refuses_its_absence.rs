@@ -4,7 +4,6 @@
 /// one.
 #[test]
 fn Package_Digests_The_Bundle_Or_Refuses_Its_Absence() {
-
 	let Root = TestSupport::Scratch::Dir::Fn("maintain-export-package", "tree");
 
 	// The package hook resolves the host's bundle layout (`.app` on macOS, an
@@ -33,13 +32,11 @@ fn Package_Digests_The_Bundle_Or_Refuses_Its_Absence() {
 
 	assert!(
 		Cause.contains("bundle absent"),
-
 		"the refusal names the absence, got: {Cause}"
 	);
 
 	assert!(
 		Cause.contains(&Bundle.display().to_string()),
-
 		"the refusal names the path, got: {Cause}"
 	);
 
@@ -54,9 +51,7 @@ fn Package_Digests_The_Bundle_Or_Refuses_Its_Absence() {
 
 	assert!(
 		Outcome.Digest.chars().all(|Char| Char.is_ascii_hexdigit()),
-
 		"package digest `{}` is hex",
-
 		Outcome.Digest
 	);
 
@@ -72,7 +67,6 @@ fn Package_Digests_The_Bundle_Or_Refuses_Its_Absence() {
 /// skipped.
 #[test]
 fn No_Bundle() {
-
 	let Root =
 		TestSupport::Scratch::Dir::Fn("maintain-export-package", "no-bundle");
 
@@ -95,13 +89,11 @@ fn No_Bundle() {
 
 	assert!(
 		Cause.contains("portable app absent"),
-
 		"the refusal names the absence, got: {Cause}"
 	);
 
 	assert!(
 		Cause.contains(&Binary.display().to_string()),
-
 		"the refusal names the path, got: {Cause}"
 	);
 
@@ -116,9 +108,7 @@ fn No_Bundle() {
 
 	assert!(
 		Outcome.Digest.chars().all(|Char| Char.is_ascii_hexdigit()),
-
 		"package digest `{}` is hex",
-
 		Outcome.Digest
 	);
 
@@ -138,7 +128,6 @@ fn No_Bundle() {
 
 	assert!(
 		Cause.contains("bundle absent"),
-
 		"the normal build still requires the bundle, got: {Cause}"
 	);
 

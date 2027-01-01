@@ -12,11 +12,15 @@ fn HeaderWritesOnce() {
 
 	assert!(First.contains("frame-ancestors https://editor.land"));
 
-	assert!(First.contains("Cache-Control: public, max-age=0, must-revalidate"));
+	assert!(
+		First.contains("Cache-Control: public, max-age=0, must-revalidate")
+	);
 
 	assert!(First.contains("! Cache-Control"));
 
-	assert!(First.contains("Cache-Control: public, max-age=31536000, immutable"));
+	assert!(
+		First.contains("Cache-Control: public, max-age=31536000, immutable")
+	);
 
 	crate::Support::Mode::Fn(&File, 0o444);
 
@@ -29,12 +33,6 @@ fn HeaderWritesOnce() {
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::DocumentationCore::{
-	Header,
-	Tree,
-};
+use ::DocumentationCore::{Header, Tree};

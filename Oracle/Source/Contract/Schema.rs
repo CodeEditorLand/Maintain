@@ -11,4 +11,4 @@
 //!   contract.
 
 /// The report's schema name. Bumped when a consumer must change.
-pub const Const:&str = "Maintain.Oracle/2";
+pub const Const: &str = "Maintain.Oracle/2";

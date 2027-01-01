@@ -7,24 +7,22 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveChannel::Channel::Extract::Table`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveChannel::Channel::Extract::Table`; the parent module
+//!   owns the shared contract.
 
 impl Parse for ExtractTable {
-
-	fn parse(Input:ParseStream<'_>) -> syn::Result<Self> {
-		let mut Pair:Vec<(String, String)> = Vec::new();
+	fn parse(Input: ParseStream<'_>) -> syn::Result<Self> {
+		let mut Pair: Vec<(String, String)> = Vec::new();
 
 		while !Input.is_empty() {
-			let Variant:syn::Ident = Input.parse()?;
+			let Variant: syn::Ident = Input.parse()?;
 
 			Input.parse::<syn::Token![=>]>()?;
 
 			Pair.push((
 				Variant.to_string(),
-
 				{
-					let Eliminated:syn::LitStr = Input.parse()?;
+					let Eliminated: syn::LitStr = Input.parse()?;
 
 					Eliminated
 				}

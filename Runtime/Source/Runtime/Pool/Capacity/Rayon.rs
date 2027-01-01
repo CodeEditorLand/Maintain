@@ -16,8 +16,7 @@
 
 /// The rayon pool, sized once from the Hosted Maintain topology.
 pub(in crate::Pool) fn Fn() -> Option<&'static rayon::ThreadPool> {
-
-	static Threads:OnceLock<Option<rayon::ThreadPool>> = OnceLock::new();
+	static Threads: OnceLock<Option<rayon::ThreadPool>> = OnceLock::new();
 
 	Threads
 		.get_or_init(|| {

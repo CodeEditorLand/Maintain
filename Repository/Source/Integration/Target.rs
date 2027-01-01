@@ -10,11 +10,10 @@
 
 /// The commit one revision names.
 pub(in crate::Integration) fn Fn(
-	Handle:&git2::Repository,
+	Handle: &git2::Repository,
 
-	Rev:&str,
+	Rev: &str,
 ) -> Option<git2::Oid> {
-
 	let Object =
 		M!(Take_Ok_Or(Handle.revparse_single(Rev), Each, _, return None));
 

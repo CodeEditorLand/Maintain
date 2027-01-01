@@ -13,25 +13,25 @@
 //! - Literal labels only; the generator owns every read and write.
 
 /// The upstream protocol fact input label.
-pub const Facts:&str = "Target/Knowledge.redb#Upstream.VSCodeProtocol";
+pub const Facts: &str = "Target/Knowledge.redb#Upstream.VSCodeProtocol";
 
 /// Mountain's generated RPC handler table path.
-pub const Mountain_Target:&str =
+pub const Mountain_Target: &str =
 	"Element/Mountain/Configuration/Generated/Surface/RPC.rs";
 
 /// Vine's generated RPC handler table path.
-pub const Vine_RPC_Target:&str = "Element/Vine/Configuration/Generated/RPC.rs";
+pub const Vine_RPC_Target: &str = "Element/Vine/Configuration/Generated/RPC.rs";
 
 /// Vine's generated module index path.
-pub const Vine_Module_Target:&str =
+pub const Vine_Module_Target: &str =
 	"Element/Vine/Configuration/Generated/Module.rs";
 
 /// Vine's generated proto path.
-pub const Vine_Proto_Target:&str =
+pub const Vine_Proto_Target: &str =
 	"Element/Vine/Configuration/Generated/Protocol.proto";
 
 /// The provenance banner producer stamped on every generated protocol file.
-pub const Producer:&str = "Maintain Codegen Protocol";
+pub const Producer: &str = "Maintain Codegen Protocol";
 
 /// The derived-row provenance of the protocol rows.
-pub const Provenance:&str = "Maintain.Codegen.Protocol";
+pub const Provenance: &str = "Maintain.Codegen.Protocol";

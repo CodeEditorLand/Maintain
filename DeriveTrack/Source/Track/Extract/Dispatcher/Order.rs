@@ -7,18 +7,17 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module
+//!   owns the shared contract.
 
 /// The `Try!`/`TryDeclining!` sequence, in source order, including a domain
 /// reached inside the generated `if` branch.
-pub fn Fn(Source:&File) -> Result<Vec<String>, Vec<String>> {
-
+pub fn Fn(Source: &File) -> Result<Vec<String>, Vec<String>> {
 	let Function = M!(Take_Some_Or(Function(Source, "Fn"), Each, {
 		return Err(vec!["the dispatcher has no `Fn` function".to_string()]);
 	}));
 
-	let mut Names:Vec<String> = Vec::new();
+	let mut Names: Vec<String> = Vec::new();
 
 	Collect(&Function.block.stmts, &mut Names)?;
 

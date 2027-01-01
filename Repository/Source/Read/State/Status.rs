@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target:&Repository::RepositoryRepository) -> Type<Vec<Change::StateChange>>`: return
-//!   every tracked, untracked and conflicted path of one repository with
-//!   exactly one kind, sorted by path.
+//! - `Fn(Target:&Repository::RepositoryRepository) ->
+//!   Type<Vec<Change::StateChange>>`: return every tracked, untracked and
+//!   conflicted path of one repository with exactly one kind, sorted by path.
 //! - `MUST` exclude ignored paths and recurse untracked directories instead of
 //!   collapsing them (mechanism: `StatusOptions` flags).
 //! - `MUST` give each path exactly one kind (mechanism: `Classify::Fn`).
@@ -30,9 +30,9 @@ pub mod Classify {
 	//!
 	//! ## Contract
 	//!
-	//! - `Fn(Bits:git2::Status) -> Kind::ChangeKindEnum`: return the first matching class
-	//!   in the priority order conflicted, renamed, deleted, added, untracked,
-	//!   modified.
+	//! - `Fn(Bits:git2::Status) -> Kind::ChangeKindEnum`: return the first
+	//!   matching class in the priority order conflicted, renamed, deleted,
+	//!   added, untracked, modified.
 	//! - `MUST` return exactly one kind for every bitmask (mechanism:
 	//!   exhaustive `match` with a `_` arm).
 	//!
@@ -43,7 +43,7 @@ pub mod Classify {
 	//! - Does not report a type change as its own kind; it falls to `Modified`.
 
 	/// Decide which single class a status bitmask reports.
-	pub fn Fn(Bits:git2::Status) -> Kind::ChangeKindEnum {
+	pub fn Fn(Bits: git2::Status) -> Kind::ChangeKindEnum {
 		match Bits {
 			_ if Bits.contains(git2::Status::CONFLICTED) => {
 				Kind::ChangeKindEnum::Conflicted
@@ -63,9 +63,13 @@ pub mod Classify {
 				Kind::ChangeKindEnum::Deleted
 			},
 
-			_ if Bits.contains(git2::Status::INDEX_NEW) => Kind::ChangeKindEnum::Added,
+			_ if Bits.contains(git2::Status::INDEX_NEW) => {
+				Kind::ChangeKindEnum::Added
+			},
 
-			_ if Bits.contains(git2::Status::WT_NEW) => Kind::ChangeKindEnum::Untracked,
+			_ if Bits.contains(git2::Status::WT_NEW) => {
+				Kind::ChangeKindEnum::Untracked
+			},
 
 			_ => Kind::ChangeKindEnum::Modified,
 		}
@@ -81,9 +85,8 @@ pub mod Classify {
 /// Returns `Enum::Git` when the repository handle cannot be opened or the
 /// status list cannot be read.
 pub fn Fn(
-	Target:&crate::RepositoryRepository,
+	Target: &crate::RepositoryRepository,
 ) -> ErrorResultType<Vec<crate::Read::State::Change::StateChange>> {
-
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
 
 	let mut Options = git2::StatusOptions::new();
@@ -94,10 +97,14 @@ pub fn Fn(
 		.include_ignored(false);
 
 	let Listed = Handle.statuses(Some(&mut Options)).map_err(|Cause| {
-		RuntimeErrorEnum::Git(format!("status {}: {}", Target.Path.display(), Cause))
+		RuntimeErrorEnum::Git(format!(
+			"status {}: {}",
+			Target.Path.display(),
+			Cause
+		))
 	})?;
 
-	let mut Changes:Vec<crate::Read::State::Change::StateChange> = Vec::new();
+	let mut Changes: Vec<crate::Read::State::Change::StateChange> = Vec::new();
 
 	for Each in Listed.iter() {
 		let Ok(At) = Each.path() else {
@@ -105,8 +112,8 @@ pub fn Fn(
 		};
 
 		Changes.push(crate::Read::State::Change::StateChange {
-			Kind:Classify::Fn(Each.status()),
-			Path:PathBuf::from(At),
+			Kind: Classify::Fn(Each.status()),
+			Path: PathBuf::from(At),
 		});
 	}
 
@@ -117,4 +124,4 @@ pub fn Fn(
 
 use std::path::PathBuf;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

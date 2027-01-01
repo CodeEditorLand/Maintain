@@ -10,8 +10,7 @@
 //!   shared contract.
 
 /// Record each member of the factory object.
-pub fn Fn(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
-
+pub fn Fn(Properties: &[ast::ObjectPropertyKind<'_>], Out: &mut Found) {
 	for Each in Properties {
 		let Property = match Each {
 			ast::ObjectPropertyKind::ObjectProperty(Value) => Value,

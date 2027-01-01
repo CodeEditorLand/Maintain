@@ -4,23 +4,24 @@
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ContractRequestRow {
-
 	/// The Require document version; only `1` is accepted.
-	pub Version:u32,
+	pub Version: u32,
 
 	/// The Element that owns the stored questions.
-	pub Element:String,
+	pub Element: String,
 
 	/// Named demands, keyed by demand name.
-	pub Query:BBTreeMap<String, Demand>,
+	pub Query: BBTreeMap<String, Demand>,
 }
 
-
 /// Validates one ContractRequestRow row: Element is required.
-pub fn Validate_ContractRequestRow(Body:&ContractRequestRow) -> Result<(), String> {
-
+pub fn Validate_ContractRequestRow(
+	Body: &ContractRequestRow,
+) -> Result<(), String> {
 	if Body.Element.trim().is_empty() {
-		return Err(String::from("QueryContractRequestRow: Element is required"));
+		return Err(String::from(
+			"QueryContractRequestRow: Element is required",
+		));
 	}
 
 	Ok(())
@@ -29,13 +30,9 @@ pub fn Validate_ContractRequestRow(Body:&ContractRequestRow) -> Result<(), Strin
 // Canonical QueryContractRequestRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractRequestRowKind,
-
 	"QueryContractRequestRow",
-
 	ContractRequestRow,
-
 	Columns = ["Version", "Element", "Query"],
-
 	Validate = Validate_ContractRequestRow
 );
 
@@ -43,15 +40,16 @@ Carrier::Define_Container_Kind!(
 pub type ContractRequestRowContainer = Carrier::Row<ContractRequestRowKind>;
 
 impl ContractRequestRow {
-
 	/// Wraps this ContractRequestRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ContractRequestRowContainer {
-		ContractRequestRowContainer::From_Body(format!("QueryContractRequestRow:{}", self.Element), self.clone())
+		ContractRequestRowContainer::From_Body(
+			format!("QueryContractRequestRow:{}", self.Element),
+			self.clone(),
+		)
 	}
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::Deserialize;
 
 use super::Demand::ContractDemand as Demand;

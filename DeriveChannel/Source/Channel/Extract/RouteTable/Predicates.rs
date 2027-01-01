@@ -6,19 +6,18 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent
+//!   module owns the shared contract.
 
 /// Read the prefix strings of the `Predicate` constant.
 pub fn Fn(
-	Expression:&syn::Expr,
+	Expression: &syn::Expr,
 
-	Path:&str,
+	Path: &str,
 ) -> Result<Vec<Predicate::ProjectPredicateRow>, Vec<String>> {
-
 	let Array = ::Derive::Table::Array::Fn(Expression, Path)?;
 
-	let mut Out:Vec<Predicate::ProjectPredicateRow> = Vec::new();
+	let mut Out: Vec<Predicate::ProjectPredicateRow> = Vec::new();
 
 	for Each in &Array.elems {
 		match ::Derive::Table::Str::Fn(Each) {

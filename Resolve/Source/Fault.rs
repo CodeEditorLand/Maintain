@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ResolveFaultEnum`: why a resolution could not be performed: `Missing`, `Read` and
-//!   `Schema`.
+//! - `ResolveFaultEnum`: why a resolution could not be performed: `Missing`,
+//!   `Read` and `Schema`.
 //! - `ImplDisplay`: the `Display` message for each fault.
 //!
 //! ## Limits
@@ -17,7 +17,6 @@ pub mod ImplDisplay;
 /// Why a resolution could not be performed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ResolveFaultEnum {
-
 	/// The fact file does not exist; carries the path.
 	Missing(String),
 

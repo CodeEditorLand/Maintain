@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target: &Repository::RepositoryRepository, DryRun: bool) -> Type<String>`: set
-//!   `core.hooksPath=.githooks` for `Target` and mark tracked hooks executable,
-//!   or return what it would do.
+//! - `Fn(Target: &Repository::RepositoryRepository, DryRun: bool) ->
+//!   Type<String>`: set `core.hooksPath=.githooks` for `Target` and mark
+//!   tracked hooks executable, or return what it would do.
 //! - `MUST NOT` touch a vendored tree or a repository without `.githooks`
 //!   (mechanism: early `return` on `Vendored::Fn` and `Folder.is_dir()`).
 //! - `MUST NOT` write config when `DryRun` is true (mechanism: early `return`
@@ -34,8 +34,10 @@ pub mod Vendored;
 ///
 /// Returns `Enum::Git` when the repository cannot be opened, its config
 /// cannot be read, or `core.hooksPath` cannot be set.
-pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
-
+pub fn Fn(
+	Target: &crate::RepositoryRepository,
+	DryRun: bool,
+) -> ErrorResultType<String> {
 	if Vendored::Fn(&Target.Path) {
 		return Ok("vendored tree, left alone".to_string());
 	}
@@ -53,22 +55,23 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
 
 	let mut Settings = Handle.config().map_err(|Cause| {
-		RuntimeErrorEnum::Git(format!("config {}: {}", Target.Path.display(), Cause))
+		RuntimeErrorEnum::Git(format!(
+			"config {}: {}",
+			Target.Path.display(),
+			Cause
+		))
 	})?;
 
-	Settings
-		.set_str(Key::Const, Tracked::Const)
-		.map_err(|Cause| RuntimeErrorEnum::Git(format!("set {}: {}", Key::Const, Cause)))?;
+	Settings.set_str(Key::Const, Tracked::Const).map_err(|Cause| {
+		RuntimeErrorEnum::Git(format!("set {}: {}", Key::Const, Cause))
+	})?;
 
 	Ok(format!(
 		"set {}={}, {} hooks marked executable",
-
 		Key::Const,
-
 		Tracked::Const,
-
 		Mark::Fn(&Folder)
 	))
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

@@ -11,4 +11,4 @@
 
 /// How many divergences are recorded before the report stops collecting
 /// them.
-pub const Const:usize = 50;
+pub const Const: usize = 50;

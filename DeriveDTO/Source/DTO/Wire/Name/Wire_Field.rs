@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveDTO::DTO::Wire::Name`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveDTO::DTO::Wire::Name`; the parent module owns the
+//!   shared contract.
 
 /// Apply a serde field rename rule.
-pub fn Fn(Name:&str, Rule:Option<&str>) -> String {
-
+pub fn Fn(Name: &str, Rule: Option<&str>) -> String {
 	match Rule {
 		Some("lowercase") => Name.to_ascii_lowercase(),
 

@@ -7,13 +7,15 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTrack::Track::Extract`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveTrack::Track::Extract`; the parent module owns the
+//!   shared contract.
 
 /// Read one domain's `Matches.rs` and `CreateEffect.rs` leaves and the two
 /// `Fn` functions a domain must carry.
-pub fn Fn(Base:&Path, Name:&str) -> Result<Domain::ProjectDomain, Vec<String>> {
-
+pub fn Fn(
+	Base: &Path,
+	Name: &str,
+) -> Result<Domain::ProjectDomain, Vec<String>> {
 	let Matches = Read(&Base.join(Name).join("Matches.rs"))?;
 
 	let Predicate = match Function(&Matches, "Fn") {
@@ -39,12 +41,12 @@ pub fn Fn(Base:&Path, Name:&str) -> Result<Domain::ProjectDomain, Vec<String>> {
 	};
 
 	Ok(Domain::ProjectDomain {
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
 		// Replaced by the caller with the module's position in the plan.
 		Operation,
 
-		Order:0,
+		Order: 0,
 
 		Predicate,
 	})

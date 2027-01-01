@@ -15,8 +15,7 @@
 //! - Does not detect cycles or validate the alias target.
 
 /// Resolve a profile name through the alias table.
-pub fn Fn(Name:&str, Aliases:&BBTreeMap<String, String>) -> String {
-
+pub fn Fn(Name: &str, Aliases: &BBTreeMap<String, String>) -> String {
 	Aliases.get(Name).cloned().unwrap_or_else(|| Name.to_string())
 }
 

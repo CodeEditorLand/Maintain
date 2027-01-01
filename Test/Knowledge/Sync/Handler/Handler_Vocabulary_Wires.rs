@@ -5,7 +5,6 @@
 /// back to the path-derived wire when no vocabulary wire matches.
 #[test]
 fn Handler_Vocabulary_Wires() {
-
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Vocabulary = std::fs::read_to_string(
@@ -27,23 +26,20 @@ fn Handler_Vocabulary_Wires() {
 
 	let Wires = Handler::Extract::Record::WireTable::Derived(
 		&Vocabulary,
-
 		&Channel,
-
 		&Dispatcher,
-
-		&Land.join("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers"),
+		&Land.join(
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers",
+		),
 	)
 	.expect("the dispatcher pins derive");
 
 	let Base = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
 
-	let Wire = |Path:&str| -> String {
+	let Wire = |Path: &str| -> String {
 		Handler::Extract::Read::Join::Fn(
 			"pub async fn Fn() {}\n",
-
 			&format!("{Base}/{Path}"),
-
 			&Wires,
 		)
 		.expect("the fixture parses")
@@ -57,7 +53,6 @@ fn Handler_Vocabulary_Wires() {
 
 	assert_eq!(
 		Wire("Terminal/LocalPTYCreateProcess.rs"),
-
 		"localPty:createProcess"
 	);
 
@@ -67,7 +62,6 @@ fn Handler_Vocabulary_Wires() {
 
 	assert_eq!(
 		Wire("Workspaces/EnterWorkSpace.rs"),
-
 		"workspaces:enterWorkspace"
 	);
 
@@ -75,9 +69,7 @@ fn Handler_Vocabulary_Wires() {
 
 	assert_eq!(
 		Wire("Utilities/LocalhostURL/Get.rs"),
-
 		"utilities:localhostURL:get",
-
 		"an unmatched module keeps its path-derived wire"
 	);
 }
@@ -85,5 +77,4 @@ fn Handler_Vocabulary_Wires() {
 use std::path::PathBuf;
 
 use ::DeriveChannel::Channel::Extract;
-
 use ::DeriveHandler::Handler;

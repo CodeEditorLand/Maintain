@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target: &Repository::RepositoryRepository, DryRun: bool) -> Type<String>`: run `git
-//!   gc --prune=now` in `Target.Path` and return the outcome line, or the plan
-//!   line on `DryRun`.
+//! - `Fn(Target: &Repository::RepositoryRepository, DryRun: bool) ->
+//!   Type<String>`: run `git gc --prune=now` in `Target.Path` and return the
+//!   outcome line, or the plan line on `DryRun`.
 //! - `MUST NOT` spawn a process when `DryRun` is true (mechanism: early
 //!   `return`).
 //! - Refuses a failed command invocation as `Err` (mechanism: `Result` from
@@ -24,17 +24,17 @@
 /// # Errors
 ///
 /// Returns an error when the command seam cannot run `git`.
-pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
-
+pub fn Fn(
+	Target: &crate::RepositoryRepository,
+	DryRun: bool,
+) -> ErrorResultType<String> {
 	if DryRun {
 		return Ok("would run git gc --prune=now".to_string());
 	}
 
 	let Done = ::Runtime::Command::Run::Fn(
 		"git",
-
 		&["gc", "--prune=now"],
-
 		&Target.Path,
 	)?;
 

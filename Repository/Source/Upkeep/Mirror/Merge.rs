@@ -40,8 +40,7 @@ pub mod Signature;
 ///
 /// Returns `Enum::Git` when the repository scope cannot be resolved or when a
 /// signature, index, tree or commit operation fails.
-pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
-
+pub fn Fn(Root: &Path, Whole: bool, DryRun: bool) -> ErrorResultType<()> {
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Upstream, &["merge"]);
@@ -57,11 +56,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 	for Target in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			crate::Read::Locate::Handle::Fn(Target),
-
 			Found,
-
 			_,
-
 			continue
 		));
 
@@ -74,11 +70,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 		if !DryRun {
 			match crate::RemoteAccess::Access::Remote::Fetch::Fn(
 				&Handle,
-
 				"Parent",
-
 				&[],
-
 				git2::AutotagOption::None,
 			) {
 				Ok(()) => {},
@@ -86,9 +79,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 				Err(Cause) => {
 					Report::Warn(
 						&Target.Path.display().to_string(),
-
 						Word::Upstream,
-
 						&Cause,
 					);
 
@@ -102,9 +93,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 			Report::Warn(
 				&Target.Path.display().to_string(),
-
 				Word::Upstream,
-
 				"Parent/HEAD could not be resolved",
 			);
 
@@ -122,7 +111,6 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 		if Head.id() == Wanted
 			|| Handle.graph_descendant_of(Head.id(), Wanted).unwrap_or(false)
-
 		{
 			Already += 1;
 
@@ -133,18 +121,13 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 		Report::Detail(
 			Word::Upstream,
-
 			&[
 				&Target.Name,
-
 				&format!(
 					"{} into {}",
-
 					&crate::Read::Walk::Short::Fn(Wanted),
-
 					&crate::Read::Walk::Short::Fn(Head.id())
 				),
-
 				::Runtime::Report::Phase::Fn(DryRun, "would merge", "merged"),
 			],
 		);
@@ -155,7 +138,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 		let Annotated =
 			Handle.find_annotated_commit(Wanted).map_err(|Cause| {
-				RuntimeErrorEnum::Git(format!("annotate {}: {}", Target.Name, Cause))
+				RuntimeErrorEnum::Git(format!(
+					"annotate {}: {}",
+					Target.Name, Cause
+				))
 			})?;
 
 		match Handle.merge(&[&Annotated], None, None) {
@@ -166,9 +152,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 				Report::Warn(
 					&Target.Path.display().to_string(),
-
 					Word::Upstream,
-
 					&format!("merge: {}", Cause),
 				);
 
@@ -184,7 +168,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 		// so every conflicted path is resolved to the incoming stage itself -
 		// their blob when they kept the file, a removal when they deleted it.
 		if Mut.has_conflicts() {
-			let Paths:Vec<std::path::PathBuf> = M!(Mut
+			let Paths: Vec<std::path::PathBuf> = M!(Mut
 				.conflicts()
 				.map(|Each| Each.flatten().collect::<Vec<_>>())
 				|> Default)
@@ -216,12 +200,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 			Report::Warn(
 				&Target.Path.display().to_string(),
-
 				Word::Upstream,
-
 				&format!(
 					"{} conflicted path(s) - merge abandoned",
-
 					Conflict::Fn(&Mut)
 				),
 			);
@@ -232,7 +213,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 		}
 
 		let Tree = Mut.write_tree_to(&Handle).map_err(|Cause| {
-			RuntimeErrorEnum::Git(format!("write-tree {}: {}", Target.Name, Cause))
+			RuntimeErrorEnum::Git(format!(
+				"write-tree {}: {}",
+				Target.Name, Cause
+			))
 		})?;
 
 		let Signature = Signature::Fn(&Handle, Target)?;
@@ -248,19 +232,17 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 		Handle
 			.commit(
 				Some("HEAD"),
-
 				&Signature,
-
 				&Signature,
-
 				&format!("merge: Parent into {}", Target.Name),
-
 				&Object,
-
 				&[&Head, &Theirs],
 			)
 			.map_err(|Cause| {
-				RuntimeErrorEnum::Git(format!("commit {}: {}", Target.Name, Cause))
+				RuntimeErrorEnum::Git(format!(
+					"commit {}: {}",
+					Target.Name, Cause
+				))
 			})?;
 
 		let mut Options = git2::build::CheckoutBuilder::new();
@@ -272,22 +254,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			&Merged.to_string(),
-
 			::Runtime::Report::Phase::Fn(DryRun, "to merge", "merged"),
-
 			&Already.to_string(),
-
 			"already",
-
 			&Conflicted.to_string(),
-
 			"conflicted",
-
 			&Skipped.to_string(),
-
 			"skipped",
 		],
 	);
@@ -298,7 +272,5 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Report;

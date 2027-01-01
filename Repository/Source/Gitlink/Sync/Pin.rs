@@ -66,20 +66,18 @@ pub mod Served {
 	/// Returns the libgit2 error text when the anonymous remote cannot be
 	/// created, connected or listed.
 	pub fn Fn(
-		Handle:&git2::Repository,
+		Handle: &git2::Repository,
 
-		URL:&str,
+		URL: &str,
 
-		Wanted:git2::Oid,
+		Wanted: git2::Oid,
 	) -> Result<bool, String> {
 		let Direct = (|| -> Result<bool, git2::Error> {
 			let mut Remote = Handle.remote_anonymous(URL)?;
 
 			Remote.connect_auth(
 				git2::Direction::Fetch,
-
 				Some(crate::RemoteAccess::Auth::Credentials::Fn()),
-
 				None,
 			)?;
 
@@ -92,9 +90,7 @@ pub mod Served {
 			Err(Cause) if Cause.class() == git2::ErrorClass::Ssh => {
 				let Done = ::Runtime::Command::Run::Fn(
 					"git",
-
 					&["ls-remote", URL],
-
 					Handle.workdir().unwrap_or_else(|| Handle.path()),
 				)
 				.map_err(|Each| Each.to_string())?;
@@ -123,8 +119,7 @@ pub mod Link;
 ///
 /// Returns `Enum::Git` when the scope or a submodule list cannot be read, or
 /// when an index cannot be read, written or updated.
-pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
-
+pub fn Fn(Root: &Path, Whole: bool, DryRun: bool) -> ErrorResultType<()> {
 	// Each repository in the scope writes only its own index; the sort below
 	// decides the order.
 	let mut Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
@@ -153,11 +148,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 	for Each in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			git2::Repository::open(&Each.Path),
-
 			Found,
-
 			_,
-
 			continue
 		));
 
@@ -185,7 +177,6 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 				.head()
 				.ok()
 				.and_then(|Each| Each.peel_to_commit().ok())
-
 			{
 				Some(Found) => Found.id(),
 
@@ -209,17 +200,13 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 					.or_else(|| {
 						Some(Sub.URL.clone()).filter(|Each| !Each.is_empty())
 					}),
-
 				URL,
-
 				{
 					Skipped += 1;
 
 					Report::Warn(
 						&At.display().to_string(),
-
 						Word::Submodule,
-
 						"no remote to verify the commit against",
 					);
 
@@ -232,15 +219,11 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 				Report::Detail(
 					Word::Submodule,
-
 					&[
 						&Each.Name,
-
 						&Sub.Path.display().to_string(),
-
 						&format!(
 							"would pin {}",
-
 							crate::Read::Walk::Short::Fn(Head)
 						),
 					],
@@ -255,14 +238,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 					Report::Warn(
 						&At.display().to_string(),
-
 						Word::Submodule,
-
 						&format!(
 							"{} is not on {} - push it first",
-
 							crate::Read::Walk::Short::Fn(Head),
-
 							URL
 						),
 					);
@@ -275,14 +254,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 					Report::Warn(
 						&At.display().to_string(),
-
 						Word::Submodule,
-
 						&format!(
 							"cannot verify {}: {}",
-
 							crate::Read::Walk::Short::Fn(Head),
-
 							Why
 						),
 					);
@@ -295,50 +270,49 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 			Index
 				.add(&git2::IndexEntry {
-					ctime:git2::IndexTime::new(0, 0),
+					ctime: git2::IndexTime::new(0, 0),
 
-					dev:0,
+					dev: 0,
 
-					file_size:0,
+					file_size: 0,
 
-					flags:0,
+					flags: 0,
 
-					flags_extended:0,
+					flags_extended: 0,
 
-					gid:0,
+					gid: 0,
 
-					id:Head,
+					id: Head,
 
-					ino:0,
+					ino: 0,
 
-					mode:Link::Const,
+					mode: Link::Const,
 
-					mtime:git2::IndexTime::new(0, 0),
+					mtime: git2::IndexTime::new(0, 0),
 
-					path:Sub.Path.to_string_lossy().as_bytes().to_vec(),
+					path: Sub.Path.to_string_lossy().as_bytes().to_vec(),
 
-					uid:0,
+					uid: 0,
 				})
 				.map_err(|Cause| {
-					RuntimeErrorEnum::Git(format!("add {}: {}", Sub.Path.display(), Cause))
+					RuntimeErrorEnum::Git(format!(
+						"add {}: {}",
+						Sub.Path.display(),
+						Cause
+					))
 				})?;
 
 			Pinned += 1;
 
 			Report::Detail(
 				Word::Submodule,
-
 				&[
 					&Each.Name,
-
 					&Sub.Path.display().to_string(),
-
 					&format!(
 						"pinned {} -> {}",
-
 						Old.map(crate::Read::Walk::Short::Fn)
 							.unwrap_or_else(|| "unset".to_string()),
-
 						crate::Read::Walk::Short::Fn(Head)
 					),
 				],
@@ -346,32 +320,25 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 		}
 
 		Index.write().map_err(|Cause| {
-			RuntimeErrorEnum::Git(format!("write index {}: {}", Each.Name, Cause))
+			RuntimeErrorEnum::Git(format!(
+				"write index {}: {}",
+				Each.Name, Cause
+			))
 		})?;
 	}
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			&Pinned.to_string(),
-
 			::Runtime::Report::Phase::Fn(DryRun, "to pin", "pinned"),
-
 			&Already.to_string(),
-
 			"already",
-
 			&Unpushed.to_string(),
-
 			"not on the remote",
-
 			&Unverified.to_string(),
-
 			"unverified",
-
 			&Skipped.to_string(),
-
 			"skipped",
 		],
 	);
@@ -382,9 +349,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Report;
 
 use crate::Read::Walk::Depth;

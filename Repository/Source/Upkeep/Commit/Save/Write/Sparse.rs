@@ -7,28 +7,25 @@
 /// object, stage 0), and a path the real index does not hold is removed. The
 /// copy is removed before returning.
 pub fn Fn(
-	Handle:&git2::Repository,
+	Handle: &git2::Repository,
 
-	Files:&[String],
+	Files: &[String],
 
-	Group:usize,
+	Group: usize,
 ) -> ErrorResultType<git2::Oid> {
-
 	let Head = crate::Upkeep::Commit::Save::Group::HeadTree::Fn(Handle).ok();
 
 	let Real = Handle
 		.index()
 		.map_err(|Cause| RuntimeErrorEnum::Git(format!("index: {}", Cause)))?;
 
-	let Source = Real
-		.path()
-		.ok_or_else(|| RuntimeErrorEnum::Git("the index has no path".to_string()))?;
+	let Source = Real.path().ok_or_else(|| {
+		RuntimeErrorEnum::Git("the index has no path".to_string())
+	})?;
 
 	let Copy = env::temp_dir().join(format!(
 		"maintain-save-{}-{}.index",
-
 		std::process::id(),
-
 		Group
 	));
 
@@ -36,13 +33,9 @@ pub fn Fn(
 
 	let Written = crate::Upkeep::Commit::Save::Write::TreeOf::Fn(
 		&Copy,
-
 		&Real,
-
 		Head.as_ref(),
-
 		Files,
-
 		Handle,
 	);
 
@@ -51,12 +44,6 @@ pub fn Fn(
 	Written
 }
 
-use std::{
-	env,
-	fs,
-};
+use std::{env, fs};
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

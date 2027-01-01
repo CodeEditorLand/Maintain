@@ -29,7 +29,6 @@ pub mod Plan;
 /// One release: the version, the crates that carry it, the notes.
 #[derive(Debug, Clone)]
 pub struct ReleaseRelease {
-
 	/// The version every manifest will hold.
 	pub Version: String,
 
@@ -42,7 +41,6 @@ pub struct ReleaseRelease {
 
 /// Validates one ReleaseRelease row: Version is required.
 pub fn Validate_ReleaseRelease(Body: &ReleaseRelease) -> Result<(), String> {
-
 	if Body.Version.trim().is_empty() {
 		return Err(String::from("ReleaseReleaseRelease: Version is required"));
 	}
@@ -53,13 +51,9 @@ pub fn Validate_ReleaseRelease(Body: &ReleaseRelease) -> Result<(), String> {
 // Canonical ReleaseReleaseRelease Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ReleaseReleaseKind,
-
 	"ReleaseReleaseRelease",
-
 	ReleaseRelease,
-
 	Columns = ["Version", "Crates", "Notes"],
-
 	Validate = Validate_ReleaseRelease
 );
 
@@ -67,12 +61,10 @@ Carrier::Define_Container_Kind!(
 pub type ReleaseReleaseContainer = Carrier::Row<ReleaseReleaseKind>;
 
 impl ReleaseRelease {
-
 	/// Wraps this ReleaseRelease row as one canonical Container row.
 	pub fn As_Container(&self) -> ReleaseReleaseContainer {
 		ReleaseReleaseContainer::From_Body(
 			format!("ReleaseReleaseRelease:{}", self.Version),
-
 			self.clone(),
 		)
 	}

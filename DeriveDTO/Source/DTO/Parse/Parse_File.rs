@@ -16,25 +16,23 @@
 /// Returns the read or `syn` parse refusal naming `File`; a silently skipped
 /// source would drop DTO fields from the generated projection.
 pub fn Fn(
-	Family:&str,
+	Family: &str,
 
-	File:&Path,
+	File: &Path,
 
-	Dir:&Path,
+	Dir: &Path,
 
-	Module:&[String],
+	Module: &[String],
 
-	Items:&mut Vec<Raw_Item>,
+	Items: &mut Vec<Raw_Item>,
 
-	Imports:&mut BBTreeMap<String, BBTreeMap<String, Vec<String>>>,
+	Imports: &mut BBTreeMap<String, BBTreeMap<String, Vec<String>>>,
 
-	Depth:usize,
+	Depth: usize,
 ) -> Result<(), String> {
-
 	if Depth > 24 {
 		return Err(format!(
 			"dto: {}: module nesting exceeds 24 levels",
-
 			File.display()
 		));
 	}
@@ -73,7 +71,7 @@ pub fn Fn(
 
 				Key.push(Name.clone());
 
-				let mut Fields:Vec<Raw_Field> = Vec::new();
+				let mut Fields: Vec<Raw_Field> = Vec::new();
 
 				if let Fields::Named(Named) = &Struct.fields {
 					for Field in &Named.named {
@@ -93,39 +91,37 @@ pub fn Fn(
 							Field_Serde.Rename.clone().unwrap_or_else(|| {
 								Wire_Field(
 									&Rust_Name,
-
 									Serde.Rename_All.as_deref(),
 								)
 							});
 
 						let (Type, Optional, Nullable) = Unwrap_Option(
 							Raw_Type_Of(&Field.ty),
-
 							Field_Serde.Skip_Serializing_If.as_deref(),
 						);
 
 						Fields.push(Raw_Field {
-							Name:Rust_Name,
+							Name: Rust_Name,
 							Wire_Name,
-							Aliases:Field_Serde.Aliases.clone(),
+							Aliases: Field_Serde.Aliases.clone(),
 							Optional,
 							Nullable,
-							Flatten:Field_Serde.Flatten,
+							Flatten: Field_Serde.Flatten,
 							Type,
 						});
 					}
 				}
 
 				Items.push(Raw_Item {
-					Family:Family.to_string(),
-					Key:Key.join("::"),
-					Module:Module.to_vec(),
+					Family: Family.to_string(),
+					Key: Key.join("::"),
+					Module: Module.to_vec(),
 					Name,
-					Kind:Item_Kind::Struct,
+					Kind: Item_Kind::Struct,
 					Fields,
-					Variants:Vec::new(),
-					Transparent:Serde.Transparent,
-					Tagged:Serde.Tagged,
+					Variants: Vec::new(),
+					Transparent: Serde.Transparent,
+					Tagged: Serde.Tagged,
 				});
 			},
 
@@ -142,7 +138,7 @@ pub fn Fn(
 
 				Key.push(Name.clone());
 
-				let mut Variants:Vec<Raw_Variant> = Vec::new();
+				let mut Variants: Vec<Raw_Variant> = Vec::new();
 
 				for Variant in &Enum.variants {
 					let Variant_Serde = Parse_Serde(&Variant.attrs);
@@ -157,16 +153,15 @@ pub fn Fn(
 						Variant_Serde.Rename.clone().unwrap_or_else(|| {
 							Wire_Variant(
 								&Rust_Name,
-
 								Serde.Rename_All.as_deref(),
 							)
 						});
 
 					Variants.push(Raw_Variant {
-						Name:Rust_Name,
+						Name: Rust_Name,
 						Wire_Name,
-						Aliases:Variant_Serde.Aliases.clone(),
-						Payload:match &Variant.fields {
+						Aliases: Variant_Serde.Aliases.clone(),
+						Payload: match &Variant.fields {
 							Fields::Unnamed(Unnamed) => {
 								Unnamed
 									.unnamed
@@ -180,15 +175,15 @@ pub fn Fn(
 				}
 
 				Items.push(Raw_Item {
-					Family:Family.to_string(),
-					Key:Key.join("::"),
-					Module:Module.to_vec(),
+					Family: Family.to_string(),
+					Key: Key.join("::"),
+					Module: Module.to_vec(),
 					Name,
-					Kind:Item_Kind::Enum,
-					Fields:Vec::new(),
+					Kind: Item_Kind::Enum,
+					Fields: Vec::new(),
 					Variants,
-					Transparent:false,
-					Tagged:Serde.Tagged,
+					Transparent: false,
+					Tagged: Serde.Tagged,
 				});
 			},
 
@@ -223,7 +218,7 @@ pub fn Fn(
 
 								Key.push(Item_Name.clone());
 
-								let mut Fields:Vec<Raw_Field> = Vec::new();
+								let mut Fields: Vec<Raw_Field> = Vec::new();
 
 								if let Fields::Named(Named) = &Struct.fields {
 									for Field in &Named.named {
@@ -248,7 +243,6 @@ pub fn Fn(
 											.unwrap_or_else(|| {
 												Wire_Field(
 													&Rust_Name,
-
 													Serde.Rename_All.as_deref(),
 												)
 											});
@@ -256,34 +250,35 @@ pub fn Fn(
 										let (Type, Optional, Nullable) =
 											Unwrap_Option(
 												Raw_Type_Of(&Field.ty),
-
 												Field_Serde
 													.Skip_Serializing_If
 													.as_deref(),
 											);
 
 										Fields.push(Raw_Field {
-											Name:Rust_Name,
+											Name: Rust_Name,
 											Wire_Name,
-											Aliases:Field_Serde.Aliases.clone(),
+											Aliases: Field_Serde
+												.Aliases
+												.clone(),
 											Optional,
 											Nullable,
-											Flatten:Field_Serde.Flatten,
+											Flatten: Field_Serde.Flatten,
 											Type,
 										});
 									}
 								}
 
 								Items.push(Raw_Item {
-									Family:Family.to_string(),
-									Key:Key.join("::"),
-									Module:Next.clone(),
-									Name:Item_Name,
-									Kind:Item_Kind::Struct,
+									Family: Family.to_string(),
+									Key: Key.join("::"),
+									Module: Next.clone(),
+									Name: Item_Name,
+									Kind: Item_Kind::Struct,
 									Fields,
-									Variants:Vec::new(),
-									Transparent:Serde.Transparent,
-									Tagged:Serde.Tagged,
+									Variants: Vec::new(),
+									Transparent: Serde.Transparent,
+									Tagged: Serde.Tagged,
 								});
 							},
 
@@ -300,7 +295,7 @@ pub fn Fn(
 
 								Key.push(Item_Name.clone());
 
-								let mut Variants:Vec<Raw_Variant> = Vec::new();
+								let mut Variants: Vec<Raw_Variant> = Vec::new();
 
 								for Variant in &Enum.variants {
 									let Variant_Serde =
@@ -320,16 +315,15 @@ pub fn Fn(
 										.unwrap_or_else(|| {
 											Wire_Variant(
 												&Rust_Name,
-
 												Serde.Rename_All.as_deref(),
 											)
 										});
 
 									Variants.push(Raw_Variant {
-										Name:Rust_Name,
+										Name: Rust_Name,
 										Wire_Name,
-										Aliases:Variant_Serde.Aliases.clone(),
-										Payload:match &Variant.fields {
+										Aliases: Variant_Serde.Aliases.clone(),
+										Payload: match &Variant.fields {
 											Fields::Unnamed(Unnamed) => {
 												Unnamed.unnamed.first().map(
 													|Each| {
@@ -344,15 +338,15 @@ pub fn Fn(
 								}
 
 								Items.push(Raw_Item {
-									Family:Family.to_string(),
-									Key:Key.join("::"),
-									Module:Next.clone(),
-									Name:Item_Name,
-									Kind:Item_Kind::Enum,
-									Fields:Vec::new(),
+									Family: Family.to_string(),
+									Key: Key.join("::"),
+									Module: Next.clone(),
+									Name: Item_Name,
+									Kind: Item_Kind::Enum,
+									Fields: Vec::new(),
 									Variants,
-									Transparent:false,
-									Tagged:Serde.Tagged,
+									Transparent: false,
+									Tagged: Serde.Tagged,
 								});
 							},
 
@@ -364,7 +358,6 @@ pub fn Fn(
 									.last()
 									.map(|Each| Each.ident.to_string())
 									.unwrap_or_default()
-
 									!= "DefineTargets"
 								{
 									continue;
@@ -383,15 +376,15 @@ pub fn Fn(
 								Key.push(String::from("Enum"));
 
 								Items.push(Raw_Item {
-									Family:Family.to_string(),
-									Key:Key.join("::"),
-									Module:Next.clone(),
-									Name:String::from("Enum"),
-									Kind:Item_Kind::Enum,
-									Fields:Vec::new(),
+									Family: Family.to_string(),
+									Key: Key.join("::"),
+									Module: Next.clone(),
+									Name: String::from("Enum"),
+									Kind: Item_Kind::Enum,
+									Fields: Vec::new(),
 									Variants,
-									Transparent:false,
-									Tagged:false,
+									Transparent: false,
+									Tagged: false,
 								});
 							},
 
@@ -401,11 +394,8 @@ pub fn Fn(
 
 								Flatten_Use_Tree(
 									&Use.tree,
-
 									&[],
-
 									&Next,
-
 									Imports,
 								);
 							},
@@ -455,9 +445,7 @@ pub fn Fn(
 							if Candidate_File
 								.file_name()
 								.and_then(|Each| Each.to_str())
-
 								== Some("mod.rs")
-
 							{
 								Parent.to_path_buf()
 							} else {
@@ -472,17 +460,11 @@ pub fn Fn(
 						if Candidate_File.is_file() {
 							Fn(
 								Family,
-
 								&Candidate_File,
-
 								&Next_Dir,
-
 								&Next,
-
 								Items,
-
 								Imports,
-
 								Depth + 1,
 							)?;
 						}
@@ -496,33 +478,21 @@ pub fn Fn(
 						if Candidate_File.is_file() {
 							Fn(
 								Family,
-
 								&Candidate_File,
-
 								&Next_Dir,
-
 								&Next,
-
 								Items,
-
 								Imports,
-
 								Depth + 1,
 							)?;
 						} else if Candidate_Mod.is_file() {
 							Fn(
 								Family,
-
 								&Candidate_Mod,
-
 								&Next_Dir,
-
 								&Next,
-
 								Items,
-
 								Imports,
-
 								Depth + 1,
 							)?;
 						}
@@ -540,14 +510,7 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
-use syn::{
-	Fields,
-	Item,
-	Lit,
-	Type,
-	parse::Parser as _,
-};
+use syn::{Fields, Item, Lit, Type, parse::Parser as _};
 
 use crate::DTO::{
 	Manifest::Family::ManifestFamilyRow as Family,

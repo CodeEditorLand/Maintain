@@ -2,68 +2,65 @@
 
 /// The fixture context the handlers digest.
 pub(crate) fn Fn() -> Context {
-
 	Context {
-		BuildArgs:Vec::new(),
+		BuildArgs: Vec::new(),
 
-		Config:LibraryMaintain::Configuration::MaintainConfigurationRow {
-			Binary:None,
+		Config: LibraryMaintain::Configuration::MaintainConfigurationRow {
+			Binary: None,
 
-			BuildCommands:None,
+			BuildCommands: None,
 
-			CLI:None,
+			CLI: None,
 
-			EnvironmentPrefixes:None,
+			EnvironmentPrefixes: None,
 
-			EnvironmentVariables:None,
+			EnvironmentVariables: None,
 
-			Features:None,
+			Features: None,
 
-			Profiles:BBTreeMap::new(),
+			Profiles: BBTreeMap::new(),
 
-			Templates:None,
+			Templates: None,
 
-			Version:String::from("1"),
+			Version: String::from("1"),
 
-			Workbench:None,
+			Workbench: None,
 		},
 
-		Constraint:Store::Contract::Constraint::Type {
-			Forbidden:Vec::new(),
+		Constraint: Store::Contract::Constraint::Type {
+			Forbidden: Vec::new(),
 
-			Host:String::from("Desktop"),
+			Host: String::from("Desktop"),
 
-			ID:String::from("Active"),
+			ID: String::from("Active"),
 
-			Required:vec![
+			Required: vec![
 				String::from("CommandRelay"),
-
 				String::from("Window"),
-
 				String::from("DocumentService"),
 			],
 		},
 
-		Environment:BBTreeMap::new(),
+		Environment: BBTreeMap::new(),
 
-		Knowledge:PathBuf::from("Knowledge.redb"),
+		Knowledge: PathBuf::from("Knowledge.redb"),
 
-		Profile:String::from("debug-mountain"),
+		Profile: String::from("debug-mountain"),
 
-		Package:LibraryMaintain::Build::Package::Stage::Request::Off(),
+		Package: LibraryMaintain::Build::Package::Stage::Request::Off(),
 
-		Plan:None,
+		Plan: None,
 
-		Rest:String::from("Rest"),
+		Rest: String::from("Rest"),
 
-		Root:PathBuf::from("."),
+		Root: PathBuf::from("."),
 
-		Selection:Store::Contract::Selection::Type {
-			Composition:String::from("Desktop+Sky"),
+		Selection: Store::Contract::Selection::Type {
+			Composition: String::from("Desktop+Sky"),
 
-			Host:String::from("Desktop"),
+			Host: String::from("Desktop"),
 
-			ID:String::from("Active"),
+			ID: String::from("Active"),
 		},
 	}
 }
@@ -71,5 +68,4 @@ pub(crate) fn Fn() -> Context {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryMaintain::Build::Driver::Export::Contract::Context::ContractContextRowType as Context;

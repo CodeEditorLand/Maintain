@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module
+//!   owns the shared contract.
 
 /// Lower one `for` into its initialiser, a loop, and the update.
 ///
@@ -15,14 +15,13 @@
 /// appended to the body and the IR keeps one loop node rather than a second one
 /// that means the same thing.
 pub fn Fn(
-	For:&ast::ForStatement<'_>,
+	For: &ast::ForStatement<'_>,
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	let mut Working = Scope.clone();
 
-	let mut Out:Vec<Instruction> = Vec::new();
+	let mut Out: Vec<Instruction> = Vec::new();
 
 	match &For.init {
 		Some(ast::ForStatementInit::VariableDeclaration(Declaration)) => {

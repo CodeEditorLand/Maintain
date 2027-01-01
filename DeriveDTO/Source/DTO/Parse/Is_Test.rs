@@ -10,18 +10,12 @@
 //!   contract.
 
 /// Whether an item carries `#[cfg(test)]`.
-pub fn Fn(Attrs:&[Attribute]) -> bool {
-
+pub fn Fn(Attrs: &[Attribute]) -> bool {
 	Attrs.iter().any(|Attr| {
 		Attr.path().is_ident("cfg")
-
 			&& Attr.to_token_stream().to_string().contains("test")
 	})
 }
 
-use syn::{
-	Attribute,
-	parse::Parser as _,
-};
-
+use syn::{Attribute, parse::Parser as _};
 use quote::ToTokens;

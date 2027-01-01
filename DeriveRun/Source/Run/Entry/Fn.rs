@@ -18,21 +18,20 @@
 /// cannot be serialised or encoded, or when the output directory or plan file
 /// cannot be created or written.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Source:&str,
+	Source: &str,
 
-	Out:&str,
+	Out: &str,
 
-	Revision:Option<&str>,
+	Revision: Option<&str>,
 
-	Type:&str,
+	Type: &str,
 
-	Dependency:&[String],
+	Dependency: &[String],
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
-
 	let SourcePath = Resolve(LandRoot, Source);
 
 	let OutPath = Resolve(LandRoot, Out);
@@ -40,7 +39,6 @@ pub fn Fn(
 	let Text = Hosted::Scan::File::Text(&SourcePath).map_err(|Error| {
 		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 			"Derive: cannot read `{}`: {Error}",
-
 			SourcePath.display()
 		))
 	})?;
@@ -59,11 +57,11 @@ pub fn Fn(
 	// never seen. Dependencies are projected first, because the primary's own
 	// extraction needs their field lists to type a construction across the
 	// module boundary.
-	let mut Known:Vec<Type> = Vec::new();
+	let mut Known: Vec<Type> = Vec::new();
 
-	let mut Provenance:Vec<SourceIdentity> = Vec::new();
+	let mut Provenance: Vec<SourceIdentity> = Vec::new();
 
-	let mut Note:Vec<String> = Vec::new();
+	let mut Note: Vec<String> = Vec::new();
 
 	let mut Symbol = 0usize;
 
@@ -71,7 +69,7 @@ pub fn Fn(
 
 	let mut Unsupported = 0usize;
 
-	let mut Combined:Vec<String> = Dependency.to_vec();
+	let mut Combined: Vec<String> = Dependency.to_vec();
 
 	for Each in Auto {
 		if !Combined.contains(&Each) {
@@ -87,7 +85,6 @@ pub fn Fn(
 		let Text = Hosted::Scan::File::Text(&Path).map_err(|Error| {
 			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"Derive: cannot read `{}`: {Error}",
-
 				Path.display()
 			))
 		})?;
@@ -174,17 +171,17 @@ pub fn Fn(
 	// when the declared surface does.
 	let Source = Digest(Text.as_bytes());
 
-	let Fingerprints:Vec<Fingerprint> = Projection
+	let Fingerprints: Vec<Fingerprint> = Projection
 		.Module
 		.Type
 		.iter()
 		.map(|Each| {
 			Fingerprint {
-				Behaviour:Behaviour(std::slice::from_ref(Each)),
+				Behaviour: Behaviour(std::slice::from_ref(Each)),
 
-				Contract:Contract(std::slice::from_ref(Each)),
+				Contract: Contract(std::slice::from_ref(Each)),
 
-				Documentation:Digest(Comments(&Text).as_bytes()),
+				Documentation: Digest(Comments(&Text).as_bytes()),
 
 				Source,
 			}
@@ -205,13 +202,9 @@ pub fn Fn(
 
 	println!(
 		"{Type} \\ {Identity} \\ {} symbol \\ {} realised \\ {} refused \\ {} bytes",
-
 		Projection.Diagnostic.Symbol,
-
 		Projection.Diagnostic.Supported,
-
 		Projection.Diagnostic.Unsupported,
-
 		Projection.Source.Bytes,
 	);
 
@@ -220,13 +213,9 @@ pub fn Fn(
 			"  fingerprint \\ {} \\ source {:016x} \\ behaviour {:016x} \\ \
 			 contract {:016x} \\ documentation {:016x}",
 			Each.Name,
-
 			Each.Fingerprint.Source,
-
 			Each.Fingerprint.Behaviour,
-
 			Each.Fingerprint.Contract,
-
 			Each.Fingerprint.Documentation,
 		);
 	}
@@ -261,11 +250,12 @@ pub fn Fn(
 			match OutPath.parent() {
 				Some(Parent) => {
 					std::fs::create_dir_all(Parent).map_err(|Error| {
-						::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
-							"Derive: cannot create `{}`: {Error}",
-
-							Parent.display()
-						))
+						::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+							format!(
+								"Derive: cannot create `{}`: {Error}",
+								Parent.display()
+							),
+						)
 					})?;
 				},
 
@@ -275,11 +265,12 @@ pub fn Fn(
 			Eliminate::Stage::Emit::Write(&OutPath, &Text, "Maintain Derive")
 				.map(|_| ())
 				.map_err(|Error| {
-					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
-						"Derive: cannot write `{}`: {Error}",
-
-						OutPath.display()
-					))
+					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+						format!(
+							"Derive: cannot write `{}`: {Error}",
+							OutPath.display()
+						),
+					)
 				})?;
 
 			println!("wrote {}", OutPath.display());

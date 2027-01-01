@@ -13,15 +13,14 @@
 /// Read the string literals of one macro invocation, optionally filtered by
 /// prefix.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Path:&str,
+	Path: &str,
 
-	Macro:&str,
+	Macro: &str,
 
-	Prefix:Option<&str>,
+	Prefix: Option<&str>,
 ) -> Result<Vec<String>, String> {
-
 	let File = syn::parse_file(Text).map_err(|Why| format!("{Path}: {Why}"))?;
 
 	for Item in &File.items {
@@ -40,12 +39,11 @@ pub fn Fn(
 			.last()
 			.map(|Segment| Segment.ident == Macro)
 			.unwrap_or(false)
-
 		{
 			continue;
 		}
 
-		let mut Out:Vec<String> = Vec::new();
+		let mut Out: Vec<String> = Vec::new();
 
 		for Tree in Each.mac.tokens.clone() {
 			let proc_macro2::TokenTree::Literal(Value) = Tree else {
@@ -56,7 +54,6 @@ pub fn Fn(
 				syn::parse2::<syn::Lit>(proc_macro2::TokenStream::from(
 					proc_macro2::TokenTree::Literal(Value),
 				))
-
 			else {
 				continue;
 			};

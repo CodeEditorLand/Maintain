@@ -1,20 +1,15 @@
 //! # Release::Plan::Show: render one release plan as the lines the verb prints
 
 /// Render one release plan as the lines the verb prints.
-pub fn Fn(Plan:&ReleaseRelease) {
-
+pub fn Fn(Plan: &ReleaseRelease) {
 	println!("release\t{}", Plan.Version);
 
 	for Each in &Plan.Crates {
 		println!(
 			"  crate\t{}\t{}\t{} -> {}",
-
 			Each.Name,
-
 			Each.Path.display(),
-
 			Each.Version,
-
 			Plan.Version
 		);
 	}
@@ -25,9 +20,7 @@ pub fn Fn(Plan:&ReleaseRelease) {
 
 	println!(
 		"total\t{}\tmanifests\t{}\tentries",
-
 		Plan.Crates.len(),
-
 		Plan.Notes.len()
 	);
 }

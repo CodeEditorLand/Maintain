@@ -28,7 +28,7 @@ fn PublishRepairSharedMetadataFailure() {
 	)
 	.expect("lib");
 
-	let Target = Scope::Struct { Name:"Alpha".to_string(), Directory };
+	let Target = Scope::Struct { Name: "Alpha".to_string(), Directory };
 
 	Header::Fn(&At, &Target.Directory).expect("policy");
 
@@ -40,32 +40,35 @@ fn PublishRepairSharedMetadataFailure() {
 
 	assert!(!Crate::Shared_Complete(&Target));
 
-	let Incomplete = Publish::Manifest::Fn(&At, &Target).expect("incomplete manifest");
+	let Incomplete =
+		Publish::Manifest::Fn(&At, &Target).expect("incomplete manifest");
 
 	assert!(Publish::Cache::Record(&At, &Incomplete));
 
 	let Failed = Publish::Repair::Fn(
 		&At,
 		&Target,
-		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|_Root: &Path,
+		 _Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			Ok(Render::Outcome::Struct {
-				Name:"Alpha".to_string(),
+				Name: "Alpha".to_string(),
 
-				Code:3,
+				Code: 3,
 
-				Stdout:String::new(),
+				Stdout: String::new(),
 
-				Stderr:"failed".to_string(),
+				Stderr: "failed".to_string(),
 
-				Cache:Hosted::Stage::Cache_Status::Uncached,
+				Cache: Hosted::Stage::Cache_Status::Uncached,
 
-				Why:Hosted::Stage::Why_Rebuilt::Always_Run,
+				Why: Hosted::Stage::Why_Rebuilt::Always_Run,
 
-				Input_Digest:String::new(),
+				Input_Digest: String::new(),
 
-				Output_Digest:None,
+				Output_Digest: None,
 
-				Changed:false,
+				Changed: false,
 			})
 		},
 	)
@@ -93,31 +96,35 @@ fn PublishRepairSharedMetadataFailure() {
 
 	assert!(!Record.Success);
 
-	assert!(Publish::Cache::Expected(&At, "Alpha")
-		.is_some_and(|Each| Each.Cache_Key == Incomplete.Cache_Key));
+	assert!(
+		Publish::Cache::Expected(&At, "Alpha")
+			.is_some_and(|Each| Each.Cache_Key == Incomplete.Cache_Key)
+	);
 
 	let Unchanged = Publish::Repair::Fn(
 		&At,
 		&Target,
-		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|_Root: &Path,
+		 _Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			Ok(Render::Outcome::Struct {
-				Name:"Alpha".to_string(),
+				Name: "Alpha".to_string(),
 
-				Code:0,
+				Code: 0,
 
-				Stdout:String::new(),
+				Stdout: String::new(),
 
-				Stderr:String::new(),
+				Stderr: String::new(),
 
-				Cache:Hosted::Stage::Cache_Status::Uncached,
+				Cache: Hosted::Stage::Cache_Status::Uncached,
 
-				Why:Hosted::Stage::Why_Rebuilt::Always_Run,
+				Why: Hosted::Stage::Why_Rebuilt::Always_Run,
 
-				Input_Digest:String::new(),
+				Input_Digest: String::new(),
 
-				Output_Digest:None,
+				Output_Digest: None,
 
-				Changed:false,
+				Changed: false,
 			})
 		},
 	);
@@ -129,7 +136,9 @@ fn PublishRepairSharedMetadataFailure() {
 	let Errored = Publish::Repair::Fn(
 		&At,
 		&Target,
-		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|_Root: &Path,
+		 _Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			Err(Enum::Refused("builder failed".to_string()))
 		},
 	);
@@ -138,8 +147,10 @@ fn PublishRepairSharedMetadataFailure() {
 
 	assert!(!Crate::Shared_Complete(&Target));
 
-	assert!(Publish::Cache::Expected(&At, "Alpha")
-		.is_some_and(|Each| Each.Cache_Key == Incomplete.Cache_Key));
+	assert!(
+		Publish::Cache::Expected(&At, "Alpha")
+			.is_some_and(|Each| Each.Cache_Key == Incomplete.Cache_Key)
+	);
 
 	let Pruned = Publish::Gc::Fn(&At, &[]);
 
@@ -150,7 +161,9 @@ fn PublishRepairSharedMetadataFailure() {
 	let Restored = Publish::Repair::Fn(
 		&At,
 		&Target,
-		|Root:&Path, Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|Root: &Path,
+		 Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			let Doc = Target.Directory.join(Tree::Path).join("doc");
 
 			fs::write(
@@ -178,23 +191,23 @@ fn PublishRepairSharedMetadataFailure() {
 			Header::Fn(Root, &Target.Directory).expect("policy");
 
 			Ok(Render::Outcome::Struct {
-				Name:"Alpha".to_string(),
+				Name: "Alpha".to_string(),
 
-				Code:0,
+				Code: 0,
 
-				Stdout:String::new(),
+				Stdout: String::new(),
 
-				Stderr:String::new(),
+				Stderr: String::new(),
 
-				Cache:Hosted::Stage::Cache_Status::Uncached,
+				Cache: Hosted::Stage::Cache_Status::Uncached,
 
-				Why:Hosted::Stage::Why_Rebuilt::Always_Run,
+				Why: Hosted::Stage::Why_Rebuilt::Always_Run,
 
-				Input_Digest:String::new(),
+				Input_Digest: String::new(),
 
-				Output_Digest:None,
+				Output_Digest: None,
 
-				Changed:false,
+				Changed: false,
 			})
 		},
 	)
@@ -210,7 +223,8 @@ fn PublishRepairSharedMetadataFailure() {
 
 	assert!(Crate::Shared_Complete(&Target));
 
-	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("alpha expected");
+	let Expected =
+		Publish::Cache::Expected(&At, "Alpha").expect("alpha expected");
 
 	Publish::Verify::Fn(&At, &Target, Some(&Expected))
 		.expect("alpha verified after cold shared repair");
@@ -218,25 +232,8 @@ fn PublishRepairSharedMetadataFailure() {
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::Generator::Runtime::Error::{
-	Enum,
-	Result::Type,
-};
-
-use LibraryMaintain::Documentation::Render::Crate;
-
-use ::DocumentationCore::{
-	Header,
-	Scope,
-	Tree,
-};
-
-use LibraryMaintain::Documentation::{
-	Publish,
-	Render,
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use LibraryMaintain::Documentation::{Publish, Render, Render::Crate};
+use ::DocumentationCore::{Header, Scope, Tree};

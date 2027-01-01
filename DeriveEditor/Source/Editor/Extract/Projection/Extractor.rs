@@ -6,17 +6,16 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module
+//!   owns the shared contract.
 
 /// The selection pass.
 pub struct ProjectModelRow<'a> {
-
 	/// The class to project.
-	pub Type:&'a str,
+	pub Type: &'a str,
 
 	/// The types another module already contributed.
-	pub Known:&'a [Type],
+	pub Known: &'a [Type],
 }
 
 #[path = "Extractor/ImplVisit.rs"]

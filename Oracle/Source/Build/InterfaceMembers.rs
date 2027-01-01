@@ -11,19 +11,18 @@
 
 /// Collect an interface's members, then its same-file bases' members.
 pub fn Fn(
-	Sheet:&Sheet,
+	Sheet: &Sheet,
 
-	Interface:&TSInterfaceDeclaration,
+	Interface: &TSInterfaceDeclaration,
 
-	Declared:&[(&str, &TSInterfaceDeclaration)],
+	Declared: &[(&str, &TSInterfaceDeclaration)],
 
-	Members:&mut Vec<Member>,
+	Members: &mut Vec<Member>,
 
-	Unresolved:&mut Vec<String>,
+	Unresolved: &mut Vec<String>,
 
-	Depth:u32,
+	Depth: u32,
 ) {
-
 	for Each in &Interface.body.body {
 		match Each {
 			TSSignature::TSMethodSignature(It) => {
@@ -38,21 +37,21 @@ pub fn Fn(
 				};
 
 				Members.push(Member {
-					Coverage:Coverage::Declared,
+					Coverage: Coverage::Declared,
 
-					Evidence:Sheet.Record(It.span),
+					Evidence: Sheet.Record(It.span),
 
-					Kind:MemberKind::Method,
+					Kind: MemberKind::Method,
 
 					Name,
 
-					Optional:It.optional,
+					Optional: It.optional,
 
-					Parameters:Parameters(Sheet, &It.params),
+					Parameters: Parameters(Sheet, &It.params),
 
-					Static:false,
+					Static: false,
 
-					Type:It.return_type.as_ref().map(|Each| {
+					Type: It.return_type.as_ref().map(|Each| {
 						Slice(Sheet.Text, Each.type_annotation.span())
 							.to_string()
 					}),
@@ -87,7 +86,7 @@ pub fn Fn(
 			false => {},
 		}
 
-		let mut Target:Option<&TSInterfaceDeclaration> = None;
+		let mut Target: Option<&TSInterfaceDeclaration> = None;
 
 		for (Name, Inner) in Declared {
 			match *Name == Base.as_str() {
@@ -105,15 +104,10 @@ pub fn Fn(
 
 				super::InterfaceMembers::Fn(
 					Sheet,
-
 					It,
-
 					Declared,
-
 					Members,
-
 					Unresolved,
-
 					Depth + 1,
 				);
 
@@ -125,7 +119,6 @@ pub fn Fn(
 			None => {
 				Unresolved.push(format!(
 					"heritage {} not declared in this file",
-
 					Base
 				));
 			},
@@ -133,20 +126,13 @@ pub fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	PropertyKey,
-	TSInterfaceDeclaration,
-	TSSignature,
-	TSTypeName,
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{PropertyKey, TSInterfaceDeclaration, TSSignature, TSTypeName},
+	GetSpan,
 };
 
-use Syntactic::TypeScript::Oxc::GetSpan;
-
 use crate::{
-	Build::{
-		Parameters::Fn as Parameters,
-		Property::Fn as Property,
-	},
+	Build::{Parameters::Fn as Parameters, Property::Fn as Property},
 	Module::Sheet::ModuleSheet as Sheet,
 	Record::{
 		Coverage::RecordCoverageEnum as Coverage,

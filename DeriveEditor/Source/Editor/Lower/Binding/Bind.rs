@@ -6,16 +6,15 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Binding`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Binding`; the parent module owns
+//!   the shared contract.
 
 /// Lower one variable declaration into one binding per declarator.
 pub fn Fn(
-	Declarations:&[ast::VariableDeclarator<'_>],
+	Declarations: &[ast::VariableDeclarator<'_>],
 
-	Scope:&mut Scope,
+	Scope: &mut Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	let mut Out = Vec::with_capacity(Declarations.len());
 
 	for Each in Declarations {

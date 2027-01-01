@@ -2,14 +2,13 @@
 
 /// Read one record back, validating that it is ours and still hashes to its
 /// name.
-pub(in crate::Exchange) fn Fn<T:serde::de::DeserializeOwned + Serialize>(
-	Store:&Path,
+pub(in crate::Exchange) fn Fn<T: serde::de::DeserializeOwned + Serialize>(
+	Store: &Path,
 
-	ScopeName:Scope::KnowledgeScopeEnum,
+	ScopeName: Scope::KnowledgeScopeEnum,
 
-	Identity:&str,
+	Identity: &str,
 ) -> ErrorResultType<T> {
-
 	let Path = File(Store, ScopeName.Text(), Identity)?;
 
 	let Database = Reader::Fn::Fn(&Path, ScopeName)?;
@@ -20,9 +19,7 @@ pub(in crate::Exchange) fn Fn<T:serde::de::DeserializeOwned + Serialize>(
 		false => {
 			return Err(Error(format!(
 				"{}: foreign derivation `{}`",
-
 				Path.display(),
-
 				Database.Metadata().Derivation
 			)));
 		},
@@ -34,11 +31,8 @@ pub(in crate::Exchange) fn Fn<T:serde::de::DeserializeOwned + Serialize>(
 		false => {
 			return Err(Error(format!(
 				"{}: projection `{}` is not `{}`",
-
 				Path.display(),
-
 				Database.Metadata().Projection,
-
 				Schema
 			)));
 		},
@@ -47,12 +41,11 @@ pub(in crate::Exchange) fn Fn<T:serde::de::DeserializeOwned + Serialize>(
 	let Bytes = M!(Take_Some_Or(Database.Read(Receipt, Identity)?, It, {
 		return Err(Error(format!(
 			"{}: missing immutable record",
-
 			Path.display()
 		)));
 	}));
 
-	let Record:T = serde_json::from_slice(&Bytes).map_err(Error)?;
+	let Record: T = serde_json::from_slice(&Bytes).map_err(Error)?;
 
 	match Seal(&Record)? == Identity {
 		true => Ok(Record),
@@ -60,7 +53,6 @@ pub(in crate::Exchange) fn Fn<T:serde::de::DeserializeOwned + Serialize>(
 		false => {
 			Err(Error(format!(
 				"{}: record identity does not match its bytes",
-
 				Path.display()
 			)))
 		},
@@ -70,13 +62,9 @@ pub(in crate::Exchange) fn Fn<T:serde::de::DeserializeOwned + Serialize>(
 use std::path::Path;
 
 use serde::Serialize;
-
 use Tabular::Storage::Table::Structure::Record::Receipt::Const as Receipt;
-
 use Intake::Contract::Schema::Const as Schema;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Knowledge::{Reader, Scope};
 
 use super::{

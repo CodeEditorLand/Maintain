@@ -47,8 +47,8 @@ pub mod Wanted {
 
 	/// The house spelling: each `-` segment capitalised, `vscode` mapped to
 	/// `Land`.
-	pub fn Fn(Name:&str) -> String {
-		let Joined:String = Name
+	pub fn Fn(Name: &str) -> String {
+		let Joined: String = Name
 			.split('-')
 			.map(|Each| {
 				let mut Chars = Each.chars();
@@ -73,8 +73,7 @@ pub mod Wanted {
 /// # Errors
 ///
 /// Returns an error when the repository scope cannot be resolved.
-pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
-
+pub fn Fn(Root: &Path, Whole: bool, DryRun: bool) -> ErrorResultType<()> {
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["rename"]);
@@ -90,19 +89,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 	for Target in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			crate::Read::Locate::Handle::Fn(Target),
-
 			Found,
-
 			_,
-
 			continue
 		));
 
 		let Slug = M!(Let_Some(
 			crate::RemoteAccess::Access::URL::Slug::Fn(&Handle),
-
 			Slug,
-
 			{
 				Skipped += 1;
 
@@ -128,12 +122,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 		Report::Detail(
 			Word::Write,
-
 			&[
 				&format!("{}/{}", Owner, Name),
-
 				&Wanted,
-
 				::Runtime::Report::Phase::Fn(DryRun, "would rename", "renamed"),
 			],
 		);
@@ -144,15 +135,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 		match crate::RemoteAccess::Access::GitHub::API::Fn(&[
 			"repo".to_string(),
-
 			"rename".to_string(),
-
 			"--repo".to_string(),
-
 			Slug.clone(),
-
 			Wanted.clone(),
-
 			"--yes".to_string(),
 		]) {
 			Ok(()) => {},
@@ -162,9 +148,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 				Report::Warn(
 					&Target.Path.display().to_string(),
-
 					Word::Repository,
-
 					&format!("{}: {}", Slug, Cause),
 				);
 			},
@@ -173,22 +157,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			&Renamed.to_string(),
-
 			::Runtime::Report::Phase::Fn(DryRun, "to rename", "renamed"),
-
 			&Already.to_string(),
-
 			"already",
-
 			&Failed.to_string(),
-
 			"failed",
-
 			&Skipped.to_string(),
-
 			"skipped",
 		],
 	);
@@ -199,7 +175,5 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Report;

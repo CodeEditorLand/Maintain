@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module
+//!   owns the shared contract.
 
 /// Record one resolved key with its file and optional sender kind.
-pub fn Fn(Out:&mut Found, Method:&str, File:&str, Kind:Option<&str>) {
-
+pub fn Fn(Out: &mut Found, Method: &str, File: &str, Kind: Option<&str>) {
 	if Method.is_empty() {
 		return;
 	}

@@ -13,35 +13,34 @@
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "Kind", deny_unknown_fields)]
 pub enum RecordReply {
-
 	/// The offer derived for a query.
 	Offered {
 		/// The content address of the reply record.
-		Identity:String,
+		Identity: String,
 
 		/// The derived offer.
-		Offer:Offer,
+		Offer: Offer,
 	},
 
 	/// The observation of an export.
 	Observed {
 		/// The content address of the reply record.
-		Identity:String,
+		Identity: String,
 
 		/// The map identity.
-		Map:String,
+		Map: String,
 
 		/// The observed artifact.
-		Observation:Observation,
+		Observation: Observation,
 	},
 
 	/// The projection selected for a consume request.
 	Projected {
 		/// The content address of the reply record.
-		Identity:String,
+		Identity: String,
 
 		/// The consumer projection.
-		Projection:ConsumerProjection,
+		Projection: ConsumerProjection,
 	},
 }
 

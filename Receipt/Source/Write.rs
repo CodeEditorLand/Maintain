@@ -6,8 +6,9 @@
 //!   Fault::ReceiptFaultEnum>`: observes every file under `Tree` via
 //!   `Verify::Replay::Collect::Fn`, hashes it, sorts by `ID`, and writes the
 //!   receipt.
-//! - Refuses a tree that cannot be walked or read as `Fault::ReceiptFaultEnum::Tree` and a
-//!   receipt that cannot be serialised or written as `Fault::ReceiptFaultEnum::Write`.
+//! - Refuses a tree that cannot be walked or read as
+//!   `Fault::ReceiptFaultEnum::Tree` and a receipt that cannot be serialised or
+//!   written as `Fault::ReceiptFaultEnum::Write`.
 //!
 //! ## Limits
 //!
@@ -23,8 +24,9 @@
 ///
 /// # Errors
 ///
-/// Returns `Fault::ReceiptFaultEnum::Tree` when the tree cannot be walked or a file read,
-/// and `Fault::ReceiptFaultEnum::Write` when the receipt cannot be serialised or written.
+/// Returns `Fault::ReceiptFaultEnum::Tree` when the tree cannot be walked or a
+/// file read, and `Fault::ReceiptFaultEnum::Write` when the receipt cannot be
+/// serialised or written.
 pub fn Fn(
 	Path: &Path,
 
@@ -36,7 +38,6 @@ pub fn Fn(
 
 	Verdict: &str,
 ) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum> {
-
 	let Files = Replay::Collect::Fn(Tree)
 		.map_err(|Each| Fault::ReceiptFaultEnum::Tree(format!("{Each}")))?;
 
@@ -51,15 +52,12 @@ pub fn Fn(
 			.map(
 				|(ID, At)| -> Result<
 					Observed::ReceiptObserved,
-
 					Fault::ReceiptFaultEnum,
-
 				> {
 					let (Digest, _) = Hosted::Digest::Stream::Read(&At)
 						.map_err(|Each| {
 							Fault::ReceiptFaultEnum::Tree(format!(
 								"{}: {Each}",
-
 								At.display()
 							))
 						})?;
@@ -96,9 +94,7 @@ pub fn Fn(
 use std::path::Path;
 
 use rayon::prelude::*;
-
 use Identity::Digest;
-
 use ::Verify::Replay;
 
 use super::{Fault, Observed, Schema, Type};

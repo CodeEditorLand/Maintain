@@ -8,7 +8,8 @@
 //!   cannot scope a record.
 //! - `Surface::Fn(Text) -> Type<Vec<String>>`: the public surface of generated
 //!   Rust, syntactic only.
-//! - `ConsumerRequire::ArtifactConsumerRequire`: a downstream Element's stored selection.
+//! - `ConsumerRequire::ArtifactConsumerRequire`: a downstream Element's stored
+//!   selection.
 //!
 //! ## Limits
 //!

@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module
+//!   owns the shared contract.
 
 /// Lower a statement list, in order.
 ///
@@ -18,11 +18,10 @@
 ///
 /// Returns a `Refusal` when any statement is outside the vocabulary.
 pub fn Fn(
-	Nodes:&[ast::Statement<'_>],
+	Nodes: &[ast::Statement<'_>],
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	let mut Working = Scope.clone();
 
 	let mut Out = Vec::with_capacity(Nodes.len());
@@ -33,7 +32,7 @@ pub fn Fn(
 
 	// A binding that a later statement assigns must be mutable in Rust, and
 	// this is the only place that sees the whole block at once.
-	let mut Assigned:BBTreeSet<String> = BBTreeSet::new();
+	let mut Assigned: BBTreeSet<String> = BBTreeSet::new();
 
 	Assigned_(&Out, &mut Assigned);
 
@@ -56,7 +55,6 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::{

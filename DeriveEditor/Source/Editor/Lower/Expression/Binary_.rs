@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module
+//!   owns the shared contract.
 
 /// Lower one binary expression.
 ///
@@ -15,11 +15,10 @@
 /// vocabulary accepts; any other bitwise operand is refused by name rather
 /// than approximated.
 pub fn Fn(
-	Binary:&ast::BinaryExpression<'_>,
+	Binary: &ast::BinaryExpression<'_>,
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Result<Expression, Refusal> {
-
 	match Binary.operator {
 		ast::BinaryOperator::BitwiseOR => {
 			match match &Binary.right {

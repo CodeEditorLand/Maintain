@@ -10,4 +10,4 @@
 //! - A constant list; `Manifest::Forbidden_Package::Fn` reads it.
 
 /// Package-name segments no Element may depend on.
-pub const Const:[&str; 4] = ["research", "keys", "water", "driver"];
+pub const Const: [&str; 4] = ["research", "keys", "water", "driver"];

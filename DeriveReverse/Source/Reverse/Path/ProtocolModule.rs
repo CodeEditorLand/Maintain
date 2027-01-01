@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Path`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveReverse::Reverse::Path`; the parent module owns the
+//!   shared contract.
 
 /// The Rest fact module path of the ext-host protocol declarations.
-pub const Const:&str = "vs/workbench/api/common/extHost.protocol.ts";
+pub const Const: &str = "vs/workbench/api/common/extHost.protocol.ts";

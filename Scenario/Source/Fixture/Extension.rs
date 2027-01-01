@@ -27,26 +27,25 @@
 //!   `.js` source file in the repository.
 
 /// Directory name of the staged conformance test extension.
-pub const EXTENSION_DIRECTORY:&str = "land-conformance-extension";
+pub const EXTENSION_DIRECTORY: &str = "land-conformance-extension";
 
 /// Extension identifier of the staged conformance test extension.
-pub const EXTENSION_ID:&str = "land.land-conformance-extension";
+pub const EXTENSION_ID: &str = "land.land-conformance-extension";
 
 /// Command contributed by the staged conformance test extension.
-pub const COMMAND_ID:&str = "land.conformance.record";
+pub const COMMAND_ID: &str = "land.conformance.record";
 
 /// Edit marker inserted once by the conformance command.
-pub const EDIT_MARKER:&str = "LAND_CONFORMANCE_EDIT";
+pub const EDIT_MARKER: &str = "LAND_CONFORMANCE_EDIT";
 
 /// Toast marker shown once by the conformance command.
-pub const TOAST_MARKER:&str = "LAND_CONFORMANCE_TOAST";
+pub const TOAST_MARKER: &str = "LAND_CONFORMANCE_TOAST";
 
 /// Modal dialog marker shown once by the conformance command.
-pub const DIALOG_MARKER:&str = "LAND_CONFORMANCE_DIALOG";
+pub const DIALOG_MARKER: &str = "LAND_CONFORMANCE_DIALOG";
 
 /// The generated `package.json` text of the conformance extension.
 pub fn Manifest_Text() -> String {
-
 	let Manifest = serde_json::json!({
 		"activationEvents": [
 			"onStartupFinished",
@@ -80,7 +79,7 @@ pub fn Manifest_Text() -> String {
 }
 
 /// The generated `out/extension.js` text of the conformance extension.
-pub const MODULE_TEXT:&str = r#"const vscode = require('vscode');
+pub const MODULE_TEXT: &str = r#"const vscode = require('vscode');
 
 const EDIT_MARKER = 'LAND_CONFORMANCE_EDIT';
 const TOAST_MARKER = 'LAND_CONFORMANCE_TOAST';
@@ -113,14 +112,12 @@ module.exports = { activate, deactivate };
 
 /// One run-scoped snapshot of the real extension directory.
 pub struct Snapshot_Guard {
+	Path: PathBuf,
 
-	Path:PathBuf,
-
-	Disposed:bool,
+	Disposed: bool,
 }
 
 impl Snapshot_Guard {
-
 	/// The snapshot directory.
 	pub fn Path(&self) -> &Path { &self.Path }
 
@@ -137,20 +134,17 @@ impl Snapshot_Guard {
 }
 
 impl Drop for Snapshot_Guard {
-
 	fn drop(&mut self) { self.Dispose(); }
 }
 
 /// One staged conformance test extension.
 pub struct Staged {
+	Path: PathBuf,
 
-	Path:PathBuf,
-
-	Disposed:bool,
+	Disposed: bool,
 }
 
 impl Staged {
-
 	/// The staged extension directory.
 	pub fn Path(&self) -> &Path { &self.Path }
 
@@ -167,21 +161,18 @@ impl Staged {
 }
 
 impl Drop for Staged {
-
 	fn drop(&mut self) { self.Dispose(); }
 }
 
 /// Copies the real extension directory into a run-scoped snapshot root.
 pub fn Snapshot(
-	Source:&Path,
+	Source: &Path,
 
-	Destination:&Path,
+	Destination: &Path,
 ) -> Result<Snapshot_Guard, String> {
-
 	if !Source.is_dir() {
 		return Err(format!(
 			"extension source {} is not a directory",
-
 			Source.display()
 		));
 	}
@@ -197,15 +188,11 @@ pub fn Snapshot(
 
 	if Source_Resolved == Destination_Resolved
 		|| Destination_Resolved.starts_with(&Source_Resolved)
-
 		|| Source_Resolved.starts_with(&Destination_Resolved)
-
 	{
 		return Err(format!(
 			"extension snapshot {} must be outside the extension source {}",
-
 			Destination.display(),
-
 			Source.display()
 		));
 	}
@@ -214,7 +201,6 @@ pub fn Snapshot(
 		std::fs::remove_dir_all(Destination).map_err(|Error| {
 			format!(
 				"reset extension snapshot {}: {Error}",
-
 				Destination.display()
 			)
 		})?;
@@ -224,12 +210,11 @@ pub fn Snapshot(
 
 	Copy_Directory(Source, Destination)?;
 
-	Ok(Snapshot_Guard { Path:Destination.to_path_buf(), Disposed:false })
+	Ok(Snapshot_Guard { Path: Destination.to_path_buf(), Disposed: false })
 }
 
 /// Writes the run-scoped conformance test extension into `Destination`.
-pub fn Stage(Destination:&Path) -> Result<Staged, String> {
-
+pub fn Stage(Destination: &Path) -> Result<Staged, String> {
 	let Directory = Destination.join(EXTENSION_DIRECTORY);
 
 	if Directory.exists() {
@@ -244,16 +229,14 @@ pub fn Stage(Destination:&Path) -> Result<Staged, String> {
 
 	Hosted::File::Write::Fn(
 		&Directory.join("out").join("extension.js"),
-
 		MODULE_TEXT,
 	)?;
 
-	Ok(Staged { Path:Directory, Disposed:false })
+	Ok(Staged { Path: Directory, Disposed: false })
 }
 
 /// Copies one directory tree without modifying the source.
-fn Copy_Directory(Source:&Path, Destination:&Path) -> Result<(), String> {
-
+fn Copy_Directory(Source: &Path, Destination: &Path) -> Result<(), String> {
 	let Entries = std::fs::read_dir(Source).map_err(|Error| {
 		format!("read extension source {}: {Error}", Source.display())
 	})?;
@@ -272,7 +255,6 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> Result<(), String> {
 				format!("stat extension entry {}: {Error}", From.display())
 			})?
 			.is_dir()
-
 		{
 			Hosted::File::Ensure::Fn(&To)?;
 

@@ -6,16 +6,15 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module
+//!   owns the shared contract.
 
 /// Lower one `if`, including both arms.
 pub fn Fn(
-	If:&ast::IfStatement<'_>,
+	If: &ast::IfStatement<'_>,
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Result<Instruction, Refusal> {
-
 	let Condition = Value_(&If.test, Scope)?;
 
 	let Then = match &If.consequent {
@@ -55,11 +54,7 @@ use crate::Editor::{
 			Refusal::ContractRefusal as Refusal,
 			Scope::ContractScopeRow as Scope,
 		},
-		Statement::{
-			Block::Fn as Block,
-			One::Fn as One,
-			Value_::Fn as Value_,
-		},
+		Statement::{Block::Fn as Block, One::Fn as One, Value_::Fn as Value_},
 	},
 	Project::Expression::{
 		Expression::ExpressionExpression as Expression,

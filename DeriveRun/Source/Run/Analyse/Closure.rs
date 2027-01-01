@@ -15,9 +15,8 @@
 /// mentions is redundant knowledge, and a redundant type that cannot be lowered
 /// fails the consumer's build for a reason unrelated to what was asked for -
 /// which is what a module's unrelated imports produce.
-pub fn Fn(Primary:&[Type], Known:&[Type]) -> Vec<Type> {
-
-	let mut Needed:BBTreeSet<String> = BBTreeSet::new();
+pub fn Fn(Primary: &[Type], Known: &[Type]) -> Vec<Type> {
+	let mut Needed: BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in Primary {
 		Needed.extend(Named(Each));
@@ -43,7 +42,6 @@ pub fn Fn(Primary:&[Type], Known:&[Type]) -> Vec<Type> {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use ::DeriveEditor::Editor::Project::Model::Type::ProjectModelRow as Type;
 
 use crate::Run::Analyse::Named::Fn as Named;

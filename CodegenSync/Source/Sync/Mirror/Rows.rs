@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>, <Source>, <Macro>, <Kind>) -> Type<Vec<Event::Struct>>`:
-//!   reads the macro table through `DeriveChannel::Channel::Extract::Fn::Fn` and
-//!   refuses an empty table naming the source.
+//!   reads the macro table through `DeriveChannel::Channel::Extract::Fn::Fn`
+//!   and refuses an empty table naming the source.
 //! - Refuses an unreadable or unparsable source, or an empty table, as
 //!   `Enum::Manifest` (mechanism: `Result`).
 //! - `MUST` read the table through the syntax-aware extractor, never a regex
-//!   over the file text (mechanism: the one `DeriveChannel::Channel::Extract::Fn::Fn`
-//!   call).
+//!   over the file text (mechanism: the one
+//!   `DeriveChannel::Channel::Extract::Fn::Fn` call).
 //!
 //! ## Limits
 //!
@@ -23,28 +23,26 @@
 /// Returns `Enum::Manifest` when the source cannot be read or parsed or the
 /// table is empty.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Source:&str,
+	Source: &str,
 
-	Macro:&str,
+	Macro: &str,
 
-	Kind:&str,
+	Kind: &str,
 ) -> ErrorResultType<Vec<Event::ProjectEventRow>> {
-
 	let At = LandRoot.join(Source);
 
 	let Text = super::super::Read::Fn(&At)?;
 
-	let Events = ::DeriveChannel::Channel::Extract::Fn::Fn(&Text, Source, Macro)
-		.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))?;
+	let Events =
+		::DeriveChannel::Channel::Extract::Fn::Fn(&Text, Source, Macro)
+			.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))?;
 
 	if Events.is_empty() {
 		return Err(RuntimeErrorEnum::Manifest(format!(
 			"{}: no {} rows found",
-
 			At.display(),
-
 			Kind
 		)));
 	}
@@ -55,5 +53,4 @@ pub fn Fn(
 use std::path::Path;
 
 use ::DeriveChannel::Channel::Project::Event;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

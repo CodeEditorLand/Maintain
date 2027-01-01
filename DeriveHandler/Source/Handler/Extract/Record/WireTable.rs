@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveHandler::Handler::Extract::Record`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveHandler::Handler::Extract::Record`; the parent module
+//!   owns the shared contract.
 
 /// Read the vocabulary constant names and the channel variant names into a
 /// wire table.
@@ -21,13 +21,12 @@
 /// owner. An unparseable source yields an empty table rather than an error;
 /// `Derived` adds the dispatcher-derived pins and `Join` treats an ARRT module
 /// that is neither pinned nor resolvable as a derived helper leaf.
-pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
+pub fn Fn(Vocabulary: &str, Channel: &str) -> Wires {
+	let mut Map: BBTreeMap<String, String> = BBTreeMap::new();
 
-	let mut Map:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Clashes: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Clashes:BBTreeSet<String> = BBTreeSet::new();
-
-	let mut Add = |Name:&str, Wire:&str| {
+	let mut Add = |Name: &str, Wire: &str| {
 		let Key = Normalise(Name);
 
 		if Key.is_empty() || Clashes.contains(&Key) {
@@ -63,7 +62,6 @@ pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
 								if let syn::Lit::Str(Value) = &Literal.lit {
 									Add(
 										&Constant.ident.to_string(),
-
 										&Value.value(),
 									);
 								}
@@ -75,16 +73,17 @@ pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
 		}
 	}
 
-	if let Ok(Events) =
-		::DeriveChannel::Channel::Extract::Fn::Fn(Channel, "Channel.rs", "DefineChannels")
-
-	{
+	if let Ok(Events) = ::DeriveChannel::Channel::Extract::Fn::Fn(
+		Channel,
+		"Channel.rs",
+		"DefineChannels",
+	) {
 		for Event in Events {
 			Add(&Event.Variant, &Event.Wire);
 		}
 	}
 
-	Wires { Map, Pins:BBTreeMap::new() }
+	Wires { Map, Pins: BBTreeMap::new() }
 }
 
 /// Build the wire table and derive the ARRT module pins from the Mountain
@@ -96,18 +95,17 @@ pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
 /// Returns the dispatcher refusal (ambiguous wire, no exact wire for a
 /// dispatched module, or unparseable dispatcher source).
 pub fn Derived(
-	Vocabulary:&str,
+	Vocabulary: &str,
 
-	Channel:&str,
+	Channel: &str,
 
-	Dispatcher:&str,
+	Dispatcher: &str,
 
-	Handler_Root:&Path,
+	Handler_Root: &Path,
 ) -> Result<Wires, String> {
-
 	let mut Table = Fn(Vocabulary, Channel);
 
-	let mut Modules:Vec<String> = Vec::new();
+	let mut Modules: Vec<String> = Vec::new();
 
 	Walk(Handler_Root, Handler_Root, &mut Modules);
 
@@ -115,9 +113,10 @@ pub fn Derived(
 
 	Modules.dedup();
 
-	let Pins = super::Dispatch::Pins(Dispatcher, Vocabulary, &Modules, &|Module| {
-		Table.Resolve(Module)
-	})?;
+	let Pins =
+		super::Dispatch::Pins(Dispatcher, Vocabulary, &Modules, &|Module| {
+			Table.Resolve(Module)
+		})?;
 
 	Table.Pins = Pins;
 
@@ -125,8 +124,7 @@ pub fn Derived(
 }
 
 /// Collect the `::`-joined module path of every `.rs` file under `Directory`.
-fn Walk(Directory:&Path, Root:&Path, Out:&mut Vec<String>) {
-
+fn Walk(Directory: &Path, Root: &Path, Out: &mut Vec<String>) {
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return;
 	};
@@ -150,7 +148,7 @@ fn Walk(Directory:&Path, Root:&Path, Out:&mut Vec<String>) {
 
 		let Stem = Relative.with_extension("");
 
-		let Segments:Vec<String> = Stem
+		let Segments: Vec<String> = Stem
 			.components()
 			.filter_map(|Each| Each.as_os_str().to_str().map(str::to_string))
 			.collect();

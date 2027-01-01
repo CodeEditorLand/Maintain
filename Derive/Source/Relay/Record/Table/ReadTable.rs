@@ -13,15 +13,14 @@
 /// Read the generated `MainThreadMethodTable` object literal one declarator
 /// binds.
 pub fn Fn(
-	Declarator:&ast::VariableDeclarator<'_>,
+	Declarator: &ast::VariableDeclarator<'_>,
 
-	Path:&str,
+	Path: &str,
 
-	Name:&str,
+	Name: &str,
 
-	Entry:&mut Vec<Entry::RecordEntryRow>,
+	Entry: &mut Vec<Entry::RecordEntryRow>,
 ) -> Result<(), Vec<String>> {
-
 	let Some(Init) = &Declarator.init else {
 		return Err(vec![format!("{Path}: `{Name}` is not an object literal")]);
 	};

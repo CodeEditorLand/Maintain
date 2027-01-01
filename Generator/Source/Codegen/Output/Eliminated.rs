@@ -56,4 +56,4 @@ mod ValidateScript;
 /// Skip-cache variant of the checked codegen write stage: the
 /// `TypeCheck::Counts` validator plus the `.mts`/`.cts`/`.tsx` script gate in
 /// `ValidateScript`.
-pub const Variant:&str = "codegen-eliminated/1\0validator=TypeCheck::Counts\0validate=ValidateScript";
+pub const Variant: &str = "codegen-eliminated/1\0validator=TypeCheck::Counts\0validate=ValidateScript";

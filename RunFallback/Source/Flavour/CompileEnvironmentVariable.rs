@@ -9,4 +9,4 @@
 //! - Does not read or validate the variable; callers read the literal.
 
 /// The variable enabling the compile flavour.
-pub const Const:&str = "Compile";
+pub const Const: &str = "Compile";

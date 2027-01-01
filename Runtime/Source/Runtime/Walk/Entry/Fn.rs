@@ -1,34 +1,30 @@
 //! # Walk::Entry::Fn: build one entry from the facts a directory read already returned
 
 impl super::WalkEntryRow {
-
 	/// Build one entry from the facts a directory read already returned.
 	pub fn Fn(
-		Path:&Path,
+		Path: &Path,
 
-		Relative:&Path,
+		Relative: &Path,
 
-		Name:&OsString,
+		Name: &OsString,
 
-		Directory:bool,
+		Directory: bool,
 
-		File:bool,
+		File: bool,
 	) -> Self {
 		Self {
 			Directory,
 
 			File,
 
-			Name:Name.clone(),
+			Name: Name.clone(),
 
-			Path:Path.to_path_buf(),
+			Path: Path.to_path_buf(),
 
-			Relative:Relative.to_path_buf(),
+			Relative: Relative.to_path_buf(),
 		}
 	}
 }
 
-use std::{
-	ffi::OsString,
-	path::Path,
-};
+use std::{ffi::OsString, path::Path};

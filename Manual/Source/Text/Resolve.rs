@@ -9,13 +9,12 @@ use bbtree::unsync::BBTreeMap;
 /// Returns an error when the source has an unclosed variable or names a
 /// variable the page does not provide.
 pub fn Fn(
-	Source:&str,
+	Source: &str,
 
-	Values:&BBTreeMap<String, String>,
+	Values: &BBTreeMap<String, String>,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<String, String> {
-
 	let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 	let mut Rest = Source;

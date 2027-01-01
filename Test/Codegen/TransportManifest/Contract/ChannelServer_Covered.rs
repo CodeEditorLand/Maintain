@@ -3,12 +3,11 @@
 /// Every ChannelServer pair aliases an IPC channel or is classified.
 #[test]
 fn ChannelServer_Covered() {
-
 	let Model = crate::Support::Model::Fn();
 
 	let Pairs = crate::Support::ChannelServer::Fn();
 
-	let Classified:BBTreeSet<&str> = Model
+	let Classified: BBTreeSet<&str> = Model
 		.Classified
 		.iter()
 		.filter(|Each| Each.Body.Source == "ChannelServer")
@@ -19,14 +18,13 @@ fn ChannelServer_Covered() {
 
 	let mut Missing = 0usize;
 
-	let mut Actual:BBTreeSet<String> = BBTreeSet::new();
+	let mut Actual: BBTreeSet<String> = BBTreeSet::new();
 
 	for (Name, Prefix) in &Pairs {
 		match Model
 			.Channels
 			.iter()
 			.find(|Each| Each.ID.AsStr() == format!("IPC/{Prefix}"))
-
 		{
 			Some(_) => {
 				Aliased += 1;
@@ -37,7 +35,6 @@ fn ChannelServer_Covered() {
 			None => {
 				assert!(
 					Classified.contains(Name.as_str()),
-
 					"ChannelServer {Name} -> {Prefix} is neither aliased nor classified"
 				);
 
@@ -50,21 +47,17 @@ fn ChannelServer_Covered() {
 
 	assert_eq!(
 		Aliased + Missing,
-
 		Pairs.len(),
-
 		"every ChannelServer pair is aliased or classified"
 	);
 
 	assert_eq!(
 		Classified.len(),
-
 		Missing,
-
 		"every classified ChannelServer row names a declared pair"
 	);
 
-	let Expected:BBTreeSet<String> =
+	let Expected: BBTreeSet<String> =
 		Pairs.iter().map(|(Name, _)| Name.clone()).collect();
 
 	crate::Support::Coverage::Fn(&Expected, &Actual, "ChannelServer pairs")
@@ -72,7 +65,5 @@ fn ChannelServer_Covered() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Common::Transport::Manifest::Entry::Kind;
-
 use ::DeriveTransport::Transport;

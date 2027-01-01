@@ -12,23 +12,24 @@
 /// The static verification record.
 #[derive(Clone, Serialize)]
 pub struct StateVerification {
-
 	/// The verification mode.
-	pub Mode:String,
+	pub Mode: String,
 
 	/// The sources re-read and cross-checked.
-	pub Checked:Vec<String>,
+	pub Checked: Vec<String>,
 
 	/// The static findings.
-	pub Findings:Vec<String>,
+	pub Findings: Vec<String>,
 }
 
-
 /// Validates one StateVerification row: Mode is required.
-pub fn Validate_StateVerification(Body:&StateVerification) -> Result<(), String> {
-
+pub fn Validate_StateVerification(
+	Body: &StateVerification,
+) -> Result<(), String> {
 	if Body.Mode.trim().is_empty() {
-		return Err(String::from("ImplementationStateVerification: Mode is required"));
+		return Err(String::from(
+			"ImplementationStateVerification: Mode is required",
+		));
 	}
 
 	Ok(())
@@ -37,13 +38,9 @@ pub fn Validate_StateVerification(Body:&StateVerification) -> Result<(), String>
 // Canonical ImplementationStateVerification Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	StateVerificationKind,
-
 	"ImplementationStateVerification",
-
 	StateVerification,
-
 	Columns = ["Mode", "Checked", "Findings"],
-
 	Validate = Validate_StateVerification
 );
 
@@ -51,10 +48,12 @@ Carrier::Define_Container_Kind!(
 pub type StateVerificationContainer = Carrier::Row<StateVerificationKind>;
 
 impl StateVerification {
-
 	/// Wraps this StateVerification row as one canonical Container row.
 	pub fn As_Container(&self) -> StateVerificationContainer {
-		StateVerificationContainer::From_Body(format!("ImplementationStateVerification:{}", self.Mode), self.clone())
+		StateVerificationContainer::From_Body(
+			format!("ImplementationStateVerification:{}", self.Mode),
+			self.clone(),
+		)
 	}
 }
 

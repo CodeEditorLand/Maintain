@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveDTO::DTO::Wire::Name`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveDTO::DTO::Wire::Name`; the parent module owns the
+//!   shared contract.
 
 /// Lower the first character of `Text`.
-pub fn Fn(Text:&str) -> String {
-
+pub fn Fn(Text: &str) -> String {
 	let mut Chars = Text.chars();
 
 	match Chars.next() {

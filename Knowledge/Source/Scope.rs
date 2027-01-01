@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `KnowledgeScopeEnum`: the closed set of ownership scopes: `Map`, `Plan`, `Export`.
+//! - `KnowledgeScopeEnum`: the closed set of ownership scopes: `Map`, `Plan`,
+//!   `Export`.
 //! - `Text::Fn(&Enum) -> &'static str`: the word the database names for the
 //!   scope.
 //! - `MUST` stay a closed enum: adding a fourth scope is a variant every
@@ -25,7 +26,6 @@ pub mod Text;
 /// One ownership scope of a knowledge database.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum KnowledgeScopeEnum {
-
 	/// The global knowledge Maintain owns.
 	Map,
 

@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module
+//!   owns the shared contract.
 
 /// The comparison one binary operator names.
-pub fn Fn(Operator:ast::BinaryOperator) -> Result<Comparison, Refusal> {
-
+pub fn Fn(Operator: ast::BinaryOperator) -> Result<Comparison, Refusal> {
 	match Operator {
 		ast::BinaryOperator::LessThan => Ok(crate::Editor::Project::Expression::Comparison::ExpressionComparison::LessThan),
 

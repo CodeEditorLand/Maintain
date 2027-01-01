@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Resolve`; the parent
-//!   module owns the shared contract.
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Resolve`; the
+//!   parent module owns the shared contract.
 
 /// Whether two targets name the same wire, prefix or arm set.
-pub fn Fn(Left:&Enum, Right:&Enum) -> bool {
-
+pub fn Fn(Left: &Enum, Right: &Enum) -> bool {
 	match (Left, Right) {
 		(Enum::Wire(Left), Enum::Wire(Right)) => Left == Right,
 
@@ -19,7 +18,6 @@ pub fn Fn(Left:&Enum, Right:&Enum) -> bool {
 
 		(Enum::Many(Left), Enum::Many(Right)) => {
 			Left.len() == Right.len()
-
 				&& Left.iter().zip(Right).all(|(Left, Right)| Fn(Left, Right))
 		},
 

@@ -11,4 +11,4 @@
 //!   contract.
 
 /// The policy compiled into the binary, used when the file is absent.
-pub const Const:&str = include_str!("../_headers");
+pub const Const: &str = include_str!("../_headers");

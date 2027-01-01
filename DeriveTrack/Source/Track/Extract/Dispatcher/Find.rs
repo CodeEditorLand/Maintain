@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module
+//!   owns the shared contract.
 
 /// The outer `match MethodName` of one block.
-pub fn Fn<'a>(Statements:&'a [Stmt]) -> Option<&'a syn::ExprMatch> {
-
+pub fn Fn<'a>(Statements: &'a [Stmt]) -> Option<&'a syn::ExprMatch> {
 	for Each in Statements {
 		match Each {
 			Stmt::Expr(Expr::Match(Value), _) => {

@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Entries:&[Entry::ProjectEntryRow], Requirement:&str, Arch:&str) ->
-//!   Type<Resolution::ProjectResolution>`: find the entry for `Arch` and the requirement's
-//!   major, and return whether its `Version` equals the requirement exactly.
+//!   Type<Resolution::ProjectResolution>`: find the entry for `Arch` and the
+//!   requirement's major, and return whether its `Version` equals the
+//!   requirement exactly.
 //! - `MUST` strip one leading `v` from `Requirement` before comparing
 //!   (mechanism: `trim_start_matches('v')`).
 //! - Refuses a `Requirement` whose first `.`-separated segment is not a `u32`
@@ -28,20 +29,18 @@
 /// Returns `Enum::Refused` when `Requirement` does not begin with a `u32`
 /// major version.
 pub fn Fn(
-	Entries:&[Entry::ProjectEntryRow],
+	Entries: &[Entry::ProjectEntryRow],
 
-	Requirement:&str,
+	Requirement: &str,
 
-	Arch:&str,
+	Arch: &str,
 ) -> ErrorResultType<Resolution::ProjectResolution> {
-
 	let Requirement = Requirement.trim_start_matches('v').to_string();
 
 	let Major = match Requirement
 		.split('.')
 		.next()
 		.and_then(|Each| Each.parse::<u32>().ok())
-
 	{
 		Some(Each) => Each,
 
@@ -58,16 +57,16 @@ pub fn Fn(
 		.map(|Each| Each.Version.clone());
 
 	Ok(Resolution::ProjectResolution {
-		Satisfied:Actual.as_deref() == Some(Requirement.as_str()),
+		Satisfied: Actual.as_deref() == Some(Requirement.as_str()),
 
 		Actual,
 
-		Arch:Arch.to_string(),
+		Arch: Arch.to_string(),
 
 		Requirement,
 	})
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use super::Project::{Entry, Resolution};

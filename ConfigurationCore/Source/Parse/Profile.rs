@@ -18,8 +18,7 @@
 /// # Errors
 ///
 /// Returns `Err` when the trimmed name is empty or still contains a space.
-pub fn Fn(Text:&str) -> Result<String, String> {
-
+pub fn Fn(Text: &str) -> Result<String, String> {
 	let Name = Text.trim().to_lowercase();
 
 	match Name.is_empty() {

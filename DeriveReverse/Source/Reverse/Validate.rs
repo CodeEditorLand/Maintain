@@ -14,8 +14,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not read files or parse tables; `DeriveReverse::Reverse::Fn::Fn` owns the
-//!   derivation and passes the parsed facts in.
+//! - Does not read files or parse tables; `DeriveReverse::Reverse::Fn::Fn` owns
+//!   the derivation and passes the parsed facts in.
 //!
 //! Because: the validation loop and the helpers share one decision about which
 //! target, kind and family a route key has.

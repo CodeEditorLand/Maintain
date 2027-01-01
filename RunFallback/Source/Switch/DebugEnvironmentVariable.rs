@@ -10,4 +10,4 @@
 //! - Does not read or validate the variable; callers read the literal.
 
 /// The variable enabling debug mode.
-pub const Const:&str = "Debug";
+pub const Const: &str = "Debug";

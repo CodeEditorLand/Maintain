@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveDiscard::Discard::Extract`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveDiscard::Discard::Extract`; the parent module owns the
+//!   shared contract.
 
 /// Whether one path ends with the given segment tail.
-pub fn Fn(Path:&syn::Path, Tail:&[&str]) -> bool {
-
+pub fn Fn(Path: &syn::Path, Tail: &[&str]) -> bool {
 	let Count = Path.segments.len();
 
 	if Count < Tail.len() {

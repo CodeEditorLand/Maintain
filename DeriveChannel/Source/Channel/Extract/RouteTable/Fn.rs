@@ -2,47 +2,44 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: reads the `ChannelRouteAlias` / `ChannelRouteTier` / `ChannelRouteSwallow`
-//!   policy rows from the generated Maintain DecisionPolicy Rust projection
-//!   (`Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.rs`)
-//!   as `CHANNEL_ROUTE_ALIASES`, `CHANNEL_ROUTE_TIERS` and `CHANNEL_ROUTE_SWALLOWS`;
-//!   `Predicate` rows still come from the Common `Route::Predicate` constant.
+//! - `Fn`: reads the `ChannelRouteAlias` / `ChannelRouteTier` /
+//!   `ChannelRouteSwallow` policy rows from the generated Maintain
+//!   DecisionPolicy Rust projection
+//!   (`Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.
+//!   rs`) as `CHANNEL_ROUTE_ALIASES`, `CHANNEL_ROUTE_TIERS` and
+//!   `CHANNEL_ROUTE_SWALLOWS`; `Predicate` rows still come from the Common
+//!   `Route::Predicate` constant.
 //! - A missing generated projection or constant is an error naming the owner
-//!   (`Maintain DecisionPolicy`); no hand `Route::Alias/Tier/Swallow` table is read.
+//!   (`Maintain DecisionPolicy`); no hand `Route::Alias/Tier/Swallow` table is
+//!   read.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent
+//!   module owns the shared contract.
 
-/// Read the route metadata from the generated DecisionPolicy projection plus the
-/// Common `Route::Predicate` constant.
+/// Read the route metadata from the generated DecisionPolicy projection plus
+/// the Common `Route::Predicate` constant.
 ///
 /// # Errors
 ///
-/// Returns `Err` when the generated projection is absent, a generated constant is
-/// missing or a row is malformed.
+/// Returns `Err` when the generated projection is absent, a generated constant
+/// is missing or a row is malformed.
 pub fn Fn(
-	LandRoot:&StdPath,
+	LandRoot: &StdPath,
 
-	Text:&str,
+	Text: &str,
 
-	Path:&str,
+	Path: &str,
 ) -> Result<
 	(
 		Vec<Alias::ProjectAlias>,
-
 		Vec<Predicate::ProjectPredicateRow>,
-
 		Vec<Tier::ProjectTier>,
-
 		Vec<Swallow::ProjectSwallow>,
 	),
-
 	Vec<String>,
-
 > {
-
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -62,7 +59,7 @@ pub fn Fn(
 		.map(|Each| Each.to_path_buf())
 		.unwrap_or_default();
 
-	let (Items, Directory):(Vec<syn::Item>, PathBuf) = match &Route.content {
+	let (Items, Directory): (Vec<syn::Item>, PathBuf) = match &Route.content {
 		Some((_, Items)) => (Items.clone(), Parent),
 
 		None => {
@@ -77,7 +74,6 @@ pub fn Fn(
 
 			(
 				Parsed.items,
-
 				StdPath::new(&Relative)
 					.parent()
 					.map(|Each| Each.to_path_buf())
@@ -118,11 +114,8 @@ pub fn Fn(
 
 	Ok((
 		Aliases(AliasExpr, Generated)?,
-
 		Predicates(&PredicateExpr, Path)?,
-
 		Tiers(TierExpr, Generated)?,
-
 		Swallows(SwallowExpr, Generated)?,
 	))
 }

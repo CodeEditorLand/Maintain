@@ -6,11 +6,11 @@
 //!   `Common::Domain::Route::Routes::Validate`,
 //!   `Common::Domain::Route::Overlays::Validate` and
 //!   `Common::Domain::RouteShell::Table::Validate`, render the twelve route
-//!   projections through the Common renderers (Cocoon `RoutePolicies.ts`;
-//!   Sky `ShellTable.ts`; Wind `RouteCatalog.ts`, `RoutePresets.ts`,
-//!   `Profiles.ts`, `ProfileRoutes.ts`, `Overlays.ts`, `ShellVariants.ts` and
-//!   the four `Route/Dimension/*Value.ts` unions), write each only when its
-//!   bytes differ and `DryRun` is false, and return whether any file changed.
+//!   projections through the Common renderers (Cocoon `RoutePolicies.ts`; Sky
+//!   `ShellTable.ts`; Wind `RouteCatalog.ts`, `RoutePresets.ts`, `Profiles.ts`,
+//!   `ProfileRoutes.ts`, `Overlays.ts`, `ShellVariants.ts` and the four
+//!   `Route/Dimension/*Value.ts` unions), write each only when its bytes differ
+//!   and `DryRun` is false, and return whether any file changed.
 //! - `MUST` derive every byte from the Common renderers (mechanism: the Common
 //!   renderers are the only text source; no route, policy, shape, axis, status
 //!   or note is repeated here).
@@ -36,7 +36,6 @@
 
 /// Emit the generated route TypeScript projections.
 pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
-
 	Common::Domain::Route::Routes::Validate().map_err(|Cause| {
 		RuntimeErrorEnum::Manifest(format!("route table: {Cause}"))
 	})?;
@@ -57,7 +56,6 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 			)
 			.map(|(SHA, _)| SHA)
 			.unwrap_or_default(),
-
 			&::Generator::Provenance::Digest::Directory(
 				&LandRoot.join(
 					"Element/Common/Configuration/Source/Domain/RouteShell",
@@ -70,121 +68,74 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let Projections: [(&str, &str, &str, fn() -> String); 12] = [
 		(
 			"Element/Cocoon/Source/Configuration/Route/Value/RoutePolicies.ts",
-
 			"Codegen::Generator::Route::RoutePolicies/1",
-
 			"route-policies projection",
-
 			Common::Domain::Route::Project::RoutePolicies,
 		),
-
 		(
 			"Element/Wind/Source/Configuration/RouteCatalog/Value/RouteCatalog.ts",
-
 			"Codegen::Generator::Route::RouteCatalog/1",
-
 			"route-catalog projection",
-
 			Common::Domain::Route::Project::RouteCatalog,
 		),
-
 		(
 			"Element/Wind/Source/Configuration/Route/Value/RoutePresets.ts",
-
 			"Codegen::Generator::Route::RoutePresets/1",
-
 			"route-presets projection",
-
 			Common::Domain::Route::Project::RoutePresets,
 		),
-
 		(
 			"Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts",
-
 			"Codegen::Generator::Route::ShellTable/1",
-
 			"shell-table projection",
-
 			Common::Domain::RouteShell::Project::ShellTable,
 		),
-
 		(
 			"Element/Wind/Source/Configuration/Route/Value/Profiles.ts",
-
 			"Codegen::Generator::Route::Profiles/1",
-
 			"route-profiles projection",
-
 			Common::Domain::Route::Project::Profiles,
 		),
-
 		(
 			"Element/Wind/Source/Configuration/Route/Value/ProfileRoutes.ts",
-
 			"Codegen::Generator::Route::ProfileRoutes/1",
-
 			"profile-routes projection",
-
 			Common::Domain::Route::Project::ProfileRoutes,
 		),
-
 		(
 			"Element/Wind/Source/Configuration/Route/Value/Overlays.ts",
-
 			"Codegen::Generator::Route::Overlays/1",
-
 			"route-overlays projection",
-
 			Common::Domain::Route::Project::Overlays,
 		),
-
 		(
 			"Element/Wind/Source/Configuration/Route/Value/ShellVariants.ts",
-
 			"Codegen::Generator::Route::ShellVariants/1",
-
 			"shell-variants projection",
-
 			Common::Domain::RouteShell::Project::ShellVariants,
 		),
-
 		(
 			"Element/Wind/Source/Configuration/Route/Dimension/ShellValue.ts",
-
 			"Codegen::Generator::Route::DimensionShell/1",
-
 			"shell-dimension projection",
-
 			Render_Dimension_Shell,
 		),
-
 		(
 			"Element/Wind/Source/Configuration/Route/Dimension/WorkbenchValue.ts",
-
 			"Codegen::Generator::Route::DimensionWorkbench/1",
-
 			"workbench-dimension projection",
-
 			Render_Dimension_Workbench,
 		),
-
 		(
 			"Element/Wind/Source/Configuration/Route/Dimension/ExtensionHostValue.ts",
-
 			"Codegen::Generator::Route::DimensionExtensionHost/1",
-
 			"extension-host-dimension projection",
-
 			Render_Dimension_ExtensionHost,
 		),
-
 		(
 			"Element/Wind/Source/Configuration/Route/Dimension/TransportValue.ts",
-
 			"Codegen::Generator::Route::DimensionTransport/1",
-
 			"transport-dimension projection",
-
 			Render_Dimension_Transport,
 		),
 	];
@@ -194,19 +145,12 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	for (Relative, Renderer, Label, Render) in Projections {
 		Changed |= ::Generator::Codegen::Engine::Emit::Skip::Verbatim(
 			LandRoot,
-
 			&LandRoot.join(Relative),
-
 			"Maintain Codegen Route",
-
 			Renderer,
-
 			&Material,
-
 			DryRun,
-
 			Label,
-
 			Render,
 		)?;
 	}
@@ -215,25 +159,21 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 }
 
 fn Render_Dimension_Shell() -> String {
-
 	Common::Domain::Route::Project::Dimension_TypeScript("Shell")
 		.unwrap_or_default()
 }
 
 fn Render_Dimension_Workbench() -> String {
-
 	Common::Domain::Route::Project::Dimension_TypeScript("Workbench")
 		.unwrap_or_default()
 }
 
 fn Render_Dimension_ExtensionHost() -> String {
-
 	Common::Domain::Route::Project::Dimension_TypeScript("ExtensionHost")
 		.unwrap_or_default()
 }
 
 fn Render_Dimension_Transport() -> String {
-
 	Common::Domain::Route::Project::Dimension_TypeScript("Transport")
 		.unwrap_or_default()
 }

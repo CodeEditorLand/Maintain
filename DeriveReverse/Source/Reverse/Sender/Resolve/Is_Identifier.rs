@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module
+//!   owns the shared contract.
 
 /// Whether `Value` is a plain Rust identifier.
-pub fn Fn(Value:&str) -> bool {
-
+pub fn Fn(Value: &str) -> bool {
 	let mut Chars = Value.chars();
 
 	let First = match Chars.next() {

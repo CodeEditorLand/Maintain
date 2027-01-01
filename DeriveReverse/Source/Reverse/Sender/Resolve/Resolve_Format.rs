@@ -6,20 +6,19 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module
+//!   owns the shared contract.
 
 /// Resolves one `format!("...", ...)` method expression.
 pub fn Fn(
-	Expr:&str,
+	Expr: &str,
 
-	Text:&str,
+	Text: &str,
 
-	Before:usize,
+	Before: usize,
 
-	Patterns:&Patterns,
+	Patterns: &Patterns,
 ) -> Option<String> {
-
 	let Calls = Find_Calls(Expr, &Patterns.Format);
 
 	let Call = Calls.first()?;
@@ -39,9 +38,7 @@ pub fn Fn(
 
 		Out = Out.replacen(
 			"{}",
-
 			&Resolve_Prefix(Arg, Text, Before, Patterns)?,
-
 			1,
 		);
 	}

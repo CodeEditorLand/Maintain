@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text:&str, Path:&str) -> Type<Vec<Entry::ProjectEntryRow>>`: parse SideCar's
-//!   `Cache.json` text into runtime entries sorted by `Arch` then `Major`; each
-//!   `<arch>/NODE/<major>` key with a string value yields one entry with the
-//!   value's leading `v` removed.
+//! - `Fn(Text:&str, Path:&str) -> Type<Vec<Entry::ProjectEntryRow>>`: parse
+//!   SideCar's `Cache.json` text into runtime entries sorted by `Arch` then
+//!   `Major`; each `<arch>/NODE/<major>` key with a string value yields one
+//!   entry with the value's leading `v` removed.
 //! - `MUST` return the entries sorted by architecture and major version
 //!   (mechanism: `sort_by`).
 //! - Refuses a text that is not JSON or lacks an `Entries` object (mechanism:
@@ -28,19 +28,25 @@
 /// # Errors
 ///
 /// Returns `Enum::Refused` when `Text` is not JSON or has no `Entries` object.
-pub fn Fn(Text:&str, Path:&str) -> ErrorResultType<Vec<Entry::ProjectEntryRow>> {
-
-	let Value:serde_json::Value =
+pub fn Fn(
+	Text: &str,
+	Path: &str,
+) -> ErrorResultType<Vec<Entry::ProjectEntryRow>> {
+	let Value: serde_json::Value =
 		M!(Take_Ok(serde_json::from_str(Text), Each, Each, {
-			return Err(RuntimeErrorEnum::Refused(format!("{Path}: not JSON: {Each}")));
+			return Err(RuntimeErrorEnum::Refused(format!(
+				"{Path}: not JSON: {Each}"
+			)));
 		}));
 
 	let Entries =
 		M!(Take_Some_Or(M!(Value |> Key("Entries") |> Objected), Each, {
-			return Err(RuntimeErrorEnum::Refused(format!("{Path}: no `Entries` object")));
+			return Err(RuntimeErrorEnum::Refused(format!(
+				"{Path}: no `Entries` object"
+			)));
 		}));
 
-	let mut Out:Vec<Entry::ProjectEntryRow> = Vec::new();
+	let mut Out: Vec<Entry::ProjectEntryRow> = Vec::new();
 
 	for (Key, Value) in Entries {
 		let Version = match Value.as_str() {
@@ -49,7 +55,7 @@ pub fn Fn(Text:&str, Path:&str) -> ErrorResultType<Vec<Entry::ProjectEntryRow>> 
 			None => continue,
 		};
 
-		let Segments:Vec<&str> = Key.split('/').collect();
+		let Segments: Vec<&str> = Key.split('/').collect();
 
 		if Segments.len() != 3 || Segments[1] != "NODE" {
 			continue;
@@ -59,7 +65,7 @@ pub fn Fn(Text:&str, Path:&str) -> ErrorResultType<Vec<Entry::ProjectEntryRow>> 
 			M!(Take_Ok_Or(Segments[2].parse::<u32>(), Each, _, continue));
 
 		Out.push(Entry::ProjectEntryRow {
-			Arch:Segments[0].to_string(),
+			Arch: Segments[0].to_string(),
 
 			Major,
 
@@ -74,6 +80,6 @@ pub fn Fn(Text:&str, Path:&str) -> ErrorResultType<Vec<Entry::ProjectEntryRow>> 
 	Ok(Out)
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use super::Project::Entry;

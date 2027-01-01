@@ -2,18 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `ContractSite`: Where a projected type sits, which is what decides its numeric
-//!   domain.
+//! - `ContractSite`: Where a projected type sits, which is what decides its
+//!   numeric domain.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Contract`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Contract`; the parent module
+//!   owns the shared contract.
 
 /// Where a projected type sits, which is what decides its numeric domain.
 #[derive(Clone, Copy)]
 pub enum ContractSite {
-
 	/// A stored field.
 	Field,
 

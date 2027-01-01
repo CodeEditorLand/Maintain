@@ -18,7 +18,13 @@ fn RunCliAcceptsFullRelease() {
 	.expect("Documentation full/release flags parse");
 
 	match Parsed.Verb {
-		Some(Verb::Documentation { Operation, Only, DryRun, Full, Release }) => {
+		Some(Verb::Documentation {
+			Operation,
+			Only,
+			DryRun,
+			Full,
+			Release,
+		}) => {
 			assert_eq!(
 				Operation,
 				Some(::DocumentationCore::Verb::Enum::Verify)

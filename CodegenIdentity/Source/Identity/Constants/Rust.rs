@@ -7,5 +7,5 @@
 //!   data-folder fallbacks.
 
 /// The generated Rust identity constants module.
-pub const Const:&str =
+pub const Const: &str =
 	"Element/Common/Configuration/Source/Generated/ProductIdentity.rs";

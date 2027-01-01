@@ -5,7 +5,6 @@
 /// it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Row {
-
 	/// Compile-time operating system name (std::env::consts::OS spelling).
 	pub OS: &'static str,
 
@@ -27,7 +26,6 @@ pub struct Row {
 /// support flag is stated once here.
 pub const Const: &[Row] = &[
 	Row {
-
 		OS: "macos",
 
 		Arch: "aarch64",
@@ -38,9 +36,7 @@ pub const Const: &[Row] = &[
 
 		IsSupported: true,
 	},
-
 	Row {
-
 		OS: "macos",
 
 		Arch: "x86_64",
@@ -51,9 +47,7 @@ pub const Const: &[Row] = &[
 
 		IsSupported: true,
 	},
-
 	Row {
-
 		OS: "linux",
 
 		Arch: "x86_64",
@@ -64,9 +58,7 @@ pub const Const: &[Row] = &[
 
 		IsSupported: true,
 	},
-
 	Row {
-
 		OS: "windows",
 
 		Arch: "x86_64",
@@ -77,9 +69,7 @@ pub const Const: &[Row] = &[
 
 		IsSupported: true,
 	},
-
 	Row {
-
 		OS: "linux",
 
 		Arch: "aarch64",
@@ -94,13 +84,11 @@ pub const Const: &[Row] = &[
 
 /// Finds one platform row by compile-time OS and architecture names.
 pub fn Find(OS: &str, Arch: &str) -> Option<&'static Row> {
-
 	Const.iter().find(|Each| Each.OS == OS && Each.Arch == Arch)
 }
 
 /// Every platform a release build supports.
 pub fn Fn() -> Vec<crate::Architecture::BuildTargetArchitecture> {
-
 	Const
 		.iter()
 		.filter(|Each| Each.IsSupported)

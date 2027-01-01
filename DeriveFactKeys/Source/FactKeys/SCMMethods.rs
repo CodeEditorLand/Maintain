@@ -18,9 +18,8 @@
 ///
 /// Returns an error naming the missing channel.
 pub fn Fn(
-	Protocol:&Store::Upstream::VSCodeProtocol::Fact,
+	Protocol: &Store::Upstream::VSCodeProtocol::Fact,
 ) -> Result<Vec<String>, String> {
-
 	let mut Seen = BBTreeSet::<String>::new();
 
 	for Channel in super::Constants::SCMProtocolChannels {

@@ -10,8 +10,7 @@
 //!   contract.
 
 /// The version a bare string value holds.
-pub fn Fn(Rest:&str) -> Option<String> {
-
+pub fn Fn(Rest: &str) -> Option<String> {
 	let Body = Rest.strip_prefix(crate::Cargo::Scan::Quote::Const)?;
 
 	let End = Body.find(crate::Cargo::Scan::Quote::Const)?;

@@ -28,7 +28,7 @@ fn PublishRepairSharedMetadata() {
 	)
 	.expect("lib");
 
-	let Target = Scope::Struct { Name:"Alpha".to_string(), Directory };
+	let Target = Scope::Struct { Name: "Alpha".to_string(), Directory };
 
 	let Active = Runtime::Command::Version::Fn("rustdoc", &["--version"]);
 
@@ -43,8 +43,8 @@ fn PublishRepairSharedMetadata() {
 
 	assert!(!Crate::Shared_Complete(&Target));
 
-	let Incomplete =
-		Publish::Verify::Fn(&At, &Target, None).expect_err("incomplete shared metadata");
+	let Incomplete = Publish::Verify::Fn(&At, &Target, None)
+		.expect_err("incomplete shared metadata");
 
 	assert_eq!(Incomplete, "shared rustdoc metadata incomplete");
 
@@ -56,9 +56,9 @@ fn PublishRepairSharedMetadata() {
 	assert!(Verify::Full::Fn(&At, std::slice::from_ref(&Target)).is_err());
 
 	let Aggregate = Scope::Struct {
-		Name:Render::Aggregate::Const.to_string(),
+		Name: Render::Aggregate::Const.to_string(),
 
-		Directory:At.clone(),
+		Directory: At.clone(),
 	};
 
 	Render::Aggregate::Build(&At, &Aggregate, &Active).expect("aggregate");
@@ -68,12 +68,14 @@ fn PublishRepairSharedMetadata() {
 
 	assert!(Publish::Cache::Record(&At, &Aggregate_Manifest));
 
-	let Cross = Publish::Cross::Fn(&At).expect("cross incomplete shared metadata");
+	let Cross =
+		Publish::Cross::Fn(&At).expect("cross incomplete shared metadata");
 
 	assert!(!Cross.Passed());
 
 	assert!(Cross.Failures.iter().any(|Each| {
-		Each.Tree == "Alpha" && Each.Cause == "shared rustdoc metadata incomplete"
+		Each.Tree == "Alpha"
+			&& Each.Cause == "shared rustdoc metadata incomplete"
 	}));
 
 	let Restored = Active.clone();
@@ -81,7 +83,9 @@ fn PublishRepairSharedMetadata() {
 	let Repaired = Publish::Repair::Fn(
 		&At,
 		&Target,
-		move |Root:&Path, Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		move |Root: &Path,
+		      Target: &Scope::Struct|
+		      -> Type<Render::Outcome::Struct> {
 			let Doc = Target.Directory.join(Tree::Path).join("doc");
 
 			fs::create_dir_all(&Doc).expect("doc");
@@ -103,11 +107,8 @@ fn PublishRepairSharedMetadata() {
 
 			fs::create_dir_all(Doc.join("search.index")).expect("search");
 
-			fs::write(
-				Doc.join("search.index/root.js"),
-				"// LibraryAlpha",
-			)
-			.expect("search root");
+			fs::write(Doc.join("search.index/root.js"), "// LibraryAlpha")
+				.expect("search root");
 
 			fs::create_dir_all(Doc.join("static.files")).expect("static");
 
@@ -117,23 +118,23 @@ fn PublishRepairSharedMetadata() {
 			Header::Fn(Root, &Target.Directory).expect("policy");
 
 			Ok(Render::Outcome::Struct {
-				Name:Target.Name.clone(),
+				Name: Target.Name.clone(),
 
-				Code:0,
+				Code: 0,
 
-				Stdout:String::new(),
+				Stdout: String::new(),
 
-				Stderr:String::new(),
+				Stderr: String::new(),
 
-				Cache:Hosted::Stage::Cache_Status::Uncached,
+				Cache: Hosted::Stage::Cache_Status::Uncached,
 
-				Why:Hosted::Stage::Why_Rebuilt::Always_Run,
+				Why: Hosted::Stage::Why_Rebuilt::Always_Run,
 
-				Input_Digest:String::new(),
+				Input_Digest: String::new(),
 
-				Output_Digest:None,
+				Output_Digest: None,
 
-				Changed:false,
+				Changed: false,
 			})
 		},
 	)
@@ -151,9 +152,11 @@ fn PublishRepairSharedMetadata() {
 
 	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("expected");
 
-	Publish::Verify::Fn(&At, &Target, Some(&Expected)).expect("publish current");
+	Publish::Verify::Fn(&At, &Target, Some(&Expected))
+		.expect("publish current");
 
-	let Cross = Publish::Cross::Fn(&At).expect("cross repaired shared metadata");
+	let Cross =
+		Publish::Cross::Fn(&At).expect("cross repaired shared metadata");
 
 	assert!(Cross.Passed());
 
@@ -174,7 +177,9 @@ fn PublishRepairSharedMetadata() {
 	let Second = Publish::Repair::Fn(
 		&At,
 		&Target,
-		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|_Root: &Path,
+		 _Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			panic!("current shared metadata must not rebuild")
 		},
 	)
@@ -193,7 +198,9 @@ fn PublishRepairSharedMetadata() {
 	let Re_Recorded = Publish::Repair::Fn(
 		&At,
 		&Target,
-		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|_Root: &Path,
+		 _Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			panic!("current tree must only re-record its manifest");
 		},
 	)
@@ -205,9 +212,11 @@ fn PublishRepairSharedMetadata() {
 
 	assert!(Re_Recorded.Success);
 
-	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("alpha re-recorded");
+	let Expected =
+		Publish::Cache::Expected(&At, "Alpha").expect("alpha re-recorded");
 
-	Publish::Verify::Fn(&At, &Target, Some(&Expected)).expect("alpha verified after re-record");
+	Publish::Verify::Fn(&At, &Target, Some(&Expected))
+		.expect("alpha verified after re-record");
 
 	let Cross = Publish::Cross::Fn(&At).expect("cross after alpha re-record");
 
@@ -215,7 +224,8 @@ fn PublishRepairSharedMetadata() {
 
 	assert_eq!(Cross.Verified, 2);
 
-	let Headers_Path = Target.Directory.join(Tree::Path).join("doc").join("_headers");
+	let Headers_Path =
+		Target.Directory.join(Tree::Path).join("doc").join("_headers");
 
 	fs::remove_file(&Headers_Path).expect("remove alpha headers");
 
@@ -228,27 +238,29 @@ fn PublishRepairSharedMetadata() {
 	let Cold_Headers = Publish::Repair::Fn(
 		&At,
 		&Target,
-		|Root:&Path, Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|Root: &Path,
+		 Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			Header::Fn(Root, &Target.Directory).expect("restore headers");
 
 			Ok(Render::Outcome::Struct {
-				Name:Target.Name.clone(),
+				Name: Target.Name.clone(),
 
-				Code:0,
+				Code: 0,
 
-				Stdout:String::new(),
+				Stdout: String::new(),
 
-				Stderr:String::new(),
+				Stderr: String::new(),
 
-				Cache:Hosted::Stage::Cache_Status::Uncached,
+				Cache: Hosted::Stage::Cache_Status::Uncached,
 
-				Why:Hosted::Stage::Why_Rebuilt::Always_Run,
+				Why: Hosted::Stage::Why_Rebuilt::Always_Run,
 
-				Input_Digest:String::new(),
+				Input_Digest: String::new(),
 
-				Output_Digest:None,
+				Output_Digest: None,
 
-				Changed:false,
+				Changed: false,
 			})
 		},
 	)
@@ -262,12 +274,14 @@ fn PublishRepairSharedMetadata() {
 
 	assert!(Crate::Shared_Complete(&Target));
 
-	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("alpha cold headers expected");
+	let Expected = Publish::Cache::Expected(&At, "Alpha")
+		.expect("alpha cold headers expected");
 
 	Publish::Verify::Fn(&At, &Target, Some(&Expected))
 		.expect("alpha verified after cold header repair");
 
-	let Cross = Publish::Cross::Fn(&At).expect("cross after cold header repair");
+	let Cross =
+		Publish::Cross::Fn(&At).expect("cross after cold header repair");
 
 	assert!(Cross.Passed());
 
@@ -276,23 +290,8 @@ fn PublishRepairSharedMetadata() {
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
 use ::Generator::Runtime::Error::Result::Type;
-
-use ::DocumentationCore::{
-	Header,
-	Scope,
-	Tree,
-};
-
-use LibraryMaintain::Documentation::{
-	Publish,
-	Render,
-	Verify,
-};
-
-use LibraryMaintain::Documentation::Render::Crate;
+use ::DocumentationCore::{Header, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render, Render::Crate, Verify};

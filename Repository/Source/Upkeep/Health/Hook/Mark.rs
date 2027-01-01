@@ -14,8 +14,7 @@
 //! - Does not verify that a changed file is a hook script.
 
 /// Mark every regular file in `Folder` executable and return how many changed.
-pub fn Fn(Folder:&Path) -> usize {
-
+pub fn Fn(Folder: &Path) -> usize {
 	#[cfg(unix)]
 	{
 		let Ok(Entries) = std::fs::read_dir(Folder) else {

@@ -18,40 +18,40 @@
 //! - Constants only; no logic.
 
 /// Canonical certificate schema tag written into the freshness certificate.
-pub const Schema:&str = Hosted::Certificate::Schema;
+pub const Schema: &str = Hosted::Certificate::Schema;
 
 /// Derivation domain id recorded in the canonical certificate.
-pub const Domain_ID:&str = "Maintain.FactKeys";
+pub const Domain_ID: &str = "Maintain.FactKeys";
 
 /// Derivation domain version recorded in the canonical certificate.
-pub const Version:&str = "1";
+pub const Version: &str = "1";
 
 /// Output schema tag of the derived key module, recorded in `Metadata`.
-pub const Output_Schema:&str = "Land.FactKeys/1";
+pub const Output_Schema: &str = "Land.FactKeys/1";
 
 /// Exact command that regenerates every output of this generator.
-pub const Regen:&str = "cargo run -q -p Maintain -- FactKeys";
+pub const Regen: &str = "cargo run -q -p Maintain -- FactKeys";
 
 /// Commit policy recorded in the canonical certificate.
-pub const Policy:&str = "CheckedIn";
+pub const Policy: &str = "CheckedIn";
 
 /// Generator named in the certificate and generated Rust banner.
-pub const Generator:&str = "Maintain FactKeys";
+pub const Generator: &str = "Maintain FactKeys";
 
 /// Typed protocol fact label published by Rest's fact pass.
-pub const ProtocolFact:&str = "Target/Knowledge.redb#Upstream.VSCodeProtocol";
+pub const ProtocolFact: &str = "Target/Knowledge.redb#Upstream.VSCodeProtocol";
 
 /// Authored route source whose `"language:*"` arms own the bridge channels.
-pub const LanguageRouteSource:&str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs";
+pub const LanguageRouteSource: &str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs";
 
 /// Generated Rust module consumed by the two bridge re-exports.
-pub const KeysRust:&str =
+pub const KeysRust: &str =
 	"Element/Mountain/Configuration/Generated/Fact/Keys.rs";
 
 /// Freshness certificate beside the generated Rust module.
-pub const Certificate:&str =
+pub const Certificate: &str =
 	"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json";
 
 /// Protocol channels whose methods the `$scm:` Track family normalises.
-pub const SCMProtocolChannels:[&str; 2] =
+pub const SCMProtocolChannels: [&str; 2] =
 	["MainThreadSCM", "MainThreadQuickDiff"];

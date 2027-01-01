@@ -1,10 +1,7 @@
 //! # Knowledge::Round::Input: the digest of the input a round would consume
 
 /// The digest of the input a round would consume.
-pub(in crate::Round) fn Fn(
-	Facts:Option<&Path>,
-) -> Result<String, String> {
-
+pub(in crate::Round) fn Fn(Facts: Option<&Path>) -> Result<String, String> {
 	match Facts {
 		None => Ok(String::new()),
 
@@ -23,19 +20,18 @@ mod Tests {
 
 	#[test]
 	fn streams_large_facts_digest_and_reports_missing_path() {
-		let Root = TestSupport::Scratch::Dir::Fn("land-knowledge-round-input", "root");
+		let Root =
+			TestSupport::Scratch::Dir::Fn("land-knowledge-round-input", "root");
 
 		let Facts = Root.join("services.json");
 
-		let Bytes:Vec<u8> = (0..200_000usize)
-			.map(|Index| ((Index * 17) % 251) as u8)
-			.collect();
+		let Bytes: Vec<u8> =
+			(0..200_000usize).map(|Index| ((Index * 17) % 251) as u8).collect();
 
 		std::fs::write(&Facts, &Bytes).expect("facts write");
 
 		assert_eq!(
 			Fn(Some(&Facts)).expect("digest"),
-
 			Hosted::Digest::Bytes::Fn(&Bytes)
 		);
 
@@ -47,7 +43,6 @@ mod Tests {
 
 		assert!(
 			Error.contains("missing.json"),
-
 			"error names the missing path: {Error}"
 		);
 

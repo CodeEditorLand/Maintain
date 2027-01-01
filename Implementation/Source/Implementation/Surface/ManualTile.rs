@@ -10,8 +10,7 @@
 //!   contract.
 
 /// The manual tile file for one surface, when it exists.
-pub fn Fn(LandRoot:&Path, Surface:&str) -> Option<String> {
-
+pub fn Fn(LandRoot: &Path, Surface: &str) -> Option<String> {
 	let Relative = match Surface.strip_prefix("VSCodeAPI/") {
 		Some(Rest) => format!("{}/{Rest}.rs", VSCodeAPI_Directory),
 

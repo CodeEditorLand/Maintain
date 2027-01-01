@@ -6,22 +6,21 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveRun::Run::Fingerprint`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveRun::Run::Fingerprint`; the parent module owns the
+//!   shared contract.
 
 /// The digest of what the projection does, with position excluded.
 ///
 /// Spans are zeroed first: moving a member down a file changes where it sits,
 /// not what it does, and a consumer must not rebuild for that.
-pub fn Fn(Type:&[Type]) -> u64 {
-
+pub fn Fn(Type: &[Type]) -> u64 {
 	let mut Quiet = Type.to_vec();
 
 	for Each in &mut Quiet {
-		Each.Span = Span { End:0, Start:0 };
+		Each.Span = Span { End: 0, Start: 0 };
 
 		for One in &mut Each.Operation {
-			One.Span = Span { End:0, Start:0 };
+			One.Span = Span { End: 0, Start: 0 };
 		}
 	}
 

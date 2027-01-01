@@ -3,13 +3,12 @@
 /// A generator row declared twice is refused.
 #[test]
 fn DuplicateRowIsRefused() {
-
 	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Ledger = LibraryMaintain::Registry::Ledger::Fn();
 
 	let Mutated = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
-		Generators:{
+		Generators: {
 			let mut Generators = Ledger.Generators.clone();
 
 			let Duplicate = Generators[0].clone();

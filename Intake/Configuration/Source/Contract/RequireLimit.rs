@@ -10,4 +10,4 @@
 //!   contract.
 
 /// The largest `Require` document a caller may send.
-pub const Const:usize = 64 * 1024;
+pub const Const: usize = 64 * 1024;

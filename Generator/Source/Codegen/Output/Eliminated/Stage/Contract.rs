@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `StageContract`: the codegen half of the generation effect interpreter's single
-//!   write stage: `Write` and `Changed` form and stamp through `Eliminated::Fn`
-//!   (`Eliminate::Stage::Emit::Form::Checked::Fn`), which gates `.ts` through
-//!   the shared tsrs `Syntactic::TypeScript::Validate::Gate`; the stage
-//!   additionally gates `.mts`/`.cts` through `Table::Validate_At` (OXC parse
-//!   plus the tsrs `TypeCheck::Gate`) and `.tsx` through `TypeCheck::Gate`
-//!   before comparing or writing, and then either writes through
+//! - `StageContract`: the codegen half of the generation effect interpreter's
+//!   single write stage: `Write` and `Changed` form and stamp through
+//!   `Eliminated::Fn` (`Eliminate::Stage::Emit::Form::Checked::Fn`), which
+//!   gates `.ts` through the shared tsrs
+//!   `Syntactic::TypeScript::Validate::Gate`; the stage additionally gates
+//!   `.mts`/`.cts` through `Table::Validate_At` (OXC parse plus the tsrs
+//!   `TypeCheck::Gate`) and `.tsx` through `TypeCheck::Gate` before comparing
+//!   or writing, and then either writes through
 //!   `Hosted::File::WriteChanged::Fn` or compares the formed bytes; `Delete`
 //!   removes one file.
 //! - Before forming, the stage asks `Eliminate::Stage::Emit::Cache::Decide`

@@ -12,7 +12,6 @@
 /// The declaration class of one DTO item.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ModelItem_Kind {
-
 	/// A struct or transparent wrapper.
 	Struct,
 

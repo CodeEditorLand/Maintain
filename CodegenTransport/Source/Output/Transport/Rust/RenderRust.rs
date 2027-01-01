@@ -7,11 +7,10 @@
 //!   derived `Project::Model` as `quote!` tokens printed through
 //!   `Hosted::Code::Pretty`: `ENTRY_COUNT`, `CHANNEL_COUNT`, one shared private
 //!   `STRINGS` pool, the packed `ENTRY_COLUMNS` and `CHANNEL_COLUMNS` const
-//!   tables over
-//!   `Common::Transport::Manifest::Entry::Compact::Columns`, the thin
-//!   `Entries()` and `Channels()` wrappers that delegate to the Common compact
-//!   builder and return canonical `EntryRow`/`ChannelRow` Container rows, the
-//!   generated `EntryRow`/`ChannelRow` aliases, and `Catalog()`.
+//!   tables over `Common::Transport::Manifest::Entry::Compact::Columns`, the
+//!   thin `Entries()` and `Channels()` wrappers that delegate to the Common
+//!   compact builder and return canonical `EntryRow`/`ChannelRow` Container
+//!   rows, the generated `EntryRow`/`ChannelRow` aliases, and `Catalog()`.
 //! - `MUST` keep the `use` aliases at the end of the generated module so the
 //!   columns never repeat the `Common::Transport::Manifest::Entry` paths.
 //! - `MUST` reuse the `Common::Transport::Manifest::Entry` types and spellings
@@ -28,8 +27,9 @@
 //!   owned rows one row at a time because `Entry::Transports`,
 //!   `Channel::Methods` and `Channel::Events` are owned vectors.
 //! - Source rows that are not manifest rows stay in
-//!   `DeriveTransport::Transport::Project::Model::Classified` as generation-time
-//!   diagnostics; they are not compiled into the Mountain manifest module.
+//!   `DeriveTransport::Transport::Project::Model::Classified` as
+//!   generation-time diagnostics; they are not compiled into the Mountain
+//!   manifest module.
 //! - Does not validate the rendered Rust; `Run::Fn` parses it with `syn`.
 //! - Entry/channel column `quote!` construction is intentionally serial because
 //!   `proc_macro2::TokenStream` is `!Send`/`!Sync` and `Table::Index` mutates
@@ -38,13 +38,12 @@
 //!   through `Output::Batch::Bytes` and parses Rust misses on those workers.
 
 /// Render the generated Rust manifest module.
-pub fn Fn(Model:&Project::Model::ProjectModelRow) -> String {
-
+pub fn Fn(Model: &Project::Model::ProjectModelRow) -> String {
 	let mut Table = super::Table::RustTable::New();
 
 	super::Entry::Fn(&Model.Entries, &mut Table);
 
-	let EntryColumns:Vec<TokenStream> = Table
+	let EntryColumns: Vec<TokenStream> = Table
 		.Columns()
 		.iter()
 		.map(|(Name, Values)| {
@@ -58,7 +57,7 @@ pub fn Fn(Model:&Project::Model::ProjectModelRow) -> String {
 
 	super::Channel::Fn(&Model.Channels, &mut Table);
 
-	let ChannelColumns:Vec<TokenStream> = Table
+	let ChannelColumns: Vec<TokenStream> = Table
 		.Columns()
 		.iter()
 		.map(|(Name, Values)| {
@@ -140,13 +139,10 @@ pub fn Fn(Model:&Project::Model::ProjectModelRow) -> String {
 
 			use Common::Transport::Manifest::Lookup::Catalog as LookupCatalog;
 		},
-
 		super::super::Constants::Header::Const,
 	)
 }
 
 use proc_macro2::TokenStream;
-
 use quote::{format_ident, quote};
-
 use ::DeriveTransport::Transport::Project;

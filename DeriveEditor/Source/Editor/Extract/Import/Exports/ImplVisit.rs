@@ -7,16 +7,15 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Import::Exports`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Import::Exports`; the parent
+//!   module owns the shared contract.
 
 impl crate::Editor::Parse::Visit::ParseVisit<Export> for ImportExports {
-
-	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Export, Vec<String>> {
+	fn Fn(&self, Program: &ast::Program<'_>) -> Result<Export, Vec<String>> {
 		// Every top-level class or enum declared in the module, exported or
 		// not, so an out-of-line export (`class Name {}` then
 		// `export { Name }` or `export default Name`) can be recognised.
-		let mut Declared:Vec<String> = Vec::new();
+		let mut Declared: Vec<String> = Vec::new();
 
 		for Each in &Program.body {
 			match Each {
@@ -53,13 +52,13 @@ impl crate::Editor::Parse::Visit::ParseVisit<Export> for ImportExports {
 		}
 
 		let mut Out = Export {
-			All:Vec::new(),
+			All: Vec::new(),
 
-			Class:Vec::new(),
+			Class: Vec::new(),
 
-			Default:None,
+			Default: None,
 
-			Named:Vec::new(),
+			Named: Vec::new(),
 		};
 
 		for Each in &Program.body {
@@ -97,7 +96,6 @@ impl crate::Editor::Parse::Visit::ParseVisit<Export> for ImportExports {
 							let Name = Identifier.name.as_str();
 
 							if Declared.iter().any(|Each| Each.as_str() == Name)
-
 							{
 								Out.Default = Some(Name.to_string());
 							}
@@ -116,7 +114,6 @@ impl crate::Editor::Parse::Visit::ParseVisit<Export> for ImportExports {
 						if !Declared
 							.iter()
 							.any(|Each| Each.as_str() == Local.as_str())
-
 						{
 							continue;
 						}
@@ -134,7 +131,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Export> for ImportExports {
 								Out.Named.push(Reexport {
 									Exported,
 
-									From:None,
+									From: None,
 
 									Local,
 								});
@@ -153,11 +150,11 @@ impl crate::Editor::Parse::Visit::ParseVisit<Export> for ImportExports {
 
 					for Specifier in &Export.specifiers {
 						Out.Named.push(Reexport {
-							Exported:NameOf(&Specifier.exported),
+							Exported: NameOf(&Specifier.exported),
 
-							From:Some(From.clone()),
+							From: Some(From.clone()),
 
-							Local:NameOf(&Specifier.local),
+							Local: NameOf(&Specifier.local),
 						});
 					}
 				},
@@ -184,8 +181,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Export> for ImportExports {
 }
 
 /// The name a module export name spells.
-fn NameOf(Name:&ast::ModuleExportName<'_>) -> String {
-
+fn NameOf(Name: &ast::ModuleExportName<'_>) -> String {
 	match Name {
 		ast::ModuleExportName::IdentifierName(Identifier) => {
 			Identifier.name.as_str().to_string()
@@ -202,8 +198,7 @@ fn NameOf(Name:&ast::ModuleExportName<'_>) -> String {
 }
 
 /// Record one exported type name once.
-fn Push(Out:&mut Export, Name:&str) {
-
+fn Push(Out: &mut Export, Name: &str) {
 	if !Out.Class.iter().any(|Each| Each.as_str() == Name) {
 		Out.Class.push(Name.to_string());
 	}

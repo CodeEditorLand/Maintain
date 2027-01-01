@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns
+//!   the shared contract.
 
 /// Whether an expression is the named binding.
-pub fn Fn(Expression:&Expr, Name:&str) -> bool {
-
+pub fn Fn(Expression: &Expr, Name: &str) -> bool {
 	match Expression {
 		Expr::Path(Each) => {
 			match Each.path.segments.last() {

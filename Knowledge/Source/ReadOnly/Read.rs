@@ -10,7 +10,6 @@
 //! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 
 impl KnowledgeReadOnly {
-
 	/// Read one canonical record, or `None` when the key is absent.
 	///
 	/// # Errors
@@ -20,9 +19,9 @@ impl KnowledgeReadOnly {
 	pub fn Read(
 		&self,
 
-		Table:TableDefinition<'static, &'static str, &'static [u8]>,
+		Table: TableDefinition<'static, &'static str, &'static [u8]>,
 
-		Key:&str,
+		Key: &str,
 	) -> Result::ErrorResultType<Option<Vec<u8>>> {
 		let Transaction = self
 			.Inner
@@ -45,7 +44,6 @@ impl KnowledgeReadOnly {
 }
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
+use ::Generator::Runtime::Error::{Result, RuntimeErrorEnum};
 
 use super::KnowledgeReadOnly;

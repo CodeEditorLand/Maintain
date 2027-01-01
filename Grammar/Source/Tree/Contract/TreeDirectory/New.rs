@@ -10,10 +10,9 @@
 //!   owns the shared contract.
 
 impl ContractTreeDirectory {
-
 	/// An empty directory node.
 	pub(crate) fn New() -> Self {
-		Self { Directories:BBTreeMap::new(), Leaves:Vec::new() }
+		Self { Directories: BBTreeMap::new(), Leaves: Vec::new() }
 	}
 }
 

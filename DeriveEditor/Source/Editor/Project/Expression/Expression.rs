@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Project::Expression`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Project::Expression`; the parent module
+//!   owns the shared contract.
 
 /// One lowered expression.
 ///
@@ -17,20 +17,19 @@
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "Kind")]
 pub enum ExpressionExpression {
-
 	/// Read a field from a value: `target.name`.
 	Member {
 		/// The value the field is read from.
-		Target:Box<ExpressionExpression>,
+		Target: Box<ExpressionExpression>,
 
 		/// The field name, in upstream spelling.
-		Name:String,
+		Name: String,
 	},
 
 	/// Read a parameter or a local bound earlier in the block.
 	Local {
 		/// The name, in upstream spelling.
-		Name:String,
+		Name: String,
 	},
 
 	/// The receiver of an instance operation.
@@ -39,13 +38,13 @@ pub enum ExpressionExpression {
 	/// A boolean constant.
 	Boolean {
 		/// The constant's value.
-		Value:bool,
+		Value: bool,
 	},
 
 	/// A numeric constant.
 	Number {
 		/// The constant's value, exactly as the source wrote it.
-		Value:i64,
+		Value: i64,
 	},
 
 	/// The absent value: `null` or `undefined`.
@@ -54,7 +53,7 @@ pub enum ExpressionExpression {
 	/// A string constant.
 	Text {
 		/// The constant's value, exactly as the source wrote it.
-		Value:String,
+		Value: String,
 	},
 
 	/// Join two values as text.
@@ -64,16 +63,16 @@ pub enum ExpressionExpression {
 	/// join without the projection inventing a conversion per operand.
 	Concat {
 		/// The left operand.
-		Left:Box<ExpressionExpression>,
+		Left: Box<ExpressionExpression>,
 
 		/// The right operand.
-		Right:Box<ExpressionExpression>,
+		Right: Box<ExpressionExpression>,
 	},
 
 	/// Build a record from named fields.
 	Record {
 		/// The fields, in source order.
-		Field:Vec<RecordField>,
+		Field: Vec<RecordField>,
 	},
 
 	/// Arithmetic on two numbers: `+`, `-` or `*` in the signed or unsigned
@@ -84,13 +83,13 @@ pub enum ExpressionExpression {
 	/// disagree.
 	Arithmetic {
 		/// Which operation.
-		Operator:Arithmetic,
+		Operator: Arithmetic,
 
 		/// The left operand.
-		Left:Box<ExpressionExpression>,
+		Left: Box<ExpressionExpression>,
 
 		/// The right operand.
-		Right:Box<ExpressionExpression>,
+		Right: Box<ExpressionExpression>,
 	},
 
 	/// Coerce a number to a signed 32-bit integer: `value | 0`.
@@ -100,13 +99,13 @@ pub enum ExpressionExpression {
 	/// `as i32` rather than reimplementing the coercion.
 	Int32Coerce {
 		/// The coerced value.
-		Value:Box<ExpressionExpression>,
+		Value: Box<ExpressionExpression>,
 	},
 
 	/// `!value` over a boolean.
 	Not {
 		/// The negated value.
-		Value:Box<ExpressionExpression>,
+		Value: Box<ExpressionExpression>,
 	},
 
 	/// `!value` over a value that may be absent: `value.is_none()`.
@@ -116,13 +115,13 @@ pub enum ExpressionExpression {
 	/// confused in the consumer.
 	IsNone {
 		/// The tested value.
-		Value:Box<ExpressionExpression>,
+		Value: Box<ExpressionExpression>,
 	},
 
 	/// `Some(value)`, when a non-optional value reaches an optional parameter.
 	Some {
 		/// The wrapped value.
-		Value:Box<ExpressionExpression>,
+		Value: Box<ExpressionExpression>,
 	},
 
 	/// Read a field through a presence check: `value.as_ref().unwrap().name`.
@@ -132,10 +131,10 @@ pub enum ExpressionExpression {
 	/// same `&&` chain.
 	Narrowed {
 		/// The optional value being narrowed.
-		Value:Box<ExpressionExpression>,
+		Value: Box<ExpressionExpression>,
 
 		/// The field read after the check.
-		Name:String,
+		Name: String,
 	},
 
 	/// The element count of an array: `target.length`.
@@ -145,7 +144,7 @@ pub enum ExpressionExpression {
 	/// the projected type says so.
 	Length {
 		/// The array whose count is read.
-		Target:Box<ExpressionExpression>,
+		Target: Box<ExpressionExpression>,
 	},
 
 	/// Invoke a value: `callee(argument, ..)`.
@@ -156,10 +155,10 @@ pub enum ExpressionExpression {
 	/// exist.
 	Invoke {
 		/// The value being called.
-		Callee:Box<ExpressionExpression>,
+		Callee: Box<ExpressionExpression>,
 
 		/// The arguments, in source order.
-		Argument:Vec<ExpressionExpression>,
+		Argument: Vec<ExpressionExpression>,
 	},
 
 	/// A closure value: `(v) => body`.
@@ -170,67 +169,67 @@ pub enum ExpressionExpression {
 	/// boxed rather than left as a bare closure.
 	Lambda {
 		/// The parameter name, in upstream spelling.
-		Parameter:String,
+		Parameter: String,
 
 		/// The parameter's projected type, when the source states one.
-		Type:Option<String>,
+		Type: Option<String>,
 
 		/// The body, lowered with the parameter in scope.
-		Body:Box<ExpressionExpression>,
+		Body: Box<ExpressionExpression>,
 	},
 
 	/// Compare two expressions.
 	Compare {
 		/// Which comparison.
-		Operator:Comparison,
+		Operator: Comparison,
 
 		/// The left operand.
-		Left:Box<ExpressionExpression>,
+		Left: Box<ExpressionExpression>,
 
 		/// The right operand.
-		Right:Box<ExpressionExpression>,
+		Right: Box<ExpressionExpression>,
 	},
 
 	/// Combine two booleans.
 	Logic {
 		/// Which connective.
-		Operator:Logic,
+		Operator: Logic,
 
 		/// The left operand.
-		Left:Box<ExpressionExpression>,
+		Left: Box<ExpressionExpression>,
 
 		/// The right operand.
-		Right:Box<ExpressionExpression>,
+		Right: Box<ExpressionExpression>,
 	},
 
 	/// Invoke one realised operation of this projection.
 	Call {
 		/// The type that declares it.
-		Target:String,
+		Target: String,
 
 		/// The operation name, in upstream spelling.
-		Method:String,
+		Method: String,
 
 		/// The arguments, in source order.
-		Argument:Vec<ExpressionExpression>,
+		Argument: Vec<ExpressionExpression>,
 	},
 
 	/// Invoke a realised instance operation on the receiver: `this.name(..)`.
 	Method {
 		/// The operation name, in upstream spelling.
-		Name:String,
+		Name: String,
 
 		/// The arguments, in source order.
-		Argument:Vec<ExpressionExpression>,
+		Argument: Vec<ExpressionExpression>,
 	},
 
 	/// Call one qualified intrinsic the vocabulary names.
 	Intrinsic {
 		/// Which intrinsic.
-		Intrinsic:Intrinsic,
+		Intrinsic: Intrinsic,
 
 		/// The arguments, in source order.
-		Argument:Vec<ExpressionExpression>,
+		Argument: Vec<ExpressionExpression>,
 	},
 
 	/// Construct a carried type from its fields: `new Type(..)`.
@@ -241,10 +240,10 @@ pub enum ExpressionExpression {
 	/// does anything else is refused rather than assumed.
 	Construct {
 		/// The type being constructed.
-		Type:String,
+		Type: String,
 
 		/// The field values, in the projected field order.
-		Argument:Vec<ExpressionExpression>,
+		Argument: Vec<ExpressionExpression>,
 	},
 }
 

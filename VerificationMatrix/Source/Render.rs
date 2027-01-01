@@ -15,7 +15,6 @@
 //! - Report rendering only; the matrix gate owns reference checking.
 
 fn Gate_Text(Gates: &[Gate_Reference]) -> String {
-
 	if Gates.is_empty() {
 		return String::from("-");
 	}
@@ -34,7 +33,6 @@ fn Gate_Text(Gates: &[Gate_Reference]) -> String {
 }
 
 fn Test_Text(Tests: &[Test_Reference]) -> String {
-
 	if Tests.is_empty() {
 		return String::from("-");
 	}
@@ -53,7 +51,6 @@ fn Test_Text(Tests: &[Test_Reference]) -> String {
 }
 
 fn Probe_Text(Probes: &[Probe_Reference]) -> String {
-
 	if Probes.is_empty() {
 		return String::from("-");
 	}
@@ -72,7 +69,6 @@ fn Probe_Text(Probes: &[Probe_Reference]) -> String {
 }
 
 fn Control_Text(Controls: &[Negative_Control]) -> String {
-
 	if Controls.is_empty() {
 		return String::from("-");
 	}
@@ -91,7 +87,6 @@ fn Control_Text(Controls: &[Negative_Control]) -> String {
 }
 
 fn Evidence_Text(Row: &Row) -> String {
-
 	let mut Out = String::new();
 
 	for Each in Row.Evidence {
@@ -121,7 +116,6 @@ fn Evidence_Text(Row: &Row) -> String {
 
 /// Render the matrix as one deterministic Markdown document.
 pub fn Markdown(Matrix: &Matrix) -> String {
-
 	let mut Out = String::new();
 
 	Out.push_str("# Land Verification Matrix\n\n");
@@ -137,23 +131,14 @@ pub fn Markdown(Matrix: &Matrix) -> String {
 	for Row in &Matrix.Rows {
 		let _ = write!(
 			Out,
-
 			"| {} | {} | {} | {} | {} | {} | {} | {} |\n",
-
 			Row.ID,
-
 			Row.Kind.Label(),
-
 			Gate_Text(Row.Structural_Gates),
-
 			Test_Text(Row.Unit_Tests),
-
 			Test_Text(Row.Vitest_Tests),
-
 			Probe_Text(Row.Packaged_Probes),
-
 			Evidence_Text(Row),
-
 			Control_Text(Row.Negative_Controls),
 		);
 	}
@@ -166,13 +151,9 @@ pub fn Markdown(Matrix: &Matrix) -> String {
 		for Finding in &Matrix.Findings {
 			let _ = write!(
 				Out,
-
 				"- `{}` ({}) {}\n",
-
 				Finding.Row,
-
 				Finding.Kind.Label(),
-
 				Finding.Detail
 			);
 		}
@@ -186,19 +167,14 @@ pub fn Markdown(Matrix: &Matrix) -> String {
 		for Gap in Matrix.Gaps {
 			let _ = write!(
 				Out,
-
 				"- `{}`: {} (module: {}; reason: {})\n",
-
 				Gap.ID,
-
 				Gap.Statement,
-
 				match Gap.Module.is_empty() {
 					true => "-",
 
 					false => Gap.Module,
 				},
-
 				Gap.Reason
 			);
 		}
@@ -209,7 +185,6 @@ pub fn Markdown(Matrix: &Matrix) -> String {
 
 /// Render the matrix as pretty JSON with a trailing newline.
 pub fn JSON(Matrix: &Matrix) -> Result<String, String> {
-
 	let mut Text = serde_json::to_string_pretty(Matrix)
 		.map_err(|Error| format!("verification matrix JSON: {Error}"))?;
 

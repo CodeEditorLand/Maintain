@@ -6,22 +6,15 @@
 /// no record.
 #[test]
 fn Registration_Synthetic_Receipt_Rows() {
-
 	let Text = concat!(
 		"services.set(IFileService, fileService);\n",
-
 		"export function Setup() {\n",
-
 		"	registerSingleton(ILoggerService, LoggerService, \
 		 InstantiationType.Delayed);\n",
 		"	if (supportsTelemetry()) {\n",
-
 		"		services.set(IServerTelemetryService, telemetryService);\n",
-
 		"	}\n",
-
 		"}\n",
-
 		"services.set(IUnreadable, makeService());\n",
 	);
 
@@ -36,7 +29,6 @@ fn Registration_Synthetic_Receipt_Rows() {
 				&& Each.Kind == "Collection"
 				&& Each.Lifecycle == "Instance"
 		}),
-
 		"a top-level services.set binding is a collection edge"
 	);
 
@@ -46,13 +38,11 @@ fn Registration_Synthetic_Receipt_Rows() {
 				&& Each.Kind == "Singleton"
 				&& Each.Lifecycle == "Delayed"
 		}),
-
 		"a function-body registerSingleton keeps its lifecycle"
 	);
 
 	assert!(
 		!Records.iter().any(|Each| Each.Service == "IServerTelemetryService"),
-
 		"the if-block binding is omitted"
 	);
 
@@ -61,7 +51,6 @@ fn Registration_Synthetic_Receipt_Rows() {
 
 	assert_eq!(
 		Receipt.Candidate, 3,
-
 		"every registration-shaped call is a candidate"
 	);
 
@@ -69,15 +58,12 @@ fn Registration_Synthetic_Receipt_Rows() {
 
 	assert_eq!(
 		Receipt.Unsupported, 1,
-
 		"the unreadable implementation is unsupported"
 	);
 
 	assert_eq!(
 		Receipt.Unsupported,
-
 		Receipt.Candidate - Receipt.Recognized,
-
 		"candidate == recognized + unsupported"
 	);
 }

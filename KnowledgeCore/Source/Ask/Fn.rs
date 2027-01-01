@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Store, Element) -> Result<Vec<Record::Artefact::RecordArtefact>, String>`: reads
-//!   every published artefact, or only one Element's, through
+//! - `Fn(Store, Element) -> Result<Vec<Record::Artefact::RecordArtefact>,
+//!   String>`: reads every published artefact, or only one Element's, through
 //!   `Store::Runtime::Ask::Fn` and `Store::Inventory::Query::Artefact::All`.
 //! - `MUST` read only; does not write to the store.
 //! - Refuses an absent or unreadable store and a malformed record (mechanism:
@@ -21,26 +21,23 @@
 /// Returns the store error from `Store::Runtime::Ask::Fn` or the artefact
 /// query, including an absent store or a malformed record.
 pub fn Fn(
-	Store:&Path,
+	Store: &Path,
 
-	Element:Option<&str>,
+	Element: Option<&str>,
 ) -> Result<Vec<Record::Artefact::RecordArtefact>, String> {
-
-	let Database = Store::Inventory::Query::Database::Store::DatabaseStoreRow::default();
+	let Database =
+		Store::Inventory::Query::Database::Store::DatabaseStoreRow::default();
 
 	let Rows = Store::Runtime::Ask::Fn(Store)?;
 
 	let Input = Store::Inventory::Query::Table::QueryTable::new(
 		&Database,
-
 		Vec::new(),
-
 		Vec::new(),
-
 		Rows,
 	);
 
-	let mut Out:Vec<Record::Artefact::RecordArtefact> =
+	let mut Out: Vec<Record::Artefact::RecordArtefact> =
 		Store::Inventory::Query::Artefact::All::Fn(&Database, Input)
 			.iter()
 			.map(Row::Fn)

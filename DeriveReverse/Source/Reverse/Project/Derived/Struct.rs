@@ -7,30 +7,25 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Project::Derived`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveReverse::Reverse::Project::Derived`; the parent module
+//!   owns the shared contract.
 
 /// The reverse derivation outcome.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProjectDerived {
-
 	/// The emitted reverse route rows, sorted by `Key` then `Kind`.
-	pub Rows:Vec<Route::Struct::ProjectRoute>,
+	pub Rows: Vec<Route::Struct::ProjectRoute>,
 
 	/// The ExtHost proxy and interface shape projection selected from the same
 	/// Rest fact rows.
-	pub Protocol:Protocol::Struct::ProjectProtocol,
+	pub Protocol: Protocol::Struct::ProjectProtocol,
 }
-
 
 // Canonical DeriveReverseProjectDerived Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectDerivedKind,
-
 	"DeriveReverseProjectDerived",
-
 	ProjectDerived,
-
 	Columns = ["Rows", "Protocol"]
 );
 
@@ -38,10 +33,12 @@ Carrier::Define_Container_Kind!(
 pub type ProjectDerivedContainer = Carrier::Row<ProjectDerivedKind>;
 
 impl ProjectDerived {
-
 	/// Wraps this ProjectDerived row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectDerivedContainer {
-		ProjectDerivedContainer::From_Body(String::from("DeriveReverseProjectDerived"), self.clone())
+		ProjectDerivedContainer::From_Body(
+			String::from("DeriveReverseProjectDerived"),
+			self.clone(),
+		)
 	}
 }
 

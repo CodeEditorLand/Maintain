@@ -10,7 +10,6 @@
 //! - Propagates the read error from `ReadOnly::KnowledgeReadOnly::Read`.
 
 impl KnowledgeReader {
-
 	/// Read one canonical record through the read-only handle.
 	///
 	/// # Errors
@@ -19,10 +18,11 @@ impl KnowledgeReader {
 	pub fn Read(
 		&self,
 
-		Table:redb::TableDefinition<'static, &'static str, &'static [u8]>,
+		Table: redb::TableDefinition<'static, &'static str, &'static [u8]>,
 
-		Key:&str,
-	) -> ::Generator::Runtime::Error::Result::ErrorResultType<Option<Vec<u8>>> {
+		Key: &str,
+	) -> ::Generator::Runtime::Error::Result::ErrorResultType<Option<Vec<u8>>>
+	{
 		self.Store.Read(Table, Key)
 	}
 }

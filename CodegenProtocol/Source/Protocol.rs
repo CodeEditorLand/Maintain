@@ -95,7 +95,6 @@ mod Test {
 
 					Name: String::from("MainThreadBetaShape"),
 				},
-
 				Store::Upstream::VSCodeProtocolProxyOrder::Type {
 					Index: 1,
 
@@ -112,23 +111,18 @@ mod Test {
 
 				ShapeNames: vec![
 					String::from("ExtHostAlphaShape"),
-
 					String::from("MainThreadEmptyShape"),
 				],
 
 				ShapeMethods: [
 					(
 						String::from("ExtHostAlphaShape"),
-
 						vec![String::from("$ping"), String::from("$pong")],
 					),
-
 					(
 						String::from("MainThreadBetaShape"),
-
 						vec![String::from("$go")],
 					),
-
 					(String::from("MainThreadEmptyShape"), Vec::new()),
 				]
 				.into_iter()
@@ -166,7 +160,6 @@ mod Test {
 
 		assert_eq!(
 			Rows.Handlers[0].Tile,
-
 			"Mountain/ExtHostRPC/ExtHostAlphaShape"
 		);
 
@@ -303,7 +296,6 @@ mod Test {
 					"pub const DISPATCH: &[Dispatch] = &Build_Dispatch();"
 				)
 				&& Mountain.contains("pub const GAPS: &[Gap] = &Build_Gaps();"),
-
 			"Mountain RPC tables must be pooled columns decoded by const builders"
 		);
 
@@ -316,7 +308,6 @@ mod Test {
 					"Each.Shape.cmp(Shape).then_with(|| Each.Method.cmp(Method))"
 				)
 				&& Mountain.contains("Each.Shape.cmp(Shape)"),
-
 			"Mountain RPC lookups must binary-search sorted rows"
 		);
 
@@ -330,7 +321,6 @@ mod Test {
 				&& Vine.contains(
 					".binary_search_by(|Each| Each.Surface.cmp(Surface))"
 				),
-
 			"Vine RPC table must be pooled columns with binary-search lookup"
 		);
 	}
@@ -347,7 +337,6 @@ mod Test {
 		for Each in &Derived {
 			assert_eq!(
 				Each.Kind,
-
 				Store::Derived::Kind::DerivedKindEnum::Protocol
 			);
 

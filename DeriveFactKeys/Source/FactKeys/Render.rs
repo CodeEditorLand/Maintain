@@ -14,17 +14,14 @@
 //! - Pure text projection; no input is re-read or validated here.
 
 /// Render the complete generated Rust module.
-pub fn Fn(SCM:&[String], Language:&[String]) -> String {
-
+pub fn Fn(SCM: &[String], Language: &[String]) -> String {
 	let mut Out = String::new();
 
 	Out.push_str(include_str!("Render/Head.template"));
 
 	Out.push_str(&RenderBlock(
 		"SCMMethods",
-
 		"Bare MainThread SCM method names normalised to the `$scm:` wire family.",
-
 		SCM,
 	));
 
@@ -32,9 +29,7 @@ pub fn Fn(SCM:&[String], Language:&[String]) -> String {
 
 	Out.push_str(&RenderBlock(
 		"LanguageFeatureChannels",
-
 		"Channels owned by the language-feature bridge.",
-
 		Language,
 	));
 
@@ -44,12 +39,10 @@ pub fn Fn(SCM:&[String], Language:&[String]) -> String {
 }
 
 /// Render one `pub mod Name { pub const Const:&[&str] = &[...]; }` block.
-fn RenderBlock(Name:&str, Doc:&str, Rows:&[String]) -> String {
-
+fn RenderBlock(Name: &str, Doc: &str, Rows: &[String]) -> String {
 	if Rows.is_empty() {
 		return ::Generator::Render::Template::Fill(
 			include_str!("Render/Block_Empty.template"),
-
 			&[("NAME", Name), ("DOC", Doc)],
 		);
 	}
@@ -62,14 +55,12 @@ fn RenderBlock(Name:&str, Doc:&str, Rows:&[String]) -> String {
 
 	::Generator::Render::Template::Fill(
 		include_str!("Render/Block.template"),
-
 		&[("NAME", Name), ("DOC", Doc), ("ROWS", Body.as_str())],
 	)
 }
 
 /// Escape a string literal for the generated Rust source.
-fn EscapeRust(Text:&str) -> String {
-
+fn EscapeRust(Text: &str) -> String {
 	Text.replace('\\', "\\\\").replace('"', "\\\"")
 }
 

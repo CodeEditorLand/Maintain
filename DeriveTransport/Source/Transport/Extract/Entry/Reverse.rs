@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Extract::Entry`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTransport::Transport::Extract::Entry`; the parent
+//!   module owns the shared contract.
 
 /// Read the reverse route rows from the typed reverse owner.
 ///
@@ -18,9 +18,10 @@
 /// Returns `Enum::Manifest` when the reverse derivation refuses the policy,
 /// Rest facts or sender scan.
 pub fn Fn(
-	LandRoot:&Path,
-) -> ErrorResultType<Vec<::DeriveReverse::Reverse::Project::Route::Struct::ProjectRoute>> {
-
+	LandRoot: &Path,
+) -> ErrorResultType<
+	Vec<::DeriveReverse::Reverse::Project::Route::Struct::ProjectRoute>,
+> {
 	::DeriveReverse::Reverse::Fn::Fn(LandRoot)
 }
 

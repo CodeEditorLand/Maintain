@@ -31,11 +31,11 @@
 //!   a miss renders and forms as before, runs the one tsrs gate on `.ts`, and
 //!   records the pre-render marker only when `Input.Record` is true (a real
 //!   `Machine::Emit` path, never a check or dry run). Family artifacts probe
-//!   and render misses concurrently through
-//!   `Runtime::Pool::Ordered::Each::Fn` (`Order` for the family TS/Mountain
-//!   pair, `Contract_Names` for the contract families); cache probes stay
-//!   read-only and the pre-render marker `Record_Bytes` run sequentially in
-//!   family order before the artifacts are sorted by relative path.
+//!   and render misses concurrently through `Runtime::Pool::Ordered::Each::Fn`
+//!   (`Order` for the family TS/Mountain pair, `Contract_Names` for the
+//!   contract families); cache probes stay read-only and the pre-render marker
+//!   `Record_Bytes` run sequentially in family order before the artifacts are
+//!   sorted by relative path.
 //! - `Derive` is read-only: it calls the single `DeriveDTO::DTO` implementation
 //!   (`DeriveDTO::DTO::Derive::Surface::Fn`), renders each family through
 //!   `CodegenDTO::Generator::DTO::RenderTs` / `RenderRust`, and forms each
@@ -70,15 +70,11 @@
 //!   Eliminated form stage or the folded contract schema/renderer can change
 //!   the emitted bytes; the engine key only sees inputs and this version.
 
-
 // Canonical CodegenDTOInput Container kind (`Body = Input`).
 Carrier::Define_Container_Kind!(
 	InputKind,
-
 	"CodegenDTOInput",
-
 	Input,
-
 	Columns = ["Root", "Record"]
 );
 
@@ -86,16 +82,17 @@ Carrier::Define_Container_Kind!(
 pub type InputContainer = Carrier::Row<InputKind>;
 
 impl Input {
-
 	/// Wraps this Input row as one canonical Container row.
 	pub fn As_Container(&self) -> InputContainer {
-		InputContainer::From_Body(format!("CodegenDTOInput:{}", self.Record), self.clone())
+		InputContainer::From_Body(
+			format!("CodegenDTOInput:{}", self.Record),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Rendered row: Relative is required.
-pub fn Validate_Rendered(Body:&Rendered) -> Result<(), String> {
-
+pub fn Validate_Rendered(Body: &Rendered) -> Result<(), String> {
 	if Body.Relative.trim().is_empty() {
 		return Err(String::from("CodegenDTORendered: Relative is required"));
 	}
@@ -106,13 +103,9 @@ pub fn Validate_Rendered(Body:&Rendered) -> Result<(), String> {
 // Canonical CodegenDTORendered Container kind (`Body = Rendered`).
 Carrier::Define_Container_Kind!(
 	RenderedKind,
-
 	"CodegenDTORendered",
-
 	Rendered,
-
 	Columns = ["Relative", "Text"],
-
 	Validate = Validate_Rendered
 );
 
@@ -120,16 +113,17 @@ Carrier::Define_Container_Kind!(
 pub type RenderedContainer = Carrier::Row<RenderedKind>;
 
 impl Rendered {
-
 	/// Wraps this Rendered row as one canonical Container row.
 	pub fn As_Container(&self) -> RenderedContainer {
-		RenderedContainer::From_Body(format!("CodegenDTORendered:{}", self.Relative), self.clone())
+		RenderedContainer::From_Body(
+			format!("CodegenDTORendered:{}", self.Relative),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Output row: Certificate is required.
-pub fn Validate_Output(Body:&Output) -> Result<(), String> {
-
+pub fn Validate_Output(Body: &Output) -> Result<(), String> {
 	if Body.Certificate.trim().is_empty() {
 		return Err(String::from("CodegenDTOOutput: Certificate is required"));
 	}
@@ -140,13 +134,17 @@ pub fn Validate_Output(Body:&Output) -> Result<(), String> {
 // Canonical CodegenDTOOutput Container kind (`Body = Output`).
 Carrier::Define_Container_Kind!(
 	OutputKind,
-
 	"CodegenDTOOutput",
-
 	Output,
-
-	Columns = ["Families", "Items", "Contract_Types", "Contract_Contracts", "Contract_Checks", "Artifacts", "Certificate"],
-
+	Columns = [
+		"Families",
+		"Items",
+		"Contract_Types",
+		"Contract_Contracts",
+		"Contract_Checks",
+		"Artifacts",
+		"Certificate"
+	],
 	Validate = Validate_Output
 );
 
@@ -154,17 +152,18 @@ Carrier::Define_Container_Kind!(
 pub type OutputContainer = Carrier::Row<OutputKind>;
 
 impl Output {
-
 	/// Wraps this Output row as one canonical Container row.
 	pub fn As_Container(&self) -> OutputContainer {
-		OutputContainer::From_Body(format!("CodegenDTOOutput:{}", self.Certificate), self.clone())
+		OutputContainer::From_Body(
+			format!("CodegenDTOOutput:{}", self.Certificate),
+			self.clone(),
+		)
 	}
 }
 
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use Hosted::Derivation::{
 	Artifact,
 	Context,
@@ -173,54 +172,51 @@ use Hosted::Derivation::{
 	Fingerprint,
 };
 
-
 /// Typed DTO manifest module declaration, repository-relative.
-pub const Manifest_Source_Root:&str =
+pub const Manifest_Source_Root: &str =
 	"Element/Maintain/DeriveDTO/Source/DTO/Manifest.rs";
 
 /// Typed DTO manifest owner directory, repository-relative.
-pub const Manifest_Source_Directory:&str =
+pub const Manifest_Source_Directory: &str =
 	"Element/Maintain/DeriveDTO/Source/DTO/Manifest";
 
 /// Folded cross-language contract schema/renderer directory,
 /// repository-relative.
-pub const Contract_Source_Directory:&str =
+pub const Contract_Source_Directory: &str =
 	"Element/Maintain/CodegenContract/Source/Contract";
 
 /// Folded cross-language contract module declaration, repository-relative.
-pub const Contract_Source_Root:&str =
+pub const Contract_Source_Root: &str =
 	"Element/Maintain/CodegenContract/Source/Contract.rs";
 
 /// Checked-in derivation certificate, repository-relative.
-pub const Certificate_Path:&str =
+pub const Certificate_Path: &str =
 	"Element/Sky/Source/Generated/DTO/Certificate.json";
 
 /// Generated Sky DTO family output directory, repository-relative.
-pub const Sky_Output_Directory:&str = "Element/Sky/Source/Generated/DTO";
+pub const Sky_Output_Directory: &str = "Element/Sky/Source/Generated/DTO";
 
 /// Generated Mountain DTO alias output directory, repository-relative.
-pub const Mountain_Output_Directory:&str =
+pub const Mountain_Output_Directory: &str =
 	"Element/Mountain/Configuration/Generated/DTO";
 
 /// Typed input of the DTO projection.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Input {
-
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 
 	/// Whether a real emit may record pre-render skip markers; a check or dry
 	/// run keeps this false so it never writes cache state.
-	pub Record:bool,
+	pub Record: bool,
 }
 
 impl Input {
-
-	pub fn New(Root:impl Into<PathBuf>) -> Self {
-		Input { Root:Root.into(), Record:false }
+	pub fn New(Root: impl Into<PathBuf>) -> Self {
+		Input { Root: Root.into(), Record: false }
 	}
 
 	/// Mark this input as a real emit that may record pre-render markers.
-	pub fn With_Record(mut self, Record:bool) -> Self {
+	pub fn With_Record(mut self, Record: bool) -> Self {
 		self.Record = Record;
 
 		self
@@ -231,51 +227,48 @@ impl Input {
 /// path.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Rendered {
+	pub Relative: String,
 
-	pub Relative:String,
-
-	pub Text:String,
+	pub Text: String,
 }
 
 /// Typed in-memory output of the DTO derivation.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
-
 	/// Number of Common DTO families rendered.
-	pub Families:usize,
+	pub Families: usize,
 
 	/// Number of derived DTO items across every family.
-	pub Items:usize,
+	pub Items: usize,
 
 	/// Number of authored cross-language contract types.
 	#[serde(default)]
-	pub Contract_Types:usize,
+	pub Contract_Types: usize,
 
 	/// Number of cross-language contracts in the folded schema.
 	#[serde(default)]
-	pub Contract_Contracts:usize,
+	pub Contract_Contracts: usize,
 
 	/// Number of passing cross-language schema/pin checks.
 	#[serde(default)]
-	pub Contract_Checks:usize,
+	pub Contract_Checks: usize,
 
 	/// Sky declarations, Mountain alias modules and the cross-language TS/Rust
 	/// modules in deterministic path order.
-	pub Artifacts:Vec<Rendered>,
+	pub Artifacts: Vec<Rendered>,
 
 	/// Canonical `Land.Certificate/1` document for this derivation.
-	pub Certificate:String,
+	pub Certificate: String,
 }
 
 /// The DTO projection domain registered with `Hosted::Derivation`.
 pub struct Domain;
 
 /// Every direct input file, repository-relative and sorted.
-fn Input_Files(Root:&Path) -> Result<Vec<String>, String> {
-
+fn Input_Files(Root: &Path) -> Result<Vec<String>, String> {
 	let Manifest = ::DeriveDTO::DTO::Derive::Read::Read_Families::Fn(Root)?;
 
-	let mut Files:BBTreeSet<String> = BBTreeSet::new();
+	let mut Files: BBTreeSet<String> = BBTreeSet::new();
 
 	Files.insert(String::from(Manifest_Source_Root));
 
@@ -286,9 +279,7 @@ fn Input_Files(Root:&Path) -> Result<Vec<String>, String> {
 
 		Collect_Dir(
 			Root,
-
 			Family.Source.strip_suffix(".rs").unwrap_or(Family.Source),
-
 			&mut Files,
 		)?;
 	}
@@ -310,13 +301,12 @@ fn Input_Files(Root:&Path) -> Result<Vec<String>, String> {
 
 /// Collect every file below `Relative` (sorted by entry name) into `Files`.
 fn Collect_Dir(
-	Root:&Path,
+	Root: &Path,
 
-	Relative:&str,
+	Relative: &str,
 
-	Files:&mut BBTreeSet<String>,
+	Files: &mut BBTreeSet<String>,
 ) -> Result<(), String> {
-
 	let Dir = Root.join(Relative);
 
 	if !Dir.is_dir() {
@@ -326,7 +316,7 @@ fn Collect_Dir(
 	let Read =
 		std::fs::read_dir(&Dir).map_err(|Why| format!("{Relative}: {Why}"))?;
 
-	let mut Entries:Vec<std::fs::DirEntry> = Vec::new();
+	let mut Entries: Vec<std::fs::DirEntry> = Vec::new();
 
 	for Each in Read {
 		Entries.push(Each.map_err(|Why| format!("{Relative}: {Why}"))?);
@@ -354,22 +344,24 @@ fn Collect_Dir(
 /// Fill the canonical provenance fields shared by the engine certificate and
 /// the checked-in certificate text.
 fn Stamp(
-	Root:&Path,
+	Root: &Path,
 
-	Families:usize,
+	Families: usize,
 
-	Items:usize,
+	Items: usize,
 
-	Contract:&::CodegenContract::Contract::Model::Output,
+	Contract: &::CodegenContract::Contract::Model::Output,
 
-	Artifacts:&[Rendered],
+	Artifacts: &[Rendered],
 
-	Certificate:&mut Hosted::Derivation::Certificate,
+	Certificate: &mut Hosted::Derivation::Certificate,
 ) -> Result<(), String> {
-
 	use Hosted::Certificate::{DigestRow, Invariant};
 
-	Hosted::Provenance::Emit::Attach(&::CodegenDTOModel::Model::Provenance_Generator(), Certificate);
+	Hosted::Provenance::Emit::Attach(
+		&::CodegenDTOModel::Model::Provenance_Generator(),
+		Certificate,
+	);
 
 	Certificate.Inputs = Input_Files(Root)?
 		.iter()
@@ -393,27 +385,25 @@ fn Stamp(
 
 	Certificate.Invariants = vec![
 		Invariant {
-			ID:String::from("Families"),
+			ID: String::from("Families"),
 
-			Ok:Families > 0,
+			Ok: Families > 0,
 
-			Detail:format!("{Families} Common DTO families"),
+			Detail: format!("{Families} Common DTO families"),
 		},
-
 		Invariant {
-			ID:String::from("Items"),
+			ID: String::from("Items"),
 
-			Ok:Items > 0,
+			Ok: Items > 0,
 
-			Detail:format!("{Items} derived DTO items"),
+			Detail: format!("{Items} derived DTO items"),
 		},
-
 		Invariant {
-			ID:String::from("Artifacts"),
+			ID: String::from("Artifacts"),
 
-			Ok:Artifacts.len() == Families * 2 + Contract_Families + 5,
+			Ok: Artifacts.len() == Families * 2 + Contract_Families + 5,
 
-			Detail:format!(
+			Detail: format!(
 				"{} rendered artifacts for {Families} families plus \
 				 {Contract_Families} cross-language family modules, the shared \
 				 module, compact codec runtime module, compatibility barrel, Rust \
@@ -437,33 +427,29 @@ fn Stamp(
 		.Metadata
 		.insert("Artifacts".to_string(), serde_json::json!(Artifacts.len()));
 
-	let Contract_Names:BBTreeSet<&str> =
+	let Contract_Names: BBTreeSet<&str> =
 		Contract.Types.iter().map(|Each| Each.Contract.as_str()).collect();
 
-	let Contract_Checks:usize =
+	let Contract_Checks: usize =
 		Contract.Checks.iter().filter(|Each| Each.Level == "pass").count();
 
 	Certificate.Metadata.insert(
 		"ContractTypes".to_string(),
-
 		serde_json::json!(Contract.Types.len()),
 	);
 
 	Certificate.Metadata.insert(
 		"ContractContracts".to_string(),
-
 		serde_json::json!(Contract_Names.len()),
 	);
 
 	Certificate.Metadata.insert(
 		"ContractChecks".to_string(),
-
 		serde_json::json!(Contract_Checks),
 	);
 
 	Certificate.Metadata.insert(
 		"ContractErrors".to_string(),
-
 		serde_json::json!(Contract.Problems.len()),
 	);
 
@@ -474,21 +460,27 @@ fn Stamp(
 /// pre-render hit reads the existing verified output bytes, a miss renders and
 /// returns the ticket the ordered finish phase records.
 fn Prepare_Artifact(
-	Root:&Path,
+	Root: &Path,
 
-	Relative:&str,
+	Relative: &str,
 
-	Renderer:&str,
+	Renderer: &str,
 
-	Material:&str,
+	Material: &str,
 
-	Render:impl FnOnce() -> Result<String, Error>,
-) -> Result<(Rendered, Option<::Generator::Codegen::Engine::Emit::Skip::Ticket>), Error> {
-
+	Render: impl FnOnce() -> Result<String, Error>,
+) -> Result<
+	(Rendered, Option<::Generator::Codegen::Engine::Emit::Skip::Ticket>),
+	Error,
+> {
 	let At = Root.join(Relative);
 
 	match ::Generator::Codegen::Engine::Emit::Skip::Begin(
-		Root, &At, ::CodegenDTOModel::Model::Producer, Renderer, Material,
+		Root,
+		&At,
+		::CodegenDTOModel::Model::Producer,
+		Renderer,
+		Material,
 	) {
 		::Generator::Codegen::Engine::Emit::Skip::Decision::Hit => {
 			let Text = match std::fs::read_to_string(&At) {
@@ -497,15 +489,14 @@ fn Prepare_Artifact(
 				Err(_) => Render()?,
 			};
 
-			Ok((Rendered { Relative:Relative.to_string(), Text }, None))
+			Ok((Rendered { Relative: Relative.to_string(), Text }, None))
 		},
 
 		::Generator::Codegen::Engine::Emit::Skip::Decision::Miss(Ticket) => {
 			let Text = Render()?;
 
 			Ok((
-				Rendered { Relative:Relative.to_string(), Text },
-
+				Rendered { Relative: Relative.to_string(), Text },
 				Some(Ticket),
 			))
 		},
@@ -515,11 +506,13 @@ fn Prepare_Artifact(
 /// Record one prepared artifact's pre-render marker in the ordered finish
 /// phase and return its rendered bytes.
 fn Finish_Artifact(
-	Prepared:(Rendered, Option<::Generator::Codegen::Engine::Emit::Skip::Ticket>),
+	Prepared: (
+		Rendered,
+		Option<::Generator::Codegen::Engine::Emit::Skip::Ticket>,
+	),
 
-	Record:bool,
+	Record: bool,
 ) -> Rendered {
-
 	let (Rendered, Ticket) = Prepared;
 
 	if let Some(Ticket) = Ticket {
@@ -532,41 +525,40 @@ fn Finish_Artifact(
 /// Probe one artifact before rendering and record its pre-render marker
 /// immediately when `Record` is true.
 fn Probe_Artifact(
-	Root:&Path,
+	Root: &Path,
 
-	Relative:&str,
+	Relative: &str,
 
-	Record:bool,
+	Record: bool,
 
-	Renderer:&str,
+	Renderer: &str,
 
-	Material:&str,
+	Material: &str,
 
-	Render:impl FnOnce() -> Result<String, Error>,
+	Render: impl FnOnce() -> Result<String, Error>,
 ) -> Result<Rendered, Error> {
-
-	let Prepared = Prepare_Artifact(Root, Relative, Renderer, Material, Render)?;
+	let Prepared =
+		Prepare_Artifact(Root, Relative, Renderer, Material, Render)?;
 
 	Ok(Finish_Artifact(Prepared, Record))
 }
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = Output;
 
-	const ID:&'static str = ::CodegenDTOModel::Model::Domain_ID;
+	const ID: &'static str = ::CodegenDTOModel::Model::Domain_ID;
 
-	const VERSION:&'static str = ::CodegenDTOModel::Model::Domain_Version;
+	const VERSION: &'static str = ::CodegenDTOModel::Model::Domain_Version;
 
-	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+	fn Fingerprint(Input: &Self::Input) -> Result<Fingerprint, Error> {
 		use Hosted::Derivation::Incremental::Part;
 
 		let Files = Input_Files(&Input.Root)
 			.map_err(|Why| Error::Input(Self::ID, Why))?;
 
-		let mut Parts:Vec<Part> = Vec::with_capacity(Files.len() + 3);
+		let mut Parts: Vec<Part> = Vec::with_capacity(Files.len() + 3);
 
 		Parts.push(Part::Text(Self::ID));
 
@@ -577,53 +569,47 @@ impl DerivationDomain for Domain {
 		for Relative in &Files {
 			Parts.push(Part::Labeled(
 				Relative.clone(),
-
 				Input.Root.join(Relative),
 			));
 		}
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
-
 			Self::VERSION,
-
 			&Input.Root.to_string_lossy(),
-
 			&Parts,
 		)
 	}
 
 	fn Derive(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		_Context:&Context<'_>,
+		_Context: &Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Root = &Input.Root;
 
 		let Project = ::DeriveDTO::DTO::Derive::Surface::Fn::Fn(Root)
 			.map_err(|Why| Error::Fn(Self::ID, Why))?;
 
-		let mut Order:Vec<&Family_Model> = Project.Families.iter().collect();
+		let mut Order: Vec<&Family_Model> = Project.Families.iter().collect();
 
 		// Families with no cross-family imports render first so an imported
 		// declaration file is gated after its provider exists.
 		Order.sort_by_key(|Each| !Each.Imports.is_empty());
 
-		let Items:usize =
+		let Items: usize =
 			Project.Families.iter().map(|Each| Each.Items.len()).sum();
 
-		let mut Artifacts:Vec<Rendered> = Vec::new();
+		let mut Artifacts: Vec<Rendered> = Vec::new();
 
 		let Project_Material =
 			::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
 				"dto-project",
-
 				std::slice::from_ref(&Project),
 			);
 
 		type Prepared_Artifact = (
 			Rendered,
-
 			Option<::Generator::Codegen::Engine::Emit::Skip::Ticket>,
 		);
 
@@ -720,7 +706,6 @@ impl DerivationDomain for Domain {
 		if !Contract.Problems.is_empty() {
 			return Err(Error::Fn(
 				Self::ID,
-
 				format!("contract: {}", Contract.Problems.join("; ")),
 			));
 		}
@@ -728,72 +713,66 @@ impl DerivationDomain for Domain {
 		let Contract_Material =
 			::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
 				"dto-contract",
-
 				std::slice::from_ref(&Contract),
 			);
 
 		Artifacts.push(Probe_Artifact(
 			Root,
-
 			::CodegenContract::Contract::Render::TypeScript_Runtime_Path,
-
 			Input.Record,
-
 			"Codegen::Contract::Render::TypeScriptRuntime/1",
-
 			&Contract_Material,
-
-			|| Ok(::CodegenContract::Contract::Render::TypeScript_Runtime(&Contract)),
+			|| {
+				Ok(::CodegenContract::Contract::Render::TypeScript_Runtime(
+					&Contract,
+				))
+			},
 		)?);
 
 		Artifacts.push(Probe_Artifact(
 			Root,
-
 			::CodegenContract::Contract::Render::TypeScript_Shared_Path,
-
 			Input.Record,
-
 			"Codegen::Contract::Render::TypeScriptShared/1",
-
 			&Contract_Material,
-
-			|| Ok(::CodegenContract::Contract::Render::TypeScript_Shared(&Contract)),
+			|| {
+				Ok(::CodegenContract::Contract::Render::TypeScript_Shared(
+					&Contract,
+				))
+			},
 		)?);
 
 		let Contract_Families =
-			::CodegenContract::Contract::Render::Contract_Names(&Contract.Types);
+			::CodegenContract::Contract::Render::Contract_Names(
+				&Contract.Types,
+			);
 
-		let Prepared_Contract:Vec<(
+		let Prepared_Contract: Vec<(
 			Rendered,
-
 			Option<::Generator::Codegen::Engine::Emit::Skip::Ticket>,
 		)> = ::Runtime::Pool::Ordered::Each::Fn(
 			&Contract_Families,
-
-			|Family:&String| -> Result<
-				(Rendered, Option<::Generator::Codegen::Engine::Emit::Skip::Ticket>),
-
+			|Family: &String| -> Result<
+				(
+					Rendered,
+					Option<::Generator::Codegen::Engine::Emit::Skip::Ticket>,
+				),
 				Error,
-
 			> {
 				let Family = Family.as_str();
 
 				let Family_Material =
-					::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
-						Contract_Material.as_str(),
-
-						Family,
-					]);
+					::Generator::Codegen::Engine::Emit::Skip::Digest_Material(
+						&[Contract_Material.as_str(), Family],
+					);
 
 				Prepare_Artifact(
 					Root,
-
-					&::CodegenContract::Contract::Render::TypeScript_Path_Of(Family),
-
+					&::CodegenContract::Contract::Render::TypeScript_Path_Of(
+						Family,
+					),
 					"Codegen::Contract::Render::TypeScriptFamily/1",
-
 					&Family_Material,
-
 					|| {
 						Ok(::CodegenContract::Contract::Render::TypeScript_Family(
 							&Contract, Family,
@@ -809,125 +788,111 @@ impl DerivationDomain for Domain {
 
 		Artifacts.push(Probe_Artifact(
 			Root,
-
 			::CodegenContract::Contract::Render::TypeScript_Path,
-
 			Input.Record,
-
 			"Codegen::Contract::Render::TypeScript/1",
-
 			&Contract_Material,
-
 			|| Ok(::CodegenContract::Contract::Render::TypeScript(&Contract)),
 		)?);
 
 		Artifacts.push(Probe_Artifact(
 			Root,
-
 			::CodegenContract::Contract::Render::Rust_Path,
-
 			Input.Record,
-
 			"Codegen::Contract::Render::Rust/1",
-
 			&Contract_Material,
-
 			|| Ok(::CodegenContract::Contract::Render::Rust(&Contract)),
 		)?);
 
 		Artifacts.push(Probe_Artifact(
 			Root,
-
 			::CodegenContract::Contract::Render::Module_Path,
-
 			Input.Record,
-
 			"Codegen::Contract::Render::Module/1",
-
 			&Contract_Material,
-
 			|| {
 				::Generator::Codegen::Output::Eliminated::Fn::Fn(
-					&Root.join(::CodegenContract::Contract::Render::Module_Path),
-
+					&Root
+						.join(::CodegenContract::Contract::Render::Module_Path),
 					&::CodegenContract::Contract::Render::Module(),
-
 					::CodegenDTOModel::Model::Producer,
 				)
-				.map_err(|Each| Error::Fn(::CodegenDTOModel::Model::Domain_ID, Each.to_string()))
+				.map_err(|Each| {
+					Error::Fn(
+						::CodegenDTOModel::Model::Domain_ID,
+						Each.to_string(),
+					)
+				})
 			},
 		)?);
 
 		Artifacts.sort_by(|Left, Right| Left.Relative.cmp(&Right.Relative));
 
-		let Contract_Names:BBTreeSet<&str> =
+		let Contract_Names: BBTreeSet<&str> =
 			Contract.Types.iter().map(|Each| Each.Contract.as_str()).collect();
 
-		let Contract_Checks:usize =
+		let Contract_Checks: usize =
 			Contract.Checks.iter().filter(|Each| Each.Level == "pass").count();
 
 		let Key = Hosted::Derivation::Machine::New()
 			.Key_Of::<Domain>(Input)
 			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
 
-		let mut Certificate =
-			Hosted::Provenance::Emit::Draft(&::CodegenDTOModel::Model::Provenance_Generator(), &Key, &[]);
+		let mut Certificate = Hosted::Provenance::Emit::Draft(
+			&::CodegenDTOModel::Model::Provenance_Generator(),
+			&Key,
+			&[],
+		);
 
 		Stamp(
 			Root,
-
 			Project.Families.len(),
-
 			Items,
-
 			&Contract,
-
 			&Artifacts,
-
 			&mut Certificate,
 		)
 		.map_err(|Why| Error::Fn(Self::ID, Why))?;
 
 		Ok(Output {
-			Families:Project.Families.len(),
+			Families: Project.Families.len(),
 			Items,
-			Contract_Types:Contract.Types.len(),
-			Contract_Contracts:Contract_Names.len(),
+			Contract_Types: Contract.Types.len(),
+			Contract_Contracts: Contract_Names.len(),
 			Contract_Checks,
 			Artifacts,
-			Certificate:Hosted::Provenance::Emit::JSON(&Certificate)
+			Certificate: Hosted::Provenance::Emit::JSON(&Certificate)
 				.map_err(|Why| Error::Fn(Self::ID, Why))?,
 		})
 	}
 
 	fn Provenance(
-		_Input:&Self::Input,
+		_Input: &Self::Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 
-		Certificate:&mut Hosted::Derivation::Certificate,
+		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
 		if let Ok(Parsed) = Hosted::Certificate::Parse(&Output.Certificate) {
 			Hosted::Certificate::Attach(Certificate, &Parsed);
 		}
 	}
 
-	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+	fn Encode(Output: &Self::Output) -> Option<Vec<u8>> {
 		serde_json::to_vec(Output).ok()
 	}
 
-	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+	fn Decode(Bytes: &[u8]) -> Option<Self::Output> {
 		serde_json::from_slice(Bytes).ok()
 	}
 
-	fn Artifacts(Input:&Self::Input, Output:&Self::Output) -> Vec<Artifact> {
-		let mut Rows:Vec<Artifact> = Output
+	fn Artifacts(Input: &Self::Input, Output: &Self::Output) -> Vec<Artifact> {
+		let mut Rows: Vec<Artifact> = Output
 			.Artifacts
 			.iter()
 			.map(|Each| {
 				Artifact::New(
 					Input.Root.join(&Each.Relative),
-
 					Each.Text.clone(),
 				)
 			})
@@ -935,7 +900,6 @@ impl DerivationDomain for Domain {
 
 		Rows.push(Artifact::New(
 			Input.Root.join(Certificate_Path),
-
 			Output.Certificate.clone(),
 		));
 

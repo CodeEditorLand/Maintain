@@ -5,4 +5,4 @@
 //! - `Const`: the provenance producer stamped on every directory fence.
 
 /// The provenance producer stamped on every directory fence.
-pub const Const:&str = "Maintain Codegen DirectoryFence";
+pub const Const: &str = "Maintain Codegen DirectoryFence";

@@ -13,26 +13,25 @@
 impl
 	::DeriveEditor::Editor::Parse::Visit::ParseVisit<
 		crate::Command::Project::Extraction::ProjectExtraction,
-
 	> for ExtractExtractorRowType
 {
-
 	fn Fn(
 		&self,
 
-		Program:&ast::Program<'_>,
-	) -> Result<crate::Command::Project::Extraction::ProjectExtraction, Vec<String>> {
-		let mut Registration:Vec<
+		Program: &ast::Program<'_>,
+	) -> Result<
+		crate::Command::Project::Extraction::ProjectExtraction,
+		Vec<String>,
+	> {
+		let mut Registration: Vec<
 			crate::Command::Project::Registration::ProjectRegistration,
-
 		> = Vec::new();
 
-		let mut Contribution:Vec<
+		let mut Contribution: Vec<
 			crate::Command::Project::Contribution::ProjectContribution,
-
 		> = Vec::new();
 
-		let mut Unresolved:Vec<String> = Vec::new();
+		let mut Unresolved: Vec<String> = Vec::new();
 
 		for Each in &Program.body {
 			match Each {
@@ -47,7 +46,6 @@ impl
 						ast::Expression::StaticMemberExpression(Member) => {
 							(
 								M!(Ident(&Member.object) |> Default),
-
 								Member.property.name.as_str().to_string(),
 							)
 						},
@@ -186,18 +184,15 @@ impl
 }
 
 use Syntactic::TypeScript::Oxc::Ast::ast;
-
-use crate::{
-	Command::{
-		Extract::{
-			Extractor::ExtractExtractorRowType,
-			Ident::Fn as Ident,
-			Property::Fn as Property,
-			Text::Fn as Text,
-			Value::Fn as Value,
-		},
-		Project::{Contribution, Extraction, Registration},
-	},
-};
-
 use ::DeriveEditor::Editor::Parse;
+
+use crate::Command::{
+	Extract::{
+		Extractor::ExtractExtractorRowType,
+		Ident::Fn as Ident,
+		Property::Fn as Property,
+		Text::Fn as Text,
+		Value::Fn as Value,
+	},
+	Project::{Contribution, Extraction, Registration},
+};

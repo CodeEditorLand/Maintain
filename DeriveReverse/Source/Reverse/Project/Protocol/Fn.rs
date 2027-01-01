@@ -6,17 +6,16 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Project::Protocol`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveReverse::Reverse::Project::Protocol`; the parent module
+//!   owns the shared contract.
 
 /// Select the ExtHost protocol projection from the Rest fact rows.
 pub fn Fn(
-	Proxies:&[Store::Contract::Proxy::Type],
+	Proxies: &[Store::Contract::Proxy::Type],
 
-	Schemas:&[Store::Contract::Schema::Type],
+	Schemas: &[Store::Contract::Schema::Type],
 ) -> ProjectProtocol {
-
-	let mut Selected_Proxies:Vec<Proxy::ProtocolProxy> = Vec::new();
+	let mut Selected_Proxies: Vec<Proxy::ProtocolProxy> = Vec::new();
 
 	for Each in Proxies {
 		if !Each.ID.starts_with("ExtHost") {
@@ -24,9 +23,9 @@ pub fn Fn(
 		}
 
 		Selected_Proxies.push(Proxy::ProtocolProxy {
-			ID:Each.ID.clone(),
+			ID: Each.ID.clone(),
 
-			Interface:Each.Interface.clone(),
+			Interface: Each.Interface.clone(),
 		});
 	}
 
@@ -34,18 +33,17 @@ pub fn Fn(
 		Left.ID.cmp(&Right.ID).then(Left.Interface.cmp(&Right.Interface))
 	});
 
-	let mut Selected_Shapes:Vec<Shape::ProtocolShapeRow> = Vec::new();
+	let mut Selected_Shapes: Vec<Shape::ProtocolShapeRow> = Vec::new();
 
 	for Each in Schemas {
 		if Each.Kind != "interface"
 			|| Each.Module != ProtocolModule
 			|| !Each.Name.starts_with("ExtHost")
-
 		{
 			continue;
 		}
 
-		let mut Methods:BBTreeSet<String> = BBTreeSet::new();
+		let mut Methods: BBTreeSet<String> = BBTreeSet::new();
 
 		for Member in &Each.Members {
 			if Member.Name.starts_with('$') {
@@ -54,15 +52,15 @@ pub fn Fn(
 		}
 
 		Selected_Shapes.push(Shape::ProtocolShapeRow {
-			Name:Each.Name.clone(),
+			Name: Each.Name.clone(),
 
-			Methods:Methods.into_iter().collect(),
+			Methods: Methods.into_iter().collect(),
 		});
 	}
 
 	Selected_Shapes.sort_by(|Left, Right| Left.Name.cmp(&Right.Name));
 
-	ProjectProtocol { Proxies:Selected_Proxies, Shapes:Selected_Shapes }
+	ProjectProtocol { Proxies: Selected_Proxies, Shapes: Selected_Shapes }
 }
 
 use bbtree::unsync::BBTreeSet;

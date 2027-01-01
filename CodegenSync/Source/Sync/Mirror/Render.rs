@@ -22,15 +22,14 @@
 /// Returns `Enum::Manifest` naming `Tag` when the rendered TypeScript does not
 /// parse.
 pub fn Fn(
-	Source:&str,
+	Source: &str,
 
-	Pairs:&[(String, String)],
+	Pairs: &[(String, String)],
 
-	Tail:&str,
+	Tail: &str,
 
-	Tag:&str,
+	Tag: &str,
 ) -> ErrorResultType<String> {
-
 	::Generator::Codegen::Engine::Table::Render::Fn(Source, Pairs, Tail)
 		.map_err(|Each| {
 			match Each {
@@ -43,4 +42,4 @@ pub fn Fn(
 		})
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

@@ -11,12 +11,17 @@
 //!   write.
 
 /// Render one repository's branch, its upstream and the distance to it.
-pub(in crate::Integration) fn Fn(Target:&crate::RepositoryRepository) -> ErrorResultType<String> {
-
+pub(in crate::Integration) fn Fn(
+	Target: &crate::RepositoryRepository,
+) -> ErrorResultType<String> {
 	let mut Out = String::new();
 
 	let Handle = git2::Repository::open(&Target.Path).map_err(|Cause| {
-		RuntimeErrorEnum::Git(format!("open {}: {}", Target.Path.display(), Cause))
+		RuntimeErrorEnum::Git(format!(
+			"open {}: {}",
+			Target.Path.display(),
+			Cause
+		))
 	})?;
 
 	let Branch = super::Head::Fn(&Handle);
@@ -30,17 +35,11 @@ pub(in crate::Integration) fn Fn(Target:&crate::RepositoryRepository) -> ErrorRe
 
 	let _ = writeln!(
 		Out,
-
 		"  branch\t{}\tupstream\t{}\tahead\t{}\tbehind\t{}\tchanges\t{}",
-
 		Branch,
-
 		super::Shown::Fn(Upstream.as_deref()),
-
 		Ahead,
-
 		Behind,
-
 		crate::Read::State::Status::Fn(Target)?.len()
 	);
 
@@ -49,4 +48,4 @@ pub(in crate::Integration) fn Fn(Target:&crate::RepositoryRepository) -> ErrorRe
 
 use std::fmt::Write as _;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

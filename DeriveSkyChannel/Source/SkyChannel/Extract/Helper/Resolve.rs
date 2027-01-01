@@ -7,14 +7,16 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Helper`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Helper`; the parent
+//!   module owns the shared contract.
 
 /// Add one emit row per helper reference whose module path suffix matches an
 /// emitting file's module path.
-pub fn Fn(Emits:&[Emit::ProjectEmit], Helpers:&[Helper]) -> Vec<Emit::ProjectEmit> {
-
-	let mut Files:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
+pub fn Fn(
+	Emits: &[Emit::ProjectEmit],
+	Helpers: &[Helper],
+) -> Vec<Emit::ProjectEmit> {
+	let mut Files: BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for Each in Emits {
 		if let Some(Key) = Module_Key(&Each.File) {
@@ -26,12 +28,12 @@ pub fn Fn(Emits:&[Emit::ProjectEmit], Helpers:&[Helper]) -> Vec<Emit::ProjectEmi
 		}
 	}
 
-	let mut Resolved:Vec<Emit::ProjectEmit> = Emits.to_vec();
+	let mut Resolved: Vec<Emit::ProjectEmit> = Emits.to_vec();
 
 	for Each in Helpers {
 		let mut Best = 0usize;
 
-		let mut Matched:Vec<&String> = Vec::new();
+		let mut Matched: Vec<&String> = Vec::new();
 
 		for Key in Files.keys() {
 			let Common = Common_Suffix(Key, &Each.Path);
@@ -55,9 +57,9 @@ pub fn Fn(Emits:&[Emit::ProjectEmit], Helpers:&[Helper]) -> Vec<Emit::ProjectEmi
 			if let Some(Wires) = Files.get(Key) {
 				for Wire in Wires {
 					Resolved.push(Emit::ProjectEmit {
-						File:Each.File.clone(),
+						File: Each.File.clone(),
 
-						Name:Wire.clone(),
+						Name: Wire.clone(),
 					});
 				}
 			}

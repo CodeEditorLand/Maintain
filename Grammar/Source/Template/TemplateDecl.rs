@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `TemplateTemplateDecl`: one `Template!` declaration: the calling crate's model and
-//!   renderer paths.
+//! - `TemplateTemplateDecl`: one `Template!` declaration: the calling crate's
+//!   model and renderer paths.
 //!
 //! ## Limits
 //!
@@ -14,10 +14,9 @@ pub(crate) mod Parse;
 
 /// One `Template!` declaration: the calling crate's model and renderer paths.
 pub(crate) struct TemplateTemplateDecl {
-
 	/// The model type the generated `Render` takes by reference.
-	pub(crate) Model:syn::Path,
+	pub(crate) Model: syn::Path,
 
 	/// The renderer function each Element module calls.
-	pub(crate) Render:syn::Path,
+	pub(crate) Render: syn::Path,
 }

@@ -7,13 +7,12 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Contract::Scope`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Contract::Scope`; the parent
+//!   module owns the shared contract.
 
 impl ContractScopeRow {
-
 	/// The projected type one lowered expression has, if it can be known.
-	pub fn TypeOf(&self, Expression:&Expression) -> Option<String> {
+	pub fn TypeOf(&self, Expression: &Expression) -> Option<String> {
 		match Expression {
 			crate::Editor::Project::Expression::Expression::ExpressionExpression::Length { .. } => Some("U32".to_string()),
 
@@ -143,10 +142,7 @@ impl ContractScopeRow {
 
 use crate::Editor::{
 	Lower::{
-		Contract::{
-			Number::Const as Number,
-			Scope::ContractScopeRow,
-		},
+		Contract::{Number::Const as Number, Scope::ContractScopeRow},
 		Expression::{
 			Combine::Fn as Combine,
 			Construct::Fn as Construct,

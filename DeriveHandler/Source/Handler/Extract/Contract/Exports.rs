@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveHandler::Handler::Extract::Contract`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveHandler::Handler::Extract::Contract`; the parent module
+//!   owns the shared contract.
 
 /// The ARRT export names a handler module answers with.
-pub const Const:[&str; 2] = ["Fn", "Route"];
+pub const Const: [&str; 2] = ["Fn", "Route"];

@@ -11,19 +11,18 @@
 
 /// Collect a class's members, then its same-file bases' members.
 pub fn Fn(
-	Sheet:&Sheet,
+	Sheet: &Sheet,
 
-	Class:&Class,
+	Class: &Class,
 
-	Declared:&[(&str, &Class)],
+	Declared: &[(&str, &Class)],
 
-	Members:&mut Vec<Member>,
+	Members: &mut Vec<Member>,
 
-	Unresolved:&mut Vec<String>,
+	Unresolved: &mut Vec<String>,
 
-	Depth:u32,
+	Depth: u32,
 ) {
-
 	for Each in &Class.body.body {
 		match Each {
 			ClassElement::MethodDefinition(It) => {
@@ -50,21 +49,21 @@ pub fn Fn(
 				};
 
 				Members.push(Member {
-					Coverage:Coverage::Declared,
+					Coverage: Coverage::Declared,
 
-					Evidence:Sheet.Record(It.span),
+					Evidence: Sheet.Record(It.span),
 
 					Kind,
 
 					Name,
 
-					Optional:It.optional,
+					Optional: It.optional,
 
-					Parameters:Parameters(Sheet, &It.value.params),
+					Parameters: Parameters(Sheet, &It.value.params),
 
-					Static:It.r#static,
+					Static: It.r#static,
 
-					Type:It.value.return_type.as_ref().map(|Each| {
+					Type: It.value.return_type.as_ref().map(|Each| {
 						Slice(Sheet.Text, Each.type_annotation.span())
 							.to_string()
 					}),
@@ -87,21 +86,21 @@ pub fn Fn(
 				};
 
 				Members.push(Member {
-					Coverage:Coverage::Declared,
+					Coverage: Coverage::Declared,
 
-					Evidence:Sheet.Record(It.span),
+					Evidence: Sheet.Record(It.span),
 
-					Kind:MemberKind::Property,
+					Kind: MemberKind::Property,
 
 					Name,
 
-					Optional:It.optional,
+					Optional: It.optional,
 
-					Parameters:Vec::new(),
+					Parameters: Vec::new(),
 
-					Static:It.r#static,
+					Static: It.r#static,
 
-					Type:It.type_annotation.as_ref().map(|Each| {
+					Type: It.type_annotation.as_ref().map(|Each| {
 						Slice(Sheet.Text, Each.type_annotation.span())
 							.to_string()
 					}),
@@ -136,7 +135,7 @@ pub fn Fn(
 		},
 	};
 
-	let mut Target:Option<&Class> = None;
+	let mut Target: Option<&Class> = None;
 
 	for (Name, Inner) in Declared {
 		match *Name == Base.as_str() {
@@ -154,15 +153,10 @@ pub fn Fn(
 
 			super::ClassMembers::Fn(
 				Sheet,
-
 				It,
-
 				Declared,
-
 				Members,
-
 				Unresolved,
-
 				Depth + 1,
 			);
 
@@ -178,15 +172,16 @@ pub fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	Class,
-	ClassElement,
-	Expression,
-	MethodDefinitionKind,
-	PropertyKey,
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{
+		Class,
+		ClassElement,
+		Expression,
+		MethodDefinitionKind,
+		PropertyKey,
+	},
+	GetSpan,
 };
-
-use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::{
 	Build::Parameters::Fn as Parameters,

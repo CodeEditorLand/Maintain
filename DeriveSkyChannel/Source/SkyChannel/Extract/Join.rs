@@ -6,28 +6,28 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract`; the parent module
+//!   owns the shared contract.
 
 /// Fold the emitter and listener rows into one row per channel.
 pub fn Fn(
-	Emits:&[Emit::ProjectEmit],
+	Emits: &[Emit::ProjectEmit],
 
-	Listens:&[Listen::ProjectListen],
+	Listens: &[Listen::ProjectListen],
 ) -> Vec<Channel::ProjectChannelRow> {
-
-	let mut Found:BBTreeMap<String, Channel::ProjectChannelRow> = BBTreeMap::new();
+	let mut Found: BBTreeMap<String, Channel::ProjectChannelRow> =
+		BBTreeMap::new();
 
 	for Each in Emits {
 		let Row = Found.entry(Each.Name.clone()).or_insert_with(|| {
 			Channel::ProjectChannelRow {
-				EmittedFrom:Vec::new(),
+				EmittedFrom: Vec::new(),
 
-				ListenedFromSky:false,
+				ListenedFromSky: false,
 
-				Name:Each.Name.clone(),
+				Name: Each.Name.clone(),
 
-				DomMirror:String::new(),
+				DomMirror: String::new(),
 			}
 		});
 
@@ -41,13 +41,13 @@ pub fn Fn(
 			.entry(Each.Name.clone())
 			.or_insert_with(|| {
 				Channel::ProjectChannelRow {
-					EmittedFrom:Vec::new(),
+					EmittedFrom: Vec::new(),
 
-					ListenedFromSky:false,
+					ListenedFromSky: false,
 
-					Name:Each.Name.clone(),
+					Name: Each.Name.clone(),
 
-					DomMirror:String::new(),
+					DomMirror: String::new(),
 				}
 			})
 			.ListenedFromSky = true;

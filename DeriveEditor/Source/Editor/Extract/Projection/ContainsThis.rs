@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module
+//!   owns the shared contract.
 
 /// Whether one lowered expression reads the receiver.
-pub fn Fn(Value:&Expression) -> bool {
-
+pub fn Fn(Value: &Expression) -> bool {
 	match Value {
 		crate::Editor::Project::Expression::Expression::ExpressionExpression::This => true,
 
@@ -126,6 +125,7 @@ pub fn Fn(Value:&Expression) -> bool {
 	}
 }
 
-use crate::Editor::Project::Expression::Expression::ExpressionExpression;
-
-use crate::Editor::Project::Expression::Expression::ExpressionExpression as Expression;
+use crate::Editor::Project::Expression::Expression::{
+	ExpressionExpression,
+	ExpressionExpression as Expression,
+};

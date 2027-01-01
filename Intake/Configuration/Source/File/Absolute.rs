@@ -10,8 +10,7 @@
 //! - One leaf of `Intake::File`; the parent module owns the shared contract.
 
 /// An environment variable that must name an absolute path.
-pub(crate) fn Fn(Key:&str) -> Result<PathBuf> {
-
+pub(crate) fn Fn(Key: &str) -> Result<PathBuf> {
 	let Path = PathBuf::from(match Hosted::Environment::Read::String(Key) {
 		Some(It) => It,
 

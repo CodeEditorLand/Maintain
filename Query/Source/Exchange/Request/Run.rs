@@ -7,9 +7,8 @@
 /// Returns an error when stdin exceeds `Intake::Contract::Limit::Const`, the
 /// JSON cannot be
 /// parsed or written, or `Execute` refuses the request.
-pub fn Fn(Editor:&Path, Pin:&str, Store:&Path) -> ErrorResultType<()> {
-
-	let mut Bytes:Vec<u8> = Vec::new();
+pub fn Fn(Editor: &Path, Pin: &str, Store: &Path) -> ErrorResultType<()> {
+	let mut Bytes: Vec<u8> = Vec::new();
 
 	std::io::stdin()
 		.lock()
@@ -26,7 +25,7 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path) -> ErrorResultType<()> {
 	}
 
 	let Reply = Execute(Editor, Pin, Store, {
-		let Eliminated:Request =
+		let Eliminated: Request =
 			serde_json::from_slice(&Bytes).map_err(Error)?;
 
 		Eliminated
@@ -48,7 +47,6 @@ use Intake::{
 	Contract::Limit::Const as Limit,
 	Record::Request::RecordRequestEnum as Request,
 };
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use super::{super::Contract::Error::Fn as Error, Execute::Fn as Execute};

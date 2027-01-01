@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveDTO::DTO::Derive::Read`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveDTO::DTO::Derive::Read`; the parent module owns the
+//!   shared contract.
 
 /// Record every cross-family named reference.
-pub fn Fn(Shape:&Ts_Shape, Own:&str, Out:&mut BBTreeSet<(String, String)>) {
-
+pub fn Fn(Shape: &Ts_Shape, Own: &str, Out: &mut BBTreeSet<(String, String)>) {
 	match Shape {
 		Ts_Shape::Named { Family, Name } => {
 			if Family != Own {
@@ -20,9 +19,7 @@ pub fn Fn(Shape:&Ts_Shape, Own:&str, Out:&mut BBTreeSet<(String, String)>) {
 		},
 
 		Ts_Shape::Array(Inner)
-
 		| Ts_Shape::Record(Inner)
-
 		| Ts_Shape::Nullable(Inner) => Fn(Inner, Own, Out),
 
 		Ts_Shape::Tuple(Items) | Ts_Shape::Union(Items) => {
@@ -36,7 +33,6 @@ pub fn Fn(Shape:&Ts_Shape, Own:&str, Out:&mut BBTreeSet<(String, String)>) {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use syn::parse::Parser;
 
 use crate::DTO::{

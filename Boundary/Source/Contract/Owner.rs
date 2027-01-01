@@ -9,4 +9,4 @@
 //! - A constant; `Report::Summary::Detail` prints it.
 
 /// The owner of maintenance acts.
-pub const Const:&str = "Maintain";
+pub const Const: &str = "Maintain";

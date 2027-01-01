@@ -35,8 +35,8 @@ pub mod API {
 	/// # Errors
 	///
 	/// Returns the spawn error text or `exited <Code>` for a non-zero exit.
-	pub fn Fn(Args:&[String]) -> Result<(), String> {
-		let Borrowed:Vec<&str> =
+	pub fn Fn(Args: &[String]) -> Result<(), String> {
+		let Borrowed: Vec<&str> =
 			Args.iter().map(|Each| Each.as_str()).collect();
 
 		let Done = Command::Run::Fn("gh", &Borrowed, Path::new("."))

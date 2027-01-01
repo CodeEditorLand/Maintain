@@ -37,10 +37,8 @@
 //!   names are the tier names without the `Tier` prefix; their stable ID is
 //!   `Tier.<Name>`.
 
-
 /// Validates one TierFeatureRow row: Key is required.
-pub fn Validate_TierFeatureRow(Body:&TierFeatureRow) -> Result<(), String> {
-
+pub fn Validate_TierFeatureRow(Body: &TierFeatureRow) -> Result<(), String> {
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("FeatureCoreTierFeatureRow: Key is required"));
 	}
@@ -51,13 +49,9 @@ pub fn Validate_TierFeatureRow(Body:&TierFeatureRow) -> Result<(), String> {
 // Canonical FeatureCoreTierFeatureRow Container kind (`Body = TierFeatureRow`).
 Carrier::Define_Container_Kind!(
 	TierFeatureRowKind,
-
 	"FeatureCoreTierFeatureRow",
-
 	TierFeatureRow,
-
 	Columns = ["Key", "Value", "Feature"],
-
 	Validate = Validate_TierFeatureRow
 );
 
@@ -65,10 +59,12 @@ Carrier::Define_Container_Kind!(
 pub type TierFeatureRowContainer = Carrier::Row<TierFeatureRowKind>;
 
 impl TierFeatureRow {
-
 	/// Wraps this TierFeatureRow row as one canonical Container row.
 	pub fn As_Container(&self) -> TierFeatureRowContainer {
-		TierFeatureRowContainer::From_Body(format!("FeatureCoreTierFeatureRow:{}", self.Key), self.clone())
+		TierFeatureRowContainer::From_Body(
+			format!("FeatureCoreTierFeatureRow:{}", self.Key),
+			self.clone(),
+		)
 	}
 }
 
@@ -89,118 +85,73 @@ use super::Model::{
 /// One row of the tier/flag to Cargo feature mapping.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TierFeatureRow {
-
 	/// Resolved-environment key (`TierWebSocket`).
-	pub Key:&'static str,
+	pub Key: &'static str,
 
 	/// Resolved-environment value that selects the feature (`Mist`).
-	pub Value:&'static str,
+	pub Value: &'static str,
 
 	/// Cargo feature selected (`MistWebSocket`).
-	pub Feature:&'static str,
+	pub Feature: &'static str,
 }
 
 /// The tier/flag to Cargo feature mapping. Only flags whose implementation is
 /// feature-gated are mapped; the truthy `MistDNS` flag is handled by
 /// `Tier_Feature_Of` exactly like the previous table.
-pub const TIER_FEATURES:&[TierFeatureRow] = &[TierFeatureRow {
+pub const TIER_FEATURES: &[TierFeatureRow] = &[TierFeatureRow {
+	Key: "TierWebSocket",
 
-	Key:"TierWebSocket",
+	Value: "Mist",
 
-	Value:"Mist",
-
-	Feature:"MistWebSocket",
+	Feature: "MistWebSocket",
 }];
 
 /// The `ReactorBackend` umbrella members, in canonical order: every
 /// declared Mountain `Reactor*` feature except the umbrella itself.
-pub const Reactor_Umbrella_Members:&[&str] = &[
+pub const Reactor_Umbrella_Members: &[&str] = &[
 	"ReactorTerminal",
-
 	"ReactorConfiguration",
-
 	"ReactorCommands",
-
 	"ReactorRegistry",
-
 	"ReactorWorkspaceState",
-
 	"ReactorOutput",
-
 	"ReactorExtensionLock",
-
 	"ReactorDocuments",
-
 	"ReactorUIState",
-
 	"ReactorDiagnostics",
-
 	"ReactorKeybindings",
-
 	"ReactorDecorations",
-
 	"ReactorRuntime",
-
 	"ReactorSessions",
-
 	"ReactorLanes",
-
 	"ReactorSearch",
-
 	"ReactorTerminalFanout",
-
 	"ReactorTauriFanout",
-
 	"ReactorTasks",
-
 	"ReactorNavigation",
-
 	"ReactorDebug",
-
 	"ReactorTerminalState",
-
 	"ReactorWindSync",
-
 	"ReactorCapabilities",
-
 	"ReactorCoverage",
-
 	"ReactorBestEffort",
-
 	"ReactorParity",
-
 	"ReactorSchema",
-
 	"ReactorConformance",
-
 	"ReactorRPC",
-
 	"ReactorProviders",
-
 	"ReactorLifecycle",
-
 	"ReactorTestProvider",
-
 	"ReactorSurfaceState",
-
 	"ReactorCodecs",
-
 	"ReactorObservation",
-
 	"ReactorExtensionState",
-
 	"ReactorMainThread",
-
 	"ReactorExtensionMetadata",
-
 	"ReactorMementos",
-
 	"ReactorDomainCommands",
-
 	"ReactorNotificationProgress",
-
 	"ReactorGitProcess",
-
 	"ReactorBuild",
 ];
 
@@ -208,13 +159,13 @@ pub const Reactor_Umbrella_Members:&[&str] = &[
 /// `ReactorBackend` members yet. Empty: every declared Mountain `Reactor*`
 /// slice is an umbrella member; the list stays as the registry's explicit
 /// classification point for any future slice that must remain opt-in.
-pub const Reactor_Not_Umbrella:&[&str] = &[];
+pub const Reactor_Not_Umbrella: &[&str] = &[];
 
 /// Build-dependency features the `ReactorBackend` umbrella forwards as
 /// `<Dependency>/<Feature>` entries in the Mountain `[features]` table.
 /// Profiles select only `ReactorBackend`; each forward compiles the owning
 /// build-script leaf's feature in -reactor builds and never in base builds.
-pub const Reactor_Umbrella_Forward:&[(&str, &str)] =
+pub const Reactor_Umbrella_Forward: &[(&str, &str)] =
 	&[("MountainComposition", "Reactor")];
 
 /// The presentation order of Mountain features for diagnostics/reporting
@@ -224,152 +175,82 @@ pub const Reactor_Umbrella_Forward:&[(&str, &str)] =
 /// `TauriUpdater`). It references
 /// registry IDs only and must be a permutation of every Mountain feature
 /// (`report-order-complete` invariant).
-pub const REPORT_ORDER:&[&str] = &[
+pub const REPORT_ORDER: &[&str] = &[
 	"DebugREPL",
-
 	"ResearchPreview",
-
 	"Debug",
-
 	"DevLog",
-
 	"Telemetry",
-
 	"trace",
-
 	"Test",
-
 	"terminals",
-
 	"ExtensionHostCocoon",
-
 	"AirIntegration",
-
 	"RouteServer",
-
 	"RouteWindow",
-
 	"RouteEmbedded",
-
 	"RouteIPC",
-
 	"RouteCocoon",
-
 	"Surface_Generated",
-
 	"Surface_Override",
-
 	"MistDNS",
-
 	"MistWebSocket",
-
 	"ReactorTerminal",
-
 	"ReactorConfiguration",
-
 	"ReactorCommands",
-
 	"ReactorRegistry",
-
 	"ReactorWorkspaceState",
-
 	"ReactorOutput",
-
 	"ReactorExtensionLock",
-
 	"ReactorDocuments",
-
 	"ReactorUIState",
-
 	"ReactorDiagnostics",
-
 	"ReactorKeybindings",
-
 	"ReactorDecorations",
-
 	"ReactorRuntime",
-
 	"ReactorSessions",
-
 	"ReactorLanes",
-
 	"ReactorSearch",
-
 	"ReactorTerminalFanout",
-
 	"ReactorTauriFanout",
-
 	"ReactorTasks",
-
 	"ReactorNavigation",
-
 	"ReactorDebug",
-
 	"ReactorTerminalState",
-
 	"ReactorWindSync",
-
 	"ReactorCapabilities",
-
 	"ReactorCoverage",
-
 	"ReactorBestEffort",
-
 	"ReactorParity",
-
 	"ReactorSchema",
-
 	"ReactorConformance",
-
 	"ReactorRPC",
-
 	"ReactorProviders",
-
 	"ReactorLifecycle",
-
 	"ReactorTestProvider",
-
 	"ReactorSurfaceState",
-
 	"ReactorCodecs",
-
 	"ReactorObservation",
-
 	"ReactorExtensionState",
-
 	"ReactorMainThread",
-
 	"ReactorExtensionMetadata",
-
 	"ReactorMementos",
-
 	"ReactorDomainCommands",
-
 	"ReactorNotificationProgress",
-
 	"ReactorGitProcess",
-
 	"ReactorBuild",
-
 	"ReactorBackend",
-
 	"FeatureCore",
-
 	"PluginFS",
-
 	"TauriProfileACL",
-
 	"TauriUpdater",
 ];
 
 /// Owning crate -> its authored Cargo manifest, relative to the Land root.
-pub const Owner_Manifests:&[(&str, &str)] = &[
+pub const Owner_Manifests: &[(&str, &str)] = &[
 	("Mountain", "Element/Mountain/Cargo.toml"),
-
 	("Rest", "Element/Rest/Cargo.toml"),
-
 	("Maintain", "Element/Maintain/Cargo.toml"),
-
 	("Air", "Element/Air/Cargo.toml"),
 ];
 
@@ -398,21 +279,18 @@ pub fn Tier_Feature_Rows() -> &'static [TierFeatureRow] { TIER_FEATURES }
 /// Find one feature row by its ID (first match; Cargo names shared across
 /// crates such as `MistDNS`/`TestStage` are distinguished by `Owner` - use
 /// `Find_Feature_Of` for those).
-pub fn Find_Feature(ID:&str) -> Option<&'static FeatureRow> {
-
+pub fn Find_Feature(ID: &str) -> Option<&'static FeatureRow> {
 	FEATURES.iter().find(|Each| Each.ID == ID)
 }
 
 /// Find one feature row by its owning crate and ID (the globally unique
 /// `Owner::ID` key).
-pub fn Find_Feature_Of(Owner:&str, ID:&str) -> Option<&'static FeatureRow> {
-
+pub fn Find_Feature_Of(Owner: &str, ID: &str) -> Option<&'static FeatureRow> {
 	FEATURES.iter().find(|Each| Each.Owner == Owner && Each.ID == ID)
 }
 
 /// Find one capability row by its tier name.
-pub fn Find_Capability(Name:&str) -> Option<&'static CapabilityRow> {
-
+pub fn Find_Capability(Name: &str) -> Option<&'static CapabilityRow> {
 	CAPABILITIES.iter().find(|Each| Each.Name == Name)
 }
 
@@ -420,10 +298,9 @@ pub fn Find_Capability(Name:&str) -> Option<&'static CapabilityRow> {
 /// and the truthy `MistDNS` flag. Order follows the rows, then `MistDNS`;
 /// duplicates are dropped.
 pub fn Tier_Feature_Of<'a>(
-	Lookup:impl Fn(&str) -> Option<&'a str>,
+	Lookup: impl Fn(&str) -> Option<&'a str>,
 ) -> Vec<&'static str> {
-
-	let mut Out:Vec<&'static str> = Vec::new();
+	let mut Out: Vec<&'static str> = Vec::new();
 
 	for Row in TIER_FEATURES {
 		if Lookup(Row.Key) == Some(Row.Value) && !Out.contains(&Row.Feature) {
@@ -447,17 +324,16 @@ pub fn Tier_Feature_Of<'a>(
 ///
 /// Returns a message naming the manifest when it cannot be read or parsed.
 pub fn Read_Manifests(
-	Root:&Path,
+	Root: &Path,
 ) -> Result<BBTreeMap<String, Vec<String>>, String> {
-
-	let mut Out:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
+	let mut Out: BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for (Owner, Relative) in Owner_Manifests {
 		let At = Root.join(Relative);
 
 		Out.insert((*Owner).to_string(), {
-			let Eliminated:Vec<String> = {
-				let Eliminated:toml::Value =
+			let Eliminated: Vec<String> = {
+				let Eliminated: toml::Value =
 					toml::from_str(&Hosted::Scan::File::Text(&At).map_err(
 						|Cause| format!("{}: {Cause}", At.display()),
 					)?)

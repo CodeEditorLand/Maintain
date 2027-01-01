@@ -22,9 +22,9 @@ fn RenderAggregateIndex() {
 		.expect("aggregate doc directory");
 
 	let Target = Scope::Struct {
-		Name:Render::Aggregate::Const.to_string(),
+		Name: Render::Aggregate::Const.to_string(),
 
-		Directory:Root.to_path_buf(),
+		Directory: Root.to_path_buf(),
 	};
 
 	let Calls = AtomicUsize::new(0);
@@ -48,7 +48,8 @@ fn RenderAggregateIndex() {
 	let Expected = Publish::Cache::Expected(Root, Render::Aggregate::Const)
 		.expect("aggregate publish manifest");
 
-	Publish::Verify::Fn(Root, &Target, Some(&Expected)).expect("aggregate publish verified");
+	Publish::Verify::Fn(Root, &Target, Some(&Expected))
+		.expect("aggregate publish verified");
 
 	let Index = Root.join(Tree::Path).join("doc/index.html");
 
@@ -155,14 +156,19 @@ fn RenderAggregateIndex() {
 
 	let Removed_Page = fs::read_to_string(&Index).expect("removed index");
 
-	assert!(!Removed_Page.contains("https://rust.documentation.gamma.editor.land/"));
+	assert!(
+		!Removed_Page.contains("https://rust.documentation.gamma.editor.land/")
+	);
 
-	assert!(Removed_Page.contains("https://rust.documentation.alpha.editor.land/"));
+	assert!(
+		Removed_Page.contains("https://rust.documentation.alpha.editor.land/")
+	);
 
 	let Expected = Publish::Cache::Expected(Root, Render::Aggregate::Const)
 		.expect("removed aggregate publish manifest");
 
-	Publish::Verify::Fn(Root, &Target, Some(&Expected)).expect("removed publish verified");
+	Publish::Verify::Fn(Root, &Target, Some(&Expected))
+		.expect("removed publish verified");
 
 	let _ = fs::remove_dir_all(&At);
 }
@@ -174,5 +180,4 @@ use std::{
 
 use Hosted::Stage::{Cache_Status, Why_Rebuilt};
 use ::DocumentationCore::{Policy, Scope, Tree};
-use LibraryMaintain::Documentation::{Publish, Render, Verify};
-use LibraryMaintain::Documentation::Render::Step;
+use LibraryMaintain::Documentation::{Publish, Render, Render::Step, Verify};

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target:&Repository::RepositoryRepository, DryRun:bool) -> Type<String>`: read every
-//!   remote of `Target` and normalise each GitHub URL - `url` and `pushurl` -
-//!   to the `ssh://git@github.com/...` spelling, also renaming each anonymous
-//!   promisor remote section; return a summary line.
+//! - `Fn(Target:&Repository::RepositoryRepository, DryRun:bool) ->
+//!   Type<String>`: read every remote of `Target` and normalise each GitHub URL
+//!   - `url` and `pushurl` - to the `ssh://git@github.com/...` spelling, also
+//!   renaming each anonymous promisor remote section; return a summary line.
 //! - `MUST` leave a non-GitHub URL alone and count it (mechanism: `None` from
 //!   `URL::Normalise::Fn` -> `Other += 1`).
 //! - `MUST` count a remote already on the canonical spelling as clean and not
@@ -67,16 +67,16 @@ pub mod Promisor {
 	///
 	/// Returns `Enum::Git` when the repository configuration cannot be opened
 	/// or its entries cannot be listed.
-	pub fn Fn(Handle:&git2::Repository) -> ErrorResultType<Vec<String>> {
-		let Settings = Handle
-			.config()
-			.map_err(|Cause| RuntimeErrorEnum::Git(format!("config: {}", Cause)))?;
+	pub fn Fn(Handle: &git2::Repository) -> ErrorResultType<Vec<String>> {
+		let Settings = Handle.config().map_err(|Cause| {
+			RuntimeErrorEnum::Git(format!("config: {}", Cause))
+		})?;
 
-		let mut Entries = Settings
-			.entries(None)
-			.map_err(|Cause| RuntimeErrorEnum::Git(format!("entries: {}", Cause)))?;
+		let mut Entries = Settings.entries(None).map_err(|Cause| {
+			RuntimeErrorEnum::Git(format!("entries: {}", Cause))
+		})?;
 
-		let mut Found:BBTreeSet<String> = BBTreeSet::new();
+		let mut Found: BBTreeSet<String> = BBTreeSet::new();
 
 		while let Some(Each) = Entries.next() {
 			let Entry = M!(Take_Ok_Or(Each, Found, _, continue));
@@ -91,9 +91,7 @@ pub mod Promisor {
 				M!(Let_Some(
 					Name.strip_prefix("remote.")
 						.and_then(|Each| Each.strip_suffix(".promisor")),
-
 					Remote,
-
 					{
 						continue;
 					}
@@ -106,8 +104,10 @@ pub mod Promisor {
 	}
 
 	use bbtree::unsync::BBTreeSet;
-
-	use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+	use ::Generator::Runtime::Error::{
+		Result::ErrorResultType,
+		RuntimeErrorEnum,
+	};
 }
 
 /// Rewrite every GitHub HTTPS URL of `Target`'s remotes onto `ssh://`.
@@ -117,15 +117,21 @@ pub mod Promisor {
 /// Returns `Enum::Git` when the handle, remote list, configuration write or
 /// promisor scan fails, and `Enum::Command` when `git` cannot be started for
 /// the section rename.
-pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
-
+pub fn Fn(
+	Target: &crate::RepositoryRepository,
+	DryRun: bool,
+) -> ErrorResultType<String> {
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
 
 	let Declared = Handle.remotes().map_err(|Cause| {
-		RuntimeErrorEnum::Git(format!("remotes {}: {}", Target.Path.display(), Cause))
+		RuntimeErrorEnum::Git(format!(
+			"remotes {}: {}",
+			Target.Path.display(),
+			Cause
+		))
 	})?;
 
-	let Names:Vec<String> = Declared
+	let Names: Vec<String> = Declared
 		.iter()
 		.filter_map(|Each| Each.ok())
 		.map(|Name| Name.to_string())
@@ -139,7 +145,7 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 
 	let Count = Names.len() + Promisors.len();
 
-	let mut Changes:Vec<String> = Vec::new();
+	let mut Changes: Vec<String> = Vec::new();
 
 	let mut Clean = 0usize;
 
@@ -166,7 +172,6 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 							false => {
 								Changes.push(format!(
 									"{} {} -> {}",
-
 									Name, URL, Wanted
 								));
 
@@ -176,7 +181,6 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 										.map_err(|Cause| {
 											RuntimeErrorEnum::Git(format!(
 												"set-url {} {}: {}",
-
 												Target.Name, Name, Cause
 											))
 										})?;
@@ -202,7 +206,6 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 							false => {
 								Changes.push(format!(
 									"{} push {} -> {}",
-
 									Name, Push, Wanted
 								));
 
@@ -210,13 +213,11 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 									Handle
 										.remote_set_pushurl(
 											&Name,
-
 											Some(&Wanted),
 										)
 										.map_err(|Cause| {
 											RuntimeErrorEnum::Git(format!(
 												"set-pushurl {} {}: {}",
-
 												Target.Name, Name, Cause
 											))
 										})?;
@@ -240,9 +241,7 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 	for Name in Promisors {
 		let Wanted = M!(Take_Some_Or(
 			crate::RemoteAccess::Access::URL::Normalise::Fn(&Name),
-
 			Found,
-
 			{
 				Other += 1;
 
@@ -264,26 +263,19 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 
 		let Done = ::Runtime::Command::Run::Fn(
 			"git",
-
 			&[
 				"config",
-
 				"--local",
-
 				"--rename-section",
-
 				&format!("remote.{}", Name),
-
 				&format!("remote.{}", Wanted),
 			],
-
 			&Target.Path,
 		)?;
 
 		if Done.Code != 0 {
 			Changes.push(crate::Read::Command::Outcome::Fn(
 				"rename-section",
-
 				&Done,
 			));
 		}
@@ -291,15 +283,10 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 
 	let Summary = format!(
 		"{} remotes, {} {}, {} already ssh, {} other",
-
 		Count,
-
 		Changes.len(),
-
 		::Runtime::Report::Phase::Fn(DryRun, "to rewrite", "rewritten"),
-
 		Clean,
-
 		Other
 	);
 
@@ -310,4 +297,4 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 	}
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

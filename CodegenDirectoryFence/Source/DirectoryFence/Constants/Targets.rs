@@ -3,45 +3,40 @@
 //! ## Contract
 //!
 //! - `Const`: the three per-owner fence files generated from the shared
-//!   `Runtime::Walk::Skip` lists: Maintain `Gate::Shell`, Maintain
-//!   `RunWatcher` and Exchange `Atlas`.
+//!   `Runtime::Walk::Skip` lists: Maintain `Gate::Shell`, Maintain `RunWatcher`
+//!   and Exchange `Atlas`.
 //!
 //! ## Limits
 //!
 //! - Order is deterministic and matches the projection order.
 
 /// The three per-owner directory fence files.
-pub const Const:&[super::super::Target::Struct] = &[
+pub const Const: &[super::super::Target::Struct] = &[
 	super::super::Target::Struct {
+		Path: "Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
 
-		Path:"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
+		Header: "Gate::Shell::Skip: directory names never walked",
 
-		Header:"Gate::Shell::Skip: directory names never walked",
+		Visibility: "pub const",
 
-		Visibility:"pub const",
-
-		Wrapper:false,
+		Wrapper: false,
 	},
-
 	super::super::Target::Struct {
+		Path: "Element/Maintain/RunWatcher/Source/Skip.rs",
 
-		Path:"Element/Maintain/RunWatcher/Source/Skip.rs",
+		Header: "Watcher::Skip: directories the hot-reload watcher never follows",
 
-		Header:"Watcher::Skip: directories the hot-reload watcher never follows",
+		Visibility: "pub const",
 
-		Visibility:"pub const",
-
-		Wrapper:true,
+		Wrapper: true,
 	},
-
 	super::super::Target::Struct {
+		Path: "Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 
-		Path:"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
+		Header: "LibraryExchange::Atlas::Skip: directories never walked",
 
-		Header:"LibraryExchange::Atlas::Skip: directories never walked",
+		Visibility: "pub const",
 
-		Visibility:"pub const",
-
-		Wrapper:false,
+		Wrapper: false,
 	},
 ];

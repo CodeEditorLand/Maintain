@@ -51,10 +51,8 @@
 //! from the pinned inputs into typed projections that consumers compile, while
 //! `Maintain Build` regenerates and `Validate --Only nls` checks them.
 
-
 /// Validates one PackageRow row: Key is required.
-pub fn Validate_PackageRow(Body:&PackageRow) -> Result<(), String> {
-
+pub fn Validate_PackageRow(Body: &PackageRow) -> Result<(), String> {
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("ToolsCorePackageRow: Key is required"));
 	}
@@ -65,13 +63,9 @@ pub fn Validate_PackageRow(Body:&PackageRow) -> Result<(), String> {
 // Canonical ToolsCorePackageRow Container kind (`Body = PackageRow`).
 Carrier::Define_Container_Kind!(
 	PackageRowKind,
-
 	"ToolsCorePackageRow",
-
 	PackageRow,
-
 	Columns = ["Extension", "Locale", "Key", "Message", "Comment"],
-
 	Validate = Validate_PackageRow
 );
 
@@ -79,16 +73,17 @@ Carrier::Define_Container_Kind!(
 pub type PackageRowContainer = Carrier::Row<PackageRowKind>;
 
 impl PackageRow {
-
 	/// Wraps this PackageRow row as one canonical Container row.
 	pub fn As_Container(&self) -> PackageRowContainer {
-		PackageRowContainer::From_Body(format!("ToolsCorePackageRow:{}", self.Key), self.clone())
+		PackageRowContainer::From_Body(
+			format!("ToolsCorePackageRow:{}", self.Key),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one LocaleRow row: ID is required.
-pub fn Validate_LocaleRow(Body:&LocaleRow) -> Result<(), String> {
-
+pub fn Validate_LocaleRow(Body: &LocaleRow) -> Result<(), String> {
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("ToolsCoreLocaleRow: ID is required"));
 	}
@@ -99,13 +94,9 @@ pub fn Validate_LocaleRow(Body:&LocaleRow) -> Result<(), String> {
 // Canonical ToolsCoreLocaleRow Container kind (`Body = LocaleRow`).
 Carrier::Define_Container_Kind!(
 	LocaleRowKind,
-
 	"ToolsCoreLocaleRow",
-
 	LocaleRow,
-
 	Columns = ["ID", "Folder", "Translation", "Default"],
-
 	Validate = Validate_LocaleRow
 );
 
@@ -113,16 +104,17 @@ Carrier::Define_Container_Kind!(
 pub type LocaleRowContainer = Carrier::Row<LocaleRowKind>;
 
 impl LocaleRow {
-
 	/// Wraps this LocaleRow row as one canonical Container row.
 	pub fn As_Container(&self) -> LocaleRowContainer {
-		LocaleRowContainer::From_Body(format!("ToolsCoreLocaleRow:{}", self.ID), self.clone())
+		LocaleRowContainer::From_Body(
+			format!("ToolsCoreLocaleRow:{}", self.ID),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one LabelRow row: Label is required.
-pub fn Validate_LabelRow(Body:&LabelRow) -> Result<(), String> {
-
+pub fn Validate_LabelRow(Body: &LabelRow) -> Result<(), String> {
 	if Body.Label.trim().is_empty() {
 		return Err(String::from("ToolsCoreLabelRow: Label is required"));
 	}
@@ -133,13 +125,9 @@ pub fn Validate_LabelRow(Body:&LabelRow) -> Result<(), String> {
 // Canonical ToolsCoreLabelRow Container kind (`Body = LabelRow`).
 Carrier::Define_Container_Kind!(
 	LabelRowKind,
-
 	"ToolsCoreLabelRow",
-
 	LabelRow,
-
 	Columns = ["Alias", "Label"],
-
 	Validate = Validate_LabelRow
 );
 
@@ -147,16 +135,17 @@ Carrier::Define_Container_Kind!(
 pub type LabelRowContainer = Carrier::Row<LabelRowKind>;
 
 impl LabelRow {
-
 	/// Wraps this LabelRow row as one canonical Container row.
 	pub fn As_Container(&self) -> LabelRowContainer {
-		LabelRowContainer::From_Body(format!("ToolsCoreLabelRow:{}", self.Label), self.clone())
+		LabelRowContainer::From_Body(
+			format!("ToolsCoreLabelRow:{}", self.Label),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one OutputFile row: Path is required.
-pub fn Validate_OutputFile(Body:&OutputFile) -> Result<(), String> {
-
+pub fn Validate_OutputFile(Body: &OutputFile) -> Result<(), String> {
 	if Body.Path.trim().is_empty() {
 		return Err(String::from("ToolsCoreOutputFile: Path is required"));
 	}
@@ -167,13 +156,9 @@ pub fn Validate_OutputFile(Body:&OutputFile) -> Result<(), String> {
 // Canonical ToolsCoreOutputFile Container kind (`Body = OutputFile`).
 Carrier::Define_Container_Kind!(
 	OutputFileKind,
-
 	"ToolsCoreOutputFile",
-
 	OutputFile,
-
 	Columns = ["Path", "Text"],
-
 	Validate = Validate_OutputFile
 );
 
@@ -181,16 +166,17 @@ Carrier::Define_Container_Kind!(
 pub type OutputFileContainer = Carrier::Row<OutputFileKind>;
 
 impl OutputFile {
-
 	/// Wraps this OutputFile row as one canonical Container row.
 	pub fn As_Container(&self) -> OutputFileContainer {
-		OutputFileContainer::From_Body(format!("ToolsCoreOutputFile:{}", self.Path), self.clone())
+		OutputFileContainer::From_Body(
+			format!("ToolsCoreOutputFile:{}", self.Path),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Output row: Digest is required.
-pub fn Validate_Output(Body:&Output) -> Result<(), String> {
-
+pub fn Validate_Output(Body: &Output) -> Result<(), String> {
 	if Body.Digest.trim().is_empty() {
 		return Err(String::from("ToolsCoreOutput: Digest is required"));
 	}
@@ -201,13 +187,9 @@ pub fn Validate_Output(Body:&Output) -> Result<(), String> {
 // Canonical ToolsCoreOutput Container kind (`Body = Output`).
 Carrier::Define_Container_Kind!(
 	OutputKind,
-
 	"ToolsCoreOutput",
-
 	Output,
-
 	Columns = ["Packages", "Locales", "Labels", "Digest", "Files"],
-
 	Validate = Validate_Output
 );
 
@@ -215,136 +197,133 @@ Carrier::Define_Container_Kind!(
 pub type OutputContainer = Carrier::Row<OutputKind>;
 
 impl Output {
-
 	/// Wraps this Output row as one canonical Container row.
 	pub fn As_Container(&self) -> OutputContainer {
-		OutputContainer::From_Body(format!("ToolsCoreOutput:{}", self.Digest), self.clone())
+		OutputContainer::From_Body(
+			format!("ToolsCoreOutput:{}", self.Digest),
+			self.clone(),
+		)
 	}
 }
 
 use std::path::{Path, PathBuf};
 
 /// Generator identity recorded in the provenance banner.
-pub const GENERATOR_ID:&str = "Maintain Tools NLS";
+pub const GENERATOR_ID: &str = "Maintain Tools NLS";
 
 /// Generator version recorded in the provenance banner.
-pub const GENERATOR_VERSION:&str = "1";
+pub const GENERATOR_VERSION: &str = "1";
 
 /// Derivation domain id recorded in the provenance banner.
-pub const DOMAIN_ID:&str = "tools.nls";
+pub const DOMAIN_ID: &str = "tools.nls";
 
 /// Exact regeneration command recorded in every generated file.
-pub const REGEN:&str =
+pub const REGEN: &str =
 	"cargo run -q -p Maintain -- Derivations Emit --Only tools.nls";
 
 /// Schema tag of the generated extension manifest NLS bundle table.
-pub const PACKAGE_SCHEMA:&str = "Land.NLS.PackageBundles/1";
+pub const PACKAGE_SCHEMA: &str = "Land.NLS.PackageBundles/1";
 
 /// Schema tag of the generated locale registry.
-pub const LOCALE_SCHEMA:&str = "Land.NLS.Locales/1";
+pub const LOCALE_SCHEMA: &str = "Land.NLS.Locales/1";
 
 /// Pinned upstream extension root relative to the Land root.
-pub const UPSTREAM_EXTENSIONS:&str =
+pub const UPSTREAM_EXTENSIONS: &str =
 	"Dependency/Microsoft/Dependency/Editor/extensions";
 
 /// Pinned upstream NLS build locale registry relative to the Land root.
-pub const UPSTREAM_I18N:&str =
+pub const UPSTREAM_I18N: &str =
 	"Dependency/Microsoft/Dependency/Editor/build/lib/i18n.ts";
 
 /// Generated Rust extension manifest NLS bundle projection.
-pub const RUST_PACKAGE_BUNDLES:&str =
+pub const RUST_PACKAGE_BUNDLES: &str =
 	"Element/Common/Configuration/Source/Generated/NLS/PackageBundles.rs";
 
 /// Generated Rust locale registry projection.
-pub const RUST_LOCALES:&str =
+pub const RUST_LOCALES: &str =
 	"Element/Common/Configuration/Source/Generated/NLS/Locales.rs";
 
 /// Generated TypeScript extension manifest NLS bundle projection.
-pub const TS_PACKAGE_BUNDLES:&str =
+pub const TS_PACKAGE_BUNDLES: &str =
 	"Element/Sky/Source/Generated/NLS/PackageBundles.ts";
 
 /// Generated TypeScript locale registry projection.
-pub const TS_LOCALES:&str = "Element/Sky/Source/Generated/NLS/Locales.ts";
+pub const TS_LOCALES: &str = "Element/Sky/Source/Generated/NLS/Locales.ts";
 
 /// One upstream extension manifest NLS message row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct PackageRow {
-
 	/// Extension directory name under the pinned upstream extensions root.
-	pub Extension:String,
+	pub Extension: String,
 
 	/// Bundle locale: `default` for `package.nls.json`, otherwise the locale
 	/// suffix of `package.nls.<locale>.json`.
-	pub Locale:String,
+	pub Locale: String,
 
 	/// Message key as written in the bundle.
-	pub Key:String,
+	pub Key: String,
 
 	/// Default (English) message text.
-	pub Message:String,
+	pub Message: String,
 
 	/// Translator comment joined by newlines, or empty when absent.
-	pub Comment:String,
+	pub Comment: String,
 }
 
 /// One upstream build locale row from `build/lib/i18n.ts`.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct LocaleRow {
-
 	/// Language-pack id (for example `zh-tw`).
-	pub ID:String,
+	pub ID: String,
 
 	/// Language-specific folder name; the id when upstream omits it.
-	pub Folder:String,
+	pub Folder: String,
 
 	/// Translation-tool id; the id when upstream omits it.
-	pub Translation:String,
+	pub Translation: String,
 
 	/// Whether the row comes from `defaultLanguages` rather than
 	/// `extraLanguages`.
-	pub Default:bool,
+	pub Default: bool,
 }
 
 /// One authored locale display-label row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct LabelRow {
-
 	/// Accepted locale identifier alias (lowercase).
-	pub Alias:String,
+	pub Alias: String,
 
 	/// Human-readable display label.
-	pub Label:String,
+	pub Label: String,
 }
 
 /// One rendered generated file.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct OutputFile {
-
 	/// Repo-relative output path.
-	pub Path:String,
+	pub Path: String,
 
 	/// Complete file text, trailing newline included.
-	pub Text:String,
+	pub Text: String,
 }
 
 /// Typed rows, digest and rendered files of one projection derivation.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
-
 	/// Extension manifest NLS rows sorted by extension, locale and key.
-	pub Packages:Vec<PackageRow>,
+	pub Packages: Vec<PackageRow>,
 
 	/// Upstream build locale rows in source order.
-	pub Locales:Vec<LocaleRow>,
+	pub Locales: Vec<LocaleRow>,
 
 	/// Authored display-label rows sorted by alias.
-	pub Labels:Vec<LabelRow>,
+	pub Labels: Vec<LabelRow>,
 
 	/// SHA-256 of the canonical typed rows.
-	pub Digest:String,
+	pub Digest: String,
 
 	/// The four rendered generated files.
-	pub Files:Vec<OutputFile>,
+	pub Files: Vec<OutputFile>,
 }
 
 /// Derive the typed NLS projections from the pinned upstream inputs.
@@ -353,8 +332,7 @@ pub struct Output {
 ///
 /// Returns a labelled error when an upstream input cannot be read, parsed or
 /// does not have the expected shape.
-pub fn Derive(Root:&Path) -> Result<Output, String> {
-
+pub fn Derive(Root: &Path) -> Result<Output, String> {
 	let Packages = Collect_Package_Rows(Root)?;
 
 	let Locales = Collect_Locale_Rows(Root)?;
@@ -364,31 +342,28 @@ pub fn Derive(Root:&Path) -> Result<Output, String> {
 	let Digest = Digest_Of(&Packages, &Locales, &Labels);
 
 	let mut Derived =
-		Output { Packages, Locales, Labels, Digest, Files:Vec::new() };
+		Output { Packages, Locales, Labels, Digest, Files: Vec::new() };
 
 	Derived.Files = vec![
 		OutputFile {
-			Path:String::from(RUST_PACKAGE_BUNDLES),
+			Path: String::from(RUST_PACKAGE_BUNDLES),
 
-			Text:Render_Rust_Package_Bundles(&Derived),
+			Text: Render_Rust_Package_Bundles(&Derived),
 		},
-
 		OutputFile {
-			Path:String::from(RUST_LOCALES),
+			Path: String::from(RUST_LOCALES),
 
-			Text:Render_Rust_Locales(&Derived),
+			Text: Render_Rust_Locales(&Derived),
 		},
-
 		OutputFile {
-			Path:String::from(TS_PACKAGE_BUNDLES),
+			Path: String::from(TS_PACKAGE_BUNDLES),
 
-			Text:Render_TypeScript_Package_Bundles(&Derived),
+			Text: Render_TypeScript_Package_Bundles(&Derived),
 		},
-
 		OutputFile {
-			Path:String::from(TS_LOCALES),
+			Path: String::from(TS_LOCALES),
 
-			Text:Render_TypeScript_Locales(&Derived),
+			Text: Render_TypeScript_Locales(&Derived),
 		},
 	];
 
@@ -400,8 +375,7 @@ pub fn Derive(Root:&Path) -> Result<Output, String> {
 /// # Errors
 ///
 /// Returns the derivation error when the upstream inputs cannot be read.
-pub fn Drift(Root:&Path) -> Result<Vec<String>, String> {
-
+pub fn Drift(Root: &Path) -> Result<Vec<String>, String> {
 	let Derived = Derive(Root)?;
 
 	let mut Drift = Vec::new();
@@ -432,8 +406,7 @@ pub fn Drift(Root:&Path) -> Result<Vec<String>, String> {
 /// # Errors
 ///
 /// Returns a labelled error when the upstream extensions root cannot be read.
-pub fn Input_Files(Root:&Path) -> Result<Vec<String>, String> {
-
+pub fn Input_Files(Root: &Path) -> Result<Vec<String>, String> {
 	let Base = Root.join(UPSTREAM_EXTENSIONS);
 
 	let mut Files = vec![String::from(UPSTREAM_I18N)];
@@ -441,14 +414,12 @@ pub fn Input_Files(Root:&Path) -> Result<Vec<String>, String> {
 	for Directory in Read_Sorted_Directories(&Base)? {
 		let Some(Extension) =
 			Directory.file_name().and_then(|Each| Each.to_str())
-
 		else {
 			continue;
 		};
 
 		for File in Read_Sorted_Files(&Directory)? {
 			let Some(Name) = File.file_name().and_then(|Each| Each.to_str())
-
 			else {
 				continue;
 			};
@@ -464,13 +435,12 @@ pub fn Input_Files(Root:&Path) -> Result<Vec<String>, String> {
 
 /// SHA-256 over the canonical typed rows in deterministic order.
 pub fn Digest_Of(
-	Packages:&[PackageRow],
+	Packages: &[PackageRow],
 
-	Locales:&[LocaleRow],
+	Locales: &[LocaleRow],
 
-	Labels:&[LabelRow],
+	Labels: &[LabelRow],
 ) -> String {
-
 	let mut Canonical = String::new();
 
 	for Row in Packages {
@@ -531,8 +501,7 @@ pub fn Digest_Of(
 }
 
 /// Read every pinned `package.nls*.json` bundle into typed rows.
-fn Collect_Package_Rows(Root:&Path) -> Result<Vec<PackageRow>, String> {
-
+fn Collect_Package_Rows(Root: &Path) -> Result<Vec<PackageRow>, String> {
 	let Base = Root.join(UPSTREAM_EXTENSIONS);
 
 	let mut Rows = Vec::new();
@@ -540,14 +509,12 @@ fn Collect_Package_Rows(Root:&Path) -> Result<Vec<PackageRow>, String> {
 	for Directory in Read_Sorted_Directories(&Base)? {
 		let Some(Extension) =
 			Directory.file_name().and_then(|Each| Each.to_str())
-
 		else {
 			continue;
 		};
 
 		for File in Read_Sorted_Files(&Directory)? {
 			let Some(Name) = File.file_name().and_then(|Each| Each.to_str())
-
 			else {
 				continue;
 			};
@@ -559,13 +526,12 @@ fn Collect_Package_Rows(Root:&Path) -> Result<Vec<PackageRow>, String> {
 			let Text = Hosted::Scan::File::Text(&File)
 				.map_err(|Cause| format!("{}: {Cause}", File.display()))?;
 
-			let Value:serde_json::Value = serde_json::from_str(&Text)
+			let Value: serde_json::Value = serde_json::from_str(&Text)
 				.map_err(|Cause| format!("{}: {Cause}", File.display()))?;
 
 			let Some(Object) = Value.as_object() else {
 				return Err(format!(
 					"{}: expected a JSON object of NLS entries",
-
 					File.display()
 				));
 			};
@@ -580,7 +546,6 @@ fn Collect_Package_Rows(Root:&Path) -> Result<Vec<PackageRow>, String> {
 						let Some(Message) = Fields
 							.get("message")
 							.and_then(|Each| Each.as_str())
-
 						else {
 							continue;
 						};
@@ -608,11 +573,11 @@ fn Collect_Package_Rows(Root:&Path) -> Result<Vec<PackageRow>, String> {
 				};
 
 				Rows.push(PackageRow {
-					Extension:Extension.to_string(),
+					Extension: Extension.to_string(),
 
-					Locale:Locale.to_string(),
+					Locale: Locale.to_string(),
 
-					Key:Key.clone(),
+					Key: Key.clone(),
 
 					Message,
 
@@ -636,8 +601,7 @@ fn Collect_Package_Rows(Root:&Path) -> Result<Vec<PackageRow>, String> {
 }
 
 /// Read the upstream `defaultLanguages` and `extraLanguages` arrays.
-fn Collect_Locale_Rows(Root:&Path) -> Result<Vec<LocaleRow>, String> {
-
+fn Collect_Locale_Rows(Root: &Path) -> Result<Vec<LocaleRow>, String> {
 	let At = Root.join(UPSTREAM_I18N);
 
 	let Source = Hosted::Scan::File::Text(&At)
@@ -654,18 +618,21 @@ fn Collect_Locale_Rows(Root:&Path) -> Result<Vec<LocaleRow>, String> {
 		return Err(Diagnostics
 			.iter()
 			.map(|Each| {
-				format!("{}:{}: {}", Each.Body.Start, Each.Body.End, Each.Body.Message)
+				format!(
+					"{}:{}: {}",
+					Each.Body.Start, Each.Body.End, Each.Body.Message
+				)
 			})
 			.collect::<Vec<_>>()
 			.join("; "));
 	}
 
 	let mut Visitor = Locale_Visitor {
-		Rows:Vec::new(),
+		Rows: Vec::new(),
 
-		Found_Default:false,
+		Found_Default: false,
 
-		Found_Extra:false,
+		Found_Extra: false,
 	};
 
 	Syntactic::TypeScript::Traverse::Fn(&Returned.program, &mut Visitor);
@@ -673,7 +640,6 @@ fn Collect_Locale_Rows(Root:&Path) -> Result<Vec<LocaleRow>, String> {
 	if !Visitor.Found_Default || !Visitor.Found_Extra {
 		return Err(format!(
 			"{}: expected `defaultLanguages` and `extraLanguages` arrays",
-
 			At.display()
 		));
 	}
@@ -683,11 +649,13 @@ fn Collect_Locale_Rows(Root:&Path) -> Result<Vec<LocaleRow>, String> {
 
 /// Fold the authored display-label registry into sorted typed rows.
 fn Collect_Label_Rows() -> Vec<LabelRow> {
-
-	let mut Rows:Vec<LabelRow> = LOCALE_LABELS
+	let mut Rows: Vec<LabelRow> = LOCALE_LABELS
 		.iter()
 		.map(|(Alias, Label)| {
-			LabelRow { Alias:(*Alias).to_string(), Label:(*Label).to_string() }
+			LabelRow {
+				Alias: (*Alias).to_string(),
+				Label: (*Label).to_string(),
+			}
 		})
 		.collect();
 
@@ -700,17 +668,15 @@ fn Collect_Label_Rows() -> Vec<LabelRow> {
 /// into typed rows; carries discovery flags. Not a domain row or Container
 /// body.
 struct Locale_Visitor {
+	Rows: Vec<LocaleRow>,
 
-	Rows:Vec<LocaleRow>,
+	Found_Default: bool,
 
-	Found_Default:bool,
-
-	Found_Extra:bool,
+	Found_Extra: bool,
 }
 
 impl<'a> Visit<'a> for Locale_Visitor {
-
-	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
+	fn visit_variable_declarator(&mut self, It: &VariableDeclarator<'a>) {
 		let BindingPattern::BindingIdentifier(Identifier) = &It.id else {
 			return;
 		};
@@ -739,11 +705,11 @@ impl<'a> Visit<'a> for Locale_Visitor {
 				continue;
 			};
 
-			let mut ID:Option<String> = None;
+			let mut ID: Option<String> = None;
 
-			let mut Folder:Option<String> = None;
+			let mut Folder: Option<String> = None;
 
-			let mut Translation:Option<String> = None;
+			let mut Translation: Option<String> = None;
 
 			for Property in &Object.properties {
 				let ObjectPropertyKind::ObjectProperty(Property) = Property
@@ -789,7 +755,7 @@ impl<'a> Visit<'a> for Locale_Visitor {
 					ID,
 					Folder,
 					Translation,
-					Default:Is_Default,
+					Default: Is_Default,
 				});
 			}
 		}
@@ -797,8 +763,7 @@ impl<'a> Visit<'a> for Locale_Visitor {
 }
 
 /// The bundle locale of one upstream `package.nls*.json` filename.
-fn Locale_Of_File(Name:&str) -> Option<&str> {
-
+fn Locale_Of_File(Name: &str) -> Option<&str> {
 	if Name == "package.nls.json" {
 		return Some("default");
 	}
@@ -817,8 +782,7 @@ fn Locale_Of_File(Name:&str) -> Option<&str> {
 /// Kept distinct from `Hosted::Walk::Entries`: NLS derivation must report a
 /// missing or unreadable directory as an error instead of silently returning
 /// an empty listing.
-fn Read_Sorted_Entries(Directory:&Path) -> Result<Vec<PathBuf>, String> {
-
+fn Read_Sorted_Entries(Directory: &Path) -> Result<Vec<PathBuf>, String> {
 	let Entries = std::fs::read_dir(Directory)
 		.map_err(|Cause| format!("{}: {Cause}", Directory.display()))?;
 
@@ -832,8 +796,7 @@ fn Read_Sorted_Entries(Directory:&Path) -> Result<Vec<PathBuf>, String> {
 }
 
 /// Read the sorted subdirectories of one root.
-fn Read_Sorted_Directories(Directory:&Path) -> Result<Vec<PathBuf>, String> {
-
+fn Read_Sorted_Directories(Directory: &Path) -> Result<Vec<PathBuf>, String> {
 	Ok(Read_Sorted_Entries(Directory)?
 		.into_iter()
 		.filter(|Each| Each.is_dir())
@@ -841,8 +804,7 @@ fn Read_Sorted_Directories(Directory:&Path) -> Result<Vec<PathBuf>, String> {
 }
 
 /// Read the sorted files of one directory.
-fn Read_Sorted_Files(Directory:&Path) -> Result<Vec<PathBuf>, String> {
-
+fn Read_Sorted_Files(Directory: &Path) -> Result<Vec<PathBuf>, String> {
 	Ok(Read_Sorted_Entries(Directory)?
 		.into_iter()
 		.filter(|Each| Each.is_file())
@@ -851,44 +813,36 @@ fn Read_Sorted_Files(Directory:&Path) -> Result<Vec<PathBuf>, String> {
 
 /// Canonical provenance generator for the NLS projections.
 fn Generator() -> Hosted::Provenance::Emit::Generator {
-
 	Hosted::Provenance::Emit::Generator::New(
 		GENERATOR_ID,
-
 		GENERATOR_VERSION,
-
 		DOMAIN_ID,
-
 		REGEN,
 	)
 	.With_Policy("CheckedIn")
 }
 
 /// Canonical banner, digest, source note and schema line.
-fn Preamble(Digest:&str, Source:&str, Schema:&str) -> String {
-
+fn Preamble(Digest: &str, Source: &str, Schema: &str) -> String {
 	Generator().Code_Preamble(
 		Some(Digest),
-
 		&[format!("Source: {Source}"), format!("Schema: {Schema}")],
 	)
 }
 
 /// Rust string literal for one text value.
-fn Rust_String(Text:&str) -> String { format!("{:?}", Text) }
+fn Rust_String(Text: &str) -> String { format!("{:?}", Text) }
 
 /// TypeScript string literal for one text value.
-fn TypeScript_String(Text:&str) -> String {
-
+fn TypeScript_String(Text: &str) -> String {
 	serde_json::to_string(Text).unwrap_or_else(|_| String::from("\"\""))
 }
 
 /// Distinct extensions and bundles in sorted rows.
-fn Bundle_Counts(Packages:&[PackageRow]) -> (usize, usize) {
-
+fn Bundle_Counts(Packages: &[PackageRow]) -> (usize, usize) {
 	let mut Mut = BBTreeSet::new();
 
-	let Extensions:BBTreeSet<&str> =
+	let Extensions: BBTreeSet<&str> =
 		Packages.iter().map(|Each| Each.Extension.as_str()).collect();
 
 	for Row in Packages {
@@ -899,10 +853,9 @@ fn Bundle_Counts(Packages:&[PackageRow]) -> (usize, usize) {
 }
 
 /// Distinct message keys across the pinned bundles, sorted.
-fn Distinct_Message_Keys(Packages:&[PackageRow]) -> Vec<&str> {
-
+fn Distinct_Message_Keys(Packages: &[PackageRow]) -> Vec<&str> {
 	{
-		let Eliminated:BBTreeSet<&str> =
+		let Eliminated: BBTreeSet<&str> =
 			Packages.iter().map(|Each| Each.Key.as_str()).collect();
 
 		Eliminated
@@ -912,17 +865,14 @@ fn Distinct_Message_Keys(Packages:&[PackageRow]) -> Vec<&str> {
 }
 
 /// Render the Rust extension manifest NLS bundle projection.
-pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
-
+pub fn Render_Rust_Package_Bundles(Derived: &Output) -> String {
 	let (Extensions, Bundles) = Bundle_Counts(&Derived.Packages);
 
 	let Message_Keys = Distinct_Message_Keys(&Derived.Packages);
 
 	let mut Out = Preamble(
 		&Derived.Digest,
-
 		"Dependency/Microsoft/Dependency/Editor/extensions/*/package.nls*.json",
-
 		PACKAGE_SCHEMA,
 	);
 
@@ -932,9 +882,7 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"pub const SCHEMA:&str = {};\n\n",
-
 		Rust_String(PACKAGE_SCHEMA)
 	);
 
@@ -942,9 +890,7 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"pub const DIGEST:&str = {};\n\n",
-
 		Rust_String(&Derived.Digest)
 	);
 
@@ -964,9 +910,7 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"pub const KEY_COUNT:usize = {};\n\n",
-
 		Derived.Packages.len()
 	);
 
@@ -976,9 +920,7 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"pub const MESSAGE_KEY_COUNT:usize = {};\n\n",
-
 		Message_Keys.len()
 	);
 
@@ -986,21 +928,21 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 		"/// One upstream extension manifest NLS message.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct Row {\n\tpub Extension:&'static str,\n\tpub Locale:&'static str,\n\tpub Key:&'static str,\n\tpub Message:&'static str,\n\tpub Comment:&'static str,\n}\n\n",
 	);
 
-	let mut Strings:Vec<String> = vec![String::new()];
+	let mut Strings: Vec<String> = vec![String::new()];
 
-	let mut Seen:BBTreeMap<String, u16> = BBTreeMap::new();
+	let mut Seen: BBTreeMap<String, u16> = BBTreeMap::new();
 
 	Seen.insert(String::new(), 0);
 
-	let mut Extension:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+	let mut Extension: Vec<u16> = Vec::with_capacity(Derived.Packages.len());
 
-	let mut Locale:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+	let mut Locale: Vec<u16> = Vec::with_capacity(Derived.Packages.len());
 
-	let mut Key:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+	let mut Key: Vec<u16> = Vec::with_capacity(Derived.Packages.len());
 
-	let mut Message:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+	let mut Message: Vec<u16> = Vec::with_capacity(Derived.Packages.len());
 
-	let mut Comment:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+	let mut Comment: Vec<u16> = Vec::with_capacity(Derived.Packages.len());
 
 	for Row in &Derived.Packages {
 		Extension.push(Intern(&Row.Extension, &mut Strings, &mut Seen));
@@ -1014,14 +956,14 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 		Comment.push(Intern(&Row.Comment, &mut Strings, &mut Seen));
 	}
 
-	let Message_Key_Columns:Vec<u16> = Message_Keys
+	let Message_Key_Columns: Vec<u16> = Message_Keys
 		.iter()
 		.map(|Key| Intern(*Key, &mut Strings, &mut Seen))
 		.collect();
 
 	Out.push_str("/// The shared NLS string pool; index 0 is the empty string.\nconst STRINGS:&[&str] = &[\n");
 
-	let Pool:Vec<String> =
+	let Pool: Vec<String> =
 		Strings.iter().map(|Value| Rust_String(Value)).collect();
 
 	Push_Packed(&mut Out, &Pool);
@@ -1030,16 +972,12 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 
 	for (Name, Values) in [
 		("EXTENSION", &Extension),
-
 		("LOCALE", &Locale),
-
 		("KEY", &Key),
-
 		("MESSAGE", &Message),
-
 		("COMMENT", &Comment),
 	] {
-		let Tokens:Vec<String> =
+		let Tokens: Vec<String> =
 			Values.iter().map(|Value| Value.to_string()).collect();
 
 		let _ = write!(Out, "const {Name}:&[u16] = &[\n");
@@ -1061,7 +999,6 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 
 	let _ = writeln!(
 		Out,
-
 		"/// Packed column MESSAGE_KEY in sorted key order.\nconst MESSAGE_KEY:&[u16] = &["
 	);
 
@@ -1073,7 +1010,6 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 
 	let _ = writeln!(
 		Out,
-
 		"const fn Build_Message_Keys() -> [&'static str; {Message_Key_Count}] {{\n\tlet mut Rows = [\"\"; {Message_Key_Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Message_Key_Count} {{\n\t\tRows[Index] = STRINGS[MESSAGE_KEY[Index] as usize];\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n"
 	);
 
@@ -1095,13 +1031,10 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 }
 
 /// Render the Rust locale registry projection.
-pub fn Render_Rust_Locales(Derived:&Output) -> String {
-
+pub fn Render_Rust_Locales(Derived: &Output) -> String {
 	let mut Out = Preamble(
 		&Derived.Digest,
-
 		"Dependency/Microsoft/Dependency/Editor/build/lib/i18n.ts + Element/Common/Configuration/Source/Workbench/Localization/LocaleLabels.rs",
-
 		LOCALE_SCHEMA,
 	);
 
@@ -1109,9 +1042,7 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"pub const SCHEMA:&str = {};\n\n",
-
 		Rust_String(LOCALE_SCHEMA)
 	);
 
@@ -1119,9 +1050,7 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"pub const DIGEST:&str = {};\n\n",
-
 		Rust_String(&Derived.Digest)
 	);
 
@@ -1129,9 +1058,7 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"pub const UPSTREAM_LOCALE_COUNT:usize = {};\n\n",
-
 		Derived.Locales.len()
 	);
 
@@ -1139,9 +1066,7 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"pub const LABEL_COUNT:usize = {};\n\n",
-
 		Derived.Labels.len()
 	);
 
@@ -1153,24 +1078,29 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 		"/// One authored locale display-label alias.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct Locale_Label {\n\tpub Alias:&'static str,\n\tpub Label:&'static str,\n}\n\n",
 	);
 
-	let mut Strings:Vec<String> = Vec::new();
+	let mut Strings: Vec<String> = Vec::new();
 
-	let mut Seen:BBTreeMap<String, u16> = BBTreeMap::new();
+	let mut Seen: BBTreeMap<String, u16> = BBTreeMap::new();
 
-	let mut Locale_ID:Vec<u16> = Vec::with_capacity(Derived.Locales.len());
+	let mut Locale_ID: Vec<u16> = Vec::with_capacity(Derived.Locales.len());
 
-	let mut Locale_Folder:Vec<u16> = Vec::with_capacity(Derived.Locales.len());
+	let mut Locale_Folder: Vec<u16> = Vec::with_capacity(Derived.Locales.len());
 
-	let mut Locale_Translation:Vec<u16> = Vec::with_capacity(Derived.Locales.len());
+	let mut Locale_Translation: Vec<u16> =
+		Vec::with_capacity(Derived.Locales.len());
 
-	let mut Locale_Default:Vec<u8> = Vec::with_capacity(Derived.Locales.len());
+	let mut Locale_Default: Vec<u8> = Vec::with_capacity(Derived.Locales.len());
 
 	for Row in &Derived.Locales {
 		Locale_ID.push(Intern(&Row.ID, &mut Strings, &mut Seen));
 
 		Locale_Folder.push(Intern(&Row.Folder, &mut Strings, &mut Seen));
 
-		Locale_Translation.push(Intern(&Row.Translation, &mut Strings, &mut Seen));
+		Locale_Translation.push(Intern(
+			&Row.Translation,
+			&mut Strings,
+			&mut Seen,
+		));
 
 		Locale_Default.push(match Row.Default {
 			true => 1,
@@ -1179,9 +1109,9 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 		});
 	}
 
-	let mut Label_Alias:Vec<u16> = Vec::with_capacity(Derived.Labels.len());
+	let mut Label_Alias: Vec<u16> = Vec::with_capacity(Derived.Labels.len());
 
-	let mut Label_Label:Vec<u16> = Vec::with_capacity(Derived.Labels.len());
+	let mut Label_Label: Vec<u16> = Vec::with_capacity(Derived.Labels.len());
 
 	for Row in &Derived.Labels {
 		Label_Alias.push(Intern(&Row.Alias, &mut Strings, &mut Seen));
@@ -1189,7 +1119,9 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 		Label_Label.push(Intern(&Row.Label, &mut Strings, &mut Seen));
 	}
 
-	Out.push_str("/// Shared locale string pool.\nconst STRINGS:&[&str] = &[\n");
+	Out.push_str(
+		"/// Shared locale string pool.\nconst STRINGS:&[&str] = &[\n",
+	);
 
 	for Value in &Strings {
 		let _ = writeln!(Out, "\t{},", Rust_String(Value));
@@ -1199,30 +1131,35 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 
 	for (Name, Values) in [
 		("LOCALE_ID", &Locale_ID),
-
 		("LOCALE_FOLDER", &Locale_Folder),
-
 		("LOCALE_TRANSLATION", &Locale_Translation),
 	] {
-		let _ = writeln!(Out, "/// Packed column {Name} in row order.\nconst {Name}:&[u16] = &[");
+		let _ = writeln!(
+			Out,
+			"/// Packed column {Name} in row order.\nconst {Name}:&[u16] = &["
+		);
 
 		Push_Column(&mut Out, Values);
 
 		Out.push_str("];\n\n");
 	}
 
-	let _ = writeln!(Out, "/// Packed column LOCALE_DEFAULT in row order.\nconst LOCALE_DEFAULT:&[u8] = &[");
+	let _ = writeln!(
+		Out,
+		"/// Packed column LOCALE_DEFAULT in row order.\nconst LOCALE_DEFAULT:&[u8] = &["
+	);
 
 	Push_Column(&mut Out, &Locale_Default);
 
 	Out.push_str("];\n\n");
 
-	for (Name, Values) in [
-		("LABEL_ALIAS", &Label_Alias),
-
-		("LABEL_LABEL", &Label_Label),
-	] {
-		let _ = writeln!(Out, "/// Packed column {Name} in row order.\nconst {Name}:&[u16] = &[");
+	for (Name, Values) in
+		[("LABEL_ALIAS", &Label_Alias), ("LABEL_LABEL", &Label_Label)]
+	{
+		let _ = writeln!(
+			Out,
+			"/// Packed column {Name} in row order.\nconst {Name}:&[u16] = &["
+		);
 
 		Push_Column(&mut Out, Values);
 
@@ -1235,7 +1172,6 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 
 	let _ = writeln!(
 		Out,
-
 		"const fn Build_Upstream_Locales() -> [Upstream_Locale; {Locale_Count}] {{\n\tlet mut Rows:[Upstream_Locale; {Locale_Count}] = [Upstream_Locale {{\n\t\tID:\"\",\n\t\tFolder:\"\",\n\t\tTranslation:\"\",\n\t\tDefault:false,\n\t}}; {Locale_Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Locale_Count} {{\n\t\tRows[Index] = Upstream_Locale {{\n\t\t\tID:Text(STRINGS, LOCALE_ID, Index),\n\t\t\tFolder:Text(STRINGS, LOCALE_FOLDER, Index),\n\t\t\tTranslation:Text(STRINGS, LOCALE_TRANSLATION, Index),\n\t\t\tDefault:LOCALE_DEFAULT[Index] != 0,\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n"
 	);
 
@@ -1245,7 +1181,6 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 
 	let _ = writeln!(
 		Out,
-
 		"const fn Build_Locale_Labels() -> [Locale_Label; {Label_Count}] {{\n\tlet mut Rows:[Locale_Label; {Label_Count}] = [Locale_Label {{\n\t\tAlias:\"\",\n\t\tLabel:\"\",\n\t}}; {Label_Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Label_Count} {{\n\t\tRows[Index] = Locale_Label {{\n\t\t\tAlias:Text(STRINGS, LABEL_ALIAS, Index),\n\t\t\tLabel:Text(STRINGS, LABEL_LABEL, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n"
 	);
 
@@ -1259,27 +1194,24 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 }
 
 /// Append one packed column, sixteen values per line.
-fn Push_Column<T:std::fmt::Display>(Out:&mut String, Values:&[T]) {
-
+fn Push_Column<T: std::fmt::Display>(Out: &mut String, Values: &[T]) {
 	for Chunk in Values.chunks(16) {
-		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+		let Line: Vec<String> =
+			Chunk.iter().map(|Each| Each.to_string()).collect();
 
 		let _ = writeln!(Out, "\t{},", Line.join(", "));
 	}
 }
 
 /// Render the TypeScript extension manifest NLS bundle projection.
-pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
-
+pub fn Render_TypeScript_Package_Bundles(Derived: &Output) -> String {
 	let (Extensions, Bundles) = Bundle_Counts(&Derived.Packages);
 
 	let Message_Keys = Distinct_Message_Keys(&Derived.Packages);
 
 	let mut Out = Preamble(
 		&Derived.Digest,
-
 		"Dependency/Microsoft/Dependency/Editor/extensions/*/package.nls*.json",
-
 		PACKAGE_SCHEMA,
 	);
 
@@ -1289,9 +1221,7 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"export const PACKAGE_NLS_SCHEMA: string = {};\n\n",
-
 		TypeScript_String(PACKAGE_SCHEMA)
 	);
 
@@ -1299,9 +1229,7 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"export const PACKAGE_NLS_DIGEST: string = {};\n\n",
-
 		TypeScript_String(&Derived.Digest)
 	);
 
@@ -1311,7 +1239,6 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"export const PACKAGE_NLS_EXTENSION_COUNT: number = {Extensions};\n\n"
 	);
 
@@ -1321,7 +1248,6 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"export const PACKAGE_NLS_BUNDLE_COUNT: number = {Bundles};\n\n"
 	);
 
@@ -1329,9 +1255,7 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"export const PACKAGE_NLS_KEY_COUNT: number = {};\n\n",
-
 		Derived.Packages.len()
 	);
 
@@ -1341,21 +1265,19 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"export const PACKAGE_NLS_MESSAGE_KEY_COUNT: number = {};\n\n",
-
 		Message_Keys.len()
 	);
 
 	Out.push_str("/** One upstream extension manifest NLS message. */\nexport type PackageNLSRow = {\n\treadonly Extension: string;\n\treadonly Locale: string;\n\treadonly Key: string;\n\treadonly Message: string;\n\treadonly Comment: string;\n};\n\n");
 
-	let mut Strings:Vec<String> = vec![String::new()];
+	let mut Strings: Vec<String> = vec![String::new()];
 
-	let mut Seen:BBTreeMap<String, u16> = BBTreeMap::new();
+	let mut Seen: BBTreeMap<String, u16> = BBTreeMap::new();
 
 	Seen.insert(String::new(), 0);
 
-	let mut Key_Index:BBTreeMap<&str, u16> = BBTreeMap::new();
+	let mut Key_Index: BBTreeMap<&str, u16> = BBTreeMap::new();
 
 	for (Index, Key) in Message_Keys.iter().enumerate() {
 		let Key_Value = u16::try_from(Index).unwrap_or_else(|_| {
@@ -1365,26 +1287,24 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 		Key_Index.insert(*Key, Key_Value);
 	}
 
-	let mut Extensions:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+	let mut Extensions: Vec<u16> = Vec::with_capacity(Derived.Packages.len());
 
-	let mut Locales:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+	let mut Locales: Vec<u16> = Vec::with_capacity(Derived.Packages.len());
 
-	let mut Keys:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+	let mut Keys: Vec<u16> = Vec::with_capacity(Derived.Packages.len());
 
-	let mut Messages:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+	let mut Messages: Vec<u16> = Vec::with_capacity(Derived.Packages.len());
 
-	let mut Comments:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+	let mut Comments: Vec<u16> = Vec::with_capacity(Derived.Packages.len());
 
 	for Row in &Derived.Packages {
 		Extensions.push(Intern(&Row.Extension, &mut Strings, &mut Seen));
 
 		Locales.push(Intern(&Row.Locale, &mut Strings, &mut Seen));
 
-		Keys.push(
-			*Key_Index.get(Row.Key.as_str()).unwrap_or_else(|| {
-				panic!("NLS package key is missing from PACKAGE_NLS_KEYS")
-			}),
-		);
+		Keys.push(*Key_Index.get(Row.Key.as_str()).unwrap_or_else(|| {
+			panic!("NLS package key is missing from PACKAGE_NLS_KEYS")
+		}));
 
 		Messages.push(Intern(&Row.Message, &mut Strings, &mut Seen));
 
@@ -1411,12 +1331,21 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 
 	Out.push_str("type PackageNLSRowValues = readonly [\n\tExtension: number,\n\tLocale: number,\n\tKey: number,\n\tMessage: number,\n\tComment: number,\n];\n\n");
 
-	Out.push_str("const PackageNLSRowValues: readonly PackageNLSRowValues[] = [\n");
+	Out.push_str(
+		"const PackageNLSRowValues: readonly PackageNLSRowValues[] = [\n",
+	);
 
-	let mut Rows:Vec<String> = Vec::with_capacity(Derived.Packages.len());
+	let mut Rows: Vec<String> = Vec::with_capacity(Derived.Packages.len());
 
 	for Index in 0..Derived.Packages.len() {
-		Rows.push(format!("[{}, {}, {}, {}, {}]", Extensions[Index], Locales[Index], Keys[Index], Messages[Index], Comments[Index]));
+		Rows.push(format!(
+			"[{}, {}, {}, {}, {}]",
+			Extensions[Index],
+			Locales[Index],
+			Keys[Index],
+			Messages[Index],
+			Comments[Index]
+		));
 	}
 
 	Push_Packed(&mut Out, &Rows);
@@ -1439,13 +1368,10 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 }
 
 /// Render the TypeScript locale registry projection.
-pub fn Render_TypeScript_Locales(Derived:&Output) -> String {
-
+pub fn Render_TypeScript_Locales(Derived: &Output) -> String {
 	let mut Out = Preamble(
 		&Derived.Digest,
-
 		"Dependency/Microsoft/Dependency/Editor/build/lib/i18n.ts + Element/Common/Configuration/Source/Workbench/Localization/LocaleLabels.rs",
-
 		LOCALE_SCHEMA,
 	);
 
@@ -1453,9 +1379,7 @@ pub fn Render_TypeScript_Locales(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"export const NLS_LOCALE_SCHEMA: string = {};\n\n",
-
 		TypeScript_String(LOCALE_SCHEMA)
 	);
 
@@ -1463,9 +1387,7 @@ pub fn Render_TypeScript_Locales(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"export const NLS_LOCALE_DIGEST: string = {};\n\n",
-
 		TypeScript_String(&Derived.Digest)
 	);
 
@@ -1473,9 +1395,7 @@ pub fn Render_TypeScript_Locales(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"export const NLS_UPSTREAM_LOCALE_COUNT: number = {};\n\n",
-
 		Derived.Locales.len()
 	);
 
@@ -1483,9 +1403,7 @@ pub fn Render_TypeScript_Locales(Derived:&Output) -> String {
 
 	let _ = write!(
 		Out,
-
 		"export const NLS_LOCALE_LABEL_COUNT: number = {};\n\n",
-
 		Derived.Labels.len()
 	);
 
@@ -1495,20 +1413,17 @@ pub fn Render_TypeScript_Locales(Derived:&Output) -> String {
 
 	Out.push_str("type UpstreamLocaleRowValues = readonly [\n\tID: string,\n\tFolder: string,\n\tTranslation: string,\n\tDefault: boolean,\n];\n\n");
 
-	Out.push_str("const UpstreamLocaleRowValues: readonly UpstreamLocaleRowValues[] = [\n");
+	Out.push_str(
+		"const UpstreamLocaleRowValues: readonly UpstreamLocaleRowValues[] = [\n",
+	);
 
 	for Row in &Derived.Locales {
 		let _ = write!(
 			Out,
-
 			"\t[{}, {}, {}, {}],\n",
-
 			TypeScript_String(&Row.ID),
-
 			TypeScript_String(&Row.Folder),
-
 			TypeScript_String(&Row.Translation),
-
 			match Row.Default {
 				true => "true",
 
@@ -1527,25 +1442,28 @@ pub fn Render_TypeScript_Locales(Derived:&Output) -> String {
 		"/** One authored locale display-label alias. */\nexport type LocaleLabel = {\n\treadonly Alias: string;\n\treadonly Label: string;\n};\n\n",
 	);
 
-	Out.push_str("type LocaleLabelRowValues = readonly [Alias: string, Label: string];\n\n");
+	Out.push_str(
+		"type LocaleLabelRowValues = readonly [Alias: string, Label: string];\n\n",
+	);
 
-	Out.push_str("const LocaleLabelRowValues: readonly LocaleLabelRowValues[] = [\n");
+	Out.push_str(
+		"const LocaleLabelRowValues: readonly LocaleLabelRowValues[] = [\n",
+	);
 
 	for Row in &Derived.Labels {
 		let _ = write!(
 			Out,
-
 			"\t[{}, {}],\n",
-
 			TypeScript_String(&Row.Alias),
-
 			TypeScript_String(&Row.Label),
 		);
 	}
 
 	Out.push_str("];\n\n");
 
-	Out.push_str("/** Authored locale display-label rows, sorted by alias. */\n");
+	Out.push_str(
+		"/** Authored locale display-label rows, sorted by alias. */\n",
+	);
 
 	Out.push_str("export const NLS_LOCALE_LABELS: readonly LocaleLabel[] = LocaleLabelRowValues.map(\n\t([Alias, Label]): LocaleLabel => ({ Alias, Label }),\n);\n\n");
 
@@ -1562,13 +1480,12 @@ pub fn Render_TypeScript_Locales(Derived:&Output) -> String {
 
 /// Intern one string into the shared NLS pool and return its `u16` index.
 fn Intern(
-	Value:&str,
+	Value: &str,
 
-	Strings:&mut Vec<String>,
+	Strings: &mut Vec<String>,
 
-	Seen:&mut BBTreeMap<String, u16>,
+	Seen: &mut BBTreeMap<String, u16>,
 ) -> u16 {
-
 	if let Some(Index) = Seen.get(Value) {
 		return *Index;
 	}
@@ -1585,8 +1502,7 @@ fn Intern(
 }
 
 /// Append greedily packed tokens, one line per ~100 columns.
-fn Push_Packed(Out:&mut String, Tokens:&[String]) {
-
+fn Push_Packed(Out: &mut String, Tokens: &[String]) {
 	let mut Line = String::from("\t");
 
 	for Token in Tokens {
@@ -1613,7 +1529,6 @@ fn Push_Packed(Out:&mut String, Tokens:&[String]) {
 use std::fmt::Write as _;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::Ast::ast::{
 		ArrayExpressionElement,
@@ -1625,5 +1540,4 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::Visit,
 };
-
 use Common::Localization::LocaleLabels::LOCALE_LABELS;

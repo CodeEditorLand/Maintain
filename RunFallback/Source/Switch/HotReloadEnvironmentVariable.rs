@@ -10,4 +10,4 @@
 //! - Does not read or validate the variable; callers read the literal.
 
 /// The variable enabling hot reload.
-pub const Const:&str = "HOT_RELOAD";
+pub const Const: &str = "HOT_RELOAD";

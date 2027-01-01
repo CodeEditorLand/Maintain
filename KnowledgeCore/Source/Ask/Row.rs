@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&Store::Runtime::Publish::Published::Struct) ->
-//!   Record::Artefact::RecordArtefact`: re-shapes one store row into the record the CLI
-//!   prints, setting `Round` to 0.
+//!   Record::Artefact::RecordArtefact`: re-shapes one store row into the record
+//!   the CLI prints, setting `Round` to 0.
 //!
 //! ## Limits
 //!
@@ -12,23 +12,22 @@
 
 /// Re-shape one store row into the record the CLI prints, setting `Round` to 0.
 pub(in crate::Ask) fn Fn(
-	Each:&Store::Runtime::Publish::Published::PublishPublished,
+	Each: &Store::Runtime::Publish::Published::PublishPublished,
 ) -> Record::Artefact::RecordArtefact {
-
 	Record::Artefact::RecordArtefact {
-		At:Each.At.clone(),
+		At: Each.At.clone(),
 
-		Digest:Each.Digest.clone(),
+		Digest: Each.Digest.clone(),
 
-		Element:Each.Element.clone(),
+		Element: Each.Element.clone(),
 
-		Kind:Each.Kind.clone(),
+		Kind: Each.Kind.clone(),
 
-		Round:0,
+		Round: 0,
 
-		Schema:Record::Artefact::Schema::Const.to_string(),
+		Schema: Record::Artefact::Schema::Const.to_string(),
 
-		Variant:Each.Variant.clone(),
+		Variant: Each.Variant.clone(),
 	}
 }
 

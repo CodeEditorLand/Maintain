@@ -21,8 +21,8 @@
 //!   suites scenario (`conformance-extension-suites`): reads the Rest-staged
 //!   `manifest.json` `extensions.suites` launch rows and starts the packaged
 //!   app once per suite with that row's `Mountain Open` argv so the stock
-//!   workbench runs the suite and exits through `nativeHost:exit` with the
-//!   test runner's code.
+//!   workbench runs the suite and exits through `nativeHost:exit` with the test
+//!   runner's code.
 //! - `CONFORMANCE_PACKAGE_BINDING`: the packaged package/process/extension
 //!   binding scenario (`conformance-package-binding`) over the real launch
 //!   evidence and the shared `ProductionParity::Binding` gate.
@@ -100,7 +100,6 @@ pub const CONFORMANCE_PACKAGE_BINDING: &str =
 
 /// The TOML source of one built-in scenario.
 pub fn Text(ID: &str) -> Option<&'static str> {
-
 	match ID {
 		"production-parity-plan" => Some(PRODUCTION_PARITY_PLAN),
 
@@ -134,9 +133,7 @@ pub fn Text(ID: &str) -> Option<&'static str> {
 			Some(CONFORMANCE_EXTENSION_HOST_LOG)
 		},
 
-		"conformance-extension-suites" => {
-			Some(CONFORMANCE_EXTENSION_SUITES)
-		},
+		"conformance-extension-suites" => Some(CONFORMANCE_EXTENSION_SUITES),
 
 		"conformance-session-scope-restart" => {
 			Some(CONFORMANCE_SESSION_SCOPE_RESTART)
@@ -150,49 +147,32 @@ pub fn Text(ID: &str) -> Option<&'static str> {
 
 /// The built-in scenario identifiers in catalog order.
 pub fn Identifiers() -> Vec<&'static str> {
-
 	vec![
 		"production-parity-plan",
-
 		"runtime-probe-attach",
-
 		"runner-selftest",
-
 		"runner-negative-control",
-
 		"conformance-statusbar-prettier",
-
 		"conformance-scm-git-changes",
-
 		"conformance-prettier-format-once",
-
 		"conformance-extension-roundtrip",
-
 		"conformance-language-providers",
-
 		"conformance-dom-identity",
-
 		"conformance-terminal",
-
 		"conformance-extension-host-log",
-
 		"conformance-extension-suites",
-
 		"conformance-session-scope-restart",
-
 		"conformance-package-binding",
 	]
 }
 
 /// Parses one built-in scenario definition.
 pub fn Find(ID: &str) -> Option<Definition> {
-
 	Text(ID).and_then(|Source| Schema::Parse(Source).ok())
 }
 
 /// Parses every built-in scenario definition.
 pub fn All() -> Result<Vec<Definition>, String> {
-
 	let mut Definitions = Vec::new();
 
 	for ID in Identifiers() {

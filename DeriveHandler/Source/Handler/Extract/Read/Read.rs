@@ -6,18 +6,18 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveHandler::Handler::Extract::Read`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveHandler::Handler::Extract::Read`; the parent module
+//!   owns the shared contract.
 
 /// The one parse and selection pass shared by `Fn` and `Join`.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Path:&str,
+	Path: &str,
 
-	Wires:Option<&Wires>,
-) -> Result<Vec<crate::Handler::Project::Handler::ProjectHandlerRow>, Vec<String>> {
-
+	Wires: Option<&Wires>,
+) -> Result<Vec<crate::Handler::Project::Handler::ProjectHandlerRow>, Vec<String>>
+{
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -25,15 +25,15 @@ pub fn Fn(
 	let Module = ModuleOf(Path);
 
 	let mut Collector = Collector {
-		File:Path.to_string(),
+		File: Path.to_string(),
 
 		Module,
 
 		Wires,
 
-		Found:Vec::new(),
+		Found: Vec::new(),
 
-		Unresolved:Vec::new(),
+		Unresolved: Vec::new(),
 	};
 
 	syn::visit::Visit::visit_file(&mut Collector, &Source);

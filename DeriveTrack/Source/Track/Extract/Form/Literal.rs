@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns
+//!   the shared contract.
 
 /// The string literal an expression is, when it is one.
-pub fn Fn(Expression:&Expr) -> Option<String> {
-
+pub fn Fn(Expression: &Expr) -> Option<String> {
 	match Expression {
 		Expr::Lit(Each) => {
 			match &Each.lit {

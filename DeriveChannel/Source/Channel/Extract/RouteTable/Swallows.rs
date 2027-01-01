@@ -6,19 +6,18 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent
+//!   module owns the shared contract.
 
 /// Read the `(Channel, Kind, Owner)` rows of the `Swallow` constant.
 pub fn Fn(
-	Expression:&syn::Expr,
+	Expression: &syn::Expr,
 
-	Path:&str,
+	Path: &str,
 ) -> Result<Vec<Swallow::ProjectSwallow>, Vec<String>> {
-
 	let Rows = ::Derive::Table::Row::Fn(Expression, Path, "swallow", 3)?;
 
-	let mut Out:Vec<Swallow::ProjectSwallow> = Vec::new();
+	let mut Out: Vec<Swallow::ProjectSwallow> = Vec::new();
 
 	for Texts in Rows {
 		let [Channel, Kind, Owner] = Texts.as_slice() else {
@@ -28,11 +27,11 @@ pub fn Fn(
 		};
 
 		Out.push(Swallow::ProjectSwallow {
-			Channel:Channel.clone(),
+			Channel: Channel.clone(),
 
-			Kind:Kind.clone(),
+			Kind: Kind.clone(),
 
-			Owner:Owner.clone(),
+			Owner: Owner.clone(),
 		});
 	}
 

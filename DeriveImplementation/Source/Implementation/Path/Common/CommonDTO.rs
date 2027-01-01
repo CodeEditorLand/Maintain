@@ -6,8 +6,9 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveImplementation::Implementation::Path::Common`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveImplementation::Implementation::Path::Common`; the
+//!   parent module owns the shared contract.
 
 /// The typed Common DTO family table.
-pub const Const:&str = "Element/Maintain/DeriveDTO/Source/DTO/Manifest/Family.rs";
+pub const Const: &str =
+	"Element/Maintain/DeriveDTO/Source/DTO/Manifest/Family.rs";

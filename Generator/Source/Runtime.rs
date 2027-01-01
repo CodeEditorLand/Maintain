@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index:` declares `Error` (the failure enum and `Result::ErrorResultType`);
-//!   owns no definition.
+//! - `Schema index:` declares `Error` (the failure enum and
+//!   `Result::ErrorResultType`); owns no definition.
 //! - `MUST NOT` define a runtime value at this level; the child owns its own
 //!   contract (mechanism: this file contains only module declarations).
 //!

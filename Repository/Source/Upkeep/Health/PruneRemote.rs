@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target: &Repository::RepositoryRepository, DryRun: bool) -> Type<String>`: prune
-//!   stale tracking references for every remote of `Target`, returning a status
-//!   line.
+//! - `Fn(Target: &Repository::RepositoryRepository, DryRun: bool) ->
+//!   Type<String>`: prune stale tracking references for every remote of
+//!   `Target`, returning a status line.
 //! - `MUST NOT` contact any remote when `DryRun` is true (mechanism: early
 //!   `return` before `find_remote`/`prune`).
 //! - `MUST NOT` fail the whole call on one remote's failure; each remote's
@@ -26,15 +26,21 @@
 ///
 /// Returns `Enum::Git` when the repository cannot be opened or its remote list
 /// cannot be read.
-pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
-
+pub fn Fn(
+	Target: &crate::RepositoryRepository,
+	DryRun: bool,
+) -> ErrorResultType<String> {
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
 
 	let Declared = Handle.remotes().map_err(|Cause| {
-		RuntimeErrorEnum::Git(format!("remotes {}: {}", Target.Path.display(), Cause))
+		RuntimeErrorEnum::Git(format!(
+			"remotes {}: {}",
+			Target.Path.display(),
+			Cause
+		))
 	})?;
 
-	let Names:Vec<String> = Declared
+	let Names: Vec<String> = Declared
 		.iter()
 		.filter_map(|Each| Each.ok())
 		.map(|Name| Name.to_string())
@@ -48,16 +54,13 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 		return Ok(format!("would prune {}", Names.join(", ")));
 	}
 
-	let Done:Vec<String> = Names
+	let Done: Vec<String> = Names
 		.into_iter()
 		.map(|Name| {
 			let mut Remote = M!(Take_Ok_Or(
 				Handle.find_remote(&Name),
-
 				Found,
-
 				Cause,
-
 				return format!("{}: {}", Name, Cause)
 			));
 
@@ -72,4 +75,4 @@ pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<S
 	Ok(Done.join("; "))
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

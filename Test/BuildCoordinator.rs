@@ -82,7 +82,6 @@ fn Read_Only_Plan() -> Plan {
 
 #[tokio::test]
 async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
-
 	let Seen: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
 
 	let Seen_Runner = Arc::clone(&Seen);
@@ -95,7 +94,6 @@ async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
 
 			if Invocation.Mode == Run_Mode::Check
 				&& !::Facts::Read_Only::Active()
-
 			{
 				return Err(String::from(
 					"check stage ran without the read-only facts guard",
@@ -202,7 +200,6 @@ async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
 					&& Each.Outcome == Record_Kind::Completed
 			})
 			.count(),
-
 		2
 	);
 
@@ -250,18 +247,12 @@ async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
 
 	assert_eq!(
 		Kinds,
-
 		vec![
 			"run-started",
-
 			"stage-started",
-
 			"stage-settled",
-
 			"stage-started",
-
 			"stage-settled",
-
 			"run-settled",
 		]
 	);
@@ -269,7 +260,6 @@ async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
 
 #[tokio::test]
 async fn Coordinator_Check_Mode_Refuses_Writing_Plan() {
-
 	let Calls: Arc<Mutex<usize>> = Arc::new(Mutex::new(0));
 
 	let Calls_Runner = Arc::clone(&Calls);
@@ -285,7 +275,6 @@ async fn Coordinator_Check_Mode_Refuses_Writing_Plan() {
 
 	let Writing = Plan::New(vec![
 		Stage_Spec::New(Stage_Kind::Resolve, "resolve"),
-
 		Stage_Spec::New(Stage_Kind::Build, "build"),
 	]);
 
@@ -325,35 +314,25 @@ async fn Coordinator_Check_Mode_Refuses_Writing_Plan() {
 
 #[test]
 fn Stage_Kind_From_Hook_And_Read_Only_Classification() {
-
 	let Expected = [
 		Stage_Kind::Resolve,
-
 		Stage_Kind::Derive,
-
 		Stage_Kind::Compile,
-
 		Stage_Kind::Stage,
-
 		Stage_Kind::Build,
-
 		Stage_Kind::Package,
-
 		Stage_Kind::Verify,
-
 		Stage_Kind::Settle,
 	];
 
 	assert_eq!(
 		Store::Workflow::Procedure::Export_Handlers::Const.len(),
-
 		Expected.len()
 	);
 
 	for (Hook, Kind) in Store::Workflow::Procedure::Export_Handlers::Const
 		.iter()
 		.zip(Expected.iter())
-
 	{
 		assert_eq!(Stage_Kind::From_Hook(*Hook), Some(Kind.clone()));
 
@@ -393,25 +372,21 @@ fn Stage_Kind_From_Hook_And_Read_Only_Classification() {
 	assert_eq!(
 		Plan::New(vec![
 			Stage_Spec::New(Stage_Kind::Resolve, "resolve"),
-
 			Stage_Spec::New(Stage_Kind::Build, "build"),
 		])
 		.First_Writing_Stage()
 		.map(|Each| Each.Kind.clone()),
-
 		Some(Stage_Kind::Build)
 	);
 
 	assert_eq!(
 		Read_Only_Plan().First_Writing_Stage().map(|Each| Each.Kind.clone()),
-
 		None
 	);
 }
 
 #[test]
 fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
-
 	use LibraryMaintain::Build::{
 		Driver::Export::Pipeline::Handler_For,
 		Order,
@@ -424,18 +399,15 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 		.iter()
 		.copied()
 		.enumerate()
-
 	{
 		assert!(
 			!Store::Workflow::Procedure::Export_Handlers::Const[..Index]
 				.contains(&Name),
-
 			"duplicate export hook {Name}"
 		);
 
 		assert!(
 			Handler_For::Fn(Name).is_some(),
-
 			"Handler_For must resolve export hook {Name}"
 		);
 
@@ -448,24 +420,16 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 
 	for Not_Hook in [
 		"retire",
-
 		"facts",
-
 		"extract-facts",
-
 		"prepare",
-
 		"execute",
-
 		"size",
-
 		"custom",
 	] {
 		assert_eq!(
 			Stage_Kind::From_Hook(Not_Hook),
-
 			None,
-
 			"{Not_Hook} is not an export hook"
 		);
 	}
@@ -489,7 +453,6 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 			Stage_Kind::From_Legacy_Stage(&Stage.ID).unwrap_or_else(|| {
 				panic!(
 					"legacy stage {} must map to a coordinator lifecycle kind",
-
 					Stage.ID
 				)
 			});
@@ -498,11 +461,8 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 
 		assert_eq!(
 			Kind.Is_Read_Only(),
-
 			Stage.Read_Only,
-
 			"read-only classification must match Build::Order legacy stage {}",
-
 			Stage.ID
 		);
 	}
@@ -521,11 +481,9 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 
 	for Name in
 		Store::Workflow::Procedure::Export_Handlers::Const.iter().copied()
-
 	{
 		assert!(
 			Export_IDs.contains(&Name),
-
 			"export hook {Name} must be an Order Export stage"
 		);
 
@@ -538,9 +496,7 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 
 		assert_eq!(
 			Kind.Is_Read_Only(),
-
 			Stage.Read_Only,
-
 			"read-only classification must match Build::Order export hook stage {Name}"
 		);
 	}
@@ -555,9 +511,7 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 
 	assert_eq!(
 		Extra,
-
 		vec!["extract-facts"],
-
 		"Order Export stages are the eight hooks plus its extract-facts scheduling stage"
 	);
 
@@ -568,27 +522,16 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 
 	let Typed_Kinds = [
 		Stage_Kind::Resolve,
-
 		Stage_Kind::Facts,
-
 		Stage_Kind::Derive,
-
 		Stage_Kind::Prepare,
-
 		Stage_Kind::Execute,
-
 		Stage_Kind::Compile,
-
 		Stage_Kind::Stage,
-
 		Stage_Kind::Build,
-
 		Stage_Kind::Package,
-
 		Stage_Kind::Verify,
-
 		Stage_Kind::Settle,
-
 		Stage_Kind::Size,
 	];
 
@@ -599,7 +542,6 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 
 		assert_eq!(
 			Overlap,
-
 			*Kind == Stage_Kind::Facts,
 			"only the coordinator Facts label may overlap a semantic Pipeline stage id: {Label}"
 		);
@@ -607,7 +549,6 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 
 	assert_eq!(
 		Pipeline::Stage::From_ID(Stage_Kind::Facts.As_Str()),
-
 		Some(Pipeline::Stage::Facts)
 	);
 
@@ -622,7 +563,6 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 				Stage_Spec::New(
 					Stage_Kind::From_Legacy_Stage(&Stage.ID)
 						.expect("legacy kind"),
-
 					Stage.ID.clone(),
 				)
 			})
@@ -631,7 +571,6 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 
 	assert_eq!(
 		Plan.Key(),
-
 		"prepare:prepare:None|execute:execute:None|size:size:None|package:package:None"
 	);
 }

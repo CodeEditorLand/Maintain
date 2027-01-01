@@ -4,7 +4,6 @@
 /// stream even though the file has no `syn::ExprMatch` for its arms.
 #[test]
 fn Macro_Rows_Are_Read_Structurally() {
-
 	let File = syn::parse_file(
 		r#"
 		fn Route() {
@@ -21,7 +20,7 @@ fn Macro_Rows_Are_Read_Structurally() {
 	)
 	.expect("the fixture must parse");
 
-	let mut Visitor = Collector { Out:Extracted::default() };
+	let mut Visitor = Collector { Out: Extracted::default() };
 
 	Visitor.visit_file(&File);
 
@@ -29,7 +28,7 @@ fn Macro_Rows_Are_Read_Structurally() {
 
 	assert_eq!(Extracted.Macros, 1);
 
-	let Literals:BBTreeSet<String> =
+	let Literals: BBTreeSet<String> =
 		Extracted.Literals.iter().cloned().collect();
 
 	assert!(Literals.contains("cocoon:notify"));
@@ -41,7 +40,6 @@ fn Macro_Rows_Are_Read_Structurally() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use syn::visit::Visit;
 
 use crate::Support::{

@@ -11,8 +11,9 @@
 //! - `MUST NOT` pass arguments through a shell: every child takes `Program` and
 //!   `Args:&[&str]` as a list (mechanism: `std::process::Command::args`).
 //! - `MUST NOT` treat a non-zero exit as an error: the captured entries return
-//!   `Output::CommandOutputRow` with the code; only a failed spawn, a wait failure or a
-//!   deadline is `Enum::Command` (mechanism: `Result` and `Output::CommandOutputRow`).
+//!   `Output::CommandOutputRow` with the code; only a failed spawn, a wait
+//!   failure or a deadline is `Enum::Command` (mechanism: `Result` and
+//!   `Output::CommandOutputRow`).
 //!
 //! ## Limits
 //!

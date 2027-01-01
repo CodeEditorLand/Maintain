@@ -2,17 +2,16 @@
 
 #[test]
 fn Store_Generation_Machine_Advances_And_Validates_Effect() {
-
 	assert_eq!(Advance::Fn("Discovered", "Plan").expect("plan"), "Planned");
 
 	assert_eq!(Advance::Fn("Compared", "Skip").expect("skip"), "Unchanged");
 
 	let Write = Effect::GenerationEffect::Write {
-		Path:"Element/Out.ts".to_string(),
+		Path: "Element/Out.ts".to_string(),
 
-		Bytes:b"x".to_vec(),
+		Bytes: b"x".to_vec(),
 
-		Producer:"Test".to_string(),
+		Producer: "Test".to_string(),
 	};
 
 	assert!(Write.Validate().is_ok());

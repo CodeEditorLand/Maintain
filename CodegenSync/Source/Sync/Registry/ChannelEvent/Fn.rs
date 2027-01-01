@@ -15,21 +15,19 @@
 /// Returns `Enum::Manifest` when the rows cannot be derived or the rendered
 /// TypeScript does not parse.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Emitted:&[ChannelRow::ProjectChannelRow],
+	Emitted: &[ChannelRow::ProjectChannelRow],
 ) -> ErrorResultType<super::super::super::Artefact::SyncArtefact> {
-
 	let Rows = super::Rows::Fn(LandRoot, Emitted)?;
 
 	Ok(super::super::super::Artefact::SyncArtefact {
-		Path:LandRoot.join(super::Constants::Destination::Const),
-		Text:super::Render::Fn(&Rows)?,
+		Path: LandRoot.join(super::Constants::Destination::Const),
+		Text: super::Render::Fn(&Rows)?,
 	})
 }
 
 use std::path::Path;
 
 use ::DeriveSkyChannel::SkyChannel::Project::Channel as ChannelRow;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;

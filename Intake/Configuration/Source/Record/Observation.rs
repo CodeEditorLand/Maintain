@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `RecordObservation`: what an Element actually emitted, as observed by an independent
-//!   parser.
+//! - `RecordObservation`: what an Element actually emitted, as observed by an
+//!   independent parser.
 //!
 //! ## Limits
 //!
@@ -13,38 +13,39 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RecordObservation {
-
 	/// The protocol schema identity.
-	pub Schema:String,
+	pub Schema: String,
 
 	/// `Materialized` is the only stage a build script can establish.
-	pub Stage:String,
+	pub Stage: String,
 
 	/// The build identity the observation is scoped to.
-	pub Context:Context,
+	pub Context: Context,
 
 	/// The offer that was realized.
-	pub Offer:String,
+	pub Offer: String,
 
 	/// The generator source identity.
-	pub GeneratorSource:String,
+	pub GeneratorSource: String,
 
 	/// The digest of the artifact bytes.
-	pub ArtifactHash:String,
+	pub ArtifactHash: String,
 
 	/// The generated artifact bytes.
-	pub Artifact:String,
+	pub Artifact: String,
 
 	/// The public surface, sorted. Syntactic only: never a qualification.
-	pub Surface:Vec<String>,
+	pub Surface: Vec<String>,
 }
 
-
 /// Validates one RecordObservation row: Schema is required.
-pub fn Validate_RecordObservation(Body:&RecordObservation) -> Result<(), String> {
-
+pub fn Validate_RecordObservation(
+	Body: &RecordObservation,
+) -> Result<(), String> {
 	if Body.Schema.trim().is_empty() {
-		return Err(String::from("IntakeRecordObservation: Schema is required"));
+		return Err(String::from(
+			"IntakeRecordObservation: Schema is required",
+		));
 	}
 
 	Ok(())
@@ -53,13 +54,18 @@ pub fn Validate_RecordObservation(Body:&RecordObservation) -> Result<(), String>
 // Canonical IntakeRecordObservation Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordObservationKind,
-
 	"IntakeRecordObservation",
-
 	RecordObservation,
-
-	Columns = ["Schema", "Stage", "Context", "Offer", "GeneratorSource", "ArtifactHash", "Artifact", "Surface"],
-
+	Columns = [
+		"Schema",
+		"Stage",
+		"Context",
+		"Offer",
+		"GeneratorSource",
+		"ArtifactHash",
+		"Artifact",
+		"Surface"
+	],
 	Validate = Validate_RecordObservation
 );
 
@@ -67,10 +73,12 @@ Carrier::Define_Container_Kind!(
 pub type RecordObservationContainer = Carrier::Row<RecordObservationKind>;
 
 impl RecordObservation {
-
 	/// Wraps this RecordObservation row as one canonical Container row.
 	pub fn As_Container(&self) -> RecordObservationContainer {
-		RecordObservationContainer::From_Body(format!("IntakeRecordObservation:{}", self.Schema), self.clone())
+		RecordObservationContainer::From_Body(
+			format!("IntakeRecordObservation:{}", self.Schema),
+			self.clone(),
+		)
 	}
 }
 

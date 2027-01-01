@@ -6,4 +6,4 @@
 //!   writes.
 
 /// The provenance producer stamped on every file this generator writes.
-pub const Const:&str = "Maintain Codegen Sync";
+pub const Const: &str = "Maintain Codegen Sync";

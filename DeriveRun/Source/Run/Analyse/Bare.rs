@@ -12,8 +12,7 @@
 /// The bare type name inside any container spelling.
 ///
 /// `Vec<Position>` needs `Position` carried exactly as a bare `Position` does.
-pub fn Fn(Written:&str) -> String {
-
+pub fn Fn(Written: &str) -> String {
 	let mut Each = Written.trim();
 
 	loop {

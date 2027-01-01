@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `OutputFormat`: the three output formats `Table`, `JSON` and `Environment`,
-//!   accepted by clap under the value names `Table`, `JSON` and `Env`.
+//! - `OutputFormat`: the three output formats `Table`, `JSON` and
+//!   `Environment`, accepted by clap under the value names `Table`, `JSON` and
+//!   `Env`.
 //! - `MUST` state each clap value name explicitly (mechanism: `#[value(name =
 //!   "...")]`).
 //! - `MUST` `Display` print exactly `table`, `json` and `env` (mechanism:
@@ -21,7 +22,6 @@ pub mod Display;
 /// The output format of a resolution.
 #[derive(Debug, Clone, ValueEnum)]
 pub enum OutputFormat {
-
 	/// One aligned row per value.
 	#[value(name = "Table")]
 	Table,

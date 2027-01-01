@@ -10,18 +10,17 @@
 //! - One leaf of `Grammar::Closed`; the parent module owns the shared contract.
 
 /// Expand one `Closed_Forms!` declaration.
-pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
-
+pub(crate) fn Fn(Input: TokenStream) -> TokenStream {
 	let Decl = match syn::parse::<ClosedDecl>(Input) {
 		Ok(Each) => Each,
 
 		Err(Why) => return Why.to_compile_error().into(),
 	};
 
-	let Form_Classes:Vec<Ident> =
+	let Form_Classes: Vec<Ident> =
 		Decl.Forms.iter().map(|Class| Class.Class.clone()).collect();
 
-	let Form_Variants:Vec<Ident> = Decl
+	let Form_Variants: Vec<Ident> = Decl
 		.Forms
 		.iter()
 		.flat_map(|Class| {
@@ -35,7 +34,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 		})
 		.collect();
 
-	let Form_Rows:Vec<proc_macro2::TokenStream> = Decl
+	let Form_Rows: Vec<proc_macro2::TokenStream> = Decl
 		.Forms
 		.iter()
 		.flat_map(|Class| {
@@ -51,7 +50,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 		})
 		.collect();
 
-	let Form_Names:Vec<proc_macro2::TokenStream> = Decl
+	let Form_Names: Vec<proc_macro2::TokenStream> = Decl
 		.Forms
 		.iter()
 		.flat_map(|Class| {
@@ -61,7 +60,6 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 				.map(|(Name, _)| {
 					let Variant = Ident::new(
 						&Pascal(Name),
-
 						proc_macro2::Span::call_site(),
 					);
 
@@ -71,7 +69,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 		})
 		.collect();
 
-	let Form_Actions:Vec<proc_macro2::TokenStream> = Decl
+	let Form_Actions: Vec<proc_macro2::TokenStream> = Decl
 		.Forms
 		.iter()
 		.flat_map(|Class| {
@@ -83,7 +81,6 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 				.map(move |(Name, _)| {
 					let Variant = Ident::new(
 						&Pascal(Name),
-
 						proc_macro2::Span::call_site(),
 					);
 
@@ -93,7 +90,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 		})
 		.collect();
 
-	let Form_Match:Vec<proc_macro2::TokenStream> = Decl
+	let Form_Match: Vec<proc_macro2::TokenStream> = Decl
 		.Forms
 		.iter()
 		.flat_map(|Class| {
@@ -103,7 +100,6 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 				.map(|(Name, _)| {
 					let Variant = Ident::new(
 						&Pascal(Name),
-
 						proc_macro2::Span::call_site(),
 					);
 
@@ -113,17 +109,16 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 		})
 		.collect();
 
-	let Class_Consts:Vec<proc_macro2::TokenStream> = Decl
+	let Class_Consts: Vec<proc_macro2::TokenStream> = Decl
 		.Forms
 		.iter()
 		.map(|Class| {
 			let Const = Ident::new(
 				&format!("FORMS_{}", Class.Class.to_string().to_uppercase()),
-
 				proc_macro2::Span::call_site(),
 			);
 
-			let Rows_Tokens:Vec<proc_macro2::TokenStream> = Class
+			let Rows_Tokens: Vec<proc_macro2::TokenStream> = Class
 				.Rows
 				.iter()
 				.map(|(Name, Help)| quote!((#Name, #Help)))
@@ -135,7 +130,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 		})
 		.collect();
 
-	let Form_Help:Vec<proc_macro2::TokenStream> = Decl
+	let Form_Help: Vec<proc_macro2::TokenStream> = Decl
 		.Forms
 		.iter()
 		.flat_map(|Class| {
@@ -212,9 +207,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 }
 
 use proc_macro::TokenStream;
-
 use quote::quote;
-
 use syn::Ident;
 
 use super::{ClosedDecl::ClosedClosedDecl as ClosedDecl, Pascal::Fn as Pascal};

@@ -5,4 +5,4 @@
 //! - `Const`: the provenance producer stamped on the generated transport files.
 
 /// The provenance producer stamped on the generated transport files.
-pub const Const:&str = "Maintain Codegen Transport";
+pub const Const: &str = "Maintain Codegen Transport";

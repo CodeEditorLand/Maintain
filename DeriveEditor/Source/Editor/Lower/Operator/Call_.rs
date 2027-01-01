@@ -7,44 +7,41 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module
+//!   owns the shared contract.
 
 /// Lower one call: a callback invocation, an intrinsic, a static operation,
 /// or a method on `this`.
 pub fn Fn(
-	Call:&ast::CallExpression<'_>,
+	Call: &ast::CallExpression<'_>,
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Result<Expression, Refusal> {
+	let Member = match &Call.callee {
+		// A parameter holding a callback is invoked, not called:
+		// `getLength(f)` names a value, where `Type.operation(..)` names an
+		// operation and `this.operation(..)` names the receiver's.
+		ast::Expression::Identifier(Identifier)
+			if Scope.Parameter.contains_key(Identifier.name.as_str()) =>
+		{
+			let Callee = Value_(&Call.callee, Scope)?;
 
-	let Member =
-		match &Call.callee {
-			// A parameter holding a callback is invoked, not called:
-			// `getLength(f)` names a value, where `Type.operation(..)` names an
-			// operation and `this.operation(..)` names the receiver's.
-			ast::Expression::Identifier(Identifier)
-
-				if Scope.Parameter.contains_key(Identifier.name.as_str()) =>
-			{
-				let Callee = Value_(&Call.callee, Scope)?;
-
-				return Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Invoke {
+			return Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Invoke {
 				Argument:Argument_(Call, Scope)?,
 
 				Callee:Box::new(Callee),
 			});
-			},
+		},
 
-			ast::Expression::StaticMemberExpression(Member) => Member,
+		ast::Expression::StaticMemberExpression(Member) => Member,
 
-			_ => {
-				return Err(Refusal::New(
-					"a call that is neither `Type.operation(..)`, `Math.max(..)` \
+		_ => {
+			return Err(Refusal::New(
+				"a call that is neither `Type.operation(..)`, `Math.max(..)` \
 				 nor `this.operation(..)` is outside the P0 vocabulary",
-				));
-			},
-		};
+			));
+		},
+	};
 
 	let Property = Member.property.name.as_str().to_string();
 
@@ -60,9 +57,7 @@ pub fn Fn(
 
 					let Argument = Promote(
 						Argument,
-
 						Scope.Signature.get(&Property),
-
 						Scope,
 					);
 
@@ -117,7 +112,8 @@ use crate::Editor::{
 		},
 		Statement::Value_::Fn as Value_,
 	},
-	Project::Expression::Expression::ExpressionExpression,
+	Project::Expression::Expression::{
+		ExpressionExpression,
+		ExpressionExpression as Expression,
+	},
 };
-
-use crate::Editor::Project::Expression::Expression::ExpressionExpression as Expression;

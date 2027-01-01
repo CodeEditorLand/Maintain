@@ -12,8 +12,7 @@
 
 /// Read the module file and every non-test `.rs` file under its companion
 /// directory.
-pub fn Fn(LandRoot:&Path, Relative:&str) -> Result<String, String> {
-
+pub fn Fn(LandRoot: &Path, Relative: &str) -> Result<String, String> {
 	let mut Text = Read(LandRoot, Relative)?;
 
 	let Directory =
@@ -27,13 +26,12 @@ pub fn Fn(LandRoot:&Path, Relative:&str) -> Result<String, String> {
 }
 
 /// Append every non-test `.rs` file below one directory in sorted path order.
-fn Collect(At:&Path, Text:&mut String) -> Result<(), String> {
-
+fn Collect(At: &Path, Text: &mut String) -> Result<(), String> {
 	let Entries = std::fs::read_dir(At).map_err(|Why| {
 		format!("implementation: cannot read `{}`: {Why}", At.display())
 	})?;
 
-	let mut Paths:Vec<PathBuf> =
+	let mut Paths: Vec<PathBuf> =
 		Entries.flatten().map(|Each| Each.path()).collect();
 
 	Paths.sort();

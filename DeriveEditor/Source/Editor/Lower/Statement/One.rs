@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module
+//!   owns the shared contract.
 
 /// Lower one statement into zero or more instructions.
 ///
@@ -16,11 +16,10 @@
 /// Returns a `Refusal` when the statement or one of its expressions is outside
 /// the vocabulary.
 pub fn Fn(
-	Node:&ast::Statement<'_>,
+	Node: &ast::Statement<'_>,
 
-	Scope:&mut Scope,
+	Scope: &mut Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	match Node {
 		ast::Statement::ReturnStatement(Return) => {
 			let Value = match &Return.argument {

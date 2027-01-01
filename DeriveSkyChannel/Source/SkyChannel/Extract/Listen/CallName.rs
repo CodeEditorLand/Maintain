@@ -6,14 +6,13 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Listen`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Listen`; the parent
+//!   module owns the shared contract.
 
 /// The identifier a call's callee names, when it names one.
 pub fn Fn(
-	Callee:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>,
+	Callee: &Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>,
 ) -> Option<String> {
-
 	match Callee {
 		Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Value) => {
 			Some(Value.name.as_str().to_string())

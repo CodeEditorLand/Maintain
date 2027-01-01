@@ -19,24 +19,26 @@
 ///
 /// Returns `Err` when `Text` does not parse, as reported by
 /// `Editor::Parse::Fn::Fn`.
-pub fn Fn(Text:&str, Path:&str) -> Result<Receipt::ProjectReceiptRow, Vec<String>> {
-
+pub fn Fn(
+	Text: &str,
+	Path: &str,
+) -> Result<Receipt::ProjectReceiptRow, Vec<String>> {
 	let Each = ::DeriveEditor::Editor::Parse::Fn::Fn(Text, Path, Extractor)?;
 
 	let Recognized = Each.Records.len() as u32;
 
 	Ok(Receipt::ProjectReceiptRow {
-		Candidate:Each.Candidate,
+		Candidate: Each.Candidate,
 
 		Recognized,
 
-		Unsupported:Each.Candidate.saturating_sub(Recognized),
+		Unsupported: Each.Candidate.saturating_sub(Recognized),
 	})
 }
+
+use ::DeriveEditor::Editor::Parse;
 
 use crate::Diff::{
 	Extract::Read::Extractor::ReadExtractorRow as Extractor,
 	Project::Receipt,
 };
-
-use ::DeriveEditor::Editor::Parse;

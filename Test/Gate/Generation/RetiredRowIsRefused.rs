@@ -3,13 +3,12 @@
 /// A discovered generator marked Retired is refused.
 #[test]
 fn RetiredRowIsRefused() {
-
 	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Ledger = LibraryMaintain::Registry::Ledger::Fn();
 
 	let Mutated = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
-		Generators:Ledger
+		Generators: Ledger
 			.Generators
 			.iter()
 			.map(|Each| {
@@ -34,7 +33,6 @@ fn RetiredRowIsRefused() {
 
 	assert!(
 		Error.contains("Maintain.Codegen.Reverse") && Error.contains("Retired"),
-
 		"unexpected refusal: {Error}"
 	);
 }

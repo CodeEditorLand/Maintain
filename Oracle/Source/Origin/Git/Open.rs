@@ -11,7 +11,6 @@
 //!   contract.
 
 impl OriginGit {
-
 	/// Open one commit. The revision must be a full commit ID present here.
 	///
 	/// # Errors
@@ -19,10 +18,9 @@ impl OriginGit {
 	/// Returns an error when `Revision` is not a 40-character hex ID, when
 	/// `Root` is not a Git repository, when the commit is absent, or when its
 	/// tree cannot be read.
-	pub fn Open(Root:&Path, Revision:&str) -> Result<Self, String> {
+	pub fn Open(Root: &Path, Revision: &str) -> Result<Self, String> {
 		match Revision.len() == 40
 			&& Revision.bytes().all(|Byte| Byte.is_ascii_hexdigit())
-
 		{
 			true => {},
 
@@ -43,7 +41,6 @@ impl OriginGit {
 		let Commit = M!(Take_Ok(Repository.find_commit(Oid), It, Cause, {
 			return Err(format!(
 				"{}: the pin is not in this repository: {}",
-
 				Revision, Cause
 			));
 		}));
@@ -61,17 +58,15 @@ impl OriginGit {
 		drop(Commit);
 
 		Ok(Self {
-			Repository:Arc::new(Repository),
+			Repository: Arc::new(Repository),
 
-			Revision:Revision.to_ascii_lowercase(),
+			Revision: Revision.to_ascii_lowercase(),
 
-			Tree:TreeID,
+			Tree: TreeID,
 		})
 	}
 }
 
-use std::path::Path;
-
-use std::sync::Arc;
+use std::{path::Path, sync::Arc};
 
 use super::OriginGit;

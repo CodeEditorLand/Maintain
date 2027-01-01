@@ -11,9 +11,8 @@
 //!   shared contract.
 
 impl CheckVocabulary {
-
 	/// Resolve one wire method name to its matching vocabulary evidence.
-	pub fn Resolve(&self, Wire:&str) -> Option<String> {
+	pub fn Resolve(&self, Wire: &str) -> Option<String> {
 		if self.Channel.contains(Wire) {
 			return Some(format!("Channel:{Wire}"));
 		}
@@ -30,7 +29,6 @@ impl CheckVocabulary {
 			} {
 				return Some(format!(
 					"Claim:{}:{}:{}",
-
 					Each.Domain, Each.Pattern, Each.Kind
 				));
 			}

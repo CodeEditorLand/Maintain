@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveHandler::Handler::Extract::Contract`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveHandler::Handler::Extract::Contract`; the parent module
+//!   owns the shared contract.
 
 /// The directory segment that marks Mountain's ARRT handler tree.
-pub const Const:&str = "WindServiceHandlers/";
+pub const Const: &str = "WindServiceHandlers/";

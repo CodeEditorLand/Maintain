@@ -7,21 +7,18 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::Claim`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTransport::Transport::Project::Claim`; the parent
+//!   module owns the shared contract.
 
 /// The first sorted claim that matches the entry's handler wire or shape name.
 pub fn Fn(
-	Entry:&Entry,
+	Entry: &Entry,
 
-	Claims:&[(String, String, String)],
+	Claims: &[(String, String, String)],
 ) -> Option<EffectClaimRef> {
-
 	for (Domain, Method, _) in Claims {
 		if Matches(Method, &Entry.Body.Handler.Wire)
-
 			|| Matches(Method, &Entry.Body.Shape.Name)
-
 		{
 			return Some(EffectClaimRef::New(Domain.clone(), Method.clone()));
 		}

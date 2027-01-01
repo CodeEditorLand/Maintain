@@ -12,30 +12,27 @@
 /// One parsed item before type resolution.
 #[derive(Debug, Clone)]
 pub struct RawRaw_Item {
+	pub Family: String,
 
-	pub Family:String,
+	pub Key: String,
 
-	pub Key:String,
+	pub Module: Vec<String>,
 
-	pub Module:Vec<String>,
+	pub Name: String,
 
-	pub Name:String,
+	pub Kind: Item_Kind,
 
-	pub Kind:Item_Kind,
+	pub Fields: Vec<Raw_Field>,
 
-	pub Fields:Vec<Raw_Field>,
+	pub Variants: Vec<Raw_Variant>,
 
-	pub Variants:Vec<Raw_Variant>,
+	pub Transparent: bool,
 
-	pub Transparent:bool,
-
-	pub Tagged:bool,
+	pub Tagged: bool,
 }
 
-
 /// Validates one RawRaw_Item row: Key is required.
-pub fn Validate_RawRaw_Item(Body:&RawRaw_Item) -> Result<(), String> {
-
+pub fn Validate_RawRaw_Item(Body: &RawRaw_Item) -> Result<(), String> {
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("DeriveDTORawRaw_Item: Key is required"));
 	}
@@ -46,13 +43,19 @@ pub fn Validate_RawRaw_Item(Body:&RawRaw_Item) -> Result<(), String> {
 // Canonical DeriveDTORawRaw_Item Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RawRaw_ItemKind,
-
 	"DeriveDTORawRaw_Item",
-
 	RawRaw_Item,
-
-	Columns = ["Family", "Key", "Module", "Name", "Kind", "Fields", "Variants", "Transparent", "Tagged"],
-
+	Columns = [
+		"Family",
+		"Key",
+		"Module",
+		"Name",
+		"Kind",
+		"Fields",
+		"Variants",
+		"Transparent",
+		"Tagged"
+	],
 	Validate = Validate_RawRaw_Item
 );
 
@@ -60,17 +63,16 @@ Carrier::Define_Container_Kind!(
 pub type RawRaw_ItemContainer = Carrier::Row<RawRaw_ItemKind>;
 
 impl RawRaw_Item {
-
 	/// Wraps this RawRaw_Item row as one canonical Container row.
 	pub fn As_Container(&self) -> RawRaw_ItemContainer {
-		RawRaw_ItemContainer::From_Body(format!("DeriveDTORawRaw_Item:{}", self.Key), self.clone())
+		RawRaw_ItemContainer::From_Body(
+			format!("DeriveDTORawRaw_Item:{}", self.Key),
+			self.clone(),
+		)
 	}
 }
 
-use syn::{
-	Fields,
-	parse::Parser as _,
-};
+use syn::{Fields, parse::Parser as _};
 
 use crate::DTO::{
 	Manifest::Family::ManifestFamilyRow as Family,

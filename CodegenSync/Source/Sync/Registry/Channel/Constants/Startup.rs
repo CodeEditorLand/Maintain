@@ -13,12 +13,9 @@
 //!   alias); the generator refuses a name absent from the derived table.
 
 /// The Rust variant names the Preload startup closure consumes synchronously.
-pub const Const:&[&str] = &[
+pub const Const: &[&str] = &[
 	"WindowGetZoom",
-
 	"WindowSetZoom",
-
 	"CocoonExtensionHostMessage",
-
 	"CocoonExtensionHostReply",
 ];

@@ -21,15 +21,14 @@
 
 /// Write one version into one entry, or refuse when the line disagrees.
 pub fn Fn(
-	File:&mut File::CargoFile,
+	File: &mut File::CargoFile,
 
-	Entry:&Entry::CargoEntryRow,
+	Entry: &Entry::CargoEntryRow,
 
-	Version:&str,
+	Version: &str,
 
-	Exact:bool,
+	Exact: bool,
 ) -> bool {
-
 	let Current = M!(Let_Some(Entry.Version.as_deref(), Current, {
 		return false;
 	}));

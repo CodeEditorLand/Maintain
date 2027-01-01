@@ -8,22 +8,20 @@
 
 /// One required string field.
 pub fn Fn(
-	Object:&serde_json::Map<String, serde_json::Value>,
+	Object: &serde_json::Map<String, serde_json::Value>,
 
-	Key:&str,
+	Key: &str,
 ) -> ErrorResultType<String> {
-
 	match Object.get(Key) {
 		Some(serde_json::Value::String(Value)) => Ok(Value.clone()),
 
 		_ => {
 			Err(RuntimeErrorEnum::Manifest(format!(
 				"product.json: `{}` is missing or not a string",
-
 				Key
 			)))
 		},
 	}
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

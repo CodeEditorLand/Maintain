@@ -6,16 +6,15 @@
 
 /// One derived bridge row.
 pub struct ChannelEventRowRow {
-
 	/// The Wind channel name.
-	pub Channel:String,
+	pub Channel: String,
 
 	/// The channel event method name.
-	pub Event:String,
+	pub Event: String,
 
 	/// The `SkyEvent::Enum` variant.
-	pub Variant:String,
+	pub Variant: String,
 
 	/// The resolved `sky://` wire name.
-	pub Wire:String,
+	pub Wire: String,
 }

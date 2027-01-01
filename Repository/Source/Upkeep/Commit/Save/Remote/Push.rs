@@ -8,14 +8,11 @@
 /// Push the current branch to its upstream branch, reporting a refusal.
 ///
 /// Returns whether the push succeeded.
-pub fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) -> bool {
-
+pub fn Fn(Handle: &git2::Repository, Remote: &str, Branch: &str) -> bool {
 	let RefSpec = format!(
 		"refs/heads/{}:refs/heads/{}",
-
 		crate::Read::Locate::Current::Fn(Handle)
 			.unwrap_or_else(|| "HEAD".to_string()),
-
 		Branch
 	);
 
@@ -31,9 +28,7 @@ pub fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) -> bool {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
-
 				Word::Upstream,
-
 				&Cause,
 			);
 
@@ -43,5 +38,4 @@ pub fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) -> bool {
 }
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Runtime::Report;

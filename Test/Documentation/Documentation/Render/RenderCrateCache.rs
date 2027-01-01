@@ -30,16 +30,16 @@ fn RenderCrateCache() {
 
 	fs::create_dir_all(Directory.join(Tree::Path).join("doc")).expect("doc");
 
-	let Element = Scope::Struct { Name:"Alpha".to_string(), Directory };
+	let Element = Scope::Struct { Name: "Alpha".to_string(), Directory };
 
 	let Active = "1.0.0-nightly (test)";
 
 	let Calls = AtomicUsize::new(0);
 
-	let Log:Mutex<Vec<Vec<String>>> = Mutex::new(Vec::new());
+	let Log: Mutex<Vec<Vec<String>>> = Mutex::new(Vec::new());
 
-	let Execute = |Directory:&Path,
-	               Arguments:&[String]|
+	let Execute = |Directory: &Path,
+	               Arguments: &[String]|
 	 -> Type<::Runtime::Command::Output::Struct> {
 		let Targets = Crate::Targets(Directory).expect("targets");
 
@@ -53,7 +53,7 @@ fn RenderCrateCache() {
 
 		let mut Lib = false;
 
-		let mut Selected:Vec<String> = Vec::new();
+		let mut Selected: Vec<String> = Vec::new();
 
 		let mut Iterator = Arguments.iter();
 
@@ -73,7 +73,7 @@ fn RenderCrateCache() {
 
 		let Full = !Lib && Selected.is_empty();
 
-		let Wanted:Vec<&str> = Targets
+		let Wanted: Vec<&str> = Targets
 			.iter()
 			.filter(|Each| {
 				Full || (Each.Kind == Crate::Kind::Lib && Lib)
@@ -110,13 +110,13 @@ fn RenderCrateCache() {
 			.expect("source page");
 		}
 
-		let Listed:Vec<String> = Targets
+		let Listed: Vec<String> = Targets
 			.iter()
 			.filter(|Each| Doc.join(&Each.Name).is_dir())
 			.map(|Each| Each.Name.clone())
 			.collect();
 
-		let Entries:Vec<String> =
+		let Entries: Vec<String> =
 			Listed.iter().map(|Name| format!("{{\"c\":\"{Name}\"}}")).collect();
 
 		fs::write(
@@ -125,7 +125,7 @@ fn RenderCrateCache() {
 		)
 		.expect("crates.js");
 
-		let Files:Vec<String> =
+		let Files: Vec<String> =
 			Listed.iter().map(|Name| format!("[\"{Name}\",[]]")).collect();
 
 		fs::write(
@@ -154,19 +154,19 @@ fn RenderCrateCache() {
 		.expect("static css");
 
 		Ok(::Runtime::Command::Output::Struct {
-			Code:0,
+			Code: 0,
 
-			Stdout:String::new(),
+			Stdout: String::new(),
 
-			Stderr:String::new(),
+			Stderr: String::new(),
 		})
 	};
 
-	let Last = |Index:usize| -> Vec<String> {
+	let Last = |Index: usize| -> Vec<String> {
 		Log.lock().expect("log").get(Index).cloned().unwrap_or_default()
 	};
 
-	let Has_Flag = |Arguments:&[String], Flag:&str| {
+	let Has_Flag = |Arguments: &[String], Flag: &str| {
 		Arguments.iter().any(|Each| Each.as_str() == Flag)
 	};
 
@@ -436,7 +436,8 @@ fn RenderCrateCache() {
 	)
 	.expect("manifest without targets");
 
-	let Empty = Crate::Run(Root, &Element, Active, &Execute).expect("empty targets");
+	let Empty =
+		Crate::Run(Root, &Element, Active, &Execute).expect("empty targets");
 
 	assert_eq!(Empty.Code, 0);
 
@@ -456,7 +457,8 @@ fn RenderCrateCache() {
 
 	assert!(Crate::Manager(&Element).Entries().is_empty());
 
-	// Re-adding a crate target after GC renders it fresh and records a valid item index.
+	// Re-adding a crate target after GC renders it fresh and records a valid
+	// item index.
 	fs::write(
 		Element.Directory.join("Cargo.toml"),
 		"[package]\nname = \"Alpha\"\nversion = \"0.1.0\"\nautobins = false\n\n[lib]\nname = \"LibraryAlpha\"\npath = \"Configuration/Source/Library.rs\"\n",
@@ -583,12 +585,13 @@ fn RenderCrateCache() {
 	let Marker_Key = Marker_Identity.Key().expect("marker identity key");
 
 	let Marker_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("Element/Alpha/Documentation/Rust/doc/LibraryAlpha"),
+		At: String::from("Element/Alpha/Documentation/Rust/doc/LibraryAlpha"),
 
-		Digest:"0".repeat(64),
+		Digest: "0".repeat(64),
 	}];
 
-	let Marker_Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Marker_Outputs);
+	let Marker_Output_Digest =
+		Hosted::Stage::Cache::Digest_Outputs(&Marker_Outputs);
 
 	let Wrong_Stage = Hosted::Stage::Cache::Marker::New(
 		"Other.Stage",
@@ -610,12 +613,13 @@ fn RenderCrateCache() {
 	assert_eq!(Wrong_Stage_Gc.Pruned_Crate_Markers, 1);
 
 	let Wrong_At_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("Element/Other/Documentation/Rust/doc/LibraryAlpha"),
+		At: String::from("Element/Other/Documentation/Rust/doc/LibraryAlpha"),
 
-		Digest:"0".repeat(64),
+		Digest: "0".repeat(64),
 	}];
 
-	let Wrong_At_Digest = Hosted::Stage::Cache::Digest_Outputs(&Wrong_At_Outputs);
+	let Wrong_At_Digest =
+		Hosted::Stage::Cache::Digest_Outputs(&Wrong_At_Outputs);
 
 	let Wrong_At = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Documentation.Crate.Alpha.LibraryAlpha",
@@ -639,12 +643,13 @@ fn RenderCrateCache() {
 	// A valid marker whose output belongs to another crate target inside the
 	// same Element doc tree is evicted as well.
 	let Wrong_Owner_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("Element/Alpha/Documentation/Rust/doc/Alpha"),
+		At: String::from("Element/Alpha/Documentation/Rust/doc/Alpha"),
 
-		Digest:"0".repeat(64),
+		Digest: "0".repeat(64),
 	}];
 
-	let Wrong_Owner_Digest = Hosted::Stage::Cache::Digest_Outputs(&Wrong_Owner_Outputs);
+	let Wrong_Owner_Digest =
+		Hosted::Stage::Cache::Digest_Outputs(&Wrong_Owner_Outputs);
 
 	let Wrong_Owner = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Documentation.Crate.Alpha.LibraryAlpha",
@@ -678,9 +683,9 @@ fn RenderCrateCache() {
 	let Foreign_Key = Foreign_Identity.Key().expect("foreign generator key");
 
 	let Foreign_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("Element/Alpha/Documentation/Rust/doc/LibraryAlpha"),
+		At: String::from("Element/Alpha/Documentation/Rust/doc/LibraryAlpha"),
 
-		Digest:"0".repeat(64),
+		Digest: "0".repeat(64),
 	}];
 
 	let Foreign_Digest = Hosted::Stage::Cache::Digest_Outputs(&Foreign_Outputs);
@@ -717,9 +722,9 @@ fn RenderCrateCache() {
 		Noncanonical_Identity.Key().expect("non-canonical identity key");
 
 	let Noncanonical_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("Element/Alpha/Documentation/Rust/doc/LibraryAlpha"),
+		At: String::from("Element/Alpha/Documentation/Rust/doc/LibraryAlpha"),
 
-		Digest:"0".repeat(64),
+		Digest: "0".repeat(64),
 	}];
 
 	let Noncanonical_Digest =
@@ -757,9 +762,9 @@ fn RenderCrateCache() {
 	let Shared_Key = Shared_Identity.Key().expect("shared marker key");
 
 	let Wrong_Shared_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("Element/Alpha/Documentation/Rust/doc/LibraryAlpha"),
+		At: String::from("Element/Alpha/Documentation/Rust/doc/LibraryAlpha"),
 
-		Digest:"0".repeat(64),
+		Digest: "0".repeat(64),
 	}];
 
 	let Wrong_Shared_Digest =
@@ -787,18 +792,23 @@ fn RenderCrateCache() {
 	// A marker that repeats the same owned output row is evicted too.
 	let Duplicate_Outputs = vec![
 		Hosted::Stage::Cache::Output {
-			At:String::from("Element/Alpha/Documentation/Rust/doc/LibraryAlpha"),
+			At: String::from(
+				"Element/Alpha/Documentation/Rust/doc/LibraryAlpha",
+			),
 
-			Digest:"0".repeat(64),
+			Digest: "0".repeat(64),
 		},
 		Hosted::Stage::Cache::Output {
-			At:String::from("Element/Alpha/Documentation/Rust/doc/LibraryAlpha"),
+			At: String::from(
+				"Element/Alpha/Documentation/Rust/doc/LibraryAlpha",
+			),
 
-			Digest:"0".repeat(64),
+			Digest: "0".repeat(64),
 		},
 	];
 
-	let Duplicate_Digest = Hosted::Stage::Cache::Digest_Outputs(&Duplicate_Outputs);
+	let Duplicate_Digest =
+		Hosted::Stage::Cache::Digest_Outputs(&Duplicate_Outputs);
 
 	let Duplicate_Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Documentation.Crate.Alpha.LibraryAlpha",
@@ -821,9 +831,11 @@ fn RenderCrateCache() {
 
 	// A marker missing its required crate directory output is evicted too.
 	let Partial_Crate_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("Element/Alpha/Documentation/Rust/doc/src/LibraryAlpha"),
+		At: String::from(
+			"Element/Alpha/Documentation/Rust/doc/src/LibraryAlpha",
+		),
 
-		Digest:"0".repeat(64),
+		Digest: "0".repeat(64),
 	}];
 
 	let Partial_Crate_Digest =
@@ -850,9 +862,9 @@ fn RenderCrateCache() {
 
 	// A shared marker missing required shared metadata outputs is evicted too.
 	let Partial_Shared_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("Element/Alpha/Documentation/Rust/doc/crates.js"),
+		At: String::from("Element/Alpha/Documentation/Rust/doc/crates.js"),
 
-		Digest:"0".repeat(64),
+		Digest: "0".repeat(64),
 	}];
 
 	let Partial_Shared_Digest =
@@ -880,9 +892,9 @@ fn RenderCrateCache() {
 	// A marker that lists the required crate directory but omits the existing
 	// owned source-doc directory is evicted too.
 	let Omitted_Crate_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("Element/Alpha/Documentation/Rust/doc/LibraryAlpha"),
+		At: String::from("Element/Alpha/Documentation/Rust/doc/LibraryAlpha"),
 
-		Digest:"0".repeat(64),
+		Digest: "0".repeat(64),
 	}];
 
 	let Omitted_Crate_Digest =
@@ -909,7 +921,7 @@ fn RenderCrateCache() {
 
 	// A shared marker that lists the required metadata outputs but omits the
 	// existing shared source directory is evicted too.
-	let Omitted_Shared_Outputs:Vec<Hosted::Stage::Cache::Output> = [
+	let Omitted_Shared_Outputs: Vec<Hosted::Stage::Cache::Output> = [
 		"crates.js",
 		"src-files.js",
 		"index.html",
@@ -917,10 +929,12 @@ fn RenderCrateCache() {
 		"static.files",
 	]
 	.into_iter()
-	.map(|Name| Hosted::Stage::Cache::Output {
-		At:format!("Element/Alpha/Documentation/Rust/doc/{Name}"),
+	.map(|Name| {
+		Hosted::Stage::Cache::Output {
+			At: format!("Element/Alpha/Documentation/Rust/doc/{Name}"),
 
-		Digest:"0".repeat(64),
+			Digest: "0".repeat(64),
+		}
 	})
 	.collect();
 
@@ -963,12 +977,10 @@ fn RenderCrateCache() {
 
 	assert_eq!(Marker_Rerendered_Gc.Pruned_Shared_Markers, 0);
 
-	// A malformed manifest leaves the cache intact instead of looking target-less.
-	fs::write(
-		Element.Directory.join("Cargo.toml"),
-		"not = [valid toml\n",
-	)
-	.expect("malformed manifest");
+	// A malformed manifest leaves the cache intact instead of looking
+	// target-less.
+	fs::write(Element.Directory.join("Cargo.toml"), "not = [valid toml\n")
+		.expect("malformed manifest");
 
 	let Malformed_Gc = LibraryMaintain::Documentation::Render::Gc::Fn(
 		Root,
@@ -1044,13 +1056,14 @@ fn RenderCrateCache() {
 	.expect("shared-prefix page");
 
 	let Shared_Prefix_Element = Scope::Struct {
-		Name:"Alpha".to_string(),
+		Name: "Alpha".to_string(),
 
-		Directory:Shared_Prefix_Directory,
+		Directory: Shared_Prefix_Directory,
 	};
 
-	let Shared_Prefix_Targets = Crate::Targets(&Shared_Prefix_Element.Directory)
-		.expect("shared-prefix targets");
+	let Shared_Prefix_Targets =
+		Crate::Targets(&Shared_Prefix_Element.Directory)
+			.expect("shared-prefix targets");
 
 	let Shared_Prefix_Target = Shared_Prefix_Targets
 		.iter()
@@ -1082,7 +1095,8 @@ fn RenderCrateCache() {
 		Shared_Prefix_Outputs,
 	);
 
-	let Shared_Prefix_Key = Shared_Prefix_Identity.Key().expect("shared-prefix key");
+	let Shared_Prefix_Key =
+		Shared_Prefix_Identity.Key().expect("shared-prefix key");
 
 	Crate::Manager(&Shared_Prefix_Element)
 		.Write(&Shared_Prefix_Key, &Shared_Prefix_Marker)
@@ -1098,10 +1112,12 @@ fn RenderCrateCache() {
 
 	assert_eq!(Shared_Prefix_Gc.Pruned_Shared_Markers, 0);
 
-	assert!(Crate::Manager(&Shared_Prefix_Element).Entries().iter().any(|Entry| {
-		Entry.Namespace == "maintain-documentation-crate"
-			&& Entry.Name == "Alpha.shared_core"
-	}));
+	assert!(Crate::Manager(&Shared_Prefix_Element).Entries().iter().any(
+		|Entry| {
+			Entry.Namespace == "maintain-documentation-crate"
+				&& Entry.Name == "Alpha.shared_core"
+		}
+	));
 
 	let _ = fs::remove_dir_all(Shared_Prefix_Root);
 
@@ -1121,7 +1137,8 @@ fn RenderCrateCache() {
 
 	let Shared_Name_Doc = Shared_Name_Directory.join(Tree::Path).join("doc");
 
-	fs::create_dir_all(Shared_Name_Doc.join("shared")).expect("shared-name crate doc");
+	fs::create_dir_all(Shared_Name_Doc.join("shared"))
+		.expect("shared-name crate doc");
 
 	fs::create_dir_all(Shared_Name_Doc.join("search.index"))
 		.expect("shared-name search index");
@@ -1147,8 +1164,11 @@ fn RenderCrateCache() {
 	fs::write(Shared_Name_Doc.join("crates.js"), "window.ALL_CRATES = [];")
 		.expect("shared-name crates");
 
-	fs::write(Shared_Name_Doc.join("src-files.js"), "createSource_PagesSidebar([]);")
-		.expect("shared-name src-files");
+	fs::write(
+		Shared_Name_Doc.join("src-files.js"),
+		"createSource_PagesSidebar([]);",
+	)
+	.expect("shared-name src-files");
 
 	fs::write(Shared_Name_Doc.join("index.html"), "<p>shared index</p>")
 		.expect("shared-name index");
@@ -1160,9 +1180,9 @@ fn RenderCrateCache() {
 		.expect("shared-name static file");
 
 	let Shared_Name_Element = Scope::Struct {
-		Name:"Alpha".to_string(),
+		Name: "Alpha".to_string(),
 
-		Directory:Shared_Name_Directory,
+		Directory: Shared_Name_Directory,
 	};
 
 	let Shared_Name_Targets = Crate::Targets(&Shared_Name_Element.Directory)
@@ -1198,13 +1218,15 @@ fn RenderCrateCache() {
 		Shared_Crate_Outputs,
 	);
 
-	let Shared_Crate_Key = Shared_Crate_Identity.Key().expect("shared crate key");
+	let Shared_Crate_Key =
+		Shared_Crate_Identity.Key().expect("shared crate key");
 
 	Crate::Manager(&Shared_Name_Element)
 		.Write(&Shared_Crate_Key, &Shared_Crate_Marker)
 		.expect("write shared crate marker");
 
-	let Shared_Metadata_Identity = Crate::Shared_Identity(&Shared_Name_Element, Active);
+	let Shared_Metadata_Identity =
+		Crate::Shared_Identity(&Shared_Name_Element, Active);
 
 	let Shared_Metadata_Outputs =
 		Crate::Shared_Outputs(Shared_Name_Root, &Shared_Name_Element);

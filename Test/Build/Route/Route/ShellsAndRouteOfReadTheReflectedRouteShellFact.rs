@@ -2,7 +2,6 @@
 
 #[test]
 fn ShellsAndRouteOfReadTheReflectedRouteShellFact() {
-
 	let Root = crate::Support::LandRoot::Fn();
 
 	let FactPath = Root.join("Target/Knowledge.redb");
@@ -21,15 +20,14 @@ fn ShellsAndRouteOfReadTheReflectedRouteShellFact() {
 
 	let ReflectedShells = Shells();
 
-	let Variants:Vec<&str> =
+	let Variants: Vec<&str> =
 		Rows.iter().map(|Row| Row.Variant.as_str()).collect();
 
-	let Reflected:Vec<&str> =
+	let Reflected: Vec<&str> =
 		ReflectedShells.iter().map(String::as_str).collect();
 
 	assert_eq!(
 		Reflected, Variants,
-
 		"Shells() equals the typed RouteShell Variants"
 	);
 

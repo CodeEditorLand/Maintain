@@ -5,16 +5,16 @@
 //! - `Document(Root) -> Result<Rendered, String>` renders the complete document
 //!   body from typed rows only: the table of contents, dual-track routing,
 //!   legend, coverage summary, section 1 top-level namespaces, section 2
-//!   domain-grouped primary matrix, section 3 extension-host protocol, section 4
-//!   native acceleration, section 5 verification, section 6 gap register,
+//!   domain-grouped primary matrix, section 3 extension-host protocol, section
+//!   4 native acceleration, section 5 verification, section 6 gap register,
 //!   section 7 feature/capability matrix, related documentation and every link
 //!   definition.
 //! - Inputs: `Store::Upstream::{VSCodeAPI, VSCodeDTSSurface, EffectClaim}`,
 //!   `Store::Derived::{Surface, Protocol, MainThreadProtocol, Container,
 //!   FeatureArea, FeatureCoverage, ReactorConformanceCertificate}`,
 //!   `GapRegister::Derive` and the `Derived.Container` native/bridge surface
-//!   rows. No hand-authored table, status, count, row or link
-//!   list is trusted from the document.
+//!   rows. No hand-authored table, status, count, row or link list is trusted
+//!   from the document.
 //! - Status vocabulary: per-operation status maps from the effective
 //!   `Derived.Surface` provider to the closed `Common::Surface::State::
 //!   Implementation` enum label (`Native` -> `Native`, `Relay` -> `Stock`,
@@ -40,108 +40,71 @@
 /// operation and namespace-group display counts. Not a domain row or Container
 /// body.
 pub(super) struct Rendered {
-
 	/// Body lines from the `## Table of Contents` heading through the link
 	/// definitions, in document order.
-	pub Lines:Vec<String>,
+	pub Lines: Vec<String>,
 
 	/// The operation count of section 1.
-	pub Operations:usize,
+	pub Operations: usize,
 
 	/// The namespace group count of section 1.
-	pub Groups:usize,
+	pub Groups: usize,
 }
 
 /// The body anchor: the first generated heading the preamble hands over to.
-pub(super) const Toc_Heading:&str = "## Table of Contents";
+pub(super) const Toc_Heading: &str = "## Table of Contents";
 
-pub(super) const Elements:&[&str] = &[
-	"Air",
-
-	"Cache",
-
-	"Cocoon",
-
-	"Common",
-
-	"Echo",
-
-	"Exchange",
-
-	"Grove",
-
-	"Maintain",
-
-	"Mist",
-
-	"Mountain",
-
-	"Rest",
-
-	"SideCar",
-
-	"Sky",
-
-	"Vine",
-
-	"Water",
-
-	"Wind",
-
-	"Worker",
+pub(super) const Elements: &[&str] = &[
+	"Air", "Cache", "Cocoon", "Common", "Echo", "Exchange", "Grove",
+	"Maintain", "Mist", "Mountain", "Rest", "SideCar", "Sky", "Vine", "Water",
+	"Wind", "Worker",
 ];
 
-const Related:&[(&str, &str, &str)] = &[
+const Related: &[(&str, &str, &str)] = &[
 	(
 		"Architecture",
-
 		"https://github.com/CodeEditorLand/Land/blob/main/Documentation/GitHub/Architecture.md",
-
 		"Element ownership, knowledge flow and generated projections",
 	),
-
 	(
 		"Manual",
-
 		"https://github.com/CodeEditorLand/Land/blob/main/Documentation/GitHub/Manual.md",
-
 		"Operator and contributor manual",
 	),
-
 	(
 		"Land README",
-
 		"https://github.com/CodeEditorLand/Land/blob/main/README.md",
-
 		"Repository overview",
 	),
 ];
 
-const Tracks:&[(&str, &str)] = &[
-	("`A`", "`Stock-Node` - vanilla `extHost` in [`Cocoon`][Cocoon] and the stock renderer"),
-
-	("`B`", "`Rust-native` - [`Mountain`][Mountain] owns the backend enlarge path over the generated bridge"),
-
+const Tracks: &[(&str, &str)] = &[
+	(
+		"`A`",
+		"`Stock-Node` - vanilla `extHost` in [`Cocoon`][Cocoon] and the stock renderer",
+	),
+	(
+		"`B`",
+		"`Rust-native` - [`Mountain`][Mountain] owns the backend enlarge path over the generated bridge",
+	),
 	("`S`", "`Sky-direct` - call via `__CEL_SERVICES__.*` workbench accessor"),
 ];
 
-fn Clean(Text:&str) -> String {
-
-	Text
-		.replace('|', "/")
-		.replace(['\n', '\r'], " ")
-		.trim()
-		.to_string()
+fn Clean(Text: &str) -> String {
+	Text.replace('|', "/").replace(['\n', '\r'], " ").trim().to_string()
 }
 
-fn Implementation_Meaning(Label:&str) -> &'static str {
-
+fn Implementation_Meaning(Label: &str) -> &'static str {
 	match Label {
-		"Native" => "Native host-boundary provider bound by a generated adapter",
+		"Native" => {
+			"Native host-boundary provider bound by a generated adapter"
+		},
 
 		"Bridge" => "Generated bridge plumbing over a typed shared owner",
 
-		"Stock" => "Stock upstream behavior owned 1:1 by the pinned VS Code tree",
+		"Stock" => {
+			"Stock upstream behavior owned 1:1 by the pinned VS Code tree"
+		},
 
 		"FallbackOnly" => "Fallback path only; primary coverage is missing",
 
@@ -155,23 +118,27 @@ fn Implementation_Meaning(Label:&str) -> &'static str {
 	}
 }
 
-fn Class_Meaning(Label:&str) -> &'static str {
-
+fn Class_Meaning(Label: &str) -> &'static str {
 	match Label {
-		"Stock" => "Stock upstream behavior; all operations of the feature resolve to stock",
+		"Stock" => {
+			"Stock upstream behavior; all operations of the feature resolve to stock"
+		},
 
-		"NativeGlue" => "Shared native host-boundary owner (Rust host, external service or pin staging)",
+		"NativeGlue" => {
+			"Shared native host-boundary owner (Rust host, external service or pin staging)"
+		},
 
 		"Disabled" => "Explicit typed disable with a reason",
 
-		"Gap" => "Missing coverage evidence; the cell names the owner that must close it",
+		"Gap" => {
+			"Missing coverage evidence; the cell names the owner that must close it"
+		},
 
 		_ => "Unknown class",
 	}
 }
 
-fn Provider_Status(Provider:&str) -> &'static str {
-
+fn Provider_Status(Provider: &str) -> &'static str {
 	use Common::Surface::State::Implementation;
 
 	match Provider {
@@ -186,10 +153,9 @@ fn Provider_Status(Provider:&str) -> &'static str {
 }
 
 fn Effective_Providers(
-	Rows:&[Store::Derived::Row::DerivedRowType],
+	Rows: &[Store::Derived::Row::DerivedRowType],
 ) -> BBTreeMap<String, (String, String, String)> {
-
-	let mut Map:BBTreeMap<String, (String, String, String)> = BBTreeMap::new();
+	let mut Map: BBTreeMap<String, (String, String, String)> = BBTreeMap::new();
 
 	for Row in Rows {
 		let Surface = Row.Column_Text("Surface");
@@ -213,7 +179,7 @@ fn Effective_Providers(
 		match Kind.as_str() {
 			"Generated" | "Override" => {
 				Map.insert(Surface, (Provider, Tile, Reason));
-			}
+			},
 
 			"Native" => {
 				let Provider = match Provider.is_empty() {
@@ -223,7 +189,7 @@ fn Effective_Providers(
 				};
 
 				Map.insert(Surface, (Provider, Tile, Reason));
-			}
+			},
 
 			_ => {},
 		}
@@ -238,16 +204,15 @@ fn Effective_Providers(
 ///
 /// Returns a message when the knowledge store, a required fact, a required
 /// derived row kind or the gap register is absent or unreadable.
-pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
-
+pub(super) fn Document(Root: &Path) -> Result<Rendered, String> {
 	use Common::Surface::State::{Implementation, Verification};
 
-	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Store_Path =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if !Store_Path.is_file() {
 		return Err(format!(
 			"Target/Knowledge.redb is absent at {}; run `Rest Inspect Fact` and `Maintain Build` first",
-
 			Store_Path.display()
 		));
 	}
@@ -327,35 +292,34 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	let Gap_Rows = super::GapRegister::Derive(Root)
 		.map_err(|Why| format!("gap register: {Why}"))?
-		.ok_or_else(|| String::from("gap register: Target/Knowledge.redb is absent"))?;
+		.ok_or_else(|| {
+			String::from("gap register: Target/Knowledge.redb is absent")
+		})?;
 
 	let Effective = Effective_Providers(&Surface_Rows);
 
 	// --- section 1 operations grouped by namespace ----------------------
- 	/// Internal render-time grouping accumulator for one API operation; not a
- 	/// domain row or Container body.
+	/// Internal render-time grouping accumulator for one API operation; not a
+	/// domain row or Container body.
 	struct Operation {
-		Key:String,
+		Key: String,
 
-		Surface:String,
+		Surface: String,
 
-		Provider:String,
+		Provider: String,
 
-		Status:&'static str,
+		Status: &'static str,
 
-		Evidence:String,
+		Evidence: String,
 	}
 
-	let mut Namespaces:BBTreeMap<String, Vec<Operation>> = BBTreeMap::new();
+	let mut Namespaces: BBTreeMap<String, Vec<Operation>> = BBTreeMap::new();
 
 	for Row in &Api {
 		let Key = Row.Key.clone();
 
-		let Namespace = Key
-			.split('.')
-			.next()
-			.map(str::to_string)
-			.unwrap_or_default();
+		let Namespace =
+			Key.split('.').next().map(str::to_string).unwrap_or_default();
 
 		let Surface = format!("VSCodeAPI/{}", Key.replacen('.', "/", 1));
 
@@ -371,9 +335,7 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 		let Evidence = format!(
 			"Derived.Surface provider={Provider} tile={} reason={}",
-
 			if Tile.is_empty() { "-" } else { Tile.as_str() },
-
 			if Reason.is_empty() { "-" } else { Reason.as_str() }
 		);
 
@@ -394,7 +356,7 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	let Groups = Namespaces.len();
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	// --- table of contents ----------------------------------------------
 	Out.push(String::from(Toc_Heading));
@@ -403,30 +365,19 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	for (Index, (Label, Anchor)) in [
 		("Dual-track routing", "#dual-track-routing"),
-
 		("Legend", "#legend"),
-
 		("Coverage summary", "#coverage-summary"),
-
 		("Top-level namespaces", "#1-top-level-namespaces"),
-
 		("Domain-grouped primary matrix", "#2-domain-grouped-primary-matrix"),
-
 		("Extension-host protocol", "#3-extension-host-protocol"),
-
 		("Native acceleration", "#4-native-acceleration"),
-
 		("Verification", "#5-verification"),
-
 		("Gap register", "#6-gap-register"),
-
 		("Feature/capability matrix", "#7-featurecapability-matrix"),
-
 		("Related Documentation", "#related-documentation"),
 	]
 	.iter()
 	.enumerate()
-
 	{
 		Out.push(format!("{}. [{Label}]({Anchor})", Index + 1));
 	}
@@ -444,11 +395,17 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(String::from("Routing follows the generated bridge: the stock"));
 
-	Out.push(String::from("extension host and workbench own upstream behavior, the"));
+	Out.push(String::from(
+		"extension host and workbench own upstream behavior, the",
+	));
 
-	Out.push(String::from("Rust host boundary owns irreducible native actions and"));
+	Out.push(String::from(
+		"Rust host boundary owns irreducible native actions and",
+	));
 
-	Out.push(String::from("every variant selects from the same generated contract."));
+	Out.push(String::from(
+		"every variant selects from the same generated contract.",
+	));
 
 	Out.push(String::new());
 
@@ -474,7 +431,9 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(String::from("        EH->>Ct: MainContext proxy call"));
 
-	Out.push(String::from("        Ct->>Mt: generated bridge envelope (Relay)"));
+	Out.push(String::from(
+		"        Ct->>Mt: generated bridge envelope (Relay)",
+	));
 
 	Out.push(String::from("        Mt->>Sk: sky:// channel or Tauri event"));
 
@@ -492,7 +451,9 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(String::from("        EH->>Mt: generic bridge envelope"));
 
-	Out.push(String::from("        Mt->>Mt: native filesystem / process / terminal / search / git"));
+	Out.push(String::from(
+		"        Mt->>Mt: native filesystem / process / terminal / search / git",
+	));
 
 	Out.push(String::from("        Mt-->>EH: bridge response"));
 
@@ -533,7 +494,9 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(String::new());
 
-	Out.push(String::from("Status vocabulary: closed `Common::Surface::State::Implementation` values."));
+	Out.push(String::from(
+		"Status vocabulary: closed `Common::Surface::State::Implementation` values.",
+	));
 
 	Out.push(String::new());
 
@@ -580,7 +543,7 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(String::new());
 
-	let mut Status_Counts:BBTreeMap<&'static str, usize> = BBTreeMap::new();
+	let mut Status_Counts: BBTreeMap<&'static str, usize> = BBTreeMap::new();
 
 	for Rows in Namespaces.values() {
 		for Operation in Rows {
@@ -588,46 +551,38 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 		}
 	}
 
-	let mut Status_Rows:Vec<Vec<String>> = Vec::new();
+	let mut Status_Rows: Vec<Vec<String>> = Vec::new();
 
 	for Status in Implementation::Enum::ALL {
 		let Label = Status.As_Str();
 
 		Status_Rows.push(vec![
 			format!("`{Label}`"),
-
 			Status_Counts.get(Label).copied().unwrap_or(0).to_string(),
 		]);
 	}
 
 	Out.extend(super::Render(
 		&[String::from("Status"), String::from("Operations")],
-
 		&Status_Rows,
 	));
 
 	Out.push(String::new());
 
-	let Namespace_Headers:Vec<String> = vec![
+	let Namespace_Headers: Vec<String> = vec![
 		String::from("Namespace group"),
-
 		String::from("Operations"),
-
 		String::from("Stock"),
-
 		String::from("Native"),
-
 		String::from("Disabled"),
-
 		String::from("Missing"),
-
 		String::from("Other"),
-];
+	];
 
-	let mut Namespace_Rows:Vec<Vec<String>> = Vec::new();
+	let mut Namespace_Rows: Vec<Vec<String>> = Vec::new();
 
 	for (Namespace, Rows) in &Namespaces {
-		let Count = |Label:&str| {
+		let Count = |Label: &str| {
 			Rows.iter().filter(|Each| Each.Status == Label).count()
 		};
 
@@ -639,21 +594,16 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 		let Missing = Count(Implementation::Enum::Missing.As_Str());
 
-		let Other = Rows.len().saturating_sub(Stock + Native + Disabled + Missing);
+		let Other =
+			Rows.len().saturating_sub(Stock + Native + Disabled + Missing);
 
 		Namespace_Rows.push(vec![
 			format!("`vscode.{Namespace}`"),
-
 			Rows.len().to_string(),
-
 			Stock.to_string(),
-
 			Native.to_string(),
-
 			Disabled.to_string(),
-
 			Missing.to_string(),
-
 			Other.to_string(),
 		]);
 	}
@@ -676,30 +626,22 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 		Out.push(String::new());
 
-		let Headers:Vec<String> = vec![
+		let Headers: Vec<String> = vec![
 			String::from("Operation"),
-
 			String::from("Surface"),
-
 			String::from("Provider"),
-
 			String::from("Status"),
-
 			String::from("Evidence"),
 		];
 
-		let Table_Rows:Vec<Vec<String>> = Rows
+		let Table_Rows: Vec<Vec<String>> = Rows
 			.iter()
 			.map(|Each| {
 				vec![
 					Clean(&format!("`vscode.{}`", Each.Key)),
-
 					Clean(&format!("`{}`", Each.Surface)),
-
 					Clean(&Each.Provider),
-
 					Clean(Each.Status),
-
 					Clean(&Each.Evidence),
 				]
 			})
@@ -719,15 +661,19 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(String::new());
 
-	Out.push(String::from("Canonical `Derived.Container` surface rows grouped by surface"));
+	Out.push(String::from(
+		"Canonical `Derived.Container` surface rows grouped by surface",
+	));
 
-	Out.push(String::from("domain (`Kind`); the primary track is derived from the row's"));
+	Out.push(String::from(
+		"domain (`Kind`); the primary track is derived from the row's",
+	));
 
 	Out.push(String::from("closed implementation state and owner plane."));
 
 	Out.push(String::new());
 
-	let mut Domains:BBTreeMap<String, [usize; 6]> = BBTreeMap::new();
+	let mut Domains: BBTreeMap<String, [usize; 6]> = BBTreeMap::new();
 
 	for Row in &Container_Rows {
 		let Kind = Row.Column_Text("Kind");
@@ -763,38 +709,26 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 		}
 	}
 
-	let Domain_Headers:Vec<String> = vec![
+	let Domain_Headers: Vec<String> = vec![
 		String::from("Domain"),
-
 		String::from("Surfaces"),
-
 		String::from("Primary A"),
-
 		String::from("Primary B"),
-
 		String::from("Primary S"),
-
 		String::from("Disabled"),
-
 		String::from("Missing"),
-];
+	];
 
-	let Domain_Rows:Vec<Vec<String>> = Domains
+	let Domain_Rows: Vec<Vec<String>> = Domains
 		.iter()
 		.map(|(Kind, Counts)| {
 			vec![
 				Clean(Kind),
-
 				Counts[0].to_string(),
-
 				Counts[1].to_string(),
-
 				Counts[2].to_string(),
-
 				Counts[3].to_string(),
-
 				Counts[4].to_string(),
-
 				Counts[5].to_string(),
 			]
 		})
@@ -817,7 +751,7 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(String::new());
 
-	let mut Owners:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Owners: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Await_Count = 0usize;
 
@@ -845,7 +779,7 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 		}
 	}
 
-	let mut Protocol_Kinds:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Protocol_Kinds: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Row in &Protocol_Rows {
 		let Kind = Row.Column_Text("RowKind");
@@ -857,22 +791,17 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 		*Protocol_Kinds.entry(Kind).or_insert(0) += 1;
 	}
 
-	let Protocol_Headers:Vec<String> = vec![
-		String::from("Metric"),
+	let Protocol_Headers: Vec<String> =
+		vec![String::from("Metric"), String::from("Count")];
 
-		String::from("Count"),
-];
-
-	let mut Protocol_Table_Rows:Vec<Vec<String>> = vec![
+	let mut Protocol_Table_Rows: Vec<Vec<String>> = vec![
 		vec![String::from("MainThread methods"), Method_Count.to_string()],
-
 		vec![String::from("Reply-routing methods"), Await_Count.to_string()],
-];
+	];
 
 	for (Owner, Count) in &Owners {
 		Protocol_Table_Rows.push(vec![
 			Clean(&format!("MainThread owner `{Owner}`")),
-
 			Count.to_string(),
 		]);
 	}
@@ -880,7 +809,6 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 	for (Kind, Count) in &Protocol_Kinds {
 		Protocol_Table_Rows.push(vec![
 			Clean(&format!("Protocol `{Kind}` rows")),
-
 			Count.to_string(),
 		]);
 	}
@@ -898,49 +826,41 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(String::new());
 
-	Out.push(String::from("Native host-boundary surface rows from `Derived.Container`"));
+	Out.push(String::from(
+		"Native host-boundary surface rows from `Derived.Container`",
+	));
 
-	Out.push(String::from("(`Implementation` `Native` or `Bridge`, owner plane named per row)."));
+	Out.push(String::from(
+		"(`Implementation` `Native` or `Bridge`, owner plane named per row).",
+	));
 
 	Out.push(String::new());
 
-	let Native_Headers:Vec<String> = vec![
+	let Native_Headers: Vec<String> = vec![
 		String::from("Surface"),
-
 		String::from("Owner"),
-
 		String::from("Implementation"),
-
 		String::from("Capability"),
-
 		String::from("Family"),
-
 		String::from("Verification"),
-];
+	];
 
-	let Native_Rows:Vec<Vec<String>> = Container_Rows
+	let Native_Rows: Vec<Vec<String>> = Container_Rows
 		.iter()
 		.filter(|Row| {
 			!Row.Column_Text("Owner").is_empty()
-
 				&& matches!(
 					Row.Column_Text("Implementation").as_str(),
-
 					"Native" | "Bridge"
 				)
 		})
 		.map(|Row| {
 			vec![
 				Clean(&Row.Column_Text("ID")),
-
 				Clean(&Row.Column_Text("Owner")),
-
 				Clean(&Row.Column_Text("Implementation")),
-
 				Clean(&Row.Column_Text("Capability")),
-
 				Clean(&Row.Column_Text("Family")),
-
 				Clean(&Row.Column_Text("Verification")),
 			]
 		})
@@ -950,12 +870,10 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(String::new());
 
-	let Effect_Domains:BBTreeSet<String> = Effects(&Effect_Claims);
+	let Effect_Domains: BBTreeSet<String> = Effects(&Effect_Claims);
 
-	let MainThread_Claims = Effect_Claims
-		.iter()
-		.filter(|Each| Each.Domain == "MainThread")
-		.count();
+	let MainThread_Claims =
+		Effect_Claims.iter().filter(|Each| Each.Domain == "MainThread").count();
 
 	Out.push(format!(
 		"Effect claims: {} claim(s) across {} domain(s); `MainThread` owns {MainThread_Claims} claim(s).",
@@ -976,13 +894,15 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(String::new());
 
-	Out.push(String::from("Closed `Common::Surface::State::Verification` counts over the"));
+	Out.push(String::from(
+		"Closed `Common::Surface::State::Verification` counts over the",
+	));
 
 	Out.push(String::from("canonical `Derived.Container` surface rows."));
 
 	Out.push(String::new());
 
-	let mut Verified:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Verified: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Row in &Container_Rows {
 		if Row.Column_Text("Owner").is_empty() {
@@ -1000,20 +920,16 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 		*Verified.entry(State).or_insert(0) += 1;
 	}
 
-	let Verify_Headers:Vec<String> = vec![
-		String::from("Verification"),
+	let Verify_Headers: Vec<String> =
+		vec![String::from("Verification"), String::from("Surfaces")];
 
-		String::from("Surfaces"),
-];
-
-	let Verify_Rows:Vec<Vec<String>> = Verification::Enum::ALL
+	let Verify_Rows: Vec<Vec<String>> = Verification::Enum::ALL
 		.iter()
 		.map(|State| {
 			let Label = State.As_Str();
 
 			vec![
 				format!("`{Label}`"),
-
 				Verified.get(Label).copied().unwrap_or(0).to_string(),
 			]
 		})
@@ -1043,28 +959,35 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(String::new());
 
-	Out.push(String::from("Derived from `Upstream.VSCodeAPI` + `Derived.Surface`,"));
+	Out.push(String::from(
+		"Derived from `Upstream.VSCodeAPI` + `Derived.Surface`,",
+	));
 
-	Out.push(String::from("`Derived.Protocol`, `Derived.ReactorConformanceCertificate` and"));
+	Out.push(String::from(
+		"`Derived.Protocol`, `Derived.ReactorConformanceCertificate` and",
+	));
 
-	Out.push(String::from("`Derived.FeatureCoverage` rows; `Disabled` rows are explicit typed"));
+	Out.push(String::from(
+		"`Derived.FeatureCoverage` rows; `Disabled` rows are explicit typed",
+	));
 
-	Out.push(String::from("decisions and `Missing` rows are coverage gaps with an owner."));
+	Out.push(String::from(
+		"decisions and `Missing` rows are coverage gaps with an owner.",
+	));
 
 	Out.push(String::new());
 
-	let Gap_Headers:Vec<String> = vec![
+	let Gap_Headers: Vec<String> = vec![
 		String::from("Status"),
-
 		String::from("Item"),
-
 		String::from("Detail"),
-];
+	];
 
-	let Gap_Table_Rows:Vec<Vec<String>> = super::GapRegister::Render(&Gap_Rows)
-		.into_iter()
-		.map(|Row| Row.into_iter().map(|Cell| Clean(&Cell)).collect())
-		.collect();
+	let Gap_Table_Rows: Vec<Vec<String>> =
+		super::GapRegister::Render(&Gap_Rows)
+			.into_iter()
+			.map(|Row| Row.into_iter().map(|Cell| Clean(&Cell)).collect())
+			.collect();
 
 	Out.extend(super::Render(&Gap_Headers, &Gap_Table_Rows));
 
@@ -1081,11 +1004,11 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	let mut Feature_Count = 0usize;
 
-	let mut Class_Counts:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Class_Counts: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Cell_Groups:BBTreeSet<String> = BBTreeSet::new();
+	let mut Cell_Groups: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Cell_Profiles:BBTreeSet<String> = BBTreeSet::new();
+	let mut Cell_Profiles: BBTreeSet<String> = BBTreeSet::new();
 
 	for Row in &Coverage_Rows {
 		Feature_Count += 1;
@@ -1103,10 +1026,8 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 		Cell_Profiles.insert(Row.Column_Text("Variant"));
 	}
 
-	let Feature_Ids:BBTreeSet<String> = Feature_Rows
-		.iter()
-		.map(|Row| Row.Column_Text("FeatureID"))
-		.collect();
+	let Feature_Ids: BBTreeSet<String> =
+		Feature_Rows.iter().map(|Row| Row.Column_Text("FeatureID")).collect();
 
 	Out.push(format!(
 		"{} feature area(s) across {} cell(s), {} profile(s) and {} variant group(s).",
@@ -1122,24 +1043,21 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(String::new());
 
-	let Class_Headers:Vec<String> = vec![
-		String::from("Class"),
+	let Class_Headers: Vec<String> =
+		vec![String::from("Class"), String::from("Cells")];
 
-		String::from("Cells"),
-];
+	let Class_Rows: Vec<Vec<String>> =
+		::FeatureCoverage::Model::CoverageClass::All()
+			.iter()
+			.map(|Class| {
+				let Label = Class.Key();
 
-	let Class_Rows:Vec<Vec<String>> = ::FeatureCoverage::Model::CoverageClass::All()
-		.iter()
-		.map(|Class| {
-			let Label = Class.Key();
-
-			vec![
-				format!("`{Label}`"),
-
-				Class_Counts.get(Label).copied().unwrap_or(0).to_string(),
-			]
-		})
-		.collect();
+				vec![
+					format!("`{Label}`"),
+					Class_Counts.get(Label).copied().unwrap_or(0).to_string(),
+				]
+			})
+			.collect();
 
 	Out.extend(super::Render(&Class_Headers, &Class_Rows));
 
@@ -1149,34 +1067,24 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(String::new());
 
-	let Feature_Headers:Vec<String> = vec![
+	let Feature_Headers: Vec<String> = vec![
 		String::from("Feature"),
-
 		String::from("Kind"),
-
 		String::from("Capability"),
-
 		String::from("Owner class"),
-
 		String::from("Disabled reason"),
-
 		String::from("Evidence"),
-];
+	];
 
-	let Feature_Table_Rows:Vec<Vec<String>> = Feature_Rows
+	let Feature_Table_Rows: Vec<Vec<String>> = Feature_Rows
 		.iter()
 		.map(|Row| {
 			vec![
 				Clean(&format!("`{}`", Row.Column_Text("FeatureID"))),
-
 				Clean(&Row.Column_Text("Kind")),
-
 				Clean(&Row.Column_Text("Capability")),
-
 				Clean(&Row.Column_Text("OwnerClass")),
-
 				Clean(&Row.Column_Text("DisabledReason")),
-
 				Clean(&Row.Column_Text("Evidence")),
 			]
 		})
@@ -1190,7 +1098,8 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 
 	Out.push(String::new());
 
-	let mut Matrix:BBTreeMap<(String, String), BBTreeSet<String>> = BBTreeMap::new();
+	let mut Matrix: BBTreeMap<(String, String), BBTreeSet<String>> =
+		BBTreeMap::new();
 
 	for Row in &Coverage_Rows {
 		Matrix
@@ -1199,20 +1108,20 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 			.insert(Row.Column_Text("Class"));
 	}
 
-	let Explicit_Groups:Vec<String> = Cell_Groups.iter().cloned().collect();
+	let Explicit_Groups: Vec<String> = Cell_Groups.iter().cloned().collect();
 
-	let mut Group_Headers:Vec<String> = vec![String::from("Feature")];
+	let mut Group_Headers: Vec<String> = vec![String::from("Feature")];
 
 	for Group in &Explicit_Groups {
 		Group_Headers.push(Clean(Group));
 	}
 
-	let mut Group_Rows:Vec<Vec<String>> = Vec::new();
+	let mut Group_Rows: Vec<Vec<String>> = Vec::new();
 
 	for Row in &Feature_Rows {
 		let FeatureID = Row.Column_Text("FeatureID");
 
-		let mut Cells_Out:Vec<String> = vec![Clean(&format!("`{FeatureID}`"))];
+		let mut Cells_Out: Vec<String> = vec![Clean(&format!("`{FeatureID}`"))];
 
 		for Group in &Explicit_Groups {
 			let Classes = Matrix
@@ -1227,16 +1136,18 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 			}
 
 			if Classes.len() == 1 {
-				Cells_Out.push(Classes.iter().next().cloned().unwrap_or_default());
+				Cells_Out
+					.push(Classes.iter().next().cloned().unwrap_or_default());
 
 				continue;
 			}
 
-			let Ordered:Vec<String> = ::FeatureCoverage::Model::CoverageClass::All()
-				.iter()
-				.map(|Each| Each.Key().to_string())
-				.filter(|Each| Classes.contains(Each))
-				.collect();
+			let Ordered: Vec<String> =
+				::FeatureCoverage::Model::CoverageClass::All()
+					.iter()
+					.map(|Each| Each.Key().to_string())
+					.filter(|Each| Classes.contains(Each))
+					.collect();
 
 			Cells_Out.push(Ordered.join("/"));
 		}
@@ -1276,11 +1187,10 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 		Out.push(format!("[{Key}]: {Target}"));
 	}
 
-	Ok(Rendered { Lines:Out, Operations, Groups })
+	Ok(Rendered { Lines: Out, Operations, Groups })
 }
 
-fn Effects(Rows:&[Store::Upstream::EffectClaim::Type]) -> BBTreeSet<String> {
-
+fn Effects(Rows: &[Store::Upstream::EffectClaim::Type]) -> BBTreeSet<String> {
 	Rows.iter().map(|Each| Each.Domain.clone()).collect()
 }
 

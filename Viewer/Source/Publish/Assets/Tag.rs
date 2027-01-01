@@ -2,4 +2,4 @@
 
 /// The image tag this repository builds and runs; the compose stack names the
 /// same image, so the two paths cannot produce two different ones.
-pub(in crate::Publish) const Const:&str = "land-console-viewer:local";
+pub(in crate::Publish) const Const: &str = "land-console-viewer:local";

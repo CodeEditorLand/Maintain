@@ -4,7 +4,6 @@
 /// tree.
 #[test]
 fn Carries_The_Work_Tree_When_The_Branch_Is_Standing() {
-
 	let At = crate::Support::Scratch::Fn("rebase-standing");
 
 	let Handle = crate::Support::Opened::Fn(&At);
@@ -23,23 +22,18 @@ fn Carries_The_Work_Tree_When_The_Branch_Is_Standing() {
 
 	assert_eq!(
 		Handle.head().expect("head").shorthand().expect("name"),
-
 		"Integration",
-
 		"the branch the repository stands on is kept"
 	);
 
 	assert_eq!(
 		crate::Support::Tip::Fn(&Handle, "Integration"),
-
 		crate::Support::Tip::Fn(&Handle, "Current"),
-
 		"the standing branch caught up"
 	);
 
 	assert!(
 		At.join("C.txt").exists(),
-
 		"the work tree followed the branch it stands on"
 	);
 }

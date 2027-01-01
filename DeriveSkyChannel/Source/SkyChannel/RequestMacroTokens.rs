@@ -7,15 +7,14 @@
 
 /// Descend into the groups of a macro token stream for `RequestCollector`.
 pub fn Fn(
-	Tokens:&proc_macro2::TokenStream,
+	Tokens: &proc_macro2::TokenStream,
 
-	File:&str,
+	File: &str,
 
-	Events:&[Event::ProjectEventRow],
+	Events: &[Event::ProjectEventRow],
 
-	Found:&mut Vec<Emit::ProjectEmit>,
+	Found: &mut Vec<Emit::ProjectEmit>,
 ) {
-
 	for Tree in Tokens.clone() {
 		let Group = match Tree {
 			proc_macro2::TokenTree::Group(Value) => Value,
@@ -33,6 +32,6 @@ pub fn Fn(
 	}
 }
 
-use crate::SkyChannel::Project::Emit;
-
 use ::DeriveChannel::Channel::Project::Event;
+
+use crate::SkyChannel::Project::Emit;

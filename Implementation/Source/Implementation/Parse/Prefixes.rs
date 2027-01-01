@@ -10,9 +10,8 @@
 //!   contract.
 
 /// Every `starts_with("...")` prefix literal in a source text.
-pub fn Fn(Text:&str) -> BBTreeSet<String> {
-
-	let mut Out:BBTreeSet<String> = BBTreeSet::new();
+pub fn Fn(Text: &str) -> BBTreeSet<String> {
+	let mut Out: BBTreeSet<String> = BBTreeSet::new();
 
 	for Part in Text.split("starts_with(\"").skip(1) {
 		if let Some(End) = Part.find('"') {

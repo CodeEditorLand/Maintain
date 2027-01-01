@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveDTO::DTO::Derive::Surface`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveDTO::DTO::Derive::Surface`; the parent module owns the
+//!   shared contract.
 
 /// Resolve one Mapped `Common` target (`Family::DTO::Path`).
 ///
@@ -15,12 +15,11 @@
 ///
 /// Returns a message when the target is malformed or names no declared item.
 pub fn Fn<'Each>(
-	Project:&'Each Project,
+	Project: &'Each Project,
 
-	Common:&str,
+	Common: &str,
 ) -> Result<&'Each Item_Model, String> {
-
-	let Parts:Vec<&str> = Common.split("::").collect();
+	let Parts: Vec<&str> = Common.split("::").collect();
 
 	if Parts.len() < 3 || Parts[1] != "DTO" {
 		return Err(format!(
@@ -44,5 +43,8 @@ pub fn Fn<'Each>(
 
 use crate::DTO::{
 	Manifest::Family::ManifestFamilyRow as Family,
-	Model::{Item_Model::ModelItem_Model as Item_Model, Project::ModelProject as Project},
+	Model::{
+		Item_Model::ModelItem_Model as Item_Model,
+		Project::ModelProject as Project,
+	},
 };

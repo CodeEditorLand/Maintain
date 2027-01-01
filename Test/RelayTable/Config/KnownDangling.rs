@@ -5,4 +5,4 @@
 /// `MainThreadDiagnosticsShape.clear` are now exact `EffectClaims` rows, so the
 /// dangling set is empty; the constant stays as the strict assertion's
 /// allowlist and must not grow.
-pub(crate) const Const:&[&str] = &[];
+pub(crate) const Const: &[&str] = &[];

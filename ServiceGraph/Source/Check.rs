@@ -20,12 +20,10 @@
 
 /// Run the static service-graph check and return a shared Validate report.
 pub fn Run(Root: &std::path::Path) -> ::ValidateModel::Report::Report {
-
 	let mut Report = ::ValidateModel::Report::Report::New("service-graph");
 
 	match crate::Validate::Fn(
 		Root,
-
 		&crate::Options::ServiceGraphOptionsRow::default(),
 	) {
 		Ok(Result) => {
@@ -51,15 +49,10 @@ pub fn Run(Root: &std::path::Path) -> ::ValidateModel::Report::Report {
 
 			let Detail = format!(
 				"{} services, {} registrations, {} findings ({} errors, {} warnings)",
-
 				Result.Summary.facts.services,
-
 				Result.Summary.workbench.registrations,
-
 				Result.Findings.len(),
-
 				Errors,
-
 				Warnings
 			);
 

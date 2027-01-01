@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path, Scope::KnowledgeScopeEnum) -> Result::Type<Type>`: opens a database read-only,
-//!   reads and decodes its metadata record, checks its schema and scope, and
-//!   returns a handle only when both match.
+//! - `Fn(Path, Scope::KnowledgeScopeEnum) -> Result::Type<Type>`: opens a
+//!   database read-only, reads and decodes its metadata record, checks its
+//!   schema and scope, and returns a handle only when both match.
 //! - Refuses a missing metadata record, a metadata record that does not decode,
 //!   a schema mismatch, or a scope mismatch (mechanism: `Result` returns
 //!   `Enum::Knowledge`).
@@ -21,22 +21,18 @@
 /// record is absent or does not decode, or its schema or scope differs from the
 /// requested one.
 pub fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Scope:Scope::KnowledgeScopeEnum,
+	Scope: Scope::KnowledgeScopeEnum,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<KnowledgeReader> {
-
 	let Store = ReadOnly::KnowledgeReadOnly::Open(Path)?;
 
 	let Bytes = M!(Take_Some_Or(
 		Store.Read(
 			Table::Foundation::Identity::Metadata::Const,
-
 			Table::Foundation::Identity::MetadataKey::Const
 		)?,
-
 		Each,
-
 		{
 			return Err(RuntimeErrorEnum::Knowledge(format!(
 				"{}: no metadata record; the file cannot state its schema or \
@@ -46,19 +42,22 @@ pub fn Fn(
 		}
 	));
 
-	let Value = M!(Take_Ok(Tabular::Record::Codec::Decode_Value(&Bytes), Each, Each, {
-		return Err(RuntimeErrorEnum::Knowledge(format!(
-			"{}: metadata does not decode: {Each}",
+	let Value = M!(Take_Ok(
+		Tabular::Record::Codec::Decode_Value(&Bytes),
+		Each,
+		Each,
+		{
+			return Err(RuntimeErrorEnum::Knowledge(format!(
+				"{}: metadata does not decode: {Each}",
+				Path.display()
+			)));
+		}
+	));
 
-			Path.display()
-		)));
-	}));
-
-	let Metadata:Metadata::RecordMetadata =
+	let Metadata: Metadata::RecordMetadata =
 		M!(Take_Ok(serde_json::from_value(Value), Each, Each, {
 			return Err(RuntimeErrorEnum::Knowledge(format!(
 				"{}: metadata does not decode: {Each}",
-
 				Path.display()
 			)));
 		}));
@@ -69,11 +68,8 @@ pub fn Fn(
 		false => {
 			return Err(RuntimeErrorEnum::Knowledge(format!(
 				"{}: schema `{}` is not `{}`",
-
 				Path.display(),
-
 				Metadata.Schema,
-
 				Schema::Const
 			)));
 		},
@@ -85,11 +81,8 @@ pub fn Fn(
 		false => {
 			return Err(RuntimeErrorEnum::Knowledge(format!(
 				"{}: scope `{}` was opened as `{}`",
-
 				Path.display(),
-
 				Metadata.Scope,
-
 				Scope.Text()
 			)));
 		},
@@ -109,5 +102,4 @@ use crate::{
 	Record::{Metadata, Schema},
 	Scope,
 };
-
 use super::KnowledgeReader;

@@ -2,15 +2,11 @@
 
 /// The record this checkout produces.
 pub(crate) fn Fn() -> IdentityIdentity {
-
 	Capture::Fn(&crate::Support::InventoryOf::Fn(), Environment)
 		.expect("the capture reads this package")
 		.0
 }
 
-use Identity::{
-	Capture,
-	IdentityIdentity,
-};
+use Identity::{Capture, IdentityIdentity};
 
 use crate::Support::Environment::Fn as Environment;

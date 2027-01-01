@@ -16,34 +16,20 @@
 //! - A constant list; `Manifest::Deps_Of::Fn` reads it.
 
 /// Crates Maintain must never depend on.
-pub const Const:[&str; 15] = [
+pub const Const: [&str; 15] = [
 	"Water",
-
 	"Schema",
-
 	"Policy",
-
 	"Extension",
-
 	"Harness",
-
 	"Shock",
-
 	"Coverage",
-
 	"Parity",
-
 	"Reverse",
-
 	"Flow",
-
 	"Addon",
-
 	"Script",
-
 	"Keys",
-
 	"Research",
-
 	"Driver",
 ];

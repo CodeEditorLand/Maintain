@@ -6,21 +6,23 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns
+//!   the shared contract.
 
 /// Finds the last `let <Variable> = <rhs>;` before `Before`.
-pub fn Fn(Text:&str, Variable:&str, Before:usize) -> Option<(usize, String)> {
-
+pub fn Fn(
+	Text: &str,
+	Variable: &str,
+	Before: usize,
+) -> Option<(usize, String)> {
 	let Source = format!(
 		r"let\s+{}\s*(?::[^=]+)?=\s*([\s\S]*?);",
-
 		regex::escape(Variable)
 	);
 
 	let Pattern = Hosted::Regex::Compile::Fn(&Source).ok()?;
 
-	let mut Found:Option<(usize, String)> = None;
+	let mut Found: Option<(usize, String)> = None;
 
 	for Each in Pattern.captures_iter(Text) {
 		let Whole = Each.get(0)?;

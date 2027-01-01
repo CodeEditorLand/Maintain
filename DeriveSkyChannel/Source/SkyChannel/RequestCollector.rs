@@ -12,8 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf module of `DeriveSkyChannel::SkyChannel`; the parent
-//!   module owns the shared contract.
+//! - One leaf module of `DeriveSkyChannel::SkyChannel`; the parent module owns
+//!   the shared contract.
 
 #[path = "RequestCollector/ImplVisit.rs"]
 pub mod ImplVisit;

@@ -2,25 +2,28 @@
 //!
 //! ## Contract
 //!
-//! - Edges(Rows) -> Result<Vec<EdgeRow>, String> builds the canonical descriptor graph
-//!   through Common::Surface::Gap::Graph::Build (the ONE relation derivation owner) and
-//!   projects its typed Link<R> vectors (Owns/Encodes/Routes/Guards/Verifies/Implements/
-//!   Projects/Derives/Profiles/Versions/Measures) into canonical Container edge rows
-//!   (EdgeRow = Common::Notice::Container<EdgeKind>, body EdgeFields { Relation:
-//!   Common::Notice::RelationKind::Enum, Source, Target, Label }). No second relation
-//!   mapping exists.
-//! - Validate(Rows, Edges) validates rows through Surface::Validate::Rows/Notice_Row,
-//!   builds and evaluates the canonical graph (Gap::Graph::Build/Evaluate), derives the
-//!   expected edges from the graph and requires 1:1 Link equality (missing, extra,
-//!   duplicate, empty or orphan edges refused).
-//! - Derived_Rows(Edges, Digest) publishes one RowKind = "Edge" row per edge and one
-//!   GraphSummary row (ContainerCount Total, ContainerWeight Weight) into
-//!   Store::Derived::Kind::Container.
-//! - RenderRust(Edges) / RenderTs(Edges) emit the typed edge constants, canonical
-//!   Common::Notice::Link<R> accessors, the graph evaluator and the consumer lookups
-//!   (Row_Of, Owner_Of, Codec_Of, Route_Of, Effect_Policy_Of, Owner_Gate, Admit_Owner; TS
-//!   SurfaceRowOf, SurfaceOwnerOf, SurfaceCodecOf, SurfaceRouteOf,
-//!   SurfaceEffectPolicyOf, SurfaceAdmitOwner) over Row.NoticeID/Row.Body.* only.
+//! - Edges(Rows) -> Result<Vec<EdgeRow>, String> builds the canonical
+//!   descriptor graph through Common::Surface::Gap::Graph::Build (the ONE
+//!   relation derivation owner) and projects its typed Link<R> vectors
+//!   (Owns/Encodes/Routes/Guards/Verifies/Implements/
+//!   Projects/Derives/Profiles/Versions/Measures) into canonical Container edge
+//!   rows (EdgeRow = Common::Notice::Container<EdgeKind>, body EdgeFields {
+//!   Relation: Common::Notice::RelationKind::Enum, Source, Target, Label }). No
+//!   second relation mapping exists.
+//! - Validate(Rows, Edges) validates rows through
+//!   Surface::Validate::Rows/Notice_Row, builds and evaluates the canonical
+//!   graph (Gap::Graph::Build/Evaluate), derives the expected edges from the
+//!   graph and requires 1:1 Link equality (missing, extra, duplicate, empty or
+//!   orphan edges refused).
+//! - Derived_Rows(Edges, Digest) publishes one RowKind = "Edge" row per edge
+//!   and one GraphSummary row (ContainerCount Total, ContainerWeight Weight)
+//!   into Store::Derived::Kind::Container.
+//! - RenderRust(Edges) / RenderTs(Edges) emit the typed edge constants,
+//!   canonical Common::Notice::Link<R> accessors, the graph evaluator and the
+//!   consumer lookups (Row_Of, Owner_Of, Codec_Of, Route_Of, Effect_Policy_Of,
+//!   Owner_Gate, Admit_Owner; TS SurfaceRowOf, SurfaceOwnerOf, SurfaceCodecOf,
+//!   SurfaceRouteOf, SurfaceEffectPolicyOf, SurfaceAdmitOwner) over
+//!   Row.NoticeID/Row.Body.* only.
 //! - Shared string escaping comes from Generator::Projection.
 //!
 //! ## Limits
@@ -33,18 +36,18 @@ use Generator::Projection::{Rust_String, TS_String};
 /// Typed edge body row: closed relation marker + source/target/label.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct EdgeFields {
-
 	/// Closed relation marker.
-	pub Relation:Common::Notice::RelationKind::Enum,
+	pub Relation: Common::Notice::RelationKind::Enum,
 
 	/// Source descriptor NoticeID.
-	pub Source:String,
+	pub Source: String,
 
 	/// Typed relation target node identity.
-	pub Target:String,
+	pub Target: String,
 
-	/// Relation label (owner, codec, router identity, guard, test, certificate, ...).
-	pub Label:String,
+	/// Relation label (owner, codec, router identity, guard, test,
+	/// certificate, ...).
+	pub Label: String,
 }
 
 /// Edge Container subject kind: EdgeRow = Common::Notice::Container<EdgeKind>.
@@ -52,7 +55,6 @@ pub struct EdgeFields {
 pub struct EdgeKind;
 
 impl Common::Notice::Kind for EdgeKind {
-
 	type Body = EdgeFields;
 
 	type Status = Common::Notice::NoticeStatus::Enum;
@@ -85,7 +87,7 @@ impl Common::Notice::Kind for EdgeKind {
 
 	type Facets = Common::Notice::NoFacets;
 
-	const Name:&'static str = "SurfaceGraphEdge";
+	const Name: &'static str = "SurfaceGraphEdge";
 }
 
 /// One derived universal Graph edge row: canonical Container row.
@@ -93,42 +95,44 @@ pub type EdgeRow = Common::Notice::Container<EdgeKind>;
 
 /// Builds one canonical edge Container row.
 fn Edge_Row(
-	Relation:Common::Notice::RelationKind::Enum,
+	Relation: Common::Notice::RelationKind::Enum,
 
-	Source:&str,
+	Source: &str,
 
-	Target:String,
+	Target: String,
 
-	Label:String,
+	Label: String,
 ) -> EdgeRow {
-
 	let NoticeID = format!("Edge/{}:{}->{}", Relation.As_Str(), Source, Target);
 
 	EdgeRow::From_Body(
 		NoticeID,
-
-		EdgeFields {
-			Relation,
-			Source:Source.to_string(),
-			Target,
-			Label,
-		},
+		EdgeFields { Relation, Source: Source.to_string(), Target, Label },
 	)
 }
 
-fn Collect_Links<R:Common::Notice::Relation>(Out:&mut Vec<EdgeRow>, Links:&[Common::Notice::Link<R>]) {
-
+fn Collect_Links<R: Common::Notice::Relation>(
+	Out: &mut Vec<EdgeRow>,
+	Links: &[Common::Notice::Link<R>],
+) {
 	for Link in Links {
 		let Body = &Link.Body;
 
-		Out.push(Edge_Row(Body.Relation, &Body.From, Body.To.clone(), Body.Label.clone()));
+		Out.push(Edge_Row(
+			Body.Relation,
+			&Body.From,
+			Body.To.clone(),
+			Body.Label.clone(),
+		));
 	}
 }
 
-/// Projects the canonical Gap::Graph::Struct typed Link<R> vectors into edge rows.
-pub fn Edges_From_Graph(Graph:&Common::Surface::Gap::Graph::GapGraphRow) -> Vec<EdgeRow> {
-
-	let mut Out:Vec<EdgeRow> = Vec::new();
+/// Projects the canonical Gap::Graph::Struct typed Link<R> vectors into edge
+/// rows.
+pub fn Edges_From_Graph(
+	Graph: &Common::Surface::Gap::Graph::GapGraphRow,
+) -> Vec<EdgeRow> {
+	let mut Out: Vec<EdgeRow> = Vec::new();
 
 	Collect_Links(&mut Out, &Graph.Owns);
 
@@ -156,9 +160,10 @@ pub fn Edges_From_Graph(Graph:&Common::Surface::Gap::Graph::GapGraphRow) -> Vec<
 }
 
 /// Builds the canonical descriptor graph and emits its typed edge rows.
-pub fn Edges(Rows:&[Common::Notice::SurfaceDescriptor]) -> Result<Vec<EdgeRow>, String> {
-
-	let Bodies:Vec<Common::Surface::Descriptor::Struct> =
+pub fn Edges(
+	Rows: &[Common::Notice::SurfaceDescriptor],
+) -> Result<Vec<EdgeRow>, String> {
+	let Bodies: Vec<Common::Surface::Descriptor::Struct> =
 		Rows.iter().map(|Row| Row.Body.clone()).collect();
 
 	let Graph = Common::Surface::Gap::Graph::Build(&Bodies)?;
@@ -169,12 +174,11 @@ pub fn Edges(Rows:&[Common::Notice::SurfaceDescriptor]) -> Result<Vec<EdgeRow>, 
 /// Validates rows and generated edges through the canonical graph evaluator and
 /// requires the generated edges to equal the graph-derived edges 1:1.
 pub fn Validate(
-	Rows:&[Common::Notice::SurfaceDescriptor],
+	Rows: &[Common::Notice::SurfaceDescriptor],
 
-	Edges:&[EdgeRow],
+	Edges: &[EdgeRow],
 ) -> Result<(), String> {
-
-	let Bodies:Vec<Common::Surface::Descriptor::Struct> =
+	let Bodies: Vec<Common::Surface::Descriptor::Struct> =
 		Rows.iter().map(|Row| Row.Body.clone()).collect();
 
 	Common::Surface::Validate::Rows(&Bodies)?;
@@ -187,39 +191,35 @@ pub fn Validate(
 
 	let _Measured = Common::Surface::Gap::Graph::Evaluate(&Graph)?;
 
-	let mut Expected:BTreeSet<(String, String, String, String)> = BTreeSet::new();
+	let mut Expected: BTreeSet<(String, String, String, String)> =
+		BTreeSet::new();
 
 	for Each in Edges_From_Graph(&Graph) {
 		let Body = &Each.Body;
 
 		Expected.insert((
 			Body.Relation.As_Str().to_string(),
-
 			Body.Source.clone(),
-
 			Body.Target.clone(),
-
 			Body.Label.clone(),
 		));
 	}
 
-	let Surface_IDs:BTreeSet<&str> = Rows.iter().map(|Row| Row.NoticeID.as_str()).collect();
+	let Surface_IDs: BTreeSet<&str> =
+		Rows.iter().map(|Row| Row.NoticeID.as_str()).collect();
 
-	let mut Actual:BTreeSet<(String, String, String, String)> = BTreeSet::new();
+	let mut Actual: BTreeSet<(String, String, String, String)> =
+		BTreeSet::new();
 
 	for Each in Edges {
 		let Body = &Each.Body;
 
 		if Body.Source.trim().is_empty()
-
 			|| Body.Target.trim().is_empty()
-
 			|| Body.Label.trim().is_empty()
-
 		{
 			return Err(format!(
 				"surface-graph: edge '{}' -> '{}' has an empty endpoint or label",
-
 				Body.Source, Body.Target
 			));
 		}
@@ -227,24 +227,21 @@ pub fn Validate(
 		if !Surface_IDs.contains(Body.Source.as_str()) {
 			return Err(format!(
 				"surface-graph: edge '{}' -> '{}' has no descriptor row source",
-
 				Body.Source, Body.Target
 			));
 		}
 
 		if !Actual.insert((
 			Body.Relation.As_Str().to_string(),
-
 			Body.Source.clone(),
-
 			Body.Target.clone(),
-
 			Body.Label.clone(),
 		)) {
 			return Err(format!(
 				"surface-graph: duplicate edge '{}' -> '{}' ({})",
-
-				Body.Source, Body.Target, Body.Relation.As_Str()
+				Body.Source,
+				Body.Target,
+				Body.Relation.As_Str()
 			));
 		}
 	}
@@ -252,7 +249,6 @@ pub fn Validate(
 	if let Some(Missing) = Expected.difference(&Actual).next() {
 		return Err(format!(
 			"surface-graph: missing edge '{}': {} -> {} (label '{}')",
-
 			Missing.0, Missing.1, Missing.2, Missing.3
 		));
 	}
@@ -260,7 +256,6 @@ pub fn Validate(
 	if let Some(Extra) = Actual.difference(&Expected).next() {
 		return Err(format!(
 			"surface-graph: unexpected edge '{}': {} -> {} (label '{}')",
-
 			Extra.0, Extra.1, Extra.2, Extra.3
 		));
 	}
@@ -270,43 +265,40 @@ pub fn Validate(
 
 /// Projects generated edges to Store::Derived::Kind::Container rows
 /// (RowKind = "Edge") plus one GraphSummary row.
-pub fn Derived_Rows(Edges:&[EdgeRow], Source_Digest:&str) -> Vec<Store::Derived::Row::DerivedRowType> {
-
+pub fn Derived_Rows(
+	Edges: &[EdgeRow],
+	Source_Digest: &str,
+) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let Provenance = "Maintain.Codegen.Transport@SurfaceGraph/1";
 
-	let mut Out:Vec<Store::Derived::Row::DerivedRowType> = Vec::with_capacity(Edges.len() + 1);
+	let mut Out: Vec<Store::Derived::Row::DerivedRowType> =
+		Vec::with_capacity(Edges.len() + 1);
 
 	for Each in Edges {
 		let Body = &Each.Body;
 
 		let Values = vec![
 			Text_Column("Certificate", "Land.SurfaceDescriptor/1"),
-
 			Text_Column("ID", &Each.NoticeID),
-
 			Text_Column("Kind", Body.Relation.As_Str()),
-
 			Text_Column("Member", &Body.Target),
-
 			Text_Column("Provenance", Provenance),
-
 			Text_Column("RowKind", "Edge"),
-
 			Text_Column("Shape", &Body.Source),
-
 			Text_Column("Source", &Body.Label),
-
-			Text_Column("Tests", "Element/Maintain/Test/Codegen/TransportManifest"),
-
+			Text_Column(
+				"Tests",
+				"Element/Maintain/Test/Codegen/TransportManifest",
+			),
 			Unsigned_Column("Weight", 1),
 		];
 
 		Out.push(Store::Derived::Row::DerivedRowType {
-			Kind:Store::Derived::Kind::DerivedKindEnum::Container,
-			Key:Each.NoticeID.clone(),
+			Kind: Store::Derived::Kind::DerivedKindEnum::Container,
+			Key: Each.NoticeID.clone(),
 			Values,
-			Provenance:Provenance.to_string(),
-			Source_Digest:Source_Digest.to_string(),
+			Provenance: Provenance.to_string(),
+			Source_Digest: Source_Digest.to_string(),
 		});
 	}
 
@@ -315,50 +307,53 @@ pub fn Derived_Rows(Edges:&[EdgeRow], Source_Digest:&str) -> Vec<Store::Derived:
 	let Weight = Common::Notice::ContainerWeight::New(Total.Value());
 
 	Out.push(Store::Derived::Row::DerivedRowType {
-		Kind:Store::Derived::Kind::DerivedKindEnum::Container,
-		Key:String::from("GraphSummary"),
-		Values:vec![
+		Kind: Store::Derived::Kind::DerivedKindEnum::Container,
+		Key: String::from("GraphSummary"),
+		Values: vec![
 			Text_Column("ID", "GraphSummary"),
 			Text_Column("Provenance", Provenance),
 			Text_Column("RowKind", "GraphSummary"),
 			Unsigned_Column("Total", Total.Value()),
 			Unsigned_Column("Weight", Weight.Value()),
 		],
-		Provenance:Provenance.to_string(),
-		Source_Digest:Source_Digest.to_string(),
+		Provenance: Provenance.to_string(),
+		Source_Digest: Source_Digest.to_string(),
 	});
 
 	Out
 }
 
-fn Text_Column(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
-
+fn Text_Column(
+	Name: &str,
+	Value: &str,
+) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		Value:Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()),
+		Value: Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()),
 	}
 }
 
-fn Unsigned_Column(Name:&str, Value:u64) -> Store::Derived::Column::DerivedColumn {
-
+fn Unsigned_Column(
+	Name: &str,
+	Value: u64,
+) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		Value:Store::Derived::Value::DerivedValueEnum::Unsigned(Value),
+		Value: Store::Derived::Value::DerivedValueEnum::Unsigned(Value),
 	}
 }
 
-/// Renders the Rust universal Graph edge projection, evaluator and consumer lookups.
-pub fn RenderRust(Edges:&[EdgeRow]) -> String {
-
+/// Renders the Rust universal Graph edge projection, evaluator and consumer
+/// lookups.
+pub fn RenderRust(Edges: &[EdgeRow]) -> String {
 	let mut Out = String::new();
 
 	Out.push_str("\n/// Number of generated universal Graph edges.\n");
 
 	Out.push_str(&format!(
 		"pub const GRAPH_EDGE_COUNT:usize = {}usize;\n\n",
-
 		Edges.len()
 	));
 
@@ -394,25 +389,15 @@ pub fn RenderRust(Edges:&[EdgeRow]) -> String {
 
 	for (Relation, Marker) in [
 		("Owns", "Common::Notice::Owns"),
-
 		("Encodes", "Common::Notice::Encodes"),
-
 		("Routes", "Common::Notice::Routes"),
-
 		("Guards", "Common::Notice::Guards"),
-
 		("Verifies", "Common::Notice::Verifies"),
-
 		("Projects", "Common::Notice::Projects"),
-
 		("Implements", "Common::Notice::Implements"),
-
 		("Profiles", "Common::Notice::Profiles"),
-
 		("Measures", "Common::Notice::Measures"),
-
 		("Derives", "Common::Notice::Derives"),
-
 		("Versions", "Common::Notice::Versions"),
 	] {
 		let Literal = Rust_String(Relation);
@@ -444,15 +429,16 @@ pub fn RenderRust(Edges:&[EdgeRow]) -> String {
 }
 
 /// Renders the TypeScript universal Graph edge projection and consumer lookups.
-pub fn RenderTs(Edges:&[EdgeRow]) -> String {
-
+pub fn RenderTs(Edges: &[EdgeRow]) -> String {
 	let mut Out = String::new();
 
 	Out.push_str("\nexport interface SurfaceGraphEdgeBody {\n\treadonly Relation: string;\n\treadonly Source: string;\n\treadonly Target: string;\n\treadonly Label: string;\n}\n\n");
 
 	Out.push_str("export interface SurfaceGraphEdgeRow {\n\treadonly NoticeID: string;\n\treadonly Body: SurfaceGraphEdgeBody;\n}\n\n");
 
-	Out.push_str("export const SurfaceGraphEdges: readonly SurfaceGraphEdgeRow[] = [\n");
+	Out.push_str(
+		"export const SurfaceGraphEdges: readonly SurfaceGraphEdgeRow[] = [\n",
+	);
 
 	for Each in Edges {
 		let Body = &Each.Body;
@@ -474,7 +460,10 @@ pub fn RenderTs(Edges:&[EdgeRow]) -> String {
 
 	Out.push_str("];\n\n");
 
-	Out.push_str(&format!("export const SurfaceGraphEdgeCount = {};\n\n", Edges.len()));
+	Out.push_str(&format!(
+		"export const SurfaceGraphEdgeCount = {};\n\n",
+		Edges.len()
+	));
 
 	Out.push_str("export const SurfaceGraphByRelation = (Relation: string): readonly SurfaceGraphEdgeRow[] => SurfaceGraphEdges.filter((Each) => Each.Body.Relation === Relation);\n\n");
 

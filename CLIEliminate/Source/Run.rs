@@ -33,7 +33,6 @@
 pub fn Fn(
 	Options: &crate::CLIEliminateCLIEliminate,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
-
 	let Stats = super::Process::Run::Fn(&Options.Path, &Options.Glob, Options)?;
 
 	match Options.Verbose || Options.DryRun {
@@ -41,16 +40,11 @@ pub fn Fn(
 			println!(
 				concat!(
 					"Eliminate: {} file(s) scanned, {} modified, ",
-
 					"{} binding(s) inlined{}"
 				),
-
 				Stats.FilesProcessed,
-
 				Stats.FilesModified,
-
 				Stats.BindingsInlined,
-
 				match Options.DryRun {
 					true => " [dry-run]",
 					false => "",

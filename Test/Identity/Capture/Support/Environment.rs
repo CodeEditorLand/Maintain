@@ -1,8 +1,7 @@
 //! # Test::Identity::Capture::Support::Environment: The configuration a Cargo build script would state, as the test states it.
 
 /// The configuration a Cargo build script would state, as the test states it.
-pub(crate) fn Fn(Name:&str) -> Option<String> {
-
+pub(crate) fn Fn(Name: &str) -> Option<String> {
 	let Value = match Name {
 		"TARGET" => "aarch64-apple-darwin",
 

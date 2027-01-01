@@ -8,12 +8,13 @@
 //!   manifest, render the folded Rust module (the `LanguageID` enum plus the
 //!   typed `Vocabulary` enum and re-exported `Entry`/`View` read model), write
 //!   it under Common's generated Rust tree through
-//!   `Generator::Codegen::Engine::Emit::Write` (write-if-changed), write the shared Rust
-//!   and TypeScript `ContextKey` catalog modules (the 1,281 generated context
-//!   keys) through the same write-if-changed stage, and publish the remaining
-//!   nine vocabularies as typed `Derived::Kind::Enum::IdentifierVocabulary`
-//!   rows in `Target/Knowledge.redb` through `Publish::Fn`. Returns whether any
-//!   output changed.
+//!   `Generator::Codegen::Engine::Emit::Write` (write-if-changed), write the
+//!   shared Rust and TypeScript `ContextKey` catalog modules (the 1,281
+//!   generated context keys) through the same write-if-changed stage, and
+//!   publish the remaining nine vocabularies as typed
+//!   `Derived::Kind::Enum::IdentifierVocabulary` rows in
+//!   `Target/Knowledge.redb` through `Publish::Fn`. Returns whether any output
+//!   changed.
 //! - `MUST` derive every identifier from the typed Rest store rows (and the
 //!   authored supplemental language manifest) with no hand-maintained list
 //!   (mechanism: `Facts::Fn` reads only the shared store and that manifest).
@@ -27,9 +28,9 @@
 //!   (mechanism: `Banned::Fn` scans each declared consumer for the exact quoted
 //!   vocabulary strings).
 //! - `MUST NOT` write in `DryRun`: the Rust write goes through
-//!   `Generator::Codegen::Engine::Emit::Write`, which compares without writing when
-//!   `DryRun` is true; `Publish::Fn` compares the stored rows and never writes
-//!   when `DryRun` is true.
+//!   `Generator::Codegen::Engine::Emit::Write`, which compares without writing
+//!   when `DryRun` is true; `Publish::Fn` compares the stored rows and never
+//!   writes when `DryRun` is true.
 //! - `MUST` emit the shared `ContextKey` catalog to both Rust and TypeScript
 //!   from the one `ContextKey` vocabulary (`Render::ContextKey_Rust`,
 //!   `Render::ContextKey_TypeScript`, `Constants::ContextKey_Rust`,
@@ -71,8 +72,7 @@ pub mod Render;
 /// rendered module is refused by the write stage, when the redb publication is
 /// refused, or when a migrated consumer still contains a raw vocabulary
 /// literal.
-pub fn Emit(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
-
+pub fn Emit(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let Categories = Facts::Fn(LandRoot).map_err(RuntimeErrorEnum::Manifest)?;
 
 	Banned(LandRoot, &Categories).map_err(RuntimeErrorEnum::Manifest)?;
@@ -81,9 +81,7 @@ pub fn Emit(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let Emits = ::CodegenOutput::Output::Batch::Bytes_Emits(
 		LandRoot,
-
 		DryRun,
-
 		vec![
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(Constants::Rust),
@@ -94,7 +92,6 @@ pub fn Emit(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(Render::Rust::Fn(&Categories).into_bytes())
 				}),
 			},
-
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(Constants::ContextKey_Rust),
 				Producer: Constants::Producer,
@@ -104,7 +101,6 @@ pub fn Emit(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(Render::ContextKey_Rust(&Categories).into_bytes())
 				}),
 			},
-
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(Constants::ContextKey_TypeScript),
 				Producer: Constants::Producer,
@@ -117,22 +113,23 @@ pub fn Emit(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		],
 	)?;
 
-	let Store_Changed =
-		Publish::Fn(LandRoot, &Categories, DryRun).map_err(RuntimeErrorEnum::Manifest)?;
+	let Store_Changed = Publish::Fn(LandRoot, &Categories, DryRun)
+		.map_err(RuntimeErrorEnum::Manifest)?;
 
 	Ok(Show::Fn("identity-vocabulary", &Emits) || Store_Changed)
 }
 
 /// Refuse a migrated consumer that still spells a generated identifier raw.
-fn Banned(LandRoot:&Path, Categories:&Facts::Categories) -> Result<(), String> {
-
-	let Consumers:[(&str, &[String]); 1] = [(
+fn Banned(
+	LandRoot: &Path,
+	Categories: &Facts::Categories,
+) -> Result<(), String> {
+	let Consumers: [(&str, &[String]); 1] = [(
 		"Element/Mountain/Configuration/Source/Environment/Language/LanguageFeatureProvider/SyntaxHighlighting/Languages.rs",
-
 		&Categories.LanguageID[..],
 	)];
 
-	let mut Found:Vec<String> = Vec::new();
+	let mut Found: Vec<String> = Vec::new();
 
 	for (Relative, IDs) in Consumers {
 		let At = LandRoot.join(Relative);
@@ -141,7 +138,7 @@ fn Banned(LandRoot:&Path, Categories:&Facts::Categories) -> Result<(), String> {
 			format!("identifier-vocabulary consumer {Relative}: {Why}")
 		})?;
 
-		let mut Matched:Vec<String> = Vec::new();
+		let mut Matched: Vec<String> = Vec::new();
 
 		for Line in std::io::BufReader::new(Handle).lines() {
 			let Line = Line.map_err(|Why| {
@@ -152,9 +149,7 @@ fn Banned(LandRoot:&Path, Categories:&Facts::Categories) -> Result<(), String> {
 				let Literal = format!("\"{ID}\"");
 
 				if Line.contains(Literal.as_str())
-
 					&& !Matched.contains(&Literal)
-
 				{
 					Matched.push(Literal);
 				}
@@ -175,17 +170,14 @@ fn Banned(LandRoot:&Path, Categories:&Facts::Categories) -> Result<(), String> {
 	} else {
 		Err(format!(
 			"raw identifier literal(s) remain; consume the generated IdentifierVocabulary constants instead: {}",
-
 			Found.join(", ")
 		))
 	}
 }
 
-use std::io::BufRead;
-
-use std::path::Path;
+use std::{io::BufRead, path::Path};
 
 use ::Generator::{
 	Codegen::Engine::{Emit, Show},
-	Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType},
+	Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum},
 };

@@ -18,15 +18,13 @@
 ///
 /// Returns an error when an input cannot be derived or a file cannot be
 /// written or renamed.
-pub fn Fn(RepoRoot:&std::path::Path) -> Result<usize, String> {
-
+pub fn Fn(RepoRoot: &std::path::Path) -> Result<usize, String> {
 	let Artifacts = super::Compute::Fn(RepoRoot)?;
 
 	let mut Changed = 0usize;
 
 	for (Relative, Text) in [
 		(super::Constants::KeysRust, Artifacts.Keys.as_str()),
-
 		(super::Constants::Certificate, Artifacts.Certificate.as_str()),
 	] {
 		let Absolute = RepoRoot.join(Relative);
@@ -47,9 +45,7 @@ pub fn Fn(RepoRoot:&std::path::Path) -> Result<usize, String> {
 
 	println!(
 		"derived keys: SCMMethods={}, LanguageFeatureChannels={}",
-
 		Artifacts.SCM.len(),
-
 		Artifacts.Language.len()
 	);
 

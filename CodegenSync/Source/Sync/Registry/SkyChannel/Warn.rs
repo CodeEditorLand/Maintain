@@ -6,14 +6,13 @@
 //!   listener, or a listener and no emitter, without dropping it.
 
 /// Print the channels one side uses without the other.
-pub fn Fn(Found:&[Channel::ProjectChannelRow]) {
-
-	let EmitterOnly:Vec<&Channel::ProjectChannelRow> = Found
+pub fn Fn(Found: &[Channel::ProjectChannelRow]) {
+	let EmitterOnly: Vec<&Channel::ProjectChannelRow> = Found
 		.iter()
 		.filter(|Each| !Each.EmittedFrom.is_empty() && !Each.ListenedFromSky)
 		.collect();
 
-	let ListenerOnly:Vec<&Channel::ProjectChannelRow> = Found
+	let ListenerOnly: Vec<&Channel::ProjectChannelRow> = Found
 		.iter()
 		.filter(|Each| Each.EmittedFrom.is_empty() && Each.ListenedFromSky)
 		.collect();
@@ -28,9 +27,7 @@ pub fn Fn(Found:&[Channel::ProjectChannelRow]) {
 		for Each in EmitterOnly {
 			println!(
 				"  - {} (emitted from {} site(s))",
-
 				Each.Name,
-
 				Each.EmittedFrom.len()
 			);
 		}
@@ -40,10 +37,8 @@ pub fn Fn(Found:&[Channel::ProjectChannelRow]) {
 		println!(
 			concat!(
 				"codegen\twarn\t{} sky:// channels have Sky listeners ",
-
 				"but no Mountain emitter:"
 			),
-
 			ListenerOnly.len()
 		);
 

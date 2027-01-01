@@ -6,7 +6,7 @@
 //!   `Manifest.rs`.
 
 /// The Rust manifest module documentation.
-pub const Const:&str = r#"//! # Generated::Transport::Manifest: the generated transport manifest rows
+pub const Const: &str = r#"//! # Generated::Transport::Manifest: the generated transport manifest rows
 //!
 //! ## Contract
 //!

@@ -6,13 +6,12 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns
+//!   the shared contract.
 
 /// Find calls matching `Pattern` and split their top-level arguments.
-pub fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
-
-	let mut Out:Vec<Call> = Vec::new();
+pub fn Fn(Text: &str, Pattern: &Regex) -> Vec<Call> {
+	let mut Out: Vec<Call> = Vec::new();
 
 	for Found in Pattern.find_iter(Text) {
 		let Index = Found.start();
@@ -31,20 +30,19 @@ pub fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
 			None => continue,
 		};
 
-		let mut Depth:i32 = 0;
+		let mut Depth: i32 = 0;
 
 		let mut In_String = false;
 
 		let mut Arg_Start = Open + 1;
 
-		let mut Args:Vec<String> = Vec::new();
+		let mut Args: Vec<String> = Vec::new();
 
 		let mut Cursor = Open;
 
 		while Cursor < Text.len() {
 			let Some((Char, Length)) =
 				Hosted::Text::Next_Char::Fn(Text, Cursor)
-
 			else {
 				break;
 			};
@@ -55,7 +53,6 @@ pub fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
 
 					if let Some((_, Width)) =
 						Hosted::Text::Next_Char::Fn(Text, Cursor)
-
 					{
 						Cursor += Width;
 					}
@@ -116,9 +113,9 @@ pub fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
 		}
 
 		Out.push(Call {
-			Name:Found
+			Name: Found
 				.as_str()
-				.trim_end_matches(|Each:char| {
+				.trim_end_matches(|Each: char| {
 					Each == '(' || Each.is_whitespace()
 				})
 				.to_string(),

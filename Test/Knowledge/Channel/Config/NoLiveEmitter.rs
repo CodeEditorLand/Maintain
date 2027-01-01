@@ -4,4 +4,4 @@
 ///
 /// Empty today: every derived wire is represented. Add a wire here only with
 /// the reason it has no live emitter; no hand count is stored.
-pub(crate) const Const:&[&str] = &[];
+pub(crate) const Const: &[&str] = &[];

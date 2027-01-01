@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `RunProfileModelEntryRow`: one run profile with `Name`, `Description`, `Workbench`,
-//!   `Environment` and optional `RunConfig`, serialized as `name`,
+//! - `RunProfileModelEntryRow`: one run profile with `Name`, `Description`,
+//!   `Workbench`, `Environment` and optional `RunConfig`, serialized as `name`,
 //!   `description`, `workbench`, `env` and `run_config`.
 //! - `MUST` pin every serialized key with `#[serde(rename = ...)]`.
 //! - `MUST` require `Name`: `name` has no default (mechanism: serde requires
@@ -20,7 +20,6 @@
 /// One run profile.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RunProfileModelEntryRow {
-
 	/// The name the profile is looked up by.
 	#[serde(rename = "name")]
 	pub Name: String,
@@ -43,7 +42,6 @@ pub struct RunProfileModelEntryRow {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
 
 use crate::Config::RunProfileModelConfiguration as RunProfileConfig;

@@ -13,4 +13,4 @@
 ///
 /// The directory is ignored by its Element's `.gitignore`, so the projection is
 /// generated content that a build regenerates rather than tracked source.
-pub const Const:[&str; 1] = ["Element/Wind/Source/Service/Generated"];
+pub const Const: [&str; 1] = ["Element/Wind/Source/Service/Generated"];

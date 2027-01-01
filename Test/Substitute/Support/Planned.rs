@@ -3,7 +3,6 @@
 /// The planned steps for `Procedure/Substitute`, read from
 /// `Store::Workflow::Port::Defaults`.
 pub(crate) fn Fn() -> Vec<Store::Workflow::Step::Type> {
-
 	let Port = Store::Workflow::Port::Defaults()
 		.into_iter()
 		.find(|Each| Each.ID == "Procedure/Substitute")
@@ -11,9 +10,7 @@ pub(crate) fn Fn() -> Vec<Store::Workflow::Step::Type> {
 
 	Store::Workflow::Procedure::Plan::Fn(
 		&Port,
-
 		"Substitute",
-
 		"terminalService@vs/terminal.ts",
 	)
 	.expect("plans the substitute steps")

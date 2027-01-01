@@ -8,14 +8,10 @@
 /// module contract); they stay in `MainThreadLegacyWireRows` because their
 /// wire mappings are valid Mountain routes, not because the generated upstream
 /// table is expected to grow them.
-pub(crate) const Const:&[&str] = &[
+pub(crate) const Const: &[&str] = &[
 	"MainThreadQuickOpenShape/$showInputBox",
-
 	"MainThreadOutputServiceShape/$show",
-
 	"MainThreadTerminalServiceShape/$resize",
-
 	"MainThreadTextEditorsShape/$showTextDocument",
-
 	"MainThreadWorkspaceShape/$saveAs",
 ];

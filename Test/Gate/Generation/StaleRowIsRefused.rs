@@ -3,7 +3,6 @@
 /// A registered row that no discovery finds is refused.
 #[test]
 fn StaleRowIsRefused() {
-
 	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Ledger = LibraryMaintain::Registry::Ledger::Fn();
@@ -16,7 +15,7 @@ fn StaleRowIsRefused() {
 		.expect("Maintain.Codegen.Reverse ledger row");
 
 	let Mutated = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
-		Generators:{
+		Generators: {
 			let mut Generators = Ledger.Generators.clone();
 
 			let mut Stale = Source;
@@ -40,7 +39,6 @@ fn StaleRowIsRefused() {
 	assert!(
 		Error.contains("Maintain.Codegen.SyntheticStale")
 			&& Error.contains("stale"),
-
 		"unexpected refusal: {Error}"
 	);
 }

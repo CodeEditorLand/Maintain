@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveTransport::Transport`; the parent module owns the
+//!   shared contract.
 
 /// Derive the transport manifest rows from the source tables.
 ///
@@ -16,69 +16,54 @@
 /// Returns `Enum::Manifest` when a source is unreadable, malformed or
 /// inconsistent, when the Vine proto/RPC parity fails, or when the derived
 /// manifest does not validate.
-pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
-
+pub fn Fn(LandRoot: &Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 	let Knowledge = LandRoot.join(Transport_Path::StorePath::Const);
 
 	let RestChannels = ::Generator::Fact::Read::Fn(
 		&Knowledge,
-
 		"channels",
-
 		Store::Contract::Channel::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestProxies = ::Generator::Fact::Read::Fn(
 		&Knowledge,
-
 		"proxies",
-
 		Store::Contract::Proxy::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestServices = ::Generator::Fact::Read::Fn(
 		&Knowledge,
-
 		"services",
-
 		Store::Contract::Service::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestSchemas = ::Generator::Fact::Read::Fn(
 		&Knowledge,
-
 		"schemas",
-
 		Store::Contract::Schema::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestSurfaces = ::Generator::Fact::Read::Fn(
 		&Knowledge,
-
 		"surfaces",
-
 		Store::Inventory::Surface::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestEvents = ::Generator::Fact::Read::Fn(
 		&Knowledge,
-
 		"events",
-
 		Store::Lifecycle::Event::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestCommands = ::Generator::Fact::Read::Fn(
 		&Knowledge,
-
 		"commands",
-
 		Store::Contract::Command::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
@@ -95,7 +80,6 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 	let MethodRows = Store::Derived::Read::Fn(
 		&Knowledge,
-
 		Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 	)
 	.map_err(|Why| {
@@ -110,7 +94,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 		)));
 	}
 
-	let mut MethodInventory:BBTreeMap<String, BBTreeSet<String>> =
+	let mut MethodInventory: BBTreeMap<String, BBTreeSet<String>> =
 		BBTreeMap::new();
 
 	for Row in &MethodRows {
@@ -128,9 +112,13 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 	let ClaimRows = Store::Upstream::EffectClaim::Read(
 		&LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const),
 	)
-	.map_err(|Why| RuntimeErrorEnum::Manifest(format!("transport: EffectClaim rows: {Why}")))?;
+	.map_err(|Why| {
+		RuntimeErrorEnum::Manifest(format!(
+			"transport: EffectClaim rows: {Why}"
+		))
+	})?;
 
-	let mut Claims:Vec<(String, String, String)> = ClaimRows
+	let mut Claims: Vec<(String, String, String)> = ClaimRows
 		.iter()
 		.map(|Each| {
 			(Each.Domain.clone(), Each.Method.clone(), Each.Kind.clone())
@@ -141,18 +129,20 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 	Claims.dedup();
 
-	let mut Entries:Vec<EntryRow> = Vec::new();
+	let mut Entries: Vec<EntryRow> = Vec::new();
 
-	let mut Channels:Vec<ChannelRow> = Vec::new();
+	let mut Channels: Vec<ChannelRow> = Vec::new();
 
-	let mut Classified:Vec<Project::Classified::Row> = Vec::new();
+	let mut Classified: Vec<Project::Classified::Row> = Vec::new();
 
-	let HandlerByWire:BBTreeMap<&str, &Extract::Record::Handler::RecordHandlerRow> =
-		Handlers.iter().map(|Each| (Each.WireName.as_str(), Each)).collect();
+	let HandlerByWire: BBTreeMap<
+		&str,
+		&Extract::Record::Handler::RecordHandlerRow,
+	> = Handlers.iter().map(|Each| (Each.WireName.as_str(), Each)).collect();
 
-	let mut PrefixMethods:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
+	let mut PrefixMethods: BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
-	let mut IPCWires:BBTreeSet<String> = BBTreeSet::new();
+	let mut IPCWires: BBTreeSet<String> = BBTreeSet::new();
 
 	// --- Common IPC channels: one ChannelCall entry and one prefix channel ---
 	for Variant in Common::IPC::Channel::Enum::All() {
@@ -172,9 +162,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 			Some(Row) => {
 				HandlerRef::New(
 					Wire.clone(),
-
 					Row.Module.clone(),
-
 					Row.FunctionName.clone(),
 				)
 			},
@@ -182,9 +170,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 			None => {
 				HandlerRef::New(
 					Wire.clone(),
-
 					Policy::Handler::Unhandled::Const,
-
 					Policy::Handler::Unhandled::Const,
 				)
 			},
@@ -192,33 +178,40 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 		let ID = format!("IPC/{Wire}");
 
-		let mut Row = Build_Entry_Row(ID.clone(), EntryBody {
-			ID,
+		let mut Row = Build_Entry_Row(
+			ID.clone(),
+			EntryBody {
+				ID,
 
-			Kind:Kind::ChannelCall,
+				Kind: Kind::ChannelCall,
 
-			Direction:Direction::ClientToHost,
+				Direction: Direction::ClientToHost,
 
-			Wire:Wire::TauriIPC,
+				Wire: Wire::TauriIPC,
 
-			Shape:ShapeRef::None(),
+				Shape: ShapeRef::None(),
 
-			Proxy:None,
+				Proxy: None,
 
-			Handler,
+				Handler,
 
-			EffectClaim:None,
+				EffectClaim: None,
 
-			ChannelID:Some(ChannelID::New(format!("IPC/{Prefix}"))),
+				ChannelID: Some(ChannelID::New(format!("IPC/{Prefix}"))),
 
-			Cancellation:Cancellation::None(),
+				Cancellation: Cancellation::None(),
 
-			Priority:Variant.Priority(),
+				Priority: Variant.Priority(),
 
-			Owner:Plane::Tauri,
+				Owner: Plane::Tauri,
 
-			Transports:vec![Wire::TauriIPC, Wire::gRPCWeb, Wire::gRPCNative],
-		});
+				Transports: vec![
+					Wire::TauriIPC,
+					Wire::gRPCWeb,
+					Wire::gRPCNative,
+				],
+			},
+		);
 
 		Row.Body.EffectClaim = Project::Claim::ClaimFor::Fn(&Row, &Claims);
 
@@ -234,41 +227,47 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 		let ID = format!("Handler/{}", Row.WireName);
 
-		let mut EntryRow = Build_Entry_Row(ID.clone(), EntryBody {
-			ID,
+		let mut EntryRow = Build_Entry_Row(
+			ID.clone(),
+			EntryBody {
+				ID,
 
-			Kind:Kind::Request,
+				Kind: Kind::Request,
 
-			Direction:Direction::ClientToHost,
+				Direction: Direction::ClientToHost,
 
-			Wire:Wire::TauriIPC,
+				Wire: Wire::TauriIPC,
 
-			Shape:ShapeRef::None(),
+				Shape: ShapeRef::None(),
 
-			Proxy:None,
+				Proxy: None,
 
-			Handler:HandlerRef::New(
-				Row.WireName.clone(),
+				Handler: HandlerRef::New(
+					Row.WireName.clone(),
+					Row.Module.clone(),
+					Row.FunctionName.clone(),
+				),
 
-				Row.Module.clone(),
+				EffectClaim: None,
 
-				Row.FunctionName.clone(),
-			),
+				ChannelID: None,
 
-			EffectClaim:None,
+				Cancellation: Cancellation::None(),
 
-			ChannelID:None,
+				Priority: Priority::ChannelPriorityEnum::Normal,
 
-			Cancellation:Cancellation::None(),
+				Owner: Plane::Tauri,
 
-			Priority:Priority::ChannelPriorityEnum::Normal,
+				Transports: vec![
+					Wire::TauriIPC,
+					Wire::gRPCWeb,
+					Wire::gRPCNative,
+				],
+			},
+		);
 
-			Owner:Plane::Tauri,
-
-			Transports:vec![Wire::TauriIPC, Wire::gRPCWeb, Wire::gRPCNative],
-		});
-
-		EntryRow.Body.EffectClaim = Project::Claim::ClaimFor::Fn(&EntryRow, &Claims);
+		EntryRow.Body.EffectClaim =
+			Project::Claim::ClaimFor::Fn(&EntryRow, &Claims);
 
 		Entries.push(EntryRow);
 	}
@@ -279,39 +278,44 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 		let ID = format!("SkyEvent/{Wire}");
 
-		let mut Row = Build_Entry_Row(ID.clone(), EntryBody {
-			ID,
+		let mut Row = Build_Entry_Row(
+			ID.clone(),
+			EntryBody {
+				ID,
 
-			Kind:Kind::Event,
+				Kind: Kind::Event,
 
-			Direction:Direction::HostToClient,
+				Direction: Direction::HostToClient,
 
-			Wire:Wire::TauriEvents,
+				Wire: Wire::TauriEvents,
 
-			Shape:ShapeRef::None(),
+				Shape: ShapeRef::None(),
 
-			Proxy:None,
+				Proxy: None,
 
-			Handler:HandlerRef::New(
-				Wire.clone(),
+				Handler: HandlerRef::New(
+					Wire.clone(),
+					Policy::Handler::SkyEventModule::Const,
+					Variant.Name().to_string(),
+				),
 
-				Policy::Handler::SkyEventModule::Const,
+				EffectClaim: None,
 
-				Variant.Name().to_string(),
-			),
+				ChannelID: None,
 
-			EffectClaim:None,
+				Cancellation: Cancellation::None(),
 
-			ChannelID:None,
+				Priority: Priority::ChannelPriorityEnum::Normal,
 
-			Cancellation:Cancellation::None(),
+				Owner: Plane::Tauri,
 
-			Priority:Priority::ChannelPriorityEnum::Normal,
-
-			Owner:Plane::Tauri,
-
-			Transports:vec![Wire::TauriEvents, Wire::gRPCWeb, Wire::gRPCNative],
-		});
+				Transports: vec![
+					Wire::TauriEvents,
+					Wire::gRPCWeb,
+					Wire::gRPCNative,
+				],
+			},
+		);
 
 		Row.Body.EffectClaim = Project::Claim::ClaimFor::Fn(&Row, &Claims);
 
@@ -320,9 +324,9 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 	// --- Reverse routes: one ChannelCall/ChannelEvent entry per row and one
 	// duplex channel ---
-	let mut ReverseMethods:Vec<String> = Vec::new();
+	let mut ReverseMethods: Vec<String> = Vec::new();
 
-	let mut ReverseEvents:Vec<String> = Vec::new();
+	let mut ReverseEvents: Vec<String> = Vec::new();
 
 	for Row in &ReverseRows {
 		let (Kind, Events) = match Row.Kind.as_str() {
@@ -333,7 +337,6 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 			Other => {
 				return Err(RuntimeErrorEnum::Manifest(format!(
 					"transport: reverse route `{}` has unknown kind `{Other}`",
-
 					Row.Key
 				)));
 			},
@@ -363,103 +366,115 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 		let ID = format!("Reverse/{}/{}", Row.Key, Row.Kind);
 
-		let mut EntryRow = Build_Entry_Row(ID.clone(), EntryBody {
-			ID,
+		let mut EntryRow = Build_Entry_Row(
+			ID.clone(),
+			EntryBody {
+				ID,
 
-			Kind,
+				Kind,
 
-			Direction:Direction::Bidirectional,
+				Direction: Direction::Bidirectional,
 
-			Wire:Wire::gRPCNative,
+				Wire: Wire::gRPCNative,
 
-			Shape:ShapeRef::New(Row.Shape.clone(), SchemaID, ShapeSource::Rest),
+				Shape: ShapeRef::New(
+					Row.Shape.clone(),
+					SchemaID,
+					ShapeSource::Rest,
+				),
 
-			Proxy:Some(ProxyRef::New(ProxyID, Interface)),
+				Proxy: Some(ProxyRef::New(ProxyID, Interface)),
 
-			Handler:HandlerRef::New(
-				Row.Key.clone(),
+				Handler: HandlerRef::New(
+					Row.Key.clone(),
+					Policy::Handler::ReverseModule::Const,
+					Row.Key.clone(),
+				),
 
-				Policy::Handler::ReverseModule::Const,
+				EffectClaim: None,
 
-				Row.Key.clone(),
-			),
+				ChannelID: Some(ChannelID::New("Reverse")),
 
-			EffectClaim:None,
+				Cancellation: Cancellation::None(),
 
-			ChannelID:Some(ChannelID::New("Reverse")),
+				Priority: Priority::ChannelPriorityEnum::Normal,
 
-			Cancellation:Cancellation::None(),
+				Owner: Plane::ExtHostMain,
 
-			Priority:Priority::ChannelPriorityEnum::Normal,
+				Transports: vec![Wire::gRPCNative, Wire::gRPCWeb],
+			},
+		);
 
-			Owner:Plane::ExtHostMain,
-
-			Transports:vec![Wire::gRPCNative, Wire::gRPCWeb],
-		});
-
-		EntryRow.Body.EffectClaim = Project::Claim::ClaimFor::Fn(&EntryRow, &Claims);
+		EntryRow.Body.EffectClaim =
+			Project::Claim::ClaimFor::Fn(&EntryRow, &Claims);
 
 		Entries.push(EntryRow);
 	}
 
 	let ID = ChannelID::New("Reverse");
 
-	Channels.push(Build_Channel_Row(ID.AsStr().to_string(), ChannelBody {
-		ID,
+	Channels.push(Build_Channel_Row(
+		ID.AsStr().to_string(),
+		ChannelBody {
+			ID,
 
-		Wire:Wire::gRPCNative,
+			Wire: Wire::gRPCNative,
 
-		NumericID:0,
+			NumericID: 0,
 
-		Kind:ChannelKind::Duplex,
+			Kind: ChannelKind::Duplex,
 
-		Methods:ReverseMethods,
+			Methods: ReverseMethods,
 
-		Events:ReverseEvents,
+			Events: ReverseEvents,
 
-		Proxy:None,
+			Proxy: None,
 
-		Handler:None,
+			Handler: None,
 
-		Cancellation:Cancellation::None(),
+			Cancellation: Cancellation::None(),
 
-		Backpressure:Backpressure::None(),
+			Backpressure: Backpressure::None(),
 
-		Reconnect:Reconnect::None(),
-	}));
+			Reconnect: Reconnect::None(),
+		},
+	));
 
 	// --- Common IPC prefix channels ---
 	for (Prefix, Methods) in &PrefixMethods {
 		let ID = ChannelID::New(format!("IPC/{Prefix}"));
 
-		Channels.push(Build_Channel_Row(ID.AsStr().to_string(), ChannelBody {
-			ID,
+		Channels.push(Build_Channel_Row(
+			ID.AsStr().to_string(),
+			ChannelBody {
+				ID,
 
-			Wire:Wire::TauriIPC,
+				Wire: Wire::TauriIPC,
 
-			NumericID:0,
+				NumericID: 0,
 
-			Kind:ChannelKind::Call,
+				Kind: ChannelKind::Call,
 
-			Methods:Methods.clone(),
+				Methods: Methods.clone(),
 
-			Events:Vec::new(),
+				Events: Vec::new(),
 
-			Proxy:None,
+				Proxy: None,
 
-			Handler:None,
+				Handler: None,
 
-			Cancellation:Cancellation::None(),
+				Cancellation: Cancellation::None(),
 
-			Backpressure:Backpressure::None(),
+				Backpressure: Backpressure::None(),
 
-			Reconnect:Reconnect::None(),
-		}));
+				Reconnect: Reconnect::None(),
+			},
+		));
 	}
 
 	// --- Derived ExtHostRPC protocol handler shapes: one call channel per
 	// shape with methods ---
-	let mut MethodsByShape:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
+	let mut MethodsByShape: BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for Row in &Protocol.Methods {
 		if Row.Method.is_empty() {
@@ -472,7 +487,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 			.push(Row.Method.clone());
 	}
 
-	let GapReasons:BBTreeMap<String, String> = Protocol
+	let GapReasons: BBTreeMap<String, String> = Protocol
 		.Gaps
 		.iter()
 		.map(|Each| (Each.Surface.clone(), Each.Reason.clone()))
@@ -488,54 +503,61 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 				.cloned()
 				.unwrap_or_else(|| String::from("NoMethodRows"));
 
-			Classified.push(Classified::New(String::from("Protocol"), Row.Surface.clone(), Reason));
+			Classified.push(Classified::New(
+				String::from("Protocol"),
+				Row.Surface.clone(),
+				Reason,
+			));
 
 			continue;
 		}
 
 		let ID = ChannelID::New(format!("ExtHostRPC/{}", Row.Shape));
 
-		Channels.push(Build_Channel_Row(ID.AsStr().to_string(), ChannelBody {
-			ID,
+		Channels.push(Build_Channel_Row(
+			ID.AsStr().to_string(),
+			ChannelBody {
+				ID,
 
-			Wire:Wire::gRPCNative,
+				Wire: Wire::gRPCNative,
 
-			NumericID:0,
+				NumericID: 0,
 
-			Kind:ChannelKind::Call,
+				Kind: ChannelKind::Call,
 
-			Methods,
+				Methods,
 
-			Events:Vec::new(),
+				Events: Vec::new(),
 
-			Proxy:None,
+				Proxy: None,
 
-			Handler:Some(HandlerRef::New(
-				Row.Surface.clone(),
+				Handler: Some(HandlerRef::New(
+					Row.Surface.clone(),
+					Policy::Handler::SurfaceModule::Const,
+					"Handler",
+				)),
 
-				Policy::Handler::SurfaceModule::Const,
+				Cancellation: Cancellation::None(),
 
-				"Handler",
-			)),
+				Backpressure: Backpressure::None(),
 
-			Cancellation:Cancellation::None(),
-
-			Backpressure:Backpressure::None(),
-
-			Reconnect:Reconnect::None(),
-		}));
+				Reconnect: Reconnect::None(),
+			},
+		));
 	}
 
 	for Row in &Protocol.Gaps {
-		if Classified
-			.iter()
-			.any(|Each| Each.Body.Source == "Protocol" && Each.Body.ID == Row.Surface)
-
-		{
+		if Classified.iter().any(|Each| {
+			Each.Body.Source == "Protocol" && Each.Body.ID == Row.Surface
+		}) {
 			continue;
 		}
 
-		Classified.push(Classified::New(String::from("Protocol"), Row.Surface.clone(), Row.Reason.clone()));
+		Classified.push(Classified::New(
+			String::from("Protocol"),
+			Row.Surface.clone(),
+			Row.Reason.clone(),
+		));
 	}
 
 	// --- Derived ExtHostRPC protocol dispatch rows: one ChannelCall entry per
@@ -543,64 +565,66 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 	for Row in &Protocol.Dispatch {
 		let ID = format!("Protocol/Dispatch/{}", Row.Surface);
 
-		let mut EntryRow = Build_Entry_Row(ID.clone(), EntryBody {
-			ID,
+		let mut EntryRow = Build_Entry_Row(
+			ID.clone(),
+			EntryBody {
+				ID,
 
-			Kind:Kind::ChannelCall,
+				Kind: Kind::ChannelCall,
 
-			Direction:Direction::ClientToHost,
+				Direction: Direction::ClientToHost,
 
-			Wire:Wire::gRPCNative,
+				Wire: Wire::gRPCNative,
 
-			Shape:ShapeRef::New(
-				Row.Method.clone(),
+				Shape: ShapeRef::New(
+					Row.Method.clone(),
+					Row.Shape.clone(),
+					ShapeSource::Protocol,
+				),
 
-				Row.Shape.clone(),
+				Proxy: None,
 
-				ShapeSource::Protocol,
-			),
+				Handler: HandlerRef::New(
+					Row.Surface.clone(),
+					Policy::Handler::SurfaceModule::Const,
+					"Dispatch",
+				),
 
-			Proxy:None,
+				EffectClaim: None,
 
-			Handler:HandlerRef::New(
-				Row.Surface.clone(),
+				ChannelID: Some(ChannelID::New(format!(
+					"ExtHostRPC/{}",
+					Row.Shape
+				))),
 
-				Policy::Handler::SurfaceModule::Const,
+				Cancellation: Cancellation::None(),
 
-				"Dispatch",
-			),
+				Priority: Priority::ChannelPriorityEnum::Normal,
 
-			EffectClaim:None,
+				Owner: Plane::Tauri,
 
-			ChannelID:Some(ChannelID::New(format!("ExtHostRPC/{}", Row.Shape))),
+				Transports: vec![Wire::gRPCNative, Wire::gRPCWeb],
+			},
+		);
 
-			Cancellation:Cancellation::None(),
-
-			Priority:Priority::ChannelPriorityEnum::Normal,
-
-			Owner:Plane::Tauri,
-
-			Transports:vec![Wire::gRPCNative, Wire::gRPCWeb],
-		});
-
-		EntryRow.Body.EffectClaim = Project::Claim::ClaimFor::Fn(&EntryRow, &Claims);
+		EntryRow.Body.EffectClaim =
+			Project::Claim::ClaimFor::Fn(&EntryRow, &Claims);
 
 		Entries.push(EntryRow);
 	}
 
 	// --- Derived protocol row consistency: every method row belongs to a
 	// resolved handler shape and every gap row names a resolved handler ---
-	let Handler_Surfaces:BBTreeSet<String> =
+	let Handler_Surfaces: BBTreeSet<String> =
 		Protocol.Handlers.iter().map(|Each| Each.Surface.clone()).collect();
 
-	let Handler_Shapes:BBTreeSet<String> =
+	let Handler_Shapes: BBTreeSet<String> =
 		Protocol.Handlers.iter().map(|Each| Each.Shape.clone()).collect();
 
 	for Row in &Protocol.Methods {
 		if !Handler_Shapes.contains(&Row.Shape) {
 			return Err(RuntimeErrorEnum::Manifest(format!(
 				"transport: derived Protocol method `{}` names shape `{}` with no handler row",
-
 				Row.Surface, Row.Shape
 			)));
 		}
@@ -610,7 +634,6 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 		if !Handler_Surfaces.contains(&Row.Surface) {
 			return Err(RuntimeErrorEnum::Manifest(format!(
 				"transport: derived Protocol gap `{}` names no handler row",
-
 				Row.Surface
 			)));
 		}
@@ -619,25 +642,33 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 	// --- Common Domain Route rows: route-selection facts, classified by kind
 	// ---
 	for Row in &CommonRoutes {
-		Classified.push(Classified::New(String::from("CommonRoute"), Row.ID.clone(), format!("RouteSelection:{}", Row.Kind)));
+		Classified.push(Classified::New(
+			String::from("CommonRoute"),
+			Row.ID.clone(),
+			format!("RouteSelection:{}", Row.Kind),
+		));
 	}
 
 	// --- MainThreadProtocol inventory cross-check: every shape with methods
 	// has a channel or is a gap and every method has a dispatch row ---
-	let DispatchSet:BBTreeSet<(String, String)> = Protocol
+	let DispatchSet: BBTreeSet<(String, String)> = Protocol
 		.Dispatch
 		.iter()
 		.map(|Each| (Each.Shape.clone(), Each.Method.clone()))
 		.collect();
 
-	let ChannelIDs:BBTreeSet<String> =
+	let ChannelIDs: BBTreeSet<String> =
 		Channels.iter().map(|Each| Each.NoticeID.clone()).collect();
 
 	for (Shape, Methods) in &MethodInventory {
 		let ID = format!("ExtHostRPC/{Shape}");
 
 		if !ChannelIDs.contains(&ID) {
-			Classified.push(Classified::New(String::from("MainThreadProtocol"), ID.clone(), String::from("NoChannelRow")));
+			Classified.push(Classified::New(
+				String::from("MainThreadProtocol"),
+				ID.clone(),
+				String::from("NoChannelRow"),
+			));
 		}
 
 		for Method in Methods {
@@ -645,13 +676,17 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 				continue;
 			}
 
-			Classified.push(Classified::New(String::from("MainThreadProtocol"), format!("{ID}/{Method}"), String::from("NoDispatchRow")));
+			Classified.push(Classified::New(
+				String::from("MainThreadProtocol"),
+				format!("{ID}/{Method}"),
+				String::from("NoDispatchRow"),
+			));
 		}
 	}
 
 	// --- ChannelServer: a pair is an alias of an IPC prefix channel, or is
 	// classified ---
-	let Vanilla:BBTreeSet<String> =
+	let Vanilla: BBTreeSet<String> =
 		ChannelServer.iter().map(|(Name, _)| Name.clone()).collect();
 
 	for (Name, Prefix) in &ChannelServer {
@@ -661,20 +696,22 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 		let Reason = if Common::IPC::Channel::Route::Predicate
 			.contains(&Prefix.as_str())
-
 		{
 			format!("PredicatePrefix:{Prefix}")
 		} else if let Some((_, Alias)) = Common::IPC::Channel::Route::Alias
 			.iter()
 			.find(|(Channel, _)| *Channel == Name.as_str())
-
 		{
 			format!("AliasPrefix:{Alias}")
 		} else {
 			format!("NoIPCChannel:{Prefix}")
 		};
 
-		Classified.push(Classified::New(String::from("ChannelServer"), Name.clone(), Reason));
+		Classified.push(Classified::New(
+			String::from("ChannelServer"),
+			Name.clone(),
+			Reason,
+		));
 	}
 
 	// --- Rest channels: a ChannelServer alias, or classified with the
@@ -695,13 +732,15 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 			.map(|Each| Each.Symbol.clone())
 			.unwrap_or_default();
 
-		Classified.push(Classified::New(String::from("RestChannel"), format!("{}@{}@{}", Row.ID, Row.Module, Row.Line.unwrap_or(0)), format!(
-				"NoChannelServerRoute; service={Service}; events={Events}"
-			)));
+		Classified.push(Classified::New(
+			String::from("RestChannel"),
+			format!("{}@{}@{}", Row.ID, Row.Module, Row.Line.unwrap_or(0)),
+			format!("NoChannelServerRoute; service={Service}; events={Events}"),
+		));
 	}
 
 	// --- Rest proxies without a reverse route ---
-	let ReverseShapes:BBTreeSet<String> =
+	let ReverseShapes: BBTreeSet<String> =
 		ReverseRows.iter().map(|Each| Each.Shape.clone()).collect();
 
 	for Row in &RestProxies {
@@ -709,20 +748,31 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 			continue;
 		}
 
-		Classified.push(Classified::New(String::from("Proxy"), format!("{}@{}", Row.ID, Row.Module), String::from("NoReverseRoute")));
+		Classified.push(Classified::New(
+			String::from("Proxy"),
+			format!("{}@{}", Row.ID, Row.Module),
+			String::from("NoReverseRoute"),
+		));
 	}
 
 	// --- Rest surfaces and commands are inventory facts, classified ---
 	for Row in &RestSurfaces {
-		Classified.push(Classified::New(String::from("Surface"), Row.ID.clone(), format!(
+		Classified.push(Classified::New(
+			String::from("Surface"),
+			Row.ID.clone(),
+			format!(
 				"SurfaceInventory:{}:{}:{}",
-
 				Row.Mechanism, Row.Provider, Row.Status
-			)));
+			),
+		));
 	}
 
 	for Row in &RestCommands {
-		Classified.push(Classified::New(String::from("Command"), format!("{}@{}@{}", Row.ID, Row.Module, Row.Line.unwrap_or(0)), String::from("CommandFact")));
+		Classified.push(Classified::New(
+			String::from("Command"),
+			format!("{}@{}@{}", Row.ID, Row.Module, Row.Line.unwrap_or(0)),
+			String::from("CommandFact"),
+		));
 	}
 
 	// --- Effect claims: resolve against the manifest names, or classify ---
@@ -739,7 +789,11 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 			_ => Policy::Claim::ClaimPattern::Const,
 		};
 
-		Classified.push(Classified::New(String::from("EffectClaim"), format!("{Domain}/{Method}/{Kind}"), String::from(Reason)));
+		Classified.push(Classified::New(
+			String::from("EffectClaim"),
+			format!("{Domain}/{Method}/{Kind}"),
+			String::from(Reason),
+		));
 	}
 
 	Classified.sort_by(|Left, Right| {
@@ -753,17 +807,20 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 	Classified.dedup();
 
 	Common::Transport::Manifest::Validate::Manifest(&Entries, &Channels)
-		.map_err(|Why| RuntimeErrorEnum::Manifest(format!("transport: {Why}")))?;
+		.map_err(|Why| {
+			RuntimeErrorEnum::Manifest(format!("transport: {Why}"))
+		})?;
 
 	Ok(Project::Model::ProjectModelRow { Entries, Channels, Classified })
 }
 
-fn Protocol_Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> ErrorResultType<String> {
-
+fn Protocol_Cell(
+	Row: &Store::Derived::Row::DerivedRowType,
+	Name: &str,
+) -> ErrorResultType<String> {
 	let Some(Column) = Row.Values.iter().find(|Each| Each.Name == Name) else {
 		return Err(RuntimeErrorEnum::Manifest(format!(
 			"transport: derived MainThreadProtocol row `{}` has no `{Name}` column",
-
 			Row.Key
 		)));
 	};
@@ -774,7 +831,6 @@ fn Protocol_Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> ErrorRe
 		_ => {
 			Err(RuntimeErrorEnum::Manifest(format!(
 				"transport: derived MainThreadProtocol row `{}` column `{Name}` is not text",
-
 				Row.Key
 			)))
 		},
@@ -784,13 +840,12 @@ fn Protocol_Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> ErrorRe
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Common::{
 	IPC::Channel::Priority,
 	Transport::Manifest::Entry::{
 		Backpressure,
-		Build_Entry_Row,
 		Build_Channel_Row,
+		Build_Entry_Row,
 		Cancellation,
 		ChannelBody,
 		ChannelID,
@@ -809,8 +864,7 @@ use Common::{
 		Wire,
 	},
 };
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Transport::{
 	Extract,

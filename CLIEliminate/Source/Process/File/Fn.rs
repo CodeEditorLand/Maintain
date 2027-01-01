@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(FilePath:&Path, Options:&CLIEliminate::CLIEliminateCLIEliminate) ->
-//!   Result::Type<(Stats::CLIEliminateStatsRow, Option<String>)>`: read the file, run the
-//!   byte-preserving inliner (`Stage::TypeScript::Checked::Fn` with
-//!   `Generator::TypeCheck::Counts` for a script extension,
+//!   Result::Type<(Stats::CLIEliminateStatsRow, Option<String>)>`: read the
+//!   file, run the byte-preserving inliner (`Stage::TypeScript::Checked::Fn`
+//!   with `Generator::TypeCheck::Counts` for a script extension,
 //!   `Transform::Apply::Preserve::Counted::Fn` otherwise), format the result
 //!   when `Options.Reformat` is true, and write it back unless `Options.DryRun`
 //!   is true; the answer is this file's contribution and, on a dry run, the
@@ -40,15 +40,13 @@
 /// Returns `Err` when the file cannot be read, the inliner fails (a parse
 /// failure is stamped with `FilePath`), or the write fails.
 pub(in crate::Process) fn Fn(
-	FilePath:&Path,
+	FilePath: &Path,
 
-	Options:&crate::CLIEliminateCLIEliminate,
+	Options: &crate::CLIEliminateCLIEliminate,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<(
 	crate::Stats::CLIEliminateStatsRow,
-
 	Option<String>,
 )> {
-
 	let mut Rules = Eliminate::Contract::Options::New::Of(Options.MaxSize);
 
 	Rules.Body.InlineComments = Options.InlineComments;
@@ -57,7 +55,6 @@ pub(in crate::Process) fn Fn(
 
 	let (Transformed, Inlined) = match matches!(
 		Eliminate::Contract::Language::Of::Fn(FilePath),
-
 		Some(
 			Eliminate::Contract::Language::ContractLanguage::TS
 				| Eliminate::Contract::Language::ContractLanguage::TSX
@@ -68,11 +65,8 @@ pub(in crate::Process) fn Fn(
 		true => {
 			Eliminate::Stage::TypeScript::Checked::Fn(
 				&Source,
-
 				&FilePath.display().to_string(),
-
 				&Rules,
-
 				::Generator::TypeCheck::Counts,
 			)
 			.map_err(super::Refused::Fn)?
@@ -108,9 +102,7 @@ pub(in crate::Process) fn Fn(
 		true => {
 			M!(Take_Some_Or(
 				crate::Format::Fn(&Rewritten),
-
 				Formatted,
-
 				Rewritten
 			))
 		},
@@ -121,11 +113,11 @@ pub(in crate::Process) fn Fn(
 	let Contribution = crate::Stats::CLIEliminateStatsRow {
 		// The caller counts the file as processed whether or not it changed;
 		// this value is what the transform itself contributed.
-		BindingsInlined:Inlined,
+		BindingsInlined: Inlined,
 
-		FilesModified:1,
+		FilesModified: 1,
 
-		FilesProcessed:0,
+		FilesProcessed: 0,
 	};
 
 	match Options.DryRun {

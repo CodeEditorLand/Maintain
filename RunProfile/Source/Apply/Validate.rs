@@ -23,8 +23,7 @@
 //!   port issue.
 
 /// Return the warnings and issues for one profile.
-pub fn Fn(Profile:&Profile) -> (Vec<String>, Vec<String>) {
-
+pub fn Fn(Profile: &Profile) -> (Vec<String>, Vec<String>) {
 	let mut Warnings = Vec::new();
 
 	let mut Issues = Vec::new();

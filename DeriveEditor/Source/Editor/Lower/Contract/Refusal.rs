@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Contract`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Contract`; the parent module
+//!   owns the shared contract.
 
 /// Why one construct was not lowered.
 ///
@@ -16,9 +16,8 @@
 /// whole projection.
 #[derive(Debug, Clone)]
 pub struct ContractRefusal {
-
 	/// What could not be expressed, in the reader's terms.
-	pub Reason:String,
+	pub Reason: String,
 }
 
 #[path = "Refusal/ImplDisplay.rs"]
@@ -28,10 +27,11 @@ pub mod ImplDisplay;
 pub mod New;
 
 /// Validates one ContractRefusal row: Reason is required.
-pub fn Validate_ContractRefusal(Body:&ContractRefusal) -> Result<(), String> {
-
+pub fn Validate_ContractRefusal(Body: &ContractRefusal) -> Result<(), String> {
 	if Body.Reason.trim().is_empty() {
-		return Err(String::from("DeriveEditorContractRefusal: Reason is required"));
+		return Err(String::from(
+			"DeriveEditorContractRefusal: Reason is required",
+		));
 	}
 
 	Ok(())
@@ -40,13 +40,9 @@ pub fn Validate_ContractRefusal(Body:&ContractRefusal) -> Result<(), String> {
 // Canonical DeriveEditorContractRefusal Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractRefusalKind,
-
 	"DeriveEditorContractRefusal",
-
 	ContractRefusal,
-
 	Columns = ["Reason"],
-
 	Validate = Validate_ContractRefusal
 );
 
@@ -54,9 +50,11 @@ Carrier::Define_Container_Kind!(
 pub type ContractRefusalContainer = Carrier::Row<ContractRefusalKind>;
 
 impl ContractRefusal {
-
 	/// Wraps this ContractRefusal row as one canonical Container row.
 	pub fn As_Container(&self) -> ContractRefusalContainer {
-		ContractRefusalContainer::From_Body(format!("DeriveEditorContractRefusal:{}", self.Reason), self.clone())
+		ContractRefusalContainer::From_Body(
+			format!("DeriveEditorContractRefusal:{}", self.Reason),
+			self.clone(),
+		)
 	}
 }

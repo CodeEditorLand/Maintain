@@ -7,14 +7,13 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveHandler::Handler::Extract::Read`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveHandler::Handler::Extract::Read`; the parent module
+//!   owns the shared contract.
 
 /// Derive the wire name from one ARRT module path (`Commands::Execute` ->
 /// `commands:execute`, `Terminal::TerminalCreate` -> `terminal:create`).
-pub fn Fn(Module:&str) -> String {
-
-	let Segments:Vec<&str> = Module.split("::").collect();
+pub fn Fn(Module: &str) -> String {
+	let Segments: Vec<&str> = Module.split("::").collect();
 
 	let mut Out = String::new();
 

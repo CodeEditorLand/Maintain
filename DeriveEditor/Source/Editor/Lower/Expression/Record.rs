@@ -6,19 +6,18 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module
+//!   owns the shared contract.
 
 /// Lower one object literal into a record.
 ///
 /// Only plain named properties are accepted: a spread or an accessor would
 /// make the literal's shape depend on a value this layer cannot see.
 pub fn Fn(
-	Object:&ast::ObjectExpression<'_>,
+	Object: &ast::ObjectExpression<'_>,
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Result<Expression, Refusal> {
-
 	let mut Field = Vec::with_capacity(Object.properties.len());
 
 	for Each in &Object.properties {
@@ -34,7 +33,7 @@ pub fn Fn(
 		};
 
 		Field.push(RecordField {
-			Name:match &Property.key {
+			Name: match &Property.key {
 				ast::PropertyKey::StaticIdentifier(Identifier) => {
 					Identifier.name.as_str().to_string()
 				},
@@ -46,7 +45,7 @@ pub fn Fn(
 					));
 				},
 			},
-			Value:Value_(&Property.value, Scope)?,
+			Value: Value_(&Property.value, Scope)?,
 		});
 	}
 
@@ -64,9 +63,10 @@ use crate::Editor::{
 		Statement::Value_::Fn as Value_,
 	},
 	Project::{
-		Expression::Expression::ExpressionExpression,
+		Expression::Expression::{
+			ExpressionExpression,
+			ExpressionExpression as Expression,
+		},
 		Model::RecordField::ModelRecordField as RecordField,
 	},
 };
-
-use crate::Editor::Project::Expression::Expression::ExpressionExpression as Expression;

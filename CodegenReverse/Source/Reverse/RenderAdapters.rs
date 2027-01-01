@@ -4,10 +4,10 @@
 //!
 //! - `Fn(Rows:&[Route]) -> Type<String>`: render the typed `ReverseAdapters`
 //!   projection for every derived route row from its Rest protocol parameter
-//!   names (`Row.Parameters`), DTO codecs (`Row.Codecs`) and derived marshalling
-//!   mode (`Row.Mode`), as one shared string pool (`ReverseAdapterStrings`) plus
-//!   positional numeric rows and flat parameter/codec index arrays decoded at
-//!   load by `DecodeReverseAdapterRow`.
+//!   names (`Row.Parameters`), DTO codecs (`Row.Codecs`) and derived
+//!   marshalling mode (`Row.Mode`), as one shared string pool
+//!   (`ReverseAdapterStrings`) plus positional numeric rows and flat
+//!   parameter/codec index arrays decoded at load by `DecodeReverseAdapterRow`.
 //! - `MUST` read parameter names, codecs and mode from `DeriveReverse::Reverse`
 //!   rows, never from a second hand-maintained table (mechanism: one pass over
 //!   `Rows`).
@@ -24,18 +24,26 @@
 /// Render the typed reverse route adapter projection.
 ///
 /// Never fails; the caller's write stage gates the emitted TypeScript.
-pub fn Fn(Rows:&[Route]) -> ErrorResultType<String> {
+pub fn Fn(Rows: &[Route]) -> ErrorResultType<String> {
+	let mut Pool: Vec<String> = Vec::new();
 
-	let mut Pool:Vec<String> = Vec::new();
+	let mut Pool_Index: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Pool_Index:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Parameters: Vec<usize> = Vec::new();
 
-	let mut Parameters:Vec<usize> = Vec::new();
+	let mut Codecs: Vec<usize> = Vec::new();
 
-	let mut Codecs:Vec<usize> = Vec::new();
-
-	let mut Indexed:Vec<(usize, u8, usize, usize, usize, usize, usize, usize, u8)> =
-		Vec::new();
+	let mut Indexed: Vec<(
+		usize,
+		u8,
+		usize,
+		usize,
+		usize,
+		usize,
+		usize,
+		usize,
+		u8,
+	)> = Vec::new();
 
 	for Row in Rows {
 		let Key = Intern(&mut Pool, &mut Pool_Index, &Row.Key);
@@ -76,56 +84,51 @@ pub fn Fn(Rows:&[Route]) -> ErrorResultType<String> {
 
 		Indexed.push((
 			Key,
-
 			Kind,
-
 			Shape,
-
 			Proxy,
-
 			Parameters_Start,
-
 			Parameters_Count,
-
 			Codecs_Start,
-
 			Codecs_Count,
-
 			Mode,
 		));
 	}
 
-	let Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
-		&Indexed,
+	let Values: Vec<String> =
+		::Runtime::Pool::Ordered::Fn::Fn(
+			&Indexed,
+			|Entry: &(
+				usize,
+				u8,
+				usize,
+				usize,
+				usize,
+				usize,
+				usize,
+				usize,
+				u8,
+			)|
+			 -> ErrorResultType<String> {
+				let (
+					Key,
+					Kind,
+					Shape,
+					Proxy,
+					Parameters_Start,
+					Parameters_Count,
+					Codecs_Start,
+					Codecs_Count,
+					Mode,
+				) = *Entry;
 
-		|Entry:&(usize, u8, usize, usize, usize, usize, usize, usize, u8)| -> ErrorResultType<String> {
-			let (
-				Key,
+				Ok(format!(
+					"\t[{Key}, {Kind}, {Shape}, {Proxy}, {Parameters_Start}, {Parameters_Count}, {Codecs_Start}, {Codecs_Count}, {Mode}],"
+				))
+			},
+		)?;
 
-				Kind,
-
-				Shape,
-
-				Proxy,
-
-				Parameters_Start,
-
-				Parameters_Count,
-
-				Codecs_Start,
-
-				Codecs_Count,
-
-				Mode,
-			) = *Entry;
-
-			Ok(format!(
-				"\t[{Key}, {Kind}, {Shape}, {Proxy}, {Parameters_Start}, {Parameters_Count}, {Codecs_Start}, {Codecs_Count}, {Mode}],"
-			))
-		},
-	)?;
-
-	let Pool_Lines:Vec<String> =
+	let Pool_Lines: Vec<String> =
 		Pool.iter().map(|Each| format!("\t{},", Quote(Each))).collect();
 
 	let Parameter_Lines = Number_Lines(&Parameters);
@@ -207,14 +210,12 @@ export const ReverseAdapters: readonly ReverseAdapterRow[] = ReverseAdapterValue
 }
 
 /// Format flat pool indexes as deterministic number lines (16 per line).
-fn Number_Lines(Values:&[usize]) -> Vec<String> {
-
+fn Number_Lines(Values: &[usize]) -> Vec<String> {
 	Values
 		.chunks(16)
 		.map(|Chunk| {
 			format!(
 				"\t{},",
-
 				Chunk
 					.iter()
 					.map(|Each| Each.to_string())
@@ -227,13 +228,12 @@ fn Number_Lines(Values:&[usize]) -> Vec<String> {
 
 /// Intern one string in the shared pool, returning its index.
 fn Intern(
-	Pool:&mut Vec<String>,
+	Pool: &mut Vec<String>,
 
-	Index:&mut BBTreeMap<String, usize>,
+	Index: &mut BBTreeMap<String, usize>,
 
-	Text:&str,
+	Text: &str,
 ) -> usize {
-
 	if let Some(At) = Index.get(Text) {
 		return *At;
 	}
@@ -248,13 +248,10 @@ fn Intern(
 }
 
 /// Quote one string as a JSON/TypeScript string literal.
-fn Quote(Text:&str) -> String {
-
+fn Quote(Text: &str) -> String {
 	serde_json::to_string(Text).unwrap_or_else(|_| "\"\"".to_string())
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use ::DeriveReverse::Reverse::Project::Route::Struct::ProjectRoute as Route;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;

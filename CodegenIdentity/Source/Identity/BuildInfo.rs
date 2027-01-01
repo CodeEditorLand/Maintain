@@ -14,7 +14,8 @@
 //!   `Element/Mountain/tauri.conf.json` to the same version, and return whether
 //!   any output changed.
 //! - `MUST` write only when bytes differ and `DryRun` is false (mechanism:
-//!   `Generator::Codegen::Engine::Emit::Write` byte comparison and `DryRun` flag).
+//!   `Generator::Codegen::Engine::Emit::Write` byte comparison and `DryRun`
+//!   flag).
 //! - `MUST` be the single owner of the tracked
 //!   `Element/Mountain/tauri.conf.json` `version`: no build script or
 //!   `Configure_Tauri` transaction rewrites the file, so Rest's fact snapshot

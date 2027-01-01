@@ -12,11 +12,10 @@
 
 /// Resolve a `schemas` fact reference to its schema row.
 pub fn Fn<'Each>(
-	Fact:&FactRef,
+	Fact: &FactRef,
 
-	Schemas:&'Each [Store::Contract::Schema::Type],
+	Schemas: &'Each [Store::Contract::Schema::Type],
 ) -> Result<&'Each Store::Contract::Schema::Type, String> {
-
 	if Fact.Table != "schemas" {
 		return Err(format!("fact {} is not a schema row", Fact.ID));
 	}

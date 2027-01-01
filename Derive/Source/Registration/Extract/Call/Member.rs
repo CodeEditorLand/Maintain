@@ -10,8 +10,7 @@
 //!   the shared contract.
 
 /// The object an expression is a member of, when it is one.
-pub fn Fn<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
-
+pub fn Fn<'a>(Value: &'a ast::Expression<'a>) -> Option<&'a str> {
 	match Value {
 		ast::Expression::StaticMemberExpression(Each) => {
 			match &Each.object {

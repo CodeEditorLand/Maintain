@@ -3,7 +3,6 @@
 /// The Rust emit reader resolves `emit_to`'s channel, not its target.
 #[test]
 fn Sky_Emit_To() {
-
 	let Emits = SkyChannel::Extract::Emit::Rust::Fn(
 		concat!(
 			"fn f() {\n",
@@ -21,11 +20,11 @@ fn Sky_Emit_To() {
 	)
 	.expect("the fixture parses");
 
-	let Names:Vec<&str> = Emits.iter().map(|Each| Each.Name.as_str()).collect();
+	let Names: Vec<&str> =
+		Emits.iter().map(|Each| Each.Name.as_str()).collect();
 
 	assert_eq!(Names, vec!["sky://fixture/emit-to", "sky://fixture/ufcs"]);
 }
 
 use ::DeriveChannel::Channel::Extract;
-
 use ::DeriveSkyChannel::SkyChannel;

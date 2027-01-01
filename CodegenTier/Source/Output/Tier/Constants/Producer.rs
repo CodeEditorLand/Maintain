@@ -6,4 +6,4 @@
 //!   writes.
 
 /// The provenance producer stamped on every mirror this generator writes.
-pub const Const:&str = "Maintain Codegen Tier";
+pub const Const: &str = "Maintain Codegen Tier";

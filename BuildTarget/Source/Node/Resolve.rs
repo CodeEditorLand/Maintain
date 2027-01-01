@@ -12,13 +12,12 @@
 /// that runtime is not provisioned, or naming the SideCar directory when no
 /// runtime is installed and none was requested.
 pub fn Fn(
-	Root:&Path,
+	Root: &Path,
 
-	Triple:&str,
+	Triple: &str,
 
-	Requested:Option<&str>,
+	Requested: Option<&str>,
 ) -> Result<String, String> {
-
 	let Requested = Requested.map(str::trim).filter(|Value| !Value.is_empty());
 
 	match Requested {
@@ -28,11 +27,13 @@ pub fn Fn(
 			match Executable.is_file() {
 				true => Ok(Version.to_string()),
 
-				false => Err(format!(
-					"Node sidecar {Version} is not provisioned at {}; populate \
+				false => {
+					Err(format!(
+						"Node sidecar {Version} is not provisioned at {}; populate \
 					 Element/SideCar/{Triple}/NODE/{Version} before building",
-					Executable.display()
-				)),
+						Executable.display()
+					))
+				},
 			}
 		},
 
@@ -42,12 +43,17 @@ pub fn Fn(
 			match Installed.last() {
 				Some(Highest) => Ok(Highest.to_string()),
 
-				None => Err(format!(
-					"No Node sidecar is provisioned under {}; populate \
+				None => {
+					Err(format!(
+						"No Node sidecar is provisioned under {}; populate \
 					 Element/SideCar/{Triple}/NODE/<major> with the host Node \
 					 executable before building, or pass NODE_VERSION/--NodeVersion",
-					Root.join("Element/SideCar").join(Triple).join("NODE").display()
-				)),
+						Root.join("Element/SideCar")
+							.join(Triple)
+							.join("NODE")
+							.display()
+					))
+				},
 			}
 		},
 	}
@@ -59,18 +65,19 @@ use std::path::Path;
 mod Tests {
 	use std::path::{Path, PathBuf};
 
-	use super::super::{Executable, Installed};
+	use super::{
+		super::{Executable, Installed},
+		Fn,
+	};
 
-	use super::Fn;
-
-	const TRIPLE:&str = "x86_64-pc-windows-msvc";
+	const TRIPLE: &str = "x86_64-pc-windows-msvc";
 
 	/// One unique scratch Land root, removed at the end of the test.
-	fn Scratch_Root(Name:&str) -> PathBuf {
+	fn Scratch_Root(Name: &str) -> PathBuf {
 		TestSupport::Scratch::Dir::Fn("land-sidecar-node", Name)
 	}
 
-	fn Provision(Root:&Path, Version:&str) {
+	fn Provision(Root: &Path, Version: &str) {
 		let At = Executable::Fn(Root, TRIPLE, Version);
 
 		if let Some(Parent) = At.parent() {
@@ -134,13 +141,17 @@ mod Tests {
 
 		let Message = Fn(&Scratch, TRIPLE, Some("21")).unwrap_err();
 
-		assert!(Message.contains("Node sidecar 21 is not provisioned"), "{Message}");
+		assert!(
+			Message.contains("Node sidecar 21 is not provisioned"),
+			"{Message}"
+		);
 
 		assert!(Message.contains("NODE/21"), "{Message}");
 
 		assert!(
-			Message.contains(&Executable::Fn(&Scratch, TRIPLE, "21").display().to_string()),
-
+			Message.contains(
+				&Executable::Fn(&Scratch, TRIPLE, "21").display().to_string()
+			),
 			"{Message}"
 		);
 
@@ -153,7 +164,10 @@ mod Tests {
 
 		let Message = Fn(&Scratch, TRIPLE, None).unwrap_err();
 
-		assert!(Message.contains("No Node sidecar is provisioned"), "{Message}");
+		assert!(
+			Message.contains("No Node sidecar is provisioned"),
+			"{Message}"
+		);
 
 		assert!(Message.contains("NODE_VERSION"), "{Message}");
 
@@ -166,7 +180,9 @@ mod Tests {
 
 		let Executable = Executable::Fn(Root, TRIPLE, "24");
 
-		assert!(Executable.starts_with(Root.join("Element/SideCar").join(TRIPLE).join("NODE/24")));
+		assert!(Executable.starts_with(
+			Root.join("Element/SideCar").join(TRIPLE).join("NODE/24")
+		));
 
 		#[cfg(windows)]
 		assert_eq!(Executable.file_name().unwrap(), "node.exe");

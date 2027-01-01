@@ -7,21 +7,20 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent
+//!   module owns the shared contract.
 
 /// The initialiser of `Name` inside `Items`, following an out-of-line
 /// `#[path]` module's `Const` leaf when the constant lives in its own file.
 pub fn Fn(
-	LandRoot:&StdPath,
+	LandRoot: &StdPath,
 
-	Items:&[syn::Item],
+	Items: &[syn::Item],
 
-	Directory:&StdPath,
+	Directory: &StdPath,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<Option<syn::Expr>, Vec<String>> {
-
 	if let Some(Expr) = super::Const::Fn(Items, Name) {
 		return Ok(Some(Expr.clone()));
 	}

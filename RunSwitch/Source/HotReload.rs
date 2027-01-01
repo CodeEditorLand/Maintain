@@ -12,7 +12,6 @@
 
 /// Whether the environment enables hot reload.
 pub fn Fn(Environment: &BBTreeMap<String, String>) -> bool {
-
 	Environment
 		.get(HotReloadEnvironmentVariable)
 		.map(|Value| Value == "true")
@@ -20,5 +19,4 @@ pub fn Fn(Environment: &BBTreeMap<String, String>) -> bool {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use ::RunFallback::Switch::HotReloadEnvironmentVariable::Const as HotReloadEnvironmentVariable;

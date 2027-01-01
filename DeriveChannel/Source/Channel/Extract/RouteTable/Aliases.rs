@@ -6,19 +6,18 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent
+//!   module owns the shared contract.
 
 /// Read the `(Channel, Prefix)` rows of the `Alias` constant.
 pub fn Fn(
-	Expression:&syn::Expr,
+	Expression: &syn::Expr,
 
-	Path:&str,
+	Path: &str,
 ) -> Result<Vec<Alias::ProjectAlias>, Vec<String>> {
-
 	let Rows = ::Derive::Table::Row::Fn(Expression, Path, "alias", 2)?;
 
-	let mut Out:Vec<Alias::ProjectAlias> = Vec::new();
+	let mut Out: Vec<Alias::ProjectAlias> = Vec::new();
 
 	for Texts in Rows {
 		let [Channel, Prefix] = Texts.as_slice() else {
@@ -28,9 +27,9 @@ pub fn Fn(
 		};
 
 		Out.push(Alias::ProjectAlias {
-			Channel:Channel.clone(),
+			Channel: Channel.clone(),
 
-			Prefix:Prefix.clone(),
+			Prefix: Prefix.clone(),
 		});
 	}
 

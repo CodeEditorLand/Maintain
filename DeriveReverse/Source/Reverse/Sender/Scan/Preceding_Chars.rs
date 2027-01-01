@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns
+//!   the shared contract.
 
 /// The last `Count` characters before `Index`.
-pub fn Fn(Text:&str, Index:usize, Count:usize) -> String {
-
+pub fn Fn(Text: &str, Index: usize, Count: usize) -> String {
 	let Start = Text[..Index]
 		.char_indices()
 		.rev()

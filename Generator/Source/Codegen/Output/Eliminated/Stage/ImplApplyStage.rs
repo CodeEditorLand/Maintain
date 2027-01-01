@@ -19,27 +19,22 @@
 impl Store::Build::Generation::Effect::Apply::Stage::ApplyStageTrait
 	for super::Contract::StageContract
 {
-
 	fn Write(
 		&self,
 
-		At:&Path,
+		At: &Path,
 
-		Bytes:&[u8],
+		Bytes: &[u8],
 
-		Producer:&str,
+		Producer: &str,
 	) -> Result<bool, String> {
 		let Text = String::from_utf8_lossy(Bytes);
 
 		let Decision = Eliminate::Stage::Emit::Cache::Decide(
 			At,
-
 			&Text,
-
 			Producer,
-
 			super::super::Variant,
-
 			false,
 		);
 
@@ -64,23 +59,19 @@ impl Store::Build::Generation::Effect::Apply::Stage::ApplyStageTrait
 	fn Changed(
 		&self,
 
-		At:&Path,
+		At: &Path,
 
-		Bytes:&[u8],
+		Bytes: &[u8],
 
-		Producer:&str,
+		Producer: &str,
 	) -> Result<bool, String> {
 		let Text = String::from_utf8_lossy(Bytes);
 
 		let Decision = Eliminate::Stage::Emit::Cache::Decide(
 			At,
-
 			&Text,
-
 			Producer,
-
 			super::super::Variant,
-
 			true,
 		);
 
@@ -105,7 +96,7 @@ impl Store::Build::Generation::Effect::Apply::Stage::ApplyStageTrait
 		Ok(!Same)
 	}
 
-	fn Delete(&self, At:&Path) -> Result<bool, String> {
+	fn Delete(&self, At: &Path) -> Result<bool, String> {
 		match std::fs::remove_file(At) {
 			Ok(()) => Ok(true),
 

@@ -15,10 +15,10 @@
 //! - `Fn::Fn(<LandRoot>, <DryRun>) -> Type<bool>`: derive the Common DTO
 //!   project through `DeriveDTO::DTO::Derive::Surface::Fn::Fn`, render every
 //!   family's Sky and Mountain output, and write each through
-//!   `Generator::Codegen::Engine::Emit::Write` only when its bytes differ and `DryRun` is
-//!   false; return whether any output changed.
-//! - `MUST` read the DTO facts from `DeriveDTO::DTO`, never from a second DTO list
-//!   (mechanism: one `Project`).
+//!   `Generator::Codegen::Engine::Emit::Write` only when its bytes differ and
+//!   `DryRun` is false; return whether any output changed.
+//! - `MUST` read the DTO facts from `DeriveDTO::DTO`, never from a second DTO
+//!   list (mechanism: one `Project`).
 //! - `MUST` build every Sky declaration as typed model rows: `Type_Decl` with
 //!   typed `Type_Member` fields and `Type` leaves, plus typed `Import_Decl`
 //!   rows; the generator never prints TypeScript type, member or import text

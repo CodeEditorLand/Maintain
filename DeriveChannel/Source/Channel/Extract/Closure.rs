@@ -6,20 +6,19 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveChannel::Channel::Extract`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveChannel::Channel::Extract`; the parent module owns the
+//!   shared contract.
 
 /// Join emitted variants to the wire names the table states.
 ///
 /// A call whose variant the table does not state yields no route: the join is
 /// the fact, and half a fact is not one.
 pub fn Fn(
-	Events:&[Event::ProjectEventRow],
+	Events: &[Event::ProjectEventRow],
 
-	Calls:&[Call::ProjectCall],
+	Calls: &[Call::ProjectCall],
 ) -> Vec<Route::ProjectRoute> {
-
-	let mut Routes:Vec<Route::ProjectRoute> = Vec::new();
+	let mut Routes: Vec<Route::ProjectRoute> = Vec::new();
 
 	for Each in Calls {
 		let Wire =
@@ -30,9 +29,9 @@ pub fn Fn(
 			};
 
 		Routes.push(Route::ProjectRoute {
-			Function:Each.Function.clone(),
+			Function: Each.Function.clone(),
 
-			Variant:Each.Variant.clone(),
+			Variant: Each.Variant.clone(),
 
 			Wire,
 		});

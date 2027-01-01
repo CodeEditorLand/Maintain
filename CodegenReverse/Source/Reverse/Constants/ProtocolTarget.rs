@@ -6,9 +6,9 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenReverse::Reverse::Constants`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `CodegenReverse::Reverse::Constants`; the parent module owns
+//!   the shared contract.
 
 /// The generated typed ExtHost protocol projection.
-pub const Const:&str =
+pub const Const: &str =
 	"Element/Cocoon/Source/Protocol/Generated/ReverseProtocol.ts";

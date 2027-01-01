@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Rows(<Store_Path>, <LandRoot>, <Provenance>) -> Result<Vec<Common::Surface::Descriptor::Struct>, String>`:
-//!   emits one `BuiltInShippingPolicy` descriptor row per upstream built-in
-//!   extension from `Store::Upstream::ContributionExtension` (identity, version,
-//!   enabled API proposals, extension dependencies/pack) and one row per
-//!   marketplace built-in pinned by upstream `product.json` `builtInExtensions`.
+//! - `Rows(<Store_Path>, <LandRoot>, <Provenance>) ->
+//!   Result<Vec<Common::Surface::Descriptor::Struct>, String>`: emits one
+//!   `BuiltInShippingPolicy` descriptor row per upstream built-in extension
+//!   from `Store::Upstream::ContributionExtension` (identity, version, enabled
+//!   API proposals, extension dependencies/pack) and one row per marketplace
+//!   built-in pinned by upstream `product.json` `builtInExtensions`.
 //! - The shipping decision comes from the two typed policy owners:
 //!   `Rest::Exclude::BuiltIn::Entries` (product-tree omissions: directory,
 //!   decision, capability, reason) and
@@ -52,29 +53,30 @@
 
 /// Derives the built-in shipping/proposal/package-closure policy rows.
 pub fn Rows(
-	Store_Path:&Path,
+	Store_Path: &Path,
 
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Provenance:&str,
+	Provenance: &str,
 ) -> Result<Vec<Common::Surface::Descriptor::Struct>, String> {
-
 	let Contribution = Store::Upstream::Contribution::Read(Store_Path)
 		.map_err(|Why| {
-			format!("surface-descriptor: built-in policy Contribution rows: {Why}")
+			format!(
+				"surface-descriptor: built-in policy Contribution rows: {Why}"
+			)
 		})?;
 
-	let Product_Path = LandRoot
-		.join(Generator::Fact::Upstream_Root)
-		.join("product.json");
+	let Product_Path =
+		LandRoot.join(Generator::Fact::Upstream_Root).join("product.json");
 
-	let Product_Text = std::fs::read_to_string(&Product_Path).unwrap_or_default();
+	let Product_Text =
+		std::fs::read_to_string(&Product_Path).unwrap_or_default();
 
 	let (Pins, Auto_Updates) = Read_Product(&Product_Text);
 
-	let mut Rows:Vec<Common::Surface::Descriptor::Struct> = Vec::new();
+	let mut Rows: Vec<Common::Surface::Descriptor::Struct> = Vec::new();
 
-	let mut Seen:Vec<String> = Vec::new();
+	let mut Seen: Vec<String> = Vec::new();
 
 	for Each in &Contribution.Extensions {
 		let ID = if Each.ID.is_empty() {
@@ -91,7 +93,6 @@ pub fn Rows(
 
 		let Auto_Update = Auto_Updates.iter().any(|Name| {
 			Name.eq_ignore_ascii_case(&ID)
-
 				|| Name.eq_ignore_ascii_case(&Each.Directory)
 		});
 
@@ -114,36 +115,30 @@ pub fn Rows(
 		let Closure = match Decision {
 			Some(Entry) => format!("withheld:{}", Entry.Reason),
 
-			None if Test_Only => String::from(
-				"withheld:test-only extension withheld from the default product inventory by Common::Probe::ExtensionScan::Deny::TestOnlyExtensions until the Test switch admits it",
-			),
+			None if Test_Only => {
+				String::from(
+					"withheld:test-only extension withheld from the default product inventory by Common::Probe::ExtensionScan::Deny::TestOnlyExtensions until the Test switch admits it",
+				)
+			},
 
-			None => format!(
-				"shipped:deps={};pack={}",
-
-				Each.ExtensionDependencies.len(),
-
-				Each.ExtensionPack.len()
-			),
+			None => {
+				format!(
+					"shipped:deps={};pack={}",
+					Each.ExtensionDependencies.len(),
+					Each.ExtensionPack.len()
+				)
+			},
 		};
 
 		let Mut_Out = Built_In_Row(
 			&ID,
-
 			&Each.Version,
-
 			&Decision_Text,
-
 			Withheld,
-
 			Each.EnabledAPIProposals.len(),
-
 			Auto_Update,
-
 			&Closure,
-
 			&Capability,
-
 			Provenance,
 		);
 
@@ -157,27 +152,18 @@ pub fn Rows(
 			continue;
 		}
 
-		let Auto_Update = Auto_Updates
-			.iter()
-			.any(|Each| Each.eq_ignore_ascii_case(&Name));
+		let Auto_Update =
+			Auto_Updates.iter().any(|Each| Each.eq_ignore_ascii_case(&Name));
 
 		Rows.push(Built_In_Row(
 			&Name,
-
 			&Version,
-
 			"PinnedMarketplace",
-
 			false,
-
 			0,
-
 			Auto_Update,
-
 			"marketplace-pin",
-
 			"ExtensionManagement",
-
 			Provenance,
 		));
 	}
@@ -187,54 +173,43 @@ pub fn Rows(
 
 /// Builds one built-in shipping policy descriptor row.
 fn Built_In_Row(
-	ID:&str,
+	ID: &str,
 
-	Version:&str,
+	Version: &str,
 
-	Decision_Text:&str,
+	Decision_Text: &str,
 
-	Withheld:bool,
+	Withheld: bool,
 
-	Proposals:usize,
+	Proposals: usize,
 
-	Auto_Update:bool,
+	Auto_Update: bool,
 
-	Closure:&str,
+	Closure: &str,
 
-	Capability:&str,
+	Capability: &str,
 
-	Provenance:&str,
+	Provenance: &str,
 ) -> Common::Surface::Descriptor::Struct {
-
 	let Auto = if Auto_Update { "enabled" } else { "disabled" };
 
 	let Grant = if Withheld { "withheld" } else { "granted" };
 
 	let mut Out = super::Base(
 		Kind::Enum::Contribution,
-
 		Pattern::Enum::LocalOnly,
-
 		"BuiltInExtension",
-
 		ID,
-
 		Provenance,
 	);
 
 	Out.TypeSignature = format!(
 		"BuiltInExtension<{}@{}>:decision={};proposals={};autoUpdate={};packageClosure={}",
-
 		ID,
-
 		Version,
-
 		Decision_Text,
-
 		Proposal_Grant(Withheld, Proposals),
-
 		Auto,
-
 		Closure
 	);
 
@@ -248,11 +223,8 @@ fn Built_In_Row(
 
 	Out.EffectPolicy = format!(
 		"ProposalGrant:{};AutoUpdate:{};PackageClosure:{}",
-
 		Grant,
-
 		Auto,
-
 		if Withheld { "withheld" } else { "shipped" }
 	);
 
@@ -282,8 +254,9 @@ fn Built_In_Row(
 }
 
 /// Finds the typed shipping decision for one upstream extension directory.
-fn Decision_Of(Directory:&str) -> Option<&'static Rest::Exclude::BuiltIn::Entry> {
-
+fn Decision_Of(
+	Directory: &str,
+) -> Option<&'static Rest::Exclude::BuiltIn::Entry> {
 	Rest::Exclude::BuiltIn::Entries
 		.iter()
 		.find(|Each| Each.Directory == Directory)
@@ -291,16 +264,14 @@ fn Decision_Of(Directory:&str) -> Option<&'static Rest::Exclude::BuiltIn::Entry>
 
 /// Whether the shared test-only policy withholds one staged upstream extension
 /// directory from the default product inventory.
-fn Test_Only_Of(Directory:&str) -> bool {
-
+fn Test_Only_Of(Directory: &str) -> bool {
 	Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const
 		.iter()
 		.any(|Each| *Each == Directory)
 }
 
 /// Stable key of one typed shipping decision.
-fn Decision_Key(Decision:&Rest::Exclude::BuiltIn::Decision) -> String {
-
+fn Decision_Key(Decision: &Rest::Exclude::BuiltIn::Decision) -> String {
 	match Decision {
 		Rest::Exclude::BuiltIn::Decision::TestOnly => String::from("TestOnly"),
 
@@ -308,13 +279,15 @@ fn Decision_Key(Decision:&Rest::Exclude::BuiltIn::Decision) -> String {
 			format!("Blocked({Dependency})")
 		},
 
-		Rest::Exclude::BuiltIn::Decision::Proprietary => String::from("Proprietary"),
+		Rest::Exclude::BuiltIn::Decision::Proprietary => {
+			String::from("Proprietary")
+		},
 	}
 }
 
-/// Proposal-grant policy field: shipped built-ins are granted, withheld are not.
-fn Proposal_Grant(Withheld:bool, Proposals:usize) -> String {
-
+/// Proposal-grant policy field: shipped built-ins are granted, withheld are
+/// not.
+fn Proposal_Grant(Withheld: bool, Proposals: usize) -> String {
 	match Withheld {
 		true => format!("withheld({Proposals})"),
 
@@ -323,8 +296,7 @@ fn Proposal_Grant(Withheld:bool, Proposals:usize) -> String {
 }
 
 /// Verified Contract Unit implementation for one shipping state.
-fn Implementation_Of(Withheld:bool) -> State::Implementation::Enum {
-
+fn Implementation_Of(Withheld: bool) -> State::Implementation::Enum {
 	match Withheld {
 		true => State::Implementation::Enum::Disabled,
 
@@ -334,8 +306,7 @@ fn Implementation_Of(Withheld:bool) -> State::Implementation::Enum {
 
 /// Verification level of one shipping state: withheld rows are explicit owned
 /// disable decisions and stay unverified; shipped rows carry static proof.
-fn Verification_Of(Withheld:bool) -> State::Verification::Enum {
-
+fn Verification_Of(Withheld: bool) -> State::Verification::Enum {
 	match Withheld {
 		true => State::Verification::Enum::None,
 
@@ -345,22 +316,20 @@ fn Verification_Of(Withheld:bool) -> State::Verification::Enum {
 
 /// Reads the pinned marketplace built-ins and auto-update names from upstream
 /// `product.json`; missing or malformed input yields empty lists.
-fn Read_Product(Text:&str) -> (Vec<(String, String)>, Vec<String>) {
-
+fn Read_Product(Text: &str) -> (Vec<(String, String)>, Vec<String>) {
 	let Ok(Product) = serde_json::from_str::<serde_json::Value>(Text) else {
 		return (Vec::new(), Vec::new());
 	};
 
-	let mut Pins:Vec<(String, String)> = Product
+	let mut Pins: Vec<(String, String)> = Product
 		.get("builtInExtensions")
 		.and_then(serde_json::Value::as_array)
 		.map(|Items| {
 			Items
 				.iter()
 				.filter_map(|Each| {
-					let Name = Each
-						.get("name")
-						.and_then(serde_json::Value::as_str)?;
+					let Name =
+						Each.get("name").and_then(serde_json::Value::as_str)?;
 
 					let Version = Each
 						.get("version")
@@ -376,7 +345,7 @@ fn Read_Product(Text:&str) -> (Vec<(String, String)>, Vec<String>) {
 
 	Pins.dedup();
 
-	let mut Auto:Vec<String> = Product
+	let mut Auto: Vec<String> = Product
 		.get("builtInExtensionsEnabledWithAutoUpdates")
 		.and_then(serde_json::Value::as_array)
 		.map(|Items| {
@@ -398,11 +367,17 @@ fn Read_Product(Text:&str) -> (Vec<(String, String)>, Vec<String>) {
 
 #[cfg(test)]
 mod Test {
-	use super::{Decision_Key, Implementation_Of, Proposal_Grant, Read_Product, Test_Only_Of, Verification_Of};
-
 	use Common::Surface::State;
-
 	use Rest::Exclude::BuiltIn::Decision;
+
+	use super::{
+		Decision_Key,
+		Implementation_Of,
+		Proposal_Grant,
+		Read_Product,
+		Test_Only_Of,
+		Verification_Of,
+	};
 
 	/// Product pins and auto-update names come from upstream product.json.
 	#[test]
@@ -413,7 +388,6 @@ mod Test {
 
 		assert_eq!(
 			Pins,
-
 			vec![(String::from("ms-vscode.js-debug"), String::from("1.151.0"))]
 		);
 
@@ -439,7 +413,6 @@ mod Test {
 
 		assert_eq!(
 			Decision_Key(&Decision::Blocked { Dependency: "closure" }),
-
 			"Blocked(closure)"
 		);
 
@@ -451,19 +424,22 @@ mod Test {
 
 		assert_eq!(
 			Implementation_Of(true),
-
 			State::Implementation::Enum::Disabled
 		);
 
-		assert_eq!(Implementation_Of(false), State::Implementation::Enum::Stock);
+		assert_eq!(
+			Implementation_Of(false),
+			State::Implementation::Enum::Stock
+		);
 
 		assert_eq!(Verification_Of(true), State::Verification::Enum::None);
 
 		assert_eq!(Verification_Of(false), State::Verification::Enum::Static);
 	}
 
-	/// The shared test-only policy withholds staged directories such as the test
-	/// resolver without inventing a product-tree omission decision for them.
+	/// The shared test-only policy withholds staged directories such as the
+	/// test resolver without inventing a product-tree omission decision for
+	/// them.
 	#[test]
 	fn staged_test_only_policy_withholds_without_product_tree_omission() {
 		use Common::Probe::ExtensionScan::Deny::TestOnlyExtensions;
@@ -474,14 +450,12 @@ mod Test {
 			!Rest::Exclude::BuiltIn::Entries
 				.iter()
 				.any(|Each| Each.Directory == "vscode-test-resolver"),
-
 			"the staged test resolver is not a product-tree omission"
 		);
 
 		for Name in TestOnlyExtensions::Const {
 			assert!(
 				Test_Only_Of(Name),
-
 				"{Name} must be derived from the test-only policy"
 			);
 		}

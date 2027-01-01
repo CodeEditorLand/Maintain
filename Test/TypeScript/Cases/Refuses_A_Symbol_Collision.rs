@@ -2,7 +2,6 @@
 
 #[test]
 fn Refuses_A_Symbol_Collision() {
-
 	let Patches = [("RouteFacts".to_string(), Value::Array(Vec::new()))];
 
 	let Error = Run("export interface RouteFacts { readonly Key: string; }\n\nexport const Other = 1;\n", &Patches)
@@ -10,7 +9,6 @@ fn Refuses_A_Symbol_Collision() {
 
 	assert!(
 		Error.contains("symbol collision"),
-
 		"the refusal names the collision: {Error}"
 	);
 }

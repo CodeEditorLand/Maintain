@@ -2,7 +2,6 @@
 
 /// The package the test runs in, as the build script states it.
 pub(crate) fn Fn() -> std::path::PathBuf {
-
 	std::env::current_dir().expect("the test has a working directory")
 }
 

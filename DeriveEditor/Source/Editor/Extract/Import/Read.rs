@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Import`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Import`; the parent module
+//!   owns the shared contract.
 
 /// The named imports of one module.
 ///
@@ -22,8 +22,7 @@
 ///
 /// Returns `Err` when `Text` does not parse, as reported by
 /// `Editor::Parse::Fn::Fn`.
-pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Import>, Vec<String>> {
-
+pub fn Fn(Text: &str, Path: &str) -> Result<Vec<Import>, Vec<String>> {
 	crate::Editor::Parse::Fn::Fn(Text, Path, Imports)
 }
 

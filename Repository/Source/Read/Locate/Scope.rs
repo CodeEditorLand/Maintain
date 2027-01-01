@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root:&Path, Tree:bool) -> Type<Vec<Repository::RepositoryRepository>>`: return the
-//!   one repository that owns `Root`, or - when `Tree` is true - the repository
-//!   owning `Root` and every initialised submodule below it.
+//! - `Fn(Root:&Path, Tree:bool) ->
+//!   Type<Vec<Repository::RepositoryRepository>>`: return the one repository
+//!   that owns `Root`, or - when `Tree` is true - the repository owning `Root`
+//!   and every initialised submodule below it.
 //! - `MUST` return only the repository that owns `Root` when `Tree` is false
 //!   (mechanism: `match Tree` -> `Open::Fn`).
 //! - `MUST` use `Tree::Fn` for the whole-tree answer, never a second walk
@@ -26,8 +27,10 @@
 /// # Errors
 ///
 /// Returns the error from `Open::Fn` or `Tree::Fn`.
-pub fn Fn(Root:&Path, Tree:bool) -> ErrorResultType<Vec<crate::RepositoryRepository>> {
-
+pub fn Fn(
+	Root: &Path,
+	Tree: bool,
+) -> ErrorResultType<Vec<crate::RepositoryRepository>> {
 	match Tree {
 		true => crate::Read::Walk::Tree::Fn(Root),
 

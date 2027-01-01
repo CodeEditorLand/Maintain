@@ -25,14 +25,13 @@
 ///
 /// Returns `Enum::Manifest` when the Common target path or the quoted tokens
 /// do not parse.
-pub fn Fn(Project:&Project, Family:&Family_Model) -> ErrorResultType<String> {
-
+pub fn Fn(Project: &Project, Family: &Family_Model) -> ErrorResultType<String> {
 	let mut Root = super::Alias::Node::AliasNode::default();
 
 	let mut Count = 0usize;
 
 	for Row in &Project.Classification.Mapped {
-		let Parts:Vec<&str> = Row.Common.split("::").collect();
+		let Parts: Vec<&str> = Row.Common.split("::").collect();
 
 		if Parts.len() < 3 || Parts[1] != "DTO" || Parts[0] != Family.Name {
 			continue;
@@ -49,7 +48,7 @@ pub fn Fn(Project:&Project, Family:&Family_Model) -> ErrorResultType<String> {
 			.strip_suffix(".rs")
 			.unwrap_or(Row.Path);
 
-		let Segments:Vec<String> = Path.split('/').map(String::from).collect();
+		let Segments: Vec<String> = Path.split('/').map(String::from).collect();
 
 		if Segments.is_empty() {
 			continue;
@@ -80,7 +79,6 @@ pub fn Fn(Project:&Project, Family:&Family_Model) -> ErrorResultType<String> {
 
 	let _ = write!(
 		Header,
-
 		"//! # Generated::DTO::{Name}: Mountain DTO aliases over \
 		 `Common::{Name}::DTO`\n\
 		 //!\n\
@@ -112,10 +110,8 @@ pub fn Fn(Project:&Project, Family:&Family_Model) -> ErrorResultType<String> {
 use std::fmt::Write as _;
 
 use quote::quote;
-
 use ::DeriveDTO::DTO::Model::{
 	Family_Model::ModelFamily_Model as Family_Model,
 	Project::ModelProject as Project,
 };
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

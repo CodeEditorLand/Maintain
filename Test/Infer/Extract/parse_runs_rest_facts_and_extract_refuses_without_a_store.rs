@@ -3,11 +3,10 @@
 /// Assert `parse` runs `Rest facts` and `extract` refuses without a store.
 #[test]
 fn Parse_Runs_Rest_Facts_And_Extract_Refuses_Without_A_Store() {
-
 	let Plan = crate::Support::Planned::Fn();
 
 	let Fixture = Infer::Contract::Context::ContractContextRowType {
-		Rest:String::from("/usr/bin/true"),
+		Rest: String::from("/usr/bin/true"),
 		..crate::Support::Context::Fn()
 	};
 
@@ -17,7 +16,6 @@ fn Parse_Runs_Rest_Facts_And_Extract_Refuses_Without_A_Store() {
 
 	assert!(
 		Cause.contains("store absent"),
-
 		"the refusal names the absent store, got: {Cause}"
 	);
 
@@ -38,7 +36,6 @@ fn Parse_Runs_Rest_Facts_And_Extract_Refuses_Without_A_Store() {
 			.find(|Each| Each.ID == "Procedure/Infer/extract")
 			.expect("the extract step survives")
 			.Outcome,
-
 		"Refused"
 	);
 }

@@ -20,8 +20,8 @@
 //! - Does not recurse past `Cap` (8) levels of nested submodules.
 //! - Does not verify that the remote is reachable before attempting `update`.
 //!
-//! Implementation detail: `Walk::Fn::Fn`, `Cap::Const` and `Counts::InitCountsRow` are
-//! used by `Fn` alone.
+//! Implementation detail: `Walk::Fn::Fn`, `Cap::Const` and
+//! `Counts::InitCountsRow` are used by `Fn` alone.
 
 pub mod Cap;
 
@@ -35,43 +35,31 @@ pub mod Walk;
 ///
 /// Returns an error when the repository scope cannot be resolved or when a
 /// repository's submodule list cannot be read.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
-
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<()> {
 	Report::Line(
 		Word::Submodule,
-
 		&[
 			"init",
-
 			"recursive",
-
 			::Runtime::Report::Phase::Fn(DryRun, "dry-run", "apply"),
 		],
 	);
 
 	let mut Tally =
-		Counts::InitCountsRow { Already:0, Cloned:0, Declared:0, Failed:0 };
+		Counts::InitCountsRow { Already: 0, Cloned: 0, Declared: 0, Failed: 0 };
 
 	Walk::Fn(LandRoot, 0, DryRun, &mut Tally)?;
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			&Tally.Cloned.to_string(),
-
 			"cloned",
-
 			&Tally.Already.to_string(),
-
 			"already",
-
 			&Tally.Declared.to_string(),
-
 			"declared-only",
-
 			&Tally.Failed.to_string(),
-
 			"failed",
 		],
 	);
@@ -82,7 +70,5 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Report;

@@ -7,12 +7,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent
+//!   module owns the shared contract.
 
 /// The `#[path = "..."]` value of one out-of-line module, when it carries one.
-pub fn Fn(Module:&syn::ItemMod) -> Option<String> {
-
+pub fn Fn(Module: &syn::ItemMod) -> Option<String> {
 	for Attr in &Module.attrs {
 		if !Attr.path().is_ident("path") {
 			continue;

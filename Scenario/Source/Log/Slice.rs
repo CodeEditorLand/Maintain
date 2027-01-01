@@ -23,35 +23,33 @@
 /// One read of appended log bytes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Slice {
-
 	/// Log path.
-	pub Path:String,
+	pub Path: String,
 
 	/// Whether the path existed and was readable.
-	pub Exists:bool,
+	pub Exists: bool,
 
 	/// Whether the file shrank below the start offset (rotation).
-	pub Rotated:bool,
+	pub Rotated: bool,
 
 	/// Offset the read started at.
-	pub Start_Offset:u64,
+	pub Start_Offset: u64,
 
 	/// Offset the read ended at.
-	pub End_Offset:u64,
+	pub End_Offset: u64,
 
 	/// Number of bytes read.
-	pub Bytes_Read:u64,
+	pub Bytes_Read: u64,
 
 	/// Decoded text of the read slice.
-	pub Text:String,
+	pub Text: String,
 
 	/// Optional read error.
-	pub Error:Option<String>,
+	pub Error: Option<String>,
 }
 
 /// Reads the bytes appended to `Path` since `Start_Offset`.
-pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
-
+pub fn Read(Path: &Path, Start_Offset: u64) -> Slice {
 	let Display = Path.display().to_string();
 
 	let Metadata = match std::fs::metadata(Path) {
@@ -59,21 +57,21 @@ pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
 
 		Err(Error) => {
 			return Slice {
-				Path:Display,
+				Path: Display,
 
-				Exists:Path.exists(),
+				Exists: Path.exists(),
 
-				Rotated:false,
+				Rotated: false,
 
 				Start_Offset,
 
-				End_Offset:Start_Offset,
+				End_Offset: Start_Offset,
 
-				Bytes_Read:0,
+				Bytes_Read: 0,
 
-				Text:String::new(),
+				Text: String::new(),
 
-				Error:Some(Error.to_string()),
+				Error: Some(Error.to_string()),
 			};
 		},
 	};
@@ -82,24 +80,24 @@ pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
 
 	if Size < Start_Offset {
 		return Slice {
-			Path:Display,
+			Path: Display,
 
-			Exists:true,
+			Exists: true,
 
-			Rotated:true,
+			Rotated: true,
 
 			Start_Offset,
 
-			End_Offset:Size,
+			End_Offset: Size,
 
-			Bytes_Read:Size,
+			Bytes_Read: Size,
 
-			Text:String::from_utf8_lossy(
+			Text: String::from_utf8_lossy(
 				&std::fs::read(Path).unwrap_or_default(),
 			)
 			.into_owned(),
 
-			Error:None,
+			Error: None,
 		};
 	}
 
@@ -107,21 +105,21 @@ pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
 
 	if Bytes_To_Read == 0 {
 		return Slice {
-			Path:Display,
+			Path: Display,
 
-			Exists:true,
+			Exists: true,
 
-			Rotated:false,
+			Rotated: false,
 
 			Start_Offset,
 
-			End_Offset:Size,
+			End_Offset: Size,
 
-			Bytes_Read:0,
+			Bytes_Read: 0,
 
-			Text:String::new(),
+			Text: String::new(),
 
-			Error:None,
+			Error: None,
 		};
 	}
 
@@ -130,21 +128,21 @@ pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
 
 		Err(Error) => {
 			return Slice {
-				Path:Display,
+				Path: Display,
 
-				Exists:Path.exists(),
+				Exists: Path.exists(),
 
-				Rotated:false,
+				Rotated: false,
 
 				Start_Offset,
 
-				End_Offset:Start_Offset,
+				End_Offset: Start_Offset,
 
-				Bytes_Read:0,
+				Bytes_Read: 0,
 
-				Text:String::new(),
+				Text: String::new(),
 
-				Error:Some(Error.to_string()),
+				Error: Some(Error.to_string()),
 			};
 		},
 	};
@@ -153,24 +151,23 @@ pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
 
 	if let Err(Error) =
 		std::io::Seek::seek(&mut File, std::io::SeekFrom::Start(Start_Offset))
-
 	{
 		return Slice {
-			Path:Display,
+			Path: Display,
 
-			Exists:true,
+			Exists: true,
 
-			Rotated:false,
+			Rotated: false,
 
 			Start_Offset,
 
-			End_Offset:Start_Offset,
+			End_Offset: Start_Offset,
 
-			Bytes_Read:0,
+			Bytes_Read: 0,
 
-			Text:String::new(),
+			Text: String::new(),
 
-			Error:Some(Error.to_string()),
+			Error: Some(Error.to_string()),
 		};
 	}
 
@@ -179,48 +176,46 @@ pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
 
 		Err(Error) => {
 			return Slice {
-				Path:Display,
+				Path: Display,
 
-				Exists:true,
+				Exists: true,
 
-				Rotated:false,
+				Rotated: false,
 
 				Start_Offset,
 
-				End_Offset:Start_Offset,
+				End_Offset: Start_Offset,
 
-				Bytes_Read:0,
+				Bytes_Read: 0,
 
-				Text:String::new(),
+				Text: String::new(),
 
-				Error:Some(Error.to_string()),
+				Error: Some(Error.to_string()),
 			};
 		},
 	}
 
 	Slice {
-		Path:Display,
+		Path: Display,
 
-		Exists:true,
+		Exists: true,
 
-		Rotated:false,
+		Rotated: false,
 
 		Start_Offset,
 
-		End_Offset:Size,
+		End_Offset: Size,
 
-		Bytes_Read:Bytes_To_Read,
+		Bytes_Read: Bytes_To_Read,
 
-		Text:String::from_utf8_lossy(&Buffer).into_owned(),
+		Text: String::from_utf8_lossy(&Buffer).into_owned(),
 
-		Error:None,
+		Error: None,
 	}
 }
 
-
 /// Validates one Slice row: Path is required.
-pub fn Validate_Slice(Body:&Slice) -> Result<(), String> {
-
+pub fn Validate_Slice(Body: &Slice) -> Result<(), String> {
 	if Body.Path.trim().is_empty() {
 		return Err(String::from("ScenarioSlice: Path is required"));
 	}
@@ -231,13 +226,18 @@ pub fn Validate_Slice(Body:&Slice) -> Result<(), String> {
 // Canonical ScenarioSlice Container kind (`Body = Slice`).
 Carrier::Define_Container_Kind!(
 	SliceKind,
-
 	"ScenarioSlice",
-
 	Slice,
-
-	Columns = ["Path", "Exists", "Rotated", "Start_Offset", "End_Offset", "Bytes_Read", "Text", "Error"],
-
+	Columns = [
+		"Path",
+		"Exists",
+		"Rotated",
+		"Start_Offset",
+		"End_Offset",
+		"Bytes_Read",
+		"Text",
+		"Error"
+	],
 	Validate = Validate_Slice
 );
 
@@ -245,10 +245,12 @@ Carrier::Define_Container_Kind!(
 pub type SliceContainer = Carrier::Row<SliceKind>;
 
 impl Slice {
-
 	/// Wraps this Slice row as one canonical Container row.
 	pub fn As_Container(&self) -> SliceContainer {
-		SliceContainer::From_Body(format!("ScenarioSlice:{}", self.Path), self.clone())
+		SliceContainer::From_Body(
+			format!("ScenarioSlice:{}", self.Path),
+			self.clone(),
+		)
 	}
 }
 

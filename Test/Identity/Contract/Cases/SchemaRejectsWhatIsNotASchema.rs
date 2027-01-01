@@ -4,7 +4,6 @@
 /// and 2 is `Current`.
 #[test]
 fn SchemaRejectsWhatIsNotASchema() {
-
 	assert!(Schema::IdentitySchema::Fn(0).is_none());
 
 	assert!(Schema::IdentitySchema::Fn(3).is_none());
@@ -18,8 +17,8 @@ fn SchemaRejectsWhatIsNotASchema() {
 	assert!(serde_json::from_str::<Schema::IdentitySchema>("3").is_err());
 
 	assert_eq!(
-		serde_json::from_str::<Schema::IdentitySchema>("2").expect("schema 2 is defined"),
-
+		serde_json::from_str::<Schema::IdentitySchema>("2")
+			.expect("schema 2 is defined"),
 		Schema::IdentitySchema::Current
 	);
 }

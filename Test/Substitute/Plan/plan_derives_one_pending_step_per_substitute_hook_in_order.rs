@@ -4,26 +4,18 @@
 /// in port order.
 #[test]
 fn Plan_Derives_One_Pending_Step_Per_Substitute_Hook_In_Order() {
-
 	let Steps = crate::Support::Planned::Fn();
 
 	assert_eq!(
 		Steps.iter().map(|Each| Each.ID.as_str()).collect::<Vec<_>>(),
-
 		vec![
 			"Procedure/Substitute/resolve",
-
 			"Procedure/Substitute/contract",
-
 			"Procedure/Substitute/lower",
-
 			"Procedure/Substitute/wire",
-
 			"Procedure/Substitute/verify",
-
 			"Procedure/Substitute/settle",
 		],
-
 		"the plan has one step per non-retire substitute hook, in port order"
 	);
 

@@ -8,40 +8,39 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Collect`; the parent
-//!   module owns the shared contract.
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Collect`; the
+//!   parent module owns the shared contract.
 
 /// The module-level `const` bindings in one parsed file that resolve to a
 /// `sky://` target, resolved to a fixed point so one `const` may name another.
 pub fn Fn(
-	Source:&syn::File,
+	Source: &syn::File,
 
-	Events:&[Event::ProjectEventRow],
+	Events: &[Event::ProjectEventRow],
 ) -> BBTreeMap<String, Target> {
-
 	struct RawCollector {
 		/// Every `const` name and initializer, in source order.
-		Raw:Vec<(String, syn::Expr)>,
+		Raw: Vec<(String, syn::Expr)>,
 	}
 
 	impl<'ast> syn::visit::Visit<'ast> for RawCollector {
 		/// Remember one `const` item's name and initializer.
-		fn visit_item_const(&mut self, Node:&'ast syn::ItemConst) {
+		fn visit_item_const(&mut self, Node: &'ast syn::ItemConst) {
 			self.Raw.push((Node.ident.to_string(), (*Node.expr).clone()));
 
 			syn::visit::visit_item_const(self, Node);
 		}
 	}
 
-	let mut Raw = RawCollector { Raw:Vec::new() };
+	let mut Raw = RawCollector { Raw: Vec::new() };
 
 	syn::visit::Visit::visit_file(&mut Raw, Source);
 
-	let mut Consts:BBTreeMap<String, Target> = BBTreeMap::new();
+	let mut Consts: BBTreeMap<String, Target> = BBTreeMap::new();
 
-	let NoScopes:Vec<BBTreeMap<String, Target>> = Vec::new();
+	let NoScopes: Vec<BBTreeMap<String, Target>> = Vec::new();
 
-	let NoTuples:BBTreeMap<String, Target> = BBTreeMap::new();
+	let NoTuples: BBTreeMap<String, Target> = BBTreeMap::new();
 
 	for _ in 0..Raw.Raw.len() {
 		let mut Progress = false;
@@ -71,12 +70,9 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	SkyChannel::Extract::Emit::{
-		Resolve::Resolve_Expression::Fn as Resolve_Expression,
-		Target::Enum as Target,
-	},
-};
-
 use ::DeriveChannel::Channel::Project::Event;
+
+use crate::SkyChannel::Extract::Emit::{
+	Resolve::Resolve_Expression::Fn as Resolve_Expression,
+	Target::Enum as Target,
+};

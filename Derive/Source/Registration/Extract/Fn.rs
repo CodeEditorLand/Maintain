@@ -15,13 +15,16 @@
 ///
 /// Returns `Err` when `Text` does not parse, as reported by
 /// `Editor::Parse::Fn::Fn`.
-pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Service::ProjectService>, Vec<String>> {
-
+pub fn Fn(
+	Text: &str,
+	Path: &str,
+) -> Result<Vec<Service::ProjectService>, Vec<String>> {
 	Parse::Fn::Fn(Text, Path, Extractor).map(|Each| Each.Records)
 }
 
-use crate::{
-	Registration::{Extract::Extractor::ExtractExtractorRowType as Extractor, Project::Service},
-};
-
 use ::DeriveEditor::Editor::Parse;
+
+use crate::Registration::{
+	Extract::Extractor::ExtractExtractorRowType as Extractor,
+	Project::Service,
+};

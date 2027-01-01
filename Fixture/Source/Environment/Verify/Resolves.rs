@@ -11,8 +11,7 @@
 //!   shared contract.
 
 /// Whether a row's module exists under `Root` and a recorded line is in range.
-pub fn Fn(Root:&Path, Module:&str, Line:Option<u32>) -> bool {
-
+pub fn Fn(Root: &Path, Module: &str, Line: Option<u32>) -> bool {
 	if Module.is_empty() {
 		return false;
 	}

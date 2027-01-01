@@ -10,8 +10,7 @@
 //!   contract.
 
 /// Split a `key = value` line at its first `=`.
-pub fn Fn(Line:&str) -> Option<(&str, &str)> {
-
+pub fn Fn(Line: &str) -> Option<(&str, &str)> {
 	let At = Line.find('=')?;
 
 	let Name = Line[..At].trim_end();

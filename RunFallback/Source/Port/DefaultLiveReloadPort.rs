@@ -10,4 +10,4 @@
 //! - Does not bind or validate the port.
 
 /// The port a live-reload client connects to.
-pub const Const:u16 = 3001;
+pub const Const: u16 = 3001;

@@ -8,36 +8,34 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust`; the
+//!   parent module owns the shared contract.
 
 /// Visit one group's tokens as a block, a match-arm list or an expression
 /// list; whether it parsed.
 pub fn Fn(
-	Stream:&proc_macro2::TokenStream,
+	Stream: &proc_macro2::TokenStream,
 
-	File:&str,
+	File: &str,
 
-	Events:&[Event::ProjectEventRow],
+	Events: &[Event::ProjectEventRow],
 
-	Consts:&BBTreeMap<String, Target>,
+	Consts: &BBTreeMap<String, Target>,
 
-	Tuples:&BBTreeMap<String, Target>,
+	Tuples: &BBTreeMap<String, Target>,
 
-	Suffixes:&[String],
+	Suffixes: &[String],
 
-	Scopes:&[BBTreeMap<String, Target>],
+	Scopes: &[BBTreeMap<String, Target>],
 
-	Found:&mut Vec<Emit::ProjectEmit>,
+	Found: &mut Vec<Emit::ProjectEmit>,
 ) -> bool {
-
 	if let Ok(Block) = syn::parse2::<syn::Block>(quote::quote! { { #Stream } })
-
 	{
 		let mut Collector = RustCollector {
-			File:File.to_string(),
+			File: File.to_string(),
 
-			Found:std::mem::take(Found),
+			Found: std::mem::take(Found),
 
 			Events,
 
@@ -47,7 +45,7 @@ pub fn Fn(
 
 			Suffixes,
 
-			Scopes:Scopes.to_vec(),
+			Scopes: Scopes.to_vec(),
 		};
 
 		syn::visit::Visit::visit_block(&mut Collector, &Block);
@@ -59,12 +57,11 @@ pub fn Fn(
 
 	if let Ok(Expression) =
 		syn::parse2::<syn::Expr>(quote::quote! { match __Land { #Stream } })
-
 	{
 		let mut Collector = RustCollector {
-			File:File.to_string(),
+			File: File.to_string(),
 
-			Found:std::mem::take(Found),
+			Found: std::mem::take(Found),
 
 			Events,
 
@@ -74,7 +71,7 @@ pub fn Fn(
 
 			Suffixes,
 
-			Scopes:Scopes.to_vec(),
+			Scopes: Scopes.to_vec(),
 		};
 
 		syn::visit::Visit::visit_expr(&mut Collector, &Expression);
@@ -91,12 +88,11 @@ pub fn Fn(
 	// so a nested emit call is visited as the expression it is.
 	if let Ok(Expression) =
 		syn::parse2::<syn::Expr>(quote::quote! { ( #Stream ) })
-
 	{
 		let mut Collector = RustCollector {
-			File:File.to_string(),
+			File: File.to_string(),
 
-			Found:std::mem::take(Found),
+			Found: std::mem::take(Found),
 
 			Events,
 
@@ -106,7 +102,7 @@ pub fn Fn(
 
 			Suffixes,
 
-			Scopes:Scopes.to_vec(),
+			Scopes: Scopes.to_vec(),
 		};
 
 		syn::visit::Visit::visit_expr(&mut Collector, &Expression);
@@ -120,15 +116,12 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	SkyChannel::{
-		Extract::Emit::{
-			Rust::RustCollector::RustRustCollector as RustCollector,
-			Target::Enum as Target,
-		},
-		Project::Emit,
-	},
-};
-
 use ::DeriveChannel::Channel::Project::Event;
+
+use crate::SkyChannel::{
+	Extract::Emit::{
+		Rust::RustCollector::RustRustCollector as RustCollector,
+		Target::Enum as Target,
+	},
+	Project::Emit,
+};

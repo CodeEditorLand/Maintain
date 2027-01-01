@@ -4,16 +4,14 @@
 /// on a second run.
 #[test]
 fn Triage_Ignores_Every_Unclaimed_Motif() {
-
 	let Fixture = Fixture::New("triage");
 
 	let Store = Fixture.Store();
 
 	Seed(&Store);
 
-	let Text =
-		::Mine::Triage::Fn(&Store, "below declaration frontier")
-			.expect("triage");
+	let Text = ::Mine::Triage::Fn(&Store, "below declaration frontier")
+		.expect("triage");
 
 	assert!(Text.contains("triage\tignored=1"), "{Text}");
 
@@ -21,7 +19,6 @@ fn Triage_Ignores_Every_Unclaimed_Motif() {
 		M!(Store::Knowledge::Mined::Read(&Store) |> Default)
 			.iter()
 			.all(|Each| Each.Claimed),
-
 		"every motif is claimed"
 	);
 
@@ -36,8 +33,7 @@ fn Triage_Ignores_Every_Unclaimed_Motif() {
 
 	assert_eq!(Row.Why, "below declaration frontier");
 
-	let Again = ::Mine::Triage::Fn(&Store, "again")
-		.expect("second triage");
+	let Again = ::Mine::Triage::Fn(&Store, "again").expect("second triage");
 
 	assert!(Again.contains("triage\tignored=0"), "{Again}");
 }

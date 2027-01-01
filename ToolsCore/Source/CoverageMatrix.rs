@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Documentation/GitHub/VSCode-API-Coverage-Matrix.md` carries a hand-authored
-//!   preamble above `## Table of Contents`; every line from `## Table of
-//!   Contents` through the link definitions is rendered from rows by
+//! - `Documentation/GitHub/VSCode-API-Coverage-Matrix.md` carries a
+//!   hand-authored preamble above `## Table of Contents`; every line from `##
+//!   Table of Contents` through the link definitions is rendered from rows by
 //!   `CoverageMatrix::Render::Document` (table of contents, dual-track routing,
 //!   legend, coverage summary, sections 1-7, related documentation and every
 //!   link definition). No hand-authored table, status, count or row is trusted
@@ -18,27 +18,29 @@
 //!   Registry/Ownership/WorkspaceTopology/Dependency metadata digest and the
 //!   upstream-fact/derived-row gap-register digest. A verified hit skips
 //!   evaluation and writing; non-`--Fix` runs and `Check` stay uncached and
-//!   read-only. `--Fix` decisions publish into `Performance::Metrics::Documentation`.
-//! - Status vocabulary: section 1 status maps from the effective `Derived.Surface`
-//!   provider to the closed `Common::Surface::State::Implementation` label; the
-//!   legend, the coverage summary tables and the gap register read the same
-//!   closed labels. Section 7 classes are the closed `FeatureCoverage::Model::
-//!   CoverageClass` labels.
+//!   read-only. `--Fix` decisions publish into
+//!   `Performance::Metrics::Documentation`.
+//! - Status vocabulary: section 1 status maps from the effective
+//!   `Derived.Surface` provider to the closed
+//!   `Common::Surface::State::Implementation` label; the legend, the coverage
+//!   summary tables and the gap register read the same closed labels. Section 7
+//!   classes are the closed `FeatureCoverage::Model:: CoverageClass` labels.
 //! - Validates the structural shape of the body (every section heading and link
 //!   definition present) read-only; when a root is given, the body must equal
 //!   the fresh rendering from the rows and the gap register.
 //! - `Check(Root) -> ValidateModel::Report::Report` (registered as
 //!   `coverage-matrix`) runs the default matrix verification read-only.
 //! - A missing knowledge store, fact or derived row kind is a loud error naming
-//!   the owner to run; an absent projection is never an empty consistent matrix.
+//!   the owner to run; an absent projection is never an empty consistent
+//!   matrix.
 //!
 //! ## Limits
 //!
 //! - Renders the generated body only; the preamble above `## Table of Contents`
 //!   stays hand-authored and is preserved by `--Fix`.
 //! - Writes only with `--Fix`.
-//! - `Evaluation` is internal parser/evaluator state for one matrix file
-//!   (path, EOL, lines, anchor, rendered body, display counts, errors, drifts);
+//! - `Evaluation` is internal parser/evaluator state for one matrix file (path,
+//!   EOL, lines, anchor, rendered body, display counts, errors, drifts);
 //!   `Render::Rendered` and the render-local `Operation` accumulator are
 //!   internal render values; none is a domain row or Container body.
 //!
@@ -49,34 +51,24 @@
 use std::path::{Path, PathBuf};
 
 /// The default coverage matrix path below the Land root.
-pub const MATRIX:&str = "Documentation/GitHub/VSCode-API-Coverage-Matrix.md";
+pub const MATRIX: &str = "Documentation/GitHub/VSCode-API-Coverage-Matrix.md";
 
 /// Semantic generator identity of the `--Fix` refresh stage; bump only when the
 /// generated body rendering changes.
-pub const Generator:&str = "Maintain.Tools.CoverageMatrix@4";
+pub const Generator: &str = "Maintain.Tools.CoverageMatrix@4";
 
 /// The section headings every generated body must carry.
-const Sections:&[&str] = &[
+const Sections: &[&str] = &[
 	"## Dual-track routing",
-
 	"## Legend",
-
 	"## Coverage summary",
-
 	"## 1. Top-level namespaces",
-
 	"## 2. Domain-grouped primary matrix",
-
 	"## 3. Extension-host protocol",
-
 	"## 4. Native acceleration",
-
 	"## 5. Verification",
-
 	"## 6. Gap register",
-
 	"## 7. Feature/capability matrix",
-
 	"## Related Documentation",
 ];
 
@@ -85,31 +77,29 @@ const Sections:&[&str] = &[
 /// structural errors and generated-body drifts). Not a domain row or Container
 /// body; typed rows remain owned by `Render` and `GapRegister`.
 struct Evaluation {
+	Path: PathBuf,
 
-	Path:PathBuf,
+	Eol: String,
 
-	Eol:String,
+	Lines: Vec<String>,
 
-	Lines:Vec<String>,
+	Toc_Index: Option<usize>,
 
-	Toc_Index:Option<usize>,
+	Rendered: Option<Vec<String>>,
 
-	Rendered:Option<Vec<String>>,
+	Operations: usize,
 
-	Operations:usize,
+	Groups: usize,
 
-	Groups:usize,
+	Errors: Vec<String>,
 
-	Errors:Vec<String>,
-
-	Drifts:Vec<String>,
+	Drifts: Vec<String>,
 }
 
 /// Check the default coverage matrix and return the shared report.
 ///
 /// Registered as `coverage-matrix` by `Validate::Registry`.
-pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
-
+pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("coverage-matrix");
@@ -142,8 +132,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 /// The current semantic input digest of the `--Fix` refresh slot for one matrix
 /// path (file digest, output selector, generator, metadata digest and the
 /// upstream-fact/derived-row gap-register digest).
-pub fn Expected_Input_Digest(Root:&Path, Path:&Path) -> Option<String> {
-
+pub fn Expected_Input_Digest(Root: &Path, Path: &Path) -> Option<String> {
 	let File_Digest = Hosted::Digest::File::Fn(Path).ok()?;
 
 	let At = ::TemplateCore::Stage::At(Root, Path);
@@ -152,15 +141,10 @@ pub fn Expected_Input_Digest(Root:&Path, Path:&Path) -> Option<String> {
 
 	Some(Hosted::Stage::Digest_Parts(&[
 		"land.coverage-matrix-fix/4",
-
 		Generator,
-
 		&At,
-
 		&File_Digest,
-
 		&Metadata,
-
 		&GapRegister::Input_Digest(Root)
 			.unwrap_or_else(|| String::from("<missing>")),
 	]))
@@ -172,8 +156,7 @@ pub fn Expected_Input_Digest(Root:&Path, Path:&Path) -> Option<String> {
 /// # Errors
 ///
 /// Returns the structural errors of the matrix.
-pub fn Verify_Path(Path:&Path) -> Result<(usize, usize), String> {
-
+pub fn Verify_Path(Path: &Path) -> Result<(usize, usize), String> {
 	let Evaluation = Evaluate(Path);
 
 	if !Evaluation.Errors.is_empty() {
@@ -194,8 +177,7 @@ pub fn Verify_Path(Path:&Path) -> Result<(usize, usize), String> {
 /// # Errors
 ///
 /// Returns the structural errors or generated-body drifts of the matrix.
-pub fn Verify_At(Root:&Path, Path:&Path) -> Result<(usize, usize), String> {
-
+pub fn Verify_At(Root: &Path, Path: &Path) -> Result<(usize, usize), String> {
 	let Evaluation = Evaluate_At(Root, Path);
 
 	if !Evaluation.Errors.is_empty() {
@@ -210,8 +192,7 @@ pub fn Verify_At(Root:&Path, Path:&Path) -> Result<(usize, usize), String> {
 }
 
 /// Run the `CoverageMatrix` operation; returns the process exit code.
-pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
-
+pub fn Run(Root: &Path, Matrix: Option<PathBuf>, Fix: bool) -> i32 {
 	let Path = match Matrix {
 		Some(Path) => {
 			if Path.is_absolute() {
@@ -235,15 +216,12 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 			let Configuration =
 				::Generator::Provenance::Digest::Configuration_Digest(&[
 					("stage", "maintain-coverage-matrix"),
-
 					("path", At.as_str()),
 				]);
 
 			Hosted::Stage::Cache::Identity::New(
 				"maintain-coverage-matrix",
-
 				"fix",
-
 				Generator,
 			)
 			.With_Input(&Input)
@@ -270,11 +248,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 		if let Hosted::Stage::Cache::Probe::Hit(_) = Decision {
 			Record_Fix_Metrics(Cache_Status, Cache_Why, false);
 
-			println!(
-				"Coverage matrix is current (cached): {}",
-
-				Path.display()
-			);
+			println!("Coverage matrix is current (cached): {}", Path.display());
 
 			return 0;
 		}
@@ -289,7 +263,6 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 		eprintln!(
 			"\nCoverage matrix has {} structural error(s); nothing was written.",
-
 			Evaluation.Errors.len()
 		);
 
@@ -311,7 +284,6 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 		println!(
 			"Coverage matrix is current: {} operations across {} namespace groups.",
-
 			Evaluation.Operations, Evaluation.Groups
 		);
 
@@ -325,7 +297,6 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 	if !Fix {
 		eprintln!(
 			"\nCoverage matrix has {} drift(s). Run with --Fix to regenerate the generated body from rows.",
-
 			Evaluation.Drifts.len()
 		);
 
@@ -334,24 +305,21 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 	let (Some(Toc_Index), Some(Rendered)) =
 		(Evaluation.Toc_Index, Evaluation.Rendered.clone())
-
 	else {
 		eprintln!(
 			"error: coverage matrix has no `{}` anchor; nothing was written.",
-
 			Render::Toc_Heading
 		);
 
 		return 1;
 	};
 
-	let mut Lines:Vec<String> = Evaluation.Lines[..Toc_Index].to_vec();
+	let mut Lines: Vec<String> = Evaluation.Lines[..Toc_Index].to_vec();
 
 	Lines.extend(Rendered);
 
 	if let Err(Cause) =
 		Hosted::File::WriteChanged::Fn(&Path, &Lines.join(&Evaluation.Eol))
-
 	{
 		eprintln!("error: {}: {Cause}", Path.display());
 
@@ -370,13 +338,9 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 	println!(
 		"Updated {}: fixed {} drift(s) ({} operations across {} namespace groups).",
-
 		Path.display(),
-
 		Evaluation.Drifts.len(),
-
 		Evaluation.Operations,
-
 		Evaluation.Groups
 	);
 
@@ -385,53 +349,45 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 /// Publish one `--Fix` cache decision into the shared documentation metrics.
 fn Record_Fix_Metrics(
-	Cache:Hosted::Stage::Cache_Status,
+	Cache: Hosted::Stage::Cache_Status,
 
-	Why:Hosted::Stage::Why_Rebuilt,
+	Why: Hosted::Stage::Why_Rebuilt,
 
-	Changed:bool,
+	Changed: bool,
 ) {
-
 	::PerformanceDocumentation::Record(
 		::PerformanceDocumentation::Kind::Coverage_Matrix_Fix,
-
 		Cache,
-
 		Why,
-
 		Changed,
 	);
 }
 
 /// Record the verified fixed matrix file for the `--Fix` refresh slot.
 fn Record_Fix(
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	Root:&Path,
+	Root: &Path,
 
-	Identity:&Hosted::Stage::Cache::Identity,
+	Identity: &Hosted::Stage::Cache::Identity,
 
-	At:&str,
+	At: &str,
 
-	Path:&Path,
+	Path: &Path,
 ) {
-
 	let Ok(Digest) = Hosted::Digest::File::Fn(Path) else {
 		return;
 	};
 
 	let Outputs =
-		vec![Hosted::Stage::Cache::Output { At:At.to_string(), Digest }];
+		vec![Hosted::Stage::Cache::Output { At: At.to_string(), Digest }];
 
 	let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Tools.CoverageMatrix",
-
 		Identity,
-
 		&Output_Digest,
-
 		Outputs,
 	);
 
@@ -439,34 +395,32 @@ fn Record_Fix(
 }
 
 /// Evaluate one matrix file: structural errors only, without a root.
-fn Evaluate(Path:&Path) -> Evaluation { Evaluate_Inner(None, Path) }
+fn Evaluate(Path: &Path) -> Evaluation { Evaluate_Inner(None, Path) }
 
 /// Evaluate one matrix against the Rest facts and Maintain derived rows.
-fn Evaluate_At(Root:&Path, Path:&Path) -> Evaluation {
-
+fn Evaluate_At(Root: &Path, Path: &Path) -> Evaluation {
 	Evaluate_Inner(Some(Root), Path)
 }
 
-fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
-
+fn Evaluate_Inner(Root: Option<&Path>, Path: &Path) -> Evaluation {
 	let mut Evaluation = Evaluation {
-		Path:Path.to_path_buf(),
+		Path: Path.to_path_buf(),
 
-		Eol:String::from("\n"),
+		Eol: String::from("\n"),
 
-		Lines:Vec::new(),
+		Lines: Vec::new(),
 
-		Toc_Index:None,
+		Toc_Index: None,
 
-		Rendered:None,
+		Rendered: None,
 
-		Operations:0,
+		Operations: 0,
 
-		Groups:0,
+		Groups: 0,
 
-		Errors:Vec::new(),
+		Errors: Vec::new(),
 
-		Drifts:Vec::new(),
+		Drifts: Vec::new(),
 	};
 
 	let Text = match Hosted::Scan::File::Text(Path) {
@@ -493,10 +447,8 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 
 	let Lines = &Evaluation.Lines;
 
-	let Some(Toc_Index) = Lines
-		.iter()
-		.position(|Line| Line.starts_with(Render::Toc_Heading))
-
+	let Some(Toc_Index) =
+		Lines.iter().position(|Line| Line.starts_with(Render::Toc_Heading))
 	else {
 		Evaluation.Errors.push(format!(
 			"coverage matrix has no `{}` anchor; run `Maintain Tools CoverageMatrix --Fix`",
@@ -532,9 +484,9 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 	if Evaluation.Errors.len() > 8 {
 		Evaluation.Errors.truncate(8);
 
-		Evaluation
-			.Errors
-			.push(String::from("coverage matrix has further structural errors"));
+		Evaluation.Errors.push(String::from(
+			"coverage matrix has further structural errors",
+		));
 	}
 
 	if !Evaluation.Errors.is_empty() {
@@ -553,10 +505,14 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 
 			let Expected = Document.Lines.clone();
 
-			let Trimmed = |Lines:&[String]| -> Vec<String> {
-				let mut Out:Vec<String> = Lines.to_vec();
+			let Trimmed = |Lines: &[String]| -> Vec<String> {
+				let mut Out: Vec<String> = Lines.to_vec();
 
-				while Out.last().map(|Line| Line.trim().is_empty()).unwrap_or(false) {
+				while Out
+					.last()
+					.map(|Line| Line.trim().is_empty())
+					.unwrap_or(false)
+				{
 					Out.pop();
 				}
 
@@ -605,8 +561,7 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 	Evaluation
 }
 
-fn Truncate(Text:&str, Limit:usize) -> String {
-
+fn Truncate(Text: &str, Limit: usize) -> String {
 	if Text.chars().count() <= Limit {
 		Text.to_string()
 	} else {
@@ -615,11 +570,10 @@ fn Truncate(Text:&str, Limit:usize) -> String {
 }
 
 /// The display width of one cell: Unicode scalar count.
-fn DisplayWidth(Value:&str) -> usize { Value.chars().count() }
+fn DisplayWidth(Value: &str) -> usize { Value.chars().count() }
 
 /// Render one aligned Markdown table (header, separator, rows).
-pub(super) fn Render(Header:&[String], Rows:&[Vec<String>]) -> Vec<String> {
-
+pub(super) fn Render(Header: &[String], Rows: &[Vec<String>]) -> Vec<String> {
 	let Widths = Header
 		.iter()
 		.enumerate()
@@ -646,7 +600,6 @@ pub(super) fn Render(Header:&[String], Rows:&[Vec<String>]) -> Vec<String> {
 
 				format!(
 					"{Cell}{}",
-
 					" ".repeat(
 						Widths[Column].saturating_sub(DisplayWidth(Cell))
 					)
@@ -660,10 +613,8 @@ pub(super) fn Render(Header:&[String], Rows:&[Vec<String>]) -> Vec<String> {
 
 	let mut Lines = vec![
 		Format(Header),
-
 		format!(
 			"| {} |",
-
 			Widths
 				.iter()
 				.map(|Width| "-".repeat(*Width))

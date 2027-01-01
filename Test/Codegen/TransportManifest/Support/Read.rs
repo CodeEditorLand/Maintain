@@ -1,8 +1,7 @@
 //! # Test::Codegen::TransportManifest::Support::Read: Read one file, failing loudly when it is absent.
 
 /// Read one file, failing loudly when it is absent.
-pub(crate) fn Fn(Path:&Path) -> String {
-
+pub(crate) fn Fn(Path: &Path) -> String {
 	std::fs::read_to_string(Path).unwrap_or_else(|Cause| {
 		panic!("{} unreadable: {Cause}", Path.display())
 	})
@@ -11,5 +10,4 @@ pub(crate) fn Fn(Path:&Path) -> String {
 use std::path::Path;
 
 use Common::Transport::Manifest::Entry::Kind;
-
 use ::DeriveTransport::Transport;

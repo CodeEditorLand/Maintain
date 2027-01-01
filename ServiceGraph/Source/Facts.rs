@@ -21,13 +21,11 @@
 pub fn Fn(
 	Root: &std::path::Path,
 ) -> Result<(Vec<crate::Model::Service>, Vec<crate::Model::Consumer>), String> {
-
 	let StorePath = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if !StorePath.is_file() {
 		return Err(format!(
 			"{}: missing Rest fact store; run the Rest facts pass",
-
 			StorePath.display()
 		));
 	}
@@ -37,23 +35,18 @@ pub fn Fn(
 			let Eliminated: Vec<crate::Model::Service> =
 				::Generator::Fact::Read::Fn(
 					&StorePath,
-
 					"services",
-
 					Store::Contract::Service::Read,
 				)
 				.map_err(|Why| format!("services: {Why}"))?;
 
 			Eliminated
 		},
-
 		{
 			let Eliminated: Vec<crate::Model::Consumer> =
 				::Generator::Fact::Read::Fn(
 					&StorePath,
-
 					"consumers",
-
 					Store::Projection::Consumer::Read,
 				)
 				.map_err(|Why| format!("consumers: {Why}"))?;

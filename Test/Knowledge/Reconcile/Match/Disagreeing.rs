@@ -3,7 +3,6 @@
 /// A disagreeing pair reports both directions.
 #[test]
 fn Disagreeing_Pair_Reports_Both_Directions() {
-
 	let Each = crate::Support::Root::Fn("disagreeing");
 
 	crate::Support::Plan::Fn(&Each, &["A", "B"]);

@@ -6,26 +6,21 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Project::Contract`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Project::Contract`; the parent module
+//!   owns the shared contract.
 
 /// The types one projection selects.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct ContractModule {
-
 	/// The selected types, in source order.
-	pub Type:Vec<Type>,
+	pub Type: Vec<Type>,
 }
-
 
 // Canonical DeriveEditorContractModule Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractModuleKind,
-
 	"DeriveEditorContractModule",
-
 	ContractModule,
-
 	Columns = ["Type"]
 );
 
@@ -33,10 +28,12 @@ Carrier::Define_Container_Kind!(
 pub type ContractModuleContainer = Carrier::Row<ContractModuleKind>;
 
 impl ContractModule {
-
 	/// Wraps this ContractModule row as one canonical Container row.
 	pub fn As_Container(&self) -> ContractModuleContainer {
-		ContractModuleContainer::From_Body(String::from("DeriveEditorContractModule"), self.clone())
+		ContractModuleContainer::From_Body(
+			String::from("DeriveEditorContractModule"),
+			self.clone(),
+		)
 	}
 }
 

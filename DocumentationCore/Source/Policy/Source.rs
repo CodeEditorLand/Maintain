@@ -10,5 +10,4 @@
 //!   contract.
 
 /// The policy file, relative to the Land root.
-pub const Const:&str =
-	"Element/Maintain/DocumentationCore/Source/_headers";
+pub const Const: &str = "Element/Maintain/DocumentationCore/Source/_headers";

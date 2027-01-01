@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root, Options) -> Result<Result::ServiceGraphResultRow, String>`: read the facts,
-//!   build the workbench DI graph, bag graph and Tauri state graph, analyze the
-//!   graph, and return named findings (errors fail the gate; warnings are
-//!   advisory) plus summary counts and the reusable structures.
+//! - `Fn(Root, Options) -> Result<Result::ServiceGraphResultRow, String>`: read
+//!   the facts, build the workbench DI graph, bag graph and Tauri state graph,
+//!   analyze the graph, and return named findings (errors fail the gate;
+//!   warnings are advisory) plus summary counts and the reusable structures.
 //! - Errors: a Sky/Wind `__CEL_SERVICES__` read the accessor never populates; a
 //!   `Resolve()` exposed service with no registrant; a `registerSingleton`
 //!   decorator that resolves to no service fact; a `State<T>` consumer type
@@ -35,7 +35,6 @@ pub fn Fn(
 
 	Options: &crate::Options::ServiceGraphOptionsRow,
 ) -> Result<crate::Result::ServiceGraphResultRow, String> {
-
 	let Graph = crate::BuildWorkbenchGraph::Fn(Root, Options)?;
 
 	let Analysis = crate::AnalyzeWorkbenchGraph::Fn(&Graph);
@@ -49,12 +48,9 @@ pub fn Fn(
 	for Key in &Bag.UnpopulatedReads {
 		Error(
 			&mut Findings,
-
 			"bag-unpopulated-read",
-
 			format!(
 				"__CEL_SERVICES__.{Key} is read by {} but CELExposeAccessor never populates it",
-
 				Readers(&Bag, Key)
 			),
 		);
@@ -63,12 +59,9 @@ pub fn Fn(
 	for Key in &Bag.UndeclaredReads {
 		Warn(
 			&mut Findings,
-
 			"bag-undeclared-read",
-
 			format!(
 				"__CEL_SERVICES__.{Key} is read by {} but is not declared in CelServicesProbe; add it to the authored Services manifest and regenerate",
-
 				Readers(&Bag, Key)
 			),
 		);
@@ -77,9 +70,7 @@ pub fn Fn(
 	for Key in &Bag.DeclaredNotPopulated {
 		Warn(
 			&mut Findings,
-
 			"bag-declared-not-populated",
-
 			format!(
 				"CelServicesProbe declares {Key} but CELExposeAccessor never populates it"
 			),
@@ -93,14 +84,11 @@ pub fn Fn(
 
 		Error(
 			&mut Findings,
-
 			"di-exposed-service-unregistered",
-
 			match &Exposed.service {
 				None => {
 					format!(
 						"CELExposeAccessor resolves {} which matches no service fact",
-
 						Exposed.symbol
 					)
 				},
@@ -108,7 +96,6 @@ pub fn Fn(
 				Some(Service) => {
 					format!(
 						"CELExposeAccessor exposes {} ({Service}) but no registerSingleton / collection.set registrant provides it",
-
 						Exposed.symbol
 					)
 				},
@@ -119,12 +106,9 @@ pub fn Fn(
 	for Call in &Graph.Unresolved {
 		Error(
 			&mut Findings,
-
 			"di-unresolved-registration",
-
 			format!(
 				"{}({}, {}) in {} resolves to no service fact",
-
 				Call.kind, Call.symbol, Call.implementation, Call.module
 			),
 		);
@@ -133,16 +117,11 @@ pub fn Fn(
 	for Missing in &Tauri.MissingProviders {
 		Error(
 			&mut Findings,
-
 			"tauri-unmanaged-state",
-
 			format!(
 				"State<'_, {}> is consumed by {} but no derived .manage() provider registers {}",
-
 				Missing.Type,
-
 				Missing.files.join(", "),
-
 				Missing.Type
 			),
 		);
@@ -151,12 +130,9 @@ pub fn Fn(
 	for Unresolved in &Tauri.UnresolvedProviders {
 		Warn(
 			&mut Findings,
-
 			"tauri-unresolved-provider",
-
 			format!(
 				".manage({}) in {} has no type derivable from the Rust source; a State<T> consumer of that type would fail the gate",
-
 				Unresolved.expression, Unresolved.file
 			),
 		);
@@ -173,7 +149,6 @@ pub fn Fn(
 					.map(|Registration| {
 						format!(
 							"{} by {}",
-
 							Registration.mode, Registration.registrant
 						)
 					})
@@ -184,12 +159,9 @@ pub fn Fn(
 
 		Warn(
 			&mut Findings,
-
 			"di-unused-service",
-
 			format!(
 				"{} ({}, side={}) has 0 dependents; {Registrations}",
-
 				Service.id, Service.module, Service.side
 			),
 		);
@@ -198,14 +170,10 @@ pub fn Fn(
 	for Duplicate in &Analysis.DuplicateIDs {
 		Warn(
 			&mut Findings,
-
 			"di-duplicate-service-id",
-
 			format!(
 				"service id {} is declared in {}",
-
 				Duplicate.value,
-
 				Duplicate
 					.modules
 					.iter()
@@ -221,14 +189,10 @@ pub fn Fn(
 	for Duplicate in &Analysis.DuplicateSymbols {
 		Warn(
 			&mut Findings,
-
 			"di-duplicate-symbol",
-
 			format!(
 				"decorator symbol {} is declared in {}",
-
 				Duplicate.value,
-
 				Duplicate
 					.modules
 					.iter()
@@ -244,14 +208,10 @@ pub fn Fn(
 	if !Analysis.DynamicOnly.is_empty() {
 		Warn(
 			&mut Findings,
-
 			"di-dynamic-only-registration",
-
 			format!(
 				"{} consumed services have no statically resolved registrant: {}",
-
 				Analysis.DynamicOnly.len(),
-
 				Analysis
 					.DynamicOnly
 					.iter()
@@ -265,12 +225,9 @@ pub fn Fn(
 	if !Analysis.MultiRegistrant.is_empty() {
 		Warn(
 			&mut Findings,
-
 			"di-multi-registrant",
-
 			format!(
 				"{} services are registered by more than one module (entry/standalone overrides included)",
-
 				Analysis.MultiRegistrant.len()
 			),
 		);
@@ -279,14 +236,10 @@ pub fn Fn(
 	if !Bag.UnreadAccessorKeys.is_empty() {
 		Warn(
 			&mut Findings,
-
 			"bag-unread-accessor-key",
-
 			format!(
 				"{} of {} accessor keys are not read from __CEL_SERVICES__ by Sky/Wind source (classes, aliases and external consumers included)",
-
 				Bag.UnreadAccessorKeys.len(),
-
 				Bag.AccessorKeys.len()
 			),
 		);
@@ -315,14 +268,10 @@ pub fn Fn(
 
 			Warn(
 				&mut Findings,
-
 				"di-witness-disable-impact",
-
 				format!(
 					"disabling the Disable::Witness modules would leave {} without registrant while {} outside modules still consume it: {Preview}{Suffix}",
-
 					Entry.service,
-
 					Entry.consumersOutside.len()
 				),
 			);
@@ -454,7 +403,6 @@ pub fn Fn(
 }
 
 fn Readers(Bag: &crate::Bag::ServiceGraphBag, Key: &str) -> String {
-
 	Bag.Readers
 		.get(Key)
 		.map(|Files| Files.iter().cloned().collect::<Vec<_>>().join(", "))
@@ -462,7 +410,6 @@ fn Readers(Bag: &crate::Bag::ServiceGraphBag, Key: &str) -> String {
 }
 
 fn Error(Findings: &mut Vec<crate::Model::Finding>, ID: &str, Message: String) {
-
 	Findings.push(crate::Model::Finding {
 		id: ID.to_string(),
 
@@ -473,7 +420,6 @@ fn Error(Findings: &mut Vec<crate::Model::Finding>, ID: &str, Message: String) {
 }
 
 fn Warn(Findings: &mut Vec<crate::Model::Finding>, ID: &str, Message: String) {
-
 	Findings.push(crate::Model::Finding {
 		id: ID.to_string(),
 

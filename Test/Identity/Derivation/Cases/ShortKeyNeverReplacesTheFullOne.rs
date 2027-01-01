@@ -4,13 +4,15 @@
 /// form.
 #[test]
 fn ShortKeyNeverReplacesTheFullOne() {
-
 	let Identity = Record();
 
 	let Build = Fingerprint::Fn(&Identity);
 
-	let Envelope =
-		Render::Fn(Render::Projection::RenderProjection::JSON, &Identity, &Build);
+	let Envelope = Render::Fn(
+		Render::Projection::RenderProjection::JSON,
+		&Identity,
+		&Build,
+	);
 
 	assert!(Envelope.contains(Build.Text()));
 

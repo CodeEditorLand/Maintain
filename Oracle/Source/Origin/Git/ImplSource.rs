@@ -11,7 +11,6 @@
 //!   contract.
 
 impl Source for OriginGit {
-
 	fn Revision(&self) -> &str { &self.Revision }
 
 	fn Origin(&self) -> String {
@@ -24,7 +23,7 @@ impl Source for OriginGit {
 				return Err(Cause.to_string());
 			}));
 
-		let mut Out:Vec<String> = Vec::new();
+		let mut Out: Vec<String> = Vec::new();
 
 		crate::Origin::Collect::Fn(&self.Repository, &Tree, "", &mut Out)?;
 
@@ -33,7 +32,7 @@ impl Source for OriginGit {
 		Ok(Out)
 	}
 
-	fn Read(&self, Path:&str) -> Result<String, String> {
+	fn Read(&self, Path: &str) -> Result<String, String> {
 		let Tree =
 			M!(Take_Ok(self.Repository.find_tree(self.Tree), It, Cause, {
 				return Err(Cause.to_string());
@@ -41,11 +40,8 @@ impl Source for OriginGit {
 
 		let Entry = M!(Take_Ok(
 			Tree.get_path(std::path::Path::new(Path)),
-
 			It,
-
 			Cause,
-
 			{
 				return Err(format!("{}: {}", Path, Cause));
 			}
@@ -57,7 +53,6 @@ impl Source for OriginGit {
 			Other => {
 				return Err(format!(
 					"{}: mode {:o} is not an ordinary Git blob",
-
 					Path, Other
 				));
 			},
@@ -77,5 +72,4 @@ impl Source for OriginGit {
 }
 
 use crate::Origin::Source::OriginSourceTrait as Source;
-
 use super::OriginGit;

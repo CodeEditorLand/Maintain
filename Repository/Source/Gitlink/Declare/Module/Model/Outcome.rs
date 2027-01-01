@@ -4,29 +4,28 @@
 /// written.
 #[derive(Clone)]
 pub struct ModelOutcomeRow {
-
 	/// The `.gitmodules` path.
-	pub File:PathBuf,
+	pub File: PathBuf,
 
 	/// Paths of sections added by `Reconcile`.
-	pub Found:Vec<String>,
+	pub Found: Vec<String>,
 
 	/// Warnings produced by `Reconcile`.
-	pub Warnings:Vec<String>,
+	pub Warnings: Vec<String>,
 
 	/// The canonical rendering.
-	pub Rendered:String,
+	pub Rendered: String,
 
 	/// The file's original content.
-	pub Held:String,
+	pub Held: String,
 }
 
-
 /// Validates one ModelOutcomeRow row: Rendered is required.
-pub fn Validate_ModelOutcomeRow(Body:&ModelOutcomeRow) -> Result<(), String> {
-
+pub fn Validate_ModelOutcomeRow(Body: &ModelOutcomeRow) -> Result<(), String> {
 	if Body.Rendered.trim().is_empty() {
-		return Err(String::from("RepositoryModelOutcomeRow: Rendered is required"));
+		return Err(String::from(
+			"RepositoryModelOutcomeRow: Rendered is required",
+		));
 	}
 
 	Ok(())
@@ -35,13 +34,9 @@ pub fn Validate_ModelOutcomeRow(Body:&ModelOutcomeRow) -> Result<(), String> {
 // Canonical RepositoryModelOutcomeRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelOutcomeRowKind,
-
 	"RepositoryModelOutcomeRow",
-
 	ModelOutcomeRow,
-
 	Columns = ["File", "Found", "Warnings", "Rendered", "Held"],
-
 	Validate = Validate_ModelOutcomeRow
 );
 
@@ -49,10 +44,12 @@ Carrier::Define_Container_Kind!(
 pub type ModelOutcomeRowContainer = Carrier::Row<ModelOutcomeRowKind>;
 
 impl ModelOutcomeRow {
-
 	/// Wraps this ModelOutcomeRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ModelOutcomeRowContainer {
-		ModelOutcomeRowContainer::From_Body(format!("RepositoryModelOutcomeRow:{}", self.Rendered), self.clone())
+		ModelOutcomeRowContainer::From_Body(
+			format!("RepositoryModelOutcomeRow:{}", self.Rendered),
+			self.clone(),
+		)
 	}
 }
 

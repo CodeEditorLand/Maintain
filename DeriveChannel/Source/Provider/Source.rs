@@ -12,5 +12,5 @@
 //!   contract.
 
 /// The single source of truth for the Wind ↔ Mountain IPC channel registry.
-pub const Const:&str =
+pub const Const: &str =
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs";

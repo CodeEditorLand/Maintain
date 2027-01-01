@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveDiscard::Discard::Project`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveDiscard::Discard::Project`; the parent module owns the
+//!   shared contract.
 
 /// The record schema these values are written against.
-pub const Const:&str = "Land.Discard.Record/0";
+pub const Const: &str = "Land.Discard.Record/0";

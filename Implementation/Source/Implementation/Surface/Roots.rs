@@ -12,18 +12,17 @@
 
 /// Keep only surface-root entries, dropping submodule leaves nested under a
 /// sibling `.rs` entry.
-pub fn Fn(Family:&str, All:&[String]) -> Vec<String> {
-
-	let Set:BBTreeSet<&str> = All.iter().map(|Each| Each.as_str()).collect();
+pub fn Fn(Family: &str, All: &[String]) -> Vec<String> {
+	let Set: BBTreeSet<&str> = All.iter().map(|Each| Each.as_str()).collect();
 
 	let Prefix = format!("{Family}/");
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	for Each in All {
 		let Stem = Each.strip_prefix(&Prefix).unwrap_or(Each.as_str());
 
-		let Parts:Vec<&str> = Stem.split('/').collect();
+		let Parts: Vec<&str> = Stem.split('/').collect();
 
 		let mut Nested = false;
 

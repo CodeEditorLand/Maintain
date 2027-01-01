@@ -12,15 +12,15 @@
 
 /// The generated Rust projection consumed through
 /// `Common::Generated::BuildInfo`.
-pub const Rust:&str =
+pub const Rust: &str =
 	"Element/Common/Configuration/Source/Generated/BuildInfo.rs";
 
 /// The generated TypeScript projection.
-pub const TypeScript:&str = "Element/Common/TypeScript/Generated/BuildInfo.ts";
+pub const TypeScript: &str = "Element/Common/TypeScript/Generated/BuildInfo.ts";
 
 /// The generated Markdown projection.
-pub const Docs:&str = "Documentation/Generated/BuildInfo.md";
+pub const Docs: &str = "Documentation/Generated/BuildInfo.md";
 
 /// The tracked Tauri configuration whose `version` field is spliced by
 /// `BuildInfo::Emit` (the only writer; build scripts never rewrite it).
-pub const Tauri:&str = "Element/Mountain/tauri.conf.json";
+pub const Tauri: &str = "Element/Mountain/tauri.conf.json";

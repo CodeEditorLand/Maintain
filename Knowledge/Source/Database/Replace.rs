@@ -10,7 +10,6 @@
 //! - Does not validate the entries; callers supply canonical bytes.
 
 impl KnowledgeDatabase {
-
 	/// Publish a **complete** record set: every table named here is emptied
 	/// before the new records are written, in the same transaction.
 	///
@@ -26,13 +25,11 @@ impl KnowledgeDatabase {
 	pub fn Replace(
 		&self,
 
-		Table:&[TableDefinition<'static, &'static str, &'static [u8]>],
+		Table: &[TableDefinition<'static, &'static str, &'static [u8]>],
 
-		Entries:&[(
+		Entries: &[(
 			TableDefinition<'static, &'static str, &'static [u8]>,
-
 			&str,
-
 			&[u8],
 		)],
 	) -> Result::ErrorResultType<()> {
@@ -43,30 +40,35 @@ impl KnowledgeDatabase {
 
 		{
 			for One in Table {
-				let mut Each = Transaction
-					.open_table(*One)
-					.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
+				let mut Each =
+					Transaction.open_table(*One).map_err(|Each| {
+						RuntimeErrorEnum::Knowledge(format!("{Each}"))
+					})?;
 
-				Each.retain(|_, _| false)
-					.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
+				Each.retain(|_, _| false).map_err(|Each| {
+					RuntimeErrorEnum::Knowledge(format!("{Each}"))
+				})?;
 			}
 
 			for (Table, Key, Value) in Entries {
-				let mut Each = Transaction
-					.open_table(*Table)
-					.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
+				let mut Each =
+					Transaction.open_table(*Table).map_err(|Each| {
+						RuntimeErrorEnum::Knowledge(format!("{Each}"))
+					})?;
 
-				Each.insert(*Key, *Value)
-					.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
+				Each.insert(*Key, *Value).map_err(|Each| {
+					RuntimeErrorEnum::Knowledge(format!("{Each}"))
+				})?;
 			}
 		}
 
-		Transaction.commit().map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))
+		Transaction
+			.commit()
+			.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))
 	}
 }
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
+use ::Generator::Runtime::Error::{Result, RuntimeErrorEnum};
 
 use super::KnowledgeDatabase;

@@ -6,32 +6,28 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns
+//!   the shared contract.
 
 /// The predicate forms one `Matches` body states.
-pub fn Fn(Statements:&[Stmt]) -> Vec<Predicate::ProjectPredicateEnum> {
-
+pub fn Fn(Statements: &[Stmt]) -> Vec<Predicate::ProjectPredicateEnum> {
 	match Find(Statements) {
 		Some(Value) => {
-			let mut Forms:Vec<Predicate::ProjectPredicateEnum> = Vec::new();
+			let mut Forms: Vec<Predicate::ProjectPredicateEnum> = Vec::new();
 
 			for Arm in &Value.arms {
 				match &*Arm.body {
 					Expr::Lit(Value) => {
 						match &Value.lit {
-							Lit::Bool(Bool) => {
-								match Bool.value {
-									true => {
-										Forms.extend(
-											Patterns(&Arm.pat)
-												.into_iter()
-												.map(Predicate::ProjectPredicateEnum::Exact),
-										)
-									},
+							Lit::Bool(Bool) => match Bool.value {
+								true => {
+									Forms
+										.extend(Patterns(&Arm.pat).into_iter().map(
+										Predicate::ProjectPredicateEnum::Exact,
+									))
+								},
 
-									false => {},
-								}
+								false => {},
 							},
 
 							_ => {},
@@ -49,7 +45,11 @@ pub fn Fn(Statements:&[Stmt]) -> Vec<Predicate::ProjectPredicateEnum> {
 			match Statements.last() {
 				Some(Stmt::Expr(Value, _)) => ExprForms(Value),
 
-				_ => vec![Predicate::ProjectPredicateEnum::Other("no predicate".to_string())],
+				_ => {
+					vec![Predicate::ProjectPredicateEnum::Other(
+						"no predicate".to_string(),
+					)]
+				},
 			}
 		},
 	}

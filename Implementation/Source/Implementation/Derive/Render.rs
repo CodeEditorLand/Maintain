@@ -16,8 +16,7 @@
 /// # Errors
 ///
 /// Returns `Err` when the derivation fails or the ledger cannot be serialised.
-pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<String, String> {
-
+pub fn Fn(LandRoot: &Path, InFlight: &[Flight]) -> Result<String, String> {
 	let Ledger = super::Fn::Fn(LandRoot, InFlight)?;
 
 	let Text = M!((Tabular::Record::JSON::Encode::Tabbed::Fn(&Ledger)) |> Context("implementation: cannot serialise"))?;

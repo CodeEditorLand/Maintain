@@ -18,7 +18,8 @@
 //! ## Limits
 //!
 //! - This is a comment-stripping, balanced-parenthesis extractor, not a Rust
-//!   parser; `DeriveReverse::Reverse::Sender::Collect::Fn` owns the sender policy.
+//!   parser; `DeriveReverse::Reverse::Sender::Collect::Fn` owns the sender
+//!   policy.
 //!
 //! Because: the walk and text scans are one shared mechanism for both the
 //! sender key scan and the literal witness scan.

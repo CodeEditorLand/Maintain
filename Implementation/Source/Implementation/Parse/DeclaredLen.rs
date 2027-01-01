@@ -10,8 +10,7 @@
 //!   contract.
 
 /// Read the declared length of `pub const <Name>:[...; N]`.
-pub fn Fn(Text:&str, Name:&str) -> usize {
-
+pub fn Fn(Text: &str, Name: &str) -> usize {
 	let Marker = format!("pub const {Name}:");
 
 	let Some(At) = Text.find(&Marker) else {
@@ -31,7 +30,7 @@ pub fn Fn(Text:&str, Name:&str) -> usize {
 	};
 
 	{
-		let Eliminated:String = (&Rest[Semi + 1..])
+		let Eliminated: String = (&Rest[Semi + 1..])
 			.chars()
 			.skip_while(|Each| Each.is_whitespace())
 			.take_while(|Each| Each.is_ascii_digit())

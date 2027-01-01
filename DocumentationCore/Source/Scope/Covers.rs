@@ -10,10 +10,8 @@
 //!   contract.
 
 /// Whether one directory carries both paths a render needs.
-pub fn Fn(Directory:&Path) -> bool {
-
+pub fn Fn(Directory: &Path) -> bool {
 	Directory.join("Cargo.toml").is_file()
-
 		&& Directory.join(Tree::Path).is_dir()
 }
 

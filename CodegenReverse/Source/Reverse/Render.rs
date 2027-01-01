@@ -8,8 +8,8 @@
 //!   ProxyIndex, SourceIndex]`) decoded at load by a thin
 //!   `DecodeReverseRouteRow` helper. `Family` is derived from the first `Shape`
 //!   segment (`ExtHost` removed) and `HandlerID` is derived as
-//!   `Reverse.ts#<Key>`, the same rules `DeriveReverse::Reverse` applies, so the
-//!   generated rows carry the same exported names, types, order and values
+//!   `Reverse.ts#<Key>`, the same rules `DeriveReverse::Reverse` applies, so
+//!   the generated rows carry the same exported names, types, order and values
 //!   without repeating the per-row field names or the shared strings.
 //! - `MUST` count distinct keys (`ReverseRouteCount`), notification rows,
 //!   request rows and all rows from the same row list (mechanism: one pass over
@@ -26,23 +26,22 @@
 /// Render the generated reverse route manifest text.
 ///
 /// Never fails; the caller's write stage gates the emitted TypeScript.
-pub fn Fn(Rows:&[Route]) -> ErrorResultType<String> {
-
+pub fn Fn(Rows: &[Route]) -> ErrorResultType<String> {
 	let Notification = M!(Counted(Rows, |Each| Each.Kind == "Notification"));
 
 	let Request = M!(Counted(Rows, |Each| Each.Kind == "Request"));
 
-	let mut Keys:Vec<&str> = M!(Mapped(Rows, |Each| Each.Key.as_str()));
+	let mut Keys: Vec<&str> = M!(Mapped(Rows, |Each| Each.Key.as_str()));
 
 	Keys.sort_unstable();
 
 	Keys.dedup();
 
-	let mut Pool:Vec<String> = Vec::new();
+	let mut Pool: Vec<String> = Vec::new();
 
-	let mut Pool_Index:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Pool_Index: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Indexed:Vec<(&str, u8, usize, usize, usize)> =
+	let mut Indexed: Vec<(&str, u8, usize, usize, usize)> =
 		Vec::with_capacity(Rows.len());
 
 	for Row in Rows {
@@ -57,29 +56,23 @@ pub fn Fn(Rows:&[Route]) -> ErrorResultType<String> {
 		Indexed.push((Row.Key.as_str(), Kind, Shape, Proxy, Source));
 	}
 
-	let Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
+	let Values: Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Indexed,
-
-		|Entry:&(&str, u8, usize, usize, usize)| -> ErrorResultType<String> {
+		|Entry: &(&str, u8, usize, usize, usize)| -> ErrorResultType<String> {
 			let (Key, Kind, Shape, Proxy, Source) = *Entry;
 
 			Ok(format!(
 				"\t[{}, {}, {}, {}, {}],",
-
 				Quote(Key),
-
 				Kind,
-
 				Shape,
-
 				Proxy,
-
 				Source,
 			))
 		},
 	)?;
 
-	let Pool_Lines:Vec<String> =
+	let Pool_Lines: Vec<String> =
 		Pool.iter().map(|Each| format!("\t{},", Quote(Each))).collect();
 
 	let mut Out = String::new();
@@ -133,17 +126,13 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = ReverseRouteValues.map(
 
 	let _ = write!(
 		Out,
-
 		"export const ReverseRowCount = {};\n\n\
 export const ReverseRouteCount = {};\n\n\
 export const ReverseNotificationCount = {};\n\n\
 export const ReverseRequestCount = {};\n",
 		Rows.len(),
-
 		Keys.len(),
-
 		Notification,
-
 		Request,
 	);
 
@@ -152,13 +141,12 @@ export const ReverseRequestCount = {};\n",
 
 /// Intern one string in the shared pool, returning its index.
 fn Intern(
-	Pool:&mut Vec<String>,
+	Pool: &mut Vec<String>,
 
-	Index:&mut BBTreeMap<String, usize>,
+	Index: &mut BBTreeMap<String, usize>,
 
-	Text:&str,
+	Text: &str,
 ) -> usize {
-
 	if let Some(At) = Index.get(Text) {
 		return *At;
 	}
@@ -173,15 +161,12 @@ fn Intern(
 }
 
 /// Quote one string as a JSON/TypeScript string literal.
-fn Quote(Text:&str) -> String {
-
+fn Quote(Text: &str) -> String {
 	serde_json::to_string(Text).unwrap_or_else(|_| "\"\"".to_string())
 }
 
 use std::fmt::Write as _;
 
 use bbtree::unsync::BBTreeMap;
-
 use ::DeriveReverse::Reverse::Project::Route::Struct::ProjectRoute as Route;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;

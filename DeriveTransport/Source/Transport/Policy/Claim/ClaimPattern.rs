@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Policy::Claim`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveTransport::Transport::Policy::Claim`; the parent module
+//!   owns the shared contract.
 
 /// The classification reason for a pattern effect claim.
-pub const Const:&str = "ClaimPattern";
+pub const Const: &str = "ClaimPattern";

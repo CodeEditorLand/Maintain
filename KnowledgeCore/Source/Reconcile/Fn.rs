@@ -7,8 +7,9 @@
 /// Returns `Enum::Refused` when either database is missing, a record does not
 /// decode or lacks a string field, and propagates `Reader` errors for a wrong
 /// scope or unreadable database.
-pub fn Fn(LandRoot:&Path) -> ErrorResultType<Record::Reconciliation::RecordReconciliation> {
-
+pub fn Fn(
+	LandRoot: &Path,
+) -> ErrorResultType<Record::Reconciliation::RecordReconciliation> {
 	let PlanPath = LandRoot.join("Target/Knowledge/Plan/IPC.redb");
 
 	let ExportPath = LandRoot.join("Target/Knowledge/Export/IPC.redb");
@@ -20,7 +21,6 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Record::Reconciliation::RecordRecon
 			false => {
 				return Err(RuntimeErrorEnum::Refused(format!(
 					"{}: missing; generate the Plan and the Export first",
-
 					Each.display()
 				)));
 			},
@@ -39,7 +39,8 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Record::Reconciliation::RecordRecon
 
 	let Plan = Reader::Fn::Fn(&PlanPath, Scope::KnowledgeScopeEnum::Plan)?;
 
-	let Export = Reader::Fn::Fn(&ExportPath, Scope::KnowledgeScopeEnum::Export)?;
+	let Export =
+		Reader::Fn::Fn(&ExportPath, Scope::KnowledgeScopeEnum::Export)?;
 
 	let Operation = Plan.Each(OperationTable)?;
 
@@ -49,7 +50,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Record::Reconciliation::RecordRecon
 
 	let Projection = format!("{}#{}", Family, Generation);
 
-	let mut Identities:Vec<String> = Vec::new();
+	let mut Identities: Vec<String> = Vec::new();
 
 	for (_, Bytes) in &Operation {
 		Identities.push(super::Field::Fn(Bytes, "Identity")?);
@@ -58,19 +59,19 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Record::Reconciliation::RecordRecon
 	// A receipt satisfies an operation only when it names this projection and
 	// its artifact still hashes to the recorded attempt; the join is over sets,
 	// so the comparison stays linear as both sides grow.
-	let mut Satisfied:BBTreeSet<String> = BBTreeSet::new();
+	let mut Satisfied: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Names:Vec<String> = Vec::new();
+	let mut Names: Vec<String> = Vec::new();
 
-	let mut Failed:Vec<String> = Vec::new();
+	let mut Failed: Vec<String> = Vec::new();
 
-	let mut Foreign:Vec<String> = Vec::new();
+	let mut Foreign: Vec<String> = Vec::new();
 
-	let mut Legacy:Vec<String> = Vec::new();
+	let mut Legacy: Vec<String> = Vec::new();
 
-	let mut Drifted:Vec<String> = Vec::new();
+	let mut Drifted: Vec<String> = Vec::new();
 
-	let mut Unverified:Vec<String> = Vec::new();
+	let mut Unverified: Vec<String> = Vec::new();
 
 	for (_, Bytes) in &Receipt {
 		let Name = super::Field::Fn(Bytes, "Operation")?;
@@ -124,16 +125,16 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Record::Reconciliation::RecordRecon
 		}
 	}
 
-	let Carried:BBTreeSet<&str> =
+	let Carried: BBTreeSet<&str> =
 		Identities.iter().map(String::as_str).collect();
 
-	let Missing:Vec<String> = Identities
+	let Missing: Vec<String> = Identities
 		.iter()
 		.filter(|Each| !Satisfied.contains(*Each))
 		.cloned()
 		.collect();
 
-	let Stale:Vec<String> = Names
+	let Stale: Vec<String> = Names
 		.iter()
 		.filter(|Each| !Carried.contains(Each.as_str()))
 		.cloned()
@@ -141,7 +142,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Record::Reconciliation::RecordRecon
 
 	// A failed attempt whose operation later succeeded is history, not a
 	// defect: the operation has a selected successful receipt.
-	let (Superseded, Failed):(Vec<String>, Vec<String>) = Failed
+	let (Superseded, Failed): (Vec<String>, Vec<String>) = Failed
 		.into_iter()
 		.filter(|Each| Carried.contains(Each.as_str()))
 		.partition(|Each| Satisfied.contains(Each));
@@ -149,7 +150,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Record::Reconciliation::RecordRecon
 	Ok(Record::Reconciliation::RecordReconciliation {
 		Drifted,
 
-		Export:ExportPath.display().to_string(),
+		Export: ExportPath.display().to_string(),
 
 		Failed,
 
@@ -159,13 +160,13 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Record::Reconciliation::RecordRecon
 
 		Missing,
 
-		Operation:Operation.len() as u32,
+		Operation: Operation.len() as u32,
 
-		Plan:PlanPath.display().to_string(),
+		Plan: PlanPath.display().to_string(),
 
 		Projection,
 
-		Receipt:Receipt.len() as u32,
+		Receipt: Receipt.len() as u32,
 
 		Stale,
 
@@ -178,14 +179,11 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Record::Reconciliation::RecordRecon
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use Tabular::Storage::Table::Structure::Record::{
 	Operation::Const as OperationTable,
 	Receipt::Const as ReceiptTable,
 };
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Knowledge::{Reader, Record, Scope};
 
 use super::Verdict::ReconcileVerdictEnum as Verdict;

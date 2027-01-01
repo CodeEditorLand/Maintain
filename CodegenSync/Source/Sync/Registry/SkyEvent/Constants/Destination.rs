@@ -5,5 +5,5 @@
 //! - `Const`: the generated TypeScript mirror of the Sky event registry.
 
 /// The generated TypeScript mirror of the Sky event registry.
-pub const Const:&str =
+pub const Const: &str =
 	::DeriveImplementation::Implementation::Path::Routes::WindSkyEvent::Const;

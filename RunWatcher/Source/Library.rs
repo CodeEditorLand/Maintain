@@ -5,10 +5,11 @@
 //! - `Fn(WatchDirs, Callback) -> Type<()>`: start a background watcher over
 //!   `WatchDirs` and return once the thread is running; `Callback` is invoked
 //!   once for every detected batch of added, modified or removed files.
-//! - `Start(WatchDirs, Callback, Period) -> Type<Handle::RunWatcherHandle>`: the same
-//!   watcher with an explicit period and a handle whose `Stop` joins the
-//!   thread. The thread is spawned through `Hosted::Execution::Spawn::Thread`
-//!   (named `maintain-hot-reload-watcher`, platform default stack).
+//! - `Start(WatchDirs, Callback, Period) -> Type<Handle::RunWatcherHandle>`:
+//!   the same watcher with an explicit period and a handle whose `Stop` joins
+//!   the thread. The thread is spawned through
+//!   `Hosted::Execution::Spawn::Thread` (named `maintain-hot-reload-watcher`,
+//!   platform default stack).
 //! - `Attach(Root) -> Type<Attachment>`: attach the run's watcher to the
 //!   configuration inputs that shape the development child, refresh
 //!   `Target/Run/reload.signal` when one of them changes, and return the shared

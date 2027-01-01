@@ -16,27 +16,26 @@
 /// be a guess. A name that resolves to an interface, a constant or a function
 /// is skipped - only a class can be projected.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Source:&Path,
+	Source: &Path,
 
-	Text:&str,
+	Text: &str,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<Vec<String>> {
-
 	let Identity = Record(LandRoot, Source);
 
 	let Dir = Source.parent().unwrap_or(LandRoot);
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
-	for Each in ::DeriveEditor::Editor::Extract::Import::Read::Fn(Text, &Identity)
-		.map_err(|Errors| {
-			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
-				"Derive: {Identity} did not parse:\n{}",
-
-				Errors.join("\n")
-			))
-		})? {
+	for Each in
+		::DeriveEditor::Editor::Extract::Import::Read::Fn(Text, &Identity)
+			.map_err(|Errors| {
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
+					"Derive: {Identity} did not parse:\n{}",
+					Errors.join("\n")
+				))
+			})? {
 		match Each.From.starts_with('.') {
 			true => {},
 
@@ -54,7 +53,6 @@ pub fn Fn(
 		let Declared = Hosted::Scan::File::Text(&File).map_err(|Error| {
 			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"Derive: cannot read `{}`: {Error}",
-
 				File.display()
 			))
 		})?;
@@ -67,7 +65,6 @@ pub fn Fn(
 		.map_err(|Errors| {
 			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"Derive: {Relative} did not parse:\n{}",
-
 				Errors.join("\n")
 			))
 		})? {

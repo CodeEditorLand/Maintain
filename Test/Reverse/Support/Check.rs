@@ -1,12 +1,11 @@
 //! # Test::Reverse::Support::Check: Assert the derived row invariants.
 
-/// Assert the derived row invariants: non-empty, populated, unique `(Key, Kind)`
-/// rows in `Key` then `Kind` order with a derived marshalling `Mode`.
-pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::ProjectRoute]) {
-
+/// Assert the derived row invariants: non-empty, populated, unique `(Key,
+/// Kind)` rows in `Key` then `Kind` order with a derived marshalling `Mode`.
+pub(crate) fn Fn(Rows: &[Reverse::Project::Route::Struct::ProjectRoute]) {
 	assert!(!Rows.is_empty(), "derived rows");
 
-	let mut Pairs:BBTreeSet<(&str, &str)> = BBTreeSet::new();
+	let mut Pairs: BBTreeSet<(&str, &str)> = BBTreeSet::new();
 
 	for Each in Rows {
 		assert!(!Each.Key.is_empty(), "empty key");
@@ -19,42 +18,23 @@ pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::ProjectRoute]) {
 
 		assert_eq!(
 			Each.HandlerID,
-
 			format!("Reverse.ts#{}", Each.Key),
-
 			"{} handler id",
-
 			Each.Key
 		);
 
 		assert!(
-			[
-				"Arguments",
-
-				"Single",
-
-				"Codec",
-
-				"Dynamic",
-
-				"Unresolved"
-			]
-			.contains(&Each.Mode.as_str()),
-
+			["Arguments", "Single", "Codec", "Dynamic", "Unresolved"]
+				.contains(&Each.Mode.as_str()),
 			"{} mode `{}`",
-
 			Each.Key,
-
 			Each.Mode
 		);
 
 		assert!(
 			Pairs.insert((Each.Key.as_str(), Each.Kind.as_str())),
-
 			"duplicate row {} {}",
-
 			Each.Key,
-
 			Each.Kind
 		);
 
@@ -62,9 +42,7 @@ pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::ProjectRoute]) {
 
 		assert!(
 			["Mountain", "Policy", "HandTable"].contains(&Family),
-
 			"{} source family `{Family}`",
-
 			Each.Key
 		);
 	}
@@ -79,5 +57,4 @@ pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::ProjectRoute]) {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use DeriveReverse::Reverse;

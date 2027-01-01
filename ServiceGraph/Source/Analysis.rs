@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ServiceGraphAnalysis`: `Unused` zero-dependent services, `DynamicOnly` consumed
-//!   services with no static registrant, `DuplicateIDs`, `DuplicateSymbols` and
-//!   `MultiRegistrant` groups.
+//! - `ServiceGraphAnalysis`: `Unused` zero-dependent services, `DynamicOnly`
+//!   consumed services with no static registrant, `DuplicateIDs`,
+//!   `DuplicateSymbols` and `MultiRegistrant` groups.
 //!
 //! ## Limits
 //!
@@ -13,7 +13,6 @@
 /// Derived unused, duplicate and dynamic-only service sets.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ServiceGraphAnalysis {
-
 	pub Unused: Vec<crate::Model::UnusedService>,
 
 	pub DynamicOnly: Vec<crate::Model::DynamicOnlyService>,
@@ -28,20 +27,13 @@ pub struct ServiceGraphAnalysis {
 // Canonical ServiceGraphServiceGraphAnalysis Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphAnalysisKind,
-
 	"ServiceGraphServiceGraphAnalysis",
-
 	ServiceGraphAnalysis,
-
 	Columns = [
 		"Unused",
-
 		"DynamicOnly",
-
 		"DuplicateIDs",
-
 		"DuplicateSymbols",
-
 		"MultiRegistrant"
 	]
 );
@@ -50,12 +42,10 @@ Carrier::Define_Container_Kind!(
 pub type ServiceGraphAnalysisContainer = Carrier::Row<ServiceGraphAnalysisKind>;
 
 impl ServiceGraphAnalysis {
-
 	/// Wraps this ServiceGraphAnalysis row as one canonical Container row.
 	pub fn As_Container(&self) -> ServiceGraphAnalysisContainer {
 		ServiceGraphAnalysisContainer::From_Body(
 			String::from("ServiceGraphServiceGraphAnalysis"),
-
 			self.clone(),
 		)
 	}

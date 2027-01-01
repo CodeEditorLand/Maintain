@@ -6,12 +6,13 @@
 ///
 /// Returns `Enum::Manifest` for an unterminated section, a line outside a
 /// section, or a line that is not a `key = value` pair.
-pub fn Fn(Text:&str) -> ErrorResultType<super::super::Model::Document::ModelDocument> {
-
+pub fn Fn(
+	Text: &str,
+) -> ErrorResultType<super::super::Model::Document::ModelDocument> {
 	let mut Out = super::super::Model::Document::ModelDocument {
-		Prelude:Vec::new(),
+		Prelude: Vec::new(),
 
-		Sections:Vec::new(),
+		Sections: Vec::new(),
 	};
 
 	for Line in Text.lines() {
@@ -39,16 +40,15 @@ pub fn Fn(Text:&str) -> ErrorResultType<super::super::Model::Document::ModelDocu
 					None => {
 						return Err(RuntimeErrorEnum::Manifest(format!(
 							"gitmodules: unterminated section '{}'",
-
 							Trimmed
 						)));
 					},
 				};
 
 				Out.Sections.push(super::super::Model::Section::ModelSection {
-					Comments:Vec::new(),
+					Comments: Vec::new(),
 
-					Keys:Vec::new(),
+					Keys: Vec::new(),
 
 					Name,
 				});
@@ -62,7 +62,6 @@ pub fn Fn(Text:&str) -> ErrorResultType<super::super::Model::Document::ModelDocu
 		let Current = M!(Let_Some(Out.Sections.last_mut(), Current, {
 			return Err(RuntimeErrorEnum::Manifest(format!(
 				"gitmodules: '{}' outside a section",
-
 				Trimmed
 			)));
 		}));
@@ -75,7 +74,6 @@ pub fn Fn(Text:&str) -> ErrorResultType<super::super::Model::Document::ModelDocu
 			None => {
 				return Err(RuntimeErrorEnum::Manifest(format!(
 					"gitmodules: '{}' is not a key",
-
 					Trimmed
 				)));
 			},
@@ -87,7 +85,4 @@ pub fn Fn(Text:&str) -> ErrorResultType<super::super::Model::Document::ModelDocu
 	Ok(Out)
 }
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

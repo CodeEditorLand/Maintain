@@ -3,14 +3,12 @@
 /// The OXC TypeScript renderer produces the service-bag declarations.
 #[test]
 fn Render_Produces_Module() {
-
 	let (_Root, Manifest) = crate::Support::Load::Fn();
 
 	let Rendered = Services::Render::Fn(&Manifest).expect("services render");
 
 	assert!(
 		Rendered.contains("interface CelServicesProbe"),
-
 		"the bag interface is rendered"
 	);
 
@@ -18,11 +16,9 @@ fn Render_Produces_Module() {
 		Rendered.contains(
 			"declare var __CEL_SERVICES__: CelServicesProbe | undefined;"
 		),
-
 		"the global declare var is rendered"
 	);
 }
 
 use ::CodegenServices::Services;
-
 use LibraryMaintain::Gate;

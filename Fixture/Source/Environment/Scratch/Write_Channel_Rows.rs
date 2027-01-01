@@ -7,11 +7,10 @@
 
 /// Write the channel rows of a scratch store.
 pub fn Fn(
-	Scratch:&Path,
+	Scratch: &Path,
 
-	Rows:&[Store::Contract::Channel::Type],
+	Rows: &[Store::Contract::Channel::Type],
 ) -> Result<(), String> {
-
 	M!((Store::Contract::Channel::Write(Scratch, Rows)) |> Context("poisoned write"))?;
 
 	Ok(())

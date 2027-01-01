@@ -2,7 +2,6 @@
 
 /// The repository root (the Maintain package is `Element/Maintain`).
 pub(crate) fn Fn() -> PathBuf {
-
 	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..")
 }
 

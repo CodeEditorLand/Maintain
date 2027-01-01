@@ -4,13 +4,16 @@
 fn PublishAggregateMissingHeaders() {
 	let _Serial = TestSupport::Serial::Fn();
 
-	let At = crate::Support::Land::Fn("documentation-publish-aggregate-missing-headers");
+	let At = crate::Support::Land::Fn(
+		"documentation-publish-aggregate-missing-headers",
+	);
 
 	let _Environment = TestSupport::Environment::Cache::Fn(&At, true);
 
 	Hosted::Stage::Reset();
 
-	let Alpha = crate::Support::Land::Element(&At, "Alpha", "pub fn alpha() {}\n");
+	let Alpha =
+		crate::Support::Land::Element(&At, "Alpha", "pub fn alpha() {}\n");
 
 	Header::Fn(&At, &Alpha.Directory).expect("alpha policy");
 
@@ -25,14 +28,15 @@ fn PublishAggregateMissingHeaders() {
 	let Active = Active.trim_start_matches("rustdoc ").trim().to_string();
 
 	let Aggregate = Scope::Struct {
-		Name:Render::Aggregate::Const.to_string(),
+		Name: Render::Aggregate::Const.to_string(),
 
-		Directory:At.clone(),
+		Directory: At.clone(),
 	};
 
 	Render::Aggregate::Build(&At, &Aggregate, &Active).expect("aggregate");
 
-	let Manifest = Publish::Manifest::Fn(&At, &Aggregate).expect("aggregate manifest");
+	let Manifest =
+		Publish::Manifest::Fn(&At, &Aggregate).expect("aggregate manifest");
 
 	assert!(Publish::Cache::Record(&At, &Manifest));
 
@@ -40,8 +44,8 @@ fn PublishAggregateMissingHeaders() {
 
 	fs::remove_file(&Headers).expect("remove aggregate headers");
 
-	let Missing =
-		Publish::Verify::Fn(&At, &Aggregate, None).expect_err("missing aggregate headers");
+	let Missing = Publish::Verify::Fn(&At, &Aggregate, None)
+		.expect_err("missing aggregate headers");
 
 	assert!(Missing.starts_with("_headers:"), "{Missing}");
 
@@ -54,8 +58,8 @@ fn PublishAggregateMissingHeaders() {
 
 	assert!(Repaired.Success);
 
-	let Expected =
-		Publish::Cache::Expected(&At, Render::Aggregate::Const).expect("aggregate expected");
+	let Expected = Publish::Cache::Expected(&At, Render::Aggregate::Const)
+		.expect("aggregate expected");
 
 	Publish::Verify::Fn(&At, &Aggregate, Some(&Expected))
 		.expect("aggregate verified after header repair");
@@ -83,9 +87,11 @@ fn PublishAggregateMissingHeaders() {
 	Publish::Verify::Fn(&At, &Aggregate, Some(&Expected))
 		.expect("cold aggregate verified after header repair");
 
-	let Artifact = At.join(Tree::Path).join("doc").join("debug").join("cache.bin");
+	let Artifact =
+		At.join(Tree::Path).join("doc").join("debug").join("cache.bin");
 
-	fs::create_dir_all(Artifact.parent().expect("debug parent")).expect("debug dir");
+	fs::create_dir_all(Artifact.parent().expect("debug parent"))
+		.expect("debug dir");
 
 	fs::write(&Artifact, "cache").expect("artifact");
 
@@ -139,18 +145,7 @@ fn PublishAggregateMissingHeaders() {
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::DocumentationCore::{
-	Header,
-	Scope,
-	Tree,
-};
-
-use LibraryMaintain::Documentation::{
-	Publish,
-	Render,
-};
+use ::DocumentationCore::{Header, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render};

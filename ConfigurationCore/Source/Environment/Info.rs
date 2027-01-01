@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `EnvironmentInfo`: one declared environment variable: `VarType`, `Description`,
-//!   `Values`, `Default`, `ConfigPath` and `Sensitive`, all optional.
+//! - `EnvironmentInfo`: one declared environment variable: `VarType`,
+//!   `Description`, `Values`, `Default`, `ConfigPath` and `Sensitive`, all
+//!   optional.
 //! - `MUST` pin the serde keys to the shipped spellings `type`, `description`,
 //!   `values`, `default`, `config_path` and `sensitive` (mechanism:
 //!   `#[serde(rename = "...")]`).
@@ -19,52 +20,56 @@
 /// One declared environment variable.
 #[derive(Debug, Deserialize, Clone)]
 pub struct EnvironmentInfo {
-
 	/// The type the variable is read as.
 	#[serde(rename = "type")]
-	pub VarType:Option<String>,
+	pub VarType: Option<String>,
 
 	/// The prose that describes the variable.
 	#[serde(rename = "description")]
-	pub Description:Option<String>,
+	pub Description: Option<String>,
 
 	/// The values the variable accepts.
 	#[serde(rename = "values")]
-	pub Values:Option<Vec<String>>,
+	pub Values: Option<Vec<String>>,
 
 	/// The value used when the variable is absent.
 	#[serde(rename = "default")]
-	pub Default:Option<String>,
+	pub Default: Option<String>,
 
 	/// The configuration path that sets the variable.
 	#[serde(rename = "config_path")]
-	pub ConfigPath:Option<String>,
+	pub ConfigPath: Option<String>,
 
 	/// Whether the variable carries a secret.
 	#[serde(rename = "sensitive")]
-	pub Sensitive:Option<bool>,
+	pub Sensitive: Option<bool>,
 }
-
 
 // Canonical ConfigurationCoreEnvironmentInfo Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	EnvironmentInfoKind,
-
 	"ConfigurationCoreEnvironmentInfo",
-
 	EnvironmentInfo,
-
-	Columns = ["VarType", "Description", "Values", "Default", "ConfigPath", "Sensitive"]
+	Columns = [
+		"VarType",
+		"Description",
+		"Values",
+		"Default",
+		"ConfigPath",
+		"Sensitive"
+	]
 );
 
 /// Canonical Container row for one EnvironmentInfo.
 pub type EnvironmentInfoContainer = Carrier::Row<EnvironmentInfoKind>;
 
 impl EnvironmentInfo {
-
 	/// Wraps this EnvironmentInfo row as one canonical Container row.
 	pub fn As_Container(&self) -> EnvironmentInfoContainer {
-		EnvironmentInfoContainer::From_Body(String::from("ConfigurationCoreEnvironmentInfo"), self.clone())
+		EnvironmentInfoContainer::From_Body(
+			String::from("ConfigurationCoreEnvironmentInfo"),
+			self.clone(),
+		)
 	}
 }
 

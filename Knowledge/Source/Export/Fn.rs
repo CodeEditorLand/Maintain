@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot, &Record::Receipt::RecordReceipt) -> Type<bool>`: writes a receipt and
-//!   its metadata into `Target/Knowledge/Export/IPC.redb` under the receipt's
-//!   logical identity, and returns whether the database changed.
+//! - `Fn(LandRoot, &Record::Receipt::RecordReceipt) -> Type<bool>`: writes a
+//!   receipt and its metadata into `Target/Knowledge/Export/IPC.redb` under the
+//!   receipt's logical identity, and returns whether the database changed.
 //! - `MUST` write the metadata and receipt in one transaction through
 //!   `Database::Publish`.
 //! - `MUST` return `false` without writing when the same receipt bytes already
@@ -26,42 +26,51 @@
 ///
 /// Returns `Enum::Refused` when the receipt or metadata cannot be serialised,
 /// and propagates database open, read and write errors.
-pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::RecordReceipt) -> ErrorResultType<bool> {
-
+pub fn Fn(
+	LandRoot: &Path,
+	Value: &Record::Receipt::RecordReceipt,
+) -> ErrorResultType<bool> {
 	let Directory = LandRoot.join("Target/Knowledge/Export");
 
 	let Export = Directory.join("IPC.redb");
 
-	let Key =
-		super::super::Identity::Receipt::Fn(Profile::IdentityProfile::Declared, Value)
-			.Text()
-			.to_string();
+	let Key = super::super::Identity::Receipt::Fn(
+		Profile::IdentityProfile::Declared,
+		Value,
+	)
+	.Text()
+	.to_string();
 
-	let Value_JSON = serde_json::to_value(Value)
-		.map_err(|Each| RuntimeErrorEnum::Refused(format!("receipt record: {Each}")))?;
+	let Value_JSON = serde_json::to_value(Value).map_err(|Each| {
+		RuntimeErrorEnum::Refused(format!("receipt record: {Each}"))
+	})?;
 
 	let Bytes = Tabular::Record::Codec::Encode_Value(&Key, &Value_JSON)
-		.map_err(|Each| RuntimeErrorEnum::Refused(format!("receipt record: {Each}")))?;
+		.map_err(|Each| {
+			RuntimeErrorEnum::Refused(format!("receipt record: {Each}"))
+		})?;
 
 	let Metadata = Record::Metadata::RecordMetadata {
-		Derivation:"Codegen::Engine::Contract".to_string(),
+		Derivation: "Codegen::Engine::Contract".to_string(),
 
-		Projection:"IPC".to_string(),
+		Projection: "IPC".to_string(),
 
-		Schema:Record::Schema::Const.to_string(),
+		Schema: Record::Schema::Const.to_string(),
 
-		Scope:Scope::KnowledgeScopeEnum::Export.Text().to_string(),
+		Scope: Scope::KnowledgeScopeEnum::Export.Text().to_string(),
 	};
 
-	let Metadata_JSON = serde_json::to_value(&Metadata)
-		.map_err(|Each| RuntimeErrorEnum::Refused(format!("metadata record: {Each}")))?;
+	let Metadata_JSON = serde_json::to_value(&Metadata).map_err(|Each| {
+		RuntimeErrorEnum::Refused(format!("metadata record: {Each}"))
+	})?;
 
 	let MetadataBytes = Tabular::Record::Codec::Encode_Value(
 		Table::Foundation::Identity::MetadataKey::Const,
-
 		&Metadata_JSON,
 	)
-	.map_err(|Each| RuntimeErrorEnum::Refused(format!("metadata record: {Each}")))?;
+	.map_err(|Each| {
+		RuntimeErrorEnum::Refused(format!("metadata record: {Each}"))
+	})?;
 
 	// The existence check opens a read-only handle. It must be released before
 	// the write opens the same file read-write, or redb refuses the second open
@@ -100,9 +109,7 @@ pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::RecordReceipt) -> ErrorResultT
 use std::path::Path;
 
 use Tabular::Storage::Table;
-
 use Identity::Profile;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use super::super::{Database, ReadOnly, Record, Scope};

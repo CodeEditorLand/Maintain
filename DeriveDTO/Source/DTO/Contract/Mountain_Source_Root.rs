@@ -10,4 +10,4 @@
 //!   contract.
 
 /// The Mountain serde site source root.
-pub const Const:&str = "Element/Mountain/Configuration/Source";
+pub const Const: &str = "Element/Mountain/Configuration/Source";

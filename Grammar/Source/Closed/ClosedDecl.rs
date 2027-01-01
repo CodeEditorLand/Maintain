@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ClosedClosedDecl`: one `Closed_Forms!` declaration: every class, in source order.
+//! - `ClosedClosedDecl`: one `Closed_Forms!` declaration: every class, in
+//!   source order.
 //!
 //! ## Limits
 //!
@@ -12,9 +13,8 @@ pub(crate) mod Parse;
 
 /// One `Closed_Forms!` declaration: every class, in source order.
 pub(crate) struct ClosedClosedDecl {
-
 	/// The declared classes, in source order.
-	pub(crate) Forms:Vec<FormClass>,
+	pub(crate) Forms: Vec<FormClass>,
 }
 
 use super::FormClass::ClosedFormClass as FormClass;

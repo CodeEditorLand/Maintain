@@ -22,19 +22,20 @@
 //!   `Generator::Codegen::Engine::Emit::Apply` byte comparison).
 //! - Each identity module, Rust projection and product copy probes the shared
 //!   `Hosted::Stage::Cache` through `Output::Batch::Bytes_Emits`/
-//!   `Emit::Skip::Begin` with the canonical resolved identity material, renderer
-//!   identity and producer before rendering; a hit whose existing output still
-//!   has its recorded SHA-256 skips rendering and writing, missed outputs render
-//!   concurrently on the bounded ordered pool, then write through the one write
-//!   stage in declaration order and record their pre-render markers on a real
-//!   run.
+//!   `Emit::Skip::Begin` with the canonical resolved identity material,
+//!   renderer identity and producer before rendering; a hit whose existing
+//!   output still has its recorded SHA-256 skips rendering and writing, missed
+//!   outputs render concurrently on the bounded ordered pool, then write
+//!   through the one write stage in declaration order and record their
+//!   pre-render markers on a real run.
 //! - Refuses a missing or non-string required field among the eight
 //!   (`applicationName`, `commit`, `dataFolderName`, `nameLong`, `nameShort`,
 //!   `serverApplicationName`, `urlProtocol`, `version`) (mechanism:
 //!   `Enum::Manifest` from `Decode::Required`).
-//! - `MUST NOT` write in `DryRun`: both `Generator::Codegen::Engine::Emit::Write` and
-//!   `Generator::Codegen::Engine::Emit::Apply` receive the flag and compare without
-//!   writing (mechanism: the flag is forwarded to the generation effect
+//! - `MUST NOT` write in `DryRun`: both
+//!   `Generator::Codegen::Engine::Emit::Write` and
+//!   `Generator::Codegen::Engine::Emit::Apply` receive the flag and compare
+//!   without writing (mechanism: the flag is forwarded to the generation effect
 //!   interpreter).
 //!
 //! ## Limits
@@ -52,8 +53,7 @@
 /// Returns `Enum::IO` on a read failure, and `Enum::Manifest` when
 /// `product.json` is not an object, a required field is missing or a write is
 /// refused.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
-
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let Document = ::CodegenProduct::Product::Read::Fn(LandRoot)?;
 
 	let Resolved = super::Decode::Resolve::Fn(&Document.Data)?;
@@ -67,7 +67,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Material =
 		Emit::Skip::Digest_Rows("identity", std::slice::from_ref(&Resolved));
 
-	let mut Jobs:Vec<::CodegenOutput::Output::Batch::Job> = vec![
+	let mut Jobs: Vec<::CodegenOutput::Output::Batch::Job> = vec![
 		::CodegenOutput::Output::Batch::Job {
 			At,
 
@@ -81,7 +81,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				Ok(super::Render::Render::Fn(&Resolved)?.into_bytes())
 			}),
 		},
-
 		::CodegenOutput::Output::Batch::Job {
 			At: Constants_At,
 
@@ -95,7 +94,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				Ok(super::Render::Render::Constants(&Resolved)?.into_bytes())
 			}),
 		},
-
 		::CodegenOutput::Output::Batch::Job {
 			At: LandRoot.join(super::Constants::Rust::Const),
 
@@ -124,7 +122,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		});
 	}
 
-	let Emits = ::CodegenOutput::Output::Batch::Bytes_Emits(LandRoot, DryRun, Jobs)?;
+	let Emits =
+		::CodegenOutput::Output::Batch::Bytes_Emits(LandRoot, DryRun, Jobs)?;
 
 	let VocabularyChanged = super::Vocabulary::Emit(LandRoot, DryRun)?;
 

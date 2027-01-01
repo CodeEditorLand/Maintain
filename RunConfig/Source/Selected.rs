@@ -1,7 +1,6 @@
 //! # RunConfig::Selected: the workbench the explicit flag names
 
 impl RunConfiguration {
-
 	/// The workbench the explicit flag names, or the first one enabled.
 	pub fn Selected(&self) -> Option<String> {
 		match self.Workbench.clone() {
@@ -18,7 +17,6 @@ impl RunConfiguration {
 				.get(*Name)
 				.map(|Value| Value == "true")
 				.unwrap_or(false)
-
 			{
 				true => {
 					return Some((*Name).to_string());

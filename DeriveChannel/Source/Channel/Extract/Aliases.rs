@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveChannel::Channel::Extract`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveChannel::Channel::Extract`; the parent module owns the
+//!   shared contract.
 
 /// Read the named pair table declared in one Rust module.
 ///
@@ -22,32 +22,30 @@
 ///
 /// Returns `Err` when `Text` does not parse or no table named `Name` exists.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Path:&str,
+	Path: &str,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<Vec<(String, String)>, Vec<String>> {
-
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
 
 	struct Collector<'a> {
 		/// The table name to read.
-		Name:&'a str,
+		Name: &'a str,
 
 		/// The pairs of the last matching declaration seen.
-		Found:Option<Vec<(String, String)>>,
+		Found: Option<Vec<(String, String)>>,
 	}
 
 	impl<'ast, 'a> syn::visit::Visit<'ast> for Collector<'a> {
 		/// Read one named const initializer when it is a pair table.
-		fn visit_item_const(&mut self, Node:&'ast syn::ItemConst) {
+		fn visit_item_const(&mut self, Node: &'ast syn::ItemConst) {
 			if Node.ident == self.Name {
 				if let Some(Pairs) =
 					crate::Channel::Extract::AliasPairs::Fn(&Node.expr)
-
 				{
 					self.Found = Some(Pairs);
 				}
@@ -57,7 +55,7 @@ pub fn Fn(
 		}
 	}
 
-	let mut Collector = Collector { Name, Found:None };
+	let mut Collector = Collector { Name, Found: None };
 
 	syn::visit::Visit::visit_file(&mut Collector, &Source);
 

@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text, Path) -> Result<Vec<Realization::ProjectRealization>, Vec<String>>`: parses
-//!   one module, finds the `linesDiffComputers` object literal and returns each
-//!   readable member as a realization.
-//! - `Receipt(Text, Path) -> Result<Receipt::ProjectReceiptRow, Vec<String>>`: counts
-//!   every factory member as `Candidate` and the readable ones as `Recognized`,
-//!   with `Unsupported` the gap.
+//! - `Fn(Text, Path) -> Result<Vec<Realization::ProjectRealization>,
+//!   Vec<String>>`: parses one module, finds the `linesDiffComputers` object
+//!   literal and returns each readable member as a realization.
+//! - `Receipt(Text, Path) -> Result<Receipt::ProjectReceiptRow, Vec<String>>`:
+//!   counts every factory member as `Candidate` and the readable ones as
+//!   `Recognized`, with `Unsupported` the gap.
 //! - `MUST` count coverage at the member level: a member whose expression form
 //!   is unreadable stays in `Candidate` and is omitted from `Records`.
 //! - Refuses a missing `linesDiffComputers` declaration by yielding no records,

@@ -24,9 +24,8 @@
 /// Returns `Err` when the pattern is not a valid glob, as reported by
 /// `globset`.
 pub(super) fn Fn(
-	Pattern:&str,
+	Pattern: &str,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<GlobSet> {
-
 	let mut Builder = GlobSetBuilder::new();
 
 	Builder.add(globset::Glob::new(Pattern).map_err(|Why| {

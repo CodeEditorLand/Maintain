@@ -10,4 +10,4 @@
 //!   contract.
 
 /// The protocol identity every record carries.
-pub const Const:&str = "Land.Construction.Exchange/1";
+pub const Const: &str = "Land.Construction.Exchange/1";

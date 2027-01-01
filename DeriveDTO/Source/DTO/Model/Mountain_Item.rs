@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ModelMountain_Item`: One mapped Mountain serde item with its Rust and wire names.
+//! - `ModelMountain_Item`: One mapped Mountain serde item with its Rust and
+//!   wire names.
 //!
 //! ## Limits
 //!
@@ -12,43 +13,46 @@
 /// One mapped Mountain serde item with its Rust and wire names.
 #[derive(Debug, Clone)]
 pub struct ModelMountain_Item {
-
 	/// `ModelMountain_Item` or `Enum`.
-	pub Kind:Item_Kind,
+	pub Kind: Item_Kind,
 
 	/// Declared Rust field names (skipped fields excluded).
-	pub Rust_Fields:Vec<String>,
+	pub Rust_Fields: Vec<String>,
 
 	/// Serialized wire field names.
-	pub Wire_Fields:Vec<String>,
+	pub Wire_Fields: Vec<String>,
 
 	/// Declared Rust variant names (skipped variants excluded).
-	pub Rust_Variants:Vec<String>,
+	pub Rust_Variants: Vec<String>,
 
 	/// Serialized wire variant names.
-	pub Wire_Variants:Vec<String>,
+	pub Wire_Variants: Vec<String>,
 }
-
 
 // Canonical DeriveDTOModelMountain_Item Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelMountain_ItemKind,
-
 	"DeriveDTOModelMountain_Item",
-
 	ModelMountain_Item,
-
-	Columns = ["Kind", "Rust_Fields", "Wire_Fields", "Rust_Variants", "Wire_Variants"]
+	Columns = [
+		"Kind",
+		"Rust_Fields",
+		"Wire_Fields",
+		"Rust_Variants",
+		"Wire_Variants"
+	]
 );
 
 /// Canonical Container row for one ModelMountain_Item.
 pub type ModelMountain_ItemContainer = Carrier::Row<ModelMountain_ItemKind>;
 
 impl ModelMountain_Item {
-
 	/// Wraps this ModelMountain_Item row as one canonical Container row.
 	pub fn As_Container(&self) -> ModelMountain_ItemContainer {
-		ModelMountain_ItemContainer::From_Body(String::from("DeriveDTOModelMountain_Item"), self.clone())
+		ModelMountain_ItemContainer::From_Body(
+			String::from("DeriveDTOModelMountain_Item"),
+			self.clone(),
+		)
 	}
 }
 

@@ -30,7 +30,6 @@ pub mod Slice;
 /// Flattened facts of one selected extension-host log.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Summary {
-
 	/// Whether a log was found.
 	#[serde(rename = "present")]
 	pub Present: bool,
@@ -98,7 +97,6 @@ pub struct Summary {
 
 /// Reads the selected log and flattens its segment and analyzer facts.
 pub fn Summarize(Located: &Locate::Located) -> Summary {
-
 	let Some(Selected) = &Located.Selected else {
 		return Summary {
 			Present: false,
@@ -188,42 +186,24 @@ pub fn Summarize(Located: &Locate::Located) -> Summary {
 // Canonical ScenarioSummary Container kind (`Body = Summary`).
 Carrier::Define_Container_Kind!(
 	SummaryKind,
-
 	"ScenarioSummary",
-
 	Summary,
-
 	Columns = [
 		"Present",
-
 		"Path",
-
 		"Source",
-
 		"Run_Scoped",
-
 		"Segment_Found",
-
 		"Error_Line_Count",
-
 		"Git_Error_Line_Count",
-
 		"Failed_Activation_Count",
-
 		"Proposal_Violation_Count",
-
 		"Duplicate_Registration_Count",
-
 		"Analyzer_Error_Line_Count",
-
 		"Relay_Timeout_Count",
-
 		"Document_Retrieval_Failure_Count",
-
 		"Provider_Failed_Count",
-
 		"Prettier_Error_Line_Count",
-
 		"Prettier_Activated"
 	]
 );
@@ -232,12 +212,10 @@ Carrier::Define_Container_Kind!(
 pub type SummaryContainer = Carrier::Row<SummaryKind>;
 
 impl Summary {
-
 	/// Wraps this Summary row as one canonical Container row.
 	pub fn As_Container(&self) -> SummaryContainer {
 		SummaryContainer::From_Body(
 			format!("ScenarioSummary:{}", self.Present),
-
 			self.clone(),
 		)
 	}

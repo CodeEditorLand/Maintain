@@ -4,24 +4,20 @@ use std::path::PathBuf;
 
 use super::{ParseScriptMessages, Projection, ValidateTargets};
 
-fn TempDirectory(Name:&str) -> PathBuf {
-
-	static Next:std::sync::atomic::AtomicUsize =
+fn TempDirectory(Name: &str) -> PathBuf {
+	static Next: std::sync::atomic::AtomicUsize =
 		std::sync::atomic::AtomicUsize::new(0);
 
 	TestSupport::Scratch::Dir::Fn(
 		"land-nls",
-
 		&format!(
 			"{Name}-{}",
-
 			Next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 		),
 	)
 }
 
-fn WriteFixture(Out:&std::path::Path) {
-
+fn WriteFixture(Out: &std::path::Path) {
 	std::fs::create_dir_all(Out).expect("create output");
 
 	std::fs::write(Out.join("nls.messages.json"), r#"["Hello %s","World"]"#)
@@ -36,7 +32,6 @@ fn WriteFixture(Out:&std::path::Path) {
 
 	std::fs::write(
 		Out.join("nls.keys.json"),
-
 		r#"[["mod/a.ts",["hello","world"]]]"#,
 	)
 	.expect("write keys");
@@ -49,8 +44,7 @@ fn WriteFixture(Out:&std::path::Path) {
 	.expect("write metadata");
 }
 
-fn Error_Messages(Report:&::ValidateModel::Report::Report) -> Vec<String> {
-
+fn Error_Messages(Report: &::ValidateModel::Report::Report) -> Vec<String> {
 	Report
 		.Results
 		.iter()
@@ -61,13 +55,11 @@ fn Error_Messages(Report:&::ValidateModel::Report::Report) -> Vec<String> {
 
 #[test]
 fn ParseScriptMessagesReadsTheAssignedArrayWithoutExecutingIt() {
-
 	assert_eq!(
 		ParseScriptMessages(
 			"// banner\nglobalThis._VSCODE_NLS_MESSAGES = [\"Hello %s\",\"World\"];\n",
 		)
 		.expect("parse script"),
-
 		Some(vec!["Hello %s".to_string(), "World".to_string()])
 	);
 
@@ -77,14 +69,12 @@ fn ParseScriptMessagesReadsTheAssignedArrayWithoutExecutingIt() {
 
 	assert_eq!(
 		ParseScriptMessages("const unrelated = [];").expect("parse"),
-
 		None
 	);
 }
 
 #[test]
 fn ConsistentArtefactsPassEveryCheck() {
-
 	let Root = TempDirectory("consistent");
 
 	let Out = Root.join("out");
@@ -97,9 +87,7 @@ fn ConsistentArtefactsPassEveryCheck() {
 
 	assert!(
 		Error_Messages(&Report).is_empty(),
-
 		"{:?}",
-
 		Error_Messages(&Report)
 	);
 
@@ -116,77 +104,105 @@ fn ConsistentArtefactsPassEveryCheck() {
 
 #[test]
 fn ProjectionValidateHooksRefuseEmptyKeyIdLabelPathAndDigest() {
-
 	let Package = Projection::PackageRow {
-		Extension:String::from("extension"),
+		Extension: String::from("extension"),
 
-		Locale:String::from("default"),
+		Locale: String::from("default"),
 
-		Key:String::from("message.key"),
+		Key: String::from("message.key"),
 
-		Message:String::from("Message"),
+		Message: String::from("Message"),
 
-		Comment:String::new(),
+		Comment: String::new(),
 	};
 
 	assert!(Projection::Validate_PackageRow(&Package).is_ok());
 
-	assert!(Projection::Validate_PackageRow(&Projection::PackageRow { Key:String::new(), ..Package }).is_err());
+	assert!(
+		Projection::Validate_PackageRow(&Projection::PackageRow {
+			Key: String::new(),
+			..Package
+		})
+		.is_err()
+	);
 
 	let Locale = Projection::LocaleRow {
-		ID:String::from("en"),
+		ID: String::from("en"),
 
-		Folder:String::from("en"),
+		Folder: String::from("en"),
 
-		Translation:String::from("en"),
+		Translation: String::from("en"),
 
-		Default:true,
+		Default: true,
 	};
 
 	assert!(Projection::Validate_LocaleRow(&Locale).is_ok());
 
-	assert!(Projection::Validate_LocaleRow(&Projection::LocaleRow { ID:String::new(), ..Locale }).is_err());
+	assert!(
+		Projection::Validate_LocaleRow(&Projection::LocaleRow {
+			ID: String::new(),
+			..Locale
+		})
+		.is_err()
+	);
 
 	let Label = Projection::LabelRow {
-		Alias:String::from("en"),
+		Alias: String::from("en"),
 
-		Label:String::from("English"),
+		Label: String::from("English"),
 	};
 
 	assert!(Projection::Validate_LabelRow(&Label).is_ok());
 
-	assert!(Projection::Validate_LabelRow(&Projection::LabelRow { Label:String::new(), ..Label }).is_err());
+	assert!(
+		Projection::Validate_LabelRow(&Projection::LabelRow {
+			Label: String::new(),
+			..Label
+		})
+		.is_err()
+	);
 
 	let File = Projection::OutputFile {
-		Path:String::from("Generated/Locales.rs"),
+		Path: String::from("Generated/Locales.rs"),
 
-		Text:String::from("content"),
+		Text: String::from("content"),
 	};
 
 	assert!(Projection::Validate_OutputFile(&File).is_ok());
 
-	assert!(Projection::Validate_OutputFile(&Projection::OutputFile { Path:String::new(), ..File }).is_err());
+	assert!(
+		Projection::Validate_OutputFile(&Projection::OutputFile {
+			Path: String::new(),
+			..File
+		})
+		.is_err()
+	);
 
 	let Output = Projection::Output {
-		Packages:Vec::new(),
+		Packages: Vec::new(),
 
-		Locales:Vec::new(),
+		Locales: Vec::new(),
 
-		Labels:Vec::new(),
+		Labels: Vec::new(),
 
-		Digest:String::from("digest"),
+		Digest: String::from("digest"),
 
-		Files:Vec::new(),
+		Files: Vec::new(),
 	};
 
 	assert!(Projection::Validate_Output(&Output).is_ok());
 
-	assert!(Projection::Validate_Output(&Projection::Output { Digest:String::new(), ..Output }).is_err());
+	assert!(
+		Projection::Validate_Output(&Projection::Output {
+			Digest: String::new(),
+			..Output
+		})
+		.is_err()
+	);
 }
 
 #[test]
 fn MetadataMismatchAndMissingSlotAreReported() {
-
 	let Root = TempDirectory("mismatch");
 
 	let Out = Root.join("out");
@@ -213,7 +229,6 @@ fn MetadataMismatchAndMissingSlotAreReported() {
 
 #[test]
 fn LocaleMissingAndUnusedTranslationsAreReported() {
-
 	let Root = TempDirectory("locale");
 
 	let Out = Root.join("out");
@@ -251,8 +266,7 @@ fn LocaleMissingAndUnusedTranslationsAreReported() {
 	TestSupport::Scratch::Clean::Fn(&Root);
 }
 
-fn Write_Projection_Fixture(Root:&std::path::Path) {
-
+fn Write_Projection_Fixture(Root: &std::path::Path) {
 	let I18n =
 		Root.join("Dependency/Microsoft/Dependency/Editor/build/lib/i18n.ts");
 
@@ -293,8 +307,10 @@ fn Write_Projection_Fixture(Root:&std::path::Path) {
 		.expect("write alpha bundle");
 }
 
-fn Write_Projection_Files(Root:&std::path::Path, Derived:&Projection::Output) {
-
+fn Write_Projection_Files(
+	Root: &std::path::Path,
+	Derived: &Projection::Output,
+) {
 	for File in &Derived.Files {
 		let At = Root.join(&File.Path);
 
@@ -307,7 +323,6 @@ fn Write_Projection_Files(Root:&std::path::Path, Derived:&Projection::Output) {
 
 #[test]
 fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
-
 	let Root = TempDirectory("projection-derive");
 
 	Write_Projection_Fixture(&Root);
@@ -320,7 +335,7 @@ fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
 
 	assert_eq!(First.Digest.len(), 64);
 
-	let Keys:Vec<(&str, &str, &str)> = First
+	let Keys: Vec<(&str, &str, &str)> = First
 		.Packages
 		.iter()
 		.map(|Row| {
@@ -330,16 +345,11 @@ fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
 
 	assert_eq!(
 		Keys,
-
 		vec![
 			("alpha-ext", "default", "title"),
-
 			("demo", "default", "alpha"),
-
 			("demo", "default", "label"),
-
 			("demo", "default", "zeta"),
-
 			("demo", "de", "label"),
 		]
 	);
@@ -375,9 +385,7 @@ fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
 			.map(|Each| Each.Alias.as_str())
 			.collect::<bbtree::unsync::BBTreeSet<_>>()
 			.len(),
-
 		First.Labels.len(),
-
 		"label aliases are unique"
 	);
 
@@ -389,27 +397,20 @@ fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
 
 	for Declared in [
 		Projection::RUST_PACKAGE_BUNDLES,
-
 		Projection::RUST_LOCALES,
-
 		Projection::TS_PACKAGE_BUNDLES,
-
 		Projection::TS_LOCALES,
 	] {
 		assert_eq!(
 			First.Files.iter().filter(|Each| Each.Path == Declared).count(),
-
 			1,
-
 			"{Declared} is projected exactly once"
 		);
 	}
 
 	assert_eq!(
 		First.Files.len(),
-
 		4,
-
 		"only the declared projection files are emitted"
 	);
 
@@ -427,13 +428,16 @@ fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
 
 	assert!(RustPackage.contains("const MESSAGE_KEY:&[u16] = &["));
 
-	assert!(RustPackage.contains(
-		"const fn Build_Message_Keys() -> [&'static str; 4] {"
-	));
+	assert!(
+		RustPackage
+			.contains("const fn Build_Message_Keys() -> [&'static str; 4] {")
+	);
 
-	assert!(RustPackage.contains(
-		"pub const MESSAGE_KEYS:&[&str] = &Build_Message_Keys();"
-	));
+	assert!(
+		RustPackage.contains(
+			"pub const MESSAGE_KEYS:&[&str] = &Build_Message_Keys();"
+		)
+	);
 
 	assert!(!RustPackage.contains("pub const MESSAGE_KEYS:&[&str] = &[\n\t\""));
 
@@ -461,9 +465,10 @@ fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
 		"const fn Build_Upstream_Locales() -> [Upstream_Locale; 3] {"
 	));
 
-	assert!(RustLocales.contains(
-		"const fn Build_Locale_Labels() -> [Locale_Label; 61] {"
-	));
+	assert!(
+		RustLocales
+			.contains("const fn Build_Locale_Labels() -> [Locale_Label; 61] {")
+	);
 
 	assert!(RustLocales.contains(
 		"pub const UPSTREAM_LOCALES:&[Upstream_Locale] = &Build_Upstream_Locales();"
@@ -495,11 +500,9 @@ fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
 
 	assert!(TypeScriptPackage.contains("const PackageNLSStrings = ["));
 
-	assert!(
-		TypeScriptPackage.contains(
-			"const PackageNLSRowValues: readonly PackageNLSRowValues[] = ["
-		)
-	);
+	assert!(TypeScriptPackage.contains(
+		"const PackageNLSRowValues: readonly PackageNLSRowValues[] = ["
+	));
 
 	assert!(TypeScriptPackage.contains("const FindPackageRow ="));
 
@@ -529,19 +532,16 @@ fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
 
 	assert_eq!(
 		Inputs[1],
-
 		"Dependency/Microsoft/Dependency/Editor/extensions/alpha-ext/package.nls.json"
 	);
 
 	assert_eq!(
 		Inputs[2],
-
 		"Dependency/Microsoft/Dependency/Editor/extensions/demo/package.nls.de.json"
 	);
 
 	assert_eq!(
 		Inputs[3],
-
 		"Dependency/Microsoft/Dependency/Editor/extensions/demo/package.nls.json"
 	);
 
@@ -550,7 +550,6 @@ fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
 
 #[test]
 fn ProjectionDriftReportsMissingAndStaleFilesWithoutWriting() {
-
 	let Root = TempDirectory("projection-drift");
 
 	Write_Projection_Fixture(&Root);
@@ -583,7 +582,6 @@ fn ProjectionDriftReportsMissingAndStaleFilesWithoutWriting() {
 
 	assert_eq!(
 		Projection::Derive(&Root).expect("derive projection again"),
-
 		Derived
 	);
 
@@ -592,7 +590,6 @@ fn ProjectionDriftReportsMissingAndStaleFilesWithoutWriting() {
 
 #[test]
 fn ProjectionRefusesMalformedUpstreamInputs() {
-
 	let Root = TempDirectory("projection-malformed");
 
 	Write_Projection_Fixture(&Root);
@@ -603,7 +600,6 @@ fn ProjectionRefusesMalformedUpstreamInputs() {
 
 	std::fs::write(
 		&I18n,
-
 		Source.replace("export const extraLanguages", "const unrelated"),
 	)
 	.expect("drop extraLanguages");
@@ -620,7 +616,6 @@ fn ProjectionRefusesMalformedUpstreamInputs() {
 		&Root.join(
 			"Dependency/Microsoft/Dependency/Editor/extensions/demo/package.nls.json",
 		),
-
 		"[]",
 	)
 	.expect("write array");
@@ -636,7 +631,6 @@ fn ProjectionRefusesMalformedUpstreamInputs() {
 
 #[test]
 fn CheckAcceptsCurrentTypedProjections() {
-
 	let Root = TempDirectory("projection-check");
 
 	Write_Projection_Fixture(&Root);
@@ -649,9 +643,7 @@ fn CheckAcceptsCurrentTypedProjections() {
 
 	assert!(
 		Error_Messages(&Report).is_empty(),
-
 		"{:?}",
-
 		Error_Messages(&Report)
 	);
 

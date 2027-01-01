@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::Claim`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTransport::Transport::Project::Claim`; the parent
+//!   module owns the shared contract.
 
 /// Whether one claim method resolves against the transport-name index.
-pub fn Fn(Method:&str, Names:&BBTreeSet<String>) -> bool {
-
+pub fn Fn(Method: &str, Names: &BBTreeSet<String>) -> bool {
 	let Normal = Normalise(Method);
 
 	if Normal.is_empty() {

@@ -28,9 +28,8 @@
 pub struct CLIRootRow {
 	/// The verb to run, or none when the binary was started bare.
 	#[command(subcommand)]
-	pub Verb:Option<crate::CLI::Verb::CLIVerbEnum>,
+	pub Verb: Option<crate::CLI::Verb::CLIVerbEnum>,
 }
-
 
 // Canonical IntakeCLIRootRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
@@ -48,7 +47,10 @@ pub type Struct = CLIRootRow;
 impl CLIRootRow {
 	/// Wraps this CLIRootRow row as one canonical Container row.
 	pub fn As_Container(&self) -> CLIRootRowContainer {
-		CLIRootRowContainer::From_Body(String::from("IntakeCLIRootRow"), self.clone())
+		CLIRootRowContainer::From_Body(
+			String::from("IntakeCLIRootRow"),
+			self.clone(),
+		)
 	}
 }
 

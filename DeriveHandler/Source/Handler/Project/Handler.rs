@@ -21,28 +21,29 @@
 /// One Mountain IPC handler symbol.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectHandlerRow {
-
 	/// The Rust function name, including the `handle_` prefix.
-	pub FunctionName:String,
+	pub FunctionName: String,
 
 	/// The wire name the router matches.
-	pub WireName:String,
+	pub WireName: String,
 
 	/// The source file path relative to the Land root.
-	pub File:String,
+	pub File: String,
 
 	/// The `::`-joined module path of an ARRT handler export; empty for a
 	/// legacy `handle_*` symbol.
 	#[serde(default, skip_serializing_if = "String::is_empty")]
-	pub Module:String,
+	pub Module: String,
 }
 
-
 /// Validates one ProjectHandlerRow row: File is required.
-pub fn Validate_ProjectHandlerRow(Body:&ProjectHandlerRow) -> Result<(), String> {
-
+pub fn Validate_ProjectHandlerRow(
+	Body: &ProjectHandlerRow,
+) -> Result<(), String> {
 	if Body.File.trim().is_empty() {
-		return Err(String::from("DeriveHandlerProjectHandlerRow: File is required"));
+		return Err(String::from(
+			"DeriveHandlerProjectHandlerRow: File is required",
+		));
 	}
 
 	Ok(())
@@ -51,13 +52,9 @@ pub fn Validate_ProjectHandlerRow(Body:&ProjectHandlerRow) -> Result<(), String>
 // Canonical DeriveHandlerProjectHandlerRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectHandlerRowKind,
-
 	"DeriveHandlerProjectHandlerRow",
-
 	ProjectHandlerRow,
-
 	Columns = ["FunctionName", "WireName", "File", "Module"],
-
 	Validate = Validate_ProjectHandlerRow
 );
 
@@ -65,10 +62,12 @@ Carrier::Define_Container_Kind!(
 pub type ProjectHandlerRowContainer = Carrier::Row<ProjectHandlerRowKind>;
 
 impl ProjectHandlerRow {
-
 	/// Wraps this ProjectHandlerRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectHandlerRowContainer {
-		ProjectHandlerRowContainer::From_Body(format!("DeriveHandlerProjectHandlerRow:{}", self.File), self.clone())
+		ProjectHandlerRowContainer::From_Body(
+			format!("DeriveHandlerProjectHandlerRow:{}", self.File),
+			self.clone(),
+		)
 	}
 }
 

@@ -2,39 +2,38 @@
 
 #[test]
 fn Unknown_Key_Is_Reported() {
-
 	let Table = Relay::Record::Table::RecordTable {
-		Entry:vec![Relay::Record::Entry::RecordEntryRow {
-			Key:"MainThreadMissingShape/$missing".to_string(),
+		Entry: vec![Relay::Record::Entry::RecordEntryRow {
+			Key: "MainThreadMissingShape/$missing".to_string(),
 
-			Method:"$missing".to_string(),
+			Method: "$missing".to_string(),
 
-			Shape:"MainThreadMissingShape".to_string(),
+			Shape: "MainThreadMissingShape".to_string(),
 
-			Wire:"fs.readFile".to_string(),
+			Wire: "fs.readFile".to_string(),
 		}],
 
-		Legacy:BBTreeMap::new(),
+		Legacy: BBTreeMap::new(),
 
-		SCMSurfaces:BBTreeSet::new(),
+		SCMSurfaces: BBTreeSet::new(),
 
-		Ambiguous:BBTreeSet::new(),
+		Ambiguous: BBTreeSet::new(),
 	};
 
 	let Context = Relay::Source::MainContext::SourceMainContext {
-		Methods:0,
+		Methods: 0,
 
-		Shapes:BBTreeMap::new(),
+		Shapes: BBTreeMap::new(),
 	};
 
-	let mut Routes:BBTreeSet<String> = BBTreeSet::new();
+	let mut Routes: BBTreeSet<String> = BBTreeSet::new();
 
 	Routes.insert("fs.readFile".to_string());
 
 	let Vocabulary = Relay::Check::Vocabulary::CheckVocabulary {
-		Channel:BBTreeSet::new(),
+		Channel: BBTreeSet::new(),
 
-		Claims:Vec::new(),
+		Claims: Vec::new(),
 
 		Routes,
 	};
@@ -45,7 +44,6 @@ fn Unknown_Key_Is_Reported() {
 
 	assert_eq!(
 		Report.Unresolved,
-
 		vec!["MainThreadMissingShape/$missing".to_string()]
 	);
 
@@ -56,9 +54,5 @@ fn Unknown_Key_Is_Reported() {
 	assert_eq!(Report.Evidence[0].1, "Route:fs.readFile".to_string());
 }
 
-use bbtree::unsync::{
-	BBTreeMap,
-	BBTreeSet,
-};
-
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Derive::Relay;

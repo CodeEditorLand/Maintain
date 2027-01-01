@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ProjectRelay`: one relay pair: the Tauri event channel `Source` and the DOM
-//!   event `Target` it is re-dispatched as.
+//! - `ProjectRelay`: one relay pair: the Tauri event channel `Source` and the
+//!   DOM event `Target` it is re-dispatched as.
 //! - `MUST NOT` represent a request-completing handler: a relay is a forward
 //!   (mechanism: type has no handler or request field).
 //!
@@ -16,20 +16,19 @@
 /// One channel relay.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectRelay {
-
 	/// The Tauri event channel.
-	pub Source:String,
+	pub Source: String,
 
 	/// The DOM event it is forwarded to.
-	pub Target:String,
+	pub Target: String,
 }
 
-
 /// Validates one ProjectRelay row: Source is required.
-pub fn Validate_ProjectRelay(Body:&ProjectRelay) -> Result<(), String> {
-
+pub fn Validate_ProjectRelay(Body: &ProjectRelay) -> Result<(), String> {
 	if Body.Source.trim().is_empty() {
-		return Err(String::from("DeriveChannelProjectRelay: Source is required"));
+		return Err(String::from(
+			"DeriveChannelProjectRelay: Source is required",
+		));
 	}
 
 	Ok(())
@@ -38,13 +37,9 @@ pub fn Validate_ProjectRelay(Body:&ProjectRelay) -> Result<(), String> {
 // Canonical DeriveChannelProjectRelay Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectRelayKind,
-
 	"DeriveChannelProjectRelay",
-
 	ProjectRelay,
-
 	Columns = ["Source", "Target"],
-
 	Validate = Validate_ProjectRelay
 );
 
@@ -52,10 +47,12 @@ Carrier::Define_Container_Kind!(
 pub type ProjectRelayContainer = Carrier::Row<ProjectRelayKind>;
 
 impl ProjectRelay {
-
 	/// Wraps this ProjectRelay row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectRelayContainer {
-		ProjectRelayContainer::From_Body(format!("DeriveChannelProjectRelay:{}", self.Source), self.clone())
+		ProjectRelayContainer::From_Body(
+			format!("DeriveChannelProjectRelay:{}", self.Source),
+			self.clone(),
+		)
 	}
 }
 

@@ -2,7 +2,6 @@
 
 #[test]
 fn Write_Effect_Compares_Bytes_Exactly() {
-
 	let Scratch = Scratch::New("bytes");
 
 	let At = Scratch.At("Out.json");
@@ -19,7 +18,6 @@ fn Write_Effect_Compares_Bytes_Exactly() {
 		!Emit::Apply::Fn(&Write_At(&At, b"{\"A\":1}"), false, None)
 			.expect("same")
 			.Changed,
-
 		"identical bytes report unchanged"
 	);
 
@@ -34,4 +32,7 @@ fn Write_Effect_Compares_Bytes_Exactly() {
 
 use ::Generator::Codegen::Engine::Emit;
 
-use crate::Support::{Scratch::SupportScratch as Scratch, Write_At::Fn as Write_At};
+use crate::Support::{
+	Scratch::SupportScratch as Scratch,
+	Write_At::Fn as Write_At,
+};

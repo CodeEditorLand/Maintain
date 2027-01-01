@@ -7,17 +7,16 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Import::Imports`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Import::Imports`; the parent
+//!   module owns the shared contract.
 
 impl crate::Editor::Parse::Visit::ParseVisit<Vec<Import>> for ImportImports {
-
 	fn Fn(
 		&self,
 
-		Program:&ast::Program<'_>,
+		Program: &ast::Program<'_>,
 	) -> Result<Vec<Import>, Vec<String>> {
-		let mut Out:Vec<Import> = Vec::new();
+		let mut Out: Vec<Import> = Vec::new();
 
 		for Each in &Program.body {
 			let Declaration = match Each {
@@ -38,8 +37,8 @@ impl crate::Editor::Parse::Visit::ParseVisit<Vec<Import>> for ImportImports {
 
 			for Each in Specifiers {
 				Out.push(Import {
-					From:From.clone(),
-					Name:(match &(match Each {
+					From: From.clone(),
+					Name: (match &(match Each {
 						ast::ImportDeclarationSpecifier::ImportSpecifier(
 							Specifier,
 						) => Specifier,

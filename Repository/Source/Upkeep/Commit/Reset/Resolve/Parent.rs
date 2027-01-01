@@ -18,8 +18,7 @@
 //! `Parent/HEAD`, so the caller never picks a branch by name.
 
 /// The commit `Parent/HEAD` points at, after a fetch.
-pub fn Fn(Handle:&git2::Repository) -> Option<git2::Oid> {
-
+pub fn Fn(Handle: &git2::Repository) -> Option<git2::Oid> {
 	Handle
 		.find_reference("refs/remotes/Parent/HEAD")
 		.ok()

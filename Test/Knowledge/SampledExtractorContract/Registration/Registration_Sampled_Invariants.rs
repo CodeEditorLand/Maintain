@@ -4,14 +4,11 @@
 /// holds and every recognized binding is counted as a candidate.
 #[test]
 fn Registration_Sampled_Invariants() {
-
 	let Corpus = crate::Support::Files::Fn("services.set(");
 
 	assert!(
 		Corpus.len() >= 5,
-
 		"the corpus has services.set files: {}",
-
 		Corpus.len()
 	);
 
@@ -21,7 +18,7 @@ fn Registration_Sampled_Invariants() {
 
 	let mut Recognized_Total = 0usize;
 
-	let mut Rows:Vec<serde_json::Value> = Vec::new();
+	let mut Rows: Vec<serde_json::Value> = Vec::new();
 
 	for (Path, Relative) in &Picked {
 		let Text = std::fs::read_to_string(Path).expect("read");
@@ -34,23 +31,18 @@ fn Registration_Sampled_Invariants() {
 
 		assert_eq!(
 			Receipt.Recognized as usize,
-
 			Records.len(),
-
 			"recognized agrees with the records it produced in {Relative}"
 		);
 
 		assert_eq!(
 			Receipt.Unsupported,
-
 			Receipt.Candidate - Receipt.Recognized,
-
 			"candidate == recognized + unsupported in {Relative}"
 		);
 
 		assert!(
 			(Receipt.Candidate as usize) >= Records.len(),
-
 			"every recognized binding is a candidate in {Relative}"
 		);
 
@@ -73,7 +65,6 @@ fn Registration_Sampled_Invariants() {
 		 recognized={Recognized_Total} unsupported={Unsupported} \
 		 (sampled {} of {} files)",
 		Picked.len(),
-
 		Corpus.len()
 	);
 

@@ -35,7 +35,6 @@
 
 /// Emit the generated TypeScript environment-descriptor projection.
 pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
-
 	let At = LandRoot
 		.join("Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts");
 
@@ -63,19 +62,12 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 	::Generator::Codegen::Engine::Emit::Skip::Verbatim(
 		LandRoot,
-
 		&At,
-
 		"Maintain Codegen EnvironmentDescriptor",
-
 		"Codegen::Generator::EnvironmentDescriptor::RenderTypeScript/1",
-
 		&Material,
-
 		DryRun,
-
 		"environment-descriptor projection",
-
 		Common::EnvironmentDescriptor::Project::Fn,
 	)
 }

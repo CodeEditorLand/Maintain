@@ -1,7 +1,6 @@
 //! # Query::Demand::Session::Evaluate: answer one named demand
 
 impl super::DemandSession {
-
 	/// Answer one named demand.
 	///
 	/// # Errors
@@ -9,7 +8,7 @@ impl super::DemandSession {
 	/// Returns an error for an unsupported Require version or missing Element,
 	/// an unknown or unsupported demand, a missing, ambiguous or inherited
 	/// required type, an unlowered required member, or a refused lowering.
-	pub fn Evaluate(&self, Request:&Request, Name:&str) -> Result<Reply> {
+	pub fn Evaluate(&self, Request: &Request, Name: &str) -> Result<Reply> {
 		match Request.Version == 1 && !Request.Element.is_empty() {
 			true => {},
 
@@ -29,9 +28,7 @@ impl super::DemandSession {
 			&& Demand.Representation
 				== ::DeriveEditor::Editor::Project::Contract::Schema::Const
 			&& !Demand.Required.is_empty()
-
 			&& !Demand.Type.is_empty()
-
 		{
 			true => {},
 
@@ -62,15 +59,10 @@ impl super::DemandSession {
 
 			let Interned = SourceInput::new(
 				&self.Store,
-
 				Demand.Scope.clone(),
-
 				Revision.clone(),
-
 				Demand.Type.clone(),
-
 				Text,
-
 				Encoded,
 			);
 
@@ -79,19 +71,16 @@ impl super::DemandSession {
 			Interned
 		}));
 
-		let Decoded:Lowered = M!(Take_Ok(
+		let Decoded: Lowered = M!(Take_Ok(
 			serde_json::from_str(&Lower(&self.Store, Input)),
-
 			It,
-
 			Cause,
-
 			{
 				return Err(Cause.to_string());
 			}
 		));
 
-		let Projection:Projection = match Decoded {
+		let Projection: Projection = match Decoded {
 			Lowered::Projection(It) => It,
 
 			Lowered::Refused(Reason) => {
@@ -99,13 +88,14 @@ impl super::DemandSession {
 			},
 		};
 
-		let Types:Vec<&::DeriveEditor::Editor::Project::Model::Type::ProjectModelRow> =
-			Projection
-				.Module
-				.Type
-				.iter()
-				.filter(|Each| Each.Name == Demand.Type)
-				.collect();
+		let Types: Vec<
+			&::DeriveEditor::Editor::Project::Model::Type::ProjectModelRow,
+		> = Projection
+			.Module
+			.Type
+			.iter()
+			.filter(|Each| Each.Name == Demand.Type)
+			.collect();
 
 		match Types.len() == 1 && Types[0].Extends.is_none() {
 			true => {},
@@ -113,7 +103,6 @@ impl super::DemandSession {
 			false => {
 				return Err(format!(
 					"required type `{}` is missing, ambiguous or inherited",
-
 					Demand.Type
 				));
 			},
@@ -130,14 +119,12 @@ impl super::DemandSession {
 				.collect();
 
 			match Members.is_empty()
-
 				|| Members.iter().any(|Member| {
 					Member.Unsupported.is_some() || Member.Body.is_none()
 				}) {
 				true => {
 					return Err(format!(
 						"required member `{}` is not lowered",
-
 						Each
 					));
 				},
@@ -147,17 +134,17 @@ impl super::DemandSession {
 		}
 
 		Ok(Reply {
-			Demand:Name.to_owned(),
+			Demand: Name.to_owned(),
 
-			Element:Request.Element.clone(),
+			Element: Request.Element.clone(),
 
 			Projection,
 
 			Revision,
 
-			Schema:"Land.Development.QueryReply/0",
+			Schema: "Land.Development.QueryReply/0",
 
-			Status:"Candidate",
+			Status: "Candidate",
 		})
 	}
 }

@@ -13,8 +13,7 @@
 pub mod Value;
 
 /// Forbidden package names declared in a `package.json` manifest.
-pub fn Fn(Manifest:&str) -> Vec<String> {
-
+pub fn Fn(Manifest: &str) -> Vec<String> {
 	let Ok(Parsed) = Manifest.parse::<serde_json::Value>() else {
 		return Vec::new();
 	};

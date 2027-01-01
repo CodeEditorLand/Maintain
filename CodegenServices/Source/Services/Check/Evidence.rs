@@ -12,21 +12,20 @@
 
 /// Compare a manifest fact reference's evidence with the fact row.
 pub fn Fn(
-	ID:&str,
+	ID: &str,
 
-	Module:&str,
+	Module: &str,
 
-	Line:Option<u32>,
+	Line: Option<u32>,
 
-	SourceSHA256:&str,
+	SourceSHA256: &str,
 
-	Actual_Module:&str,
+	Actual_Module: &str,
 
-	Actual_Line:Option<u32>,
+	Actual_Line: Option<u32>,
 
-	Actual_SourceSHA256:Option<&str>,
+	Actual_SourceSHA256: Option<&str>,
 ) -> Result<(), String> {
-
 	if Module != Actual_Module {
 		return Err(format!(
 			"{ID}: module `{Module}` differs from fact `{Actual_Module}`"
@@ -36,7 +35,6 @@ pub fn Fn(
 	if Line != Actual_Line {
 		return Err(format!(
 			"{ID}: line {:?} differs from fact {:?}",
-
 			Line, Actual_Line
 		));
 	}

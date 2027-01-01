@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveChannel::Channel::Extract`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveChannel::Channel::Extract`; the parent module owns the
+//!   shared contract.
 
 /// Read every relay pair in a TypeScript module.
 ///
@@ -21,14 +21,17 @@
 /// Returns `Err` when the module fails to parse, as reported by
 /// `Editor::Parse::Fn::Fn`.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Path:&str,
+	Path: &str,
 
-	Events:&[Event::ProjectEventRow],
+	Events: &[Event::ProjectEventRow],
 ) -> Result<Vec<Relay::ProjectRelay>, Vec<String>> {
-
-	::DeriveEditor::Editor::Parse::Fn::Fn(Text, Path, RelayExtractor_Row { Events })
+	::DeriveEditor::Editor::Parse::Fn::Fn(
+		Text,
+		Path,
+		RelayExtractor_Row { Events },
+	)
 }
 
 #[path = "Relay/Channel.rs"]

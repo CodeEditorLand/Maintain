@@ -16,20 +16,19 @@
 /// One emitter call site for a `sky://` channel.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectEmit {
-
 	/// The `sky://` wire literal the call passes.
-	pub Name:String,
+	pub Name: String,
 
 	/// The source file the call site was read from.
-	pub File:String,
+	pub File: String,
 }
 
-
 /// Validates one ProjectEmit row: Name is required.
-pub fn Validate_ProjectEmit(Body:&ProjectEmit) -> Result<(), String> {
-
+pub fn Validate_ProjectEmit(Body: &ProjectEmit) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
-		return Err(String::from("DeriveSkyChannelProjectEmit: Name is required"));
+		return Err(String::from(
+			"DeriveSkyChannelProjectEmit: Name is required",
+		));
 	}
 
 	Ok(())
@@ -38,13 +37,9 @@ pub fn Validate_ProjectEmit(Body:&ProjectEmit) -> Result<(), String> {
 // Canonical DeriveSkyChannelProjectEmit Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectEmitKind,
-
 	"DeriveSkyChannelProjectEmit",
-
 	ProjectEmit,
-
 	Columns = ["Name", "File"],
-
 	Validate = Validate_ProjectEmit
 );
 
@@ -52,10 +47,12 @@ Carrier::Define_Container_Kind!(
 pub type ProjectEmitContainer = Carrier::Row<ProjectEmitKind>;
 
 impl ProjectEmit {
-
 	/// Wraps this ProjectEmit row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectEmitContainer {
-		ProjectEmitContainer::From_Body(format!("DeriveSkyChannelProjectEmit:{}", self.Name), self.clone())
+		ProjectEmitContainer::From_Body(
+			format!("DeriveSkyChannelProjectEmit:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 

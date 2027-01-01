@@ -10,8 +10,7 @@
 //!   contract.
 
 /// The version a declaration's value names, and whether it is pinned.
-pub fn Fn(Rest:&str) -> Option<(String, bool)> {
-
+pub fn Fn(Rest: &str) -> Option<(String, bool)> {
 	let Version = match Rest.chars().next() {
 		Some(crate::Cargo::Scan::Quote::Const) => {
 			crate::Cargo::Scan::Quoted::Fn(Rest)

@@ -45,7 +45,7 @@ pub mod Split {
 
 	/// Split a GitHub URL into its owner and repository name, or `None` when
 	/// it is not a GitHub URL.
-	pub fn Fn(URL:&str) -> Option<(String, String)> {
+	pub fn Fn(URL: &str) -> Option<(String, String)> {
 		let Normal = crate::RemoteAccess::Access::URL::Normalise::Fn(URL)?;
 
 		let Body = Normal.strip_prefix("ssh://git@github.com/")?;
@@ -66,8 +66,7 @@ pub mod Split {
 ///
 /// Returns an error when the repository scope cannot be resolved or when a
 /// config value cannot be written.
-pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
-
+pub fn Fn(Root: &Path, Whole: bool, DryRun: bool) -> ErrorResultType<()> {
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["identity", "cache"]);
@@ -81,11 +80,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 	for Target in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			crate::Read::Locate::Handle::Fn(Target),
-
 			Found,
-
 			_,
-
 			continue
 		));
 
@@ -94,9 +90,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 			Report::Warn(
 				&Target.Path.display().to_string(),
-
 				Word::Repository,
-
 				&format!("config: {}", Cause),
 			);
 
@@ -120,9 +114,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 				Report::Warn(
 					&Target.Path.display().to_string(),
-
 					Word::Repository,
-
 					&format!("{} is not a GitHub URL: {}", Remote, URL),
 				);
 
@@ -131,15 +123,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 			[
 				(format!("{}.Owner", Prefix), Owner),
-
 				(format!("{}.Name", Prefix), Name),
 			]
 			.into_iter()
 			.try_for_each(|(Key, Value)| {
 				match Mut.get_string(&Key).ok().as_deref()
-
 					== Some(Value.as_str())
-
 				{
 					true => {
 						Clean += 1;
@@ -154,19 +143,13 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 				Report::Detail(
 					Word::Write,
-
 					&[
 						&Target.Name,
-
 						&Key,
-
 						&Value,
-
 						::Runtime::Report::Phase::Fn(
 							DryRun,
-
 							"would cache",
-
 							"cached",
 						),
 					],
@@ -179,7 +162,6 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 						Mut.set_str(&Key, &Value).map_err(|Cause| {
 							RuntimeErrorEnum::Git(format!(
 								"config {} {}: {}",
-
 								Key, Target.Name, Cause
 							))
 						})
@@ -191,18 +173,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			&Written.to_string(),
-
 			::Runtime::Report::Phase::Fn(DryRun, "to cache", "cached"),
-
 			&Clean.to_string(),
-
 			"already",
-
 			&Unknown.to_string(),
-
 			"unresolved",
 		],
 	);
@@ -213,7 +189,5 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Report;

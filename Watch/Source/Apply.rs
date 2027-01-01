@@ -5,7 +5,6 @@
 /// Call only from the CLI bootstrap before the watcher runtime starts; no
 /// other thread may read or write the environment concurrently.
 pub fn Fn(Pairs: &[(String, String)]) {
-
 	for (Key, Value) in Pairs {
 		// SAFETY: the provider calls this once from the `cli-main` worker
 		// before it builds the Tokio runtime; the process main thread is

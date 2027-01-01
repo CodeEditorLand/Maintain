@@ -2,14 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Dispatcher`: repository-relative path of the Mountain `MountainIPCInvoke.rs`
-//!   `Compositional::Trigger!` dispatcher that owns every IPC wire arm.
-//! - `Pins(Dispatcher, Vocabulary, Modules, Resolve) -> Result<BBTreeMap<String, String>, String>`:
-//!   derives the ARRT module-path to wire pin map from source facts: the
-//!   dispatcher `use` imports map handler aliases to handler-tree module paths
-//!   (absolute `crate::IPC::WindServiceHandlers::...` imports and relative
-//!   imports rooted at a glob-imported handler module), and each `Trigger!` arm
-//!   maps its exact wire string(s) (literals and `Store::Foundation::Vocabulary::IPC`
+//! - `Dispatcher`: repository-relative path of the Mountain
+//!   `MountainIPCInvoke.rs` `Compositional::Trigger!` dispatcher that owns
+//!   every IPC wire arm.
+//! - `Pins(Dispatcher, Vocabulary, Modules, Resolve) ->
+//!   Result<BBTreeMap<String, String>, String>`: derives the ARRT module-path
+//!   to wire pin map from source facts: the dispatcher `use` imports map
+//!   handler aliases to handler-tree module paths (absolute
+//!   `crate::IPC::WindServiceHandlers::...` imports and relative imports rooted
+//!   at a glob-imported handler module), and each `Trigger!` arm maps its exact
+//!   wire string(s) (literals and `Store::Foundation::Vocabulary::IPC`
 //!   constants) to the handler module its body calls.
 //! - Refuses an ambiguous module (two different wires for one module) and a
 //!   dispatched module with no exact wire that no vocabulary/channel match
@@ -27,7 +29,7 @@
 //! - Source token parsing only; it never compiles or executes Mountain code.
 
 /// Repository-relative path of the Mountain IPC dispatcher source.
-pub const Dispatcher:&str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs";
+pub const Dispatcher: &str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs";
 
 /// Derive the ARRT module-path to wire pins from the Mountain dispatcher.
 ///
@@ -37,15 +39,14 @@ pub const Dispatcher:&str = "Element/Mountain/Configuration/Source/IPC/WindServi
 /// pinned to two different wires, or a dispatched module has no exact wire and
 /// no vocabulary/channel match.
 pub fn Pins(
-	Dispatcher_:&str,
+	Dispatcher_: &str,
 
-	Vocabulary:&str,
+	Vocabulary: &str,
 
-	Modules:&[String],
+	Modules: &[String],
 
-	Resolve:&dyn Fn(&str) -> Option<String>,
+	Resolve: &dyn Fn(&str) -> Option<String>,
 ) -> Result<BBTreeMap<String, String>, String> {
-
 	let Vocabulary_Map = Vocabulary_Map(Vocabulary);
 
 	let File = syn::parse_file(Dispatcher_)
@@ -53,26 +54,27 @@ pub fn Pins(
 
 	let (Aliases, Globs) = Imports(&File, Modules);
 
-	let Stream:proc_macro2::TokenStream = Dispatcher_
+	let Stream: proc_macro2::TokenStream = Dispatcher_
 		.parse()
 		.map_err(|Why| format!("dispatcher tokens: {Why}"))?;
 
-	let mut Triggers:Vec<proc_macro2::Group> = Vec::new();
+	let mut Triggers: Vec<proc_macro2::Group> = Vec::new();
 
 	Find_Triggers(Stream, &mut Triggers);
 
-	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Out: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Trigger in Triggers {
-		let Tokens:Vec<proc_macro2::TokenTree> = Trigger.stream().into_iter().collect();
+		let Tokens: Vec<proc_macro2::TokenTree> =
+			Trigger.stream().into_iter().collect();
 
 		let Some(Rows) = Rows_Group(&Tokens) else {
 			continue;
 		};
 
-		let mut Raw_Arms:Vec<Vec<proc_macro2::TokenTree>> = Vec::new();
+		let mut Raw_Arms: Vec<Vec<proc_macro2::TokenTree>> = Vec::new();
 
-		let mut Current:Vec<proc_macro2::TokenTree> = Vec::new();
+		let mut Current: Vec<proc_macro2::TokenTree> = Vec::new();
 
 		for Token in Rows.stream() {
 			if let proc_macro2::TokenTree::Punct(Punct) = &Token {
@@ -103,7 +105,8 @@ pub fn Pins(
 
 			let Wires = Pattern_Wires(Left, &Vocabulary_Map);
 
-			let Some(Module) = Arm_Module(Right, &Aliases, &Globs, Modules) else {
+			let Some(Module) = Arm_Module(Right, &Aliases, &Globs, Modules)
+			else {
 				continue;
 			};
 
@@ -137,9 +140,8 @@ pub fn Pins(
 }
 
 /// Read the `Store::Foundation::Vocabulary::IPC` constant map (ident -> wire).
-fn Vocabulary_Map(Text:&str) -> BBTreeMap<String, String> {
-
-	let mut Map:BBTreeMap<String, String> = BBTreeMap::new();
+fn Vocabulary_Map(Text: &str) -> BBTreeMap<String, String> {
+	let mut Map: BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Ok(File) = syn::parse_file(Text) else {
 		return Map;
@@ -158,7 +160,6 @@ fn Vocabulary_Map(Text:&str) -> BBTreeMap<String, String> {
 							if let syn::Lit::Str(Value) = &Literal.lit {
 								Map.insert(
 									Constant.ident.to_string(),
-
 									Value.value(),
 								);
 							}
@@ -175,14 +176,13 @@ fn Vocabulary_Map(Text:&str) -> BBTreeMap<String, String> {
 /// Flatten every `use` item into `(path segments, local alias)` pairs and the
 /// handler-tree glob parents, resolving handler aliases to module paths.
 fn Imports(
-	File:&syn::File,
+	File: &syn::File,
 
-	Modules:&[String],
+	Modules: &[String],
 ) -> (BBTreeMap<String, String>, Vec<String>) {
+	let mut Paths: Vec<(Vec<String>, String)> = Vec::new();
 
-	let mut Paths:Vec<(Vec<String>, String)> = Vec::new();
-
-	let mut Globs:Vec<String> = Vec::new();
+	let mut Globs: Vec<String> = Vec::new();
 
 	for Item in &File.items {
 		if let syn::Item::Use(Use) = Item {
@@ -190,7 +190,7 @@ fn Imports(
 		}
 	}
 
-	let mut Aliases:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Aliases: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Path, Alias) in Paths {
 		let Module = if Path.len() >= 5
@@ -208,7 +208,7 @@ fn Imports(
 		} else if Path.len() >= 3 && Is_Export(Path[Path.len() - 1].as_str()) {
 			let Root = &Path[0];
 
-			let mut Matches:Vec<&String> = Globs
+			let mut Matches: Vec<&String> = Globs
 				.iter()
 				.filter(|Parent| {
 					let Prefix = format!("{Parent}::{Root}");
@@ -234,7 +234,7 @@ fn Imports(
 
 			let Rest = &Path[1..Path.len() - 1];
 
-			let mut Segments:Vec<String> = vec![Parent.to_string()];
+			let mut Segments: Vec<String> = vec![Parent.to_string()];
 
 			Segments.extend(Rest.iter().cloned());
 
@@ -253,15 +253,14 @@ fn Imports(
 
 /// Flatten one `use` tree into leaf paths and glob parents.
 fn Flatten(
-	Tree:&syn::UseTree,
+	Tree: &syn::UseTree,
 
-	Prefix:&mut Vec<String>,
+	Prefix: &mut Vec<String>,
 
-	Paths:&mut Vec<(Vec<String>, String)>,
+	Paths: &mut Vec<(Vec<String>, String)>,
 
-	Globs:&mut Vec<String>,
+	Globs: &mut Vec<String>,
 ) {
-
 	match Tree {
 		syn::UseTree::Path(Path) => {
 			Prefix.push(Path.ident.to_string());
@@ -306,15 +305,14 @@ fn Flatten(
 }
 
 /// Whether `Name` is an ARRT handler export function name.
-fn Is_Export(Name:&str) -> bool {
-
-	matches!(Name, "Fn" | "Route" | "route")
-}
+fn Is_Export(Name: &str) -> bool { matches!(Name, "Fn" | "Route" | "route") }
 
 /// Collect every `Compositional::Trigger!` group in the token stream.
-fn Find_Triggers(Tokens:proc_macro2::TokenStream, Out:&mut Vec<proc_macro2::Group>) {
-
-	let List:Vec<proc_macro2::TokenTree> = Tokens.into_iter().collect();
+fn Find_Triggers(
+	Tokens: proc_macro2::TokenStream,
+	Out: &mut Vec<proc_macro2::Group>,
+) {
+	let List: Vec<proc_macro2::TokenTree> = Tokens.into_iter().collect();
 
 	let mut Index = 0usize;
 
@@ -330,7 +328,9 @@ fn Find_Triggers(Tokens:proc_macro2::TokenStream, Out:&mut Vec<proc_macro2::Grou
 				let Bang = matches!(&List[Index + 4], proc_macro2::TokenTree::Punct(Each) if Each.as_char() == '!');
 
 				if Colon_1 && Colon_2 && Trigger && Bang {
-					if let proc_macro2::TokenTree::Group(Group) = &List[Index + 5] {
+					if let proc_macro2::TokenTree::Group(Group) =
+						&List[Index + 5]
+					{
 						if Group.delimiter() == proc_macro2::Delimiter::Brace {
 							Out.push(Group.clone());
 
@@ -352,15 +352,16 @@ fn Find_Triggers(Tokens:proc_macro2::TokenStream, Out:&mut Vec<proc_macro2::Grou
 }
 
 /// The `Rows: { ... }` group of one `Trigger!` invocation.
-fn Rows_Group(Tokens:&[proc_macro2::TokenTree]) -> Option<proc_macro2::Group> {
-
+fn Rows_Group(Tokens: &[proc_macro2::TokenTree]) -> Option<proc_macro2::Group> {
 	for Index in 0..Tokens.len() {
 		if let proc_macro2::TokenTree::Ident(Ident) = &Tokens[Index] {
 			if Ident == "Rows" && Index + 2 < Tokens.len() {
 				let Colon = matches!(&Tokens[Index + 1], proc_macro2::TokenTree::Punct(Each) if Each.as_char() == ':');
 
 				if Colon {
-					if let proc_macro2::TokenTree::Group(Group) = &Tokens[Index + 2] {
+					if let proc_macro2::TokenTree::Group(Group) =
+						&Tokens[Index + 2]
+					{
 						if Group.delimiter() == proc_macro2::Delimiter::Brace {
 							return Some(Group.clone());
 						}
@@ -374,8 +375,7 @@ fn Rows_Group(Tokens:&[proc_macro2::TokenTree]) -> Option<proc_macro2::Group> {
 }
 
 /// The `=>` arrow position in one raw arm token list.
-fn Arrow_Index(Tokens:&[proc_macro2::TokenTree]) -> Option<usize> {
-
+fn Arrow_Index(Tokens: &[proc_macro2::TokenTree]) -> Option<usize> {
 	for Index in 0..Tokens.len().saturating_sub(1) {
 		let Equal = matches!(&Tokens[Index], proc_macro2::TokenTree::Punct(Each) if Each.as_char() == '=');
 
@@ -392,12 +392,11 @@ fn Arrow_Index(Tokens:&[proc_macro2::TokenTree]) -> Option<usize> {
 /// Exact wire strings named by one match-arm pattern (literals and vocabulary
 /// constant identifiers).
 fn Pattern_Wires(
-	Tokens:&[proc_macro2::TokenTree],
+	Tokens: &[proc_macro2::TokenTree],
 
-	Vocabulary:&BBTreeMap<String, String>,
+	Vocabulary: &BBTreeMap<String, String>,
 ) -> Vec<String> {
-
-	let mut Wires:Vec<String> = Vec::new();
+	let mut Wires: Vec<String> = Vec::new();
 
 	let mut Index = 0usize;
 
@@ -438,22 +437,22 @@ fn Pattern_Wires(
 
 /// Resolve the handler module a dispatch arm body calls, if any.
 fn Arm_Module(
-	Tokens:&[proc_macro2::TokenTree],
+	Tokens: &[proc_macro2::TokenTree],
 
-	Aliases:&BBTreeMap<String, String>,
+	Aliases: &BBTreeMap<String, String>,
 
-	Globs:&[String],
+	Globs: &[String],
 
-	Modules:&[String],
+	Modules: &[String],
 ) -> Option<String> {
-
 	if Tokens.is_empty() {
 		return None;
 	}
 
 	if let proc_macro2::TokenTree::Group(Group) = &Tokens[0] {
 		if Group.delimiter() == proc_macro2::Delimiter::Brace {
-			let Inner:Vec<proc_macro2::TokenTree> = Group.stream().into_iter().collect();
+			let Inner: Vec<proc_macro2::TokenTree> =
+				Group.stream().into_iter().collect();
 
 			return Arm_Module(&Inner, Aliases, Globs, Modules);
 		}
@@ -464,7 +463,6 @@ fn Arm_Module(
 
 		if matches!(
 			Name.as_str(),
-
 			"let" | "if" | "match" | "for" | "while" | "loop" | "return"
 		) {
 			return None;
@@ -477,7 +475,8 @@ fn Arm_Module(
 				if let proc_macro2::TokenTree::Group(Group) = &Tokens[2] {
 					for Token in Group.stream() {
 						if let proc_macro2::TokenTree::Ident(Each) = Token {
-							if let Some(Module) = Aliases.get(&Each.to_string()) {
+							if let Some(Module) = Aliases.get(&Each.to_string())
+							{
 								return Some(Module.clone());
 							}
 						}
@@ -513,7 +512,7 @@ fn Arm_Module(
 
 			let Suffix = format!("::{Head}");
 
-			let mut Matches:Vec<&String> = Modules
+			let mut Matches: Vec<&String> = Modules
 				.iter()
 				.filter(|Each| Each.ends_with(&Suffix) || **Each == Head)
 				.collect();
@@ -529,9 +528,11 @@ fn Arm_Module(
 
 		let First = &Segments[0];
 
-		let mut Matches:Vec<&String> = Modules
+		let mut Matches: Vec<&String> = Modules
 			.iter()
-			.filter(|Each| *Each == First || Each.ends_with(&format!("::{First}")))
+			.filter(|Each| {
+				*Each == First || Each.ends_with(&format!("::{First}"))
+			})
 			.collect();
 
 		Matches.sort();
@@ -549,9 +550,8 @@ fn Arm_Module(
 }
 
 /// Leading `::`-separated identifier segments of a call path.
-fn Path_Segments(Tokens:&[proc_macro2::TokenTree]) -> Vec<String> {
-
-	let mut Out:Vec<String> = Vec::new();
+fn Path_Segments(Tokens: &[proc_macro2::TokenTree]) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
 
 	let mut Index = 0usize;
 
@@ -561,7 +561,8 @@ fn Path_Segments(Tokens:&[proc_macro2::TokenTree]) -> Vec<String> {
 				Out.push(Ident.to_string());
 			},
 
-			proc_macro2::TokenTree::Punct(Punct) if Punct.as_char() == ':' => {},
+			proc_macro2::TokenTree::Punct(Punct) if Punct.as_char() == ':' => {
+			},
 
 			_ => break,
 		}

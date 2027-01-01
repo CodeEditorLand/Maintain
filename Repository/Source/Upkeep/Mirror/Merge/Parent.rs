@@ -12,8 +12,7 @@
 //! - Does not peel the target or verify that the object exists as a commit.
 
 /// The target id of `refs/remotes/Parent/HEAD`.
-pub fn Fn(Handle:&git2::Repository) -> Option<git2::Oid> {
-
+pub fn Fn(Handle: &git2::Repository) -> Option<git2::Oid> {
 	Handle
 		.find_reference("refs/remotes/Parent/HEAD")
 		.ok()

@@ -10,8 +10,7 @@
 //! - Falls back to `LandRoot` when `Element/Maintain` is not a directory.
 
 /// Resolve the Maintain crate root from either LandRoot or MaintainRoot.
-pub(crate) fn Fn(LandRoot:&Path) -> PathBuf {
-
+pub(crate) fn Fn(LandRoot: &Path) -> PathBuf {
 	let Candidate = LandRoot.join("Element/Maintain");
 
 	match Candidate.is_dir() {

@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root:&Path) -> Result<BBTreeMap<String, PathBuf>, Fault::VerifyFaultEnum>`: every
-//!   file under `Root`, keyed by its `/`-normalised relative path.
-//! - Refuses a missing root as `Fault::VerifyFaultEnum::Missing` and a read failure as
-//!   `Fault::VerifyFaultEnum::Read`.
+//! - `Fn(Root:&Path) -> Result<BBTreeMap<String, PathBuf>,
+//!   Fault::VerifyFaultEnum>`: every file under `Root`, keyed by its
+//!   `/`-normalised relative path.
+//! - Refuses a missing root as `Fault::VerifyFaultEnum::Missing` and a read
+//!   failure as `Fault::VerifyFaultEnum::Read`.
 //!
 //! ## Limits
 //!
@@ -20,11 +21,15 @@
 ///
 /// # Errors
 ///
-/// Returns `Fault::VerifyFaultEnum::Missing` when `Root` is not a directory, and
-/// `Fault::VerifyFaultEnum::Read` when the walk cannot read a directory.
-pub fn Fn(Root:&Path) -> Result<BBTreeMap<String, PathBuf>, Fault::VerifyFaultEnum> {
-
-	M!(Guard(Root.is_dir(), Fault::VerifyFaultEnum::Missing(Root.display().to_string())));
+/// Returns `Fault::VerifyFaultEnum::Missing` when `Root` is not a directory,
+/// and `Fault::VerifyFaultEnum::Read` when the walk cannot read a directory.
+pub fn Fn(
+	Root: &Path,
+) -> Result<BBTreeMap<String, PathBuf>, Fault::VerifyFaultEnum> {
+	M!(Guard(
+		Root.is_dir(),
+		Fault::VerifyFaultEnum::Missing(Root.display().to_string())
+	));
 
 	let mut Out = BBTreeMap::new();
 

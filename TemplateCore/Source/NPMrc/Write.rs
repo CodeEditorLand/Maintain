@@ -16,15 +16,14 @@
 ///
 /// Returns an error when the template cannot be rendered, an existing file
 /// cannot be read, or a write fails.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
-
-	let mut Targets:Vec<std::path::PathBuf> = vec![LandRoot.join(".npmrc")];
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
+	let mut Targets: Vec<std::path::PathBuf> = vec![LandRoot.join(".npmrc")];
 
 	for Entry in Hosted::Workspace::Element_Directories(LandRoot) {
 		Targets.push(Entry.join(".npmrc"));
 	}
 
-	let Files:Vec<(String, std::path::PathBuf)> = Targets
+	let Files: Vec<(String, std::path::PathBuf)> = Targets
 		.into_iter()
 		.map(|Target| {
 			let At = crate::Stage::At(LandRoot, &Target);
@@ -33,15 +32,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 		})
 		.collect();
 
-	let At_List:Vec<&str> = Files.iter().map(|(At, _)| At.as_str()).collect();
+	let At_List: Vec<&str> = Files.iter().map(|(At, _)| At.as_str()).collect();
 
 	let At_List_Text = At_List.join("\n");
 
 	let Digest = Hosted::Stage::Digest_Parts(&[
 		"land.template-npmrc/1",
-
 		super::Source::Const,
-
 		&At_List_Text,
 	]);
 
@@ -49,13 +46,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let Identity = crate::Stage::Identity(
 		"npmrc",
-
 		&crate::Stage::Input("npmrc", &At_List_Text, &Digest),
 	);
 
 	if let Hosted::Stage::Cache::Probe::Hit(_) =
 		crate::Stage::Probe(LandRoot, &Manager, &Identity)
-
 	{
 		return Ok(false);
 	}
@@ -87,13 +82,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 		M!((Hosted::File::WriteChanged::Fn(Target, &Text)) |> Context(Target.display()))?;
 
-		let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[Target.to_path_buf()]);
+		let _ =
+			Hosted::Scan::Cache::Note_Write(LandRoot, &[Target.to_path_buf()]);
 	}
 
 	if !DryRun {
-		crate::Stage::Record_Files(
-			LandRoot, &Manager, &Identity, &Files,
-		);
+		crate::Stage::Record_Files(LandRoot, &Manager, &Identity, &Files);
 	}
 
 	Ok(Changed)

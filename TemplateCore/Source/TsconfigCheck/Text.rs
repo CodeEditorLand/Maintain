@@ -15,9 +15,8 @@
 /// # Errors
 ///
 /// Returns an error when the substituted JSON does not parse.
-pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
-
-	let Quote = |Value:&str| {
+pub fn Fn(Name: &str, Model: &Model) -> Result<String, String> {
+	let Quote = |Value: &str| {
 		serde_json::to_string(Value)
 			.map_err(|Cause| format!("TsconfigCheck/{Name}: {Cause}"))
 	};
@@ -40,7 +39,7 @@ pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
 
 	let TypeBlock = match (Model.Types, Model.TypeRoots) {
 		(Some(Types), _) => {
-			let mut Values:Vec<String> = Vec::new();
+			let mut Values: Vec<String> = Vec::new();
 
 			for Each in Types {
 				Values.push(Quote(*Each)?);
@@ -50,7 +49,7 @@ pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
 		},
 
 		(None, Some(Roots)) => {
-			let mut Values:Vec<String> = Vec::new();
+			let mut Values: Vec<String> = Vec::new();
 
 			for Each in Roots {
 				Values.push(format!("\t\t\t{}", Quote(*Each)?));
@@ -62,7 +61,7 @@ pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
 		(None, None) => String::new(),
 	};
 
-	let mut Include:Vec<String> = Vec::new();
+	let mut Include: Vec<String> = Vec::new();
 
 	for Each in Model.Include {
 		Include.push(Quote(*Each)?);
@@ -70,7 +69,6 @@ pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
 
 	let RootDir = Hosted::Template::Escape::Fn(
 		&Hosted::Template::Mode::TemplateModeEnum::JSON,
-
 		Model.RootDir,
 	);
 
@@ -78,16 +76,11 @@ pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
 
 	let Rendered = Hosted::Template::Substitute::Fn(
 		Source,
-
 		&[
 			("DeclarationBlock", Declaration.as_str()),
-
 			("EmitDeclarationOnlyBlock", EmitDeclarationOnly.as_str()),
-
 			("RootDir", RootDir.as_str()),
-
 			("TypeBlock", TypeBlock.as_str()),
-
 			("Include", IncludeText.as_str()),
 		],
 	)

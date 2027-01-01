@@ -3,14 +3,15 @@
 //! ## Contract
 //!
 //! - `Const`: the legacy logical key for the Rest surface fact; the path string
-//!   names the typed `Store::Inventory::Surface` rows in `Target/Knowledge.redb`,
-//!   not a file. `Implementation::Read::JSON` resolves it to those rows.
+//!   names the typed `Store::Inventory::Surface` rows in
+//!   `Target/Knowledge.redb`, not a file. `Implementation::Read::JSON` resolves
+//!   it to those rows.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveImplementation::Implementation::Path::Rest`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveImplementation::Implementation::Path::Rest`; the parent
+//!   module owns the shared contract.
 
 /// The legacy logical key for the Rest surface fact rows in
 /// `Target/Knowledge.redb`; not a file.
-pub const Const:&str = "Element/Rest/Generated/Fact/surfaces.json";
+pub const Const: &str = "Element/Rest/Generated/Fact/surfaces.json";

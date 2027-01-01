@@ -10,4 +10,4 @@
 //! - A constant; `Codegen::Engine::Contract` writes it.
 
 /// The schema every receipt record is written against.
-pub const Const:&str = "Land.Knowledge.Receipt/0";
+pub const Const: &str = "Land.Knowledge.Receipt/0";

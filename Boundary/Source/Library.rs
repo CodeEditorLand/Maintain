@@ -61,13 +61,14 @@
 //!   dependencies and cross-plane `pub use` facades.
 //! - `Report::Summary::Passed`: no forbidden references, files, dependencies or
 //!   cross-plane facades.
-//! - `Elements::Fn(LandRoot) -> Result<Vec<ElementSummary::ElementsElementSummary>, String>`:
-//!   audits every workspace Element for its README plane/owner declaration,
-//!   forbidden references, files, `Cargo.toml` dependencies, `package.json`
-//!   dependencies and cross-plane `pub use` facades; forbidden token hits honor
-//!   the shared `Common::Boundary::Rule::TokenAllowed` exception owner, each
-//!   Element's own `Boundary` rule files are skipped, and Element directories
-//!   excluded by the root `Cargo.toml` `[workspace] exclude` list are skipped.
+//! - `Elements::Fn(LandRoot) ->
+//!   Result<Vec<ElementSummary::ElementsElementSummary>, String>`: audits every
+//!   workspace Element for its README plane/owner declaration, forbidden
+//!   references, files, `Cargo.toml` dependencies, `package.json` dependencies
+//!   and cross-plane `pub use` facades; forbidden token hits honor the shared
+//!   `Common::Boundary::Rule::TokenAllowed` exception owner, each Element's own
+//!   `Boundary` rule files are skipped, and Element directories excluded by the
+//!   root `Cargo.toml` `[workspace] exclude` list are skipped.
 //! - `Scan::Facades_Of::Fn(Text) -> Vec<(usize, String)>`: cross-plane `pub
 //!   use` facade lines, delegated to `Common::Boundary::Scan::Facades_Of::Fn`.
 //! - Facade classification and legitimate cross-crate re-exports share one

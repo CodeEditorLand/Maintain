@@ -13,16 +13,15 @@
 
 /// One per-owner directory fence projection.
 pub struct Struct {
-
 	/// Repository-relative path of the generated fence file.
-	pub Path:&'static str,
+	pub Path: &'static str,
 
 	/// First `//! # ...` module-doc line of the generated file.
-	pub Header:&'static str,
+	pub Header: &'static str,
 
 	/// Visibility prefix of the generated `Const` list.
-	pub Visibility:&'static str,
+	pub Visibility: &'static str,
 
 	/// Whether the generated file also exposes `pub fn Fn(Name:&str) -> bool`.
-	pub Wrapper:bool,
+	pub Wrapper: bool,
 }

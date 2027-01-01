@@ -3,42 +3,39 @@
 /// Every EffectClaims row resolves or is classified.
 #[test]
 fn Effect_Claims_Covered() {
-
 	let Model = crate::Support::Model::Fn();
 
 	let Store_Path = crate::Support::Root::Fn()
 		.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let Claim_Rows =
-		Store::Upstream::EffectClaim::Read(&Store_Path).expect("effect claims rows");
+	let Claim_Rows = Store::Upstream::EffectClaim::Read(&Store_Path)
+		.expect("effect claims rows");
 
-	let Claims:Vec<Relay::Record::Claim::RecordClaim> = Claim_Rows
+	let Claims: Vec<Relay::Record::Claim::RecordClaim> = Claim_Rows
 		.iter()
-		.map(|Row| Relay::Record::Claim::RecordClaim {
-			Domain:Row.Domain.clone(),
+		.map(|Row| {
+			Relay::Record::Claim::RecordClaim {
+				Domain: Row.Domain.clone(),
 
-			Pattern:Row.Method.clone(),
+				Pattern: Row.Method.clone(),
 
-			Kind:Row.Kind.clone(),
+				Kind: Row.Kind.clone(),
+			}
 		})
 		.collect();
 
-	let Unique:BBTreeSet<String> = Claims
+	let Unique: BBTreeSet<String> = Claims
 		.iter()
-		.map(|Claim| format!("{}/{}/{}", Claim.Domain, Claim.Pattern, Claim.Kind))
+		.map(|Claim| {
+			format!("{}/{}/{}", Claim.Domain, Claim.Pattern, Claim.Kind)
+		})
 		.collect();
 
-	assert_eq!(
-		Unique.len(),
-
-		Claims.len(),
-
-		"EffectClaims rows are unique"
-	);
+	assert_eq!(Unique.len(), Claims.len(), "EffectClaims rows are unique");
 
 	let Names = Project::Claim::ClaimNames::Fn(&Model.Entries, &Model.Channels);
 
-	let Classified:BBTreeSet<&str> = Model
+	let Classified: BBTreeSet<&str> = Model
 		.Classified
 		.iter()
 		.filter(|Each| Each.Body.Source == "EffectClaim")
@@ -55,7 +52,6 @@ fn Effect_Claims_Covered() {
 		if Project::Claim::ClaimMatches::Fn(&Claim.Pattern, &Names) {
 			assert!(
 				!Classified.contains(ID.as_str()),
-
 				"claim {ID} is both matched and classified"
 			);
 
@@ -63,7 +59,6 @@ fn Effect_Claims_Covered() {
 		} else {
 			assert!(
 				Classified.contains(ID.as_str()),
-
 				"claim {ID} is neither matched nor classified"
 			);
 
@@ -73,28 +68,18 @@ fn Effect_Claims_Covered() {
 
 	assert_eq!(
 		Matched + Unmatched,
-
 		Claims.len(),
-
 		"every claim is covered or classified"
 	);
 
 	assert_eq!(
 		Classified.len(),
-
 		Unmatched,
-
 		"every unmatched claim is classified"
 	);
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Common::Transport::Manifest::Entry::Kind;
-
 use ::Derive::Relay;
-
-use ::DeriveTransport::{
-	Transport,
-	Transport::Project,
-};
+use ::DeriveTransport::{Transport, Transport::Project};

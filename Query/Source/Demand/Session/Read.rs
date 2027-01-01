@@ -1,7 +1,6 @@
 //! # Query::Demand::Session::Read: read one pinned blob by its tree locator
 
 impl super::DemandSession {
-
 	/// Read one pinned blob by its tree locator.
 	///
 	/// # Errors
@@ -9,30 +8,22 @@ impl super::DemandSession {
 	/// Returns an error for an unsupported locator, a missing commit, tree,
 	/// entry or blob, a non-ordinary file mode, a blob above 8 MB, or non-UTF-8
 	/// content.
-	pub fn Read(&self, Locator:&str) -> Result<String> {
+	pub fn Read(&self, Locator: &str) -> Result<String> {
 		match Locator.is_empty()
-
 			|| Locator.contains('\\')
-
 			|| Locator.contains(':')
-
 			|| Locator.split('/').any(|Segment| {
 				Segment.is_empty() || Segment == "." || Segment == ".."
 			})
-
 			|| !Path::new(Locator)
 				.components()
 				.all(|Each| matches!(Each, Component::Normal(_)))
-
 			|| !Locator.starts_with("src/")
-
 			|| !Locator.ends_with(".ts")
-
 		{
 			true => {
 				return Err(format!(
 					"unsupported upstream locator: {}",
-
 					Locator
 				));
 			},
@@ -42,11 +33,8 @@ impl super::DemandSession {
 
 		let Commit = M!(Take_Ok(
 			self.Repository.find_commit(self.Revision),
-
 			It,
-
 			Cause,
-
 			{
 				return Err(Cause.to_string());
 			}
@@ -67,7 +55,6 @@ impl super::DemandSession {
 			Other => {
 				return Err(format!(
 					"{}: mode {:o} is not an ordinary Git blob",
-
 					Locator, Other
 				));
 			},

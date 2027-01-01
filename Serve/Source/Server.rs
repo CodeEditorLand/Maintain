@@ -41,7 +41,6 @@ use super::{
 
 /// Bind `Host:Port` and serve `Root` until the listener fails.
 pub fn Fn(Root: &Path, Host: &str, Port: u16) -> std::io::Result<()> {
-
 	let Root = Root.to_path_buf();
 
 	let Host = Host.to_string();
@@ -56,7 +55,6 @@ async fn Serve_Async(
 
 	Port: u16,
 ) -> std::io::Result<()> {
-
 	let Listener = tokio::net::TcpListener::bind((Host.as_str(), Port)).await?;
 
 	let Address = Listener.local_addr()?;
@@ -72,7 +70,6 @@ pub async fn Serve_Listener(
 
 	Root: PathBuf,
 ) -> std::io::Result<()> {
-
 	let Root = Arc::new(Root);
 
 	loop {
@@ -103,17 +100,12 @@ pub async fn Serve_Listener(
 
 /// Answer one connection: GET/HEAD only, static file or 400/404/405.
 pub fn Handle(Stream: &mut TcpStream, Root: &Path) -> std::io::Result<()> {
-
 	let Some(Request) = Request::Read(Stream) else {
 		return Response::Write_Status(
 			Stream,
-
 			400,
-
 			"Bad Request",
-
 			&[("Content-Type", "text/plain; charset=utf-8")],
-
 			b"Bad Request",
 		);
 	};
@@ -121,17 +113,12 @@ pub fn Handle(Stream: &mut TcpStream, Root: &Path) -> std::io::Result<()> {
 	if Request.Method != "GET" && Request.Method != "HEAD" {
 		return Response::Write_Status(
 			Stream,
-
 			405,
-
 			"Method Not Allowed",
-
 			&[
 				("Allow", "GET, HEAD"),
-
 				("Content-Type", "text/plain; charset=utf-8"),
 			],
-
 			b"Method Not Allowed",
 		);
 	}
@@ -139,13 +126,9 @@ pub fn Handle(Stream: &mut TcpStream, Root: &Path) -> std::io::Result<()> {
 	let Some(Pathname) = Pathname::Fn(&Request.Target) else {
 		return Response::Write_Status(
 			Stream,
-
 			400,
-
 			"Bad Request",
-
 			&[("Content-Type", "text/plain; charset=utf-8")],
-
 			b"Bad Request",
 		);
 	};
@@ -153,13 +136,9 @@ pub fn Handle(Stream: &mut TcpStream, Root: &Path) -> std::io::Result<()> {
 	let Some(File) = Match_File(Root, &Pathname) else {
 		return Response::Write_Status(
 			Stream,
-
 			404,
-
 			"Not Found",
-
 			&[("Content-Type", "text/plain; charset=utf-8")],
-
 			b"Not Found",
 		);
 	};
@@ -169,7 +148,6 @@ pub fn Handle(Stream: &mut TcpStream, Root: &Path) -> std::io::Result<()> {
 
 /// Resolve the mapped candidates, then the extensionless page fallback.
 pub fn Match_File(Root: &Path, Pathname: &str) -> Option<PathBuf> {
-
 	for Each in MapPath::Fn(Pathname) {
 		if let Some(File) = Resolve::Fn(Root, &Each) {
 			return Some(File);
@@ -185,7 +163,6 @@ pub fn Match_File(Root: &Path, Pathname: &str) -> Option<PathBuf> {
 	if !Clean.is_empty() {
 		if let Some(File) = Resolve::Fn(
 			Root,
-
 			&Candidate {
 				Base: Base::Host,
 

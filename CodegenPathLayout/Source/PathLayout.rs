@@ -31,7 +31,6 @@
 
 /// Emit the generated TypeScript path-layout projection.
 pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
-
 	Common::Profile::Layout::Validate::Fn().map_err(|Cause| {
 		RuntimeErrorEnum::Manifest(format!("path-layout table: {Cause}"))
 	})?;
@@ -49,19 +48,12 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 	::Generator::Codegen::Engine::Emit::Skip::Verbatim(
 		LandRoot,
-
 		&At,
-
 		"Maintain Codegen PathLayout",
-
 		"Codegen::Generator::PathLayout::RenderTypeScript/1",
-
 		&Material,
-
 		DryRun,
-
 		"path-layout projection",
-
 		Common::Profile::Layout::Project::Fn,
 	)
 }

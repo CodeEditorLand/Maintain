@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Extract`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveReverse::Reverse::Extract`; the parent module owns the
+//!   shared contract.
 
 /// Read the authored policy table.
 ///
@@ -15,11 +15,13 @@
 ///
 /// Returns `Err` when a named value is missing, is not valid JSON for its
 /// expected type, or contains an empty or duplicate entry.
-pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::ProjectPolicy, Vec<String>> {
+pub fn Fn(
+	Text: &str,
+	Path: &str,
+) -> Result<Policy::Struct::ProjectPolicy, Vec<String>> {
+	let mut RouteKeys: BBTreeMap<String, String> = BBTreeMap::new();
 
-	let mut RouteKeys:BBTreeMap<String, String> = BBTreeMap::new();
-
-	let KeyGroups:Vec<KeyGroup> = Parse(Text, "RouteKeyGroups")
+	let KeyGroups: Vec<KeyGroup> = Parse(Text, "RouteKeyGroups")
 		.map_err(|Each| vec![format!("{Path}: {Each}")])?;
 
 	for Group in KeyGroups {
@@ -44,10 +46,10 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::ProjectPolicy, Vec<Str
 		}
 	}
 
-	let mut RouteBindings:BBTreeMap<String, Policy::Binding::PolicyBinding> =
+	let mut RouteBindings: BBTreeMap<String, Policy::Binding::PolicyBinding> =
 		BBTreeMap::new();
 
-	let BindingGroups:Vec<BindingGroup> = Parse(Text, "RouteBindings")
+	let BindingGroups: Vec<BindingGroup> = Parse(Text, "RouteBindings")
 		.map_err(|Each| vec![format!("{Path}: {Each}")])?;
 
 	for Group in BindingGroups {
@@ -59,11 +61,8 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::ProjectPolicy, Vec<Str
 
 		for Row in Group.Routes {
 			if Row.Key.is_empty()
-
 				|| Row.Shape.is_empty()
-
 				|| Row.Proxy.is_empty()
-
 			{
 				return Err(vec![format!(
 					"{Path}: RouteBindings has an empty key, shape or proxy"
@@ -71,27 +70,26 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::ProjectPolicy, Vec<Str
 			}
 
 			let Entry = Policy::Binding::PolicyBinding {
-				Shape:Row.Shape,
+				Shape: Row.Shape,
 
-				Proxy:Row.Proxy,
+				Proxy: Row.Proxy,
 
-				Reason:Group.Reason.clone(),
+				Reason: Group.Reason.clone(),
 			};
 
 			if RouteBindings.insert(Row.Key.clone(), Entry).is_some() {
 				return Err(vec![format!(
 					"{Path}: duplicate RouteBindings key `{}`",
-
 					Row.Key
 				)]);
 			}
 		}
 	}
 
-	let mut RouteKinds:BBTreeMap<String, Policy::Kind::PolicyKindRow> =
+	let mut RouteKinds: BBTreeMap<String, Policy::Kind::PolicyKindRow> =
 		BBTreeMap::new();
 
-	let KindGroups:Vec<KindGroup> = Parse(Text, "RouteKindOverrides")
+	let KindGroups: Vec<KindGroup> = Parse(Text, "RouteKindOverrides")
 		.map_err(|Each| vec![format!("{Path}: {Each}")])?;
 
 	for Group in KindGroups {
@@ -112,31 +110,29 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::ProjectPolicy, Vec<Str
 				if Kind != "Notification" && Kind != "Request" {
 					return Err(vec![format!(
 						"{Path}: RouteKindOverrides `{}` has unknown kind `{Kind}`",
-
 						Row.Key
 					)]);
 				}
 			}
 
 			let Entry = Policy::Kind::PolicyKindRow {
-				Kinds:Row.Kinds,
+				Kinds: Row.Kinds,
 
-				Reason:Group.Reason.clone(),
+				Reason: Group.Reason.clone(),
 			};
 
 			if RouteKinds.insert(Row.Key.clone(), Entry).is_some() {
 				return Err(vec![format!(
 					"{Path}: duplicate RouteKindOverrides key `{}`",
-
 					Row.Key
 				)]);
 			}
 		}
 	}
 
-	let mut LegacyAlias:Vec<String> = Vec::new();
+	let mut LegacyAlias: Vec<String> = Vec::new();
 
-	let LegacyGroups:Vec<LegacyGroup> = Parse(Text, "LegacyAliasGroups")
+	let LegacyGroups: Vec<LegacyGroup> = Parse(Text, "LegacyAliasGroups")
 		.map_err(|Each| vec![format!("{Path}: {Each}")])?;
 
 	for Group in LegacyGroups {
@@ -151,19 +147,19 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::ProjectPolicy, Vec<Str
 		}
 	}
 
-	let DynamicShape:BBTreeMap<String, Vec<String>> =
+	let DynamicShape: BBTreeMap<String, Vec<String>> =
 		Parse(Text, "DynamicShapeTargets")
 			.map_err(|Each| vec![format!("{Path}: {Each}")])?;
 
-	let DynamicProxy:BBTreeMap<String, Vec<String>> =
+	let DynamicProxy: BBTreeMap<String, Vec<String>> =
 		Parse(Text, "DynamicProxyTargets")
 			.map_err(|Each| vec![format!("{Path}: {Each}")])?;
 
-	let DynamicSenderReasons:BBTreeMap<String, String> =
+	let DynamicSenderReasons: BBTreeMap<String, String> =
 		Parse(Text, "DynamicSenderReasons")
 			.map_err(|Each| vec![format!("{Path}: {Each}")])?;
 
-	let IntentionalUnmapped:BBTreeMap<String, String> =
+	let IntentionalUnmapped: BBTreeMap<String, String> =
 		Parse(Text, "IntentionalUnmappedSenders")
 			.map_err(|Each| vec![format!("{Path}: {Each}")])?;
 
@@ -190,8 +186,8 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::ProjectPolicy, Vec<Str
 
 		IntentionalUnmapped,
 
-		DynamicSenders:{
-			let Eliminated:Vec<String> =
+		DynamicSenders: {
+			let Eliminated: Vec<String> =
 				DynamicSenderReasons.keys().cloned().collect();
 
 			Eliminated

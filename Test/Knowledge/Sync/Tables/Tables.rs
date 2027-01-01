@@ -3,7 +3,6 @@
 /// Read the pinned Common channel table and route metadata.
 #[test]
 fn Read_Pinned_Common_Channel_Table_And_Route_Metadata() {
-
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Channel = std::fs::read_to_string(
@@ -16,7 +15,6 @@ fn Read_Pinned_Common_Channel_Table_And_Route_Metadata() {
 
 	assert!(
 		Events.len() > 100,
-
 		"the channel table carries the whole registry, not a fragment"
 	);
 
@@ -24,15 +22,12 @@ fn Read_Pinned_Common_Channel_Table_And_Route_Metadata() {
 		Events.iter().any(|Each| {
 			Each.Variant == "CommandsExecute" && Each.Wire == "commands:execute"
 		}),
-
 		"the command channel is derived from its variant"
 	);
 
 	let (Aliases, Predicates, Tiers, Swallows) = RouteTable::Fn::Fn(
 		&Root.join("../.."),
-
 		&Channel,
-
 		"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 	)
 	.expect("the route metadata is extracted");
@@ -41,13 +36,11 @@ fn Read_Pinned_Common_Channel_Table_And_Route_Metadata() {
 		Aliases.iter().any(|Each| {
 			Each.Channel == "localFilesystem" && Each.Prefix == "file"
 		}),
-
 		"the filesystem alias is derived from the Route module"
 	);
 
 	assert!(
 		Predicates.iter().any(|Each| Each.Prefix == "extensionHostStarter"),
-
 		"the extension-host prefix is derived from the Route module"
 	);
 
@@ -55,7 +48,6 @@ fn Read_Pinned_Common_Channel_Table_And_Route_Metadata() {
 		Tiers.iter().any(|Each| {
 			Each.Prefix == "file" && Each.Capability == "FileSystem"
 		}),
-
 		"the file tier capability is derived from the Route module"
 	);
 
@@ -65,7 +57,6 @@ fn Read_Pinned_Common_Channel_Table_And_Route_Metadata() {
 				&& Each.Kind == "Native"
 				&& Each.Owner == "Wind"
 		}),
-
 		"the status bar swallow row is derived from the Route module"
 	);
 
@@ -75,7 +66,6 @@ fn Read_Pinned_Common_Channel_Table_And_Route_Metadata() {
 				"../Common/Configuration/Source/Runtime/Build/Define/Table.rs"
 			),)
 			.expect("the define table is readable"),
-
 			"Define/Table.rs"
 		)
 		.expect("the define table is extracted")
@@ -86,17 +76,11 @@ fn Read_Pinned_Common_Channel_Table_And_Route_Metadata() {
 				&& Each.Default == "production"
 				&& Each.Kind == "Dev"
 		}),
-
 		"the dev define row is derived from the Table constant"
 	);
-
 }
 
 use std::path::PathBuf;
 
-use ::DeriveChannel::Channel::{
-	Extract,
-	Extract::RouteTable,
-};
-
+use ::DeriveChannel::Channel::{Extract, Extract::RouteTable};
 use ::Derive::Define;

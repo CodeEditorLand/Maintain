@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CLIEliminateStatsRow`: the three totals of one pass: `FilesProcessed`, `FilesModified`
-//!   and `BindingsInlined`.
+//! - `CLIEliminateStatsRow`: the three totals of one pass: `FilesProcessed`,
+//!   `FilesModified` and `BindingsInlined`.
 //! - `Struct::default() -> Struct`: every total zero (mechanism: derived
 //!   `Default`).
 //!
@@ -18,7 +18,6 @@
 /// The totals of one inlining pass.
 #[derive(Debug, Default)]
 pub struct CLIEliminateStatsRow {
-
 	/// Files the walk selected and processed.
 	pub FilesProcessed: usize,
 

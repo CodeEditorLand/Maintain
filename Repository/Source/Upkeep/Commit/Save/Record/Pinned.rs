@@ -7,8 +7,7 @@
 /// Returns `Enum::Git` when the handle, index, tree, commit or reference
 /// fails, and `Enum::IO` when the index copy cannot be written. A push
 /// refusal is warned, not returned.
-pub fn Fn(Target:&crate::RepositoryRepository) -> ErrorResultType<String> {
-
+pub fn Fn(Target: &crate::RepositoryRepository) -> ErrorResultType<String> {
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
 
 	let Paths = crate::Upkeep::Commit::Save::Record::Changed::Fn(&Handle)?;
@@ -23,11 +22,8 @@ pub fn Fn(Target:&crate::RepositoryRepository) -> ErrorResultType<String> {
 
 			let Message = format!(
 				"pin({}): {} submodule(s)\n\n{}",
-
 				Target.Name,
-
 				Paths.len(),
-
 				Paths
 					.iter()
 					.map(|Each| format!("- {}", Each))
@@ -43,21 +39,17 @@ pub fn Fn(Target:&crate::RepositoryRepository) -> ErrorResultType<String> {
 
 	Ok(format!(
 		"{}{}",
-
 		(match Oid {
 			Some(Oid) => {
 				format!(
 					"committed {} ({} submodule(s)), ",
-
 					crate::Read::Walk::Short::Fn(Oid),
-
 					Paths.len()
 				)
 			},
 
 			None => "no pinned gitlink, ".to_string(),
 		}),
-
 		(match crate::RemoteAccess::Access::Upstream::Fn(&Handle) {
 			Some((Remote, Branch)) => {
 				let Pushed = crate::Upkeep::Commit::Save::Remote::Push::Fn(
@@ -66,14 +58,11 @@ pub fn Fn(Target:&crate::RepositoryRepository) -> ErrorResultType<String> {
 
 				format!(
 					"{} {}/{}",
-
 					match Pushed {
 						true => "pushed",
 						false => "push failed",
 					},
-
 					Remote,
-
 					Branch
 				)
 			},
@@ -93,12 +82,10 @@ pub fn Fn(Target:&crate::RepositoryRepository) -> ErrorResultType<String> {
 
 								format!(
 									"{} Source/{}",
-
 									match Pushed {
 										true => "pushed",
 										false => "push failed",
 									},
-
 									Branch
 								)
 							},
@@ -106,7 +93,6 @@ pub fn Fn(Target:&crate::RepositoryRepository) -> ErrorResultType<String> {
 							false => {
 								Report::Detail(
 									Word::Skip,
-
 									&["no upstream and no Source - not pushed"],
 								);
 
@@ -118,7 +104,6 @@ pub fn Fn(Target:&crate::RepositoryRepository) -> ErrorResultType<String> {
 					None => {
 						Report::Detail(
 							Word::Skip,
-
 							&["detached HEAD - not pushed"],
 						);
 
@@ -131,7 +116,5 @@ pub fn Fn(Target:&crate::RepositoryRepository) -> ErrorResultType<String> {
 }
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Report;

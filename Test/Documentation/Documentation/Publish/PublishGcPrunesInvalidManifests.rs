@@ -10,19 +10,22 @@ fn PublishGcPrunesInvalidManifests() {
 
 	Hosted::Stage::Reset();
 
-	let Alpha = crate::Support::Land::Element(&At, "Alpha", "pub fn alpha() {}\n");
+	let Alpha =
+		crate::Support::Land::Element(&At, "Alpha", "pub fn alpha() {}\n");
 
 	Header::Fn(&At, &Alpha.Directory).expect("alpha policy");
 
 	let Alpha_Doc = Alpha.Directory.join(Tree::Path).join("doc");
 
-	fs::write(Alpha_Doc.join("index.html"), "<p>alpha-v1</p>").expect("alpha index");
+	fs::write(Alpha_Doc.join("index.html"), "<p>alpha-v1</p>")
+		.expect("alpha index");
 
 	let Old = Publish::Manifest::Fn(&At, &Alpha).expect("old manifest");
 
 	assert!(Publish::Cache::Record(&At, &Old));
 
-	fs::write(Alpha_Doc.join("index.html"), "<p>alpha-v2</p>").expect("alpha index v2");
+	fs::write(Alpha_Doc.join("index.html"), "<p>alpha-v2</p>")
+		.expect("alpha index v2");
 
 	let New = Publish::Manifest::Fn(&At, &Alpha).expect("new manifest");
 
@@ -34,15 +37,19 @@ fn PublishGcPrunesInvalidManifests() {
 
 	assert!(!Publish::Cache::Current(&At, &Old));
 
-	assert!(Publish::Cache::Expected(&At, "Alpha")
-		.is_some_and(|Each| Each.Cache_Key == New.Cache_Key));
+	assert!(
+		Publish::Cache::Expected(&At, "Alpha")
+			.is_some_and(|Each| Each.Cache_Key == New.Cache_Key)
+	);
 
 	let Gc = Publish::Gc::Fn(&At, &["Alpha".to_string()]);
 
 	assert_eq!(Gc.Pruned_Manifests, 0);
 
-	assert!(Publish::Cache::Expected(&At, "Alpha")
-		.is_some_and(|Each| Each.Cache_Key == New.Cache_Key));
+	assert!(
+		Publish::Cache::Expected(&At, "Alpha")
+			.is_some_and(|Each| Each.Cache_Key == New.Cache_Key)
+	);
 
 	Publish::Verify::Fn(&At, &Alpha, Some(&New)).expect("alpha current");
 
@@ -52,9 +59,11 @@ fn PublishGcPrunesInvalidManifests() {
 
 	let Beta_Doc = Beta.Directory.join(Tree::Path).join("doc");
 
-	fs::write(Beta_Doc.join("index.html"), "<p>beta-v1</p>").expect("beta index");
+	fs::write(Beta_Doc.join("index.html"), "<p>beta-v1</p>")
+		.expect("beta index");
 
-	let Beta_Old = Publish::Manifest::Fn(&At, &Beta).expect("beta old manifest");
+	let Beta_Old =
+		Publish::Manifest::Fn(&At, &Beta).expect("beta old manifest");
 
 	let mut Legacy = serde_json::to_value(&Beta_Old).expect("legacy value");
 
@@ -68,9 +77,11 @@ fn PublishGcPrunesInvalidManifests() {
 	)
 	.expect("legacy key");
 
-	assert!(Hosted::Stage::Cache::Manager_Of(&At)
-		.Write_At(&Legacy_Key, &Legacy, 1)
-		.is_ok());
+	assert!(
+		Hosted::Stage::Cache::Manager_Of(&At)
+			.Write_At(&Legacy_Key, &Legacy, 1)
+			.is_ok()
+	);
 
 	assert!(Publish::Cache::Expected(&At, "Beta").is_none());
 
@@ -87,7 +98,9 @@ fn PublishGcPrunesInvalidManifests() {
 	let Repaired = Publish::Repair::Fn(
 		&At,
 		&Beta,
-		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|_Root: &Path,
+		 _Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			panic!("current tree must only re-record its manifest");
 		},
 	)
@@ -99,19 +112,23 @@ fn PublishGcPrunesInvalidManifests() {
 
 	assert!(Repaired.Success);
 
-	let Expected = Publish::Cache::Expected(&At, "Beta").expect("beta expected");
+	let Expected =
+		Publish::Cache::Expected(&At, "Beta").expect("beta expected");
 
 	Publish::Verify::Fn(&At, &Beta, Some(&Expected)).expect("beta verified");
 
-	let Gamma = crate::Support::Land::Element(&At, "Gamma", "pub fn gamma() {}\n");
+	let Gamma =
+		crate::Support::Land::Element(&At, "Gamma", "pub fn gamma() {}\n");
 
 	Header::Fn(&At, &Gamma.Directory).expect("gamma policy");
 
 	let Gamma_Doc = Gamma.Directory.join(Tree::Path).join("doc");
 
-	fs::write(Gamma_Doc.join("index.html"), "<p>gamma</p>").expect("gamma index");
+	fs::write(Gamma_Doc.join("index.html"), "<p>gamma</p>")
+		.expect("gamma index");
 
-	let Gamma_Manifest = Publish::Manifest::Fn(&At, &Gamma).expect("gamma manifest");
+	let Gamma_Manifest =
+		Publish::Manifest::Fn(&At, &Gamma).expect("gamma manifest");
 
 	let Corrupt_Key = Hosted::Cache::Key::Key::Of(
 		Publish::Cache::Namespace,
@@ -121,19 +138,19 @@ fn PublishGcPrunesInvalidManifests() {
 	)
 	.expect("corrupt key");
 
-	let mut Corrupt = serde_json::to_value(&Gamma_Manifest).expect("corrupt value");
+	let mut Corrupt =
+		serde_json::to_value(&Gamma_Manifest).expect("corrupt value");
 
-	Corrupt
-		.as_object_mut()
-		.expect("corrupt object")
-		.insert(
-			"Cache_Key".to_string(),
-			serde_json::Value::String("wrong".to_string()),
-		);
+	Corrupt.as_object_mut().expect("corrupt object").insert(
+		"Cache_Key".to_string(),
+		serde_json::Value::String("wrong".to_string()),
+	);
 
-	assert!(Hosted::Stage::Cache::Manager_Of(&At)
-		.Write_At(&Corrupt_Key, &Corrupt, 5)
-		.is_ok());
+	assert!(
+		Hosted::Stage::Cache::Manager_Of(&At)
+			.Write_At(&Corrupt_Key, &Corrupt, 5)
+			.is_ok()
+	);
 
 	assert!(Publish::Cache::Expected(&At, "Gamma").is_none());
 
@@ -151,7 +168,9 @@ fn PublishGcPrunesInvalidManifests() {
 	let Repaired = Publish::Repair::Fn(
 		&At,
 		&Gamma,
-		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|_Root: &Path,
+		 _Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			panic!("current tree must only re-record its manifest");
 		},
 	)
@@ -163,7 +182,8 @@ fn PublishGcPrunesInvalidManifests() {
 
 	assert!(Repaired.Success);
 
-	let Expected = Publish::Cache::Expected(&At, "Gamma").expect("gamma expected");
+	let Expected =
+		Publish::Cache::Expected(&At, "Gamma").expect("gamma expected");
 
 	assert_eq!(Expected.Cache_Key, Gamma_Manifest.Cache_Key);
 
@@ -177,11 +197,14 @@ fn PublishGcPrunesInvalidManifests() {
 	)
 	.expect("wrong tree key");
 
-	let Wrong_Tree = serde_json::to_value(&Gamma_Manifest).expect("wrong tree payload");
+	let Wrong_Tree =
+		serde_json::to_value(&Gamma_Manifest).expect("wrong tree payload");
 
-	assert!(Hosted::Stage::Cache::Manager_Of(&At)
-		.Write_At(&Wrong_Tree_Key, &Wrong_Tree, 7)
-		.is_ok());
+	assert!(
+		Hosted::Stage::Cache::Manager_Of(&At)
+			.Write_At(&Wrong_Tree_Key, &Wrong_Tree, 7)
+			.is_ok()
+	);
 
 	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
 
@@ -199,7 +222,9 @@ fn PublishGcPrunesInvalidManifests() {
 	let Repaired = Publish::Repair::Fn(
 		&At,
 		&Alpha,
-		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|_Root: &Path,
+		 _Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			panic!("current tree must only re-record its manifest");
 		},
 	)
@@ -211,9 +236,11 @@ fn PublishGcPrunesInvalidManifests() {
 
 	assert!(Repaired.Success);
 
-	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("alpha expected");
+	let Expected =
+		Publish::Cache::Expected(&At, "Alpha").expect("alpha expected");
 
-	Publish::Verify::Fn(&At, &Alpha, Some(&Expected)).expect("alpha verified after re-record");
+	Publish::Verify::Fn(&At, &Alpha, Some(&Expected))
+		.expect("alpha verified after re-record");
 
 	let Wrong_Producer_Key = Hosted::Cache::Key::Key::Of(
 		Publish::Cache::Namespace,
@@ -223,11 +250,14 @@ fn PublishGcPrunesInvalidManifests() {
 	)
 	.expect("wrong producer key");
 
-	let Wrong_Producer = serde_json::to_value(&Expected).expect("wrong producer payload");
+	let Wrong_Producer =
+		serde_json::to_value(&Expected).expect("wrong producer payload");
 
-	assert!(Hosted::Stage::Cache::Manager_Of(&At)
-		.Write_At(&Wrong_Producer_Key, &Wrong_Producer, 7)
-		.is_ok());
+	assert!(
+		Hosted::Stage::Cache::Manager_Of(&At)
+			.Write_At(&Wrong_Producer_Key, &Wrong_Producer, 7)
+			.is_ok()
+	);
 
 	assert!(!Publish::Cache::Current(&At, &Expected));
 
@@ -247,7 +277,9 @@ fn PublishGcPrunesInvalidManifests() {
 	let Repaired = Publish::Repair::Fn(
 		&At,
 		&Alpha,
-		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|_Root: &Path,
+		 _Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			panic!("current tree must only re-record its manifest");
 		},
 	)
@@ -259,19 +291,19 @@ fn PublishGcPrunesInvalidManifests() {
 
 	assert!(Repaired.Success);
 
-	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("alpha expected");
+	let Expected =
+		Publish::Cache::Expected(&At, "Alpha").expect("alpha expected");
 
-	Publish::Verify::Fn(&At, &Alpha, Some(&Expected)).expect("alpha verified after producer re-record");
+	Publish::Verify::Fn(&At, &Alpha, Some(&Expected))
+		.expect("alpha verified after producer re-record");
 
-	let mut Wrong_Schema = serde_json::to_value(&Expected).expect("wrong schema payload");
+	let mut Wrong_Schema =
+		serde_json::to_value(&Expected).expect("wrong schema payload");
 
-	Wrong_Schema
-		.as_object_mut()
-		.expect("wrong schema object")
-		.insert(
-			"Schema".to_string(),
-			serde_json::Value::String("land.documentation.publish/0".to_string()),
-		);
+	Wrong_Schema.as_object_mut().expect("wrong schema object").insert(
+		"Schema".to_string(),
+		serde_json::Value::String("land.documentation.publish/0".to_string()),
+	);
 
 	let Wrong_Schema_Key = Hosted::Cache::Key::Key::Of(
 		Publish::Cache::Namespace,
@@ -281,9 +313,11 @@ fn PublishGcPrunesInvalidManifests() {
 	)
 	.expect("wrong schema key");
 
-	assert!(Hosted::Stage::Cache::Manager_Of(&At)
-		.Write_At(&Wrong_Schema_Key, &Wrong_Schema, 7)
-		.is_ok());
+	assert!(
+		Hosted::Stage::Cache::Manager_Of(&At)
+			.Write_At(&Wrong_Schema_Key, &Wrong_Schema, 7)
+			.is_ok()
+	);
 
 	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
 
@@ -299,7 +333,9 @@ fn PublishGcPrunesInvalidManifests() {
 	let Repaired = Publish::Repair::Fn(
 		&At,
 		&Alpha,
-		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|_Root: &Path,
+		 _Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			panic!("current tree must only re-record its manifest");
 		},
 	)
@@ -311,9 +347,11 @@ fn PublishGcPrunesInvalidManifests() {
 
 	assert!(Repaired.Success);
 
-	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("alpha expected");
+	let Expected =
+		Publish::Cache::Expected(&At, "Alpha").expect("alpha expected");
 
-	Publish::Verify::Fn(&At, &Alpha, Some(&Expected)).expect("alpha verified after schema re-record");
+	Publish::Verify::Fn(&At, &Alpha, Some(&Expected))
+		.expect("alpha verified after schema re-record");
 
 	let Invalid_Key = Hosted::Cache::Key::Key::Of(
 		Publish::Cache::Namespace,
@@ -323,9 +361,11 @@ fn PublishGcPrunesInvalidManifests() {
 	)
 	.expect("invalid key");
 
-	assert!(Hosted::Stage::Cache::Manager_Of(&At)
-		.Write_At(&Invalid_Key, &serde_json::json!({ "garbage":true }), 7)
-		.is_ok());
+	assert!(
+		Hosted::Stage::Cache::Manager_Of(&At)
+			.Write_At(&Invalid_Key, &serde_json::json!({ "garbage":true }), 7)
+			.is_ok()
+	);
 
 	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
 
@@ -343,7 +383,9 @@ fn PublishGcPrunesInvalidManifests() {
 	let Repaired = Publish::Repair::Fn(
 		&At,
 		&Alpha,
-		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+		|_Root: &Path,
+		 _Target: &Scope::Struct|
+		 -> Type<Render::Outcome::Struct> {
 			panic!("current tree must only re-record its manifest");
 		},
 	)
@@ -355,9 +397,11 @@ fn PublishGcPrunesInvalidManifests() {
 
 	assert!(Repaired.Success);
 
-	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("alpha expected");
+	let Expected =
+		Publish::Cache::Expected(&At, "Alpha").expect("alpha expected");
 
-	Publish::Verify::Fn(&At, &Alpha, Some(&Expected)).expect("alpha verified after invalid-json re-record");
+	Publish::Verify::Fn(&At, &Alpha, Some(&Expected))
+		.expect("alpha verified after invalid-json re-record");
 
 	let Foreign_Key = Hosted::Cache::Key::Key::Of(
 		Publish::Cache::Namespace,
@@ -367,11 +411,14 @@ fn PublishGcPrunesInvalidManifests() {
 	)
 	.expect("foreign key");
 
-	let Foreign_Payload = serde_json::to_value(&Gamma_Manifest).expect("foreign payload");
+	let Foreign_Payload =
+		serde_json::to_value(&Gamma_Manifest).expect("foreign payload");
 
-	assert!(Hosted::Stage::Cache::Manager_Of(&At)
-		.Write_At(&Foreign_Key, &Foreign_Payload, 7)
-		.is_ok());
+	assert!(
+		Hosted::Stage::Cache::Manager_Of(&At)
+			.Write_At(&Foreign_Key, &Foreign_Payload, 7)
+			.is_ok()
+	);
 
 	let Gc = Publish::Gc::Fn(
 		&At,
@@ -390,9 +437,11 @@ fn PublishGcPrunesInvalidManifests() {
 	)
 	.expect("other key");
 
-	assert!(Hosted::Stage::Cache::Manager_Of(&At)
-		.Write_At(&Other_Key, &serde_json::json!({ "keep":true }), 7)
-		.is_ok());
+	assert!(
+		Hosted::Stage::Cache::Manager_Of(&At)
+			.Write_At(&Other_Key, &serde_json::json!({ "keep":true }), 7)
+			.is_ok()
+	);
 
 	let Gc = Publish::Gc::Fn(
 		&At,
@@ -403,52 +452,35 @@ fn PublishGcPrunesInvalidManifests() {
 
 	assert!(Gc.Pruned_Trees.is_empty());
 
-	assert!(Hosted::Stage::Cache::Manager_Of(&At)
-		.Entries()
-		.iter()
-		.any(|Each| Each.Namespace == "other-namespace" && Each.Name == "Alpha"));
+	assert!(Hosted::Stage::Cache::Manager_Of(&At).Entries().iter().any(
+		|Each| Each.Namespace == "other-namespace" && Each.Name == "Alpha"
+	));
 
-	let Records:Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
+	let Records: Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
 		.into_iter()
 		.filter(|Each| Each.Stage.starts_with("Maintain.Documentation"))
 		.collect();
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(
 		&LibraryMaintain::Performance::Metrics::Sample {
-			Stages:Records,
+			Stages: Records,
 
 			..LibraryMaintain::Performance::Metrics::Sample::default()
 		},
 	);
 
-	let Documentation = Report
-		.Documentation
-		.as_ref()
-		.expect("documentation metrics row");
+	let Documentation =
+		Report.Documentation.as_ref().expect("documentation metrics row");
 
 	assert_eq!(Documentation.Publish_Gc_Pruned, 7);
 
 	let _ = fs::remove_dir_all(&At);
 }
 
-fn Producer() -> String {
-	Publish::Cache::Producer(Publish::Manifest::Schema)
-}
+fn Producer() -> String { Publish::Cache::Producer(Publish::Manifest::Schema) }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
 use ::Generator::Runtime::Error::Result::Type;
-
-use ::DocumentationCore::{
-	Header,
-	Scope,
-	Tree,
-};
-
-use LibraryMaintain::Documentation::{
-	Publish,
-	Render,
-};
+use ::DocumentationCore::{Header, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render};

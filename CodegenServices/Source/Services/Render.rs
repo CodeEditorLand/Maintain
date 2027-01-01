@@ -5,9 +5,9 @@
 //! - `Fn(Manifest:&Manifest) -> Type<String>`: emit the exact `Services.d.ts`
 //!   text through the TypeScript machine from the manifest's `Header`, `Doc`,
 //!   `Members`, `BagKeys` and parsed `Declare` without the tsrs gate; `Run::Fn`
-//!   hands the text to `Generator::Codegen::Engine::Emit::Write`, whose shared write stage
-//!   gates the changed `.ts` once at its real path, stamps provenance, inlines
-//!   and compares before writing.
+//!   hands the text to `Generator::Codegen::Engine::Emit::Write`, whose shared
+//!   write stage gates the changed `.ts` once at its real path, stamps
+//!   provenance, inlines and compares before writing.
 //! - `MUST` build every declaration as typed model rows: `Section::Declaration`
 //!   with `Patch` rows, never hand-printed TypeScript.
 //!
@@ -21,16 +21,15 @@
 ///
 /// Returns `Enum::Manifest` when the authored `Declare` does not parse or the
 /// rendered module does not parse.
-pub fn Fn(Manifest:&Manifest) -> ErrorResultType<String> {
-
+pub fn Fn(Manifest: &Manifest) -> ErrorResultType<String> {
 	let mut Head = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Head.Text(&Manifest.Header).Text("\n\n");
 
-	let mut Sections:Vec<Section> = vec![Section::Text(Head.Finish())];
+	let mut Sections: Vec<Section> = vec![Section::Text(Head.Finish())];
 
 	for Row in &Manifest.Interfaces {
-		let Members:Vec<String> = Row
+		let Members: Vec<String> = Row
 			.Members
 			.iter()
 			.map(|Each| Each.TS.clone())
@@ -44,12 +43,12 @@ pub fn Fn(Manifest:&Manifest) -> ErrorResultType<String> {
 		};
 
 		Sections.push(Section::Declaration(New_Patch(Patch_Body {
-			Name:Row.Name.clone(),
-			Value:Value::Raw(String::new()),
-			Kind:Kind::Interface,
-			Export:false,
+			Name: Row.Name.clone(),
+			Value: Value::Raw(String::new()),
+			Kind: Kind::Interface,
+			Export: false,
 			Doc,
-			Type:None,
+			Type: None,
 			Members,
 		})));
 
@@ -74,11 +73,7 @@ pub fn Fn(Manifest:&Manifest) -> ErrorResultType<String> {
 use Syntactic::TypeScript::Model::{
 	Declare::{
 		Kind::DeclareKindEnum as Kind,
-		Patch::{
-			Body as Patch_Body,
-			New as New_Patch,
-			DeclarePatch as Patch,
-		},
+		Patch::{Body as Patch_Body, DeclarePatch as Patch, New as New_Patch},
 	},
 	Module::{
 		Body as Module_Body,
@@ -87,10 +82,6 @@ use Syntactic::TypeScript::Model::{
 	},
 	Value::ModelValueEnum as Value,
 };
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use super::Record::Manifest::RecordManifest as Manifest;

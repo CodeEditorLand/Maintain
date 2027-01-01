@@ -15,8 +15,8 @@
 //! ## Limits
 //!
 //! - These are the raw deserialization shapes only;
-//!   `DeriveReverse::Reverse::Extract::Fn::Fn` validates and converts them into the
-//!   policy records.
+//!   `DeriveReverse::Reverse::Extract::Fn::Fn` validates and converts them into
+//!   the policy records.
 //!
 //! Because: the authored file groups rows under one reason, and the reader
 //! flattens those groups while preserving each row's reason.

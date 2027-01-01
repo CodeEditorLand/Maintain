@@ -7,13 +7,12 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns
+//!   the shared contract.
 
 /// The predicate forms one expression states, when the predicate is not a
 /// match.
-pub fn Fn(Expression:&Expr) -> Vec<Predicate::ProjectPredicateEnum> {
-
+pub fn Fn(Expression: &Expr) -> Vec<Predicate::ProjectPredicateEnum> {
 	match Expression {
 		Expr::Paren(Each) => {
 			crate::Track::Extract::Form::ExprForms::Fn(&Each.expr)
@@ -35,7 +34,6 @@ pub fn Fn(Expression:&Expr) -> Vec<Predicate::ProjectPredicateEnum> {
 				syn::BinOp::Eq(_) => {
 					match (
 						IsMethod(&Each.left, "MethodName"),
-
 						Literal(&Each.right),
 					) {
 						(true, Some(Text)) => {
@@ -45,24 +43,33 @@ pub fn Fn(Expression:&Expr) -> Vec<Predicate::ProjectPredicateEnum> {
 						_ => {
 							match (
 								IsMethod(&Each.right, "MethodName"),
-
 								Literal(&Each.left),
 							) {
 								(true, Some(Text)) => {
-									vec![Predicate::ProjectPredicateEnum::Exact(Text)]
+									vec![
+										Predicate::ProjectPredicateEnum::Exact(
+											Text,
+										),
+									]
 								},
 
 								_ => {
-									vec![Predicate::ProjectPredicateEnum::Other(Text(
-										Expression,
-									))]
+									vec![
+										Predicate::ProjectPredicateEnum::Other(
+											Text(Expression),
+										),
+									]
 								},
 							}
 						},
 					}
 				},
 
-				_ => vec![Predicate::ProjectPredicateEnum::Other(Text(Expression))],
+				_ => {
+					vec![Predicate::ProjectPredicateEnum::Other(Text(
+						Expression,
+					))]
+				},
 			}
 		},
 
@@ -70,21 +77,37 @@ pub fn Fn(Expression:&Expr) -> Vec<Predicate::ProjectPredicateEnum> {
 			match (Each.method.to_string().as_str(), Each.args.first()) {
 				("starts_with", Some(Value)) => {
 					match Literal(Value) {
-						Some(Text) => vec![Predicate::ProjectPredicateEnum::Prefix(Text)],
+						Some(Text) => {
+							vec![Predicate::ProjectPredicateEnum::Prefix(Text)]
+						},
 
-						None => vec![Predicate::ProjectPredicateEnum::Other(Text(Expression))],
+						None => {
+							vec![Predicate::ProjectPredicateEnum::Other(Text(
+								Expression,
+							))]
+						},
 					}
 				},
 
 				("ends_with", Some(Value)) => {
 					match Literal(Value) {
-						Some(Text) => vec![Predicate::ProjectPredicateEnum::Suffix(Text)],
+						Some(Text) => {
+							vec![Predicate::ProjectPredicateEnum::Suffix(Text)]
+						},
 
-						None => vec![Predicate::ProjectPredicateEnum::Other(Text(Expression))],
+						None => {
+							vec![Predicate::ProjectPredicateEnum::Other(Text(
+								Expression,
+							))]
+						},
 					}
 				},
 
-				_ => vec![Predicate::ProjectPredicateEnum::Other(Text(Expression))],
+				_ => {
+					vec![Predicate::ProjectPredicateEnum::Other(Text(
+						Expression,
+					))]
+				},
 			}
 		},
 

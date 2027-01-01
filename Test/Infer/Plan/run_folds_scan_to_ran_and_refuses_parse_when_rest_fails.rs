@@ -4,11 +4,10 @@
 /// later steps stay pending.
 #[test]
 fn Run_Folds_Scan_To_Ran_And_Refuses_Parse_When_Rest_Fails() {
-
 	let Plan = crate::Support::Planned::Fn();
 
 	let Fixture = Infer::Contract::Context::ContractContextRowType {
-		Rest:String::from("/usr/bin/false"),
+		Rest: String::from("/usr/bin/false"),
 		..crate::Support::Context::Fn()
 	};
 
@@ -20,7 +19,6 @@ fn Run_Folds_Scan_To_Ran_And_Refuses_Parse_When_Rest_Fails() {
 		Cause.contains("Rest facts")
 			&& Cause.contains("exited")
 			&& Cause.contains("did not complete"),
-
 		"the refusal names the command and exit, got: {Cause}"
 	);
 
@@ -41,7 +39,6 @@ fn Run_Folds_Scan_To_Ran_And_Refuses_Parse_When_Rest_Fails() {
 			.find(|Each| Each.ID == "Procedure/Infer/parse")
 			.expect("the parse step survives")
 			.Outcome,
-
 		"Refused"
 	);
 

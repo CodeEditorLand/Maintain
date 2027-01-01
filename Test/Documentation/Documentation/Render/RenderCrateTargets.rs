@@ -35,7 +35,7 @@ fn RenderCrateTargets() {
 
 	let Targets = Crate::Targets(&Explicit).expect("targets");
 
-	let Names:Vec<(&str, Crate::Kind, &str)> = Targets
+	let Names: Vec<(&str, Crate::Kind, &str)> = Targets
 		.iter()
 		.map(|Each| (Each.Name.as_str(), Each.Kind, Each.Root.as_str()))
 		.collect();
@@ -91,7 +91,7 @@ fn RenderCrateTargets() {
 
 	let Discovered = Crate::Targets(&Default).expect("discovered targets");
 
-	let Names:Vec<(&str, Crate::Kind)> =
+	let Names: Vec<(&str, Crate::Kind)> =
 		Discovered.iter().map(|Each| (Each.Name.as_str(), Each.Kind)).collect();
 
 	assert_eq!(
@@ -132,7 +132,7 @@ fn RenderCrateTargets() {
 	fs::write(Directory.join("Configuration/Source/Main.rs"), "fn main() {}\n")
 		.expect("bin");
 
-	let Element = Scope::Struct { Name:"Alpha".to_string(), Directory };
+	let Element = Scope::Struct { Name: "Alpha".to_string(), Directory };
 
 	let Active = "1.0.0-nightly (test)";
 
@@ -240,10 +240,14 @@ fn RenderCrateTargets() {
 
 	let Manifest = Element.Directory.join("Cargo.toml");
 
-	let Original_Manifest = fs::read_to_string(&Manifest).expect("manifest text");
+	let Original_Manifest =
+		fs::read_to_string(&Manifest).expect("manifest text");
 
-	fs::write(&Manifest, format!("{Original_Manifest}\n# cache identity comment\n"))
-		.expect("manifest comment");
+	fs::write(
+		&Manifest,
+		format!("{Original_Manifest}\n# cache identity comment\n"),
+	)
+	.expect("manifest comment");
 
 	assert_ne!(
 		Changed_Library,
@@ -267,5 +271,4 @@ fn RenderCrateTargets() {
 use std::fs;
 
 use ::DocumentationCore::Scope;
-
 use LibraryMaintain::Documentation::Render::Crate;

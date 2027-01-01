@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module
+//!   owns the shared contract.
 
 /// Lower one expression.
 ///
@@ -16,11 +16,10 @@
 /// Returns a `Refusal` when the expression is outside the vocabulary or an
 /// operand type cannot be named in this scope.
 pub fn Fn(
-	Node:&ast::Expression<'_>,
+	Node: &ast::Expression<'_>,
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Result<Expression, Refusal> {
-
 	match Node {
 		ast::Expression::ParenthesizedExpression(Parenthesized) => {
 			Fn(&Parenthesized.expression, Scope)

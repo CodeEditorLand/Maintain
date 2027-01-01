@@ -3,7 +3,6 @@
 /// The icon variants the product exposes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum IconVariant {
-
 	Default,
 
 	RustOnly,
@@ -20,21 +19,14 @@ pub enum IconVariant {
 }
 
 impl IconVariant {
-
 	/// Every exposed icon variant, in report order.
 	pub const All: &[Self] = &[
 		Self::Default,
-
 		Self::RustOnly,
-
 		Self::NodeFirst,
-
 		Self::Full,
-
 		Self::Bundled,
-
 		Self::Embedded,
-
 		Self::Reactor,
 	];
 
@@ -70,9 +62,7 @@ impl IconVariant {
 	/// flavour.
 	pub fn Of_Environment(Environment: &BBTreeMap<String, String>) -> Self {
 		if Environment.get("IconVariant").and_then(|Key| Self::From_Key(Key))
-
 			== Some(Self::Reactor)
-
 		{
 			return Self::Reactor;
 		}
@@ -93,9 +83,7 @@ impl IconVariant {
 		// overlay, so the route preset is the one place that names them.
 		if let Some(Preset) = Environment.get("LandPreset") {
 			if Preset.eq_ignore_ascii_case("Minimal")
-
 				|| Preset.eq_ignore_ascii_case("Embedded")
-
 			{
 				return Self::Embedded;
 			}
@@ -109,9 +97,7 @@ impl IconVariant {
 			.map(String::as_str)
 			.unwrap_or("")
 			.eq_ignore_ascii_case("workbench")
-
 			|| Shell.starts_with("Bundled/")
-
 		{
 			return Self::Bundled;
 		}
@@ -143,7 +129,6 @@ impl IconVariant {
 			.any(|Each| {
 				Each == "RestReactorBuild"
 					|| Each.starts_with("Reactor")
-
 					|| Each.starts_with("Proactor")
 			});
 

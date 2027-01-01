@@ -6,7 +6,8 @@
 //!   `Windows` and `Linux` blocks.
 //! - `MUST` pin the serde keys `macos`, `windows` and `linux` (mechanism:
 //!   `#[serde(rename)]`).
-//! - `Schema index`: declares `Linux`, `MacOS` and `Windows` beside `BinarySign`.
+//! - `Schema index`: declares `Linux`, `MacOS` and `Windows` beside
+//!   `BinarySign`.
 //!
 //! ## Limits
 //!
@@ -29,29 +30,24 @@ pub mod Windows;
 /// The signing settings of each platform.
 #[derive(Debug, Deserialize, Clone)]
 pub struct BinarySign {
-
 	/// The macOS signing settings.
 	#[serde(rename = "macos")]
-	pub MacOS:Option<MacOS::SignMacOSRow>,
+	pub MacOS: Option<MacOS::SignMacOSRow>,
 
 	/// The Windows signing settings.
 	#[serde(rename = "windows")]
-	pub Windows:Option<Windows::SignWindows>,
+	pub Windows: Option<Windows::SignWindows>,
 
 	/// The Linux signing settings.
 	#[serde(rename = "linux")]
-	pub Linux:Option<Linux::SignLinux>,
+	pub Linux: Option<Linux::SignLinux>,
 }
-
 
 // Canonical ConfigurationCoreBinarySign Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	BinarySignKind,
-
 	"ConfigurationCoreBinarySign",
-
 	BinarySign,
-
 	Columns = ["MacOS", "Windows", "Linux"]
 );
 
@@ -59,10 +55,12 @@ Carrier::Define_Container_Kind!(
 pub type BinarySignContainer = Carrier::Row<BinarySignKind>;
 
 impl BinarySign {
-
 	/// Wraps this BinarySign row as one canonical Container row.
 	pub fn As_Container(&self) -> BinarySignContainer {
-		BinarySignContainer::From_Body(String::from("ConfigurationCoreBinarySign"), self.clone())
+		BinarySignContainer::From_Body(
+			String::from("ConfigurationCoreBinarySign"),
+			self.clone(),
+		)
 	}
 }
 

@@ -10,8 +10,7 @@
 //!   the shared contract.
 
 /// Walk one statement.
-pub fn Fn(Value:&ast::Statement<'_>, Out:&mut Found) {
-
+pub fn Fn(Value: &ast::Statement<'_>, Out: &mut Found) {
 	match Value {
 		ast::Statement::ExpressionStatement(Each) => {
 			Expression(&Each.expression, Out)

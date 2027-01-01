@@ -24,7 +24,6 @@
 
 /// Write `doc/_headers` into one tree when its bytes differ.
 pub fn Fn(LandRoot: &Path, Directory: &Path) -> ErrorResultType<()> {
-
 	let Wanted = match Policy::Fn(LandRoot) {
 		Ok(Wanted) => Wanted,
 
@@ -39,7 +38,6 @@ pub fn Fn(LandRoot: &Path, Directory: &Path) -> ErrorResultType<()> {
 		false => {
 			return Err(RuntimeErrorEnum::IO(std::io::Error::new(
 				std::io::ErrorKind::NotFound,
-
 				format!("missing directory for {}", File.display()),
 			)));
 		},

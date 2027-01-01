@@ -16,8 +16,7 @@
 ///
 /// Returns `Err` when the request is empty or names an unknown mechanism, or
 /// when the closure exceeds depth 32.
-pub fn Fn(Required:&[&str]) -> Result<Vec<String>, String> {
-
+pub fn Fn(Required: &[&str]) -> Result<Vec<String>, String> {
 	match Required.is_empty() {
 		true => {
 			return Err("a feature request names at least one mechanism".into());
@@ -26,7 +25,7 @@ pub fn Fn(Required:&[&str]) -> Result<Vec<String>, String> {
 		false => {},
 	}
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	for Each in Required {
 		super::Closure::Fn(Each, &mut Out, 0)?;

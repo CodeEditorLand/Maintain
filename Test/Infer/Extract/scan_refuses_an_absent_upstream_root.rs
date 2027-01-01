@@ -3,24 +3,22 @@
 /// Assert the `scan` handler refuses a root with no upstream checkout.
 #[test]
 fn Scan_Refuses_An_Absent_Upstream_Root() {
-
 	let Root = TestSupport::Scratch::Dir::Fn("maintain-infer-absent", "tree");
 
 	let Fixture = Infer::Contract::Context::ContractContextRowType {
-		Environment:Vec::new(),
+		Environment: Vec::new(),
 
-		Knowledge:Root.join("Knowledge.redb"),
+		Knowledge: Root.join("Knowledge.redb"),
 
-		Profile:String::from("Infer"),
+		Profile: String::from("Infer"),
 
-		Rest:String::from("Rest"),
+		Rest: String::from("Rest"),
 
-		Root:Root.clone(),
+		Root: Root.clone(),
 	};
 
 	let Cause = match Infer::Pipeline::Handler_For::Fn("scan")
 		.expect("scan handler")(&Fixture)
-
 	{
 		Ok(_) => panic!("the upstream root is absent"),
 
@@ -29,7 +27,6 @@ fn Scan_Refuses_An_Absent_Upstream_Root() {
 
 	assert!(
 		Cause.contains("upstream absent"),
-
 		"the refusal names the absence, got: {Cause}"
 	);
 

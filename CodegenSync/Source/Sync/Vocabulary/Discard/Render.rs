@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Found:&[Record::ProjectRecordRow]) -> Type<String>`: render the discard
-//!   vocabulary as a typed Rust table with `SOURCE`, `COUNT`, `Row` and
+//! - `Fn(Found:&[Record::ProjectRecordRow]) -> Type<String>`: render the
+//!   discard vocabulary as a typed Rust table with `SOURCE`, `COUNT`, `Row` and
 //!   `REASONS`, sorted by (Reason, File), built as `quote!` tokens with one
 //!   shared `STRINGS` pool and two `u16` columns (`Hosted::Code::Pool`),
 //!   formatted through `Hosted::Code::Try_Pretty`; no per-row struct literal
@@ -11,17 +11,17 @@
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
 /// Render the discard vocabulary as a typed Rust table.
-pub fn Fn(Found:&[Record::ProjectRecordRow]) -> ErrorResultType<String> {
-
-	let Source_Literal = Hosted::Code::Literal::Fn(super::Constants::Producer::Const);
+pub fn Fn(Found: &[Record::ProjectRecordRow]) -> ErrorResultType<String> {
+	let Source_Literal =
+		Hosted::Code::Literal::Fn(super::Constants::Producer::Const);
 
 	let Count = Found.len();
 
 	let mut Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut Reasons:Vec<u16> = Vec::new();
+	let mut Reasons: Vec<u16> = Vec::new();
 
-	let mut Files:Vec<u16> = Vec::new();
+	let mut Files: Vec<u16> = Vec::new();
 
 	for Each in Found {
 		Reasons.push(Pool.Intern(&Each.Reason));
@@ -33,9 +33,11 @@ pub fn Fn(Found:&[Record::ProjectRecordRow]) -> ErrorResultType<String> {
 
 	let Text_Fn = Hosted::Code::Pool::Pool::Render_Text_Fn("Text");
 
-	let Reason_Column = Hosted::Code::Pool::Pool::Render_Column_u16("REASON", &Reasons);
+	let Reason_Column =
+		Hosted::Code::Pool::Pool::Render_Column_u16("REASON", &Reasons);
 
-	let File_Column = Hosted::Code::Pool::Pool::Render_Column_u16("FILE", &Files);
+	let File_Column =
+		Hosted::Code::Pool::Pool::Render_Column_u16("FILE", &Files);
 
 	let Tokens = quote! {
 		/// The generator that wrote this table.
@@ -97,7 +99,10 @@ pub fn Fn(Found:&[Record::ProjectRecordRow]) -> ErrorResultType<String> {
 
 	let mut Text = String::from(Header);
 
-	Text.push_str(&Hosted::Code::Try_Pretty::Fn(Tokens).map_err(RuntimeErrorEnum::Manifest)?);
+	Text.push_str(
+		&Hosted::Code::Try_Pretty::Fn(Tokens)
+			.map_err(RuntimeErrorEnum::Manifest)?,
+	);
 
 	Text.push_str(&Containers()?);
 
@@ -106,7 +111,6 @@ pub fn Fn(Found:&[Record::ProjectRecordRow]) -> ErrorResultType<String> {
 
 /// Render the canonical Container projection of the discard vocabulary rows.
 fn Containers() -> ErrorResultType<String> {
-
 	Hosted::Code::Try_Pretty::Fn(quote! {
 
 /// Canonical Container projection of every discard vocabulary row.
@@ -233,17 +237,18 @@ pub mod Containers {
 mod Tests {
 	use super::*;
 
-	fn Row(Reason:&str, File:&str) -> Record::ProjectRecordRow {
-		Record::ProjectRecordRow { Reason:Reason.to_string(), File:File.to_string() }
+	fn Row(Reason: &str, File: &str) -> Record::ProjectRecordRow {
+		Record::ProjectRecordRow {
+			Reason: Reason.to_string(),
+			File: File.to_string(),
+		}
 	}
 
 	#[test]
 	fn Renders_Compact_Pooled_Discard_Rows() {
 		let Found = vec![
 			Row("Alpha:One", "Element/Mountain/Alpha.rs"),
-
 			Row("Alpha:One", "Element/Mountain/Beta.rs"),
-
 			Row("Gamma:Two", "Element/Mountain/Alpha.rs"),
 		];
 
@@ -251,7 +256,10 @@ mod Tests {
 
 		assert!(syn::parse_file(&Text).is_ok(), "{Text}");
 
-		assert!(Text.contains("pub const COUNT: usize = 3usize;") || Text.contains("pub const COUNT: usize = 3;"));
+		assert!(
+			Text.contains("pub const COUNT: usize = 3usize;")
+				|| Text.contains("pub const COUNT: usize = 3;")
+		);
 
 		assert!(Text.contains("const fn Build_Reasons() -> [Row; 3] {"));
 
@@ -259,14 +267,21 @@ mod Tests {
 
 		assert!(!Text.contains("Row { Reason: \""));
 
-		for Value in ["Alpha:One", "Element/Mountain/Alpha.rs", "Element/Mountain/Beta.rs", "Gamma:Two"] {
-			assert_eq!(Text.matches(&format!("\"{Value}\"")).count(), 1, "{Value} interned once: {Text}");
+		for Value in [
+			"Alpha:One",
+			"Element/Mountain/Alpha.rs",
+			"Element/Mountain/Beta.rs",
+			"Gamma:Two",
+		] {
+			assert_eq!(
+				Text.matches(&format!("\"{Value}\"")).count(),
+				1,
+				"{Value} interned once: {Text}"
+			);
 		}
 	}
 }
 
 use quote::quote;
-
 use ::DeriveDiscard::Discard::Project::Record;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

@@ -10,8 +10,7 @@
 //!   contract.
 
 /// Collect every type one instruction constructs or names.
-pub fn Fn(Instruction:&Instruction, Into:&mut Vec<String>) {
-
+pub fn Fn(Instruction: &Instruction, Into: &mut Vec<String>) {
 	match Instruction {
 		::DeriveEditor::Editor::Project::Expression::Instruction::ExpressionInstruction::Return {
 			Value,

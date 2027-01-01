@@ -24,77 +24,74 @@
 /// One authored per-surface provider override.
 #[derive(Clone)]
 pub struct ProviderOverride {
-
 	/// Exact `ExtHostRPC/<Shape>` surface.
-	pub Surface:&'static str,
+	pub Surface: &'static str,
 
 	/// Provider value (`Native`, `Relay`, `Discard` or `Passthrough`).
-	pub Provider:&'static str,
+	pub Provider: &'static str,
 }
 
 /// The typed protocol policy value.
 #[derive(Clone)]
 pub struct ProtocolPolicy {
-
 	/// Provider for a handler row without an authored override.
-	pub DefaultProvider:&'static str,
+	pub DefaultProvider: &'static str,
 
 	/// Match kind for every handler row.
-	pub DefaultMatch:&'static str,
+	pub DefaultMatch: &'static str,
 
 	/// State for every handler row.
-	pub DefaultState:&'static str,
+	pub DefaultState: &'static str,
 
 	/// Tile-id prefix (`<TilePrefix>/<Surface>`).
-	pub TilePrefix:&'static str,
+	pub TilePrefix: &'static str,
 
 	/// Authored per-surface provider overrides.
-	pub ProviderOverrides:&'static [ProviderOverride],
+	pub ProviderOverrides: &'static [ProviderOverride],
 
 	/// Upstream shapes excluded from the `ExtHostRPC` row set.
-	pub ExcludedShapes:&'static [&'static str],
+	pub ExcludedShapes: &'static [&'static str],
 }
 
 /// The authored protocol policy path.
-pub const Path:&str =
+pub const Path: &str =
 	"Element/Maintain/CodegenProtocol/Source/Protocol/Policy.rs";
 
 /// The one typed protocol policy `Maintain.Codegen.Protocol` reads.
-pub const Authored:ProtocolPolicy = ProtocolPolicy {
+pub const Authored: ProtocolPolicy = ProtocolPolicy {
+	DefaultProvider: "Passthrough",
 
-	DefaultProvider:"Passthrough",
+	DefaultMatch: "exact",
 
-	DefaultMatch:"exact",
+	DefaultState: "ProductTile",
 
-	DefaultState:"ProductTile",
+	TilePrefix: "Mountain",
 
-	TilePrefix:"Mountain",
+	ProviderOverrides: &[],
 
-	ProviderOverrides:&[],
-
-	ExcludedShapes:&[],
+	ExcludedShapes: &[],
 };
 
 /// Validates one ProviderOverride row: Surface is required.
-pub fn Validate_ProviderOverride(Body:&ProviderOverride) -> Result<(), String> {
-
+pub fn Validate_ProviderOverride(
+	Body: &ProviderOverride,
+) -> Result<(), String> {
 	if Body.Surface.trim().is_empty() {
-		return Err(String::from("CodegenProtocolProviderOverride: Surface is required"));
+		return Err(String::from(
+			"CodegenProtocolProviderOverride: Surface is required",
+		));
 	}
 
 	Ok(())
 }
 
-// Canonical CodegenProtocolProviderOverride Container kind (`Body = ProviderOverride`).
+// Canonical CodegenProtocolProviderOverride Container kind (`Body =
+// ProviderOverride`).
 Carrier::Define_Container_Kind!(
 	ProviderOverrideKind,
-
 	"CodegenProtocolProviderOverride",
-
 	ProviderOverride,
-
 	Columns = ["Surface", "Provider"],
-
 	Validate = Validate_ProviderOverride
 );
 
@@ -102,18 +99,21 @@ Carrier::Define_Container_Kind!(
 pub type ProviderOverrideContainer = Carrier::Row<ProviderOverrideKind>;
 
 impl ProviderOverride {
-
 	/// Wraps this ProviderOverride row as one canonical Container row.
 	pub fn As_Container(&self) -> ProviderOverrideContainer {
-		ProviderOverrideContainer::From_Body(format!("CodegenProtocolProviderOverride:{}", self.Surface), self.clone())
+		ProviderOverrideContainer::From_Body(
+			format!("CodegenProtocolProviderOverride:{}", self.Surface),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Type row: DefaultProvider is required.
-pub fn Validate_Type(Body:&ProtocolPolicy) -> Result<(), String> {
-
+pub fn Validate_Type(Body: &ProtocolPolicy) -> Result<(), String> {
 	if Body.DefaultProvider.trim().is_empty() {
-		return Err(String::from("CodegenProtocolType: DefaultProvider is required"));
+		return Err(String::from(
+			"CodegenProtocolType: DefaultProvider is required",
+		));
 	}
 
 	Ok(())
@@ -122,13 +122,16 @@ pub fn Validate_Type(Body:&ProtocolPolicy) -> Result<(), String> {
 // Canonical CodegenProtocolType Container kind (`Body = Type`).
 Carrier::Define_Container_Kind!(
 	TypeKind,
-
 	"CodegenProtocolType",
-
 	ProtocolPolicy,
-
-	Columns = ["DefaultProvider", "DefaultMatch", "DefaultState", "TilePrefix", "ProviderOverrides", "ExcludedShapes"],
-
+	Columns = [
+		"DefaultProvider",
+		"DefaultMatch",
+		"DefaultState",
+		"TilePrefix",
+		"ProviderOverrides",
+		"ExcludedShapes"
+	],
 	Validate = Validate_Type
 );
 
@@ -136,9 +139,11 @@ Carrier::Define_Container_Kind!(
 pub type TypeContainer = Carrier::Row<TypeKind>;
 
 impl ProtocolPolicy {
-
 	/// Wraps this Type row as one canonical Container row.
 	pub fn As_Container(&self) -> TypeContainer {
-		TypeContainer::From_Body(format!("CodegenProtocolType:{}", self.DefaultProvider), self.clone())
+		TypeContainer::From_Body(
+			format!("CodegenProtocolType:{}", self.DefaultProvider),
+			self.clone(),
+		)
 	}
 }

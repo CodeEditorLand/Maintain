@@ -10,4 +10,4 @@
 //! - Does not read or parse the file; callers open the literal path.
 
 /// The configuration file a run reads.
-pub const Const:&str = ".vscode/land-config.json";
+pub const Const: &str = ".vscode/land-config.json";

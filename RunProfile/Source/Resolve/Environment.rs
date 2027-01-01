@@ -21,24 +21,22 @@
 
 /// Build a profile from a name and an environment map.
 pub fn Fn(
-	Name:&str,
+	Name: &str,
 
-	EnvironmentVariables:BBTreeMap<String, String>,
+	EnvironmentVariables: BBTreeMap<String, String>,
 ) -> Profile {
-
 	Profile {
-		Description:Some("Environment-based profile".to_string()),
+		Description: Some("Environment-based profile".to_string()),
 
-		Workbench:M!(EnvironmentVariables |> Key("Workbench") |> Clone),
+		Workbench: M!(EnvironmentVariables |> Key("Workbench") |> Clone),
 
-		Environment:Some(EnvironmentVariables),
+		Environment: Some(EnvironmentVariables),
 
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		RunConfig:None,
+		RunConfig: None,
 	}
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use ::RunProfileModel::Entry::RunProfileModelEntryRow as Profile;

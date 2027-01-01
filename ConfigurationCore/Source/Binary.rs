@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `ConfigurationCoreBinary`: the product naming and shipping settings: `NameTemplate`,
-//!   `IdentifierTemplate`, `VersionFormat`, `Sign`, `Notarize` and `Updater`.
+//! - `ConfigurationCoreBinary`: the product naming and shipping settings:
+//!   `NameTemplate`, `IdentifierTemplate`, `VersionFormat`, `Sign`, `Notarize`
+//!   and `Updater`.
 //! - `MUST` pin every serde key with an explicit `#[serde(rename = "...")]`
 //!   (mechanism: per-field attributes).
-//! - `Schema index`: declares `Notarize`, `Sign` and `Updater` beside `ConfigurationCoreBinary`.
+//! - `Schema index`: declares `Notarize`, `Sign` and `Updater` beside
+//!   `ConfigurationCoreBinary`.
 //!
 //! ## Limits
 //!
@@ -30,7 +32,6 @@ pub mod Updater;
 /// The naming and shipping settings of the product.
 #[derive(Debug, Deserialize, Clone)]
 pub struct ConfigurationCoreBinary {
-
 	/// The template the product name is generated from.
 	#[serde(rename = "name_template")]
 	pub NameTemplate: Option<String>,
@@ -60,22 +61,14 @@ pub struct ConfigurationCoreBinary {
 // Struct`).
 Carrier::Define_Container_Kind!(
 	ConfigurationCoreBinaryKind,
-
 	"ConfigurationCoreConfigurationCoreBinary",
-
 	ConfigurationCoreBinary,
-
 	Columns = [
 		"NameTemplate",
-
 		"IdentifierTemplate",
-
 		"VersionFormat",
-
 		"Sign",
-
 		"Notarize",
-
 		"Updater"
 	]
 );
@@ -85,12 +78,10 @@ pub type ConfigurationCoreBinaryContainer =
 	Carrier::Row<ConfigurationCoreBinaryKind>;
 
 impl ConfigurationCoreBinary {
-
 	/// Wraps this ConfigurationCoreBinary row as one canonical Container row.
 	pub fn As_Container(&self) -> ConfigurationCoreBinaryContainer {
 		ConfigurationCoreBinaryContainer::From_Body(
 			String::from("ConfigurationCoreConfigurationCoreBinary"),
-
 			self.clone(),
 		)
 	}

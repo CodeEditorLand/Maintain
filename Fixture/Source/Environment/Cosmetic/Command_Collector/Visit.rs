@@ -10,8 +10,7 @@
 //!   parent module owns the shared contract.
 
 impl<'a> Visit<'a> for CosmeticCommand_Collector<'a> {
-
-	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
+	fn visit_variable_declarator(&mut self, It: &VariableDeclarator<'a>) {
 		if let BindingPattern::BindingIdentifier(Ident) = &It.id {
 			if let Some(Init) = &It.init {
 				if let Some(Text) = match Init {
@@ -36,9 +35,7 @@ impl<'a> Visit<'a> for CosmeticCommand_Collector<'a> {
 					let Name = Ident.name.as_str();
 
 					if (Name.contains("COMMAND_ID") || Name.ends_with("_ID"))
-
 						&& self.Looks(&Text)
-
 					{
 						self.Push(&Text, It.span.start);
 					}
@@ -49,7 +46,7 @@ impl<'a> Visit<'a> for CosmeticCommand_Collector<'a> {
 		walk::walk_variable_declarator(self, It);
 	}
 
-	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
+	fn visit_object_property(&mut self, It: &ObjectProperty<'a>) {
 		let Key = match &It.key {
 			PropertyKey::StaticIdentifier(One) => Some(One.name.as_str()),
 
@@ -79,7 +76,7 @@ impl<'a> Visit<'a> for CosmeticCommand_Collector<'a> {
 		walk::walk_object_property(self, It);
 	}
 
-	fn visit_property_definition(&mut self, It:&PropertyDefinition<'a>) {
+	fn visit_property_definition(&mut self, It: &PropertyDefinition<'a>) {
 		let Key = match &It.key {
 			PropertyKey::StaticIdentifier(One) => Some(One.name.as_str()),
 
@@ -105,16 +102,14 @@ impl<'a> Visit<'a> for CosmeticCommand_Collector<'a> {
 		walk::walk_property_definition(self, It);
 	}
 
-	fn visit_new_expression(&mut self, It:&NewExpression<'a>) {
+	fn visit_new_expression(&mut self, It: &NewExpression<'a>) {
 		if let Expression::Identifier(Callee) = &It.callee {
 			if Callee.name == "ApiCommand" {
 				for Each in It.arguments.iter().take(2) {
 					if let Argument::StringLiteral(One) = Each {
 						if let Some(Text) = One.value.as_str() {
 							if self.Looks(Text)
-
 								|| Text.starts_with('_')
-
 								|| Text == "setContext"
 							{
 								self.Push(Text, It.span.start);
@@ -128,7 +123,7 @@ impl<'a> Visit<'a> for CosmeticCommand_Collector<'a> {
 		walk::walk_new_expression(self, It);
 	}
 
-	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
+	fn visit_call_expression(&mut self, It: &CallExpression<'a>) {
 		if self.Is_Register(&It.callee) {
 			if let Some(First) = It.arguments.first() {
 				let ID = match First {

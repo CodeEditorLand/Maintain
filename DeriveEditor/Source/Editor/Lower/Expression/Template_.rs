@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module
+//!   owns the shared contract.
 
 /// Lower one template literal into a chain of concatenations.
 ///
@@ -15,12 +15,11 @@
 /// `Concat` to one formatting call, so the chain is the faithful shape and
 /// needs no separate instruction.
 pub fn Fn(
-	Template:&ast::TemplateLiteral<'_>,
+	Template: &ast::TemplateLiteral<'_>,
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Result<Expression, Refusal> {
-
-	let mut Part:Vec<Expression> = Vec::new();
+	let mut Part: Vec<Expression> = Vec::new();
 
 	for (Index, Each) in Template.quasis.iter().enumerate() {
 		Part.push(crate::Editor::Project::Expression::Expression::ExpressionExpression::Text {
@@ -76,7 +75,8 @@ use crate::Editor::{
 		},
 		Statement::Value_::Fn as Value_,
 	},
-	Project::Expression::Expression::ExpressionExpression,
+	Project::Expression::Expression::{
+		ExpressionExpression,
+		ExpressionExpression as Expression,
+	},
 };
-
-use crate::Editor::Project::Expression::Expression::ExpressionExpression as Expression;

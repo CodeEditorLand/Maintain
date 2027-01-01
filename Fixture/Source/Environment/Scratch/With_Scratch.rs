@@ -13,13 +13,12 @@
 
 /// Run one poison over a fresh scratch copy of the store and clean it up.
 pub fn Fn<T>(
-	StorePath:&Path,
+	StorePath: &Path,
 
-	Name:&str,
+	Name: &str,
 
-	Work:impl FnOnce(&Path) -> Result<T, String>,
+	Work: impl FnOnce(&Path) -> Result<T, String>,
 ) -> Result<T, String> {
-
 	let At = Scratch_Store::Fn(StorePath, Name)?;
 
 	let Outcome = Work(&At);

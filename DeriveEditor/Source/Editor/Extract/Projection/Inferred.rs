@@ -7,15 +7,14 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module
+//!   owns the shared contract.
 
 /// Collect every returned expression, descending into both arms and loops.
 ///
 /// Used only to infer a result type the source did not state: one return states
 /// the type, and more than one is a union the vocabulary will not invent.
-pub fn Fn(Instructions:&[Instruction], Into:&mut Vec<Expression>) {
-
+pub fn Fn(Instructions: &[Instruction], Into: &mut Vec<Expression>) {
 	for Each in Instructions {
 		match Each {
 			crate::Editor::Project::Expression::Instruction::ExpressionInstruction::Return {

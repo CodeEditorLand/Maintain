@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveDTO::DTO::Wire::Name`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveDTO::DTO::Wire::Name`; the parent module owns the
+//!   shared contract.
 
 /// The serde `PascalCase` field rule.
-pub fn Fn(Text:&str) -> String {
-
+pub fn Fn(Text: &str) -> String {
 	let mut Out = String::new();
 
 	let mut Capitalize = true;

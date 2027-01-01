@@ -1,4 +1,4 @@
 //! # Query::Exchange::Contract::Derivation: the derivation name every record carries
 
 /// The derivation name every record this module writes carries.
-pub(in crate::Exchange) const Const:&str = "Query::Exchange";
+pub(in crate::Exchange) const Const: &str = "Query::Exchange";

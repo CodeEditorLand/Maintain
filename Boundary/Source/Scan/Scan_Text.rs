@@ -13,8 +13,7 @@
 /// Line-numbered hits of a forbidden token in code lines.
 ///
 /// `//` comments are not facts and are skipped.
-pub fn Fn(Text:&str) -> Vec<(usize, &'static str)> {
-
+pub fn Fn(Text: &str) -> Vec<(usize, &'static str)> {
 	super::Scan_Tokens::Fn(Text, &ForbiddenTokens::Const)
 }
 

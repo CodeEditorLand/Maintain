@@ -10,4 +10,4 @@
 //!   contract.
 
 /// What the report observed, and how far it got.
-pub const Const:&str = "ObservedSyntaxPlusSameFileHeritage";
+pub const Const: &str = "ObservedSyntaxPlusSameFileHeritage";

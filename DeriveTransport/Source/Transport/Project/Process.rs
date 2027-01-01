@@ -2,44 +2,53 @@
 //!
 //! ## Contract
 //! - Fn(LandRoot) derives one canonical Common::Notice::Process
-//!   (Container<ProcessKind>, NoticeID + Body: Common::Surface::Process::Row) per
-//!   distinct Hosted::ProcessKind::Fn classification observed in the derived
-//!   MainThreadProtocol and Surface rows, plus one node per upstream/runtime
-//!   process-model row published by Rest (Store::Upstream::VSCodeProcessModel):
-//!   no hand process table exists.
+//!   (Container<ProcessKind>, NoticeID + Body: Common::Surface::Process::Row)
+//!   per distinct Hosted::ProcessKind::Fn classification observed in the
+//!   derived MainThreadProtocol and Surface rows, plus one node per
+//!   upstream/runtime process-model row published by Rest
+//!   (Store::Upstream::VSCodeProcessModel): no hand process table exists.
 //! - Each body row maps the classifier label through
-//!   Common::Surface::Process::From_Process_Label, records the supporting schema
-//!   names and bounded instance keys, and the row set is validated as the typed
-//!   process graph (Common::Surface::Process::Graph_Of/Graph::Validate over
-//!   canonical Hosts/Runs/Supports/Owns Links) before return.
+//!   Common::Surface::Process::From_Process_Label, records the supporting
+//!   schema names and bounded instance keys, and the row set is validated as
+//!   the typed process graph
+//!   (Common::Surface::Process::Graph_Of/Graph::Validate over canonical
+//!   Hosts/Runs/Supports/Owns Links) before return.
 //! - Summary(Rows) returns the Catalog coverage summary string over canonical
 //!   Process Container rows, including the per-process/per-schema Catalog
 //!   measurement and capability grouping.
 //! - Published_Gate(LandRoot) reads the published Store::Derived::Process rows,
-//!   rebuilds the canonical Process rows from their typed columns, validates the
-//!   process graph against the required schemas and measures the Catalog, so the
-//!   derived rows cannot drift from the source rows; it refuses an empty process
-//!   row set.
+//!   rebuilds the canonical Process rows from their typed columns, validates
+//!   the process graph against the required schemas and measures the Catalog,
+//!   so the derived rows cannot drift from the source rows; it refuses an empty
+//!   process row set.
 //! ## Limits
 //! - Derives only from existing Store rows; upstream process-model fact
 //!   extraction and Codegen emission stay with the existing owners.
 
-/// Derives Process Container rows from the derived MainThreadProtocol and Surface rows.
-pub fn Fn(LandRoot:&Path) -> Result<Vec<Common::Notice::Process>, String> {
+/// Derives Process Container rows from the derived MainThreadProtocol and
+/// Surface rows.
+pub fn Fn(LandRoot: &Path) -> Result<Vec<Common::Notice::Process>, String> {
+	let Store_Path =
+		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let Store_Path = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let mut Groups: BTreeMap<String, (usize, BTreeSet<String>, Vec<String>)> =
+		BTreeMap::new();
 
-	let mut Groups:BTreeMap<String, (usize, BTreeSet<String>, Vec<String>)> = BTreeMap::new();
-
-	let Protocol = Store::Derived::Read::Fn(&Store_Path, Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol)
-		.map_err(|Why| format!("process: MainThreadProtocol rows: {Why}"))?;
+	let Protocol = Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
+	)
+	.map_err(|Why| format!("process: MainThreadProtocol rows: {Why}"))?;
 
 	for Row in &Protocol {
 		let Shape = Cell(Row, "Shape");
 
-		if Shape.is_empty() { continue; }
+		if Shape.is_empty() {
+			continue;
+		}
 
-		let Label = Hosted::ProcessKind::Fn(&format!("ExtHostRPC/{Shape}"), "").to_string();
+		let Label = Hosted::ProcessKind::Fn(&format!("ExtHostRPC/{Shape}"), "")
+			.to_string();
 
 		let Entry = Groups.entry(Label).or_default();
 
@@ -47,22 +56,39 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<Common::Notice::Process>, String> {
 
 		Entry.1.insert(String::from("MainThreadProtocol"));
 
-		if Entry.2.len() < 32 { Entry.2.push(Row.Key.clone()); }
+		if Entry.2.len() < 32 {
+			Entry.2.push(Row.Key.clone());
+		}
 	}
 
-	let Surface_Rows = Store::Derived::Read::Fn(&Store_Path, Store::Derived::Kind::DerivedKindEnum::Surface)
-		.map_err(|Why| format!("process: Surface rows: {Why}"))?;
+	let Surface_Rows = Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::DerivedKindEnum::Surface,
+	)
+	.map_err(|Why| format!("process: Surface rows: {Why}"))?;
 
 	for Row in &Surface_Rows {
-		if Row.Key == "Summary" { continue; }
+		if Row.Key == "Summary" {
+			continue;
+		}
 
 		let Member = Cell(Row, "Surface");
 
-		if Member.is_empty() { continue; }
+		if Member.is_empty() {
+			continue;
+		}
 
 		let Label = Hosted::ProcessKind::Fn(&Member, "").to_string();
 
-		let Schema = match Member.starts_with("ExtHostRPC/") { true => "MainThreadProtocol", false => match Member.starts_with("VSCodeAPI/") { true => "ExtensionAPI", false => "SurfaceDescriptor" } };
+		let Schema = match Member.starts_with("ExtHostRPC/") {
+			true => "MainThreadProtocol",
+			false => {
+				match Member.starts_with("VSCodeAPI/") {
+					true => "ExtensionAPI",
+					false => "SurfaceDescriptor",
+				}
+			},
+		};
 
 		let Entry = Groups.entry(Label).or_default();
 
@@ -70,13 +96,22 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<Common::Notice::Process>, String> {
 
 		Entry.1.insert(Schema.to_string());
 
-		if Entry.2.len() < 32 { Entry.2.push(Row.Key.clone()); }
+		if Entry.2.len() < 32 {
+			Entry.2.push(Row.Key.clone());
+		}
 	}
 
-	let mut Bodies:Vec<ProcessRow> = Vec::new();
+	let mut Bodies: Vec<ProcessRow> = Vec::new();
 
 	for (Label, (Count, Schemas, Instances)) in Groups {
-		let Owner = match Label.as_str() { "RPC" => "Node", "Child" => "External", "Worker" => "Node", "MessagePort" => "Shared", "CDP" | "Renderer" => "StockTS", _ => "Rust" };
+		let Owner = match Label.as_str() {
+			"RPC" => "Node",
+			"Child" => "External",
+			"Worker" => "Node",
+			"MessagePort" => "Shared",
+			"CDP" | "Renderer" => "StockTS",
+			_ => "Rust",
+		};
 
 		let mut Row = From_Process_Label(&Label, &Label, Owner);
 
@@ -108,28 +143,73 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<Common::Notice::Process>, String> {
 	let Upstream_Rows = Store::Upstream::VSCodeProcessModel::Read(&Store_Path)
 		.map_err(|Why| format!("process: VSCodeProcessModel rows: {Why}"))?;
 
-	let mut Upstream_Groups:BTreeMap<String, ProcessRow> = BTreeMap::new();
+	let mut Upstream_Groups: BTreeMap<String, ProcessRow> = BTreeMap::new();
 
 	for Row in &Upstream_Rows {
-		let Name = match Row.Process.trim().is_empty() { true => Row.Role.clone(), false => Row.Process.clone() };
+		let Name = match Row.Process.trim().is_empty() {
+			true => Row.Role.clone(),
+			false => Row.Process.clone(),
+		};
 
 		let Schema = match Row.Role.to_lowercase().as_str() {
-			Role if Role.contains("protocol") || Role.contains("rpc") || Role.contains("extension") => "MainThreadProtocol",
+			Role if Role.contains("protocol")
+				|| Role.contains("rpc")
+				|| Role.contains("extension") =>
+			{
+				"MainThreadProtocol"
+			},
 
-			Role if Role.contains("api") || Role.contains("dts") => "ExtensionAPI",
+			Role if Role.contains("api") || Role.contains("dts") => {
+				"ExtensionAPI"
+			},
 
 			_ => "SurfaceDescriptor",
 		};
 
-		let Entry = Upstream_Groups.entry(Name.clone()).or_insert_with(|| ProcessRow {
-			ID:format!("process/{}", Name.to_lowercase()), Name:Name.clone(), Kind:match Row.Kind.is_empty() { true => Row.Role.clone(), false => Row.Kind.clone() }, Platform:String::new(), Profile:String::new(), Owner:match Row.Owner.is_empty() { true => String::from("External"), false => Row.Owner.clone() }, Lifecycle:String::from("Declared"), Supported_Schemas:Vec::new(), Instances:Vec::new(), Capabilities:vec![String::from("Surface")], Coverage:String::from("Supported"), Support_Score:100, Status:String::from("Declared"), Verification:String::from("Static"), Provenance:match Row.Source.is_empty() { true => String::from("Store::Upstream::VSCodeProcessModel"), false => Row.Source.clone() }, Weight:1,
+		let Entry = Upstream_Groups.entry(Name.clone()).or_insert_with(|| {
+			ProcessRow {
+				ID: format!("process/{}", Name.to_lowercase()),
+				Name: Name.clone(),
+				Kind: match Row.Kind.is_empty() {
+					true => Row.Role.clone(),
+					false => Row.Kind.clone(),
+				},
+				Platform: String::new(),
+				Profile: String::new(),
+				Owner: match Row.Owner.is_empty() {
+					true => String::from("External"),
+					false => Row.Owner.clone(),
+				},
+				Lifecycle: String::from("Declared"),
+				Supported_Schemas: Vec::new(),
+				Instances: Vec::new(),
+				Capabilities: vec![String::from("Surface")],
+				Coverage: String::from("Supported"),
+				Support_Score: 100,
+				Status: String::from("Declared"),
+				Verification: String::from("Static"),
+				Provenance: match Row.Source.is_empty() {
+					true => String::from("Store::Upstream::VSCodeProcessModel"),
+					false => Row.Source.clone(),
+				},
+				Weight: 1,
+			}
 		});
 
-		if !Entry.Supported_Schemas.iter().any(|Each| Each == Schema) { Entry.Supported_Schemas.push(Schema.to_string()); }
+		if !Entry.Supported_Schemas.iter().any(|Each| Each == Schema) {
+			Entry.Supported_Schemas.push(Schema.to_string());
+		}
 
-		if !Row.Entry.is_empty() && !Entry.Instances.contains(&Row.Entry) && Entry.Instances.len() < 32 { Entry.Instances.push(Row.Entry.clone()); }
+		if !Row.Entry.is_empty()
+			&& !Entry.Instances.contains(&Row.Entry)
+			&& Entry.Instances.len() < 32
+		{
+			Entry.Instances.push(Row.Entry.clone());
+		}
 
-		if !Row.Host.is_empty() && !Entry.Capabilities.contains(&Row.Host) { Entry.Capabilities.push(Row.Host.clone()); }
+		if !Row.Host.is_empty() && !Entry.Capabilities.contains(&Row.Host) {
+			Entry.Capabilities.push(Row.Host.clone());
+		}
 	}
 
 	Bodies.extend(Upstream_Groups.into_values());
@@ -138,9 +218,13 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<Common::Notice::Process>, String> {
 
 	let Process_Graph = Graph_Of(&Bodies);
 
-	Process_Graph.Validate(&["MainThreadProtocol", "SurfaceDescriptor", "ExtensionAPI"])?;
+	Process_Graph.Validate(&[
+		"MainThreadProtocol",
+		"SurfaceDescriptor",
+		"ExtensionAPI",
+	])?;
 
-	let Rows:Vec<Common::Notice::Process> = Bodies
+	let Rows: Vec<Common::Notice::Process> = Bodies
 		.into_iter()
 		.map(|Body| Common::Notice::Process::From_Body(Body.ID.clone(), Body))
 		.collect();
@@ -149,22 +233,32 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<Common::Notice::Process>, String> {
 }
 
 /// Gates the published derived Process rows and measures Catalog coverage.
-pub fn Published_Gate(LandRoot:&Path) -> Result<String, String> {
+pub fn Published_Gate(LandRoot: &Path) -> Result<String, String> {
+	let Store_Path =
+		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let Store_Path = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
-
-	let Published = Store::Derived::Read::Fn(&Store_Path, Store::Derived::Kind::DerivedKindEnum::Process)
-		.map_err(|Why| format!("process: published rows: {Why}"))?;
+	let Published = Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::DerivedKindEnum::Process,
+	)
+	.map_err(|Why| format!("process: published rows: {Why}"))?;
 
 	if Published.is_empty() {
-		return Err(String::from("process coverage: no published Process rows"));
+		return Err(String::from(
+			"process coverage: no published Process rows",
+		));
 	}
 
-	let Bodies:Vec<ProcessRow> = Published.iter().map(Row_From_Derived).collect();
+	let Bodies: Vec<ProcessRow> =
+		Published.iter().map(Row_From_Derived).collect();
 
 	let Process_Graph = Graph_Of(&Bodies);
 
-	Process_Graph.Validate(&["MainThreadProtocol", "SurfaceDescriptor", "ExtensionAPI"])?;
+	Process_Graph.Validate(&[
+		"MainThreadProtocol",
+		"SurfaceDescriptor",
+		"ExtensionAPI",
+	])?;
 
 	let Catalog = Catalog_Of(&Bodies);
 
@@ -172,9 +266,9 @@ pub fn Published_Gate(LandRoot:&Path) -> Result<String, String> {
 }
 
 /// Catalog coverage summary over canonical Process Container rows.
-pub fn Summary(Rows:&[Common::Notice::Process]) -> String {
-
-	let Bodies:Vec<ProcessRow> = Rows.iter().map(|Row| Row.Body.clone()).collect();
+pub fn Summary(Rows: &[Common::Notice::Process]) -> String {
+	let Bodies: Vec<ProcessRow> =
+		Rows.iter().map(|Row| Row.Body.clone()).collect();
 
 	let Coverage = Coverage_Of(&Bodies);
 
@@ -182,75 +276,104 @@ pub fn Summary(Rows:&[Common::Notice::Process]) -> String {
 
 	let Capabilities = Aggregate_By_Capability(&Bodies);
 
-	format!("process rows={} supported={} unsupported={} disabled={} weighted={:.2} catalog={} capabilities={}", Coverage.Total, Coverage.Supported, Coverage.Unsupported, Coverage.Disabled, Coverage.Weighted_Support, Catalog_Summary(&Catalog), Capabilities.len())
+	format!(
+		"process rows={} supported={} unsupported={} disabled={} weighted={:.2} catalog={} capabilities={}",
+		Coverage.Total,
+		Coverage.Supported,
+		Coverage.Unsupported,
+		Coverage.Disabled,
+		Coverage.Weighted_Support,
+		Catalog_Summary(&Catalog),
+		Capabilities.len()
+	)
 }
 
-fn Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> String {
-
+fn Cell(Row: &Store::Derived::Row::DerivedRowType, Name: &str) -> String {
 	match Row.Values.iter().find(|Each| Each.Name == Name) {
-		Some(Column) => match &Column.Value { Store::Derived::Value::DerivedValueEnum::Text(Text) => Text.clone(), _ => String::new() },
+		Some(Column) => {
+			match &Column.Value {
+				Store::Derived::Value::DerivedValueEnum::Text(Text) => {
+					Text.clone()
+				},
+				_ => String::new(),
+			}
+		},
 
 		None => String::new(),
 	}
 }
 
-fn Unsigned_Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> u64 {
-
+fn Unsigned_Cell(Row: &Store::Derived::Row::DerivedRowType, Name: &str) -> u64 {
 	match Row.Values.iter().find(|Each| Each.Name == Name) {
-		Some(Column) => match &Column.Value { Store::Derived::Value::DerivedValueEnum::Unsigned(Value) => *Value, _ => 0 },
+		Some(Column) => {
+			match &Column.Value {
+				Store::Derived::Value::DerivedValueEnum::Unsigned(Value) => {
+					*Value
+				},
+				_ => 0,
+			}
+		},
 
 		None => 0,
 	}
 }
 
-fn List_Cell(Text:&str) -> Vec<String> {
-
-	Text.split(',').filter(|Each| !Each.is_empty()).map(str::to_string).collect()
+fn List_Cell(Text: &str) -> Vec<String> {
+	Text.split(',')
+		.filter(|Each| !Each.is_empty())
+		.map(str::to_string)
+		.collect()
 }
 
-fn Row_From_Derived(Derived:&Store::Derived::Row::DerivedRowType) -> ProcessRow {
-
+fn Row_From_Derived(
+	Derived: &Store::Derived::Row::DerivedRowType,
+) -> ProcessRow {
 	let Identity = Cell(Derived, "ID");
 
 	ProcessRow {
-		ID:match Identity.is_empty() { true => Derived.Key.clone(), false => Identity },
+		ID: match Identity.is_empty() {
+			true => Derived.Key.clone(),
+			false => Identity,
+		},
 
-		Name:Cell(Derived, "Name"),
+		Name: Cell(Derived, "Name"),
 
-		Kind:Cell(Derived, "Kind"),
+		Kind: Cell(Derived, "Kind"),
 
-		Platform:Cell(Derived, "Platform"),
+		Platform: Cell(Derived, "Platform"),
 
-		Profile:Cell(Derived, "Profile"),
+		Profile: Cell(Derived, "Profile"),
 
-		Owner:Cell(Derived, "Owner"),
+		Owner: Cell(Derived, "Owner"),
 
-		Lifecycle:Cell(Derived, "Lifecycle"),
+		Lifecycle: Cell(Derived, "Lifecycle"),
 
-		Supported_Schemas:List_Cell(&Cell(Derived, "SupportedSchemas")),
+		Supported_Schemas: List_Cell(&Cell(Derived, "SupportedSchemas")),
 
-		Instances:List_Cell(&Cell(Derived, "Instances")),
+		Instances: List_Cell(&Cell(Derived, "Instances")),
 
-		Capabilities:List_Cell(&Cell(Derived, "Capabilities")),
+		Capabilities: List_Cell(&Cell(Derived, "Capabilities")),
 
-		Coverage:Cell(Derived, "Coverage"),
+		Coverage: Cell(Derived, "Coverage"),
 
-		Support_Score:Unsigned_Cell(Derived, "SupportScore") as u32,
+		Support_Score: Unsigned_Cell(Derived, "SupportScore") as u32,
 
-		Status:Cell(Derived, "Status"),
+		Status: Cell(Derived, "Status"),
 
-		Verification:Cell(Derived, "Verification"),
+		Verification: Cell(Derived, "Verification"),
 
-		Provenance:Cell(Derived, "Provenance"),
+		Provenance: Cell(Derived, "Provenance"),
 
-		Weight:Unsigned_Cell(Derived, "Weight") as u32,
+		Weight: Unsigned_Cell(Derived, "Weight") as u32,
 	}
 }
 
-/// Render the typed Rust Process projection (canonical Container<ProcessKind> rows).
-pub fn RenderRust(Rows:&[Common::Notice::Process]) -> String {
-
-	let mut Out = String::from("// Generated by Maintain Codegen Transport; do not edit.\n// Canonical Process projection (Common::Notice::Process = Container<ProcessKind>).\n\n");
+/// Render the typed Rust Process projection (canonical Container<ProcessKind>
+/// rows).
+pub fn RenderRust(Rows: &[Common::Notice::Process]) -> String {
+	let mut Out = String::from(
+		"// Generated by Maintain Codegen Transport; do not edit.\n// Canonical Process projection (Common::Notice::Process = Container<ProcessKind>).\n\n",
+	);
 
 	Out.push_str(&format!("/// Number of generated Process rows.\npub const PROCESS_COUNT:usize = {}usize;\n\n", Rows.len()));
 
@@ -281,10 +404,12 @@ pub fn RenderRust(Rows:&[Common::Notice::Process]) -> String {
 	Out
 }
 
-/// Render the typed TypeScript Process projection (canonical Container<ProcessKind> rows).
-pub fn RenderTs(Rows:&[Common::Notice::Process]) -> String {
-
-	let mut Out = String::from("// Generated by Maintain Codegen Transport; do not edit.\n// Canonical Process projection: Container<ProcessKind> (NoticeID + Body).\n\n");
+/// Render the typed TypeScript Process projection (canonical
+/// Container<ProcessKind> rows).
+pub fn RenderTs(Rows: &[Common::Notice::Process]) -> String {
+	let mut Out = String::from(
+		"// Generated by Maintain Codegen Transport; do not edit.\n// Canonical Process projection: Container<ProcessKind> (NoticeID + Body).\n\n",
+	);
 
 	Out.push_str(Generator::Projection::TS_Container_Import);
 
@@ -324,47 +449,74 @@ pub fn RenderTs(Rows:&[Common::Notice::Process]) -> String {
 }
 
 /// Project Process Container rows to Store::Derived::Kind::Process rows.
-pub fn Derived_Rows(Rows:&[Common::Notice::Process], Source_Digest:&str) -> Vec<Store::Derived::Row::DerivedRowType> {
-
+pub fn Derived_Rows(
+	Rows: &[Common::Notice::Process],
+	Source_Digest: &str,
+) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let Provenance = "Maintain.Codegen.Transport@Process/1";
 
-	Rows.iter().map(|Row| {
-		let Body = &Row.Body;
+	Rows.iter()
+		.map(|Row| {
+			let Body = &Row.Body;
 
-		Store::Derived::Row::DerivedRowType {
-			Kind:Store::Derived::Kind::DerivedKindEnum::Process,
-			Key:Row.NoticeID.clone(),
-			Values:vec![
-				Text_Column("Capabilities", &Body.Capabilities.join(",")),
-				Text_Column("Coverage", &Body.Coverage),
-				Text_Column("ID", &Row.NoticeID),
-				Text_Column("Instances", &Body.Instances.join(",")),
-				Text_Column("Kind", &Body.Kind),
-				Text_Column("Lifecycle", &Body.Lifecycle),
-				Text_Column("Name", &Body.Name),
-				Text_Column("Owner", &Body.Owner),
-				Text_Column("Platform", &Body.Platform),
-				Text_Column("Profile", &Body.Profile),
-				Text_Column("Provenance", &Body.Provenance),
-				Text_Column("Status", &Body.Status),
-				Text_Column("SupportedSchemas", &Body.Supported_Schemas.join(",")),
-				Unsigned_Column("SupportScore", u64::from(Body.Support_Score)),
-				Text_Column("Verification", &Body.Verification),
-				Unsigned_Column("Weight", u64::from(Body.Weight)),
-			],
-			Provenance:Provenance.to_string(),
-			Source_Digest:Source_Digest.to_string(),
-		}
-	}).collect()
+			Store::Derived::Row::DerivedRowType {
+				Kind: Store::Derived::Kind::DerivedKindEnum::Process,
+				Key: Row.NoticeID.clone(),
+				Values: vec![
+					Text_Column("Capabilities", &Body.Capabilities.join(",")),
+					Text_Column("Coverage", &Body.Coverage),
+					Text_Column("ID", &Row.NoticeID),
+					Text_Column("Instances", &Body.Instances.join(",")),
+					Text_Column("Kind", &Body.Kind),
+					Text_Column("Lifecycle", &Body.Lifecycle),
+					Text_Column("Name", &Body.Name),
+					Text_Column("Owner", &Body.Owner),
+					Text_Column("Platform", &Body.Platform),
+					Text_Column("Profile", &Body.Profile),
+					Text_Column("Provenance", &Body.Provenance),
+					Text_Column("Status", &Body.Status),
+					Text_Column(
+						"SupportedSchemas",
+						&Body.Supported_Schemas.join(","),
+					),
+					Unsigned_Column(
+						"SupportScore",
+						u64::from(Body.Support_Score),
+					),
+					Text_Column("Verification", &Body.Verification),
+					Unsigned_Column("Weight", u64::from(Body.Weight)),
+				],
+				Provenance: Provenance.to_string(),
+				Source_Digest: Source_Digest.to_string(),
+			}
+		})
+		.collect()
 }
 
-fn Text_Column(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn { Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value:Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()) } }
+fn Text_Column(
+	Name: &str,
+	Value: &str,
+) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn {
+		Name: Name.to_string(),
+		Value: Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()),
+	}
+}
 
-fn Unsigned_Column(Name:&str, Value:u64) -> Store::Derived::Column::DerivedColumn { Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value:Store::Derived::Value::DerivedValueEnum::Unsigned(Value) } }
+fn Unsigned_Column(
+	Name: &str,
+	Value: u64,
+) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn {
+		Name: Name.to_string(),
+		Value: Store::Derived::Value::DerivedValueEnum::Unsigned(Value),
+	}
+}
 
-use std::collections::{BTreeMap, BTreeSet};
-
-use std::path::Path;
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::Path,
+};
 
 use Common::Surface::Process::{
 	Aggregate_By_Capability,

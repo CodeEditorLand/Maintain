@@ -6,13 +6,12 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit`; the parent
+//!   module owns the shared contract.
 
 /// A channel target an expression resolves to.
 #[derive(Clone)]
 pub enum Enum {
-
 	/// One concrete `sky://` wire.
 	Wire(String),
 

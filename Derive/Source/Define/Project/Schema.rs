@@ -11,4 +11,4 @@
 //!   contract.
 
 /// The record schema these values are written against.
-pub const Const:&str = "Land.Build.Define/0";
+pub const Const: &str = "Land.Build.Define/0";

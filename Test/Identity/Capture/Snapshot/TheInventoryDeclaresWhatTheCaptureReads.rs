@@ -4,7 +4,6 @@
 /// references, directives and a revision digest the capture reads.
 #[test]
 fn TheInventoryDeclaresWhatTheCaptureReads() {
-
 	let Inventory = crate::Support::InventoryOf::Fn();
 
 	let (Record, _) = Capture::Fn(&Inventory, Environment)
@@ -24,18 +23,12 @@ fn TheInventoryDeclaresWhatTheCaptureReads() {
 
 	assert!(Lines.iter().any(|Each| {
 		Each.contains("Cargo.lock")
-
 			&& Each.starts_with("cargo:rerun-if-changed=")
 	}));
 
 	assert!(Record.Revision.Digest().is_some());
 }
 
-use Identity::{
-	Capture,
-	Digest,
-	Inventory,
-	Snapshot,
-};
+use Identity::{Capture, Digest, Inventory, Snapshot};
 
 use crate::Support::Environment::Fn as Environment;

@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::Claim`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTransport::Transport::Project::Claim`; the parent
+//!   module owns the shared contract.
 
 /// Whether one claim method names one transport value.
-pub fn Fn(Claim:&str, Value:&str) -> bool {
-
+pub fn Fn(Claim: &str, Value: &str) -> bool {
 	let Claim = Normalise(Claim);
 
 	let Value = Normalise(Value);
@@ -22,7 +21,6 @@ pub fn Fn(Claim:&str, Value:&str) -> bool {
 
 	Claim == Value
 		|| Claim == LastSegment(&Value)
-
 		|| LastSegment(&Claim) == Value
 }
 

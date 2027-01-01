@@ -11,18 +11,17 @@
 
 /// Split one `path:Type` dependency argument.
 pub fn Fn(
-	Written:&str,
+	Written: &str,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<(String, String)> {
-
 	match Written.rsplit_once(':') {
 		Some((Path, Type)) if !Path.is_empty() && !Type.is_empty() => {
 			Ok((Path.to_string(), Type.to_string()))
 		},
 
 		_ => {
-			Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
-				"Derive: `--Dependency {Written}` is not `path:Type`"
-			)))
+			Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+				format!("Derive: `--Dependency {Written}` is not `path:Type`"),
+			))
 		},
 	}
 }

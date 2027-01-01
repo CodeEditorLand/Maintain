@@ -26,13 +26,12 @@
 /// Render the typed ExtHost protocol projection.
 ///
 /// Never fails; the caller's write stage gates the emitted TypeScript.
-pub fn Fn(Protocol:&Projection) -> ErrorResultType<String> {
+pub fn Fn(Protocol: &Projection) -> ErrorResultType<String> {
+	let mut Pool: Vec<String> = Vec::new();
 
-	let mut Pool:Vec<String> = Vec::new();
+	let mut Pool_Index: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Pool_Index:BBTreeMap<String, usize> = BBTreeMap::new();
-
-	let mut Proxy_Indexed:Vec<(usize, usize)> =
+	let mut Proxy_Indexed: Vec<(usize, usize)> =
 		Vec::with_capacity(Protocol.Proxies.len());
 
 	for Row in &Protocol.Proxies {
@@ -43,13 +42,13 @@ pub fn Fn(Protocol:&Projection) -> ErrorResultType<String> {
 		Proxy_Indexed.push((ID, Interface));
 	}
 
-	let mut Shape_Indexed:Vec<(usize, Vec<usize>)> =
+	let mut Shape_Indexed: Vec<(usize, Vec<usize>)> =
 		Vec::with_capacity(Protocol.Shapes.len());
 
 	for Row in &Protocol.Shapes {
 		let Name = Intern(&mut Pool, &mut Pool_Index, &Row.Name);
 
-		let mut Methods:Vec<usize> = Vec::with_capacity(Row.Methods.len());
+		let mut Methods: Vec<usize> = Vec::with_capacity(Row.Methods.len());
 
 		for Method in &Row.Methods {
 			Methods.push(Intern(&mut Pool, &mut Pool_Index, Method));
@@ -58,23 +57,21 @@ pub fn Fn(Protocol:&Projection) -> ErrorResultType<String> {
 		Shape_Indexed.push((Name, Methods));
 	}
 
-	let Proxy_Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
+	let Proxy_Values: Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Proxy_Indexed,
-
-		|Entry:&(usize, usize)| -> ErrorResultType<String> {
+		|Entry: &(usize, usize)| -> ErrorResultType<String> {
 			let (ID, Interface) = *Entry;
 
 			Ok(format!("\t[{ID}, {Interface}],"))
 		},
 	)?;
 
-	let Shape_Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
+	let Shape_Values: Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Shape_Indexed,
-
-		|Entry:&(usize, Vec<usize>)| -> ErrorResultType<String> {
+		|Entry: &(usize, Vec<usize>)| -> ErrorResultType<String> {
 			let (Name, Methods) = Entry;
 
-			let mut Parts:Vec<String> = Vec::with_capacity(Methods.len() + 1);
+			let mut Parts: Vec<String> = Vec::with_capacity(Methods.len() + 1);
 
 			Parts.push(Name.to_string());
 
@@ -86,7 +83,7 @@ pub fn Fn(Protocol:&Projection) -> ErrorResultType<String> {
 		},
 	)?;
 
-	let Pool_Lines:Vec<String> =
+	let Pool_Lines: Vec<String> =
 		Pool.iter().map(|Each| format!("\t{},", Quote(Each))).collect();
 
 	let mut Out = String::new();
@@ -155,13 +152,12 @@ export const ReverseProtocolShapes: readonly ReverseProtocolShapeRow[] = Reverse
 
 /// Intern one string in the shared pool, returning its index.
 fn Intern(
-	Pool:&mut Vec<String>,
+	Pool: &mut Vec<String>,
 
-	Index:&mut BBTreeMap<String, usize>,
+	Index: &mut BBTreeMap<String, usize>,
 
-	Text:&str,
+	Text: &str,
 ) -> usize {
-
 	if let Some(At) = Index.get(Text) {
 		return *At;
 	}
@@ -176,13 +172,10 @@ fn Intern(
 }
 
 /// Quote one string as a JSON/TypeScript string literal.
-fn Quote(Text:&str) -> String {
-
+fn Quote(Text: &str) -> String {
 	serde_json::to_string(Text).unwrap_or_else(|_| "\"\"".to_string())
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use ::DeriveReverse::Reverse::Project::Protocol::Struct::ProjectProtocol as Projection;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;

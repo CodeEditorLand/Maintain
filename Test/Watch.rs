@@ -101,7 +101,6 @@ fn NormalizeAndBatchFilterIgnoredAndGeneratedPaths() {
 
 	assert_eq!(
 		Batch.Paths,
-
 		vec![String::from("Element/A.rs"), String::from("Element/B.rs")]
 	);
 
@@ -112,7 +111,6 @@ fn NormalizeAndBatchFilterIgnoredAndGeneratedPaths() {
 
 #[test]
 fn ChangedFilesMapToOnlyAffectedStagesShardsAndChecks() {
-
 	let Root = Repo_Root();
 
 	let Unchanged = Map(&Root, &Batch::default()).expect("unchanged plan");
@@ -125,10 +123,8 @@ fn ChangedFilesMapToOnlyAffectedStagesShardsAndChecks() {
 
 	let Order_Plan = Map(
 		&Root,
-
 		&Batch::From_Paths(
 			&Root,
-
 			&[String::from(
 				"Element/Maintain/Configuration/Source/Build/Order.rs",
 			)],
@@ -140,7 +136,6 @@ fn ChangedFilesMapToOnlyAffectedStagesShardsAndChecks() {
 
 	assert_eq!(
 		Order_Plan.Verification.Mode,
-
 		LibraryMaintain::Validate::Select::Mode::Selected
 	);
 
@@ -156,24 +151,18 @@ fn ChangedFilesMapToOnlyAffectedStagesShardsAndChecks() {
 
 	assert_eq!(
 		Gate_Plan.Stage_IDs(),
-
 		vec![
 			String::from("gate"),
-
 			String::from("implementation"),
-
 			String::from("manual"),
 		]
 	);
 
 	assert_eq!(
 		Gate_Plan.Stage_Keys(),
-
 		vec![
 			String::from("gate"),
-
 			String::from("implementation"),
-
 			String::from("manual"),
 		]
 	);
@@ -186,13 +175,11 @@ fn ChangedFilesMapToOnlyAffectedStagesShardsAndChecks() {
 
 	assert_eq!(
 		Store_Plan.Shard_Names(),
-
 		LibraryMaintain::Validate::Shard::Of_Path(&Changed_Store)
 	);
 
 	let Fallback = Map(
 		&Root,
-
 		&Batch::From_Paths(&Root, &[String::from("Unknown/Changed.txt")]),
 	)
 	.expect("fallback plan");
@@ -201,7 +188,6 @@ fn ChangedFilesMapToOnlyAffectedStagesShardsAndChecks() {
 
 	assert_eq!(
 		Fallback.Stages.len(),
-
 		LibraryMaintain::Build::Pipeline::Stage::All().len()
 	);
 
@@ -221,14 +207,12 @@ fn ChangedFilesMapToOnlyAffectedStagesShardsAndChecks() {
 
 	assert_eq!(
 		Fallback.Verification.Mode,
-
 		LibraryMaintain::Validate::Select::Mode::Full_Fallback
 	);
 }
 
 #[test]
 fn PlanBypassesCacheForFullFallbackAndFullSelection() {
-
 	let Root = Repo_Root();
 
 	let Selected = Gate_Plan(&Root);
@@ -242,14 +226,12 @@ fn PlanBypassesCacheForFullFallbackAndFullSelection() {
 	for ID in Selected.Stage_IDs() {
 		assert!(
 			LibraryMaintain::Build::Pipeline::Stage::From_ID(&ID).is_some(),
-
 			"watch stage {ID} must resolve through Build::Pipeline::Stage"
 		);
 	}
 
 	let Fallback = Map(
 		&Root,
-
 		&Batch::From_Paths(&Root, &[String::from("Unknown/Changed.txt")]),
 	)
 	.expect("fallback plan");
@@ -282,7 +264,6 @@ fn PlanBypassesCacheForFullFallbackAndFullSelection() {
 
 #[test]
 fn RunWithRunsOnlyPlannedStagesAndDryRunRunsNothing() {
-
 	let Root = Repo_Root();
 
 	let Plan = Gate_Plan(&Root);
@@ -291,23 +272,18 @@ fn RunWithRunsOnlyPlannedStagesAndDryRunRunsNothing() {
 
 	let Dry = Run_With(
 		&Root,
-
 		&Plan,
-
 		true,
-
 		|_| {
 			Called.set(true);
 
 			Ok(None)
 		},
-
 		|_| {
 			Called.set(true);
 
 			Vec::new()
 		},
-
 		|_| {
 			Called.set(true);
 
@@ -328,11 +304,8 @@ fn RunWithRunsOnlyPlannedStagesAndDryRunRunsNothing() {
 
 	let Report = Run_With(
 		&Temp,
-
 		&Plan,
-
 		false,
-
 		|Stages| {
 			Ran_Stages.push(
 				Stages.iter().map(|Each| Each.ID().to_string()).collect(),
@@ -340,7 +313,6 @@ fn RunWithRunsOnlyPlannedStagesAndDryRunRunsNothing() {
 
 			Ok(None)
 		},
-
 		|_| {
 			vec![LibraryMaintain::Gate::Outcome::GateOutcomeRow {
 				Name: String::from("gate"),
@@ -350,7 +322,6 @@ fn RunWithRunsOnlyPlannedStagesAndDryRunRunsNothing() {
 				Detail: String::from("ok"),
 			}]
 		},
-
 		|Tests| {
 			Ok(LibraryMaintain::Test::Impact::Summary {
 				Selected: Tests.Suites.len(),
@@ -371,12 +342,9 @@ fn RunWithRunsOnlyPlannedStagesAndDryRunRunsNothing() {
 
 	assert_eq!(
 		Ran_Stages[0],
-
 		vec![
 			String::from("gate"),
-
 			String::from("implementation"),
-
 			String::from("manual"),
 		]
 	);
@@ -390,23 +358,18 @@ fn RunWithRunsOnlyPlannedStagesAndDryRunRunsNothing() {
 
 	let Refused = Run_With(
 		&Busy_Temp,
-
 		&Plan,
-
 		false,
-
 		|_| {
 			Called.set(true);
 
 			Ok(None)
 		},
-
 		|_| {
 			Called.set(true);
 
 			Vec::new()
 		},
-
 		|_| {
 			Called.set(true);
 
@@ -425,7 +388,6 @@ fn RunWithRunsOnlyPlannedStagesAndDryRunRunsNothing() {
 
 #[test]
 fn LoopForwardsEventsRejectsStaleTicksAndFlushesThePlan() {
-
 	let Root = Repo_Root();
 
 	let mut Watch_Loop = Loop::New(&Root, Loop::Default_Options(), true);
@@ -437,7 +399,6 @@ fn LoopForwardsEventsRejectsStaleTicksAndFlushesThePlan() {
 			Path: Root.join("Target").join("Knowledge.redb"),
 			Kind: Hosted::Watch::Kind::Modify,
 		}),
-
 		Hosted::Watch::Submit_Outcome::Ignored
 	);
 
@@ -446,7 +407,6 @@ fn LoopForwardsEventsRejectsStaleTicksAndFlushesThePlan() {
 			Path: Root.join("Element/Maintain/Configuration/Source/Gate.rs"),
 			Kind: Hosted::Watch::Kind::Modify,
 		}),
-
 		Hosted::Watch::Submit_Outcome::Accepted
 	);
 
@@ -463,7 +423,6 @@ fn LoopForwardsEventsRejectsStaleTicksAndFlushesThePlan() {
 
 #[test]
 fn UnchangedCycleSkipsImpactPersistAndVerificationPrune() {
-
 	let _Serial = TestSupport::Serial::Fn();
 
 	LibraryMaintain::Validate::Incremental::Reset_Prune_State();
@@ -483,7 +442,6 @@ fn UnchangedCycleSkipsImpactPersistAndVerificationPrune() {
 
 	assert_eq!(
 		LibraryMaintain::Build::Watch::Invalidate_Plan(&Temp, &Plan, false),
-
 		0
 	);
 
@@ -530,7 +488,6 @@ fn UnchangedCycleSkipsImpactPersistAndVerificationPrune() {
 
 #[test]
 fn WatchPruneLeavesOwnedNamespacesToTheirOwnPasses() {
-
 	let _Serial = TestSupport::Serial::Fn();
 
 	LibraryMaintain::Validate::Incremental::Reset_Prune_State();
@@ -543,22 +500,15 @@ fn WatchPruneLeavesOwnedNamespacesToTheirOwnPasses() {
 
 	for (Namespace, Name) in [
 		("maintain-gate", "Corrupt_Gate"),
-
 		("maintain-typescript-validity", "Corrupt_TypeScript"),
-
 		("maintain-validate", "Corrupt_Validate"),
-
 		("maintain-validate-certificate", "Corrupt_Certificate"),
-
 		("maintain-test", "Corrupt_Test"),
 	] {
 		let Key = Hosted::Cache::Key::Key::Of(
 			Namespace,
-
 			Name,
-
 			"producer-corrupt",
-
 			"source-corrupt",
 		)
 		.expect("corrupt key");
@@ -591,11 +541,8 @@ fn WatchPruneLeavesOwnedNamespacesToTheirOwnPasses() {
 
 	for (Namespace, Name) in [
 		("maintain-gate", "Corrupt_Gate"),
-
 		("maintain-typescript-validity", "Corrupt_TypeScript"),
-
 		("maintain-validate", "Corrupt_Validate"),
-
 		("maintain-validate-certificate", "Corrupt_Certificate"),
 	] {
 		assert!(
@@ -616,7 +563,6 @@ fn WatchPruneLeavesOwnedNamespacesToTheirOwnPasses() {
 
 #[test]
 fn WatchPlanAndReportProjectImpactClosureAndVerificationPrune() {
-
 	let Root = Repo_Root();
 
 	let Plan = Gate_Plan(&Root);
@@ -635,7 +581,6 @@ fn WatchPlanAndReportProjectImpactClosureAndVerificationPrune() {
 
 	assert_eq!(
 		Json["reasons"].as_array().map(Vec::len),
-
 		Some(Impact.Reasons.len())
 	);
 
@@ -643,19 +588,12 @@ fn WatchPlanAndReportProjectImpactClosureAndVerificationPrune() {
 
 	for Key in [
 		"artifacts",
-
 		"closure_shards",
-
 		"cross_owner",
-
 		"cross_shard",
-
 		"fact_families",
-
 		"impact_owners",
-
 		"producers",
-
 		"reasons",
 	] {
 		assert!(Json.get(Key).is_some(), "flat plan key {Key} missing");
@@ -663,7 +601,6 @@ fn WatchPlanAndReportProjectImpactClosureAndVerificationPrune() {
 
 	assert_eq!(
 		Json["impact_owners"].as_array().map(|Each| Each.len()),
-
 		Some(Impact.Owners.len())
 	);
 
@@ -783,7 +720,6 @@ fn WatchPlanAndReportProjectImpactClosureAndVerificationPrune() {
 
 	assert_eq!(
 		Json["verification_prune"]["schema"],
-
 		"Land.VerificationCachePrune/1"
 	);
 
@@ -879,7 +815,6 @@ fn WatchPlanAndReportProjectImpactClosureAndVerificationPrune() {
 
 #[test]
 fn WatchPruneRetiresStaleStageCheckpointsInOnePass() {
-
 	let _Serial = TestSupport::Serial::Fn();
 
 	LibraryMaintain::Validate::Incremental::Reset_Prune_State();
@@ -903,56 +838,38 @@ fn WatchPruneRetiresStaleStageCheckpointsInOnePass() {
 	let Stale_Identity =
 		LibraryMaintain::Validate::Incremental::Identity_From_Digests(
 			&Namespace,
-
 			"Maintain.Regenerate",
-
 			Stale,
-
 			"input",
-
 			"owner",
-
 			"gen",
-
 			"config",
 		)
 		.expect("stale identity");
 
 	assert!(LibraryMaintain::Validate::Incremental::Record(
 		Root,
-
 		&Stale_Identity,
-
 		"Maintain.Regenerate",
-
 		Stale,
 	));
 
 	let Active_Identity =
 		LibraryMaintain::Validate::Incremental::Identity_From_Digests(
 			&Namespace,
-
 			"Maintain.Regenerate",
-
 			&Active,
-
 			"input",
-
 			"owner",
-
 			"gen",
-
 			"config",
 		)
 		.expect("active identity");
 
 	assert!(LibraryMaintain::Validate::Incremental::Record(
 		Root,
-
 		&Active_Identity,
-
 		"Maintain.Regenerate",
-
 		&Active,
 	));
 
@@ -983,7 +900,6 @@ fn WatchPruneRetiresStaleStageCheckpointsInOnePass() {
 
 #[test]
 fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
-
 	let Shard = serde_json::json!({
 		"certificate_cache": serde_json::Value::Null,
 
@@ -1032,7 +948,6 @@ fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
 		Pipeline_Json["certificate_outcomes"]["outcomes"]
 			.as_array()
 			.map(Vec::len),
-
 		Some(0)
 	);
 
@@ -1052,7 +967,6 @@ fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
 		Pipeline_Lines[0]["certificate_outcomes"]["outcomes"]
 			.as_array()
 			.map(Vec::len),
-
 		Some(0)
 	);
 
@@ -1066,7 +980,6 @@ fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
 		Pipeline_Lines[2]["certificate_outcomes"]["outcomes"]
 			.as_array()
 			.map(Vec::len),
-
 		Some(0)
 	);
 
@@ -1098,7 +1011,6 @@ fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
 
 	assert_eq!(
 		Json["certificate_outcomes"]["outcomes"].as_array().map(Vec::len),
-
 		Some(0)
 	);
 
@@ -1118,7 +1030,6 @@ fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
 
 	assert_eq!(
 		Lines[0]["certificate_outcomes"]["outcomes"].as_array().map(Vec::len),
-
 		Some(0)
 	);
 
@@ -1130,7 +1041,6 @@ fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
 
 	assert_eq!(
 		Lines[2]["certificate_outcomes"]["outcomes"].as_array().map(Vec::len),
-
 		Some(0)
 	);
 
@@ -1171,7 +1081,6 @@ fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
 
 #[test]
 fn FailedCachedCycleClearsStalePruneSnapshotsAndReportsNull() {
-
 	let _Serial = TestSupport::Serial::Fn();
 
 	LibraryMaintain::Validate::Incremental::Reset_Prune_State();
@@ -1206,19 +1115,14 @@ fn FailedCachedCycleClearsStalePruneSnapshotsAndReportsNull() {
 
 	let _ = LibraryMaintain::Validate::Incremental::Prune_Except(
 		&Temp,
-
 		&[],
-
 		None,
-
 		LibraryMaintain::Validate::Incremental::Maximum_Entries,
 	);
 
 	let _ = LibraryMaintain::Build::Package::Cache::Prune(
 		&Temp,
-
 		None,
-
 		LibraryMaintain::Build::Package::Cache::Maximum_Entries,
 	);
 
@@ -1254,7 +1158,6 @@ fn FailedCachedCycleClearsStalePruneSnapshotsAndReportsNull() {
 	assert_eq!(
 		LibraryMaintain::Validate::Incremental::Last_Prune()
 			.expect("repopulated prune snapshot"),
-
 		Repopulated
 	);
 
@@ -1267,7 +1170,6 @@ fn FailedCachedCycleClearsStalePruneSnapshotsAndReportsNull() {
 
 #[test]
 fn WatchReportJSONLOrdersObservabilityImpactAndVerificationRows() {
-
 	let Prune = LibraryMaintain::Validate::Incremental::Prune_Report {
 		Scanned: 1,
 
@@ -1334,7 +1236,6 @@ fn WatchReportJSONLOrdersObservabilityImpactAndVerificationRows() {
 
 	assert_eq!(
 		Json["verification_prune"]["schema"],
-
 		"Land.VerificationCachePrune/1"
 	);
 
@@ -1381,7 +1282,6 @@ fn WatchReportJSONLOrdersObservabilityImpactAndVerificationRows() {
 
 #[test]
 fn ScenarioOutcomesFoldRunnerErrorsIntoScenarioGateOutcomes() {
-
 	let Root = Repo_Root();
 
 	assert!(
@@ -1391,9 +1291,7 @@ fn ScenarioOutcomesFoldRunnerErrorsIntoScenarioGateOutcomes() {
 
 	let Outcomes = LibraryMaintain::Build::Watch::Scenario_Outcomes(
 		&Root,
-
 		&[String::from("unknown-watch-scenario")],
-
 		true,
 	);
 
@@ -1408,7 +1306,6 @@ fn ScenarioOutcomesFoldRunnerErrorsIntoScenarioGateOutcomes() {
 
 #[test]
 fn SuccessfulChangedCyclePopulatesImpactPruneAndSnapshots() {
-
 	let _Serial = TestSupport::Serial::Fn();
 
 	LibraryMaintain::Validate::Incremental::Reset_Prune_State();
@@ -1473,7 +1370,6 @@ fn SuccessfulChangedCyclePopulatesImpactPruneAndSnapshots() {
 	assert_eq!(
 		LibraryMaintain::Validate::Incremental::Last_Prune()
 			.expect("cycle prune snapshot"),
-
 		Prune
 	);
 
@@ -1509,7 +1405,6 @@ fn SuccessfulChangedCyclePopulatesImpactPruneAndSnapshots() {
 
 	assert_eq!(
 		Lines.iter().filter(|Each| Each["kind"] == "shard-provenance").count(),
-
 		1
 	);
 
@@ -1518,7 +1413,6 @@ fn SuccessfulChangedCyclePopulatesImpactPruneAndSnapshots() {
 			.iter()
 			.filter(|Each| Each["kind"] == "certificate-outcomes")
 			.count(),
-
 		1
 	);
 
@@ -1529,7 +1423,6 @@ fn SuccessfulChangedCyclePopulatesImpactPruneAndSnapshots() {
 			&& Each["impact"]["schema"] == "Land.ImpactClosure/1"
 			&& Each["verification_prune"]["failed"] == 0
 			&& Each["shard_provenance"].is_object()
-
 			&& Each["certificate_outcomes"].is_object()
 	}));
 
@@ -1542,7 +1435,6 @@ fn SuccessfulChangedCyclePopulatesImpactPruneAndSnapshots() {
 
 #[test]
 fn BypassCycleRunClearsSnapshotsAndReportsNullPrune() {
-
 	let _Serial = TestSupport::Serial::Fn();
 
 	LibraryMaintain::Validate::Incremental::Reset_Prune_State();
@@ -1577,19 +1469,14 @@ fn BypassCycleRunClearsSnapshotsAndReportsNullPrune() {
 
 	let _ = LibraryMaintain::Validate::Incremental::Prune_Except(
 		&Temp,
-
 		&[],
-
 		None,
-
 		LibraryMaintain::Validate::Incremental::Maximum_Entries,
 	);
 
 	let _ = LibraryMaintain::Build::Package::Cache::Prune(
 		&Temp,
-
 		None,
-
 		LibraryMaintain::Build::Package::Cache::Maximum_Entries,
 	);
 
@@ -1627,7 +1514,6 @@ fn BypassCycleRunClearsSnapshotsAndReportsNullPrune() {
 
 #[test]
 fn DryRunCycleLeavesSnapshotsAndMetricsUntouched() {
-
 	let _Serial = TestSupport::Serial::Fn();
 
 	LibraryMaintain::Validate::Incremental::Reset_Prune_State();
@@ -1648,19 +1534,14 @@ fn DryRunCycleLeavesSnapshotsAndMetricsUntouched() {
 
 	let _ = LibraryMaintain::Validate::Incremental::Prune_Except(
 		&Temp,
-
 		&[],
-
 		None,
-
 		LibraryMaintain::Validate::Incremental::Maximum_Entries,
 	);
 
 	let _ = LibraryMaintain::Build::Package::Cache::Prune(
 		&Temp,
-
 		None,
-
 		LibraryMaintain::Build::Package::Cache::Maximum_Entries,
 	);
 
@@ -1689,13 +1570,11 @@ fn DryRunCycleLeavesSnapshotsAndMetricsUntouched() {
 
 	assert_eq!(
 		LibraryMaintain::Validate::Incremental::Last_Prune(),
-
 		Some(Seeded_Validate)
 	);
 
 	assert_eq!(
 		LibraryMaintain::Build::Package::Cache::Last_Prune(),
-
 		Some(Seeded_Package)
 	);
 
@@ -1714,7 +1593,6 @@ fn DryRunCycleLeavesSnapshotsAndMetricsUntouched() {
 
 #[test]
 fn SuccessfulBypassCycleReportsImpactWithoutPrune() {
-
 	let _Serial = TestSupport::Serial::Fn();
 
 	LibraryMaintain::Validate::Incremental::Reset_Prune_State();
@@ -1800,7 +1678,6 @@ fn SuccessfulBypassCycleReportsImpactWithoutPrune() {
 
 	assert_eq!(
 		Lines.iter().filter(|Each| Each["kind"] == "shard-provenance").count(),
-
 		1
 	);
 
@@ -1809,7 +1686,6 @@ fn SuccessfulBypassCycleReportsImpactWithoutPrune() {
 			.iter()
 			.filter(|Each| Each["kind"] == "certificate-outcomes")
 			.count(),
-
 		1
 	);
 
@@ -1819,9 +1695,7 @@ fn SuccessfulBypassCycleReportsImpactWithoutPrune() {
 		Each["kind"] == "watch"
 			&& Each["impact"]["schema"] == "Land.ImpactClosure/1"
 			&& Each["verification_prune"].is_null()
-
 			&& Each["shard_provenance"].is_object()
-
 			&& Each["certificate_outcomes"].is_object()
 	}));
 
@@ -1844,7 +1718,6 @@ fn SuccessfulBypassCycleReportsImpactWithoutPrune() {
 
 #[test]
 fn LoopPumpAgesEventsIntoReadyBatchAndDisposesClosed() {
-
 	let Clock = std::sync::Arc::new(Hosted::Time::Manual_Clock::New(0));
 
 	let Root = Repo_Root();
@@ -1864,7 +1737,6 @@ fn LoopPumpAgesEventsIntoReadyBatchAndDisposesClosed() {
 
 			Kind: Hosted::Watch::Kind::Modify,
 		}),
-
 		Hosted::Watch::Submit_Outcome::Ignored
 	);
 
@@ -1888,7 +1760,6 @@ fn LoopPumpAgesEventsIntoReadyBatchAndDisposesClosed() {
 
 			Kind: Hosted::Watch::Kind::Modify,
 		}),
-
 		Hosted::Watch::Submit_Outcome::Accepted
 	);
 
@@ -1908,7 +1779,6 @@ fn LoopPumpAgesEventsIntoReadyBatchAndDisposesClosed() {
 		Pump_Outcome::Ready { Batch, Result } => {
 			assert_eq!(
 				Batch.Paths,
-
 				vec![String::from(
 					"Element/Maintain/Configuration/Source/Gate.rs"
 				)]
@@ -1950,7 +1820,6 @@ fn LoopPumpAgesEventsIntoReadyBatchAndDisposesClosed() {
 
 			Kind: Hosted::Watch::Kind::Modify,
 		}),
-
 		Hosted::Watch::Submit_Outcome::Closed
 	);
 
@@ -1959,7 +1828,6 @@ fn LoopPumpAgesEventsIntoReadyBatchAndDisposesClosed() {
 
 #[test]
 fn RunWithFailedVerificationStopsBeforeTestsAndReportsFailure() {
-
 	let Root = Repo_Root();
 
 	let Plan = Gate_Plan(&Root);
@@ -1970,17 +1838,13 @@ fn RunWithFailedVerificationStopsBeforeTestsAndReportsFailure() {
 
 	let Report = Run_With(
 		&Temp,
-
 		&Plan,
-
 		false,
-
 		|Stages| {
 			assert_eq!(Stages.len(), 3);
 
 			Ok(None)
 		},
-
 		|_| {
 			vec![LibraryMaintain::Gate::Outcome::GateOutcomeRow {
 				Name: String::from("gate"),
@@ -1990,7 +1854,6 @@ fn RunWithFailedVerificationStopsBeforeTestsAndReportsFailure() {
 				Detail: String::from("failed"),
 			}]
 		},
-
 		|_| {
 			Test_Called.set(true);
 
@@ -2016,7 +1879,6 @@ fn RunWithFailedVerificationStopsBeforeTestsAndReportsFailure() {
 
 #[test]
 fn RunWithStageErrorPropagatesBeforeVerificationAndTests() {
-
 	let Root = Repo_Root();
 
 	let Plan = Gate_Plan(&Root);
@@ -2029,19 +1891,14 @@ fn RunWithStageErrorPropagatesBeforeVerificationAndTests() {
 
 	let Refused = Run_With(
 		&Temp,
-
 		&Plan,
-
 		false,
-
 		|_| Err(String::from("stage boom")),
-
 		|_| {
 			Verification_Called.set(true);
 
 			Vec::new()
 		},
-
 		|_| {
 			Test_Called.set(true);
 
@@ -2062,7 +1919,6 @@ fn RunWithStageErrorPropagatesBeforeVerificationAndTests() {
 
 #[test]
 fn RunWithTestErrorPropagatesAfterVerification() {
-
 	let Root = Repo_Root();
 
 	let Plan = Gate_Plan(&Root);
@@ -2073,19 +1929,14 @@ fn RunWithTestErrorPropagatesAfterVerification() {
 
 	let Refused = Run_With(
 		&Temp,
-
 		&Plan,
-
 		false,
-
 		|_| Ok(None),
-
 		|_| {
 			Verification_Called.set(true);
 
 			Vec::new()
 		},
-
 		|_| Err(String::from("test boom")),
 	);
 
@@ -2100,7 +1951,6 @@ fn RunWithTestErrorPropagatesAfterVerification() {
 
 #[test]
 fn ScenarioOutcomesRunSelftestScenarioAndHonorBypassCache() {
-
 	let _Serial = TestSupport::Serial::Fn();
 
 	LibraryMaintain::Validate::Incremental::Reset_Prune_State();
@@ -2113,9 +1963,7 @@ fn ScenarioOutcomesRunSelftestScenarioAndHonorBypassCache() {
 
 	TestSupport::Scratch::Write::Fn(
 		Root,
-
 		"Element/Maintain/Configuration/Source/Performance/Scenario/Watch.toml",
-
 		"Schema = \"land.scenario-runner.scenario/1\"\nID = \"watch-scenario\"\nAdapter = \"selftest\"\n\n[[Steps]]\nID = \"equal\"\nAction = \"assert\"\nArguments = { actual = '{\"value\":1}', assertions = '[{\"kind\":\"equal\",\"path\":\"value\",\"expected\":1}]' }\n",
 	);
 
@@ -2127,9 +1975,7 @@ fn ScenarioOutcomesRunSelftestScenarioAndHonorBypassCache() {
 
 	let First = LibraryMaintain::Build::Watch::Scenario_Outcomes(
 		Root,
-
 		&[ID.clone()],
-
 		false,
 	);
 
@@ -2143,9 +1989,7 @@ fn ScenarioOutcomesRunSelftestScenarioAndHonorBypassCache() {
 
 	let Cached = LibraryMaintain::Build::Watch::Scenario_Outcomes(
 		Root,
-
 		&[ID.clone()],
-
 		false,
 	);
 
@@ -2162,9 +2006,7 @@ fn ScenarioOutcomesRunSelftestScenarioAndHonorBypassCache() {
 
 	TestSupport::Scratch::Write::Fn(
 		Root,
-
 		"Element/Maintain/Configuration/Source/Performance/Scenario/WatchFail.toml",
-
 		"Schema = \"land.scenario-runner.scenario/1\"\nID = \"watch-failing\"\nAdapter = \"selftest\"\n\n[[Steps]]\nID = \"equal\"\nAction = \"assert\"\nArguments = { actual = '{\"value\":1}', assertions = '[{\"kind\":\"equal\",\"path\":\"value\",\"expected\":2}]' }\n",
 	);
 
@@ -2177,9 +2019,7 @@ fn ScenarioOutcomesRunSelftestScenarioAndHonorBypassCache() {
 
 	let Failed = LibraryMaintain::Build::Watch::Scenario_Outcomes(
 		Root,
-
 		&[Fail_ID],
-
 		false,
 	);
 
@@ -2210,7 +2050,6 @@ fn ScenarioOutcomesRunSelftestScenarioAndHonorBypassCache() {
 
 #[test]
 fn RunWithUnchangedPlanSkipsLockAndExecutors() {
-
 	let Root = Repo_Root();
 
 	let Plan =
@@ -2227,23 +2066,18 @@ fn RunWithUnchangedPlanSkipsLockAndExecutors() {
 
 	let Report = Run_With(
 		&Temp,
-
 		&Plan,
-
 		false,
-
 		|_| {
 			Called.set(true);
 
 			Ok(None)
 		},
-
 		|_| {
 			Called.set(true);
 
 			Vec::new()
 		},
-
 		|_| {
 			Called.set(true);
 
@@ -2281,7 +2115,6 @@ fn RunWithUnchangedPlanSkipsLockAndExecutors() {
 
 #[test]
 fn PlanAccessorsMatchStageWorkAndVerificationProjection() {
-
 	let Root = Repo_Root();
 
 	let Plan = Gate_Plan(&Root);
@@ -2294,13 +2127,11 @@ fn PlanAccessorsMatchStageWorkAndVerificationProjection() {
 
 	assert_eq!(
 		Plan.Stage_Keys(),
-
 		Plan.Stages.iter().map(|Each| Each.Key.clone()).collect::<Vec<_>>()
 	);
 
 	assert_eq!(
 		Plan.Stage_IDs(),
-
 		Plan.Stages
 			.iter()
 			.map(|Each| Each.Stage.ID().to_string())
@@ -2309,7 +2140,6 @@ fn PlanAccessorsMatchStageWorkAndVerificationProjection() {
 
 	assert_eq!(
 		Plan.Stage_Keys(),
-
 		Json_Stages
 			.iter()
 			.map(|Each| Each["key"].as_str().unwrap_or("").to_string())
@@ -2318,7 +2148,6 @@ fn PlanAccessorsMatchStageWorkAndVerificationProjection() {
 
 	assert_eq!(
 		Plan.Stage_IDs(),
-
 		Json_Stages
 			.iter()
 			.map(|Each| Each["id"].as_str().unwrap_or("").to_string())
@@ -2327,7 +2156,6 @@ fn PlanAccessorsMatchStageWorkAndVerificationProjection() {
 
 	assert_eq!(
 		Plan.Validator_Names(),
-
 		Plan.Verification
 			.Validators
 			.iter()
@@ -2337,7 +2165,6 @@ fn PlanAccessorsMatchStageWorkAndVerificationProjection() {
 
 	assert_eq!(
 		Plan.Gate_Names(),
-
 		Plan.Verification
 			.Gates
 			.iter()
@@ -2347,7 +2174,6 @@ fn PlanAccessorsMatchStageWorkAndVerificationProjection() {
 
 	assert_eq!(
 		Plan.Scenario_Names(),
-
 		Plan.Verification
 			.Scenarios
 			.iter()
@@ -2357,7 +2183,6 @@ fn PlanAccessorsMatchStageWorkAndVerificationProjection() {
 
 	assert_eq!(
 		Plan.Shard_Names(),
-
 		Plan.Verification
 			.Shards
 			.iter()

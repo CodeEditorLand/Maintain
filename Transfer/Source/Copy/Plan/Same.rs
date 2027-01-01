@@ -1,8 +1,7 @@
 //! # Transfer::Copy::Plan::Same: Whether two paths hold the same bytes, with an absent side counting no.
 
 /// Whether two paths hold the same bytes, with an absent side counting no.
-pub(crate) fn Fn(Left:&Path, Right:&Path) -> ErrorResultType<bool> {
-
+pub(crate) fn Fn(Left: &Path, Right: &Path) -> ErrorResultType<bool> {
 	let Source = fs::read(Left).map_err(RuntimeErrorEnum::IO)?;
 
 	let Target = M!(Take_Ok(fs::read(Right), Each, Cause, {
@@ -16,15 +15,7 @@ pub(crate) fn Fn(Left:&Path, Right:&Path) -> ErrorResultType<bool> {
 	Ok(Source == Target)
 }
 
-use std::{
-	fs,
-	io,
-	path::Path,
-};
+use std::{fs, io, path::Path};
 
 use prun::Crawl::Request::Respect;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

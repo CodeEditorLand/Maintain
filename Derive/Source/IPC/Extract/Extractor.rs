@@ -11,18 +11,17 @@
 
 /// The selection pass.
 pub struct ExtractExtractorRowType<'a> {
-
 	/// The exact source text, for annotation slices.
-	pub Text:&'a str,
+	pub Text: &'a str,
 
 	/// The constant that names the channel.
-	pub Constant:&'a str,
+	pub Constant: &'a str,
 
 	/// The class that declares the call site.
-	pub Class:&'a str,
+	pub Class: &'a str,
 
 	/// The method to extract.
-	pub Method:&'a str,
+	pub Method: &'a str,
 }
 
 #[path = "Extractor/ImplVisit.rs"]

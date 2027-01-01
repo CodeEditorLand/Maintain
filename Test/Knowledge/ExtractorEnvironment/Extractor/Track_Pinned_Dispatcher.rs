@@ -5,7 +5,6 @@
 /// `Other` form for an unclassified predicate.
 #[test]
 fn Track_Pinned_Dispatcher() {
-
 	let Root = crate::Support::Root::Fn().join(
 		"../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
 	);
@@ -47,9 +46,7 @@ fn Track_Pinned_Dispatcher() {
 			.expect("FileWatcher is a domain")
 			.Operation
 			.len(),
-
 		7,
-
 		"seven arms are implemented"
 	);
 
@@ -63,17 +60,13 @@ fn Track_Pinned_Dispatcher() {
 
 	assert_eq!(
 		Selection.Unimplemented.len(),
-
 		0,
-
 		"no literal claims are visible through the claims table"
 	);
 
 	assert_eq!(
 		Selection.Unclaimed.len(),
-
 		7,
-
 		"every implemented FileWatcher arm is unclaimed through the claims \
 		 table"
 	);
@@ -83,7 +76,6 @@ fn Track_Pinned_Dispatcher() {
 	// predicate. The retired Git effect domain is no longer a domain.
 	assert!(
 		Domains.iter().all(|Each| Each.Name != "Git"),
-
 		"the Git effect domain is retired; git execution is owned by the SCM host boundary"
 	);
 
@@ -94,8 +86,9 @@ fn Track_Pinned_Dispatcher() {
 			.expect("Grove is a domain")
 			.Predicate
 			.iter()
-			.any(|Each| matches!(Each, Predicate::ProjectPredicateEnum::Prefix(_))),
-
+			.any(|Each| {
+				matches!(Each, Predicate::ProjectPredicateEnum::Prefix(_))
+			}),
 		"a claims-table predicate is not a literal Prefix"
 	);
 
@@ -106,23 +99,18 @@ fn Track_Pinned_Dispatcher() {
 		.expect("Shim is a domain");
 
 	assert!(
-		Shim.Predicate
-			.iter()
-			.any(|Each| matches!(Each, Predicate::ProjectPredicateEnum::Other(_))),
-
+		Shim.Predicate.iter().any(|Each| {
+			matches!(Each, Predicate::ProjectPredicateEnum::Other(_))
+		}),
 		"Gate::Enabled::Fn() is an unclassified predicate and becomes Other"
 	);
 
 	assert!(
-		Shim.Predicate
-			.iter()
-			.all(|Each| !matches!(Each, Predicate::ProjectPredicateEnum::Prefix(_))),
-
+		Shim.Predicate.iter().all(|Each| {
+			!matches!(Each, Predicate::ProjectPredicateEnum::Prefix(_))
+		}),
 		"an unclassified form is never guessed as a prefix"
 	);
 }
 
-use ::DeriveTrack::Track::{
-	Extract as TrackExtract,
-	Project::Predicate,
-};
+use ::DeriveTrack::Track::{Extract as TrackExtract, Project::Predicate};

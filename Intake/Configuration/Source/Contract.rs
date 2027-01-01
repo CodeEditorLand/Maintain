@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema::Const`, `Limit::Const`, `ArtifactLimit::Const`,
-//!   `RequireLimit::Const`, `Tracked::Const` and `Result::ContractResultType`: the exchange
-//!   protocol constants and the refusal result alias.
+//!   `RequireLimit::Const`, `Tracked::Const` and `Result::ContractResultType`:
+//!   the exchange protocol constants and the refusal result alias.
 //!
 //! ## Limits
 //!

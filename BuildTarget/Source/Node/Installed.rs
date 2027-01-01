@@ -3,11 +3,10 @@
 /// The numeric Node majors installed under `Element/SideCar/<triple>/NODE`,
 /// sorted ascending. A major counts only when its directory holds the host
 /// Node executable; a non-numeric directory is ignored.
-pub fn Fn(Root:&Path, Triple:&str) -> Vec<u32> {
-
+pub fn Fn(Root: &Path, Triple: &str) -> Vec<u32> {
 	let Directory = Root.join("Element/SideCar").join(Triple).join("NODE");
 
-	let mut Majors:Vec<u32> = Hosted::Walk::Entries::Fn(&Directory)
+	let mut Majors: Vec<u32> = Hosted::Walk::Entries::Fn(&Directory)
 		.into_iter()
 		.filter_map(|Entry| {
 			let Name = Entry.file_name()?.to_string_lossy().to_string();

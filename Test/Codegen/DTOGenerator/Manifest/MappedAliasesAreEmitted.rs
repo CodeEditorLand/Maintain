@@ -3,7 +3,6 @@
 /// Every Mapped row appears as a Rust alias in its family's Mountain output.
 #[test]
 fn MappedAliasesAreEmitted() {
-
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Project = DeriveDTO::DTO::Derive::Surface::Fn::Fn(&Root)
@@ -14,13 +13,11 @@ fn MappedAliasesAreEmitted() {
 	assert_eq!(Manifest.Mapped.len(), 22, "Mapped DTO rows");
 
 	for Row in &Manifest.Mapped {
-		let Parts:Vec<&str> = Row.Common.split("::").collect();
+		let Parts: Vec<&str> = Row.Common.split("::").collect();
 
 		assert!(
 			Parts.len() >= 3 && Parts[1] == "DTO",
-
 			"mapped Common target shape: {}",
-
 			Row.Common
 		);
 
@@ -34,11 +31,8 @@ fn MappedAliasesAreEmitted() {
 
 		let Alias = format!(
 			"pub type {} = Common::{}::DTO::{};",
-
 			Row.Struct,
-
 			Parts[0],
-
 			Parts[2..].join("::")
 		);
 
@@ -48,9 +42,7 @@ fn MappedAliasesAreEmitted() {
 					panic!("{}: {Cause}", Family.Outputs.Mountain)
 				})
 				.contains(&Alias),
-
 			"{} is missing alias `{Alias}`",
-
 			Family.Outputs.Mountain
 		);
 	}

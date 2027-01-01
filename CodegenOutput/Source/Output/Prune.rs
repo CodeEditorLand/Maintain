@@ -35,27 +35,30 @@
 /// Returns `Enum::Manifest` prefixed with `Label` when the directory manifest
 /// cannot be read or a stale file cannot be deleted.
 pub fn Fn(
-	Directory:&Path,
+	Directory: &Path,
 
-	Keep:&[String],
+	Keep: &[String],
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Label:&str,
+	Label: &str,
 ) -> ErrorResultType<bool> {
-
 	if !Directory.is_dir() {
 		return Ok(false);
 	}
 
 	let Manifest =
 		Hosted::Digest::Tree::Manifest(Directory).map_err(|Why| {
-			RuntimeErrorEnum::Manifest(format!("{Label}: stale output scan: {Why}"))
+			RuntimeErrorEnum::Manifest(format!(
+				"{Label}: stale output scan: {Why}"
+			))
 		})?;
 
 	let Rows =
 		Hosted::Digest::Tree::Parse_Manifest(&Manifest).map_err(|Why| {
-			RuntimeErrorEnum::Manifest(format!("{Label}: stale output manifest: {Why}"))
+			RuntimeErrorEnum::Manifest(format!(
+				"{Label}: stale output manifest: {Why}"
+			))
 		})?;
 
 	let mut Changed = false;
@@ -67,13 +70,16 @@ pub fn Fn(
 
 		let At = Directory.join(&Relative);
 
-		let Effect = Effect::GenerationEffect::Delete { Path:At.display().to_string() };
+		let Effect =
+			Effect::GenerationEffect::Delete { Path: At.display().to_string() };
 
 		let Outcome = ::Generator::Codegen::Engine::Emit::Apply::Fn(
 			&Effect, DryRun, None,
 		)
 		.map_err(|Why| {
-			RuntimeErrorEnum::Manifest(format!("{Label}: stale output `{Relative}`: {Why}"))
+			RuntimeErrorEnum::Manifest(format!(
+				"{Label}: stale output `{Relative}`: {Why}"
+			))
 		})?;
 
 		Changed |= Outcome.Changed;
@@ -123,5 +129,4 @@ mod Test {
 use std::path::Path;
 
 use Store::Build::Generation::Effect;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

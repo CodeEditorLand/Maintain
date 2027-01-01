@@ -11,14 +11,13 @@
 //!   shared contract.
 
 impl syn::parse::Parse for RawWire_Pair {
-
-	fn parse(Input:syn::parse::ParseStream) -> syn::Result<Self> {
+	fn parse(Input: syn::parse::ParseStream) -> syn::Result<Self> {
 		Ok(Self {
-			Variant:Input.parse()?,
+			Variant: Input.parse()?,
 
-			Arrow:Input.parse()?,
+			Arrow: Input.parse()?,
 
-			Wire:Input.parse()?,
+			Wire: Input.parse()?,
 		})
 	}
 }

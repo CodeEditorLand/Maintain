@@ -11,5 +11,5 @@
 //!   `Declare_All::Fn` does not discover needs.
 
 /// The needs the build declares: `(Element, From, Kind, Variant)`.
-pub(in crate::Claim) const Const:&[(&str, &str, &str, &str)] =
+pub(in crate::Claim) const Const: &[(&str, &str, &str, &str)] =
 	&[("Mountain", "Sky", "Pages", "")];

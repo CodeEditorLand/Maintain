@@ -3,17 +3,18 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the rows and the
-//!   ExtHost protocol projection through `DeriveReverse::Reverse::Fn::Derive`, render
-//!   every output, write
+//!   ExtHost protocol projection through `DeriveReverse::Reverse::Fn::Derive`,
+//!   render every output, write
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts`,
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts` and
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseProtocol.ts` through
-//!   `Generator::Codegen::Engine::Emit::Write`, and write the `RouteFacts` section of
-//!   `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts` only when
-//!   their bytes differ and `DryRun` is false; the shared write stage gates
-//!   each changed emitted `.ts` output once at its real path.
+//!   `Generator::Codegen::Engine::Emit::Write`, and write the `RouteFacts`
+//!   section of `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts`
+//!   only when their bytes differ and `DryRun` is false; the shared write stage
+//!   gates each changed emitted `.ts` output once at its real path.
 //! - `MUST` derive the facts, never read the committed `RouteFacts` as input
-//!   (mechanism: `DeriveReverse::Reverse::Fn::Derive` ignores the generated section).
+//!   (mechanism: `DeriveReverse::Reverse::Fn::Derive` ignores the generated
+//!   section).
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
 //!   and the policy write follows the `if DryRun` early return).
 //! - `MUST` validate the generated policy TypeScript only when the rendered
@@ -24,8 +25,8 @@
 //!   `Output::Batch::Bytes`/`Emit::Skip::Begin` with the canonical derived-row
 //!   material, renderer identity and producer before rendering; a hit whose
 //!   existing output still has its recorded SHA-256 skips rendering, validation
-//!   and writing, missed route/adapter/protocol files render concurrently on the
-//!   bounded ordered pool, then write in declaration order and record their
+//!   and writing, missed route/adapter/protocol files render concurrently on
+//!   the bounded ordered pool, then write in declaration order and record their
 //!   pre-render markers on a real run; the policy section renders and validates
 //!   only on its own miss.
 //! - Refuses a derivation, rendering, validation or write failure as
@@ -52,15 +53,13 @@
 /// Returns `Enum::Manifest` when the rows cannot be derived, rendered or
 /// validated, or the route cannot be written, and `Enum::IO` when the authored
 /// policy cannot be written.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
-
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let Derived = ::DeriveReverse::Reverse::Fn::Derive(LandRoot)?;
 
 	let Rows = &Derived.Rows;
 
 	let Routes_Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
 		"reverse-route",
-
 		Rows,
 	);
 
@@ -71,7 +70,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Current = Hosted::Scan::File::Text(&PolicyPath).map_err(|Why| {
 		RuntimeErrorEnum::Manifest(format!(
 			"reverse: cannot read `{}`: {Why}",
-
 			PolicyPath.display()
 		))
 	})?;
@@ -83,15 +81,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Protocol_Material =
 		::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
 			"reverse-protocol",
-
 			std::slice::from_ref(&Derived.Protocol),
 		);
 
 	let RouteChanged = ::CodegenOutput::Output::Batch::Bytes(
 		LandRoot,
-
 		DryRun,
-
 		vec![
 			::CodegenOutput::Output::Batch::Job {
 				At: TargetPath,
@@ -100,7 +95,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				Material: Routes_Material.clone(),
 				Render: Box::new(|| Ok(super::Render::Fn(Rows)?.into_bytes())),
 			},
-
 			::CodegenOutput::Output::Batch::Job {
 				At: AdaptersPath,
 				Producer: super::Constants::Producer::Const,
@@ -110,14 +104,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(super::RenderAdapters::Fn(Rows)?.into_bytes())
 				}),
 			},
-
 			::CodegenOutput::Output::Batch::Job {
 				At: ProtocolPath,
 				Producer: super::Constants::Producer::Const,
 				Renderer: "Codegen::Generator::Reverse::RenderProtocol/1",
 				Material: Protocol_Material,
 				Render: Box::new(|| {
-					Ok(super::RenderProtocol::Fn(&Derived.Protocol)?.into_bytes())
+					Ok(super::RenderProtocol::Fn(&Derived.Protocol)?
+						.into_bytes())
 				}),
 			},
 		],
@@ -126,19 +120,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Policy_Material =
 		::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
 			&Routes_Material,
-
 			&Hosted::Digest::Bytes::Fn(Current.as_bytes()),
 		]);
 
 	let PolicyChanged = match ::Generator::Codegen::Engine::Emit::Skip::Begin(
 		LandRoot,
-
 		&PolicyPath,
-
 		super::Constants::Producer::Const,
-
 		"Codegen::Generator::Reverse::RenderPolicy/1",
-
 		&Policy_Material,
 	) {
 		::Generator::Codegen::Engine::Emit::Skip::Decision::Hit => false,
@@ -152,7 +141,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				true => {
 					::Generator::Codegen::Engine::Table::Validate::Fn(
 						"ReversePolicy",
-
 						&PolicyText,
 					)?
 				},
@@ -161,7 +149,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 			};
 
 			if !DryRun && Changed {
-				std::fs::write(&PolicyPath, &PolicyText).map_err(RuntimeErrorEnum::IO)?;
+				std::fs::write(&PolicyPath, &PolicyText)
+					.map_err(RuntimeErrorEnum::IO)?;
 			}
 
 			Ticket.Record(DryRun);
@@ -175,4 +164,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

@@ -28,7 +28,6 @@
 /// Which staged tree a candidate resolves under.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Base {
-
 	/// The staged `Host/` directory.
 	Host,
 
@@ -39,7 +38,6 @@ pub enum Base {
 /// One candidate file relative to its base.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Candidate {
-
 	pub Base: Base,
 
 	pub Relative: String,
@@ -47,7 +45,6 @@ pub struct Candidate {
 
 /// Map one request pathname to candidate files under `Host/` or the Rest tree.
 pub fn Fn(Pathname: &str) -> Vec<Candidate> {
-
 	let Clean = match Decode(Pathname) {
 		Some(Clean) => Clean,
 
@@ -70,16 +67,12 @@ pub fn Fn(Pathname: &str) -> Vec<Candidate> {
 	if Clean == "/serve.js"
 		|| Clean == "/Host"
 		|| Clean.starts_with("/Host/")
-
 		|| Clean == "/out"
 		|| Clean.starts_with("/out/")
-
 		|| Clean == "/rewrite"
 		|| Clean.starts_with("/rewrite/")
-
 		|| Clean == "/Serve"
 		|| Clean.starts_with("/Serve/")
-
 	{
 		return Vec::new();
 	}
@@ -101,13 +94,9 @@ pub fn Fn(Pathname: &str) -> Vec<Candidate> {
 		}
 
 		if Rest.starts_with("extensions/")
-
 			|| Rest.starts_with("node_modules/")
-
 			|| Rest.starts_with("node_modules.asar/")
-
 			|| Rest.starts_with("resources/")
-
 			|| Rest == "product.json"
 			|| Rest == "package.json"
 			|| Rest == "extensions.manifest.json"
@@ -137,31 +126,22 @@ pub fn Fn(Pathname: &str) -> Vec<Candidate> {
 	if Clean.starts_with("/Static/") {
 		return vec![Make_Candidate(
 			Base::Host,
-
 			Clean.strip_prefix('/').unwrap_or(&Clean),
 		)];
 	}
 
 	if Clean.starts_with("/RestBundle/")
-
 		|| Clean.starts_with("/_astro/")
-
 		|| Clean.starts_with("/Bundled/")
-
 		|| Clean.starts_with("/Favicon/")
-
 		|| Clean.starts_with("/Isolation/")
-
 		|| Clean.starts_with("/Worker/")
-
 		|| Clean.starts_with("/Telemetry/")
-
 		|| Clean == "/Worker.js"
 		|| Clean == "/Manifest.json"
 	{
 		return vec![Make_Candidate(
 			Base::Host,
-
 			Clean.strip_prefix('/').unwrap_or(&Clean),
 		)];
 	}
@@ -169,7 +149,6 @@ pub fn Fn(Pathname: &str) -> Vec<Candidate> {
 	if Clean == "/product.json" {
 		return vec![
 			Make_Candidate(Base::Host, "product.json"),
-
 			Make_Candidate(Base::Tree, "product.json"),
 		];
 	}
@@ -178,19 +157,16 @@ pub fn Fn(Pathname: &str) -> Vec<Candidate> {
 
 	vec![
 		Make_Candidate(Base::Host, Relative),
-
 		Make_Candidate(Base::Tree, Relative),
 	]
 }
 
 fn Make_Candidate(Staged: Base, Relative: &str) -> Candidate {
-
 	Candidate { Base: Staged, Relative: Relative.to_string() }
 }
 
 /// Decode one percent-encoded pathname with `decodeURIComponent` semantics.
 fn Decode(Text: &str) -> Option<String> {
-
 	let Bytes = Text.as_bytes();
 
 	let mut Out: Vec<u8> = Vec::with_capacity(Bytes.len());
@@ -220,7 +196,6 @@ fn Decode(Text: &str) -> Option<String> {
 }
 
 fn Parse_Hex(Byte: u8) -> Option<u8> {
-
 	match Byte {
 		b'0'..=b'9' => Some(Byte - b'0'),
 
@@ -234,7 +209,6 @@ fn Parse_Hex(Byte: u8) -> Option<u8> {
 
 /// Validates one Candidate row: Relative is required.
 pub fn Validate_Candidate(Body: &Candidate) -> Result<(), String> {
-
 	if Body.Relative.trim().is_empty() {
 		return Err(String::from("ServeCandidate: Relative is required"));
 	}
@@ -245,13 +219,9 @@ pub fn Validate_Candidate(Body: &Candidate) -> Result<(), String> {
 // Canonical ServeCandidate Container kind (`Body = Candidate`).
 Carrier::Define_Container_Kind!(
 	CandidateKind,
-
 	"ServeCandidate",
-
 	Candidate,
-
 	Columns = ["Base", "Relative"],
-
 	Validate = Validate_Candidate
 );
 
@@ -259,12 +229,10 @@ Carrier::Define_Container_Kind!(
 pub type CandidateContainer = Carrier::Row<CandidateKind>;
 
 impl Candidate {
-
 	/// Wraps this Candidate row as one canonical Container row.
 	pub fn As_Container(&self) -> CandidateContainer {
 		CandidateContainer::From_Body(
 			format!("ServeCandidate:{}", self.Relative),
-
 			self.clone(),
 		)
 	}

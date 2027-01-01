@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender`; the parent module owns the
+//!   shared contract.
 
 /// Collect every reverse sender key in the Mountain source tree.
 ///
@@ -15,22 +15,22 @@
 ///
 /// Returns `Enum::IO` when a `.rs` file cannot be read and `Enum::Manifest`
 /// when a scan pattern does not compile.
-pub fn Fn(LandRoot:&Path) -> ErrorResultType<Found> {
-
+pub fn Fn(LandRoot: &Path) -> ErrorResultType<Found> {
 	let Root = LandRoot.join(Mountain);
 
 	let Patterns = Patterns::Fn()?;
 
-	let mut Files:Vec<PathBuf> = Vec::new();
+	let mut Files: Vec<PathBuf> = Vec::new();
 
 	Walk(&Root, &mut Files);
 
 	Files.sort();
 
-	let mut Out = Found { Keys:BBTreeMap::new(), Kinds:BBTreeMap::new() };
+	let mut Out = Found { Keys: BBTreeMap::new(), Kinds: BBTreeMap::new() };
 
 	for File in Files {
-		let Raw = Hosted::Scan::File::Text(&File).map_err(RuntimeErrorEnum::IO)?;
+		let Raw =
+			Hosted::Scan::File::Text(&File).map_err(RuntimeErrorEnum::IO)?;
 
 		if !Patterns.Prefilter.is_match(&Raw) {
 			continue;
@@ -55,24 +55,17 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Found> {
 
 				if let (Some(Prefix), (true, Suffix)) = (
 					Prefix,
-
 					Resolve_Method_Expr(
 						&Call.Args[2],
-
 						&Text,
-
 						Call.Index,
-
 						&Patterns,
 					),
 				) {
 					Add(
 						&mut Out,
-
 						&format!("{Prefix}${Suffix}"),
-
 						&Relative,
-
 						None,
 					);
 				}
@@ -82,15 +75,11 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Found> {
 
 			if let (true, Method) =
 				Resolve_Method_Expr(&Call.Args[1], &Text, Call.Index, &Patterns)
-
 			{
 				Add(
 					&mut Out,
-
 					&Method,
-
 					&Relative,
-
 					match Call.Name.contains("Notification") {
 						true => Some("Notification"),
 
@@ -113,15 +102,11 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Found> {
 
 			if let (true, Method) =
 				Resolve_Method_Expr(&Call.Args[1], &Text, Call.Index, &Patterns)
-
 			{
 				Add(
 					&mut Out,
-
 					&Method,
-
 					&Relative,
-
 					match Call.Name == "SendCocoonNotification"
 						|| Call.Name == "SendDocumentMetadata"
 					{
@@ -140,7 +125,6 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Found> {
 
 			if let (true, Method) =
 				Resolve_Method_Expr(&Call.Args[3], &Text, Call.Index, &Patterns)
-
 			{
 				Add(&mut Out, &Method, &Relative, Some("Request"));
 			}
@@ -153,7 +137,6 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Found> {
 
 			if let (true, Method) =
 				Resolve_Method_Expr(&Call.Args[2], &Text, Call.Index, &Patterns)
-
 			{
 				Add(&mut Out, &Method, &Relative, Some("Request"));
 			}
@@ -192,8 +175,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Found> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Reverse::Sender::{
 	Found::SenderFound as Found,

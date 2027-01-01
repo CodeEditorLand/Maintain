@@ -16,14 +16,12 @@
 
 /// A parsed Rust source text with its line-start byte offsets.
 pub struct ServiceGraphRustSource<'a> {
-
 	pub Text: &'a str,
 
 	pub Lines: Vec<usize>,
 }
 
 impl<'a> ServiceGraphRustSource<'a> {
-
 	/// Index the line starts of `Text`.
 	pub fn New(Text: &'a str) -> Self {
 		let mut Lines = vec![0usize];

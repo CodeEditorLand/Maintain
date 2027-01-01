@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Extract::Entry`; the parent module owns
-//!   the shared contract.
+//! - One leaf of `DeriveTransport::Transport::Extract::Entry`; the parent
+//!   module owns the shared contract.
 
 /// Read the typed HandlerRegistry table rows.
 ///
@@ -15,8 +15,7 @@
 ///
 /// Returns `Enum::Manifest` when the table is unreadable, does not parse or
 /// has no `HANDLERS` const.
-pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Handler>> {
-
+pub fn Fn(LandRoot: &Path) -> ErrorResultType<Vec<Handler>> {
 	let Text = Read(LandRoot, HandlerRegistryPath)?;
 
 	let Rows = Table(&Text, HandlerRegistryPath, "HANDLERS")
@@ -26,13 +25,13 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Handler>> {
 		.iter()
 		.map(|Row| {
 			Handler {
-				FunctionName:Cell(Row, "FunctionName"),
+				FunctionName: Cell(Row, "FunctionName"),
 
-				WireName:Cell(Row, "WireName"),
+				WireName: Cell(Row, "WireName"),
 
-				File:Cell(Row, "File"),
+				File: Cell(Row, "File"),
 
-				Module:Cell(Row, "Module"),
+				Module: Cell(Row, "Module"),
 			}
 		})
 		.collect())
@@ -40,7 +39,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Handler>> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Transport::Extract::{
 	Path::HandlerRegistry::Const as HandlerRegistryPath,

@@ -4,7 +4,6 @@
 /// no-op the second time.
 #[test]
 fn Moves_The_Store_And_Leaves_A_Working_Pointer() {
-
 	let At = crate::Support::Scratch::Fn("absorb");
 
 	let Handle = crate::Support::Opened::Fn(&At);
@@ -24,7 +23,6 @@ fn Moves_The_Store_And_Leaves_A_Working_Pointer() {
 
 	fs::write(
 		At.join(".gitmodules"),
-
 		"[submodule \"Sub\"]\n\tpath = Sub\n\turl = ./Sub\n",
 	)
 	.expect("gitmodules");
@@ -36,29 +34,29 @@ fn Moves_The_Store_And_Leaves_A_Working_Pointer() {
 
 		Index
 			.add(&git2::IndexEntry {
-				ctime:git2::IndexTime::new(0, 0),
+				ctime: git2::IndexTime::new(0, 0),
 
-				dev:0,
+				dev: 0,
 
-				file_size:0,
+				file_size: 0,
 
-				flags:0,
+				flags: 0,
 
-				flags_extended:0,
+				flags_extended: 0,
 
-				gid:0,
+				gid: 0,
 
-				id:Head,
+				id: Head,
 
-				ino:0,
+				ino: 0,
 
-				mode:0o160000,
+				mode: 0o160000,
 
-				mtime:git2::IndexTime::new(0, 0),
+				mtime: git2::IndexTime::new(0, 0),
 
-				path:b"Sub".to_vec(),
+				path: b"Sub".to_vec(),
 
-				uid:0,
+				uid: 0,
 			})
 			.expect("add gitlink");
 
@@ -73,20 +71,15 @@ fn Moves_The_Store_And_Leaves_A_Working_Pointer() {
 
 	let Parent = Handle.head().ok().and_then(|Each| Each.peel_to_commit().ok());
 
-	let Parents:Vec<&git2::Commit> = Parent.iter().collect();
+	let Parents: Vec<&git2::Commit> = Parent.iter().collect();
 
 	Handle
 		.commit(
 			Some("HEAD"),
-
 			&Signature,
-
 			&Signature,
-
 			"submodule",
-
 			&Object,
-
 			&Parents,
 		)
 		.expect("commit");
@@ -106,9 +99,7 @@ fn Moves_The_Store_And_Leaves_A_Working_Pointer() {
 
 	assert_eq!(
 		Reopened.path().canonicalize().expect("canonical store"),
-
 		At.join(".git/modules/Sub").canonicalize().expect("canonical store"),
-
 		"the pointer resolves to the moved store"
 	);
 
@@ -116,9 +107,7 @@ fn Moves_The_Store_And_Leaves_A_Working_Pointer() {
 		Reopened
 			.workdir()
 			.map(|Each| Each.canonicalize().expect("canonical work tree")),
-
 		Some(Sub.canonicalize().expect("canonical work tree")),
-
 		"the moved store knows its work tree"
 	);
 
@@ -132,7 +121,4 @@ fn Moves_The_Store_And_Leaves_A_Working_Pointer() {
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};

@@ -4,7 +4,6 @@
 /// moves the identity.
 #[test]
 fn AMissingLockfileDegradesAndItsCreationMovesTheIdentity() {
-
 	let Package = TestSupport::Scratch::Dir::Fn("Maintain-Identity", "package");
 
 	let Lock = Package.join("Cargo.lock");
@@ -17,14 +16,21 @@ fn AMissingLockfileDegradesAndItsCreationMovesTheIdentity() {
 	assert!(Absent.Absent.iter().any(|Each| Each.ends_with("Cargo.lock")));
 
 	assert!(
-		Dependency::Fn(Schema::IdentitySchema::Current, Profile::IdentityProfile::Declared, &Absent)
-			.is_err()
+		Dependency::Fn(
+			Schema::IdentitySchema::Current,
+			Profile::IdentityProfile::Declared,
+			&Absent
+		)
+		.is_err()
 	);
 
 	let (Before, _) =
 		Capture::Fn(&Absent, Environment).expect("the capture still succeeds");
 
-	assert!(matches!(Before.Dependency, Coverage::IdentityCoverageEnum::Unresolved));
+	assert!(matches!(
+		Before.Dependency,
+		Coverage::IdentityCoverageEnum::Unresolved
+	));
 
 	std::fs::write(&Lock, "version = 4\n").expect("the lockfile is writable");
 

@@ -15,14 +15,14 @@
 //!   identity/version names its renderer, and the producer is the Sync
 //!   producer. A hit whose existing output still has its recorded SHA-256 skips
 //!   rendering and writing; every artefact is probed first, missed artefacts
-//!   render concurrently on the bounded ordered `Runtime::Pool::Ordered::Fn::Fn`
-//!   pool in declaration order, then write through the one write stage in
-//!   declaration order and record their pre-render markers on a real run. The
-//!   Sky channel mirror scans its channel rows first because they feed
-//!   `ChannelEvent` and the warnings, then keys the `SkyChannels.ts` template
-//!   render on the canonical row digest plus the authored template source
-//!   digest: a hit skips the template render while the rows still reach
-//!   `ChannelEvent` and `Warn`.
+//!   render concurrently on the bounded ordered
+//!   `Runtime::Pool::Ordered::Fn::Fn` pool in declaration order, then write
+//!   through the one write stage in declaration order and record their
+//!   pre-render markers on a real run. The Sky channel mirror scans its channel
+//!   rows first because they feed `ChannelEvent` and the warnings, then keys
+//!   the `SkyChannels.ts` template render on the canonical row digest plus the
+//!   authored template source digest: a hit skips the template render while the
+//!   rows still reach `ChannelEvent` and `Warn`.
 //! - `MUST` render every artefact before the first write, so a failure in one
 //!   generator leaves the tree untouched (mechanism: every `Begin` probe and
 //!   parallel miss render precedes the first `Emit::Write`).
@@ -53,7 +53,6 @@
 /// One independent Sync render task run on the bounded ordered pool.
 #[derive(Clone, Copy)]
 enum Render_Task {
-
 	SkyChannel,
 
 	Handler,
@@ -73,7 +72,6 @@ enum Render_Task {
 
 /// One rendered Sync artefact or channel plan.
 enum Rendered {
-
 	SkyChannel(String),
 
 	Handler(String),
@@ -93,7 +91,6 @@ enum Rendered {
 
 /// One artefact prepared before the first write.
 enum Prepared {
-
 	/// The pre-render cache verified the existing output: skip render and
 	/// write.
 	Hit(::Generator::Codegen::Engine::Emit::Struct::EngineEmit),
@@ -105,21 +102,22 @@ enum Prepared {
 
 /// Pair one pre-render decision with its rendered text (empty on a hit).
 fn Prepared_From(
-	At:&Path,
+	At: &Path,
 
-	Decision:Emit::Skip::Decision,
+	Decision: Emit::Skip::Decision,
 
-	Text:String,
+	Text: String,
 ) -> Prepared {
-
 	match Decision {
-		Emit::Skip::Decision::Hit => Prepared::Hit(
-			::Generator::Codegen::Engine::Emit::Struct::EngineEmit {
-				Path:At.to_path_buf(),
+		Emit::Skip::Decision::Hit => {
+			Prepared::Hit(
+				::Generator::Codegen::Engine::Emit::Struct::EngineEmit {
+					Path: At.to_path_buf(),
 
-				Changed:false,
-			},
-		),
+					Changed: false,
+				},
+			)
+		},
 
 		Emit::Skip::Decision::Miss(Ticket) => {
 			Prepared::Miss(Ticket, Text.into_bytes())
@@ -130,24 +128,19 @@ fn Prepared_From(
 /// Write one prepared artefact through the one write stage and record its
 /// pre-render marker on a real run.
 fn Emit_Prepared(
-	Prepared:Prepared,
+	Prepared: Prepared,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<::Generator::Codegen::Engine::Emit::Struct::EngineEmit> {
-
 	match Prepared {
 		Prepared::Hit(Emitted) => Ok(Emitted),
 
 		Prepared::Miss(Ticket, Bytes) => {
 			let Emitted = Emit::Write::Bytes::Fn(
 				Ticket.Path(),
-
 				Bytes,
-
 				super::Constants::Producer::Const,
-
 				DryRun,
-
 				None,
 			)?;
 
@@ -159,8 +152,7 @@ fn Emit_Prepared(
 }
 
 /// SHA-256 of one source directory tree through the shared provenance digest.
-fn Directory_Material(LandRoot:&Path, Relative:&str) -> String {
-
+fn Directory_Material(LandRoot: &Path, Relative: &str) -> String {
 	::Generator::Provenance::Digest::Directory(&LandRoot.join(Relative))
 		.map(|(SHA, _)| SHA)
 		.unwrap_or_default()
@@ -173,9 +165,9 @@ fn Directory_Material(LandRoot:&Path, Relative:&str) -> String {
 /// Returns `Enum::Manifest` when a source tree cannot be read, a scan yields
 /// no rows where the source requires them, or a generated file cannot be
 /// rendered, validated or written.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
-
-	let Stock_Channels = crate::Sync::Vocabulary::WireOwner::Fn::Stock_Rows(LandRoot)?;
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
+	let Stock_Channels =
+		crate::Sync::Vocabulary::WireOwner::Fn::Stock_Rows(LandRoot)?;
 
 	let Native_Host_Methods =
 		crate::Sync::Vocabulary::WireOwner::Fn::Native_Host_Methods(LandRoot)?;
@@ -243,14 +235,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		&Emit::Skip::Digest_File(
 			&LandRoot.join(Channel::Constants::Source::Const),
 		),
-
 		&Emit::Skip::Digest_File(
 			&LandRoot.join(Channel::Constants::Aliases::Const),
 		),
 	]);
 
 	let Route_Material = Emit::Skip::Digest_File(
-		&LandRoot.join(::DeriveChannel::Channel::Route::Constants::Source::Const),
+		&LandRoot
+			.join(::DeriveChannel::Channel::Route::Constants::Source::Const),
 	);
 
 	let Define_Material = Emit::Skip::Digest_File(
@@ -259,7 +251,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let Discard_Material = Emit::Skip::Digest_Material(&[&Directory_Material(
 		LandRoot,
-
 		Discard::Constants::Source::Const,
 	)]);
 
@@ -274,7 +265,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let SkyChannel_Material = Emit::Skip::Digest_Material(&[
 		SkyChannel_Row_Material.as_str(),
-
 		SkyChannel_Template_Material.as_str(),
 	]);
 
@@ -283,23 +273,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let SkyChannel_Decision = Emit::Skip::Begin(
 		LandRoot,
-
 		&SkyChannel_At,
-
 		super::Constants::Producer::Const,
-
 		"Codegen::Sync::Registry::SkyChannel::Render/1",
-
 		&SkyChannel_Material,
 	);
 
 	let ChannelEvent_Material = Emit::Skip::Digest_Material(&[
 		&Emit::Skip::Digest_Rows("sync-channel-event", &SkyChannelRows),
-
 		&Emit::Skip::Digest_File(
 			&LandRoot.join(ChannelEvent::Constants::ChannelSource::Const),
 		),
-
 		&Emit::Skip::Digest_File(
 			&LandRoot.join(ChannelEvent::Constants::SkyEventSource::Const),
 		),
@@ -309,13 +293,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let Handler_Decision = Emit::Skip::Begin(
 		LandRoot,
-
 		&Handler_At,
-
 		super::Constants::Producer::Const,
-
 		"Codegen::Sync::Vocabulary::Handler::Render/1",
-
 		&Handler_Material,
 	);
 
@@ -323,13 +303,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let SkyEvent_Decision = Emit::Skip::Begin(
 		LandRoot,
-
 		&SkyEvent_At,
-
 		super::Constants::Producer::Const,
-
 		"Codegen::Sync::Registry::SkyEvent::Render/1",
-
 		&SkyEvent_Material,
 	);
 
@@ -341,45 +317,31 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let Channel_Main_Decision = Emit::Skip::Begin(
 		LandRoot,
-
 		&Channel_Main_At,
-
 		super::Constants::Producer::Const,
-
 		"Codegen::Sync::Registry::Channel::RenderMain/1",
-
 		&Channel_Material,
 	);
 
 	let Channel_Compact_Decision = Emit::Skip::Begin(
 		LandRoot,
-
 		&Channel_Compact_At,
-
 		super::Constants::Producer::Const,
-
 		"Codegen::Sync::Registry::Channel::RenderCompact/1",
-
 		&Channel_Material,
 	);
 
 	let Channel_Table_Decision = Emit::Skip::Begin(
 		LandRoot,
-
 		&Channel_Table_At,
-
 		super::Constants::Producer::Const,
-
 		"Codegen::Sync::Registry::Channel::RenderTable/1",
-
 		&Channel_Material,
 	);
 
 	let Channel_Needs_Render = [
 		&Channel_Main_Decision,
-
 		&Channel_Compact_Decision,
-
 		&Channel_Table_Decision,
 	]
 	.iter()
@@ -390,28 +352,20 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let ChannelEvent_Decision = Emit::Skip::Begin(
 		LandRoot,
-
 		&ChannelEvent_At,
-
 		super::Constants::Producer::Const,
-
 		"Codegen::Sync::Registry::ChannelEvent::Render/1",
-
 		&ChannelEvent_Material,
 	);
 
-	let Route_At =
-		LandRoot.join(::DeriveChannel::Channel::Route::Constants::Destination::Const);
+	let Route_At = LandRoot
+		.join(::DeriveChannel::Channel::Route::Constants::Destination::Const);
 
 	let Route_Decision = Emit::Skip::Begin(
 		LandRoot,
-
 		&Route_At,
-
 		super::Constants::Producer::Const,
-
 		"Codegen::Sync::Registry::Route::Render/1",
-
 		&Route_Material,
 	);
 
@@ -419,13 +373,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let Define_Decision = Emit::Skip::Begin(
 		LandRoot,
-
 		&Define_At,
-
 		super::Constants::Producer::Const,
-
 		"Codegen::Sync::Vocabulary::Define::Render/1",
-
 		&Define_Material,
 	);
 
@@ -433,17 +383,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let Discard_Decision = Emit::Skip::Begin(
 		LandRoot,
-
 		&Discard_At,
-
 		super::Constants::Producer::Const,
-
 		"Codegen::Sync::Vocabulary::Discard::Render/1",
-
 		&Discard_Material,
 	);
 
-	let mut Tasks:Vec<Render_Task> = Vec::new();
+	let mut Tasks: Vec<Render_Task> = Vec::new();
 
 	if matches!(&SkyChannel_Decision, Emit::Skip::Decision::Miss(_)) {
 		Tasks.push(Render_Task::SkyChannel);
@@ -477,14 +423,15 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		Tasks.push(Render_Task::Discard);
 	}
 
-	let Rendered:Vec<Rendered> = ::Runtime::Pool::Ordered::Fn::Fn(
+	let Rendered: Vec<Rendered> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Tasks,
-
-		|Task:&Render_Task| -> ErrorResultType<Rendered> {
+		|Task: &Render_Task| -> ErrorResultType<Rendered> {
 			match *Task {
-				Render_Task::SkyChannel => Ok(Rendered::SkyChannel(
-					SkyChannel::Render::Fn(&SkyChannelRows)?,
-				)),
+				Render_Task::SkyChannel => {
+					Ok(Rendered::SkyChannel(SkyChannel::Render::Fn(
+						&SkyChannelRows,
+					)?))
+				},
 
 				Render_Task::Handler => {
 					Ok(Rendered::Handler(Handler::Fn::Fn(LandRoot)?.Text))
@@ -498,13 +445,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 					Ok(Rendered::Channel(Channel::Fn::Fn(LandRoot)?))
 				},
 
-				Render_Task::ChannelEvent => Ok(Rendered::ChannelEvent(
-					ChannelEvent::Fn::Fn(LandRoot, &SkyChannelRows)?.Text,
-				)),
+				Render_Task::ChannelEvent => {
+					Ok(Rendered::ChannelEvent(
+						ChannelEvent::Fn::Fn(LandRoot, &SkyChannelRows)?.Text,
+					))
+				},
 
-				Render_Task::Route => Ok(Rendered::Route(
-					::DeriveChannel::Channel::Route::Fn(LandRoot)?.Text,
-				)),
+				Render_Task::Route => {
+					Ok(Rendered::Route(
+						::DeriveChannel::Channel::Route::Fn(LandRoot)?.Text,
+					))
+				},
 
 				Render_Task::Define => {
 					Ok(Rendered::Define(Define::Fn::Fn(LandRoot)?.Text))
@@ -513,7 +464,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				Render_Task::Discard => {
 					Ok(Rendered::Discard(Discard::Fn::Fn(LandRoot)?.Text))
 				},
-
 			}
 		},
 	)?;
@@ -567,67 +517,67 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	// Every artefact is rendered above before the first write below.
 	let HandlerEmit = Emit_Prepared(
 		Prepared_From(&Handler_At, Handler_Decision, Handler_Text),
-
 		DryRun,
 	)?;
 
 	let SkyChannelEmit = Emit_Prepared(
 		Prepared_From(&SkyChannel_At, SkyChannel_Decision, SkyChannel_Text),
-
 		DryRun,
 	)?;
 
 	let SkyEventEmit = Emit_Prepared(
 		Prepared_From(&SkyEvent_At, SkyEvent_Decision, SkyEvent_Text),
-
 		DryRun,
 	)?;
 
 	let ChannelEmit = Emit_Prepared(
-		Prepared_From(&Channel_Main_At, Channel_Main_Decision, Channel_Main_Text),
-
+		Prepared_From(
+			&Channel_Main_At,
+			Channel_Main_Decision,
+			Channel_Main_Text,
+		),
 		DryRun,
 	)?;
 
 	let ChannelCompactEmit = Emit_Prepared(
 		Prepared_From(
 			&Channel_Compact_At,
-
 			Channel_Compact_Decision,
-
 			Channel_Compact_Text,
 		),
-
 		DryRun,
 	)?;
 
 	let ChannelTableEmit = Emit_Prepared(
-		Prepared_From(&Channel_Table_At, Channel_Table_Decision, Channel_Table_Text),
-
+		Prepared_From(
+			&Channel_Table_At,
+			Channel_Table_Decision,
+			Channel_Table_Text,
+		),
 		DryRun,
 	)?;
 
 	let ChannelEventEmit = Emit_Prepared(
-		Prepared_From(&ChannelEvent_At, ChannelEvent_Decision, ChannelEvent_Text),
-
+		Prepared_From(
+			&ChannelEvent_At,
+			ChannelEvent_Decision,
+			ChannelEvent_Text,
+		),
 		DryRun,
 	)?;
 
 	let RouteEmit = Emit_Prepared(
 		Prepared_From(&Route_At, Route_Decision, Route_Text),
-
 		DryRun,
 	)?;
 
 	let DefineEmit = Emit_Prepared(
 		Prepared_From(&Define_At, Define_Decision, Define_Text),
-
 		DryRun,
 	)?;
 
 	let DiscardEmit = Emit_Prepared(
 		Prepared_From(&Discard_At, Discard_Decision, Discard_Text),
-
 		DryRun,
 	)?;
 
@@ -639,7 +589,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	let ChannelMirrorChanged = Show::Fn(
 		"sync-channel-mirror",
-
 		&[ChannelEmit, ChannelCompactEmit, ChannelTableEmit],
 	);
 

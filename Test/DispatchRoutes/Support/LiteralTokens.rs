@@ -1,8 +1,7 @@
 //! # Test::DispatchRoutes::Support::LiteralTokens: Collect string literal tokens anywhere inside a pattern token stream.
 
 /// Collect string literal tokens anywhere inside a pattern token stream.
-pub(crate) fn Fn(Tokens:&proc_macro2::TokenStream, Found:&mut Vec<String>) {
-
+pub(crate) fn Fn(Tokens: &proc_macro2::TokenStream, Found: &mut Vec<String>) {
 	for Tree in Tokens.clone() {
 		match Tree {
 			proc_macro2::TokenTree::Literal(Value) => {

@@ -17,7 +17,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse`; the parent module owns the shared contract.
+//! - One leaf of `DeriveReverse::Reverse`; the parent module owns the shared
+//!   contract.
 
 /// Derive the reverse route rows and the ExtHost protocol projection from the
 /// protocol facts, senders and policy.
@@ -27,14 +28,14 @@
 /// Returns `Enum::Manifest` when the policy or Rest facts cannot be read or
 /// parsed, when a fact table is empty, when a route key has no derivable
 /// target or kind, or when a validation fails.
-pub fn Derive(LandRoot:&Path) -> ErrorResultType<Derived::Struct::ProjectDerived> {
-
+pub fn Derive(
+	LandRoot: &Path,
+) -> ErrorResultType<Derived::Struct::ProjectDerived> {
 	let PolicyFile = LandRoot.join(PolicyPath);
 
 	let Text = Hosted::Scan::File::Text(&PolicyFile).map_err(|Why| {
 		RuntimeErrorEnum::Manifest(format!(
 			"reverse: cannot read `{}`: {Why}",
-
 			PolicyFile.display()
 		))
 	})?;
@@ -47,9 +48,7 @@ pub fn Derive(LandRoot:&Path) -> ErrorResultType<Derived::Struct::ProjectDerived
 
 	let Proxies = ::Generator::Fact::Read::Fn(
 		&Knowledge,
-
 		ProxiesName,
-
 		Store::Contract::Proxy::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
@@ -62,9 +61,7 @@ pub fn Derive(LandRoot:&Path) -> ErrorResultType<Derived::Struct::ProjectDerived
 
 	let Schemas = ::Generator::Fact::Read::Fn(
 		&Knowledge,
-
 		SchemasName,
-
 		Store::Contract::Schema::Read,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
@@ -84,7 +81,7 @@ pub fn Derive(LandRoot:&Path) -> ErrorResultType<Derived::Struct::ProjectDerived
 	let Sender = Sender::Collect::Fn(LandRoot)
 		.map_err(|Why| RuntimeErrorEnum::Manifest(format!("reverse: {Why}")))?;
 
-	let mut Keys:BBTreeSet<String> = BBTreeSet::new();
+	let mut Keys: BBTreeSet<String> = BBTreeSet::new();
 
 	for Key in Sender.Keys.keys() {
 		if Policy.IntentionalUnmapped.contains_key(Key) {
@@ -134,16 +131,17 @@ pub fn Derive(LandRoot:&Path) -> ErrorResultType<Derived::Struct::ProjectDerived
 		}
 	}
 
-	let Legacy:BBTreeSet<String> = Policy.LegacyAlias.iter().cloned().collect();
+	let Legacy: BBTreeSet<String> =
+		Policy.LegacyAlias.iter().cloned().collect();
 
-	let KeyList:Vec<String> = Keys.iter().cloned().collect();
+	let KeyList: Vec<String> = Keys.iter().cloned().collect();
 
 	let Witness = Sender::Fn::Fn(LandRoot, &KeyList)
 		.map_err(|Why| RuntimeErrorEnum::Manifest(format!("reverse: {Why}")))?;
 
-	let mut Rows:Vec<Route::Struct::ProjectRoute> = Vec::new();
+	let mut Rows: Vec<Route::Struct::ProjectRoute> = Vec::new();
 
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 	for Key in &Keys {
 		let (Shape, Proxy, Authored) =
@@ -155,16 +153,14 @@ pub fn Derive(LandRoot:&Path) -> ErrorResultType<Derived::Struct::ProjectDerived
 			)));
 		}
 
-		let Shapes:Vec<&str> = Shape.split('|').collect();
+		let Shapes: Vec<&str> = Shape.split('|').collect();
 
-		let Proxies:Vec<&str> = Proxy.split('|').collect();
+		let Proxies: Vec<&str> = Proxy.split('|').collect();
 
 		if Shapes.len() != Proxies.len() {
 			return Err(RuntimeErrorEnum::Manifest(format!(
 				"reverse: `{Key}` has {} shapes and {} proxies",
-
 				Shapes.len(),
-
 				Proxies.len()
 			)));
 		}
@@ -184,7 +180,6 @@ pub fn Derive(LandRoot:&Path) -> ErrorResultType<Derived::Struct::ProjectDerived
 					.get(*One)
 					.map(|Each| Each.contains_key(*Method))
 					.unwrap_or(false)
-
 				{
 					return Err(RuntimeErrorEnum::Manifest(format!(
 						"reverse: `{Key}` method `{Method}` is not declared on `{One}`"
@@ -240,7 +235,6 @@ pub fn Derive(LandRoot:&Path) -> ErrorResultType<Derived::Struct::ProjectDerived
 			} else if Codecs
 				.iter()
 				.any(|Codec| Codec != "Value" && Codec != "Token")
-
 			{
 				String::from("Codec")
 			} else if Single {
@@ -250,13 +244,13 @@ pub fn Derive(LandRoot:&Path) -> ErrorResultType<Derived::Struct::ProjectDerived
 			};
 
 			Rows.push(Route::Struct::ProjectRoute {
-				Key:Key.clone(),
+				Key: Key.clone(),
 
 				Kind,
 
-				Shape:Shape.clone(),
+				Shape: Shape.clone(),
 
-				Proxy:Proxy.clone(),
+				Proxy: Proxy.clone(),
 
 				Family,
 
@@ -277,7 +271,7 @@ pub fn Derive(LandRoot:&Path) -> ErrorResultType<Derived::Struct::ProjectDerived
 		Left.Key.cmp(&Right.Key).then(Left.Kind.cmp(&Right.Kind))
 	});
 
-	Ok(Derived::Struct::ProjectDerived { Rows, Protocol:Projected })
+	Ok(Derived::Struct::ProjectDerived { Rows, Protocol: Projected })
 }
 
 /// Derive the reverse route rows from the protocol facts, senders and policy.
@@ -285,32 +279,32 @@ pub fn Derive(LandRoot:&Path) -> ErrorResultType<Derived::Struct::ProjectDerived
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when `Derive` refuses.
-pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Route::Struct::ProjectRoute>> {
-
+pub fn Fn(
+	LandRoot: &Path,
+) -> ErrorResultType<Vec<Route::Struct::ProjectRoute>> {
 	Ok(Derive(LandRoot)?.Rows)
 }
 
 /// Read the parameter names, DTO codecs and single-DTO marshalling flag from
 /// one Rest protocol signature.
-fn Parameters_And_Codecs(Signature:&str) -> (Vec<String>, Vec<String>, bool) {
-
+fn Parameters_And_Codecs(Signature: &str) -> (Vec<String>, Vec<String>, bool) {
 	let Start = match Signature.find('(') {
 		Some(Index) => Index,
 
 		None => return (Vec::new(), Vec::new(), false),
 	};
 
-	let Chars:Vec<char> = Signature[Start + 1..].chars().collect();
+	let Chars: Vec<char> = Signature[Start + 1..].chars().collect();
 
-	let mut Names:Vec<String> = Vec::new();
+	let mut Names: Vec<String> = Vec::new();
 
-	let mut Codecs:Vec<String> = Vec::new();
+	let mut Codecs: Vec<String> = Vec::new();
 
-	let mut Types:Vec<String> = Vec::new();
+	let mut Types: Vec<String> = Vec::new();
 
 	let mut Current = String::new();
 
-	let mut Depth:i32 = 0;
+	let mut Depth: i32 = 0;
 
 	for Char in Chars {
 		match Char {
@@ -340,7 +334,7 @@ fn Parameters_And_Codecs(Signature:&str) -> (Vec<String>, Vec<String>, bool) {
 
 	Push_Parameter(&Current, &mut Names, &mut Codecs, &mut Types);
 
-	let Non_Token:Vec<usize> = Codecs
+	let Non_Token: Vec<usize> = Codecs
 		.iter()
 		.enumerate()
 		.filter(|(_, Codec)| *Codec != "Token")
@@ -358,22 +352,21 @@ fn Parameters_And_Codecs(Signature:&str) -> (Vec<String>, Vec<String>, bool) {
 /// Push one parameter name, its DTO codec and its decoded type when the
 /// segment names a real argument.
 fn Push_Parameter(
-	Text:&str,
+	Text: &str,
 
-	Names:&mut Vec<String>,
+	Names: &mut Vec<String>,
 
-	Codecs:&mut Vec<String>,
+	Codecs: &mut Vec<String>,
 
-	Types:&mut Vec<String>,
+	Types: &mut Vec<String>,
 ) {
-
 	let Trimmed = Text.trim();
 
 	if Trimmed.is_empty() || Trimmed.starts_with("...") {
 		return;
 	}
 
-	let Name:String = Trimmed
+	let Name: String = Trimmed
 		.chars()
 		.take_while(|Each| {
 			Each.is_ascii_alphanumeric() || *Each == '_' || *Each == '$'
@@ -400,14 +393,12 @@ fn Push_Parameter(
 
 /// Whether one decoded protocol parameter type is a primitive whose payload
 /// stays in `Arguments` mode instead of whole-DTO `Single` mode.
-fn Primitive_Type(Type:&str) -> bool {
-
+fn Primitive_Type(Type: &str) -> bool {
 	let Head = Type
 		.trim()
 		.trim_start_matches('|')
-		.split(|Char:char| {
+		.split(|Char: char| {
 			Char.is_whitespace()
-
 				|| Char == '|'
 				|| Char == '&'
 				|| Char == '<'
@@ -418,7 +409,6 @@ fn Primitive_Type(Type:&str) -> bool {
 
 	matches!(
 		Head,
-
 		"string"
 			| "number"
 			| "boolean"
@@ -432,8 +422,7 @@ fn Primitive_Type(Type:&str) -> bool {
 }
 
 /// Select the existing DTO codec for one protocol parameter name and type.
-fn Codec_Of(Name:&str, Type:&str) -> String {
-
+fn Codec_Of(Name: &str, Type: &str) -> String {
 	match (Name, Type) {
 		("sourceControlHandle", "number") => String::from("SCMHandle"),
 
@@ -464,8 +453,7 @@ fn Codec_Of(Name:&str, Type:&str) -> String {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Reverse::{
 	Extract,

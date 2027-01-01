@@ -9,8 +9,7 @@
 //! - One leaf of `Manifest::Lock`; the parent module owns the shared contract.
 
 /// Whether `Left` names a higher release than `Right`.
-pub fn Fn(Left:&str, Right:&str) -> bool {
-
+pub fn Fn(Left: &str, Right: &str) -> bool {
 	let A = crate::Lock::Numbers::Fn(Left);
 
 	let B = crate::Lock::Numbers::Fn(Right);

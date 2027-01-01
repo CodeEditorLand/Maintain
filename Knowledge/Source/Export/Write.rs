@@ -11,15 +11,14 @@
 
 /// Write the metadata and the receipt into one database.
 pub(in crate::Export) fn Fn(
-	Export:&Path,
+	Export: &Path,
 
-	Key:&str,
+	Key: &str,
 
-	Bytes:&[u8],
+	Bytes: &[u8],
 
-	MetadataBytes:&[u8],
+	MetadataBytes: &[u8],
 ) -> ErrorResultType<()> {
-
 	match Export.parent() {
 		Some(Directory) => {
 			std::fs::create_dir_all(Directory).map_err(RuntimeErrorEnum::IO)?;
@@ -31,12 +30,9 @@ pub(in crate::Export) fn Fn(
 	Database::KnowledgeDatabase::Fn(Export)?.Publish(&[
 		(
 			Table::Foundation::Identity::Metadata::Const,
-
 			Table::Foundation::Identity::MetadataKey::Const,
-
 			MetadataBytes,
 		),
-
 		(Table::Structure::Record::Receipt::Const, Key, Bytes),
 	])?;
 
@@ -46,7 +42,6 @@ pub(in crate::Export) fn Fn(
 use std::path::Path;
 
 use Tabular::Storage::Table;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Database;

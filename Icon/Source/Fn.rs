@@ -12,7 +12,6 @@ pub fn Ensure(
 
 	Mode: crate::Set::Mode,
 ) -> Result<crate::Set::Report, String> {
-
 	let Source =
 		LandRoot.join("Element").join("Mountain").join(Variant.Source_File());
 

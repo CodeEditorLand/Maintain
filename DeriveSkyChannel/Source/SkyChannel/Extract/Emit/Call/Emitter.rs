@@ -6,14 +6,12 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Call`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Call`; the
+//!   parent module owns the shared contract.
 
 /// Whether one callee identifier is an emitter call.
-pub fn Fn(Name:&str) -> bool {
-
+pub fn Fn(Name: &str) -> bool {
 	Name.starts_with("Emit")
-
 		|| Name == "emit"
 		|| Name == "emit_str"
 		|| Name == "emit_to"

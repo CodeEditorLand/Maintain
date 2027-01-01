@@ -6,28 +6,27 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Parse`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `DeriveEditor::Editor::Parse`; the parent module owns the
+//!   shared contract.
 
 /// Parse one source text and hand the program to `Visitor`.
 ///
 /// # Errors
 ///
 /// Returns `Err` with the parser diagnostics when `Text` does not parse.
-pub fn Fn<Out, Visitor:Visit<Out>>(
-	Text:&str,
+pub fn Fn<Out, Visitor: Visit<Out>>(
+	Text: &str,
 
-	FilePath:&str,
+	FilePath: &str,
 
-	Visitor:Visitor,
+	Visitor: Visitor,
 ) -> Result<Out, Vec<String>> {
-
 	let Allocator = Allocator::default();
 
-	let Return:ParserReturn =
+	let Return: ParserReturn =
 		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> =
+	let Errors: Vec<String> =
 		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {

@@ -10,8 +10,7 @@
 //!   contract.
 
 /// The version an inline table names, if it names one.
-pub fn Fn(Rest:&str) -> Option<String> {
-
+pub fn Fn(Rest: &str) -> Option<String> {
 	let At = Rest.find("version")?;
 
 	let Tail = Rest[At + "version".len()..].trim_start();

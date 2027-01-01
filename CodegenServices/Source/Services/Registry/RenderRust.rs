@@ -6,26 +6,28 @@
 //!   `ServiceIdentifier` enum, its `Key`/`ServiceID`/`FromKey` lookups, the
 //!   `Registry` table and `Lookup`, built as `quote!` tokens with one shared
 //!   `STRINGS` pool and five `u16` columns (including the key-sorted `ORDER`
-//!   index) through `Hosted::Code::Pool`, formatted through `Hosted::Code::Pretty`.
+//!   index) through `Hosted::Code::Pool`, formatted through
+//!   `Hosted::Code::Pretty`.
 //! - Deterministic: the same rows yield identical text; no timestamps.
 //! - Emits no file-level `use` block: the module needs no imports.
 //!
 //! ## Limits
 //!
 //! - Does not write the module; `Run::Fn` owns the write through
-//!   `Generator::Codegen::Engine::Emit::Write`, which stamps the provenance banner.
+//!   `Generator::Codegen::Engine::Emit::Write`, which stamps the provenance
+//!   banner.
 
 /// Render the typed service registry as Rust.
-pub fn Fn(Rows:&[Row]) -> String {
+pub fn Fn(Rows: &[Row]) -> String {
 	let mut Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut Keys:Vec<u16> = Vec::new();
+	let mut Keys: Vec<u16> = Vec::new();
 
-	let mut ServiceIDs:Vec<u16> = Vec::new();
+	let mut ServiceIDs: Vec<u16> = Vec::new();
 
-	let mut Symbols:Vec<u16> = Vec::new();
+	let mut Symbols: Vec<u16> = Vec::new();
 
-	let mut Modules:Vec<u16> = Vec::new();
+	let mut Modules: Vec<u16> = Vec::new();
 
 	for Row in Rows {
 		Keys.push(Pool.Intern(&Row.Key));
@@ -37,37 +39,67 @@ pub fn Fn(Rows:&[Row]) -> String {
 		Modules.push(Pool.Intern(&Row.Module));
 	}
 
-	let mut Order:Vec<u16> = (0..Rows.len() as u16).collect();
+	let mut Order: Vec<u16> = (0..Rows.len() as u16).collect();
 
-	Order.sort_by(|Left, Right| Rows[*Left as usize].Key.cmp(&Rows[*Right as usize].Key));
+	Order.sort_by(|Left, Right| {
+		Rows[*Left as usize].Key.cmp(&Rows[*Right as usize].Key)
+	});
 
 	let Count = Rows.len();
 
-	let First = Rows.first().map(|Row| Row.Identifier.as_str()).unwrap_or("Notification");
+	let First = Rows
+		.first()
+		.map(|Row| Row.Identifier.as_str())
+		.unwrap_or("Notification");
 
-	let First_Ident = syn::parse_str::<syn::Ident>(First).unwrap_or_else(|_| syn::Ident::new("Notification", proc_macro2::Span::call_site()));
+	let First_Ident =
+		syn::parse_str::<syn::Ident>(First).unwrap_or_else(|_| {
+			syn::Ident::new("Notification", proc_macro2::Span::call_site())
+		});
 
-	let Identifiers:Vec<proc_macro2::TokenStream> = Rows.iter().map(|Row| { let Ident = syn::Ident::new(&Row.Identifier, proc_macro2::Span::call_site()); quote! { #Ident } }).collect();
+	let Identifiers: Vec<proc_macro2::TokenStream> = Rows
+		.iter()
+		.map(|Row| {
+			let Ident = syn::Ident::new(
+				&Row.Identifier,
+				proc_macro2::Span::call_site(),
+			);
+			quote! { #Ident }
+		})
+		.collect();
 
-	let Variant_Items:Vec<proc_macro2::TokenStream> = Rows.iter().map(|Row| {
-		let Ident = syn::Ident::new(&Row.Identifier, proc_macro2::Span::call_site());
-		let Doc = format!("`{}` from the services manifest.", Row.Key);
-		quote! { #[doc = #Doc] #Ident, }
-	}).collect();
+	let Variant_Items: Vec<proc_macro2::TokenStream> = Rows
+		.iter()
+		.map(|Row| {
+			let Ident = syn::Ident::new(
+				&Row.Identifier,
+				proc_macro2::Span::call_site(),
+			);
+			let Doc = format!("`{}` from the services manifest.", Row.Key);
+			quote! { #[doc = #Doc] #Ident, }
+		})
+		.collect();
 
-	let Identifier_Items:Vec<proc_macro2::TokenStream> = Identifiers.iter().map(|Ident| quote! { ServiceIdentifier::#Ident }).collect();
+	let Identifier_Items: Vec<proc_macro2::TokenStream> = Identifiers
+		.iter()
+		.map(|Ident| quote! { ServiceIdentifier::#Ident })
+		.collect();
 
 	let Strings = Pool.Render_Strings("STRINGS");
 
 	let Key_Column = Hosted::Code::Pool::Pool::Render_Column_u16("KEY", &Keys);
 
-	let Service_Column = Hosted::Code::Pool::Pool::Render_Column_u16("SERVICE_ID", &ServiceIDs);
+	let Service_Column =
+		Hosted::Code::Pool::Pool::Render_Column_u16("SERVICE_ID", &ServiceIDs);
 
-	let Symbol_Column = Hosted::Code::Pool::Pool::Render_Column_u16("SYMBOL", &Symbols);
+	let Symbol_Column =
+		Hosted::Code::Pool::Pool::Render_Column_u16("SYMBOL", &Symbols);
 
-	let Module_Column = Hosted::Code::Pool::Pool::Render_Column_u16("MODULE", &Modules);
+	let Module_Column =
+		Hosted::Code::Pool::Pool::Render_Column_u16("MODULE", &Modules);
 
-	let Order_Column = Hosted::Code::Pool::Pool::Render_Column_u16("ORDER", &Order);
+	let Order_Column =
+		Hosted::Code::Pool::Pool::Render_Column_u16("ORDER", &Order);
 
 	let Text_Fn = Hosted::Code::Pool::Pool::Render_Text_Fn("Text");
 

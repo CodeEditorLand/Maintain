@@ -3,7 +3,6 @@
 /// Assert two fresh databases return the same key for the same record.
 #[test]
 fn AFreshDatabaseAgrees() {
-
 	let Each = crate::Support::Record::Fn();
 
 	let mut First = Database::Store::DatabaseStoreRow::default();
@@ -17,9 +16,5 @@ fn AFreshDatabaseAgrees() {
 	assert_eq!(Build::Fn(&First, One), Build::Fn(&Second, Other));
 }
 
-use ::Query::{
-	Build,
-	Input,
-};
-
+use ::Query::{Build, Input};
 use Store::Inventory::Query::Database;

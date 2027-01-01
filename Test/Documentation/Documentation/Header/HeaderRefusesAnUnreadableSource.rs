@@ -6,7 +6,8 @@ fn HeaderRefusesAnUnreadableSource() {
 
 	let Source = At.join("Element/Maintain/DocumentationCore/Source");
 
-	fs::create_dir_all(Source.join("_headers")).expect("unreadable policy directory");
+	fs::create_dir_all(Source.join("_headers"))
+		.expect("unreadable policy directory");
 
 	assert!(Header::Fn(&At, &At).is_err());
 

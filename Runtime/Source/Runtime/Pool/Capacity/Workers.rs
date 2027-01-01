@@ -17,6 +17,5 @@
 /// Public because the work-stealing walk sizes its deques from the same
 /// number, so one Hosted::Execution resolution bounds the pools.
 pub fn Fn() -> usize {
-
 	Hosted::Execution::Topology::Topology::Maintain().Rayon.Workers
 }

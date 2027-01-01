@@ -1,8 +1,7 @@
 //! # Test::Knowledge::Reconcile::Support::WriteArtifact: Write the artifact and return the digest of its bytes.
 
 /// Write the artifact and return the digest of its bytes.
-pub(crate) fn Fn(Root:&Path) -> String {
-
+pub(crate) fn Fn(Root: &Path) -> String {
 	let Path = Root.join(crate::Config::Artifact::Const);
 
 	std::fs::create_dir_all(
@@ -19,5 +18,4 @@ pub(crate) fn Fn(Root:&Path) -> String {
 use std::path::Path;
 
 use Identity::Digest;
-
 use ::KnowledgeCore::Reconcile;

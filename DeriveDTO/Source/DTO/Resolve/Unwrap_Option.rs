@@ -10,8 +10,7 @@
 //!   contract.
 
 /// Unwrap `Option<T>` and report its optional/nullable treatment.
-pub fn Fn(Raw:Raw_Type, Skip_If:Option<&str>) -> (Raw_Type, bool, bool) {
-
+pub fn Fn(Raw: Raw_Type, Skip_If: Option<&str>) -> (Raw_Type, bool, bool) {
 	if let Raw_Type::Path(Segments, Args) = &Raw {
 		if Segments.len() == 1 && Segments[0] == "Option" && Args.len() == 1 {
 			let Optional = matches!(Skip_If, Some("Option::is_none"));

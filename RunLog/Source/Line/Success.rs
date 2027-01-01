@@ -13,13 +13,10 @@
 //! - Does not format `Message`; it is printed as given inside the colour.
 
 /// Print one success message in green.
-pub fn Fn(Message:&str) {
-
+pub fn Fn(Message: &str) {
 	Report::Line(Word::Pass, &[&format!("{}", Message.green())]);
 }
 
 use colored::Colorize;
-
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Runtime::Report;

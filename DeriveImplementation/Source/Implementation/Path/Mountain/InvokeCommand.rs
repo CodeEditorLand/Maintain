@@ -6,9 +6,9 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveImplementation::Implementation::Path::Mountain`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `DeriveImplementation::Implementation::Path::Mountain`; the
+//!   parent module owns the shared contract.
 
 /// The Tauri invoke entry for the Wind IPC path.
-pub const Const:&str =
+pub const Const: &str =
 	"Element/Mountain/Configuration/Source/Binary/IPC/Message/InvokeCommand.rs";

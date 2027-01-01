@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root:&Path) -> Type<Vec<Repository::RepositoryRepository>>`: breadth-first walk of
-//!   the repository owning `Root`, then every initialised submodule it
-//!   declares, then every submodule those declare, up to depth `Cap`.
+//! - `Fn(Root:&Path) -> Type<Vec<Repository::RepositoryRepository>>`:
+//!   breadth-first walk of the repository owning `Root`, then every initialised
+//!   submodule it declares, then every submodule those declare, up to depth
+//!   `Cap`.
 //! - `MUST` visit each resolved work tree once (mechanism: `BBTreeSet` on
 //!   `Opened.Path`, the canonical work tree).
 //! - `MUST` stop descending past `Cap::Const` (8) levels (mechanism: `if Depth
@@ -37,13 +38,12 @@ pub mod Cap;
 ///
 /// Returns `Enum::Git` when the root cannot be opened or a repository's
 /// submodule list cannot be read.
-pub fn Fn(Root:&Path) -> ErrorResultType<Vec<crate::RepositoryRepository>> {
+pub fn Fn(Root: &Path) -> ErrorResultType<Vec<crate::RepositoryRepository>> {
+	let mut Seen: BBTreeSet<PathBuf> = BBTreeSet::new();
 
-	let mut Seen:BBTreeSet<PathBuf> = BBTreeSet::new();
+	let mut Pending: VecDeque<(PathBuf, usize)> = VecDeque::new();
 
-	let mut Pending:VecDeque<(PathBuf, usize)> = VecDeque::new();
-
-	let mut Found:Vec<crate::RepositoryRepository> = Vec::new();
+	let mut Found: Vec<crate::RepositoryRepository> = Vec::new();
 
 	Pending.push_back((Root.to_path_buf(), 0));
 
@@ -57,13 +57,9 @@ pub fn Fn(Root:&Path) -> ErrorResultType<Vec<crate::RepositoryRepository>> {
 		// on its parent, and one broken checkout must not end the pass.
 		let Opened = M!(Take_Ok_Unless(
 			crate::Read::Locate::Open::Fn(&At),
-
 			Opened,
-
 			Depth > 0,
-
 			continue,
-
 			return Err(Error)
 		));
 
@@ -97,5 +93,4 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeSet;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;

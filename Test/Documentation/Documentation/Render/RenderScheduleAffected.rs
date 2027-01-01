@@ -32,7 +32,7 @@ fn RenderScheduleAffected() {
 
 		let Built = Arc::clone(&Built);
 
-		move |Root:&Path, Target:&Scope::Struct| -> Type<Outcome::Struct> {
+		move |Root: &Path, Target: &Scope::Struct| -> Type<Outcome::Struct> {
 			Built
 				.lock()
 				.unwrap_or_else(|Each| Each.into_inner())
@@ -47,7 +47,8 @@ fn RenderScheduleAffected() {
 
 	assert_eq!(Calls.load(Ordering::SeqCst), 3);
 
-	let Names:Vec<String> = Cold.iter().map(|Each| Each.Name.clone()).collect();
+	let Names: Vec<String> =
+		Cold.iter().map(|Each| Each.Name.clone()).collect();
 
 	assert_eq!(
 		Names,
@@ -75,7 +76,7 @@ fn RenderScheduleAffected() {
 
 		let Built = Arc::clone(&Built);
 
-		move |Root:&Path, Target:&Scope::Struct| -> Type<Outcome::Struct> {
+		move |Root: &Path, Target: &Scope::Struct| -> Type<Outcome::Struct> {
 			Built
 				.lock()
 				.unwrap_or_else(|Each| Each.into_inner())
@@ -109,7 +110,7 @@ fn RenderScheduleAffected() {
 
 		let Built = Arc::clone(&Built);
 
-		move |Root:&Path, Target:&Scope::Struct| -> Type<Outcome::Struct> {
+		move |Root: &Path, Target: &Scope::Struct| -> Type<Outcome::Struct> {
 			Built
 				.lock()
 				.unwrap_or_else(|Each| Each.into_inner())
@@ -142,28 +143,29 @@ fn RenderScheduleAffected() {
 	assert_eq!(Changed[2].Cache, Cache_Status::Hit);
 
 	let Two_Gib = Resources {
-		Parallelism:16,
+		Parallelism: 16,
 
-		Available_Memory_Bytes:Some(2 * 1024 * 1024 * 1024),
+		Available_Memory_Bytes: Some(2 * 1024 * 1024 * 1024),
 	};
 
 	assert_eq!(Within::Resolve(Two_Gib, None), 1);
 
 	let Eight_Gib = Resources {
-		Parallelism:16,
+		Parallelism: 16,
 
-		Available_Memory_Bytes:Some(8 * 1024 * 1024 * 1024),
+		Available_Memory_Bytes: Some(8 * 1024 * 1024 * 1024),
 	};
 
 	assert_eq!(Within::Resolve(Eight_Gib, None), 4);
 
 	assert_eq!(Within::Resolve(Eight_Gib, Some(2)), 2);
 
-	let Unknown = Resources { Parallelism:8, Available_Memory_Bytes:None };
+	let Unknown = Resources { Parallelism: 8, Available_Memory_Bytes: None };
 
 	assert_eq!(Within::Resolve(Unknown, None), 8);
 
-	let Tiny = Resources { Parallelism:16, Available_Memory_Bytes:Some(1024) };
+	let Tiny =
+		Resources { Parallelism: 16, Available_Memory_Bytes: Some(1024) };
 
 	assert_eq!(Within::Resolve(Tiny, None), 1);
 

@@ -6,20 +6,19 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module
+//!   owns the shared contract.
 
 /// Resolves a `Target::Enum::<Variant>` prefix expression.
 pub fn Fn(
-	Expr:&str,
+	Expr: &str,
 
-	Text:&str,
+	Text: &str,
 
-	Before:usize,
+	Before: usize,
 
-	Patterns:&Patterns,
+	Patterns: &Patterns,
 ) -> Option<String> {
-
 	if let Some(Each) = Patterns.Prefix.captures(Expr) {
 		return Each.get(1).map(|Match| Match.as_str().to_string());
 	}

@@ -45,7 +45,6 @@ pub const ASSERTION_SCHEMA: &str = "land.verification.assertion/1";
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind")]
 pub enum Assertion {
-
 	/// Exact deep JSON equality at `path` (or the root when absent).
 	#[serde(rename = "equal")]
 	Equal {
@@ -224,7 +223,6 @@ pub enum Assertion {
 }
 
 impl Assertion {
-
 	/// The wire spelling of this assertion kind.
 	pub fn Kind(&self) -> &'static str {
 		match self {
@@ -304,9 +302,7 @@ impl Assertion {
 	pub fn Validate(&self) -> Result<(), String> {
 		match self {
 			Self::Equal { .. }
-
 			| Self::ArrayEqual { .. }
-
 			| Self::MultisetEqual { .. } => Ok(()),
 
 			Self::Count { Path, .. } => Require_Path("count", Path),
@@ -347,11 +343,8 @@ impl Assertion {
 
 				for (Name, Bound) in [
 					("minimum", Minimum),
-
 					("maximum", Maximum),
-
 					("exclusiveMinimum", Exclusive_Minimum),
-
 					("exclusiveMaximum", Exclusive_Maximum),
 				] {
 					if let Some(Number) = Bound {
@@ -384,7 +377,6 @@ impl Assertion {
 /// One assertion's evidence row.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Evidence {
-
 	/// Stable assertion identifier (`id` or `assertions[index]`).
 	#[serde(rename = "id")]
 	pub ID: String,
@@ -417,7 +409,6 @@ pub struct Evidence {
 /// Counts for one outcome document.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Outcome_Summary {
-
 	/// Total assertions evaluated.
 	#[serde(rename = "total")]
 	pub Total: usize,
@@ -434,7 +425,6 @@ pub struct Outcome_Summary {
 /// One `land.verification.outcome/1` document for a single step.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Outcome {
-
 	/// Outcome schema identifier.
 	#[serde(rename = "schema")]
 	pub Schema: String,
@@ -1888,7 +1878,6 @@ pub fn Schema_Value() -> Value {
 
 /// Emits the JSON Schema of one `land.verification.outcome/1` document.
 pub fn Outcome_Schema_Value() -> Value {
-
 	json!({
 		"$id": OUTCOME_SCHEMA,
 		"additionalProperties": false,
@@ -1950,7 +1939,6 @@ pub fn Outcome_Schema_Value() -> Value {
 
 /// Emits the standalone outcome JSON Schema artifact.
 pub fn JSON_Schema() -> String {
-
 	let Schema = json!({
 		"$defs": {
 			"Assertion": Schema_Value(),
@@ -1973,7 +1961,6 @@ pub fn JSON_Schema() -> String {
 
 /// Validates one Evidence row: ID is required.
 pub fn Validate_Evidence(Body: &Evidence) -> Result<(), String> {
-
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("ScenarioEvidence: ID is required"));
 	}
@@ -1984,13 +1971,9 @@ pub fn Validate_Evidence(Body: &Evidence) -> Result<(), String> {
 // Canonical ScenarioEvidence Container kind (`Body = Evidence`).
 Carrier::Define_Container_Kind!(
 	EvidenceKind,
-
 	"ScenarioEvidence",
-
 	Evidence,
-
 	Columns = ["ID", "Kind", "Path", "Expected", "Actual", "Pass", "Message"],
-
 	Validate = Validate_Evidence
 );
 
@@ -1998,12 +1981,10 @@ Carrier::Define_Container_Kind!(
 pub type EvidenceContainer = Carrier::Row<EvidenceKind>;
 
 impl Evidence {
-
 	/// Wraps this Evidence row as one canonical Container row.
 	pub fn As_Container(&self) -> EvidenceContainer {
 		EvidenceContainer::From_Body(
 			format!("ScenarioEvidence:{}", self.ID),
-
 			self.clone(),
 		)
 	}
@@ -2012,11 +1993,8 @@ impl Evidence {
 // Canonical ScenarioOutcome_Summary Container kind (`Body = Outcome_Summary`).
 Carrier::Define_Container_Kind!(
 	Outcome_SummaryKind,
-
 	"ScenarioOutcome_Summary",
-
 	Outcome_Summary,
-
 	Columns = ["Total", "Passed", "Failed"]
 );
 
@@ -2024,12 +2002,10 @@ Carrier::Define_Container_Kind!(
 pub type Outcome_SummaryContainer = Carrier::Row<Outcome_SummaryKind>;
 
 impl Outcome_Summary {
-
 	/// Wraps this Outcome_Summary row as one canonical Container row.
 	pub fn As_Container(&self) -> Outcome_SummaryContainer {
 		Outcome_SummaryContainer::From_Body(
 			format!("ScenarioOutcome_Summary:{}", self.Total),
-
 			self.clone(),
 		)
 	}
@@ -2037,7 +2013,6 @@ impl Outcome_Summary {
 
 /// Validates one Outcome row: Schema is required.
 pub fn Validate_Outcome(Body: &Outcome) -> Result<(), String> {
-
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("ScenarioOutcome: Schema is required"));
 	}
@@ -2048,29 +2023,18 @@ pub fn Validate_Outcome(Body: &Outcome) -> Result<(), String> {
 // Canonical ScenarioOutcome Container kind (`Body = Outcome`).
 Carrier::Define_Container_Kind!(
 	OutcomeKind,
-
 	"ScenarioOutcome",
-
 	Outcome,
-
 	Columns = [
 		"Schema",
-
 		"Scenario_ID",
-
 		"Step_ID",
-
 		"Observation",
-
 		"Generated_At",
-
 		"Results",
-
 		"Summary",
-
 		"Verdict"
 	],
-
 	Validate = Validate_Outcome
 );
 
@@ -2078,12 +2042,10 @@ Carrier::Define_Container_Kind!(
 pub type OutcomeContainer = Carrier::Row<OutcomeKind>;
 
 impl Outcome {
-
 	/// Wraps this Outcome row as one canonical Container row.
 	pub fn As_Container(&self) -> OutcomeContainer {
 		OutcomeContainer::From_Body(
 			format!("ScenarioOutcome:{}", self.Schema),
-
 			self.clone(),
 		)
 	}
@@ -2092,7 +2054,5 @@ impl Outcome {
 use std::fmt::Write as _;
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};

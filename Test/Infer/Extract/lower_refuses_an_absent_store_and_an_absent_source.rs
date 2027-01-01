@@ -4,7 +4,6 @@
 /// module after the store exists.
 #[test]
 fn Lower_Refuses_An_Absent_Store_And_An_Absent_Source() {
-
 	let Root = TestSupport::Scratch::Dir::Fn("maintain-infer-lower", "tree");
 
 	let Knowledge = Root.join("Knowledge.redb");
@@ -13,15 +12,15 @@ fn Lower_Refuses_An_Absent_Store_And_An_Absent_Source() {
 		Infer::Pipeline::Handler_For::Fn("lower").expect("lower handler");
 
 	let Fixture = Infer::Contract::Context::ContractContextRowType {
-		Environment:Vec::new(),
+		Environment: Vec::new(),
 
-		Knowledge:Knowledge.clone(),
+		Knowledge: Knowledge.clone(),
 
-		Profile:String::from("Infer"),
+		Profile: String::from("Infer"),
 
-		Rest:String::from("Rest"),
+		Rest: String::from("Rest"),
 
-		Root:Root.clone(),
+		Root: Root.clone(),
 	};
 
 	let Cause = match Handler(&Fixture) {
@@ -32,13 +31,11 @@ fn Lower_Refuses_An_Absent_Store_And_An_Absent_Source() {
 
 	assert!(
 		Cause.contains("store absent"),
-
 		"the refusal names the absent store, got: {Cause}"
 	);
 
 	Store::Interface::Host::Write(
 		&Knowledge,
-
 		&Store::Interface::Host::Defaults(),
 	)
 	.expect("creates the store");
@@ -51,7 +48,6 @@ fn Lower_Refuses_An_Absent_Store_And_An_Absent_Source() {
 
 	assert!(
 		Cause.contains("derive Editor plan"),
-
 		"the refusal names the derive cause, got: {Cause}"
 	);
 

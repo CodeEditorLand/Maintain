@@ -21,13 +21,11 @@ pub struct Domain;
 /// The domain input: the Land root to collect.
 #[derive(Debug, Clone)]
 pub struct Input {
-
 	/// Land repository root.
 	pub Root: PathBuf,
 }
 
 impl Domain_Trait for Domain {
-
 	type Input = Input;
 
 	type Output = super::Model::Map;
@@ -82,17 +80,11 @@ impl Domain_Trait for Domain {
 				"packages={} crates={} exports={} tsconfig-paths={} \
 				 source-aliases={} workspace-dependencies={} crate-edges={}",
 				Output.Packages.len(),
-
 				Output.Crates.len(),
-
 				Output.Exports.len(),
-
 				Output.Tsconfig_Paths.len(),
-
 				Output.Source_Aliases.len(),
-
 				Output.Workspace_Dependencies.len(),
-
 				Output.Crate_Edges.len()
 			),
 		}];
@@ -101,21 +93,13 @@ impl Domain_Trait for Domain {
 
 		for (Name, Value) in [
 			("Packages", Output.Packages.len()),
-
 			("Exports", Output.Exports.len()),
-
 			("PackageDependencies", Output.Dependencies.len()),
-
 			("ExternalPins", Output.Pins.len()),
-
 			("TsconfigPaths", Output.Tsconfig_Paths.len()),
-
 			("SourceAliases", Output.Source_Aliases.len()),
-
 			("Crates", Output.Crates.len()),
-
 			("WorkspaceDependencies", Output.Workspace_Dependencies.len()),
-
 			("CrateEdges", Output.Crate_Edges.len()),
 		] {
 			Metadata.insert(Name.to_string(), serde_json::json!(Value));
@@ -123,7 +107,6 @@ impl Domain_Trait for Domain {
 
 		Metadata.insert(
 			String::from("Schema"),
-
 			serde_json::Value::String(Output.Schema.clone()),
 		);
 
@@ -146,7 +129,6 @@ impl Domain_Trait for Domain {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use Hosted::Derivation::{
 	Artifact,
 	Context,

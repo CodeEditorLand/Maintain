@@ -5,4 +5,4 @@
 //! - `Const`: the Sky source tree the channel scan reads.
 
 /// The Sky source tree the channel scan reads.
-pub const Const:&str = "Element/Sky/Source";
+pub const Const: &str = "Element/Sky/Source";

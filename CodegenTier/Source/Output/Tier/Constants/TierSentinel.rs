@@ -5,4 +5,4 @@
 //! - `Const`: the sentinel declaration the generated `Tier` const replaces.
 
 /// The sentinel declaration the generated `Tier` const replaces.
-pub const Const:&str = "const Tier = {} as const;";
+pub const Const: &str = "const Tier = {} as const;";

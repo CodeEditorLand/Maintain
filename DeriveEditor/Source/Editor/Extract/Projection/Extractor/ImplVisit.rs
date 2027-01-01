@@ -7,30 +7,31 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Projection::Extractor`; the parent
-//!   module owns the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection::Extractor`; the
+//!   parent module owns the shared contract.
 
-impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> {
+impl crate::Editor::Parse::Visit::ParseVisit<Found>
+	for ProjectionExtractor<'_>
+{
+	fn Fn(&self, Program: &ast::Program<'_>) -> Result<Found, Vec<String>> {
+		let mut Class: Option<&ast::Class<'_>> = None;
 
-	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
-		let mut Class:Option<&ast::Class<'_>> = None;
+		let mut Enum: Option<&ast::TSEnumDeclaration<'_>> = None;
 
-		let mut Enum:Option<&ast::TSEnumDeclaration<'_>> = None;
+		let mut Interface: BBTreeSet<String> = BBTreeSet::new();
 
-		let mut Interface:BBTreeSet<String> = BBTreeSet::new();
-
-		let mut Note:Vec<String> = Vec::new();
+		let mut Note: Vec<String> = Vec::new();
 
 		// Classes and enums declared without an `export` keyword, and the
 		// identifier an `export default Identifier;` names, so an out-of-line
 		// default or named export still selects the declaration it exports.
-		let mut LocalClass:BBTreeMap<String, &ast::Class<'_>> =
+		let mut LocalClass: BBTreeMap<String, &ast::Class<'_>> =
 			BBTreeMap::new();
 
-		let mut LocalEnum:BBTreeMap<String, &ast::TSEnumDeclaration<'_>> =
+		let mut LocalEnum: BBTreeMap<String, &ast::TSEnumDeclaration<'_>> =
 			BBTreeMap::new();
 
-		let mut Default:Option<String> = None;
+		let mut Default: Option<String> = None;
 
 		for Each in &Program.body {
 			match Each {
@@ -85,9 +86,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 							for Each in &Declaration.declarations {
 								let Declared = M!(Take_Some_Or(
 									Decorator(Each),
-
 									Declared,
-
 									continue
 								));
 
@@ -96,34 +95,34 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 										let Symbol = 1usize;
 
 										return Ok(Found {
-											Diagnostic:Diagnostic {
+											Diagnostic: Diagnostic {
 												Note,
 
-												Supported:Symbol,
+												Supported: Symbol,
 
 												Symbol,
 
-												Unsupported:0,
+												Unsupported: 0,
 											},
 
-											Module:Module {
-												Type:vec![Type {
-													Name:self.Type.to_string(),
+											Module: Module {
+												Type: vec![Type {
+													Name: self.Type.to_string(),
 
-													Span:SpanOf(Each.span),
+													Span: SpanOf(Each.span),
 
-													Extends:None,
+													Extends: None,
 
-													Field:Vec::new(),
+													Field: Vec::new(),
 
-													Operation:Vec::new(),
+													Operation: Vec::new(),
 
 													Fingerprint:
 														Fingerprint::default(),
 
-													Variant:Vec::new(),
+													Variant: Vec::new(),
 
-													Service:Some(Declared),
+													Service: Some(Declared),
 												}],
 											},
 										});
@@ -142,7 +141,6 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 					if let Some(Identifier) = &Declaration.id {
 						LocalClass.insert(
 							Identifier.name.as_str().to_string(),
-
 							&**Declaration,
 						);
 					}
@@ -151,7 +149,6 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 				ast::Statement::TSEnumDeclaration(Declaration) => {
 					LocalEnum.insert(
 						Declaration.id.name.as_str().to_string(),
-
 						&**Declaration,
 					);
 				},
@@ -237,7 +234,6 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 						// select the declaration `Name`.
 						if Exported != self.Type
 							&& !(Exported == "default" && Local == self.Type)
-
 						{
 							continue;
 						}
@@ -277,7 +273,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 				// numbering is kept exactly as the source states it,
 				// because those numbers cross a wire.
 				Some(Declaration) => {
-					let mut Variant:Vec<Variant> = Vec::new();
+					let mut Variant: Vec<Variant> = Vec::new();
 
 					let mut Symbol = 0usize;
 
@@ -315,7 +311,6 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 							Some(ast::Expression::StringLiteral(Text)) => {
 								(
 									0,
-
 									Some(
 										M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default),
 									),
@@ -337,32 +332,32 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 					}
 
 					return Ok(Found {
-						Module:Module {
-							Type:vec![Type {
-								Name:self.Type.to_string(),
+						Module: Module {
+							Type: vec![Type {
+								Name: self.Type.to_string(),
 
-								Span:SpanOf(Declaration.span),
+								Span: SpanOf(Declaration.span),
 
-								Extends:None,
+								Extends: None,
 
-								Field:Vec::new(),
+								Field: Vec::new(),
 
-								Operation:Vec::new(),
+								Operation: Vec::new(),
 
-								Fingerprint:Fingerprint::default(),
+								Fingerprint: Fingerprint::default(),
 
 								Variant,
 
-								Service:None,
+								Service: None,
 							}],
 						},
 
-						Diagnostic:Diagnostic {
+						Diagnostic: Diagnostic {
 							Symbol,
 
-							Supported:Symbol,
+							Supported: Symbol,
 
-							Unsupported:0,
+							Unsupported: 0,
 
 							Note,
 						},
@@ -372,7 +367,6 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 				None => {
 					return Err(vec![format!(
 						"no class or enum named `{}` in the selected module",
-
 						self.Type
 					)]);
 				},
@@ -426,9 +420,9 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 				.to_string(),
 		);
 
-		let mut Fields:Vec<Field> = Vec::new();
+		let mut Fields: Vec<Field> = Vec::new();
 
-		let mut Pending:Vec<Pending<'_>> = Vec::new();
+		let mut Pending: Vec<Pending<'_>> = Vec::new();
 
 		let mut Symbol = 0usize;
 
@@ -457,9 +451,9 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 					Symbol += 1;
 
 					Fields.push(Field {
-						Inherited:false,
+						Inherited: false,
 
-						Name:match &Property.key {
+						Name: match &Property.key {
 							ast::PropertyKey::StaticIdentifier(Identifier) => {
 								Identifier.name.as_str().to_string()
 							},
@@ -467,13 +461,10 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 							_ => continue,
 						},
 
-						Type:TypeName(
+						Type: TypeName(
 							Property.type_annotation.as_deref(),
-
 							self.Type,
-
 							Site::Field,
-
 							self.Known,
 						),
 					});
@@ -502,7 +493,6 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 
 							for Each in &Method.value.params.items {
 								match Each.accessibility.is_some()
-
 									|| Each.readonly
 								{
 									true => {},
@@ -551,7 +541,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 
 					let Function = &Method.value;
 
-					let mut Parameters:Vec<PendingParameter<'_>> = Vec::new();
+					let mut Parameters: Vec<PendingParameter<'_>> = Vec::new();
 
 					for Each in &Function.params.items {
 						let ParameterName = match &Each.pattern {
@@ -565,17 +555,14 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 						let Annotated = Each.type_annotation.as_deref();
 
 						Parameters.push(PendingParameter {
-							Default:Each.initializer.as_deref(),
+							Default: Each.initializer.as_deref(),
 
-							Name:ParameterName,
+							Name: ParameterName,
 
-							Type:TypeName(
+							Type: TypeName(
 								Annotated,
-
 								self.Type,
-
 								Site::Parameter,
-
 								self.Known,
 							),
 						});
@@ -634,16 +621,16 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 			Some(Base) => {
 				match self.Known.iter().find(|Each| Each.Name == *Base) {
 					Some(Found) => {
-						let mut Inherited:Vec<Field> = Found
+						let mut Inherited: Vec<Field> = Found
 							.Field
 							.iter()
 							.map(|Each| {
 								Field {
-									Inherited:true,
+									Inherited: true,
 
-									Name:Each.Name.clone(),
+									Name: Each.Name.clone(),
 
-									Type:Each.Type.clone(),
+									Type: Each.Type.clone(),
 								}
 							})
 							.collect();
@@ -660,26 +647,25 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 			None => {},
 		}
 
-		let mut Slot:Vec<Option<Operation>> =
+		let mut Slot: Vec<Option<Operation>> =
 			(0..Pending.len()).map(|_| None).collect();
 
 		// Every realised operation's result type, so a call can be typed.
-		let mut Realised:BBTreeMap<String, String> = BBTreeMap::new();
+		let mut Realised: BBTreeMap<String, String> = BBTreeMap::new();
 
 		// Every operation's declared parameter types, so a call can be checked
 		// and an argument promoted to `Some` when the callee expects an
 		// optional value.
-		let mut Signature:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
+		let mut Signature: BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 		for Each in &Pending {
 			Signature.insert(
 				Each.Name.clone(),
-
 				Each.Parameter.iter().map(|One| One.Type.clone()).collect(),
 			);
 		}
 
-		let Field:BBTreeMap<String, String> = Fields
+		let Field: BBTreeMap<String, String> = Fields
 			.iter()
 			.map(|Each| (Each.Name.clone(), Each.Type.clone()))
 			.collect();
@@ -695,7 +681,6 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 
 			let (Parameter, Body, Unsupported, Return) = Attempt(
 				Definition, &Realised, &Field, self.Known, &Signature,
-
 				self.Type,
 			);
 
@@ -707,7 +692,6 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 				Some(Reason) => {
 					Note.push(format!(
 						"`{}` refused: {Reason}",
-
 						Definition.Name
 					));
 				},
@@ -716,19 +700,19 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 			Slot[Index] = Some(Operation {
 				Body,
 
-				Delegate:None,
+				Delegate: None,
 
-				Kind:Definition.Kind,
+				Kind: Definition.Kind,
 
-				Name:Definition.Name.clone(),
+				Name: Definition.Name.clone(),
 
 				Parameter,
 
 				Return,
 
-				Span:Definition.Span,
+				Span: Definition.Span,
 
-				TypeParameter:Definition.TypeParameter.clone(),
+				TypeParameter: Definition.TypeParameter.clone(),
 
 				Unsupported,
 			});
@@ -745,7 +729,6 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 
 			let (Parameter, Body, Unsupported, Return) = Attempt(
 				Definition, &Realised, &Field, self.Known, &Signature,
-
 				self.Type,
 			);
 
@@ -757,7 +740,6 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 				Some(Reason) => {
 					Note.push(format!(
 						"`{}` refused: {Reason}",
-
 						Definition.Name
 					));
 				},
@@ -766,25 +748,25 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 			Slot[Index] = Some(Operation {
 				Body,
 
-				Delegate:None,
+				Delegate: None,
 
-				Kind:Definition.Kind,
+				Kind: Definition.Kind,
 
-				Name:Definition.Name.clone(),
+				Name: Definition.Name.clone(),
 
 				Parameter,
 
 				Return,
 
-				Span:Definition.Span,
+				Span: Definition.Span,
 
-				TypeParameter:Definition.TypeParameter.clone(),
+				TypeParameter: Definition.TypeParameter.clone(),
 
 				Unsupported,
 			});
 		}
 
-		let mut Operations:Vec<Operation> =
+		let mut Operations: Vec<Operation> =
 			Slot.into_iter().flatten().collect();
 
 		// An inherited instance operation is forwarded, not copied. Statics are
@@ -854,44 +836,37 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 		let Unsupported = Operations.len() - Supported;
 
 		Ok(Found {
-			Diagnostic:Diagnostic { Note, Supported, Symbol, Unsupported },
+			Diagnostic: Diagnostic { Note, Supported, Symbol, Unsupported },
 
-			Module:Module {
-				Type:vec![Type {
-					Name:self.Type.to_string(),
+			Module: Module {
+				Type: vec![Type {
+					Name: self.Type.to_string(),
 
-					Span:SpanOf(Declaration.span),
+					Span: SpanOf(Declaration.span),
 
 					Extends,
 
-					Field:Fields,
+					Field: Fields,
 
-					Operation:Operations,
+					Operation: Operations,
 
-					Fingerprint:Fingerprint::default(),
+					Fingerprint: Fingerprint::default(),
 
-					Variant:Vec::new(),
+					Variant: Vec::new(),
 
-					Service:None,
+					Service: None,
 				}],
 			},
 		})
 	}
 }
 
-use bbtree::unsync::{
-	BBTreeMap,
-	BBTreeSet,
-};
-
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::{
 	Extract::{
-		Contract::{
-			Found::ContractFound as Found,
-			Site::ContractSite as Site,
-		},
+		Contract::{Found::ContractFound as Found, Site::ContractSite as Site},
 		Projection::{
 			Attempt::Fn as Attempt,
 			Extractor::ProjectionExtractor,

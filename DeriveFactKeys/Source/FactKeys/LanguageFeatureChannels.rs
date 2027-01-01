@@ -21,12 +21,11 @@
 /// # Errors
 ///
 /// Returns an error when `RouteSource` is not parseable Rust.
-pub fn Fn(RouteSource:&str) -> Result<Vec<String>, String> {
-
+pub fn Fn(RouteSource: &str) -> Result<Vec<String>, String> {
 	let File = syn::parse_file(RouteSource)
 		.map_err(|Why| format!("Route.rs does not parse: {Why}"))?;
 
-	let mut Collector = Collector { Seen:BBTreeSet::new(), Out:Vec::new() };
+	let mut Collector = Collector { Seen: BBTreeSet::new(), Out: Vec::new() };
 
 	syn::visit::Visit::visit_file(&mut Collector, &File);
 
@@ -34,26 +33,23 @@ pub fn Fn(RouteSource:&str) -> Result<Vec<String>, String> {
 }
 
 struct Collector {
-
 	/// Names already emitted, so duplicates keep first-appearance order.
-	Seen:BBTreeSet<String>,
+	Seen: BBTreeSet<String>,
 
 	/// Names in first-appearance order.
-	Out:Vec<String>,
+	Out: Vec<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
-
 	/// Skip attributes so doc comments never contribute a literal.
-	fn visit_attribute(&mut self, _Node:&'ast syn::Attribute) {}
+	fn visit_attribute(&mut self, _Node: &'ast syn::Attribute) {}
 
 	/// Record one string literal whose value starts with `language:`.
-	fn visit_lit(&mut self, Node:&'ast syn::Lit) {
+	fn visit_lit(&mut self, Node: &'ast syn::Lit) {
 		if let syn::Lit::Str(Text) = Node {
 			let Value = Text.value();
 
 			if Value.starts_with("language:") && Value.len() > "language:".len()
-
 			{
 				if self.Seen.insert(Value.clone()) {
 					self.Out.push(Value);

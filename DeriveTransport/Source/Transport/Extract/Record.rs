@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - These are the parsed row shapes only; `DeriveTransport::Transport::Extract::Entry`
-//!   owns the reads.
+//! - These are the parsed row shapes only;
+//!   `DeriveTransport::Transport::Extract::Entry` owns the reads.
 //!
 //! Because: the extraction and the transport derivation share one row shape per
 //! source table instead of restating the field names.

@@ -2,5 +2,4 @@
 
 /// The shared head source, owning the workspace `[profile.dev.package.*]`
 /// tables.
-pub(in crate::CargoConfig) const Const:&str =
-	include_str!("../Head.toml");
+pub(in crate::CargoConfig) const Const: &str = include_str!("../Head.toml");

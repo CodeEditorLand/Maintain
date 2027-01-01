@@ -3,7 +3,6 @@
 /// Every Common IPC channel wire is an entry and a channel method.
 #[test]
 fn Common_IPC_Channels_Covered() {
-
 	let Model = crate::Support::Model::Fn();
 
 	let Wires = IPCChannel::Enum::All();
@@ -12,9 +11,7 @@ fn Common_IPC_Channels_Covered() {
 
 	assert_eq!(
 		Wires.len(),
-
 		Measured.ByFamily.get("IPC").copied().unwrap_or(0),
-
 		"SurfaceDescriptor IPC family count equals the Common IPC wires"
 	);
 
@@ -39,9 +36,7 @@ fn Common_IPC_Channels_Covered() {
 
 		assert_eq!(
 			Entry.Body.ChannelID.as_ref().map(|Each| Each.AsStr().to_string()),
-
 			Some(format!("IPC/{Prefix}")),
-
 			"{Wire} channel id"
 		);
 
@@ -51,20 +46,20 @@ fn Common_IPC_Channels_Covered() {
 				.iter()
 				.find(|Each| Each.NoticeID == format!("IPC/{Prefix}"))
 				.unwrap_or_else(|| panic!("no IPC channel for {Prefix}"))
-				.Body.Methods
+				.Body
+				.Methods
 				.iter()
 				.any(|Each| Each == Method),
-
 			"{Wire} method {Method} missing from IPC/{Prefix}"
 		);
 	}
 
-	let Expected:BBTreeSet<String> = Wires
+	let Expected: BBTreeSet<String> = Wires
 		.iter()
 		.map(|Variant| format!("IPC/{}", Variant.AsStr()))
 		.collect();
 
-	let Actual:BBTreeSet<String> = Model
+	let Actual: BBTreeSet<String> = Model
 		.Entries
 		.iter()
 		.filter(|Each| Each.NoticeID.starts_with("IPC/"))
@@ -76,9 +71,6 @@ fn Common_IPC_Channels_Covered() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Common::Transport::Manifest::Entry::Kind;
-
 use LibraryMaintain::Codegen::Engine::All;
-
 use ::DeriveTransport::Transport;

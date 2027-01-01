@@ -3,10 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(Path, Subject, Variant, Tree, Facts) -> Result<Type::ReceiptReceipt,
-//!   Fault::ReceiptFaultEnum>`: records each service ID from `Facts` with the digest of its
-//!   module, or `"absent"`, sorted by `ID`, with verdict `"observed"`.
-//! - Refuses facts that cannot be loaded as `Fault::ReceiptFaultEnum::Tree` and a receipt
-//!   that cannot be serialised or written as `Fault::ReceiptFaultEnum::Write`.
+//!   Fault::ReceiptFaultEnum>`: records each service ID from `Facts` with the
+//!   digest of its module, or `"absent"`, sorted by `ID`, with verdict
+//!   `"observed"`.
+//! - Refuses facts that cannot be loaded as `Fault::ReceiptFaultEnum::Tree` and
+//!   a receipt that cannot be serialised or written as
+//!   `Fault::ReceiptFaultEnum::Write`.
 //!
 //! ## Limits
 //!
@@ -23,7 +25,8 @@
 /// # Errors
 ///
 /// Returns `Fault::ReceiptFaultEnum::Tree` when `Facts` cannot be loaded, and
-/// `Fault::ReceiptFaultEnum::Write` when the receipt cannot be serialised or written.
+/// `Fault::ReceiptFaultEnum::Write` when the receipt cannot be serialised or
+/// written.
 pub fn Fn(
 	Path: &Path,
 
@@ -35,7 +38,6 @@ pub fn Fn(
 
 	Facts: &Path,
 ) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum> {
-
 	let Facts = ::Resolve::Load::Fn(Facts)
 		.map_err(|Each| Fault::ReceiptFaultEnum::Tree(format!("{Each}")))?;
 
@@ -83,7 +85,6 @@ pub fn Fn(
 use std::path::Path;
 
 use rayon::prelude::*;
-
 use Identity::Digest;
 
 use super::{Fault, Observed, Schema, Type};

@@ -2,12 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Store, Cap) -> Result<Outcome::DispatchOutcomeRow, String>`: reads every
-//!   claim, evaluates readiness through `Store::Runtime::Poll::Fn`, groups
-//!   waiting claims by producer, runs each declared producer command from the
-//!   Land root, and repeats until no producer is needed or `Rounds > Cap`.
-//! - `Outcome::DispatchOutcomeRow` records evaluation rounds, producers run, still-waiting
-//!   claims, and the round row from `Store::Flow::Round::Advance::Fn`.
+//! - `Fn::Fn(Store, Cap) -> Result<Outcome::DispatchOutcomeRow, String>`: reads
+//!   every claim, evaluates readiness through `Store::Runtime::Poll::Fn`,
+//!   groups waiting claims by producer, runs each declared producer command
+//!   from the Land root, and repeats until no producer is needed or `Rounds >
+//!   Cap`.
+//! - `Outcome::DispatchOutcomeRow` records evaluation rounds, producers run,
+//!   still-waiting claims, and the round row from
+//!   `Store::Flow::Round::Advance::Fn`.
 //! - `MUST` run only producers in `Producers::Const` and refuse an undeclared
 //!   producer by name (mechanism: `Result`).
 //! - Refuses an absent store (mechanism: `Result`), a failed producer start or

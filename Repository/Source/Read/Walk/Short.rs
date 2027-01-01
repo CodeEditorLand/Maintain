@@ -16,4 +16,4 @@
 //! the string inline, so one definition keeps every report at the same width.
 
 /// The short form of a commit, for a report line.
-pub fn Fn(ID:git2::Oid) -> String { ID.to_string()[..7].to_string() }
+pub fn Fn(ID: git2::Oid) -> String { ID.to_string()[..7].to_string() }

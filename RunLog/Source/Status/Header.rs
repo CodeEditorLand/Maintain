@@ -13,8 +13,7 @@
 //!   not consult configuration.
 
 /// Print the banner of one run.
-pub fn Fn(Profile:&str, Workbench:Option<&str>) {
-
+pub fn Fn(Profile: &str, Workbench: Option<&str>) {
 	Report::Line(Word::Section, &["========================================"]);
 
 	Report::Line(Word::Section, &[&format!("Land Run: {}", Profile)]);
@@ -31,5 +30,4 @@ pub fn Fn(Profile:&str, Workbench:Option<&str>) {
 }
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Runtime::Report;

@@ -5,9 +5,9 @@
 //! - `Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> Type<()>`: for every
 //!   repository in `Scope::Fn`, commit the staged paths one directory at a time
 //!   from a tree built beside the real index, then push and fast-forward.
-//! - `Pinned(Target:&Repository::RepositoryRepository) -> Type<String>`: commit the moved
-//!   gitlinks of one repository in a single commit and push the branch,
-//!   returning a summary line.
+//! - `Pinned(Target:&Repository::RepositoryRepository) -> Type<String>`: commit
+//!   the moved gitlinks of one repository in a single commit and push the
+//!   branch, returning a summary line.
 //! - `MUST` build each commit's tree from a copy of the real index, never from
 //!   a re-hash of the work tree (mechanism: `fs::copy` of the index file into
 //!   the system temporary directory, removed after `Write::TreeOf::Fn`).
@@ -61,13 +61,11 @@ pub mod Write;
 ///
 /// Returns an error when the scope cannot be resolved, or when a repository's
 /// handle, status, index, tree, commit or reference fails.
-pub fn Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
-
+pub fn Fn(LandRoot: &Path, Whole: bool, DryRun: bool) -> ErrorResultType<()> {
 	let Tree = crate::Read::Locate::Scope::Fn(LandRoot, Whole)?;
 
 	Report::Line(
 		Word::Save,
-
 		&["repositories", &Tree.len().to_string(), "git2", "sparse"],
 	);
 
@@ -89,7 +87,5 @@ pub fn Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Report;

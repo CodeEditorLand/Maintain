@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::Name`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveTransport::Transport::Project::Name`; the parent module
+//!   owns the shared contract.
 
 /// Index one value under its full, last-segment and `$`-tail spellings.
-pub fn Fn(Names:&mut BBTreeSet<String>, Value:&str) {
-
+pub fn Fn(Names: &mut BBTreeSet<String>, Value: &str) {
 	let Normal = Normalise(Value);
 
 	if Normal.is_empty() {

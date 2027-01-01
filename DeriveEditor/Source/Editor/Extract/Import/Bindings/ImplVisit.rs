@@ -7,17 +7,16 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Extract::Import::Bindings`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Extract::Import::Bindings`; the parent
+//!   module owns the shared contract.
 
 impl crate::Editor::Parse::Visit::ParseVisit<Vec<Binding>> for ImportBindings {
-
 	fn Fn(
 		&self,
 
-		Program:&ast::Program<'_>,
+		Program: &ast::Program<'_>,
 	) -> Result<Vec<Binding>, Vec<String>> {
-		let mut Out:Vec<Binding> = Vec::new();
+		let mut Out: Vec<Binding> = Vec::new();
 
 		for Each in &Program.body {
 			let Declaration = match Each {

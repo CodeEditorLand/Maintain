@@ -5,5 +5,5 @@
 //! - `Const`: the generated Sky channel mirror.
 
 /// The generated Sky channel mirror.
-pub const Const:&str =
+pub const Const: &str =
 	::DeriveImplementation::Implementation::Path::Common::SkyChannels::Const;

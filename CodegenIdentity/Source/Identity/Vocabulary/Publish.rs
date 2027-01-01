@@ -19,13 +19,12 @@
 
 /// Publish the store-backed vocabulary rows; answer whether they changed.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Categories:&Facts::Categories,
+	Categories: &Facts::Categories,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> Result<bool, String> {
-
 	let Store_Path = LandRoot.join(Facts::Store_Path);
 
 	let New = Render::Rows(Categories);
@@ -34,7 +33,6 @@ pub fn Fn(
 		true => {
 			Store::Derived::Read::Fn(
 				&Store_Path,
-
 				Store::Derived::Kind::DerivedKindEnum::IdentifierVocabulary,
 			)
 			.ok()
@@ -53,7 +51,6 @@ pub fn Fn(
 		std::fs::create_dir_all(Parent).map_err(|Why| {
 			format!(
 				"create derived store directory {}: {Why}",
-
 				Parent.display()
 			)
 		})?;
@@ -61,9 +58,7 @@ pub fn Fn(
 
 	Store::Derived::Replace::Fn(
 		&Store_Path,
-
 		Store::Derived::Kind::DerivedKindEnum::IdentifierVocabulary,
-
 		&New,
 	)?;
 

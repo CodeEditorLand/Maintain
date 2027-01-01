@@ -2,7 +2,6 @@
 
 #[test]
 fn ApplyShellCarriesLandRoute() {
-
 	let mut Mountain = BBTreeMap::new();
 
 	Apply_Shell("Mountain", &mut Mountain);
@@ -39,5 +38,4 @@ fn ApplyShellCarriesLandRoute() {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryMaintain::Build::Resolution::Variant::Shell::Apply_Shell::Fn;

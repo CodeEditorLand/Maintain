@@ -10,8 +10,7 @@
 //!   contract.
 
 /// Resolve a `use` path prefix to normalized segments.
-pub fn Fn(Prefix:&[String], Module:&[String]) -> Vec<String> {
-
+pub fn Fn(Prefix: &[String], Module: &[String]) -> Vec<String> {
 	if Prefix.is_empty() {
 		return Vec::new();
 	}

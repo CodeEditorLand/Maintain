@@ -2,15 +2,14 @@
 
 /// Rebuild `Patch` on top of `Onto` commit by commit, then move it there.
 pub fn Fn(
-	Handle:&git2::Repository,
+	Handle: &git2::Repository,
 
-	Target:&crate::RepositoryRepository,
+	Target: &crate::RepositoryRepository,
 
-	From:git2::Oid,
+	From: git2::Oid,
 
-	Onto:git2::Oid,
+	Onto: git2::Oid,
 ) -> Result<(), String> {
-
 	let Signature = M!(Handle
 		.signature()
 		.or_else(|_| git2::Signature::now("Maintain", "Maintain@Editor.Land"))
@@ -58,9 +57,7 @@ pub fn Fn(
 		if Index.has_conflicts() {
 			return Err(format!(
 				"{} conflicted path(s) replaying {}",
-
 				crate::Upkeep::Mirror::Rebase::Check::Conflicts::Fn(&Index),
-
 				&crate::Read::Walk::Short::Fn(Commit.id())
 			));
 		}

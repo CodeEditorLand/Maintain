@@ -29,33 +29,33 @@
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when the TypeScript machine refuses the module.
-pub fn Fn(Family:&Family_Model) -> ErrorResultType<String> {
-
-	let mut Sections:Vec<Section> = vec![Section::Text(String::from(
+pub fn Fn(Family: &Family_Model) -> ErrorResultType<String> {
+	let mut Sections: Vec<Section> = vec![Section::Text(String::from(
 		"// Common DTO declarations generated from \
 		 Element/Maintain/DeriveDTO/Source/DTO/Manifest.\n// Do not \
 		 edit by hand; run `Maintain Codegen DTO`.\n",
 	))];
 
-	let mut Imports:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut Imports: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	let Has_Row = Family.Items.iter().any(|Item| {
-		matches!(Item.Kind, ::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Struct)
-
-			&& Item.Inner.is_none()
+		matches!(
+			Item.Kind,
+			::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Struct
+		) && Item.Inner.is_none()
 	});
 
 	if Has_Row {
 		Sections.push(Section::Import(New_Import_Decl(Import_Decl_Body {
-			Names:vec![
+			Names: vec![
 				String::from("Container"),
 				String::from("Kind"),
 				String::from("NoFacets"),
 			],
-			From:String::from(
+			From: String::from(
 				"@codeeditorland/common/Target/Function/Container.js",
 			),
-			Type_Only:true,
+			Type_Only: true,
 		})));
 	}
 
@@ -65,9 +65,9 @@ pub fn Fn(Family:&Family_Model) -> ErrorResultType<String> {
 
 	for (Other, Names) in Imports {
 		Sections.push(Section::Import(New_Import_Decl(Import_Decl_Body {
-			Names:Names.into_iter().collect(),
-			From:format!("./{Other}.js"),
-			Type_Only:true,
+			Names: Names.into_iter().collect(),
+			From: format!("./{Other}.js"),
+			Type_Only: true,
 		})));
 	}
 
@@ -86,51 +86,38 @@ mod Tests {
 	#[test]
 	fn CrossFamilyImportsUseRelativeJavaScriptSpecifiers() {
 		let Family = ::DeriveDTO::DTO::Model::Family_Model::ModelFamily_Model {
-			Name:String::from("Document"),
+			Name: String::from("Document"),
 
 			Outputs: ::DeriveDTO::DTO::Manifest::Outputs::ManifestOutputs {
-				Sky:"Element/Sky/Source/Generated/DTO/Document.d.ts",
+				Sky: "Element/Sky/Source/Generated/DTO/Document.d.ts",
 
-				Mountain:"Element/Mountain/Configuration/Generated/DTO/Document.rs",
+				Mountain: "Element/Mountain/Configuration/Generated/DTO/Document.rs",
 			},
 
-			Items:Vec::new(),
+			Items: Vec::new(),
 
-			Imports:vec![(
+			Imports: vec![(
 				String::from("LanguageFeature"),
-
 				String::from("Span_Range_Struct"),
 			)],
 		};
 
 		let Rendered = super::Fn(&Family).expect("render DTO family");
 
-		assert!(
-			Rendered.contains("./LanguageFeature.js"),
+		assert!(Rendered.contains("./LanguageFeature.js"), "{Rendered}");
 
-			"{Rendered}"
-		);
-
-		assert!(
-			!Rendered.contains("from \"LanguageFeature\""),
-
-			"{Rendered}"
-		);
+		assert!(!Rendered.contains("from \"LanguageFeature\""), "{Rendered}");
 	}
 }
 
-use bbtree::unsync::{
-	BBTreeMap,
-	BBTreeSet,
-};
-
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Syntactic::TypeScript::{
 	Machine,
 	Model::{
 		Declare::Import_Decl::{
 			Body as Import_Decl_Body,
-			New as New_Import_Decl,
 			DeclareImport_Decl as Import_Decl,
+			New as New_Import_Decl,
 		},
 		Module::{
 			Body as Module_Body,
@@ -139,10 +126,5 @@ use Syntactic::TypeScript::{
 		},
 	},
 };
-
 use ::DeriveDTO::DTO::Model::Family_Model::ModelFamily_Model as Family_Model;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

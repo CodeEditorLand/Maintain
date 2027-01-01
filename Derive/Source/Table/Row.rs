@@ -30,18 +30,17 @@
 /// Returns `Err` naming `Path` when the initialiser is not an array, a row is
 /// not a tuple, a field is not a string literal, or a row has the wrong arity.
 pub fn Fn(
-	Expression:&syn::Expr,
+	Expression: &syn::Expr,
 
-	Path:&str,
+	Path: &str,
 
-	Kind:&str,
+	Kind: &str,
 
-	Arity:usize,
+	Arity: usize,
 ) -> Result<Vec<Vec<String>>, Vec<String>> {
-
 	let Array = crate::Table::Array::Fn(Expression, Path)?;
 
-	let mut Out:Vec<Vec<String>> = Vec::new();
+	let mut Out: Vec<Vec<String>> = Vec::new();
 
 	for Each in &Array.elems {
 		let Fields = match Each {
@@ -52,7 +51,7 @@ pub fn Fn(
 			},
 		};
 
-		let mut Texts:Vec<String> = Vec::new();
+		let mut Texts: Vec<String> = Vec::new();
 
 		for Field in Fields {
 			match crate::Table::Str::Fn(Field) {

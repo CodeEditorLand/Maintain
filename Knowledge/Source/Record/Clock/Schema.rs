@@ -10,4 +10,4 @@
 //! - A constant; `Knowledge::Round` writes it.
 
 /// The record schema this module writes.
-pub const Const:&str = "Land.Knowledge.Clock/0";
+pub const Const: &str = "Land.Knowledge.Clock/0";

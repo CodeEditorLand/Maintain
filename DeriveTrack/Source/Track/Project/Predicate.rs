@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ProjectPredicateEnum`: the closed set of predicate forms: `Exact`, `Prefix`, `Suffix` and
-//!   `Other`.
+//! - `ProjectPredicateEnum`: the closed set of predicate forms: `Exact`,
+//!   `Prefix`, `Suffix` and `Other`.
 //! - `MUST` keep the form distinct: a prefix claim and an exact claim are not
 //!   interchangeable (mechanism: separate variants).
 //! - `MUST` record an unclassified condition as `Other` with its expression
@@ -22,7 +22,6 @@
 /// One form a domain's `Matches` accepts.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ProjectPredicateEnum {
-
 	/// One exact method name.
 	Exact(String),
 

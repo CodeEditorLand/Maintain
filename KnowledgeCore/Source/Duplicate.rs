@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Store) -> Result<Vec<Group::DuplicateGroup>, String>`: groups published
-//!   artefacts by digest through `Ask::Fn` and returns digests claimed by more
-//!   than one key, each group with its keys sorted.
+//! - `Fn::Fn(Store) -> Result<Vec<Group::DuplicateGroup>, String>`: groups
+//!   published artefacts by digest through `Ask::Fn` and returns digests
+//!   claimed by more than one key, each group with its keys sorted.
 //! - `MUST` ignore `Digest` values equal to `absent` or empty; they are broken
 //!   records, not shared content.
 //! - Refuses an absent or unreadable store (mechanism: `Result<_, String>` from

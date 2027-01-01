@@ -6,13 +6,12 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Contract::Scope`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Contract::Scope`; the parent
+//!   module owns the shared contract.
 
 impl ContractScopeRow {
-
 	/// The projected type one name has, if the scope knows it.
-	pub fn Name(&self, Name:&str) -> Option<String> {
+	pub fn Name(&self, Name: &str) -> Option<String> {
 		self.Local.get(Name).or_else(|| self.Parameter.get(Name)).cloned()
 	}
 }

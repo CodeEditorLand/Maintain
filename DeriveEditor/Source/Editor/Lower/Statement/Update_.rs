@@ -6,16 +6,15 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module
+//!   owns the shared contract.
 
 /// Lower one loop update: an increment, a decrement, or an assignment.
 pub fn Fn(
-	Value:&ast::Expression<'_>,
+	Value: &ast::Expression<'_>,
 
-	Scope:&Scope,
+	Scope: &Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	let Update = match Value {
 		ast::Expression::UpdateExpression(Update) => Update,
 

@@ -6,24 +6,25 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Resolve`; the parent
-//!   module owns the shared contract.
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Resolve`; the
+//!   parent module owns the shared contract.
 
 /// The channel target an expression resolves to, when it resolves.
 pub fn Fn(
-	Expression:&syn::Expr,
+	Expression: &syn::Expr,
 
-	Scopes:&[BBTreeMap<String, Enum>],
+	Scopes: &[BBTreeMap<String, Enum>],
 
-	Consts:&BBTreeMap<String, Enum>,
+	Consts: &BBTreeMap<String, Enum>,
 
-	Tuples:&BBTreeMap<String, Enum>,
+	Tuples: &BBTreeMap<String, Enum>,
 
-	Events:&[Event::ProjectEventRow],
+	Events: &[Event::ProjectEventRow],
 ) -> Option<Enum> {
-
 	match Expression {
-		syn::Expr::Lit(_) => ::Derive::Table::Str::Fn(Expression).map(Enum::Wire),
+		syn::Expr::Lit(_) => {
+			::Derive::Table::Str::Fn(Expression).map(Enum::Wire)
+		},
 
 		syn::Expr::Paren(Value) => {
 			Resolve_Expression(&Value.expr, Scopes, Consts, Tuples, Events)
@@ -56,13 +57,9 @@ pub fn Fn(
 				"AsStr" | "to_string" | "to_owned" => {
 					Resolve_Expression(
 						&Value.receiver,
-
 						Scopes,
-
 						Consts,
-
 						Tuples,
-
 						Events,
 					)
 				},
@@ -102,7 +99,7 @@ pub fn Fn(
 		},
 
 		syn::Expr::Path(Value) => {
-			let Segments:Vec<String> = Value
+			let Segments: Vec<String> = Value
 				.path
 				.segments
 				.iter()
@@ -130,7 +127,7 @@ pub fn Fn(
 		},
 
 		syn::Expr::Match(Value) => {
-			let mut Targets:Vec<Enum> = Vec::new();
+			let mut Targets: Vec<Enum> = Vec::new();
 
 			for Arm in &Value.arms {
 				if matches!(&Arm.pat, syn::Pat::Guard(_)) {
@@ -144,9 +141,7 @@ pub fn Fn(
 				};
 
 				if Target.Sky()
-
 					&& !Targets.iter().any(|Each| Same(Each, &Target))
-
 				{
 					Targets.push(Target);
 				}
@@ -166,16 +161,13 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	SkyChannel::Extract::Emit::{
-		Resolve::{
-			Format_Expression::Fn as Format_Expression,
-			Resolve_Expression::Fn as Resolve_Expression,
-			Same::Fn as Same,
-		},
-		Target::Enum,
-	},
-};
-
 use ::DeriveChannel::Channel::Project::Event;
+
+use crate::SkyChannel::Extract::Emit::{
+	Resolve::{
+		Format_Expression::Fn as Format_Expression,
+		Resolve_Expression::Fn as Resolve_Expression,
+		Same::Fn as Same,
+	},
+	Target::Enum,
+};
