@@ -65,17 +65,17 @@ Refer to [Architecture.md][Architecture.md] for the layer map and
   returns the typed generation summary in memory with no generated JSON.
 - **Build.** `Maintain Build --Profile <name>` builds one named profile (for
   example `debug`, `debug-electron`, `debug-mountain`, `production`, `release`,
-  `web-browser`, `bundler-preparation`, `oxc-bundle` and route
-  aliases); `Maintain Build --Variant <name>` builds one shell variant.
-  `--Flavor` selects overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`,
-  `Reactor`) joined by `+`; `Reactor` enables the opt-in Reactor/Proactor core
-  and selects the `reactor` icon. A real build takes `Target/Build.lock` and the
-  shared-cache build lease at `<Hosted::Cache::Shared::Root>/Build.lock`, runs
-  the `Maintain Codegen Sync` operation before `Prepare`, compiles
-  [`Wind`][Wind] 🍃 first, compiles [`Cocoon`][Cocoon] 🦋 when the route spawns
-  the extension host, and starts the child build through the environment
-  passthrough verb. Build subcommands are `Build`, `ListProfiles`,
-  `ShowProfile`, `ValidateProfile` and `Resolve`.
+  `web-browser`, `bundler-preparation`, `oxc-bundle` and route aliases);
+  `Maintain Build --Variant <name>` builds one shell variant. `--Flavor` selects
+  overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`, `Reactor`) joined by
+  `+`; `Reactor` enables the opt-in Reactor/Proactor core and selects the
+  `reactor` icon. A real build takes `Target/Build.lock` and the shared-cache
+  build lease at `<Hosted::Cache::Shared::Root>/Build.lock`, runs the
+  `Maintain Codegen Sync` operation before `Prepare`, compiles [`Wind`][Wind] 🍃
+  first, compiles [`Cocoon`][Cocoon] 🦋 when the route spawns the extension
+  host, and starts the child build through the environment passthrough verb.
+  Build subcommands are `Build`, `ListProfiles`, `ShowProfile`,
+  `ValidateProfile` and `Resolve`.
 - **Documentation, template and derivation.** `Documentation` renders or
   verifies rustdoc trees (`Render`, `Verify`); `Template` renders each Element's
   template into its Markdown index; `Derive` projects an upstream module into

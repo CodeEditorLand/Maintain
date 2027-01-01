@@ -367,9 +367,9 @@ cannot be added to the parser and forgotten.
     what it builds in two ways: `Maintain Build --Profile <name>` builds one
     named profile (95 profiles mapped onto 23 named route presets, including
     `debug`, `debug-electron`, `debug-mountain`, `production`, `release`,
-    `web-browser`, `bundler-preparation`, `oxc-bundle` and
-    route/alias profiles), and `Maintain Build --Variant <name>` builds one
-    shell variant (the ten shells: `Browser`, `BrowserProxy`, `Electron`,
+    `web-browser`, `bundler-preparation`, `oxc-bundle` and route/alias
+    profiles), and `Maintain Build --Variant <name>` builds one shell variant
+    (the ten shells: `Browser`, `BrowserProxy`, `Electron`,
     [`Mountain`][Mountain] ⛰️, `Node`, `Bundled/Browser`, `Bundled/Electron`,
     `Bundled/Sessions`, `Bundled/Workbench`, `Mountain/WebviewHost`); `--Flavor`
     overlays `RustOnly`, `NodeFirst`, `Full`, `Bundled` and `Reactor` joined by
