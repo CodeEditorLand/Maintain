@@ -19,8 +19,8 @@
 //!   runtime probe.
 
 /// Enforces the framework register laws over typed rows.
-pub fn Check_Register(Rows:&[Carrier::Ontology::Framework::FrameworkDescriptor]) -> Vec<String> {
-	match Carrier::Ontology::Framework::Validate_Register(Rows) {
+pub fn Check_Register(Rows:&[Common::Ontology::Framework::FrameworkDescriptor]) -> Vec<String> {
+	match Common::Ontology::Framework::Validate_Register(Rows) {
 		Ok(()) => Vec::new(),
 		Err(Why) => vec![Why],
 	}
@@ -32,7 +32,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let mut Out = Report::Report::New("framework-register");
 
-	let Rows = Carrier::Ontology::Framework::Seed_Descriptors();
+	let Rows = Common::Ontology::Framework::Seed_Descriptors();
 
 	let Errors = Check_Register(&Rows);
 
@@ -78,7 +78,7 @@ mod Test {
 
 	#[test]
 	fn NegativeControlRejectsDuplicateOwnerlessUnresolvedAndUncoveredRegisters() {
-		let Good = Carrier::Ontology::Framework::Seed_Descriptors();
+		let Good = Common::Ontology::Framework::Seed_Descriptors();
 
 		assert!(Check_Register(&Good).is_empty());
 
@@ -102,11 +102,11 @@ mod Test {
 
 		let mut Unresolved = Good.clone();
 
-		Unresolved[0].Body.Relations.push(Carrier::Ontology::Framework::Relation_Row("MissingFramework", Carrier::RelationKind::Enum::Provides));
+		Unresolved[0].Body.Relations.push(Common::Ontology::Framework::Relation_Row("MissingFramework", Common::Notice::RelationKind::Enum::Provides));
 
 		assert!(!Check_Register(&Unresolved).is_empty());
 
-		let Uncovered:Vec<Carrier::Ontology::Framework::FrameworkDescriptor> = Good.into_iter().filter(|Each| Each.Body.Name != "SelfSolution").collect();
+		let Uncovered:Vec<Common::Ontology::Framework::FrameworkDescriptor> = Good.into_iter().filter(|Each| Each.Body.Name != "SelfSolution").collect();
 
 		assert!(!Check_Register(&Uncovered).is_empty());
 	}

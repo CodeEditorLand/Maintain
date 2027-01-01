@@ -6,7 +6,12 @@
 //!   the reverse route rows and select the ExtHost protocol projection
 //!   (`ExtHost*` proxy rows and `ExtHost*` interface `$` method rows) from the
 //!   one redb read of the Rest `Store::Contract::Proxy` and
-//!   `Store::Contract::Schema` rows.
+//!   `Store::Contract::Schema` rows. Every row also carries the derived
+//!   transparent marshalling `Mode` (`Arguments`, `Single`, `Codec`, `Dynamic`
+//!   or `Unresolved`) from its Rest protocol signature: a DTO codec selects
+//!   `Codec`, one non-primitive non-token parameter selects `Single`, otherwise
+//!   `Arguments`; a selector union is `Dynamic` and an absent signature is
+//!   `Unresolved`.
 //! - `Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>>`: the existing
 //!   row-only entry point, returning `Derive(LandRoot)?.Rows`.
 //!
@@ -208,14 +213,30 @@ pub fn Derive(LandRoot:&Path) -> ErrorResultType<Derived::Struct::ProjectDerived
 				},
 			};
 
-			let (Parameters, Codecs) = match Facts
+			let Signature = Facts
 				.Members
 				.get(Shape.as_str())
-				.and_then(|Each| Each.get(Proxy.as_str()))
-			{
+				.and_then(|Each| Each.get(Proxy.as_str()));
+
+			let (Parameters, Codecs, Single) = match Signature {
 				Some(Signature) => Parameters_And_Codecs(Signature),
 
-				None => (Vec::new(), Vec::new()),
+				None => (Vec::new(), Vec::new(), false),
+			};
+
+			let Mode = if Shape.contains('|') || Proxy.contains('|') {
+				String::from("Dynamic")
+			} else if Signature.is_none() {
+				String::from("Unresolved")
+			} else if Codecs
+				.iter()
+				.any(|Codec| Codec != "Value" && Codec != "Token")
+			{
+				String::from("Codec")
+			} else if Single {
+				String::from("Single")
+			} else {
+				String::from("Arguments")
 			};
 
 			Rows.push(Route::Struct::ProjectRoute {
@@ -236,6 +257,8 @@ pub fn Derive(LandRoot:&Path) -> ErrorResultType<Derived::Struct::ProjectDerived
 				Parameters,
 
 				Codecs,
+
+				Mode,
 			});
 		}
 	}
@@ -256,12 +279,13 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Route::Struct::ProjectRoute>> {
 	Ok(Derive(LandRoot)?.Rows)
 }
 
-/// Read the parameter names and DTO codecs from one Rest protocol signature.
-fn Parameters_And_Codecs(Signature:&str) -> (Vec<String>, Vec<String>) {
+/// Read the parameter names, DTO codecs and single-DTO marshalling flag from
+/// one Rest protocol signature.
+fn Parameters_And_Codecs(Signature:&str) -> (Vec<String>, Vec<String>, bool) {
 	let Start = match Signature.find('(') {
 		Some(Index) => Index,
 
-		None => return (Vec::new(), Vec::new()),
+		None => return (Vec::new(), Vec::new(), false),
 	};
 
 	let Chars:Vec<char> = Signature[Start + 1..].chars().collect();
@@ -269,6 +293,8 @@ fn Parameters_And_Codecs(Signature:&str) -> (Vec<String>, Vec<String>) {
 	let mut Names:Vec<String> = Vec::new();
 
 	let mut Codecs:Vec<String> = Vec::new();
+
+	let mut Types:Vec<String> = Vec::new();
 
 	let mut Current = String::new();
 
@@ -291,7 +317,7 @@ fn Parameters_And_Codecs(Signature:&str) -> (Vec<String>, Vec<String>) {
 			},
 
 			',' if Depth == 0 => {
-				Push_Parameter(&Current, &mut Names, &mut Codecs);
+				Push_Parameter(&Current, &mut Names, &mut Codecs, &mut Types);
 
 				Current.clear();
 			},
@@ -300,14 +326,31 @@ fn Parameters_And_Codecs(Signature:&str) -> (Vec<String>, Vec<String>) {
 		}
 	}
 
-	Push_Parameter(&Current, &mut Names, &mut Codecs);
+	Push_Parameter(&Current, &mut Names, &mut Codecs, &mut Types);
 
-	(Names, Codecs)
+	let Non_Token:Vec<usize> = Codecs
+		.iter()
+		.enumerate()
+		.filter(|(_, Codec)| *Codec != "Token")
+		.map(|(Index, _)| Index)
+		.collect();
+
+	let Single = Non_Token.len() == 1
+		&& !Primitive_Type(
+			Types.get(Non_Token[0]).map(String::as_str).unwrap_or(""),
+		);
+
+	(Names, Codecs, Single)
 }
 
-/// Push one parameter name and its DTO codec when the segment names a real
-/// argument.
-fn Push_Parameter(Text:&str, Names:&mut Vec<String>, Codecs:&mut Vec<String>) {
+/// Push one parameter name, its DTO codec and its decoded type when the
+/// segment names a real argument.
+fn Push_Parameter(
+	Text:&str,
+	Names:&mut Vec<String>,
+	Codecs:&mut Vec<String>,
+	Types:&mut Vec<String>,
+) {
 	let Trimmed = Text.trim();
 
 	if Trimmed.is_empty() || Trimmed.starts_with("...") {
@@ -334,7 +377,39 @@ fn Push_Parameter(Text:&str, Names:&mut Vec<String>, Codecs:&mut Vec<String>) {
 		Names.push(Name);
 
 		Codecs.push(Codec);
+
+		Types.push(Type.to_string());
 	}
+}
+
+/// Whether one decoded protocol parameter type is a primitive whose payload
+/// stays in `Arguments` mode instead of whole-DTO `Single` mode.
+fn Primitive_Type(Type:&str) -> bool {
+	let Head = Type
+		.trim()
+		.trim_start_matches('|')
+		.split(|Char:char| {
+			Char.is_whitespace()
+				|| Char == '|'
+				|| Char == '&'
+				|| Char == '<'
+				|| Char == '['
+		})
+		.next()
+		.unwrap_or("");
+
+	matches!(
+		Head,
+		"string"
+			| "number"
+			| "boolean"
+			| "void"
+			| "undefined"
+			| "null"
+			| "never"
+			| "symbol"
+			| "bigint"
+	)
 }
 
 /// Select the existing DTO codec for one protocol parameter name and type.

@@ -47,6 +47,15 @@ pub struct ProjectRoute {
 	/// payload codec (SCM handle, history id/parent/refs, required path).
 	#[serde(default)]
 	pub Codecs:Vec<String>,
+
+	/// The derived transparent marshalling mode: `Arguments` binds positional
+	/// or named payload values by parameter, `Single` accepts one non-primitive
+	/// payload argument as the whole DTO, `Codec` decodes through the named DTO
+	/// codecs, `Dynamic` marks a selector shape/proxy union that only a hand
+	/// handler can route, and `Unresolved` marks a signature absent from the
+	/// Rest protocol facts (the route stays hand-handled).
+	#[serde(default)]
+	pub Mode:String,
 }
 
 
@@ -64,7 +73,7 @@ Carrier::Define_Container_Kind!(
 	ProjectRouteKind,
 	"DeriveReverseProjectRoute",
 	ProjectRoute,
-	Columns = ["Key", "Kind", "Shape", "Proxy", "Family", "HandlerID", "Source", "Parameters", "Codecs"],
+	Columns = ["Key", "Kind", "Shape", "Proxy", "Family", "HandlerID", "Source", "Parameters", "Codecs", "Mode"],
 	Validate = Validate_ProjectRoute
 );
 /// Canonical Container row for one ProjectRoute.

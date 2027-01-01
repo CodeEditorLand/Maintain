@@ -44,7 +44,7 @@ pub fn Projections() -> Vec<(&'static str, String)> {
 /// Enforces the Alembic register laws over one typed register: validates, requires every
 /// Alembic law A1-A8 to hold, validates and aligns the benchmark, proves ratio additivity and
 /// measure/benchmark/report equality.
-pub fn Check_Register(Register:&Carrier::AlembicRegister) -> Vec<String> {
+pub fn Check_Register(Register:&Common::Notice::AlembicRegister) -> Vec<String> {
 	match ::CodegenFramework::AlembicRegister::Validate_Register(Register) {
 		Ok(()) => Vec::new(),
 		Err(Why) => vec![Why],
@@ -125,7 +125,7 @@ pub fn Check_Fresh(Path:&str, Actual:Result<String, String>, Fresh:&str) -> Opti
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 	let mut Out = Report::Report::New("alembic-register");
-	let Seed = Carrier::Seed_Register();
+	let Seed = Common::Notice::Seed_Register();
 	let Errors = Check_Register(&Seed);
 	if Errors.is_empty() {
 		let Benchmark = Seed.Benchmark();
@@ -155,32 +155,32 @@ mod Test {
 
 	#[test]
 	fn NegativeControlRejectsViolatedLawAndOutOfRangeRatio() {
-		let Seed = Carrier::Seed_Register();
+		let Seed = Common::Notice::Seed_Register();
 		assert!(Seed.Validate().is_ok());
 		assert!(Check_Register(&Seed).is_empty());
-		let mut Unfinished = Carrier::AlembicRegister::New();
+		let mut Unfinished = Common::Notice::AlembicRegister::New();
 		let mut Body = Seed.Flows()[0].Body.clone();
-		Body.State = Carrier::NoticeStatus::Enum::Owned;
+		Body.State = Common::Notice::NoticeStatus::Enum::Owned;
 		Body.FollowUps.clear();
-		Unfinished.Register(Carrier::AlembicFlow::From_Body(Body.FlowID.clone(), Body));
+		Unfinished.Register(Common::Notice::AlembicFlow::From_Body(Body.FlowID.clone(), Body));
 		assert!(Unfinished.Validate().is_ok());
 		assert!(!Unfinished.Evaluate_Laws().is_empty());
 		assert!(!Check_Register(&Unfinished).is_empty());
-		let mut Hidden_Distance = Carrier::AlembicRegister::New();
+		let mut Hidden_Distance = Common::Notice::AlembicRegister::New();
 		let mut Body = Seed.Flows()[0].Body.clone();
-		Body.GeneticDistance = Carrier::ContainerRatio::New(Carrier::ContainerCount::New(1), Carrier::ContainerCount::New(4));
+		Body.GeneticDistance = Common::Notice::ContainerRatio::New(Common::Notice::ContainerCount::New(1), Common::Notice::ContainerCount::New(4));
 		Body.FollowUps.clear();
-		Hidden_Distance.Register(Carrier::AlembicFlow::From_Body(Body.FlowID.clone(), Body));
+		Hidden_Distance.Register(Common::Notice::AlembicFlow::From_Body(Body.FlowID.clone(), Body));
 		assert!(Hidden_Distance.Validate().is_ok());
 		assert!(!Hidden_Distance.Evaluate_Laws().is_empty());
 		assert!(!Check_Register(&Hidden_Distance).is_empty());
-		let mut Out_Of_Range = Carrier::AlembicRegister::New();
+		let mut Out_Of_Range = Common::Notice::AlembicRegister::New();
 		let mut Body = Seed.Flows()[0].Body.clone();
-		Body.Travel = Carrier::ContainerRatio::New(Carrier::ContainerCount::New(9), Carrier::ContainerCount::New(8));
-		Out_Of_Range.Register(Carrier::AlembicFlow::From_Body(Body.FlowID.clone(), Body));
+		Body.Travel = Common::Notice::ContainerRatio::New(Common::Notice::ContainerCount::New(9), Common::Notice::ContainerCount::New(8));
+		Out_Of_Range.Register(Common::Notice::AlembicFlow::From_Body(Body.FlowID.clone(), Body));
 		assert!(!Check_Register(&Out_Of_Range).is_empty());
 		let mut Bad_Benchmark = Seed.Benchmark();
-		Bad_Benchmark.Travel = Carrier::ContainerRatio::New(Carrier::ContainerCount::New(9), Carrier::ContainerCount::New(8));
+		Bad_Benchmark.Travel = Common::Notice::ContainerRatio::New(Common::Notice::ContainerCount::New(9), Common::Notice::ContainerCount::New(8));
 		assert!(Bad_Benchmark.Validate().is_err());
 		assert!(!Bad_Benchmark.Is_Aligned());
 	}

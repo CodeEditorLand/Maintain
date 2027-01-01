@@ -186,6 +186,7 @@ use std::{
 	},
 	io::{
 		Read,
+		Seek,
 		SeekFrom,
 		Write,
 	},
