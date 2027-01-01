@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - Projects the single Route record owned by `Common::Domain::Route`
-//!   (`Routes` 45 numbered rows + 35 named rows, `Presets` 23, `Profiles` 48,
-//!   `Overlays` 13) through typed constants; nothing is parsed from Rust
-//!   source text at runtime and no table is copied or discarded here.
+//!   (`Routes` 45 numbered rows + 35 named rows, `Presets` 23 plus the two
+//!   `Extra_Presets` (25 `All_Presets`), `Profiles` 48, `Overlays` 17) through
+//!   typed constants; nothing is parsed from Rust source text at runtime and
+//!   no table is copied or discarded here.
 //! - `For_Profile(LandRoot, Profile) -> Option<Route_Row>`: maps every profile
 //!   (existing and route profiles) through its preset to a Route/Variant row:
 //!   `LandRoute` (representative Wind route id `R1`..`R43`), `Variant` (Sky

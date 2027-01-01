@@ -442,7 +442,7 @@ pub struct Package_Manifest {
 		default,
 		skip_serializing_if = "Option::is_none"
 	)]
-	pub Build_Info:Option<Identity::BuildInfo::BuildInfoModelRow>,
+	pub Build_Info:Option<Identity::BuildInfo::Model::Struct>,
 
 	/// The Air sidecar Cargo feature list.
 	#[serde(rename = "airFeatures", default)]

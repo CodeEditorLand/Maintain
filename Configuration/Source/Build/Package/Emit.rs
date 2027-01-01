@@ -66,7 +66,7 @@ pub fn Build_Info_For(
 	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
 
 	Created_At:&str,
-) -> Option<Identity::BuildInfo::BuildInfoModelRow> {
+) -> Option<Identity::BuildInfo::Model::Struct> {
 	let Document = ::CodegenProduct::Product::Read::Fn(Land_Root).ok()?;
 
 	let Text = |Key:&str| -> Option<String> {

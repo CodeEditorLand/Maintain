@@ -77,7 +77,7 @@ pub fn Fn(
 fn Write_Tauri(
 	LandRoot:&Path,
 
-	Info:&::Identity::BuildInfo::BuildInfoModelRow,
+	Info:&::Identity::BuildInfo::Model::Struct,
 
 	DryRun:bool,
 ) -> ErrorResultType<bool> {

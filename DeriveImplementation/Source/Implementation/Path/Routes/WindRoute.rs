@@ -1,14 +1,15 @@
-//! # DeriveImplementation::Implementation::Path::Routes::WindRoute: The authored Wind route table.
+//! # DeriveImplementation::Implementation::Path::Routes::WindRoute: The authored Common route table projected to Wind presets.
 //!
 //! ## Contract
 //!
-//! - `Const`: The authored Wind route table.
+//! - `Const`: the authored Common route table (`Common::Domain::Route::Routes`)
+//!   whose `All_Presets` the generated Wind route-preset projection renders.
 //!
 //! ## Limits
 //!
 //! - One leaf of `DeriveImplementation::Implementation::Path::Routes`; the parent module owns
 //!   the shared contract.
 
-/// The authored Wind route table.
+/// The authored Common route table for Wind's route presets.
 pub const Const:&str =
-	"Element/Wind/Source/Configuration/Route/Value/RoutePresets.ts";
+	"Element/Common/Configuration/Source/Domain/Route/Routes.rs";

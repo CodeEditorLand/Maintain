@@ -22,6 +22,12 @@
 //!   entry id outside the five classified families, so the build and the
 //!   `Codegen Transport --Check` gate fail instead of emitting a row without an
 //!   origin.
+//! - `MUST` gate the published derived Process rows: after the Process rows are
+//!   published, `DeriveTransport::Transport::Project::Process::Published_Gate`
+//!   reads them back from `Store::Derived::Process`, rebuilds the canonical
+//!   process graph (`Common::Surface::Process::Graph_Of`/`Graph::Validate`) and
+//!   refuses a missing, duplicate, disabled or uncovered process row; the
+//!   per-process/per-schema Catalog measurement stays with `Summary`.
 //! - `MUST` derive the rows, never read the committed manifest as input
 //!   (mechanism: `DeriveTransport::Transport::Fn` reads only the source tables).
 //! - Each rendered file probes the shared `Hosted::Stage::Cache` through
@@ -261,6 +267,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 		Store::Derived::Publish::Fn(&Store_Path, &Process_Derived).map_err(|Why| {
 			RuntimeErrorEnum::Manifest(format!("process: publish: {Why}"))
+		})?;
+
+		::DeriveTransport::Transport::Project::Process::Published_Gate(LandRoot).map_err(|Why| {
+			RuntimeErrorEnum::Manifest(format!("process-coverage: {Why}"))
 		})?;
 	}
 

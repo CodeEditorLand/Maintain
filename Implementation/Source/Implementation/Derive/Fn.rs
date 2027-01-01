@@ -880,19 +880,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let WindRoute = Declared::Path("Route.WindRoute")?;
 
-	let WindRouteText = Declared::Read(LandRoot, "Route.WindRoute")?;
-
-	let WindPresets = Section(&WindRouteText, "const Value")
-		.map(|Each| {
-			Each.lines()
-				.filter(|Line| {
-					Line.starts_with('\t')
-						&& !Line.starts_with("\t\t")
-						&& Line.trim_end().ends_with('{')
-				})
-				.count()
-		})
-		.unwrap_or(0);
+	let WindPresets = Common::Domain::Route::Routes::All_Presets().len();
 
 	let PolicyKeys = Section(&PolicyText, "export const RouteKeyGroups")
 		.map(|Each| {
@@ -1678,7 +1666,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Rows:WindPresets,
 
 			Role:format!(
-				"Authored Wind route presets; {} presets.",
+				"Authored Common route table projected to Wind route presets; {} presets.",
 				WindPresets
 			),
 		},

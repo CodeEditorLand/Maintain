@@ -3,13 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: validate
-//!   `Common::Domain::Route::Routes::Validate`, render Cocoon's
-//!   `RoutePolicies.ts` through
-//!   `Common::Domain::Route::Project::RoutePolicies`, Wind's `RouteCatalog.ts`
-//!   through `Common::Domain::Route::Project::RouteCatalog` and Wind's
-//!   `RoutePresets.ts` through `Common::Domain::Route::Project::RoutePresets`,
-//!   write each only when its bytes differ and `DryRun` is false, and return
-//!   whether any file changed.
+//!   `Common::Domain::Route::Routes::Validate`,
+//!   `Common::Domain::Route::Overlays::Validate` and
+//!   `Common::Domain::RouteShell::Table::Validate`, render the twelve route
+//!   projections through the Common renderers (Cocoon `RoutePolicies.ts`;
+//!   Sky `ShellTable.ts`; Wind `RouteCatalog.ts`, `RoutePresets.ts`,
+//!   `Profiles.ts`, `ProfileRoutes.ts`, `Overlays.ts`, `ShellVariants.ts` and
+//!   the four `Route/Dimension/*Value.ts` unions), write each only when its
+//!   bytes differ and `DryRun` is false, and return whether any file changed.
 //! - `MUST` derive every byte from the Common renderers (mechanism: the Common
 //!   renderers are the only text source; no route, policy, shape, axis, status
 //!   or note is repeated here).

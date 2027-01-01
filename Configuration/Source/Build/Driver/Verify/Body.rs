@@ -19,7 +19,7 @@ pub(crate) struct VerifyBodyRow<'a> {
 	pub(super) Product:&'a str,
 
 	/// The typed build version metadata.
-	pub(super) BuildInfo:&'a Identity::BuildInfo::BuildInfoModelRow,
+	pub(super) BuildInfo:&'a Identity::BuildInfo::Model::Struct,
 
 	/// The route banner the app log must carry.
 	pub(super) RouteBanner:String,

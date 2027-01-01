@@ -11,7 +11,7 @@ pub fn Fn(
 	LandRoot:&Path,
 
 	Identity:&super::super::Typed::IdentityTyped,
-) -> ErrorResultType<::Identity::BuildInfo::BuildInfoModelRow> {
+) -> ErrorResultType<::Identity::BuildInfo::Model::Struct> {
 	let Values = ::CodegenProduct::Product::Environment::Fn::Fn(LandRoot)?;
 
 	let Pick = |Key:&str| -> Option<String> {
@@ -77,7 +77,7 @@ pub fn From_Product(
 	LandRoot:&Path,
 
 	Data:&serde_json::Value,
-) -> ErrorResultType<::Identity::BuildInfo::BuildInfoModelRow> {
+) -> ErrorResultType<::Identity::BuildInfo::Model::Struct> {
 	let Typed = super::super::Decode::Resolve::Fn(Data)?;
 
 	Fn(LandRoot, &Typed)
