@@ -7,7 +7,8 @@
 //!   derivation gate (`Registry::Derivation_Gates`), codegen verb
 //!   (`Registry::Codegen_Verbs`), generator (`GeneratorRegistry::Generators`),
 //!   derivation domain (`GeneratorRegistry::Derivations`), verification-matrix
-//!   row (`VerificationMatrix::Registry::Rows`) and matrix gap
+//!   row (`crate::VerificationMatrix::Rows`, the authored rows plus the
+//!   generated validator and derivation-gate coverage rows) and matrix gap
 //!   (`VerificationMatrix::Registry::Gaps`). No hand-maintained functionality
 //!   table exists: every row is procedurally derived from the canonical owner
 //!   tables and every duplicate identity is refused.
@@ -157,7 +158,7 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 			.With_Evidence(Row.Description),
 		)?;
 	}
-	for Row in Rows() {
+	for Row in crate::VerificationMatrix::Rows() {
 		Register(
 			&mut Registry,
 			FunctionalitySeed::New(
@@ -707,6 +708,6 @@ use ::Common::Notice::{
 use ::FeatureCore::Registry::{Capabilities, Features};
 use ::FeatureMatrix::Facts::Read as Read_Fact_Matrix;
 use ::GeneratorRegistry::{Derivations, Generators};
-use ::VerificationMatrix::Registry::{Gaps, Rows};
+use ::VerificationMatrix::Registry::Gaps;
 
 use crate::Registry::{Codegen_Verbs, Derivation_Gates, Validators};

@@ -379,5 +379,3 @@ use crate::{
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
 use self::Fn as Execute;
-
-use colored::Colorize;

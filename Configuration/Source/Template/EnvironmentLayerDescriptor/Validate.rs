@@ -219,6 +219,8 @@ pub fn Turbo(LandRoot:&Path) -> Result<(), String> {
 
 	let Environment = Strings("globalEnv");
 
+	let Layers = super::Source::Layers();
+
 	let mut Missing_Dependencies:Vec<String> = Vec::new();
 
 	for Layer in Layers {

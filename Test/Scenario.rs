@@ -1929,18 +1929,20 @@ fn Resolves_Extension_Suite_Launch_Arguments() {
 	)
 	.expect("git suite arguments");
 
+	let Stage = |Name: &str| Target_Root.join(Name).display().to_string();
+
 	assert_eq!(
 		Git,
 		vec![
 			String::from("Open"),
 			String::from("--extensionDevelopmentPath"),
-			String::from("C:/Stage/extensions/git"),
+			Stage("extensions/git"),
 			String::from("--ExtensionTestsPath"),
-			String::from("C:/Stage/extensions/git/out/test"),
+			Stage("extensions/git/out/test"),
 			String::from("--Folder"),
-			String::from("C:/Run/extensions/git/workspace"),
+			Workspace.display().to_string(),
 			String::from("--user-data-dir"),
-			String::from("C:/Run/extensions/git/userdata"),
+			User_Data.display().to_string(),
 		]
 	);
 
@@ -1958,11 +1960,11 @@ fn Resolves_Extension_Suite_Launch_Arguments() {
 		vec![
 			String::from("Open"),
 			String::from("--extensionDevelopmentPath"),
-			String::from("C:/Stage/extensions/vscode-api-tests"),
+			Stage("extensions/vscode-api-tests"),
 			String::from("--ExtensionTestsPath"),
-			String::from("C:/Stage/extensions/vscode-api-tests/out/workspace-tests"),
+			Stage("extensions/vscode-api-tests/out/workspace-tests"),
 			String::from("--Workspace"),
-			String::from("C:/Stage/extensions/vscode-api-tests/testworkspace.code-workspace"),
+			Stage("extensions/vscode-api-tests/testworkspace.code-workspace"),
 			String::from("--EnableProposedAPI"),
 			String::from("vscode.vscode-api-tests"),
 		]

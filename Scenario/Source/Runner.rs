@@ -395,7 +395,8 @@ pub fn Extension_Suite_Rows(
 			return Err(String::from("manifest suite row has no id"));
 		}
 
-		if !Selected.is_empty() && !Selected.iter().any(|Each| Each == ID) {
+		if !Selected.is_empty() && !Selected.iter().any(|Each| Each.as_str() == ID)
+		{
 			continue;
 		}
 

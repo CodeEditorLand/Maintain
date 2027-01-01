@@ -911,13 +911,13 @@ fn Check_Source_Paths(LandRoot:&Path, Path:&Path, Text:&str, Out:&mut Outcome) {
 	let Element_Root = LandRoot.join("Element");
 
 	if let Ok(Relative) = Path.strip_prefix(&Element_Root) {
-		if let Some(std::path::Component::Normal(Owner)) = Relative.components().next() {
-			let Owner = Owner.to_string_lossy().into_owned();
+		if let Some(std::path::Component::Normal(Element_Name)) = Relative.components().next() {
+			let Element_Name = Element_Name.to_string_lossy().into_owned();
 
-			let Owner_Root = Element_Root.join(&Owner);
+			let Owner_Root = Element_Root.join(&Element_Name);
 
-			if Owner_Root.is_dir() && Owner != "Water" {
-				Check_Relative_Source_Paths(&Owner_Root, &Owner, Path, Text, Out);
+			if Owner_Root.is_dir() && Element_Name != "Water" {
+				Check_Relative_Source_Paths(&Owner_Root, &Element_Name, Path, Text, Out);
 			}
 		}
 	} else if Path.starts_with(&LandRoot.join("Documentation/GitHub")) {
@@ -934,7 +934,7 @@ fn Check_Source_Paths(LandRoot:&Path, Path:&Path, Text:&str, Out:&mut Outcome) {
 fn Check_Relative_Source_Paths(
 	Owner_Root:&Path,
 
-	Owner:&str,
+	Element_Name:&str,
 
 	Path:&Path,
 
@@ -989,7 +989,7 @@ fn Check_Relative_Source_Paths(
 
 		if !Owner_Root.join(Token).exists() {
 			Out.Failures.push(format!(
-				"{}: missing {Owner} source path `{Token}`",
+				"{}: missing {Element_Name} source path `{Token}`",
 				Path.display()
 			));
 		}

@@ -4,7 +4,7 @@
 //!
 //! - `Rows()` builds the ONE claim view over the Maintain owner tables: `Registry::Validators`,
 //!   `Registry::Derivation_Gates`, `Registry::Codegen_Verbs`, `GeneratorRegistry::Generators`,
-//!   `GeneratorRegistry::Derivations`, `Gate::Checks::All`, `VerificationMatrix::Registry::Rows`
+//!   `GeneratorRegistry::Derivations`, `Gate::Checks::All`, `crate::VerificationMatrix::Rows`
 //!   and `VerificationMatrix::Registry::Gaps`.
 //! - Every claim is a canonical `Common::Notice::Row<ClaimKind>` Container with a typed body
 //!   `ClaimFields { ID, Kind, Owner, Subject, Anchor }` and the `Validate_Claim` Kind hook.
@@ -101,7 +101,7 @@ pub fn Rows() -> Vec<Claim> {
 		Out.push(Claim_Of("Check", Row.Name, "Maintain", "Element/Maintain/Configuration/Source/Gate/Checks.rs"));
 	}
 
-	for Row in ::VerificationMatrix::Registry::Rows() {
+	for Row in crate::VerificationMatrix::Rows() {
 		Out.push(Claim_Of("VerificationRow", Row.ID, "Maintain", Row.Source));
 	}
 
