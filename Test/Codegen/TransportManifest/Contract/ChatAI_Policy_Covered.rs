@@ -65,9 +65,9 @@ fn Fn() {
 		assert!(Row.Body.Source.contains("Store::Upstream::VSCodeDTSSurface"));
 	}
 
-	let Agent_Host_Channels = Common::IPC::Channel::Route::StockChannel::Const
+	let Agent_Host_Channels = Common::IPC::Channel::Route::StockChannel
 		.iter()
-		.filter(|(_, Reason)| *Reason == "AgentHostAbsent")
+		.filter(|Row| Row.1 == "AgentHostAbsent")
 		.count();
 
 	let Disabled_Rows:Vec<&Common::Notice::SurfaceDescriptor> = Rows

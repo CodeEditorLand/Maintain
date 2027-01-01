@@ -129,7 +129,8 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> ErrorResultType<()> 
 
 			let (Cache, Why) = (Probe.Cache(), Probe.Why());
 
-			Compile_Wind(&Root, Environment, Release)?;
+			Compile_Wind(&Root, Environment, Release)
+				.map_err(|Cause| format!("Compile Wind: {Cause}"))?;
 
 			let Fingerprint = Wind_Fingerprint_Of(&Root)?;
 
@@ -247,9 +248,7 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> ErrorResultType<()> 
 
 			if !crate::Build::Driver::Export::Store::Absent::Fn(&Knowledge) {
 				let One = Store::Runtime::Junction::Fn(&Knowledge, &Need)
-					.map_err(|Cause| {
-						RuntimeErrorEnum::Refused(format!("poll Rest/Tree: {Cause}"))
-					})?;
+					.map_err(|Cause| format!("poll Rest/Tree: {Cause}"))?;
 
 				if One.State == Store::Runtime::Junction::State::JunctionStateEnum::Closed {
 					return Ok((
@@ -280,10 +279,9 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> ErrorResultType<()> 
 				),
 			};
 
-			let Outcome = crate::Build::Driver::CLI::Producer::Close_Tree::Fn(
+			crate::Build::Driver::CLI::Producer::Close_Tree::Fn(
 				&Knowledge, &Need, &Engine,
-			)
-			.map_err(RuntimeErrorEnum::Refused)?;
+			)?;
 
 			if let Err(Cause) =
 				Hosted::File::WriteChanged::Fn(&Marker, &MarkerValue)

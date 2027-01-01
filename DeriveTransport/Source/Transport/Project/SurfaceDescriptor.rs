@@ -2287,7 +2287,7 @@ pub fn Fn(
 	// ships neither, so the remote agent-host session feature is one explicit
 	// typed Disabled capability derived from the channel table (never
 	// Missing/Stub and never a silent no-op).
-	let Agent_Host_Channels:usize = Common::IPC::Channel::Route::StockChannel::Const
+	let Agent_Host_Channels:usize = Common::IPC::Channel::Route::StockChannel
 		.iter()
 		.filter(|Row| Row.1 == "AgentHostAbsent")
 		.count();

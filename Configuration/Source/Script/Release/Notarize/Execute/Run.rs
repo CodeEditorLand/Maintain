@@ -12,7 +12,7 @@ pub(crate) fn Fn(
 	Secrets:&[String],
 
 	DryRun:bool,
-) -> ErrorResultType<Output> {
+) -> ErrorResultType<Command::Output::CommandOutputRow> {
 	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
 	let Printed:Vec<String> = Args
@@ -33,7 +33,11 @@ pub(crate) fn Fn(
 
 	match DryRun {
 		true => {
-			Ok(Output { Code:0, Stdout:String::new(), Stderr:String::new() })
+			Ok(Command::Output::CommandOutputRow {
+				Code:0,
+				Stdout:String::new(),
+				Stderr:String::new(),
+			})
 		},
 
 		false => {
@@ -60,3 +64,5 @@ use ::Generator::Runtime::Error::{
 	RuntimeErrorEnum,
 	Result::ErrorResultType,
 };
+
+use ::Runtime::Command;

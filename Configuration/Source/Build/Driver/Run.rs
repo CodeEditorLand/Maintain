@@ -57,6 +57,8 @@ mod Tests {
 use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::Report;
 
+use clap::Parser;
+
 use ::BuildArgument::BuildArgument;
 
 use crate::Build::{

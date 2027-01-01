@@ -357,7 +357,7 @@ fn Fold_Certificate_Shard_Digest(Selected:&[(String, String)]) -> String {
 		Schema.to_string(),
 	];
 
-	for (Name, Root) in &Selected {
+	for (Name, Root) in Selected {
 		Parts.push(format!("{Name}\t{Root}"));
 	}
 
@@ -485,7 +485,7 @@ pub fn Verify(
 
 		let Members = Store::Shard::Merkle::Members(&Store, Shard)?;
 
-		let Root = Store::Shard::Merkle::Root_From_Members(&Members);
+		let Shard_Root = Store::Shard::Merkle::Root_From_Members(&Members);
 
 		let Digest = Store::Foundation::Family::Set_Digest::Fn(
 			&Members,
@@ -508,7 +508,7 @@ pub fn Verify(
 			"land.provenance-shard-input/1",
 			Schema,
 			Name.as_str(),
-			Root.as_str(),
+			Shard_Root.as_str(),
 			Digest.as_str(),
 			Manifest_Digest.as_str(),
 			Member_Text.as_str(),
@@ -663,7 +663,7 @@ pub fn Verify(
 		Out.push(Shard_Result {
 			Shard:Name,
 
-			Root,
+			Root:Shard_Root,
 
 			Digest,
 
