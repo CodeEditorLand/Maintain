@@ -199,13 +199,6 @@ pub fn Any_Reexports(Files:&[SourceFile], Symbol:&str) -> bool {
 		.any(|Each| !Is_Generated(&Each.Text) && Reexports(&Each.Text, Symbol))
 }
 
-/// Whether any file in `Files` contains `Token`.
-pub fn Any_Contains(Files:&[SourceFile], Token:&str) -> bool {
-	Files
-		.iter()
-		.any(|Each| !Is_Generated(&Each.Text) && Each.Text.contains(Token))
-}
-
 #[cfg(test)]
 mod Test {
 	use super::*;
