@@ -25,9 +25,9 @@ pub fn Fn(Owners:&super::Rows) -> String {
 
 	Text.push_str("\t/// The Common IPC wire string.\n\tpub Wire: &'static str,\n\n");
 
-	Text.push_str("\t/// The owner class (`MountainHandler`, `MountainPrefixArm`, `NodeTier`, `CocoonBridge`, `DiscardAck` or `Unimplemented`).\n\tpub Class: &'static str,\n\n");
+	Text.push_str("\t/// The owner class (`MountainHandler`, `MountainPrefixArm`, `NodeTier`, `CocoonBridge`, `Disabled` or `Unimplemented`).\n\tpub Class: &'static str,\n\n");
 
-	Text.push_str("\t/// The owning handler, prefix arm, tier gate or bridge evidence.\n\tpub Detail: &'static str,\n}\n\n");
+	Text.push_str("\t/// The owning handler, prefix arm, tier gate or bridge evidence; the typed disable reason for a `Disabled` row.\n\tpub Detail: &'static str,\n}\n\n");
 
 	let mut Pool:Vec<String> = Vec::new();
 

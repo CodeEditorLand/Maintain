@@ -5496,6 +5496,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Outputs: &[
 					"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.rs",
 					"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.certificate.json",
+					"Element/Air/Configuration/Generated/ContributionLanguage.rs",
 				],
 
 				Regen: "cargo run -q -p Maintain -- LanguageAssociations",

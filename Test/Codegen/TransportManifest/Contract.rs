@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `ChannelServer_Covered`, `ChatAI_Policy_Covered`,
-//!   `Effect_Claims_Covered`, `Protocol_MainThread_Covered`, `Rest_Facts_Classified`.
+//!   `Command_Dispatch_Covered`, `Effect_Claims_Covered`,
+//!   `Protocol_MainThread_Covered`, `Rest_Facts_Classified`.
 //!
 //! ## Limits
 //!
@@ -14,6 +15,9 @@ pub mod ChannelServer_Covered;
 
 #[path = "Contract/ChatAI_Policy_Covered.rs"]
 pub mod ChatAI_Policy_Covered;
+
+#[path = "Contract/Command_Dispatch_Covered.rs"]
+pub mod Command_Dispatch_Covered;
 
 #[path = "Contract/Effect_Claims_Covered.rs"]
 pub mod Effect_Claims_Covered;

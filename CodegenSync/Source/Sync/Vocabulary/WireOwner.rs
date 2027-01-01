@@ -7,19 +7,25 @@
 //!   main-process channel rows (`Channel`, `Disposition`, `Target`, `Reason`)
 //!   from the Rest `channels` fact.
 //! - `Fn(LandRoot, HandlerRows) -> Type<Rows>`: classifies each wire from the
-//!   existing owners, in precedence order: `cocoon:` -> `CocoonBridge`; the
-//!   Tauri invoke entry wire `MountainIPCInvoke` -> `MountainHandler`; a
-//!   `HandlerRegistry` row -> `MountainHandler`; the first matching
-//!   `MountainIPCInvoke` dispatch arm (tier gates evaluated against the
-//!   FeatureCore `Tier*` capability defaults) -> `NodeTier` when the arm forwards to
-//!   Cocoon, `CocoonBridge` when it calls Cocoon, `DiscardAck` when the arm
-//!   body only acknowledges with `Discard::Ack`, else `MountainPrefixArm`;
-//!   every other wire is `Unimplemented`.
+//!   existing owners, in precedence order: a `Common::IPC::Channel::Route::
+//!   DisabledWire` row -> `Disabled` (Detail = the typed reason); `cocoon:` ->
+//!   `CocoonBridge`; the Tauri invoke entry wire `MountainIPCInvoke` ->
+//!   `MountainHandler`; a `HandlerRegistry` row -> `MountainHandler`; the first
+//!   matching `MountainIPCInvoke` dispatch arm (tier gates evaluated against
+//!   the FeatureCore `Tier*` capability defaults) -> `NodeTier` when the arm
+//!   forwards to Cocoon, `CocoonBridge` when it calls Cocoon, else
+//!   `MountainPrefixArm`; every other wire is `Unimplemented`.
 //! - `MUST` fail generation (and therefore `Maintain Codegen Sync --Check`,
 //!   `Maintain Gate` and `Maintain Build`) when any wire is `Unimplemented`
 //!   or when a Rest stock channel is neither a Land wire domain, an
 //!   `Common::IPC::Channel::Route::Alias` key nor a typed disable row in
 //!   `Common::IPC::Channel::Route::StockChannel`.
+//!   A wire listed in `Common::IPC::Channel::Route::DisabledWire` is
+//!   `Disabled` with the row's typed reason (no hand arm exists for it); an
+//!   ack-only no-op dispatch arm (a body that only answers `Discard::Ack` with
+//!   no host action) is refused for every wire, as is an unknown wire, an
+//!   unknown disable reason or a typed disable row that a hand dispatch arm
+//!   still duplicates.
 //! - `State_Changing_Notifications(LandRoot)`: derives the state-changing
 //!   notification method set from the GenericNotification dispatcher arms whose
 //!   handler result propagates (`Notification::StateChanging`/`Degraded`) plus
@@ -60,7 +66,7 @@ pub struct WireRow {
 	pub Wire:String,
 
 	/// The owner class (`MountainHandler`, `MountainPrefixArm`, `NodeTier`,
-	/// `CocoonBridge`, `DiscardAck` or `Unimplemented`).
+	/// `CocoonBridge`, `Disabled` or `Unimplemented`).
 	pub Class:&'static str,
 
 	/// The owning handler, prefix arm, tier gate or bridge evidence.
@@ -134,7 +140,7 @@ pub const CLASSES:&[&str] = &[
 	"MountainPrefixArm",
 	"NodeTier",
 	"CocoonBridge",
-	"DiscardAck",
+	"Disabled",
 	"Unimplemented",
 ];
 
@@ -142,7 +148,6 @@ pub const CLASSES:&[&str] = &[
 pub const DISABLE_REASONS:&[&str] = &[
 	"AgentHostAbsent",
 	"ElectronMainOnly",
-	"GitHubServiceAbsent",
 	"NoLandBackend",
 	"PtyHostServerOnly",
 	"RemoteServerOnly",
@@ -150,4 +155,15 @@ pub const DISABLE_REASONS:&[&str] = &[
 	"SecondInstanceNodeIPC",
 	"SharedProcessOnly",
 	"TestFixture",
+];
+
+/// The typed disable reasons accepted by `Route::DisabledWire`.
+pub const WIRE_DISABLE_REASONS:&[&str] = &[
+	"ClientOwnedDispose",
+	"NoEmbeddedBrowserView",
+	"NoMeteredConnectionHost",
+	"NoUpdateBackingFeed",
+	"RendererOwnedCommandRegistry",
+	"RendererOwnedNotification",
+	"RendererOwnedSelection",
 ];

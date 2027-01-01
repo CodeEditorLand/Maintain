@@ -68,6 +68,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 			.With_Outputs(Render::Artifacts(&Input, &Outcome.Value))
 			.With_Scopes(&[
 				"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations*",
+				"Element/Air/Configuration/Generated/ContributionLanguage*",
 			])
 			.With_Findings(&Outcome.Findings)
 			.With_Certificate(Render::Language_Associations_Certificate_Path)

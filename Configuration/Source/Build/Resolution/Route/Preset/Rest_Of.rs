@@ -14,11 +14,27 @@ pub(crate) fn Fn(Preset:&Preset) -> String {
 		return "IPC".to_string();
 	}
 
-	if Preset.Compile.contains("Static") {
+	let Static = Preset.Compile.contains("Static");
+
+	let Worker = Preset.Compile.contains("ExtensionHostWorker");
+
+	// A headless worker route (Workbench=None) has no workbench module to
+	// compile: only the upstream browser worker extension-host entry.
+	if Worker && Preset.Workbench == "None" {
+		return "ExtensionHostWorker".to_string();
+	}
+
+	// The `Static,ExtensionHostWorker` compile set compiles the static web
+	// workbench plus the upstream worker entry in one Rest product.
+	if Static && Worker {
+		return "WorkerBrowser".to_string();
+	}
+
+	if Static {
 		return "Static".to_string();
 	}
 
-	if Preset.Compile.contains("ExtensionHostWorker") {
+	if Worker {
 		return "ExtensionHostWorker".to_string();
 	}
 

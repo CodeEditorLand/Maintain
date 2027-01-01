@@ -278,9 +278,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Plugins_By_File:Vec<Vec<String>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Rust_Files, |File| {
-			let Plugins = match Read_Text(File) {
+			let Plugins:Vec<String> = match Read_Text(File) {
 				Ok(Text) => match Parse::Extract_Tauri_Plugins(&Text) {
-					Ok(Plugins) => Plugins,
+					Ok(Plugins) => Plugins.into_iter().collect(),
 
 					Err(_) => Vec::new(),
 				},
@@ -295,7 +295,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				.iter()
 				.map(|File| match Read_Text(File) {
 					Ok(Text) => match Parse::Extract_Tauri_Plugins(&Text) {
-						Ok(Plugins) => Plugins,
+						Ok(Plugins) => Plugins.into_iter().collect::<Vec<String>>(),
 
 						Err(_) => Vec::new(),
 					},

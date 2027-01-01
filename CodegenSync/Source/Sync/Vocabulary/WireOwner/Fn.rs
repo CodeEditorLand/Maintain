@@ -4,9 +4,9 @@
 //!
 //! - `Fn(LandRoot, HandlerRows) -> Type<Rows>`: classify every Common IPC
 //!   wire from the existing owners (handler rows, Mountain dispatcher arms,
-//!   FeatureCore tier defaults, Cocoon bridge and discard acknowledgements) and map every
-//!   distinct Rest stock channel to its Land wire domain/alias or typed disable
-//!   row.
+//!   FeatureCore tier defaults, Cocoon bridge and typed disable rows) and map
+//!   every distinct Rest stock channel to its Land wire domain/alias or typed
+//!   disable row.
 //! - `Stock_Rows(LandRoot, WireRows)`: the stock-channel half of the same
 //!   derivation, also used by the Sync material digest so the pre-render cache
 //!   keys on the upstream channels fact.
@@ -14,6 +14,12 @@
 //!   `Enum::Manifest`, so `Maintain Codegen Sync --Check`, `Maintain Gate`
 //!   (`CodegenCheck`) and `Maintain Build` fail instead of emitting an unowned
 //!   wire or channel.
+//! - `MUST` refuse every ack-only no-op dispatch arm (a body that only answers
+//!   `Discard::Ack` with no host action), a typed disable row with an unknown
+//!   wire or reason, a typed disable row a hand exact arm still duplicates, and
+//!   a `Route::DisabledWire` row left unclassified; a `Disabled` row replaces
+//!   the hand no-op arm (mechanism: the `Ack_Only` arm scan and the
+//!   `Disabled_Rows` validation in `Fn`).
 
 /// Derive the per-wire owner rows and stock channel mapping rows.
 ///
@@ -49,12 +55,83 @@ pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::ProjectHandlerRow]) -> ErrorResu
 	let Handler_Wires:BBTreeSet<String> =
 		HandlerRows.iter().map(|Each| Each.WireName.clone()).collect();
 
+	let Disabled_Rows:&[(&str, &str)] = Common::IPC::Channel::Route::DisabledWire::Const;
+
+	let Ack_Only:Vec<String> = Arms
+		.iter()
+		.filter(|Arm| Arm.AckOnly)
+		.flat_map(|Arm| {
+			let mut Names = Arm.Exact.clone();
+			Names.extend(Arm.Prefixes.iter().map(|Each| format!("{Each}*")));
+			Names
+		})
+		.collect();
+
+	if !Ack_Only.is_empty() {
+		return Err(RuntimeErrorEnum::Manifest(format!(
+			"wire-owner: {} ack-only no-op dispatch arm wire(s) with no host action: {}; implement a host action or add typed disable rows in Common::IPC::Channel::Route::DisabledWire and remove the arm",
+			Ack_Only.len(),
+			Ack_Only.join(", ")
+		)));
+	}
+
+	let mut Seen_Disabled:BBTreeSet<String> = BBTreeSet::new();
+
+	for (Wire, Reason) in Disabled_Rows {
+		if !super::WIRE_DISABLE_REASONS.contains(Reason) {
+			return Err(RuntimeErrorEnum::Manifest(format!(
+				"wire-owner: DisabledWire row `{Wire}` names unknown disable reason `{Reason}`"
+			)));
+		}
+
+		if !Common::IPC::Channel::Enum::All().iter().any(|Variant| Variant.AsStr() == *Wire) {
+			return Err(RuntimeErrorEnum::Manifest(format!(
+				"wire-owner: DisabledWire row `{Wire}` is not a Common::IPC::Channel::Enum wire"
+			)));
+		}
+
+		if !Seen_Disabled.insert(Wire.to_string()) {
+			return Err(RuntimeErrorEnum::Manifest(format!(
+				"wire-owner: DisabledWire row `{Wire}` is repeated"
+			)));
+		}
+	}
+
 	let mut Wires:Vec<super::WireRow> = Vec::new();
 
 	let mut Unimplemented:Vec<String> = Vec::new();
 
 	for Variant in Common::IPC::Channel::Enum::All() {
 		let Wire = Variant.AsStr().to_string();
+
+		if let Some((_, Reason)) = Disabled_Rows
+			.iter()
+			.find(|(Name, _)| *Name == Wire.as_str())
+		{
+			if Arms.iter().any(|Arm| {
+				!Arm.Family && Arm.Exact.iter().any(|Each| Each == &Wire)
+			}) {
+				return Err(RuntimeErrorEnum::Manifest(format!(
+					"wire-owner: typed Disabled wire `{Wire}` still has a hand dispatch arm; remove the arm"
+				)));
+			}
+
+			if Handler_Wires.iter().any(|Each| Each == &Wire) {
+				return Err(RuntimeErrorEnum::Manifest(format!(
+					"wire-owner: typed Disabled wire `{Wire}` still has a HandlerRegistry handler row; remove the handler or the disable row"
+				)));
+			}
+
+			Wires.push(super::WireRow {
+				Wire,
+
+				Class:"Disabled",
+
+				Detail:(*Reason).to_string(),
+			});
+
+			continue;
+		}
 
 		let (Class, Detail) =
 			Classify(&Wire, &Handler_Wires, &Arms, &Tier_Defaults);
@@ -742,8 +819,8 @@ struct Arm {
 	NegTier:Option<String>,
 	Cocoon:bool,
 	Forward:bool,
-	Discard:bool,
-	DiscardOnly:bool,
+	AckOnly:bool,
+	Family:bool,
 }
 
 /// One flattened token of a pattern or arm body.
@@ -813,10 +890,6 @@ fn Classify(
 					return ("NodeTier", Tier.clone());
 				}
 			}
-		}
-
-		if Arm.Discard && Arm.DiscardOnly {
-			return ("DiscardAck", Detail);
 		}
 
 		return ("MountainPrefixArm", Detail);
@@ -1035,6 +1108,10 @@ fn Arm_Of(Tokens:&[proc_macro2::TokenTree], Vocabulary:&BBTreeMap<String, String
 				}
 			}
 
+			Flat::Ident(Name) if Name == "FamilyRoutesToNode" => {
+				Arm.Family = true;
+			}
+
 			_ => {},
 		}
 
@@ -1046,19 +1123,18 @@ fn Arm_Of(Tokens:&[proc_macro2::TokenTree], Vocabulary:&BBTreeMap<String, String
 	Arm.Cocoon = Has_Sequence(&Body, &["Cocoon", ":", ":", "Notify"])
 		|| Has_Sequence(&Body, &["Cocoon", ":", ":", "Request"]);
 
-	Arm.Discard = Has_Sequence(&Body, &["Discard", ":", ":", "Ack"]);
+	Arm.AckOnly = !Body.is_empty()
+		&& Has_Sequence(&Body, &["Discard", ":", ":", "Ack"])
+		&& Body.iter().all(|Each| match Each {
+			Flat::Ident(Name) => matches!(
+				Name.as_str(),
+				"Discard" | "Ack" | "Fn" | "Reason" | "New" | "return" | "Some" | "Ok"
+			),
 
-	let Has_Await = Body.iter().any(|Each| matches!(Each, Flat::Ident(Name) if Name == "await"));
+			Flat::Punct(Value) => *Value == ':',
 
-	let Has_Call = Has_Ident_Bang(&Body, "call");
-
-	let Has_Other_Function = Body.iter().enumerate().any(|(At, Each)| match Each {
-		Flat::Ident(Name) if Name == "Fn" || Name == "Route" => !Is_Discard_Ack_Fn(&Body, At),
-
-		_ => false,
-	});
-
-	Arm.DiscardOnly = Arm.Discard && !Has_Await && !Has_Call && !Has_Other_Function;
+			Flat::Str(_) => true,
+		});
 
 	Some(Arm)
 }
@@ -1123,28 +1199,6 @@ fn Has_Sequence(Body:&[Flat], Pattern:&[&str]) -> bool {
 	false
 }
 
-/// Whether the flattened tokens contain `Ident !`.
-fn Has_Ident_Bang(Body:&[Flat], Name:&str) -> bool {
-	Body.windows(2).any(|Pair| {
-		matches!(&Pair[0], Flat::Ident(Value) if Value == Name)
-			&& matches!(&Pair[1], Flat::Punct('!'))
-	})
-}
-
-/// Whether the `Fn`/`Route` ident at `At` is the `Discard::Ack::Fn` acknowledgement call.
-fn Is_Discard_Ack_Fn(Body:&[Flat], At:usize) -> bool {
-	if At < 6 {
-		return false;
-	}
-
-	matches!(&Body[At - 1], Flat::Punct(':'))
-		&& matches!(&Body[At - 2], Flat::Punct(':'))
-		&& matches!(&Body[At - 3], Flat::Ident(Name) if Name == "Ack")
-		&& matches!(&Body[At - 4], Flat::Punct(':'))
-		&& matches!(&Body[At - 5], Flat::Punct(':'))
-		&& matches!(&Body[At - 6], Flat::Ident(Name) if Name == "Discard")
-}
-
 #[cfg(test)]
 mod Tests {
 	use super::*;
@@ -1154,9 +1208,9 @@ mod Tests {
 	}
 
 	#[test]
-	fn Classifies_Handler_Bridge_Tier_And_Discard() {
+	fn Classifies_Handler_Bridge_Tier_And_Host_Actions() {
 		let Arms = Arm_Rows(
-			"Compositional::Trigger! { Match: command.as_str(), Rows: { Store::Foundation::Vocabulary::IPC::Logger_Log => { Discard::Ack::Fn(Reason::New(\"Logger:Forwarded\")) }, \"meteredConnection:\" => { Discard::Ack::Fn(Reason::New(\"Metered\")) }, _ if command.starts_with(\"tasks:\") && TierRoutesToNode(TierTasks, \"TierTasks\") => { forward_to_cocoon!(\"tasks\", command, Arguments) }, _ if command.starts_with(\"terminal:\") && TierRoutesToNode(TierTerminal, \"TierTerminal\") => { forward_to_cocoon!(\"terminal\", command, Arguments) }, command if command.starts_with(\"terminal:\") => { Handle(Arguments).await }, } } }",
+			"Compositional::Trigger! { Match: command.as_str(), Rows: { Store::Foundation::Vocabulary::IPC::Logger_Log => { dev_log!(\"vscode-log\", \"{}\", command); return Discard::Ack::Fn(Reason::New(\"Logger:Forwarded\")) }, \"meteredConnection:\" => { Discard::Ack::Fn(Reason::New(\"Metered\")) }, _ if command.starts_with(\"tasks:\") && TierRoutesToNode(TierTasks, \"TierTasks\") => { forward_to_cocoon!(\"tasks\", command, Arguments) }, _ if command.starts_with(\"terminal:\") && TierRoutesToNode(TierTerminal, \"TierTerminal\") => { forward_to_cocoon!(\"terminal\", command, Arguments) }, command if command.starts_with(\"terminal:\") => { Handle(Arguments).await }, command if command.starts_with(\"storage:\") && FamilyRoutesToNode(\"storage\") => { forward_to_cocoon!(\"storage\", command, Arguments) }, } } }",
 		);
 
 		let mut Defaults:BBTreeMap<String, String> = BBTreeMap::new();
@@ -1165,12 +1219,40 @@ mod Tests {
 
 		let Handlers:BBTreeSet<String> = BBTreeSet::new();
 
-		assert_eq!(Classify("logger:log", &Handlers, &Arms, &Defaults).0, "DiscardAck");
-		assert_eq!(Classify("meteredConnection:set", &Handlers, &Arms, &Defaults).0, "DiscardAck");
+		assert_eq!(Classify("logger:log", &Handlers, &Arms, &Defaults).0, "MountainPrefixArm");
 		assert_eq!(Classify("tasks:getTasks", &Handlers, &Arms, &Defaults).0, "NodeTier");
 		assert_eq!(Classify("terminal:create", &Handlers, &Arms, &Defaults).0, "MountainPrefixArm");
 		assert_eq!(Classify("unknown:wire", &Handlers, &Arms, &Defaults).0, "Unimplemented");
 		assert_eq!(Classify("cocoon:notify", &Handlers, &Arms, &Defaults).0, "CocoonBridge");
+
+		// Gate: a body that only answers Discard::Ack is an ack-only no-op arm
+		// and must become a typed Disabled row; a host action before the ack is
+		// a Mountain action. A family tier gate is marked as a guard arm.
+		let Ack_Only:Vec<&Arm> = Arms.iter().filter(|Each| Each.AckOnly).collect();
+		assert_eq!(Ack_Only.len(), 1);
+		assert_eq!(Ack_Only[0].Exact, vec![String::from("meteredConnection:")]);
+		assert!(Arms.iter().any(|Each| Each.Family));
+	}
+
+	#[test]
+	fn Disabled_Rows_Name_Known_Wires_And_Closed_Reasons() {
+		let Known:BBTreeSet<&str> = Common::IPC::Channel::Enum::All()
+			.iter()
+			.map(|Each| Each.AsStr())
+			.collect();
+
+		let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
+
+		for (Wire, Reason) in Common::IPC::Channel::Route::DisabledWire::Const {
+			assert!(
+				super::super::WIRE_DISABLE_REASONS.contains(Reason),
+				"{Wire} names a closed disable reason"
+			);
+			assert!(Known.contains(Wire), "{Wire} is a Common IPC wire");
+			assert!(Seen.insert(Wire), "{Wire} is declared once");
+		}
+
+		assert!(!Common::IPC::Channel::Route::DisabledWire::Const.is_empty());
 	}
 
 	#[test]

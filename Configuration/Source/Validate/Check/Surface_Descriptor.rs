@@ -77,34 +77,31 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Out.Pass("measurement", &Measured.Summary());
 
-	for Family in [
-		"IPC",
-		"Handler",
-		"SkyEvent",
-		"Reverse",
-		"Protocol/Dispatch",
-		"Channel",
-		"MainThreadProtocol",
-		"EffectClaims",
-		"Surface",
-		"ProviderRegistration",
-		"ObjectOwnership",
-		"ContextKey",
-		"VSCodeAPI",
-		"SwallowPolicy",
-		"Service",
-		"AirService",
-		"TerminalShell",
-		"Policy",
-		"ProductIdentity",
-		"EnvironmentInput",
-		"DisabledCapability",
-		"DisablePolicy",
+	// Required policy families derive from their typed owner tables, never from
+	// a hand family list: an owner that stops projecting rows (for example a
+	// removed SettingsPolicy owner) stops requiring its family here.
+	for (Family, Expected) in [
+		("SwallowPolicy", Common::IPC::Channel::Route::Swallow.len()),
+		("SkyEvent", Common::IPC::SkyEvent::Enum::All().len()),
+		(
+			"DisablePolicy",
+			Common::Disable::Policy::Witness.len()
+				+ Common::Disable::Policy::Retained.len(),
+		),
+		("NoRendererSink", Common::Surface::Policy::NoSink_Routes().len()),
+		("ProviderRegistration", Common::Provider::Registration::Rows.len()),
+		("ObjectOwnership", Common::ObjectOwnership::Table::Rows.len()),
+		("Policy", Hosted::Backoff::Policy::Operation_Classes.len()),
+		("Service", ::FeatureCore::Registry::Capabilities().len()),
 	] {
-		if Measured.ByFamily.get(Family).copied().unwrap_or(0) == 0 {
+		let Actual = Measured.ByFamily.get(Family).copied().unwrap_or(0);
+
+		if Actual != Expected {
 			Out.Error(
 				"family-coverage",
-				&format!("surface-descriptor: no rows for family `{Family}`"),
+				&format!(
+					"surface-descriptor: family `{Family}` has {Actual} rows, expected {Expected} from its typed owner"
+				),
 			);
 		}
 	}
@@ -367,7 +364,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 					"closure-graph",
 					&format!(
 						"closure graph nodes={} edges={} open_gaps={}",
-						Evaluation.Nodes,
+						Evaluation.Surface,
 						Evaluation.Edges,
 						Gaps.len()
 					),

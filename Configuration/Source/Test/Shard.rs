@@ -386,7 +386,8 @@ pub fn Run(
 			),
 
 			Workers(),
-		)?;
+		)
+		.map_err(|Why| Why.to_string())?;
 
 		for Partition in Settled {
 			for (Index, Outcome, Measured) in Partition {

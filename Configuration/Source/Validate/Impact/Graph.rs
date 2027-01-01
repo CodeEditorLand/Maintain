@@ -832,7 +832,7 @@ fn Declaration_Node(Declaration:&Declared) -> (Node_Kind, &'static str) {
 	}
 }
 
-fn Gate_Node(Name:&str) -> (Node_Kind, &'static str) {
+fn Gate_Node(Name:&'static str) -> (Node_Kind, &'static str) {
 	match crate::Registry::Validators().iter().any(|Each| Each.Name == Name) {
 		true => (Node_Kind::Validator, Name),
 

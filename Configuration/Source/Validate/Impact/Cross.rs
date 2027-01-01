@@ -127,7 +127,7 @@ pub fn Shard_Dependencies() -> Result<Vec<Edge>, String> {
 }
 
 /// Shard-level dependency edges derived from one already-built graph.
-pub fn Shard_Dependencies_Of(Graph:&Graph::Graph) -> Vec<Edge> {
+pub fn Shard_Dependencies_Of(Impact_Graph:&Graph::Graph) -> Vec<Edge> {
 	let Entries = Graph::Entries();
 
 	let mut Map:BBTreeMap<(String, String), BBTreeSet<String>> =
@@ -158,7 +158,7 @@ pub fn Shard_Dependencies_Of(Graph:&Graph::Graph) -> Vec<Edge> {
 			continue;
 		}
 
-		for Producer in Graph.Targets(
+		for Producer in Impact_Graph.Targets(
 			Graph::Node_Kind::Fact_Family,
 			Family.Name,
 			Graph::Relation::Feeds,
@@ -202,14 +202,14 @@ pub fn Owner_Dependencies() -> Result<Vec<Edge>, String> {
 }
 
 /// Owner-level dependency edges derived from one already-built graph.
-pub fn Owner_Dependencies_Of(Graph:&Graph::Graph) -> Vec<Edge> {
+pub fn Owner_Dependencies_Of(Impact_Graph:&Graph::Graph) -> Vec<Edge> {
 	let Entries = Graph::Entries();
 
 	let mut Map:BBTreeMap<(String, String), BBTreeSet<String>> =
 		BBTreeMap::new();
 
 	for Family in Rest::Fact::Family::Families() {
-		for Producer in Graph.Targets(
+		for Producer in Impact_Graph.Targets(
 			Graph::Node_Kind::Fact_Family,
 			Family.Name,
 			Graph::Relation::Feeds,
@@ -265,11 +265,11 @@ pub fn Owner_Dependencies_Of(Graph:&Graph::Graph) -> Vec<Edge> {
 /// Transitive shard invalidation from the changed shard seeds: the ordered
 /// impacted shards and the triggered cross-shard edges.
 pub fn Shard_Invalidation_Of(
-	Graph:&Graph::Graph,
+	Impact_Graph:&Graph::Graph,
 
 	Seeds:&[String],
 ) -> (Vec<String>, Vec<Edge>) {
-	let Dependencies = Shard_Dependencies_Of(Graph);
+	let Dependencies = Shard_Dependencies_Of(Impact_Graph);
 
 	let mut Visited:BBTreeSet<String> = Seeds
 		.iter()
@@ -305,11 +305,11 @@ pub fn Shard_Invalidation_Of(
 /// Transitive owner invalidation from the changed owner seeds: the ordered
 /// impacted owners and the triggered cross-owner edges.
 pub fn Owner_Invalidation_Of(
-	Graph:&Graph::Graph,
+	Impact_Graph:&Graph::Graph,
 
 	Seeds:&[String],
 ) -> (Vec<String>, Vec<Edge>) {
-	let Dependencies = Owner_Dependencies_Of(Graph);
+	let Dependencies = Owner_Dependencies_Of(Impact_Graph);
 
 	let mut Visited:BBTreeSet<String> = Seeds
 		.iter()
@@ -428,3 +428,5 @@ fn Edges(Map:BBTreeMap<(String, String), BBTreeSet<String>>) -> Vec<Edge> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use crate::Validate::Impact::Graph;

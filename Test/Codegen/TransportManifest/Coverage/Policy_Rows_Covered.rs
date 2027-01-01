@@ -1,8 +1,12 @@
 //! # Test::Codegen::TransportManifest::Coverage::Policy_Rows_Covered: SurfaceDescriptor policy rows match their owners
 
 /// The SurfaceDescriptor projection carries every SwallowPolicy, SkyEvent and
-/// DisablePolicy row with the fields consumers read; counts come from the
-/// owning Common tables, never hand literals.
+/// DisablePolicy row with the fields consumers read, derives every
+/// NoRendererSink row from `Common::Surface::Policy::NoSink_Routes`, and
+/// classifies each `Surface` family row by effective provider (Discard is an
+/// explicit typed Disabled decision, Native is native glue, Relay is the
+/// shared-owner bridge, Passthrough is stock or explicit override); counts come
+/// from the owning Common tables, never hand literals.
 #[test]
 fn Fn() {
 	let Rows = crate::Support::DescriptorRows::Fn();
@@ -155,6 +159,192 @@ fn Fn() {
 		assert!(
 			!Row.Body.Key.is_empty(),
 			"Reverse descriptor row carries the proxy interface in Key"
+		);
+	}
+
+	let NoSink:Vec<&Common::Notice::SurfaceDescriptor> = Rows
+		.iter()
+		.filter(|Row| Row.Body.Family == "NoRendererSink")
+		.collect();
+
+	let Expected_NoSink:Vec<String> = Common::Surface::Policy::NoSink_Routes()
+		.iter()
+		.map(|Row| format!("NoRendererSink:{}", Row.Route))
+		.collect();
+
+	assert_eq!(
+		NoSink.len(),
+		Expected_NoSink.len(),
+		"one NoRendererSink descriptor row per typed no-sink route policy row"
+	);
+
+	for Row in &NoSink {
+		assert_eq!(Row.Body.Shape, "Capability", "no-sink policy row shape");
+
+		assert_eq!(
+			Row.Body.Kind,
+			Common::Surface::Kind::Enum::WorkbenchService,
+			"no-sink policy row kind"
+		);
+
+		assert_eq!(
+			Row.Body.Pattern,
+			Common::Surface::Pattern::Enum::Command,
+			"no-sink policy row pattern"
+		);
+
+		assert_eq!(
+			Row.Body.ReplyPolicy, "RefuseNoRenderer",
+			"no-sink policy row carries the typed refusal reply policy"
+		);
+
+		assert_eq!(
+			Row.Body.Implementation,
+			Common::Surface::State::Implementation::Enum::Disabled,
+			"no-sink policy row is an explicit Disabled decision"
+		);
+
+		assert_eq!(
+			Row.Body.State,
+			Common::Surface::State::Lifecycle::Enum::Owned,
+			"no-sink policy row is Owned"
+		);
+
+		assert_eq!(
+			Row.Body.Verification,
+			Common::Surface::State::Verification::Enum::None,
+			"no-sink policy row is not Verified"
+		);
+
+		assert_eq!(Row.Body.EffectPolicy, "Disabled", "no-sink effect policy");
+
+		assert_eq!(
+			Row.Body.Source,
+			"Common::Surface::Policy::NoSink_Routes",
+			"no-sink policy row source"
+		);
+
+		assert!(
+			Expected_NoSink.contains(&Row.Body.Member),
+			"no-sink policy row `{}` derives from Common::Surface::Policy",
+			Row.Body.Member
+		);
+	}
+
+	let Surfaces:Vec<&Common::Notice::SurfaceDescriptor> = Rows
+		.iter()
+		.filter(|Row| Row.Body.Family == "Surface")
+		.collect();
+
+	assert!(!Surfaces.is_empty(), "Surface descriptor rows are present");
+
+	for Row in &Surfaces {
+		assert!(
+			Row.Body.Tile.starts_with("Mountain/"),
+			"Surface row `{}` names its Mountain tile id",
+			Row.Body.Member
+		);
+
+		match Row.Body.Provider.as_str() {
+			"Discard" => {
+				assert_eq!(
+					Row.Body.Implementation,
+					Common::Surface::State::Implementation::Enum::Disabled,
+					"Discard provider `{}` is an explicit typed Disabled decision",
+					Row.Body.Member
+				);
+
+				assert_eq!(
+					Row.Body.State,
+					Common::Surface::State::Lifecycle::Enum::Owned,
+					"Discard provider `{}` stays Owned",
+					Row.Body.Member
+				);
+
+				assert_eq!(
+					Row.Body.Verification,
+					Common::Surface::State::Verification::Enum::None,
+					"Discard provider `{}` is unverified",
+					Row.Body.Member
+				);
+
+				assert_eq!(
+					Row.Body.EffectPolicy, "Disabled",
+					"Discard provider `{}` carries the disable effect policy",
+					Row.Body.Member
+				);
+
+				assert_eq!(
+					Row.Body.RowState, "Override",
+					"Discard provider `{}` is an authored override",
+					Row.Body.Member
+				);
+			}
+
+			"Native" => {
+				assert_eq!(
+					Row.Body.Implementation,
+					Common::Surface::State::Implementation::Enum::Native,
+					"Native provider `{}` is native glue",
+					Row.Body.Member
+				);
+
+				assert_eq!(
+					Row.Body.RowState, "Override",
+					"Native provider `{}` is an authored override",
+					Row.Body.Member
+				);
+			}
+
+			"Relay" => {
+				assert_eq!(
+					Row.Body.Implementation,
+					Common::Surface::State::Implementation::Enum::Bridge,
+					"Relay provider `{}` is the shared-owner bridge",
+					Row.Body.Member
+				);
+
+				assert_eq!(
+					Row.Body.RowState, "Override",
+					"Relay provider `{}` is an authored override",
+					Row.Body.Member
+				);
+			}
+
+			"Passthrough" => {
+				assert!(
+					Row.Body.RowState == "ProductTile" || Row.Body.RowState == "Override",
+					"Passthrough provider `{}` is generated stock or an explicit override",
+					Row.Body.Member
+				);
+			}
+
+			Other => panic!(
+				"Surface row `{}` carries unexpected provider `{Other}`",
+				Row.Body.Member
+			),
+		}
+	}
+
+	for Provider in ["Discard", "Native", "Relay"] {
+		assert!(
+			Surfaces
+				.iter()
+				.any(|Row| Row.Body.Provider == Provider),
+			"Surface rows carry the `{Provider}` provider family"
+		);
+	}
+
+	let MainThread:Vec<&Common::Notice::SurfaceDescriptor> = Rows
+		.iter()
+		.filter(|Row| Row.Body.Family == "MainThreadProtocol")
+		.collect();
+
+	for Row in &MainThread {
+		assert!(
+			matches!(Row.Body.ReplyPolicy.as_str(), "RefuseNoRenderer" | "NoReply"),
+			"MainThreadProtocol row `{}` carries the typed reply policy",
+			Row.Body.Member
 		);
 	}
 }

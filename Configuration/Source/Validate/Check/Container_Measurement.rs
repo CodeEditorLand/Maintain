@@ -478,37 +478,37 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let mut Rows:Vec<ContainerMeasurement> = Vec::new();
 
 	for Result in [
-		New_Coverage("container-measurement:coverage", Covered_Containers, Required_Containers),
+		New_Coverage("container-measurement:coverage", Covered_Containers, Required_Containers).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
 		New_Fulfillment(
 			"container-measurement:fulfillment",
 			Fulfilled_Containers,
 			Required_Containers,
-		),
+		).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
 		New_Progress(
 			"container-measurement:progress",
 			Covered_Containers,
 			Required_Containers,
-		),
+		).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
 		New_Impact(
 			"container-measurement:impact",
 			Affected_Containers,
 			Required_Containers,
-		),
+		).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
 		New_Capacity(
 			"container-measurement:capacity",
 			Fulfilled_Containers,
 			ContainerCount::New(Capacity_Allowance),
-		),
+		).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
 		New_Budget(
 			"container-measurement:budget",
 			ContainerCount::New(Parallel_Roots),
 			ContainerCount::Zero(),
-		),
+		).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
 		New_Score_Row(
 			"container-measurement:score",
 			ContainerScore::New(Score_Value, ContainerWeight::New(1)),
 			Required_Containers,
-		),
+		).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
 	] {
 		if let Some(Row) = Record(&mut Out, Result) {
 			Rows.push(Row);
@@ -676,11 +676,21 @@ mod Test {
 	#[test]
 	fn NegativeControlRejectsInvalidMeasurementRows() {
 		let Good = vec![
-			New_Coverage("coverage", ContainerCount::New(3), ContainerCount::New(4)).expect("valid coverage"),
-			New_Fulfillment("fulfillment", ContainerCount::New(2), ContainerCount::New(4)).expect("valid fulfillment"),
-			New_Impact("impact", ContainerCount::New(2), ContainerCount::New(4)).expect("valid impact"),
-			New_Capacity("capacity", ContainerCount::New(4), ContainerCount::New(8)).expect("valid capacity"),
-			New_Budget("budget", ContainerCount::New(0), ContainerCount::New(0)).expect("valid budget"),
+			New_Coverage("coverage", ContainerCount::New(3), ContainerCount::New(4))
+				.map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body))
+				.expect("valid coverage"),
+			New_Fulfillment("fulfillment", ContainerCount::New(2), ContainerCount::New(4))
+				.map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body))
+				.expect("valid fulfillment"),
+			New_Impact("impact", ContainerCount::New(2), ContainerCount::New(4))
+				.map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body))
+				.expect("valid impact"),
+			New_Capacity("capacity", ContainerCount::New(4), ContainerCount::New(8))
+				.map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body))
+				.expect("valid capacity"),
+			New_Budget("budget", ContainerCount::New(0), ContainerCount::New(0))
+				.map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body))
+				.expect("valid budget"),
 		];
 
 		assert!(Check_Measurement_Rows(&Good).is_empty());

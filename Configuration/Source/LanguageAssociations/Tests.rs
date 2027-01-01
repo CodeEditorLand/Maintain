@@ -374,10 +374,15 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	let Rust_Text = Render::Rust(&First.Value);
 
+	let Air_Text = Render::Air_MIME_Text(&Input);
+
 	let Certificate_Text = Render::Certificate_Text(
 		&Input,
 		&First.Value,
-		&[(Render::Language_Associations_Rust_Path, Rust_Text.as_str())],
+		&[
+			(Render::Language_Associations_Rust_Path, Rust_Text.as_str()),
+			(Render::Air_MIME_Path, Air_Text.as_str()),
+		],
 	);
 
 	assert_eq!(
@@ -420,7 +425,7 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	let Emission = Machine.Emit::<Domain>(&Input).expect("emit");
 
-	assert_eq!(Emission.Emitted.len(), 2);
+	assert_eq!(Emission.Emitted.len(), 3);
 
 	assert!(Emission.Emitted.iter().all(|Each| Each.Changed));
 

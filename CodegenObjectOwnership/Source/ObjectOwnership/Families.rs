@@ -190,8 +190,8 @@ fn Ownership_Row(Slug:&str) -> Option<Common::ObjectOwnership::Row::Row> {
 
 			Runtime_Registries:&[
 				Runtime_Registry { Path:"Element/Mountain/Configuration/Generated/Rest/Commands.rs", Symbol:"pub const ALL", Role:"generated full command catalogue" },
-				Runtime_Registry { Path:"Element/Mountain/Configuration/Generated/ContributionRegistry.rs", Symbol:"CONTRIBUTION_COMMANDS", Role:"generated runtime command gateway rows" },
-				Runtime_Registry { Path:"Element/Mountain/Configuration/Source/Command/Registry.rs", Symbol:"Contribution_Command_Of", Role:"runtime command gateway lookup" },
+				Runtime_Registry { Path:"Element/Mountain/Configuration/Generated/ContributionRegistry.rs", Symbol:"CONTRIBUTION_COMMANDS", Role:"generated command dispatch rows (Source/Owner/Dispatch/Reply/Reason + merged Side)" },
+				Runtime_Registry { Path:"Element/Mountain/Configuration/Source/Command/Registry.rs", Symbol:"Contribution_Command_Of", Role:"runtime command dispatch lookup" },
 				Runtime_Registry { Path:"Element/Mountain/Configuration/Source/Command/Bootstrap/Registration/RegisterNativeCommands.rs", Symbol:"RouteHandlers", Role:"native command registration path" },
 			],
 

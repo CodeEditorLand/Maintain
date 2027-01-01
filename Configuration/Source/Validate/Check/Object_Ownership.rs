@@ -17,10 +17,13 @@
 //!   `Element/Mountain/Configuration/Generated/Rest/Commands.rs` must carry
 //!   unique `(ID, Side)` pairs (the emitter deduplicates by that pair, so one
 //!   ID may appear for `both` and `browser`), its `COUNT` must equal the row
-//!   count, and the generated runtime gateway rows in
+//!   count, and the generated command dispatch rows in
 //!   `Element/Mountain/Configuration/Generated/ContributionRegistry.rs` must
-//!   carry unique `ID` values decoded from its shared `STRINGS` pool and
-//!   `COMMAND_ID` column.
+//!   carry unique `ID` values decoded from its shared `STRINGS` pool plus the
+//!   typed `COMMAND_DISPATCH`/`COMMAND_SOURCE`/`COMMAND_OWNER`/`COMMAND_REPLY`
+//!   columns, the merged `COMMAND_SIDE`, and a non-empty `COMMAND_HANDLER_KEY`
+//!   for `Native`/`Relay` rows and `COMMAND_REASON` for `Disabled`/`Discard`
+//!   rows with a consistent reply shape.
 //! - `MUST` report every fault; it is registered in `Validate/Check.rs` and
 //!   `Registry::Validators` and covered by the validator count pin in
 //!   `Test/Derivation/Registration.rs`.
@@ -31,12 +34,8 @@
 //!   inspect a live DOM. DOM handle orphan/duplicate detection at runtime is
 //!   `Hosted::Object::Registry::Registry::Audit_Dom` and the generated
 //!   TypeScript `AuditObjectOwnershipDomHandles`.
-//! - The command catalogue gate reads the generated files as text; it does not
-//!   read `Target/Knowledge.redb`.
-
-use bbtree::unsync::BBTreeSet;
-
-use ::ValidateModel::{Options, Report};
+//! - The command catalogue and dispatch gates read the generated files as
+//!   text; they do not read `Target/Knowledge.redb`.
 
 /// Runs the per-object ownership validation checks.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
@@ -110,7 +109,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Command_Catalogue(&Root, &mut Out);
 
-	Gateway_Rows(&Root, &mut Out);
+	Dispatch_Rows(&Root, &mut Out);
 
 	Out
 }
@@ -231,8 +230,10 @@ fn String_Literal(Line:&str) -> Option<String> {
 	Some(Out)
 }
 
-/// Checks the generated runtime gateway rows for unique command IDs.
-fn Gateway_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
+/// Checks the generated command dispatch rows for unique ids, complete typed
+/// dispatch columns and handler/reply/disabled consistency (the generated
+/// `ContributionCommand*` columns from the Rest contribution projection).
+fn Dispatch_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Path =
 		Rest::Fact::Upstream::Contribution::Projection::Rust_Artifact_Path;
 
@@ -240,7 +241,7 @@ fn Gateway_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 		Ok(Text) => Text,
 
 		Err(Error) => {
-			Out.Error("command-gateway", &format!("{Path}: {Error}"));
+			Out.Error("command-dispatch", &format!("{Path}: {Error}"));
 
 			return;
 		},
@@ -254,7 +255,7 @@ fn Gateway_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 
 		None => {
 			Out.Error(
-				"command-gateway",
+				"command-dispatch",
 				&format!("{Path}: missing shared STRINGS pool"),
 			);
 
@@ -262,15 +263,12 @@ fn Gateway_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 		},
 	};
 
-	let Indices = match Block(&Text, "const COMMAND_ID:&[u16] = &[") {
-		Some(Body) => Body
-			.split(',')
-			.filter_map(|Each| Each.trim().parse::<usize>().ok())
-			.collect::<Vec<usize>>(),
+	let ID_Indices = match Column_U16(&Text, "const COMMAND_ID:&[u16] = &[") {
+		Some(Values) => Values,
 
 		None => {
 			Out.Error(
-				"command-gateway",
+				"command-dispatch",
 				&format!("{Path}: missing COMMAND_ID column"),
 			);
 
@@ -278,47 +276,294 @@ fn Gateway_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 		},
 	};
 
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let Side_Indices =
+		match Column_U16(&Text, "const COMMAND_SIDE:&[u16] = &[") {
+			Some(Values) => Values,
 
-	let mut Duplicates:Vec<String> = Vec::new();
+			None => {
+				Out.Error(
+					"command-dispatch",
+					&format!("{Path}: missing COMMAND_SIDE column"),
+				);
 
-	let mut Count = 0usize;
+				return;
+			},
+		};
 
-	for Index in Indices {
-		let Some(ID) = Pool.get(Index).cloned() else {
+	let Handler_Indices = match Column_U16(
+		&Text,
+		"const COMMAND_HANDLER_KEY:&[u16] = &[",
+	) {
+		Some(Values) => Values,
+
+		None => {
 			Out.Error(
-				"command-gateway",
+				"command-dispatch",
+				&format!("{Path}: missing COMMAND_HANDLER_KEY column"),
+			);
+
+			return;
+		},
+	};
+
+	let Reason_Indices =
+		match Column_U16(&Text, "const COMMAND_REASON:&[u16] = &[") {
+			Some(Values) => Values,
+
+			None => {
+				Out.Error(
+					"command-dispatch",
+					&format!("{Path}: missing COMMAND_REASON column"),
+				);
+
+				return;
+			},
+		};
+
+	let Dispatch_Column = match Token_Column(
+		&Text,
+		"const COMMAND_DISPATCH:&[ContributionCommandDispatch] = &[",
+		"ContributionCommandDispatch::",
+	) {
+		Some(Values) => Values,
+
+		None => {
+			Out.Error(
+				"command-dispatch",
+				&format!("{Path}: missing COMMAND_DISPATCH column"),
+			);
+
+			return;
+		},
+	};
+
+	let Source_Column = match Token_Column(
+		&Text,
+		"const COMMAND_SOURCE:&[ContributionCommandSource] = &[",
+		"ContributionCommandSource::",
+	) {
+		Some(Values) => Values,
+
+		None => {
+			Out.Error(
+				"command-dispatch",
+				&format!("{Path}: missing COMMAND_SOURCE column"),
+			);
+
+			return;
+		},
+	};
+
+	let Owner_Column = match Token_Column(
+		&Text,
+		"const COMMAND_OWNER:&[ContributionCommandOwner] = &[",
+		"ContributionCommandOwner::",
+	) {
+		Some(Values) => Values,
+
+		None => {
+			Out.Error(
+				"command-dispatch",
+				&format!("{Path}: missing COMMAND_OWNER column"),
+			);
+
+			return;
+		},
+	};
+
+	let Reply_Column = match Token_Column(
+		&Text,
+		"const COMMAND_REPLY:&[ContributionCommandReply] = &[",
+		"ContributionCommandReply::",
+	) {
+		Some(Values) => Values,
+
+		None => {
+			Out.Error(
+				"command-dispatch",
+				&format!("{Path}: missing COMMAND_REPLY column"),
+			);
+
+			return;
+		},
+	};
+
+	let Count = ID_Indices.len();
+
+	for (Name, Len) in [
+		("COMMAND_SIDE", Side_Indices.len()),
+		("COMMAND_HANDLER_KEY", Handler_Indices.len()),
+		("COMMAND_REASON", Reason_Indices.len()),
+		("COMMAND_DISPATCH", Dispatch_Column.len()),
+		("COMMAND_SOURCE", Source_Column.len()),
+		("COMMAND_OWNER", Owner_Column.len()),
+		("COMMAND_REPLY", Reply_Column.len()),
+	] {
+		if Len != Count {
+			Out.Error(
+				"command-dispatch",
 				&format!(
-					"{Path}: COMMAND_ID index {Index} is outside the STRINGS pool"
+					"{Path}: {Name} has {Len} entries but COMMAND_ID has {Count}"
 				),
 			);
 
 			return;
-		};
-
-		Count += 1;
-
-		if !Seen.insert(ID.clone()) {
-			Duplicates.push(ID);
 		}
 	}
 
-	if Duplicates.is_empty() {
+	const Sources:&[&str] =
+		&["Route", "Extension", "ExtHostAPI", "Workbench", "Reference"];
+
+	const Owners:&[&str] = &["StockRenderer", "Mountain", "ExtHost", "Disabled"];
+
+	const Dispatches:&[&str] = &[
+		"Native",
+		"Relay",
+		"ForwardRenderer",
+		"AwaitedRenderer",
+		"ExtHostProxy",
+		"Disabled",
+		"Discard",
+	];
+
+	const Replies:&[&str] = &["Reply", "None"];
+
+	const Sides:&[&str] = &["browser", "node", "both", "unknown"];
+
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+
+	let mut Problems:Vec<String> = Vec::new();
+
+	for Index in 0..Count {
+		let ID = match Pool.get(ID_Indices[Index]) {
+			Some(ID) => ID.clone(),
+
+			None => {
+				Problems.push(format!(
+					"COMMAND_ID index {} is outside the STRINGS pool",
+					ID_Indices[Index]
+				));
+
+				continue;
+			},
+		};
+
+		if ID.is_empty() {
+			Problems.push(String::from("empty command ID"));
+
+			continue;
+		}
+
+		if !Seen.insert(ID.clone()) {
+			Problems.push(format!("duplicate command dispatch ID {ID}"));
+		}
+
+		let Dispatch = Dispatch_Column[Index].as_str();
+
+		let Source = Source_Column[Index].as_str();
+
+		let Owner = Owner_Column[Index].as_str();
+
+		let Reply = Reply_Column[Index].as_str();
+
+		if !Dispatches.contains(&Dispatch) {
+			Problems.push(format!("{ID}: unknown dispatch `{Dispatch}`"));
+		}
+
+		if !Sources.contains(&Source) {
+			Problems.push(format!("{ID}: unknown source `{Source}`"));
+		}
+
+		if !Owners.contains(&Owner) {
+			Problems.push(format!("{ID}: unknown owner `{Owner}`"));
+		}
+
+		if !Replies.contains(&Reply) {
+			Problems.push(format!("{ID}: unknown reply `{Reply}`"));
+		}
+
+		let Side = Pool
+			.get(Side_Indices[Index])
+			.map(|Text| Text.as_str())
+			.unwrap_or("");
+
+		if !Sides.contains(&Side) {
+			Problems.push(format!("{ID}: unknown merged side `{Side}`"));
+		}
+
+		let Handler = Pool
+			.get(Handler_Indices[Index])
+			.map(|Text| Text.as_str())
+			.unwrap_or("");
+
+		let Reason = Pool
+			.get(Reason_Indices[Index])
+			.map(|Text| Text.as_str())
+			.unwrap_or("");
+
+		let Reply_Expected = matches!(
+			Dispatch,
+			"Native" | "Relay" | "AwaitedRenderer" | "ExtHostProxy"
+		);
+
+		if (Reply == "Reply") != Reply_Expected {
+			Problems.push(format!(
+				"{ID}: dispatch `{Dispatch}` with reply `{Reply}`"
+			));
+		}
+
+		if matches!(Dispatch, "Native" | "Relay") && Handler.is_empty() {
+			Problems.push(format!("{ID}: {Dispatch} row has no handler key"));
+		}
+
+		if matches!(Dispatch, "Disabled" | "Discard") && Reason.is_empty() {
+			Problems.push(format!("{ID}: {Dispatch} row has no typed reason"));
+		}
+
+		if Dispatch == "Disabled" && Owner != "Disabled" {
+			Problems.push(format!("{ID}: disabled row owner `{Owner}`"));
+		}
+	}
+
+	if Problems.is_empty() {
 		Out.Pass(
-			"command-gateway",
-			&format!("{Path}: {Count} gateway rows have unique command IDs"),
+			"command-dispatch",
+			&format!(
+				"{Path}: {Count} command dispatch rows have unique IDs, typed \
+				 dispatch values and bound handler keys"
+			),
 		);
 	} else {
 		Out.Error(
-			"command-gateway",
-			&format!(
-				"{Path}: duplicate gateway command IDs: {}",
-				Duplicates.join(", ")
-			),
+			"command-dispatch",
+			&format!("{Path}: {}", Problems.join("; ")),
 		);
 	}
 }
 
+/// Reads one generated packed numeric column as indices.
+fn Column_U16(Text:&str, Marker:&str) -> Option<Vec<usize>> {
+	let Body = Block(Text, Marker)?;
+
+	Some(
+		Body.split(',')
+			.filter_map(|Each| Each.trim().parse::<usize>().ok())
+			.collect(),
+	)
+}
+
+/// Reads one generated typed enum-token column, stripping the enum prefix.
+fn Token_Column(Text:&str, Marker:&str, Prefix:&str) -> Option<Vec<String>> {
+	let Body = Block(Text, Marker)?;
+
+	Some(
+		Body.split(',')
+			.map(str::trim)
+			.filter(|Each| !Each.is_empty())
+			.map(|Each| String::from(Each.strip_prefix(Prefix).unwrap_or(Each)))
+			.collect(),
+	)
+}
 /// Returns the text between `pub const ALL` and the following `];`.
 fn All_Body(Text:&str) -> Option<String> {
 	let Start = Text.find("pub const ALL")?;
@@ -376,3 +621,7 @@ fn Constant_Usize(Text:&str, Prefix:&str) -> Option<usize> {
 
 	Digits.parse().ok()
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use ::ValidateModel::{Options, Report};

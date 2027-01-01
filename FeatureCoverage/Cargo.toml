@@ -1,0 +1,30 @@
+# FeatureCoverage - The pure feature-coverage leaf crate: typed taxonomy, coverage cells and view contract.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "FeatureCoverage - The pure feature-coverage leaf crate: typed taxonomy rows, per-profile coverage cells and the view contract."
+edition.workspace = true
+license.workspace = true
+name = "FeatureCoverage"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "FeatureCoverage"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Store = { workspace = true }
+
+# --- External crates ---
+serde = { workspace = true }

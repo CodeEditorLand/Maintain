@@ -33,10 +33,6 @@
 //! - Declaration tables only; dispatch and host actions stay with the owning
 //!   Elements (Mountain tiles and relay).
 
-use std::collections::BTreeSet;
-
-use std::path::Path;
-
 /// Derives and publishes Store::Derived::Kind::Surface rows from upstream facts and typed policy.
 pub fn Ensure(LandRoot:&Path) -> Result<usize, String> {
 	let Store_Path = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -163,3 +159,7 @@ pub fn Ensure(LandRoot:&Path) -> Result<usize, String> {
 fn Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn { Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value:Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()) } }
 
 fn Unsigned(Name:&str, Value:u64) -> Store::Derived::Column::DerivedColumn { Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value:Store::Derived::Value::DerivedValueEnum::Unsigned(Value) } }
+
+use std::collections::BTreeSet;
+
+use std::path::Path;

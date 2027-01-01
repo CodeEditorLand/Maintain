@@ -574,6 +574,8 @@ fn Mask(Line:&str) -> String {
 	Out
 }
 
+use std::path::{Path, PathBuf};
+
 use ::ValidateModel::{
 	Options,
 	Report,

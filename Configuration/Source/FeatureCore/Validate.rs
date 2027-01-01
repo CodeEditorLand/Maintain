@@ -1187,6 +1187,7 @@ pub fn Tier_Agreement_Problems(
 pub fn Tier_Agreement(Root:&std::path::Path) -> Result<Vec<String>, String> {
 	let Read = |Relative:&str| -> Result<String, String> {
 		Hosted::Scan::File::Text(&Root.join(Relative))
+			.map(|Text| Text.as_ref().to_string())
 			.map_err(|Cause| format!("{Relative}: {Cause}"))
 	};
 

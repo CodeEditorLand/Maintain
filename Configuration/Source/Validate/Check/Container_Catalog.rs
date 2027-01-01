@@ -274,11 +274,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let mut Measurement_Errors:Vec<String> = Vec::new();
 
 	for Result in [
-		New_Coverage("container-catalog:coverage", ContainerCount::New(Covered_Count), Required_Containers),
-		New_Fulfillment("container-catalog:fulfillment", ContainerCount::New(Defined_Count), Required_Containers),
-		New_Impact("container-catalog:impact", ContainerCount::New(Affected_Count), Required_Containers),
-		New_Capacity("container-catalog:capacity", ContainerCount::New(Defined_Count), ContainerCount::New(Capacity_Allowance)),
-		New_Budget("container-catalog:budget", ContainerCount::New(Duplicate_Owners), ContainerCount::Zero()),
+		New_Coverage("container-catalog:coverage", ContainerCount::New(Covered_Count), Required_Containers).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
+		New_Fulfillment("container-catalog:fulfillment", ContainerCount::New(Defined_Count), Required_Containers).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
+		New_Impact("container-catalog:impact", ContainerCount::New(Affected_Count), Required_Containers).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
+		New_Capacity("container-catalog:capacity", ContainerCount::New(Defined_Count), ContainerCount::New(Capacity_Allowance)).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
+		New_Budget("container-catalog:budget", ContainerCount::New(Duplicate_Owners), ContainerCount::Zero()).map(|Row| ContainerMeasurement::From_Body(Row.NoticeID, Row.Body)),
 	] {
 		match Result {
 			Ok(Row) => Measurement_Rows.push(Row),

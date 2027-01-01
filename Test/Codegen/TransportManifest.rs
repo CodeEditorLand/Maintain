@@ -34,12 +34,22 @@
 //! - `Rest_Facts_Classified`: every Rest channel, proxy, surface and command
 //!   fact row is covered or classified exactly once; counts come from the fact
 //!   rows, not hand literals.
+//! - `Command_Dispatch_Covered`: every unique command dispatch row in the Rest
+//!   contribution projection has exactly one `Command` SurfaceDescriptor row
+//!   carrying Source/Owner/Dispatch/Reply/Reason and the merged Side in its
+//!   policy slots (Provider/ReplyPolicy/Owner/Guard/Match), no catalog command
+//!   is missing, and disabled rows stay typed-disabled with a reason.
 //! - `Policy_Rows_Covered`: the SurfaceDescriptor projection carries every
 //!   SwallowPolicy row (pattern + `SWALLOW/DISCARD:<Owner>` Guard), SkyEvent
 //!   row (Shape SkyEvent, Member = wire) and DisablePolicy row (3 Witness + 2
 //!   Retained from Common::Disable::Policy, Implementation Disabled, State
-//!   Owned, Verification None), plus Reverse rows with proxy Handle/Key fields;
-//!   counts come from the Common owners.
+//!   Owned, Verification None), plus Reverse rows with proxy Handle/Key fields,
+//!   NoRendererSink rows (one per `Common::Surface::Policy::NoSink_Routes` row,
+//!   ReplyPolicy RefuseNoRenderer, Disabled/Owned/None) and Surface rows
+//!   classified by effective provider (Discard -> Disabled/Owned/None, Native
+//!   -> Native, Relay -> Bridge, RowState Override for authored overrides);
+//!   counts come from the Common owners. MainThreadProtocol rows carry
+//!   RefuseNoRenderer or NoReply, never AwaitRenderer.
 //! - `Coverage_Negative`: the row-set coverage helper rejects an empty
 //!   expectation and reports missing and extra rows (negative control).
 //! - `SurfaceGraph` (`Graph_Edges_Match_Closure_Graph_One_To_One`,

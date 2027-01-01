@@ -17,6 +17,15 @@
 //!   / RequestResponse rows; no hand table) and one capability `Service` row per
 //!   FeatureCore capability classified by the one `FeatureCore::Service` owner
 //!   (Kind/Pattern/Owner/Tier/Host/Strategy/Implementation; Family `Service`).
+//! - Command rows project the Rest contribution dispatch rows
+//!   (`Store::Derived::ContributionRegistry` keys `Command/*`) through
+//!   `CommandDispatch::Rows`: one `Contribution:Command.<ID>` row per unique
+//!   command id with `Provider` = dispatch class, `ReplyPolicy` = reply shape,
+//!   `Owner` = mapped owning plane, `Guard` = `OwnerGate:<dispatch owner>`
+//!   (`;Reason:<reason>` when typed), `Match` = `Source:<source>;Side:<merged
+//!   side>`, `Tile` = `Command`, and Disabled rows as Implementation Disabled /
+//!   State Owned / Verification None; missing, duplicate, unbound or stale
+//!   dispatch rows refuse the derivation.
 //! - Every row carries the closed `SurfaceKind` and `Pattern`, the typed
 //!   address `<SurfaceKind>:<Shape>.<Member>`, TS/contract type signature,
 //!   owner, codec, reply/effect/guard/scope policy, capability/tier,
@@ -44,6 +53,18 @@
 //!   project one row per `Common::Generated::ProductIdentity::Identity_Fields`
 //!   field from the product identity projection and one row per
 //!   `Hosted::Environment::Registry` `Scope::Baked` build-only input.
+//! - Derived `Surface` rows classify effective provider: an `Override` row
+//!   from `ExtensionAPI` (manual-tile `Native`, tile/handler `Relay`, typed
+//!   `Discard` disabled decision, explicit `Passthrough`) sets `RowState`
+//!   `Override`; `Native` is native glue (`Implementation::Native`), `Relay`
+//!   is the shared-owner bridge (`Implementation::Bridge`), `Discard` is an
+//!   explicit typed `Disabled` decision (`State::Owned`, `Verification::None`,
+//!   effect policy `Disabled`) and every other provider is stock-owned.
+//!   No-sink route policy rows (`Family` `NoRendererSink`, `Shape`
+//!   `Capability`, `Member` `NoRendererSink:<Route>`) come from
+//!   `Common::Surface::Policy::NoSink_Routes` and carry `ReplyPolicy`
+//!   `RefuseNoRenderer`; the route-local `AwaitRenderer` MainThread rows carry
+//!   the same typed refusal reply policy.
 //! - `Derived::Rows` maps the same rows to `Store::Derived::Kind::SurfaceDescriptor`
 //!   rows plus one `Summary` measurement row, one `RowKind = Edge` row per
 //!   universal Graph edge and one `GraphSummary` row; `RenderRust` and `RenderTs`
@@ -321,12 +342,14 @@ pub fn Fn(
 						Row.State = State::Lifecycle::Enum::Owned;
 						Row.Tests = format!("wire-owner:{}", Detail);
 					}
-					"DiscardAck" => {
-						Row.Owner = String::from("Mountain");
+					"Disabled" => {
+						Row.Owner = String::from("None");
 						Row.Guard = String::from("OwnerGate");
 						Row.Tier = String::from("Mountain");
-						Row.Implementation = State::Implementation::Enum::Stub;
-						Row.State = State::Lifecycle::Enum::Implemented;
+						Row.Implementation = State::Implementation::Enum::Disabled;
+						Row.State = State::Lifecycle::Enum::Owned;
+						Row.Verification = State::Verification::Enum::None;
+						Row.EffectPolicy = "Disabled".to_string();
 						Row.Tests = format!("wire-owner:{}", Detail);
 					}
 					"Unimplemented" => {
@@ -523,7 +546,7 @@ pub fn Fn(
 		};
 
 		Out.ReplyPolicy = match Cell_Flag(Row, "RequiresReplyRouting") {
-			true => "AwaitRenderer".to_string(),
+			true => "RefuseNoRenderer".to_string(),
 			false => "NoReply".to_string(),
 		};
 
@@ -630,7 +653,7 @@ pub fn Fn(
 
 	let mut Generated_Surface:std::collections::BTreeMap<String, (String, String, String, String)> = std::collections::BTreeMap::new();
 
-	let mut Override_Surface:std::collections::BTreeMap<String, (String, String, String, String)> = std::collections::BTreeMap::new();
+	let mut Override_Surface:std::collections::BTreeMap<String, (String, String, String, String, String, String)> = std::collections::BTreeMap::new();
 
 	let mut Native_Surface:Vec<(String, String, String, String, String)> = Vec::new();
 
@@ -660,7 +683,17 @@ pub fn Fn(
 			}
 
 			"Override" => {
-				Override_Surface.insert(Surface, (Tile, Match, Provider, State));
+				Override_Surface.insert(
+					Surface,
+					(
+						Tile,
+						Match,
+						Provider,
+						State,
+						Cell_Text_Value(Row, "Reason"),
+						Cell_Text_Value(Row, "Evidence"),
+					),
+				);
 			}
 
 			"Native" => {
@@ -708,9 +741,13 @@ pub fn Fn(
 			.cloned()
 			.unwrap_or_default();
 
+		let mut Mut_Reason = String::new();
+
+		let mut Mut_Evidence = String::new();
+
 		let Is_Override = Override_Surface.contains_key(&Surface);
 
-		if let Some((Tile, Match, Provider, State)) = Override_Surface.get(&Surface) {
+		if let Some((Tile, Match, Provider, State, Reason, Evidence)) = Override_Surface.get(&Surface) {
 			if !Tile.is_empty() {
 				Mut_Tile = Tile.clone();
 			}
@@ -726,6 +763,10 @@ pub fn Fn(
 			if !State.is_empty() {
 				Mut_State = State.clone();
 			}
+
+			Mut_Reason = Reason.clone();
+
+			Mut_Evidence = Evidence.clone();
 		}
 
 		let _ = Mut_State;
@@ -744,7 +785,33 @@ pub fn Fn(
 
 		let mut Out = Base(KindValue, PatternValue, &Shape, &Member, "Maintain.Codegen.Surface");
 
-		Out.TypeSignature = format!("Surface<{Surface}>");
+		let ProviderValue = match Mut_Provider.is_empty() {
+			true => {
+				return Err(format!(
+					"surface-descriptor: surface row `{Surface}` has no effective provider"
+				));
+			}
+
+			false => Mut_Provider,
+		};
+
+		let RowStateValue = match Is_Override {
+			true => "Override",
+
+			false => "ProductTile",
+		};
+
+		Out.TypeSignature = format!(
+			"Surface<{Surface}>:provider={ProviderValue};rowState={RowStateValue}"
+		);
+
+		if !Mut_Reason.is_empty() {
+			Out.TypeSignature.push_str(&format!(";reason={Mut_Reason}"));
+		}
+
+		if !Mut_Evidence.is_empty() {
+			Out.TypeSignature.push_str(&format!(";evidence={Mut_Evidence}"));
+		}
 
 		Out.Direction = match KindValue {
 			Kind::Enum::UserInterfaceLocalOnly => "Local",
@@ -806,15 +873,35 @@ pub fn Fn(
 
 		Out.Match = Mut_Match;
 
-		Out.Provider = match Mut_Provider.is_empty() {
-			true => "DefaultProvider".to_string(),
-			false => Mut_Provider,
-		};
+		Out.Provider = ProviderValue.clone();
 
-		Out.RowState = match Is_Override {
-			true => "Override".to_string(),
-			false => "ProductTile".to_string(),
-		};
+		Out.RowState = RowStateValue.to_string();
+
+		// Effective-provider classification: a manual-tile Native binding is
+		// native glue, a Relay binding relays through the shared owner, a
+		// Discard binding is an explicit typed Disabled decision, and every
+		// other provider is stock-owned upstream behavior.
+		match ProviderValue.as_str() {
+			"Native" => {
+				Out.Implementation = State::Implementation::Enum::Native;
+			}
+
+			"Relay" => {
+				Out.Implementation = State::Implementation::Enum::Bridge;
+			}
+
+			"Discard" => {
+				Out.Implementation = State::Implementation::Enum::Disabled;
+
+				Out.State = State::Lifecycle::Enum::Owned;
+
+				Out.Verification = State::Verification::Enum::None;
+
+				Out.EffectPolicy = "Disabled".to_string();
+			}
+
+			_ => {}
+		}
 
 		Rows.push(Out);
 	}
@@ -2295,6 +2382,67 @@ pub fn Fn(
 	// flow with the upstream `security.workspace.trust.enabled` default (`true`),
 	// and chat/language models stay stock-enabled. A row is emitted only when a
 	// hand-authored settings policy owns a key, which is no longer the case.
+
+	// --- No-renderer-sink route policy rows: one typed Disabled policy row per
+	// route/preset whose build has no renderer relay sink, derived from
+	// Common::Surface::Policy (which derives every route from
+	// Common::Domain::Route::Routes). The row carries ReplyPolicy
+	// RefuseNoRenderer so a renderer-reply surface on that route refuses with
+	// the typed no-sink error instead of forwarding into Mountain.
+	for No_Sink in Common::Surface::Policy::NoSink_Routes() {
+		let Member = format!("NoRendererSink:{}", No_Sink.Route);
+
+		let mut Out = Base(
+			Kind::Enum::WorkbenchService,
+			Pattern::Enum::Command,
+			"Capability",
+			&Member,
+			"Common::Surface::Policy",
+		);
+
+		Out.TypeSignature = format!(
+			"NoRendererSink<{}>(shell={};workbench={};extensionHost={};transport={})",
+			No_Sink.Route,
+			No_Sink.Shell,
+			No_Sink.Workbench,
+			No_Sink.ExtensionHost,
+			No_Sink.Transport
+		);
+
+		Out.Direction = "Local".to_string();
+
+		Out.Codec = "Hosted::Boundary".to_string();
+
+		Out.Owner = "StockRenderer".to_string();
+
+		Out.ReplyPolicy = No_Sink.ReplyPolicy.As_Str().to_string();
+
+		Out.EffectPolicy = "Disabled".to_string();
+
+		Out.Guard = "OwnerGate".to_string();
+
+		Out.SessionScope = "Window".to_string();
+
+		Out.Capability = "TierWorkbench".to_string();
+
+		Out.Tier = "Stock".to_string();
+
+		Out.Family = "NoRendererSink".to_string();
+
+		Out.Source = "Common::Surface::Policy::NoSink_Routes".to_string();
+
+		Out.Tests = "Element/Maintain/Test/Codegen/TransportManifest/Coverage/Policy_Rows_Covered.rs".to_string();
+
+		Out.State = State::Lifecycle::Enum::Owned;
+
+		Out.Implementation = State::Implementation::Enum::Disabled;
+
+		Out.Verification = State::Verification::Enum::None;
+
+		Out.Weight = 1;
+
+		Rows.push(Out);
+	}
 
 	// --- Product identity and build-only environment input rows: derived from
 	// the single ProductIdentity and Hosted::Environment::Registry owners ---

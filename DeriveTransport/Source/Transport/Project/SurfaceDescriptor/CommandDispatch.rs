@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Rows(StorePath, Tests) -> Result<Vec<Common::Notice::SurfaceDescriptor>, String>`:
+//! - `Rows(StorePath, Tests) -> Result<Vec<Common::Surface::Descriptor::Struct>, String>`:
 //!   reads the Rest contribution command dispatch rows from the shared knowledge
 //!   store (`Store::Derived::Kind::ContributionRegistry`, keys `Command/*`) and
 //!   projects one canonical `Contribution:Command.<ID>` SurfaceDescriptor row per
@@ -375,7 +375,7 @@ fn Bind_Handler(
 				));
 			}
 
-			if Capability != "CommandRelay" {
+			if Capability.as_str() != "CommandRelay" {
 				return Err(format!(
 					"surface-descriptor: relay route `{}` lacks the CommandRelay \
 					 capability",

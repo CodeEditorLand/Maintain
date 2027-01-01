@@ -476,18 +476,37 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	// --- Derived workbench/UI Surface rows ---
 	match Store::Derived::Read::Fn(&Store_Path, Store::Derived::Kind::DerivedKindEnum::Surface) {
 		Ok(Surface_Rows) => {
-			let mut Expected = 0usize;
+			// Generated and Override rows merge by Surface into one `Surface`
+			// descriptor row, so the expected set is the distinct Surface column
+			// values; Native handler rows project into the `SurfaceNative` family.
+			let mut Expected:BBTreeSet<String> = BBTreeSet::new();
 
 			for Row in &Surface_Rows {
 				if Row.Key == "Summary" {
 					continue;
 				}
 
-				Expected += 1;
+				let Row_Kind = Cell_Text(Row, "RowKind");
 
-				let (Shape, Member) = Split_ID(&Row.Key);
+				if Row_Kind == "Native" {
+					continue;
+				}
 
-				if !Rows.iter().any(|Each| Each.Shape == Shape && Each.Member == Member) {
+				let Surface = match Cell_Text(Row, "Surface") {
+					Text if !Text.is_empty() => Text,
+
+					_ => Row.Key.clone(),
+				};
+
+				let Shape = Surface
+					.split('/')
+					.next()
+					.unwrap_or("Surface")
+					.to_string();
+
+				Expected.insert(Surface.clone());
+
+				if !Rows.iter().any(|Each| Each.Shape == Shape && Each.Member == Surface) {
 					Out.Error(
 						"surface-row",
 
@@ -496,19 +515,19 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				}
 			}
 
-			let Actual = Source_Count("Store::Derived::Surface");
+			let Actual = Rows.iter().filter(|Row| Row.Family == "Surface").count();
 
-			if Actual != Expected {
+			if Actual != Expected.len() {
 				Out.Error(
 					"surface-row",
 
-					&format!("Surface descriptor rows {Actual} != derived Surface rows {Expected}"),
+					&format!("Surface descriptor rows {Actual} != derived Surface rows {}", Expected.len()),
 				);
 			} else {
 				Out.Pass(
 					"surface-row",
 
-					&format!("{Expected} derived Surface rows mapped to SurfaceDescriptor"),
+					&format!("{} derived Surface rows mapped to SurfaceDescriptor", Expected.len()),
 				);
 			}
 		},

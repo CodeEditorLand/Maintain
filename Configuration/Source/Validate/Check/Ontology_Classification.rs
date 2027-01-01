@@ -43,6 +43,15 @@
 const Canonical_Roots:&[&str] =
 	&["Substrate", "Element/Common/Configuration/Source"];
 
+/// Scopes whose real `.rs` module files must be covered by the migration module inventory.
+const Coverage_Scopes:&[&str] = &[
+	"Element/Maintain/Configuration/Source/Validate/",
+	"Substrate/Factory/Source/",
+];
+
+/// Parent module routers outside a coverage scope that declare children inside one.
+const Coverage_Routers:&[&str] = &["Element/Maintain/Configuration/Source/Validate.rs"];
+
 /// Required Canonical Type Ontology symbols.
 pub const Required_Symbols:&[&str] = &[
 	"TypeID",
@@ -429,6 +438,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Err(Why) => Out.Error("migration-modules", &Why),
 	}
 
+	match Migration_Module_Coverage(&Root) {
+		Ok(Summary) => Out.Pass("migration-module-coverage", &Summary),
+
+		Err(Why) => Out.Error("migration-module-coverage", &Why),
+	}
+
 	let Migration = Common::Notice::Migration::Registry::MigrationRegistry::Struct::From_Manifest();
 
 	match Migration.Validate() {
@@ -492,6 +507,252 @@ fn Json_Manifests(Root:&std::path::Path) -> Vec<String> {
 	Out.sort();
 
 	Out
+}
+
+/// Validates that real out-of-line module declarations under the audited scopes resolve to
+/// `ModuleFileRow` entries and that every scoped inventory row names an existing file.
+fn Migration_Module_Coverage(Root:&std::path::Path) -> Result<String, String> {
+	let Settings = Walk_Options {
+		Extensions:Some(&[".rs"]),
+
+		Ignore_Directories:Ignore_Directories,
+
+		Ignore_File:None,
+
+		Max_Bytes:None,
+	};
+
+	let mut Present:Vec<String> = Vec::new();
+
+	for Scope in Coverage_Scopes {
+		for File in Walk(&Root.join(Scope.trim_end_matches('/')), &Settings) {
+			Present.push(Relative_To(Root, &File));
+		}
+	}
+
+	Present.sort();
+
+	Present.dedup();
+
+	let mut Scanned:Vec<String> = Coverage_Routers.iter().map(|Each| (*Each).to_string()).collect();
+
+	Scanned.extend(Present.iter().cloned());
+
+	let mut Required:Vec<String> = Vec::new();
+
+	for Relative in &Scanned {
+		let Text = match Read_Text(&Root.join(Relative.as_str())) {
+			Ok(Text) => Text,
+
+			Err(Why) => return Err(format!("{Relative}: {Why}")),
+		};
+
+		for Target in Module_Declarations(Relative, &Text, Root)? {
+			if Coverage_Scopes.iter().any(|Scope| Target.starts_with(*Scope)) {
+				Required.push(Target);
+			}
+		}
+	}
+
+	Required.sort();
+
+	Required.dedup();
+
+	let Required_Refs:Vec<&str> = Required.iter().map(|Each| Each.as_str()).collect();
+
+	let Present_Refs:Vec<&str> = Present.iter().map(|Each| Each.as_str()).collect();
+
+	Common::Notice::Migration::Validation::Validate_Module_Coverage(&Required_Refs, &Present_Refs, Coverage_Scopes)?;
+
+	Ok(format!(
+		"{} real module file(s) under audited scope resolve to ModuleFileRow entries; {} file(s) exist on disk",
+		Required.len(),
+		Present.len()
+	))
+}
+
+/// Every out-of-line `mod Name;` declaration in one Rust source resolved to a forward-slash
+/// Land-root-relative path; inline modules and attributes other than `#[path]` are skipped.
+fn Module_Declarations(File:&str, Text:&str, Root:&std::path::Path) -> Result<Vec<String>, String> {
+	let Tokens = Tokenize(Text).map_err(|Why| format!("{File}: {Why}"))?;
+
+	let mut Out:Vec<String> = Vec::new();
+
+	let mut Index = 0usize;
+
+	let mut Pending_Path:Option<String> = None;
+
+	while Index < Tokens.len() {
+		let Token = &Tokens[Index];
+
+		if Token.Kind == Token_Kind::Punct && Token.Text == "#" && Index + 1 < Tokens.len() && Tokens[Index + 1].Kind == Token_Kind::Punct && Tokens[Index + 1].Text == "[" {
+			let mut Depth = 0usize;
+
+			let mut Cursor = Index + 1;
+
+			let mut End = Index + 1;
+
+			while Cursor < Tokens.len() {
+				let Each = &Tokens[Cursor];
+
+				if Each.Kind == Token_Kind::Punct {
+					match Each.Text.as_str() {
+						"[" => Depth += 1,
+
+						"]" => {
+							Depth -= 1;
+
+							if Depth == 0 {
+								End = Cursor;
+
+								break;
+							}
+						},
+
+						_ => {},
+					}
+				}
+
+				Cursor += 1;
+			}
+
+			for Each in (Index + 1)..End {
+				if Tokens[Each].Kind == Token_Kind::Ident && Tokens[Each].Text == "path" && Each + 2 < End && Tokens[Each + 1].Kind == Token_Kind::Punct && Tokens[Each + 1].Text == "=" && Tokens[Each + 2].Kind == Token_Kind::String {
+					Pending_Path = Some(Tokens[Each + 2].Text.clone());
+
+					break;
+				}
+			}
+
+			Index = End + 1;
+
+			continue;
+		}
+
+		if Token.Kind == Token_Kind::Ident && Token.Text == "pub" {
+			Index += 1;
+
+			if Index < Tokens.len() && Tokens[Index].Kind == Token_Kind::Punct && Tokens[Index].Text == "(" {
+				let mut Depth = 0usize;
+
+				while Index < Tokens.len() {
+					if Tokens[Index].Kind == Token_Kind::Punct {
+						match Tokens[Index].Text.as_str() {
+							"(" => Depth += 1,
+
+							")" => {
+								Depth -= 1;
+
+								if Depth == 0 {
+									Index += 1;
+
+									break;
+								}
+							},
+
+							_ => {},
+						}
+					}
+
+					Index += 1;
+				}
+			}
+
+			continue;
+		}
+
+		if Token.Kind == Token_Kind::Ident && Token.Text == "mod" && Index + 1 < Tokens.len() && Tokens[Index + 1].Kind == Token_Kind::Ident {
+			let Name = Tokens[Index + 1].Text.clone();
+
+			if Index + 2 < Tokens.len() && Tokens[Index + 2].Kind == Token_Kind::Punct && Tokens[Index + 2].Text == ";" {
+				Out.push(Resolve_Module_File(File, &Name, Pending_Path.as_deref(), Root)?);
+
+				Index += 3;
+
+				Pending_Path = None;
+
+				continue;
+			}
+
+			if Index + 2 < Tokens.len() && Tokens[Index + 2].Kind == Token_Kind::Punct && Tokens[Index + 2].Text == "{" {
+				Index += 3;
+
+				Pending_Path = None;
+
+				continue;
+			}
+		}
+
+		Pending_Path = None;
+
+		Index += 1;
+	}
+
+	Ok(Out)
+}
+
+/// Resolves one out-of-line `mod Name;` declaration to its forward-slash target path.
+fn Resolve_Module_File(File:&str, Name:&str, Attr:Option<&str>, Root:&std::path::Path) -> Result<String, String> {
+	let Directory = match File.rfind('/') { Some(Index) => &File[..Index], None => "" };
+
+	let Stem = match File.rfind('/') { Some(Index) => &File[Index + 1..], None => File };
+
+	let Stem = Stem.strip_suffix(".rs").unwrap_or(Stem);
+
+	let Candidate = match Attr {
+		Some(Value) => {
+			let Joined = match Directory.is_empty() { true => Value.to_string(), false => format!("{Directory}/{Value}") };
+
+			let Normalized = Normalize_Module_Path(&Joined);
+
+			match Normalized.ends_with(".rs") {
+				true => Normalized,
+
+				false => format!("{Normalized}.rs"),
+			}
+		},
+
+		None => {
+			let Base = match Stem == "Library" || Stem == "Main" {
+				true => format!("{Directory}/{Name}"),
+
+				false => format!("{Directory}/{Stem}/{Name}"),
+			};
+
+			let Plain = format!("{Base}.rs");
+
+			let Mod = format!("{Base}/mod.rs");
+
+			match Root.join(&Mod).is_file() && !Root.join(&Plain).is_file() {
+				true => Mod,
+
+				false => Plain,
+			}
+		},
+	};
+
+	match Root.join(&Candidate).is_file() {
+		true => Ok(Candidate),
+
+		false => Err(format!("{File}: `mod {Name}` resolves to missing module file `{Candidate}`")),
+	}
+}
+
+/// Normalizes `.`/`..` segments of one relative module path to forward slashes.
+fn Normalize_Module_Path(Value:&str) -> String {
+	let mut Parts:Vec<&str> = Vec::new();
+
+	for Part in Value.split(|Each| Each == '/' || Each == '\\') {
+		match Part {
+			"" | "." => {},
+
+			".." => { let _ = Parts.pop(); },
+
+			_ => Parts.push(Part),
+		}
+	}
+
+	Parts.join("/")
 }
 
 #[cfg(test)]
@@ -691,7 +952,7 @@ mod Test {
 
 use ::ValidateModel::{Options, Report};
 
-use ::ValidateModel::Repository::{Is_Directory, Relative_To, Walk, Walk_Options};
+use ::ValidateModel::Repository::{Is_Directory, Read_Text, Relative_To, Walk, Walk_Options};
 
 use Common::Notice::{
 	Capability,
@@ -713,3 +974,5 @@ use super::Container_Scan::{
 	Read_Tree,
 	SourceFile,
 };
+
+use crate::Validate::Rust_Source::{Token_Kind, Tokenize};
