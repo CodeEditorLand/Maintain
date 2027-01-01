@@ -3687,7 +3687,7 @@ pub fn Validate() -> Vec<Finding> {
 	Findings
 }
 
-fn Run_Product(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_Product(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Mutated =
 		::CodegenProduct::Product::Merge::Fn::Fn(Root, DryRun).map(|Each| Each.Changed)?;
 
@@ -3697,117 +3697,126 @@ fn Run_Product(Root:&Path, DryRun:bool) -> Type<bool> {
 	Ok(Mutated || Projected)
 }
 
-fn Run_Identity(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_Identity(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenIdentity::Identity::Fn::Fn(Root, DryRun)
 }
 
-fn Run_Endpoint(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_Endpoint(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenEndpoint::Endpoint::Fn(Root, DryRun)
 }
 
-fn Run_Sync(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_Sync(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenSync::Sync::Run::Fn::Fn(Root, DryRun)
 }
 
-fn Run_Contract(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_Contract(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenEngine::Engine::Contract::Fn::Fn(Root, DryRun)
 }
 
-fn Run_Reconcile(Root:&Path, _DryRun:bool) -> Type<bool> {
+fn Run_Reconcile(Root:&Path, _DryRun:bool) -> ErrorResultType<bool> {
 	crate::Codegen::Engine::Reconcile::Fn(Root)
 }
 
-fn Run_Tier(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_Tier(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenTier::Output::Tier::Fn::Fn(Root, DryRun)
 }
 
-fn Run_DirectoryFence(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_DirectoryFence(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenDirectoryFence::DirectoryFence::Fn::Fn(Root, DryRun)
 }
 
-fn Run_Reverse(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_Reverse(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenReverse::Reverse::Fn::Fn(Root, DryRun)
 }
 
-fn Run_MainThreadProtocol(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_MainThreadProtocol(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenMainThreadProtocol::MainThreadProtocol::Fn(Root, DryRun)
 }
 
-fn Run_Protocol(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_Protocol(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenProtocol::Protocol::Fn::Fn(Root, DryRun)
 }
 
 
-fn Run_LanguageFeatureSurface(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_LanguageFeatureSurface(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenLanguageFeatureSurface::LanguageFeatureSurface::Fn::Fn(Root, DryRun)
 }
 
-fn Run_SkyBridgeAdapters(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_SkyBridgeAdapters(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenSkyBridgeAdapters::SkyBridgeAdapters::Fn(Root, DryRun)
 }
 
-fn Run_Services(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_Services(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenServices::Services::Run::Fn(Root, DryRun)
 }
 
-fn Run_Transport(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_Transport(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenTransport::Output::Transport::Fn::Fn(Root, DryRun)
 }
 
-fn Run_DTO(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_DTO(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenDTO::Generator::DTO::Fn::Fn(Root, DryRun)
 }
 
-fn Run_Profiles(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_Profiles(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	crate::Template::Profiles::Project::Fn(Root, DryRun)
 		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)
 }
 
-fn Run_DiagnosticRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_DiagnosticRegistry(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenDiagnosticRegistry::DiagnosticRegistry::Fn(Root, DryRun)
 }
 
-fn Run_EnvironmentRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_EnvironmentRegistry(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenEnvironmentRegistry::EnvironmentRegistry::Fn(Root, DryRun)
 }
 
-fn Run_URISchemeRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_URISchemeRegistry(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenURISchemeRegistry::URISchemeRegistry::Fn(Root, DryRun)
 }
 
-fn Run_TerminalRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_TerminalRegistry(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenTerminalRegistry::TerminalRegistry::Fn(Root, DryRun)
 }
 
-fn Run_ValueConverters(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_ValueConverters(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenValueConverters::ValueConverters::Fn(Root, DryRun)
 }
 
-fn Run_ObjectOwnership(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_ObjectOwnership(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenObjectOwnership::ObjectOwnership::Fn(Root, DryRun)
 }
 
-fn Run_PathLayout(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_PathLayout(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenPathLayout::PathLayout::Fn(Root, DryRun)
 }
 
-fn Run_EnvironmentDescriptor(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_EnvironmentDescriptor(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenEnvironmentDescriptor::EnvironmentDescriptor::Fn(Root, DryRun)
 }
 
-fn Run_Route(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_Route(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenRoute::Route::Fn(Root, DryRun)
 }
 
-fn Run_Framework(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_Framework(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenFramework::Framework::Fn(Root, DryRun)
 }
 
-fn Run_Alembic(Root:&Path, DryRun:bool) -> Type<bool> {
+fn Run_Alembic(Root:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	::CodegenFramework::AlembicRegister::Fn(Root, DryRun)
 }
 
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+use Hosted::Derivation::{
+	Finding,
+	Severity,
+};
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::GeneratorRegistry::{
+	CLI_Verbs,
 	Declare_Digest,
 	Declare_File,
 	Declare_Owner,
@@ -3815,12 +3824,16 @@ use ::GeneratorRegistry::{
 	Derivations,
 	Emission_Baselines,
 	Emission_Exemptions,
+	Find_Derivation,
 	Findings,
 	Generation_Schema,
+	Generator,
 	Generator_Source_Directories,
 	Generators,
 	Input_Declaration,
+	Ledger_Row,
 	Other_Artifacts,
 	Overlaps,
 	Owners,
+	Section,
 };

@@ -260,7 +260,7 @@ pub fn Generic_Rows() -> Vec<Common::Notice::Migration::Rename::PropagationMap>
 		) {
 			continue;
 		}
-		Out.push(Common::Notice::Migration::Rename::Propagation_Of(Entry));
+		Out.push(Common::Notice::Migration::Rename::Propagation_Of(&Entry));
 	}
 	Out
 }
