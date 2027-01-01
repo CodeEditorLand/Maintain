@@ -141,17 +141,17 @@ impl Hosted::Derivation::Domain for Domain {
 	}
 
 	fn Derive(Input:&Self::Input, _Context:&Hosted::Derivation::Context<'_>) -> Result<Self::Output, Hosted::Derivation::Error> {
-		let Rows = Rows(&Input.Root)
+		let Derived_Rows = Rows(&Input.Root)
 			.map_err(|Why| Hosted::Derivation::Error::Fn(Self::ID, Why))?;
 
-		let Rust_Text = Render(&Rows)
+		let Rust_Text = Render(&Derived_Rows)
 			.map_err(|Why| Hosted::Derivation::Error::Fn(Self::ID, Why))?;
 
-		let Upstream = Rows.iter().filter(|Each| Each.Origin.starts_with("Upstream.VSCodeDTSSurface/")).count();
+		let Upstream = Derived_Rows.iter().filter(|Each| Each.Origin.starts_with("Upstream.VSCodeDTSSurface/")).count();
 
-		let Policy_Count = Rows.len() - Upstream;
+		let Policy_Count = Derived_Rows.len() - Upstream;
 
-		Ok(Output { Rows, Rust_Text, Upstream, Policy:Policy_Count })
+		Ok(Output { Rows:Derived_Rows, Rust_Text, Upstream, Policy:Policy_Count })
 	}
 
 	fn Provenance(_Input:&Self::Input, Output:&Self::Output, Certificate:&mut Hosted::Derivation::Certificate) {
@@ -166,6 +166,8 @@ impl Hosted::Derivation::Domain for Domain {
 		Certificate.Metadata.insert(String::from("Upstream"), serde_json::json!(Output.Upstream));
 
 		Certificate.Metadata.insert(String::from("Policy"), serde_json::json!(Output.Policy));
+
+		Certificate.Metadata.insert(String::from("Schema"), serde_json::json!(Output_Schema));
 	}
 
 	fn Artifacts(_Input:&Self::Input, Output:&Self::Output) -> Vec<Hosted::Derivation::Artifact> {
@@ -232,7 +234,7 @@ pub fn Rows(Root:&Path) -> Result<Vec<Row>, String> {
 			return Err(format!("grove api bridge: upstream member `{Name}` has no JSDoc summary"));
 		}
 
-		let Shape = match Kind {
+		let Row_Shape = match Kind {
 			"event" => Shape::Enum::Event,
 			_ => Shape::Enum::Api,
 		};
@@ -241,7 +243,7 @@ pub fn Rows(Root:&Path) -> Result<Vec<Row>, String> {
 
 		Seen.push(Name.clone());
 
-		Out.push(Row { Name, Description, Shape, Origin });
+		Out.push(Row { Name, Description, Shape:Row_Shape, Origin });
 	}
 
 	for Each in Policy::Rows {
@@ -280,14 +282,14 @@ pub fn Render(Rows:&[Row]) -> Result<String, String> {
 	for Row in Rows {
 		let Name = Row.Name.as_str();
 		let Description = Row.Description.as_str();
-		let Shape = Hosted::Code::Ident::Fn(Row.Shape.As_Str());
+		let Shape_Ident = Hosted::Code::Ident::Fn(Row.Shape.As_Str());
 		let Origin = Row.Origin.as_str();
 
 		Row_Tokens.push(quote! {
 			Row {
 				Name:#Name,
 				Description:#Description,
-				Shape:Shape::Enum::#Shape,
+				Shape:Shape::Enum::#Shape_Ident,
 				Origin:#Origin,
 			}
 		});
@@ -395,12 +397,12 @@ fn Links(Text:&str) -> String {
 
 		match Words.next() {
 			Some("link" | "linkcode" | "linkplain") => {
-				let Target = Words.next().unwrap_or("");
+				let Target_Text = Words.next().unwrap_or("");
 
 				let Label:Vec<&str> = Words.collect();
 
 				if Label.is_empty() {
-					let Leaf = Target.rsplit('/').next().unwrap_or(Target);
+					let Leaf = Target_Text.rsplit('/').next().unwrap_or(Target_Text);
 
 					let Leaf = Leaf.rsplit('#').next().unwrap_or(Leaf);
 
