@@ -39,7 +39,7 @@
 //! - One leaf of `Gate::Generation::At`; the parent module owns the shared
 //!   contract.
 
-const Check:&str = "GenerationSpliceCheck";
+const Check_Name:&str = "GenerationSpliceCheck";
 
 const Owner:&str =
 	"Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Splice_Check_At.rs";
@@ -101,13 +101,13 @@ pub fn Check(
 			false => None,
 		};
 
-		let Configuration = [("check", Check), ("patterns", Pattern_Schema), ("emission", Schema)];
+		let Configuration = [("check", Check_Name), ("patterns", Pattern_Schema), ("emission", Schema)];
 
 		if let Some(Digest) = &Digest {
 			if let Ok(Probe) = super::Outcome_Cache::Probe(
 				LandRoot,
 
-				Check,
+				Check_Name,
 
 				&Emitter.Path,
 
@@ -136,7 +136,7 @@ pub fn Check(
 				let _ = super::Outcome_Cache::Record(
 					LandRoot,
 
-					Check,
+					Check_Name,
 
 					&Emitter.Path,
 
@@ -157,7 +157,7 @@ pub fn Check(
 			let _ = super::Outcome_Cache::Invalidate(
 				LandRoot,
 
-				Check,
+				Check_Name,
 
 				&Emitter.Path,
 

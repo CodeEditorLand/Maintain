@@ -1584,7 +1584,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Echo/package.json"),
 			],
 
-			Run:::WorkspaceTopology::Check::Validate,
+			Run: ::WorkspaceTopology::Check::Validate,
 		},
 		Validator {
 			Name:"environment-registry",

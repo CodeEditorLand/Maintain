@@ -3783,11 +3783,11 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Substrate/Carrier/Test/Law/LawKind_Families_Round_Trip_And_Classify.rs",
-					"Fn",
+					"Round_Trip_Law_Kind_Codes_And_Families",
 				),
 				Test(
 					"Substrate/Carrier/Test/Law/LawRows_Hold_Violate_Evaluate_And_Coverage.rs",
-					"Fn",
+					"Hold_Violate_Evaluate_Law_Rows_And_Measure_Coverage",
 				),
 			],
 
@@ -3799,10 +3799,10 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[
 				Unit_Control(
-					"Substrate/Carrier/Test/Law/LawKind_Families_Round_Trip_And_Classify.rs#Fn",
+					"Substrate/Carrier/Test/Law/LawKind_Families_Round_Trip_And_Classify.rs#Round_Trip_Law_Kind_Codes_And_Families",
 				),
 				Unit_Control(
-					"Substrate/Carrier/Test/Law/LawRows_Hold_Violate_Evaluate_And_Coverage.rs#Fn",
+					"Substrate/Carrier/Test/Law/LawRows_Hold_Violate_Evaluate_And_Coverage.rs#Hold_Violate_Evaluate_Law_Rows_And_Measure_Coverage",
 				),
 			],
 		},
@@ -3820,11 +3820,11 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Substrate/Carrier/Test/Law/Term_Interpret_Reify_Round_Trips_Closed_Terms.rs",
-					"Fn",
+					"Interpret_Reify_And_Round_Trip_Closed_Terms",
 				),
 				Test(
 					"Substrate/Carrier/Test/Law/Algebra_And_IdentityMorphism_Contract.rs",
-					"Fn",
+					"Report_Algebra_Arity_And_Map_Identity_Morphism",
 				),
 			],
 
@@ -3836,10 +3836,10 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[
 				Unit_Control(
-					"Substrate/Carrier/Test/Law/Term_Interpret_Reify_Round_Trips_Closed_Terms.rs#Fn",
+					"Substrate/Carrier/Test/Law/Term_Interpret_Reify_Round_Trips_Closed_Terms.rs#Interpret_Reify_And_Round_Trip_Closed_Terms",
 				),
 				Unit_Control(
-					"Substrate/Carrier/Test/Law/Algebra_And_IdentityMorphism_Contract.rs#Fn",
+					"Substrate/Carrier/Test/Law/Algebra_And_IdentityMorphism_Contract.rs#Report_Algebra_Arity_And_Map_Identity_Morphism",
 				),
 			],
 		},
@@ -3857,7 +3857,7 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests: &[
 				Test(
 					"Substrate/Carrier/Test/Law/Measurement_Row_Refusals_And_Coverage_Monotonicity.rs",
-					"Fn",
+					"Refuse_Invalid_Measurement_Rows_And_Measure_Coverage_Monotonicity",
 				),
 				Test(
 					"Substrate/Carrier/Source/Test.rs",
@@ -3872,7 +3872,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Substrate/Carrier/Test/Law/Measurement_Row_Refusals_And_Coverage_Monotonicity.rs#Fn",
+				"Substrate/Carrier/Test/Law/Measurement_Row_Refusals_And_Coverage_Monotonicity.rs#Refuse_Invalid_Measurement_Rows_And_Measure_Coverage_Monotonicity",
 			)],
 		},
 		Row {
@@ -3905,6 +3905,38 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[Unit_Control(
 				"Substrate/Carrier/Source/Test.rs#Expanded_Measurement_Rows_Project_From_ContainerMeasure",
+			)],
+		},
+		Row {
+			ID: "contract.carrier-connector-model",
+
+			Kind: Invariant_Kind::Contract_Invariant,
+
+			Statement: "Connector and Projection descriptors are kind-indexed Container rows over closed ConnectorKind/ProjectionKind families; Validate_Connector refuses an empty source, target or protocol (crossed boundary identity optional) and Validate_Projection refuses an empty source, target, generator, realization or digest.",
+
+			Source: "Substrate/Carrier/Source/ConnectorModel.rs",
+
+			Structural_Gates: &[],
+
+			Unit_Tests: &[
+				Test(
+					"Substrate/Carrier/Test/Law/Connector_And_Projection_Descriptors_Round_Trip_And_Validate.rs",
+					"Round_Trip_Connector_And_Projection_Kind_Families",
+				),
+				Test(
+					"Substrate/Carrier/Test/Law/Connector_And_Projection_Descriptors_Round_Trip_And_Validate.rs",
+					"Validate_Connector_And_Projection_Descriptors_And_Refuse_Invalid_Rows",
+				),
+			],
+
+			Vitest_Tests: &[],
+
+			Packaged_Probes: &[],
+
+			Evidence: &[],
+
+			Negative_Controls: &[Unit_Control(
+				"Substrate/Carrier/Test/Law/Connector_And_Projection_Descriptors_Round_Trip_And_Validate.rs#Validate_Connector_And_Projection_Descriptors_And_Refuse_Invalid_Rows",
 			)],
 		},
 	];

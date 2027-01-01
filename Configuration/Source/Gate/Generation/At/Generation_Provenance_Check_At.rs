@@ -18,7 +18,7 @@
 //! - One leaf of `Gate::Generation::At`; the parent module owns the shared
 //!   contract.
 
-const Check:&str = "GenerationProvenanceCheck";
+const Check_Name:&str = "GenerationProvenanceCheck";
 
 const Owner:&str = "Element/Maintain/Configuration/Source/Provenance/Header.rs";
 
@@ -92,7 +92,7 @@ pub fn Check(
 			};
 
 			let Configuration = [
-				("check", Check),
+				("check", Check_Name),
 				("producer", Row.Producer.as_str()),
 				("version", Row.Version.as_str()),
 				("schema", Schema),
@@ -101,7 +101,7 @@ pub fn Check(
 			if let Ok(Probe) = super::Outcome_Cache::Probe(
 				LandRoot,
 
-				Check,
+				Check_Name,
 
 				Path,
 
@@ -132,7 +132,7 @@ pub fn Check(
 					let _ = super::Outcome_Cache::Record(
 						LandRoot,
 
-						Check,
+						Check_Name,
 
 						Path,
 
@@ -150,7 +150,7 @@ pub fn Check(
 					let _ = super::Outcome_Cache::Invalidate(
 						LandRoot,
 
-						Check,
+						Check_Name,
 
 						Path,
 
