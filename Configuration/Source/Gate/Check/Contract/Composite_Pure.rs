@@ -12,13 +12,14 @@
 /// Check coordinate join, delta reverse, seal verify and level depth.
 pub fn Fn() -> Result<(), String> {
 	let Coordinate =
-		Composite::Foundation::Coordinate::Coordinate::CoordinateCoordinate::Parse(
-			"Core/Seal",
-		);
+		Composite::Foundation::Coordinate::Coordinate::Parse::Fn("Core/Seal");
 
-	Coordinate.Validate()?;
+	Composite::Foundation::Coordinate::Coordinate::Validate::Fn(&Coordinate)?;
 
-	if Coordinate.Join("Gate").Text() != "Core/Seal/Gate" {
+	if Composite::Foundation::Coordinate::Coordinate::Text::Fn(
+		&Composite::Foundation::Coordinate::Coordinate::Join::Fn(&Coordinate, "Gate"),
+	) != "Core/Seal/Gate"
+	{
 		return Err(String::from("coordinate join is wrong"));
 	}
 

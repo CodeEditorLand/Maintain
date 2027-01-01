@@ -14,16 +14,17 @@
 pub fn Fn(Path:std::path::PathBuf) -> ErrorResultType<()> {
 	let Text = crate::CLI::Run::Contract::ReadFile::Fn(&Path)?;
 
-	let Parsed = Composite::Material::Material::MaterialMaterial::Parse(&Text)
+	let Parsed = Composite::Material::Material::Parse::Fn(&Text)
 		.ok_or_else(|| {
 			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
 				"material text did not parse".to_string(),
 			)
 		})?;
 
-	Parsed.Check().map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+	Composite::Material::Material::Check::Fn(&Parsed)
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
-	let Address = M!(Parsed.Address() |> Default);
+	let Address = M!(Composite::Material::Material::Address::Fn(&Parsed) |> Default);
 
 	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::RecordWord::Done,
