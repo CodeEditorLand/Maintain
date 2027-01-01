@@ -88,6 +88,8 @@ pub mod ProfileSurfaces;
 
 pub mod Resolve;
 
+pub mod RoutePolicy;
+
 pub mod ServicePlan;
 
 pub mod Validate;

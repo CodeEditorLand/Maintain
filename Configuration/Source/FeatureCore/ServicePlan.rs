@@ -37,6 +37,24 @@ pub const Schema:&str = "land.service-plan/1";
 
 pub use ::FeatureCore::Service::{Host_Disabled, Host_External, Host_Rust, Host_Stock};
 
+/// Owner label for a stock upstream service: the Node server's forked upstream
+/// extension host and upstream WebSocket upgrade, owned by the pinned VS Code
+/// tree rather than a Land Element. The FeatureCore `Service` classification
+/// (`::FeatureCore::Service::Owner_For_Value` / `Is_Stock_Owner`) must return
+/// and accept this label for the same capabilities so the surface-capability
+/// validator agrees with this projection.
+pub const Owner_Stock_Upstream:&str = "Upstream";
+
+/// Whether one capability names the stock Node-server service: `ServerNode`
+/// (the upstream extension host forked by the Node server) or `ServerWS` (the
+/// upstream WebSocket upgrade the server accepts). These are distinct from the
+/// Land `ExtensionHost`/`WebSocket` capabilities: `WebSocket` is the Land Mist
+/// transport (disabled unless `TierWebSocket=Mist`), never the stock server
+/// upgrade.
+pub fn Stock_Server(Name:&str) -> bool {
+	matches!(Name, "ServerNode" | "ServerWS")
+}
+
 /// One derived service-plan row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Row {
@@ -71,6 +89,10 @@ pub struct Row {
 
 /// Classify one capability from one tier value and its strategy.
 pub fn Host_For_Value(Value:&str, Strategy:Strategy) -> &'static str {
+	if Stock_Server(Value) {
+		return Host_Stock;
+	}
+
 	Service::Host_Of(Value, Strategy)
 }
 
@@ -81,11 +103,19 @@ pub fn Host_Of(Capability:&CapabilityDef) -> &'static str {
 
 /// The owner Element for one capability from its domain, tier value and host.
 pub fn Owner_For_Value(Domain:&str, Value:&str, Host:&str) -> &'static str {
+	if Stock_Server(Value) {
+		return Owner_Stock_Upstream;
+	}
+
 	Service::Owner_For_Value(Domain, Value, Host)
 }
 
 /// The owner Element for one capability, derived from domain, default and strategy.
 pub fn Owner_Of(Capability:&CapabilityDef, _Host:&str) -> &'static str {
+	if Stock_Server(&Capability.Name) {
+		return Owner_Stock_Upstream;
+	}
+
 	Service::Owner_Of(&Capability.Domain, &Capability.Default, Capability.Strategy)
 }
 
@@ -149,7 +179,24 @@ pub fn Rows(Core:&Core) -> Vec<Row> {
 
 		let Owner = Owner_Of(Capability, Host);
 
-		let OwnerCrate = if Owner == "None" || Owner == "External" {
+		let Stock_Server_Row = Stock_Server(&Capability.Name);
+
+		let Host = match Stock_Server_Row {
+			true => Host_Stock,
+
+			false => Host,
+		};
+
+		let Owner = match Stock_Server_Row {
+			true => Owner_Stock_Upstream,
+
+			false => Owner,
+		};
+
+		let OwnerCrate = if Owner == "None"
+			|| Owner == "External"
+			|| Owner == Owner_Stock_Upstream
+		{
 			String::new()
 		} else {
 			crate::Ownership::Contract::Owner_Crate(Owner)
@@ -196,7 +243,13 @@ pub fn Rows(Core:&Core) -> Vec<Row> {
 
 			Rationale,
 
-			FollowUp:Follow_Up(Capability, Host),
+			FollowUp:match Stock_Server_Row {
+				true => {
+					format!("Stock upstream owner: {}", Capability.Summary)
+				},
+
+				false => Follow_Up(Capability, Host),
+			},
 		});
 	}
 

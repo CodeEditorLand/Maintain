@@ -365,10 +365,35 @@ fn Build_Matrix(
 
 			let Valid = Capability.Values.iter().any(|Each| *Each == Value);
 
-			let Host = ServicePlan::Host_For_Value(&Value, Capability.Strategy);
+			let (Host, Owner) = match super::RoutePolicy::Host_Owner(
+				&Snapshot.Shell,
 
-			let Owner =
-				ServicePlan::Owner_For_Value(&Capability.Domain, &Value, Host);
+				&Snapshot.ExtensionHost,
+
+				&Snapshot.Transport,
+
+				&Capability.Name,
+
+				&Value,
+			) {
+				Ok(Pair) => Pair,
+
+				Err(Why) => {
+					Findings.push(format!(
+						"profile {}: capability {}: {Why}",
+						Snapshot.Profile, Capability.Name
+					));
+
+					let Host =
+						ServicePlan::Host_For_Value(&Value, Capability.Strategy);
+
+					(
+						Host,
+
+						ServicePlan::Owner_For_Value(&Capability.Domain, &Value, Host),
+					)
+				},
+			};
 
 			let Explicit_Disabled = Value == "Disabled"
 				&& Capability.Values.iter().any(|Each| *Each == "Disabled");
@@ -557,6 +582,31 @@ fn Build_Matrix(
 		});
 	}
 
+	let Claims:Vec<super::RoutePolicy::Claim> = Profile_Rows
+		.iter()
+		.map(|Row| super::RoutePolicy::Claim {
+			Profile:Row.Profile.clone(),
+
+			Shell:Row.Shell.clone(),
+
+			Workbench:Row.Workbench.clone(),
+
+			ExtensionHost:Row.ExtensionHost.clone(),
+
+			Transport:Row.Transport.clone(),
+
+			Capabilities:Row
+				.Capabilities
+				.iter()
+				.map(|Each| (Each.Name.clone(), Each.Value.clone()))
+				.collect(),
+		})
+		.collect();
+
+	let Route_Problems = super::RoutePolicy::Claim_Problems(&Claims);
+
+	Findings.extend(Route_Problems.iter().cloned());
+
 	let Variant_Rows:Vec<VariantRow> = Variants
 		.into_iter()
 		.map(|((Variant, Shell, Workbench, Preset), (Profiles, Ok_Value))| {
@@ -669,6 +719,16 @@ fn Build_Matrix(
 
 				Err(Why) => Why.clone(),
 			},
+		),
+
+		Invariant(
+			"capability-route-truth",
+			Route_Problems.is_empty(),
+			format!(
+				"{} profiles compared against route dimensions; {} route/capability findings",
+				Profile_Rows.len(),
+				Route_Problems.len()
+			),
 		),
 	];
 

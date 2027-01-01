@@ -4,29 +4,39 @@
 //!
 //! - `Derive(Root) -> Result<Option<Vec<Row>>, String>` reads the Rest
 //!   `Store::Upstream::VSCodeAPI` fact and the Maintain derived
-//!   `Store::Derived` `Surface`, `Protocol` and
-//!   `ReactorConformanceCertificate` rows from `Target/Knowledge.redb` and
-//!   projects typed parity-gap Container rows (`Row = Common::Notice::Row<ParityGapKind>`,
-//!   body `GapRow` with Kind/ID/Status/Detail, validated through the Kind hook):
+//!   `Store::Derived` `Surface`, `Protocol`,
+//!   `ReactorConformanceCertificate`, `FeatureArea` and `FeatureCoverage` rows
+//!   from `Target/Knowledge.redb` and projects typed parity-gap Container rows
+//!   (`Row = Common::Notice::Row<ParityGapKind>`, body `GapRow` with
+//!   Kind/ID/Status/Detail, validated through the Kind hook):
 //!   - a declared upstream API whose effective surface provider is
-//!     `Passthrough`, `Unknown`, `Missing`, `None` or absent;
-//!   - a `Protocol` gap row (`RowKind = Gap`);
-//!   - a `ReactorConformanceCertificate` certificate row with `Gaps > 0`.
+//!     `Passthrough`, `Unknown`, `Missing`, `None` or absent (`Status = Missing`);
+//!   - a `Protocol` gap row (`RowKind = Gap`, `Status = Missing`);
+//!   - a `ReactorConformanceCertificate` certificate row with `Gaps > 0`
+//!     (`Status = Stub`);
+//!   - a feature coverage cell aggregated per `(FeatureID, variant group)`:
+//!     any `Gap` cell yields `Status = Missing`, else any `Disabled` cell yields
+//!     `Status = Disabled` with its reason (explicit typed decisions are listed
+//!     separately from coverage gaps); the row key is
+//!     `Feature/<FeatureID>@<Group>` and carries the cell owner and reason.
+//!   - a missing derived `FeatureCoverage` row set is a loud error naming
+//!     `Maintain FeatureCoverage`, never an empty register.
 //! - `Render(Rows)` projects the rows into the Markdown `Status | Item |
 //!   Detail` table cells; `Compare` reports any drift between the derived rows
 //!   and the matrix table. No second JSON or derived table is written.
 //! - `Input_Digest(Root)` folds the upstream fact family digest and the
-//!   canonical digest of the three derived row kinds into the `--Fix` cache
-//!   input so a fact or certificate change invalidates a cached matrix.
+//!   canonical digest of the five derived row kinds into the `--Fix` cache
+//!   input so a fact, certificate or coverage cell change invalidates a cached
+//!   matrix.
 //! - `None` is returned when the knowledge store is absent; callers then keep
 //!   the structural checks only and never invent gap rows.
 //!
 //! ## Limits
 //!
-//! - Derives only the gap register rows; per-operation behavioral status in
-//!   section 1 remains the matrix author's statement.
-//! - Uses the existing `Surface`, `Protocol` and `ReactorConformanceCertificate`
-//!   owners; no parallel extraction or stored gap table.
+//! - Derives only the gap register rows; section 1 status comes from the
+//!   effective surface providers rendered by `CoverageMatrix::Render`.
+//! - Uses the existing `Surface`, `Protocol`, `ReactorConformanceCertificate`
+//!   and feature coverage owners; no parallel extraction or stored gap table.
 
 /// One derived parity gap row body (the Container body of `ParityGapKind`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -117,6 +127,16 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 		.Read(Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate)
 		.map_err(|Why| format!("derived ReactorConformanceCertificate rows: {Why}"))?;
 
+	let Coverage_Rows = Derived
+		.Read(Store::Derived::Kind::DerivedKindEnum::FeatureCoverage)
+		.map_err(|Why| format!("derived FeatureCoverage rows: {Why}"))?;
+
+	if Coverage_Rows.is_empty() {
+		return Err(String::from(
+			"derived FeatureCoverage rows are absent from Target/Knowledge.redb; run `Maintain FeatureCoverage`",
+		));
+	}
+
 	if Surface_Rows.is_empty() {
 		return Err(String::from(
 			"derived Surface rows are absent from Target/Knowledge.redb; run `Maintain Codegen Transport`",
@@ -195,7 +215,7 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 		Rows.push(Row_Of(
 			"Protocol",
 			format!("RPC/{Surface}"),
-			"Partial",
+			"Missing",
 			format!(
 				"protocol gap `{Reason}` for shape `{Shape}` on surface `{Surface}`; evidence: `Derived.Protocol`"
 			),
@@ -229,7 +249,7 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 		Rows.push(Row_Of(
 			"VSCodeAPI",
 			format!("vscode.{Key}"),
-			"Partial",
+			"Missing",
 			format!(
 				"upstream VSCodeAPI fact `{Key}` maps to surface `{Surface}`, whose effective provider is `{Provider}`; evidence: `Upstream.VSCodeAPI` + `Derived.Surface`"
 			),
@@ -260,9 +280,72 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 		Rows.push(Row_Of(
 			"Conformance",
 			format!("Conformance/{Endpoint}/{Family}"),
-			"Partial",
+			"Stub",
 			format!(
 				"reactor conformance certificate `{Family}` for `{Endpoint}` records {Gaps} gap check(s), {Failed} failed and {Unsupported} unsupported of {Checks} checks; evidence: `Derived.ReactorConformanceCertificate`"
+			),
+		));
+	}
+
+	// Feature coverage cells aggregated per (FeatureID, variant group): any
+	// Gap cell is a Missing gap row, else any Disabled cell is an explicit
+	// Disabled row carrying its reason. Explicit disables stay apart from gaps.
+	let mut Aggregates:BBTreeMap<(String, String), (String, String, String, String)> =
+		BBTreeMap::new();
+
+	for Row in &Coverage_Rows {
+		let FeatureID = Cell(Row, "FeatureID").unwrap_or_default();
+
+		let Group = Cell(Row, "Group").unwrap_or_default();
+
+		let Class = Cell(Row, "Class").unwrap_or_default();
+
+		if FeatureID.is_empty() || Group.is_empty() {
+			continue;
+		}
+
+		if Class != "Gap" && Class != "Disabled" {
+			continue;
+		}
+
+		let Owner = Cell(Row, "Owner").unwrap_or_default();
+
+		let Reason = Cell(Row, "Reason").unwrap_or_default();
+
+		let Feature_Kind = Cell(Row, "FeatureKind").unwrap_or_default();
+
+		let Entry = Aggregates
+			.entry((FeatureID, Group))
+			.or_insert_with(|| {
+				(
+					String::from("Stock"),
+
+					Feature_Kind.clone(),
+
+					Owner.clone(),
+
+					Reason.clone(),
+				)
+			});
+
+		if Gap_Rank(&Class) > Gap_Rank(&Entry.0) {
+			*Entry = (Class, Feature_Kind, Owner, Reason);
+		}
+	}
+
+	for ((FeatureID, Group), (Class, Feature_Kind, Owner, Reason)) in Aggregates {
+		let Status = match Class.as_str() {
+			"Gap" => "Missing",
+
+			_ => "Disabled",
+		};
+
+		Rows.push(Row_Of(
+			"Feature",
+			format!("Feature/{FeatureID}@{Group}"),
+			Status,
+			format!(
+				"feature `{FeatureID}` ({Feature_Kind}) group `{Group}`: class `{Class}` owner `{Owner}` reason `{Reason}`; evidence: `Derived.FeatureCoverage`"
 			),
 		));
 	}
@@ -357,6 +440,8 @@ pub(super) fn Input_Digest(Root:&Path) -> Option<String> {
 		Store::Derived::Kind::DerivedKindEnum::Surface,
 		Store::Derived::Kind::DerivedKindEnum::Protocol,
 		Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
+		Store::Derived::Kind::DerivedKindEnum::FeatureArea,
+		Store::Derived::Kind::DerivedKindEnum::FeatureCoverage,
 	] {
 		let Kind_Rows = Derived.Read(Kind).ok()?;
 
@@ -370,10 +455,20 @@ pub(super) fn Input_Digest(Root:&Path) -> Option<String> {
 	let Derived_Digest = Hosted::Digest::Rows::Fn(&Rows);
 
 	Some(Hosted::Stage::Digest_Parts(&[
-		"land.coverage-matrix-gap-register/1",
+		"land.coverage-matrix-gap-register/2",
 		Fact_Digest.as_str(),
 		Derived_Digest.as_str(),
 	]))
+}
+
+fn Gap_Rank(Class:&str) -> u8 {
+	match Class {
+		"Gap" => 2,
+
+		"Disabled" => 1,
+
+		_ => 0,
+	}
 }
 
 fn Is_Gap_Provider(Provider:&str) -> bool {

@@ -11,6 +11,8 @@
 //!     structural invariant holds (`Matrix::Ok`).
 //!   - `FeatureCoreCheck`: `FeatureCore::Validate::Check` reports no non-Ok
 //!     invariant.
+//!   - `FeatureCoverageCheck`: `FeatureCoverage::Validate::Check` derives the
+//!     taxonomy and coverage cells and reports no non-Ok invariant.
 //!   - `ConformanceGate`: the recorded Reactor conformance rows and their
 //!     checked-in canonical certificate match a fresh derivation.
 //!   - `FeatureConformanceGate`: `FeatureConformance::Gate::Check` derives the
@@ -192,6 +194,20 @@ pub(crate) fn Feature_Core_Check(Root:&std::path::Path) -> Result<(), String> {
 	}
 
 	Err(Summarize("feature core invariants", Problems))
+}
+
+/// `FeatureCoverage::Validate::Check`: derive the feature taxonomy and coverage
+/// cells and fail on every non-Ok exhaustiveness invariant.
+pub(crate) fn Feature_Coverage_Check(
+	Root:&std::path::Path,
+) -> Result<(), String> {
+	let Problems = crate::FeatureCoverage::Validate::Check(Root)?;
+
+	if Problems.is_empty() {
+		return Ok(());
+	}
+
+	Err(Summarize("feature coverage invariants", Problems))
 }
 
 /// `Maintain.Conformance`: the recorded conformance rows are

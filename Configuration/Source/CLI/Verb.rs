@@ -663,6 +663,15 @@ pub enum CLIVerbEnumType {
 		Check:bool,
 	},
 
+	/// Derive, emit or check the feature/capability taxonomy and per-profile
+	/// coverage cells.
+	#[command(name = "FeatureCoverage")]
+	FeatureCoverage {
+		/// Verify the committed coverage artifacts are fresh; write nothing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
 	/// Derive, emit or check the feature x strategy x flavor conformance matrix
 	/// and behavior-loss baseline.
 	#[command(name = "FeatureConformance")]

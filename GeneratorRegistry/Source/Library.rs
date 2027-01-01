@@ -4989,6 +4989,75 @@ pub fn Derivations() -> &'static [Derivation] {
 			},
 		},
 		Derivation {
+			ID: "Maintain.FeatureCoverage",
+
+			Version: "feature-coverage/1",
+
+			Description: "Automatic feature/capability taxonomy and per-profile coverage cells from upstream facts and typed policy/resolution rows",
+
+			Verb: "FeatureCoverage",
+
+			Section: Section::Artifacts,
+
+			Artifact_Order: Some(8),
+
+			Ledger: Ledger_Row {
+				ID: "Maintain.FeatureCoverage",
+
+				Domain: "Maintain",
+
+				Producer: "Maintain FeatureCoverage",
+
+				Source: "Element/Maintain/Configuration/Source/FeatureCoverage/Derive.rs",
+
+				Version: "feature-coverage/1",
+
+				Schema: "Land.Certificate/1",
+
+				Certificate: ".config/land/generated/feature-coverage/Certificate.json",
+
+				Inputs: &[
+					"Element/Maintain/FeatureCoverage",
+					"Element/Maintain/Configuration/Source/FeatureCoverage",
+					"Element/Maintain/Configuration/Source/FeatureCoverage.rs",
+					"Element/Rest/Configuration/Source/Fact/Upstream/FeatureArea",
+					"Element/Common/Configuration/Source/Disable",
+					"Element/Rest/Configuration/Source/Exclude",
+					"Element/Maintain/Configuration/Source/FeatureCore",
+					"Element/Maintain/FeatureCore/Source",
+					"Target/Knowledge.redb#Upstream.FeatureArea",
+					"Target/Knowledge.redb#DerivedFeatureArea",
+					"Target/Knowledge.redb#DerivedFeatureCoverage",
+					"Target/Knowledge.redb#DerivedSurface",
+					"Target/Knowledge.redb#DerivedContainer",
+				],
+
+				Outputs: &[
+					".config/land/generated/feature-coverage/Certificate.json",
+					"Target/Knowledge.redb#DerivedFeatureArea",
+					"Target/Knowledge.redb#DerivedFeatureCoverage",
+				],
+
+				Regen: "cargo run -q -p Maintain -- FeatureCoverage",
+
+				Policy: "Mixed",
+
+				Certificate_Policy: "Canonical",
+
+				Gate: "FeatureCoverageCheck",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/FeatureCoverage/Derive.rs",
+					"Element/Maintain/Configuration/Source/FeatureCoverage/Render.rs",
+					"Element/Maintain/Configuration/Source/FeatureCoverage/Validate.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
+			},
+		},
+		Derivation {
 			ID: "Store.Freeze.Platform",
 
 			Version: "1",

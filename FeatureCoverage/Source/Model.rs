@@ -295,8 +295,8 @@ fn Row(
 pub fn Rows(Matrix:&Matrix) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let Provenance = format!(
 		"{}@{}",
-		::FeatureCoverage::Contract::DomainID,
-		::FeatureCoverage::Contract::Version
+		crate::Contract::DomainID,
+		crate::Contract::Version
 	);
 
 	let Digest = Matrix.Digest.as_str();

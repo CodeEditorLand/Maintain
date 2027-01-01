@@ -282,6 +282,18 @@ pub fn Fn(
 		"every capability default is one of its allowed values".to_string(),
 	));
 
+	// 8b. Route-conditioned typed cells: every profile capability, feature and
+	//     command path is one closed cell compared against the resolved route
+	//     dimensions; an unknown or missing cell follows the invariants.
+	let Cell_Problems = crate::FeatureCore::RoutePolicy::Problems(&Core.Profiles);
+
+	Invariants.push(Check(
+		"route-conditioned-cells",
+		Cell_Problems,
+		"every profile capability, feature and command path is one typed Stock/NativeGlue/Disabled cell compared against the route dimensions"
+			.to_string(),
+	));
+
 	// 9. Every tier/flag-derived Cargo feature is declared and maps to a
 	//    capability (or the truthy MistDNS flag handled by CargoFeatures::Of).
 	let mut Problems:Vec<String> = Vec::new();

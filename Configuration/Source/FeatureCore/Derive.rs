@@ -148,6 +148,30 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 
 	Core.Invariants.push(super::Graph::Invariant(&Core));
 
+	// Route-conditioned typed cells: every profile x registry capability, every
+	// profile x registry feature and every profile x extension command path is
+	// classified Stock/NativeGlue/Disabled with an owner and reason; an unknown
+	// or missing cell is a gate failure.
+	let Cell_Problems = super::RoutePolicy::Problems(&Core.Profiles);
+
+	Core.Invariants.push(::FeatureCore::Model::InvariantRow {
+		ID:String::from("route-conditioned-cells"),
+
+		Ok:Cell_Problems.is_empty(),
+
+		Detail:if Cell_Problems.is_empty() {
+			format!(
+				"{} profiles x {} capabilities, {} features and {} command paths classified",
+				Core.Profiles.len(),
+				Registry::Capabilities().len(),
+				Registry::Features().len(),
+				super::RoutePolicy::Command_Paths.len()
+			)
+		} else {
+			Cell_Problems.join("; ")
+		},
+	});
+
 	// The profile-parameterized Surface policy matrix is derived from the same
 	// core rows plus the canonical SurfaceDescriptor projection; its invariants
 	// join the core invariants so FeatureCoreCheck fails when a profile loses

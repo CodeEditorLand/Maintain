@@ -68,6 +68,8 @@ pub mod Documentation;
 
 pub mod FeatureCore;
 
+pub mod FeatureCoverage;
+
 pub mod FeatureConformance;
 
 pub mod FeatureMatrix;

@@ -151,6 +151,15 @@ pub fn Capabilities_Of(
 		Out.insert(Row.Name.to_string(), Value);
 	}
 
+	// Route-conditioned capability policy: stock ServerNode extension host,
+	// stock ServerWS server transport and the Vine gRPC relay resolve only on
+	// routes that select them; every other route resolves typed Disabled.
+	super::RoutePolicy::Apply_Capabilities(
+		&mut Out,
+		&Profile.ExtensionHost,
+		&Profile.Transport,
+	);
+
 	Out
 }
 

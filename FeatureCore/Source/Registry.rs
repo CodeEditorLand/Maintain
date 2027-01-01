@@ -1929,7 +1929,7 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 
 		"gRPC",
 
-		&["gRPC", "SharedMemory"],
+		&["gRPC", "SharedMemory", "Disabled"],
 
 		"Remote procedure call transport tier",
 	)
@@ -2028,7 +2028,43 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 		"SchemeAssets",
 		"SchemeAssets",
 		"Embedded",
-		&["FileSystem", "Hybrid"],
+		&["Embedded", "FileSystem", "Hybrid"],
 		"Scheme assets embedded tier",
+	),
+
+	CapabilityRow::New(
+		"ServerNode",
+
+		"ExtensionHost",
+
+		"ServerNode",
+
+		&["ServerNode", "Disabled"],
+
+		"Stock upstream ServerNode extension host runtime tier (distinct from the Land Cocoon Process relay)",
+	)
+	.Strategy(Strategy::UpstreamTypeScriptShim)
+	.Impl(
+		"Stock upstream extension host process (vscode-server extensionHostProcess) on the server-served routes",
+
+		"Same stock upstream ServerNode extension host under ReactorBackend",
+	),
+
+	CapabilityRow::New(
+		"ServerWS",
+
+		"Transport",
+
+		"ServerWS",
+
+		&["ServerWS", "Disabled"],
+
+		"Stock upstream server WebSocket transport tier (distinct from the Land Mist WebSocket tier)",
+	)
+	.Strategy(Strategy::UpstreamTypeScriptShim)
+	.Impl(
+		"Stock upstream VS Code ServerWS channel client on the server-served routes; the Land Mist WebSocket transport is a separate typed tier",
+
+		"Same stock upstream server WebSocket transport under ReactorBackend",
 	),
 ];

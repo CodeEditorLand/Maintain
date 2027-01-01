@@ -305,6 +305,35 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Run:crate::Gate::Derivation::Feature_Core_Check,
 		},
 		Gate {
+			Name:"FeatureCoverageCheck",
+
+			Description:"FeatureCoverage::Validate::Check reports no non-Ok exhaustiveness invariant",
+
+			Needs_Root:true,
+
+			Inputs:&[
+				Declare_File(
+					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+				),
+				Declare_File(
+					"Element/Maintain/Configuration/Source/FeatureCoverage",
+				),
+				Declare_File(
+					"Element/Maintain/Configuration/Source/FeatureCoverage.rs",
+				),
+				Declare_File("Element/Maintain/FeatureCoverage/Source"),
+				Declare_File("Element/Maintain/FeatureCore/Source"),
+				Declare_File(
+					"Element/Rest/Configuration/Source/Fact/Upstream/FeatureArea",
+				),
+				Declare_File("Element/Common/Configuration/Source/Disable"),
+				Declare_File("Element/Rest/Configuration/Source/Exclude"),
+				Declare_Digest("Target/Knowledge.redb#DerivedFeatureCoverage"),
+			],
+
+			Run:crate::Gate::Derivation::Feature_Coverage_Check,
+		},
+		Gate {
 			Name:"ConformanceGate",
 
 			Description:"Reactor conformance rows consistency and fresh canonical certificate",

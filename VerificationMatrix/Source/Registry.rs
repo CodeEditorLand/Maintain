@@ -2908,6 +2908,27 @@ pub fn Rows() -> &'static [Row] {
 			],
 		},
 		Row {
+			ID: "contract.derivation.feature-coverage",
+
+			Kind: Invariant_Kind::Contract_Invariant,
+
+			Statement: "FeatureCoverage derives the feature taxonomy and per-profile coverage cells with exhaustiveness gates.",
+
+			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Structural_Gates: &[Gate("FeatureCoverageCheck")],
+
+			Unit_Tests: &[],
+
+			Vitest_Tests: &[],
+
+			Packaged_Probes: &[],
+
+			Evidence: &[],
+
+			Negative_Controls: &[],
+		},
+		Row {
 			ID: "contract.derivation.feature-matrix",
 
 			Kind: Invariant_Kind::Contract_Invariant,

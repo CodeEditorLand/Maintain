@@ -348,7 +348,23 @@ fn Check_Coverage(LandRoot:&Path) -> Result<(), String> {
 			"variant coverage: {Why} ({})",
 			crate::FeatureCore::ProfileSurfaces::Summary(&Matrix)
 		)
-	})
+	})?;
+
+	// Route-conditioned typed cells: compare every profile's capability claims
+	// against its route dimensions and fail any unknown or missing cell. The
+	// same findings are part of the profile-surface invariant list.
+	let Route_Problems =
+		crate::FeatureCore::RoutePolicy::Matrix_Problems(&Matrix.Profiles);
+
+	if !Route_Problems.is_empty() {
+		return Err(format!(
+			"variant coverage: route-conditioned cells: {} ({})",
+			Route_Problems.join("; "),
+			crate::FeatureCore::ProfileSurfaces::Summary(&Matrix)
+		));
+	}
+
+	Ok(())
 }
 
 #[cfg(test)]

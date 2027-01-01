@@ -294,6 +294,18 @@ fn One(
 
 	Environment.insert(String::from(Common::Domain::Route::Environment::Profile), Row.Profile.clone());
 
+	// Route-conditioned capability policy: the baked `Tier<Capability>` values of
+	// the stock ServerNode extension host, the stock ServerWS server transport
+	// and the Vine gRPC relay follow the resolved route dimensions, so the
+	// generated profile environment agrees with the FeatureCore snapshot and the
+	// runtime tier resolver applies the same route-conditioned values.
+	for (Key, Value) in crate::FeatureCore::RoutePolicy::Environment_Pairs(
+		&Preset_Row.ExtensionHost,
+		&Preset_Row.Transport,
+	) {
+		Environment.insert(Key.to_string(), Value.to_string());
+	}
+
 	let Route_Feature_List =
 		Route_Features::Fn(LandRoot, Some(Row.Preset.as_str()))
 			.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;

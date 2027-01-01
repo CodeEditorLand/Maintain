@@ -123,6 +123,7 @@ Evidential = { workspace = true }
 Factory = { workspace = true }
 Facts = { workspace = true }
 FeatureCore = { workspace = true }
+FeatureCoverage = { workspace = true }
 FeatureMatrix = { workspace = true }
 Fixture = { workspace = true }
 Format = { workspace = true }

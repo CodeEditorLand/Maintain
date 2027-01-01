@@ -393,6 +393,8 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 
 		Some(CLIVerbEnumType::FeatureCore { Check }) => FeatureCore::Fn(Check),
 
+		Some(CLIVerbEnumType::FeatureCoverage { Check }) => FeatureCoverage::Fn(Check),
+
 		Some(CLIVerbEnumType::FeatureConformance { Check, AcceptBaseline }) => {
 			FeatureConformance::Fn(Check, AcceptBaseline)
 		},
@@ -545,6 +547,7 @@ use crate::{
 				Facts,
 				FeatureConformance,
 				FeatureCore,
+				FeatureCoverage,
 				FeatureMatrix,
 				Format,
 				Icon,

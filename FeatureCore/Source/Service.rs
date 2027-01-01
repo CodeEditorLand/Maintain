@@ -45,6 +45,10 @@ pub const Owner_None: &str = "None";
 /// Owner label: an external service or built-in provider.
 pub const Owner_External: &str = "External";
 
+/// Owner label: the stock upstream VS Code host/transport owner (stock server
+/// extension host and server WebSocket; no Land Rust owner is involved).
+pub const Owner_Upstream: &str = "Upstream";
+
 /// Parse the stable kebab-case strategy key used in generated tables.
 pub fn Strategy_Parse(Key: &str) -> Option<Strategy> {
 	match Key {
@@ -75,6 +79,10 @@ pub fn Host_Of(Default: &str, Strategy: Strategy) -> &'static str {
 
 		"Process" => Host_Stock,
 
+		"ServerNode" | "ServerWS" | "WebWorker" | "GroveWASM" => {
+			Host_Stock
+		},
+
 		"Node" => {
 			if Strategy.Is_Native() {
 				Host_Rust
@@ -96,8 +104,9 @@ pub fn Host_Of(Default: &str, Strategy: Strategy) -> &'static str {
 /// The owner Element for one capability from its domain, one tier value and
 /// the classified host. Transport capabilities with a Rust host classification
 /// name the Rust host Element (`Mountain` for the Mountain channel boundary,
-/// `Vine` for gRPC, `Mist` for the Mist/WebSocket tier); only a stock shim
-/// transport names the renderer shim (`Wind`).
+/// `Vine` for gRPC, `Mist` for the Mist/WebSocket tier); the stock upstream
+/// server transport and extension host name `Upstream`, and other stock shims
+/// name their Element owner (`Wind`, `Sky`, `Cocoon`).
 pub fn Owner_For_Value(Domain: &str, Value: &str, Host: &str) -> &'static str {
 	if Host == Host_Disabled {
 		return Owner_None;
@@ -118,7 +127,16 @@ pub fn Owner_For_Value(Domain: &str, Value: &str, Host: &str) -> &'static str {
 			}
 		},
 
-		"ExtensionHost" => "Cocoon",
+		// Stock ServerNode is the upstream VS Code server extension host and
+		// names the upstream owner; the Land Cocoon Process relay, WebWorker
+		// host and GroveWASM host keep the extension-host Element owner.
+		"ExtensionHost" => {
+			match Value {
+				"ServerNode" => Owner_Upstream,
+
+				_ => "Cocoon",
+			}
+		},
 
 		"Transport" => {
 			match Value {
@@ -127,6 +145,8 @@ pub fn Owner_For_Value(Domain: &str, Value: &str, Host: &str) -> &'static str {
 				"gRPC" => "Vine",
 
 				"Mountain" => "Mountain",
+
+				"ServerWS" => Owner_Upstream,
 
 				"Disabled" => Owner_None,
 
@@ -295,7 +315,7 @@ pub fn Is_Rust_Owner(Owner: &str) -> bool {
 /// Whether an owner label names a stock TypeScript/Node shim or an external
 /// service.
 pub fn Is_Stock_Owner(Owner: &str) -> bool {
-	matches!(Owner, "Wind" | "Sky" | "Cocoon" | "External" | "None")
+	matches!(Owner, "Wind" | "Sky" | "Cocoon" | "External" | "Upstream" | "None")
 }
 
 use Common::Surface::{Kind, Pattern, State};

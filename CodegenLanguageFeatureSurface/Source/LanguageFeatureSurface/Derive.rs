@@ -7,7 +7,7 @@
 //!   `Provides`: variant -> `$provide*` method, `Prepares`: operation -> `$`
 //!   method).
 //! - `Fn(<ProviderType_Text>, <Schema>, <Protocol>, <Policy>) -> Result<Struct,
-//!   String>`: parses the Common `ProviderType::Enum` variants with `syn`,
+//!   String>`: parses the Common `ProviderType::DTOProviderType` variants with `syn`,
 //!   finds the `ILanguageFeaturesService` schema interface, resolves the exact
 //!   `languages.register*` method for each mapped schema field
 //!   (`Resolve_Method`), gates every emitted identifier against the schema and
@@ -38,7 +38,7 @@ pub struct Pair {
 /// The derived language-feature surface arm tables.
 #[derive(Clone)]
 pub struct LanguageFeatureSurfaceDerive {
-	/// `ProviderType::Enum` variants in declaration order.
+	/// `ProviderType::DTOProviderType` variants in declaration order.
 	pub Variants:Vec<String>,
 
 	/// Variant -> exact `VSCodeAPI/languages/<method>` surface arms.
@@ -484,7 +484,12 @@ fn Type_Argument(Type:&str) -> Option<&str> {
 	if Inner.is_empty() { None } else { Some(Inner) }
 }
 
-/// Parses the `ProviderType::Enum` variant names with explicit discriminants.
+/// Parses the provider-type variant names with explicit discriminants from the
+/// typed owner source.
+///
+/// The typed owner declares exactly one top-level enum, so the variant set is
+/// read from that enum without naming its identifier here; a source with no
+/// discriminator enum or more than one is refused.
 fn Parse_Variants(Text:&str) -> Result<Vec<String>, String> {
 	let File = syn::parse_file(Text).map_err(|Error| {
 		format!(
@@ -492,31 +497,36 @@ fn Parse_Variants(Text:&str) -> Result<Vec<String>, String> {
 		)
 	})?;
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Found:Vec<Vec<String>> = Vec::new();
 
 	for Item in File.items {
 		let syn::Item::Enum(Item) = Item else {
 			continue;
 		};
 
-		if Item.ident != "Enum" {
-			continue;
-		}
+		let Variants:Vec<String> = Item
+			.variants
+			.into_iter()
+			.filter(|Variant| Variant.discriminant.is_some())
+			.map(|Variant| Variant.ident.to_string())
+			.collect();
 
-		for Variant in Item.variants {
-			if Variant.discriminant.is_some() {
-				Out.push(Variant.ident.to_string());
-			}
+		if !Variants.is_empty() {
+			Found.push(Variants);
 		}
 	}
 
-	if Out.is_empty() {
-		return Err(String::from(
-			"language-feature surface: ProviderType source has no Enum variants",
-		));
-	}
+	match Found.len() {
+		1 => Ok(Found.remove(0)),
 
-	Ok(Out)
+		0 => Err(String::from(
+			"language-feature surface: ProviderType source declares no enum with explicit discriminants",
+		)),
+
+		_ => Err(String::from(
+			"language-feature surface: ProviderType source declares more than one enum with explicit discriminants",
+		)),
+	}
 }
 
 /// Snake-case a CamelCase/PascalCase identifier, keeping acronym boundaries

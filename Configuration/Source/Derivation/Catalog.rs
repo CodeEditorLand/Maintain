@@ -306,6 +306,36 @@ fn Behaviors() -> Vec<Behavior> {
 			},
 		},
 		Behavior {
+			ID:"Maintain.FeatureCoverage",
+
+			Domain_ID:|| crate::FeatureCoverage::Derive::Domain::ID,
+
+			Version:|| crate::FeatureCoverage::Derive::Domain::VERSION,
+
+			Run:Run_FeatureCoverage,
+
+			Emit:|Machine, Root| {
+				let Emitted = Emit_Domain::<crate::FeatureCoverage::Derive::Domain>(
+					Root,
+					Machine,
+					&crate::FeatureCoverage::Derive::Input::New(Root),
+				)?;
+
+				crate::FeatureCoverage::Render::Publish(Root)
+					.map_err(|Why| Error::Fn("Maintain.FeatureCoverage", Why))?;
+
+				Ok(Emitted)
+			},
+
+			Check:|Machine, Root| {
+				Check_Domain::<crate::FeatureCoverage::Derive::Domain>(
+					Root,
+					Machine,
+					&crate::FeatureCoverage::Derive::Input::New(Root),
+				)
+			},
+		},
+		Behavior {
 			ID:"Store.Freeze.Platform",
 
 			Domain_ID:|| Store::Build::Freeze::Platform::Derivation::ID,
@@ -1057,6 +1087,18 @@ fn Run_FeatureMatrix(
 fn Run_FeatureCore(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
 	let Outcome = Machine.Derive::<crate::FeatureCore::Derive::Domain>(
 		&crate::FeatureCore::Derive::Input::New(Root),
+	)?;
+
+	Ok(Outcome.Certificate)
+}
+
+fn Run_FeatureCoverage(
+	Machine:&Machine,
+
+	Root:&Path,
+) -> Result<Certificate, Error> {
+	let Outcome = Machine.Derive::<crate::FeatureCoverage::Derive::Domain>(
+		&crate::FeatureCoverage::Derive::Input::New(Root),
 	)?;
 
 	Ok(Outcome.Certificate)

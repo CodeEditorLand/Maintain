@@ -39,6 +39,8 @@ pub mod FeatureCore;
 
 pub mod FeatureConformance;
 
+pub mod FeatureCoverage;
+
 pub mod FeatureMatrix;
 
 pub mod Icon;
