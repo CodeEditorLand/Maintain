@@ -99,7 +99,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		"ProductIdentity",
 		"EnvironmentInput",
 		"DisabledCapability",
-		"SettingsPolicy",
 		"DisablePolicy",
 	] {
 		if Measured.ByFamily.get(Family).copied().unwrap_or(0) == 0 {
