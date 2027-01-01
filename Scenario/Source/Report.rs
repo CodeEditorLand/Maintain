@@ -431,8 +431,7 @@ pub fn Validate_Scenario_Reference(
 	Ok(())
 }
 
-/// Canonical ScenarioScenario_Reference Container kind (`Body =
-// Scenario_Reference`).
+// Canonical ScenarioScenario_Reference Container kind (`Body = Scenario_Reference`).
 Carrier::Define_Container_Kind!(
 	Scenario_ReferenceKind,
 	"ScenarioScenario_Reference",

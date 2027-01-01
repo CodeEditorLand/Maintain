@@ -559,7 +559,7 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 	);
 
 	if let Some(Selected) = &Cocoon_Locate(None, Environment).Selected {
-		if let Some(JSON) = Read_JSON(&Selected.Path) {
+		if let Some(JSON) = Read_JSON(Path::new(&Selected.Path)) {
 			if let Some(Location) = Find_Logs_Location(&JSON, 0) {
 				Add_Logs_Dir(&mut Logs_Directories, Some(Location));
 			}

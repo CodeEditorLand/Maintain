@@ -538,7 +538,7 @@ use serde_json::{Value, json};
 use super::{
 	super::{
 		Adapter,
-		Adapter::Process::{Completed, Run},
+		Adapter::Process::Completed,
 	},
 	Safe_Relative,
 };

@@ -381,6 +381,12 @@ pub fn Fn(
 		},
 	};
 
+	drop(UniqueServiceIDs);
+
+	drop(DerivedManagedTypes);
+
+	drop(StateConsumerFiles);
+
 	Ok(crate::Result::ServiceGraphResultRow {
 		Findings,
 

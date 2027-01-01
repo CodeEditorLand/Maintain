@@ -75,7 +75,6 @@ pub struct Request {
 }
 
 /// One launched packaged app owned by the scenario run.
-#[derive(Clone)]
 pub struct Launched {
 	/// Owned process identifier.
 	pub PID:u32,
@@ -324,23 +323,6 @@ impl Request {
 	/// Wraps this Request row as one canonical Container row.
 	pub fn As_Container(&self) -> RequestContainer {
 		RequestContainer::From_Body(format!("ScenarioRequest:{}", self.Name), self.clone())
-	}
-}
-
-// Canonical ScenarioLaunched Container kind (`Body = Launched`).
-Carrier::Define_Container_Kind!(
-	LaunchedKind,
-	"ScenarioLaunched",
-	Launched,
-	Columns = ["PID", "Package_Directory", "Executable_Path", "Executable_SHA256", "Workspace", "Extension_Root", "CDP_Port", "REPL_Port", "Launch_Executed", "Environment", "Validation", "Port_Lease", "Owned"]
-);
-/// Canonical Container row for one Launched.
-pub type LaunchedContainer = Carrier::Row<LaunchedKind>;
-
-impl Launched {
-	/// Wraps this Launched row as one canonical Container row.
-	pub fn As_Container(&self) -> LaunchedContainer {
-		LaunchedContainer::From_Body(format!("ScenarioLaunched:{}", self.PID), self.clone())
 	}
 }
 

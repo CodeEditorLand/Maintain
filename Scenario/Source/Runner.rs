@@ -922,7 +922,7 @@ fn Execute(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
 
 			let Name = Arg_Or(Step, Context, "name", &Step.ID);
 
-			let mut Last = Value::Null;
+			let mut Last: Value;
 
 			let mut Ready = Ready_Path.is_none() && !Poll_Assertions;
 
@@ -3309,7 +3309,7 @@ fn Run_Steps(
 						))
 					},
 
-					Other => Outcome,
+					_ => Outcome,
 				}
 			} else {
 				Outcome

@@ -290,7 +290,7 @@ pub fn Identity(
 
 	let Input = Hosted::Stage::Digest_Parts(&Refs);
 
-	let Owner = Hosted::Stage::Digest_Parts(&[
+	let Owner_Digest = Hosted::Stage::Digest_Parts(&[
 		"land.scenario-owner/1",
 		Schema,
 		"scenario-runner",
@@ -322,7 +322,7 @@ pub fn Identity(
 		"land.verification-identity/1",
 		Schema,
 		Input.as_str(),
-		Owner.as_str(),
+		Owner_Digest.as_str(),
 	]);
 
 	let Identity =
