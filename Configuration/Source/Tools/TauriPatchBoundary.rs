@@ -57,7 +57,7 @@ impl Fork {
 	}
 }
 
-use std::{path::Path, process::Command};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
 
@@ -776,21 +776,25 @@ fn Count(Text: &str, Needle: &str) -> usize { Text.matches(Needle).count() }
 
 /// Run one git command in `Fork` below `Root`; `None` when git fails.
 fn Git(Root: &Path, Fork: &str, Args: &[&str]) -> Option<String> {
-	let mut Command = Command::new("git");
+	let mut Arguments: Vec<String> = vec![
+		String::from("-C"),
+		Root.join(Fork).to_string_lossy().into_owned(),
+	];
 
-	Command.arg("-C").arg(Root.join(Fork)).args(Args);
+	Arguments.extend(Args.iter().map(|Each| String::from(*Each)));
 
-	#[cfg(windows)]
-	{
-		use std::os::windows::process::CommandExt;
+	let Specification = Hosted::Process::Specification::New("git")
+		.With_Arguments(Arguments)
+		.With_OutputLimit(usize::MAX);
 
-		Command.creation_flags(0x0800_0000);
-	}
+	let Outcome = Hosted::Process::Run::Block(
+		&Specification,
+		&Hosted::Process::Cancellation::New(),
+	)
+	.ok()?;
 
-	let Output = Command.output().ok()?;
-
-	match Output.status.success() {
-		true => Some(String::from_utf8_lossy(&Output.stdout).into_owned()),
+	match Outcome.Success {
+		true => Some(Outcome.Stdout.Text()),
 
 		false => None,
 	}

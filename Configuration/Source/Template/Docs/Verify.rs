@@ -23,7 +23,7 @@
 //!   `Configuration/Source/Build/Transaction/Mountain` and the moved
 //!   `Configuration/Source/<Context>` paths, old ValidateModel,
 //!   Dependency/ServiceGraph, KnowledgeCore, TemplateCore, PerformanceCore,
-//!   PerformanceDocumentation, Manual, Facts, ToolsCore, ConfigurationCore,
+
 //!   Census, CLIEliminate, MaintainDeclaration and DocumentationCore,
 //!   RunFallback, RunVariable, RunArgument, RunSwitch, BuildVariable,
 //!   BuildFallback, BuildTarget, BuildEnvironment, BuildManifest, BuildError,

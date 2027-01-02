@@ -38,7 +38,6 @@
 //!   `Icon/Source`, `Implementation/Source`, `Intake/Configuration/Source`,
 //!   `Knowledge/Source`, `KnowledgeCore/Source`, `Manifest/Source`,
 //!   `Manual/Source`, `PerformanceCore/Source`,
-//!   `PerformanceDocumentation/Source`, `TemplateCore/Source`,
 //!   `ToolsCore/Source`, `ConfigurationCore/Source`, `Census/Source`,
 //!   `CLIEliminate/Source`, `MaintainDeclaration/Source`,
 //!   `DocumentationCore/Source`, `RunFallback/Source`, `RunVariable/Source`,

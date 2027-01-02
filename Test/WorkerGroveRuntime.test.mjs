@@ -15,6 +15,8 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { Walk } from "../../../Script/Test/lib/source-tree.mjs";
+
 const RepositoryRoot = path.resolve(
 	path.dirname(fileURLToPath(import.meta.url)),
 	"../../..",
@@ -621,9 +623,10 @@ test("bundled workbench chunks resolve workers through the rewritten Static/Appl
 					existsSync(Directory),
 				);
 		for (const Directory of Variants) {
-			const Chunks = readdirSync(Directory).filter(
-				(Name) => Name.endsWith(".js") && !Name.startsWith("nls."),
-			);
+			const Chunks = Walk(Directory, { Extensions: [".js"] })
+				.filter((File) => path.dirname(File) === Directory)
+				.map((File) => path.basename(File))
+				.filter((Name) => !Name.startsWith("nls."));
 			let WorkerURLs = 0;
 			let IframeURLs = 0;
 			let RawDescriptors = 0;

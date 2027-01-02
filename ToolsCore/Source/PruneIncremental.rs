@@ -67,7 +67,6 @@
 
 use std::{
 	path::{Path, PathBuf},
-	process::Command,
 	time::UNIX_EPOCH,
 };
 
@@ -1973,17 +1972,18 @@ fn Print_Report(Report: &Report, Options: &Options) {
 /// process is excluded so a Maintain invocation does not refuse on itself.
 #[cfg(windows)]
 fn ActiveProcesses() -> Vec<String> {
-	use std::os::windows::process::CommandExt;
+	let Specification = Hosted::Process::Specification::New("tasklist")
+		.With_Arguments(["/FO", "CSV", "/NH"])
+		.With_OutputLimit(usize::MAX);
 
-	let Ok(Output) = Command::new("tasklist")
-		.args(["/FO", "CSV", "/NH"])
-		.creation_flags(0x0800_0000)
-		.output()
-	else {
+	let Ok(Outcome) = Hosted::Process::Run::Block(
+		&Specification,
+		&Hosted::Process::Cancellation::New(),
+	) else {
 		return Vec::new();
 	};
 
-	let Text = String::from_utf8_lossy(&Output.stdout);
+	let Text = Outcome.Stdout.Text();
 
 	Parse_Windows_Tasklist(&Text, std::process::id())
 }
@@ -2033,13 +2033,18 @@ fn Parse_Windows_Tasklist(Text: &str, OwnPID: u32) -> Vec<String> {
 fn ActiveProcesses() -> Vec<String> {
 	let OwnPID = std::process::id();
 
-	let Ok(Output) =
-		Command::new("ps").args(["-A", "-o", "pid=,comm="]).output()
-	else {
+	let Specification = Hosted::Process::Specification::New("ps")
+		.With_Arguments(["-A", "-o", "pid=,comm="])
+		.With_OutputLimit(usize::MAX);
+
+	let Ok(Outcome) = Hosted::Process::Run::Block(
+		&Specification,
+		&Hosted::Process::Cancellation::New(),
+	) else {
 		return Vec::new();
 	};
 
-	let Text = String::from_utf8_lossy(&Output.stdout);
+	let Text = Outcome.Stdout.Text();
 
 	Parse_Ps(&Text, OwnPID)
 }

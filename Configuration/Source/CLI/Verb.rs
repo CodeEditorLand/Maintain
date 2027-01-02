@@ -435,18 +435,6 @@ pub enum CLIVerbEnumType {
 		DryRun:bool,
 	},
 
-	/// Refresh the implementation-state ledger from the committed tables and
-	/// facts.
-	#[command(name = "Implementation")]
-	Implementation {
-		/// Print whether the ledger would change and write nothing.
-		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
-		DryRun:bool,
-
-		/// Fail when the committed ledger differs from a fresh derivation.
-		#[arg(long = "Check", alias = "check")]
-		Check:bool,
-	},
 
 	/// Run one environment or release script over the tree.
 	#[command(name = "Script")]
@@ -687,14 +675,6 @@ pub enum CLIVerbEnumType {
 		AcceptBaseline:bool,
 	},
 
-	/// Derive, emit or check the VS Code contribution graph projections.
-	#[command(name = "ContributionGraph")]
-	ContributionGraph {
-		/// `Emit` writes the projections; `Check` verifies without writing.
-		#[command(subcommand)]
-		Operation:
-			Option<crate::CLI::Run::Generate::ContributionGraph::Verb::ContributionGraphVerbEnum>,
-	},
 
 	/// List, emit or check every domain registered in the derivation catalog.
 	#[command(name = "Derivations")]

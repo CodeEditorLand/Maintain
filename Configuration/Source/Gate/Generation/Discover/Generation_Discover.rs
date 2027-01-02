@@ -55,23 +55,6 @@ pub fn Fn(
 		);
 	}
 
-	// Maintain Derive: the static implementation-state snapshot emitter.
-	let Implementation =
-		LandRoot.join("Element/Maintain/Implementation/Source/Library.rs");
-
-	if Implementation.is_file() {
-		Out.push(
-			crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered {
-				ID:String::from("Maintain.Derive.Implementation"),
-				Producer:String::from("Maintain Implementation"),
-				Source:String::from(
-					"Element/Maintain/Implementation/Source/Library.rs",
-				),
-				Kind:crate::Gate::Generation::Discover::Discover_Generation_Kind::Discover_Generation_Kind::Generator,
-			},
-		);
-	}
-
 	// Maintain Build/Mountain: the emitter calls in the ordered pipeline.
 	let Pipeline = LandRoot.join(
 		"Element/Mountain/Composition/Configuration/Source/Pipeline/Run.rs",

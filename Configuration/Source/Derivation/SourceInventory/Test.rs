@@ -3,11 +3,15 @@
 //! ## Contract
 //!
 //! - Fixtures cover Rust inline/out-of-line/`#[path]` modules, declaration
-//!   macros, duplicate TypeID suffixing, TypeScript interfaces/classes/enums/
-//!   aliases and Vitest test calls.
+//!   macros, duplicate TypeID suffixing, item declarations, imports/exports,
+//!   TypeScript interfaces/classes/enums/aliases/functions, imports/exports and
+//!   Vitest test calls, plus Cargo feature/target facts, the incremental parse
+//!   cache and typed presence/anchor/module queries.
 //! - Negative controls cover Rust/TypeScript parse errors, missing module
-//!   targets, unknown declaration macros, duplicate file keys, unresolved
-//!   curated rows and stale published redb rows.
+//!   targets, unknown declaration macros, duplicate file keys, duplicate item
+//!   TypeIDs, missing file/crate references, bad digests, unresolved/ambiguous
+//!   anchors, cache stale-digest refusal, unresolved curated rows and stale
+//!   published redb rows.
 //! - The published-snapshot fixture uses a TestSupport scratch redb store and
 //!   removes it before returning.
 //!
@@ -217,7 +221,7 @@ fn PublishedSnapshotRoundTripsAndStalePublicationIsRefused() {
 
 	let Count = Store::Derived::SourceInventory::Publish(&Store_Path, &Snapshot).expect("publishes");
 
-	assert_eq!(Count, 4);
+	assert_eq!(Count, 10);
 
 	let Read = Store::Derived::SourceInventory::Read(&Store_Path).expect("reads");
 
@@ -231,6 +235,18 @@ fn PublishedSnapshotRoundTripsAndStalePublicationIsRefused() {
 
 	assert_eq!(Store::Derived::SourceInventory::Tests(&Store_Path).expect("tests").len(), 1);
 
+	assert_eq!(Store::Derived::SourceInventory::Items(&Store_Path).expect("items").len(), 1);
+
+	assert_eq!(Store::Derived::SourceInventory::Imports(&Store_Path).expect("imports").len(), 1);
+
+	assert_eq!(Store::Derived::SourceInventory::Exports(&Store_Path).expect("exports").len(), 1);
+
+	assert_eq!(Store::Derived::SourceInventory::Crates(&Store_Path).expect("crates").len(), 1);
+
+	assert_eq!(Store::Derived::SourceInventory::Features(&Store_Path).expect("features").len(), 1);
+
+	assert_eq!(Store::Derived::SourceInventory::Targets(&Store_Path).expect("targets").len(), 1);
+
 	Store::Derived::SourceInventory::Check(&Store_Path, &Snapshot).expect("published snapshot current");
 
 	let mut Changed = Snapshot.clone();
@@ -241,10 +257,467 @@ fn PublishedSnapshotRoundTripsAndStalePublicationIsRefused() {
 
 	assert!(Error.contains("stale") || Error.contains("differ"), "{Error}");
 
+	let mut Changed_Feature = Snapshot.clone();
+
+	Changed_Feature.Features[0].Default = false;
+
+	Store::Derived::SourceInventory::Check(&Store_Path, &Changed_Feature).expect_err("stale feature family refused");
+
 	TestSupport::Scratch::Clean::Fn(&Root);
 }
 
+#[test]
+fn RustItemsImportsExportsAndAnchorsParse() {
+	let mut Known = bbtree::unsync::BBTreeSet::new();
+	Known.insert(String::from("Element/Demo/Source/Library.rs"));
+	Known.insert(String::from("Element/Demo/Source/Elsewhere.rs"));
+	let Source = r#"
+use Common::Thing::{Alpha, Beta as Gamma};
+pub use Common::Thing::Exported;
+
+extern crate External as Ext;
+
+pub const LIMIT: usize = 1;
+
+pub static STATE: u8 = 2;
+
+pub fn Helper() {}
+
+#[path = "Elsewhere.rs"]
+pub mod Moved;
+
+pub struct RootType;
+
+#[test]
+fn Root_Test() {}
+"#;
+	let Library = "Element/Demo/Source/Library.rs";
+	let Parsed = super::Rust::Parse(
+		Library,
+		"Demo",
+		"",
+		Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
+		Source,
+		&Known,
+	)
+	.expect("rust fixture parses");
+
+	assert!(Parsed.Items.iter().any(|Each| Each.Name == "Helper" && Each.Item == Common::Ontology::Migration::Inventory::ItemKind::Enum::Function));
+
+	assert!(Parsed.Items.iter().any(|Each| Each.Name == "LIMIT" && Each.Item == Common::Ontology::Migration::Inventory::ItemKind::Enum::Const));
+
+	assert!(Parsed.Items.iter().any(|Each| Each.Name == "STATE" && Each.Item == Common::Ontology::Migration::Inventory::ItemKind::Enum::Static));
+
+	assert!(!Parsed.Items.iter().any(|Each| Each.Name == "Root_Test"), "test fns are test rows, not items");
+
+	assert!(Parsed.Imports.iter().any(|Each| Each.Name == "Alpha" && Each.Source == "Common::Thing::Alpha"));
+
+	assert!(Parsed.Imports.iter().any(|Each| Each.Name == "Gamma" && Each.Source == "Common::Thing::Beta"));
+
+	assert!(Parsed.Imports.iter().any(|Each| Each.Name == "Ext" && Each.Source == "External"));
+
+	assert!(Parsed.Exports.iter().any(|Each| Each.Name == "Exported" && Each.Source == "Common::Thing::Exported"));
+
+	assert_eq!(Parsed.Exports.len(), 1);
+
+	let Snapshot = super::Finalize::Assemble(super::Finalize::Parts {
+		Files: vec![
+			File_Row(Library),
+			File_Row("Element/Demo/Source/Elsewhere.rs"),
+		],
+		Modules: Parsed.Modules,
+		Declarations: Parsed.Declarations,
+		Tests: Parsed.Tests,
+		Items: Parsed.Items,
+		Imports: Parsed.Imports,
+		Exports: Parsed.Exports,
+		..super::Finalize::Parts::default()
+	})
+	.expect("assembled snapshot valid");
+
+	assert_eq!(Snapshot.Module_Target(Library, "Moved"), Some("Element/Demo/Source/Elsewhere.rs"));
+
+	assert_eq!(super::Query::Require_Module_Target(&Snapshot, Library, "Moved").expect("module target"), "Element/Demo/Source/Elsewhere.rs");
+
+	assert!(super::Query::Require_Module_Target(&Snapshot, Library, "Absent").is_err());
+
+	assert_eq!(Snapshot.Owner(Library), Some("Demo"));
+
+	assert_eq!(Snapshot.Files_Of_Crate("Demo").len(), 2);
+
+	assert_eq!(Snapshot.Files_Under("Element/Demo/Source").len(), 2);
+
+	assert_eq!(Snapshot.Imports_At(Library).len(), 4);
+
+	assert_eq!(Snapshot.Imports_Named("Alpha").len(), 1);
+
+	assert_eq!(Snapshot.Importers_Of("Common::Thing::Exported").len(), 1);
+
+	assert_eq!(Snapshot.Exports_At(Library).len(), 1);
+
+	assert_eq!(Snapshot.Exports_Named("Exported").len(), 1);
+
+	assert_eq!(Snapshot.Items_At(Library).len(), 3);
+
+	assert_eq!(Snapshot.Items_Of_Kind(Common::Ontology::Migration::Inventory::ItemKind::Enum::Const).len(), 1);
+
+	assert_eq!(Snapshot.Find_Tests(Library, "Root_Test").len(), 1);
+
+	assert_eq!(Snapshot.Tests_Under("Element/Demo").len(), 1);
+
+	assert_eq!(Snapshot.Modules_At(Library).len(), 1);
+
+	assert_eq!(Snapshot.Modules_Of("Moved").len(), 1);
+
+	let Test_Anchor = Snapshot.Resolve_Anchor(&format!("{Library}#Root_Test")).expect("test anchor");
+
+	assert_eq!(Test_Anchor.Family, Common::Ontology::Migration::Inventory::AnchorKind::Enum::Test);
+
+	assert_eq!(Test_Anchor.Key(), format!("{Library}#Root_Test"));
+
+	let Item_Anchor = Snapshot.Resolve_Anchor(&format!("{Library}#Helper")).expect("item anchor");
+
+	assert_eq!(Item_Anchor.Family, Common::Ontology::Migration::Inventory::AnchorKind::Enum::Item);
+
+	let Declaration_Anchor = Snapshot.Resolve_Anchor(&format!("{Library}#RootType")).expect("declaration anchor");
+
+	assert_eq!(Declaration_Anchor.Family, Common::Ontology::Migration::Inventory::AnchorKind::Enum::Declaration);
+
+	assert!(Snapshot.Resolve_Anchor(&format!("{Library}#Missing")).is_err());
+
+	assert!(Snapshot.Resolve_Anchor("not-an-anchor").is_err());
+
+	super::Query::Require_Files(&Snapshot, &[Library, "Element/Demo/Source/Elsewhere.rs"]).expect("required files present");
+
+	let Missing = super::Query::Require_Files(&Snapshot, &[Library, "Element/Demo/Source/Missing.rs"])
+		.expect_err("missing file refused");
+
+	assert!(Missing.contains("Missing.rs"), "{Missing}");
+
+	super::Query::Require_Anchors(&Snapshot, &[&format!("{Library}#Root_Test"), &format!("{Library}#Helper")])
+		.expect("anchors resolve");
+
+	let Anchor_Error = super::Query::Require_Anchors(&Snapshot, &[&format!("{Library}#Missing")])
+		.expect_err("missing anchor refused");
+
+	assert!(Anchor_Error.contains("does not resolve"), "{Anchor_Error}");
+}
+
+#[test]
+fn TypeScriptImportsExportsAndFunctionItemsParse() {
+	let Source = r#"
+import Default, { Alpha as Beta, type Gamma } from "./Module";
+import * as Namespace from "./Other";
+import "./SideEffect";
+
+export interface Shape { x: number; }
+
+export { Local, Other as Renamed } from "./From";
+
+export * from "./All";
+
+export function Run() {}
+
+export default 1;
+"#;
+	let Module = "Element/Demo/Source/Module.ts";
+	let Parsed = super::TypeScript::Parse(
+		Module,
+		"Demo",
+		"Source::Module",
+		Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
+		Source,
+	)
+	.expect("ts fixture parses");
+
+	for Name in ["Default", "Beta", "Gamma", "Namespace"] {
+		assert!(
+			Parsed.Imports.iter().any(|Each| Each.Name == Name && Each.Language == Common::Ontology::Migration::Inventory::Language::Enum::TypeScript),
+			"missing import {Name}"
+		);
+	}
+
+	assert!(Parsed.Imports.iter().any(|Each| Each.Name == "*" && Each.Source == "./SideEffect"));
+
+	assert!(Parsed.Imports.iter().all(|Each| Each.Digest.len() == 64 && Each.Line > 0));
+
+	assert!(Parsed.Declarations.iter().any(|Each| Each.Name == "Shape"));
+
+	assert!(Parsed.Items.iter().any(|Each| Each.Name == "Run" && Each.Item == Common::Ontology::Migration::Inventory::ItemKind::Enum::Function));
+
+	for (Name, Expected_Source) in [
+		("Shape", ""),
+		("Local", "./From"),
+		("Renamed", "./From"),
+		("*", "./All"),
+		("Run", ""),
+		("default", ""),
+	] {
+		assert!(
+			Parsed.Exports.iter().any(|Each| Each.Name == Name && Each.Source == Expected_Source),
+			"missing export {Name} from {Expected_Source}"
+		);
+	}
+
+	let Snapshot = super::Finalize::Assemble(super::Finalize::Parts {
+		Files: vec![File_Row(Module)],
+		Declarations: Parsed.Declarations,
+		Tests: Parsed.Tests,
+		Items: Parsed.Items,
+		Imports: Parsed.Imports,
+		Exports: Parsed.Exports,
+		..super::Finalize::Parts::default()
+	})
+	.expect("assembled ts snapshot valid");
+
+	let Run_Anchor = Snapshot.Resolve_Anchor(&format!("{Module}#Run")).expect("ts function anchor");
+
+	assert_eq!(Run_Anchor.Family, Common::Ontology::Migration::Inventory::AnchorKind::Enum::Item);
+}
+
+#[test]
+fn CargoFeaturesAndTargetsParseFacts() {
+	let Value: toml::Value = toml::from_str(r#"
+[package]
+name = "Demo"
+
+[lib]
+name = "DemoLib"
+path = "Source/Library.rs"
+
+[[bin]]
+name = "Demo"
+path = "Source/Main.rs"
+
+[[test]]
+name = "Law"
+path = "Test/Law.rs"
+
+[[bench]]
+name = "Speed"
+path = "Benchmark/Speed.rs"
+
+[[example]]
+name = "NoPath"
+
+[features]
+default = ["Fast"]
+Fast = []
+Slow = []
+"#)
+	.expect("manifest parses");
+
+	let Features = super::Cargo::Features(&Value);
+
+	assert_eq!(Features.len(), 3);
+
+	assert!(Features.iter().any(|Each| Each.Name == "default" && Each.Default));
+
+	assert!(Features.iter().any(|Each| Each.Name == "Fast" && Each.Default));
+
+	assert!(Features.iter().any(|Each| Each.Name == "Slow" && !Each.Default));
+
+	let Targets = super::Cargo::Targets(
+		&Value,
+		std::path::Path::new("."),
+		"Demo",
+		"Source",
+		"Library.rs",
+	);
+
+	assert!(Targets.iter().any(|Each| Each.Name == "DemoLib" && Each.Kind == Common::Ontology::Migration::Inventory::CargoTargetKind::Enum::Lib && Each.Path == "Source/Library.rs"));
+
+	assert!(Targets.iter().any(|Each| Each.Name == "Demo" && Each.Kind == Common::Ontology::Migration::Inventory::CargoTargetKind::Enum::Bin));
+
+	assert!(Targets.iter().any(|Each| Each.Name == "Law" && Each.Kind == Common::Ontology::Migration::Inventory::CargoTargetKind::Enum::Test && Each.Path == "Test/Law.rs"));
+
+	assert!(Targets.iter().any(|Each| Each.Name == "Speed" && Each.Kind == Common::Ontology::Migration::Inventory::CargoTargetKind::Enum::Bench));
+
+	assert!(!Targets.iter().any(|Each| Each.Kind == Common::Ontology::Migration::Inventory::CargoTargetKind::Enum::Example), "unresolvable example target is skipped");
+}
+
+#[test]
+fn CacheReusesIdenticalContentKeyAndRefusesStaleDigest() {
+	let mut State = super::Cache::New();
+
+	let Request = super::Cache::Request {
+		Root: String::from("Root"),
+		Path: String::from("Element/Demo/Source/Library.rs"),
+		Digest: Digest("one"),
+		Crate: String::from("Demo"),
+		Module_Path: String::new(),
+		Origin: Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
+		Known_Files_Digest: Digest("files"),
+	};
+
+	assert!(super::Cache::Take(&mut State, &Request).is_none());
+
+	let Facts = super::Cache::Facts {
+		Declarations: vec![Declaration_Row("Element/Demo/Source/Library.rs", "Thing", 2)],
+		..super::Cache::Facts::default()
+	};
+
+	super::Cache::Put(&mut State, Request.clone(), Facts);
+
+	assert_eq!(super::Cache::Len(&State), 1);
+
+	assert_eq!(super::Cache::Take(&mut State, &Request).expect("reused").Declarations.len(), 1);
+
+	let mut Changed_Digest = Request.clone();
+
+	Changed_Digest.Digest = Digest("two");
+
+	assert!(super::Cache::Take(&mut State, &Changed_Digest).is_none(), "stale content digest is never reused");
+
+	let mut Changed_Files = Request.clone();
+
+	Changed_Files.Known_Files_Digest = Digest("files2");
+
+	assert!(super::Cache::Take(&mut State, &Changed_Files).is_none(), "changed file set reparses module targets");
+
+	let mut Changed_Origin = Request.clone();
+
+	Changed_Origin.Origin = Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Generated;
+
+	assert!(super::Cache::Take(&mut State, &Changed_Origin).is_none());
+}
+
+#[test]
+fn SnapshotsReparseChangedDigestsAndReuseUnchangedFiles() {
+	let Root = TestSupport::Scratch::Dir::Fn("land-source-inventory", "cache");
+
+	TestSupport::Scratch::Write::Fn(
+		&Root,
+		"Element/Demo/Cargo.toml",
+		"[package]
+name = "Demo"
+[lib]
+path = "Source/Library.rs"
+",
+	);
+
+	TestSupport::Scratch::Write::Fn(&Root, "Element/Demo/Source/Library.rs", "pub struct Thing;
+");
+
+	let mut State = super::Cache::New();
+
+	let First = super::Scan::Snapshot_Cached(&Root, &mut State).expect("first fixture scan");
+
+	assert_eq!(State.Parsed, 1);
+
+	assert_eq!(State.Reused, 0);
+
+	assert_eq!(First.Crates.len(), 1);
+
+	assert_eq!(First.Crates[0].Name, "Demo");
+
+	assert_eq!(First.Targets.iter().filter(|Each| Each.Kind == Common::Ontology::Migration::Inventory::CargoTargetKind::Enum::Lib).count(), 1);
+
+	assert!(First.Features_Of("Demo").is_empty());
+
+	let Second = super::Scan::Snapshot_Cached(&Root, &mut State).expect("second fixture scan");
+
+	assert_eq!(State.Parsed, 0);
+
+	assert_eq!(State.Reused, 1);
+
+	assert_eq!(Second, First);
+
+	TestSupport::Scratch::Write::Fn(&Root, "Element/Demo/Source/Library.rs", "pub struct Thing;
+
+pub struct Other;
+");
+
+	let Third = super::Scan::Snapshot_Cached(&Root, &mut State).expect("third fixture scan");
+
+	assert_eq!(State.Parsed, 1);
+
+	assert_eq!(State.Reused, 0);
+
+	assert_ne!(Third, First);
+
+	assert_eq!(Third.Declarations.len(), 2);
+
+	TestSupport::Scratch::Clean::Fn(&Root);
+}
+
+#[test]
+fn SnapshotRefusesAmbiguousAnchorsDuplicateItemsMissingFilesAndCrates() {
+	let Path = "Element/Demo/Source/Library.rs";
+
+	let Ambiguous = super::Finalize::Assemble(super::Finalize::Parts {
+		Files: vec![File_Row(Path)],
+		Declarations: vec![Declaration_Row(Path, "Thing", 1)],
+		Items: vec![Item_Row(Path, "Thing", 2)],
+		..super::Finalize::Parts::default()
+	})
+	.expect("same name across declaration and item family is a valid snapshot");
+
+	let Error = Ambiguous.Resolve_Anchor(&format!("{Path}#Thing")).expect_err("ambiguous anchor refused");
+
+	assert!(Error.contains("ambiguous"), "{Error}");
+
+	let Snapshot = Sample_Snapshot();
+
+	let mut Duplicate_Item = Snapshot.clone();
+
+	Duplicate_Item.Items.push(Duplicate_Item.Items[0].clone());
+
+	let Error = Duplicate_Item.Validate().expect_err("duplicate item TypeID refused");
+
+	assert!(Error.contains("declared twice"), "{Error}");
+
+	let mut Missing_File = Snapshot.clone();
+
+	Missing_File.Items[0].Path = String::from("Element/Demo/Source/Missing.rs");
+
+	let Error = Missing_File.Validate().expect_err("item missing file refused");
+
+	assert!(Error.contains("missing file"), "{Error}");
+
+	let mut Bad_Digest = Snapshot.clone();
+
+	Bad_Digest.Imports[0].Digest = String::from("not-a-digest");
+
+	let Error = Bad_Digest.Validate().expect_err("bad import digest refused");
+
+	assert!(Error.contains("64 lowercase hex"), "{Error}");
+
+	let mut Missing_Crate = Snapshot.clone();
+
+	Missing_Crate.Features[0].Crate = String::from("Ghost");
+
+	let Error = Missing_Crate.Validate().expect_err("feature missing crate refused");
+
+	assert!(Error.contains("missing crate"), "{Error}");
+
+	let mut Unowned_File = Snapshot.clone();
+
+	Unowned_File.Files.push(File_Row("Element/Ghost/Source/Library.rs"));
+
+	Unowned_File.Files[1].Crate = String::from("Ghost");
+
+	let Error = Unowned_File.Validate().expect_err("file missing crate row refused");
+
+	assert!(Error.contains("missing crate"), "{Error}");
+}
+
 fn Digest(Value: &str) -> String { Hosted::Digest::Bytes::Fn(Value.as_bytes()) }
+
+fn Item_Row(Path: &str, Name: &str, Line: u64) -> Common::Ontology::Migration::Inventory::ItemRow::Struct {
+	Common::Ontology::Migration::Inventory::ItemRow::Struct {
+		TypeID: format!("Demo::{Name}"),
+		Name: Name.to_string(),
+		Crate: String::from("Demo"),
+		Module: String::from(""),
+		Path: Path.to_string(),
+		Item: Common::Ontology::Migration::Inventory::ItemKind::Enum::Function,
+		Origin: Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
+		Language: Common::Ontology::Migration::Inventory::Language::Enum::Rust,
+		Digest: Digest(&format!("{Path}:{Line}")),
+		Line,
+	}
+}
 
 fn File_Row(Path: &str) -> Common::Ontology::Migration::Inventory::FileRow::Struct {
 	Common::Ontology::Migration::Inventory::FileRow::Struct {
@@ -296,6 +769,46 @@ fn Sample_Snapshot() -> Common::Ontology::Migration::Inventory::Snapshot::Struct
 			TestKind: Common::Ontology::Migration::Inventory::TestKind::Enum::TestFn,
 			Line: 3,
 			Digest: Digest("Works"),
+		}],
+		Items: vec![Item_Row(Path, "Helper", 4)],
+		Imports: vec![Common::Ontology::Migration::Inventory::ImportRow::Struct {
+			Path: Path.to_string(),
+			Crate: String::from("Demo"),
+			Module: String::from(""),
+			Language: Common::Ontology::Migration::Inventory::Language::Enum::Rust,
+			Origin: Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
+			Name: String::from("Thing"),
+			Source: String::from("Common::Thing"),
+			Line: 1,
+			Digest: Digest("import"),
+		}],
+		Exports: vec![Common::Ontology::Migration::Inventory::ExportRow::Struct {
+			Path: Path.to_string(),
+			Crate: String::from("Demo"),
+			Module: String::from(""),
+			Language: Common::Ontology::Migration::Inventory::Language::Enum::Rust,
+			Origin: Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
+			Name: String::from("Thing"),
+			Source: String::from("Common::Thing"),
+			Line: 1,
+			Digest: Digest("export"),
+		}],
+		Crates: vec![Common::Ontology::Migration::Inventory::CrateRow::Struct {
+			Name: String::from("Demo"),
+			Dir: String::from("Element/Demo"),
+			SourceRoot: String::from("Source"),
+			Lib: Some(String::from("Source/Library.rs")),
+		}],
+		Features: vec![Common::Ontology::Migration::Inventory::CargoFeatureRow::Struct {
+			Crate: String::from("Demo"),
+			Name: String::from("default"),
+			Default: true,
+		}],
+		Targets: vec![Common::Ontology::Migration::Inventory::CargoTargetRow::Struct {
+			Crate: String::from("Demo"),
+			Name: String::from("Demo"),
+			Kind: Common::Ontology::Migration::Inventory::CargoTargetKind::Enum::Lib,
+			Path: String::from("Source/Library.rs"),
 		}],
 	}
 }

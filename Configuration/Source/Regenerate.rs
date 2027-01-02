@@ -17,8 +17,7 @@
 //!   5. `Maintain Gate` (pre-Gate settle compacts `Target/Knowledge.redb`
 //!      through `Store::Derived::Compact::Fn`, then `Gate::Fn`, every outcome
 //!      must pass);
-//!   6. `Maintain Implementation` (implementation-state ledger write);
-//!   7. `Maintain Manual` (build manual write).
+//!   6. `Maintain Manual` (build manual write).
 //! - `Run::Fn(DryRun)` prints the ordered plan and exact standalone commands
 //!   under `--DryRun`; without it, it calls `Build::Pipeline::Run(&Root,
 //!   Build::Pipeline::Selection::Regenerate)`, which runs the stage DAG with
@@ -40,7 +39,7 @@
 //! - Post-hold precondition: build the two binaries from current sources
 //!   (`cargo build -p Rest --bin Rest`, `cargo build -p Maintain --bin
 //!   Maintain`). Then:
-//! - `Target/debug/Maintain.exe Regenerate` runs all seven stages in order;
+six stages in order
 //! - `Target/debug/Maintain.exe Regenerate --DryRun` prints every stage, owner,
 //!   standalone command and expected green/red state without writing.
 //! - Standalone equivalents, in the same order: `Element/Rest/Target/debug/
@@ -48,7 +47,7 @@
 //!   <Operation>` for every `Codegen::Engine::All::Operations::Const` entry;
 //!   `Target/debug/Maintain.exe Derivations Emit`; `Target/debug/Maintain.exe
 //!   Provenance`; `Target/debug/Maintain.exe Gate`; `Target/debug/Maintain.exe
-//!   Implementation`; `Target/debug/Maintain.exe Manual`.
+//!   Manual`.
 //! - The pre-Gate compaction runs in-process through
 //!   `Store::Derived::Compact::Fn`, the same owner behind
 //!   `Target/debug/Store.exe Compact --Store Target/Knowledge.redb`; it is not

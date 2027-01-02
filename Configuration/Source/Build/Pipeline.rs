@@ -25,7 +25,7 @@
 //!   StateAuthorityPublish -> Provenance -> RegistryProjectionPublish ->
 //!   Integrality -> Gate`; Regenerate runs `RestInspectFact -> OrderCheck ->
 //!   Facts -> Codegen -> Derivations -> StateAuthorityPublish -> Provenance ->
-//!   StoreCompact -> Gate -> Implementation -> Manual`. The seven Regenerate
+StoreCompact -> Gate -> Manual`. The six Regenerate
 //!   CLI stages group those fine stages in `Regenerate::Stage`; the pre-Gate
 //!   store compaction stays inside the `Maintain Gate` group, never an eighth
 //!   stage.
@@ -47,7 +47,7 @@
 //!   `Configuration`) are computed from its owning semantic inputs
 //!   (`Rest::Fact::Stage::Input_Digest`, `Gate::Stage::Input_Digest`,
 //!   `Facts::Check::Store_Digest`, `Provenance`/`StateAuthority` Deriver input
-//!   keys, `Implementation::Declared::Input_Digest`,
+//!   keys,
 //!   `Manual::Pages::Input_Digest`, the declared generator/derivation inputs
 //!   and outputs, and the stage owner source tree), never from executable size,
 //!   modification time or a binary stamp. Declared outputs are part of the
@@ -94,7 +94,7 @@
 //!   `StateAuthority::Publish`, `Provenance::Run::Fn`,
 //!   `Registry::Projection::Publish`, `Build::Driver::Integrality::Fn`,
 //!   `Store::Derived::Compact::Fn`, `Gate::Fn`,
-//!   `Implementation::Derive::Write::Fn` and `Manual::Run::Fn`; it never
+//!   `Manual::Run::Fn`; it never
 //!   reimplements a generator, gate or ledger.
 //! - `MUST NOT` run on a dry run; `Regenerate::Run::Fn` prints the plan and
 //!   returns before calling `Run`.
@@ -156,8 +156,6 @@ pub enum Stage {
 	/// Run the shared gate harness; every outcome must pass.
 	Gate,
 
-	/// Refresh the implementation-state ledger.
-	Implementation,
 
 	/// Refresh the generated build manual.
 	Manual,
@@ -176,7 +174,6 @@ const All_Stages: &[Stage] = &[
 	Stage::Integrality,
 	Stage::StoreCompact,
 	Stage::Gate,
-	Stage::Implementation,
 	Stage::Manual,
 ];
 
@@ -204,7 +201,6 @@ const Regenerate_Stages: &[Stage] = &[
 	Stage::Provenance,
 	Stage::StoreCompact,
 	Stage::Gate,
-	Stage::Implementation,
 	Stage::Manual,
 ];
 
@@ -612,35 +608,6 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 		],
 	},
 	StageDescriptor {
-		Stage: Stage::Implementation,
-
-		ID: "implementation",
-
-		Label: "Maintain Implementation",
-
-		Owner: "Element/Maintain/Implementation/Source/Implementation/Derive/Write.rs",
-
-		Command: "Target/debug/Maintain.exe Implementation",
-
-		Green: "exit 0; the implementation ledger is written and Implementation --Check reports current",
-
-		Red: "implementation derivation or write failure",
-
-		Dependencies: &[Stage::Gate],
-
-		Inputs: &[
-			"Element/Maintain/Implementation/**",
-			"Target/Knowledge.redb",
-		],
-
-		Outputs: &["Target/Knowledge.redb"],
-
-		Owner_Inputs: &[
-			"Element/Maintain/Implementation/Source/Implementation/Derive/Write.rs",
-			"Element/Maintain/Implementation/Source/Implementation/Declared.rs",
-		],
-	},
-	StageDescriptor {
 		Stage: Stage::Manual,
 
 		ID: "manual",
@@ -655,7 +622,7 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 
 		Red: "manual render/write failure or Manual --Check difference",
 
-		Dependencies: &[Stage::Implementation],
+		Dependencies: &[Stage::Gate],
 
 		Inputs: &[
 			"Element/Maintain/Manual/Source/**",
@@ -751,9 +718,8 @@ impl Stage {
 
 			Self::Gate => &Stage_Descriptors[10],
 
-			Self::Implementation => &Stage_Descriptors[11],
 
-			Self::Manual => &Stage_Descriptors[12],
+			Self::Manual => &Stage_Descriptors[11],
 		}
 	}
 
@@ -821,13 +787,6 @@ impl Stage {
 
 			Self::Gate => crate::Gate::Stage::Generator(),
 
-			Self::Implementation => {
-				format!(
-					"{}@{}",
-					::Implementation::Declared::Stage,
-					::Implementation::Declared::Name
-				)
-			},
 
 			_ => format!("Maintain.Pipeline.{}@1", self.ID()),
 		}
@@ -2343,17 +2302,6 @@ fn Stage_Digests(
 
 		Stage::Gate => crate::Gate::Stage::Input_Digest(Root),
 
-		Stage::Implementation => {
-			let Input =
-				::Implementation::Declared::Input_Digest(Root, &[]).ok()?;
-
-			let Output = Declared_Output_State(
-				Root,
-				&[::Implementation::Declared::Output],
-			);
-
-			Combine(&[&Input, &Output])
-		},
 
 		Stage::Manual => Manual_Inputs_Digest(Root)?,
 	};
@@ -2524,15 +2472,6 @@ fn Execute_Stage(
 			Ok(Stage_Result::New(false, "gate passed"))
 		},
 
-		Stage::Implementation => {
-			::Implementation::Derive::Write::Fn(Root, &[])?;
-
-			if Mode == "regenerate" {
-				println!("implementation: updated");
-			}
-
-			Ok(Stage_Result::New(false, "implementation updated"))
-		},
 
 		Stage::Manual => {
 			let Changed = crate::Manual::Run::Fn(Root, false, false)?;

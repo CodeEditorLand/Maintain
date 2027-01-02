@@ -141,7 +141,6 @@ pub const Fork_Scan_Roots: &[&str] = &[
 	"Element/Maintain/Icon/Source",
 	"Element/Maintain/Knowledge/Source",
 	"Element/Maintain/KnowledgeCore/Source",
-	"Element/Maintain/PerformanceDocumentation/Source",
 	"Element/Maintain/TemplateCore/Source",
 	"Element/Maintain/ToolsCore/Source",
 	"Element/Maintain/ConfigurationCore/Source",

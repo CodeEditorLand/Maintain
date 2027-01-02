@@ -28,8 +28,9 @@
 //! - Writes only temporary fixtures under the system temporary directory and
 //!   removes them after each test; never writes the repository, its caches or
 //!   the folded projections. `Exclusion` owns its module-local validation
-//!   negative controls in `Exclusion/Tests.rs`; `Rule/Keys/Transform` and
-//!   `Rule/Blank/Rust/Support/Scan/Read` own their scanner unit tests.
+//!   negative controls in `Exclusion/Tests.rs` and `Kind` owns its pass
+//!   declaration negative controls in `Kind/Tests.rs`; `Rule/Keys/Transform`
+//!   and `Rule/Blank/Rust/Support/Scan/Read` own their scanner unit tests.
 //!
 //! Schema index: `Tests` declares the `Context`, `Exclusion`, `Model`,
 //! `Outcome`, `Program`, `Rule`, `Target` and `Write` test categories.

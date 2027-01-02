@@ -245,9 +245,6 @@ pub fn Fn(Verb: Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 			Codegen::Fn(Operation, DryRun, Check)
 		},
 
-		Some(CLIVerbEnumType::Implementation { DryRun, Check }) => {
-			Implementation::Fn(DryRun, Check)
-		},
 
 		Some(CLIVerbEnumType::Documentation {
 			Operation,
@@ -426,9 +423,6 @@ pub fn Fn(Verb: Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 
 		Some(CLIVerbEnumType::Facts { Check }) => Facts::Fn(Check),
 
-		Some(CLIVerbEnumType::ContributionGraph { Operation }) => {
-			ContributionGraph::Fn(Operation)
-		},
 
 		Some(CLIVerbEnumType::Derivations { Operation }) => {
 			Derivations::Fn(Operation)
@@ -588,7 +582,6 @@ use crate::{
 				AssetTables,
 				Codegen,
 				CommandWire,
-				ContributionGraph,
 				DecisionPolicy,
 				Derivations,
 				Derive,
@@ -602,7 +595,6 @@ use crate::{
 				FeatureMatrix,
 				Format,
 				Icon,
-				Implementation,
 				KnowledgeDCE,
 				LanguageAssociations,
 				Manual,

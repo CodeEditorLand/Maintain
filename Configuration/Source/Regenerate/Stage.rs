@@ -43,8 +43,6 @@ pub enum RegenerateStageEnum {
 	/// derivation gate harness.
 	MaintainGate,
 
-	/// Refresh the implementation-state ledger.
-	MaintainImplementation,
 
 	/// Refresh the generated build manual.
 	MaintainManual,
@@ -52,14 +50,13 @@ pub enum RegenerateStageEnum {
 
 impl RegenerateStageEnum {
 	/// Every stage in the one post-hold order.
-	pub const fn All() -> [Self; 7] {
+	pub const fn All() -> [Self; 6] {
 		[
 			Self::RestInspectFact,
 			Self::MaintainCodegen,
 			Self::MaintainDerivations,
 			Self::MaintainProvenance,
 			Self::MaintainGate,
-			Self::MaintainImplementation,
 			Self::MaintainManual,
 		]
 	}
@@ -84,9 +81,6 @@ impl RegenerateStageEnum {
 
 			Self::MaintainGate => crate::Build::Pipeline::Stage::Gate,
 
-			Self::MaintainImplementation => {
-				crate::Build::Pipeline::Stage::Implementation
-			},
 
 			Self::MaintainManual => crate::Build::Pipeline::Stage::Manual,
 		}
@@ -125,9 +119,6 @@ impl RegenerateStageEnum {
 				]
 			},
 
-			Self::MaintainImplementation => {
-				&[crate::Build::Pipeline::Stage::Implementation]
-			},
 
 			Self::MaintainManual => &[crate::Build::Pipeline::Stage::Manual],
 		}
@@ -158,9 +149,6 @@ impl RegenerateStageEnum {
 			crate::Build::Pipeline::Stage::StoreCompact
 			| crate::Build::Pipeline::Stage::Gate => Some(Self::MaintainGate),
 
-			crate::Build::Pipeline::Stage::Implementation => {
-				Some(Self::MaintainImplementation)
-			},
 
 			crate::Build::Pipeline::Stage::Manual => Some(Self::MaintainManual),
 
@@ -182,9 +170,8 @@ impl RegenerateStageEnum {
 
 			Self::MaintainGate => 5,
 
-			Self::MaintainImplementation => 6,
 
-			Self::MaintainManual => 7,
+			Self::MaintainManual => 6,
 		}
 	}
 

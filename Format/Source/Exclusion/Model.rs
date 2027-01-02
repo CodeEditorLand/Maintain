@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Group`: the closed exclusion category of a `Rule`, declared once by
-//!   `Define_Exclusion_Group!` from one row per category: the enum, `All` (the
+//!   `Exclusion_Group!` from one row per category: the enum, `All` (the
 //!   canonical projection order), `Title()` (the `rustfmt.toml` comment name)
 //!   and `Comment()` (the `.prettierignore` section prose) all come from that
 //!   one declaration.
@@ -20,7 +20,7 @@
 
 /// Declares the closed exclusion group with its title and comment prose from one
 /// authored row per group.
-macro_rules! Define_Exclusion_Group {
+macro_rules! Exclusion_Group {
 	($(
 		$Variant:ident => {
 			Title: $Title:literal,
@@ -55,7 +55,7 @@ macro_rules! Define_Exclusion_Group {
 	};
 }
 
-Define_Exclusion_Group! {
+Exclusion_Group! {
 	Vendored => {
 		Title: "Vendored upstream code",
 		Comment: "Vendored upstream code\nOnly the real forks are excluded. The trailing slash makes this a\ndirectory-only pattern: it matches each child of Dependency/*/Dependency/\n(Editor, Gnls, MonacoEditor, ...) and skips their contents, while the files\nthat sit directly at that level - README.md, CHANGELOG.md, LICENSE,\nCODE_OF_CONDUCT.md, .gitmodules - are still formatted.",

@@ -228,7 +228,7 @@ fn Collect_Items(
 			},
 
 			syn::Item::Use(Declared) => {
-				let (Imports, Exports) = Imports::Use(
+				let (Import_Rows, Export_Rows) = Imports::Use(
 					Declared,
 					Path,
 					Crate,
@@ -237,9 +237,9 @@ fn Collect_Items(
 					Source,
 				);
 
-				Out.Imports.extend(Imports);
+				Out.Imports.extend(Import_Rows);
 
-				Out.Exports.extend(Exports);
+				Out.Exports.extend(Export_Rows);
 			},
 
 			syn::Item::ExternCrate(Declared) => {

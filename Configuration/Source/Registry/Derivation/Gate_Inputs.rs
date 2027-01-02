@@ -256,7 +256,6 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 			for Extra in [
 				Declare_File("Element/Maintain/Configuration/Source/Performance.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Performance"),
-				Declare_File("Element/Maintain/PerformanceDocumentation/Source"),
 				Declare_File("Element/Maintain/PerformanceCore/Source"),
 				Declare_File("Substrate/Hosted/Source/Stage.rs"),
 				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),

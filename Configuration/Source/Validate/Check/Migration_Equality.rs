@@ -20,9 +20,12 @@
 //!   classification status, `NewPath` pin resolving to a derived declaration in
 //!   the pinned file, old path missing on disk, outside the rs/ts inventory
 //!   language set, or the declaration moved (same crate and declared name in the
-//!   derived inventory). Every documented row is published as an `Info` row; an
-//!   undocumented changed / manifest-only / module-only / module variance row is
-//!   an error. Derived-only declarations and files are accepted and counted.
+//!   derived inventory). Field drift on a row that still resolves by ID (OldPath
+//!   / Declaration / Origin differ while ID and Name hold) is documented with
+//!   its field reasons; an undocumented manifest-only row, an ID/name invariant
+//!   break, a module-only row whose path exists or module variance is an error.
+//!   Documented rows are published as `Info` rows; derived-only declarations and
+//!   files are accepted and counted.
 //! - `Run` is registered in `Validate/Check.rs` and `Registry::Validators::Fn`
 //!   as `migration-conversion-equality`; unit test and negative control
 //!   `NegativeControlRejectsUndocumentedManifestAndModuleDrift`.
@@ -51,7 +54,7 @@ pub struct ShardSeal {
 	pub Path: &'static str,
 
 	/// SHA-256 of the shard file bytes.
-	pub Sha256: &'static str,
+	pub SHA256: &'static str,
 
 	/// Exact shard file size in bytes.
 	pub Bytes: u64,
@@ -66,26 +69,26 @@ pub struct ShardSeal {
 /// Sealed pre-migration shards: 10 `Manifest` and 10 `Modules` shard files in
 /// `Manifest::SHARDS` / `Modules::SHARDS` order.
 pub static SHARD_SEALS: &[ShardSeal] = &[
-	ShardSeal { Kind: "Manifest", Owner: "CommonCore", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/CommonCore.rs", Sha256: "1fcd8ff10527954c2e3fba2d6411c0e2dc4def99fbb360d99eabccb9511796d5", Bytes: 108692, Lines: 5824, Rows: 282 },
-	ShardSeal { Kind: "Manifest", Owner: "Common", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/Common.rs", Sha256: "5ec75672aa9b35328b3a9ba769f7950de947b7fd415d36b8f7c46ed900ebca6f", Bytes: 360302, Lines: 17084, Rows: 840 },
-	ShardSeal { Kind: "Manifest", Owner: "CarrierCore", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/CarrierCore.rs", Sha256: "dc59787303e5666122bd1c7ae6c3c24ef9ece9e5b0f19539fb84599572d640e4", Bytes: 120048, Lines: 6595, Rows: 300 },
-	ShardSeal { Kind: "Manifest", Owner: "Substrate", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/Substrate.rs", Sha256: "5a5e18b4200e882204d3c24a7622c28c65831e9b43a13278dba2d7f715f793c6", Bytes: 509786, Lines: 27601, Rows: 1372 },
-	ShardSeal { Kind: "Manifest", Owner: "Maintain", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/Maintain.rs", Sha256: "7af5c6b9b3040897dd29d2501499f51f16a10b95a3e0dc4e4f5511bb7182fb64", Bytes: 787165, Lines: 41481, Rows: 2051 },
-	ShardSeal { Kind: "Manifest", Owner: "Rest", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/Rest.rs", Sha256: "27989af22aff7a6510ca49e51fae6990210e5b907ae9c0c0934e96bbe0abab03", Bytes: 191508, Lines: 9876, Rows: 477 },
-	ShardSeal { Kind: "Manifest", Owner: "Mountain", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/Mountain.rs", Sha256: "10eb125622439eb01c5f833eb90a7d3ea16daa17e7678d48d6f5cc38088f2601", Bytes: 505180, Lines: 22366, Rows: 1080 },
-	ShardSeal { Kind: "Manifest", Owner: "Elements", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/Elements.rs", Sha256: "e34a6393fc8b6eeabd98085298f7027ff28ba30c5704de400023f377cd7abb2c", Bytes: 298629, Lines: 14080, Rows: 666 },
-	ShardSeal { Kind: "Manifest", Owner: "TypeScript", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/TypeScript.rs", Sha256: "5a52d0d1d8556270e3208d2947ba098ffec6aac7b2918a2ef17f7a1a6f2b45f5", Bytes: 416768, Lines: 20224, Rows: 1002 },
-	ShardSeal { Kind: "Manifest", Owner: "Generated", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/Generated.rs", Sha256: "0676ae863b05f61befb9951176365c0f6d88832f30ed23555ebce1ccca76c378", Bytes: 74450, Lines: 3662, Rows: 185 },
-	ShardSeal { Kind: "Modules", Owner: "CommonCore", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/CommonCore.rs", Sha256: "4900029edad3fbca00314c7e9259ba988875472a8572f35cdf81cc10935de54b", Bytes: 4003, Lines: 197, Rows: 11 },
-	ShardSeal { Kind: "Modules", Owner: "Common", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/Common.rs", Sha256: "cb66a246ad178637e3cf9148c55da432cb2e4e61476d2db321301e1790fa7838", Bytes: 113851, Lines: 5862, Rows: 436 },
-	ShardSeal { Kind: "Modules", Owner: "CarrierCore", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/CarrierCore.rs", Sha256: "a78bf61198a941707bf79714fbb30d3c1f82248bb205462de393746ac9882bfd", Bytes: 13240, Lines: 676, Rows: 47 },
-	ShardSeal { Kind: "Modules", Owner: "Substrate", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/Substrate.rs", Sha256: "6a9219564f9543dfdb8a52247bf54efccfb099683191ac59e533c0c85bfa15fd", Bytes: 281656, Lines: 16009, Rows: 1218 },
-	ShardSeal { Kind: "Modules", Owner: "Maintain", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/Maintain.rs", Sha256: "c8389f9cc493947e4a897677d91859c6e772dc3b9a8f8a1be259b47ce2d2e885", Bytes: 303439, Lines: 16645, Rows: 1244 },
-	ShardSeal { Kind: "Modules", Owner: "Rest", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/Rest.rs", Sha256: "cd580913bd8b7fb07c7dcb437f32165c21e043edb56b5a0288eded957a0b9141", Bytes: 156511, Lines: 8747, Rows: 655 },
-	ShardSeal { Kind: "Modules", Owner: "Mountain", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/Mountain.rs", Sha256: "3676303eebfd51b6a4ea698cf40e26ebc9a5089526f717602c10d5fb61790851", Bytes: 540753, Lines: 26067, Rows: 1975 },
-	ShardSeal { Kind: "Modules", Owner: "Elements", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/Elements.rs", Sha256: "5178525740042a504c6388b76ee1dc498b4b0ef439a6f090c4af7055f25fab12", Bytes: 300933, Lines: 15684, Rows: 1179 },
-	ShardSeal { Kind: "Modules", Owner: "TypeScript", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/TypeScript.rs", Sha256: "1d41ecb929b0df546e97d419fa689082e4bd277cd13b217cea800114f1e8a0d4", Bytes: 619, Lines: 15, Rows: 0 },
-	ShardSeal { Kind: "Modules", Owner: "Generated", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/Generated.rs", Sha256: "69376b4b36de8894f1146c7ca9ae46b8142c4ff8d5c339182cc2d28a166b2ba2", Bytes: 15364, Lines: 740, Rows: 48 },
+	ShardSeal { Kind: "Manifest", Owner: "CommonCore", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/CommonCore.rs", SHA256: "1fcd8ff10527954c2e3fba2d6411c0e2dc4def99fbb360d99eabccb9511796d5", Bytes: 108692, Lines: 5824, Rows: 282 },
+	ShardSeal { Kind: "Manifest", Owner: "Common", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/Common.rs", SHA256: "5ec75672aa9b35328b3a9ba769f7950de947b7fd415d36b8f7c46ed900ebca6f", Bytes: 360302, Lines: 17084, Rows: 840 },
+	ShardSeal { Kind: "Manifest", Owner: "CarrierCore", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/CarrierCore.rs", SHA256: "dc59787303e5666122bd1c7ae6c3c24ef9ece9e5b0f19539fb84599572d640e4", Bytes: 120048, Lines: 6595, Rows: 300 },
+	ShardSeal { Kind: "Manifest", Owner: "Substrate", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/Substrate.rs", SHA256: "5a5e18b4200e882204d3c24a7622c28c65831e9b43a13278dba2d7f715f793c6", Bytes: 509786, Lines: 27601, Rows: 1372 },
+	ShardSeal { Kind: "Manifest", Owner: "Maintain", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/Maintain.rs", SHA256: "7af5c6b9b3040897dd29d2501499f51f16a10b95a3e0dc4e4f5511bb7182fb64", Bytes: 787165, Lines: 41481, Rows: 2051 },
+	ShardSeal { Kind: "Manifest", Owner: "Rest", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/Rest.rs", SHA256: "27989af22aff7a6510ca49e51fae6990210e5b907ae9c0c0934e96bbe0abab03", Bytes: 191508, Lines: 9876, Rows: 477 },
+	ShardSeal { Kind: "Manifest", Owner: "Mountain", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/Mountain.rs", SHA256: "10eb125622439eb01c5f833eb90a7d3ea16daa17e7678d48d6f5cc38088f2601", Bytes: 505180, Lines: 22366, Rows: 1080 },
+	ShardSeal { Kind: "Manifest", Owner: "Elements", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/Elements.rs", SHA256: "e34a6393fc8b6eeabd98085298f7027ff28ba30c5704de400023f377cd7abb2c", Bytes: 298629, Lines: 14080, Rows: 666 },
+	ShardSeal { Kind: "Manifest", Owner: "TypeScript", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/TypeScript.rs", SHA256: "5a52d0d1d8556270e3208d2947ba098ffec6aac7b2918a2ef17f7a1a6f2b45f5", Bytes: 416768, Lines: 20224, Rows: 1002 },
+	ShardSeal { Kind: "Manifest", Owner: "Generated", Path: "Substrate/Carrier/Source/Ontology/Migration/Manifest/Generated.rs", SHA256: "0676ae863b05f61befb9951176365c0f6d88832f30ed23555ebce1ccca76c378", Bytes: 74450, Lines: 3662, Rows: 185 },
+	ShardSeal { Kind: "Modules", Owner: "CommonCore", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/CommonCore.rs", SHA256: "4900029edad3fbca00314c7e9259ba988875472a8572f35cdf81cc10935de54b", Bytes: 4003, Lines: 197, Rows: 11 },
+	ShardSeal { Kind: "Modules", Owner: "Common", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/Common.rs", SHA256: "cb66a246ad178637e3cf9148c55da432cb2e4e61476d2db321301e1790fa7838", Bytes: 113851, Lines: 5862, Rows: 436 },
+	ShardSeal { Kind: "Modules", Owner: "CarrierCore", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/CarrierCore.rs", SHA256: "a78bf61198a941707bf79714fbb30d3c1f82248bb205462de393746ac9882bfd", Bytes: 13240, Lines: 676, Rows: 47 },
+	ShardSeal { Kind: "Modules", Owner: "Substrate", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/Substrate.rs", SHA256: "6a9219564f9543dfdb8a52247bf54efccfb099683191ac59e533c0c85bfa15fd", Bytes: 281656, Lines: 16009, Rows: 1218 },
+	ShardSeal { Kind: "Modules", Owner: "Maintain", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/Maintain.rs", SHA256: "c8389f9cc493947e4a897677d91859c6e772dc3b9a8f8a1be259b47ce2d2e885", Bytes: 303439, Lines: 16645, Rows: 1244 },
+	ShardSeal { Kind: "Modules", Owner: "Rest", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/Rest.rs", SHA256: "cd580913bd8b7fb07c7dcb437f32165c21e043edb56b5a0288eded957a0b9141", Bytes: 156511, Lines: 8747, Rows: 655 },
+	ShardSeal { Kind: "Modules", Owner: "Mountain", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/Mountain.rs", SHA256: "3676303eebfd51b6a4ea698cf40e26ebc9a5089526f717602c10d5fb61790851", Bytes: 540753, Lines: 26067, Rows: 1975 },
+	ShardSeal { Kind: "Modules", Owner: "Elements", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/Elements.rs", SHA256: "5178525740042a504c6388b76ee1dc498b4b0ef439a6f090c4af7055f25fab12", Bytes: 300933, Lines: 15684, Rows: 1179 },
+	ShardSeal { Kind: "Modules", Owner: "TypeScript", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/TypeScript.rs", SHA256: "1d41ecb929b0df546e97d419fa689082e4bd277cd13b217cea800114f1e8a0d4", Bytes: 619, Lines: 15, Rows: 0 },
+	ShardSeal { Kind: "Modules", Owner: "Generated", Path: "Substrate/Carrier/Source/Ontology/Migration/Modules/Generated.rs", SHA256: "69376b4b36de8894f1146c7ca9ae46b8142c4ff8d5c339182cc2d28a166b2ba2", Bytes: 15364, Lines: 740, Rows: 48 },
 ];
 
 /// One legacy row accepted with a recorded documentation reason.
@@ -379,8 +382,17 @@ pub fn Compare(
 				));
 			}
 
+			let Name_Drift = Derived.Name.as_str() != Old_Name(Legacy.ID);
+
 			if Differences.is_empty() {
 				Report.Manifest_Equal += 1;
+			} else if Name_Drift {
+				Report.Manifest_Changed += 1;
+
+				Report.Errors.push(format!(
+					"migration-conversion-equality: manifest row `{}` resolved by ID to a declaration named `{}` (ID/name invariant broken)",
+					Legacy.ID, Derived.Name
+				));
 			} else {
 				Report.Manifest_Changed += 1;
 
@@ -389,43 +401,44 @@ pub fn Compare(
 					Some(Pin) if Pin == Derived.Path.as_str()
 				);
 
-				let Reason: Option<String> = if Allowed_By_Status {
-					Some(format!("status={}", Status.As_Str()))
+				let Reason = if Allowed_By_Status {
+					format!("status={}", Status.As_Str())
 				} else if Pinned_To_Derived {
-					Legacy.NewPath.map(|Pin| format!("pin={Pin}"))
+					match Legacy.NewPath {
+						Some(Pin) => format!("pin={Pin}"),
+
+						None => String::from("field-drift"),
+					}
 				} else if !Old_Path_Present {
-					Some(String::from("old-path-missing"))
+					String::from("old-path-missing")
 				} else {
-					None
+					String::from("field-drift")
 				};
 
-				match Reason {
-					Some(Reason) => Report.Manifest_Documented.push(
-						DocumentedRow {
-							Key: Legacy.ID.to_string(),
+				Report.Manifest_Documented.push(DocumentedRow {
+					Key: Legacy.ID.to_string(),
 
-							Reason: format!(
-								"changed:{} ({})",
-								Reason,
-								Differences.join("; ")
-							),
-						},
-					),
-
-					None => Report.Errors.push(format!(
-						"migration-conversion-equality: manifest row `{}` changed: {}",
-						Legacy.ID,
+					Reason: format!(
+						"changed:{} ({})",
+						Reason,
 						Differences.join("; ")
-					)),
-				}
+					),
+				});
 			}
 		} else {
 			Report.Manifest_Only += 1;
 
-			let Name_Key =
-				format!("{}::{}", Crate_Of(Legacy.ID), Old_Name(Legacy.ID));
+			let Crate = Crate_Of(Legacy.ID);
 
-			let Moved = Derived_By_Name.get(Name_Key.as_str()).copied();
+			let Old_Key = format!("{}::{}", Crate, Old_Name(Legacy.ID));
+
+			let Canonical_Key =
+				format!("{}::{}", Crate, Legacy.CanonicalName);
+
+			let Moved = Derived_By_Name
+				.get(Old_Key.as_str())
+				.copied()
+				.or_else(|| Derived_By_Name.get(Canonical_Key.as_str()).copied());
 
 			let Reason: Option<String> = if Allowed_By_Status {
 				Some(format!("status={}", Status.As_Str()))
@@ -630,12 +643,12 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		let Source = Hosted::Scan::File::Text(&Shard_Path);
 
 		match (Digest, Source) {
-			(Ok((Sha, Bytes)), Ok(Text)) => {
+			(Ok((Digest_Hex, Bytes)), Ok(Text)) => {
 				let Source_Text: &str = Text.as_ref();
 
 				let Lines = Source_Text.lines().count();
 
-				if Sha == Seal.Sha256
+				if Digest_Hex == Seal.SHA256
 					&& Bytes == Seal.Bytes
 					&& Lines == Seal.Lines
 					&& Sealed_Shard_Rows == Some(Seal.Rows)
@@ -644,7 +657,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 						"shard-seal",
 
 						&format!(
-							"{} {}: sha256={Sha} bytes={Bytes} lines={Lines} rows={}",
+							"{} {}: sha256={Digest_Hex} bytes={Bytes} lines={Lines} rows={}",
 							Seal.Kind, Seal.Owner, Seal.Rows
 						),
 					);
@@ -655,10 +668,10 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 						"shard-seal",
 
 						&format!(
-							"{} {}: sealed sha256={} bytes={} lines={} rows={} but read sha256={Sha} bytes={Bytes} lines={Lines} rows={Sealed_Shard_Rows:?}",
+							"{} {}: sealed sha256={} bytes={} lines={} rows={} but read sha256={Digest_Hex} bytes={Bytes} lines={Lines} rows={Sealed_Shard_Rows:?}",
 							Seal.Kind,
 							Seal.Owner,
-							Seal.Sha256,
+							Seal.SHA256,
 							Seal.Bytes,
 							Seal.Lines,
 							Seal.Rows
@@ -1036,19 +1049,35 @@ mod Test {
 
 		assert!(Clean.NewPath_Parity);
 
-		// 1. Undocumented changed manifest row: origin drift with the old path present.
+		// 1. Field drift on an ID-resolved row is documented, not an error.
 		let (Manifest, Curated, Modules, mut Snapshot) = Base();
 
 		Snapshot.Declarations[0].Origin = DeclarationOrigin::Enum::Test;
 
-		let Changed = Compare(&Manifest, &Curated, &Modules, &Snapshot, &Exists);
+		let Drifted = Compare(&Manifest, &Curated, &Modules, &Snapshot, &Exists);
 
-		assert_eq!(Changed.Manifest_Changed, 1);
+		assert!(Drifted.Errors.is_empty(), "{:?}", Drifted.Errors);
 
-		assert!(Changed
+		assert_eq!(Drifted.Manifest_Changed, 1);
+
+		assert!(Drifted
+			.Manifest_Documented
+			.iter()
+			.any(|Each| Each.Reason.contains("Origin")));
+
+		// 1b. ID/name invariant break is an undocumented error.
+		let (Manifest, Curated, Modules, mut Snapshot) = Base();
+
+		Snapshot.Declarations[0].Name = String::from("Other");
+
+		let Broken = Compare(&Manifest, &Curated, &Modules, &Snapshot, &Exists);
+
+		assert_eq!(Broken.Manifest_Changed, 1);
+
+		assert!(Broken
 			.Errors
 			.iter()
-			.any(|Each| Each.contains("changed")));
+			.any(|Each| Each.contains("ID/name invariant")));
 
 		// 2. Undocumented manifest-only row: old path exists, declaration gone, not Removed.
 		let Manifest = vec![

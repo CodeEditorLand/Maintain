@@ -740,7 +740,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Kind: Invariant_Kind::Ownership_Invariant,
 
-			Statement: "Test targets across every Element and Substrate crate Test tree at any crate depth (including newly split Maintain leaf crates such as Dependency, ServiceGraph, KnowledgeCore, PerformanceDocumentation, PerformanceCore, TemplateCore, Manual, Facts, ToolsCore, ConfigurationCore, Census, CLIEliminate, MaintainDeclaration, DocumentationCore, RunFallback, RunVariable, RunArgument, RunSwitch, BuildVariable, BuildFallback, BuildTarget, BuildEnvironment, BuildManifest, BuildError, BuildArgument, RunError, RunRender, RunWorkbench, RunMerge, RunProfileModel, RunResolve, RunLog, RunWatcher, RunConfig, RunProfile, LanguageAssociations, AssetTables, ContributionGraph, VerificationMatrix, FeatureMatrix, WorkspaceTopology, ValidateModel and the Codegen/Derive clusters, Exchange, Vine, Cache, Mountain, Eliminate, Constructive and Connective) and inline Source unit tests in Maintain leaf crates (including nested Test/Tests directories, external #[cfg(test)] mod/path modules, nested external mod declarations and literal include! targets from test files or regions, and same-line or attribute-decorated #[cfg(test)], #[test] or #[tokio::test] modules, functions and other items) reuse the shared TestSupport environment, serial, capture, scratch and write owners instead of redefining local guards or ad-hoc temp_dir roots.",
+
 
 			Source: "Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Guard.rs",
 
@@ -1192,10 +1192,6 @@ pub fn Rows() -> &'static [Row] {
 					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_flags_markers_in_proto_npmrc_css_yaml_yml_outputs.rs",
 					"provenance_generated_scan_flags_markers_in_proto_npmrc_css_yaml_yml_outputs",
 				),
-				Test(
-				),
-				Test(
-				),
 			],
 
 			Vitest_Tests: &[],
@@ -1237,10 +1233,6 @@ pub fn Rows() -> &'static [Row] {
 				),
 				Unit_Control(
 					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_flags_markers_in_proto_npmrc_css_yaml_yml_outputs.rs#provenance_generated_scan_flags_markers_in_proto_npmrc_css_yaml_yml_outputs",
-				),
-				Unit_Control(
-				),
-				Unit_Control(
 				),
 			],
 		},
@@ -1326,14 +1318,6 @@ pub fn Rows() -> &'static [Row] {
 				Test(
 					"Element/Common/tests/CrossLanguage.test.ts",
 					"accepts null for required JSON fields and round-trips referenced codecs",
-				),
-				Test(
-					"Element/Sky/Test/CrossLanguageSplit.test.ts",
-					"loads only the Output DTO family module from the Sky bridge installer",
-				),
-				Test(
-					"Element/Sky/Test/CrossLanguageSplit.test.ts",
-					"re-exports the shared module and every family module from the compatibility barrel",
 				),
 			],
 
@@ -2033,10 +2017,6 @@ pub fn Rows() -> &'static [Row] {
 			],
 
 			Vitest_Tests: &[
-				Test(
-					"Element/Sky/Test/BridgeOwnership.test.ts",
-					"Bridge registers one listener per channel",
-				),
 				Test(
 					"Element/Sky/Test/LanguageFeatures.test.ts",
 					"makes stock MainThreadLanguageFeatures the single owner of every provider and refresh event",

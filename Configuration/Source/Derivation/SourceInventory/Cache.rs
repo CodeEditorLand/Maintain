@@ -72,7 +72,7 @@ struct Entry {
 }
 
 /// In-memory content-addressed parse cache with reuse counters.
-#[derive(Debug, Default)]
+#[derive(Default)]
 pub struct State {
 	Entries: BBTreeMap<String, Entry>,
 
