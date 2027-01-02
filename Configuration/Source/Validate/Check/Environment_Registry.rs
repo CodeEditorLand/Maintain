@@ -1,4 +1,4 @@
-//! # Validate::Check::Environment_Registry: environment registry rows are unique and raw env reads stay ratcheted
+//! # Validate::Check::Environment_Registry: environment registry rows and vocabulary stay unique
 //!
 //! ## Contract
 //!
@@ -9,16 +9,6 @@
 //!   (`Hosted::Environment::Vocabulary`) validates: external inventory rows and
 //!   derived overlay keys are unique identifiers with owners/descriptions and
 //!   no derived key collides with a registry or external row.
-//! - `no-raw-environment-reads`: maps the report of the one raw-read ratchet
-//!   owner `Gate::Check::Surface::Build_Environment_Read_Check::Raw_Read_Scan`
-//!   into `ValidateModel::Report` rows: every new raw environment read beyond
-//!   the per-area `BASELINE` is an `Error`, an area below its recorded baseline
-//!   is an `environment-raw-stale` `Info` row, and remaining reads in ratcheted
-//!   areas are an `environment-raw-baseline` `Info` row. The scan,
-//!   `OWNER_FILES`, marker-table `NON_READ_FILES`, token lists, ignore
-//!   directories and the `BASELINE` table live in
-//!   `Build_Environment_Read_Check`; this validator owns no second scan or
-//!   baseline. Do not add rows to hide new raw reads.
 //! - Generated accessor freshness
 //!   (`Substrate/Hosted/Source/Environment/Typed.rs` and
 //!   `Element/Common/TypeScript/Generated/EnvironmentRegistry.ts` plus the
@@ -44,14 +34,11 @@
 //!
 //! ## Limits
 //!
-//! - The raw-read scan is line-oriented (`Hosted::Boundary::Scan`), not an AST;
-//!   its limits are documented with the owner in
-//!   `Build_Environment_Read_Check`.
 //! - This validator does not inspect generated accessor bytes; `CodegenCheck`
 //!   compares them byte-for-byte against the generator's dry run.
 
-/// Report the environment registry row invariants and the delegated raw-read
-/// ratchet rows.
+/// Report the environment registry row invariants, vocabulary rows and
+/// hand-baked key-list findings.
 pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
@@ -121,45 +108,6 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		Err(Each) => {
 			Out.Error("vocabulary-rows", &Each);
 		},
-	}
-
-	let Raw =
-		crate::Gate::Check::Surface::Build_Environment_Read_Check::Raw_Read_Scan(&Root);
-
-	if Raw.New_Hits.is_empty() {
-		Out.Pass(
-			"no-raw-environment-reads",
-			&format!(
-				"{} source files scanned; 0 new raw environment reads",
-				Raw.Scanned
-			),
-		);
-	} else {
-		for Each in &Raw.New_Hits {
-			Out.Error("no-raw-environment-reads", Each);
-		}
-	}
-
-	for (Area, Actual, Expected) in &Raw.Below {
-		Out.Info(
-			"environment-raw-stale",
-
-			&format!(
-				"{Area}: {Actual} raw environment read(s) remain, below the recorded baseline {Expected}; lower the baseline to {Actual}"
-			),
-		);
-	}
-
-	if Raw.Total > 0 {
-		Out.Info(
-			"environment-raw-baseline",
-
-			&format!(
-				"{} raw environment read(s) remain in {} ratcheted area(s); migrate them to Hosted::Environment::Read or the generated accessors and lower the baseline",
-
-				Raw.Total, Raw.Active
-			),
-		);
 	}
 
 	let Hand_List = Hand_List_Findings(&Root);

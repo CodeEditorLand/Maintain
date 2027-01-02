@@ -5,13 +5,13 @@
 /// the bytes a stage produces.
 pub(in crate::Provenance::Digest) fn Fn(Name: &str) -> bool {
 	const FIXED: &[&str] = &[
-		"LAND_SHARED_CACHE",
-		"LAND_DERIVER_CACHE",
-		"LAND_DERIVER_CACHE_DIR",
-		"LAND_REACTOR_BUILD",
-		"LAND_FACT_CACHE",
-		"LAND_FACT_CACHE_DIR",
-		"LAND_FACT_SCAN_THREADS",
+		Hosted::Environment::Typed::LAND_SHARED_CACHE,
+		Hosted::Environment::Typed::LAND_DERIVER_CACHE,
+		Hosted::Environment::Typed::LAND_DERIVER_CACHE_DIR,
+		Hosted::Environment::Typed::LAND_REACTOR_BUILD,
+		Hosted::Environment::Typed::LAND_FACT_CACHE,
+		Hosted::Environment::Typed::LAND_FACT_CACHE_DIR,
+		Hosted::Environment::Typed::LAND_FACT_SCAN_THREADS,
 	];
 
 	// The family directory overrides and limits prefixes are owned by

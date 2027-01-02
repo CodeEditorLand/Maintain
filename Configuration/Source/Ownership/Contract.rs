@@ -86,7 +86,7 @@ pub fn Host(Path: &str) -> String {
 
 /// The storage classification of one artifact path.
 pub fn Storage(Path: &str) -> &'static str {
-	if Path.starts_with("Target/Knowledge.redb#") {
+	if Common::Profile::Layout::Build::StoreFile::Has_Selector(Path) {
 		return Storage_RuntimeRedb;
 	}
 

@@ -173,17 +173,7 @@ const Rust_Tokens: &[&str] = &[
 	"Mutex<BBTreeMap",
 ];
 
-/// Directory names never descended into while scanning roots.
-const Ignore_Directories: &[&str] = &[
-	"node_modules",
-	"Target",
-	"target",
-	"Generated",
-	"generated",
-	"Documentation",
-	"dist",
-	".git",
-];
+
 
 /// Report unregistered module-level session maps and ratchet legacy ones.
 pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
@@ -225,7 +215,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Walk_Options = Walk_Options {
 		Extensions: Some(&[".ts"]),
 
-		Ignore_Directories,
+		Ignore_Directories: Hosted::Scan::Policy::First_Party_Source.Skip_Directories(),
 
 		Ignore_File: None,
 
@@ -280,7 +270,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Rust_Walk_Options = Walk_Options {
 		Extensions: Some(&[".rs"]),
 
-		Ignore_Directories,
+		Ignore_Directories: Hosted::Scan::Policy::First_Party_Source.Skip_Directories(),
 
 		Ignore_File: None,
 

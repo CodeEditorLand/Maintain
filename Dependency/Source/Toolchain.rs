@@ -8,6 +8,11 @@
 //!   linker, protoc, MSVC and LLVM.
 //! - `Rows()`: every tool's requirement as a serializable Build Plan row
 //!   (`tool`, `required`, `override`).
+//! - `Node_Runtime_Minimum()`: the runtime Node warning floor
+//!   (`Requirement::Minimum("20")`) owned by
+//!   `Hosted::Environment::Toolchain::Requirement::Node_Minimum`; it is a
+//!   warning floor only and stays distinct from the exact build pin
+//!   `Required(Tool::Node)`.
 //! - `Resolve(Tool)`: one typed `Hosted::Environment::Toolchain::Resolve::Fn`
 //!   call with the pinned requirement.
 //! - `Diagnostics()`: every tool's resolution diagnostics.
@@ -34,6 +39,11 @@ pub fn Required(Tool: Tool) -> Requirement {
 
 		_ => Requirement::Any,
 	}
+}
+
+/// The runtime Node minimum the bundled extension host warns below.
+pub fn Node_Runtime_Minimum() -> Requirement {
+	Hosted::Environment::Toolchain::Requirement::Node_Minimum
 }
 
 /// Resolve one tool with its pinned requirement.
@@ -89,7 +99,7 @@ mod Tests {
 		Tool::Tool,
 	};
 
-	use super::{Required, Rows};
+	use super::{Node_Runtime_Minimum, Required, Rows};
 
 	#[test]
 	fn Requirements_Come_From_The_Pinned_Manifest() {
@@ -116,6 +126,22 @@ mod Tests {
 		);
 
 		assert_eq!(Required(Tool::Protoc), Requirement::Any);
+	}
+
+	#[test]
+	fn Node_Runtime_Minimum_Stays_A_Warning_Floor() {
+		let Minimum = Node_Runtime_Minimum();
+
+		assert_eq!(Minimum, Requirement::Minimum("20"));
+
+		assert!(Minimum.Satisfies("20.0.0"));
+
+		assert!(!Minimum.Satisfies("19.9.9"));
+
+		assert_eq!(
+			Required(Tool::Node),
+			Requirement::Exact(crate::Manifest::Static().Upstream.NodeVersion)
+		);
 	}
 
 	#[test]

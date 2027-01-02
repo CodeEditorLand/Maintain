@@ -866,7 +866,7 @@ struct Environment_Guard {
 
 impl Environment_Guard {
 	fn Set(Name: &'static str, Value: Option<&str>) -> Self {
-		let Saved = std::env::var_os(Name);
+		let Saved = Hosted::Environment::Read::OS(Name);
 
 		// SAFETY: every test in this module holds Serial() and restores the
 		// previous value through Drop before the next test runs.

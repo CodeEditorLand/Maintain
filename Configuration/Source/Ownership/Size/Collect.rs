@@ -155,7 +155,7 @@ fn Collect_Generated(
 		}
 
 		if Row.Kind == "RuntimeStore"
-			|| Row.Path.starts_with("Target/Knowledge.redb#")
+			|| Common::Profile::Layout::Build::StoreFile::Has_Selector(&Row.Path)
 			|| Row.Path.as_str() == Store
 		{
 			continue;
@@ -419,7 +419,7 @@ fn Contains_Redb(Directory: &Path) -> bool {
 	let Options = ::ValidateModel::Repository::Walk_Options {
 		Extensions: Some(&[".redb"]),
 
-		Ignore_Directories: &["node_modules", ".git"],
+		Ignore_Directories: Hosted::Scan::Policy::Minimal.Skip_Directories(),
 
 		Ignore_File: None,
 

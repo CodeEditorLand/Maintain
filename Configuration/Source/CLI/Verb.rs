@@ -676,6 +676,15 @@ pub enum CLIVerbEnumType {
 	},
 
 
+	/// Emit the generated contribution DCE liveness table consumed by Rest.
+	#[command(name = "ContributionGraph")]
+	ContributionGraph {
+		/// `Emit` writes the generated table; default is `Emit`.
+		#[command(subcommand)]
+		Operation:
+			Option<crate::CLI::Run::Generate::ContributionGraph::Verb::ContributionGraphVerbEnum>,
+	},
+
 	/// List, emit or check every domain registered in the derivation catalog.
 	#[command(name = "Derivations")]
 	Derivations {

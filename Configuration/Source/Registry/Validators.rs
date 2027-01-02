@@ -1002,7 +1002,7 @@ pub fn Fn() -> &'static [Validator::Struct] {
 		Validator::Struct {
 			Name:"environment-registry",
 
-			Description:"Environment registry rows are unique and raw std::env::var/process.env reads stay ratcheted outside Hosted::Environment::Read and the generated EnvironmentRegistry/Reader.ts read/write helpers (the raw-read scan/baselines are owned by Build_Environment_Read_Check)",
+			Description:"Environment registry rows and vocabulary rows are unique; baked/identity owners derive their key sets from Hosted::Environment::Registry Scope::Baked and Common::Generated::ProductIdentity::Identity_Fields",
 
 			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
@@ -1012,14 +1012,10 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 			Vitest_Tests:const { &[Anchor::Test::Fn("Element/Common/tests/EnvironmentRegistry.test.ts", "re-exports the compact reader/writer and owner modules from the main projection")] },
 
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Validator/Behavior/environment_registry_flags_new_raw_reads.rs#environment_registry_flags_new_raw_reads")] },
+			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs#hand_list_scan_flags_hand_listed_keys_and_accepts_owner_derivation")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs"),
-
-				Declare_File("Element"),
-
-				Declare_File("Substrate"),
 
 				Declare_File("Element/Mountain/Configuration/Source"),
 

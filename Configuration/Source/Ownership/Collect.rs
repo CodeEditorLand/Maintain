@@ -226,7 +226,7 @@ fn Collect_Declared(
 	for Raw in &Producer.Outputs {
 		let Trimmed = Raw.trim();
 
-		let Relative = if Trimmed.starts_with("Target/Knowledge.redb#") {
+		let Relative = if Common::Profile::Layout::Build::StoreFile::Has_Selector(Trimmed) {
 			Trimmed.to_string()
 		} else {
 			Raw.split('#').next().unwrap_or(Raw.as_str()).trim().to_string()
@@ -236,7 +236,7 @@ fn Collect_Declared(
 			continue;
 		}
 
-		if Relative.starts_with("Target/Knowledge.redb#") {
+		if Common::Profile::Layout::Build::StoreFile::Has_Selector(Relative.as_str()) {
 			Insert_Declared(
 				Artifacts,
 				&Relative,
@@ -376,13 +376,11 @@ fn Collect_Runtime(
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const).is_file();
 
 	for Kind in Store::Derived::Kind::All() {
-		let Name = Kind.Name();
-
 		let Producer = Store::Derived::Schema::For::Fn(Kind).Producer;
 
 		let Owner = Producer.split('.').next().unwrap_or("Store").to_string();
 
-		let Path = format!("Target/Knowledge.redb#Derived{Name}");
+		let Path = Common::Profile::Layout::Build::StoreFile::Derived_Selector(Kind);
 
 		Artifacts.entry(Path.clone()).or_insert_with(|| {
 			super::Model::Artifact {

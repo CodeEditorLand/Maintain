@@ -140,13 +140,6 @@ pub fn Rust(Plan: &Plan) -> String {
 
 	let mut Out = String::new();
 
-	Out.push_str(&Hosted::Provenance::Line::Versioned::Fn(
-		"Maintain ContributionGraph",
-		"contribution-graph/1",
-	));
-
-	Out.push('\n');
-
 	Out.push_str(&::Generator::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
 		&[

@@ -2,7 +2,7 @@
 
 impl<'a> super::Struct<'a> {
 	/// The root this session reads.
-	pub fn Root(&self) -> &Path { self.Root }
+	pub fn Root(&self) -> &Path { self.Inner.Root() }
 }
 
 use std::path::Path;

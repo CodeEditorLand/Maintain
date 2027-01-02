@@ -311,7 +311,7 @@ pub fn Fn(
 
 	// Record who produced the pages tree, at which profile, under which lock.
 	let ProductVariant =
-		M!(Hosted::Environment::Read::String("ProductFlavor") |> Default);
+		Hosted::Environment::Typed::ReadProductFlavor().unwrap_or_default();
 
 	let Lock_Digest =
 		Store::Knowledge::ProducedBy::Lock_Digest::Fn(Store, &ProductVariant);

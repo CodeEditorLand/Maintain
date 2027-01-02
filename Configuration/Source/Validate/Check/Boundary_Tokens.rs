@@ -88,17 +88,7 @@ const Rust_Tokens: &[&str] = &[
 	"serde_json::from_value",
 ];
 
-/// Directory names never descended into while scanning handler roots.
-const Ignore_Directories: &[&str] = &[
-	"node_modules",
-	"Target",
-	"target",
-	"Generated",
-	"generated",
-	"Documentation",
-	"dist",
-	".git",
-];
+
 
 /// Report new raw JSON parse tokens in protocol handlers and ratchet legacy
 /// ones.
@@ -202,7 +192,7 @@ fn Collect(
 	let Walk_Options = Walk_Options {
 		Extensions: Some(Extensions),
 
-		Ignore_Directories,
+		Ignore_Directories: Hosted::Scan::Policy::First_Party_Source.Skip_Directories(),
 
 		Ignore_File: None,
 

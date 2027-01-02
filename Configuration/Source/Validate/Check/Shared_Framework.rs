@@ -383,18 +383,7 @@ pub const Ratchet_Rules: &[Ratchet_Rule] = &[
 /// Production Rust roots scanned by the ratchets.
 const Rust_Roots: &[&str] = &["Element", "Substrate", "TelemetryStack"];
 
-/// Directories never scanned as production Rust.
-const Rust_Ignore_Directories: &[&str] = &[
-	"Target",
-	"node_modules",
-	".git",
-	"Generated",
-	"dist",
-	"Documentation",
-	".turbo",
-	".astro",
-	"coverage",
-];
+
 
 /// Production TypeScript/JavaScript roots scanned by the TypeScript ratchets.
 const TypeScript_Roots: &[&str] = &[
@@ -408,25 +397,7 @@ const TypeScript_Roots: &[&str] = &[
 const TypeScript_Extensions: &[&str] =
 	&[".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".js", ".jsx"];
 
-/// Directories never scanned as production TypeScript/JavaScript.
-const TypeScript_Ignore_Directories: &[&str] = &[
-	"Target",
-	"target",
-	"node_modules",
-	".git",
-	"vendor",
-	"vendored",
-	"third_party",
-	"Generated",
-	"generated",
-	"dist",
-	"Documentation",
-	"coverage",
-	".turbo",
-	".astro",
-	"Dependency",
-	"doc",
-];
+
 
 /// Whether one repository-relative path is allowed for a ratchet rule.
 fn Ratchet_Path_Allowed(Rule: &Ratchet_Rule, Relative: &str) -> bool {
@@ -575,19 +546,7 @@ const Fcd_Roots: &[&str] = &[
 	".cargo",
 ];
 
-/// Directories never descended into by the `.fcd` scan.
-const Fcd_Ignore_Directories: &[&str] = &[
-	"Target",
-	"node_modules",
-	".git",
-	".turbo",
-	".astro",
-	"dist",
-	"coverage",
-	".ruff_cache",
-	".vitest-cache",
-	"doc",
-];
+
 
 /// Authored paths allowed to name the forbidden literal: the validator's own
 /// sources/tests and the Maintain validator reference doc that describes the
@@ -639,7 +598,7 @@ pub fn Fcd_Hits(Root: &std::path::Path) -> Vec<String> {
 	let Walk_Options = Walk_Options {
 		Extensions: None,
 
-		Ignore_Directories: Fcd_Ignore_Directories,
+		Ignore_Directories: Hosted::Scan::Policy::Strict_Source.Skip_Directories(),
 
 		Ignore_File: None,
 
@@ -981,7 +940,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		let Walk_Options = Walk_Options {
 			Extensions: Some(&[".js", ".mjs", ".html", ".css"]),
 
-			Ignore_Directories: &["node_modules", "Target"],
+			Ignore_Directories: Hosted::Scan::Policy::Built_Output.Skip_Directories(),
 
 			Ignore_File: None,
 
@@ -1146,11 +1105,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		let Walk_Options = Walk_Options {
 			Extensions: Some(&["Cargo.toml"]),
 
-			Ignore_Directories: &[
-				"Target",
-				"node_modules",
-				"Generated",
-			],
+			Ignore_Directories: Hosted::Scan::Policy::Generated_Source.Skip_Directories(),
 
 			Ignore_File: Some(&Ignore_Cargo),
 
@@ -1303,7 +1258,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		let Walk_Options = Walk_Options {
 			Extensions: Some(&[".rs"]),
 
-			Ignore_Directories: Rust_Ignore_Directories,
+			Ignore_Directories: Hosted::Scan::Policy::Rust_Source.Skip_Directories(),
 
 			Ignore_File: Some(&Ignore_Rust),
 
@@ -1383,7 +1338,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		let Walk_Options = Walk_Options {
 			Extensions: Some(TypeScript_Extensions),
 
-			Ignore_Directories: TypeScript_Ignore_Directories,
+			Ignore_Directories: Hosted::Scan::Policy::TypeScript_Source.Skip_Directories(),
 
 			Ignore_File: Some(&Ignore_TypeScript),
 

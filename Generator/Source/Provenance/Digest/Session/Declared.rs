@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Input::Fn` / `Output::Fn` memoize one declared row; `Compute_Input::Fn` / `Compute_Output::Fn` classify and digest it over the session root and snapshot.
+//! - `Input::Fn` / `Output::Fn` are thin views over
+//!   `Hosted::Certificate::Session::Struct::{Declared_Input, Declared_Output}`
+//!   with the Maintain ledger `Vocabulary`; the memo maps live in the Hosted
+//!   session.
 //!
 //! ## Limits
 //!
-//! - Rows are memoized per the original declared string for outputs and cleaned path for inputs.
-
-pub mod Compute_Input;
-
-pub mod Compute_Output;
+//! - Rows are memoized per the cleaned path for inputs and the declared string
+//!   for outputs.
 
 pub mod Input;
 

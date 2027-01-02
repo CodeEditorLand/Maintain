@@ -37,7 +37,7 @@ pub fn Fn(Configuration: &[(&str, &str)]) -> String {
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Hosted::Stage::Digest_Parts(&Refs)
+	Hosted::Digest::Parts::Fn(&Refs)
 }
 
 use crate::Provenance::Digest::Configuration::Cache_Location::Fn as Cache_Location;

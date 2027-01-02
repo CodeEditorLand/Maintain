@@ -7,21 +7,9 @@ impl<'a> super::super::Struct<'a> {
 
 		Declared: &str,
 	) -> ModelDigest_RowRow {
-		let Path = Clean(Declared).to_string();
-
-		if let Some(Found) = Lock(&self.Inputs).get(&Path) {
-			return Found.clone();
-		}
-
-		let Row = self.Compute_Input(&Path);
-
-		Lock(&self.Inputs).insert(Path, Row.clone());
-
-		Row
+		self.Inner.Declared_Input(&Vocabulary, Declared)
 	}
 }
 
-use crate::Provenance::Digest::Declared::Clean::Fn as Clean;
-use crate::Provenance::Digest::Session::Lock::Fn as Lock;
+use crate::Provenance::Digest::Declared::Vocabulary;
 use crate::Provenance::Model::Digest_Row::ModelDigest_RowRow as ModelDigest_RowRow;
-use std::path::Path;

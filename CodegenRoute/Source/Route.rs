@@ -54,13 +54,13 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 	let Material =
 		::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
-			&::Generator::Provenance::Digest::Tree::Directory::Fn(
+			&Hosted::Digest::Tree::Directory(
 				&LandRoot
 					.join("Element/Common/Configuration/Source/Domain/Route"),
 			)
 			.map(|(SHA, _)| SHA)
 			.unwrap_or_default(),
-			&::Generator::Provenance::Digest::Tree::Directory::Fn(
+			&Hosted::Digest::Tree::Directory(
 				&LandRoot.join(
 					"Element/Common/Configuration/Source/Domain/RouteShell",
 				),

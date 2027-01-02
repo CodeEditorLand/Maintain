@@ -58,15 +58,7 @@ pub fn Collect(Root: &Path) -> Result<Vec<Info>, String> {
 		let Options = Hosted::Scan::Options::ScanOptionsRow {
 			Extensions: &["toml"],
 
-			Skip_Directories: &[
-				"Target",
-				"target",
-				"node_modules",
-				".git",
-				"Documentation",
-				"dist",
-				"build",
-			],
+			Skip_Directories: Hosted::Scan::Policy::Source_Tree.Skip_Directories(),
 
 			Refuse_Errors: true,
 

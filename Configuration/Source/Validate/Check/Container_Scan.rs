@@ -27,19 +27,7 @@
 use std::path::{Path, PathBuf};
 
 /// Directory names never scanned by the Container/Carrier validators.
-pub const Ignore_Directories: &[&str] = &[
-	"node_modules",
-	"Target",
-	"target",
-	"dist",
-	".git",
-	".turbo",
-	".astro",
-	"coverage",
-	"Documentation",
-	"Generated",
-	"Rust",
-];
+pub const Ignore_Directories: &[&str] = Hosted::Scan::Policy::Carrier_Source.Skip_Directories();
 
 /// One scanned source file with its repository-relative path.
 #[derive(Debug, Clone)]

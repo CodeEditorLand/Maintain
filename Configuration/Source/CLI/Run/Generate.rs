@@ -17,6 +17,8 @@ pub mod Codegen;
 
 pub mod CommandWire;
 
+pub mod ContributionGraph;
+
 pub mod DecisionPolicy;
 
 pub mod Derive;

@@ -898,7 +898,8 @@ fn Declaration_Matches_Entry(
 
 /// Whether a generator/ledger input selector names one fact-family section.
 pub fn Section_Matches(Input: &str, Section: &str) -> bool {
-	let Some(Rest) = Input.trim().strip_prefix("Target/Knowledge.redb#") else {
+	let Some(Rest) = Common::Profile::Layout::Build::StoreFile::Strip_Selector(Input.trim())
+	else {
 		return false;
 	};
 

@@ -143,7 +143,7 @@ pub const Projections: &[(&str, &str, &str, &str, &str)] = &[
 	),
 	(
 		"Store.FeatureGraph",
-		"Target/Knowledge.redb",
+		Common::Profile::Layout::Build::StoreFile::Const,
 		"LibraryStore::Derived::FeatureGraph",
 		"DerivedRows",
 		"Maintain.FeatureCore",

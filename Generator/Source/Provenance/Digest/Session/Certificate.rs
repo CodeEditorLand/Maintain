@@ -2,22 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Certificate_Row::Fn` memoizes one certificate digest-row resolution; `Compute_Certificate_Row::Fn` resolves it.
-//! - `Certificate_Row_State::Fn` and `Certificate_Section_Root::Fn` project current/missing/unreadable state and the section Merkle root.
-//! - `Knowledge_DCE_Digests::Fn` and `Certificate_Uses_Knowledge_DCE::Fn` own the KnowledgeDCE composite-glob path.
+//! - `Certificate_Row::Fn` is a thin view over
+//!   `Hosted::Certificate::Session::Struct::Certificate_Row` (memoized owning
+//!   resolver for one certificate row).
+//! - `Certificate_Row_State::Fn` and `Certificate_Section_Root::Fn` are thin
+//!   views over `Hosted::Certificate::Session. Struct::{Certificate_Row_State,
+//!   Section_Rows}` with the Maintain `Error_Digest::Certificate_Error`
+//!   convention and the Maintain `Merkle::Root` fold.
 //!
 //! ## Limits
 //!
-//! - `None` falls through to the canonical `Hosted::Certificate` verifier.
+//! - `None` falls through to the canonical `Hosted::Certificate` verifier; the
+//!   KnowledgeDCE composite-glob policy lives in `Derived_Resolver`.
 
 pub mod Certificate_Row;
 
 pub mod Certificate_Row_State;
 
 pub mod Certificate_Section_Root;
-
-pub mod Certificate_Uses_Knowledge_DCE;
-
-pub mod Compute_Certificate_Row;
-
-pub mod Knowledge_DCE_Digests;

@@ -153,7 +153,7 @@ fn Emit_Prepared(
 
 /// SHA-256 of one source directory tree through the shared provenance digest.
 fn Directory_Material(LandRoot: &Path, Relative: &str) -> String {
-	::Generator::Provenance::Digest::Tree::Directory::Fn(&LandRoot.join(Relative))
+	Hosted::Digest::Tree::Directory(&LandRoot.join(Relative))
 		.map(|(SHA, _)| SHA)
 		.unwrap_or_default()
 }

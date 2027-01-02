@@ -2,7 +2,7 @@
 
 /// SHA-256 over the declared input rows in declaration order, including
 /// symbolic declarations (which carry no digest but still identify the
-/// generator's input contract).
+/// generator's input contract), folded through `Hosted::Digest::Parts`.
 ///
 /// This is the input identity a stage cache records for a generator or
 /// derivation whose inputs are declared in the typed registry ledger.
@@ -25,7 +25,7 @@ pub fn Fn(Root: &Path, Declared: &[&str]) -> String {
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Hosted::Stage::Digest_Parts(&Refs)
+	Hosted::Digest::Parts::Fn(&Refs)
 }
 
 use crate::Provenance::Digest::Declared::Input_With::Fn as Input_With;

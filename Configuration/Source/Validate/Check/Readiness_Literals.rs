@@ -187,17 +187,7 @@ const TS_Timer_Tokens: &[&str] = &["setInterval(", "setTimeout("];
 /// File suffixes scanned under directory roots.
 const Extensions: &[&str] = &[".ts", ".tsx", ".astro", ".rs"];
 
-/// Directory names never descended into while scanning readiness roots.
-const Ignore_Directories: &[&str] = &[
-	"node_modules",
-	"Target",
-	"target",
-	"Generated",
-	"generated",
-	"Documentation",
-	"dist",
-	".git",
-];
+
 
 /// Report new raw timers and numeric timeout/retry literals in readiness paths
 /// and ratchet the removal-only legacy baseline.
@@ -217,7 +207,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Walk_Options = Walk_Options {
 		Extensions: Some(Extensions),
 
-		Ignore_Directories,
+		Ignore_Directories: Hosted::Scan::Policy::First_Party_Source.Skip_Directories(),
 
 		Ignore_File: None,
 

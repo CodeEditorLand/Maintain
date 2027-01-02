@@ -172,7 +172,7 @@ pub fn Profiles() -> Vec<ProfileRow> {
 		.collect()
 }
 
-/// The documented gate expressions emitted into the report and projections.
+/// The documented gate expressions carried on the computed graph.
 pub fn Gates() -> Vec<GateDefinition> {
 	vec![
 		GateDefinition {

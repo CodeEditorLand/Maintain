@@ -315,12 +315,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Walk_Options = Walk_Options {
 		Extensions: Some(&[".rs"]),
 
-		Ignore_Directories: &[
-			"Target",
-			"node_modules",
-			"Generated",
-			"Documentation",
-		],
+		Ignore_Directories: Hosted::Scan::Policy::Rust_Generated_Documentation.Skip_Directories(),
 
 		Ignore_File: Some(&Ignore_Test),
 
@@ -486,13 +481,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 			".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".astro",
 		]),
 
-		Ignore_Directories: &[
-			"Target",
-			"node_modules",
-			"Generated",
-			"dist",
-			"Documentation",
-		],
+		Ignore_Directories: Hosted::Scan::Policy::Client_Generated_Documentation.Skip_Directories(),
 
 		Ignore_File: Some(&Ignore_Client),
 

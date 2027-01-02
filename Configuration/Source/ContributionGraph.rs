@@ -25,6 +25,9 @@
 //! - The graph is static: runtime `executeCommand` calls and dynamic
 //!   `setContext` writes are not consumer edges, so orphans are review
 //!   candidates, never automatic deletions.
+//! - `DCE::Emit(Root)` derives the facts and compiled profile descriptors,
+//!   validates the typed plan and writes the generated table write-if-changed;
+//!   the `Maintain ContributionGraph Emit` CLI verb exposes it.
 //! - The plan never deletes or rewrites a module; it only feeds Rest's opt-in
 //!   `LAND_CONTRIBUTION_DCE` pass, which blanks a module through `Disable::Fn`
 //!   only after the guard proves no compiled module imports or references it.

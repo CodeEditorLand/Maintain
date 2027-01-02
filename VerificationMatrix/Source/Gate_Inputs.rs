@@ -43,11 +43,6 @@ pub fn Fn() -> &'static [Gate_Input] {
 					Inputs: Inputs("ProfileMatrixCheck"),
 				},
 				Gate_Input {
-					Name: "BuildEnvReadCheck",
-
-					Inputs: Inputs("BuildEnvReadCheck"),
-				},
-				Gate_Input {
 					Name: "MountainSourceGeneratedCheck",
 
 					Inputs: Inputs("MountainSourceGeneratedCheck"),
@@ -95,7 +90,6 @@ static NAMES: &[&'static str] = &[
 	"DTOParity",
 	"TemplateCheck",
 	"ProfileMatrixCheck",
-	"BuildEnvReadCheck",
 	"MountainSourceGeneratedCheck",
 	"TrackModelCheck",
 	"VerificationMatrixCheck",
@@ -179,15 +173,6 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 
 			for Extra in [
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Profile_Matrix_Check.rs"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
-		"BuildEnvReadCheck" => {
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs"),
-				Declare_File("Element"),
-				Declare_File("Substrate"),
 			] {
 				Push(&mut Out, Extra);
 			}

@@ -1,10 +1,10 @@
-//! # Tools::TauriSurface::Manifest::Input::Rows: the declared direct input rows of the Tauri surface certificate: one `File` row per declared input file and one `Directory` row per declared input tree, digested by `Provenance::Digest::Tree::Directory::Fn`. Missing optional inputs are skipped; duplicate declarations keep their first position.
+//! # Tools::TauriSurface::Manifest::Input::Rows: the declared direct input rows of the Tauri surface certificate: one `File` row per declared input file and one `Directory` row per declared input tree, digested by `Hosted::Digest::Tree::Directory`. Missing optional inputs are skipped; duplicate declarations keep their first position.
 //!
 //! ## Contract
 //!
 //! - `Fn`: The declared direct input rows of the Tauri surface certificate: one
 //!   `File` row per declared input file and one `Directory` row per declared
-//!   input tree, digested by `Provenance::Digest::Tree::Directory::Fn`. Missing optional
+//!   input tree, digested by `Hosted::Digest::Tree::Directory`. Missing optional
 //!   inputs are skipped; duplicate declarations keep their first position.
 //!
 //! ## Limits
@@ -14,7 +14,7 @@
 
 /// The declared direct input rows of the Tauri surface certificate: one
 /// `File` row per declared input file and one `Directory` row per declared
-/// input tree, digested by `Provenance::Digest::Tree::Directory::Fn`. Missing optional
+/// input tree, digested by `Hosted::Digest::Tree::Directory`. Missing optional
 /// inputs are skipped; duplicate declarations keep their first position.
 ///
 /// # Errors
@@ -58,7 +58,7 @@ pub fn Fn(
 			}
 		} else if At.is_dir() {
 			if let Ok((SHA, Bytes)) =
-				::Generator::Provenance::Digest::Tree::Directory::Fn(&At)
+				Hosted::Digest::Tree::Directory(&At)
 			{
 				Rows.push(Hosted::Certificate::DigestRow {
 					Path: Relative,

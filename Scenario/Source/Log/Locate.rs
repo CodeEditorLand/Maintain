@@ -54,18 +54,19 @@ pub struct Environment {
 impl Environment {
 	/// Reads the locator environment from the current process.
 	pub fn Current() -> Self {
-		let Read = |Name: &str| std::env::var(Name).ok();
+		let Read = |Name: &str| Hosted::Environment::Read::String(Name);
 
 		Self {
-			App_Data: Read("APPDATA"),
+			App_Data: Read(Hosted::Environment::Typed::APPDATA),
 
 			Local_App_Data: Read("LOCALAPPDATA"),
 
 			Temporary: Read("TEMP").or_else(|| Read("TMP")),
 
-			User_Profile: Read("USERPROFILE").or_else(|| Read("HOME")),
+			User_Profile: Read("USERPROFILE")
+				.or_else(|| Read(Hosted::Environment::Typed::HOME)),
 
-			Land_Logs_Directory: Read("LAND_LOGS_DIR"),
+			Land_Logs_Directory: Read(Hosted::Environment::Typed::LAND_LOGS_DIR),
 		}
 	}
 }

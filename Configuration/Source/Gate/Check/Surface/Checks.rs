@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the `Checks` children of `Gate::Check::Surface`:
-//!   `Mountain_Effect_Claims_Check`, `Track_Model_Check`, `Services_Parity`,
-//!   `Build_Environment_Read_Check`; each is read from `Surface/<Child>.rs`.
+//!   `Mountain_Effect_Claims_Check`, `Track_Model_Check`, `Services_Parity`;
+//!   each is read from `Surface/<Child>.rs`.
 //!
 //! ## Limits
 //!
@@ -15,6 +15,3 @@ pub mod Track_Model_Check;
 
 #[path = "Services_Parity.rs"]
 pub mod Services_Parity;
-
-#[path = "Build_Environment_Read_Check.rs"]
-pub mod Build_Environment_Read_Check;

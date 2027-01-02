@@ -436,6 +436,11 @@ pub fn Publish(Root: &Path) -> Result<bool, String> {
 
 			let Input_Digest = ::Generator::Stage::Digest_Derived_Rows(&New);
 
+			let Generation_Selector =
+				Common::Profile::Layout::Build::StoreFile::Derived_Selector(
+					Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
+				);
+
 			let Identity = Hosted::Stage::Cache::Identity::New(
 				"maintain-registry-projection",
 				"publish",
@@ -448,10 +453,7 @@ pub fn Publish(Root: &Path) -> Result<bool, String> {
 			.With_Configuration(
 				&::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 					("stage", "maintain-registry-projection"),
-					(
-						"section",
-						"Target/Knowledge.redb#DerivedGenerationRegistry",
-					),
+					("section", Generation_Selector.as_str()),
 				]),
 			);
 
@@ -518,9 +520,14 @@ pub fn Publish(Root: &Path) -> Result<bool, String> {
 			let mut Output_Digest = None;
 
 			if Outcome.is_ok() {
+				let Generation_Selector =
+					Common::Profile::Layout::Build::StoreFile::Derived_Selector(
+						Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
+					);
+
 				let Outputs = ::Generator::Provenance::Digest::Declared::Outputs::Fn(
 					Root,
-					&["Target/Knowledge.redb#DerivedGenerationRegistry"],
+					&[Generation_Selector.as_str()],
 				);
 
 				let Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);

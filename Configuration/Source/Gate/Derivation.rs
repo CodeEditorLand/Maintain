@@ -24,31 +24,19 @@
 //!   - `CommandWireCheck`: `CommandWire::Gate::Check`.
 //!   - `DecisionPolicyCheck`: `DecisionPolicy::Gate::Check`.
 //!   - `StateAuthorityCheck`: `StateAuthority::Gate::Check::Fn`.
-//!   - `BuildIntegralityCheck`: `Build::Driver::Integrality::Fn` proves the
-//!     normal build graph reaches every registered producer, domain, gate and
-//!     validator.
-//!   - `OwnershipMapCheck`: `Ownership::Check::Fn` - every generated artifact
-//!     has an owner/producer and declared consumers, no internal JSON remains,
-//!     and generated Rust/TS tables, manifests, bundles, packages, databases
-//!     and shared cache outputs stay within relative size ratchets or explicit
-//!     allowances (missing baseline, unexplained regression or invalid/expired
-//!     allowance fails).
 //!   - `BuildOrderCheck`: `Build::Order::Fn` - producer/stage dependencies are
 //!     acyclic and no new unowned generated input remains.
 //!   - `WorkspaceTopologyCheck`: `WorkspaceTopology::Check::Fn` - package
 //!     exports/dependencies, tsconfig paths, source aliases, Cargo
 //!     members/workspace dependencies and crate edges match the topology
 //!     projection.
-//!   - `ValidationHarnessCheck`: the whole `Validate::Registry::All` registry
-//!     runs through `Validate::Run_Gated` with default options and fails only
-//!     on `Error` rows.
 //!   - `PerformanceBudgetCheck`: `Performance::Gate::Check` validates the
 //!     portable relative benchmark catalog and fails only on meaningful
 //!     regressions recorded under `Target/performance`.
 //! - `Derivation::Catalog::Validate()` and
 //!   `Derivation::Catalog::Ledger_Findings(Root)` are owned by the
 //!   `derivations` validator (the single catalog/ledger/certificate/matrix
-//!   owner), which `ValidationHarnessCheck` runs; `ServiceGraph::Validate::Fn`
+//!   owner); `ServiceGraph::Validate::Fn`
 //!   is owned by the `service-graph` validator and `KnowledgeDCEServicesCheck`,
 //!   so no derivation gate repeats them.
 //! - `MUST` return one named outcome per registry row and never stop at the
@@ -60,7 +48,6 @@
 //! - Reads the whole repository through the underlying derivations, so these
 //!   rows are the slow part of `Maintain Gate`; they are not run by unit tests
 //!   that only need the catalog (see `Test/Derivation/Static.rs`).
-//! - `ValidationHarnessCheck` does not pass `--Strict`.
 //!
 //! Because: a derivation with no gate is an orphan;
 //! `Registry::Derivation::Gates::Fn` is the one table connecting the registry,

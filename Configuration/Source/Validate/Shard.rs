@@ -89,12 +89,15 @@ pub fn Of_Section(Section: &str) -> Vec<String> {
 		return Vec::new();
 	}
 
-	if Raw == "Target/Knowledge.redb" || Raw == "Knowledge.redb" {
+	if Raw == Common::Profile::Layout::Build::StoreFile::Const
+		|| Raw == "Knowledge.redb"
+	{
 		return Names();
 	}
 
-	let Section =
-		Raw.strip_prefix("Target/Knowledge.redb#").unwrap_or(Raw).trim();
+	let Section = Common::Profile::Layout::Build::StoreFile::Strip_Selector(Raw)
+		.unwrap_or(Raw)
+		.trim();
 
 	if Section.is_empty() {
 		return Names();
@@ -129,9 +132,7 @@ pub fn Of_Path(Path: &str) -> Vec<String> {
 		return Vec::new();
 	}
 
-	if Path == "Target/Knowledge.redb"
-		|| Path.starts_with("Target/Knowledge.redb#")
-	{
+	if Common::Profile::Layout::Build::StoreFile::Is_Selector(Path) {
 		return Of_Section(&Path);
 	}
 
@@ -191,9 +192,7 @@ pub fn Of_Selector(Value: &str) -> Vec<String> {
 		return Vec::new();
 	}
 
-	if Clean == "Target/Knowledge.redb"
-		|| Clean.starts_with("Target/Knowledge.redb#")
-	{
+	if Common::Profile::Layout::Build::StoreFile::Is_Selector(Clean) {
 		return Of_Section(Clean);
 	}
 

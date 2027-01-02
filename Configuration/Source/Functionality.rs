@@ -294,7 +294,7 @@ pub fn Project_Feature_Matrix(
 				FunctionalityFamily::Enum::Store,
 				FunctionalityPlane::Enum::Build,
 				"Rest",
-				"Target/Knowledge.redb",
+				Common::Profile::Layout::Build::StoreFile::Const,
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Store)
 			.With_Generation(FunctionalityGeneration::Enum::Derived)

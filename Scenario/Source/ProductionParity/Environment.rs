@@ -397,7 +397,7 @@ pub fn Platform() -> BBTreeMap<String, String> {
 	let mut Environment: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Key in PLATFORM_KEYS {
-		if let Ok(Value) = std::env::var(Key) {
+		if let Some(Value) = Hosted::Environment::Read::String(Key) {
 			Environment.insert(Key.to_string(), Value);
 		}
 	}

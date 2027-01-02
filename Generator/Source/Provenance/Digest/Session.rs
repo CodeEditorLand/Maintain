@@ -1,84 +1,43 @@
-//! # Provenance::Digest::Session: one run's memoized provenance digest session
+//! # Provenance::Digest::Session: one run's memoized provenance digest session view
+//!
+//! ## Contract
+//!
+//! - `Struct<'a>` is a thin view over the one
+//!   `Hosted::Certificate::Session::Struct<'a, Derived_Resolver::Struct<'a>>`:
+//!   `New(Root, Option<&Snapshot>)` builds the Store::Derived resolver and the
+//!   Hosted session (which binds the shared `Hosted::Scan` cache and the
+//!   opt-in Scan-layout persistent file-digest policy).
+//! - Public methods forward to the Hosted owner: `Root`, `Input`/`Output`,
+//!   `Certificate_Row`, `Certificate_Row_State`, `Certificate_Section_Root` and
+//!   `Fresh_With_Session`; the file/directory/glob/section and certificate-row
+//!   memo maps are owned by `Hosted::Certificate::Session` (no second map or
+//!   compute path lives here).
+//! - `MUST` stay `Sync` for the bounded parallel manifest and check pools and
+//!   `MUST` preserve every row, state, section root and finding identity.
+//!
+//! ## Limits
+//!
+//! - Advisory process cache only; a changed byte is always observed by the next
+//!   session. Domain policy (snapshot, KnowledgeDCE composite globs, sections)
+//!   stays with `Derived_Resolver` and `Section`.
 
-/// One run's memoized provenance digest session.
-///
-/// A session computes each declared input, output, section, file, directory,
-/// glob and certificate row digest at most once, so the manifest build,
-/// certificate freshness check and manifest comparison of one provenance
-/// operation share one walk of the tree and one read of each derived section.
-/// A session is scoped to one read-only operation over one `Store::Derived`
-/// snapshot: its own maps persist nothing, so a changed byte is always
-/// observed by the next session. File digests delegate to the persistent
-/// metadata-validated `Hosted::Derivation::Incremental::File_Digest_With`
-/// owner rooted at the shared scan-cache family directory when the shared
-/// cache is enabled (the stamp validates every reuse), and the session binds
-/// the shared `Hosted::Scan` persistent cache so directory manifests and
-/// parsed metadata reuse across runs. Mutex-backed maps keep the session
-/// `Sync` for the bounded parallel manifest and check pools.
 pub struct Struct<'a> {
-	Root: &'a Path,
-
-	Snapshot: Option<&'a Store::Derived::Read::Snapshot::ReadSnapshotType>,
-
-	Persistent: Option<Hosted::Derivation::Incremental::Policy>,
-
-	Inputs: std::sync::Mutex<
-		BBTreeMap<
-			String,
-			ModelDigest_RowRow,
-		>,
+	Inner: Hosted::Certificate::Session::Struct<
+		'a,
+		Derived_Resolver::Struct<'a>,
 	>,
-
-	Outputs: std::sync::Mutex<
-		BBTreeMap<
-			String,
-			ModelDigest_RowRow,
-		>,
-	>,
-
-	Files: std::sync::Mutex<
-		BBTreeMap<String, Option<(String, u64)>>,
-	>,
-
-	Directories: std::sync::Mutex<
-		BBTreeMap<String, Option<(String, u64)>>,
-	>,
-
-	Globs: std::sync::Mutex<
-		BBTreeMap<String, Option<(String, u64)>>,
-	>,
-
-	Sections: std::sync::Mutex<
-		BBTreeMap<
-			String,
-			Option<Result<(String, u64), String>>,
-		>,
-	>,
-
-	Certificate_Rows: std::sync::Mutex<
-		BBTreeMap<
-			String,
-			Option<Result<(String, u64), String>>,
-		>,
-	>,
-
-	Knowledge_DCE: std::sync::OnceLock<Option<BBTreeMap<String, String>>>,
 }
 
 pub mod Certificate;
-
-pub mod Certificate_Row_Path;
 
 pub mod Declared;
 
 pub mod Digests;
 
-pub mod Lock;
+pub mod Fresh_With_Session;
 
 pub mod New;
 
 pub mod Root;
 
-use bbtree::unsync::BBTreeMap;
-use crate::Provenance::Model::Digest_Row::ModelDigest_RowRow as ModelDigest_RowRow;
-use std::path::Path;
+use crate::Provenance::Digest::Certificate::Derived_Resolver;

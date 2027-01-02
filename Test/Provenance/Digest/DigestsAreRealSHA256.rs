@@ -8,7 +8,7 @@ fn DigestsAreRealSHA256() {
 	Write(&Root.join("One.txt"), "hello");
 
 	let (SHA, Bytes) =
-		::Generator::Provenance::Digest::Tree::File::Fn(&Root.join("One.txt"))
+		Hosted::Digest::Tree::File(&Root.join("One.txt"))
 			.expect("file digest");
 
 	assert_eq!(
@@ -22,10 +22,10 @@ fn DigestsAreRealSHA256() {
 
 	Write(&Root.join("Tree/sub/b.txt"), "b");
 
-	let First = ::Generator::Provenance::Digest::Tree::Directory::Fn(&Root.join("Tree"))
+	let First = Hosted::Digest::Tree::Directory(&Root.join("Tree"))
 		.expect("tree digest");
 
-	let Second = ::Generator::Provenance::Digest::Tree::Directory::Fn(&Root.join("Tree"))
+	let Second = Hosted::Digest::Tree::Directory(&Root.join("Tree"))
 		.expect("tree digest");
 
 	assert_eq!(First, Second, "directory digest is deterministic");
@@ -33,7 +33,7 @@ fn DigestsAreRealSHA256() {
 	Write(&Root.join("Tree/sub/b.txt"), "changed");
 
 	let Changed =
-		::Generator::Provenance::Digest::Tree::Directory::Fn(&Root.join("Tree"))
+		Hosted::Digest::Tree::Directory(&Root.join("Tree"))
 			.expect("tree digest");
 
 	assert_ne!(First.0, Changed.0, "a changed leaf changes the tree digest");

@@ -17,12 +17,12 @@ impl Struct {
 			.get("extension_source")
 			.map(PathBuf::from)
 			.unwrap_or_else(|| {
-				std::env::var("USERPROFILE")
-					.or_else(|_| std::env::var("HOME"))
+				Hosted::Environment::Read::String("USERPROFILE")
+					.or_else(|| Hosted::Environment::Typed::ReadHomeDirectory())
 					.map(|Home| {
 						Path::new(&Home).join(".fiddee").join("extensions")
 					})
-					.unwrap_or_else(|_| {
+					.unwrap_or_else(|| {
 						PathBuf::from(".fiddee").join("extensions")
 					})
 			})

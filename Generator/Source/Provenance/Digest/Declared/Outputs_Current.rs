@@ -2,6 +2,8 @@
 
 /// Whether every recorded declared output still exists with its recorded
 /// digest; an empty recorded list is `Missing` because it proves no output.
+/// Thin view over `Hosted::Certificate::Output_State::Check` with the Maintain
+/// ledger vocabulary and `Derived_Resolver`.
 pub fn Fn(
 	Root: &Path,
 
@@ -18,24 +20,32 @@ pub fn Fn(
 			false => None,
 		};
 
-	let mut State = Hosted::Stage::Cache::Output_State::Current;
+	let Resolver = Derived_Resolver::Struct::New(Root, Snapshot.as_ref());
 
-	for Each in Outputs {
-		let Row = Output_With(Root, &Each.At, Snapshot.as_ref());
+	let Source = Hosted::Certificate::Declared::Resolver_Source::New(&Resolver);
 
-		if Row.Kind == "Missing" {
-			return Hosted::Stage::Cache::Output_State::Missing;
-		}
+	match Hosted::Certificate::Output_State::Check(
+		Root,
+		&Source,
+		&Vocabulary,
+		Outputs,
+	) {
+		Hosted::Certificate::Output_State::State::Current => {
+			Hosted::Stage::Cache::Output_State::Current
+		},
 
-		if Row.SHA256 != Each.Digest {
-			State = Hosted::Stage::Cache::Output_State::Changed;
-		}
+		Hosted::Certificate::Output_State::State::Missing => {
+			Hosted::Stage::Cache::Output_State::Missing
+		},
+
+		Hosted::Certificate::Output_State::State::Changed => {
+			Hosted::Stage::Cache::Output_State::Changed
+		},
 	}
-
-	State
 }
 
-use crate::Provenance::Digest::Declared::Output_With::Fn as Output_With;
+use crate::Provenance::Digest::Certificate::Derived_Resolver;
+use crate::Provenance::Digest::Declared::Vocabulary;
 use crate::Provenance::Digest::Section::Derived_Path::Fn as Derived_Section_Path;
 use crate::Provenance::Digest::Section::Open_Derived_Snapshot::Fn as Open_Derived_Snapshot;
 use std::path::Path;

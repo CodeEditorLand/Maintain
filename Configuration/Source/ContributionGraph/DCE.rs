@@ -17,8 +17,12 @@
 //!   table `Element/Rest/Configuration/Generated/ContributionLiveness.rs`,
 //!   compiled into Rest (`Disable::Liveness::Table`) so Rest consumes typed
 //!   constants without depending on Maintain.
-//! - `Plan::Validate(&Plan) -> Result<(), String>`: structural invariants used
-//!   by `Gate::Check`.
+//! - `Plan::Validate(&Plan) -> Result<(), String>`: structural invariants checked
+//!   before the generated table is written.
+//! - `Output_Path`, `Table(Root)` and `Emit(Root)`: derive the plan from the
+//!   graph facts and compiled profile descriptors, validate it, render the
+//!   table and write `Element/Rest/Configuration/Generated/ContributionLiveness.rs`
+//!   write-if-changed.
 //!
 //! ## Limits
 //!
@@ -38,3 +42,31 @@ pub mod Plan;
 
 /// The deterministic Rust table renderer consumed by Rest.
 pub mod Render;
+
+/// Repository-relative path of the generated Rest liveness table.
+pub const Output_Path: &str =
+	"Element/Rest/Configuration/Generated/ContributionLiveness.rs";
+
+/// Derive the liveness plan and render the Rest Rust table for `Root`.
+pub fn Table(Root: &Path) -> Result<String, String> {
+	let Facts = ::ContributionGraph::Facts::Fn(Root)?;
+
+	let Profiles = super::Liveness::Profiles();
+
+	let Computed = super::Compute::Fn(&Facts, &Profiles);
+
+	let Derived = Plan::Fn(&Computed.Graph);
+
+	Plan::Validate(&Derived)?;
+
+	Ok(Render::Rust(&Derived))
+}
+
+/// Derive and write the generated Rest liveness table; answers whether it changed.
+pub fn Emit(Root: &Path) -> Result<bool, String> {
+	let Text = Table(Root)?;
+
+	Hosted::File::WriteChangedBytes::Fn(&Root.join(Output_Path), Text.as_bytes())
+}
+
+use std::path::Path;

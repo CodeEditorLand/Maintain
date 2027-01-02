@@ -11,4 +11,4 @@
 //!   contract.
 
 /// The knowledge store holding the typed `Store::Upstream::TauriConfig` rows.
-pub const Const: &str = "Target/Knowledge.redb";
+pub const Const: &str = Common::Profile::Layout::Build::StoreFile::Const;
