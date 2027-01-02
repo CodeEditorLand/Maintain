@@ -101,7 +101,7 @@ const Legacy_Files: &[Legacy_File] = &[
 		Reason: "Shared readiness gate/wait/queue defaults (30 s wait, 250 ms keyed retry, 40 retries); callers opt into explicit bounded retry and the default gate is event-only; candidate policy rows owned by the Sky readiness installer",
 	},
 	Legacy_File {
-		Path: "Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
+		Path: "Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace/Function/Bridge/InvokeMountainWithRetry.ts",
 
 		Timers: &[],
 
@@ -162,11 +162,11 @@ const Readiness_Roots: &[&str] = &[
 	"Element/Sky/Source/Workbench/Boot/Function",
 	"Element/Sky/Source/Function/Sky/Bridge/ServiceReadiness.ts",
 	"Element/Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts",
-	"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
+	"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace",
 	"Element/Sky/Source/Function/Sky/Bridge/InstallTaskService.ts",
 	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge",
 	"Element/Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts",
-	"Element/Sky/Source/Function/Sky/Bridge/InstallTests.ts",
+	"Element/Sky/Source/Function/Sky/Bridge/InstallTests",
 	"Element/Cocoon/Source/Protocol/Reverse/Language/Feature/Function/RetryMissingDocument.ts",
 	"Element/Cocoon/Source/Protocol/EditorFlow/Editor/Function/ResolveEditorIDForURI.ts",
 	"Element/Cocoon/Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.ts",

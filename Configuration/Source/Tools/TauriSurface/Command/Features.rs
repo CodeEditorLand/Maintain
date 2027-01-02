@@ -13,7 +13,7 @@
 ///
 /// Ungated handlers are always included; a `#[cfg(feature = "...")]`-gated
 /// handler is included when at least one of its feature names is in
-/// `EnabledFeatures`. `RenderArtifacts` still lists every gated handler
+/// `EnabledFeatures`. `Surface::Render::All::Fn` still lists every gated handler
 /// unconditionally (an inert allow entry for absent commands), so callers that
 /// want a profile-exact ACL projection can reuse this function instead of
 /// re-parsing the registration block.

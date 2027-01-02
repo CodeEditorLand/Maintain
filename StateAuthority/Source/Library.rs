@@ -106,6 +106,10 @@ const SkyBridgePath: &str = "Element/Sky/Source/Function/Sky/Bridge/Function/Ins
 /// native-RPC gate, the install site and the wildcard provider table.
 const LanguageFeaturesPath: &str = "Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Function/InstallLanguageFeatures.ts";
 
+/// Source path of the decomposed terminal installer leaf holding the
+/// native-RPC terminal ownership gate (`SkyTerminalAdapter`).
+const ProgressTerminalWorkSpacePath: &str = "Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace/Function/Provider/Refresh/RefreshTerminalProviders.ts";
+
 const SkyEventPath: &str = "Element/Wind/Source/IPC/SkyEvent.ts";
 
 /// Authored SkyBridgeAdapters policy that owns the adapter family channel rows
@@ -123,7 +127,7 @@ pub const Inputs: &[&str] = &[
 	"Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts",
 	"Element/Sky/Source/Function/Sky/Bridge/InstallDiagnostics.ts",
 	"Element/Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts",
-	"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
+	ProgressTerminalWorkSpacePath,
 	LanguageFeaturesPath,
 	"Element/Sky/Source/Function/Sky/Bridge/InstallInlineCompletions.ts",
 	"Element/Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts",
@@ -1522,10 +1526,7 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 		&format!("{BridgeDirectory}/InstallTasksAndDecorations.ts"),
 	)?;
 
-	let Terminal = Read(
-		Root,
-		&format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"),
-	)?;
+	let Terminal = Read(Root, ProgressTerminalWorkSpacePath)?;
 
 	let LanguageFeatures = Read(Root, LanguageFeaturesPath)?;
 
@@ -1836,7 +1837,7 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 		Projections:vec![Projection {
 			Component:"Sky".to_string(),
 
-			Path:format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"),
+			Path:ProgressTerminalWorkSpacePath.to_string(),
 
 			Role:"DOM terminal relays; ext-host terminal ownership yielded to stock terminal bridge".to_string(),
 
@@ -1851,7 +1852,7 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 
 		RemovedSymbols:Vec::new(),
 
-		Mirrors:vec![Mirror(&format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"), "ext-host terminal state mirror", &format!("gated by {TerminalGateSymbol}() (yielded by earlier Sky lane)"))],
+		Mirrors:vec![Mirror(ProgressTerminalWorkSpacePath, "ext-host terminal state mirror", &format!("gated by {TerminalGateSymbol}() (yielded by earlier Sky lane)"))],
 
 		InstallSites:Vec::new(),
 	});
@@ -2918,11 +2919,8 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 			DomEvent: Some(String::from("cel:diagnostics:changed")),
 		}));
 
-		let Terminal = Read(
-			&Root,
-			&format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"),
-		)
-		.expect("terminal installer");
+		let Terminal = Read(&Root, ProgressTerminalWorkSpacePath)
+			.expect("terminal installer");
 
 		let TerminalGate = AdapterGateFactOf(&Terminal, &Policy.Families);
 

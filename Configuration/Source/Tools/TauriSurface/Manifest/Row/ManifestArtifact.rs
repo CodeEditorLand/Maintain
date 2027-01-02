@@ -1,8 +1,9 @@
-//! # Tools::TauriSurface::Manifest::Row::ManifestArtifact: one generated artefact's digest in a [`SurfaceManifest`].
+//! # Tools::TauriSurface::Manifest::Row::ManifestArtifact: one generated artefact's digest in a `Manifest::Row::SurfaceManifest::Struct`.
 //!
 //! ## Contract
 //!
-//! - `Struct`: One generated artefact's digest in a [`SurfaceManifest`].
+//! - `Struct`: One generated artefact's digest in a
+//!   `Manifest::Row::SurfaceManifest::Struct`.
 //! - `Fn`: validates one row body (wired through
 //!   `Common::Define_Notice_Kind!`).
 //! - `Type`: the canonical `ManifestArtifactKind` Container row; `As_Container`
@@ -13,7 +14,7 @@
 //! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
 //!   contract.
 
-/// One generated artefact's digest in a [`SurfaceManifest`].
+/// One generated artefact's digest in a `Manifest::Row::SurfaceManifest::Struct`.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
 	/// Repo-relative artefact path.

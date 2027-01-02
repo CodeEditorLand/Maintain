@@ -14,7 +14,7 @@
 ///
 /// # Errors
 ///
-/// Returns the same source/parse errors as [`RenderArtifacts`].
+/// Returns the same source/parse errors as `Surface::Render::All::Fn`.
 pub fn Fn(Root: &std::path::Path) -> Result<SurfaceManifest, String> {
 	let Rendered = RenderArtifacts(Root)?;
 

@@ -13,7 +13,7 @@
 /// Derive every profile projection from already-resolved surface inputs.
 ///
 /// Pure and deterministic: profile order comes from
-/// [`ResolvedProfileFeatures`], commands from [`CommandsForFeatures`], CSP
+/// `Profile::Resolve::Features::Fn`, commands from `Command::Features::Fn`, CSP
 /// from the caller-selected profile config pairs.
 pub fn Fn(
 	Resolved: &[(String, String, Vec<String>)],

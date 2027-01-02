@@ -41,7 +41,7 @@
 /// `DecodeBoundaryJSON`.
 const Legacy_Files: &[(&str, usize, &str)] = &[
 	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
+		"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace/Function/ShellIntegration/NotifyShellOSC.ts",
 		1,
 		"OSC 633 `EnvJSON` terminal shell-integration payload decoded from an escape sequence, not a DTO or protocol envelope; it is terminal-owner data with its own escaping and the shell environment may carry arbitrary keys/values, so DecodeBoundaryJSON would change its semantics; the file is also concurrently owned by the readiness-policy lane, so the patch stays with the terminal owner",
 	),

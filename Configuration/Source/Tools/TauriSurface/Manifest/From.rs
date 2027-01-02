@@ -1,8 +1,9 @@
-//! # Tools::TauriSurface::Manifest::From: derive the typed manifest from an already rendered [`Artifacts`] value.
+//! # Tools::TauriSurface::Manifest::From: derive the typed manifest from an already rendered `Surface::Artifacts::Struct` value.
 //!
 //! ## Contract
 //!
-//! - `Fn`: Derive the typed manifest from an already rendered [`Artifacts`]
+//! - `Fn`: Derive the typed manifest from an already rendered
+//!   `Surface::Artifacts::Struct`
 //!   value.
 //!
 //! ## Limits
@@ -10,7 +11,8 @@
 //! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
 //!   contract.
 
-/// Derive the typed manifest from an already rendered [`Artifacts`] value.
+/// Derive the typed manifest from an already rendered `Surface::Artifacts::Struct`
+/// value.
 ///
 /// # Errors
 ///

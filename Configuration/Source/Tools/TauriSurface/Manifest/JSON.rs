@@ -15,7 +15,7 @@
 ///
 /// # Errors
 ///
-/// Returns a source error from [`Manifest`] or a serialisation error.
+/// Returns a source error from `Manifest::Derive::Fn` or a serialisation error.
 pub fn Fn(Root: &std::path::Path) -> Result<String, String> {
 	let Manifest = Manifest(Root)?;
 
