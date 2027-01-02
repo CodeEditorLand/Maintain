@@ -12,7 +12,7 @@
 pub(in crate::Tools::TauriSurface) fn Fn(Expr: &syn::Expr, Rows: &mut Vec<MIMERow>) -> bool {
 	match Expr {
 		syn::Expr::Reference(Reference) => {
-			ExtractMIMEExpr(&Reference.expr, Rows)
+			Fn(&Reference.expr, Rows)
 		},
 
 		syn::Expr::Array(Array) => {
