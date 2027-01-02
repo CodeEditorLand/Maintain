@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `BuildVerbEnum`: the six subcommands `Build`, `ListProfiles`,
-//!   `ShowProfile`, `ValidateProfile`, `Resolve`, `Plan` and `Package`.
+//! - `BuildVerbEnum`: the subcommands `Build`, `ListProfiles`, `ShowProfile`,
+//!   `ValidateProfile`, `Resolve`, `Plan` and `Package`; the four shared
+//!   profile-inspection vertices flatten `Configuration::Profile::CLI::Selection`
+//!   args and map to its typed `Command`.
 //! - `MUST` every long flag and command name be written out in PascalCase; no
 //!   `rename_all`.
 //! - Refuses an invalid `--Profile` when
@@ -28,40 +30,29 @@ pub enum BuildVerbEnum {
 	/// List every available build profile.
 	#[command(name = "ListProfiles")]
 	ListProfiles {
-		/// Show detailed information for each profile.
-		#[arg(long = "Verbose", short = 'v', alias = "verbose")]
-		Verbose: bool,
+		#[command(flatten)]
+		Args: ListProfilesArgs,
 	},
 
 	/// Show the details of one build profile.
 	#[command(name = "ShowProfile")]
 	ShowProfile {
-		/// The profile to show.
-		Profile: String,
+		#[command(flatten)]
+		Args: ShowProfileArgs,
 	},
 
 	/// Validate one build profile.
 	#[command(name = "ValidateProfile")]
 	ValidateProfile {
-		/// The profile to validate.
-		Profile: String,
+		#[command(flatten)]
+		Args: ValidateProfileArgs,
 	},
 
 	/// Show the environment resolution of one profile.
 	#[command(name = "Resolve")]
 	Resolve {
-		/// The profile to resolve.
-		#[arg(long = "Profile", short = 'p', alias = "profile")]
-		Profile: String,
-
-		/// The output format.
-		#[arg(
-			long = "Format",
-			short = 'f',
-			default_value = "Table",
-			alias = "format"
-		)]
-		Format: Format::OutputFormat,
+		#[command(flatten)]
+		Args: ResolveArgs,
 	},
 
 	/// Print the canonical JSON build plan for one generated profile.
@@ -81,5 +72,38 @@ pub enum BuildVerbEnum {
 	},
 }
 
+impl BuildVerbEnum {
+	/// Map one shared profile-inspection vertex to its typed command.
+	pub(crate) fn Selection(&self) -> Option<Selection::Command> {
+		Some(match self {
+			Self::ListProfiles { Args } => {
+				Selection::Command::ListProfiles { Verbose: Args.Verbose }
+			},
+
+			Self::ShowProfile { Args } => Selection::Command::ShowProfile {
+				Profile: Args.Profile.clone(),
+			},
+
+			Self::ValidateProfile { Args } => Selection::Command::ValidateProfile {
+				Profile: Args.Profile.clone(),
+			},
+
+			Self::Resolve { Args } => Selection::Command::Resolve {
+				Profile: Args.Profile.clone(),
+				Format: Args.Format.clone(),
+			},
+
+			_ => return None,
+		})
+	}
+}
+
 use clap::Subcommand;
-use ::ConfigurationCore::{Output::Format, Parse::Profile};
+use ::ConfigurationCore::Parse::Profile;
+use crate::Configuration::Profile::CLI::Selection;
+use crate::Configuration::Profile::CLI::Selection::{
+	ListProfilesArgs,
+	ResolveArgs,
+	ShowProfileArgs,
+	ValidateProfileArgs,
+};

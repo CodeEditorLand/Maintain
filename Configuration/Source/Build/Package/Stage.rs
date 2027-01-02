@@ -236,7 +236,7 @@ pub fn Stage_Package(
 		(Ok(Result), Decision) => {
 			let Output_Digest =
 				Decision.Output_Digest.clone().unwrap_or_else(|| {
-					Hosted::Stage::Digest_Parts(&[
+					Hosted::Digest::Parts::Fn(&[
 						Result.Manifest_SHA256.as_str(),
 						Result.Sums_SHA256.as_str(),
 					])
@@ -407,7 +407,7 @@ fn Stage_Source_With_Decisions_Measured(
 		{
 			let Slot = format!(
 				"package-{}",
-				Hosted::Stage::Digest_Text(&Source.Package_Root)
+				Hosted::Digest::Text::Fn(&Source.Package_Root)
 			);
 
 			let Identity = Hosted::Stage::Cache::Identity::New(
@@ -661,23 +661,23 @@ fn Stage_Input_Digest(
 
 	Copy_Input: &str,
 ) -> String {
-	let Source_Digest = Hosted::Stage::Digest_Text(&format!("{:?}", Source));
+	let Source_Digest = Hosted::Digest::Text::Fn(&format!("{:?}", Source));
 
 	let Plan_Projection =
 		serde_json::to_string(&Plan_Metadata::From_Plan(Plan))
 			.unwrap_or_default();
 
-	let Plan_Digest = Hosted::Stage::Digest_Text(&Plan_Projection);
+	let Plan_Digest = Hosted::Digest::Text::Fn(&Plan_Projection);
 
 	let Product_Digest =
 		match ::CodegenProduct::Product::Read::Fn(Path::new(&Source.Land_Root))
 		{
-			Ok(Document) => Hosted::Stage::Digest_Text(&Document.Text),
+			Ok(Document) => Hosted::Digest::Text::Fn(&Document.Text),
 
 			Err(_) => String::from("absent"),
 		};
 
-	Hosted::Stage::Digest_Parts(&[
+	Hosted::Digest::Parts::Fn(&[
 		"land.package-stage-input/1",
 		&Source_Digest,
 		Copy_Input,
@@ -694,7 +694,7 @@ fn Stage_Output_Digest(
 
 	App_Digest: &str,
 ) -> String {
-	Hosted::Stage::Digest_Parts(&[
+	Hosted::Digest::Parts::Fn(&[
 		"land.package-stage-output/1",
 		Manifest_SHA256,
 		Sums_SHA256,
@@ -906,7 +906,7 @@ fn Materialize(
 		let Input_Digest = Copy_Plan.Input_Digest.clone();
 
 		let Slot =
-			format!("app-{}", Hosted::Stage::Digest_Text(&Source.Package_Root));
+			format!("app-{}", Hosted::Digest::Text::Fn(&Source.Package_Root));
 
 		let Identity = Hosted::Stage::Cache::Identity::New(
 			"maintain-package-copy",

@@ -31,23 +31,13 @@ pub(crate) fn Fn(
 	// The same explicit override pairs `Maintain Build` hands the canonical
 	// resolver, so a conflicting `--Env` or flag is refused by the one plan
 	// instead of silently diverging from the build.
-	let mut Plan_Overrides = Argument.EnvironmentOverride.clone();
-
-	if let Some(Value) = &Argument.Environment {
-		Plan_Overrides.push((String::from("NODE_ENV"), Value.clone()));
-	}
-
-	if let Some(Value) = &Argument.NodeVersion {
-		Plan_Overrides.push((String::from("NODE_VERSION"), Value.clone()));
-	}
-
-	if let Some(Value) = &Argument.Dependency {
-		Plan_Overrides.push((String::from("Dependency"), Value.clone()));
-	}
-
-	if let Some(Value) = &Argument.Workbench {
-		Plan_Overrides.push((Value.clone(), String::from("true")));
-	}
+	let Plan_Overrides = crate::Configuration::Profile::CLI::Merge::Flags::Plan_Pairs(
+		&Argument.EnvironmentOverride,
+		&Argument.Workbench,
+		&Argument.NodeVersion,
+		&Argument.Environment,
+		&Argument.Dependency,
+	);
 
 	// `Build::Resolution::Plan` is the one resolver: it follows the profile
 	// alias, selects the `-reactor` variation, resolves the Route row, the
@@ -73,38 +63,22 @@ pub(crate) fn Fn(
 	// Resolve the environment with the dual-path merge, keeping the run-only
 	// shell vocabulary and `--MergeEnv` switch.
 	let mut EnvironmentVariables =
-		crate::Configuration::Profile::CLI::Merge::Dual::Fn(
+		crate::Configuration::Profile::CLI::Merge::Prepare::Fn(
 			Entry,
 			Config,
-			Argument.MergeEnvironment,
-			&Argument.EnvironmentOverride,
 			crate::Run::Setup::CLI::Resolve::Relevant::Fn,
+			crate::Configuration::Profile::CLI::Merge::Prepare::Settings {
+				Merge_Environment: Argument.MergeEnvironment,
+				Environment_Override: &Argument.EnvironmentOverride,
+				Workbench: &Argument.Workbench,
+				Node_Version: &Argument.NodeVersion,
+				Environment_Name: &Argument.Environment,
+				Dependency: &Argument.Dependency,
+				Supplied: &[],
+				Profile: &Resolved,
+				Has_Features: Entry.Features.is_some(),
+			},
 		);
-
-	// The compiler every profile uses unless a later layer says otherwise, as
-	// in `Build`: a profile, a template or `--Env Compiler=...` still wins.
-	EnvironmentVariables
-		.entry("Compiler".to_string())
-		.or_insert_with(|| "Rest".to_string());
-
-	// Apply the explicit flag overrides.
-	let mut EnvironmentVariables =
-		crate::Configuration::Profile::CLI::Merge::Overrides::Fn(
-			EnvironmentVariables,
-			&Argument.Workbench,
-			&Argument.NodeVersion,
-			&Argument.Environment,
-			&Argument.Dependency,
-		);
-
-	// Route-only profiles (and configured profiles without a feature set) have
-	// no profile environment of their own. Give them the same build defaults
-	// `Build` supplies, without overriding a profile, template or CLI value.
-	crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn(
-		&Resolved,
-		Entry.Features.is_some(),
-		&mut EnvironmentVariables,
-	);
 
 	// Publish the canonical Route row, LandBundle* Decision row, Cargo
 	// features, icon key and Air features from the resolved plan, so the dev

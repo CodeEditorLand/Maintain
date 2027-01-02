@@ -1,7 +1,7 @@
 //! # Runtime::Root::Fn::Fn: walk up until the Land root is found
 
 /// Walk up from `MAINTAIN_ROOT`, or the working directory, until the Land
-/// root is found.
+/// root is found (through `Hosted::Workspace::Root::Walk`).
 ///
 /// # Errors
 ///
@@ -26,25 +26,17 @@ pub fn Fn() -> ErrorResultType<PathBuf> {
 			)
 		})?;
 
-	let mut Candidate =
+	let Candidate =
 		dunce::canonicalize(&Start).map_err(RuntimeErrorEnum::IO)?;
 
-	loop {
-		if Candidate.join(super::Marker::Const).is_file() {
-			return Ok(Candidate);
-		}
+	match Hosted::Workspace::Root::Walk(&Candidate) {
+		Some(Root) => Ok(Root),
 
-		match Candidate.parent() {
-			Some(Parent) => Candidate = Parent.to_path_buf(),
-
-			None => {
-				return Err(RuntimeErrorEnum::Refused(format!(
-					"no {} above {}",
-					super::Marker::Const,
-					Start.display()
-				)));
-			},
-		}
+		None => Err(RuntimeErrorEnum::Refused(format!(
+			"no {} above {}",
+			super::Marker::Const,
+			Start.display()
+		))),
 	}
 }
 

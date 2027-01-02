@@ -39,20 +39,20 @@ fn Shared_Outcome_Cache_Ledger_Spans_Validate_Gate_Test_And_Invalidates() {
 			Incremental::Content_Digest(Root, "shared owner", "Element/Common")
 				.expect("owner row");
 
-		let Input = Hosted::Stage::Digest_Parts(&[
+		let Input = Hosted::Digest::Parts::Fn(&[
 			Stage,
 			Name,
 			Row.Kind.as_str(),
 			Row.SHA256.as_str(),
 		]);
 
-		let Owner = Hosted::Stage::Digest_Parts(&[
+		let Owner = Hosted::Digest::Parts::Fn(&[
 			Owner_Row.Kind.as_str(),
 			Owner_Row.SHA256.as_str(),
 		]);
 
 		let Generator =
-			Hosted::Stage::Digest_Parts(&["shared-test", Stage, Name]);
+			Hosted::Digest::Parts::Fn(&["shared-test", Stage, Name]);
 
 		let Configuration = Incremental::Configuration_Digest(
 			Stage,
@@ -216,7 +216,7 @@ fn Shared_Outcome_Cache_Ledger_Spans_Validate_Gate_Test_And_Invalidates() {
 	let Foreign_Outputs = vec![Hosted::Stage::Cache::Output {
 		At: String::from("derivation:Other#Output"),
 
-		Digest: Hosted::Stage::Digest_Parts(&["other"]),
+		Digest: Hosted::Digest::Parts::Fn(&["other"]),
 	}];
 
 	let Foreign_Digest = Hosted::Stage::Cache::Digest_Outputs(&Foreign_Outputs);

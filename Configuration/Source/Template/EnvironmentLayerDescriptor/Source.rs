@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Layers::Fn() -> &'static [Layer]`: every layered `.env.Land*` file in
+//! - `Layers::Table::Fn() -> &'static [Layer]`: every layered `.env.Land*` file in
 //!   projection order, each with its ordered `Chunk` rows and its `.Sample`
 //!   fallback relation (`Same`, `Own` or `Absent`); every key/value pair is a
 //!   typed `Entry` row and every prose block is a `Text` row, so one authored

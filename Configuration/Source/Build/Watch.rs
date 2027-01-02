@@ -165,7 +165,10 @@ pub fn Skipped(Path: &str) -> bool {
 		return true;
 	}
 
-	if Trimmed.starts_with(".config/land/generated/") {
+	if Trimmed
+		.strip_prefix(Common::Profile::Layout::Build::GeneratedDirectory::Const)
+		.is_some_and(|Rest| Rest.starts_with('/'))
+	{
 		return true;
 	}
 

@@ -1342,9 +1342,9 @@ fn Scan_Incremental(
 		// directory walks are independent and I/O-latency bound, and the
 		// ordered map returns one size per session in the order the sequential
 		// loop used, so candidate bytes and the sorted report are identical.
-		let Sizes = Hosted::Derivation::Incremental::Parallel_Map(
+		let Sizes = Hosted::Execution::Parallel::Parallel_Map(
 			&Stale,
-			Hosted::Derivation::Incremental::Workers(),
+			Hosted::Execution::Worker::Derivation_Workers(),
 			|_Index, (_Crate, Session)| DirBytes(&Session.Full),
 		);
 
@@ -1451,9 +1451,9 @@ fn Scan_Temp(TargetDir: &Path) -> Option<SectionReport> {
 		Discovered.push((Name, Full, IsDirectory, Mtime));
 	}
 
-	let Sizes = Hosted::Derivation::Incremental::Parallel_Map(
+	let Sizes = Hosted::Execution::Parallel::Parallel_Map(
 		&Discovered,
-		Hosted::Derivation::Incremental::Workers(),
+		Hosted::Execution::Worker::Derivation_Workers(),
 		|_Index, (_Name, Full, IsDirectory, _Mtime)| {
 			if *IsDirectory {
 				DirBytes(Full)

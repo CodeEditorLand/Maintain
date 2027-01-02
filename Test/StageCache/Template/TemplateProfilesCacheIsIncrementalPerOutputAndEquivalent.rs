@@ -129,14 +129,15 @@ fn TemplateProfilesCacheIsIncrementalPerOutputAndEquivalent() {
 		true
 	);
 
-	let Left =
-		Hosted::Digest::Tree::Directory(&Root.join(".config/land/generated"))
-			.expect("incremental profile tree")
-			.0;
+	let Left = Hosted::Digest::Tree::Directory(&Root.join(
+		Common::Profile::Layout::Build::GeneratedDirectory::Const,
+	))
+	.expect("incremental profile tree")
+	.0;
 
-	let Right = Hosted::Digest::Tree::Directory(
-		&Fresh.Root.join(".config/land/generated"),
-	)
+	let Right = Hosted::Digest::Tree::Directory(&Fresh.Root.join(
+		Common::Profile::Layout::Build::GeneratedDirectory::Const,
+	))
 	.expect("fresh profile tree")
 	.0;
 

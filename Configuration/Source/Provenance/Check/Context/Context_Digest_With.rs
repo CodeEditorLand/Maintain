@@ -88,7 +88,7 @@ pub fn Fn(
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Hosted::Stage::Digest_Parts(&Refs)
+	Hosted::Digest::Parts::Fn(&Refs)
 }
 
 use std::path::Path;

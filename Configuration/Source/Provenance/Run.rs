@@ -348,21 +348,21 @@ fn Run_Check(Root: &Path) -> Run_Result {
 			None => String::from("missing"),
 		};
 
-		let Check_Input = Hosted::Stage::Digest_Parts(&[
+		let Check_Input = Hosted::Digest::Parts::Fn(&[
 			"land.provenance-check-input/1",
 			Derived.Input.0.as_str(),
 			Stored_Digest.as_str(),
 			Context_Digest.as_str(),
 		]);
 
-		let Check_Owner = Hosted::Stage::Digest_Parts(&[
+		let Check_Owner = Hosted::Digest::Parts::Fn(&[
 			"land.provenance-check-owner/1",
 			Contract::Domain_ID,
 			Contract::Domain_Version,
 			Contract::Manifest_Schema,
 		]);
 
-		let Check_Generator = Hosted::Stage::Digest_Parts(&[
+		let Check_Generator = Hosted::Digest::Parts::Fn(&[
 			"land.provenance-check-generator/1",
 			Hosted::Certificate::Schema,
 			Hosted::Derivation::MachineVersion,

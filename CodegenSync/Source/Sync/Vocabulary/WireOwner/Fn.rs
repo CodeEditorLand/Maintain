@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot, HandlerRows) -> Type<Rows>`: classify every Common IPC wire
-//!   from the existing owners (handler rows, Mountain dispatcher arms,
-//!   FeatureCore tier defaults, Cocoon bridge and typed disable rows) and map
-//!   every distinct Rest stock channel to its Land wire domain/alias or typed
-//!   disable row.
+//! - `Fn(LandRoot, HandlerRows) -> Type<Rows>`: derive every per-wire owner row
+//!   from the canonical `Common::IPC::Descriptor::Table::Channels()` Dispatch/
+//!   Target columns (the one owner for handler/prefix/tier/bridge/discard/
+//!   disabled classification), then map every distinct Rest stock channel to
+//!   its Land wire domain/alias or typed disable row. Existing preflight checks
+//!   for ack-only arms, DisabledWire duplicates and handler/disable conflicts
+//!   remain until generated projections retire them.
 //! - `Stock_Rows(LandRoot, WireRows)`: the stock-channel half of the same
 //!   derivation, also used by the Sync material digest so the pre-render cache
 //!   keys on the upstream channels fact.
@@ -106,47 +108,39 @@ pub fn Fn(
 
 	let mut Unimplemented: Vec<String> = Vec::new();
 
-	for Variant in Common::IPC::Channel::Enum::All() {
-		let Wire = Variant.AsStr().to_string();
-
-		if let Some((_, Reason)) =
-			Disabled_Rows.iter().find(|(Name, _)| *Name == Wire.as_str())
-		{
-			if Arms.iter().any(|Arm| {
-				!Arm.Family && Arm.Exact.iter().any(|Each| Each == &Wire)
-			}) {
-				return Err(RuntimeErrorEnum::Manifest(format!(
-					"wire-owner: typed Disabled wire `{Wire}` still has a hand dispatch arm; remove the arm"
-				)));
-			}
-
-			if Handler_Wires.iter().any(|Each| Each == &Wire) {
-				return Err(RuntimeErrorEnum::Manifest(format!(
-					"wire-owner: typed Disabled wire `{Wire}` still has a HandlerRegistry handler row; remove the handler or the disable row"
-				)));
-			}
-
-			Wires.push(super::WireRow {
-				Wire,
-
-				Class: "Disabled",
-
-				Detail: (*Reason).to_string(),
-			});
-
-			continue;
-		}
-
-		let (Class, Detail) =
-			Classify(&Wire, &Handler_Wires, &Arms, &Tier_Defaults);
+	for Row in Common::IPC::Descriptor::Table::Channels() {
+		let (Class, Detail) = match Row.Dispatch {
+			Some(Common::IPC::Descriptor::Dispatch::MountainHandler) => {
+				("MountainHandler", Row.Target.to_string())
+			},
+			Some(Common::IPC::Descriptor::Dispatch::MountainPrefixArm) => {
+				("MountainPrefixArm", Row.Target.to_string())
+			},
+			Some(Common::IPC::Descriptor::Dispatch::NodeTier) => {
+				("NodeTier", Row.Target.to_string())
+			},
+			Some(Common::IPC::Descriptor::Dispatch::CocoonBridge) => {
+				("CocoonBridge", Row.Target.to_string())
+			},
+			Some(Common::IPC::Descriptor::Dispatch::DiscardAck) => {
+				("DiscardAck", Row.Target.to_string())
+			},
+			Some(Common::IPC::Descriptor::Dispatch::Disabled) => {
+				("Disabled", Row.Target.to_string())
+			},
+			_ => ("Unimplemented", String::new()),
+		};
 
 		if Class == "Unimplemented" {
-			Unimplemented.push(Wire.clone());
+			Unimplemented.push(Row.Wire.to_string());
 		}
 
-		Wires.push(super::WireRow { Wire, Class, Detail });
+		Wires.push(super::WireRow {
+			Wire: Row.Wire.to_string(),
+			Class,
+			Detail,
+		});
 	}
-
 	if !Unimplemented.is_empty() {
 		return Err(RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: {} IPC wire(s) have no typed owner: {}",

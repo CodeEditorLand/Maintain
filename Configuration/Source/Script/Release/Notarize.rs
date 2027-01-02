@@ -90,7 +90,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<()> {
 	);
 
 	let Config = crate::Configuration::Load::Fn(
-		&LandRoot.join(".vscode").join("land-config.json"),
+		&LandRoot.join(crate::Configuration::Load::Config_File),
 	)
 	.ok();
 

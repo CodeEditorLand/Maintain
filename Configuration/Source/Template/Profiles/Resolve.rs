@@ -159,9 +159,7 @@ fn One(
 		Environment.insert(Key.to_string(), Value);
 	}
 
-	Environment
-		.entry(String::from("Compiler"))
-		.or_insert_with(|| String::from("Rest"));
+	crate::Configuration::Profile::CLI::Merge::Flags::Default_Compiler(&mut Environment);
 
 	Featureless_Defaults(
 		&Row.Profile,

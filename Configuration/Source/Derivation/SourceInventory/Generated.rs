@@ -60,7 +60,7 @@ pub fn Facts(
 		"owner:",
 		"producer:",
 		"generator:",
-		"regenerate",
+		"regenerate:",
 		"regen:",
 	];
 
@@ -87,7 +87,7 @@ pub fn Facts(
 
 		let Seen = !Marker_Lines.is_empty();
 
-		let Has_Marker = Markers.iter().any(|Each| Lower.contains(Each));
+		let Has_Marker = Markers.iter().any(|Each| Marker_At(&Lower, Each).is_some());
 
 		if Has_Marker && Marker_Lines.is_empty() {
 			Marker_Lines.push((Number, Cleaned.to_string()));
@@ -95,11 +95,13 @@ pub fn Facts(
 
 		if Owner_Value.is_none() {
 			for Keyword in Owners {
-				if let Some(At) = Lower.find(Keyword) {
+				if let Some(At) = Marker_At(&Lower, Keyword) {
 					let Value = Cleaned[At + Keyword.len()..]
+						.split(';')
+						.next()
+						.unwrap_or("")
 						.trim()
 						.trim_end_matches('.')
-						.trim_end_matches(';')
 						.trim()
 						.to_string();
 
@@ -122,7 +124,7 @@ pub fn Facts(
 
 		if Regenerate_Value.is_none() && (Seen || Has_Marker) {
 			for Keyword in ["regenerate:", "regen:"] {
-				if let Some(At) = Lower.find(Keyword) {
+				if let Some(At) = Marker_At(&Lower, Keyword) {
 					let Value = Cleaned[At + Keyword.len()..].trim().to_string();
 
 					if !Value.is_empty() {
@@ -179,6 +181,37 @@ pub fn Facts(
 	}
 
 	Out
+}
+
+fn Marker_At(Lower: &str, Keyword: &str) -> Option<usize> {
+    let Bytes = Lower.as_bytes();
+
+    let mut Index = 0usize;
+
+    while let Some(Position) = Lower[Index..].find(Keyword) {
+        let At = Index + Position;
+
+        let Before = if At == 0 { b' ' } else { Bytes[At - 1] };
+
+        let After_At = At + Keyword.len();
+
+        let After = if After_At < Bytes.len() {
+            Bytes[After_At]
+        } else {
+            b' '
+        };
+
+        let Quoted = matches!(Before, 0x60 | 0x22 | 0x27)
+            || matches!(After, 0x60 | 0x22 | 0x27);
+
+        if !Quoted {
+            return Some(At);
+        }
+
+        Index = After_At;
+    }
+
+    None
 }
 
 use Common::Ontology::Migration::Entry::DeclarationOrigin;

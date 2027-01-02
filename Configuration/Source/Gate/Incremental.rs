@@ -147,8 +147,8 @@ pub fn Run_Full_Uncached(
 		Hosted::Stage::Cache_Status::Uncached,
 		Hosted::Stage::Why_Rebuilt::Cache_Disabled,
 	)
-	.With_Input(Hosted::Stage::Digest_Parts(&Names))
-	.With_Output(Hosted::Stage::Digest_Parts(&Row_Refs))
+	.With_Input(Hosted::Digest::Parts::Fn(&Names))
+	.With_Output(Hosted::Digest::Parts::Fn(&Row_Refs))
 	.With_Success(Failed == 0);
 
 	::Generator::Stage::Record(

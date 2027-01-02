@@ -951,7 +951,7 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 
-				Declare_File(".config/land/generated"),
+				Declare_File(Common::Profile::Layout::Build::GeneratedDirectory::Const),
 			),
 
 			Run:crate::Build::Order::Validate,

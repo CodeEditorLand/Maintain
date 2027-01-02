@@ -13,7 +13,7 @@
 //! - `Input_Digest(Root, Inputs)` / `Owner_Digest(Root, Inputs)`: SHA-256 over
 //!   the declared File/Digest inputs and over the declared Owner roots
 //!   (`Registry::Owners` roots), respectively, through
-//!   `Generator::Provenance::Digest::Declared::Input::Fn` and `Hosted::Stage::Digest_Parts`.
+//!   `Generator::Provenance::Digest::Declared::Input::Fn` and `Hosted::Digest::Parts`.
 //!   A symbolic declaration (a non-path env/name input) is not cacheable and
 //!   returns an error so the caller always runs the check body.
 //! - `Generator_Digest(Stage, Name, Inputs)`: semantic generator identity from
@@ -352,7 +352,7 @@ impl Session {
 
 		let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-		Ok(Hosted::Stage::Digest_Parts(&Refs))
+		Ok(Hosted::Digest::Parts::Fn(&Refs))
 	}
 
 	/// Digest over every Owner declaration's root tree.
@@ -381,7 +381,7 @@ impl Session {
 
 		let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-		Ok(Hosted::Stage::Digest_Parts(&Refs))
+		Ok(Hosted::Digest::Parts::Fn(&Refs))
 	}
 
 	/// Build the cache identity for one declared check.
@@ -686,7 +686,7 @@ pub fn Generator_Digest(
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Hosted::Stage::Digest_Parts(&Refs)
+	Hosted::Digest::Parts::Fn(&Refs)
 }
 
 /// Semantic configuration identity of one declared check.
@@ -731,7 +731,7 @@ pub fn Identity_From_Digests(
 		));
 	}
 
-	let Combined = Hosted::Stage::Digest_Parts(&[
+	let Combined = Hosted::Digest::Parts::Fn(&[
 		"land.verification-identity/1",
 		Schema,
 		Input,
@@ -1800,12 +1800,6 @@ pub const Cross_Owner_Prefixes: &[&str] = &[
 	"Element/Maintain/MaintainDeclaration/Cargo.toml",
 	"Element/Maintain/DocumentationCore/Source",
 	"Element/Maintain/DocumentationCore/Cargo.toml",
-	"Element/Maintain/RunFallback/Source",
-	"Element/Maintain/RunFallback/Cargo.toml",
-	"Element/Maintain/RunVariable/Source",
-	"Element/Maintain/RunVariable/Cargo.toml",
-	"Element/Maintain/RunArgument/Source",
-	"Element/Maintain/RunArgument/Cargo.toml",
 	"Element/Maintain/RunSwitch/Source",
 	"Element/Maintain/RunSwitch/Cargo.toml",
 	"Element/Maintain/BuildVariable/Source",
@@ -1824,24 +1818,10 @@ pub const Cross_Owner_Prefixes: &[&str] = &[
 	"Element/Maintain/BuildArgument/Cargo.toml",
 	"Element/Maintain/RunError/Source",
 	"Element/Maintain/RunError/Cargo.toml",
-	"Element/Maintain/RunRender/Source",
-	"Element/Maintain/RunRender/Cargo.toml",
 	"Element/Maintain/RunWorkbench/Source",
 	"Element/Maintain/RunWorkbench/Cargo.toml",
-	"Element/Maintain/RunMerge/Source",
-	"Element/Maintain/RunMerge/Cargo.toml",
-	"Element/Maintain/RunProfileModel/Source",
-	"Element/Maintain/RunProfileModel/Cargo.toml",
-	"Element/Maintain/RunResolve/Source",
-	"Element/Maintain/RunResolve/Cargo.toml",
-	"Element/Maintain/RunLog/Source",
-	"Element/Maintain/RunLog/Cargo.toml",
 	"Element/Maintain/RunWatcher/Source",
 	"Element/Maintain/RunWatcher/Cargo.toml",
-	"Element/Maintain/RunConfig/Source",
-	"Element/Maintain/RunConfig/Cargo.toml",
-	"Element/Maintain/RunProfile/Source",
-	"Element/Maintain/RunProfile/Cargo.toml",
 	"Element/Maintain/LanguageAssociations/Source",
 	"Element/Maintain/LanguageAssociations/Cargo.toml",
 	"Element/Maintain/AssetTables/Source",
@@ -2630,7 +2610,7 @@ pub fn Prune_With_Dead_Except(
 
 	let Failed = Report.Failed.to_string();
 
-	let Output = Hosted::Stage::Digest_Parts(&[
+	let Output = Hosted::Digest::Parts::Fn(&[
 		"land.verification-cache-prune/1",
 		Scanned.as_str(),
 		Kept.as_str(),

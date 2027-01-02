@@ -1,14 +1,16 @@
 //! # BuildTarget: the platform a build targets
 //!
 //! Classification (Container/Carrier/Ontology): typed value-row table -
-//! `Supported::Row`/`Const`/`Find` is the one platform table; `Current` and
-//! `Detect` are projections over it.
+//! the one platform table is `Hosted::Platform::Target::{Row, Const, Find}`
+//! and the SideCar Node layout/scanner is `Hosted::Platform::Node`; `Supported`,
+//! `Current` and `Detect` are projections over the Hosted tables.
 //!
 //! ## Contract
 //!
 //! - Declares the children of the target platform: `Architecture`, `Current`,
 //!   `Detect`, `Node` and `Supported`.
-//! - `MUST` each target triple is stated once and keeps Tauri's spelling.
+//! - `MUST` each target triple is stated once (owned by
+//!   `Hosted::Platform::Target`) and keeps Tauri's spelling.
 //!
 //! ## Limits
 //!

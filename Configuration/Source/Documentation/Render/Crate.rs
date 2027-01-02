@@ -17,7 +17,7 @@
 //!   crate's source root through `Hosted::Walk` and
 //!   `Hosted::Certificate::DigestRow`; the active rustdoc version; and, for a
 //!   binary, the package library's digest. Folded through
-//!   `Hosted::Stage::Digest_Rows`.
+//!   `Hosted::Digest::Certificate_Rows`.
 //! - `Manager(Element)`: the shared `Hosted::Cache::Manager` rooted inside the
 //!   Element's own `Documentation/Rust/debug/doc-cache` target-dir, so the
 //!   intentional per-Element target-dir split is preserved and no cache root is
@@ -421,7 +421,7 @@ pub fn Digest(
 		Active,
 	));
 
-	Ok(Hosted::Stage::Digest_Rows(&Rows))
+	Ok(Hosted::Digest::Certificate_Rows::Fn(&Rows))
 }
 
 /// The per-Element target-dir cache manager.
@@ -483,7 +483,7 @@ pub fn Shared_Identity(
 	Element: &DocumentationScope,
 	Active: &str,
 ) -> Hosted::Stage::Cache::Identity {
-	let Input = Hosted::Stage::Digest_Parts(&[
+	let Input = Hosted::Digest::Parts::Fn(&[
 		"documentation-shared/1",
 		Element.Name.as_str(),
 	]);
@@ -1042,7 +1042,7 @@ where
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	let Combined = Hosted::Stage::Digest_Parts(&Refs);
+	let Combined = Hosted::Digest::Parts::Fn(&Refs);
 
 	let Manager = Manager(Element);
 

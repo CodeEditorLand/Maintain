@@ -107,7 +107,7 @@ pub fn Cache_Key(Manifest: &Struct) -> String {
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Hosted::Stage::Digest_Parts(&Refs)
+	Hosted::Digest::Parts::Fn(&Refs)
 }
 
 /// Build one tree's typed static publish manifest.

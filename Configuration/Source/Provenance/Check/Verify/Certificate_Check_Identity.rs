@@ -29,7 +29,7 @@ pub(super) fn Fn(
 
 	let Shards = Shard::Certificate_Shard_Digest(Shard_Roots, Cert);
 
-	let Input = Hosted::Stage::Digest_Parts(&[
+	let Input = Hosted::Digest::Parts::Fn(&[
 		"land.provenance-certificate-input/1",
 		Content.as_str(),
 		Inputs.as_str(),
@@ -37,7 +37,7 @@ pub(super) fn Fn(
 		Shards.as_str(),
 	]);
 
-	let Owner = Hosted::Stage::Digest_Parts(&[
+	let Owner = Hosted::Digest::Parts::Fn(&[
 		"land.provenance-certificate-owner/1",
 		Row.Producer.as_str(),
 		Row.Version.as_str(),
@@ -45,7 +45,7 @@ pub(super) fn Fn(
 		Row.Certificate.as_str(),
 	]);
 
-	let Generator = Hosted::Stage::Digest_Parts(&[
+	let Generator = Hosted::Digest::Parts::Fn(&[
 		"land.provenance-certificate-generator/1",
 		Hosted::Certificate::Schema,
 		Hosted::Derivation::MachineVersion,

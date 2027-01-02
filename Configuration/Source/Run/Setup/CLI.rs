@@ -75,7 +75,7 @@ pub fn Fn(
 	let ConfigPath = Argument
 		.Config
 		.clone()
-		.unwrap_or_else(|| PathBuf::from(".vscode/land-config.json"));
+		.unwrap_or_else(|| PathBuf::from(crate::Configuration::Load::Config_File));
 
 	let Config = Configuration::Load::Fn(&ConfigPath).map_err(|Cause| {
 		RuntimeErrorEnum::Refused(format!(

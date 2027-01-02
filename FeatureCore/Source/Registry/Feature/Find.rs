@@ -18,4 +18,4 @@ pub fn Fn(ID: &str) -> Option<&'static FeatureRow> {
 
 use crate::Model::FeatureRow;
 
-use super::Table::Const as Features;
+use super::Table::List::Const as Features;

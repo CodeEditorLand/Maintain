@@ -1381,7 +1381,7 @@ fn Selector_Matches(Output: &str, Input: &str) -> bool {
 fn Looks_Generated(Raw: &str) -> bool {
 	Raw.contains("Generated/")
 		|| Raw.contains("Generated\\")
-		|| Raw.starts_with(".config/land/generated")
+		|| Raw.starts_with(Common::Profile::Layout::Build::GeneratedDirectory::Const)
 		|| Common::Profile::Layout::Build::StoreFile::Starts_With_Store(Raw)
 }
 

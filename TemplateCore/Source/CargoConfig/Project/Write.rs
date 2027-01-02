@@ -36,7 +36,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
 	};
 
 	let Input_Digest =
-		Hosted::Stage::Digest_Parts(&["land.template-cargo-config/1", &At]);
+		Hosted::Digest::Parts::Fn(&["land.template-cargo-config/1", &At]);
 
 	let Slot = format!("cargo-config/{At}");
 

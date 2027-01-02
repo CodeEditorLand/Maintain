@@ -6,15 +6,10 @@
 //!   every `Common::IPC::Channel::Enum::All()` wire and the derived stock
 //!   main-process channel rows (`Channel`, `Disposition`, `Target`, `Reason`)
 //!   from the Rest `channels` fact.
-//! - `Fn(LandRoot, HandlerRows) -> Type<Rows>`: classifies each wire from the
-//!   existing owners, in precedence order: a `Common::IPC::Channel::Route::
-//!   DisabledWire` row -> `Disabled` (Detail = the typed reason); `cocoon:` ->
-//!   `CocoonBridge`; the Tauri invoke entry wire `MountainIPCInvoke` ->
-//!   `MountainHandler`; a `HandlerRegistry` row -> `MountainHandler`; the first
-//!   matching `MountainIPCInvoke` dispatch arm (tier gates evaluated against
-//!   the FeatureCore `Tier*` capability defaults) -> `NodeTier` when the arm
-//!   forwards to Cocoon, `CocoonBridge` when it calls Cocoon, else
-//!   `MountainPrefixArm`; every other wire is `Unimplemented`.
+//! - `Fn(LandRoot, HandlerRows) -> Type<Rows>`: derives each wire row from the
+//!   canonical `Common::IPC::Descriptor::Table::Channels()` Dispatch/Target
+//!   columns (`MountainHandler`, `MountainPrefixArm`, `NodeTier`,
+//!   `CocoonBridge`, `DiscardAck`, `Disabled`; no `Unimplemented` rows remain).
 //! - `MUST` fail generation (and therefore `Maintain Codegen Sync --Check`,
 //!   `Maintain Gate` and `Maintain Build`) when any wire is `Unimplemented` or
 //!   when a Rest stock channel is neither a Land wire domain, an

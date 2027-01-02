@@ -20,11 +20,8 @@ fn TempDirectory(Name: &str) -> PathBuf {
 }
 
 fn RepoRoot() -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR"))
-		.ancestors()
-		.find(|Each| Each.join("pnpm-workspace.yaml").is_file())
+	Hosted::Workspace::Root::Walk(Path::new(env!("CARGO_MANIFEST_DIR")))
 		.expect("workspace root above the Maintain manifest")
-		.to_path_buf()
 }
 
 fn Command(Wire: &str) -> RegisteredCommand {

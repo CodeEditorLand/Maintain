@@ -26,7 +26,7 @@ pub fn Fn() -> Struct {
 		DeclareAfter:"CelNotebookKernelServiceLike".to_string(),
 
 		Interfaces:vec![
-			super::Row::CelServicesProbe::Fn(),
+			super::Row::CelServicesProbe::Bag::Fn(),
 
 			super::Row::CelTextFileServiceLike::Fn(),
 

@@ -245,7 +245,7 @@ pub(super) fn Plan(Source: &Package_Source) -> Result<Copy_Plan, String> {
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	let Input_Digest = Hosted::Stage::Digest_Parts(&Refs);
+	let Input_Digest = Hosted::Digest::Parts::Fn(&Refs);
 
 	Files.sort_by(|Left, Right| Left.Relative.cmp(&Right.Relative));
 
@@ -694,7 +694,7 @@ pub(super) fn Rows_Digest(Rows: &[(String, String)]) -> String {
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Hosted::Stage::Digest_Parts(&Refs)
+	Hosted::Digest::Parts::Fn(&Refs)
 }
 
 /// Digest one required package input file, naming it like `Copy` does.

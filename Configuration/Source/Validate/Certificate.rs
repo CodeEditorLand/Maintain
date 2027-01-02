@@ -115,20 +115,20 @@ fn Identity_Key(
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
 	let Name = Relative;
 
-	let Input = Hosted::Stage::Digest_Parts(&[
+	let Input = Hosted::Digest::Parts::Fn(&[
 		"land.certificate-outcome-input/1",
 		Identity,
 		Shard_Digest,
 	]);
 
-	let Owner = Hosted::Stage::Digest_Parts(&[
+	let Owner = Hosted::Digest::Parts::Fn(&[
 		"land.certificate-outcome-owner/1",
 		Hosted::Certificate::Schema,
 		Hosted::Certificate::Digest_Algorithm,
 		Hosted::Derivation::MachineVersion,
 	]);
 
-	let Generator = Hosted::Stage::Digest_Parts(&[
+	let Generator = Hosted::Digest::Parts::Fn(&[
 		"land.certificate-outcome-generator/1",
 		Stage,
 		Hosted::Certificate::Schema,

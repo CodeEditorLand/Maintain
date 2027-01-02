@@ -100,8 +100,8 @@ fn Stage_Digests(
 	Options: &[(&str, &str)],
 ) -> Checkpoint::Digests {
 	Checkpoint::Digests::New(
-		&Hosted::Stage::Digest_Parts(&["land.test-stage-input/1", Key, Input]),
-		&Hosted::Stage::Digest_Parts(&["land.test-stage-owner/1", Key, Owner]),
+		&Hosted::Digest::Parts::Fn(&["land.test-stage-input/1", Key, Input]),
+		&Hosted::Digest::Parts::Fn(&["land.test-stage-owner/1", Key, Owner]),
 		Generator,
 		&Checkpoint::Configuration_Digest(Key, Options),
 	)

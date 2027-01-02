@@ -24,21 +24,21 @@ pub(crate) fn Fn(
 
 	let Defaults: [(&str, &str); 4] = [
 		(
-			"NODE_ENV",
+			Flags::Node_Environment_Key,
 			match Production {
-				true => "production",
+				true => Flags::Node_Environment_Production,
 
-				false => "development",
+				false => Flags::Node_Environment_Development,
 			},
 		),
-		("Bundle", "true"),
-		("Clean", "true"),
+		(Flags::Bundle_Key, Flags::Bundle_Default),
+		(Flags::Clean_Key, Flags::Clean_Default),
 		(
-			"Compile",
+			Flags::Compile_Key,
 			match Production {
-				true => "true",
+				true => Flags::Compile_Release_Default,
 
-				false => "false",
+				false => Flags::Compile_Debug_Default,
 			},
 		),
 	];
@@ -52,6 +52,7 @@ use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	Build::Driver::CLI::Resolve::Build::Fn as Build,
+	Configuration::Profile::CLI::Merge::Flags,
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
 use self::Fn as Featureless_Defaults;

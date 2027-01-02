@@ -22,7 +22,7 @@ pub const Namespace: &str = "maintain-documentation-publish";
 
 /// Producer digest for one publish manifest schema.
 pub fn Producer(Schema: &str) -> String {
-	Hosted::Stage::Digest_Parts(&["documentation-publish-producer/1", Schema])
+	Hosted::Digest::Parts::Fn(&["documentation-publish-producer/1", Schema])
 }
 
 fn Key(Manifest: &Manifest::Struct) -> Result<Hosted::Cache::Key::Key, String> {

@@ -8,6 +8,15 @@ pub(crate) fn Fn(
 
 	Config: &Configuration::MaintainConfigurationRow,
 ) -> ErrorResultType<()> {
+	if let Some(Selection) = Command.Selection() {
+		return crate::Configuration::Profile::CLI::Inspect::Dispatch::Fn(
+			Selection,
+			&Argument.EnvironmentOverride,
+			Config,
+			Mode::Run,
+		);
+	}
+
 	match Command {
 		Verb::Run { Profile, HotReload, DryRun } => {
 			crate::Run::Setup::CLI::Launch::Run::Fn(
@@ -15,68 +24,10 @@ pub(crate) fn Fn(
 			)
 		},
 
-		Verb::ListProfiles { Verbose } => {
-			crate::Configuration::Profile::CLI::Present::List::Fn(
-				"Land Run System - Available Profiles",
-				Config,
-				*Verbose,
-				" ",
-				" ",
-				false,
-			)
-		},
-
-		Verb::ShowProfile { Profile } => {
-			let LandRoot = ::Runtime::Root::Fn::Fn()?;
-
-			let Context = crate::Build::Resolution::Plan::Resolve(
-				&LandRoot,
-				Profile,
-				&Argument.EnvironmentOverride,
-				&[],
-				Config,
-			)?;
-
-			crate::Configuration::Profile::CLI::Inspect::Show::From_Plan(
-				&Context, Config, " ", false, false,
-			)
-		},
-
-		Verb::ValidateProfile { Profile } => {
-			let LandRoot = ::Runtime::Root::Fn::Fn()?;
-
-			let Context = crate::Build::Resolution::Plan::Resolve(
-				&LandRoot,
-				Profile,
-				&Argument.EnvironmentOverride,
-				&[],
-				Config,
-			)?;
-
-			crate::Configuration::Profile::CLI::Inspect::Validate::From_Plan(
-				&Context, Config, " ", false,
-			)
-		},
-
-		Verb::Resolve { Profile, Format } => {
-			let LandRoot = ::Runtime::Root::Fn::Fn()?;
-
-			let Context = crate::Build::Resolution::Plan::Resolve(
-				&LandRoot,
-				Profile,
-				&Argument.EnvironmentOverride,
-				&[],
-				Config,
-			)?;
-
-			crate::Configuration::Profile::CLI::Inspect::Resolve::With_Format_From_Plan(
-				&Context, " ", false, Format,
-			)
-		},
+		_ => unreachable!("shared profile commands are dispatched by Inspect::Dispatch"),
 	}
 }
 
-use colored::Colorize;
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{
@@ -85,5 +36,5 @@ use crate::{
 		Verb::ContractVerbEnumType as Verb,
 	},
 	Configuration,
-	Configuration::Profile::ConfigurationProfileRow as Profile,
+	Configuration::Profile::CLI::Selection::Mode,
 };

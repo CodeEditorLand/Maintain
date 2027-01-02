@@ -143,7 +143,7 @@ pub fn Fn(
 					format!("icon source {}: {Cause}", Source.display())
 				})?;
 
-			let Input = Hosted::Stage::Digest_Parts(&[
+			let Input = Hosted::Digest::Parts::Fn(&[
 				"land.manual-icon/1",
 				crate::Run::Generator,
 				&Icon_Entry.Key,

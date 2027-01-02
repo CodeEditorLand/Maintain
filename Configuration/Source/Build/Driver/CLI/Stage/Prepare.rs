@@ -420,10 +420,10 @@ fn Rest_Stage_Identity(
 
 	let Slot = format!(
 		"rest-tree-{}",
-		Hosted::Stage::Digest_Text(&Stage_Root.display().to_string())
+		Hosted::Digest::Text::Fn(&Stage_Root.display().to_string())
 	);
 
-	let Input = Hosted::Stage::Digest_Parts(&[
+	let Input = Hosted::Digest::Parts::Fn(&[
 		"land.rest-tree-input/1",
 		WindInputDigest,
 		WindOutputDigest,

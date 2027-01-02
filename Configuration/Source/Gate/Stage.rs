@@ -564,7 +564,7 @@ pub fn Input_Digest(Root: &std::path::Path) -> String {
 	let Manifest_Digest = crate::Provenance::Manifest::Build(Root)
 		.ok()
 		.and_then(|Each| crate::Provenance::Manifest::JSON(&Each).ok())
-		.map(|Text| Hosted::Stage::Digest_Text(&Text))
+		.map(|Text| Hosted::Digest::Text::Fn(&Text))
 		.unwrap_or_default();
 
 	let Store_Path =
@@ -589,7 +589,7 @@ pub fn Input_Digest(Root: &std::path::Path) -> String {
 				let Family_Refs: Vec<&str> =
 					Family_Parts.iter().map(String::as_str).collect();
 
-				Hosted::Stage::Digest_Parts(&Family_Refs)
+				Hosted::Digest::Parts::Fn(&Family_Refs)
 			},
 
 			Err(_) => String::new(),
@@ -612,9 +612,9 @@ pub fn Input_Digest(Root: &std::path::Path) -> String {
 
 	let Fact_Refs: Vec<&str> = Fact_Parts.iter().map(String::as_str).collect();
 
-	let Facts_Digest = Hosted::Stage::Digest_Parts(&Fact_Refs);
+	let Facts_Digest = Hosted::Digest::Parts::Fn(&Fact_Refs);
 
-	Hosted::Stage::Digest_Parts(&[
+	Hosted::Digest::Parts::Fn(&[
 		Declared_Digest.as_str(),
 		Manifest_Digest.as_str(),
 		Store_Digest.as_str(),

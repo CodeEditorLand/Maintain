@@ -68,7 +68,7 @@ const Inputs: &[&str] = &[
 	".vscode/land-config.json",
 	"Cargo.toml",
 	"Element/*/Cargo.toml",
-	".config/land/generated",
+	Common::Profile::Layout::Build::GeneratedDirectory::Const,
 	".npmrc",
 	"Element/*/.npmrc",
 	".cargo/config.toml",

@@ -9,6 +9,6 @@
 //! - Pure lookup over the canonical feature table.
 
 /// Every declared feature, once.
-pub fn Fn() -> &'static [FeatureRow] { super::Table::Const }
+pub fn Fn() -> &'static [FeatureRow] { super::Table::List::Const }
 
 use crate::Model::FeatureRow;

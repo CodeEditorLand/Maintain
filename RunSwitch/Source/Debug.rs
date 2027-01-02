@@ -19,4 +19,4 @@ pub fn Fn(Environment: &BBTreeMap<String, String>) -> bool {
 }
 
 use bbtree::unsync::BBTreeMap;
-use ::RunFallback::Switch::DebugEnvironmentVariable::Const as DebugEnvironmentVariable;
+use super::Variable::DebugEnvironmentVariable::Const as DebugEnvironmentVariable;

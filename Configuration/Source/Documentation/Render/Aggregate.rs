@@ -42,7 +42,7 @@ pub fn Input(LandRoot: &Path) -> ErrorResultType<String> {
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Ok(Hosted::Stage::Digest_Parts(&Refs))
+	Ok(Hosted::Digest::Parts::Fn(&Refs))
 }
 
 /// The aggregate index page linking each Element tree.

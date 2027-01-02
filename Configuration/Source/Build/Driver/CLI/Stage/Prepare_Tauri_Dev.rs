@@ -3,8 +3,8 @@
 /// Prepare the development child's host shape and return the CLI arguments
 /// (`--config`, override JSON) to append to `pnpm tauri dev`.
 ///
-/// This is the one sequence shared by `Run::Setup::CLI::Launch::Execute` and
-/// `Run::Lifecycle::Process::Orchestrate`: clear Tauri's additive resource copy
+/// This is the one sequence `Run::Setup::CLI::Launch::Execute` calls: clear
+/// Tauri's additive resource copy
 /// destination, build Sky pages and materialize the embedded frontend, render
 /// the resolved variant's icon set, and build the per-host `--config` override
 /// carrying `frontendDist`, `bundle.resources`, `bundle.icon` and the tray

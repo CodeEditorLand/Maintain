@@ -8,11 +8,8 @@ use std::path::{Path, PathBuf};
 use super::{Check, SubstituteIPCTemplate};
 
 fn RepoRoot() -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR"))
-		.ancestors()
-		.find(|Each| Each.join("pnpm-workspace.yaml").is_file())
+	Hosted::Workspace::Root::Walk(Path::new(env!("CARGO_MANIFEST_DIR")))
 		.expect("workspace root above the Maintain manifest")
-		.to_path_buf()
 }
 
 #[test]

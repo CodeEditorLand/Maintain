@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Table::Const`: every declared feature, once.
+//! - `Table::List::Const`: every declared feature, once.
 //! - `Features::Fn`: the feature table accessor.
 //! - `Find::Fn` / `Find_Of::Fn`: feature lookup by ID or owner + ID.
 //!

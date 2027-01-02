@@ -74,7 +74,7 @@ const Inputs: &[&str] = &[
 	"Element/Maintain/ToolsCore/Source/TauriConfig.rs",
 	"Element/Maintain/Configuration/Source/Validate/Check/Tauri_Config.rs",
 	".config/land/profiles.toml",
-	".config/land/generated",
+	Common::Profile::Layout::Build::GeneratedDirectory::Const,
 	".vscode/land-config.json",
 	"Cargo.toml",
 	"Element/*/Cargo.toml",

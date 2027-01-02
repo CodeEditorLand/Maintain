@@ -30,8 +30,8 @@
 //!
 //! ## Limits
 //!
-//! - These tests read the real Land metadata and run only the cheap `Catalogue`
-//!   check; they never run the full gate, regenerate, or write the repository.
+//! - These tests read the real Land metadata and run only cheap retained checks;
+//!   they never run the full gate, regenerate, or write the repository.
 //!   Cache hit/miss/invalidation behavior on scratch files is covered by
 //!   `Test/Validate.rs` through the shared `Validate::Incremental` owner.
 
@@ -81,7 +81,6 @@ fn GateChecksAreBoundedUniqueAndResolveInputs() {
 	}
 
 	for Expected in [
-		"Catalogue",
 		"CodegenCheck",
 		"DTOParity",
 		"TemplateCheck",
@@ -174,7 +173,7 @@ fn GateIncrementalSelectsAffectedCheckByAffectedPath() {
 
 	let Selected = Names(&Plan.Gates);
 
-	for Expected in ["Catalogue", "AssemblyDeclaration", "CatalogueCount"] {
+	for Expected in ["Services_Parity", "FixtureEnvironment", "GenerationCollisionCheck"] {
 		assert!(
 			Selected.iter().any(|Each| Each == Expected),
 			"affected Gate/Checks.rs must select {Expected}: {Selected:?}"
@@ -290,14 +289,14 @@ fn GateIncrementalFullPlanCoversEveryCheck() {
 fn GateIncrementalRunsSelectedCheckAndReportsUnknownGate() {
 	let Outcomes = Gate::Incremental::Run_Selected_Names(
 		&Root(),
-		&[String::from("Catalogue")],
+		&[String::from("ProfileMatrixCheck")],
 		&[],
 		false,
 	);
 
 	assert_eq!(Outcomes.len(), 1);
 
-	assert_eq!(Outcomes[0].Name, "Catalogue");
+	assert_eq!(Outcomes[0].Name, "ProfileMatrixCheck");
 
 	assert!(Outcomes[0].Passed, "{}", Outcomes[0].Detail);
 
@@ -319,9 +318,8 @@ fn GateIncrementalRunsSelectedCheckAndReportsUnknownGate() {
 fn GateIncrementalParallelOutcomeOrderAndUnknownGateOrderAreDeterministic() {
 	let Names = vec![
 		String::from("MissingGate"),
-		String::from("AssemblyDeclaration"),
-		String::from("Catalogue"),
-		String::from("CatalogueCount"),
+		String::from("ProfileMatrixCheck"),
+		String::from("GenerationCollisionCheck"),
 		String::from("AnotherMissing"),
 	];
 
@@ -339,9 +337,8 @@ fn GateIncrementalParallelOutcomeOrderAndUnknownGateOrderAreDeterministic() {
 	assert_eq!(
 		Order,
 		vec![
-			"Catalogue",
-			"CatalogueCount",
-			"AssemblyDeclaration",
+			"GenerationCollisionCheck",
+			"ProfileMatrixCheck",
 			"UnknownGate:MissingGate",
 			"UnknownGate:AnotherMissing",
 		],

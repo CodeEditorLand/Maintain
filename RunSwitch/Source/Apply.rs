@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate the port; clap parses `LiveReloadPort` as a `u16`, and
-//!   `Validate::Fn` still refuses `0`.
+//! - Does not validate the port; clap parses `LiveReloadPort` as a `u16` and
+//!   callers own any further validation of the value.
 //! - Does not print; the caller owns the header and the environment summary.
 
 /// Write the hot-reload, watch and live-reload-port switches into
@@ -26,17 +26,20 @@ pub fn Fn(
 	LiveReloadPort: u16,
 ) {
 	Environment.insert(
-		::RunFallback::Switch::HotReloadEnvironmentVariable::Const.to_string(),
+		super::Variable::HotReloadEnvironmentVariable::Const.to_string(),
 		HotReload.to_string(),
 	);
 
 	Environment.insert(
-		::RunFallback::Switch::WatchEnvironmentVariable::Const.to_string(),
+		super::Variable::WatchEnvironmentVariable::Const.to_string(),
 		Watch.to_string(),
 	);
 
 	Environment
-		.insert(String::from("LIVE_RELOAD_PORT"), LiveReloadPort.to_string());
+		.insert(
+			super::Variable::LiveReloadPortEnvironmentVariable::Const.to_string(),
+			LiveReloadPort.to_string(),
+		);
 }
 
 #[cfg(test)]

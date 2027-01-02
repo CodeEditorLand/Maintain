@@ -131,7 +131,7 @@ pub fn Fn(
 			let Output_Refs: Vec<&str> =
 				Generator.Outputs.iter().copied().collect();
 
-			let Outputs_Digest = Hosted::Stage::Digest_Parts(&Output_Refs);
+			let Outputs_Digest = Hosted::Digest::Parts::Fn(&Output_Refs);
 
 			let Configuration =
 				::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[

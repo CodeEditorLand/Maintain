@@ -19,4 +19,4 @@ pub fn Fn(Environment: &BBTreeMap<String, String>) -> bool {
 }
 
 use bbtree::unsync::BBTreeMap;
-use ::RunFallback::Switch::HotReloadEnvironmentVariable::Const as HotReloadEnvironmentVariable;
+use super::Variable::HotReloadEnvironmentVariable::Const as HotReloadEnvironmentVariable;

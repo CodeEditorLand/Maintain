@@ -1,14 +1,14 @@
 //! # BuildTarget::Detect: the Tauri triple of this machine
 
 /// The Tauri target triple of the machine running this build, read from the
-/// one platform table (`Supported::Find` by the compile-time OS and
-/// architecture); an unknown pair is refused naming both halves.
+/// one platform table (`Hosted::Platform::Target::Find` by the compile-time OS
+/// and architecture); an unknown pair is refused naming both halves.
 pub fn Fn() -> Result<String, String> {
 	let OS = std::env::consts::OS;
 
 	let Arch = std::env::consts::ARCH;
 
-	match crate::Supported::Find(OS, Arch) {
+	match Hosted::Platform::Target::Find(OS, Arch) {
 		Some(Row) => Ok(Row.Triple.to_string()),
 
 		None => Err(format!("Unsupported OS-Arch for sidecar: {OS}-{Arch}")),

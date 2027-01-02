@@ -442,7 +442,7 @@ pub(super) fn Input_Digest(Root: &Path) -> Option<String> {
 
 	let Derived_Digest = Hosted::Digest::Rows::Fn(&Rows);
 
-	Some(Hosted::Stage::Digest_Parts(&[
+	Some(Hosted::Digest::Parts::Fn(&[
 		"land.coverage-matrix-gap-register/2",
 		Fact_Digest.as_str(),
 		Derived_Digest.as_str(),

@@ -72,7 +72,7 @@ const Inputs: &[&str] = &[
 	"Target/Knowledge.redb#Upstream.VSCodeDTSSurface",
 	"Target/Knowledge.redb#Upstream.VSCodeSchema",
 	".config/land/profiles.toml",
-	".config/land/generated",
+	Common::Profile::Layout::Build::GeneratedDirectory::Const,
 	".vscode/land-config.json",
 	"Cargo.toml",
 	"Element/*/Cargo.toml",

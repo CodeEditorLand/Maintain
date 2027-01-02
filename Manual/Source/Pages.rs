@@ -217,7 +217,7 @@ impl Page {
 	) -> Self {
 		let At = At.into();
 
-		let Digest = Hosted::Stage::Digest_Parts(&[
+		let Digest = Hosted::Digest::Parts::Fn(&[
 			"land.manual-page/1",
 			Version,
 			Key,
@@ -320,10 +320,10 @@ pub fn Input_Digest(
 ) -> Result<String, String> {
 	let Templates = JSON_Text(&Catalog.Templates)?;
 
-	Ok(Hosted::Stage::Digest_Parts(&[
+	Ok(Hosted::Digest::Parts::Fn(&[
 		"land.manual-input/1",
-		&Hosted::Stage::Digest_Text(Catalog_JSON),
-		&Hosted::Stage::Digest_Text(&Templates),
+		&Hosted::Digest::Text::Fn(Catalog_JSON),
+		&Hosted::Digest::Text::Fn(&Templates),
 		&Catalog.Metadata_Digest,
 	]))
 }

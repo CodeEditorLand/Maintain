@@ -53,7 +53,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
 
 	let mut Changed = false;
 
-	for Layer in super::Source::Layers::Fn() {
+	for Layer in super::Source::Layers::Table::Fn() {
 		let Slot = format!("environment/{}", Layer.File);
 
 		let Each = ::TemplateCore::Stage::Project_Text(
@@ -87,7 +87,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
 
 	let mut Expected: BBTreeSet<String> = BBTreeSet::new();
 
-	for Layer in super::Source::Layers::Fn() {
+	for Layer in super::Source::Layers::Table::Fn() {
 		Expected.insert(Layer.File.to_string());
 
 		if !matches!(Layer.Sample, super::Model::Sample::Absent) {

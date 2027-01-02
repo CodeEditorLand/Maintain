@@ -118,7 +118,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<()> {
 	// on macOS and is refused on Windows and Linux because no material is
 	// known.
 	let Config = crate::Configuration::Load::Fn(
-		&LandRoot.join(".vscode").join("land-config.json"),
+		&LandRoot.join(crate::Configuration::Load::Config_File),
 	)
 	.ok();
 

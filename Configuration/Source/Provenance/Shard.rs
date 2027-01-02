@@ -368,7 +368,7 @@ fn Fold_Certificate_Shard_Digest(Selected: &[(String, String)]) -> String {
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Hosted::Stage::Digest_Parts(&Refs)
+	Hosted::Digest::Parts::Fn(&Refs)
 }
 
 /// Deterministic digest of the per-shard Merkle roots referenced by one
@@ -509,7 +509,7 @@ pub fn Verify(Root: &Path, Cached: bool) -> Result<Vec<Shard_Result>, String> {
 
 		let Member_Text = Member_Count.to_string();
 
-		let Input = Hosted::Stage::Digest_Parts(&[
+		let Input = Hosted::Digest::Parts::Fn(&[
 			"land.provenance-shard-input/1",
 			Schema,
 			Name.as_str(),
@@ -519,13 +519,13 @@ pub fn Verify(Root: &Path, Cached: bool) -> Result<Vec<Shard_Result>, String> {
 			Member_Text.as_str(),
 		]);
 
-		let Owner = Hosted::Stage::Digest_Parts(&[
+		let Owner = Hosted::Digest::Parts::Fn(&[
 			"land.provenance-shard-owner/1",
 			Store::Shard::Seal::Schema,
 			Common::Profile::Layout::Build::StoreFile::Const,
 		]);
 
-		let Generator = Hosted::Stage::Digest_Parts(&[
+		let Generator = Hosted::Digest::Parts::Fn(&[
 			"land.provenance-shard-generator/1",
 			Schema,
 			Store::Shard::Seal::Schema,

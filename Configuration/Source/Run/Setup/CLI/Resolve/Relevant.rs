@@ -5,7 +5,7 @@ pub(crate) fn Fn(Key: &str) -> bool {
 	crate::Configuration::Profile::CLI::Merge::Relevant::Fn(
 		Key,
 		&[
-			::RunResolve::ShellVariables::Const,
+			Common::Environment::Keys::Shell::Const,
 			Common::Environment::Keys::Build::Const,
 		],
 	)

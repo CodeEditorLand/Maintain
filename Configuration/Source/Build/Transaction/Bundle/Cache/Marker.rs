@@ -98,7 +98,7 @@ fn Valid(Marker: &Marker, Fingerprint: &str) -> bool {
 
 /// The manager key for one input fingerprint.
 pub(crate) fn Key_Of(Fingerprint: &str) -> Option<Hosted::Cache::Key::Key> {
-	Hosted::Cache::Key::Key::Of(NAMESPACE, Fingerprint, FORMAT, Fingerprint)
+	Hosted::Cache::Family::Build_Bundle_Marker(NAMESPACE, Fingerprint, FORMAT)
 		.ok()
 }
 

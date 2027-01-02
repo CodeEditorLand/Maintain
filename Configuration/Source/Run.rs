@@ -2,34 +2,30 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index:` declares the pieces of one development run: `Entry`
-//!   (`Execute`, the standalone entry), `Lifecycle` (`Process`/`Shutdown`, the
-//!   development process) and `Setup` (`CLI`, the configuration-driven run);
-//!   the argument set, resolved configuration, error, fallback literals, status
-//!   lines, environment merge, switches, watcher and profiles live in the
-//!   `RunArgument`, `RunConfig`, `RunError`, `RunFallback`, `RunLog`,
-//!   `RunMerge`, `RunProfile`, `RunProfileModel`, `RunResolve`, `RunSwitch`,
-//!   `RunWatcher` and `RunWorkbench` leaf crates.
-//! - `MUST` merge the environment once, in the stated order, then apply the
-//!   explicit flag overrides (mechanism: `Environment` and `Config`).
+//! - `Schema index:` declares `Setup` (`CLI`, `Launch` and `Resolve`, the
+//!   configuration-driven run and its subcommands). The shared switches,
+//!   variable names, default port, watcher, error type and workbench order live
+//!   in the `RunSwitch`, `RunWatcher`, `RunError` and `RunWorkbench` leaf
+//!   crates.
+//! - `MUST` resolve the profile through `Build::Resolution::Plan::Resolve` and
+//!   merge the environment once through `Configuration::Profile::CLI::Merge`
+//!   then apply the explicit flag overrides (mechanism: the `Launch::Run`
+//!   staged merge and `RunSwitch::Apply`).
 //! - `MUST NOT` rename the development command, the environment variable names,
 //!   the hot-reload flags or any printed line; they are the output contract
-//!   (mechanism: the literals in `Argument`, `Fallback` and `Log`).
+//!   (mechanism: the literals in `RunSwitch::Variable` and `Run::Setup::CLI`).
 //! - `MUST` stop before the child process when `--DryRun` is true (mechanism:
-//!   the `DryRun` branch in `CLI`).
+//!   the `DryRun` branch in `Launch::Run`).
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the children own the run.
-//! - Does not define a second resolution of the environment; `Environment` owns
-//!   the merge.
+//! - Nothing at this level: declaration file; each child owns its contract.
+//! - Does not define a second resolution of the environment or a second stage
+//!   DAG; `Configuration::Profile::CLI::Merge` and `Build::Resolution::Plan`
+//!   own them.
 //!
 //! Because: a run is one transaction - resolve a profile into an environment,
 //! start the development server, hand it the terminal - so the printed header,
 //! the merged environment and the command cannot disagree.
-
-pub mod Entry;
-
-pub mod Lifecycle;
 
 pub mod Setup;

@@ -110,7 +110,7 @@ fn Valid(Marker: &Marker) -> bool {
 
 /// The manager key for one input fingerprint.
 pub(crate) fn Key_Of(Fingerprint: &str) -> Option<Hosted::Cache::Key::Key> {
-	Hosted::Cache::Key::Key::Of(NAMESPACE, SLOT, FORMAT, Fingerprint).ok()
+	Hosted::Cache::Family::Build_Frontend_Marker(NAMESPACE, SLOT, FORMAT, Fingerprint)
 }
 
 /// The manager for `Dir` under `Grace` with no record count, age or byte cap.

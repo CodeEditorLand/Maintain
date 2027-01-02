@@ -395,8 +395,8 @@ fn Snapshot_Digests(Root: &Path) -> (Option<String>, Option<String>) {
 		Output_Parts.iter().map(String::as_str).collect();
 
 	(
-		Some(Hosted::Stage::Digest_Parts(&Input_Refs)),
-		Some(Hosted::Stage::Digest_Parts(&Output_Refs)),
+		Some(Hosted::Digest::Parts::Fn(&Input_Refs)),
+		Some(Hosted::Digest::Parts::Fn(&Output_Refs)),
 	)
 }
 

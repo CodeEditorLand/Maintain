@@ -27,7 +27,7 @@
 //! - Does not own the record shape, measurement, digest canonicalization or
 //!   bounded ring; `Hosted::Stage` owns all of those.
 //! - Derived-row digests hash the typed `Debug` projection of row values; use
-//!   `Hosted::Stage::Digest_Rows` for certificate digest rows.
+//!   `Hosted::Digest::Certificate_Rows` for certificate digest rows.
 
 /// Forward one stage record to Console telemetry and the shared Hosted ring.
 pub fn Emit(Record: &Hosted::Stage::Record) {

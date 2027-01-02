@@ -165,10 +165,10 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 	let Row_Refs: Vec<&str> = Rows.iter().map(String::as_str).collect();
 
 	let Input_Digest =
-		Input_Digest.unwrap_or_else(|| Hosted::Stage::Digest_Parts(&Names));
+		Input_Digest.unwrap_or_else(|| Hosted::Digest::Parts::Fn(&Names));
 
 	let Output_Digest =
-		Output_Digest.unwrap_or_else(|| Hosted::Stage::Digest_Parts(&Row_Refs));
+		Output_Digest.unwrap_or_else(|| Hosted::Digest::Parts::Fn(&Row_Refs));
 
 	let Detail = Hosted::Stage::Detail::New(Cache, Why)
 		.With_Input(Input_Digest)

@@ -52,23 +52,13 @@ pub(crate) fn With_Supplied_Environment(
 		Exe_Path: Argument.ExePath.clone(),
 	};
 
-	let mut Plan_Overrides = Argument.EnvironmentOverride.clone();
-
-	if let Some(Value) = &Argument.Environment {
-		Plan_Overrides.push((String::from("NODE_ENV"), Value.clone()));
-	}
-
-	if let Some(Value) = &Argument.NodeVersion {
-		Plan_Overrides.push((String::from("NODE_VERSION"), Value.clone()));
-	}
-
-	if let Some(Value) = &Argument.Dependency {
-		Plan_Overrides.push((String::from("Dependency"), Value.clone()));
-	}
-
-	if let Some(Value) = &Argument.Workbench {
-		Plan_Overrides.push((Value.clone(), String::from("true")));
-	}
+	let Plan_Overrides = crate::Configuration::Profile::CLI::Merge::Flags::Plan_Pairs(
+		&Argument.EnvironmentOverride,
+		&Argument.Workbench,
+		&Argument.NodeVersion,
+		&Argument.Environment,
+		&Argument.Dependency,
+	);
 
 	let Context = crate::Build::Resolution::Plan::Resolve(
 		&LandRoot,
@@ -102,45 +92,22 @@ pub(crate) fn With_Supplied_Environment(
 	// Decision, feature, icon and Air values are published from the resolved
 	// plan below.
 	let mut EnvironmentVariables =
-		crate::Configuration::Profile::CLI::Merge::Dual::Fn(
+		crate::Configuration::Profile::CLI::Merge::Prepare::Fn(
 			Entry,
 			Config,
-			Argument.MergeEnvironment,
-			&Argument.EnvironmentOverride,
 			Relevant,
+			crate::Configuration::Profile::CLI::Merge::Prepare::Settings {
+				Merge_Environment: Argument.MergeEnvironment,
+				Environment_Override: &Argument.EnvironmentOverride,
+				Workbench: &Argument.Workbench,
+				Node_Version: &Argument.NodeVersion,
+				Environment_Name: &Argument.Environment,
+				Dependency: &Argument.Dependency,
+				Supplied,
+				Profile: &Resolved,
+				Has_Features: Entry.Features.is_some(),
+			},
 		);
-
-	// The compiler every profile uses unless a later layer says otherwise.
-	// Rest compiles a project once per root (~6 s for the whole editor), so it
-	// is the default rather than an opt-in: a profile, a template or
-	// `--Env Compiler=...` still wins.
-	EnvironmentVariables
-		.entry("Compiler".to_string())
-		.or_insert_with(|| "Rest".to_string());
-
-	for (Key, Value) in Supplied {
-		EnvironmentVariables.insert(Key.clone(), Value.clone());
-	}
-
-	// Apply the explicit flag overrides.
-	let mut EnvironmentVariables =
-		crate::Configuration::Profile::CLI::Merge::Overrides::Fn(
-			EnvironmentVariables,
-			&Argument.Workbench,
-			&Argument.NodeVersion,
-			&Argument.Environment,
-			&Argument.Dependency,
-		);
-
-	// Route-only profiles (and configured profiles without a feature set) have
-	// no profile environment of their own. Give them the shared build defaults
-	// without overriding anything a profile, template or CLI override already
-	// supplied.
-	Featureless_Defaults(
-		&Resolved,
-		Entry.Features.is_some(),
-		&mut EnvironmentVariables,
-	);
 
 	// A profile whose route has a non-Tauri shell (Browser, Node) builds the
 	// server tree instead of the Tauri app and stages no Node sidecar. The
@@ -154,7 +121,7 @@ pub(crate) fn With_Supplied_Environment(
 	// installed SideCar major numerically. A non-Tauri build that names no
 	// installed runtime is left to the server path, which stages no sidecar.
 	let Requested_Node_Version = EnvironmentVariables
-		.get("NODE_VERSION")
+		.get(Flags::Node_Version_Key)
 		.map(|Each| Each.trim().to_string())
 		.filter(|Each| !Each.is_empty());
 
@@ -170,7 +137,7 @@ pub(crate) fn With_Supplied_Environment(
 		Requested_Node_Version.as_deref(),
 	) {
 		Ok(Version) => {
-			EnvironmentVariables.insert("NODE_VERSION".to_string(), Version);
+			EnvironmentVariables.insert(String::from(Flags::Node_Version_Key), Version);
 		},
 
 		Err(Cause) => {
@@ -676,10 +643,7 @@ use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::{
 	Build::Driver::CLI::{
-		Environment::{
-			Featureless_Defaults::Fn as Featureless_Defaults,
-			Relevant::Fn as Relevant,
-		},
+		Environment::Relevant::Fn as Relevant,
 		Producer::Rest_Producer::ProducerRest_Producer as Rest_Producer,
 		Resolve::Route_Show::Fn as Route_Show,
 		Size::Size::Fn as Size,
@@ -691,6 +655,8 @@ use crate::{
 	},
 	CLI::Build::Argument::BuildArgumentRow,
 	Configuration,
+	Configuration::Profile::CLI::Merge::Flags,
+
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
 use self::Fn as Build;

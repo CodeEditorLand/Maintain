@@ -289,15 +289,15 @@ pub fn Identity(
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	let Input = Hosted::Stage::Digest_Parts(&Refs);
+	let Input = Hosted::Digest::Parts::Fn(&Refs);
 
-	let Owner_Digest = Hosted::Stage::Digest_Parts(&[
+	let Owner_Digest = Hosted::Digest::Parts::Fn(&[
 		"land.scenario-owner/1",
 		Schema,
 		"scenario-runner",
 	]);
 
-	let Generator = Hosted::Stage::Digest_Parts(&[
+	let Generator = Hosted::Digest::Parts::Fn(&[
 		"land.scenario-generator/1",
 		Schema,
 		Stage,
@@ -319,7 +319,7 @@ pub fn Identity(
 		("adapter", Definition.Adapter.as_str()),
 	]);
 
-	let Combined = Hosted::Stage::Digest_Parts(&[
+	let Combined = Hosted::Digest::Parts::Fn(&[
 		"land.verification-identity/1",
 		Schema,
 		Input.as_str(),

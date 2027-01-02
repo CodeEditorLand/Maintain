@@ -6,7 +6,7 @@ pub(crate) fn Fn(
 
 	Rows: &[Store::Derived::Row::DerivedRowType],
 ) {
-	Fingerprint.Text(MainThreadProtocolRows);
+	Fingerprint.Text(&MainThreadProtocolRows());
 
 	Fingerprint.Usize(Rows.len());
 
@@ -53,5 +53,5 @@ pub(crate) fn Fn(
 	}
 }
 
-use crate::Constant::Source::MainThreadProtocolRows::Const as MainThreadProtocolRows;
+use crate::Constant::Source::MainThreadProtocolRows::Value as MainThreadProtocolRows;
 use crate::Derived::Column::Fn as Column;

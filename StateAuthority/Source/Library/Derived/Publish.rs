@@ -9,6 +9,11 @@ pub fn Fn(Root: &std::path::Path) -> Result<usize, String> {
 				.ok()
 				.map(|Key| Key.0);
 
+			let Section =
+				Common::Profile::Layout::Build::StoreFile::Selector(
+					"DerivedStateAuthority",
+				);
+
 			let Identity = Input_Digest.as_deref().map(|Input| {
 				Hosted::Stage::Cache::Identity::New(
 					"maintain-state-authority",
@@ -19,10 +24,7 @@ pub fn Fn(Root: &std::path::Path) -> Result<usize, String> {
 				.With_Configuration(
 					&::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 						("stage", "maintain-state-authority-publish"),
-						(
-							"section",
-							"Target/Knowledge.redb#DerivedStateAuthority",
-						),
+						("section", Section.as_str()),
 					]),
 				)
 			});
@@ -95,7 +97,7 @@ pub fn Fn(Root: &std::path::Path) -> Result<usize, String> {
 					let Outputs =
 						::Generator::Provenance::Digest::Declared::Outputs::Fn(
 							Root,
-							&["Target/Knowledge.redb#DerivedStateAuthority"],
+							&[Section.as_str()],
 						);
 
 					let Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);

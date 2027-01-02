@@ -19,4 +19,4 @@ pub fn Fn(Environment: &BBTreeMap<String, String>) -> bool {
 }
 
 use bbtree::unsync::BBTreeMap;
-use ::RunFallback::Switch::WatchEnvironmentVariable::Const as WatchEnvironmentVariable;
+use super::Variable::WatchEnvironmentVariable::Const as WatchEnvironmentVariable;

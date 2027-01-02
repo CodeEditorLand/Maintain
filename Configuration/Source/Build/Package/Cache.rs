@@ -650,7 +650,7 @@ pub fn Prune_With_Dead(
 
 	let Failed = Report.Failed.to_string();
 
-	let Output = Hosted::Stage::Digest_Parts(&[
+	let Output = Hosted::Digest::Parts::Fn(&[
 		"land.package-cache-prune/1",
 		Scanned.as_str(),
 		Kept.as_str(),

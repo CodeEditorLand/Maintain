@@ -110,7 +110,7 @@ pub fn Tsconfig_Digest(
 						Hosted::Path::Slash::Fn(&Candidate.to_string_lossy())
 					});
 
-				return Hosted::Stage::Digest_Parts(&[
+				return Hosted::Digest::Parts::Fn(&[
 					"tsconfig",
 					Relative.as_str(),
 					Digest.as_str(),

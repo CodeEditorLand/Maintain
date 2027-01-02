@@ -32,7 +32,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
 
 	let Input = super::Digest::Source(LandRoot);
 
-	let Configuration = Hosted::Stage::Digest_Parts(&["maintain-format"]);
+	let Configuration = Hosted::Digest::Parts::Fn(&["maintain-format"]);
 
 	let Identity = Hosted::Stage::Cache::Identity::New(
 		"maintain-format",

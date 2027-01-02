@@ -274,7 +274,7 @@ fn Index_Digest(LandRoot: &Path, Metadata: &str) -> String {
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Hosted::Stage::Digest_Parts(&Refs)
+	Hosted::Digest::Parts::Fn(&Refs)
 }
 
 fn Card_Digest(
@@ -288,7 +288,7 @@ fn Card_Digest(
 
 	Metadata: &str,
 ) -> String {
-	Hosted::Stage::Digest_Parts(&[
+	Hosted::Digest::Parts::Fn(&[
 		"land.template-card/1",
 		::TemplateCore::Stage::Generator,
 		Metadata,

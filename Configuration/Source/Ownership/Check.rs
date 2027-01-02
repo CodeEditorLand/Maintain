@@ -132,7 +132,9 @@ pub fn Audit(Root: &Path, Map: &mut super::Model::Map) {
 				}
 
 				if !Literal.contains("Generated/")
-					&& !Literal.contains(".config/land/generated")
+					&& !Literal.contains(
+						Common::Profile::Layout::Build::GeneratedDirectory::Const,
+					)
 				{
 					continue;
 				}

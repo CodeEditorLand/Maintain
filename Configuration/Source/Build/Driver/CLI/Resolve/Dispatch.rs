@@ -8,51 +8,18 @@ pub(crate) fn Fn(
 
 	Config: &Configuration::MaintainConfigurationRow,
 ) -> ErrorResultType<()> {
+	if let Some(Selection) = Command.Selection() {
+		return crate::Configuration::Profile::CLI::Inspect::Dispatch::Fn(
+			Selection,
+			&Argument.EnvironmentOverride,
+			Config,
+			Mode::Build,
+		);
+	}
+
 	match Command {
 		Verb::Build { Profile, DryRun } => {
 			Build(Argument, Profile, Config, *DryRun)
-		},
-
-		Verb::ListProfiles { Verbose } => {
-			crate::Configuration::Profile::CLI::Present::List::Fn(
-				"Land Build System - Available Profiles",
-				Config,
-				*Verbose,
-				"  ",
-				"    ",
-				true,
-			)?;
-
-			Route_Profiles(Config)
-		},
-
-		Verb::ShowProfile { Profile } => {
-			Route_Show(Profile, Config, &Argument.EnvironmentOverride)
-		},
-
-		Verb::ValidateProfile { Profile } => {
-			let LandRoot = ::Runtime::Root::Fn::Fn()?;
-
-			let Context = crate::Build::Resolution::Plan::Resolve(
-				&LandRoot,
-				Profile,
-				&Argument.EnvironmentOverride,
-				&[],
-				Config,
-			)?;
-
-			crate::Configuration::Profile::CLI::Inspect::Validate::From_Plan(
-				&Context, Config, "  ", true,
-			)
-		},
-
-		Verb::Resolve { Profile, Format } => {
-			Route_Resolve(
-				Profile,
-				Config,
-				&Argument.EnvironmentOverride,
-				Format,
-			)
 		},
 
 		Verb::Plan { Profile } => {
@@ -76,19 +43,16 @@ pub(crate) fn Fn(
 		Verb::Package { Command } => {
 			crate::Build::Package::CLI::Run(Command, Config)
 		},
+
+		_ => unreachable!("shared profile commands are dispatched by Inspect::Dispatch"),
 	}
 }
 
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::{
-	Build::Driver::CLI::Resolve::{
-		Build::Fn as Build,
-		Route_Profiles::Fn as Route_Profiles,
-		Route_Show::{Fn as Route_Show, Resolve as Route_Resolve},
-	},
+	Build::Driver::CLI::Resolve::Build::Fn as Build,
 	CLI::Build::{Argument::BuildArgumentRow, Verb::BuildVerbEnum as Verb},
 	Configuration,
-	Configuration::Profile::ConfigurationProfileRow as Profile,
+	Configuration::Profile::CLI::Selection::Mode,
 };
-use self::Fn as Dispatch;

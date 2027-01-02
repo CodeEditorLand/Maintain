@@ -9,7 +9,7 @@ pub(crate) fn Fn(
 	Methods: Vec<String>,
 ) -> CocoonOwnership {
 	CocoonOwnership {
-		Source: MainThreadProtocolRows.to_string(),
+		Source: MainThreadProtocolRows(),
 
 		Set: SetName.to_string(),
 
@@ -21,5 +21,5 @@ pub(crate) fn Fn(
 	}
 }
 
-use crate::Constant::Source::MainThreadProtocolRows::Const as MainThreadProtocolRows;
+use crate::Constant::Source::MainThreadProtocolRows::Value as MainThreadProtocolRows;
 use crate::Model::Fact::CocoonOwnership::Struct::Struct as CocoonOwnership;

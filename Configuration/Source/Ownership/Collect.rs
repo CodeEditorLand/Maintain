@@ -62,7 +62,10 @@ pub fn Build_From(
 
 	let mut Disk: Vec<String> = Vec::new();
 
-	for File in Generated_Files(&Root.join(".config/land/generated"), true) {
+	for File in Generated_Files(
+		&Root.join(Common::Profile::Layout::Build::GeneratedDirectory::Const),
+		true,
+	) {
 		Disk.push(Hosted::Path::Relative_Or::Fn(Root, &File));
 	}
 

@@ -1280,7 +1280,7 @@ pub fn Identity(
 	let Input_Refs: Vec<&str> =
 		Input_Parts.iter().map(String::as_str).collect();
 
-	let Input = Hosted::Stage::Digest_Parts(&Input_Refs);
+	let Input = Hosted::Digest::Parts::Fn(&Input_Refs);
 
 	let Owner_Bytes = Owner_Row.Bytes.to_string();
 
@@ -1293,7 +1293,7 @@ pub fn Identity(
 		Owner_Bytes.as_str(),
 	];
 
-	let Owner = Hosted::Stage::Digest_Parts(&Owner_Refs);
+	let Owner = Hosted::Digest::Parts::Fn(&Owner_Refs);
 
 	let mut Generator_Parts: Vec<String> = vec![
 		String::from("land.test-impact-generator/1"),
@@ -1312,7 +1312,7 @@ pub fn Identity(
 	let Generator_Refs: Vec<&str> =
 		Generator_Parts.iter().map(String::as_str).collect();
 
-	let Generator = Hosted::Stage::Digest_Parts(&Generator_Refs);
+	let Generator = Hosted::Digest::Parts::Fn(&Generator_Refs);
 
 	let Filters = Suite.Filters.join("\u{1f}");
 

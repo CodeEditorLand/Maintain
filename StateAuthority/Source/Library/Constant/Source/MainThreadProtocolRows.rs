@@ -2,5 +2,8 @@
 
 /// Store-relative label of the typed MainThreadProtocol derived rows read from
 /// `Target/Knowledge.redb`.
-pub(crate) const Const: &str =
-	"Target/Knowledge.redb#DerivedMainThreadProtocol";
+pub(crate) fn Value() -> String {
+	Common::Profile::Layout::Build::StoreFile::Selector(
+		"DerivedMainThreadProtocol",
+	)
+}

@@ -40,7 +40,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
 
 		let At = crate::Stage::At(LandRoot, &Target);
 
-		let Input_Digest = Hosted::Stage::Digest_Parts(&[
+		let Input_Digest = Hosted::Digest::Parts::Fn(&[
 			"land.template-tsconfig/1",
 			Name,
 			&At,

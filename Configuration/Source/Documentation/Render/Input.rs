@@ -7,7 +7,7 @@
 //!   `Documentation` tree, tests, and build/cache directories), plus the
 //!   workspace `Cargo.toml`, `Cargo.lock`, `.cargo/config.toml` and
 //!   `rust-toolchain.toml` when present, folded through
-//!   `Hosted::Stage::Digest_Rows`.
+//!   `Hosted::Digest::Certificate_Rows`.
 //! - `MUST` use the shared digest, walk and certificate-row owners so row paths
 //!   and digests are canonical and independent of traversal order.
 //!
@@ -112,7 +112,7 @@ pub fn Fn(
 		Rows.push(Row);
 	}
 
-	Ok(Hosted::Stage::Digest_Rows(&Rows))
+	Ok(Hosted::Digest::Certificate_Rows::Fn(&Rows))
 }
 
 use std::path::Path;

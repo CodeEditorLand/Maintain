@@ -25,11 +25,8 @@ use super::{
 };
 
 fn RepoRoot() -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR"))
-		.ancestors()
-		.find(|Each| Each.join("pnpm-workspace.yaml").is_file())
+	Hosted::Workspace::Root::Walk(Path::new(env!("CARGO_MANIFEST_DIR")))
 		.expect("workspace root above the Maintain manifest")
-		.to_path_buf()
 }
 
 #[test]
@@ -576,7 +573,7 @@ fn CacheSourceViolationsRefuseVersionMtimeSizeAndWatchTokens() {
 		);
 	}
 
-	let Good = "let Key = Hosted::Stage::Digest_Parts(&[\"land.stage-cache-producer/1\"]);\n";
+	let Good = "let Key = Hosted::Digest::Parts::Fn(&[\"land.stage-cache-producer/1\"]);\n";
 
 	assert!(Cache_Source_Violations("Key.rs", Good).is_empty());
 

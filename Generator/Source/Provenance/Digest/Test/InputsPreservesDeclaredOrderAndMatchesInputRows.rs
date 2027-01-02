@@ -51,7 +51,7 @@ fn Fn() {
 
 	assert_eq!(
 		Declared_Inputs_Digest(Root, &Declared),
-		Hosted::Stage::Digest_Parts(&Refs)
+		Hosted::Digest::Parts::Fn(&Refs)
 	);
 }
 

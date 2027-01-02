@@ -2,7 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Apply the explicit flag overrides to a resolved environment.
+//! - `Fn`: Apply the explicit flag overrides to a resolved environment through
+//!   the one `Merge::Flags::Apply_Overrides` owner (workbench flags and
+//!   BrowserProxy cleared before setting the chosen workbench; NODE_VERSION,
+//!   NODE_ENV and Dependency overrides).
 //!
 //! ## Limits
 //!
@@ -11,7 +14,7 @@
 
 /// Apply the explicit flag overrides to a resolved environment.
 pub fn Fn(
-	mut Environment: BBTreeMap<String, String>,
+	Environment: BBTreeMap<String, String>,
 
 	Workbench: &Option<String>,
 
@@ -21,46 +24,13 @@ pub fn Fn(
 
 	Dependency: &Option<String>,
 ) -> BBTreeMap<String, String> {
-	match Workbench {
-		Some(Chosen) => {
-			// Clear every workbench flag, then set the chosen one.
-			for Name in ::RunWorkbench::Names::Const {
-				Environment.remove(*Name);
-			}
-
-			Environment.remove("BrowserProxy");
-
-			Environment.insert(Chosen.clone(), "true".to_string());
-		},
-
-		None => {},
-	}
-
-	match NodeVersion {
-		Some(Version) => {
-			Environment.insert("NODE_VERSION".to_string(), Version.clone());
-		},
-
-		None => {},
-	}
-
-	match EnvironmentName {
-		Some(Value) => {
-			Environment.insert("NODE_ENV".to_string(), Value.clone());
-		},
-
-		None => {},
-	}
-
-	match Dependency {
-		Some(Value) => {
-			Environment.insert("Dependency".to_string(), Value.clone());
-		},
-
-		None => {},
-	}
-
-	Environment
+	crate::Configuration::Profile::CLI::Merge::Flags::Apply_Overrides(
+		Environment,
+		Workbench,
+		NodeVersion,
+		EnvironmentName,
+		Dependency,
+	)
 }
 
 use bbtree::unsync::BBTreeMap;

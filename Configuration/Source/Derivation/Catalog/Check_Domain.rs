@@ -101,13 +101,13 @@ pub(crate) fn Fn<D: Hosted::Derivation::Domain>(
 						_ => {
 							match Derived.Certificate.Outputs.is_empty() {
 								true => {
-									Hosted::Stage::Digest_Text(
+									Hosted::Digest::Text::Fn(
 										Derived.Key.As_Str(),
 									)
 								},
 
 								false => {
-									Hosted::Stage::Digest_Rows(
+									Hosted::Digest::Certificate_Rows::Fn(
 										&Derived.Certificate.Outputs,
 									)
 								},

@@ -131,7 +131,7 @@ pub fn Descriptors(Profiles: &[Resolved]) -> String {
 }
 
 fn Hash(Tag: &str, Text: &str) -> String {
-	Hosted::Stage::Digest_Parts(&[Tag, Version, Text])
+	Hosted::Digest::Parts::Fn(&[Tag, Version, Text])
 }
 
 fn Field(Out: &mut String, Value: &str) {

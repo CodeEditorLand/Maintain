@@ -25,9 +25,9 @@
 /// (`helpers::run_hook`), so the blank string is a no-op rather than a failure.
 ///
 /// The override is the single effective host shape for both `Maintain Build`
-/// and `Maintain Run` (`Run::Setup::CLI::Launch::Execute::Fn` and
-/// `Run::Lifecycle::Process::Orchestrate` call this with the same route
-/// environment). `tauri.conf.prod.json` is not selected: the tracked
+/// and `Maintain Run` (`Run::Setup::CLI::Launch::Execute::Fn` calls this with
+/// the same route environment). `tauri.conf.prod.json` is not selected: the
+/// tracked
 /// `tauri.conf.json` remains the authored base config (its `version` is spliced
 /// by `Maintain.Codegen.Identity` from the product version, never by a build
 /// script) and this override supplies the release/dev `frontendDist`, resource
@@ -208,7 +208,7 @@ fn Apply_Icons(
 /// second table in `tauri.conf.json`.
 fn Apply_Updater(Config: &mut serde_json::Value, CWD: &std::path::Path) {
 	let Loaded = crate::Configuration::Load::Fn(
-		&CWD.join(".vscode").join("land-config.json"),
+		&CWD.join(crate::Configuration::Load::Config_File),
 	)
 	.ok();
 

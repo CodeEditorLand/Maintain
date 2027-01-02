@@ -340,7 +340,7 @@ pub fn Input_Digest() -> String {
 
 /// Configuration digest of the impact graph stage.
 pub fn Configuration_Digest() -> String {
-	Hosted::Stage::Digest_Parts(&[
+	Hosted::Digest::Parts::Fn(&[
 		"stage=maintain-impact",
 		"schema=Land.ImpactGraph/1",
 		"slot=graph",

@@ -153,10 +153,10 @@ pub(crate) fn Identity(
 
 	let Slot = format!(
 		"wind-{}",
-		Hosted::Stage::Digest_Text(&Stage_Root.display().to_string())
+		Hosted::Digest::Text::Fn(&Stage_Root.display().to_string())
 	);
 
-	let Input = Hosted::Stage::Digest_Parts(&[
+	let Input = Hosted::Digest::Parts::Fn(&[
 		"land.wind-compile-input/1",
 		Input_Digest,
 		Rewrite_Digest,

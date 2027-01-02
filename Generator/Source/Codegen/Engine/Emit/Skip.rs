@@ -40,7 +40,7 @@
 //! - `Digest_Material(&[&str]) -> String` / `Digest_Rows(Label, &[T: Debug]) ->
 //!   String` / `Digest_File(At) -> String`: canonical SHA-256 over the
 //!   renderer's ordered derived row parts through
-//!   `Hosted::Stage::Digest_Parts`; `Digest_Rows` hashes one labelled typed row
+//!   `Hosted::Digest::Parts`; `Digest_Rows` hashes one labelled typed row
 //!   list's `Debug` projection (the same typed projection
 //!   `Generator::Stage::Digest_Derived_Rows` uses), and `Digest_File` hashes
 //!   one source file whose rows the renderer extracts (empty when unreadable).
@@ -153,7 +153,7 @@ pub fn Begin(
 	};
 
 	let Configuration =
-		Hosted::Stage::Digest_Parts(&[Schema, Producer, Renderer, &Source]);
+		Hosted::Digest::Parts::Fn(&[Schema, Producer, Renderer, &Source]);
 
 	let Identity =
 		Hosted::Stage::Cache::Identity::New(Namespace, &Relative, Renderer)
@@ -371,7 +371,7 @@ impl Ticket {
 
 /// Canonical SHA-256 over the ordered row parts of one renderer's material.
 pub fn Digest_Material(Parts: &[&str]) -> String {
-	Hosted::Stage::Digest_Parts(Parts)
+	Hosted::Digest::Parts::Fn(Parts)
 }
 
 /// Canonical SHA-256 over one labelled typed row list's `Debug` projection.

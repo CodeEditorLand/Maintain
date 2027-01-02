@@ -14,12 +14,12 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 
 	Incremental::Reset_Prune_State();
 
-	assert!(Pass(Root, Incremental::Stage_Gate, "Catalogue", "gen-catalogue"));
+	assert!(Pass(Root, Incremental::Stage_Gate, "ProfileMatrixCheck", "gen-catalogue"));
 
 	assert!(Pass(
 		Root,
 		Incremental::Stage_Gate,
-		"Catalogue/outcome",
+		"ProfileMatrixCheck/outcome",
 		"gen-catalogue-file"
 	));
 
@@ -170,9 +170,9 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 
 	let Gate_Names = Names(Root, "maintain-gate");
 
-	assert!(Gate_Names.iter().any(|Each| Each == "Catalogue"));
+	assert!(Gate_Names.iter().any(|Each| Each == "ProfileMatrixCheck"));
 
-	assert!(Gate_Names.iter().any(|Each| Each == "Catalogue/outcome"));
+	assert!(Gate_Names.iter().any(|Each| Each == "ProfileMatrixCheck/outcome"));
 
 	assert!(!Gate_Names.iter().any(|Each| Each == "RetiredGate"));
 

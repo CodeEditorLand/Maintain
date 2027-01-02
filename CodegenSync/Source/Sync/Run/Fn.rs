@@ -177,6 +177,15 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 			LandRoot,
 		)?;
 
+	let Descriptor_Material = Emit::Skip::Digest_Material(&[
+		&Emit::Skip::Digest_File(
+			&LandRoot.join("Element/Common/Configuration/Source/IPC/Descriptor/Row.rs"),
+		),
+		&Emit::Skip::Digest_File(
+			&LandRoot.join("Element/Common/Configuration/Source/IPC/Descriptor/Table.rs"),
+		),
+	]);
+
 	let Handler_Material = Emit::Skip::Digest_Material(&[
 		&Directory_Material(LandRoot, Handler::Constants::Source::Const),
 
@@ -233,11 +242,16 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		)),
 
 		&Emit::Skip::Digest_Rows("sync-state-changing-notifications", &State_Changing),
+
+		Descriptor_Material.as_str(),
 	]);
 
-	let SkyEvent_Material = Emit::Skip::Digest_File(
-		&LandRoot.join(::DeriveChannel::SkyEvent::Constants::Source::Const),
-	);
+	let SkyEvent_Material = Emit::Skip::Digest_Material(&[
+		&Emit::Skip::Digest_File(
+			&LandRoot.join(::DeriveChannel::SkyEvent::Constants::Source::Const),
+		),
+		Descriptor_Material.as_str(),
+	]);
 
 	let Channel_Material = Emit::Skip::Digest_Material(&[
 		&Emit::Skip::Digest_File(
@@ -246,6 +260,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		&Emit::Skip::Digest_File(
 			&LandRoot.join(Channel::Constants::Aliases::Const),
 		),
+		Descriptor_Material.as_str(),
 	]);
 
 	let Route_Material = Emit::Skip::Digest_File(
@@ -295,6 +310,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		&Emit::Skip::Digest_File(
 			&LandRoot.join(ChannelEvent::Constants::SkyEventSource::Const),
 		),
+		Descriptor_Material.as_str(),
 	]);
 
 	let Handler_At = LandRoot.join(Handler::Constants::Destination::Const);

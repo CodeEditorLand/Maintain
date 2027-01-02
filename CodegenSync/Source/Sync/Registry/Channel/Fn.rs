@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path) -> Type<Output::ChannelOutputRow>`: render the
-//!   `DefineChannels!` table once through `Mirror::Pairs::Fn` and emit three
-//!   files: the main `Channel.ts` barrel, the compact `Channel.Constants.ts`
+//!   canonical `Common::IPC::Descriptor::Table::Channels()` rows once and emit
+//!   three files: the main `Channel.ts` barrel, the compact `Channel.Constants.ts`
 //!   startup projection (`ChannelRoutePrefixes` plus the declared `Startup`
 //!   variants resolved from the same rows) and the lazy `Channel.Table.ts` full
 //!   row table rendered through `Mirror::Render::Fn` with the channel
@@ -12,11 +12,10 @@
 //! - `MUST` read the alias pairs from the declared alias table through
 //!   `DeriveChannel::Channel::Extract::Aliases::Fn`, never from a local copy
 //!   (mechanism: the one `Extract::Aliases::Fn` call).
-//! - `MUST` derive the rows from `DeriveChannel::Channel::Extract::Fn::Fn` with
-//!   the `DefineChannels` macro, never from a regex over the file text
-//!   (mechanism: the one `Mirror::Pairs::Fn` call).
-//! - `MUST` refuse an empty table naming the source path (mechanism: the
-//!   `Mirror::Rows::Fn` check).
+//! - `MUST` derive the rows from `Common::IPC::Descriptor::Table::Channels()`, the
+//!   one canonical descriptor owner; the old Common source extractor is no longer
+//!   read by this projection.
+//! - `MUST` refuse an empty table naming the source path.
 //! - `MUST` refuse a declared startup variant absent from the derived table or
 //!   listed twice, naming the variant (mechanism: the `Startup` lookup).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
@@ -54,13 +53,30 @@ pub fn Fn(LandRoot: &Path) -> ErrorResultType<super::Output::ChannelOutputRow> {
 		.map(|(Rust, TypeScript)| (Rust.as_str(), TypeScript.as_str()))
 		.collect();
 
-	let Pairs = super::super::super::Mirror::Pairs::Fn(
-		LandRoot,
-		::DeriveChannel::SkyEvent::Constants::Source::Const,
-		::DeriveChannel::SkyEvent::Constants::Macro::Const,
-		"channel",
-		&Aliases,
-	)?;
+	let Source = ::DeriveChannel::SkyEvent::Constants::Source::Const;
+
+	let Events = Common::IPC::Descriptor::Table::Channels();
+
+	if Events.is_empty() {
+		return Err(RuntimeErrorEnum::Manifest(format!(
+			"{}: no channel rows found",
+			LandRoot.join(Source).display()
+		)));
+	}
+
+	let mut Pairs: Vec<(String, String)> = Events
+		.iter()
+		.map(|Each| {
+			(
+				::DeriveChannel::Channel::Project::Name::Fn(Each.Variant, &Aliases),
+				Each.Wire.to_string(),
+			)
+		})
+		.collect();
+
+	Pairs.sort_by(|Left, Right| {
+		Left.1.cmp(&Right.1).then_with(|| Left.0.cmp(&Right.0))
+	});
 
 	let mut StartupPairs: Vec<(String, String)> = Vec::new();
 

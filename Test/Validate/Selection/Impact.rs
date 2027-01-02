@@ -12,7 +12,6 @@
 //!   `impact_selection_maps_generator_output_to_declared_validator_input`,
 //!   `impact_selection_maps_ledger_input_to_validators`,
 //!   `impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes`,
-//!   `impact_selection_maps_scenario_definition_to_probes_and_negative_control`,
 //!   `impact_selection_narrows_broad_generator_change_to_declared_checks`,
 //!   `impact_selection_owner_and_generator_inputs_are_validated`,
 //!   `impact_selection_parses_porcelain_lines_and_full_request`,
@@ -48,9 +47,6 @@ pub mod impact_selection_maps_ledger_input_to_validators;
 
 #[path = "Impact/impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes.rs"]
 pub mod impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes;
-
-#[path = "Impact/impact_selection_maps_scenario_definition_to_probes_and_negative_control.rs"]
-pub mod impact_selection_maps_scenario_definition_to_probes_and_negative_control;
 
 #[path = "Impact/impact_selection_narrows_broad_generator_change_to_declared_checks.rs"]
 pub mod impact_selection_narrows_broad_generator_change_to_declared_checks;

@@ -990,9 +990,7 @@ fn Resolve_Custom(
 		Environment.insert(Key.clone(), Value.clone());
 	}
 
-	Environment
-		.entry(String::from("Compiler"))
-		.or_insert_with(|| String::from("Rest"));
+	crate::Configuration::Profile::CLI::Merge::Flags::Default_Compiler(&mut Environment);
 
 	if let Some(Row) = &Route_Row {
 		for (Key, Value) in
@@ -1195,7 +1193,7 @@ fn Resolve_Custom(
 fn Workspace_Configuration(
 	LandRoot: &Path,
 ) -> ErrorResultType<Configuration::MaintainConfigurationRow> {
-	let At = LandRoot.join(".vscode/land-config.json");
+	let At = LandRoot.join(crate::Configuration::Load::Config_File);
 
 	match crate::Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())
 	{
@@ -1336,9 +1334,7 @@ fn Canonical_Environment(
 		Environment.insert(Key.clone(), Value.clone());
 	}
 
-	Environment
-		.entry(String::from("Compiler"))
-		.or_insert_with(|| String::from("Rest"));
+	crate::Configuration::Profile::CLI::Merge::Flags::Default_Compiler(&mut Environment);
 
 	crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn(
 		Base,
@@ -1651,7 +1647,7 @@ mod Tests {
 			Fn(
 				&Root,
 				"debug-bundled",
-				&[(String::from("Compiler"), String::from("Rest"))],
+				&[(String::from(crate::Configuration::Profile::CLI::Merge::Flags::Compiler_Key), String::from(crate::Configuration::Profile::CLI::Merge::Flags::Compiler_Default))],
 			)
 			.is_ok(),
 			"non-critical override is ignored"

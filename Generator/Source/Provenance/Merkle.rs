@@ -53,11 +53,13 @@ pub const Key_Schema: &str = "land.provenance-merkle-key/1";
 /// Maximum content-addressed node digests kept in the process-local memo.
 const NODE_CACHE_BOUND: usize = 8192;
 
-/// Shared-cache namespace of persistent Merkle node digests.
-pub const Persistent_Namespace: &str = "provenance-merkle";
+/// Shared-cache namespace of persistent Merkle node digests (owned by
+/// `Hosted::Cache::Family`).
+pub const Persistent_Namespace: &str = Hosted::Cache::Family::MERKLE_NAMESPACE;
 
-/// Producer identity of a persistent Merkle node digest.
-pub const Persistent_Producer: &str = "land.provenance-merkle-node/1";
+/// Producer identity of a persistent Merkle node digest (owned by
+/// `Hosted::Cache::Family`).
+pub const Persistent_Producer: &str = Hosted::Cache::Family::MERKLE_NODE_SCHEMA;
 
 struct Node_Memo {
 	Count: usize,
@@ -80,13 +82,7 @@ pub fn Clear() {
 }
 
 fn Persistent_Key(Content: &str) -> Option<Hosted::Cache::Key::Key> {
-	Hosted::Cache::Key::Key::Of(
-		Persistent_Namespace,
-		Content,
-		Persistent_Producer,
-		Content,
-	)
-	.ok()
+	Hosted::Cache::Family::Merkle_Node(Content).ok()
 }
 
 fn Memo() -> &'static std::sync::Mutex<Node_Memo> {
@@ -106,7 +102,7 @@ fn Memo() -> &'static std::sync::Mutex<Node_Memo> {
 pub fn Leaf(Row: &Digest_Row) -> String {
 	let Bytes = Row.Bytes.to_string();
 
-	Hosted::Stage::Digest_Parts(&[
+	Hosted::Digest::Parts::Fn(&[
 		Leaf_Schema,
 		Row.Path.as_str(),
 		Row.Kind.as_str(),
@@ -127,7 +123,7 @@ fn Node(Scope: &str, Children: &[String]) -> String {
 		Key_Parts.push(Child.as_str());
 	}
 
-	let Key = Hosted::Stage::Digest_Parts(&Key_Parts);
+	let Key = Hosted::Digest::Parts::Fn(&Key_Parts);
 
 	{
 		let Cache = Lock(Memo());
@@ -180,7 +176,7 @@ fn Node(Scope: &str, Children: &[String]) -> String {
 		Parts.push(Child.as_str());
 	}
 
-	let Digest = Hosted::Stage::Digest_Parts(&Parts);
+	let Digest = Hosted::Digest::Parts::Fn(&Parts);
 
 	if Hosted::Cache::Enabled::Fn() {
 		if let (Some(Object), Some(Manager)) =

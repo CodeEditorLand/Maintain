@@ -32,10 +32,10 @@ pub fn Fn(Root: &std::path::Path) -> Result<Vec<String>, String> {
 	// previous recursive `is_dir`/`is_file` classification); the returned
 	// list is sorted and de-duplicated below, so worker scheduling never
 	// affects the file set or its order.
-	let Walked = Hosted::Derivation::Incremental::Walk_Files(
+	let Walked = Hosted::Execution::Parallel::Walk_Files(
 		&Roots,
 		true,
-		Hosted::Derivation::Incremental::Workers(),
+		Hosted::Execution::Worker::Derivation_Workers(),
 	);
 
 	let mut Files: Vec<String> = Walked

@@ -2059,7 +2059,7 @@ fn Ledger_Outputs_Digest(Root: &Path, ID: &str, Fallback: &[&str]) -> String {
 	Declared_Output_State(Root, Fallback)
 }
 
-fn Combine(Parts: &[&str]) -> String { Hosted::Stage::Digest_Parts(Parts) }
+fn Combine(Parts: &[&str]) -> String { Hosted::Digest::Parts::Fn(Parts) }
 
 fn Codegen_Inputs_Digest(Root: &Path) -> String {
 	let mut Parts: Vec<String> =
@@ -2100,7 +2100,7 @@ fn Codegen_Inputs_Digest(Root: &Path) -> String {
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Hosted::Stage::Digest_Parts(&Refs)
+	Hosted::Digest::Parts::Fn(&Refs)
 }
 
 fn Derivations_Inputs_Digest(Root: &Path) -> String {
@@ -2122,7 +2122,7 @@ fn Derivations_Inputs_Digest(Root: &Path) -> String {
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Hosted::Stage::Digest_Parts(&Refs)
+	Hosted::Digest::Parts::Fn(&Refs)
 }
 
 fn StateAuthority_Inputs_Digest(Root: &Path) -> Option<String> {

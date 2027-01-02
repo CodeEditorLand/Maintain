@@ -170,15 +170,7 @@ Resolve = { workspace = true }
 # The Rest Element's library: the effectClaims fact reflection the Mountain
 # EffectClaims gate re-runs from the domain sources and Channel.rs.
 Rest = { workspace = true }
-RunArgument = { workspace = true }
-RunConfig = { workspace = true }
 RunError = { workspace = true }
-RunFallback = { workspace = true }
-RunLog = { workspace = true }
-RunMerge = { workspace = true }
-RunProfile = { workspace = true }
-RunProfileModel = { workspace = true }
-RunResolve = { workspace = true }
 RunSwitch = { workspace = true }
 RunWatcher = { workspace = true }
 RunWorkbench = { workspace = true }

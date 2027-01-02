@@ -114,7 +114,8 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 		|| DecorationMethods.is_empty()
 	{
 		return Err(format!(
-			"state-authority: {MainThreadProtocolRows} has no StockRenderer rows for a required shape"
+			"state-authority: {} has no StockRenderer rows for a required shape",
+			MainThreadProtocolRows()
 		));
 	}
 
@@ -440,7 +441,7 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 	// digest for that input.
 	if let Some(First) = MainThread_Rows.first() {
 		SourceDigests.insert(
-			MainThreadProtocolRows.to_string(),
+			MainThreadProtocolRows(),
 			First.Source_Digest.clone(),
 		);
 	}
@@ -496,7 +497,7 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 		DerivedFrom: DerivedFrom {
 			UpstreamServices: ServicesPath.to_string(),
 
-			CocoonOwnershipPolicy: MainThreadProtocolRows.to_string(),
+			CocoonOwnershipPolicy: MainThreadProtocolRows(),
 
 			SkyBridgeDirectory: BridgeDirectory.to_string(),
 		},
@@ -528,7 +529,7 @@ use crate::Constant::Identity::Version::Const as Version;
 use crate::Constant::Inputs::Const as Inputs;
 use crate::Constant::Source::BridgeDirectory::Const as BridgeDirectory;
 use crate::Constant::Source::LanguageFeaturesPath::Const as LanguageFeaturesPath;
-use crate::Constant::Source::MainThreadProtocolRows::Const as MainThreadProtocolRows;
+use crate::Constant::Source::MainThreadProtocolRows::Value as MainThreadProtocolRows;
 use crate::Constant::Source::ProgressTerminalWorkSpacePath::Const as ProgressTerminalWorkSpacePath;
 use crate::Constant::Source::ServicesPath::Const as ServicesPath;
 use crate::Constant::Source::SkyBridgePath::Const as SkyBridgePath;

@@ -34,16 +34,7 @@ pub fn Manager(Root: &std::path::Path) -> Hosted::Cache::Manager::Manager {
 
 /// The fixed cache key for one performance report slot.
 pub fn Key(Name: &str) -> Result<Hosted::Cache::Key::Key, String> {
-	let Producer = Hosted::Stage::Digest_Text("land.performance.producer/1");
-
-	let Source = Hosted::Stage::Digest_Text("land.performance.source/1");
-
-	Hosted::Cache::Key::Key::Of(
-		super::Contract::Namespace,
-		Name,
-		&Producer,
-		&Source,
-	)
+	Hosted::Cache::Family::Performance_Store(super::Contract::Namespace, Name)
 }
 
 /// Read one stored performance payload; miss or stale is `None`.

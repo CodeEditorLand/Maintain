@@ -124,7 +124,7 @@ pub fn Inventory() -> String {
 pub fn Gitignore() -> String {
 	let mut Out = String::new();
 
-	for Layer in super::Source::Layers::Fn() {
+	for Layer in super::Source::Layers::Table::Fn() {
 		if matches!(Layer.Sample, super::Model::Sample::Absent) {
 			continue;
 		}

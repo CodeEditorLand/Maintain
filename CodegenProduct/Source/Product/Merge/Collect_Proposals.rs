@@ -372,7 +372,8 @@ mod Tests {
 	};
 
 	fn land_root() -> PathBuf {
-		Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+		Hosted::Workspace::Root::Walk(Path::new(env!("CARGO_MANIFEST_DIR")))
+			.unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
 	}
 
 	/// Every shipped built-in that declares `enabledApiProposals` is granted

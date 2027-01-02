@@ -77,7 +77,7 @@ pub fn Identity(Slot: &str, Input: &str) -> Hosted::Stage::Cache::Identity {
 /// The canonical input digest combining slot, output selector and semantic
 /// caller digest.
 pub fn Input(Slot: &str, At: &str, Digest: &str) -> String {
-	Hosted::Stage::Digest_Parts(&["land.template-output/1", Slot, At, Digest])
+	Hosted::Digest::Parts::Fn(&["land.template-output/1", Slot, At, Digest])
 }
 
 /// Probe one output slot, verifying recorded files against the current tree.

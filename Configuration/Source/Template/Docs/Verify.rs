@@ -281,7 +281,7 @@ pub fn Fn(LandRoot: &Path) -> Result<(), String> {
 	.With_Success(Success);
 
 	if let Ok(Each) = &Result {
-		let Digest = Hosted::Stage::Digest_Parts(&[
+		let Digest = Hosted::Digest::Parts::Fn(&[
 			&Each.Element_Readmes.to_string(),
 			&Each.GitHub_Docs.to_string(),
 			&Each.Links.to_string(),

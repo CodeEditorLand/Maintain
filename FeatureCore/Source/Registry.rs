@@ -43,7 +43,7 @@
 //! `Type`, `Kind`) and reached through path-qualified names:
 //!
 //! - `Capability`: `Table::Const` (`CAPABILITIES`), `Capabilities::Fn`, `Find::Fn`.
-//! - `Feature`: `Table::Const` (`FEATURES`), `Features::Fn`, `Find::Fn`, `Find_Of::Fn`.
+//! - `Feature`: `Table::List::Const` (`FEATURES`), `Features::Fn`, `Find::Fn`, `Find_Of::Fn`.
 //! - `Manifest`: `Owners::Const` (`Owner_Manifests`), `Read::Fn`.
 //! - `Reactor`: `Umbrella_Members::Const`, `Not_Umbrella::Const`, `Umbrella_Forward::Const`.
 //! - `Report`: `Order::Const` (`REPORT_ORDER`).

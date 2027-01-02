@@ -138,7 +138,7 @@ pub fn Expected_Input_Digest(Root: &Path, Path: &Path) -> Option<String> {
 
 	let Metadata = ::TemplateCore::Stage::Metadata_Digest(Root);
 
-	Some(Hosted::Stage::Digest_Parts(&[
+	Some(Hosted::Digest::Parts::Fn(&[
 		"land.coverage-matrix-fix/4",
 		Generator,
 		&At,

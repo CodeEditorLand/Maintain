@@ -3,9 +3,11 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Debug` (the debug flag), `HotReload` (the
-//!   hot-reload switch), `Watch` (the watch-mode switch) and `Apply` (writing
-//!   the switches into the child environment).
-//! - `MUST` keep the variable names as the `RunFallback` literals.
+//!   hot-reload switch), `Watch` (the watch-mode switch), `Apply` (writing
+//!   the switches into the child environment), `Variable` (the variable-name
+//!   literals the switches read) and `DefaultLiveReloadPort` (the default
+//!   live-reload port).
+//! - `MUST` keep the variable names as the `Variable` module literals.
 //!
 //! ## Limits
 //!
@@ -34,6 +36,10 @@ pub mod Apply;
 
 pub mod Debug;
 
+pub mod DefaultLiveReloadPort;
+
 pub mod HotReload;
+
+pub mod Variable;
 
 pub mod Watch;

@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
+//! - `Config_File: &str`: the one workspace-relative configuration path
+//!   (`.vscode/land-config.json`); all production path joins use this const.
 //! - `Fn(ConfigPath) -> Result<Configuration::MaintainConfigurationRow,
 //!   String>`: reads the file at `ConfigPath` and parses it as JSON5.
 //! - `Workspace::Fn(WorkspaceRoot) ->
 //!   Result<Configuration::MaintainConfigurationRow, String>`: joins
-//!   `.vscode/land-config.json` onto `WorkspaceRoot` and delegates to `Fn`.
+//!   `Config_File` onto `WorkspaceRoot` and delegates to `Fn`.
 //! - `MUST` accept comments in the file (mechanism: `json5::from_str`).
 //! - Refuses a missing file, a read failure and a parse failure with
 //!   `Err(String)` (mechanism: `Result` and the `M` context macro).
@@ -21,6 +23,9 @@
 //! delegates to `Fn`; both are the one reader.
 //! Test harness: the inline `Tests` module holds the discovery identity
 //! `test_load_config` and is not renamed.
+
+/// The one workspace-relative configuration path.
+pub const Config_File: &str = ".vscode/land-config.json";
 
 pub mod Workspace {
 	//! # Configuration::Load::Workspace: load from a workspace root
@@ -45,9 +50,8 @@ pub mod Workspace {
 	pub fn Fn(
 		WorkspaceRoot: &str,
 	) -> Result<crate::Configuration::MaintainConfigurationRow, String> {
-		let ConfigPath = std::path::Path::new(WorkspaceRoot)
-			.join(".vscode")
-			.join("land-config.json");
+		let ConfigPath =
+			std::path::Path::new(WorkspaceRoot).join(crate::Configuration::Load::Config_File);
 
 		crate::Configuration::Load::Fn(&ConfigPath)
 	}

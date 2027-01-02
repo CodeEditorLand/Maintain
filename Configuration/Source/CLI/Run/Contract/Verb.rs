@@ -4,7 +4,9 @@
 //!
 //! - `ContractVerbEnumType`: the closed set of five development-run
 //!   subcommands: `Run`, `ListProfiles`, `ShowProfile`, `ValidateProfile` and
-//!   `Resolve`.
+//!   `Resolve`; the four shared profile-inspection vertices flatten
+//!   `Configuration::Profile::CLI::Selection` args and map to its typed
+//!   `Command`.
 //! - `MUST` each variant state its `#[command(name = ...)]` and every long flag
 //!   be PascalCase.
 //! - Refuses a malformed profile in the `Run` subcommand when clap parses it
@@ -14,8 +16,8 @@
 //!
 //! - Does not validate the profile names of `ShowProfile`, `ValidateProfile` or
 //!   `Resolve`; those take plain `String` arguments.
-//! - Does not execute the subcommands; `CLI::Run::Contract::Dispatch::Fn` owns
-//!   dispatch.
+//! - Does not execute the subcommands; `Inspect::Dispatch::Fn` owns shared
+//!   dispatch and `CLI::Run::Contract::Dispatch::Fn` owns the unique Run arm.
 //!
 //! Because: the subcommands are one closed enum, so the run parser and the
 //! dispatcher cannot disagree about which operations exist.
@@ -42,42 +44,64 @@ pub enum ContractVerbEnumType {
 	/// List every available run profile.
 	#[command(name = "ListProfiles")]
 	ListProfiles {
-		/// Show detailed information for each profile.
-		#[arg(long = "Verbose", short = 'v', alias = "verbose")]
-		Verbose: bool,
+		#[command(flatten)]
+		Args: ListProfilesArgs,
 	},
 
 	/// Show the details of one run profile.
 	#[command(name = "ShowProfile")]
 	ShowProfile {
-		/// The profile to show.
-		Profile: String,
+		#[command(flatten)]
+		Args: ShowProfileArgs,
 	},
 
 	/// Validate one run profile.
 	#[command(name = "ValidateProfile")]
 	ValidateProfile {
-		/// The profile to validate.
-		Profile: String,
+		#[command(flatten)]
+		Args: ValidateProfileArgs,
 	},
 
 	/// Show the environment resolution of one profile.
 	#[command(name = "Resolve")]
 	Resolve {
-		/// The profile to resolve.
-		#[arg(long = "Profile", short = 'p', alias = "profile")]
-		Profile: String,
-
-		/// The output format.
-		#[arg(
-			long = "Format",
-			short = 'f',
-			default_value = "Table",
-			alias = "format"
-		)]
-		Format: Format::OutputFormat,
+		#[command(flatten)]
+		Args: ResolveArgs,
 	},
 }
 
+impl ContractVerbEnumType {
+	/// Map one shared profile-inspection vertex to its typed command.
+	pub(crate) fn Selection(&self) -> Option<Selection::Command> {
+		Some(match self {
+			Self::ListProfiles { Args } => {
+				Selection::Command::ListProfiles { Verbose: Args.Verbose }
+			},
+
+			Self::ShowProfile { Args } => Selection::Command::ShowProfile {
+				Profile: Args.Profile.clone(),
+			},
+
+			Self::ValidateProfile { Args } => Selection::Command::ValidateProfile {
+				Profile: Args.Profile.clone(),
+			},
+
+			Self::Resolve { Args } => Selection::Command::Resolve {
+				Profile: Args.Profile.clone(),
+				Format: Args.Format.clone(),
+			},
+
+			_ => return None,
+		})
+	}
+}
+
 use clap::Subcommand;
-use ::ConfigurationCore::{Output::Format, Parse::Profile};
+use ::ConfigurationCore::Parse::Profile;
+use crate::Configuration::Profile::CLI::Selection;
+use crate::Configuration::Profile::CLI::Selection::{
+	ListProfilesArgs,
+	ResolveArgs,
+	ShowProfileArgs,
+	ValidateProfileArgs,
+};

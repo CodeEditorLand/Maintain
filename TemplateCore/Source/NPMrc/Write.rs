@@ -36,7 +36,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
 
 	let At_List_Text = At_List.join("\n");
 
-	let Digest = Hosted::Stage::Digest_Parts(&[
+	let Digest = Hosted::Digest::Parts::Fn(&[
 		"land.template-npmrc/1",
 		super::Source::Const,
 		&At_List_Text,

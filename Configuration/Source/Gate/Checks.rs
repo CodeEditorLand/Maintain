@@ -218,81 +218,6 @@ macro_rules! rootless {
 	};
 }
 
-rootless!(Run_Connective_Fold, crate::Gate::Check::State::Connective_Fold::Fn);
-
-rootless!(
-	Run_Factory_Manifest,
-	crate::Gate::Check::State::Factory_Manifest::Fn
-);
-
-rootless!(Run_Cfg_Round_Trip, crate::Gate::Check::State::Cfg_Round_Trip::Fn);
-
-rootless!(
-	Run_Provider_Qualified,
-	crate::Gate::Check::State::Provider_Qualified::Fn
-);
-
-rootless!(Run_Report_Message, crate::Gate::Check::State::Report_Message::Fn);
-
-rootless!(Run_Pulse_Ring, crate::Gate::Check::State::Pulse_Ring::Fn);
-
-rootless!(
-	Run_Error_Declarations,
-	crate::Gate::Check::State::Error_Declarations::Fn
-);
-
-rootless!(
-	Run_Connective_Round_Trip,
-	crate::Gate::Check::Contract::Connective_Round_Trip::Fn
-);
-
-rootless!(
-	Run_Cell_Round_Trip,
-	crate::Gate::Check::Contract::Cell_Round_Trip::Fn
-);
-
-rootless!(
-	Run_Activation_Round_Trip,
-	crate::Gate::Check::Contract::Activation_Round_Trip::Fn
-);
-
-rootless!(
-	Run_Build_Round_Trip,
-	crate::Gate::Check::Contract::Build_Round_Trip::Fn
-);
-
-rootless!(Run_Composite_Pure, crate::Gate::Check::Contract::Composite_Pure::Fn);
-
-rootless!(Run_Report_Words, crate::Gate::Check::Contract::Report_Words::Fn);
-
-rootless!(
-	Run_Pulse_Watch_Span,
-	crate::Gate::Check::State::Pulse_Watch_Span::Fn
-);
-
-rootless!(Run_Store_Digest, crate::Gate::Check::State::Store_Digest::Fn);
-
-rootless!(Run_Declarations, crate::Gate::Check::Contract::Declarations::Fn);
-
-rootless!(Run_Store_Emit, crate::Gate::Check::Contract::Store_Emit::Fn);
-
-rootless!(
-	Run_Cfg_Check_Lines,
-	crate::Gate::Check::Contract::Cfg_Check_Lines::Fn
-);
-
-rootless!(
-	Run_Assembly_Round_Trip,
-	crate::Gate::Check::Contract::Assembly_Round_Trip::Fn
-);
-
-rootless!(
-	Run_Report_Error_Line,
-	crate::Gate::Check::Contract::Report_Error_Line::Fn
-);
-
-rootless!(Run_Factory_Local, crate::Gate::Check::Surface::Factory_Local::Fn);
-
 rootless!(Run_Codegen_Check, crate::Gate::Check::Surface::Codegen_Check::Fn);
 
 rootless!(
@@ -358,31 +283,6 @@ rootless!(
 	Run_Knowledge_DCE_Route_Check,
 	crate::Gate::Check::Surface::Knowledge_DCE_Route_Check::Fn
 );
-
-fn Run_Catalogue(_Root: &std::path::Path) -> Result<(), String> {
-	Composite::Vocabulary::Catalogue::Validate::Fn()
-}
-
-fn Run_Catalogue_Count(_Root: &std::path::Path) -> Result<(), String> {
-	match Composite::Vocabulary::Catalogue::Lookup::Count::Fn() == 48 {
-		true => Ok(()),
-
-		false => {
-			Err(format!(
-				"catalogue has {} addresses, expected 48",
-				Composite::Vocabulary::Catalogue::Lookup::Count::Fn()
-			))
-		},
-	}
-}
-
-fn Run_Assembly_Declaration(_Root: &std::path::Path) -> Result<(), String> {
-	Assembly::Declaration().Check()
-}
-
-fn Run_Assembly_Graph(_Root: &std::path::Path) -> Result<(), String> {
-	Assembly::Graph().map(|_| ())
-}
 
 /// Complete declared inputs of the template projection check.
 pub fn Template_Check_Inputs() -> &'static [&'static str] {
@@ -513,443 +413,6 @@ pub fn All() -> &'static [Check] {
 	ROWS
 		.get_or_init(|| {
 			vec![
-		Check {
-			Name:"Catalogue",
-
-			Description:"Composite vocabulary catalogue validates",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Substrate/Composite/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Catalogue,
-		},
-		Check {
-			Name:"CatalogueCount",
-
-			Description:"Composite vocabulary catalogue has 48 addresses",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Substrate/Composite/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Catalogue_Count,
-		},
-		Check {
-			Name:"AssemblyDeclaration",
-
-			Description:"Assembly declaration checks",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
-
-				"Substrate/Composite/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Assembly_Declaration,
-		},
-		Check {
-			Name:"AssemblyGraph",
-
-			Description:"Assembly graph derives",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
-
-				"Substrate/Composite/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Assembly_Graph,
-		},
-		Check {
-			Name:"ConnectiveFold",
-
-			Description:"Folded graph validates and matches its digest",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/State/Connective_Fold.rs",
-
-				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
-
-				"Substrate/Compositional/Source",
-
-				"Substrate/Composite/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Connective_Fold,
-		},
-		Check {
-			Name:"FactoryManifest",
-
-			Description:"Report manifest round-trips and checks",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/State/Factory_Manifest.rs",
-
-				"Substrate/Factory/Source",
-
-				"Substrate/Evidential/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Factory_Manifest,
-		},
-		Check {
-			Name:"CfgRoundTrip",
-
-			Description:"Cfg set validates, renders and parses back",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/State/Cfg_Round_Trip.rs",
-
-				"Substrate/Compositional/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Cfg_Round_Trip,
-		},
-		Check {
-			Name:"ProviderQualified",
-
-			Description:"Qualified provider passes checks",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/State/Provider_Qualified.rs",
-
-				"Substrate/Composite/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Provider_Qualified,
-		},
-		Check {
-			Name:"ReportMessage",
-
-			Description:"Message text, code and id validate",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/State/Report_Message.rs",
-
-				"Substrate/Evidential/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Report_Message,
-		},
-		Check {
-			Name:"PulseRing",
-
-			Description:"Capture ring bounds entries and counts drops",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/State/Pulse_Ring.rs",
-
-				"Substrate/Pulse/Source",
-
-				"Substrate/Evidential/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Pulse_Ring,
-		},
-		Check {
-			Name:"ErrorDeclarations",
-
-			Description:"Error declaration parses one row",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/State/Error_Declarations.rs",
-
-				"Substrate/Factory/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Error_Declarations,
-		},
-		Check {
-			Name:"ConnectiveRoundTrip",
-
-			Description:"Folded graph round-trips through text",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Connective_Round_Trip.rs",
-
-				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
-
-				"Substrate/Compositional/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Connective_Round_Trip,
-		},
-		Check {
-			Name:"CellRoundTrip",
-
-			Description:"Cell round-trips through text and digest",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Cell_Round_Trip.rs",
-
-				"Substrate/Compositional/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Cell_Round_Trip,
-		},
-		Check {
-			Name:"ActivationRoundTrip",
-
-			Description:"Completed activation receipt passes checks",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Activation_Round_Trip.rs",
-
-				"Substrate/Operational/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Activation_Round_Trip,
-		},
-		Check {
-			Name:"BuildRoundTrip",
-
-			Description:"Build record round-trips through text and digest",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Build_Round_Trip.rs",
-
-				"Substrate/Compositional/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Build_Round_Trip,
-		},
-		Check {
-			Name:"CompositePure",
-
-			Description:"Coordinate join, delta reverse, seal verify and level depth",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Composite_Pure.rs",
-
-				"Substrate/Composite/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Composite_Pure,
-		},
-		Check {
-			Name:"ReportWords",
-
-			Description:"Every report word round-trips and messages validate",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Report_Words.rs",
-
-				"Substrate/Evidential/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Report_Words,
-		},
-		Check {
-			Name:"PulseWatchSpan",
-
-			Description:"Span arithmetic and watch matching",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/State/Pulse_Watch_Span.rs",
-
-				"Substrate/Pulse/Source",
-
-				"Substrate/Evidential/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Pulse_Watch_Span,
-		},
-		Check {
-			Name:"StoreDigest",
-
-			Description:"Store digest equals backplane digest",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/State/Store_Digest.rs",
-
-				"Substrate/Projective/Source",
-
-				"Substrate/Compositional/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Store_Digest,
-		},
-		Check {
-			Name:"Declarations",
-
-			Description:"Error and flag declarations parse two rows",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Declarations.rs",
-
-				"Substrate/Factory/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Declarations,
-		},
-		Check {
-			Name:"StoreEmit",
-
-			Description:"Empty cfg inputs emit no flags",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Store_Emit.rs",
-
-				"Substrate/Store/Source/Build/Emit.rs",
-			),
-
-			Cache:false,
-
-			Run:Run_Store_Emit,
-		},
-		Check {
-			Name:"CfgCheckLines",
-
-			Description:"Cfg check lines round-trip",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Cfg_Check_Lines.rs",
-
-				"Substrate/Compositional/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Cfg_Check_Lines,
-		},
-		Check {
-			Name:"AssemblyRoundTrip",
-
-			Description:"Assembly declaration round-trips through text",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Assembly_Round_Trip.rs",
-
-				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
-
-				"Substrate/Composite/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Assembly_Round_Trip,
-		},
-		Check {
-			Name:"ReportErrorLine",
-
-			Description:"Error line formats tab-separated fields",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Report_Error_Line.rs",
-
-				"Substrate/Evidential/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Report_Error_Line,
-		},
-		Check {
-			Name:"FactoryLocal",
-
-			Description:"Factory local table compiles one entry",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Factory_Local.rs",
-
-				"Substrate/Factory/Source",
-			),
-
-			Cache:false,
-
-			Run:Run_Factory_Local,
-		},
 		Check {
 			Name:"CodegenCheck",
 
@@ -1095,7 +558,7 @@ pub fn All() -> &'static [Check] {
 
 				"Element/Maintain/Configuration/Source/Registry",
 
-				".config/land/generated",
+				Common::Profile::Layout::Build::GeneratedDirectory::Const,
 
 				"Element/Common/Configuration/Source/Generated",
 
@@ -1406,9 +869,134 @@ mod Test {
 
 		assert!(crate::Gate::Stage::Validate_Outcomes(&[Good]).is_ok());
 	}
+
+	#[test]
+	fn catalogue() {
+		Composite::Vocabulary::Catalogue::Validate::Fn().expect("catalogue validates");
+	}
+
+	#[test]
+	fn catalogue_count() {
+		let Count = Composite::Vocabulary::Catalogue::Lookup::Count::Fn();
+		assert_eq!(Count, 48, "catalogue has {Count} addresses, expected 48");
+	}
+
+	#[test]
+	fn assembly_declaration() {
+		::MaintainDeclaration::Assembly::Declaration().Check().expect("assembly declaration");
+	}
+
+	#[test]
+	fn assembly_graph() {
+		::MaintainDeclaration::Assembly::Graph().expect("assembly graph");
+	}
+
+	#[test]
+	fn connective_fold() {
+		crate::Gate::Check::State::Connective_Fold::Fn().expect("connective_fold");
+	}
+
+	#[test]
+	fn factory_manifest() {
+		crate::Gate::Check::State::Factory_Manifest::Fn().expect("factory_manifest");
+	}
+
+	#[test]
+	fn cfg_round_trip() {
+		crate::Gate::Check::State::Cfg_Round_Trip::Fn().expect("cfg_round_trip");
+	}
+
+	#[test]
+	fn provider_qualified() {
+		crate::Gate::Check::State::Provider_Qualified::Fn().expect("provider_qualified");
+	}
+
+	#[test]
+	fn report_message() {
+		crate::Gate::Check::State::Report_Message::Fn().expect("report_message");
+	}
+
+	#[test]
+	fn pulse_ring() {
+		crate::Gate::Check::State::Pulse_Ring::Fn().expect("pulse_ring");
+	}
+
+	#[test]
+	fn error_declarations() {
+		crate::Gate::Check::State::Error_Declarations::Fn().expect("error_declarations");
+	}
+
+	#[test]
+	fn connective_round_trip() {
+		crate::Gate::Check::Contract::Connective_Round_Trip::Fn().expect("connective_round_trip");
+	}
+
+	#[test]
+	fn cell_round_trip() {
+		crate::Gate::Check::Contract::Cell_Round_Trip::Fn().expect("cell_round_trip");
+	}
+
+	#[test]
+	fn activation_round_trip() {
+		crate::Gate::Check::Contract::Activation_Round_Trip::Fn().expect("activation_round_trip");
+	}
+
+	#[test]
+	fn build_round_trip() {
+		crate::Gate::Check::Contract::Build_Round_Trip::Fn().expect("build_round_trip");
+	}
+
+	#[test]
+	fn composite_pure() {
+		crate::Gate::Check::Contract::Composite_Pure::Fn().expect("composite_pure");
+	}
+
+	#[test]
+	fn report_words() {
+		crate::Gate::Check::Contract::Report_Words::Fn().expect("report_words");
+	}
+
+	#[test]
+	fn pulse_watch_span() {
+		crate::Gate::Check::State::Pulse_Watch_Span::Fn().expect("pulse_watch_span");
+	}
+
+	#[test]
+	fn store_digest() {
+		crate::Gate::Check::State::Store_Digest::Fn().expect("store_digest");
+	}
+
+	#[test]
+	fn declarations() {
+		crate::Gate::Check::Contract::Declarations::Fn().expect("declarations");
+	}
+
+	#[test]
+	fn store_emit() {
+		crate::Gate::Check::Contract::Store_Emit::Fn().expect("store_emit");
+	}
+
+	#[test]
+	fn cfg_check_lines() {
+		crate::Gate::Check::Contract::Cfg_Check_Lines::Fn().expect("cfg_check_lines");
+	}
+
+	#[test]
+	fn assembly_round_trip() {
+		crate::Gate::Check::Contract::Assembly_Round_Trip::Fn().expect("assembly_round_trip");
+	}
+
+	#[test]
+	fn report_error_line() {
+		crate::Gate::Check::Contract::Report_Error_Line::Fn().expect("report_error_line");
+	}
+
+	#[test]
+	fn factory_local() {
+		crate::Gate::Check::Surface::Factory_Local::Fn().expect("factory_local");
+	}
 }
 
 use ::GeneratorRegistry::Input::Declare_Digest::Fn as Declare_Digest;
 use ::GeneratorRegistry::Input::Declare_File::Fn as Declare_File;
 use ::GeneratorRegistry::Input::Input_Declaration::Struct as Input_Declaration;
-use ::MaintainDeclaration::Assembly;

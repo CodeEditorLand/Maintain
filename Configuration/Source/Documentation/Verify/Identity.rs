@@ -43,7 +43,7 @@ pub fn Fn(
 	let (Files_Digest, _) = Hosted::Digest::Tree::Directory(&Doc)
 		.map_err(|Why| format!("doc tree: {Why}"))?;
 
-	let Output = Hosted::Stage::Digest_Parts(&[
+	let Output = Hosted::Digest::Parts::Fn(&[
 		"documentation-verify-output/2",
 		Files_Digest.as_str(),
 	]);

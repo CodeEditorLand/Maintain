@@ -65,7 +65,7 @@
 //! private steps `Fn` and `Execute` use; `TauriConfigOverride`,
 //! `Featureless_Defaults`, `Publish_Environment` and
 //! `Prepare_Embedded_Frontend` are `pub(crate)` and shared with
-//! `Run::Setup::CLI` and `Run::Lifecycle::Process::Orchestrate`;
+//! `Run::Setup::CLI`;
 //! `List`,
 //! `Show`, `Validate`, `Resolve`, `Header`, `Print`, `Alias`, `Command`,
 //! `Dual`, `Overrides` and `Print_Workbench` live in
@@ -88,7 +88,7 @@ pub fn Fn(
 	let ConfigPath = Argument
 		.Config
 		.clone()
-		.unwrap_or_else(|| PathBuf::from(".vscode/land-config.json"));
+		.unwrap_or_else(|| PathBuf::from(crate::Configuration::Load::Config_File));
 
 	let Config = match Configuration::Load::Fn(&ConfigPath) {
 		Ok(Config) => Config,

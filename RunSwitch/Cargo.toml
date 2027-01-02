@@ -23,8 +23,5 @@ name = "RunSwitch"
 path = "Source/Library.rs"
 
 [dependencies]
-# --- Workspace crates ---
-RunFallback = { workspace = true }
-
 # --- External crates ---
 bbtree = { workspace = true }
