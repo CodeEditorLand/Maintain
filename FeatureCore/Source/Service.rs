@@ -462,5 +462,5 @@ pub fn Is_Stock_Owner(Owner: &str) -> bool {
 
 use Common::Surface::{Kind, Pattern, State};
 
-use crate::CapabilityPolicy::{self, Requirement};
+use crate::CapabilityPolicy;
 use crate::Model::{CapabilityRow, Strategy};
