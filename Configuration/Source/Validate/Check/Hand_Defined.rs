@@ -307,6 +307,19 @@ const Baseline: &[Allowed] = &[
 		Follow_Up: "",
 	},
 	Allowed {
+		Path: "Element/Maintain/FeatureCore/Source/CapabilityPolicy.rs",
+
+		Symbol: "*",
+
+		Reason: "authored capability host/owner/route/tier requirement policy table; single owner validated against the FeatureCore capability rows by Maintain.FeatureCore",
+
+		Owner: "Maintain.FeatureCore",
+
+		Replacement: "Maintain.FeatureCore",
+
+		Follow_Up: "",
+	},
+	Allowed {
 		Path: "Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs",
 
 		Symbol: "Const",

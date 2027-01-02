@@ -1067,6 +1067,57 @@ fn Behaviors() -> Vec<Behavior> {
 				)
 			},
 		},
+		Behavior {
+			ID: "Maintain.SourceInventory",
+
+			Domain_ID: || crate::Derivation::SourceInventory::Domain_ID,
+
+			Version: || crate::Derivation::SourceInventory::Domain_Version,
+
+			Run: |Machine, Root| {
+				let Outcome = Machine
+					.Derive::<crate::Derivation::SourceInventory::Domain>(
+						&crate::Derivation::SourceInventory::Input::New(
+							Root.to_path_buf(),
+						),
+					)?;
+
+				Ok(Outcome.Certificate)
+			},
+
+			Emit: |Machine, Root| {
+				let Emitted =
+					Emit_Domain::<crate::Derivation::SourceInventory::Domain>(
+						Root,
+						Machine,
+						&crate::Derivation::SourceInventory::Input::New(
+							Root.to_path_buf(),
+						),
+					)?;
+
+				crate::Derivation::SourceInventory::Publish(Root)
+					.map_err(|Why| Error::Fn("Maintain.SourceInventory", Why))?;
+
+				Ok(Emitted)
+			},
+
+			Check: |Machine, Root| {
+				let mut Stale =
+					Check_Domain::<crate::Derivation::SourceInventory::Domain>(
+						Root,
+						Machine,
+						&crate::Derivation::SourceInventory::Input::New(
+							Root.to_path_buf(),
+						),
+					)?;
+
+				if let Err(Why) = crate::Derivation::SourceInventory::Check(Root) {
+					Stale.push(Why);
+				}
+
+				Ok(Stale)
+			},
+		},
 	]
 }
 

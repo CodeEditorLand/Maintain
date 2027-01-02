@@ -91,7 +91,7 @@ pub fn Collect(Root: &Path) -> Result<Vec<Info>, String> {
 				continue;
 			};
 
-			let Some(Name) = Package.get("name").and_then(toml::Value::as_str) else {
+			let Some(Name) = Package.get("name").and_then(|Each| Each.as_str()) else {
 				continue;
 			};
 
@@ -105,7 +105,7 @@ pub fn Collect(Root: &Path) -> Result<Vec<Info>, String> {
 			let Lib_Relative = Value
 				.get("lib")
 				.and_then(|Each| Each.get("path"))
-				.and_then(toml::Value::as_str)
+				.and_then(|Each| Each.as_str())
 				.map(str::to_string);
 
 			let (Source_Root_Relative, Lib_Rel_Source) = match &Lib_Relative {

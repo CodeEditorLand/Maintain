@@ -4,17 +4,22 @@
 //!
 //! - `Rows(Core) -> Vec<Row>`: one row per FeatureCore capability, derived from
 //!   the canonical registry rows (`Default`, `Domain`, `Strategy`, `Summary`),
-//!   the tier default (`Tier<Name>` row in `Hosted::Environment::Registry`),
-//!   the operation budget (`DecisionPolicy::Policy::Operation_Class_Decisions`
-//!   keyed by domain) and the ownership crate spelling
-//!   (`Ownership::Contract::Owner_Crate`). No service row is authored here.
-//! - `Host_Of`: classifies each capability as `RustHost`, `StockTSNode`,
-//!   `ExternalService` or `Disabled` from its tier default and strategy.
+//!   the typed `FeatureCore::CapabilityPolicy` requirement table (host, owner
+//!   and TierGate slots), the tier default (`Tier<Name>` row in
+//!   `Hosted::Environment::Registry`), the operation budget
+//!   (`DecisionPolicy::Policy::Operation_Class_Decisions` keyed by domain) and
+//!   the ownership crate spelling (`Ownership::Contract::Owner_Crate`). No
+//!   service row is authored here and no second capability classification
+//!   table exists.
+//! - `Host_Of`/`Owner_Of`: classify each capability from its
+//!   `CapabilityPolicy` requirement row, falling back to the generic
+//!   value/strategy formula only for non-registry capabilities.
 //! - `Host_For_Value`/`Owner_For_Value`: the same classification parameterized
 //!   by an explicit tier value (used by `FeatureCore::ProfileSurfaces` to
 //!   resolve the effective host/owner of a capability in every generated
 //!   profile). Every classification delegates to the single
-//!   `::FeatureCore::Service` owner; no second ownership table exists here.
+//!   `::FeatureCore::Service` owner over `CapabilityPolicy`; no second
+//!   ownership table exists here.
 //! - `Render_Rust(Core)` emits `Contract::ServicePlanModule` and
 //!   `Render_TS(Core)` emits `Contract::ServicePlanTypeScriptModule`; both are
 //!   deterministic typed projections of the same rows.

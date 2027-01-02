@@ -4,8 +4,8 @@
 //!
 //! - Declares the Maintain-owned `Hosted::Derivation::Domain` adapters:
 //!   `FactKeys`, `KnowledgeDCE`, `ServiceGraph`, `RestFacts`, `Conformance`,
-//!   `ReactorDescriptors`, `Functionality`, `GroveAPIBridge` and `TestBuild`,
-//!   plus the `Catalog` of every domain registered with the shared engine. The
+//!   `ReactorDescriptors`, `Functionality`, `GroveAPIBridge`, `SourceInventory`
+//!   and `TestBuild`, plus the `Catalog` of every domain registered with the shared engine. The
 //!   `Maintain.Codegen.DTO` domain lives in the lower `Codegen` crate's
 //!   `Derivation::DTO`.
 //! - Every adapter is a thin typed contract over the single domain
@@ -48,5 +48,7 @@ pub mod Session;
 pub mod ServiceGraph;
 
 pub mod SelfSolution;
+
+pub mod SourceInventory;
 
 pub mod TestBuild;

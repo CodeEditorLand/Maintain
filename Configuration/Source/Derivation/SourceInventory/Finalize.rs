@@ -42,7 +42,7 @@ pub fn Snapshot(
 			.cmp(&Right.Path)
 			.then_with(|| Left.Line.cmp(&Right.Line))
 			.then_with(|| Left.Name.cmp(&Right.Name))
-			.then_with(|| Left.Declaration.as_str().cmp(Right.Declaration.as_str()))
+			.then_with(|| Left.Declaration.As_Str().cmp(Right.Declaration.As_Str()))
 	});
 
 	let mut Counts: BBTreeMap<String, usize> = BBTreeMap::new();

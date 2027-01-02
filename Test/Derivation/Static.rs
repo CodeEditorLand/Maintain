@@ -55,7 +55,7 @@ fn Source_Root() -> PathBuf {
 }
 
 fn Rust_Files(At: &Path, Out: &mut Vec<PathBuf>) {
-	Out.extend(TestSupport::SourceTree::Walk::Fn(At, "rs"));
+	Out.extend(TestSupport::SourceTree::Walk::Fn(At, &["rs"], &[]));
 }
 
 fn Relative(Root: &Path, At: &Path) -> String {

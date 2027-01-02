@@ -396,6 +396,10 @@ pub fn Fn(Verb: Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 
 		Some(CLIVerbEnumType::FactKeys { Check }) => FactKeys::Fn(Check),
 
+		Some(CLIVerbEnumType::SourceInventory { Check }) => {
+			SourceInventory::Fn(Check)
+		},
+
 		Some(CLIVerbEnumType::LanguageAssociations { Check }) => {
 			LanguageAssociations::Fn(Check)
 		},
@@ -604,6 +608,7 @@ use crate::{
 				Manual,
 				Ownership,
 				Provenance,
+				SourceInventory,
 				StateAuthority,
 				Substitute,
 				Template,

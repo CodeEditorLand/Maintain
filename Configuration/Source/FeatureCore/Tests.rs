@@ -34,6 +34,61 @@ use ::FeatureCore::{
 
 use super::{Contract, Render, Validate};
 
+#[test]
+fn Capability_Policy_Table_Agrees_With_Registry_Rows() {
+	let Capabilities = Registry::Capability::Capabilities::Fn();
+
+	let Problems = ::FeatureCore::CapabilityPolicy::Problems(Capabilities);
+
+	assert!(Problems.is_empty(), "capability policy problems: {Problems:?}");
+
+	assert_eq!(
+		::FeatureCore::CapabilityPolicy::TABLE.len(),
+		Capabilities.len(),
+		"one requirement row per declared capability"
+	);
+}
+
+#[test]
+fn Capability_Policy_Problems_Report_Drift() {
+	let Capabilities = Registry::Capability::Capabilities::Fn();
+
+	let Mutated: Vec<CapabilityRow> = Capabilities
+		.iter()
+		.map(|Each| {
+			let mut Row = *Each;
+
+			if Row.Name == "RemoteProcedureCall" {
+				Row.TierGate = TierGate::Routed;
+			}
+
+			Row
+		})
+		.collect();
+
+	let Problems = ::FeatureCore::CapabilityPolicy::Problems(&Mutated);
+
+	assert!(
+		Problems
+			.iter()
+			.any(|Each| Each.contains("TierGate") && Each.contains("RemoteProcedureCall")),
+		"tier gate drift is reported: {Problems:?}"
+	);
+
+	let mut Extra: Vec<CapabilityRow> = Capabilities.to_vec();
+
+	Extra.push(CapabilityRow::New("Unknown", "Host", "A", &["A"], "summary"));
+
+	let Problems = ::FeatureCore::CapabilityPolicy::Problems(&Extra);
+
+	assert!(
+		Problems
+			.iter()
+			.any(|Each| Each.contains("`Unknown` has no requirement row")),
+		"a capability without a requirement row is reported: {Problems:?}"
+	);
+}
+
 fn Manifests() -> BBTreeMap<String, Vec<String>> {
 	let mut Out: BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 

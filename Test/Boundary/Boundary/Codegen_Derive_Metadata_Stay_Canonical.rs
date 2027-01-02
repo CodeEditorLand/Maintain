@@ -1097,42 +1097,11 @@ fn Path_Literals(Text: &str) -> Vec<String> {
 
 /// Every file below one directory with one of the requested extensions.
 fn Files(Directory: &Path, Extensions: &[&str]) -> Vec<PathBuf> {
-	let mut Out: Vec<PathBuf> = Vec::new();
-
-	let mut Stack: Vec<PathBuf> = vec![Directory.to_path_buf()];
-
-	while let Some(At) = Stack.pop() {
-		let Ok(Entries) = std::fs::read_dir(&At) else {
-			continue;
-		};
-
-		for Entry in Entries.flatten() {
-			let Path = Entry.path();
-
-			if Path.is_dir() {
-				if !matches!(
-					Path.file_name().and_then(|Each| Each.to_str()),
-					Some(
-						"Target"
-							| "target"
-							| "node_modules"
-							| ".git"
-							| "Documentation"
-					)
-				) {
-					Stack.push(Path);
-				}
-			} else if Path
-				.extension()
-				.and_then(|Each| Each.to_str())
-				.is_some_and(|Each| Extensions.contains(&Each))
-			{
-				Out.push(Path);
-			}
-		}
-	}
-
-	Out
+	TestSupport::SourceTree::Walk::Fn(
+		Directory,
+		Extensions,
+		&["Target", "target", "node_modules", ".git", "Documentation"],
+	)
 }
 
 use std::path::{Path, PathBuf};

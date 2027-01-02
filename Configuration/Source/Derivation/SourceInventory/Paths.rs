@@ -82,7 +82,7 @@ pub fn Origin_Of(Path: &str, Source: &str) -> DeclarationOrigin::Enum {
 }
 
 /// Current module path of one Rust file inside its owning crate.
-pub fn Module_Path_Rust(Crate: &Crate::Info, Relative: &str) -> String {
+pub fn Module_Path_Rust(Crate: &Crates::Info, Relative: &str) -> String {
 	if Is_Under_Test(Relative) {
 		let Tail = match Relative.split_once("/Test/") {
 			Some((_, Rest)) => Rest,
@@ -131,7 +131,7 @@ pub fn Module_Path_Rust(Crate: &Crate::Info, Relative: &str) -> String {
 }
 
 /// Current module path of one TypeScript file inside its owning crate.
-pub fn Module_Path_TypeScript(Crate: &Crate::Info, Relative: &str) -> String {
+pub fn Module_Path_TypeScript(Crate: &Crates::Info, Relative: &str) -> String {
 	let Prefix = format!("{}/", Crate.Relative_Dir);
 
 	let In_Crate = Relative

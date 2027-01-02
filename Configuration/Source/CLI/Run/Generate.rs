@@ -57,6 +57,8 @@ pub mod Ownership;
 
 pub mod Provenance;
 
+pub mod SourceInventory;
+
 pub mod StateAuthority;
 
 pub mod Substitute;

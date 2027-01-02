@@ -13,7 +13,9 @@
 //! - `Check(Root)`: derive the core and return every failing invariant as a
 //!   problem string, then append the `Tier_Agreement(Root)` findings for the
 //!   Mountain tier resolver, the `MountainIPCInvoke` tier gates and the Hosted
-//!   environment-registry Tier rows (used by the `FeatureCoreCheck` gate row).
+//!   environment-registry Tier rows, followed by `CapabilityPolicy::Problems`
+//!   for the typed host/owner/route/tier requirement table (used by the
+//!   `FeatureCoreCheck` gate row).
 //! - `MUST` collect every finding before returning; nothing is short-circuited.
 //!
 //! ## Limits
@@ -1214,7 +1216,8 @@ pub fn Tier_Agreement(Root: &std::path::Path) -> Result<Vec<String>, String> {
 }
 
 /// Derive the core and return every failing invariant as a problem string,
-/// followed by the tier gate/resolver/environment agreement findings.
+/// followed by the tier gate/resolver/environment agreement findings and the
+/// typed capability policy table validation problems.
 ///
 /// # Errors
 ///
@@ -1232,6 +1235,12 @@ pub fn Check(Root: &std::path::Path) -> Result<Vec<String>, String> {
 
 	for Each in Tier_Agreement(Root)? {
 		Problems.push(format!("capability-tier-gate: {Each}"));
+	}
+
+	for Each in
+		::FeatureCore::CapabilityPolicy::Problems(Registry::Capability::Capabilities::Fn())
+	{
+		Problems.push(Each);
 	}
 
 	Ok(Problems)

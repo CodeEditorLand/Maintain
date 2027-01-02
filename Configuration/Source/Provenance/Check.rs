@@ -1998,3 +1998,107 @@ mod Test {
 				Model: String::from("Model"),
 
 				Inputs: vec![String::from("Input.txt")],
+
+				Outputs: vec![String::from("Output.txt")],
+
+				Renderer: String::from("Raw"),
+
+				Effect: String::from("Write"),
+
+				Gate: String::from("TestGate"),
+
+				..Default::default()
+			}],
+
+			Artifacts: Vec::new(),
+
+			Findings: Vec::new(),
+
+			Overlaps: Vec::new(),
+
+			EmissionExemptions: Vec::new(),
+
+			EmissionBaseline: Vec::new(),
+		}
+	}
+
+	#[test]
+	fn ContextDigestTracksLedgerCertificateAndSourceState() {
+		let Temp = Temp::Create("context");
+
+		let Root = &Temp.Root;
+
+		std::fs::write(Root.join("Source.rs"), "// source\n")
+			.expect("write source");
+
+		std::fs::write(Root.join("Input.txt"), "input\n").expect("write input");
+
+		std::fs::write(Root.join("Output.txt"), "output\n")
+			.expect("write output");
+
+		let Cert = Certificate(Root, "test/1");
+
+		let Text =
+			Hosted::Certificate::JSON(&Cert).expect("render certificate");
+
+		std::fs::write(Root.join("Cert.json"), &Text)
+			.expect("write certificate");
+
+		let View = Ledger();
+
+		let First = Context_Digest(Root, &View, None);
+
+		assert_eq!(First, Context_Digest(Root, &View, None));
+
+		// A changed certificate input row changes the certificate section root.
+		std::fs::write(Root.join("Input.txt"), "changed\n")
+			.expect("change input");
+
+		assert_ne!(First, Context_Digest(Root, &View, None));
+
+		std::fs::write(Root.join("Input.txt"), "input\n")
+			.expect("restore input");
+
+		assert_eq!(First, Context_Digest(Root, &View, None));
+
+		// Certificate content changes the identity.
+		let Other = Certificate(Root, "test/2");
+
+		let Other_Text =
+			Hosted::Certificate::JSON(&Other).expect("render other");
+
+		std::fs::write(Root.join("Cert.json"), &Other_Text)
+			.expect("write other");
+
+		assert_ne!(First, Context_Digest(Root, &View, None));
+
+		std::fs::write(Root.join("Cert.json"), &Text)
+			.expect("restore certificate");
+
+		assert_eq!(First, Context_Digest(Root, &View, None));
+
+		// Source presence changes the identity.
+		std::fs::remove_file(Root.join("Source.rs")).expect("remove source");
+
+		assert_ne!(First, Context_Digest(Root, &View, None));
+
+		std::fs::write(Root.join("Source.rs"), "// source\n")
+			.expect("restore source");
+
+		// Ledger metadata changes the identity.
+		let mut Changed = Ledger();
+
+		Changed.Generators[0].Gate = String::from("OtherGate");
+
+		assert_ne!(First, Context_Digest(Root, &Changed, None));
+
+		// Ledger declaration changes the identity.
+		let mut Declared = Ledger();
+
+		Declared.Generators[0].Inputs.push(String::from("Extra.txt"));
+
+		assert_ne!(First, Context_Digest(Root, &Declared, None));
+	}
+}
+
+use Common::Notice::{ContainerCount, ContainerMeasure, ContainerRatio};

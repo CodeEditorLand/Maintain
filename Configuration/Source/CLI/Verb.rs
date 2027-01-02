@@ -1230,6 +1230,14 @@ pub enum CLIVerbEnumType {
 		Check:bool,
 	},
 
+	/// Derive, publish or check the first-party source inventory.
+	#[command(name = "SourceInventory")]
+	SourceInventory {
+		/// Fail when the published source-inventory rows differ from a fresh derivation; write nothing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
 	/// Derive or check the generated language-association tables.
 	#[command(name = "LanguageAssociations")]
 	LanguageAssociations {
