@@ -160,7 +160,7 @@ const Legacy: &[(&str, usize, &str)] = &[
 		"Rest CELExposeAccessor producer template text; the producer owns the published bag keys, not a generated consumer",
 	),
 	(
-		"Substrate/Store/Source/Foundation/Vocabulary.rs",
+		"Substrate/Store/Source/Foundation/Vocabulary/IPC/Cocoon/Extension_Host_Message.rs",
 		1,
 		"Store vocabulary authored source row naming the canonical cocoon channel; owner-side vocabulary",
 	),
