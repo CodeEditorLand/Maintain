@@ -1723,12 +1723,5 @@ fn DocsVerificationRefusesMissingElementRoot() {
 }
 
 fn Scratch(Label: &str) -> TestSupport::Scratch::Temp::Guard {
-	static NEXT: AtomicUsize = AtomicUsize::new(0);
-
-	TestSupport::Scratch::Temp::Fn(
-		"land-template-cli",
-		&format!("{Label}-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
-	)
+	TestSupport::Scratch::Unique::Fn("land-template-cli", Label)
 }
-
-use std::sync::atomic::{AtomicUsize, Ordering};

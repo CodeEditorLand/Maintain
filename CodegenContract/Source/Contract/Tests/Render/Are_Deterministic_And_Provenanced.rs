@@ -407,4 +407,68 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 	));
 }
 
+/// Every committed cross-language TypeScript module carries the renderer's
+/// JSDoc module header directly under its provenance lines.
+#[test]
+fn EveryModuleHeaderMatchesCommittedTypeScript() {
+	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+		.ancestors()
+		.nth(3)
+		.expect("Land root")
+		.to_path_buf();
+
+	let Output = crate::Contract::Derive::Fn(&Root).expect("contract schema");
+
+	let Families = Render::Contract_Names(&Output.Types);
+
+	let mut Modules: Vec<(String, String)> = vec![
+		(
+			String::from(Render::TypeScript_Path),
+			Render::TypeScript(&Output),
+		),
+		(
+			String::from(Render::TypeScript_Shared_Path),
+			Render::TypeScript_Shared(&Output),
+		),
+		(
+			String::from(Render::TypeScript_Runtime_Path),
+			Render::TypeScript_Runtime(&Output),
+		),
+	];
+
+	for Family in &Families {
+		Modules.push((
+			Render::TypeScript_Path_Of(Family),
+			Render::TypeScript_Family(&Output, Family),
+		));
+	}
+
+	assert_eq!(Modules.len(), 20, "cross-language TypeScript modules");
+
+	for (Path, Rendered) in Modules {
+		let Start = Rendered.find("/**").expect("rendered module header");
+
+		let End = Start
+			+ Rendered[Start..]
+				.find(" */\n")
+				.expect("rendered module header end")
+			+ 4;
+
+		let Header = &Rendered[Start..End];
+
+		let Committed = std::fs::read_to_string(Root.join(&Path))
+			.unwrap_or_else(|Cause| panic!("{Path}: {Cause}"));
+
+		assert!(
+			Header.starts_with("/**\n * # "),
+			"{Path}: rendered module header"
+		);
+
+		assert!(
+			Committed.contains(Header),
+			"{Path} lacks the rendered JSDoc module header"
+		);
+	}
+}
+
 use crate::Contract::{Render, Tests::Support::Sample_Output};

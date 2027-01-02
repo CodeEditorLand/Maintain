@@ -45,10 +45,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::{
-	path::{Path, PathBuf},
-	sync::atomic::{AtomicUsize, Ordering},
-};
+use std::path::{Path, PathBuf};
 
 use LibraryMaintain::Validate::{
 	Impact::{self, Graph, Persist, Shards},
@@ -683,17 +680,7 @@ fn impact_shards_map_file_owner_generator_and_section() {
 }
 
 fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
-	static NEXT: AtomicUsize = AtomicUsize::new(0);
-
-	let Temp = TestSupport::Scratch::Temp::Fn(
-		"land-test-impact-graph",
-		&format!("{Label}-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
-	);
-
-	std::fs::create_dir_all(Temp.Root.join("Target"))
-		.expect("create temporary root");
-
-	Temp
+	TestSupport::Scratch::Target::Fn("land-test-impact-graph", Label)
 }
 
 #[test]

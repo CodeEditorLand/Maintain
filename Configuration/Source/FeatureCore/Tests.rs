@@ -1073,6 +1073,24 @@ fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver()
 {
 	let Capabilities = Registry::Capability::Capabilities::Fn();
 
+	let FileSystem = Capabilities
+		.iter()
+		.find(|Each| Each.Name == "FileSystem")
+		.expect("FileSystem capability");
+
+	assert_eq!(FileSystem.Default, "Layer2", "FileSystem default stays Layer2");
+
+	assert_eq!(
+		FileSystem.TierGate,
+		TierGate::Routed,
+		"FileSystem keeps its Routed tier gate"
+	);
+
+	assert!(
+		FileSystem.Values.contains(&"Node"),
+		"FileSystem Routed gate requires Node in its allowed values"
+	);
+
 	let Gated: Vec<&str> = Capabilities
 		.iter()
 		.filter(|Each| Each.TierGate == TierGate::Routed)
@@ -1512,6 +1530,19 @@ fn Route_Policy_Classifies_Restored_Capabilities_And_Tasks_Host() {
 			});
 		}
 	}
+
+	assert_eq!(
+		super::RoutePolicy::Host_Owner(
+			"Tauri",
+			"Desktop",
+			"CocoonInProcess",
+			"TauriIPC",
+			"FileSystem",
+			"Node",
+		)
+		.expect("FileSystem=Node host/owner"),
+		("RustHost", "Mountain")
+	);
 
 	assert_eq!(
 		super::RoutePolicy::Host_Owner(

@@ -3,12 +3,14 @@
 //! ## Contract
 //!
 //! - Declares `Model` (the typed feature, capability, snapshot and conformance
-//!   rows) and `Registry` (the one canonical feature and capability registry
-//!   with its pure lookups).
-//! - `MUST` keep both reachable from `Maintain` and `Codegen` through the
-//!   external crate path (`::FeatureCore::{Model, Registry}`); Maintain's
-//!   `FeatureCore` keeps the domain adapters (`Derive`, `Resolve`, `Graph`,
-//!   `Render`, `Validate`, `Contract`, `Tests`).
+//!   rows), `Registry` (the one canonical feature and capability registry
+//!   with its pure lookups), `CapabilityPolicy` (the one typed capability
+//!   host/owner/route/tier requirement table) and `Service` (the derived
+//!   classification and surface helpers over those rows).
+//! - `MUST` keep all four reachable from `Maintain` and `Codegen` through the
+//!   external crate path (`::FeatureCore::{CapabilityPolicy, Model, Registry, Service}`);
+//!   Maintain's `FeatureCore` keeps the domain adapters (`Derive`, `Resolve`,
+//!   `Graph`, `Render`, `Validate`, `Contract`, `Tests`).
 //! - `MUST NOT` depend on `Maintain`; the rows are pure data with no registry,
 //!   CLI or driver.
 //!
@@ -34,6 +36,8 @@
 	clippy::tabs_in_doc_comments,
 	clippy::unnecessary_lazy_evaluations
 )]
+
+pub mod CapabilityPolicy;
 
 pub mod Model;
 

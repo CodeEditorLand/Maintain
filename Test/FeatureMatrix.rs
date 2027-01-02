@@ -38,9 +38,7 @@ use ::FeatureMatrix::{
 	Facts,
 };
 
-fn root() -> PathBuf {
-	std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
+fn root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 fn features_of(Pairs: &[(&str, &str)]) -> Vec<&'static str> {
 	let Map: BBTreeMap<String, String> = Pairs

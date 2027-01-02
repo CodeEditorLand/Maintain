@@ -43,9 +43,7 @@ use LibraryMaintain::KnowledgeDCE::{
 	Render,
 };
 
-fn root() -> PathBuf {
-	std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
+fn root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 fn resolved(Environment: &BBTreeMap<String, String>) -> (String, bool, String) {
 	let mut Merged: bbtree::unsync::BBTreeMap<String, String> =

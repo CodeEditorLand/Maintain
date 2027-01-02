@@ -172,22 +172,9 @@ fn Implementation_Row(Key: &str) -> Store::Derived::Row::DerivedRowType {
 }
 
 fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
-	static NEXT: AtomicUsize = AtomicUsize::new(0);
-
-	let Temp = TestSupport::Scratch::Temp::Fn(
-		"land-implementation-cli",
-		&format!("{Label}-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
-	);
-
-	std::fs::create_dir_all(Temp.Root.join("Target"))
-		.expect("create temporary root");
-
-	Temp
+	TestSupport::Scratch::Target::Fn("land-implementation-cli", Label)
 }
 
-use std::{
-	path::{Path, PathBuf},
-	sync::atomic::{AtomicUsize, Ordering},
-};
+use std::path::{Path, PathBuf};
 
 use ::Implementation::Declared;

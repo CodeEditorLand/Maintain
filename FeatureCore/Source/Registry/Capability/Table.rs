@@ -61,7 +61,7 @@ pub const Const: &[CapabilityRow] = &[
 
 		"Layer2",
 
-		&["Layer2", "Layer3", "Layer4"],
+		&["Layer2", "Layer3", "Layer4", "Node"],
 
 		"Filesystem provider layer",
 	)

@@ -41,7 +41,7 @@ use LibraryMaintain::FeatureConformance::{
 	Render,
 };
 
-fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
+fn root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 #[test]
 fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {

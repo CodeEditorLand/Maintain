@@ -24,7 +24,7 @@ use bbtree::unsync::BBTreeMap;
 use ::Manual::{Generator_ID, Pages, Render, Text};
 use LibraryMaintain::Manual::Catalog;
 
-fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
+fn root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 #[test]
 fn catalog_covers_every_build_dimension() {

@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Tables` derives the Route record tables from the canonical
-//!   `Common::Domain::Route::{Routes, Presets, Profiles, Overlays}` owners: 23
-//!   `PRESETS`, 48 `PROFILES` (equal to `Profiles::Const`), 17 `OVERLAYS`; no
+//!   `Common::Domain::Route::{Routes, Presets, Profiles, Overlays}` owners: 52
+//!   route descriptors (50 numbered `R1`..`R50` plus the two `R24` variants),
+//!   23 `PRESETS`, 47 `PROFILES` (equal to `Profiles::Const`), 17 `OVERLAYS`; no
 //!   hand-maintained `EXTRA_PROFILES` table remains.
 //! - Every profile declared in `Land/.vscode/land-config.json` is mapped by
 //!   `PROFILES` (none discarded); every `.env.Land.*` overlay file in `Land`
@@ -12,7 +13,7 @@
 //! - `For_Profile` maps representative route profiles onto Route/Variant rows:
 //!   debug-server -> Server/R2/Mountain/Server; debug-sidecar ->
 //!   Sidecar/R3/Mountain/Static; debug-static -> Static/R4/Mountain/Static;
-//!   debug-ipc -> IPC/R5/Bundled-Workbench/workbench/Boot; debug-embedded ->
+//!   debug-ipc -> IPC/R44/Bundled-Workbench/workbench/Boot; debug-embedded ->
 //!   Embedded/R30/Bundled-Workbench/workbench/Boot; debug-minimal ->
 //!   Minimal/R31/Bundled-Workbench/workbench/Boot; debug-headless ->
 //!   Headless/R33/Node/ExtensionHost; debug-remote ->

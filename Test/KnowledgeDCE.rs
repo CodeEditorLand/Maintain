@@ -35,9 +35,7 @@ use LibraryMaintain::KnowledgeDCE::{
 	Validate,
 };
 
-fn root() -> PathBuf {
-	std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
+fn root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 fn json_text(Value: &serde_json::Value) -> String {
 	serde_json::to_string(Value).unwrap_or_default()

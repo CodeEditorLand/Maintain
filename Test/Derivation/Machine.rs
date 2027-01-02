@@ -94,7 +94,7 @@ use LibraryMaintain::Derivation::{
 
 mod Registration;
 
-fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
+fn root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 #[test]
 fn Catalog_Registers_All_Domains_And_Is_Valid() {

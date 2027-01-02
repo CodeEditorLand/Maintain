@@ -37,9 +37,7 @@ fn reactor_source() -> std::path::PathBuf {
 		.join("app-icon-reactor.svg")
 }
 
-fn root() -> std::path::PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
+fn root() -> std::path::PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 #[test]
 fn flavours_select_distinct_icon_variants() {

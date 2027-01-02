@@ -38,7 +38,7 @@
 //! Because: adding a generator or domain without its CLI, ledger or gate
 //! registration is a compile/test failure instead of a silent orphan.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeSet;
 use clap::{CommandFactory, ValueEnum};
@@ -56,7 +56,7 @@ const GateChecksSource: &str =
 const DerivationGateSource: &str =
 	include_str!("../../Configuration/Source/Gate/Derivation.rs");
 
-fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
+fn root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 #[test]
 fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {

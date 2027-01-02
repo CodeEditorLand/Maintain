@@ -2,7 +2,7 @@
 
 /// Resolve the Land repository root from the crate manifest directory.
 pub(crate) fn Fn() -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+	TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR"))
 }
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;

@@ -57,7 +57,7 @@ use LibraryMaintain::{
 	Template::Profiles::{Render, Resolve, Source},
 };
 
-fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
+fn root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 fn resolved() -> Vec<Resolve::Resolved> {
 	let Root = root();

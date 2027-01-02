@@ -28,8 +28,12 @@ fn MapsOverlaysToRowsOrTierOnly() {
 		"NodeFirst",
 		"PostHog",
 		"Production",
+		"Production.Bundled",
+		"Production.Diagnostics",
+		"Production.Extensions",
 		"Production.Node",
 		"Production.Shim",
+		"Production.Telemetry",
 		"RustOnly",
 		"Shim",
 		"Telemetry",
@@ -44,27 +48,6 @@ fn MapsOverlaysToRowsOrTierOnly() {
 	}
 
 	assert!(For_Overlay(&Root, "NoSuchOverlay").expect("parses").is_none());
-
-	// A `Production.<Base>` sibling file resolves through its base overlay.
-	let ProductionBundled = For_Overlay(&Root, "Production.Bundled")
-		.expect("Route record parses")
-		.expect("Production.Bundled is mapped");
-
-	assert_eq!(ProductionBundled.Preset.as_deref(), Some("Bundled"));
-
-	assert_eq!(
-		ProductionBundled.Row.expect("row").LandRoute,
-		"R14",
-		"Production.Bundled maps to the Bundled route"
-	);
-
-	assert_eq!(
-		For_Overlay(&Root, "Production.Diagnostics")
-			.expect("Route record parses")
-			.expect("Production.Diagnostics is mapped")
-			.Preset,
-		None
-	);
 }
 
 use LibraryMaintain::Build::Resolution::Route::Overlay::For_Overlay::Fn as For_Overlay;

@@ -48,9 +48,7 @@ use std::path::{Path, PathBuf};
 
 use LibraryMaintain::CommandWire;
 
-fn Repo_Root() -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
+fn Repo_Root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 /// The domain derives both typed tables, joins every descriptor row with its
 /// typed command variant and stamps a canonical, fresh certificate.

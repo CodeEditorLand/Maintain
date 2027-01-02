@@ -61,7 +61,7 @@ use LibraryMaintain::Derivation::Session::{
 };
 
 /// The repository root, the same locator the Deriver catalog test uses.
-fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
+fn Root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 #[tokio::test]
 async fn Session_Derive_And_Check_Through_Owned_Machine() {

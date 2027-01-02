@@ -6,7 +6,7 @@
 /// # Errors
 ///
 /// Returns `Enum::Refused` when the value is neither empty, a Wind route id
-/// (`R1`..`R43`), a Wind preset, nor one of the ten shell names.
+/// (`R1`..`R50`), a Wind preset, nor one of the ten shell names.
 pub fn Fn(Name: &str) -> ErrorResultType<Vec<(&'static str, String)>> {
 	let Trimmed = Name.trim();
 
@@ -29,7 +29,7 @@ pub fn Fn(Name: &str) -> ErrorResultType<Vec<(&'static str, String)>> {
 	}
 
 	Err(RuntimeErrorEnum::Refused(format!(
-		"Unknown Variant '{Trimmed}'. Known variants: {}; routes: R1-R43; presets: {}",
+		"Unknown Variant '{Trimmed}'. Known variants: {}; routes: R1-R50; presets: {}",
 		Shells().join(", "),
 		Presets().join(", "),
 	)))

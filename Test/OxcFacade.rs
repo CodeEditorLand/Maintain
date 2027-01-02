@@ -29,7 +29,7 @@ use std::path::{Path, PathBuf};
 
 use LibraryMaintain::Validate::Check::Oxc_Facade::{Counts, Scan, Scan_Text};
 
-fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
+fn root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 #[test]
 fn scan_text_counts_direct_imports_ast_visit_and_qualified_paths() {

@@ -2,13 +2,9 @@
 
 /// The Land workspace root above this Maintain crate.
 pub(crate) fn Fn() -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR"))
-		.parent()
-		.and_then(Path::parent)
-		.expect("Maintain lives under Land/Element")
-		.to_path_buf()
+	TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR"))
 }
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use ::Boundary;

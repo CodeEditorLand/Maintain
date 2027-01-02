@@ -13,6 +13,16 @@ fn RouteEnvAcceptsRouteIDsAndPresets() {
 	);
 
 	assert_eq!(
+		Route_Env("R44").expect("R44 resolves"),
+		vec![("LandRoute", "R44".to_string())]
+	);
+
+	assert_eq!(
+		Route_Env("R50").expect("R50 resolves"),
+		vec![("LandRoute", "R50".to_string())]
+	);
+
+	assert_eq!(
 		Route_Env("sidecar").expect("sidecar resolves"),
 		vec![("LandRoute", "Sidecar".to_string())]
 	);

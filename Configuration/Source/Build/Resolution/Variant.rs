@@ -16,7 +16,7 @@
 //!   canonical `Variant`/`Pack`/`Boot`/flags.
 //! - `Route_Env(Name) -> Result<Vec<(&'static str, String)>, String>`: resolves
 //!   a `Pages --Variant` value to the Route record env for Sky's astro build: a
-//!   Wind route id (`R1`..`R43`) or preset becomes `LandRoute=<record>`, a
+//!   Wind route id (`R1`..`R50`) or preset becomes `LandRoute=<record>`, a
 //!   shell name becomes `LandRoute=<Route_Of(Shell)>` + `Variant=<canonical>`
 //!   (`Route_Of` reads the reflected `Upstream::RouteShell` `RouteID`), empty
 //!   stays empty, and anything else is refused naming the known shells, routes

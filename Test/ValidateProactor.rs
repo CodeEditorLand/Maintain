@@ -57,7 +57,7 @@ use LibraryMaintain::Validate::Proactor::{
 };
 
 /// The repository root, the same locator the Deriver catalog test uses.
-fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
+fn Root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 fn Defines_Options() -> Validator_Options::ValidateModelOptionsRow {
 	Validator_Options::ValidateModelOptionsRow {

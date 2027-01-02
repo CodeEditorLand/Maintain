@@ -52,7 +52,7 @@ use std::path::{Path, PathBuf};
 use Hosted::Derivation::{Cache, Machine};
 use LibraryMaintain::Derivation::{Catalog, TestBuild};
 
-fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
+fn root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 fn Write_File(Path: &Path, Text: &str) {
 	let Parent = Path.parent().expect("fixture parent");

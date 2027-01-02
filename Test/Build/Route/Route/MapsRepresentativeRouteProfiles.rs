@@ -11,7 +11,7 @@ fn MapsRepresentativeRouteProfiles() {
 		(
 			"debug-ipc",
 			"IPC",
-			"R5",
+			"R44",
 			"Bundled/Workbench",
 			"workbench",
 			true,

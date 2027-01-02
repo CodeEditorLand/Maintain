@@ -10,7 +10,7 @@ fn RouteEnvRefusesUnknownNamingKnown() {
 			);
 
 			assert!(
-				Message.contains("routes: R1-R43"),
+				Message.contains("routes: R1-R50"),
 				"names the route range: {Message}"
 			);
 

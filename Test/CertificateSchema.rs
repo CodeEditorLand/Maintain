@@ -66,13 +66,7 @@ use Hosted::{
 	},
 };
 
-fn Repo_Root() -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR"))
-		.ancestors()
-		.find(|Each| Each.join("pnpm-workspace.yaml").is_file())
-		.expect("workspace root above the Maintain manifest")
-		.to_path_buf()
-}
+fn Repo_Root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 fn Sample_Certificate() -> Certificate {
 	let Input = Key::Of(&[b"sample-input"]);

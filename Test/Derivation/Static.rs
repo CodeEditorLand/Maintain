@@ -55,19 +55,7 @@ fn Source_Root() -> PathBuf {
 }
 
 fn Rust_Files(At: &Path, Out: &mut Vec<PathBuf>) {
-	let Ok(Entries) = std::fs::read_dir(At) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		if Path.is_dir() {
-			Rust_Files(&Path, Out);
-		} else if Path.extension().is_some_and(|Ext| Ext == "rs") {
-			Out.push(Path);
-		}
-	}
+	Out.extend(TestSupport::SourceTree::Walk::Fn(At, "rs"));
 }
 
 fn Relative(Root: &Path, At: &Path) -> String {

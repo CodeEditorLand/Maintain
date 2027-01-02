@@ -8,8 +8,8 @@
 //!   Electron R7, Mountain R3, Node R33, Bundled/Browser R40, Bundled/Electron
 //!   R7, Bundled/Sessions R40, Bundled/Workbench R30, Mountain/WebviewHost
 //!   R35); the authored list is fallback only.
-//! - `Canonical_Route` accepts Wind route ids `R1`..`R43` (case-insensitive)
-//!   and the twelve presets, and returns `None` for `R0`, `R44`, `R`, and
+//! - `Canonical_Route` accepts Wind route ids `R1`..`R50` (case-insensitive)
+//!   and the twenty-five presets, and returns `None` for `R0`, `R51`, `R`, and
 //!   non-preset names.
 //! - `Route_Env` maps a Wind route id or preset to `LandRoute=<record>`, a
 //!   shell name to `LandRoute=<Route_Of(Shell)>` + `Variant=<canonical>`, empty

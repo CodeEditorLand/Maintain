@@ -62,7 +62,6 @@
 
 use std::{
 	path::{Path, PathBuf},
-	sync::atomic::{AtomicUsize, Ordering},
 	time::{Duration, SystemTime},
 };
 
@@ -73,17 +72,7 @@ use LibraryMaintain::{
 };
 
 fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
-	static NEXT: AtomicUsize = AtomicUsize::new(0);
-
-	let Temp = TestSupport::Scratch::Temp::Fn(
-		"land-maintain-regenerate",
-		&format!("{Label}-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
-	);
-
-	std::fs::create_dir_all(Temp.Root.join("Target"))
-		.expect("create temporary root");
-
-	Temp
+	TestSupport::Scratch::Target::Fn("land-maintain-regenerate", Label)
 }
 
 /// The seven ordered stage keys (the DAG owner's canonical ids) and their

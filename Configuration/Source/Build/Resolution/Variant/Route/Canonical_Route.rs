@@ -1,6 +1,6 @@
-//! # Build::Resolution::Variant::Route::Canonical_Route: canonicalise a Wind route id (`R1`..`R43`) or preset name; `None` when it is neither
+//! # Build::Resolution::Variant::Route::Canonical_Route: canonicalise a Wind route id (`R1`..`R50`) or preset name; `None` when it is neither
 
-/// Canonicalise a Wind route id (`R1`..`R43`) or preset name; `None` when it is
+/// Canonicalise a Wind route id (`R1`..`R50`) or preset name; `None` when it is
 /// neither.
 pub fn Fn(Name: &str) -> Option<String> {
 	let Trimmed = Name.trim();
@@ -11,7 +11,7 @@ pub fn Fn(Name: &str) -> Option<String> {
 		{
 			let Number: u32 = Digits.parse().ok()?;
 
-			if (1..=43).contains(&Number) {
+			if (1..=50).contains(&Number) {
 				return Some(format!("R{Number}"));
 			}
 
