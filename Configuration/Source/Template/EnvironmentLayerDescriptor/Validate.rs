@@ -31,10 +31,10 @@ pub fn Fn() -> Result<(), String> {
 	Hosted::Environment::Vocabulary::Validate()?;
 
 	Check(
-		super::Source::Layers(),
-		super::Source::Inventory(),
-		super::Source::Profile_Aliases(),
-		super::Source::Environment_Prefixes(),
+		super::Source::Layers::Fn(),
+		super::Source::Inventory::Fn(),
+		super::Source::Profile_Aliases::Fn(),
+		super::Source::Environment_Prefixes::Fn(),
 	)
 }
 
@@ -228,7 +228,7 @@ pub fn Turbo(LandRoot: &Path) -> Result<(), String> {
 
 	let Environment = Strings("globalEnv");
 
-	let Layers = super::Source::Layers();
+	let Layers = super::Source::Layers::Fn();
 
 	let mut Missing_Dependencies: Vec<String> = Vec::new();
 

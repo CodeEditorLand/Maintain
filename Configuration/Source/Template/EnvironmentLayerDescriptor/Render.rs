@@ -10,7 +10,7 @@
 //!   layer's dev file and its `.Sample` fallback (`None` for `Sample::Absent`;
 //!   `Same` renders the dev chunks).
 //! - `Inventory() -> String`: render the interior of the land-config
-//!   `environment_variables` object: each `Source::Inventory()` layer comment
+//!   `environment_variables` object: each `Source::Inventory::Fn()` layer comment
 //!   block and key, with the `Hosted::Environment::Vocabulary::External_Rows()`
 //!   rows whose `Layer` matches rendered under it in vocabulary order, fields
 //!   in canonical order, tab indentation, arrays wrapped past the 80-column
@@ -78,7 +78,7 @@ pub fn Sample(Layer: &super::Model::Layer) -> Option<String> {
 
 /// Render the interior of the land-config `environment_variables` object.
 pub fn Inventory() -> String {
-	let Layers = super::Source::Inventory();
+	let Layers = super::Source::Inventory::Fn();
 
 	let Rows = Hosted::Environment::Vocabulary::External_Rows();
 
@@ -124,7 +124,7 @@ pub fn Inventory() -> String {
 pub fn Gitignore() -> String {
 	let mut Out = String::new();
 
-	for Layer in super::Source::Layers() {
+	for Layer in super::Source::Layers::Fn() {
 		if matches!(Layer.Sample, super::Model::Sample::Absent) {
 			continue;
 		}
@@ -139,12 +139,12 @@ pub fn Gitignore() -> String {
 
 /// Render the interior of the land-config `profile_aliases` object.
 pub fn Profile_Aliases() -> String {
-	Pairs(super::Source::Profile_Aliases(), 3)
+	Pairs(super::Source::Profile_Aliases::Fn(), 3)
 }
 
 /// Render the interior of the land-config `env_prefixes` object.
 pub fn Environment_Prefixes() -> String {
-	Pairs(super::Source::Environment_Prefixes(), 2)
+	Pairs(super::Source::Environment_Prefixes::Fn(), 2)
 }
 
 fn Pairs(Rows: &[(&'static str, &'static str)], Indent: usize) -> String {

@@ -23,15 +23,15 @@
 pub fn Fn() -> ErrorResultType<Vec<RouteRow>> {
 	let mut Out: Vec<RouteRow> = Vec::new();
 
- 	for Row in Common::Domain::Route::Presets::Const.iter() {
+	for Row in Common::Domain::Route::Presets::Const.iter() {
 		Out.push(RouteRow {
- 			ID: format!("Preset/{}", Row.Name),
+			ID: format!("Preset/{}", Row.Name),
 
 			Kind: String::from("Preset"),
 
- 			Transport: Row.Transport.to_string(),
+			Transport: Row.Transport.to_string(),
 
- 			Route: Row.Name.to_string(),
+			Route: Row.Name.to_string(),
 		});
 	}
 
@@ -73,8 +73,8 @@ pub fn Fn() -> ErrorResultType<Vec<RouteRow>> {
 fn Preset_Transport(Preset: &str) -> ErrorResultType<&'static str> {
 	Common::Domain::Route::Presets::Const
 		.iter()
- 		.find(|Row| Row.Name == Preset)
- 		.map(|Row| Row.Transport)
+		.find(|Row| Row.Name == Preset)
+		.map(|Row| Row.Transport)
 		.ok_or_else(|| {
 			RuntimeErrorEnum::Manifest(format!(
 				"transport: Common Domain Route row references unknown preset `{Preset}`"

@@ -254,12 +254,26 @@ fn Collect_Statement(
 					Crate,
 					Module_Path,
 					ID.name.as_str(),
+					ItemKind::Enum::Function,
 					Origin,
 					Source,
 					Declared.span.start as usize,
 					Declared.span.end as usize,
 				);
 			}
+		},
+
+		Statement::VariableDeclaration(Declared) => {
+			Push_Variables(
+				Out,
+				Declared,
+				Path,
+				Crate,
+				Module_Path,
+				Origin,
+				Source,
+				false,
+			);
 		},
 
 		Statement::ImportDeclaration(Declared) => {
@@ -434,6 +448,7 @@ fn Collect_Exported_Names(
 					Crate,
 					Module_Path,
 					ID.name.as_str(),
+					ItemKind::Enum::Function,
 					Origin,
 					Source,
 					It.span.start as usize,
@@ -453,6 +468,19 @@ fn Collect_Exported_Names(
 					It.span.end as usize,
 				);
 			}
+		},
+
+		AstDeclaration::VariableDeclaration(It) => {
+			Push_Variables(
+				Out,
+				It,
+				Path,
+				Crate,
+				Module_Path,
+				Origin,
+				Source,
+				true,
+			);
 		},
 
 		_ => {},
@@ -541,6 +569,7 @@ fn Push_Item(
 	Crate: &str,
 	Module: &str,
 	Name: &str,
+	Kind: ItemKind::Enum,
 	Origin: DeclarationOrigin::Enum,
 	Source: &str,
 	Start: usize,
@@ -552,12 +581,69 @@ fn Push_Item(
 		Crate: Crate.to_string(),
 		Module: Module.to_string(),
 		Path: Path.to_string(),
-		Item: ItemKind::Enum::Function,
+		Item: Kind,
 		Origin,
 		Language: Language::Enum::TypeScript,
 		Digest: Paths::Byte_Span_Digest(Source, Start, End),
 		Line: Paths::Line_At(Source, Start),
 	});
+}
+
+fn Push_Variables(
+	Out: &mut Parsed,
+	Declared: &VariableDeclaration<'_>,
+	Path: &str,
+	Crate: &str,
+	Module: &str,
+	Origin: DeclarationOrigin::Enum,
+	Source: &str,
+	Export: bool,
+) {
+	let Kind = match Declared.kind {
+		VariableDeclarationKind::Const => ItemKind::Enum::Const,
+
+		_ => ItemKind::Enum::Variable,
+	};
+
+	for Declarator in &Declared.declarations {
+		let BindingPattern::BindingIdentifier(ID) = &Declarator.id else {
+			continue;
+		};
+
+		let Name = ID.name.as_str();
+
+		let Start = Declarator.span.start as usize;
+
+		let End = Declarator.span.end as usize;
+
+		Push_Item(
+			Out,
+			Path,
+			Crate,
+			Module,
+			Name,
+			Kind,
+			Origin,
+			Source,
+			Start,
+			End,
+		);
+
+		if Export {
+			Push_Export(
+				Out,
+				Path,
+				Crate,
+				Module,
+				Origin,
+				Source,
+				Name,
+				"",
+				Start,
+				End,
+			);
+		}
+	}
 }
 
 fn Push_Import(
@@ -694,6 +780,7 @@ impl<'a, 's> Visit<'a> for Test_Visitor<'s> {
 
 use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Argument,
+	BindingPattern,
 	CallExpression,
 	Declaration as AstDeclaration,
 	Expression,
@@ -701,6 +788,8 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 	ImportDeclarationSpecifier,
 	ModuleExportName,
 	Statement,
+	VariableDeclaration,
+	VariableDeclarationKind,
 };
 use Syntactic::TypeScript::Traverse::{Visit, walk};
 

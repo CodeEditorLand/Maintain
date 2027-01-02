@@ -15,17 +15,17 @@ pub fn Fn(_LandRoot: &Path) -> ErrorResultType<Tables> {
 		.iter()
 		.map(|Each| {
 			Preset {
- 				Name: Each.Name.to_string(),
+				Name: Each.Name.to_string(),
 
- 				Shell: Each.Shell.to_string(),
+				Shell: Each.Shell.to_string(),
 
- 				Workbench: Each.Workbench.to_string(),
+				Workbench: Each.Workbench.to_string(),
 
- 				ExtensionHost: Each.ExtensionHost.to_string(),
+				ExtensionHost: Each.ExtensionHost.to_string(),
 
- 				Transport: Each.Transport.to_string(),
+				Transport: Each.Transport.to_string(),
 
- 				Compile: Each.Compile.join(","),
+				Compile: Each.Compile.join(","),
 			}
 		})
 		.collect::<Vec<_>>();

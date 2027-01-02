@@ -88,7 +88,6 @@ fn GateChecksAreBoundedUniqueAndResolveInputs() {
 		"ProfileMatrixCheck",
 		"KnowledgeDCEProfileCheck",
 		"TypeScriptValidity",
-		"VerificationMatrixCheck",
 	] {
 		assert!(
 			Seen.iter().any(|Each| *Each == Expected),
@@ -196,7 +195,7 @@ fn GateIncrementalSelectsOwnedGateChecks() {
 
 	let Selected = Names(&Plan.Gates);
 
-	for Expected in ["CodegenCheck", "TemplateCheck", "VerificationMatrixCheck"]
+	for Expected in ["CodegenCheck", "TemplateCheck"]
 	{
 		assert!(
 			Selected.iter().any(|Each| Each == Expected),

@@ -2423,7 +2423,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
- 			Model: "Common::Domain::Route::{Routes,Profiles,Overlays,Dimension,Dimensions} and Presets::Rows validated by Routes::Validate/Overlays::Validate/Dimension::Validate/Dimensions::Validate and RouteShell::Table::Validate, rendered through Common::Domain::Route::Project::{RoutePolicies,RouteCatalog,RoutePresets,Profiles,ProfileRoutes,Overlays,ProfilePresets,CocoonOverlays,MountainPresets,Dimension_TypeScript} and Common::Domain::RouteShell::Project::{ShellTable,ShellVariants,Variants,PackName,BundledPages}; descriptor list CodegenRoute::Route::Projections()",
+			Model: "Common::Domain::Route::{Routes,Profiles,Overlays,Dimension,Dimensions} and Presets::Rows validated by Routes::Validate/Overlays::Validate/Dimension::Validate/Dimensions::Validate and RouteShell::Table::Validate, rendered through Common::Domain::Route::Project::{RoutePolicies,RouteCatalog,RoutePresets,Profiles,ProfileRoutes,Overlays,ProfilePresets,CocoonOverlays,MountainPresets,Dimension_TypeScript} and Common::Domain::RouteShell::Project::{ShellTable,ShellVariants,Variants,PackName,BundledPages}; descriptor list CodegenRoute::Route::Projections()",
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/Domain/Route",
@@ -2432,14 +2432,14 @@ pub fn Fn() -> &'static [Generator] {
 
 			Outputs: &[
 				"Element/Cocoon/Source/Configuration/Route/Value/RoutePolicies.ts",
- 				"Element/Cocoon/Source/Configuration/Route/Value/ProfilePresets.ts",
- 				"Element/Cocoon/Source/Configuration/Route/Value/Overlays.ts",
- 				"Element/Cocoon/Source/Configuration/Route/Value/MountainPresets.ts",
+				"Element/Cocoon/Source/Configuration/Route/Value/ProfilePresets.ts",
+				"Element/Cocoon/Source/Configuration/Route/Value/Overlays.ts",
+				"Element/Cocoon/Source/Configuration/Route/Value/MountainPresets.ts",
 				"Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts",
- 				"Element/Sky/Source/Shell/RouteShell/Value/Variants.ts",
- 				"Element/Sky/Source/Shell/RouteShell/Type/PackName.ts",
- 				"Element/Sky/Source/Shell/RouteShell/Value/BundledPages.ts",
- 				"Element/Wind/Source/Configuration/Route/Dimension/CompileValue.ts",
+				"Element/Sky/Source/Shell/RouteShell/Value/Variants.ts",
+				"Element/Sky/Source/Shell/RouteShell/Type/PackName.ts",
+				"Element/Sky/Source/Shell/RouteShell/Value/BundledPages.ts",
+				"Element/Wind/Source/Configuration/Route/Dimension/CompileValue.ts",
 				"Element/Wind/Source/Configuration/Route/Dimension/ExtensionHostValue.ts",
 				"Element/Wind/Source/Configuration/Route/Dimension/ShellValue.ts",
 				"Element/Wind/Source/Configuration/Route/Dimension/TransportValue.ts",
@@ -2454,7 +2454,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
- 			Effect: "Emit the Cocoon, Sky and Wind route projections from the Common route and shell tables when their bytes differ",
+			Effect: "Emit the Cocoon, Sky and Wind route projections from the Common route and shell tables when their bytes differ",
 
 			Gate: "CodegenCheck",
 

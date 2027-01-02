@@ -1,10 +1,10 @@
-//! # Test::Validate::Selection::Impact::impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes: Impact selection maps matrix owner source to validator tests and probes.
+//! # Test::Validate::Selection::Impact::impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes: Impact selection maps matrix row source to validator tests and probes.
 
-/// Impact selection maps matrix owner source to validator tests and probes.
+/// Impact selection maps matrix row source to validator tests and probes.
 #[test]
 fn impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes() {
 	let Plan = Impact(&[
-		"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
+		"Element/Maintain/Configuration/Source/Validate/Check/Derivations.rs",
 	]);
 
 	assert_eq!(Plan.Mode, Select::Mode::Selected);
@@ -12,8 +12,8 @@ fn impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes() {
 	assert!(Plan.Unmapped.is_empty(), "{:?}", Plan.Unmapped);
 
 	assert!(
-		Names(&Plan.Validators).iter().any(|Each| Each == "silent-failure"),
-		"silent-failure must be selected: {:?}",
+		Names(&Plan.Validators).iter().any(|Each| Each == "derivations"),
+		"derivations must be selected: {:?}",
 		Plan.Validators
 	);
 
@@ -25,9 +25,9 @@ fn impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes() {
 
 	assert!(
 		Plan.Rows.iter().any(|Each| {
-			Each.Name == "bugclass.silent-failure"
+			Each.Name == "derivations"
 				&& Each.Reasons.iter().any(|Reason| {
-					Reason.contains("Silent_Failure.rs")
+					Reason.contains("Derivations.rs")
 						&& Reason.contains("matches matrix row")
 				})
 		}),
@@ -37,11 +37,11 @@ fn impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes() {
 
 	assert!(
 		Plan.Validators.iter().any(|Each| {
-			Each.Name == "silent-failure"
+			Each.Name == "derivations"
 				&& Each
 					.Reasons
 					.iter()
-					.any(|Reason| Reason.contains("bugclass.silent-failure"))
+					.any(|Reason| Reason.contains("declared by matrix row derivations"))
 		}),
 		"{:?}",
 		Plan.Validators
@@ -50,11 +50,18 @@ fn impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes() {
 	assert!(
 		Plan.Unit_Tests.iter().any(|Each| {
 			Each.Name
-				== "Element/Maintain/Test/Validate/Validator/Scan/silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline.rs#silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline"
+				== "Element/Maintain/Test/Derivation/Registration.rs#RegistryDrivesValidatorsGatesAndCLIVerbs"
 		}),
-
 		"{:?}",
+		Plan.Unit_Tests
+	);
 
+	assert!(
+		Plan.Unit_Tests.iter().any(|Each| {
+			Each.Name
+				== "Element/Maintain/Test/Validate/Validator/Ownership/derivations_flags_missing_ledger_and_fact_problems.rs#derivations_flags_missing_ledger_and_fact_problems"
+		}),
+		"{:?}",
 		Plan.Unit_Tests
 	);
 }

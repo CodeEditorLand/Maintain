@@ -34,7 +34,7 @@ fn MapsOverlaysToRowsOrTierOnly() {
 		"Production.Node",
 		"Production.Shim",
 		"Production.Telemetry",
- 		"Reactor",
+		"Reactor",
 		"RustOnly",
 		"Shim",
 		"Telemetry",

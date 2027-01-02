@@ -81,6 +81,43 @@ pub fn Require_Anchors(
 	))
 }
 
+/// Typed errors for every anchor that does not resolve to exactly one test row.
+pub fn Test_Anchor_Errors(
+	Snapshot: &Snapshot::Struct,
+
+	Anchors: &[&str],
+) -> Vec<String> {
+	Anchors
+		.iter()
+		.filter_map(|Each| match Each.split_once('#') {
+			Some((Path, Symbol)) => Snapshot.Test_Anchor(Path, Symbol).err(),
+
+			None => Some(format!(
+				"anchor `{Each}` must be a `<Path>#<Symbol>` string"
+			)),
+		})
+		.collect()
+}
+
+/// Fail closed unless every `<Path>#<Symbol>` anchor resolves to exactly one
+/// derived test row.
+pub fn Require_Test_Anchors(
+	Snapshot: &Snapshot::Struct,
+
+	Anchors: &[&str],
+) -> Result<(), String> {
+	let Errors = Test_Anchor_Errors(Snapshot, Anchors);
+
+	if Errors.is_empty() {
+		return Ok(());
+	}
+
+	Err(format!(
+		"source-inventory: test anchor validation failed: {}",
+		Errors.join("; ")
+	))
+}
+
 /// Resolve the out-of-line target file of module `Name` declared in `Path`.
 pub fn Require_Module_Target(
 	Snapshot: &Snapshot::Struct,
