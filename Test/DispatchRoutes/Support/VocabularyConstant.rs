@@ -1,12 +1,12 @@
-//! # Test::DispatchRoutes::Support::VocabularyConstant: The constant name when `Node` is `Store::Foundation::Vocabulary::IPC::<Name>`.
+//! # Test::DispatchRoutes::Support::VocabularyConstant: The module-path key when `Node` is `Store::Foundation::Vocabulary::IPC::<Category>::<Name>::Const`.
 
-/// The constant name when `Node` is
-/// `Store::Foundation::Vocabulary::IPC::<Name>`.
+/// The module-path key when `Node` is
+/// `Store::Foundation::Vocabulary::IPC::<Category>::<Name>::Const`.
 pub(crate) fn Fn(Node: &Path) -> Option<String> {
 	let Segments: Vec<String> =
 		Node.segments.iter().map(|Each| Each.ident.to_string()).collect();
 
-	if Segments.len() < 5 {
+	if Segments.len() < 6 {
 		return None;
 	}
 
@@ -18,7 +18,13 @@ pub(crate) fn Fn(Node: &Path) -> Option<String> {
 		return None;
 	}
 
-	Some(Segments[4..].join("::"))
+	let Tail = &Segments[4..];
+
+	if Tail.last().map(String::as_str) != Some("Const") {
+		return None;
+	}
+
+	Some(format!("IPC::{}", Tail[..Tail.len() - 1].join("::")))
 }
 
 use syn::Path;

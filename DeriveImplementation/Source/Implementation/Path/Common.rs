@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Channel`, `CommonDTO`, `SkyEvent`,
-//!   `SkyChannels`, `StoreVocabulary`.
+//!   `SkyChannels`, `StoreVocabulary`, `StoreVocabularyDirectory`.
 //!
 //! ## Limits
 //!
@@ -23,3 +23,6 @@ pub mod SkyChannels;
 
 #[path = "Common/StoreVocabulary.rs"]
 pub mod StoreVocabulary;
+
+#[path = "Common/StoreVocabularyDirectory.rs"]
+pub mod StoreVocabularyDirectory;

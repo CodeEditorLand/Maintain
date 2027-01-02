@@ -32,11 +32,8 @@ fn Dispatch_Routes_Resolve() {
 
 	let Extracted = Visitor.Out;
 
-	let VocabularyText = std::fs::read_to_string(&VocabularyPath)
-		.unwrap_or_else(|Cause| panic!("Vocabulary.rs unreadable: {Cause}"));
-
-	let Vocabulary = Vocabulary(&VocabularyText)
-		.unwrap_or_else(|Cause| panic!("Vocabulary.rs did not parse: {Cause}"));
+	let Vocabulary = Vocabulary(&VocabularyPath)
+		.unwrap_or_else(|Cause| panic!("the store vocabulary tree is unreadable: {Cause}"));
 
 	let ChannelText = std::fs::read_to_string(&ChannelPath)
 		.unwrap_or_else(|Cause| panic!("Channel.rs unreadable: {Cause}"));
@@ -158,7 +155,7 @@ fn Dispatch_Routes_Resolve() {
 	assert!(
 		Unresolved.is_empty(),
 		"{} Store::Foundation::Vocabulary::IPC constants in dispatch arms are \
-		 missing from Vocabulary.rs: {Unresolved:?}",
+		 missing from the store vocabulary tree: {Unresolved:?}",
 		Unresolved.len()
 	);
 

@@ -27,8 +27,8 @@ fn Handler_Pinned_TextfileRead() {
 			Relative,
 
 			&HandlerExtract::Record::WireTable::Derived(
-				&crate::Support::Land::Fn(
-					"Substrate/Store/Source/Foundation/Vocabulary.rs"
+				&crate::Support::LandRoot::Fn().join(
+					"Substrate/Store/Source/Foundation/Vocabulary.rs",
 				),
 
 				&crate::Support::Land::Fn(

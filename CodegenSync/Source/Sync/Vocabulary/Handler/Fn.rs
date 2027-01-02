@@ -43,10 +43,6 @@ pub fn Fn(
 
 	let Paths = ::Runtime::Walk::Source::Fn(&Directory);
 
-	let Vocabulary_Text = super::super::super::Read::Fn(
-		&LandRoot.join(super::Constants::Vocabulary::Const),
-	)?;
-
 	let Channel_Text = super::super::super::Read::Fn(
 		&LandRoot.join(super::Constants::Channel::Const),
 	)?;
@@ -63,7 +59,7 @@ pub fn Fn(
 		})?;
 
 	let Wires = ::DeriveHandler::Handler::Extract::Record::WireTable::Derived(
-		&Vocabulary_Text,
+		&LandRoot.join(super::Constants::Vocabulary::Const),
 		&Channel_Text,
 		&Dispatcher_Text,
 		&Directory,

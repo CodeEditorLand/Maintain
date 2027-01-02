@@ -8,7 +8,7 @@
 fn Handler_Unresolved_Refused() {
 	let Base = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
 
-	let Empty = HandlerExtract::Record::WireTable::Fn("", "");
+	let Empty = HandlerExtract::Record::WireTable::Fn(std::path::Path::new(""), "");
 
 	let Helper = HandlerExtract::Read::Join::Fn(
 		"pub async fn Fn() {}\n",
@@ -25,7 +25,7 @@ fn Handler_Unresolved_Refused() {
 
 	let Ambiguous = HandlerExtract::Record::Dispatch::Pins(
 		Dispatcher,
-		"",
+		std::path::Path::new(""),
 		&Modules,
 		&|_| None,
 	);
@@ -38,21 +38,26 @@ fn Handler_Unresolved_Refused() {
 	let NoWire = "Compositional::Trigger! { Match: command.as_str(), Rows: { prefix if command.starts_with(\"x:\") => SomeHandler().await, } }";
 
 	assert!(
-		HandlerExtract::Record::Dispatch::Pins(NoWire, "", &Modules, &|_| None)
+		HandlerExtract::Record::Dispatch::Pins(
+		NoWire,
+		std::path::Path::new(""),
+		&Modules,
+		&|_| None,
+	)
 			.is_err(),
 		"a dispatched module with no exact wire and no vocabulary match must fail generation"
 	);
 
 	let Pinned = HandlerExtract::Record::Dispatch::Pins(
 		"Compositional::Trigger! { Match: command.as_str(), Rows: { \"utilities:localhostURL:get\" => LocalhostURLGet().await, } }",
-		"",
+		std::path::Path::new(""),
 		&Modules,
 		&|_| None,
 	);
 
 	assert!(Pinned.is_err(), "an unresolved alias is not a pin");
 
-	let Wires = HandlerExtract::Record::WireTable::Fn("", "");
+	let Wires = HandlerExtract::Record::WireTable::Fn(std::path::Path::new(""), "");
 
 	let mut Pinned_Wires = Wires;
 

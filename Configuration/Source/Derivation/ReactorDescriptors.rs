@@ -5,7 +5,8 @@
 //! - `Domain` is a `Hosted::Derivation::Domain` over five canonical authored
 //!   sources: `Common::IPC::Channel`'s `DefineChannels!` table and `Priority`
 //!   match (`Channel.rs`, `Priority/Priority.rs`), `Store::Foundation::
-//!   Vocabulary`'s `IPC` wire constants (`Vocabulary.rs`), and the compact
+//!   Vocabulary`'s `IPC` wire constants (`Vocabulary/` module tree), and the
+//!   compact
 //!   `FileRows::ROWS` / `DomainRows::ROWS` policy tables of the canonical
 //!   `IPC::CommandDescriptor` owner, plus the canonical routing projection
 //!   sources of Mountain `IPC::ReactorSchema` (`Canonical`, `Projection`,
@@ -84,7 +85,7 @@ pub const Regen_Command: &str = "cargo run -q -p Maintain -- Gate";
 pub const Inputs: &[&str] = &[
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
-	"Substrate/Store/Source/Foundation/Vocabulary.rs",
+	"Substrate/Store/Source/Foundation/Vocabulary",
 	"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/FileRows.rs",
 	"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/DomainRows.rs",
 	"Element/Mountain/Configuration/Source/IPC/ReactorSchema/Canonical.rs",
@@ -217,7 +218,22 @@ impl Derivation_Domain for Domain {
 		Parts.push(Part::Text(Self::VERSION));
 
 		for Relative in Inputs {
-			Parts.push(Part::Labeled(*Relative, Input.Root.join(Relative)));
+			let Full = Input.Root.join(Relative);
+
+			if Full.is_dir() {
+				let (SHA256, Bytes) = Hosted::Digest::Tree::Directory(&Full)
+					.map_err(|Why| {
+						Error::Input(Self::ID, format!("{Relative}: {Why}"))
+					})?;
+
+				Parts.push(Part::Text(*Relative));
+
+				Parts.push(Part::Text(&SHA256));
+
+				Parts.push(Part::U64(Bytes));
+			} else {
+				Parts.push(Part::Labeled(*Relative, Full));
+			}
 		}
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
@@ -395,9 +411,6 @@ pub fn Derive_All(Root: &Path) -> Result<Output, String> {
 	let Priority_Source =
 		crate::CommandWire::Facts::Read_Input(Root, Inputs[1])?;
 
-	let Vocabulary_Source =
-		crate::CommandWire::Facts::Read_Input(Root, Inputs[2])?;
-
 	let File_Source = crate::CommandWire::Facts::Read_Input(Root, Inputs[3])?;
 
 	let Domain_Source = crate::CommandWire::Facts::Read_Input(Root, Inputs[4])?;
@@ -435,7 +448,7 @@ pub fn Derive_All(Root: &Path) -> Result<Output, String> {
 
 	let (Lanes, Default_Lane) = Parse_Priority(&Priority_Source)?;
 
-	let Vocabulary = Parse_Vocabulary(&Vocabulary_Source)?;
+	let Vocabulary = Parse_Vocabulary(&Root.join(Inputs[2]))?;
 
 	let mut Vocabulary_By_Wire: BBTreeMap<String, String> = BBTreeMap::new();
 
@@ -888,40 +901,23 @@ fn Parse_Priority(
 	Ok((Lanes, Default_Lane))
 }
 
-/// Collect the `pub const <Name>: &str = "<wire>"` rows of `pub mod IPC`.
-fn Parse_Vocabulary(Source: &str) -> Result<BBTreeMap<String, String>, String> {
-	let File = syn::parse_file(Source)
-		.map_err(|Why| format!("Vocabulary.rs: {Why}"))?;
+/// Collect the `Const` wires of the `IPC` module tree below `Root`.
+fn Parse_Vocabulary(Root: &Path) -> Result<BBTreeMap<String, String>, String> {
+	let Entries =
+		::DeriveHandler::Handler::Extract::Record::WireTable::Vocabulary(Root)
+			.map_err(|Why| format!("Vocabulary: {Why}"))?;
 
 	let mut Out: BBTreeMap<String, String> = BBTreeMap::new();
 
-	for Item in &File.items {
-		let syn::Item::Mod(Module) = Item else {
-			continue;
-		};
-
-		if Module.ident != "IPC" {
-			continue;
-		}
-
-		let Some((_, Items)) = &Module.content else {
-			continue;
-		};
-
-		for Item in Items {
-			let syn::Item::Const(Constant) = Item else {
-				continue;
-			};
-
-			if let Some(Wire) = Str_Lit(&Constant.expr) {
-				Out.insert(Constant.ident.to_string(), Wire);
-			}
+	for (Key, Wire) in Entries {
+		if let Some(Name) = Key.strip_prefix("IPC::") {
+			Out.insert(Name.to_string(), Wire);
 		}
 	}
 
 	if Out.is_empty() {
 		return Err(String::from(
-			"Vocabulary.rs: pub mod IPC has no wire constants",
+			"Vocabulary: IPC module tree has no wire constants",
 		));
 	}
 

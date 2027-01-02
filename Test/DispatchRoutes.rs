@@ -5,14 +5,14 @@
 //! - `Extract`: parses `DispatchMatch.rs` with `syn`, descends the token groups
 //!   of every `Compositional::Trigger!` and `Compositional::Lookup!` invocation
 //!   (the same macro-token descent as `DeriveSkyChannel::SkyChannel::Extract`),
-//!   and records every `Store::Foundation::Vocabulary::IPC::<Name>` path
-//!   reference plus every string literal match-arm pattern in source order.
+//!   and records every `Store::Foundation::Vocabulary::IPC::<Category>::<Name>::Const`
+//!   path reference plus every string literal match-arm pattern in source order.
 //! - `MUST` read the `Rows` literal arms of a `Compositional::Trigger!` table
 //!   (for example `cocoon:notify`) even though they are not `syn::ExprMatch`
 //!   nodes in the file's own syntax tree.
 //! - `MUST` resolve every referenced `Store::Foundation::Vocabulary::IPC`
-//!   constant through `Substrate/Store/Source/Foundation/Vocabulary.rs` to a
-//!   wire string, and every wire MUST appear in `Common::IPC::Channel`'s
+//!   constant through the `Substrate/Store/Source/Foundation/Vocabulary` module
+//!   tree to a wire string, and every wire MUST appear in `Common::IPC::Channel`'s
 //!   `DefineChannels!` table or in a `HandlerRegistry.rs` row (mechanism: syn
 //!   parse of both tables and the typed `Extract::Entry::Handlers` reader; no
 //!   text/regex scan of the dispatch arms).
@@ -27,8 +27,8 @@
 //!   dispatch arms outside those macros are invisible.
 //! - Prefix guards (`command.starts_with("terminal:")`) are not extracted as
 //!   wires; only exact string-literal patterns are.
-//! - Constants are resolved by name through the `IPC` module of
-//!   `Foundation/Vocabulary.rs`; an alias or computed wire is reported
+//! - Constants are resolved by module path through the `IPC` module tree of
+//!   `Foundation/Vocabulary/`; an alias or computed wire is reported
 //!   unresolved, never guessed.
 //! - Reads the pinned Mountain, Common and Store siblings; a standalone
 //!   checkout reports `NotEvaluated`, never agreement.

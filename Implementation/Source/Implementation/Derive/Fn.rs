@@ -498,9 +498,7 @@ pub fn Fn(LandRoot: &Path, InFlight: &[Flight]) -> Result<Ledger, String> {
 
 	let StoreVocabulary = Declared::Path("Store.Vocabulary")?;
 
-	let VocabularyText = Declared::Read(LandRoot, "Store.Vocabulary")?;
-
-	let VocabularyRows = Vocabulary(&VocabularyText);
+	let VocabularyRows = Vocabulary(&LandRoot.join(StoreVocabulary))?;
 
 	let DispatchConstants: BBTreeMap<String, String> =
 		VocabularyRefs(&DispatchText)

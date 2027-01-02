@@ -45,15 +45,7 @@ pub fn Fn(
 	let Vocabulary_Path =
 		LandRoot.join(super::super::Handler::Constants::Vocabulary::Const);
 
-	let Vocabulary_Text =
-		std::fs::read_to_string(&Vocabulary_Path).map_err(|Why| {
-			RuntimeErrorEnum::Manifest(format!(
-				"wire-owner: cannot read `{}`: {Why}",
-				Vocabulary_Path.display()
-			))
-		})?;
-
-	let Vocabulary = Vocabulary_Map(&Vocabulary_Text);
+	let Vocabulary = Vocabulary_Tree(&Vocabulary_Path)?;
 
 	let Arms = Arms(&Invoke_Text, &Vocabulary)?;
 
@@ -247,15 +239,7 @@ pub fn Native_Host_Methods(
 	let Vocabulary_Path =
 		LandRoot.join(super::super::Handler::Constants::Vocabulary::Const);
 
-	let Vocabulary_Text =
-		std::fs::read_to_string(&Vocabulary_Path).map_err(|Why| {
-			RuntimeErrorEnum::Manifest(format!(
-				"wire-owner: cannot read `{}`: {Why}",
-				Vocabulary_Path.display()
-			))
-		})?;
-
-	let Vocabulary = Vocabulary_Map(&Vocabulary_Text);
+	let Vocabulary = Vocabulary_Tree(&Vocabulary_Path)?;
 
 	let Router_Text = std::fs::read_to_string(
 		LandRoot.join(super::Constants::NativeHostRouter),
@@ -410,25 +394,10 @@ fn Pattern_Wires(
 		match &Pattern[Index] {
 			Flat::Str(Value) => Out.push(Value.clone()),
 
-			Flat::Ident(Name) if Name == "IPC" => {
-				if Index >= 5 && Index + 3 < Pattern.len() {
-					let Before = matches!(
-						&Pattern[Index - 1],
-						Flat::Punct(':')
-					) && matches!(
-						&Pattern[Index - 2],
-						Flat::Punct(':')
-					) && matches!(&Pattern[Index - 3], Flat::Ident(Each) if Each == "Vocabulary");
-
-					let After = matches!(&Pattern[Index + 1], Flat::Punct(':'))
-						&& matches!(&Pattern[Index + 2], Flat::Punct(':'));
-
-					if Before && After {
-						if let Flat::Ident(Constant) = &Pattern[Index + 3] {
-							if let Some(Wire) = Vocabulary.get(Constant) {
-								Out.push(Wire.clone());
-							}
-						}
+			Flat::Ident(Name) if Name == "Vocabulary" => {
+				if let Some(Key) = Flat_Vocabulary_Key(&Pattern, Index) {
+					if let Some(Wire) = Vocabulary.get(&Key) {
+						Out.push(Wire.clone());
 					}
 				}
 			},
@@ -575,15 +544,7 @@ pub fn State_Changing_Notifications(
 	let Vocabulary_Path =
 		LandRoot.join(super::super::Handler::Constants::Vocabulary::Const);
 
-	let Vocabulary_Text =
-		std::fs::read_to_string(&Vocabulary_Path).map_err(|Why| {
-			RuntimeErrorEnum::Manifest(format!(
-				"wire-owner: cannot read `{}`: {Why}",
-				Vocabulary_Path.display()
-			))
-		})?;
-
-	let Mechanism = Module_Map(&Vocabulary_Text, "Mechanism");
+	let Mechanism = Vocabulary_Tree(&Vocabulary_Path)?;
 
 	let mut From_Dispatcher: Vec<String> = Vec::new();
 
@@ -808,8 +769,8 @@ fn Pattern_Names(
 		},
 
 		syn::Pat::Path(Path) => {
-			if let Some(Ident) = Path.path.segments.last() {
-				if let Some(Value) = Mechanism.get(&Ident.ident.to_string()) {
+			if let Some(Key) = Path_Key(&Path.path) {
+				if let Some(Value) = Mechanism.get(&Key) {
 					Out.push(Value.clone());
 				}
 			}
@@ -843,39 +804,6 @@ fn Cell_Text(Row: &Store::Derived::Row::DerivedRowType, Name: &str) -> String {
 
 		None => String::new(),
 	}
-}
-
-fn Module_Map(Text: &str, Module_Name: &str) -> BBTreeMap<String, String> {
-	let mut Map: BBTreeMap<String, String> = BBTreeMap::new();
-
-	let Ok(File) = syn::parse_file(Text) else {
-		return Map;
-	};
-
-	for Item in &File.items {
-		if let syn::Item::Mod(Module) = Item {
-			if !Module.ident.eq(Module_Name) {
-				continue;
-			}
-
-			if let Some((_, Items)) = &Module.content {
-				for Each in Items {
-					if let syn::Item::Const(Constant) = Each {
-						if let syn::Expr::Lit(Literal) = &*Constant.expr {
-							if let syn::Lit::Str(Value) = &Literal.lit {
-								Map.insert(
-									Constant.ident.to_string(),
-									Value.value(),
-								);
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-
-	Map
 }
 
 /// One parsed `MountainIPCInvoke` dispatch arm.
@@ -992,9 +920,81 @@ fn Routes_To_Node(
 	}
 }
 
-/// Read the `Store::Foundation::Vocabulary::IPC` constant map.
-fn Vocabulary_Map(Text: &str) -> BBTreeMap<String, String> {
-	Module_Map(Text, "IPC")
+/// Read the Store vocabulary module tree rooted at `Path`.
+fn Vocabulary_Tree(Path: &Path) -> ErrorResultType<BBTreeMap<String, String>> {
+	::DeriveHandler::Handler::Extract::Record::WireTable::Vocabulary(Path).map_err(
+		|Why| {
+			RuntimeErrorEnum::Manifest(format!(
+				"wire-owner: cannot read `{}`: {Why}",
+				Path.display()
+			))
+		},
+	)
+}
+
+/// The module-path key of a `Store::Foundation::Vocabulary::<Path>::Const` run
+/// of flattened tokens starting at `Index` when `Pattern[Index]` is `Vocabulary`.
+fn Flat_Vocabulary_Key(Pattern: &[Flat], Index: usize) -> Option<String> {
+	if !matches!(&Pattern[Index], Flat::Ident(Name) if Name == "Vocabulary") {
+		return None;
+	}
+
+	let mut Segments: Vec<String> = Vec::new();
+
+	let mut At = Index + 1;
+
+	while At + 2 < Pattern.len() {
+		let First = matches!(&Pattern[At], Flat::Punct(':'));
+
+		let Second = matches!(&Pattern[At + 1], Flat::Punct(':'));
+
+		if !(First && Second) {
+			break;
+		}
+
+		let Flat::Ident(Each) = &Pattern[At + 2] else {
+			break;
+		};
+
+		Segments.push(Each.clone());
+
+		At += 3;
+	}
+
+	if Segments.last().map(String::as_str) != Some("Const") {
+		return None;
+	}
+
+	Segments.pop();
+
+	if Segments.is_empty() {
+		return None;
+	}
+
+	Some(Segments.join("::"))
+}
+
+/// The module-path key of a `Store::Foundation::Vocabulary::<Path>::Const` syn
+/// path: the segments after `Vocabulary`, with the trailing `Const` removed.
+fn Path_Key(Path: &syn::Path) -> Option<String> {
+	let Segments: Vec<String> =
+		Path.segments.iter().map(|Each| Each.ident.to_string()).collect();
+
+	let Start = Segments.iter().position(|Each| Each == "Vocabulary")?;
+
+	let mut Tail: Vec<String> = Segments[Start + 1..].to_vec();
+
+	if Tail.last().map(String::as_str) != Some("Const") {
+		return None;
+	}
+
+	Tail.pop();
+
+	if Tail.is_empty() {
+		return None;
+	}
+
+	Some(Tail.join("::"))
 }
 
 /// Read the default of every `Tier*` capability from the FeatureCore registry.
@@ -1175,25 +1175,10 @@ fn Arm_Of(
 				Arm.Exact.push(Value.clone());
 			},
 
-			Flat::Ident(Name) if Name == "IPC" => {
-				if Index >= 5 && Index + 3 < Pattern.len() {
-					let Before = matches!(
-						&Pattern[Index - 1],
-						Flat::Punct(':')
-					) && matches!(
-						&Pattern[Index - 2],
-						Flat::Punct(':')
-					) && matches!(&Pattern[Index - 3], Flat::Ident(Each) if Each == "Vocabulary");
-
-					let After = matches!(&Pattern[Index + 1], Flat::Punct(':'))
-						&& matches!(&Pattern[Index + 2], Flat::Punct(':'));
-
-					if Before && After {
-						if let Flat::Ident(Constant) = &Pattern[Index + 3] {
-							if let Some(Wire) = Vocabulary.get(Constant) {
-								Arm.Exact.push(Wire.clone());
-							}
-						}
+			Flat::Ident(Name) if Name == "Vocabulary" => {
+				if let Some(Key) = Flat_Vocabulary_Key(&Pattern, Index) {
+					if let Some(Wire) = Vocabulary.get(&Key) {
+						Arm.Exact.push(Wire.clone());
 					}
 				}
 			},
@@ -1430,12 +1415,12 @@ mod Tests {
 		let mut Vocabulary: BBTreeMap<String, String> = BBTreeMap::new();
 
 		Vocabulary.insert(
-			String::from("Native_Host_Show_Toast"),
+			String::from("IPC::Native_Host::Show_Toast"),
 			String::from("nativeHost:showToast"),
 		);
 
 		let Routed = Routed_Wires(
-			"Compositional::Lookup! { Match: command, Rows: { Store::Foundation::Vocabulary::IPC::Native_Host_Show_Toast => { Some(Ok(Value::Null)) }, \"nativeHost:hideWindow\" => { Some(Ok(Value::Null)) }, } }",
+			"Compositional::Lookup! { Match: command, Rows: { Store::Foundation::Vocabulary::IPC::Native_Host::Show_Toast::Const => { Some(Ok(Value::Null)) }, \"nativeHost:hideWindow\" => { Some(Ok(Value::Null)) }, } }",
 
 			&Vocabulary,
 		)
@@ -1472,7 +1457,7 @@ mod Tests {
 		let mut Mechanism: BBTreeMap<String, String> = BBTreeMap::new();
 
 		Mechanism.insert(
-			String::from("Register_Command"),
+			String::from("Mechanism::Register_Command"),
 			String::from("registerCommand"),
 		);
 

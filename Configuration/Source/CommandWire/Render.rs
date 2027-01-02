@@ -478,7 +478,14 @@ pub fn Stamp(
 	Certificate.Inputs = Facts::Inputs
 		.iter()
 		.map(|&Relative| {
-			Hosted::Certificate::DigestRow::From_File(&Input.Root, Relative)
+			if Input.Root.join(Relative).is_dir() {
+				Hosted::Certificate::DigestRow::From_Directory(
+					&Input.Root,
+					Relative,
+				)
+			} else {
+				Hosted::Certificate::DigestRow::From_File(&Input.Root, Relative)
+			}
 		})
 		.collect::<Result<Vec<_>, String>>()
 		.unwrap_or_default();

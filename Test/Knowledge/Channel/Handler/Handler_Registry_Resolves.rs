@@ -7,10 +7,7 @@
 fn Handler_Registry_Resolves() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
-	let Vocabulary = std::fs::read_to_string(
-		Root.join("../../Substrate/Store/Source/Foundation/Vocabulary.rs"),
-	)
-	.expect("the IPC vocabulary is readable");
+	let Vocabulary = Root.join("../../Substrate/Store/Source/Foundation/Vocabulary.rs");
 
 	let Channel = std::fs::read_to_string(
 		Root.join("../Common/Configuration/Source/Workbench/IPC/Channel.rs"),

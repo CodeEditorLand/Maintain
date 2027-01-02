@@ -3,7 +3,8 @@
 /// What one dispatch parse found.
 #[derive(Default)]
 pub(crate) struct SupportExtracted {
-	/// Every `Store::Foundation::Vocabulary::IPC::<Name>` reference, with
+	/// Every `Store::Foundation::Vocabulary::IPC::<Category>::<Name>::Const`
+	/// reference, with
 	/// occurrence count.
 	pub(crate) Consts: BBTreeMap<String, usize>,
 

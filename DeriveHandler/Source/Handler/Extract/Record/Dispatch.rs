@@ -41,13 +41,13 @@ pub const Dispatcher: &str = "Element/Mountain/Configuration/Source/IPC/WindServ
 pub fn Pins(
 	Dispatcher_: &str,
 
-	Vocabulary: &str,
+	Vocabulary: &Path,
 
 	Modules: &[String],
 
 	Resolve: &dyn Fn(&str) -> Option<String>,
 ) -> Result<BBTreeMap<String, String>, String> {
-	let Vocabulary_Map = Vocabulary_Map(Vocabulary);
+	let Vocabulary_Map = super::WireTable::Vocabulary(Vocabulary)?;
 
 	let File = syn::parse_file(Dispatcher_)
 		.map_err(|Why| format!("dispatcher parse: {Why}"))?;
@@ -139,38 +139,50 @@ pub fn Pins(
 	Ok(Out)
 }
 
-/// Read the `Store::Foundation::Vocabulary::IPC` constant map (ident -> wire).
-fn Vocabulary_Map(Text: &str) -> BBTreeMap<String, String> {
-	let mut Map: BBTreeMap<String, String> = BBTreeMap::new();
+/// The module-path key of a `Store::Foundation::Vocabulary::<Path>::Const`
+/// token run starting at `Index` when `Tokens[Index]` is `Vocabulary`.
+fn Vocabulary_Key(
+	Tokens: &[proc_macro2::TokenTree],
 
-	let Ok(File) = syn::parse_file(Text) else {
-		return Map;
-	};
-
-	for Item in &File.items {
-		if let syn::Item::Mod(Module) = Item {
-			if !Module.ident.eq("IPC") {
-				continue;
-			}
-
-			if let Some((_, Items)) = &Module.content {
-				for Each in Items {
-					if let syn::Item::Const(Constant) = Each {
-						if let syn::Expr::Lit(Literal) = &*Constant.expr {
-							if let syn::Lit::Str(Value) = &Literal.lit {
-								Map.insert(
-									Constant.ident.to_string(),
-									Value.value(),
-								);
-							}
-						}
-					}
-				}
-			}
-		}
+	Index: usize,
+) -> Option<String> {
+	if !matches!(&Tokens[Index], proc_macro2::TokenTree::Ident(Each) if Each == "Vocabulary") {
+		return None;
 	}
 
-	Map
+	let mut Segments: Vec<String> = Vec::new();
+
+	let mut At = Index + 1;
+
+	while At + 2 < Tokens.len() {
+		let First = matches!(&Tokens[At], proc_macro2::TokenTree::Punct(Each) if Each.as_char() == ':');
+
+		let Second = matches!(&Tokens[At + 1], proc_macro2::TokenTree::Punct(Each) if Each.as_char() == ':');
+
+		if !(First && Second) {
+			break;
+		}
+
+		let proc_macro2::TokenTree::Ident(Each) = &Tokens[At + 2] else {
+			break;
+		};
+
+		Segments.push(Each.to_string());
+
+		At += 3;
+	}
+
+	if Segments.last().map(String::as_str) != Some("Const") {
+		return None;
+	}
+
+	Segments.pop();
+
+	if Segments.is_empty() {
+		return None;
+	}
+
+	Some(Segments.join("::"))
 }
 
 /// Flatten every `use` item into `(path segments, local alias)` pairs and the
@@ -408,9 +420,11 @@ fn Pattern_Wires(
 					break;
 				}
 
-				if let Some(Wire) = Vocabulary.get(&Ident.to_string()) {
-					if !Wires.contains(Wire) {
-						Wires.push(Wire.clone());
+				if let Some(Key) = Vocabulary_Key(Tokens, Index) {
+					if let Some(Wire) = Vocabulary.get(&Key) {
+						if !Wires.contains(Wire) {
+							Wires.push(Wire.clone());
+						}
 					}
 				}
 			},
@@ -573,5 +587,7 @@ fn Path_Segments(Tokens: &[proc_macro2::TokenTree]) -> Vec<String> {
 
 	Out
 }
+
+use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;

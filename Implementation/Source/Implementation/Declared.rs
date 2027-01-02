@@ -351,9 +351,18 @@ const Inputs: &[Input] = &[
 
 		Path: StoreVocabulary,
 
-		Kind: Kind::File,
+		Kind: Kind::Tree,
 
 		Source_Kind: Some("AuthoredTable"),
+	},
+	Input {
+		ID: "Store.Vocabulary.Directory",
+
+		Path: StoreVocabulary_Directory,
+
+		Kind: Kind::Directory,
+
+		Source_Kind: None,
 	},
 	Input {
 		ID: "Mountain.Tile",
@@ -859,6 +868,7 @@ use ::DeriveImplementation::Implementation::Path::{
 		SkyChannels::Const as SkyChannels,
 		SkyEvent::Const as SkyEvent,
 		StoreVocabulary::Const as StoreVocabulary,
+		StoreVocabularyDirectory::Const as StoreVocabulary_Directory,
 	},
 	Maintain::MountainDTO::Const as MountainDTO,
 	Mountain::{

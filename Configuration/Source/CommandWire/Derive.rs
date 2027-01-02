@@ -5,8 +5,8 @@
 //! - `Domain` implements `Hosted::Derivation::Domain` with `ID =
 //!   "Maintain.CommandWire"` and `VERSION = "command-wire/1"`.
 //! - `Input { Root }` is the Land root; `Fingerprint` folds the domain id,
-//!   version, generator and every direct input file of `Facts::Inputs` (the
-//!   channel table, priority table, Store vocabulary, both descriptor row
+//!   version, generator and every direct input of `Facts::Inputs` (the
+//!   channel table, priority table, Store vocabulary module tree, both descriptor row
 //!   tables and both typed command enum declarations). Absolute roots never
 //!   enter the key.
 //! - `Derive` is pure and read-only: `Compute::Fn` joins the derived descriptor
@@ -70,7 +70,20 @@ impl DerivationDomain for Domain {
 		for &Relative in Facts::Inputs {
 			Fp.Text(Relative);
 
-			Fp.Path(&Input.Root.join(Relative))?;
+			let Full = Input.Root.join(Relative);
+
+			if Full.is_dir() {
+				let (SHA256, Bytes) = Hosted::Digest::Tree::Directory(&Full)
+					.map_err(|Why| {
+						Error::Input(Self::ID, format!("{Relative}: {Why}"))
+					})?;
+
+				Fp.Text(&SHA256);
+
+				Fp.U64(Bytes);
+			} else {
+				Fp.Path(&Full)?;
+			}
 		}
 
 		Ok(Fp)
