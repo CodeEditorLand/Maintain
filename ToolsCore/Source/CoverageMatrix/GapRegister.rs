@@ -4,8 +4,8 @@
 //!
 //! - `Derive(Root) -> Result<Option<Vec<Row>>, String>` reads the Rest
 //!   `Store::Upstream::VSCodeAPI` fact and the Maintain derived
-//!   `Store::Derived` `Surface`, `Protocol`, `ReactorConformanceCertificate`,
-//!   `FeatureArea` and `FeatureCoverage` rows from `Target/Knowledge.redb` and
+//!   `Store::Derived` `Surface`, `Protocol`, `FeatureArea` and `FeatureCoverage`
+//!   rows from `Target/Knowledge.redb` and
 //!   projects typed parity-gap Container rows (`Row =
 //!   Common::Notice::Row<ParityGapKind>`, body `GapRow` with
 //!   Kind/ID/Status/Detail, validated through the Kind hook):
@@ -13,8 +13,6 @@
 //!     `Passthrough`, `Unknown`, `Missing`, `None` or absent (`Status =
 //!     Missing`);
 //!   - a `Protocol` gap row (`RowKind = Gap`, `Status = Missing`);
-//!   - a `ReactorConformanceCertificate` certificate row with `Gaps > 0`
-//!     (`Status = Stub`);
 //!   - a feature coverage cell aggregated per `(FeatureID, variant group)`: any
 //!     `Gap` cell yields `Status = Missing`, else any `Disabled` cell yields
 //!     `Status = Disabled` with its reason (explicit typed decisions are listed
@@ -26,7 +24,7 @@
 //!   Detail` table cells; `Compare` reports any drift between the derived rows
 //!   and the matrix table. No second JSON or derived table is written.
 //! - `Input_Digest(Root)` folds the upstream fact family digest and the
-//!   canonical digest of the five derived row kinds into the `--Fix` cache
+//!   canonical digest of the four derived row kinds into the `--Fix` cache
 //!   input so a fact, certificate or coverage cell change invalidates a cached
 //!   matrix.
 //! - `None` is returned when the knowledge store is absent; callers then keep
@@ -36,8 +34,8 @@
 //!
 //! - Derives only the gap register rows; section 1 status comes from the
 //!   effective surface providers rendered by `CoverageMatrix::Render`.
-//! - Uses the existing `Surface`, `Protocol`, `ReactorConformanceCertificate`
-//!   and feature coverage owners; no parallel extraction or stored gap table.
+//! - Uses the existing `Surface`, `Protocol` and feature coverage owners; no
+//!   parallel extraction or stored gap table.
 
 /// One derived parity gap row body (the Container body of `ParityGapKind`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -133,10 +131,6 @@ pub(super) fn Derive(Root: &Path) -> Result<Option<Vec<Row>>, String> {
 	let Protocol_Rows = Derived
 		.Read(Store::Derived::Kind::DerivedKindEnum::Protocol)
 		.map_err(|Why| format!("derived Protocol rows: {Why}"))?;
-
-	let Certificate_Rows = Derived
-		.Read(Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate)
-		.map_err(|Why| format!("derived ReactorConformanceCertificate rows: {Why}"))?;
 
 	let Coverage_Rows = Derived
 		.Read(Store::Derived::Kind::DerivedKindEnum::FeatureCoverage)
@@ -269,40 +263,6 @@ pub(super) fn Derive(Root: &Path) -> Result<Option<Vec<Row>>, String> {
 
 			format!(
 				"upstream VSCodeAPI fact `{Key}` maps to surface `{Surface}`, whose effective provider is `{Provider}`; evidence: `Upstream.VSCodeAPI` + `Derived.Surface`"
-			),
-		));
-	}
-
-	for Row in &Certificate_Rows {
-		if !Row.Key.starts_with("Certificate/") {
-			continue;
-		}
-
-		let Gaps = Unsigned(Row, "Gaps").unwrap_or(0);
-
-		if Gaps == 0 {
-			continue;
-		}
-
-		let Endpoint = Cell(Row, "Endpoint").unwrap_or_default();
-
-		let Family = Cell(Row, "Family").unwrap_or_default();
-
-		let Checks = Unsigned(Row, "Checks").unwrap_or(0);
-
-		let Failed = Unsigned(Row, "Failed").unwrap_or(0);
-
-		let Unsupported = Unsigned(Row, "Unsupported").unwrap_or(0);
-
-		Rows.push(Row_Of(
-			"Conformance",
-
-			format!("Conformance/{Endpoint}/{Family}"),
-
-			"Stub",
-
-			format!(
-				"reactor conformance certificate `{Family}` for `{Endpoint}` records {Gaps} gap check(s), {Failed} failed and {Unsupported} unsupported of {Checks} checks; evidence: `Derived.ReactorConformanceCertificate`"
 			),
 		));
 	}
@@ -468,7 +428,6 @@ pub(super) fn Input_Digest(Root: &Path) -> Option<String> {
 	for Kind in [
 		Store::Derived::Kind::DerivedKindEnum::Surface,
 		Store::Derived::Kind::DerivedKindEnum::Protocol,
-		Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 		Store::Derived::Kind::DerivedKindEnum::FeatureArea,
 		Store::Derived::Kind::DerivedKindEnum::FeatureCoverage,
 	] {

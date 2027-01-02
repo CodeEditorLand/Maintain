@@ -11,7 +11,7 @@
 //!   definition.
 //! - Inputs: `Store::Upstream::{VSCodeAPI, VSCodeDTSSurface, EffectClaim}`,
 //!   `Store::Derived::{Surface, Protocol, MainThreadProtocol, Container,
-//!   FeatureArea, FeatureCoverage, ReactorConformanceCertificate}`,
+//!   FeatureArea, FeatureCoverage}`,
 //!   `GapRegister::Derive` and the `Derived.Container` native/bridge surface
 //!   rows. No hand-authored table, status, count, row or link list is trusted
 //!   from the document.
@@ -268,10 +268,6 @@ pub(super) fn Document(Root: &Path) -> Result<Rendered, String> {
 			"derived Container (SurfaceDescriptor) rows are absent from Target/Knowledge.redb; run `Maintain Codegen Transport`",
 		));
 	}
-
-	let Certificate_Rows = Derived
-		.Read(Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate)
-		.map_err(|Why| format!("derived ReactorConformanceCertificate rows: {Why}"))?;
 
 	let Feature_Rows = Derived
 		.Read(Store::Derived::Kind::DerivedKindEnum::FeatureArea)
@@ -939,15 +935,6 @@ pub(super) fn Document(Root: &Path) -> Result<Rendered, String> {
 
 	Out.push(String::new());
 
-	let Certificate_Count = Certificate_Rows
-		.iter()
-		.filter(|Row| Row.Key.starts_with("Certificate/"))
-		.count();
-
-	Out.push(format!(
-		"Reactor conformance certificates: {Certificate_Count} recorded certificate row(s)."
-	));
-
 	Out.push(String::new());
 
 	Out.push(String::from("---"));
@@ -964,7 +951,7 @@ pub(super) fn Document(Root: &Path) -> Result<Rendered, String> {
 	));
 
 	Out.push(String::from(
-		"`Derived.Protocol`, `Derived.ReactorConformanceCertificate` and",
+		"`Derived.Protocol` and",
 	));
 
 	Out.push(String::from(

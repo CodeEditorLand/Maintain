@@ -46,7 +46,7 @@ pub struct ContractDecisionRow {
 	/// The Route record's route/preset name (`Bundled`, `Sidecar`, ...).
 	pub Route: String,
 
-	/// The Wind route id (`R1`..`R43`).
+	/// The Wind route id (`R1`..`R50`).
 	pub LandRoute: String,
 
 	/// `bundled` or `modules`.
