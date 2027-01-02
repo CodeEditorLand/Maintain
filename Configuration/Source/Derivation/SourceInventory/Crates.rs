@@ -80,7 +80,7 @@ pub fn Collect(Root: &Path) -> Result<Vec<Info>, String> {
 				)
 			})?;
 
-			let Value: toml::Value = toml::from_str(Text.as_ref()).map_err(|Why| {
+			let Value: toml::Value = toml::from_str::<toml::Value>(Text.as_ref()).map_err(|Why| {
 				format!(
 					"source-inventory: parse {}: {Why}",
 					Paths::Relative(Root, &Manifest_Path)

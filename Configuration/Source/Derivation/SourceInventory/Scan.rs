@@ -33,7 +33,7 @@ struct Source_File {
 
 /// Derive one complete source-inventory snapshot from the Land root.
 pub fn Snapshot(Root: &Path) -> Result<Snapshot::Struct, String> {
-	let Crates = Crates::Collect(Root)?;
+	let All_Crates = Crates::Collect(Root)?;
 
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions: &["rs", "ts"],
@@ -89,7 +89,7 @@ pub fn Snapshot(Root: &Path) -> Result<Snapshot::Struct, String> {
 			_ => continue,
 		};
 
-		let Some(Info) = Crates::Find(&Crates, &Relative) else {
+		let Some(Info) = Crates::Find(&All_Crates, &Relative) else {
 			return Err(format!(
 				"source-inventory: no Cargo.toml crate owns `{Relative}`"
 			));
