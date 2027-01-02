@@ -605,8 +605,8 @@ pub(crate) fn With_Supplied_Environment(
 	// `Prepare`/`Execute` keeps its original typed error.
 	#[cfg(feature = "Reactor")]
 	{
-		if crate::Build::Coordinator::Requested() {
-			if let Some(Outcome) = crate::Build::Coordinator::Run_Legacy(
+		if crate::Build::Coordinator::Entry::Requested::Fn() {
+			if let Some(Outcome) = crate::Build::Coordinator::Wiring::Run_Legacy::Fn(
 				&LandRoot,
 				&Context.Plan,
 				&Resolved,

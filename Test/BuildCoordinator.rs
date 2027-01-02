@@ -24,7 +24,7 @@
 //!   labels are never Order/Pipeline stage identities.
 //! - Ordering, single-flight/busy, stage failure/skip, cancel, timeout, stale
 //!   generation, shutdown and the empty plan are pinned as unit tests inside
-//!   `Build/Coordinator.rs` with a condvar release gate (no wall-clock sleeps).
+//!   `Build/Coordinator/Test/` with a condvar release gate (no wall-clock sleeps).
 //! - `MUST` stay read-only: every test uses a fake in-process runner and writes
 //!   no repository artifact.
 //!
@@ -58,19 +58,19 @@
 use std::sync::{Arc, Mutex};
 
 use LibraryMaintain::Build::Coordinator::{
-	Error_Kind,
-	Event,
-	Options,
-	Plan,
-	Record_Kind,
-	Record_Scope,
-	Run_Mode,
-	Run_Outcome,
-	Runner,
-	Stage_Kind,
-	Stage_Spec,
-	Stage_State,
-	Start,
+	Entry::Start::Fn as Start,
+	Plan::{Runner::Type as Runner, Stage_Spec::Struct as Stage_Spec, Struct as Plan},
+	Protocol::Event::Enum as Event,
+	View::Options::Struct as Options,
+	Vocabulary::{
+		Error_Kind::Enum as Error_Kind,
+		Record_Kind::Enum as Record_Kind,
+		Record_Scope::Enum as Record_Scope,
+		Run_Mode::Enum as Run_Mode,
+		Run_Outcome::Enum as Run_Outcome,
+		Stage_Kind::Enum as Stage_Kind,
+		Stage_State::Enum as Stage_State,
+	},
 };
 
 fn Read_Only_Plan() -> Plan {
@@ -87,7 +87,7 @@ async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
 	let Seen_Runner = Arc::clone(&Seen);
 
 	let Runner: Runner = Arc::new(
-		move |Invocation: &LibraryMaintain::Build::Coordinator::Invocation| {
+		move |Invocation: &LibraryMaintain::Build::Coordinator::Plan::Invocation::Struct| {
 			Seen_Runner.lock().unwrap_or_else(|Each| Each.into_inner()).push(
 				format!("{}:{}", Invocation.Index, Invocation.Stage.Name),
 			);
@@ -265,7 +265,7 @@ async fn Coordinator_Check_Mode_Refuses_Writing_Plan() {
 	let Calls_Runner = Arc::clone(&Calls);
 
 	let Runner: Runner =
-		Arc::new(move |_: &LibraryMaintain::Build::Coordinator::Invocation| {
+		Arc::new(move |_: &LibraryMaintain::Build::Coordinator::Plan::Invocation::Struct| {
 			*Calls_Runner.lock().unwrap_or_else(|Each| Each.into_inner()) += 1;
 
 			Ok(String::from("should not run"))

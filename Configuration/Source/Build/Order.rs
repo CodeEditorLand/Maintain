@@ -298,7 +298,7 @@ pub const Stage_Verify: &str = "verify";
 pub const Stage_Settle: &str = "settle";
 
 /// Legacy build-order stage ids owned by `Pipeline::Legacy`, in declaration
-/// order. `Build::Coordinator::Stage_Kind::From_Legacy_Stage` and
+/// order. `Build::Coordinator::Vocabulary::Stage_Kind::From_Legacy_Stage::Fn` and
 /// `Build::Driver::CLI::Resolve::Build` dispatch these constants; the order
 /// itself stays owned by this module.
 pub const Stage_Prepare: &str = "prepare";

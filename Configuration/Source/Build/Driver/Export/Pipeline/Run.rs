@@ -7,7 +7,7 @@
 //!   hook as `unknown export hook: <hook>`.
 //! - With the opt-in `Reactor` Cargo feature and `LAND_REACTOR_BUILD_STAGES`
 //!   truthy, the fold runs through one `Build::Coordinator` session
-//!   (`Coordinator::Run_Export`): one ordered stage per plan step, each hook
+//!   (`Coordinator::Wiring::Run_Export::Fn`): one ordered stage per plan step, each hook
 //!   body on a blocking worker thread, `Advance` applied per settlement. The
 //!   returned `(Steps, Result)` and error text are identical to the synchronous
 //!   fold. Inside a Tokio runtime or when the current-thread runtime cannot be
@@ -24,9 +24,9 @@ pub fn Fn(
 ) -> (Vec<Store::Workflow::Step::Type>, Result<(), String>) {
 	#[cfg(feature = "Reactor")]
 	{
-		if crate::Build::Coordinator::Requested() {
+		if crate::Build::Coordinator::Entry::Requested::Fn() {
 			if let Some(Outcome) =
-				crate::Build::Coordinator::Run_Export(Plan, Context)
+				crate::Build::Coordinator::Wiring::Run_Export::Fn(Plan, Context)
 			{
 				return Outcome;
 			}

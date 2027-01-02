@@ -90,18 +90,6 @@ const Legacy_Files: &[(&str, usize, &str, &str)] = &[
 		"Controllers is unregistered from ICommentService and cleared by ResetCommentsSession, registered through RegisterCleanup (or a one-shot pagehide fallback) on bridge teardown.",
 	),
 	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts",
-		7,
-		"reset",
-		"Notebook, kernel, selection and model-binding maps are disposed and cleared by ResetNotebooksSession, registered through RegisterCleanup (or a one-shot pagehide fallback) on bridge teardown.",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallTests.ts",
-		8,
-		"reset",
-		"Test controller/adapter/run/profile/event maps are disposed and cleared by ResetTestsSession, which advances the poll generation fence and is registered through RegisterCleanup (or a one-shot pagehide fallback) on bridge teardown.",
-	),
-	(
 		"Element/Sky/Source/Function/Sky/Bridge/ServiceReadiness.ts",
 		1,
 		"reset",
