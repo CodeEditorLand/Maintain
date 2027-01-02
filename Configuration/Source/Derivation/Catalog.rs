@@ -107,7 +107,18 @@ mod Test;
 pub type Entry = Entry_Row::Struct;
 
 /// Process-wide shared machine so memoization and stats survive convenience
-/// calls.
+/// calls. It carries the `Facts::Prelude` so every catalog derivation checks
+/// and auto-regenerates Rest facts before its fingerprint; callers with custom
+/// stores or preludes construct their own `Machine`.
+///
+/// With `LAND_DERIVER_CACHE=auto` the shared machine also carries a persistent
+/// `Hosted::Derivation::FileStore` at `<cache root>/store` (the same root the
+/// incremental fingerprint and digest cache resolves from
+/// `LAND_DERIVER_CACHE_DIR`): a domain whose base key already has a stored
+/// typed output returns that value without recomputing, and `Emit`/`Check`
+/// still render and compare every artifact from it. `off` (the default) and
+/// `verify` keep the memory-only machine: `verify` recomputes the domain and
+/// audits the fingerprint/digest cache, while `off` reads no cache at all.
 pub fn Shared_Machine() -> &'static Machine { Shared_Machine::Fn() }
 
 /// Every registered domain id in catalog order.
