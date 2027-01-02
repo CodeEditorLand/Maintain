@@ -47,7 +47,7 @@ pub fn Pins(
 
 	Resolve: &dyn Fn(&str) -> Option<String>,
 ) -> Result<BBTreeMap<String, String>, String> {
-	let Vocabulary_Map = super::WireTable::Vocabulary(Vocabulary)?;
+	let Vocabulary_Map = super::WireTable::Vocabulary(Vocabulary).unwrap_or_default();
 
 	let File = syn::parse_file(Dispatcher_)
 		.map_err(|Why| format!("dispatcher parse: {Why}"))?;
