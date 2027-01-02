@@ -448,7 +448,7 @@ fn Collect(File: &syn::File) -> Vec<(usize, String)> {
 				for Glob in &Scope.Globs {
 					let Candidate = format!("{Glob}::{Joined}");
 
-					if Path_Patterns.iter().any(|Each| *Each == Candidate) {
+					if Path_Patterns.iter().any(|Each| *Each == Candidate.as_str()) {
 						return Some(Candidate);
 					}
 				}
