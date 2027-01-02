@@ -4,7 +4,7 @@
 //!
 //! - `Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool>`:
 //!   dispatch one codegen operation to the `Run` pointer of its
-//!   `Registry::Codegen_Verbs` row and return whether any artefact changed.
+//!   `Registry::Codegen::Verbs::Fn` row and return whether any artefact changed.
 //! - Every registered generator operation is wrapped by the shared
 //!   content-addressed stage cache (`Hosted::Stage::Cache`): the key is the
 //!   generator's declared inputs digested through `Provenance::Digest`, the
@@ -28,7 +28,7 @@
 //!   lists are deleted through the one generation-effect interpreter
 //!   (`Emit::Apply::Fn` with `Delete`); a dry run reports them without
 //!   deleting. Cache outcomes are reported through `Hosted::Stage::Detail`.
-//! - `MUST` cover every `Verb::Enum` variant (mechanism: `Registry::Validate()`
+//! - `MUST` cover every `Verb::Enum` variant (mechanism: `Registry::Drift::Validate::Fn()`
 //!   reports `UnregisteredCodegenVariant` and `Test/Derivation/Registration.rs`
 //!   fails when the enum and registry sets differ).
 //! - `MUST` forward `DryRun` to every generator that takes it; `Reconcile`
@@ -62,7 +62,7 @@
 ///
 /// Returns the selected generator's error when it cannot read, render or
 /// write its artefact, or `Enum::Refused` when the operation has no
-/// `Registry::Codegen_Verbs` row.
+/// `Registry::Codegen::Verbs::Fn` row.
 pub fn Fn(
 	LandRoot: &Path,
 
@@ -72,11 +72,11 @@ pub fn Fn(
 ) -> ErrorResultType<bool> {
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
-			let Some(Row) = crate::Registry::Find_Codegen(Operation) else {
+			let Some(Row) = crate::Registry::Codegen::Find::Fn(Operation) else {
 				return (
 					Err(RuntimeErrorEnum::Refused(format!(
 						"codegen operation `{Operation:?}` is not registered \
-						 in Registry::Codegen_Verbs"
+						 in Registry::Codegen::Verbs::Fn"
 					))),
 					Hosted::Stage::Cache_Status::Uncached,
 					Hosted::Stage::Why_Rebuilt::Always_Run,
@@ -87,7 +87,7 @@ pub fn Fn(
 
 			let Generator = ::GeneratorRegistry::Generators()
 				.iter()
-				.find(|Each| Each.ID == crate::Registry::Ledger_ID(Row));
+				.find(|Each| Each.ID == crate::Registry::Codegen::Ledger_ID::Fn(Row));
 
 			let Some(Generator) = Generator else {
 				let Outcome = (Row.Run)(LandRoot, DryRun);

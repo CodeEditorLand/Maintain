@@ -16,13 +16,13 @@
 //!   `StateAuthority`, `Ownership` and `WorkspaceTopology`.
 //! - `CodegenRegistryMatchesEnumOperationsAndHelp`: the hand-declared
 //!   `Codegen::Engine::Verb::Enum` variants, their `#[value(name)]` spellings
-//!   and doc-comment help equal `Registry::Codegen_Verbs()` in order, and
+//!   and doc-comment help equal `Registry::Codegen::Verbs::Fn()` in order, and
 //!   `Codegen::Engine::All::Operations::Const` equals
-//!   `Registry::Codegen_Operations()`.
+//!   `Registry::Codegen::Operations::Fn()`.
 //! - `RegistryDrivesValidatorsGatesAndCLIVerbs`: `Validate::Registry::All`
-//!   projects `Registry::Validators()`, every derivation gate row has a
+//!   projects `Registry::Validators::Fn()`, every derivation gate row has a
 //!   description, every `Registry::CLI_Verbs` spelling is a real clap
-//!   subcommand, and `Registry::Validate()` reports no findings.
+//!   subcommand, and `Registry::Drift::Validate::Fn()` reports no findings.
 //!   `BuildOrderCheck` and `WorkspaceTopologyCheck` are root-needing gate rows.
 //! - `MUST NOT` accept an unregistered generator or domain (the asserts above).
 //!
@@ -63,7 +63,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 		Operations::Const.iter().map(|(Name, _)| *Name).collect();
 
 	// Classified non-operation verbs come from the registry rows themselves.
-	let Non_Operations: Vec<&str> = Registry::Codegen_Verbs()
+	let Non_Operations: Vec<&str> = Registry::Codegen::Verbs::Fn()
 		.iter()
 		.filter(|Each| Each.Operation_Order.is_none())
 		.map(|Each| Each.Name)
@@ -175,7 +175,7 @@ fn DedicatedDomainVerbsAreRegisteredInCLI() {
 
 #[test]
 fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
-	let Gates = Registry::Derivation_Gates();
+	let Gates = Registry::Derivation::Gates::Fn();
 
 	assert!(!Gates.is_empty(), "no derivation gates registered");
 
@@ -221,7 +221,7 @@ fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
 		);
 	}
 
-	let Findings = Registry::Validate();
+	let Findings = Registry::Drift::Validate::Fn();
 
 	assert!(Findings.is_empty(), "registry findings: {Findings:?}");
 }

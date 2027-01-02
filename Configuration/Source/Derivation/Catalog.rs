@@ -10,12 +10,12 @@
 //!   implemented domain id/version accessors).
 //! - `All()`: every `Registry::Derivations()` row paired with its behaviour, in
 //!   registry order. A registry row without behaviour still appears (with
-//!   failing fallbacks) so `Registry::Validate()` reports `MissingBehavior`
+//!   failing fallbacks) so `Registry::Drift::Validate::Fn()` reports `MissingBehavior`
 //!   instead of silently dropping the domain.
-//! - `Ledger_Findings(Root)` delegates to `Registry::Ledger_Findings(Root)`,
+//! - `Ledger_Findings(Root)` delegates to `Registry::Drift::Findings::Fn(Root)`,
 //!   the strict check that the published `DerivedGenerationRegistry` rows in
 //!   `Target/Knowledge.redb` equal the typed `Registry` tables.
-//! - `Validate()` delegates to `Registry::Validate()`: structural and
+//! - `Validate()` delegates to `Registry::Drift::Validate::Fn()`: structural and
 //!   cross-table checks including behavior domain id/version drift.
 //! - `Shared_Machine()`, `Run_All`, `Emit_All`, `Check_All`, `Emit_One`,
 //!   `Check_One` and `Find` keep their previous semantics; no parallel JSON
@@ -1821,7 +1821,7 @@ pub fn All() -> Vec<Entry> {
 }
 
 /// The implemented domain ids and versions of every behavior adapter, for
-/// `Registry::Validate()` drift checks.
+/// `Registry::Drift::Validate::Fn()` drift checks.
 pub fn Behavior_Domain_IDs() -> Vec<(&'static str, &'static str, &'static str)>
 {
 	Behaviors()
@@ -1833,12 +1833,12 @@ pub fn Behavior_Domain_IDs() -> Vec<(&'static str, &'static str, &'static str)>
 /// Compare the published `DerivedGenerationRegistry` rows with the typed
 /// registry tables; delegates to the strict registry check. Read-only.
 pub fn Ledger_Findings(Root: &Path) -> Vec<Finding> {
-	crate::Registry::Ledger_Findings(Root)
+	crate::Registry::Drift::Findings::Fn(Root)
 }
 
 /// Structural and cross-table validation of the registry; delegates to
-/// `Registry::Validate()`.
-pub fn Validate() -> Vec<Finding> { crate::Registry::Validate() }
+/// `Registry::Drift::Validate::Fn()`.
+pub fn Validate() -> Vec<Finding> { crate::Registry::Drift::Validate::Fn() }
 
 pub fn Run_All(
 	Machine: &Machine,

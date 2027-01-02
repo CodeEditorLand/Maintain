@@ -43,7 +43,7 @@ fn impact_selection_narrows_broad_generator_change_to_declared_checks() {
 	);
 
 	assert!(
-		Plan.Validators.len() < LibraryMaintain::Registry::Validators().len(),
+		Plan.Validators.len() < LibraryMaintain::Registry::Validators::Fn().len(),
 
 		"a broad generator change must narrow below the full validator registry"
 	);

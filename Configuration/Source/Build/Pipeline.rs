@@ -537,6 +537,7 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 			"Element/Maintain/Configuration/Source/Validate/**",
 			"Element/Maintain/ValidateModel/Source/**",
 			"Element/Maintain/Configuration/Source/Registry.rs",
+			"Element/Maintain/Configuration/Source/Registry/**",
 			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 		],
 
@@ -597,6 +598,7 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 			"Element/Maintain/ValidateModel/Source/**",
 			"Element/Maintain/Configuration/Source/Provenance/**",
 			"Element/Maintain/Configuration/Source/Registry.rs",
+			"Element/Maintain/Configuration/Source/Registry/**",
 			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 			"Target/Knowledge.redb",
 		],
@@ -2062,7 +2064,7 @@ fn Gate_Row_Inputs_Digest(
 
 	Fallback: &[&str],
 ) -> String {
-	if let Some(Row) = crate::Registry::Derivation_Gates()
+	if let Some(Row) = crate::Registry::Derivation::Gates::Fn()
 		.iter()
 		.find(|Each| Each.Name == Name)
 	{
@@ -2148,10 +2150,10 @@ fn Codegen_Inputs_Digest(Root: &Path) -> String {
 	{
 		let mut Digest = String::from("unregistered");
 
-		if let Some(Row) = crate::Registry::Find_Codegen(*Operation) {
+		if let Some(Row) = crate::Registry::Codegen::Find::Fn(*Operation) {
 			if let Some(Generator) = ::GeneratorRegistry::Generators()
 				.iter()
-				.find(|Each| Each.ID == crate::Registry::Ledger_ID(Row))
+				.find(|Each| Each.ID == crate::Registry::Codegen::Ledger_ID::Fn(Row))
 			{
 				let Input =
 					::Generator::Provenance::Digest::Declared_Inputs_Digest(
@@ -2288,6 +2290,7 @@ fn Stage_Digests(
 					"Element/Maintain/Configuration/Source/Build/Order.rs",
 					"Element/Maintain/Configuration/Source/Build/Order",
 					"Element/Maintain/Configuration/Source/Registry.rs",
+					"Element/Maintain/Configuration/Source/Registry/**",
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 				],
 			)
@@ -2329,6 +2332,7 @@ fn Stage_Digests(
 					"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 					"Element/Maintain/Configuration/Source/Registry.rs",
+					"Element/Maintain/Configuration/Source/Registry/**",
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 				],
 			)

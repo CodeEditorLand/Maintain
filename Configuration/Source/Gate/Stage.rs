@@ -39,8 +39,8 @@
 //!   passed; returns the outcome rows, cache status, rebuild reason, input
 //!   digest and recorded output digest for `Hosted::Stage::Detail`.
 //! - `Input_Digest(Root)`: semantic digest of the full gate's declared inputs:
-//!   every `Gate::Checks::All` row, `Registry::Validators` row,
-//!   `Registry::Derivation_Gates` row and
+//!   every `Gate::Checks::All` row, `Registry::Validators::Fn` row,
+//!   `Registry::Derivation::Gates::Fn` row and
 //!   `VerificationMatrix::Registry::Gate_Inputs` declaration, each expanded
 //!   through `Validate::Incremental::Declared_Inputs_With_Outputs` so related
 //!   generation-ledger outputs enter the identity too, plus every plain ledger
@@ -492,6 +492,7 @@ pub fn Input_Digest(Root: &std::path::Path) -> String {
 		"Element/Maintain/Configuration/Source/Validate",
 		"Element/Maintain/ValidateModel/Source",
 		"Element/Maintain/Configuration/Source/Registry.rs",
+		"Element/Maintain/Configuration/Source/Registry",
 		"Element/Maintain/Configuration/Source/VerificationMatrix",
 		"Element/Maintain/VerificationMatrix/Source",
 		"Element/Maintain/Configuration/Source/Provenance",
@@ -529,7 +530,7 @@ pub fn Input_Digest(Root: &std::path::Path) -> String {
 		Push(&Expanded);
 	}
 
-	for Row in crate::Registry::Validators() {
+	for Row in crate::Registry::Validators::Fn() {
 		let Expanded =
 			crate::Validate::Incremental::Declared_Inputs_With_Outputs(
 				Row.Name, Row.Inputs,
@@ -538,7 +539,7 @@ pub fn Input_Digest(Root: &std::path::Path) -> String {
 		Push(&Expanded);
 	}
 
-	for Row in crate::Registry::Derivation_Gates() {
+	for Row in crate::Registry::Derivation::Gates::Fn() {
 		let Expanded =
 			crate::Validate::Incremental::Declared_Inputs_With_Outputs(
 				Row.Name, Row.Inputs,

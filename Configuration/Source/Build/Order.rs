@@ -823,6 +823,7 @@ fn Resolve_Stages(
 
 					Inputs: &[
 						"Element/Maintain/Configuration/Source/Registry.rs",
+						"Element/Maintain/Configuration/Source/Registry",
 						"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 					],
 

@@ -233,14 +233,14 @@ pub fn Input_Digest() -> String {
 		));
 	}
 
-	for Validator in crate::Registry::Validators() {
+	for Validator in crate::Registry::Validators::Fn() {
 		Rows.push((
 			format!("validator/{}", Validator.Name),
 			Inputs_Text(Validator.Inputs).into_bytes(),
 		));
 	}
 
-	for Gate in crate::Registry::Derivation_Gates() {
+	for Gate in crate::Registry::Derivation::Gates::Fn() {
 		Rows.push((
 			format!("gate/{}", Gate.Name),
 			Inputs_Text(Gate.Inputs).into_bytes(),

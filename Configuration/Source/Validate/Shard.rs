@@ -28,7 +28,7 @@
 //!   owner declaration affects no shard.
 //! - `Of_Validator`, `Of_Gate`, `Of_Row`, `Of_Entry` and `Of_Test_Path` resolve
 //!   one check's shard set from the existing declared metadata only
-//!   (`Registry::Validators`, `Registry::Derivation_Gates`,
+//!   (`Registry::Validators::Fn`, `Registry::Derivation::Gates::Fn`,
 //!   `VerificationMatrix::Registry::Gate_Inputs`, `Gate::Checks`,
 //!   `VerificationMatrix::Registry::Rows` and the generation-ledger rows); no
 //!   second shard table, registry or persisted cache is created.
@@ -229,7 +229,7 @@ pub fn Of_Inputs(Inputs: &[Input_Declaration]) -> Vec<String> {
 
 /// Knowledge shards of one registered validator.
 pub fn Of_Validator(Name: &str) -> Vec<String> {
-	match crate::Registry::Validators().iter().find(|Each| Each.Name == Name) {
+	match crate::Registry::Validators::Fn().iter().find(|Each| Each.Name == Name) {
 		Some(Row) => Of_Inputs(Row.Inputs),
 
 		None => Vec::new(),
@@ -240,7 +240,7 @@ pub fn Of_Validator(Name: &str) -> Vec<String> {
 pub fn Of_Gate(Name: &str) -> Vec<String> {
 	let mut Found: Vec<String> = Of_Inputs(crate::Gate::Checks::Inputs(Name));
 
-	for Gate in crate::Registry::Derivation_Gates() {
+	for Gate in crate::Registry::Derivation::Gates::Fn() {
 		if Gate.Name == Name {
 			Found.extend(Of_Inputs(Gate.Inputs));
 		}

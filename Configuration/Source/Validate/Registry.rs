@@ -6,7 +6,7 @@
 //!   pure function of the shared `Options::Struct` returning a
 //!   `Report::Report`.
 //! - `All`: the validators in execution order, projected from
-//!   `crate::Registry::Validators()`; the registry row owns name, description
+//!   `crate::Registry::Validators::Fn()`; the registry row owns name, description
 //!   and runner. The tool-owned wrappers below stay here as typed adapters.
 //! - `Find`: look one validator up by its `--Only` name.
 //! - `MUST NOT` run a validator or read files at registry construction; `All`
@@ -17,9 +17,9 @@
 //!
 //! ## Limits
 //!
-//! - External entries (`Tools::*::Check`) are wired in `Registry::Validators`
+//! - External entries (`Tools::*::Check`) are wired in `Registry::Validators::Fn`
 //!   through the wrappers below; a missing module is not referenced.
-//! - Order is fixed by `Registry::Validators()`, not configurable; `--Only`
+//! - Order is fixed by `Registry::Validators::Fn()`, not configurable; `--Only`
 //!   filters without reordering.
 
 /// One named static validator.
@@ -34,7 +34,7 @@ pub struct Checker {
 
 /// Every registered validator in execution order, projected from the registry.
 pub fn All() -> Vec<Checker> {
-	crate::Registry::Validators()
+	crate::Registry::Validators::Fn()
 		.iter()
 		.map(|Each| Checker { Name: Each.Name, Run: Each.Run })
 		.collect()

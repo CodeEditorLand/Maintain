@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares one module per validator; each leaf owns its checks and
-//!   diagnostics, and the ordered registry lives in `Registry::Validators`.
+//!   diagnostics, and the ordered registry lives in `Registry::Validators::Fn`.
 //! - Each module exposes `pub fn Run(&::ValidateModel::Options::Struct) ->
 //!   ::ValidateModel::Report::Report` and is registered in
 //!   `Validate::Registry`.

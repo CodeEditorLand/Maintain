@@ -22,7 +22,7 @@ fn impact_selection_is_deterministic_and_every_check_has_a_reason() {
 
 	assert!(First.Changed.windows(2).all(|Pair| Pair[0] <= Pair[1]));
 
-	let Registry_Order:Vec<String> = LibraryMaintain::Registry::Validators()
+	let Registry_Order:Vec<String> = LibraryMaintain::Registry::Validators::Fn()
 		.iter()
 		.map(|Each| Each.Name.to_string())
 		.collect();

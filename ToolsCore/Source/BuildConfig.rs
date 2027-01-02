@@ -1956,5 +1956,4 @@ pub fn Run(Root: &Path) -> i32 {
 }
 
 #[cfg(test)]
-#[path = "BuildConfig/Tests.rs"]
 mod Tests;

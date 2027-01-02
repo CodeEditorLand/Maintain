@@ -107,7 +107,7 @@ fn Validate_Row(Root: &Path, Row: &Row, Errors: &mut Vec<String>) {
 fn Validate_Gate(Gate: &Gate_Reference, Errors: &mut Vec<String>) {
 	match Gate.Kind {
 		Gate_Kind::Validator => {
-			if !crate::Registry::Validators()
+			if !crate::Registry::Validators::Fn()
 				.iter()
 				.any(|Each| Each.Name == Gate.Name)
 			{
@@ -119,7 +119,7 @@ fn Validate_Gate(Gate: &Gate_Reference, Errors: &mut Vec<String>) {
 		},
 
 		Gate_Kind::Gate => {
-			let Registered = crate::Registry::Derivation_Gates()
+			let Registered = crate::Registry::Derivation::Gates::Fn()
 				.iter()
 				.any(|Each| Each.Name == Gate.Name)
 				|| crate::Gate::Checks::Find(Gate.Name).is_some();
@@ -369,7 +369,7 @@ pub(super) fn Validate_Validator_Coverage(
 		.map(|Gate| Gate.Name)
 		.collect();
 
-	for Validator in crate::Registry::Validators() {
+	for Validator in crate::Registry::Validators::Fn() {
 		if !Mapped.contains(Validator.Name) {
 			Errors.push(format!(
 				"registered validator `{}` is not mapped by any verification matrix row",
@@ -392,7 +392,7 @@ pub(super) fn Validate_Derivation_Gate_Coverage(
 		.map(|Gate| Gate.Name)
 		.collect();
 
-	for Gate in crate::Registry::Derivation_Gates() {
+	for Gate in crate::Registry::Derivation::Gates::Fn() {
 		if !Mapped.contains(Gate.Name) {
 			Errors.push(format!(
 				"registered derivation gate `{}` is not mapped by any verification matrix row",
@@ -443,9 +443,9 @@ fn Validate_Input_Declarations(Matrix: &Matrix, Errors: &mut Vec<String>) {
 		::GeneratorRegistry::Owners().iter().map(|Each| Each.Name).collect();
 
 	let Validators: Vec<&str> =
-		crate::Registry::Validators().iter().map(|Each| Each.Name).collect();
+		crate::Registry::Validators::Fn().iter().map(|Each| Each.Name).collect();
 
-	let Derivation_Gates: Vec<&str> = crate::Registry::Derivation_Gates()
+	let Derivation_Gates: Vec<&str> = crate::Registry::Derivation::Gates::Fn()
 		.iter()
 		.map(|Each| Each.Name)
 		.collect();
@@ -470,7 +470,7 @@ fn Validate_Input_Declarations(Matrix: &Matrix, Errors: &mut Vec<String>) {
 		}
 	}
 
-	for Validator in crate::Registry::Validators() {
+	for Validator in crate::Registry::Validators::Fn() {
 		if Validator.Inputs.is_empty() {
 			Errors.push(format!(
 				"validator `{}` declares no inputs",
@@ -488,7 +488,7 @@ fn Validate_Input_Declarations(Matrix: &Matrix, Errors: &mut Vec<String>) {
 		);
 	}
 
-	for Gate in crate::Registry::Derivation_Gates() {
+	for Gate in crate::Registry::Derivation::Gates::Fn() {
 		if Gate.Inputs.is_empty() {
 			Errors.push(format!(
 				"derivation gate `{}` declares no inputs",

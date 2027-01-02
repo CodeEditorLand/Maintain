@@ -5,7 +5,7 @@
 //! - `All() -> &'static [Check]`: every `Gate::Fn` shared-model check in
 //!   execution order, one row per check (`Name`, `Description`, `Needs_Root`,
 //!   `Inputs`, `Cache`, `Run`). `Gate::Fn` iterates these rows and appends
-//!   `Registry::Derivation_Gates()`; the monolith is split into bounded checks
+//!   `Registry::Derivation::Gates::Fn()`; the monolith is split into bounded checks
 //!   that `Validate::Select` can select individually and `Gate::Incremental`
 //!   can cache independently.
 //! - `Inputs(Name) -> &'static [Input_Declaration]`: the declared inputs of one
@@ -55,7 +55,7 @@
 //!   `Provenance::Shard::All_Problems`; its per-shard pass outcomes are
 //!   recorded in the shared `Validate::Incremental` ledger
 //!   (`Maintain.Provenance.Shard`) and failed shards are never recorded.
-//! - Derivation gates are not rows here; `Registry::Derivation_Gates` owns them
+//! - Derivation gates are not rows here; `Registry::Derivation::Gates::Fn` owns them
 //!   and `Gate::Incremental` runs them after these rows in registry order.
 
 /// One bounded `Gate::Fn` check.

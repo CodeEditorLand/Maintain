@@ -23,8 +23,8 @@
 //!   selected gate expands to every matrix row that declares it; a ledger
 //!   `Gate` that names a registered validator selects that validator and a
 //!   named gate selects the gate.
-//! - Explicit validator/gate input declarations (`Registry::Validators`,
-//!   `Registry::Derivation_Gates`, `VerificationMatrix::Registry::Gate_Inputs`)
+//! - Explicit validator/gate input declarations (`Registry::Validators::Fn`,
+//!   `Registry::Derivation::Gates::Fn`, `VerificationMatrix::Registry::Gate_Inputs`)
 //!   are `File` (path/directory/glob), `Owner` (`Registry::Owners` name) and
 //!   `Digest` (ledger input/output selector) declarations. A changed file or
 //!   explicit `--Owner` that matches a declared input selects that validator or
@@ -176,7 +176,7 @@ pub struct Plan {
 	/// Selected generator/ledger rows, in ledger order.
 	pub Generators: Vec<Selected>,
 
-	/// Selected validators, in `Registry::Validators` order.
+	/// Selected validators, in `Registry::Validators::Fn` order.
 	pub Validators: Vec<Selected>,
 
 	/// Selected named gates, in declaration order.
@@ -233,7 +233,7 @@ impl Plan {
 				"selected": self.Gates.len(),
 				"total": crate::Gate::Checks::All().len()
 
-					+ crate::Registry::Derivation_Gates().len(),
+					+ crate::Registry::Derivation::Gates::Fn().len(),
 			},
 			"generators": {
 				"selected": self.Generators.len(),
@@ -262,7 +262,7 @@ impl Plan {
 			},
 			"validators": {
 				"selected": self.Validators.len(),
-				"total": crate::Registry::Validators().len(),
+				"total": crate::Registry::Validators::Fn().len(),
 			},
 			"vitest_tests": {
 				"selected": self.Vitest_Tests.len(),
@@ -329,7 +329,7 @@ impl Plan {
 			self.Rows.len(),
 			self.Generators.len(),
 			self.Validators.len(),
-			crate::Registry::Validators().len(),
+			crate::Registry::Validators::Fn().len(),
 			self.Gates.len(),
 			self.Unit_Tests.len(),
 			self.Vitest_Tests.len(),
@@ -542,7 +542,7 @@ struct Declared_Input {
 fn Declarations() -> Vec<Declared_Input> {
 	let mut Out: Vec<Declared_Input> = Vec::new();
 
-	for Validator in crate::Registry::Validators() {
+	for Validator in crate::Registry::Validators::Fn() {
 		for Input in Validator.Inputs {
 			Out.push(Declared_Input {
 				Is_Validator: true,
@@ -554,7 +554,7 @@ fn Declarations() -> Vec<Declared_Input> {
 		}
 	}
 
-	for Gate in crate::Registry::Derivation_Gates() {
+	for Gate in crate::Registry::Derivation::Gates::Fn() {
 		for Input in Gate.Inputs {
 			Out.push(Declared_Input {
 				Is_Validator: false,
@@ -903,7 +903,7 @@ pub fn Build_With_Changed(
 	let Declared = Declarations();
 
 	let Validator_Shards: BBTreeMap<String, Vec<String>> =
-		crate::Registry::Validators()
+		crate::Registry::Validators::Fn()
 			.iter()
 			.map(|Each| {
 				(
@@ -1602,7 +1602,7 @@ fn Full_Plan(
 		}
 	}
 
-	for Validator in crate::Registry::Validators() {
+	for Validator in crate::Registry::Validators::Fn() {
 		for Reason in Reasons {
 			Add(&mut Acc.Validators, Validator.Name, Reason.clone());
 		}
@@ -1628,7 +1628,7 @@ fn Full_Plan(
 		}
 	}
 
-	for Gate in crate::Registry::Derivation_Gates() {
+	for Gate in crate::Registry::Derivation::Gates::Fn() {
 		for Reason in Reasons {
 			Add(&mut Acc.Gates, Gate.Name, Reason.clone());
 		}
@@ -1738,7 +1738,7 @@ fn Finalize(
 		}
 	}
 
-	for Validator in crate::Registry::Validators() {
+	for Validator in crate::Registry::Validators::Fn() {
 		if let Some(Reasons) = Acc.Validators.get(Validator.Name) {
 			Out.Validators.push(Selected {
 				Name: Validator.Name.to_string(),
@@ -1874,7 +1874,7 @@ fn Gate_Order(Rows: &[Row], Entries: &[Entry]) -> Vec<String> {
 		}
 	}
 
-	for Gate in crate::Registry::Derivation_Gates() {
+	for Gate in crate::Registry::Derivation::Gates::Fn() {
 		Push(Gate.Name);
 	}
 
@@ -1948,7 +1948,7 @@ fn Probe_Order(Rows: &[Row]) -> Vec<String> {
 }
 
 fn Is_Validator(Name: &str) -> bool {
-	crate::Registry::Validators().iter().any(|Each| Each.Name == Name)
+	crate::Registry::Validators::Fn().iter().any(|Each| Each.Name == Name)
 }
 
 fn Select_Row(Acc: &mut Accum, Row: &Row, Reason: String) {

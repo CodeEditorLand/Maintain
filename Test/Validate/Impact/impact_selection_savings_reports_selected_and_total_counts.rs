@@ -20,19 +20,19 @@ fn impact_selection_savings_reports_selected_and_total_counts() {
 	assert_eq!(
 		Savings["validators"]["total"].as_u64().unwrap() as usize,
 
-		LibraryMaintain::Registry::Validators().len()
+		LibraryMaintain::Registry::Validators::Fn().len()
 	);
 
 	assert!(
 		(Savings["validators"]["selected"].as_u64().unwrap() as usize)
-			< LibraryMaintain::Registry::Validators().len()
+			< LibraryMaintain::Registry::Validators::Fn().len()
 	);
 
 	assert_eq!(
 		Savings["gates"]["total"].as_u64().unwrap() as usize,
 
 		LibraryMaintain::Gate::Checks::All().len()
-			+ LibraryMaintain::Registry::Derivation_Gates().len()
+			+ LibraryMaintain::Registry::Derivation::Gates::Fn().len()
 	);
 
 	let Full = Select::Build(&Root(), &Select::Request::default())

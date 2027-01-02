@@ -23,7 +23,7 @@
 //!   a `Common::Surface::Runtime::Bridge<P>` instance backed by descriptor
 //!   rows.
 //! - `MUST` report every fault; registered in `Validate/Check.rs` and
-//!   `Registry::Validators` and covered by the VerificationMatrix row
+//!   `Registry::Validators::Fn` and covered by the VerificationMatrix row
 //!   `contract.surface-descriptor` with negative controls in
 //!   `Element/Common/Configuration/Source/Surface/Test.rs`.
 //!

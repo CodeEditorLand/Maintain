@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Vec<Outcome::Struct>`: runs every `Registry::Derivation_Gates()`
+//! - `Fn() -> Vec<Outcome::Struct>`: runs every `Registry::Derivation::Gates::Fn()`
 //!   row in registry order and returns one named outcome per check. Rows that
 //!   declare `Needs_Root` resolve the Land root once through
 //!   `Runtime::Root::Fn::Fn`; a root failure pushes `DerivationRoot` and stops.
@@ -65,17 +65,17 @@
 //! - `ValidationHarnessCheck` does not pass `--Strict`.
 //!
 //! Because: a derivation with no gate is an orphan;
-//! `Registry::Derivation_Gates` is the one table connecting the registry, the
+//! `Registry::Derivation::Gates::Fn` is the one table connecting the registry, the
 //! typed domains and the gate harness.
 
 /// Build the derivation-integration gate outcomes from
-/// `Registry::Derivation_Gates`.
+/// `Registry::Derivation::Gates::Fn`.
 pub fn Fn() -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 	let mut Out: Vec<crate::Gate::Outcome::GateOutcomeRow> = Vec::new();
 
 	let mut Root: Option<std::path::PathBuf> = None;
 
-	for Each in crate::Registry::Derivation_Gates() {
+	for Each in crate::Registry::Derivation::Gates::Fn() {
 		if !Each.Needs_Root {
 			Out.push(crate::Gate::Outcome::GateOutcomeRow::New(
 				Each.Name,

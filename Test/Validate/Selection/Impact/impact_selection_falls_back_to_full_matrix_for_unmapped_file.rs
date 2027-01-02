@@ -15,7 +15,7 @@ fn impact_selection_falls_back_to_full_matrix_for_unmapped_file() {
 	assert_eq!(
 		Plan.Validators.len(),
 
-		LibraryMaintain::Registry::Validators().len()
+		LibraryMaintain::Registry::Validators::Fn().len()
 	);
 
 	assert_eq!(

@@ -32,7 +32,7 @@ fn shard_selection_selects_only_shard_mapped_checks() {
 	assert!(!Validators.iter().any(|Each| Each == "defines"), "{Validators:?}");
 
 	assert!(
-		Validators.len() < LibraryMaintain::Registry::Validators().len(),
+		Validators.len() < LibraryMaintain::Registry::Validators::Fn().len(),
 
 		"shard selection must narrow below the full validator registry"
 	);

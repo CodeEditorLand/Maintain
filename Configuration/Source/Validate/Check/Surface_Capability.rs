@@ -20,7 +20,7 @@
 //!   Service row; no hand-maintained per-capability table exists here (the
 //!   capability/prefix source is `Common::IPC::Channel::Route::Tier` plus
 //!   `FeatureCore::Registry`/`FeatureCore::Service`).
-//! - Registered in `Validate/Check.rs` and `Registry::Validators`; covered by
+//! - Registered in `Validate/Check.rs` and `Registry::Validators::Fn`; covered by
 //!   VerificationMatrix row `contract.surface-capability` with the negative
 //!   control `NegativeControlRejectsMisattributedCapabilityRow`.
 //!

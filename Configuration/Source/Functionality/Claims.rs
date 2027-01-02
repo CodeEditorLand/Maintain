@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Rows()` builds the ONE claim view over the Maintain owner tables:
-//!   `Registry::Validators`, `Registry::Derivation_Gates`,
-//!   `Registry::Codegen_Verbs`, `GeneratorRegistry::Generators`,
+//!   `Registry::Validators::Fn`, `Registry::Derivation::Gates::Fn`,
+//!   `Registry::Codegen::Verbs::Fn`, `GeneratorRegistry::Generators`,
 //!   `GeneratorRegistry::Derivations`, `Gate::Checks::All`,
 //!   `crate::VerificationMatrix::Rows` and
 //!   `VerificationMatrix::Registry::Gaps`.
@@ -89,30 +89,30 @@ fn Claim_Of(Kind: &str, Subject: &str, Owner: &str, Anchor: &str) -> Claim {
 pub fn Rows() -> Vec<Claim> {
 	let mut Out: Vec<Claim> = Vec::new();
 
-	for Row in crate::Registry::Validators() {
+	for Row in crate::Registry::Validators::Fn() {
 		Out.push(Claim_Of(
 			"Validator",
 			Row.Name,
 			"Maintain",
-			"Element/Maintain/Configuration/Source/Registry.rs",
+			"Element/Maintain/Configuration/Source/Registry/Validators.rs",
 		));
 	}
 
-	for Row in crate::Registry::Derivation_Gates() {
+	for Row in crate::Registry::Derivation::Gates::Fn() {
 		Out.push(Claim_Of(
 			"DerivationGate",
 			Row.Name,
 			"Maintain",
-			"Element/Maintain/Configuration/Source/Registry.rs",
+			"Element/Maintain/Configuration/Source/Registry/Derivation/Gates.rs",
 		));
 	}
 
-	for Row in crate::Registry::Codegen_Verbs() {
+	for Row in crate::Registry::Codegen::Verbs::Fn() {
 		Out.push(Claim_Of(
 			"CodegenVerb",
 			Row.Name,
 			"Maintain",
-			"Element/Maintain/Configuration/Source/Registry.rs",
+			"Element/Maintain/Configuration/Source/Registry/Codegen/Table.rs",
 		));
 	}
 

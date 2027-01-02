@@ -1166,7 +1166,7 @@ pub fn Run_Validator(
 		return (Checker.Run)(Options);
 	}
 
-	let Some(Row) = crate::Registry::Validators()
+	let Some(Row) = crate::Registry::Validators::Fn()
 		.iter()
 		.find(|Each| Each.Name == Checker.Name)
 	else {

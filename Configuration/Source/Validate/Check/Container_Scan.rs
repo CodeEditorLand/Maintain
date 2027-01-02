@@ -16,7 +16,7 @@
 //!   scanning source text for enum labels or field tokens.
 //! - `Is_Generated`/`Is_Test_Path`: skip generated outputs and test-only paths.
 //! - This module is a helper, not a validator: it is not registered in
-//!   `Registry::Validators`.
+//!   `Registry::Validators::Fn`.
 //!
 //! ## Limits
 //!

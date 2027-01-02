@@ -20,7 +20,7 @@
 //!   selects every bounded check and every derivation gate for the uncached
 //!   fallback.
 //! - `GateIncrementalFullPlanCoversEveryCheck`: the full plan selects every
-//!   `Gate::Checks` row and every `Registry::Derivation_Gates` row.
+//!   `Gate::Checks` row and every `Registry::Derivation::Gates::Fn` row.
 //! - `GateIncrementalRunsSelectedCheckAndReportsUnknownGate`: a selected
 //!   bounded check runs and an unknown selected gate yields a failing
 //!   `UnknownGate:<name>` outcome.
@@ -133,7 +133,7 @@ fn GateIncrementalSelectsAffectedCheckByChangedFile() {
 	);
 
 	let Total = Gate::Checks::All().len()
-		+ LibraryMaintain::Registry::Derivation_Gates().len();
+		+ LibraryMaintain::Registry::Derivation::Gates::Fn().len();
 
 	assert!(
 		Selected.len() < Total,
@@ -252,7 +252,7 @@ fn GateIncrementalUnmappedFallsBackToFullPlan() {
 		);
 	}
 
-	for Gate in LibraryMaintain::Registry::Derivation_Gates() {
+	for Gate in LibraryMaintain::Registry::Derivation::Gates::Fn() {
 		assert!(
 			Selected.iter().any(|Each| Each == Gate.Name),
 			"fallback plan must include derivation gate {}",
@@ -278,7 +278,7 @@ fn GateIncrementalFullPlanCoversEveryCheck() {
 		);
 	}
 
-	for Gate in LibraryMaintain::Registry::Derivation_Gates() {
+	for Gate in LibraryMaintain::Registry::Derivation::Gates::Fn() {
 		assert!(
 			Selected.iter().any(|Each| Each == Gate.Name),
 			"full plan must include derivation gate {}",

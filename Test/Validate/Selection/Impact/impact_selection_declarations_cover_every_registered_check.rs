@@ -4,7 +4,7 @@
 #[test]
 fn impact_selection_declarations_cover_every_registered_check() {
 
-	for Validator in LibraryMaintain::Registry::Validators() {
+	for Validator in LibraryMaintain::Registry::Validators::Fn() {
 		assert!(
 			!Validator.Inputs.is_empty(),
 
@@ -14,7 +14,7 @@ fn impact_selection_declarations_cover_every_registered_check() {
 		);
 	}
 
-	for Gate in LibraryMaintain::Registry::Derivation_Gates() {
+	for Gate in LibraryMaintain::Registry::Derivation::Gates::Fn() {
 		assert!(
 			!Gate.Inputs.is_empty(),
 

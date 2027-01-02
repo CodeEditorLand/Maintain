@@ -8,8 +8,8 @@
 //!   packaged probes/scenarios, evidence artifacts and negative controls.
 //! - `Rows()`: the one full matrix row set. It is the authored invariant rows
 //!   (`::VerificationMatrix::Registry::Rows`) plus one procedurally generated
-//!   coverage row per registered `Registry::Validators` row and per registered
-//!   `Registry::Derivation_Gates` row, derived from their descriptors
+//!   coverage row per registered `Registry::Validators::Fn` row and per registered
+//!   `Registry::Derivation::Gates::Fn` row, derived from their descriptors
 //!   (`Descriptors()`: reference, typed `Kind`, suite and owning `Source`,
 //!   registry description, unit/vitest test anchors and negative controls); no
 //!   hand-maintained validator/gate coverage list exists, so a newly registered
@@ -64,7 +64,7 @@ fn Descriptors() -> &'static [Gate_Descriptor] {
 	CELL.get_or_init(|| {
 		let mut Out: Vec<Gate_Descriptor> = Vec::new();
 
-		for Row in crate::Registry::Validators() {
+		for Row in crate::Registry::Validators::Fn() {
 			Out.push(Gate_Descriptor {
 				Reference: Gate_Reference {
 					Kind: Gate_Kind::Validator,
@@ -80,7 +80,7 @@ fn Descriptors() -> &'static [Gate_Descriptor] {
 			});
 		}
 
-		for Row in crate::Registry::Derivation_Gates() {
+		for Row in crate::Registry::Derivation::Gates::Fn() {
 			Out.push(Gate_Descriptor {
 				Reference: Gate_Reference {
 					Kind: Gate_Kind::Gate,

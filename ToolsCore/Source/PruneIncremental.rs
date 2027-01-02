@@ -2077,7 +2077,6 @@ fn Parse_Ps(Text: &str, OwnPID: u32) -> Vec<String> {
 }
 
 #[cfg(test)]
-#[path = "PruneIncremental/Tests.rs"]
 mod Tests;
 
 use std::fmt::Write as _;

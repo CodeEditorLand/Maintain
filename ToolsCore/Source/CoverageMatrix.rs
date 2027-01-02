@@ -631,7 +631,6 @@ pub(super) fn Render(Header: &[String], Rows: &[Vec<String>]) -> Vec<String> {
 }
 
 #[cfg(test)]
-#[path = "CoverageMatrix/Tests.rs"]
 mod Tests;
 
 mod GapRegister;

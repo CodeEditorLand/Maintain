@@ -27,7 +27,7 @@
 //!   matches any hit is reported as `Info` so the row shrinks; a row with no
 //!   remaining lines must be deleted. Never add a row to hide a new site.
 //! - `MUST` report every new hit, not stop at the first.
-//! - Registered in `Validate/Check.rs` and `Registry::Validators` and covered
+//! - Registered in `Validate/Check.rs` and `Registry::Validators::Fn` and covered
 //!   by the validator count pin in `Test/Derivation/Registration.rs`.
 //!
 //! ## Limits

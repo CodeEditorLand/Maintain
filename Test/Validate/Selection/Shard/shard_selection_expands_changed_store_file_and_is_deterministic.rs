@@ -70,7 +70,7 @@ fn shard_selection_expands_changed_store_file_and_is_deterministic() {
 
 	let Selected = Names(&First.Validators);
 
-	let Order:Vec<String> = LibraryMaintain::Registry::Validators()
+	let Order:Vec<String> = LibraryMaintain::Registry::Validators::Fn()
 		.iter()
 		.map(|Each| Each.Name.to_string())
 		.filter(|Each| Selected.contains(Each))

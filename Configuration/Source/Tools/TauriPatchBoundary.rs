@@ -850,5 +850,4 @@ pub fn Run(Root: &Path) -> i32 {
 }
 
 #[cfg(test)]
-#[path = "TauriPatchBoundary/Tests.rs"]
 mod Tests;

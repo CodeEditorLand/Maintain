@@ -28,7 +28,7 @@ fn impact_selection_maps_declared_validator_input_without_full_fallback() {
 	);
 
 	assert!(
-		Plan.Validators.len() < LibraryMaintain::Registry::Validators().len(),
+		Plan.Validators.len() < LibraryMaintain::Registry::Validators::Fn().len(),
 
 		"declared inputs must narrow a validator source change below the full registry"
 	);

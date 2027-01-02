@@ -201,7 +201,7 @@ pub fn Fn(_LandRoot: &Path) -> Result<(), String> {
 			"the bounded Gate::Checks table is not reached by the gate harness",
 		),
 		(
-			"crate::Registry::Derivation_Gates()",
+			"crate::Registry::Derivation::Gates::Fn()",
 			Gate_Incremental_Source,
 			"the derivation catalog, generation ledger and `Validate` harness are not gated",
 		),
@@ -338,7 +338,7 @@ pub fn Fn(_LandRoot: &Path) -> Result<(), String> {
 		}
 	}
 
-	let Registry_Source = include_str!("../../Registry.rs");
+	let Registry_Validators_Source = include_str!("../../Registry/Validators.rs");
 
 	for (Needle, Missing) in [
 		(
@@ -354,9 +354,9 @@ pub fn Fn(_LandRoot: &Path) -> Result<(), String> {
 			"the `environment-registry` validator (registry rows and raw-read baseline report) is not registered",
 		),
 	] {
-		if !Registry_Source.contains(Needle) {
+		if !Registry_Validators_Source.contains(Needle) {
 			Problems.push(format!(
-				"Registry::Validators no longer contains `{Needle}`: {Missing}"
+				"Registry::Validators::Fn no longer contains `{Needle}`: {Missing}"
 			));
 		}
 	}

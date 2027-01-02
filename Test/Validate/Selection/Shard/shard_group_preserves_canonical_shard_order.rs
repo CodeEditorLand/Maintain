@@ -4,7 +4,7 @@
 #[test]
 fn shard_group_preserves_canonical_shard_order() {
 
-	let Names:Vec<String> = LibraryMaintain::Registry::Validators()
+	let Names:Vec<String> = LibraryMaintain::Registry::Validators::Fn()
 		.iter()
 		.map(|Each| Each.Name.to_string())
 		.collect();

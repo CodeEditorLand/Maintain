@@ -1086,7 +1086,7 @@ pub fn Fn(
 		"ContractSchema": "Land.MainThreadOwnershipContract/1",
 		"DriftPayloadRowCount": PayloadPolicy.iter().filter(|Row| Row.AllowOutOfRangeArguments).count(),
 		"ExplicitSplitRowCount": SplitCount,
-		"FactsPath": Facts,
+		"FactsPath": Facts_Path,
 		"LegacyWireRowCount": LegacyWireTable.len(),
 		"MethodCount": Upstream.len(),
 		"MountainOwnedRowCount": MountainCount,
@@ -1137,7 +1137,7 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Map, Value, json};
 
 use crate::MainThreadProtocol::{
-	Constants::{Facts::Const as Facts, StockRoot::Const as StockRoot},
+	Constants::{Facts::Const as Facts_Path, StockRoot::Const as StockRoot},
 	Contract::{EventForwarding::Fn as Is_Valid_Event_Forwarding, Origin::Fn as Is_Valid_Origin, Owner::Fn as IsOwner, Payload::Fn as ValidatePayload, SideEffect::Fn as Is_Valid_Side_Effect, Validate::Fn as Validate_Contract},
 	Derive::{Collect::Fn as Collect_Upstream_Methods, Field::{Params::Fn as Params, Str::Fn as Str}, Infer::StockCustomers::Fn as InferStockCustomers, Output::Struct as Struct, Row::Fn as Derived_Row, Shape::{BareMethod::Fn as Bare_Method, EventForwarding::Fn as Event_Forwarding_Of, EventLike::Fn as Is_Event_Like, Guard::Fn as Guard_Of, ObjectKey::Fn as Object_Key, SideEffect::Fn as Side_Effect_Of}},
 	Policy,

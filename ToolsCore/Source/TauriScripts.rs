@@ -312,5 +312,4 @@ pub fn Run(Root: &Path) -> i32 {
 }
 
 #[cfg(test)]
-#[path = "TauriScripts/Tests.rs"]
 mod Tests;

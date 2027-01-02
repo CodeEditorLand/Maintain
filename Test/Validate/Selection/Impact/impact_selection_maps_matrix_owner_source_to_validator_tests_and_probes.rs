@@ -21,7 +21,7 @@ fn impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes() {
 	);
 
 	assert!(
-		Plan.Validators.len() < LibraryMaintain::Registry::Validators().len(),
+		Plan.Validators.len() < LibraryMaintain::Registry::Validators::Fn().len(),
 
 		"declared inputs must narrow the selection below the full validator registry"
 	);

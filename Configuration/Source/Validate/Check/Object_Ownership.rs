@@ -25,7 +25,7 @@
 //!   for `Native`/`Relay` rows and `COMMAND_REASON` for `Disabled`/`Discard`
 //!   rows with a consistent reply shape.
 //! - `MUST` report every fault; it is registered in `Validate/Check.rs` and
-//!   `Registry::Validators` and covered by the validator count pin in
+//!   `Registry::Validators::Fn` and covered by the validator count pin in
 //!   `Test/Derivation/Registration.rs`.
 //!
 //! ## Limits

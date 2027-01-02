@@ -10,7 +10,7 @@
 //!   clean store yields one `Pass` row.
 //! - `Check_Findings` is the pure gate classification used by the negative
 //!   control: any non-empty finding list is a failure (never silently dropped).
-//! - Registered in `Validate/Check.rs` and `Registry::Validators` as
+//! - Registered in `Validate/Check.rs` and `Registry::Validators::Fn` as
 //!   `carrier-knowledge`; negative control
 //!   `NegativeControlRejectsCarrierKnowledgeFindings`.
 //!

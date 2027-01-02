@@ -23,7 +23,7 @@
 //!   handler as an `Error`; a missing lifecycle module or phase is an `Error`.
 //! - `MUST` be read-only: never writes, builds or runs anything.
 //! - Registered as `reload-lifecycle`: the module is declared in
-//!   `Validate/Check.rs`, the `Registry::Validators` row owns name, description
+//!   `Validate/Check.rs`, the `Registry::Validators::Fn` row owns name, description
 //!   and `Run`, and the verification matrix maps `bugclass.reload-lifecycle`.
 //!
 //! ## Limits

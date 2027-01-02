@@ -58,6 +58,7 @@ const Inputs: &[&str] = &[
 	".gitignore",
 	"turbo.json",
 	"Element/Maintain/Configuration/Source/Registry.rs",
+	"Element/Maintain/Configuration/Source/Registry",
 	"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 	"Element/Maintain/Configuration/Source/Configuration",
 	"Element/Maintain/Configuration/Source/Configuration.rs",

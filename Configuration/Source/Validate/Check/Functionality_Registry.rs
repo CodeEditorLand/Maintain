@@ -36,9 +36,9 @@
 //!   equality of the persisted rows with the fresh derivation (publish
 //!   idempotence is exercised by the Store `Derived` test and by the
 //!   write-if-changed `Publish_Rows` owner).
-//! - Registered in `Validate/Check.rs` and `Registry::Validators` as
+//! - Registered in `Validate/Check.rs` and `Registry::Validators::Fn` as
 //!   `functionality-registry`; the Gate row `FunctionalityRegistryCheck` in
-//!   `Registry::Derivation_Gates` runs `Gate`, so the validator is reachable
+//!   `Registry::Derivation::Gates::Fn` runs `Gate`, so the validator is reachable
 //!   from `Maintain Validate` and `Gate::Fn`.
 //!
 //! ## Limits
@@ -763,7 +763,7 @@ mod Test {
 			FunctionalityFamily::Enum::Validator,
 			FunctionalityPlane::Enum::Build,
 			"Maintain",
-			"Element/Maintain/Configuration/Source/Registry.rs",
+			"Element/Maintain/Configuration/Source/Registry/Validators.rs",
 		);
 
 		Row.Body.Evidence = String::from("registry-anchor");

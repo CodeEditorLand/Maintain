@@ -966,7 +966,6 @@ pub fn Run(
 }
 
 #[cfg(test)]
-#[path = "NLS/Tests.rs"]
 mod Tests;
 
 use bbtree::unsync::BBTreeSet;

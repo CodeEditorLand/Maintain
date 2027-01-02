@@ -791,7 +791,7 @@ pub(crate) struct Declared {
 pub(crate) fn Declarations() -> Vec<Declared> {
 	let mut Out: Vec<Declared> = Vec::new();
 
-	for Validator in crate::Registry::Validators() {
+	for Validator in crate::Registry::Validators::Fn() {
 		for Input in Validator.Inputs {
 			Out.push(Declared {
 				Is_Validator: true,
@@ -803,7 +803,7 @@ pub(crate) fn Declarations() -> Vec<Declared> {
 		}
 	}
 
-	for Gate in crate::Registry::Derivation_Gates() {
+	for Gate in crate::Registry::Derivation::Gates::Fn() {
 		for Input in Gate.Inputs {
 			Out.push(Declared { Is_Validator: false, Name: Gate.Name, Input });
 		}
@@ -833,7 +833,7 @@ fn Declaration_Node(Declaration: &Declared) -> (Node_Kind, &'static str) {
 }
 
 fn Gate_Node(Name: &'static str) -> (Node_Kind, &'static str) {
-	match crate::Registry::Validators().iter().any(|Each| Each.Name == Name) {
+	match crate::Registry::Validators::Fn().iter().any(|Each| Each.Name == Name) {
 		true => (Node_Kind::Validator, Name),
 
 		false => (Node_Kind::Gate, Name),

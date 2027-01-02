@@ -22,7 +22,7 @@
 //!   through the canonical generators, verify the certificate (residual zero,
 //!   verified, positive tokens) and report `Rename_Coverage` as Container
 //!   coverage.
-//! - Registered in `Validate/Check.rs` and `Registry::Validators` as
+//! - Registered in `Validate/Check.rs` and `Registry::Validators::Fn` as
 //!   `rename-migration`; positive/negative controls
 //!   `NegativeControlRejectsRenameDriftDuplicatesAndBadCertificate`.
 //!

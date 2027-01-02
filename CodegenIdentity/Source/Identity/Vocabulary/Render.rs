@@ -32,6 +32,23 @@
 //! - Deterministic: the same categories yield identical text and rows; no
 //!   timestamps.
 //!
+//! ## Classification
+//!
+//! - `ContextKey` is a typed atom set, not a Container row table: the 1,281
+//!   context keys are scalar identifier strings with no per-key status, facets
+//!   or provenance beyond the identifier, and the binary-search membership
+//!   contract needs one sorted atom table. The canonical row form already
+//!   exists as `Store::Derived::Kind::Enum::IdentifierVocabulary` rows
+//!   published to `Target/Knowledge.redb` by `Publish::Fn` (`Vocabulary =
+//!   ContextKey` with `Identifier`, `Member` and `Ordinal` columns); both the
+//!   atom set and those rows are derived from upstream facts (`Facts::Fn` reads
+//!   the contribution rows in `Target/Knowledge.redb` extracted from pinned
+//!   VS Code, never a hand-maintained key list). The contract is gate-verified
+//!   by `Element/Common/tests/ContextKey.test.ts` (count, uniqueness, sorted
+//!   order, exact binary search including the trailing-space key,
+//!   Rust/TypeScript lockstep) and by `Maintain` `Shape_Exhaustiveness`
+//!   (every `CONTEXT_KEYS` entry resolves to a `SurfaceDescriptor` row).
+//!
 //! ## Limits
 //!
 //! - Does not write the module or the store; `Vocabulary::Emit` owns both
@@ -339,6 +356,8 @@ pub mod Rust {
 }
 
 /// Render the shared Rust context-key catalog.
+///
+/// Typed atom-set projection; see the module `Classification` section.
 pub fn ContextKey_Rust(Input: &Facts::Categories) -> String {
 	let mut Keys: Vec<&str> =
 		Input.ContextKey.iter().map(String::as_str).collect();
@@ -374,6 +393,8 @@ pub fn ContextKey_Rust(Input: &Facts::Categories) -> String {
 }
 
 /// Render the shared TypeScript context-key catalog.
+///
+/// Typed atom-set projection; see the module `Classification` section.
 pub fn ContextKey_TypeScript(Input: &Facts::Categories) -> String {
 	let mut Keys: Vec<&str> =
 		Input.ContextKey.iter().map(String::as_str).collect();

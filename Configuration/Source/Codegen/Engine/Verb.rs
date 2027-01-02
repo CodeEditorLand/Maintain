@@ -4,9 +4,9 @@
 //!
 //! - `Enum`: the closed set of codegen operations, including `DirectoryFence`;
 //!   each variant is a selectable CLI operation. It is the clap enum generated
-//!   from the one authored `Registry::VerbTable` declaration
+//!   from the one authored `Registry::Codegen::Table::VerbTable` declaration
 //!   (`Define_Codegen_Verb_Table!`) together with `All::Operations::Const` and
-//!   `Registry::Codegen_Verbs()`; no second hand list exists.
+//!   `Registry::Codegen::Verbs::Fn()`; no second hand list exists.
 //! - `MUST` each variant state its `#[value(name = "...")]` spelling
 //!   (mechanism: explicit attribute per variant emitted by the one
 //!   declaration).
@@ -23,5 +23,5 @@
 //! Because: one enum lets `Codegen::Engine::Run::Fn` match exhaustively, so a
 //! new generator cannot be parsed and silently ignored.
 
-/// Closed codegen operation enum generated from `Registry::VerbTable`.
-pub use crate::Registry::VerbTable::Enum;
+/// Closed codegen operation enum generated from `Registry::Codegen::Table::VerbTable`.
+pub use crate::Registry::Codegen::Table::VerbTable::Enum;

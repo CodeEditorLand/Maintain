@@ -4,11 +4,11 @@
 //!
 //! - `Run_Request(Root, &Select::Request) -> Result<Run_Result, String>`:
 //!   builds the deterministic `Validate::Select::Plan` over the existing
-//!   `Registry::Validators`, `Registry::Derivation_Gates`,
+//!   `Registry::Validators::Fn`, `Registry::Derivation::Gates::Fn`,
 //!   `VerificationMatrix::Registry::Gate_Inputs`, `Gate::Checks` and generation
 //!   ledger metadata and runs only the selected checks:
 //!   - `Mode::Selected`: selected `Gate::Checks` rows and selected
-//!     `Registry::Derivation_Gates` rows run through `Incremental::Session`;
+//!     `Registry::Derivation::Gates::Fn` rows run through `Incremental::Session`;
 //!     selected validators run through `Validate::Run_Gated` with `--Only` set
 //!     to the selected validator names and collapse into one
 //!     `ValidationHarnessCheck` outcome (unless that derivation gate itself is
@@ -19,7 +19,7 @@
 //!     uncached so an unmapped changed file can never be hidden by a stale
 //!     pass.
 //! - `Run_All(Root, Cached)`: every `Gate::Checks` row in order followed by
-//!   every `Registry::Derivation_Gates` row in registry order; `Gate::Fn` uses
+//!   every `Registry::Derivation::Gates::Fn` row in registry order; `Gate::Fn` uses
 //!   this on a stage-cache miss and the incremental fallback uses it uncached.
 //!   The outcome names and order are identical to the former monolithic
 //!   `Gate_Inner` plus `Gate::Derivation::Fn`.
@@ -180,7 +180,7 @@ pub fn Run_All(
 		Gate_Names.push(Check.Name.to_string());
 	}
 
-	for Gate in crate::Registry::Derivation_Gates() {
+	for Gate in crate::Registry::Derivation::Gates::Fn() {
 		Gate_Names.push(Gate.Name.to_string());
 	}
 
@@ -204,7 +204,7 @@ pub fn Run_Selected_Names(
 	enum Selected<'a> {
 		Check(&'a crate::Gate::Checks::Check),
 
-		Derivation(&'a crate::Registry::Gate),
+		Derivation(&'a crate::Registry::Derivation::Gate::Struct),
 	}
 
 	let mut Work: Vec<Selected<'_>> = Vec::new();
@@ -219,7 +219,7 @@ pub fn Run_Selected_Names(
 		}
 	}
 
-	for Gate in crate::Registry::Derivation_Gates() {
+	for Gate in crate::Registry::Derivation::Gates::Fn() {
 		Known_Gates.push(Gate.Name.to_string());
 
 		if Gate_Names.iter().any(|Each| Each == Gate.Name) {
@@ -325,7 +325,7 @@ pub fn Prune_Owned(Root: &std::path::Path) {
 		.iter()
 		.map(|Each| Each.Name.to_string())
 		.chain(
-			crate::Registry::Derivation_Gates()
+			crate::Registry::Derivation::Gates::Fn()
 				.iter()
 				.map(|Each| Each.Name.to_string()),
 		)
@@ -441,7 +441,7 @@ fn Run_Derivation(
 
 	Session: &crate::Validate::Incremental::Session,
 
-	Gate: &crate::Registry::Gate,
+	Gate: &crate::Registry::Derivation::Gate::Struct,
 
 	Cached: bool,
 ) -> crate::Gate::Outcome::GateOutcomeRow {

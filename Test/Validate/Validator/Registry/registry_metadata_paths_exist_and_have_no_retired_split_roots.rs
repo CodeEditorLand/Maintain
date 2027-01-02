@@ -752,9 +752,9 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 
 	assert_eq!(Baseline_Keys.len(), Baseline_Total, "emission baseline contains duplicate source/pattern rows");
 
-	let Validator_Names:Vec<&str> = LibraryMaintain::Registry::Validators().iter().map(|Row| Row.Name).collect();
+	let Validator_Names:Vec<&str> = LibraryMaintain::Registry::Validators::Fn().iter().map(|Row| Row.Name).collect();
 
-	let Gate_Names:Vec<&str> = LibraryMaintain::Registry::Derivation_Gates().iter().map(|Row| Row.Name).collect();
+	let Gate_Names:Vec<&str> = LibraryMaintain::Registry::Derivation::Gates::Fn().iter().map(|Row| Row.Name).collect();
 
 	let Matrix_Gate_Names:Vec<&str> = ::VerificationMatrix::Registry::Gate_Inputs().iter().map(|Row| Row.Name).collect();
 
@@ -919,7 +919,7 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 
 	let mut Digest_Inputs:Vec<(String, String)> = Vec::new();
 
-	for Row in LibraryMaintain::Registry::Validators() {
+	for Row in LibraryMaintain::Registry::Validators::Fn() {
 		for Input in Row.Inputs {
 			if Input.Kind == ::GeneratorRegistry::Input_Kind::File {
 				Declared.push((format!("validator {}", Row.Name), Input.Value.to_string()));
@@ -935,7 +935,7 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 		}
 	}
 
-	for Row in LibraryMaintain::Registry::Derivation_Gates() {
+	for Row in LibraryMaintain::Registry::Derivation::Gates::Fn() {
 		for Input in Row.Inputs {
 			if Input.Kind == ::GeneratorRegistry::Input_Kind::File {
 				Declared.push((format!("gate {}", Row.Name), Input.Value.to_string()));

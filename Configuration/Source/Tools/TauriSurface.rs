@@ -5092,5 +5092,4 @@ fn RenderCertificate(
 }
 
 #[cfg(test)]
-#[path = "TauriSurface/Tests.rs"]
 mod Tests;

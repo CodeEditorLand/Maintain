@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Catalog` builds the ONE `FunctionalityRegistry` view over Maintain's
-//!   functionality: every registered validator (`Registry::Validators`),
-//!   derivation gate (`Registry::Derivation_Gates`), codegen verb
-//!   (`Registry::Codegen_Verbs`), generator (`GeneratorRegistry::Generators`),
+//!   functionality: every registered validator (`Registry::Validators::Fn`),
+//!   derivation gate (`Registry::Derivation::Gates::Fn`), codegen verb
+//!   (`Registry::Codegen::Verbs::Fn`), generator (`GeneratorRegistry::Generators`),
 //!   derivation domain (`GeneratorRegistry::Derivations`), verification-matrix
 //!   row (`crate::VerificationMatrix::Rows`, the authored rows plus the
 //!   generated validator and derivation-gate coverage rows) and matrix gap
@@ -50,7 +50,7 @@ pub mod Claims;
 pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 	let mut Registry = FunctionalityRegistry::New();
 
-	for Row in Validators() {
+	for Row in crate::Registry::Validators::Fn() {
 		Register(
 			&mut Registry,
 			FunctionalitySeed::New(
@@ -59,7 +59,7 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 				FunctionalityFamily::Enum::Validator,
 				FunctionalityPlane::Enum::Build,
 				"Maintain",
-				"Element/Maintain/Configuration/Source/Registry.rs",
+				"Element/Maintain/Configuration/Source/Registry/Validators.rs",
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Validator)
 			.With_Generation(FunctionalityGeneration::Enum::Declared)
@@ -68,7 +68,7 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 		)?;
 	}
 
-	for Row in Derivation_Gates() {
+	for Row in crate::Registry::Derivation::Gates::Fn() {
 		Register(
 			&mut Registry,
 			FunctionalitySeed::New(
@@ -77,7 +77,7 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 				FunctionalityFamily::Enum::Validator,
 				FunctionalityPlane::Enum::Build,
 				"Maintain",
-				"Element/Maintain/Configuration/Source/Registry.rs",
+				"Element/Maintain/Configuration/Source/Registry/Derivation/Gates.rs",
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Gate)
 			.With_Generation(FunctionalityGeneration::Enum::Declared)
@@ -86,7 +86,7 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 		)?;
 	}
 
-	for Row in Codegen_Verbs() {
+	for Row in crate::Registry::Codegen::Verbs::Fn() {
 		Register(
 			&mut Registry,
 			FunctionalitySeed::New(
@@ -95,7 +95,7 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 				FunctionalityFamily::Enum::Compiler,
 				FunctionalityPlane::Enum::Build,
 				"Maintain",
-				"Element/Maintain/Configuration/Source/Registry.rs",
+				"Element/Maintain/Configuration/Source/Registry/Codegen/Table.rs",
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Generator)
 			.With_Generation(FunctionalityGeneration::Enum::Generated)
@@ -818,5 +818,3 @@ use ::FeatureCore::Registry::{Capabilities, Features};
 use ::FeatureMatrix::Facts::Read as Read_Fact_Matrix;
 use ::GeneratorRegistry::{Derivations, Generators};
 use ::VerificationMatrix::Registry::Gaps;
-
-use crate::Registry::{Codegen_Verbs, Derivation_Gates, Validators};

@@ -17,7 +17,7 @@
 //!   catalog coverage, fulfillment, impact, capacity and budget rows reuse the
 //!   single measurement algebra owner
 //!   `Container_Measurement::Check_Measurement_Rows`.
-//! - Registered in `Validate/Check.rs` and `Registry::Validators`; covered by
+//! - Registered in `Validate/Check.rs` and `Registry::Validators::Fn`; covered by
 //!   the generated VerificationMatrix coverage row `container-catalog`;
 //!   negative controls live in the module tests.
 //!

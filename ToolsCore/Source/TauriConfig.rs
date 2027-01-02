@@ -228,5 +228,4 @@ fn ReadOptional(
 }
 
 #[cfg(test)]
-#[path = "TauriConfig/Tests.rs"]
 mod Tests;

@@ -319,7 +319,7 @@ fn Unmapped_Derivation_Gates_Are_Rejected() {
 
 	super::Gate::Validate_Derivation_Gate_Coverage(&Matrix, &mut Errors);
 
-	for Gate in crate::Registry::Derivation_Gates() {
+	for Gate in crate::Registry::Derivation::Gates::Fn() {
 		assert!(
 			Errors.iter().any(|Each| {
 				Each.contains(Gate.Name)
@@ -341,7 +341,7 @@ fn Unmapped_Validators_Are_Rejected() {
 
 	super::Gate::Validate_Validator_Coverage(&Matrix, &mut Errors);
 
-	for Validator in crate::Registry::Validators() {
+	for Validator in crate::Registry::Validators::Fn() {
 		assert!(
 			Errors.iter().any(|Each| {
 				Each.contains(Validator.Name)
@@ -359,9 +359,9 @@ fn Unmapped_Validators_Are_Rejected() {
 fn Generated_Rows_Cover_Every_Registered_Validator_And_Derivation_Gate() {
 	let Rows = super::Rows();
 
-	let Validators = crate::Registry::Validators();
+	let Validators = crate::Registry::Validators::Fn();
 
-	let Gates = crate::Registry::Derivation_Gates();
+	let Gates = crate::Registry::Derivation::Gates::Fn();
 
 	assert_eq!(
 		Rows.len(),
@@ -420,7 +420,7 @@ fn Generated_Rows_Cover_Every_Registered_Validator_And_Derivation_Gate() {
 fn Generated_Rows_Own_Derivation_Gate_Anchors_And_Remove_Authored_Rows() {
 	let Authored = Registry::Rows();
 
-	for Gate in crate::Registry::Derivation_Gates() {
+	for Gate in crate::Registry::Derivation::Gates::Fn() {
 		assert!(
 			Authored.iter().all(|Row| {
 				Row.Structural_Gates.iter().all(|Each| {
@@ -434,7 +434,7 @@ fn Generated_Rows_Own_Derivation_Gate_Anchors_And_Remove_Authored_Rows() {
 
 	let Rows = super::Rows();
 
-	for Gate in crate::Registry::Derivation_Gates() {
+	for Gate in crate::Registry::Derivation::Gates::Fn() {
 		let Row =
 			Rows.iter().find(|Row| Row.ID == Gate.Name).unwrap_or_else(|| {
 				panic!("missing generated row for `{}`", Gate.Name)
@@ -458,8 +458,8 @@ fn Generated_Rows_Are_Deterministic_And_Descriptors_Validate() {
 
 	assert_eq!(
 		Descriptors.len(),
-		crate::Registry::Validators().len()
-			+ crate::Registry::Derivation_Gates().len()
+		crate::Registry::Validators::Fn().len()
+			+ crate::Registry::Derivation::Gates::Fn().len()
 	);
 
 	for Descriptor in Descriptors {

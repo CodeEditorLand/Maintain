@@ -9,6 +9,22 @@
 //!   rendering; a hit whose existing output still has its recorded SHA-256
 //!   skips rendering and writing, and a miss writes through the one write stage
 //!   and records the pre-render marker on a real run.
+//!
+//! ## Classification
+//!
+//! - The TypeScript `BuildInfo.ts` projection is a typed value-atom
+//!   projection, not a Container row table: `BuildInfo` is the one build
+//!   metadata record derived from `product.json` and the resolved build
+//!   environment through `::Identity::BuildInfo::Collect`, and
+//!   `BuildInfoTelemetryAttributes` is the derived four-entry key/value list
+//!   over the same record. The Rust record is already a Container subject
+//!   (`::Identity::BuildInfo::Model::BuildInfoKind`); the TypeScript form keeps
+//!   plain values so consumers read `BuildInfo.Version` and iterate the
+//!   attribute list without per-entry identity, status or facets. The
+//!   TypeScript renderer itself is owned by
+//!   `::Identity::BuildInfo::Render::TypeScript` (manual string emission; see
+//!   the derivation follow-up); this module owns the jobs, paths and Tauri
+//!   version splice.
 
 /// Write the Rust, TypeScript and Markdown projections and splice the Tauri
 /// configuration version.

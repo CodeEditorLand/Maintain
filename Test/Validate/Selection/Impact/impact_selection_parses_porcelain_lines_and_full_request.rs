@@ -32,7 +32,7 @@ fn impact_selection_parses_porcelain_lines_and_full_request() {
 	assert_eq!(
 		Full.Validators.len(),
 
-		LibraryMaintain::Registry::Validators().len()
+		LibraryMaintain::Registry::Validators::Fn().len()
 	);
 
 	assert_eq!(Full.Scenarios.len(), ::Scenario::Builtin::Identifiers().len());

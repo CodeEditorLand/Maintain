@@ -24,7 +24,7 @@ fn impact_selection_owner_and_generator_inputs_are_validated() {
 	assert_eq!(
 		Owner_Plan.Validators.len(),
 
-		LibraryMaintain::Registry::Validators().len()
+		LibraryMaintain::Registry::Validators::Fn().len()
 	);
 
 	assert!(!Owner_Plan.Generators.is_empty());
