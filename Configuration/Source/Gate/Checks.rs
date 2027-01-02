@@ -773,11 +773,6 @@ fn Run_Shard_Provenance_Check(Root: &std::path::Path) -> Result<(), String> {
 	))
 }
 
-
-
-
-
-
 fn Run_Structural_Integrity_Check(
 	Root: &std::path::Path,
 ) -> Result<(), String> {
@@ -1742,16 +1737,6 @@ pub fn All() -> &'static [Check] {
 
 			Run:Run_Self_Solution_Check,
 		},
-
-
-
-
-
-
-
-
-
-
 		Check {
 			Name:"StructuralIntegrityCheck",
 

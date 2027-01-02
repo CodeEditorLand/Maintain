@@ -2481,20 +2481,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 			Run:crate::Validate::Check::Framework_Register::Run,
 		},
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 		Validator::Struct {
 			Name:"rename-migration",
 

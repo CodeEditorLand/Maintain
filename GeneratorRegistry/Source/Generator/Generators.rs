@@ -2679,26 +2679,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Language: Language::Other,
 		},
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	];
 
 	ROWS
