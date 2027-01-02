@@ -10,41 +10,41 @@
 
 /// Pure derived MainThread protocol rows plus the render inputs they carry.
 pub struct Struct {
-	Rows: BBTreeMap<String, Value>,
+	pub Rows: BBTreeMap<String, Value>,
 
-	Raw_Method_Table: BBTreeMap<String, Value>,
+	pub Raw_Method_Table: BBTreeMap<String, Value>,
 
-	Shape_Rows: Map<String, Value>,
+	pub Shape_Rows: Map<String, Value>,
 
-	Protocol_Digest: String,
+	pub Protocol_Digest: String,
 
-	Provenance: Value,
+	pub Provenance: Value,
 
-	Method_Table: BBTreeMap<String, String>,
+	pub Method_Table: BBTreeMap<String, String>,
 
-	Legacy_Payload_Aliases: BBTreeMap<String, String>,
+	pub Legacy_Payload_Aliases: BBTreeMap<String, String>,
 
-	Legacy_Wire_Table: Map<String, Value>,
+	pub Legacy_Wire_Table: Map<String, Value>,
 
-	SCM_Surfaces: Vec<String>,
+	pub SCM_Surfaces: Vec<String>,
 
-	Ambiguous_Names: Vec<String>,
+	pub Ambiguous_Names: Vec<String>,
 
-	Drift_Methods: Vec<String>,
+	pub Drift_Methods: Vec<String>,
 
-	Stock_Count: usize,
+	pub Stock_Count: usize,
 
-	Mountain_Count: usize,
+	pub Mountain_Count: usize,
 
-	Split_Count: usize,
+	pub Split_Count: usize,
 
-	Await_Renderer_Count: usize,
+	pub Await_Renderer_Count: usize,
 
-	Reply_Routing_Count: usize,
+	pub Reply_Routing_Count: usize,
 
-	Authored_Ownership_Count: usize,
+	pub Authored_Ownership_Count: usize,
 
-	Store_Rows: Vec<Store::Derived::Row::DerivedRowType>,
+	pub Store_Rows: Vec<Store::Derived::Row::DerivedRowType>,
 }
 
 use bbtree::unsync::BBTreeMap;

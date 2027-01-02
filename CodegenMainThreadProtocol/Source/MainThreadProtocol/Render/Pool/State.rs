@@ -10,17 +10,17 @@
 
 /// The deduplicated string, payload and guard pools shared by the positional rows.
 pub struct Struct {
-	Strings: Vec<String>,
+	pub Strings: Vec<String>,
 
-	String_Index: BBTreeMap<String, usize>,
+	pub String_Index: BBTreeMap<String, usize>,
 
-	Payloads: Vec<Value>,
+	pub Payloads: Vec<Value>,
 
-	Payload_Index: BBTreeMap<String, usize>,
+	pub Payload_Index: BBTreeMap<String, usize>,
 
-	Guards: Vec<Value>,
+	pub Guards: Vec<Value>,
 
-	Guard_Index: BBTreeMap<String, usize>,
+	pub Guard_Index: BBTreeMap<String, usize>,
 }
 
 use bbtree::unsync::BBTreeMap;

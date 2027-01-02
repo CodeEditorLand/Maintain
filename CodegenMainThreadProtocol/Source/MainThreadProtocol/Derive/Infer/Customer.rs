@@ -11,11 +11,11 @@
 /// One stock MainThread customer class file, class name and extracted `$` method set.
 #[derive(Clone, Debug)]
 pub struct Struct {
-	File: String,
+	pub File: String,
 
-	Class: String,
+	pub Class: String,
 
-	Methods: BBTreeSet<String>,
+	pub Methods: BBTreeSet<String>,
 }
 
 use bbtree::unsync::BBTreeSet;
