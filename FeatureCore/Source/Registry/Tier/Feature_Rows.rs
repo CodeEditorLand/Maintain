@@ -11,4 +11,4 @@
 /// The tier/flag to Cargo feature rows.
 pub fn Fn() -> &'static [TierFeatureRow] { super::Table::Const }
 
-use super::TierFeatureRow::Struct as TierFeatureRow;
+use super::TierFeatureRow::Struct::Struct as TierFeatureRow;

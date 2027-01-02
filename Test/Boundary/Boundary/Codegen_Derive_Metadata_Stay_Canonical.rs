@@ -295,7 +295,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 	assert!(
 		GeneratorRegistry_Sources
 			.iter()
-			.any(|(Relative, _)| Relative
+			.any(|(Relative, _)| Relative.as_str()
 				== "GeneratorRegistry/Source/Library.rs"),
 		"GeneratorRegistry Source/Library.rs barrel must remain"
 	);

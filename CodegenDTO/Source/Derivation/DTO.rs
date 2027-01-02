@@ -656,10 +656,17 @@ impl DerivationDomain for Domain {
 									Error::Fn(::CodegenDTOModel::Model::Domain_ID, Each.to_string())
 								})?;
 
-							::Generator::Codegen::Output::Eliminated::Fn::Fn(
+							let Stamped =
+								::Generator::Codegen::Output::Eliminated::Fn::Fn(
 								&Ts_Path, &Raw, ::CodegenDTOModel::Model::Producer,
 							)
-							.map_err(|Each| Error::Fn(::CodegenDTOModel::Model::Domain_ID, Each.to_string()))
+							.map_err(|Each| {
+								Error::Fn(::CodegenDTOModel::Model::Domain_ID, Each.to_string())
+							})?;
+
+							Ok(crate::Generator::DTO::RenderTs::With_Module_Header(
+								&Stamped, Family,
+							))
 						},
 					)?;
 

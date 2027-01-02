@@ -20,4 +20,4 @@ pub const Const: &[TierFeatureRow] = &[TierFeatureRow {
 	Feature: "MistWebSocket",
 }];
 
-use super::TierFeatureRow::Struct as TierFeatureRow;
+use super::TierFeatureRow::Struct::Struct as TierFeatureRow;

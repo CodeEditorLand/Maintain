@@ -1687,7 +1687,7 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 			Vitest_Tests:const { &[Anchor::Test::Fn("Element/Sky/Test/BridgeOwnership.test.ts", "Bridge registers one listener per channel")] },
 
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Invariants")] },
+			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Scenario/Conformance/Evaluates_Conformance_Invariants.rs#Evaluates_Conformance_Invariants")] },
 
 			Inputs:inputs!(
 				Declare_File(

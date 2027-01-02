@@ -105,17 +105,17 @@ const RUNNER_NEGATIVE: &[Negative_Control] =
 const CONFORMANCE_NEGATIVE: &[Negative_Control] = &[
 	Scenario_Control("runner-negative-control"),
 	Unit_Control(
-		"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Invariants",
+		"Element/Maintain/Test/Scenario/Conformance/Evaluates_Conformance_Invariants.rs#Evaluates_Conformance_Invariants",
 	),
 	Unit_Control(
-		"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Effect_And_Exact_Identity_Invariants",
+		"Element/Maintain/Test/Scenario/Conformance/Evaluates_Conformance_Effect_And_Exact_Identity_Invariants.rs#Evaluates_Conformance_Effect_And_Exact_Identity_Invariants",
 	),
 ];
 
 const ASSERTION_NEGATIVE: &[Negative_Control] = &[
 	Scenario_Control("runner-negative-control"),
 	Unit_Control(
-		"Element/Maintain/Test/Scenario.rs#Evaluates_Typed_Assertion_Rules",
+		"Element/Maintain/Test/Scenario/Assertion/Evaluates_Typed_Assertion_Rules.rs#Evaluates_Typed_Assertion_Rules",
 	),
 ];
 
@@ -254,19 +254,22 @@ const PROBE_PACKAGE_BINDING: &[Probe_Reference] = &[Probe(
 
 const SCENARIO_TESTS: &[Test_Reference] = &[
 	Test(
-		"Element/Maintain/Test/Scenario.rs",
+		"Element/Maintain/Test/Scenario/Conformance/Evaluates_Conformance_Invariants.rs",
 		"Evaluates_Conformance_Invariants",
 	),
 	Test(
-		"Element/Maintain/Test/Scenario.rs",
+		"Element/Maintain/Test/Scenario/Runner/Runs_The_Typed_Assertion_Negative_Control.rs",
 		"Runs_The_Typed_Assertion_Negative_Control",
 	),
 ];
 
 const SCENARIO_PARSE_TESTS: &[Test_Reference] = &[
-	Test("Element/Maintain/Test/Scenario.rs", "Parses_Every_Builtin_Scenario"),
 	Test(
-		"Element/Maintain/Test/Scenario.rs",
+		"Element/Maintain/Test/Scenario/Builtin/Parses_Every_Builtin_Scenario.rs",
+		"Parses_Every_Builtin_Scenario",
+	),
+	Test(
+		"Element/Maintain/Test/Scenario/Builtin/Parses_The_Conformance_Scenarios.rs",
 		"Parses_The_Conformance_Scenarios",
 	),
 ];
@@ -276,8 +279,6 @@ const OWNERSHIP_TESTS: &str =
 
 const SIZE_BUDGET_TESTS: &str =
 	"Element/Maintain/Configuration/Source/Ownership/Size/Tests.rs";
-
-const SCENARIO_TESTS_FILE: &str = "Element/Maintain/Test/Scenario.rs";
 
 const MATRIX_TESTS: &str =
 	"Element/Maintain/Configuration/Source/VerificationMatrix/Tests.rs";
@@ -2025,9 +2026,12 @@ pub fn Rows() -> &'static [Row] {
 			Structural_Gates: &[Validator("duplicate-identity")],
 
 			Unit_Tests: &[
-				Test(SCENARIO_TESTS_FILE, "Evaluates_Conformance_Invariants"),
 				Test(
-					SCENARIO_TESTS_FILE,
+					"Element/Maintain/Test/Scenario/Conformance/Evaluates_Conformance_Invariants.rs",
+					"Evaluates_Conformance_Invariants",
+				),
+				Test(
+					"Element/Maintain/Test/Scenario/Conformance/Evaluates_Conformance_Effect_And_Exact_Identity_Invariants.rs",
 					"Evaluates_Conformance_Effect_And_Exact_Identity_Invariants",
 				),
 			],
@@ -2088,10 +2092,10 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[
 				Unit_Control(
-					"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Invariants",
+					"Element/Maintain/Test/Scenario/Conformance/Evaluates_Conformance_Invariants.rs#Evaluates_Conformance_Invariants",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Effect_And_Exact_Identity_Invariants",
+					"Element/Maintain/Test/Scenario/Conformance/Evaluates_Conformance_Effect_And_Exact_Identity_Invariants.rs#Evaluates_Conformance_Effect_And_Exact_Identity_Invariants",
 				),
 				Scenario_Control("runner-negative-control"),
 			],
@@ -2129,7 +2133,7 @@ pub fn Rows() -> &'static [Row] {
 			Structural_Gates: &[],
 
 			Unit_Tests: &[Test(
-				SCENARIO_TESTS_FILE,
+				"Element/Maintain/Test/Scenario/ProductionParity/Builds_And_Validates_The_Parity_Environment.rs",
 				"Builds_And_Validates_The_Parity_Environment",
 			)],
 
@@ -2456,18 +2460,24 @@ pub fn Rows() -> &'static [Row] {
 			Structural_Gates: &[],
 
 			Unit_Tests: &[
-				Test(SCENARIO_TESTS_FILE, "Evaluates_Conformance_Invariants"),
-				Test(SCENARIO_TESTS_FILE, "Evaluates_ProductionParity_Binding"),
 				Test(
-					SCENARIO_TESTS_FILE,
+					"Element/Maintain/Test/Scenario/Conformance/Evaluates_Conformance_Invariants.rs",
+					"Evaluates_Conformance_Invariants",
+				),
+				Test(
+					"Element/Maintain/Test/Scenario/ProductionParity/Evaluates_ProductionParity_Binding.rs",
+					"Evaluates_ProductionParity_Binding",
+				),
+				Test(
+					"Element/Maintain/Test/Scenario/ProductionParity/Builds_And_Validates_The_Conformance_Environment.rs",
 					"Builds_And_Validates_The_Conformance_Environment",
 				),
 				Test(
-					SCENARIO_TESTS_FILE,
+					"Element/Maintain/Test/Scenario/Conformance/Generates_The_Conformance_Extension_Text.rs",
 					"Generates_The_Conformance_Extension_Text",
 				),
 				Test(
-					SCENARIO_TESTS_FILE,
+					"Element/Maintain/Test/Scenario/Builtin/Orders_The_Packaged_Conformance_Scenarios.rs",
 					"Orders_The_Packaged_Conformance_Scenarios",
 				),
 			],
@@ -2479,7 +2489,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Scenario.rs#Evaluates_ProductionParity_Binding",
+				"Element/Maintain/Test/Scenario/ProductionParity/Evaluates_ProductionParity_Binding.rs#Evaluates_ProductionParity_Binding",
 			)],
 		},
 		Row {
