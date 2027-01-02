@@ -2,46 +2,51 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Hand each file to the program that owns its language.
+//! - `Fn`: run every external program declared by `Kind::Pass::Rows`, in report
+//!   order (`Show_Order`), handing each program the paths of its pass in walk
+//!   order.
+//! - `MUST` name the programs only through the `External` column of the pass
+//!   rows (mechanism: the row loop).
 //!
 //! ## Limits
 //!
-//! - The four programs write their targets directly; this leaf takes no
-//!   backup. The caller (`Model::Run::Fn`) snapshots parser-scanned non-test
-//!   targets through `Integrity::Backup::Take` before this pass, and restores
-//!   them when the pass fails or `Scan::Targets` refuses the rewritten output.
+//! - The programs write their targets directly; this leaf takes no backup. The
+//!   caller (`Model::Run::Fn`) snapshots parser-scanned non-test targets
+//!   through `Integrity::Backup::Take` before this pass, and restores them when
+//!   the pass fails or `Scan::Targets` refuses the rewritten output.
 //! - One leaf of `Format::Model::Run`; the parent module owns the shared
 //!   contract.
 
 /// Hand each file to the program that owns its language.
+///
+/// # Errors
+///
+/// Returns `Err` when a program cannot be started or the pool fails.
 pub fn Fn(LandRoot: &Path, Targets: &[Target::Struct]) -> ErrorResultType<()> {
-	let Shells =
-		crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Shell);
+	let mut Ordered: Vec<&crate::Kind::Pass::Row> = crate::Kind::Pass::Rows
+		.iter()
+		.filter(|Each| Each.External.is_some())
+		.collect();
 
-	let Scripts =
-		crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Prettier);
+	Ordered.sort_by_key(|Each| Each.Show_Order);
 
-	let Pythons =
-		crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Python);
+	for Each in Ordered {
+		let Program = match Each.External {
+			Some(Program) => Program,
 
-	let Crates =
-		crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Rust);
+			None => continue,
+		};
 
-	Shell::Fn(LandRoot, &Shells)?;
+		let Paths = crate::Model::Run::Collect::Fn(Targets, Each.Kind);
 
-	TypeScript::Fn(LandRoot, &Scripts)?;
+		Program(LandRoot, &Paths)?;
+	}
 
-	Python::Fn(LandRoot, &Pythons)?;
-
-	Rust::Fn(LandRoot, &Crates)
+	Ok(())
 }
 
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
-use crate::{
-	Kind,
-	Program::{Python, Rust, Shell, TypeScript},
-	Target,
-};
+use crate::Target;
