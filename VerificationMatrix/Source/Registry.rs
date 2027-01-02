@@ -1657,11 +1657,11 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(
-					"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
+					"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Tests/Contract/RejectsMissingExplicitFields.rs",
 					"Contract_Rejects_Missing_Explicit_Contract_Fields",
 				),
 				Test(
-					"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
+					"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Tests/Contract/AcceptsExplicitNonOverlappingSplit.rs",
 					"Contract_Accepts_Explicit_Non_Overlapping_Split",
 				),
 			],
@@ -1691,10 +1691,10 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[
 				Unit_Control(
-					"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs#Contract_Rejects_Missing_Explicit_Contract_Fields",
+					"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Tests/Contract/RejectsMissingExplicitFields.rs#Contract_Rejects_Missing_Explicit_Contract_Fields",
 				),
 				Unit_Control(
-					"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs#Contract_Rejects_Implicit_Both_Paths_And_Implicit_Split",
+					"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Tests/Contract/RejectsImplicitBothPaths.rs#Contract_Rejects_Implicit_Both_Paths_And_Implicit_Split",
 				),
 				Vitest_Control(
 					"Element/Cocoon/Test/MainThreadOwnership.test.ts#keeps raw relay and Mountain forwarding mutually exclusive for every row and raw contract",

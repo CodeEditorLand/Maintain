@@ -2608,11 +2608,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/MainThreadPolicy.rs",
 
-			Unit_Tests:const { &[Declare_Test("Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs", "Contract_Rejects_Missing_Explicit_Contract_Fields")] },
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Tests/Contract/RejectsMissingExplicitFields.rs", "Contract_Rejects_Missing_Explicit_Contract_Fields")] },
 
 			Vitest_Tests:const { &[Declare_Test("Element/Cocoon/Test/MainThreadOwnership.test.ts", "counts the explicit contract and classifies all 35 language registrations as StockRenderer")] },
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs#Contract_Rejects_Missing_Explicit_Contract_Fields")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Tests/Contract/RejectsMissingExplicitFields.rs#Contract_Rejects_Missing_Explicit_Contract_Fields")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/MainThreadPolicy.rs"),
@@ -5475,7 +5475,7 @@ fn Run_Reverse(Root: &Path, DryRun: bool) -> ErrorResultType<bool> {
 }
 
 fn Run_MainThreadProtocol(Root: &Path, DryRun: bool) -> ErrorResultType<bool> {
-	::CodegenMainThreadProtocol::MainThreadProtocol::Fn(Root, DryRun)
+	::CodegenMainThreadProtocol::MainThreadProtocol::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Protocol(Root: &Path, DryRun: bool) -> ErrorResultType<bool> {

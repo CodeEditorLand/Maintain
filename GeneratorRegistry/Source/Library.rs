@@ -668,7 +668,7 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 			Task: "task-115",
 		},
 		Emission_Exemption {
-			Source: "Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
+			Source: "Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Fn.rs",
 
 			Pattern: Emission_Pattern::Fmt,
 
@@ -679,7 +679,7 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 			Owner: "Maintain",
 
 			Task: "task-115",
-		},
+		}
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
 
@@ -1186,7 +1186,7 @@ pub fn Emission_Baselines() -> &'static [Emission_Baseline] {
 			Count: 3,
 		},
 		Emission_Baseline {
-			Source: "Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
+			Source: "Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Render/TypeScript.rs",
 
 			Pattern: Emission_Pattern::Fmt,
 
@@ -3534,7 +3534,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer: "Maintain Codegen MainThreadProtocol",
 
-			Source: "Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
+			Source: "Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Fn.rs",
 
 			Version: "1.0.0",
 
@@ -3572,7 +3572,8 @@ pub fn Generators() -> &'static [Generator] {
 			Verb: "MainThreadProtocol",
 
 			Renderers: &[
-				"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
+				"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Fn.rs",
+				"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Render/TypeScript.rs",
 			],
 
 			Mechanism: Mechanism::Syntactic,

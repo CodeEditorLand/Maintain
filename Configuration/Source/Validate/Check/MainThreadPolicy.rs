@@ -12,7 +12,7 @@
 //!   `Error`, every non-fatal finding as a `Warning`, and one `Pass` row with
 //!   the inferred/authored counts.
 //! - `Run` also runs the generated-contract structural conformance dry run
-//!   (`CodegenMainThreadProtocol::MainThreadProtocol::Fn(Root, true)`): every
+//!   (`CodegenMainThreadProtocol::MainThreadProtocol::Fn::Fn(Root, true)`): every
 //!   upstream `MainThread*Shape` method must derive one row with an explicit
 //!   ownership contract, no row may be an implicit Split, and raw relay plus
 //!   Mountain forwarding is refused unless the row is an explicit Split with
@@ -83,7 +83,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 				),
 			);
 
-			match ::CodegenMainThreadProtocol::MainThreadProtocol::Fn(
+			match ::CodegenMainThreadProtocol::MainThreadProtocol::Fn::Fn(
 				&Root, true,
 			) {
 				Ok(_) => Output.Pass(

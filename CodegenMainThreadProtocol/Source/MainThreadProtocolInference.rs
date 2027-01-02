@@ -1314,7 +1314,7 @@ pub fn InferWithIndex(
 	let mut Result = Inference::default();
 
 	let (Upstream, _) =
-		super::MainThreadProtocol::Collect_Upstream_Methods(Facts);
+		super::MainThreadProtocol::Derive::Collect::Fn(Facts);
 
 	let Wire = &Policy.WireDerivation;
 
