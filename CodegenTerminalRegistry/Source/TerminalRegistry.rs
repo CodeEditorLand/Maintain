@@ -15,8 +15,11 @@
 //! - `MUST` derive every output from `Common::Terminal::Table` rows (mechanism:
 //!   the render helpers read the table constants only).
 //! - `MUST` emit the TypeScript row tables as one shared string pool plus
-//!   positional row tuples decoded at load by thin per-table helpers; the
-//!   exported names, types, row order and values stay unchanged.
+//!   positional row tuples decoded at load by thin per-table helpers into
+//!   canonical `Container<Terminal*RowKind>` rows (`Body`, `Kind`, alias and
+//!   `Create`): decoders return Container rows and find helpers read
+//!   `Row.Body.*`; the exported names, row order, wire keys and values stay
+//!   unchanged.
 //! - Each projection probes the shared `Hosted::Stage::Cache` through
 //!   `Output::Batch::Bytes`/`Emit::Skip::Begin` with the canonical
 //!   terminal-table material, renderer identity and producer before rendering;
@@ -446,8 +449,8 @@ fn Render_TypeScript() -> String {
 
 	let Strings_Text = Strings.join("\n");
 
-	let mut Out = String::from(
-		r#"/**
+	let mut Out = String::from({
+		let Header: &str = r#"/**
  * # TerminalRegistry: generated terminal profile, shell, environment, OSC, PTY and persistence registry
  *
  * Projected from `Common::Terminal::Table` by `Maintain Codegen TerminalRegistry`.
@@ -472,13 +475,31 @@ export type TerminalInjectionKind =
 	| "ZdotDirectory"
 	| "PowerShell";
 
-export interface TerminalIntegration {
+export interface TerminalIntegrationBody {
 	readonly Script: string;
 
 	readonly Kind: TerminalInjectionKind;
 }
 
-export interface TerminalShellRow {
+export interface TerminalIntegrationKind extends Kind {
+	readonly Body: TerminalIntegrationBody;
+	readonly Name: "TerminalIntegration";
+	readonly Facets: NoFacets;
+}
+
+export type TerminalIntegration = Container<TerminalIntegrationKind>;
+
+export const CreateTerminalIntegration = (NoticeID: NoticeID, Body: TerminalIntegrationBody, Slots: ContainerSlots<TerminalIntegrationKind> = {}): TerminalIntegration => CreateContainer<TerminalIntegrationKind>(NoticeID, Body, Slots);
+
+const DecodeTerminalIntegration = (Values: readonly [number, number] | null): TerminalIntegration | null => {
+	if (Values === null) return null;
+
+	const Body: TerminalIntegrationBody = { Script: TerminalRegistryStrings[Values[0]]!, Kind: TerminalRegistryStrings[Values[1]]! as TerminalInjectionKind };
+
+	return CreateTerminalIntegration(`TerminalIntegration:${Body.Kind}:${Body.Script}`, Body);
+};
+
+export interface TerminalShellBody {
 	readonly ID: string;
 
 	readonly Symbol: string;
@@ -510,8 +531,20 @@ export interface TerminalShellRow {
 	readonly Upstream: string;
 }
 
-"#,
-	);
+export interface TerminalShellRowKind extends Kind {
+	readonly Body: TerminalShellBody;
+	readonly Name: "TerminalShellRow";
+	readonly Facets: NoFacets;
+}
+
+export type TerminalShellRow = Container<TerminalShellRowKind>;
+
+export const CreateTerminalShellRow = (NoticeID: NoticeID, Body: TerminalShellBody, Slots: ContainerSlots<TerminalShellRowKind> = {}): TerminalShellRow => CreateContainer<TerminalShellRowKind>(NoticeID, Body, Slots);
+
+"#;
+
+		format!("{}{}", Common::Generated::TS_Container_Import, Header)
+	});
 
 	let _ = write!(
 		Out,
@@ -528,7 +561,7 @@ export interface TerminalShellRow {
 		r#"const DecodeTerminalShellRow = (Values: readonly [number, number, number, number, number | null, readonly number[], number, number, readonly number[], readonly number[], readonly number[], number | null, 0 | 1, readonly [number, number] | null, number]): TerminalShellRow => {
 	const [ID, Symbol, UpstreamName, Family, VanillaValue, VanillaKeys, LandType, ProfileName, Aliases, Executables, WindowsExecutables, EnvironmentFirst, GitBashProbe, Integration, Upstream] = Values;
 
-	return {
+	const Body: TerminalShellBody = {
 		ID: TerminalRegistryStrings[ID]!,
 		Symbol: TerminalRegistryStrings[Symbol]!,
 		UpstreamName: TerminalRegistryStrings[UpstreamName]!,
@@ -542,9 +575,11 @@ export interface TerminalShellRow {
 		WindowsExecutables: WindowsExecutables.map((Each) => TerminalRegistryStrings[Each]!),
 		EnvironmentFirst: EnvironmentFirst === null ? null : TerminalRegistryStrings[EnvironmentFirst]!,
 		GitBashProbe: GitBashProbe === 1,
-		Integration: Integration === null ? null : { Script: TerminalRegistryStrings[Integration[0]]!, Kind: TerminalRegistryStrings[Integration[1]]! as TerminalInjectionKind },
+		Integration: DecodeTerminalIntegration(Integration),
 		Upstream: TerminalRegistryStrings[Upstream]!,
 	};
+
+	return CreateTerminalShellRow(`TerminalShell:${Body.ID}`, Body);
 };"#,
 	);
 
@@ -556,7 +591,7 @@ export interface TerminalShellRow {
 	| "UnixShells"
 	| "Wsl";
 
-export interface TerminalProfileRow {
+export interface TerminalProfileBody {
 	readonly Name: string;
 
 	readonly Symbol: string;
@@ -578,6 +613,16 @@ export interface TerminalProfileRow {
 	readonly Upstream: string;
 }
 
+export interface TerminalProfileRowKind extends Kind {
+	readonly Body: TerminalProfileBody;
+	readonly Name: "TerminalProfileRow";
+	readonly Facets: NoFacets;
+}
+
+export type TerminalProfileRow = Container<TerminalProfileRowKind>;
+
+export const CreateTerminalProfileRow = (NoticeID: NoticeID, Body: TerminalProfileBody, Slots: ContainerSlots<TerminalProfileRowKind> = {}): TerminalProfileRow => CreateContainer<TerminalProfileRowKind>(NoticeID, Body, Slots);
+
 "#,
 	);
 
@@ -590,7 +635,7 @@ export interface TerminalProfileRow {
 		r#"const DecodeTerminalProfileRow = (Values: readonly [number, number, number, number, number, readonly number[], readonly number[], readonly (readonly [number, number])[], 0 | 1, number]): TerminalProfileRow => {
 	const [Name, Symbol, Platform, Source, Shell, Executables, Args, Environment, AutoDetected, Upstream] = Values;
 
-	return {
+	const Body: TerminalProfileBody = {
 		Name: TerminalRegistryStrings[Name]!,
 		Symbol: TerminalRegistryStrings[Symbol]!,
 		Platform: TerminalRegistryStrings[Platform]! as TerminalPlatform,
@@ -602,6 +647,8 @@ export interface TerminalProfileRow {
 		AutoDetected: AutoDetected === 1,
 		Upstream: TerminalRegistryStrings[Upstream]!,
 	};
+
+	return CreateTerminalProfileRow(`TerminalProfile:${Body.Name}`, Body);
 };"#,
 	);
 
@@ -612,7 +659,7 @@ export interface TerminalProfileRow {
 	| "Absolute"
 	| "Fallback";
 
-export interface TerminalDefaultStepRow {
+export interface TerminalDefaultStepBody {
 	readonly Platform: TerminalPlatform;
 
 	readonly Order: number;
@@ -628,6 +675,16 @@ export interface TerminalDefaultStepRow {
 	readonly Upstream: string;
 }
 
+export interface TerminalDefaultStepRowKind extends Kind {
+	readonly Body: TerminalDefaultStepBody;
+	readonly Name: "TerminalDefaultStepRow";
+	readonly Facets: NoFacets;
+}
+
+export type TerminalDefaultStepRow = Container<TerminalDefaultStepRowKind>;
+
+export const CreateTerminalDefaultStepRow = (NoticeID: NoticeID, Body: TerminalDefaultStepBody, Slots: ContainerSlots<TerminalDefaultStepRowKind> = {}): TerminalDefaultStepRow => CreateContainer<TerminalDefaultStepRowKind>(NoticeID, Body, Slots);
+
 "#,
 	);
 
@@ -640,7 +697,7 @@ export interface TerminalDefaultStepRow {
 		r#"const DecodeTerminalDefaultStepRow = (Values: readonly [number, number, number, number, number, number, number]): TerminalDefaultStepRow => {
 	const [Platform, Order, Kind, Value, Profile, Name, Upstream] = Values;
 
-	return {
+	const Body: TerminalDefaultStepBody = {
 		Platform: TerminalRegistryStrings[Platform]! as TerminalPlatform,
 		Order,
 		Kind: TerminalRegistryStrings[Kind]! as TerminalDefaultStepKind,
@@ -649,6 +706,8 @@ export interface TerminalDefaultStepRow {
 		Name: TerminalRegistryStrings[Name]!,
 		Upstream: TerminalRegistryStrings[Upstream]!,
 	};
+
+	return CreateTerminalDefaultStepRow(`TerminalDefaultStep:${Body.Platform}:${Body.Order}`, Body);
 };"#,
 	);
 
@@ -664,7 +723,7 @@ export type TerminalEnvironmentLayer =
 	| "Nonce"
 	| "Launch";
 
-export interface TerminalEnvironmentRow {
+export interface TerminalEnvironmentBody {
 	readonly Key: string;
 
 	readonly Symbol: string;
@@ -682,6 +741,16 @@ export interface TerminalEnvironmentRow {
 	readonly Upstream: string;
 }
 
+export interface TerminalEnvironmentRowKind extends Kind {
+	readonly Body: TerminalEnvironmentBody;
+	readonly Name: "TerminalEnvironmentRow";
+	readonly Facets: NoFacets;
+}
+
+export type TerminalEnvironmentRow = Container<TerminalEnvironmentRowKind>;
+
+export const CreateTerminalEnvironmentRow = (NoticeID: NoticeID, Body: TerminalEnvironmentBody, Slots: ContainerSlots<TerminalEnvironmentRowKind> = {}): TerminalEnvironmentRow => CreateContainer<TerminalEnvironmentRowKind>(NoticeID, Body, Slots);
+
 "#);
 
 	Push_Table(
@@ -693,7 +762,7 @@ export interface TerminalEnvironmentRow {
 		r#"const DecodeTerminalEnvironmentRow = (Values: readonly [number, number, number, number, number, number, 0 | 1, number]): TerminalEnvironmentRow => {
 	const [Key, Symbol, Value, Kind, Layer, Platform, Implemented, Upstream] = Values;
 
-	return {
+	const Body: TerminalEnvironmentBody = {
 		Key: TerminalRegistryStrings[Key]!,
 		Symbol: TerminalRegistryStrings[Symbol]!,
 		Value: TerminalRegistryStrings[Value]!,
@@ -703,6 +772,8 @@ export interface TerminalEnvironmentRow {
 		Implemented: Implemented === 1,
 		Upstream: TerminalRegistryStrings[Upstream]!,
 	};
+
+	return CreateTerminalEnvironmentRow(`TerminalEnvironment:${Body.Symbol}`, Body);
 };"#,
 	);
 
@@ -736,7 +807,7 @@ export type TerminalOSCAction =
 
 export type TerminalOSCNonce = "None" | "Optional" | "Required";
 
-export interface TerminalOSCRow {
+export interface TerminalOSCBody {
 	readonly Protocol: TerminalOSCProtocol;
 
 	readonly Ps: number;
@@ -760,6 +831,16 @@ export interface TerminalOSCRow {
 	readonly Upstream: string;
 }
 
+export interface TerminalOSCRowKind extends Kind {
+	readonly Body: TerminalOSCBody;
+	readonly Name: "TerminalOSCRow";
+	readonly Facets: NoFacets;
+}
+
+export type TerminalOSCRow = Container<TerminalOSCRowKind>;
+
+export const CreateTerminalOSCRow = (NoticeID: NoticeID, Body: TerminalOSCBody, Slots: ContainerSlots<TerminalOSCRowKind> = {}): TerminalOSCRow => CreateContainer<TerminalOSCRowKind>(NoticeID, Body, Slots);
+
 "#,
 	);
 
@@ -772,7 +853,7 @@ export interface TerminalOSCRow {
 		r#"const DecodeTerminalOSCRow = (Values: readonly [number, number, number, number, number, number, number, number, number, 0 | 1, number]): TerminalOSCRow => {
 	const [Protocol, Ps, Code, LandCode, Symbol, Action, Format, LandFormat, Nonce, Handled, Upstream] = Values;
 
-	return {
+	const Body: TerminalOSCBody = {
 		Protocol: TerminalRegistryStrings[Protocol]! as TerminalOSCProtocol,
 		Ps,
 		Code: TerminalRegistryStrings[Code]!,
@@ -785,13 +866,15 @@ export interface TerminalOSCRow {
 		Handled: Handled === 1,
 		Upstream: TerminalRegistryStrings[Upstream]!,
 	};
+
+	return CreateTerminalOSCRow(`TerminalOSC:${Body.Ps}:${Body.Code}`, Body);
 };"#,
 	);
 
 	Out.push_str(
 		r#"export type TerminalPTYStatus = "Implemented" | "UpstreamOnly" | "Removed";
 
-export interface TerminalPTYBackendRow {
+export interface TerminalPTYBackendBody {
 	readonly ID: string;
 
 	readonly Symbol: string;
@@ -807,6 +890,16 @@ export interface TerminalPTYBackendRow {
 	readonly Upstream: string;
 }
 
+export interface TerminalPTYBackendRowKind extends Kind {
+	readonly Body: TerminalPTYBackendBody;
+	readonly Name: "TerminalPTYBackendRow";
+	readonly Facets: NoFacets;
+}
+
+export type TerminalPTYBackendRow = Container<TerminalPTYBackendRowKind>;
+
+export const CreateTerminalPTYBackendRow = (NoticeID: NoticeID, Body: TerminalPTYBackendBody, Slots: ContainerSlots<TerminalPTYBackendRowKind> = {}): TerminalPTYBackendRow => CreateContainer<TerminalPTYBackendRowKind>(NoticeID, Body, Slots);
+
 "#,
 	);
 
@@ -819,7 +912,7 @@ export interface TerminalPTYBackendRow {
 		r#"const DecodeTerminalPTYBackendRow = (Values: readonly [number, number, number, number, number, number, number]): TerminalPTYBackendRow => {
 	const [ID, Symbol, Status, Platforms, Owner, Spawn, Upstream] = Values;
 
-	return {
+	const Body: TerminalPTYBackendBody = {
 		ID: TerminalRegistryStrings[ID]!,
 		Symbol: TerminalRegistryStrings[Symbol]!,
 		Status: TerminalRegistryStrings[Status]! as TerminalPTYStatus,
@@ -828,6 +921,8 @@ export interface TerminalPTYBackendRow {
 		Spawn: TerminalRegistryStrings[Spawn]!,
 		Upstream: TerminalRegistryStrings[Upstream]!,
 	};
+
+	return CreateTerminalPTYBackendRow(`TerminalPTYBackend:${Body.ID}`, Body);
 };"#,
 	);
 
@@ -847,7 +942,7 @@ export type TerminalPersistenceValueType =
 	| "Array"
 	| "Dynamic";
 
-export interface TerminalPersistenceRow {
+export interface TerminalPersistenceBody {
 	readonly ID: string;
 
 	readonly Symbol: string;
@@ -871,6 +966,16 @@ export interface TerminalPersistenceRow {
 	readonly Upstream: string;
 }
 
+export interface TerminalPersistenceRowKind extends Kind {
+	readonly Body: TerminalPersistenceBody;
+	readonly Name: "TerminalPersistenceRow";
+	readonly Facets: NoFacets;
+}
+
+export type TerminalPersistenceRow = Container<TerminalPersistenceRowKind>;
+
+export const CreateTerminalPersistenceRow = (NoticeID: NoticeID, Body: TerminalPersistenceBody, Slots: ContainerSlots<TerminalPersistenceRowKind> = {}): TerminalPersistenceRow => CreateContainer<TerminalPersistenceRowKind>(NoticeID, Body, Slots);
+
 "#,
 	);
 
@@ -883,7 +988,7 @@ export interface TerminalPersistenceRow {
 		r#"const DecodeTerminalPersistenceRow = (Values: readonly [number, number, number, number, number, number, readonly number[], number, 0 | 1, number, number]): TerminalPersistenceRow => {
 	const [ID, Symbol, Key, Kind, ValueType, Default, EnumValues, Scope, Implemented, Owner, Upstream] = Values;
 
-	return {
+	const Body: TerminalPersistenceBody = {
 		ID: TerminalRegistryStrings[ID]!,
 		Symbol: TerminalRegistryStrings[Symbol]!,
 		Key: TerminalRegistryStrings[Key]!,
@@ -896,6 +1001,8 @@ export interface TerminalPersistenceRow {
 		Owner: TerminalRegistryStrings[Owner]!,
 		Upstream: TerminalRegistryStrings[Upstream]!,
 	};
+
+	return CreateTerminalPersistenceRow(`TerminalPersistence:${Body.ID}`, Body);
 };"#,
 	);
 
@@ -993,7 +1100,7 @@ const FindTerminalRow = <Row,>(Rows: readonly Row[], Order: readonly number[], K
 
 export const FindTerminalShellByID = (
 	ID: string,
-): TerminalShellRow | undefined => FindTerminalRow(TerminalShells, TerminalShellOrder, ID, (Each) => Each.ID);
+): TerminalShellRow | undefined => FindTerminalRow(TerminalShells, TerminalShellOrder, ID, (Each) => Each.Body.ID);
 
 export const FindTerminalShell = (
 	Name: string,
@@ -1002,33 +1109,33 @@ export const FindTerminalShell = (
 
 	return TerminalShells.find(
 		(Each) =>
-			Each.ID === Normalized || Each.Aliases.includes(Normalized),
+			Each.Body.ID === Normalized || Each.Body.Aliases.includes(Normalized),
 	);
 };
 
 export const FindTerminalProfile = (
 	Name: string,
-): TerminalProfileRow | undefined => FindTerminalRow(TerminalProfiles, TerminalProfileOrder, Name, (Each) => Each.Name);
+): TerminalProfileRow | undefined => FindTerminalRow(TerminalProfiles, TerminalProfileOrder, Name, (Each) => Each.Body.Name);
 
 export const TerminalDefaultStepsFor = (
 	Platform: TerminalOperatingPlatform,
 ): readonly TerminalDefaultStepRow[] =>
 	TerminalDefaultSteps
 		.filter(
-			(Each) => Each.Platform === Platform && Each.Kind !== "Fallback",
+			(Each) => Each.Body.Platform === Platform && Each.Body.Kind !== "Fallback",
 		)
-		.sort((First, Second) => First.Order - Second.Order);
+		.sort((First, Second) => First.Body.Order - Second.Body.Order);
 
 export const TerminalFallbackFor = (
 	Platform: TerminalOperatingPlatform,
 ): TerminalDefaultStepRow | undefined =>
 	TerminalDefaultSteps.find(
-		(Each) => Each.Platform === Platform && Each.Kind === "Fallback",
+		(Each) => Each.Body.Platform === Platform && Each.Body.Kind === "Fallback",
 	);
 
 export const FindTerminalEnvironmentRow = (
 	Symbol: string,
-): TerminalEnvironmentRow | undefined => FindTerminalRow(TerminalEnvironmentRows, TerminalEnvironmentOrder, Symbol, (Each) => Each.Symbol);
+): TerminalEnvironmentRow | undefined => FindTerminalRow(TerminalEnvironmentRows, TerminalEnvironmentOrder, Symbol, (Each) => Each.Body.Symbol);
 
 export const FindTerminalOSCRow = (
 	Ps: number,
@@ -1036,16 +1143,16 @@ export const FindTerminalOSCRow = (
 ): TerminalOSCRow | undefined =>
 	TerminalOSCRows.find(
 		(Each) =>
-			Each.Ps === Ps && (Each.Code === Code || Each.LandCode === Code),
+			Each.Body.Ps === Ps && (Each.Body.Code === Code || Each.Body.LandCode === Code),
 	);
 
 export const FindTerminalPTYBackend = (
 	ID: string,
-): TerminalPTYBackendRow | undefined => FindTerminalRow(TerminalPTYBackends, TerminalPTYOrder, ID, (Each) => Each.ID);
+): TerminalPTYBackendRow | undefined => FindTerminalRow(TerminalPTYBackends, TerminalPTYOrder, ID, (Each) => Each.Body.ID);
 
 export const FindTerminalPersistenceRow = (
 	ID: string,
-): TerminalPersistenceRow | undefined => FindTerminalRow(TerminalPersistenceRows, TerminalPersistenceOrder, ID, (Each) => Each.ID);"#,
+): TerminalPersistenceRow | undefined => FindTerminalRow(TerminalPersistenceRows, TerminalPersistenceOrder, ID, (Each) => Each.Body.ID);"#,
 	);
 
 	Out.push_str("\n\nexport * from \"./TerminalRegistry/Constants.js\";\n");

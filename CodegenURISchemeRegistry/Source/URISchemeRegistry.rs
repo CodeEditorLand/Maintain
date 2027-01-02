@@ -6,7 +6,10 @@
 //!   `Common::URI::Scheme::Table::Rows`, render the typed Rust projection
 //!   `Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs`,
 //!   render the TypeScript projection
-//!   `Element/Common/TypeScript/Generated/URISchemeRegistry.ts`, render the
+//!   `Element/Common/TypeScript/Generated/URISchemeRegistry.ts` as canonical
+//!   `Container<URISchemeRowKind>` rows (Body, Kind, alias, Create, packed
+//!   Decode returning a Container row and Body-reading find/policy helpers),
+//!   render the
 //!   compact scheme-symbol and policy-predicate module
 //!   `Element/Common/TypeScript/Generated/URISchemeRegistry/Constants.ts`
 //!   re-exported by that projection, write each only when its bytes differ and
@@ -111,7 +114,8 @@ fn Render_TypeScript(Rows: &[Common::URI::Scheme::Row::Row]) -> String {
  * # URISchemeRegistry: generated URI-scheme, authority/path, handler and origin policy table
  *
  * Projected from `Common::URI::Scheme::Table` by `Maintain Codegen URISchemeRegistry`.
- * Do not edit by hand. The scheme symbol constants and compact policy predicate sets live in
+ * Do not edit by hand. Canonical `Container<URISchemeRowKind>` rows: NoticeID + Body.
+ * The scheme symbol constants and compact policy predicate sets live in
  * `URISchemeRegistry/Constants.ts` and are re-exported here for existing consumers.
  */
 
@@ -152,7 +156,7 @@ export type URISchemeOrigin = "extHost" | "wind" | "mountain" | "test" | "native
 
 export type URISchemeNavigation = "Allow" | "LoopbackOnly" | "CustomRegistered";
 
-export interface URISchemeRow {
+export interface URISchemeBody {
 	readonly Scheme: string;
 
 	readonly Symbol: string;
@@ -178,9 +182,18 @@ export interface URISchemeRow {
 	readonly Docs: string;
 }
 
-export const URISchemes: readonly URISchemeRow[] = [
+export interface URISchemeRowKind extends Kind {
+	readonly Body: URISchemeBody;
+	readonly Name: "URISchemeRow";
+	readonly Facets: NoFacets;
+}
+
+export type URISchemeRow = Container<URISchemeRowKind>;
+
+export const CreateURISchemeRow = (NoticeID: NoticeID, Body: URISchemeBody, Slots: ContainerSlots<URISchemeRowKind> = {}): URISchemeRow => CreateContainer<URISchemeRowKind>(NoticeID, Body, Slots);
+
 "#;
-		Eliminated
+		format!("{}{}", Common::Generated::TS_Container_Import, Eliminated)
 	});
 
 	let mut Pool: Vec<String> = Vec::new();
@@ -289,7 +302,7 @@ export const URISchemes: readonly URISchemeRow[] = [
 
 	Out.push_str("];\n\n");
 
-	Out.push_str("const DecodeURISchemeRow = (Values: readonly [number, number, number, number, number, number, number, readonly number[], readonly number[], number, 0 | 1, number]): URISchemeRow => {\n\tconst [Scheme, Symbol, Family, Match, Authority, Path, Owner, Capabilities, Origins, Navigation, Reserved, Docs] = Values;\n\n\treturn {\n\t\tScheme: URISchemeStrings[Scheme]!,\n\t\tSymbol: URISchemeStrings[Symbol]!,\n\t\tFamily: URISchemeStrings[Family]! as URISchemeFamily,\n\t\tMatch: URISchemeStrings[Match]! as URISchemeMatch,\n\t\tAuthority: URISchemeStrings[Authority]! as URISchemeAuthority,\n\t\tPath: URISchemeStrings[Path]! as URISchemePath,\n\t\tOwner: URISchemeStrings[Owner]!,\n\t\tCapabilities: Capabilities.map((Each) => URISchemeStrings[Each]! as URISchemeCapability),\n\t\tOrigins: Origins.map((Each) => URISchemeStrings[Each]! as URISchemeOrigin),\n\t\tNavigation: URISchemeStrings[Navigation]! as URISchemeNavigation,\n\t\tReserved: Reserved === 1,\n\t\tDocs: URISchemeStrings[Docs]!,\n\t};\n};\n\nexport const URISchemes: readonly URISchemeRow[] = URISchemeRowsValues.map(DecodeURISchemeRow);\n\n");
+	Out.push_str("const DecodeURISchemeRow = (Values: readonly [number, number, number, number, number, number, number, readonly number[], readonly number[], number, 0 | 1, number]): URISchemeRow => {\n\tconst [Scheme, Symbol, Family, Match, Authority, Path, Owner, Capabilities, Origins, Navigation, Reserved, Docs] = Values;\n\n\tconst Body: URISchemeBody = {\n\t\tScheme: URISchemeStrings[Scheme]!,\n\t\tSymbol: URISchemeStrings[Symbol]!,\n\t\tFamily: URISchemeStrings[Family]! as URISchemeFamily,\n\t\tMatch: URISchemeStrings[Match]! as URISchemeMatch,\n\t\tAuthority: URISchemeStrings[Authority]! as URISchemeAuthority,\n\t\tPath: URISchemeStrings[Path]! as URISchemePath,\n\t\tOwner: URISchemeStrings[Owner]!,\n\t\tCapabilities: Capabilities.map((Each) => URISchemeStrings[Each]! as URISchemeCapability),\n\t\tOrigins: Origins.map((Each) => URISchemeStrings[Each]! as URISchemeOrigin),\n\t\tNavigation: URISchemeStrings[Navigation]! as URISchemeNavigation,\n\t\tReserved: Reserved === 1,\n\t\tDocs: URISchemeStrings[Docs]!,\n\t};\n\n\treturn CreateURISchemeRow(`URIScheme:${Body.Scheme}`, Body);\n};\n\nexport const URISchemes: readonly URISchemeRow[] = URISchemeRowsValues.map(DecodeURISchemeRow);\n\n");
 
 	let mut Exact_Order: Vec<usize> = (0..Rows.len())
 		.filter(|Index| format!("{:?}", Rows[*Index].Match) == "Exact")
@@ -329,8 +342,8 @@ export const URISchemes: readonly URISchemeRow[] = [
 	while (Low <= High) {
 		const Middle = (Low + High) >>> 1;
 		const Row = URISchemes[URISchemeExactOrder[Middle]!]!;
-		if (Row.Scheme === Scheme) return Row;
-		if (Row.Scheme < Scheme) Low = Middle + 1;
+		if (Row.Body.Scheme === Scheme) return Row;
+		if (Row.Body.Scheme < Scheme) Low = Middle + 1;
 		else High = Middle - 1;
 	}
 	return undefined;
@@ -339,7 +352,7 @@ export const URISchemes: readonly URISchemeRow[] = [
 const FindPrefix = (Scheme: string): URISchemeRow | undefined => {
 	for (const Index of URISchemePrefixOrder) {
 		const Row = URISchemes[Index]!;
-		if (Row.Match === "Prefix" && Row.Scheme.endsWith("*") && Scheme.startsWith(Row.Scheme.slice(0, -1))) return Row;
+		if (Row.Body.Match === "Prefix" && Row.Body.Scheme.endsWith("*") && Scheme.startsWith(Row.Body.Scheme.slice(0, -1))) return Row;
 	}
 	return undefined;
 };
@@ -355,7 +368,7 @@ export const FindURISchemeRow = (Scheme: string): URISchemeRow => {
 export const URISchemeOriginAllows = (
 	Scheme: string,
 	Origin: URISchemeOrigin,
-): boolean => FindURISchemeRow(Scheme).Origins.includes(Origin);
+): boolean => FindURISchemeRow(Scheme).Body.Origins.includes(Origin);
 
 export const URISchemeNavigationAllows = (
 	Scheme: string,
@@ -366,9 +379,9 @@ export const URISchemeNavigationAllows = (
 
 	const Row = FindURISchemeRow(Normalized);
 
-	if (Row.Navigation === "Allow") return true;
+	if (Row.Body.Navigation === "Allow") return true;
 
-	if (Row.Navigation === "LoopbackOnly") {
+	if (Row.Body.Navigation === "LoopbackOnly") {
 		return Host === "localhost" || Host === "127.0.0.1" || Host === "::1";
 	}
 
@@ -382,15 +395,15 @@ export const ValidateURISchemeAuthorityPath = (
 ): boolean => {
 	const Row = FindURISchemeRow(Scheme);
 
-	if (Row.Authority === "Required" && Authority.length === 0) return false;
+	if (Row.Body.Authority === "Required" && Authority.length === 0) return false;
 
-	if (Row.Authority === "Forbidden" && Authority.length > 0) return false;
+	if (Row.Body.Authority === "Forbidden" && Authority.length > 0) return false;
 
-	if (Row.Path === "Absolute") {
+	if (Row.Body.Path === "Absolute") {
 		return Path.startsWith("/") || /^[A-Za-z]:[\\/]/.test(Path);
 	}
 
-	if (Row.Path === "Opaque") {
+	if (Row.Body.Path === "Opaque") {
 		return Path.length > 0 && !Path.startsWith("/");
 	}
 
