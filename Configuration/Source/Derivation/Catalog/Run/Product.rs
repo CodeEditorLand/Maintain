@@ -8,6 +8,4 @@
 //!
 //! - Declaration-only category router.
 
-pub mod SelfSolution;
-
 pub mod Functionality;

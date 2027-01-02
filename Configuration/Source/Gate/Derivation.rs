@@ -13,8 +13,6 @@
 //!     invariant.
 //!   - `FeatureCoverageCheck`: `FeatureCoverage::Validate::Check` derives the
 //!     taxonomy and coverage cells and reports no non-Ok invariant.
-//!   - `ConformanceGate`: the recorded Reactor conformance rows and their
-//!     checked-in canonical certificate match a fresh derivation.
 //!   - `FeatureConformanceGate`: `FeatureConformance::Gate::Check` derives the
 //!     feature x strategy x flavor matrix and checks invariants/freshness.
 //!   - `ReactorDescriptorsCheck`: the descriptor metadata and canonical routing
@@ -208,42 +206,6 @@ pub(crate) fn Feature_Coverage_Check(
 	}
 
 	Err(Summarize("feature coverage invariants", Problems))
-}
-
-/// `Maintain.Conformance`: the recorded conformance rows are
-/// internally consistent and their checked-in canonical certificate matches a
-/// fresh derivation. Recorded verdicts are attested, never re-executed.
-pub(crate) fn Conformance_Gate(Root: &std::path::Path) -> Result<(), String> {
-	let Machine = Hosted::Derivation::Machine::New();
-
-	let Input =
-		crate::Derivation::Conformance::Input { Root: Root.to_path_buf() };
-
-	let Derived = Machine
-		.Derive::<crate::Derivation::Conformance::Domain>(&Input)
-		.map_err(|Why| Why.to_string())?;
-
-	let mut Problems: Vec<String> = Derived.Value.Problems.clone();
-
-	let Checked = Machine
-		.Check::<crate::Derivation::Conformance::Domain>(&Input)
-		.map_err(|Why| Why.to_string())?;
-
-	for Each in Checked {
-		if Each.Changed {
-			Problems.push(format!(
-				"stale or missing certificate {}: regenerate with `{}`",
-				Each.Path.display(),
-				crate::Derivation::Conformance::Regen_Command
-			));
-		}
-	}
-
-	if Problems.is_empty() {
-		return Ok(());
-	}
-
-	Err(Summarize("conformance", Problems))
 }
 
 /// `Validate::Run_Gated`: the whole validator registry, failing only on

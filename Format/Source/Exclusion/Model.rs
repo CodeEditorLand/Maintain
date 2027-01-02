@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Group`: the closed exclusion category of a `Rule`; `All` is the canonical
-//!   projection order, `Title()` names the category in `rustfmt.toml` comments
-//!   and `Comment()` is the `.prettierignore` section prose.
+//! - `Group`: the closed exclusion category of a `Rule`, declared once by
+//!   `Define_Exclusion_Group!` from one row per category: the enum, `All` (the
+//!   canonical projection order), `Title()` (the `rustfmt.toml` comment name)
+//!   and `Comment()` (the `.prettierignore` section prose) all come from that
+//!   one declaration.
 //! - `Rule`: one exclusion concept with its exact projection into
 //!   `.prettierignore` (`Prettier`), `rustfmt.toml` (`Rustfmt`),
 //!   `.vscode/settings.json` (`Files_Exclude`, `Watcher_Exclude`,
@@ -118,7 +120,6 @@ Define_Exclusion_Group! {
 		Title: "Format walk fences",
 		Comment: "Format walk fences",
 	},
-
 }
 
 /// One exclusion concept with every consumer projection.

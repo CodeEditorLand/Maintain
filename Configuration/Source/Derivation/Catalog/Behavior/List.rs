@@ -37,10 +37,6 @@ pub(crate) fn Fn() -> Vec<super::Struct::Struct> {
 
 		super::Provenance::RestFacts::Fn(),
 
-		super::Provenance::ContributionGraph::Fn(),
-
-		super::Provenance::Conformance::Fn(),
-
 		super::Provenance::LanguageAssociations::Fn(),
 
 		super::Provenance::AssetTables::Fn(),
@@ -60,8 +56,6 @@ pub(crate) fn Fn() -> Vec<super::Struct::Struct> {
 		super::Policy::Ownership::Fn(),
 
 		super::Policy::WorkspaceTopology::Fn(),
-
-		super::Product::SelfSolution::Fn(),
 
 		super::Product::Functionality::Fn(),
 

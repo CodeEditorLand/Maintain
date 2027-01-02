@@ -7,8 +7,9 @@
 //!   any projection, a duplicate `.prettierignore` pattern, `rustfmt.toml`
 //!   entry, `files.watcherExclude` key, `files.exclude` or `search.exclude`
 //!   key, `formatFiles.excludedFolders` entry or Format walk prune name, a
-//!   duplicate walk suffix or vendored rule, and a group with a prettier
-//!   projection but no comment prose.
+//!   duplicate walk suffix or vendored rule, and a group whose title is empty,
+//!   whose comment prose is empty, or whose comment prose does not open with
+//!   its title.
 //! - `MUST` run before every projection (`Project::Fn` calls it first) so an
 //!   inconsistent descriptor is refused instead of overwriting the mirrors.
 //!
@@ -23,6 +24,32 @@
 ///
 /// Returns the first violated descriptor invariant as a message.
 pub fn Fn() -> Result<(), String> { Check(super::Source::Rules()) }
+
+/// Validate one group's title and comment prose pair.
+///
+/// # Errors
+///
+/// Returns `Err` when the title is empty, the comment prose is empty, or the
+/// comment prose does not open with the title line.
+pub fn Check_Prose(Title: &str, Comment: &str) -> Result<(), String> {
+	if Title.trim().is_empty() {
+		return Err(String::from("exclusion descriptor: group title is empty"));
+	}
+
+	if Comment.trim().is_empty() {
+		return Err(format!(
+			"exclusion descriptor: group `{Title}` has no comment prose"
+		));
+	}
+
+	if Comment.split('\n').next().unwrap_or("") != Title {
+		return Err(format!(
+			"exclusion descriptor: group `{Title}` comment prose does not open with its title"
+		));
+	}
+
+	Ok(())
+}
 
 /// Validate one exclusion descriptor rule slice. The authored source is the
 /// only production caller; negative controls pass mutated slices.
@@ -185,16 +212,7 @@ pub fn Check(Rules: &[super::Model::Rule]) -> Result<(), String> {
 	}
 
 	for Group in super::Model::Group::All {
-		if Rules
-			.iter()
-			.any(|Each| Each.Group == *Group && !Each.Prettier.is_empty())
-			&& Group.Comment().trim().is_empty()
-		{
-			return Err(format!(
-				"exclusion descriptor: group `{}` has a prettier projection without comment prose",
-				Group.Title()
-			));
-		}
+		Check_Prose(Group.Title(), Group.Comment())?;
 	}
 
 	Ok(())

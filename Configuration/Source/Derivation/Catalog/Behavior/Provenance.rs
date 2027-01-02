@@ -12,10 +12,6 @@ pub mod Provenance;
 
 pub mod RestFacts;
 
-pub mod ContributionGraph;
-
-pub mod Conformance;
-
 pub mod LanguageAssociations;
 
 pub mod AssetTables;
