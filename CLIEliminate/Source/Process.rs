@@ -15,8 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Collect` is the only directory
-//!   reader and `Run` owns the totals.
+//! - Nothing at this level: declaration file; `Collect` and `Workspace`
+//!   read the tree and `Run` owns the totals.
 //!
 //! Because: matching, discovery and rewriting fail for different reasons, so
 //! each is its own file.

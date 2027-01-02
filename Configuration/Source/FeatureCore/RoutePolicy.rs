@@ -20,10 +20,24 @@
 //!   (stock/automatic 1:1), `NativeGlue` (a shared Land host owner) or
 //!   `Disabled` with a non-empty reason; an unknown capability, feature, route
 //!   dimension, owner or value is an error, never a silent fallback.
+//! - Restored registry capabilities classify on Land routes by their declared
+//!   domain and strategy: Mountain-default `RustNativeHostBoundary`
+//!   capabilities (`Clipboard`, `OpenExternal`, `IPC`, `Terminal`, `SCM`,
+//!   `Debug`, `LanguageFeatures`, `Search`, `OutputChannel`, `NativeHost`,
+//!   `TreeView`, `Storage`, `Model`, `Auth`, `Encryption`) are
+//!   `NativeGlue`/`Mountain`; stock workbench capabilities (`Configuration`,
+//!   `Diagnostics`, `DocumentMirror`) are `Stock`/`Sky`; stock extension-host
+//!   capabilities (`ExtensionActivation`, `ExtensionScan`, `ModuleCache`) are
+//!   `Stock`/`Cocoon`; `Telemetry` is `Stock`/`Mist`; `Tasks` is value-aware
+//!   (`Node` is the stock external service, `Mountain` the Land host boundary
+//!   and `WebSocket` the stock host tier with the Mountain owner). These match
+//!   `FeatureCore::Service::Host_Of`/`Owner_For_Value` and leave Rest-kind
+//!   routes on the `Stock`/`Upstream` fallback.
 //! - `Host_Owner`: the route-conditioned host/owner pair consumed by
 //!   `FeatureCore::ProfileSurfaces` so a Rest-kind profile (Shell `Browser`/
 //!   `Node`) never claims a Land Rust host and a Tauri/Electron profile names
-//!   the shared host owner it compiles.
+//!   the shared host owner it compiles; a stock external cell (`Tasks=Node`)
+//!   reports `Host_External`/`External`.
 //! - `Problems(Profiles)` / `Matrix_Problems(Matrix)` / `Claim_Problems`: the
 //!   gate findings: full capability/feature/command cell coverage, closed cell
 //!   classes, disabled reasons, known owners, route-dimension validity and
@@ -60,6 +74,10 @@ pub const Verification_Static: &str = "Static";
 /// Owner label of every stock upstream cell (stock VS Code host workbench,
 /// Node server, ServerNode extension host and ServerWS transport).
 pub const Owner_Upstream: &str = "Upstream";
+
+/// Owner label of an external service capability (the stock Node/Cocoon
+/// `Tasks` service with `TierGate::External`).
+pub const Owner_External: &str = "External";
 
 /// The four extension command paths every variant must classify.
 pub const Command_Paths: [&str; 4] = [
@@ -533,6 +551,89 @@ pub fn Capability_Cell(
 					))
 				},
 
+				"Clipboard" | "OpenExternal" | "IPC" | "Terminal" | "SCM"
+				| "Debug" | "LanguageFeatures" | "Search" | "OutputChannel"
+				| "NativeHost" | "TreeView" | "Storage" | "Model" | "Auth"
+				| "Encryption" => {
+					Ok((
+						Class_NativeGlue,
+						"Mountain",
+						format!(
+							"Land Mountain {Name} host boundary (Tier{Name}={Value})"
+						),
+					))
+				},
+
+				"Configuration" | "Diagnostics" | "DocumentMirror" => {
+					Ok((
+						Class_Stock,
+						"Sky",
+						format!(
+							"upstream workbench {Name} shim in the Sky renderer (Tier{Name}={Value})"
+						),
+					))
+				},
+
+				"ExtensionActivation" | "ExtensionScan" | "ModuleCache" => {
+					Ok((
+						Class_Stock,
+						"Cocoon",
+						format!(
+							"upstream extension-host {Name} shim in Cocoon (Tier{Name}={Value})"
+						),
+					))
+				},
+
+				"Telemetry" => {
+					Ok((
+						Class_Stock,
+						"Mist",
+						format!(
+							"upstream telemetry shim with Mist diagnostics owner (TierTelemetry={Value})"
+						),
+					))
+				},
+
+				"Tasks" => {
+					match Value {
+						"Node" => {
+							Ok((
+								Class_Stock,
+								Owner_External,
+								format!(
+									"stock external Tasks service in the Node/Cocoon extension host (TierTasks={Value})"
+								),
+							))
+						},
+
+						"Mountain" => {
+							Ok((
+								Class_NativeGlue,
+								"Mountain",
+								format!(
+									"Land Mountain task host boundary (TierTasks={Value})"
+								),
+							))
+						},
+
+						"WebSocket" => {
+							Ok((
+								Class_Stock,
+								"Mountain",
+								format!(
+									"stock Tasks shim over the WebSocket tier with the Mountain owner (TierTasks={Value})"
+								),
+							))
+						},
+
+						_ => {
+							Err(format!(
+								"route policy: Tasks capability value `{Value}` is not classified"
+							))
+						},
+					}
+				},
+
 				_ => {
 					Err(format!(
 						"route policy: no cell rule for capability `{Name}` on Shell={Shell}"
@@ -544,7 +645,9 @@ pub fn Capability_Cell(
 }
 
 /// The route-conditioned host class and owner of one capability value, used by
-/// `FeatureCore::ProfileSurfaces` instead of the static service plan.
+/// `FeatureCore::ProfileSurfaces` instead of the static service plan. A stock
+/// cell with `Owner_External` (`Tasks=Node`) reports `Host_External`, matching
+/// `FeatureCore::Service::Host_Of`/`Owner_For_Value`.
 ///
 /// # Errors
 ///
@@ -572,7 +675,11 @@ pub fn Host_Owner(
 	)?;
 
 	let Host = if Class == Class_Stock {
-		::FeatureCore::Service::Host_Stock
+		if Owner == Owner_External {
+			::FeatureCore::Service::Host_External
+		} else {
+			::FeatureCore::Service::Host_Stock
+		}
 	} else if Class == Class_NativeGlue {
 		::FeatureCore::Service::Host_Rust
 	} else if Class == Class_Disabled {

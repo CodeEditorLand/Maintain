@@ -120,9 +120,12 @@ fn ingest_reuses_the_rust_tables_and_compiled_descriptors() {
 
 	let Values = &Ingested.Values;
 
-	// 33 Tier.ts capabilities with Key=Capability=Type and sorted allowed
-	// unions.
-	assert_eq!(Values.TierRows.len(), 33);
+	// Every FeatureCore registry capability row with Key=Capability=Type and
+	// sorted allowed unions.
+	assert_eq!(
+		Values.TierRows.len(),
+		::FeatureCore::Registry::Capabilities().len()
+	);
 
 	let IPC = &Values.TierRows["IPC"];
 
@@ -286,11 +289,26 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(Plan["Summary"]["Variants"].as_u64(), Some(672));
 
-	assert_eq!(Plan["Summary"]["Capabilities"].as_u64(), Some(33));
+	let Capability_Count = ::FeatureCore::Registry::Capabilities().len();
+
+	let Tier_Extras = Plan["Summary"]["TierExtras"]
+		.as_array()
+		.map(|Each| Each.len())
+		.unwrap_or(0);
+
+	assert_eq!(
+		Plan["Summary"]["Capabilities"].as_u64(),
+		Some(Capability_Count as u64)
+	);
 
 	assert_eq!(Plan["Summary"]["SharedDefines"].as_u64(), Some(11));
 
-	assert_eq!(Plan["Summary"]["DefinesPerProfile"].as_u64(), Some(84));
+	// Shared defines + two tier defines per capability, Shim and TierExtras
+	// row + the three route maps.
+	assert_eq!(
+		Plan["Summary"]["DefinesPerProfile"].as_u64(),
+		Some((11 + 2 * (Capability_Count + 1 + Tier_Extras) + 3) as u64)
+	);
 
 	assert_eq!(Plan["Summary"]["RoutePrefixes"].as_u64(), Some(98));
 

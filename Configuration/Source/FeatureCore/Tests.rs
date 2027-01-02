@@ -1040,22 +1040,18 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 		Aligned.Detail
 	);
 
-	// Source-side pin for the stale generated Tasks row: a capability with a
-	// Node tier default and a native strategy is rejected unless a typed
-	// rationale explains why a Rust host runs a Node-routed tier. The stock
-	// TypeScript/Node Tasks service keeps no capability row here.
+	// Source-side pin for the restored Tasks capability: a Node-default
+	// capability with a native strategy is rejected unless a typed rationale
+	// explains why a Rust host runs a Node-routed tier. The declared Tasks row
+	// is the stock TypeScript/Node external service and carries no rationale.
 	let mut Tasks: Vec<CapabilityRow> = Capabilities.to_vec();
 
-	Tasks.push(
-		CapabilityRow::New(
-			"Tasks",
-			"Host",
-			"Node",
-			&["Node"],
-			"task execution host tier",
-		)
-		.Strategy(Strategy::RustNativeHostBoundary),
-	);
+	let Task_Row = Tasks
+		.iter_mut()
+		.find(|Each| Each.Name == "Tasks")
+		.expect("restored Tasks capability row");
+
+	Task_Row.Strategy = Strategy::RustNativeHostBoundary;
 
 	let (Invariants, _) =
 		Validate::Fn(Registry::Features(), &Tasks, &Profiles, &Manifests());
@@ -1195,16 +1191,42 @@ fn Service_Plan_And_Surface_Classification_Agree_For_Current_Capabilities() {
 		"one service plan row per declared capability, in registry order"
 	);
 
-	assert!(
-		!Rows.iter().any(|Row| Row.Service == "Tasks"),
-		"Tasks is owned by the stock TypeScript/Node Tasks service (MountainIPCInvoke.rs:5484-5490) and has no capability row"
-	);
-
 	let Row_Of = |Name: &str| {
 		Rows.iter()
 			.find(|Row| Row.Service == Name)
 			.unwrap_or_else(|| panic!("missing service plan row `{Name}`"))
 	};
+
+	// The restored Tasks capability is one service-plan row, classified as the
+	// stock external service rather than a Rust host.
+	let Task_Row = Row_Of("Tasks");
+
+	assert_eq!(Task_Row.Domain, "Host", "Tasks domain");
+
+	assert_eq!(Task_Row.TierDefault, "Node", "Tasks tier default");
+
+	assert_eq!(Task_Row.Host, "ExternalService", "Tasks host");
+
+	assert_eq!(Task_Row.Owner, "External", "Tasks owner");
+
+	assert!(
+		Task_Row.OwnerCrate.is_empty(),
+		"Tasks has no owning crate: {}",
+		Task_Row.OwnerCrate
+	);
+
+	assert_eq!(
+		Task_Row.Strategy, "upstream-typescript-shim",
+		"Tasks strategy"
+	);
+
+	assert_eq!(Task_Row.TierGate.as_str(), "external", "Tasks TierGate");
+
+	assert!(
+		!Task_Row.FollowUp.starts_with("Rust-eligible:"),
+		"Tasks is not a Rust-eligible service: {}",
+		Task_Row.FollowUp
+	);
 
 	for (Name, Domain, Tier, Host, Owner, Strategy_Key, Operation_Class) in [
 		(
@@ -1397,4 +1419,110 @@ fn Service_Plan_And_Surface_Classification_Agree_For_Current_Capabilities() {
 			"strategy key round-trip"
 		);
 	}
+}
+
+#[test]
+fn Route_Policy_Classifies_Restored_Capabilities_And_Tasks_Host() {
+	let Restored = [
+		"Configuration",
+		"Diagnostics",
+		"Clipboard",
+		"OpenExternal",
+		"DocumentMirror",
+		"ExtensionActivation",
+		"ExtensionScan",
+		"ModuleCache",
+		"Telemetry",
+		"IPC",
+		"Terminal",
+		"SCM",
+		"Debug",
+		"LanguageFeatures",
+		"Search",
+		"OutputChannel",
+		"NativeHost",
+		"TreeView",
+		"Storage",
+		"Model",
+		"Tasks",
+		"Auth",
+		"Encryption",
+	];
+
+	for Name in Restored {
+		let Capability = Registry::Find_Capability(Name)
+			.unwrap_or_else(|| panic!("missing restored capability `{Name}`"));
+
+		for Value in Capability.Values.iter().copied() {
+			let (Host, Owner) = super::RoutePolicy::Host_Owner(
+				"Tauri",
+				"Desktop",
+				"CocoonInProcess",
+				"TauriIPC",
+				Name,
+				Value,
+			)
+			.unwrap_or_else(|Why| panic!("{Name}={Value}: {Why}"));
+
+			let Expected_Host =
+				super::ServicePlan::Host_For_Value(Value, Capability.Strategy);
+
+			assert_eq!(Host, Expected_Host, "{Name}={Value} host");
+
+			assert_eq!(
+				Owner,
+				super::ServicePlan::Owner_For_Value(
+					Capability.Domain,
+					Value,
+					Expected_Host,
+				),
+				"{Name}={Value} owner"
+			);
+
+			let (Rest_Host, Rest_Owner) = super::RoutePolicy::Host_Owner(
+				"Browser",
+				"Desktop",
+				"None",
+				"None",
+				Name,
+				Value,
+			)
+			.unwrap_or_else(|Why| panic!("{Name}={Value} rest route: {Why}"));
+
+			assert_eq!(
+				(Rest_Host, Rest_Owner),
+				("StockTSNode", "Upstream"),
+				"{Name}={Value} rest route keeps the stock upstream fallback"
+			);
+		}
+	}
+
+	for Capability in Registry::Capabilities() {
+		for Value in Capability.Values.iter().copied() {
+			super::RoutePolicy::Host_Owner(
+				"Tauri",
+				"Desktop",
+				"CocoonInProcess",
+				"TauriIPC",
+				Capability.Name,
+				Value,
+			)
+			.unwrap_or_else(|Why| {
+				panic!("{}={Value}: {Why}", Capability.Name)
+			});
+		}
+	}
+
+	assert_eq!(
+		super::RoutePolicy::Host_Owner(
+			"Tauri",
+			"Desktop",
+			"CocoonInProcess",
+			"TauriIPC",
+			"Tasks",
+			"Node",
+		)
+		.expect("Tasks=Node host/owner"),
+		("ExternalService", "External")
+	);
 }

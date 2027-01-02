@@ -960,10 +960,10 @@ pub fn Fn(
 	(Invariants, Gaps)
 }
 
-/// Mountain IPC dispatcher relative to the Land root; its
-/// `TierRoutesToNode` calls are the tier gates checked against
-/// `TierGate::Routed`.
-pub const Tier_Routing_Source: &str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs";
+/// Mountain IPC dispatcher rows relative to the Land root; their
+/// `FamilyRoutesToNode`/`TierRoutesToNode` gates are the tier gates checked
+/// against `TierGate::Routed`.
+pub const Tier_Routing_Source: &str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke/DispatchRows.rs";
 
 /// Tier resolver relative to the Land root; it must derive the fallback from
 /// the generated FeatureCore capability default.

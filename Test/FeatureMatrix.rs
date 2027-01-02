@@ -120,7 +120,10 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 		Matrix.Counts.Features
 	);
 
-	assert_eq!(Matrix.Counts.Capabilities, 33);
+	assert_eq!(
+		Matrix.Counts.Capabilities,
+		::FeatureCore::Registry::Capabilities().len()
+	);
 
 	assert_eq!(Matrix.Knowledge.Counts.get("services"), Some(&817));
 
@@ -184,7 +187,10 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 		vec!["MistWebSocket"]
 	);
 
-	assert!(Core.Profiles.iter().all(|Each| Each.Capabilities.len() == 33));
+	assert!(Core.Profiles.iter().all(|Each| {
+		Each.Capabilities.len()
+			== ::FeatureCore::Registry::Capabilities().len()
+	}));
 
 	let Gap_IDs: Vec<&str> =
 		Matrix.Gaps.iter().map(|Each| Each.ID.as_str()).collect();
