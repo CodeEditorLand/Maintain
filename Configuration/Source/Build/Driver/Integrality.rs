@@ -394,7 +394,11 @@ pub fn Fn(_LandRoot: &Path) -> Result<(), String> {
 	);
 
 	let Store_Tabular = include_str!(
-		"../../../../../../Substrate/Tabular/Source/Storage/Table/Derived/FunctionalityRegistry.rs"
+		"../../../../../../Substrate/Tabular/Source/Storage/Table/Derived/Declarations.rs"
+	);
+
+	let Store_Table = include_str!(
+		"../../../../../../Substrate/Store/Source/Derived/Kind/Table.rs"
 	);
 
 	let Generator_Registry = concat!(
@@ -417,39 +421,64 @@ pub fn Fn(_LandRoot: &Path) -> Result<(), String> {
 
 	for (Needle, Source, Missing) in [
 		(
-			"DerivedKindEnum::FunctionalityRegistry",
+			"Tabular::Define_Derived_Kind_Table!(Kind_Rows)",
 			Store_Kinds,
-			"Store::Derived::Kind no longer declares FunctionalityRegistry",
+			"Store::Derived::Kind no longer generates from the one DerivedKind declaration",
 		),
 		(
-			"Tabular::Storage::Table::Derived::FunctionalityRegistry::Const",
+			"pub fn All() -> [DerivedKindEnum; All_Count]",
 			Store_Kinds,
-			"Store::Derived::Kind::FunctionalityRegistry no longer maps to its redb table",
+			"Store::Derived::Kind::All no longer returns the generated DerivedKindEnum array",
 		),
 		(
-			"Kind::DerivedKindEnum::FunctionalityRegistry => 24",
+			"Tabular::Define_Derived_Kind_Table!(Table_Rows)",
+			Store_Table,
+			"Store::Derived::Kind::Table no longer generates descriptors from the one DerivedKind declaration",
+		),
+		(
+			"pub static Rows",
+			Store_Table,
+			"Store::Derived::Kind::Table no longer exposes the generated descriptor rows",
+		),
+		(
+			"crate::Derived::Kind::Table::Rows",
 			Store_Codec,
-			"Store::Derived::Codec no longer encodes FunctionalityRegistry as tag 24",
+			"Store::Derived::Codec no longer resolves kind tags from the generated descriptor rows",
 		),
 		(
-			"24 => Ok(Kind::DerivedKindEnum::FunctionalityRegistry)",
+			"fn Kind_From_Tag",
 			Store_Codec,
-			"Store::Derived::Codec no longer decodes tag 24 as FunctionalityRegistry",
+			"Store::Derived::Codec no longer decodes tags through Kind_From_Tag",
 		),
 		(
-			"Kind:Kind::DerivedKindEnum::FunctionalityRegistry",
+			"crate::Derived::Kind::Table::Declarations",
 			Store_Schema,
-			"Store::Derived::Schema::All no longer declares the FunctionalityRegistry schema",
+			"Store::Derived::Schema::All no longer returns the generated schema declarations",
 		),
 		(
-			"Kind::DerivedKindEnum::FunctionalityRegistry => Slots_Full",
+			"crate::Derived::Kind::Table::Rows",
 			Store_Schema,
-			"Store::Derived::Schema::All::Slot_Set no longer binds the FunctionalityRegistry slot set",
+			"Store::Derived::Schema::All::Slot_Set no longer resolves slots from the generated descriptor rows",
 		),
 		(
-			"DerivedFunctionalityRegistry",
+			"FunctionalityRegistry {",
+			Store_Tabular,
+			"Tabular no longer declares the FunctionalityRegistry derived kind",
+		),
+		(
+			"Table: \"DerivedFunctionalityRegistry\"",
 			Store_Tabular,
 			"Tabular no longer owns the DerivedFunctionalityRegistry table",
+		),
+		(
+			"Tag: 24",
+			Store_Tabular,
+			"DerivedKind declaration no longer tags FunctionalityRegistry as 24",
+		),
+		(
+			"Producer: \"Maintain.Functionality\"",
+			Store_Tabular,
+			"DerivedKind declaration no longer names Maintain.Functionality as the FunctionalityRegistry producer",
 		),
 		(
 			"DerivedKindEnum::FunctionalityRegistry",

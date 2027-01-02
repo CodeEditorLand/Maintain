@@ -910,7 +910,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 				Declare_File("Substrate/Store/Source/Derived/Codec.rs"),
 				Declare_File("Substrate/Store/Source/Derived/Schema/All.rs"),
 				Declare_File(
-					"Substrate/Tabular/Source/Storage/Table/Derived/FunctionalityRegistry.rs",
+					"Substrate/Tabular/Source/Storage/Table/Derived/Declarations.rs",
 				),
 			],
 

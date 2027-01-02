@@ -15,6 +15,8 @@ pub mod Declare_File;
 
 pub mod Declare_Owner;
 
+pub mod Derived;
+
 pub mod Input_Declaration;
 
 pub mod Input_Kind;

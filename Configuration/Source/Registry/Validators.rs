@@ -2447,7 +2447,7 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 				Declare_File("Substrate/Store/Source/Derived/Schema/All.rs"),
 
-				Declare_File("Substrate/Tabular/Source/Storage/Table/Derived/FunctionalityRegistry.rs"),
+				Declare_File("Substrate/Tabular/Source/Storage/Table/Derived/Declarations.rs"),
 
 				Declare_File("Element/Maintain/GeneratorRegistry/Source"),
 			),

@@ -37,7 +37,7 @@
 //!   `Emission_Exemption` (row), `Emission_Baseline` (row), `Emission_Exemptions::Fn`,
 //!   `Emission_Baselines::Fn`.
 //! - `Input`: `Input_Kind::Enum`, `Input_Declaration` (row), `Declare_File::Fn`,
-//!   `Declare_Owner::Fn`, `Declare_Digest::Fn`.
+//!   `Declare_Owner::Fn`, `Declare_Digest::Fn`, `Derived::{Gate_Inputs, Registry_Base, Profile_Base, From_Path, Push}`.
 //! - `CLI`: `CLI_Kind::Enum`, `CLI_Verb` (row), `CLI_Verbs::Fn`.
 //!
 //! Each row module also owns `Kind` and `Type`; `As_Container` and `Validate` are
