@@ -20,19 +20,15 @@
 //!   (stock/automatic 1:1), `NativeGlue` (a shared Land host owner) or
 //!   `Disabled` with a non-empty reason; an unknown capability, feature, route
 //!   dimension, owner or value is an error, never a silent fallback.
-//! - Restored registry capabilities classify on Land routes by their declared
-//!   domain and strategy: Mountain-default `RustNativeHostBoundary`
-//!   capabilities (`Clipboard`, `OpenExternal`, `IPC`, `Terminal`, `SCM`,
-//!   `Debug`, `LanguageFeatures`, `Search`, `OutputChannel`, `NativeHost`,
-//!   `TreeView`, `Storage`, `Model`, `Auth`, `Encryption`) are
-//!   `NativeGlue`/`Mountain`; stock workbench capabilities (`Configuration`,
-//!   `Diagnostics`, `DocumentMirror`) are `Stock`/`Sky`; stock extension-host
-//!   capabilities (`ExtensionActivation`, `ExtensionScan`, `ModuleCache`) are
-//!   `Stock`/`Cocoon`; `Telemetry` is `Stock`/`Mist`; `Tasks` is value-aware
-//!   (`Node` is the stock external service, `Mountain` the Land host boundary
-//!   and `WebSocket` the stock host tier with the Mountain owner). These match
-//!   `FeatureCore::Service::Host_Of`/`Owner_For_Value` and leave Rest-kind
-//!   routes on the `Stock`/`Upstream` fallback.
+//! - Capability classification is not authored here: every capability/value cell is
+//!   derived from the one typed `FeatureCore::CapabilityPolicy` table, which owns the
+//!   service host/owner, route class/owner, route scope, tier gate and value-specific
+//!   requirements for all 35 canonical capability rows. Land routes use the row's
+//!   `Route`/`RouteOwner` slot (or its `ValueRequirements` override); `EveryRoute` rows
+//!   keep that classification on Rest-kind routes, while `LandRoute` rows keep the
+//!   existing `Stock`/`Upstream` fallback. The table's service slots match
+//!   `FeatureCore::Service::Host_Of`/`Owner_For_Value` and the retained generic formula
+//!   is only the fallback for non-registry inputs.
 //! - `Host_Owner`: the route-conditioned host/owner pair consumed by
 //!   `FeatureCore::ProfileSurfaces` so a Rest-kind profile (Shell `Browser`/
 //!   `Node`) never claims a Land Rust host and a Tauri/Electron profile names
@@ -53,20 +49,21 @@
 
 use bbtree::unsync::BBTreeMap;
 use ::FeatureCore::{
+	CapabilityPolicy::{self, RouteScope},
 	Model::{CapabilityRow, FeatureRow, FeatureSnapshot, Strategy},
 	Registry,
 };
 
 /// Cell class: the stock upstream workbench/server/extension-host owns the
 /// behavior 1:1 with no Land proxy on the executed path.
-pub const Class_Stock: &str = "Stock";
+pub const Class_Stock: &str = ::FeatureCore::CapabilityPolicy::Route_Stock;
 
 /// Cell class: a shared Land Rust host owner implements the boundary.
-pub const Class_NativeGlue: &str = "NativeGlue";
+pub const Class_NativeGlue: &str = ::FeatureCore::CapabilityPolicy::Route_NativeGlue;
 
 /// Cell class: the capability/feature/path is explicitly disabled with a
 /// reason.
-pub const Class_Disabled: &str = "Disabled";
+pub const Class_Disabled: &str = ::FeatureCore::CapabilityPolicy::Route_Disabled;
 
 /// Verification label of every static cell; runtime probes are deferred.
 pub const Verification_Static: &str = "Static";
@@ -270,6 +267,7 @@ pub struct Cells {
 /// Returns a message when the capability name has no route policy rule or the
 /// value is not one the route policy maps.
 pub fn Capability_Cell(
+
 	Shell: &str,
 
 	Workbench: &str,
@@ -285,363 +283,109 @@ pub fn Capability_Cell(
 	let Rest = Is_Stock_Route(Shell, Workbench);
 
 	if Value == "Disabled" {
-		let Reason = match Name {
-			"ServerNode" => {
-				format!(
-					"route ExtensionHost={Extension_Host}: stock upstream ServerNode extension host not selected; ExtensionHostWorker entry not selected here"
-				)
+		let Reason = match CapabilityPolicy::Find(Name) {
+			Some(Requirement) => {
+				let Template = if !Requirement.DisabledReasonGrove.is_empty()
+					&& Extension_Host == "GroveWASM"
+				{
+					Requirement.DisabledReasonGrove
+				} else if !Requirement.DisabledReasonNone.is_empty()
+					&& Extension_Host == "None"
+				{
+					Requirement.DisabledReasonNone
+				} else if Requirement.DisabledReason.is_empty() {
+					"route policy: capability {Name} resolves Disabled"
+				} else {
+					Requirement.DisabledReason
+				};
+
+				Fill_Reason(Template, Name, Value, Shell, Extension_Host, Transport)
 			},
 
-			"ServerWS" => {
-				format!(
-					"route transport={Transport}: stock upstream ServerWS server transport not selected"
-				)
-			},
-
-			"RemoteProcedureCall" => {
-				format!(
-					"route transport={Transport}: Vine gRPC relay not selected; the stock route transport serves the route"
-				)
-			},
-
-			"WebSocket" => {
-				format!(
-					"Land Mist WebSocket tier disabled (route transport={Transport}); the stock upstream server WebSocket is the separate ServerWS capability"
-				)
-			},
-
-			"ExtensionHost" => {
-				match Extension_Host {
-					"GroveWASM" => {
-						String::from(
-							"GroveWASM extension host unavailable (Manifest ExtensionHostGrove unavailable; R6/R18 Disabled): extension->workbench, awaited results and extension-defined commands are Disabled; palette commands stay stock local workbench",
-						)
-					},
-
-					"None" => {
-						String::from(
-							"route ExtensionHost=None: no extension host; extension->workbench, awaited results and extension-defined commands are N/A/Disabled; palette commands stay stock local workbench",
-						)
-					},
-
-					_ => {
-						format!(
-							"route ExtensionHost={Extension_Host}: Land Cocoon Process relay not selected"
-						)
-					},
-				}
-			},
-
-			_ => format!("route policy: capability {Name} resolves Disabled"),
+			None => format!("route policy: capability {Name} resolves Disabled"),
 		};
 
 		return Ok((Class_Disabled, "None", Reason));
 	}
 
-	match Name {
-		"ServerNode" => {
-			match Value {
-				"ServerNode" => {
-					Ok((
-						Class_Stock,
-						Owner_Upstream,
-						format!(
-							"stock upstream ServerNode extension host on route ExtensionHost={Extension_Host}"
-						),
-					))
-				},
+	let Some(Requirement) = CapabilityPolicy::Find(Name) else {
+		if Rest {
+			return Ok((
+				Class_Stock,
+				Owner_Upstream,
+				Stock_Route_Reason(Shell, Workbench),
+			));
+		}
 
-				_ => {
-					Err(format!(
-						"route policy: ServerNode capability value `{Value}` is not classified"
-					))
-				},
-			}
-		},
+		return Err(format!(
+			"route policy: no cell rule for capability `{Name}` on Shell={Shell}"
+		));
+	};
 
-		"ServerWS" => {
-			match Value {
-				"ServerWS" => {
-					Ok((
-						Class_Stock,
-						Owner_Upstream,
-						format!(
-							"stock upstream ServerWS transport on route transport={Transport}"
-						),
-					))
-				},
-
-				_ => {
-					Err(format!(
-						"route policy: ServerWS capability value `{Value}` is not classified"
-					))
-				},
-			}
-		},
-
-		"RemoteProcedureCall" => {
-			Ok((
-				Class_NativeGlue,
-				"Vine",
-				format!(
-					"Vine gRPC host boundary over route transport={Transport}"
-				),
-			))
-		},
-
-		"WebSocket" => {
-			match Value {
-				"Mist" => {
-					Ok((
-						Class_NativeGlue,
-						"Mist",
-						format!(
-							"Land Mist WebSocket transport tier (TierWebSocket={Value})"
-						),
-					))
-				},
-
-				"Mountain" => {
-					Ok((
-						Class_NativeGlue,
-						"Mountain",
-						format!(
-							"Land Mountain WebSocket host boundary (TierWebSocket={Value})"
-						),
-					))
-				},
-
-				_ => {
-					Err(format!(
-						"route policy: WebSocket capability value `{Value}` is not classified"
-					))
-				},
-			}
-		},
-
-		"ExtensionHost" => {
-			match Value {
-				"ServerNode" => {
-					Ok((
-						Class_Stock,
-						Owner_Upstream,
-						format!(
-							"stock upstream ServerNode extension host selected by route ExtensionHost={Extension_Host}"
-						),
-					))
-				},
-
-				"Process" => {
-					Ok((
-						Class_NativeGlue,
-						"Cocoon",
-						format!(
-							"Land Cocoon Process extension-host relay over the generated bridge (route ExtensionHost={Extension_Host})"
-						),
-					))
-				},
-
-				"WebWorker" => {
-					Ok((
-						Class_Stock,
-						Owner_Upstream,
-						format!(
-							"stock upstream WebWorker extension host (extensionHostWorker.js in renderer/webview) selected by route ExtensionHost={Extension_Host}; stock/automatic pending packaged browser probe"
-						),
-					))
-				},
-
-				"GroveWASM" => {
-					Ok((
-						Class_NativeGlue,
-						"Grove",
-						format!(
-							"GroveWASM extension host selected by route ExtensionHost={Extension_Host}"
-						),
-					))
-				},
-
-				_ => {
-					Err(format!(
-						"route policy: ExtensionHost capability value `{Value}` is not classified"
-					))
-				},
-			}
-		},
-
-		_ => {
-			if Rest {
-				return Ok((
-					Class_Stock,
-					Owner_Upstream,
-					format!(
-						"stock upstream workbench/server path on Shell={Shell} Workbench={Workbench}: no Land Mountain/Cocoon host compiled for this capability"
-					),
-				));
-			}
-
-			match Name {
-				"FileSystem" => {
-					Ok((
-						Class_NativeGlue,
-						"Mountain",
-						format!(
-							"Land Mountain filesystem host boundary (TierFileSystem={Value})"
-						),
-					))
-				},
-
-				"FileWatcher" => {
-					Ok((
-						Class_NativeGlue,
-						"Mountain",
-						format!(
-							"Land Mountain native file watcher backend (TierFileWatcher={Value})"
-						),
-					))
-				},
-
-				"SchemeAssets" => {
-					Ok((
-						Class_NativeGlue,
-						"Mountain",
-						format!(
-							"Land Mountain serves the scheme assets on Shell={Shell} (TierSchemeAssets={Value})"
-						),
-					))
-				},
-
-				"FindFiles" => {
-					Ok((
-						Class_Stock,
-						"Sky",
-						format!(
-							"upstream find-files shim in the Sky renderer (TierFindFiles={Value})"
-						),
-					))
-				},
-
-				"Glob" => {
-					Ok((
-						Class_Stock,
-						"Sky",
-						format!(
-							"upstream VS Code glob shim (TierGlob={Value})"
-						),
-					))
-				},
-
-				"HTTPProxy" => {
-					Ok((
-						Class_Stock,
-						"Wind",
-						format!(
-							"upstream HTTP proxy shim (TierHTTPProxy={Value})"
-						),
-					))
-				},
-
-				"Logger" => {
-					Ok((
-						Class_Stock,
-						"Mist",
-						format!(
-							"upstream logger with Mist diagnostics owner (TierLogger={Value})"
-						),
-					))
-				},
-
-				"Clipboard" | "OpenExternal" | "IPC" | "Terminal" | "SCM"
-				| "Debug" | "LanguageFeatures" | "Search" | "OutputChannel"
-				| "NativeHost" | "TreeView" | "Storage" | "Model" | "Auth"
-				| "Encryption" => {
-					Ok((
-						Class_NativeGlue,
-						"Mountain",
-						format!(
-							"Land Mountain {Name} host boundary (Tier{Name}={Value})"
-						),
-					))
-				},
-
-				"Configuration" | "Diagnostics" | "DocumentMirror" => {
-					Ok((
-						Class_Stock,
-						"Sky",
-						format!(
-							"upstream workbench {Name} shim in the Sky renderer (Tier{Name}={Value})"
-						),
-					))
-				},
-
-				"ExtensionActivation" | "ExtensionScan" | "ModuleCache" => {
-					Ok((
-						Class_Stock,
-						"Cocoon",
-						format!(
-							"upstream extension-host {Name} shim in Cocoon (Tier{Name}={Value})"
-						),
-					))
-				},
-
-				"Telemetry" => {
-					Ok((
-						Class_Stock,
-						"Mist",
-						format!(
-							"upstream telemetry shim with Mist diagnostics owner (TierTelemetry={Value})"
-						),
-					))
-				},
-
-				"Tasks" => {
-					match Value {
-						"Node" => {
-							Ok((
-								Class_Stock,
-								Owner_External,
-								format!(
-									"stock external Tasks service in the Node/Cocoon extension host (TierTasks={Value})"
-								),
-							))
-						},
-
-						"Mountain" => {
-							Ok((
-								Class_NativeGlue,
-								"Mountain",
-								format!(
-									"Land Mountain task host boundary (TierTasks={Value})"
-								),
-							))
-						},
-
-						"WebSocket" => {
-							Ok((
-								Class_Stock,
-								"Mountain",
-								format!(
-									"stock Tasks shim over the WebSocket tier with the Mountain owner (TierTasks={Value})"
-								),
-							))
-						},
-
-						_ => {
-							Err(format!(
-								"route policy: Tasks capability value `{Value}` is not classified"
-							))
-						},
-					}
-				},
-
-				_ => {
-					Err(format!(
-						"route policy: no cell rule for capability `{Name}` on Shell={Shell}"
-					))
-				},
-			}
-		},
+	if Rest && Requirement.RouteScope == RouteScope::LandRoute {
+		return Ok((
+			Class_Stock,
+			Owner_Upstream,
+			Stock_Route_Reason(Shell, Workbench),
+		));
 	}
+
+	let (Class, Owner, Reason) = if let Some(Rule) = Requirement.Find_Value(Value) {
+		(
+			Rule.Route,
+			Rule.RouteOwner,
+			Fill_Reason(Rule.Reason, Name, Value, Shell, Extension_Host, Transport),
+		)
+	} else if Requirement.StrictValues {
+		return Err(format!(
+			"route policy: {Name} capability value `{Value}` is not classified"
+		));
+	} else {
+		(
+			Requirement.Route,
+			Requirement.RouteOwner,
+			Fill_Reason(
+				Requirement.RouteReason,
+				Name,
+				Value,
+				Shell,
+				Extension_Host,
+				Transport,
+			),
+		)
+	};
+
+	Ok((Class, Owner, Reason))
+}
+
+/// Fill the diagnostic reason templates stored in `CapabilityPolicy` with the
+/// resolved route dimensions.
+fn Fill_Reason(
+	Template: &str,
+
+	Name: &str,
+
+	Value: &str,
+
+	Shell: &str,
+
+	Extension_Host: &str,
+
+	Transport: &str,
+) -> String {
+	Template
+		.replace("{Name}", Name)
+		.replace("{Value}", Value)
+		.replace("{Shell}", Shell)
+		.replace("{ExtensionHost}", Extension_Host)
+		.replace("{Transport}", Transport)
+}
+
+/// The stock upstream fallback reason for Rest-kind/stock routes.
+fn Stock_Route_Reason(Shell: &str, Workbench: &str) -> String {
+	format!(
+		"stock upstream workbench/server path on Shell={Shell} Workbench={Workbench}: no Land Mountain/Cocoon host compiled for this capability"
+	)
 }
 
 /// The route-conditioned host class and owner of one capability value, used by
