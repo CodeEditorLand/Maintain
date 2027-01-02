@@ -407,7 +407,6 @@ const Retired_Module_Markers: &[&str] = &[
 	"Codegen::Generator::Services::Record::Manifest",
 	"Derive::DTO::",
 	"Derive::FactKeys::",
-	"Derive::Implementation::",
 	"Derive::Runtime::",
 	"Derive::Track::",
 	"Derive::Transport::",

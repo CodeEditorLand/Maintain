@@ -7,14 +7,23 @@
 //!   text and digest/bytes through `Hosted::Scan::File::{Text,Digest}`, maps
 //!   each file to its owning Cargo crate and module path, and refuses a file
 //!   without an owning crate.
-//! - Rust files are parsed through `Rust::Parse` (`syn`) and TypeScript files
-//!   through `TypeScript::Parse` (OXC); parse errors, unknown declaration
-//!   macros, duplicate keys and missing module targets fail closed. File,
-//!   module, declaration and test rows are finalized (deterministic ordering,
-//!   duplicate TypeIDs and Carrier inventory laws) by `Finalize::Snapshot`.
-//! - File rows always precede module/declaration/test parsing so every module
-//!   target and declaration/test path has one known file row; TSX and other
-//!   extensions are outside the inventory language set.
+//! - `Snapshot_Cached(Root, State)` is the same walk with the content-addressed
+//!   `Cache`: one `Cache::Request` keys each file by root, path, content
+//!   digest, crate, module path, origin and the scanned file-set digest; an
+//!   identical key reuses the parsed rows, a changed digest or file set reparses
+//!   and replaces the entry, so stale parses are never reused. `Snapshot`
+//!   delegates with a fresh cache; `Cache::Incremental` delegates with the
+//!   process-global cache.
+//! - Cargo crate owners and their `[features]`/`[[lib]]`/`[[bin]]`/`[[test]]`/
+//!   `[[bench]]`/`[[example]]` targets are emitted from `Crates::Collect`;
+//!   Rust files are parsed through `Rust::Parse` (`syn`) and TypeScript files
+//!   through `TypeScript::Parse` (OXC). Parse errors, unknown declaration
+//!   macros, duplicate keys and missing module targets fail closed. All row
+//!   families are finalized (deterministic ordering, duplicate TypeIDs and
+//!   Carrier inventory laws) by `Finalize::Assemble`.
+//! - File rows always precede module/declaration/test/item/import/export
+//!   parsing so every target, declaration, item and anchor path has one known
+//!   file row; TSX and other extensions are outside the language set.
 //!
 //! ## Limits
 //!
@@ -28,12 +37,64 @@ struct Source_File {
 	Module_Path: String,
 	Language: Language::Enum,
 	Origin: DeclarationOrigin::Enum,
+	Digest: String,
 	Text: String,
 }
 
 /// Derive one complete source-inventory snapshot from the Land root.
 pub fn Snapshot(Root: &Path) -> Result<Snapshot::Struct, String> {
+	Snapshot_Cached(Root, &mut Cache::New())
+}
+
+/// Derive one complete snapshot reusing unchanged file parses from `State`.
+pub fn Snapshot_Cached(
+	Root: &Path,
+
+	State: &mut Cache::State,
+) -> Result<Snapshot::Struct, String> {
+	Cache::Reset_Counts(State);
+
+	let Root_Text = Root.to_string_lossy().replace('\\', "/");
+
 	let All_Crates = Crates::Collect(Root)?;
+
+	let mut Crate_Rows: Vec<CrateRow::Struct> = Vec::new();
+
+	let mut Feature_Rows: Vec<CargoFeatureRow::Struct> = Vec::new();
+
+	let mut Target_Rows: Vec<CargoTargetRow::Struct> = Vec::new();
+
+	for Info in &All_Crates {
+		let Lib = Info
+			.Targets
+			.iter()
+			.find(|Each| Each.Kind == CargoTargetKind::Enum::Lib)
+			.map(|Each| Each.Path.clone());
+
+		Crate_Rows.push(CrateRow::Struct {
+			Name: Info.Name.clone(),
+			Dir: Info.Relative_Dir.clone(),
+			SourceRoot: Info.Source_Root_Relative.clone(),
+			Lib,
+		});
+
+		for Feature in &Info.Features {
+			Feature_Rows.push(CargoFeatureRow::Struct {
+				Crate: Info.Name.clone(),
+				Name: Feature.Name.clone(),
+				Default: Feature.Default,
+			});
+		}
+
+		for Target in &Info.Targets {
+			Target_Rows.push(CargoTargetRow::Struct {
+				Crate: Info.Name.clone(),
+				Name: Target.Name.clone(),
+				Kind: Target.Kind,
+				Path: Target.Path.clone(),
+			});
+		}
+	}
 
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions: &["rs", "ts"],
@@ -116,7 +177,7 @@ pub fn Snapshot(Root: &Path) -> Result<Snapshot::Struct, String> {
 			ModulePath: Module_Path.clone(),
 			Language: Language_Value,
 			Origin,
-			Digest,
+			Digest: Digest.clone(),
 			Bytes,
 		});
 
@@ -126,6 +187,7 @@ pub fn Snapshot(Root: &Path) -> Result<Snapshot::Struct, String> {
 			Module_Path,
 			Language: Language_Value,
 			Origin,
+			Digest,
 			Text: Text.to_string(),
 		});
 	}
@@ -133,48 +195,120 @@ pub fn Snapshot(Root: &Path) -> Result<Snapshot::Struct, String> {
 	let Known_Files: BBTreeSet<String> =
 		Files.iter().map(|Each| Each.Path.clone()).collect();
 
+	let Known_Files_Digest = Hosted::Digest::Bytes::Fn(
+		Files
+			.iter()
+			.map(|Each| Each.Path.as_str())
+			.collect::<Vec<&str>>()
+			.join("\n")
+			.as_bytes(),
+	);
+
 	let mut Modules: Vec<ModuleRow::Struct> = Vec::new();
 
 	let mut Declarations: Vec<DeclarationRow::Struct> = Vec::new();
 
 	let mut Tests: Vec<TestRow::Struct> = Vec::new();
 
+	let mut Items: Vec<ItemRow::Struct> = Vec::new();
+
+	let mut Imports: Vec<ImportRow::Struct> = Vec::new();
+
+	let mut Exports: Vec<ExportRow::Struct> = Vec::new();
+
 	for Source in Sources {
-		match Source.Language {
-			Language::Enum::Rust => {
-				let Parsed_Rows = Rust::Parse(
-					&Source.Relative,
-					&Source.Crate,
-					&Source.Module_Path,
-					Source.Origin,
-					&Source.Text,
-					&Known_Files,
-				)?;
+		let Request = Cache::Request {
+			Root: Root_Text.clone(),
+			Path: Source.Relative.clone(),
+			Digest: Source.Digest.clone(),
+			Crate: Source.Crate.clone(),
+			Module_Path: Source.Module_Path.clone(),
+			Origin: Source.Origin,
+			Known_Files_Digest: Known_Files_Digest.clone(),
+		};
 
-				Modules.extend(Parsed_Rows.Modules);
+		let Facts = match Cache::Take(State, &Request) {
+			Some(Cached) => {
+				State.Reused += 1;
 
-				Declarations.extend(Parsed_Rows.Declarations);
-
-				Tests.extend(Parsed_Rows.Tests);
+				Cached
 			},
 
-			Language::Enum::TypeScript => {
-				let Parsed_Rows = TypeScript::Parse(
-					&Source.Relative,
-					&Source.Crate,
-					&Source.Module_Path,
-					Source.Origin,
-					&Source.Text,
-				)?;
+			None => {
+				let Parsed = match Source.Language {
+					Language::Enum::Rust => {
+						let Parsed = Rust::Parse(
+							&Source.Relative,
+							&Source.Crate,
+							&Source.Module_Path,
+							Source.Origin,
+							&Source.Text,
+							&Known_Files,
+						)?;
 
-				Declarations.extend(Parsed_Rows.Declarations);
+						Cache::Facts {
+							Modules: Parsed.Modules,
+							Declarations: Parsed.Declarations,
+							Tests: Parsed.Tests,
+							Items: Parsed.Items,
+							Imports: Parsed.Imports,
+							Exports: Parsed.Exports,
+						}
+					},
 
-				Tests.extend(Parsed_Rows.Tests);
+					Language::Enum::TypeScript => {
+						let Parsed = TypeScript::Parse(
+							&Source.Relative,
+							&Source.Crate,
+							&Source.Module_Path,
+							Source.Origin,
+							&Source.Text,
+						)?;
+
+						Cache::Facts {
+							Modules: Vec::new(),
+							Declarations: Parsed.Declarations,
+							Tests: Parsed.Tests,
+							Items: Parsed.Items,
+							Imports: Parsed.Imports,
+							Exports: Parsed.Exports,
+						}
+					},
+				};
+
+				Cache::Put(State, Request, Parsed.clone());
+
+				State.Parsed += 1;
+
+				Parsed
 			},
-		}
+		};
+
+		Modules.extend(Facts.Modules);
+
+		Declarations.extend(Facts.Declarations);
+
+		Tests.extend(Facts.Tests);
+
+		Items.extend(Facts.Items);
+
+		Imports.extend(Facts.Imports);
+
+		Exports.extend(Facts.Exports);
 	}
 
-	Finalize::Snapshot(Files, Modules, Declarations, Tests)
+	Finalize::Assemble(Finalize::Parts {
+		Files,
+		Modules,
+		Declarations,
+		Tests,
+		Items,
+		Imports,
+		Exports,
+		Crates: Crate_Rows,
+		Features: Feature_Rows,
+		Targets: Target_Rows,
+	})
 }
 
 use std::path::{Path, PathBuf};
@@ -183,12 +317,19 @@ use bbtree::unsync::BBTreeSet;
 
 use Common::Ontology::Migration::Entry::DeclarationOrigin;
 use Common::Ontology::Migration::Inventory::{
+	CargoFeatureRow,
+	CargoTargetKind,
+	CargoTargetRow,
+	CrateRow,
 	DeclarationRow,
+	ExportRow,
 	FileRow,
+	ImportRow,
+	ItemRow,
 	Language,
 	ModuleRow,
 	Snapshot,
 	TestRow,
 };
 
-use super::{Crates, Finalize, Input_Roots, Paths, Rust, TypeScript};
+use super::{Cache, Crates, Finalize, Input_Roots, Paths, Rust, TypeScript};

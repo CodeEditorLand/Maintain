@@ -1052,8 +1052,6 @@ fn Entry_Stages(Entry: &Graph::Entry) -> Vec<Stage> {
 		return vec![Stage::Provenance];
 	}
 
-	if ID.contains("Implementation") {
-		return vec![Stage::Implementation];
 	}
 
 	if ID.contains("Manual") {

@@ -651,13 +651,6 @@ pub fn Fn() -> &'static [Emission_Baseline] {
 			Count: 8,
 		},
 		Emission_Baseline {
-			Source: "Element/Maintain/Implementation/Source/Implementation/Derive/Fn.rs",
-
-			Pattern: Emission_Pattern::Find,
-
-			Count: 3,
-		},
-		Emission_Baseline {
 			Source: "Element/Maintain/StateAuthority/Source/Library.rs",
 
 			Pattern: Emission_Pattern::Find,

@@ -78,6 +78,8 @@ pub mod Knowledge_DCE_Parity;
 
 pub mod MainThreadPolicy;
 
+pub mod Migration_Equality;
+
 pub mod Object_Ownership;
 
 pub mod Ontology_Classification;

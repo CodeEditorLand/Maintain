@@ -4,7 +4,7 @@
 //!
 //! - `Fn`: run the native rule declared by `Kind::Pass::Rows` for every target,
 //!   phase by phase: phase `0` first over the whole list (the line-ending
-//!   normaliser), then the other native phases; both loops go through
+//!   normaliser), then the other native phases; every phase runs through
 //!   `Runtime::Pool`, so the work is spread over the machine and the outcomes
 //!   still arrive in walk order.
 //! - `MUST` run phase `0` over the whole target list before any later native

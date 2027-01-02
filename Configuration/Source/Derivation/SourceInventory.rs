@@ -7,12 +7,27 @@
 //!   under `Element`, `Substrate` and `TelemetryStack` through
 //!   `Hosted::Scan`, parses Rust through `syn::parse_file` plus the typed
 //!   declaration-macro contract table and TypeScript through
-//!   `Syntactic::TypeScript::Parse::File::Fn` plus OXC traversal, and returns one
-//!   Carrier `Ontology::Migration::Inventory::Snapshot` with deterministic file,
-//!   module, declaration and test rows.
+//!   `Syntactic::TypeScript::Parse::File::Fn` plus OXC traversal, reads Cargo
+//!   manifest feature/target facts through `Cargo`, and returns one Carrier
+//!   `Ontology::Migration::Inventory::Snapshot` with deterministic file, module,
+//!   declaration, test, item, import, export, crate, Cargo feature and Cargo
+//!   target rows. The added families are additive: the single `SourceInventory`
+//!   derived kind, its declared columns, tag and schema version are unchanged
+//!   and `RowKind` discriminates the family in redb.
+//! - Parsing is content-addressed incremental: `Cache` keys each file parse by
+//!   root/path/content digest/crate/module path/origin/file-set digest, so
+//!   repeated derivations and validators in one process reuse unchanged parses
+//!   and never reuse a stale digest; `Derive_Snapshot` uses the process-global
+//!   cache while `Derive_Snapshot_Uncached`/`Derive_Snapshot_Cached` expose fresh
+//!   and explicit-cache entry points.
+//! - `Query` is the typed query facade for gates, validators and anchors:
+//!   presence checks over derived file rows (`Require_Files`), anchor
+//!   resolution (`Require_Anchors`) and module-target resolution
+//!   (`Require_Module_Target`) over the Snapshot typed-row lookups; no ad-hoc
+//!   regex or `include_str!` source reads.
 //! - `Output` carries the snapshot, its canonical `Hosted::Digest::Rows` digest
-//!   and the four row counts; `Encode`/`Decode` persist the typed output for the
-//!   shared derivation cache and no generated Rust/TS data shard is emitted.
+//!   and every row-family count; `Encode`/`Decode` persist the typed output for
+//!   the shared derivation cache and no generated Rust/TS data shard is emitted.
 //! - `Publish(Root)` derives one snapshot and publishes the single compact
 //!   `SourceInventory` derived kind (`DerivedSourceInventory` table) through
 //!   `Store::Derived::SourceInventory::Publish`. `Check(Root)` re-derives and
@@ -27,6 +42,10 @@
 //! - Derive is pure and writes nothing; publication lives in `Publish`/the
 //!   catalog Emit behavior and freshness comparison in `Check`.
 
+pub mod Cache;
+
+pub mod Cargo;
+
 pub mod Crates;
 
 pub mod Finalize;
@@ -34,6 +53,8 @@ pub mod Finalize;
 pub mod Paths;
 
 pub mod Rust;
+
+pub mod Query;
 
 pub mod Scan;
 
@@ -97,6 +118,30 @@ pub struct Output {
 
 	/// Number of derived test rows.
 	pub Tests: usize,
+
+	/// Number of derived item rows.
+	#[serde(default)]
+	pub Items: usize,
+
+	/// Number of derived import rows.
+	#[serde(default)]
+	pub Imports: usize,
+
+	/// Number of derived export rows.
+	#[serde(default)]
+	pub Exports: usize,
+
+	/// Number of derived crate owner rows.
+	#[serde(default)]
+	pub Crates: usize,
+
+	/// Number of derived Cargo feature rows.
+	#[serde(default)]
+	pub Features: usize,
+
+	/// Number of derived Cargo target rows.
+	#[serde(default)]
+	pub Targets: usize,
 }
 
 /// The SourceInventory derivation domain registered with `Hosted::Derivation`.
@@ -114,7 +159,7 @@ impl Hosted::Derivation::Domain for Domain {
 	fn Fingerprint(
 		Input: &Self::Input,
 	) -> Result<Hosted::Derivation::Fingerprint, Error> {
-		let Snapshot = Scan::Snapshot(&Input.Root).map_err(|Why| {
+		let Snapshot = Cache::Incremental(&Input.Root).map_err(|Why| {
 			Error::Input(Self::ID, Why)
 		})?;
 
@@ -169,6 +214,74 @@ impl Hosted::Derivation::Domain for Domain {
 			Fp.Text(&Test.Digest);
 		}
 
+		Fp.Usize(Snapshot.Items.len());
+
+		for Item in &Snapshot.Items {
+			Fp.Text(&Item.TypeID);
+			Fp.Text(&Item.Path);
+			Fp.Text(&Item.Digest);
+			Fp.Text(Item.Item.As_Str());
+			Fp.Text(Item.Origin.As_Str());
+			Fp.U64(Item.Line);
+		}
+
+		Fp.Usize(Snapshot.Imports.len());
+
+		for Import in &Snapshot.Imports {
+			Fp.Text(&Import.Path);
+			Fp.Text(&Import.Crate);
+			Fp.Text(&Import.Module);
+			Fp.Text(&Import.Name);
+			Fp.Text(&Import.Source);
+			Fp.Text(Import.Language.As_Str());
+			Fp.Text(Import.Origin.As_Str());
+			Fp.U64(Import.Line);
+			Fp.Text(&Import.Digest);
+		}
+
+		Fp.Usize(Snapshot.Exports.len());
+
+		for Export in &Snapshot.Exports {
+			Fp.Text(&Export.Path);
+			Fp.Text(&Export.Crate);
+			Fp.Text(&Export.Module);
+			Fp.Text(&Export.Name);
+			Fp.Text(&Export.Source);
+			Fp.Text(Export.Language.As_Str());
+			Fp.Text(Export.Origin.As_Str());
+			Fp.U64(Export.Line);
+			Fp.Text(&Export.Digest);
+		}
+
+		Fp.Usize(Snapshot.Crates.len());
+
+		for Crate in &Snapshot.Crates {
+			Fp.Text(&Crate.Name);
+			Fp.Text(&Crate.Dir);
+			Fp.Text(&Crate.SourceRoot);
+			Fp.Bool(Crate.Lib.is_some());
+			if let Some(Lib) = &Crate.Lib {
+				Fp.Text(Lib);
+			}
+		}
+
+		Fp.Usize(Snapshot.Features.len());
+
+		for Feature in &Snapshot.Features {
+			Fp.Text(&Feature.Crate);
+			Fp.Text(&Feature.Name);
+			Fp.Bool(Feature.Default);
+		}
+
+		Fp.Usize(Snapshot.Targets.len());
+
+		for Target in &Snapshot.Targets {
+			Fp.Text(&Target.Crate);
+			Fp.Text(&Target.Name);
+			Fp.Text(Target.Kind.As_Str());
+			Fp.Text(&Target.Path);
+		}
+
 		Ok(Fp)
 	}
 
@@ -177,7 +290,7 @@ impl Hosted::Derivation::Domain for Domain {
 
 		_Context: &Hosted::Derivation::Context<'_>,
 	) -> Result<Self::Output, Error> {
-		let Snapshot = Scan::Snapshot(&Input.Root).map_err(|Why| {
+		let Snapshot = Cache::Incremental(&Input.Root).map_err(|Why| {
 			Error::Fn(Self::ID, Why)
 		})?;
 
@@ -194,7 +307,32 @@ impl Hosted::Derivation::Domain for Domain {
 
 		let Tests = Snapshot.Tests.len();
 
-		Ok(Output { Snapshot, Digest, Files, Modules, Declarations, Tests })
+		let Items = Snapshot.Items.len();
+
+		let Imports = Snapshot.Imports.len();
+
+		let Exports = Snapshot.Exports.len();
+
+		let Crates = Snapshot.Crates.len();
+
+		let Features = Snapshot.Features.len();
+
+		let Targets = Snapshot.Targets.len();
+
+		Ok(Output {
+			Snapshot,
+			Digest,
+			Files,
+			Modules,
+			Declarations,
+			Tests,
+			Items,
+			Imports,
+			Exports,
+			Crates,
+			Features,
+			Targets,
+		})
 	}
 
 	fn Encode(Output: &Self::Output) -> Option<Vec<u8>> {
@@ -242,12 +380,58 @@ impl Hosted::Derivation::Domain for Domain {
 			String::from("Tests"),
 			serde_json::json!(Output.Tests),
 		);
+
+		Certificate.Metadata.insert(
+			String::from("Items"),
+			serde_json::json!(Output.Items),
+		);
+
+		Certificate.Metadata.insert(
+			String::from("Imports"),
+			serde_json::json!(Output.Imports),
+		);
+
+		Certificate.Metadata.insert(
+			String::from("Exports"),
+			serde_json::json!(Output.Exports),
+		);
+
+		Certificate.Metadata.insert(
+			String::from("Crates"),
+			serde_json::json!(Output.Crates),
+		);
+
+		Certificate.Metadata.insert(
+			String::from("Features"),
+			serde_json::json!(Output.Features),
+		);
+
+		Certificate.Metadata.insert(
+			String::from("Targets"),
+			serde_json::json!(Output.Targets),
+		);
 	}
 }
 
-/// Derive one fresh source-inventory snapshot.
+/// Derive one source-inventory snapshot through the process-global incremental
+/// parse cache (unchanged file parses are reused by content digest).
 pub fn Derive_Snapshot(Root: &Path) -> Result<Snapshot::Struct, String> {
+	Cache::Incremental(Root)
+}
+
+/// Derive one fresh source-inventory snapshot without reusing cached parses.
+pub fn Derive_Snapshot_Uncached(Root: &Path) -> Result<Snapshot::Struct, String> {
 	Scan::Snapshot(Root)
+}
+
+/// Derive one source-inventory snapshot reusing unchanged parses from one
+/// explicit cache state.
+pub fn Derive_Snapshot_Cached(
+	Root: &Path,
+
+	State: &mut Cache::State,
+) -> Result<Snapshot::Struct, String> {
+	Scan::Snapshot_Cached(Root, State)
 }
 
 /// Store path below `Root` that owns the derived redb tables.
@@ -266,7 +450,7 @@ pub fn Publish_Snapshot(
 
 /// Derive and publish the source inventory in one call.
 pub fn Publish(Root: &Path) -> Result<usize, String> {
-	let Snapshot = Scan::Snapshot(Root)?;
+	let Snapshot = Cache::Incremental(Root)?;
 
 	Publish_Snapshot(Root, &Snapshot)
 }
@@ -282,7 +466,7 @@ pub fn Check_Published(
 
 /// Derive and compare the fresh inventory against the published redb rows/metadata.
 pub fn Check(Root: &Path) -> Result<(), String> {
-	let Snapshot = Scan::Snapshot(Root)?;
+	let Snapshot = Cache::Incremental(Root)?;
 
 	Check_Published(Root, &Snapshot)
 }

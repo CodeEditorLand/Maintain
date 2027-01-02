@@ -1848,8 +1848,6 @@ pub const Cross_Owner_Prefixes: &[&str] = &[
 	"Element/Maintain/LanguageAssociations/Cargo.toml",
 	"Element/Maintain/AssetTables/Source",
 	"Element/Maintain/AssetTables/Cargo.toml",
-	"Element/Maintain/ContributionGraph/Source",
-	"Element/Maintain/ContributionGraph/Cargo.toml",
 	"Element/Maintain/VerificationMatrix/Source",
 	"Element/Maintain/VerificationMatrix/Cargo.toml",
 	"Element/Maintain/FeatureMatrix/Source",

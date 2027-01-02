@@ -29,7 +29,7 @@
 //!   BuildFallback, BuildTarget, BuildEnvironment, BuildManifest, BuildError,
 //!   BuildArgument, RunError, RunRender, RunWorkbench, RunMerge,
 //!   RunProfileModel, RunResolve, RunLog, RunWatcher, RunConfig, RunProfile,
-//!   LanguageAssociations, AssetTables, ContributionGraph, VerificationMatrix,
+//!   LanguageAssociations, AssetTables, VerificationMatrix,
 //!   FeatureMatrix and WorkspaceTopology moved source paths and
 //!   `Validate::{Report,Options,Repository,Parse}` symbols, plus stale symbol
 //!   claims such as `Derive::DTO`, `Derive::Transport`, `Derive::*::Registry`,
@@ -215,8 +215,6 @@ const Stale_Claims: &[&str] = &[
 	"Element/Maintain/Configuration/Source/AssetTables/Model",
 	"Element/Maintain/Configuration/Source/AssetTables/Compute",
 	"Element/Maintain/Configuration/Source/AssetTables/Facts",
-	"Element/Maintain/Configuration/Source/ContributionGraph/Model",
-	"Element/Maintain/Configuration/Source/ContributionGraph/Facts",
 	"Element/Maintain/Configuration/Source/VerificationMatrix/Model",
 	"Element/Maintain/Configuration/Source/VerificationMatrix/Render",
 	"Element/Maintain/Configuration/Source/VerificationMatrix/Evaluate",

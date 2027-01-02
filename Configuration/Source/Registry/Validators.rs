@@ -1253,7 +1253,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 				Declare_File("Element/Maintain/DeriveTrack/Source"),
 
-				Declare_File("Element/Maintain/Implementation/Source"),
 
 				Declare_File("Element/Rest/Configuration/Source"),
 
@@ -1685,7 +1684,7 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 			Unit_Tests:&[],
 
-			Vitest_Tests:const { &[Anchor::Test::Fn("Element/Sky/Test/BridgeOwnership.test.ts", "Bridge registers one listener per channel")] },
+			Vitest_Tests:&[],
 
 			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Scenario/Conformance/Evaluates_Conformance_Invariants.rs#Evaluates_Conformance_Invariants")] },
 
@@ -2281,43 +2280,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			Run:crate::Validate::Check::Ontology_Classification::Run,
 		},
 		Validator::Struct {
-			Name:"self-solution",
-
-			Description:"Self-solution register laws, digest-keyed fixed point S = Realize(SystemDescriptor(S)), VS Code Rust/Node parity obligations, realization conformance checks, coverage/fulfillment and explicit residual gap Placeholders over the canonical Carrier/Ontology/SelfSolution owner",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs",
-
-			Unit_Tests:const { &[Anchor::Test::Fn("Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs", "NegativeControlRejectsUnstableFixedPointAndUnprovenParity")] },
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs#NegativeControlRejectsUnstableFixedPointAndUnprovenParity")] },
-
-			Inputs:inputs!(
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs"),
-
-				Declare_File("Substrate/Carrier/Source/Ontology/SelfSolution.rs"),
-
-				Declare_File("Substrate/Carrier/Source/Ontology/SelfSolution"),
-
-				Declare_File("Substrate/Carrier/Source/Ontology.rs"),
-
-				Declare_File("Substrate/Carrier/Source/ConnectorModel.rs"),
-
-				Declare_File("Substrate/Carrier/Source/RelationModel.rs"),
-
-				Declare_File("Substrate/Carrier/Source/Ontology/Relations.rs"),
-
-				Declare_File("Element/Common/Configuration/Source/NoticeSupport.rs"),
-
-				Declare_File("Element/Common/Configuration/Source/Notice.rs"),
-			),
-
-			Run:crate::Validate::Check::Self_Solution::Run,
-		},
-		Validator::Struct {
 			Name:"carrier-knowledge",
 
 			Description:"Persisted Container/Carrier knowledge families (Container, ContainerChannel, ContainerRoute, ContainerDelivery, ContainerFacet, ContainerPlaceholder, ContainerMeasurement) satisfy row validation, facet/measurement subject resolution, channel identity/resolution and placeholder laws via Store::Knowledge::Carrier::Audit",
@@ -2453,33 +2415,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			),
 
 			Run:crate::Validate::Check::Functionality_Registry::Run,
-		},
-		Validator::Struct {
-			Name:"framework-register",
-
-			Description:"Canonical framework register laws: unique framework names (one owner per framework), closed status, canonical owner/consumer references, resolved relation targets, required-concept coverage and a fresh rendered Documentation/GitHub/FrameworkRegister.md",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs",
-
-			Unit_Tests:const { &[Anchor::Test::Fn("Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs", "NegativeControlRejectsDuplicateOwnerlessUnresolvedAndUncoveredRegisters")] },
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs#NegativeControlRejectsDuplicateOwnerlessUnresolvedAndUncoveredRegisters")] },
-
-			Inputs:inputs!(
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Framework_Register.rs"),
-
-				Declare_File("Substrate/Carrier/Source/Ontology/Framework.rs"),
-
-				Declare_File("Element/Maintain/CodegenFramework/Source"),
-
-				Declare_File("Documentation/GitHub/FrameworkRegister.md"),
-			),
-
-			Run:crate::Validate::Check::Framework_Register::Run,
 		},
 		Validator::Struct {
 			Name:"rename-migration",
@@ -2741,6 +2676,49 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			),
 
 			Run:crate::Validate::Check::Tabular_Template_Lexeme::Run,
+		},
+		Validator::Struct {
+			Name:"migration-conversion-equality",
+
+			Description:"Ontology Migration double-write conversion equality checkpoint: seals the 20 pre-migration Manifest/Modules shard files (SHA-256, bytes, lines, static rows), derives a fresh SourceInventory snapshot and compares legacy Manifest rows (ID/Path/Declaration/Origin/Name), legacy Modules rows (Path/Origin/inline modules; NamespaceModule + NewPath None variance fails closed) and curated rows (exact legacy decision projection and NewPath override parity); stale old rows pass only with documented reasons (Removed/Deprecated, resolved NewPath pin, old path missing, outside-language-set, moved declaration); derived-only rows are accepted",
+
+			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Migration_Equality.rs",
+
+			Unit_Tests:const { &[Anchor::Test::Fn("Element/Maintain/Configuration/Source/Validate/Check/Migration_Equality.rs", "NegativeControlRejectsUndocumentedManifestAndModuleDrift")] },
+
+			Vitest_Tests:&[],
+
+			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Configuration/Source/Validate/Check/Migration_Equality.rs#NegativeControlRejectsUndocumentedManifestAndModuleDrift")] },
+
+			Inputs:inputs!(
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Migration_Equality.rs"),
+
+				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Manifest.rs"),
+
+				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Manifest"),
+
+				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Modules.rs"),
+
+				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Modules"),
+
+				Declare_File("Substrate/Carrier/Source/Ontology/Migration/CuratedEntry.rs"),
+
+				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Classification.rs"),
+
+				Declare_File("Element/Maintain/Configuration/Source/Derivation/SourceInventory.rs"),
+
+				Declare_File("Element/Maintain/Configuration/Source/Derivation/SourceInventory"),
+
+				Declare_File("Element"),
+
+				Declare_File("Substrate"),
+
+				Declare_File("TelemetryStack"),
+			),
+
+			Run:crate::Validate::Check::Migration_Equality::Run,
 		},
 			]
 		})

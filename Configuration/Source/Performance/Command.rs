@@ -23,12 +23,12 @@
 //!     `pipeline-shard-provenance` / `pipeline-certificate-outcomes` lines are
 //!     appended through `Pipeline_Row_Text`, after `Pipeline_Row_Detail_Text`
 //!     summary/savings/per-stage lines; additive `cache-layout`,
-//!     `documentation`, `package` and `execution` lines project rows that are
+//!     `package` and `execution` lines project rows that are
 //!     otherwise JSON/JSONL-only, and additive detail lines (`cache-detail`,
 //!     `cache-shard`, `selection-detail`, `verification-detail`, `test-why`,
 //!     `outcome-stage`, `shard-root`, `shard-provenance-idle`,
 //!     `certificate-outcome`, `certificate-row`, `fact-scan-detail`,
-//!     `scan-cache-detail`, `documentation-why`, `package-why`,
+//!     `scan-cache-detail`, `package-why`,
 //!     `pipeline-savings`, `stage-detail`, `stage-why`, `test-detail`) and
 //!     prune-namespace/pipeline shard-certificate detail lines project
 //!     remaining row sub-fields; an additive `schema: <tag>` line exposes the

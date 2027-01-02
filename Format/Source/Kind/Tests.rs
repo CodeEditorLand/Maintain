@@ -32,7 +32,9 @@ fn Pass_Validate_Refuses_Duplicate_Pass() {
 fn Pass_Validate_Refuses_Repeated_Show_Order() {
 	let mut Changed = Declared();
 
-	Changed[0].Show_Order = Changed[1].Show_Order;
+	let Rank = Changed[1].Show_Order;
+
+	Changed[0].Show_Order = Rank;
 
 	assert!(
 		Validate::Fn(&Changed).is_err(),
@@ -44,7 +46,9 @@ fn Pass_Validate_Refuses_Repeated_Show_Order() {
 fn Pass_Validate_Refuses_Show_Order_Outside_The_Row_Count() {
 	let mut Changed = Declared();
 
-	Changed[0].Show_Order = Changed.len() as u8;
+	let Rank = Changed.len() as u8;
+
+	Changed[0].Show_Order = Rank;
 
 	assert!(
 		Validate::Fn(&Changed).is_err(),

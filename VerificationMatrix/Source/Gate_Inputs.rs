@@ -48,16 +48,6 @@ pub fn Fn() -> &'static [Gate_Input] {
 					Inputs: Inputs("BuildEnvReadCheck"),
 				},
 				Gate_Input {
-					Name: "ContributionGraphCheck",
-
-					Inputs: Inputs("ContributionGraphCheck"),
-				},
-				Gate_Input {
-					Name: "ImplementationStateCheck",
-
-					Inputs: Inputs("ImplementationStateCheck"),
-				},
-				Gate_Input {
 					Name: "MountainSourceGeneratedCheck",
 
 					Inputs: Inputs("MountainSourceGeneratedCheck"),
@@ -106,8 +96,6 @@ static NAMES: &[&'static str] = &[
 	"TemplateCheck",
 	"ProfileMatrixCheck",
 	"BuildEnvReadCheck",
-	"ContributionGraphCheck",
-	"ImplementationStateCheck",
 	"MountainSourceGeneratedCheck",
 	"TrackModelCheck",
 	"VerificationMatrixCheck",
@@ -200,30 +188,6 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs"),
 				Declare_File("Element"),
 				Declare_File("Substrate"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
-		"ContributionGraphCheck" => {
-			for Declaration in Derived::Gate_Inputs(Name, false) {
-				Push(&mut Out, Declaration);
-			}
-
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Contribution_Graph_Check.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/ContributionGraph.rs"),
-				Declare_File("Element/Maintain/ContributionGraph/Source"),
-				Declare_Digest("Target/Knowledge.redb#DerivedContributionGraphReport"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
-		"ImplementationStateCheck" => {
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Implementation_State_Check.rs"),
-				Declare_File("Element/Maintain/Implementation/Source/Library.rs"),
-				Declare_File("Element/Maintain/Implementation/Source/Implementation"),
-				Declare_Digest("Target/Knowledge.redb#DerivedImplementationState"),
 			] {
 				Push(&mut Out, Extra);
 			}

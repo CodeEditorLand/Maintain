@@ -139,15 +139,6 @@ pub const Rules: &[Rule] = &[
 		Justification: "Canonical Land.Certificate/1 provenance document only; the plan and state are typed Derived::KnowledgeDCEPlan and Derived::KnowledgeDCEState rows in Target/Knowledge.redb (KnowledgeDCE::Rows), no JSON plan/state artifact is emitted.",
 	},
 	Rule {
-		Pattern: ".config/land/generated/contribution-graph/Certificate.json",
-
-		Class: Class::Legacy,
-
-		Owner: "Maintain.ContributionGraph",
-
-		Justification: "Canonical Land.Certificate/1 provenance document only; the contribution graph report is typed Derived::ContributionGraphReport rows in Target/Knowledge.redb (Render::Rows/Publish), no JSON report is emitted.",
-	},
-	Rule {
 		Pattern: ".config/land/generated/platform-freeze/*.json",
 
 		Class: Class::Legacy,

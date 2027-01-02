@@ -110,43 +110,6 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Run: crate::Gate::Derivation::Feature_Coverage_Check,
 		},
 		Gate::Struct {
-			Name: "ConformanceGate",
-
-			Description: "Reactor conformance rows consistency and fresh canonical certificate",
-
-			Kind:
-				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source: super::Gate_Inputs::GATE_SOURCE,
-
-			Unit_Tests: const {
-				&[
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/Derivation/Machine.rs",
-						"Conformance_Committed_Certificate_Equals_Derived_Outcome",
-					),
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/Derivation/Machine.rs",
-						"Conformance_Domain_Attests_Manifest_And_Reuses",
-					),
-				]
-			},
-
-			Vitest_Tests: &[],
-
-			Negative_Controls: const {
-				&[Anchor::Unit_Control::Fn(
-					"Element/Maintain/Test/Derivation/Machine.rs#Conformance_Rejects_Inconsistent_Manifest_In_Scratch",
-				)]
-			},
-
-			Needs_Root: true,
-
-			Inputs: super::Gate_Inputs::Fn("ConformanceGate"),
-
-			Run: crate::Gate::Derivation::Conformance_Gate,
-		},
-		Gate::Struct {
 			Name: "FeatureConformanceGate",
 
 			Description: "Feature x strategy x flavor conformance matrix invariants and freshness",

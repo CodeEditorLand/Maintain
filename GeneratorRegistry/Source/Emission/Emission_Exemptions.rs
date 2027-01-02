@@ -287,19 +287,6 @@ pub fn Fn() -> &'static [Emission_Exemption] {
 			Task: "task-115",
 		},
 		Emission_Exemption {
-			Source: "Element/Maintain/CodegenFramework/Source/Framework.rs",
-
-			Pattern: Emission_Pattern::Fmt,
-
-			Kind: Emission_Kind::RefusalText,
-
-			Reason: "Refusal message text only.",
-
-			Owner: "Maintain",
-
-			Task: "task-115",
-		},
-		Emission_Exemption {
 			Source: "Element/Maintain/CodegenIdentity/Source/Identity/BuildInfo/Emit.rs",
 
 			Pattern: Emission_Pattern::Find,

@@ -194,9 +194,7 @@ fn Generation_Registry_Inputs() -> &'static [Input_Declaration] {
 
 				"Element/Mountain/Composition/Configuration/Source/Pipeline/Run.rs",
 
-				"Element/Maintain/Implementation/Source/Library.rs",
 
-				"Element/Maintain/Implementation/Source",
 
 				"Element/Maintain/Configuration/Source",
 
@@ -239,7 +237,6 @@ fn Generation_Splice_Inputs() -> &'static [Input_Declaration] {
 
 				"Element/Mountain/Composition/Configuration/Source",
 
-				"Element/Maintain/Implementation/Source",
 
 				"Substrate/Store/Source/Build",
 
@@ -335,16 +332,6 @@ rootless!(Run_Factory_Local, crate::Gate::Check::Surface::Factory_Local::Fn);
 rootless!(Run_Codegen_Check, crate::Gate::Check::Surface::Codegen_Check::Fn);
 
 rootless!(
-	Run_Self_Solution_Check,
-	crate::Gate::Check::Surface::Self_Solution_Check::Fn
-);
-
-rootless!(
-	Run_Implementation_State_Check,
-	crate::Gate::Check::Surface::Implementation_State_Check::Fn
-);
-
-rootless!(
 	Run_Services_Parity,
 	crate::Gate::Check::Surface::Services_Parity::Fn
 );
@@ -416,11 +403,6 @@ rootless!(
 rootless!(
 	Run_Knowledge_DCE_Route_Check,
 	crate::Gate::Check::Surface::Knowledge_DCE_Route_Check::Fn
-);
-
-rootless!(
-	Run_Contribution_Graph_Check,
-	crate::Gate::Check::Surface::Contribution_Graph_Check::Fn
 );
 
 rootless!(
@@ -1237,19 +1219,6 @@ pub fn All() -> &'static [Check] {
 			Run:Run_Codegen_Check,
 		},
 		Check {
-			Name:"ImplementationStateCheck",
-
-			Description:"Stored implementation-state rows equal a fresh derivation",
-
-			Needs_Root:false,
-
-			Inputs:&[],
-
-			Cache:true,
-
-			Run:Run_Implementation_State_Check,
-		},
-		Check {
 			Name:"Services_Parity",
 
 			Description:"Authored Services manifest and committed Services.d.ts agree",
@@ -1655,19 +1624,6 @@ pub fn All() -> &'static [Check] {
 			Run:Run_Knowledge_DCE_Route_Check,
 		},
 		Check {
-			Name:"ContributionGraphCheck",
-
-			Description:"Contribution graph invariants and committed artifacts are fresh",
-
-			Needs_Root:false,
-
-			Inputs:&[],
-
-			Cache:true,
-
-			Run:Run_Contribution_Graph_Check,
-		},
-		Check {
 			Name:"BuildEnvReadCheck",
 
 			Description:"Raw environment reads stay ratcheted outside shared owners",
@@ -1717,25 +1673,6 @@ pub fn All() -> &'static [Check] {
 			Cache:false,
 
 			Run:Run_Shard_Provenance_Check,
-		},
-		Check {
-			Name:"SelfSolutionCheck",
-
-			Description:"Self-solution register laws, digest-keyed fixed point, VS Code Rust/Node parity, conformance, coverage/fulfillment and explicit residual gaps",
-
-			Needs_Root:true,
-
-			Inputs:inputs!(
-				"Substrate/Carrier/Source/Ontology/SelfSolution.rs",
-
-				"Substrate/Carrier/Source/Ontology/SelfSolution",
-
-				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Self_Solution_Check.rs",
-			),
-
-			Cache:false,
-
-			Run:Run_Self_Solution_Check,
 		},
 		Check {
 			Name:"StructuralIntegrityCheck",

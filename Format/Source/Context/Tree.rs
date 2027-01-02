@@ -108,7 +108,7 @@ pub fn Fn(LandRoot: &Path) -> ErrorResultType<Vec<Target::Struct>> {
 					crate::Kind::Pass::Pairing::Beside(Extensions) => {
 						match (Owner.is_some(), Extension) {
 							(true, Some(Name)) => {
-								Extensions.contains(&Name)
+								Extensions.iter().any(|Each| *Each == Name)
 							},
 
 							_ => false,

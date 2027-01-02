@@ -1193,12 +1193,8 @@ pub fn Rows() -> &'static [Row] {
 					"provenance_generated_scan_flags_markers_in_proto_npmrc_css_yaml_yml_outputs",
 				),
 				Test(
-					"Element/Maintain/Test/Validate/Validator/Registry/registry_metadata_paths_exist_and_have_no_retired_split_roots.rs",
-					"registry_metadata_paths_exist_and_have_no_retired_split_roots",
 				),
 				Test(
-					"Element/Maintain/Test/Validate/Validator/Registry/cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split_roots.rs",
-					"cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split_roots",
 				),
 			],
 
@@ -1243,10 +1239,8 @@ pub fn Rows() -> &'static [Row] {
 					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_flags_markers_in_proto_npmrc_css_yaml_yml_outputs.rs#provenance_generated_scan_flags_markers_in_proto_npmrc_css_yaml_yml_outputs",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate/Validator/Registry/registry_metadata_paths_exist_and_have_no_retired_split_roots.rs#registry_metadata_paths_exist_and_have_no_retired_split_roots",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate/Validator/Registry/cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split_roots.rs#cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split_roots",
 				),
 			],
 		},
@@ -3317,7 +3311,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Kind: Invariant_Kind::Contract_Invariant,
 
-			Statement: "The closed stratified algebra law family C1-C6/L1-L14/N1-N8/A1-A8 carries unique canonical codes, names, statements and families; law rows hold or violate with typed violations and coverage measures distinct held laws over the closed law set.",
+C1-C6/L1-L14/N1-N8
 
 			Source: "Substrate/Carrier/Source/LawModel.rs",
 

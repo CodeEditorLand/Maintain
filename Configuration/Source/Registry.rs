@@ -15,7 +15,7 @@
 //!   `Overlaps()`, `Emission_Exemptions()`, `Emission_Baselines()`,
 //!   `Generators()`, `Derivations()`, `Other_Artifacts()`, `Find_Derivation()`,
 //!   `CLI_Verbs()`) live in the lower `::GeneratorRegistry` owner so the
-//!   `Implementation` leaf crate and every other lower consumer read them
+lower leaf crates
 //!   without Maintain.
 //! - `Ledger`: the owned in-memory generation-ledger view derived from the same
 //!   `Projection::Rows()` that renders `Store::Derived::Kind::

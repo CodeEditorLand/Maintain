@@ -122,7 +122,6 @@ pub fn Fn(LandRoot: &Path) -> Result<Summary::ReportSummaryRow, String> {
 		Root.join("CodegenEndpoint/Source"),
 		Root.join("CodegenEnvironmentDescriptor/Source"),
 		Root.join("CodegenEnvironmentRegistry/Source"),
-		Root.join("CodegenFramework/Source"),
 		Root.join("CodegenIdentity/Source"),
 		Root.join("CodegenLanguageFeatureSurface/Source"),
 		Root.join("CodegenMainThreadProtocol/Source"),

@@ -174,51 +174,6 @@ pub fn Fn() -> &'static [Extra_Artifact] {
 			},
 		},
 		Extra_Artifact {
-			Order: 29,
-
-			Ledger: Ledger_Row {
-				ID: "Mountain.ReactorConformance",
-
-				Domain: "Mountain",
-
-				Producer: "Mountain ReactorConformance",
-
-				Source: "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report/Export.rs",
-
-				Version: "3",
-
-				Schema: "Land.Derived.ReactorConformanceCertificate/2",
-
-				Certificate: "",
-
-				Inputs: &[
-					"Element/Mountain/Configuration/Source/IPC/ReactorConformance.rs",
-					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report.rs",
-					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report/Export.rs",
-				],
-
-				Outputs: &[
-					"Target/Knowledge.redb#DerivedReactorConformanceCertificate",
-				],
-
-				Regen: "LAND_CONFORMANCE_WRITE=1 cargo test -p Mountain --offline --lib --features ReactorBackend ReactorConformance -- IPC::ReactorConformance",
-
-				Policy: "BuildOnly",
-
-				Certificate_Policy: "GateOnly",
-
-				Gate: "ownership",
-
-				Renderers: &[
-					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report/Export.rs",
-				],
-
-				Mechanism: Mechanism::Config,
-
-				Language: Language::Other,
-			},
-		},
-		Extra_Artifact {
 			Order: 33,
 
 			Ledger: Ledger_Row {

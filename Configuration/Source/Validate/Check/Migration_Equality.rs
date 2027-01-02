@@ -631,7 +631,9 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 		match (Digest, Source) {
 			(Ok((Sha, Bytes)), Ok(Text)) => {
-				let Lines = Text.as_ref().lines().count();
+				let Source_Text: &str = Text.as_ref();
+
+				let Lines = Source_Text.lines().count();
 
 				if Sha == Seal.Sha256
 					&& Bytes == Seal.Bytes
@@ -841,6 +843,8 @@ mod Test {
 
 	const Pin_Path: &str = "Element/Test/Source/Pin.rs";
 
+	const Orphan_Path: &str = "Element/Test/Source/Orphan.rs";
+
 	fn Legacy(
 		ID: &'static str,
 
@@ -1011,7 +1015,10 @@ mod Test {
 	#[test]
 	fn NegativeControlRejectsUndocumentedManifestAndModuleDrift() {
 		let Exists = |Path: &str| {
-			Path == Shared_Path || Path == Legacy_Path || Path == Moved_Path
+			Path == Shared_Path
+				|| Path == Legacy_Path
+				|| Path == Moved_Path
+				|| Path == Orphan_Path
 		};
 
 		// Positive control: equal legacy rows and exact curated parity pass.
@@ -1180,7 +1187,7 @@ mod Test {
 		// 5. Module row absent from derived files while its path exists fails closed.
 		let (Manifest, Curated, _, Snapshot) = Base();
 
-		let Orphan_Modules = vec![Module_Row("Element/Test/Source/Orphan.rs", &[])];
+		let Orphan_Modules = vec![Module_Row(Orphan_Path, &[])];
 
 		let Orphan = Compare(&Manifest, &Curated, &Orphan_Modules, &Snapshot, &Exists);
 
