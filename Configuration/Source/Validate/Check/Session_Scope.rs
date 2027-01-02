@@ -107,12 +107,6 @@ const Legacy_Files: &[(&str, usize, &str, &str)] = &[
 		"reset",
 		"ActiveGates is cleared by DisposeServiceGates, called from bridge cleanup and the one-shot pagehide listener, which re-arms itself after the reset.",
 	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
-		3,
-		"reset",
-		"TreeViewDropFiles is cleared and RegisteredOutputChannels/OutputChannels are cleared and reassigned by the bridge cleanup; InstallTests, InstallComments and InstallNotebooks receive RegisterCleanup through the same cleanup list.",
-	),
 ];
 
 /// Files that own session state through the shared scope and MUST keep it.

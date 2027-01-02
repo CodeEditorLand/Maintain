@@ -119,7 +119,7 @@ const Legacy_Files: &[Legacy_File] = &[
 		Reason: "Task-service bootstrap attempt ceiling of 20 exceeds every authored Hosted::Backoff::Policy::Class_Ceilings.Max_Attempts row (Interactive 2, Activation 3, Background 4, Stream 1); the retry interval now comes from Bridge.ServiceReadiness.Retry; the ceiling needs a product/owner decision",
 	},
 	Legacy_File {
-		Path: "Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
+		Path: "Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge/Value/MaxWiringRetries.ts",
 
 		Timers: &[],
 
@@ -164,7 +164,7 @@ const Readiness_Roots: &[&str] = &[
 	"Element/Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts",
 	"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
 	"Element/Sky/Source/Function/Sky/Bridge/InstallTaskService.ts",
-	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
+	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge",
 	"Element/Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts",
 	"Element/Sky/Source/Function/Sky/Bridge/InstallTests.ts",
 	"Element/Cocoon/Source/Protocol/Reverse/Language/Feature/Function/RetryMissingDocument.ts",

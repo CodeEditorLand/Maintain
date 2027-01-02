@@ -8,8 +8,9 @@
 //!   and their Rest service facts, read in-process with no JSON copy), the typed
 //!   `Store::Derived::Kind::Enum::MainThreadProtocol` rows in
 //!   `Target/Knowledge.redb`, Sky bridge gates/channels in
-//!   `Element/Sky/Source/Function/Sky/Bridge/`, `InstallSkyBridge.ts`
-//!   `DOMMirrorChannels`, Wind's `SkyEvent.ts` and the authored
+//!   `Element/Sky/Source/Function/Sky/Bridge/`, the decomposed
+//!   `Function/InstallSkyBridge/Value/DOMMirrorChannels.ts`, Wind's
+//!   `SkyEvent.ts` and the authored
 //!   `Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json`
 //!   channel rows.
 //! - `Output` is the typed `Land.StateAuthority/1` matrix: seven domain rows,
@@ -100,7 +101,7 @@ const MainThreadProtocolRows: &str =
 const BridgeDirectory: &str = "Element/Sky/Source/Function/Sky/Bridge";
 
 const SkyBridgePath: &str =
-	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts";
+	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge/Value/DOMMirrorChannels.ts";
 
 /// Source path of the decomposed language-feature installer holding the
 /// native-RPC gate, the install site and the wildcard provider table.
