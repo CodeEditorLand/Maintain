@@ -10,7 +10,7 @@
 //!   as a pending change, waits for the debounce quiet period, enforces the
 //!   cooldown between restarts and the restart budget, and returns `Restart` at
 //!   most once per change batch. `Now` is a monotonic uptime reading from the
-//!   owner's injected `Hosted::Time::Clock`.
+//!   owner's injected `Hosted::Time::Clock::Clock`.
 //!
 //! ## Limits
 //!

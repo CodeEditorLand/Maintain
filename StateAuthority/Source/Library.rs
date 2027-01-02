@@ -5,7 +5,9 @@
 //! - `Fn(Root) -> Result<Output, String>` reads the same source facts the
 //!   retired `.mjs` pair read: the typed Services manifest owned by
 //!   `Maintain::CodegenServices::Services::Record::Manifest::Fn::Fn` (bag keys
-//!   and their Rest service facts, read in-process with no JSON copy), the
+//!   and their Rest service facts, read in-process with no JSON copy; its
+//!   `SourceDigests` and derivation fingerprint cover both the manifest barrel
+//!   and the full `Record/Manifest` row-leaf tree), the
 //!   typed `Store::Derived::Kind::Enum::MainThreadProtocol` rows in
 //!   `Target/Knowledge.redb`, Sky bridge gates/channels in
 //!   `Element/Sky/Source/Function/Sky/Bridge/`, the typed

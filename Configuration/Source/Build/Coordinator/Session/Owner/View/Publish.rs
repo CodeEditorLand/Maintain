@@ -32,4 +32,4 @@ use std::sync::Arc;
 
 use crate::Build::Coordinator::View::Snapshot::Struct as Snapshot;
 
-use Hosted::Time::Clock as _;
+use Hosted::Time::Clock::Clock as _;

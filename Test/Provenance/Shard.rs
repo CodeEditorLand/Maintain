@@ -7,7 +7,7 @@
 //!   `CertificateShardDigestTracksOnlyReferencedShardRoots`,
 //!   `ProvenanceCheckCertificateOutcomeStaysUnrecordedUnderBypass`,
 //!   `ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes`,
-//!   `ShardProvenanceGateCheckAndVerificationMetricsAreObservable`,
+//!   `ShardProvenanceVerificationMetricsAreObservable`,
 //!   `ShardProvenanceReportsHandleAbsentAndUnreadableStore`.
 //!
 //! ## Limits
@@ -30,8 +30,8 @@ pub mod ProvenanceCheckCertificateOutcomeStaysUnrecordedUnderBypass;
 #[path = "Shard/ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes.rs"]
 pub mod ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes;
 
-#[path = "Shard/ShardProvenanceGateCheckAndVerificationMetricsAreObservable.rs"]
-pub mod ShardProvenanceGateCheckAndVerificationMetricsAreObservable;
+#[path = "Shard/ShardProvenanceVerificationMetricsAreObservable.rs"]
+pub mod ShardProvenanceVerificationMetricsAreObservable;
 
 #[path = "Shard/ShardProvenanceReportsHandleAbsentAndUnreadableStore.rs"]
 pub mod ShardProvenanceReportsHandleAbsentAndUnreadableStore;

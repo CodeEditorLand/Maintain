@@ -110,12 +110,10 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 		);
 	}
 
-	let Check = LibraryMaintain::Gate::Checks::Find("ShardProvenanceCheck")
-		.expect("ShardProvenanceCheck row");
-
 	assert!(
-		(Check.Run)(&Root).is_ok(),
-		"absent store has no shard rows to fail"
+		Provenance::Shard::All_Problems(&Root, true)
+			.expect("absent store has no shard rows to fail")
+			.is_empty()
 	);
 
 	std::fs::create_dir_all(Root.join("Target")).expect("target directory");
@@ -202,10 +200,10 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 		assert!(Verification.Shard_Root_All.is_empty());
 	}
 
-	let Corrupt_Check =
-		(Check.Run)(&Root).expect_err("an unreadable store must fail");
-
-	assert!(Corrupt_Check.contains("shard provenance"), "{Corrupt_Check}");
+	assert!(
+		Provenance::Shard::All_Problems(&Root, true).is_err(),
+		"an unreadable store must fail shard verification"
+	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

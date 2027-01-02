@@ -4,7 +4,7 @@
 pub fn Fn(
 	Options: Options,
 
-	Clock: Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock::Clock>,
 
 	Runner: Runner,
 

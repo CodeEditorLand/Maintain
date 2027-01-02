@@ -10,9 +10,8 @@
 //!   (`Gate::Checks`) and derivation gate (`Registry::Derivation::Gates`) and
 //!   return one named outcome per check. `CodegenCheck` owns codegen, template,
 //!   Services, Mountain generated Rest and TrackModel freshness;
-//!   `StructuralIntegrityCheck` parses every first-party source; the remaining
-//!   rows cover fixtures, generation collisions, generated TypeScript validity,
-//!   profile matrix, variant coverage, Knowledge DCE and shard provenance.
+//!   `TypeScriptValidity` owns generated TypeScript validity, and
+//!   `KnowledgeDCECheck` owns Knowledge DCE Services/Profile/Route agreement.
 //! - `MUST` fail a source-derived gate when the fact cannot be derived instead
 //!   of reusing committed bytes (mechanism: `Result`).
 //! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell

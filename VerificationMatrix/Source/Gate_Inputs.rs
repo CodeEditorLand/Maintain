@@ -6,9 +6,8 @@
 //!   gate-name list driving both rows and the cached input table); every row
 //!   derives its generator/derivation/artifact inputs from the
 //!   `GeneratorRegistry` rows whose `Gate` names it, the fixed `Gate::Checks`
-//!   harness and shared `Registry_Base`/`Profile_Base` fragments, plus the
-//!   check-specific extras for the retained gates (the removed freshness gates
-//!   are folded into `CodegenCheck`).
+//!   harness and shared `Registry_Base` fragments, plus the check-specific
+//!   extras for the retained named gate (`CodegenCheck`).
 //! - `Registry::Gate_Inputs()` delegates to this owner; `Gate::Checks::Inputs`
 //!   resolves named gates through it.
 //!
@@ -55,8 +54,6 @@ fn Inputs(Name: &'static str) -> &'static [Input_Declaration] {
 
 static NAMES: &[&'static str] = &[
 	"CodegenCheck",
-	"ProfileMatrixCheck",
-	"VariantCoverageCheck",
 ];
 
 fn Build(Name: &'static str) -> Vec<Input_Declaration> {
@@ -122,44 +119,6 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Mountain/*.svg"),
 				Declare_File("Element/Mountain/tauri.conf.prod.json"),
 				Declare_Owner("Maintain"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
-		"ProfileMatrixCheck" => {
-			for Declaration in Derived::Profile_Base() {
-				Push(&mut Out, Declaration);
-			}
-
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Profile_Matrix_Check.rs"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
-		"VariantCoverageCheck" => {
-			for Declaration in Derived::Profile_Base() {
-				Push(&mut Out, Declaration);
-			}
-
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Variant_Coverage_Check.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/FeatureCore"),
-				Declare_File("Element/Maintain/Configuration/Source/FeatureCore.rs"),
-				Declare_File("Element/Maintain/FeatureCore/Source"),
-				Declare_File("Element/Maintain/Configuration/Source/Build/Resolution/Route"),
-				Declare_File("Element/Maintain/Configuration/Source/Template"),
-				Declare_File("Element/Maintain/DeriveTransport/Source"),
-				Declare_File("Element/Common/Configuration/Source/Surface"),
-				Declare_File("Element/Common/Configuration/Source/Surface.rs"),
-				Declare_File(".config/land/profiles.toml"),
-				Declare_File("Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts"),
-				Declare_Digest("Target/Knowledge.redb#DerivedMainThreadProtocol"),
-				Declare_Digest("Target/Knowledge.redb#DerivedSurface"),
-				Declare_Digest("Target/Knowledge.redb#DerivedFeatureGraph"),
-				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeProtocol"),
-				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeDTSSurface"),
-				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeSchema"),
 			] {
 				Push(&mut Out, Extra);
 			}

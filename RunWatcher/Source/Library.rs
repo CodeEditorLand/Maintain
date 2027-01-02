@@ -281,7 +281,7 @@ fn Loop(
 
 /// Sleep for `Every`, waking early when the stop flag is set.
 fn Sleep(Every: std::time::Duration, Stop: &AtomicBool) {
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	let Deadline = Clock.Uptime().saturating_add(Every);
 

@@ -19,7 +19,7 @@ pub fn Fn<F, V>(
 where
 	F: Fn(&Entry::WalkEntryRow) -> bool + Sync,
 	V: Fn(&Entry::WalkEntryRow) -> bool + Sync, {
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	let Started = Clock.Uptime();
 

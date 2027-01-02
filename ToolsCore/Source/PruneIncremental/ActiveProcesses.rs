@@ -18,7 +18,7 @@ pub(super) fn Fn() -> Vec<String> {
 
 	let Ok(Outcome) = Hosted::Process::Run::Block(
 		&Specification,
-		&Hosted::Process::Cancellation::New(),
+		&Hosted::Time::Scope::Scope::New(),
 	) else {
 		return Vec::new();
 	};
@@ -39,7 +39,7 @@ pub(super) fn Fn() -> Vec<String> {
 
 	let Ok(Outcome) = Hosted::Process::Run::Block(
 		&Specification,
-		&Hosted::Process::Cancellation::New(),
+		&Hosted::Time::Scope::Scope::New(),
 	) else {
 		return Vec::new();
 	};

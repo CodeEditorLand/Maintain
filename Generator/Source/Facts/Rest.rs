@@ -11,7 +11,7 @@
 //!   code in the message.
 //! - `Run_Cancellable(Root, Cancel) -> Result<(), String>`: the same run with a
 //!   scoped watcher that mirrors `Cancel` into a
-//!   `Hosted::Process::Cancellation`; cancellation terminates the whole process
+//!   `Hosted::Time::Scope::Scope`; cancellation terminates the whole process
 //!   tree.
 //! - Refuses a missing binary with the exact build and regeneration
 //!   instruction; it never invokes cargo or any build system itself.
@@ -29,8 +29,8 @@ use std::{
 	time::Duration,
 };
 
+use Hosted::Time::Scope::Scope as Cancellation;
 use Hosted::Process::{
-	Cancellation,
 	Outcome::Outcome as Process_Outcome,
 	Output::Output,
 	Run as Process_Run,

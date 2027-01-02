@@ -28,7 +28,7 @@
 //!
 //! - Reads authored/generated sources only; never writes outside
 //!   `Derive::Artifacts` (the engine writes them).
-//! - Does not replace `Gate::Profile_Matrix_Check` (buildability) or
+//! - Does not replace `Profile_Descriptor` buildability invariants or
 //!   `KnowledgeDCE` (tier/define/dispatch decisions); it consumes their sources
 //!   and adds the feature x capability x knowledge cross-join.
 //! - Knowledge counts are aggregate only; row-level identity and per-profile

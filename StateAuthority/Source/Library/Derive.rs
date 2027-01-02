@@ -431,7 +431,7 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 	let mut SourceDigests = BBTreeMap::new();
 
 	for Path in &Paths {
-		SourceDigests.insert(Path.clone(), Sha256(&Read(Root, Path)?));
+		SourceDigests.insert(Path.clone(), Input_Digest(Root, Path)?);
 	}
 
 	// The typed MainThreadProtocol rows are derived knowledge, not a file: the
@@ -557,5 +557,5 @@ use crate::Support::Registration::NormalizeChannels::Fn as NormalizeChannels;
 use crate::Support::Registration::ScanRegistrations::Fn as ScanRegistrations;
 use crate::Support::Service::ServiceFacts::Fn as ServiceFacts;
 use crate::Support::Source::DeriveConstant::Fn as DeriveConstant;
+use crate::Support::Source::Input_Digest::Fn as Input_Digest;
 use crate::Support::Source::Read::Fn as Read;
-use crate::Support::Source::Sha256::Fn as Sha256;

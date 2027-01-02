@@ -4,7 +4,7 @@
 pub(in crate::Build::Coordinator) struct Struct {
 	pub(in crate::Build::Coordinator) Options: Options,
 
-	pub(in crate::Build::Coordinator) Clock: Arc<dyn Hosted::Time::Clock>,
+	pub(in crate::Build::Coordinator) Clock: Arc<dyn Hosted::Time::Clock::Clock>,
 
 	pub(in crate::Build::Coordinator) Runner: Runner,
 

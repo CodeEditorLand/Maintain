@@ -42,7 +42,7 @@ pub fn Fn(ID: &str) -> Result<String, String> {
 	let Specification = Hosted::Process::Specification::Specification::New(Binary.clone())
 		.With_Arguments([Verb]);
 
-	let Cancel = Hosted::Process::Cancellation::New();
+	let Cancel = Hosted::Time::Scope::Scope::New();
 
 	let Outcome = Hosted::Process::Run::Block(&Specification, &Cancel)
 		.map_err(|Error| format!("Rest {Verb} failed to start: {Error}"))?;

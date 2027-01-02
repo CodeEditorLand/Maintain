@@ -122,7 +122,7 @@ fn Run_Child(
 ) -> ErrorResultType<(i32, Hosted::Platform::Process::Usage::Struct::Struct)> {
 	let (Resolved, Specification) = Prepare(Program, Args, CWD, Environment);
 
-	let Cancel = Hosted::Process::Cancellation::New();
+	let Cancel = Hosted::Time::Scope::Scope::New();
 
 	let Outcome = Hosted::Process::Run::Block(&Specification, &Cancel)
 		.map_err(|Cause| {

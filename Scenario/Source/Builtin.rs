@@ -98,72 +98,33 @@ pub const CONFORMANCE_SESSION_SCOPE_RESTART: &str =
 pub const CONFORMANCE_PACKAGE_BINDING: &str =
 	include_str!("Definition/ConformancePackageBinding.toml");
 
+/// Built-in scenario catalog in declaration order: (identifier, embedded TOML).
+const Builtin_Scenarios: &[(&str, &str)] = &[
+	("production-parity-plan", PRODUCTION_PARITY_PLAN),
+	("runtime-probe-attach", RUNTIME_PROBE),
+	("runner-selftest", SELFTEST),
+	("runner-negative-control", NEGATIVE_CONTROL),
+	("conformance-statusbar-prettier", CONFORMANCE_STATUSBAR),
+	("conformance-scm-git-changes", CONFORMANCE_SCM_GIT),
+	("conformance-prettier-format-once", CONFORMANCE_PRETTIER_FORMAT_ONCE),
+	("conformance-extension-roundtrip", CONFORMANCE_EXTENSION_ROUNDTRIP),
+	("conformance-language-providers", CONFORMANCE_LANGUAGE_PROVIDERS),
+	("conformance-dom-identity", CONFORMANCE_DOM_IDENTITY),
+	("conformance-terminal", CONFORMANCE_TERMINAL),
+	("conformance-extension-host-log", CONFORMANCE_EXTENSION_HOST_LOG),
+	("conformance-extension-suites", CONFORMANCE_EXTENSION_SUITES),
+	("conformance-session-scope-restart", CONFORMANCE_SESSION_SCOPE_RESTART),
+	("conformance-package-binding", CONFORMANCE_PACKAGE_BINDING),
+];
+
 /// The TOML source of one built-in scenario.
 pub fn Text(ID: &str) -> Option<&'static str> {
-	match ID {
-		"production-parity-plan" => Some(PRODUCTION_PARITY_PLAN),
-
-		"runtime-probe-attach" => Some(RUNTIME_PROBE),
-
-		"runner-selftest" => Some(SELFTEST),
-
-		"runner-negative-control" => Some(NEGATIVE_CONTROL),
-
-		"conformance-statusbar-prettier" => Some(CONFORMANCE_STATUSBAR),
-
-		"conformance-scm-git-changes" => Some(CONFORMANCE_SCM_GIT),
-
-		"conformance-prettier-format-once" => {
-			Some(CONFORMANCE_PRETTIER_FORMAT_ONCE)
-		},
-
-		"conformance-extension-roundtrip" => {
-			Some(CONFORMANCE_EXTENSION_ROUNDTRIP)
-		},
-
-		"conformance-language-providers" => {
-			Some(CONFORMANCE_LANGUAGE_PROVIDERS)
-		},
-
-		"conformance-dom-identity" => Some(CONFORMANCE_DOM_IDENTITY),
-
-		"conformance-terminal" => Some(CONFORMANCE_TERMINAL),
-
-		"conformance-extension-host-log" => {
-			Some(CONFORMANCE_EXTENSION_HOST_LOG)
-		},
-
-		"conformance-extension-suites" => Some(CONFORMANCE_EXTENSION_SUITES),
-
-		"conformance-session-scope-restart" => {
-			Some(CONFORMANCE_SESSION_SCOPE_RESTART)
-		},
-
-		"conformance-package-binding" => Some(CONFORMANCE_PACKAGE_BINDING),
-
-		_ => None,
-	}
+	Builtin_Scenarios.iter().find_map(|(Name, Source)| (*Name == ID).then_some(*Source))
 }
 
 /// The built-in scenario identifiers in catalog order.
 pub fn Identifiers() -> Vec<&'static str> {
-	vec![
-		"production-parity-plan",
-		"runtime-probe-attach",
-		"runner-selftest",
-		"runner-negative-control",
-		"conformance-statusbar-prettier",
-		"conformance-scm-git-changes",
-		"conformance-prettier-format-once",
-		"conformance-extension-roundtrip",
-		"conformance-language-providers",
-		"conformance-dom-identity",
-		"conformance-terminal",
-		"conformance-extension-host-log",
-		"conformance-extension-suites",
-		"conformance-session-scope-restart",
-		"conformance-package-binding",
-	]
+	Builtin_Scenarios.iter().map(|(ID, _)| *ID).collect()
 }
 
 /// Parses one built-in scenario definition.

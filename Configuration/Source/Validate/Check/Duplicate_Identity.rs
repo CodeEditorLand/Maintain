@@ -22,8 +22,12 @@
 //!
 //! ## Limits
 //!
-//! - The generated tables are parsed as line-oriented source text, not as
-//!   TypeScript modules; a row split across unusual formatting is skipped.
+//! - The generated tables are parsed through the shared OXC boundary
+//!   (`Syntactic::TypeScript::Parse`/AST): array-literal rows read each field
+//!   from the row object literals, and the column-mapped
+//!   `ProviderRegistrationRows` reads the `Family` column from its
+//!   `ProviderRegistrationColumns` tuple table. A file with parse diagnostics
+//!   or an unrecognized shape reports the table as not found.
 //! - Runtime duplicate provider handles and live DOM ids remain covered by the
 //!   packaged conformance probes (`conformance-dom-identity`,
 //!   `conformance-language-providers`, `conformance-scm-git-changes`,
@@ -98,16 +102,14 @@ fn Check_Table(
 		},
 	};
 
-	let Some(Body) = Table_Body(&Text, Marker) else {
-		Out.Error(Check, &format!("{Path}: table `{Marker}` was not found"));
-
-		return;
-	};
-
 	let mut Problems: Vec<String> = Vec::new();
 
 	for Field in Fields {
-		let Values = Field_Values(Body, Field);
+		let Some(Values) = Table_Field_Values(&Text, Marker, Field) else {
+			Out.Error(Check, &format!("{Path}: table `{Marker}` was not found"));
+
+			return;
+		};
 
 		for Duplicate in Find_Duplicates(&Values) {
 			Problems.push(format!(
@@ -224,41 +226,149 @@ fn Check_Shell_IDs(Root: &std::path::Path, Out: &mut Report::Report) {
 	}
 }
 
-/// Body of a generated `export const ... = [ ... ]` table.
-fn Table_Body<'a>(Text: &'a str, Marker: &str) -> Option<&'a str> {
-	let Start = Text.find(Marker)?;
+/// Values of `Field` across the generated table declaration named by
+/// `Marker`, parsed through the shared OXC boundary.
+fn Table_Field_Values(Text: &str, Marker: &str, Field: &str) -> Option<Vec<String>> {
+	let Name = Marker.rsplit(' ').next()?;
 
-	let After = &Text[Start + Marker.len()..];
+	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
-	let Body_Start = Start + Marker.len() + After.find("= [")? + "= [".len();
+	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
+		&Allocator,
+		Text,
+		"generated-table.ts",
+	);
 
-	let Rest = &Text[Body_Start..];
+	if !Parsed.diagnostics.is_empty() {
+		return None;
+	}
 
-	let End = Rest.find("\n]")?;
+	let Init = Variable_Init(&Parsed.program, Name)?;
 
-	Some(&Rest[..End])
+	match Init {
+		Expression::ArrayExpression(Array) => {
+			Some(Array_Field_Values(Array, Field))
+		},
+
+		Expression::CallExpression(Call) => {
+			if Field != "Family" {
+				return None;
+			}
+
+			let Expression::StaticMemberExpression(Member) = &Call.callee
+			else {
+				return None;
+			};
+
+			if Member.property.name.as_str() != "map" {
+				return None;
+			}
+
+			let Expression::Identifier(Target) = &Member.object else {
+				return None;
+			};
+
+			let Init = Variable_Init(&Parsed.program, Target.name.as_str())?;
+
+			let Expression::ArrayExpression(Columns) = Init else {
+				return None;
+			};
+
+			Some(First_Tuple_Column_Values(Columns))
+		},
+
+		_ => None,
+	}
 }
 
-/// Values of `Field: "..."` (or `"Field": "..."`) occurrences in one table
-/// body.
-fn Field_Values(Body: &str, Field: &str) -> Vec<String> {
-	let Plain = format!("{Field}: \"");
+fn Variable_Init<'a, 'b>(
+	Program: &'b Program<'a>,
 
-	let Quoted = format!("\"{Field}\": \"");
+	Name: &str,
+) -> Option<&'b Expression<'a>> {
+	for Statement in &Program.body {
+		let Declaration = match Statement {
+			Statement::VariableDeclaration(Declared) => Some(&**Declared),
 
+			Statement::ExportDeclaration(Export) => match &Export.declaration {
+				Declaration::VariableDeclaration(Declared) => Some(&**Declared),
+
+				_ => None,
+			},
+
+			_ => None,
+		};
+
+		let Some(Declaration) = Declaration else {
+			continue;
+		};
+
+		for Declarator in &Declaration.declarations {
+			if let BindingPattern::BindingIdentifier(Ident) = &Declarator.id {
+				if Ident.name.as_str() == Name {
+					return Declarator.init.as_ref();
+				}
+			}
+		}
+	}
+
+	None
+}
+
+fn Array_Field_Values(Array: &ArrayExpression<'_>, Field: &str) -> Vec<String> {
 	let mut Out: Vec<String> = Vec::new();
 
-	for Line in Body.lines() {
-		for Prefix in [&Plain, &Quoted] {
-			if let Some(At) = Line.find(Prefix.as_str()) {
-				let Rest = &Line[At + Prefix.len()..];
+	for Element in &Array.elements {
+		let ArrayExpressionElement::ObjectExpression(Object) = Element else {
+			continue;
+		};
 
-				if let Some(End) = Rest.find('"') {
-					Out.push(Rest[..End].to_string());
-				}
+		for Kind in &Object.properties {
+			let ObjectPropertyKind::ObjectProperty(Property) = Kind else {
+				continue;
+			};
 
-				break;
+			let Matches = match &Property.key {
+				PropertyKey::StaticIdentifier(Key) => Key.name.as_str() == Field,
+
+				PropertyKey::StaticStringLiteral(Key) => {
+					Key.value.as_str() == Some(Field)
+				},
+
+				_ => false,
+			};
+
+			if !Matches {
+				continue;
 			}
+
+			if let Expression::StringLiteral(Lit) = &Property.value {
+				if let Some(Value) = Lit.value.as_str() {
+					Out.push(Value.to_string());
+				}
+			}
+		}
+	}
+
+	Out
+}
+
+fn First_Tuple_Column_Values(Columns: &ArrayExpression<'_>) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
+
+	for Element in &Columns.elements {
+		let ArrayExpressionElement::ArrayExpression(Tuple) = Element else {
+			continue;
+		};
+
+		let Some(ArrayExpressionElement::StringLiteral(Lit)) =
+			Tuple.elements.first()
+		else {
+			continue;
+		};
+
+		if let Some(Value) = Lit.value.as_str() {
+			Out.push(Value.to_string());
 		}
 	}
 
@@ -320,12 +430,7 @@ fn Find_Duplicates(Values: &[String]) -> Vec<String> {
 mod Tests {
 	use bbtree::unsync::BBTreeMap;
 
-	use super::{
-		Attribute_Values,
-		Field_Values,
-		Find_Duplicates,
-		Table_Body,
-	};
+	use super::{Attribute_Values, Find_Duplicates, Table_Field_Values};
 
 	#[test]
 	fn FindDuplicatesReportsEveryRepeatedValue() {
@@ -345,11 +450,21 @@ mod Tests {
 
 	#[test]
 	fn TableBodyReadsGeneratedRows() {
-		let Body = Table_Body("export const Rows: readonly Row[] = [\n\t{ Family: \"alpha\" },\n\t{ Family: \"beta\" }\n];\n", "export const Rows").expect("table body");
+		let Text = "export const Rows: readonly Row[] = [\n\t{ Family: \"alpha\" },\n\t{ Family: \"beta\" }\n];\n";
 
 		assert_eq!(
-			Field_Values(Body, "Family"),
-			vec![String::from("alpha"), String::from("beta")]
+			Table_Field_Values(Text, "export const Rows", "Family"),
+			Some(vec![String::from("alpha"), String::from("beta")])
+		);
+	}
+
+	#[test]
+	fn TableFieldsReadMappedColumnRows() {
+		let Text = "const Columns = [[\"alpha\"], [\"beta\"]];\nexport const Rows = Columns.map(([Family]) => ({ Family }));\n";
+
+		assert_eq!(
+			Table_Field_Values(Text, "export const Rows", "Family"),
+			Some(vec![String::from("alpha"), String::from("beta")])
 		);
 	}
 
@@ -366,6 +481,17 @@ mod Tests {
 }
 
 use bbtree::unsync::BBTreeMap;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
+	ArrayExpression,
+	ArrayExpressionElement,
+	BindingPattern,
+	Declaration,
+	Expression,
+	ObjectPropertyKind,
+	Program,
+	PropertyKey,
+	Statement,
+};
 use ::ValidateModel::{
 	Options,
 	Report,

@@ -1,4 +1,7 @@
 //! # StateAuthority::Domain::Derivation: Hosted::Derivation::Domain implementation for the state-authority matrix
+//!
+//! File inputs fingerprint their raw bytes; directory inputs fingerprint through
+//! their canonical Hosted tree digest (`Record/Manifest` row leaves).
 
 impl Hosted::Derivation::Domain for super::Struct::Struct {
 	type Input = Input;
@@ -24,7 +27,17 @@ impl Hosted::Derivation::Domain for super::Struct::Struct {
 		for &Relative in Inputs {
 			Fingerprint.Text(Relative);
 
-			Fingerprint.Path(&Input.Root.join(Relative))?;
+			let At = Input.Root.join(Relative);
+
+			if At.is_dir() {
+				let Digest = Input_Digest(&Input.Root, Relative).map_err(|Why| {
+					Hosted::Derivation::Error::Input(Self::ID, Why)
+				})?;
+
+				Fingerprint.Text(&Digest);
+			} else {
+				Fingerprint.Path(&At)?;
+			}
 		}
 
 		let MainThread_Rows = Store::Derived::Read::Fn(
@@ -82,3 +95,4 @@ use crate::Model::Input::Struct::Struct as Input;
 use crate::Model::Report::Output::Struct::Struct as Output;
 use crate::Render::Artifacts::Fn as Artifacts_Fn;
 use crate::Support::Protocol::Fingerprint_Rows::Fn as Fingerprint_Rows;
+use crate::Support::Source::Input_Digest::Fn as Input_Digest;

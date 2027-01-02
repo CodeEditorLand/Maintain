@@ -3,7 +3,7 @@
 /// The loop pump ages events into a ready batch and disposes closed.
 #[test]
 fn LoopPumpAgesEventsIntoReadyBatchAndDisposesClosed() {
-	let Clock = std::sync::Arc::new(Hosted::Time::Manual_Clock::New(0));
+	let Clock = std::sync::Arc::new(Hosted::Time::Manual_Clock::Manual_Clock::New(0));
 
 	let Root = Repo_Root();
 

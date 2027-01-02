@@ -32,12 +32,11 @@
 //!   root workspace member and internal dependency references are projected.
 //!   External dependency versions and entries are never touched.
 //! - Registration is one row set in `Registry`: the
-//!   `Maintain.WorkspaceTopology` derivation, the `WorkspaceTopologyCheck`
-//!   gate, the `workspace-topology` validator and the `WorkspaceTopology` CLI
-//!   verb, paired with one `Derivation::Catalog` behaviour.
-//!   `Build::Driver::Derive::Fn` emits it through `Catalog::All()` and
-//!   `Gate::Derivation::Fn` runs the gate, so the topology is integral to the
-//!   normal build.
+//!   `Maintain.WorkspaceTopology` derivation, the `workspace-topology`
+//!   validator and the `WorkspaceTopology` CLI verb, paired with one
+//!   `Derivation::Catalog` behaviour. `Build::Driver::Derive::Fn` emits it
+//!   through `Catalog::All()`, so the topology is integral to the normal build;
+//!   the former `WorkspaceTopologyCheck` derivation gate was removed in task-370.
 //! - Checked-in manifest/alias drift is enforced by `Check::Fn` and the
 //!   generated-output freshness gate;
 //!   `Tests::Discovered_Crates_Expose_Internal_Members_And_Edges` proves

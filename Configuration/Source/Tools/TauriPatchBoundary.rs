@@ -789,7 +789,7 @@ fn Git(Root: &Path, Fork: &str, Args: &[&str]) -> Option<String> {
 
 	let Outcome = Hosted::Process::Run::Block(
 		&Specification,
-		&Hosted::Process::Cancellation::New(),
+		&Hosted::Time::Scope::Scope::New(),
 	)
 	.ok()?;
 

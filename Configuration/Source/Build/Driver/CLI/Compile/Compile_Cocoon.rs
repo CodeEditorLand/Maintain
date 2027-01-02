@@ -89,7 +89,7 @@ pub(crate) fn Fn(
 	.With_Stdout(Hosted::Process::Output::Output::Inherit)
 	.With_Stderr(Hosted::Process::Output::Output::Inherit);
 
-	let Cancel = Hosted::Process::Cancellation::New();
+	let Cancel = Hosted::Time::Scope::Scope::New();
 
 	let Outcome = Hosted::Process::Run::Block(&Specification, &Cancel)
 		.map_err(|Cause| {

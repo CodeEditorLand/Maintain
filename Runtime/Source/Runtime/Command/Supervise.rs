@@ -8,7 +8,7 @@
 //!   `Generation`; when it advances, wait out the debounce quiet period,
 //!   terminate the old child tree and spawn a replacement; return the settled
 //!   outcome of the child that finally exits on its own. Debounce and
-//!   stop-timeout deadlines read one shared `Hosted::Time::System_Clock`
+//!   stop-timeout deadlines read one shared `Hosted::Time::System_Clock::System_Clock`
 //!   monotonic uptime.
 //! - `MUST` restart only when `Generation` advances; a child that exits on its
 //!   own is never restarted (mechanism: the `Try_Wait` arm returns first).
@@ -65,7 +65,7 @@ where
 		Generation.load(Ordering::SeqCst),
 	);
 
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	let mut Child = Guard(Spawn()?);
 

@@ -64,7 +64,7 @@ impl RecordClient {
 
 		let Outcome = Hosted::Process::Run::Block(
 			&Specification,
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.map_err(|Why| {
 			match Why {

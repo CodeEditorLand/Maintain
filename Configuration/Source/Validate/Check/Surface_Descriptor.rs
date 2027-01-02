@@ -117,8 +117,8 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	}
 
 	// Profile-parameterized surface policy: FeatureCore::ProfileSurfaces is the
-	// single profile-coverage check shared with VariantCoverageCheck (task-95);
-	// this validator invokes its Matrix/Validate instead of duplicating policy.
+	// single profile-coverage owner; this validator invokes its Matrix/Validate
+	// instead of duplicating policy.
 	match crate::FeatureCore::ProfileSurfaces::Matrix(&Root) {
 		Ok(Matrix) => {
 			match crate::FeatureCore::ProfileSurfaces::Validate(&Matrix) {

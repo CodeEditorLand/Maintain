@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the `Checks` children of `Gate::Check::Surface`:
-//!   `Mountain_Effect_Claims_Check`, `Track_Model_Check`, `Services_Parity`;
+//!   `Track_Model_Check`, `Services_Parity`;
 //!   each is read from `Surface/<Child>.rs`.
 //!
 //! ## Limits

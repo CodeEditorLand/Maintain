@@ -124,7 +124,7 @@ fn Take_Lock(
 		Lock_Wait,
 		Lock_Stale,
 		Cancel,
-		&Hosted::Time::System_Clock::New(),
+		&Hosted::Time::System_Clock::System_Clock::New(),
 	)
 }
 

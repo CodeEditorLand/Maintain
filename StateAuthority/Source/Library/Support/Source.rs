@@ -6,6 +6,9 @@ pub(crate) mod DeriveConstant;
 #[path = "Source/IdentifierAt.rs"]
 pub(crate) mod IdentifierAt;
 
+#[path = "Source/Input_Digest.rs"]
+pub(crate) mod Input_Digest;
+
 #[path = "Source/Read.rs"]
 pub(crate) mod Read;
 

@@ -13,7 +13,8 @@
 //! - Otherwise writes only when bytes differ through
 //!   `Hosted::File::Writes::WriteChangedBytes` and prints the changed-artifact count.
 //! - `MUST` keep leaf selection in the SourceInventory query and Rust emission in
-//!   `Render::Fn`; this handler only maps the verb, check and write stage.
+//!   `Render::Fn` / `Render::Inline`; this handler only maps the verb, check and
+//!   write stage across the Gallery and Inline generated outputs.
 //!
 //! ## Limits
 //!
@@ -39,17 +40,21 @@ pub fn Fn(Check: bool) -> ErrorResultType<()> {
 
 	let Text = Render::Fn(&Leaves).map_err(Refused)?;
 
-	let At = LandRoot.join(Render::Output);
+	let Inline_Leaves = crate::Derivation::SourceInventory::Query::Leaves_Under(&Snapshot, Render::Inline_Source_Prefix, Render::Inline_Source_Extensions);
+
+	let mut Outputs: Vec<(&'static str, String)> = vec![(Render::Output, Text)];
+
+	Outputs.extend(Render::Inline(&Inline_Leaves).map_err(Refused)?);
 
 	if Check {
-		let Existing = std::fs::read_to_string(&At)
-			.map_err(|Why| Refused(format!("leaf pools: {}: {Why}", Render::Output)))?;
+		for (Path, Text) in &Outputs {
+			let At = LandRoot.join(*Path);
 
-		if Existing != Text {
-			return Err(Refused(format!(
-				"leaf pools: {} is stale; regenerate with `cargo run -q -p Maintain -- LeafPools`",
-				Render::Output
-			)));
+			let Existing = std::fs::read_to_string(&At).map_err(|Why| Refused(format!("leaf pools: {Path}: {Why}")))?;
+
+			if Existing != Text.as_str() {
+				return Err(Refused(format!("leaf pools: {Path} is stale; regenerate with `cargo run -q -p Maintain -- LeafPools`")));
+			}
 		}
 
 		println!("leaf pools: current");
@@ -57,10 +62,17 @@ pub fn Fn(Check: bool) -> ErrorResultType<()> {
 		return Ok(());
 	}
 
-	let Changed = Hosted::File::Writes::WriteChangedBytes::Fn(&At, Text.as_bytes())
-		.map_err(|Why| Refused(format!("leaf pools: {}: {Why}", Render::Output)))?;
+	let mut Count = 0usize;
 
-	let Count = if Changed { 1 } else { 0 };
+	for (Path, Text) in &Outputs {
+		let At = LandRoot.join(Path);
+
+		let Changed = Hosted::File::Writes::WriteChangedBytes::Fn(&At, Text.as_bytes()).map_err(|Why| Refused(format!("leaf pools: {Path}: {Why}")))?;
+
+		if Changed {
+			Count += 1;
+		}
+	}
 
 	println!("leaf pools: {Count} artifact(s) changed");
 

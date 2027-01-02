@@ -8,10 +8,11 @@
 //!   Ontology/*.ts barrel and leaves) to its stable checked-in path in place,
 //!   write each only when its bytes differ and `DryRun` is false, and return
 //!   whether any file changed.
-//! - `Render_Module(Module) -> Result<String, String>`: compose the generated
-//!   banner, authored module header, typed imports and typed declarations through
-//!   `Syntactic::TypeScript::Emit::Module::Fn`; no push_str/format!/raw TS
-//!   string is assembled here.
+//! - `Render_Module(Module) -> Result<String, String>`: compose the authored
+//!   module header, typed imports and typed declarations through
+//!   `Syntactic::TypeScript::Emit::Module::Fn`; the shared write stage stamps
+//!   the provenance banner from the Producer and no hand-assembled TypeScript
+//!   text is built here.
 //! - Each artifact probes the shared `Hosted::Stage::Cache` through
 //!   `CodegenOutput::Output::Batch::Bytes`/`Emit::Skip::Begin` with the
 //!   mirror owner material, renderer identity and producer before rendering; a
@@ -33,7 +34,7 @@
 pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let Producer = "Maintain Codegen TypeScriptMirror";
 
-	let mut Jobs: Vec<::CodegenOutput::Output::Batch::Job> = Vec::new();
+	let mut Jobs: Vec<::CodegenOutput::Output::Batch::Job<'_>> = Vec::new();
 
 	for Module in ::Carrier::Mirror::Modules::All() {
 		let Material: Vec<String> = ::Carrier::Mirror::Model::Material(&Module);

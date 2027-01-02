@@ -5,14 +5,15 @@
 //! - `Fn`: Discover every emitter the tree declares:
 //!   `Registry::Codegen::Table::VerbTable::Operations::Const` (each resolved to its concrete
 //!   source file under `Codegen/`), the `MountainComposition` pipeline
-//!   emitters, every catalog derivation row (`Section::Generators` rows resolve
-//!   to their `Generator` row; `Section::Artifacts` rows resolve to their
-//!   declared artifact family), every `Other_Artifacts()` family, and every
-//!   Element Cargo build script (`build = "..."` in a workspace member
-//!   manifest). A pipeline emitter is recognized whether it is called directly
-//!   or wrapped inline in a `Timed(..., || ...)` closure; directive-only
-//!   underscore emitters are skipped, and an unmapped or repeated emitter is
-//!   refused. The Exchange catalog and generation summaries are typed in-memory
+//!   emitters parsed from `Pipeline/Run.rs` with `syn` (a pipeline emitter is
+//!   recognized whether it is called directly or wrapped inline in a
+//!   `Timed(..., || ...)` closure; directive-only underscore emitters are
+//!   skipped, and an unmapped or repeated emitter is refused), every catalog
+//!   derivation row (`Section::Generators` rows resolve to their `Generator`
+//!   row; `Section::Artifacts` rows resolve to their declared artifact family),
+//!   every `Other_Artifacts()` family, and every Element Cargo build script
+//!   (`build = "..."` in a workspace member manifest, read through the `toml`
+//!   crate). The Exchange catalog and generation summaries are typed in-memory
 //!   projections with no emitted artifact, so they have no generator row to
 //!   discover.
 //!
@@ -20,6 +21,8 @@
 //!
 //! - One leaf of `Gate::Generation::Discover`; the parent module owns the
 //!   shared contract.
+//! - Pipeline emitters come from the parsed `syn` call tree and manifests from
+//!   parsed TOML; no line scan decides a generator.
 
 /// Discover every emitter the tree declares.
 pub fn Fn(
@@ -64,21 +67,16 @@ pub fn Fn(
 		format!("build mountain pipeline {}: {Each}", Pipeline.display())
 	})?;
 
+	let Names = Pipeline_Emitters(&Text).map_err(|Why| {
+		format!("build mountain pipeline {}: {Why}", Pipeline.display())
+	})?;
+
 	let mut Seen_Mountain: bbtree::unsync::BBTreeSet<String> =
 		bbtree::unsync::BBTreeSet::new();
 
-	for Line in Text.lines() {
-		let Trimmed = Line.trim();
+	for Name in Names {
+		let (ID, Source, Producer) = match Name.as_str() {
 
-		if Trimmed.starts_with("//") {
-			continue;
-		}
-
-		let Some(Name) = Emitter_Name(Trimmed) else {
-			continue;
-		};
-
-		let (ID, Source, Producer) = match Name {
 			"PrewarmEnvironment" => {
 				(
 					"Maintain.Build.Mountain.Environment",
@@ -277,7 +275,8 @@ pub fn Fn(
 	Ok(Out)
 }
 
-/// Discover every Element workspace member Cargo build script.
+/// Discover every Element workspace member Cargo build script from the parsed
+/// workspace and package manifests.
 fn Build_Scripts(
 	LandRoot:&Path,
 ) -> Result<
@@ -292,64 +291,48 @@ fn Build_Scripts(
 		format!("workspace manifest {}: {Each}", Root.display())
 	})?;
 
-	let mut Members: Vec<String> = Vec::new();
+	let Workspace = Parse::TOML::TOML::Fn(
+		&Text,
+		&format!("workspace manifest {}", Root.display()),
+	)?;
 
-	let mut Inside = false;
-
-	for Line in Text.lines() {
-		let Trimmed = Line.trim();
-
-		if !Inside {
-			if Trimmed.starts_with("members = [") {
-				Inside = true;
-			}
-
-			continue;
-		}
-
-		if Trimmed.starts_with(']') {
-			break;
-		}
-
-		let Some(Start) = Trimmed.find('"') else {
-			continue;
-		};
-
-		let Rest = &Trimmed[Start + 1..];
-
-		let Some(End) = Rest.find('"') else {
-			continue;
-		};
-
-		let Member = &Rest[..End];
-
-		if Member.starts_with("Element/") {
-			Members.push(Member.to_string());
-		}
-	}
+	let Members: &[toml::Value] = Parse::TOML::Get_Path::Fn(
+		&Workspace,
+		&["workspace", "members"],
+	)
+	.and_then(toml::Value::as_array)
+	.map(|Each| Each.as_slice())
+	.unwrap_or(&[]);
 
 	let mut Out = Vec::new();
 
-	for Member in Members {
-		let Manifest = LandRoot.join(&Member).join("Cargo.toml");
+	for Each in Members {
+		let Some(Member) = Each.as_str() else {
+			continue;
+		};
+
+		if !Member.starts_with("Element/") {
+			continue;
+		}
+
+		let Manifest = LandRoot.join(Member).join("Cargo.toml");
 
 		let Ok(Manifest_Text) = Hosted::Scan::File::Text(&Manifest) else {
 			continue;
 		};
 
-		let mut Build: Option<String> = None;
+		let Ok(Document) = Parse::TOML::TOML::Fn(
+			&Manifest_Text,
+			&format!("manifest {}", Manifest.display()),
+		) else {
+			continue;
+		};
 
-		for Line in Manifest_Text.lines() {
-			let Trimmed = Line.trim();
-
-			if let Some(Rest) = Trimmed.strip_prefix("build = \"") {
-				if let Some(End) = Rest.find('"') {
-					Build = Some(Rest[..End].to_string());
-				}
-			}
-		}
-
-		let Some(Build) = Build else {
+		let Some(Build) = Parse::TOML::Get_Path::Fn(
+			&Document,
+			&["package", "build"],
+		)
+		.and_then(toml::Value::as_str) else {
 			continue;
 		};
 
@@ -400,25 +383,51 @@ fn Codegen_Source(
 	Ok(Row.Source.to_string())
 }
 
-/// Name the pipeline emitter a source line calls, when it calls one. A line
-/// may invoke the emitter directly or wrap it inline in a `Timed(..., || ...)`
-/// closure; the wrapped form's call follows the closure bars (and an optional
-/// opening brace). Directive-only underscore emitters and non-emitter calls
-/// return `None`.
-fn Emitter_Name(Line: &str) -> Option<&str> {
-	let Candidate = match Line.strip_prefix("Timed(") {
-		Some(Rest) => {
-			let Closure = Rest.split_once("||")?.1.trim_start();
+/// Emitter call names in one parsed Mountain pipeline source, in source order.
+fn Pipeline_Emitters(Source: &str) -> Result<Vec<String>, String> {
+	let File =
+		syn::parse_file(Source).map_err(|Why| format!("parse error: {Why}"))?;
 
-			Closure.strip_prefix('{').unwrap_or(Closure).trim_start()
-		},
+	let mut Collector = Pipeline_Calls { Names: Vec::new() };
 
-		None => Line,
-	};
+	syn::visit::Visit::visit_file(&mut Collector, &File);
 
-	let At = Candidate.find('(')?;
+	Ok(Collector.Names)
+}
 
-	let Name = Candidate[..At].trim();
+/// Every direct emitter call name in a parsed Rust file.
+struct Pipeline_Calls {
+	Names: Vec<String>,
+}
+
+impl<'ast> syn::visit::Visit<'ast> for Pipeline_Calls {
+	fn visit_expr_call(&mut self, Node: &'ast syn::ExprCall) {
+		if let syn::Expr::Path(Func) = &*Node.func {
+			if let Some(Name) = Emitter_Name(&Func.path) {
+				self.Names.push(Name);
+			}
+		}
+
+		syn::visit::visit_expr_call(self, Node);
+	}
+}
+
+/// Name the emitter a call path names, when it names one. Pipeline emitter
+/// calls are bare single-segment paths (`EmitEditorModel`, `SettleRegistries`,
+/// `PrewarmEnvironment`, `Configure_Tauri`); qualified calls, method calls and
+/// directive-only underscore emitters return `None`.
+fn Emitter_Name(Path: &syn::Path) -> Option<String> {
+	if Path.leading_colon.is_some() || Path.segments.len() != 1 {
+		return None;
+	}
+
+	let Segment = Path.segments.iter().next()?;
+
+	if !matches!(&Segment.arguments, syn::PathArguments::None) {
+		return None;
+	}
+
+	let Name = Segment.ident.to_string();
 
 	if !(Name.starts_with("Emit")
 		|| Name.starts_with("Settle")
@@ -442,3 +451,5 @@ fn Emitter_Name(Line: &str) -> Option<&str> {
 }
 
 use std::path::Path;
+
+use ::ValidateModel::Parse;

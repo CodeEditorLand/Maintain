@@ -36,13 +36,11 @@
 //!
 //! - The predicates validate generated descriptors and caller-supplied facts.
 //!   Source-table agreement (`profiles.toml`, pairings, aliases) stays in
-//!   `Template::Profiles::Validate` and
-//!   `Gate::Check::Surface::Internal::Profile_Matrix_Check`.
+//!   `Template::Profiles::Validate`.
 //! - `RestReactorBuild` is a Rest feature; every other feature in a descriptor
 //!   is a Mountain feature.
 //! - `Tauri_Consistent` validates the generated shell/variant/pack mapping; the
-//!   actual build-branch selection is checked by
-//!   `Gate::Check::Surface::Internal::Profile_Matrix_Check` through
+//!   actual build-branch selection is checked through
 //!   `Route::Preset::Is_Server_Shell`.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

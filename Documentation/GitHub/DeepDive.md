@@ -234,9 +234,9 @@ The remaining verbs are `Endpoint`, `DirectoryFence`, `MainThreadProtocol`,
 `Protocol`, `LanguageFeatureSurface`, `SkyBridgeAdapters`,
 `DiagnosticRegistry`, `EnvironmentRegistry`, `URISchemeRegistry`,
 `TerminalRegistry`, `ValueConverters`, `ObjectOwnership`, `PathLayout`,
-`EnvironmentDescriptor`, `Route` and `WindBridge`; `Reconcile` compares a Plan
+`EnvironmentDescriptor`, `Route`, `WindBridge` and `TypeScriptMirror`; `Reconcile` compares a Plan
 with an Export and emits nothing, and `Profiles` is emitted by
-`Template::Profiles::Project` and gated by `TemplateCheck`.
+`Template::Profiles::Project` and gated by `CodegenCheck`.
 
 - TypeScript outputs are rendered by the OXC TypeScript machine (parse, OXC
   codegen, round-trip, tsrs gate) from typed `Syntactic::TypeScript::Model`
@@ -256,9 +256,9 @@ with an Export and emits nothing, and `Profiles` is emitted by
   `Target/Knowledge.redb#DerivedGenerationRegistry` rows;
   [`Exchange`][Exchange] 🔁 reads them through `Exchange::Generation::Fn` and
   returns the typed generation summary in memory and no generated JSON exists
-- `Gate` runs `GenerationRegistryCheck`, `GenerationCollisionCheck`,
-  `GenerationSpliceCheck`, `GenerationProvenanceCheck` and `TypeScriptValidity`
-  over the registry and generated outputs
+- `Gate` runs the retained shared-model checks (`CodegenCheck`,
+  `TypeScriptValidity`, `KnowledgeDCECheck`) plus the retained derivation gates
+  over the registry, generated outputs and product owners
 
 ---
 
@@ -307,42 +307,30 @@ stops at the first failure. `Gate::Fn()` builds the shared-model rows and
 appends every `Registry::Derivation_Gates()` row; the CLI adds the shell
 decisions and `MaintainBoundary`/`ElementBoundary`. The checks include:
 
-- `Catalogue` and `CatalogueCount` (the `Composite` catalogue has 48 addresses)
-- Container/Carrier/Ontology validation lives in
-  `Validate/Check/Container_Measurement.rs`, `Container_Placeholder.rs`,
-  `Container_Ownership.rs`, `Container_Catalog.rs`, `Ontology_Classification.rs`
-  and the shared `Container_Scan.rs` helper, registered as validators
-  `container-measurement`, `container-placeholder`, `container-ownership`,
-  `container-catalog` and `ontology-classification` with VerificationMatrix rows
-  and negative controls
-- `AssemblyDeclaration`, `AssemblyGraph`, `ConnectiveFold`, `FactoryManifest`,
-  `CfgRoundTrip`, `ProviderQualified`, `ReportMessage`, `PulseRing`,
-  `ErrorDeclarations`, the round-trip checks, `StoreDigest`, `StoreEmit` and
-  `FactoryLocal`
-  `FixtureEnvironment`, `MountainSourceGeneratedCheck`,
-  `MountainEffectClaimsCheck`, `TrackModelCheck`, `GenerationRegistryCheck`,
-  `GenerationCollisionCheck`, `GenerationSpliceCheck`,
-  `GenerationProvenanceCheck`, `TypeScriptValidity`, `DTOParity`,
-  `TemplateCheck`, `ProfileMatrixCheck`, `KnowledgeDCEServicesCheck`,
-  `KnowledgeDCEProfileCheck`, `KnowledgeDCERouteCheck`,
-  `LanguageAssociationsGate`, `AssetTablesGate`, `CommandWireCheck`,
-  `DecisionPolicyCheck`, `StateAuthorityCheck`, `BuildIntegralityCheck`,
-  `OwnershipMapCheck`, `BuildOrderCheck`, `WorkspaceTopologyCheck`,
-  `ValidationHarnessCheck` (the whole `Validate` registry through
-  `Validate::Run_Gated`, non-strict) and `PerformanceBudgetCheck` (portable
-  relative performance budgets). The catalog/ledger and certificate drift checks
-  live in the `derivations` validator, the service graph adapter in the
-  `service-graph` validator and the profile presets/icon checks in
-  `Template::Profiles::Validate::Validate_Source_Tables`; no duplicate
-  derivation gate rows remain.
+- `Gate::Checks` rows: `CodegenCheck` (codegen, template projections, Services
+  parity, Mountain generated Rest and TrackModel freshness),
+  `TypeScriptValidity` (generated TypeScript type-checks through tsrs) and
+  `KnowledgeDCECheck` (Knowledge DCE Services/Profile/Route agreement). Each row
+  declares complete inputs and is cached by pass outcome.
+- Derivation gates: `FeatureMatrixCheck`, `FeatureCoreCheck`,
+  `FeatureConformanceGate`, `ReactorDescriptorsCheck`,
+  `LanguageAssociationsGate`, `AssetTablesGate`, `CommandWireCheck` and
+  `DecisionPolicyCheck` over the shared derivation registry and product owners.
+  The catalog/ledger and certificate drift checks live in the `derivations`
+  validator, the service graph adapter in the `service-graph` validator and the
+  profile presets/icon checks in
+  `Template::Profiles::Validate::Validate_Source_Tables`; process-only gates
+  (profile matrix, variant coverage, shard provenance, structural integrity and
+  the former process derivation rows) were removed in tasks 370/379.
 - Shell decisions: `ShellAllowlist`, `ShellShebang` and `ShellInvocation` over
   the Element and Substrate tree
 - Boundary gates: `MaintainBoundary` and `ElementBoundary`
 
-`MountainEffectClaimsCheck` byte-compares [`Mountain`][Mountain] ⛰️'s committed
+`CodegenCheck` runs the mountain generated-source and track-model sub-checks:
+the former byte-compares [`Mountain`][Mountain] ⛰️'s committed
 `EffectClaims.rs` with a fresh `Rest::Fact::Upstream::EffectClaims::Fn::Fn`
 reflection rendered through
-`Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn`; `TrackModelCheck`
+`Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn`; the latter
 compares [`Mountain`][Mountain] ⛰️'s committed `TrackModel.rs` with a fresh
 `Lower::Track::Pipeline::Emit::Fn::Fn` derivation. `Assembly` and `Graph` parse,
 validate and digest an assembly or graph file, or [`Maintain`][Maintain] 💪🏻's

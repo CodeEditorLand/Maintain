@@ -2518,9 +2518,14 @@ pub fn Fn() -> &'static [Generator] {
 			Inputs: &[
 				"Element/Maintain/Configuration/Source/Derivation/SourceInventory",
 				"Element/Rest/Configuration/Source/Substitute/Provider/ExtensionGalleryService",
+				"Element/Rest/Configuration/Source/Inline/Runtime",
 			],
 
-			Outputs: &["Element/Rest/Configuration/Source/Substitute/Install/Provider/Gallery_Leaves.rs"],
+			Outputs: &[
+				"Element/Rest/Configuration/Source/Substitute/Install/Provider/Gallery_Leaves.rs",
+				"Element/Rest/Configuration/Source/Inline/Runtime/Contract/Names.rs",
+				"Element/Rest/Configuration/Source/Inline/Runtime/Contract/Sources.rs",
+			],
 
 			Renderer: "Rust",
 

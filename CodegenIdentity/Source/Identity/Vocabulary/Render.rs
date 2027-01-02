@@ -43,8 +43,8 @@
 //!   `Target/Knowledge.redb`, never a hand-maintained key list).
 //!   `Element/Common/tests/ContextKey.test.ts` verifies the TypeScript catalog
 //!   (count, uniqueness, sorted order, exact binary search including the
-//!   trailing-space key) and `Maintain` `Shape_Exhaustiveness` verifies every
-//!   derived `ContextKey` row resolves to a `SurfaceDescriptor` row.
+//!   trailing-space key); the maintained SurfaceDescriptor derivation tests
+//!   cover the projection of derived `ContextKey` rows.
 //!
 //! ## Limits
 //!

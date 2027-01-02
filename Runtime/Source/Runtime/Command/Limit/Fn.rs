@@ -55,7 +55,7 @@ pub fn Fn(
 
 	let Outcome = Hosted::Process::Run::Block(
 		&Specification,
-		&Hosted::Process::Cancellation::New(),
+		&Hosted::Time::Scope::Scope::New(),
 	)
 	.map_err(|Why| {
 		let Message = match Why {

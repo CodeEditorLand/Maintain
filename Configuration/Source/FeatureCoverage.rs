@@ -14,10 +14,11 @@
 //!   the canonical certificate and publishes the
 //!   `FeatureArea`/`FeatureCoverage` derived rows; `Validate` owns the
 //!   exhaustiveness gates and reports the non-fatal gap rows.
-//! - `FeatureCoverageCheck` runs `Validate::Check`: every exhaustiveness
-//!   invariant (counts, unique ids, contribution mapping, cell completeness,
-//!   variant group coverage) must hold; a missing store, fact or derived row
-//!   kind is a loud failure, never an empty consistent taxonomy.
+//! - `Validate::Check` enforces every exhaustiveness invariant (counts, unique
+//!   ids, contribution mapping, cell completeness, variant group coverage); a
+//!   missing store, fact or derived row kind is a loud failure, never an empty
+//!   consistent taxonomy. The former `FeatureCoverageCheck` derivation gate was
+//!   removed in task-370.
 //!
 //! ## Limits
 //!

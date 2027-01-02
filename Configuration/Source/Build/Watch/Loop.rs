@@ -41,7 +41,7 @@ impl Struct {
 
 		Options: Hosted::Debounce::Options::Options,
 
-		Clock: Arc<dyn Hosted::Time::Clock>,
+		Clock: Arc<dyn Hosted::Time::Clock::Clock>,
 
 		DryRun: bool,
 	) -> Self {

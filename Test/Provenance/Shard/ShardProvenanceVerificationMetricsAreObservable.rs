@@ -1,11 +1,11 @@
-//! # Test::Provenance::Shard::ShardProvenanceGateCheckAndVerificationMetricsAreObservable: the ShardProvenanceCheck gate row verifies a sealed store, fails unsealed shards, is selected by shard inputs and exposes per-shard verification metrics.
+//! # Test::Provenance::Shard::ShardProvenanceVerificationMetricsAreObservable: sealed and unsealed shard stores expose per-shard verification metrics.
 
-/// The ShardProvenanceCheck gate row verifies a sealed store, fails unsealed shards, is selected by shard inputs and exposes per-shard verification metrics.
+/// Sealed and unsealed shard stores expose per-shard verification metrics.
 #[test]
-fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
+fn ShardProvenanceVerificationMetricsAreObservable() {
 	let _Serial = TestSupport::Serial::Fn();
 
-	let Root = Scratch("shard-provenance-gate-metrics");
+	let Root = Scratch("shard-provenance-verification-metrics");
 
 	let _Shared = Environment::Set::Fn(
 		"LAND_SHARED_CACHE",
@@ -16,26 +16,9 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 
 	let Store_Path = Seed_Shard_Store(&Root);
 
-	let Check = LibraryMaintain::Gate::Checks::Find("ShardProvenanceCheck")
-		.expect("ShardProvenanceCheck row");
-
-	assert!(Check.Needs_Root);
-
-	assert!(
-		!LibraryMaintain::Gate::Checks::Inputs("ShardProvenanceCheck")
-			.is_empty()
-	);
-
-	assert!((Check.Run)(&Root).is_ok(), "a sealed store verifies clean");
-
 	let Active_Shards = Provenance::Shard::Active_Names();
 
 	assert_eq!(Active_Shards, LibraryMaintain::Validate::Shard::Names());
-
-	assert_eq!(
-		LibraryMaintain::Validate::Shard::Of_Gate("ShardProvenanceCheck"),
-		Active_Shards
-	);
 
 	assert_eq!(
 		LibraryMaintain::Validate::Shard::Of_Path(
@@ -134,61 +117,28 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 			.unwrap_or(0)
 	);
 
-	// A direct write without resealing makes the dedicated gate check fail.
+	// A direct write without resealing makes the verification report problems.
 	Store::Contract::Command::Write(
 		&Store_Path,
 		&[Command_Row("test.command", 1), Command_Row("test.command.two", 2)],
 	)
 	.expect("mutate contract shard");
 
-	let Failed = (Check.Run)(&Root).expect_err("an unsealed shard must fail");
-
-	assert!(Failed.contains("shard provenance"), "{Failed}");
-
-	// Changed Store/Shard and changed shard-table files select the gate row.
-	for File in [
-		"Substrate/Store/Source/Shard/Merkle.rs",
-		"Substrate/Store/Source/Shard.rs",
-		"Substrate/Store/Source/Contract/Service/Service.rs",
-		"Target/Knowledge.redb#Contract.Command",
-		"Element/Maintain/Configuration/Source/Provenance/Shard.rs",
-		"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-	] {
-		let Plan = LibraryMaintain::Validate::Select::Build_With_Changed(
-			&Root,
-			&LibraryMaintain::Validate::Select::Request {
-				Changed: true,
-
-				..Default::default()
-			},
-			vec![String::from(File)],
-		)
-		.expect("impact plan");
-
-		assert!(
-			Plan.Gates.iter().any(|Each| Each.Name == "ShardProvenanceCheck"),
-			"{File} must select ShardProvenanceCheck: {:?}",
-			Plan.Gates
-		);
-	}
-
-	let Shard_Plan = LibraryMaintain::Validate::Select::Build_With_Changed(
-		&Root,
-		&LibraryMaintain::Validate::Select::Request {
-			Shards: vec![String::from("Contract")],
-
-			..Default::default()
-		},
-		Vec::new(),
-	)
-	.expect("explicit shard plan");
-
-	assert_eq!(Shard_Plan.Shards.len(), 1);
+	let Problems = Provenance::Shard::All_Problems(&Root, true)
+		.expect("unsealed store still verifies through the owner");
 
 	assert!(
-		Shard_Plan.Gates.iter().any(|Each| Each.Name == "ShardProvenanceCheck"),
-		"explicit shard Contract must select ShardProvenanceCheck: {:?}",
-		Shard_Plan.Gates
+		!Problems.is_empty(),
+		"a direct write without resealing must produce shard problems"
+	);
+
+	let Unsealed = Provenance::Shard::Verify_JSON(&Root, true);
+
+	assert!(
+		Unsealed["shards"]
+			.as_array()
+			.is_some_and(|Each| Each.iter().any(|Row| Row["passed"] == false)),
+		"unsealed shard must fail verification: {Unsealed}"
 	);
 
 	let _ = std::fs::remove_dir_all(&Root);

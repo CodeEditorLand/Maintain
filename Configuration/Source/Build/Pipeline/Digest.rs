@@ -19,8 +19,6 @@ pub mod Selector_Matches;
 
 pub mod Derivation_Selected;
 
-pub mod Gate_Row_Inputs_Digest;
-
 pub mod Ledger_Inputs_Digest;
 
 pub mod Declared_Output_State;

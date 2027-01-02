@@ -48,8 +48,8 @@ pub fn Validate_Preset_Rows(
 /// This is the one owner of the preset/icon checks that used to live in the
 /// removed `profiles` validator: the template generator, `Maintain Template`,
 /// `Maintain Template --Check` and `CodegenCheck` call `Validate::Fn`, which
-/// runs these predicates; `ProfileMatrixCheck` shares the pure
-/// `Profile_Descriptor::Invariants` predicates.
+/// runs these predicates; the pure `Profile_Descriptor::Invariants` predicates
+/// remain the buildability owner.
 ///
 /// # Errors
 ///

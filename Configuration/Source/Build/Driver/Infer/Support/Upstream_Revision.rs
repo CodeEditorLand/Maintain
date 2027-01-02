@@ -16,7 +16,7 @@ pub(crate) fn Fn(Root: &std::path::Path) -> String {
 			"HEAD",
 		]);
 
-	let Cancel = Hosted::Process::Cancellation::New();
+	let Cancel = Hosted::Time::Scope::Scope::New();
 
 	match Hosted::Process::Run::Block(&Specification, &Cancel) {
 		Ok(Outcome) if Outcome.Success => {

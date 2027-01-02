@@ -28,8 +28,8 @@
 //! - `Gaps` reports one row per feature with at least one `Gap` cell (owner
 //!   evidence to close); `Disabled` cells are explicit decisions, not gaps.
 //! - `Check(Root) -> Result<Vec<String>, String>` derives the view and returns
-//!   every non-Ok invariant as a joined problem line for
-//!   `FeatureCoverageCheck`.
+//!   every non-Ok invariant as a joined problem line for its caller (the former
+//!   `FeatureCoverageCheck` gate was removed in task-370).
 //!
 //! ## Limits
 //!

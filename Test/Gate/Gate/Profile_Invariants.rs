@@ -15,10 +15,10 @@
 //! ## Limits
 //!
 //! - Does not run cargo or regenerate descriptors; reads the current generated
-//!   table and manifests. The positive live-tree pass is the
-//!   `ProfileMatrixCheck` gate (`Gate::Check::Surface::Internal::Profile_Matrix_Check`),
-//!   and the generated compile-time assertions are proved by compiling
-//!   Maintain.
+//!   table and manifests. The pure buildability predicates live in
+//!   `Build::Resolution::Profile_Descriptor::Invariants` (the former
+//!   `ProfileMatrixCheck` gate was removed in task-379), and the generated
+//!   compile-time assertions are proved by compiling Maintain.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use LibraryMaintain::Build::Resolution::Profile_Descriptor::{

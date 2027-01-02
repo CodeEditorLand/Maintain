@@ -82,9 +82,8 @@ fn GateChecksAreBoundedUniqueAndResolveInputs() {
 
 	for Expected in [
 		"CodegenCheck",
-		"ProfileMatrixCheck",
-		"KnowledgeDCECheck",
 		"TypeScriptValidity",
+		"KnowledgeDCECheck",
 	] {
 		assert!(
 			Seen.iter().any(|Each| *Each == Expected),
@@ -102,7 +101,7 @@ fn GateIncrementalSelectsAffectedCheckByChangedFile() {
 		&Root(),
 		&Request,
 		vec![String::from(
-			"Element/Maintain/Configuration/Source/Gate/Check/Surface/Profile_Matrix_Check.rs",
+			"Element/Maintain/Configuration/Source/Gate/Check/Surface/Knowledge_DCE_Services_Check.rs",
 		)],
 	)
 	.expect("impact plan");
@@ -112,15 +111,15 @@ fn GateIncrementalSelectsAffectedCheckByChangedFile() {
 	let Selected = Names(&Plan.Gates);
 
 	assert!(
-		Selected.iter().any(|Each| Each == "ProfileMatrixCheck"),
-		"ProfileMatrixCheck must be selected: {Selected:?}"
+		Selected.iter().any(|Each| Each == "KnowledgeDCECheck"),
+		"KnowledgeDCECheck must be selected: {Selected:?}"
 	);
 
 	assert!(
 		Plan.Gates.iter().any(|Each| {
-			Each.Name == "ProfileMatrixCheck"
+			Each.Name == "KnowledgeDCECheck"
 				&& Each.Reasons.iter().any(|Reason| {
-					Reason.contains("Profile_Matrix_Check.rs")
+					Reason.contains("Knowledge_DCE_Services_Check.rs")
 						&& Reason.contains("declared file input")
 				})
 		}),
@@ -287,14 +286,14 @@ fn GateIncrementalFullPlanCoversEveryCheck() {
 fn GateIncrementalRunsSelectedCheckAndReportsUnknownGate() {
 	let Outcomes = Gate::Incremental::Run_Selected_Names(
 		&Root(),
-		&[String::from("ProfileMatrixCheck")],
+		&[String::from("KnowledgeDCECheck")],
 		&[],
 		false,
 	);
 
 	assert_eq!(Outcomes.len(), 1);
 
-	assert_eq!(Outcomes[0].Name, "ProfileMatrixCheck");
+	assert_eq!(Outcomes[0].Name, "KnowledgeDCECheck");
 
 	assert!(Outcomes[0].Passed, "{}", Outcomes[0].Detail);
 
@@ -316,7 +315,7 @@ fn GateIncrementalRunsSelectedCheckAndReportsUnknownGate() {
 fn GateIncrementalParallelOutcomeOrderAndUnknownGateOrderAreDeterministic() {
 	let Names = vec![
 		String::from("MissingGate"),
-		String::from("ProfileMatrixCheck"),
+		String::from("KnowledgeDCECheck"),
 		String::from("AnotherMissing"),
 	];
 
@@ -334,7 +333,7 @@ fn GateIncrementalParallelOutcomeOrderAndUnknownGateOrderAreDeterministic() {
 	assert_eq!(
 		Order,
 		vec![
-			"ProfileMatrixCheck",
+			"KnowledgeDCECheck",
 			"UnknownGate:MissingGate",
 			"UnknownGate:AnotherMissing",
 		],

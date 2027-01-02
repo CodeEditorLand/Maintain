@@ -48,13 +48,11 @@
 //!   13 `kind=shard-root` sub-row lines and one `kind=certificate-row` line for
 //!   Cert.json), and `Provenance::Shard::Report_JSON` /
 //!   `Validate::Certificate::Outcomes_JSON`.
-//! - `ShardProvenanceGateCheckAndVerificationMetricsAreObservable`: the
-//!   `ShardProvenanceCheck` Gate::Checks row verifies a sealed store, fails on
-//!   an unsealed shard, is selected by changed Store/Shard and shard-table
-//!   files, changed `Target/Knowledge.redb#<Section>` selectors, the declared
-//!   Provenance/Shard and Gate/Checks sources, and explicit `--Shard Contract`;
-//!   `Validate::Shard::Of_Gate`/`Of_Path` map the row and shard files to all
-//!   shards, `Active_Names`/`Removed` follow the closed taxonomy, and
+//! - `ShardProvenanceVerificationMetricsAreObservable`: sealed shard stores
+//!   verify clean and unsealed shards report problems through
+//!   `Provenance::Shard::All_Problems`/`Verify_JSON`;
+//!   `Validate::Shard::Of_Path` maps shard files to all shards,
+//!   `Active_Names`/`Removed` follow the closed taxonomy, and
 //!   `Performance::Metrics::Sample::Verification::Fn` exposes per-shard roots
 //!   and `Maintain.Provenance.Shard.<Shard>` hit/miss/recomputed rows, with 13
 //!   `kind=shard-root` JSONL sub-row lines and `kind=certificate-row` count
@@ -64,8 +62,9 @@
 //!   collector in `Report_JSON`; an unreadable store makes `Snapshot`/`Roots`
 //!   fail and adds the additive `error` key with empty `root_all`/`shards` to
 //!   `Roots_JSON`/`Report_JSON`/`Verify_JSON` (plus empty outcome arrays in
-//!   `Report_JSON`) while `ShardProvenanceCheck` refuses it; `Report_JSON`
-//!   still projects the process-local certificate collector beside the error.
+//!   `Report_JSON`) and makes `Provenance::Shard::All_Problems` fail;
+//!   `Report_JSON` still projects the process-local certificate collector beside
+//!   the error.
 //! - `CertificateOutcomeRecheckBypassesCacheAndCollectorRecordsBypass`: the
 //!   recheck environment bypass records `Rechecks` without hits/misses/records
 //!   or a ledger row; the next normal run misses, records a pass and the third

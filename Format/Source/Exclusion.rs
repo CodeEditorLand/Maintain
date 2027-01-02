@@ -13,7 +13,7 @@
 //!   and `Vendored` are the walk predicates.
 //! - `MUST` be the only authored exclusion source: `Maintain Format` refreshes
 //!   the mirrors before its walk, `Maintain Template` folds the same
-//!   projection, and `TemplateCheck` verifies freshness in `Maintain Gate`.
+//!   projection, and `CodegenCheck` verifies freshness in `Maintain Gate`.
 //!
 //! ## Limits
 //!

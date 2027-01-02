@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn`: Render the app permission TOML for one profile's projected
-//!   allow-list.
+//!   allow-list with `toml_edit`; the generated-file comment banner stays
+//!   authored text and every table/array/value is serialized by `toml_edit`.
 //!
 //! ## Limits
 //!
@@ -24,48 +25,56 @@ pub fn Fn(Profile: &str, AllowedCommands: &[String]) -> String {
 
 	WireNames.dedup();
 
-	let mut Lines:Vec<String> = vec![
-		format!("# Mountain app-level Tauri command permissions for profile `{Profile}`."),
+	let Header = format!(
+		"# Mountain app-level Tauri command permissions for profile `{Profile}`.\n\
+		 #\n\
+		 # GENERATED FILE - do not edit by hand. Regenerate with:\n\
+		 #   {REGENERATE_COMMAND}\n\
+		 #\n\
+		 # Profile-exact projection: only application commands registered by\n\
+		 # `generate_handler!` and active under this profile's resolved Cargo\n\
+		 # features are listed. The opt-in profile capability references this\n\
+		 # identifier directly; the aggregate `default` permission is unchanged.\n\n"
+	);
 
-		"#".to_string(),
+	let mut Document = DocumentMut::new();
 
-		"# GENERATED FILE - do not edit by hand. Regenerate with:".to_string(),
+	let mut Permission = Table::new();
 
-		format!("#   {REGENERATE_COMMAND}"),
+	Permission.insert("identifier", value(Identifier.as_str()));
 
-		"#".to_string(),
+	Permission.insert(
+		"description",
 
-		"# Profile-exact projection: only application commands registered by".to_string(),
+		value(format!(
+			"Profile-exact allow-list for #[tauri::command] handlers active under the `{Profile}` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+		)),
+	);
 
-		"# `generate_handler!` and active under this profile's resolved Cargo".to_string(),
-
-		"# features are listed. The opt-in profile capability references this".to_string(),
-
-		"# identifier directly; the aggregate `default` permission is unchanged.".to_string(),
-
-		"".to_string(),
-
-		"[[permission]]".to_string(),
-
-		format!("identifier = \"{Identifier}\""),
-
-		format!(
-			"description = \"Profile-exact allow-list for #[tauri::command] handlers active under the `{Profile}` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.\""
-		),
-
-		"commands.allow = [".to_string(),
-	];
+	let mut Allow = Array::new();
 
 	for Name in &WireNames {
-		Lines.push(format!("\t\"{Name}\","));
+		Allow.push(Name.as_str());
 	}
 
-	Lines.push("]".to_string());
+	let mut Commands = Table::new();
 
-	Lines.push("".to_string());
+	Commands.set_dotted(true);
 
-	Lines.join("\n")
+	Commands.insert("allow", value(Allow));
+
+	Permission.insert("commands", Item::Table(Commands));
+
+	let mut Permissions = ArrayOfTables::new();
+
+	Permissions.push(Permission);
+
+	Document.insert("permission", Item::ArrayOfTables(Permissions));
+
+	format!("{Header}{Document}")
 }
+
+use toml_edit::{Array, ArrayOfTables, DocumentMut, Item, Table, value};
 
 use crate::Tools::TauriSurface::{
 	Constant::Artifact::RegenerateCommand::Const as REGENERATE_COMMAND,

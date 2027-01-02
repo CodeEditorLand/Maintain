@@ -9,7 +9,7 @@
 //!   `Fn(&Plan::Invocation::Struct) -> Result<String, String>`; the coordinator never
 //!   implements a build step itself.
 //! - `Entry::Start_With_Clock::Fn(Options, Clock, Runner, Sink)` is the same session over
-//!   an injected `Hosted::Time::Clock`; every run and stage duration is a
+//!   an injected `Hosted::Time::Clock::Clock`; every run and stage duration is a
 //!   monotonic uptime delta on that clock (tests pass a `Manual_Clock`).
 //! - Typed commands (`Protocol::Command::Enum`): `Run { Plan, Key, Mode, Reply }` admits one
 //!   ordered plan, `Cancel { Op, Reply }` cancels the live stage operation,

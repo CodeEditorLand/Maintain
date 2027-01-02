@@ -18,11 +18,8 @@
 //!   and is worth caching. `CodegenCheck` folds the generator freshness checks
 //!   (codegen, template projections, Services parity, Mountain generated Rest
 //!   and TrackModel) under one cached row with complete declared inputs;
-//!   `KnowledgeDCECheck` and other file-based checks declare complete inputs and
-//!   are `Cache: true`. `ProfileMatrixCheck` and checks with a broad read stay `Cache: false`;
-//!   `ShardProvenanceCheck` also stays `Cache: false` because it verifies the
-//!   whole store through `Provenance::Shard::All_Problems` and records its
-//!   per-shard pass outcomes through `Provenance::Shard::Verify`.
+//!   `TypeScriptValidity` and `KnowledgeDCECheck` likewise declare complete
+//!   inputs and are `Cache: true`.
 //! - `MUST NOT` weaken a check: every row calls the same existing owner
 //!   (`Gate::Check::*`, `Gate::Generation::Check::*`) with the same result as
 //!   the former inline list.
@@ -30,10 +27,11 @@
 //!
 //! ## Limits
 //!
-//! - Pure in-memory model checks read compiled crate behavior; their `Inputs`
-//!   name the model crate sources for selection, but they are `Cache: false`
-//!   because their cost is negligible and compiled behavior is not a file
-//!   digest.
+//! - Retained rows cover genuine product-artifact freshness and validity only:
+//!   codegen/template freshness, generated TypeScript validity and Knowledge DCE
+//!   agreement. Process-only ProfileMatrix, VariantCoverage, ShardProvenance
+//!   and StructuralIntegrity rows were removed in task-379; conventions live in
+//!   the skills, not in code gates.
 //! - Derivation gates are not rows here; `Registry::Derivation::Gates::Fn` owns
 //!   them and `Gate::Incremental` runs them after these rows in registry order.
 
@@ -130,16 +128,6 @@ rootless!(
 	crate::Gate::Generation::Check::TypeScript_Validity_Check::Fn
 );
 
-rootless!(
-	Run_Profile_Matrix_Check,
-	crate::Gate::Check::Surface::Internal::Profile_Matrix_Check::Fn
-);
-
-rootless!(
-	Run_Variant_Coverage_Check,
-	crate::Gate::Check::Surface::Internal::Variant_Coverage_Check::Fn
-);
-
 fn Run_Knowledge_DCE_Check(_Root: &std::path::Path) -> Result<(), String> {
 	crate::Gate::Check::Surface::Internal::Knowledge_DCE_Services_Check::Fn()?;
 
@@ -148,47 +136,6 @@ fn Run_Knowledge_DCE_Check(_Root: &std::path::Path) -> Result<(), String> {
 	crate::Gate::Check::Surface::Internal::Knowledge_DCE_Route_Check::Fn()
 }
 
-
-fn Run_Shard_Provenance_Check(Root: &std::path::Path) -> Result<(), String> {
-	let Problems = crate::Provenance::Shard::All_Problems(Root, true)
-		.map_err(|Why| format!("shard provenance: {Why}"))?;
-
-	if Problems.is_empty() {
-		return Ok(());
-	}
-
-	let Shown: Vec<String> = Problems
-		.iter()
-		.take(8)
-		.map(|Each| {
-			let Shard = match Each.Shard.is_empty() {
-				true => "Partition",
-
-				false => Each.Shard.as_str(),
-			};
-
-			let Family = match Each.Family.is_empty() {
-				true => String::new(),
-
-				false => format!("#{}", Each.Family),
-			};
-
-			format!("{Shard}{Family}: {}", Each.Reason)
-		})
-		.collect();
-
-	Err(format!(
-		"shard provenance: {} problem(s): {}",
-		Problems.len(),
-		Shown.join("; ")
-	))
-}
-
-fn Run_Structural_Integrity_Check(
-	Root: &std::path::Path,
-) -> Result<(), String> {
-	::Format::Integrity::Scan::Files::Fn(Root)
-}
 
 /// Every bounded `Gate::Fn` check in execution order.
 pub fn All() -> &'static [Check] {
@@ -319,80 +266,6 @@ pub fn All() -> &'static [Check] {
 			Cache:true,
 
 			Run:Run_Knowledge_DCE_Check,
-		},
-		Check {
-			Name:"ProfileMatrixCheck",
-
-			Description:"Generated profile descriptors satisfy every build invariant",
-
-			Needs_Root:false,
-
-			Inputs:&[],
-
-			Cache:false,
-
-			Run:Run_Profile_Matrix_Check,
-		},
-		Check {
-			Name:"VariantCoverageCheck",
-
-			Description:"Every build variant/profile keeps full canonical SurfaceDescriptor coverage",
-
-			Needs_Root:false,
-
-			Inputs:&[],
-
-			Cache:false,
-
-			Run:Run_Variant_Coverage_Check,
-		},
-		Check {
-			Name:"ShardProvenanceCheck",
-
-			Description:"Per-shard Store::Shard Merkle roots, manifests and digests verify clean",
-
-			Needs_Root:true,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Provenance/Shard.rs",
-
-				"Element/Maintain/Configuration/Source/Provenance.rs",
-
-				"Substrate/Store/Source/Shard",
-
-				"Substrate/Store/Source/Shard.rs",
-
-				"Substrate/Store/Source/Foundation/Family",
-
-				"Substrate/Store/Source/Foundation/Family.rs",
-			),
-
-			Cache:false,
-
-			Run:Run_Shard_Provenance_Check,
-		},
-		Check {
-			Name:"StructuralIntegrityCheck",
-
-			Description:"Every first-party Rust/TypeScript/JavaScript source parses and has no truncated or appended-closing-token tail",
-
-			Needs_Root:true,
-
-			Inputs:inputs!(
-				"Element/Maintain/Format/Source/Integrity.rs",
-
-				"Element/Maintain/Format/Source/Integrity",
-
-				"Element/Maintain/Format/Cargo.toml",
-
-				"Element",
-
-				"Substrate",
-			),
-
-			Cache:false,
-
-			Run:Run_Structural_Integrity_Check,
 		},
 			]
 		})

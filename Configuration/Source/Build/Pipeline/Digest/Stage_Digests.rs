@@ -19,9 +19,8 @@ pub(crate) fn Fn(
 		},
 
 		Stage::OrderCheck => {
-			Gate_Row_Inputs_Digest(
+			::Generator::Provenance::Digest::Declared::Inputs_Digest::Fn(
 				Root,
-				"BuildOrderCheck",
 				&[
 					"Element/Maintain/Configuration/Source/Build/Order.rs",
 					"Element/Maintain/Configuration/Source/Build/Order",
@@ -91,7 +90,6 @@ use crate::Build::Pipeline::{
 		Codegen_Inputs_Digest::Fn as Codegen_Inputs_Digest,
 		Combine::Fn as Combine,
 		Derivations_Inputs_Digest::Fn as Derivations_Inputs_Digest,
-		Gate_Row_Inputs_Digest::Fn as Gate_Row_Inputs_Digest,
 		Ledger_Inputs_Digest::Fn as Ledger_Inputs_Digest,
 		Ledger_Outputs_Digest::Fn as Ledger_Outputs_Digest,
 		Manual_Inputs_Digest::Fn as Manual_Inputs_Digest,
