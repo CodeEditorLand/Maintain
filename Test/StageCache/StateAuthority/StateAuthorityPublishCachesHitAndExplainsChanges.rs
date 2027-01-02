@@ -1,6 +1,6 @@
-//! # Test::StageCache::StateAuthority::StateAuthorityPublishCachesHitAndExplainsChanges: StateAuthority::Publish hits by recorded identity and explains each miss.
+//! # Test::StageCache::StateAuthority::StateAuthorityPublishCachesHitAndExplainsChanges: StateAuthority::Derived::Publish::Fn hits by recorded identity and explains each miss.
 
-/// StateAuthority::Publish hits by recorded identity and explains each miss.
+/// StateAuthority::Derived::Publish::Fn hits by recorded identity and explains each miss.
 #[test]
 fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	let _Serial = Serial::Fn();
@@ -19,7 +19,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 
 	Capture::Clear::Fn();
 
-	assert_eq!(::StateAuthority::Publish(Root).expect("hit publish"), 0);
+	assert_eq!(::StateAuthority::Derived::Publish::Fn(Root).expect("hit publish"), 0);
 
 	let Hit = Capture::Last::Fn("Maintain.StateAuthority");
 
@@ -71,7 +71,9 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	);
 
 	let Changed_Key = Hosted::Derivation::Machine::New()
-		.Key_Of::<::StateAuthority::Domain>(&::StateAuthority::Input::New(Root))
+		.Key_Of::<::StateAuthority::Domain::Struct::Struct>(
+			&::StateAuthority::Model::Input::Struct::Struct::New(Root),
+		)
 		.expect("changed state authority key");
 
 	assert_ne!(Changed_Key.0, Identity.Input_Digest);
@@ -160,7 +162,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 
 	Capture::Clear::Fn();
 
-	let Disabled_Outcome = ::StateAuthority::Publish(&Disabled.Root);
+	let Disabled_Outcome = ::StateAuthority::Derived::Publish::Fn(&Disabled.Root);
 
 	let Disabled_Record = Capture::Last::Fn("Maintain.StateAuthority");
 

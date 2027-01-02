@@ -773,32 +773,10 @@ fn Run_Shard_Provenance_Check(Root: &std::path::Path) -> Result<(), String> {
 	))
 }
 
-fn Run_Alembic_Register_Check(Root: &std::path::Path) -> Result<(), String> {
-	let Options = ::ValidateModel::Options::ValidateModelOptionsRow {
-		Root: Some(Root.to_path_buf()),
 
-		..Default::default()
-	};
 
-	let Report = crate::Validate::Check::Alembic_Register::Run(&Options);
 
-	let Errors: Vec<String> = Report
-		.Results
-		.iter()
-		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
-		.map(|Each| format!("{}: {}", Each.Check, Each.Detail))
-		.collect();
 
-	if Errors.is_empty() {
-		return Ok(());
-	}
-
-	Err(format!(
-		"alembic-register: {} finding(s): {}",
-		Errors.len(),
-		Errors.join("; ")
-	))
-}
 
 fn Run_Structural_Integrity_Check(
 	Root: &std::path::Path,
@@ -1764,31 +1742,16 @@ pub fn All() -> &'static [Check] {
 
 			Run:Run_Self_Solution_Check,
 		},
-		Check {
-			Name:"AlembicRegisterCheck",
 
-			Description:"Alembic Register laws A1-A8, benchmark validation/alignment, ratio additivity, single-owner scan and Alembic register/TypeScript projection freshness",
 
-			Needs_Root:true,
 
-			Inputs:inputs!(
-				"Substrate/Carrier/Source/AlembicModel.rs",
 
-				"Element/Maintain/CodegenFramework/Source",
 
-				"Element/Maintain/Configuration/Source/Validate/Check/Alembic_Register.rs",
 
-				"Documentation/GitHub/AlembicRegister.md",
 
-				"Element/Common/TypeScript/Interface/Alembic.ts",
 
-				"Element/Common/TypeScript/Function/Alembic.ts",
-			),
 
-			Cache:false,
 
-			Run:Run_Alembic_Register_Check,
-		},
 		Check {
 			Name:"StructuralIntegrityCheck",
 

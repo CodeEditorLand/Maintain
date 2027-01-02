@@ -29,6 +29,4 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-pub mod AlembicRegister;
-
 pub mod Framework;

@@ -2679,60 +2679,26 @@ pub fn Fn() -> &'static [Generator] {
 
 			Language: Language::Other,
 		},
-		Generator {
-			ID: "Maintain.Codegen.Alembic",
 
-			Owner: "Maintain",
 
-			Producer: "Maintain Codegen Alembic",
 
-			Source: "Element/Maintain/CodegenFramework/Source/AlembicRegister.rs",
 
-			Version: "1.0.0",
 
-			Schema: "Land.Codegen.Alembic/1",
 
-			Certificate: "",
 
-			Regen: "cargo run -q -p Maintain -- Codegen Alembic",
 
-			Policy: "Mixed",
 
-			Certificate_Policy: "GateOnly",
 
-			Status: "Registered",
 
-			Model: "Carrier::AlembicModel::Seed_Register validated by CodegenFramework::AlembicRegister::Validate_Register and rendered through CodegenFramework::AlembicRegister::{Render_Register,Render_TypeScript_Interface,Render_TypeScript_Function}; published as Store::Derived::Kind::{AlembicFlow,AlembicBenchmarkReport} rows",
 
-			Inputs: &[
-				"Substrate/Carrier/Source/AlembicModel.rs",
-				"Element/Maintain/CodegenFramework/Source",
-			],
 
-			Outputs: &[
-				"Documentation/GitHub/AlembicRegister.md",
-				"Element/Common/TypeScript/Interface/Alembic.ts",
-				"Element/Common/TypeScript/Function/Alembic.ts",
-				"Target/Knowledge.redb#DerivedAlembicFlow",
-				"Target/Knowledge.redb#DerivedAlembicBenchmarkReport",
-			],
 
-			Renderer: "Raw",
 
-			Effect: "Emit the Alembic Register document and TypeScript mirror from the Carrier Alembic rows when their bytes differ and publish the derived alembic flow and benchmark report rows",
 
-			Gate: "CodegenCheck",
 
-			Verb: "Alembic",
 
-			Renderers: &[
-				"Element/Maintain/CodegenFramework/Source/AlembicRegister.rs",
-			],
 
-			Mechanism: Mechanism::Syntactic,
 
-			Language: Language::TypeScript,
-		},
 	];
 
 	ROWS

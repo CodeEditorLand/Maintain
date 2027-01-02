@@ -119,7 +119,7 @@ const Legacy: &[(&str, usize, &str)] = &[
 		"Maintain/Common generator or telemetry-schema source text mentioning cocoon: channel names; owner-side template/schema text",
 	),
 	(
-		"Element/Maintain/StateAuthority/Source/Library.rs",
+		"Element/Maintain/StateAuthority/Source/Library/Derive.rs",
 		1,
 		"Maintain/Common generator or telemetry-schema source text mentioning cocoon: channel names; owner-side template/schema text",
 	),

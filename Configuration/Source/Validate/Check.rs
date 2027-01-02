@@ -14,8 +14,6 @@
 
 pub mod Acronym_Naming;
 
-pub mod Alembic_Register;
-
 pub mod BBTree_Adoption;
 
 pub mod Boundary_Tokens;

@@ -139,7 +139,5 @@ Define_Codegen_Verb_Table! {
 
 		Framework, "Framework", "Emit the human-readable framework register document from the Carrier framework descriptor rows.", Some(26), "", Framework,
 
-		Alembic, "Alembic", "Emit the Alembic Register document and TypeScript mirror from the Carrier Alembic rows and publish the derived alembic flow and benchmark report rows.", Some(27), "", Alembic,
-
 		WindBridge, "WindBridge", "Emit the Wind bridge tile and redirect projections from the Common WindBridge schema.", Some(28), "", WindBridge,
 }

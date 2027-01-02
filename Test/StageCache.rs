@@ -57,7 +57,7 @@
 //!   `Ok(false)` as `Hit`/`Current`; removing the store misses with
 //!   `Output_Missing`; replacing the section rows misses with `Output_Changed`;
 //!   a disabled cache reports `Uncached`/`Cache_Disabled` and writes no marker.
-//! - `StateAuthority::Publish`: a recorded identity marker hits with `Ok(0)`
+//! - `StateAuthority::Derived::Publish::Fn`: a recorded identity marker hits with `Ok(0)`
 //!   and leaves the published `DerivedStateAuthority` section untouched; the
 //!   same marker identity explains `Input_Changed`, `Generator_Changed`,
 //!   `Configuration_Changed`, `Output_Missing` and `Output_Changed`; the
@@ -110,7 +110,7 @@
 //!
 //! ## Limits
 //!
-//! - `StateAuthority::Publish` cannot derive its full matrix on a synthetic
+//! - `StateAuthority::Derived::Publish::Fn` cannot derive its full matrix on a synthetic
 //!   root; the hit path proves the body is skipped, and the cold probe is
 //!   asserted directly on the stage identity.
 //! - The `Manual` scratch root copies the authored catalog inputs from this

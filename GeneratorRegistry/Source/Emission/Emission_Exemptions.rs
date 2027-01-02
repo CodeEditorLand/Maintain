@@ -312,19 +312,11 @@ pub fn Fn() -> &'static [Emission_Exemption] {
 
 			Task: "task-152",
 		},
-		Emission_Exemption {
-			Source: "Element/Maintain/CodegenFramework/Source/AlembicRegister.rs",
 
-			Pattern: Emission_Pattern::Replace,
 
-			Kind: Emission_Kind::Doc,
 
-			Reason: "Markdown table cell escaping in the generated Alembic Register document (non-source report text).",
 
-			Owner: "Maintain",
 
-			Task: "task-152",
-		},
 		Emission_Exemption {
 			Source: "Element/Maintain/Configuration/Source/Derivation/GroveAPIBridge.rs",
 

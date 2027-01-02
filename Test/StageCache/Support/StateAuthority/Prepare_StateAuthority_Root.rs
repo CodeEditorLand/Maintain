@@ -2,7 +2,7 @@
 
 /// Seed a scratch StateAuthority root and optionally record its marker.
 pub(crate) fn Fn(Root: &Path, Record_Marker: bool) -> Identity {
-	for &Relative in ::StateAuthority::Inputs {
+	for &Relative in ::StateAuthority::Constant::Inputs::Const {
 		Scratch::Write::Fn(Root, Relative, "// fixture input\n");
 	}
 
@@ -25,7 +25,9 @@ pub(crate) fn Fn(Root: &Path, Record_Marker: bool) -> Identity {
 	.expect("seed StateAuthority rows");
 
 	let Key = Hosted::Derivation::Machine::New()
-		.Key_Of::<::StateAuthority::Domain>(&::StateAuthority::Input::New(Root))
+		.Key_Of::<::StateAuthority::Domain::Struct::Struct>(
+			&::StateAuthority::Model::Input::Struct::Struct::New(Root),
+		)
 		.expect("state authority input key");
 
 	let Identity = Identity::New(
@@ -33,9 +35,9 @@ pub(crate) fn Fn(Root: &Path, Record_Marker: bool) -> Identity {
 		"publish",
 		&format!(
 			"{}@{}@{}",
-			::StateAuthority::Domain_ID,
-			::StateAuthority::Version,
-			::StateAuthority::Generator
+			::StateAuthority::Constant::Identity::Domain_ID::Const,
+			::StateAuthority::Constant::Identity::Version::Const,
+			::StateAuthority::Constant::Identity::Generator::Const
 		),
 	)
 	.With_Input(&Key.0)
