@@ -61,7 +61,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
 
 		let Text = super::Text::Fn(Name, Model)?;
 
-		let Same = Hosted::File::Same::Text(&Target, &Text)
+		let Same = Hosted::File::Writes::Same::Text(&Target, &Text)
 			.map_err(|Cause| format!("{}: {Cause}", Target.display()))?;
 
 		if Same {
@@ -80,7 +80,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
 			continue;
 		}
 
-		M!((Hosted::File::WriteChanged::Fn(&Target, &Text)) |> Context(Target.display()))?;
+		M!((Hosted::File::Writes::WriteChanged::Fn(&Target, &Text)) |> Context(Target.display()))?;
 
 		let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[Target.clone()]);
 

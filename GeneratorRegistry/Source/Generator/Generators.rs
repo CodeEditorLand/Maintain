@@ -532,7 +532,6 @@ pub fn Fn() -> &'static [Generator] {
 				"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
 				"Element/Sky/Source/Function/Sky/Bridge/Services.Registry.ts",
 				"Element/Sky/Source/Function/Sky/Bridge/Services.Table.ts",
-				"Element/Common/Configuration/Source/Generated/ServiceRegistry.rs",
 			],
 
 			Renderer: "tsrs",
@@ -545,7 +544,6 @@ pub fn Fn() -> &'static [Generator] {
 			Renderers: &[
 				"Element/Maintain/CodegenServices/Source/Services/Run.rs",
 				"Element/Maintain/CodegenServices/Source/Services/Render.rs",
-				"Element/Maintain/CodegenServices/Source/Services/Registry/RenderRust.rs",
 				"Element/Maintain/CodegenServices/Source/Services/Registry/RenderTypeScript.rs",
 			],
 
@@ -677,7 +675,7 @@ pub fn Fn() -> &'static [Generator] {
 			Renderer: "quote!",
 
 
-			Gate: "FunctionalityRegistryCheck",
+			Gate: "derivations",
 
 			Verb: "",
 

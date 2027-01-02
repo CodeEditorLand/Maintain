@@ -49,7 +49,7 @@ pub(crate) struct Context {
 impl Context {
 	/// Resolve the cache context from the environment and `Root`.
 	fn Of(Root: &Path) -> Self {
-		let Workspace = Hosted::File::Workspace_Root::Fn(Root)
+		let Workspace = Hosted::File::Reads::Workspace_Root::Fn(Root)
 			.unwrap_or_else(|| Root.to_path_buf());
 
 		let Dir = Hosted::Cache::Layout::Resolve(

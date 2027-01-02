@@ -91,7 +91,7 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 
 	let Entry_Path = Manager.Root().join(Key.Relative_Path());
 
-	Hosted::File::WriteAtomic::Fn(&Entry_Path, "{broken")
+	Hosted::File::Writes::WriteAtomic::Fn(&Entry_Path, "{broken")
 		.expect("write corrupt report");
 
 	assert!(LibraryMaintain::Performance::Gate::Check(&Root).is_err());

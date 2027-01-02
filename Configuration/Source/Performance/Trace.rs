@@ -139,7 +139,7 @@ pub fn Collect(
 		::PerformanceCore::Model::Extract::Extension_Activation => {
 			let At = Require_Path(Row, Path)?;
 
-			let Text = Hosted::File::Read::Fn(At)?;
+			let Text = Hosted::File::Reads::Read::Fn(At)?;
 
 			let Segment = ::Scenario::Log::Segment::Parse(&Text, 200);
 
@@ -182,7 +182,7 @@ pub fn Collect(
 		} => {
 			let At = Require_Path(Row, Path)?;
 
-			let Text = Hosted::File::Read::Fn(At)?;
+			let Text = Hosted::File::Reads::Read::Fn(At)?;
 
 			let Segment = ::Scenario::Log::Segment::Parse(&Text, 200);
 
@@ -312,7 +312,7 @@ pub fn Collect(
 		::PerformanceCore::Model::Extract::Mountain_Startup => {
 			let At = Require_Path(Row, Path)?;
 
-			let Text = Hosted::File::Read::Fn(At)?;
+			let Text = Hosted::File::Reads::Read::Fn(At)?;
 
 			let Marker = "Startup ready in ";
 
@@ -401,7 +401,7 @@ impl OTLP_Span {
 /// Parses one OTLP JSON trace file (one or more concatenated `resourceSpans`
 /// documents) into its spans and events.
 fn Parse_OTLP_Spans(At: &std::path::Path) -> Result<Vec<OTLP_Span>, String> {
-	let Text = Hosted::File::Read::Fn(At)
+	let Text = Hosted::File::Reads::Read::Fn(At)
 		.map_err(|Why| format!("OTLP trace {}: {Why}", At.display()))?;
 
 	let Stream = serde_json::Deserializer::from_str(&Text)

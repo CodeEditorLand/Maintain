@@ -47,7 +47,7 @@ pub fn Fn(
 			.map_err(|Each| Fault::PlanFaultEnum::Write(format!("{Each}")))?,
 	);
 
-	Hosted::File::WriteChanged::Fn(Path, &Rendered).map_err(|Each| {
+	Hosted::File::Writes::WriteChanged::Fn(Path, &Rendered).map_err(|Each| {
 		Fault::PlanFaultEnum::Write(format!("{}: {Each}", Path.display()))
 	})?;
 

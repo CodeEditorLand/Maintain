@@ -12,7 +12,7 @@
 //!   additionally gates `.mts`/`.cts` through `Table::Validate_At` (OXC parse
 //!   plus the tsrs `TypeCheck::Gate`) and `.tsx` through `TypeCheck::Gate`
 //!   before comparing or writing, and then either writes through
-//!   `Hosted::File::WriteChanged::Fn` or compares the formed bytes; `Delete`
+//!   `Hosted::File::Writes::WriteChanged::Fn` or compares the formed bytes; `Delete`
 //!   removes one file.
 //! - `Variant`: the skip-cache variant tag of this checked stage. Before
 //!   forming, the stage asks the shared `Eliminate::Stage::Emit::Cache` under

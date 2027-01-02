@@ -102,7 +102,7 @@ pub fn ReadText(Root: &Path, Relative: &str) -> Result<String, String> {
 /// Write `Text` only when the on-disk bytes differ; returns `true` when
 /// written.
 pub fn WriteIfChanged(Path: &Path, Text: &str) -> Result<bool, String> {
-	Hosted::File::WriteChanged::Fn(Path, Text)
+	Hosted::File::Writes::WriteChanged::Fn(Path, Text)
 		.map_err(|Cause| format!("{}: {Cause}", Path.display()))
 }
 

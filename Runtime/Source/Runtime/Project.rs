@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(At:&Path, Text:&str) -> Result<bool, String>`: write `Text` to `At`
-//!   through `Hosted::File::WriteChanged::Fn`, creating missing parents, and
+//!   through `Hosted::File::Writes::WriteChanged::Fn`, creating missing parents, and
 //!   return `Ok(true)` when the bytes changed or `Ok(false)` when the file
 //!   already held them.
 //! - `MUST` leave identical bytes untouched and return `Ok(false)` (mechanism:
@@ -23,7 +23,7 @@
 /// Returns `Err(String)` with the path and cause when a parent directory
 /// cannot be created or the file cannot be written.
 pub fn Fn(At: &Path, Text: &str) -> Result<bool, String> {
-	Hosted::File::WriteChanged::Fn(At, Text)
+	Hosted::File::Writes::WriteChanged::Fn(At, Text)
 }
 
 use std::path::Path;

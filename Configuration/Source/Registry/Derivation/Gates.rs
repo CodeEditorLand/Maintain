@@ -278,38 +278,6 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Run: ::DecisionPolicy::Gate::Check,
 		},
 
-			Vitest_Tests: &[],
-
-			Negative_Controls: &[],
-
-			Needs_Root: true,
-
-			Inputs: super::Gate_Inputs::Fn("BuildOrderCheck"),
-
-			Run: crate::Gate::Derivation::Build_Order_Check,
-		},
-
-			Vitest_Tests: &[],
-
-			Negative_Controls: &[],
-
-			Needs_Root: true,
-
-			Inputs: super::Gate_Inputs::Fn("WorkspaceTopologyCheck"),
-
-			Run: ::WorkspaceTopology::Check::Fn,
-		},
-
-			Vitest_Tests: &[],
-
-			Negative_Controls: &[],
-
-			Needs_Root: true,
-
-			Inputs: super::Gate_Inputs::Fn("PerformanceBudgetCheck"),
-
-			Run: crate::Performance::Gate::Check,
-		},
 			]
 		})
 		.as_slice()

@@ -14,7 +14,7 @@
 //!   only the `SkyChannels.ts` template fill. The twelve Rust carrier artefacts
 //!   splice Descriptor rows into their checked-in shells, self-stamp the
 //!   producer banner and are written verbatim through
-//!   `Hosted::File::WriteChanged::Fn` after the other artefacts.
+//!   `Hosted::File::Writes::WriteChanged::Fn` after the other artefacts.
 //! - `MUST` probe the pre-render cache for every artefact and render every miss
 //!   before the first write, so a failure in one generator leaves the tree
 //!   untouched (mechanism: all `Emit::Skip::Begin`/`Prepare` probes and miss

@@ -321,7 +321,7 @@ pub(crate) fn Fn(
 			)?;
 
 			if let Err(Cause) =
-				Hosted::File::WriteChanged::Fn(&Marker, &MarkerValue)
+				Hosted::File::Writes::WriteChanged::Fn(&Marker, &MarkerValue)
 
 			{
 				eprintln!(

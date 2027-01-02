@@ -21,7 +21,7 @@ pub(crate) fn Fn(
 			|Each| Fault::ReceiptFaultEnum::Write(format!("{Each}")),
 		)?);
 
-	Hosted::File::WriteChanged::Fn(Path, &Rendered).map_err(|Each| {
+	Hosted::File::Writes::WriteChanged::Fn(Path, &Rendered).map_err(|Each| {
 		Fault::ReceiptFaultEnum::Write(format!("{}: {Each}", Path.display()))
 	})?;
 

@@ -18,11 +18,11 @@
 //!   vocabulary (`IPC/Generated/DiscardVocabulary.rs`, written by
 //!   `CodegenSync::Sync::Vocabulary::Discard`) (mechanism: no literal field
 //!   values in this module).
-//! - `MUST` write atomically through `Hosted::File::WriteAtomic` (unique
+//! - `MUST` write atomically through `Hosted::File::Writes::WriteAtomic` (unique
 //!   sibling temporary + rename) and name the producer and the digest of the
 //!   body in the document (mechanism: `Producer` and `Digest`).
 //! - `MUST` create `Target/Verify` when absent (mechanism:
-//!   `Hosted::File::WriteAtomic` creates the parent directory).
+//!   `Hosted::File::Writes::WriteAtomic` creates the parent directory).
 //!
 //! ## Limits
 //!
@@ -132,7 +132,7 @@ pub fn Fn(
 	let Raw = Tabular::Record::JSON::Encode::Tabbed::Fn(&Body)
 		.map_err(|Cause| RuntimeErrorEnum::Manifest(Cause))?;
 
-	Hosted::File::WriteAtomic::Fn(
+	Hosted::File::Writes::WriteAtomic::Fn(
 		&LandRoot.join(Destination),
 		&Tabular::Record::JSON::Encode::Tabbed::Fn(&Manifest_Row {
 			Body,

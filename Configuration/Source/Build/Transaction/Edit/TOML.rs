@@ -157,7 +157,7 @@ pub fn Fn(File: &Path, Old: &str, Current: &str) -> Result<bool, BuildError> {
 
 	match PackageChange || LibraryChange || BinaryChange || DefaultChange {
 		true => {
-			Hosted::File::WriteChanged::Fn(File, &Parsed.to_string())
+			Hosted::File::Writes::WriteChanged::Fn(File, &Parsed.to_string())
 				.map_err(std::io::Error::other)?;
 
 			let _ = Hosted::Scan::Cache::Invalidate_Any(File);

@@ -62,7 +62,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		})?;
 
 	let Provider_Type_Text =
-		Hosted::File::Read::Fn(&LandRoot.join(Constants::ProviderType_Source))
+		Hosted::File::Reads::Read::Fn(&LandRoot.join(Constants::ProviderType_Source))
 			.map_err(|Why| {
 				RuntimeErrorEnum::Manifest(format!(
 					"language-feature surface: ProviderType source not read: {Why}"

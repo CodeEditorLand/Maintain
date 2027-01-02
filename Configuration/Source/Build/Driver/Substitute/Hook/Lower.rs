@@ -192,7 +192,7 @@ pub(crate) fn Fn(Context: &Context) -> Result<Outcome, String> {
 
 	let At = Context.Root.join("Target/Substitute/Provider.rs");
 
-	Hosted::File::WriteChanged::Fn(&At, &Out).map_err(|Cause| {
+	Hosted::File::Writes::WriteChanged::Fn(&At, &Out).map_err(|Cause| {
 		format!("lower refused: cannot write `{}`: {Cause}", At.display())
 	})?;
 

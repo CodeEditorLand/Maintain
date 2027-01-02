@@ -143,7 +143,7 @@ fn Write_If_Changed(
 
 	Text: &str,
 ) -> Result<bool, String> {
-	let Same = match Hosted::File::Same::Text(Path, Text) {
+	let Same = match Hosted::File::Writes::Same::Text(Path, Text) {
 		Ok(Same) => Same,
 
 		Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => false,
@@ -161,7 +161,7 @@ fn Write_If_Changed(
 		return Ok(true);
 	}
 
-	Hosted::File::WriteChanged::Fn(Path, Text)
+	Hosted::File::Writes::WriteChanged::Fn(Path, Text)
 		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 
 	let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[Path.to_path_buf()]);

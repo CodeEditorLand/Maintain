@@ -11,7 +11,7 @@
 //!   generated file and refuses a stale or unreadable output naming the
 //!   regeneration command; writes nothing.
 //! - Otherwise writes only when bytes differ through
-//!   `Hosted::File::WriteChangedBytes` and prints the changed-artifact count.
+//!   `Hosted::File::Writes::WriteChangedBytes` and prints the changed-artifact count.
 //! - `MUST` keep leaf selection in the SourceInventory query and Rust emission in
 //!   `Render::Fn`; this handler only maps the verb, check and write stage.
 //!
@@ -25,6 +25,8 @@ pub mod Render;
 /// Derive or check the generated embed/install leaf lists.
 pub fn Fn(Check: bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
+
+	let _Read_Only = Check.then(::Facts::Read_Only::Enter);
 
 	let Snapshot = crate::Derivation::SourceInventory::Query::Snapshot(&LandRoot)
 		.map_err(|Why| Refused(format!("leaf pools: {Why}")))?;
@@ -55,7 +57,7 @@ pub fn Fn(Check: bool) -> ErrorResultType<()> {
 		return Ok(());
 	}
 
-	let Changed = Hosted::File::WriteChangedBytes::Fn(&At, Text.as_bytes())
+	let Changed = Hosted::File::Writes::WriteChangedBytes::Fn(&At, Text.as_bytes())
 		.map_err(|Why| Refused(format!("leaf pools: {}: {Why}", Render::Output)))?;
 
 	let Count = if Changed { 1 } else { 0 };

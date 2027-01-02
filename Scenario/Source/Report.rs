@@ -14,7 +14,7 @@
 //!   recomputes the summary and sets `PASS` only when no step failed or
 //!   errored.
 //! - `Write(&Report, At) -> Result<PathBuf, String>`: pretty JSON with a
-//!   trailing newline through `Hosted::File::WriteAtomic`.
+//!   trailing newline through `Hosted::File::Writes::WriteAtomic`.
 //! - `Write_Text(Text, At) -> Result<PathBuf, String>`: text report writer.
 //! - `Markdown(&Report) -> String`: delegates to `Report::Markdown::Render`.
 //! - `Timestamp() -> String`: UTC RFC 3339 milliseconds with a `Z` suffix,
@@ -287,7 +287,7 @@ pub fn Write(Report: &Report, At: &Path) -> Result<PathBuf, String> {
 
 	Text.push('\n');
 
-	Hosted::File::WriteAtomic::Fn(At, &Text)?;
+	Hosted::File::Writes::WriteAtomic::Fn(At, &Text)?;
 
 	Ok(At.to_path_buf())
 }
@@ -300,7 +300,7 @@ pub fn Write_Text(Text: &str, At: &Path) -> Result<PathBuf, String> {
 		Content.push('\n');
 	}
 
-	Hosted::File::WriteAtomic::Fn(At, &Content)?;
+	Hosted::File::Writes::WriteAtomic::Fn(At, &Content)?;
 
 	Ok(At.to_path_buf())
 }

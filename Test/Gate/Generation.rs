@@ -29,7 +29,6 @@ pub mod RetiredRowIsRefused;
 #[path = "Generation/StaleRowIsRefused.rs"]
 pub mod StaleRowIsRefused;
 
-
 #[path = "Generation/OutcomeCache.rs"]
 pub mod OutcomeCache;
 

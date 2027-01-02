@@ -1054,10 +1054,10 @@ pub fn Emit(
 		return Ok(Changed_Ownership || Changed_Provider);
 	}
 
-	Hosted::File::WriteChanged::Fn(&Ownership_At, &Ownership_Text)
+	Hosted::File::Writes::WriteChanged::Fn(&Ownership_At, &Ownership_Text)
 		.map_err(|Why| format!("ownership table: {Why}"))?;
 
-	Hosted::File::WriteChanged::Fn(&Provider_At, &Provider_Text)
+	Hosted::File::Writes::WriteChanged::Fn(&Provider_At, &Provider_Text)
 		.map_err(|Why| format!("provider table: {Why}"))?;
 
 	Ok(true)

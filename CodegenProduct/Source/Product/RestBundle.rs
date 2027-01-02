@@ -5,7 +5,7 @@
 //! - `Fn(LandRoot, DryRun) -> Result<bool, String>`: renders
 //!   `Element/Common/TypeScript/Generated/RestBundle.ts` from the Rest bundle
 //!   owner `Rest::Bundle::Manifest::Schema::Project::Fn`, writes it through
-//!   `Hosted::File::WriteChanged` only when bytes differ, and returns whether
+//!   `Hosted::File::Writes::WriteChanged` only when bytes differ, and returns whether
 //!   the file changed (or would change on a dry run).
 //! - `MUST` derive every byte from the Rest bundle manifest schema owner; no
 //!   manifest schema, field list or validator is authored here.
@@ -27,7 +27,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
 			.unwrap_or(true));
 	}
 
-	Hosted::File::WriteChanged::Fn(&At, &Text).map_err(|Each| {
+	Hosted::File::Writes::WriteChanged::Fn(&At, &Text).map_err(|Each| {
 		format!("rest bundle projection {}: {Each}", At.display())
 	})
 }

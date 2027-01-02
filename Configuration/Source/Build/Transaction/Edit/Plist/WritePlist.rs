@@ -20,7 +20,7 @@ pub(crate) fn Fn(File: &Path, Root: &Value) -> Result<bool, BuildError> {
 
 	// Publish atomically through the shared file owner; identical bytes are
 	// left untouched.
-	let Written = Hosted::File::WriteChangedBytes::Fn(File, &Buffer)
+	let Written = Hosted::File::Writes::WriteChangedBytes::Fn(File, &Buffer)
 		.map_err(std::io::Error::other)?;
 
 	if Written {

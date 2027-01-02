@@ -13,14 +13,14 @@
 //!   `Emit::Struct` per job in job order for verbs that print every artifact.
 //! - `Verbatim_Job` / `Verbatim(LandRoot, DryRun, Jobs) -> Type<bool>`: the
 //!   same probe/parallel-render/ordered-write pipeline for an unstamped
-//!   verbatim artifact written through `Hosted::File::WriteChanged::Fn`; a dry
+//!   verbatim artifact written through `Hosted::File::Writes::WriteChanged::Fn`; a dry
 //!   run compares without writing and never records.
 //! - `MUST` preserve per-file incrementality and output order: probes run in
 //!   job order, only misses render, renders run in parallel and fold in job
 //!   order, and writes run sequentially in job order so error precedence and
 //!   bytes match the sequential `Emit::Skip::Fn`/`Skip::Verbatim` calls.
 //! - `MUST NOT` add a cache, namespace or pool: it composes the existing
-//!   `Emit::Skip`, `Emit::Write`, `Hosted::File::WriteChanged` and
+//!   `Emit::Skip`, `Emit::Write`, `Hosted::File::Writes::WriteChanged` and
 //!   `Runtime::Pool::Ordered` owners.
 //!
 //! ## Limits
@@ -245,13 +245,13 @@ pub fn Verbatim<'a>(
 
 		if DryRun {
 			Changed |=
-				!Hosted::File::Same::Text(&Each.At, &Text).unwrap_or(false);
+				!Hosted::File::Writes::Same::Text(&Each.At, &Text).unwrap_or(false);
 
 			continue;
 		}
 
 		let Wrote =
-			Hosted::File::WriteChanged::Fn(&Each.At, &Text).map_err(|Why| {
+			Hosted::File::Writes::WriteChanged::Fn(&Each.At, &Text).map_err(|Why| {
 				RuntimeErrorEnum::Manifest(format!("{}: {Why}", Each.Label))
 			})?;
 

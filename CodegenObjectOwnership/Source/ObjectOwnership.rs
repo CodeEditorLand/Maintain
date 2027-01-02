@@ -19,14 +19,14 @@
 //!   the runtime registries named by the authored table.
 //! - `MUST` write the renderer bytes verbatim so the checked-in projections
 //!   stay byte-identical to the `object-ownership` validator (mechanism:
-//!   `Hosted::File::WriteChanged` writes raw bytes, never a re-stamped banner;
+//!   `Hosted::File::Writes::WriteChanged` writes raw bytes, never a re-stamped banner;
 //!   the renderers own the canonical provenance lines).
 //! - Each projection probes the shared `Hosted::Stage::Cache` through
 //!   `Output::Batch::Verbatim`/`Emit::Skip::Begin` with the canonical
 //!   ownership-row material, renderer identity and producer before rendering; a
 //!   hit whose existing output still has its recorded SHA-256 skips rendering
 //!   and writing, missed projections render concurrently on the bounded ordered
-//!   pool, then write verbatim through `Hosted::File::WriteChanged` in
+//!   pool, then write verbatim through `Hosted::File::Writes::WriteChanged` in
 //!   declaration order (or compare on a dry run) and record their pre-render
 //!   markers on a real run.
 //! - Refuses an invalid table, an absent runtime registry path or symbol, or a

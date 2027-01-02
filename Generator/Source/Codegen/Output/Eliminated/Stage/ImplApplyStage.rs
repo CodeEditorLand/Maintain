@@ -45,7 +45,7 @@ impl Store::Build::Generation::Effect::Apply::Stage::ApplyStageTrait
 		let Final = super::super::Prepare::Fn(At, &Text, Producer)?;
 
 		let Changed = M!(
-			(Hosted::File::WriteChanged::Fn(At, &Final))
+			(Hosted::File::Writes::WriteChanged::Fn(At, &Final))
 				|> Context(At.display())
 		)?;
 
@@ -82,7 +82,7 @@ impl Store::Build::Generation::Effect::Apply::Stage::ApplyStageTrait
 		let Final = super::super::Prepare::Fn(At, &Text, Producer)?;
 
 		let Same = match std::fs::File::open(At) {
-			Ok(_) => Hosted::File::Same::Fn(At, Final.as_bytes()),
+			Ok(_) => Hosted::File::Writes::Same::Fn(At, Final.as_bytes()),
 
 			Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => {
 				return Ok(true);

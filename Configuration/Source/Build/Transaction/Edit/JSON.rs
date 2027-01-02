@@ -148,7 +148,7 @@ pub fn Fn(
 					BuildError::IO(std::io::Error::other(Cause))
 				})?;
 
-			Hosted::File::WriteChanged::Fn(File, &Encoded)
+			Hosted::File::Writes::WriteChanged::Fn(File, &Encoded)
 				.map_err(std::io::Error::other)?;
 
 			let _ = Hosted::Scan::Cache::Invalidate_Any(File);

@@ -15,7 +15,7 @@
 //!   `CommandDescriptor/{FileRows,DomainRows}.rs` rows) from
 //!   `Common::IPC::Descriptor::Table`, splicing only their marker-delimited
 //!   generated rows and stamping the producer banner once; `Run` writes them
-//!   verbatim (`Hosted::File::WriteChanged::Fn`) so every authored shell byte
+//!   verbatim (`Hosted::File::Writes::WriteChanged::Fn`) so every authored shell byte
 //!   is kept unchanged.
 //! - `MUST` every fact come from a `Derive` module and every TypeScript render
 //!   pass go through `Generator::Codegen::Engine::Table` or the TypeScript

@@ -13,7 +13,7 @@
 //!   `Priority.rs`, seven `Route/*.rs` const arrays and
 //!   `FileRows.rs`/`DomainRows.rs`) splice Descriptor rows into their
 //!   checked-in shells, self-stamp the producer banner and are written
-//!   verbatim through `Hosted::File::WriteChanged::Fn` after the other
+//!   verbatim through `Hosted::File::Writes::WriteChanged::Fn` after the other
 //!   artefacts so authored shell bytes are preserved.
 //! - Every artefact probes the shared `Hosted::Stage::Cache` through
 //!   `Emit::Skip::Begin` before rendering: the material is the canonical digest
@@ -164,7 +164,7 @@ fn Emit_Prepared(
 	}
 }
 
-/// Write one prepared carrier verbatim through `Hosted::File::WriteChanged::Fn`
+/// Write one prepared carrier verbatim through `Hosted::File::Writes::WriteChanged::Fn`
 /// (or compare without writing on a dry run) and record its pre-render marker
 /// on a real run.
 fn Emit_Prepared_Verbatim(
@@ -190,7 +190,7 @@ fn Emit_Prepared_Verbatim(
 		Emit::Skip::Decision::Miss(Ticket) => {
 			if DryRun {
 				let Changed =
-					!Hosted::File::Same::Text(&At, &Text).unwrap_or(false);
+					!Hosted::File::Writes::Same::Text(&At, &Text).unwrap_or(false);
 
 				return Ok(
 					::Generator::Codegen::Engine::Emit::Struct::EngineEmit {
@@ -201,7 +201,7 @@ fn Emit_Prepared_Verbatim(
 				);
 			}
 
-			let Changed = Hosted::File::WriteChanged::Fn(&At, &Text)
+			let Changed = Hosted::File::Writes::WriteChanged::Fn(&At, &Text)
 				.map_err(|Why| {
 					RuntimeErrorEnum::Manifest(format!("{Label}: {Why}"))
 				})?;

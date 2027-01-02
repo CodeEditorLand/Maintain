@@ -55,7 +55,7 @@ pub(in crate::Process) fn Fn(
 				true => Ok((Plan.Stats, Some(Plan.Text))),
 
 				false => {
-					Hosted::File::WriteChanged::Fn(FilePath, &Plan.Text)
+					Hosted::File::Writes::WriteChanged::Fn(FilePath, &Plan.Text)
 						.map_err(std::io::Error::other)?;
 
 					let _ = Hosted::Scan::Cache::Invalidate_Any(FilePath);

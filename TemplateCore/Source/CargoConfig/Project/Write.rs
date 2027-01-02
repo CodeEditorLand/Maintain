@@ -76,7 +76,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
 		return Ok(true);
 	}
 
-	M!((Hosted::File::WriteChanged::Fn(&Target, &Text)) |> Context(Target.display()))?;
+	M!((Hosted::File::Writes::WriteChanged::Fn(&Target, &Text)) |> Context(Target.display()))?;
 
 	let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[Target.clone()]);
 

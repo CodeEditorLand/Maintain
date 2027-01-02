@@ -13,7 +13,7 @@ fn Extension_Host_Log_Extraction_Computes_Max_Activation() {
 		"2026-12-29 21:00:00.750 [info] ExtensionService#_doActivateExtension vscode.npm, startup: true, activationEvent: '*'\n"
 	);
 
-	Hosted::File::WriteAtomic::Fn(&Path, Text).expect("write log");
+	Hosted::File::Writes::WriteAtomic::Fn(&Path, Text).expect("write log");
 
 	let Row = ::PerformanceCore::Catalog::Find("activation.extension-host")
 		.expect("activation benchmark");

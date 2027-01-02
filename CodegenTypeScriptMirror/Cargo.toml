@@ -1,0 +1,31 @@
+# CodegenTypeScriptMirror - the typed TypeScript interface-mirror generator family
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenTypeScriptMirror - the typed TypeScript interface-mirror generator family"
+edition.workspace = true
+license.workspace = true
+name = "CodegenTypeScriptMirror"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenTypeScriptMirror"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Carrier = { workspace = true }
+CodegenOutput = { workspace = true }
+Generator = { workspace = true }
+Runtime = { workspace = true }
+Syntactic = { workspace = true }

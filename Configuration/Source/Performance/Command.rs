@@ -520,7 +520,7 @@ fn Handle_Metrics(
 			};
 
 			if !DryRun {
-				Hosted::File::WriteAtomic::Fn(&Path, &Text)?;
+				Hosted::File::Writes::WriteAtomic::Fn(&Path, &Text)?;
 
 				let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
 			}

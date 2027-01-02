@@ -19,7 +19,7 @@
 //!   explicit acceptance, an error when its identity, rows or digest drifted.
 //! - `Write(Root, Entries) -> Result<Baseline, String>`: the explicit
 //!   `Ownership --AcceptSizeBaseline` writer; renders the typed Rust projection
-//!   and writes it atomically through `Hosted::File::WriteAtomic`. Never called
+//!   and writes it atomically through `Hosted::File::Writes::WriteAtomic`. Never called
 //!   by `Machine::Emit` or a generator, so growth cannot be accepted silently.
 //!
 //! ## Limits
@@ -244,7 +244,7 @@ pub fn Write(
 
 	let At = Root.join(super::Contract::Baseline_Relative);
 
-	Hosted::File::WriteAtomic::Fn(&At, &Text)?;
+	Hosted::File::Writes::WriteAtomic::Fn(&At, &Text)?;
 
 	let _ = Hosted::Scan::Cache::Invalidate_Any(&At);
 

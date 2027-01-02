@@ -6,7 +6,7 @@
 //!   input digest from `Manual::Pages`; a `Hosted::Stage::Cache` slot per page
 //!   keyed by that digest, the generator identity and the stage configuration
 //!   skips rendering when the recorded output is still current, and a miss
-//!   renders, writes write-if-changed through `Hosted::File::WriteChanged` and
+//!   renders, writes write-if-changed through `Hosted::File::Writes::WriteChanged` and
 //!   records the verified file digest. Each icon variant is cached the same way
 //!   keyed by its authored SVG digest and output directory digest.
 //! - On `--DryRun` and `--Check` every page renders and compares without
@@ -98,7 +98,7 @@ pub fn Fn(
 
 			let Absolute = LandRoot.join(&Page.At);
 
-			let Same = match Hosted::File::Same::Text(&Absolute, &Text) {
+			let Same = match Hosted::File::Writes::Same::Text(&Absolute, &Text) {
 				Ok(Same) => Same,
 
 				Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => {
@@ -271,7 +271,7 @@ fn Read_Existing(Path: &Path) -> Result<Option<String>, String> {
 }
 
 fn Write_Text(Path: &Path, Text: &str) -> Result<bool, String> {
-	let Written = Hosted::File::WriteChanged::Fn(Path, Text)
+	let Written = Hosted::File::Writes::WriteChanged::Fn(Path, Text)
 		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 
 	if Written {

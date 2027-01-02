@@ -7,7 +7,7 @@ pub fn Fn(LandRoot: &Path) -> ErrorResultType<BBTreeMap<String, String>> {
 		.join("Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs");
 
 	let Text =
-		::Hosted::File::Read::Fn(&At).map_err(RuntimeErrorEnum::Manifest)?;
+		::Hosted::File::Reads::Read::Fn(&At).map_err(RuntimeErrorEnum::Manifest)?;
 
 	let File = syn::parse_file(&Text).map_err(|Why| {
 		RuntimeErrorEnum::Manifest(format!(

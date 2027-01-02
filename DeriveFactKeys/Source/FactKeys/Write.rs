@@ -4,7 +4,7 @@
 //!
 //! - `Fn(RepoRoot) -> Result<usize, String>`: render both artifacts, compare
 //!   each with the file on disk, and write only changed files through
-//!   `Hosted::File::WriteAtomic` (unique sibling temporary file and rename).
+//!   `Hosted::File::Writes::WriteAtomic` (unique sibling temporary file and rename).
 //!   Returns the number of files changed.
 //! - `MUST` leave unchanged files untouched.
 //!
@@ -29,13 +29,13 @@ pub fn Fn(RepoRoot: &std::path::Path) -> Result<usize, String> {
 	] {
 		let Absolute = RepoRoot.join(Relative);
 
-		if Hosted::File::Same::Text(&Absolute, Text).unwrap_or(false) {
+		if Hosted::File::Writes::Same::Text(&Absolute, Text).unwrap_or(false) {
 			println!("unchanged {Relative}");
 
 			continue;
 		}
 
-		Hosted::File::WriteAtomic::Fn(&Absolute, Text)
+		Hosted::File::Writes::WriteAtomic::Fn(&Absolute, Text)
 			.map_err(|Why| format!("{}: {Why}", Absolute.display()))?;
 
 		Changed += 1;

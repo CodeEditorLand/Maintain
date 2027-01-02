@@ -15,9 +15,6 @@ pub(crate) mod ProgressTerminalWorkSpacePath;
 #[path = "Source/ServicesPath.rs"]
 pub(crate) mod ServicesPath;
 
-#[path = "Source/SkyBridgePath.rs"]
-pub(crate) mod SkyBridgePath;
-
 #[path = "Source/SkyBridgePolicyPath.rs"]
 pub(crate) mod SkyBridgePolicyPath;
 

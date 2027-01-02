@@ -14,7 +14,7 @@ fn Extension_Host_Log_Burst_Extraction_Computes_Star_Activation() {
 		"2026-12-29 21:00:00.900 [info] ExtensionService#_doActivateExtension vscode.typescript-language-features, startup: true, activationEvent: '*'\n"
 	);
 
-	Hosted::File::WriteAtomic::Fn(&Path, Text).expect("write log");
+	Hosted::File::Writes::WriteAtomic::Fn(&Path, Text).expect("write log");
 
 	let Row =
 		::PerformanceCore::Catalog::Find("activation.extension-host.burst")
@@ -28,7 +28,7 @@ fn Extension_Host_Log_Burst_Extraction_Computes_Star_Activation() {
 
 	let Without_Burst = Root.join("without-burst.log");
 
-	Hosted::File::WriteAtomic::Fn(
+	Hosted::File::Writes::WriteAtomic::Fn(
 		&Without_Burst,
 
 		concat!(

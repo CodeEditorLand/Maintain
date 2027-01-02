@@ -11,7 +11,7 @@
 //! ## Limits
 //!
 //! - Does not preserve file permissions; parent creation and atomic replacement
-//!   belong to `Hosted::File::WriteChanged`.
+//!   belong to `Hosted::File::Writes::WriteChanged`.
 //!
 //! Because: a version pass opens every manifest and changes very few, so an
 //! unchanged file must not be rewritten.
@@ -28,7 +28,7 @@ pub fn Fn(File: &File::CargoFile, Original: &str) -> ErrorResultType<bool> {
 		return Ok(false);
 	}
 
-	Hosted::File::WriteChanged::Fn(&File.Path, &Next).map_err(|Cause| {
+	Hosted::File::Writes::WriteChanged::Fn(&File.Path, &Next).map_err(|Cause| {
 		RuntimeErrorEnum::Manifest(format!(
 			"{}: {}",
 			File.Path.display(),

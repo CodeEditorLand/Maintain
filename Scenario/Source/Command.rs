@@ -47,7 +47,7 @@ pub fn Fn(
 		let Text = Schema::JSON();
 
 		if let Some(At) = Output {
-			Hosted::File::WriteAtomic::Fn(At, &Text)
+			Hosted::File::Writes::WriteAtomic::Fn(At, &Text)
 				.map_err(RuntimeErrorEnum::Refused)?;
 		}
 
@@ -89,7 +89,7 @@ pub fn Fn(
 
 				Text.push('\n');
 
-				Hosted::File::WriteAtomic::Fn(&Parity_Path, &Text)
+				Hosted::File::Writes::WriteAtomic::Fn(&Parity_Path, &Text)
 					.map_err(RuntimeErrorEnum::Refused)?;
 			}
 		}
@@ -104,7 +104,7 @@ pub fn Fn(
 
 			Text.push('\n');
 
-			Hosted::File::WriteAtomic::Fn(&Outcomes_Path, &Text)
+			Hosted::File::Writes::WriteAtomic::Fn(&Outcomes_Path, &Text)
 				.map_err(RuntimeErrorEnum::Refused)?;
 		}
 	}

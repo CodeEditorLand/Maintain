@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Manifest, Known)`: render pretty JSON with a trailing newline, write
 //!   `BUILD.json` and canonical checksum lines through
-//!   `Hosted::File::WriteChangedBytes`, reusing known app-tree digests and the
+//!   `Hosted::File::Writes::WriteChangedBytes`, reusing known app-tree digests and the
 //!   rendered manifest digest when supplied, and return the written digests.
 //!
 //! ## Limits
@@ -25,7 +25,7 @@ pub(in crate::Build::Package) fn Fn(
 	let Manifest_SHA256 =
 		crate::Build::Package::Checksum::Digest(Text.as_bytes());
 
-	Hosted::File::WriteChangedBytes::Fn(
+	Hosted::File::Writes::WriteChangedBytes::Fn(
 		&Package_Root.join(Manifest_File),
 		Text.as_bytes(),
 	)?;
@@ -47,7 +47,7 @@ pub(in crate::Build::Package) fn Fn(
 
 	let Lines = crate::Build::Package::Checksum::Render_Lines(&Rows);
 
-	Hosted::File::WriteChangedBytes::Fn(
+	Hosted::File::Writes::WriteChangedBytes::Fn(
 		&Package_Root.join(Sums_File),
 		Lines.as_bytes(),
 	)?;

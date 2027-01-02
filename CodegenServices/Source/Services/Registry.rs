@@ -6,8 +6,6 @@
 //! - `Rows::Fn(Manifest) -> Result<Vec<Row>, String>`: project every bag key to
 //!   one unique Rust identifier and its Rest fact identity; refuse duplicate
 //!   keys, invalid identifiers and identifier collisions.
-//! - `RenderRust::Fn(Rows) -> String`: render the Common Rust registry
-//!   (`ServiceIdentifier` enum, `Registry` table, `Lookup`).
 //! - `RenderTypeScript::Fn(Rows) -> String`: render the compact Sky TypeScript
 //!   registry (`CelServiceKey`, `CelServiceKeyName`, `ReadCelService`) that
 //!   startup consumers import.
@@ -24,6 +22,5 @@ pub mod Row;
 
 pub mod Rows;
 
-pub mod RenderRust;
 
 pub mod RenderTypeScript;

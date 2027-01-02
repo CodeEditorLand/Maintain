@@ -25,7 +25,7 @@
 //!   Render) -> Type<bool>`: the same pre-render probe for a verbatim artifact
 //!   that must be written without the Eliminate banner: a hit returns
 //!   unchanged; a miss calls `Render`, writes through
-//!   `Hosted::File::WriteChanged::Fn` (or compares without writing on a dry
+//!   `Hosted::File::Writes::WriteChanged::Fn` (or compares without writing on a dry
 //!   run) and records the pre-render marker on a real run; a write failure is
 //!   `Enum::Manifest` prefixed with `Label`.
 //! - `Ticket::Record(DryRun)` / `Ticket::Record_Bytes(DryRun, Bytes)`: no-op on
@@ -264,7 +264,7 @@ pub fn Fn(
 }
 
 /// Probe, render and write one verbatim (unstamped) artifact through
-/// `Hosted::File::WriteChanged::Fn`, recording the pre-render marker on a real
+/// `Hosted::File::Writes::WriteChanged::Fn`, recording the pre-render marker on a real
 /// run. A dry run compares without writing and never records.
 ///
 /// # Errors
@@ -295,12 +295,12 @@ pub fn Verbatim(
 
 			if DryRun {
 				return Ok(
-					!Hosted::File::Same::Text(At, &Text).unwrap_or(false)
+					!Hosted::File::Writes::Same::Text(At, &Text).unwrap_or(false)
 				);
 			}
 
 			let Changed =
-				Hosted::File::WriteChanged::Fn(At, &Text).map_err(|Why| {
+				Hosted::File::Writes::WriteChanged::Fn(At, &Text).map_err(|Why| {
 					crate::Runtime::Error::RuntimeErrorEnum::Manifest(format!(
 						"{Label}: {Why}"
 					))

@@ -53,7 +53,7 @@ pub mod At {
 				Artifacts.Certificate.as_str(),
 			),
 		] {
-			if !Hosted::File::Same::Fn(&Root.join(Relative), Text.as_bytes()) {
+			if !Hosted::File::Writes::Same::Fn(&Root.join(Relative), Text.as_bytes()) {
 				Stale.push(Relative);
 			}
 		}

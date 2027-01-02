@@ -38,7 +38,7 @@
 //! - `MUST` use the shared `Hosted::File` owners for directory creation, file
 //!   copies, removals (`Hosted::File::Port::Local::Delete`) and clearing; this
 //!   module owns only the package staging policy and the hardlink reuse
-//!   fallback (`std::fs::hard_link` when available, `Hosted::File::Copy`
+//!   fallback (`std::fs::hard_link` when available, `Hosted::File::Writes::Copy`
 //!   otherwise).
 //! - `MUST NOT` copy `BUILD.json` or `SHA256SUMS.txt` into `app/`: the package
 //!   root manifest files are emitted after materialization.
@@ -150,7 +150,7 @@ pub(super) fn Materialize(
 		format!("canonicalize package Land root {}: {Why}", Root.display())
 	})?;
 
-	Hosted::File::Ensure::Fn(&Package_Root)?;
+	Hosted::File::Writes::Ensure::Fn(&Package_Root)?;
 
 	if let Ok(Meta) = std::fs::symlink_metadata(&App_Root) {
 		if Is_Link(&Meta) {
@@ -174,7 +174,7 @@ pub(super) fn Materialize(
 
 	Remove_Tree(&Staging)?;
 
-	Hosted::File::Ensure::Fn(&Staging)?;
+	Hosted::File::Writes::Ensure::Fn(&Staging)?;
 
 	let Built = (|| -> Result<Stats, String> {
 		for Directory in &Plan.Directories {
@@ -182,7 +182,7 @@ pub(super) fn Materialize(
 				continue;
 			}
 
-			Hosted::File::Ensure::Fn(&Staging.join(Directory))?;
+			Hosted::File::Writes::Ensure::Fn(&Staging.join(Directory))?;
 		}
 
 		let Planned: BBTreeSet<&str> =
@@ -227,7 +227,7 @@ pub(super) fn Materialize(
 
 			if let Some(Parent) = To.parent() {
 				if !Parent.as_os_str().is_empty() {
-					Hosted::File::Ensure::Fn(Parent)?;
+					Hosted::File::Writes::Ensure::Fn(Parent)?;
 				}
 			}
 
@@ -252,7 +252,7 @@ pub(super) fn Materialize(
 				continue;
 			}
 
-			Hosted::File::Copy::Fn(&Entry.Source, &To)?;
+			Hosted::File::Writes::Copy::Fn(&Entry.Source, &To)?;
 
 			Copied += 1;
 

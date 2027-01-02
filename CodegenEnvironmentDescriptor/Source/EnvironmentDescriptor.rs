@@ -14,14 +14,14 @@
 //!   inclusion exists).
 //! - `MUST` write the renderer bytes verbatim so the checked-in projection is
 //!   byte-identical to the Common drift test (mechanism:
-//!   `Hosted::File::WriteChanged` writes raw bytes, never a re-stamped banner;
+//!   `Hosted::File::Writes::WriteChanged` writes raw bytes, never a re-stamped banner;
 //!   the renderer owns the canonical provenance line).
 //! - The projection probes the shared `Hosted::Stage::Cache` through
 //!   `Emit::Skip::Verbatim` with the canonical Common schema, project and
 //!   layout source material, renderer identity and producer before rendering; a
 //!   hit whose existing output still has its recorded SHA-256 skips rendering
 //!   and writing, and a miss renders, writes verbatim through
-//!   `Hosted::File::WriteChanged` (or compares on a dry run) and records the
+//!   `Hosted::File::Writes::WriteChanged` (or compares on a dry run) and records the
 //!   pre-render marker on a real run.
 //! - Refuses a write failure as `Enum::Manifest`.
 //!

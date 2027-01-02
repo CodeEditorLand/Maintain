@@ -84,7 +84,7 @@ pub fn Fn(
 					},
 
 					false => {
-						Hosted::File::WriteChanged::Fn(&File.FilePath, &File.Text)
+						Hosted::File::Writes::WriteChanged::Fn(&File.FilePath, &File.Text)
 							.map_err(std::io::Error::other)?;
 
 						let _ = Hosted::Scan::Cache::Invalidate_Any(&File.FilePath);

@@ -152,7 +152,7 @@ pub fn Walk(Start: &Path, Options: &Walk_Options<'_>) -> Vec<PathBuf> {
 		return Vec::new();
 	}
 
-	let (Root, Excluded) = match Hosted::File::Workspace_Root::Fn(Start) {
+	let (Root, Excluded) = match Hosted::File::Reads::Workspace_Root::Fn(Start) {
 		Some(Root) => {
 			let Prefix = Relative_To(&Root, Start);
 
@@ -231,7 +231,7 @@ pub fn Write_JSON(
 
 	Buffer.push(b'\n');
 
-	Hosted::File::WriteChangedBytes::Fn(Path, &Buffer)
+	Hosted::File::Writes::WriteChangedBytes::Fn(Path, &Buffer)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	let _ = Hosted::Scan::Cache::Invalidate_Any(Path);

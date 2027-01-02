@@ -5,7 +5,7 @@
 //! - The projection is keyed by `Hosted::Stage::Cache` with the canonical
 //!   `.npmrc` source digest, the target list and the generator version. A
 //!   verified hit skips rendering and every target write; a miss renders once,
-//!   writes only differing targets through `Hosted::File::WriteChanged` and
+//!   writes only differing targets through `Hosted::File::Writes::WriteChanged` and
 //!   records every verified target file.
 //! - `--DryRun` compares without writing or recording.
 
@@ -60,7 +60,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
 	let mut Changed = false;
 
 	for (_, Target) in &Files {
-		let Same = match Hosted::File::Same::Text(Target, &Text) {
+		let Same = match Hosted::File::Writes::Same::Text(Target, &Text) {
 			Ok(Same) => Same,
 
 			Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => false,
@@ -80,7 +80,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
 			continue;
 		}
 
-		M!((Hosted::File::WriteChanged::Fn(Target, &Text)) |> Context(Target.display()))?;
+		M!((Hosted::File::Writes::WriteChanged::Fn(Target, &Text)) |> Context(Target.display()))?;
 
 		let _ =
 			Hosted::Scan::Cache::Note_Write(LandRoot, &[Target.to_path_buf()]);

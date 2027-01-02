@@ -24,10 +24,9 @@
 //! - `Run::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: load the typed
 //!   manifest and facts, validate the manifest against the fact rows, render,
 //!   write `Element/Sky/Source/Function/Sky/Bridge/Services.d.ts`, the compact
-//!   `Services.Registry.ts` keys/reader module, the lazy `Services.Table.ts`
-//!   row table and the Common Rust service registry through
-//!   `Generator::Codegen::Engine::Emit::Write` only when their bytes differ and
-//!   `DryRun` is false, and return whether any changed.
+//!   `Services.Registry.ts` keys/reader module and the lazy `Services.Table.ts`
+//!   row table through `Generator::Codegen::Engine::Emit::Write` only when
+//!   their bytes differ and `DryRun` is false, and return whether any changed.
 //! - `MUST` read the committed declarations through the shared
 //!   `Syntactic::TypeScript::Parse` boundary and `Machine::Read`, never a local
 //!   `oxc_parser::Parser::new` (mechanism: `Inspect::Interfaces`,

@@ -10,7 +10,7 @@
 //!   link definition). No hand-authored table, status, count or row is trusted
 //!   from the document.
 //! - `Run --Fix` replaces the generated body with a fresh rendering and writes
-//!   it through `Hosted::File::WriteChanged`; `--Fix`, `Check` and `Verify_At`
+//!   it through `Hosted::File::Writes::WriteChanged`; `--Fix`, `Check` and `Verify_At`
 //!   compare the current body with the fresh rendering and report a drift when
 //!   any line differs. `--Fix` is keyed by `Hosted::Stage::Cache`
 //!   (`maintain-coverage-matrix`/`fix`) with the semantic generator version,
@@ -308,7 +308,7 @@ pub fn Run(Root: &Path, Matrix: Option<PathBuf>, Fix: bool) -> i32 {
 	Lines.extend(Rendered);
 
 	if let Err(Cause) =
-		Hosted::File::WriteChanged::Fn(&Path, &Lines.join(&Evaluation.Eol))
+		Hosted::File::Writes::WriteChanged::Fn(&Path, &Lines.join(&Evaluation.Eol))
 	{
 		eprintln!("error: {}: {Cause}", Path.display());
 

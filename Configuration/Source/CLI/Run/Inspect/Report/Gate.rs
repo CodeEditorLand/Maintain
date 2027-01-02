@@ -375,7 +375,7 @@ pub fn Fn(
 
 	match Out {
 		Some(Out) => {
-			Hosted::File::WriteChanged::Fn(&Out, &Lines).map_err(|Cause| {
+			Hosted::File::Writes::WriteChanged::Fn(&Out, &Lines).map_err(|Cause| {
 				::Generator::Runtime::Error::RuntimeErrorEnum::IO(
 					std::io::Error::other(Cause),
 				)

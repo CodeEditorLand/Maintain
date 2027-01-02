@@ -4,7 +4,6 @@
 /// `SourceDigests`.
 pub const Const: &[&str] = &[
 	ServicesPath,
-	SkyBridgePath,
 	SkyEventPath,
 	SkyBridgePolicyPath,
 	"Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts",
@@ -19,6 +18,5 @@ pub const Const: &[&str] = &[
 use crate::Constant::Source::LanguageFeaturesPath::Const as LanguageFeaturesPath;
 use crate::Constant::Source::ProgressTerminalWorkSpacePath::Const as ProgressTerminalWorkSpacePath;
 use crate::Constant::Source::ServicesPath::Const as ServicesPath;
-use crate::Constant::Source::SkyBridgePath::Const as SkyBridgePath;
 use crate::Constant::Source::SkyBridgePolicyPath::Const as SkyBridgePolicyPath;
 use crate::Constant::Source::SkyEventPath::Const as SkyEventPath;

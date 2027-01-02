@@ -31,13 +31,11 @@ pub fn Fn() {
 
 	assert!(Gate.Present);
 
-	let Bridge = Read(&Root, SkyBridgePath).expect("sky bridge");
-
 	let EventByChannel = ParseEventNames(
 		&Read(&Root, SkyEventPath).expect("sky event table"),
 	);
 
-	let Mirrors = DeriveDomMirrorTable(&Bridge);
+	let Mirrors = DeriveDomMirrorTable();
 
 	let DomMirrors = DomMirrorsFor(&Channels, &EventByChannel, &Mirrors);
 
@@ -64,7 +62,6 @@ pub fn Fn() {
 
 use crate::Constant::Source::BridgeDirectory::Const as BridgeDirectory;
 use crate::Constant::Source::ProgressTerminalWorkSpacePath::Const as ProgressTerminalWorkSpacePath;
-use crate::Constant::Source::SkyBridgePath::Const as SkyBridgePath;
 use crate::Constant::Source::SkyBridgePolicyPath::Const as SkyBridgePolicyPath;
 use crate::Constant::Source::SkyEventPath::Const as SkyEventPath;
 use crate::Model::Entry::DomMirror::Struct::Struct as DomMirror;

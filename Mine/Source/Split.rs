@@ -35,7 +35,7 @@ pub fn Fn(Store: &Path, Units: u32, Dir: &Path) -> Result<String, String> {
 			.map(|Each| Each.ID)
 			.collect();
 
-	let _ = Hosted::File::Ensure::Fn(Dir);
+	let _ = Hosted::File::Writes::Ensure::Fn(Dir);
 
 	let mut Train = Hosted::Text::Builder::TextBuilderRow::New();
 
@@ -80,9 +80,9 @@ pub fn Fn(Store: &Path, Units: u32, Dir: &Path) -> Result<String, String> {
 
 	let Eval = Eval.Finish();
 
-	Hosted::File::Write::Fn(&Dir.join("Train.jsonl"), &Train)?;
+	Hosted::File::Writes::Write::Fn(&Dir.join("Train.jsonl"), &Train)?;
 
-	Hosted::File::Write::Fn(&Dir.join("Eval.jsonl"), &Eval)?;
+	Hosted::File::Writes::Write::Fn(&Dir.join("Eval.jsonl"), &Eval)?;
 
 	let Split_Digest = Projective::File::Digest_Of::Fn(&format!(
 		"{Train_Count}:{Eval_Count}:{}:{}",

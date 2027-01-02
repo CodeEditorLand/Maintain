@@ -85,7 +85,7 @@ pub fn Fn(
 
 	match Out {
 		Some(Out) => {
-			Hosted::File::WriteChanged::Fn(
+			Hosted::File::Writes::WriteChanged::Fn(
 				&Out,
 				&format!(
 					"{}\n{}\n{}\n",

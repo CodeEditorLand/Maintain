@@ -4,7 +4,7 @@
 //!
 //! - `Schema index`: declares
 //!   `rename_migration_rejects_drift_duplicates_and_bad_certificate`,
-//!   `template_profile_validation_folds_the_preset_and_icon_checks`,
+//!   `template_profile_validation_folds_the_preset_and_icon_checks`.
 //!
 //! ## Limits
 //!

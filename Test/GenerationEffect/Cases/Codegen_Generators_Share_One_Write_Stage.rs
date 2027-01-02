@@ -107,11 +107,11 @@ fn Codegen_Generators_Share_One_Write_Stage() {
 			for Forbidden in [
 				"Table::Differs",
 				"Table::Write",
-				"Hosted::File::WriteChanged",
+				"Hosted::File::Writes::WriteChanged",
 				"WriteChangedBytes",
 			] {
 				if Name == "CodegenOutput/Source/Output/Batch.rs"
-					&& Forbidden == "Hosted::File::WriteChanged"
+					&& Forbidden == "Hosted::File::Writes::WriteChanged"
 				{
 					continue;
 				}
@@ -124,9 +124,9 @@ fn Codegen_Generators_Share_One_Write_Stage() {
 
 			if Name == "CodegenOutput/Source/Output/Batch.rs" {
 				assert_eq!(
-					Code.matches("Hosted::File::WriteChanged").count(),
+					Code.matches("Hosted::File::Writes::WriteChanged").count(),
 					1,
-					"Batch uses Hosted::File::WriteChanged only for the unstamped Verbatim path"
+					"Batch uses Hosted::File::Writes::WriteChanged only for the unstamped Verbatim path"
 				);
 			}
 

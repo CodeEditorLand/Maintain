@@ -25,7 +25,7 @@
 //!   or note is repeated here).
 //! - `MUST` write the renderer bytes verbatim so the checked-in projections are
 //!   byte-identical to the Common drift tests (mechanism:
-//!   `Hosted::File::WriteChanged` writes raw bytes, never a re-stamped banner;
+//!   `Hosted::File::Writes::WriteChanged` writes raw bytes, never a re-stamped banner;
 //!   each renderer owns the canonical provenance line).
 //! - Each projection probes the shared `Hosted::Stage::Cache` through
 //!   `Emit::Skip::Verbatim` with the canonical route-owner source digest (the

@@ -72,10 +72,10 @@ pub fn Fn(
 
 	let Module_Segments = &Segments[1..Segments.len() - 1];
 
-	let Module_Items =
+	let Resolved_Items =
 		Module_Items(Path, &Source_Directory, Module_Segments)?;
 
-	let Some(Initialiser) = Find_Const(&Module_Items, &Const_Name) else {
+	let Some(Initialiser) = Find_Const(&Resolved_Items, &Const_Name) else {
 		return Err(vec![format!(
 			"{Path}: named constant `{}` has no `{Const_Name}` declaration",
 			Segments.join("::")
@@ -192,7 +192,7 @@ fn Module_Items(
 
 		Items = Parsed.items;
 
-		Directory = Directory.join(Segment);
+		Directory = Directory.join(Segment.as_str());
 	}
 
 	Ok(Items)

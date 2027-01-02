@@ -42,7 +42,7 @@ pub fn Fn(Root: &Path) -> Result<Vec<String>, String> {
 	for (Relative, Text) in Texts(&Map)? {
 		let At = Root.join(Relative);
 
-		if !Hosted::File::WriteChanged::Fn(&At, &Text).map_err(|Why| {
+		if !Hosted::File::Writes::WriteChanged::Fn(&At, &Text).map_err(|Why| {
 			format!("write ownership projection {}: {Why}", At.display())
 		})? {
 			continue;
@@ -69,7 +69,7 @@ pub fn Check(Root: &Path) -> Result<Vec<String>, String> {
 	for (Relative, Text) in Texts(&Map)? {
 		let At = Root.join(Relative);
 
-		if !Hosted::File::Same::Fn(&At, Text.as_bytes()) {
+		if !Hosted::File::Writes::Same::Fn(&At, Text.as_bytes()) {
 			Stale.push(Relative.to_string());
 		}
 	}

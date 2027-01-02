@@ -8,9 +8,9 @@
 //!   and their Rest service facts, read in-process with no JSON copy), the
 //!   typed `Store::Derived::Kind::Enum::MainThreadProtocol` rows in
 //!   `Target/Knowledge.redb`, Sky bridge gates/channels in
-//!   `Element/Sky/Source/Function/Sky/Bridge/`, the decomposed
-//!   `Function/InstallSkyBridge/Value/DOMMirrorChannels.ts`, Wind's
-//!   `SkyEvent.ts` and the authored
+//!   `Element/Sky/Source/Function/Sky/Bridge/`, the typed
+//!   `Common::IPC::Descriptor::Table::Events()` rows for the descriptor-driven
+//!   DOM mirror channels, Wind's `SkyEvent.ts` and the authored
 //!   `Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json`
 //!   channel rows.
 //! - `Output` is the typed `Land.StateAuthority/1` matrix: seven domain rows,

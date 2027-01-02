@@ -239,7 +239,7 @@ pub fn Write_Ledger(Out: &Path, Projection: &Ledger) -> Result<(), String> {
 
 	Text.push('\n');
 
-	Hosted::File::WriteChangedBytes::Fn(Out, Text.as_bytes()).map_err(
+	Hosted::File::Writes::WriteChangedBytes::Fn(Out, Text.as_bytes()).map_err(
 		|Why| format!("write package ledger {}: {Why}", Out.display()),
 	)?;
 

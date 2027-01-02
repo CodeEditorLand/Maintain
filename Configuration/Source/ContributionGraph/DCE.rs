@@ -66,7 +66,7 @@ pub fn Table(Root: &Path) -> Result<String, String> {
 pub fn Emit(Root: &Path) -> Result<bool, String> {
 	let Text = Table(Root)?;
 
-	Hosted::File::WriteChangedBytes::Fn(&Root.join(Output_Path), Text.as_bytes())
+	Hosted::File::Writes::WriteChangedBytes::Fn(&Root.join(Output_Path), Text.as_bytes())
 }
 
 use std::path::Path;

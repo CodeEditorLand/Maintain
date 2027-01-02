@@ -135,7 +135,7 @@ pub fn Fn(Root: &Path, DryRun: bool) -> ErrorResultType<()> {
 			continue;
 		}
 
-		Hosted::File::WriteChanged::Fn(&File, &Outcome.Rendered).map_err(
+		Hosted::File::Writes::WriteChanged::Fn(&File, &Outcome.Rendered).map_err(
 			|Cause| RuntimeErrorEnum::IO(std::io::Error::other(Cause)),
 		)?;
 	}

@@ -14,7 +14,7 @@
 //!   share one ingest); it reads only the previous `Derived::KnowledgeDCEState`
 //!   rows, never the DCE sources, and returns the same `RunOutcome` as `Fn`.
 //! - `Write:true` stages every changed artifact through the shared
-//!   `Hosted::File::Transaction` primitive (sibling temporaries, journaled
+//!   `Hosted::File::Writes::Transaction` primitive (sibling temporaries, journaled
 //!   all-or-nothing rename) and publishes the typed plan/state rows; a failure
 //!   leaves every destination at its previous bytes. `Write:false` writes
 //!   nothing and is a pure in-memory derivation.
@@ -285,7 +285,7 @@ pub fn Digests_JSON(Digests: &BBTreeMap<String, String>) -> Value {
 }
 
 /// Write every changed artifact together: stage all changed texts to sibling
-/// temporary files through `Hosted::File::Transaction`, then rename them into
+/// temporary files through `Hosted::File::Writes::Transaction`, then rename them into
 /// place. A failure rolls every destination back to its previous bytes and
 /// removes the staged temporaries.
 fn Write_All(Paths: &Paths, Texts: &Texts) -> Result<Written, String> {
@@ -294,7 +294,7 @@ fn Write_All(Paths: &Paths, Texts: &Texts) -> Result<Written, String> {
 		(&Paths.RouteDispatch, &Texts.RouteDispatch, "RouteDispatch"),
 	];
 
-	let mut Transaction = Hosted::File::Transaction::Transaction::New();
+	let mut Transaction = Hosted::File::Writes::Transaction::Transaction::New();
 
 	for (Dest, Text, _) in Candidates {
 		Transaction
@@ -307,7 +307,7 @@ fn Write_All(Paths: &Paths, Texts: &Texts) -> Result<Written, String> {
 	let mut Written = Written::default();
 
 	for ((_, _, Name), Entry) in Candidates.iter().zip(Report.Entries) {
-		if Entry.State != Hosted::File::Transaction::Entry_State::Committed {
+		if Entry.State != Hosted::File::Writes::Transaction::Entry_State::Committed {
 			continue;
 		}
 

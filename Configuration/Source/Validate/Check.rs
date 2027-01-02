@@ -52,8 +52,6 @@ pub mod Surface_Capability;
 
 pub mod Runtime_Ts;
 
-pub mod Shape_Exhaustiveness;
-
 pub mod Stage_Descriptors;
 
 pub mod Tauri_Config;

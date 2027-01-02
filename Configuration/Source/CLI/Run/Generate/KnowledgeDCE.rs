@@ -96,7 +96,7 @@ pub fn Fn(
 			false => std::env::current_dir()?.join(Out),
 		};
 
-		Hosted::File::WriteChangedBytes::Fn(&Out, Result.Texts.Plan.as_bytes())
+		Hosted::File::Writes::WriteChangedBytes::Fn(&Out, Result.Texts.Plan.as_bytes())
 			.map_err(std::io::Error::other)?;
 
 		let _ = Hosted::Scan::Cache::Invalidate_Any(&Out);

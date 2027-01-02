@@ -180,7 +180,7 @@ pub fn Attach(Root: &std::path::Path) -> RunErrorResultType<Attachment> {
 	let Callback = move || {
 		let Stamp = Hosted::Time::Now_Seconds::Fn();
 
-		if let Err(Why) = Hosted::File::WriteChanged::Fn(
+		if let Err(Why) = Hosted::File::Writes::WriteChanged::Fn(
 			&Signal,
 			&format!("reload {Stamp}\n"),
 		) {

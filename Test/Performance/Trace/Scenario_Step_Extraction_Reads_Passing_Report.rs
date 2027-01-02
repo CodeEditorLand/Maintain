@@ -25,7 +25,7 @@ fn Scenario_Step_Extraction_Reads_Passing_Report() {
 		"verdict":"PASS"
 	}).to_string();
 
-	Hosted::File::WriteAtomic::Fn(&Path, &Text).expect("write scenario report");
+	Hosted::File::Writes::WriteAtomic::Fn(&Path, &Text).expect("write scenario report");
 
 	let Row = ::PerformanceCore::Catalog::Find("ipc.round-trip")
 		.expect("ipc benchmark");
@@ -50,7 +50,7 @@ fn Scenario_Step_Extraction_Reads_Passing_Report() {
 
 	let Failed = Text.replace("\"verdict\":\"PASS\"", "\"verdict\":\"FAIL\"");
 
-	Hosted::File::WriteAtomic::Fn(&Path, &Failed).expect("write failed report");
+	Hosted::File::Writes::WriteAtomic::Fn(&Path, &Failed).expect("write failed report");
 
 	assert!(
 		LibraryMaintain::Performance::Trace::Collect(&Root, Row, Some(&Path))

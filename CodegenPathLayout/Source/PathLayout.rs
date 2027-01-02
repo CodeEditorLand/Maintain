@@ -12,7 +12,7 @@
 //!   category, base or relative fragment is repeated here).
 //! - `MUST` write the renderer bytes verbatim so the checked-in projection is
 //!   byte-identical to the Common drift test (mechanism:
-//!   `Hosted::File::WriteChanged` writes raw bytes, never a re-stamped banner;
+//!   `Hosted::File::Writes::WriteChanged` writes raw bytes, never a re-stamped banner;
 //!   the renderer owns the canonical provenance line).
 //! - The projection probes the shared `Hosted::Stage::Cache` through
 //!   `Emit::Skip::Verbatim` with the canonical layout-owner source digest,

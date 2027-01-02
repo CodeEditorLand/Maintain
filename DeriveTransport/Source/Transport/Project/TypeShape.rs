@@ -16,7 +16,7 @@
 //!   "TypeDescriptor:<Module>.<Name>", closed TypeFamily/TypeCategory/MetaType,
 //!   multi-valued TypeRole/Capability, typed TypeField rows, Module/Source) and
 //!   builds the in-memory `TypeRegistry::From_Descriptors` read model; the
-//!   canonical `Carrier::Ontology::Validation` descriptor/registry/graph laws
+//!   canonical `Common::Notice::Validation` descriptor/registry/graph laws
 //!   validate it before return. No TypeDescriptor `Store::Derived` kind or
 //!   persistence exists.
 //! - Render_Rust(LandRoot) emits the checked-in TypeDescriptorCatalog.rs
@@ -76,11 +76,9 @@ pub fn Fn(LandRoot: &Path) -> Result<TypeRegistry, String> {
 
 	let Registry = TypeRegistry::From_Descriptors(Descriptors);
 
-	Carrier::Ontology::Validation::Validate_Registry_Body(&Registry.Body)?;
+	Common::Notice::Validation::Validate_Registry_Body(&Registry.Body)?;
 
-	Carrier::Ontology::Validation::Validate_Graph_Body(
-		&Registry.Graph().Body,
-	)?;
+	Common::Notice::Validation::Validate_Graph_Body(&Registry.Graph().Body)?;
 
 	Ok(Registry)
 }

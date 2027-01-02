@@ -155,7 +155,7 @@ pub(in crate::Runner) fn Fn(
 		Text.push('\n');
 
 		if let Err(Error_Text) =
-			Hosted::File::WriteAtomic::Fn(Path::new(&Output), &Text)
+			Hosted::File::Writes::WriteAtomic::Fn(Path::new(&Output), &Text)
 		{
 			return Error(Error_Text);
 		}

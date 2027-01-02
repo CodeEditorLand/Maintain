@@ -69,7 +69,7 @@ pub fn Fn(
 	})?;
 
 	if let Some(Out) = &Out {
-		Hosted::File::WriteChanged::Fn(Out, &format!("{Rendered}\n")).map_err(
+		Hosted::File::Writes::WriteChanged::Fn(Out, &format!("{Rendered}\n")).map_err(
 			|Cause| {
 				::Generator::Runtime::Error::RuntimeErrorEnum::IO(
 					std::io::Error::other(Cause),

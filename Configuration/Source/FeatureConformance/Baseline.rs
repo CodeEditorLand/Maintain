@@ -17,7 +17,7 @@
 //! - `Write(Root, &Matrix) -> Result<Baseline, String>`: the explicit
 //!   `--AcceptBaseline` writer: derives the baseline from the fresh matrix and
 //!   writes the generated typed Rust projection atomically through
-//!   `Hosted::File::WriteAtomic`. `Machine::Emit` never calls this, so a
+//!   `Hosted::File::Writes::WriteAtomic`. `Machine::Emit` never calls this, so a
 //!   regression cannot be accepted silently by emitting artifacts.
 //! - `Diff(&Baseline, &Matrix) -> Vec<RegressionRow>`: reports dropped
 //!   features/capabilities/cells, lost availability, lost default selection,
@@ -253,7 +253,7 @@ pub fn Write(Root: &Path, Matrix: &Matrix) -> Result<Baseline, String> {
 			.map_err(|Why| format!("{}: {Why}", Parent.display()))?;
 	}
 
-	Hosted::File::WriteAtomic::Fn(&At, &Text)?;
+	Hosted::File::Writes::WriteAtomic::Fn(&At, &Text)?;
 
 	let _ = Hosted::Scan::Cache::Invalidate_Any(&At);
 

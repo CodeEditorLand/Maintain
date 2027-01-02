@@ -140,7 +140,7 @@ pub(crate) fn Restore(
 	if !Matches_Digest(&Manifest_At, &Marker.Manifest) {
 		let Bytes = Hosted::Cache::Object::Read(Dir, &Marker.Manifest)?;
 
-		Hosted::File::WriteAtomicBytes::Fn(&Manifest_At, &Bytes).ok()?;
+		Hosted::File::Writes::WriteAtomicBytes::Fn(&Manifest_At, &Bytes).ok()?;
 
 		let _ = Hosted::Scan::Cache::Invalidate_Any(&Manifest_At);
 
@@ -167,7 +167,7 @@ pub(crate) fn Restore(
 			return None;
 		}
 
-		Hosted::File::WriteAtomicBytes::Fn(&At, &Bytes).ok()?;
+		Hosted::File::Writes::WriteAtomicBytes::Fn(&At, &Bytes).ok()?;
 
 		let _ = Hosted::Scan::Cache::Invalidate_Any(&At);
 

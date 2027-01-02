@@ -206,7 +206,7 @@ pub fn Snapshot(
 		})?;
 	}
 
-	Hosted::File::Ensure::Fn(Destination)?;
+	Hosted::File::Writes::Ensure::Fn(Destination)?;
 
 	Copy_Directory(Source, Destination)?;
 
@@ -223,11 +223,11 @@ pub fn Stage(Destination: &Path) -> Result<Staged, String> {
 		})?;
 	}
 
-	Hosted::File::Ensure::Fn(&Directory.join("out"))?;
+	Hosted::File::Writes::Ensure::Fn(&Directory.join("out"))?;
 
-	Hosted::File::Write::Fn(&Directory.join("package.json"), &Manifest_Text())?;
+	Hosted::File::Writes::Write::Fn(&Directory.join("package.json"), &Manifest_Text())?;
 
-	Hosted::File::Write::Fn(
+	Hosted::File::Writes::Write::Fn(
 		&Directory.join("out").join("extension.js"),
 		MODULE_TEXT,
 	)?;
@@ -256,11 +256,11 @@ fn Copy_Directory(Source: &Path, Destination: &Path) -> Result<(), String> {
 			})?
 			.is_dir()
 		{
-			Hosted::File::Ensure::Fn(&To)?;
+			Hosted::File::Writes::Ensure::Fn(&To)?;
 
 			Copy_Directory(&From, &To)?;
 		} else {
-			Hosted::File::Copy::Fn(&From, &To)?;
+			Hosted::File::Writes::Copy::Fn(&From, &To)?;
 		}
 	}
 

@@ -80,7 +80,7 @@ pub fn Fn(
 
 		let At = Dir.join(format!("{ID}.jsonl"));
 
-		match Hosted::File::WriteChanged::Fn(&At, &Text) {
+		match Hosted::File::Writes::WriteChanged::Fn(&At, &Text) {
 			Ok(_) => {
 				let _ = Hosted::Scan::Cache::Invalidate_Any(&At);
 

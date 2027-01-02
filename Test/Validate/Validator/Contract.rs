@@ -1,4 +1,4 @@
-//! # Test::Validate::Validator::Contract: contract, defines, runtime, session and configuration validator tests
+//! # Test::Validate::Validator::Contract: contract, runtime and configuration validator tests
 //!
 //! ## Contract
 //!

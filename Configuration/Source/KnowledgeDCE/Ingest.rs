@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root) -> Result<Ingested, String>`: read the eight direct sources, the
+//! - `Fn(Root) -> Result<Ingested, String>`: read the nine direct sources, the
 //!   generated profile environments and the five Rest fact tables; the four row
 //!   tables (`services`, `consumers`, `channels`, `commands`) come from the
 //!   typed `Target/Knowledge.redb` tables and `meta` from the remaining staged

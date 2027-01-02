@@ -158,7 +158,7 @@ pub fn Generate(
 	for (Name, Bytes) in &Entries {
 		let Target = Output.join(Name);
 
-		let Differs = !Hosted::File::Same::Fn(&Target, Bytes.as_slice());
+		let Differs = !Hosted::File::Writes::Same::Fn(&Target, Bytes.as_slice());
 
 		if Mode == Mode::DryRun {
 			Changed.push(Name.clone());
@@ -170,7 +170,7 @@ pub fn Generate(
 			Changed.push(Name.clone());
 
 			if Mode == Mode::Write {
-				Hosted::File::WriteChangedBytes::Fn(&Target, Bytes).map_err(
+				Hosted::File::Writes::WriteChangedBytes::Fn(&Target, Bytes).map_err(
 					|Cause| format!("icon write {}: {Cause}", Target.display()),
 				)?;
 			}

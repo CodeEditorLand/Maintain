@@ -7,7 +7,7 @@
 //!   already owns, joins them into a knowledge graph, evaluates the per-profile
 //!   and per-flavor-overlay decisions, and emits the content-addressed DCE plan
 //!   plus its certificate.
-//! - `Ingest`: read the eight direct sources, the generated profile
+//! - `Ingest`: read the nine direct sources, the generated profile
 //!   environments and the five Rest fact tables, using the Rust owners of the
 //!   generated mirrors and OXC for the authored TypeScript facts. The path
 //!   contract, deterministic JSON helpers and digest-only ingest

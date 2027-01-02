@@ -10,7 +10,7 @@
 //!   `.mts`/`.cts` through `Table::Validate_At` (OXC parse plus the tsrs
 //!   `TypeCheck::Gate`) and `.tsx` through `TypeCheck::Gate` before comparing
 //!   or writing, and then either writes through
-//!   `Hosted::File::WriteChanged::Fn` or compares the formed bytes; `Delete`
+//!   `Hosted::File::Writes::WriteChanged::Fn` or compares the formed bytes; `Delete`
 //!   removes one file.
 //! - Before forming, the stage asks `Eliminate::Stage::Emit::Cache::Decide`
 //!   under `Eliminated::Variant`; a hit whose recorded raw-input digest and

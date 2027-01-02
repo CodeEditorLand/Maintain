@@ -4,7 +4,7 @@
 pub(crate) fn Fn(Context: &Context, Text: &str) -> Result<(), String> {
 	let At = Context.Root.join("Target/Substitute/Contract.rs");
 
-	Hosted::File::WriteChanged::Fn(&At, Text).map_err(|Cause| {
+	Hosted::File::Writes::WriteChanged::Fn(&At, Text).map_err(|Cause| {
 		format!("contract refused: cannot write `{}`: {Cause}", At.display())
 	})?;
 

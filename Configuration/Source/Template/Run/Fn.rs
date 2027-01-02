@@ -137,7 +137,7 @@ pub fn Fn(
 		)
 		.map_err(|Each| RuntimeErrorEnum::Refused(Each.to_string()))?;
 
-		Changed = match Hosted::File::Same::Text(&Target, &Text) {
+		Changed = match Hosted::File::Writes::Same::Text(&Target, &Text) {
 			Ok(Same) => !Same,
 
 			Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => true,
@@ -160,7 +160,7 @@ pub fn Fn(
 			},
 
 			(false, true) => {
-				Hosted::File::WriteChanged::Fn(&Target, &Text).map_err(
+				Hosted::File::Writes::WriteChanged::Fn(&Target, &Text).map_err(
 					|Each| RuntimeErrorEnum::IO(std::io::Error::other(Each)),
 				)?;
 

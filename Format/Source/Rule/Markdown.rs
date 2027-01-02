@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Target:&Target::Struct) -> Type<Outcome::FormatOutcomeRow>`: read the
 //!   file, run `Hosted::Markdown::Table::Format::Fn` on its text, and write it
-//!   back through `Hosted::File::WriteChanged::Fn` only when the bytes changed.
+//!   back through `Hosted::File::Writes::WriteChanged::Fn` only when the bytes changed.
 //! - `MUST NOT` re-implement table formatting;
 //!   `Hosted::Markdown::Table::Format::Fn` owns the rule so generators can call
 //!   it at emission (mechanism: `Hosted::Markdown::Table::Format::Fn`).
@@ -45,7 +45,7 @@ pub fn Fn(
 	crate::Integrity::Guard::Fn(&Target.Path, Text, &Normalised)
 		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
-	Hosted::File::WriteChanged::Fn(&Target.Path, &Normalised).map_err(
+	Hosted::File::Writes::WriteChanged::Fn(&Target.Path, &Normalised).map_err(
 		|Why| {
 			::Generator::Runtime::Error::RuntimeErrorEnum::IO(
 				std::io::Error::other(Why),

@@ -30,7 +30,7 @@ pub(in crate::Tools::TauriSurface) fn Fn(
 
 	match Out {
 		Some(Path) => {
-			Hosted::File::WriteChanged::Fn(&Path, &Text)
+			Hosted::File::Writes::WriteChanged::Fn(&Path, &Text)
 				.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 
 			let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);

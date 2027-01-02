@@ -67,7 +67,7 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 	})
 	.to_string();
 
-	Hosted::File::WriteAtomic::Fn(&Path, &format!("{Head}\n{Tail}\n"))
+	Hosted::File::Writes::WriteAtomic::Fn(&Path, &format!("{Head}\n{Tail}\n"))
 		.expect("write OTLP trace");
 
 	let Collect = |ID: &str| {
@@ -117,7 +117,7 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 
 	let Partial = Root.join("partial.json");
 
-	Hosted::File::WriteAtomic::Fn(&Partial, &Head)
+	Hosted::File::Writes::WriteAtomic::Fn(&Partial, &Head)
 		.expect("write partial trace");
 
 	assert!(
@@ -131,7 +131,7 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 
 	let Broken = Root.join("broken.json");
 
-	Hosted::File::WriteAtomic::Fn(&Broken, "{\"resourceSpans\":")
+	Hosted::File::Writes::WriteAtomic::Fn(&Broken, "{\"resourceSpans\":")
 		.expect("write broken trace");
 
 	assert!(
@@ -145,7 +145,7 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 
 	let Empty = Root.join("empty.json");
 
-	Hosted::File::WriteAtomic::Fn(&Empty, "{\"resourceSpans\":[]}")
+	Hosted::File::Writes::WriteAtomic::Fn(&Empty, "{\"resourceSpans\":[]}")
 		.expect("write empty trace");
 
 	assert!(

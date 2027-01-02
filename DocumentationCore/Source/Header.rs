@@ -41,7 +41,7 @@ pub fn Fn(LandRoot: &Path, Directory: &Path) -> ErrorResultType<()> {
 		},
 	}
 
-	Hosted::File::WriteChanged::Fn(&File, &Wanted)
+	Hosted::File::Writes::WriteChanged::Fn(&File, &Wanted)
 		.map_err(|Why| RuntimeErrorEnum::IO(std::io::Error::other(Why)))?;
 
 	let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[File]);

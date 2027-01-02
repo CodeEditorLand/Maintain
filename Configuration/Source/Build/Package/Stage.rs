@@ -29,7 +29,7 @@
 //! - Unchanged `BUILD.json` and `SHA256SUMS.txt` are reused byte-identically:
 //!   the previous manifest's `Created_At` is kept when building it with the
 //!   current source and app rows renders the exact existing bytes, and both
-//!   files are written through `Hosted::File::WriteChangedBytes`. A captured
+//!   files are written through `Hosted::File::Writes::WriteChangedBytes`. A captured
 //!   `Build Package Verify --JSON` report therefore stays valid for `Build
 //!   Package Probe` across repeated stages of the same package, so the packaged
 //!   trace-capture and conformance lanes share one package without invalidating

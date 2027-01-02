@@ -312,7 +312,7 @@ fn Write_If_Different(
 	}
 
 	let Changed =
-		Hosted::File::WriteChanged::Fn(Path, Bytes).map_err(|Cause| {
+		Hosted::File::Writes::WriteChanged::Fn(Path, Bytes).map_err(|Cause| {
 			format!("workbench icon write {}: {Cause}", Path.display())
 		})?;
 

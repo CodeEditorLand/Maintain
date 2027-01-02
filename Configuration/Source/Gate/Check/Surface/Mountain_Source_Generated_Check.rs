@@ -255,7 +255,7 @@ pub fn Fn() -> Result<(), String> {
 
 			match std::fs::File::open(&At) {
 				Ok(_) => {
-					if !Hosted::File::Same::Fn(&At, &Bytes) {
+					if !Hosted::File::Writes::Same::Fn(&At, &Bytes) {
 						Diff.push(format!("changed:{Relative}"));
 					}
 				},

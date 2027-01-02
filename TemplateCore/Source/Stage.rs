@@ -34,7 +34,7 @@
 //! ## Limits
 //!
 //! - Reuses `Hosted::Stage::Cache`, `Hosted::Digest` and
-//!   `Hosted::File::WriteChanged`; owns no storage, cache or digest algorithm.
+//!   `Hosted::File::Writes::WriteChanged`; owns no storage, cache or digest algorithm.
 //! - Cache I/O never fails the projection; a probe miss or corrupt entry falls
 //!   back to rendering and write-if-changed.
 
@@ -128,13 +128,13 @@ where
 
 	let Absolute = LandRoot.join(At);
 
-	let Changed = !Hosted::File::Same::Fn(&Absolute, Text.as_bytes());
+	let Changed = !Hosted::File::Writes::Same::Fn(&Absolute, Text.as_bytes());
 
 	if DryRun {
 		return Ok(Changed);
 	}
 
-	Hosted::File::WriteChanged::Fn(&Absolute, &Text)
+	Hosted::File::Writes::WriteChanged::Fn(&Absolute, &Text)
 		.map_err(|Cause| format!("{}: {Cause}", Absolute.display()))?;
 
 	let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[Absolute.clone()]);

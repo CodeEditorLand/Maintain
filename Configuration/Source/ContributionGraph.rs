@@ -19,6 +19,13 @@
 //!   `extension-contributed`) classify every High workbench-module prune
 //!   candidate, and Rest's opt-in `Disable::Liveness` guard decides over the
 //!   compiled module graph.
+//! - Ownership: GeneratorRegistry row `Maintain.ContributionGraph`
+//!   (`Producer = "Maintain ContributionGraph"`, `Gate = "derivations"`, `Regen
+//!   = "cargo run -q -p Maintain -- ContributionGraph Emit"`) owns the generated
+//!   table; it is a bounded compile-time projection (packed string pool and
+//!   positional columns, High candidates only) consumed by Rest's build-time
+//!   guard. No `Store::Derived` kind or runtime redb reader exists for the
+//!   plan, so it stays generated rather than mirrored; never hand-edit it.
 //!
 //! ## Limits
 //!

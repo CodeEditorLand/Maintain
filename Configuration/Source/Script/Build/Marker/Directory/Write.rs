@@ -8,7 +8,7 @@ pub(crate) fn Fn(At: &Path, Text: &str, DryRun: bool) -> ErrorResultType<()> {
 		true => Ok(()),
 
 		false => {
-			Hosted::File::WriteChanged::Fn(At, Text).map_err(|Why| {
+			Hosted::File::Writes::WriteChanged::Fn(At, Text).map_err(|Why| {
 				RuntimeErrorEnum::IO(std::io::Error::other(Why))
 			})?;
 

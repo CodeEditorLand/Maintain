@@ -8,12 +8,11 @@
 //!   TypeScript keys/reader registry
 //!   `Element/Sky/Source/Function/Sky/Bridge/Services.Registry.ts`, the lazy
 //!   typed service row table
-//!   `Element/Sky/Source/Function/Sky/Bridge/Services.Table.ts` and the typed
-//!   Rust registry
-//!   `Element/Common/Configuration/Source/Generated/ServiceRegistry.rs` through
+//!   `Element/Sky/Source/Function/Sky/Bridge/Services.Table.ts` through
 //!   `Generator::Codegen::Engine::Emit::Write` only when their bytes differ and
 //!   `DryRun` is false, and return whether any changed; the shared write stage
-//!   gates each changed `.ts` output once at its real path.
+//!   gates each changed `.ts` output once at its real path. The former Common
+//!   Rust service registry was retired as an orphan zero-consumer output.
 //! - `MUST` project every registry row from the same manifest bag keys that
 //!   `Check::Validate::Fn` resolves against the Rest facts (mechanism:
 //!   `Registry::Rows::Fn`).
@@ -89,19 +88,9 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 				At: LandRoot.join(super::Constants::RegistryTable::Const),
 				Producer: super::Constants::Producer::Const,
 				Renderer: "Codegen::Generator::Services::Registry::RenderTypeScriptTable/1",
-				Material: Material.clone(),
-				Render: Box::new(|| {
-					Ok(super::Registry::RenderTypeScript::Table(&RegistryRows)
-						.into_bytes())
-				}),
-			},
-			::CodegenOutput::Output::Batch::Job {
-				At: LandRoot.join(super::Constants::RegistryRust::Const),
-				Producer: super::Constants::Producer::Const,
-				Renderer: "Codegen::Generator::Services::Registry::RenderRust/1",
 				Material,
 				Render: Box::new(|| {
-					Ok(super::Registry::RenderRust::Fn(&RegistryRows)
+					Ok(super::Registry::RenderTypeScript::Table(&RegistryRows)
 						.into_bytes())
 				}),
 			},

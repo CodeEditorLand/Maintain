@@ -14,7 +14,7 @@ pub fn Fn(
 		return Ok(false);
 	}
 
-	Hosted::File::WriteChanged::Fn(At, &Next).map_err(|Cause| {
+	Hosted::File::Writes::WriteChanged::Fn(At, &Next).map_err(|Cause| {
 		RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 

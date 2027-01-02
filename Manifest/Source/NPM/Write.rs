@@ -12,7 +12,7 @@
 //! ## Limits
 //!
 //! - Does not preserve original key order beyond what serde emits; parent
-//!   creation and atomic replacement belong to `Hosted::File::WriteChanged`.
+//!   creation and atomic replacement belong to `Hosted::File::Writes::WriteChanged`.
 //!
 //! Because: a JSON rewrite is a whole-file rewrite, so the comparison against
 //! `File.Text` is the only guard against churn.
@@ -34,7 +34,7 @@ pub fn Fn(File: &File::NPMFileRow) -> ErrorResultType<bool> {
 		return Ok(false);
 	}
 
-	Hosted::File::WriteChanged::Fn(&File.Path, &Next).map_err(|Cause| {
+	Hosted::File::Writes::WriteChanged::Fn(&File.Path, &Next).map_err(|Cause| {
 		RuntimeErrorEnum::Manifest(format!(
 			"{}: {}",
 			File.Path.display(),

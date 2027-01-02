@@ -6,8 +6,44 @@ pub fn Fn() {
 		"export default ({\n\tDiagnosticsChanged: \"sky://diagnostics/changed\",\n});",
 	);
 
-	let Mirrors = DeriveDomMirrorTable(
-		"const DOMMirrorChannels: Readonly<Record<string, string>> = {\n\t[SkyEvent.DiagnosticsChanged]: \"cel:diagnostics:changed\",\n};",
+	let Mirrors = DeriveDomMirrorTable();
+
+	assert_eq!(
+		Mirrors,
+		vec![
+			(
+				String::from("DiagnosticsChanged"),
+				String::from("cel:diagnostics:changed")
+			),
+			(
+				String::from("EditorApplyEdits"),
+				String::from("cel:editor:applyEdits")
+			),
+			(
+				String::from("EditorOpenDocument"),
+				String::from("cel:editor:openDocument")
+			),
+			(
+				String::from("EditorSaveAll"),
+				String::from("cel:editor:saveAll")
+			),
+			(
+				String::from("OutputReplace"),
+				String::from("cel:output:replace")
+			),
+			(
+				String::from("StatusBarDispose"),
+				String::from("cel:statusbar:dispose")
+			),
+			(
+				String::from("StatusBarDisposeEntry"),
+				String::from("cel:statusbar:dispose-entry")
+			),
+			(
+				String::from("StatusBarSetEntry"),
+				String::from("cel:statusbar:set-entry")
+			),
+		]
 	);
 
 	let DomMirrors = DomMirrorsFor(

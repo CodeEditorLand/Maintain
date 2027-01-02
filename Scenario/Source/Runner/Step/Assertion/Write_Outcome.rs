@@ -20,7 +20,7 @@ pub(in crate::Runner) fn Fn(
 
 	Text.push('\n');
 
-	Hosted::File::WriteAtomic::Fn(At, &Text)
+	Hosted::File::Writes::WriteAtomic::Fn(At, &Text)
 }
 
 use std::path::Path;

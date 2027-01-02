@@ -457,7 +457,7 @@ pub fn Fn() -> &'static [Derivation] {
 
 				Certificate_Policy: "Canonical",
 
-				Gate: "FeatureCoverageCheck",
+				Gate: "derivations",
 
 				Renderers: &[
 					"Element/Maintain/Configuration/Source/FeatureCoverage/Derive.rs",
@@ -1220,7 +1220,7 @@ pub fn Fn() -> &'static [Derivation] {
 
 				Certificate_Policy: "GateOnly",
 
-				Gate: "StateAuthorityCheck",
+				Gate: "derivations",
 
 				Renderers: &[],
 
@@ -1350,7 +1350,7 @@ pub fn Fn() -> &'static [Derivation] {
 
 				Certificate_Policy: "DirectiveOnly",
 
-				Gate: "WorkspaceTopologyCheck",
+				Gate: "derivations",
 
 				Renderers: &[
 					"Element/Maintain/WorkspaceTopology/Source/Library.rs",

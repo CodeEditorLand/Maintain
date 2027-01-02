@@ -23,7 +23,7 @@
 //!   missing or corrupt object or a stale extra file misses; `Manual::Write`
 //!   then consults one per-page (and per-icon) semantic-digest slot, renders
 //!   and writes only the pages whose recorded output is absent or changed
-//!   through `Hosted::File::WriteChanged`, and the run records the tree digest
+//!   through `Hosted::File::Writes::WriteChanged`, and the run records the tree digest
 //!   and its manifest/child objects through `Record`. `--DryRun` and `--Check`
 //!   always render and report without consulting or writing the cache.
 //!

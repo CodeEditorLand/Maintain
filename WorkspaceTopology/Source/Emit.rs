@@ -205,7 +205,7 @@ pub fn Fn(Root: &Path) -> Result<Vec<String>, String> {
 		let At = Root.join(&Relative);
 
 		let Written =
-			Hosted::File::WriteChanged::Fn(&At, &Text).map_err(|Why| {
+			Hosted::File::Writes::WriteChanged::Fn(&At, &Text).map_err(|Why| {
 				format!("write workspace topology projection {Relative}: {Why}")
 			})?;
 
@@ -233,7 +233,7 @@ pub fn Check(Root: &Path) -> Result<Vec<String>, String> {
 	for (Relative, Text) in Projected_Texts(Root, &Map)? {
 		let At = Root.join(&Relative);
 
-		if !Hosted::File::Same::Fn(&At, Text.as_bytes()) {
+		if !Hosted::File::Writes::Same::Fn(&At, Text.as_bytes()) {
 			Stale.push(Relative);
 		}
 	}
