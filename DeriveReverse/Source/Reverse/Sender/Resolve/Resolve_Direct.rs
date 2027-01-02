@@ -38,7 +38,7 @@ pub fn Fn(
 		};
 	}
 
-	if Value.contains("Store::Foundation::Vocabulary::IPC::URL_Open_External") {
+	if Value.contains("Store::Foundation::Vocabulary::IPC::URL::Open_External::Const") {
 		return (true, String::from("url:openExternal"));
 	}
 

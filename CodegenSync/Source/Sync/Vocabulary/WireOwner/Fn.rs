@@ -1353,7 +1353,7 @@ mod Tests {
 	#[test]
 	fn Classifies_Handler_Bridge_Tier_And_Host_Actions() {
 		let Arms = Arm_Rows(
-			"Compositional::Trigger! { Match: command.as_str(), Rows: { Store::Foundation::Vocabulary::IPC::Logger_Log => { dev_log!(\"vscode-log\", \"{}\", command); return Discard::Ack::Fn(Reason::New(\"Logger:Forwarded\")) }, \"meteredConnection:\" => { Discard::Ack::Fn(Reason::New(\"Metered\")) }, _ if command.starts_with(\"tasks:\") && TierRoutesToNode(TierTasks, \"TierTasks\") => { forward_to_cocoon!(\"tasks\", command, Arguments) }, _ if command.starts_with(\"terminal:\") && TierRoutesToNode(TierTerminal, \"TierTerminal\") => { forward_to_cocoon!(\"terminal\", command, Arguments) }, command if command.starts_with(\"terminal:\") => { Handle(Arguments).await }, command if command.starts_with(\"storage:\") && FamilyRoutesToNode(\"storage\") => { forward_to_cocoon!(\"storage\", command, Arguments) }, } } }",
+			"Compositional::Trigger! { Match: command.as_str(), Rows: { Store::Foundation::Vocabulary::IPC::Logger::Log::Const => { dev_log!(\"vscode-log\", \"{}\", command); return Discard::Ack::Fn(Reason::New(\"Logger:Forwarded\")) }, \"meteredConnection:\" => { Discard::Ack::Fn(Reason::New(\"Metered\")) }, _ if command.starts_with(\"tasks:\") && TierRoutesToNode(TierTasks, \"TierTasks\") => { forward_to_cocoon!(\"tasks\", command, Arguments) }, _ if command.starts_with(\"terminal:\") && TierRoutesToNode(TierTerminal, \"TierTerminal\") => { forward_to_cocoon!(\"terminal\", command, Arguments) }, command if command.starts_with(\"terminal:\") => { Handle(Arguments).await }, command if command.starts_with(\"storage:\") && FamilyRoutesToNode(\"storage\") => { forward_to_cocoon!(\"storage\", command, Arguments) }, } } }",
 		);
 
 		let mut Defaults: BBTreeMap<String, String> = BBTreeMap::new();
@@ -1467,7 +1467,7 @@ mod Tests {
 
 	#[test]
 	fn State_Changing_Notifications_Read_Dispatcher_And_Effect_Signatures() {
-		let Dispatcher = "async fn Fn() { match Method { Store::Foundation::Vocabulary::Mechanism::Register_Command => { Notification::Degraded(Method); }, \"storeSecret\" => { return Notification::StateChanging(Method, Outcome); }, \"delivered\" => { Notification::Delivered(Method); } } }";
+		let Dispatcher = "async fn Fn() { match Method { Store::Foundation::Vocabulary::Mechanism::Register_Command::Const => { Notification::Degraded(Method); }, \"storeSecret\" => { return Notification::StateChanging(Method, Outcome); }, \"delivered\" => { Notification::Delivered(Method); } } }";
 
 		let mut Mechanism: BBTreeMap<String, String> = BBTreeMap::new();
 

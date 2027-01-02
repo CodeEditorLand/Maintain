@@ -50,7 +50,7 @@ pub fn Fn(
 	};
 
 	match Callee
-		== Store::Foundation::Vocabulary::Mechanism::Create_Proxy_Identifier
+		== Store::Foundation::Vocabulary::Mechanism::Create_Proxy_Identifier::Const
 	{
 		true => {},
 
