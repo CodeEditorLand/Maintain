@@ -752,7 +752,7 @@ fn CacheLayoutGuardAcceptsRepositoryAndRefusesDuplicatedRootOrPolicy() {
 
 	assert!(Violations.is_empty(), "cache layout guard failed: {Violations:?}");
 
-	let Bad = "fn Collect() {\n let Dir = Root.join(\"stage-cache\");\n let Limits = Hosted::Cache::Limits::From_Env(\"LAND_STAGE_CACHE\");\n let Shared = Hosted::Cache::Shared::Root(Root);\n}\n";
+	let Bad = "fn Collect() {\n let Dir = Root.join(\"stage-cache\");\n let Limits = Hosted::Cache::Limits::Limits::From_Env(\"LAND_STAGE_CACHE\");\n let Shared = Hosted::Cache::Shared::Root(Root);\n}\n";
 
 	let Found = Cache_Layout_Source_Violations(
 		"Substrate/Hosted/Source/Stage/Cache.rs",

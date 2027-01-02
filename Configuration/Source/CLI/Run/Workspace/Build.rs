@@ -27,7 +27,7 @@ pub fn Fn(
 
 	if Gc_Eligible {
 		if let Ok(Root) = ::Runtime::Root::Fn::Fn() {
-			::ToolsCore::PruneIncremental::Run_Build_Gc(&Root, "pre-build");
+			::ToolsCore::PruneIncremental::Run_Build_Gc::Fn(&Root, "pre-build");
 		}
 	}
 
@@ -36,7 +36,7 @@ pub fn Fn(
 
 	if Gc_Eligible {
 		if let Ok(Root) = ::Runtime::Root::Fn::Fn() {
-			::ToolsCore::PruneIncremental::Run_Build_Gc(&Root, "post-build");
+			::ToolsCore::PruneIncremental::Run_Build_Gc::Fn(&Root, "post-build");
 		}
 	}
 

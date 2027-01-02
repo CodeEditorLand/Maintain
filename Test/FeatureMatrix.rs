@@ -110,7 +110,10 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 
 	assert!(Matrix.Ok(), "invariants failed: {:?}", Matrix.Invariants);
 
-	assert_eq!(Matrix.Counts.Profiles, 96);
+	assert_eq!(
+		Matrix.Counts.Profiles,
+		LibraryMaintain::Build::Resolution::Profile_Descriptor::All().len()
+	);
 
 	assert!(
 		Matrix.Counts.Features >= 67,
@@ -123,13 +126,15 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 		::FeatureCore::Registry::Capability::Capabilities::Fn().len()
 	);
 
-	assert_eq!(Matrix.Knowledge.Counts.get("services"), Some(&817));
+	let Knowledge = Facts::Read(&root()).expect("facts");
 
-	assert_eq!(Matrix.Knowledge.Counts.get("channels"), Some(&99));
-
-	assert_eq!(Matrix.Knowledge.Counts.get("commands"), Some(&2891));
-
-	assert_eq!(Matrix.Knowledge.Counts.get("extensionpoints"), Some(&57));
+	for Table in ["services", "channels", "commands", "extensionpoints"] {
+		assert_eq!(
+			Matrix.Knowledge.Counts.get(Table),
+			Some(&Knowledge.Count(Table)),
+			"{Table} count matches the facts reader"
+		);
+	}
 
 	let RouteWindow = Matrix
 		.Features
@@ -140,7 +145,7 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 	// Unified core: every profile composes `FeatureCore`, so every profile
 	// compiles all five route capabilities; the generated `RouteFeatures`
 	// adapter still selects the branches each flavor activates at runtime.
-	assert_eq!(RouteWindow.SelectedCount, 96);
+	assert_eq!(RouteWindow.SelectedCount, Matrix.Counts.Profiles);
 
 	assert_eq!(RouteWindow.Category, "Route");
 
@@ -152,7 +157,7 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 
 	assert_eq!(Core.Category, "CoreUmbrella");
 
-	assert_eq!(Core.SelectedCount, 96);
+	assert_eq!(Core.SelectedCount, Matrix.Counts.Profiles);
 
 	assert_eq!(Core.DefaultMember, true);
 
@@ -164,7 +169,12 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 
 	assert_eq!(Umbrella.Category, "ReactorUmbrella");
 
-	assert_eq!(Umbrella.SelectedCount, 48);
+	let Reactor_Profiles = LibraryMaintain::Build::Resolution::Profile_Descriptor::All()
+		.iter()
+		.filter(|Each| Each.Reactor)
+		.count();
+
+	assert_eq!(Umbrella.SelectedCount, Reactor_Profiles);
 
 	let Core = LibraryMaintain::FeatureCore::Derive::Fn(&root())
 		.expect("canonical feature core");
@@ -299,11 +309,13 @@ fn domain_adapter_fingerprints_round_trips_and_renders_artifacts() {
 fn facts_reader_reports_sides_and_slices() {
 	let Knowledge = Facts::Read(&root()).expect("facts");
 
-	assert_eq!(Knowledge.Count("services"), 817);
+	let Services = Knowledge.Count("services");
+
+	assert!(Services > 0, "the facts reader reports services");
 
 	let All = Knowledge.Slice("services", &["browser", "node"]);
 
-	assert_eq!(All, 817);
+	assert_eq!(All, Services);
 
 	let Browser = Knowledge.Slice("services", &["browser"]);
 

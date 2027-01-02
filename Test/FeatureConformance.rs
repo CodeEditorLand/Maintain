@@ -63,15 +63,22 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 
 	assert_eq!(Matrix.Domain, Contract::DomainID);
 
-	assert_eq!(Matrix.Counts.Profiles, 96);
+	assert_eq!(
+		Matrix.Counts.Profiles,
+		LibraryMaintain::Build::Resolution::Profile_Descriptor::All().len()
+	);
 
 	assert_eq!(Matrix.Counts.Features, Registry_Features);
 
 	assert_eq!(Matrix.Counts.Capabilities, Registry_Capabilities);
 
+	let Plan_Count = Plan::All().len();
+
+	let Flavor_Count = Flavor::All().len();
+
 	assert_eq!(
 		Matrix.Counts.Cells,
-		16 * (Registry_Features + Registry_Capabilities)
+		(Registry_Features + Registry_Capabilities) * Plan_Count * Flavor_Count
 	);
 
 	let Accepted_Baseline = Baseline::Read(&Root)
@@ -82,13 +89,13 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 
 	assert_eq!(
 		Accepted_Baseline.Cells.len(),
-		16 * (Registry_Features + Registry_Capabilities),
+		Matrix.Counts.Cells,
 		"the typed baseline covers every feature/capability x plan x flavor cell"
 	);
 
 	assert_eq!(
 		Matrix.Counts.Assignments,
-		96 * (Registry_Features + Registry_Capabilities)
+		Matrix.Counts.Profiles * (Registry_Features + Registry_Capabilities)
 	);
 
 	assert_eq!(

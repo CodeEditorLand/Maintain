@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `RecordWires`: The vocabulary and channel wire strings an ARRT handler can
-//!   resolve to, plus the dispatcher-derived `Pins` (module path -> exact wire)
+//!   resolve to, plus the Descriptor-derived `Pins` (module path -> exact wire)
 //!   and the derived helper classification (a module exporting `Fn`/`Route`
 //!   that is neither pinned nor resolvable is a helper leaf, not an ARRT
 //!   handler).

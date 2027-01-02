@@ -142,7 +142,7 @@ impl<'a> Walk_Options<'a> {
 
 /// Directory names never descended into unless a caller overrides them.
 pub fn Default_Ignore_Directories() -> &'static [&'static str] {
-	Hosted::Scan::Policy::Repository.Skip_Directories()
+	Hosted::Scan::Policies::Policy::Repository.Skip_Directories()
 }
 
 /// Recursively list files under `Start` in name-sorted depth-first order

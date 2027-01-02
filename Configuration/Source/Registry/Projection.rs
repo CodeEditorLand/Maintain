@@ -7,7 +7,8 @@
 //!   (`Schema:Generation_Schema`), `Owner/<Name>`, `Generator/<ID>`,
 //!   `Artifact/<ID>`, `Finding/<ID>`, `Overlap/<Path>`,
 //!   `EmissionExemption/<Source>:<Pattern>` and
-//!   `EmissionBaseline/<Source>:<Pattern>` rows. Every row carries
+//!   `EmissionBaseline/<Source>:<Pattern>` rows (the emission tables are retired
+//!   and empty after task-179, so no such rows are emitted). Every row carries
 //!   `Provenance:"Maintain.Registry@Land.Generation/1"` and an empty
 //!   `Source_Digest`; `Order` preserves committed ledger order.
 //! - `From_Rows(&[Row])`: rebuilds the owned

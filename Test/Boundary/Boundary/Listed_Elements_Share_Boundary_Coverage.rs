@@ -8,7 +8,11 @@ fn Listed_Elements_Share_Boundary_Coverage() {
 
 	let Summaries = Boundary::Elements::Fn(&Root).expect("elements audit");
 
-	assert_eq!(Summaries.len(), 16, "all workspace Elements audited");
+	assert_eq!(
+		Summaries.len(),
+		Hosted::Workspace::Element_Directories(&Root).len(),
+		"every workspace Element is audited"
+	);
 
 	assert!(
 		!Summaries.iter().any(|Each| Each.Name == "Water"),

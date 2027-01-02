@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Options) -> Type<()>`: the `Clean` verb: parse `--Budget`, resolve the
-//!   Land root, run `ToolsCore::PruneIncremental::Execute` and exit with its
+//!   Land root, run `ToolsCore::PruneIncremental::Execute::Fn` and exit with its
 //!   code (0 success, 1 failure, 2 active-build refusal).
 //! - Dry run by default; only `--Apply` deletes.
 //!
@@ -16,11 +16,11 @@
 
 /// Reclaim stale Cargo incremental sessions, target temp entries or caches.
 pub fn Fn(
-	Options: ::ToolsCore::PruneIncremental::Options,
+	Options: ::ToolsCore::PruneIncremental::Options::Struct,
 ) -> ErrorResultType<()> {
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
-	let Code = ::ToolsCore::PruneIncremental::Execute(&Root, &Options);
+	let Code = ::ToolsCore::PruneIncremental::Execute::Fn(&Root, &Options);
 
 	if Code != 0 {
 		std::process::exit(Code);

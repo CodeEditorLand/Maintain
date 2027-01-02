@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Exports` and `Tree` (helper-module exclusion is
-//!   derived from the dispatcher pins/vocabulary resolution, not a hand list).
+//!   derived from the Descriptor handler targets/vocabulary resolution, not a hand list).
 //!
 //! ## Limits
 //!

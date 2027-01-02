@@ -317,7 +317,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Walk_Options = Walk_Options {
 		Extensions: Some(&[".rs"]),
 
-		Ignore_Directories: Hosted::Scan::Policy::Rust_Generated_Documentation.Skip_Directories(),
+		Ignore_Directories: Hosted::Scan::Policies::Policy::Rust_Generated_Documentation.Skip_Directories(),
 
 		Ignore_File: Some(&Ignore_Test),
 
@@ -483,7 +483,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Client_Walk_Options = Walk_Options {
 		Extensions: Some(Extension_Policy::Client_Runtime_Source.Suffixes()),
 
-		Ignore_Directories: Hosted::Scan::Policy::Client_Generated_Documentation.Skip_Directories(),
+		Ignore_Directories: Hosted::Scan::Policies::Policy::Client_Generated_Documentation.Skip_Directories(),
 
 		Ignore_File: Some(&Ignore_Client),
 

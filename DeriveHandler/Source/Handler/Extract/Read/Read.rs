@@ -50,7 +50,7 @@ pub fn Fn(
 			.map(|Module| {
 				format!(
 					"{Path}: unresolved ARRT wire for module `{Module}` (no \
-					 unique vocabulary/channel match and no dispatcher pin)"
+					 unique vocabulary/channel match and no Descriptor handler pin)"
 				)
 			})
 			.collect());

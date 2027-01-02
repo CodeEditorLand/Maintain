@@ -10,8 +10,10 @@
 //!   up and `Paths_Of(<Digest>)` returns every path with that content.
 //! - `Build(<Root>, <Map>) -> Manifest`: hash every existing `File` artifact
 //!   row of the ownership map that lives under a generated root (`/Generated/`
-//!   or `.config/land/generated/`), reusing `Hosted::Digest::File` and the
-//!   ownership map rows; non-generated files, build-only staging copies under
+//!   or `.config/land/generated/`), reusing the canonical
+//!   `SourceInventory::File_Facts::Digest` file engine (the same
+//!   `Hosted::Scan::File::Digest` SourceInventory uses) and the ownership map
+//!   rows; non-generated files, build-only staging copies under
 //!   `Target/`, directories, missing or unreadable artifacts are not hashed.
 //! - `Duplicates(&Manifest) -> Vec<Entry>`: every content-addressed entry whose
 //!   `Paths` holds more than one checked-in artifact: two owners emitting
@@ -109,21 +111,11 @@ pub fn Build(Root: &Path, Map: &super::Model::Map) -> Manifest {
 			continue;
 		}
 
-		let At = Root.join(&Row.Path);
-
-		let Ok(Meta) = std::fs::metadata(&At) else {
+		let Ok((Digest, Bytes)) =
+			crate::Derivation::SourceInventory::File_Facts::Digest(Root, &Row.Path)
+		else {
 			continue;
 		};
-
-		if !Meta.is_file() {
-			continue;
-		}
-
-		let Ok(Digest) = Hosted::Digest::File::Fn(&At) else {
-			continue;
-		};
-
-		let Bytes = Meta.len();
 
 		match By_Digest.get_mut(&Digest) {
 			Some(Existing) => Existing.Paths.push(Row.Path.clone()),

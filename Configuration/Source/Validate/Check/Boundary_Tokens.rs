@@ -192,7 +192,7 @@ fn Collect(
 	let Walk_Options = Walk_Options {
 		Extensions: Some(Extensions),
 
-		Ignore_Directories: Hosted::Scan::Policy::First_Party_Source.Skip_Directories(),
+		Ignore_Directories: Hosted::Scan::Policies::Policy::First_Party_Source.Skip_Directories(),
 
 		Ignore_File: None,
 

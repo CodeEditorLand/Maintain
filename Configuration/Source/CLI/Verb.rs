@@ -1333,7 +1333,7 @@ pub enum CLIVerbEnumType {
 	Clean {
 		/// The cleanup scope to run; defaults to `Incremental`.
 		#[arg(value_enum, default_value = "Incremental")]
-		Operation: ::ToolsCore::PruneIncremental::Scope,
+		Operation: ::ToolsCore::PruneIncremental::Scope::Enum,
 
 		/// Delete the selected entries instead of only reporting them.
 		#[arg(long = "Apply", alias = "apply")]

@@ -110,7 +110,7 @@ pub(crate) fn Manager_Of(
 
 	Max_Records: usize,
 ) -> Hosted::Cache::Manager::Manager {
-	let Limits = Hosted::Cache::Limits {
+	let Limits = Hosted::Cache::Limits::Limits {
 		Temp_Grace: Grace,
 
 		Max_Entries: Max_Records,
@@ -119,7 +119,7 @@ pub(crate) fn Manager_Of(
 
 		Max_Bytes: None,
 
-		..Hosted::Cache::Limits::default()
+		..Hosted::Cache::Limits::Limits::default()
 	};
 
 	Hosted::Cache::Manager::Manager::New(

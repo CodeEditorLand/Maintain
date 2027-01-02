@@ -1,28 +1,29 @@
-//! # DeriveHandler::Handler::Extract::Record::WireTable: read the vocabulary constant names and the channel variant names into a wire table
+//! # DeriveHandler::Handler::Extract::Record::WireTable: Descriptor-backed wire table and handler pins
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read the vocabulary constant names and the channel variant names
-//!   into a wire table with empty dispatcher pins (fixtures and unit tests).
-//! - `Derived`: the same table plus dispatcher-derived module pins from
-//!   `Extract::Record::Dispatch::Pins`; used by CodegenSync Handler.
+//! - `Fn(Vocabulary_Path) -> Wires`: reads the vocabulary constant names and
+//!   the canonical `Common::IPC::Descriptor::Table::Channels()` variants/wires
+//!   into a wire table with empty pins (fixtures and unit tests).
+//! - `Derived(Vocabulary_Path) -> Result<Wires, String>`: the same table plus
+//!   Descriptor-derived module pins from `Extract::Record::Dispatch::Pins`;
+//!   used by CodegenSync Handler.
 //!
 //! ## Limits
 //!
 //! - One leaf of `DeriveHandler::Handler::Extract::Record`; the parent module
-//!   owns the shared contract.
+//!   owns the shared contract. Never parses Channel.rs or dispatcher source.
 
-/// Read the vocabulary constant names and the channel variant names into a
-/// wire table.
+/// Read the vocabulary constant names and the canonical Descriptor channel
+/// variants into a wire table.
 ///
 /// The vocabulary module tree at `Vocabulary_Path` is walked and every `IPC`
 /// leaf's `pub const Const` string literal is taken, keyed by its module path
-/// below `IPC`; the channel source is read through
-/// `DeriveChannel::Channel::Extract` so the `Variant => "wire"` table keeps one
-/// owner. An unreadable or unparseable tree yields an empty table rather than
-/// an error; `Derived` adds the dispatcher-derived pins and `Join` treats an
-/// ARRT module that is neither pinned nor resolvable as a derived helper leaf.
-pub fn Fn(Vocabulary_Path: &Path, Channel: &str) -> Wires {
+/// below `IPC`; channel variants/wires come from
+/// `Common::IPC::Descriptor::Table::Channels()` (one owner). An unreadable or
+/// unparseable vocabulary tree yields an empty map rather than an error;
+/// `Derived` adds Descriptor handler-target pins.
+pub fn Fn(Vocabulary_Path: &Path) -> Wires {
 	let mut Map: BBTreeMap<String, String> = BBTreeMap::new();
 
 	let mut Clashes: BBTreeSet<String> = BBTreeSet::new();
@@ -57,54 +58,23 @@ pub fn Fn(Vocabulary_Path: &Path, Channel: &str) -> Wires {
 		}
 	}
 
-	if let Ok(Events) = ::DeriveChannel::Channel::Extract::Fn::Fn(
-		Channel,
-		"Channel.rs",
-		"DefineChannels",
-	) {
-		for Event in Events {
-			Add(&Event.Variant, &Event.Wire);
-		}
+	for Row in Common::IPC::Descriptor::Table::Channels() {
+		Add(Row.Variant, Row.Wire);
 	}
 
 	Wires { Map, Pins: BBTreeMap::new() }
 }
 
-/// Build the wire table and derive the ARRT module pins from the Mountain
-/// dispatcher source (`Dispatch::Pins`), walking `Handler_Root` for the module
-/// paths under the ARRT handler tree.
+/// Build the wire table and attach Descriptor-derived handler-target pins.
 ///
 /// # Errors
 ///
-/// Returns the dispatcher refusal (ambiguous wire, no exact wire for a
-/// dispatched module, or unparseable dispatcher source).
-pub fn Derived(
-	Vocabulary_Path: &Path,
+/// Returns the Descriptor target refusal (malformed target or one module
+/// pinned to two different wires).
+pub fn Derived(Vocabulary_Path: &Path) -> Result<Wires, String> {
+	let mut Table = Fn(Vocabulary_Path);
 
-	Channel: &str,
-
-	Dispatcher: &str,
-
-	Handler_Root: &Path,
-) -> Result<Wires, String> {
-	let mut Table = Fn(Vocabulary_Path, Channel);
-
-	let mut Modules: Vec<String> = Vec::new();
-
-	Walk(Handler_Root, Handler_Root, &mut Modules);
-
-	Modules.sort();
-
-	Modules.dedup();
-
-	let Pins = super::Dispatch::Pins(
-		Dispatcher,
-		Vocabulary_Path,
-		&Modules,
-		&|Module| Table.Resolve(Module),
-	)?;
-
-	Table.Pins = Pins;
+	Table.Pins = super::Dispatch::Pins()?;
 
 	Ok(Table)
 }
@@ -205,50 +175,10 @@ fn Walk_Vocabulary(
 	Ok(())
 }
 
-/// Collect the `::`-joined module path of every `.rs` file under `Directory`.
-fn Walk(Directory: &Path, Root: &Path, Out: &mut Vec<String>) {
-	let Ok(Entries) = std::fs::read_dir(Directory) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		if Path.is_dir() {
-			Walk(&Path, Root, Out);
-
-			continue;
-		}
-
-		if Path.extension().and_then(|Each| Each.to_str()) != Some("rs") {
-			continue;
-		}
-
-		let Ok(Relative) = Path.strip_prefix(Root) else {
-			continue;
-		};
-
-		let Stem = Relative.with_extension("");
-
-		let Segments: Vec<String> = Stem
-			.components()
-			.filter_map(|Each| Each.as_os_str().to_str().map(str::to_string))
-			.collect();
-
-		if !Segments.is_empty() {
-			Out.push(Segments.join("::"));
-		}
-	}
-}
-
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Handler::{
-	Extract::{
-		Read::Normalise::Fn as Normalise,
-		Record::Wires::RecordWires as Wires,
-	},
-	Project::{Handler, Wire},
+	Extract::{Read::Normalise::Fn as Normalise, Record::Wires::RecordWires as Wires},
 };

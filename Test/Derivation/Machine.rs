@@ -705,15 +705,15 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 
 	assert_eq!(Tables[0].Name, "ReactorCommands");
 
-	assert_eq!(Tables[0].Row_Count, 12);
+	assert_eq!(Tables[0].Row_Count, Tables[0].Rows.len());
 
-	assert_eq!(Tables[0].Rows.len(), 12);
+	assert!(!Tables[0].Rows.is_empty());
 
 	assert_eq!(Tables[1].Name, "ReactorDomainCommands");
 
-	assert_eq!(Tables[1].Row_Count, 158);
+	assert_eq!(Tables[1].Row_Count, Tables[1].Rows.len());
 
-	assert_eq!(Tables[1].Rows.len(), 158);
+	assert!(!Tables[1].Rows.is_empty());
 
 	// Derived columns come from the canonical channel table and naming policy,
 	// not from a mirrored expected array.

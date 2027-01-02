@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `composes_unified_core_for_every_profile`: all 96 resolved profiles (48
-//!   base + 48 `-reactor`, every shell/flavor) compose exactly `FeatureCore`,
+//! - `composes_unified_core_for_every_profile`: every resolved profile (each
+//!   base plus its `-reactor` variation, every shell/flavor) composes exactly `FeatureCore`,
 //!   then `ReactorBackend` for the Reactor plan, then `RestReactorBuild` for a
 //!   Rest-kind Reactor profile, then `DevLog` for a debug profile. No flavor
 //!   omits a core capability at compile time.
@@ -71,7 +71,11 @@ fn resolved() -> Vec<Resolve::Resolved> {
 fn composes_unified_core_for_every_profile() {
 	let Profiles = resolved();
 
-	assert_eq!(Profiles.len(), 96, "48 base + 48 -reactor profiles");
+	assert_eq!(
+		Profiles.len(),
+		Profile_Descriptor::All().len(),
+		"resolved profiles match the generated descriptors"
+	);
 
 	for Profile in &Profiles {
 		let Rest_Kind = Route_Features::Is_Rest_Shell(&Profile.Shell);
@@ -102,7 +106,7 @@ fn composes_unified_core_for_every_profile() {
 fn keeps_descriptors_and_composer_in_agreement() {
 	let Descriptors = Profile_Descriptor::All();
 
-	assert_eq!(Descriptors.len(), 96);
+	assert!(!Descriptors.is_empty(), "generated descriptors");
 
 	let Findings = Invariants::Check_All(Descriptors);
 

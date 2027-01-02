@@ -14,7 +14,10 @@
 //!   `Hosted::Digest::Bytes` (in-memory determinism only; never written).
 //! - `Stamp` / `Certificate_JSON`: canonical `Land.Certificate/1` provenance
 //!   keyed by the engine's `Machine::Key_Of::<Domain>`; the certificate is the
-//!   only artifact emitted by the FeatureMatrix domain.
+//!   only artifact emitted by the FeatureMatrix domain. Input entries and hashes
+//!   come from the canonical SourceInventory file-fact owner
+//!   (`SourceInventory::File_Facts::Fingerprint_Files`/`Digest_Row`/`Missing_Row`),
+//!   preserving the declared fixed order and byte-identical digest rows.
 //!
 //! ## Limits
 //!
@@ -153,42 +156,26 @@ pub fn Stamp(
 		Certificate,
 	);
 
-	let Missing = |Path: &str| {
-		DigestRow {
-			Path: Path.to_string(),
-
-			Kind: String::from("Missing"),
-
-			SHA256: String::new(),
-
-			Bytes: 0,
-
-			Policy: String::new(),
-		}
-	};
-
 	let mut Inputs: Vec<DigestRow> = Vec::new();
 
-	for Relative in ::FeatureMatrix::Contract::FingerprintFiles {
+	let Fingerprint_Files = crate::Derivation::SourceInventory::File_Facts::Fingerprint_Files(
+		&Input.Root,
+		::FeatureMatrix::Contract::FingerprintFiles,
+		::FeatureMatrix::Contract::FingerprintDirectories,
+	);
+
+	for Relative in Fingerprint_Files {
 		Inputs.push(
-			DigestRow::From_File(&Input.Root, Relative)
-				.unwrap_or_else(|_| Missing(Relative)),
+			crate::Derivation::SourceInventory::File_Facts::Digest_Row(
+				&Input.Root,
+				Relative.as_str(),
+			)
+			.unwrap_or_else(|_| {
+				crate::Derivation::SourceInventory::File_Facts::Missing_Row(
+					Relative.as_str(),
+				)
+			}),
 		);
-	}
-
-	for Relative in ::FeatureMatrix::Contract::FingerprintDirectories {
-		let Files = crate::FeatureCore::Contract::Directory_Files(
-			&Input.Root,
-			Relative,
-		)
-		.unwrap_or_default();
-
-		for File in Files {
-			Inputs.push(
-				DigestRow::From_File(&Input.Root, &File)
-					.unwrap_or_else(|_| Missing(&File)),
-			);
-		}
 	}
 
 	Certificate.Inputs = Inputs;

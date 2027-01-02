@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: committed extra artifact rows.
+//! - `Fn`: committed extra artifact rows; rows whose only renderer is their
+//!   `Source` have their `Renderers` slice computed from `Source` by the owner resolver.
 //!
 //! ## Limits
 //!
@@ -102,9 +103,7 @@ pub fn Fn() -> &'static [Extra_Artifact] {
 
 				Gate: "derivations",
 
-				Renderers: &[
-					"Element/Rest/Configuration/Source/Fact/Upstream/TauriConfig.rs",
-				],
+				Renderers: &[],
 
 				Mechanism: Mechanism::Config,
 
@@ -263,9 +262,7 @@ pub fn Fn() -> &'static [Extra_Artifact] {
 
 				Gate: "ownership",
 
-				Renderers: &[
-					"Element/Mountain/Configuration/Source/Library.rs",
-				],
+				Renderers: &[],
 
 				Mechanism: Mechanism::Config,
 
@@ -305,9 +302,7 @@ pub fn Fn() -> &'static [Extra_Artifact] {
 
 				Gate: "ownership",
 
-				Renderers: &[
-					"Element/Mountain/Configuration/Source/Command/Registry.rs",
-				],
+				Renderers: &[],
 
 				Mechanism: Mechanism::Config,
 
@@ -347,9 +342,7 @@ pub fn Fn() -> &'static [Extra_Artifact] {
 
 				Gate: "ownership",
 
-				Renderers: &[
-					"Element/Mountain/Configuration/Source/Environment/Language/ReactorProviders/Providers/Catalog.rs",
-				],
+				Renderers: &[],
 
 				Mechanism: Mechanism::Config,
 
@@ -394,9 +387,7 @@ pub fn Fn() -> &'static [Extra_Artifact] {
 
 				Gate: "facts",
 
-				Renderers: &[
-					"Element/Rest/Configuration/Source/Fact/Upstream/VSCodeSchema/Write.rs",
-				],
+				Renderers: &[],
 
 				Mechanism: Mechanism::Quote,
 
@@ -438,9 +429,7 @@ pub fn Fn() -> &'static [Extra_Artifact] {
 
 				Gate: "derivations",
 
-				Renderers: &[
-					"Element/Maintain/Configuration/Source/Registry/Projection.rs",
-				],
+				Renderers: &[],
 
 				Mechanism: Mechanism::Config,
 
@@ -449,7 +438,26 @@ pub fn Fn() -> &'static [Extra_Artifact] {
 		},
 	];
 
-	ROWS
+	static RESOLVED: std::sync::OnceLock<Vec<Extra_Artifact>> =
+		std::sync::OnceLock::new();
+
+	RESOLVED
+		.get_or_init(|| {
+			ROWS
+				.iter()
+				.map(|Row| {
+					let mut Row = *Row;
+
+					if Row.Ledger.Renderers.is_empty() && !Row.Ledger.Source.is_empty() {
+						Row.Ledger.Renderers =
+							crate::Generator::Source_Renderers::Fn(Row.Ledger.Source);
+					}
+
+					Row
+				})
+				.collect()
+		})
+		.as_slice()
 }
 
 use crate::Artifact::Extra_Artifact::Struct as Extra_Artifact;

@@ -12,7 +12,7 @@
 //!
 //! - Nothing at this level: declaration file; `Extract` owns the parse and
 //!   `Project` owns the record; `Extract::Record::Dispatch` owns the derived
-//!   dispatcher pins and helper classification.
+//!   Common Descriptor handler-target pins and helper classification.
 //!
 //! Schema index: `Handler` declares the extraction and its record.
 

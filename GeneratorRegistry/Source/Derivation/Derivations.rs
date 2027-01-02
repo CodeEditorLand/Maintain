@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: committed derivation rows with generator-section projection.
+//! - `Fn`: committed derivation rows with generator-section projection; artifact
+//!   rows whose only renderer is their `Source` compute their `Renderers` slice
+//!   from `Source` by the owner resolver.
 //!
 //! ## Limits
 //!
@@ -181,9 +183,7 @@ pub fn Fn() -> &'static [Derivation] {
 
 				Gate: "service-graph",
 
-				Renderers: &[
-					"Element/Maintain/Configuration/Source/Derivation/ServiceGraph.rs",
-				],
+				Renderers: &[],
 
 				Mechanism: Mechanism::Config,
 
@@ -244,9 +244,7 @@ pub fn Fn() -> &'static [Derivation] {
 
 				Gate: "FeatureMatrixCheck",
 
-				Renderers: &[
-					"Element/Maintain/Configuration/Source/FeatureMatrix/Derive.rs",
-				],
+				Renderers: &[],
 
 				Mechanism: Mechanism::Config,
 
@@ -514,9 +512,7 @@ pub fn Fn() -> &'static [Derivation] {
 
 				Gate: "derivations",
 
-				Renderers: &[
-					"Substrate/Store/Source/Build/Freeze/Platform/Derivation.rs",
-				],
+				Renderers: &[],
 
 				Mechanism: Mechanism::Config,
 
@@ -589,9 +585,7 @@ pub fn Fn() -> &'static [Derivation] {
 
 				Gate: "tauri-surface",
 
-				Renderers: &[
-					"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
-				],
+				Renderers: &[],
 
 				Mechanism: Mechanism::Quote,
 
@@ -645,9 +639,7 @@ pub fn Fn() -> &'static [Derivation] {
 
 				Gate: "build-config",
 
-				Renderers: &[
-					"Element/Maintain/Configuration/Source/Tools/Derive.rs",
-				],
+				Renderers: &[],
 
 				Mechanism: Mechanism::Config,
 
@@ -757,9 +749,7 @@ pub fn Fn() -> &'static [Derivation] {
 
 				Gate: "facts",
 
-				Renderers: &[
-					"Element/Maintain/Configuration/Source/Derivation/RestFacts.rs",
-				],
+				Renderers: &[],
 
 				Mechanism: Mechanism::Config,
 
@@ -989,9 +979,7 @@ pub fn Fn() -> &'static [Derivation] {
 
 				Gate: "ReactorDescriptorsCheck",
 
-				Renderers: &[
-					"Element/Maintain/Configuration/Source/Derivation/ReactorDescriptors.rs",
-				],
+				Renderers: &[],
 
 				Mechanism: Mechanism::Config,
 
@@ -1117,9 +1105,7 @@ pub fn Fn() -> &'static [Derivation] {
 
 				Gate: "TestBuildContractCheck",
 
-				Renderers: &[
-					"Element/Maintain/Configuration/Source/Derivation/TestBuild.rs",
-				],
+				Renderers: &[],
 
 				Mechanism: Mechanism::Config,
 
@@ -1234,9 +1220,7 @@ pub fn Fn() -> &'static [Derivation] {
 
 				Gate: "StateAuthorityCheck",
 
-				Renderers: &[
-					"Element/Maintain/StateAuthority/Source/Library.rs",
-				],
+				Renderers: &[],
 
 				Mechanism: Mechanism::Syntactic,
 
@@ -1458,6 +1442,11 @@ pub fn Fn() -> &'static [Derivation] {
 
 					if Row.Section == Section::Generators {
 						Row.Ledger = Generator_Ledger(Row.ID);
+					}
+
+					if Row.Ledger.Renderers.is_empty() && !Row.Ledger.Source.is_empty() {
+						Row.Ledger.Renderers =
+							crate::Generator::Source_Renderers::Fn(Row.Ledger.Source);
 					}
 
 					Row

@@ -5,16 +5,16 @@
 //! - `Fn(LandRoot:&Path) -> Type<Artefact::SyncArtefact>`: walk the Mountain
 //!   handler tree, read every handler export (`pub async fn handle_*`, and the
 //!   ARRT `pub [async] fn Fn` / `Route` exports classified by
-//!   dispatcher-derived pins and vocabulary/channel resolution) through
+//!   Descriptor-derived handler-target pins and vocabulary/channel resolution) through
 //!   `DeriveHandler::Handler::Extract::Read::Join::Fn`, validate the derived
 //!   module rows through `Handler::ModuleSchema`, sort the rows by wire name
 //!   and render the typed Rust `HandlerRegistry.rs` table.
 //! - `MUST` derive the rows from
 //!   `DeriveHandler::Handler::Extract::Read::Join::Fn`, never from a regex over
 //!   the file text (mechanism: the one extract call).
-//! - `MUST` fail on a dispatched ARRT module whose wire is ambiguous or has no
-//!   exact wire and no vocabulary/channel match (mechanism:
-//!   `WireTable::Derived`).
+//! - `MUST` verify every Descriptor `HandlerSignature` target resolves to
+//!   exactly one extracted export with the matching wire (mechanism:
+//!   `Dispatch::Verify_Targets`).
 //! - `MUST` sort by `WireName` so the output is independent of walk order
 //!   (mechanism: `sort_by`).
 //! - `MUST` fail on an unreadable file (mechanism: `Read::Fn`).
@@ -23,7 +23,7 @@
 //!
 //! ## Limits
 //!
-//! - The ARRT wire name resolves through dispatcher-derived pins
+//! - The ARRT wire name resolves through Descriptor-derived pins
 //!   (`Extract::Record::Dispatch::Pins`) first, then
 //!   `Store::Foundation::Vocabulary::IPC` and `Common::IPC::Channel` by
 //!   normalised module name; a module exporting `Fn`/`Route` that is neither
@@ -43,26 +43,8 @@ pub fn Fn(
 
 	let Paths = ::Runtime::Walk::Source::Fn(&Directory);
 
-	let Channel_Text = super::super::super::Read::Fn(
-		&LandRoot.join(super::Constants::Channel::Const),
-	)?;
-
-	let Dispatcher_Path = LandRoot
-		.join(::DeriveHandler::Handler::Extract::Record::Dispatch::Dispatcher);
-
-	let Dispatcher_Text =
-		std::fs::read_to_string(&Dispatcher_Path).map_err(|Why| {
-			RuntimeErrorEnum::Manifest(format!(
-				"handler: cannot read `{}`: {Why}",
-				Dispatcher_Path.display()
-			))
-		})?;
-
 	let Wires = ::DeriveHandler::Handler::Extract::Record::WireTable::Derived(
 		&LandRoot.join(super::Constants::Vocabulary::Const),
-		&Channel_Text,
-		&Dispatcher_Text,
-		&Directory,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
 
@@ -91,11 +73,14 @@ pub fn Fn(
 	let mut Found: Vec<Record::ProjectHandlerRow> =
 		PerFile.into_iter().flatten().collect();
 
+	::DeriveHandler::Handler::Extract::Record::Dispatch::Verify_Targets(&Found)
+		.map_err(RuntimeErrorEnum::Manifest)?;
+
 	Found.sort_by(|Left, Right| Left.WireName.cmp(&Right.WireName));
 
 	let Module_Rows = super::ModuleSchema::Rows(
 		&Found,
-		::DeriveHandler::Handler::Extract::Record::Dispatch::Dispatcher,
+		::DeriveHandler::Handler::Extract::Record::Dispatch::Source,
 	);
 
 	super::ModuleSchema::Validate_Rows(&Module_Rows)

@@ -30,6 +30,12 @@
 //!   the derived `Tests` rows (also published as redb `SourceInventory`
 //!   `Test/<Path>#<Name>` rows): typed references grouped by `TestKind`,
 //!   resolution and fail-closed anchor validation for registry rows and tests.
+//! - `File_Facts` is the canonical file path/byte/hash fact projection: one
+//!   `Hosted::Scan::File::Digest`/`Text` engine (the same used for Snapshot
+//!   `FileRow.Digest`/`Bytes`), certificate `File`/`Missing` digest rows,
+//!   directory file lists and ordered fingerprint input lists, plus Snapshot
+//!   `FileRow` lookup; FeatureCore directory fingerprints, FeatureMatrix
+//!   certificate inputs and Ownership digest/read consumers build on it.
 //! - `Output` carries the snapshot, its canonical `Hosted::Digest::Rows` digest
 //!   and every row-family count; `Encode`/`Decode` persist the typed output for
 //!   the shared derivation cache and no generated Rust/TS data shard is emitted.
@@ -54,6 +60,8 @@ pub mod Cargo;
 pub mod Crates;
 
 pub mod Finalize;
+
+pub mod File_Facts;
 
 pub mod Docs;
 

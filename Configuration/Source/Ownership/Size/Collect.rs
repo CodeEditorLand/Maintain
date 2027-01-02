@@ -419,7 +419,7 @@ fn Contains_Redb(Directory: &Path) -> bool {
 	let Options = ::ValidateModel::Repository::Walk_Options {
 		Extensions: Some(&[".redb"]),
 
-		Ignore_Directories: Hosted::Scan::Policy::Minimal.Skip_Directories(),
+		Ignore_Directories: Hosted::Scan::Policies::Policy::Minimal.Skip_Directories(),
 
 		Ignore_File: None,
 

@@ -45,7 +45,7 @@ pub(crate) fn Fn(Root: &std::path::Path) -> Result<String, String> {
 
 	Entries.dedup_by(|Left, Right| Left.0 == Right.0);
 
-	let mut Stream = Hosted::Digest::Fnv64::Fnv64ValueRow::New();
+	let mut Stream = Hosted::Digest::Fnv64::Value::Fnv64ValueRow::New();
 
 	Stream.Update(b"land.wind-ipc/1\n");
 

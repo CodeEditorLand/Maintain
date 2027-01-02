@@ -99,7 +99,7 @@ pub fn Snapshot_Cached(
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions: &["rs", "ts"],
 
-		Skip_Directories: Hosted::Scan::Policy::Source_Tree.Skip_Directories(),
+		Skip_Directories: Hosted::Scan::Policies::Policy::Source_Tree.Skip_Directories(),
 
 		Refuse_Errors: true,
 

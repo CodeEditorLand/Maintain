@@ -27,7 +27,7 @@
 use std::path::{Path, PathBuf};
 
 /// Directory names never scanned by the Container/Carrier validators.
-pub const Ignore_Directories: &[&str] = Hosted::Scan::Policy::Carrier_Source.Skip_Directories();
+pub const Ignore_Directories: &[&str] = Hosted::Scan::Policies::Policy::Carrier_Source.Skip_Directories();
 
 /// One scanned source file with its repository-relative path.
 #[derive(Debug, Clone)]

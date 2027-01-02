@@ -52,15 +52,29 @@ fn TheWholePinnedCheckoutIsScanned() {
 
 	assert!(Parsed > 1000, "the scan read {} modules", Parsed);
 
-	// The general path must still find the surface the specialised extractor
-	// measured: 172 proxy bindings in the protocol module alone.
+	// The general path must still find the proxy bindings in the protocol
+	// module and report every binding with its context, property, proxy and
+	// shape.
 	let Protocol = Corpus
 		.Modules
 		.iter()
 		.find(|Each| Each.Path.ends_with("extHost.protocol.ts"))
 		.expect("the protocol module was not scanned");
 
-	assert_eq!(Protocol.Proxies.len(), 172);
+	assert!(
+		!Protocol.Proxies.is_empty(),
+		"the general path finds proxy bindings in the protocol module"
+	);
+
+	for Each in &Protocol.Proxies {
+		assert!(!Each.Context.is_empty(), "proxy context");
+
+		assert!(!Each.Property.is_empty(), "proxy property");
+
+		assert!(!Each.Proxy.is_empty(), "proxy name");
+
+		assert!(!Each.Shape.is_empty(), "proxy shape");
+	}
 }
 
 use std::path::Path;

@@ -23,7 +23,7 @@
 //! - Does not guarantee delivery: a non-zero `curl` exit is reported as
 //!   `Enum::Command`, and an HTTP error status is not inspected.
 //! - PostHog is decommissioned; only OTLP (`Pipe`, default
-//!   `Common::Telemetry::Configuration::Default_Pipe` + `/v1/traces`) is sent.
+//!   `Common::Telemetry::Configuration::Defaults::Default_Pipe` + `/v1/traces`) is sent.
 //!
 //! Because: this crate has no HTTP client, so the payload builder is native
 //! and the transport stays behind the one command seam.
@@ -69,7 +69,7 @@ pub fn Fn(
 	let Endpoint = match M!(Environment |> Key("Pipe")) {
 		Some(Pipe) if !Pipe.is_empty() => Pipe.clone(),
 
-		_ => format!("{}/v1/traces", Common::Telemetry::Configuration::Default_Pipe),
+		_ => format!("{}/v1/traces", Common::Telemetry::Configuration::Defaults::Default_Pipe),
 	};
 
 	let Trace = crate::Script::Build::Capture::Support::TraceID::Fn();

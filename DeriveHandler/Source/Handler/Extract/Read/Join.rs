@@ -11,7 +11,7 @@
 //!   owns the shared contract.
 
 /// Read every handler symbol in one Rust module, resolving ARRT wires
-/// through the dispatcher-derived pins or the vocabulary/channel table, and
+/// through the Descriptor-derived pins or the vocabulary/channel table, and
 /// treating a module with neither as a derived helper leaf.
 ///
 /// # Errors

@@ -190,6 +190,9 @@ pub fn Join(Root: &Path, Relative: &str) -> PathBuf {
 /// Collect every file below one fingerprint directory as sorted
 /// repository-relative forward-slashed paths.
 ///
+/// Delegates to the canonical SourceInventory file-fact directory walker
+/// (`Derivation::SourceInventory::File_Facts::Directory_Files`).
+///
 /// # Errors
 ///
 /// Returns a message naming the directory when it cannot be read.
@@ -198,37 +201,5 @@ pub fn Directory_Files(
 
 	Relative: &str,
 ) -> Result<Vec<String>, String> {
-	let Directory = Join(Root, Relative);
-
-	let Options = Hosted::Scan::Options::ScanOptionsRow {
-		Extensions: &[],
-
-		Suffixes: &[],
-
-		Skip_Directories: &[],
-
-		Skip_Directory_Prefix: &[],
-
-		Skip_File: None,
-
-		Excluded: &[],
-
-		Root: None,
-
-		Max_Bytes: None,
-
-		Follow_Links: true,
-
-		Refuse_Errors: true,
-	};
-
-	let mut Files: Vec<PathBuf> =
-		Hosted::Scan::Files::Try(&Directory, &Options)?;
-
-	Files.sort();
-
-	Ok(Files
-		.into_iter()
-		.map(|At| Hosted::Path::Relative_Or::Fn(Root, &At))
-		.collect())
+	crate::Derivation::SourceInventory::File_Facts::Directory_Files(Root, Relative)
 }

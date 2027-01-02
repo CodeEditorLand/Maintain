@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: committed generator rows.
+//! - `Fn`: committed generator rows; rows whose only renderer is their `Source`
+//!   have their `Renderers` slice computed from `Source` by the owner resolver.
 //!
 //! ## Limits
 //!
@@ -792,9 +793,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "",
 
-			Renderers: &[
-				"Element/Mountain/Composition/Configuration/Source/Config/Environment.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Config,
 
@@ -841,9 +840,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "",
 
-			Renderers: &[
-				"Element/Mountain/Composition/Configuration/Source/Model.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Quote,
 
@@ -891,9 +888,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "",
 
-			Renderers: &[
-				"Element/Mountain/Composition/Configuration/Source/Model.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Quote,
 
@@ -945,9 +940,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "",
 
-			Renderers: &[
-				"Element/Mountain/Composition/Configuration/Source/Config/Cfg.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Config,
 
@@ -996,9 +989,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "",
 
-			Renderers: &[
-				"Element/Mountain/Composition/Configuration/Source/Fact/Agent/Fn.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Quote,
 
@@ -1041,9 +1032,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "",
 
-			Renderers: &[
-				"Element/Mountain/Composition/Configuration/Source/Fact/Constants/Fn.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Quote,
 
@@ -1086,9 +1075,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "",
 
-			Renderers: &[
-				"Element/Mountain/Composition/Configuration/Source/Fact/TauriConfig/Fn.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Quote,
 
@@ -1131,9 +1118,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "",
 
-			Renderers: &[
-				"Element/Mountain/Composition/Configuration/Source/Fact/Lifecycle/Fn.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Quote,
 
@@ -1179,9 +1164,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "",
 
-			Renderers: &[
-				"Element/Mountain/Composition/Configuration/Source/Registry.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Quote,
 
@@ -1287,9 +1270,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "",
 
-			Renderers: &[
-				"Element/Mountain/Composition/Configuration/Source/Registry.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Quote,
 
@@ -1332,9 +1313,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "",
 
-			Renderers: &[
-				"Element/Mountain/Composition/Configuration/Source/Fact/Commands/Fn.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Quote,
 
@@ -1391,9 +1370,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "",
 
-			Renderers: &[
-				"Element/Mountain/Composition/Configuration/Source/Tauri/Configure_Tauri.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Config,
 
@@ -1737,7 +1714,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "Endpoint",
 
-			Renderers: &["Element/Maintain/CodegenEndpoint/Source/Endpoint.rs"],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Quote,
 
@@ -1801,9 +1778,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "SkyBridgeAdapters",
 
-			Renderers: &[
-				"Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Syntactic,
 
@@ -1972,9 +1947,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "URISchemeRegistry",
 
-			Renderers: &[
-				"Element/Maintain/CodegenURISchemeRegistry/Source/URISchemeRegistry.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Quote,
 
@@ -2035,9 +2008,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "TerminalRegistry",
 
-			Renderers: &[
-				"Element/Maintain/CodegenTerminalRegistry/Source/TerminalRegistry.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Quote,
 
@@ -2159,9 +2130,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "ValueConverters",
 
-			Renderers: &[
-				"Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Quote,
 
@@ -2279,9 +2248,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Verb: "PathLayout",
 
-			Renderers: &[
-				"Element/Maintain/CodegenPathLayout/Source/PathLayout.rs",
-			],
+			Renderers: &[],
 
 			Mechanism: Mechanism::Syntactic,
 
@@ -2528,7 +2495,26 @@ pub fn Fn() -> &'static [Generator] {
 		},
 	];
 
-	ROWS
+	static RESOLVED: std::sync::OnceLock<Vec<Generator>> =
+		std::sync::OnceLock::new();
+
+	RESOLVED
+		.get_or_init(|| {
+			ROWS
+				.iter()
+				.map(|Row| {
+					let mut Row = *Row;
+
+					if Row.Renderers.is_empty() {
+						Row.Renderers =
+							crate::Generator::Source_Renderers::Fn(Row.Source);
+					}
+
+					Row
+				})
+				.collect()
+		})
+		.as_slice()
 }
 
 use crate::Generator::Struct as Generator;

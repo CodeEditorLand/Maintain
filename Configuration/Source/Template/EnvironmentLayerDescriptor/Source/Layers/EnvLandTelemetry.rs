@@ -25,7 +25,7 @@ pub const Const: Layer = Layer {
 				Chunk::Entry {
 					Key: r#"Pipe"#,
 
-					Value: Common::Telemetry::Configuration::Default_Pipe,
+					Value: Common::Telemetry::Configuration::Defaults::Default_Pipe,
 
 					Active: true,
 				},
@@ -80,7 +80,7 @@ pub const Const: Layer = Layer {
 				),
 				Chunk::Entry {
 					Key: r#"Pipe"#,
-					Value: Common::Telemetry::Configuration::Default_Pipe,
+					Value: Common::Telemetry::Configuration::Defaults::Default_Pipe,
 					Active: true,
 				},
 				Chunk::Text(

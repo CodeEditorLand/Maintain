@@ -31,7 +31,11 @@ fn ShellsAndRouteOfReadTheReflectedRouteShellFact() {
 		"Shells() equals the typed RouteShell Variants"
 	);
 
-	assert_eq!(Reflected.len(), 10, "ten reflected shells");
+	assert_eq!(
+		Reflected.len(),
+		Common::Domain::RouteShell::Table::Const.len(),
+		"Shells() equals the canonical RouteShell Table rows"
+	);
 
 	assert_eq!(Route_Of("Browser"), "R1");
 

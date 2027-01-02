@@ -108,9 +108,9 @@ pub fn Audit(Root: &Path, Map: &mut super::Model::Map) {
 	}
 
 	for Producer in &Map.Producers {
-		let At = Root.join(&Producer.Source);
-
-		let Ok(Text) = Hosted::Scan::File::Text(&At) else {
+		let Ok(Text) =
+			crate::Derivation::SourceInventory::File_Facts::Text(Root, &Producer.Source)
+		else {
 			continue;
 		};
 

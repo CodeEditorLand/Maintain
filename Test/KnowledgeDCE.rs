@@ -189,8 +189,11 @@ fn ingest_reuses_the_rust_tables_and_compiled_descriptors() {
 
 	assert_eq!(Values.DefineTable[0].Define, "__DEV__");
 
-	// 96 compiled profile descriptors in name order, with the resolved env.
-	assert_eq!(Values.ProfileDescriptors.len(), 96);
+	// Compiled profile descriptors in name order, with the resolved env.
+	assert_eq!(
+		Values.ProfileDescriptors.len(),
+		LibraryMaintain::Build::Resolution::Profile_Descriptor::All().len()
+	);
 
 	assert_eq!(Values.ProfileDescriptors[0].Name, "bundler-preparation");
 
@@ -206,7 +209,10 @@ fn ingest_reuses_the_rust_tables_and_compiled_descriptors() {
 		Some("Mountain")
 	);
 
-	assert_eq!(Values.Overlays.len(), 18);
+	assert_eq!(
+		Values.Overlays.len(),
+		Common::Domain::Route::Overlays::Const.len()
+	);
 
 	assert_eq!(Values.ChannelRouteAlias.len(), 7);
 }
@@ -283,9 +289,23 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	let Plan = &First.Plan;
 
-	assert_eq!(Plan["Summary"]["Profiles"].as_u64(), Some(96));
+	let Ingested = Ingest::Fn(&root()).expect("ingest");
 
-	assert_eq!(Plan["Summary"]["Variants"].as_u64(), Some(672));
+	let Graph = Graph::Build(&Ingested.Values);
+
+	let Expected_Profiles = LibraryMaintain::Build::Resolution::Profile_Descriptor::All().len();
+
+	let Expected_Variants = Expected_Profiles * Graph.TierChangingOverlays.len();
+
+	assert_eq!(
+		Plan["Summary"]["Profiles"].as_u64(),
+		Some(Expected_Profiles as u64)
+	);
+
+	assert_eq!(
+		Plan["Summary"]["Variants"].as_u64(),
+		Some(Expected_Variants as u64)
+	);
 
 	let Capability_Count = ::FeatureCore::Registry::Capability::Capabilities::Fn().len();
 
@@ -319,7 +339,7 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	let Profiles = Plan["Profiles"].as_object().expect("profiles");
 
-	assert_eq!(Profiles.len(), 96);
+	assert_eq!(Profiles.len(), Expected_Profiles);
 
 	for (Name, Profile) in Profiles {
 		let Defines = &Profile["Defines"];
@@ -398,7 +418,10 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 		"{\"EmbeddedAssets\":true,\"SchemeAssets\":\"FileSystem\"}"
 	);
 
-	assert_eq!(Assets.as_object().map(|Each| Each.len()), Some(96));
+	assert_eq!(
+		Assets.as_object().map(|Each| Each.len()),
+		Some(Expected_Profiles)
+	);
 
 	let IPC_View = &Plan["Summary"]["ProfileIPCTiers"]["production-ipc"];
 
@@ -439,7 +462,7 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(
 		Plan["Summary"]["ProfileIPCTiers"].as_object().map(|Each| Each.len()),
-		Some(96)
+		Some(Expected_Profiles)
 	);
 
 	let Node_First = &Plan["Variants"]["production-ipc+NodeFirst"];
@@ -493,12 +516,15 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert!(!Shim_Branches.contains(&"shim:disabled"));
 
-	// 672 variants = 96 profiles x 7 tier-changing overlays.
-	assert_eq!(Plan["Variants"].as_object().map(|Each| Each.len()), Some(672));
+	// Variants = every profile x every tier-changing overlay.
+	assert_eq!(
+		Plan["Variants"].as_object().map(|Each| Each.len()),
+		Some(Expected_Variants)
+	);
 
 	assert_eq!(
 		First.Certificate["Metadata"]["Counts"]["Variants"].as_u64(),
-		Some(672)
+		Some(Expected_Variants as u64)
 	);
 
 	assert_eq!(

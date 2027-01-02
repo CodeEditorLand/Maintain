@@ -13,20 +13,20 @@ use std::{
 };
 
 use super::{
-	Build_Gc_Mode,
-	Build_Gc_Mode_From_Value,
-	Candidate,
-	Options,
-	Parse_Bytes,
-	Render_JSON,
-	Run_With_Probe,
-	Scope,
-	SectionReport,
-	Session_Pattern,
-	Trash_Directory,
-	Validate_Candidate,
-	Validate_Options,
-	Validate_Section_Report,
+	Gc_Mode::Enum as Build_Gc_Mode,
+	Build_Gc_Mode_From_Value::Fn as Build_Gc_Mode_From_Value,
+	Candidate::Struct as Candidate,
+	Options::Struct as Options,
+	Parse_Bytes::Fn as Parse_Bytes,
+	Render_JSON::Fn as Render_JSON,
+	Run_With_Probe::Fn as Run_With_Probe,
+	Scope::Enum as Scope,
+	SectionReport::Struct as SectionReport,
+	Session_Pattern::Const as Session_Pattern,
+	Trash_Directory::Const as Trash_Directory,
+	Candidate::Validate::Fn as Validate_Candidate,
+	Options::Validate::Fn as Validate_Options,
+	SectionReport::Validate::Fn as Validate_Section_Report,
 };
 
 fn TempDirectory(Name: &str) -> PathBuf {
@@ -80,7 +80,7 @@ fn Quiet_Options(Scope: Scope, Apply: bool) -> Options {
 	}
 }
 
-fn Run_Quiet(Root: &Path, Options: &Options) -> super::Report {
+fn Run_Quiet(Root: &Path, Options: &Options) -> super::Report::Struct {
 	let Probe = || Vec::<String>::new();
 
 	Run_With_Probe(Root, Options, &Probe)
@@ -420,7 +420,7 @@ fn ActiveBuildGuardRechecksImmediatelyBeforeDeleting() {
 #[test]
 fn ActiveProcessParsingExcludesOwnPID() {
 	assert_eq!(
-		super::Parse_Windows_Tasklist(
+		super::Parse_Windows_Tasklist::Fn(
 			concat!(
 				"\"cargo.exe\",\"4242\",\"Console\",\"1\",\"10,000 K\"\r\n",
 				"\"maintain.exe\",\"100\",\"Console\",\"1\",\"10,000 K\"\r\n",
@@ -999,7 +999,7 @@ fn RemoveCandidateRejectsPathOutsideExpectedParent() {
 
 	let RunDir = Target.join(Trash_Directory).join("run-test");
 
-	assert!(super::Remove_Candidate(&Target, &Candidate, &RunDir, 1).is_err());
+	assert!(super::Remove_Candidate::Fn(&Target, &Candidate, &RunDir, 1).is_err());
 
 	assert!(Outside.exists());
 
@@ -1105,7 +1105,7 @@ fn ParallelSizeScanMatchesSequentialDirectoryBytes() {
 
 	for Section in Sections {
 		for Candidate in &Section.Candidates {
-			let Sequential = super::DirBytes(&Candidate.Full);
+			let Sequential = super::DirBytes::Fn(&Candidate.Full);
 
 			assert_eq!(
 				Candidate.Bytes, Sequential,

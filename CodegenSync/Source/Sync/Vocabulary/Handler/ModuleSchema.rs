@@ -6,16 +6,16 @@
 //! - `HandlerModuleSchema`: canonical `Common::Notice::Kind` subject with typed
 //!   body `Row`, declared columns and `Validate`.
 //! - `Rows(Handlers, Evidence) -> Vec<Row>`: one row per derived ARRT handler
-//!   module (module path, wire, role `Handler`, evidence/source and owner
-//!   `Mountain`); `Instances` wraps them as
+//!   module (module path, wire, role `Handler`, Descriptor evidence/source and
+//!   owner `Mountain`); `Instances` wraps them as
 //!   `Common::Notice::Row<HandlerModuleSchema>`.
 //! - Refuses an incomplete row (mechanism: `Notice::Kind::Validate`).
 //!
 //! ## Limits
 //!
 //! - Derived projection only; the wire pins come from
-//!   `DeriveHandler::Handler::Extract::Record::Dispatch` and the vocabulary/
-//!   channel table, never a hand table.
+//!   `DeriveHandler::Handler::Extract::Record::Dispatch` (Common Descriptor
+//!   handler targets) and the vocabulary/channel table, never a hand table.
 
 /// Typed handler-module row.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -29,7 +29,7 @@ pub struct Row {
 	/// Row role (`Handler`).
 	pub Role: String,
 
-	/// Source fact the wire came from (dispatcher path or vocabulary/channel).
+	/// Source fact the wire came from (Descriptor handler target or vocabulary/channel).
 	pub Evidence: String,
 
 	/// Owning plane.

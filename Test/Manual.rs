@@ -30,11 +30,16 @@ fn root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR
 fn catalog_covers_every_build_dimension() {
 	let Catalog = Catalog::Fn(&root()).expect("manual catalog");
 
+	let Descriptors = LibraryMaintain::Build::Resolution::Profile_Descriptor::All();
+
 	assert_eq!(
 		Catalog.Profiles.len(),
-		96,
-		"48 base route profiles plus 48 -reactor variations"
+		Descriptors.len(),
+		"catalog profiles match the generated route profile descriptors"
 	);
+
+	let Reactor_Descriptors =
+		Descriptors.iter().filter(|Each| Each.Reactor).count();
 
 	assert_eq!(
 		Catalog
@@ -42,13 +47,21 @@ fn catalog_covers_every_build_dimension() {
 			.iter()
 			.filter(|Each| Each.Name.ends_with("-reactor"))
 			.count(),
-		48,
-		"every base profile has a Reactor variation"
+		Reactor_Descriptors,
+		"every Reactor descriptor has its -reactor variation"
 	);
 
-	assert_eq!(Catalog.Presets.len(), 23, "23 route presets");
+	assert_eq!(
+		Catalog.Presets.len(),
+		Common::Domain::Route::Presets::Const::Const.len(),
+		"catalog presets match the canonical Common route presets"
+	);
 
-	assert_eq!(Catalog.Shells.len(), 10, "10 shell variants");
+	assert_eq!(
+		Catalog.Shells.len(),
+		Common::Domain::RouteShell::Table::Const.len(),
+		"catalog shells match the canonical RouteShell table"
+	);
 
 	assert_eq!(
 		Catalog.Flavors.len(),

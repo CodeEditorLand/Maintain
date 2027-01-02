@@ -17,7 +17,7 @@ fn Cache_Layout_Rows_Reflect_Shared_Collect_Gc() {
 		Hosted::Cache::Layout::Kind::Stage,
 	);
 
-	let Limits = Hosted::Cache::Limits {
+	let Limits = Hosted::Cache::Limits::Limits {
 		Max_Entries: 1,
 
 		Max_Age: None,
@@ -25,7 +25,7 @@ fn Cache_Layout_Rows_Reflect_Shared_Collect_Gc() {
 		Max_Bytes: None,
 
 		Temp_Grace: std::time::Duration::ZERO,
-		..Hosted::Cache::Limits::default()
+		..Hosted::Cache::Limits::Limits::default()
 	};
 
 	let Manager = Hosted::Cache::Manager::Manager::New(

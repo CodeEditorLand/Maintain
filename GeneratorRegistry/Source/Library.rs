@@ -12,8 +12,10 @@
 //!   `Emission_Exemptions()`, `Emission_Baselines()`, `Generators()`,
 //!   `Derivations()`, `Other_Artifacts()`, `Find_Derivation()` and
 //!   `CLI_Verbs()`. Generator and ledger rows carry `Renderers`, `Mechanism`
-//!   and `Language` metadata; typed `Emission_Exemption` and
-//!   `Emission_Baseline` rows drive the generation emission gate. A
+//!   and `Language` metadata; generator, artifact and derivation rows whose
+//!   only renderer is their `Source` compute that slice from `Source`. The
+//!   typed `Emission_Exemption` and `Emission_Baseline` tables are retired and
+//!   empty after task-179 removed the stale manual-emission ratchet. A
 //!   `Section::Generators` derivation row carries no authored ledger copy:
 //!   `Derivations()` resolves its `Ledger` projection from the single
 //!   `Generators()` row with the same id, so generator ledger data is authored
@@ -27,15 +29,15 @@
 //! - `Owner`: `Struct`, `Owners::Fn`, `Validate::Fn`, `As_Container`, `Kind`, `Type`.
 //! - `Ledger`: `Section::Enum`, `Schema::Const`, `Generation::Const`, `Ledger_Finding`
 //!   (row), `Ledger_Row` (row, with `Empty::Const`), `Findings::Fn`, `Overlaps::Fn`.
-//! - `Generator`: `Struct`, `Generators::Fn`, `Mechanism::Enum`, `Language::Enum`,
-//!   `Generator_Source_Directories::Fn`, `Find_Generator_By_Verb::Fn`, `Validate::Fn`,
-//!   `As_Container`, `Kind`, `Type`.
+//! - `Generator`: `Struct`, `Generators::Fn`, `Source_Renderers::Fn`, `Mechanism::Enum`,
+//!   `Language::Enum`, `Generator_Source_Directories::Fn`, `Find_Generator_By_Verb::Fn`,
+//!   `Validate::Fn`, `As_Container`, `Kind`, `Type`.
 //! - `Derivation`: `Struct`, `Derivations::Fn`, `Derivation_Source_Directories::Fn`,
 //!   `Find_Derivation::Fn`, `Validate::Fn`, `As_Container`, `Kind`, `Type`.
 //! - `Artifact`: `Extra_Artifact` (row), `Other_Artifacts::Fn`.
 //! - `Emission`: `Emission_Pattern::Enum`, `Emission_Kind::Enum`,
 //!   `Emission_Exemption` (row), `Emission_Baseline` (row), `Emission_Exemptions::Fn`,
-//!   `Emission_Baselines::Fn`.
+//!   `Emission_Baselines::Fn` (both empty after task-179).
 //! - `Input`: `Input_Kind::Enum`, `Input_Declaration` (row), `Declare_File::Fn`,
 //!   `Declare_Owner::Fn`, `Declare_Digest::Fn`, `Derived::{Gate_Inputs, Registry_Base, Profile_Base, From_Path, Push}`.
 //! - `CLI`: `CLI_Kind::Enum`, `CLI_Verb` (row), `CLI_Verbs::Fn`.

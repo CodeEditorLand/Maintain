@@ -11,7 +11,7 @@
 //!   path-derived wire name.
 //! - `MUST` recognise the symbol by its syntax (`syn::ItemFn`, `pub`
 //!   visibility, name), never by regex (mechanism: `syn` visitor).
-//! - `MUST` treat an ARRT export that is neither dispatcher-pinned nor
+//! - `MUST` treat an ARRT export that is neither Descriptor-pinned nor
 //!   vocabulary/channel-resolvable as a derived helper leaf (skip it); no hand
 //!   skip list exists.
 //! - `MUST` keep the declaration order of the file (mechanism: `Vec`).
@@ -19,7 +19,8 @@
 //!   `Path` (mechanism: `Result`).
 //! - `MUST` refuse a dispatched ARRT module whose wire is ambiguous or has no
 //!   exact wire and no vocabulary/channel match (mechanism:
-//!   `Record::Dispatch::Pins` and `Join`'s `Result`).
+//!   `Record::Dispatch::Pins` (Common Descriptor handler targets) and `Join`'s
+//!   `Result`).
 //!
 //! ## Limits
 //!
@@ -29,9 +30,10 @@
 //!   `Wires` table built from `Store::Foundation::Vocabulary::IPC` and
 //!   `Common::IPC::Channel` by alphanumeric lower-case name (so
 //!   `LocalPTYCreateProcess` matches `Local_PTY_Create_Process`), trying the
-//!   whole module path and then each shorter suffix, with dispatcher-derived
-//!   pins (`Record::Dispatch::Pins`) winning over a suffix match; a module with
-//!   neither is a derived helper leaf rather than a path-derived wire.
+//!   whole module path and then each shorter suffix, with Descriptor-derived
+//!   pins (`Record::Dispatch::Pins`, from Common Descriptor handler targets)
+//!   winning over a suffix match; a module with neither is a derived helper
+//!   leaf rather than a path-derived wire.
 //! - Does not descend into trait default bodies or closures; only item
 //!   functions (including those nested in modules and `impl` blocks).
 //!

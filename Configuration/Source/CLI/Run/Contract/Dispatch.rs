@@ -466,7 +466,7 @@ pub fn Fn(Verb: Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 		}) => {
 			let Budget = match Budget {
 				Some(Text) => {
-					match ::ToolsCore::PruneIncremental::Parse_Bytes(&Text) {
+					match ::ToolsCore::PruneIncremental::Parse_Bytes::Fn(&Text) {
 						Ok(Bytes) => Some(Bytes),
 
 						Err(Cause) => {
@@ -480,7 +480,7 @@ pub fn Fn(Verb: Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 				None => None,
 			};
 
-			Clean::Fn(::ToolsCore::PruneIncremental::Options {
+			Clean::Fn(::ToolsCore::PruneIncremental::Options::Struct {
 				Scope: Operation,
 				Apply,
 				Force,

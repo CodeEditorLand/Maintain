@@ -26,22 +26,8 @@ fn Handler_Pinned_TextfileRead() {
 
 			Relative,
 
-			&HandlerExtract::Record::WireTable::Derived(
-				&crate::Support::LandRoot::Fn().join(
-					"Substrate/Store/Source/Foundation/Vocabulary.rs",
-				),
-
-				&crate::Support::Land::Fn(
-					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs"
-				),
-
-				&crate::Support::Land::Fn(
-					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
-				),
-
-				&std::path::PathBuf::from("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers")
-			)
-			.expect("the dispatcher pins derive")
+			&HandlerExtract::Record::WireTable::Derived(&crate::Support::LandRoot::Fn().join("Substrate/Store/Source/Foundation/Vocabulary.rs"))
+			.expect("descriptor handler pins derive")
 		)
 		.expect("the pinned handler parses with wires")
 		.iter()
@@ -66,4 +52,3 @@ fn Handler_Pinned_TextfileRead() {
 	);
 }
 
-use std::path::PathBuf;

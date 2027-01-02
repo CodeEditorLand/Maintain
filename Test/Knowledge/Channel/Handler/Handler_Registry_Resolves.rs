@@ -14,27 +14,8 @@ fn Handler_Registry_Resolves() {
 	let Vocabulary =
 		Root.join("../../Substrate/Store/Source/Foundation/Vocabulary.rs");
 
-	let Channel = std::fs::read_to_string(
-		Root.join("../Common/Configuration/Source/Workbench/IPC/Channel.rs"),
-	)
-	.expect("the channel table is readable");
-
-	let Land = Root.join("../..");
-
-	let Dispatcher = std::fs::read_to_string(
-		Land.join(HandlerExtract::Record::Dispatch::Dispatcher),
-	)
-	.expect("the Mountain dispatcher is readable");
-
-	let Wires = HandlerExtract::Record::WireTable::Derived(
-		&Vocabulary,
-		&Channel,
-		&Dispatcher,
-		&Land.join(
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers",
-		),
-	)
-	.expect("the dispatcher pins derive");
+	let Wires = HandlerExtract::Record::WireTable::Derived(&Vocabulary)
+		.expect("descriptor handler pins derive");
 
 	let Rows = DeriveTransport::Transport::Extract::Entry::Handlers::Fn(
 		&Root.join("../.."),

@@ -27,7 +27,8 @@
 //! ## Limits
 //!
 //! - The ARRT wire name resolves through dispatcher-derived pins
-//!   (`Extract::Record::Dispatch::Pins`) first, then
+//!   (`Extract::Record::Dispatch::Pins`, Common Descriptor handler targets)
+//!   first, then
 //!   `Store::Foundation::Vocabulary::IPC` and `Common::IPC::Channel` by
 //!   normalised module name; a module exporting `Fn`/`Route` that is neither
 //!   pinned nor resolvable is a derived helper leaf (no hand skip table).

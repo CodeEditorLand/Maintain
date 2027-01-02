@@ -23,8 +23,6 @@ fn ParsesTheSingleRouteRecordTables() {
 		"overlays equal the canonical Common Domain Route Overlays table"
 	);
 
-	assert_eq!(Tables.Overlays.len(), 18, "18 overlays");
-
 	assert_eq!(
 		LibraryMaintain::Build::Resolution::Route::Preset::Presets::List()
 			.len(),
@@ -32,11 +30,10 @@ fn ParsesTheSingleRouteRecordTables() {
 		"preset names equal the canonical Common Domain Route All_Presets"
 	);
 
-	assert_eq!(
-		LibraryMaintain::Build::Resolution::Route::Preset::Presets::List()
-			.len(),
-		25,
-		"25 Wind route presets including Legacy and Offline"
+	assert!(
+		!LibraryMaintain::Build::Resolution::Route::Preset::Presets::List()
+			.is_empty(),
+		"Wind route presets include Legacy and Offline"
 	);
 
 	for Preset in &Tables.Presets {

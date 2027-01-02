@@ -433,7 +433,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		let Walk_Options = Walk_Options {
 			Extensions: Some(Tree.Extensions),
 
-			Ignore_Directories: Hosted::Scan::Policy::Generated_And_Dist.Skip_Directories(),
+			Ignore_Directories: Hosted::Scan::Policies::Policy::Generated_And_Dist.Skip_Directories(),
 
 			Ignore_File: Some(&Ignore),
 
@@ -644,7 +644,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		let Walk_Options = Walk_Options {
 			Extensions: Some(Tree.Extensions),
 
-			Ignore_Directories: Hosted::Scan::Policy::Generated_And_Dist.Skip_Directories(),
+			Ignore_Directories: Hosted::Scan::Policies::Policy::Generated_And_Dist.Skip_Directories(),
 
 			Ignore_File: Some(&Ignore),
 

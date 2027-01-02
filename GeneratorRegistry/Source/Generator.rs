@@ -25,6 +25,9 @@ pub mod Language;
 
 pub mod Mechanism;
 
+/// computed one-source renderer lists for rows without renderer extras
+pub(crate) mod Source_Renderers;
+
 pub mod Validate;
 
 /// One generator row in the generation ledger (`Generators[]`).

@@ -265,7 +265,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Walk_Options = Walk_Options {
 		Extensions: Some(&[".rs"]),
 
-		Ignore_Directories: Hosted::Scan::Policy::Generated_Source.Skip_Directories(),
+		Ignore_Directories: Hosted::Scan::Policies::Policy::Generated_Source.Skip_Directories(),
 
 		Ignore_File: None,
 

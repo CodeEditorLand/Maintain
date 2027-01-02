@@ -109,7 +109,7 @@ fn Render_Node(
 
 			let mut Has_Stroke = false;
 
-			let mut Attributes: Vec<Hosted::HTML::Attribute::HTMLAttribute> =
+			let mut Attributes: Vec<Hosted::HTML::Elements::Attribute::HTMLAttribute> =
 				Vec::new();
 
 			for Attribute in Node.attributes() {
@@ -145,32 +145,32 @@ fn Render_Node(
 					Has_Opacity = true;
 				}
 
-				Attributes.push(Hosted::HTML::Attr::Fn(Name, &Value));
+				Attributes.push(Hosted::HTML::Elements::Attr::Fn(Name, &Value));
 			}
 
 			if Accent && !Has_Fill {
-				Attributes.push(Hosted::HTML::Attr::Fn("fill", &Recipe.Accent));
+				Attributes.push(Hosted::HTML::Elements::Attr::Fn("fill", &Recipe.Accent));
 			}
 
 			if Accent && !Has_Opacity {
 				if let Some(Opacity) = &Recipe.Accent_Opacity {
 					Attributes
-						.push(Hosted::HTML::Attr::Fn("fill-opacity", Opacity));
+						.push(Hosted::HTML::Elements::Attr::Fn("fill-opacity", Opacity));
 				}
 			}
 
 			if Accent_Stroke && !Has_Stroke {
 				Attributes
-					.push(Hosted::HTML::Attr::Fn("stroke", &Recipe.Accent));
+					.push(Hosted::HTML::Elements::Attr::Fn("stroke", &Recipe.Accent));
 			}
 
 			if Mark && !Has_Fill {
 				Attributes
-					.push(Hosted::HTML::Attr::Fn("fill", &Recipe.Mark_Fill));
+					.push(Hosted::HTML::Elements::Attr::Fn("fill", &Recipe.Mark_Fill));
 			}
 
 			if Mark && !Has_Opacity {
-				Attributes.push(Hosted::HTML::Attr::Fn(
+				Attributes.push(Hosted::HTML::Elements::Attr::Fn(
 					"fill-opacity",
 					&Recipe.Mark_Opacity,
 				));
@@ -182,15 +182,15 @@ fn Render_Node(
 				Children.push(Render_Node(Child, Variant, Recipe)?);
 			}
 
-			Ok(Hosted::HTML::Tag::Fn(
+			Ok(Hosted::HTML::Elements::Tag::Fn(
 				Node.tag_name().name(),
 				&Attributes,
-				&Hosted::HTML::Fragment::Fn(&Children),
+				&Hosted::HTML::Elements::Fragment::Fn(&Children),
 			))
 		},
 
 		roxmltree::NodeType::Text => {
-			Ok(Hosted::HTML::Text::Fn(Node.text().unwrap_or("")))
+			Ok(Hosted::HTML::Elements::Text::Fn(Node.text().unwrap_or("")))
 		},
 
 		roxmltree::NodeType::Comment => {

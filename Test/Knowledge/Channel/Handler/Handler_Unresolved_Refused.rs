@@ -1,15 +1,15 @@
-//! # Test::Knowledge::Channel::Handler::Handler_Unresolved_Refused: Derived dispatcher pins refuse ambiguous/no-wire arms and helper leaves are derived
+//! # Test::Knowledge::Channel::Handler::Handler_Unresolved_Refused: Descriptor handler pins and target verifier negative controls
 
-/// Derived dispatcher pins refuse a module pinned to two different wires and a
-/// dispatched module with no exact wire and no vocabulary match; an ARRT export
-/// that is neither pinned nor resolvable is a derived helper leaf (no hand
-/// skip list), and an explicit dispatcher pin resolves the module.
+/// The canonical Descriptor handler targets yield module pins; every
+/// HandlerSignature target resolves to exactly one extracted export, while a
+/// missing or duplicated export fails; an ARRT export that is neither pinned
+/// nor resolvable remains a derived helper leaf and an explicit pin resolves
+/// the module.
 #[test]
 fn Handler_Unresolved_Refused() {
 	let Base = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
 
-	let Empty =
-		HandlerExtract::Record::WireTable::Fn(std::path::Path::new(""), "");
+	let Empty = HandlerExtract::Record::WireTable::Fn(std::path::Path::new(""));
 
 	let Helper = HandlerExtract::Read::Join::Fn(
 		"pub async fn Fn() {}\n",
@@ -20,48 +20,84 @@ fn Handler_Unresolved_Refused() {
 
 	assert!(Helper.is_empty());
 
-	let Dispatcher = "Compositional::Trigger! { Match: command.as_str(), Rows: { \"one:wire\" => SomeHandler().await, \"two:wire\" => SomeHandler().await, } }";
+	let Pins = HandlerExtract::Record::Dispatch::Pins()
+		.expect("descriptor handler targets derive");
 
-	let Modules = vec!["Some::Handler".to_string()];
-
-	let Ambiguous = HandlerExtract::Record::Dispatch::Pins(
-		Dispatcher,
-		std::path::Path::new(""),
-		&Modules,
-		&|_| None,
+	assert_eq!(
+		Pins.get(&String::from("Dispatch::Commands::Execute")).map(String::as_str),
+		Some("commands:execute"),
+		"Descriptor HandlerSignature pins the handler module to its wire"
 	);
+
+	assert!(HandlerExtract::Record::Dispatch::Verify_Targets(&[]).is_err());
+
+	let Row = |Module: &str, FunctionName: &str, WireName: &str| {
+		HandlerExtract::Project::Handler::ProjectHandlerRow {
+			FunctionName: FunctionName.to_string(),
+			WireName: WireName.to_string(),
+			File: format!("Fixture/{Module}.rs"),
+			Module: Module.to_string(),
+		}
+	};
+
+	let mut Found = Vec::new();
+
+	for (Wire, Target, _Asyncness, _Context, _Arguments) in
+		Common::IPC::Descriptor::Table::Handler_Signatures()
+	{
+		let (Module, Export) = if Wire == "MountainIPCInvoke" {
+			(Target.to_string(), String::from("Fn"))
+		} else {
+			let (Module, Export) = Target
+				.rsplit_once("::")
+				.expect("handler target has module/export");
+			(Module.to_string(), Export.to_string())
+		};
+
+		Found.push(Row(&Module, &Export, Wire));
+	}
 
 	assert!(
-		Ambiguous.is_err(),
-		"two wires for one module must fail generation"
+		HandlerExtract::Record::Dispatch::Verify_Targets(&Found).is_ok(),
+		"every Descriptor handler target resolves to one extracted export"
 	);
 
-	let NoWire = "Compositional::Trigger! { Match: command.as_str(), Rows: { prefix if command.starts_with(\"x:\") => SomeHandler().await, } }";
+	let Missing = {
+		let mut Missing = Found.clone();
+		Missing.pop();
+		Missing
+	};
 
 	assert!(
-		HandlerExtract::Record::Dispatch::Pins(
-			NoWire,
-			std::path::Path::new(""),
-			&Modules,
-			&|_| None,
-		)
-		.is_err(),
-		"a dispatched module with no exact wire and no vocabulary match must fail generation"
+		HandlerExtract::Record::Dispatch::Verify_Targets(&Missing).is_err(),
+		"a Descriptor handler target with no extracted export must fail"
 	);
 
-	let Pinned = HandlerExtract::Record::Dispatch::Pins(
-		"Compositional::Trigger! { Match: command.as_str(), Rows: { \"utilities:localhostURL:get\" => LocalhostURLGet().await, } }",
-		std::path::Path::new(""),
-		&Modules,
-		&|_| None,
+	let Duplicate = {
+		let mut Duplicate = Found.clone();
+		Duplicate.push(Found[0].clone());
+		Duplicate
+	};
+
+	assert!(
+		HandlerExtract::Record::Dispatch::Verify_Targets(&Duplicate).is_err(),
+		"a Descriptor handler target matching two exports must fail"
 	);
 
-	assert!(Pinned.is_err(), "an unresolved alias is not a pin");
+	let Wrong_Wire = {
+		let mut Wrong = Found.clone();
+		Wrong[0].WireName = String::from("wrong:wire");
+		Wrong
+	};
 
-	let Wires =
-		HandlerExtract::Record::WireTable::Fn(std::path::Path::new(""), "");
+	assert!(
+		HandlerExtract::Record::Dispatch::Verify_Targets(&Wrong_Wire).is_err(),
+		"a pinned export with the wrong wire must fail"
+	);
 
-	let mut Pinned_Wires = Wires;
+	let mut Pinned_Wires =
+		HandlerExtract::Record::WireTable::Derived(std::path::Path::new(""))
+			.expect("descriptor pins derive");
 
 	Pinned_Wires.Pins.insert(
 		"Utilities::LocalhostURL::Get".to_string(),
@@ -73,9 +109,11 @@ fn Handler_Unresolved_Refused() {
 		&format!("{Base}/Utilities/LocalhostURL/Get.rs"),
 		&Pinned_Wires,
 	)
-	.expect("a dispatcher pin resolves the module");
+	.expect("an explicit pin resolves the module");
 
 	assert_eq!(Resolved.len(), 1);
 
 	assert_eq!(Resolved[0].WireName, "utilities:localhostURL:get");
 }
+
+use ::DeriveHandler::Handler as HandlerExtract;

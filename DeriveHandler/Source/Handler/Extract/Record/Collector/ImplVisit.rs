@@ -6,9 +6,9 @@
 //!   per public item function: a legacy `pub async fn handle_*` symbol with the
 //!   wire name `Project::Wire` derives, and a Mountain ARRT `pub [async] fn Fn`
 //!   / `pub [async] fn Route` export under `WindServiceHandlers` with its
-//!   `::`-joined module path and resolved, dispatcher-pinned or path-derived
-//!   wire name.
-//! - `MUST` resolve an ARRT export's wire through the dispatcher-derived
+//!   `::`-joined module path and resolved, Descriptor-pinned or vocabulary/
+//!   channel-derived wire name.
+//! - `MUST` resolve an ARRT export's wire through the Descriptor-derived
 //!   `Wires::Pins` first, then the vocabulary/channel table (`Wires::Resolve`),
 //!   and otherwise treat the module as a derived helper leaf (skip it); no
 //!   hand-maintained skip or override list exists.
