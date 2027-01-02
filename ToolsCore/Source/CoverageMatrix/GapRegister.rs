@@ -1,4 +1,4 @@
-//! # ToolsCore::CoverageMatrix::GapRegister: derive the parity gap register from facts and certificates
+//! # ToolsCore::CoverageMatrix::GapRegister: derive the parity gap register from facts and coverage
 //!
 //! ## Contract
 //!
@@ -25,7 +25,7 @@
 //!   and the matrix table. No second JSON or derived table is written.
 //! - `Input_Digest(Root)` folds the upstream fact family digest and the
 //!   canonical digest of the four derived row kinds into the `--Fix` cache
-//!   input so a fact, certificate or coverage cell change invalidates a cached
+//!   input so a fact or coverage cell change invalidates a cached
 //!   matrix.
 //! - `None` is returned when the knowledge store is absent; callers then keep
 //!   the structural checks only and never invent gap rows.

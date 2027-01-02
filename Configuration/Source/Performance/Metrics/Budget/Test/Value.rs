@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `CacheLayoutAndGcCompactionBudgetsReadReport`,
-//!   `Documentation_Budgets_Project_Misses_And_Absent_Telemetry`,
+
 //!   `Measure_Projects_Cache_Fact_Selection_And_Execution`,
 //!   `Missing_Telemetry_Is_Incomparable_Not_Regression`,
 //!   `Test_And_Verification_Budgets_Are_Relative_And_Incomparable_Without_Telemetry`.
@@ -14,7 +14,7 @@
 
 pub mod CacheLayoutAndGcCompactionBudgetsReadReport;
 
-pub mod Documentation_Budgets_Project_Misses_And_Absent_Telemetry;
+
 
 pub mod Measure_Projects_Cache_Fact_Selection_And_Execution;
 

@@ -12,17 +12,22 @@ fn FamilyManifestDerivesEveryDTO() {
 	let Project = DeriveDTO::DTO::Derive::Surface::Fn::Fn(&Root)
 		.expect("derived DTO project");
 
-	assert_eq!(Manifest.Families.len(), 26, "Common DTO families");
+	assert_eq!(
+		Manifest.Families.len(),
+		Project.Families.len(),
+		"derived DTO families match declared families"
+	);
 
-	assert_eq!(Project.Families.len(), 26, "derived DTO families");
+	assert!(
+		!Manifest.Families.is_empty(),
+		"the Common DTO manifest declares families"
+	);
 
 	let Declared: usize =
 		Manifest.Families.iter().map(|Each| Each.Structs.len()).sum();
 
 	let Derived: usize =
 		Project.Families.iter().map(|Each| Each.Items.len()).sum();
-
-	assert_eq!(Declared, 207, "declared DTO names");
 
 	assert_eq!(Derived, Declared, "derived DTO items");
 

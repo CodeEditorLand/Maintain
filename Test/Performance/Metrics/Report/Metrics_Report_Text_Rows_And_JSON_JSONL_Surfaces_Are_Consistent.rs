@@ -92,19 +92,7 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 			..Default::default()
 		}],
 
-		Documentation: Some(::PerformanceDocumentation::Row {
-			Template_Card_Misses: 2,
 
-			Manual_Page_Misses: 3,
-
-			Publish_Repairs: 4,
-
-			Reused_Cards: 5,
-
-			Rendered_Pages: 6,
-
-			..Default::default()
-		}),
 
 		Package: Some(Metrics::Package::Row {
 			Copy_Misses: 2,
@@ -151,21 +139,7 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 		..Default::default()
 	});
 
-	let Doc_Line = Command::Documentation_Row_Text(
-		Report.Documentation.as_ref().expect("documentation row"),
-	);
 
-	assert!(Doc_Line.starts_with("  documentation: "));
-
-	assert!(Doc_Line.contains("template_card_misses=2"), "{Doc_Line}");
-
-	assert!(Doc_Line.contains("manual_page_misses=3"), "{Doc_Line}");
-
-	assert!(Doc_Line.contains("publish_repairs=4"), "{Doc_Line}");
-
-	assert!(Doc_Line.contains("reused_cards=5"), "{Doc_Line}");
-
-	assert!(Doc_Line.contains("rendered_pages=6"), "{Doc_Line}");
 
 	let Package_Line = Command::Package_Row_Text(
 		Report.Package.as_ref().expect("package row"),
@@ -274,7 +248,7 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 		serde_json::from_str(&Metrics::Render::JSON::Fn(&Report))
 			.expect("metrics json");
 
-	assert_eq!(Json["Documentation"]["Template_Card_Misses"], 2);
+
 
 	assert_eq!(Json["Package"]["Copy_Misses"], 2);
 
@@ -299,7 +273,7 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 
 	for Kind in [
 		"cache-layout",
-		"documentation",
+
 		"package",
 		"execution",
 		"pipeline",
@@ -406,7 +380,7 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 
 	assert!(!Trace_Jsonl.contains("\"kind\":\"pipeline\""));
 
-	assert!(!Trace_Jsonl.contains("\"kind\":\"documentation\""));
+
 
 	assert!(!Trace_Jsonl.contains("\"kind\":\"package\""));
 
@@ -416,7 +390,7 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 
 	for Kind in [
 		"cache-shard",
-		"documentation-why",
+
 		"package-why",
 		"test-why",
 		"outcome-stage",

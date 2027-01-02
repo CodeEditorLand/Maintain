@@ -3,9 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct`: typed inputs read from existing owners for one metrics report
-//!   (stage records, shared cache, fact scan, side pass, scan, documentation,
-//!   package, execution, selection, test, outcomes, prune, pipeline, shard
-//!   roots and certificate collectors).
+
 //!
 //! ## Limits
 //!
@@ -35,8 +33,7 @@ pub struct Struct {
 
 	pub Scan: Option<Hosted::Scan::Metrics::Snapshot>,
 
-	/// Documentation cache metrics from the shared process-local collector.
-	pub Documentation: Option<Documentation::Row>,
+
 
 	/// Package copy/stage metrics from the shared process-local collector.
 	pub Package: Option<Package::Row>,
@@ -75,7 +72,7 @@ pub struct Struct {
 	pub Certificate: Option<Certificate::Row>,
 }
 
-use ::PerformanceDocumentation as Documentation;
+
 
 use crate::Performance::Metrics::{
 	Cache::Layout::Struct as Cache_Layout_Row,

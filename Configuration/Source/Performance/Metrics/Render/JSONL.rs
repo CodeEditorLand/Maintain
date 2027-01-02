@@ -13,7 +13,7 @@
 
 /// One canonical JSON object per metric row in deterministic order. Existing
 /// parent rows keep their keys/order; additive per-sub-row kinds
-/// (`cache-shard`, `documentation-why`, `package-why` with `phase`,
+/// (`cache-shard`, `package-why` with `phase`,
 /// `test-why`, `outcome-stage`, `shard-root`, `certificate-row`,
 /// `pipeline-savings`, `pipeline-impact`, `pipeline-verification-prune`,
 /// `pipeline-shard-provenance`, `pipeline-certificate-outcomes`,
@@ -86,13 +86,7 @@ pub fn Fn(Report: &Report) -> String {
 				.as_ref()
 				.and_then(|Each| serde_json::to_value(Each).ok()),
 		),
-		(
-			"documentation",
-			Report
-				.Documentation
-				.as_ref()
-				.and_then(|Each| serde_json::to_value(Each).ok()),
-		),
+
 		(
 			"package",
 			Report
@@ -207,18 +201,7 @@ pub fn Fn(Report: &Report) -> String {
 		}
 	}
 
-	if let Some(Documentation) = Report.Documentation.as_ref() {
-		for Why in &Documentation.Why {
-			let Value = serde_json::json!({
-				"count":Why.Count,
-				"reason":&Why.Reason,
-			});
 
-			if let Some(Line) = JSONL_Line("documentation-why", Value) {
-				Lines.push(Line);
-			}
-		}
-	}
 
 	if let Some(Package) = Report.Package.as_ref() {
 		for Why in &Package.Copy_Why {

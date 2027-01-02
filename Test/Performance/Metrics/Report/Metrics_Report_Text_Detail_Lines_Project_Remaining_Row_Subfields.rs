@@ -31,7 +31,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 		Rebuild_Wall_Millis: 10,
 
-		Why: vec![::PerformanceDocumentation::Why_Row {
+		Why: vec![Metrics::Why_Row::Why_Row {
 			Reason: String::from("cold"),
 			Count: 1,
 		}],
@@ -199,27 +199,18 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 		..Default::default()
 	});
 
-	Report.Documentation = Some(::PerformanceDocumentation::Row {
-		Template_Card_Hits: 1,
 
-		Why: vec![::PerformanceDocumentation::Why_Row {
-			Reason: String::from("cold"),
-			Count: 2,
-		}],
-
-		..Default::default()
-	});
 
 	Report.Package = Some(Metrics::Package::Row {
 		Copy_Misses: 1,
 
-		Copy_Why: vec![::PerformanceDocumentation::Why_Row {
+		Copy_Why: vec![Metrics::Why_Row::Why_Row {
 			Reason: String::from("input-changed"),
 
 			Count: 1,
 		}],
 
-		Stage_Why: vec![::PerformanceDocumentation::Why_Row {
+		Stage_Why: vec![Metrics::Why_Row::Why_Row {
 			Reason: String::from("cold"),
 
 			Count: 2,
@@ -291,7 +282,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 		Outcomes_Failed: 7,
 
-		Test_Why: vec![::PerformanceDocumentation::Why_Row {
+		Test_Why: vec![Metrics::Why_Row::Why_Row {
 			Reason: String::from("cold"),
 
 			Count: 2,
@@ -863,14 +854,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 		]
 	);
 
-	let Documentation_Why = Command::Documentation_Row_Why_Text(
-		Report.Documentation.as_ref().expect("documentation"),
-	);
 
-	assert_eq!(
-		Documentation_Why,
-		vec![String::from("    documentation-why reason=cold count=2")]
-	);
 
 	let Text = Command::Report_Text(&Report);
 
@@ -891,8 +875,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 		"  fact-scan-detail: ",
 		"  scan-cache: ",
 		"  scan-cache-detail: ",
-		"  documentation: ",
-		"    documentation-why reason=cold count=2",
+
 		"  selection: ",
 		"  selection-detail: ",
 		"  verification: ",
@@ -1003,7 +986,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 		"cert-config"
 	);
 
-	assert_eq!(Json["Documentation"]["Why"][0]["Count"], 2);
+
 
 	assert_eq!(Json["Package"]["Copy_Why"][0]["Reason"], "input-changed");
 
@@ -1028,7 +1011,6 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 	let mut Expected_Json_Keys = vec![
 		"Cache",
 		"Cache_Layout",
-		"Documentation",
 		"Execution",
 		"Fact_Scan",
 		"Fanout",
@@ -1072,7 +1054,6 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 			"cache",
 			"fact-scan",
 			"scan",
-			"documentation",
 			"package",
 			"selection",
 			"verification",
@@ -1084,7 +1065,6 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 			"certificate-outcome",
 			"certificate",
 			"cache-shard",
-			"documentation-why",
 			"package-why",
 			"package-why",
 			"test-why",
@@ -1123,8 +1103,6 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 		"certificate",
 		"certificate-outcome",
 		"certificate-row",
-		"documentation",
-		"documentation-why",
 		"fact-scan",
 		"fanout",
 		"outcome-stage",
@@ -1170,7 +1148,6 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 		"cache",
 		"fact-scan",
 		"scan",
-		"documentation",
 		"package",
 		"selection",
 		"verification",
@@ -1192,7 +1169,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	for (Kind, Expected) in [
 		("cache-shard", 1),
-		("documentation-why", 1),
+
 		("package-why", 2),
 		("test-why", 1),
 		("outcome-stage", 1),
@@ -1222,12 +1199,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(Cache_Shard["Label"], "contract");
 
-	let Documentation_Why_Line = Rows
-		.iter()
-		.find(|Each| Each["kind"] == "documentation-why")
-		.expect("documentation-why line");
 
-	assert_eq!(Documentation_Why_Line["reason"], "cold");
 
 	let Test_Why = Rows
 		.iter()

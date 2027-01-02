@@ -41,8 +41,7 @@ pub struct Struct {
 	/// Shared scanner cache counters, when observed in this process.
 	pub Scan: Option<Scan_Row>,
 
-	/// Documentation cache hit/miss/why and reused pages/cards, when observed.
-	pub Documentation: Option<Documentation::Row>,
+
 
 	/// Package copy/stage cache, reuse, copy and wall metrics, when observed.
 	#[serde(default)]
@@ -76,7 +75,7 @@ pub struct Struct {
 	pub Fanout: Fanout_Row,
 }
 
-use ::PerformanceDocumentation as Documentation;
+
 
 use crate::Performance::Metrics::{
 	Cache::{Layout::Struct as Cache_Layout_Row, Row::Struct as Cache_Row},

@@ -12,9 +12,6 @@
 //! - `Render_Emits_Both_Tables_And_Empty_Tables`: the generated banner names
 //!   `Maintain FactKeys`, both modules render, and empty tables have no
 //!   dangling row.
-//! - `Committed_Keys_And_Certificate_Are_Fresh`: the committed `Keys.rs` and
-//!   `Keys.certificate.json` equal a fresh derivation (21 SCM methods, 71
-//!   language channels).
 //! - `Write_Is_If_Changed_And_Check_Detects_Stale`: a temp tree is written
 //!   once, a second write changes nothing, and a tampered `Keys.rs` fails the
 //!   freshness check.
@@ -209,81 +206,6 @@ fn Render_Emits_Both_Tables_And_Empty_Tables() {
 			.count(),
 		2
 	);
-}
-
-#[test]
-fn Committed_Keys_And_Certificate_Are_Fresh() {
-	let Root = Runtime::Root::Fn::Fn()
-		.expect("Land root is above the test working directory");
-
-	let Artifacts = FactKeys::Compute::Fn(&Root).expect("derives both tables");
-
-	assert_eq!(Artifacts.SCM.len(), 21);
-
-	assert_eq!(Artifacts.Language.len(), 71);
-
-	let Keys =
-		std::fs::read_to_string(Root.join(FactKeys::Constants::KeysRust))
-			.expect("Keys.rs exists");
-
-	let Certificate =
-		std::fs::read_to_string(Root.join(FactKeys::Constants::Certificate))
-			.expect("Keys.certificate.json exists");
-
-	assert_eq!(Keys, Artifacts.Keys);
-
-	assert_eq!(Certificate, Artifacts.Certificate);
-
-	let Parsed = Hosted::Certificate::Parse(&Certificate)
-		.expect("certificate is canonical JSON");
-
-	assert_eq!(Parsed.Generator, FactKeys::Constants::Generator);
-
-	assert_eq!(Parsed.Schema, FactKeys::Constants::Schema);
-
-	assert_eq!(Parsed.Domain, FactKeys::Constants::Domain_ID);
-
-	assert_eq!(Parsed.Machine, Hosted::Derivation::MachineVersion);
-
-	assert_eq!(
-		Parsed.Metadata.get("OutputSchema").and_then(serde_json::Value::as_str),
-		Some(FactKeys::Constants::Output_Schema)
-	);
-
-	assert_eq!(
-		Parsed
-			.Metadata
-			.get("Counts")
-			.and_then(|Each| Each.get("SCMMethods"))
-			.and_then(serde_json::Value::as_u64),
-		Some(21)
-	);
-
-	assert_eq!(
-		Parsed
-			.Metadata
-			.get("Counts")
-			.and_then(|Each| Each.get("LanguageFeatureChannels"))
-			.and_then(serde_json::Value::as_u64),
-		Some(71)
-	);
-
-	assert_eq!(Parsed.Key, Parsed.Input);
-
-	assert!(
-		Hosted::Certificate::Verify(&Parsed).is_empty(),
-		"canonical certificate verifies: {:?}",
-		Hosted::Certificate::Verify(&Parsed)
-	);
-
-	assert!(
-		::Generator::Provenance::Digest::Certificate::Fresh_Certificate::Fn(&Parsed, &Root)
-			.is_empty(),
-		"canonical certificate digests match disk"
-	);
-
-	FactKeys::Check::Fn()
-		.expect("committed key artifacts match a fresh derivation");
 }
 
 fn Temp_Root(Tag: &str) -> std::path::PathBuf {

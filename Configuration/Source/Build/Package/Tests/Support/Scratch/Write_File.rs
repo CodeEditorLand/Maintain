@@ -1,14 +1,9 @@
 //! # Build::Package::Tests::Support::Scratch::Write_File: write one fixture file under a base directory
 
-/// Write one fixture file under a base directory, creating parent directories.
+/// Write one fixture file under a base directory through the shared
+/// `TestSupport::Scratch::Write_Bytes` owner.
 pub(crate) fn Fn(Base: &Path, Relative: &str, Bytes: &[u8]) {
-	let Full = Base.join(Relative);
-
-	if let Some(Parent) = Full.parent() {
-		std::fs::create_dir_all(Parent).expect("create fixture parent");
-	}
-
-	std::fs::write(&Full, Bytes).expect("write fixture");
+	TestSupport::Scratch::Write_Bytes::Fn(Base, Relative, Bytes);
 }
 
 use std::path::Path;

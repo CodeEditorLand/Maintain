@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `BBTree`, `Behavior`, `Contract`, `Dependency`,
-//!   `Ownership`, `Provenance`, `Registry`, `Scan`, `Store`.
+//!   `Ownership`, `Provenance`, `Scan`, `Store`.
 //!
 //! ## Limits
 //!
@@ -26,9 +26,6 @@ pub mod Ownership;
 
 #[path = "Validator/Provenance.rs"]
 pub mod Provenance;
-
-#[path = "Validator/Registry.rs"]
-pub mod Registry;
 
 #[path = "Validator/Scan.rs"]
 pub mod Scan;

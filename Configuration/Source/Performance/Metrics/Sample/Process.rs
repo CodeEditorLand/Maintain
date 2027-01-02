@@ -37,7 +37,7 @@ pub fn Fn(
 
 		Scan: Some(Hosted::Scan::Metrics::Snapshot()),
 
-		Documentation: Documentation::Snapshot(),
+
 
 		Package: Package::Snapshot(),
 
@@ -65,7 +65,7 @@ pub fn Fn(
 	}
 }
 
-use ::PerformanceDocumentation as Documentation;
+
 
 use crate::Performance::Metrics::{
 	Certificate,

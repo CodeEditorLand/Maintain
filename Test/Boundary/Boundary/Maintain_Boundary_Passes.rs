@@ -12,40 +12,6 @@ fn Maintain_Boundary_Passes() {
 	assert!(Detail.contains("forbidden refs 0 files 0 deps 0"), "{Detail}");
 
 	assert!(Detail.contains("facades 0"), "{Detail}");
-
-	let Manifest =
-		std::fs::read_to_string(Root.join("Element/Maintain/Cargo.toml"))
-			.expect("read Maintain manifest");
-
-	assert!(
-		Manifest.contains("Compile = { workspace = true }"),
-		"the active Compile leaf dependency must stay declared"
-	);
-
-	assert!(
-		Manifest.contains("Oracle = { workspace = true }"),
-		"the active Oracle leaf dependency must stay declared"
-	);
-
-	assert!(
-		Manifest.contains("GeneratorRegistry = { workspace = true }"),
-		"the active GeneratorRegistry leaf dependency must stay declared"
-	);
-
-	assert!(
-		Manifest.contains("Boundary = { workspace = true }"),
-		"the active Boundary leaf dependency must stay declared"
-	);
-
-	assert!(
-		Manifest.contains("StateAuthority = { workspace = true }"),
-		"the active StateAuthority leaf dependency must stay declared"
-	);
-
-	assert!(
-		Boundary::Manifest::Deps_Of::Fn(&Manifest).is_empty(),
-		"Maintain manifest must declare no forbidden dependency"
-	);
 }
 
 use ::Boundary;

@@ -1,8 +1,9 @@
 //! # Test::StageCache::Support::Manual::Repo_Root: Return the Land repository root from the Maintain manifest directory.
 
-/// Return the Land repository root from the Maintain manifest directory.
+/// Return the Land repository root from the Maintain manifest directory through
+/// the shared `TestSupport::Workspace::Root` owner.
 pub(crate) fn Fn() -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+	TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR"))
 }
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;

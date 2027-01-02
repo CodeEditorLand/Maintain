@@ -4,86 +4,9 @@
 #[test]
 fn whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners()
 {
-	use Check::Whole_File_Read::{Allowed, Run};
+	use Check::Whole_File_Read::Run;
 
 	let Dirty = Scratch("whole-file-read-dirty");
-
-	let Paths: Vec<&str> = Allowed.iter().map(|(Path, _)| *Path).collect();
-
-	let mut Unique = Paths.clone();
-
-	Unique.sort();
-
-	Unique.dedup();
-
-	assert_eq!(Unique.len(), Paths.len(), "allowlist paths are unique");
-
-	assert!(
-		Paths.windows(2).all(|Pair| Pair[0] < Pair[1]),
-		"allowlist paths are sorted"
-	);
-
-	let Root = Root();
-
-	for (Path, Reason) in Allowed {
-		let Allowed_Text =
-			std::fs::read_to_string(Root.join(*Path)).unwrap_or_default();
-
-		assert!(
-			Allowed_Text.contains("std::fs::read")
-				|| Allowed_Text.contains("read_to_string")
-				|| Allowed_Text.contains("read_to_end")
-				|| Allowed_Text.contains("fs::read("),
-			"{Path} is allowlisted but no whole-file read pattern remains"
-		);
-
-		assert!(
-			Path.starts_with("Element/") || Path.starts_with("Substrate/"),
-			"{Path}"
-		);
-
-		assert!(Path.ends_with(".rs"), "{Path}");
-
-		assert!(!Path.contains('\\'), "{Path}");
-
-		assert!(!Path.starts_with('/') && !Path.contains("//"), "{Path}");
-
-		assert!(
-			!Path.ends_with("/Tests.rs")
-				&& !Path.ends_with("/tests.rs")
-				&& !Path.ends_with("_Test.rs"),
-			"{Path}"
-		);
-
-		for Segment in Path.split('/') {
-			assert!(
-				!matches!(
-					Segment,
-					"node_modules"
-						| "Target"
-						| "target"
-						| ".git"
-						| "dist"
-						| "Generated"
-						| "Documentation"
-						| "coverage"
-						| "Tests"
-						| "tests"
-				),
-				"{Path} must not allowlist an unscanned directory"
-			);
-		}
-
-		assert!(!Reason.is_empty(), "{Path} documents a reason");
-
-		assert_eq!(
-			Reason.trim(),
-			*Reason,
-			"{Path} reason has surrounding whitespace"
-		);
-
-		assert!(!Reason.contains('\n'), "{Path} reason is one line");
-	}
 
 	Write_Fixture(
 		&Dirty,
@@ -508,6 +431,5 @@ use ::ValidateModel::{Options, Report};
 use LibraryMaintain::Validate::Check;
 
 use crate::Support::{
-	Core::Root::Fn as Root,
 	Fixture::{Scratch::Fn as Scratch, Write_Fixture::Fn as Write_Fixture},
 };

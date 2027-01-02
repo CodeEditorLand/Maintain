@@ -18,7 +18,7 @@
 //!   Registry/Ownership/WorkspaceTopology/Dependency metadata digest and the
 //!   upstream-fact/derived-row gap-register digest. A verified hit skips
 //!   evaluation and writing; non-`--Fix` runs and `Check` stay uncached and
-//!   read-only. `--Fix` decisions publish into `PerformanceDocumentation`.
+//!   read-only. `--Fix` writes the matrix directly.
 //! - Status vocabulary: section 1 status maps from the effective
 //!   `Derived.Surface` provider to the closed
 //!   `Common::Surface::State::Implementation` label; the legend, the coverage
@@ -322,7 +322,6 @@ pub fn Run(Root: &Path, Matrix: Option<PathBuf>, Fix: bool) -> i32 {
 	{
 		eprintln!("error: {}: {Cause}", Path.display());
 
-		Record_Fix_Metrics(Cache_Status, Cache_Why, false);
 
 		return 1;
 	}
@@ -333,7 +332,7 @@ pub fn Run(Root: &Path, Matrix: Option<PathBuf>, Fix: bool) -> i32 {
 		Record_Fix(&Manager, Root, Identity, &At, &Path);
 	}
 
-	Record_Fix_Metrics(Cache_Status, Cache_Why, true);
+
 
 	println!(
 		"Updated {}: fixed {} drift(s) ({} operations across {} namespace groups).",
@@ -346,21 +345,6 @@ pub fn Run(Root: &Path, Matrix: Option<PathBuf>, Fix: bool) -> i32 {
 	0
 }
 
-/// Publish one `--Fix` cache decision into the shared documentation metrics.
-fn Record_Fix_Metrics(
-	Cache: Hosted::Stage::Cache_Status,
-
-	Why: Hosted::Stage::Why_Rebuilt,
-
-	Changed: bool,
-) {
-	::PerformanceDocumentation::Record(
-		::PerformanceDocumentation::Kind::Coverage_Matrix_Fix,
-		Cache,
-		Why,
-		Changed,
-	);
-}
 
 /// Record the verified fixed matrix file for the `--Fix` refresh slot.
 fn Record_Fix(

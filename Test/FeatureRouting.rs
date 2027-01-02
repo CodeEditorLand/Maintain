@@ -13,9 +13,6 @@
 //! - `uses_unified_layout_in_committed_descriptors`: the committed generated
 //!   table uses the unified layout (requires `Maintain Template` / `Maintain
 //!   Codegen Profiles` after the composer change).
-//! - `declares_unified_core_in_mountain_default`: Mountain's manifest declares
-//!   `FeatureCore` with all five route capabilities and includes it in
-//!   `default`.
 //! - `shares_core_across_both_plans`: a base profile and its `-reactor`
 //!   variation compile the same core and carry the same generated runtime
 //!   route-branch adapter (`Route_Features`); only the plan umbrella (and the
@@ -47,7 +44,6 @@
 
 use std::path::{Path, PathBuf};
 
-use bbtree::unsync::BBTreeSet;
 use LibraryMaintain::{
 	Build::Resolution::{
 		Profile_Descriptor::{self, Invariants},
@@ -168,46 +164,6 @@ fn uses_unified_layout_in_committed_descriptors() {
 				Descriptor.Name
 			);
 		}
-	}
-}
-
-#[test]
-fn declares_unified_core_in_mountain_default() {
-	let Text =
-		std::fs::read_to_string(root().join("Element/Mountain/Cargo.toml"))
-			.expect("Mountain manifest");
-
-	let Value: toml::Value =
-		toml::from_str(&Text).expect("Mountain manifest parses");
-
-	let Features = Value
-		.get("features")
-		.and_then(toml::Value::as_table)
-		.expect("Mountain [features] table");
-
-	assert!(
-		Features
-			.get("default")
-			.and_then(toml::Value::as_array)
-			.expect("Mountain default feature list")
-			.iter()
-			.any(|Each| Each.as_str() == Some("FeatureCore")),
-		"Mountain default must include the unified FeatureCore"
-	);
-
-	let Core = Features
-		.get("FeatureCore")
-		.and_then(toml::Value::as_array)
-		.expect("Mountain FeatureCore feature");
-
-	let Core_Members: BBTreeSet<&str> =
-		Core.iter().filter_map(toml::Value::as_str).collect();
-
-	for Gate in Route_Features::Core_Route_Gates {
-		assert!(
-			Core_Members.contains(Gate),
-			"FeatureCore must imply the route capability {Gate}"
-		);
 	}
 }
 

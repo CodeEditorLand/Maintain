@@ -98,10 +98,10 @@ pub struct Row {
 	pub Stage_Changed: u64,
 
 	/// Copy-stage why-rebuilt histogram sorted by reason.
-	pub Copy_Why: Vec<::PerformanceDocumentation::Why_Row>,
+	pub Copy_Why: Vec<crate::Performance::Metrics::Why_Row::Why_Row>,
 
 	/// Full-stage why-rebuilt histogram sorted by reason.
-	pub Stage_Why: Vec<::PerformanceDocumentation::Why_Row>,
+	pub Stage_Why: Vec<crate::Performance::Metrics::Why_Row::Why_Row>,
 }
 
 impl Row {
@@ -111,17 +111,17 @@ impl Row {
 	/// Merge one copy why-rebuilt histogram into this row.
 	pub fn Merge_Copy_Why(
 		&mut self,
-		Why: &[::PerformanceDocumentation::Why_Row],
+		Why: &[crate::Performance::Metrics::Why_Row::Why_Row],
 	) {
-		::PerformanceDocumentation::Merge_Why(&mut self.Copy_Why, Why);
+		crate::Performance::Metrics::Why_Row::Merge_Why(&mut self.Copy_Why, Why);
 	}
 
 	/// Merge one full-stage why-rebuilt histogram into this row.
 	pub fn Merge_Stage_Why(
 		&mut self,
-		Why: &[::PerformanceDocumentation::Why_Row],
+		Why: &[crate::Performance::Metrics::Why_Row::Why_Row],
 	) {
-		::PerformanceDocumentation::Merge_Why(&mut self.Stage_Why, Why);
+		crate::Performance::Metrics::Why_Row::Merge_Why(&mut self.Stage_Why, Why);
 	}
 
 	/// Fold one `Maintain.Package*` stage row into this package row.
@@ -234,7 +234,7 @@ impl Collector {
 			self.Row.Copy_Changed += 1;
 		}
 
-		self.Row.Merge_Copy_Why(&[::PerformanceDocumentation::Why_Row {
+		self.Row.Merge_Copy_Why(&[crate::Performance::Metrics::Why_Row::Why_Row {
 			Reason: Why.As_Str().to_string(),
 
 			Count: 1,
@@ -276,7 +276,7 @@ impl Collector {
 			self.Row.Stage_Changed += 1;
 		}
 
-		self.Row.Merge_Stage_Why(&[::PerformanceDocumentation::Why_Row {
+		self.Row.Merge_Stage_Why(&[crate::Performance::Metrics::Why_Row::Why_Row {
 			Reason: Why.As_Str().to_string(),
 
 			Count: 1,

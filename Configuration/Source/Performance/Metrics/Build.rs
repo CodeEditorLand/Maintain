@@ -669,58 +669,7 @@ pub fn Fn(Sample: &Sample) -> Report {
 		false => None,
 	};
 
-	let Documentation = {
-		let mut Row = Sample.Documentation.clone();
 
-		for Stage in Stages
-			.iter()
-			.filter(|Each| Each.Stage.starts_with("Maintain.Documentation"))
-		{
-			let Target = Row.get_or_insert_with(Default::default);
-
-			if Stage.Stage == "Maintain.Documentation.Gc" {
-				Target.Documentation_Gc_Runs += Stage.Runs;
-			} else if Stage.Stage == "Maintain.Documentation.Gc.Pruned" {
-				Target.Documentation_Gc_Pruned += Stage.Runs;
-			} else if Stage.Stage == "Maintain.Documentation.Publish.Gc.Pruned"
-			{
-				Target.Publish_Gc_Pruned += Stage.Runs;
-			} else if Stage.Stage.starts_with("Maintain.Documentation.Publish")
-			{
-				Target.Publish_Hits += Stage.Hits;
-
-				Target.Publish_Misses += Stage.Misses;
-
-				Target.Publish_Repairs += Stage.Repairs;
-
-				if Stage.Failed == 0 {
-					Target.Publish_Verified += Stage.Runs;
-				} else {
-					Target.Publish_Failures += Stage.Failed;
-				}
-			} else {
-				Target.Documentation_Hits += Stage.Hits;
-
-				Target.Documentation_Misses += Stage.Misses;
-
-				Target.Documentation_Repairs += Stage.Repairs;
-
-				Target.Documentation_Uncached += Stage.Uncached;
-
-				Target.Documentation_Changed += Stage.Changed;
-
-				Target.Documentation_Failures += Stage.Failed;
-			}
-
-			Target.Uncached += Stage.Uncached;
-
-			Target.Changed += Stage.Changed;
-
-			Target.Merge_Why(&Stage.Why);
-		}
-
-		Row
-	};
 
 	let Package = match Sample.Package.clone() {
 		Some(Row) => Some(Row),
@@ -772,7 +721,7 @@ pub fn Fn(Sample: &Sample) -> Report {
 
 		Scan: Sample.Scan.as_ref().map(Scan_Row::from),
 
-		Documentation,
+
 
 		Package,
 
@@ -802,7 +751,7 @@ pub fn Fn(Sample: &Sample) -> Report {
 
 use Common::Notice::ContainerCount;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use ::PerformanceDocumentation::Why_Row;
+use crate::Performance::Metrics::Why_Row::Why_Row;
 
 use crate::Performance::Metrics::{
 	Cache::{Row::Struct as Cache_Row, Shard::Struct as Cache_Shard_Row},

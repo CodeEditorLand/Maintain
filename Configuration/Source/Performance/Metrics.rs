@@ -18,10 +18,8 @@
 //!   (`Rest::CLI::Run::Inspect::Fact::SidePassCache::Summary`: the Rest-owned
 //!   side-pass cache hits/misses/derived/published/pruned counters), `Scan`
 //!   (`Hosted::Scan::Metrics::Snapshot`, the shared scanner cache counters),
-//!   `Execution` (`Hosted::Execution::Metrics::Snapshot`), `Documentation` (the
-//!   shared `PerformanceDocumentation` process-local collector: Template
-//!   index/card, Manual tree/page/icon and CoverageMatrix `--Fix` cache
-//!   hit/miss/why/reused pages/cards), `Selection::Counts::Struct` (counts from
+//!   `Execution` (`Hosted::Execution::Metrics::Snapshot`),
+//!   `Selection::Counts::Struct` (counts from
 //!   `Validate::Select::Plan` through
 //!   `Selection::Counts::Struct::From_Plan`/`For_Plan`/
 //!   `For_Request`/`Full_With_Impact`, plus optional
@@ -58,9 +56,7 @@
 //!   counts, why-rebuilt counts, wall/CPU/ peak timings and hit/rebuild wall
 //!   split; shared cache and compaction counters; fact scan counters (including
 //!   per-file index hits/misses/ updates, removals, renames and phase timings);
-//!   Gate/Validate selection counts and outcome reuse; documentation cache
-//!   hit/miss/why and reused/rendered pages/cards/icons (folding
-//!   `Maintain.Documentation*` Stage rows into the same row); package
+//!   Gate/Validate selection counts and outcome reuse; package
 //!   copy/stage cache/reuse/copy/wall metrics and package prune/invalidation
 //!   snapshot; execution lane snapshots; and build fan-out (`Stages`, `Owners`,
 //!   `Runs`, `Failed`).
@@ -68,7 +64,7 @@
 //!   JSON with trailing newline; `Render::JSONL::Fn(&Report::Row::Struct) ->
 //!   String`: one canonical JSON object per metric row (`kind`: `stage`, `why`,
 //!   `pipeline-stage`, `cache`, `cache-layout`, `fact-scan`, `scan`,
-//!   `side-pass`, `documentation`, `selection`, `verification`, `pipeline`,
+//!   `side-pass`, `selection`, `verification`, `pipeline`,
 //!   `test`, `package`, `package-prune`, `execution`, `fanout`) in
 //!   deterministic order. `Render::Line::Fn(Kind, Value)` is the one JSONL row
 //!   helper shared with `Build::Pipeline::Report::To_JSONL`.
@@ -128,7 +124,7 @@
 //!   together with the process telemetry in `performance/metrics-report`.
 //! - `Sample::Process::Fn` / `Emit::Process::Fn`: build a process-local sample
 //!   from the stage ring, `Hosted::Cache::Metrics::Shared`,
-//!   `Hosted::Scan::Metrics::Snapshot`, `PerformanceDocumentation::Snapshot`,
+//!   `Hosted::Scan::Metrics::Snapshot`,
 //!   execution lanes and `Hosted::FactScan::Metrics::Shared().Snapshot()` when
 //!   no explicit `Fact_Scan` statistics are supplied, plus
 //!   `Performance::Metrics::Package::Snapshot()` and
@@ -211,6 +207,8 @@ pub mod Stage;
 pub mod Store;
 
 pub mod Verification;
+
+pub mod Why_Row;
 
 #[cfg(test)]
 mod Test;

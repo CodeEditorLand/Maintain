@@ -153,7 +153,7 @@ pub struct Struct {
 	pub Certificate_Outcome_Failed: u64,
 }
 
-use ::PerformanceDocumentation::Why_Row;
+use crate::Performance::Metrics::Why_Row::Why_Row;
 
 use crate::Performance::Metrics::{
 	Certificate,

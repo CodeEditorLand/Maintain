@@ -34,13 +34,13 @@ fn Build_Projects_Package_Copy_Stage_Reuse_Why_And_Budgets() {
 
 		Stage_Changed: 1,
 
-		Copy_Why: vec![::PerformanceDocumentation::Why_Row {
+		Copy_Why: vec![crate::Performance::Metrics::Why_Row::Why_Row {
 			Reason: String::from("cold"),
 
 			Count: 1,
 		}],
 
-		Stage_Why: vec![::PerformanceDocumentation::Why_Row {
+		Stage_Why: vec![crate::Performance::Metrics::Why_Row::Why_Row {
 			Reason: String::from("input-changed"),
 
 			Count: 1,

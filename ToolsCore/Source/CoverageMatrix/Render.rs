@@ -935,8 +935,6 @@ pub(super) fn Document(Root: &Path) -> Result<Rendered, String> {
 
 	Out.push(String::new());
 
-	Out.push(String::new());
-
 	Out.push(String::from("---"));
 
 	// --- section 6: gap register ----------------------------------------

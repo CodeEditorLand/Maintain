@@ -676,13 +676,7 @@ pub fn Report_Text(Report: &super::Metrics::Report::Row::Struct) -> String {
 		Push(&mut Out, &Scan_Row_Detail_Text(Scan));
 	}
 
-	if let Some(Documentation) = &Report.Documentation {
-		Push(&mut Out, &Documentation_Row_Text(Documentation));
 
-		for Line in Documentation_Row_Why_Text(Documentation) {
-			Push(&mut Out, &Line);
-		}
-	}
 
 	if let Some(Selection) = &Report.Selection {
 		Push(
@@ -1030,46 +1024,6 @@ pub fn Cache_Layout_Row_Text(
 	)
 }
 
-/// Additive deterministic text line for the documentation cache row.
-pub fn Documentation_Row_Text(Row: &::PerformanceDocumentation::Row) -> String {
-	format!(
-		"  documentation: template_index_hits={} template_index_misses={} template_card_hits={} template_card_misses={} manual_tree_hits={} manual_tree_misses={} manual_page_hits={} manual_page_misses={} manual_icon_hits={} manual_icon_misses={} coverage_matrix_fix_hits={} coverage_matrix_fix_misses={} documentation_hits={} documentation_misses={} documentation_repairs={} documentation_uncached={} documentation_changed={} documentation_failures={} publish_hits={} publish_misses={} publish_repairs={} publish_verified={} publish_failures={} documentation_gc_runs={} documentation_gc_pruned={} publish_gc_pruned={} reused_pages={} rendered_pages={} reused_cards={} rendered_cards={} reused_icons={} rendered_icons={} uncached={} changed={}",
-		Row.Template_Index_Hits,
-		Row.Template_Index_Misses,
-		Row.Template_Card_Hits,
-		Row.Template_Card_Misses,
-		Row.Manual_Tree_Hits,
-		Row.Manual_Tree_Misses,
-		Row.Manual_Page_Hits,
-		Row.Manual_Page_Misses,
-		Row.Manual_Icon_Hits,
-		Row.Manual_Icon_Misses,
-		Row.Coverage_Matrix_Fix_Hits,
-		Row.Coverage_Matrix_Fix_Misses,
-		Row.Documentation_Hits,
-		Row.Documentation_Misses,
-		Row.Documentation_Repairs,
-		Row.Documentation_Uncached,
-		Row.Documentation_Changed,
-		Row.Documentation_Failures,
-		Row.Publish_Hits,
-		Row.Publish_Misses,
-		Row.Publish_Repairs,
-		Row.Publish_Verified,
-		Row.Publish_Failures,
-		Row.Documentation_Gc_Runs,
-		Row.Documentation_Gc_Pruned,
-		Row.Publish_Gc_Pruned,
-		Row.Reused_Pages,
-		Row.Rendered_Pages,
-		Row.Reused_Cards,
-		Row.Rendered_Cards,
-		Row.Reused_Icons,
-		Row.Rendered_Icons,
-		Row.Uncached,
-		Row.Changed,
-	)
-}
 
 /// Additive deterministic text line for the package copy/stage metrics row.
 pub fn Package_Row_Text(Row: &super::Metrics::Package::Row) -> String {
@@ -1731,22 +1685,7 @@ pub fn Package_Row_Why_Text(
 	Lines
 }
 
-/// Additive deterministic why-rebuilt lines for the documentation row
-/// histogram.
-pub fn Documentation_Row_Why_Text(
-	Documentation: &::PerformanceDocumentation::Row,
-) -> Vec<String> {
-	Documentation
-		.Why
-		.iter()
-		.map(|Why| {
-			format!(
-				"    documentation-why reason={} count={}",
-				Why.Reason, Why.Count,
-			)
-		})
-		.collect()
-}
+
 
 /// Additive deterministic detail lines for one stage row: remaining timing and
 /// change fields plus per-why lines.

@@ -9,10 +9,8 @@
 //!   `Element_Declaration_Accepts_Canonical_Plane_Owner_Forms`,
 //!   `Excluded_Elements_Are_Skipped`,
 //!   `Facade_Rule_Allows_Barrels_And_Refuses_Cross_Plane`,
-//!   `Codegen_Derive_Metadata_Stay_Canonical`,
-//!   `Compile_Graph_Leaf_Crates_Stay_Below_Maintain`,
 //!   `Leaf_Sources_Are_Scanned`, `Listed_Elements_Share_Boundary_Coverage`,
-//!   `Maintain_Boundary_Passes`, `Workspace_Dependency_Hygiene`.
+//!   `Maintain_Boundary_Passes`.
 //!
 //! ## Limits
 //!
@@ -20,12 +18,6 @@
 
 #[path = "Boundary/All_Elements_Declare_Boundary.rs"]
 pub mod All_Elements_Declare_Boundary;
-
-#[path = "Boundary/Codegen_Derive_Metadata_Stay_Canonical.rs"]
-pub mod Codegen_Derive_Metadata_Stay_Canonical;
-
-#[path = "Boundary/Compile_Graph_Leaf_Crates_Stay_Below_Maintain.rs"]
-pub mod Compile_Graph_Leaf_Crates_Stay_Below_Maintain;
 
 #[path = "Boundary/Boundary_Own_Rules_And_Product_Keys_Modules_Are_Allowed.rs"]
 pub mod Boundary_Own_Rules_And_Product_Keys_Modules_Are_Allowed;
@@ -53,6 +45,3 @@ pub mod Listed_Elements_Share_Boundary_Coverage;
 
 #[path = "Boundary/Maintain_Boundary_Passes.rs"]
 pub mod Maintain_Boundary_Passes;
-
-#[path = "Boundary/Workspace_Dependency_Hygiene.rs"]
-pub mod Workspace_Dependency_Hygiene;

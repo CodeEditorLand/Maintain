@@ -373,37 +373,6 @@ pub fn Fn(
 			Stage_Prefix_Misses(Report, "Maintain.Validate")
 		},
 
-		"documentation.template-card-misses" => {
-			Some(Report.Documentation.as_ref()?.Template_Card_Misses)
-		},
-
-		"documentation.manual-page-misses" => {
-			Some(Report.Documentation.as_ref()?.Manual_Page_Misses)
-		},
-
-		"documentation.coverage-matrix-misses" => {
-			Some(Report.Documentation.as_ref()?.Coverage_Matrix_Fix_Misses)
-		},
-
-		"documentation.publish-failures" => {
-			Some(Report.Documentation.as_ref()?.Publish_Failures)
-		},
-
-		"documentation.gc-runs" => {
-			Some(Report.Documentation.as_ref()?.Documentation_Gc_Runs)
-		},
-
-		"documentation.gc-pruned" => {
-			Some(Report.Documentation.as_ref()?.Documentation_Gc_Pruned)
-		},
-
-		"documentation.publish-gc-pruned" => {
-			Some(Report.Documentation.as_ref()?.Publish_Gc_Pruned)
-		},
-
-		"documentation.publish-repairs" => {
-			Some(Report.Documentation.as_ref()?.Publish_Repairs)
-		},
 
 		"package.copy-misses" => Some(Report.Package.as_ref()?.Copy_Misses),
 
