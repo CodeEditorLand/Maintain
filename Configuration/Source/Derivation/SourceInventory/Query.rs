@@ -12,6 +12,10 @@
 //!   accept a fresh artifact without re-reading source files. Both return
 //!   `None` when the path has no derived file row, so callers keep their
 //!   existing missing/stale fallback diagnostics.
+//! - `Leaves_Under(Snapshot, Prefix, Extensions)` returns the sorted
+//!   root-relative file paths of one derived directory prefix filtered by
+//!   extension (extension names without a leading dot; empty selects every
+//!   extension), the typed leaf-pool query generators and tests read.
 //! - `Require_Anchors(Snapshot, Anchors)` resolves every `<Path>#<Symbol>`
 //!   anchor through the derived Snapshot anchor query and fails closed listing
 //!   missing or ambiguous anchors; `Anchor_Errors` exposes the typed rows.
@@ -81,6 +85,37 @@ pub fn File_Matches_Text(
 		Bytes == Expected.len() as u64
 			&& Digest == Expected_Digest.as_str(),
 	)
+}
+
+/// Root-relative file leaves equal to or under `Prefix` whose extension is in
+/// `Extensions`, sorted by path. `Extensions` are extension names without a
+/// leading dot; an empty slice selects every extension.
+pub fn Leaves_Under(
+	Snapshot: &Snapshot::Struct,
+
+	Prefix: &str,
+
+	Extensions: &[&str],
+) -> Vec<String> {
+	let mut Out: Vec<String> = Snapshot
+		.Files_Under(Prefix)
+		.into_iter()
+		.filter(|Each| {
+			Extensions.is_empty()
+				|| Each
+					.Path
+					.rsplit('/')
+					.next()
+					.and_then(|Name| Name.rsplit_once('.'))
+					.map(|(_, Ext)| Extensions.contains(&Ext))
+					.unwrap_or(false)
+		})
+		.map(|Each| Each.Path.clone())
+		.collect();
+
+	Out.sort();
+
+	Out
 }
 
 /// Typed errors for every anchor that does not resolve to exactly one row.

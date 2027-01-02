@@ -2,13 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Run`: call `Provenance::Check::Fn(&Root)` and report every provenance
-//!   finding as an `Error` with its exact regeneration command; report one
-//!   `Pass` when no finding remains. Findings carry a typed
-//!   `Provenance::Check::Kind` (stale, missing, drifted, invalid, metadata,
-//!   header, certificate, coverage and shard). One `Info` row reports
-//!   `Provenance::Check::Coverage`: certificate-covered, gate-covered,
-//!   directive-only and uncovered ledger rows.
+//! - Helper module: the former `Run` validator is retired (not registered); the
+//!   live checks are `Provenance::Check::Fn`/`Coverage` (gate-owned).
+//!   `Scan_Generated(&Root)` remains the generated-output marker scan helper
+//!   exercised by `Test/Validate/Validator/Provenance` fixtures.
 //! - `Scan_Generated(&Root)`: scans declared generated outputs from the
 //!   generation ledger (`GeneratorRegistry::Generator::Generators::Fn`, `Derivations`,
 //!   `Other_Artifacts`), including code, Markdown, protocol files, npm
@@ -23,8 +20,8 @@
 //!   path. Every finding carries the owning ledger row's producer, row ID and
 //!   exact regeneration command; generated artifacts are never hand-edited.
 //!   `Generated_Scan::Regen_Commands` returns the distinct non-empty commands
-//!   in finding order and `Regen_Summary` joins them for the single `Info` row
-//!   `Run` emits when generated findings remain.
+//!   in finding order and `Regen_Summary` joins them for callers summarising
+//!   regeneration commands.
 //! - `MUST NOT` write; each generator owns its artifacts and canonical
 //!   certificate, and generation freshness for gate-only rows is owned by each
 //!   generator's `--DryRun` and Gate.
@@ -41,84 +38,6 @@
 //!   `.ts` or `.tsx` sibling exists. Retired crate/module markers are matched
 //!   lexically against the retired split-path list. Non-declared generated
 //!   files are not scanned.
-
-use ::ValidateModel::{Options, Report};
-
-/// Run the provenance validator.
-pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
-	let Root = Options.Root_Path();
-
-	let mut Report = Report::Report::New("provenance");
-
-	match crate::Provenance::Check::Fn(&Root) {
-		Err(Error) => Report.Error("read provenance", &Error),
-
-		Ok(Findings) => {
-			if Findings.is_empty() {
-				Report.Pass(
-					"generated artifact provenance and digests are fresh",
-					"",
-				);
-			} else {
-				for Each in &Findings {
-					Report.Error(
-						&format!("provenance {} [{}]", Each.ID, Each.Kind),
-						&format!(
-							"{}: {} (regen: {})",
-							Each.Path, Each.Detail, Each.Regen
-						),
-					);
-				}
-
-			}
-		},
-	}
-
-	match crate::Provenance::Check::Coverage(&Root) {
-		Ok(Coverage) => {
-			Report.Info(
-				"generated artifact coverage",
-				&format!(
-					"{} certificate-covered, {} gate-covered, {} \
-					 directive-only, {} uncovered",
-					Coverage.Certificate.Value(),
-					Coverage.Gate.Value(),
-					Coverage.Directive.Value(),
-					Coverage.Uncovered.len()
-				),
-			);
-		},
-
-		Err(Error) => Report.Error("read artifact coverage", &Error),
-	}
-
-	let Generated = Scan_Generated(&Root);
-
-	if Generated.Findings.is_empty() {
-		Report.Pass(
-			"generated artifact markers are current",
-
-			&format!(
-				"{} declared generated output(s) scanned; 0 stale source/module paths or generated markers",
-
-				Generated.Scanned
-			),
-		);
-	} else {
-		for Each in &Generated.Findings {
-			Report.Error(Each.Check, &Each.Detail);
-		}
-
-		if let Some(Summary) = Generated.Regen_Summary() {
-			Report.Info(
-				"regenerate generated outputs through their owning producers",
-				&Summary,
-			);
-		}
-	}
-
-	Report
-}
 
 /// One stale generated-artifact path or marker finding.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -160,7 +79,7 @@ impl Generated_Scan {
 		Commands
 	}
 
-	/// Semicolon-joined owning regeneration summary for the `Run` Info row.
+	/// Semicolon-joined owning regeneration summary.
 	pub fn Regen_Summary(&self) -> Option<String> {
 		let Commands = self.Regen_Commands();
 

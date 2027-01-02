@@ -27,7 +27,7 @@ pub(crate) fn Fn(Name: &str) -> (Temp, Package_Source, Package_Manifest) {
 			.expect("debug-bundled plan");
 
 	let Manifest =
-		Emit::Build_Manifest(&Input_Facts, &Plan, "2026-12-28T18:00:00+02:00")
+		Emit::Build_Manifest::Fn(&Input_Facts, &Plan, "2026-12-28T18:00:00+02:00")
 			.expect("build manifest");
 
 	(Temp, Input_Facts, Manifest)

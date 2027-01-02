@@ -21,9 +21,6 @@
 //!   duplicate-content detection over the ownership map's generated file rows;
 //!   `Check::Audit` appends one `DuplicateArtifactContent` finding per mirrored
 //!   path.
-//! - `Ratchet`: shrink-only typed baseline of accepted legacy findings;
-//!   `Check::Fn` and `Check::Validate` block only findings outside it while
-//!   keeping every accepted finding visible as a warning.
 //! - `Size`: relative size budgets for generated Rust/TS tables, manifests,
 //!   bundles, packages, databases and shared cache outputs; derived from this
 //!   map plus existing bundle/package/cache owners, evaluated against a typed
@@ -53,8 +50,6 @@ pub mod Emit;
 pub mod Manifest;
 
 pub mod Model;
-
-pub mod Ratchet;
 
 pub mod Render;
 

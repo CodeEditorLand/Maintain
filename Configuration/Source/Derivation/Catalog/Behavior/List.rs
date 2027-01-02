@@ -59,7 +59,5 @@ pub(crate) fn Fn() -> Vec<super::Struct::Struct> {
 
 		super::Product::GroveAPIBridge::Fn(),
 
-		super::Product::SourceInventory::Fn(),
-
 	]
 }

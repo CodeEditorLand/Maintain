@@ -1211,6 +1211,14 @@ pub enum CLIVerbEnumType {
 		Check:bool,
 	},
 
+	/// Derive or check the generated embed/install leaf lists and path pools.
+	#[command(name = "LeafPools")]
+	LeafPools {
+		/// Fail when the committed leaf-list artifacts differ; write nothing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
 	/// Derive or check the generated language-association tables.
 	#[command(name = "LanguageAssociations")]
 	LanguageAssociations {

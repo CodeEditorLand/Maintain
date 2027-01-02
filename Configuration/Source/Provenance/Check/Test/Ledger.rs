@@ -51,9 +51,5 @@ pub(super) fn Fn() -> crate::Registry::Ledger::RegistryLedgerRow {
 		Findings: Vec::new(),
 
 		Overlaps: Vec::new(),
-
-		EmissionExemptions: Vec::new(),
-
-		EmissionBaseline: Vec::new(),
 	}
 }

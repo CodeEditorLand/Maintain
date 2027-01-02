@@ -12,8 +12,8 @@
 //!   `Owner`, `Ledger_Finding`, `Section`, `Ledger_Row`, `Generator`,
 //!   `Derivation`, `Extra_Artifact`, `Input_Kind`/`Input_Declaration` and
 //!   `Declare_*`, `CLI_Kind`/`CLI_Verb`, `Owners()`, `Findings()`,
-//!   `Overlaps()`, `Emission_Exemptions()`, `Emission_Baselines()`,
-//!   `Generators()`, `Derivations()`, `Other_Artifacts()`, `Find_Derivation()`,
+//!   `Overlaps()`, `Generators()`, `Derivations()`, `Other_Artifacts()`,
+//!   `Find_Derivation()`,
 //!   `CLI_Verbs()`) live in the lower `::GeneratorRegistry` owner so the
 lower leaf crates
 //!   without Maintain.

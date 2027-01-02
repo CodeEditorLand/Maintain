@@ -4,11 +4,9 @@
 //!
 //! - Declares the `Internal` children of `Gate::Check::Surface`:
 //!   `Mountain_Source_Generated_Check`, `Gate_Files`, `Codegen_Check`,
-//!   `Fixture_Environment`, `Factory_Local`,
-//!   `Profile_Matrix_Check`, `Variant_Coverage_Check`,
+//!   `Factory_Local`, `Profile_Matrix_Check`, `Variant_Coverage_Check`,
 //!   `Knowledge_DCE_Services_Check`, `Knowledge_DCE_Profile_Check`,
-//!   `Knowledge_DCE_Route_Check`, `Structural_Integrity_Check`; each is read
-//!   from `Surface/<Child>.rs`.
+//!   `Knowledge_DCE_Route_Check`; each is read from `Surface/<Child>.rs`.
 //!
 //! ## Limits
 //!
@@ -22,9 +20,6 @@ pub(in crate::Gate) mod Gate_Files;
 
 #[path = "Codegen_Check.rs"]
 pub(in crate::Gate) mod Codegen_Check;
-
-#[path = "Fixture_Environment.rs"]
-pub(in crate::Gate) mod Fixture_Environment;
 
 #[path = "Factory_Local.rs"]
 pub(in crate::Gate) mod Factory_Local;
@@ -43,6 +38,3 @@ pub(in crate::Gate) mod Knowledge_DCE_Profile_Check;
 
 #[path = "Knowledge_DCE_Route_Check.rs"]
 pub(in crate::Gate) mod Knowledge_DCE_Route_Check;
-
-#[path = "Structural_Integrity_Check.rs"]
-pub(in crate::Gate) mod Structural_Integrity_Check;

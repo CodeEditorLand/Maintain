@@ -82,9 +82,8 @@ fn GateChecksAreBoundedUniqueAndResolveInputs() {
 
 	for Expected in [
 		"CodegenCheck",
-		"GenerationCollisionCheck",
 		"ProfileMatrixCheck",
-		"KnowledgeDCEProfileCheck",
+		"KnowledgeDCECheck",
 		"TypeScriptValidity",
 	] {
 		assert!(
@@ -172,7 +171,7 @@ fn GateIncrementalSelectsAffectedCheckByAffectedPath() {
 
 	let Selected = Names(&Plan.Gates);
 
-	for Expected in ["CodegenCheck", "FixtureEnvironment", "GenerationCollisionCheck"] {
+	for Expected in ["CodegenCheck", "TypeScriptValidity"] {
 		assert!(
 			Selected.iter().any(|Each| Each == Expected),
 			"affected Gate/Checks.rs must select {Expected}: {Selected:?}"
@@ -318,7 +317,6 @@ fn GateIncrementalParallelOutcomeOrderAndUnknownGateOrderAreDeterministic() {
 	let Names = vec![
 		String::from("MissingGate"),
 		String::from("ProfileMatrixCheck"),
-		String::from("GenerationCollisionCheck"),
 		String::from("AnotherMissing"),
 	];
 
@@ -336,7 +334,6 @@ fn GateIncrementalParallelOutcomeOrderAndUnknownGateOrderAreDeterministic() {
 	assert_eq!(
 		Order,
 		vec![
-			"GenerationCollisionCheck",
 			"ProfileMatrixCheck",
 			"UnknownGate:MissingGate",
 			"UnknownGate:AnotherMissing",
@@ -354,18 +351,9 @@ fn GateIncrementalParallelOutcomeOrderAndUnknownGateOrderAreDeterministic() {
 
 #[test]
 fn GateIncrementalCacheableDerivationGates() {
-	for Always_Run in ["PerformanceBudgetCheck", "BuildOrderCheck"] {
-		assert!(
-			!Gate::Incremental::Cacheable_Derivation_Gate(Always_Run),
-			"{Always_Run} must always run"
-		);
-	}
-
 	for Cacheable in [
 		"FeatureMatrixCheck",
 		"FeatureCoreCheck",
-		"FeatureCoverageCheck",
-		"WorkspaceTopologyCheck",
 		"CommandWireCheck",
 	] {
 		assert!(

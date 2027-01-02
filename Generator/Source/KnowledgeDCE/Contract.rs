@@ -99,6 +99,10 @@ pub const OverlaysSource: &str =
 pub const DefineTableSource: &str =
 	"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs";
 
+/// Authored owner constant for the shared OTLP/HTTP endpoint default.
+pub const DefaultPipeSource: &str =
+	"Element/Common/Configuration/Source/Communication/Telemetry/Configuration/Defaults/Default_Pipe.rs";
+
 /// Generated Rest fact tree.
 pub const FactsDirectory: &str = "Element/Rest/Generated/Fact";
 

@@ -142,25 +142,25 @@ fn BatchNormalizesDeduplicatesAndSorts() {
 	assert_eq!(Batch.Dropped, 3);
 
 	let Events = vec![
-		Hosted::Watch::Event {
+		Hosted::Watch::Event::Event {
 			Path: PathBuf::from("D:/Land/Element/B.rs"),
 
-			Kind: Hosted::Watch::Kind::Modify,
+			Kind: Hosted::Watch::Kind::Kind::Modify,
 		},
-		Hosted::Watch::Event {
+		Hosted::Watch::Event::Event {
 			Path: PathBuf::from("D:/Land/Element/B.rs"),
 
-			Kind: Hosted::Watch::Kind::Remove,
+			Kind: Hosted::Watch::Kind::Kind::Remove,
 		},
-		Hosted::Watch::Event {
+		Hosted::Watch::Event::Event {
 			Path: PathBuf::from("D:/Land/Element/A.rs"),
 
-			Kind: Hosted::Watch::Kind::Create,
+			Kind: Hosted::Watch::Kind::Kind::Create,
 		},
-		Hosted::Watch::Event {
+		Hosted::Watch::Event::Event {
 			Path: PathBuf::from("D:/Land/.git/HEAD"),
 
-			Kind: Hosted::Watch::Kind::Modify,
+			Kind: Hosted::Watch::Kind::Kind::Modify,
 		},
 	];
 

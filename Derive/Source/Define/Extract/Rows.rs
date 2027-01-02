@@ -13,7 +13,11 @@
 pub fn Fn(
 	Expression: &syn::Expr,
 
+	Items: &[syn::Item],
+
 	Path: &str,
+
+	Root: &std::path::Path,
 ) -> Result<Vec<crate::Define::Project::Row::ProjectRowRow>, Vec<String>> {
 	let Array = crate::Table::Array::Fn(Expression, Path)?;
 
@@ -31,13 +35,17 @@ pub fn Fn(
 		let mut Texts: Vec<String> = Vec::new();
 
 		for Field in Fields {
-			match crate::Table::Str::Fn(Field) {
-				Some(Value) => Texts.push(Value),
+			match crate::Define::Extract::Resolve::Fn(Field, Items, Path, Root) {
+				Ok(Some(Value)) => Texts.push(Value),
 
-				None => {
+				Ok(None) => {
 					return Err(vec![format!(
 						"{Path}: define row has a non-string field"
 					)]);
+				},
+
+				Err(Each) => {
+					return Err(Each);
 				},
 			}
 		}

@@ -41,8 +41,8 @@
 //!   SourceInventory file digest/byte-length facts when the snapshot is
 //!   available; missing or stale projections fall back to the canonical text
 //!   read for the unchanged diagnostics.
-//! - Does not duplicate Ontology_Classification manifest validation or
-//!   the rename propagation/drift laws; consumes their canonical rows.
+//! - Does not duplicate manifest validation or the rename propagation/drift
+//!   laws; consumes their canonical rows.
 
 use std::path::Path;
 

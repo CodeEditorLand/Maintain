@@ -4,11 +4,15 @@
 /// mirror.
 #[test]
 fn shared_define_tables_agree_between_rust_source_and_generated_ts_mirror() {
+	let LandRoot =
+		std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+
 	let Rust_Entries = Parse::Define::Extract_Rust_Define_Table::Fn(
 		&Read(
 			"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
 		),
-		"Table.rs",
+		"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
+		&LandRoot,
 	)
 	.expect("syn parses Rust table");
 

@@ -22,7 +22,7 @@ pub const Manifest_Schema: &str = "Land.Provenance/1";
 pub const Digest_Algorithm: &str = "sha256";
 
 /// Producer recorded in the manifest header.
-pub const Generator: &str = "Maintain Provenance";
+pub const Generator: &str = "Maintain Build";
 
 /// Shared provenance domain version used in certificate verification
 /// identities.

@@ -13,7 +13,7 @@
 //!   is `Skipped`.
 //! - `Batch`: one deterministic normalized, deduplicated, ascending changed
 //!   path batch with `Offered` and `Dropped` counters. `From_Events` consumes
-//!   `Hosted::Watch::Event`s and `From_Paths` normalizes explicit paths.
+//!   `Hosted::Watch::Event::Event`s and `From_Paths` normalizes explicit paths.
 //! - `Map(Root, &Batch) -> Result<Plan, String>`: maps the changed files to
 //!   affected work through the existing owners only:
 //!   - `Validate::Impact::Query(Root, &Batch.Paths)` is the one impact graph
@@ -96,7 +96,7 @@
 //!   `Plan::To_JSON` keeps its existing flat impact fields and adds the nested
 //!   `impact` closure object from `Plan::Impact_Closure()`.
 //! - `Loop`: the debounced watch scope wrapping the shared
-//!   `Hosted::Watch::Session` (over `Hosted::Debounce::Coalescer::Coalescer`); `Submit`
+//!   `Hosted::Watch::Session::Session` (over `Hosted::Debounce::Coalescer::Coalescer`); `Submit`
 //!   forwards events, `Arm_After` exposes the timer arm, `Pump(Generation)`
 //!   drains aged events into a `Batch`, maps the plan and runs it, `Flush`
 //!   drains every pending event, and `Dispose` closes the scope. It owns no

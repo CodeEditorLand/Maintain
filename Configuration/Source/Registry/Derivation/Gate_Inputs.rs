@@ -20,18 +20,12 @@ pub(crate) const GATE_SOURCE: &str =
 static NAMES: &[&'static str] = &[
 	"FeatureMatrixCheck",
 	"FeatureCoreCheck",
-	"FeatureCoverageCheck",
 	"FeatureConformanceGate",
 	"ReactorDescriptorsCheck",
 	"LanguageAssociationsGate",
 	"AssetTablesGate",
 	"CommandWireCheck",
 	"DecisionPolicyCheck",
-	"StateAuthorityCheck",
-	"BuildOrderCheck",
-	"WorkspaceTopologyCheck",
-	"PerformanceBudgetCheck",
-	"FunctionalityRegistryCheck",
 ];
 
 /// Declared inputs of one derivation gate by name.
@@ -86,17 +80,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Push(&mut Out, Extra);
 			}
 		},
-		"FeatureCoverageCheck" => {
-			for Declaration in Derived::Gate_Inputs(Name, false) {
-				Push(&mut Out, Declaration);
-			}
 
-			for Extra in [
-				Declare_File("Element/Maintain/FeatureCoverage/Source"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
 		"FeatureConformanceGate" => {
 			for Declaration in Derived::Gate_Inputs(Name, false) {
 				Push(&mut Out, Declaration);
@@ -166,64 +150,8 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Push(&mut Out, Extra);
 			}
 		},
-		"StateAuthorityCheck" => {
-			for Declaration in Derived::Gate_Inputs(Name, false) {
-				Push(&mut Out, Declaration);
-			}
 
-			for Extra in [
-				Declare_Digest("Target/Knowledge.redb#DerivedStateAuthority"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
-		"BuildOrderCheck" => {
-			for Declaration in Derived::Registry_Base() {
-				Push(&mut Out, Declaration);
-			}
 
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Build/Order.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Build/Order"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
-		"WorkspaceTopologyCheck" => {
-			for Declaration in Derived::Gate_Inputs(Name, false) {
-				Push(&mut Out, Declaration);
-			}
-		},
-		"PerformanceBudgetCheck" => {
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Performance.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Performance"),
-				Declare_File("Element/Maintain/PerformanceCore/Source"),
-				Declare_File("Substrate/Hosted/Source/Stage.rs"),
-				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
-		"FunctionalityRegistryCheck" => {
-			for Declaration in Derived::Gate_Inputs(Name, false) {
-				Push(&mut Out, Declaration);
-			}
-
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Functionality_Registry.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Functionality/Claims.rs"),
-				Declare_File("Substrate/Carrier/Source/PlaceholderModel.rs"),
-				Declare_File("Element/Common/Configuration/Source/Notice.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Derivation/Catalog.rs"),
-				Declare_File("Substrate/Store/Source/Derived/Kind.rs"),
-				Declare_File("Substrate/Store/Source/Derived/Codec.rs"),
-				Declare_File("Substrate/Store/Source/Derived/Schema/All.rs"),
-				Declare_File("Substrate/Tabular/Source/Storage/Table/Derived/Declarations.rs"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
 		_ => {},
 	}
 

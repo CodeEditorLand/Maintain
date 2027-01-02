@@ -12,4 +12,3 @@ pub mod Functionality;
 
 pub mod GroveAPIBridge;
 
-pub mod SourceInventory;

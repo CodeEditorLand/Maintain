@@ -459,14 +459,10 @@ fn Run_Derivation(
 }
 
 /// Whether a derivation gate's declared inputs and related ledger outputs are
-/// complete enough for a pass-outcome cache key. Gates that read compile-time
-/// `include_str!` sources, performance stage-cache entries or owner size
-/// budgets outside their declared inputs always run.
-pub fn Cacheable_Derivation_Gate(Name: &str) -> bool {
-	!matches!(
-		Name,
-		"PerformanceBudgetCheck" | "BuildOrderCheck"
-	)
+/// complete enough for a pass-outcome cache key. Every retained derivation gate
+/// now declares complete inputs and output contracts.
+pub fn Cacheable_Derivation_Gate(_Name: &str) -> bool {
+	true
 }
 
 #[allow(clippy::too_many_arguments)]

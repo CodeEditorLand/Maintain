@@ -10,19 +10,19 @@ fn LoopForwardsEventsRejectsStaleTicksAndFlushesThePlan() {
 	assert!(matches!(Watch_Loop.Pump(999), Pump_Outcome::Stale));
 
 	assert_eq!(
-		Watch_Loop.Submit(Hosted::Watch::Event {
+		Watch_Loop.Submit(Hosted::Watch::Event::Event {
 			Path: Root.join("Target").join("Knowledge.redb"),
-			Kind: Hosted::Watch::Kind::Modify,
+			Kind: Hosted::Watch::Kind::Kind::Modify,
 		}),
-		Hosted::Watch::Submit_Outcome::Ignored
+		Hosted::Watch::Submit_Outcome::Submit_Outcome::Ignored
 	);
 
 	assert_eq!(
-		Watch_Loop.Submit(Hosted::Watch::Event {
+		Watch_Loop.Submit(Hosted::Watch::Event::Event {
 			Path: Root.join("Element/Maintain/Configuration/Source/Gate.rs"),
-			Kind: Hosted::Watch::Kind::Modify,
+			Kind: Hosted::Watch::Kind::Kind::Modify,
 		}),
-		Hosted::Watch::Submit_Outcome::Accepted
+		Hosted::Watch::Submit_Outcome::Submit_Outcome::Accepted
 	);
 
 	let Report = Watch_Loop.Flush().expect("flush dry run");

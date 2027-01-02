@@ -2,44 +2,38 @@
 //!
 //! ## Contract
 //!
-//! - `Render_Rust(<Rows>) -> Result<String, String>` renders the generated Rust
-//!   projection
+//! - `Render_Rust(<Functions>) -> Result<String, String>` renders the generated
+//!   Rust projection
 //!   `Element/Maintain/Configuration/Generated/FunctionalityRegistry.rs` from
-//!   the same canonical FunctionalityRegistry derived rows: `COUNT`, `IDS`, a
-//!   `Rows()` builder over `Common::Notice::Functionality::From_Body`, and the
-//!   `Registry()`/`TypeRegistry()` projections. Every item is built with
+//!   the in-memory canonical `Common::Notice::Functionality` rows: `COUNT`,
+//!   `IDS`, a `Rows()` builder over `Common::Notice::Functionality::From_Body`,
+//!   and the `Registry()`/`TypeRegistry()` projections. Every item is built with
 //!   `quote!` and formatted through `Hosted::Code::Pretty::Fn`; no manual text
 //!   splicing.
-//! - `Render_Ts(<Rows>) -> Result<String, String>` renders the generated
+//! - `Render_Ts(<Functions>) -> Result<String, String>` renders the generated
 //!   TypeScript projection
 //!   `Element/Maintain/Configuration/Generated/FunctionalityRegistry.ts`
 //!   through the shared `Generator::Projection` emitter
 //!   (`TS_Container_Import`/`TS_String`): `FunctionalityBody`,
 //!   `FunctionalityKind`, `Functionality`, `CreateFunctionality`,
 //!   `FunctionalityRows` and `FunctionalityCount`.
-//! - Both renderers refuse a row that
-//!   `Derivation::Functionality::Functionality_From_Row` cannot rebuild; rows
-//!   are projected in canonical ID order.
+//! - Rows are projected in canonical ID order; there is no persisted
+//!   FunctionalityRegistry derived kind.
 //!
 //! ## Limits
 //!
-//! - Rendering only; row derivation/publication stays in
-//!   `Derivation::Functionality` and storage in `Store::Derived`.
+//! - Rendering only; row derivation stays in `Derivation::Functionality`.
 
 /// Render the generated Rust FunctionalityRegistry projection from canonical
 /// rows.
 pub fn Render_Rust(
-	Rows: &[Store::Derived::Row::DerivedRowType],
+	Functions: &[Functionality],
 ) -> Result<String, String> {
-	let mut Functions: Vec<Functionality> = Vec::with_capacity(Rows.len());
-	for Row in Rows {
-		Functions.push(super::Functionality_From_Row(Row)?);
-	}
 	let Count = Functions.len();
 	let IDs: Vec<&str> =
 		Functions.iter().map(|Each| Each.Body.ID.as_str()).collect();
 	let mut Row_Tokens: Vec<TokenStream> = Vec::with_capacity(Functions.len());
-	for Functionality in &Functions {
+	for Functionality in Functions {
 		let Body = &Functionality.Body;
 		let ID = Body.ID.as_str();
 		let Name = Body.Name.as_str();
@@ -111,7 +105,7 @@ pub fn Render_Rust(
 /// Render the generated TypeScript FunctionalityRegistry projection from
 /// canonical rows.
 pub fn Render_Ts(
-	Rows: &[Store::Derived::Row::DerivedRowType],
+	Functions: &[Functionality],
 ) -> Result<String, String> {
 	let mut Out = String::new();
 	let _ = writeln!(
@@ -133,8 +127,7 @@ pub fn Render_Ts(
 	Out.push_str(
 		"export const FunctionalityRows: readonly Functionality[] = [\n",
 	);
-	for Row in Rows {
-		let Functionality = super::Functionality_From_Row(Row)?;
+	for Functionality in Functions {
 		let Body = &Functionality.Body;
 		let Capabilities = Body
 			.Capabilities
@@ -162,7 +155,7 @@ pub fn Render_Ts(
 		);
 	}
 	Out.push_str("];\n\n");
-	let _ = writeln!(Out, "export const FunctionalityCount = {};", Rows.len());
+	let _ = writeln!(Out, "export const FunctionalityCount = {};", Functions.len());
 	Ok(Out)
 }
 

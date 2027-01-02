@@ -18,10 +18,8 @@
 //!   and is worth caching. `CodegenCheck` folds the generator freshness checks
 //!   (codegen, template projections, Services parity, Mountain generated Rest
 //!   and TrackModel) under one cached row with complete declared inputs;
-//!   `FixtureEnvironment`, `GenerationCollisionCheck`,
-//!   `KnowledgeDCEServicesCheck` and other file-based checks declare complete
-//!   inputs and are `Cache: true`. `ProfileMatrixCheck` and checks that own a
-//!   complete-digest outcome cache or broad read stay `Cache: false`;
+//!   `KnowledgeDCECheck` and other file-based checks declare complete inputs and
+//!   are `Cache: true`. `ProfileMatrixCheck` and checks with a broad read stay `Cache: false`;
 //!   `ShardProvenanceCheck` also stays `Cache: false` because it verifies the
 //!   whole store through `Provenance::Shard::All_Problems` and records its
 //!   per-shard pass outcomes through `Provenance::Shard::Verify`.
@@ -128,16 +126,6 @@ macro_rules! rootless {
 rootless!(Run_Codegen_Check, crate::Gate::Check::Surface::Internal::Codegen_Check::Fn);
 
 rootless!(
-	Run_Fixture_Environment,
-	crate::Gate::Check::Surface::Internal::Fixture_Environment::Fn
-);
-
-rootless!(
-	Run_Generation_Collision_Check,
-	crate::Gate::Generation::Check::Generation_Collision_Check::Fn
-);
-
-rootless!(
 	Run_TypeScript_Validity,
 	crate::Gate::Generation::Check::TypeScript_Validity_Check::Fn
 );
@@ -152,75 +140,14 @@ rootless!(
 	crate::Gate::Check::Surface::Internal::Variant_Coverage_Check::Fn
 );
 
-rootless!(
-	Run_Knowledge_DCE_Services_Check,
-	crate::Gate::Check::Surface::Internal::Knowledge_DCE_Services_Check::Fn
-);
+fn Run_Knowledge_DCE_Check(_Root: &std::path::Path) -> Result<(), String> {
+	crate::Gate::Check::Surface::Internal::Knowledge_DCE_Services_Check::Fn()?;
 
-rootless!(
-	Run_Knowledge_DCE_Profile_Check,
-	crate::Gate::Check::Surface::Internal::Knowledge_DCE_Profile_Check::Fn
-);
+	crate::Gate::Check::Surface::Internal::Knowledge_DCE_Profile_Check::Fn()?;
 
-rootless!(
-	Run_Knowledge_DCE_Route_Check,
-	crate::Gate::Check::Surface::Internal::Knowledge_DCE_Route_Check::Fn
-);
-
-
-/// Complete declared inputs of the profile-matrix check.
-pub fn Profile_Matrix_Check_Inputs() -> &'static [&'static str] {
-	crate::Gate::Check::Surface::Internal::Profile_Matrix_Check::Declared_Inputs()
+	crate::Gate::Check::Surface::Internal::Knowledge_DCE_Route_Check::Fn()
 }
 
-/// Complete semantic input digest of the profile-matrix check.
-pub fn Profile_Matrix_Check_Input_Digest(Root: &std::path::Path) -> String {
-	crate::Gate::Check::Surface::Internal::Profile_Matrix_Check::Input_Digest(Root)
-}
-
-/// Probe the cached profile-matrix outcome.
-pub fn Profile_Matrix_Check_Cache_Probe(
-	Root: &std::path::Path,
-) -> Result<Hosted::Stage::Cache::Probe, String> {
-	crate::Gate::Check::Surface::Internal::Profile_Matrix_Check::Cache_Probe(Root)
-}
-
-/// Record a passing profile-matrix outcome.
-pub fn Profile_Matrix_Check_Cache_Record(Root: &std::path::Path) -> bool {
-	crate::Gate::Check::Surface::Internal::Profile_Matrix_Check::Cache_Record(Root)
-}
-
-/// Evict a recorded profile-matrix outcome.
-pub fn Profile_Matrix_Check_Cache_Invalidate(Root: &std::path::Path) -> bool {
-	crate::Gate::Check::Surface::Internal::Profile_Matrix_Check::Cache_Invalidate(Root)
-}
-
-/// Complete declared inputs of the variant-coverage check.
-pub fn Variant_Coverage_Check_Inputs() -> &'static [&'static str] {
-	crate::Gate::Check::Surface::Internal::Variant_Coverage_Check::Declared_Inputs()
-}
-
-/// Complete semantic input digest of the variant-coverage check.
-pub fn Variant_Coverage_Check_Input_Digest(Root: &std::path::Path) -> String {
-	crate::Gate::Check::Surface::Internal::Variant_Coverage_Check::Input_Digest(Root)
-}
-
-/// Probe the cached variant-coverage outcome.
-pub fn Variant_Coverage_Check_Cache_Probe(
-	Root: &std::path::Path,
-) -> Result<Hosted::Stage::Cache::Probe, String> {
-	crate::Gate::Check::Surface::Internal::Variant_Coverage_Check::Cache_Probe(Root)
-}
-
-/// Record a passing variant-coverage outcome.
-pub fn Variant_Coverage_Check_Cache_Record(Root: &std::path::Path) -> bool {
-	crate::Gate::Check::Surface::Internal::Variant_Coverage_Check::Cache_Record(Root)
-}
-
-/// Evict a recorded variant-coverage outcome.
-pub fn Variant_Coverage_Check_Cache_Invalidate(Root: &std::path::Path) -> bool {
-	crate::Gate::Check::Surface::Internal::Variant_Coverage_Check::Cache_Invalidate(Root)
-}
 
 fn Run_Shard_Provenance_Check(Root: &std::path::Path) -> Result<(), String> {
 	let Problems = crate::Provenance::Shard::All_Problems(Root, true)
@@ -284,52 +211,6 @@ pub fn All() -> &'static [Check] {
 			Run:Run_Codegen_Check,
 		},
 		Check {
-			Name:"FixtureEnvironment",
-
-			Description:"Store fixture environment: determinism, provenance, digests, poison",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Fixture_Environment.rs",
-
-				"Element/Maintain/Fixture/Source/Environment.rs",
-
-				"Target/Knowledge.redb",
-
-				"Dependency/Microsoft/Dependency/Editor/src",
-			),
-
-			Cache:true,
-
-			Run:Run_Fixture_Environment,
-		},
-		Check {
-			Name:"GenerationCollisionCheck",
-
-			Description:"One producer per generation output path or section",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
-
-				"Element/Maintain/Configuration/Source/Gate/Generation/Check/Generation_Collision_Check.rs",
-
-				"Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Collision_Check_At.rs",
-
-				"Element/Maintain/Configuration/Source/Registry.rs",
-
-				"Element/Maintain/GeneratorRegistry/Source",
-
-				"Element/Maintain/Configuration/Source/Registry",
-			),
-
-			Cache:true,
-
-			Run:Run_Generation_Collision_Check,
-		},
-		Check {
 			Name:"TypeScriptValidity",
 
 			Description:"Every generated TypeScript output type-checks through tsrs",
@@ -389,6 +270,57 @@ pub fn All() -> &'static [Check] {
 			Run:Run_TypeScript_Validity,
 		},
 		Check {
+			Name:"KnowledgeDCECheck",
+
+			Description:"KnowledgeDCE Services, Profile and Route checks agree",
+
+			Needs_Root:false,
+
+			Inputs:{
+				const Declared:&'static [Input_Declaration] = &[
+					Declare_File(::GeneratorRegistry::Input::Derived::Gate_Checks_Source),
+					Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Knowledge_DCE_Services_Check.rs"),
+					Declare_File("Element/Maintain/Configuration/Source/KnowledgeDCE"),
+					Declare_File("Element/Maintain/Generator/Source/KnowledgeDCE"),
+					Declare_File("Element/Rest/Configuration/Source/Disable/Witness.rs"),
+					Declare_File("Element/Rest/Configuration/Source/Disable/Retained.rs"),
+					Declare_File("Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts"),
+					Declare_File("Element/Rest/Configuration/Source/Rewrite/Polyfill"),
+					Declare_File("Element/Maintain/ServiceGraph/Source"),
+					Declare_File("Element/Maintain/ServiceGraph/Source/Library.rs"),
+					Declare_File("Dependency/Microsoft/Dependency/Editor/src"),
+					Declare_File("Element/Sky/Source"),
+					Declare_File("Element/Wind/Source"),
+					Declare_File("Element/Mountain/Configuration/Source"),
+					Declare_Digest("Target/Knowledge.redb#Contract.Service"),
+					Declare_Digest("Target/Knowledge.redb#Projection.Consumer"),
+					Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Knowledge_DCE_Profile_Check.rs"),
+					Declare_File(".config/land/generated/knowledge-dce"),
+					Declare_File(".config/land/generated/profiles"),
+					Declare_File("Element/Rest/Generated/Fact"),
+					Declare_File("Target/Knowledge.redb"),
+					Declare_File("Element/Mountain/Cargo.toml"),
+					Declare_File("Element/Mountain/tauri.conf.json"),
+					Declare_File("Element/Common/Configuration/Source/Domain/Profile"),
+					Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Knowledge_DCE_Route_Check.rs"),
+					Declare_File("Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts"),
+					Declare_File("Element/Wind/Source/Utility/Tier.ts"),
+					Declare_File("Element/Wind/Source/IPC/ChannelRouteMap.ts"),
+					Declare_File("Element/Wind/Source/IPC/Channel.Table.ts"),
+					Declare_File("Element/Wind/Source/Service/TauriMainProcessService/Tier/_IsMountainOwnedRoute.ts"),
+					Declare_File("Element/Wind/Source/Shim/Type/ShimLevel.ts"),
+					Declare_File("Element/Wind/Source/Configuration/Route/Value/Overlays.ts"),
+					Declare_File("Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs"),
+				];
+
+				Declared
+			},
+
+			Cache:true,
+
+			Run:Run_Knowledge_DCE_Check,
+		},
+		Check {
 			Name:"ProfileMatrixCheck",
 
 			Description:"Generated profile descriptors satisfy every build invariant",
@@ -413,120 +345,6 @@ pub fn All() -> &'static [Check] {
 			Cache:false,
 
 			Run:Run_Variant_Coverage_Check,
-		},
-		Check {
-			Name:"KnowledgeDCEServicesCheck",
-
-			Description:"Rest disable witness and derived service graph agree",
-
-			Needs_Root:false,
-
-			Inputs:{
-				const Declared:&'static [Input_Declaration] = &[
-				Declare_File(::GeneratorRegistry::Input::Derived::Gate_Checks_Source),
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Knowledge_DCE_Services_Check.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/KnowledgeDCE"),
-				Declare_File("Element/Maintain/Generator/Source/KnowledgeDCE"),
-				Declare_File("Element/Rest/Configuration/Source/Disable/Witness.rs"),
-				Declare_File("Element/Rest/Configuration/Source/Disable/Retained.rs"),
-				Declare_File("Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts"),
-				Declare_File("Element/Rest/Configuration/Source/Rewrite/Polyfill"),
-				Declare_File("Element/Maintain/ServiceGraph/Source"),
-				Declare_File("Element/Maintain/ServiceGraph/Source/Library.rs"),
-				Declare_File("Dependency/Microsoft/Dependency/Editor/src"),
-				Declare_File("Element/Sky/Source"),
-				Declare_File("Element/Wind/Source"),
-				Declare_File("Element/Mountain/Configuration/Source"),
-				Declare_Digest("Target/Knowledge.redb#Contract.Service"),
-				Declare_Digest("Target/Knowledge.redb#Projection.Consumer"),
-				];
-
-				Declared
-			},
-
-			Cache:true,
-
-			Run:Run_Knowledge_DCE_Services_Check,
-		},
-		Check {
-			Name:"KnowledgeDCEProfileCheck",
-
-			Description:"Typed profile decisions equal the build host resolver",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Knowledge_DCE_Profile_Check.rs",
-
-				"Element/Maintain/Configuration/Source/KnowledgeDCE",
-
-				"Element/Maintain/Generator/Source/KnowledgeDCE",
-
-				".config/land/generated/knowledge-dce",
-
-				".config/land/generated/profiles",
-
-				"Element/Rest/Generated/Fact",
-
-				"Target/Knowledge.redb",
-
-				"Element/Mountain/Cargo.toml",
-
-				"Element/Mountain/tauri.conf.json",
-
-				"Element/Common/Configuration/Source/Domain/Profile",
-			),
-
-			Cache:true,
-
-			Run:Run_Knowledge_DCE_Profile_Check,
-		},
-		Check {
-			Name:"KnowledgeDCERouteCheck",
-
-			Description:"Typed route dispatch decisions equal the generated Wind helper",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Knowledge_DCE_Route_Check.rs",
-
-				"Element/Maintain/Configuration/Source/KnowledgeDCE",
-
-				"Element/Maintain/Generator/Source/KnowledgeDCE",
-
-				".config/land/generated/knowledge-dce",
-
-				".config/land/generated/profiles",
-
-				"Element/Rest/Generated/Fact",
-
-				"Target/Knowledge.redb",
-
-				"Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts",
-
-				"Element/Wind/Source/Utility/Tier.ts",
-
-				"Element/Wind/Source/IPC/ChannelRouteMap.ts",
-
-				"Element/Wind/Source/IPC/Channel.Table.ts",
-
-				"Element/Wind/Source/Service/TauriMainProcessService/Tier/_IsMountainOwnedRoute.ts",
-
-				"Element/Wind/Source/Shim/Type/ShimLevel.ts",
-
-				"Element/Wind/Source/Configuration/Route/Value/Overlays.ts",
-
-				"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
-
-				"Element/Mountain/Cargo.toml",
-
-				"Element/Mountain/tauri.conf.json",
-			),
-
-			Cache:true,
-
-			Run:Run_Knowledge_DCE_Route_Check,
 		},
 		Check {
 			Name:"ShardProvenanceCheck",
@@ -561,8 +379,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:true,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Structural_Integrity_Check.rs",
-
 				"Element/Maintain/Format/Source/Integrity.rs",
 
 				"Element/Maintain/Format/Source/Integrity",

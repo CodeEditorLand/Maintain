@@ -16,6 +16,10 @@
 //!
 //! ## Limits
 //!
+//! - `Outcomes` is a public test seam only: no production caller invokes it
+//!   today (two `Test/TestImpact` prune tests drive it); Gate/Validate own
+//!   their own bounded prune passes. Kept so those tests pin the bounded
+//!   provenance-cache eviction contract without duplicating the pass.
 //! - Verification-cache maintenance only; no repository artifact is written.
 
 /// One bounded prune pass over the provenance verification namespaces.

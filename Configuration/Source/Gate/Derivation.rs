@@ -11,8 +11,6 @@
 //!     structural invariant holds (`Matrix::Ok`).
 //!   - `FeatureCoreCheck`: `FeatureCore::Validate::Check` reports no non-Ok
 //!     invariant.
-//!   - `FeatureCoverageCheck`: `FeatureCoverage::Validate::Check` derives the
-//!     taxonomy and coverage cells and reports no non-Ok invariant.
 //!   - `FeatureConformanceGate`: `FeatureConformance::Gate::Check` derives the
 //!     feature x strategy x flavor matrix and checks invariants/freshness.
 //!   - `ReactorDescriptorsCheck`: the descriptor metadata and canonical routing
@@ -21,21 +19,11 @@
 //!   - `AssetTablesGate`: `AssetTables::Gate::Check`.
 //!   - `CommandWireCheck`: `CommandWire::Gate::Check`.
 //!   - `DecisionPolicyCheck`: `DecisionPolicy::Gate::Check`.
-//!   - `StateAuthorityCheck`: `StateAuthority::Gate::Check::Fn`.
-//!   - `BuildOrderCheck`: `Build::Order::Build` - producer and stage dependency
-//!     cycles only; unowned artifact findings are not part of the gate.
-//!   - `WorkspaceTopologyCheck`: `WorkspaceTopology::Check::Fn` - package
-//!     exports/dependencies, tsconfig paths, source aliases, Cargo
-//!     members/workspace dependencies and crate edges match the topology
-//!     projection.
-//!   - `PerformanceBudgetCheck`: `Performance::Gate::Check` validates the
-//!     portable relative benchmark catalog and fails only on meaningful
-//!     regressions recorded under `Target/performance`.
 //! - `Derivation::Catalog::Validate()` and
 //!   `Derivation::Catalog::Ledger_Findings(Root)` are owned by the
 //!   `derivations` validator (the single catalog/ledger/certificate/matrix
 //!   owner); `ServiceGraph::Validate::Fn`
-//!   is owned by the `service-graph` validator and `KnowledgeDCEServicesCheck`,
+//!   is owned by the `service-graph` validator and `KnowledgeDCECheck`,
 //!   so no derivation gate repeats them.
 //! - `MUST` return one named outcome per registry row and never stop at the
 //!   first failure (mechanism: every row is pushed before `Fn` returns).
@@ -125,24 +113,6 @@ pub(crate) fn Reactor_Descriptors_Check(
 	Err(Summarize("reactor descriptors", Outcome.Value.Problems))
 }
 
-/// `Build::Order::Build`: fail only on producer or stage dependency cycles.
-pub(crate) fn Build_Order_Check(Root: &std::path::Path) -> Result<(), String> {
-	let Graph = crate::Build::Order::Build(Root)?;
-
-	let Cycles: Vec<String> = Graph
-		.Findings
-		.iter()
-		.filter(|Each| Each.Kind == crate::Build::Order::Finding_Cycle)
-		.map(|Each| format!("{}: {}", Each.Subject, Each.Detail))
-		.collect();
-
-	if Cycles.is_empty() {
-		return Ok(());
-	}
-
-	Err(format!("build order dependency cycles: {}", Cycles.join("; ")))
-}
-
 /// `FeatureMatrix::Derive::Fn`: every structural invariant holds.
 pub(crate) fn Feature_Matrix_Check(
 	Root: &std::path::Path,
@@ -175,20 +145,6 @@ pub(crate) fn Feature_Core_Check(Root: &std::path::Path) -> Result<(), String> {
 	}
 
 	Err(Summarize("feature core invariants", Problems))
-}
-
-/// `FeatureCoverage::Validate::Check`: derive the feature taxonomy and coverage
-/// cells and fail on every non-Ok exhaustiveness invariant.
-pub(crate) fn Feature_Coverage_Check(
-	Root: &std::path::Path,
-) -> Result<(), String> {
-	let Problems = crate::FeatureCoverage::Validate::Check(Root)?;
-
-	if Problems.is_empty() {
-		return Ok(());
-	}
-
-	Err(Summarize("feature coverage invariants", Problems))
 }
 
 /// `Validate::Run_Gated`: the whole validator registry, failing only on

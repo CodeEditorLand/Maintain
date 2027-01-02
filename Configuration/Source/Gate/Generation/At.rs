@@ -10,9 +10,6 @@
 
 pub mod Generation_Registry_Check_At;
 
-pub mod Generation_Collision_Check_At;
-
-
 pub mod Outcome_Cache;
 
 pub mod TypeScript_Validity_Check_At;

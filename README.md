@@ -191,10 +191,11 @@ cannot be added to the parser and forgotten.
     `Codegen` runs one generator over the tree: `Product`, `Identity`,
     `Endpoint`, `Sync`, `Contract`, `Reconcile`, `Tier`, `DirectoryFence`,
     `Reverse`, `Services`, `Transport`, `DTO`, `Profiles`, `MainThreadProtocol`,
-    `Protocol`, `Surface`, `LanguageFeatureSurface`, `SkyBridgeAdapters`,
+    `Protocol`, `LanguageFeatureSurface`, `SkyBridgeAdapters`,
     `DiagnosticRegistry`, `EnvironmentRegistry`, `URISchemeRegistry`,
-    `TerminalRegistry`, `ValueConverters`, `ObjectOwnership`, `PathLayout` or
-    `EnvironmentDescriptor` (the full set is `Registry::Codegen::Table::VerbTable::Enum`;
+    `TerminalRegistry`, `ValueConverters`, `ObjectOwnership`, `PathLayout`,
+    `EnvironmentDescriptor`, `Route` or `WindBridge` (the full set is
+    `Registry::Codegen::Table::VerbTable::Enum`;
     `Reconcile` compares a Plan with an Export and emits nothing, `Profiles` is
     emitted by `Template::Profiles::Project` and gated by `TemplateCheck`, and
     every other verb is an operation in

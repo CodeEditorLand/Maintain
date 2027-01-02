@@ -17,10 +17,9 @@
 //!   `StateAuthority`, `Ownership` and `WorkspaceTopology`.
 //! - `RegistryDrivesValidatorsGatesAndCLIVerbs`:
 //!   `Registry::Derivation::Gates::Fn()` is non-empty with described
-//!   `BuildOrderCheck`, `WorkspaceTopologyCheck` and `PerformanceBudgetCheck`
-//!   root-needing rows, every `::GeneratorRegistry::CLI::CLI_Verbs::Fn()` spelling is a
-//!   real clap subcommand, and `Registry::Drift::Validate::Fn()` reports no
-//!   findings.
+//!   root-needing retained derivation gate rows, every
+//!   `::GeneratorRegistry::CLI::CLI_Verbs::Fn()` spelling is a real clap
+//!   subcommand, and `Registry::Drift::Validate::Fn()` reports no findings.
 //! - `MUST NOT` accept an unregistered generator or domain (the asserts above).
 //!
 //! ## Limits
@@ -185,7 +184,7 @@ fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
 
 	assert!(!Gates.is_empty(), "no derivation gates registered");
 
-	for Expected in ["BuildOrderCheck", "WorkspaceTopologyCheck", "PerformanceBudgetCheck"] {
+	for Expected in ["FeatureMatrixCheck", "FeatureCoreCheck", "FeatureConformanceGate"] {
 		assert!(
 			Gates.iter().any(|Each| Each.Name == Expected && Each.Needs_Root),
 			"{Expected} gate row with Needs_Root"

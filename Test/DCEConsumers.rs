@@ -2,13 +2,13 @@
 //!
 //! These tests cover consumer behavior:
 //! - Rest's disable witness and the ServiceGraph projection follow the typed owners;
-//!   `KnowledgeDCEServicesCheck` owns witness count/vendored-source agreement;
+//!   `KnowledgeDCECheck` owns witness count/vendored-source agreement;
 //! - every `DisabledImpact` registrant that is a witness selection is withheld
 //!   by `Rest::Disable::Retained`;
 //! - the build host resolver follows typed `Decide::Decision` host/embedded-assets
 //!   flags for representative profiles, including forced-embed and Tauri-Server;
 //! - typed `RouteDispatch`/`__LAND_ROUTE_DISPATCH__`/IPC-tier behavior agrees;
-//!   `KnowledgeDCERouteCheck` owns generated RouteDispatch.ts freshness.
+//!   `KnowledgeDCECheck` owns generated RouteDispatch.ts freshness.
 
 #![allow(
 	non_snake_case,
@@ -106,8 +106,8 @@ fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_i
 		);
 	}
 
-	Checks::Find("KnowledgeDCEServicesCheck")
-		.expect("KnowledgeDCEServicesCheck gate row")
+	Checks::Find("KnowledgeDCECheck")
+		.expect("KnowledgeDCECheck gate row")
 		.Run(&root())
 		.expect("Rest::Disable::Witness, service graph projection and vendored modules agree");
 }
@@ -286,8 +286,8 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 		);
 	}
 
-	Checks::Find("KnowledgeDCERouteCheck")
-		.expect("KnowledgeDCERouteCheck gate row")
+	Checks::Find("KnowledgeDCECheck")
+		.expect("KnowledgeDCECheck gate row")
 		.Run(&root())
 		.expect("typed route dispatch and the generated Wind helper agree");
 }

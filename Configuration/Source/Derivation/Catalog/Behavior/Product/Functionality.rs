@@ -29,12 +29,6 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 					},
 				)?;
 
-			let Store_Path =
-				Root.join(Common::Profile::Layout::Build::StoreFile::Const);
-
-			crate::Derivation::Functionality::Publish(&Store_Path)
-				.map_err(|Why| Error::Fn("Maintain.Functionality", Why))?;
-
 			Ok(Emitted)
 		},
 

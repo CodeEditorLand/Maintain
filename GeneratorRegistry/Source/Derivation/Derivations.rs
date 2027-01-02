@@ -101,6 +101,7 @@ pub fn Fn() -> &'static [Derivation] {
 					".config/land/generated/Profile_Descriptors.rs",
 					".config/land/generated/profiles",
 					"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
+					"Element/Common/Configuration/Source/Communication/Telemetry/Configuration/Defaults/Default_Pipe.rs",
 					"Target/Knowledge.redb#Upstream.FactScan",
 					"Element/Wind/Source/Configuration/Route/Value/Overlays.ts",
 					"Element/Wind/Source/IPC/Channel.Table.ts",
@@ -903,7 +904,7 @@ pub fn Fn() -> &'static [Derivation] {
 
 			Version: "functionality/1",
 
-			Description: "Canonical FunctionalityRegistry rows, typed Rust/TypeScript projections and Store::Derived publication",
+			Description: "Canonical FunctionalityRegistry rows and typed Rust/TypeScript projections (in-memory rows, no Store::Derived publication)",
 
 			Verb: "Derivations",
 
@@ -1354,74 +1355,6 @@ pub fn Fn() -> &'static [Derivation] {
 				Renderers: &[
 					"Element/Maintain/WorkspaceTopology/Source/Library.rs",
 					"Element/Maintain/WorkspaceTopology/Source/Render.rs",
-				],
-
-				Mechanism: Mechanism::Config,
-
-				Language: Language::Other,
-			},
-		},
-		Derivation {
-			ID: "Maintain.SourceInventory",
-
-			Version: "source-inventory/1",
-
-			Description: "Canonical first-party source inventory: files, inline/out-of-line/macro modules, type declarations, tests and digests published as DerivedSourceInventory",
-
-			Verb: "SourceInventory",
-
-			Section: Section::Artifacts,
-
-			Artifact_Order: Some(27),
-
-			Ledger: Ledger_Row {
-				ID: "Maintain.SourceInventory",
-
-				Domain: "Maintain",
-
-				Producer: "Maintain SourceInventory",
-
-				Source: "Element/Maintain/Configuration/Source/Derivation/SourceInventory.rs",
-
-				Version: "source-inventory/1",
-
-				Schema: "Land.SourceInventory/1",
-
-				Certificate: "",
-
-				Inputs: &[
-					"Element/Maintain/Configuration/Source/Derivation/SourceInventory.rs",
-					"Element/Maintain/Configuration/Source/Derivation/SourceInventory",
-					"Element/**/Source",
-					"Element/**/Test",
-					"Substrate/**/Source",
-					"Substrate/**/Test",
-					"TelemetryStack",
-					"Element/*/Cargo.toml",
-					"Element/*/*/Cargo.toml",
-					"Substrate/*/Cargo.toml",
-				],
-
-				Outputs: &["Target/Knowledge.redb#DerivedSourceInventory"],
-
-				Regen: "cargo run -q -p Maintain -- SourceInventory",
-
-				Policy: "BuildOnly",
-
-				Certificate_Policy: "GateOnly",
-
-				Gate: "derivations",
-
-				Renderers: &[
-					"Element/Maintain/Configuration/Source/Derivation/SourceInventory.rs",
-					"Element/Maintain/Configuration/Source/Derivation/SourceInventory/Scan.rs",
-					"Element/Maintain/Configuration/Source/Derivation/SourceInventory/Rust.rs",
-					"Element/Maintain/Configuration/Source/Derivation/SourceInventory/Rust/Macros.rs",
-					"Element/Maintain/Configuration/Source/Derivation/SourceInventory/TypeScript.rs",
-					"Element/Maintain/Configuration/Source/Derivation/SourceInventory/Crates.rs",
-					"Element/Maintain/Configuration/Source/Derivation/SourceInventory/Paths.rs",
-					"Element/Maintain/Configuration/Source/Derivation/SourceInventory/Finalize.rs",
-					"Element/Maintain/Configuration/Source/Derivation/SourceInventory/Test.rs",
 				],
 
 				Mechanism: Mechanism::Config,

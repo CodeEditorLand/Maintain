@@ -490,7 +490,7 @@ fn Check_Blocks_Declared_Internal_JSON_And_New_Orphan() {
 
 	assert!(
 		Blocking.iter().any(|Each| Each.Path == INTERNAL_JSON_PATH),
-		"internal JSON has no legacy ratchet and must block"
+		"internal JSON must block"
 	);
 
 	assert!(Blocking.iter().any(|Each| {
@@ -542,7 +542,7 @@ fn Check_Allows_Clean_Declared_Projections() {
 }
 
 #[test]
-fn Validate_Reports_Internal_JSON_As_Error_Without_Ratchet() {
+fn Validate_Reports_Internal_JSON_As_Error() {
 	let mut Fixture = Fixture::New("validate-json");
 
 	Declared_JSON(&mut Fixture);
@@ -562,7 +562,6 @@ fn Validate_Reports_Internal_JSON_As_Error_Without_Ratchet() {
 
 	assert!(!Report.Results.iter().any(|Each| {
 		Each.Level == ::ValidateModel::Report::Level::Warning
-			&& Each.Check.contains("ratcheted legacy")
 	}));
 }
 
@@ -632,32 +631,10 @@ fn Write_Reference_Refuses_Source_Relative_Literal_Outside_Owned_Paths() {
 	);
 }
 
-#[test]
-fn Ratchet_Is_Sorted_Unique_And_Shrink_Only() {
-	let Accepted = super::Ratchet::Accepted;
-
-	assert_eq!(
-		Accepted.len(),
-		0,
-		"shrink-only ratchet: no legacy findings remain; \
-		 never add an entry to silence a new finding"
-	);
-
-	for Pair in Accepted.windows(2) {
-		assert!(
-			Pair[0] < Pair[1],
-			"ratchet entries must be sorted and unique: {:?} then {:?}",
-			Pair[0],
-			Pair[1]
-		);
-	}
-}
-
 const INTERNAL_JSON_PATH: &str =
 	"Element/Common/Configuration/Source/Generated/Internal.json";
 
-/// One declared internal JSON output fixture; it must now block because the
-/// shrink-only ratchet is empty.
+/// One declared internal JSON output fixture; it must block.
 fn Declared_JSON(Fixture: &mut Fixture) {
 	Fixture.Ledger(&[Generator(
 		"Mountain",

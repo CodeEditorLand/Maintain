@@ -51,7 +51,7 @@ impl Struct {
 	}
 
 	/// Normalize and deduplicate watch events.
-	pub fn From_Events(Root: &Path, Events: &[Hosted::Watch::Event]) -> Self {
+	pub fn From_Events(Root: &Path, Events: &[Hosted::Watch::Event::Event]) -> Self {
 		let mut Set: BBTreeSet<String> = BBTreeSet::new();
 
 		let mut Dropped = 0usize;

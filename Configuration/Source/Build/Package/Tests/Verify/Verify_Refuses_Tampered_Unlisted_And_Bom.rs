@@ -5,7 +5,7 @@
 fn Verify_Refuses_Tampered_Unlisted_And_Bom() {
 	let (Temp, _Facts, Manifest) = Fixture("tamper");
 
-	Emit::Write_Manifest(&Manifest).expect("write manifest");
+	Emit::Write_Manifest::Fn(&Manifest).expect("write manifest");
 
 	Temp.Write("app/out/vs/workbench/workbench.js", b"tampered workbench\n");
 

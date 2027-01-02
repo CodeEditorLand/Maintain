@@ -5,10 +5,7 @@
 //! - `Rows()`: projects the typed `Registry` tables into
 //!   `Store::Derived::Kind::Enum::GenerationRegistry` rows: a `Header` row
 //!   (`Schema:Generation_Schema`), `Owner/<Name>`, `Generator/<ID>`,
-//!   `Artifact/<ID>`, `Finding/<ID>`, `Overlap/<Path>`,
-//!   `EmissionExemption/<Source>:<Pattern>` and
-//!   `EmissionBaseline/<Source>:<Pattern>` rows (the emission tables are retired
-//!   and empty after task-179, so no such rows are emitted). Every row carries
+//!   `Artifact/<ID>`, `Finding/<ID>` and `Overlap/<Path>` rows. Every row carries
 //!   `Provenance:"Maintain.Registry@Land.Generation/1"` and an empty
 //!   `Source_Digest`; `Order` preserves committed ledger order.
 //! - `From_Rows(&[Row])`: rebuilds the owned
@@ -148,47 +145,6 @@ pub fn Rows() -> Vec<Store::Derived::Row::DerivedRowType> {
 		));
 	}
 
-	for (Order, Value) in
-		::GeneratorRegistry::Emission::Emission_Exemptions::Fn().iter().enumerate()
-	{
-		Out.push(Row(
-			&format!(
-				"EmissionExemption/{}:{}",
-				Value.Source,
-				Value.Pattern.Label()
-			),
-			vec![
-				Text("Kind", "EmissionExemption"),
-				Unsigned("Order", Order + 1),
-				Text("Source", Value.Source),
-				Text("Pattern", Value.Pattern.Label()),
-				Text("EmissionKind", Value.Kind.Label()),
-				Text("Reason", Value.Reason),
-				Text("Owner", Value.Owner),
-				Text("Task", Value.Task),
-			],
-		));
-	}
-
-	for (Order, Value) in
-		::GeneratorRegistry::Emission::Emission_Baselines::Fn().iter().enumerate()
-	{
-		Out.push(Row(
-			&format!(
-				"EmissionBaseline/{}:{}",
-				Value.Source,
-				Value.Pattern.Label()
-			),
-			vec![
-				Text("Kind", "EmissionBaseline"),
-				Unsigned("Order", Order + 1),
-				Text("Source", Value.Source),
-				Text("Pattern", Value.Pattern.Label()),
-				Unsigned("Count", Value.Count),
-			],
-		));
-	}
-
 	Out
 }
 
@@ -213,16 +169,6 @@ pub fn From_Rows(
 		Vec::new();
 
 	let mut Overlaps: Vec<(usize, String)> = Vec::new();
-
-	let mut EmissionExemptions: Vec<(
-		usize,
-		super::Ledger::Emission_Exemption::LedgerEmissionExemptionRow,
-	)> = Vec::new();
-
-	let mut EmissionBaseline: Vec<(
-		usize,
-		super::Ledger::Emission_Baseline::LedgerEmissionBaselineRow,
-	)> = Vec::new();
 
 	for Each in Rows {
 		match Each.Column_Text("Kind").as_str() {
@@ -347,34 +293,6 @@ pub fn From_Rows(
 				))
 			},
 
-			"EmissionExemption" => EmissionExemptions.push((
-				Each.Column_Unsigned("Order"),
-				super::Ledger::Emission_Exemption::LedgerEmissionExemptionRow {
-					Source: Each.Column_Text("Source"),
-
-					Pattern: Each.Column_Text("Pattern"),
-
-					Kind: Each.Column_Text("EmissionKind"),
-
-					Reason: Each.Column_Text("Reason"),
-
-					Owner: Each.Column_Text("Owner"),
-
-					Task: Each.Column_Text("Task"),
-				},
-			)),
-
-			"EmissionBaseline" => EmissionBaseline.push((
-				Each.Column_Unsigned("Order"),
-				super::Ledger::Emission_Baseline::LedgerEmissionBaselineRow {
-					Source: Each.Column_Text("Source"),
-
-					Pattern: Each.Column_Text("Pattern"),
-
-					Count: Each.Column_Unsigned("Count"),
-				},
-			)),
-
 			_ => {},
 		}
 	}
@@ -389,17 +307,7 @@ pub fn From_Rows(
 
 	Overlaps.sort_by_key(|(Order, _)| *Order);
 
-	EmissionExemptions.sort_by_key(|(Order, _)| *Order);
-
-	EmissionBaseline.sort_by_key(|(Order, _)| *Order);
-
 	Out.Overlaps = Overlaps.into_iter().map(|(_, Value)| Value).collect();
-
-	Out.EmissionExemptions =
-		EmissionExemptions.into_iter().map(|(_, Value)| Value).collect();
-
-	Out.EmissionBaseline =
-		EmissionBaseline.into_iter().map(|(_, Value)| Value).collect();
 
 	Out.Owners = Owners.into_iter().map(|(_, Value)| Value).collect();
 

@@ -130,7 +130,7 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Runtime_Ts.rs",
 
-			Unit_Tests:&[],
+			Unit_Tests:const { &[Anchor::Test::Fn("Element/Maintain/Test/Validate/Validator/Contract/runtime_ts_flags_runtime_parser_calls_and_client_imports.rs", "runtime_ts_flags_runtime_parser_calls_and_client_imports")] },
 
 			Vitest_Tests:&[],
 

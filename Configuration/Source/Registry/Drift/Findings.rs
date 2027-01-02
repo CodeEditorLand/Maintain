@@ -25,7 +25,7 @@ pub fn Fn(Root: &Path) -> Vec<Finding> {
 			"LedgerRowsMissing",
 			format!(
 				"generation registry rows {} are missing; publish them with \
-				 `Maintain Build` or `Maintain Provenance`",
+				 `Maintain Build`",
 				Store_Path.display()
 			),
 			None,
@@ -46,7 +46,7 @@ pub fn Fn(Root: &Path) -> Vec<Finding> {
 				"LedgerRowsMissing",
 				format!(
 					"generation registry rows {}: {Why}; publish them with \
-					 `Maintain Build` or `Maintain Provenance`",
+					 `Maintain Build`",
 					Store_Path.display()
 				),
 				None,
@@ -62,7 +62,7 @@ pub fn Fn(Root: &Path) -> Vec<Finding> {
 			"LedgerRowsMissing",
 			format!(
 				"generation registry rows {} are empty; publish them with \
-				 `Maintain Build` or `Maintain Provenance`",
+				 `Maintain Build`",
 				Store_Path.display()
 			),
 			None,

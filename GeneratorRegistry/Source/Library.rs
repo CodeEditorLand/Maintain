@@ -9,14 +9,12 @@
 //!   `Derivation`, `Extra_Artifact`, `Input_Kind`/`Input_Declaration` with
 //!   `Declare_File`/`Declare_Owner`/`Declare_Digest`, `CLI_Kind`/`CLI_Verb`,
 //!   and the committed tables `Owners()`, `Findings()`, `Overlaps()`,
-//!   `Emission_Exemptions()`, `Emission_Baselines()`, `Generators()`,
-//!   `Derivations()`, `Other_Artifacts()`, `Find_Derivation()` and
-//!   `CLI_Verbs()`. Generator and ledger rows carry `Renderers`, `Mechanism`
-//!   and `Language` metadata; generator, artifact and derivation rows whose
-//!   only renderer is their `Source` compute that slice from `Source`. The
-//!   typed `Emission_Exemption` and `Emission_Baseline` tables are retired and
-//!   empty after task-179 removed the stale manual-emission ratchet. A
-//!   `Section::Generators` derivation row carries no authored ledger copy:
+//!   `Generators()`, `Derivations()`, `Other_Artifacts()`,
+//!   `Find_Derivation()` and `CLI_Verbs()`. Generator and ledger rows carry
+//!   `Renderers`, `Mechanism` and `Language` metadata; generator, artifact and
+//!   derivation rows whose only renderer is their `Source` compute that slice
+//!   from `Source`. A `Section::Generators` derivation row carries no authored
+//!   ledger copy:
 //!   `Derivations()` resolves its `Ledger` projection from the single
 //!   `Generators()` row with the same id, so generator ledger data is authored
 //!   once.
@@ -35,9 +33,6 @@
 //! - `Derivation`: `Struct`, `Derivations::Fn`, `Derivation_Source_Directories::Fn`,
 //!   `Find_Derivation::Fn`, `Validate::Fn`, `As_Container`, `Kind`, `Type`.
 //! - `Artifact`: `Extra_Artifact` (row), `Other_Artifacts::Fn`.
-//! - `Emission`: `Emission_Pattern::Enum`, `Emission_Kind::Enum`,
-//!   `Emission_Exemption` (row), `Emission_Baseline` (row), `Emission_Exemptions::Fn`,
-//!   `Emission_Baselines::Fn` (both empty after task-179).
 //! - `Input`: `Input_Kind::Enum`, `Input_Declaration` (row), `Declare_File::Fn`,
 //!   `Declare_Owner::Fn`, `Declare_Digest::Fn`, `Derived::{Gate_Inputs, Registry_Base, Profile_Base, From_Path, Push}`.
 //! - `CLI`: `CLI_Kind::Enum`, `CLI_Verb` (row), `CLI_Verbs::Fn`.
@@ -68,8 +63,6 @@ pub mod Artifact;
 pub mod CLI;
 
 pub mod Derivation;
-
-pub mod Emission;
 
 pub mod Generator;
 

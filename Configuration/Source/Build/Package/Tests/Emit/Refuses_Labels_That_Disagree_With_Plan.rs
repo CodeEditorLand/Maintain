@@ -14,7 +14,7 @@ fn Refuses_Labels_That_Disagree_With_Plan() {
 	Wrong_Variant.Variant = String::from("Wrong");
 
 	assert!(
-		Emit::Build_Manifest(
+		Emit::Build_Manifest::Fn(
 			&Wrong_Variant,
 			&Plan,
 			"2026-12-28T18:00:00+02:00"
@@ -27,7 +27,7 @@ fn Refuses_Labels_That_Disagree_With_Plan() {
 	Wrong_Source.Source = String::from("Rest");
 
 	assert!(
-		Emit::Build_Manifest(&Wrong_Source, &Plan, "2026-12-28T18:00:00+02:00")
+		Emit::Build_Manifest::Fn(&Wrong_Source, &Plan, "2026-12-28T18:00:00+02:00")
 			.is_err()
 	);
 
@@ -36,7 +36,7 @@ fn Refuses_Labels_That_Disagree_With_Plan() {
 	Wrong_Target.Target = String::from("release");
 
 	assert!(
-		Emit::Build_Manifest(&Wrong_Target, &Plan, "2026-12-28T18:00:00+02:00")
+		Emit::Build_Manifest::Fn(&Wrong_Target, &Plan, "2026-12-28T18:00:00+02:00")
 			.is_err()
 	);
 
@@ -45,7 +45,7 @@ fn Refuses_Labels_That_Disagree_With_Plan() {
 	Wrong_Flavor.Flavor = String::from("Reactor");
 
 	assert!(
-		Emit::Build_Manifest(&Wrong_Flavor, &Plan, "2026-12-28T18:00:00+02:00")
+		Emit::Build_Manifest::Fn(&Wrong_Flavor, &Plan, "2026-12-28T18:00:00+02:00")
 			.is_err()
 	);
 

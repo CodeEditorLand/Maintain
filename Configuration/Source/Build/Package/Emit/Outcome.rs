@@ -1,4 +1,4 @@
-//! # Build::Package::Emit::Outcome: the result of emitting and writing one package manifest
+//! # Build::Package::Emit::Outcome::Struct: the result of emitting and writing one package manifest
 //!
 //! ## Contract
 //!

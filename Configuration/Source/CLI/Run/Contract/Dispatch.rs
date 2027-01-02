@@ -393,6 +393,8 @@ pub fn Fn(Verb: Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 			SourceInventory::Fn(Check)
 		},
 
+		Some(CLIVerbEnumType::LeafPools { Check }) => LeafPools::Fn(Check),
+
 		Some(CLIVerbEnumType::LanguageAssociations { Check }) => {
 			LanguageAssociations::Fn(Check)
 		},
@@ -597,6 +599,7 @@ use crate::{
 				Icon,
 				KnowledgeDCE,
 				LanguageAssociations,
+				LeafPools,
 				Manual,
 				Ownership,
 				SourceInventory,

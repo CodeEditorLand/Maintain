@@ -9,6 +9,8 @@
 //!   compose file is absent: warn and return `Ok(())`.
 //! - `MUST` never shell out: every docker invocation goes through
 //!   `Runtime::Command::Run` with an argument list.
+//! - `MUST` print the OTLP/HTTP banner endpoint from the shared
+//!   `Common::Telemetry::Configuration::Defaults::Default_Pipe::Const` owner.
 //!
 //! ## Limits
 //!
@@ -118,7 +120,10 @@ pub fn Fn(
 
 		println!("  Jaeger UI       http://127.0.0.1:16686");
 
-		println!("  OTLP HTTP       http://127.0.0.1:4318");
+		println!(
+			"  OTLP HTTP       {}",
+			Common::Telemetry::Configuration::Defaults::Default_Pipe::Const
+		);
 
 		println!("  OTLP gRPC       http://127.0.0.1:4317");
 	}

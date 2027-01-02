@@ -29,6 +29,7 @@ use super::{
 	Contract::{
 		ChannelRegistrySource,
 		ChannelRouteMapSource,
+		DefaultPipeSource,
 		DefineTableSource,
 		FactTables,
 		FactsDirectory,
@@ -124,7 +125,7 @@ fn Digest_Source(Root: &Path, Relative: &str) -> Result<String, String> {
 /// parsing or reading unchanged files when the opt-in incremental cache is
 /// enabled.
 ///
-/// The eight direct sources, the five fact tables and the profile
+/// The nine direct sources, the five fact tables and the profile
 /// environment files are hashed with the shared metadata-validated SHA-256
 /// cache; the two composite directory digests are composed from those file
 /// digests with the same `Canonical`/`Object`/`SHA256` helpers as `Fn`, so
@@ -145,6 +146,7 @@ pub fn Digests_Only(Root: &Path) -> Result<BBTreeMap<String, String>, String> {
 		ShimLevelSource,
 		OverlaysSource,
 		DefineTableSource,
+		DefaultPipeSource,
 	] {
 		Digests.insert(Source.to_string(), Digest_Source(Root, Source)?);
 	}

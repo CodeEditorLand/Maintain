@@ -376,7 +376,7 @@ fn Check_Refuses_Unowned_Generated_Input() {
 }
 
 #[test]
-fn Check_Blocks_Unowned_Legacy_Input_After_Ratchet_Burndown() {
+fn Check_Blocks_Unowned_Legacy_Input() {
 	let Path = "Element/Rest/Generated/Fact/manifest.json";
 
 	let Map = Map_Of(

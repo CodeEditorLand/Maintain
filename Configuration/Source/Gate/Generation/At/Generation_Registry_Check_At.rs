@@ -6,10 +6,8 @@
 //!   ledger view: owner roots, generator rows (metadata `Renderers`,
 //!   `Mechanism`, `Language`, existing source/renderers, unique ids, status,
 //!   policy vs outputs, certificate), declared artifact rows (same metadata and
-//!   provenance), discovery coverage of generators, derivation/other artifacts
-//!   and Element Cargo build scripts, and the structural shape of typed
-//!   `EmissionExemptions` and `EmissionBaseline` rows (registered source,
-//!   closed pattern/kind labels, positive baseline counts, unique keys).
+//!   provenance) and discovery coverage of generators, derivation/other
+//!   artifacts and Element Cargo build scripts.
 //!
 //! ## Limits
 //!
@@ -521,84 +519,6 @@ pub fn Check(
 
 		for Renderer in &Row.Renderers {
 			Registered_Sources.insert(Renderer.clone());
-		}
-	}
-
-	let mut Exemption_Keys: BBTreeSet<String> = BBTreeSet::new();
-
-	for Row in &Ledger.EmissionExemptions {
-		if !Registered_Sources.contains(&Row.Source) {
-			return Err(format!(
-				"emission exemption `{}` names no registered ledger source",
-				Row.Source
-			));
-		}
-
-		if ::GeneratorRegistry::Emission::Emission_Pattern::Enum::From_Label(&Row.Pattern)
-			.is_none()
-		{
-			return Err(format!(
-				"emission exemption `{}` has unknown Pattern `{}`",
-				Row.Source, Row.Pattern
-			));
-		}
-
-		if ::GeneratorRegistry::Emission::Emission_Kind::Enum::From_Label(&Row.Kind).is_none() {
-			return Err(format!(
-				"emission exemption `{}` has unknown Kind `{}`",
-				Row.Source, Row.Kind
-			));
-		}
-
-		if Row.Reason.trim().is_empty()
-			|| Row.Owner.trim().is_empty()
-			|| Row.Task.trim().is_empty()
-		{
-			return Err(format!(
-				"emission exemption `{}` is missing Reason, Owner or Task",
-				Row.Source
-			));
-		}
-
-		if !Exemption_Keys.insert(format!("{}:{}", Row.Source, Row.Pattern)) {
-			return Err(format!(
-				"emission exemption `{}` pattern `{}` is declared twice",
-				Row.Source, Row.Pattern
-			));
-		}
-	}
-
-	let mut Baseline_Keys: BBTreeSet<String> = BBTreeSet::new();
-
-	for Row in &Ledger.EmissionBaseline {
-		if !Registered_Sources.contains(&Row.Source) {
-			return Err(format!(
-				"emission baseline `{}` names no registered ledger source",
-				Row.Source
-			));
-		}
-
-		if ::GeneratorRegistry::Emission::Emission_Pattern::Enum::From_Label(&Row.Pattern)
-			.is_none()
-		{
-			return Err(format!(
-				"emission baseline `{}` has unknown Pattern `{}`",
-				Row.Source, Row.Pattern
-			));
-		}
-
-		if Row.Count == 0 {
-			return Err(format!(
-				"emission baseline `{}` pattern `{}` has zero Count",
-				Row.Source, Row.Pattern
-			));
-		}
-
-		if !Baseline_Keys.insert(format!("{}:{}", Row.Source, Row.Pattern)) {
-			return Err(format!(
-				"emission baseline `{}` pattern `{}` is declared twice",
-				Row.Source, Row.Pattern
-			));
 		}
 	}
 

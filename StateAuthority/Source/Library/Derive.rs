@@ -24,8 +24,6 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 		);
 	}
 
-	let SkyBridge = Read(Root, SkyBridgePath)?;
-
 	let SkyEventSource = Read(Root, SkyEventPath)?;
 
 	let SkyBridgePolicy = Read(Root, SkyBridgePolicyPath)?;
@@ -54,7 +52,7 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 
 	let EventByChannel = ParseEventNames(&SkyEventSource);
 
-	let DomMirrors = DeriveDomMirrorTable(&SkyBridge);
+	let DomMirrors = DeriveDomMirrorTable();
 
 	let StatusbarRegistrations = NormalizeChannels(
 		ScanRegistrations(&Statusbar, &AdapterPolicy.Channels)?,
@@ -532,7 +530,6 @@ use crate::Constant::Source::LanguageFeaturesPath::Const as LanguageFeaturesPath
 use crate::Constant::Source::MainThreadProtocolRows::Value as MainThreadProtocolRows;
 use crate::Constant::Source::ProgressTerminalWorkSpacePath::Const as ProgressTerminalWorkSpacePath;
 use crate::Constant::Source::ServicesPath::Const as ServicesPath;
-use crate::Constant::Source::SkyBridgePath::Const as SkyBridgePath;
 use crate::Constant::Source::SkyBridgePolicyPath::Const as SkyBridgePolicyPath;
 use crate::Constant::Source::SkyEventPath::Const as SkyEventPath;
 use crate::Model::Entry::InstallSite::Struct::Struct as InstallSite;

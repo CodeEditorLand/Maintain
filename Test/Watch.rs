@@ -15,7 +15,7 @@
 //!   the single-builder lock, then the selected verification and test
 //!   executors; a busy lock refuses before any executor runs; a dry run invokes
 //!   no executor.
-//! - `Build::Watch::Loop::Struct` wraps `Hosted::Watch::Session`: ignored paths are
+//! - `Build::Watch::Loop::Struct` wraps `Hosted::Watch::Session::Session`: ignored paths are
 //!   refused, a stale timer generation is `Stale`, `Flush` maps and runs the
 //!   pending events, and `Dispose` closes the scope.
 //! - `MUST` map read-only against the checkout root and use temporary

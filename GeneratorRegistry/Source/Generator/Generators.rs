@@ -216,6 +216,7 @@ pub fn Fn() -> &'static [Generator] {
 				"Element/Common/Configuration/Source/IPC/Descriptor/Validate.rs",
 				"Element/Common/Configuration/Source/IPC/Descriptor/Macro.rs",
 				"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
+				"Element/Common/Configuration/Source/Communication/Telemetry/Configuration/Defaults/Default_Pipe.rs",
 				"Substrate/Store/Source/Foundation/Vocabulary.rs",
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers",
 				"Element/Mountain/Configuration/Source",
@@ -671,7 +672,6 @@ pub fn Fn() -> &'static [Generator] {
 			Outputs: &[
 				"Element/Maintain/Configuration/Generated/FunctionalityRegistry.rs",
 				"Element/Maintain/Configuration/Generated/FunctionalityRegistry.ts",
-				"Target/Knowledge.redb#DerivedFunctionalityRegistry",
 			],
 
 			Renderer: "quote!",
@@ -2491,6 +2491,48 @@ pub fn Fn() -> &'static [Generator] {
 			],
 
 			Mechanism: Mechanism::Config,
+
+			Language: Language::Rust,
+		},
+		Generator {
+			ID: "Maintain.LeafPools",
+
+			Owner: "Maintain",
+
+			Producer: "Maintain LeafPools",
+
+			Source: "Element/Maintain/Configuration/Source/CLI/Run/Generate/LeafPools/Render.rs",
+
+			Version: "1.0.0",
+
+			Schema: "Land.LeafPools/1",
+
+			Certificate: "",
+
+			Regen: "cargo run -q -p Maintain -- LeafPools",
+
+			Policy: "CheckedIn",
+
+			Certificate_Policy: "GateOnly",
+
+			Status: "Legacy",
+
+			Inputs: &[
+				"Element/Maintain/Configuration/Source/Derivation/SourceInventory",
+				"Element/Rest/Configuration/Source/Substitute/Provider/ExtensionGalleryService",
+			],
+
+			Outputs: &["Element/Rest/Configuration/Source/Substitute/Install/Provider/Gallery_Leaves.rs"],
+
+			Renderer: "Rust",
+
+			Gate: "derivations",
+
+			Verb: "",
+
+			Renderers: &[],
+
+			Mechanism: Mechanism::Quote,
 
 			Language: Language::Rust,
 		},

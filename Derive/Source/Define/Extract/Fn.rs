@@ -14,11 +14,14 @@
 /// # Errors
 ///
 /// Returns `Err` when `Text` does not parse, the `Const` constant is absent or
-/// its initialiser is not a string tuple array.
+/// its initialiser is not a string tuple array, or a named constant field cannot
+/// be resolved under `Root`.
 pub fn Fn(
 	Text: &str,
 
 	Path: &str,
+
+	Root: &std::path::Path,
 ) -> Result<Vec<crate::Define::Project::Row::ProjectRowRow>, Vec<String>> {
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
@@ -27,8 +30,8 @@ pub fn Fn(
 	for Item in &Source.items {
 		match Item {
 			syn::Item::Const(Value) => {
-				match Value.ident == "Const" {
-					true => return Rows(&Value.expr, Path),
+			match Value.ident == "Const" {
+				true => return Rows(&Value.expr, &Source.items, Path, Root),
 
 					false => {},
 				}

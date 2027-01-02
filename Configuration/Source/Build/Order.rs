@@ -7,8 +7,8 @@
 //!   come from generation-ledger `Inputs`/`Outputs`, and stage nodes and edges
 //!   come from the typed stage declarations plus those same declarations.
 //! - `Check(Root)` / `Check_Map(Map)` reject blocking findings (a producer or
-//!   stage dependency cycle, or a generated input with no producer/stage owner
-//!   outside the shrink-only legacy ratchet) before any emit runs.
+//!   stage dependency cycle, or a generated input with no producer/stage owner)
+//!   before any emit runs.
 //! - `Sort_Producers(Graph, Preferred)` returns a deterministic topological
 //!   producer order, preserving `Preferred` order among independent nodes.
 //! - `Stages(Pipeline, Map)` returns the ordered typed stages for one pipeline
@@ -35,7 +35,7 @@
 //!   table from the other (that would invert the dependency or conflate
 //!   producer scheduling with semantic stages).
 //! - `Validate(Options)` is the `Validate::Registry` adapter: blocking findings
-//!   are errors, accepted legacy findings are warnings.
+//!   are errors.
 //! - An allowlisted duplicate-producer output (`Registry::Overlaps()`) written
 //!   by both producers of a read-modify-write pair does not create a producer
 //!   ordering edge; every other input/output match still does. The registry
@@ -51,9 +51,6 @@
 //! - Dependency matching is declaration-level (`Inputs`/`Outputs` selectors,
 //!   including `*` and `**` patterns), not a call-graph proof of what a
 //!   generator reads at runtime.
-//! - Legacy ownership findings accepted by `Ownership::Ratchet` stay visible as
-//!   non-blocking findings; new findings block until their owner migrates them
-//!   or explicitly ratchets them.
 //! - Build-order stage ids are procedure/scheduling ids, not semantic
 //!   `Build::Pipeline::Stage::Enum` ids; callers select semantic stages through
 //!   `Build::Pipeline::Stage::Enum::From_ID`, never through Order stage ids.
@@ -554,8 +551,6 @@ fn Build_From_Overlaps(
 
 			if Matched.is_empty() {
 				if Looks_File(&Input) {
-					let Accepted = Ratchet_Accepts(&Input);
-
 					Findings.push(Finding {
 						Kind: Finding_Unowned_Artifact.to_string(),
 
@@ -565,11 +560,10 @@ fn Build_From_Overlaps(
 
 						Detail: format!(
 							"input `{Raw}` names generated path `{Input}` with \
-							 no producer or stage output{}",
-							if Accepted { " (ratcheted legacy)" } else { "" }
+							 no producer or stage output"
 						),
 
-						Blocking: !Accepted,
+						Blocking: true,
 					});
 				}
 
@@ -581,8 +575,6 @@ fn Build_From_Overlaps(
 					continue;
 				}
 
-				let Accepted = Ratchet_Accepts(&Artifact.Path);
-
 				Findings.push(Finding {
 					Kind: Finding_Unowned_Artifact.to_string(),
 
@@ -591,12 +583,11 @@ fn Build_From_Overlaps(
 					Subject: Producer.ID.clone(),
 
 					Detail: format!(
-						"input `{Raw}` names unowned artifact `{}`{}",
-						Artifact.Path,
-						if Accepted { " (ratcheted legacy)" } else { "" }
+						"input `{Raw}` names unowned artifact `{}`",
+						Artifact.Path
 					),
 
-					Blocking: !Accepted,
+					Blocking: true,
 				});
 			}
 		}
@@ -731,18 +722,16 @@ pub fn Validate(
 					"every producer and stage dependency is declared, acyclic \
 					 and owned",
 					&format!(
-						"producers={} stages={} dependencies={} \
-						 ratcheted-findings={}",
+						"producers={} stages={} dependencies={}",
 						Graph.Producers.len(),
 						Graph.Stages.len(),
 						Graph.Dependencies.len(),
-						Graph.Findings.len() - Blocking.len(),
 					),
 				);
 			} else {
 				Report.Info(
 					"remove the cycle or unowned generated input, or migrate \
-					 the owner; never widen the legacy ratchet silently",
+					 the owner",
 					"Maintain Ownership",
 				);
 			}
@@ -1379,15 +1368,6 @@ fn Artifact_Matches_Input(Artifact: &Model::Artifact, Input: &str) -> bool {
 	}
 
 	false
-}
-
-fn Ratchet_Accepts(Path: &str) -> bool {
-	crate::Ownership::Ratchet::Accepts(
-		crate::Ownership::Contract::Finding_Artifact_Without_Producer,
-		Path,
-		"",
-		"",
-	)
 }
 
 fn Producer_Stage(Producer: &Model::Producer) -> &'static str {

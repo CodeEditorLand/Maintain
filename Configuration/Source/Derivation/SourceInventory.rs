@@ -44,10 +44,10 @@
 //!   `SourceInventory` derived kind (`DerivedSourceInventory` table) through
 //!   `Store::Derived::SourceInventory::Publish`. `Check(Root)` re-derives and
 //!   compares the fresh count/digest against the published redb rows/metadata,
-//!   failing closed on missing, stale or tampered publication.
+//!   failing closed on missing, stale or tampered publication. The persisted
+//!   kind is the explicit CLI cache only (no catalog row, no derivation gate).
 //! - `Regen_Command` is `cargo run -q -p Maintain -- SourceInventory` (the CLI
-//!   verb and `Derivations Emit|Check --Only Maintain.SourceInventory` reach the
-//!   same catalog row).
+//!   verb calls `Publish`/`Check` directly).
 //!
 //! ## Limits
 //!

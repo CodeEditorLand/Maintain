@@ -12,7 +12,7 @@
 pub struct Struct {
 	Root: PathBuf,
 
-	Watch: Hosted::Watch::Session,
+	Watch: Hosted::Watch::Session::Session,
 
 	DryRun: bool,
 }
@@ -29,7 +29,7 @@ impl Struct {
 		Self {
 			Root: Root.to_path_buf(),
 
-			Watch: Hosted::Watch::Session::New(Options),
+			Watch: Hosted::Watch::Session::Session::New(Options),
 
 			DryRun,
 		}
@@ -48,7 +48,7 @@ impl Struct {
 		Self {
 			Root: Root.to_path_buf(),
 
-			Watch: Hosted::Watch::Session::With_Clock(Options, Clock),
+			Watch: Hosted::Watch::Session::Session::With_Clock(Options, Clock),
 
 			DryRun,
 		}
@@ -69,8 +69,8 @@ impl Struct {
 	pub fn Submit(
 		&mut self,
 
-		Event: Hosted::Watch::Event,
-	) -> Hosted::Watch::Submit_Outcome {
+		Event: Hosted::Watch::Event::Event,
+	) -> Hosted::Watch::Submit_Outcome::Submit_Outcome {
 		self.Watch.Submit(Event)
 	}
 
@@ -94,13 +94,13 @@ impl Struct {
 	}
 
 	/// Read-only view of the shared watch session.
-	pub fn Watch(&self) -> &Hosted::Watch::Session { &self.Watch }
+	pub fn Watch(&self) -> &Hosted::Watch::Session::Session { &self.Watch }
 
 	/// Tick the shared session; when events age, normalize the batch, map the
 	/// plan and run only the affected work.
 	pub fn Pump(&mut self, Generation: u64) -> Pump_Outcome {
 		match self.Watch.Tick(Generation) {
-			Hosted::Watch::Tick_Outcome::Ready { Events } => {
+			Hosted::Watch::Tick_Outcome::Tick_Outcome::Ready { Events } => {
 				let Batch = Batch::From_Events(&self.Root, &Events);
 
 				let Result = Map(&self.Root, &Batch)
@@ -109,11 +109,11 @@ impl Struct {
 				Pump_Outcome::Ready { Batch, Result }
 			},
 
-			Hosted::Watch::Tick_Outcome::Pending => Pump_Outcome::Pending,
+			Hosted::Watch::Tick_Outcome::Tick_Outcome::Pending => Pump_Outcome::Pending,
 
-			Hosted::Watch::Tick_Outcome::Stale => Pump_Outcome::Stale,
+			Hosted::Watch::Tick_Outcome::Tick_Outcome::Stale => Pump_Outcome::Stale,
 
-			Hosted::Watch::Tick_Outcome::Closed => Pump_Outcome::Closed,
+			Hosted::Watch::Tick_Outcome::Tick_Outcome::Closed => Pump_Outcome::Closed,
 		}
 	}
 

@@ -5,7 +5,7 @@
 fn Emits_Canonical_Manifest_And_Verifies() {
 	let (Temp, _Facts, Manifest) = Fixture("emit");
 
-	let Outcome = Emit::Write_Manifest(&Manifest).expect("write manifest");
+	let Outcome = Emit::Write_Manifest::Fn(&Manifest).expect("write manifest");
 
 	assert_eq!(Outcome.Manifest.Schema, Schema_ID);
 

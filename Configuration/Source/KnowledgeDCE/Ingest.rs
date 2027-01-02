@@ -39,6 +39,7 @@ use ::Generator::KnowledgeDCE::{
 	Contract::{
 		ChannelRegistrySource,
 		ChannelRouteMapSource,
+		DefaultPipeSource,
 		DefineTableSource,
 		FactTables,
 		FactsDirectory,
@@ -303,6 +304,7 @@ pub fn Fn(Root: &Path) -> Result<Ingested, String> {
 		ShimLevelSource,
 		OverlaysSource,
 		DefineTableSource,
+		DefaultPipeSource,
 	] {
 		Raw.insert(Source.to_string(), ReadText(Root, Source)?);
 	}

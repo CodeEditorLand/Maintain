@@ -115,66 +115,6 @@ pub fn Fn(Rows: &[Store::Derived::Row::DerivedRowType]) -> Vec<Finding> {
 		);
 	}
 
-	if Ledger.EmissionExemptions
-		!= {
-			let Eliminated:Vec<crate::Registry::Ledger::Emission_Exemption::LedgerEmissionExemptionRow> =
-			Emission_Exemptions()
-				.iter()
-				.map(|Row| crate::Registry::Ledger::Emission_Exemption::LedgerEmissionExemptionRow {
-					Source:Row.Source.to_string(),
-
-					Pattern:Row.Pattern.Label().to_string(),
-
-					Kind:Row.Kind.Label().to_string(),
-
-					Reason:Row.Reason.to_string(),
-
-					Owner:Row.Owner.to_string(),
-
-					Task:Row.Task.to_string(),
-				})
-				.collect();
-
-			Eliminated
-		} {
-		Push::Fn(
-			&mut Findings,
-			"LedgerSectionDrift",
-			String::from(
-				"generation ledger section `EmissionExemptions` differs from \
-				 Registry::Emission_Exemptions()",
-			),
-			None,
-		);
-	}
-
-	if Ledger.EmissionBaseline
-		!= {
-			let Eliminated:Vec<crate::Registry::Ledger::Emission_Baseline::LedgerEmissionBaselineRow> =
-			Emission_Baselines()
-				.iter()
-				.map(|Row| crate::Registry::Ledger::Emission_Baseline::LedgerEmissionBaselineRow {
-					Source:Row.Source.to_string(),
-
-					Pattern:Row.Pattern.Label().to_string(),
-
-					Count:Row.Count,
-				})
-				.collect();
-
-			Eliminated
-		} {
-		Push::Fn(
-			&mut Findings,
-			"LedgerSectionDrift",
-			String::from(
-				"generation ledger section `EmissionBaseline` differs from \
-				 Registry::Emission_Baselines()",
-			),
-			None,
-		);
-	}
-
 	if Ledger.Generators.is_empty() && Ledger.Artifacts.is_empty() {
 		Push::Fn(
 			&mut Findings,
@@ -375,8 +315,6 @@ pub fn Fn(Rows: &[Store::Derived::Row::DerivedRowType]) -> Vec<Finding> {
 
 use Hosted::Derivation::Finding;
 use ::GeneratorRegistry::Derivation::Derivations::Fn as Derivations;
-use ::GeneratorRegistry::Emission::Emission_Baselines::Fn as Emission_Baselines;
-use ::GeneratorRegistry::Emission::Emission_Exemptions::Fn as Emission_Exemptions;
 use ::GeneratorRegistry::Ledger::Generation::Const as Generation_Schema;
 use ::GeneratorRegistry::Generator::Generators::Fn as Generators;
 use ::GeneratorRegistry::Artifact::Other_Artifacts::Fn as Other_Artifacts;

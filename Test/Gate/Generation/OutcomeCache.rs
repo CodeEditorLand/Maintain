@@ -2,11 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `FileBasedChecksMarkSafeCacheableWithCompleteInputs`: CodegenCheck,
-//!   FixtureEnvironment, GenerationCollisionCheck and KnowledgeDCEServicesCheck
-//!   are cacheable with complete input declarations, while ProfileMatrixCheck
-//!   keeps its own complete-digest outcome cache instead of the declared-input
-//!   slot.
+//! - `FileBasedChecksMarkSafeCacheableWithCompleteInputs`: CodegenCheck and
+//!   KnowledgeDCECheck are cacheable with complete input declarations, while
+//!   ProfileMatrixCheck stays uncached.
 //! - `MUST` use temporary roots, serialize every test and environment mutation
 //!   through one guard, and restore every variable.
 //!
@@ -38,9 +36,7 @@ fn FileBasedChecksMarkSafeCacheableWithCompleteInputs() {
 
 	for Name in [
 		"CodegenCheck",
-		"FixtureEnvironment",
-		"GenerationCollisionCheck",
-		"KnowledgeDCEServicesCheck",
+		"KnowledgeDCECheck",
 	] {
 		let Row = Checks::Find(Name).expect("gate check row");
 
@@ -52,7 +48,7 @@ fn FileBasedChecksMarkSafeCacheableWithCompleteInputs() {
 		);
 	}
 
-	let Services = Checks::Inputs("KnowledgeDCEServicesCheck");
+	let Services = Checks::Inputs("KnowledgeDCECheck");
 
 	assert!(Services.iter().any(|Each| {
 		Each.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::Digest

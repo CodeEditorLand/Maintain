@@ -423,6 +423,31 @@ fn Root_Test() {}
 		.expect("test anchors resolve");
 
 	assert!(super::Query::Require_Test_Anchors(&Snapshot, &[&format!("{Library}#RootType")]).is_err());
+
+	assert_eq!(
+		super::Query::Leaves_Under(&Snapshot, "Element/Demo/Source", &["rs"]),
+		vec![
+			String::from("Element/Demo/Source/Elsewhere.rs"),
+			String::from(Library),
+		],
+		"derived leaves are filtered to the prefix and sorted by path"
+	);
+
+	assert!(
+		super::Query::Leaves_Under(&Snapshot, "Element/Demo/Source", &["ts"]).is_empty(),
+		"extension filter excludes non-matching leaves"
+	);
+
+	assert_eq!(
+		super::Query::Leaves_Under(&Snapshot, "Element/Demo/Source", &[]).len(),
+		2,
+		"empty extension filter selects every leaf under the prefix"
+	);
+
+	assert!(
+		super::Query::Leaves_Under(&Snapshot, "Element/Demo/Other", &["rs"]).is_empty(),
+		"prefix boundary excludes unrelated directories"
+	);
 }
 
 #[test]

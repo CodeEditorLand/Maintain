@@ -47,7 +47,8 @@ fn Read_Pinned_Common_Channel_Table_And_Route_Metadata() {
 				"../Common/Configuration/Source/Runtime/Build/Define/Table.rs"
 			),)
 			.expect("the define table is readable"),
-			"Define/Table.rs"
+			"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
+			&Root.join("../.."),
 		)
 		.expect("the define table is extracted")
 		.iter()

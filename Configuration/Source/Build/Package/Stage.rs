@@ -12,8 +12,8 @@
 //!   content-addressed stage cache (`Build::Package::Digest` owns the input,
 //!   copy-plan and `app/` tree digests; `Build::Package::Copy` owns the
 //!   incremental digest-keyed materialization and atomic directory swap), build
-//!   the manifest with `Build::Package::Emit::Build_Manifest_With`, write
-//!   `BUILD.json` and `SHA256SUMS.txt` through `Emit::Write_Manifest_With`
+//!   the manifest with `Build::Package::Emit::Build_Manifest_With::Fn`, write
+//!   `BUILD.json` and `SHA256SUMS.txt` through `Emit::Write_Manifest_With::Fn`
 //!   (write-if-changed), then verify the package with
 //!   `Build::Package::Verify::Verify_Package`. A failed verification is a
 //!   refusal naming every verification error.
@@ -529,14 +529,14 @@ fn Stage_Source_With_Decisions_Measured(
 
 		let Manifest = match &Previous {
 			Some((Digest, Bytes, Manifest)) => {
-				let Candidate = Emit::Build_Manifest_With(
+				let Candidate = Emit::Build_Manifest_With::Fn(
 					Source,
 					Plan,
 					&Manifest.Created_At,
 					Some(&Files),
 				)?;
 
-				let Text = Emit::Render_Manifest(&Candidate)?;
+				let Text = Emit::Render_Manifest::Fn(&Candidate)?;
 
 				let Same = Text.len() as u64 == *Bytes
 					&& Hosted::Digest::Bytes::Fn(Text.as_bytes()).as_str()
@@ -545,16 +545,16 @@ fn Stage_Source_With_Decisions_Measured(
 				if Same {
 					Candidate
 				} else {
-					Emit::Build_Manifest_With(Source, Plan, &Now, Some(&Files))?
+					Emit::Build_Manifest_With::Fn(Source, Plan, &Now, Some(&Files))?
 				}
 			},
 
 			None => {
-				Emit::Build_Manifest_With(Source, Plan, &Now, Some(&Files))?
+				Emit::Build_Manifest_With::Fn(Source, Plan, &Now, Some(&Files))?
 			},
 		};
 
-		let Emitted = Emit::Write_Manifest_With(&Manifest, Some(&Files))?;
+		let Emitted = Emit::Write_Manifest_With::Fn(&Manifest, Some(&Files))?;
 
 		let Verification =
 			Verify::Verify_Package(Path::new(&Source.Package_Root));

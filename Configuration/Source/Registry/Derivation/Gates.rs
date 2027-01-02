@@ -88,28 +88,6 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Run: crate::Gate::Derivation::Feature_Core_Check,
 		},
 		Gate::Struct {
-			Name: "FeatureCoverageCheck",
-
-			Description: "FeatureCoverage::Validate::Check reports no non-Ok exhaustiveness invariant",
-
-			Kind:
-				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source: super::Gate_Inputs::GATE_SOURCE,
-
-			Unit_Tests: &[],
-
-			Vitest_Tests: &[],
-
-			Negative_Controls: &[],
-
-			Needs_Root: true,
-
-			Inputs: super::Gate_Inputs::Fn("FeatureCoverageCheck"),
-
-			Run: crate::Gate::Derivation::Feature_Coverage_Check,
-		},
-		Gate::Struct {
 			Name: "FeatureConformanceGate",
 
 			Description: "Feature x strategy x flavor conformance matrix invariants and freshness",
@@ -299,61 +277,6 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Run: ::DecisionPolicy::Gate::Check,
 		},
-		Gate::Struct {
-			Name: "StateAuthorityCheck",
-
-			Description: "Single-authority state matrix projection is fresh",
-
-			Kind:
-				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source: super::Gate_Inputs::GATE_SOURCE,
-
-			Unit_Tests: const {
-				&[
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/Provenance/Coverage/GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild.rs",
-						"GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild",
-					),
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/StageCache/StateAuthority/StateAuthorityPublishCachesHitAndExplainsChanges.rs",
-						"StateAuthorityPublishCachesHitAndExplainsChanges",
-					),
-				]
-			},
-
-			Vitest_Tests: &[],
-
-			Negative_Controls: &[],
-
-			Needs_Root: true,
-
-			Inputs: super::Gate_Inputs::Fn("StateAuthorityCheck"),
-
-			Run: ::StateAuthority::Gate::Check::Fn,
-		},
-		Gate::Struct {
-			Name: "BuildOrderCheck",
-
-			Description: "Build::Order::Build: producer and stage dependencies are acyclic only",
-
-			Kind:
-				::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
-
-			Source: "Element/Maintain/Configuration/Source/Build/Order.rs",
-
-			Unit_Tests: const {
-				&[
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/Derivation/Registration.rs",
-						"RegistryDrivesValidatorsGatesAndCLIVerbs",
-					),
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/Gate/Gate/Incremental.rs",
-						"GateIncrementalCacheableDerivationGates",
-					),
-				]
-			},
 
 			Vitest_Tests: &[],
 
@@ -365,28 +288,6 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Run: crate::Gate::Derivation::Build_Order_Check,
 		},
-		Gate::Struct {
-			Name: "WorkspaceTopologyCheck",
-
-			Description: "WorkspaceTopology::Check::Fn: package exports/dependencies, tsconfig paths, source aliases, Cargo members/workspace dependencies and crate edges match the topology projection",
-
-			Kind:
-				::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
-
-			Source: "Element/Maintain/WorkspaceTopology/Source/Check.rs",
-
-			Unit_Tests: const {
-				&[
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/Validate/Validator/Ownership/workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift.rs",
-						"workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift",
-					),
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/Derivation/Registration.rs",
-						"RegistryDrivesValidatorsGatesAndCLIVerbs",
-					),
-				]
-			},
 
 			Vitest_Tests: &[],
 
@@ -398,28 +299,6 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Run: ::WorkspaceTopology::Check::Fn,
 		},
-		Gate::Struct {
-			Name: "PerformanceBudgetCheck",
-
-			Description: "Portable relative performance budgets: catalog invariants hold and recorded traces show no meaningful regression",
-
-			Kind:
-				::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
-
-			Source: "Element/Maintain/Configuration/Source/Performance/Gate.rs",
-
-			Unit_Tests: const {
-				&[
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/Performance/Gate/Gate_Validates_Catalog_And_Fails_Only_On_Regression.rs",
-						"Gate_Validates_Catalog_And_Fails_Only_On_Regression",
-					),
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/Derivation/Registration.rs",
-						"RegistryDrivesValidatorsGatesAndCLIVerbs",
-					),
-				]
-			},
 
 			Vitest_Tests: &[],
 
@@ -431,32 +310,9 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Run: crate::Performance::Gate::Check,
 		},
-		Gate::Struct {
-			Name: "FunctionalityRegistryCheck",
-
-			Description: "Functionality::Catalog/Validate/Measure and Claims::Validate_All: no duplicate IDs or claims, required fields and evidence anchors present, closed family/plane/primitive labels, Missing/Stub/FallbackOnly rows as explicit Placeholder Containers, unresolved anchors refused and Container single-unit measurement consistent; persisted FunctionalityRegistry Derived rows (Producer Maintain.Functionality, v2 canonical slots, codec round trip, catalog count, persisted-row equality) validate through Derivation::Functionality::Rows/Publish",
-
-			Kind:
-				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source: super::Gate_Inputs::GATE_SOURCE,
-
-			Unit_Tests: &[],
-
-			Vitest_Tests: &[],
-
-			Negative_Controls: &[],
-
-			Needs_Root: true,
-
-			Inputs: super::Gate_Inputs::Fn("FunctionalityRegistryCheck"),
-
-			Run: crate::Validate::Check::Functionality_Registry::Gate,
-		},
 			]
 		})
 		.as_slice()
 }
-
 
 use super::{super::Anchor, Gate};

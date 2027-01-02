@@ -5,15 +5,13 @@
 //! - `Audit(Root, &mut Map)`: appends one `Finding` per violation:
 //!   `ArtifactWithoutProducer` (generated file with no owner/producer row),
 //!   `MissingArtifact` (declared checked-in output absent on disk),
-//!   `InternalJSONArtifact` (internal or legacy-ratcheted JSON under an owned
-//!   generated path), `WriteOutsideOwnedPath` (producer source references a
+//!   `InternalJSONArtifact` (internal JSON under an owned generated path), `WriteOutsideOwnedPath` (producer source references a
 //!   generated path that is neither its declared output nor declared input) and
 //!   `ConsumerReadUndeclared` (source read of an artifact by a consumer not
 //!   declared for it) and `DuplicateArtifactContent` (two checked-in generated
 //!   artifacts hold byte-identical content, from `Ownership::Manifest`).
 //! - `Fn(Root) -> Result<(), String>`: fail with every finding rendered in
-//!   deterministic order; pass when every remaining finding is accepted by the
-//!   shrink-only `Ratchet` baseline, and block every new finding. Also runs the
+//!   deterministic order; pass when no finding remains. Also runs the
 //!   `Ownership::Size` relative size budget gate over the same derived map, so
 //!   a missing baseline, unexplained size regression or invalid allowance fails
 //!   the ownership gate and `Ownership --Check`.
@@ -21,8 +19,8 @@
 //!   from the typed generation-ledger view (`Registry::Ledger::Fn()`).
 //! - `Findings_From(Root, &Ledger)`: the typed finding list over an explicit
 //!   ledger view.
-//! - `Blocking(Root) -> Result<Vec<Finding>, String>`: findings outside the
-//!   legacy ratchet; only these fail the gate.
+//! - `Blocking(Root) -> Result<Vec<Finding>, String>`: every ownership finding;
+//!   these are the findings that fail the gate.
 //! - `Validate(Options) -> Report`: adapter for `Validate::Registry::All`;
 //!   appends the `Ownership::Size` validator rows
 //!   (baseline/findings/shrink/pass).
@@ -220,27 +218,21 @@ pub fn Findings_From(
 	Ok(Map.Findings)
 }
 
-/// Return every ownership finding outside the accepted legacy ratchet.
+/// Return every ownership finding.
 pub fn Blocking(Root: &Path) -> Result<Vec<super::Model::Finding>, String> {
 	Blocking_From(Root, &crate::Registry::Ledger::Fn())
 }
 
-/// Return every ownership finding outside the accepted legacy ratchet over an
-/// explicit ledger view.
+/// Return every ownership finding over an explicit ledger view.
 pub fn Blocking_From(
 	Root: &Path,
 
 	Ledger: &crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<Vec<super::Model::Finding>, String> {
-	Ok(Findings_From(Root, Ledger)?
-		.into_iter()
-		.filter(|Each| !super::Ratchet::Accepts_Finding(Each))
-		.collect())
+	Findings_From(Root, Ledger)
 }
 
-/// Fail with every new ownership finding and every size budget failure;
-/// accepted legacy findings stay visible in `Findings`/`Validate` as
-/// ratcheted warnings.
+/// Fail with every ownership finding and every size budget failure.
 pub fn Fn(Root: &Path) -> Result<(), String> {
 	let Ledger = crate::Registry::Ledger::Fn();
 
@@ -259,7 +251,7 @@ pub fn Fn(Root: &Path) -> Result<(), String> {
 	}
 }
 
-/// Fail with every new ownership finding over an explicit ledger view.
+/// Fail with every ownership finding over an explicit ledger view.
 pub fn Fn_From(
 	Root: &Path,
 
@@ -320,11 +312,7 @@ pub fn Validate_From(
 }
 
 fn Blocking_Of(Map: &super::Model::Map) -> Vec<super::Model::Finding> {
-	Map.Findings
-		.iter()
-		.filter(|Each| !super::Ratchet::Accepts_Finding(*Each))
-		.cloned()
-		.collect()
+	Map.Findings.clone()
 }
 
 fn Ownership_Failure(Findings: &[super::Model::Finding]) -> Result<(), String> {
@@ -350,36 +338,12 @@ fn Append_Ownership_Validation(
 
 	Map: &super::Model::Map,
 ) {
-	let Blocking: Vec<&super::Model::Finding> = Map
-		.Findings
-		.iter()
-		.filter(|Each| !super::Ratchet::Accepts_Finding(*Each))
-		.collect();
-
-	let Ratcheted = Map.Findings.len() - Blocking.len();
-
-	for Finding in &Map.Findings {
-		if super::Ratchet::Accepts_Finding(Finding) {
-			Report.Warn(
-				&format!(
-					"ownership {} [{}] (ratcheted legacy)",
-					Finding.Path, Finding.Kind
-				),
-				&format!(
-					"producer={} consumer={}: {}",
-					Finding.Producer, Finding.Consumer, Finding.Detail
-				),
-			);
-		}
-	}
-
-	if Blocking.is_empty() {
+	if Map.Findings.is_empty() {
 		Report.Pass(
-			"every new generated artifact has an owner/producer and \
-			 declared consumers; legacy findings are ratcheted",
+			"every generated artifact has an owner/producer and declared consumers",
 			&format!(
 				"artifacts={} producers={} checked-in={} build-only={} \
-				 runtime-redb={} ratcheted-findings={Ratcheted}",
+				 runtime-redb={}",
 				Map.Artifacts.len(),
 				Map.Producers.len(),
 				Map.Storage_Count(super::Contract::Storage_CheckedIn),
@@ -388,9 +352,7 @@ fn Append_Ownership_Validation(
 			),
 		);
 	} else {
-		for Finding in &Blocking {
-			let Finding = *Finding;
-
+		for Finding in &Map.Findings {
 			Report.Error(
 				&format!("ownership {} [{}]", Finding.Path, Finding.Kind),
 				&format!(

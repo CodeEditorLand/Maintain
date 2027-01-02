@@ -6,7 +6,7 @@
 fn Streams_Large_Manifest_And_Sums_Through_Verify_Ledger_And_Probe() {
 	let (Temp, _Facts, Manifest) = Fixture("large-stream");
 
-	Emit::Write_Manifest(&Manifest).expect("write manifest");
+	Emit::Write_Manifest::Fn(&Manifest).expect("write manifest");
 
 	let Manifest_Path = Temp.Path.join("BUILD.json");
 
@@ -68,7 +68,7 @@ fn Streams_Large_Manifest_And_Sums_Through_Verify_Ledger_And_Probe() {
 
 	let (Sums_Temp, _Sums_Facts, Sums_Manifest) = Fixture("large-sums");
 
-	Emit::Write_Manifest(&Sums_Manifest).expect("write sums manifest");
+	Emit::Write_Manifest::Fn(&Sums_Manifest).expect("write sums manifest");
 
 	let Sums_Path = Sums_Temp.Path.join("SHA256SUMS.txt");
 

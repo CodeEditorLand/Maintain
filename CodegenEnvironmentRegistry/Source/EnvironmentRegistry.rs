@@ -13,7 +13,9 @@
 //!   per-owner accessor module
 //!   `Element/Common/TypeScript/Generated/EnvironmentRegistry/<Owner>.ts` for
 //!   every `Hosted::Environment::Render::Owners()` entry from
-//!   `Hosted::Environment::Render::TypeScript_Owner(Owner)`, writing only when
+//!   `Hosted::Environment::Render::TypeScript_Owner(Owner)` (Runtime, Process
+//!   and BuildDefine rows, including the `Capture`/`Emit` telemetry switches),
+//!   writing only when
 //!   the bytes differ and `DryRun` is false, and return whether any file
 //!   changed.
 //! - `MUST` derive every byte from the one authored row table in

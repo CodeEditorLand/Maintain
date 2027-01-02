@@ -17,12 +17,12 @@ fn LoopPumpAgesEventsIntoReadyBatchAndDisposesClosed() {
 	assert_eq!(Watch_Loop.Pending(), 0);
 
 	assert_eq!(
-		Watch_Loop.Submit(Hosted::Watch::Event {
+		Watch_Loop.Submit(Hosted::Watch::Event::Event {
 			Path: Root.join("Target").join("Knowledge.redb"),
 
-			Kind: Hosted::Watch::Kind::Modify,
+			Kind: Hosted::Watch::Kind::Kind::Modify,
 		}),
-		Hosted::Watch::Submit_Outcome::Ignored
+		Hosted::Watch::Submit_Outcome::Submit_Outcome::Ignored
 	);
 
 	assert_eq!(Watch_Loop.Pending(), 0);
@@ -40,12 +40,12 @@ fn LoopPumpAgesEventsIntoReadyBatchAndDisposesClosed() {
 	assert!(Ignored.Impact.is_none());
 
 	assert_eq!(
-		Watch_Loop.Submit(Hosted::Watch::Event {
+		Watch_Loop.Submit(Hosted::Watch::Event::Event {
 			Path: Root.join("Element/Maintain/Configuration/Source/Gate.rs"),
 
-			Kind: Hosted::Watch::Kind::Modify,
+			Kind: Hosted::Watch::Kind::Kind::Modify,
 		}),
-		Hosted::Watch::Submit_Outcome::Accepted
+		Hosted::Watch::Submit_Outcome::Submit_Outcome::Accepted
 	);
 
 	let Arm = Watch_Loop.Arm_After().expect("pending event arms");
@@ -100,12 +100,12 @@ fn LoopPumpAgesEventsIntoReadyBatchAndDisposesClosed() {
 	assert_eq!(Watch_Loop.Pending(), 0);
 
 	assert_eq!(
-		Watch_Loop.Submit(Hosted::Watch::Event {
+		Watch_Loop.Submit(Hosted::Watch::Event::Event {
 			Path: Root.join("Element/Maintain/Configuration/Source/Gate.rs"),
 
-			Kind: Hosted::Watch::Kind::Modify,
+			Kind: Hosted::Watch::Kind::Kind::Modify,
 		}),
-		Hosted::Watch::Submit_Outcome::Closed
+		Hosted::Watch::Submit_Outcome::Submit_Outcome::Closed
 	);
 
 	assert_eq!(Watch_Loop.Pump(999), Pump_Outcome::Closed);

@@ -103,72 +103,11 @@ fn Configuration() -> [(&'static str, &'static str); 2] {
 	[("check", Check), ("schema", Schema)]
 }
 
-/// Complete declared inputs of the profile-matrix check.
-pub fn Declared_Inputs() -> &'static [&'static str] { Inputs }
-
 /// Complete semantic input digest of the profile-matrix check.
-pub fn Input_Digest(LandRoot: &Path) -> String {
+fn Input_Digest(LandRoot: &Path) -> String {
 	crate::Gate::Complete_Inputs::Digest(LandRoot, Inputs)
 }
 
-/// Probe the cached profile-matrix pass outcome for tests and reports.
-pub fn Cache_Probe(
-	LandRoot: &Path,
-) -> Result<Hosted::Stage::Cache::Probe, String> {
-	let Digest = Input_Digest(LandRoot);
-
-	let Config = Configuration();
-
-	crate::Gate::Generation::At::Outcome_Cache::Probe(
-		LandRoot,
-		Check,
-		"outcome",
-		&Digest,
-		Owner,
-		&Generator(),
-		&Config,
-	)
-}
-
-/// Record a passing profile-matrix outcome for tests and reports.
-pub fn Cache_Record(LandRoot: &Path) -> bool {
-	let Digest = Input_Digest(LandRoot);
-
-	let Config = Configuration();
-
-	crate::Gate::Generation::At::Outcome_Cache::Record(
-		LandRoot,
-		Check,
-		"outcome",
-		&Digest,
-		Owner,
-		&Generator(),
-		&Config,
-	)
-}
-
-/// Evict a recorded profile-matrix outcome.
-pub fn Cache_Invalidate(LandRoot: &Path) -> bool {
-	let Digest = Input_Digest(LandRoot);
-
-	let Config = Configuration();
-
-	crate::Gate::Generation::At::Outcome_Cache::Invalidate(
-		LandRoot,
-		Check,
-		"outcome",
-		&Digest,
-		Owner,
-		&Generator(),
-		&Config,
-	)
-}
-
-/// Validate every generated route profile against the build facts it names.
-///
-/// # Errors
-///
-/// Returns one joined message listing every unbuildable profile combination,
 /// or the read/resolve error when the authored sources cannot be resolved.
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =
