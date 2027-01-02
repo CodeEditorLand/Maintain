@@ -16,131 +16,109 @@
 //! - Rows only; rendering, validation, projection and the walk predicates stay
 //!   in the sibling modules.
 
-/// The closed exclusion category of a rule.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Group {
-	Vendored,
+/// Declares the closed exclusion group with its title and comment prose from one
+/// authored row per group.
+macro_rules! Define_Exclusion_Group {
+	($(
+		$Variant:ident => {
+			Title: $Title:literal,
+			Comment: $Comment:literal $(,)?
+		}
+	),+ $(,)?
+	) => {
+		/// The closed exclusion category of a rule.
+		#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+		pub enum Group {
+			$($Variant,)+
+		}
 
-	CargoOutput,
+		impl Group {
+			/// Every group in canonical projection order.
+			pub const All: &'static [Group] = &[$(Group::$Variant),+];
 
-	Rustdoc,
+			/// The category title used in generated comments.
+			pub fn Title(&self) -> &'static str {
+				match self {
+					$(Group::$Variant => $Title,)+
+				}
+			}
 
-	JavaScriptCache,
-
-	Generated,
-
-	RestCompile,
-
-	Shell,
-
-	Frozen,
-
-	Environment,
-
-	GitHub,
-
-	Graphviz,
-
-	Editor,
-
-	WalkOnly,
+			/// The `.prettierignore` section prose, lines without the leading `# `.
+			pub fn Comment(&self) -> &'static str {
+				match self {
+					$(Group::$Variant => $Comment,)+
+				}
+			}
+		}
+	};
 }
 
-impl Group {
-	/// Every group in canonical projection order.
-	pub const All: &'static [Group] = &[
-		Group::Vendored,
-		Group::CargoOutput,
-		Group::Rustdoc,
-		Group::JavaScriptCache,
-		Group::Generated,
-		Group::RestCompile,
-		Group::Shell,
-		Group::Frozen,
-		Group::Environment,
-		Group::GitHub,
-		Group::Graphviz,
-		Group::Editor,
-		Group::WalkOnly,
-	];
+Define_Exclusion_Group! {
+	Vendored => {
+		Title: "Vendored upstream code",
+		Comment: "Vendored upstream code\nOnly the real forks are excluded. The trailing slash makes this a\ndirectory-only pattern: it matches each child of Dependency/*/Dependency/\n(Editor, Gnls, MonacoEditor, ...) and skips their contents, while the files\nthat sit directly at that level - README.md, CHANGELOG.md, LICENSE,\nCODE_OF_CONDUCT.md, .gitmodules - are still formatted.",
+	},
 
-	/// The category title used in generated comments.
-	pub fn Title(&self) -> &'static str {
-		match self {
-			Group::Vendored => "Vendored upstream code",
+	CargoOutput => {
+		Title: "Cargo build output",
+		Comment: "Cargo build output\nBuild-script artefacts. Tauri's codegen stages binary asset payloads under\n`.sh` / arbitrary filenames here; many are not valid UTF-8 and Prettier\ncrashes on them.",
+	},
 
-			Group::CargoOutput => "Cargo build output",
+	Rustdoc => {
+		Title: "Rustdoc + cargo-doc output",
+		Comment: "Rustdoc + cargo-doc output\nRustdoc output only. Documentation/Rust/README.md and the sibling prose are\nhand-written and must be formatted; only the generated trees are skipped.",
+	},
 
-			Group::Rustdoc => "Rustdoc + cargo-doc output",
+	JavaScriptCache => {
+		Title: "JS/TS build + cache trees",
+		Comment: "JS/TS build + cache trees",
+	},
 
-			Group::JavaScriptCache => "JS/TS build + cache trees",
+	Generated => {
+		Title: "Project-internal codegen output",
+		Comment: "Project-internal codegen output\nVine.proto -> tonic, Sky channel codegen, Maintain protocol projections, etc.",
+	},
 
-			Group::Generated => "Project-internal codegen output",
+	RestCompile => {
+		Title: "Rest Compile output",
+		Comment: "Rest Compile output\nEach Element package writes compiled .js under Element/<Name>/Configuration/\n(Route.js, ...) with source maps beside them. Rest Compile formats and\nprovenance-stamps its generated output, so the generated-file fence skips it;\nthe maps stay excluded here. The authored Source/Configuration/ tree is real\nsource and stays formatted.",
+	},
 
-			Group::RestCompile => "Rest Compile output",
+	Shell => {
+		Title: "Shell scripts",
+		Comment: "Shell scripts\nshfmt owns these (`Maintain Format --Only shell`, and the editor's\n[shellscript] formatter). Prettier's shell plugin puts a space after\nredirection operators where shfmt does not, so two formatters on one file\nflip it back and forth.",
+	},
 
-			Group::Shell => "Shell scripts",
+	Frozen => {
+		Title: "Frozen and vendored trees",
+		Comment: "Frozen and vendored trees",
+	},
 
-			Group::Frozen => "Frozen and vendored trees",
+	Environment => {
+		Title: "Environment, lockfiles, logs and editor noise",
+		Comment: "Environment, lockfiles, logs and editor noise",
+	},
 
-			Group::Environment => {
-				"Environment, lockfiles, logs and editor noise"
-			},
+	GitHub => {
+		Title: "GitHub CI/CD config and meta files (all levels).",
+		Comment: "GitHub CI/CD config and meta files (all levels).",
+	},
 
-			Group::GitHub => "GitHub CI/CD config and meta files (all levels).",
+	Graphviz => {
+		Title: "Graphviz diagram sources.",
+		Comment: "Graphviz diagram sources.",
+	},
 
-			Group::Graphviz => "Graphviz diagram sources.",
+	Editor => {
+		Title: "Editor / settings mirrors",
+		Comment: "Editor / settings mirrors",
+	},
 
-			Group::Editor => "Editor / settings mirrors",
+	WalkOnly => {
+		Title: "Format walk fences",
+		Comment: "Format walk fences",
+	},
 
-			Group::WalkOnly => "Format walk fences",
-		}
-	}
-
-	/// The `.prettierignore` section prose, lines without the leading `# `.
-	pub fn Comment(&self) -> &'static str {
-		match self {
-			Group::Vendored => {
-				"Vendored upstream code\nOnly the real forks are excluded. The trailing slash makes this a\ndirectory-only pattern: it matches each child of Dependency/*/Dependency/\n(Editor, Gnls, MonacoEditor, ...) and skips their contents, while the files\nthat sit directly at that level - README.md, CHANGELOG.md, LICENSE,\nCODE_OF_CONDUCT.md, .gitmodules - are still formatted."
-			},
-
-			Group::CargoOutput => {
-				"Cargo build output\nBuild-script artefacts. Tauri's codegen stages binary asset payloads under\n`.sh` / arbitrary filenames here; many are not valid UTF-8 and Prettier\ncrashes on them."
-			},
-
-			Group::Rustdoc => {
-				"Rustdoc + cargo-doc output\nRustdoc output only. Documentation/Rust/README.md and the sibling prose are\nhand-written and must be formatted; only the generated trees are skipped."
-			},
-
-			Group::JavaScriptCache => "JS/TS build + cache trees",
-
-			Group::Generated => {
-				"Project-internal codegen output\nVine.proto -> tonic, Sky channel codegen, Maintain protocol projections, etc."
-			},
-
-			Group::RestCompile => {
-				"Rest Compile output\nEach Element package writes compiled .js under Element/<Name>/Configuration/\n(Route.js, ...) with source maps beside them. Rest Compile formats and\nprovenance-stamps its generated output, so the generated-file fence skips it;\nthe maps stay excluded here. The authored Source/Configuration/ tree is real\nsource and stays formatted."
-			},
-
-			Group::Shell => {
-				"Shell scripts\nshfmt owns these (`Maintain Format --Only shell`, and the editor's\n[shellscript] formatter). Prettier's shell plugin puts a space after\nredirection operators where shfmt does not, so two formatters on one file\nflip it back and forth."
-			},
-
-			Group::Frozen => "Frozen and vendored trees",
-
-			Group::Environment => {
-				"Environment, lockfiles, logs and editor noise"
-			},
-
-			Group::GitHub => "GitHub CI/CD config and meta files (all levels).",
-
-			Group::Graphviz => "Graphviz diagram sources.",
-
-			Group::Editor => "Editor / settings mirrors",
-
-			Group::WalkOnly => "Format walk fences",
-		}
-	}
 }
 
 /// One exclusion concept with every consumer projection.

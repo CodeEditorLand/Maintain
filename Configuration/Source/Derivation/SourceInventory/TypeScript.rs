@@ -7,7 +7,13 @@
 //!   closed when the parser reports diagnostics.
 //! - Top-level and exported `interface`, `class`, `enum` and `type` declarations
 //!   emit one `DeclarationRow` each (`Interface`/`Class`/`Enum`/`Alias`) with
-//!   the file module path, source span line and byte-span digest.
+//!   the file module path, source span line and byte-span digest; top-level and
+//!   exported function declarations emit one `ItemRow` (`Function`).
+//! - Top-level `import` declarations emit one `ImportRow` per bound specifier
+//!   (local binding name and module specifier; side-effect imports bind `*`),
+//!   and `export` declarations, named/re-export lists, `export *` and
+//!   `export default` emit one `ExportRow` per exported name with the module
+//!   specifier as `Source` (empty for a local export).
 //! - Test files (`*.test.*`, `*.spec.*` or under a `Test`/`Tests` directory) are
 //!   traversed through `Syntactic::TypeScript::Traverse`; `it`/`test` calls with
 //!   a string-literal title emit `VitestIt` rows and `describe`/`suite` calls
@@ -15,14 +21,18 @@
 //!
 //! ## Limits
 //!
-//! - Type declarations and test titles only; runtime values, imports,
-//!   namespaces and generated TypeScript mirrors are not declarations.
+//! - Type declarations, function items, imports/exports and test titles only;
+//!   runtime values, const/let variables, namespaces and generated TypeScript
+//!   mirrors are not declarations.
 
 /// Parsed rows of one TypeScript source file.
 #[derive(Debug, Default)]
 pub struct Parsed {
 	pub Declarations: Vec<DeclarationRow::Struct>,
 	pub Tests: Vec<TestRow::Struct>,
+	pub Items: Vec<ItemRow::Struct>,
+	pub Imports: Vec<ImportRow::Struct>,
+	pub Exports: Vec<ExportRow::Struct>,
 }
 
 /// Parse one TypeScript file into declaration and test rows.
