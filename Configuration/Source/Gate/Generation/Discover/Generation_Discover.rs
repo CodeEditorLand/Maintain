@@ -218,7 +218,7 @@ pub fn Fn(
 
 	// Catalog derivations and declared artifact families: every derivation row
 	// resolves to either a Generator row or an Artifact family row.
-	for Each in ::GeneratorRegistry::Derivations() {
+	for Each in ::GeneratorRegistry::Derivation::Derivations::Fn() {
 		let Ledger = &Each.Ledger;
 
 		if Ledger.ID.is_empty() {
@@ -229,7 +229,7 @@ pub fn Fn(
 		}
 
 		match Each.Section {
-			::GeneratorRegistry::Section::Artifacts => {
+			::GeneratorRegistry::Ledger::Section::Enum::Artifacts => {
 				Out.push(
 					crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered {
 						ID:Ledger.ID.to_string(),
@@ -240,7 +240,7 @@ pub fn Fn(
 				);
 			},
 
-			::GeneratorRegistry::Section::Generators => {
+			::GeneratorRegistry::Ledger::Section::Enum::Generators => {
 				match Out.iter().find(|Found| {
 					Found.ID.as_str() == Ledger.ID
 						&& Found.Kind == crate::Gate::Generation::Discover::Discover_Generation_Kind::Discover_Generation_Kind::Generator
@@ -272,7 +272,7 @@ pub fn Fn(
 		}
 	}
 
-	for Each in ::GeneratorRegistry::Other_Artifacts() {
+	for Each in ::GeneratorRegistry::Artifact::Other_Artifacts::Fn() {
 		let Ledger = &Each.Ledger;
 
 		Out.push(
@@ -392,7 +392,7 @@ fn Build_Scripts(
 }
 
 /// Resolve the actual source file of one `Codegen::Engine::All::Operations`
-/// generator from the single `GeneratorRegistry::Generators()` ledger row that
+/// generator from the single `GeneratorRegistry::Generator::Generators::Fn()` ledger row that
 /// owns its `Verb` link; discovery names that exact `Source` file and never a
 /// hand-maintained Codegen* base-directory list.
 fn Codegen_Source(
@@ -401,7 +401,7 @@ fn Codegen_Source(
 	Name: &'static str,
 ) -> Result<String, String> {
 	let Row =
-		::GeneratorRegistry::Find_Generator_By_Verb(Name).ok_or_else(|| {
+		::GeneratorRegistry::Generator::Find_Generator_By_Verb::Fn(Name).ok_or_else(|| {
 			format!(
 				"codegen generator `{Name}` has no GeneratorRegistry::Generators row"
 			)

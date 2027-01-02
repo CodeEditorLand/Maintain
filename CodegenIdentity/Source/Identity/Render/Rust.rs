@@ -11,9 +11,6 @@
 //!   project every product identity field with its override key and generated
 //!   value.
 //! - Deterministic: the same identity yields identical text; no timestamps.
-//!
-//! ## Classification
-//!
 //! - The Rust constants and `Identity_Fields` rows are the same typed
 //!   value-atom projection as the TypeScript `ProductIdentity` modules; every
 //!   value derives from `IdentityTyped` resolved from

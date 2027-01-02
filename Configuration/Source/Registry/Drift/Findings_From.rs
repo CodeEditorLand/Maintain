@@ -66,7 +66,7 @@ pub fn Fn(Rows: &[Store::Derived::Row::DerivedRowType]) -> Vec<Finding> {
 	if Ledger.Findings != {
 		let Eliminated: Vec<
 			crate::Registry::Ledger::Finding::LedgerFindingRow,
-		> = ::GeneratorRegistry::Findings()
+		> = ::GeneratorRegistry::Ledger::Findings::Fn()
 			.iter()
 			.map(|Row| {
 				crate::Registry::Ledger::Finding::LedgerFindingRow {
@@ -374,16 +374,14 @@ pub fn Fn(Rows: &[Store::Derived::Row::DerivedRowType]) -> Vec<Finding> {
 }
 
 use Hosted::Derivation::Finding;
-use ::GeneratorRegistry::{
-	Derivations,
-	Emission_Baselines,
-	Emission_Exemptions,
-	Generation_Schema,
-	Generators,
-	Other_Artifacts,
-	Overlaps,
-	Owners,
-	Section,
-};
+use ::GeneratorRegistry::Derivation::Derivations::Fn as Derivations;
+use ::GeneratorRegistry::Emission::Emission_Baselines::Fn as Emission_Baselines;
+use ::GeneratorRegistry::Emission::Emission_Exemptions::Fn as Emission_Exemptions;
+use ::GeneratorRegistry::Ledger::Generation::Const as Generation_Schema;
+use ::GeneratorRegistry::Generator::Generators::Fn as Generators;
+use ::GeneratorRegistry::Artifact::Other_Artifacts::Fn as Other_Artifacts;
+use ::GeneratorRegistry::Ledger::Overlaps::Fn as Overlaps;
+use ::GeneratorRegistry::Owner::Owners::Fn as Owners;
+use ::GeneratorRegistry::Ledger::Section::Enum as Section;
 
 use super::{Compare_Artifact, Compare_Generator, Push};

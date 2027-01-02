@@ -139,7 +139,7 @@ pub fn Capabilities_Of(
 ) -> BBTreeMap<String, String> {
 	let mut Out: BBTreeMap<String, String> = BBTreeMap::new();
 
-	for Row in Registry::Capabilities() {
+	for Row in Registry::Capability::Capabilities::Fn() {
 		let Key = format!("Tier{}", Row.Name);
 
 		let Value = Profile
@@ -169,7 +169,7 @@ pub fn Snapshot(
 ) -> FeatureSnapshot {
 	let Capabilities = Capabilities_Of(Profile);
 
-	let Derived: Vec<String> = Registry::Tier_Feature_Of(|Key| {
+	let Derived: Vec<String> = Registry::Tier::Feature_Of::Fn(|Key| {
 		Profile.Environment.get(Key).map(String::as_str)
 	})
 	.into_iter()
@@ -198,7 +198,7 @@ pub fn Snapshot(
 
 	let mut Conformance: Vec<Model::ConformanceHook> = Vec::new();
 
-	for Row in Registry::Features() {
+	for Row in Registry::Feature::Features::Fn() {
 		// Generated profiles never pass `--no-default-features`: Cargo's
 		// `default` members compile in every build, so a `Policy::Default` row
 		// is enabled even when the profile's composed feature list names only
@@ -344,7 +344,7 @@ pub fn Snapshot(
 pub fn Effective_Features(
 	Profile: &crate::Template::Profiles::Resolve::Resolved,
 ) -> Vec<String> {
-	let Derived = Registry::Tier_Feature_Of(|Key| {
+	let Derived = Registry::Tier::Feature_Of::Fn(|Key| {
 		Profile.Environment.get(Key).map(String::as_str)
 	});
 
@@ -375,7 +375,7 @@ pub fn Effective_Features(
 		},
 	};
 
-	let Defaults = Registry::Features()
+	let Defaults = Registry::Feature::Features::Fn()
 		.iter()
 		.filter(|Each| Each.Policy == Policy::Default)
 		.map(|Each| Each.ID);
@@ -410,9 +410,9 @@ fn Expand(ID: &str, Out: &mut Vec<String>) {
 
 	Out.push(ID.to_string());
 
-	if let Some(Row) = Registry::Find_Feature(ID) {
+	if let Some(Row) = Registry::Feature::Find::Fn(ID) {
 		for Requirement in Row.Requires {
-			if Registry::Find_Feature(Requirement).is_some() {
+			if Registry::Feature::Find::Fn(Requirement).is_some() {
 				Expand(Requirement, Out);
 			}
 		}
@@ -472,7 +472,7 @@ pub fn Is_Reactor_Feature(Row: &FeatureRow) -> bool {
 /// Whether one capability row is declared (helper for callers holding only a
 /// name).
 pub fn Has_Capability(Name: &str) -> bool {
-	Registry::Find_Capability(Name).is_some()
+	Registry::Capability::Find::Fn(Name).is_some()
 }
 
 /// The allowed values of one capability, or an empty list when unknown.

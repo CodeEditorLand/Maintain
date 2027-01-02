@@ -74,7 +74,7 @@ fn Row(Capability: &str, Family: &str, Shape: &str) -> SurfaceDescriptorRow {
 
 #[test]
 fn Capability_Name_Resolves_Tier_Prefix_And_Family() {
-	let Capabilities: &[CapabilityRow] = Registry::Capabilities();
+	let Capabilities: &[CapabilityRow] = Registry::Capability::Capabilities::Fn();
 
 	assert_eq!(
 		Capability_Name(

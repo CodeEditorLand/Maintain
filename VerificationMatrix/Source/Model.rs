@@ -142,7 +142,7 @@ pub struct Gate_Input {
 	pub Name: &'static str,
 
 	/// Explicit files, owners and digests that map to this gate.
-	pub Inputs: &'static [::GeneratorRegistry::Input_Declaration],
+	pub Inputs: &'static [::GeneratorRegistry::Input::Input_Declaration::Struct],
 }
 
 /// One unit or vitest test anchor.

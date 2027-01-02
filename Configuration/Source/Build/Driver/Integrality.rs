@@ -397,8 +397,14 @@ pub fn Fn(_LandRoot: &Path) -> Result<(), String> {
 		"../../../../../../Substrate/Tabular/Source/Storage/Table/Derived/FunctionalityRegistry.rs"
 	);
 
-	let Generator_Registry =
-		include_str!("../../../../GeneratorRegistry/Source/Library.rs");
+	let Generator_Registry = concat!(
+		include_str!(
+			"../../../../GeneratorRegistry/Source/Generator/Generators.rs"
+		),
+		include_str!(
+			"../../../../GeneratorRegistry/Source/Derivation/Derivations.rs"
+		),
+	);
 
 	let Functionality_Derivation =
 		include_str!("../../Derivation/Functionality.rs");
@@ -517,7 +523,7 @@ pub fn Fn(_LandRoot: &Path) -> Result<(), String> {
 
 	if Functionality_Rows < 2 {
 		Problems.push(format!(
-			"GeneratorRegistry/Library.rs registers Maintain.Functionality {Functionality_Rows} time(s); its Generators and Derivations rows are both required"
+			"GeneratorRegistry hierarchy registers Maintain.Functionality {Functionality_Rows} time(s); its Generators and Derivations rows are both required"
 		));
 	}
 

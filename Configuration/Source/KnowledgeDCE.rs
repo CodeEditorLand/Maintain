@@ -26,6 +26,14 @@
 //!   snapshot (used by `Derivation::KnowledgeDCE::Domain` so its fingerprint
 //!   and derive share one ingest); `Check`: recompute in memory and report
 //!   stale or missing artifacts.
+//! - Every child is `pub`, so other Rust consumers can read the same facts:
+//!   `Values`/`Graph`/`Decisions` for the cross product of profiles, overlays,
+//!   tiers and defines; `Run::Fn`/`Run::Fn_Ingested` + `Check::Fn` for a gate;
+//!   `Decide::DecideOne` for one profile; `Graph::JSON` for a content-addressed
+//!   fact view.
+//! - The compiled-in tier table, profile descriptors, IPC route tables and
+//!   define vocabulary are the single Rust sources; no generated TS mirror is
+//!   parsed for values.
 //!
 //! ## Limits
 //!
@@ -36,17 +44,6 @@
 //! - The service-graph stage key uses the Rust `ServiceGraphVersion` instead of
 //!   the SHA-256 of the retired `Script/ServiceGraph.mjs`; the plan bytes are
 //!   unchanged.
-//!
-//! ## Reuse
-//!
-//! - Every child is `pub`, so other Rust consumers can read the same facts:
-//!   `Values`/`Graph`/`Decisions` for the cross product of profiles, overlays,
-//!   tiers and defines; `Run::Fn`/`Run::Fn_Ingested` + `Check::Fn` for a gate;
-//!   `Decide::DecideOne` for one profile; `Graph::JSON` for a content-addressed
-//!   fact view.
-//! - The compiled-in tier table, profile descriptors, IPC route tables and
-//!   define vocabulary are the single Rust sources; no generated TS mirror is
-//!   parsed for values.
 
 pub mod Check;
 

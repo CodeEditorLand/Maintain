@@ -177,7 +177,7 @@ pub fn Fn(
 			Classify::TierCapabilityOf::Fn(EntryRow.Body.Wire.AsStr())
 		{
 			if let Some(Cap) =
-				::FeatureCore::Registry::Find_Capability(Capability)
+				::FeatureCore::Registry::Capability::Find::Fn(Capability)
 			{
 				Capability_Attributed = true;
 
@@ -229,7 +229,7 @@ pub fn Fn(
 				Classify::TierCapabilityOf::Fn(EntryRow.Body.Wire.AsStr())
 			{
 				if let Some(Cap) =
-					::FeatureCore::Registry::Find_Capability(Capability)
+					::FeatureCore::Registry::Capability::Find::Fn(Capability)
 				{
 					if Service::Host_Of(Cap.Default, Cap.Strategy)
 						== Service::Host_Rust
@@ -872,7 +872,7 @@ pub fn Fn(
 			Classify::CapabilityOfSurfaceMember::Fn(&Member)
 		{
 			if let Some(Cap) =
-				::FeatureCore::Registry::Find_Capability(Capability)
+				::FeatureCore::Registry::Capability::Find::Fn(Capability)
 			{
 				Out.Capability = Capability.to_string();
 
@@ -995,7 +995,7 @@ pub fn Fn(
 			Classify::CapabilityOfSurfaceMember::Fn(&Member)
 		{
 			if let Some(Cap) =
-				::FeatureCore::Registry::Find_Capability(Capability)
+				::FeatureCore::Registry::Capability::Find::Fn(Capability)
 			{
 				Out.Capability = Capability.to_string();
 

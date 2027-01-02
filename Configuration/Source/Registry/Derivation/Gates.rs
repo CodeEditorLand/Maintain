@@ -588,7 +588,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
 				Declare_File(
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+					"Element/Maintain/GeneratorRegistry/Source",
 				),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 			],
@@ -639,7 +639,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
 				Declare_File(
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+					"Element/Maintain/GeneratorRegistry/Source",
 				),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 				Declare_File(
@@ -704,7 +704,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
 				Declare_File(
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+					"Element/Maintain/GeneratorRegistry/Source",
 				),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 			],
@@ -799,7 +799,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
 				Declare_File(
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+					"Element/Maintain/GeneratorRegistry/Source",
 				),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 			],
@@ -918,6 +918,8 @@ pub fn Fn() -> &'static [Gate::Struct] {
 	ROWS
 }
 
-use ::GeneratorRegistry::{Declare_Digest, Declare_File, Declare_Owner};
+use ::GeneratorRegistry::Input::Declare_Digest::Fn as Declare_Digest;
+use ::GeneratorRegistry::Input::Declare_File::Fn as Declare_File;
+use ::GeneratorRegistry::Input::Declare_Owner::Fn as Declare_Owner;
 
 use super::{super::Anchor, Gate};

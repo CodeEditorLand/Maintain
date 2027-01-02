@@ -10,7 +10,7 @@
 //!   `Provenance::Check::Coverage`: certificate-covered, gate-covered,
 //!   directive-only and uncovered ledger rows.
 //! - `Scan_Generated(&Root)`: scans declared generated outputs from the
-//!   generation ledger (`GeneratorRegistry::Generators`, `Derivations`,
+//!   generation ledger (`GeneratorRegistry::Generator::Generators::Fn`, `Derivations`,
 //!   `Other_Artifacts`), including code, Markdown, protocol files, npm
 //!   configuration (`.npmrc`), JSON certificates, TOML metadata and declared
 //!   output directories walked recursively, for stale first-party source/module
@@ -178,7 +178,7 @@ pub fn Scan_Generated(Root: &std::path::Path) -> Generated_Scan {
 		(&'static str, &'static str, &'static str),
 	> = bbtree::unsync::BBTreeMap::new();
 
-	for Row in ::GeneratorRegistry::Generators() {
+	for Row in ::GeneratorRegistry::Generator::Generators::Fn() {
 		for &Output in Row.Outputs {
 			if Is_Declared_Output_Candidate(Output) {
 				Roots.entry(Output).or_insert((
@@ -190,7 +190,7 @@ pub fn Scan_Generated(Root: &std::path::Path) -> Generated_Scan {
 		}
 	}
 
-	for Row in ::GeneratorRegistry::Derivations() {
+	for Row in ::GeneratorRegistry::Derivation::Derivations::Fn() {
 		let Ledger = &Row.Ledger;
 
 		for &Output in Ledger.Outputs {
@@ -204,7 +204,7 @@ pub fn Scan_Generated(Root: &std::path::Path) -> Generated_Scan {
 		}
 	}
 
-	for Row in ::GeneratorRegistry::Other_Artifacts() {
+	for Row in ::GeneratorRegistry::Artifact::Other_Artifacts::Fn() {
 		let Ledger = &Row.Ledger;
 
 		for &Output in Ledger.Outputs {

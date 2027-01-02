@@ -227,7 +227,7 @@ pub fn Rows(Core: &Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 		);
 	}
 
-	for Row in Registry::Features()
+	for Row in Registry::Feature::Features::Fn()
 		.iter()
 		.filter(|Each| matches!(Each.Policy, Policy::Route))
 	{
@@ -259,7 +259,7 @@ pub fn Rows(Core: &Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 		);
 	}
 
-	for Row in Registry::Tier_Feature_Rows() {
+	for Row in Registry::Tier::Feature_Rows::Fn() {
 		let Key = Gate_Key(Row.Key);
 
 		let Capability_Node =
@@ -362,7 +362,7 @@ pub fn Rows(Core: &Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 						Text("To", To.as_str()),
 					],
 				);
-			} else if let Some(Target) = Registry::Find_Feature(Requirement) {
+			} else if let Some(Target) = Registry::Feature::Find::Fn(Requirement) {
 				let To = Feature_Key(Target.Owner, Target.ID);
 
 				Push(
@@ -528,7 +528,7 @@ pub fn Invariant(Core: &Core) -> InvariantRow {
 				Some(Name) => ("Tier", Capability_Key(Name)),
 
 				None => {
-					match Registry::Find_Feature(Requirement) {
+					match Registry::Feature::Find::Fn(Requirement) {
 						Some(Target) => {
 							("Requires", Feature_Key(Target.Owner, Target.ID))
 						},
@@ -630,7 +630,7 @@ pub fn Invariant(Core: &Core) -> InvariantRow {
 		}
 	}
 
-	for Row in Registry::Features()
+	for Row in Registry::Feature::Features::Fn()
 		.iter()
 		.filter(|Each| matches!(Each.Policy, Policy::Route))
 	{
@@ -650,7 +650,7 @@ pub fn Invariant(Core: &Core) -> InvariantRow {
 		}
 	}
 
-	for Row in Registry::Tier_Feature_Rows() {
+	for Row in Registry::Tier::Feature_Rows::Fn() {
 		let Gate = Gate_Key(Row.Key);
 
 		let Capability_Node =

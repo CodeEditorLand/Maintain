@@ -70,7 +70,7 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 		"Target/Knowledge.redb#Upstream.Contribution",
 	] {
 		let Bytes =
-			::Generator::Provenance::Digest::Section_Bytes(&Root, Path, None)
+			::Generator::Provenance::Digest::Section::Bytes::Fn(&Root, Path, None)
 				.expect("known section selector")
 				.expect("section bytes");
 
@@ -121,7 +121,7 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 
 	let Resolved = Hosted::Derivation::Drift::Declaration::Verify_With::Fn(
 		&Declaration,
-		::Generator::Provenance::Digest::Resolve_Certificate_Row(
+		::Generator::Provenance::Digest::Certificate::Resolve_Certificate_Row::Fn(
 			&Certificate,
 			&Root,
 		),
@@ -181,7 +181,7 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 
 	let Absent_Resolved = Hosted::Derivation::Drift::Declaration::Verify_With::Fn(
 		&Absent_Declaration,
-		::Generator::Provenance::Digest::Resolve_Certificate_Row(
+		::Generator::Provenance::Digest::Certificate::Resolve_Certificate_Row::Fn(
 			&Certificate,
 			&Absent,
 		),

@@ -808,22 +808,22 @@ pub fn Fn(LandRoot: &Path, InFlight: &[Flight]) -> Result<Ledger, String> {
 
 	let RouteOverlays = Common::Domain::Route::Overlays::Const.len();
 
-	let GenerationRows = ::GeneratorRegistry::Generators().len();
+	let GenerationRows = ::GeneratorRegistry::Generator::Generators::Fn().len();
 
-	let GenerationOutputs: usize = ::GeneratorRegistry::Generators()
+	let GenerationOutputs: usize = ::GeneratorRegistry::Generator::Generators::Fn()
 		.iter()
 		.map(|Row| Row.Outputs.len())
 		.sum();
 
-	let GenerationOwners = ::GeneratorRegistry::Owners().len();
+	let GenerationOwners = ::GeneratorRegistry::Owner::Owners::Fn().len();
 
-	let GenerationTsrs = ::GeneratorRegistry::Generators()
+	let GenerationTsrs = ::GeneratorRegistry::Generator::Generators::Fn()
 		.iter()
 		.filter(|Row| Row.Renderer == "tsrs")
 		.count();
 
 	let GenerationCount = |Status: &str| -> usize {
-		::GeneratorRegistry::Generators()
+		::GeneratorRegistry::Generator::Generators::Fn()
 			.iter()
 			.filter(|Row| Row.Status == Status)
 			.count()
@@ -2805,7 +2805,7 @@ pub fn Fn(LandRoot: &Path, InFlight: &[Flight]) -> Result<Ledger, String> {
 				ChannelUnmatched,
 			),
 			String::from(
-				"Re-read Element/Maintain/GeneratorRegistry/Source/Library.rs, \
+				"Re-read Element/Maintain/GeneratorRegistry/Source, \
 				 the typed Common and Mountain DTO manifest tables, \
 				 Mountain/Configuration/Generated/Transport/Manifest.rs and the \
 				 Vine/Cocoon/Wind route tables.",

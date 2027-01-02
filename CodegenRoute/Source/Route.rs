@@ -10,7 +10,9 @@
 //!   `ShellTable.ts`; Wind `RouteCatalog.ts`, `RoutePresets.ts`, `Profiles.ts`,
 //!   `ProfileRoutes.ts`, `Overlays.ts`, `ShellVariants.ts` and the four
 //!   `Route/Dimension/*Value.ts` unions), write each only when its bytes differ
-//!   and `DryRun` is false, and return whether any file changed.
+//!   and `DryRun` is false, and return whether any file changed. The eight
+//!   route/shell projections are canonical `Container<RouteRowKind>` rows; the
+//!   four dimension projections are the closed route-dimension unions.
 //! - `MUST` derive every byte from the Common renderers (mechanism: the Common
 //!   renderers are the only text source; no route, policy, shape, axis, status
 //!   or note is repeated here).
@@ -19,11 +21,13 @@
 //!   `Hosted::File::WriteChanged` writes raw bytes, never a re-stamped banner;
 //!   each renderer owns the canonical provenance line).
 //! - Each projection probes the shared `Hosted::Stage::Cache` through
-//!   `Emit::Skip::Verbatim` with the canonical route-owner source digest,
-//!   renderer identity and producer before rendering; a hit whose existing
-//!   output still has its recorded SHA-256 skips rendering and writing, and a
-//!   miss renders, writes verbatim (or compares on a dry run) and records the
-//!   pre-render marker on a real run.
+//!   `Emit::Skip::Verbatim` with the canonical route-owner source digest (the
+//!   `Route` and `RouteShell` renderer trees plus the shared
+//!   `Common::Generated::TS_Container_Import` header owner), renderer identity
+//!   and producer before rendering; a hit whose existing output still has its
+//!   recorded SHA-256 skips rendering and writing, and a miss renders, writes
+//!   verbatim (or compares on a dry run) and records the pre-render marker on
+//!   a real run.
 //! - Refuses an invalid route table or a write failure as `Enum::Manifest`.
 //!
 //! ## Limits
@@ -63,6 +67,11 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 			)
 			.map(|(SHA, _)| SHA)
 			.unwrap_or_default(),
+			&::Generator::Codegen::Engine::Emit::Skip::Digest_File(
+				&LandRoot.join(
+					"Element/Common/Configuration/Source/Generated.rs",
+				),
+			),
 		]);
 
 	let Projections: [(&str, &str, &str, fn() -> String); 12] = [

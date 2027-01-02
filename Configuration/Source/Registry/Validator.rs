@@ -42,4 +42,4 @@ pub struct Struct {
 	) -> ::ValidateModel::Report::Report,
 }
 
-use ::GeneratorRegistry::Input_Declaration;
+use ::GeneratorRegistry::Input::Input_Declaration::Struct as Input_Declaration;

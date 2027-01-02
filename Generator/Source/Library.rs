@@ -17,7 +17,7 @@
 //! - `MUST NOT` hold the bulk generation-registry data tables: the lower
 //!   `GeneratorRegistry` leaf crate owns them so Generator logic stays free of
 //!   data and every consumer reaches the tables through
-//!   `::GeneratorRegistry::*` with no re-export facade.
+//!   `::GeneratorRegistry::<Category>::<Item>` with no re-export facade.
 //! - `MUST NOT` depend on `Maintain`; this crate sits below Maintain so a
 //!   change to a Maintain generator, validator or driver never recompiles the
 //!   shared error, write-stage and TypeScript-template support, and a change to

@@ -6,7 +6,7 @@
 //!   mirror outputs.
 //! - `Source(LandRoot) -> String`: semantic digest over the descriptor module
 //!   directory and its barrel file through
-//!   `Generator::Provenance::Digest::Declared_Inputs_Digest`, so any rule or
+//!   `Generator::Provenance::Digest::Declared::Inputs_Digest::Fn`, so any rule or
 //!   renderer change invalidates the mirror cache slot.
 //!
 //! ## Limits
@@ -20,7 +20,7 @@ pub const Version: &str = "Maintain.Format.Exclusion@1";
 
 /// Semantic digest of the exclusion descriptor sources under `LandRoot`.
 pub fn Source(LandRoot: &Path) -> String {
-	::Generator::Provenance::Digest::Declared_Inputs_Digest(
+	::Generator::Provenance::Digest::Declared::Inputs_Digest::Fn(
 		LandRoot,
 		&[
 			"Element/Maintain/Format/Source/Exclusion.rs",

@@ -335,7 +335,7 @@ test("Grove crate has a gRPC host adapter but no built binary or Mountain launch
 });
 
 test("Maintain never claims a runnable Grove host and emits the preset host", () => {
-	const Registry = Read("Element/Maintain/FeatureCore/Source/Registry.rs");
+	const Registry = Read("Element/Maintain/FeatureCore/Source/Registry/Feature/Table.rs");
 	assert.match(
 		Registry,
 		/"Grove WASM extension-host tier gate \(experimental\/unavailable: declared only; no runnable Grove host is launched\)"/,

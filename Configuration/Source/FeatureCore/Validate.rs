@@ -197,7 +197,7 @@ pub fn Fn(
 		}
 	}
 
-	for Row in Registry::Tier_Feature_Rows() {
+	for Row in Registry::Tier::Feature_Rows::Fn() {
 		match Row.Key.strip_prefix("Tier") {
 			Some(Name) => {
 				match Capabilities.iter().find(|Each| Each.Name == Name) {
@@ -316,7 +316,7 @@ pub fn Fn(
 	//    registry.
 	let mut Problems: Vec<String> = Vec::new();
 
-	for (Owner, Relative) in Registry::Owner_Manifests {
+	for (Owner, Relative) in Registry::Manifest::Owners::Const {
 		let Declared: &Vec<String> = match Manifests.get(*Owner) {
 			Some(Declared) => Declared,
 
@@ -353,7 +353,7 @@ pub fn Fn(
 		Problems,
 		format!(
 			"{} owning manifests match the registry feature-for-feature",
-			Registry::Owner_Manifests.len()
+			Registry::Manifest::Owners::Const.len()
 		),
 	));
 
@@ -361,7 +361,7 @@ pub fn Fn(
 	//    with the Reactor* rows.
 	let mut Problems: Vec<String> = Vec::new();
 
-	match Registry::Find_Feature("ReactorBackend") {
+	match Registry::Feature::Find::Fn("ReactorBackend") {
 		Some(Umbrella) => {
 			if Umbrella.Policy != Policy::ReactorUmbrella {
 				Problems.push(String::from(
@@ -369,9 +369,9 @@ pub fn Fn(
 				));
 			}
 
-			if Umbrella.Requires != Registry::Reactor_Umbrella_Members {
+			if Umbrella.Requires != Registry::Reactor::Umbrella_Members::Const {
 				Problems.push(String::from(
-					"ReactorBackend.Requires must equal Registry::Reactor_Umbrella_Members",
+					"ReactorBackend.Requires must equal Registry::Reactor::Umbrella_Members::Const",
 				));
 			}
 		},
@@ -383,8 +383,8 @@ pub fn Fn(
 		},
 	}
 
-	for Member in Registry::Reactor_Umbrella_Members {
-		match Registry::Find_Feature(Member) {
+	for Member in Registry::Reactor::Umbrella_Members::Const {
+		match Registry::Feature::Find::Fn(Member) {
 			Some(Row) => {
 				if Row.Owner != "Mountain"
 					|| !matches!(
@@ -404,7 +404,7 @@ pub fn Fn(
 			},
 		}
 
-		if Registry::Reactor_Not_Umbrella.contains(Member) {
+		if Registry::Reactor::Not_Umbrella::Const.contains(Member) {
 			Problems.push(format!(
 				"`{Member}` is both an umbrella member and not-yet-umbrella"
 			));
@@ -414,8 +414,8 @@ pub fn Fn(
 	for Row in Features.iter().filter(|Each| {
 		Each.Owner == "Mountain" && Each.Policy == Policy::Reactor
 	}) {
-		if !Registry::Reactor_Umbrella_Members.contains(&Row.ID)
-			&& !Registry::Reactor_Not_Umbrella.contains(&Row.ID)
+		if !Registry::Reactor::Umbrella_Members::Const.contains(&Row.ID)
+			&& !Registry::Reactor::Not_Umbrella::Const.contains(&Row.ID)
 		{
 			Problems.push(format!(
 				"{}: Reactor* slice is neither an umbrella member nor a documented not-yet member",
@@ -425,8 +425,8 @@ pub fn Fn(
 		}
 	}
 
-	for Name in Registry::Reactor_Not_Umbrella {
-		match Registry::Find_Feature(Name) {
+	for Name in Registry::Reactor::Not_Umbrella::Const {
+		match Registry::Feature::Find::Fn(Name) {
 			Some(Row) => {
 				if Row.Policy != Policy::Reactor {
 					Problems.push(format!(
@@ -451,9 +451,9 @@ pub fn Fn(
 		format!(
 			"ReactorBackend composes {} members; {} documented slices stay outside until their tests pass",
 
-			Registry::Reactor_Umbrella_Members.len(),
+			Registry::Reactor::Umbrella_Members::Const.len(),
 
-			Registry::Reactor_Not_Umbrella.len()
+			Registry::Reactor::Not_Umbrella::Const.len()
 		),
 	));
 
@@ -706,7 +706,7 @@ pub fn Fn(
 				continue;
 			}
 
-			if let Some(Def) = Registry::Find_Feature(&Row.ID) {
+			if let Some(Def) = Registry::Feature::Find::Fn(&Row.ID) {
 				let Reactor_Row = matches!(
 					Def.Policy,
 					Policy::Reactor | Policy::ReactorUmbrella
@@ -791,7 +791,7 @@ pub fn Fn(
 	//     declared capability.
 	let mut Problems: Vec<String> = Vec::new();
 
-	for Row in Registry::Tier_Feature_Rows() {
+	for Row in Registry::Tier::Feature_Rows::Fn() {
 		if !Features
 			.iter()
 			.any(|Each| Each.Owner == "Mountain" && Each.ID == Row.Feature)
@@ -874,7 +874,7 @@ pub fn Fn(
 
 	let mut Seen_Report: BBTreeSet<&str> = BBTreeSet::new();
 
-	for Name in Registry::REPORT_ORDER {
+	for Name in Registry::Report::Order::Const {
 		if !Seen_Report.insert(*Name) {
 			Problems.push(format!("duplicate report-order name `{Name}`"));
 		}
@@ -937,13 +937,13 @@ pub fn Fn(
 		});
 	}
 
-	if !Registry::Reactor_Not_Umbrella.is_empty() {
+	if !Registry::Reactor::Not_Umbrella::Const.is_empty() {
 		Gaps.push(GapRow {
 			ID: "reactor-not-umbrella".to_string(),
 			Detail: format!(
 				"declared Reactor* slices intentionally outside ReactorBackend \
 				 until their focused tests pass: {}",
-				Registry::Reactor_Not_Umbrella.join(", ")
+				Registry::Reactor::Not_Umbrella::Const.join(", ")
 			),
 		});
 	}
@@ -1206,7 +1206,7 @@ pub fn Tier_Agreement(Root: &std::path::Path) -> Result<Vec<String>, String> {
 	let Environment_Defaults = Tier_Environment_Defaults(&Environment);
 
 	Ok(Tier_Agreement_Problems(
-		Registry::Capabilities(),
+		Registry::Capability::Capabilities::Fn(),
 		&Gated,
 		&Environment_Defaults,
 		&Resolver,

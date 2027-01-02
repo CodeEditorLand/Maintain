@@ -41,6 +41,12 @@
 //! - `MUST` parse Rust with `syn` (with a regex fallback when a file does not
 //!   parse), JSON with `serde_json` and TOML with `toml` (mechanism: parser
 //!   calls below).
+//! - Schema index: this file declares its children `Command`, `Constant`,
+//!   `Descriptor`, `Manifest`, `Mime`, `Operation`, `Permission`, `Profile`,
+//!   `Surface`, `Validation`, `Verb` and `Webview`; each child is a `pub mod`
+//!   router and owns its own contract and nameless leaf items (`Fn`, `Struct`,
+//!   `Enum`, `Const`, `Type`). `Tests` keeps the existing unit-test module
+//!   path.
 //!
 //! ## Limits
 //!
@@ -52,15 +58,6 @@
 //! - Does not own the shared validation harness; `Validation::Check::Fn` is
 //!   called by `Maintain Validate` and its registry lives in
 //!   `Validate::Registry`.
-//!
-//! ## Index
-//!
-//! - Schema index: this file declares its children `Command`, `Constant`,
-//!   `Descriptor`, `Manifest`, `Mime`, `Operation`, `Permission`, `Profile`,
-//!   `Surface`, `Validation`, `Verb` and `Webview`; each child is a `pub mod`
-//!   router and owns its own contract and nameless leaf items (`Fn`, `Struct`,
-//!   `Enum`, `Const`, `Type`). `Tests` keeps the existing unit-test module
-//!   path.
 //!
 //! Because: the capability ACL must be derived from the same handler
 //! registrations the binary compiles, not hand-maintained in parallel.

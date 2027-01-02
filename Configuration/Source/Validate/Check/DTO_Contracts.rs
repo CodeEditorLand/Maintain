@@ -25,7 +25,7 @@
 //!   derivation findings and the fresh certificate to the drift engine, so
 //!   every generated Sky declaration, cross-language module and the checked-in
 //!   certificate must equal a fresh derivation from source. The shared
-//!   `Provenance::Digest::Resolve_Certificate_Row` resolver handles
+//!   `Provenance::Digest::Certificate::Resolve_Certificate_Row::Fn` resolver handles
 //!   generator-owned certificate input rows.
 //! - `MUST NOT` write or regenerate anything; generator parity remains with
 //!   Maintain's `GenerationRegistryCheck` gate and `DTOParity`, and stale
@@ -580,7 +580,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 					let Findings = crate::Validate::Certificate::Verify_With(
 						&Declaration,
 
-						::Generator::Provenance::Digest::Resolve_Certificate_Row(
+						::Generator::Provenance::Digest::Certificate::Resolve_Certificate_Row::Fn(
 							&Outcome.Certificate,
 
 							&Root,

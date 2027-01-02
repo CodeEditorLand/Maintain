@@ -250,8 +250,9 @@ nothing, and `Profiles` is emitted by `Template::Profiles::Project` and gated by
   values or OXC-parsed authored text
 - `--DryRun` prints what the generator would write; `--Check` fails when the
   tree differs from the generated output
-- The pure data tables in `Element/Maintain/GeneratorRegistry/Source/Library.rs`
-  are the generator registry: 42 generators and 213 outputs owned by
+- The pure data tables in the `Element/Maintain/GeneratorRegistry/Source/`
+  hierarchy (`Library.rs` barrel plus nameless category leaves) are the
+  generator registry: 42 generators and 213 outputs owned by
   [`Maintain`][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and
   [`Common`][Common] 🧑🏻‍🏭; they also record owners, zero report-mode findings, an
   empty overlap allowlist and the splice allowlist. A generator-section

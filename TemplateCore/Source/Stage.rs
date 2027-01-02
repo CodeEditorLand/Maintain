@@ -48,7 +48,7 @@ pub fn Metadata_Digest(LandRoot: &Path) -> String {
 	::Generator::Provenance::Digest::Declared::Inputs_Digest::Fn(
 		LandRoot,
 		&[
-			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+			"Element/Maintain/GeneratorRegistry/Source",
 			"Element/Maintain/Configuration/Source/Registry.rs",
 			"Element/Maintain/Configuration/Source/Registry",
 			"Element/Maintain/Configuration/Source/Ownership",

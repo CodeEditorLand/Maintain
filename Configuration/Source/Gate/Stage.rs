@@ -46,7 +46,7 @@
 //!   generation-ledger outputs enter the identity too, plus every plain ledger
 //!   output from `Validate::Incremental::All_Ledger_Outputs` (owners resolved
 //!   to their root, files/directories/globs/sections digested through
-//!   `Provenance::Digest::Declared_Inputs_Digest`), the gate, validate,
+//!   `Provenance::Digest::Declared::Inputs_Digest::Fn`), the gate, validate,
 //!   registry, verification-matrix and provenance implementation trees, the
 //!   provenance manifest digest, the current canonical digests of every
 //!   `Rest::Fact::FactTable::Product::Store_Tables` fact family and the
@@ -224,7 +224,7 @@ pub fn Digest_Outcomes(
 
 /// Configuration digest for one gate stage slot.
 pub fn Configuration_Digest(Configuration: &[(&str, &str)]) -> String {
-	::Generator::Provenance::Digest::Configuration_Digest(Configuration)
+	::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(Configuration)
 }
 
 /// Stage identity of one gate slot.
@@ -497,17 +497,17 @@ pub fn Input_Digest(Root: &std::path::Path) -> String {
 		"Element/Maintain/VerificationMatrix/Source",
 		"Element/Maintain/Configuration/Source/Provenance",
 		"Element/Maintain/Generator/Source/Provenance",
-		"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+		"Element/Maintain/GeneratorRegistry/Source",
 	]
 	.iter()
 	.map(|Each| (*Each).to_string())
 	.collect();
 
-	let mut Push = |Inputs: &[::GeneratorRegistry::Input_Declaration]| {
+	let mut Push = |Inputs: &[::GeneratorRegistry::Input::Input_Declaration::Struct]| {
 		for Each in Inputs {
 			match Each.Kind {
-				::GeneratorRegistry::Input_Kind::Owner => {
-					if let Some(Row) = ::GeneratorRegistry::Owners()
+				::GeneratorRegistry::Input::Input_Kind::Enum::Owner => {
+					if let Some(Row) = ::GeneratorRegistry::Owner::Owners::Fn()
 						.iter()
 						.find(|Row| Row.Name == Each.Value)
 					{
@@ -559,7 +559,7 @@ pub fn Input_Digest(Root: &std::path::Path) -> String {
 	let Refs: Vec<&str> = Declared.iter().map(String::as_str).collect();
 
 	let Declared_Digest =
-		::Generator::Provenance::Digest::Declared_Inputs_Digest(Root, &Refs);
+		::Generator::Provenance::Digest::Declared::Inputs_Digest::Fn(Root, &Refs);
 
 	let Manifest_Digest = crate::Provenance::Manifest::Build(Root)
 		.ok()

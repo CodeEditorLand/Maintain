@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - Comparison only; the expected table stays `GeneratorRegistry::Generators`.
+//! - Comparison only; the expected table stays `GeneratorRegistry::Generator::Generators::Fn`.
 
 pub(crate) fn Fn(
 	Findings: &mut Vec<Finding>,
@@ -74,6 +74,6 @@ pub(crate) fn Fn(
 }
 
 use Hosted::Derivation::Finding;
-use ::GeneratorRegistry::Generator;
+use ::GeneratorRegistry::Generator::Struct as Generator;
 
 use super::Push;

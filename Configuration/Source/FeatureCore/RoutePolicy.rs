@@ -692,14 +692,14 @@ pub fn Host_Owner(
 }
 
 fn Known_Feature_Owner(Owner: &str) -> bool {
-	Registry::Owner_Manifests.iter().any(|(Each, _)| *Each == Owner)
+	Registry::Manifest::Owners::Const.iter().any(|(Each, _)| *Each == Owner)
 }
 
 fn Feature_Row_Of(
 	Snapshot: &::FeatureCore::Model::SnapshotFeature,
 ) -> Option<&'static FeatureRow> {
-	Registry::Find_Feature_Of(&Snapshot.Owner, &Snapshot.ID)
-		.or_else(|| Registry::Find_Feature(&Snapshot.ID))
+	Registry::Feature::Find_Of::Fn(&Snapshot.Owner, &Snapshot.ID)
+		.or_else(|| Registry::Feature::Find::Fn(&Snapshot.ID))
 }
 
 /// Classify one profile feature cell from its snapshot row and route Shell.
@@ -859,7 +859,7 @@ pub fn Cells(Profiles: &[FeatureSnapshot]) -> Result<Cells, String> {
 	let mut Commands: Vec<CommandCell> = Vec::new();
 
 	for Profile in Profiles {
-		for Capability in Registry::Capabilities() {
+		for Capability in Registry::Capability::Capabilities::Fn() {
 			let Value = Profile
 				.Capabilities
 				.get(Capability.Name)
@@ -1022,7 +1022,7 @@ pub fn Claim_Problems(Claims: &[Claim]) -> Vec<String> {
 			}
 		}
 
-		for Capability in Registry::Capabilities() {
+		for Capability in Registry::Capability::Capabilities::Fn() {
 			if !Claim
 				.Capabilities
 				.iter()
@@ -1037,7 +1037,7 @@ pub fn Claim_Problems(Claims: &[Claim]) -> Vec<String> {
 
 		for (Name, Value) in &Claim.Capabilities {
 			let Capability: Option<&CapabilityRow> =
-				Registry::Find_Capability(Name);
+				Registry::Capability::Find::Fn(Name);
 
 			let Some(Capability) = Capability else {
 				Findings.push(format!(
@@ -1150,7 +1150,7 @@ pub fn Claim_Problems(Claims: &[Claim]) -> Vec<String> {
 pub fn Problems(Profiles: &[FeatureSnapshot]) -> Vec<String> {
 	let mut Findings: Vec<String> = Vec::new();
 
-	for Row in Registry::Features() {
+	for Row in Registry::Feature::Features::Fn() {
 		if Row.Owner.trim().is_empty() || !Known_Feature_Owner(Row.Owner) {
 			Findings.push(format!(
 				"route-conditioned-cells: feature {} has missing or unknown owner `{}`",
@@ -1204,9 +1204,9 @@ pub fn Problems(Profiles: &[FeatureSnapshot]) -> Vec<String> {
 
 	match Cells(Profiles) {
 		Ok(Cells) => {
-			let Capability_Count = Registry::Capabilities().len();
+			let Capability_Count = Registry::Capability::Capabilities::Fn().len();
 
-			let Feature_Count = Registry::Features().len();
+			let Feature_Count = Registry::Feature::Features::Fn().len();
 
 			for Profile in Profiles {
 				let Cap_Total = Cells

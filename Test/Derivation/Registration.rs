@@ -24,7 +24,7 @@
 //! - `RegistryDrivesValidatorsGatesAndCLIVerbs`:
 //!   `Registry::Derivation::Gates::Fn()` is non-empty with described
 //!   `BuildOrderCheck`, `WorkspaceTopologyCheck` and `PerformanceBudgetCheck`
-//!   root-needing rows, every `::GeneratorRegistry::CLI_Verbs()` spelling is a
+//!   root-needing rows, every `::GeneratorRegistry::CLI::CLI_Verbs::Fn()` spelling is a
 //!   real clap subcommand, and `Registry::Drift::Validate::Fn()` reports no
 //!   findings.
 //! - `MUST NOT` accept an unregistered generator or domain (the asserts above).
@@ -97,12 +97,12 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 		);
 	}
 
-	let Rows = ::GeneratorRegistry::Generators();
+	let Rows = ::GeneratorRegistry::Generator::Generators::Fn();
 
 	for &(Name, _) in Operations::Const.iter() {
 		let ID = format!("Maintain.Codegen.{Name}");
 
-		let Matches: Vec<&::GeneratorRegistry::Generator> =
+		let Matches: Vec<&::GeneratorRegistry::Generator::Struct> =
 			Rows.iter().filter(|Each| Each.ID == ID.as_str()).collect();
 
 		assert_eq!(
@@ -216,7 +216,7 @@ fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
 		.map(|Each| Each.get_name().to_string())
 		.collect();
 
-	for Verb in ::GeneratorRegistry::CLI_Verbs() {
+	for Verb in ::GeneratorRegistry::CLI::CLI_Verbs::Fn() {
 		assert!(
 			Names.contains(Verb.Name),
 			"registry CLI verb `{}` is not a Maintain subcommand; registered: {Names:?}",

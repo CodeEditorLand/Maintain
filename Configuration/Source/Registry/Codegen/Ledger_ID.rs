@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Verb)`: derives the `Maintain.Codegen.<Name>` ledger id from the
-//!   single `GeneratorRegistry::Generators()` `Verb` link; empty when no
+//!   single `GeneratorRegistry::Generator::Generators::Fn()` `Verb` link; empty when no
 //!   generator row owns the verb.
 //!
 //! ## Limits
@@ -11,7 +11,7 @@
 //! - Reads the authored generator rows only; no second verb/ledger table.
 
 /// Generator ledger id owned by a codegen verb, derived from the single
-/// authored `GeneratorRegistry::Generators()` `Verb` link; empty when no
+/// authored `GeneratorRegistry::Generator::Generators::Fn()` `Verb` link; empty when no
 /// generator row owns the verb.
 pub fn Fn(Verb: &super::Verb::Struct) -> &'static str {
 	Generators()
@@ -24,4 +24,4 @@ pub fn Fn(Verb: &super::Verb::Struct) -> &'static str {
 		.unwrap_or("")
 }
 
-use ::GeneratorRegistry::Generators;
+use ::GeneratorRegistry::Generator::Generators::Fn as Generators;

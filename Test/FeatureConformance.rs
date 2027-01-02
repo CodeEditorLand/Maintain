@@ -55,9 +55,9 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 
 	let Matrix = &Outcome.Value;
 
-	let Registry_Features = ::FeatureCore::Registry::Features().len();
+	let Registry_Features = ::FeatureCore::Registry::Feature::Features::Fn().len();
 
-	let Registry_Capabilities = ::FeatureCore::Registry::Capabilities().len();
+	let Registry_Capabilities = ::FeatureCore::Registry::Capability::Capabilities::Fn().len();
 
 	assert_eq!(Matrix.Schema, "land.feature-conformance-matrix/1");
 

@@ -165,7 +165,7 @@ pub fn Input_Digest() -> String {
 		Rest::Fact::Family::Schema.as_bytes().to_vec(),
 	));
 
-	for Owner in ::GeneratorRegistry::Owners() {
+	for Owner in ::GeneratorRegistry::Owner::Owners::Fn() {
 		Rows.push((
 			format!("owner/{}", Owner.Name),
 			format!(
@@ -178,7 +178,7 @@ pub fn Input_Digest() -> String {
 		));
 	}
 
-	for Each in ::GeneratorRegistry::Generators() {
+	for Each in ::GeneratorRegistry::Generator::Generators::Fn() {
 		Rows.push((
 			format!("generator/{}", Each.ID),
 			format!(
@@ -199,7 +199,7 @@ pub fn Input_Digest() -> String {
 		));
 	}
 
-	for Each in ::GeneratorRegistry::Derivations() {
+	for Each in ::GeneratorRegistry::Derivation::Derivations::Fn() {
 		Rows.push((
 			format!("derivation/{}", Each.ID),
 			format!(
@@ -217,7 +217,7 @@ pub fn Input_Digest() -> String {
 		));
 	}
 
-	for Each in ::GeneratorRegistry::Other_Artifacts() {
+	for Each in ::GeneratorRegistry::Artifact::Other_Artifacts::Fn() {
 		Rows.push((
 			format!("artifact/{}", Each.Ledger.ID),
 			format!(
@@ -551,7 +551,7 @@ fn Output_State(
 	}
 }
 
-fn Inputs_Text(Inputs: &[::GeneratorRegistry::Input_Declaration]) -> String {
+fn Inputs_Text(Inputs: &[::GeneratorRegistry::Input::Input_Declaration::Struct]) -> String {
 	Inputs
 		.iter()
 		.map(|Each| format!("{}:{}", Each.Kind.Label(), Each.Value))

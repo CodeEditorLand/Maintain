@@ -1,6 +1,6 @@
-//! # Test::Provenance::Digest::StoreSelectorsDigestTheirTypedTableRows: every typed Store family selector resolves to its canonical table row digest and changes Declared_Inputs_Digest when that table changes.
+//! # Test::Provenance::Digest::StoreSelectorsDigestTheirTypedTableRows: every typed Store family selector resolves to its canonical table row digest and changes Declared::Inputs_Digest::Fn when that table changes.
 
-/// Every typed Store family selector resolves to its canonical table row digest and changes Declared_Inputs_Digest when that table changes.
+/// Every typed Store family selector resolves to its canonical table row digest and changes Declared::Inputs_Digest::Fn when that table changes.
 #[test]
 fn StoreSelectorsDigestTheirTypedTableRows() {
 	let Root = Scratch("store-selectors");
@@ -77,7 +77,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	] {
 		let Selector = format!("Target/Knowledge.redb#{Name}");
 
-		let Row = ::Generator::Provenance::Digest::Input(&Root, &Selector);
+		let Row = ::Generator::Provenance::Digest::Declared::Input::Fn(&Root, &Selector);
 
 		assert_eq!(Row.Kind, "File", "{Name} resolves to its typed table");
 
@@ -388,7 +388,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		.expect("change editor plan row");
 	});
 
-	let Editor_Before = ::Generator::Provenance::Digest::Input(
+	let Editor_Before = ::Generator::Provenance::Digest::Declared::Input::Fn(
 		&Root,
 		"Target/Knowledge.redb#Build.Plan.Editor",
 	)
@@ -429,7 +429,7 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 
 	assert_eq!(
 		Editor_Before,
-		::Generator::Provenance::Digest::Input(
+		::Generator::Provenance::Digest::Declared::Input::Fn(
 			&Root,
 			"Target/Knowledge.redb#Build.Plan.Editor"
 		)

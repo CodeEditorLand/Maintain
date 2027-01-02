@@ -6,8 +6,8 @@
 //!   functionality: every registered validator (`Registry::Validators::Fn`),
 //!   derivation gate (`Registry::Derivation::Gates::Fn`), codegen verb
 //!   (`Registry::Codegen::Verbs::Fn`), generator
-//!   (`GeneratorRegistry::Generators`), derivation domain
-//!   (`GeneratorRegistry::Derivations`), verification-matrix row
+//!   (`GeneratorRegistry::Generator::Generators::Fn`), derivation domain
+//!   (`GeneratorRegistry::Derivation::Derivations::Fn`), verification-matrix row
 //!   (`crate::VerificationMatrix::Rows`, the authored rows plus the generated
 //!   validator and derivation-gate coverage rows) and matrix gap
 //!   (`VerificationMatrix::Registry::Gaps`). No hand-maintained functionality
@@ -159,7 +159,7 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 				FunctionalityFamily::Enum::Generator,
 				FunctionalityPlane::Enum::Build,
 				"Maintain",
-				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+				"Element/Maintain/GeneratorRegistry/Source/Derivation/Derivations.rs",
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Projector)
 			.With_Generation(FunctionalityGeneration::Enum::Derived)
@@ -817,5 +817,6 @@ use ::Common::Notice::{
 };
 use ::FeatureCore::Registry::{Capabilities, Features};
 use ::FeatureMatrix::Facts::Read as Read_Fact_Matrix;
-use ::GeneratorRegistry::{Derivations, Generators};
+use ::GeneratorRegistry::Derivation::Derivations::Fn as Derivations;
+use ::GeneratorRegistry::Generator::Generators::Fn as Generators;
 use ::VerificationMatrix::Registry::Gaps;

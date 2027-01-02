@@ -5,7 +5,7 @@
 //! - `Entry { ID, Version, Description, Ledger, Run, Emit, Check }`: one
 //!   registered domain. Identity, version, description and the
 //!   generation-ledger projection come from
-//!   `::GeneratorRegistry::Derivations()`; this module owns only the typed
+//!   `::GeneratorRegistry::Derivation::Derivations::Fn()`; this module owns only the typed
 //!   behaviour adapters (`Behaviors`: Run/Emit/Check closures and the
 //!   implemented domain id/version accessors).
 //! - `All()`: every `Registry::Derivations()` row paired with its behaviour, in
@@ -1792,7 +1792,7 @@ fn Missing_Version() -> &'static str { "" }
 pub fn All() -> Vec<Entry> {
 	let Behaviors = Behaviors();
 
-	::GeneratorRegistry::Derivations()
+	::GeneratorRegistry::Derivation::Derivations::Fn()
 		.iter()
 		.map(|Row| {
 			let Found = Behaviors

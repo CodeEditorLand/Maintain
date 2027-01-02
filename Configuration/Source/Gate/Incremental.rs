@@ -377,17 +377,17 @@ const HARNESS_INPUTS: &[&str] = &[
 ];
 
 fn Augmented_Inputs(
-	Inputs: &[::GeneratorRegistry::Input_Declaration],
-) -> Vec<::GeneratorRegistry::Input_Declaration> {
-	let mut Out: Vec<::GeneratorRegistry::Input_Declaration> = Inputs.to_vec();
+	Inputs: &[::GeneratorRegistry::Input::Input_Declaration::Struct],
+) -> Vec<::GeneratorRegistry::Input::Input_Declaration::Struct> {
+	let mut Out: Vec<::GeneratorRegistry::Input::Input_Declaration::Struct> = Inputs.to_vec();
 
 	for Path in HARNESS_INPUTS {
 		if !Out.iter().any(|Each| {
-			Each.Kind == ::GeneratorRegistry::Input_Kind::File
+			Each.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::File
 				&& Each.Value == *Path
 		}) {
-			Out.push(::GeneratorRegistry::Input_Declaration {
-				Kind: ::GeneratorRegistry::Input_Kind::File,
+			Out.push(::GeneratorRegistry::Input::Input_Declaration::Struct {
+				Kind: ::GeneratorRegistry::Input::Input_Kind::Enum::File,
 
 				Value: Path,
 			});
@@ -412,11 +412,11 @@ fn Run_Check(
 	{
 		for Output in crate::Validate::Incremental::All_Ledger_Outputs() {
 			if !Inputs.iter().any(|Each| {
-				Each.Kind == ::GeneratorRegistry::Input_Kind::File
+				Each.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::File
 					&& Each.Value == Output
 			}) {
-				Inputs.push(::GeneratorRegistry::Input_Declaration {
-					Kind: ::GeneratorRegistry::Input_Kind::File,
+				Inputs.push(::GeneratorRegistry::Input::Input_Declaration::Struct {
+					Kind: ::GeneratorRegistry::Input::Input_Kind::Enum::File,
 
 					Value: Output,
 				});
@@ -482,7 +482,7 @@ fn Run_Body(
 
 	Name: &str,
 
-	Inputs: &[::GeneratorRegistry::Input_Declaration],
+	Inputs: &[::GeneratorRegistry::Input::Input_Declaration::Struct],
 
 	_Needs_Root: bool,
 

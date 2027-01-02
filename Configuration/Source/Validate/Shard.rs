@@ -340,5 +340,6 @@ pub fn Group(
 fn Names_Order() -> Vec<String> { Names() }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use ::GeneratorRegistry::{Input_Declaration, Input_Kind};
+use ::GeneratorRegistry::Input::Input_Declaration::Struct as Input_Declaration;
+use ::GeneratorRegistry::Input::Input_Kind::Enum as Input_Kind;
 use ::VerificationMatrix::Model::Row;

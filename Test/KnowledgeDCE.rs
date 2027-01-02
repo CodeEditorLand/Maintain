@@ -124,7 +124,7 @@ fn ingest_reuses_the_rust_tables_and_compiled_descriptors() {
 	// sorted allowed unions.
 	assert_eq!(
 		Values.TierRows.len(),
-		::FeatureCore::Registry::Capabilities().len()
+		::FeatureCore::Registry::Capability::Capabilities::Fn().len()
 	);
 
 	let IPC = &Values.TierRows["IPC"];
@@ -289,7 +289,7 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(Plan["Summary"]["Variants"].as_u64(), Some(672));
 
-	let Capability_Count = ::FeatureCore::Registry::Capabilities().len();
+	let Capability_Count = ::FeatureCore::Registry::Capability::Capabilities::Fn().len();
 
 	let Tier_Extras = Plan["Summary"]["TierExtras"]
 		.as_array()

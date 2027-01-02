@@ -31,9 +31,6 @@
 //!   key set.
 //! - Deterministic: the same categories yield identical text and rows; no
 //!   timestamps.
-//!
-//! ## Classification
-//!
 //! - `ContextKey` is a typed atom set, not a Container row table: the 1,281
 //!   context keys are scalar identifier strings with no per-key status, facets
 //!   or provenance beyond the identifier, and the binary-search membership
@@ -357,7 +354,7 @@ pub mod Rust {
 
 /// Render the shared Rust context-key catalog.
 ///
-/// Typed atom-set projection; see the module `Classification` section.
+/// Typed atom-set projection; see the module `Contract` section.
 pub fn ContextKey_Rust(Input: &Facts::Categories) -> String {
 	let mut Keys: Vec<&str> =
 		Input.ContextKey.iter().map(String::as_str).collect();
@@ -394,7 +391,7 @@ pub fn ContextKey_Rust(Input: &Facts::Categories) -> String {
 
 /// Render the shared TypeScript context-key catalog.
 ///
-/// Typed atom-set projection; see the module `Classification` section.
+/// Typed atom-set projection; see the module `Contract` section.
 pub fn ContextKey_TypeScript(Input: &Facts::Categories) -> String {
 	let mut Keys: Vec<&str> =
 		Input.ContextKey.iter().map(String::as_str).collect();

@@ -110,10 +110,10 @@ pub const Name: &str = "publish";
 /// The one declared output section of the publish stage.
 pub const Output: &str = "Target/Knowledge.redb#DerivedImplementationState";
 
-/// Typed generation-registry source file (the ledger's `Maintain.Generation`
+/// Typed generation-registry source tree (the ledger's `Maintain.Generation`
 /// source).
 pub const Registry_Path: &str =
-	"Element/Maintain/GeneratorRegistry/Source/Library.rs";
+	"Element/Maintain/GeneratorRegistry/Source";
 
 /// Surface-root directory for the VSCodeAPI manual tiles.
 pub const VSCodeAPI_Directory: &str =
@@ -387,7 +387,7 @@ const Inputs: &[Input] = &[
 
 		Path: Registry_Path,
 
-		Kind: Kind::File,
+		Kind: Kind::Directory,
 
 		Source_Kind: Some("TypedRegistry"),
 	},
@@ -707,7 +707,7 @@ pub fn Read(LandRoot: &Path, ID: &str) -> Result<String, String> {
 /// The owner version identity of the implementation derivation, read from the
 /// typed generation registry.
 pub fn Generator() -> Result<String, String> {
-	let Row = ::GeneratorRegistry::Generators()
+	let Row = ::GeneratorRegistry::Generator::Generators::Fn()
 		.iter()
 		.find(|Each| Each.ID == "Maintain.Derive.Implementation")
 		.ok_or_else(|| {

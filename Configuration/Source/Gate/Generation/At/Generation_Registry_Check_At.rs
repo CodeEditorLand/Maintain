@@ -144,7 +144,7 @@ pub fn Check(
 			));
 		}
 
-		if ::GeneratorRegistry::Mechanism::From_Label(&Row.Mechanism).is_none()
+		if ::GeneratorRegistry::Generator::Mechanism::Enum::From_Label(&Row.Mechanism).is_none()
 		{
 			return Err(format!(
 				"generation row `{}` has unknown Mechanism `{}`",
@@ -152,7 +152,7 @@ pub fn Check(
 			));
 		}
 
-		if ::GeneratorRegistry::Language::From_Label(&Row.Language).is_none() {
+		if ::GeneratorRegistry::Generator::Language::Enum::From_Label(&Row.Language).is_none() {
 			return Err(format!(
 				"generation row `{}` has unknown Language `{}`",
 				Row.ID, Row.Language
@@ -445,7 +445,7 @@ pub fn Check(
 			return Err(format!("artifact row `{}` has no Renderers", Row.ID));
 		}
 
-		if ::GeneratorRegistry::Mechanism::From_Label(&Row.Mechanism).is_none()
+		if ::GeneratorRegistry::Generator::Mechanism::Enum::From_Label(&Row.Mechanism).is_none()
 		{
 			return Err(format!(
 				"artifact row `{}` has unknown Mechanism `{}`",
@@ -453,7 +453,7 @@ pub fn Check(
 			));
 		}
 
-		if ::GeneratorRegistry::Language::From_Label(&Row.Language).is_none() {
+		if ::GeneratorRegistry::Generator::Language::Enum::From_Label(&Row.Language).is_none() {
 			return Err(format!(
 				"artifact row `{}` has unknown Language `{}`",
 				Row.ID, Row.Language
@@ -534,7 +534,7 @@ pub fn Check(
 			));
 		}
 
-		if ::GeneratorRegistry::Emission_Pattern::From_Label(&Row.Pattern)
+		if ::GeneratorRegistry::Emission::Emission_Pattern::Enum::From_Label(&Row.Pattern)
 			.is_none()
 		{
 			return Err(format!(
@@ -543,7 +543,7 @@ pub fn Check(
 			));
 		}
 
-		if ::GeneratorRegistry::Emission_Kind::From_Label(&Row.Kind).is_none() {
+		if ::GeneratorRegistry::Emission::Emission_Kind::Enum::From_Label(&Row.Kind).is_none() {
 			return Err(format!(
 				"emission exemption `{}` has unknown Kind `{}`",
 				Row.Source, Row.Kind
@@ -578,7 +578,7 @@ pub fn Check(
 			));
 		}
 
-		if ::GeneratorRegistry::Emission_Pattern::From_Label(&Row.Pattern)
+		if ::GeneratorRegistry::Emission::Emission_Pattern::Enum::From_Label(&Row.Pattern)
 			.is_none()
 		{
 			return Err(format!(

@@ -5,7 +5,8 @@
 //! - `Row`: one typed directed edge `From_Kind:From --Relation--> To_Kind:To`
 //!   over the closed `Node_Kind` and `Relation` vocabularies.
 //! - `Graph::Build()`: derives every row from the existing owners only:
-//!   `::GeneratorRegistry::{Owners, Generators, Derivations, Other_Artifacts}`
+//!   `::GeneratorRegistry::Owner::Owners::Fn`, `Generator::Generators::Fn`,
+//!   `Derivation::Derivations::Fn`, `Artifact::Other_Artifacts::Fn`
 //!   (owner -> producer, producer -> artifact, artifact -> consuming producer,
 //!   producer -> gate/validator, ledger output -> declared validator/gate
 //!   inputs), `Rest::Fact::Family::Families` (fact family -> producer or
@@ -414,7 +415,7 @@ impl Graph {
 
 		let Entries = Entries();
 
-		let Owners = ::GeneratorRegistry::Owners();
+		let Owners = ::GeneratorRegistry::Owner::Owners::Fn();
 
 		let Families = Rest::Fact::Family::Families();
 
@@ -522,7 +523,7 @@ impl Graph {
 
 				for Declaration in &Declared {
 					if Declaration.Input.Kind
-						== ::GeneratorRegistry::Input_Kind::Digest
+						== ::GeneratorRegistry::Input::Input_Kind::Enum::Digest
 						&& Section_Matches(Declaration.Input.Value, Section)
 					{
 						let (Kind, Name) = Declaration_Node(Declaration);
@@ -717,7 +718,7 @@ pub(crate) struct Entry {
 pub(crate) fn Entries() -> Vec<Entry> {
 	let mut Out: Vec<Entry> = Vec::new();
 
-	for Each in ::GeneratorRegistry::Generators() {
+	for Each in ::GeneratorRegistry::Generator::Generators::Fn() {
 		Out.push(Entry {
 			Kind: Entry_Kind::Generator,
 
@@ -737,7 +738,7 @@ pub(crate) fn Entries() -> Vec<Entry> {
 		});
 	}
 
-	for Each in ::GeneratorRegistry::Derivations() {
+	for Each in ::GeneratorRegistry::Derivation::Derivations::Fn() {
 		Out.push(Entry {
 			Kind: Entry_Kind::Derivation,
 
@@ -757,7 +758,7 @@ pub(crate) fn Entries() -> Vec<Entry> {
 		});
 	}
 
-	for Each in ::GeneratorRegistry::Other_Artifacts() {
+	for Each in ::GeneratorRegistry::Artifact::Other_Artifacts::Fn() {
 		Out.push(Entry {
 			Kind: Entry_Kind::Artifact,
 
@@ -786,7 +787,7 @@ pub(crate) struct Declared {
 
 	pub(crate) Name: &'static str,
 
-	pub(crate) Input: &'static ::GeneratorRegistry::Input_Declaration,
+	pub(crate) Input: &'static ::GeneratorRegistry::Input::Input_Declaration::Struct,
 }
 
 pub(crate) fn Declarations() -> Vec<Declared> {
@@ -843,12 +844,12 @@ fn Gate_Node(Name: &'static str) -> (Node_Kind, &'static str) {
 }
 
 fn Declaration_Matches_Entry(
-	Input: &::GeneratorRegistry::Input_Declaration,
+	Input: &::GeneratorRegistry::Input::Input_Declaration::Struct,
 
 	Entry: &Entry,
 ) -> bool {
 	match Input.Kind {
-		::GeneratorRegistry::Input_Kind::File => {
+		::GeneratorRegistry::Input::Input_Kind::Enum::File => {
 			crate::Validate::Select::Input_Matches(Input.Value, Entry.Source)
 				|| crate::Validate::Select::Source_Matches(
 					Input.Value,
@@ -866,9 +867,9 @@ fn Declaration_Matches_Entry(
 				})
 		},
 
-		::GeneratorRegistry::Input_Kind::Owner => {
+		::GeneratorRegistry::Input::Input_Kind::Enum::Owner => {
 			Entry.Owner == Input.Value
-				|| ::GeneratorRegistry::Owners()
+				|| ::GeneratorRegistry::Owner::Owners::Fn()
 					.iter()
 					.find(|Each| Each.Name == Input.Value)
 					.map(|Each| {
@@ -883,7 +884,7 @@ fn Declaration_Matches_Entry(
 					.unwrap_or(false)
 		},
 
-		::GeneratorRegistry::Input_Kind::Digest => {
+		::GeneratorRegistry::Input::Input_Kind::Enum::Digest => {
 			Entry.Inputs.iter().chain(Entry.Outputs.iter()).any(|Each| {
 				crate::Validate::Select::Selector_Matches(Each, Input.Value)
 					|| crate::Validate::Select::Selector_Matches(

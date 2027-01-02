@@ -229,7 +229,72 @@ struct Allowed {
 /// owner; entries are removed as each derivation lands.
 const Baseline: &[Allowed] = &[
 	Allowed {
-		Path: "Element/Maintain/FeatureCore/Source/Registry.rs",
+		Path: "Element/Maintain/FeatureCore/Source/Registry/Capability/Table.rs",
+
+		Symbol: "*",
+
+		Reason: "authored Land feature/capability/profile policy registry; single owner projected by Maintain.FeatureCore and proved against Cargo manifests",
+
+		Owner: "Maintain.FeatureCore",
+
+		Replacement: "Maintain.FeatureCore",
+
+		Follow_Up: "",
+	},
+	Allowed {
+		Path: "Element/Maintain/FeatureCore/Source/Registry/Feature/Table.rs",
+
+		Symbol: "*",
+
+		Reason: "authored Land feature/capability/profile policy registry; single owner projected by Maintain.FeatureCore and proved against Cargo manifests",
+
+		Owner: "Maintain.FeatureCore",
+
+		Replacement: "Maintain.FeatureCore",
+
+		Follow_Up: "",
+	},
+	Allowed {
+		Path: "Element/Maintain/FeatureCore/Source/Registry/Manifest/Owners.rs",
+
+		Symbol: "*",
+
+		Reason: "authored Land feature/capability/profile policy registry; single owner projected by Maintain.FeatureCore and proved against Cargo manifests",
+
+		Owner: "Maintain.FeatureCore",
+
+		Replacement: "Maintain.FeatureCore",
+
+		Follow_Up: "",
+	},
+	Allowed {
+		Path: "Element/Maintain/FeatureCore/Source/Registry/Reactor/Umbrella_Members.rs",
+
+		Symbol: "*",
+
+		Reason: "authored Land feature/capability/profile policy registry; single owner projected by Maintain.FeatureCore and proved against Cargo manifests",
+
+		Owner: "Maintain.FeatureCore",
+
+		Replacement: "Maintain.FeatureCore",
+
+		Follow_Up: "",
+	},
+	Allowed {
+		Path: "Element/Maintain/FeatureCore/Source/Registry/Report/Order.rs",
+
+		Symbol: "*",
+
+		Reason: "authored Land feature/capability/profile policy registry; single owner projected by Maintain.FeatureCore and proved against Cargo manifests",
+
+		Owner: "Maintain.FeatureCore",
+
+		Replacement: "Maintain.FeatureCore",
+
+		Follow_Up: "",
+	},
+	Allowed {
+		Path: "Element/Maintain/FeatureCore/Source/Registry/Tier/Table.rs",
 
 		Symbol: "*",
 

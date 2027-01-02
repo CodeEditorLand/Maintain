@@ -478,14 +478,14 @@ fn FileBasedChecksMarkSafeCacheableWithCompleteInputs() {
 	let Splice = Checks::Inputs("GenerationSpliceCheck");
 
 	assert!(Splice.iter().any(|Each| {
-		Each.Kind == ::GeneratorRegistry::Input_Kind::File
+		Each.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::File
 			&& Each.Value == "Element/Maintain/Configuration/Source"
 	}));
 
 	let Services = Checks::Inputs("KnowledgeDCEServicesCheck");
 
 	assert!(Services.iter().any(|Each| {
-		Each.Kind == ::GeneratorRegistry::Input_Kind::Digest
+		Each.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::Digest
 			&& Each.Value == "Target/Knowledge.redb#Contract.Service"
 	}));
 

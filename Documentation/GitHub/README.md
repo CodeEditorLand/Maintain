@@ -53,8 +53,9 @@ Refer to [Architecture.md][Architecture.md] for the layer map and
   Plan with an Export and emits nothing; `Profiles` is emitted by
   `Template::Profiles::Project` and gated by `TemplateCheck`; every other verb
   is an operation in `Codegen::Engine::All::Operations::Const`. The pure data
-  tables in `Element/Maintain/GeneratorRegistry/Source/Library.rs` are the
-  generator registry: 42 generators and 213 outputs owned by
+  tables in the `Element/Maintain/GeneratorRegistry/Source/` hierarchy
+  (`Library.rs` barrel plus nameless category leaves) are the generator
+  registry: 42 generators and 213 outputs owned by
   [`Maintain`][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and
   [`Common`][Common] 🧑🏻‍🏭. A generator-section derivation projects its ledger row
   from the single `Generators()` row, and a codegen verb derives its ledger id

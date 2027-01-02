@@ -438,7 +438,7 @@ pub fn Fn() -> &'static [Validator::Struct] {
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
 
-				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source"),
 
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 
@@ -1370,7 +1370,7 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
 
-				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source"),
 
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 
@@ -1421,7 +1421,7 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
 
-				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source"),
 
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 
@@ -1532,7 +1532,7 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
 
-				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source"),
 
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 
@@ -1779,7 +1779,7 @@ pub fn Fn() -> &'static [Validator::Struct] {
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
 
-				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source"),
 
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 			),
@@ -2445,7 +2445,7 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 				Declare_File("Substrate/Tabular/Source/Storage/Table/Derived/FunctionalityRegistry.rs"),
 
-				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source"),
 			),
 
 			Run:crate::Validate::Check::Functionality_Registry::Run,
@@ -2762,11 +2762,9 @@ pub fn Fn() -> &'static [Validator::Struct] {
 		.as_slice()
 }
 
-use ::GeneratorRegistry::{
-	Declare_Digest,
-	Declare_File,
-	Declare_Owner,
-	Input_Declaration,
-};
+use ::GeneratorRegistry::Input::Declare_Digest::Fn as Declare_Digest;
+use ::GeneratorRegistry::Input::Declare_File::Fn as Declare_File;
+use ::GeneratorRegistry::Input::Declare_Owner::Fn as Declare_Owner;
+use ::GeneratorRegistry::Input::Input_Declaration::Struct as Input_Declaration;
 
 use super::{Anchor, Derivation, Validator};

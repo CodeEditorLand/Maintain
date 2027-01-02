@@ -89,7 +89,7 @@ pub fn Fn(
 			};
 
 			let Generator =
-				::GeneratorRegistry::Generators().iter().find(|Each| {
+				::GeneratorRegistry::Generator::Generators::Fn().iter().find(|Each| {
 					Each.ID == crate::Registry::Codegen::Ledger_ID::Fn(Row)
 				});
 
@@ -353,7 +353,7 @@ fn Declared_Output(Relative: &str) -> bool {
 			|| Relative.starts_with(format!("{Cleaned}/").as_str())
 	};
 
-	let Generators = ::GeneratorRegistry::Generators();
+	let Generators = ::GeneratorRegistry::Generator::Generators::Fn();
 
 	if Generators
 		.iter()
@@ -362,7 +362,7 @@ fn Declared_Output(Relative: &str) -> bool {
 		return true;
 	}
 
-	let Derivations = ::GeneratorRegistry::Derivations();
+	let Derivations = ::GeneratorRegistry::Derivation::Derivations::Fn();
 
 	if Derivations.iter().any(|Each| {
 		Each.Ledger.Outputs.iter().any(|Declared| Matches(*Declared))
@@ -370,7 +370,7 @@ fn Declared_Output(Relative: &str) -> bool {
 		return true;
 	}
 
-	let Others = ::GeneratorRegistry::Other_Artifacts();
+	let Others = ::GeneratorRegistry::Artifact::Other_Artifacts::Fn();
 
 	Others.iter().any(|Each| {
 		Each.Ledger.Outputs.iter().any(|Declared| Matches(*Declared))

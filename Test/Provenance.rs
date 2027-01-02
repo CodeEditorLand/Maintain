@@ -22,7 +22,7 @@
 //!   table digest instead of `Missing`.
 //! - `StoreSelectorsDigestTheirTypedTableRows`: every typed `Store` family
 //!   selector resolves to its table's canonical JSON row digest and changes
-//!   `Declared_Inputs_Digest` when that table changes; another plan row leaves
+//!   `Declared::Inputs_Digest::Fn` when that table changes; another plan row leaves
 //!   `Build.Plan.Editor` unchanged.
 //! - `DriftVerifyWithResolvesStoreSectionCertificateRows`: canonical
 //!   `Drift::Declaration::Verify::Fn` reports store-backed section inputs as

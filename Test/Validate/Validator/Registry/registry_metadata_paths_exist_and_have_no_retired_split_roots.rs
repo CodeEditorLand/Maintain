@@ -647,13 +647,13 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 
 	let mut Generator_Regens: Vec<(String, String, String)> = Vec::new();
 
-	for Row in ::GeneratorRegistry::Owners() {
+	for Row in ::GeneratorRegistry::Owner::Owners::Fn() {
 		Owner_IDs.push(Row.Name);
 
 		Declared.push((format!("owner {}", Row.Name), Row.Root.to_string()));
 	}
 
-	for Row in ::GeneratorRegistry::Generators() {
+	for Row in ::GeneratorRegistry::Generator::Generators::Fn() {
 		Generator_IDs.push(Row.ID);
 
 		Declared
@@ -686,7 +686,7 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 		}
 	}
 
-	for Row in ::GeneratorRegistry::Derivations() {
+	for Row in ::GeneratorRegistry::Derivation::Derivations::Fn() {
 		Derivation_IDs.push(Row.ID);
 
 		Declared.push((
@@ -714,7 +714,7 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 		}
 	}
 
-	for Row in ::GeneratorRegistry::Other_Artifacts() {
+	for Row in ::GeneratorRegistry::Artifact::Other_Artifacts::Fn() {
 		Artifact_IDs.push(Row.Ledger.ID);
 
 		Declared.push((
@@ -746,19 +746,19 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 
 	let mut Registered_Sources: Vec<&str> = Vec::new();
 
-	for Row in ::GeneratorRegistry::Generators() {
+	for Row in ::GeneratorRegistry::Generator::Generators::Fn() {
 		Registered_Sources.push(Row.Source);
 
 		Registered_Sources.extend(Row.Renderers.iter().copied());
 	}
 
-	for Row in ::GeneratorRegistry::Derivations() {
+	for Row in ::GeneratorRegistry::Derivation::Derivations::Fn() {
 		Registered_Sources.push(Row.Ledger.Source);
 
 		Registered_Sources.extend(Row.Ledger.Renderers.iter().copied());
 	}
 
-	for Row in ::GeneratorRegistry::Other_Artifacts() {
+	for Row in ::GeneratorRegistry::Artifact::Other_Artifacts::Fn() {
 		Registered_Sources.push(Row.Ledger.Source);
 
 		Registered_Sources.extend(Row.Ledger.Renderers.iter().copied());
@@ -770,7 +770,7 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 
 	let mut Exemption_Keys: Vec<String> = Vec::new();
 
-	for Row in ::GeneratorRegistry::Emission_Exemptions() {
+	for Row in ::GeneratorRegistry::Emission::Emission_Exemptions::Fn() {
 		Declared.push((
 			format!("emission exemption {}", Row.Source),
 			Row.Source.to_string(),
@@ -785,7 +785,7 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 
 	let mut Baseline_Keys: Vec<String> = Vec::new();
 
-	for Row in ::GeneratorRegistry::Emission_Baselines() {
+	for Row in ::GeneratorRegistry::Emission::Emission_Baselines::Fn() {
 		Declared.push((
 			format!("emission baseline {}", Row.Source),
 			Row.Source.to_string(),
@@ -930,7 +930,7 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 	);
 
 	let Declared_Owner_Names: Vec<&str> =
-		::GeneratorRegistry::Owners().iter().map(|Row| Row.Name).collect();
+		::GeneratorRegistry::Owner::Owners::Fn().iter().map(|Row| Row.Name).collect();
 
 	let Unknown_Generator_Owners: Vec<String> = Generator_Owner_Refs
 		.iter()
@@ -1044,21 +1044,21 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 
 	for Row in LibraryMaintain::Registry::Validators::Fn() {
 		for Input in Row.Inputs {
-			if Input.Kind == ::GeneratorRegistry::Input_Kind::File {
+			if Input.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::File {
 				Declared.push((
 					format!("validator {}", Row.Name),
 					Input.Value.to_string(),
 				));
 			}
 
-			if Input.Kind == ::GeneratorRegistry::Input_Kind::Owner {
+			if Input.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::Owner {
 				Owner_Inputs.push((
 					format!("validator {}", Row.Name),
 					Input.Value.to_string(),
 				));
 			}
 
-			if Input.Kind == ::GeneratorRegistry::Input_Kind::Digest {
+			if Input.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::Digest {
 				Digest_Inputs.push((
 					format!("validator {}", Row.Name),
 					Input.Value.to_string(),
@@ -1069,21 +1069,21 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 
 	for Row in LibraryMaintain::Registry::Derivation::Gates::Fn() {
 		for Input in Row.Inputs {
-			if Input.Kind == ::GeneratorRegistry::Input_Kind::File {
+			if Input.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::File {
 				Declared.push((
 					format!("gate {}", Row.Name),
 					Input.Value.to_string(),
 				));
 			}
 
-			if Input.Kind == ::GeneratorRegistry::Input_Kind::Owner {
+			if Input.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::Owner {
 				Owner_Inputs.push((
 					format!("gate {}", Row.Name),
 					Input.Value.to_string(),
 				));
 			}
 
-			if Input.Kind == ::GeneratorRegistry::Input_Kind::Digest {
+			if Input.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::Digest {
 				Digest_Inputs.push((
 					format!("gate {}", Row.Name),
 					Input.Value.to_string(),
@@ -1100,21 +1100,21 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 		);
 
 		for Input in Row.Inputs {
-			if Input.Kind == ::GeneratorRegistry::Input_Kind::File {
+			if Input.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::File {
 				Declared.push((
 					format!("matrix gate {}", Row.Name),
 					Input.Value.to_string(),
 				));
 			}
 
-			if Input.Kind == ::GeneratorRegistry::Input_Kind::Owner {
+			if Input.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::Owner {
 				Owner_Inputs.push((
 					format!("matrix gate {}", Row.Name),
 					Input.Value.to_string(),
 				));
 			}
 
-			if Input.Kind == ::GeneratorRegistry::Input_Kind::Digest {
+			if Input.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::Digest {
 				Digest_Inputs.push((
 					format!("matrix gate {}", Row.Name),
 					Input.Value.to_string(),
@@ -1129,7 +1129,7 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 	);
 
 	let Owner_Names: Vec<&str> =
-		::GeneratorRegistry::Owners().iter().map(|Row| Row.Name).collect();
+		::GeneratorRegistry::Owner::Owners::Fn().iter().map(|Row| Row.Name).collect();
 
 	let Unknown_Owners: Vec<String> = Owner_Inputs
 		.iter()

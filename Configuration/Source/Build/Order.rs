@@ -384,7 +384,7 @@ pub fn Build(Root: &Path) -> Result<Graph, String> {
 
 /// Derive the build-order graph from one ownership map.
 pub fn Build_From(Map: &Model::Map) -> Result<Graph, String> {
-	let Overlaps: Vec<String> = ::GeneratorRegistry::Overlaps()
+	let Overlaps: Vec<String> = ::GeneratorRegistry::Ledger::Overlaps::Fn()
 		.iter()
 		.map(|Each| Clean_Output(Each))
 		.collect();
@@ -824,7 +824,7 @@ fn Resolve_Stages(
 					Inputs: &[
 						"Element/Maintain/Configuration/Source/Registry.rs",
 						"Element/Maintain/Configuration/Source/Registry",
-						"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+						"Element/Maintain/GeneratorRegistry/Source",
 					],
 
 					Outputs: &["Stage/Export/resolve"],
@@ -841,7 +841,7 @@ fn Resolve_Stages(
 					Inputs: &[
 						"Stage/Export/resolve",
 						"Element/Maintain/Configuration/Source/Registry.rs",
-						"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+						"Element/Maintain/GeneratorRegistry/Source",
 						"Element/Maintain/Configuration/Source/Registry",
 						"Dependency/Microsoft/Dependency/Editor/**",
 					],

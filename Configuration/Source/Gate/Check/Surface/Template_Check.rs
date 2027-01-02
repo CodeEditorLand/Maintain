@@ -59,7 +59,7 @@ const Inputs: &[&str] = &[
 	"turbo.json",
 	"Element/Maintain/Configuration/Source/Registry.rs",
 	"Element/Maintain/Configuration/Source/Registry",
-	"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+	"Element/Maintain/GeneratorRegistry/Source",
 	"Element/Maintain/Configuration/Source/Configuration",
 	"Element/Maintain/Configuration/Source/Configuration.rs",
 	"Element/Maintain/ConfigurationCore/Source",

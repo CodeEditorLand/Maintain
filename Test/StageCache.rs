@@ -532,7 +532,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 		Marker.Generator,
 		format!(
 			"Maintain.Registry.Projection@{}",
-			GeneratorRegistry::Generation_Schema
+			GeneratorRegistry::Ledger::Generation::Const
 		)
 	);
 

@@ -4,8 +4,8 @@
 //!
 //! - `Rows()` builds the ONE claim view over the Maintain owner tables:
 //!   `Registry::Validators::Fn`, `Registry::Derivation::Gates::Fn`,
-//!   `Registry::Codegen::Verbs::Fn`, `GeneratorRegistry::Generators`,
-//!   `GeneratorRegistry::Derivations`, `Gate::Checks::All`,
+//!   `Registry::Codegen::Verbs::Fn`, `GeneratorRegistry::Generator::Generators::Fn`,
+//!   `GeneratorRegistry::Derivation::Derivations::Fn`, `Gate::Checks::All`,
 //!   `crate::VerificationMatrix::Rows` and
 //!   `VerificationMatrix::Registry::Gaps`.
 //! - Every claim is a canonical `Common::Notice::Row<ClaimKind>` Container with
@@ -16,7 +16,7 @@
 //!   or derivation gate anchor that does not resolve to a validator, derivation
 //!   gate or bounded gate check claim.
 //! - The `Derive*` generator crates are implementation sources of the
-//!   registered `GeneratorRegistry::Generators` rows (linked through
+//!   registered `GeneratorRegistry::Generator::Generators::Fn` rows (linked through
 //!   `Generator.Verb` and the derivation ledger); they carry no separate
 //!   generator claim, so no duplicate claim row is emitted.
 //!
@@ -116,21 +116,21 @@ pub fn Rows() -> Vec<Claim> {
 		));
 	}
 
-	for Row in ::GeneratorRegistry::Generators() {
+	for Row in ::GeneratorRegistry::Generator::Generators::Fn() {
 		Out.push(Claim_Of(
 			"Generator",
 			Row.ID,
 			Row.Owner,
-			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+			"Element/Maintain/GeneratorRegistry/Source/Generator/Generators.rs",
 		));
 	}
 
-	for Row in ::GeneratorRegistry::Derivations() {
+	for Row in ::GeneratorRegistry::Derivation::Derivations::Fn() {
 		Out.push(Claim_Of(
 			"Derivation",
 			Row.ID,
 			"Maintain",
-			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+			"Element/Maintain/GeneratorRegistry/Source/Derivation/Derivations.rs",
 		));
 	}
 
@@ -222,11 +222,11 @@ pub fn Unresolved_Anchor_Rows(
 pub fn Unresolved_Anchors() -> Vec<String> {
 	let mut Anchors: Vec<(&str, &str, &str)> = Vec::new();
 
-	for Row in ::GeneratorRegistry::Generators() {
+	for Row in ::GeneratorRegistry::Generator::Generators::Fn() {
 		Anchors.push(("generator", Row.ID, Row.Gate));
 	}
 
-	for Row in ::GeneratorRegistry::Derivations() {
+	for Row in ::GeneratorRegistry::Derivation::Derivations::Fn() {
 		Anchors.push(("derivation", Row.ID, Row.Ledger.Gate));
 	}
 

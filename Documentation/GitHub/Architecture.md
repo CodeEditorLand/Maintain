@@ -256,8 +256,9 @@ outputs plus the folded cross-language contract modules and the contract module
 index; the classification counts are derived by `::DeriveDTO::DTO` and checked
 by `DTOParity`.
 
-The pure data tables in `Element/Maintain/GeneratorRegistry/Source/Library.rs`
-are the generator registry: 42 generators and 213 outputs, owned by
+The pure data tables in the `Element/Maintain/GeneratorRegistry/Source/`
+hierarchy (`Library.rs` barrel plus nameless category leaves) are the generator
+registry: 42 generators and 213 outputs, owned by
 [`Maintain`][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and [`Common`][Common] 🧑🏻‍🏭.
 A generator-section derivation projects its ledger row from the single
 `Generators()` row, and a codegen verb derives its ledger id from that same

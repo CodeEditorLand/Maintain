@@ -15,7 +15,7 @@ fn hand_defined_flags_new_table_and_stale_baseline() {
 
 	Write_Fixture(
 		&Fixture,
-		"Element/Maintain/FeatureCore/Source/Registry.rs",
+		"Element/Maintain/FeatureCore/Source/Registry/Feature/Table.rs",
 		"pub const ROWS:&[&str] = &[\"a\", \"b\", \"c\"];\n",
 	);
 
@@ -46,7 +46,7 @@ fn hand_defined_flags_new_table_and_stale_baseline() {
 		!Outcome.Results.iter().any(|Each| {
 			Each.Level == Report::Level::Error
 				&& Each.Check == "hand-defined-table"
-				&& Each.Detail.contains("Registry.rs")
+				&& Each.Detail.contains("Registry/Feature/Table.rs")
 		}),
 		"{:?}",
 		Outcome.Results

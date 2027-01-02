@@ -30,6 +30,9 @@
 //!   live in Validate/Build/CodegenServices/DeriveTransport/Maintain-Test files
 //!   outside this lane; the next lane migrates the callers and drops the two
 //!   facades in one change.
+//! - task-160: reconfirmed blocked (task-38 still owns the adjacent Gate
+//!   files and the 13 out-of-Gate callers remain outside the test/Format/Gate
+//!   write scope); migration stays in the residual follow-up.
 
 pub mod Checks;
 

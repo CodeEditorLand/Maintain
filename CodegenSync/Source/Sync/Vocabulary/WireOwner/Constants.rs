@@ -4,9 +4,9 @@
 /// arms.
 pub const Invoke: &str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs";
 
-/// The FeatureCore capability registry that owns every `Tier*` default.
+/// The FeatureCore capability registry directory that owns every `Tier*` default.
 pub const TierDefaults: &str =
-	"Element/Maintain/FeatureCore/Source/Registry.rs";
+	"Element/Maintain/FeatureCore/Source/Registry";
 
 /// The Mountain nativeHost router whose `Compositional::Lookup!` rows own the
 /// routes.

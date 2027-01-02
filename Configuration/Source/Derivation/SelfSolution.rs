@@ -28,7 +28,7 @@
 //!   (RegisterValid, CoverageComplete, FixedPointEquivalent, ParityHolds,
 //!   ConformanceHolds, CertificateHolds, ExplicitResidualGap) and metadata
 //!   recording the descriptor digest, exactness and verification-pending state.
-//! - Registration in Derivation::Catalog / GeneratorRegistry::Derivations and
+//! - Registration in Derivation::Catalog / GeneratorRegistry::Derivation::Derivations::Fn and
 //!   publication of the register/certificate rows to Store::Derived (new typed
 //!   Kind + Tabular table + Schema/Codec) are tracked follow-ups because those
 //!   owners are outside this domain module; this module is the pure certificate

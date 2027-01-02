@@ -193,7 +193,7 @@ fn Check_Certificate_Artifact(
 	let mut Problems: Vec<String> = Vec::new();
 
 	for Problem in Hosted::Certificate::Verify(&Certificate).into_iter().chain(
-		::Generator::Provenance::Digest::Fresh_Certificate_Session(
+		::Generator::Provenance::Digest::Certificate::Fresh_Certificate_Session::Fn(
 			&Certificate,
 			Root,
 			&Session,

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn()`: the fixed catalog/ledger files plus every generator and derivation
-//!   source directory derived from `GeneratorRegistry::Generators()`,
+//!   source directory derived from `GeneratorRegistry::Generator::Generators::Fn()`,
 //!   `Derivation_Source_Directories()` and `Other_Artifacts()`.
 //!
 //! ## Limits
@@ -12,7 +12,7 @@
 
 /// Declared inputs of the `derivations` validator: the fixed catalog/ledger
 /// files plus every generator and derivation source directory derived from
-/// `GeneratorRegistry::Generators()` / `Derivations()` / `Other_Artifacts()`.
+/// `GeneratorRegistry::Generator::Generators::Fn()` / `Derivations()` / `Other_Artifacts()`.
 pub(crate) fn Fn() -> &'static [Input_Declaration] {
 	static CELL: std::sync::OnceLock<Vec<Input_Declaration>> =
 		std::sync::OnceLock::new();
@@ -28,7 +28,7 @@ pub(crate) fn Fn() -> &'static [Input_Declaration] {
 			Declare_File("Element/Maintain/Configuration/Source/Derivation"),
 			Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
 			Declare_File(
-				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+				"Element/Maintain/GeneratorRegistry/Source",
 			),
 			Declare_File("Element/Maintain/Configuration/Source/Registry"),
 			Declare_File("Element/Maintain/Configuration/Source/Codegen"),
@@ -44,9 +44,9 @@ pub(crate) fn Fn() -> &'static [Input_Declaration] {
 			Declare_Digest("Target/Knowledge.redb#DerivedGenerationRegistry"),
 		];
 
-		for Directory in ::GeneratorRegistry::Generator_Source_Directories()
+		for Directory in ::GeneratorRegistry::Generator::Generator_Source_Directories::Fn()
 			.into_iter()
-			.chain(::GeneratorRegistry::Derivation_Source_Directories())
+			.chain(::GeneratorRegistry::Derivation::Derivation_Source_Directories::Fn())
 		{
 			let Declaration = Declare_File(Directory);
 
@@ -60,4 +60,6 @@ pub(crate) fn Fn() -> &'static [Input_Declaration] {
 	.as_slice()
 }
 
-use ::GeneratorRegistry::{Declare_Digest, Declare_File, Input_Declaration};
+use ::GeneratorRegistry::Input::Declare_Digest::Fn as Declare_Digest;
+use ::GeneratorRegistry::Input::Declare_File::Fn as Declare_File;
+use ::GeneratorRegistry::Input::Input_Declaration::Struct as Input_Declaration;

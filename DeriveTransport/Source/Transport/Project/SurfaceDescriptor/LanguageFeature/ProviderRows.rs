@@ -52,7 +52,7 @@ pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(
 
 	let Variants = ProviderTypeVariants::Fn(&Provider_Source)?;
 
-	let Tier = ::FeatureCore::Registry::Find_Capability("LanguageFeatures")
+	let Tier = ::FeatureCore::Registry::Capability::Find::Fn("LanguageFeatures")
 		.map(|Each| Each.Default.to_string())
 		.filter(|Each| !Each.is_empty())
 		.unwrap_or_else(|| String::from("Mountain"));

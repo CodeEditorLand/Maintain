@@ -19,7 +19,7 @@
 //!   through the bounded ordered `Runtime::Pool::Ordered::Each::Fn` executor,
 //!   returning one `(name, out)` row per operation in wave order and the first
 //!   failure in that wave's input order; a failing wave stops later waves.
-//! - `MUST` derive every edge from the single `GeneratorRegistry::Generators()`
+//! - `MUST` derive every edge from the single `GeneratorRegistry::Generator::Generators::Fn()`
 //!   and `Operations::Const` owners; no hand-maintained lane table (mechanism:
 //!   `Declarations()` reads the registry rows).
 //! - `MUST` keep `Operations::Const` order inside every wave and return every
@@ -111,7 +111,7 @@ where
 }
 
 fn Declarations() -> Vec<Declaration> {
-	let Generators = ::GeneratorRegistry::Generators();
+	let Generators = ::GeneratorRegistry::Generator::Generators::Fn();
 
 	let mut Out: Vec<Declaration> = Vec::new();
 

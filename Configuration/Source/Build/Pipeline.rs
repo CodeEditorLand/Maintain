@@ -302,7 +302,7 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 		Inputs: &[
 			"Element/Maintain/Configuration/Source/Registry.rs",
 			"Element/Maintain/Configuration/Source/Registry/**",
-			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+			"Element/Maintain/GeneratorRegistry/Source",
 			"Element/Maintain/Configuration/Source/Build/Order.rs",
 			"Element/Maintain/Configuration/Source/Build/Order/**",
 			"Element/Maintain/Configuration/Source/Ownership/**",
@@ -406,7 +406,7 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 			"Element/Maintain/Configuration/Source/Derivation/**",
 			"Element/Maintain/Configuration/Source/Registry.rs",
 			"Element/Maintain/Configuration/Source/Registry/**",
-			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+			"Element/Maintain/GeneratorRegistry/Source",
 			"Target/Knowledge.redb",
 		],
 
@@ -473,7 +473,7 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 			"Element/Maintain/Generator/Source/Provenance/**",
 			"Element/Maintain/Configuration/Source/Registry.rs",
 			"Element/Maintain/Configuration/Source/Registry/**",
-			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+			"Element/Maintain/GeneratorRegistry/Source",
 			"Target/Knowledge.redb",
 		],
 
@@ -505,7 +505,7 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 		Inputs: &[
 			"Element/Maintain/Configuration/Source/Registry.rs",
 			"Element/Maintain/Configuration/Source/Registry/**",
-			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+			"Element/Maintain/GeneratorRegistry/Source",
 		],
 
 		Outputs: &["Target/Knowledge.redb"],
@@ -539,7 +539,7 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 			"Element/Maintain/ValidateModel/Source/**",
 			"Element/Maintain/Configuration/Source/Registry.rs",
 			"Element/Maintain/Configuration/Source/Registry/**",
-			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+			"Element/Maintain/GeneratorRegistry/Source",
 		],
 
 		Outputs: &[],
@@ -600,7 +600,7 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 			"Element/Maintain/Configuration/Source/Provenance/**",
 			"Element/Maintain/Configuration/Source/Registry.rs",
 			"Element/Maintain/Configuration/Source/Registry/**",
-			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+			"Element/Maintain/GeneratorRegistry/Source",
 			"Target/Knowledge.redb",
 		],
 

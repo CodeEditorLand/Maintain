@@ -117,7 +117,7 @@ pub fn Check_Capability(
 ) -> Vec<String> {
 	let mut Errors: Vec<String> = Vec::new();
 
-	let Some(Cap) = ::FeatureCore::Registry::Find_Capability(Capability) else {
+	let Some(Cap) = ::FeatureCore::Registry::Capability::Find::Fn(Capability) else {
 		return vec![format!(
 			"surface-capability: route-tier capability `{Capability}` has no FeatureCore capability row"
 		)];

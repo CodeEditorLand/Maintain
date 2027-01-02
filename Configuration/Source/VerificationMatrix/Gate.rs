@@ -440,7 +440,7 @@ fn Validate_Scenario_Coverage(Matrix: &Matrix, Errors: &mut Vec<String>) {
 
 fn Validate_Input_Declarations(Matrix: &Matrix, Errors: &mut Vec<String>) {
 	let Owners: Vec<&str> =
-		::GeneratorRegistry::Owners().iter().map(|Each| Each.Name).collect();
+		::GeneratorRegistry::Owner::Owners::Fn().iter().map(|Each| Each.Name).collect();
 
 	let Validators: Vec<&str> = crate::Registry::Validators::Fn()
 		.iter()
@@ -454,19 +454,19 @@ fn Validate_Input_Declarations(Matrix: &Matrix, Errors: &mut Vec<String>) {
 
 	let mut Selectors: BBTreeSet<&str> = BBTreeSet::new();
 
-	for Row in ::GeneratorRegistry::Generators() {
+	for Row in ::GeneratorRegistry::Generator::Generators::Fn() {
 		for Each in Row.Inputs.iter().chain(Row.Outputs.iter()) {
 			Selectors.insert(*Each);
 		}
 	}
 
-	for Row in ::GeneratorRegistry::Derivations() {
+	for Row in ::GeneratorRegistry::Derivation::Derivations::Fn() {
 		for Each in Row.Ledger.Inputs.iter().chain(Row.Ledger.Outputs.iter()) {
 			Selectors.insert(*Each);
 		}
 	}
 
-	for Row in ::GeneratorRegistry::Other_Artifacts() {
+	for Row in ::GeneratorRegistry::Artifact::Other_Artifacts::Fn() {
 		for Each in Row.Ledger.Inputs.iter().chain(Row.Ledger.Outputs.iter()) {
 			Selectors.insert(*Each);
 		}
@@ -521,7 +521,7 @@ fn Validate_Input_Declarations(Matrix: &Matrix, Errors: &mut Vec<String>) {
 		}
 	}
 
-	for Row in ::GeneratorRegistry::Generators() {
+	for Row in ::GeneratorRegistry::Generator::Generators::Fn() {
 		if !Row.Gate.is_empty()
 			&& !Validators.contains(&Row.Gate)
 			&& !Derivation_Gates.contains(&Row.Gate)
@@ -530,7 +530,7 @@ fn Validate_Input_Declarations(Matrix: &Matrix, Errors: &mut Vec<String>) {
 		}
 	}
 
-	for Row in ::GeneratorRegistry::Derivations() {
+	for Row in ::GeneratorRegistry::Derivation::Derivations::Fn() {
 		let Gate = Row.Ledger.Gate;
 
 		if !Gate.is_empty()
@@ -541,7 +541,7 @@ fn Validate_Input_Declarations(Matrix: &Matrix, Errors: &mut Vec<String>) {
 		}
 	}
 
-	for Row in ::GeneratorRegistry::Other_Artifacts() {
+	for Row in ::GeneratorRegistry::Artifact::Other_Artifacts::Fn() {
 		let Gate = Row.Ledger.Gate;
 
 		if !Gate.is_empty()
@@ -668,4 +668,5 @@ fn Validate_Declared_Inputs(
 }
 
 use bbtree::unsync::BBTreeSet;
-use ::GeneratorRegistry::{Input_Declaration, Input_Kind};
+use ::GeneratorRegistry::Input::Input_Declaration::Struct as Input_Declaration;
+use ::GeneratorRegistry::Input::Input_Kind::Enum as Input_Kind;

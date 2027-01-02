@@ -51,7 +51,8 @@ pub fn Fn(
 		return Ok(Outcome::FormatOutcomeRow::Unchanged(Target));
 	}
 
-	crate::Integrity::Guard::Fn(&Target.Path, Text, &Normalised)?;
+	crate::Integrity::Guard::Fn(&Target.Path, Text, &Normalised)
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	crate::Write::Fn(&Target.Path, Normalised.as_bytes())?;
 

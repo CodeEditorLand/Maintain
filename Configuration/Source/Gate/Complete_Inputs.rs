@@ -6,7 +6,7 @@
 //!   input declaration list for a broad-read Gate check, using the shared
 //!   `Hosted::Scan` stamp-validated caches (`Hosted::Scan::Cache::Bind(Root)`,
 //!   `Hosted::Scan::Tree::{File, Directory, Glob}`) for files, directories and
-//!   globs, and `Generator::Provenance::Digest::Input_With` for
+//!   globs, and `Generator::Provenance::Digest::Declared::Input_With::Fn` for
 //!   `Target/Knowledge.redb#<Section>` selectors. Missing paths contribute an
 //!   explicit `Missing` row so creating or removing one changes the digest.
 //! - `MUST` produce the same digest for the same file contents regardless of
@@ -33,7 +33,7 @@ pub fn Digest(Root: &std::path::Path, Entries: &[&str]) -> String {
 	for Entry in Entries {
 		let Row = if Entry.starts_with("Target/Knowledge.redb#") {
 			let Input =
-				::Generator::Provenance::Digest::Input_With(Root, Entry, None);
+				::Generator::Provenance::Digest::Declared::Input_With::Fn(Root, Entry, None);
 
 			format!(
 				"{Entry}\t{}\t{}\t{}",

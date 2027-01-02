@@ -79,7 +79,7 @@ pub fn Of_Owner(Name: &str) -> Vec<String> {
 		Found.extend(crate::Validate::Shard::Names());
 	}
 
-	for Owner in ::GeneratorRegistry::Owners() {
+	for Owner in ::GeneratorRegistry::Owner::Owners::Fn() {
 		if Owner.Name != Name {
 			continue;
 		}

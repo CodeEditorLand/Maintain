@@ -1001,7 +1001,7 @@ fn Path_Key(Path: &syn::Path) -> Option<String> {
 fn Tier_Defaults() -> BBTreeMap<String, String> {
 	let mut Map: BBTreeMap<String, String> = BBTreeMap::new();
 
-	for Row in ::FeatureCore::Registry::Capabilities() {
+	for Row in ::FeatureCore::Registry::Capability::Capabilities::Fn() {
 		Map.insert(format!("Tier{}", Row.Name), Row.Default.to_string());
 	}
 
@@ -1487,7 +1487,7 @@ mod Tests {
 	fn Tier_Defaults_Read_Every_FeatureCore_Capability() {
 		let Defaults = Tier_Defaults();
 
-		for Row in ::FeatureCore::Registry::Capabilities() {
+		for Row in ::FeatureCore::Registry::Capability::Capabilities::Fn() {
 			assert_eq!(
 				Defaults.get(&format!("Tier{}", Row.Name)).map(String::as_str),
 				Some(Row.Default),

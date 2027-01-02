@@ -255,7 +255,12 @@ const ArrayLiteral = (text, name) => {
 
 test("Reactor umbrella registry and Mountain manifest agree on the 44-member umbrella with no pending opt-in actors", () => {
 	const manifest = Read("Element/Mountain/Cargo.toml");
-	const registry = Read("Element/Maintain/FeatureCore/Source/Registry.rs");
+	const umbrellaRegistry = Read(
+		"Element/Maintain/FeatureCore/Source/Registry/Reactor/Umbrella_Members.rs",
+	);
+	const notUmbrellaRegistry = Read(
+		"Element/Maintain/FeatureCore/Source/Registry/Reactor/Not_Umbrella.rs",
+	);
 	const backendMatch = /^ReactorBackend\s*=\s*\[([\s\S]*?)^\]/m.exec(
 		manifest,
 	);
@@ -266,8 +271,8 @@ test("Reactor umbrella registry and Mountain manifest agree on the 44-member umb
 	const declared = [
 		...manifest.matchAll(/^(Reactor[A-Z][A-Za-z0-9_]*)\s*=/gm),
 	].map((each) => each[1]);
-	const umbrella = ArrayLiteral(registry, "Reactor_Umbrella_Members");
-	const notUmbrella = ArrayLiteral(registry, "Reactor_Not_Umbrella");
+	const umbrella = ArrayLiteral(umbrellaRegistry, "Const");
+	const notUmbrella = ArrayLiteral(notUmbrellaRegistry, "Const");
 	assert.deepEqual(
 		[...backendMembers].sort(),
 		[...umbrella].sort(),

@@ -22,7 +22,7 @@ pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(
 
 	let Leaf = Leaf.split('#').next().unwrap_or(Leaf);
 
-	::FeatureCore::Registry::Capabilities()
+	::FeatureCore::Registry::Capability::Capabilities::Fn()
 		.iter()
 		.find(|Cap| {
 			Leaf == Cap.Name || Leaf.strip_prefix("create") == Some(Cap.Name)

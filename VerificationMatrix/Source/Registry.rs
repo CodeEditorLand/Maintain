@@ -2953,7 +2953,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement: "Generated VS Code absorption consumers (Mountain RestConfigurationModel, RestContributionRegistry and RestVSCodeFacts) are declared in the generation ledger with their inputs and covered by the facts and derivations gates.",
 
-			Source: "Element/Maintain/GeneratorRegistry/Source/Library.rs",
+			Source: "Element/Maintain/GeneratorRegistry/Source",
 
 			Structural_Gates: &[Validator("derivations"), Validator("facts")],
 
@@ -3612,7 +3612,7 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 				Declare_File(
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+					"Element/Maintain/GeneratorRegistry/Source",
 				),
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Configuration",
@@ -3751,7 +3751,7 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
 				Declare_File(
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+					"Element/Maintain/GeneratorRegistry/Source",
 				),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 				Declare_File("Element/Maintain/Scenario/Source"),
@@ -3810,7 +3810,9 @@ pub fn Gaps() -> &'static [Gap] {
 	GAPS
 }
 
-use ::GeneratorRegistry::{Declare_Digest, Declare_File, Declare_Owner};
+use ::GeneratorRegistry::Input::Declare_Digest::Fn as Declare_Digest;
+use ::GeneratorRegistry::Input::Declare_File::Fn as Declare_File;
+use ::GeneratorRegistry::Input::Declare_Owner::Fn as Declare_Owner;
 
 use super::Model::{
 	Control_Kind,

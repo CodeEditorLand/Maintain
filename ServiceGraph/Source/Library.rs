@@ -18,9 +18,6 @@
 //!   same structures.
 //! - `Report::JSON::Fn` projects a validation result into the machine-readable
 //!   report shape; the CLI prints text or JSON and exits non-zero on errors.
-//!
-//! ## Graph
-//!
 //! - Workbench DI: `registerSingleton(IX, Impl, mode)` and `new SyncDescriptor`
 //!   sites in `Dependency/Microsoft/Dependency/Editor/src/vs/**` are resolved
 //!   to the service facts through the file's imports and cross-module
@@ -39,9 +36,8 @@
 //!   in the same file, struct field types such as `Prepared.AppStateArc`, and
 //!   `use ... as Alias` / `pub type Type = ...` definitions), not from an
 //!   authored table.
-//!
-//! No allowlists: known drift is reported as a warning derived from the same
-//! sources, never suppressed by a hand-maintained key list.
+//! - No allowlists: known drift is reported as a warning derived from the same
+//!   sources, never suppressed by a hand-maintained key list.
 //!
 //! ## Limits
 //!

@@ -68,7 +68,7 @@ fn cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split
 	const Required_Prefixes: &[&str] = &[
 		"Element/Maintain/Configuration/Source/Registry.rs",
 		"Element/Maintain/Configuration/Source/Registry",
-		"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+		"Element/Maintain/GeneratorRegistry/Source",
 		"Element/Maintain/GeneratorRegistry",
 		"Element/Maintain/Configuration/Source/Ownership",
 		"Element/Maintain/WorkspaceTopology",
@@ -342,7 +342,7 @@ fn cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split
 
 	for Path in [
 		"Element/Maintain/Configuration/Source/Registry.rs",
-		"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+		"Element/Maintain/GeneratorRegistry/Source/Generator/Generators.rs",
 		"Element/Maintain/ValidateModel/Source/Report.rs",
 		"Element/Maintain/Dependency/Source/Drift.rs",
 		"Element/Maintain/ServiceGraph/Source/Check.rs",

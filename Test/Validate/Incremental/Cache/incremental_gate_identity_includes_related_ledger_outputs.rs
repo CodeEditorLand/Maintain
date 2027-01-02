@@ -20,12 +20,12 @@ fn incremental_gate_identity_includes_related_ledger_outputs() {
 	let Inputs = Incremental::Declared_Inputs_With_Outputs("CodegenCheck", &[]);
 
 	assert!(Inputs.iter().any(|Each| {
-		Each.Kind == ::GeneratorRegistry::Input_Kind::File
+		Each.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::File
 			&& Outputs.iter().any(|Output| *Output == Each.Value)
 	}));
 
 	assert!(Inputs.iter().any(|Each| {
-		Each.Kind == ::GeneratorRegistry::Input_Kind::File
+		Each.Kind == ::GeneratorRegistry::Input::Input_Kind::Enum::File
 			&& Related_Inputs.iter().any(|Input| *Input == Each.Value)
 	}));
 

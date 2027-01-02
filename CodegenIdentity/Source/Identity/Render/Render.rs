@@ -12,9 +12,6 @@
 //!   identity; the shared write stage gates the emitted `.ts` once at its real
 //!   path.
 //! - Refuses a machine failure as `Enum::Manifest`.
-//!
-//! ## Classification
-//!
 //! - `ProductIdentity.ts` and `ProductIdentity/Constants.ts` are typed
 //!   value-atom projections, not Container row tables: the scalar strings and
 //!   the one `ProductConfiguration` document are plain value atoms derived from
@@ -34,7 +31,7 @@
 /// Render the main typed identity module from one resolved identity.
 ///
 /// Typed value-atom projection over `IdentityTyped`; see the module
-/// `Classification` section.
+/// `Contract` section.
 pub fn Fn(Identity: &IdentityTyped) -> ErrorResultType<String> {
 	let mut Sections: Vec<Section> =
 		vec![Section::Text(super::super::Constants::Head::Const.to_string())];
@@ -65,7 +62,7 @@ pub fn Fn(Identity: &IdentityTyped) -> ErrorResultType<String> {
 /// Render the compact scalar constants module re-exported by the main module.
 ///
 /// Typed value-atom projection over `IdentityTyped`; see the module
-/// `Classification` section.
+/// `Contract` section.
 pub fn Constants(Identity: &IdentityTyped) -> ErrorResultType<String> {
 	let mut Sections:Vec<Section> = vec![Section::Text(
 		"/**\n * # ProductIdentity/Constants: generated product identity scalar constants\n *\n * Projected from `Element/Sky/Public/product.json` by `Maintain Codegen Identity`.\n * Do not edit by hand. The main `ProductIdentity.ts` projection re-exports this\n * module so existing consumers keep one import path; constant-only consumers\n * import this compact module directly.\n */\n\n".to_string(),

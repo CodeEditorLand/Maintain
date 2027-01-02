@@ -299,7 +299,7 @@ fn MetadataChangeInvalidatesTemplateIndexCacheAndLinksStayCurrent() {
 
 	let Metadata = Scratch
 		.Root
-		.join("Element/Maintain/GeneratorRegistry/Source/Library.rs");
+		.join("Element/Maintain/GeneratorRegistry/Source/Generator/Generators.rs");
 
 	std::fs::create_dir_all(Metadata.parent().expect("metadata parent"))
 		.expect("create metadata directory");

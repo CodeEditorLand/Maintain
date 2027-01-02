@@ -4,9 +4,9 @@
 //!
 //! - `Rows()`: the tier/flag to Cargo feature rows `(Key, Value, Feature)` in
 //!   the shape the FeatureMatrix reads, derived from the one canonical owner
-//!   `FeatureCore::Registry::Tier_Feature_Rows()`.
+//!   `FeatureCore::Registry::Tier::Feature_Rows::Fn()`.
 //! - `Of(Lookup)`: the one derivation from a resolved environment to the Cargo
-//!   features it selects, delegated to `FeatureCore::Registry::Tier_Feature_Of`
+//!   features it selects, delegated to `FeatureCore::Registry::Tier::Feature_Of::Fn`
 //!   (the mapping rows plus the truthy `MistDNS` flag). Both `Features::Fn`
 //!   (the printed build environment) and the build driver's `CargoFeatures`
 //!   publication read `Of`, so a flavor overlay that declares a tier cannot
@@ -21,7 +21,7 @@
 
 /// The flag-to-Cargo-feature mapping rows: `(Key, Value, Feature)`.
 pub fn Rows() -> Vec<(&'static str, &'static str, &'static str)> {
-	::FeatureCore::Registry::Tier_Feature_Rows()
+	::FeatureCore::Registry::Tier::Feature_Rows::Fn()
 		.iter()
 		.map(|Row| (Row.Key, Row.Value, Row.Feature))
 		.collect()
@@ -31,5 +31,5 @@ pub fn Rows() -> Vec<(&'static str, &'static str, &'static str)> {
 /// registry and the truthy `MistDNS` flag. Order follows the mapping rows,
 /// then `MistDNS`; duplicates are dropped.
 pub fn Of<'a>(Lookup: impl Fn(&str) -> Option<&'a str>) -> Vec<&'static str> {
-	::FeatureCore::Registry::Tier_Feature_Of(Lookup)
+	::FeatureCore::Registry::Tier::Feature_Of::Fn(Lookup)
 }

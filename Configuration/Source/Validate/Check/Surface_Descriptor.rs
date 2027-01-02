@@ -96,7 +96,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		("ProviderRegistration", Common::Provider::Registration::Rows.len()),
 		("ObjectOwnership", Common::ObjectOwnership::Table::Rows.len()),
 		("Policy", Hosted::Backoff::Policy::Operation_Classes.len()),
-		("Service", ::FeatureCore::Registry::Capabilities().len()),
+		("Service", ::FeatureCore::Registry::Capability::Capabilities::Fn().len()),
 	] {
 		let Actual = Measured.ByFamily.get(Family).copied().unwrap_or(0);
 
@@ -131,7 +131,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		Err(Why) => Out.Error("profile-surfaces", &Why),
 	}
 
-	for Capability in ::FeatureCore::Registry::Capabilities() {
+	for Capability in ::FeatureCore::Registry::Capability::Capabilities::Fn() {
 		let Expected_Owner = ::FeatureCore::Service::Owner_Of(
 			Capability.Domain,
 			Capability.Default,

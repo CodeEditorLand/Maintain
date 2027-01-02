@@ -13,15 +13,6 @@
 //! - `MUST` fail on a tampered package, a stale or unverified verify report, a
 //!   mismatched manifest digest, bad counts/hashes/checksums or a missing
 //!   `BUILD.json`.
-//!
-//! ## Limits
-//!
-//! - Reads the captured JSON report; the caller runs `Maintain Build Package
-//!   Verify --JSON` and passes its bytes.
-//! - Does not launch or smoke-test the package.
-//!
-//! ## Commands
-//!
 //! - `Target/debug/Maintain.exe Build Package Verify --PackageRoot <package>
 //!   --JSON > <verify.json>` writes the captured `land.package-verify/1`
 //!   report.
@@ -32,6 +23,12 @@
 //!   true`, `freshVerified: true`, empty `findings`. Red: exit 1 naming every
 //!   finding (tampered content, unlisted file, BOM, stale or unverified report,
 //!   digest mismatch, missing manifest).
+//!
+//! ## Limits
+//!
+//! - Reads the captured JSON report; the caller runs `Maintain Build Package
+//!   Verify --JSON` and passes its bytes.
+//! - Does not launch or smoke-test the package.
 
 /// The hardened package probe report schema identifier.
 pub const Probe_Schema_ID: &str = "land.package-probe/1";

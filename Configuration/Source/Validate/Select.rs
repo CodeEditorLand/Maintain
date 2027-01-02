@@ -467,7 +467,7 @@ struct Entry {
 fn Entries() -> Vec<Entry> {
 	let mut Out: Vec<Entry> = Vec::new();
 
-	for Each in ::GeneratorRegistry::Generators() {
+	for Each in ::GeneratorRegistry::Generator::Generators::Fn() {
 		Out.push(Entry {
 			Kind: Entry_Kind::Generator,
 
@@ -487,7 +487,7 @@ fn Entries() -> Vec<Entry> {
 		});
 	}
 
-	for Each in ::GeneratorRegistry::Derivations() {
+	for Each in ::GeneratorRegistry::Derivation::Derivations::Fn() {
 		Out.push(Entry {
 			Kind: Entry_Kind::Derivation,
 
@@ -507,7 +507,7 @@ fn Entries() -> Vec<Entry> {
 		});
 	}
 
-	for Each in ::GeneratorRegistry::Other_Artifacts() {
+	for Each in ::GeneratorRegistry::Artifact::Other_Artifacts::Fn() {
 		Out.push(Entry {
 			Kind: Entry_Kind::Artifact,
 
@@ -626,7 +626,7 @@ fn Add_Declaration(
 }
 
 fn Owner_Root(Name: &str) -> Option<&'static str> {
-	::GeneratorRegistry::Owners()
+	::GeneratorRegistry::Owner::Owners::Fn()
 		.iter()
 		.find(|Each| Each.Name == Name)
 		.map(|Each| Each.Root)
@@ -653,7 +653,7 @@ fn Declaration_Matches_File(Input: &Input_Declaration, File: &str) -> bool {
 fn Declaration_Matches_Owner(
 	Input: &Input_Declaration,
 
-	Owner: &::GeneratorRegistry::Owner,
+	Owner: &::GeneratorRegistry::Owner::Struct,
 ) -> bool {
 	match Input.Kind {
 		Input_Kind::File => Path_Matches(Input.Value, Owner.Root),
@@ -840,7 +840,7 @@ pub fn Build_With_Changed(
 	}
 
 	let Owner_Names: Vec<&str> =
-		::GeneratorRegistry::Owners().iter().map(|Each| Each.Name).collect();
+		::GeneratorRegistry::Owner::Owners::Fn().iter().map(|Each| Each.Name).collect();
 
 	for Name in &Request.Owners {
 		if !Owner_Names.iter().any(|Each| *Each == Name.as_str()) {
@@ -952,7 +952,7 @@ pub fn Build_With_Changed(
 	for File in &Changed_Set {
 		let mut Hit = false;
 
-		for Owner in ::GeneratorRegistry::Owners() {
+		for Owner in ::GeneratorRegistry::Owner::Owners::Fn() {
 			if Path_Matches(File, Owner.Root) {
 				Acc.Owners
 					.entry(Owner.Name.to_string())
@@ -1205,7 +1205,7 @@ pub fn Build_With_Changed(
 	}
 
 	for Name in &Request.Owners {
-		let Some(Owner) = ::GeneratorRegistry::Owners()
+		let Some(Owner) = ::GeneratorRegistry::Owner::Owners::Fn()
 			.iter()
 			.find(|Each| Each.Name == Name.as_str())
 		else {
@@ -1693,7 +1693,7 @@ fn Finalize(
 		Notes: Acc.Notes.into_iter().collect(),
 	};
 
-	for Owner in ::GeneratorRegistry::Owners() {
+	for Owner in ::GeneratorRegistry::Owner::Owners::Fn() {
 		if let Some(Files) = Acc.Owners.get(Owner.Name) {
 			Out.Owners.push(Owner_Hit {
 				Name: Owner.Name.to_string(),
@@ -2464,7 +2464,8 @@ pub fn Changed_Files(Root: &Path) -> Result<Vec<String>, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use ::GeneratorRegistry::{Input_Declaration, Input_Kind};
+use ::GeneratorRegistry::Input::Input_Declaration::Struct as Input_Declaration;
+use ::GeneratorRegistry::Input::Input_Kind::Enum as Input_Kind;
 use ::VerificationMatrix::Model::{
 	Control_Kind,
 	Gate_Kind,

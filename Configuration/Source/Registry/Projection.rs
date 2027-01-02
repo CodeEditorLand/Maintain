@@ -35,11 +35,11 @@ pub fn Rows() -> Vec<Store::Derived::Row::DerivedRowType> {
 		"Header",
 		vec![
 			Text("Kind", "Header"),
-			Text("Schema", ::GeneratorRegistry::Generation_Schema),
+			Text("Schema", ::GeneratorRegistry::Ledger::Generation::Const),
 		],
 	));
 
-	for (Order, Value) in ::GeneratorRegistry::Owners().iter().enumerate() {
+	for (Order, Value) in ::GeneratorRegistry::Owner::Owners::Fn().iter().enumerate() {
 		Out.push(Row(
 			&format!("Owner/{}", Value.Name),
 			vec![
@@ -52,7 +52,7 @@ pub fn Rows() -> Vec<Store::Derived::Row::DerivedRowType> {
 		));
 	}
 
-	for (Order, Value) in ::GeneratorRegistry::Generators().iter().enumerate() {
+	for (Order, Value) in ::GeneratorRegistry::Generator::Generators::Fn().iter().enumerate() {
 		Out.push(Row(
 			&format!("Generator/{}", Value.ID),
 			vec![
@@ -82,17 +82,17 @@ pub fn Rows() -> Vec<Store::Derived::Row::DerivedRowType> {
 		));
 	}
 
-	let mut Artifacts: Vec<(u8, &::GeneratorRegistry::Ledger_Row)> = Vec::new();
+	let mut Artifacts: Vec<(u8, &::GeneratorRegistry::Ledger::Ledger_Row::Struct)> = Vec::new();
 
-	for Each in ::GeneratorRegistry::Derivations() {
-		if Each.Section == ::GeneratorRegistry::Section::Artifacts {
+	for Each in ::GeneratorRegistry::Derivation::Derivations::Fn() {
+		if Each.Section == ::GeneratorRegistry::Ledger::Section::Enum::Artifacts {
 			if let Some(Order) = Each.Artifact_Order {
 				Artifacts.push((Order, &Each.Ledger));
 			}
 		}
 	}
 
-	for Each in ::GeneratorRegistry::Other_Artifacts() {
+	for Each in ::GeneratorRegistry::Artifact::Other_Artifacts::Fn() {
 		Artifacts.push((Each.Order, &Each.Ledger));
 	}
 
@@ -124,7 +124,7 @@ pub fn Rows() -> Vec<Store::Derived::Row::DerivedRowType> {
 		));
 	}
 
-	for (Order, Value) in ::GeneratorRegistry::Findings().iter().enumerate() {
+	for (Order, Value) in ::GeneratorRegistry::Ledger::Findings::Fn().iter().enumerate() {
 		Out.push(Row(
 			&format!("Finding/{}", Value.ID),
 			vec![
@@ -138,7 +138,7 @@ pub fn Rows() -> Vec<Store::Derived::Row::DerivedRowType> {
 		));
 	}
 
-	for (Order, Value) in ::GeneratorRegistry::Overlaps().iter().enumerate() {
+	for (Order, Value) in ::GeneratorRegistry::Ledger::Overlaps::Fn().iter().enumerate() {
 		Out.push(Row(
 			&format!("Overlap/{Value}"),
 			vec![
@@ -150,7 +150,7 @@ pub fn Rows() -> Vec<Store::Derived::Row::DerivedRowType> {
 	}
 
 	for (Order, Value) in
-		::GeneratorRegistry::Emission_Exemptions().iter().enumerate()
+		::GeneratorRegistry::Emission::Emission_Exemptions::Fn().iter().enumerate()
 	{
 		Out.push(Row(
 			&format!(
@@ -172,7 +172,7 @@ pub fn Rows() -> Vec<Store::Derived::Row::DerivedRowType> {
 	}
 
 	for (Order, Value) in
-		::GeneratorRegistry::Emission_Baselines().iter().enumerate()
+		::GeneratorRegistry::Emission::Emission_Baselines::Fn().iter().enumerate()
 	{
 		Out.push(Row(
 			&format!(
@@ -441,7 +441,7 @@ pub fn Publish(Root: &Path) -> Result<bool, String> {
 				"publish",
 				&format!(
 					"Maintain.Registry.Projection@{}",
-					::GeneratorRegistry::Generation_Schema
+					::GeneratorRegistry::Ledger::Generation::Const
 				),
 			)
 			.With_Input(&Input_Digest)

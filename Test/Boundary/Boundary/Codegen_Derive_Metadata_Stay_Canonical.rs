@@ -270,44 +270,73 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 		}
 	}
 
-	let Registry = std::fs::read_to_string(
-		Maintain.join("GeneratorRegistry/Source/Library.rs"),
-	)
-	.expect("read GeneratorRegistry");
+	let GeneratorRegistry_Root = Maintain.join("GeneratorRegistry/Source");
 
-	for (Index, Line) in Registry.lines().enumerate() {
-		if Old_Codegen(Line) {
-			Stale.push(format!(
-				"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: old Codegen prose `{}`",
+	let mut GeneratorRegistry_Files: Vec<std::path::PathBuf> =
+		Files(&GeneratorRegistry_Root, &["rs"]);
 
-				Index + 1,
+	GeneratorRegistry_Files.sort();
 
-				Line.trim()
-			));
+	let mut GeneratorRegistry_Sources: Vec<(String, String)> = Vec::new();
+
+	for File in GeneratorRegistry_Files {
+		let Text = std::fs::read_to_string(&File)
+			.expect("read GeneratorRegistry source");
+
+		let Relative = File
+			.strip_prefix(&Maintain)
+			.unwrap_or(&File)
+			.to_string_lossy()
+			.replace('\\', "/");
+
+		GeneratorRegistry_Sources.push((Relative, Text));
+	}
+
+	assert!(
+		GeneratorRegistry_Sources
+			.iter()
+			.any(|(Relative, _)| Relative
+				== "GeneratorRegistry/Source/Library.rs"),
+		"GeneratorRegistry Source/Library.rs barrel must remain"
+	);
+
+	for (Relative, Text) in &GeneratorRegistry_Sources {
+		for (Index, Line) in Text.lines().enumerate() {
+			if Old_Codegen(Line) {
+				Stale.push(format!(
+					"Element/Maintain/{Relative}:{}: old Codegen prose `{}`",
+					Index + 1,
+					Line.trim()
+				));
+			}
+
+			if Moved_Derive(Line) {
+				Stale.push(format!(
+					"Element/Maintain/{Relative}:{}: old Derive prose `{}`",
+					Index + 1,
+					Line.trim()
+				));
+			}
 		}
 
-		if Moved_Derive(Line) {
-			Stale.push(format!(
-				"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: old Derive prose `{}`",
+		for Literal in Path_Literals(Text) {
+			if Literal.contains("/Target/") {
+				continue;
+			}
 
-				Index + 1,
-
-				Line.trim()
-			));
+			if !Root.join(&Literal).exists() {
+				Stale.push(format!(
+					"Element/Maintain/{Relative}: missing path literal `{Literal}`"
+				));
+			}
 		}
 	}
 
-	for Literal in Path_Literals(&Registry) {
-		if Literal.contains("/Target/") {
-			continue;
-		}
-
-		if !Root.join(&Literal).exists() {
-			Stale.push(format!(
-				"Element/Maintain/GeneratorRegistry/Source/Library.rs: missing path literal `{Literal}`"
-			));
-		}
-	}
+	let Registry: String = GeneratorRegistry_Sources
+		.iter()
+		.map(|(_, Text)| Text.as_str())
+		.collect::<Vec<&str>>()
+		.join("\n");
 
 	let Lines: Vec<&str> = Registry.lines().collect();
 
@@ -346,58 +375,40 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 			while At < Lines.len() && Lines[At].trim() != "}," {
 				let Trimmed = Lines[At].trim();
 
-				if let Some(Rest) = Trimmed.strip_prefix("ID:\"") {
-					if let Some(End) = Rest.find('"') {
-						ID = Rest[..End].to_string();
-					}
+				if let Some(Value) = Quoted_Field_Spaced(Trimmed, "ID") {
+					ID = Value;
 				}
 
-				if let Some(Rest) = Trimmed.strip_prefix("Verb:\"") {
-					if let Some(End) = Rest.find('"') {
-						Verb = Rest[..End].to_string();
-					}
+				if let Some(Value) = Quoted_Field_Spaced(Trimmed, "Verb") {
+					Verb = Value;
 				}
 
-				if let Some(Rest) = Trimmed.strip_prefix("Regen:\"") {
-					if let Some(End) = Rest.find('"') {
-						Regen = Rest[..End].to_string();
-					}
+				if let Some(Value) = Quoted_Field_Spaced(Trimmed, "Regen") {
+					Regen = Value;
 				}
 
-				if let Some(Rest) = Trimmed.strip_prefix("Owner:\"") {
-					if let Some(End) = Rest.find('"') {
-						Owner = Rest[..End].to_string();
-					}
+				if let Some(Value) = Quoted_Field_Spaced(Trimmed, "Owner") {
+					Owner = Value;
 				}
 
-				if let Some(Rest) = Trimmed.strip_prefix("Producer:\"") {
-					if let Some(End) = Rest.find('"') {
-						Producer = Rest[..End].to_string();
-					}
+				if let Some(Value) = Quoted_Field_Spaced(Trimmed, "Producer") {
+					Producer = Value;
 				}
 
-				if let Some(Rest) = Trimmed.strip_prefix("Source:\"") {
-					if let Some(End) = Rest.find('"') {
-						Source = Rest[..End].to_string();
-					}
+				if let Some(Value) = Quoted_Field_Spaced(Trimmed, "Source") {
+					Source = Value;
 				}
 
-				if let Some(Rest) = Trimmed.strip_prefix("Version:\"") {
-					if let Some(End) = Rest.find('"') {
-						Version = Rest[..End].to_string();
-					}
+				if let Some(Value) = Quoted_Field_Spaced(Trimmed, "Version") {
+					Version = Value;
 				}
 
-				if let Some(Rest) = Trimmed.strip_prefix("Schema:\"") {
-					if let Some(End) = Rest.find('"') {
-						Schema = Rest[..End].to_string();
-					}
+				if let Some(Value) = Quoted_Field_Spaced(Trimmed, "Schema") {
+					Schema = Value;
 				}
 
-				if let Some(Rest) = Trimmed.strip_prefix("Certificate:\"") {
-					if let Some(End) = Rest.find('"') {
-						Certificate = Rest[..End].to_string();
-					}
+				if let Some(Value) = Quoted_Field_Spaced(Trimmed, "Certificate") {
+					Certificate = Value;
 				}
 
 				At += 1;
@@ -416,7 +427,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 				|| !Regen.starts_with("cargo run ")
 			{
 				Stale.push(format!(
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: generator `{ID}` has incomplete metadata (Owner=`{Owner}`, Producer=`{Producer}`, Source=`{Source}`, Regen=`{Regen}`, Version=`{Version}`, Schema=`{Schema}`, Certificate=`{Certificate}`)",
+					"Element/Maintain/GeneratorRegistry/Source:{}: generator `{ID}` has incomplete metadata (Owner=`{Owner}`, Producer=`{Producer}`, Source=`{Source}`, Regen=`{Regen}`, Version=`{Version}`, Schema=`{Schema}`, Certificate=`{Certificate}`)",
 
 					Start + 1
 				));
@@ -427,7 +438,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 				&& !ID.starts_with(&format!("{Owner}."))
 			{
 				Stale.push(format!(
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: generator `{ID}` ID does not start with Owner `{Owner}.`",
+					"Element/Maintain/GeneratorRegistry/Source:{}: generator `{ID}` ID does not start with Owner `{Owner}.`",
 
 					Start + 1
 				));
@@ -441,7 +452,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 
 				if Verb.is_empty() || Regen != Expected {
 					Stale.push(format!(
-						"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: {ID} Regen `{Regen}` does not match verb `{Verb}`",
+						"Element/Maintain/GeneratorRegistry/Source:{}: {ID} Regen `{Regen}` does not match verb `{Verb}`",
 
 						Start + 1
 					));
@@ -460,7 +471,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 
 	if !Generator_Duplicates.is_empty() {
 		Stale.push(format!(
-			"Element/Maintain/GeneratorRegistry/Source/Library.rs: duplicate Generator IDs: {}",
+			"Element/Maintain/GeneratorRegistry/Source: duplicate Generator IDs: {}",
 
 			Generator_Duplicates.join(", ")
 		));
@@ -468,7 +479,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 
 	if Codegen_Rows < 24 {
 		Stale.push(format!(
-			"Element/Maintain/GeneratorRegistry/Source/Library.rs: expected at least 24 Codegen generator rows, found {Codegen_Rows}"
+			"Element/Maintain/GeneratorRegistry/Source: expected at least 24 Codegen generator rows, found {Codegen_Rows}"
 		));
 	}
 
@@ -520,57 +531,46 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 				}
 
 				if ID.is_empty() {
-					if let Some(Rest) = Trimmed.strip_prefix("ID:\"") {
-						if let Some(End) = Rest.find('"') {
-							ID = Rest[..End].to_string();
-						}
+					if let Some(Value) = Quoted_Field_Spaced(Trimmed, "ID") {
+						ID = Value;
 					}
 				} else if Ledger_ID.is_empty() {
-					if let Some(Rest) = Trimmed.strip_prefix("ID:\"") {
-						if let Some(End) = Rest.find('"') {
-							Ledger_ID = Rest[..End].to_string();
-						}
+					if let Some(Value) = Quoted_Field_Spaced(Trimmed, "ID") {
+						Ledger_ID = Value;
 					}
 				}
 
 				if Verb.is_empty() {
-					if let Some(Rest) = Trimmed.strip_prefix("Verb:\"") {
-						if let Some(End) = Rest.find('"') {
-							Verb = Rest[..End].to_string();
-						}
+					if let Some(Value) = Quoted_Field_Spaced(Trimmed, "Verb") {
+						Verb = Value;
 					}
 				}
 
 				if Section.is_empty() {
-					if let Some(Rest) =
-						Trimmed.strip_prefix("Section:Section::")
-					{
-						Section = Rest.trim_end_matches(',').to_string();
+					if let Some(Rest) = Trimmed.strip_prefix("Section:") {
+						Section = Rest
+							.trim()
+							.trim_start_matches("Section::")
+							.trim_end_matches(',')
+							.trim()
+							.to_string();
 					}
 				}
 
-				if let Some(Rest) = Trimmed.strip_prefix("Source:\"") {
-					if let Some(End) = Rest.find('"') {
-						Source = Rest[..End].to_string();
-					}
+				if let Some(Value) = Quoted_Field_Spaced(Trimmed, "Source") {
+					Source = Value;
 				}
 
-				if let Some(Rest) = Trimmed.strip_prefix("Regen:\"") {
-					if let Some(End) = Rest.find('"') {
-						Regen = Rest[..End].to_string();
-					}
+				if let Some(Value) = Quoted_Field_Spaced(Trimmed, "Regen") {
+					Regen = Value;
 				}
 
-				if let Some(Rest) = Trimmed.strip_prefix("Certificate:\"") {
-					if let Some(End) = Rest.find('"') {
-						Certificate = Rest[..End].to_string();
-					}
+				if let Some(Value) = Quoted_Field_Spaced(Trimmed, "Certificate") {
+					Certificate = Value;
 				}
 
-				if let Some(Rest) = Trimmed.strip_prefix("Domain:\"") {
-					if let Some(End) = Rest.find('"') {
-						Domain = Rest[..End].to_string();
-					}
+				if let Some(Value) = Quoted_Field_Spaced(Trimmed, "Domain") {
+					Domain = Value;
 				}
 
 				Derivation_At += 1;
@@ -578,7 +578,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 
 			if ID.is_empty() || Verb.is_empty() || Section.is_empty() {
 				Stale.push(format!(
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: Derivation `{ID}` has incomplete metadata (Verb=`{Verb}`, Section=`{Section}`)",
+					"Element/Maintain/GeneratorRegistry/Source:{}: Derivation `{ID}` has incomplete metadata (Verb=`{Verb}`, Section=`{Section}`)",
 
 					Start + 1
 				));
@@ -590,7 +590,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 					|| !Root.join(&Source).exists())
 			{
 				Stale.push(format!(
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: Derivation `{ID}` ledger has incomplete Source/Regen (Source=`{Source}`, Regen=`{Regen}`)",
+					"Element/Maintain/GeneratorRegistry/Source:{}: Derivation `{ID}` ledger has incomplete Source/Regen (Source=`{Source}`, Regen=`{Regen}`)",
 
 					Start + 1
 				));
@@ -598,7 +598,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 
 			if Ledger_Row && (Ledger_ID.is_empty() || Domain.is_empty()) {
 				Stale.push(format!(
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: Derivation `{ID}` ledger has incomplete metadata (Ledger ID=`{Ledger_ID}`, Domain=`{Domain}`)",
+					"Element/Maintain/GeneratorRegistry/Source:{}: Derivation `{ID}` ledger has incomplete metadata (Ledger ID=`{Ledger_ID}`, Domain=`{Domain}`)",
 
 					Start + 1
 				));
@@ -606,7 +606,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 
 			if !Certificate.is_empty() && !Root.join(&Certificate).exists() {
 				Stale.push(format!(
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: Derivation `{ID}` Certificate path `{Certificate}` does not exist",
+					"Element/Maintain/GeneratorRegistry/Source:{}: Derivation `{ID}` Certificate path `{Certificate}` does not exist",
 
 					Start + 1
 				));
@@ -628,7 +628,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 
 	if !Derivation_Duplicates.is_empty() {
 		Stale.push(format!(
-			"Element/Maintain/GeneratorRegistry/Source/Library.rs: duplicate Derivation IDs: {}",
+			"Element/Maintain/GeneratorRegistry/Source: duplicate Derivation IDs: {}",
 
 			Derivation_Duplicates.join(", ")
 		));
@@ -636,7 +636,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 
 	if Codegen_Derivations == 0 {
 		Stale.push(String::from(
-			"Element/Maintain/GeneratorRegistry/Source/Library.rs: expected at least 1 Codegen/Derive Derivation row"
+			"Element/Maintain/GeneratorRegistry/Source: expected at least 1 Codegen/Derive Derivation row"
 		));
 	}
 
@@ -660,19 +660,21 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 				let Line = Lines[Owner_At];
 
 				if Name.is_empty() {
-					if let Some(Value) = Quoted_Field(Line, "Name:\"") {
+					if let Some(Value) = Quoted_Field_Spaced(Line, "Name") {
 						Name = Value;
 					}
 				}
 
 				if Root_Path.is_empty() {
-					if let Some(Value) = Quoted_Field(Line, "Root:\"") {
+					if let Some(Value) = Quoted_Field_Spaced(Line, "Root") {
 						Root_Path = Value;
 					}
 				}
 
-				if Line.contains("Provides:&[")
-					&& !Line.contains("Provides:&[]")
+				let Compact = Line.replace(' ', "");
+
+				if Compact.contains("Provides:&[")
+					&& !Compact.contains("Provides:&[]")
 				{
 					Provides = true;
 				}
@@ -700,7 +702,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 				|| !Provides
 			{
 				Stale.push(format!(
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs:{}: Owner row has incomplete metadata (Name=`{Name}`, Root=`{Root_Path}`, Provides={Provides})",
+					"Element/Maintain/GeneratorRegistry/Source:{}: Owner row has incomplete metadata (Name=`{Name}`, Root=`{Root_Path}`, Provides={Provides})",
 
 					Start + 1
 				));
@@ -712,7 +714,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 
 	if Owner_Rows < 3 {
 		Stale.push(format!(
-			"Element/Maintain/GeneratorRegistry/Source/Library.rs: expected at least 3 Owner rows, found {Owner_Rows}"
+			"Element/Maintain/GeneratorRegistry/Source: expected at least 3 Owner rows, found {Owner_Rows}"
 		));
 	}
 
@@ -720,7 +722,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 
 	if !Owner_Duplicates.is_empty() {
 		Stale.push(format!(
-			"Element/Maintain/GeneratorRegistry/Source/Library.rs: duplicate Owner names: {}",
+			"Element/Maintain/GeneratorRegistry/Source: duplicate Owner names: {}",
 
 			Owner_Duplicates.join(", ")
 		));
@@ -729,7 +731,7 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 	for Owner in &Generator_Owners {
 		if !Owner_Names.contains(Owner) {
 			Stale.push(format!(
-				"Element/Maintain/GeneratorRegistry/Source/Library.rs: generator Owner `{Owner}` is not declared in Owners()"
+				"Element/Maintain/GeneratorRegistry/Source: generator Owner `{Owner}` is not declared in Owners()"
 			));
 		}
 	}
@@ -784,6 +786,21 @@ fn Negative_Controls() {
 	);
 
 	assert!(Quoted_Field("Owner {", "Name:\"").is_none());
+
+	assert_eq!(
+		Quoted_Field_Spaced(
+			"Owner { Name: \"Maintain\", Root: \"Element/Maintain\" },",
+			"Name"
+		),
+		Some(String::from("Maintain"))
+	);
+
+	assert_eq!(
+		Quoted_Field_Spaced("ID: \"Maintain.Functionality\",", "ID"),
+		Some(String::from("Maintain.Functionality"))
+	);
+
+	assert!(Quoted_Field_Spaced("Ledger_ID: \"X\"", "ID").is_none());
 
 	assert_eq!(
 		Duplicates(&[String::from("A"), String::from("B"), String::from("A"),]),
@@ -954,6 +971,34 @@ fn Quoted_Field(Line: &str, Prefix: &str) -> Option<String> {
 	let End = Rest.find('"')?;
 
 	Some(Rest[..End].to_string())
+}
+
+/// The quoted value of one `Field: "value"` entry anywhere on a line,
+/// tolerating spacing around the colon.
+fn Quoted_Field_Spaced(Line: &str, Field: &str) -> Option<String> {
+	let mut Search = Line;
+
+	loop {
+		let Index = Search.find(Field)?;
+
+		let Before = Search[..Index].chars().last();
+
+		let After = &Search[Index + Field.len()..];
+
+		if !Before.is_some_and(|Each| Each.is_ascii_alphanumeric() || Each == '_') {
+			if let Some(Rest) = After
+				.trim_start()
+				.strip_prefix(':')
+				.and_then(|Each| Each.trim_start().strip_prefix('"'))
+			{
+				let End = Rest.find('"')?;
+
+				return Some(Rest[..End].to_string());
+			}
+		}
+
+		Search = &Search[Index + Field.len()..];
+	}
 }
 
 /// Whether one line names a moved Derive::<Context> module instead of its leaf

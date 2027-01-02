@@ -42,4 +42,4 @@ pub struct Struct {
 	pub Run: fn(&std::path::Path) -> Result<(), String>,
 }
 
-use ::GeneratorRegistry::Input_Declaration;
+use ::GeneratorRegistry::Input::Input_Declaration::Struct as Input_Declaration;

@@ -74,11 +74,11 @@ pub fn Fn(Root: &Path) -> Result<Core, String> {
 	let Profiles: Vec<FeatureSnapshot> = Resolve::All(Root)?;
 
 	let Manifests: BBTreeMap<String, Vec<String>> =
-		Registry::Read_Manifests(Root)?;
+		Registry::Manifest::Read::Fn(Root)?;
 
-	let Features = Registry::Features();
+	let Features = Registry::Feature::Features::Fn();
 
-	let Capabilities = Registry::Capabilities();
+	let Capabilities = Registry::Capability::Capabilities::Fn();
 
 	let (Invariants, Gaps): (Vec<InvariantRow>, Vec<GapRow>) =
 		Validate::Fn(Features, Capabilities, &Profiles, &Manifests);
@@ -166,9 +166,9 @@ pub fn Fn(Root: &Path) -> Result<Core, String> {
 
 				Core.Profiles.len(),
 
-				Registry::Capabilities().len(),
+				Registry::Capability::Capabilities::Fn().len(),
 
-				Registry::Features().len(),
+				Registry::Feature::Features::Fn().len(),
 
 				super::RoutePolicy::Command_Paths.len()
 			)

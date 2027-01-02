@@ -890,10 +890,8 @@ fn Has_Marker(Text: &str, Rust: bool, TypeScript: bool) -> bool {
 
 use std::path::Path;
 
-use ::GeneratorRegistry::{
-	Emission_Kind,
-	Emission_Pattern,
-	Language,
-	Mechanism,
-};
+use ::GeneratorRegistry::Emission::Emission_Kind::Enum as Emission_Kind;
+use ::GeneratorRegistry::Emission::Emission_Pattern::Enum as Emission_Pattern;
+use ::GeneratorRegistry::Generator::Language::Enum as Language;
+use ::GeneratorRegistry::Generator::Mechanism::Enum as Mechanism;
 use syn::visit::Visit;

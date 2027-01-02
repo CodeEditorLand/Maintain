@@ -443,7 +443,7 @@ fn Catalog_Rows_Expose_Emit_Check_And_Find() {
 
 	assert!(!IDs.is_empty());
 
-	assert_eq!(IDs.len(), GeneratorRegistry::Derivations().len());
+	assert_eq!(IDs.len(), GeneratorRegistry::Derivation::Derivations::Fn().len());
 
 	for ID in &IDs {
 		let Entry = Catalog::Find(ID).unwrap_or_else(|| panic!("missing {ID}"));
@@ -1358,7 +1358,7 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
 	assert_eq!(
 		Catalog::All().len(),
-		::GeneratorRegistry::Derivations().len(),
+		::GeneratorRegistry::Derivation::Derivations::Fn().len(),
 		"one catalog entry per registered derivation domain"
 	);
 

@@ -379,14 +379,14 @@ fn Is_Declared(Candidate: &str) -> bool {
 			|| Declared.starts_with(&format!("{Candidate}/"))
 	};
 
-	for Each in ::GeneratorRegistry::Generators() {
+	for Each in ::GeneratorRegistry::Generator::Generators::Fn() {
 		if Each.Outputs.iter().chain(Each.Inputs.iter()).any(|Raw| Covered(Raw))
 		{
 			return true;
 		}
 	}
 
-	for Each in ::GeneratorRegistry::Derivations() {
+	for Each in ::GeneratorRegistry::Derivation::Derivations::Fn() {
 		if Each
 			.Ledger
 			.Outputs
@@ -398,7 +398,7 @@ fn Is_Declared(Candidate: &str) -> bool {
 		}
 	}
 
-	for Each in ::GeneratorRegistry::Other_Artifacts() {
+	for Each in ::GeneratorRegistry::Artifact::Other_Artifacts::Fn() {
 		if Each
 			.Ledger
 			.Outputs

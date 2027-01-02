@@ -122,7 +122,7 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 
 	assert_eq!(
 		Matrix.Counts.Capabilities,
-		::FeatureCore::Registry::Capabilities().len()
+		::FeatureCore::Registry::Capability::Capabilities::Fn().len()
 	);
 
 	assert_eq!(Matrix.Knowledge.Counts.get("services"), Some(&817));
@@ -172,14 +172,14 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 		.expect("canonical feature core");
 
 	assert_eq!(
-		::FeatureCore::Registry::Find_Capability("WebSocket")
+		::FeatureCore::Registry::Capability::Find::Fn("WebSocket")
 			.expect("WebSocket capability")
 			.Default,
 		"Disabled"
 	);
 
 	assert_eq!(
-		::FeatureCore::Registry::Tier_Feature_Rows()
+		::FeatureCore::Registry::Tier::Feature_Rows::Fn()
 			.iter()
 			.filter(|Each| Each.Key == "TierWebSocket")
 			.map(|Each| Each.Feature)
@@ -189,7 +189,7 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 
 	assert!(Core.Profiles.iter().all(|Each| {
 		Each.Capabilities.len()
-			== ::FeatureCore::Registry::Capabilities().len()
+			== ::FeatureCore::Registry::Capability::Capabilities::Fn().len()
 	}));
 
 	let Gap_IDs: Vec<&str> =

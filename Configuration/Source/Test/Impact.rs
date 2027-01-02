@@ -883,7 +883,7 @@ fn Selected_Plan(
 	}
 
 	for Name in &Request.Owners {
-		let Some(Owner) = ::GeneratorRegistry::Owners()
+		let Some(Owner) = ::GeneratorRegistry::Owner::Owners::Fn()
 			.iter()
 			.find(|Each| Each.Name == Name.as_str())
 		else {
@@ -1068,7 +1068,7 @@ fn Matches_Control(
 }
 
 fn Owner_Root_Of(Path: &str) -> String {
-	for Owner in ::GeneratorRegistry::Owners() {
+	for Owner in ::GeneratorRegistry::Owner::Owners::Fn() {
 		if Path == Owner.Root || Path.starts_with(&format!("{}/", Owner.Root)) {
 			return Owner.Root.to_string();
 		}

@@ -4,7 +4,7 @@
 //!
 //! - `All()`: the declared tier capabilities as the tier mirror's `Struct`
 //!   rows, derived from the one canonical owner
-//!   `FeatureCore::Registry::Capabilities()`. This module no longer keeps a
+//!   `FeatureCore::Registry::Capability::Capabilities::Fn()`. This module no longer keeps a
 //!   second capability table; it only projects the core into the
 //!   `Name`/`Values`/`Default` shape the TypeScript tier renderer consumes.
 //!
@@ -17,7 +17,7 @@ use super::Capability::TableCapability;
 
 /// The declared capabilities, in registry order, as the tier mirror's rows.
 pub fn All() -> Vec<TableCapability> {
-	::FeatureCore::Registry::Capabilities()
+	::FeatureCore::Registry::Capability::Capabilities::Fn()
 		.iter()
 		.map(|Row| {
 			TableCapability {

@@ -66,7 +66,7 @@ impl Edge {
 /// The owner label of one generation-ledger entry: the `Registry::Owners`
 /// owner whose root contains the source, else the ledger domain.
 pub(crate) fn Owner_Label(Entry: &Graph::Entry) -> String {
-	for Owner in ::GeneratorRegistry::Owners() {
+	for Owner in ::GeneratorRegistry::Owner::Owners::Fn() {
 		if Entry.Owner == Owner.Name
 			|| crate::Validate::Select::Path_Matches(Entry.Source, Owner.Root)
 		{
@@ -105,7 +105,7 @@ pub(crate) fn Owner_Labels(
 pub fn Ordered_Owners(Set: &BBTreeSet<String>) -> Vec<String> {
 	let mut Out: Vec<String> = Vec::new();
 
-	for Owner in ::GeneratorRegistry::Owners() {
+	for Owner in ::GeneratorRegistry::Owner::Owners::Fn() {
 		if Set.contains(Owner.Name) {
 			Out.push(Owner.Name.to_string());
 		}

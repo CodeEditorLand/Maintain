@@ -536,15 +536,24 @@ fn Compile_Graph_Leaf_Crates_Stay_Below_Maintain() {
 		"GeneratorRegistry must not depend on Generator or Maintain"
 	);
 
-	let GeneratorRegistry_Source = std::fs::read_to_string(
-		Maintain.join("GeneratorRegistry/Source/Library.rs"),
-	)
-	.expect("read GeneratorRegistry data tables");
+	let GeneratorRegistry_Source = [
+		"GeneratorRegistry/Source/Generator/Generators.rs",
+		"GeneratorRegistry/Source/Derivation/Derivations.rs",
+		"GeneratorRegistry/Source/Owner/Owners.rs",
+	]
+	.iter()
+	.map(|Each| {
+		std::fs::read_to_string(Maintain.join(Each))
+			.expect("read GeneratorRegistry data tables")
+	})
+	.collect::<Vec<String>>()
+	.join("\n");
 
 	assert!(
-		GeneratorRegistry_Source.contains("pub fn Generators()")
-			&& GeneratorRegistry_Source.contains("pub fn Derivations()")
-			&& GeneratorRegistry_Source.contains("pub fn Owners()"),
+		GeneratorRegistry_Source.contains("pub fn Fn() -> &'static [Generator]")
+			&& GeneratorRegistry_Source
+				.contains("pub fn Fn() -> &'static [Derivation]")
+			&& GeneratorRegistry_Source.contains("pub fn Fn() -> &'static [Owner]"),
 		"GeneratorRegistry owns the committed generation-registry tables"
 	);
 

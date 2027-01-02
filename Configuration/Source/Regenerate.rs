@@ -37,32 +37,26 @@
 //!   any page shortage, so compacting earlier lets it regrow.
 //! - `MUST NOT` run cargo or any build system; `Rest Fact` requires a binary
 //!   already built from current sources.
-//!
-//! ## Commands
-//!
-//! Post-hold precondition: build the two binaries from current sources
-//! (`cargo build -p Rest --bin Rest`, `cargo build -p Maintain --bin
-//! Maintain`). Then:
-//!
+//! - Post-hold precondition: build the two binaries from current sources
+//!   (`cargo build -p Rest --bin Rest`, `cargo build -p Maintain --bin
+//!   Maintain`). Then:
 //! - `Target/debug/Maintain.exe Regenerate` runs all seven stages in order;
 //! - `Target/debug/Maintain.exe Regenerate --DryRun` prints every stage, owner,
 //!   standalone command and expected green/red state without writing.
-//!
-//! Standalone equivalents, in the same order: `Element/Rest/Target/debug/
-//! Rest.exe Fact` from `Element/Rest`; `Target/debug/Maintain.exe Codegen
-//! <Operation>` for every `Codegen::Engine::All::Operations::Const` entry;
-//! `Target/debug/Maintain.exe Derivations Emit`; `Target/debug/Maintain.exe
-//! Provenance`; `Target/debug/Maintain.exe Gate`; `Target/debug/Maintain.exe
-//! Implementation`; `Target/debug/Maintain.exe Manual`.
-//! The pre-Gate compaction runs in-process through
-//! `Store::Derived::Compact::Fn`, the same owner behind
-//! `Target/debug/Store.exe Compact --Store Target/Knowledge.redb`; it is not
-//! an eighth stage or a separate binary invocation.
-//!
-//! After a package exists, compare its manifest digest with the verify
-//! report: `Target/debug/Maintain.exe Build Package Verify --PackageRoot
-//! <package> --JSON > <verify.json>`, then `Target/debug/Maintain.exe Build
-//! Package Probe --PackageRoot <package> --VerifyReport <verify.json>`.
+//! - Standalone equivalents, in the same order: `Element/Rest/Target/debug/
+//!   Rest.exe Fact` from `Element/Rest`; `Target/debug/Maintain.exe Codegen
+//!   <Operation>` for every `Codegen::Engine::All::Operations::Const` entry;
+//!   `Target/debug/Maintain.exe Derivations Emit`; `Target/debug/Maintain.exe
+//!   Provenance`; `Target/debug/Maintain.exe Gate`; `Target/debug/Maintain.exe
+//!   Implementation`; `Target/debug/Maintain.exe Manual`.
+//! - The pre-Gate compaction runs in-process through
+//!   `Store::Derived::Compact::Fn`, the same owner behind
+//!   `Target/debug/Store.exe Compact --Store Target/Knowledge.redb`; it is not
+//!   an eighth stage or a separate binary invocation.
+//! - After a package exists, compare its manifest digest with the verify
+//!   report: `Target/debug/Maintain.exe Build Package Verify --PackageRoot
+//!   <package> --JSON > <verify.json>`, then `Target/debug/Maintain.exe Build
+//!   Package Probe --PackageRoot <package> --VerifyReport <verify.json>`.
 //!
 //! ## Limits
 //!

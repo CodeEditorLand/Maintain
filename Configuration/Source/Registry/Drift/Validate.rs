@@ -792,14 +792,12 @@ pub fn Fn() -> Vec<Finding> {
 
 use bbtree::unsync::BBTreeSet;
 use Hosted::Derivation::Finding;
-use ::GeneratorRegistry::{
-	CLI_Verbs,
-	Derivations,
-	Find_Derivation,
-	Generators,
-	Other_Artifacts,
-	Section,
-};
+use ::GeneratorRegistry::CLI::CLI_Verbs::Fn as CLI_Verbs;
+use ::GeneratorRegistry::Derivation::Derivations::Fn as Derivations;
+use ::GeneratorRegistry::Derivation::Find_Derivation::Fn as Find_Derivation;
+use ::GeneratorRegistry::Generator::Generators::Fn as Generators;
+use ::GeneratorRegistry::Artifact::Other_Artifacts::Fn as Other_Artifacts;
+use ::GeneratorRegistry::Ledger::Section::Enum as Section;
 
 use crate::Registry::{Codegen, Derivation, Validators};
 use super::Push;

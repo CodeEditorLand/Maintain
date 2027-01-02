@@ -7,8 +7,8 @@
 //!   `Context` (the walk `Tree`, the ownership table `Dispatch`, the
 //!   generated-file fence `Generated`), `Exclusion` (the one canonical
 //!   exclusion descriptor and its formatter/editor/walk mirror projections),
-//!   `Integrity` (the parser-backed structural checks, rewrite guard and
-//!   source/target scans),
+//!   `Integrity` (the parser-backed structural checks, rewrite guard,
+//!   source/target scans and bounded pre-external snapshot/restore backup),
 //!   `Model` (`Run`, `Show`, `Report`), `Rule` (`LineEnding`, `Markdown`,
 //!   `Blank`, `Keys`) and `Program` (`Shell`, `Rust`, `TypeScript`, `Python`).
 //! - `MUST` route every external program through `Runtime::Command` (mechanism:

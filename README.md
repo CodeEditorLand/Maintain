@@ -231,10 +231,12 @@ cannot be added to the parser and forgotten.
     `.rs` outputs plus the folded cross-language contract modules and the
     contract module index, with one DTO certificate; the classification counts
     are derived by `::DeriveDTO::DTO` and checked by `DTOParity`. The generator
-    registry is the pure data tables in
-    `Element/Maintain/GeneratorRegistry/Source/Library.rs` (owners, generators,
-    outputs, derivations and artifacts) plus `Configuration/Source/Registry.rs`
-    and `Configuration/Source/Registry/` (the codegen verb, gate and validator
+    registry is the pure data table hierarchy in
+    `Element/Maintain/GeneratorRegistry/Source/` (`Library.rs` barrel plus
+    `Owner`, `Ledger`, `Generator`, `Derivation`, `Artifact`, `Emission`, `Input`
+    and `CLI` leaves holding owners, generators, outputs, derivations and
+    artifacts) plus `Configuration/Source/Registry.rs` and
+    `Configuration/Source/Registry/` (the codegen verb, gate and validator
     rows); a generator-section derivation's ledger row and a codegen verb's
     ledger id are derived from the single `Generators()` row rather than
     authored twice. The typed ledger view is `Registry::Ledger::Fn()`, which
@@ -456,7 +458,7 @@ graph LR
         KnowledgeStore["Target/Knowledge.redb - facts, rails, machines"]:::store
         PolicyFile[".vscode/land-config.json"]:::store
         Docs["Documentation/Rust/doc - rustdoc tree"]:::store
-        Registry["GeneratorRegistry/Source/Library.rs - typed generator registry"]:::store
+        Registry["GeneratorRegistry/Source - typed generator registry hierarchy"]:::store
     end
 
     Land["Land tree - Elements, Substrate, crates"]:::external

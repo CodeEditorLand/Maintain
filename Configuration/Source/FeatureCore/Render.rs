@@ -699,7 +699,7 @@ pub fn Render_Rust(Core: &Core) -> String {
 
 	let mut Report_Order = String::new();
 
-	for Name in ::FeatureCore::Registry::REPORT_ORDER {
+	for Name in ::FeatureCore::Registry::Report::Order::Const {
 		let _ = write!(Report_Order, "\t{},\n", R(Name));
 	}
 
@@ -742,7 +742,7 @@ pub fn Render_Rust(Core: &Core) -> String {
 
 /// Look up the registry row of one feature by its unique `(Owner, ID)` key.
 fn Registry_Row(Owner: &str, ID: &str) -> Option<&'static FeatureRow> {
-	::FeatureCore::Registry::Find_Feature_Of(Owner, ID)
+	::FeatureCore::Registry::Feature::Find_Of::Fn(Owner, ID)
 }
 
 /// A deterministic Rust identifier for a registry feature ID.

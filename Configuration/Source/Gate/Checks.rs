@@ -136,15 +136,15 @@ macro_rules! inputs {
 }
 
 /// Base check inputs plus every generator and derivation source directory
-/// derived from `GeneratorRegistry::Generators()` / `Derivations()` /
+/// derived from `GeneratorRegistry::Generator::Generators::Fn()` / `Derivations()` /
 /// `Other_Artifacts()`.
 fn Derived_Source_Inputs(Base: &[&'static str]) -> Vec<Input_Declaration> {
 	let mut Out: Vec<Input_Declaration> =
 		Base.iter().map(|Each| Declare_File(Each)).collect();
 
-	for Directory in ::GeneratorRegistry::Generator_Source_Directories()
+	for Directory in ::GeneratorRegistry::Generator::Generator_Source_Directories::Fn()
 		.into_iter()
-		.chain(::GeneratorRegistry::Derivation_Source_Directories())
+		.chain(::GeneratorRegistry::Derivation::Derivation_Source_Directories::Fn())
 	{
 		let Declaration = Declare_File(Directory);
 
@@ -181,7 +181,7 @@ fn Generation_Registry_Inputs() -> &'static [Input_Declaration] {
 
 				"Element/Maintain/Configuration/Source/Registry.rs",
 
-				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+				"Element/Maintain/GeneratorRegistry/Source",
 
 				"Element/Maintain/Configuration/Source/Registry",
 
@@ -226,7 +226,7 @@ fn Generation_Splice_Inputs() -> &'static [Input_Declaration] {
 
 				"Element/Maintain/Configuration/Source/Registry.rs",
 
-				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+				"Element/Maintain/GeneratorRegistry/Source",
 
 				"Element/Maintain/Configuration/Source/Registry",
 
@@ -473,7 +473,7 @@ pub fn Verification_Matrix_Inputs() -> Vec<&'static str> {
 		"Element/Maintain/Configuration/Source/VerificationMatrix.rs",
 		"Element/Maintain/VerificationMatrix/Source",
 		"Element/Maintain/Configuration/Source/Registry.rs",
-		"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+		"Element/Maintain/GeneratorRegistry/Source",
 		"Element/Maintain/Configuration/Source/Registry",
 		"Element/Maintain/Scenario/Source",
 	];
@@ -1428,7 +1428,7 @@ pub fn All() -> &'static [Check] {
 
 				"Element/Maintain/Configuration/Source/Registry.rs",
 
-				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+				"Element/Maintain/GeneratorRegistry/Source",
 
 				"Element/Maintain/Configuration/Source/Registry",
 			),
@@ -1468,7 +1468,7 @@ pub fn All() -> &'static [Check] {
 
 				"Element/Maintain/Configuration/Source/Registry.rs",
 
-				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+				"Element/Maintain/GeneratorRegistry/Source",
 
 				"Element/Maintain/Configuration/Source/Registry",
 
@@ -1527,7 +1527,7 @@ pub fn All() -> &'static [Check] {
 
 				"Element/Maintain/Configuration/Source/Registry.rs",
 
-				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+				"Element/Maintain/GeneratorRegistry/Source",
 
 				"Element/Maintain/Generator/Source/TypeCheck.rs",
 
@@ -1937,5 +1937,7 @@ mod Test {
 	}
 }
 
-use ::GeneratorRegistry::{Declare_Digest, Declare_File, Input_Declaration};
+use ::GeneratorRegistry::Input::Declare_Digest::Fn as Declare_Digest;
+use ::GeneratorRegistry::Input::Declare_File::Fn as Declare_File;
+use ::GeneratorRegistry::Input::Input_Declaration::Struct as Input_Declaration;
 use ::MaintainDeclaration::Assembly;

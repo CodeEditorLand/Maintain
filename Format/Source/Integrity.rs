@@ -21,10 +21,13 @@
 //!   a format run.
 //! - Native rules refuse a damaging rewrite before writing through
 //!   `Guard::Fn`. External programs (`rustfmt`, `prettier`, shell and Python
-//!   formatters) write files themselves; `Scan::Targets::Fn` re-checks their
-//!   output after the pass and refuses on structural damage, but does not roll
-//!   back an external write (a bounded pre-buffer/restore design remains an
-//!   owner follow-up).
+//!   formatters) write files themselves; before the external pass
+//!   `Backup::Take::Fn` snapshots the parser-scanned non-test targets within
+//!   `Backup::Budget::Const` (64 MiB), and when the post-pass
+//!   `Scan::Targets::Fn` refuses on structural damage (or the external pass
+//!   fails) `Backup::Restore::Fn` writes those snapshots back through the
+//!   retry-lock writer. A failed or over-budget snapshot disables rollback for
+//!   the whole pass rather than restoring partially.
 //! - `MUST` report parser errors (truncated files, unterminated strings,
 //!   templates and comments, unexpected EOF) as errors; `MUST NOT` repair a
 //!   source.
@@ -37,9 +40,14 @@
 //!   JSON, TOML and style files get the guard's line-drop check only.
 //! - `Scan::Files` checks the discovered source roots; test trees outside those
 //!   roots are covered by `Scan::Targets` on the format walk.
+//! - `Backup::Take` snapshots only parser-scanned non-test targets up to
+//!   `Backup::Budget::Const`; shell/Python/Markdown targets and over-budget
+//!   trees are not restored.
 //!
 //! Because: a formatter or repair pass must refuse to rewrite a file it cannot
 //! parse instead of truncating it and appending closing tokens.
+
+pub mod Backup;
 
 pub mod Check;
 

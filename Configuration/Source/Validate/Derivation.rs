@@ -292,7 +292,7 @@ fn Check_Certificate_Catalog(
 		Policy: Certificate.Policy.clone(),
 	};
 
-	let Snapshot = ::Generator::Provenance::Digest::Open_Derived_Snapshot(Root);
+	let Snapshot = ::Generator::Provenance::Digest::Section::Open_Derived_Snapshot::Fn(Root);
 
 	let Session =
 		::Generator::Provenance::Digest::Session::New(Root, Snapshot.as_ref());

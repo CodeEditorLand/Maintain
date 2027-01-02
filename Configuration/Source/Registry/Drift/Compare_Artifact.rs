@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - Comparison only; expected rows stay `GeneratorRegistry::Other_Artifacts`.
+//! - Comparison only; expected rows stay `GeneratorRegistry::Artifact::Other_Artifacts::Fn`.
 
 pub(crate) fn Fn(
 	Findings: &mut Vec<Finding>,
@@ -70,6 +70,6 @@ pub(crate) fn Fn(
 }
 
 use Hosted::Derivation::Finding;
-use ::GeneratorRegistry::Ledger_Row;
+use ::GeneratorRegistry::Ledger::Ledger_Row::Struct as Ledger_Row;
 
 use super::Push;

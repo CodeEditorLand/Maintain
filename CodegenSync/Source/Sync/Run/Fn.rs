@@ -210,9 +210,11 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 			"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/DisabledWire.rs",
 		)),
 
-		&Emit::Skip::Digest_File(&LandRoot.join(
+		&Directory_Material(
+			LandRoot,
+
 			crate::Sync::Vocabulary::WireOwner::Constants::TierDefaults,
-		)),
+		),
 
 		&Emit::Skip::Digest_Rows("sync-stock-channels", &Stock_Channels),
 

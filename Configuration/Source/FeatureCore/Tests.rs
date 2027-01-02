@@ -37,10 +37,10 @@ use super::{Contract, Render, Validate};
 fn Manifests() -> BBTreeMap<String, Vec<String>> {
 	let mut Out: BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
-	for (Owner, _) in Registry::Owner_Manifests {
+	for (Owner, _) in Registry::Manifest::Owners::Const {
 		Out.insert(
 			(*Owner).to_string(),
-			Registry::Features()
+			Registry::Feature::Features::Fn()
 				.iter()
 				.filter(|Each| Each.Owner == *Owner)
 				.map(|Each| Each.ID.to_string())
@@ -54,14 +54,14 @@ fn Manifests() -> BBTreeMap<String, Vec<String>> {
 /// A minimal snapshot carrying every registry row and every capability so the
 /// pure invariants can be evaluated without the repository.
 fn Snapshot(Name: &str, Base: &str, Reactor: bool) -> FeatureSnapshot {
-	let Capabilities: BBTreeMap<String, String> = Registry::Capabilities()
+	let Capabilities: BBTreeMap<String, String> = Registry::Capability::Capabilities::Fn()
 		.iter()
 		.map(|Each| (Each.Name.to_string(), Each.Default.to_string()))
 		.collect();
 
 	let mut Features = Vec::new();
 
-	for Row in Registry::Features() {
+	for Row in Registry::Feature::Features::Fn() {
 		let Enabled = Row.Policy == Policy::Default
 			&& Row.Owner == "Mountain"
 			&& Row.Domain != "Route";
@@ -97,7 +97,7 @@ fn Snapshot(Name: &str, Base: &str, Reactor: bool) -> FeatureSnapshot {
 	}
 
 	let Conformance: Vec<::FeatureCore::Model::ConformanceHook> =
-		Registry::Features()
+		Registry::Feature::Features::Fn()
 			.iter()
 			.zip(Features.iter())
 			.filter(|(_, Row)| Row.Enabled)
@@ -168,9 +168,9 @@ fn Core_With_Profiles(Profiles: Vec<FeatureSnapshot>) -> Core {
 
 		Classification: String::new(),
 
-		Features: Registry::Features().iter().map(Feature_Def).collect(),
+		Features: Registry::Feature::Features::Fn().iter().map(Feature_Def).collect(),
 
-		Capabilities: Registry::Capabilities()
+		Capabilities: Registry::Capability::Capabilities::Fn()
 			.iter()
 			.map(Capability_Def)
 			.collect(),
@@ -184,9 +184,9 @@ fn Core_With_Profiles(Profiles: Vec<FeatureSnapshot>) -> Core {
 		Counts: CountsRow {
 			Profiles: Count,
 
-			Features: Registry::Features().len(),
+			Features: Registry::Feature::Features::Fn().len(),
 
-			Capabilities: Registry::Capabilities().len(),
+			Capabilities: Registry::Capability::Capabilities::Fn().len(),
 
 			ReactorProfiles: 0,
 
@@ -203,9 +203,9 @@ fn Core_With_Profiles(Profiles: Vec<FeatureSnapshot>) -> Core {
 
 #[test]
 fn Registry_Declares_Unique_Features_And_Capabilities() {
-	let Features = Registry::Features();
+	let Features = Registry::Feature::Features::Fn();
 
-	let Capabilities = Registry::Capabilities();
+	let Capabilities = Registry::Capability::Capabilities::Fn();
 
 	assert!(!Features.is_empty(), "registry declares features");
 
@@ -223,15 +223,15 @@ fn Registry_Declares_Unique_Features_And_Capabilities() {
 	assert_eq!(Before, IDs.len(), "duplicate (Owner, ID) keys in registry");
 
 	// Cross-owner Cargo names are distinct rows.
-	assert!(Registry::Find_Feature_Of("Mountain", "MistDNS").is_some());
+	assert!(Registry::Feature::Find_Of::Fn("Mountain", "MistDNS").is_some());
 
-	assert!(Registry::Find_Feature_Of("Air", "MistDNS").is_some());
+	assert!(Registry::Feature::Find_Of::Fn("Air", "MistDNS").is_some());
 
-	assert!(Registry::Find_Feature_Of("Rest", "TestStage").is_some());
+	assert!(Registry::Feature::Find_Of::Fn("Rest", "TestStage").is_some());
 
-	assert!(Registry::Find_Feature_Of("Maintain", "TestStage").is_some());
+	assert!(Registry::Feature::Find_Of::Fn("Maintain", "TestStage").is_some());
 
-	assert!(Registry::Find_Feature_Of("Air", "TestStage").is_none());
+	assert!(Registry::Feature::Find_Of::Fn("Air", "TestStage").is_none());
 
 	let mut Names: Vec<&str> =
 		Capabilities.iter().map(|Each| Each.Name).collect();
@@ -250,7 +250,7 @@ fn Registry_Defaults_To_Upstream_TypeScript_Shim() {
 	assert_eq!(Strategy::DEFAULT, Strategy::UpstreamTypeScriptShim);
 
 	assert!(
-		Registry::Features()
+		Registry::Feature::Features::Fn()
 			.iter()
 			.filter(|Each| Each.Strategy == Strategy::UpstreamTypeScriptShim)
 			.count()
@@ -260,7 +260,7 @@ fn Registry_Defaults_To_Upstream_TypeScript_Shim() {
 
 	// Native Rust is reserved for the host boundary, build/control plane and
 	// performance paths: every native row names a reactor/host implementation.
-	for Row in Registry::Features() {
+	for Row in Registry::Feature::Features::Fn() {
 		assert!(
 			!Row.NonReactor.trim().is_empty() && !Row.Reactor.trim().is_empty(),
 			"{}: missing implementation",
@@ -271,11 +271,11 @@ fn Registry_Defaults_To_Upstream_TypeScript_Shim() {
 
 #[test]
 fn Registry_Umbebrella_Members_Are_Reactor_Rows_And_Not_Overlapping() {
-	let Members = Registry::Reactor_Umbrella_Members;
+	let Members = Registry::Reactor::Umbrella_Members::Const;
 
 	assert!(!Members.is_empty(), "umbrella members are declared");
 
-	assert!(Registry::Reactor_Not_Umbrella.is_empty());
+	assert!(Registry::Reactor::Not_Umbrella::Const.is_empty());
 
 	for Promoted in ["ReactorNotificationProgress", "ReactorGitProcess"] {
 		assert!(
@@ -285,7 +285,7 @@ fn Registry_Umbebrella_Members_Are_Reactor_Rows_And_Not_Overlapping() {
 	}
 
 	for Member in Members {
-		let Row = Registry::Find_Feature(Member)
+		let Row = Registry::Feature::Find::Fn(Member)
 			.unwrap_or_else(|| panic!("missing umbrella member {Member}"));
 
 		assert_eq!(Row.Owner, "Mountain");
@@ -295,10 +295,10 @@ fn Registry_Umbebrella_Members_Are_Reactor_Rows_And_Not_Overlapping() {
 			"{Member} must be a Reactor*/BuildOnly row"
 		);
 
-		assert!(!Registry::Reactor_Not_Umbrella.contains(Member));
+		assert!(!Registry::Reactor::Not_Umbrella::Const.contains(Member));
 	}
 
-	let Umbrella = Registry::Find_Feature("ReactorBackend").unwrap();
+	let Umbrella = Registry::Feature::Find::Fn("ReactorBackend").unwrap();
 
 	assert_eq!(Umbrella.Policy, Policy::ReactorUmbrella);
 
@@ -318,23 +318,23 @@ fn Tier_Feature_Mapping_Matches_The_Canonical_Rows() {
 	};
 
 	assert_eq!(
-		Registry::Tier_Feature_Of(Lookup),
+		Registry::Tier::Feature_Of::Fn(Lookup),
 		vec!["MistWebSocket", "MistDNS"]
 	);
 
-	assert!(Registry::Tier_Feature_Of(|_| None).is_empty());
+	assert!(Registry::Tier::Feature_Of::Fn(|_| None).is_empty());
 
 	assert!(
-		!Registry::Tier_Feature_Rows().is_empty(),
+		!Registry::Tier::Feature_Rows::Fn().is_empty(),
 		"tier feature rows are declared"
 	);
 }
 
 #[test]
 fn Validate_Accepts_A_Registry_Shaped_Snapshot_And_Rejects_Drift() {
-	let Features = Registry::Features();
+	let Features = Registry::Feature::Features::Fn();
 
-	let Capabilities = Registry::Capabilities();
+	let Capabilities = Registry::Capability::Capabilities::Fn();
 
 	let Profiles = vec![
 		Snapshot("debug", "debug", false),
@@ -381,12 +381,12 @@ fn Declared_Only_Cocoon_And_Grove_Features_Are_Removed() {
 	// declarations and report-order entries are removed together.
 	for Name in ["cocoon", "grove"] {
 		assert!(
-			Registry::Find_Feature(Name).is_none(),
+			Registry::Feature::Find::Fn(Name).is_none(),
 			"{Name} must not be a declared FeatureCore feature"
 		);
 
 		assert!(
-			!Registry::REPORT_ORDER.contains(&Name),
+			!Registry::Report::Order::Const.contains(&Name),
 			"{Name} must not be in the report order"
 		);
 	}
@@ -408,9 +408,9 @@ fn Graph_Projects_Closure_And_Publishes_Typed_Rows() {
 
 		Classification: String::new(),
 
-		Features: Registry::Features().iter().map(Feature_Def).collect(),
+		Features: Registry::Feature::Features::Fn().iter().map(Feature_Def).collect(),
 
-		Capabilities: Registry::Capabilities()
+		Capabilities: Registry::Capability::Capabilities::Fn()
 			.iter()
 			.map(Capability_Def)
 			.collect(),
@@ -424,9 +424,9 @@ fn Graph_Projects_Closure_And_Publishes_Typed_Rows() {
 		Counts: CountsRow {
 			Profiles: 2,
 
-			Features: Registry::Features().len(),
+			Features: Registry::Feature::Features::Fn().len(),
 
-			Capabilities: Registry::Capabilities().len(),
+			Capabilities: Registry::Capability::Capabilities::Fn().len(),
 
 			ReactorProfiles: 1,
 
@@ -485,7 +485,7 @@ fn Graph_Projects_Closure_And_Publishes_Typed_Rows() {
 
 #[test]
 fn Validate_Rejects_Unknown_Capabilities_And_Disallowed_Values() {
-	let mut Features = Registry::Features().to_vec();
+	let mut Features = Registry::Feature::Features::Fn().to_vec();
 
 	// Synthetic negative-control rows use the canonical `FeatureRow::DEFAULT`
 	// fields; the row constructors are tested in `FeatureCore::Tests` inside
@@ -511,7 +511,7 @@ fn Validate_Rejects_Unknown_Capabilities_And_Disallowed_Values() {
 		..FeatureRow::DEFAULT
 	});
 
-	let Capabilities = Registry::Capabilities();
+	let Capabilities = Registry::Capability::Capabilities::Fn();
 
 	let Profiles = vec![
 		Snapshot("debug", "debug", false),
@@ -554,7 +554,7 @@ fn Validate_Rejects_Unknown_Capabilities_And_Disallowed_Values() {
 		.insert(String::from("NotACapability"), String::from("On"));
 
 	let (Invariants, _) =
-		Validate::Fn(Registry::Features(), Capabilities, &Broken, &Manifests());
+		Validate::Fn(Registry::Feature::Features::Fn(), Capabilities, &Broken, &Manifests());
 
 	let Known = Invariants
 		.iter()
@@ -593,7 +593,7 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 
 	assert!(!Rust.is_empty() && !TypeScript.is_empty());
 
-	for Capability in Registry::Capabilities() {
+	for Capability in Registry::Capability::Capabilities::Fn() {
 		assert!(
 			Rust.contains(Capability.Name),
 			"Rust capability {}",
@@ -660,9 +660,9 @@ fn Compact_Profile_Indices_Round_Trip_Through_FeatureDef() {
 
 		Classification: String::new(),
 
-		Features: Registry::Features().iter().map(Feature_Def).collect(),
+		Features: Registry::Feature::Features::Fn().iter().map(Feature_Def).collect(),
 
-		Capabilities: Registry::Capabilities()
+		Capabilities: Registry::Capability::Capabilities::Fn()
 			.iter()
 			.map(Capability_Def)
 			.collect(),
@@ -676,9 +676,9 @@ fn Compact_Profile_Indices_Round_Trip_Through_FeatureDef() {
 		Counts: CountsRow {
 			Profiles: 2,
 
-			Features: Registry::Features().len(),
+			Features: Registry::Feature::Features::Fn().len(),
 
-			Capabilities: Registry::Capabilities().len(),
+			Capabilities: Registry::Capability::Capabilities::Fn().len(),
 
 			ReactorProfiles: 1,
 
@@ -951,7 +951,7 @@ fn Render_Preserves_Profile_Insertion_Order() {
 
 #[test]
 fn Capability_Strategy_And_Tier_Default_Agree() {
-	let Capabilities = Registry::Capabilities();
+	let Capabilities = Registry::Capability::Capabilities::Fn();
 
 	let Profiles = vec![
 		Snapshot("debug", "debug", false),
@@ -959,7 +959,7 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 	];
 
 	let (Invariants, _) = Validate::Fn(
-		Registry::Features(),
+		Registry::Feature::Features::Fn(),
 		Capabilities,
 		&Profiles,
 		&Manifests(),
@@ -995,7 +995,7 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 	};
 
 	let (Invariants, _) =
-		Validate::Fn(Registry::Features(), &Broken, &Profiles, &Manifests());
+		Validate::Fn(Registry::Feature::Features::Fn(), &Broken, &Profiles, &Manifests());
 
 	let Aligned = Invariants
 		.iter()
@@ -1027,7 +1027,7 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 	};
 
 	let (Invariants, _) =
-		Validate::Fn(Registry::Features(), &Rationale, &Profiles, &Manifests());
+		Validate::Fn(Registry::Feature::Features::Fn(), &Rationale, &Profiles, &Manifests());
 
 	let Aligned = Invariants
 		.iter()
@@ -1054,7 +1054,7 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 	Task_Row.Strategy = Strategy::RustNativeHostBoundary;
 
 	let (Invariants, _) =
-		Validate::Fn(Registry::Features(), &Tasks, &Profiles, &Manifests());
+		Validate::Fn(Registry::Feature::Features::Fn(), &Tasks, &Profiles, &Manifests());
 
 	let Aligned = Invariants
 		.iter()
@@ -1071,7 +1071,7 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 #[test]
 fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver()
 {
-	let Capabilities = Registry::Capabilities();
+	let Capabilities = Registry::Capability::Capabilities::Fn();
 
 	let Gated: Vec<&str> = Capabilities
 		.iter()
@@ -1184,7 +1184,7 @@ fn Service_Plan_And_Surface_Classification_Agree_For_Current_Capabilities() {
 
 	assert_eq!(
 		Rows.iter().map(|Row| Row.Service.as_str()).collect::<Vec<_>>(),
-		Registry::Capabilities()
+		Registry::Capability::Capabilities::Fn()
 			.iter()
 			.map(|Each| Each.Name)
 			.collect::<Vec<_>>(),
@@ -1450,7 +1450,7 @@ fn Route_Policy_Classifies_Restored_Capabilities_And_Tasks_Host() {
 	];
 
 	for Name in Restored {
-		let Capability = Registry::Find_Capability(Name)
+		let Capability = Registry::Capability::Find::Fn(Name)
 			.unwrap_or_else(|| panic!("missing restored capability `{Name}`"));
 
 		for Value in Capability.Values.iter().copied() {
@@ -1497,7 +1497,7 @@ fn Route_Policy_Classifies_Restored_Capabilities_And_Tasks_Host() {
 		}
 	}
 
-	for Capability in Registry::Capabilities() {
+	for Capability in Registry::Capability::Capabilities::Fn() {
 		for Value in Capability.Values.iter().copied() {
 			super::RoutePolicy::Host_Owner(
 				"Tauri",

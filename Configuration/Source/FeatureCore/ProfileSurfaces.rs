@@ -236,7 +236,7 @@ pub fn Profile<'a>(Matrix: &'a Matrix, Name: &str) -> Option<&'a ProfileRow> {
 pub fn Matrix(Root: &Path) -> Result<Matrix, String> {
 	let Snapshots: Vec<FeatureSnapshot> = super::Resolve::All(Root)?;
 
-	let Capabilities: Vec<CapabilityDef> = Registry::Capabilities()
+	let Capabilities: Vec<CapabilityDef> = Registry::Capability::Capabilities::Fn()
 		.iter()
 		.map(::FeatureCore::Model::Capability_Def)
 		.collect();

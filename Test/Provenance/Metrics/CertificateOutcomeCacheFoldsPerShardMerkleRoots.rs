@@ -20,7 +20,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 	let Selector = "Target/Knowledge.redb#Contract.Command";
 
-	let Section = ::Generator::Provenance::Digest::Input(&Root, Selector);
+	let Section = ::Generator::Provenance::Digest::Declared::Input::Fn(&Root, Selector);
 
 	assert_eq!(Section.Kind, "File", "section selector resolves");
 
@@ -50,7 +50,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 	);
 
 	let Check = || {
-		let Resolve = ::Generator::Provenance::Digest::Resolve_Certificate_Row(
+		let Resolve = ::Generator::Provenance::Digest::Certificate::Resolve_Certificate_Row::Fn(
 			&Fresh, &Root,
 		);
 

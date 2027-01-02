@@ -7,20 +7,20 @@
 //!   `Hosted::Stage::Cache` manager (`Manager_Of(Root)`), never in a second
 //!   ledger, store kind or JSON artifact.
 //! - `Session`: memoized input digests for one run. `Row(Declared)` resolves
-//!   one declared path through `Generator::Provenance::Digest::Input` (files,
+//!   one declared path through `Generator::Provenance::Digest::Declared::Input::Fn` (files,
 //!   directories, globs and `Target/Knowledge.redb#<Section>` selectors);
 //!   repeated declarations across checks are hashed once per run.
 //! - `Input_Digest(Root, Inputs)` / `Owner_Digest(Root, Inputs)`: SHA-256 over
 //!   the declared File/Digest inputs and over the declared Owner roots
 //!   (`Registry::Owners` roots), respectively, through
-//!   `Generator::Provenance::Digest::Input` and `Hosted::Stage::Digest_Parts`.
+//!   `Generator::Provenance::Digest::Declared::Input::Fn` and `Hosted::Stage::Digest_Parts`.
 //!   A symbolic declaration (a non-path env/name input) is not cacheable and
 //!   returns an error so the caller always runs the check body.
 //! - `Generator_Digest(Stage, Name, Inputs)`: semantic generator identity from
 //!   the stage, slot name and the ordered declaration kinds and values;
 //!   `Configuration_Digest(Stage, Name, Configuration)` folds the stage,
 //!   schema, slot name and caller options through
-//!   `Generator::Provenance::Digest::Configuration_Digest` (which also folds
+//!   `Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn` (which also folds
 //!   the relevant `LAND_*` environment).
 //! - `Identity(Root, Stage, Name, Inputs, Configuration)`: one
 //!   `Hosted::Stage::Cache::Identity` whose namespace is `Namespace_Of(Stage)`,
@@ -65,7 +65,7 @@
 //!   pass without calling `Body`, a miss or uncached run calls `Body`, only a
 //!   passing outcome is recorded, and the canonical cache status, reason, input
 //!   digest and pass-outcome digest are returned. `Content_Digest(Root, Label,
-//!   Path)` is the one validated `Provenance::Digest::Input` wrapper for
+//!   Path)` is the one validated `Provenance::Digest::Declared::Input::Fn` wrapper for
 //!   content-addressed checks (test files, owner trees, tsconfig projects).
 //! - `Outcomes(Root) -> Vec<Outcome_Row>`: the one read-only shared ledger view
 //!   over `Hosted::Stage::Cache::Manager_Of(Root)` entries whose marker carries
@@ -256,7 +256,7 @@ fn Resolve(Input: &Input_Declaration) -> Result<&'static str, String> {
 		Input_Kind::File | Input_Kind::Digest => Ok(Input.Value),
 
 		Input_Kind::Owner => {
-			::GeneratorRegistry::Owners()
+			::GeneratorRegistry::Owner::Owners::Fn()
 				.iter()
 				.find(|Each| Each.Name == Input.Value)
 				.map(|Each| Each.Root)
@@ -304,7 +304,7 @@ impl Session {
 			}
 		}
 
-		let Row = ::Generator::Provenance::Digest::Input(&self.Root, Declared);
+		let Row = ::Generator::Provenance::Digest::Declared::Input::Fn(&self.Root, Declared);
 
 		let mut Guard =
 			self.Rows.lock().unwrap_or_else(|Each| Each.into_inner());
@@ -479,7 +479,7 @@ impl Session {
 
 /// The plain path-like declared inputs of every generation-ledger row whose
 /// `Gate` is `Name`, in registry order and without duplicates. Annotated
-/// inputs are cleaned the same way `Generator::Provenance::Digest::Clean`
+/// inputs are cleaned the same way `Generator::Provenance::Digest::Declared::Clean::Fn`
 /// cleans them; symbolic names, env values and `::`/space-only prose entries
 /// are skipped so they cannot make the digest uncacheable.
 pub fn Related_Inputs(Name: &str) -> Vec<&'static str> {
@@ -506,7 +506,7 @@ pub fn Related_Inputs(Name: &str) -> Vec<&'static str> {
 		Out.push(Input);
 	};
 
-	for Each in ::GeneratorRegistry::Generators() {
+	for Each in ::GeneratorRegistry::Generator::Generators::Fn() {
 		if Each.Gate == Name {
 			for Input in Each.Inputs {
 				Push(Input);
@@ -514,7 +514,7 @@ pub fn Related_Inputs(Name: &str) -> Vec<&'static str> {
 		}
 	}
 
-	for Each in ::GeneratorRegistry::Derivations() {
+	for Each in ::GeneratorRegistry::Derivation::Derivations::Fn() {
 		if Each.Ledger.Gate == Name {
 			for Input in Each.Ledger.Inputs {
 				Push(Input);
@@ -522,7 +522,7 @@ pub fn Related_Inputs(Name: &str) -> Vec<&'static str> {
 		}
 	}
 
-	for Each in ::GeneratorRegistry::Other_Artifacts() {
+	for Each in ::GeneratorRegistry::Artifact::Other_Artifacts::Fn() {
 		if Each.Ledger.Gate == Name {
 			for Input in Each.Ledger.Inputs {
 				Push(Input);
@@ -553,7 +553,7 @@ pub fn Related_Outputs(Name: &str) -> Vec<&'static str> {
 		Out.push(Output);
 	};
 
-	for Each in ::GeneratorRegistry::Generators() {
+	for Each in ::GeneratorRegistry::Generator::Generators::Fn() {
 		if Each.Gate == Name {
 			for Output in Each.Outputs {
 				Push(Output);
@@ -561,7 +561,7 @@ pub fn Related_Outputs(Name: &str) -> Vec<&'static str> {
 		}
 	}
 
-	for Each in ::GeneratorRegistry::Derivations() {
+	for Each in ::GeneratorRegistry::Derivation::Derivations::Fn() {
 		if Each.Ledger.Gate == Name {
 			for Output in Each.Ledger.Outputs {
 				Push(Output);
@@ -569,7 +569,7 @@ pub fn Related_Outputs(Name: &str) -> Vec<&'static str> {
 		}
 	}
 
-	for Each in ::GeneratorRegistry::Other_Artifacts() {
+	for Each in ::GeneratorRegistry::Artifact::Other_Artifacts::Fn() {
 		if Each.Ledger.Gate == Name {
 			for Output in Each.Ledger.Outputs {
 				Push(Output);
@@ -601,19 +601,19 @@ pub fn All_Ledger_Outputs() -> Vec<&'static str> {
 		Out.push(Output);
 	};
 
-	for Each in ::GeneratorRegistry::Generators() {
+	for Each in ::GeneratorRegistry::Generator::Generators::Fn() {
 		for Output in Each.Outputs {
 			Push(Output);
 		}
 	}
 
-	for Each in ::GeneratorRegistry::Derivations() {
+	for Each in ::GeneratorRegistry::Derivation::Derivations::Fn() {
 		for Output in Each.Ledger.Outputs {
 			Push(Output);
 		}
 	}
 
-	for Each in ::GeneratorRegistry::Other_Artifacts() {
+	for Each in ::GeneratorRegistry::Artifact::Other_Artifacts::Fn() {
 		for Output in Each.Ledger.Outputs {
 			Push(Output);
 		}
@@ -702,7 +702,7 @@ pub fn Configuration_Digest(
 
 	Pairs.extend_from_slice(Configuration);
 
-	::Generator::Provenance::Digest::Configuration_Digest(&Pairs)
+	::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&Pairs)
 }
 
 /// Build one cache identity from explicit semantic digests.
@@ -1357,7 +1357,7 @@ pub fn Content_Digest(
 
 	Path: &str,
 ) -> Result<Hosted::Certificate::DigestRow, String> {
-	let Row = ::Generator::Provenance::Digest::Input(Root, Path);
+	let Row = ::Generator::Provenance::Digest::Declared::Input::Fn(Root, Path);
 
 	if Row.Kind == "Symbolic" || Row.Kind == "Missing" {
 		return Err(format!(
@@ -1770,7 +1770,7 @@ pub const Generic_Prune_Excluded_Namespaces: &[&str] = &[
 pub const Cross_Owner_Prefixes: &[&str] = &[
 	"Element/Maintain/Configuration/Source/Registry.rs",
 	"Element/Maintain/Configuration/Source/Registry",
-	"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+	"Element/Maintain/GeneratorRegistry/Source",
 	"Element/Maintain/GeneratorRegistry",
 	"Element/Maintain/ValidateModel/Source",
 	"Element/Maintain/ValidateModel/Cargo.toml",
@@ -2871,4 +2871,5 @@ pub fn Reset_Prune_State() {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use ::GeneratorRegistry::{Input_Declaration, Input_Kind};
+use ::GeneratorRegistry::Input::Input_Declaration::Struct as Input_Declaration;
+use ::GeneratorRegistry::Input::Input_Kind::Enum as Input_Kind;

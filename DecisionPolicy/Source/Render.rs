@@ -98,11 +98,39 @@ fn Row_Kind(Out: &mut String, Name: &str) {
 	);
 }
 
+/// JSDoc module header emitted before the rendered TypeScript body.
+const TypeScript_Header: &str = r#"/**
+ * # Common/TypeScript/Generated/DecisionPolicy/DecisionPolicy.ts: generated operation-class timeout and retry decision policy.
+ *
+ * @module Common/TypeScript/Generated/DecisionPolicy/DecisionPolicy
+ *
+ * ## Contract
+ *
+ * - `OperationClassDecision` types one row; `OperationClasses` maps each operation-class name to its timeout and retry budget in milliseconds and the reason the budget holds.
+ * - `LookupOperationClass` returns `undefined` for an unknown class; `ResolveOperationClass` throws `Unknown operation class: <Class>` for an unknown class and returns the row otherwise.
+ * - Generated from the authored operation-class policy rows by `Maintain DecisionPolicy`; never edit by hand.
+ *
+ * ## Limits
+ *
+ * - Data and thin lookup helpers only; consumers own the decision-policy semantics over the rows.
+ * - Feature, capability and profile-capability defaults are not emitted here; they live in their own generated projections.
+ */
+
+"#;
+
 /// Render the TypeScript projection consumed by Sky/Wind.
 pub fn TypeScript(Output: &Output) -> String {
-	let mut Out = String::new();
+	let mut Banner = Header(Output);
 
-	Out.push_str(&Header(Output));
+	while Banner.ends_with('\n') {
+		Banner.pop();
+	}
+
+	let mut Out = Banner;
+
+	Out.push('\n');
+
+	Out.push_str(TypeScript_Header);
 
 	Out.push_str(Common::Generated::TS_Container_Import);
 
