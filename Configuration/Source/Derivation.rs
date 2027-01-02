@@ -30,8 +30,6 @@
 
 pub mod Catalog;
 
-pub mod Conformance;
-
 pub mod Functionality;
 
 pub mod GroveAPIBridge;
@@ -46,8 +44,6 @@ pub mod RestFacts;
 pub mod Session;
 
 pub mod ServiceGraph;
-
-pub mod SelfSolution;
 
 pub mod SourceInventory;
 

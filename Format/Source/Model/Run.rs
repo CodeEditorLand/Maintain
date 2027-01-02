@@ -8,7 +8,7 @@
 //! - `MUST` filter the finished walk once rather than re-walk for `--Only`
 //!   (mechanism: `Tree::Fn` then `Filter::Fn`).
 //! - `MUST` run the line-ending pass before every other native pass (mechanism:
-//!   `Native::Fn` splits `Dos2Unix` targets first).
+//!   `Native::Fn` runs the declared native phase `0` over the whole list first).
 //! - `MUST NOT` run a native or external pass or write anything when `DryRun`
 //!   is true (mechanism: `match DryRun` returns from the `true` arm after
 //!   `Show::Fn`).
@@ -45,7 +45,7 @@
 
 mod Filter;
 
-mod Native;
+pub(crate) mod Native;
 
 mod External;
 

@@ -2,22 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: The word a line prints for one pass: the word `--Only` accepts.
+//! - `Fn`: The word a line prints for one pass: the word `--Only` accepts, read
+//!   from the `Name` column of the pass declaration row (`Kind::Pass::Rows`).
 //!
 //! ## Limits
 //!
 //! - One leaf of `Format::Model::Show`; the parent module owns the shared
-//!   contract.
+//!   contract. The row column and clap's `#[value(name)]` come from the same
+//!   declaration literal.
 
 /// The word a line prints for one pass: the word `--Only` accepts.
 pub fn Fn(Pass: &Kind::FormatKindEnum) -> String {
-	match Pass.to_possible_value() {
-		Some(Each) => Each.get_name().to_string(),
+	match Pass.Row() {
+		Some(Each) => Each.Name.to_string(),
 
 		None => String::new(),
 	}
 }
-
-use clap::ValueEnum;
 
 use crate::Kind;

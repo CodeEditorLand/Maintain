@@ -8,8 +8,9 @@
 //!   changed path.
 //! - `MUST` print a count for all six passes in the fixed `Order::Const`
 //!   (mechanism: loop over `Order::Const`).
-//! - `MUST` name each pass with the clap value name `--Only` accepts
-//!   (mechanism: `Name::Fn` calls `to_possible_value().get_name()`).
+//! - `MUST` name each pass with its declaration row name, the literal `--Only`
+//!   accepts (mechanism: `Name::Fn` reads `Pass::Row().Name`, the same literal
+//!   clap's `#[value(name)]` comes from).
 //! - `MUST NOT` print per-file rows when `Detailed` is false (mechanism: `match
 //!   Detailed` false arm).
 //! - Refuses a second name table or a judgement about the run (mechanism: every
@@ -41,11 +42,11 @@ mod Name;
 /// run passes `true`, and so does a run that is about to report a failure; a
 /// clean run passes `false` and omits the per-file rows.
 pub fn Fn(Report: &Report::ModelReportRow, Detailed: bool) {
-	for Each in crate::Model::Show::Order::Const {
+	for Each in crate::Model::Show::Order::Const.iter() {
 		println!(
 			"kind\t{}\t{}",
-			crate::Model::Show::Name::Fn(&Each),
-			crate::Model::Show::Tally::Fn(&Report.Targets, Each)
+			crate::Model::Show::Name::Fn(Each),
+			crate::Model::Show::Tally::Fn(&Report.Targets, *Each)
 		);
 	}
 

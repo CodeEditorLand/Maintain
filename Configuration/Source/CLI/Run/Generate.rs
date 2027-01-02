@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the generate handlers: `Codegen`, `Derive`, `Documentation`,
-//!   `Eliminate`, `Format`, `Icon`, `Implementation`, `Manual`, `Substitute`,
-//!   `Template` and `TypeCheck`.
+//!   `Eliminate`, `Format`, `Icon`, `Manual`, `Substitute`, `Template` and
+//!   `TypeCheck`.
 //!
 //! ## Limits
 //!
@@ -16,8 +16,6 @@ pub mod AssetTables;
 pub mod Codegen;
 
 pub mod CommandWire;
-
-pub mod ContributionGraph;
 
 pub mod DecisionPolicy;
 
@@ -44,8 +42,6 @@ pub mod FeatureCoverage;
 pub mod FeatureMatrix;
 
 pub mod Icon;
-
-pub mod Implementation;
 
 pub mod KnowledgeDCE;
 

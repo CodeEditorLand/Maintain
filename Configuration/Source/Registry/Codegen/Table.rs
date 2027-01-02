@@ -137,7 +137,5 @@ Define_Codegen_Verb_Table! {
 
 		Route, "Route", "Emit Cocoon's route-policy table and Wind's route catalog and presets from the Common route table.", Some(25), "", Route,
 
-		Framework, "Framework", "Emit the human-readable framework register document from the Carrier framework descriptor rows.", Some(26), "", Framework,
-
 		WindBridge, "WindBridge", "Emit the Wind bridge tile and redirect projections from the Common WindBridge schema.", Some(28), "", WindBridge,
 }

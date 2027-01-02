@@ -8,8 +8,10 @@
 //!   (including `#[path = "..."]`) against the scanned file set, and emits one
 //!   `ModuleRow` per inline/out-of-line/macro-generated module, one
 //!   `DeclarationRow` per struct/enum/trait/type alias/union and per declaration
-//!   macro, and one `TestRow` per `#[test]` function (including macro-generated
-//!   tests).
+//!   macro, one `ItemRow` per non-test function/const/static item, one
+//!   `ImportRow`/`ExportRow` per `use`/`extern crate` binding (public
+//!   re-exports included), and one `TestRow` per `#[test]` function (including
+//!   macro-generated tests).
 //! - Item-position declaration macros are expanded through the typed
 //!   `Rust::Macros` contract table; an unknown `Define_*` macro or a malformed
 //!   contract argument is refused; other item macros are expression/
@@ -23,6 +25,8 @@
 //! - Rust item/module/type declarations only; docs, comments and function
 //!   bodies do not declare inventory types.
 
+pub mod Imports;
+
 pub mod Macros;
 
 /// Parsed rows of one Rust source file.
@@ -31,6 +35,9 @@ pub struct Parsed {
 	pub Modules: Vec<ModuleRow::Struct>,
 	pub Declarations: Vec<DeclarationRow::Struct>,
 	pub Tests: Vec<TestRow::Struct>,
+	pub Items: Vec<ItemRow::Struct>,
+	pub Imports: Vec<ImportRow::Struct>,
+	pub Exports: Vec<ExportRow::Struct>,
 }
 
 /// Parse one Rust file into module, declaration and test rows.
@@ -177,7 +184,73 @@ fn Collect_Items(
 						Line: Start,
 						Digest: Paths::Line_Span_Digest(Source, Start, End),
 					});
+				} else {
+					Push_Item(
+						Out,
+						Path,
+						Crate,
+						Module,
+						&Declared.sig.ident.to_string(),
+						ItemKind::Enum::Function,
+						Origin,
+						Source,
+						Declared.span(),
+					);
 				}
+			},
+
+			syn::Item::Const(Declared) => {
+				Push_Item(
+					Out,
+					Path,
+					Crate,
+					Module,
+					&Declared.ident.to_string(),
+					ItemKind::Enum::Const,
+					Origin,
+					Source,
+					Declared.span(),
+				);
+			},
+
+			syn::Item::Static(Declared) => {
+				Push_Item(
+					Out,
+					Path,
+					Crate,
+					Module,
+					&Declared.ident.to_string(),
+					ItemKind::Enum::Static,
+					Origin,
+					Source,
+					Declared.span(),
+				);
+			},
+
+			syn::Item::Use(Declared) => {
+				let (Imports, Exports) = Imports::Use(
+					Declared,
+					Path,
+					Crate,
+					Module,
+					Origin,
+					Source,
+				);
+
+				Out.Imports.extend(Imports);
+
+				Out.Exports.extend(Exports);
+			},
+
+			syn::Item::ExternCrate(Declared) => {
+				Out.Imports.push(Imports::Extern(
+					Declared,
+					Path,
+					Crate,
+					Module,
+					Origin,
+					Source,
+				));
 			},
 
 			syn::Item::Mod(Declared) => {
@@ -275,6 +348,33 @@ fn Collect_Items(
 	}
 
 	Ok(())
+}
+
+fn Push_Item(
+	Out: &mut Parsed,
+	Path: &str,
+	Crate: &str,
+	Module: &str,
+	Name: &str,
+	Kind: ItemKind::Enum,
+	Origin: DeclarationOrigin::Enum,
+	Source: &str,
+	Span: proc_macro2::Span,
+) {
+	let (Start, End) = Span_Lines(Span);
+
+	Out.Items.push(ItemRow::Struct {
+		TypeID: Paths::TypeID(Crate, Module, Name),
+		Name: Name.to_string(),
+		Crate: Crate.to_string(),
+		Module: Module.to_string(),
+		Path: Path.to_string(),
+		Item: Kind,
+		Origin,
+		Language: Language::Enum::Rust,
+		Digest: Paths::Line_Span_Digest(Source, Start, End),
+		Line: Start,
+	});
 }
 
 fn Push_Declaration(
@@ -436,6 +536,16 @@ use bbtree::unsync::BBTreeSet;
 use syn::spanned::Spanned;
 
 use Common::Ontology::Migration::Entry::{DeclarationKind, DeclarationOrigin};
-use Common::Ontology::Migration::Inventory::{DeclarationRow, Language, ModuleRow, TestKind, TestRow};
+use Common::Ontology::Migration::Inventory::{
+	DeclarationRow,
+	ExportRow,
+	ImportRow,
+	ItemKind,
+	ItemRow,
+	Language,
+	ModuleRow,
+	TestKind,
+	TestRow,
+};
 
 use super::Paths;

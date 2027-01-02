@@ -6,8 +6,11 @@
 //!   files read, prune `Exclusion::Prune::Fn` names, `Exclusion::Suffix::Fn`
 //!   suffixes and `Exclusion::Vendored::Fn`
 //!   `Dependency/<Vendor>/Dependency/<Fork>` paths, skip generated files, add
-//!   each file's `Dispatch` pass, a `Markdown` pass for Markdown files, and
-//!   `Dos2Unix`, then sort by path.
+//!   the `Dispatch` owned pass and every pass row of `Kind::Pass::Rows` whose
+//!   `Pairing` adds it (the `Markdown` row beside `md`/`markdown`, the
+//!   `Dos2Unix` row for every file), then sort by path.
+//! - `MUST` derive the paired passes from the pass declaration rows rather than
+//!   naming a pass here (mechanism: the `Kind::Pass::Rows` loop over `Pairing`).
 //! - `MUST` exclude a file whose head carries the generator stamp from every
 //!   pass, including `Dos2Unix` (mechanism: `Generated::Fn` early return).
 //! - `MUST` prune `node_modules`, `Target`, `Generated`, `bin`, `dist`, `.git`
@@ -68,7 +71,7 @@ pub fn Fn(LandRoot: &Path) -> ErrorResultType<Vec<Target::Struct>> {
 
 	// Every file is one bounded head read and one path classification, so the
 	// targets are built on the pool and merged in walk order; the stable sort
-	// below keeps a Markdown file's two passes in the order they were pushed.
+	// below keeps a file's passes in the order the rows pair them.
 	let PerFile: Vec<Vec<Target::Struct>> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Walk.Paths,
 		|At: &std::path::PathBuf| -> ErrorResultType<Vec<Target::Struct>> {
@@ -83,41 +86,43 @@ pub fn Fn(LandRoot: &Path) -> ErrorResultType<Vec<Target::Struct>> {
 				return Ok(Out);
 			}
 
-			match Dispatch::Fn(At) {
-				Some(Pass) => {
+			let Owner = Dispatch::Fn(At);
+
+			let Extension = At.extension().and_then(|Each| Each.to_str());
+
+			// Every paired pass is declared beside its row: the line-ending pass
+			// pairs with every file and the Markdown table pass pairs beside the
+			// owning pass when the raw extension is `md` or `markdown` (the exact
+			// match the walk has always used, so `.MD` takes Prettier and the
+			// line-ending pass only).
+			for Row in crate::Kind::Pass::Rows {
+				let Wanted = match &Row.Pairing {
+					crate::Kind::Pass::Pairing::Owned => match Owner {
+						Some(Pass) => Pass == Row.Kind,
+
+						None => false,
+					},
+
+					crate::Kind::Pass::Pairing::EveryFile => true,
+
+					crate::Kind::Pass::Pairing::Beside(Extensions) => {
+						match (Owner.is_some(), Extension) {
+							(true, Some(Name)) => {
+								Extensions.contains(&Name)
+							},
+
+							_ => false,
+						}
+					},
+				};
+
+				if Wanted {
 					Out.push(Target::Struct {
-						Kind: Pass,
+						Kind: Row.Kind,
 						Path: At.to_path_buf(),
 					});
-
-					match Pass {
-						Kind::FormatKindEnum::Prettier => {
-							match (At)
-								.extension()
-								.and_then(|Each| Each.to_str())
-							{
-								Some("md") | Some("markdown") => {
-									Out.push(Target::Struct {
-										Kind: Kind::FormatKindEnum::Markdown,
-										Path: At.to_path_buf(),
-									});
-								},
-
-								_ => {},
-							}
-						},
-
-						_ => {},
-					}
-				},
-
-				None => {},
+				}
 			}
-
-			Out.push(Target::Struct {
-				Kind: Kind::FormatKindEnum::Dos2Unix,
-				Path: At.to_path_buf(),
-			});
 
 			Ok(Out)
 		},
@@ -144,6 +149,5 @@ use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{
 	Context::{Dispatch, Generated},
-	Kind,
 	Target,
 };

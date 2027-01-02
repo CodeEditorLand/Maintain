@@ -62,8 +62,6 @@ pub mod Fact_Derived_Keys;
 
 pub mod Facts;
 
-pub mod Framework_Register;
-
 pub mod Functionality_Registry;
 
 pub mod Generated_Projection_Freshness;
@@ -103,8 +101,6 @@ pub mod Surface_Descriptor;
 pub mod Surface_Capability;
 
 pub mod Runtime_Ts;
-
-pub mod Self_Solution;
 
 pub mod Session_Scope;
 
