@@ -16,5 +16,3 @@ pub mod Gate;
 pub mod Gates;
 
 pub(crate) mod Inputs;
-
-
