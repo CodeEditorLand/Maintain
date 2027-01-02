@@ -1072,7 +1072,7 @@ pub fn Check_Mountain_Features(
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Host_Facts {
 	/// Capability/permission errors from
-	/// `Tools::TauriSurface::ValidateRepository`.
+	/// `Tools::TauriSurface::Validation::Repository::Fn`.
 	pub Capability_Errors: Vec<String>,
 
 	/// Plugin-declaration errors from `Validate::Check::Tauri_Config`.

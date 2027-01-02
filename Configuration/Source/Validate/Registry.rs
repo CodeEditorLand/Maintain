@@ -52,7 +52,7 @@ pub(crate) fn Service_Graph(
 pub(crate) fn Tool_Tauri_Surface(
 	Options: &Options::ValidateModelOptionsRow,
 ) -> Report::Report {
-	crate::Tools::TauriSurface::Check(&Options.Root_Path())
+	crate::Tools::TauriSurface::Validation::Check::Fn(&Options.Root_Path())
 }
 
 pub(crate) fn Tool_Tauri_Scripts(

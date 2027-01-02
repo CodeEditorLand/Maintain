@@ -105,7 +105,7 @@ pub(crate) fn Fn(
 /// When `LAND_TAURI_PROFILE_ACL=1` is set for the build, inline the active
 /// profile's capability (derived fresh from the canonical profile/feature,
 /// handler, descriptor and CSP sources through
-/// `Tools::TauriSurface::ProfileProjectionFor`) into
+/// `Tools::TauriSurface::Profile::Projection::For::Fn`) into
 /// `app.security.capabilities`. Tauri then resolves only that capability for
 /// the build instead of every file in `capabilities/`, so the embedded ACL
 /// grants only the commands active under this profile's features.
@@ -125,11 +125,11 @@ fn Apply_Profile_Capability(
 	let Flag = |Value: &str| matches!(Value, "1" | "true" | "TRUE" | "True");
 
 	if !(Environment
-		.get(crate::Tools::TauriSurface::PROFILE_ACL_ENV)
+		.get(crate::Tools::TauriSurface::Constant::Profile::AclEnvironment::Const)
 		.map(|Value| Flag(Value.as_str()))
 		.unwrap_or(false)
 		|| Hosted::Environment::Read::String(
-			crate::Tools::TauriSurface::PROFILE_ACL_ENV,
+			crate::Tools::TauriSurface::Constant::Profile::AclEnvironment::Const,
 		)
 		.map(|Value| Flag(Value.as_str()))
 		.unwrap_or(false))
@@ -145,12 +145,12 @@ fn Apply_Profile_Capability(
 			format!(
 				"TauriConfigOverride: {} requires LandBundleProfile in the build environment",
 
-				crate::Tools::TauriSurface::PROFILE_ACL_ENV
+				crate::Tools::TauriSurface::Constant::Profile::AclEnvironment::Const
 			)
 		})?;
 
 	let Projection =
-		crate::Tools::TauriSurface::ProfileProjectionFor(CWD, &Profile)
+		crate::Tools::TauriSurface::Profile::Projection::For::Fn(CWD, &Profile)
 			.map_err(|Cause| format!("TauriConfigOverride: {Cause}"))?;
 
 	let mut Capability: serde_json::Value =

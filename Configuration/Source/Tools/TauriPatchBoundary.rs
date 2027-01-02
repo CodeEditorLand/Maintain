@@ -629,7 +629,8 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 	// already derives those required permissions and rejects unused grants;
 	// demanding a prefix for an unused plugin would contradict that minimality
 	// invariant.
-	let RequiredWebviewPermissions = TauriSurface::RenderArtifacts(Root)
+	let RequiredWebviewPermissions =
+		TauriSurface::Surface::Render::All::Fn(Root)
 		.map(|Rendered| Rendered.Required)
 		.unwrap_or_default();
 
@@ -677,9 +678,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 		"{MOUNTAIN}/Configuration/Source/Binary/Main/Entry/Window/Build.rs"
 	);
 
-	match TauriSurface::ResolveRegisteredCommands(Root, &[CommandSource]) {
+	match TauriSurface::Command::Resolve::Fn(Root, &[CommandSource]) {
 		Ok(Commands) => {
-			let Allowed = TauriSurface::ParsePermissionsTOML(&Read(&format!(
+			let Allowed = TauriSurface::Permission::Parse::PermissionsTOML::Fn(&Read(&format!(
 				"{MOUNTAIN}/permissions/default.toml"
 			)))
 			.map(|Parsed| Parsed.Allow)

@@ -47,7 +47,7 @@ pub enum Verb {
 	TauriSurface {
 		/// The surface operation to run.
 		#[command(subcommand)]
-		Operation: crate::Tools::TauriSurface::Verb::TauriSurfaceVerbEnum,
+		Operation: crate::Tools::TauriSurface::Verb::Enum::Enum,
 	},
 
 	/// Check embedded Tauri runtime scripts: tracking, placeholders, OXC parse.
@@ -114,14 +114,14 @@ pub fn Fn(
 			// is read-only and refuses stale facts with the regeneration
 			// instruction.
 			match &Operation {
-				crate::Tools::TauriSurface::Verb::TauriSurfaceVerbEnum::Generate {
+				crate::Tools::TauriSurface::Verb::Enum::Enum::Generate {
 					Check: true,
 				} => {
 					::Facts::Ensure::Check(&Root)
 						.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 				},
 
-				crate::Tools::TauriSurface::Verb::TauriSurfaceVerbEnum::Generate {
+				crate::Tools::TauriSurface::Verb::Enum::Enum::Generate {
 					Check: false,
 				} => {
 					::Facts::Ensure::Auto(&Root)
@@ -134,7 +134,7 @@ pub fn Fn(
 				},
 			}
 
-			match crate::Tools::TauriSurface::Run(&Root, Operation) {
+			match crate::Tools::TauriSurface::Operation::Run::Fn(&Root, Operation) {
 				Ok(0) => Ok(()),
 
 				Ok(Code) => std::process::exit(Code),
