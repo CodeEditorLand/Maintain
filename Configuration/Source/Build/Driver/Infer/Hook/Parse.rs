@@ -3,9 +3,9 @@
 /// The `parse` hook: run `Rest Fact` (one OXC walk over the pinned source
 /// writing the fact tables), then digest the pass over the profile.
 pub(crate) fn Fn(Context: &Context) -> Result<Outcome, String> {
-	Run_Rest(Context, &[Rest::CLI::Parser::Registry::Fact])?;
+	Run_Rest(Context, &[Rest::CLI::Parser::Registry::Fact::Const])?;
 
-	let Label = format!("Rest {}", Rest::CLI::Parser::Registry::Fact);
+	let Label = format!("Rest {}", Rest::CLI::Parser::Registry::Fact::Const);
 
 	Ok(Outcome {
 		Command: Label.clone(),

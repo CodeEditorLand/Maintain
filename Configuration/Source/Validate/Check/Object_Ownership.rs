@@ -11,8 +11,10 @@
 //! - Verifies both generated projections
 //!   (`Element/Common/Configuration/Source/Generated/ObjectOwnership.rs` and
 //!   `Element/Common/TypeScript/Generated/ObjectOwnership.ts`) equal
-//!   `Common::ObjectOwnership::Render::{Rust, TypeScript}`; a missing or stale
-//!   file is an `Error` naming the regeneration command.
+//!   `Common::ObjectOwnership::Render::{Rust, TypeScript}`; the exact-fresh
+//!   path accepts the derived SourceInventory `FileRow` digest/byte-length
+//!   facts, and missing or stale files fall back to the canonical file read so
+//!   the `Error` still names the regeneration command.
 //! - Command-id uniqueness gate: the generated command catalogue
 //!   `Element/Mountain/Configuration/Generated/Rest/Commands.rs` must carry
 //!   unique `(ID, Side)` pairs (the emitter deduplicates by that pair, so one
@@ -83,8 +85,28 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		),
 	];
 
+	let Snapshot = crate::Derivation::SourceInventory::Query::Snapshot(&Root).ok();
+
 	for (Path, Expected) in Generated {
-		match Hosted::Scan::File::Text(&Root.join(Path)) {
+		let Fresh_From_Facts = match Snapshot.as_ref() {
+			Some(Snapshot) => {
+				crate::Derivation::SourceInventory::Query::File_Matches_Text(
+					Snapshot,
+					Path,
+					Expected.as_str(),
+				) == Some(true)
+			},
+
+			None => false,
+		};
+
+		let Committed = if Fresh_From_Facts {
+			Ok(std::sync::Arc::<str>::from(Expected.as_str()))
+		} else {
+			Hosted::Scan::File::Text(&Root.join(Path))
+		};
+
+		match Committed {
 			Ok(Actual) if Actual.as_ref() == Expected.as_str() => Out.Pass(
 				"generated-fresh",
 

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct<'a>` implements `Hosted::Certificate::Resolver` over one read-only
+//! - `Struct<'a>` implements `Hosted::Certificate::Resolver::Resolver` over one read-only
 //!   `Store::Derived::Read::Snapshot` (optional) and `Root`:
 //!   `Resolve` answers `File`/`Section` rows through
 //!   `Section::Digest::Fn(Root, Row.Path, Snapshot)` (derived sections, store
@@ -109,7 +109,7 @@ impl<'a> Struct<'a> {
 	}
 }
 
-impl<'a> Hosted::Certificate::Resolver for Struct<'a> {
+impl<'a> Hosted::Certificate::Resolver::Resolver for Struct<'a> {
 	fn Resolve(
 		&self,
 

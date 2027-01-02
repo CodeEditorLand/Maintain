@@ -8,7 +8,7 @@
 //!   `Derived_Resolver::Owned` is its owning single-certificate view.
 //! - `Fresh_Certificate::Fn`, `Fresh_Certificate_With::Fn` and
 //!   `Fresh_Certificate_Session::Fn` verify certificate freshness through
-//!   `Hosted::Certificate::Fresh`/`Fresh_With`/`Fresh_With_Session`.
+//!   `Hosted::Certificate::Fresh::Fn`/`Fresh::With`/`Fresh::With_Session`.
 //! - `Resolve_Certificate_Row::Fn` and `Resolve_Certificate_Row_With::Fn` are
 //!   thin resolver views over `Derived_Resolver` for non-canonical certificate
 //!   rows; `Certificate_Uses_Derived::Fn` reports whether a certificate names a

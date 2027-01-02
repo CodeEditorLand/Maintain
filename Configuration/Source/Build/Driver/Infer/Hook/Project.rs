@@ -3,9 +3,9 @@
 /// The `project` hook: run `Rest Model` (re-emit the Element's projections
 /// from the store), then digest the pass over the profile.
 pub(crate) fn Fn(Context: &Context) -> Result<Outcome, String> {
-	Run_Rest(Context, &[Rest::CLI::Parser::Registry::Model])?;
+	Run_Rest(Context, &[Rest::CLI::Parser::Registry::Model::Const])?;
 
-	let Label = format!("Rest {}", Rest::CLI::Parser::Registry::Model);
+	let Label = format!("Rest {}", Rest::CLI::Parser::Registry::Model::Const);
 
 	Ok(Outcome {
 		Command: Label.clone(),

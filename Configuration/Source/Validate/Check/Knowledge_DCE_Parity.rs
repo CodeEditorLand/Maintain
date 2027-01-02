@@ -17,6 +17,10 @@
 //!   `Certificate.Counts`.
 //! - `MUST NOT` write; the knowledge-DCE machine is the only writer and the
 //!   store rows are its only plan/state artifact.
+//! - The recomputed `RouteDispatch.ts` and `Certificate.Inputs` exact-freshness
+//!   rows consume the derived SourceInventory file digest/byte-length facts when
+//!   the snapshot is available and fall back to the canonical reads for missing
+//!   or stale diagnostics.
 //! - Skips cleanly (info) when both the certificate and the stored plan rows
 //!   are absent.
 //!
@@ -403,9 +407,22 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		);
 	}
 
-	let Route_Path = Root.join(Route_Dispatch_Relative);
+	let Snapshot = crate::Derivation::SourceInventory::Query::Snapshot(&Root).ok();
 
-	let Route_Text = Read_Text(&Route_Path).ok();
+	let Route_Text = if Snapshot
+		.as_ref()
+		.and_then(|Snapshot| {
+			crate::Derivation::SourceInventory::Query::File_Matches_Text(
+				Snapshot,
+				Route_Dispatch_Relative,
+				Recomputed.Texts.RouteDispatch.as_str(),
+			)
+		}) == Some(true)
+	{
+		Some(Recomputed.Texts.RouteDispatch.clone())
+	} else {
+		Read_Text(&Root.join(Route_Dispatch_Relative)).ok()
+	};
 
 	Report.Check(
 		"RouteDispatch.ts equals the recomputed helper",
@@ -453,6 +470,18 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		let Expected = Hosted::JSON::Field::Str::Fn(Row, "SHA256")
 			.unwrap_or("")
 			.to_lowercase();
+
+		let Fresh_From_Facts = match Snapshot.as_ref().and_then(|Snapshot| {
+			crate::Derivation::SourceInventory::Query::File_Digest(Snapshot, Relative)
+		}) {
+			Some((Digest, _)) => Digest == Expected.as_str(),
+
+			None => false,
+		};
+
+		if Fresh_From_Facts {
+			continue;
+		}
 
 		match SHA256_File(&Root.join(Relative)) {
 			Ok(Actual) => {

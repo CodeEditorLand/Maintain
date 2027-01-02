@@ -5,7 +5,7 @@
 //! - `Fn::Fn(LandRoot:&Path) -> Type<Artefact::SyncArtefact>`: walk the
 //!   Mountain handler tree, read every handler export (`pub async fn handle_*`,
 //!   and the ARRT `pub [async] fn Fn` / `Route` exports classified by
-//!   dispatcher-derived pins and vocabulary/channel resolution) through
+//!   Descriptor-derived handler-target pins and vocabulary/channel resolution) through
 //!   `DeriveHandler::Handler::Extract::Read::Join::Fn`, sort the rows by wire
 //!   name and render the typed Rust `HandlerRegistry.rs` table; the same
 //!   artefact also carries the derived `WIRE_OWNERS` per-wire owner
@@ -26,7 +26,7 @@
 //!
 //! ## Limits
 //!
-//! - The ARRT wire name resolves through dispatcher-derived pins
+//! - The ARRT wire name resolves through Descriptor-derived handler-target pins
 //!   (`Extract::Record::Dispatch::Pins`, Common Descriptor handler targets)
 //!   first, then
 //!   `Store::Foundation::Vocabulary::IPC` and `Common::IPC::Channel` by

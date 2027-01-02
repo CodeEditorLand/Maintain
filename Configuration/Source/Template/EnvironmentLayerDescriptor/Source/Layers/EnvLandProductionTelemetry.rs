@@ -28,7 +28,7 @@ pub const Const: Layer = Layer {
 				Chunk::Entry {
 					Key: r#"Pipe"#,
 
-					Value: Common::Telemetry::Configuration::Defaults::Default_Pipe,
+					Value: Common::Telemetry::Configuration::Defaults::Default_Pipe::Const,
 
 					Active: true,
 				},

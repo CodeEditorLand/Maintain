@@ -14,12 +14,12 @@ pub fn Fn(
 ) -> Result<Rest::CLI::Parser::Verb::ParserVerbEnum, String> {
 	let Port = Port.to_string();
 
-	let Args = Rest::CLI::Parser::Registry::Command(
-		Rest::CLI::Parser::Registry::Watch,
+	let Args = Rest::CLI::Parser::Registry::Command::Fn(
+		Rest::CLI::Parser::Registry::Watch::Const,
 		&[
-			(Rest::CLI::Parser::Registry::Live.Name, None),
-			(Rest::CLI::Parser::Registry::Port.Name, Some(Port.as_str())),
-			(Rest::CLI::Parser::Registry::Variant.Name, Some(Variant)),
+			(Rest::CLI::Parser::Registry::Live::Const.Name, None),
+			(Rest::CLI::Parser::Registry::Port::Const.Name, Some(Port.as_str())),
+			(Rest::CLI::Parser::Registry::Variant::Const.Name, Some(Variant)),
 		],
 	)?;
 

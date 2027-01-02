@@ -12,7 +12,7 @@ pub(crate) fn Fn(Context: &Context) -> Result<Outcome, String> {
 	let Code = M!((::Runtime::Command::Stream::Fn(
 		&Context.Rest,
 
-		&[Rest::CLI::Parser::Registry::Server],
+		&[Rest::CLI::Parser::Registry::Server::Const],
 
 		&Context.Root.join("Element/Rest"),
 
@@ -38,7 +38,7 @@ pub(crate) fn Fn(Context: &Context) -> Result<Outcome, String> {
 			Command: format!(
 				"{} {}",
 				Context.Rest,
-				Rest::CLI::Parser::Registry::Server
+				Rest::CLI::Parser::Registry::Server::Const
 			),
 
 			Digest: Projective::File::Digest_Of::Fn(&format!(
@@ -61,7 +61,7 @@ pub(crate) fn Fn(Context: &Context) -> Result<Outcome, String> {
 		Command: format!(
 			"{} {}",
 			Context.Rest,
-			Rest::CLI::Parser::Registry::Server
+			Rest::CLI::Parser::Registry::Server::Const
 		),
 
 		Digest,

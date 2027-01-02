@@ -7,7 +7,7 @@
 //!   `Hosted::Derivation::Drift::Declaration::Verify_With::Fn`: the
 //!   semantic certificate verification identity (committed certificate content,
 //!   fresh emitted certificate bytes, current input/output Merkle section roots
-//!   through `Hosted::Certificate::Current_Section_Root`, and authority/policy
+//!   through `Hosted::Certificate::Current_Section_Root::Fn`, and authority/policy
 //!   vocabulary) is probed against the one shared verification ledger
 //!   (`Validate::Incremental`, Stage `Maintain.Validate.Certificate`, slot =
 //!   certificate path) before the structural, freshness, authority and

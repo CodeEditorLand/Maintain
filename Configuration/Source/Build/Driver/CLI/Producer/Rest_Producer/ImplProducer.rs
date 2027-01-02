@@ -18,7 +18,7 @@ impl Store::Runtime::Junction::Producer::JunctionProducer
 
 		let Code = Stream::Fn(
 			&self.Program,
-			&[Rest::CLI::Parser::Registry::Server],
+			&[Rest::CLI::Parser::Registry::Server::Const],
 			&self.Directory,
 			&Pairs,
 		)

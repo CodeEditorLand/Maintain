@@ -12,7 +12,10 @@
 //!     conditions, proxies, and schemas in the deep check) and the sealed
 //!     store-table digests;
 //!   - `commands-table`: `Commands.rs` equals a fresh emit from the command
-//!     rows in `Target/Knowledge.redb`.
+//!     rows in `Target/Knowledge.redb`; an exact fresh artifact is accepted
+//!     through the derived SourceInventory file digest/byte-length facts when
+//!     the snapshot is available, and missing or stale files fall back to the
+//!     canonical text read.
 //!   - `contribution-registry`: `ContributionRegistry.rs` and
 //!     `ContributionRegistry.ts` equal a fresh
 //!     `Rest::Fact::Upstream::Contribution::Projection::Store::Check::Fn`
@@ -121,7 +124,23 @@ fn Commands_Table(Root: &std::path::Path, Out: &mut Report::Report) {
 		},
 	};
 
-	match Hosted::Scan::File::Text(&At) {
+	let Fresh_From_Facts = crate::Derivation::SourceInventory::Query::Snapshot(Root)
+		.ok()
+		.and_then(|Snapshot| {
+			crate::Derivation::SourceInventory::Query::File_Matches_Text(
+				&Snapshot,
+				Relative,
+				Expected.as_str(),
+			)
+		}) == Some(true);
+
+	let Committed = if Fresh_From_Facts {
+		Ok(std::sync::Arc::<str>::from(Expected.as_str()))
+	} else {
+		Hosted::Scan::File::Text(&At)
+	};
+
+	match Committed {
 		Ok(Actual) if Actual.as_ref() == Expected.as_str() => {
 			Out.Pass(
 				"commands-table",

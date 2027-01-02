@@ -21,7 +21,7 @@
 //!   `Certificate::Fresh_Certificate::Fn` and
 //!   `Certificate::Resolve_Certificate_Row::Fn` open one snapshot per call when a derived
 //!   section is named. Every declared and certificate row resolves through
-//!   `Derived_Resolver`, the thin `Hosted::Certificate::Resolver` adapter over
+//!   `Derived_Resolver`, the thin `Hosted::Certificate::Resolver::Resolver` adapter over
 //!   one optional snapshot.
 //! - `Declared::Outputs::Fn(Root, Declared)` records one `Output` row per declared
 //!   output in declaration order; a missing declared output carries an empty

@@ -37,6 +37,10 @@
 //!   rendered bytes for CodegenContract outputs and scans the two declaration
 //!   mirrors for legacy rename names (their fresh render belongs to Rest/DTO
 //!   generators and is regenerated in the authorized verification phase).
+//! - Exact fresh generated projections are accepted from the derived
+//!   SourceInventory file digest/byte-length facts when the snapshot is
+//!   available; missing or stale projections fall back to the canonical text
+//!   read for the unchanged diagnostics.
 //! - Does not duplicate Ontology_Classification manifest validation or
 //!   the rename propagation/drift laws; consumes their canonical rows.
 
@@ -267,16 +271,19 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Curated = Common::Notice::Migration::Manifest::Curated();
 
-	let Propagations = match crate::Derivation::SourceInventory::Derive_Snapshot(&Root)
-	{
-		Ok(Snapshot) => {
-			Common::Notice::Migration::Rename::Propagation_Map(
-				&Curated, &Snapshot,
-			)
-		},
+	let (Propagations, Snapshot) =
+		match crate::Derivation::SourceInventory::Derive_Snapshot(&Root) {
+			Ok(Snapshot) => {
+				let Propagations =
+					Common::Notice::Migration::Rename::Propagation_Map(
+						&Curated, &Snapshot,
+					);
 
-		Err(Why) => Err(Why),
-	};
+				(Propagations, Some(Snapshot))
+			},
+
+			Err(Why) => (Err(Why), None),
+		};
 
 	let Definition_Path = "Element/Maintain/CodegenContract/Source/Contract/Families/Definition.rs";
 
@@ -369,7 +376,21 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 			let mut Check_File =
 				|Path: &str, Fresh: &str, Out: &mut Report::Report| {
-					let Actual = Read_Text(&Root, Path);
+					let Fresh_From_Facts = match Snapshot.as_ref() {
+						Some(Snapshot) => {
+							crate::Derivation::SourceInventory::Query::File_Matches_Text(
+								Snapshot, Path, Fresh,
+							) == Some(true)
+						},
+
+						None => false,
+					};
+
+					let Actual = if Fresh_From_Facts {
+						Ok(Fresh.to_string())
+					} else {
+						Read_Text(&Root, Path)
+					};
 
 					match Check_Fresh(Path, Actual, Fresh) {
 						None => {

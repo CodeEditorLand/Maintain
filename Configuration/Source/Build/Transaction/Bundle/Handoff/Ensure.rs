@@ -101,14 +101,14 @@ pub fn Fn(
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 		.collect();
 
-	let Args_Owned = Rest::CLI::Parser::Registry::Command(
-		Rest::CLI::Parser::Registry::WorkbenchBundle,
+	let Args_Owned = Rest::CLI::Parser::Registry::Command::Fn(
+		Rest::CLI::Parser::Registry::WorkbenchBundle::Const,
 		&[
 			(
-				Rest::CLI::Parser::Registry::Request.Name,
+				Rest::CLI::Parser::Registry::Request::Const.Name,
 				Some(Request_Rel.as_str()),
 			),
-			(Rest::CLI::Parser::Registry::Out.Name, Some(Out_Rel.as_str())),
+			(Rest::CLI::Parser::Registry::Out::Const.Name, Some(Out_Rel.as_str())),
 		],
 	)
 	.map_err(|Cause| {

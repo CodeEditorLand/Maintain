@@ -157,7 +157,7 @@ pub fn Check_Script(Text: &str) -> Vec<String> {
 
 	let Normalized = Text.replace("\r\n", "\n");
 
-	match Rest::CLI::Parser::Registry::Render_Prepublish_Script() {
+	match Rest::CLI::Parser::Registry::Render_Prepublish_Script::Fn() {
 		Ok(Expected) => {
 			if Normalized != Expected {
 				Errors.push(String::from("rest-cli-registry: prepublishOnly.sh is not the generated Rest CLI::Parser::Registry projection"));
@@ -197,7 +197,7 @@ pub fn Check_Script(Text: &str) -> Vec<String> {
 		let Args = &Tokens[2..];
 
 		if let Err(Why) =
-			Rest::CLI::Parser::Registry::Validate_Invocation(Verb, Args)
+			Rest::CLI::Parser::Registry::Validate_Invocation::Fn(Verb, Args)
 		{
 			Errors.push(format!("rest-cli-registry: prepublishOnly.sh: {Why}"));
 		}
@@ -217,9 +217,9 @@ pub fn Check_Script(Text: &str) -> Vec<String> {
 pub fn Check_Source(Path: &str, Text: &str) -> Vec<String> {
 	let mut Errors: Vec<String> = Vec::new();
 
-	let Verbs = Rest::CLI::Parser::Registry::Verb_Names();
+	let Verbs = Rest::CLI::Parser::Registry::Verb_Names::Fn();
 
-	let Compile_Flags = Rest::CLI::Parser::Registry::Compile_Flag_Names();
+	let Compile_Flags = Rest::CLI::Parser::Registry::Compile_Flag_Names::Fn();
 
 	for Literal in String_Literals(Text) {
 		if Verbs.contains(&Literal.as_str()) {
@@ -251,7 +251,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let mut Out = Report::Report::New("rest-cli-registry");
 
-	let Findings = Rest::CLI::Parser::Registry::Validate();
+	let Findings = Rest::CLI::Parser::Registry::Validate::Fn();
 
 	if Findings.is_empty() {
 		Out.Pass("registry", "Rest CLI registry rows are structurally valid");
@@ -323,7 +323,7 @@ mod Test {
 
 	#[test]
 	fn PositiveControl_Generated_Script_And_Registered_Calls_Pass() {
-		let Script = Rest::CLI::Parser::Registry::Render_Prepublish_Script()
+		let Script = Rest::CLI::Parser::Registry::Render_Prepublish_Script::Fn()
 			.expect("render script");
 
 		assert!(Check_Script(&Script).is_empty());
@@ -334,7 +334,7 @@ mod Test {
 	#[test]
 	fn NegativeControl_Unregistered_Compile_Flag_And_Raw_Rest_Verb_Are_Rejected()
 	 {
-		let Script = Rest::CLI::Parser::Registry::Render_Prepublish_Script()
+		let Script = Rest::CLI::Parser::Registry::Render_Prepublish_Script::Fn()
 			.expect("render script");
 
 		let Bad_Flag = Script.replace("--Parallel", "--Unregistered");

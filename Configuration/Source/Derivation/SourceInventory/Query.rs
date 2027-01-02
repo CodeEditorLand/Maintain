@@ -1,4 +1,4 @@
-//! # Derivation::SourceInventory::Query: typed presence and anchor queries for validators and gates
+//! # Derivation::SourceInventory::Query: typed presence, freshness and anchor queries for validators and gates
 //!
 //! ## Contract
 //!
@@ -6,13 +6,19 @@
 //!   source file is a derived file row and fails closed listing the missing
 //!   paths; it is the typed replacement for ad-hoc `include_str!`/source-text
 //!   existence checks in gates.
+//! - `File_Digest(Snapshot, Path)` exposes the derived SHA-256 digest and byte
+//!   length of one file row; `File_Matches_Text(Snapshot, Path, Expected)`
+//!   compares that typed row with expected text so exact-freshness checks can
+//!   accept a fresh artifact without re-reading source files. Both return
+//!   `None` when the path has no derived file row, so callers keep their
+//!   existing missing/stale fallback diagnostics.
 //! - `Require_Anchors(Snapshot, Anchors)` resolves every `<Path>#<Symbol>`
 //!   anchor through the derived Snapshot anchor query and fails closed listing
 //!   missing or ambiguous anchors; `Anchor_Errors` exposes the typed rows.
 //! - `Require_Module_Target(Snapshot, Path, Name)` resolves one out-of-line
 //!   module file from derived module rows; `Snapshot(Root)` derives the typed
 //!   facts through the incremental kernel.
-//! - Pure typed-row queries only: no regex, no source text, no `include_str!`.
+//! - Pure typed-row queries only: no regex, no source reads, no `include_str!`.
 //!
 //! ## Limits
 //!
@@ -49,6 +55,32 @@ pub fn Require_Files(
 		"source-inventory: required source file(s) missing from the derived inventory: {}",
 		Missing.join(", ")
 	))
+}
+
+/// The derived SHA-256 digest and byte length for one root-relative file.
+pub fn File_Digest<'a>(
+	Snapshot: &'a Snapshot::Struct,
+	Path: &str,
+) -> Option<(&'a str, u64)> {
+	let Row = Snapshot.File(Path)?;
+
+	Some((Row.Digest.as_str(), Row.Bytes))
+}
+
+/// Whether one derived file row's digest and byte length match `Expected`.
+pub fn File_Matches_Text(
+	Snapshot: &Snapshot::Struct,
+	Path: &str,
+	Expected: &str,
+) -> Option<bool> {
+	let (Digest, Bytes) = File_Digest(Snapshot, Path)?;
+
+	let Expected_Digest = Hosted::Digest::Bytes::Fn(Expected.as_bytes());
+
+	Some(
+		Bytes == Expected.len() as u64
+			&& Digest == Expected_Digest.as_str(),
+	)
 }
 
 /// Typed errors for every anchor that does not resolve to exactly one row.

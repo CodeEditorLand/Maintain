@@ -32,6 +32,10 @@
 //!
 //! - Static derivation and file reads only; it does not compile or run a
 //!   packaged probe.
+//! - Exact TypeDescriptorCatalog projection freshness consumes the derived
+//!   SourceInventory file digest/byte-length facts when the snapshot is
+//!   available and falls back to the canonical file read for missing or stale
+//!   diagnostics; marker-plane and hand-written source checks remain textual.
 
 use ::ValidateModel::{Options, Report};
 
@@ -458,7 +462,24 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 				Ok(Fresh) => {
 					let Path = "Element/Common/Configuration/Source/Generated/TypeDescriptorCatalog.rs";
 
-					match Hosted::Scan::File::Text(&Root.join(Path)) {
+					let Fresh_From_Facts =
+						crate::Derivation::SourceInventory::Query::Snapshot(&Root)
+							.ok()
+							.and_then(|Snapshot| {
+								crate::Derivation::SourceInventory::Query::File_Matches_Text(
+									&Snapshot,
+									Path,
+									Fresh.as_str(),
+								)
+							}) == Some(true);
+
+					let Committed = if Fresh_From_Facts {
+						Ok(std::sync::Arc::<str>::from(Fresh.as_str()))
+					} else {
+						Hosted::Scan::File::Text(&Root.join(Path))
+					};
+
+					match Committed {
 						Ok(Text) if Text.as_ref() == Fresh.as_str() => Out.Pass(
 							"type-descriptor-projection",
 

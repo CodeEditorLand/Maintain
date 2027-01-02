@@ -319,15 +319,15 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 	assert!(Hosted::Certificate::Verify(&Cert).is_empty());
 
 	assert!(
-		Hosted::Certificate::Fresh(&Cert, &Dir).is_empty(),
+		Hosted::Certificate::Fresh::Fn(&Cert, &Dir).is_empty(),
 		"fresh rows match disk: {:?}",
-		Hosted::Certificate::Fresh(&Cert, &Dir)
+		Hosted::Certificate::Fresh::Fn(&Cert, &Dir)
 	);
 
 	std::fs::write(Dir.join("src/input.txt"), "changed input")
 		.expect("tampers input");
 
-	let Codes: Vec<String> = Hosted::Certificate::Fresh(&Cert, &Dir)
+	let Codes: Vec<String> = Hosted::Certificate::Fresh::Fn(&Cert, &Dir)
 		.into_iter()
 		.map(|Each| Each.Code)
 		.collect();
@@ -339,7 +339,7 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 	std::fs::write(Dir.join("out/result.txt"), "drifted result")
 		.expect("tampers output");
 
-	let Codes: Vec<String> = Hosted::Certificate::Fresh(&Cert, &Dir)
+	let Codes: Vec<String> = Hosted::Certificate::Fresh::Fn(&Cert, &Dir)
 		.into_iter()
 		.map(|Each| Each.Code)
 		.collect();
@@ -348,7 +348,7 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 
 	std::fs::remove_file(Dir.join("out/result.txt")).expect("removes output");
 
-	let Codes: Vec<String> = Hosted::Certificate::Fresh(&Cert, &Dir)
+	let Codes: Vec<String> = Hosted::Certificate::Fresh::Fn(&Cert, &Dir)
 		.into_iter()
 		.map(|Each| Each.Code)
 		.collect();

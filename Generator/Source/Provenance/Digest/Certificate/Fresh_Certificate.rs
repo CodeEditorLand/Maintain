@@ -7,7 +7,7 @@
 /// fact tables and profile files, not the canonical tree row stream; they are
 /// resolved from the KnowledgeDCE ingest map so existing certificate bytes
 /// and keys stay unchanged. Every other row and domain uses
-/// `Hosted::Certificate::Fresh` directly.
+/// `Hosted::Certificate::Fresh::Fn` directly.
 pub fn Fn(
 	Certificate: &Hosted::Derivation::Certificate,
 

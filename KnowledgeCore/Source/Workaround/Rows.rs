@@ -1,4 +1,7 @@
 //! # Knowledge::Workaround::Rows: the declared workaround rows Maintain authors
+//!
+//! Evidence and Target anchors name stable file paths, symbols or keys, never
+//! line numbers.
 
 /// The declared workaround rows.
 pub fn Fn() -> Vec<Type> {
@@ -293,10 +296,10 @@ pub fn Fn() -> Vec<Type> {
 
 			Evidence: String::from(
 				"Element/Grove/Configuration/Source/Transport/Channel/\
-				 WASMTransport/Methods/Execution/CallWASMFunction.rs:15 \
-				 (CallWASMFunction); Element/Grove/Configuration/Source/\
-				 Transport/Channel/WASMTransport/Test.rs:69 \
-				 (test_call_wasm_function_invokes_export)",
+				 WASMTransport/Methods/Execution/CallWASMFunction.rs#\
+				 ChannelWASMTransport::CallWASMFunction; Element/Grove/\
+				 Configuration/Source/Transport/Channel/WASMTransport/\
+				 Test.rs#test_call_wasm_function_invokes_export",
 			),
 
 			Status: String::from("Retired"),
@@ -326,11 +329,11 @@ pub fn Fn() -> Vec<Type> {
 
 			Evidence: String::from(
 				"Element/Grove/Configuration/Source/WASM/Bridge/HostBridge/\
-				 Methods/Construction/New.rs:13 (Struct::new); \
+				 Methods/Construction/New.rs#BridgeHostBridge::new; \
 				 Element/Grove/Configuration/Source/WASM/Bridge/HostBridge/\
-				 Test.rs:128 (test_send_to_wasm_roundtrip); \
+				 Test.rs#test_send_to_wasm_roundtrip; \
 				 Element/Grove/Configuration/Source/WASM/Bridge/HostBridge/\
-				 Test.rs:206 (Struct as HostBridgeImpl)",
+				 Test.rs#BridgeHostBridge",
 			),
 
 			Status: String::from("Retired"),
@@ -365,9 +368,11 @@ pub fn Fn() -> Vec<Type> {
 
 			Evidence: String::from(
 				"Element/Air/Configuration/Source/HealthCheck/Manager/\
-				 HealthCheckManager/New/Check/CheckAuthenticationService.rs:12; \
+				 HealthCheckManager/New/Check/CheckAuthenticationService.rs#\
+				 ManagerHealthCheckManager::CheckAuthenticationService; \
 				 Element/Air/Configuration/Source/HealthCheck/Manager/\
-				 HealthCheckManager/New/New/ProbeServiceStatus.rs:18",
+				 HealthCheckManager/New/New/ProbeServiceStatus.rs#\
+				 ManagerHealthCheckManager::ProbeServiceStatus",
 			),
 
 			Status: String::from("Retired"),
@@ -405,16 +410,20 @@ pub fn Fn() -> Vec<Type> {
 
 			Evidence: String::from(
 				"Element/Rest/Configuration/Source/Rewrite/Shapes/Payload/\
-				 Entry/Workbench_Entries.rs:8; Element/Rest/Configuration/\
-				 Source/Rewrite/Shapes/Program/Contract/Sets.rs:6; \
-				 Element/Rest/Configuration/Source/Rewrite/Shapes/Webview/\
-				 Contract/Pre_Index_Suffix.rs:5; Element/Rest/Configuration/\
-				 Source/Rewrite/Shapes/Payload/Tests/\
-				 Apply_Prepends_All_Entry_Payload_Once.rs:47; \
+				 Entry/Workbench_Entries.rs#Workbench_Entries::Const; \
+				 Element/Rest/Configuration/Source/Rewrite/Shapes/Program/\
+				 Contract/Sets.rs#Sets::Const; Element/Rest/Configuration/\
+				 Source/Rewrite/Shapes/Webview/Contract/\
+				 Pre_Index_Suffix.rs#Pre_Index_Suffix::Const; \
+				 Element/Rest/Configuration/Source/Rewrite/Shapes/Payload/\
+				 Tests/Apply_Prepends_All_Entry_Payload_Once.rs#\
+				 Apply_Prepends_All_Entry_Payload_Once; \
 				 Element/Rest/Test/Rewrite/Program/Checkpoint/\
-				 CheckpointMarksWrapEveryAnchorOnce.rs:41; Element/Rest/\
+				 CheckpointMarksWrapEveryAnchorOnce.rs#\
+				 CheckpointMarksWrapEveryAnchorOnce::Fn; Element/Rest/\
 				 Configuration/Source/Rewrite/Shapes/Webview/Tests/\
-				 Pre_Index_Rewrites_Every_Patch_And_Second_Run_Is_Satisfied.rs:69",
+				 Pre_Index_Rewrites_Every_Patch_And_Second_Run_Is_Satisfied.rs#\
+				 Pre_Index_Rewrites_Every_Patch_And_Second_Run_Is_Satisfied",
 			),
 
 			Status: String::from("Retired"),
@@ -450,8 +459,8 @@ pub fn Fn() -> Vec<Type> {
 
 			Evidence: String::from(
 				"Element/Mountain/Configuration/Source/ProcessManagement/\
-				 CocoonManagement/Launch/ResolveBootstrapScript.rs:79 \
-				 (Candidates.iter().find)",
+				 CocoonManagement/Launch/ResolveBootstrapScript.rs#\
+				 ResolveBootstrapScript::Fn",
 			),
 
 			Status: String::from("Open"),
