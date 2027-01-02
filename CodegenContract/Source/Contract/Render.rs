@@ -700,9 +700,8 @@ pub fn TypeScript(Output: &Output) -> String {
 			),
 		],
 		&[String::from(
-			"Declares no types or codecs of its own; it does not re-export \
-			 `./CrossLanguage/CodecRuntime.js`, which family modules import \
-			 directly.",
+			"Declares no types or codecs of its own; it does not re-export the \
+			 compact codec runtime module, which family modules import directly.",
 		)],
 	);
 

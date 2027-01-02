@@ -3,7 +3,7 @@
 /**
  * # Maintain/Configuration/Generated/ContributionGraphLiveness.ts: compact generated per-profile liveness projection of the contribution graph.
  *
- * @module Maintain/Configuration/Generated/ContributionGraphLiveness
+ * @module Configuration/Generated/ContributionGraphLiveness
  *
  * ## Contract
  *

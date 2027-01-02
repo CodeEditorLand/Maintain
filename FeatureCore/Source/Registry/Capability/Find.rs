@@ -7,6 +7,7 @@
 //! ## Limits
 //!
 //! - Pure lookup over the canonical capability table.
+
 /// Find one capability row by its tier name.
 pub fn Fn(Name: &str) -> Option<&'static CapabilityRow> {
 	CAPABILITIES.iter().find(|Each| Each.Name == Name)

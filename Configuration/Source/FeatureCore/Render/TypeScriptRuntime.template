@@ -16,7 +16,7 @@
 /**
  * # Common/TypeScript/Generated/FeatureCore/Runtime.ts: generated FeatureCore runtime capability and profile API.
  *
- * @module Common/TypeScript/Generated/FeatureCore/Runtime
+ * @module Generated/FeatureCore/Runtime
  *
  * ## Contract
  *

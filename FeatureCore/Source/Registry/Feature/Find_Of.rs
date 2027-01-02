@@ -8,6 +8,7 @@
 //! ## Limits
 //!
 //! - Pure lookup over the canonical feature table.
+
 /// Find one feature row by its owning crate and ID (the globally unique
 /// `Owner::ID` key).
 pub fn Fn(Owner: &str, ID: &str) -> Option<&'static FeatureRow> {

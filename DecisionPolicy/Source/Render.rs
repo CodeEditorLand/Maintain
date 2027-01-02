@@ -102,7 +102,7 @@ fn Row_Kind(Out: &mut String, Name: &str) {
 const TypeScript_Header: &str = r#"/**
  * # Common/TypeScript/Generated/DecisionPolicy/DecisionPolicy.ts: generated operation-class timeout and retry decision policy.
  *
- * @module Common/TypeScript/Generated/DecisionPolicy/DecisionPolicy
+ * @module Generated/DecisionPolicy/DecisionPolicy
  *
  * ## Contract
  *

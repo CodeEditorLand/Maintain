@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: the Cargo features a resolved environment selects through `TIER_FEATURES`
+//! - `Fn`: the Cargo features a resolved environment selects through `Tier::Table::Const`
 //!   and the truthy `MistDNS` flag; order follows rows, then `MistDNS`, duplicates dropped.
 //!
 //! ## Limits
 //!
 //! - Pure lookup; no environment reading.
 
-/// The Cargo features a resolved environment selects through `TIER_FEATURES`
+/// The Cargo features a resolved environment selects through `Tier::Table::Const`
 /// and the truthy `MistDNS` flag. Order follows the rows, then `MistDNS`;
 /// duplicates are dropped.
 pub fn Fn<'a>(

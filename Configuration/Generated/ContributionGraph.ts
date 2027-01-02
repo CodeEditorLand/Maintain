@@ -5,7 +5,7 @@
 /**
  * # Maintain/Configuration/Generated/ContributionGraph.ts: generated compile-time row types, digest and counts of the VS Code contribution graph.
  *
- * @module Maintain/Configuration/Generated/ContributionGraph
+ * @module Configuration/Generated/ContributionGraph
  *
  * ## Contract
  *

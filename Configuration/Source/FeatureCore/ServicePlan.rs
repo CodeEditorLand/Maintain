@@ -355,7 +355,7 @@ pub fn Render_Rust(Core: &Core) -> String {
 const TypeScript_Header: &str = r#"/**
  * # Common/TypeScript/Generated/FeatureCore/ServicePlan.ts: generated service host, ownership and tier plan rows.
  *
- * @module Common/TypeScript/Generated/FeatureCore/ServicePlan
+ * @module Generated/FeatureCore/ServicePlan
  *
  * ## Contract
  *

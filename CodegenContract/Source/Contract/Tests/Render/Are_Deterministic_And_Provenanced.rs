@@ -308,9 +308,8 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 	));
 
 	assert!(First_TS.contains(
-		" * - Declares no types or codecs of its own; it does not re-export \
-		 `./CrossLanguage/CodecRuntime.js`, which family modules import \
-		 directly.\n"
+		" * - Declares no types or codecs of its own; it does not re-export the \
+		 compact codec runtime module, which family modules import directly.\n"
 	));
 
 	assert!(First_TS.contains(

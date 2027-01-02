@@ -5,8 +5,8 @@
 //! - `Request::MirrorRequestRow`: the strings one table mirror needs: `Source`
 //!   (the Rust file), `Destination` (the TypeScript mirror), `Macro` (the
 //!   declaring macro), `Aliases` (the Rust-to-TypeScript spelling pairs),
-//!   `Kind` (the empty-table label), `Tag` (the refusal label) and `Tail` (the
-//!   `satisfies` type).
+//!   `Kind` (the empty-table label), `Tag` (the refusal label), `Tail` (the
+//!   `satisfies` type) and `Docs` (the JSDoc module header).
 //! - Declares the leaves: `Rows` (read one macro table), `Pairs` (sorted
 //!   TypeScript-name/wire pairs), `Render` (render sorted pairs through
 //!   `Generator::Codegen::Engine::Table::Render::Fn`), `Fn` (one complete

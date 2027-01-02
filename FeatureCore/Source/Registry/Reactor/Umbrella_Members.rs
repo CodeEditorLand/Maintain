@@ -8,6 +8,7 @@
 //! ## Limits
 //!
 //! - Pure membership data; the feature table imports it for `ReactorBackend.Requires`.
+
 /// The `ReactorBackend` umbrella members, in canonical order: every
 /// declared Mountain `Reactor*` feature except the umbrella itself.
 pub const Const: &[&str] = &[

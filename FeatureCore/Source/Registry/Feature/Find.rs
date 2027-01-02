@@ -8,6 +8,7 @@
 //! ## Limits
 //!
 //! - First match only; no owner disambiguation.
+
 /// Find one feature row by its ID (first match; Cargo names shared across
 /// crates such as `MistDNS`/`TestStage` are distinguished by `Owner` - use
 /// `Find_Of::Fn` for those).

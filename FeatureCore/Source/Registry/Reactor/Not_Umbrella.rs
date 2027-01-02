@@ -8,6 +8,7 @@
 //! ## Limits
 //!
 //! - Empty today: every declared Mountain `Reactor*` slice is an umbrella member.
+
 /// Declared `Reactor*` slices that gate code but are intentionally not
 /// `ReactorBackend` members yet. Empty: every declared Mountain `Reactor*`
 /// slice is an umbrella member; the list stays as the registry's explicit

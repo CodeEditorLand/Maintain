@@ -8,7 +8,7 @@
 /**
  * # Sky/Source/Generated/FeatureCore/Defines.ts: compatibility re-export of the Common FeatureCore runtime capability API.
  *
- * @module Sky/Source/Generated/FeatureCore/Defines
+ * @module Generated/FeatureCore/Defines
  *
  * ## Contract
  *

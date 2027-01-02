@@ -9,6 +9,7 @@
 //! ## Limits
 //!
 //! - Plain data table; the barrel `Registry::Feature` declares this module.
+
 /// Every feature declared once, with its owner, domain, strategy, policy and
 /// implementation. Strategy defaults to `UpstreamTypeScriptShim`; Rust-native
 /// strategies are used only at host boundaries, performance paths and

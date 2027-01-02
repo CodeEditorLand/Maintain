@@ -7,6 +7,7 @@
 //! ## Limits
 //!
 //! - Plain data row; the parent owns the row contract.
+
 /// One row of the tier/flag to Cargo feature mapping.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Struct {

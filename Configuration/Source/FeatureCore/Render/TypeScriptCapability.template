@@ -12,7 +12,7 @@
 /**
  * # Common/TypeScript/Generated/FeatureCore/Capability.ts: compact generated FeatureCore capability vocabulary and pure capability queries.
  *
- * @module Common/TypeScript/Generated/FeatureCore/Capability
+ * @module Generated/FeatureCore/Capability
  *
  * ## Contract
  *

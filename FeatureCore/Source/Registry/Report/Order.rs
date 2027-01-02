@@ -10,6 +10,7 @@
 //!
 //! - Registry IDs only; must be a permutation of every Mountain feature
 //!   (`report-order-complete` invariant).
+
 /// The presentation order of Mountain features for diagnostics/reporting
 /// (`Manifest::REPORT_ORDER`, `Manifest::Reported()`): the historical DebugREPL
 /// `gates` wire order (DebugREPL first), then the four opt-in host features

@@ -35,4 +35,7 @@ pub struct MirrorRequestRow<'a> {
 
 	/// The `satisfies` type the mirror carries.
 	pub Tail: &'a str,
+
+	/// The JSDoc module header placed directly under the header note.
+	pub Docs: &'a str,
 }

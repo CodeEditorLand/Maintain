@@ -38,8 +38,13 @@ pub fn Fn(
 		Request.Aliases,
 	)?;
 
-	let Rendered =
-		super::Render::Fn(Request.Source, &Pairs, Request.Tail, Request.Tag)?;
+	let Rendered = super::Render::Fn(
+		Request.Source,
+		&Pairs,
+		Request.Tail,
+		Request.Tag,
+		Request.Docs,
+	)?;
 
 	Ok(super::super::Artefact::SyncArtefact {
 		Path: LandRoot.join(Request.Destination),

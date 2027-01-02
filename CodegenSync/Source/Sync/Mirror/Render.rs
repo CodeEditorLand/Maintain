@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Source:&str, Pairs:&[(String, String)], Tail:&str, Tag:&str) ->
-//!   Type<String>`: render `Pairs` through
-//!   `Generator::Codegen::Engine::Table::Render::Fn` and wrap a refusal as
+//! - `Fn(Source:&str, Pairs:&[(String, String)], Tail:&str, Tag:&str,
+//!   Docs:&str) -> Type<String>`: render `Pairs` through
+//!   `Generator::Codegen::Engine::Table::Render::Fn`, splice the JSDoc module
+//!   header `Docs` under the mirror header note, and wrap a refusal as
 //!   `Enum::Manifest("<Tag>: ...")`.
 //! - `MUST` keep `Table::Render::Fn` as the one table renderer (mechanism: the
 //!   one call).
@@ -29,8 +30,10 @@ pub fn Fn(
 	Tail: &str,
 
 	Tag: &str,
+
+	Docs: &str,
 ) -> ErrorResultType<String> {
-	::Generator::Codegen::Engine::Table::Render::Fn(Source, Pairs, Tail)
+	let Rendered = ::Generator::Codegen::Engine::Table::Render::Fn(Source, Pairs, Tail)
 		.map_err(|Each| {
 			match Each {
 				RuntimeErrorEnum::Manifest(Cause) => {
@@ -39,7 +42,15 @@ pub fn Fn(
 
 				Other => RuntimeErrorEnum::Manifest(format!("{Tag}: {Other}")),
 			}
-		})
+		})?;
+
+	let (Header_Line, Body) = Rendered.split_once("\n\n").ok_or_else(|| {
+		RuntimeErrorEnum::Manifest(format!(
+			"{Tag}: table skeleton has no header boundary"
+		))
+	})?;
+
+	Ok(format!("{Header_Line}\n{Docs}\n\n{Body}"))
 }
 
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

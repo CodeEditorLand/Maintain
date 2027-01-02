@@ -2953,7 +2953,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement: "Generated VS Code absorption consumers (Mountain RestConfigurationModel, RestContributionRegistry and RestVSCodeFacts) are declared in the generation ledger with their inputs and covered by the facts and derivations gates.",
 
-			Source: "Element/Maintain/GeneratorRegistry/Source",
+			Source: "Element/Maintain/GeneratorRegistry/Source/Generator/Generators.rs",
 
 			Structural_Gates: &[Validator("derivations"), Validator("facts")],
 

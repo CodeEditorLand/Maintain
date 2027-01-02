@@ -9,7 +9,7 @@
 /**
  * # Common/TypeScript/Generated/ProductIdentity.ts: generated product identity configuration and scalar-constant re-export.
  *
- * @module Common/TypeScript/Generated/ProductIdentity
+ * @module Generated/ProductIdentity
  *
  * ## Contract
  *

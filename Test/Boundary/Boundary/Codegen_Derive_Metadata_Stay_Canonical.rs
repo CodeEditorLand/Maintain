@@ -621,7 +621,12 @@ fn Codegen_Derive_Metadata_Stay_Canonical() {
 			Derivation_IDs.push(ID);
 		}
 
-		Derivation_At += 1;
+		if !Lines
+			.get(Derivation_At)
+			.is_some_and(|Line| Line.trim() == "Derivation {")
+		{
+			Derivation_At += 1;
+		}
 	}
 
 	let Derivation_Duplicates = Duplicates(&Derivation_IDs);

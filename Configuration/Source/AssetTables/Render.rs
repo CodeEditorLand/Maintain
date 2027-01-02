@@ -396,7 +396,10 @@ pub fn TypeScript(Output: &Output) -> String {
 	let Count = Output.Themes.len().to_string();
 
 	let Header = Generator()
-		.Code_Preamble(None, &[String::from(Asset_Tables_TypeScript_Source)]);
+		.Code_Preamble(None, &[String::from(Asset_Tables_TypeScript_Source)])
+		.trim_end()
+		.to_string()
+		+ "\n";
 
 	::Generator::Render::Template::Fill(
 		include_str!("Render/TypeScript.template"),

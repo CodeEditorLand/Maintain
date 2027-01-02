@@ -7,6 +7,7 @@
 //! ## Limits
 //!
 //! - Alias only; the parent owns the row contract.
+
 /// Canonical Container row for one TierFeatureRow.
 pub type Type = Carrier::Row<Kind>;
 

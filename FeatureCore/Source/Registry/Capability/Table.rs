@@ -8,6 +8,7 @@
 //! ## Limits
 //!
 //! - Plain data table; the barrel `Registry::Capability` declares this module.
+
 /// Every declared tier capability, once. Capability names are the tier names
 /// without the `Tier` prefix; defaults and allowed values are canonical here.
 pub const Const: &[CapabilityRow] = &[

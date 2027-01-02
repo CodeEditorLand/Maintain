@@ -87,7 +87,7 @@ pub fn Fn(Family: &Family_Model) -> ErrorResultType<String> {
 
 /// Render the JSDoc module header placed directly under the provenance notes.
 fn Module_Header(Family: &Family_Model) -> String {
-	let Output = Family.Outputs.Sky.as_str();
+	let Output = Family.Outputs.Sky;
 
 	let Title_Path = Output.strip_prefix("Element/").unwrap_or(Output);
 
