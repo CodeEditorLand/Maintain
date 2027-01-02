@@ -2761,4 +2761,4 @@ pub fn Fn() -> &'static [Validator::Struct] {
 use super::Anchor;
 use super::Derivation;
 use super::Validator;
-use ::GeneratorRegistry::{Declare_Digest, Declare_File, Declare_Owner};
+use ::GeneratorRegistry::{Declare_Digest, Declare_File, Declare_Owner, Input_Declaration};

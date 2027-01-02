@@ -1,31 +1,6 @@
 //! Unit tests for `Tools::TauriSurface`, replacing
 //! `Script/Test/test/tauri-surface.test.mjs`.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
-use super::{
-	BuildCapability,
-	CapabilityPolicy,
-	ClassifyPermission,
-	IndexTauriCommands,
-	LoadPermissionCatalog,
-	ParseGenerateHandler,
-	ParseMIMERows,
-	ParsePermissionReference,
-	ParsePermissionsTOML,
-	PermissionCatalog,
-	RegisteredCommand,
-	RenderPermissionsTOML,
-	RenderTauriSecurityRust,
-	ScanWebviewSource,
-	ValidateCapabilityPermissions,
-	ValidateCsp,
-	ValidateMIMERows,
-	ValidateRepository,
-};
-
 fn TempDirectory(Name: &str) -> PathBuf {
 	let Stamp = std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
@@ -206,7 +181,7 @@ fn CapabilityPermissionsRejectUnknownAndRedundantGrants() {
 
 	assert_eq!(
 		Result.Redundant,
-		vec![super::RedundantGrant {
+		vec![RedundantGrant {
 			Permission: "core:event:allow-listen".to_string(),
 
 			Aggregate: "core:event:default".to_string(),
@@ -223,7 +198,7 @@ fn CapabilityPermissionsRejectUnknownAndRedundantGrants() {
 
 	assert_eq!(
 		ClassifyPermission("core:event:allow-listen"),
-		Some(super::ClassifiedPermission {
+		Some(ClassifiedPermission {
 			Namespace: Some("core:event".to_string()),
 
 			Local: "allow-listen".to_string(),
@@ -285,7 +260,7 @@ fn BuildCapabilityMergesRequiredAndAppPermissionsInSortedOrder() {
 
 		Windows: vec!["*".to_string()],
 
-		Remote: Some(super::RemotePolicy {
+		Remote: Some(RemotePolicy {
 			URLs: vec!["http://localhost:*".to_string()],
 		}),
 
@@ -316,7 +291,7 @@ fn BuildCapabilityMergesRequiredAndAppPermissionsInSortedOrder() {
 
 #[test]
 fn RenderTauriSecurityRustEmitsTypedConstsWithEscapedStrings() {
-	let Capability = super::Capability {
+	let Capability = Capability {
 		Schema: None,
 
 		Identifier: "default".to_string(),
@@ -391,17 +366,17 @@ fn ValidateCspRejectsUnknownDirectivesAndMalformedSources() {
 #[test]
 fn ValidateMIMERowsRequiresUniqueSortedCanonicalRows() {
 	let Valid = vec![
-		super::MIMERow {
+		MIMERow {
 			Extension: "css".to_string(),
 
 			MediaType: "text/css; charset=utf-8".to_string(),
 		},
-		super::MIMERow {
+		MIMERow {
 			Extension: "js".to_string(),
 
 			MediaType: "application/javascript; charset=utf-8".to_string(),
 		},
-		super::MIMERow {
+		MIMERow {
 			Extension: "woff2".to_string(),
 
 			MediaType: "font/woff2".to_string(),
@@ -415,12 +390,12 @@ fn ValidateMIMERowsRequiresUniqueSortedCanonicalRows() {
 	assert_eq!(ValidateMIMERows(&Swapped).len(), 1);
 
 	let Duplicate = vec![
-		super::MIMERow {
+		MIMERow {
 			Extension: "css".to_string(),
 
 			MediaType: "text/css".to_string(),
 		},
-		super::MIMERow {
+		MIMERow {
 			Extension: "css".to_string(),
 
 			MediaType: "not a mime type".to_string(),
@@ -439,13 +414,13 @@ fn ParseMIMERowsReadsTheHostedMIMERowsDeclaration() {
 	.expect("parse ROWS"),
 
 		vec![
-			super::MIMERow {
+			MIMERow {
 				Extension:"css".to_string(),
 
 				MediaType:"text/css; charset=utf-8".to_string(),
 			},
 
-			super::MIMERow {
+			MIMERow {
 				Extension:"js".to_string(),
 
 				MediaType:"application/javascript; charset=utf-8".to_string(),
@@ -476,13 +451,13 @@ fn CommandsForFeaturesProjectsGatedHandlersByFeature() {
 
 	let Empty: BBTreeSet<String> = BBTreeSet::new();
 
-	assert_eq!(super::CommandsForFeatures(&Commands, &Empty), vec!["Always"]);
+	assert_eq!(CommandsForFeatures(&Commands, &Empty), vec!["Always"]);
 
 	let Debug =
 		["DebugREPL"].into_iter().map(String::from).collect::<BBTreeSet<_>>();
 
 	assert_eq!(
-		super::CommandsForFeatures(&Commands, &Debug),
+		CommandsForFeatures(&Commands, &Debug),
 		vec!["Always", "Gated"]
 	);
 
@@ -490,7 +465,7 @@ fn CommandsForFeaturesProjectsGatedHandlersByFeature() {
 		["A", "B"].into_iter().map(String::from).collect::<BBTreeSet<_>>();
 
 	assert_eq!(
-		super::CommandsForFeatures(&Commands, &Both),
+		CommandsForFeatures(&Commands, &Both),
 		vec!["Always", "Multi"]
 	);
 }
@@ -499,7 +474,7 @@ fn CommandsForFeaturesProjectsGatedHandlersByFeature() {
 fn ManifestRecordsTypedFactsAndArtefactDigests() {
 	let Root = RepoRoot();
 
-	let Manifest = super::Manifest(&Root).expect("derive manifest");
+	let Manifest = Manifest(&Root).expect("derive manifest");
 
 	assert_eq!(Manifest.Schema, "land.tauri-surface.manifest/1");
 
@@ -523,7 +498,7 @@ fn ManifestRecordsTypedFactsAndArtefactDigests() {
 	}));
 
 	assert!(
-		super::ManifestJSON(&Root)
+		ManifestJSON(&Root)
 			.expect("render manifest JSON")
 			.contains("\"Schema\": \"land.tauri-surface.manifest/1\"")
 	);
@@ -533,7 +508,7 @@ fn ManifestRecordsTypedFactsAndArtefactDigests() {
 fn RenderArtifactsOmitsDuplicateProfileJSONAndManifest() {
 	let Root = RepoRoot();
 
-	let Rendered = super::RenderArtifacts(&Root).expect("render artifacts");
+	let Rendered = RenderArtifacts(&Root).expect("render artifacts");
 
 	assert!(Rendered.Files.iter().all(|(Path, _)| {
 		Path != "Element/Mountain/Configuration/Generated/Tauri/Manifest.json"
@@ -550,14 +525,14 @@ fn RenderArtifactsOmitsDuplicateProfileJSONAndManifest() {
 		Rendered
 			.Files
 			.iter()
-			.any(|(Path, _)| Path == super::GENERATED_SECURITY_PROFILES)
+			.any(|(Path, _)| Path == GENERATED_SECURITY_PROFILES)
 	);
 
 	assert!(Rendered.Files.iter().any(|(Path, _)| {
 		Path == "Element/Mountain/permissions/profiles/production.toml"
 	}));
 
-	assert!(Rendered.Files.iter().any(|(Path, _)| Path == super::CERTIFICATE));
+	assert!(Rendered.Files.iter().any(|(Path, _)| Path == CERTIFICATE));
 
 	assert!(!Rendered.Profiles.is_empty());
 
@@ -576,7 +551,7 @@ fn ProfileFixturePolicy() -> CapabilityPolicy {
 
 		Windows: vec!["*".to_string()],
 
-		Remote: Some(super::RemotePolicy {
+		Remote: Some(RemotePolicy {
 			URLs: vec!["http://localhost:*".to_string()],
 		}),
 
@@ -640,8 +615,8 @@ fn ProfileFixtureResolved() -> Vec<(String, String, Vec<String>)> {
 	]
 }
 
-fn ProfileFixtureProjections() -> Vec<super::ProfileProjection> {
-	super::ProjectProfiles(
+fn ProfileFixtureProjections() -> Vec<ProfileProjection> {
+	ProjectProfiles(
 		&ProfileFixtureResolved(),
 		&ProfileFixtureCommands(),
 		&ProfileFixtureRequired(),
@@ -724,7 +699,7 @@ fn ProfileProjectionIsDeterministicAndDeduplicatesSurfaces() {
 
 	Reversed.reverse();
 
-	let Second = super::ProjectProfiles(
+	let Second = ProjectProfiles(
 		&Reversed,
 		&ProfileFixtureCommands(),
 		&ProfileFixtureRequired(),
@@ -749,11 +724,11 @@ fn ProfileProjectionIsDeterministicAndDeduplicatesSurfaces() {
 	let Again = ProfileFixtureProjections();
 
 	assert_eq!(
-		super::RenderSecurityProfilesRust(&First),
-		super::RenderSecurityProfilesRust(&Again)
+		RenderSecurityProfilesRust(&First),
+		RenderSecurityProfilesRust(&Again)
 	);
 
-	let (Surfaces, Indices) = super::DedupeProfileSurfaces(&First);
+	let (Surfaces, Indices) = DedupeProfileSurfaces(&First);
 
 	assert_eq!(Indices.len(), First.len());
 
@@ -783,7 +758,7 @@ fn ProfileProjectionIsDeterministicAndDeduplicatesSurfaces() {
 	for Surface in &Surfaces {
 		assert!(
 			Surface.Permissions.iter().all(|Permission| {
-				!Permission.starts_with(super::PROFILE_PERMISSION_PREFIX)
+				!Permission.starts_with(PROFILE_PERMISSION_PREFIX)
 			}),
 			"shared surface must not carry a profile-scoped permission: {:?}",
 			Surface.Permissions
@@ -810,7 +785,7 @@ fn ProfileProjectionIsDeterministicAndDeduplicatesSurfaces() {
 			.contains(&"allow-mountain-commands-production".to_string())
 	);
 
-	let Rust = super::RenderSecurityProfilesRust(&First);
+	let Rust = RenderSecurityProfilesRust(&First);
 
 	assert!(Rust.contains("pub const PROFILE_COUNT: usize = 4;"));
 
@@ -915,7 +890,7 @@ fn AggregateDefaultArtifactsStillListEveryRegisteredCommand() {
 	// The aggregate is intentionally feature-agnostic; the profile projection
 	// is the least-privilege view.
 	assert!(
-		super::CommandsForFeatures(&Commands, &BBTreeSet::new())
+		CommandsForFeatures(&Commands, &BBTreeSet::new())
 			== vec!["Always"]
 	);
 }
@@ -924,12 +899,12 @@ fn AggregateDefaultArtifactsStillListEveryRegisteredCommand() {
 fn RenderedCertificateCarriesProfileFactsAndDomainVersion() {
 	let Root = RepoRoot();
 
-	let Rendered = super::RenderArtifacts(&Root).expect("render artifacts");
+	let Rendered = RenderArtifacts(&Root).expect("render artifacts");
 
 	let Text = Rendered
 		.Files
 		.iter()
-		.find(|(Path, _)| Path == super::CERTIFICATE)
+		.find(|(Path, _)| Path == CERTIFICATE)
 		.map(|(_, Text)| Text.clone())
 		.expect("canonical certificate is rendered");
 
@@ -959,7 +934,7 @@ fn RenderedCertificateCarriesProfileFactsAndDomainVersion() {
 		Rendered
 			.Files
 			.iter()
-			.any(|(Path, _)| { Path == super::GENERATED_SECURITY_PROFILES })
+			.any(|(Path, _)| { Path == GENERATED_SECURITY_PROFILES })
 	);
 
 	assert!(Rendered.Files.iter().any(|(Path, _)| {
@@ -971,9 +946,9 @@ fn RenderedCertificateCarriesProfileFactsAndDomainVersion() {
 fn ProfileProjectionCoversResolvedProfilesAndIsSubsetOfAggregate() {
 	let Root = RepoRoot();
 
-	let Rendered = super::RenderArtifacts(&Root).expect("render artifacts");
+	let Rendered = RenderArtifacts(&Root).expect("render artifacts");
 
-	let Resolved = super::ResolvedProfileFeatures(&Root)
+	let Resolved = ResolvedProfileFeatures(&Root)
 		.expect("resolve canonical profile features");
 
 	assert_eq!(Rendered.Profiles.len(), Resolved.len());
@@ -1022,3 +997,40 @@ fn ProfileProjectionCoversResolvedProfilesAndIsSubsetOfAggregate() {
 		}
 	}
 }
+
+use std::path::{Path, PathBuf};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use crate::Tools::TauriSurface::Command::Features::Fn as CommandsForFeatures;
+use crate::Tools::TauriSurface::Command::Index::Fn as IndexTauriCommands;
+use crate::Tools::TauriSurface::Command::Parse::Handler::Fn as ParseGenerateHandler;
+use crate::Tools::TauriSurface::Command::Row::RegisteredCommand::Struct as RegisteredCommand;
+use crate::Tools::TauriSurface::Constant::Artifact::Certificate::Const as CERTIFICATE;
+use crate::Tools::TauriSurface::Constant::Artifact::GeneratedSecurityProfiles::Const as GENERATED_SECURITY_PROFILES;
+use crate::Tools::TauriSurface::Constant::Profile::PermissionPrefix::Const as PROFILE_PERMISSION_PREFIX;
+use crate::Tools::TauriSurface::Descriptor::CapabilityPolicy::Struct as CapabilityPolicy;
+use crate::Tools::TauriSurface::Descriptor::RemotePolicy::Struct as RemotePolicy;
+use crate::Tools::TauriSurface::Manifest::Derive::Fn as Manifest;
+use crate::Tools::TauriSurface::Manifest::JSON::Fn as ManifestJSON;
+use crate::Tools::TauriSurface::Mime::MIMERow::Struct as MIMERow;
+use crate::Tools::TauriSurface::Mime::Parse::Fn as ParseMIMERows;
+use crate::Tools::TauriSurface::Mime::Validate::Fn as ValidateMIMERows;
+use crate::Tools::TauriSurface::Permission::Classify::Fn as ClassifyPermission;
+use crate::Tools::TauriSurface::Permission::Parse::PermissionReference::Fn as ParsePermissionReference;
+use crate::Tools::TauriSurface::Permission::Parse::PermissionsTOML::Fn as ParsePermissionsTOML;
+use crate::Tools::TauriSurface::Permission::Row::ClassifiedPermission::Struct as ClassifiedPermission;
+use crate::Tools::TauriSurface::Permission::Row::PermissionCatalog::Struct as PermissionCatalog;
+use crate::Tools::TauriSurface::Permission::Row::RedundantGrant::Struct as RedundantGrant;
+use crate::Tools::TauriSurface::Permission::Validate::Fn as ValidateCapabilityPermissions;
+use crate::Tools::TauriSurface::Profile::Projection::Project::Fn as ProjectProfiles;
+use crate::Tools::TauriSurface::Profile::Render::SecurityRust::Fn as RenderSecurityProfilesRust;
+use crate::Tools::TauriSurface::Profile::Resolve::Features::Fn as ResolvedProfileFeatures;
+use crate::Tools::TauriSurface::Profile::Resolve::Surfaces::Fn as DedupeProfileSurfaces;
+use crate::Tools::TauriSurface::Profile::Row::ProfileProjection::Struct as ProfileProjection;
+use crate::Tools::TauriSurface::Surface::Build::Fn as BuildCapability;
+use crate::Tools::TauriSurface::Surface::Capability::Struct as Capability;
+use crate::Tools::TauriSurface::Surface::Render::All::Fn as RenderArtifacts;
+use crate::Tools::TauriSurface::Surface::Render::PermissionsTOML::Fn as RenderPermissionsTOML;
+use crate::Tools::TauriSurface::Surface::Render::SecurityRust::Fn as RenderTauriSecurityRust;
+use crate::Tools::TauriSurface::Validation::Csp::Fn as ValidateCsp;
+use crate::Tools::TauriSurface::Webview::Scan::Fn as ScanWebviewSource;
