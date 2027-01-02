@@ -41,31 +41,31 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 	let mut Parts: Vec<String> = Vec::new();
 
-	for Each in Common::Terminal::Table::ShellRows {
+	for Each in Common::Terminal::Table::Shell::Rows::Const {
 		Parts.push(format!("shell\t{Each:?}"));
 	}
 
-	for Each in Common::Terminal::Table::ProfileRows {
+	for Each in Common::Terminal::Table::Profile::Rows::Const {
 		Parts.push(format!("profile\t{Each:?}"));
 	}
 
-	for Each in Common::Terminal::Table::DefaultStepRows {
+	for Each in Common::Terminal::Table::DefaultStep::Rows::Const {
 		Parts.push(format!("default-step\t{Each:?}"));
 	}
 
-	for Each in Common::Terminal::Table::EnvironmentRows {
+	for Each in Common::Terminal::Table::Environment::Rows::Const {
 		Parts.push(format!("environment\t{Each:?}"));
 	}
 
-	for Each in Common::Terminal::Table::OSCRows {
+	for Each in Common::Terminal::Table::OSC::Rows::Const {
 		Parts.push(format!("osc\t{Each:?}"));
 	}
 
-	for Each in Common::Terminal::Table::PTYRows {
+	for Each in Common::Terminal::Table::PTY::Rows::Const {
 		Parts.push(format!("pty\t{Each:?}"));
 	}
 
-	for Each in Common::Terminal::Table::PersistenceRows {
+	for Each in Common::Terminal::Table::Persistence::Rows::Const {
 		Parts.push(format!("persistence\t{Each:?}"));
 	}
 
@@ -115,7 +115,7 @@ fn Render_Rust() -> String {
 		"//! # TerminalRegistry: generated terminal profile, shell, environment, OSC, PTY and persistence constants\n//!\n//! Projected from `Common::Terminal::Table` by `Maintain Codegen TerminalRegistry`;\n//! consume through `Common::Generated::TerminalRegistry`. Do not edit by hand.\n\n",
 	);
 
-	for Each in Common::Terminal::Table::ShellRows {
+	for Each in Common::Terminal::Table::Shell::Rows::Const {
 		let _ = write!(
 			Out,
 			"/// `{}` ({}) shell family.\npub const Shell_{}:&str = {:?};\n\n",
@@ -123,7 +123,7 @@ fn Render_Rust() -> String {
 		);
 	}
 
-	for Each in Common::Terminal::Table::ProfileRows {
+	for Each in Common::Terminal::Table::Profile::Rows::Const {
 		let _ = write!(
 			Out,
 			"/// `{}` profile.\npub const Profile_{}:&str = {:?};\n\n",
@@ -131,7 +131,7 @@ fn Render_Rust() -> String {
 		);
 	}
 
-	for Each in Common::Terminal::Table::OSCRows {
+	for Each in Common::Terminal::Table::OSC::Rows::Const {
 		let _ = write!(
 			Out,
 			"/// `{}` ({:?} {}).\npub const OSC_{}:&str = {:?};\n\n",
@@ -147,7 +147,7 @@ fn Render_Rust() -> String {
 		}
 	}
 
-	for Each in Common::Terminal::Table::EnvironmentRows {
+	for Each in Common::Terminal::Table::Environment::Rows::Const {
 		let _ = write!(
 			Out,
 			"/// `{}` environment key ({:?}).\npub const Environment_{}:&str = {:?};\n\n",
@@ -163,7 +163,7 @@ fn Render_Rust() -> String {
 		}
 	}
 
-	for Each in Common::Terminal::Table::PTYRows {
+	for Each in Common::Terminal::Table::PTY::Rows::Const {
 		let _ = write!(
 			Out,
 			"/// `{}` PTY backend ({:?}).\npub const PTY_{}:&str = {:?};\n\n",
@@ -171,7 +171,7 @@ fn Render_Rust() -> String {
 		);
 	}
 
-	for Each in Common::Terminal::Table::PersistenceRows {
+	for Each in Common::Terminal::Table::Persistence::Rows::Const {
 		if !Each.Key.is_empty() {
 			let _ = write!(
 				Out,
@@ -184,13 +184,13 @@ fn Render_Rust() -> String {
 	let _ = write!(
 		Out,
 		"/// Number of shell rows.\npub const ShellCount:usize = {};\n\n/// Number of profile rows.\npub const ProfileCount:usize = {};\n\n/// Number of default-step rows.\npub const DefaultStepCount:usize = {};\n\n/// Number of environment rows.\npub const EnvironmentCount:usize = {};\n\n/// Number of OSC rows.\npub const OSCCount:usize = {};\n\n/// Number of PTY backend rows.\npub const PTYCount:usize = {};\n\n/// Number of persistence rows.\npub const PersistenceCount:usize = {};\n",
-		Common::Terminal::Table::ShellRows.len(),
-		Common::Terminal::Table::ProfileRows.len(),
-		Common::Terminal::Table::DefaultStepRows.len(),
-		Common::Terminal::Table::EnvironmentRows.len(),
-		Common::Terminal::Table::OSCRows.len(),
-		Common::Terminal::Table::PTYRows.len(),
-		Common::Terminal::Table::PersistenceRows.len(),
+		Common::Terminal::Table::Shell::Rows::Const.len(),
+		Common::Terminal::Table::Profile::Rows::Const.len(),
+		Common::Terminal::Table::DefaultStep::Rows::Const.len(),
+		Common::Terminal::Table::Environment::Rows::Const.len(),
+		Common::Terminal::Table::OSC::Rows::Const.len(),
+		Common::Terminal::Table::PTY::Rows::Const.len(),
+		Common::Terminal::Table::Persistence::Rows::Const.len(),
 	);
 
 	Out
@@ -289,7 +289,7 @@ fn Render_TypeScript() -> String {
 
 	let mut Shells: Vec<String> = Vec::new();
 
-	for Each in Common::Terminal::Table::ShellRows {
+	for Each in Common::Terminal::Table::Shell::Rows::Const {
 		Shells.push(format!(
 			"\t[{}, {}, {}, {}, {}, [{}], {}, {}, [{}], [{}], [{}], {}, {}, {}, {}],",
 			Intern(&mut Pool, &mut Seen, Each.ID),
@@ -329,7 +329,7 @@ fn Render_TypeScript() -> String {
 
 	let mut Profiles: Vec<String> = Vec::new();
 
-	for Each in Common::Terminal::Table::ProfileRows {
+	for Each in Common::Terminal::Table::Profile::Rows::Const {
 		let Environment: Vec<String> = Each
 			.Environment
 			.iter()
@@ -359,7 +359,7 @@ fn Render_TypeScript() -> String {
 
 	let mut DefaultSteps: Vec<String> = Vec::new();
 
-	for Each in Common::Terminal::Table::DefaultStepRows {
+	for Each in Common::Terminal::Table::DefaultStep::Rows::Const {
 		DefaultSteps.push(format!(
 			"\t[{}, {}, {}, {}, {}, {}, {}],",
 			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Platform)),
@@ -374,7 +374,7 @@ fn Render_TypeScript() -> String {
 
 	let mut Environments: Vec<String> = Vec::new();
 
-	for Each in Common::Terminal::Table::EnvironmentRows {
+	for Each in Common::Terminal::Table::Environment::Rows::Const {
 		Environments.push(format!(
 			"\t[{}, {}, {}, {}, {}, {}, {}, {}],",
 			Intern(&mut Pool, &mut Seen, Each.Key),
@@ -390,7 +390,7 @@ fn Render_TypeScript() -> String {
 
 	let mut OSCs: Vec<String> = Vec::new();
 
-	for Each in Common::Terminal::Table::OSCRows {
+	for Each in Common::Terminal::Table::OSC::Rows::Const {
 		OSCs.push(format!(
 			"\t[{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}],",
 			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Protocol)),
@@ -409,7 +409,7 @@ fn Render_TypeScript() -> String {
 
 	let mut PTYBackends: Vec<String> = Vec::new();
 
-	for Each in Common::Terminal::Table::PTYRows {
+	for Each in Common::Terminal::Table::PTY::Rows::Const {
 		PTYBackends.push(format!(
 			"\t[{}, {}, {}, {}, {}, {}, {}],",
 			Intern(&mut Pool, &mut Seen, Each.ID),
@@ -424,7 +424,7 @@ fn Render_TypeScript() -> String {
 
 	let mut Persistence: Vec<String> = Vec::new();
 
-	for Each in Common::Terminal::Table::PersistenceRows {
+	for Each in Common::Terminal::Table::Persistence::Rows::Const {
 		Persistence.push(format!(
 			"\t[{}, {}, {}, {}, {}, {}, [{}], {}, {}, {}, {}],",
 			Intern(&mut Pool, &mut Seen, Each.ID),
@@ -900,48 +900,51 @@ export interface TerminalPersistenceRow {
 	);
 
 	let mut Shell_Order: Vec<usize> =
-		(0..Common::Terminal::Table::ShellRows.len()).collect();
+		(0..Common::Terminal::Table::Shell::Rows::Const.len()).collect();
 
 	Shell_Order.sort_by(|Left, Right| {
-		Common::Terminal::Table::ShellRows[*Left]
+		Common::Terminal::Table::Shell::Rows::Const[*Left]
 			.ID
-			.cmp(Common::Terminal::Table::ShellRows[*Right].ID)
+			.cmp(Common::Terminal::Table::Shell::Rows::Const[*Right].ID)
 	});
 
 	let mut Profile_Order: Vec<usize> =
-		(0..Common::Terminal::Table::ProfileRows.len()).collect();
+		(0..Common::Terminal::Table::Profile::Rows::Const.len()).collect();
 
 	Profile_Order.sort_by(|Left, Right| {
-		Common::Terminal::Table::ProfileRows[*Left]
+		Common::Terminal::Table::Profile::Rows::Const[*Left]
 			.Name
-			.cmp(Common::Terminal::Table::ProfileRows[*Right].Name)
+			.cmp(Common::Terminal::Table::Profile::Rows::Const[*Right].Name)
 	});
 
 	let mut Environment_Order: Vec<usize> =
-		(0..Common::Terminal::Table::EnvironmentRows.len()).collect();
+		(0..Common::Terminal::Table::Environment::Rows::Const.len()).collect();
 
 	Environment_Order.sort_by(|Left, Right| {
-		Common::Terminal::Table::EnvironmentRows[*Left]
+		Common::Terminal::Table::Environment::Rows::Const[*Left]
 			.Symbol
-			.cmp(Common::Terminal::Table::EnvironmentRows[*Right].Symbol)
+			.cmp(
+				Common::Terminal::Table::Environment::Rows::Const[*Right]
+					.Symbol,
+			)
 	});
 
 	let mut PTY_Order: Vec<usize> =
-		(0..Common::Terminal::Table::PTYRows.len()).collect();
+		(0..Common::Terminal::Table::PTY::Rows::Const.len()).collect();
 
 	PTY_Order.sort_by(|Left, Right| {
-		Common::Terminal::Table::PTYRows[*Left]
+		Common::Terminal::Table::PTY::Rows::Const[*Left]
 			.ID
-			.cmp(Common::Terminal::Table::PTYRows[*Right].ID)
+			.cmp(Common::Terminal::Table::PTY::Rows::Const[*Right].ID)
 	});
 
 	let mut Persistence_Order: Vec<usize> =
-		(0..Common::Terminal::Table::PersistenceRows.len()).collect();
+		(0..Common::Terminal::Table::Persistence::Rows::Const.len()).collect();
 
 	Persistence_Order.sort_by(|Left, Right| {
-		Common::Terminal::Table::PersistenceRows[*Left]
+		Common::Terminal::Table::Persistence::Rows::Const[*Left]
 			.ID
-			.cmp(Common::Terminal::Table::PersistenceRows[*Right].ID)
+			.cmp(Common::Terminal::Table::Persistence::Rows::Const[*Right].ID)
 	});
 
 	Push_Order(&mut Out, "TerminalShellOrder", &Shell_Order);
@@ -1056,7 +1059,7 @@ fn Render_TypeScript_Constants() -> String {
 		"/**\n * # TerminalRegistry/Constants: generated terminal OSC and shell-type constants\n *\n * Projected from `Common::Terminal::Table` by `Maintain Codegen TerminalRegistry`.\n * Do not edit by hand. The main `TerminalRegistry.ts` projection re-exports this\n * module so existing consumers keep one import path; constant-only consumers import\n * this compact module directly.\n */\n\n",
 	);
 
-	let VSCodePs = Common::Terminal::Table::OSCRows
+	let VSCodePs = Common::Terminal::Table::OSC::Rows::Const
 		.iter()
 		.find(|Each| Each.Protocol == Common::Terminal::OSC::Protocol::VSCode)
 		.map(|Each| Each.Ps)
@@ -1070,7 +1073,7 @@ fn Render_TypeScript_Constants() -> String {
 
 	Out.push_str("export const TerminalOSCVSCodeCodes = {\n");
 
-	for Each in Common::Terminal::Table::OSCRows {
+	for Each in Common::Terminal::Table::OSC::Rows::Const {
 		if Each.Protocol == Common::Terminal::OSC::Protocol::VSCode {
 			let _ =
 				write!(Out, "\t{:?}: {},\n", Each.Action, Quote(Each.LandCode));
@@ -1081,7 +1084,7 @@ fn Render_TypeScript_Constants() -> String {
 
 	let mut Pairs: Vec<(&'static str, u8)> = Vec::new();
 
-	for Each in Common::Terminal::Table::ShellRows {
+	for Each in Common::Terminal::Table::Shell::Rows::Const {
 		if let Some(Value) = Each.VanillaValue {
 			for Key in Each.VanillaKeys {
 				Pairs.push((*Key, Value));

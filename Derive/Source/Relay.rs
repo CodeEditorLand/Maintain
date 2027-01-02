@@ -64,7 +64,8 @@
 //!   rows (projected into SurfaceDescriptor Effect rows); `Claims`, `Kinds`,
 //!   `Matches` and `Domain` helpers are not evaluated.
 //! - `Routes` reads only string literals of the `Routes` static; a
-//!   `Store::Foundation::Vocabulary::IPC::<Name>` path key is not resolved to
+//!   `Store::Foundation::Vocabulary::IPC::<Category>::<Name>::Const` path key is
+//!   not resolved to
 //!   its wire.
 //! - Does not validate a key against Rest's protocol facts beyond the generated
 //!   `MainThreadMethodRows` inventory; an absent key is reported, never

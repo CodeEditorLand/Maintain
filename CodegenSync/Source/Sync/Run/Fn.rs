@@ -184,6 +184,11 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 			&LandRoot.join(Handler::Constants::Vocabulary::Const),
 		),
 
+		&Directory_Material(
+			LandRoot,
+			::DeriveImplementation::Implementation::Path::Common::StoreVocabularyDirectory::Const,
+		),
+
 		&Emit::Skip::Digest_File(
 			&LandRoot.join(Handler::Constants::Channel::Const),
 		),

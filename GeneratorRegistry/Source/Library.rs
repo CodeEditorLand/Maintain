@@ -4014,7 +4014,13 @@ pub fn Generators() -> &'static [Generator] {
 			Model: "Common::Terminal::Table rows validated by Common::Terminal::Validate::Table",
 
 			Inputs: &[
-				"Element/Common/Configuration/Source/Terminal/Table.rs",
+				"Element/Common/Configuration/Source/Terminal/Table/Shell/Rows.rs",
+				"Element/Common/Configuration/Source/Terminal/Table/Profile/Rows.rs",
+				"Element/Common/Configuration/Source/Terminal/Table/DefaultStep/Rows.rs",
+				"Element/Common/Configuration/Source/Terminal/Table/Environment/Rows.rs",
+				"Element/Common/Configuration/Source/Terminal/Table/OSC/Rows.rs",
+				"Element/Common/Configuration/Source/Terminal/Table/PTY/Rows.rs",
+				"Element/Common/Configuration/Source/Terminal/Table/Persistence/Rows.rs",
 				"Element/Common/Configuration/Source/Terminal/Shell.rs",
 				"Element/Common/Configuration/Source/Terminal/Profile.rs",
 				"Element/Common/Configuration/Source/Terminal/DefaultStep.rs",

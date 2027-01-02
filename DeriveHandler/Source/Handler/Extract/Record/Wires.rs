@@ -15,12 +15,11 @@
 
 /// The vocabulary and channel wire strings an ARRT handler can resolve to.
 ///
-/// Keys are the alphanumeric lower-case spelling of a
-/// `Store::Foundation::Vocabulary::IPC` constant name or a `Channel::Enum`
-/// variant name, so acronym runs and underscore spellings meet
-/// (`LocalPTYCreateProcess` and `Local_PTY_Create_Process` both key as
-/// `localptycreateprocess`). A key claimed by two different wires is dropped as
-/// ambiguous.
+/// Keys are the alphanumeric lower-case spelling of an
+/// `IPC` vocabulary leaf module path (`Local_PTY::Create_Process` keys as
+/// `localptycreateprocess`) or a `Channel::Enum` variant name, so acronym runs
+/// and underscore spellings meet. A key claimed by two different wires is
+/// dropped as ambiguous.
 #[derive(Debug, Default, Clone)]
 pub struct RecordWires {
 	/// Normalised name to exact wire string.
