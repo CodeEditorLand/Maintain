@@ -15,7 +15,7 @@ fn CodegenDiagnosticRegistryPerFileVerbatimBatchCachesColdWarmChangedAndRestored
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::DiagnosticRegistry;
+		LibraryMaintain::Registry::Codegen::Table::VerbTable::Enum::DiagnosticRegistry;
 
 	let Outputs = [
 		"Element/Common/TypeScript/Function/DiagnosticRegistry.ts",

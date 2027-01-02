@@ -19,7 +19,7 @@
 //! ## Limits
 //!
 //! - No nested `Context::Derive`: `Compute::Fn` calls the existing
-//!   `ReactorDescriptors::Derive_All` pure function directly, so the
+//!   `ReactorDescriptors::Derive_All::Fn` pure function directly, so the
 //!   certificate key is the domain's own base key (no folded predecessor).
 //! - `Machine::Emit::<Domain>` is the only write path; `Derive` never writes.
 

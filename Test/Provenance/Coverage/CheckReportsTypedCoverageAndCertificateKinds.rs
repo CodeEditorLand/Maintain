@@ -7,11 +7,6 @@ fn CheckReportsTypedCoverageAndCertificateKinds() {
 
 	let mut Ledger = Ledger(&Root);
 
-	let Manifest = Provenance::Manifest::Build_From(&Root, &Ledger)
-		.expect("provenance manifest");
-
-	Provenance::Manifest::Write(&Root, &Manifest).expect("write manifest");
-
 	assert!(
 		Provenance::Check::Fn_From(&Root, &Ledger)
 			.expect("fresh check")

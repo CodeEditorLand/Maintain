@@ -16,7 +16,7 @@
 //!   ts` read/write helpers and per-owner `EnvironmentRegistry/<Owner>.ts`
 //!   modules re-exported by it) is owned by the
 //!   `Maintain.Codegen.EnvironmentRegistry` generator and checked by
-//!   `Gate::Check::Surface::Codegen_Check`; this validator no longer repeats
+//!   `Gate::Check::Surface::Internal::Codegen_Check`; this validator no longer repeats
 //!   it.
 //! - `no-hand-baked-key-lists`: the closed baked/identity owners
 //!   (`Compositional::Environment::Prewarm::Prewarm_Rows`,

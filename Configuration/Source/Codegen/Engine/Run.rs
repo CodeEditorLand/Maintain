@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool>`:
+//! - `Fn(LandRoot:&Path, Operation:Registry::Codegen::Table::VerbTable::Enum, DryRun:bool) -> Type<bool>`:
 //!   dispatch one codegen operation to the `Run` pointer of its
 //!   `Registry::Codegen::Verbs::Fn` row and return whether any artefact
 //!   changed.
@@ -29,7 +29,7 @@
 //!   lists are deleted through the one generation-effect interpreter
 //!   (`Emit::Apply::Fn` with `Delete`); a dry run reports them without
 //!   deleting. Cache outcomes are reported through `Hosted::Stage::Detail`.
-//! - `MUST` cover every `Verb::Enum` variant (mechanism:
+//! - `MUST` cover every `Registry::Codegen::Table::VerbTable::Enum` variant (mechanism:
 //!   `Registry::Drift::Validate::Fn()` reports `UnregisteredCodegenVariant` and
 //!   `Test/Derivation/Registration.rs` fails when the enum and registry sets
 //!   differ).
@@ -68,7 +68,7 @@
 pub fn Fn(
 	LandRoot: &Path,
 
-	Operation: Verb::Enum,
+	Operation: Enum,
 
 	DryRun: bool,
 ) -> ErrorResultType<bool> {
@@ -382,4 +382,4 @@ use std::path::Path;
 use Store::Build::Generation::Effect;
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
-use super::Verb;
+use crate::Registry::Codegen::Table::VerbTable::Enum;

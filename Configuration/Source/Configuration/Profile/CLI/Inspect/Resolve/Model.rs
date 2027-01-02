@@ -17,7 +17,7 @@
 //! - Does not merge templates, the shell or CLI overrides; it reports the
 //!   profile entry the plan resolved (the configured entry, or the Route-record
 //!   entry synthesized for a route-only profile).
-//! - Does not resolve a profile; `Build::Resolution::Plan::Resolve` owns that.
+//! - Does not resolve a profile; `Build::Resolution::Plan::Resolve::Fn` owns that.
 
 /// One profile resolution in a format-neutral shape.
 pub struct ResolveModelRow {
@@ -48,7 +48,7 @@ pub struct ResolveModelRow {
 
 /// Project one resolved profile into its format-neutral shape.
 pub fn From_Plan(
-	Context: &crate::Build::Resolution::Plan::Context,
+	Context: &crate::Build::Resolution::Plan::Context::Struct,
 
 	Route: bool,
 ) -> ResolveModelRow {

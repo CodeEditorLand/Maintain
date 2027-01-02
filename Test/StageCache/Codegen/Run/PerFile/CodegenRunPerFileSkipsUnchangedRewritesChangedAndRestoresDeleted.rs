@@ -14,7 +14,7 @@ fn CodegenRunPerFileSkipsUnchangedRewritesChangedAndRestoresDeleted() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::DirectoryFence;
+		LibraryMaintain::Registry::Codegen::Table::VerbTable::Enum::DirectoryFence;
 
 	let Outputs = [
 		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",

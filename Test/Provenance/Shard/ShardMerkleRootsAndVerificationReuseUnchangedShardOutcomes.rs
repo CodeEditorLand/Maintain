@@ -126,15 +126,6 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 		);
 	}
 
-	let Report = Provenance::Report::JSON_With(&[], 0, false, &Second);
-
-	assert_eq!(
-		Report["shards"].as_array().map(Vec::len),
-		Some(Names.len()),
-		"JSON_With surfaces per-shard results"
-	);
-
-	assert!(Provenance::Report::JSON(&[], 0, false).get("shards").is_none());
 
 	// Mutate one shard without resealing: only that shard recomputes and fails;
 	// every other shard replays its verified pass.

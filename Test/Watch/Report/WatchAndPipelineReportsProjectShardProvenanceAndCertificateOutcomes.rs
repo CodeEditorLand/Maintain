@@ -86,7 +86,7 @@ fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
 		Some(0)
 	);
 
-	let Report = LibraryMaintain::Build::Watch::Report {
+	let Report = LibraryMaintain::Build::Watch::Report::Struct {
 		Dry_Run: false,
 
 		Stages: 0,
@@ -147,7 +147,7 @@ fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
 		Some(0)
 	);
 
-	let Dry = LibraryMaintain::Build::Watch::Report {
+	let Dry = LibraryMaintain::Build::Watch::Report::Struct {
 		Dry_Run: true,
 
 		Stages: 0,

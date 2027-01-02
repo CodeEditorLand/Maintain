@@ -12,7 +12,7 @@ pub(crate) fn Fn(
 ) -> ErrorResultType<()> {
 	let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
-	let Context = crate::Build::Resolution::Plan::Resolve(
+	let Context = crate::Build::Resolution::Plan::Resolve::Fn(
 		&LandRoot,
 		Name,
 		Overrides,
@@ -59,7 +59,7 @@ pub(crate) fn Resolve(
 ) -> ErrorResultType<()> {
 	let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
-	let Context = crate::Build::Resolution::Plan::Resolve(
+	let Context = crate::Build::Resolution::Plan::Resolve::Fn(
 		&LandRoot,
 		Name,
 		Overrides,
@@ -406,7 +406,7 @@ mod Tests {
 			crate::Configuration::Load::Workspace::Fn(&Root.to_string_lossy())
 				.expect("workspace configuration");
 
-		let Context = crate::Build::Resolution::Plan::Resolve(
+		let Context = crate::Build::Resolution::Plan::Resolve::Fn(
 			&Root,
 			"debug-bundled-reactor",
 			&[],
@@ -470,7 +470,7 @@ mod Tests {
 			crate::Configuration::Load::Workspace::Fn(&Root.to_string_lossy())
 				.expect("workspace configuration");
 
-		let Context = crate::Build::Resolution::Plan::Resolve(
+		let Context = crate::Build::Resolution::Plan::Resolve::Fn(
 			&Root,
 			"debug-bundled-reactor",
 			&[],
@@ -499,7 +499,7 @@ use colored::Colorize;
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::{
-	Build::Resolution::Plan::Context as Plan_Context,
+	Build::Resolution::Plan::Context::Struct as Plan_Context,
 	Configuration,
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };

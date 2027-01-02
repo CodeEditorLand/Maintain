@@ -28,7 +28,7 @@ fn Watch_Invalidate_Changed_Evicts_Cross_Owner_And_Prunes_Verification_Cache() {
 	assert!(Impact::Record(Root, &Suite, false));
 
 	assert_eq!(
-		LibraryMaintain::Build::Watch::Invalidate_Changed(
+		LibraryMaintain::Build::Watch::Invalidate_Changed::Fn(
 			Root,
 			&[String::from("Element/Common/Source/A.ts")],
 		),
@@ -38,7 +38,7 @@ fn Watch_Invalidate_Changed_Evicts_Cross_Owner_And_Prunes_Verification_Cache() {
 	assert!(Impact::Cached(Root, &Suite, false));
 
 	assert!(
-		LibraryMaintain::Build::Watch::Invalidate_Changed(
+		LibraryMaintain::Build::Watch::Invalidate_Changed::Fn(
 			Root,
 			&[String::from(
 				"Element/Maintain/Configuration/Source/Registry.rs",
@@ -50,7 +50,7 @@ fn Watch_Invalidate_Changed_Evicts_Cross_Owner_And_Prunes_Verification_Cache() {
 
 	assert!(Impact::Record(Root, &Suite, false));
 
-	let Report = LibraryMaintain::Build::Watch::Prune_Verification_Cache(Root);
+	let Report = LibraryMaintain::Build::Watch::Prune_Verification_Cache::Fn(Root);
 
 	assert_eq!(Report.Failed, 0);
 
@@ -61,7 +61,7 @@ fn Watch_Invalidate_Changed_Evicts_Cross_Owner_And_Prunes_Verification_Cache() {
 	std::fs::remove_file(Root.join("Element/Common/Source/A.ts"))
 		.expect("remove suite file");
 
-	let Pruned = LibraryMaintain::Build::Watch::Prune_Verification_Cache(Root);
+	let Pruned = LibraryMaintain::Build::Watch::Prune_Verification_Cache::Fn(Root);
 
 	assert!(Pruned.Pruned >= 1);
 

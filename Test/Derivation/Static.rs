@@ -44,7 +44,7 @@
 
 use bbtree::unsync::BBTreeSet;
 
-use LibraryMaintain::Derivation::{Catalog, SourceInventory::Query as Source_Query};
+use LibraryMaintain::Derivation::{Catalog, SourceInventory::{Query as Source_Query, Test_Registry}};
 
 #[test]
 fn Every_Maintain_Domain_Is_Registered() {
@@ -125,4 +125,85 @@ fn Catalog_Is_Structurally_Valid() {
 			Entry.ID
 		);
 	}
+}
+
+#[test]
+fn Registry_Test_Anchors_Resolve_In_Derived_Test_Registry() {
+	let Root = TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR"));
+
+	let Snapshot = Source_Query::Snapshot(&Root).expect("source inventory snapshot");
+
+	let mut Anchors: Vec<String> = Vec::new();
+
+	for Row in LibraryMaintain::Registry::Validators::Fn() {
+		for Test in Row.Unit_Tests {
+			Anchors.push(format!("{}#{}", Test.Path, Test.Name));
+		}
+
+		for Test in Row.Vitest_Tests {
+			Anchors.push(format!("{}#{}", Test.Path, Test.Name));
+		}
+
+		for Control in Row.Negative_Controls {
+			if matches!(&Control.Kind, ::VerificationMatrix::Model::Control_Kind::Unit_Test | ::VerificationMatrix::Model::Control_Kind::Vitest_Test) {
+				Anchors.push(Control.Reference.to_string());
+			}
+		}
+	}
+
+	for Row in LibraryMaintain::Registry::Derivation::Gates::Fn() {
+		for Test in Row.Unit_Tests {
+			Anchors.push(format!("{}#{}", Test.Path, Test.Name));
+		}
+
+		for Test in Row.Vitest_Tests {
+			Anchors.push(format!("{}#{}", Test.Path, Test.Name));
+		}
+
+		for Control in Row.Negative_Controls {
+			if matches!(&Control.Kind, ::VerificationMatrix::Model::Control_Kind::Unit_Test | ::VerificationMatrix::Model::Control_Kind::Vitest_Test) {
+				Anchors.push(Control.Reference.to_string());
+			}
+		}
+	}
+
+	for Row in LibraryMaintain::VerificationMatrix::Rows() {
+		for Test in Row.Unit_Tests {
+			Anchors.push(format!("{}#{}", Test.Path, Test.Name));
+		}
+
+		for Test in Row.Vitest_Tests {
+			Anchors.push(format!("{}#{}", Test.Path, Test.Name));
+		}
+
+		for Control in Row.Negative_Controls {
+			if matches!(&Control.Kind, ::VerificationMatrix::Model::Control_Kind::Unit_Test | ::VerificationMatrix::Model::Control_Kind::Vitest_Test) {
+				Anchors.push(Control.Reference.to_string());
+			}
+		}
+	}
+
+	assert!(!Anchors.is_empty(), "registry declares test anchors");
+
+	let Refs: Vec<&str> = Anchors.iter().map(String::as_str).collect();
+
+	Test_Registry::Require(&Snapshot, &Refs).unwrap_or_else(|Why| panic!("{Why}"));
+
+	assert!(!Test_Registry::Rows(&Snapshot).is_empty(), "typed test registry is non-empty");
+
+	assert!(!Test_Registry::Unit_Anchors(&Snapshot).is_empty(), "unit anchors derive from tests");
+
+	assert!(!Test_Registry::Vitest_Anchors(&Snapshot).is_empty(), "vitest anchors derive from tests");
+
+	let Resolved = Test_Registry::References(&Snapshot)
+		.iter()
+		.any(|Reference| Test_Registry::Resolve(&Snapshot, Reference).is_ok());
+
+	assert!(Resolved, "at least one derived test reference resolves");
+
+	assert!(Test_Registry::Require(&Snapshot, &["Element/Maintain/Test/DoesNotExist.rs#Nope"]).is_err(), "missing test anchor is refused");
+
+	assert_eq!(Test_Registry::Missing(&Snapshot, &["Element/Maintain/Test/DoesNotExist.rs#Nope"]).len(), 1);
+
+	assert!(Test_Registry::Resolve(&Snapshot, "not-an-anchor").is_err(), "malformed anchor is refused");
 }

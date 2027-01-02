@@ -14,10 +14,10 @@ pub(in crate::Runner) fn Fn(
 	Step: &Step,
 
 	Context: &Context,
-) -> Result<Option<Vec<Assertion::Assertion>>, String> {
+) -> Result<Option<Vec<Assertion::Rule::Enum>>, String> {
 	match Arg(Step, Context, "assertions") {
 		Some(Text) if !Text.trim().is_empty() => {
-			Assertion::Parse_List(&Text).map(Some)
+			Assertion::Parse_List::Fn(&Text).map(Some)
 		},
 
 		_ => Ok(None),

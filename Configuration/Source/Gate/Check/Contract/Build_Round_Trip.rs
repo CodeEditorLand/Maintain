@@ -1,4 +1,4 @@
-//! # Gate::Check::Contract::Build_Round_Trip: Round-trip a build record through text and require equal text and digest.
+//! # Gate::Check::Contract::RoundTrip::Build_Round_Trip: Round-trip a build record through text and require equal text and digest.
 //!
 //! ## Contract
 //!

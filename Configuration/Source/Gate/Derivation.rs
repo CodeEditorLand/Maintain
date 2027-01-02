@@ -111,8 +111,8 @@ pub(crate) fn Reactor_Descriptors_Check(
 	let Machine = Hosted::Derivation::Machine::New();
 
 	let Outcome = Machine
-		.Derive::<crate::Derivation::ReactorDescriptors::Domain>(
-			&crate::Derivation::ReactorDescriptors::Input::New(
+		.Derive::<crate::Derivation::ReactorDescriptors::Domain::Struct>(
+			&crate::Derivation::ReactorDescriptors::Input::Struct::New(
 				Root.to_path_buf(),
 			),
 		)

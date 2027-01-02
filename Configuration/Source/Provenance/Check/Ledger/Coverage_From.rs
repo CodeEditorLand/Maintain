@@ -22,7 +22,7 @@ pub fn Fn(
 
 	                Report: &mut Coverage| {
 		let Regen = match Regen.is_empty() {
-			true => ::Generator::Provenance::Contract::Regen_Command,
+			true => "",
 
 			false => Regen,
 		};

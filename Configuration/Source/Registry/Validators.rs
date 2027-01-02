@@ -7,21 +7,22 @@
 //!   test anchors, negative controls, input declarations and runner pointer.
 //! - `inputs!`: collects validator input declarations into a `'static` slice
 //!   without temporary lifetimes.
+//! - `Inputs::Fn`: registry-derived validators project their inputs from
+//!   `GeneratorRegistry` rows whose `Gate` equals the validator name plus the
+//!   shared `Registry_Base` and the validator-specific extras; the other rows
+//!   keep explicit `inputs!` declarations.
 //!
 //! ## Limits
 //!
 //! - Rows only; `Validate::Run_Gated` runs the pointers.
+//!
+//! `derivations` keeps `Derivation::Inputs::Fn()` and all other rows keep
+//! explicit `inputs!` declarations.
+
+mod Inputs;
 
 /// Collect validator inputs into a `'static` slice without temporary lifetimes.
 macro_rules! inputs {
-
-	($($Path:literal),* $(,)?) => {
-		{
-			const Declared:&'static [Input_Declaration] = &[$(Declare_File($Path)),*];
-
-			Declared
-		}
-	};
 
 	($($Entry:expr),* $(,)?) => {
 		{
@@ -182,37 +183,9 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Configuration/Source/Validate/Check/Facts.rs#Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale")] },
 
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",
-				),
+			Inputs:Inputs::Fn("facts"),
 
-				Declare_File(
-					"Element/Mountain/Configuration/Generated/ContributionRegistry.rs",
-				),
-
-				Declare_File(
-					"Element/Mountain/Configuration/Generated/ConfigurationModel.rs",
-				),
-
-				Declare_File(
-					"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
-				),
-
-				Declare_File("Element/Sky/Source/Generated"),
-
-				Declare_File(
-					"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact",
-				),
-
-				Declare_Digest("Target/Knowledge.redb#Upstream.FactSnapshot"),
-
-				Declare_Digest("Target/Knowledge.redb#Upstream.FactScan"),
-
-				Declare_File("Element/Rest/Configuration/Source/Fact"),
-			),
-
-			Run:crate::Validate::Check::Facts::Run,
+						Run:crate::Validate::Check::Facts::Run,
 		},
 		Validator::Struct {
 			Name:"knowledge-dce",
@@ -229,29 +202,9 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/KnowledgeDCE.rs#stage_keys_change_when_a_decision_changes")] },
 
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Knowledge_DCE_Parity.rs",
-				),
+			Inputs:Inputs::Fn("knowledge-dce"),
 
-				Declare_File(
-					"Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts",
-				),
-
-				Declare_File(
-					"Element/Maintain/Configuration/Source/KnowledgeDCE",
-				),
-
-				Declare_File("Element/Maintain/Generator/Source/KnowledgeDCE"),
-
-				Declare_Digest("Target/Knowledge.redb#DerivedKnowledgeDCEPlan"),
-
-				Declare_Digest(
-					"Target/Knowledge.redb#DerivedKnowledgeDCEState",
-				),
-			),
-
-			Run:crate::Validate::Check::Knowledge_DCE_Parity::Run,
+						Run:crate::Validate::Check::Knowledge_DCE_Parity::Run,
 		},
 		Validator::Struct {
 			Name:"bundle-dce",
@@ -314,45 +267,9 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants")] },
 
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Tools/TauriSurface",
-				),
+			Inputs:Inputs::Fn("tauri-surface"),
 
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
-				),
-
-				Declare_File("Element/Mountain/tauri.conf.json"),
-
-				Declare_File("Element/Mountain/permissions"),
-
-				Declare_File("Element/Mountain/capabilities"),
-
-				Declare_File(
-					"Element/Mountain/Configuration/TauriSecurity.json",
-				),
-
-				Declare_File("Element/Mountain/Cargo.toml"),
-
-				Declare_File("Element/Mountain/Configuration/Generated/Tauri"),
-
-				Declare_File(".config/land/profiles.toml"),
-
-				Declare_File(
-					"Element/Maintain/CodegenTier/Source/Output/Tier/CargoFeatures.rs",
-				),
-
-				Declare_File(
-					"Element/Maintain/CodegenTier/Source/Output/Tier/Table/Capabilities.rs",
-				),
-
-				Declare_File("Substrate/Hosted/Source/MIME/FromExtension.rs"),
-
-				Declare_Digest("Target/Knowledge.redb#Upstream.TauriConfig"),
-			),
-
-			Run:crate::Validate::Registry::Tool_Tauri_Surface,
+						Run:crate::Validate::Registry::Tool_Tauri_Surface,
 		},
 		Validator::Struct {
 			Name:"tauri-patch-boundary",
@@ -402,29 +319,9 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/ToolsCore/Source/BuildConfig/Tests.rs#ConfigProfileJobsAndLtoAreReported")] },
 
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/ToolsCore/Source/BuildConfig.rs",
-				),
+			Inputs:Inputs::Fn("build-config"),
 
-				Declare_File(".cargo/config.toml"),
-
-				Declare_File("Cargo.toml"),
-
-				Declare_File("Element/Mountain/Cargo.toml"),
-
-				Declare_File("Element/Mountain/tauri.conf.json"),
-
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs",
-				),
-
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs",
-				),
-			),
-
-			Run:crate::Validate::Registry::Tool_Build_Configuration,
+						Run:crate::Validate::Registry::Tool_Build_Configuration,
 		},
 		Validator::Struct {
 			Name:"nls",
@@ -441,35 +338,9 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/ToolsCore/Source/NLS/Tests.rs#MetadataMismatchAndMissingSlotAreReported")] },
 
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/ToolsCore/Source/NLS.rs",
-				),
+			Inputs:Inputs::Fn("nls"),
 
-				Declare_File("Element/Maintain/ToolsCore/Source/NLS"),
-
-				Declare_File("Element/Rest/Target/Bundle"),
-
-				Declare_File(
-					"Dependency/Microsoft/Dependency/Editor/build/lib/i18n.ts",
-				),
-
-				Declare_File(
-					"Dependency/Microsoft/Dependency/Editor/extensions/*/package.nls*.json",
-				),
-
-				Declare_File(
-					"Element/Common/Configuration/Source/Workbench/Localization/LocaleLabels.rs",
-				),
-
-				Declare_File(
-					"Element/Common/Configuration/Source/Generated/NLS",
-				),
-
-				Declare_File("Element/Sky/Source/Generated/NLS"),
-			),
-
-			Run:crate::Validate::Registry::Tool_NLS,
+						Run:crate::Validate::Registry::Tool_NLS,
 		},
 		Validator::Struct {
 			Name:"service-graph",
@@ -486,31 +357,9 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/ServiceGraph.rs#Disabled_Impact_Reports_Service_Left_Without_Registrant")] },
 
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/ServiceGraph/Source",
-				),
+			Inputs:Inputs::Fn("service-graph"),
 
-				Declare_File(
-					"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
-				),
-
-				Declare_File("Element/Sky/Source"),
-
-				Declare_File("Element/Wind/Source"),
-
-				Declare_File("Element/Mountain/Configuration/Source"),
-
-				Declare_File(
-					"Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
-				),
-
-				Declare_Digest("Target/Knowledge.redb#Contract.Service"),
-
-				Declare_Digest("Target/Knowledge.redb#Contract.Schema"),
-			),
-
-			Run:crate::Validate::Registry::Service_Graph,
+						Run:crate::Validate::Registry::Service_Graph,
 		},
 		Validator::Struct {
 			Name:"dependency-pins",

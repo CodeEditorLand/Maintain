@@ -1,4 +1,4 @@
-//! # Gate::Check::Surface::Variant_Coverage_Check: every build variant/profile keeps full Surface coverage
+//! # Gate::Check::Surface::Internal::Variant_Coverage_Check: every build variant/profile keeps full Surface coverage
 //!
 //! ## Contract
 //!

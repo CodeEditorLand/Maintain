@@ -385,44 +385,44 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 				};
 
 			Check_File(
-				::CodegenContract::Contract::Render::Rust_Path,
-				&::CodegenContract::Contract::Render::Rust(&Output),
+				::CodegenContract::Contract::Render::Rust_Path::Const,
+				&::CodegenContract::Contract::Render::Rust::Fn(&Output),
 				&mut Out,
 			);
 
 			Check_File(
-				::CodegenContract::Contract::Render::TypeScript_Path,
-				&::CodegenContract::Contract::Render::TypeScript(&Output),
+				::CodegenContract::Contract::Render::TypeScript_Path::Const,
+				&::CodegenContract::Contract::Render::TypeScript::Fn(&Output),
 				&mut Out,
 			);
 
 			Check_File(
-				::CodegenContract::Contract::Render::TypeScript_Shared_Path,
-				&::CodegenContract::Contract::Render::TypeScript_Shared(
+				::CodegenContract::Contract::Render::TypeScript_Shared_Path::Const,
+				&::CodegenContract::Contract::Render::TypeScript_Shared::Fn(
 					&Output,
 				),
 				&mut Out,
 			);
 
 			Check_File(
-				::CodegenContract::Contract::Render::TypeScript_Runtime_Path,
-				&::CodegenContract::Contract::Render::TypeScript_Runtime(
+				::CodegenContract::Contract::Render::TypeScript_Runtime_Path::Const,
+				&::CodegenContract::Contract::Render::TypeScript_Runtime::Fn(
 					&Output,
 				),
 				&mut Out,
 			);
 
-			for Family in ::CodegenContract::Contract::Render::Contract_Names(
+			for Family in ::CodegenContract::Contract::Render::Contract_Names::Fn(
 				&Output.Types,
 			) {
 				let Path =
-					::CodegenContract::Contract::Render::TypeScript_Path_Of(
+					::CodegenContract::Contract::Render::TypeScript_Path_Of::Fn(
 						&Family,
 					);
 
 				Check_File(
 					&Path,
-					&::CodegenContract::Contract::Render::TypeScript_Family(
+					&::CodegenContract::Contract::Render::TypeScript_Family::Fn(
 						&Output, &Family,
 					),
 					&mut Out,

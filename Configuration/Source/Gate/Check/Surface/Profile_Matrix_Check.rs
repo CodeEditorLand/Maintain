@@ -1,4 +1,4 @@
-//! # Gate::Check::Surface::Profile_Matrix_Check: every generated route profile resolves to a buildable combination
+//! # Gate::Check::Surface::Internal::Profile_Matrix_Check: every generated route profile resolves to a buildable combination
 //!
 //! ## Contract
 //!

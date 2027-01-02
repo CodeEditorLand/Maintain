@@ -153,7 +153,7 @@ fn Stages_Derive_Export_And_Legacy_Order_From_Declarations() {
 }
 
 #[test]
-fn Build_Orders_Producers_By_Declared_Inputs_And_Aggregates() {
+fn Build_Orders_Producers_By_Declared_Inputs() {
 	let Map = Map_Of(
 		vec![
 			Producer_Row(
@@ -168,15 +168,6 @@ fn Build_Orders_Producers_By_Declared_Inputs_And_Aggregates() {
 				&["Element/Maintain/Configuration/Source/Registry.rs"],
 				&["Element/Sky/Source/Generated/X.ts"],
 			),
-			Producer_Row(
-				"Maintain.Provenance",
-				"Maintain",
-				&[
-					"Element/Maintain/Configuration/Source/Registry.rs",
-					"Element/Maintain/Configuration/Source/Provenance",
-				],
-				&[],
-			),
 		],
 		Vec::new(),
 	);
@@ -189,24 +180,16 @@ fn Build_Orders_Producers_By_Declared_Inputs_And_Aggregates() {
 
 	let Rank_B = Graph.Rank_Of("B").unwrap();
 
-	let Rank_P = Graph.Rank_Of("Maintain.Provenance").unwrap();
-
 	assert!(Rank_A < Rank_B);
 
-	assert!(Rank_B < Rank_P);
-
-	let Preferred: Vec<String> = ["B", "A", "Maintain.Provenance"]
+	let Preferred: Vec<String> = ["B", "A"]
 		.iter()
 		.map(|Each| Each.to_string())
 		.collect();
 
 	assert_eq!(
 		Sort_Producers(&Graph, &Preferred),
-		vec![
-			String::from("A"),
-			String::from("B"),
-			String::from("Maintain.Provenance"),
-		]
+		vec![String::from("A"), String::from("B")]
 	);
 }
 

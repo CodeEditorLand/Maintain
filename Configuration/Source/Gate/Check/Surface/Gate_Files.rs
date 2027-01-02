@@ -1,4 +1,4 @@
-//! # Gate::Check::Surface::Gate_Files: walk `Dir` recursively and call `Each` with the path relative to `Root` and the file bytes
+//! # Gate::Check::Surface::Internal::Gate_Files: walk `Dir` recursively and call `Each` with the path relative to `Root` and the file bytes
 //!
 //! ## Contract
 //!
@@ -33,7 +33,7 @@ pub fn Fn(
 		};
 
 		if File_Type.is_dir() {
-			crate::Gate::Check::Surface::Gate_Files::Fn(Root, &At, Each)?;
+			crate::Gate::Check::Surface::Internal::Gate_Files::Fn(Root, &At, Each)?;
 
 			continue;
 		}

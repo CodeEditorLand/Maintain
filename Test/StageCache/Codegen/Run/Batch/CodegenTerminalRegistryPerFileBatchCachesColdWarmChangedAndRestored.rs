@@ -14,7 +14,7 @@ fn CodegenTerminalRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::TerminalRegistry;
+		LibraryMaintain::Registry::Codegen::Table::VerbTable::Enum::TerminalRegistry;
 
 	let Outputs = [
 		"Element/Common/Configuration/Source/Generated/TerminalRegistry.rs",

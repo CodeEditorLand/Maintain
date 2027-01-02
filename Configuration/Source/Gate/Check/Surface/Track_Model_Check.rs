@@ -1,4 +1,4 @@
-//! # Gate::Check::Surface::Track_Model_Check: the committed `TrackModel.rs` equals a fresh `Lower::Track` derivation
+//! # Gate::Check::Surface::Checks::Track_Model_Check: the committed `TrackModel.rs` equals a fresh `Lower::Track` derivation
 //!
 //! ## Contract
 //!

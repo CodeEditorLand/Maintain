@@ -1,4 +1,4 @@
-//! # Gate::Check::Surface::Fixture_Environment: the store fixture's environment: determinism, provenance, digests, poison detection and the test-fixture exclusion
+//! # Gate::Check::Surface::Internal::Fixture_Environment: the store fixture's environment: determinism, provenance, digests, poison detection and the test-fixture exclusion
 //!
 //! ## Contract
 //!

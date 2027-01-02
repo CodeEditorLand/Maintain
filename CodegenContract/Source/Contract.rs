@@ -28,8 +28,8 @@
 //!   (`Derivation::DTO`): its domain calls `Derive::Fn`, renders the shared
 //!   module, every family module and the compatibility barrel through
 //!   `Render::{TypeScript_Runtime, TypeScript_Shared, TypeScript_Family,
-//!   TypeScript}` plus the Rust module through `Render::Rust`, attaches
-//!   `Render::Invariants` to the DTO certificate and lists every artifact in
+//!   TypeScript}` plus the Rust module through `Render::Rust::Fn`, attaches
+//!   `Render::Invariants::Fn` to the DTO certificate and lists every artifact in
 //!   its ledger row.
 //! - `Derived::Rows`/`Publish` project the typed schema into the
 //!   `Kind::CrossLanguage` redb table at the DTO emit boundary.

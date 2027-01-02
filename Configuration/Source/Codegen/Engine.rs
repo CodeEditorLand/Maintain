@@ -3,7 +3,9 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares the shared codegen dispatch children `All`,
-//!   `Reconcile`, `Run` and `Verb`; owns no definition.
+//!   `Reconcile` and `Run`; owns no definition. The closed verb enum and ordered
+//!   operation list live in `Registry::Codegen::Table::VerbTable` (`Enum`,
+//!   `Operations::Const`), declared by the one authored table.
 //! - The contract generator lives in the lower `Codegen` crate's
 //!   `Engine::Contract`; consumers import it through
 //!   `::CodegenEngine::Engine::Contract`.
@@ -26,5 +28,3 @@ pub mod All;
 pub mod Reconcile;
 
 pub mod Run;
-
-pub mod Verb;

@@ -10,7 +10,7 @@
 //! - Derived from `Codegen::Verbs::Fn`; no second help table.
 
 /// Codegen help rows: every verb spelling with its registry description in
-/// enum order. `Codegen::Engine::Verb::Enum` doc comments must equal these.
+/// enum order. `Registry::Codegen::Table::VerbTable::Enum` doc comments must equal these.
 pub fn Fn() -> Vec<(&'static str, &'static str)> {
 	let mut Rows: Vec<&'static Verb::Struct> = Verbs::Fn().iter().collect();
 

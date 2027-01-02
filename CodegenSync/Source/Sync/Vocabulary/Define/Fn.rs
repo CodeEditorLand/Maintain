@@ -29,13 +29,13 @@
 pub fn Fn(
 	LandRoot: &Path,
 ) -> ErrorResultType<super::super::super::Artefact::SyncArtefact> {
-	let At = LandRoot.join(::DeriveChannel::SkyEvent::Constants::Source::Const);
+	let At = LandRoot.join(super::Constants::Source::Const);
 
 	let Text = super::super::super::Read::Fn(&At)?;
 
 	let Rows = ::Derive::Define::Extract::Fn::Fn(
 		&Text,
-		::DeriveChannel::SkyEvent::Constants::Source::Const,
+		super::Constants::Source::Const,
 	)
 	.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))?;
 

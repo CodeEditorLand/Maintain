@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Waves() -> Vec<Vec<(&'static str, Verb::Enum)>>`: partition
-//!   `Operations::Const` into ordered waves so verbs in one wave are
+//! - `Waves() -> Vec<Vec<(&'static str, Registry::Codegen::Table::VerbTable::Enum)>>`: partition
+//!   `Registry::Codegen::Table::VerbTable::Operations::Const` into ordered waves so verbs in one wave are
 //!   independent and every wave runs after the waves it depends on. Two verbs
 //!   conflict when one's declared `Registry::Generators()` output matches the
 //!   other's declared input in either direction through the shared
@@ -13,16 +13,16 @@
 //!   it. A verb that writes under `Substrate/` is serialized with every other
 //!   verb because per-artifact pre-render identities digest the Substrate
 //!   renderer and write-stage source trees (`Emit::Skip::Source_Digest`).
-//!   Conflicting pairs keep their `Operations::Const` relative order;
+//!   Conflicting pairs keep their `Registry::Codegen::Table::VerbTable::Operations::Const` relative order;
 //!   independent pairs share a wave.
 //! - `Run(Waves, Work) -> Type<Vec<(&'static str, Out)>>`: run each wave
 //!   through the bounded ordered `Runtime::Pool::Ordered::Each::Fn` executor,
 //!   returning one `(name, out)` row per operation in wave order and the first
 //!   failure in that wave's input order; a failing wave stops later waves.
 //! - `MUST` derive every edge from the single `GeneratorRegistry::Generator::Generators::Fn()`
-//!   and `Operations::Const` owners; no hand-maintained lane table (mechanism:
+//!   and `Registry::Codegen::Table::VerbTable::Operations::Const` owners; no hand-maintained lane table (mechanism:
 //!   `Declarations()` reads the registry rows).
-//! - `MUST` keep `Operations::Const` order inside every wave and return every
+//! - `MUST` keep `Registry::Codegen::Table::VerbTable::Operations::Const` order inside every wave and return every
 //!   operation exactly once (mechanism: index order and one level per row).
 //! - `MUST` use the shared Maintain worker topology; no local thread, pool or
 //!   worker cap (mechanism: `Runtime::Pool::Ordered`).
@@ -43,7 +43,7 @@
 struct Declaration {
 	Name: &'static str,
 
-	Operation: Verb::Enum,
+	Operation: Enum,
 
 	Inputs: Vec<String>,
 
@@ -54,8 +54,8 @@ struct Declaration {
 	Redb_Read: bool,
 }
 
-/// Partition `Operations::Const` into dependency-safe waves.
-pub fn Waves() -> Vec<Vec<(&'static str, Verb::Enum)>> {
+/// Partition `Registry::Codegen::Table::VerbTable::Operations::Const` into dependency-safe waves.
+pub fn Waves() -> Vec<Vec<(&'static str, Enum)>> {
 	let Declared = Declarations();
 
 	let mut Levels: Vec<usize> = vec![0; Declared.len()];
@@ -68,7 +68,7 @@ pub fn Waves() -> Vec<Vec<(&'static str, Verb::Enum)>> {
 		}
 	}
 
-	let mut Waves: Vec<Vec<(&'static str, Verb::Enum)>> =
+	let mut Waves: Vec<Vec<(&'static str, Enum)>> =
 		match Levels.iter().copied().max() {
 			Some(Maximum) => vec![Vec::new(); Maximum + 1],
 
@@ -89,13 +89,13 @@ pub fn Waves() -> Vec<Vec<(&'static str, Verb::Enum)>> {
 /// Returns the first failure of the earliest failing wave in that wave's input
 /// order, naming the operation through the caller's `Work` error.
 pub fn Run<Out, Work>(
-	Waves: &[Vec<(&'static str, Verb::Enum)>],
+	Waves: &[Vec<(&'static str, Enum)>],
 
 	Work: Work,
 ) -> ErrorResultType<Vec<(&'static str, Out)>>
 where
 	Out: Send,
-	Work: Fn(&'static str, Verb::Enum) -> ErrorResultType<Out> + Sync, {
+	Work: Fn(&'static str, Enum) -> ErrorResultType<Out> + Sync, {
 	let mut Results: Vec<(&'static str, Out)> = Vec::new();
 
 	for Wave in Waves {
@@ -115,7 +115,7 @@ fn Declarations() -> Vec<Declaration> {
 
 	let mut Out: Vec<Declaration> = Vec::new();
 
-	for (Name, Operation) in super::Operations::Const.iter() {
+	for (Name, Operation) in crate::Registry::Codegen::Table::VerbTable::Operations::Const.iter() {
 		let Row = Generators.iter().find(|Each| Each.Verb == *Name);
 
 		let (Inputs, Outputs) = match Row {
@@ -268,7 +268,9 @@ mod Test {
 		RuntimeErrorEnum,
 	};
 
-	use super::{super::super::Verb, Conflicts, Declarations, Run, Waves};
+	use super::{Conflicts, Declarations, Run, Waves};
+
+	use crate::Registry::Codegen::Table::VerbTable::Enum;
 
 	#[test]
 	fn WavesAreDeterministicCompleteAndIndependent() {
@@ -307,7 +309,7 @@ mod Test {
 			}
 		}
 
-		let mut Expected: Vec<&'static str> = super::super::Operations::Const
+		let mut Expected: Vec<&'static str> = crate::Registry::Codegen::Table::VerbTable::Operations::Const
 			.iter()
 			.map(|(Name, _)| *Name)
 			.collect();
@@ -327,7 +329,7 @@ mod Test {
 			Waves.iter().flatten().map(|(Name, _)| *Name).collect();
 
 		let Work =
-			|Name: &'static str, _: Verb::Enum| -> ErrorResultType<usize> {
+			|Name: &'static str, _: Enum| -> ErrorResultType<usize> {
 				Ok(Names.iter().position(|Each| *Each == Name).unwrap_or(0))
 			};
 
@@ -350,7 +352,7 @@ mod Test {
 
 		let Failed = Run(
 			&Waves,
-			|Name: &'static str, _: Verb::Enum| -> ErrorResultType<()> {
+			|Name: &'static str, _: Enum| -> ErrorResultType<()> {
 				if Name == Earlier || Name == Later {
 					Err(RuntimeErrorEnum::Refused(Name.to_string()))
 				} else {
@@ -371,4 +373,4 @@ mod Test {
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
-use super::super::Verb;
+use crate::Registry::Codegen::Table::VerbTable::Enum;

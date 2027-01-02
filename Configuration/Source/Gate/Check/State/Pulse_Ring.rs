@@ -1,4 +1,4 @@
-//! # Gate::Check::State::Pulse_Ring: Push three entries into a two-slot ring and require bound and drop count.
+//! # Gate::Check::State::Pulse::Pulse_Ring: Push three entries into a two-slot ring and require bound and drop count.
 //!
 //! ## Contract
 //!

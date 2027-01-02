@@ -46,7 +46,7 @@ pub fn Fn(Rows: &[Row::ProjectRowRow]) -> ErrorResultType<String> {
 	let Skeleton = Hosted::Text::ReplaceCaseInsensitive::Fn(
 		super::Constants::Template::Const,
 		"__SOURCE__",
-		::DeriveChannel::SkyEvent::Constants::Source::Const,
+		super::Constants::Source::Const,
 	);
 
 	let Rendered = Render::Fn(&Skeleton, &Patches).map_err(|Each| {

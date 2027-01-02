@@ -32,7 +32,7 @@ pub fn Fn(
 	LandRoot: &Path,
 ) -> ErrorResultType<super::super::super::Artefact::SyncArtefact> {
 	let Directory =
-		LandRoot.join(::DeriveChannel::SkyEvent::Constants::Source::Const);
+		LandRoot.join(super::Constants::Source::Const);
 
 	let Paths = ::Runtime::Walk::Source::Fn(&Directory);
 

@@ -9,7 +9,7 @@
 //!   names its canonical wire in backticks; that is the typed variant's wire
 //!   fact.
 //! - `Compute` derives the descriptor rows through the existing
-//!   `Derivation::ReactorDescriptors::Derive_All` implementation (the single
+//!   `Derivation::ReactorDescriptors::Derive_All::Fn` implementation (the single
 //!   wire/lane/capability derivation), then joins every row with the typed
 //!   command variant documented for that wire. A descriptor row without a typed
 //!   variant, a typed variant without a descriptor row, a duplicate documented

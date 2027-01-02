@@ -19,11 +19,11 @@
 //! - Verification-cache maintenance only; no repository artifact is written.
 
 /// One bounded prune pass over the provenance verification namespaces.
-pub fn Outcomes(Root: &Path) {
+pub fn Outcomes(Root: &Path) -> crate::Validate::Incremental::Prune_Report {
 	if crate::Validate::Incremental::Bypass_Active() {
 		crate::Validate::Incremental::Clear_Last_Prune();
 
-		return;
+		return Default::default();
 	}
 
 	let Shards = crate::Provenance::Shard::Active_Names();
@@ -89,14 +89,14 @@ pub fn Outcomes(Root: &Path) {
 			})
 			.collect();
 
-	let _ = crate::Validate::Incremental::Prune_With_Dead_Except(
+	crate::Validate::Incremental::Prune_With_Dead_Except(
 		Root,
 		"",
 		None,
 		crate::Validate::Incremental::Maximum_Entries,
 		Some(Extra_Ref),
 		&Excluded,
-	);
+	)
 }
 
 use std::path::Path;

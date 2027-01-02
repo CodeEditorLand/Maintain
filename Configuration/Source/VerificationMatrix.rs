@@ -18,35 +18,21 @@
 //!   authored derivation-gate row exists beside them. Every packaged
 //!   conformance scenario is a probe and every probe names at least one
 //!   negative control.
-//! - `Evaluate`: the pure projection of the authored rows into the matrix,
-//!   coverage counts and findings. It fails an invariant with no check
-//!   (`InvariantWithoutCheck`) and a probe without a negative control
-//!   (`ProbeWithoutNegativeControl`).
-//! - `Gate`: `Check(<LandRoot>) -> Result<(), String>` runs the pure evaluation
-//!   and validates every referenced gate, test anchor, scenario, probe token,
-//!   evidence artifact and negative control against the tree. It also fails
-//!   when a registered validator or packaged conformance scenario is absent
-//!   from the matrix, and when a validator, derivation gate or named gate has
-//!   no explicit input declaration (or an owner/digest input does not resolve).
-//! - `Render`: deterministic Markdown and JSON projections of the matrix for
-//!   reports and evidence review.
-//! - `Gaps`: typed missing-check findings for known bug-class rules whose
-//!   validator module exists but is not registered (or whose validator does not
-//!   exist yet). Gaps are reported by the validator as `Info` rows and do not
-//!   turn the gate red until they become matrix invariants.
+//! - `Gate`, `Evaluate` and `Render` were removed with the authored matrix rows;
+//!   `Gaps` is empty. Test anchors are validated through normal tests over the
+//!   derived `SourceInventory` test registry
+//!   (`SourceInventory::Test_Registry::Require`), not a matrix gate or source
+//!   text scan.
 //!
-//! `Model`, `Registry`, `Evaluate` and `Render` live in the lower
-//! `VerificationMatrix` leaf crate (`::VerificationMatrix::{Model, Registry,
-//! Evaluate, Render}`); this module keeps the tree-checking `Gate` and `Tests`.
+//! `Model`, `Registry` and `Gate_Inputs` live in the lower `VerificationMatrix`
+//! leaf crate (`::VerificationMatrix::{Model, Registry, Gate_Inputs}`); this
+//! module owns descriptor collection and the full generated row set.
 //!
 //! ## Limits
 //!
-//! - Static and read-only: the gate never builds, launches or runs a packaged
-//!   probe. Packaged probe evidence paths are templates written by `Maintain
-//!   Test --Scenario <id> --Output <report.json>` after the build hold is
-//!   lifted.
-//! - Test anchors are checked lexically (file exists and contains the function
-//!   or vitest title); the matrix does not execute tests.
+//! - Static typed descriptors and rows only: the matrix never builds, launches
+//!   or runs a packaged probe, and no authored row or hand-maintained
+//!   validator/gate coverage list remains.
 //! - Rows reference the existing owners (`Validate::Registry`, `Gate::Fn`,
 //!   `Scenario::Builtin`, `Scenario::Assertion`, `Scenario::Conformance`,
 //!   `Ownership`) and duplicate none of them.

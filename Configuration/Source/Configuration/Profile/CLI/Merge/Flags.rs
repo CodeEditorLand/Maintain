@@ -4,7 +4,7 @@
 //!
 //! - `Plan_Pairs(EnvironmentOverride, Workbench, NodeVersion, Environment,
 //!   Dependency)`: the one ordered flag-to-environment pair list handed to
-//!   `Build::Resolution::Plan::Resolve` (explicit `--Env` first, then
+//!   `Build::Resolution::Plan::Resolve::Fn` (explicit `--Env` first, then
 //!   NODE_ENV, NODE_VERSION, Dependency and the chosen Workbench flag).
 //! - `Apply_Overrides`: the one environment-map override application used by
 //!   `Merge::Overrides::Fn`; clears the workbench flags and BrowserProxy before

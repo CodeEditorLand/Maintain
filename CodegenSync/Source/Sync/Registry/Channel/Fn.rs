@@ -39,7 +39,7 @@
 pub fn Fn(LandRoot: &Path) -> ErrorResultType<super::Output::ChannelOutputRow> {
 	let Aliases = Common::IPC::Descriptor::Table::Aliases();
 
-	let Source = ::DeriveChannel::SkyEvent::Constants::Source::Const;
+	let Source = ::DeriveImplementation::Implementation::Path::Common::Channel::Const;
 
 	let Events = Common::IPC::Descriptor::Table::Channels();
 
@@ -90,7 +90,7 @@ pub fn Fn(LandRoot: &Path) -> ErrorResultType<super::Output::ChannelOutputRow> {
 	}
 
 	let TableText = super::super::super::Mirror::Render::Fn(
-		::DeriveChannel::SkyEvent::Constants::Source::Const,
+		Source,
 		&Pairs,
 		"Readonly<Record<string, string>>",
 		"Channel",
@@ -98,14 +98,14 @@ pub fn Fn(LandRoot: &Path) -> ErrorResultType<super::Output::ChannelOutputRow> {
 	)?;
 
 	let CompactText = super::Render::Compact(
-		::DeriveChannel::SkyEvent::Constants::Source::Const,
+		Source,
 		&Pairs,
 		&StartupPairs,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let MainText = super::Render::Main(
-		::DeriveChannel::SkyEvent::Constants::Source::Const,
+		Source,
 	)
 	.map_err(RuntimeErrorEnum::Manifest)?;
 

@@ -77,7 +77,7 @@ fn Provenance_Prune_Outcomes_Is_NoOp_Under_Bypass_Scope() {
 	{
 		let _Bypass = Incremental::Bypass_Scope::Enter();
 
-		LibraryMaintain::Provenance::Run::Prune_Outcomes(Root);
+		LibraryMaintain::Provenance::Prune::Outcomes(Root);
 	}
 
 	assert!(Incremental::Last_Prune().is_none());
@@ -99,7 +99,7 @@ fn Provenance_Prune_Outcomes_Is_NoOp_Under_Bypass_Scope() {
 			&& Each.Name == "retired-shard"
 	}));
 
-	LibraryMaintain::Provenance::Run::Prune_Outcomes(Root);
+	LibraryMaintain::Provenance::Prune::Outcomes(Root);
 
 	let Pruned = Incremental::Last_Prune().expect("provenance prune snapshot");
 

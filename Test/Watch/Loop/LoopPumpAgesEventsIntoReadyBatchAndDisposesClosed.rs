@@ -111,6 +111,6 @@ fn LoopPumpAgesEventsIntoReadyBatchAndDisposesClosed() {
 	assert_eq!(Watch_Loop.Pump(999), Pump_Outcome::Closed);
 }
 
-use LibraryMaintain::Build::Watch::{Loop, Pump_Outcome};
+use LibraryMaintain::Build::Watch::{Loop::Struct as Loop, Pump_Outcome::Enum as Pump_Outcome};
 
 use crate::Support::Repo_Root::Fn as Repo_Root;

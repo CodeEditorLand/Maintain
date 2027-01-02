@@ -1,4 +1,4 @@
-//! # Gate::Check::Surface::Factory_Local: Parse one `Factory::Local` table from source and require one entry.
+//! # Gate::Check::Surface::Internal::Factory_Local: Parse one `Factory::Local` table from source and require one entry.
 //!
 //! ## Contract
 //!

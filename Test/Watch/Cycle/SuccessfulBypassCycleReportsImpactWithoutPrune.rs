@@ -49,7 +49,7 @@ fn SuccessfulBypassCycleReportsImpactWithoutPrune() {
 
 	assert!(Plan.Bypasses_Cache());
 
-	let Report = LibraryMaintain::Build::Watch::Run(&Temp, &Plan, false)
+	let Report = LibraryMaintain::Build::Watch::Run::Fn(&Temp, &Plan, false)
 		.expect("successful bypass cycle");
 
 	assert!(Report.Passed);

@@ -42,4 +42,4 @@ fn NormalizeAndBatchFilterIgnoredAndGeneratedPaths() {
 
 use std::path::Path;
 
-use LibraryMaintain::Build::Watch::{Batch, Normalize, Skipped};
+use LibraryMaintain::Build::Watch::{Batch::Struct as Batch, Normalize::Fn as Normalize, Skipped::Fn as Skipped};

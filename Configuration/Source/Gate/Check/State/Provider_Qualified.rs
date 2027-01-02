@@ -1,4 +1,4 @@
-//! # Gate::Check::State::Provider_Qualified: Check a qualified provider and require the provider list to be qualified.
+//! # Gate::Check::State::Checks::Provider_Qualified: Check a qualified provider and require the provider list to be qualified.
 //!
 //! ## Contract
 //!

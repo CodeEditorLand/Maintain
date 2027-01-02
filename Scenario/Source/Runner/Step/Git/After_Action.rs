@@ -64,7 +64,7 @@ pub(in crate::Runner) fn Fn(
 		}
 
 		if let Some(Rules) = &Rules {
-			let Outcome = Assertion::Evaluate_Outcome(
+			let Outcome = Assertion::Evaluate_Outcome::Fn(
 				&Current,
 				Rules,
 				&Scenario_ID,

@@ -1,4 +1,4 @@
-//! # Gate::Check::Contract::Declarations: Parse one `Error` and one `Flag` declaration and require two rows.
+//! # Gate::Check::Contract::Reports::Declarations: Parse one `Error` and one `Flag` declaration and require two rows.
 //!
 //! ## Contract
 //!

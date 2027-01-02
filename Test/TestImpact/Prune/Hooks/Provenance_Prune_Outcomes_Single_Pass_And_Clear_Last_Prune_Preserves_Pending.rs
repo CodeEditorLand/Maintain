@@ -102,7 +102,7 @@ fn Provenance_Prune_Outcomes_Single_Pass_And_Clear_Last_Prune_Preserves_Pending(
 			.is_ok()
 	);
 
-	let Report = LibraryMaintain::Provenance::Run::Prune_Outcomes(Root);
+	let Report = LibraryMaintain::Provenance::Prune::Outcomes(Root);
 
 	assert_eq!(Report.Failed, 0);
 

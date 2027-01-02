@@ -25,7 +25,7 @@ fn ScenarioOutcomesRunSelftestScenarioAndHonorBypassCache() {
 
 	let ID = Path.to_str().expect("scenario path").to_string();
 
-	let First = LibraryMaintain::Build::Watch::Scenario_Outcomes(
+	let First = LibraryMaintain::Build::Watch::Scenario_Outcomes::Fn(
 		Root,
 		&[ID.clone()],
 		false,
@@ -39,7 +39,7 @@ fn ScenarioOutcomesRunSelftestScenarioAndHonorBypassCache() {
 
 	assert_eq!(First[0].Detail, "ok");
 
-	let Cached = LibraryMaintain::Build::Watch::Scenario_Outcomes(
+	let Cached = LibraryMaintain::Build::Watch::Scenario_Outcomes::Fn(
 		Root,
 		&[ID.clone()],
 		false,
@@ -50,7 +50,7 @@ fn ScenarioOutcomesRunSelftestScenarioAndHonorBypassCache() {
 	assert!(Cached[0].Passed);
 
 	let Bypass =
-		LibraryMaintain::Build::Watch::Scenario_Outcomes(Root, &[ID], true);
+		LibraryMaintain::Build::Watch::Scenario_Outcomes::Fn(Root, &[ID], true);
 
 	assert_eq!(Bypass.len(), 1);
 
@@ -69,7 +69,7 @@ fn ScenarioOutcomesRunSelftestScenarioAndHonorBypassCache() {
 	let Fail_ID =
 		Fail_Path.to_str().expect("failing scenario path").to_string();
 
-	let Failed = LibraryMaintain::Build::Watch::Scenario_Outcomes(
+	let Failed = LibraryMaintain::Build::Watch::Scenario_Outcomes::Fn(
 		Root,
 		&[Fail_ID],
 		false,

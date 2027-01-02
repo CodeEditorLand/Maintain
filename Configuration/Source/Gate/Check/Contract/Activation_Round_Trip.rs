@@ -1,4 +1,4 @@
-//! # Gate::Check::Contract::Activation_Round_Trip: Build a completed activation receipt and require it to pass its checks.
+//! # Gate::Check::Contract::RoundTrip::Activation_Round_Trip: Build a completed activation receipt and require it to pass its checks.
 //!
 //! ## Contract
 //!

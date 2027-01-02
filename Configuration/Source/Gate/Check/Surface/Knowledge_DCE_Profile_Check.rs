@@ -1,4 +1,4 @@
-//! # Gate::Check::Surface::Knowledge_DCE_Profile_Check: the build host resolver and every typed profile decision agree
+//! # Gate::Check::Surface::Internal::Knowledge_DCE_Profile_Check: the build host resolver and every typed profile decision agree
 //!
 //! ## Contract
 //!

@@ -68,7 +68,7 @@ fn RunWithUnchangedPlanSkipsLockAndExecutors() {
 
 use std::cell::Cell;
 
-use LibraryMaintain::Build::Watch::{Batch, Map, Run_With};
+use LibraryMaintain::Build::Watch::{Batch::Struct as Batch, Map::Fn as Map, Run_With::Fn as Run_With};
 
 use crate::Support::Repo_Root::Fn as Repo_Root;
 use crate::Support::Temp_Root::Fn as Temp_Root;

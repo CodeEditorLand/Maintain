@@ -8,7 +8,7 @@
 //!   [--JSON]` and `Ledger --Root <built-root> [--Out <file>] [--Verify]
 //!   [--JSON]`.
 //! - `Stage` resolves the canonical plan and environment with
-//!   `Build::Resolution::Plan::Resolve`, then calls
+//!   `Build::Resolution::Plan::Resolve::Fn`, then calls
 //!   `Build::Package::Stage::Stage_Package` (derive -> cached incremental copy
 //!   -> cached manifest/checksum emit or known-digest verify -> atomic
 //!   `BUILD.json` + `SHA256SUMS.txt` -> verify) and prints the measured counts,
@@ -142,7 +142,7 @@ pub fn Run(
 				None => ::Runtime::Root::Fn::Fn()?,
 			};
 
-			let Context = crate::Build::Resolution::Plan::Resolve(
+			let Context = crate::Build::Resolution::Plan::Resolve::Fn(
 				&Root,
 				Profile,
 				&[],

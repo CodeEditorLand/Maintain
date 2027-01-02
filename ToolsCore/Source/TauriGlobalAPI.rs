@@ -10,6 +10,10 @@
 //! - Every authored runtime TS/JS file that mentions `__TAURI__` is either the
 //!   debug-only `TauriDiag.ts` diagnostic or also carries an
 //!   `__TAURI_INTERNALS__` / `@tauri-apps/api` fallback.
+//! - The authored-source walk selects runtime TS/JS/Astro suffixes through the
+//!   shared `Hosted::Scan::Policies::Extension_Policy::Client_Runtime_Source`
+//!   policy; roots, skip directories, `.d.ts` filtering and the fallback check
+//!   stay local.
 //! - Prints the eager payload (core global bundle plus registered plugin global
 //!   API scripts) that is no longer injected per main-frame document.
 //! - `Check(Root) -> ValidateModel::Report::Report` (registered as
@@ -79,10 +83,6 @@ const SKIPPED_DIRS: &[&str] = &[
 	"dist",
 	"out",
 ];
-
-/// File extensions inspected by the authored-source walk.
-const EXTENSIONS: &[&str] =
-	&[".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".astro"];
 
 /// The Store host template path.
 pub const STORE_TEMPLATE: &str = "Substrate/Store/Source/Interface/Host/Declaration/Template/Defaults_Decl.rs";
@@ -302,15 +302,18 @@ fn ReadJSON(Path: &Path) -> Result<serde_json::Value, String> {
 }
 
 /// Recursively collect authored runtime script files below `Directory` through
-/// the shared `Hosted::Scan::Files` walker (links followed, extension suffixes
-/// and skipped directory names as authored).
+/// the shared `Hosted::Scan::Files` walker (links followed, runtime suffixes
+/// from `Extension_Policy::Client_Runtime_Source`, and skipped directory names
+/// as authored).
 fn Walk(Directory: &Path, Found: &mut Vec<PathBuf>) {
 	let Skip_File = |Name: &str| Name.ends_with(".d.ts");
 
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions: &[],
 
-		Suffixes: EXTENSIONS,
+		Suffixes:
+			Hosted::Scan::Policies::Extension_Policy::Client_Runtime_Source
+				.Suffixes(),
 
 		Skip_Directories: SKIPPED_DIRS,
 

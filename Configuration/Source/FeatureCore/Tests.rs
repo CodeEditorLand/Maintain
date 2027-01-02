@@ -1647,7 +1647,7 @@ fn Route_Policy_Classifies_Restored_Capabilities_And_Tasks_Host() {
 }
 
 #[test]
-fn Descriptor_Dispatch_High_Frequency_And_Custom_Metadata_Agree() {
+fn Descriptor_Dispatch_High_Frequency_Custom_And_Signature_Metadata_Agree() {
 	assert_eq!(
 		Common::IPC::Descriptor::Table::Dispatch_Gates().len(),
 		11,
@@ -1697,5 +1697,53 @@ fn Descriptor_Dispatch_High_Frequency_And_Custom_Metadata_Agree() {
 		Common::IPC::Descriptor::Table::Custom_Targets().len(),
 		24,
 		"one CustomTarget row per custom dispatch body without a handler export"
+	);
+
+	assert_eq!(
+		Common::IPC::Descriptor::Table::Custom_Target_Call("storage:compareAndSwap"),
+		Some(("RunTime", "Arguments")),
+		"the storage compare-and-swap custom body carries its context/arguments shape"
+	);
+
+	assert_eq!(
+		Common::IPC::Descriptor::Table::Custom_Target_Call("sky:editor:visibleChanged"),
+		Some(("None", "Arguments")),
+		"a background-sky custom body carries its context/arguments shape"
+	);
+
+	assert_eq!(
+		Common::IPC::Descriptor::Table::Custom_Target_Call("file:readFile"),
+		None,
+		"a handler-export wire has no custom call shape"
+	);
+
+	assert_eq!(
+		Common::IPC::Descriptor::Table::Handler_Signatures().len(),
+		187,
+		"one HandlerSignature row per MountainHandler wire"
+	);
+
+	assert_eq!(
+		Common::IPC::Descriptor::Table::Handler_Signature_Of("commands:execute"),
+		Some((
+			"Dispatch::Commands::Execute::Fn",
+			"Async",
+			"RunTime: Arc<ApplicationRunTime>",
+			"Arguments: Vec<Value>"
+		)),
+		"a MountainHandler wire carries its export target, asyncness, context and arguments"
+	);
+
+	assert_eq!(
+		Common::IPC::Descriptor::Table::Handler_Signature_Of("file:read")
+			.map(|(_, Asyncness, _, _)| Asyncness),
+		Some("Async"),
+		"a remapped Native handler wire carries its export signature"
+	);
+
+	assert_eq!(
+		Common::IPC::Descriptor::Table::Handler_Signature_Of("not:a:wire"),
+		None,
+		"an undeclared wire has no handler signature"
 	);
 }

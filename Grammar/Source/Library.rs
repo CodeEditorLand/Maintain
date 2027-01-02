@@ -116,7 +116,7 @@ pub fn Template(Input: TokenStream) -> TokenStream {
 ///     Module: VSCodeAPI,
 ///     Directory: "Configuration/Source/VSCodeAPI",
 ///     Family: "VSCodeAPI",
-///     Surfaces: "Configuration/Generated/Surface/Surfaces.rs",
+///     Surfaces: "Configuration/Generated/Transport/SurfaceDescriptor.rs",
 /// }
 /// ```
 ///

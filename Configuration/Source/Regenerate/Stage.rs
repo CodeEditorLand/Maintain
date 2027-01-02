@@ -1,8 +1,8 @@
-//! # Regenerate::Stage: the six-stage CLI view over the shared stage DAG
+//! # Regenerate::Stage: the five-stage CLI view over the shared stage DAG
 //!
 //! ## Contract
 //!
-//! - `RegenerateStageEnum`: the six Regenerate CLI stages in execution order,
+//! - `RegenerateStageEnum`: the five Regenerate CLI stages in execution order,
 //!   declared once through `Define_Regenerate_Stages!` (one row per CLI stage:
 //!   its representative DAG stage and its grouped DAG nodes). `All`, `Order`,
 //!   `Pipeline_Stage`, `Stages` and `For_Pipeline_Stage` are generated from
@@ -19,11 +19,11 @@
 //!   `Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact.rs`; its exact CLI
 //!   spelling is `Rest.exe Fact` with working directory `Element/Rest`.
 //! - `MUST` keep `Maintain Codegen` as the All pass over
-//!   `Codegen::Engine::All::Operations::Const`; there is no `Codegen All` clap
-//!   spelling.
-//! - The six-stage list stays closed: the pre-Gate Knowledge store compaction
+//!   `Registry::Codegen::Table::VerbTable::Operations::Const`; there is no
+//!   `Codegen All` clap spelling.
+//! - The five-stage list stays closed: the pre-Gate Knowledge store compaction
 //!   is part of the `MaintainGate` settle before `Gate::Fn` (the `StoreCompact`
-//!   node grouped under `MaintainGate`), not a seventh stage.
+//!   node grouped under `MaintainGate`), not a sixth stage.
 
 /// Declares the one Regenerate CLI stage table: enum variants in execution
 /// order plus, per stage, its representative DAG stage and grouped DAG nodes.
@@ -121,11 +121,6 @@ Define_Regenerate_Stages!(
 			Derivations,
 			StateAuthorityPublish,
 		],
-	},
-	/// Write and publish the generated-artifact provenance ledger.
-	MaintainProvenance => {
-		Pipeline: Provenance,
-		Stages: [Provenance],
 	},
 	/// Compact the Knowledge store, then run the shared-model, generation and
 	/// derivation gate harness.

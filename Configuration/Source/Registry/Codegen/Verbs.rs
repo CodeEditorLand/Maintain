@@ -9,7 +9,7 @@
 //!
 //! - Reads the authored table only; never runs a generator.
 
-/// Every `Codegen::Engine::Verb::Enum` variant in clap enum order.
+/// Every `Registry::Codegen::Table::VerbTable::Enum` variant in clap enum order.
 pub fn Fn() -> &'static [Verb::Struct] {
 	static CELL: std::sync::OnceLock<Vec<Verb::Struct>> =
 		std::sync::OnceLock::new();

@@ -80,7 +80,7 @@
 //! - Distinct-vocabulary contract: `Vocabulary::Stage_Kind::Enum` is the opt-in coordinator's
 //!   lifecycle vocabulary, not a second stage table or ordering owner.
 //!   `Build::Order` owns producer/build-order ordering and the Export/Legacy
-//!   procedure stage sequences; `Build::Pipeline` owns the 13 semantic
+//!   procedure stage sequences; `Build::Pipeline` owns the 10 semantic
 //!   build/regenerate/watch stages and their report. `Vocabulary::Stage_Kind::Enum` does not
 //!   derive labels or order from either: Export hook kinds map from the eight
 //!   hooks owned by `Store::Workflow::Procedure::Export_Handlers::Const` via

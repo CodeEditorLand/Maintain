@@ -21,7 +21,7 @@ lower leaf crates
 //!   `Projection::Rows()` that renders `Store::Derived::Kind::
 //!   GenerationRegistry` rows for cross-Element consumers such as Exchange (no
 //!   parallel ledger mapping and no JSON round-trip).
-//! - `Codegen::Verbs::Fn()`: every `Codegen::Engine::Verb::Enum` spelling with
+//! - `Codegen::Verbs::Fn()`: every `Registry::Codegen::Table::VerbTable::Enum` spelling with
 //!   its clap help description, enum order, build-operation order (or explicit
 //!   non-operation classification) and dispatch function pointer. The owned
 //!   generator ledger id is derived from the single `Generators()` `Verb` link
@@ -47,7 +47,7 @@ lower leaf crates
 //!   per-domain Run/Emit/Check closures, `Codegen::Engine::Run::Fn` calls the
 //!   `Run` pointer on the matching `Codegen::Verb::Struct`, and gate/validator
 //!   runners stay in their modules. This module is the single metadata source.
-//! - `Verb::Enum` and `Operations::Const` remain Rust/clap declarations;
+//! - `Registry::Codegen::Table::VerbTable::Enum` and `Registry::Codegen::Table::VerbTable::Operations::Const` remain Rust/clap declarations;
 //!   `Drift::Validate::Fn()` and `Test/Derivation/Registration.rs` compare them
 //!   against `Codegen::Verbs::Fn()` (names, help docs, enum order, operation
 //!   order) so a hand edit that diverges fails the gate/test.

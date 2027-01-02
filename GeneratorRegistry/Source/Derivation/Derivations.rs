@@ -718,61 +718,6 @@ pub fn Fn() -> &'static [Derivation] {
 			},
 		},
 		Derivation {
-			ID: "Maintain.Provenance",
-
-			Version: "1",
-
-			Description: "Generated-artifact provenance manifest: versions, schemas, regeneration commands and content digests",
-
-			Verb: "Provenance",
-
-			Section: Section::Artifacts,
-
-			Artifact_Order: Some(14),
-
-			Ledger: Ledger_Row {
-				ID: "Maintain.Provenance",
-
-				Domain: "Maintain",
-
-				Producer: "Maintain Provenance",
-
-				Source: "Element/Maintain/Configuration/Source/Provenance/Domain.rs",
-
-				Version: "1",
-
-				Schema: "Land.Provenance/1",
-
-				Certificate: "",
-
-				Inputs: &[
-					"Element/Maintain/Configuration/Source/Registry.rs",
-					"Element/Maintain/Configuration/Source/Registry",
-					"Element/Maintain/Configuration/Source/Provenance",
-					"Element/Maintain/GeneratorRegistry/Source",
-					"Element/Maintain/Generator/Source/Provenance",
-				],
-
-				Outputs: &["Target/Knowledge.redb#DerivedProvenanceLedger"],
-
-				Regen: "cargo run -q -p Maintain -- Provenance",
-
-				Policy: "BuildOnly",
-
-				Certificate_Policy: "GateOnly",
-
-				Gate: "provenance",
-
-				Renderers: &[
-					"Element/Maintain/Configuration/Source/Provenance/Domain.rs",
-				],
-
-				Mechanism: Mechanism::Config,
-
-				Language: Language::Other,
-			},
-		},
-		Derivation {
 			ID: "Maintain.RestFacts",
 
 			Version: "1",

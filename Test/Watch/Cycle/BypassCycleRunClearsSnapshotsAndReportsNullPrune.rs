@@ -55,7 +55,7 @@ fn BypassCycleRunClearsSnapshotsAndReportsNullPrune() {
 	let Held = LibraryMaintain::Build::Transaction::Lock::Fn(&Temp)
 		.expect("hold temp lock");
 
-	let Refused = LibraryMaintain::Build::Watch::Run(&Temp, &Plan, false);
+	let Refused = LibraryMaintain::Build::Watch::Run::Fn(&Temp, &Plan, false);
 
 	drop(Held);
 

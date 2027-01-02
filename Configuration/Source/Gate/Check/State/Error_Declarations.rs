@@ -1,4 +1,4 @@
-//! # Gate::Check::State::Error_Declarations: Parse one error declaration and require one row.
+//! # Gate::Check::State::Checks::Error_Declarations: Parse one error declaration and require one row.
 //!
 //! ## Contract
 //!

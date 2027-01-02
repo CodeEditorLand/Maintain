@@ -39,7 +39,7 @@
 pub fn Derive(
 	Root: &Path,
 
-	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow::Struct,
 
 	Environment: &BBTreeMap<String, String>,
 

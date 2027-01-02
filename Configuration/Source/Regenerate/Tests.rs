@@ -45,7 +45,7 @@ fn Every_Stage_Declares_Exact_Commands_And_Expected_States() {
 }
 
 #[test]
-fn Pre_Gate_Settle_Compacts_The_Knowledge_Store_Between_Provenance_And_Gate() {
+fn Pre_Gate_Settle_Compacts_The_Knowledge_Store_Between_Derivations_And_Gate() {
 	let Ordered = crate::Build::Pipeline::Plan(
 		std::path::Path::new("."),
 		crate::Build::Pipeline::Selection::Regenerate,
@@ -57,7 +57,7 @@ fn Pre_Gate_Settle_Compacts_The_Knowledge_Store_Between_Provenance_And_Gate() {
 	};
 
 	assert!(
-		At(Stage::MaintainProvenance.Pipeline_Stage())
+		At(Stage::MaintainDerivations.Pipeline_Stage())
 			< At(crate::Build::Pipeline::Stage::StoreCompact)
 	);
 
@@ -90,7 +90,7 @@ fn Regenerate_Stages_Project_The_Shared_Dag_Metadata() {
 
 #[test]
 fn Regenerate_Stage_Table_Has_No_Unassigned_Dag_Node() {
-	assert_eq!(Stage::All().len(), 6);
+	assert_eq!(Stage::All().len(), 5);
 
 	assert_eq!(
 		Stage::For_Pipeline_Stage(

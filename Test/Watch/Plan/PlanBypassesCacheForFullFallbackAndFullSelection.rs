@@ -52,7 +52,7 @@ fn PlanBypassesCacheForFullFallbackAndFullSelection() {
 	assert!(Full_Fallback.Bypasses_Cache());
 }
 
-use LibraryMaintain::Build::Watch::{Batch, Map};
+use LibraryMaintain::Build::Watch::{Batch::Struct as Batch, Map::Fn as Map};
 
 use crate::Support::Gate_Plan::Fn as Gate_Plan;
 use crate::Support::Repo_Root::Fn as Repo_Root;

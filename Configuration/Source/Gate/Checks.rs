@@ -12,7 +12,7 @@
 //!   owner; every other row carries its own declarations here, and the
 //!   `inputs!` macro prepends the single shared Gate/Checks harness input from
 //!   `GeneratorRegistry::Input::Derived::Gate_Checks_Source`. No input list is
-//!   duplicated.
+//!   duplicated; `inputs!` accepts literal or `'static` const paths.
 //! - `Find(Name)`: look one check row up by name.
 //! - `Cache`: whether the check has a complete declared input/output contract
 //!   and is worth caching. `CodegenCheck` folds the generator freshness checks
@@ -107,7 +107,7 @@ pub fn All_Containers() -> Vec<GateCheck> {
 
 macro_rules! inputs {
 
-	($($Path:literal),* $(,)?) => {
+	($($Path:expr),* $(,)?) => {
 		{
 			const Declared:&'static [Input_Declaration] = &[
 				Declare_File(::GeneratorRegistry::Input::Derived::Gate_Checks_Source),
@@ -125,11 +125,11 @@ macro_rules! rootless {
 	};
 }
 
-rootless!(Run_Codegen_Check, crate::Gate::Check::Surface::Codegen_Check::Fn);
+rootless!(Run_Codegen_Check, crate::Gate::Check::Surface::Internal::Codegen_Check::Fn);
 
 rootless!(
 	Run_Fixture_Environment,
-	crate::Gate::Check::Surface::Fixture_Environment::Fn
+	crate::Gate::Check::Surface::Internal::Fixture_Environment::Fn
 );
 
 rootless!(
@@ -144,82 +144,82 @@ rootless!(
 
 rootless!(
 	Run_Profile_Matrix_Check,
-	crate::Gate::Check::Surface::Profile_Matrix_Check::Fn
+	crate::Gate::Check::Surface::Internal::Profile_Matrix_Check::Fn
 );
 
 rootless!(
 	Run_Variant_Coverage_Check,
-	crate::Gate::Check::Surface::Variant_Coverage_Check::Fn
+	crate::Gate::Check::Surface::Internal::Variant_Coverage_Check::Fn
 );
 
 rootless!(
 	Run_Knowledge_DCE_Services_Check,
-	crate::Gate::Check::Surface::Knowledge_DCE_Services_Check::Fn
+	crate::Gate::Check::Surface::Internal::Knowledge_DCE_Services_Check::Fn
 );
 
 rootless!(
 	Run_Knowledge_DCE_Profile_Check,
-	crate::Gate::Check::Surface::Knowledge_DCE_Profile_Check::Fn
+	crate::Gate::Check::Surface::Internal::Knowledge_DCE_Profile_Check::Fn
 );
 
 rootless!(
 	Run_Knowledge_DCE_Route_Check,
-	crate::Gate::Check::Surface::Knowledge_DCE_Route_Check::Fn
+	crate::Gate::Check::Surface::Internal::Knowledge_DCE_Route_Check::Fn
 );
 
 
 /// Complete declared inputs of the profile-matrix check.
 pub fn Profile_Matrix_Check_Inputs() -> &'static [&'static str] {
-	crate::Gate::Check::Surface::Profile_Matrix_Check::Declared_Inputs()
+	crate::Gate::Check::Surface::Internal::Profile_Matrix_Check::Declared_Inputs()
 }
 
 /// Complete semantic input digest of the profile-matrix check.
 pub fn Profile_Matrix_Check_Input_Digest(Root: &std::path::Path) -> String {
-	crate::Gate::Check::Surface::Profile_Matrix_Check::Input_Digest(Root)
+	crate::Gate::Check::Surface::Internal::Profile_Matrix_Check::Input_Digest(Root)
 }
 
 /// Probe the cached profile-matrix outcome.
 pub fn Profile_Matrix_Check_Cache_Probe(
 	Root: &std::path::Path,
 ) -> Result<Hosted::Stage::Cache::Probe, String> {
-	crate::Gate::Check::Surface::Profile_Matrix_Check::Cache_Probe(Root)
+	crate::Gate::Check::Surface::Internal::Profile_Matrix_Check::Cache_Probe(Root)
 }
 
 /// Record a passing profile-matrix outcome.
 pub fn Profile_Matrix_Check_Cache_Record(Root: &std::path::Path) -> bool {
-	crate::Gate::Check::Surface::Profile_Matrix_Check::Cache_Record(Root)
+	crate::Gate::Check::Surface::Internal::Profile_Matrix_Check::Cache_Record(Root)
 }
 
 /// Evict a recorded profile-matrix outcome.
 pub fn Profile_Matrix_Check_Cache_Invalidate(Root: &std::path::Path) -> bool {
-	crate::Gate::Check::Surface::Profile_Matrix_Check::Cache_Invalidate(Root)
+	crate::Gate::Check::Surface::Internal::Profile_Matrix_Check::Cache_Invalidate(Root)
 }
 
 /// Complete declared inputs of the variant-coverage check.
 pub fn Variant_Coverage_Check_Inputs() -> &'static [&'static str] {
-	crate::Gate::Check::Surface::Variant_Coverage_Check::Declared_Inputs()
+	crate::Gate::Check::Surface::Internal::Variant_Coverage_Check::Declared_Inputs()
 }
 
 /// Complete semantic input digest of the variant-coverage check.
 pub fn Variant_Coverage_Check_Input_Digest(Root: &std::path::Path) -> String {
-	crate::Gate::Check::Surface::Variant_Coverage_Check::Input_Digest(Root)
+	crate::Gate::Check::Surface::Internal::Variant_Coverage_Check::Input_Digest(Root)
 }
 
 /// Probe the cached variant-coverage outcome.
 pub fn Variant_Coverage_Check_Cache_Probe(
 	Root: &std::path::Path,
 ) -> Result<Hosted::Stage::Cache::Probe, String> {
-	crate::Gate::Check::Surface::Variant_Coverage_Check::Cache_Probe(Root)
+	crate::Gate::Check::Surface::Internal::Variant_Coverage_Check::Cache_Probe(Root)
 }
 
 /// Record a passing variant-coverage outcome.
 pub fn Variant_Coverage_Check_Cache_Record(Root: &std::path::Path) -> bool {
-	crate::Gate::Check::Surface::Variant_Coverage_Check::Cache_Record(Root)
+	crate::Gate::Check::Surface::Internal::Variant_Coverage_Check::Cache_Record(Root)
 }
 
 /// Evict a recorded variant-coverage outcome.
 pub fn Variant_Coverage_Check_Cache_Invalidate(Root: &std::path::Path) -> bool {
-	crate::Gate::Check::Surface::Variant_Coverage_Check::Cache_Invalidate(Root)
+	crate::Gate::Check::Surface::Internal::Variant_Coverage_Check::Cache_Invalidate(Root)
 }
 
 fn Run_Shard_Provenance_Check(Root: &std::path::Path) -> Result<(), String> {
@@ -660,107 +660,107 @@ mod Test {
 
 	#[test]
 	fn connective_fold() {
-		crate::Gate::Check::State::Connective_Fold::Fn().expect("connective_fold");
+		crate::Gate::Check::State::Checks::Connective_Fold::Fn().expect("connective_fold");
 	}
 
 	#[test]
 	fn factory_manifest() {
-		crate::Gate::Check::State::Factory_Manifest::Fn().expect("factory_manifest");
+		crate::Gate::Check::State::Checks::Factory_Manifest::Fn().expect("factory_manifest");
 	}
 
 	#[test]
 	fn cfg_round_trip() {
-		crate::Gate::Check::State::Cfg_Round_Trip::Fn().expect("cfg_round_trip");
+		crate::Gate::Check::State::Checks::Cfg_Round_Trip::Fn().expect("cfg_round_trip");
 	}
 
 	#[test]
 	fn provider_qualified() {
-		crate::Gate::Check::State::Provider_Qualified::Fn().expect("provider_qualified");
+		crate::Gate::Check::State::Checks::Provider_Qualified::Fn().expect("provider_qualified");
 	}
 
 	#[test]
 	fn report_message() {
-		crate::Gate::Check::State::Report_Message::Fn().expect("report_message");
+		crate::Gate::Check::State::Checks::Report_Message::Fn().expect("report_message");
 	}
 
 	#[test]
 	fn pulse_ring() {
-		crate::Gate::Check::State::Pulse_Ring::Fn().expect("pulse_ring");
+		crate::Gate::Check::State::Pulse::Pulse_Ring::Fn().expect("pulse_ring");
 	}
 
 	#[test]
 	fn error_declarations() {
-		crate::Gate::Check::State::Error_Declarations::Fn().expect("error_declarations");
+		crate::Gate::Check::State::Checks::Error_Declarations::Fn().expect("error_declarations");
 	}
 
 	#[test]
 	fn connective_round_trip() {
-		crate::Gate::Check::Contract::Connective_Round_Trip::Fn().expect("connective_round_trip");
+		crate::Gate::Check::Contract::RoundTrip::Connective_Round_Trip::Fn().expect("connective_round_trip");
 	}
 
 	#[test]
 	fn cell_round_trip() {
-		crate::Gate::Check::Contract::Cell_Round_Trip::Fn().expect("cell_round_trip");
+		crate::Gate::Check::Contract::RoundTrip::Cell_Round_Trip::Fn().expect("cell_round_trip");
 	}
 
 	#[test]
 	fn activation_round_trip() {
-		crate::Gate::Check::Contract::Activation_Round_Trip::Fn().expect("activation_round_trip");
+		crate::Gate::Check::Contract::RoundTrip::Activation_Round_Trip::Fn().expect("activation_round_trip");
 	}
 
 	#[test]
 	fn build_round_trip() {
-		crate::Gate::Check::Contract::Build_Round_Trip::Fn().expect("build_round_trip");
+		crate::Gate::Check::Contract::RoundTrip::Build_Round_Trip::Fn().expect("build_round_trip");
 	}
 
 	#[test]
 	fn composite_pure() {
-		crate::Gate::Check::Contract::Composite_Pure::Fn().expect("composite_pure");
+		crate::Gate::Check::Contract::Reports::Composite_Pure::Fn().expect("composite_pure");
 	}
 
 	#[test]
 	fn report_words() {
-		crate::Gate::Check::Contract::Report_Words::Fn().expect("report_words");
+		crate::Gate::Check::Contract::RoundTrip::Report_Words::Fn().expect("report_words");
 	}
 
 	#[test]
 	fn pulse_watch_span() {
-		crate::Gate::Check::State::Pulse_Watch_Span::Fn().expect("pulse_watch_span");
+		crate::Gate::Check::State::Pulse::Pulse_Watch_Span::Fn().expect("pulse_watch_span");
 	}
 
 	#[test]
 	fn store_digest() {
-		crate::Gate::Check::State::Store_Digest::Fn().expect("store_digest");
+		crate::Gate::Check::State::Checks::Store_Digest::Fn().expect("store_digest");
 	}
 
 	#[test]
 	fn declarations() {
-		crate::Gate::Check::Contract::Declarations::Fn().expect("declarations");
+		crate::Gate::Check::Contract::Reports::Declarations::Fn().expect("declarations");
 	}
 
 	#[test]
 	fn store_emit() {
-		crate::Gate::Check::Contract::Store_Emit::Fn().expect("store_emit");
+		crate::Gate::Check::Contract::Reports::Store_Emit::Fn().expect("store_emit");
 	}
 
 	#[test]
 	fn cfg_check_lines() {
-		crate::Gate::Check::Contract::Cfg_Check_Lines::Fn().expect("cfg_check_lines");
+		crate::Gate::Check::Contract::RoundTrip::Cfg_Check_Lines::Fn().expect("cfg_check_lines");
 	}
 
 	#[test]
 	fn assembly_round_trip() {
-		crate::Gate::Check::Contract::Assembly_Round_Trip::Fn().expect("assembly_round_trip");
+		crate::Gate::Check::Contract::RoundTrip::Assembly_Round_Trip::Fn().expect("assembly_round_trip");
 	}
 
 	#[test]
 	fn report_error_line() {
-		crate::Gate::Check::Contract::Report_Error_Line::Fn().expect("report_error_line");
+		crate::Gate::Check::Contract::Reports::Report_Error_Line::Fn().expect("report_error_line");
 	}
 
 	#[test]
 	fn factory_local() {
-		crate::Gate::Check::Surface::Factory_Local::Fn().expect("factory_local");
+		crate::Gate::Check::Surface::Internal::Factory_Local::Fn().expect("factory_local");
 	}
 }
 

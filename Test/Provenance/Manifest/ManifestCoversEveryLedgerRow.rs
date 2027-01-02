@@ -1,6 +1,6 @@
-//! # Test::Provenance::Manifest::ManifestCoversEveryLedgerRow: the checked-in manifest is built from every non-retired generator and every declared artifact row, with real metadata and canonical digests.
+//! # Test::Provenance::Manifest::ManifestCoversEveryLedgerRow: the computed manifest is built from every non-retired generator and every declared artifact row, with real metadata and canonical digests.
 
-/// The checked-in manifest is built from every non-retired generator and every declared artifact row, with real metadata and canonical digests.
+/// The computed manifest is built from every non-retired generator and every declared artifact row, with real metadata and canonical digests.
 #[test]
 fn ManifestCoversEveryLedgerRow() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -86,7 +86,6 @@ fn ManifestCoversEveryLedgerRow() {
 		"Store.Freeze.Platform",
 		"tools.build-config",
 		"tools.nls",
-		"Maintain.Provenance",
 		"Maintain.RestFacts",
 		"Maintain.LanguageAssociations",
 		"Maintain.AssetTables",

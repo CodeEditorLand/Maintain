@@ -1,5 +1,4 @@
-//! # Provenance::Check::Verify::Fn_From_With_Shards: verify every provenance row and digest and return the per-shard results
-
+//! # Provenance::Check::Verify::Fn_From_With_Shards: verify every provenance row and certificate and return the per-shard results
 /// `Fn_From_With` returning the per-shard verification results beside the
 /// findings; `Shards` lets a caller that already ran
 /// `Provenance::Shard::Verify` reuse the same results without reading the
@@ -30,7 +29,7 @@ pub fn Fn(
 						Kind::ShardMismatch,
 						Common::Profile::Layout::Build::StoreFile::Const,
 						format!("per-shard verification: {Why}"),
-						::Generator::Provenance::Contract::Regen_Command,
+						"",
 					));
 
 					Vec::new()
@@ -70,7 +69,7 @@ pub fn Fn(
 			Kind::ShardMismatch,
 			&Path,
 			Problem.Reason,
-			::Generator::Provenance::Contract::Regen_Command,
+			"",
 		));
 	}
 
@@ -175,161 +174,36 @@ pub fn Fn(
 	// the shared Maintain rayon pool; the findings are folded in ledger order
 	// before the final deterministic (ID, Kind, Path) sort and dedup. The
 	// parsed certificate is returned so the comparison pass never re-reads it.
-	let Validated: Vec<(
-		Vec<Finding>,
-		Option<Hosted::Derivation::Certificate>,
-	)> = ::Runtime::Pool::Ordered::Fn::Fn(&Rows, |(Spec, Source)| {
-		let _Bypass =
-			crate::Validate::Incremental::Bypass_Scope::Inherit(Bypass);
-
-		let mut Local: Vec<Finding> = Vec::new();
-
-		let Parsed = Validate_Metadata::Fn(
-			Root,
-			Spec,
-			Source,
-			&mut Local,
-			&Session,
-			&Shard_Roots,
-		);
-
-		Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>((Local, Parsed))
-	})
-	.unwrap_or_else(|_| {
-		Rows.iter()
-			.map(|(Spec, Source)| {
-				let mut Local: Vec<Finding> = Vec::new();
-
-				let Parsed = Validate_Metadata::Fn(
-					Root,
-					Spec,
-					Source,
-					&mut Local,
-					&Session,
-					&Shard_Roots,
-				);
-
-				(Local, Parsed)
-			})
-			.collect()
-	});
-
-	let mut Specs: Vec<Spec::Struct> = Vec::with_capacity(Rows.len());
-
-	let mut Certificates: BBTreeMap<String, Hosted::Derivation::Certificate> =
-		BBTreeMap::new();
-
-	for ((Spec, _), (Local, Parsed)) in Rows.into_iter().zip(Validated) {
-		Findings.extend(Local);
-
-		if let Some(Cert) = Parsed {
-			Certificates.insert(Spec.ID.clone(), Cert);
-		}
-
-		Specs.push(Spec);
-	}
-
-	let Manifest = match Manifest::Read_With(Root, Snapshot) {
-		Ok(Manifest) => Manifest,
-
-		Err(Why) => {
-			Findings.push(Finding::New(
-				"Manifest",
-				Kind::MissingManifest,
-				::Generator::Provenance::Contract::Manifest_Relative,
-				Why,
-				::Generator::Provenance::Contract::Regen_Command,
-			));
-
-			Findings.sort_by(|A, B| {
-				(&A.ID, &A.Kind, &A.Path).cmp(&(&B.ID, &B.Kind, &B.Path))
-			});
-
-			return Ok((Findings, Shards));
-		},
-	};
-
-	if Manifest.Schema != ::Generator::Provenance::Contract::Manifest_Schema {
-		Findings.push(Finding::New(
-			"Manifest",
-			Kind::ManifestSchema,
-			::Generator::Provenance::Contract::Manifest_Relative,
-			format!(
-				"schema `{}` is not `{}`",
-				Manifest.Schema,
-				::Generator::Provenance::Contract::Manifest_Schema
-			),
-			::Generator::Provenance::Contract::Regen_Command,
-		));
-	}
-
-	let mut Recorded: BBTreeMap<
-		String,
-		&::Generator::Provenance::Model::Entry::ModelEntryRow,
-	> = BBTreeMap::new();
-
-	for Entry in Manifest.Generators.iter().chain(Manifest.Artifacts.iter()) {
-		if Recorded.insert(Entry.ID.clone(), Entry).is_some() {
-			Findings.push(Finding::New(
-				&Entry.ID,
-				Kind::DuplicateEntry,
-				"",
-				String::from("manifest records this id twice"),
-				&Entry.Regen,
-			));
-		}
-	}
-
-	let Declared_IDs: BBTreeMap<String, ()> =
-		Specs.iter().map(|Each| (Each.ID.clone(), ())).collect();
-
-	for (ID, Entry) in &Recorded {
-		if !Declared_IDs.contains_key(ID) {
-			Findings.push(Finding::New(
-				ID,
-				Kind::UnknownEntry,
-				"",
-				String::from("manifest entry has no ledger row"),
-				&Entry.Regen,
-			));
-		}
-	}
-
-	// Each row's recorded manifest fields, certificate identity and current
-	// input/output digests are independent reads; the rows run concurrently on
-	// the shared Maintain rayon pool and the findings are folded in ledger
-	// order before the final deterministic sort and dedup.
-	let Checked: Vec<Vec<Finding>> =
-		::Runtime::Pool::Ordered::Fn::Fn(&Specs, |Spec| {
+	let Validated: Vec<Vec<Finding>> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Rows, |(Spec, Source)| {
 			let _Bypass =
 				crate::Validate::Incremental::Bypass_Scope::Inherit(Bypass);
 
 			let mut Local: Vec<Finding> = Vec::new();
 
-			Check_Recorded::Fn(
+			Validate_Metadata::Fn(
 				Root,
 				Spec,
-				&Recorded,
-				&Certificates,
-				&Session,
+				Source,
 				&mut Local,
+				&Session,
+				&Shard_Roots,
 			);
 
 			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Local)
 		})
 		.unwrap_or_else(|_| {
-			Specs
-				.iter()
-				.map(|Spec| {
+			Rows.iter()
+				.map(|(Spec, Source)| {
 					let mut Local: Vec<Finding> = Vec::new();
 
-					Check_Recorded::Fn(
+					Validate_Metadata::Fn(
 						Root,
 						Spec,
-						&Recorded,
-						&Certificates,
-						&Session,
+						Source,
 						&mut Local,
+						&Session,
+						&Shard_Roots,
 					);
 
 					Local
@@ -337,7 +211,7 @@ pub fn Fn(
 				.collect()
 		});
 
-	for Local in Checked {
+	for Local in Validated {
 		Findings.extend(Local);
 	}
 
@@ -355,7 +229,6 @@ use std::path::Path;
 use bbtree::unsync::BBTreeMap;
 
 use crate::Provenance::Check::{Finding, Kind};
-use crate::Provenance::Manifest;
 use crate::Provenance::Shard;
 
-use super::{Check_Recorded, Spec, Validate_Metadata};
+use super::{Spec, Validate_Metadata};

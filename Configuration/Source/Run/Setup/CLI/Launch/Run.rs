@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Argument, Name, Config, DryRun, HotReload) -> Type<()>`: run the
-//!   profile the canonical `Build::Resolution::Plan::Resolve` context resolved.
+//!   profile the canonical `Build::Resolution::Plan::Resolve::Fn` context resolved.
 //!   The plan owns alias, generated-route, feature, Decision, icon, output-path
 //!   and artifact validation; this leaf only layers the run-only environment
 //!   (shell merge, explicit flags, test axis, hot-reload/watch switches) and
@@ -12,7 +12,7 @@
 //! ## Limits
 //!
 //! - Does not resolve a profile independently; a missing route, feature or
-//!   generated artifact is refused by `Build::Resolution::Plan::Resolve`.
+//!   generated artifact is refused by `Build::Resolution::Plan::Resolve::Fn`.
 
 /// Run one profile through the canonical plan.
 pub(crate) fn Fn(
@@ -43,7 +43,7 @@ pub(crate) fn Fn(
 	// alias, selects the `-reactor` variation, resolves the Route row, the
 	// Decision row, the canonical features, Air features, icon and output
 	// paths, and validates the generated artifacts and manual overrides.
-	let Context = crate::Build::Resolution::Plan::Resolve(
+	let Context = crate::Build::Resolution::Plan::Resolve::Fn(
 		&LandRoot,
 		Name,
 		&Plan_Overrides,

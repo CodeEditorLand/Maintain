@@ -17,7 +17,7 @@
 //!   the shared contract.
 //! - Reports the profile entry the canonical plan resolved; it does not merge
 //!   templates, the shell or CLI overrides.
-//! - Does not resolve a profile; `Build::Resolution::Plan::Resolve` owns that.
+//! - Does not resolve a profile; `Build::Resolution::Plan::Resolve::Fn` owns that.
 
 pub mod Environment;
 
@@ -28,7 +28,7 @@ pub mod Model;
 /// Show the environment resolution of one resolved profile in the default
 /// table format.
 pub fn From_Plan(
-	Context: &crate::Build::Resolution::Plan::Context,
+	Context: &crate::Build::Resolution::Plan::Context::Struct,
 
 	Indent: &str,
 
@@ -98,7 +98,7 @@ pub fn From_Plan(
 ///
 /// Returns `Enum::Manifest` when the JSON document cannot be serialized.
 pub fn With_Format_From_Plan(
-	Context: &crate::Build::Resolution::Plan::Context,
+	Context: &crate::Build::Resolution::Plan::Context::Struct,
 
 	Indent: &str,
 

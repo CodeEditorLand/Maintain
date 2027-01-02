@@ -78,7 +78,7 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 
 	// Watch negative control: unrelated paths leave package entries intact.
 	assert_eq!(
-		crate::Build::Watch::Invalidate_Changed(
+		crate::Build::Watch::Invalidate_Changed::Fn(
 			&Land,
 			&[String::from("README.md")]
 		),
@@ -92,7 +92,7 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 	// Watch cross-owner package source change invalidates only package entries;
 	// the return value stays the verification-entry count (zero here).
 	assert_eq!(
-		crate::Build::Watch::Invalidate_Changed(
+		crate::Build::Watch::Invalidate_Changed::Fn(
 			&Land,
 			&[String::from(
 				"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
@@ -107,9 +107,9 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 
 	let Real = Root();
 
-	let Watch_Plan = crate::Build::Watch::Map(
+	let Watch_Plan = crate::Build::Watch::Map::Fn(
 		&Real,
-		&crate::Build::Watch::Batch::From_Paths(
+		&crate::Build::Watch::Batch::Struct::From_Paths(
 			&Real,
 			&[String::from("Element/Maintain/Configuration/Source/Gate.rs")],
 		),
@@ -131,7 +131,7 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 
 	// Dry runs and cache-bypassing plans skip package invalidation.
 	assert_eq!(
-		crate::Build::Watch::Invalidate_Plan(&Land, &Changed_Plan, true),
+		crate::Build::Watch::Invalidate_Plan::Fn(&Land, &Changed_Plan, true),
 		0
 	);
 
@@ -144,19 +144,19 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 	assert!(Bypass_Plan.Bypasses_Cache());
 
 	assert_eq!(
-		crate::Build::Watch::Invalidate_Plan(&Land, &Bypass_Plan, false),
+		crate::Build::Watch::Invalidate_Plan::Fn(&Land, &Bypass_Plan, false),
 		0
 	);
 
 	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
 
 	// The post-run verification prune leaves package cache entries intact.
-	let _ = crate::Build::Watch::Prune_Plan(&Land, &Changed_Plan, false);
+	let _ = crate::Build::Watch::Prune_Plan::Fn(&Land, &Changed_Plan, false);
 
 	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
 
 	// A cached non-dry plan invalidates package entries through the hook.
-	let _ = crate::Build::Watch::Invalidate_Plan(&Land, &Changed_Plan, false);
+	let _ = crate::Build::Watch::Invalidate_Plan::Fn(&Land, &Changed_Plan, false);
 
 	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
 

@@ -1,4 +1,4 @@
-//! # Gate::Check::State::Cfg_Round_Trip: Round-trip a cfg set through validation, text and parse.
+//! # Gate::Check::State::Checks::Cfg_Round_Trip: Round-trip a cfg set through validation, text and parse.
 //!
 //! ## Contract
 //!

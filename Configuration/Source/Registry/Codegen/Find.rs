@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Operation)`: answer the `Codegen::Verb::Struct` row for a
-//!   `Codegen::Engine::Verb::Enum` variant.
+//!   `Registry::Codegen::Table::VerbTable::Enum` variant.
 //!
 //! ## Limits
 //!
@@ -11,7 +11,7 @@
 
 /// Look up a codegen verb by enum variant.
 pub fn Fn(
-	Operation: crate::Codegen::Engine::Verb::Enum,
+	Operation: crate::Registry::Codegen::Table::VerbTable::Enum,
 ) -> Option<&'static Verb::Struct> {
 	Verbs::Fn().iter().find(|Each| Each.Enum == Operation)
 }

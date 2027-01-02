@@ -1,4 +1,4 @@
-//! # Gate::Check::Surface::Codegen_Check: codegen, template and folded generator freshness
+//! # Gate::Check::Surface::Internal::Codegen_Check: codegen, template and folded generator freshness
 //!
 //! ## Contract
 //!
@@ -42,12 +42,12 @@ pub fn Fn() -> Result<(), String> {
 		));
 	}
 
-	crate::Gate::Check::Surface::Services_Parity::Fn()
+	crate::Gate::Check::Surface::Checks::Services_Parity::Fn()
 		.map_err(|Each| format!("services parity: {Each}"))?;
 
-	crate::Gate::Check::Surface::Mountain_Source_Generated_Check::Fn()?;
+	crate::Gate::Check::Surface::Internal::Mountain_Source_Generated_Check::Fn()?;
 
-	crate::Gate::Check::Surface::Track_Model_Check::Fn()?;
+	crate::Gate::Check::Surface::Checks::Track_Model_Check::Fn()?;
 
 	match crate::Provenance::Check::Fn(&LandRoot) {
 		Err(Error) => return Err(format!("provenance: {Error}")),

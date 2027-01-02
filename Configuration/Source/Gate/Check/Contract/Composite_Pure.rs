@@ -1,4 +1,4 @@
-//! # Gate::Check::Contract::Composite_Pure: Check coordinate join, delta reverse, seal verify and level depth.
+//! # Gate::Check::Contract::Reports::Composite_Pure: Check coordinate join, delta reverse, seal verify and level depth.
 //!
 //! ## Contract
 //!

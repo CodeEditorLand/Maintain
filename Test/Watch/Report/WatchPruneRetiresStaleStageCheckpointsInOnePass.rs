@@ -61,7 +61,7 @@ fn WatchPruneRetiresStaleStageCheckpointsInOnePass() {
 		&Active,
 	));
 
-	let Report = LibraryMaintain::Build::Watch::Prune_Verification_Cache(Root);
+	let Report = LibraryMaintain::Build::Watch::Prune_Verification_Cache::Fn(Root);
 
 	assert_eq!(Report.Failed, 0);
 

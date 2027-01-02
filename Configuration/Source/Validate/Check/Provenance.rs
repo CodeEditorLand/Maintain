@@ -1,12 +1,12 @@
-//! # Validate::Check::Provenance: generated-artifact provenance and digest freshness
+//! # Validate::Check::Provenance: generated-artifact provenance, certificate freshness and marker scan
 //!
 //! ## Contract
 //!
 //! - `Run`: call `Provenance::Check::Fn(&Root)` and report every provenance
 //!   finding as an `Error` with its exact regeneration command; report one
 //!   `Pass` when no finding remains. Findings carry a typed
-//!   `Provenance::Check::Kind` (stale, drifted, missing, extra, unknown,
-//!   invalid, metadata, header, coverage). One `Info` row reports
+//!   `Provenance::Check::Kind` (stale, missing, drifted, invalid, metadata,
+//!   header, certificate, coverage and shard). One `Info` row reports
 //!   `Provenance::Check::Coverage`: certificate-covered, gate-covered,
 //!   directive-only and uncovered ledger rows.
 //! - `Scan_Generated(&Root)`: scans declared generated outputs from the
@@ -25,13 +25,15 @@
 //!   `Generated_Scan::Regen_Commands` returns the distinct non-empty commands
 //!   in finding order and `Regen_Summary` joins them for the single `Info` row
 //!   `Run` emits when generated findings remain.
-//! - `MUST NOT` write; `Maintain Provenance` owns the manifest write and
-//!   `Maintain Provenance --Check` owns the standalone exit status.
+//! - `MUST NOT` write; each generator owns its artifacts and canonical
+//!   certificate, and generation freshness for gate-only rows is owned by each
+//!   generator's `--DryRun` and Gate.
 //!
 //! ## Limits
 //!
-//! - Digest freshness proves bytes did not change since the manifest was
-//!   written; each generator's own validator keeps its semantic checks.
+//! - Certificate freshness proves recorded certificate bytes changed since that
+//!   certificate was written; each generator's own validator keeps its semantic
+//!   checks, and no provenance manifest is persisted in `Target/Knowledge.redb`.
 //! - Marker/path scanning is lexical over declared generated outputs: it does
 //!   not parse Rust/TypeScript/JSON/TOML and skips build-output (`Target`)
 //!   paths, placeholders, globs and non-file ledger selectors. Extensionless
@@ -68,10 +70,6 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 					);
 				}
 
-				Report.Info(
-					"regenerate the manifest after intentional changes",
-					::Generator::Provenance::Contract::Regen_Command,
-				);
 			}
 		},
 	}

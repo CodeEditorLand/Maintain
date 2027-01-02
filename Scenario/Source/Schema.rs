@@ -436,7 +436,7 @@ pub fn Validate(Value: &Definition) -> Result<(), String> {
 
 		if let Some(Text) = Step.Arguments.get("assertions") {
 			if !Text.trim().is_empty() {
-				super::Assertion::Parse_List(Text).map_err(|Error| {
+				super::Assertion::Parse_List::Fn(Text).map_err(|Error| {
 					format!(
 						"scenario {} step {} assertions: {Error}",
 						Value.ID, Step.ID

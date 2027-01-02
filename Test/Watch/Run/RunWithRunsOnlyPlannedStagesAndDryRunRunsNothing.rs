@@ -127,7 +127,7 @@ fn RunWithRunsOnlyPlannedStagesAndDryRunRunsNothing() {
 
 use std::cell::Cell;
 
-use LibraryMaintain::Build::Watch::Run_With;
+use LibraryMaintain::Build::Watch::Run_With::Fn as Run_With;
 
 use crate::Support::Gate_Plan::Fn as Gate_Plan;
 use crate::Support::Repo_Root::Fn as Repo_Root;

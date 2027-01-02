@@ -1,16 +1,54 @@
-//! # Test::Provenance::Manifest::CheckReportsStaleDriftedMissingAndHeaderFindings: a fresh scratch tree passes; stale input, drifted output, missing output and wrong banner findings each carry the row regeneration command.
+//! # Test::Provenance::Manifest::CheckReportsStaleDriftedMissingAndHeaderFindings: a fresh certificate-backed scratch tree passes; certificate freshness reports stale input, drifted output and missing output, a wrong banner is a header finding, and each finding carries the row regeneration command.
 
-/// A fresh scratch tree passes; stale input, drifted output, missing output and wrong banner findings each carry the row regeneration command.
+/// A fresh certificate-backed scratch tree passes; certificate freshness reports
+/// stale input, drifted output and missing output, a wrong banner is a header
+/// finding, and each finding carries the row regeneration command.
 #[test]
 fn CheckReportsStaleDriftedMissingAndHeaderFindings() {
 	let Root = Scratch("check");
 
 	let mut Ledger = Ledger(&Root);
 
-	let Manifest = Provenance::Manifest::Build_From(&Root, &Ledger)
-		.expect("provenance manifest");
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		"Test Producer",
+		"1.0.0",
+		"Test.Domain",
+		"cargo run -q -p Maintain -- Test",
+	);
 
-	Provenance::Manifest::Write(&Root, &Manifest).expect("write manifest");
+	let Key = Hosted::Derivation::Key::Of(&[b"provenance-check-findings"]);
+
+	let mut Certificate = Hosted::Provenance::Emit::Draft(&Generator, &Key, &[]);
+
+	Certificate.Inputs = vec![Hosted::Certificate::DigestRow::From_File(
+		&Root,
+		"Element/Test/Input.txt",
+	)
+	.expect("input row")];
+
+	Certificate.Outputs = vec![Hosted::Certificate::DigestRow::From_File(
+		&Root,
+		"Element/Test/Output.rs",
+	)
+	.expect("output row")
+	.With_Policy("CheckedIn")];
+
+	Write(
+		&Root.join("Element/Test/Certificate.json"),
+		&Hosted::Provenance::Emit::JSON(&Certificate).expect("certificate"),
+	);
+
+	Rewrite_Ledger(&mut Ledger, |Ledger| {
+		Ledger.Generators[0].Certificate =
+			String::from("Element/Test/Certificate.json");
+
+		Ledger.Generators[0].CertificatePolicy = String::from("Canonical");
+
+		Ledger.Generators[0].Outputs = vec![
+			String::from("Element/Test/Output.rs"),
+			String::from("Element/Test/Certificate.json"),
+		];
+	});
 
 	let Fresh =
 		Provenance::Check::Fn_From(&Root, &Ledger).expect("fresh check");
@@ -93,5 +131,6 @@ fn CheckReportsStaleDriftedMissingAndHeaderFindings() {
 use LibraryMaintain::Provenance;
 
 use crate::Support::Ledger::Ledger::Fn as Ledger;
+use crate::Support::Ledger::Rewrite_Ledger::Fn as Rewrite_Ledger;
 use crate::Support::Ledger::Scratch::Fn as Scratch;
 use crate::Support::Ledger::Write::Fn as Write;

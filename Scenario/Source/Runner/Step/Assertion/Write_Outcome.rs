@@ -11,7 +11,7 @@
 
 /// Writes one outcome document as pretty JSON with a trailing newline.
 pub(in crate::Runner) fn Fn(
-	Outcome: &Assertion::Outcome,
+	Outcome: &Assertion::Outcome::Struct,
 
 	At: &Path,
 ) -> Result<(), String> {

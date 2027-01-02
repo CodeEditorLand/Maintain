@@ -33,7 +33,7 @@ fn WatchReportJSONLOrdersObservabilityImpactAndVerificationRows() {
 		"outcomes": [],
 	});
 
-	let Report = LibraryMaintain::Build::Watch::Report {
+	let Report = LibraryMaintain::Build::Watch::Report::Struct {
 		Dry_Run: false,
 
 		Stages: 0,

@@ -1,4 +1,4 @@
-//! # Gate::Check::State::Report_Message: Validate a message text, code and id.
+//! # Gate::Check::State::Checks::Report_Message: Validate a message text, code and id.
 //!
 //! ## Contract
 //!

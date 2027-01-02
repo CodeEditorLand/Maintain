@@ -1,4 +1,4 @@
-//! # Gate::Check::State::Factory_Manifest: Round-trip a manifest with one record and require its check.
+//! # Gate::Check::State::Checks::Factory_Manifest: Round-trip a manifest with one record and require its check.
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Gate::Check::State::Pulse_Watch_Span: Check span row arithmetic and a `Pulse::Record::Watch` row match.
+//! # Gate::Check::State::Pulse::Pulse_Watch_Span: Check span row arithmetic and a `Pulse::Record::Watch` row match.
 //!
 //! ## Contract
 //!

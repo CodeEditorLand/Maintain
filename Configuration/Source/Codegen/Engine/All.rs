@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Operations`: the ordered list of `(name, operation)` pairs every
+//! - `Registry::Codegen::Table::VerbTable::Operations::Const`: the ordered list of `(name, operation)` pairs every
 //!   generator pass runs: `Product`, `Identity`, `Sync`, `Contract`, `Tier`,
 //!   `DirectoryFence`, `Reverse`, `Services`, `Transport` and `DTO`.
 //! - `Plan::Waves`/`Plan::Run`: derive dependency-safe waves of independent
@@ -10,11 +10,11 @@
 //!   bounded ordered pool.
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<Vec<&'static str>>`: run the
 //!   dependency-safe waves, return the names that changed in
-//!   `Operations::Const` order, and propagate the first failure naming its
+//!   `Registry::Codegen::Table::VerbTable::Operations::Const` order, and propagate the first failure naming its
 //!   operation.
 //! - `MUST` keep the list in one place; `Build::Driver::Derive::Fn` and
-//!   `Gate::Check::Surface::Codegen_Check::Fn` both call this (mechanism: one
-//!   `Operations` const).
+//!   `Gate::Check::Surface::Internal::Codegen_Check::Fn` both call this (mechanism: one
+//!   `Registry::Codegen::Table::VerbTable::Operations::Const`).
 //! - `MUST NOT` include `Reconcile`: it compares a Plan with an Export and
 //!   generates nothing (mechanism: the const omits it).
 //!
@@ -33,7 +33,5 @@
 //! own.
 
 pub mod Fn;
-
-pub mod Operations;
 
 pub mod Plan;

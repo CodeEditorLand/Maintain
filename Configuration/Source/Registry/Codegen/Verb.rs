@@ -12,13 +12,13 @@
 /// One `Codegen` verb: enum variant, clap help, build order and dispatch.
 #[derive(Clone, Copy)]
 pub struct Struct {
-	pub Enum: crate::Codegen::Engine::Verb::Enum,
+	pub Enum: crate::Registry::Codegen::Table::VerbTable::Enum,
 
 	pub Name: &'static str,
 
 	pub Description: &'static str,
 
-	/// 1-based position in `Codegen::Engine::All::Operations::Const`; `None`
+	/// 1-based position in `Registry::Codegen::Table::VerbTable::Operations::Const`; `None`
 	/// for a classified non-operation.
 	pub Operation_Order: Option<u8>,
 
@@ -26,7 +26,7 @@ pub struct Struct {
 	/// one.
 	pub Non_Operation: &'static str,
 
-	/// 1-based position in `Codegen::Engine::Verb::Enum` (clap help order).
+	/// 1-based position in `Registry::Codegen::Table::VerbTable::Enum` (clap help order).
 	pub Enum_Order: u8,
 
 	/// Dispatch target called by `Codegen::Engine::Run::Fn`.

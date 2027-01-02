@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Kind`: the closed typed classification of every provenance finding
-//!   (stale, drifted, missing, extra, unknown, invalid, metadata, header,
-//!   certificate and coverage). `As_Str` is the stable wire spelling,
+//!   (stale, missing, unreadable, drifted, invalid, metadata, header,
+//!   certificate, coverage, duplicate and shard). `As_Str` is the stable wire
+//!   spelling,
 //!   `From_Problem_Code` maps `Hosted::Certificate::Problem.Code` values (an
 //!   unlisted domain finding code stays `Kind::DomainFinding` and keeps its
 //!   original code in `Detail`), and `Display` renders `As_Str`.
@@ -48,9 +49,6 @@ pub enum Kind {
 	/// A generated output does not carry the producer banner.
 	HeaderMismatch,
 
-	/// Ledger and manifest metadata disagree.
-	MetadataDrift,
-
 	/// A required provenance column is empty.
 	MetadataMissing,
 
@@ -77,36 +75,6 @@ pub enum Kind {
 
 	/// A ledger row id is declared twice.
 	DuplicateID,
-
-	/// The derived provenance manifest is absent.
-	MissingManifest,
-
-	/// The manifest schema tag is not `Land.Provenance/1`.
-	ManifestSchema,
-
-	/// The stored manifest rows differ from a fresh derivation.
-	ManifestStale,
-
-	/// A manifest entry is recorded twice.
-	DuplicateEntry,
-
-	/// A manifest entry has no ledger row.
-	UnknownEntry,
-
-	/// A ledger row has no manifest entry.
-	MissingEntry,
-
-	/// A declared input has no recorded digest.
-	ManifestInputMissing,
-
-	/// The manifest records an input the ledger no longer declares.
-	ManifestInputExtra,
-
-	/// A declared output has no recorded digest.
-	ManifestOutputMissing,
-
-	/// The manifest records an output the ledger no longer declares.
-	ManifestOutputExtra,
 
 	/// The certificate schema tag is not `Land.Certificate/1`.
 	Schema,

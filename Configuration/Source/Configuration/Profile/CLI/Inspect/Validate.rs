@@ -11,11 +11,11 @@
 //!
 //! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns
 //!   the shared contract.
-//! - Does not resolve a profile; `Build::Resolution::Plan::Resolve` owns that.
+//! - Does not resolve a profile; `Build::Resolution::Plan::Resolve::Fn` owns that.
 
 /// Validate one resolved profile's configuration.
 pub fn From_Plan(
-	Context: &crate::Build::Resolution::Plan::Context,
+	Context: &crate::Build::Resolution::Plan::Context::Struct,
 
 	Config: &Configuration::MaintainConfigurationRow,
 

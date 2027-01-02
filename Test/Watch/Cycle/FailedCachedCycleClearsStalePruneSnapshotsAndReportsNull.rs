@@ -55,7 +55,7 @@ fn FailedCachedCycleClearsStalePruneSnapshotsAndReportsNull() {
 	let Held = LibraryMaintain::Build::Transaction::Lock::Fn(&Temp)
 		.expect("hold temp lock");
 
-	let Refused = LibraryMaintain::Build::Watch::Run(&Temp, &Plan, false);
+	let Refused = LibraryMaintain::Build::Watch::Run::Fn(&Temp, &Plan, false);
 
 	drop(Held);
 
@@ -75,7 +75,7 @@ fn FailedCachedCycleClearsStalePruneSnapshotsAndReportsNull() {
 	assert!(Stored.Package_Prune.is_none());
 
 	let Repopulated =
-		LibraryMaintain::Build::Watch::Prune_Plan(&Temp, &Plan, false)
+		LibraryMaintain::Build::Watch::Prune_Plan::Fn(&Temp, &Plan, false)
 			.expect("cached prune report");
 
 	assert_eq!(

@@ -9,12 +9,48 @@ fn ParallelManifestAndCheckMatchSequentialPasses() {
 	// sequential pass, including non-empty stale-input findings.
 	let Root = Scratch("parallel-determinism");
 
-	let Ledger = Ledger(&Root);
+	let mut Ledger = Ledger(&Root);
 
-	let Manifest = Provenance::Manifest::Build_From(&Root, &Ledger)
-		.expect("provenance manifest");
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		"Test Producer",
+		"1.0.0",
+		"Test.Domain",
+		"cargo run -q -p Maintain -- Test",
+	);
 
-	Provenance::Manifest::Write(&Root, &Manifest).expect("write manifest");
+	let Key = Hosted::Derivation::Key::Of(&[b"provenance-parallel-check"]);
+
+	let mut Certificate = Hosted::Provenance::Emit::Draft(&Generator, &Key, &[]);
+
+	Certificate.Inputs = vec![Hosted::Certificate::DigestRow::From_File(
+		&Root,
+		"Element/Test/Input.txt",
+	)
+	.expect("input row")];
+
+	Certificate.Outputs = vec![Hosted::Certificate::DigestRow::From_File(
+		&Root,
+		"Element/Test/Output.rs",
+	)
+	.expect("output row")
+	.With_Policy("CheckedIn")];
+
+	Write(
+		&Root.join("Element/Test/Certificate.json"),
+		&Hosted::Provenance::Emit::JSON(&Certificate).expect("certificate"),
+	);
+
+	Rewrite_Ledger(&mut Ledger, |Ledger| {
+		Ledger.Generators[0].Certificate =
+			String::from("Element/Test/Certificate.json");
+
+		Ledger.Generators[0].CertificatePolicy = String::from("Canonical");
+
+		Ledger.Generators[0].Outputs = vec![
+			String::from("Element/Test/Output.rs"),
+			String::from("Element/Test/Certificate.json"),
+		];
+	});
 
 	Write(&Root.join("Element/Test/Input.txt"), "input-v2\n");
 
@@ -79,5 +115,6 @@ fn ParallelManifestAndCheckMatchSequentialPasses() {
 use LibraryMaintain::Provenance;
 
 use crate::Support::Ledger::Ledger::Fn as Ledger;
+use crate::Support::Ledger::Rewrite_Ledger::Fn as Rewrite_Ledger;
 use crate::Support::Ledger::Scratch::Fn as Scratch;
 use crate::Support::Ledger::Write::Fn as Write;

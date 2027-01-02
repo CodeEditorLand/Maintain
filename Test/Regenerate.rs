@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `ResumeAfterGateFailureSkipsCompletedStages`: a first run executes stages
-//!   1-5, stage 5 (`MaintainGate`) fails and stage 6 never runs; the
-//!   completed stages 1-4 stay current, and the second run resumes at stage 5,
-//!   then runs stage 6 and records every stage.
+//!   1-4, stage 4 (`MaintainGate`) fails and stage 5 never runs; the
+//!   completed stages 1-3 stay current, and the second run resumes at stage 4,
+//!   then runs stage 5 and records every stage.
 //! - `PipelineResumeAfterGateFailureSkipsCompletedStages`: the shared
 //!   `Build::Pipeline::Run_Stages_With` DAG resumes completed stages before a
 Gate and Manual on the second pass
@@ -75,14 +75,13 @@ fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
 	TestSupport::Scratch::Target::Fn("land-maintain-regenerate", Label)
 }
 
-/// The seven ordered stage keys (the DAG owner's canonical ids) and their
+/// The five ordered stage keys (the DAG owner's canonical ids) and their
 /// semantic generator identities.
-fn Stages() -> [(&'static str, &'static str); 6] {
+fn Stages() -> [(&'static str, &'static str); 5] {
 	[
 		(DAG::RestInspectFact.ID(), "Rest.Fact.Stage@1"),
 		(DAG::Codegen.ID(), "Maintain.Codegen.All@1"),
 		(DAG::Derivations.ID(), "Maintain.Derivation.Catalog@1"),
-		(DAG::Provenance.ID(), "Maintain.Provenance@1"),
 		(DAG::Gate.ID(), "Maintain.Gate@1"),
 		(DAG::Manual.ID(), "Maintain.Manual@2"),
 	]
@@ -171,7 +170,6 @@ fn ResumeAfterGateFailureSkipsCompletedStages() {
 			DAG::RestInspectFact.ID(),
 			DAG::Codegen.ID(),
 			DAG::Derivations.ID(),
-			DAG::Provenance.ID(),
 			DAG::Gate.ID(),
 		],
 		"the first run stops at the failing gate"
@@ -179,7 +177,7 @@ fn ResumeAfterGateFailureSkipsCompletedStages() {
 
 	let Ordered = Stages();
 
-	for (Key, _) in &Ordered[..4] {
+	for (Key, _) in &Ordered[..3] {
 		assert!(
 			Checkpoint::Is_Current(Root, Key, &Default_Digests(Key)),
 			"completed stage {Key} must stay current after a later failure"
@@ -206,8 +204,8 @@ fn ResumeAfterGateFailureSkipsCompletedStages() {
 
 	assert_eq!(
 		Logged(&Log),
-vec![DAG::Gate.ID(), DAG::Manual.ID()]
-		"the second run resumes at the failed gate and skips stages 1-4"
+		vec![DAG::Gate.ID(), DAG::Manual.ID()],
+		"the second run resumes at the failed gate and skips stages 1-3"
 	);
 
 	for (Key, _) in &Stages() {
@@ -232,7 +230,6 @@ fn PipelineResumeAfterGateFailureSkipsCompletedStages() {
 		DAG::OrderCheck,
 		DAG::Codegen,
 		DAG::Derivations,
-		DAG::Provenance,
 		DAG::Gate,
 	];
 
@@ -269,7 +266,6 @@ fn PipelineResumeAfterGateFailureSkipsCompletedStages() {
 			DAG::OrderCheck.ID(),
 			DAG::Codegen.ID(),
 			DAG::Derivations.ID(),
-			DAG::Provenance.ID(),
 			DAG::Gate.ID(),
 		],
 		"the first pipeline run stops at the failing gate"
@@ -289,11 +285,11 @@ fn PipelineResumeAfterGateFailureSkipsCompletedStages() {
 
 	assert_eq!(
 		Logged(&Log),
-vec![DAG::Gate.ID()]
+		vec![DAG::Gate.ID()],
 		"the resumed pipeline skips every completed stage before the gate"
 	);
 
-	assert_eq!(Second.Resumed().len(), 4);
+	assert_eq!(Second.Resumed().len(), 3);
 
 	assert_eq!(Second.Ran().len(), 1);
 }

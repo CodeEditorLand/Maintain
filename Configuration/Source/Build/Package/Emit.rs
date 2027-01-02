@@ -63,7 +63,7 @@ pub fn Build_Info_For(
 
 	Source: &Package_Source,
 
-	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow::Struct,
 
 	Created_At: &str,
 ) -> Option<Identity::BuildInfo::Model::Struct> {
@@ -109,7 +109,7 @@ pub fn Build_Info_For(
 pub fn Build_Manifest(
 	Source: &Package_Source,
 
-	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow::Struct,
 
 	Created_At: &str,
 ) -> Result<Package_Manifest, String> {
@@ -121,7 +121,7 @@ pub fn Build_Manifest(
 pub(super) fn Build_Manifest_With(
 	Source: &Package_Source,
 
-	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow::Struct,
 
 	Created_At: &str,
 

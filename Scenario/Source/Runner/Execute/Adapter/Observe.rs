@@ -113,7 +113,7 @@ pub(in crate::Runner) fn Fn(
 		}
 
 		if let Some(Path_Text) = &Ready_Path {
-			if Assertion::Resolve_Path(&Last, Path_Text)
+			if Assertion::Resolve_Path::Fn(&Last, Path_Text)
 				.as_ref()
 				.map(Is_Ready)
 				.unwrap_or(false)
@@ -124,7 +124,7 @@ pub(in crate::Runner) fn Fn(
 			}
 		} else if Poll_Assertions {
 			if let Some(Rules) = &Rules {
-				if Assertion::Evaluate_Outcome(
+				if Assertion::Evaluate_Outcome::Fn(
 					&Last,
 					Rules,
 					&State.Scenario_ID,

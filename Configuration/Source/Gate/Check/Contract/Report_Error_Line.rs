@@ -1,4 +1,4 @@
-//! # Gate::Check::Contract::Report_Error_Line: Require `Evidential::Record::Error_Line::Fn` to format the tab-separated error line.
+//! # Gate::Check::Contract::Reports::Report_Error_Line: Require `Evidential::Record::Error_Line::Fn` to format the tab-separated error line.
 //!
 //! ## Contract
 //!

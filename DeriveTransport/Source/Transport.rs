@@ -77,7 +77,7 @@
 //!
 //! Because: the manifest is one projection of the tables that already own the
 //! transport facts, so `CodegenTransport::Output::Transport`,
-//! `Gate::Check::Surface::Codegen_Check::Fn` and the Maintain coverage tests
+//! `Gate::Check::Surface::Internal::Codegen_Check::Fn` and the Maintain coverage tests
 //! compare the same rows.
 
 #[path = "Transport/Extract.rs"]

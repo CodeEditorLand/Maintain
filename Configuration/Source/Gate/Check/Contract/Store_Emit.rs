@@ -1,4 +1,4 @@
-//! # Gate::Check::Contract::Store_Emit: Require empty cfg inputs to produce no emitted flags.
+//! # Gate::Check::Contract::Reports::Store_Emit: Require empty cfg inputs to produce no emitted flags.
 //!
 //! ## Contract
 //!

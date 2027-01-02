@@ -13,7 +13,7 @@ fn CodegenAllWavePlanIsDeterministicAndCoversEveryOperation() {
 		First.iter().flatten().map(|(Name, _)| *Name).collect();
 
 	let mut Expected: Vec<&'static str> =
-		LibraryMaintain::Codegen::Engine::All::Operations::Const
+		LibraryMaintain::Registry::Codegen::Table::VerbTable::Operations::Const
 			.iter()
 			.map(|(Name, _)| *Name)
 			.collect();

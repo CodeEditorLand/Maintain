@@ -40,7 +40,7 @@
 //!   derivations author their `Ledger_Row`; generator-section derivations
 //!   project the single `Generators()` row); update `Registry.rs`/`Registry/`
 //!   (never a generated copy) and publish the `DerivedGenerationRegistry` rows
-//!   with `Maintain Build` or `Maintain Provenance`.
+//!   with `Maintain Build` or `Maintain Regenerate`.
 //!
 //! ## Hierarchy
 //!

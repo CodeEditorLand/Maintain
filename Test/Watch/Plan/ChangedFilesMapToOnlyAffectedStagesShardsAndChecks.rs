@@ -83,7 +83,7 @@ fn ChangedFilesMapToOnlyAffectedStagesShardsAndChecks() {
 		LibraryMaintain::Build::Pipeline::Stage::All().len()
 	);
 
-	let Selector = LibraryMaintain::Build::Watch::Batch {
+	let Selector = LibraryMaintain::Build::Watch::Batch::Struct {
 		Paths: vec![String::from("Target/Knowledge.redb#Contract.Service")],
 
 		Offered: 1,
@@ -103,7 +103,7 @@ fn ChangedFilesMapToOnlyAffectedStagesShardsAndChecks() {
 	);
 }
 
-use LibraryMaintain::Build::Watch::{Batch, Map};
+use LibraryMaintain::Build::Watch::{Batch::Struct as Batch, Map::Fn as Map};
 
 use crate::Support::Gate_Plan::Fn as Gate_Plan;
 use crate::Support::Repo_Root::Fn as Repo_Root;

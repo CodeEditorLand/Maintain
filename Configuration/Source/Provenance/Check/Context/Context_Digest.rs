@@ -4,9 +4,8 @@
 /// check verifies: every non-retired generator row and artifact row field,
 /// each generator source's existence, and every declared certificate's content
 /// digest plus current input/output Merkle section roots. Combined with the
-/// fresh manifest base key and the stored manifest digest it proves the check
-/// findings are unchanged, so the shared `Validate::Incremental` pass outcome
-/// can be reused.
+/// canonical certificate check identity it proves the checked state is
+/// unchanged, so the shared `Validate::Incremental` pass outcome can be reused.
 pub fn Fn(
 	Root: &Path,
 

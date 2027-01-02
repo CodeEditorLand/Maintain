@@ -14,7 +14,7 @@ fn CodegenEndpointPerFileBatchCachesColdWarmChangedAndRestored() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::Endpoint;
+		LibraryMaintain::Registry::Codegen::Table::VerbTable::Enum::Endpoint;
 
 	let Outputs = [
 		"Element/Common/Configuration/Source/Generated/Endpoint.rs",

@@ -149,7 +149,7 @@ fn Fixture(Name: &str) -> (Temp, Package_Manifest) {
 	let Input_Facts = Facts(&Temp);
 
 	let Plan =
-		crate::Build::Resolution::Plan::Fn(&Root(), "debug-bundled", &[])
+		crate::Build::Resolution::Plan::Fn::Fn(&Root(), "debug-bundled", &[])
 			.expect("debug-bundled plan");
 
 	let Manifest =

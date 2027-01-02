@@ -27,13 +27,13 @@ pub(in crate::Runner) fn Fn(
 
 	Observation: Option<&str>,
 
-	Rules: &[Assertion::Assertion],
+	Rules: &[Assertion::Rule::Enum],
 
 	Base_Matched: bool,
 
 	Detail: &str,
 ) -> Outcome {
-	let Outcome = Assertion::Evaluate_Outcome(
+	let Outcome = Assertion::Evaluate_Outcome::Fn(
 		Actual,
 		Rules,
 		&State.Scenario_ID,
@@ -43,7 +43,7 @@ pub(in crate::Runner) fn Fn(
 
 	let Assertions_Pass = Outcome.Summary.Failed == 0;
 
-	let Combined = format!("{Detail}; {}", Assertion::Summary_Text(&Outcome));
+	let Combined = format!("{Detail}; {}", Assertion::Summary_Text::Fn(&Outcome));
 
 	let Passed = Base_Matched && Assertions_Pass;
 

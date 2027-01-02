@@ -12,7 +12,7 @@
 pub fn Fn(
 	Root: &std::path::Path,
 
-	Plan_Value: &crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan_Value: &crate::Build::Resolution::Plan::ResolutionPlanRow::Struct,
 
 	Profile: &str,
 

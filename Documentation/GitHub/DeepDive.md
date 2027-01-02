@@ -348,17 +348,10 @@ panic-prone tokens; `--Out` writes a report and `--By-Crate` reports one line
 per crate. `Catalogue` prints every Division/Operation address in the
 `Composite` catalogue.
 
-`Maintain Validate` is the separate static validator harness; its
-`shared-framework` validator runs the hard rules and the 17 production ratchets
-(`lock_unwrap`, `ignored_io_write`, `empty_object_fallback`,
-`reqwest_client_new`, `chars_next_unwrap`, `to_string_pretty_fallback`,
-`hex_outside_hosted`, `local_record_escape_codec`,
-`local_wildcard_backtracking`, `direct_fs_write`, `raw_regex_compile`,
-`ambient_clock`, `epoch_conversion`, `default_hasher`, `local_atomic_write`,
-`raw_ts_clock` and `raw_ts_timer`) against the removal-only baseline at
-`Element/Maintain/Configuration/Validate/Baseline/shared-framework.json`; see
-[`Rust/Validate.md`][Rust/Validate.md] for the rule table, scan scope,
-allowlists and baseline semantics.
+`Maintain Validate` is the separate static validator harness over the retained
+owner-backed checks; the former `shared-framework` ratchet validator and its
+`Baseline/*.json` files were removed with the validator/gate cleanup. See
+[`Rust/Validate.md`][Rust/Validate.md] for the current harness.
 
 ---
 

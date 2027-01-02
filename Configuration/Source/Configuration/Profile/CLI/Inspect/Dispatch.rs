@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Command, Environment_Override, Config, Mode)`: dispatch one shared
 //!   profile-inspection command (`ListProfiles`, `ShowProfile`,
-//!   `ValidateProfile`, `Resolve`) through `Build::Resolution::Plan::Resolve`
+//!   `ValidateProfile`, `Resolve`) through `Build::Resolution::Plan::Resolve::Fn`
 //!   and the profile presentation owners.
 //! - `Mode::Build` keeps the build titles (`Land Build System - Available
 //!   Profiles`), two-space/four-space indents, Bundlers=true, route-profile
@@ -116,10 +116,10 @@ fn Resolve_Context(
 	Config: &Configuration::MaintainConfigurationRow,
 
 	Environment_Override: &[(String, String)],
-) -> ErrorResultType<crate::Build::Resolution::Plan::Context> {
+) -> ErrorResultType<crate::Build::Resolution::Plan::Context::Struct> {
 	let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
-	crate::Build::Resolution::Plan::Resolve(
+	crate::Build::Resolution::Plan::Resolve::Fn(
 		&LandRoot,
 		Profile,
 		Environment_Override,

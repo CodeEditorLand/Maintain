@@ -1096,9 +1096,9 @@ fn impact_closure_json_matches_report_selection_projections() {
 
 	assert_eq!(Selection_Impact.Total, Counts.Total);
 
-	let Watch_Plan = LibraryMaintain::Build::Watch::Map(
+	let Watch_Plan = LibraryMaintain::Build::Watch::Map::Fn(
 		&Root,
-		&LibraryMaintain::Build::Watch::Batch::From_Paths(
+		&LibraryMaintain::Build::Watch::Batch::Struct::From_Paths(
 			&Root,
 			&[String::from("Element/Maintain/Configuration/Source/Gate.rs")],
 		),

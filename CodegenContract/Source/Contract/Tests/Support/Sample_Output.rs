@@ -13,9 +13,9 @@ pub(crate) fn Fn() -> Output {
 
 		Types,
 
-		TypeScript_Path: String::from(Render::TypeScript_Path),
+		TypeScript_Path: String::from(Render::TypeScript_Path::Const),
 
-		Rust_Path: String::from(Render::Rust_Path),
+		Rust_Path: String::from(Render::Rust_Path::Const),
 
 		Checks: Vec::new(),
 

@@ -2,20 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Build::Watch::Normalize`/`Skipped`/`Batch` normalize absolute, relative
+//! - `Build::Watch::Normalize::Fn`/`Skipped`/`Batch` normalize absolute, relative
 //!   and backslash paths to root-relative slash paths, drop outside, traversal,
 //!   `.git`, generated, Knowledge store and default ignored paths, and
 //!   deduplicate/sort the remaining batch.
-//! - `Build::Watch::Map` maps changed files to affected stages through
+//! - `Build::Watch::Map::Fn` maps changed files to affected stages through
 //!   `Build::Pipeline::Affected`, to verification checks and knowledge shards
 //!   through `Validate::Select::Build_With_Changed`, and to test suites through
 //!   `Test::Impact::Build`; an unmapped file falls back to every semantic stage
 //!   and the full verification matrix; an empty batch is unchanged.
-//! - `Build::Watch::Run_With` runs only the planned stages in DAG order under
+//! - `Build::Watch::Run_With::Fn` runs only the planned stages in DAG order under
 //!   the single-builder lock, then the selected verification and test
 //!   executors; a busy lock refuses before any executor runs; a dry run invokes
 //!   no executor.
-//! - `Build::Watch::Loop` wraps `Hosted::Watch::Session`: ignored paths are
+//! - `Build::Watch::Loop::Struct` wraps `Hosted::Watch::Session`: ignored paths are
 //!   refused, a stale timer generation is `Stale`, `Flush` maps and runs the
 //!   pending events, and `Dispose` closes the scope.
 //! - `MUST` map read-only against the checkout root and use temporary

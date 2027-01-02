@@ -311,7 +311,7 @@ pub enum CLIVerbEnumType {
 	Codegen {
 		/// The generator to run.
 		#[arg(value_enum)]
-		Operation:crate::Codegen::Engine::Verb::Enum,
+		Operation:crate::Registry::Codegen::Table::VerbTable::Enum,
 
 		/// Print what the generator would write and change nothing.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
@@ -692,22 +692,6 @@ pub enum CLIVerbEnumType {
 		/// write-if-changed; `Check` reports stale or missing artifacts.
 		#[command(subcommand)]
 		Operation:Option<crate::CLI::Run::Generate::Derivations::Verb::DerivationsVerbEnum>,
-	},
-
-	/// Write or verify the generated-artifact provenance manifest.
-	#[command(name = "Provenance")]
-	Provenance {
-		/// Land root (default: repository root).
-		#[arg(long = "Root", alias = "root")]
-		Root:Option<std::path::PathBuf>,
-
-		/// Verify provenance metadata, headers and digests without writing.
-		#[arg(long = "Check", alias = "check")]
-		Check:bool,
-
-		/// Print the machine-readable report.
-		#[arg(long = "JSON", alias = "json")]
-		JSON:bool,
 	},
 
 	/// Apply the declared build placements whose regime is active.

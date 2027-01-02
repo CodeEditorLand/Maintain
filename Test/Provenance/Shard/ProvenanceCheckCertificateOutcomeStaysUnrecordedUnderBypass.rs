@@ -44,11 +44,6 @@ fn ProvenanceCheckCertificateOutcomeStaysUnrecordedUnderBypass() {
 		];
 	});
 
-	let Manifest = Provenance::Manifest::Build_From(&Root, &Ledger)
-		.expect("provenance manifest");
-
-	Provenance::Manifest::Write(&Root, &Manifest).expect("write manifest");
-
 	{
 		let _Bypass =
 			LibraryMaintain::Validate::Incremental::Bypass_Scope::Enter();

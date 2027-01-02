@@ -415,7 +415,7 @@ fn Stamp(
 
 	Certificate
 		.Invariants
-		.extend(::CodegenContract::Contract::Render::Invariants(Contract));
+		.extend(::CodegenContract::Contract::Render::Invariants::Fn(Contract));
 
 	Certificate
 		.Metadata
@@ -725,12 +725,12 @@ impl DerivationDomain for Domain {
 
 		Artifacts.push(Probe_Artifact(
 			Root,
-			::CodegenContract::Contract::Render::TypeScript_Runtime_Path,
+			::CodegenContract::Contract::Render::TypeScript_Runtime_Path::Const,
 			Input.Record,
 			"Codegen::Contract::Render::TypeScriptRuntime/1",
 			&Contract_Material,
 			|| {
-				Ok(::CodegenContract::Contract::Render::TypeScript_Runtime(
+				Ok(::CodegenContract::Contract::Render::TypeScript_Runtime::Fn(
 					&Contract,
 				))
 			},
@@ -738,19 +738,19 @@ impl DerivationDomain for Domain {
 
 		Artifacts.push(Probe_Artifact(
 			Root,
-			::CodegenContract::Contract::Render::TypeScript_Shared_Path,
+			::CodegenContract::Contract::Render::TypeScript_Shared_Path::Const,
 			Input.Record,
 			"Codegen::Contract::Render::TypeScriptShared/1",
 			&Contract_Material,
 			|| {
-				Ok(::CodegenContract::Contract::Render::TypeScript_Shared(
+				Ok(::CodegenContract::Contract::Render::TypeScript_Shared::Fn(
 					&Contract,
 				))
 			},
 		)?);
 
 		let Contract_Families =
-			::CodegenContract::Contract::Render::Contract_Names(
+			::CodegenContract::Contract::Render::Contract_Names::Fn(
 				&Contract.Types,
 			);
 
@@ -775,13 +775,13 @@ impl DerivationDomain for Domain {
 
 				Prepare_Artifact(
 					Root,
-					&::CodegenContract::Contract::Render::TypeScript_Path_Of(
+					&::CodegenContract::Contract::Render::TypeScript_Path_Of::Fn(
 						Family,
 					),
 					"Codegen::Contract::Render::TypeScriptFamily/1",
 					&Family_Material,
 					|| {
-						Ok(::CodegenContract::Contract::Render::TypeScript_Family(
+						Ok(::CodegenContract::Contract::Render::TypeScript_Family::Fn(
 							&Contract, Family,
 						))
 					},
@@ -795,33 +795,33 @@ impl DerivationDomain for Domain {
 
 		Artifacts.push(Probe_Artifact(
 			Root,
-			::CodegenContract::Contract::Render::TypeScript_Path,
+			::CodegenContract::Contract::Render::TypeScript_Path::Const,
 			Input.Record,
-			"Codegen::Contract::Render::TypeScript/1",
+			"Codegen::Contract::Render::TypeScript::Fn/1",
 			&Contract_Material,
-			|| Ok(::CodegenContract::Contract::Render::TypeScript(&Contract)),
+			|| Ok(::CodegenContract::Contract::Render::TypeScript::Fn(&Contract)),
 		)?);
 
 		Artifacts.push(Probe_Artifact(
 			Root,
-			::CodegenContract::Contract::Render::Rust_Path,
+			::CodegenContract::Contract::Render::Rust_Path::Const,
 			Input.Record,
-			"Codegen::Contract::Render::Rust/1",
+			"Codegen::Contract::Render::Rust::Fn/1",
 			&Contract_Material,
-			|| Ok(::CodegenContract::Contract::Render::Rust(&Contract)),
+			|| Ok(::CodegenContract::Contract::Render::Rust::Fn(&Contract)),
 		)?);
 
 		Artifacts.push(Probe_Artifact(
 			Root,
-			::CodegenContract::Contract::Render::Module_Path,
+			::CodegenContract::Contract::Render::Module_Path::Const,
 			Input.Record,
-			"Codegen::Contract::Render::Module/1",
+			"Codegen::Contract::Render::Module::Fn/1",
 			&Contract_Material,
 			|| {
 				::Generator::Codegen::Output::Eliminated::Fn::Fn(
 					&Root
-						.join(::CodegenContract::Contract::Render::Module_Path),
-					&::CodegenContract::Contract::Render::Module(),
+						.join(::CodegenContract::Contract::Render::Module_Path::Const),
+					&::CodegenContract::Contract::Render::Module::Fn(),
 					::CodegenDTOModel::Model::Producer,
 				)
 				.map_err(|Each| {

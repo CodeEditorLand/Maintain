@@ -1,5 +1,7 @@
-//! # Provenance::Check::Verify::Validate_Metadata: validate one ledger row's provenance columns, policy, source and certificate
+//! # Provenance::Check::Verify::Validate_Metadata: validate one ledger row's provenance columns, policy, source, certificate and output banners
 
+/// Validate one ledger row's provenance columns, policy, source, canonical
+/// certificate freshness and checked-in output banners into `Findings`.
 pub(super) fn Fn(
 	Root: &Path,
 
@@ -12,13 +14,11 @@ pub(super) fn Fn(
 	Session: &::Generator::Provenance::Digest::Session::Struct<'_>,
 
 	Shard_Roots: &[(String, String)],
-) -> Option<Hosted::Derivation::Certificate> {
+) {
 	Hosted::Scan::Cache::Bind(Root);
 
-	let mut Parsed_Certificate: Option<Hosted::Derivation::Certificate> = None;
-
 	let Regen = match Row.Regen.is_empty() {
-		true => ::Generator::Provenance::Contract::Regen_Command,
+		true => "",
 
 		false => Row.Regen.as_str(),
 	};
@@ -306,7 +306,6 @@ pub(super) fn Fn(
 							}
 						}
 
-						Parsed_Certificate = Some(Cert.clone());
 					},
 
 					Err(Why) => {
@@ -367,7 +366,22 @@ pub(super) fn Fn(
 		}
 	}
 
-	Parsed_Certificate
+	// The output banner check is independent of certificate coverage: every
+	// declared checked-in code or Markdown output must carry the row producer's
+	// banner window, and a gate-only row has no certificate to check it.
+	for Path in &Row.Outputs {
+		if let Err(Why) =
+			crate::Provenance::Header::Fn(Root, Path, &Row.Producer, &Row.Version)
+		{
+			Findings.push(Finding::New(
+				&Row.ID,
+				Kind::HeaderMismatch,
+				Path,
+				Why,
+				Regen,
+			));
+		}
+	}
 }
 
 use std::path::Path;

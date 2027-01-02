@@ -5,9 +5,9 @@
 //! - `Fn(LandRoot:&Path) -> Type<Vec<Event::ProjectEventRow>>`: the
 //!   `DefineSkyEvents!` table with the Rust variant spelling, for consumers
 //!   that resolve a `SkyEvent::Enum::<Variant>` path in Rust source.
-//! - `MUST` derive the rows from `DeriveChannel::Channel::Extract::Fn::Fn` with
-//!   the `DefineSkyEvents` macro, never from a regex over the file text
-//!   (mechanism: the one `Mirror::Rows::Fn` call).
+//! - `MUST` derive the rows from `Common::IPC::Descriptor::Table::Events()`
+//!   through `SkyEvent::Rows`, never from a regex over the file text
+//!   (mechanism: the one `SkyEvent::Rows::Fn` call).
 //! - Refuses an unreadable or unparsable source, or an empty table, as
 //!   `Enum::Manifest`.
 

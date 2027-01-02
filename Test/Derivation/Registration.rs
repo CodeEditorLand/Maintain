@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger`: every
-//!   `Codegen::Engine::Verb::Enum` variant is either in
-//!   `Codegen::Engine::All::Operations::Const` (the one list the build and the
+//!   `Registry::Codegen::Table::VerbTable::Enum` variant is either in
+//!   `Registry::Codegen::Table::VerbTable::Operations::Const` (the one list the build and the
 //!   `CodegenCheck` gate run) or in the non-operation set derived from the
 //!   `Registry::Codegen::Verbs::Fn()` rows whose `Operation_Order` is none.
 //!   Every operation has exactly one `Maintain.Codegen.<Name>` ledger row
@@ -40,9 +40,11 @@ use bbtree::unsync::BBTreeSet;
 use clap::{CommandFactory, ValueEnum};
 use LibraryMaintain::{
 	CLI::Root::CLIRootRow as CLIRoot,
-	Codegen::Engine::{All::Operations, Verb::Enum as CodegenVerb},
 	Derivation::SourceInventory::Query as Source_Query,
 	Registry,
+};
+use LibraryMaintain::Registry::Codegen::Table::VerbTable::{
+	Enum as CodegenVerb, Operations,
 };
 
 /// Whether `Name` is a typed bounded check or a derivation gate row.
@@ -80,7 +82,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 
 	assert!(
 		!Variants.is_empty(),
-		"Codegen::Engine::Verb::Enum exposes no CLI spellings"
+		"Registry::Codegen::Table::VerbTable::Enum exposes no CLI spellings"
 	);
 
 	for Variant in &Variants {
@@ -91,7 +93,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 		assert!(
 			Operation_Names.contains(Name) ^ Is_Non_Operation,
 			"Codegen verb `{Name}` must be either in \
-			 Codegen::Engine::All::Operations::Const (build + CodegenCheck \
+			 Registry::Codegen::Table::VerbTable::Operations::Const (build + CodegenCheck \
 			 gate) or in the explicit non-operation list"
 		);
 	}
@@ -146,7 +148,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 			assert!(
 				Operation_Names.contains(Name),
 				"ledger row `{}` names a Codegen generator that is not \
-				 in All::Operations::Const",
+				 in Registry::Codegen::Table::VerbTable::Operations::Const",
 				Row.ID
 			);
 		}

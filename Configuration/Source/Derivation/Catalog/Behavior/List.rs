@@ -33,8 +33,6 @@ pub(crate) fn Fn() -> Vec<super::Struct::Struct> {
 
 		super::Tools::NLS::Fn(),
 
-		super::Provenance::Provenance::Fn(),
-
 		super::Provenance::RestFacts::Fn(),
 
 		super::Provenance::LanguageAssociations::Fn(),

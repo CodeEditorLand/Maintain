@@ -16,7 +16,7 @@
 //!
 //! - Does not run cargo or regenerate descriptors; reads the current generated
 //!   table and manifests. The positive live-tree pass is the
-//!   `ProfileMatrixCheck` gate (`Gate::Check::Surface::Profile_Matrix_Check`),
+//!   `ProfileMatrixCheck` gate (`Gate::Check::Surface::Internal::Profile_Matrix_Check`),
 //!   and the generated compile-time assertions are proved by compiling
 //!   Maintain.
 

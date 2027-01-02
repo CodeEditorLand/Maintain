@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: the named gate input rows in matrix order; every row derives its
-//!   generator/derivation/artifact inputs from the `GeneratorRegistry` rows whose
-//!   `Gate` names it, the fixed `Gate::Checks` harness and shared
-//!   `Registry_Base`/`Profile_Base` fragments, plus the check-specific extras
-//!   for the retained gates (the removed freshness gates are folded into
-//!   `CodegenCheck`).
+//! - `Fn()`: the named gate input rows in matrix order (`NAMES` is the one
+//!   gate-name list driving both rows and the cached input table); every row
+//!   derives its generator/derivation/artifact inputs from the
+//!   `GeneratorRegistry` rows whose `Gate` names it, the fixed `Gate::Checks`
+//!   harness and shared `Registry_Base`/`Profile_Base` fragments, plus the
+//!   check-specific extras for the retained gates (the removed freshness gates
+//!   are folded into `CodegenCheck`).
 //! - `Registry::Gate_Inputs()` delegates to this owner; `Gate::Checks::Inputs`
 //!   resolves named gates through it.
 //!
@@ -22,23 +23,14 @@ pub fn Fn() -> &'static [Gate_Input] {
 
 	CELL
 		.get_or_init(|| {
-			vec![
-				Gate_Input {
-					Name: "CodegenCheck",
+			NAMES
+				.iter()
+				.map(|Name| Gate_Input {
+					Name: *Name,
 
-					Inputs: Inputs("CodegenCheck"),
-				},
-				Gate_Input {
-					Name: "ProfileMatrixCheck",
-
-					Inputs: Inputs("ProfileMatrixCheck"),
-				},
-				Gate_Input {
-					Name: "VariantCoverageCheck",
-
-					Inputs: Inputs("VariantCoverageCheck"),
-				},
-			]
+					Inputs: Inputs(*Name),
+				})
+				.collect()
 		})
 		.as_slice()
 }
@@ -78,6 +70,10 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Push(&mut Out, Declaration);
 			}
 
+			for Declaration in Derived::Registry_Base() {
+				Push(&mut Out, Declaration);
+			}
+
 			for Extra in [
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Codegen_Check.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Codegen"),
@@ -111,9 +107,6 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Maintain/Format/Source/Exclusion"),
 				Declare_File("Element/Maintain/Format/Source/Exclusion.rs"),
 				Declare_File("turbo.json"),
-				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Registry"),
-				Declare_File("Element/Maintain/GeneratorRegistry/Source"),
 				Declare_File("Element/Maintain/Configuration/Source/Configuration"),
 				Declare_File("Element/Maintain/Configuration/Source/Configuration.rs"),
 				Declare_File("Element/Maintain/ConfigurationCore/Source"),
@@ -181,7 +174,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 use ::GeneratorRegistry::Input::Declare_Digest::Fn as Declare_Digest;
 use ::GeneratorRegistry::Input::Declare_File::Fn as Declare_File;
 use ::GeneratorRegistry::Input::Declare_Owner::Fn as Declare_Owner;
-use ::GeneratorRegistry::Input::Derived;
+use ::GeneratorRegistry::Input::Derived::{self, Push};
 use ::GeneratorRegistry::Input::Input_Declaration::Struct as Input_Declaration;
 
 use crate::Model::Gate_Input;

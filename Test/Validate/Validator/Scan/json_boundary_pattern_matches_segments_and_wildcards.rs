@@ -12,7 +12,7 @@ fn json_boundary_pattern_matches_segments_and_wildcards() {
 
 	assert!(Pattern_Matches(
 		"Element/Maintain/Configuration/Validate/**/*.json",
-		"Element/Maintain/Configuration/Validate/Baseline/shared-framework.json"
+		"Element/Maintain/Configuration/Validate/Nested/Example.json"
 	));
 
 	assert!(Pattern_Matches(

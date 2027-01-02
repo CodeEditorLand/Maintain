@@ -6,7 +6,7 @@ pub(crate) fn Fn(
 	Temp: &Temp,
 
 	Name: &str,
-) -> (Package_Source, crate::Build::Resolution::Plan::ResolutionPlanRow) {
+) -> (Package_Source, crate::Build::Resolution::Plan::ResolutionPlanRow::Struct) {
 	let Land = Temp.Path.join("land");
 
 	let Tree = Land.join("Element/Rest/Target/Microsoft/VSCode");
@@ -40,7 +40,7 @@ pub(crate) fn Fn(
 		.into_owned();
 
 	let Plan =
-		crate::Build::Resolution::Plan::Fn(&Root(), "debug-server-node", &[])
+		crate::Build::Resolution::Plan::Fn::Fn(&Root(), "debug-server-node", &[])
 			.expect("debug-server-node plan");
 
 	let Segments: Vec<&str> = Plan.Staging.split('/').collect();

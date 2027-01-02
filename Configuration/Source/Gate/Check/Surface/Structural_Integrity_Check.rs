@@ -1,4 +1,4 @@
-//! # Gate::Check::Surface::Structural_Integrity_Check: parse every first-party source and refuse structural damage
+//! # Gate::Check::Surface::Internal::Structural_Integrity_Check: parse every first-party source and refuse structural damage
 //!
 //! ## Contract
 //!

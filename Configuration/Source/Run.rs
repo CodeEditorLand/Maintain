@@ -7,7 +7,7 @@
 //!   variable names, default port, watcher, error type and workbench order live
 //!   in the `RunSwitch`, `RunWatcher`, `RunError` and `RunWorkbench` leaf
 //!   crates.
-//! - `MUST` resolve the profile through `Build::Resolution::Plan::Resolve` and
+//! - `MUST` resolve the profile through `Build::Resolution::Plan::Resolve::Fn` and
 //!   merge the environment once through `Configuration::Profile::CLI::Merge`
 //!   then apply the explicit flag overrides (mechanism: the `Launch::Run`
 //!   staged merge and `RunSwitch::Apply`).

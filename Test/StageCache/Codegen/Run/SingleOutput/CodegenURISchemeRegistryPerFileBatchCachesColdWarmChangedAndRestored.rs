@@ -14,7 +14,7 @@ fn CodegenURISchemeRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::URISchemeRegistry;
+		LibraryMaintain::Registry::Codegen::Table::VerbTable::Enum::URISchemeRegistry;
 
 	let Outputs = [
 		"Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs",

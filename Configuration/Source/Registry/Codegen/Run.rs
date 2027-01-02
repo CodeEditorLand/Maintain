@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - One leaf per `Codegen::Engine::Verb::Enum` variant: `Fn(Root, DryRun)`
+//! - One leaf per `Registry::Codegen::Table::VerbTable::Enum` variant: `Fn(Root, DryRun)`
 //!   calls the generator crate entry point and returns whether output changed.
 //!
 //! ## Limits

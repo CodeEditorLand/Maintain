@@ -1,4 +1,4 @@
-//! # Gate::Check::Contract::Assembly_Round_Trip: round-trip the assembly declaration through text and require equal normalised form and digest
+//! # Gate::Check::Contract::RoundTrip::Assembly_Round_Trip: round-trip the assembly declaration through text and require equal normalised form and digest
 //!
 //! ## Contract
 //!

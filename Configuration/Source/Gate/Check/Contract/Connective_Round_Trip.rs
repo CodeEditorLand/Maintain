@@ -1,4 +1,4 @@
-//! # Gate::Check::Contract::Connective_Round_Trip: round-trip a folded graph through text, validate it, and check closure, subgraph and merge
+//! # Gate::Check::Contract::RoundTrip::Connective_Round_Trip: round-trip a folded graph through text, validate it, and check closure, subgraph and merge
 //!
 //! ## Contract
 //!

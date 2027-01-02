@@ -67,22 +67,22 @@ fn Cross_Family_References_Stay_In_The_Shared_Module() {
 			},
 		],
 
-		TypeScript_Path: String::from(Render::TypeScript_Path),
+		TypeScript_Path: String::from(Render::TypeScript_Path::Const),
 
-		Rust_Path: String::from(Render::Rust_Path),
+		Rust_Path: String::from(Render::Rust_Path::Const),
 
 		Checks: Vec::new(),
 
 		Problems: Vec::new(),
 	};
 
-	let Shared = Render::Shared_Names(&Output);
+	let Shared = Render::Shared_Names::Fn(&Output);
 
 	assert!(Shared.contains("SharedDTO"));
 
 	assert!(!Shared.contains("ConsumerDTO"));
 
-	let Shared_Module = Render::TypeScript_Shared(&Output);
+	let Shared_Module = Render::TypeScript_Shared::Fn(&Output);
 
 	assert!(Shared_Module.contains("export interface SharedDTO"));
 
@@ -109,13 +109,13 @@ fn Cross_Family_References_Stay_In_The_Shared_Module() {
 
 	assert!(!Shared_Module.contains("export interface ConsumerDTO"));
 
-	let Alpha = Render::TypeScript_Family(&Output, "Alpha");
+	let Alpha = Render::TypeScript_Family::Fn(&Output, "Alpha");
 
 	assert!(!Alpha.contains("export interface SharedDTO"));
 
 	assert!(!Alpha.contains("export const SharedDTOCodec"));
 
-	let Beta = Render::TypeScript_Family(&Output, "Beta");
+	let Beta = Render::TypeScript_Family::Fn(&Output, "Beta");
 
 	assert!(Beta.contains("export interface ConsumerDTO"));
 

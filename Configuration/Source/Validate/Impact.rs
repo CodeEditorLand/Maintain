@@ -1048,10 +1048,6 @@ fn Entry_Stages(Entry: &Graph::Entry) -> Vec<Stage> {
 		return vec![Stage::RestInspectFact];
 	}
 
-	if ID.contains("Provenance") {
-		return vec![Stage::Provenance];
-	}
-
 	if ID.contains("Manual") {
 		return vec![Stage::Manual];
 	}

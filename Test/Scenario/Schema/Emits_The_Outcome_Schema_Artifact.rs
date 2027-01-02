@@ -3,7 +3,7 @@
 /// The standalone outcome schema carries the typed assertion vocabulary and land.verification.outcome/1.
 #[test]
 fn Emits_The_Outcome_Schema_Artifact() {
-	let Text = ::Scenario::Assertion::JSON_Schema();
+	let Text = ::Scenario::Assertion::JSON_Schema::Fn();
 
 	let Value: serde_json::Value =
 		serde_json::from_str(&Text).expect("outcome schema JSON parses");

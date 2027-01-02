@@ -3,11 +3,20 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares the artefact categories `Registry` (channel,
-//!   event and route mirrors) and `Vocabulary` (define, handler, discard and
-//!   wire-owner mirrors), the shared helpers `Mirror` and `Read`, the
-//!   `Artefact` shape and the one entry point `Run`; owns no generator itself.
+//!   event, route and Rust carrier projections) and `Vocabulary` (define,
+//!   handler, discard and wire-owner mirrors), the shared helpers `Mirror` and
+//!   `Read`, the `Artefact` shape and the one entry point `Run`; owns no
+//!   generator itself.
 //! - `Artefact`: one rendered file before the write decision, its `Path` and
 //!   `Text`.
+//! - The `Registry::Carrier` child renders the twelve checked-in Rust carrier
+//!   bodies (`Channel.rs`, `SkyEvent.rs`, `Priority.rs`, the seven
+//!   `Channel/Route/*.rs` const arrays and the Mountain
+//!   `CommandDescriptor/{FileRows,DomainRows}.rs` rows) from
+//!   `Common::IPC::Descriptor::Table`, splicing only their marker-delimited
+//!   generated rows and stamping the producer banner once; `Run` writes them
+//!   verbatim (`Hosted::File::WriteChanged::Fn`) so every authored shell byte
+//!   is kept unchanged.
 //! - `MUST` every fact come from a `Derive` module and every TypeScript render
 //!   pass go through `Generator::Codegen::Engine::Table` or the TypeScript
 //!   `Syntactic::TypeScript::Machine`; this context renders and writes only
@@ -22,10 +31,10 @@
 //! - Does not choose consumer destinations; each child names the path it writes
 //!   so the migration to consumer-local projections can move one at a time.
 //!
-//! Because: the nine mirrors share one operation (`Maintain Codegen Sync`)
-//! and one producer stamp, and the legacy verb must stay a thin renderer over
-//! typed facts until the per-artefact verbs and consumer-local destinations
-//! land.
+//! Because: the mirrors and carrier projections share one operation (`Maintain
+//! Codegen Sync`) and one producer stamp, and the legacy verb must stay a thin
+//! renderer over typed facts until the per-artefact verbs and consumer-local
+//! destinations land.
 //!
 //! Schema index: `Sync` declares the artefact categories and their entry
 //! point.

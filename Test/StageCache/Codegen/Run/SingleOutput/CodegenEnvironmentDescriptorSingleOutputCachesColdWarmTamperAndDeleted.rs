@@ -14,7 +14,7 @@ fn CodegenEnvironmentDescriptorSingleOutputCachesColdWarmTamperAndDeleted() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::EnvironmentDescriptor;
+		LibraryMaintain::Registry::Codegen::Table::VerbTable::Enum::EnvironmentDescriptor;
 
 	let Relative =
 		"Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts";

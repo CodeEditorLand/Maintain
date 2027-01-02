@@ -64,7 +64,7 @@ pub(in crate::Runner) struct Struct {
 
 	pub(in crate::Runner) Observations: BBTreeMap<String, Value>,
 
-	pub(in crate::Runner) Outcomes: Vec<Assertion::Outcome>,
+	pub(in crate::Runner) Outcomes: Vec<Assertion::Outcome::Struct>,
 
 	pub(in crate::Runner) Log_Directory: Option<PathBuf>,
 

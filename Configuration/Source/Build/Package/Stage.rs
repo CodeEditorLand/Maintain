@@ -202,7 +202,7 @@ struct Materialized {
 pub fn Stage_Package(
 	Root: &Path,
 
-	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow::Struct,
 
 	Environment: &BBTreeMap<String, String>,
 
@@ -307,7 +307,7 @@ pub(super) fn Run_Automatic_Prune(Root: &Path) {
 pub fn Stage_Source(
 	Source: &Package_Source,
 
-	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow::Struct,
 ) -> Result<Outcome, String> {
 	Stage_Source_With_Decisions(Source, Plan).0
 }
@@ -317,7 +317,7 @@ pub fn Stage_Source(
 pub(super) fn Stage_Source_With_Decision(
 	Source: &Package_Source,
 
-	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow::Struct,
 ) -> (Result<Outcome, String>, Copy_Decision) {
 	let (Outcome, Copy, _Stage) = Stage_Source_With_Decisions(Source, Plan);
 
@@ -329,7 +329,7 @@ pub(super) fn Stage_Source_With_Decision(
 pub(super) fn Stage_Source_With_Decisions(
 	Source: &Package_Source,
 
-	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow::Struct,
 ) -> (Result<Outcome, String>, Copy_Decision, Stage_Decision) {
 	let ((Outcome, Copy, Stage), Measured) = Hosted::Stage::Measure(|| {
 		Stage_Source_With_Decisions_Measured(Source, Plan)
@@ -349,7 +349,7 @@ pub(super) fn Stage_Source_With_Decisions(
 fn Stage_Source_With_Decisions_Measured(
 	Source: &Package_Source,
 
-	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow::Struct,
 ) -> (Result<Outcome, String>, Copy_Decision, Stage_Decision) {
 	let Package_Root = PathBuf::from(&Source.Package_Root);
 
@@ -657,7 +657,7 @@ fn Stage_Source_With_Decisions_Measured(
 fn Stage_Input_Digest(
 	Source: &Package_Source,
 
-	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow::Struct,
 
 	Copy_Input: &str,
 ) -> String {
@@ -847,7 +847,7 @@ fn Materialize_Uncached(
 fn Materialize(
 	Source: &Package_Source,
 
-	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow::Struct,
 ) -> (Result<Materialized, String>, Copy_Decision) {
 	let (
 		(Outcome, Cache, Why, Input_Digest, Output_Digest, Changed, Stats),
@@ -1079,7 +1079,7 @@ fn Materialize(
 fn Configuration(
 	Source: &Package_Source,
 
-	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow::Struct,
 ) -> String {
 	let Map = match Source.Map.as_object() {
 		Some(Entries) => {

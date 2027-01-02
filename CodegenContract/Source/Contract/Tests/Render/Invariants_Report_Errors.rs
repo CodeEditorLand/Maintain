@@ -5,7 +5,7 @@
 fn Invariants_Report_Errors() {
 	let Output = Sample_Output::Fn();
 
-	assert!(Render::Invariants(&Output).iter().all(|Each| Each.Ok));
+	assert!(Render::Invariants::Fn(&Output).iter().all(|Each| Each.Ok));
 
 	let mut Broken = Output;
 
@@ -19,7 +19,7 @@ fn Invariants_Report_Errors() {
 		Level: String::from("error"),
 	});
 
-	let Invariants = Render::Invariants(&Broken);
+	let Invariants = Render::Invariants::Fn(&Broken);
 
 	assert!(Invariants.iter().any(|Each| Each.ID == "Schema" && !Each.Ok));
 

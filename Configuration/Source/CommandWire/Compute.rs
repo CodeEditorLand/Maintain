@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root)` calls the existing `Derivation::ReactorDescriptors::Derive_All`
+//! - `Fn(Root)` calls the existing `Derivation::ReactorDescriptors::Derive_All::Fn`
 //!   implementation for the canonical `(channel, wire)` rows (never a second
 //!   wire derivation), reads both typed command enum declarations, and joins
 //!   each descriptor row with the typed variant whose doc comment documents the
@@ -40,7 +40,7 @@ use super::{
 /// Returns a refusal when a canonical input cannot be read or parsed or when
 /// the upstream descriptor derivation refuses.
 pub fn Fn(Root: &Path) -> Result<Output, String> {
-	let Descriptors = ReactorDescriptors::Derive_All(Root)?;
+	let Descriptors = ReactorDescriptors::Derive_All::Fn(Root)?;
 
 	if Descriptors.Tables.len() < 2 {
 		return Err(format!(

@@ -63,15 +63,6 @@
 //!   `Configuration_Changed`, `Output_Missing` and `Output_Changed`; the
 //!   cache-disabled probe is `Uncached`/`Cache_Disabled` and no marker is
 //!   written.
-//! - `Provenance::Run::Fn(Root, false)`: the writing run misses cold with
-//!   `Changed=true`, records the `maintain-provenance`/`write` marker with the
-//!   `DerivedProvenanceLedger` and `DerivedGenerationRegistry` section rows,
-//!   the second run hits with `Changed=false` and does not rewrite the store;
-//!   the marker identity explains `Generator_Changed`, `Configuration_Changed`
-//!   and `Input_Changed`; editing a declared ledger input misses with
-//!   `Input_Changed`; removing the store misses with `Output_Missing`; a
-//!   disabled cache reports `Uncached`/`Cache_Disabled` and writes no marker.
-//!   `--Check` stays always-run and consults no stage marker.
 //! - `Gate::Stage::Run`: the outcome codec round-trips length fields, tabs and
 //!   newlines; a cold run misses with `Cold`, records the `gate:<Name>#Outcome`
 //!   outcome section and its content-addressed object; the warm run hits
@@ -146,8 +137,6 @@ pub mod Gate;
 #[path = "StageCache/Manual.rs"]
 pub mod Manual;
 
-#[path = "StageCache/Provenance.rs"]
-pub mod Provenance;
 
 #[path = "StageCache/Registry.rs"]
 pub mod Registry;

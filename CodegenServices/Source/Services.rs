@@ -46,7 +46,7 @@
 //!   rows Rest already generated.
 //! - Does not verify the rendered declarations type-check against the upstream
 //!   interfaces; `FactMember` records the member name and
-//!   `Gate::Check::Surface::Services_Parity::Fn` checks it exists in the schema
+//!   `Gate::Check::Surface::Checks::Services_Parity::Fn` checks it exists in the schema
 //!   row.
 //! - Does not check the result of `create_dir_all`; the generated directory
 //!   already exists in the tree.

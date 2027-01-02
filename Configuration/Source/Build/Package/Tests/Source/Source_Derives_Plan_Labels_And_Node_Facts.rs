@@ -11,7 +11,7 @@ fn Source_Derives_Plan_Labels_And_Node_Facts() {
 
 	let Real_Root = Root();
 
-	let Context = crate::Build::Resolution::Plan::Resolve(
+	let Context = crate::Build::Resolution::Plan::Resolve::Fn(
 		&Real_Root,
 		"debug-bundled",
 		&[],

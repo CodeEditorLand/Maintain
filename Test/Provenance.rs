@@ -2,21 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `ManifestCoversEveryLedgerRow`: the checked-in manifest is built from
+//! - `ManifestCoversEveryLedgerRow`: the computed manifest is built from
 //!   every non-retired generator and every declared artifact row, with real
 //!   metadata and canonical digests.
 //! - `DigestsAreRealSHA256`: file, directory, glob and symbolic classification
 //!   follow the documented canonical forms and a known SHA-256 vector.
-//! - `CheckReportsStaleDriftedMissingAndHeaderFindings`: a fresh scratch tree
-//!   passes; an input change is `StaleInput`, an output change is
-//!   `DriftedOutput`, a removed output is `MissingOutput`, a wrong banner is
-//!   `HeaderMismatch`, and every finding carries the row's regeneration
-//!   command.
+//! - `CheckReportsStaleDriftedMissingAndHeaderFindings`: a fresh
+//!   certificate-backed scratch tree passes; certificate freshness reports an
+//!   input change as `StaleInput`, an output change as `DriftedOutput` and a
+//!   removed output as `MissingOutput`, a wrong banner is `HeaderMismatch`, and
+//!   every finding carries the row's regeneration command.
 //! - `HostedProvenanceParsesVersionedBanners`: the shared banner parser and
 //!   matcher accept unversioned banners and require the exact version when a
 //!   banner carries one.
-//! - `ProvenanceDomainIsCatalogued`: the shared derivation catalog lists
-//!   `Maintain.Provenance`.
 //! - `EveryDeclaredStoreSelectorResolvesToARealTableDigest`: every declared
 //!   `Target/Knowledge.redb#<Section>` ledger input resolves to a real 64-hex
 //!   table digest instead of `Missing`.
@@ -120,12 +118,14 @@
 //!
 //! ## Limits
 //!
-//! - Digest freshness proves bytes did not change since the manifest was
-//!   written; semantic invariants stay with each generator's own check.
+//! - Certificate freshness proves recorded certificate bytes changed since the
+//!   certificate was written; semantic invariants stay with each generator's
+//!   own check, and no provenance manifest is persisted in the derived store.
 //!
-//! Because: the provenance manifest is only trustworthy if its digests are
-//! real and every stale, drifted, missing or mis-bannered output is reported
-//! with the exact command that fixes it.
+//! Because: provenance findings are only trustworthy if every canonical
+//! certificate's recorded digests and every declared output banner are real
+//! and every stale, drifted, missing or mis-bannered output is reported with
+//! the exact command that fixes it.
 //!
 //! Test harness: `Support` (`Ledger`: `Assert_Table_Selector_Changes`, `Ledger`,
 //! `Rewrite_Ledger`, `Scratch`, `Write`; `Shard`: `Certificate_Outcomes`,

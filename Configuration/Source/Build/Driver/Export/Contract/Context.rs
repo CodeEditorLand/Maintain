@@ -14,7 +14,7 @@ pub struct ContractContextRowType {
 	/// profile, including any `-reactor` variation and supplied variant
 	/// environment; the `package` hook stages exactly this plan. `None` only
 	/// in handler fixtures that never package.
-	pub Plan: Option<crate::Build::Resolution::Plan::ResolutionPlanRow>,
+	pub Plan: Option<crate::Build::Resolution::Plan::ResolutionPlanRow::Struct>,
 
 	/// The path to the knowledge store.
 	pub Knowledge: PathBuf,

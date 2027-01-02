@@ -14,7 +14,7 @@ fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::EnvironmentRegistry;
+		LibraryMaintain::Registry::Codegen::Table::VerbTable::Enum::EnvironmentRegistry;
 
 	let Directory = "Element/Common/TypeScript/Generated/EnvironmentRegistry";
 

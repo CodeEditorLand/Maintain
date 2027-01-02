@@ -1,4 +1,4 @@
-//! # Gate::Check::Surface::Mountain_Source_Generated_Check: Mountain's store-derived `Configuration/Generated/Rest` mirrors equal the emitted tree
+//! # Gate::Check::Surface::Internal::Mountain_Source_Generated_Check: Mountain's store-derived `Configuration/Generated/Rest` mirrors equal the emitted tree
 //!
 //! ## Contract
 //!
@@ -243,7 +243,7 @@ pub fn Fn() -> Result<(), String> {
 			.map(|Value| Value == "1")
 			.unwrap_or(false);
 
-	crate::Gate::Check::Surface::Gate_Files::Fn(
+	crate::Gate::Check::Surface::Internal::Gate_Files::Fn(
 		&TempDir,
 		&TempDir,
 		&mut |Relative, Bytes| {

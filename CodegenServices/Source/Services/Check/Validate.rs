@@ -17,7 +17,7 @@
 //!
 //! - Does not check the rendered declarations type-check against the upstream
 //!   interfaces; `FactMember` records the member name and
-//!   `Gate::Check::Surface::Services_Parity::Fn` checks it exists in the schema
+//!   `Gate::Check::Surface::Checks::Services_Parity::Fn` checks it exists in the schema
 //!   row.
 
 /// Validate the manifest against the fact rows.

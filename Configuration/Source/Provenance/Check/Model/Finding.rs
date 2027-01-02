@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Finding`: one named provenance problem: the owning ledger row `ID` (or
-//!   `Manifest` for a manifest-level finding), typed `Kind`, repository-relative
+//!   `Shard` for a store-level shard finding), typed `Kind`, repository-relative
 //!   `Path` the finding names (or empty), human-readable `Detail` with recorded
 //!   and current values, and the exact `Regen` command for the owning row.
 //! - `New`: build one finding from its borrowed identity, class, path, detail
@@ -17,7 +17,7 @@
 /// One provenance finding with its exact regeneration step.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Finding {
-	/// Owning ledger row id, or `Manifest` for a manifest-level finding.
+	/// Owning ledger row id, or `Shard` for a store-level shard finding.
 	pub ID: String,
 
 	/// Typed finding classification.

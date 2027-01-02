@@ -35,7 +35,7 @@ fn WatchPruneLeavesOwnedNamespacesToTheirOwnPasses() {
 		);
 	}
 
-	let Report = LibraryMaintain::Build::Watch::Prune_Verification_Cache(&Temp);
+	let Report = LibraryMaintain::Build::Watch::Prune_Verification_Cache::Fn(&Temp);
 
 	assert_eq!(Report.Failed, 0);
 

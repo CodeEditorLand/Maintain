@@ -53,7 +53,6 @@ pub mod Manual;
 
 pub mod Ownership;
 
-pub mod Provenance;
 
 pub mod SourceInventory;
 

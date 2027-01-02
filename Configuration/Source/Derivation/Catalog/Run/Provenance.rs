@@ -8,7 +8,6 @@
 //!
 //! - Declaration-only category router.
 
-pub mod Provenance;
 
 pub mod RestFacts;
 

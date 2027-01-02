@@ -40,6 +40,8 @@ pub fn Fn(
 use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 
-use crate::Assertion::{OUTCOME_SCHEMA, Outcome, Outcome_Summary};
+use crate::Assertion::Outcome::Struct as Outcome;
+use crate::Assertion::Outcome_Summary::Struct as Outcome_Summary;
+use crate::Assertion::Outcome_Schema::Const as OUTCOME_SCHEMA;
 use crate::Conformance::Invariant::Enum as Invariant;
 use crate::Conformance::Outcome::Evaluate::Fn as Evaluate;

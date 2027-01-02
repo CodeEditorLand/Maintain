@@ -82,7 +82,7 @@ fn WatchPlanAndReportProjectImpactClosureAndVerificationPrune() {
 		Certificate_Outcomes: None,
 	};
 
-	let Report = LibraryMaintain::Build::Watch::Report {
+	let Report = LibraryMaintain::Build::Watch::Report::Struct {
 		Dry_Run: false,
 
 		Stages: 0,
@@ -200,7 +200,7 @@ fn WatchPlanAndReportProjectImpactClosureAndVerificationPrune() {
 
 	assert_eq!(Rows[2]["passed"], true);
 
-	let Dry = LibraryMaintain::Build::Watch::Report {
+	let Dry = LibraryMaintain::Build::Watch::Report::Struct {
 		Dry_Run: true,
 
 		Stages: 3,

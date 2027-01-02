@@ -1,4 +1,4 @@
-//! # Gate::Check::State::DTO_Parity: the DTO parity gate over Mountain DTO classification, Common DTO field parity and generated Sky/Mountain DTO outputs
+//! # Gate::Check::State::DTO::DTO_Parity: the DTO parity gate over Mountain DTO classification, Common DTO field parity and generated Sky/Mountain DTO outputs
 //!
 //! ## Contract
 //!

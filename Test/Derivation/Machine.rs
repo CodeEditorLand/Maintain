@@ -29,11 +29,11 @@
 //!   `Catalog_Emit_And_Check_Validator_Domain_Has_No_Artifacts`: every row
 //!   resolves by id, unknown ids return `None`, and a validator-row domain
 //!   emits/checks an empty artifact list.
-//! - `Provenance_And_Tools_Domains_Stamp_Canonical_Certificates`: the
-//!   `tools.build-config`, `tools.nls` and `Maintain.Provenance` domains stamp
-//!   generator, regeneration command, policy, invariant and metadata fields.
-//!   `tools.nls` is `CheckedIn` because it emits the four typed NLS projections
-//!   owned by its generation-ledger row; the other two stay `DirectiveOnly`.
+//! - `Tools_Domains_Stamp_Canonical_Certificates`: the `tools.build-config`
+//!   and `tools.nls` domains stamp generator, regeneration command, policy,
+//!   invariant and metadata fields. `tools.nls` is `CheckedIn` because it
+//!   emits the four typed NLS projections owned by its generation-ledger row;
+//!   `tools.build-config` stays `DirectiveOnly`.
 //! - `FeatureMatrix_Provenance_Equals_Rendered_Canonical_Certificate`: the
 //!   rendered `Certificate.json` parses to exactly `Outcome.Certificate` and
 //!   passes `Hosted::Certificate::Verify`.
@@ -97,7 +97,6 @@ fn Catalog_Registers_All_Domains_And_Is_Valid() {
 			"tools.tauri-surface",
 			"tools.build-config",
 			"tools.nls",
-			"Maintain.Provenance",
 			"Maintain.RestFacts",
 			"Maintain.LanguageAssociations",
 			"Maintain.AssetTables",
@@ -480,7 +479,7 @@ fn Catalog_Emit_And_Check_Validator_Domain_Has_No_Artifacts() {
 }
 
 #[test]
-fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
+fn Tools_Domains_Stamp_Canonical_Certificates() {
 	let Root = root();
 
 	let Build = Machine::New()
@@ -541,26 +540,6 @@ fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
 	assert!(NLS.Certificate.Metadata.contains_key("Rows"));
 
 	let _ = std::fs::remove_dir_all(&Scratch);
-
-	let Manifest = Machine::New()
-		.Derive::<LibraryMaintain::Provenance::Domain::Domain>(
-			&LibraryMaintain::Provenance::Domain::Input { Root: Root.clone() },
-		)
-		.expect("provenance derive");
-
-	assert_eq!(Manifest.Certificate.Schema, "Land.Certificate/1");
-
-	assert_eq!(Manifest.Certificate.Generator, "Maintain Provenance");
-
-	assert_eq!(Manifest.Certificate.Policy, "DirectiveOnly");
-
-	assert!(!Manifest.Certificate.Regen.is_empty());
-
-	assert_eq!(Manifest.Certificate.Outputs.len(), 0);
-
-	assert_eq!(Manifest.Certificate.Invariants.len(), 1);
-
-	assert!(Manifest.Certificate.Invariants[0].Ok);
 }
 
 #[test]
@@ -671,7 +650,7 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 	let Derivation_Machine = Machine::New();
 
 	let First = Derivation_Machine
-		.Derive::<ReactorDescriptors::Domain>(&ReactorDescriptors::Input::New(
+		.Derive::<ReactorDescriptors::Domain::Struct>(&ReactorDescriptors::Input::Struct::New(
 			Root.clone(),
 		))
 		.expect("reactor descriptors derive");
@@ -680,9 +659,9 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 
 	assert!(First.Key.Is_Canonical());
 
-	assert_eq!(First.Certificate.Domain, ReactorDescriptors::Domain_ID);
+	assert_eq!(First.Certificate.Domain, ReactorDescriptors::Domain_ID::Const);
 
-	assert_eq!(First.Certificate.Generator, ReactorDescriptors::Generator);
+	assert_eq!(First.Certificate.Generator, ReactorDescriptors::Generator::Const);
 
 	assert_eq!(First.Certificate.Policy, "DirectiveOnly");
 
@@ -796,7 +775,7 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 
 	// A second derive is a memory hit with the same key and certificate.
 	let Cached = Derivation_Machine
-		.Derive::<ReactorDescriptors::Domain>(&ReactorDescriptors::Input::New(
+		.Derive::<ReactorDescriptors::Domain::Struct>(&ReactorDescriptors::Input::Struct::New(
 			Root,
 		))
 		.expect("cached derive");

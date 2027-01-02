@@ -40,7 +40,7 @@ fn DryRunCycleLeavesSnapshotsAndMetricsUntouched() {
 	let Seeded_Package = LibraryMaintain::Build::Package::Cache::Last_Prune()
 		.expect("seeded package prune");
 
-	let Report = LibraryMaintain::Build::Watch::Run(&Temp, &Plan, true)
+	let Report = LibraryMaintain::Build::Watch::Run::Fn(&Temp, &Plan, true)
 		.expect("dry run");
 
 	assert!(Report.Dry_Run);

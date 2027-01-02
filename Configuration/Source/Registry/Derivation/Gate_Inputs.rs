@@ -234,5 +234,5 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 use ::GeneratorRegistry::Input::Declare_Digest::Fn as Declare_Digest;
 use ::GeneratorRegistry::Input::Declare_File::Fn as Declare_File;
 use ::GeneratorRegistry::Input::Declare_Owner::Fn as Declare_Owner;
-use ::GeneratorRegistry::Input::Derived;
+use ::GeneratorRegistry::Input::Derived::{self, Push};
 use ::GeneratorRegistry::Input::Input_Declaration::Struct as Input_Declaration;

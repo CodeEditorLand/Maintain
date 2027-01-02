@@ -14,7 +14,7 @@ fn CodegenPathLayoutSingleOutputCachesColdWarmTamperAndDeleted() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::PathLayout;
+		LibraryMaintain::Registry::Codegen::Table::VerbTable::Enum::PathLayout;
 
 	let Relative = "Element/Common/TypeScript/Generated/PathLayout.ts";
 

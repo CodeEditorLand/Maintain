@@ -21,16 +21,16 @@ fn UnchangedCycleSkipsImpactPersistAndVerificationPrune() {
 	assert!(!Plan.Bypasses_Cache());
 
 	assert_eq!(
-		LibraryMaintain::Build::Watch::Invalidate_Plan(&Temp, &Plan, false),
+		LibraryMaintain::Build::Watch::Invalidate_Plan::Fn(&Temp, &Plan, false),
 		0
 	);
 
 	assert!(
-		LibraryMaintain::Build::Watch::Prune_Plan(&Temp, &Plan, false)
+		LibraryMaintain::Build::Watch::Prune_Plan::Fn(&Temp, &Plan, false)
 			.is_none()
 	);
 
-	let Report = LibraryMaintain::Build::Watch::Run(&Temp, &Plan, false)
+	let Report = LibraryMaintain::Build::Watch::Run::Fn(&Temp, &Plan, false)
 		.expect("unchanged run");
 
 	assert!(Report.Passed);
@@ -66,7 +66,7 @@ fn UnchangedCycleSkipsImpactPersistAndVerificationPrune() {
 	let _ = std::fs::remove_dir_all(&Temp);
 }
 
-use LibraryMaintain::Build::Watch::{Batch, Map};
+use LibraryMaintain::Build::Watch::{Batch::Struct as Batch, Map::Fn as Map};
 
 use crate::Support::Repo_Root::Fn as Repo_Root;
 use crate::Support::Temp_Root::Fn as Temp_Root;

@@ -1,4 +1,4 @@
-//! # Gate::Check::Surface::Knowledge_DCE_Route_Check: typed route dispatch decisions agree with the generated Wind helper
+//! # Gate::Check::Surface::Internal::Knowledge_DCE_Route_Check: typed route dispatch decisions agree with the generated Wind helper
 //!
 //! ## Contract
 //!

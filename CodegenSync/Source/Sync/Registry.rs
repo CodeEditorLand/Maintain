@@ -2,15 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares the channel and event artefact children
-//!   `Channel`, `ChannelEvent`, `Route`, `SkyChannel` and `SkyEvent`; owns no
-//!   definition.
+//! - `Schema index`: declares the carrier and channel/event artefact children
+//!   `Carrier`, `Channel`, `ChannelEvent`, `Route`, `SkyChannel` and
+//!   `SkyEvent`; owns no definition.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 //!
 //! Schema index: `Registry` declares the channel and event artefact mirrors.
+
+pub mod Carrier;
 
 pub mod Channel;
 

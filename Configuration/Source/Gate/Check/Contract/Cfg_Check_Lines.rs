@@ -1,4 +1,4 @@
-//! # Gate::Check::Contract::Cfg_Check_Lines: Round-trip two cfg flags through `Check_Text` and `Parse_Check`.
+//! # Gate::Check::Contract::RoundTrip::Cfg_Check_Lines: Round-trip two cfg flags through `Check_Text` and `Parse_Check`.
 //!
 //! ## Contract
 //!

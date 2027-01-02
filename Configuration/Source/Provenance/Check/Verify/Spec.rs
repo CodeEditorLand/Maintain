@@ -5,8 +5,7 @@
 //! - `Struct`: the provenance columns one non-retired ledger row declares
 //!   (`ID`, `Producer`, `Version`, `Schema`, `Certificate`, `Regen`, `Policy`,
 //!   `Certificate_Policy`, `Gate`, `Inputs`, `Outputs`) checked by
-//!   `Validate_Metadata`, `Certificate_Check_Identity`, `Fn_From_With_Shards`
-//!   and `Check_Recorded`.
+//!   `Validate_Metadata`, `Certificate_Check_Identity` and `Fn_From_With_Shards`.
 //!
 //! ## Limits
 //!

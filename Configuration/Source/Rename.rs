@@ -43,6 +43,14 @@ const Roots: &[&str] =
 	&["Element", "Substrate", "TelemetryStack", "Script", "Require"];
 
 /// Source suffixes scanned by the rename generator.
+///
+/// Local eligibility policy: this rename-propagation pass scans Rust plus
+/// TS/JS sources without Astro/mts/cts and applies these suffixes together with
+/// the local `Roots` and `Excluded` fragments below. It matches no existing
+/// `Hosted::Scan::Policies::Extension_Policy` row, is the single consumer of
+/// this exact set, and is not a `Hosted::Scan::Options` walk; per the shared
+/// policy limits the single-consumer list stays local rather than adding a
+/// duplicate-purpose Hosted policy variant.
 const Extensions: &[&str] =
 	&[".rs", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"];
 
@@ -562,6 +570,39 @@ pub fn Summary(Report: &Report) -> String {
 		Report.Changed.len(),
 		Report.Propagation.len(),
 	)
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::Eligible;
+
+	#[test]
+	fn local_rename_source_suffix_policy_stays_local_and_exact() {
+		for Relative in [
+			"Element/Sky/Source/a.rs",
+			"Element/Sky/Source/a.ts",
+			"Element/Sky/Source/a.tsx",
+			"Element/Sky/Source/a.js",
+			"Element/Sky/Source/a.jsx",
+			"Element/Sky/Source/a.mjs",
+			"Element/Sky/Source/a.cjs",
+		] {
+			assert!(Eligible(Relative), "expected rename source: {Relative}");
+		}
+
+		for Relative in [
+			"Element/Sky/Source/a.astro",
+			"Element/Sky/Source/a.mts",
+			"Element/Sky/Source/a.cts",
+			"Element/Sky/Source/a.vue",
+		] {
+			assert!(!Eligible(Relative), "excluded rename suffix: {Relative}");
+		}
+
+		assert!(!Eligible("Element/Generated/a.ts"));
+		assert!(!Eligible("Element/Target/a.rs"));
+		assert!(!Eligible("Element/Documentation/a.ts"));
+	}
 }
 
 use std::path::{Path, PathBuf};

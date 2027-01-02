@@ -1,4 +1,4 @@
-//! # Gate::Check::Contract::Report_Words: Round-trip every `Evidential::Record::Word::Enum::Enum` and validate message text, code and id.
+//! # Gate::Check::Contract::RoundTrip::Report_Words: Round-trip every `Evidential::Record::Word::Enum::Enum` and validate message text, code and id.
 //!
 //! ## Contract
 //!

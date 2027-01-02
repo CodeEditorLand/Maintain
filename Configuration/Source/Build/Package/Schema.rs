@@ -144,9 +144,9 @@ pub struct Plan_Metadata {
 }
 
 impl Plan_Metadata {
-	/// Project the canonical plan resolved by `Build::Resolution::Plan::Fn`.
+	/// Project the canonical plan resolved by `Build::Resolution::Plan::Fn::Fn`.
 	pub fn From_Plan(
-		Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
+		Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow::Struct,
 	) -> Self {
 		Self {
 			Schema: Plan.Schema.clone(),

@@ -6,9 +6,9 @@ fn Parallel_Renderers_Match_Sequential_Bytes() {
 	let Output = Sample_Output::Fn();
 
 	let Sequential = (
-		Render::TypeScript_Shared(&Output),
-		Render::TypeScript_Family(&Output, "StatusBar"),
-		Render::Rust(&Output),
+		Render::TypeScript_Shared::Fn(&Output),
+		Render::TypeScript_Family::Fn(&Output, "StatusBar"),
+		Render::Rust::Fn(&Output),
 	);
 
 	let Concurrent: Vec<(String, String, String)> =
@@ -17,9 +17,9 @@ fn Parallel_Renderers_Match_Sequential_Bytes() {
 				.map(|_| {
 					Scope.spawn(|| {
 						(
-							Render::TypeScript_Shared(&Output),
-							Render::TypeScript_Family(&Output, "StatusBar"),
-							Render::Rust(&Output),
+							Render::TypeScript_Shared::Fn(&Output),
+							Render::TypeScript_Family::Fn(&Output, "StatusBar"),
+							Render::Rust::Fn(&Output),
 						)
 					})
 				})

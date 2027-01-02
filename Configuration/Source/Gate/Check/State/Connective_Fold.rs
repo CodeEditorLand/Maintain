@@ -1,4 +1,4 @@
-//! # Gate::Check::State::Connective_Fold: Fold two nodes with one edge, validate, and require a matching digest.
+//! # Gate::Check::State::Checks::Connective_Fold: Fold two nodes with one edge, validate, and require a matching digest.
 //!
 //! ## Contract
 //!

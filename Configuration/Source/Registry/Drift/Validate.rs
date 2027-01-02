@@ -620,7 +620,7 @@ pub fn Fn() -> Vec<Finding> {
 		}
 	}
 
-	// `Verb::Enum`, `Operations::Const` and `Codegen::Verbs::Fn()` all derive
+	// `Registry::Codegen::Table::VerbTable::Enum`, `Registry::Codegen::Table::VerbTable::Operations::Const` and `Codegen::Verbs::Fn()` all derive
 	// from the one `VerbTable` declaration, so enum spelling/order and
 	// operation-order drift checks are tautological and pruned; the authored
 	// `Operation_Order` uniqueness and non-operation classification checks

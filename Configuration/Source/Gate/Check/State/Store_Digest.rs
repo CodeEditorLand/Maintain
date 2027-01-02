@@ -1,4 +1,4 @@
-//! # Gate::Check::State::Store_Digest: Require the store digest of a string to equal the backplane digest.
+//! # Gate::Check::State::Checks::Store_Digest: Require the store digest of a string to equal the backplane digest.
 //!
 //! ## Contract
 //!

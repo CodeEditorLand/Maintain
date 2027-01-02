@@ -5,15 +5,15 @@
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<Vec<&'static str>>`: run the
 //!   dependency-safe waves of `Plan::Waves` through the bounded ordered
 //!   `Runtime::Pool::Ordered::Each::Fn` executor, return the names that changed
-//!   in `Operations::Const` order, and propagate the first failure naming its
+//!   in `Registry::Codegen::Table::VerbTable::Operations::Const` order, and propagate the first failure naming its
 //!   operation. Verbs in one wave are independent by declared inputs/outputs
 //!   and `Target/Knowledge.redb` access (see `Plan`); waves run in order so
 //!   every dependency completes before its dependents.
 //! - `MUST` keep the list in one place; `Build::Driver::Derive::Fn` and
-//!   `Gate::Check::Surface::Codegen_Check::Fn` both call this (mechanism: one
-//!   `Operations` const).
+//!   `Gate::Check::Surface::Internal::Codegen_Check::Fn` both call this (mechanism: one
+//!   `Registry::Codegen::Table::VerbTable::Operations::Const`).
 //! - `MUST` keep the result deterministic: changed names are emitted in
-//!   `Operations::Const` order regardless of worker completion order, and the
+//!   `Registry::Codegen::Table::VerbTable::Operations::Const` order regardless of worker completion order, and the
 //!   first failure is the earliest failing wave's first failing operation in
 //!   that wave's input order.
 //!
@@ -42,11 +42,11 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<Vec<&'static str>> {
 	})?;
 
 	let mut Changed_Flags: Vec<bool> =
-		vec![false; super::Operations::Const.len()];
+		vec![false; crate::Registry::Codegen::Table::VerbTable::Operations::Const.len()];
 
 	for (Name, Did_Change) in Results {
 		if Did_Change {
-			if let Some(Position) = super::Operations::Const
+			if let Some(Position) = crate::Registry::Codegen::Table::VerbTable::Operations::Const
 				.iter()
 				.position(|(Candidate, _)| *Candidate == Name)
 			{
@@ -55,7 +55,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<Vec<&'static str>> {
 		}
 	}
 
-	let Changed: Vec<&'static str> = super::Operations::Const
+	let Changed: Vec<&'static str> = crate::Registry::Codegen::Table::VerbTable::Operations::Const
 		.iter()
 		.enumerate()
 		.filter_map(|(Position, (Name, _))| {

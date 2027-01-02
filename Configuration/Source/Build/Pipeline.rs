@@ -22,13 +22,12 @@
 //!   stage table exists.
 //! - `Selection::Stages()` selects the DAG subset of one CLI surface: Build
 //!   runs `OrderCheck -> Facts -> Codegen -> Derivations ->
-//!   StateAuthorityPublish -> Provenance -> RegistryProjectionPublish ->
-//!   Gate`; Regenerate runs
-//!   Facts -> Codegen -> Derivations -> StateAuthorityPublish -> Provenance ->
-StoreCompact -> Gate -> Manual`. The six Regenerate
-//!   CLI stages group those fine stages in `Regenerate::Stage`; the pre-Gate
-//!   store compaction stays inside the `Maintain Gate` group, never an eighth
-//!   stage.
+//!   StateAuthorityPublish -> RegistryProjectionPublish -> Gate`; Regenerate
+//!   runs `RestInspectFact -> OrderCheck -> Facts -> Codegen -> Derivations ->
+//!   StateAuthorityPublish -> StoreCompact -> Gate -> Manual`. The five
+//!   Regenerate CLI stages group those fine stages in `Regenerate::Stage`; the
+//!   pre-Gate store compaction stays inside the `Maintain Gate` group, never a
+//!   sixth stage.
 //! - `Plan(Root, Selection)` / `Order_Stages(&[Stage])`: deterministic
 //!   topological order over the selected stages using declaration order as the
 //!   tie-break; an unselected dependency is ignored, a cycle is refused.
@@ -46,8 +45,7 @@ StoreCompact -> Gate -> Manual`. The six Regenerate
 //!   stage's four semantic digests (`Input`, `Owner`, `Generator`,
 //!   `Configuration`) are computed from its owning semantic inputs
 //!   (`Rest::Fact::Stage::Input_Digest`, `Gate::Stage::Input_Digest`,
-//!   `Facts::Check::Store_Digest`, `Provenance`/`StateAuthority` Deriver input
-//!   keys,
+//!   `Facts::Check::Store_Digest`, `StateAuthority` Deriver input keys,
 //!   `Manual::Pages::Input_Digest`, the declared generator/derivation inputs
 //!   and outputs, and the stage owner source tree), never from executable size,
 //!   modification time or a binary stamp. Declared outputs are part of the
@@ -91,8 +89,7 @@ StoreCompact -> Gate -> Manual`. The six Regenerate
 //! - `MUST` preserve every stage owner: the DAG calls the existing
 //!   `Build::Order::Check`, `Facts::Rest::Run`, `Facts::Ensure::Auto_Gated`,
 //!   `Codegen::Engine::All::Fn::Fn`, `Derivation::Catalog` emit,
-//!   `StateAuthority::Publish`, `Provenance::Run::Fn`,
-//!   `Registry::Projection::Publish`,
+//!   `StateAuthority::Publish`, `Registry::Projection::Publish`,
 //!   `Store::Derived::Compact::Fn`, `Gate::Fn`,
 //!   `Manual::Run::Fn`; it never
 //!   reimplements a generator, gate or ledger.
@@ -141,9 +138,6 @@ pub enum Stage {
 	/// Publish the derived StateAuthority rows into `Target/Knowledge.redb`.
 	StateAuthorityPublish,
 
-	/// Write and publish the generated-artifact provenance ledger.
-	Provenance,
-
 	/// Publish the typed generation-registry rows into `Target/Knowledge.redb`.
 	RegistryProjectionPublish,
 
@@ -167,7 +161,6 @@ const All_Stages: &[Stage] = &[
 	Stage::Codegen,
 	Stage::Derivations,
 	Stage::StateAuthorityPublish,
-	Stage::Provenance,
 	Stage::RegistryProjectionPublish,
 	Stage::StoreCompact,
 	Stage::Gate,
@@ -322,7 +315,7 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 
 		Owner: "Element/Maintain/Configuration/Source/Codegen/Engine/All/Fn.rs",
 
-		Command: "Target/debug/Maintain.exe Codegen <Operation> for every Codegen::Engine::All::Operations::Const entry, in order (no Codegen All spelling exists)",
+		Command: "Target/debug/Maintain.exe Codegen <Operation> for every Registry::Codegen::Table::VerbTable::Operations::Const entry, in order (no Codegen All spelling exists)",
 
 		Green: "every generator exits 0 and Maintain Codegen <Operation> --Check reports no difference",
 
@@ -418,40 +411,6 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 		Owner_Inputs: &["Element/Maintain/StateAuthority/Source/Library.rs"],
 	},
 	StageDescriptor {
-		Stage: Stage::Provenance,
-
-		ID: "provenance",
-
-		Label: "Maintain Provenance",
-
-		Owner: "Element/Maintain/Configuration/Source/Provenance/Run.rs",
-
-		Command: "Target/debug/Maintain.exe Provenance",
-
-		Green: "exit 0; the provenance ledger is written and Provenance --Check has no findings",
-
-		Red: "provenance write or derivation failure",
-
-		Dependencies: &[Stage::Derivations, Stage::StateAuthorityPublish],
-
-		Inputs: &[
-			"Element/Maintain/Configuration/Source/Provenance/**",
-			"Element/Maintain/Generator/Source/Provenance/**",
-			"Element/Maintain/Configuration/Source/Registry.rs",
-			"Element/Maintain/Configuration/Source/Registry/**",
-			"Element/Maintain/GeneratorRegistry/Source",
-			"Target/Knowledge.redb",
-		],
-
-		Outputs: &["Target/Knowledge.redb"],
-
-		Owner_Inputs: &[
-			"Element/Maintain/Configuration/Source/Provenance/Run.rs",
-			"Element/Maintain/Configuration/Source/Provenance/Domain.rs",
-			"Element/Maintain/Configuration/Source/Provenance/Manifest.rs",
-		],
-	},
-	StageDescriptor {
 		Stage: Stage::RegistryProjectionPublish,
 
 		ID: "registry-projection-publish",
@@ -466,7 +425,7 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 
 		Red: "Registry projection publish failure",
 
-		Dependencies: &[Stage::Provenance],
+		Dependencies: &[Stage::Derivations, Stage::StateAuthorityPublish],
 
 		Inputs: &[
 			"Element/Maintain/Configuration/Source/Registry.rs",
@@ -495,7 +454,7 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 
 		Red: "compaction refusal for an existing Knowledge store",
 
-		Dependencies: &[Stage::Provenance, Stage::RegistryProjectionPublish],
+		Dependencies: &[Stage::RegistryProjectionPublish],
 
 		Inputs: &["Target/Knowledge.redb"],
 
@@ -520,7 +479,6 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 
 		Dependencies: &[
 			Stage::StoreCompact,
-			Stage::Provenance,
 		],
 
 		Inputs: &[
@@ -643,17 +601,15 @@ impl Stage {
 
 			Self::StateAuthorityPublish => &Stage_Descriptors[5],
 
-			Self::Provenance => &Stage_Descriptors[6],
-
-			Self::RegistryProjectionPublish => &Stage_Descriptors[7],
+			Self::RegistryProjectionPublish => &Stage_Descriptors[6],
 
 
-			Self::StoreCompact => &Stage_Descriptors[8],
+			Self::StoreCompact => &Stage_Descriptors[7],
 
-			Self::Gate => &Stage_Descriptors[9],
+			Self::Gate => &Stage_Descriptors[8],
 
 
-			Self::Manual => &Stage_Descriptors[10],
+			Self::Manual => &Stage_Descriptors[9],
 		}
 	}
 
@@ -716,8 +672,6 @@ impl Stage {
 			Self::RestInspectFact => {
 				Rest::CLI::Run::Inspect::Fact::Stage::Stage_Generator()
 			},
-
-			Self::Provenance => crate::Provenance::Run::Stage_Generator(),
 
 			Self::Gate => crate::Gate::Stage::Generator(),
 
@@ -1000,7 +954,6 @@ Define_Pipeline_Selections!(
 			Codegen,
 			Derivations,
 			StateAuthorityPublish,
-			Provenance,
 			RegistryProjectionPublish,
 			Gate,
 		],
@@ -1015,7 +968,6 @@ Define_Pipeline_Selections!(
 			Codegen,
 			Derivations,
 			StateAuthorityPublish,
-			Provenance,
 			StoreCompact,
 			Gate,
 			Manual,
@@ -1989,13 +1941,12 @@ fn Selector_Matches(Selector: &str, Path: &str) -> bool {
 }
 
 fn Derivation_Selected(Entry: &crate::Derivation::Catalog::Entry) -> bool {
-	Entry.ID != "Maintain.Provenance"
-		&& (Entry.Ledger.Policy != "BuildOnly"
-			|| Entry
-				.Ledger
-				.Outputs
-				.iter()
-				.any(|Output| Output.starts_with("Target/Knowledge.redb#")))
+	Entry.Ledger.Policy != "BuildOnly"
+		|| Entry
+			.Ledger
+			.Outputs
+			.iter()
+			.any(|Output| Output.starts_with("Target/Knowledge.redb#"))
 }
 
 fn Gate_Row_Inputs_Digest(
@@ -2087,7 +2038,7 @@ fn Codegen_Inputs_Digest(Root: &Path) -> String {
 		vec![String::from("land.build-pipeline-codegen/1")];
 
 	for (Name, Operation) in
-		crate::Codegen::Engine::All::Operations::Const.iter()
+		crate::Registry::Codegen::Table::VerbTable::Operations::Const.iter()
 	{
 		let mut Digest = String::from("unregistered");
 
@@ -2163,28 +2114,6 @@ fn StateAuthority_Inputs_Digest(Root: &Path) -> Option<String> {
 	Some(Combine(&[&Key.0, &Output]))
 }
 
-fn Provenance_Inputs_Digest(Root: &Path) -> Option<String> {
-	let Input = crate::Provenance::Domain::Input { Root: Root.to_path_buf() };
-
-	let Key = Hosted::Derivation::Machine::New()
-		.Key_Of::<crate::Provenance::Domain::Domain>(&Input)
-		.ok()?;
-
-	let Ledger = Ledger_Outputs_Digest(
-		Root,
-		"Maintain.Provenance",
-		&["Target/Knowledge.redb#DerivedProvenanceLedger"],
-	);
-
-	let Registry = Ledger_Outputs_Digest(
-		Root,
-		"Maintain.Registry",
-		&["Target/Knowledge.redb#DerivedGenerationRegistry"],
-	);
-
-	Some(Combine(&[&Key.0, &Ledger, &Registry]))
-}
-
 fn Manual_Inputs_Digest(Root: &Path) -> Option<String> {
 	let Catalog = crate::Manual::Catalog::Fn(Root).ok()?;
 
@@ -2242,8 +2171,6 @@ fn Stage_Digests(
 		Stage::Derivations => Derivations_Inputs_Digest(Root),
 
 		Stage::StateAuthorityPublish => StateAuthority_Inputs_Digest(Root)?,
-
-		Stage::Provenance => Provenance_Inputs_Digest(Root)?,
 
 		Stage::RegistryProjectionPublish => {
 			let Input = Ledger_Inputs_Digest(
@@ -2373,16 +2300,6 @@ fn Execute_Stage(
 				.map_err(|Why| format!("Maintain.StateAuthority: {Why}"))?;
 
 			Ok(Stage_Result::New(Changed > 0, "state authority published"))
-		},
-
-		Stage::Provenance => {
-			let Outcome = crate::Provenance::Run::Fn(Root, false)?;
-
-			if Mode == "regenerate" {
-				println!("provenance: changed={}", Outcome.Changed);
-			}
-
-			Ok(Stage_Result::New(Outcome.Changed, "provenance published"))
 		},
 
 		Stage::RegistryProjectionPublish => {

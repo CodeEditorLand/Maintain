@@ -87,7 +87,7 @@ pub fn Fn(
 pub fn Publish(
 	Environment: &mut BBTreeMap<String, String>,
 
-	Context: &crate::Build::Resolution::Plan::Context,
+	Context: &crate::Build::Resolution::Plan::Context::Struct,
 
 	Profile: &str,
 ) -> Result<(), String> {

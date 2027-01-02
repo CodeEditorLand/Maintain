@@ -138,10 +138,6 @@ pub fn Fn(Verb: Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 			)
 		},
 
-		Some(CLIVerbEnumType::Provenance { Root, Check, JSON }) => {
-			Provenance::Fn(Root, Check, JSON)
-		},
-
 		Some(CLIVerbEnumType::Resolve { Facts }) => Resolve::Fn(Facts),
 
 		Some(CLIVerbEnumType::Plan { Variant, Facts, Out, Check }) => {
@@ -603,7 +599,6 @@ use crate::{
 				LanguageAssociations,
 				Manual,
 				Ownership,
-				Provenance,
 				SourceInventory,
 				StateAuthority,
 				Substitute,

@@ -14,7 +14,7 @@ fn Evaluates_Typed_Assertion_Rules() {
 		"id": "prettier.status"
 	});
 
-	let Rules = Assertion::Parse_List(
+	let Rules = Assertion::Parse_List::Fn(
 		r#"[
 			{"kind":"equal","path":"id","expected":"prettier.status"},
 			{"kind":"count","path":"entries","expected":2},
@@ -29,7 +29,7 @@ fn Evaluates_Typed_Assertion_Rules() {
 	.expect("rules parse");
 
 	let Outcome =
-		Assertion::Evaluate_Outcome(&Actual, &Rules, "test", "step", None);
+		Assertion::Evaluate_Outcome::Fn(&Actual, &Rules, "test", "step", None);
 
 	assert_eq!(Outcome.Verdict, "PASS");
 
@@ -41,7 +41,7 @@ fn Evaluates_Typed_Assertion_Rules() {
 
 	assert!(Outcome.Results.iter().all(|Item| Item.Pass));
 
-	let Wrong = Assertion::Parse_List(
+	let Wrong = Assertion::Parse_List::Fn(
 		r#"[
 			{"kind":"equal","path":"id","expected":"git.status"},
 			{"kind":"array-equal","path":"entries","expected":[]},
@@ -54,7 +54,7 @@ fn Evaluates_Typed_Assertion_Rules() {
 	)
 	.expect("wrong rules parse");
 
-	let Failing = Assertion::Evaluate(&Actual, &Wrong);
+	let Failing = Assertion::Evaluate::Fn(&Actual, &Wrong);
 
 	assert_eq!(Failing.len(), 7);
 

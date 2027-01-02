@@ -89,9 +89,9 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once()
 
 	let Repo_Root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
 
-	let mut Selected = LibraryMaintain::Build::Watch::Map(
+	let mut Selected = LibraryMaintain::Build::Watch::Map::Fn(
 		&Repo_Root,
-		&LibraryMaintain::Build::Watch::Batch::From_Paths(
+		&LibraryMaintain::Build::Watch::Batch::Struct::From_Paths(
 			&Repo_Root,
 			&[String::from("Element/Maintain/Configuration/Source/Gate.rs")],
 		),
@@ -112,7 +112,7 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once()
 	assert!(Full.Bypasses_Cache());
 
 	assert_eq!(
-		LibraryMaintain::Build::Watch::Invalidate_Plan(Root, &Full, false),
+		LibraryMaintain::Build::Watch::Invalidate_Plan::Fn(Root, &Full, false),
 		0
 	);
 
@@ -121,25 +121,25 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once()
 	assert_eq!(Incremental::Last_Prune(), None);
 
 	assert!(
-		LibraryMaintain::Build::Watch::Prune_Plan(Root, &Full, false).is_none()
+		LibraryMaintain::Build::Watch::Prune_Plan::Fn(Root, &Full, false).is_none()
 	);
 
 	assert_eq!(Incremental::Last_Prune(), None);
 
 	assert_eq!(
-		LibraryMaintain::Build::Watch::Invalidate_Plan(Root, &Selected, true),
+		LibraryMaintain::Build::Watch::Invalidate_Plan::Fn(Root, &Selected, true),
 		0
 	);
 
 	assert!(Impact::Cached(Root, &Suite, false));
 
 	assert!(
-		LibraryMaintain::Build::Watch::Prune_Plan(Root, &Selected, true)
+		LibraryMaintain::Build::Watch::Prune_Plan::Fn(Root, &Selected, true)
 			.is_none()
 	);
 
 	assert!(
-		LibraryMaintain::Build::Watch::Invalidate_Plan(Root, &Selected, false)
+		LibraryMaintain::Build::Watch::Invalidate_Plan::Fn(Root, &Selected, false)
 			>= 1
 	);
 
@@ -148,7 +148,7 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once()
 	assert!(Impact::Record(Root, &Suite, false));
 
 	let Pruned =
-		LibraryMaintain::Build::Watch::Prune_Plan(Root, &Selected, false)
+		LibraryMaintain::Build::Watch::Prune_Plan::Fn(Root, &Selected, false)
 			.expect("cached prune report");
 
 	assert_eq!(Pruned.Failed, 0);

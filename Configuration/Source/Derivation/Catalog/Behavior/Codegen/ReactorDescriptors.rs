@@ -13,14 +13,14 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "Maintain.ReactorDescriptors",
 
-		Domain_ID: || crate::Derivation::ReactorDescriptors::Domain_ID,
+		Domain_ID: || crate::Derivation::ReactorDescriptors::Domain_ID::Const,
 
-		Version: || crate::Derivation::ReactorDescriptors::Domain_Version,
+		Version: || crate::Derivation::ReactorDescriptors::Domain_Version::Const,
 
 		Run: |Machine, Root| {
 			let Outcome = Machine
-				.Derive::<crate::Derivation::ReactorDescriptors::Domain>(
-				&crate::Derivation::ReactorDescriptors::Input::New(
+				.Derive::<crate::Derivation::ReactorDescriptors::Domain::Struct>(
+				&crate::Derivation::ReactorDescriptors::Input::Struct::New(
 					Root.to_path_buf(),
 				),
 			)?;
@@ -29,20 +29,20 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 		},
 
 		Emit: |Machine, Root| {
-			crate::Derivation::Catalog::Emit_Domain::Fn::<crate::Derivation::ReactorDescriptors::Domain>(
+			crate::Derivation::Catalog::Emit_Domain::Fn::<crate::Derivation::ReactorDescriptors::Domain::Struct>(
 				Root,
 				Machine,
-				&crate::Derivation::ReactorDescriptors::Input::New(
+				&crate::Derivation::ReactorDescriptors::Input::Struct::New(
 					Root.to_path_buf(),
 				),
 			)
 		},
 
 		Check: |Machine, Root| {
-			crate::Derivation::Catalog::Check_Domain::Fn::<crate::Derivation::ReactorDescriptors::Domain>(
+			crate::Derivation::Catalog::Check_Domain::Fn::<crate::Derivation::ReactorDescriptors::Domain::Struct>(
 				Root,
 				Machine,
-				&crate::Derivation::ReactorDescriptors::Input::New(
+				&crate::Derivation::ReactorDescriptors::Input::Struct::New(
 					Root.to_path_buf(),
 				),
 			)

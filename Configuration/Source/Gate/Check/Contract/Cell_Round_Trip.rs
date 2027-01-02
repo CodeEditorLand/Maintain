@@ -1,4 +1,4 @@
-//! # Gate::Check::Contract::Cell_Round_Trip: Round-trip a cell through text and require equal value and digest.
+//! # Gate::Check::Contract::RoundTrip::Cell_Round_Trip: Round-trip a cell through text and require equal value and digest.
 //!
 //! ## Contract
 //!

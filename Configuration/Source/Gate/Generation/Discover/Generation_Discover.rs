@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn`: Discover every emitter the tree declares:
-//!   `Codegen::Engine::All::Operations::Const` (each resolved to its concrete
+//!   `Registry::Codegen::Table::VerbTable::Operations::Const` (each resolved to its concrete
 //!   source file under `Codegen/`), the `MountainComposition` pipeline
 //!   emitters, every catalog derivation row (`Section::Generators` rows resolve
 //!   to their `Generator` row; `Section::Artifacts` rows resolve to their
@@ -37,7 +37,7 @@ pub fn Fn(
 
 	// Maintain Codegen: the one `All::Operations` list the build and gate run.
 	for &(Name, _Operation) in
-		crate::Codegen::Engine::All::Operations::Const.iter()
+		crate::Registry::Codegen::Table::VerbTable::Operations::Const.iter()
 	{
 		let Producer = match Name {
 			"Contract" => String::from("Maintain"),
@@ -374,7 +374,7 @@ fn Build_Scripts(
 	Ok(Out)
 }
 
-/// Resolve the actual source file of one `Codegen::Engine::All::Operations`
+/// Resolve the actual source file of one `Registry::Codegen::Table::VerbTable::Operations::Const`
 /// generator from the single `GeneratorRegistry::Generator::Generators::Fn()` ledger row that
 /// owns its `Verb` link; discovery names that exact `Source` file and never a
 /// hand-maintained Codegen* base-directory list.

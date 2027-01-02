@@ -26,19 +26,19 @@ fn DTO_Domain_Derives_Certified_Artifacts_And_Reuses_Memory_Cache() {
 	assert!(
 		First.Value.Artifacts.iter().any(|Each| {
 			Each.Relative.as_str()
-				== ::CodegenContract::Contract::Render::TypeScript_Runtime_Path
+				== ::CodegenContract::Contract::Render::TypeScript_Runtime_Path::Const
 		}),
 		"DTO artifacts include the compact codec runtime module {}",
-		::CodegenContract::Contract::Render::TypeScript_Runtime_Path
+		::CodegenContract::Contract::Render::TypeScript_Runtime_Path::Const
 	);
 
 	assert!(
 		First.Value.Artifacts.iter().any(|Each| {
 			Each.Relative.as_str()
-				== ::CodegenContract::Contract::Render::TypeScript_Path
+				== ::CodegenContract::Contract::Render::TypeScript_Path::Const
 		}),
 		"DTO artifacts include the cross-language compatibility barrel {}",
-		::CodegenContract::Contract::Render::TypeScript_Path
+		::CodegenContract::Contract::Render::TypeScript_Path::Const
 	);
 
 	assert!(First.Key.Is_Canonical());

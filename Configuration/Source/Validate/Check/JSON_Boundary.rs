@@ -50,7 +50,7 @@ pub enum Class {
 	/// External wire boundary or export manifest: JSON is the contract.
 	External,
 
-	/// Validator harness configuration, ratchet baseline or test fixture.
+	/// Validator harness configuration or test fixture.
 	Fixture,
 
 	/// Legacy internal derivation/cache/handoff artifact ratcheted out.
@@ -76,13 +76,13 @@ pub struct Rule {
 /// The explicit allowlist and legacy ratchet, in match order.
 pub const Rules: &[Rule] = &[
 	Rule {
-		Pattern: "Element/Maintain/Configuration/Validate/**/*.json",
+		Pattern: "Element/Maintain/Configuration/Validate/Derivations.json",
 
 		Class: Class::Fixture,
 
 		Owner: "Maintain.Validate",
 
-		Justification: "Validator harness configuration (Derivations.json fact/profile-matrix metadata, no catalog copy) and ratchet baselines (Baseline/*.json); read only by Maintain Validate, never a derivation hand-off.",
+		Justification: "Validator harness configuration (Derivations.json fact/profile-matrix metadata, no catalog copy); read only by Maintain Validate, never a derivation hand-off.",
 	},
 	Rule {
 		Pattern: "**/BUILD.json",

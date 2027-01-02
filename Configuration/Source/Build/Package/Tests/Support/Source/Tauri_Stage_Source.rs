@@ -6,7 +6,7 @@ pub(crate) fn Fn(
 	Temp: &Temp,
 
 	Name: &str,
-) -> (Package_Source, crate::Build::Resolution::Plan::ResolutionPlanRow) {
+) -> (Package_Source, crate::Build::Resolution::Plan::ResolutionPlanRow::Struct) {
 	let Land = Temp.Path.join("land");
 
 	let Binary = format!("Mountain{}", std::env::consts::EXE_SUFFIX);
@@ -54,7 +54,7 @@ pub(crate) fn Fn(
 		.join("debug-bundled");
 
 	let Plan =
-		crate::Build::Resolution::Plan::Fn(&Root(), "debug-bundled", &[])
+		crate::Build::Resolution::Plan::Fn::Fn(&Root(), "debug-bundled", &[])
 			.expect("debug-bundled plan");
 
 	(

@@ -14,7 +14,7 @@ fn CodegenTierSingleOutputCachesColdWarmTamperAndDeleted() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::Tier;
+		LibraryMaintain::Registry::Codegen::Table::VerbTable::Enum::Tier;
 
 	let Relative = "Element/Wind/Source/Utility/Tier.ts";
 

@@ -5,7 +5,7 @@
 //! - `Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()>`: load the
 //!   configuration, dispatch a subcommand when one is given, otherwise run
 //!   `Argument.Profile`; refuse when neither is given.
-//! - `MUST` resolve the profile through `Build::Resolution::Plan::Resolve` for
+//! - `MUST` resolve the profile through `Build::Resolution::Plan::Resolve::Fn` for
 //!   `Run`, `ShowProfile`, `ValidateProfile` and `Resolve`: alias, generated
 //!   route, `-reactor` variation, Route row, Decision row, features, icon,
 //!   output paths and generated-artifact validation have one owner, the same
@@ -45,7 +45,7 @@
 //!   `Configuration::Load::Fn` fails (mechanism: `Result` mapped to
 //!   `Enum::Refused`).
 //! - Refuses an unknown profile name in `Launch::Run::Fn`, `Show`, `Validate`
-//!   and `Resolve` through `Build::Resolution::Plan::Resolve` (mechanism: the
+//!   and `Resolve` through `Build::Resolution::Plan::Resolve::Fn` (mechanism: the
 //!   one resolver's `Enum::Refused`).
 //! - `MUST NOT` rename the printed header or the resolved-environment summary;
 //!   they are the output contract.

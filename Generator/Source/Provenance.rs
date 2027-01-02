@@ -15,9 +15,9 @@
 //!   (leaf/section/subtree/root digests, changed-subtree comparison and the
 //!   bounded node cache keyed by semantic content), used for certificate and
 //!   manifest section verification without changing any recorded digest.
-//! - `MUST` stay Maintain-free; Maintain's `Provenance` owns the manifest
-//!   build, check, domain and run, and the `Implementation` leaf crate reads
-//!   `Digest` here.
+//! - `MUST` stay Maintain-free; Maintain's `Provenance` owns the in-memory
+//!   manifest build and JSON render, check, prune and shard helpers, and the
+//!   `Implementation` leaf crate reads `Digest` here.
 //!
 //! ## Limits
 //!

@@ -22,9 +22,14 @@
 //!   and explicit-cache entry points.
 //! - `Query` is the typed query facade for gates, validators and anchors:
 //!   presence checks over derived file rows (`Require_Files`), anchor
-//!   resolution (`Require_Anchors`) and module-target resolution
+//!   resolution (`Require_Anchors`), test-anchor resolution
+//!   (`Require_Test_Anchors`) and module-target resolution
 //!   (`Require_Module_Target`) over the Snapshot typed-row lookups; no ad-hoc
 //!   regex or `include_str!` source reads.
+//! - `Test_Registry` is the canonical typed test registry and anchor owner over
+//!   the derived `Tests` rows (also published as redb `SourceInventory`
+//!   `Test/<Path>#<Name>` rows): typed references grouped by `TestKind`,
+//!   resolution and fail-closed anchor validation for registry rows and tests.
 //! - `Output` carries the snapshot, its canonical `Hosted::Digest::Rows` digest
 //!   and every row-family count; `Encode`/`Decode` persist the typed output for
 //!   the shared derivation cache and no generated Rust/TS data shard is emitted.
@@ -61,6 +66,8 @@ pub mod Rust;
 pub mod Query;
 
 pub mod Scan;
+
+pub mod Test_Registry;
 
 pub mod TypeScript;
 

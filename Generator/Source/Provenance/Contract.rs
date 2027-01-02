@@ -24,10 +24,8 @@ pub const Digest_Algorithm: &str = "sha256";
 /// Producer recorded in the manifest header.
 pub const Generator: &str = "Maintain Provenance";
 
-/// Shared derivation domain id.
-pub const Domain_ID: &str = "Maintain.Provenance";
-
-/// Shared derivation domain version.
+/// Shared provenance domain version used in certificate verification
+/// identities.
 pub const Domain_Version: &str = "1";
 
 /// Whether `Policy` is one of the closed row policies.

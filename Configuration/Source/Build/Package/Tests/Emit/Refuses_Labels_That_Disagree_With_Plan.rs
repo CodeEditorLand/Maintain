@@ -6,7 +6,7 @@ fn Refuses_Labels_That_Disagree_With_Plan() {
 	let (Temp, Input_Facts, _Manifest) = Fixture("refuse");
 
 	let Plan =
-		crate::Build::Resolution::Plan::Fn(&Root(), "debug-bundled", &[])
+		crate::Build::Resolution::Plan::Fn::Fn(&Root(), "debug-bundled", &[])
 			.expect("debug-bundled plan");
 
 	let mut Wrong_Variant = Input_Facts.clone();

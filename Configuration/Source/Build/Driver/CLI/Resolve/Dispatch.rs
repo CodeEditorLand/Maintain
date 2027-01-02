@@ -25,14 +25,14 @@ pub(crate) fn Fn(
 		Verb::Plan { Profile } => {
 			let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
-			let Plan = crate::Build::Resolution::Plan::With_Configuration(
+			let Plan = crate::Build::Resolution::Plan::With_Configuration::Fn(
 				&LandRoot,
 				Profile,
 				&Argument.EnvironmentOverride,
 				Config,
 			)?;
 
-			let Text = crate::Build::Resolution::Plan::JSON(&Plan)
+			let Text = crate::Build::Resolution::Plan::JSON::Fn(&Plan)
 				.map_err(RuntimeErrorEnum::Manifest)?;
 
 			println!("{Text}");

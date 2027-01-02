@@ -40,6 +40,6 @@ pub fn Fn(
 use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 
-use crate::Assertion::Evidence;
+use crate::Assertion::Evidence::Struct as Evidence;
 use crate::Conformance::Invariant::Enum as Invariant;
 use crate::Conformance::Rule::Evaluate_Rule::Fn as Evaluate_Rule;

@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path) -> Type<Artefact>`: read the `Route::Alias`,
-//!   `Route::Predicate`, `Route::Tier` and `Route::Swallow` constants through
-//!   `Channel::Extract::RouteTable::Fn::Fn`, render `ChannelRouteMap.ts` and
-//!   return its path and text.
+//!   `Route::Predicate`, `Route::Tier` and `Route::Swallow` rows from
+//!   `Common::IPC::Descriptor::Table::Routes()` (the one canonical owner),
+//!   render `ChannelRouteMap.ts` and return its path and text.
 //! - `MUST` sort the alias rows by channel, the predicate rows by prefix, the
 //!   tier rows by prefix and the swallow rows by channel, so the mirror is
 //!   independent of declaration order.
@@ -67,22 +67,73 @@ pub mod Constants {
 ///
 /// # Errors
 ///
-/// Returns `Enum::Manifest` when the source cannot be read or parsed, either
-/// metadata constant is empty, or the rendered TypeScript does not parse.
+/// Returns `Enum::Manifest` when the Descriptor route view is missing a row
+/// family or the rendered TypeScript does not parse.
 pub fn Fn(LandRoot: &Path) -> ErrorResultType<Artefact> {
-	let At = LandRoot.join(crate::SkyEvent::Constants::Source::Const);
+	let mut Aliases: Vec<crate::Channel::Project::Alias::ProjectAlias> =
+		Vec::new();
 
-	let Text = Hosted::Scan::File::Text(&At).map_err(|Cause| {
-		RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))
-	})?;
+	let mut Predicates: Vec<
+		crate::Channel::Project::Predicate::ProjectPredicateRow,
+	> = Vec::new();
 
-	let (Aliases, Predicates, Tiers, Swallows) =
-		crate::Channel::Extract::RouteTable::Fn::Fn(
-			LandRoot,
-			&Text,
-			crate::SkyEvent::Constants::Source::Const,
-		)
-		.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))?;
+	let mut Tiers: Vec<crate::Channel::Project::Tier::ProjectTier> =
+		Vec::new();
+
+	let mut Swallows: Vec<crate::Channel::Project::Swallow::ProjectSwallow> =
+		Vec::new();
+
+	for Each in Common::IPC::Descriptor::Table::Routes() {
+		match Each.Route {
+			Some(Common::IPC::Descriptor::Route::Alias {
+				Channel,
+				Prefix,
+			}) => {
+				Aliases.push(crate::Channel::Project::Alias::ProjectAlias {
+					Channel: Channel.to_string(),
+
+					Prefix: Prefix.to_string(),
+				});
+			},
+
+			Some(Common::IPC::Descriptor::Route::Predicate { Prefix }) => {
+				Predicates.push(
+					crate::Channel::Project::Predicate::ProjectPredicateRow {
+						Prefix: Prefix.to_string(),
+					},
+				);
+			},
+
+			Some(Common::IPC::Descriptor::Route::Tier {
+				Prefix,
+				Capability,
+			}) => {
+				Tiers.push(crate::Channel::Project::Tier::ProjectTier {
+					Prefix: Prefix.to_string(),
+
+					Capability: Capability.to_string(),
+				});
+			},
+
+			Some(Common::IPC::Descriptor::Route::Swallow {
+				Channel,
+				Kind,
+				Owner,
+			}) => {
+				Swallows.push(
+					crate::Channel::Project::Swallow::ProjectSwallow {
+						Channel: Channel.to_string(),
+
+						Kind: Kind.to_string(),
+
+						Owner: Owner.to_string(),
+					},
+				);
+			},
+
+			_ => {},
+		}
+	}
 
 	if Aliases.is_empty()
 		|| Predicates.is_empty()
@@ -90,8 +141,7 @@ pub fn Fn(LandRoot: &Path) -> ErrorResultType<Artefact> {
 		|| Swallows.is_empty()
 	{
 		return Err(RuntimeErrorEnum::Manifest(format!(
-			"{}: no route metadata rows found",
-			At.display()
+			"Common::IPC::Descriptor::Table::Routes(): no route metadata rows found"
 		)));
 	}
 
@@ -171,7 +221,7 @@ fn Render(
 	];
 
 	let Skeleton = Constants::Template::Const
-		.replace("__SOURCE__", crate::SkyEvent::Constants::Source::Const);
+		.replace("__SOURCE__", Constants::Source::Const);
 
 	let Rendered = Render::Fn(&Skeleton, &Patches).map_err(|Each| {
 		RuntimeErrorEnum::Manifest(format!("ChannelRouteMap: {Each}"))

@@ -10,15 +10,13 @@
 //!   stage dependency cycle, or a generated input with no producer/stage owner
 //!   outside the shrink-only legacy ratchet) before any emit runs.
 //! - `Sort_Producers(Graph, Preferred)` returns a deterministic topological
-//!   producer order, preserving `Preferred` order among independent nodes and
-//!   always placing aggregate producers (for example `Maintain.Provenance`)
-//!   after every producer whose outputs they digest.
+//!   producer order, preserving `Preferred` order among independent nodes.
 //! - `Stages(Pipeline, Map)` returns the ordered typed stages for one pipeline
 //!   (`Export` or `Legacy`) derived from declared stage inputs/outputs; it
 //!   replaces hand-ordered stage lists in build callers.
 //! - Distinct-owner contract: `Build::Order` is the build-ordering owner
 //!   (`Land.BuildOrder/1`), not a second semantic stage table.
-//!   `Build::Pipeline` owns the 13 semantic build/regenerate/watch stages
+//!   `Build::Pipeline` owns the 10 semantic build/regenerate/watch stages
 //!   (`Stage` enum) and their checkpoints; `Build::Order` owns producer
 //!   dependency ordering and the Export/Legacy procedure stage sequences
 //!   (`Pipeline::{Export, Legacy}`) derived from declared selectors. The two
@@ -45,8 +43,7 @@
 //!   `Element/Mountain/tauri.conf.json` is refused, not masked.
 //! - `MUST` derive every edge from declarations or the ownership map except
 //!   allowlisted duplicate-producer read-modify-write paths; the only authored
-//!   facts are stage input/output selectors, stage read-only flags and the
-//!   aggregate-producer classification (`Maintain.Provenance`).
+//!   facts are stage input/output selectors and stage read-only flags.
 //! - `MUST NOT` write or emit anything; callers run `Check` before emit.
 //!
 //! ## Limits
@@ -258,10 +255,6 @@ struct Stage_Declaration {
 	From_Producers: bool,
 }
 
-/// Producers that digest every other producer's outputs and therefore run
-/// after every producer with declared outputs.
-const Aggregate_Producers: &[&str] = &["Maintain.Provenance"];
-
 /// Export build-order stage ids owned by `Pipeline::Export`, in declaration
 /// order. These are build-order procedure/scheduling ids, not
 /// `Build::Pipeline::Stage` ids; `Stage_Extract_Facts` and `Stage_Derive`
@@ -438,27 +431,6 @@ fn Build_From_Overlaps(
 					}
 				}
 			}
-		}
-	}
-
-	for Aggregate in Aggregate_Producers {
-		if !ID_Set.contains(*Aggregate) {
-			continue;
-		}
-
-		for From in &Map.Producers {
-			if From.ID.as_str() == *Aggregate || From.Outputs.is_empty() {
-				continue;
-			}
-
-			if let Some(Set) = Depends.get_mut(*Aggregate) {
-				Set.insert(From.ID.clone());
-			}
-
-			Edge_Artifacts
-				.entry((From.ID.clone(), Aggregate.to_string()))
-				.or_default()
-				.insert(String::from("<aggregate>"));
 		}
 	}
 

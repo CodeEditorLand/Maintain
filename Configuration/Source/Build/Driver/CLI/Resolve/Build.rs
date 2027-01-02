@@ -60,7 +60,7 @@ pub(crate) fn With_Supplied_Environment(
 		&Argument.Dependency,
 	);
 
-	let Context = crate::Build::Resolution::Plan::Resolve(
+	let Context = crate::Build::Resolution::Plan::Resolve::Fn(
 		&LandRoot,
 		Name,
 		&Plan_Overrides,

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Inputs` lists every direct input in fingerprint order: the five command
-//!   table files `Derivation::ReactorDescriptors::Derive_All` reads for its
+//!   table files `Derivation::ReactorDescriptors::Derive_All::Fn` reads for its
 //!   ReactorCommands/ReactorDomainCommands tables (Common channel table,
 //!   priority table, Store vocabulary module tree, both descriptor row tables)
 //!   and the two typed command enum declarations

@@ -1,4 +1,4 @@
-//! # CodegenSync::Sync::Run: the one entry point for the nine Sync artefacts
+//! # CodegenSync::Sync::Run: the one entry point for the Sync artefacts
 //!
 //! ## Contract
 //!
@@ -11,7 +11,10 @@
 //!   `Channel.Table.ts`) printed under the one `sync-channel-mirror` class. The
 //!   Sky channel mirror scans its channel rows before the pre-render probe
 //!   because they feed `ChannelEvent` and the warnings; a pre-render hit skips
-//!   only the `SkyChannels.ts` template fill.
+//!   only the `SkyChannels.ts` template fill. The twelve Rust carrier artefacts
+//!   splice Descriptor rows into their checked-in shells, self-stamp the
+//!   producer banner and are written verbatim through
+//!   `Hosted::File::WriteChanged::Fn` after the other artefacts.
 //! - `MUST` probe the pre-render cache for every artefact and render every miss
 //!   before the first write, so a failure in one generator leaves the tree
 //!   untouched (mechanism: all `Emit::Skip::Begin`/`Prepare` probes and miss
@@ -19,7 +22,10 @@
 //! - `MUST` keep the printed class order `sync-handlers`, `sync-channels`,
 //!   `sync-sky-events`, `sync-channel-mirror`, `sync-channel-event`,
 //!   `sync-channel-route`, `sync-defines`, `sync-channel-stub`,
-//!   `sync-discard-vocabulary` (mechanism: the `Show::Fn` order).
+//!   `sync-discard-vocabulary`, `sync-ipc-carrier-channel`,
+//!   `sync-ipc-carrier-sky-event`, `sync-ipc-carrier-priority`,
+//!   `sync-ipc-carrier-route`, `sync-ipc-command-rows` (mechanism: the
+//!   `Show::Fn` order).
 //! - `MUST` print the channel warnings after the artefact lines (mechanism:
 //!   `SkyChannel::Warn` after the `Show::Fn` calls).
 //! - `MUST NOT` write when `DryRun` is true (mechanism: `Emit::Write` receives

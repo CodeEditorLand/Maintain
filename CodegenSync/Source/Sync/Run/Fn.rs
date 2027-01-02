@@ -1,4 +1,4 @@
-//! # CodegenSync::Sync::Run::Fn: the one entry point for the nine Sync artefacts
+//! # CodegenSync::Sync::Run::Fn: the one entry point for the Sync artefacts
 //!
 //! ## Contract
 //!
@@ -9,6 +9,12 @@
 //!   and return whether any output changed. The channel mirror artefact owns
 //!   three output files (`Channel.ts`, `Channel.Constants.ts` and
 //!   `Channel.Table.ts`) printed under the one `sync-channel-mirror` class.
+//!   The twelve Rust carrier artefacts (`Channel.rs`, `SkyEvent.rs`,
+//!   `Priority.rs`, seven `Route/*.rs` const arrays and
+//!   `FileRows.rs`/`DomainRows.rs`) splice Descriptor rows into their
+//!   checked-in shells, self-stamp the producer banner and are written
+//!   verbatim through `Hosted::File::WriteChanged::Fn` after the other
+//!   artefacts so authored shell bytes are preserved.
 //! - Every artefact probes the shared `Hosted::Stage::Cache` through
 //!   `Emit::Skip::Begin` before rendering: the material is the canonical digest
 //!   of the source files or derived rows the artefact reads, the renderer
@@ -29,7 +35,10 @@
 //! - `MUST` keep the printed class order `sync-handlers`, `sync-channels`,
 //!   `sync-sky-events`, `sync-channel-mirror`, `sync-channel-event`,
 //!   `sync-channel-route`, `sync-defines`, `sync-channel-stub`,
-//!   `sync-discard-vocabulary` (mechanism: the `Show::Fn` order).
+//!   `sync-discard-vocabulary`, `sync-ipc-carrier-channel`,
+//!   `sync-ipc-carrier-sky-event`, `sync-ipc-carrier-priority`,
+//!   `sync-ipc-carrier-route`, `sync-ipc-command-rows` (mechanism: the
+//!   `Show::Fn` order).
 //! - `MUST` print the channel warnings after the artefact lines (mechanism:
 //!   `SkyChannel::Warn` after the `Show::Fn` calls).
 //! - `MUST NOT` write when `DryRun` is true (mechanism: `Emit::Write` receives
@@ -68,6 +77,8 @@ enum Render_Task {
 	Define,
 
 	Discard,
+
+	Carrier,
 }
 
 /// One rendered Sync artefact or channel plan.
@@ -87,6 +98,8 @@ enum Rendered {
 	Define(String),
 
 	Discard(String),
+
+	Carrier(Carrier::Output::CarrierOutputRow),
 }
 
 /// One artefact prepared before the first write.
@@ -147,6 +160,59 @@ fn Emit_Prepared(
 			Ticket.Record(DryRun);
 
 			Ok(Emitted)
+		},
+	}
+}
+
+/// Write one prepared carrier verbatim through `Hosted::File::WriteChanged::Fn`
+/// (or compare without writing on a dry run) and record its pre-render marker
+/// on a real run.
+fn Emit_Prepared_Verbatim(
+	At: PathBuf,
+
+	Decision: Emit::Skip::Decision,
+
+	Text: String,
+
+	DryRun: bool,
+
+	Label: &str,
+) -> ErrorResultType<::Generator::Codegen::Engine::Emit::Struct::EngineEmit> {
+	match Decision {
+		Emit::Skip::Decision::Hit => {
+			Ok(::Generator::Codegen::Engine::Emit::Struct::EngineEmit {
+				Path: At,
+
+				Changed: false,
+			})
+		},
+
+		Emit::Skip::Decision::Miss(Ticket) => {
+			if DryRun {
+				let Changed =
+					!Hosted::File::Same::Text(&At, &Text).unwrap_or(false);
+
+				return Ok(
+					::Generator::Codegen::Engine::Emit::Struct::EngineEmit {
+						Path: At,
+
+						Changed,
+					},
+				);
+			}
+
+			let Changed = Hosted::File::WriteChanged::Fn(&At, &Text)
+				.map_err(|Why| {
+					RuntimeErrorEnum::Manifest(format!("{Label}: {Why}"))
+				})?;
+
+			Ticket.Record(false);
+
+			Ok(::Generator::Codegen::Engine::Emit::Struct::EngineEmit {
+				Path: At,
+
+				Changed,
+			})
 		},
 	}
 }
@@ -246,24 +312,11 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		Descriptor_Material.as_str(),
 	]);
 
-	let SkyEvent_Material = Emit::Skip::Digest_Material(&[
-		&Emit::Skip::Digest_File(
-			&LandRoot.join(::DeriveChannel::SkyEvent::Constants::Source::Const),
-		),
-		Descriptor_Material.as_str(),
-	]);
+	let SkyEvent_Material = Descriptor_Material.clone();
 
-	let Channel_Material = Emit::Skip::Digest_Material(&[
-		&Emit::Skip::Digest_File(
-			&LandRoot.join(Channel::Constants::Source::Const),
-		),
-		Descriptor_Material.as_str(),
-	]);
+	let Channel_Material = Descriptor_Material.clone();
 
-	let Route_Material = Emit::Skip::Digest_File(
-		&LandRoot
-			.join(::DeriveChannel::Channel::Route::Constants::Source::Const),
-	);
+	let Route_Material = Descriptor_Material.clone();
 
 	let Define_Material = Emit::Skip::Digest_File(
 		&LandRoot.join(Define::Constants::Source::Const),
@@ -301,12 +354,6 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 	let ChannelEvent_Material = Emit::Skip::Digest_Material(&[
 		&Emit::Skip::Digest_Rows("sync-channel-event", &SkyChannelRows),
-		&Emit::Skip::Digest_File(
-			&LandRoot.join(ChannelEvent::Constants::ChannelSource::Const),
-		),
-		&Emit::Skip::Digest_File(
-			&LandRoot.join(ChannelEvent::Constants::SkyEventSource::Const),
-		),
 		Descriptor_Material.as_str(),
 	]);
 
@@ -410,6 +457,38 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		&Discard_Material,
 	);
 
+	let Carrier_Paths = [
+		Carrier::Constants::Channel_Destination,
+		Carrier::Constants::SkyEvent_Destination,
+		Carrier::Constants::Priority_Destination,
+		Carrier::Constants::Alias_Destination,
+		Carrier::Constants::Predicate_Destination,
+		Carrier::Constants::Tier_Destination,
+		Carrier::Constants::Swallow_Destination,
+		Carrier::Constants::StockChannel_Destination,
+		Carrier::Constants::DisabledWire_Destination,
+		Carrier::Constants::Pinned_Destination,
+		Carrier::Constants::FileRows_Destination,
+		Carrier::Constants::DomainRows_Destination,
+	];
+
+	let Carrier_Decisions: Vec<Emit::Skip::Decision> = Carrier_Paths
+		.iter()
+		.map(|Relative| {
+			Emit::Skip::Begin(
+				LandRoot,
+				&LandRoot.join(*Relative),
+				super::Constants::Producer::Const,
+				Carrier::Constants::Renderer,
+				&Descriptor_Material,
+			)
+		})
+		.collect();
+
+	let Carrier_Needs_Render = Carrier_Decisions
+		.iter()
+		.any(|Each| matches!(Each, Emit::Skip::Decision::Miss(_)));
+
 	let mut Tasks: Vec<Render_Task> = Vec::new();
 
 	if matches!(&SkyChannel_Decision, Emit::Skip::Decision::Miss(_)) {
@@ -442,6 +521,10 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 	if matches!(&Discard_Decision, Emit::Skip::Decision::Miss(_)) {
 		Tasks.push(Render_Task::Discard);
+	}
+
+	if Carrier_Needs_Render {
+		Tasks.push(Render_Task::Carrier);
 	}
 
 	let Rendered: Vec<Rendered> = ::Runtime::Pool::Ordered::Fn::Fn(
@@ -485,6 +568,10 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 				Render_Task::Discard => {
 					Ok(Rendered::Discard(Discard::Fn::Fn(LandRoot)?.Text))
 				},
+
+				Render_Task::Carrier => {
+					Ok(Rendered::Carrier(Carrier::Fn::Fn(LandRoot)?))
+				},
 			}
 		},
 	)?;
@@ -509,6 +596,8 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 	let mut Discard_Text = String::new();
 
+	let mut Carrier_Plan: Option<Carrier::Output::CarrierOutputRow> = None;
+
 	for Each in Rendered {
 		match Each {
 			Rendered::SkyChannel(Text) => SkyChannel_Text = Text,
@@ -532,8 +621,31 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 			Rendered::Define(Text) => Define_Text = Text,
 
 			Rendered::Discard(Text) => Discard_Text = Text,
+
+			Rendered::Carrier(Plan) => Carrier_Plan = Some(Plan),
 		}
 	}
+
+	let Carrier_Plan = match Carrier_Plan {
+		Some(Plan) => Plan,
+
+		None => Carrier::Output::CarrierOutputRow::Empty(),
+	};
+
+	let Carrier_Texts = [
+		Carrier_Plan.Channel.Text,
+		Carrier_Plan.SkyEvent.Text,
+		Carrier_Plan.Priority.Text,
+		Carrier_Plan.Alias.Text,
+		Carrier_Plan.Predicate.Text,
+		Carrier_Plan.Tier.Text,
+		Carrier_Plan.Swallow.Text,
+		Carrier_Plan.StockChannel.Text,
+		Carrier_Plan.DisabledWire.Text,
+		Carrier_Plan.Pinned.Text,
+		Carrier_Plan.FileRows.Text,
+		Carrier_Plan.DomainRows.Text,
+	];
 
 	// Every artefact is rendered above before the first write below.
 	let HandlerEmit = Emit_Prepared(
@@ -602,6 +714,24 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		DryRun,
 	)?;
 
+	let mut Carrier_Emits: Vec<
+		::Generator::Codegen::Engine::Emit::Struct::EngineEmit,
+	> = Vec::with_capacity(Carrier_Paths.len());
+
+	for ((Relative, Decision), Text) in Carrier_Paths
+		.iter()
+		.zip(Carrier_Decisions.into_iter())
+		.zip(Carrier_Texts.into_iter())
+	{
+		Carrier_Emits.push(Emit_Prepared_Verbatim(
+			LandRoot.join(*Relative),
+			Decision,
+			Text,
+			DryRun,
+			Relative,
+		)?);
+	}
+
 	let HandlerChanged = Show::Fn("sync-handlers", &[HandlerEmit]);
 
 	let ChannelChanged = Show::Fn("sync-channels", &[SkyChannelEmit]);
@@ -622,6 +752,21 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 	let DiscardChanged = Show::Fn("sync-discard-vocabulary", &[DiscardEmit]);
 
+	let ChannelCarrierChanged =
+		Show::Fn("sync-ipc-carrier-channel", &Carrier_Emits[0..1]);
+
+	let SkyEventCarrierChanged =
+		Show::Fn("sync-ipc-carrier-sky-event", &Carrier_Emits[1..2]);
+
+	let PriorityCarrierChanged =
+		Show::Fn("sync-ipc-carrier-priority", &Carrier_Emits[2..3]);
+
+	let RouteCarrierChanged =
+		Show::Fn("sync-ipc-carrier-route", &Carrier_Emits[3..10]);
+
+	let CommandRowsChanged =
+		Show::Fn("sync-ipc-command-rows", &Carrier_Emits[10..12]);
+
 	SkyChannel::Warn::Fn(&SkyChannelRows);
 
 	Ok(HandlerChanged
@@ -631,17 +776,22 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		|| ChannelEventChanged
 		|| RouteChanged
 		|| DefineChanged
-		|| DiscardChanged)
+		|| DiscardChanged
+		|| ChannelCarrierChanged
+		|| SkyEventCarrierChanged
+		|| PriorityCarrierChanged
+		|| RouteCarrierChanged
+		|| CommandRowsChanged)
 }
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use ::Generator::{
 	Codegen::Engine::{Emit, Show},
-	Runtime::Error::Result::ErrorResultType,
+	Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum},
 };
 
 use super::super::{
-	Registry::{Channel, ChannelEvent, SkyChannel, SkyEvent},
+	Registry::{Carrier, Channel, ChannelEvent, SkyChannel, SkyEvent},
 	Vocabulary::{Define, Discard, Handler},
 };

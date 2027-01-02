@@ -6,11 +6,11 @@ fn ScenarioOutcomesFoldRunnerErrorsIntoScenarioGateOutcomes() {
 	let Root = Repo_Root();
 
 	assert!(
-		LibraryMaintain::Build::Watch::Scenario_Outcomes(&Root, &[], false)
+		LibraryMaintain::Build::Watch::Scenario_Outcomes::Fn(&Root, &[], false)
 			.is_empty()
 	);
 
-	let Outcomes = LibraryMaintain::Build::Watch::Scenario_Outcomes(
+	let Outcomes = LibraryMaintain::Build::Watch::Scenario_Outcomes::Fn(
 		&Root,
 		&[String::from("unknown-watch-scenario")],
 		true,

@@ -1,7 +1,7 @@
 //! # Test::Watch::Support::Gate_Plan: build the watch plan for a changed Gate.rs path.
 
 /// Build the watch plan for a changed Gate.rs path.
-pub(crate) fn Fn(Root: &Path) -> LibraryMaintain::Build::Watch::Plan {
+pub(crate) fn Fn(Root: &Path) -> LibraryMaintain::Build::Watch::Plan::Struct {
 	Map(
 		Root,
 		&Batch::From_Paths(
@@ -14,4 +14,4 @@ pub(crate) fn Fn(Root: &Path) -> LibraryMaintain::Build::Watch::Plan {
 
 use std::path::Path;
 
-use LibraryMaintain::Build::Watch::{Batch, Map};
+use LibraryMaintain::Build::Watch::{Batch::Struct as Batch, Map::Fn as Map};

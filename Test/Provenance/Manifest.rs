@@ -6,8 +6,7 @@
 //!   `AnnotatedDeclaredInputMatchesCleanedRecordedPath`,
 //!   `CheckReportsStaleDriftedMissingAndHeaderFindings`,
 //!   `HostedProvenanceParsesVersionedBanners`, `ManifestCoversEveryLedgerRow`,
-//!   `ParallelManifestAndCheckMatchSequentialPasses`,
-//!   `ProvenanceDomainIsCatalogued`.
+//!   `ParallelManifestAndCheckMatchSequentialPasses`.
 //!
 //! ## Limits
 //!
@@ -28,5 +27,3 @@ pub mod ManifestCoversEveryLedgerRow;
 #[path = "Manifest/ParallelManifestAndCheckMatchSequentialPasses.rs"]
 pub mod ParallelManifestAndCheckMatchSequentialPasses;
 
-#[path = "Manifest/ProvenanceDomainIsCatalogued.rs"]
-pub mod ProvenanceDomainIsCatalogued;

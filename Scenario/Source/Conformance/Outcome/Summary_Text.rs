@@ -18,4 +18,4 @@ pub fn Fn(Outcome: &Outcome) -> String {
 
 use std::fmt::Write as _;
 
-use crate::Assertion::Outcome;
+use crate::Assertion::Outcome::Struct as Outcome;

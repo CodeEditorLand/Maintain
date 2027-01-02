@@ -15,8 +15,8 @@
 //!   inherit an active full/release bypass scope through
 //!   `Incremental::Bypass_Scope::Inherit` (and the proactor receives
 //!   `No_Cache`), so nested verification caches never reuse or record during
-//!   full runs. `--Update_Baseline` runs stay sequential because their ratchet
-//!   writers own shared baseline files.
+//!   full runs. `--Update_Baseline` runs stay sequential and bypass incremental
+//!   reuse; no retained validator currently writes a ratchet baseline.
 //! - `Incremental`: the shared verification-outcome cache over the existing
 //!   `Hosted::Stage::Cache`; `Run` and `Proactor::Run_Registry` both call
 //!   `Incremental::Run_Validator`, which replays an exact cached passing report
@@ -60,16 +60,16 @@
 //!   from `Build::Pipeline::Affected`, shards from `Store::Shard` through
 //!   `Shard`, and the compact typed graph rows persist through
 //!   `Hosted::Stage::Cache` (`Impact::Persist`/`Impact::Load`).
-//! - `MUST` keep every validator read-only unless `--UpdateBaseline` (ratchet
-//!   baseline) is set; the baseline owners are the only writers (mechanism:
-//!   The ratchet baseline writers own the only
-//!   `Write_JSON` calls).
+//! - `MUST` keep every retained validator read-only; no retained validator
+//!   currently writes a ratchet baseline (the former `Validate/Baseline/*.json`
+//!   files were removed with the scrapped validators). The generic
+//!   `--UpdateBaseline` runner option stays sequential and bypasses reuse.
 //! - `MUST` reuse the repository's real parsers: `toml`, `serde_json`, `syn`
 //!   and the shared OXC `Syntactic::TypeScript::Parse::File` boundary; no
 //!   validator pattern-matches source text where a parser answers.
 //! - `MUST NOT` duplicate the Node `Script/Validate/**` scripts: they were
-//!   removed when this module landed; the baseline data now lives under
-//!   `Element/Maintain/Configuration/Validate/Baseline`.
+//!   removed when this module landed. Only the harness configuration
+//!   `Element/Maintain/Configuration/Validate/Derivations.json` remains.
 //!
 //! ## Limits
 //!
