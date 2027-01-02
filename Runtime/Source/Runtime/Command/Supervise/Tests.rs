@@ -160,12 +160,12 @@ fn Supervises_A_Child_That_Exits_On_Its_Own() {
 
 	let Policy = Bounds();
 
-	let Spawn = || -> Result<Hosted::Process::Child, Hosted::Process::Error> {
+	let Spawn = || -> Result<Hosted::Process::Child::Child, Hosted::Process::Error::Error> {
 		let Specification = if cfg!(windows) {
-			Hosted::Process::Specification::New("cmd")
+			Hosted::Process::Specification::Specification::New("cmd")
 				.With_Arguments(["/C", "exit", "0"])
 		} else {
-			Hosted::Process::Specification::New("sh")
+			Hosted::Process::Specification::Specification::New("sh")
 				.With_Arguments(["-c", "exit 0"])
 		};
 

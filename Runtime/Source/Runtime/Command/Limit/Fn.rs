@@ -35,12 +35,12 @@ pub fn Fn(
 ) -> ErrorResultType<CommandOutputRow> {
 	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
-	let mut Specification = Hosted::Process::Specification::New(&Resolved)
+	let mut Specification = Hosted::Process::Specification::Specification::New(&Resolved)
 		.With_Arguments(Args.iter().copied())
 		.With_WorkingDirectory(CWD)
 		.With_OutputLimit(usize::MAX);
 
-	Specification.Stdin = Hosted::Process::Stdin::Null;
+	Specification.Stdin = Hosted::Process::Stdin::Stdin::Null;
 
 	if crate::Shell::Resolve::Present::Fn() {
 		Specification.Environment.push((
@@ -59,25 +59,25 @@ pub fn Fn(
 	)
 	.map_err(|Why| {
 		let Message = match Why {
-			Hosted::Process::Error::Spawn { Message, .. }
-			| Hosted::Process::Error::Wait { Message }
-			| Hosted::Process::Error::Runtime { Message } => Message,
+			Hosted::Process::Error::Error::Spawn { Message, .. }
+			| Hosted::Process::Error::Error::Wait { Message }
+			| Hosted::Process::Error::Error::Runtime { Message } => Message,
 		};
 
 		RuntimeErrorEnum::Command(format!("{}: {}", Resolved, Message))
 	})?;
 
 	match Outcome.Status {
-		Hosted::Process::Status::Exited => {},
+		Hosted::Process::Status::Status::Exited => {},
 
-		Hosted::Process::Status::TimedOut => {
+		Hosted::Process::Status::Status::TimedOut => {
 			return Err(RuntimeErrorEnum::Command(format!(
 				"{}: timed out after {}s",
 				Resolved, Seconds
 			)));
 		},
 
-		Hosted::Process::Status::Cancelled => {
+		Hosted::Process::Status::Status::Cancelled => {
 			return Err(RuntimeErrorEnum::Command(format!(
 				"{}: cancelled",
 				Resolved

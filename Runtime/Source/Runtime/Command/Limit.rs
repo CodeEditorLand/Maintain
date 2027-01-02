@@ -14,7 +14,7 @@
 //!   readers).
 //! - `MUST` kill and reap a child that passes the deadline and return
 //!   `Err(Enum::Command)` naming the program and timeout (mechanism:
-//!   `Hosted::Process::Status::TimedOut` mapped to the legacy message).
+//!   `Hosted::Process::Status::Status::TimedOut` mapped to the legacy message).
 //! - `MUST` return `Err(Enum::Command)` only when the program cannot be
 //!   spawned, waiting fails or the deadline expires; a non-zero exit is
 //!   returned as `Code` (mechanism: `Result` and `Output::CommandOutputRow`).

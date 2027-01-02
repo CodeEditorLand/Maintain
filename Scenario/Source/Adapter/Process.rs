@@ -22,7 +22,7 @@
 //!   redirected to the given run-scoped log files when provided through
 //!   `Hosted::Execution::Spawn::Thread` log pumps (null otherwise).
 //! - `Owned::Terminate`: terminates the owned tree through
-//!   `Hosted::Process::Child::Terminate`, polls `Child::Try_Wait` until the
+//!   `Hosted::Process::Child::Child::Terminate`, polls `Child::Try_Wait` until the
 //!   direct child settles and joins the log pumps; `Drop` calls it.
 //! - `MUST` use the shared `Hosted` owners; this module declares no process
 //!   cleanup of its own and never shells out to `taskkill`.
@@ -71,7 +71,7 @@ pub fn Run(
 
 	Timeout: Option<Duration>,
 ) -> Result<Completed, String> {
-	let mut Specification = Hosted::Process::Specification::New(Program);
+	let mut Specification = Hosted::Process::Specification::Specification::New(Program);
 
 	Specification.Arguments = Arguments.to_vec();
 
@@ -88,11 +88,11 @@ pub fn Run(
 		.map_err(|Error| format!("process {}: {Error}", Program.display()))?;
 
 	let Status = match Outcome.Status {
-		Hosted::Process::Status::Exited => "Exited",
+		Hosted::Process::Status::Status::Exited => "Exited",
 
-		Hosted::Process::Status::TimedOut => "TimedOut",
+		Hosted::Process::Status::Status::TimedOut => "TimedOut",
 
-		Hosted::Process::Status::Cancelled => "Cancelled",
+		Hosted::Process::Status::Status::Cancelled => "Cancelled",
 	};
 
 	Ok(Completed {
@@ -116,7 +116,7 @@ pub struct Owned {
 
 	PID: u32,
 
-	Child: Hosted::Process::Child,
+	Child: Hosted::Process::Child::Child,
 
 	Log_Threads: Vec<std::thread::JoinHandle<()>>,
 }
@@ -160,7 +160,7 @@ impl Owned {
 			None => None,
 		};
 
-		let mut Specification = Hosted::Process::Specification::New(Program);
+		let mut Specification = Hosted::Process::Specification::Specification::New(Program);
 
 		Specification.Arguments = Arguments.to_vec();
 
@@ -173,18 +173,18 @@ impl Owned {
 
 		Specification.Environment = Environment.to_vec();
 
-		Specification.Stdin = Hosted::Process::Stdin::Null;
+		Specification.Stdin = Hosted::Process::Stdin::Stdin::Null;
 
 		Specification.Stdout = if Stdout_File.is_some() {
-			Hosted::Process::Output::Capture
+			Hosted::Process::Output::Output::Capture
 		} else {
-			Hosted::Process::Output::Null
+			Hosted::Process::Output::Output::Null
 		};
 
 		Specification.Stderr = if Stderr_File.is_some() {
-			Hosted::Process::Output::Capture
+			Hosted::Process::Output::Output::Capture
 		} else {
-			Hosted::Process::Output::Null
+			Hosted::Process::Output::Output::Null
 		};
 
 		Specification.KillGrace = Grace;

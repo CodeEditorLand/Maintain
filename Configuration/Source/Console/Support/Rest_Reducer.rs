@@ -39,7 +39,7 @@ pub fn Fn(ID: &str) -> Result<String, String> {
 			String::from("no Rest binary under Target/debug or Target/release")
 		})?;
 
-	let Specification = Hosted::Process::Specification::New(Binary.clone())
+	let Specification = Hosted::Process::Specification::Specification::New(Binary.clone())
 		.With_Arguments([Verb]);
 
 	let Cancel = Hosted::Process::Cancellation::New();

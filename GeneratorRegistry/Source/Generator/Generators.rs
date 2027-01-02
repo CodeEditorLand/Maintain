@@ -2534,6 +2534,84 @@ pub fn Fn() -> &'static [Generator] {
 
 			Language: Language::Rust,
 		},
+		Generator {
+			ID: "Maintain.Codegen.TypeScriptMirror",
+
+			Owner: "Maintain",
+
+			Producer: "Maintain Codegen TypeScriptMirror",
+
+			Source: "Element/Maintain/CodegenTypeScriptMirror/Source/TypeScriptMirror.rs",
+
+			Version: "1.0.0",
+
+			Schema: "Land.Codegen.TypeScriptMirror/1",
+
+			Certificate: "",
+
+			Regen: "cargo run -q -p Maintain -- Codegen TypeScriptMirror",
+
+			Policy: "CheckedIn",
+
+			Certificate_Policy: "GateOnly",
+
+			Status: "Registered",
+
+			Inputs: &[
+				"Substrate/Carrier/Source/Library.rs",
+				"Substrate/Carrier/Source/ClosedFamilyModel.rs",
+				"Substrate/Carrier/Source/ContainerSchema.rs",
+				"Substrate/Carrier/Source/CarrierModel.rs",
+				"Substrate/Carrier/Source/RelationModel.rs",
+				"Substrate/Carrier/Source/PlaceholderModel.rs",
+				"Substrate/Carrier/Source/MeasureModel.rs",
+				"Substrate/Carrier/Source/Ontology/Classification.rs",
+				"Substrate/Carrier/Source/Ontology/Capabilities.rs",
+				"Substrate/Carrier/Source/Ontology/Descriptor.rs",
+				"Substrate/Carrier/Source/Ontology/Relations.rs",
+				"Substrate/Carrier/Source/Mirror",
+			],
+
+			Outputs: &[
+				"Element/Common/TypeScript/Interface/Container.ts",
+				"Element/Common/TypeScript/Interface/Container/Atom.ts",
+				"Element/Common/TypeScript/Interface/Container/Carrier.ts",
+				"Element/Common/TypeScript/Interface/Container/Channel.ts",
+				"Element/Common/TypeScript/Interface/Container/Container.ts",
+				"Element/Common/TypeScript/Interface/Container/Entity.ts",
+				"Element/Common/TypeScript/Interface/Container/Facet.ts",
+				"Element/Common/TypeScript/Interface/Container/Graph.ts",
+				"Element/Common/TypeScript/Interface/Container/Kind.ts",
+				"Element/Common/TypeScript/Interface/Container/Link.ts",
+				"Element/Common/TypeScript/Interface/Container/Measurement.ts",
+				"Element/Common/TypeScript/Interface/Container/Placeholder.ts",
+				"Element/Common/TypeScript/Interface/Ontology.ts",
+				"Element/Common/TypeScript/Interface/Ontology/Capabilities.ts",
+				"Element/Common/TypeScript/Interface/Ontology/Classification.ts",
+				"Element/Common/TypeScript/Interface/Ontology/Descriptor.ts",
+				"Element/Common/TypeScript/Interface/Ontology/Identity.ts",
+				"Element/Common/TypeScript/Interface/Ontology/Instances.ts",
+				"Element/Common/TypeScript/Interface/Ontology/Registry.ts",
+				"Element/Common/TypeScript/Interface/Ontology/Relations.ts",
+				"Element/Common/TypeScript/Interface/Ontology/UniversalType.ts",
+				"Element/Common/TypeScript/Interface/Ontology/Validation.ts",
+			],
+
+			Renderer: "Syntactic",
+
+			Gate: "CodegenCheck",
+
+			Verb: "TypeScriptMirror",
+
+			Renderers: &[
+				"Element/Maintain/CodegenTypeScriptMirror/Source/TypeScriptMirror.rs",
+				"Element/Maintain/CodegenTypeScriptMirror/Source/TypeScriptMirror/Render.rs",
+			],
+
+			Mechanism: Mechanism::Syntactic,
+
+			Language: Language::TypeScript,
+		},
 	];
 
 	static RESOLVED: std::sync::OnceLock<Vec<Generator>> =

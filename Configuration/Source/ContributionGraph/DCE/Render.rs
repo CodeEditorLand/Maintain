@@ -19,7 +19,10 @@
 //!
 //! - The table is data only: the keep/blank decision over the compiled tree is
 //!   Rest's `Disable::Liveness::Guard`, which is why `ELIGIBLE` is advisory
-//!   until the guard runs.
+//!   until the guard runs. Owner/regeneration is `Maintain.ContributionGraph`
+//!   (`cargo run -q -p Maintain -- ContributionGraph Emit`); the packed
+//!   projection is compiled into Rest and is not a `Store::Derived`/redb
+//!   lookup.
 
 use bbtree::unsync::BBTreeMap;
 

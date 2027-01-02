@@ -45,7 +45,7 @@ impl RecordClient {
 			},
 		}
 
-		let mut Specification = Hosted::Process::Specification::New(&self.Tool)
+		let mut Specification = Hosted::Process::Specification::Specification::New(&self.Tool)
 			.With_Arguments([
 				String::from("Exchange"),
 				String::from("--Editor"),
@@ -56,11 +56,11 @@ impl RecordClient {
 				self.Store.to_string_lossy().into_owned(),
 			])
 			.With_OutputLimit(usize::MAX)
-			.With_Stderr(Hosted::Process::Output::Inherit);
+			.With_Stderr(Hosted::Process::Output::Output::Inherit);
 
 		// The child reads to EOF before answering. No shell, no nested Cargo
 		// and no arbitrary command ever reaches the host.
-		Specification.Stdin = Hosted::Process::Stdin::Bytes(Bytes);
+		Specification.Stdin = Hosted::Process::Stdin::Stdin::Bytes(Bytes);
 
 		let Outcome = Hosted::Process::Run::Block(
 			&Specification,
@@ -68,12 +68,12 @@ impl RecordClient {
 		)
 		.map_err(|Why| {
 			match Why {
-				Hosted::Process::Error::Spawn { Message, .. } => {
+				Hosted::Process::Error::Error::Spawn { Message, .. } => {
 					format!("cannot start {}: {}", self.Tool.display(), Message)
 				},
 
-				Hosted::Process::Error::Wait { Message }
-				| Hosted::Process::Error::Runtime { Message } => Message,
+				Hosted::Process::Error::Error::Wait { Message }
+				| Hosted::Process::Error::Error::Runtime { Message } => Message,
 			}
 		})?;
 

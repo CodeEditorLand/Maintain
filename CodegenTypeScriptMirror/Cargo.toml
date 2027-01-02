@@ -29,3 +29,8 @@ CodegenOutput = { workspace = true }
 Generator = { workspace = true }
 Runtime = { workspace = true }
 Syntactic = { workspace = true }
+
+# Tests live under Test/ (not Cargo's default tests/), so the target is declared here.
+[[test]]
+name = "Mirror"
+path = "Test/Mirror.rs"

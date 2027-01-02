@@ -783,7 +783,7 @@ fn Git(Root: &Path, Fork: &str, Args: &[&str]) -> Option<String> {
 
 	Arguments.extend(Args.iter().map(|Each| String::from(*Each)));
 
-	let Specification = Hosted::Process::Specification::New("git")
+	let Specification = Hosted::Process::Specification::Specification::New("git")
 		.With_Arguments(Arguments)
 		.With_OutputLimit(usize::MAX);
 

@@ -84,6 +84,7 @@ CodegenSkyBridgeAdapters = { workspace = true }
 CodegenSync = { workspace = true }
 CodegenTier = { workspace = true }
 CodegenTransport = { workspace = true }
+CodegenTypeScriptMirror = { workspace = true }
 CodegenTerminalRegistry = { workspace = true }
 CodegenURISchemeRegistry = { workspace = true }
 CodegenValueConverters = { workspace = true }

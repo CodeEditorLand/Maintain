@@ -12,7 +12,7 @@
 /// process is excluded so a Maintain invocation does not refuse on itself.
 #[cfg(windows)]
 pub(super) fn Fn() -> Vec<String> {
-	let Specification = Hosted::Process::Specification::New("tasklist")
+	let Specification = Hosted::Process::Specification::Specification::New("tasklist")
 		.With_Arguments(["/FO", "CSV", "/NH"])
 		.With_OutputLimit(usize::MAX);
 
@@ -33,7 +33,7 @@ pub(super) fn Fn() -> Vec<String> {
 pub(super) fn Fn() -> Vec<String> {
 	let OwnPID = std::process::id();
 
-	let Specification = Hosted::Process::Specification::New("ps")
+	let Specification = Hosted::Process::Specification::Specification::New("ps")
 		.With_Arguments(["-A", "-o", "pid=,comm="])
 		.With_OutputLimit(usize::MAX);
 

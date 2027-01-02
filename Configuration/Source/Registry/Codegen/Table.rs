@@ -138,4 +138,6 @@ Define_Codegen_Verb_Table! {
 		Route, "Route", "Emit Cocoon's route-policy table and Wind's route catalog and presets from the Common route table.", Some(25), "", Route,
 
 		WindBridge, "WindBridge", "Emit the Wind bridge tile and redirect projections from the Common WindBridge schema.", Some(28), "", WindBridge,
+
+		TypeScriptMirror, "TypeScriptMirror", "Emit the typed TypeScript Container/Ontology interface mirrors from the Carrier Mirror owner.", Some(29), "", TypeScriptMirror,
 }

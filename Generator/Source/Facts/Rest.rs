@@ -31,12 +31,12 @@ use std::{
 
 use Hosted::Process::{
 	Cancellation,
-	Outcome as Process_Outcome,
-	Output,
+	Outcome::Outcome as Process_Outcome,
+	Output::Output,
 	Run as Process_Run,
-	Specification,
-	Status,
-	Stdin,
+	Specification::Specification,
+	Status::Status,
+	Stdin::Stdin,
 };
 
 /// Interval between cancellation-flag checks while a cancellable run is active.

@@ -523,13 +523,13 @@ pub fn Fn(Argument: &BuildArgument) -> Result<(), BuildError> {
 		None => {},
 	}
 
-	let Specification = Hosted::Process::Specification::New(Program)
+	let Specification = Hosted::Process::Specification::Specification::New(Program)
 		.With_Arguments(Arguments)
 		.With_WorkingDirectory(env::current_dir()?)
 		.With_Environment(Extra)
-		.With_Stdin(Hosted::Process::Stdin::Inherit)
-		.With_Stdout(Hosted::Process::Output::Inherit)
-		.With_Stderr(Hosted::Process::Output::Inherit);
+		.With_Stdin(Hosted::Process::Stdin::Stdin::Inherit)
+		.With_Stdout(Hosted::Process::Output::Output::Inherit)
+		.With_Stderr(Hosted::Process::Output::Output::Inherit);
 
 	Report::Detail(
 		Word::Note,
@@ -542,9 +542,9 @@ pub fn Fn(Argument: &BuildArgument) -> Result<(), BuildError> {
 	)
 	.map_err(|Why| {
 		let Message = match Why {
-			Hosted::Process::Error::Spawn { Message, .. }
-			| Hosted::Process::Error::Wait { Message }
-			| Hosted::Process::Error::Runtime { Message } => Message,
+			Hosted::Process::Error::Error::Spawn { Message, .. }
+			| Hosted::Process::Error::Error::Wait { Message }
+			| Hosted::Process::Error::Error::Runtime { Message } => Message,
 		};
 
 		BuildError::IO(std::io::Error::other(Message))

@@ -44,13 +44,13 @@ pub fn Fn(
 ) -> ErrorResultType<CommandOutputRow> {
 	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
-	let mut Specification = Hosted::Process::Specification::New(&Resolved)
+	let mut Specification = Hosted::Process::Specification::Specification::New(&Resolved)
 		.With_Arguments(Args.iter().copied())
 		.With_WorkingDirectory(CWD)
 		.With_OutputLimit(usize::MAX);
 
 	Specification.Stdin =
-		Hosted::Process::Stdin::Bytes(Input.as_bytes().to_vec());
+		Hosted::Process::Stdin::Stdin::Bytes(Input.as_bytes().to_vec());
 
 	if crate::Shell::Resolve::Present::Fn() {
 		Specification.Environment.push((
@@ -65,9 +65,9 @@ pub fn Fn(
 	)
 	.map_err(|Why| {
 		let Message = match Why {
-			Hosted::Process::Error::Spawn { Message, .. }
-			| Hosted::Process::Error::Wait { Message }
-			| Hosted::Process::Error::Runtime { Message } => Message,
+			Hosted::Process::Error::Error::Spawn { Message, .. }
+			| Hosted::Process::Error::Error::Wait { Message }
+			| Hosted::Process::Error::Error::Runtime { Message } => Message,
 		};
 
 		RuntimeErrorEnum::Command(format!("{}: {}", Resolved, Message))

@@ -23,6 +23,14 @@
 //!   graph facts and compiled profile descriptors, validate it, render the
 //!   table and write `Element/Rest/Configuration/Generated/ContributionLiveness.rs`
 //!   write-if-changed.
+//! - Ownership: GeneratorRegistry row `Maintain.ContributionGraph` owns the
+//!   output (`Regen = "cargo run -q -p Maintain -- ContributionGraph Emit"`,
+//!   `Gate = "derivations"`); the table is a bounded compile-time projection
+//!   (packed shared string pool + positional columns, High candidates only)
+//!   compiled into Rest by `Disable::Liveness::Table`. There is no
+//!   `Store::Derived` kind or runtime redb reader for the plan; Rest's guard
+//!   runs per compiled tree at build time and `Plan` is bound to the graph and
+//!   profile digests, so this stays a generated compile-time table.
 //!
 //! ## Limits
 //!

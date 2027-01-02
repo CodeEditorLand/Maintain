@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Spawn, Generation, Policy) -> Result<Hosted::Process::Outcome,
-//!   Hosted::Process::Error>`: spawn once through the caller's closure
-//!   returning a `Hosted::Process::Child`; while the child runs, poll
+//! - `Fn(Spawn, Generation, Policy) -> Result<Hosted::Process::Outcome::Outcome,
+//!   Hosted::Process::Error::Error>`: spawn once through the caller's closure
+//!   returning a `Hosted::Process::Child::Child`; while the child runs, poll
 //!   `Generation`; when it advances, wait out the debounce quiet period,
 //!   terminate the old child tree and spawn a replacement; return the settled
 //!   outcome of the child that finally exits on its own. Debounce and
@@ -21,11 +21,11 @@
 //!   replacement (mechanism: the `Deadline` loop in the `Restart` arm).
 //! - `MUST` terminate the running owned child tree when the supervisor leaves
 //!   scope, so no orphan outlives the run (mechanism: `Guard::drop` calling
-//!   `Hosted::Process::Child::Terminate`).
+//!   `Hosted::Process::Child::Child::Terminate`).
 //!
 //! ## Limits
 //!
-//! - Termination is the `Hosted::Process::Child::Terminate` owned tree kill;
+//! - Termination is the `Hosted::Process::Child::Child::Terminate` owned tree kill;
 //!   descendants that leave the process group or are re-parented are outside
 //!   the tree definition.
 //! - The generation counter is the only trigger; there is no native filesystem
@@ -57,9 +57,9 @@ pub fn Fn<F>(
 	Generation: &AtomicU64,
 
 	Policy: &Policy::SupervisePolicy,
-) -> Result<Hosted::Process::Outcome, Hosted::Process::Error>
+) -> Result<Hosted::Process::Outcome::Outcome, Hosted::Process::Error::Error>
 where
-	F: FnMut() -> Result<Hosted::Process::Child, Hosted::Process::Error>, {
+	F: FnMut() -> Result<Hosted::Process::Child::Child, Hosted::Process::Error::Error>, {
 	let mut State = Decision::SuperviseDecisionRow::New(
 		Policy,
 		Generation.load(Ordering::SeqCst),
@@ -138,7 +138,7 @@ where
 }
 
 /// Terminate the supervised owned child tree when the supervisor leaves scope.
-struct Guard(Hosted::Process::Child);
+struct Guard(Hosted::Process::Child::Child);
 
 impl Drop for Guard {
 	fn drop(&mut self) { self.0.Terminate(); }

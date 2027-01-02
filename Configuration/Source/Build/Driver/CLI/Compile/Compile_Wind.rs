@@ -71,15 +71,15 @@ pub(crate) fn Fn(
 
 	Extra.push((String::from("PATH"), WindPath));
 
-	let Specification = Hosted::Process::Specification::New(
+	let Specification = Hosted::Process::Specification::Specification::New(
 		::Runtime::Shell::Resolve::Program::Fn(),
 	)
 	.With_Arguments(["Source/prepublishOnly.sh"])
 	.With_WorkingDirectory(WindDirectory.clone())
 	.With_Environment(Extra)
-	.With_Stdin(Hosted::Process::Stdin::Inherit)
-	.With_Stdout(Hosted::Process::Output::Inherit)
-	.With_Stderr(Hosted::Process::Output::Inherit);
+	.With_Stdin(Hosted::Process::Stdin::Stdin::Inherit)
+	.With_Stdout(Hosted::Process::Output::Output::Inherit)
+	.With_Stderr(Hosted::Process::Output::Output::Inherit);
 
 	let Cancel = Hosted::Process::Cancellation::New();
 

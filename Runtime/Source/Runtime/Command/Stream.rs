@@ -14,9 +14,9 @@
 //!   waited on; a non-zero exit is returned as `Ok(Code)` (mechanism:
 //!   `Hosted::Process::Run::Block` / `Spawn::Live` `Result` and `i32`).
 //! - `MUST` leave stdout and stderr inherited so the child owns the console
-//!   (mechanism: `Hosted::Process::Output::Inherit`).
+//!   (mechanism: `Hosted::Process::Output::Output::Inherit`).
 //! - `MUST` pass `Environment` as explicit pairs (mechanism:
-//!   `Hosted::Process::Specification::With_Environment`).
+//!   `Hosted::Process::Specification::Specification::With_Environment`).
 //! - `MUST` resolve a bare `Program` with the host's executable suffixes and
 //!   give the child a `PATH` that includes the resolved POSIX shell's
 //!   directory, over any `PATH` pair in `Environment` (mechanism:
@@ -27,7 +27,7 @@
 //! - `Measured(Stage, Owner, Program, Args, CWD, Environment) -> Type<i32>`:
 //!   the same console-owning child as `Fn`, wrapped in
 //!   `Hosted::Stage::Measure_Child` with the child usage from
-//!   `Hosted::Process::Outcome::Usage`, then recorded through the Maintain
+//!   `Hosted::Process::Outcome::Outcome::Usage`, then recorded through the Maintain
 //!   `Generator::Stage::Record` bridge. Telemetry is best-effort observation
 //!   and never changes the exit code or error.
 //!
@@ -51,7 +51,7 @@ fn Prepare(
 	CWD: &Path,
 
 	Environment: &[(&str, &str)],
-) -> (String, Hosted::Process::Specification) {
+) -> (String, Hosted::Process::Specification::Specification) {
 	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
 	let Path = match Environment
@@ -81,13 +81,13 @@ fn Prepare(
 		Extra.push((String::from("PATH"), Path.clone()));
 	}
 
-	let Specification = Hosted::Process::Specification::New(Resolved.as_str())
+	let Specification = Hosted::Process::Specification::Specification::New(Resolved.as_str())
 		.With_Arguments(Args.iter().map(|Each| Each.to_string()))
 		.With_WorkingDirectory(CWD.to_path_buf())
 		.With_Environment(Extra)
-		.With_Stdin(Hosted::Process::Stdin::Inherit)
-		.With_Stdout(Hosted::Process::Output::Inherit)
-		.With_Stderr(Hosted::Process::Output::Inherit);
+		.With_Stdin(Hosted::Process::Stdin::Stdin::Inherit)
+		.With_Stdout(Hosted::Process::Output::Output::Inherit)
+		.With_Stderr(Hosted::Process::Output::Output::Inherit);
 
 	(Resolved, Specification)
 }
@@ -225,7 +225,7 @@ pub fn Supervised(
 	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
 	let mut Spawn =
-		move || -> Result<Hosted::Process::Child, Hosted::Process::Error> {
+		move || -> Result<Hosted::Process::Child::Child, Hosted::Process::Error::Error> {
 			let Args: Vec<&str> =
 				ArgsOwned.iter().map(|Each| Each.as_str()).collect();
 
