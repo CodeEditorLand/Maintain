@@ -91,13 +91,7 @@ const Ignore_Directories: &[&str] = &[
 	"Generated",
 	"generated",
 	"Documentation",
-	"Test",
-	"tests",
-	"TrackTest",
 	"dist",
-	"fixtures",
-	"fixture",
-	"testdata",
 	"vendor",
 	"vendored",
 	"third_party",
@@ -201,6 +195,10 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 		for File in Walk(&Root.join(Base), &Walk_Options) {
 			let Relative = Relative_To(&Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
 
 			if Owner_Files.iter().any(|Each| *Each == Relative.as_str()) {
 				continue;
@@ -495,11 +493,7 @@ fn Code_Text(Line: &str, In_Block: &mut bool) -> String {
 
 /// Whether a file name is a test module or test file (excluded by policy).
 fn Ignored_File(Name: &str) -> bool {
-	matches!(
-		Name.rsplit_once('.').map(|(Before, _)| Before).unwrap_or(Name),
-		"Test" | "Tests" | "tests"
-	) || Name.contains(".test.")
-		|| Name.contains(".spec.")
+	::Boundary::Test_Path::File_Name(Name)
 }
 
 use bbtree::unsync::BBTreeSet;

@@ -1,24 +1,22 @@
 //! # DocumentationCore::Header: the one hand-maintained file in a rustdoc tree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Writes `doc/_headers` into one tree from the policy in force, and writes
-//! nothing when the bytes already match.
+//! - Writes `doc/_headers` into one tree from the policy in force, and writes
+//!   nothing when the bytes already match.
+//! - The file is the Cloudflare Pages policy that lets `editor.land` frame the
+//!   rustdoc output, and rustdoc does not produce it.
+//! - A render that replaces a tree built by an older rustdoc deletes the output
+//!   directory outright, so the policy disappears with it and the site silently
+//!   stops embedding. Writing it back is part of rendering, not a step a person
+//!   remembers.
 //!
-//! ## Why it exists
-//!
-//! The file is the Cloudflare Pages policy that lets `editor.land` frame the
-//! rustdoc output, and rustdoc does not produce it. A render that replaces a
-//! tree built by an older rustdoc deletes the output directory outright, so the
-//! policy disappears with it and the site silently stops embedding. Writing it
-//! back is part of rendering, not a step a person remembers.
-//!
-//! ## What it refuses
+//! ## Limits
 //!
 //! - A timestamp or a digest: the bytes are a file, so a second run with the
 //!   same policy produces no diff.
-//! - A missing directory: `fs::write` fails and the caller reports it, rather
-//!   than the file being created somewhere else.
+//! - A missing directory: refused with a not-found `IO` error before any write,
+//!   rather than the file being created somewhere else.
 //! - A second location: the path is the tree's own `doc/`, never the crate
 //!   root.
 

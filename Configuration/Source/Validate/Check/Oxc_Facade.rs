@@ -66,13 +66,9 @@ const Ignore_Directories: &[&str] = &[
 	"Target",
 	"node_modules",
 	".git",
-	"Test",
-	"Tests",
-	"tests",
 	"Generated",
 	"dist",
 	"Documentation",
-	"fixtures",
 	".turbo",
 	".astro",
 	"coverage",
@@ -100,19 +96,6 @@ pub const Scope_Names: &[&str] = &[
 	"Substrate",
 	"Other",
 ];
-
-fn Is_Test_File(Name: &str) -> bool {
-	let Lower = Name.to_ascii_lowercase();
-
-	Lower == "test.rs"
-		|| Lower == "tests.rs"
-		|| Lower.ends_with("_test.rs")
-		|| Lower.ends_with("_tests.rs")
-		|| Lower.ends_with(".test.rs")
-		|| Lower.ends_with(".tests.rs")
-		|| Lower.ends_with("-test.rs")
-		|| Lower.ends_with("-tests.rs")
-}
 
 /// Build scripts are the one non-facade exception: they run before the crate
 /// and may need a direct OXC dependency when a facade build-dependency is not
@@ -307,7 +290,7 @@ pub fn Scan_Text(Relative: &str, Text: &str, Counts: &mut Counts) {
 pub fn Scan(Root: &std::path::Path) -> Counts {
 	let mut Counts = Counts::default();
 
-	let Ignore = |Name: &str| Is_Test_File(Name);
+	let Ignore = |Name: &str| ::Boundary::Test_Path::File_Name(Name);
 
 	let Walk_Options = Walk_Options {
 		Extensions: Some(&[".rs"]),
@@ -330,6 +313,10 @@ pub fn Scan(Root: &std::path::Path) -> Counts {
 
 		for File in Walk(&Start, &Walk_Options) {
 			let Relative = Relative_To(Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
 
 			if Is_Allowed(&Relative) {
 				Counts.Files_Allowed += 1;

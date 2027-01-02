@@ -76,13 +76,6 @@ const Ignore_Directories: &[&str] = &[
 	"Generated",
 	"generated",
 	"Documentation",
-	"Test",
-	"Tests",
-	"tests",
-	"test",
-	"fixtures",
-	"fixture",
-	"testdata",
 	"vendor",
 	"vendored",
 	"third_party",
@@ -157,6 +150,10 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 		for File in Walk(&Root.join(Base), &Walk_Options) {
 			let Relative = Relative_To(&Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
 
 			if Owner_Prefixes.iter().any(|Each| Relative.starts_with(*Each)) {
 				continue;
@@ -512,11 +509,7 @@ fn Is_Cfg_Test(Attr: &syn::Attribute) -> bool {
 
 /// Whether a file name is a test module or test file (excluded by policy).
 fn Ignored_File(Name: &str) -> bool {
-	matches!(
-		Name.rsplit_once('.').map(|(Before, _)| Before).unwrap_or(Name),
-		"Test" | "Tests" | "tests"
-	) || Name.contains(".test.")
-		|| Name.contains(".spec.")
+	::Boundary::Test_Path::File_Name(Name)
 }
 
 #[cfg(test)]

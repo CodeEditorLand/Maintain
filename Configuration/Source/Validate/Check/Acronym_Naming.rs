@@ -142,12 +142,10 @@ const Ignore_Directories: &[&str] = &[
 	".turbo",
 	".astro",
 	"Documentation",
-	"TestHarness",
 	"vendor",
 	"Dependency",
 	"Generated",
 	"generated",
-	"fixtures",
 	"doc",
 	".vitest-cache",
 	".ruff_cache",
@@ -166,10 +164,8 @@ const Generated_Ignore_Directories: &[&str] = &[
 	".turbo",
 	".astro",
 	"Documentation",
-	"TestHarness",
 	"vendor",
 	"Dependency",
-	"fixtures",
 	"doc",
 	".vitest-cache",
 	".ruff_cache",
@@ -931,6 +927,10 @@ pub fn Scan(Root: &Path) -> Counts {
 		for File in Walk(&Start, &Source_Options) {
 			let Relative = Relative_To(Root, &File);
 
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
+
 			if Ignored_Prefixes
 				.iter()
 				.any(|Prefix| Relative.starts_with(*Prefix))
@@ -988,6 +988,10 @@ pub fn Scan(Root: &Path) -> Counts {
 
 		for File in Walk(&Start, &Generated_Options) {
 			let Relative = Relative_To(Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
 
 			if Ignored_Prefixes
 				.iter()

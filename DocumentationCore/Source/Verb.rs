@@ -1,18 +1,16 @@
 //! # DocumentationCore::Verb: the closed set of documentation operations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The two operations the `Documentation` command accepts, and the word each
-//! one is called by on the command line and in the help text.
+//! - The two operations the `Documentation` command accepts, and the word each
+//!   one is called by on the command line and in the help text.
+//! - `Render` writes the trees and `Verify` reads them, and the two answer
+//!   different questions: whether the build succeeded, and whether what is on
+//!   disk was produced by the toolchain the tree pins.
+//! - Naming them as variants means the help text is the set rather than a list
+//!   kept beside it.
 //!
-//! ## Why it exists
-//!
-//! `Render` writes the trees and `Verify` reads them, and the two answer
-//! different questions: whether the build succeeded, and whether what is on
-//! disk was produced by the toolchain the tree pins. Naming them as variants
-//! means the help text is the set rather than a list kept beside it.
-//!
-//! ## What it refuses
+//! ## Limits
 //!
 //! - A free-form name: the parser accepts only these variants.
 //! - A second list: `Run` matches this enum exhaustively.

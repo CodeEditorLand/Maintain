@@ -166,7 +166,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let mut Out = Report::Report::New("container-ownership");
 
 	let Tree_Filter = |Relative: &str| {
-		!Is_Test_Path(Relative)
+		!::Boundary::Test_Path::Fn(Relative)
 			&& (Relative.contains("Carrier")
 				|| Relative.contains("Container")
 				|| Relative.contains("Ontology")
@@ -371,7 +371,6 @@ use ::ValidateModel::{Options, Report};
 use super::Container_Scan::{
 	Defines,
 	Is_Generated,
-	Is_Test_Path,
 	Owners_Of,
 	Read_Tree,
 	Reexports,

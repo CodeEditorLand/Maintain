@@ -5,8 +5,9 @@
 //! - Scans every first-party `.rs` file under every `Source` and
 //!   `Configuration/Source` directory discovered in the `Element` and
 //!   `Substrate` crate subtrees of the Land root (honoring workspace `exclude`
-//!   entries), skipping unit-test files (`Tests.rs`, `tests.rs`, `_Test.rs`,
-//!   `/Tests/`) and generated, documentation, build and cache directories.
+//!   entries), skipping test-only paths through the one canonical
+//!   `Boundary::Test_Path::Fn` predicate and generated, documentation, build
+//!   and cache directories.
 //! - Root discovery recurses without a fixed depth limit and skips symlinked
 //!   directories, so nested leaf crates remain covered after further splits.
 //! - Reports `no-whole-file-hash-compare-reads` for a whole-file read
@@ -133,7 +134,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		) {
 			let Relative = Relative_To(&Root, &File);
 
-			if Is_Unit_Test(&Relative) {
+			if ::Boundary::Test_Path::Fn(&Relative) {
 				continue;
 			}
 
@@ -235,14 +236,6 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	}
 
 	Out
-}
-
-/// Whether `Relative` is a unit-test file outside the guard.
-fn Is_Unit_Test(Relative: &str) -> bool {
-	Relative.contains("/Tests/")
-		|| Relative.ends_with("/Tests.rs")
-		|| Relative.ends_with("/tests.rs")
-		|| Relative.ends_with("_Test.rs")
 }
 
 /// Whether one masked code line contains a whole-file read call.

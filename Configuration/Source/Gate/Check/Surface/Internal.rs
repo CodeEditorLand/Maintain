@@ -7,7 +7,8 @@
 //!   `Implementation_State_Check`, `Fixture_Environment`, `Factory_Local`,
 //!   `Template_Check`, `Profile_Matrix_Check`, `Variant_Coverage_Check`,
 //!   `Knowledge_DCE_Services_Check`, `Knowledge_DCE_Profile_Check`,
-//!   `Knowledge_DCE_Route_Check`; each is read from `Surface/<Child>.rs`.
+//!   `Knowledge_DCE_Route_Check`, `Structural_Integrity_Check`; each is read
+//!   from `Surface/<Child>.rs`.
 //!
 //! ## Limits
 //!
@@ -54,3 +55,6 @@ pub(in crate::Gate) mod Contribution_Graph_Check;
 
 #[path = "Self_Solution_Check.rs"]
 pub(in crate::Gate) mod Self_Solution_Check;
+
+#[path = "Structural_Integrity_Check.rs"]
+pub(in crate::Gate) mod Structural_Integrity_Check;

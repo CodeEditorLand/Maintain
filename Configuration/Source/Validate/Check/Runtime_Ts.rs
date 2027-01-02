@@ -82,60 +82,6 @@ fn Is_Astro(Path: &std::path::Path) -> bool {
 	Path.extension().and_then(|Each| Each.to_str()) == Some("astro")
 }
 
-fn Is_Test_File(Name: &str) -> bool {
-	let Lower = Name.to_ascii_lowercase();
-
-	for Marker in [".test.", ".spec."] {
-		if let Some(Position) = Lower.rfind(Marker) {
-			let Rest = &Lower[Position + Marker.len()..];
-
-			let Rest = Rest
-				.strip_prefix('c')
-				.or_else(|| Rest.strip_prefix('m'))
-				.unwrap_or(Rest);
-
-			let Rest =
-				match Rest.strip_prefix('j').or_else(|| Rest.strip_prefix('t'))
-				{
-					Some(Rest) => Rest,
-
-					None => continue,
-				};
-
-			let Rest = match Rest.strip_prefix('s') {
-				Some(Rest) => Rest,
-
-				None => continue,
-			};
-
-			if Rest.is_empty() || Rest == "x" {
-				return true;
-			}
-		}
-	}
-
-	false
-}
-
-fn Is_Runtime_Test_Rs(Name: &str) -> bool {
-	let Lower = Name.to_ascii_lowercase();
-
-	if !Lower.ends_with(".rs") {
-		return false;
-	}
-
-	let Stem = &Lower[..Lower.len() - 3];
-
-	Stem == "test"
-		|| Stem == "tests"
-		|| Stem.ends_with("_test")
-		|| Stem.ends_with("_tests")
-		|| Stem.ends_with("-test")
-		|| Stem.ends_with("-tests")
-		|| Stem.ends_with(".test")
-		|| Stem.ends_with(".tests")
-}
-
 /// Run the runtime TypeScript checks; returns a report.
 pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
@@ -364,7 +310,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let mut Runtime_Findings: Vec<(String, String, bool, bool, String, usize)> =
 		Vec::new();
 
-	let Ignore_Test = |Name: &str| Is_Runtime_Test_Rs(Name);
+	let Ignore_Test = |Name: &str| ::Boundary::Test_Path::File_Name(Name);
 
 	let Walk_Options = Walk_Options {
 		Extensions: Some(&[".rs"]),
@@ -373,9 +319,6 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 			"Target",
 			"node_modules",
 			"Generated",
-			"Test",
-			"Tests",
-			"tests",
 			"Documentation",
 		],
 
@@ -384,7 +327,13 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		Max_Bytes: None,
 	};
 
-	let Runtime_Candidates = Walk(&Runtime_Source, &Walk_Options);
+	let Runtime_Candidates: Vec<std::path::PathBuf> =
+		Walk(&Runtime_Source, &Walk_Options)
+			.into_iter()
+			.filter(|File| {
+				!::Boundary::Test_Path::Fn(&Relative_To(&Root, File))
+			})
+			.collect();
 
 	// Each runtime Rust source file is parsed independently; scan concurrently
 	// on the shared Maintain pool and fold in walk order below so findings and
@@ -529,7 +478,8 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let mut Client_Files: usize = 0;
 
-	let Ignore_Client = |Name: &str| Is_Test_File(Name);
+	let Ignore_Client =
+		|Name: &str| ::Boundary::Test_Path::File_Name(Name);
 
 	let Client_Walk_Options = Walk_Options {
 		Extensions: Some(&[
@@ -540,9 +490,6 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 			"Target",
 			"node_modules",
 			"Generated",
-			"Test",
-			"TestHarness",
-			"tests",
 			"dist",
 			"Documentation",
 		],
@@ -562,7 +509,13 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 
 		for File in Walk(&Directory, &Client_Walk_Options) {
-			Client_Candidates.push((Relative_To(&Root, &File), File));
+			let Relative = Relative_To(&Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
+
+			Client_Candidates.push((Relative, File));
 		}
 	}
 

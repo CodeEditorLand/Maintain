@@ -1,36 +1,30 @@
 //! # Documentation::Render: build every covered rustdoc tree incrementally
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One `cargo doc --no-deps` per Element target, run in that target's
-//! directory with `--target-dir Documentation/Rust` on the argv, then the
-//! tree's `_headers` restored, and a pass or a failure per target. Each tree
-//! is keyed by the content digest of its own inputs (`Input`) through the
-//! shared content-addressed stage cache (`Step` over `Hosted::Stage::Cache`),
-//! so an unchanged tree is skipped with `Hit`/`Current` and a changed input
-//! misses with the recorded why-rebuilt reason. The aggregate tree is a cheap
-//! index page over the per-Element trees (`Aggregate`) instead of a redundant
-//! whole-workspace `cargo doc`.
+//! - One `cargo doc --no-deps` per Element target, run in that target's
+//!   directory with `--target-dir Documentation/Rust` on the argv, then the
+//!   tree's `_headers` restored, and a pass or a failure per target.
+//! - Each tree is keyed by the content digest of its own inputs (`Input`)
+//!   through the shared content-addressed stage cache (`Step` over
+//!   `Hosted::Stage::Cache`), so an unchanged tree is skipped with
+//!   `Hit`/`Current` and a changed input misses with the recorded why-rebuilt
+//!   reason.
+//! - The aggregate tree is a cheap index page over the per-Element trees
+//!   (`Aggregate`) instead of a redundant whole-workspace `cargo doc`.
+//! - The trees are published per Element, so the build runs once per Element,
+//!   each in its own directory, with one target directory each, and each tree
+//!   is content-addressed and reused until its inputs, rustdoc version or
+//!   `_headers` policy change.
+//! - The targets are independent - one directory each, one target directory
+//!   each - so the pass plans every tree first, schedules only the affected
+//!   trees on bounded blocking lanes sized by measured memory (`Within::Fn`
+//!   over `Hosted::Execution::Worker`), and leaves current trees unscheduled.
+//! - The aggregate tree is the whole workspace's per-Element union, so it is
+//!   generated alone and last from the per-tree outputs rather than compiling
+//!   the same crates again.
 //!
-//! ## Why it exists
-//!
-//! The trees are published per Element, so the build has to run once per
-//! Element, each in its own directory, with one target directory each. Doing
-//! that by hand leaves no plan to review and no record of which crate failed;
-//! doing it in one process means a failure is a line and the pass continues.
-//! Rebuilding every tree on every pass repeats work whose inputs did not
-//! change, so each tree is content-addressed and reused until its inputs,
-//! rustdoc version or `_headers` policy change.
-//!
-//! The targets are independent - one directory each, one target directory
-//! each - so the pass plans every tree first, schedules only the affected
-//! trees on bounded blocking lanes sized by measured memory
-//! (`Within::Fn` over `Hosted::Execution::Worker`), and leaves current trees
-//! unscheduled. The aggregate tree is the whole workspace's per-Element
-//! union, so it is generated alone and last from the per-tree outputs rather
-//! than compiling the same crates again.
-//!
-//! ## What it refuses
+//! ## Limits
 //!
 //! - An interleaved console: a build's own output is captured and printed as
 //!   one block in plan order, because several builds cannot share one console

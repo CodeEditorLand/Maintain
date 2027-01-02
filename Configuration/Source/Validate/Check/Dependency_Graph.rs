@@ -1258,7 +1258,7 @@ fn Is_Test_Module(Relative: &str, Roots: &BBTreeSet<String>) -> bool {
 
 			false => Relative == Root,
 		}
-	})
+	}) || ::Boundary::Test_Path::Fn(Relative)
 }
 
 fn Is_Build_Path(Relative: &str, Build_Script: Option<&str>) -> bool {
@@ -1582,6 +1582,8 @@ fn Collect_Usage(
 
 	Test_Roots.insert(String::from("tests/"));
 
+	Test_Roots.insert(String::from("Tests/"));
+
 	for Target in &Member.Test_Targets {
 		Add_Test_Root(&mut Test_Roots, Target);
 	}
@@ -1603,9 +1605,7 @@ fn Collect_Usage(
 			}
 
 			if let Ok(Text) = Read_Text(File) {
-				if !Relative.starts_with("Test/")
-					&& !Relative.starts_with("tests/")
-				{
+				if !::Boundary::Test_Path::Fn(Relative) {
 					Collect_Module_Declarations(
 						&Text,
 						Relative,
@@ -1651,9 +1651,7 @@ fn Collect_Usage(
 					}
 
 					if let Ok(Text) = Read_Text(File) {
-						if !Relative.starts_with("Test/")
-							&& !Relative.starts_with("tests/")
-						{
+						if !::Boundary::Test_Path::Fn(Relative) {
 							Collect_Module_Declarations(
 								&Text,
 								Relative,

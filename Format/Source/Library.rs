@@ -7,6 +7,8 @@
 //!   `Context` (the walk `Tree`, the ownership table `Dispatch`, the
 //!   generated-file fence `Generated`), `Exclusion` (the one canonical
 //!   exclusion descriptor and its formatter/editor/walk mirror projections),
+//!   `Integrity` (the parser-backed structural checks, rewrite guard and
+//!   source/target scans),
 //!   `Model` (`Run`, `Show`, `Report`), `Rule` (`LineEnding`, `Markdown`,
 //!   `Blank`, `Keys`) and `Program` (`Shell`, `Rust`, `TypeScript`, `Python`).
 //! - `MUST` route every external program through `Runtime::Command` (mechanism:
@@ -27,6 +29,8 @@ pub mod Lexeme;
 pub mod Context;
 
 pub mod Exclusion;
+
+pub mod Integrity;
 
 pub mod Kind;
 

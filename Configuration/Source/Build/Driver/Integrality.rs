@@ -16,12 +16,14 @@
 //!     `Derivation::Catalog::All()` + `(Entry.Emit)`,
 //!     `StateAuthority::Publish`, `Registry::Projection::Publish`,
 //!     `Build::Driver::Integrality::Fn` and `Gate::Fn()`;
-//!   - every `Codegen::Engine::Verb::Enum` spelling (`Verb.rs`) is either in
-//!     `Codegen::Engine::All::Operations::Const` or one of the two classified
-//!     non-`All` verbs: `Reconcile` (compares a Plan with an Export, emits
-//!     nothing) and `Profiles` (emitted by `Template::Profiles::Project`,
-//!     freshness-gated by `TemplateCheck` in `Gate::Fn`); every operation in
-//!     `Operations::Const` names a declared verb and no name repeats;
+//!   - section 2 compares the typed `Registry::Codegen::Verbs::Fn()` rows
+//!     against `Codegen::Engine::All::Operations::Const`: every operation row
+//!     (`Operation_Order: Some`) appears there with the same enum, every
+//!     non-operation row (`Operation_Order: None`) carries a non-empty
+//!     `Non_Operation` classification (currently `Reconcile` and `Profiles`)
+//!     and is absent from the build order, every operation names a declared
+//!     verb row with the same enum and no name repeats, and both lists are
+//!     non-empty;
 //!   - `Gate::Fn` still calls `Codegen_Check::Fn`, `Template_Check::Fn` and
 //!     `Gate::Derivation::Fn`, names the committed `MountainEffectClaimsCheck`,
 //!     `TrackModelCheck` and `TypeScriptValidity` outcomes, the
@@ -46,9 +48,11 @@
 //!
 //! ## Limits
 //!
-//! - Source-text reachability, not a call-graph proof: a call guarded by a
-//!   false constant still counts as present. Semantic correctness stays with
-//!   the gate rows and validators the hook runs.
+//! - Other sections are source-text reachability, not a call-graph proof: a
+//!   call guarded by a false constant still counts as present. Section 2 is a
+//!   typed comparison of the one `VerbTable` owner rows and
+//!   `Operations::Const`; semantic correctness stays with the gate rows and
+//!   validators the hook runs.
 //! - Because: a generator, derivation or gate that exists in a registry but is
 //!   not reached by the ordinary build is a manual step in disguise.
 
@@ -105,80 +109,77 @@ pub fn Fn(_LandRoot: &Path) -> Result<(), String> {
 		}
 	}
 
-	// 2. Every codegen verb is in `All::Operations::Const` or classified.
-	let Verb_Source = include_str!("../../Codegen/Engine/Verb.rs");
+	// 2. Every typed codegen verb row is an operation in
+	//    `All::Operations::Const` or a classified non-operation.
+	let Verbs = crate::Registry::Codegen::Verbs::Fn();
 
-	let mut Verbs: Vec<String> = Vec::new();
+	let Operations = &*crate::Codegen::Engine::All::Operations::Const;
 
-	for Line in Verb_Source.lines() {
-		// Only the attribute lines count; the module doc comment spells the
-		// attribute shape too and must not be read as a verb.
-		let Some(After) = Line.trim().strip_prefix("#[value(name = \"") else {
-			continue;
-		};
-
-		if let Some(End) = After.find('"') {
-			Verbs.push(After[..End].to_string());
-		}
+	if Verbs.is_empty() {
+		Problems.push(String::from(
+			"Registry::Codegen::Verbs::Fn returned no verb rows; the codegen verb table is empty",
+		));
 	}
 
-	let Operations = include_str!("../../Codegen/Engine/All/Operations.rs");
-
-	let mut Covered: Vec<String> = Vec::new();
-
-	let mut Rest = Operations;
-
-	while let Some(Start) = Rest.find("Verb::Enum::") {
-		let After = &Rest[Start + "Verb::Enum::".len()..];
-
-		let End = After
-			.find(|Each: char| !(Each.is_ascii_alphanumeric() || Each == '_'))
-			.unwrap_or(After.len());
-
-		if End > 0 {
-			Covered.push(After[..End].to_string());
-		}
-
-		Rest = &After[End..];
+	if Operations.is_empty() {
+		Problems.push(String::from(
+			"Codegen::Engine::All::Operations::Const returned no operations; the build runs no codegen verb",
+		));
 	}
 
-	// Deliberate non-`All` verbs, each with its owner.
-	const Classified: &[(&str, &str)] = &[
-		("Reconcile", "compares a Plan with an Export and emits nothing"),
-		(
-			"Profiles",
-			"emitted by Template::Profiles::Project and gated by TemplateCheck",
-		),
-	];
-
-	for Verb in &Verbs {
-		if Covered.iter().any(|Each| Each == Verb) {
-			continue;
-		}
-
-		match Classified.iter().find(|(Name, _)| Name == Verb) {
-			Some((_, Why)) => {
-				let _ = Why;
-			},
-
-			None => Problems.push(format!(
-				"codegen verb `{Verb}` is registered in Verb.rs but absent from Codegen::Engine::All::Operations::Const, so no build runs it"
-			)),
-		}
-	}
-
-	for Name in &Covered {
-		if !Verbs.iter().any(|Each| Each == Name) {
+	for Row in Verbs {
+		if let Some(Order) = Row.Operation_Order {
+			if !Operations
+				.iter()
+				.any(|(Name, Operation)| {
+					*Name == Row.Name && *Operation == Row.Enum
+				})
+			{
+				Problems.push(format!(
+					"codegen verb `{}` is an operation (Operation_Order {Order}) in Registry::Codegen::Verbs::Fn but absent from Codegen::Engine::All::Operations::Const, so no build runs it",
+					Row.Name
+				));
+			}
+		} else if Row.Non_Operation.trim().is_empty() {
 			Problems.push(format!(
-				"Codegen::Engine::All::Operations::Const names `{Name}`, which is not a Verb::Enum spelling"
+				"codegen verb `{}` has no Operation_Order and no Non_Operation classification, so it is neither a build operation nor a classified non-operation",
+				Row.Name
+			));
+		} else if Operations.iter().any(|(Name, _)| *Name == Row.Name) {
+			Problems.push(format!(
+				"codegen verb `{}` is a classified non-operation but appears in Codegen::Engine::All::Operations::Const, so the build runs a verb that emits nothing",
+				Row.Name
 			));
 		}
+	}
 
-		if Covered.iter().filter(|Each| *Each == Name).count() > 1 {
+	let mut Seen: Vec<&'static str> = Vec::new();
+
+	for &(Name, Operation) in Operations.iter() {
+		match Verbs.iter().find(|Row| Row.Name == Name) {
+			Some(Row) if Row.Enum != Operation => Problems.push(format!(
+				"Codegen::Engine::All::Operations::Const names `{Name}` with enum `{Operation:?}`, which does not match its Registry::Codegen::Verbs::Fn row enum `{:?}`",
+				Row.Enum
+			)),
+
+			Some(Row) if Row.Operation_Order.is_none() => Problems.push(format!(
+				"Codegen::Engine::All::Operations::Const lists `{Name}`, which is a classified non-operation in Registry::Codegen::Verbs::Fn"
+			)),
+
+			Some(_) => {},
+
+			None => Problems.push(format!(
+				"Codegen::Engine::All::Operations::Const names `{Name}`, which is not a Registry::Codegen::Verbs::Fn row"
+			)),
+		};
+
+		if Seen.iter().any(|Each| *Each == Name) {
 			Problems.push(format!(
 				"Codegen::Engine::All::Operations::Const lists `{Name}` more than once"
 			));
 		}
+
+		Seen.push(Name);
 	}
 
 	// 3. The gate harness reaches the bounded Gate::Checks table, the codegen

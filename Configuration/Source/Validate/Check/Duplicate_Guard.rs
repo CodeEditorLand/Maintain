@@ -472,7 +472,9 @@ fn External_Test_Files(Files: &[PathBuf]) -> Vec<PathBuf> {
 		};
 
 		if Text.contains("include!(")
-			|| Whole_Test_Path(File)
+			|| ::Boundary::Test_Path::Fn(
+				&File.to_string_lossy().replace('\\', "/"),
+			)
 			|| ((Text.contains("#[cfg(test)]")
 				|| Text.contains("#[test]")
 				|| Text.contains("#[tokio::test"))
@@ -538,7 +540,9 @@ fn External_Test_Files(Files: &[PathBuf]) -> Vec<PathBuf> {
 		let mut Added = false;
 
 		for File in Files {
-			let Whole = Whole_Test_Path(File) || Out.contains(File);
+			let Whole = ::Boundary::Test_Path::Fn(
+				&File.to_string_lossy().replace('\\', "/"),
+			) || Out.contains(File);
 
 			if !Whole && !Candidates.contains(File) {
 				continue;
@@ -559,29 +563,6 @@ fn External_Test_Files(Files: &[PathBuf]) -> Vec<PathBuf> {
 	Out.dedup();
 
 	Out
-}
-
-/// Whether a leaf Source path is a whole-file test by filename or Test/Tests
-/// segment.
-fn Whole_Test_Path(File: &Path) -> bool {
-	let Name = File.file_name().and_then(|Value| Value.to_str()).unwrap_or("");
-
-	if Name.eq_ignore_ascii_case("Tests.rs")
-		|| Name.eq_ignore_ascii_case("Test.rs")
-	{
-		return true;
-	}
-
-	File.components().any(|Each| {
-		if let std::path::Component::Normal(Part) = Each {
-			let Text = Part.to_string_lossy();
-
-			Text.eq_ignore_ascii_case("Test")
-				|| Text.eq_ignore_ascii_case("Tests")
-		} else {
-			false
-		}
-	})
 }
 
 /// Scan one known test file for literal `include!("...")` targets and external

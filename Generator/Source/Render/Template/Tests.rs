@@ -1,3 +1,5 @@
+//! # Render::Template::Tests: focused unit tests
+
 use super::Fill;
 
 #[test]

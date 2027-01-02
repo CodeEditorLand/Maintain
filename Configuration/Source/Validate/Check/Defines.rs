@@ -104,39 +104,6 @@ const Client_Trees: &[Client_Tree] = &[
 	},
 ];
 
-fn Is_Test_Or_Spec(Name: &str) -> bool {
-	for Marker in [".test.", ".spec."] {
-		if let Some(Position) = Name.rfind(Marker) {
-			let Rest = &Name[Position + Marker.len()..];
-
-			let Rest = Rest
-				.strip_prefix('c')
-				.or_else(|| Rest.strip_prefix('m'))
-				.unwrap_or(Rest);
-
-			let Rest =
-				match Rest.strip_prefix('j').or_else(|| Rest.strip_prefix('t'))
-				{
-					Some(Rest) => Rest,
-
-					None => continue,
-				};
-
-			let Rest = match Rest.strip_prefix('s') {
-				Some(Rest) => Rest,
-
-				None => continue,
-			};
-
-			if Rest.is_empty() || Rest == "x" {
-				return true;
-			}
-		}
-	}
-
-	false
-}
-
 fn Is_Tier_Key(Key: &str) -> bool {
 	match Key.strip_prefix("Tier") {
 		Some(Rest) => {
@@ -457,7 +424,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 			continue;
 		}
 
-		let Ignore = |Name: &str| Is_Test_Or_Spec(Name);
+		let Ignore = |Name: &str| ::Boundary::Test_Path::File_Name(Name);
 
 		let Walk_Options = Walk_Options {
 			Extensions: Some(Tree.Extensions),
@@ -466,8 +433,6 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 				"Target",
 				"node_modules",
 				"Generated",
-				"Test",
-				"TestHarness",
 				"dist",
 			],
 
@@ -477,9 +442,15 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		};
 
 		for File in Walk(&Directory, &Walk_Options) {
+			let Relative = Relative_To(&Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
+
 			Env_Candidates.push((
 				Tree.Forbid_Process_Environment,
-				Relative_To(&Root, &File),
+				Relative,
 				File,
 			));
 		}
@@ -669,7 +640,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	for Tree in Client_Trees {
 		let Directory = Root.join(Tree.Directory);
 
-		let Ignore = |Name: &str| Is_Test_Or_Spec(Name);
+		let Ignore = |Name: &str| ::Boundary::Test_Path::File_Name(Name);
 
 		let Walk_Options = Walk_Options {
 			Extensions: Some(Tree.Extensions),
@@ -678,8 +649,6 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 				"Target",
 				"node_modules",
 				"Generated",
-				"Test",
-				"TestHarness",
 				"dist",
 			],
 
@@ -690,6 +659,10 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 		for File in Walk(&Directory, &Walk_Options) {
 			let Relative = Relative_To(&Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
 
 			if Build_Only_Tier_Readers.contains(&Relative.as_str()) {
 				continue;

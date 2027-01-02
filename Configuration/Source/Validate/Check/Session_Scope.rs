@@ -125,6 +125,10 @@ const Scope_Files: &[(&str, &str)] = &[
 		"CreateSessionScope",
 	),
 	(
+		"Element/Cocoon/Source/Protocol/Ownership/SurfaceDescriptorOwnership.ts",
+		"CreateSessionScope",
+	),
+	(
 		"Element/Wind/Source/Function/MessagePort/AcquireExtensionHostPort.ts",
 		"ExtensionHostSessions",
 	),
@@ -177,8 +181,6 @@ const Ignore_Directories: &[&str] = &[
 	"Generated",
 	"generated",
 	"Documentation",
-	"Test",
-	"tests",
 	"dist",
 	".git",
 ];
@@ -234,7 +236,13 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 	for Base in TS_Roots {
 		for File in Walk(&Root.join(Base), &Walk_Options) {
-			TS_Candidates.push((Relative_To(&Root, &File), File));
+			let Relative = Relative_To(&Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
+
+			TS_Candidates.push((Relative, File));
 		}
 	}
 
@@ -283,7 +291,13 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 	for Base in Rust_Roots {
 		for File in Walk(&Root.join(Base), &Rust_Walk_Options) {
-			Rust_Candidates.push((Relative_To(&Root, &File), File));
+			let Relative = Relative_To(&Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
+
+			Rust_Candidates.push((Relative, File));
 		}
 	}
 

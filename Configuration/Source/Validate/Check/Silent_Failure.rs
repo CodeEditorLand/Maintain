@@ -128,12 +128,6 @@ const Ignore_Directories: &[&str] = &[
 	"Generated",
 	"generated",
 	"Documentation",
-	"Test",
-	"tests",
-	"TestHarness",
-	"fixtures",
-	"fixture",
-	"testdata",
 	"vendor",
 	"vendored",
 	"third_party",
@@ -144,7 +138,6 @@ const Ignore_Directories: &[&str] = &[
 	".astro",
 	"Dependency",
 	"doc",
-	"__tests__",
 ];
 
 /// Comment phrases that explicitly justify idempotent disposal/expected
@@ -483,66 +476,12 @@ pub fn Is_Disposal_Name(Name: &str) -> bool {
 	Disposal_Verbs.iter().any(|Verb| Lower.starts_with(*Verb))
 }
 
-/// Whether a TS/JS file name is a test or declaration file.
-fn Is_Test_TypeScript(Name: &str) -> bool {
-	let Lower = Name.to_ascii_lowercase();
-
-	if Lower.ends_with(".d.ts") {
-		return true;
-	}
-
-	for Suffix in [
-		".test.ts",
-		".spec.ts",
-		".test.tsx",
-		".spec.tsx",
-		".test.js",
-		".spec.js",
-		".test.mjs",
-		".spec.mjs",
-		".test.cjs",
-		".spec.cjs",
-	] {
-		if Lower.ends_with(Suffix) {
-			return true;
-		}
-	}
-
-	if Lower.starts_with("test.")
-		|| Lower.starts_with("test_")
-		|| Lower.starts_with("test-")
-	{
-		return true;
-	}
-
-	matches!(Lower.as_str(), "test.ts" | "tests.ts" | "test.js" | "tests.js")
-}
-
-/// Whether a Rust file name is a test file.
-fn Is_Test_Rust(Name: &str) -> bool {
-	let Lower = Name.to_ascii_lowercase();
-
-	if !Lower.ends_with(".rs") {
-		return false;
-	}
-
-	let Stem = &Lower[..Lower.len() - 3];
-
-	Stem == "test"
-		|| Stem == "tests"
-		|| Stem.ends_with("_test")
-		|| Stem.ends_with("_tests")
-		|| Stem.ends_with("-test")
-		|| Stem.ends_with("-tests")
-		|| Stem.ends_with(".test")
-		|| Stem.ends_with(".tests")
-}
-
 /// Scan every in-scope TS/JS and Rust file under `Root`.
 pub fn Scan(Root: &Path) -> Scan_Result {
 	let mut Result = Scan_Result::default();
 
-	let Ignore_TypeScript = |Name: &str| Is_Test_TypeScript(Name);
+	let Ignore_TypeScript =
+		|Name: &str| ::Boundary::Test_Path::File_Name(Name);
 
 	let TypeScript_Options = Walk_Options {
 		Extensions: Some(TS_Extensions),
@@ -564,7 +503,13 @@ pub fn Scan(Root: &Path) -> Scan_Result {
 		}
 
 		for File in Walk(&Start, &TypeScript_Options) {
-			TypeScript_Files.push((Relative_To(Root, &File), File));
+			let Relative = Relative_To(Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
+
+			TypeScript_Files.push((Relative, File));
 		}
 	}
 
@@ -603,7 +548,7 @@ pub fn Scan(Root: &Path) -> Scan_Result {
 		}
 	}
 
-	let Ignore_Rust = |Name: &str| Is_Test_Rust(Name);
+	let Ignore_Rust = |Name: &str| ::Boundary::Test_Path::File_Name(Name);
 
 	let Rust_Options = Walk_Options {
 		Extensions: Some(&[".rs"]),
@@ -625,7 +570,13 @@ pub fn Scan(Root: &Path) -> Scan_Result {
 		}
 
 		for File in Walk(&Start, &Rust_Options) {
-			Rust_Files.push((Relative_To(Root, &File), File));
+			let Relative = Relative_To(Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
+
+			Rust_Files.push((Relative, File));
 		}
 	}
 

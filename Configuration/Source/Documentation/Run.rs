@@ -1,20 +1,19 @@
 //! # Documentation::Run: the `Documentation` verb
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The dispatcher: one operation, the root, and the answer to whether this run
-//! may write. It resolves the covered trees once, so `Render` and `Verify`
-//! cannot disagree about which trees exist. `Verify` selects the incremental
-//! cached verification by default and `Verify::Full::Fn` when `Full` is set
-//! (the CLI `--Full`/`--Release` flags or a release/full caller).
+//! - The dispatcher: one operation, the root, and the answer to whether this
+//!   run may write.
+//! - It resolves the covered trees once, so `Render` and `Verify` cannot
+//!   disagree about which trees exist.
+//! - `Verify` selects the incremental cached verification by default and
+//!   `Verify::Full::Fn` when `Full` is set (the CLI `--Full`/`--Release` flags
+//!   or a release/full caller).
+//! - Two operations ask two questions about the same set of trees; putting the
+//!   resolution here means the scope is read once, and a new operation is one
+//!   arm the compiler insists on rather than a second entry point.
 //!
-//! ## Why it exists
-//!
-//! Two operations ask two questions about the same set of trees. Putting the
-//! resolution here means the scope is read once, and a new operation is one arm
-//! the compiler insists on rather than a second entry point.
-//!
-//! ## What it refuses
+//! ## Limits
 //!
 //! - Its own root: the caller resolves it, so every operation reads the same
 //!   one.

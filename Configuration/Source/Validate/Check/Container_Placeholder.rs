@@ -209,7 +209,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let mut Out = Report::Report::New("container-placeholder");
 
 	let Filter = |Relative: &str| {
-		!Is_Test_Path(Relative)
+		!::Boundary::Test_Path::Fn(Relative)
 			&& (Relative.contains("Carrier")
 				|| Relative.contains("Container")
 				|| Relative.contains("Ontology")
@@ -447,7 +447,6 @@ use Common::Notice::{PlaceholderFields, PlaceholderState};
 
 use super::Container_Scan::{
 	Any_Reexports,
-	Is_Test_Path,
 	Owners_Of,
 	Read_Tree,
 };

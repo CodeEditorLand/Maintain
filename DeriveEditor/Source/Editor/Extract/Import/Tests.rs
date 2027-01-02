@@ -1,3 +1,5 @@
+//! # DeriveEditor::Editor::Extract::Import::Tests: every import form is reported with its binding kind
+
 use super::*;
 use crate::Editor::Extract::Import::{
 	Binding::ImportBinding as BindingRecord,

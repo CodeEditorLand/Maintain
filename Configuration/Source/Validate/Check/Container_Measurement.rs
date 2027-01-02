@@ -215,7 +215,7 @@ pub fn Scan_Counter_Rows(Files: &[SourceFile]) -> Vec<CounterRow> {
 
 	for File in Files {
 		if Is_Generated(&File.Text)
-			|| Is_Test_Path(&File.Relative)
+			|| ::Boundary::Test_Path::Fn(&File.Relative)
 			|| File.Relative.starts_with("Substrate/Carrier/")
 		{
 			continue;
@@ -519,7 +519,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let mut Out = Report::Report::New("container-measurement");
 
 	let Filter = |Relative: &str| {
-		!Is_Test_Path(Relative)
+		!::Boundary::Test_Path::Fn(Relative)
 			&& (Relative.contains("Carrier")
 				|| Relative.contains("Container")
 				|| Relative.contains("Ontology")
@@ -685,7 +685,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Counter_Files =
 		match Read_Tree(&Root, &["Element", "Substrate"], &|Relative: &str| {
-			!Is_Test_Path(Relative)
+			!::Boundary::Test_Path::Fn(Relative)
 				&& (Relative.contains("Measurement")
 					|| Relative.contains("Coverage")
 					|| Relative.contains("Fulfillment")
@@ -1038,7 +1038,6 @@ use ::ValidateModel::{Options, Report};
 use super::Container_Scan::{
 	Any_Reexports,
 	Is_Generated,
-	Is_Test_Path,
 	Owners_Of,
 	Read_Tree,
 	Reexports,

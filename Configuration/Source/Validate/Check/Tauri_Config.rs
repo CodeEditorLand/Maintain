@@ -265,7 +265,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Walk_Options = Walk_Options {
 		Extensions: Some(&[".rs"]),
 
-		Ignore_Directories: &["Target", "node_modules", "Generated", "Test"],
+		Ignore_Directories: &["Target", "node_modules", "Generated"],
 
 		Ignore_File: None,
 
@@ -274,8 +274,15 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 	// Each Mountain Rust source is parsed independently; extract plugins
 	// concurrently on the shared Maintain pool and fold into the set below.
-	let Rust_Files =
-		Walk(&Mountain.join("Configuration/Source"), &Walk_Options);
+	let Rust_Files: Vec<std::path::PathBuf> =
+		Walk(&Mountain.join("Configuration/Source"), &Walk_Options)
+			.into_iter()
+			.filter(|File| {
+				!::Boundary::Test_Path::Fn(
+					&::Hosted::Path::Relative_Or::Fn(&Root, File),
+				)
+			})
+			.collect();
 
 	let Plugins_By_File: Vec<Vec<String>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Rust_Files, |File| {

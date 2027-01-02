@@ -14,7 +14,8 @@
 //! - Closed families and canonical typed slots are checked through the Carrier
 //!   closed-enum `ALL`/`As_Str` families and typed row proofs, never by
 //!   scanning source text for enum labels or field tokens.
-//! - `Is_Generated`/`Is_Test_Path`: skip generated outputs and test-only paths.
+//! - `Is_Generated`: skip generated outputs; test-only paths are owned by
+//!   `Boundary::Test_Path::Fn`.
 //! - This module is a helper, not a validator: it is not registered in
 //!   `Registry::Validators::Fn`.
 //!
@@ -48,16 +49,6 @@ pub struct SourceFile {
 
 	/// UTF-8 source text.
 	pub Text: String,
-}
-
-/// Whether a repository-relative path is test-only.
-pub fn Is_Test_Path(Relative: &str) -> bool {
-	Relative.split('/').any(|Each| {
-		matches!(
-			Each,
-			"Test" | "Tests" | "tests" | "Fixture" | "Fixtures" | "fixtures"
-		)
-	}) || Relative.ends_with("_Test.rs")
 }
 
 /// Whether a source file carries a generated header.

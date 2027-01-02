@@ -67,6 +67,10 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		for File in Walk(&Root.join(Tree), &Settings) {
 			let Relative = Relative_To(&Root, &File);
 
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
+
 			let Text = match Read_Text(&File) {
 				Ok(Text) => Text,
 

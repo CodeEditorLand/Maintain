@@ -117,7 +117,7 @@ pub fn Check_No_Parallel_Registers(Root: &std::path::Path) -> Vec<String> {
 
 	let Files =
 		match super::Container_Scan::Read_Tree(Root, Scan_Roots, &|Relative| {
-			!super::Container_Scan::Is_Test_Path(Relative)
+			!::Boundary::Test_Path::Fn(Relative)
 		}) {
 			Ok(Files) => Files,
 

@@ -24,6 +24,7 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
+Boundary = { workspace = true }
 Carrier = { workspace = true }
 bbtree = { workspace = true }
 Eliminate = { workspace = true }
@@ -32,6 +33,7 @@ Hosted = { workspace = true }
 Lexeme = { workspace = true }
 Runtime = { workspace = true }
 Style = { workspace = true }
+Syntactic = { workspace = true }
 
 # --- External crates ---
 clap = { workspace = true }

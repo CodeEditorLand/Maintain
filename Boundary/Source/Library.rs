@@ -71,6 +71,10 @@
 //!   root `Cargo.toml` `[workspace] exclude` list are skipped.
 //! - `Scan::Facades_Of::Fn(Text) -> Vec<(usize, String)>`: cross-plane `pub
 //!   use` facade lines, delegated to `Common::Boundary::Scan::Facades_Of::Fn`.
+//! - `Test_Path::Fn(Relative) -> bool` and `Test_Path::File_Name(Name) -> bool`:
+//!   the one canonical test-path and test-file-name predicate for Maintain
+//!   validators and the `Elements` walk, owning the plural `Tests/` directory
+//!   exclusion and the test/declaration file names.
 //! - Facade classification and legitimate cross-crate re-exports share one
 //!   owner: `Common::Boundary::Rule::{FacadeRoot, FacadeRoots,
 //!   FacadeExceptions, FacadeAllowed}`. Only a leading `::` or a root in
@@ -125,3 +129,5 @@ pub mod Manifest;
 pub mod Report;
 
 pub mod Scan;
+
+pub mod Test_Path;

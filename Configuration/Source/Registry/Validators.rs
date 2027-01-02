@@ -1216,7 +1216,7 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Provenance.rs#CoverageRequiresExplicitCertificatePolicy")] },
+			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Provenance/Coverage/CoverageRequiresExplicitCertificatePolicy.rs#CoverageRequiresExplicitCertificatePolicy")] },
 
 			Inputs:inputs!(
 				Declare_File(

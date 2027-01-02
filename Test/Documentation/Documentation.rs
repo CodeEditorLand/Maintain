@@ -1,22 +1,23 @@
 //! # Maintain::Test::Documentation: the policy is written once and a stale tree is refused
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A scratch rustdoc tree, the `_headers` writer run twice, the policy read
-//! from source and from the compiled-in copy, and the verify pass run against a
-//! tree stamped with the active renderer, with a different renderer, and with
-//! an older policy. Render cases cover per-tree cold/warm/input-change
-//! incremental steps, single-tree re-render isolation, and the cheap aggregate
-//! index tree. Crate cases cover target discovery, per-crate semantic source
-//! digests, partial target-selection renders, verified restore of deleted
-//! crate/shared outputs, shared-metadata fallback, and the per-item page index
-//! keyed by semantic source digest.
-//! Run cases cover the `Run::Verify` incremental/full selection and its
-//! per-tree cache metrics.
-//! Publish cases cover host mapping, typed manifests, headers/hash/link
-//! verification and recorded publish manifest comparison.
+//! - A scratch rustdoc tree, the `_headers` writer run twice, the policy read
+//!   from source and from the compiled-in copy, and the verify pass run against
+//!   a tree stamped with the active renderer, with a different renderer, and
+//!   with an older policy.
+//! - Render cases cover per-tree cold/warm/input-change incremental steps,
+//!   single-tree re-render isolation, and the cheap aggregate index tree.
+//! - Crate cases cover target discovery, per-crate semantic source digests,
+//!   partial target-selection renders, verified restore of deleted crate/shared
+//!   outputs, shared-metadata fallback, and the per-item page index keyed by
+//!   semantic source digest.
+//! - Run cases cover the `Run::Verify` incremental/full selection and its
+//!   per-tree cache metrics.
+//! - Publish cases cover host mapping, typed manifests, headers/hash/link
+//!   verification and recorded publish manifest comparison.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
 //! - A second render that rewrites the read-only policy file, or a publishable
 //!   tree set built by mixed renderers: the assertion fails the test.

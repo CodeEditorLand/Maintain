@@ -35,6 +35,8 @@ pub fn Fn(
 		true => Ok(Outcome::FormatOutcomeRow::Unchanged(Target)),
 
 		false => {
+			crate::Integrity::Guard::Fn(&Target.Path, Text, &Done)?;
+
 			crate::Write::Fn(&Target.Path, Done.as_bytes())?;
 
 			Ok(Outcome::FormatOutcomeRow::Changed(Target))

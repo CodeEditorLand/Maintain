@@ -42,6 +42,8 @@ pub fn Fn(
 		return Ok(Outcome::FormatOutcomeRow::Unchanged(Target));
 	}
 
+	crate::Integrity::Guard::Fn(&Target.Path, Text, &Normalised)?;
+
 	Hosted::File::WriteChanged::Fn(&Target.Path, &Normalised).map_err(
 		|Why| {
 			::Generator::Runtime::Error::RuntimeErrorEnum::IO(

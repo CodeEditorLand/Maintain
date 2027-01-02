@@ -185,7 +185,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 			Hits.push((Relative.clone(), Each));
 		}
 
-		if !Is_Test_Path(Relative)
+			if !::Boundary::Test_Path::Fn(Relative)
 			&& !Template_Exceptions
 				.iter()
 				.any(|Each| Each.Path == Relative.as_str())
@@ -634,17 +634,6 @@ fn Is_Generated_Path(Relative: &str) -> bool {
 		|| Relative
 			.split('/')
 			.any(|Segment| Segment == "Generated" || Segment == "generated")
-}
-
-/// Whether a root-relative path is test or fixture source skipped by the
-/// generated-template scan.
-fn Is_Test_Path(Relative: &str) -> bool {
-	Relative.split('/').any(|Segment| {
-		matches!(
-			Segment,
-			"Test" | "tests" | "TestHarness" | "fixtures" | "Fixtures"
-		)
-	})
 }
 
 /// Scan string and raw-string literals for injected std collection code.

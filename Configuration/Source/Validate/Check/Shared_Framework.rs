@@ -388,30 +388,13 @@ const Rust_Ignore_Directories: &[&str] = &[
 	"Target",
 	"node_modules",
 	".git",
-	"Test",
-	"Tests",
-	"tests",
 	"Generated",
 	"dist",
 	"Documentation",
-	"fixtures",
 	".turbo",
 	".astro",
 	"coverage",
 ];
-
-fn Is_Test_File(Name: &str) -> bool {
-	let Lower = Name.to_ascii_lowercase();
-
-	Lower == "test.rs"
-		|| Lower == "tests.rs"
-		|| Lower.ends_with("_test.rs")
-		|| Lower.ends_with("_tests.rs")
-		|| Lower.ends_with(".test.rs")
-		|| Lower.ends_with(".tests.rs")
-		|| Lower.ends_with("-test.rs")
-		|| Lower.ends_with("-tests.rs")
-}
 
 /// Production TypeScript/JavaScript roots scanned by the TypeScript ratchets.
 const TypeScript_Roots: &[&str] = &[
@@ -431,11 +414,6 @@ const TypeScript_Ignore_Directories: &[&str] = &[
 	"target",
 	"node_modules",
 	".git",
-	"Test",
-	"Tests",
-	"tests",
-	"__tests__",
-	"TestHarness",
 	"vendor",
 	"vendored",
 	"third_party",
@@ -443,49 +421,12 @@ const TypeScript_Ignore_Directories: &[&str] = &[
 	"generated",
 	"dist",
 	"Documentation",
-	"fixtures",
-	"fixture",
-	"testdata",
 	"coverage",
 	".turbo",
 	".astro",
 	"Dependency",
 	"doc",
 ];
-
-fn Is_TypeScript_Test_File(Name: &str) -> bool {
-	let Lower = Name.to_ascii_lowercase();
-
-	if Lower.ends_with(".d.ts") {
-		return true;
-	}
-
-	for Suffix in [
-		".test.ts",
-		".spec.ts",
-		".test.tsx",
-		".spec.tsx",
-		".test.js",
-		".spec.js",
-		".test.mjs",
-		".spec.mjs",
-		".test.cjs",
-		".spec.cjs",
-	] {
-		if Lower.ends_with(Suffix) {
-			return true;
-		}
-	}
-
-	if Lower.starts_with("test.")
-		|| Lower.starts_with("test_")
-		|| Lower.starts_with("test-")
-	{
-		return true;
-	}
-
-	matches!(Lower.as_str(), "test.ts" | "tests.ts" | "test.js" | "tests.js")
-}
 
 /// Whether one repository-relative path is allowed for a ratchet rule.
 fn Ratchet_Path_Allowed(Rule: &Ratchet_Rule, Relative: &str) -> bool {
@@ -713,6 +654,10 @@ pub fn Fcd_Hits(Root: &std::path::Path) -> Vec<String> {
 		}
 
 		for File in Walk(&Start, &Walk_Options) {
+			if ::Boundary::Test_Path::Fn(&Relative_To(Root, &File)) {
+				continue;
+			}
+
 			Scan_Fcd_File(Root, &File, &mut Hits);
 		}
 	}
@@ -1204,8 +1149,6 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 			Ignore_Directories: &[
 				"Target",
 				"node_modules",
-				"Test",
-				"Tests",
 				"Generated",
 			],
 
@@ -1215,7 +1158,15 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		};
 
 		let Manifests: BBTreeSet<std::path::PathBuf> =
-			Walk(&Directory, &Walk_Options).into_iter().collect();
+			Walk(&Directory, &Walk_Options)
+				.into_iter()
+				.filter(|Manifest_Path| {
+					!::Boundary::Test_Path::Fn(&Relative_To(
+						&Root,
+						Manifest_Path,
+					))
+				})
+				.collect();
 
 		for Manifest_Path in Manifests {
 			if !Is_File(&Manifest_Path) {
@@ -1338,7 +1289,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let mut Rust_Files_Scanned: usize = 0;
 
-	let Ignore_Rust = |Name: &str| Is_Test_File(Name);
+	let Ignore_Rust = |Name: &str| ::Boundary::Test_Path::File_Name(Name);
 
 	let mut Rust_Candidates: Vec<(String, std::path::PathBuf)> = Vec::new();
 
@@ -1361,6 +1312,10 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 		for File in Walk(&Start, &Walk_Options) {
 			let Relative = Relative_To(&Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
 
 			if Ratchet_Allowed_Paths.contains(&Relative.as_str())
 				|| Test_Harness_Allowed_Paths
@@ -1412,7 +1367,8 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let mut TypeScript_Files_Scanned: usize = 0;
 
-	let Ignore_TypeScript = |Name: &str| Is_TypeScript_Test_File(Name);
+	let Ignore_TypeScript =
+		|Name: &str| ::Boundary::Test_Path::File_Name(Name);
 
 	let mut TypeScript_Candidates: Vec<(String, std::path::PathBuf)> =
 		Vec::new();
@@ -1436,6 +1392,10 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 		for File in Walk(&Start, &Walk_Options) {
 			let Relative = Relative_To(&Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
 
 			if Ratchet_Allowed_Paths.contains(&Relative.as_str())
 				|| Test_Harness_Allowed_Paths

@@ -1,20 +1,18 @@
 //! # DocumentationCore::Scope: which trees a pass covers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One `Element` directory listing turned into the list of targets: every
-//! Element that carries both a `Cargo.toml` and a `Documentation/Rust`
-//! directory, then the workspace aggregate.
+//! - One `Element` directory listing turned into the list of targets: every
+//!   Element that carries both a `Cargo.toml` and a `Documentation/Rust`
+//!   directory, then the workspace aggregate.
+//! - A render that discovers its own targets cannot be reviewed before it
+//!   runs, and a target list kept in a second file drifts from the tree.
+//!   Deriving the list from the two paths that must both exist means an
+//!   Element is in scope exactly when a render could write its tree, and the
+//!   TypeScript Elements - which carry no manifest - drop out without being
+//!   named.
 //!
-//! ## Why it exists
-//!
-//! A render that discovers its own targets cannot be reviewed before it runs,
-//! and a target list kept in a second file drifts from the tree. Deriving the
-//! list from the two paths that must both exist means an Element is in scope
-//! exactly when a render could write its tree, and the TypeScript Elements -
-//! which carry no manifest - drop out without being named.
-//!
-//! ## What it refuses
+//! ## Limits
 //!
 //! - A hard-coded Element list: the tree answers, not a table.
 //! - An Element with no `Documentation/Rust`: a render would write into the

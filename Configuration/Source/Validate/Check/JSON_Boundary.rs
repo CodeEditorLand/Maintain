@@ -203,13 +203,6 @@ const Element_Ignore_Directories: &[&str] = &[
 	"dist",
 	"coverage",
 	"Documentation",
-	"Test",
-	"tests",
-	"TestHarness",
-	"Harness",
-	"fixtures",
-	"Fixtures",
-	"__fixtures__",
 	"vendor",
 	"Vendor",
 	"Dependency",
@@ -241,6 +234,10 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	for File in Walk(&Root.join("Element"), &Element_Options) {
 		let Relative = Relative_To(&Root, &File);
 
+		if ::Boundary::Test_Path::Fn(&Relative) {
+			continue;
+		}
+
 		if Relative.split('/').any(|Segment| Segment == "Generated") {
 			JSON_Files.push(Relative);
 		}
@@ -258,7 +255,13 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 	for Prefix in Configuration_Roots {
 		for File in Walk(&Root.join(*Prefix), &Configuration_Options) {
-			JSON_Files.push(Relative_To(&Root, &File));
+			let Relative = Relative_To(&Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
+
+			JSON_Files.push(Relative);
 		}
 	}
 
@@ -414,6 +417,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		Walk(&Root.join(".config/land"), &Script_Options)
 			.into_iter()
 			.map(|File| Relative_To(&Root, &File))
+			.filter(|Relative| !::Boundary::Test_Path::Fn(Relative))
 			.collect();
 
 	Scripts.sort();

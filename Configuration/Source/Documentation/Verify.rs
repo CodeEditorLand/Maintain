@@ -1,36 +1,32 @@
 //! # Documentation::Verify: whether a tree is current
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads every covered tree's `doc/index.html`, asks whether it carries the
-//! active rustdoc's version line through the shared `Active::Fn`, and compares
-//! `doc/_headers` against the policy in force. A passing check is cached per
-//! tree in the shared `Validate::Incremental` / `Hosted::Stage::Cache` outcome
-//! cache, keyed by the tree's source/input digest, active rustdoc version,
-//! `_headers` policy bytes and the verified output files; unchanged trees reuse
-//! the cached pass and changed inputs, outputs, version or policy re-check.
-//! `Verify::Full::Fn` runs the same checks without consulting or writing the
-//! cache for full/release verification.
+//! - Reads every covered tree's `doc/index.html`, asks whether it carries the
+//!   active rustdoc's version line through the shared `Active::Fn`, and
+//!   compares `doc/_headers` against the policy in force.
+//! - A passing check is cached per tree in the shared `Validate::Incremental` /
+//!   `Hosted::Stage::Cache` outcome cache, keyed by the tree's source/input
+//!   digest, active rustdoc version, `_headers` policy bytes and the verified
+//!   output files; unchanged trees reuse the cached pass and changed inputs,
+//!   outputs, version or policy re-check.
+//! - `Verify::Full::Fn` runs the same checks without consulting or writing the
+//!   cache for full/release verification.
+//! - Each tree emits one `Maintain.Documentation.Verify.<tree>` stage record
+//!   with its cache outcome (hit/miss/uncached), why-rebuilt reason, input
+//!   digest and success flag through the shared `Hosted::Stage` telemetry that
+//!   `Performance::Metrics` aggregates into per-stage hit/miss/why rows and the
+//!   verified-tree count (`Runs`).
+//! - rustdoc stamps its version into every page, and a tree built by one
+//!   nightly and a tree built by another differ in more than a footer: the
+//!   search index changes shape. A set of trees that disagree about their
+//!   renderer is a set that cannot be published together, and nothing else in
+//!   the tree notices.
+//! - The policy is edited as a file, so an edit leaves every published tree
+//!   carrying the previous text until the next render; presence alone would
+//!   call that current, so the bytes are compared, not the path.
 //!
-//! Each tree emits one `Maintain.Documentation.Verify.<tree>` stage record with
-//! its cache outcome (hit/miss/uncached), why-rebuilt reason, input digest and
-//! success flag through the shared `Hosted::Stage` telemetry that
-//! `Performance::Metrics` aggregates into per-stage hit/miss/why rows and the
-//! verified-tree count (`Runs`).
-//!
-//! ## Why it exists
-//!
-//! rustdoc stamps its version into every page, and a tree built by one nightly
-//! and a tree built by another differ in more than a footer: the search index
-//! changes shape. A set of trees that disagree about their renderer is a set
-//! that cannot be published together, and nothing else in the tree notices.
-//!
-//! The policy has the same problem from the other side: it is edited as a file,
-//! so an edit leaves every published tree carrying the previous text until the
-//! next render. Presence alone would call that current, so the bytes are
-//! compared, not the path.
-//!
-//! ## What it refuses
+//! ## Limits
 //!
 //! - A build: this reads, so it never invokes cargo and never writes a
 //!   documentation tree; the shared stage cache records only passing outcomes.

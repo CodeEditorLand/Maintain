@@ -346,7 +346,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 						"Catalog_Registers_All_Domains_And_Is_Valid",
 					),
 					Anchor::Test::Fn(
-						"Element/Maintain/Test/Provenance.rs",
+						"Element/Maintain/Test/Provenance/Manifest/ManifestCoversEveryLedgerRow.rs",
 						"ManifestCoversEveryLedgerRow",
 					),
 				]
@@ -390,7 +390,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 						"Catalog_Registers_All_Domains_And_Is_Valid",
 					),
 					Anchor::Test::Fn(
-						"Element/Maintain/Test/Provenance.rs",
+						"Element/Maintain/Test/Provenance/Manifest/ManifestCoversEveryLedgerRow.rs",
 						"ManifestCoversEveryLedgerRow",
 					),
 				]
@@ -475,7 +475,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 						"Catalog_Registers_All_Domains_And_Is_Valid",
 					),
 					Anchor::Test::Fn(
-						"Element/Maintain/Test/Provenance.rs",
+						"Element/Maintain/Test/Provenance/Coverage/GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild.rs",
 						"GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild",
 					),
 				]
@@ -513,7 +513,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Unit_Tests: const {
 				&[
 					Anchor::Test::Fn(
-						"Element/Maintain/Test/Provenance.rs",
+						"Element/Maintain/Test/Provenance/Coverage/GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild.rs",
 						"GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild",
 					),
 					Anchor::Test::Fn(

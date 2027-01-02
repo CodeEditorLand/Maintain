@@ -198,7 +198,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let mut Out = Report::Report::New("container-catalog");
 
 	let Filter = |Relative: &str| {
-		!Is_Test_Path(Relative)
+		!::Boundary::Test_Path::Fn(Relative)
 			&& (Relative.contains("Carrier")
 				|| Relative.contains("Container")
 				|| Relative.contains("Ontology")
@@ -435,7 +435,6 @@ use super::{
 		Any_Reexports,
 		Has_Closed_Enum_Helpers,
 		Is_Generated,
-		Is_Test_Path,
 		Owners_Of,
 		Read_Tree,
 		SourceFile,

@@ -62,7 +62,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		for File in Walk(&Start, &Walk_Options) {
 			let Relative = Relative_To(&Root, &File);
 
-			if Test_Path(&Relative) {
+			if ::Boundary::Test_Path::Fn(&Relative) {
 				continue;
 			}
 
@@ -196,20 +196,12 @@ const Ignore_Directories: &[&str] = &[
 	"Generated",
 	"generated",
 	"Documentation",
-	"fixtures",
-	"Fixtures",
 	"vendor",
 	"Vendor",
 	".git",
 	".turbo",
 	".astro",
 	"coverage",
-	"Test",
-	"Tests",
-	"tests",
-	"TestHarness",
-	"Harness",
-	"__fixtures__",
 ];
 
 /// Minimum double-quoted string count for a slice/array literal to be a table.
@@ -288,16 +280,6 @@ const Baseline: &[Allowed] = &[
 		Follow_Up: "task-69",
 	},
 ];
-
-/// Whether a workspace-relative path is test code rather than a fact owner.
-fn Test_Path(Relative: &str) -> bool {
-	Relative.contains("/Test/")
-		|| Relative.contains("/Tests/")
-		|| Relative.contains("/tests/")
-		|| Relative.ends_with("Test.rs")
-		|| Relative.ends_with("Tests.rs")
-		|| Relative.ends_with("tests.rs")
-}
 
 /// Whether the file is a generated output (its header says so).
 fn Generated(Text: &str) -> bool {

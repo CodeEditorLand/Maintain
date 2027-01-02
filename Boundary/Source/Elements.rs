@@ -90,7 +90,6 @@ pub fn Fn(
 				".git",
 				"Documentation",
 				"Research",
-				"Test",
 			],
 		) {
 			let Some(FileName) =
@@ -98,6 +97,12 @@ pub fn Fn(
 			else {
 				continue;
 			};
+
+			let Relative = Relative_Text::Fn(&Entry, &File);
+
+			if Test_Path::Fn(&Relative) {
+				continue;
+			}
 
 			if ElementForbiddenFiles::Const.contains(&FileName) {
 				Forbidden_Files.push(File.display().to_string());
@@ -113,10 +118,13 @@ pub fn Fn(
 				".git",
 				"Documentation",
 				"Research",
-				"Test",
 			],
 		) {
 			let Relative = Relative_Text::Fn(&Entry, &File);
+
+			if Test_Path::Fn(&Relative) {
+				continue;
+			}
 
 			if Boundary_Rule_File::Fn(&Relative) {
 				continue;
@@ -180,4 +188,5 @@ use super::{
 	Manifest::{Deps_Of, Package_Deps_Of},
 	Report::Relative_Text,
 	Scan::{Boundary_Rule_File, Facades_Of, Scan_Tokens},
+	Test_Path,
 };

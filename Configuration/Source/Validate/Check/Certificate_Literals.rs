@@ -171,8 +171,6 @@ const Ignore_Directories: &[&str] = &[
 	"Generated",
 	"generated",
 	"Documentation",
-	"Test",
-	"tests",
 	"dist",
 	".git",
 	"Dependency",
@@ -202,6 +200,10 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	for Base in Roots {
 		for File in Walk(&Root.join(Base), &Walk_Options) {
 			let Relative = Relative_To(&Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
 
 			if Relative == Self_Path {
 				continue;

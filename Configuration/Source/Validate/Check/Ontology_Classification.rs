@@ -244,7 +244,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let mut Out = Report::Report::New("ontology-classification");
 
 	let Filter = |Relative: &str| {
-		!Is_Test_Path(Relative)
+		!::Boundary::Test_Path::Fn(Relative)
 			&& (Relative.contains("Ontology")
 				|| Relative.contains("TypeDescriptor")
 				|| Relative.contains("TypeRegistry")
@@ -1149,7 +1149,6 @@ use super::Container_Scan::{
 	Has_Stringly_Map,
 	Ignore_Directories,
 	Is_Generated,
-	Is_Test_Path,
 	Owners_Of,
 	Read_Tree,
 	SourceFile,

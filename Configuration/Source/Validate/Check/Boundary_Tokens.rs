@@ -96,8 +96,6 @@ const Ignore_Directories: &[&str] = &[
 	"Generated",
 	"generated",
 	"Documentation",
-	"Test",
-	"tests",
 	"dist",
 	".git",
 ];
@@ -215,7 +213,13 @@ fn Collect(
 
 	for Base in Roots {
 		for File in Walk(&Root.join(Base), &Walk_Options) {
-			Candidates.push((Relative_To(Root, &File), File));
+			let Relative = Relative_To(Root, &File);
+
+			if ::Boundary::Test_Path::Fn(&Relative) {
+				continue;
+			}
+
+			Candidates.push((Relative, File));
 		}
 	}
 

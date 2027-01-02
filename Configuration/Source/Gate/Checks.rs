@@ -795,6 +795,12 @@ fn Run_Alembic_Register_Check(Root: &std::path::Path) -> Result<(), String> {
 	))
 }
 
+fn Run_Structural_Integrity_Check(
+	Root: &std::path::Path,
+) -> Result<(), String> {
+	::Format::Integrity::Scan::Files::Fn(Root)
+}
+
 /// Every bounded `Gate::Fn` check in execution order.
 pub fn All() -> &'static [Check] {
 	static ROWS: std::sync::OnceLock<Vec<Check>> = std::sync::OnceLock::new();
@@ -1843,6 +1849,33 @@ pub fn All() -> &'static [Check] {
 			Cache:false,
 
 			Run:Run_Alembic_Register_Check,
+		},
+		Check {
+			Name:"StructuralIntegrityCheck",
+
+			Description:"Every first-party Rust/TypeScript/JavaScript source parses and has no truncated or appended-closing-token tail",
+
+			Needs_Root:true,
+
+			Inputs:inputs!(
+				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+
+				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Structural_Integrity_Check.rs",
+
+				"Element/Maintain/Format/Source/Integrity.rs",
+
+				"Element/Maintain/Format/Source/Integrity",
+
+				"Element/Maintain/Format/Cargo.toml",
+
+				"Element",
+
+				"Substrate",
+			),
+
+			Cache:false,
+
+			Run:Run_Structural_Integrity_Check,
 		},
 			]
 		})

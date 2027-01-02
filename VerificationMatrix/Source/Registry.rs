@@ -277,8 +277,6 @@ const OWNERSHIP_TESTS: &str =
 const SIZE_BUDGET_TESTS: &str =
 	"Element/Maintain/Configuration/Source/Ownership/Size/Tests.rs";
 
-const PROVENANCE_TESTS: &str = "Element/Maintain/Test/Provenance.rs";
-
 const SCENARIO_TESTS_FILE: &str = "Element/Maintain/Test/Scenario.rs";
 
 const MATRIX_TESTS: &str =
@@ -1139,13 +1137,16 @@ pub fn Rows() -> &'static [Row] {
 			Structural_Gates: &[Validator("provenance")],
 
 			Unit_Tests: &[
-				Test(PROVENANCE_TESTS, "LedgerRowsAreCertificateOrGateCovered"),
 				Test(
-					PROVENANCE_TESTS,
+					"Element/Maintain/Test/Provenance/Coverage/LedgerRowsAreCertificateOrGateCovered.rs",
+					"LedgerRowsAreCertificateOrGateCovered",
+				),
+				Test(
+					"Element/Maintain/Test/Provenance/Coverage/CertificateCoveredRowCountsAsCertificateCovered.rs",
 					"CertificateCoveredRowCountsAsCertificateCovered",
 				),
 				Test(
-					PROVENANCE_TESTS,
+					"Element/Maintain/Test/Provenance/Coverage/CheckReportsTypedCoverageAndCertificateKinds.rs",
 					"CheckReportsTypedCoverageAndCertificateKinds",
 				),
 				Test(
@@ -1206,7 +1207,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[
 				Unit_Control(
-					"Element/Maintain/Test/Provenance.rs#CoverageRequiresExplicitCertificatePolicy",
+					"Element/Maintain/Test/Provenance/Coverage/CoverageRequiresExplicitCertificatePolicy.rs#CoverageRequiresExplicitCertificatePolicy",
 				),
 				Unit_Control(
 					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_marker_scan_flags_stale_paths_and_markers_with_regen_guidance.rs#provenance_generated_marker_scan_flags_stale_paths_and_markers_with_regen_guidance",
@@ -1967,11 +1968,11 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(
-					PROVENANCE_TESTS,
+					"Element/Maintain/Test/Provenance/Coverage/CoverageClassifiesCertificateGateAndDirectiveRows.rs",
 					"CoverageClassifiesCertificateGateAndDirectiveRows",
 				),
 				Test(
-					PROVENANCE_TESTS,
+					"Element/Maintain/Test/Provenance/Coverage/CoverageRequiresExplicitCertificatePolicy.rs",
 					"CoverageRequiresExplicitCertificatePolicy",
 				),
 			],
@@ -1983,7 +1984,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Provenance.rs#CoverageRequiresExplicitCertificatePolicy",
+				"Element/Maintain/Test/Provenance/Coverage/CoverageRequiresExplicitCertificatePolicy.rs#CoverageRequiresExplicitCertificatePolicy",
 			)],
 		},
 		Row {
@@ -2930,7 +2931,7 @@ pub fn Rows() -> &'static [Row] {
 					"RestFacts_Domain_Key_Changes_When_Facts_Are_Regenerated",
 				),
 				Test(
-					"Element/Maintain/Test/Provenance.rs",
+					"Element/Maintain/Test/Provenance/Manifest/ManifestCoversEveryLedgerRow.rs",
 					"ManifestCoversEveryLedgerRow",
 				),
 			],
@@ -2958,11 +2959,11 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(
-					"Element/Maintain/Test/Provenance.rs",
+					"Element/Maintain/Test/Provenance/Manifest/ManifestCoversEveryLedgerRow.rs",
 					"ManifestCoversEveryLedgerRow",
 				),
 				Test(
-					"Element/Maintain/Test/Provenance.rs",
+					"Element/Maintain/Test/Provenance/Coverage/LedgerRowsAreCertificateOrGateCovered.rs",
 					"LedgerRowsAreCertificateOrGateCovered",
 				),
 			],

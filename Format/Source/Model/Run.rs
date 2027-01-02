@@ -74,6 +74,11 @@ pub fn Fn(
 		},
 
 		false => {
+			crate::Integrity::Scan::Targets::Fn(&Report.Targets)
+				.map_err(
+					::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+				)?;
+
 			let Outcomes = M!(Take_Ok(
 				crate::Model::Run::Native::Fn(&Report.Targets),
 				Outcomes,
@@ -88,7 +93,12 @@ pub fn Fn(
 			Report.Outcomes = Outcomes;
 
 			match crate::Model::Run::External::Fn(LandRoot, &Report.Targets) {
-				Ok(()) => {},
+				Ok(()) => {
+					crate::Integrity::Scan::Targets::Fn(&Report.Targets)
+						.map_err(
+							::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+						)?;
+				},
 
 				Err(Error) => {
 					Show::Fn(&Report, true);

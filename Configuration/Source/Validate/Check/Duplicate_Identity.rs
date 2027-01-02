@@ -470,8 +470,6 @@ fn Check_Shell_IDs(Root: &std::path::Path, Out: &mut Report::Report) {
 			"Generated",
 			"generated",
 			"Documentation",
-			"Test",
-			"tests",
 			"dist",
 			".git",
 		],
@@ -486,6 +484,7 @@ fn Check_Shell_IDs(Root: &std::path::Path, Out: &mut Report::Report) {
 	let Files: Vec<(String, std::path::PathBuf)> = Walk(&Start, &Walk_Options)
 		.into_iter()
 		.map(|File| (Relative_To(Root, &File), File))
+		.filter(|(Relative, _)| !::Boundary::Test_Path::Fn(Relative))
 		.collect();
 
 	// Each static document's DOM-id scan is independent; scan concurrently on
