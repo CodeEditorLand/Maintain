@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Name:&str, Value:Store::Derived::Value::DerivedValueEnum) -> Store::Derived::Column::DerivedColumn`: build one typed column with the given name and value.
+//! - `Fn(Name:&str, Value:Store::Derived::Value::DerivedValueEnum) -> Store::Derived::Column::DerivedColumn`: build one typed column with the given name and value.
 //!
 //! ## Limits
 //!

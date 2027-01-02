@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Value:&Value, Key:&str) -> String`: return the string field value, or the empty string when it is absent or not a string.
+//! - `Fn(Value:&Value, Key:&str) -> String`: return the string field value, or the empty string when it is absent or not a string.
 //!
 //! ## Limits
 //!

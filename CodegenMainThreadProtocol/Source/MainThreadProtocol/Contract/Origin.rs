@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Value:&str) -> bool`: true only for `ExtHost`, `MountainNative`, `Wind`, `Test`, `Native` and `Any`.
+//! - `Fn(Value:&str) -> bool`: true only for `ExtHost`, `MountainNative`, `Wind`, `Test`, `Native` and `Any`.
 //!
 //! ## Limits
 //!

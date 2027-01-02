@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Pool:&Pool, Row:&Value) -> String`: encode the provider-id owner as `[Key,MintedBy,Namespace]`, its JSON value or `null`.
+//! - `Fn(Pool:&Pool, Row:&Value) -> String`: encode the provider-id owner as `[Key,MintedBy,Namespace]`, its JSON value or `null`.
 //!
 //! ## Limits
 //!

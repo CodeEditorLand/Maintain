@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Owner:&str) -> bool`: true only for `StockRenderer`, `Mountain` and `Split`.
+//! - `Fn(Owner:&str) -> bool`: true only for `StockRenderer`, `Mountain` and `Split`.
 //!
 //! ## Limits
 //!

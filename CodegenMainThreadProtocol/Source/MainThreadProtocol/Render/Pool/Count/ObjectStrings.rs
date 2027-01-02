@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Counts:&mut BBTreeMap<String,usize>, Row:&Value, Field:&str, Names:&[&str])`: count the named strings when the row field is an object.
+//! - `Fn(Counts:&mut BBTreeMap<String,usize>, Row:&Value, Field:&str, Names:&[&str])`: count the named strings when the row field is an object.
 //!
 //! ## Limits
 //!

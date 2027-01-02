@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Guard:Option<&Value>) -> String`: format `Condition|YieldTo`, or the empty string when the guard is absent or null.
+//! - `Fn(Guard:Option<&Value>) -> String`: format `Condition|YieldTo`, or the empty string when the guard is absent or null.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Text:&str, Start:usize) -> Option<usize>`: return the byte index of the brace closing the block opened at `Start`, or `None` when the text is unbalanced.
+//! - `Fn(Text:&str, Start:usize) -> Option<usize>`: return the byte index of the brace closing the block opened at `Start`, or `None` when the text is unbalanced.
 //!
 //! ## Limits
 //!

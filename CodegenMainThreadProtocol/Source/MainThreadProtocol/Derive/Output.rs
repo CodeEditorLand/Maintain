@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `Struct`: bundles the derived method rows, raw method table, shape rows, protocol digest, provenance, method table, legacy rows, counters and typed store rows consumed by `Render::TypeScript::Fn` and `Publish::Shared::Fn`.
+//! - `Struct`: bundles the derived method rows, raw method table, shape rows, protocol digest, provenance, method table, legacy rows, counters and typed store rows consumed by `Render::TypeScript::Fn` and `Publish::Shared::Fn`.
 //!
 //! ## Limits
 //!

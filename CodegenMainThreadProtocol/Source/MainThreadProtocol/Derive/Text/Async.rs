@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(ReturnType:&str, ReturnOptionalThenable:bool) -> bool`: true for an optional thenable or a `Promise`/`Thenable` return type.
+//! - `Fn(ReturnType:&str, ReturnOptionalThenable:bool) -> bool`: true for an optional thenable or a `Promise`/`Thenable` return type.
 //!
 //! ## Limits
 //!

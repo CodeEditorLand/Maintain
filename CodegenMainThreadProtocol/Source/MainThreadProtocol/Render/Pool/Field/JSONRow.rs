@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Value:&Value) -> String`: serialize the value compactly and return the empty string when serialization fails.
+//! - `Fn(Value:&Value) -> String`: serialize the value compactly and return the empty string when serialization fails.
 //!
 //! ## Limits
 //!

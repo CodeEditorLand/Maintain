@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool>`: read the Rest protocol facts (`Store::Upstream::VSCodeProtocol`), hash the facts plus the typed `Policy::Authored` source into `Source_Digest`, derive the rows through `Derive::Rows::Fn` on every run, probe `Generator::Codegen::Engine::Emit::Skip::Fn` keyed on the digest, producer and renderer identity, render only on a miss through `Render::TypeScript::Fn`, publish the typed rows through `Publish::Shared::Fn` on a real run, and return whether the generated module changed.
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool>`: read the Rest protocol facts (`Store::Upstream::VSCodeProtocol`), hash the facts plus the typed `Policy::Authored` source into `Source_Digest`, derive the rows through `Derive::Rows::Fn` on every run, probe `Generator::Codegen::Engine::Emit::Skip::Fn` keyed on the digest, producer and renderer identity, render only on a miss through `Render::TypeScript::Fn`, publish the typed rows through `Publish::Shared::Fn` on a real run, and return whether the generated module changed.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Key:&str, Row:&Value, Errors:&mut Vec<String>)`: enforce the owner, stock-reply, mountain-reply, side-effect, event-forwarding, origin, raw-relay, mountain-forward, reply-routing, split, refresh, provider-id, object-key and guard rules and append every refusal to `Errors`.
+//! - `Fn(Key:&str, Row:&Value, Errors:&mut Vec<String>)`: enforce the owner, stock-reply, mountain-reply, side-effect, event-forwarding, origin, raw-relay, mountain-forward, reply-routing, split, refresh, provider-id, object-key and guard rules and append every refusal to `Errors`.
 //!
 //! ## Limits
 //!

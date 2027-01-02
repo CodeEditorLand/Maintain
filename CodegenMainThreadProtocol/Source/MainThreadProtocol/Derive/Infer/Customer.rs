@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `Struct`: one upstream stock customer class with its `File`, `Class` and extracted `$` `Methods`.
+//! - `Struct`: one upstream stock customer class with its `File`, `Class` and extracted `$` `Methods`.
 //!
 //! ## Limits
 //!

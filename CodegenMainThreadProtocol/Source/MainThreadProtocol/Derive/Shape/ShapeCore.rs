@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Shape:&str) -> String`: return the core shape name without the `MainThread` prefix, trailing digits or `Shape` suffix.
+//! - `Fn(Shape:&str) -> String`: return the core shape name without the `MainThread` prefix, trailing digits or `Shape` suffix.
 //!
 //! ## Limits
 //!

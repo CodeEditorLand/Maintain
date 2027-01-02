@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Shape:&str) -> String`: derive the object key from `Shape::Core` and `Word::Parts`, falling back to the lowercase core when no parts exist.
+//! - `Fn(Shape:&str) -> String`: derive the object key from `Shape::Core` and `Word::Parts`, falling back to the lowercase core when no parts exist.
 //!
 //! ## Limits
 //!

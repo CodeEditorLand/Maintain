@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Name:&str, Type:&str, Optional:bool, Rest:bool) -> String`: format `...name:type?` with the rest prefix and optional suffix applied.
+//! - `Fn(Name:&str, Type:&str, Optional:bool, Rest:bool) -> String`: format `...name:type?` with the rest prefix and optional suffix applied.
 //!
 //! ## Limits
 //!

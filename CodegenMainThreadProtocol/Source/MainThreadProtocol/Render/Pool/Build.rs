@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Derived:&Derived) -> Struct`: count every repeated string, payload and guard of the derived rows and raw method table, keep strings used more than once as indexed pool entries, and return the pool state.
+//! - `Fn(Derived:&Derived) -> Struct`: count every repeated string, payload and guard of the derived rows and raw method table, keep strings used more than once as indexed pool entries, and return the pool state.
 //!
 //! ## Limits
 //!

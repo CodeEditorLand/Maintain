@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Counts:&mut BBTreeMap<String,usize>, Row:&Value, Name:&str)`: count every string item of the named array field.
+//! - `Fn(Counts:&mut BBTreeMap<String,usize>, Row:&Value, Name:&str)`: count every string item of the named array field.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(StorePath:&Path, Rows:&[Store::Derived::Row::DerivedRowType]) -> Result<usize, String>`: publish the rows through `Store::Derived::Publish::Fn` at the explicit store path.
+//! - `Fn(StorePath:&Path, Rows:&[Store::Derived::Row::DerivedRowType]) -> Result<usize, String>`: publish the rows through `Store::Derived::Publish::Fn` at the explicit store path.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Pool:&Pool, Text:&str) -> String`: return the string's pool index when pooled, otherwise its JSON string literal.
+//! - `Fn(Pool:&Pool, Text:&str) -> String`: return the string's pool index when pooled, otherwise its JSON string literal.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Text:&str) -> Vec<String>`: split on uppercase boundaries after lowercase letters or digits and return the lowercase alphanumeric parts.
+//! - `Fn(Text:&str) -> Vec<String>`: split on uppercase boundaries after lowercase letters or digits and return the lowercase alphanumeric parts.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Pool:&Pool, Row:&Value, Name:&str) -> String`: encode each string item through `String::Ref::Fn` and non-strings through JSON into one bracketed positional array.
+//! - `Fn(Pool:&Pool, Row:&Value, Name:&str) -> String`: encode each string item through `String::Ref::Fn` and non-strings through JSON into one bracketed positional array.
 //!
 //! ## Limits
 //!

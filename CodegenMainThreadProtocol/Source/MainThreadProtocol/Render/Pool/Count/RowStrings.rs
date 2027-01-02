@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Counts:&mut BBTreeMap<String,usize>, Row:&Value, Names:&[&str])`: count every present string field named in `Names`.
+//! - `Fn(Counts:&mut BBTreeMap<String,usize>, Row:&Value, Names:&[&str])`: count every present string field named in `Names`.
 //!
 //! ## Limits
 //!

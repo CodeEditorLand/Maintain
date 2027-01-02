@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(LandRoot:&Path, Facts:&Store::Upstream::VSCodeProtocol::Fact, Upstream:&BBTreeMap<...>) -> Result<BBTreeMap<String,Vec<Struct>>, String>`: scan the pinned `Constants::StockRoot::Const` `mainThread*.ts` files for `class` declarations implementing `MainThread*Shape`, index their `$` methods per declared and inherited shape, and refuse a customer whose shape has a method it does not implement.
+//! - `Fn(LandRoot:&Path, Facts:&Store::Upstream::VSCodeProtocol::Fact, Upstream:&BBTreeMap<...>) -> Result<BBTreeMap<String,Vec<Struct>>, String>`: scan the pinned `Constants::StockRoot::Const` `mainThread*.ts` files for `class` declarations implementing `MainThread*Shape`, index their `$` methods per declared and inherited shape, and refuse a customer whose shape has a method it does not implement.
 //!
 //! ## Limits
 //!

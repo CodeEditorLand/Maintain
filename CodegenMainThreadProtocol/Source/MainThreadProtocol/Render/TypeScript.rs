@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Derived:&Derived) -> String`: format the derived rows into the emitted TypeScript module: provenance, method table, shape rows, positional row arrays, shared string/payload/guard pools, decoders, parameter-shape and payload derivations, and the protocol digest.
+//! - `Fn(Derived:&Derived) -> String`: format the derived rows into the emitted TypeScript module: provenance, method table, shape rows, positional row arrays, shared string/payload/guard pools, decoders, parameter-shape and payload derivations, and the protocol digest.
 //!
 //! ## Limits
 //!

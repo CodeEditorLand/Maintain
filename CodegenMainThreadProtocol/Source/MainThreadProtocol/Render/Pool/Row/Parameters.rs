@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Pool:&Pool, Value:&Value) -> String`: encode the parameter array as `[Name,Type,Optional,Rest]` tuples.
+//! - `Fn(Pool:&Pool, Value:&Value) -> String`: encode the parameter array as `[Name,Type,Optional,Rest]` tuples.
 //!
 //! ## Limits
 //!

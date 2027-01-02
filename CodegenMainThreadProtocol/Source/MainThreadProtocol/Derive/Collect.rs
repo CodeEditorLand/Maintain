@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Facts:&Store::Upstream::VSCodeProtocol::Fact)` -> `(BBTreeMap<String,(String,String,Type)>, BBTreeMap<String,String>)`: collect every effective upstream MainThread method, declared or inherited through the heritage closure, with its shape, method and declaring interface.
+//! - `Fn(Facts:&Store::Upstream::VSCodeProtocol::Fact)` -> `(BBTreeMap<String,(String,String,Type)>, BBTreeMap<String,String>)`: collect every effective upstream MainThread method, declared or inherited through the heritage closure, with its shape, method and declaring interface.
 //!
 //! ## Limits
 //!

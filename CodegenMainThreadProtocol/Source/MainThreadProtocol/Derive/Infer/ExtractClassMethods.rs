@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Body:&str) -> BBTreeSet<String>`: strip TypeScript member modifiers and collect every method name starting with `$` that is followed by `(` or `<`.
+//! - `Fn(Body:&str) -> BBTreeSet<String>`: strip TypeScript member modifiers and collect every method name starting with `$` that is followed by `(` or `<`.
 //!
 //! ## Limits
 //!

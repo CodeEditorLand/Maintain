@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(LandRoot:&Path, Facts:&Store::Upstream::VSCodeProtocol::Fact, Authored:&Policy::MainThreadProtocolPolicy, Source_Digest:&str) -> Result<Struct, String>`: validate the facts and typed policy, collect the upstream methods, read the stock customers, derive the wire, ownership, payload, shape and provenance rows and the typed derived-store rows, and return the first validation error before rendering.
+//! - `Fn(LandRoot:&Path, Facts:&Store::Upstream::VSCodeProtocol::Fact, Authored:&Policy::MainThreadProtocolPolicy, Source_Digest:&str) -> Result<Struct, String>`: validate the facts and typed policy, collect the upstream methods, read the stock customers, derive the wire, ownership, payload, shape and provenance rows and the typed derived-store rows, and return the first validation error before rendering.
 //!
 //! ## Limits
 //!

@@ -8,10 +8,10 @@
 //!   (`CodegenMainThreadProtocol::MainThreadProtocol::Policy::Authored`),
 //!   derive one row for every upstream `MainThread*Shape` method, declared or
 //!   inherited through upstream interface heritage (wire name, ownership,
-//!   parameter shape, payload mapping), in the pure `Derive::Rows::Fn` step, render
-//!   the TypeScript module through `Render::TypeScript::Fn` wrapped in
-//!   `Emit::Skip::Fn` keyed
-//!   on the already-computed `Source_Digest` (protocol facts plus policy
+//!   parameter shape, payload mapping), in the pure `Derive::Rows::Fn` step,
+//!   render the TypeScript module through `Render::TypeScript::Fn` wrapped in
+//!   `Emit::Skip::Fn` keyed on the already-computed `Source_Digest` (protocol
+//!   facts plus policy
 //!   source), the renderer identity/version and the producer, and write
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts` through
 //!   `Generator::Codegen::Engine::Emit::Write` only when bytes differ and
@@ -25,8 +25,8 @@
 //!   method contracts, shape rows, provenance and typed derived rows;
 //!   `Render::TypeScript::Fn` only formats those values into the TypeScript
 //!   text. The pre-render skip wraps only `Render::TypeScript::Fn`, so a hit
-//!   never changes the derived rows or their
-//!   publication and never adds a cache file or table (mechanism: one
+//!   never changes the derived rows or their publication and never adds a
+//!   cache file or table (mechanism: one
 //!   `Hosted::Stage::Cache` pre-render marker keyed by `Source_Digest`,
 //!   renderer identity/version and producer).
 //! - `Fn::Fn` derives and publishes the same derived rows into the shared redb
@@ -43,8 +43,7 @@
 //!   `Maintain.Codegen.MainThreadProtocol` and the source digest is the SHA-256
 //!   of the protocol facts and the typed policy owner source. A dry run never
 //!   writes the store and may skip `Render::TypeScript::Fn` entirely on a
-//!   pre-render hit
-//!   through the same marker without recording.
+//!   pre-render hit through the same marker without recording.
 //! - No JSON artifact is emitted for the protocol table: the Rest protocol
 //!   facts and the typed policy owner are inputs only, and the typed TypeScript
 //!   projection stays the compile-time consumer surface.

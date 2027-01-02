@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Key, Shape, Method, Fact, Wire, Owner, Reason, Parameters, Payload, Contract, Source_Digest) -> Store::Derived::Row::DerivedRowType`: build one typed `Store::Derived::Kind::MainThreadProtocol` row with every storable column, the derived-row provenance and the source digest.
+//! - `Fn(Key, Shape, Method, Fact, Wire, Owner, Reason, Parameters, Payload, Contract, Source_Digest) -> Store::Derived::Row::DerivedRowType`: build one typed `Store::Derived::Kind::MainThreadProtocol` row with every storable column, the derived-row provenance and the source digest.
 //!
 //! ## Limits
 //!

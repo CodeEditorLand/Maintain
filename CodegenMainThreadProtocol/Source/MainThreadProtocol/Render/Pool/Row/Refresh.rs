@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Pool:&Pool, Row:&Value) -> String`: encode the refresh route as `[Feature,SkyChannel,MountainEffect]`, its JSON value or `null`.
+//! - `Fn(Pool:&Pool, Row:&Value) -> String`: encode the refresh route as `[Feature,SkyChannel,MountainEffect]`, its JSON value or `null`.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Value:&str) -> bool`: true only for `None`, `StockOnly`, `MountainOnly` and `NonOverlapping`.
+//! - `Fn(Value:&str) -> bool`: true only for `None`, `StockOnly`, `MountainOnly` and `NonOverlapping`.
 //!
 //! ## Limits
 //!

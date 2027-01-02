@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Provider:Option<&Value>) -> String`: format `Namespace|MintedBy|Key`, or the empty string when the owner is absent or null.
+//! - `Fn(Provider:Option<&Value>) -> String`: format `Namespace|MintedBy|Key`, or the empty string when the owner is absent or null.
 //!
 //! ## Limits
 //!

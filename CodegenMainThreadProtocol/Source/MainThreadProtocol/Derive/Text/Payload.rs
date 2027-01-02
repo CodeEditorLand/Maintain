@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Payload:&Value) -> String`: flatten `Object` fields (sorted by field), `ChatBuffers` argument index and other payload kinds into their canonical text.
+//! - `Fn(Payload:&Value) -> String`: flatten `Object` fields (sorted by field), `ChatBuffers` argument index and other payload kinds into their canonical text.
 //!
 //! ## Limits
 //!

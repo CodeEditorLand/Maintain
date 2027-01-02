@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Value:&str) -> bool`: true only for `None`, `RawOnly`, `MountainAndSky` and `RefreshRoute`.
+//! - `Fn(Value:&str) -> bool`: true only for `None`, `RawOnly`, `MountainAndSky` and `RefreshRoute`.
 //!
 //! ## Limits
 //!

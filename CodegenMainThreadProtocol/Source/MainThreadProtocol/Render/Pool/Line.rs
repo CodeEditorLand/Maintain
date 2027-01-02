@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Pool:&Pool) -> String`: render the pooled string, payload and guard arrays and the pooled-string, payload, guard, provider-owner and refresh-route decoder helpers.
+//! - `Fn(Pool:&Pool) -> String`: render the pooled string, payload and guard arrays and the pooled-string, payload, guard, provider-owner and refresh-route decoder helpers.
 //!
 //! ## Limits
 //!

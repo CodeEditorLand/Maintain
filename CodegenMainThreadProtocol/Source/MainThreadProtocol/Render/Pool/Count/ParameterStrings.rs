@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Counts:&mut BBTreeMap<String,usize>, Row:&Value)`: count the `Name` and `Type` strings of every parameter in the row's `Parameters` array.
+//! - `Fn(Counts:&mut BBTreeMap<String,usize>, Row:&Value)`: count the `Name` and `Type` strings of every parameter in the row's `Parameters` array.
 //!
 //! ## Limits
 //!

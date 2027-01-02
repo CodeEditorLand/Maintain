@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Counts:&mut BBTreeMap<String,usize>, Text:&str)`: increment the occurrence count of the text.
+//! - `Fn(Counts:&mut BBTreeMap<String,usize>, Text:&str)`: increment the occurrence count of the text.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Method:&str) -> &str`: return the method name without its leading `$`.
+//! - `Fn(Method:&str) -> &str`: return the method name without its leading `$`.
 //!
 //! ## Limits
 //!

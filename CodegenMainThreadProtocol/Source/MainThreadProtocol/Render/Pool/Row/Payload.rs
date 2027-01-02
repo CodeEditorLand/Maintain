@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Pool:&Pool, Row:&Value) -> String`: return the payload pool index or `null`.
+//! - `Fn(Pool:&Pool, Row:&Value) -> String`: return the payload pool index or `null`.
 //!
 //! ## Limits
 //!

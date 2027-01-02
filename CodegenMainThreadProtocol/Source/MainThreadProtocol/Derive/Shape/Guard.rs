@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Owner:&str) -> Value`: `NativeExtensionHostRPC`/`Stock` for StockRenderer, `OriginExtHost`/`Mountain` for Mountain and `null` otherwise.
+//! - `Fn(Owner:&str) -> Value`: `NativeExtensionHostRPC`/`Stock` for StockRenderer, `OriginExtHost`/`Mountain` for Mountain and `null` otherwise.
 //!
 //! ## Limits
 //!

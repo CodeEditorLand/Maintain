@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Event_Like:bool, Owner:&str, Has_Refresh:bool) -> String`: `None` for non-events, `RefreshRoute` with a refresh route, `RawOnly` for StockRenderer and `MountainAndSky` otherwise.
+//! - `Fn(Event_Like:bool, Owner:&str, Has_Refresh:bool) -> String`: `None` for non-events, `RefreshRoute` with a refresh route, `RawOnly` for StockRenderer and `MountainAndSky` otherwise.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Pool:&Pool, Row:&Value, Name:&str) -> String`: encode the named string field through `String::Ref::Fn`, or its JSON value or `null` when not a string.
+//! - `Fn(Pool:&Pool, Row:&Value, Name:&str) -> String`: encode the named string field through `String::Ref::Fn`, or its JSON value or `null` when not a string.
 //!
 //! ## Limits
 //!

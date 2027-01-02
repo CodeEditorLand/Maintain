@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Refresh:Option<&Value>) -> String`: format `Feature|SkyChannel|MountainEffect`, or the empty string when the route is absent or null.
+//! - `Fn(Refresh:Option<&Value>) -> String`: format `Feature|SkyChannel|MountainEffect`, or the empty string when the route is absent or null.
 //!
 //! ## Limits
 //!

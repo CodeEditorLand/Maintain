@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Method:&str, Fact:&Store::Upstream::VSCodeProtocolMethod::Type, Owner:&str) -> String`: `NonOverlapping` for Split, `None` for events and read-only verbs, otherwise `MountainOnly` or `StockOnly` by owner.
+//! - `Fn(Method:&str, Fact:&Store::Upstream::VSCodeProtocolMethod::Type, Owner:&str) -> String`: `NonOverlapping` for Split, `None` for events and read-only verbs, otherwise `MountainOnly` or `StockOnly` by owner.
 //!
 //! ## Limits
 //!

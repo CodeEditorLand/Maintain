@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Pool:&Pool, Key:&str, Row:&Value) -> String`: encode the key and all 13 raw-contract fields in order as one bracketed positional tuple.
+//! - `Fn(Pool:&Pool, Key:&str, Row:&Value) -> String`: encode the key and all 13 raw-contract fields in order as one bracketed positional tuple.
 //!
 //! ## Limits
 //!

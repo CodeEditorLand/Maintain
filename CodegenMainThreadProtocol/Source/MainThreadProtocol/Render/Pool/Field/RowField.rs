@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Row:&Value, Name:&str) -> String`: serialize the named field, or `null` when absent.
+//! - `Fn(Row:&Value, Name:&str) -> String`: serialize the named field, or `null` when absent.
 //!
 //! ## Limits
 //!

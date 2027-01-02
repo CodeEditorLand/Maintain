@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `Struct`: the deduplicated `Strings`, `Payloads` and `Guards` with their index maps used to emit compact positional values.
+//! - `Struct`: the deduplicated `Strings`, `Payloads` and `Guards` with their index maps used to emit compact positional values.
 //!
 //! ## Limits
 //!

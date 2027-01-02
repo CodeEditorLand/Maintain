@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Fn(Pool:&Pool, Row:&Value) -> String`: encode all 24 method-row fields in order as one bracketed positional tuple.
+//! - `Fn(Pool:&Pool, Row:&Value) -> String`: encode all 24 method-row fields in order as one bracketed positional tuple.
 //!
 //! ## Limits
 //!
