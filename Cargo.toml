@@ -70,7 +70,6 @@ CodegenEndpoint = { workspace = true }
 CodegenEngine = { workspace = true }
 CodegenEnvironmentDescriptor = { workspace = true }
 CodegenEnvironmentRegistry = { workspace = true }
-CodegenFramework = { workspace = true }
 CodegenIdentity = { workspace = true }
 CodegenLanguageFeatureSurface = { workspace = true }
 CodegenMainThreadProtocol = { workspace = true }
@@ -141,8 +140,6 @@ Grammar = { workspace = true }
 Hosted = { workspace = true }
 Icon = { workspace = true }
 Identity = { workspace = true }
-# The implementation-state ledger leaf: the derived surface, handler, claim, route and channel rows.
-Implementation = { workspace = true }
 # The common library below every substrate: the fixpoint driver that drives
 # Knowledge::Round.
 Kernel = { workspace = true }
@@ -159,7 +156,6 @@ MountainComposition = { workspace = true }
 Operational = { workspace = true }
 Oracle = { workspace = true }
 PerformanceCore = { workspace = true }
-PerformanceDocumentation = { workspace = true }
 Plan = { workspace = true }
 Projective = { workspace = true }
 Pulse = { workspace = true }
