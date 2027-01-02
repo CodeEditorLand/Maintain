@@ -5,11 +5,15 @@
 //! - `Host_Of`, `Owner_For_Value`, `Owner_Of`, `Operation_Class_Of`,
 //!   `Tier_Default`, `Surface_Kind_Of`, `Pattern_Of` and `Implementation_Of`
 //!   are the one derived classification of every FeatureCore capability from
-//!   its declared registry row (`Domain`, `Default`, `Strategy`, `Name`) and
-//!   the `Hosted::Environment::Registry` tier default.
-//!   `Maintain::FeatureCore::ServicePlan` and
-//!   `DeriveTransport::Transport::Project::SurfaceDescriptor` both consume this
-//!   module; no second ownership table exists.
+//!   the typed `FeatureCore::CapabilityPolicy` table and its declared registry
+//!   row (`Domain`, `Default`, `Strategy`, `Name`) and the
+//!   `Hosted::Environment::Registry` tier default. The table is authoritative
+//!   for every declared capability row; the generic value/strategy/domain
+//!   formula is retained only as the fallback for non-registry inputs.
+//!   `Maintain::FeatureCore::ServicePlan`,
+//!   `Maintain::FeatureCore::RoutePolicy` and
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor` consume this
+//!   module/table; no second ownership table exists.
 //! - `Owner_Of` names the Rust host owner for a `RustNativeHostBoundary`
 //!   transport tier (`Mountain` for the Mountain channel boundary, `Vine` for
 //!   gRPC, `Mist` for the WebSocket tier); a stock upstream TypeScript shim
@@ -71,7 +75,17 @@ pub fn Strategy_Parse(Key: &str) -> Option<Strategy> {
 }
 
 /// Classify one capability from its tier default and strategy.
+/// The typed `CapabilityPolicy` table is authoritative for declared capability rows;
+/// the generic value/strategy formula remains the fallback for non-registry inputs.
 pub fn Host_Of(Default: &str, Strategy: Strategy) -> &'static str {
+	if let Some(Host) = Table_Host_Of(Default, Strategy) {
+		return Host;
+	}
+
+	Generic_Host_Of(Default, Strategy)
+}
+
+fn Generic_Host_Of(Default: &str, Strategy: Strategy) -> &'static str {
 	match Default {
 		"Disabled" => Host_Disabled,
 
@@ -106,6 +120,22 @@ pub fn Host_Of(Default: &str, Strategy: Strategy) -> &'static str {
 /// server transport and extension host name `Upstream`, and other stock shims
 /// name their Element owner (`Wind`, `Sky`, `Cocoon`).
 pub fn Owner_For_Value(Domain: &str, Value: &str, Host: &str) -> &'static str {
+	if Host == Host_Disabled {
+		return Owner_None;
+	}
+
+	if Host == Host_External {
+		return Owner_External;
+	}
+
+	if let Some(Owner) = Table_Owner_For_Value(Domain, Value, Host) {
+		return Owner;
+	}
+
+	Generic_Owner_For_Value(Domain, Value, Host)
+}
+
+fn Generic_Owner_For_Value(Domain: &str, Value: &str, Host: &str) -> &'static str {
 	if Host == Host_Disabled {
 		return Owner_None;
 	}
@@ -174,6 +204,108 @@ pub fn Owner_Of(
 	Strategy: Strategy,
 ) -> &'static str {
 	Owner_For_Value(Domain, Default, Host_Of(Default, Strategy))
+}
+
+fn Effective_Host(Row: &CapabilityRow, Value: &str) -> Option<&'static str> {
+	if Value == "Disabled" {
+		return Some(Host_Disabled);
+	}
+
+	let Requirement = CapabilityPolicy::Find(Row.Name)?;
+
+	if let Some(Rule) = Requirement.Find_Value(Value) {
+		return Some(Rule.Host);
+	}
+
+	Some(Requirement.Host)
+}
+
+fn Effective_Owner(Row: &CapabilityRow, Value: &str, Host: &str) -> Option<&'static str> {
+	if Host == Host_Disabled {
+		return Some(Owner_None);
+	}
+
+	if Host == Host_External {
+		return Some(Owner_External);
+	}
+
+	let Requirement = CapabilityPolicy::Find(Row.Name)?;
+
+	if let Some(Rule) = Requirement.Find_Value(Value) {
+		return Some(Rule.Owner);
+	}
+
+	Some(Requirement.Owner)
+}
+
+fn Table_Host_Of(Value: &str, Strategy: Strategy) -> Option<&'static str> {
+	let mut Found: Option<&'static str> = None;
+
+	for Row in crate::Registry::Capability::Capabilities::Fn() {
+		if Row.Strategy != Strategy {
+			continue;
+		}
+
+		if Row.Default != Value && !Row.Values.contains(&Value) {
+			continue;
+		}
+
+		let Host = match Effective_Host(Row, Value) {
+			Some(Host) => Host,
+
+			None => continue,
+		};
+
+		match Found {
+			Some(Previous) if Previous != Host => return None,
+
+			Some(_) => {},
+
+			None => Found = Some(Host),
+		}
+	}
+
+	Found
+}
+
+fn Table_Owner_For_Value(Domain: &str, Value: &str, Host: &str) -> Option<&'static str> {
+	let mut Found: Option<&'static str> = None;
+
+	for Row in crate::Registry::Capability::Capabilities::Fn() {
+		if Row.Domain != Domain {
+			continue;
+		}
+
+		if Row.Default != Value && !Row.Values.contains(&Value) {
+			continue;
+		}
+
+		let Effective = match Effective_Host(Row, Value) {
+			Some(Host) => Host,
+
+			None => continue,
+		};
+
+		if Effective != Host {
+			continue;
+		}
+
+		let Owner = match Effective_Owner(Row, Value, Host) {
+			Some(Owner) => Owner,
+
+			None => continue,
+		};
+
+		match Found {
+			Some(Previous) if Previous != Owner => return None,
+
+			Some(_) => {},
+
+			None => Found = Some(Owner),
+		}
+	}
+
+	Found
 }
 
 /// The operation-budget class that governs one capability domain.
@@ -330,4 +462,5 @@ pub fn Is_Stock_Owner(Owner: &str) -> bool {
 
 use Common::Surface::{Kind, Pattern, State};
 
-use crate::Model::Strategy;
+use crate::CapabilityPolicy::{self, Requirement};
+use crate::Model::{CapabilityRow, Strategy};

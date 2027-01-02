@@ -52,12 +52,14 @@ pub const Owner_Stock_Upstream: &str = "Upstream";
 
 /// Whether one capability names the stock Node-server service: `ServerNode`
 /// (the upstream extension host forked by the Node server) or `ServerWS` (the
-/// upstream WebSocket upgrade the server accepts). These are distinct from the
-/// Land `ExtensionHost`/`WebSocket` capabilities: `WebSocket` is the Land Mist
-/// transport (disabled unless `TierWebSocket=Mist`), never the stock server
-/// upgrade.
+/// upstream WebSocket upgrade the server accepts). Derived from the typed
+/// `CapabilityPolicy` table (host `StockTSNode`, owner `Upstream`); these are
+/// distinct from the Land `ExtensionHost`/`WebSocket` capabilities (`WebSocket`
+/// is the Land Mist transport, disabled unless `TierWebSocket=Mist`).
 pub fn Stock_Server(Name: &str) -> bool {
-	matches!(Name, "ServerNode" | "ServerWS")
+	CapabilityPolicy::Find(Name).map_or(false, |Requirement| {
+		Requirement.Host == Host_Stock && Requirement.Owner == Owner_Stock_Upstream
+	})
 }
 
 /// One derived service-plan row.
@@ -92,34 +94,37 @@ pub struct Row {
 	pub FollowUp: String,
 }
 
-/// Classify one capability from one tier value and its strategy.
+/// Classify one capability from one tier value and its strategy; any value
+/// declared by a capability row comes from the typed `CapabilityPolicy` table
+/// through `Service::Host_Of`.
 pub fn Host_For_Value(Value: &str, Strategy: Strategy) -> &'static str {
-	if Stock_Server(Value) {
-		return Host_Stock;
-	}
-
 	Service::Host_Of(Value, Strategy)
 }
 
-/// Classify one capability from its tier default and strategy.
+/// Classify one capability from its requirement row host slot, falling back to
+/// the value/strategy classification for non-registry capabilities.
 pub fn Host_Of(Capability: &CapabilityDef) -> &'static str {
-	Host_For_Value(&Capability.Default, Capability.Strategy)
+	CapabilityPolicy::Find(&Capability.Name)
+		.map(|Requirement| Requirement.Host)
+		.unwrap_or_else(|| Host_For_Value(&Capability.Default, Capability.Strategy))
 }
 
-/// The owner Element for one capability from its domain, tier value and host.
+/// The owner Element for one capability from its domain, tier value and host;
+/// stock-server values come from the typed `CapabilityPolicy` value rules.
 pub fn Owner_For_Value(Domain: &str, Value: &str, Host: &str) -> &'static str {
-	if Stock_Server(Value) {
+	if CapabilityPolicy::Stock_Server_Value(Value) {
 		return Owner_Stock_Upstream;
 	}
 
 	Service::Owner_For_Value(Domain, Value, Host)
 }
 
-/// The owner Element for one capability, derived from domain, default and
-/// strategy.
+/// The owner Element for one capability from its requirement row owner slot,
+/// falling back to the generic domain/default/strategy classification for
+/// non-registry capabilities.
 pub fn Owner_Of(Capability: &CapabilityDef, _Host: &str) -> &'static str {
-	if Stock_Server(&Capability.Name) {
-		return Owner_Stock_Upstream;
+	if let Some(Requirement) = CapabilityPolicy::Find(&Capability.Name) {
+		return Requirement.Owner;
 	}
 
 	Service::Owner_Of(
@@ -193,17 +198,9 @@ pub fn Rows(Core: &Core) -> Vec<Row> {
 
 		let Stock_Server_Row = Stock_Server(&Capability.Name);
 
-		let Host = match Stock_Server_Row {
-			true => Host_Stock,
-
-			false => Host,
-		};
-
-		let Owner = match Stock_Server_Row {
-			true => Owner_Stock_Upstream,
-
-			false => Owner,
-		};
+		let TierGate = CapabilityPolicy::Find(&Capability.Name)
+			.map(|Requirement| Requirement.TierGate)
+			.unwrap_or(Capability.TierGate);
 
 		let OwnerCrate = if Owner == "None"
 			|| Owner == "External"
@@ -249,11 +246,11 @@ pub fn Rows(Core: &Core) -> Vec<Row> {
 
 			Strategy: Capability.Strategy.Key(),
 
-			TierGate: Capability.TierGate.Key().to_string(),
+			TierGate: TierGate.Key().to_string(),
 
 			Guard: format!(
 				"OwnerGate:{Host};Tier:{}",
-				Capability.TierGate.Key()
+				TierGate.Key()
 			),
 
 			Rationale,
@@ -412,6 +409,7 @@ pub fn Render_TS(Core: &Core) -> String {
 use std::fmt::Write as _;
 
 use ::FeatureCore::{
+	CapabilityPolicy,
 	Model::{CapabilityDef, Core, Strategy},
 	Service,
 };
