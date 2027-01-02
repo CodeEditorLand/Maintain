@@ -11,6 +11,6 @@ pub(super) fn Fn(Stages: &[(Stage_Kind, &str)]) -> Plan {
 }
 
 use crate::Build::Coordinator::{
-    Plan::{Stage_Spec::Struct as Stage_Spec, Struct as Plan},
-    Vocabulary::Stage_Kind::Enum as Stage_Kind,
+	Plan::{Stage_Spec::Struct as Stage_Spec, Struct as Plan},
+	Vocabulary::Stage_Kind::Enum as Stage_Kind,
 };

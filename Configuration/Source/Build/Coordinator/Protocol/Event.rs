@@ -89,8 +89,8 @@ pub enum Enum {
 use ::Reactor::RequestKey;
 
 use crate::Build::Coordinator::Vocabulary::{
-    Record_Kind::Enum as Record_Kind,
-    Reject_Reason::Enum as Reject_Reason,
-    Run_Outcome::Enum as Run_Outcome,
-    Stage_Kind::Enum as Stage_Kind,
+	Record_Kind::Enum as Record_Kind,
+	Reject_Reason::Enum as Reject_Reason,
+	Run_Outcome::Enum as Run_Outcome,
+	Stage_Kind::Enum as Stage_Kind,
 };

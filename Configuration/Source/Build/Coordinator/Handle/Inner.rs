@@ -13,6 +13,6 @@ use std::sync::Arc;
 use ::Reactor::{Actor::ReactorHandle, Latest};
 
 use crate::Build::Coordinator::{
-    Protocol::Command::Enum as Command,
-    View::Snapshot::Struct as Snapshot,
+	Protocol::Command::Enum as Command,
+	View::Snapshot::Struct as Snapshot,
 };

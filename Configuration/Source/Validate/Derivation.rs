@@ -11,7 +11,7 @@
 //!   `Table!` calls plus which of them are present, fully parsed, missing or
 //!   malformed.
 //! - `Certificate_Report`: one derivation certificate's freshness result: typed
-//!   `Hosted::Derivation::Drift::Finding` rows (certificate drift or problem,
+//!   `Hosted::Derivation::Drift::Finding::Struct` rows (certificate drift or problem,
 //!   stale/missing artifact output), direct/glob input counts and invariant
 //!   count.
 //! - `Matrix_Report`: the profile/feature matrix parity result: profile and
@@ -88,7 +88,7 @@ pub struct Fact_Inventory {
 pub struct Certificate_Report {
 	/// Typed drift findings from `Hosted::Derivation::Drift`: certificate
 	/// drift/problem, stale/missing artifact outputs; empty when fresh.
-	pub Findings: Vec<Hosted::Derivation::Drift::Finding>,
+	pub Findings: Vec<Hosted::Derivation::Drift::Finding::Struct>,
 
 	/// Direct inputs checked.
 	pub Direct_Inputs: usize,
@@ -318,12 +318,12 @@ fn Check_Certificate_Catalog(
 					.unwrap_or_else(|| Each.clone());
 
 				let Kind = match Root.join(&Subject).is_file() {
-					true => Hosted::Derivation::Drift::Kind::StaleOutput,
+					true => Hosted::Derivation::Drift::Finding::Kind::Enum::StaleOutput,
 
-					false => Hosted::Derivation::Drift::Kind::MissingOutput,
+					false => Hosted::Derivation::Drift::Finding::Kind::Enum::MissingOutput,
 				};
 
-				Findings.push(Hosted::Derivation::Drift::Finding::New(
+				Findings.push(Hosted::Derivation::Drift::Finding::Struct::New(
 					Kind,
 					Subject,
 					format!("{Each}; run `{Regen}`"),
@@ -333,8 +333,8 @@ fn Check_Certificate_Catalog(
 		},
 
 		Err(Error) => {
-			Findings.push(Hosted::Derivation::Drift::Finding::New(
-				Hosted::Derivation::Drift::Kind::CertificateProblem,
+			Findings.push(Hosted::Derivation::Drift::Finding::Struct::New(
+				Hosted::Derivation::Drift::Finding::Kind::Enum::CertificateProblem,
 				Relative,
 				format!("artifact check: {Error}; run `{Regen}`"),
 				&Regen,

@@ -128,7 +128,7 @@ pub fn Fn(Root: &std::path::Path) -> Validation {
 		let AbsolutePath = Root.join(&RelativePath);
 
 		// Missing and stale artifacts are reported once by
-		// `Hosted::Derivation::Drift::Verify_Outputs` below; this loop keeps
+		// `Hosted::Derivation::Drift::Artifact::Verify_Outputs::Fn` below; this loop keeps
 		// only the semantic capability/ACL/CSP checks over the committed text.
 		if !AbsolutePath.exists() {
 			continue;
@@ -611,7 +611,7 @@ pub fn Fn(Root: &std::path::Path) -> Validation {
 	.map(|Each| (*Each).to_string())
 	.collect::<Vec<_>>();
 
-	for Finding in Hosted::Derivation::Drift::Verify_Outputs(
+	for Finding in Hosted::Derivation::Drift::Artifact::Verify_Outputs::Fn(
 		Root,
 		&Artifacts,
 		&Scopes,

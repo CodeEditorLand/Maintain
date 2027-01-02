@@ -2527,8 +2527,8 @@ fn Check_Inner(Root: &std::path::Path) -> Result<(), String> {
 		Generator, Version, Domain_ID, Regen,
 	);
 
-	Hosted::Derivation::Drift::Verify(
-		&Hosted::Derivation::Drift::Declaration::New(Root, &Producer)
+	Hosted::Derivation::Drift::Declaration::Verify::Fn(
+		&Hosted::Derivation::Drift::Declaration::Struct::New(Root, &Producer)
 			.With_Label("state-authority artifact")
 			.With_Outputs(Artifacts(&Input::New(Root), &Outcome.Value))
 			.With_Scopes(&[

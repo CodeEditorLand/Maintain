@@ -29,6 +29,6 @@ pub mod Dropped;
 pub mod ImplDisplay;
 
 use crate::Build::Coordinator::Vocabulary::{
-    Error_Kind::Enum as Error_Kind,
-    Stage_Kind::Enum as Stage_Kind,
+	Error_Kind::Enum as Error_Kind,
+	Stage_Kind::Enum as Stage_Kind,
 };

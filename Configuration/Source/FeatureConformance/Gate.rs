@@ -7,7 +7,7 @@
 //!   invariant (including the accepted baseline and zero regressions), rejects
 //!   every error-severity finding (unclassified omissions, declared-unavailable
 //!   omissions, parity drops, fork drift, orphan Cargo features, missing hooks,
-//!   requirement gaps), then hands one `Hosted::Derivation::Drift::Declaration`
+//!   requirement gaps), then hands one `Hosted::Derivation::Drift::Declaration::Struct`
 //!   to the shared drift engine: the generated report and certificate, the
 //!   owned output directory and the certificate check through
 //!   `Hosted::Provenance::Emit` are verified in one place with the exact
@@ -114,7 +114,7 @@ pub fn Check(Root: &Path) -> Result<(), String> {
 
 	Found.extend(
 		crate::Validate::Certificate::Verify_With(
-			&Hosted::Derivation::Drift::Declaration::New(
+			&Hosted::Derivation::Drift::Declaration::Struct::New(
 				Root,
 				&Hosted::Provenance::Emit::Generator::New(
 					Contract::Generator,

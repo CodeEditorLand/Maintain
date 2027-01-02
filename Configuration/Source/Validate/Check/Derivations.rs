@@ -25,11 +25,11 @@
 //!   is checked through one generic canonical path, with no per-domain shape
 //!   table: the typed provider derives through the registered domain, compares
 //!   the committed `Land.Certificate/1` document with the fresh engine
-//!   certificate through `Hosted::Derivation::Drift::Verify_Certificate_With`
+//!   certificate through `Hosted::Derivation::Drift::Certificate::Verify_Certificate_With::Fn`
 //!   (structural `Verify`, `Fresh_With`, authority and canonical
 //!   `Hosted::Provenance::Emit::JSON` equality) and compares every rendered
 //!   artifact with disk through the catalog's own `Check`. Findings are typed
-//!   `Drift::Finding` rows (`CertificateDrift`, `CertificateProblem`,
+//!   `Drift::Finding::Struct` rows (`CertificateDrift`, `CertificateProblem`,
 //!   `StaleOutput`, `MissingOutput`, `FindingError`). The file-level fallback
 //!   (no typed provider) parses the committed certificate at the catalog path
 //!   and runs the same typed `Hosted::Certificate::Verify`/`Fresh` checks.

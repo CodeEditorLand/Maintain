@@ -5,7 +5,7 @@
 //! - `Check(<LandRoot>) -> Result<(), String>`: derives the graph fresh through
 //!   the shared machine, verifies the digest, schema, table counts and the
 //!   compiled table agreement, then hands one
-//!   `Hosted::Derivation::Drift::Declaration` to the shared drift engine: the
+//!   `Hosted::Derivation::Drift::Declaration::Struct` to the shared drift engine: the
 //!   generated artifacts, owned output scopes, derivation error findings and
 //!   the certificate check through `Hosted::Provenance::Emit`, with the shared
 //!   `Provenance::Digest::Resolve_Certificate_Row` resolver for store-backed
@@ -154,7 +154,7 @@ pub fn Check(Root: &Path) -> Result<(), String> {
 	);
 
 	crate::Validate::Certificate::Verify_With(
-		&Hosted::Derivation::Drift::Declaration::New(Root, &Generator)
+		&Hosted::Derivation::Drift::Declaration::Struct::New(Root, &Generator)
 			.With_Label("contribution graph artifact")
 			.With_Outputs(Render::Artifacts(&Input, &Outcome.Value))
 			.With_Scopes(&[

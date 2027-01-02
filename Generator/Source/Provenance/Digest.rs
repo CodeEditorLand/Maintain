@@ -117,9 +117,10 @@ pub fn Fresh_Certificate_With(
 /// (store tables, contribution tables and derived sections); every other row
 /// returns `None` so the canonical `Hosted::Digest::Tree` verifier handles it.
 ///
-/// Shared by `Fresh_Certificate`, `Hosted::Derivation::Drift::Verify_With` and
-/// `Hosted::Derivation::Drift::Verify_Certificate_With` so gates and the
-/// provenance manifest use one resolver.
+/// Shared by `Fresh_Certificate`,
+/// `Hosted::Derivation::Drift::Declaration::Verify_With::Fn` and
+/// `Hosted::Derivation::Drift::Certificate::Verify_Certificate_With::Fn` so
+/// gates and the provenance manifest use one resolver.
 pub fn Resolve_Certificate_Row(
 	Certificate: &Hosted::Derivation::Certificate,
 

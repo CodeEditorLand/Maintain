@@ -5,7 +5,7 @@
 //! - `Check(<LandRoot>) -> Result<(), String>`: derives the tables fresh
 //!   through a plain read-only machine, verifies the computed
 //!   schema/digest/count/table invariants, then hands one
-//!   `Hosted::Derivation::Drift::Declaration` to the shared drift engine: the
+//!   `Hosted::Derivation::Drift::Declaration::Struct` to the shared drift engine: the
 //!   generated artifacts (Rust table, TypeScript table and certificate), owned
 //!   output scopes, derivation error findings and the certificate check through
 //!   `Hosted::Provenance::Emit` are verified in one place. The certificate
@@ -59,7 +59,7 @@ pub fn Check(Root: &Path) -> Result<(), String> {
 	let Generator = Render::Generator();
 
 	crate::Validate::Certificate::Verify_With(
-		&Hosted::Derivation::Drift::Declaration::New(Root, &Generator)
+		&Hosted::Derivation::Drift::Declaration::Struct::New(Root, &Generator)
 			.With_Label("asset-table artifact")
 			.With_Outputs(Render::Artifacts(&Input, &Outcome.Value))
 			.With_Scopes(&[

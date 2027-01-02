@@ -94,18 +94,18 @@ use std::sync::{Arc, Mutex};
 use ::Reactor::{Actor::spawn, Latest, Ring, spawn_operations};
 
 use crate::Build::Coordinator::{
-    Handle::{Inner::Struct as Handle_Inner, Struct as Handle},
-    Plan::Runner::Type as Runner,
-    Protocol::{Command::Enum as Command, Event::Enum as Event},
-    Session::{
-        Actor_Slot::Type as Actor_Slot,
-        Forward::Struct as Forward,
-        Owner::Struct as Owner,
-        Slot_Lock::Fn as Slot_Lock,
-    },
-    View::{
-        Counters::Struct as Counters,
-        Options::Struct as Options,
-        Snapshot::Struct as Snapshot,
-    },
+	Handle::{Inner::Struct as Handle_Inner, Struct as Handle},
+	Plan::Runner::Type as Runner,
+	Protocol::{Command::Enum as Command, Event::Enum as Event},
+	Session::{
+		Actor_Slot::Type as Actor_Slot,
+		Forward::Struct as Forward,
+		Owner::Struct as Owner,
+		Slot_Lock::Fn as Slot_Lock,
+	},
+	View::{
+		Counters::Struct as Counters,
+		Options::Struct as Options,
+		Snapshot::Struct as Snapshot,
+	},
 };

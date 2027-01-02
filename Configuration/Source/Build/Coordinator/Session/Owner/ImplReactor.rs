@@ -83,16 +83,16 @@ impl ReactorTrait for super::Struct {
 }
 
 use ::Reactor::{
-    Actor::{Outbox, Reactor as ReactorTrait},
-    Completion,
+	Actor::{Outbox, Reactor as ReactorTrait},
+	Completion,
 };
 
 use crate::Build::Coordinator::{
-    Protocol::{Command::Enum as Command, Event::Enum as Event},
-    Session::Slot_Lock::Fn as Slot_Lock,
-    Vocabulary::{
-        Error_Kind::Enum as Error_Kind,
-        Record_Kind::Enum as Record_Kind,
-        Run_Outcome::Enum as Run_Outcome,
-    },
+	Protocol::{Command::Enum as Command, Event::Enum as Event},
+	Session::Slot_Lock::Fn as Slot_Lock,
+	Vocabulary::{
+		Error_Kind::Enum as Error_Kind,
+		Record_Kind::Enum as Record_Kind,
+		Run_Outcome::Enum as Run_Outcome,
+	},
 };

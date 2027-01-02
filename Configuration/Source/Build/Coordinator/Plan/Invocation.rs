@@ -21,10 +21,10 @@ pub struct Struct {
 use std::sync::Arc;
 
 use crate::Build::Coordinator::{
-    Plan::{
-        Cancel_Token::Struct as Cancel_Token,
-        Stage_Spec::Struct as Stage_Spec,
-        Struct as Plan,
-    },
-    Vocabulary::Run_Mode::Enum as Run_Mode,
+	Plan::{
+		Cancel_Token::Struct as Cancel_Token,
+		Stage_Spec::Struct as Stage_Spec,
+		Struct as Plan,
+	},
+	Vocabulary::Run_Mode::Enum as Run_Mode,
 };

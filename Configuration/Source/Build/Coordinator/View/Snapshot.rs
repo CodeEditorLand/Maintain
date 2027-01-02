@@ -27,6 +27,6 @@ pub struct Struct {
 }
 
 use crate::Build::Coordinator::{
-    Outcome::Record::Struct as Record,
-    View::{Counters::Struct as Counters, Run_View::Struct as Run_View},
+	Outcome::Record::Struct as Record,
+	View::{Counters::Struct as Counters, Run_View::Struct as Run_View},
 };

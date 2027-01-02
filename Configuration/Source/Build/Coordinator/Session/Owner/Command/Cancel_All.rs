@@ -2,7 +2,11 @@
 
 impl super::super::Struct {
 	/// Cancel every live stage operation and flip the active run's token.
-	pub(in crate::Build::Coordinator::Session::Owner) fn Cancel_All(&mut self, Reply: oneshot::Sender<usize>) {
+	pub(in crate::Build::Coordinator::Session::Owner) fn Cancel_All(
+		&mut self,
+
+		Reply: oneshot::Sender<usize>,
+	) {
 		if let Some(Active) = self.Active.as_ref() {
 			Active.Token.Cancel();
 		}

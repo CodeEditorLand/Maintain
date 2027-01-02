@@ -26,6 +26,6 @@ pub struct Struct {
 use ::Reactor::RequestKey;
 
 use crate::Build::Coordinator::Vocabulary::{
-    Stage_Kind::Enum as Stage_Kind,
-    Stage_State::Enum as Stage_State,
+	Stage_Kind::Enum as Stage_Kind,
+	Stage_State::Enum as Stage_State,
 };

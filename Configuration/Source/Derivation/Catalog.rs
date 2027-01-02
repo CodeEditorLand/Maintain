@@ -1648,7 +1648,7 @@ fn Check_Domain<D: Hosted::Derivation::Domain>(
 					>(&Derived.Value);
 
 					let Emitted =
-						Hosted::Derivation::Drift::Check_Artifacts(&Artifacts);
+						Hosted::Derivation::Drift::Artifact::Check_Artifacts::Fn(&Artifacts);
 
 					let Changed = Emitted.iter().any(|Each| Each.Changed);
 

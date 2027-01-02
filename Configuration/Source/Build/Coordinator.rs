@@ -5,7 +5,7 @@
 //! - `Entry::Start::Fn(Options, Runner, Sink)` spawns one `Reactor` session that owns the
 //!   active build run: its ordered stage plan, per-stage states, session
 //!   generation, cancellation token, counters, bounded outcome ledger and
-//!   `Latest<Arc<Snapshot>>`. `Plan::Runner::Type` is the caller-supplied stage body
+//!   `Latest<Arc<View::Snapshot::Struct>>`. `Plan::Runner::Type` is the caller-supplied stage body
 //!   `Fn(&Plan::Invocation::Struct) -> Result<String, String>`; the coordinator never
 //!   implements a build step itself.
 //! - `Entry::Start_With_Clock::Fn(Options, Clock, Runner, Sink)` is the same session over
@@ -16,12 +16,12 @@
 //!   `Cancel_All`, `Invalidate` supersedes the live run under a new generation,
 //!   `Completed(Completion<String, String>)` routes an `Operations` settlement
 //!   back to the owner, and `Shutdown` is the graceful stop sent by the last
-//!   external `Handle`.
+//!   external `Handle::Struct`.
 //! - Typed events (`Protocol::Event::Enum`): `Run_Started`, `Stage_Started`, `Stage_Settled`,
 //!   `Run_Settled`, `Coalesced`, `Rejected`, `Stale`, `Invalidated` and
 //!   `Shutdown` are emitted through the actor outbox in transition order.
 //! - Ordered, completion-driven execution: a run starts its first stage only;
-//!   when `Operations` settles that stage (`Command::Completed`), the owner
+//!   when `Operations` settles that stage (`Protocol::Command::Enum::Completed`), the owner
 //!   records the settlement and starts the next stage. Stage bodies run on
 //!   `Hosted::Execution::Spawn::Blocking` (`Lane::Background`), never on the
 //!   actor task. A stage failure stops the run, preserves the stage's error
@@ -111,8 +111,8 @@
 //!   forwarding proactor), exactly like `Actor::spawn`. `Handle::Struct::Snapshot`,
 //!   `Handle::Struct::Subscribe` and `Handle::Struct::is_closed` need no runtime.
 //! - `Wiring::Run_Export::Fn` and `Wiring::Run_Legacy::Fn` build a current-thread runtime per call and
-//!   are single-flight owners only for callers that share one `Handle`. A
-//!   long-lived consumer should keep one `Handle` and call `Handle::Struct::Run`.
+//!   are single-flight owners only for callers that share one `Handle::Struct`. A
+//!   long-lived consumer should keep one `Handle::Struct` and call `Handle::Struct::Run`.
 //! - A cancelled or timed-out synchronous stage body may keep running on its
 //!   blocking thread (for example a spawned `cargo` child); the coordinator
 //!   discards its result and never applies it, but cannot kill it. The
@@ -133,7 +133,7 @@
 //! - `MountainComposition::Pipeline::Run` (the build-script emitter sequence
 //!   with heterogeneous closures over a shared mutable `Directives`) is not
 //!   wired here; it remains synchronous with its existing `Trace` timing. A
-//!   future slice can express its ordered steps as a `Plan` of
+//!   future slice can express its ordered steps as a `Plan::Struct` of
 //!   `Vocabulary::Stage_Kind::Enum::Named` stages with a runner that owns the shared state.
 //! - The session admits one build run at a time because a build holds the store
 //!   lock and mutates guarded files; parallel stage execution is deliberately

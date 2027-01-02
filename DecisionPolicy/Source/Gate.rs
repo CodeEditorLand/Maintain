@@ -5,7 +5,7 @@
 //! - `Check(Root)`: derives the decision policy through the shared machine
 //!   (`Derive::Domain`), which runs `Validate_Fn` and records every `Error`
 //!   finding (empty reason or provenance, map-key drift, summary drift), then
-//!   hands one `Hosted::Derivation::Drift::Declaration` to the shared drift
+//!   hands one `Hosted::Derivation::Drift::Declaration::Struct` to the shared drift
 //!   engine: the two rendered typed operation-class projections, their owned
 //!   output scopes and the derivation error findings are verified in one place
 //!   with the exact regeneration command.
@@ -42,8 +42,8 @@ pub fn Check(Root: &Path) -> Result<(), String> {
 
 	let Input = super::Derive::Input::New(Root);
 
-	Hosted::Derivation::Drift::Verify(
-		&Hosted::Derivation::Drift::Declaration::New(Root, &Generator)
+	Hosted::Derivation::Drift::Declaration::Verify::Fn(
+		&Hosted::Derivation::Drift::Declaration::Struct::New(Root, &Generator)
 			.With_Label("decision policy artifact")
 			.With_Outputs(super::Render::Artifacts(&Input, &Outcome.Value))
 			.With_Scopes(&[

@@ -21,6 +21,6 @@ pub struct Struct {
 }
 
 use crate::Build::Coordinator::{
-    View::Stage_View::Struct as Stage_View,
-    Vocabulary::Run_Outcome::Enum as Run_Outcome,
+	View::Stage_View::Struct as Stage_View,
+	Vocabulary::Run_Outcome::Enum as Run_Outcome,
 };

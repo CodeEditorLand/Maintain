@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - One Maintain-owned wrapper over
-//!   `Hosted::Derivation::Drift::{Verify_Certificate_With,Verify_With}`: the
+//!   `Hosted::Derivation::Drift::Certificate::Verify_Certificate_With::Fn` and
+//!   `Hosted::Derivation::Drift::Declaration::Verify_With::Fn`: the
 //!   semantic certificate verification identity (committed certificate content,
 //!   fresh emitted certificate bytes, current input/output Merkle section roots
 //!   through `Hosted::Certificate::Current_Section_Root`, and authority/policy
@@ -151,7 +152,7 @@ fn Identity_Key(
 	)
 }
 
-impl Hosted::Derivation::Drift::Certificate_Outcome_Cache
+impl Hosted::Derivation::Drift::Certificate::Certificate_Outcome_Cache::Trait
 	for Outcome_Cache<'_>
 {
 	fn Probe(&self, Identity: &str) -> bool {
@@ -277,7 +278,7 @@ pub fn Removed(Name: &str, Active: &[String]) -> bool {
 	!Active.is_empty() && !Active.iter().any(|Each| Each == Name)
 }
 
-/// Cached `Hosted::Derivation::Drift::Verify_Certificate_With` through the
+/// Cached `Hosted::Derivation::Drift::Certificate::Verify_Certificate_With::Fn` through the
 /// shared verification ledger and persistent scan/digest caches.
 pub fn Verify_Certificate_With<F>(
 	Root: &Path,
@@ -289,7 +290,7 @@ pub fn Verify_Certificate_With<F>(
 	Generator: &Hosted::Provenance::Emit::Generator,
 
 	Resolve: F,
-) -> Vec<Hosted::Derivation::Drift::Finding>
+) -> Vec<Hosted::Derivation::Drift::Finding::Struct>
 where
 	F: Fn(
 			&Hosted::Certificate::DigestRow,
@@ -301,18 +302,18 @@ where
 
 	let Cache = Outcome_Cache::New(Root, Relative);
 
-	Hosted::Derivation::Drift::Verify_Certificate_Cached(
+	Hosted::Derivation::Drift::Certificate::Verify_Certificate_Cached::Fn(
 		Root, Relative, Fresh, Generator, Resolve, &Cache,
 	)
 }
 
-/// Cached `Hosted::Derivation::Drift::Verify_With` for the certificate check;
+/// Cached `Hosted::Derivation::Drift::Declaration::Verify_With::Fn` for the certificate check;
 /// outputs, inputs, rows and derivation findings keep the existing verifier.
 pub fn Verify_With<F>(
-	Declaration: &Hosted::Derivation::Drift::Declaration,
+	Declaration: &Hosted::Derivation::Drift::Declaration::Struct,
 
 	Resolve: F,
-) -> Hosted::Derivation::Drift::Report
+) -> Hosted::Derivation::Drift::Report::Struct
 where
 	F: Fn(
 			&Hosted::Certificate::DigestRow,
@@ -326,7 +327,7 @@ where
 
 	let Cache = Outcome_Cache::New(Declaration.Root.as_path(), Relative);
 
-	Hosted::Derivation::Drift::Verify_With_Cached(Declaration, Resolve, &Cache)
+	Hosted::Derivation::Drift::Declaration::Verify_With_Cached::Fn(Declaration, Resolve, &Cache)
 }
 
 /// `Verify_Certificate_With` with the canonical tree resolver.
@@ -338,14 +339,14 @@ pub fn Verify_Certificate(
 	Fresh: &Hosted::Derivation::Certificate,
 
 	Generator: &Hosted::Provenance::Emit::Generator,
-) -> Vec<Hosted::Derivation::Drift::Finding> {
+) -> Vec<Hosted::Derivation::Drift::Finding::Struct> {
 	Verify_Certificate_With(Root, Relative, Fresh, Generator, |_, _| None)
 }
 
 /// `Verify_With` with the canonical tree resolver.
 pub fn Verify(
-	Declaration: &Hosted::Derivation::Drift::Declaration,
-) -> Hosted::Derivation::Drift::Report {
+	Declaration: &Hosted::Derivation::Drift::Declaration::Struct,
+) -> Hosted::Derivation::Drift::Report::Struct {
 	Verify_With(Declaration, |_, _| None)
 }
 
@@ -470,7 +471,7 @@ mod Test {
 		assert!(Check().is_empty());
 
 		let Identity =
-			Hosted::Derivation::Drift::Certificate_Verification_Identity(
+			Hosted::Derivation::Drift::Certificate::Certificate_Verification_Identity::Fn(
 				Root,
 				"Cert.json",
 				&Cert,
@@ -497,7 +498,7 @@ mod Test {
 		let Changed = Check();
 
 		assert!(Changed.iter().any(|Each| {
-			Each.Kind == Hosted::Derivation::Drift::Kind::CertificateProblem
+			Each.Kind == Hosted::Derivation::Drift::Finding::Kind::Enum::CertificateProblem
 		}));
 
 		// Restore the input: the original identity still hits its prior pass.
@@ -515,7 +516,7 @@ mod Test {
 		let Drifted = Check();
 
 		assert!(Drifted.iter().any(|Each| {
-			Each.Kind == Hosted::Derivation::Drift::Kind::CertificateDrift
+			Each.Kind == Hosted::Derivation::Drift::Finding::Kind::Enum::CertificateDrift
 		}));
 	}
 

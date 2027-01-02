@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Root, RunResult) -> Freshness`: hand one
-//!   `Hosted::Derivation::Drift::Declaration` to the shared drift engine: the
+//!   `Hosted::Derivation::Drift::Declaration::Struct` to the shared drift engine: the
 //!   `Certificate.json` and `RouteDispatch.ts` artifacts, their owned output
 //!   directory and the typed `DerivedKnowledgeDCEPlan` /
 //!   `DerivedKnowledgeDCEState` rows read from `Target/Knowledge.redb` are
@@ -57,7 +57,7 @@ pub fn Fn(Root: &Path, RunResult: &RunOutcome) -> Freshness {
 	let Plan_Digest =
 		::Generator::KnowledgeDCE::JSON::SHA256(&RunResult.Texts.Plan);
 
-	let mut Row_Sets: Vec<Hosted::Derivation::Drift::RowSet> = Vec::new();
+	let mut Row_Sets: Vec<Hosted::Derivation::Drift::RowSet::Struct> = Vec::new();
 
 	// Read both KnowledgeDCE kinds through one verified Store::Derived read
 	// transaction.
@@ -90,7 +90,7 @@ pub fn Fn(Root: &Path, RunResult: &RunOutcome) -> Freshness {
 
 				Ok(Actual) => {
 					Row_Sets.push(
-						Hosted::Derivation::Drift::RowSet::New(
+						Hosted::Derivation::Drift::RowSet::Struct::New(
 							"DerivedKnowledgeDCEPlan",
 						)
 						.With_Expected(Row_Map(&super::Rows::Plan_Rows(
@@ -130,7 +130,7 @@ pub fn Fn(Root: &Path, RunResult: &RunOutcome) -> Freshness {
 
 				Ok(Actual) => {
 					Row_Sets.push(
-						Hosted::Derivation::Drift::RowSet::New(
+						Hosted::Derivation::Drift::RowSet::Struct::New(
 							"DerivedKnowledgeDCEState",
 						)
 						.With_Expected(Row_Map(&super::Rows::State_Rows(
@@ -147,8 +147,8 @@ pub fn Fn(Root: &Path, RunResult: &RunOutcome) -> Freshness {
 	drop(Snapshot);
 
 	Problems.extend(
-		Hosted::Derivation::Drift::Verify(
-			&Hosted::Derivation::Drift::Declaration::New(
+		Hosted::Derivation::Drift::Declaration::Verify::Fn(
+			&Hosted::Derivation::Drift::Declaration::Struct::New(
 				Root,
 				&Hosted::Provenance::Emit::Generator::New(
 					::Generator::KnowledgeDCE::Contract::Generator,

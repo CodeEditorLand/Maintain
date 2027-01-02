@@ -5,7 +5,7 @@
 //! - `Check(<LandRoot>) -> Result<(), String>`: derives the tables fresh
 //!   through a plain read-only machine, verifies the computed
 //!   schema/digest/count/ table/sort invariants, then hands one
-//!   `Hosted::Derivation::Drift::Declaration` to the shared drift engine: the
+//!   `Hosted::Derivation::Drift::Declaration::Struct` to the shared drift engine: the
 //!   generated artifacts, owned output scope, derivation error findings and the
 //!   certificate check through `Hosted::Provenance::Emit` are verified in one
 //!   place. The same drift verification applies the shared
@@ -63,7 +63,7 @@ pub fn Check(Root: &Path) -> Result<(), String> {
 	);
 
 	crate::Validate::Certificate::Verify_With(
-		&Hosted::Derivation::Drift::Declaration::New(Root, &Generator)
+		&Hosted::Derivation::Drift::Declaration::Struct::New(Root, &Generator)
 			.With_Label("language-association artifact")
 			.With_Outputs(Render::Artifacts(&Input, &Outcome.Value))
 			.With_Scopes(&[

@@ -21,7 +21,7 @@
 //!   or rename collision), a redundant alias, and an alias that collides with
 //!   another field's canonical name or alias. It then derives
 //!   `Derivation::DTO::Domain` and hands one shared
-//!   `Hosted::Derivation::Drift::Declaration` over `Domain::Artifacts`, the
+//!   `Hosted::Derivation::Drift::Declaration::Struct` over `Domain::Artifacts`, the
 //!   derivation findings and the fresh certificate to the drift engine, so
 //!   every generated Sky declaration, cross-language module and the checked-in
 //!   certificate must equal a fresh derivation from source. The shared
@@ -553,7 +553,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 						::CodegenDTOModel::Model::Provenance_Generator();
 
 					let Declaration =
-						Hosted::Derivation::Drift::Declaration::New(
+						Hosted::Derivation::Drift::Declaration::Struct::New(
 							&Root, &Generator,
 						)
 						.With_Label("dto artifact")

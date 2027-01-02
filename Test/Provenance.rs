@@ -25,8 +25,9 @@
 //!   `Declared_Inputs_Digest` when that table changes; another plan row leaves
 //!   `Build.Plan.Editor` unchanged.
 //! - `DriftVerifyWithResolvesStoreSectionCertificateRows`: canonical
-//!   `Drift::Verify` reports store-backed section inputs as missing, while
-//!   `Drift::Verify_With` with `Resolve_Certificate_Row` verifies the
+//!   `Drift::Declaration::Verify::Fn` reports store-backed section inputs as
+//!   missing, while `Drift::Declaration::Verify_With::Fn` with
+//!   `Resolve_Certificate_Row` verifies the
 //!   contribution tables and their typed section digests.
 //! - `ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes`: per-shard
 //!   Merkle roots are deterministic and ordered; uncached per-shard
@@ -506,22 +507,22 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 	);
 
 	let Declaration =
-		Hosted::Derivation::Drift::Declaration::New(&Root, &Generator)
+		Hosted::Derivation::Drift::Declaration::Struct::New(&Root, &Generator)
 			.With_Certificate(Relative)
 			.With_Fresh_Certificate(Certificate.clone());
 
-	let Canonical = Hosted::Derivation::Drift::Verify(&Declaration);
+	let Canonical = Hosted::Derivation::Drift::Declaration::Verify::Fn(&Declaration);
 
 	assert!(
 		Canonical.Findings.iter().any(|Each| {
-			Each.Kind == Hosted::Derivation::Drift::Kind::CertificateProblem
+			Each.Kind == Hosted::Derivation::Drift::Finding::Kind::Enum::CertificateProblem
 				&& Each.Detail.contains("MissingInput")
 		}),
 		"canonical verification must report the section row as missing: {:?}",
 		Canonical.Findings
 	);
 
-	let Resolved = Hosted::Derivation::Drift::Verify_With(
+	let Resolved = Hosted::Derivation::Drift::Declaration::Verify_With::Fn(
 		&Declaration,
 		::Generator::Provenance::Digest::Resolve_Certificate_Row(
 			&Certificate,
@@ -577,11 +578,11 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 	);
 
 	let Absent_Declaration =
-		Hosted::Derivation::Drift::Declaration::New(&Absent, &Generator)
+		Hosted::Derivation::Drift::Declaration::Struct::New(&Absent, &Generator)
 			.With_Certificate(Relative)
 			.With_Fresh_Certificate(Certificate.clone());
 
-	let Absent_Resolved = Hosted::Derivation::Drift::Verify_With(
+	let Absent_Resolved = Hosted::Derivation::Drift::Declaration::Verify_With::Fn(
 		&Absent_Declaration,
 		::Generator::Provenance::Digest::Resolve_Certificate_Row(
 			&Certificate,
@@ -591,7 +592,7 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 
 	assert!(
 		Absent_Resolved.Findings.iter().any(|Each| {
-			Each.Kind == Hosted::Derivation::Drift::Kind::CertificateProblem
+			Each.Kind == Hosted::Derivation::Drift::Finding::Kind::Enum::CertificateProblem
 				&& Each.Detail.contains("UnreadableInput")
 				&& Each.Detail.contains("contribution fact is absent")
 		}),

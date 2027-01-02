@@ -2,7 +2,11 @@
 
 impl super::Struct {
 	/// Project the owned state into an immutable view.
-	pub(in crate::Build::Coordinator::Session) fn View(&self, Now: Duration) -> Run_View {
+	pub(in crate::Build::Coordinator::Session) fn View(
+		&self,
+
+		Now: Duration,
+	) -> Run_View {
 		let Stages: Vec<Stage_View> = self
 			.Plan
 			.Stages
@@ -50,6 +54,6 @@ impl super::Struct {
 use std::time::Duration;
 
 use crate::Build::Coordinator::{
-    View::{Run_View::Struct as Run_View, Stage_View::Struct as Stage_View},
-    Vocabulary::Run_Outcome::Enum as Run_Outcome,
+	View::{Run_View::Struct as Run_View, Stage_View::Struct as Stage_View},
+	Vocabulary::Run_Outcome::Enum as Run_Outcome,
 };

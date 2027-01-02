@@ -3,7 +3,11 @@
 impl super::super::Struct {
 	/// Start the current stage of the active run, or finish the run when every
 	/// stage completed.
-	pub(in crate::Build::Coordinator::Session::Owner) fn Start_Current(&mut self, out: &mut Outbox<Event>) {
+	pub(in crate::Build::Coordinator::Session::Owner) fn Start_Current(
+		&mut self,
+
+		out: &mut Outbox<Event>,
+	) {
 		let Progress = match self.Active.as_ref() {
 			Some(Active) if Active.Outcome == Run_Outcome::Running => {
 				Some((Active.Current, Active.Plan.Stages.len()))
@@ -265,17 +269,17 @@ use std::sync::Arc;
 use ::Reactor::{Actor::Outbox, SubmitError};
 
 use crate::Build::Coordinator::{
-    Outcome::Record::Struct as Record,
-    Plan::Invocation::Struct as Invocation,
-    Protocol::Event::Enum as Event,
-    Vocabulary::{
-        Error_Kind::Enum as Error_Kind,
-        Record_Kind::Enum as Record_Kind,
-        Record_Scope::Enum as Record_Scope,
-        Run_Mode::Enum as Run_Mode,
-        Run_Outcome::Enum as Run_Outcome,
-        Stage_State::Enum as Stage_State,
-    },
+	Outcome::Record::Struct as Record,
+	Plan::Invocation::Struct as Invocation,
+	Protocol::Event::Enum as Event,
+	Vocabulary::{
+		Error_Kind::Enum as Error_Kind,
+		Record_Kind::Enum as Record_Kind,
+		Record_Scope::Enum as Record_Scope,
+		Run_Mode::Enum as Run_Mode,
+		Run_Outcome::Enum as Run_Outcome,
+		Stage_State::Enum as Stage_State,
+	},
 };
 
 use Hosted::Time::Clock as _;

@@ -2,7 +2,11 @@
 
 impl super::super::Struct {
 	/// Settle the active run as completed and reply with its typed report.
-	pub(in crate::Build::Coordinator::Session::Owner) fn Complete_Run(&mut self, out: &mut Outbox<Event>) {
+	pub(in crate::Build::Coordinator::Session::Owner) fn Complete_Run(
+		&mut self,
+
+		out: &mut Outbox<Event>,
+	) {
 		let Some(mut Active) = self.Active.take() else {
 			return;
 		};
@@ -68,13 +72,13 @@ impl super::super::Struct {
 use ::Reactor::Actor::Outbox;
 
 use crate::Build::Coordinator::{
-    Outcome::{Record::Struct as Record, Report::Struct as Report},
-    Protocol::Event::Enum as Event,
-    Vocabulary::{
-        Record_Kind::Enum as Record_Kind,
-        Record_Scope::Enum as Record_Scope,
-        Run_Outcome::Enum as Run_Outcome,
-    },
+	Outcome::{Record::Struct as Record, Report::Struct as Report},
+	Protocol::Event::Enum as Event,
+	Vocabulary::{
+		Record_Kind::Enum as Record_Kind,
+		Record_Scope::Enum as Record_Scope,
+		Run_Outcome::Enum as Run_Outcome,
+	},
 };
 
 use Hosted::Time::Clock as _;

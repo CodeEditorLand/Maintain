@@ -29,7 +29,7 @@ pub struct Struct {
 use ::Reactor::RequestKey;
 
 use crate::Build::Coordinator::Vocabulary::{
-    Record_Kind::Enum as Record_Kind,
-    Record_Scope::Enum as Record_Scope,
-    Stage_Kind::Enum as Stage_Kind,
+	Record_Kind::Enum as Record_Kind,
+	Record_Scope::Enum as Record_Scope,
+	Stage_Kind::Enum as Stage_Kind,
 };

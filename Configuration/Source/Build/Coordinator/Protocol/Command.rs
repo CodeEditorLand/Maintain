@@ -33,12 +33,14 @@ pub enum Enum {
 	Shutdown,
 }
 
+use std::sync::Arc;
+
 use ::Reactor::{Completion, RequestKey};
 
 use tokio::sync::oneshot;
 
 use crate::Build::Coordinator::{
-    Outcome::{Error::Struct as Run_Error, Report::Struct as Report},
-    Plan::Struct as Plan,
-    Vocabulary::Run_Mode::Enum as Run_Mode,
+	Outcome::{Error::Struct as Run_Error, Report::Struct as Report},
+	Plan::Struct as Plan,
+	Vocabulary::Run_Mode::Enum as Run_Mode,
 };

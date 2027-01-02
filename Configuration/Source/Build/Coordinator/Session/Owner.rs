@@ -8,9 +8,11 @@ pub(in crate::Build::Coordinator) struct Struct {
 
 	pub(in crate::Build::Coordinator) Runner: Runner,
 
-	pub(in crate::Build::Coordinator) Operations: Option<Operations<String, String>>,
+	pub(in crate::Build::Coordinator) Operations:
+		Option<Operations<String, String>>,
 
-	pub(in crate::Build::Coordinator) Forward_Task: Option<tokio::task::JoinHandle<()>>,
+	pub(in crate::Build::Coordinator) Forward_Task:
+		Option<tokio::task::JoinHandle<()>>,
 
 	pub(in crate::Build::Coordinator) Actor_Slot: Actor_Slot,
 
@@ -48,13 +50,13 @@ use std::sync::Arc;
 use ::Reactor::{Latest, Operations, Ring};
 
 use crate::Build::Coordinator::{
-    Outcome::Record::Struct as Record,
-    Plan::Runner::Type as Runner,
-    Session::{Actor_Slot::Type as Actor_Slot, Run_State::Struct as Run_State},
-    View::{
-        Counters::Struct as Counters,
-        Options::Struct as Options,
-        Run_View::Struct as Run_View,
-        Snapshot::Struct as Snapshot,
-    },
+	Outcome::Record::Struct as Record,
+	Plan::Runner::Type as Runner,
+	Session::{Actor_Slot::Type as Actor_Slot, Run_State::Struct as Run_State},
+	View::{
+		Counters::Struct as Counters,
+		Options::Struct as Options,
+		Run_View::Struct as Run_View,
+		Snapshot::Struct as Snapshot,
+	},
 };

@@ -2,7 +2,11 @@
 
 /// Mark every still-pending stage from `From` onward `Skipped` and return how
 /// many were marked.
-pub(in crate::Build::Coordinator::Session) fn Fn(Active: &mut Run_State, From: usize) -> u64 {
+pub(in crate::Build::Coordinator::Session) fn Fn(
+	Active: &mut Run_State,
+
+	From: usize,
+) -> u64 {
 	let mut Count = 0u64;
 
 	for Index in From..Active.Stages.len() {
@@ -17,6 +21,6 @@ pub(in crate::Build::Coordinator::Session) fn Fn(Active: &mut Run_State, From: u
 }
 
 use crate::Build::Coordinator::{
-    Session::Run_State::Struct as Run_State,
-    Vocabulary::Stage_State::Enum as Stage_State,
+	Session::Run_State::Struct as Run_State,
+	Vocabulary::Stage_State::Enum as Stage_State,
 };

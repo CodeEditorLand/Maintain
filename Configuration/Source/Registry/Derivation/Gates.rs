@@ -819,7 +819,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Unit_Tests: const {
 				&[
 					Anchor::Test::Fn(
-						"Element/Maintain/Test/Performance.rs",
+						"Element/Maintain/Test/Performance/Gate/Gate_Validates_Catalog_And_Fails_Only_On_Regression.rs",
 						"Gate_Validates_Catalog_And_Fails_Only_On_Regression",
 					),
 					Anchor::Test::Fn(

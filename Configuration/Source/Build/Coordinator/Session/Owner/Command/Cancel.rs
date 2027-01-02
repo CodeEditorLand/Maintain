@@ -3,7 +3,13 @@
 impl super::super::Struct {
 	/// Cancel one live stage operation by its generational key and flip the
 	/// run's cooperative token when the key belongs to the active run.
-	pub(in crate::Build::Coordinator::Session::Owner) fn Cancel(&mut self, Op: RequestKey, Reply: oneshot::Sender<bool>) {
+	pub(in crate::Build::Coordinator::Session::Owner) fn Cancel(
+		&mut self,
+
+		Op: RequestKey,
+
+		Reply: oneshot::Sender<bool>,
+	) {
 		if let Some(Active) = self.Active.as_ref() {
 			if Active.Current_Op == Some(Op) {
 				Active.Token.Cancel();

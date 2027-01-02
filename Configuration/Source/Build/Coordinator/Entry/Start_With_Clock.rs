@@ -16,9 +16,9 @@ pub fn Fn(
 use std::sync::Arc;
 
 use crate::Build::Coordinator::{
-    Entry::Launch::Fn as Launch,
-    Handle::Struct as Handle,
-    Plan::Runner::Type as Runner,
-    Protocol::Event::Enum as Event,
-    View::Options::Struct as Options,
+	Entry::Launch::Fn as Launch,
+	Handle::Struct as Handle,
+	Plan::Runner::Type as Runner,
+	Protocol::Event::Enum as Event,
+	View::Options::Struct as Options,
 };

@@ -36,8 +36,8 @@ pub fn Fn() -> Result<(), String> {
 		"Maintain Build Mountain",
 	);
 
-	Hosted::Derivation::Drift::Verify(
-		&Hosted::Derivation::Drift::Declaration::New(&LandRoot, &Generator)
+	Hosted::Derivation::Drift::Declaration::Verify::Fn(
+		&Hosted::Derivation::Drift::Declaration::Struct::New(&LandRoot, &Generator)
 			.With_Label("track model artifact")
 			.With_Outputs(vec![Hosted::Derivation::Artifact::New(
 				Committed, Fresh,

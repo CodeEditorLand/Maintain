@@ -35,8 +35,8 @@ use std::sync::Arc;
 use tokio::sync::oneshot;
 
 use crate::Build::Coordinator::{
-    Outcome::{Error::Struct as Run_Error, Report::Struct as Report},
-    Plan::Struct as Plan,
-    Protocol::Command::Enum as Command,
-    Vocabulary::Run_Mode::Enum as Run_Mode,
+	Outcome::{Error::Struct as Run_Error, Report::Struct as Report},
+	Plan::Struct as Plan,
+	Protocol::Command::Enum as Command,
+	Vocabulary::Run_Mode::Enum as Run_Mode,
 };

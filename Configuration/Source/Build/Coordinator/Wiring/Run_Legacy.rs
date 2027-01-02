@@ -196,13 +196,13 @@ use std::sync::{Arc, Mutex};
 use bbtree::unsync::BBTreeMap;
 
 use crate::Build::Coordinator::{
-    Entry::Start::Fn as Start,
-    Plan::{
-        Invocation::Struct as Invocation,
-        Runner::Type as Runner,
-        Stage_Spec::Struct as Stage_Spec,
-        Struct as Plan,
-    },
-    View::Options::Struct as Options,
-    Vocabulary::Stage_Kind::Enum as Stage_Kind,
+	Entry::Start::Fn as Start,
+	Plan::{
+		Invocation::Struct as Invocation,
+		Runner::Type as Runner,
+		Stage_Spec::Struct as Stage_Spec,
+		Struct as Plan,
+	},
+	View::Options::Struct as Options,
+	Vocabulary::Stage_Kind::Enum as Stage_Kind,
 };

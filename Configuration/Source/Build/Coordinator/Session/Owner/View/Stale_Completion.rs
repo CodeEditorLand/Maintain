@@ -2,7 +2,13 @@
 
 impl super::super::Struct {
 	/// Record a completion that no live run (or no live generation) owns.
-	pub(in crate::Build::Coordinator::Session::Owner) fn Stale_Completion(&mut self, Op: RequestKey, out: &mut Outbox<Event>) {
+	pub(in crate::Build::Coordinator::Session::Owner) fn Stale_Completion(
+		&mut self,
+
+		Op: RequestKey,
+
+		out: &mut Outbox<Event>,
+	) {
 		self.Counters.Stale += 1;
 
 		self.Record(Record {
@@ -30,10 +36,10 @@ impl super::super::Struct {
 use ::Reactor::{Actor::Outbox, RequestKey};
 
 use crate::Build::Coordinator::{
-    Outcome::Record::Struct as Record,
-    Protocol::Event::Enum as Event,
-    Vocabulary::{
-        Record_Kind::Enum as Record_Kind,
-        Record_Scope::Enum as Record_Scope,
-    },
+	Outcome::Record::Struct as Record,
+	Protocol::Event::Enum as Event,
+	Vocabulary::{
+		Record_Kind::Enum as Record_Kind,
+		Record_Scope::Enum as Record_Scope,
+	},
 };

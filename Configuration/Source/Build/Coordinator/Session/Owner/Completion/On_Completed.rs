@@ -273,15 +273,15 @@ impl super::super::Struct {
 use ::Reactor::{Actor::Outbox, Outcome as Operation_Outcome, RequestKey};
 
 use crate::Build::Coordinator::{
-    Outcome::Record::Struct as Record,
-    Protocol::Event::Enum as Event,
-    Vocabulary::{
-        Error_Kind::Enum as Error_Kind,
-        Record_Kind::Enum as Record_Kind,
-        Record_Scope::Enum as Record_Scope,
-        Run_Outcome::Enum as Run_Outcome,
-        Stage_State::Enum as Stage_State,
-    },
+	Outcome::Record::Struct as Record,
+	Protocol::Event::Enum as Event,
+	Vocabulary::{
+		Error_Kind::Enum as Error_Kind,
+		Record_Kind::Enum as Record_Kind,
+		Record_Scope::Enum as Record_Scope,
+		Run_Outcome::Enum as Run_Outcome,
+		Stage_State::Enum as Stage_State,
+	},
 };
 
 use Hosted::Time::Clock as _;

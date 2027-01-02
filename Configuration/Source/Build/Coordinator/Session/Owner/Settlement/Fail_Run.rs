@@ -87,14 +87,14 @@ impl super::super::Struct {
 use ::Reactor::Actor::Outbox;
 
 use crate::Build::Coordinator::{
-    Outcome::{Error::Struct as Run_Error, Record::Struct as Record},
-    Protocol::Event::Enum as Event,
-    Vocabulary::{
-        Error_Kind::Enum as Error_Kind,
-        Record_Kind::Enum as Record_Kind,
-        Record_Scope::Enum as Record_Scope,
-        Run_Outcome::Enum as Run_Outcome,
-    },
+	Outcome::{Error::Struct as Run_Error, Record::Struct as Record},
+	Protocol::Event::Enum as Event,
+	Vocabulary::{
+		Error_Kind::Enum as Error_Kind,
+		Record_Kind::Enum as Record_Kind,
+		Record_Scope::Enum as Record_Scope,
+		Run_Outcome::Enum as Run_Outcome,
+	},
 };
 
 use Hosted::Time::Clock as _;

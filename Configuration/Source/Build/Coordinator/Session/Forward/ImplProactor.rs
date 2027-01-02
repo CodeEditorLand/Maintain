@@ -17,6 +17,6 @@ impl ProactorTrait for super::Struct {
 }
 
 use ::Reactor::{
-    Actor::{Outbox, Proactor as ProactorTrait},
-    Completion,
+	Actor::{Outbox, Proactor as ProactorTrait},
+	Completion,
 };
