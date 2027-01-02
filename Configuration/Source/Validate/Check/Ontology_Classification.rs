@@ -467,22 +467,14 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		Err(Why) => Out.Error("migration-manifest", &Why),
 	}
 
-	match Common::Notice::Migration::Validation::Validate_Modules() {
-		Ok(()) => {
-			Out.Pass("migration-modules", "typed module inventory validates")
-		},
-
-		Err(Why) => Out.Error("migration-modules", &Why),
-	}
-
-	match Migration_Module_Coverage(&Root) {
-		Ok(Summary) => Out.Pass("migration-module-coverage", &Summary),
-
-		Err(Why) => Out.Error("migration-module-coverage", &Why),
-	}
-
 	match crate::Derivation::SourceInventory::Derive_Snapshot(&Root) {
 		Ok(Snapshot) => {
+			match Migration_Module_Coverage(&Root, &Snapshot) {
+				Ok(Summary) => Out.Pass("migration-module-coverage", &Summary),
+
+				Err(Why) => Out.Error("migration-module-coverage", &Why),
+			}
+
 			match Common::Notice::Migration::Registry::MigrationRegistry::Struct::From_Curated_And_Inventory(
 				&Snapshot,
 			) {
@@ -565,9 +557,13 @@ fn Json_Manifests(Root: &std::path::Path) -> Vec<String> {
 }
 
 /// Validates that real out-of-line module declarations under the audited scopes
-/// resolve to `ModuleFileRow` entries and that every scoped inventory row names
-/// an existing file.
-fn Migration_Module_Coverage(Root: &std::path::Path) -> Result<String, String> {
+/// resolve to derived inventory rows and that every derived inventory path under
+/// an audited scope names an existing file on disk.
+fn Migration_Module_Coverage(
+	Root: &std::path::Path,
+
+	Snapshot: &Common::Notice::Migration::Inventory::Snapshot::Struct,
+) -> Result<String, String> {
 	let Settings = Walk_Options {
 		Extensions: Some(&[".rs"]),
 
@@ -622,13 +618,14 @@ fn Migration_Module_Coverage(Root: &std::path::Path) -> Result<String, String> {
 		Present.iter().map(|Each| Each.as_str()).collect();
 
 	Common::Notice::Migration::Validation::Validate_Module_Coverage(
+		Snapshot,
 		&Required_Refs,
 		&Present_Refs,
 		Coverage_Scopes,
 	)?;
 
 	Ok(format!(
-		"{} real module file(s) under audited scope resolve to ModuleFileRow entries; {} file(s) exist on disk",
+		"{} real module file(s) under audited scope resolve to derived inventory rows; {} file(s) exist on disk",
 		Required.len(),
 		Present.len()
 	))

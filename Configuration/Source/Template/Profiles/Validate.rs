@@ -1,15 +1,15 @@
 //! # Template::Profiles::Validate: validate the generated profile matrix against the source tables
 
 /// The authored route-preset table exposes exactly these named presets,
-/// derived from the one Common owner (`Common::Domain::Route::Presets::Const`)
+/// derived from the one Common owner (`Common::Domain::Route::Presets::Const::Const`)
 /// so the count is never mirrored here.
 pub const Expected_Preset_Count: usize =
-	Common::Domain::Route::Presets::Const.len();
+	Common::Domain::Route::Presets::Const::Const.len();
 
 /// Validate the preset rows: exactly `Expected_Preset_Count` rows with
 /// non-empty unique names.
 ///
-/// The route-preset table is owned by `Common::Domain::Route::Presets::Const`
+/// The route-preset table is owned by `Common::Domain::Route::Presets::Const::Const`
 /// and projected by `Build::Resolution::Route::Parse::Tables`; this predicate
 /// is the pure check the source-table validator and its negative controls use.
 ///
@@ -47,7 +47,7 @@ pub fn Validate_Preset_Rows(
 ///
 /// This is the one owner of the preset/icon checks that used to live in the
 /// removed `profiles` validator: the template generator, `Maintain Template`,
-/// `Maintain Template --Check` and `TemplateCheck` call `Validate::Fn`, which
+/// `Maintain Template --Check` and `CodegenCheck` call `Validate::Fn`, which
 /// runs these predicates; `ProfileMatrixCheck` shares the pure
 /// `Profile_Descriptor::Invariants` predicates.
 ///

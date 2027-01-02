@@ -125,6 +125,32 @@ pub struct Output {
 	pub Inputs: Vec<InputDigest>,
 }
 
+/// Canonical language-id sets extracted from the contribution fact and supplemental manifest.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Language_ID_Set {
+	/// Sorted, unique language ids declared by extension contribution languages and
+	/// supplemental Languages rows, excluding AlwaysIDs.
+	pub Contributed: Vec<String>,
+
+	/// Sorted, unique always-present language ids from supplemental AlwaysIDs.
+	pub AlwaysIDs: Vec<String>,
+}
+
+impl Language_ID_Set {
+	/// Sorted, unique union of Contributed and AlwaysIDs (the association baseline).
+	pub fn All(&self) -> Vec<String> {
+		let mut All = self.Contributed.clone();
+
+		All.extend(self.AlwaysIDs.iter().cloned());
+
+		All.sort();
+
+		All.dedup();
+
+		All
+	}
+}
+
 /// Validates one fingerprinted input row: Path and SHA256 are required.
 pub fn Validate_Input_Digest(Body: &InputDigest) -> Result<(), String> {
 	if Body.Path.trim().is_empty() || Body.SHA256.trim().is_empty() {

@@ -16,7 +16,7 @@
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 //! - Does not check formatted bytes; `Check` owns mirror freshness only (the
-//!   TemplateCheck gate and `Maintain Template --Check` cover the same mirrors
+//!   CodegenCheck gate and `Maintain Template --Check` cover the same mirrors
 //!   plus every other generated template projection).
 
 /// Format the tree: line endings, Markdown tables and four programs.

@@ -79,8 +79,6 @@ pub mod Readiness_Literals;
 
 pub mod Reload_Lifecycle;
 
-pub mod Rename_Migration;
-
 pub mod Rest_CLI_Registry;
 
 pub mod Surface_Descriptor;
@@ -105,4 +103,3 @@ pub mod Stage_Descriptors;
 pub mod Tauri_Config;
 
 pub mod Test_Applicability;
-

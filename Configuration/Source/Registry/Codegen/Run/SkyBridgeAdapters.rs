@@ -11,7 +11,7 @@
 
 /// Run one codegen verb and return whether any artefact changed.
 pub(crate) fn Fn(Root: &Path, DryRun: bool) -> ErrorResultType<bool> {
-	::CodegenSkyBridgeAdapters::SkyBridgeAdapters::Fn(Root, DryRun)
+	::CodegenSkyBridgeAdapters::SkyBridgeAdapters::Run::Fn(Root, DryRun)
 }
 
 use std::path::Path;

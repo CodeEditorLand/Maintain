@@ -33,7 +33,7 @@ fn Directory_Output_Ts_Files_Are_Gated() {
 
 				Effect: String::from("test"),
 
-				Gate: String::from("DTOParity"),
+				Gate: String::from("CodegenCheck"),
 
 				..Default::default()
 			},

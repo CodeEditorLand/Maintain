@@ -5,9 +5,7 @@
 //! - `All() -> &'static [Check]`: every `Gate::Fn` shared-model check in
 //!   execution order, one row per check (`Name`, `Description`, `Needs_Root`,
 //!   `Inputs`, `Cache`, `Run`). `Gate::Fn` iterates these rows and appends
-//!   `Registry::Derivation::Gates::Fn()`; the monolith is split into bounded
-//!   checks that `Validate::Select` can select individually and
-//!   `Gate::Incremental` can cache independently.
+//!   `Registry::Derivation::Gates::Fn()`.
 //! - `Inputs(Name) -> &'static [Input_Declaration]`: the declared inputs of one
 //!   check. Named gates already declared in
 //!   `VerificationMatrix::Registry::Gate_Inputs()` resolve through that one
@@ -17,28 +15,19 @@
 //!   duplicated.
 //! - `Find(Name)`: look one check row up by name.
 //! - `Cache`: whether the check has a complete declared input/output contract
-//!   and is worth caching. File-based checks with complete declared inputs
-//!   (including `FixtureEnvironment`, `GenerationRegistryCheck`,
-//!   `GenerationSpliceCheck`, `KnowledgeDCEServicesCheck`, the generation
-//!   provenance/TypeScript checks, `GenerationCollisionCheck` whose
-//!   compiled-ledger inputs are declared in full and the surface/profile checks
-//!   whose declarations cover every read) are `Cache: true`; fast pure
-//!   in-memory checks and broad-read checks whose inputs are not fully
-//!   represented by a cheap digest set (`TemplateCheck`, `ProfileMatrixCheck`,
-//!   `VerificationMatrixCheck`) stay `Cache: false` in the declared-input slot
-//!   and instead own a complete-digest outcome cache inside their check owner
-//!   (`TemplateCheck`, `ProfileMatrixCheck`, `VerificationMatrixCheck` use
-//!   `Gate::Complete_Inputs::Digest` over every read plus the shared
-//!   `Validate::Incremental`/`Hosted::Stage::Cache` ledger).
-//!   `ShardProvenanceCheck` also stays `Cache: false`: it verifies the whole
-//!   store through `Provenance::Shard::All_Problems` and its per-shard pass
-//!   outcomes are recorded in the shared `Validate::Incremental` ledger by
-//!   `Provenance::Shard::Verify`; selection still narrows every row by its
-//!   `Inputs`.
+//!   and is worth caching. `CodegenCheck` folds the generator freshness checks
+//!   (codegen, template projections, Services parity, Mountain generated Rest
+//!   and TrackModel) under one cached row with complete declared inputs;
+//!   `FixtureEnvironment`, `GenerationCollisionCheck`,
+//!   `KnowledgeDCEServicesCheck` and other file-based checks declare complete
+//!   inputs and are `Cache: true`. `ProfileMatrixCheck` and checks that own a
+//!   complete-digest outcome cache or broad read stay `Cache: false`;
+//!   `ShardProvenanceCheck` also stays `Cache: false` because it verifies the
+//!   whole store through `Provenance::Shard::All_Problems` and records its
+//!   per-shard pass outcomes through `Provenance::Shard::Verify`.
 //! - `MUST NOT` weaken a check: every row calls the same existing owner
-//!   (`Gate::Check::*`, `Gate::Generation::Check::*`,
-//!   `VerificationMatrix::Gate`) with the same name and result as the former
-//!   `Gate_Inner` inline list.
+//!   (`Gate::Check::*`, `Gate::Generation::Check::*`) with the same result as
+//!   the former inline list.
 //! - `MUST NOT` write: every runner is a read-only check.
 //!
 //! ## Limits
@@ -46,17 +35,7 @@
 //! - Pure in-memory model checks read compiled crate behavior; their `Inputs`
 //!   name the model crate sources for selection, but they are `Cache: false`
 //!   because their cost is negligible and compiled behavior is not a file
-//!   digest. `TemplateCheck`, `ProfileMatrixCheck` and
-//!   `VerificationMatrixCheck` read broad template/Tauri/matrix test files
-//!   outside their declared selection inputs and therefore keep `Cache: false`;
-//!   their owning check bodies cache the pass outcome with a complete
-//!   `Hosted::Scan` stamp-cached input digest and never cache failures, and
-//!   full/release runs bypass the outcome cache through
-//!   `LAND_GATE_OUTCOME_RECHECK` or `LAND_REACTOR_BUILD=0`.
-//!   `ShardProvenanceCheck` reads the whole `Target/Knowledge.redb` through
-//!   `Provenance::Shard::All_Problems`; its per-shard pass outcomes are
-//!   recorded in the shared `Validate::Incremental` ledger
-//!   (`Maintain.Provenance.Shard`) and failed shards are never recorded.
+//!   digest.
 //! - Derivation gates are not rows here; `Registry::Derivation::Gates::Fn` owns
 //!   them and `Gate::Incremental` runs them after these rows in registry order.
 
@@ -140,78 +119,6 @@ macro_rules! inputs {
 	};
 }
 
-/// Base check inputs plus every generator and derivation source directory
-/// derived from `GeneratorRegistry::Generator::Generators::Fn()` / `Derivations()` /
-/// `Other_Artifacts()`.
-fn Derived_Source_Inputs(Base: &[&'static str]) -> Vec<Input_Declaration> {
-	let mut Out: Vec<Input_Declaration> =
-		Base.iter().map(|Each| Declare_File(Each)).collect();
-
-	for Directory in ::GeneratorRegistry::Generator::Generator_Source_Directories::Fn()
-		.into_iter()
-		.chain(::GeneratorRegistry::Derivation::Derivation_Source_Directories::Fn())
-	{
-		let Declaration = Declare_File(Directory);
-
-		if !Out.contains(&Declaration) {
-			Out.push(Declaration);
-		}
-	}
-
-	Out
-}
-
-/// Declared inputs of `GenerationRegistryCheck`: the fixed generation-owner
-/// files plus the derived generator and derivation source directories.
-fn Generation_Registry_Inputs() -> &'static [Input_Declaration] {
-	static CELL: std::sync::OnceLock<Vec<Input_Declaration>> =
-		std::sync::OnceLock::new();
-
-	CELL
-		.get_or_init(|| {
-			Derived_Source_Inputs(&[
-				::GeneratorRegistry::Input::Derived::Gate_Checks_Source,
-
-				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
-
-				"Element/Maintain/Configuration/Source/Gate/Generation/Check/Generation_Registry_Check.rs",
-
-				"Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Registry_Check_At.rs",
-
-				"Element/Maintain/Configuration/Source/Gate/Generation/Discover/Generation_Discover.rs",
-
-				"Element/Maintain/Configuration/Source/Gate/Generation/Discover/Generation_Discovered.rs",
-
-				"Element/Maintain/Configuration/Source/Gate/Generation/Discover/Generation_Root.rs",
-
-				"Element/Maintain/Configuration/Source/Registry.rs",
-
-				"Element/Maintain/GeneratorRegistry/Source",
-
-				"Element/Maintain/Configuration/Source/Registry",
-
-				"Element/Maintain/Configuration/Source/Codegen/Engine/All",
-
-				"Element/Mountain/Composition/Configuration/Source/Pipeline/Run.rs",
-
-
-
-				"Element/Maintain/Configuration/Source",
-
-				"Substrate/Store/Source/Build",
-
-				"Element/Mountain/Composition/Configuration/Source",
-
-				"Element/Exchange/Configuration/Source",
-
-				"Element/Common/Configuration/Source",
-			])
-		})
-		.as_slice()
-}
-
-/// Declared inputs of `GenerationSpliceCheck`: the fixed generation-owner files
-/// plus the derived generator and derivation source directories.
 macro_rules! rootless {
 	($Name:ident, $Path:path) => {
 		fn $Name(_Root: &std::path::Path) -> Result<(), String> { $Path() }
@@ -221,28 +128,8 @@ macro_rules! rootless {
 rootless!(Run_Codegen_Check, crate::Gate::Check::Surface::Codegen_Check::Fn);
 
 rootless!(
-	Run_Services_Parity,
-	crate::Gate::Check::Surface::Services_Parity::Fn
-);
-
-rootless!(
 	Run_Fixture_Environment,
 	crate::Gate::Check::Surface::Fixture_Environment::Fn
-);
-
-rootless!(
-	Run_Mountain_Source_Generated_Check,
-	crate::Gate::Check::Surface::Mountain_Source_Generated_Check::Fn
-);
-
-rootless!(
-	Run_Track_Model_Check,
-	crate::Gate::Check::Surface::Track_Model_Check::Fn
-);
-
-rootless!(
-	Run_Generation_Registry_Check,
-	crate::Gate::Generation::Check::Generation_Registry_Check::Fn
 );
 
 rootless!(
@@ -254,10 +141,6 @@ rootless!(
 	Run_TypeScript_Validity,
 	crate::Gate::Generation::Check::TypeScript_Validity_Check::Fn
 );
-
-rootless!(Run_DTO_Parity, crate::Gate::Check::State::DTO_Parity::Fn);
-
-rootless!(Run_Template_Check, crate::Gate::Check::Surface::Template_Check::Fn);
 
 rootless!(
 	Run_Profile_Matrix_Check,
@@ -284,32 +167,6 @@ rootless!(
 	crate::Gate::Check::Surface::Knowledge_DCE_Route_Check::Fn
 );
 
-/// Complete declared inputs of the template projection check.
-pub fn Template_Check_Inputs() -> &'static [&'static str] {
-	crate::Gate::Check::Surface::Template_Check::Declared_Inputs()
-}
-
-/// Complete semantic input digest of the template projection check.
-pub fn Template_Check_Input_Digest(Root: &std::path::Path) -> String {
-	crate::Gate::Check::Surface::Template_Check::Input_Digest(Root)
-}
-
-/// Probe the cached template-check outcome.
-pub fn Template_Check_Cache_Probe(
-	Root: &std::path::Path,
-) -> Result<Hosted::Stage::Cache::Probe, String> {
-	crate::Gate::Check::Surface::Template_Check::Cache_Probe(Root)
-}
-
-/// Record a passing template-check outcome.
-pub fn Template_Check_Cache_Record(Root: &std::path::Path) -> bool {
-	crate::Gate::Check::Surface::Template_Check::Cache_Record(Root)
-}
-
-/// Evict a recorded template-check outcome.
-pub fn Template_Check_Cache_Invalidate(Root: &std::path::Path) -> bool {
-	crate::Gate::Check::Surface::Template_Check::Cache_Invalidate(Root)
-}
 
 /// Complete declared inputs of the profile-matrix check.
 pub fn Profile_Matrix_Check_Inputs() -> &'static [&'static str] {
@@ -427,31 +284,6 @@ pub fn All() -> &'static [Check] {
 			Run:Run_Codegen_Check,
 		},
 		Check {
-			Name:"Services_Parity",
-
-			Description:"Authored Services manifest and committed Services.d.ts agree",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Services_Parity.rs",
-
-				"Element/Maintain/CodegenServices/Source/Services",
-
-				"Element/Maintain/CodegenServices/Source/Services/Record/Manifest.rs",
-
-				"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
-
-				"Element/Rest/Generated/Fact",
-
-				"Target/Knowledge.redb",
-			),
-
-			Cache:true,
-
-			Run:Run_Services_Parity,
-		},
-		Check {
 			Name:"FixtureEnvironment",
 
 			Description:"Store fixture environment: determinism, provenance, digests, poison",
@@ -471,45 +303,6 @@ pub fn All() -> &'static [Check] {
 			Cache:true,
 
 			Run:Run_Fixture_Environment,
-		},
-		Check {
-			Name:"MountainSourceGeneratedCheck",
-
-			Description:"Generated Mountain Rest tree equals a fresh emit",
-
-			Needs_Root:false,
-
-			Inputs:&[],
-
-			Cache:true,
-
-			Run:Run_Mountain_Source_Generated_Check,
-		},
-		Check {
-			Name:"TrackModelCheck",
-
-			Description:"Committed TrackModel.rs equals a fresh derivation",
-
-			Needs_Root:false,
-
-			Inputs:&[],
-
-			Cache:true,
-
-			Run:Run_Track_Model_Check,
-		},
-		Check {
-			Name:"GenerationRegistryCheck",
-
-			Description:"Discovered generators match the typed generation ledger",
-
-			Needs_Root:false,
-
-			Inputs:Generation_Registry_Inputs(),
-
-			Cache:true,
-
-			Run:Run_Generation_Registry_Check,
 		},
 		Check {
 			Name:"GenerationCollisionCheck",
@@ -594,32 +387,6 @@ pub fn All() -> &'static [Check] {
 			Cache:true,
 
 			Run:Run_TypeScript_Validity,
-		},
-		Check {
-			Name:"DTOParity",
-
-			Description:"Mountain DTO classification and generated DTO outputs are fresh",
-
-			Needs_Root:false,
-
-			Inputs:&[],
-
-			Cache:true,
-
-			Run:Run_DTO_Parity,
-		},
-		Check {
-			Name:"TemplateCheck",
-
-			Description:"Generated template projections equal authored sources",
-
-			Needs_Root:false,
-
-			Inputs:&[],
-
-			Cache:false,
-
-			Run:Run_Template_Check,
 		},
 		Check {
 			Name:"ProfileMatrixCheck",

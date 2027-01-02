@@ -34,7 +34,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "Product::Document at Element/Sky/Public/product.json plus the resolved Product* environment overlay",
 
 			Inputs: &[
 				"Element/Sky/Public/product.json",
@@ -72,7 +71,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "JSON",
 
-			Effect: "Merge the resolved Product* variables into product.json when the bytes differ and render the Rest bundle manifest typed TypeScript projection from the Rest bundle owner schema",
 
 			Gate: "CodegenCheck",
 
@@ -110,7 +108,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "CodegenIdentity::Identity::Struct projected from product.json plus the folded LanguageID/Vocabulary enums, derived-store identifier rows, the BuildInfo product/version/channel/commit projections and the extensionsGallery constants Common::Probe::Gallery reads",
 
 			Inputs: &[
 				"Element/Sky/Public/product.json",
@@ -161,7 +158,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "tsrs",
 
-			Effect: "Emit the typed identity module (Common TypeScript + Rust, including the product gallery constants), the BuildInfo Rust/TS/Docs/Tauri projections and the folded identifier-vocabulary Rust module, publish DerivedIdentifierVocabulary rows to Target/Knowledge.redb, fan product.json copies into the runtime targets and return whether any output changed",
 
 			Gate: "CodegenCheck",
 
@@ -206,7 +202,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "Common::IPC::{Channel,SkyEvent,Route} rows plus the Wind/Sky/Mountain handler and discard vocabularies",
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
@@ -254,7 +249,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "tsrs",
 
-			Effect: "Render and write the eight IPC and registry artefacts (the channel mirror emits Channel.ts, Channel.Constants.ts and Channel.Table.ts) when their bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -299,7 +293,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "Derive::IPC::Project::Operation::Operation for the pinned diskFileSystemProviderClient.stat operation",
 
 			Inputs: &[
 				"Dependency/Microsoft/Dependency/Editor/src/vs/platform/files/common/diskFileSystemProviderClient.ts",
@@ -313,7 +306,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "tsrs",
 
-			Effect: "Record the IPC operation plan and write its TypeScript projection and export receipt",
 
 			Gate: "CodegenCheck",
 
@@ -351,7 +343,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "CodegenTier::Output::Tier::Table::Capability rows (name, allowed values, default)",
 
 			Inputs: &[
 				"Element/Maintain/CodegenTier/Source/Tier.ts",
@@ -362,7 +353,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "tsrs",
 
-			Effect: "Emit the Wind tier mirror from the capability table",
 
 			Gate: "CodegenCheck",
 
@@ -400,7 +390,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Runtime::Walk::Skip::Build::Const, Dependency::Const, Generated::Const and Cache::Const",
 
 			Inputs: &[
 				"Element/Maintain/Runtime/Source/Runtime/Walk/Skip/Build.rs",
@@ -417,7 +406,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Project the three per-owner directory fences from the one shared Runtime::Walk::Skip owner",
 
 			Gate: "CodegenCheck",
 
@@ -455,7 +443,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "DeriveReverse::Reverse::Project::Derived rows: the route rows plus the ExtHost protocol projection selected from the Rest Store::Contract::Proxy and Store::Contract::Schema rows",
 
 			Inputs: &[
 				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts (authored sections)",
@@ -473,7 +460,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "tsrs",
 
-			Effect: "Render the reverse route manifest, the typed reverse route adapters and the ExtHost protocol projection, and splice the generated RouteFacts section into the authored policy",
 
 			Gate: "CodegenCheck",
 
@@ -514,7 +500,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "typed CodegenServices::Services::Record::Manifest table plus Rest service and schema facts",
 
 			Inputs: &[
 				"Element/Maintain/CodegenServices/Source/Services/Record/Manifest.rs",
@@ -532,7 +517,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "tsrs",
 
-			Effect: "Render the Sky bridge service-bag declarations, compact service keys/reader registry and lazy service row table from the manifest and facts",
 
 			Gate: "CodegenCheck",
 
@@ -572,7 +556,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "Common::Transport::Manifest::Entry rows derived by DeriveTransport::Transport from the Rest facts, Common IPC/SkyEvent registries, the derived ExtHostRPC protocol rows (Target/Knowledge.redb#DerivedProtocol), the derived MainThreadProtocol rows (Target/Knowledge.redb#DerivedMainThreadProtocol), the Common Domain Route tables, Maintain ReverseRoutes, HandlerRegistry, EffectClaims and ChannelServer CHANNELS",
 
 			Inputs: &[
 				"Target/Knowledge.redb#Contract.Channel",
@@ -609,7 +592,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "tsrs",
 
-			Effect: "Render the Rust transport manifest table and the canonical Rust and TypeScript SurfaceDescriptor projection (including SkyEvent, SwallowPolicy, Reverse and DisablePolicy policy rows) from the derived model when their bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -651,7 +633,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Maintain::Functionality::Catalog projected into canonical FunctionalityRegistry Container rows, typed Rust/TypeScript projections and Store::Derived::FunctionalityRegistry publication",
 
 			Inputs: &[
 				"Element/Maintain/Configuration/Source/Functionality.rs",
@@ -675,7 +656,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "quote!",
 
-			Effect: "Emit the typed Rust and TypeScript FunctionalityRegistry projections and publish the canonical FunctionalityRegistry derived rows when their bytes differ",
 
 			Gate: "FunctionalityRegistryCheck",
 
@@ -713,7 +693,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Store::Upstream::VSCodeDTSSurface rows and typed Grove APIBridge policy rows projected into the Grove BuiltinMethods generated projection",
 
 			Inputs: &[
 				"Target/Knowledge.redb#Upstream.VSCodeDTSSurface",
@@ -727,7 +706,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Quote",
 
-			Effect: "Emit the Grove built-in API method rows (upstream vscode.d.ts surface facts plus typed policy) as the generated BuiltinMethods projection when its bytes differ",
 
 			Gate: "derivations",
 
@@ -765,7 +743,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "Compositional::Environment::Prewarm rows for Hosted::Environment::Registry Scope::Baked build-only inputs over the resolved environment, resolved through Hosted::Environment::Baked::Snapshot",
 
 			Inputs: &[
 				"Resolved .env.Land* environment",
@@ -792,9 +769,8 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Emit environment build directives and write the OUT_DIR environment snapshot table consumed through Hosted::Environment::Baked",
 
-			Gate: "MountainSourceGeneratedCheck",
+			Gate: "CodegenCheck",
 
 			Verb: "",
 
@@ -829,7 +805,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "Lower::Lowering::Entry::Plan::Fn over the Editor plan record in Knowledge.redb",
 
 			Inputs: &[
 				"Target/Knowledge.redb#Build.Plan.Editor",
@@ -843,9 +818,8 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Lower the Editor plan and write EditorModel.rs",
 
-			Gate: "MountainSourceGeneratedCheck",
+			Gate: "CodegenCheck",
 
 			Verb: "",
 
@@ -880,7 +854,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "Lower::Track model derived from the Mountain source tree",
 
 			Inputs: &[
 				"Element/Mountain/Lower/Configuration/Source",
@@ -895,9 +868,8 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Derive the track registration table and write TrackModel.rs",
 
-			Gate: "TrackModelCheck",
+			Gate: "CodegenCheck",
 
 			Verb: "",
 
@@ -932,7 +904,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "Constructive::Emit::Emit_Cfg_Flags over the active rails in Knowledge.redb",
 
 			Inputs: &[
 				"Target/Knowledge.redb#Contract.Selection",
@@ -951,9 +922,8 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Fold the cfg and check-cfg directives into the build record",
 
-			Gate: "MountainSourceGeneratedCheck",
+			Gate: "CodegenCheck",
 
 			Verb: "",
 
@@ -988,7 +958,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "Common::Agent::Directory::Row joined with Common::Agent::Directory policy",
 
 			Inputs: &[
 				"Target/Knowledge.redb#Upstream.PromptLocation",
@@ -1004,9 +973,8 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Write the agent directory module",
 
-			Gate: "MountainSourceGeneratedCheck",
+			Gate: "CodegenCheck",
 
 			Verb: "",
 
@@ -1041,7 +1009,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "Rest::Fact::Constants::Row projected to the selected Rust consts",
 
 			Inputs: &["Target/Knowledge.redb#Upstream.Constant"],
 
@@ -1051,9 +1018,8 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Write the selected upstream constants",
 
-			Gate: "MountainSourceGeneratedCheck",
+			Gate: "CodegenCheck",
 
 			Verb: "",
 
@@ -1088,7 +1054,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "Common::TauriConfig::Row projected to the selected Rust consts",
 
 			Inputs: &["Target/Knowledge.redb#Upstream.TauriConfig"],
 
@@ -1098,9 +1063,8 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Write the Tauri configuration constants",
 
-			Gate: "MountainSourceGeneratedCheck",
+			Gate: "CodegenCheck",
 
 			Verb: "",
 
@@ -1135,7 +1099,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "Common::LifecyclePhase::Row projected to u8 consts",
 
 			Inputs: &["Target/Knowledge.redb#Upstream.LifecyclePhase"],
 
@@ -1145,9 +1108,8 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Write the lifecycle phase constants",
 
-			Gate: "MountainSourceGeneratedCheck",
+			Gate: "CodegenCheck",
 
 			Verb: "",
 
@@ -1182,7 +1144,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "Constructive::Emit::Expanded_Registries (Terminal table)",
 
 			Inputs: &[
 				"Target/Knowledge.redb#Contract.Command",
@@ -1195,9 +1156,8 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Write the expanded-only terminal registry table",
 
-			Gate: "MountainSourceGeneratedCheck",
+			Gate: "CodegenCheck",
 
 			Verb: "",
 
@@ -1232,7 +1192,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "Constructive::Emit::Registries settled registry set",
 
 			Inputs: &[
 				"Target/Knowledge.redb#Contract.Condition",
@@ -1305,9 +1264,8 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Fold, expand and fold the registry set until it settles, then write the settled tables and receipt",
 
-			Gate: "MountainSourceGeneratedCheck",
+			Gate: "CodegenCheck",
 
 			Verb: "",
 
@@ -1342,7 +1300,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "Rest::Fact::Commands::Row rows",
 
 			Inputs: &["Target/Knowledge.redb#Contract.Command"],
 
@@ -1352,9 +1309,8 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Write the command table",
 
-			Gate: "MountainSourceGeneratedCheck",
+			Gate: "CodegenCheck",
 
 			Verb: "",
 
@@ -1389,7 +1345,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Legacy",
 
-			Model: "The Sky static application tree materialized into the embedded frontend",
 
 			Inputs: &[
 				"Element/Mountain/tauri.conf.json",
@@ -1413,9 +1368,8 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Materialize the static application tree for the embedded frontend without rewriting the tracked Tauri configuration",
 
-			Gate: "MountainSourceGeneratedCheck",
+			Gate: "CodegenCheck",
 
 			Verb: "",
 
@@ -1450,7 +1404,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Migrated",
 
-			Model: "DeriveDTO::DTO::Project projected to Syntactic::TypeScript::Model::{Type_Decl,Import_Decl} and quote! aliases over the typed DeriveDTO::DTO::Manifest tables (Family, Mapped, Pending, Allow), folded with Contract::{Derive,Render} (typed schema in Contract/Facts.rs) for the cross-language contract codecs emitted as compact positional field rows over the shared CodecRuntime helpers",
 
 			Inputs: &[
 				"Element/Maintain/DeriveDTO/Source/DTO/Manifest.rs",
@@ -1547,9 +1500,8 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "tsrs",
 
-			Effect: "Emit the Sky TypeScript DTO declarations and Mountain Rust DTO aliases plus the folded cross-language contract codecs (shared runtime module, compact codec runtime module, one module per contract family and the compatibility barrel) when their bytes differ, certify the combined domain in one DTO certificate, and publish typed CrossLanguage rows to Target/Knowledge.redb",
 
-			Gate: "DTOParity",
+			Gate: "CodegenCheck",
 
 			Verb: "DTO",
 
@@ -1587,7 +1539,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Rest protocol fact Target/Knowledge.redb#Upstream.VSCodeProtocol plus the typed CodegenMainThreadProtocol::MainThreadProtocol::Policy owner (wire overrides, legacy rows, reviewed shapes, ownership rules, payload mappings); emits every MainThread method row plus all 89 upstream MainThread* shape metadata rows (including the three method-less shapes) and the canonical MainContext digest",
 
 			Inputs: &[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
@@ -1602,7 +1553,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "tsrs",
 
-			Effect: "Emit the Cocoon MainThread wire, ownership, parameter-shape, shape-metadata and digest table from Rest protocol facts and authored policy when bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -1640,7 +1590,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Rest protocol fact Target/Knowledge.redb#Upstream.VSCodeProtocol plus the typed CodegenProtocol::Protocol::Policy owner (provider overrides, excluded shapes, default provider/match/state and tile prefix); emits the ExtHostRPC handler, method, dispatch and gap rows shared by Mountain Generated/Surface/RPC.rs, Vine RPC.rs/Module.rs/Protocol.proto and the typed Derived::Protocol rows",
 
 			Inputs: &[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
@@ -1661,7 +1610,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Quote",
 
-			Effect: "Emit the Mountain and Vine RPC handler, method, dispatch and gap tables and the Vine proto from Rest protocol facts and the typed protocol policy when bytes differ, and publish the same rows as typed Derived::Protocol rows",
 
 			Gate: "CodegenCheck",
 
@@ -1699,7 +1647,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Rest facts Target/Knowledge.redb#Upstream.VSCodeSchema and #Upstream.VSCodeProtocol, the Common ProviderType DTO enum and the typed CodegenLanguageFeatureSurface::LanguageFeatureSurface::Policy owner (variant -> schema field, provide method and prepare method tables); emits Mountain Generated/Surface/ILanguageFeaturesService.rs",
 
 			Inputs: &[
 				"Target/Knowledge.redb#Upstream.VSCodeSchema",
@@ -1715,7 +1662,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Quote",
 
-			Effect: "Emit Mountain's ProviderType language-feature surface map from the upstream schema and protocol facts and the typed policy when bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -1753,7 +1699,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Common::Endpoint::Table::Rows validated by Common::Endpoint::Validate::Fn",
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/Endpoint/Table.rs",
@@ -1769,7 +1714,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Emit the Rust and TypeScript fixed-endpoint constants from the Common endpoint table when their bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -1804,7 +1748,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Rest vscode-protocol facts joined with typed Store::Derived MainThreadProtocol rows (Target/Knowledge.redb#DerivedMainThreadProtocol) and the authored SkyBridgeAdaptersPolicy manifest",
 
 			Inputs: &[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
@@ -1835,7 +1778,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "tsrs",
 
-			Effect: "Render the typed Sky bridge adapter modules (shared runtime, method rows, one module per family and the compatibility barrel; registration tables, DTO decoders, handle map and owner/origin guards) from facts, protocol rows and policy when bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -1872,7 +1814,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Hosted::Diagnostic::CodeRegistry authored rows rendered to TypeScript",
 
 			Inputs: &[
 				"Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs",
@@ -1887,7 +1828,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "tsrs",
 
-			Effect: "Emit the generated TypeScript diagnostic code registry and its compact constants module from the Hosted authored rows when bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -1926,7 +1866,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Hosted::Environment::Registry::Rows projected through Hosted::Environment::Render to typed Rust and TypeScript accessors",
 
 			Inputs: &[
 				"Substrate/Hosted/Source/Environment/Registry.rs",
@@ -1958,7 +1897,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Emit the typed Rust and TypeScript environment accessor projections from the Hosted registry when their bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -1996,7 +1934,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Common::URI::Scheme::Table::Rows validated by Common::URI::Scheme::Validate::Table",
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/URI/Scheme/Table.rs",
@@ -2012,7 +1949,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Emit the Rust and TypeScript URI-scheme registry projections from the Common scheme table when their bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -2049,7 +1985,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Common::Terminal::Table rows validated by Common::Terminal::Validate::Table",
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/Terminal/Table/Shell/Rows.rs",
@@ -2077,7 +2012,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Emit the Rust and TypeScript terminal registry projections from the Common terminal table when their bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -2114,7 +2048,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Common::Value::Converter::Table rows validated against the derived Common DTO project and the pinned upstream TypeScript declarations",
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/Value/Converter/Table.rs",
@@ -2203,7 +2136,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Emit the Rust wire converters and TypeScript upstream value converters from the Common value-type conversion table when their bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -2240,7 +2172,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Common::ObjectOwnership::Table::Rows validated by Common::ObjectOwnership::Validate::Table and rendered through Common::ObjectOwnership::Render",
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/ObjectOwnership/Table.rs",
@@ -2278,7 +2209,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Emit the Rust and TypeScript per-object ownership projections from the Common object-ownership table when their bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -2317,7 +2247,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Common::Profile::Layout::Table::Rows::All validated by Common::Profile::Layout::Validate::Fn and rendered through Common::Profile::Layout::Project::Fn",
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/Domain/Profile/Layout",
@@ -2327,7 +2256,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Emit the TypeScript path-layout projection from the Common path-layout table when its bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -2364,7 +2292,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Common EnvironmentDescriptor::{Schema, Project} consumed through the declared Common dependency and rendered through Common Project::Fn over Common::Profile::Layout",
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/Domain/EnvironmentDescriptor/Schema.rs",
@@ -2385,7 +2312,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Emit the TypeScript environment-descriptor projection from the Common environment-descriptor schema and Common path layout when its bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -2423,7 +2349,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Common::Domain::Route::{Routes,Profiles,Overlays,Dimension,Dimensions} and Presets::Rows validated by Routes::Validate/Overlays::Validate/Dimension::Validate/Dimensions::Validate and RouteShell::Table::Validate, rendered through Common::Domain::Route::Project::{RoutePolicies,RouteCatalog,RoutePresets,Profiles,ProfileRoutes,Overlays,ProfilePresets,CocoonOverlays,MountainPresets,Dimension_TypeScript} and Common::Domain::RouteShell::Project::{ShellTable,ShellVariants,Variants,PackName,BundledPages}; descriptor list CodegenRoute::Route::Projections()",
 
 			Inputs: &[
 				"Element/Common/Configuration/Source/Domain/Route",
@@ -2454,7 +2379,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Emit the Cocoon, Sky and Wind route projections from the Common route and shell tables when their bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -2493,7 +2417,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Status: "Registered",
 
-			Model: "Common::Domain::WindBridge::{Tiles,Redirects} schema rows validated by Tiles::Validate/Redirects::Validate and rendered through the TypeScript Syntactic machine",
 
 			Inputs: &["Element/Common/Configuration/Source/Domain/WindBridge"],
 
@@ -2504,7 +2427,6 @@ pub fn Fn() -> &'static [Generator] {
 
 			Renderer: "Raw",
 
-			Effect: "Emit the Wind bridge tile rows and the swallowed-method redirect rows from the Common WindBridge schema when their bytes differ",
 
 			Gate: "CodegenCheck",
 
@@ -2519,6 +2441,51 @@ pub fn Fn() -> &'static [Generator] {
 			Mechanism: Mechanism::Syntactic,
 
 			Language: Language::TypeScript,
+		},
+		Generator {
+			ID: "Maintain.ContributionGraph",
+
+			Owner: "Maintain",
+
+			Producer: "Maintain ContributionGraph",
+
+			Source: "Element/Maintain/Configuration/Source/ContributionGraph/DCE.rs",
+
+			Version: "1.0.0",
+
+			Schema: "Land.ContributionGraph/1",
+
+			Certificate: "",
+
+			Regen: "cargo run -q -p Maintain -- ContributionGraph Emit",
+
+			Policy: "CheckedIn",
+
+			Certificate_Policy: "GateOnly",
+
+			Status: "Legacy",
+
+			Inputs: &[
+				"Element/Maintain/Configuration/Source/ContributionGraph",
+				"Element/Rest/Configuration/Generated/ContributionLiveness.rs",
+			],
+
+			Outputs: &["Element/Rest/Configuration/Generated/ContributionLiveness.rs"],
+
+			Renderer: "Rust",
+
+			Gate: "derivations",
+
+			Verb: "",
+
+			Renderers: &[
+				"Element/Maintain/Configuration/Source/ContributionGraph/DCE.rs",
+				"Element/Maintain/Configuration/Source/ContributionGraph/DCE/Render.rs",
+			],
+
+			Mechanism: Mechanism::Config,
+
+			Language: Language::Rust,
 		},
 	];
 

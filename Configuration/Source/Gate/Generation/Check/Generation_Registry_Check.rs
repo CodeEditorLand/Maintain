@@ -23,3 +23,11 @@ pub fn Fn() -> Result<(), String> {
 		&crate::Gate::Generation::Discover::Generation_Root::Fn()?,
 	)
 }
+
+#[cfg(test)]
+mod Test {
+	#[test]
+	fn generation_registry_matches_discovered_generators() {
+		super::Fn().expect("generation registry check");
+	}
+}

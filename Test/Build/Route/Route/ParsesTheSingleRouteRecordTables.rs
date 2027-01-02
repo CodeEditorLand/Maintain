@@ -7,7 +7,7 @@ fn ParsesTheSingleRouteRecordTables() {
 
 	assert_eq!(
 		Tables.Presets.len(),
-		Common::Domain::Route::Presets::Const.len(),
+		Common::Domain::Route::Presets::Const::Const.len(),
 		"presets equal the canonical Common Domain Route Presets table"
 	);
 
@@ -28,7 +28,7 @@ fn ParsesTheSingleRouteRecordTables() {
 	assert_eq!(
 		LibraryMaintain::Build::Resolution::Route::Preset::Presets::List()
 			.len(),
-		Common::Domain::Route::Routes::All_Presets().len(),
+		Common::Domain::Route::Routes::All_Presets::Fn().len(),
 		"preset names equal the canonical Common Domain Route All_Presets"
 	);
 

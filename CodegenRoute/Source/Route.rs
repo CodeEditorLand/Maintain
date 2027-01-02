@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: validate
-//!   `Common::Domain::Route::Routes::Validate`,
+//!   `Common::Domain::Route::Routes::Validate::Fn`,
 //!   `Common::Domain::Route::Overlays::Validate`,
 //!   `Common::Domain::Route::Dimensions::Validate` and
 //!   `Common::Domain::RouteShell::Table::Validate`, render the nineteen route
@@ -47,7 +47,7 @@
 
 /// Emit the generated route TypeScript projections.
 pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
-	Common::Domain::Route::Routes::Validate().map_err(|Cause| {
+	Common::Domain::Route::Routes::Validate::Fn().map_err(|Cause| {
 		RuntimeErrorEnum::Manifest(format!("route table: {Cause}"))
 	})?;
 
@@ -129,7 +129,7 @@ pub fn Projections() -> [Projection; 19] {
 
 			Label: "route-policies projection",
 
-			Render: Common::Domain::Route::Project::RoutePolicies,
+			Render: Common::Domain::Route::Project::RoutePolicies::Fn,
 		},
 
 		Projection {
@@ -139,7 +139,7 @@ pub fn Projections() -> [Projection; 19] {
 
 			Label: "route-catalog projection",
 
-			Render: Common::Domain::Route::Project::RouteCatalog,
+			Render: Common::Domain::Route::Project::RouteCatalog::Fn,
 		},
 
 		Projection {
@@ -149,7 +149,7 @@ pub fn Projections() -> [Projection; 19] {
 
 			Label: "route-presets projection",
 
-			Render: Common::Domain::Route::Project::RoutePresets,
+			Render: Common::Domain::Route::Project::RoutePresets::Fn,
 		},
 
 		Projection {
@@ -169,7 +169,7 @@ pub fn Projections() -> [Projection; 19] {
 
 			Label: "route-profiles projection",
 
-			Render: Common::Domain::Route::Project::Profiles,
+			Render: Common::Domain::Route::Project::Profiles::Fn,
 		},
 
 		Projection {
@@ -179,7 +179,7 @@ pub fn Projections() -> [Projection; 19] {
 
 			Label: "profile-routes projection",
 
-			Render: Common::Domain::Route::Project::ProfileRoutes,
+			Render: Common::Domain::Route::Project::ProfileRoutes::Fn,
 		},
 
 		Projection {
@@ -189,7 +189,7 @@ pub fn Projections() -> [Projection; 19] {
 
 			Label: "route-overlays projection",
 
-			Render: Common::Domain::Route::Project::Overlays,
+			Render: Common::Domain::Route::Project::Overlays::Fn,
 		},
 
 		Projection {
@@ -289,7 +289,7 @@ pub fn Projections() -> [Projection; 19] {
 
 			Label: "profile-presets projection",
 
-			Render: Common::Domain::Route::Project::ProfilePresets,
+			Render: Common::Domain::Route::Project::ProfilePresets::Fn,
 		},
 
 		Projection {
@@ -299,7 +299,7 @@ pub fn Projections() -> [Projection; 19] {
 
 			Label: "cocoon-overlay-presets projection",
 
-			Render: Common::Domain::Route::Project::CocoonOverlays,
+			Render: Common::Domain::Route::Project::CocoonOverlays::Fn,
 		},
 
 		Projection {
@@ -309,34 +309,34 @@ pub fn Projections() -> [Projection; 19] {
 
 			Label: "mountain-presets projection",
 
-			Render: Common::Domain::Route::Project::MountainPresets,
+			Render: Common::Domain::Route::Project::MountainPresets::Fn,
 		},
 
 	]
 }
 
 fn Render_Dimension_Shell() -> String {
-	Common::Domain::Route::Project::Dimension_TypeScript("Shell")
+	Common::Domain::Route::Project::Dimension_TypeScript::Fn("Shell")
 		.unwrap_or_default()
 }
 
 fn Render_Dimension_Workbench() -> String {
-	Common::Domain::Route::Project::Dimension_TypeScript("Workbench")
+	Common::Domain::Route::Project::Dimension_TypeScript::Fn("Workbench")
 		.unwrap_or_default()
 }
 
 fn Render_Dimension_ExtensionHost() -> String {
-	Common::Domain::Route::Project::Dimension_TypeScript("ExtensionHost")
+	Common::Domain::Route::Project::Dimension_TypeScript::Fn("ExtensionHost")
 		.unwrap_or_default()
 }
 
 fn Render_Dimension_Transport() -> String {
-	Common::Domain::Route::Project::Dimension_TypeScript("Transport")
+	Common::Domain::Route::Project::Dimension_TypeScript::Fn("Transport")
 		.unwrap_or_default()
 }
 
 fn Render_Dimension_Compile() -> String {
-	Common::Domain::Route::Project::Dimension_TypeScript("Compile")
+	Common::Domain::Route::Project::Dimension_TypeScript::Fn("Compile")
 		.unwrap_or_default()
 }
 

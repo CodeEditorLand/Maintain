@@ -30,7 +30,8 @@ pub(crate) fn Fn(
 
 	if !Extra.is_empty() {
 		println!(
-			"\nRoute Profiles (single Route record, not in .vscode/land-config.json):"
+			"\nRoute Profiles (single Route record, not in {}):",
+			crate::Configuration::Load::Config_File
 		);
 
 		println!();
@@ -45,7 +46,8 @@ pub(crate) fn Fn(
 
 	if !Generated.is_empty() {
 		println!(
-			"\nGenerated Reactor Variations (not in .vscode/land-config.json):"
+			"\nGenerated Reactor Variations (not in {}):",
+			crate::Configuration::Load::Config_File
 		);
 
 		println!();

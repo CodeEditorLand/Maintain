@@ -10,7 +10,7 @@
 //!   and `declare var` exactly, and `Machine::Entry::Run::Fn` round-trips an
 //!   inline object/array row.
 //! - Manifest/declaration parity, fact resolution and generated-output
-//!   freshness are owned by the `Services_Parity` and `CodegenCheck` gates.
+//!   freshness are owned by the `CodegenCheck` gate.
 //!
 //! ## Limits
 //!

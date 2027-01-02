@@ -10,7 +10,7 @@
 //! - One leaf of `GeneratorRegistry::Generator`; the parent owns the row contract.
 
 /// Validates one generator row: identity, owner, producer, source, version,
-/// schema, policy, status, model and Renderers are required.
+/// schema, policy, status and Renderers are required.
 pub fn Fn(Body: &Generator) -> Result<(), String> {
 	if Body.ID.trim().is_empty()
 		|| Body.Owner.trim().is_empty()
@@ -20,11 +20,10 @@ pub fn Fn(Body: &Generator) -> Result<(), String> {
 		|| Body.Schema.trim().is_empty()
 		|| Body.Policy.trim().is_empty()
 		|| Body.Status.trim().is_empty()
-		|| Body.Model.trim().is_empty()
 		|| Body.Renderers.is_empty()
 	{
 		return Err(format!(
-			"generator-registry generator `{}`: ID, Owner, Producer, Source, Version, Schema, Policy, Status, Model and Renderers are required",
+			"generator-registry generator `{}`: ID, Owner, Producer, Source, Version, Schema, Policy, Status and Renderers are required",
 			Body.ID
 		));
 	}

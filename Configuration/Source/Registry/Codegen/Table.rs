@@ -109,7 +109,7 @@ Define_Codegen_Verb_Table! {
 
 		DTO, "DTO", "Emit the Sky DTO declarations and Mountain DTO aliases from the Common DTO family manifest and the Mountain DTO classification.", Some(16), "", DTO,
 
-		Profiles, "Profiles", "Emit the per-route Cargo profile configs, pairings and aliases.", None, "emitted by Template::Profiles::Project and gated by TemplateCheck", Profiles,
+		Profiles, "Profiles", "Emit the per-route Cargo profile configs, pairings and aliases.", None, "emitted by Template::Profiles::Project and verified through CodegenCheck", Profiles,
 
 		MainThreadProtocol, "MainThreadProtocol", "Emit the Cocoon MainThread wire, ownership and parameter-shape table from Rest protocol facts and the authored policy.", Some(9), "", MainThreadProtocol,
 

@@ -144,7 +144,7 @@ fn profile_pages_include_icon_route_and_commands() {
 		.find(|Each| Each.Name == "debug-bundled")
 		.expect("debug-bundled profile");
 
-	let Page = Render::Profile(&Catalog, Profile).expect("profile page");
+	let Page = Render::Profile::Fn(&Catalog, Profile).expect("profile page");
 
 	assert!(Page.contains("Maintain Build --Profile debug-bundled"));
 
@@ -162,7 +162,7 @@ fn profile_pages_include_icon_route_and_commands() {
 		.find(|Each| Each.Name == "debug-bundled-reactor")
 		.expect("debug-bundled-reactor profile");
 
-	let Reactor_Page = Render::Profile(&Catalog, Reactor_Profile)
+	let Reactor_Page = Render::Profile::Fn(&Catalog, Reactor_Profile)
 		.expect("reactor profile page");
 
 	assert!(
@@ -175,7 +175,7 @@ fn profile_pages_include_icon_route_and_commands() {
 
 	assert!(Reactor_Page.contains("Reactor variation"));
 
-	let Index = Render::Index(&Catalog).expect("manual index");
+	let Index = Render::Index::Fn(&Catalog).expect("manual index");
 
 	assert!(Index.contains("Profiles/debug-bundled.md"));
 
@@ -243,7 +243,7 @@ fn every_build_has_authored_text() {
 		.find(|Each| Each.Name == "debug-bundled")
 		.expect("debug-bundled profile");
 
-	let Page = Render::Profile(&Catalog, Profile).expect("profile page");
+	let Page = Render::Profile::Fn(&Catalog, Profile).expect("profile page");
 
 	assert!(Page.contains("## When to use this build"));
 
@@ -274,7 +274,7 @@ fn fallback_template_still_renders() {
 		.expect("debug-bundled profile");
 
 	let Page =
-		Render::Profile(&Catalog, Profile).expect("fallback profile page");
+		Render::Profile::Fn(&Catalog, Profile).expect("fallback profile page");
 
 	assert!(Page.contains("## Build and launch"));
 
@@ -299,17 +299,17 @@ fn fallback_templates_render_every_page_kind() {
 		Catalog.Templates.remove(Key);
 	}
 
-	assert!(Render::Index(&Catalog).is_ok());
+	assert!(Render::Index::Fn(&Catalog).is_ok());
 
-	assert!(Render::Profiles(&Catalog).is_ok());
+	assert!(Render::Profiles::Fn(&Catalog).is_ok());
 
-	assert!(Render::Flavors(&Catalog).is_ok());
+	assert!(Render::Flavors::Fn(&Catalog).is_ok());
 
-	assert!(Render::Shells(&Catalog).is_ok());
+	assert!(Render::Shells::Fn(&Catalog).is_ok());
 
-	assert!(Render::Presets(&Catalog).is_ok());
+	assert!(Render::Presets::Fn(&Catalog).is_ok());
 
-	assert!(Render::Reactor(&Catalog).is_ok());
+	assert!(Render::Reactor::Fn(&Catalog).is_ok());
 
 	let Flavor = Catalog
 		.Flavors
@@ -317,7 +317,7 @@ fn fallback_templates_render_every_page_kind() {
 		.find(|Each| Each.Name == "RustOnly")
 		.expect("RustOnly flavor");
 
-	assert!(Render::Flavor(&Catalog, Flavor).is_ok());
+	assert!(Render::Flavor::Fn(&Catalog, Flavor).is_ok());
 
 	let Shell = Catalog
 		.Shells
@@ -325,7 +325,7 @@ fn fallback_templates_render_every_page_kind() {
 		.find(|Each| Each.Name == "Mountain")
 		.expect("Mountain shell");
 
-	assert!(Render::Shell(&Catalog, Shell).is_ok());
+	assert!(Render::Shell::Fn(&Catalog, Shell).is_ok());
 }
 
 #[test]
@@ -356,7 +356,7 @@ fn reactor_manual_documents_both_cores_and_its_icon() {
 
 	assert!(Flavor.Summary.contains("ReactorBackend"));
 
-	let Page = Render::Reactor(&Catalog).expect("reactor core page");
+	let Page = Render::Reactor::Fn(&Catalog).expect("reactor core page");
 
 	assert!(Page.contains("# Reactor and Proactor cores"));
 
@@ -441,7 +441,7 @@ fn reactor_manual_documents_both_cores_and_its_icon() {
 			.find(|Each| Each.Name == Name)
 			.unwrap_or_else(|| panic!("missing base flavor {Name}"));
 
-		let Base_Page = Render::Flavor(&Catalog, Base)
+		let Base_Page = Render::Flavor::Fn(&Catalog, Base)
 			.unwrap_or_else(|Cause| panic!("render {Name}: {Cause}"));
 
 		assert!(
@@ -458,7 +458,7 @@ fn reactor_manual_documents_both_cores_and_its_icon() {
 	}
 
 	let Flavor_Page =
-		Render::Flavor(&Catalog, Flavor).expect("reactor flavor page");
+		Render::Flavor::Fn(&Catalog, Flavor).expect("reactor flavor page");
 
 	assert!(Flavor_Page.contains("Reactor and Proactor cores"));
 
@@ -520,7 +520,7 @@ fn metadata_digest_invalidates_manual_pages_and_whole_input() {
 		::TemplateCore::Stage::Metadata_Digest(&root())
 	);
 
-	let Index = Render::Index(&Real).expect("manual index");
+	let Index = Render::Index::Fn(&Real).expect("manual index");
 
 	assert!(Index.contains("Profiles/README.md"));
 

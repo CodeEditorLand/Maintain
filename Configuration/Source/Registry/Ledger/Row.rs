@@ -44,9 +44,6 @@ pub struct LedgerRowRow {
 	/// Migration status: `Registered`, `Migrated`, `Legacy` or `Retired`.
 	pub Status: String,
 
-	/// The typed model the generator consumes.
-	pub Model: String,
-
 	/// The generator inputs.
 	pub Inputs: Vec<String>,
 
@@ -55,9 +52,6 @@ pub struct LedgerRowRow {
 
 	/// Renderer kind: `tsrs`, `Template`, `Quote`, `Serde`, `JSON` or `Raw`.
 	pub Renderer: String,
-
-	/// The generator's write effect.
-	pub Effect: String,
 
 	/// The gate that checks this generator's output.
 	pub Gate: String,
@@ -101,11 +95,9 @@ Common::Define_Notice_Kind!(
 		"Policy",
 		"CertificatePolicy",
 		"Status",
-		"Model",
 		"Inputs",
 		"Outputs",
 		"Renderer",
-		"Effect",
 		"Gate",
 		"Renderers",
 		"Mechanism",

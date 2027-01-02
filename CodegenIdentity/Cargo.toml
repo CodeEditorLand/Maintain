@@ -30,6 +30,7 @@ CodegenProduct = { workspace = true }
 Generator = { workspace = true }
 Hosted = { workspace = true }
 Identity = { workspace = true }
+LanguageAssociations = { workspace = true }
 Lexeme = { workspace = true }
 Runtime = { workspace = true }
 Store = { workspace = true }

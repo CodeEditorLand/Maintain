@@ -5,7 +5,7 @@
 //! - Projects the single Route record owned by `Common::Domain::Route`
 //!   (`Routes` 52 descriptor rows: 50 numbered `R1`..`R50` plus the two `R24`
 //!   variants, and 35 named rows derived from the unified 37-row
-//!   `Presets::Rows` table with the two `Extra_Presets` (25 `All_Presets`),
+//!   `Presets::Rows::Const` table with the two `Extra_Presets` (25 `All_Presets`),
 //!   `Profiles` 47, `Overlays` 18) through typed constants;
 //!   nothing is parsed from Rust source text at runtime and no table is copied
 //!   or discarded here.
@@ -23,7 +23,7 @@
 //!   (plus `DevLog` for debug route profiles); the build script uses it only as
 //!   a fallback when no real route feature is active.
 //! - `Preset_Wind_Route(Preset)` reads the representative Wind route id from
-//!   `Common::Domain::Route::Routes::Representative_Of` (unknown names fall
+//!   `Common::Domain::Route::Routes::Representative_Of::Fn` (unknown names fall
 //!   back to `R3`); the 23-row mapping lives once in the canonical owner.
 //! - `Shells()`/`Route_Of(Shell)`: read the reflected route shell rows
 //!   (`Store::Upstream::RouteShell`, rows of `Common::RouteShell::Row::Row`
@@ -38,7 +38,7 @@
 //!   one warning is printed. `Build::Resolution::Variant` re-exposes these
 //!   names and declares none of its own.
 //! - `Presets::List()`: the Wind route preset names derive from
-//!   `Common::Domain::Route::Routes::All_Presets()` (the 23 `Presets::Const`
+//!   `Common::Domain::Route::Routes::All_Presets::Fn()` (the 23 `Presets::Const::Const`
 //!   rows plus `Extra_Presets` `Legacy`/`Offline`), sorted by name; no
 //!   TypeScript source is parsed at runtime and no fallback list is kept.
 //! - Bundled profiles (`*-bundled`) carry `Boot=true` and the pack of their

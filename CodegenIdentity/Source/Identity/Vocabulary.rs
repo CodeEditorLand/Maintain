@@ -4,14 +4,17 @@
 //!
 //! - `Emit(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the typed Rest
 //!   facts in `Target/Knowledge.redb` (`commands`, `menus`, `keybindings` and
-//!   `Upstream::Contribution*` rows) and the authored language supplemental
-//!   manifest, render the folded Rust module (the `LanguageID` enum plus the
-//!   typed `Vocabulary` enum and re-exported `Entry`/`View` read model), write
-//!   it under Common's generated Rust tree through
-//!   `Generator::Codegen::Engine::Emit::Write` (write-if-changed), write the
-//!   shared Rust and TypeScript `ContextKey` catalog modules (the 1,281
-//!   generated context keys) through the same write-if-changed stage, and
-//!   publish the remaining nine vocabularies as typed
+//!   `Upstream::Contribution*` rows), resolve the canonical language-id set
+//!   through `Maintain.LanguageAssociations`
+//!   (`::LanguageAssociations::Facts::Language_IDs`, which owns the
+//!   supplemental manifest boundary), render the folded Rust module (the
+//!   `LanguageID` enum plus the typed `Vocabulary` enum and re-exported
+//!   `Entry`/`View` read model), write it under Common's generated Rust tree
+//!   through `Generator::Codegen::Engine::Emit::Write` (write-if-changed),
+//!   write the shared Rust and TypeScript `ContextKey` catalog modules (the
+//!   1,281 generated context keys) plus the two recorded Sky canonical
+//!   semantic-token legend modules through the same write-if-changed stage,
+//!   and publish the remaining nine vocabularies as typed
 //!   `Derived::Kind::Enum::IdentifierVocabulary` rows in
 //!   `Target/Knowledge.redb` through `Publish::Fn`. Returns whether any output
 //!   changed.
@@ -35,8 +38,13 @@
 //!   from the one `ContextKey` vocabulary (`Render::ContextKey_Rust`,
 //!   `Render::ContextKey_TypeScript`, `Constants::ContextKey_Rust`,
 //!   `Constants::ContextKey_TypeScript`) so Rust and TS consume one generated
-//!   key set; `MUST NOT` emit TypeScript for the other vocabularies, which are
-//!   consumed through the typed Rust/store surface only.
+//!   key set; `MUST` also emit the two recorded Sky canonical semantic-token
+//!   legend modules (`Constants::SemanticTokenTypes_TypeScript` /
+//!   `Constants::SemanticTokenModifiers_TypeScript`) from
+//!   `Common::LanguageFeature::DTO::SemanticTokenLegend` through
+//!   `Generator::Codegen::SemanticTokenLegend`; `MUST NOT` emit TypeScript for
+//!   the other identifier vocabularies, which are consumed through the typed
+//!   Rust/store surface only.
 //! - Each module probes the shared `Hosted::Stage::Cache` through
 //!   `Output::Batch::Bytes_Emits`/`Emit::Skip::Begin` with the canonical
 //!   identifier-input digest (`Render::Digest(&Categories)`), renderer identity
@@ -79,6 +87,8 @@ pub fn Emit(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 	let Material = Render::Digest(&Categories);
 
+	let Legend_Material = ::Generator::Codegen::SemanticTokenLegend::Material();
+
 	let Emits = ::CodegenOutput::Output::Batch::Bytes_Emits(
 		LandRoot,
 		DryRun,
@@ -108,6 +118,24 @@ pub fn Emit(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 				Material,
 				Render: Box::new(|| {
 					Ok(Render::ContextKey_TypeScript(&Categories).into_bytes())
+				}),
+			},
+			::CodegenOutput::Output::Batch::Job {
+				At: LandRoot.join(Constants::SemanticTokenTypes_TypeScript),
+				Producer: Constants::Producer,
+				Renderer: "Codegen::Generator::Identity::Vocabulary::SemanticTokenTypesTypeScript/1",
+				Material: Legend_Material.clone(),
+				Render: Box::new(|| {
+					Ok(::Generator::Codegen::SemanticTokenLegend::Types_TypeScript().into_bytes())
+				}),
+			},
+			::CodegenOutput::Output::Batch::Job {
+				At: LandRoot.join(Constants::SemanticTokenModifiers_TypeScript),
+				Producer: Constants::Producer,
+				Renderer: "Codegen::Generator::Identity::Vocabulary::SemanticTokenModifiersTypeScript/1",
+				Material: Legend_Material,
+				Render: Box::new(|| {
+					Ok(::Generator::Codegen::SemanticTokenLegend::Modifiers_TypeScript().into_bytes())
 				}),
 			},
 		],

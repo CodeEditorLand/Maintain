@@ -1697,41 +1697,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			Run:crate::Validate::Check::Functionality_Registry::Run,
 		},
 		Validator::Struct {
-			Name:"rename-migration",
-
-			Description:"Manifest-driven rename propagation/drift/uniqueness gate: consumes Migration::Rename Propagation_Map/Verify_Propagation/Upstream_Pins/Is_Pinned/Build_Rename_Batch/Generate_Rename_Certificate/Rename_Coverage, checks renamed-flag and Pin_Upstream exemption parity, Migrated path drift, module-scoped inner-name uniqueness and certificate verification",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs",
-
-			Unit_Tests:const { &[Anchor::Test::Fn("Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs", "NegativeControlRejectsRenameDriftDuplicatesAndBadCertificate")] },
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs#NegativeControlRejectsRenameDriftDuplicatesAndBadCertificate")] },
-
-			Inputs:inputs!(
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Rename_Migration.rs"),
-
-				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Rename.rs"),
-
-				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Manifest.rs"),
-
-				Declare_File("Substrate/Carrier/Source/Ontology/Migration"),
-
-				Declare_File("Element"),
-
-				Declare_File("Substrate"),
-
-				Declare_File("TelemetryStack"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Rename.rs"),
-			),
-
-			Run:crate::Validate::Check::Rename_Migration::Run,
-		},
-		Validator::Struct {
 			Name:"generated-projection-freshness",
 
 			Description:"Generator schema canonical-name validation (CodegenContract Definition.rs emits canonical Land names; Pin_Upstream exemption via Migration::Rename::Is_Pinned/Upstream_Pins) and generated projection freshness (CrossLanguage.rs + CrossLanguage/*.ts fresh renders; uri.d.ts/SourceControlManagement.d.ts no unexempted legacy names); negative controls for legacy names, pin exemptions and stale renders",

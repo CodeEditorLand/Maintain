@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index:` declares the support categories `Engine` and `Output`;
-//!   owns no definition.
+//! - `Schema index:` declares the support categories `Engine`, `Output` and
+//!   `SemanticTokenLegend`; owns no definition.
 //!
 //! ## Limits
 //!
@@ -14,3 +14,5 @@
 pub mod Engine;
 
 pub mod Output;
+
+pub mod SemanticTokenLegend;

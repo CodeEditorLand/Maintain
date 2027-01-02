@@ -7,7 +7,9 @@
 //!   it.
 //! - `MUST` map each extension to exactly one `Kind::FormatKindEnum` through
 //!   the `Owned::Const` table (mechanism: one `(extension, pass)` row per
-//!   extension).
+//!   extension). `Owned::Markdown_Extensions` is the one Markdown-extension
+//!   owner: the Prettier rows read it here and `Kind::Pass::Rows` reads it for
+//!   the native Markdown table pass's `Beside` pairing.
 //! - `MUST NOT` open the file; the decision reads the extension only
 //!   (mechanism: `Path::extension`).
 //!
@@ -19,9 +21,10 @@
 //!   target beside whichever formatter owns it.
 //! - Does not fall back to a default pass for an unclaimed extension.
 //!
-//! Implementation detail: `Owned::Const` is the table, used only by `Fn`.
+//! Implementation detail: `Owned::Const` is the table used by `Fn`, and
+//! `Owned::Markdown_Extensions` is shared with `Kind::Pass::Rows`.
 
-mod Owned;
+pub(crate) mod Owned;
 
 /// The pass that owns `At`, or none when no formatter claims it.
 pub fn Fn(At: &Path) -> Option<Kind::FormatKindEnum> {

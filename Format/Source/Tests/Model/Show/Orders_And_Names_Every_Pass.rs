@@ -127,7 +127,9 @@ fn Orders_And_Names_Every_Pass() {
 			crate::Kind::FormatKindEnum::Markdown => {
 				assert_eq!(
 					Row.Pairing,
-					crate::Kind::Pass::Pairing::Beside(&["md", "markdown"]),
+					crate::Kind::Pass::Pairing::Beside(
+						crate::Context::Dispatch::Owned::Markdown_Extensions
+					),
 					"the Markdown table pass pairs beside the two Markdown extensions"
 				);
 			},

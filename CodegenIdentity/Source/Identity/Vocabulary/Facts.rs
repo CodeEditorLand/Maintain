@@ -5,12 +5,17 @@
 //! - `Fn(Root:&Path) -> Result<Categories, String>`: read the store-backed Rest
 //!   facts (`commands`, `menus`, `keybindings` from `Target/Knowledge.redb`
 //!   through `Store::Contract::Command::Read`, `Store::Inventory::Menu::Read`
-//!   and `Store::Inventory::Keybinding::Read`), the typed Rest contribution
+//!   and `Store::Inventory::Keybinding::Read`) and the typed Rest contribution
 //!   rows (`Store::Upstream::Contribution::Read` over the same
-//!   `Target/Knowledge.redb` store) and the authored supplemental language
-//!   manifest (`Element/Mountain/Configuration/LanguageAssociations.json`),
-//!   validate the contribution schema tags, and return sorted, de-duplicated
-//!   identifier strings per vocabulary.
+//!   `Target/Knowledge.redb` store), validate the contribution schema, and
+//!   return sorted, de-duplicated identifier strings per vocabulary.
+//! - `LanguageID`: the canonical contributed language-id set from
+//!   `Maintain.LanguageAssociations`
+//!   (`::LanguageAssociations::Facts::Language_IDs(Root, &Contribution_Fact)`),
+//!   which owns the `Element/Mountain/Configuration/LanguageAssociations.json`
+//!   supplemental boundary and the contributed/AlwaysIDs split; this module
+//!   reads the Rest contribution fact once and passes it to that owner, never
+//!   re-reading the supplemental manifest or re-extracting the language set.
 //! - `CommandID`: unique `ID` rows in the store `commands` table.
 //! - `MenuCommandID`: unique plain `Command` tokens in the store `menus` table
 //!   (ASCII alphanumerics, `_`, `.`, `:`, `/` or `-`); expression-valued rows
@@ -21,8 +26,6 @@
 //!   table.
 //! - `ViewID` / `ViewContainerID`: unique `ID`s from the top-level contribution
 //!   rows and every extension's `Views` / `ViewContainers` rows.
-//! - `LanguageID`: unique language `ID`s from every extension's `Languages`
-//!   rows plus the supplemental manifest's `Languages` rows.
 //! - `ConfigurationKey`: unique `Key`s from the top-level `ConfigurationKeys`
 //!   rows plus every extension's `Configurations` rows.
 //! - `ContextKey`: unique `ID`s from the top-level `ContextKeys` rows.
@@ -34,25 +37,19 @@
 //!
 //! ## Limits
 //!
-//! - Reads only the shared store and the authored supplemental language
-//!   manifest; Rest owns the upstream scan.
+//! - Reads the shared store; language-id extraction and the authored
+//!   supplemental language manifest stay with `Maintain.LanguageAssociations`.
+//!   Rest owns the upstream scan.
 //! - Does not extract identifiers from upstream TypeScript sources directly.
 
 /// Relative path of the knowledge store holding the typed contribution rows.
 pub const Contributions_Path: &str = "Target/Knowledge.redb";
-
-/// Relative path of the authored supplemental language manifest.
-pub const Supplemental_Path: &str =
-	"Element/Mountain/Configuration/LanguageAssociations.json";
 
 /// Relative path of the shared redb knowledge store.
 pub const Store_Path: &str = "Target/Knowledge.redb";
 
 /// The expected Rest contribution schema tag.
 pub const Contribution_Schema: &str = "Land.VSCodeContributions/1";
-
-/// The expected supplemental language manifest schema tag.
-pub const Supplemental_Schema: &str = "Land.LanguageAssociationsSupplemental/1";
 
 /// One row with a `Key` field.
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -96,15 +93,6 @@ pub struct ContributionFact {
 	pub ContextKeys: Vec<IDRow>,
 
 	pub Extensions: Vec<ExtensionRow>,
-}
-
-/// The authored supplemental language manifest projected to language rows.
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(default)]
-pub struct SupplementalFact {
-	pub Schema: String,
-
-	pub Languages: Vec<IDRow>,
 }
 
 /// Sorted, de-duplicated identifier strings per generated vocabulary.
@@ -157,26 +145,6 @@ pub fn Is_Menu_Command(Command: &str) -> bool {
 		})
 }
 
-/// Read and parse one JSON fact under `Root`.
-fn Read<T: serde::de::DeserializeOwned>(
-	Root: &Path,
-
-	Relative: &str,
-) -> Result<T, String> {
-	let File = Root.join(Relative);
-
-	let Handle = std::fs::File::open(&File).map_err(|Why| {
-		format!(
-			"identifier-vocabulary input {} is missing or unreadable: {Why}; run `Rest Fact`",
-
-			File.display()
-		)
-	})?;
-
-	serde_json::from_reader(std::io::BufReader::new(Handle))
-		.map_err(|Why| format!("identifier-vocabulary input {Relative}: {Why}"))
-}
-
 /// Read every identifier input under `Root` and project the sorted
 /// vocabularies.
 pub fn Fn(Root: &Path) -> Result<Categories, String> {
@@ -209,6 +177,19 @@ pub fn Fn(Root: &Path) -> Result<Categories, String> {
 				format!(
 					"identifier-vocabulary input {Contributions_Path} is missing or unreadable: {Why}; run `Rest Fact`"
 				)
+			})?;
+
+	if Contribution_Fact.Schema != Contribution_Schema {
+		return Err(format!(
+			"identifier-vocabulary input {Contributions_Path} has schema `{}`, expected `{Contribution_Schema}`; run `Rest Fact`",
+			Contribution_Fact.Schema
+		));
+	}
+
+	let Language_ID_Set =
+		::LanguageAssociations::Facts::Language_IDs(Root, &Contribution_Fact)
+			.map_err(|Why| {
+				format!("identifier-vocabulary language ids: {Why}")
 			})?;
 
 	let Contributions = ContributionFact {
@@ -271,22 +252,6 @@ pub fn Fn(Root: &Path) -> Result<Categories, String> {
 			.collect(),
 	};
 
-	if Contributions.Schema != Contribution_Schema {
-		return Err(format!(
-			"identifier-vocabulary input {Contributions_Path} has schema `{}`, expected `{Contribution_Schema}`; run `Rest Fact`",
-			Contributions.Schema
-		));
-	}
-
-	let Supplemental: SupplementalFact = Read(Root, Supplemental_Path)?;
-
-	if Supplemental.Schema != Supplemental_Schema {
-		return Err(format!(
-			"identifier-vocabulary input {Supplemental_Path} has schema `{}`, expected `{Supplemental_Schema}`",
-			Supplemental.Schema
-		));
-	}
-
 	let mut CommandID: BBTreeSet<String> = BBTreeSet::new();
 
 	for Row in &Commands {
@@ -324,8 +289,6 @@ pub fn Fn(Root: &Path) -> Result<Categories, String> {
 	let mut ViewID: BBTreeSet<String> = BBTreeSet::new();
 
 	let mut ViewContainerID: BBTreeSet<String> = BBTreeSet::new();
-
-	let mut LanguageID: BBTreeSet<String> = BBTreeSet::new();
 
 	let mut ConfigurationKey: BBTreeSet<String> = BBTreeSet::new();
 
@@ -368,22 +331,10 @@ pub fn Fn(Root: &Path) -> Result<Categories, String> {
 			}
 		}
 
-		for Row in &Extension.Languages {
-			if !Row.ID.is_empty() {
-				LanguageID.insert(Row.ID.clone());
-			}
-		}
-
 		for Row in &Extension.Configurations {
 			if !Row.Key.is_empty() {
 				ConfigurationKey.insert(Row.Key.clone());
 			}
-		}
-	}
-
-	for Row in &Supplemental.Languages {
-		if !Row.ID.is_empty() {
-			LanguageID.insert(Row.ID.clone());
 		}
 	}
 
@@ -397,56 +348,11 @@ pub fn Fn(Root: &Path) -> Result<Categories, String> {
 		KeybindingCommandID: KeybindingCommandID.into_iter().collect(),
 		ViewID: ViewID.into_iter().collect(),
 		ViewContainerID: ViewContainerID.into_iter().collect(),
-		LanguageID: LanguageID.into_iter().collect(),
+		LanguageID: Language_ID_Set.Contributed,
 		ConfigurationKey: ConfigurationKey.into_iter().collect(),
 		ContextKey: ContextKey.into_iter().collect(),
 		StatusBarCommandID,
 	})
-}
-
-#[cfg(test)]
-mod Tests {
-	use super::Read;
-
-	#[test]
-	fn read_streams_large_json_and_preserves_error_messages() {
-		let Root =
-			TestSupport::Scratch::Dir::Fn("land-identity-vocabulary", "root");
-
-		let Padding = "x".repeat(200_000);
-
-		std::fs::write(
-			Root.join("large.json"),
-			format!("{{\"pad\":\"{Padding}\",\"value\":9}}"),
-		)
-		.expect("write json");
-
-		let Value: serde_json::Value =
-			Read(&Root, "large.json").expect("read large json");
-
-		assert_eq!(
-			Value.get("value").and_then(serde_json::Value::as_u64),
-			Some(9)
-		);
-
-		let Missing = Read::<serde_json::Value>(&Root, "missing.json")
-			.expect_err("missing");
-
-		assert!(
-			Missing.contains("missing or unreadable")
-				&& Missing.contains("run `Rest Fact`"),
-			"{Missing}"
-		);
-
-		std::fs::write(Root.join("bad.json"), b"{not json").expect("write bad");
-
-		let Bad =
-			Read::<serde_json::Value>(&Root, "bad.json").expect_err("bad");
-
-		assert!(Bad.contains("identifier-vocabulary input bad.json"), "{Bad}");
-
-		TestSupport::Scratch::Clean::Fn(&Root);
-	}
 }
 
 /// Validates one KeyRow row: Key is required.
@@ -570,42 +476,6 @@ impl ContributionFact {
 	pub fn As_Container(&self) -> ContributionFactContainer {
 		ContributionFactContainer::From_Body(
 			format!("CodegenIdentityContributionFact:{}", self.Schema),
-			self.clone(),
-		)
-	}
-}
-
-/// Validates one SupplementalFact row: Schema is required.
-pub fn Validate_SupplementalFact(
-	Body: &SupplementalFact,
-) -> Result<(), String> {
-	if Body.Schema.trim().is_empty() {
-		return Err(String::from(
-			"CodegenIdentitySupplementalFact: Schema is required",
-		));
-	}
-
-	Ok(())
-}
-
-// Canonical CodegenIdentitySupplementalFact Container kind (`Body =
-// SupplementalFact`).
-Carrier::Define_Container_Kind!(
-	SupplementalFactKind,
-	"CodegenIdentitySupplementalFact",
-	SupplementalFact,
-	Columns = ["Schema", "Languages"],
-	Validate = Validate_SupplementalFact
-);
-
-/// Canonical Container row for one SupplementalFact.
-pub type SupplementalFactContainer = Carrier::Row<SupplementalFactKind>;
-
-impl SupplementalFact {
-	/// Wraps this SupplementalFact row as one canonical Container row.
-	pub fn As_Container(&self) -> SupplementalFactContainer {
-		SupplementalFactContainer::From_Body(
-			format!("CodegenIdentitySupplementalFact:{}", self.Schema),
 			self.clone(),
 		)
 	}

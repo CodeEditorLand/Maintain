@@ -58,7 +58,7 @@ pub fn Fn() -> &'static [Extra_Artifact] {
 
 				Certificate_Policy: "GateOnly",
 
-				Gate: "TemplateCheck",
+				Gate: "CodegenCheck",
 
 				Renderers: &[
 					"Element/Maintain/Configuration/Source/Template/Run/Fn.rs",

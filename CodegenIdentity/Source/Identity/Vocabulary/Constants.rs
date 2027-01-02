@@ -11,6 +11,9 @@
 //!   generated tree.
 //! - `ContextKey_TypeScript`: the shared TypeScript context-key catalog under
 //!   Common's generated TypeScript tree.
+//! - `SemanticTokenTypes_TypeScript` / `SemanticTokenModifiers_TypeScript`: the
+//!   recorded Sky TypeScript canonical semantic-token legend modules emitted
+//!   from the Common legend table.
 //!
 //! ## Limits
 //!
@@ -36,3 +39,11 @@ pub const ContextKey_Rust: &str =
 /// The generated shared TypeScript context-key catalog module.
 pub const ContextKey_TypeScript: &str =
 	"Element/Common/TypeScript/Generated/ContextKey.ts";
+
+/// The recorded Sky TypeScript canonical semantic-token types module.
+pub const SemanticTokenTypes_TypeScript: &str =
+	"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Value/CanonicalTokenTypes.ts";
+
+/// The recorded Sky TypeScript canonical semantic-token modifiers module.
+pub const SemanticTokenModifiers_TypeScript: &str =
+	"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Value/CanonicalTokenModifiers.ts";

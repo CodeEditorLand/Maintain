@@ -69,11 +69,9 @@ pub fn Rows() -> Vec<Store::Derived::Row::DerivedRowType> {
 				Text("Regen", Value.Regen),
 				Text("Policy", Value.Policy),
 				Text("Status", Value.Status),
-				Text("Model", Value.Model),
 				List("Inputs", Value.Inputs),
 				List("Outputs", Value.Outputs),
 				Text("Renderer", Value.Renderer),
-				Text("Effect", Value.Effect),
 				Text("Gate", Value.Gate),
 				List("Renderers", Value.Renderers),
 				Text("Mechanism", Value.Mechanism.Label()),
@@ -269,15 +267,11 @@ pub fn From_Rows(
 
 						Status: Each.Column_Text("Status"),
 
-						Model: Each.Column_Text("Model"),
-
 						Inputs: Each.Column_List("Inputs"),
 
 						Outputs: Each.Column_List("Outputs"),
 
 						Renderer: Each.Column_Text("Renderer"),
-
-						Effect: Each.Column_Text("Effect"),
 
 						Gate: Each.Column_Text("Gate"),
 

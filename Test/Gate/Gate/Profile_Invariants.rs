@@ -29,34 +29,22 @@ use LibraryMaintain::Build::Resolution::Profile_Descriptor::{
 fn Root() -> std::path::PathBuf { Runtime::Root::Fn::Fn().expect("Land root") }
 
 fn Features_Of(Relative: &str) -> BBTreeMap<String, Vec<String>> {
-	{
-		let Eliminated: toml::Value = toml::from_str(
-			&std::fs::read_to_string(Root().join(Relative))
-				.expect("read Cargo manifest"),
-		)
-		.expect("parse Cargo manifest");
+	let Name = match Relative {
+		"Element/Mountain/Cargo.toml" => "Mountain",
 
-		Eliminated
-	}
-	.get("features")
-	.and_then(toml::Value::as_table)
-	.expect("[features] table")
-	.iter()
-	.map(|(Name, Value)| {
-		(
-			Name.clone(),
-			Value
-				.as_array()
-				.map(|Each| {
-					Each.iter()
-						.filter_map(toml::Value::as_str)
-						.map(str::to_string)
-						.collect()
-				})
-				.unwrap_or_default(),
-		)
-	})
-	.collect()
+		"Element/Rest/Cargo.toml" => "Rest",
+
+		_ => panic!("cargo-table: unsupported manifest {Relative}"),
+	};
+
+	let Table = LibraryMaintain::Derivation::CargoTable::Table::Fn(&Root())
+		.expect("cargo table");
+
+	Table
+		.Features_Of(Name)
+		.into_iter()
+		.map(|Each| (Each.Name.clone(), Each.Enables.clone()))
+		.collect()
 }
 
 fn Descriptor_Named(Name: &str) -> Descriptor {

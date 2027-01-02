@@ -7,12 +7,12 @@
 //!
 //! ## Limits
 //!
-//! - Crate-internal helper of `Derivation::Derivations`; one leaf of
-//!   `GeneratorRegistry::Derivation`.
+//! - Projection helper of `Derivation::Derivations` and the Maintain registry
+//!   coverage projection; one leaf of `GeneratorRegistry::Derivation`.
 
 /// Project the single authored `Generators()` row for `ID` into the ledger
 /// shape used by `Derivation::Ledger` for `Section::Generators` rows.
-pub(super) fn Fn(ID: &str) -> Ledger_Row {
+pub fn Fn(ID: &str) -> Ledger_Row {
 	match Generators().iter().find(|Each| Each.ID == ID) {
 		Some(Generator) => {
 			Ledger_Row {

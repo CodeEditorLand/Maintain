@@ -18,6 +18,8 @@
 //! - Metadata and dispatch only; each generator crate owns its output and the
 //!   gate/validator runners stay in their own modules.
 
+pub mod Coverage;
+
 pub mod Find;
 
 pub mod Help;

@@ -589,7 +589,7 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 			"Element/Maintain/Manual/Source/**",
 			"Element/Maintain/Configuration/Source/Manual/**",
 			".config/land/profiles.toml",
-			".vscode/land-config.json",
+			crate::Configuration::Load::Config_File,
 		],
 
 		Outputs: &["Documentation/Manual/**"],

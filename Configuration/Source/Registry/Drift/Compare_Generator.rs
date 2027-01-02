@@ -38,11 +38,9 @@ pub(crate) fn Fn(
 		("Regen", Expected.Regen.to_string(), Recorded.Regen.clone()),
 		("Policy", Expected.Policy.to_string(), Recorded.Policy.clone()),
 		("Status", Expected.Status.to_string(), Recorded.Status.clone()),
-		("Model", Expected.Model.to_string(), Recorded.Model.clone()),
 		("Inputs", Expected.Inputs.join(", "), Recorded.Inputs.join(", ")),
 		("Outputs", Expected.Outputs.join(", "), Recorded.Outputs.join(", ")),
 		("Renderer", Expected.Renderer.to_string(), Recorded.Renderer.clone()),
-		("Effect", Expected.Effect.to_string(), Recorded.Effect.clone()),
 		("Gate", Expected.Gate.to_string(), Recorded.Gate.clone()),
 		(
 			"Renderers",

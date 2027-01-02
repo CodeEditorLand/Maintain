@@ -29,9 +29,7 @@ pub fn Fn() -> Vec<Finding> {
 			("Regen", Row.Regen),
 			("Policy", Row.Policy),
 			("Status", Row.Status),
-			("Model", Row.Model),
 			("Renderer", Row.Renderer),
-			("Effect", Row.Effect),
 			("Gate", Row.Gate),
 			("CertificatePolicy", Row.Certificate_Policy),
 		] {

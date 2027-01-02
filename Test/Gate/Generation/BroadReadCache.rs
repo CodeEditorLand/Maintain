@@ -10,11 +10,6 @@
 //!   `Gate::Complete_Inputs` digest changes when a file, directory or glob
 //!   input is created or edited and is stable across unchanged stamp-cached
 //!   reads.
-//! - `TemplateCheckCompleteInputsAndOutcomeCache`: the TemplateCheck declared
-//!   inputs cover template sources, READMEs, `.npmrc`, generated projections,
-//!   profiles/config and icon art; its complete-digest outcome cache misses
-//!   cold, hits warm, misses with `Input_Changed` after an input edit, evicts
-//!   on invalidation, honors forced recheck and records nothing when disabled.
 //! - `ProfileMatrixCheckCompleteInputsAndOutcomeCache`: the ProfileMatrixCheck
 //!   declared inputs cover profile/route/Template/Configuration/Tauri sources,
 //!   manifests, Tauri configs/permissions/capabilities, webview sources and the
@@ -72,24 +67,24 @@ fn FullReleaseBypassScopeDisablesOutcomeCaches() {
 
 	TestSupport::Scratch::Write::Fn(&Root, ".npmrc", "fixture");
 
-	assert!(Checks::Template_Check_Cache_Record(&Root));
+	assert!(Checks::Profile_Matrix_Check_Cache_Record(&Root));
 
-	assert!(Checks::Template_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(Checks::Profile_Matrix_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
 
 	{
 		let _Bypass =
 			LibraryMaintain::Validate::Incremental::Bypass_Scope::Enter();
 
-		let Probe = Checks::Template_Check_Cache_Probe(&Root).expect("probe");
+		let Probe = Checks::Profile_Matrix_Check_Cache_Probe(&Root).expect("probe");
 
 		assert_eq!(Probe.Cache(), Cache_Status::Uncached);
 
 		assert_eq!(Probe.Why(), Why_Rebuilt::Cache_Disabled);
 
-		assert!(!Checks::Template_Check_Cache_Record(&Root));
+		assert!(!Checks::Profile_Matrix_Check_Cache_Record(&Root));
 	}
 
-	assert!(Checks::Template_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(Checks::Profile_Matrix_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
@@ -146,123 +141,6 @@ fn CompleteInputsDigestTracksFilesDirectoriesGlobsAndStampCache() {
 	assert_ne!(Directory, Glob, "adding a glob match must change the digest");
 
 	let _ = std::fs::remove_dir_all(&Root);
-}
-
-#[test]
-fn TemplateCheckCompleteInputsAndOutcomeCache() {
-	let _Serial = TestSupport::Serial::Fn();
-
-	let Root =
-		TestSupport::Scratch::Dir::Fn("land-gate-broad-cache", "template");
-
-	let _Environment = TestSupport::Environment::Cache::Fn(&Root, true);
-
-	let _Recheck =
-		TestSupport::Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", None);
-
-	for Path in [
-		"Element/Test/Source/Template.rs",
-		"Element/Test/README.md",
-		"Element/README.md",
-		".config/land/profiles.toml",
-		".npmrc",
-		"Element/Mountain/app-icon.svg",
-	] {
-		TestSupport::Scratch::Write::Fn(&Root, Path, "fixture");
-	}
-
-	let Declared = Checks::Template_Check_Inputs();
-
-	for Expected in [
-		"Element/*/Source/Template.rs",
-		"Element/*/README.md",
-		"Element/README.md",
-		".npmrc",
-		".config/land/profiles.toml",
-		".config/land/generated",
-		"Element/Mountain/*.svg",
-	] {
-		assert!(
-			Declared.iter().any(|Each| *Each == Expected),
-			"TemplateCheck inputs must declare {Expected}"
-		);
-	}
-
-	let First = Checks::Template_Check_Input_Digest(&Root);
-
-	assert!(
-		!Checks::Template_Check_Cache_Probe(&Root).expect("probe").Is_Hit()
-	);
-
-	assert!(Checks::Template_Check_Cache_Record(&Root));
-
-	assert!(Checks::Template_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
-
-	assert_eq!(Marker_Count(&Root, "TemplateCheck"), 1);
-
-	TestSupport::Scratch::Write::Fn(
-		&Root,
-		".config/land/profiles.toml",
-		"edited",
-	);
-
-	let Changed = Checks::Template_Check_Input_Digest(&Root);
-
-	assert_ne!(First, Changed, "profile source edit must change the digest");
-
-	let Probe = Checks::Template_Check_Cache_Probe(&Root).expect("probe");
-
-	assert!(!Probe.Is_Hit());
-
-	assert_eq!(Probe.Why(), Why_Rebuilt::Input_Changed);
-
-	assert!(Checks::Template_Check_Cache_Record(&Root));
-
-	assert!(Checks::Template_Check_Cache_Invalidate(&Root));
-
-	assert!(
-		!Checks::Template_Check_Cache_Probe(&Root).expect("probe").Is_Hit()
-	);
-
-	let _Forced = TestSupport::Environment::Set::Fn(
-		"LAND_GATE_OUTCOME_RECHECK",
-		Some("1"),
-	);
-
-	let Forced = Checks::Template_Check_Cache_Probe(&Root).expect("probe");
-
-	assert_eq!(Forced.Cache(), Cache_Status::Uncached);
-
-	assert_eq!(Forced.Why(), Why_Rebuilt::Always_Run);
-
-	drop(_Forced);
-
-	let Disabled = TestSupport::Scratch::Dir::Fn(
-		"land-gate-broad-cache",
-		"template-disabled",
-	);
-
-	let _Disabled = TestSupport::Environment::Cache::Fn(&Disabled, false);
-
-	let _Disabled_Recheck =
-		TestSupport::Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", None);
-
-	TestSupport::Scratch::Write::Fn(&Disabled, ".npmrc", "fixture");
-
-	let Disabled_Probe =
-		Checks::Template_Check_Cache_Probe(&Disabled).expect("probe");
-
-	assert_eq!(Disabled_Probe.Cache(), Cache_Status::Uncached);
-
-	assert_eq!(Disabled_Probe.Why(), Why_Rebuilt::Cache_Disabled);
-
-	assert!(!Checks::Template_Check_Cache_Record(&Disabled));
-
-	assert_eq!(Marker_Count(&Disabled, "TemplateCheck"), 0);
-
-	let _ = std::fs::remove_dir_all(&Root);
-
-	let _ = std::fs::remove_dir_all(&Disabled);
 }
 
 #[test]

@@ -278,6 +278,14 @@ pub fn Fn() -> Result<(), String> {
 	Ok(())
 }
 
+#[cfg(test)]
+mod Test {
+	#[test]
+	fn dto_parity_classification_and_generated_outputs() {
+		super::Fn().expect("DTO parity");
+	}
+}
+
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

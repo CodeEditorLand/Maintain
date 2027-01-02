@@ -121,13 +121,13 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> Result<bool, String> {
 		}
 	}
 
-	let Config_Path = LandRoot.join(".vscode").join("land-config.json");
+	let Config_Path = LandRoot.join(crate::Configuration::Load::Config_File);
 
 	let Each = ::TemplateCore::Stage::Project_Text(
 		LandRoot,
 		&Manager,
 		"environment/land-config",
-		".vscode/land-config.json",
+		crate::Configuration::Load::Config_File,
 		&Source_Digest,
 		DryRun,
 		|| {

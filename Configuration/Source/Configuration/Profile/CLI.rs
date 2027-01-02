@@ -26,6 +26,8 @@
 //! - `Print_Workbench(Found)`: print one workbench feature set.
 //! - `Relevant(Key, Sets) -> bool`: whether `Key` is a workbench flag or a
 //!   member of any extra key set.
+//! - `Shared_Arguments`: the one `Shared_Argument_Row!` clap macro owner for the
+//!   root flags Build and Run share; each parser keeps only its unique fields.
 //! - `MUST` each `Indent` parameter keep the caller's exact output spacing.
 //!
 //! ## Limits
@@ -34,7 +36,7 @@
 //!   `Build::Driver::CLI::Environment::Relevant::Fn` and
 //!   `Run::Setup::CLI::Resolve::Relevant::Fn` pass their own.
 //! - Does not apply the build-only `Compiler=Rest` default;
-//!   `Build::Driver::CLI` adds it after `Merge::Dual::Fn`.
+//!   `Merge::Prepare::Fn` applies it after `Merge::Dual::Fn`.
 //! - Does not validate the workbench name unless `Check_Workbench` is true.
 //!
 //! Because: the build and run CLIs each carried their own copy of these
@@ -47,3 +49,5 @@ pub mod Present;
 pub mod Inspect;
 
 pub mod Selection;
+
+pub mod Shared_Arguments;

@@ -28,7 +28,13 @@
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::{
-	Facts::{ContributionFact, InputFacts, ManifestExtension, Supplemental},
+	Facts::{
+		ContributionFact,
+		InputFacts,
+		Language_IDs_Of,
+		ManifestExtension,
+		Supplemental,
+	},
 	Model::{
 		AliasRow,
 		Counts,
@@ -200,8 +206,6 @@ pub fn Fn(Input: &InputFacts) -> Result<Output, String> {
 
 	let mut Raw_Patterns: Vec<PatternRow> = Vec::new();
 
-	let mut Language_IDs: Vec<String> = Vec::new();
-
 	let mut Aliases: BBTreeMap<String, String> = BBTreeMap::new();
 
 	let mut Conflicts: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
@@ -230,8 +234,6 @@ pub fn Fn(Input: &InputFacts) -> Result<Output, String> {
 			};
 
 			let Target = ID.to_string();
-
-			Language_IDs.push(Target.clone());
 
 			Insert_Alias(
 				&mut Aliases,
@@ -368,14 +370,10 @@ pub fn Fn(Input: &InputFacts) -> Result<Output, String> {
 			continue;
 		}
 
-		Language_IDs.push(ID.to_string());
-
 		Aliases.entry(Alias_Key(ID)).or_insert_with(|| ID.to_string());
 	}
 
-	Language_IDs.sort();
-
-	Language_IDs.dedup();
+	let Language_IDs = Language_IDs_Of(Contributions, Supplemental)?.All();
 
 	let Known: BBTreeSet<String> = Language_IDs.iter().cloned().collect();
 
@@ -510,4 +508,91 @@ pub fn Fn(Input: &InputFacts) -> Result<Output, String> {
 	Output.Digest = Digest_Of(&Output);
 
 	Ok(Output)
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::Fn;
+	use crate::Facts::{
+		ContributionFact,
+		InputFacts,
+		Language_IDs_Of,
+		ManifestExtension,
+		ManifestLanguage,
+		Supplemental,
+		SupplementalLanguage,
+	};
+
+	#[test]
+	fn canonical_extraction_and_compute_preserve_contributed_and_always_ids() {
+		let Contributions = ContributionFact {
+			Schema: String::from("Land.VSCodeContributions/1"),
+			Scanned: 1,
+			Skipped: 0,
+			Extensions: vec![ManifestExtension {
+				ID: String::from("builtin"),
+				Directory: String::from("builtin"),
+				Languages: vec![ManifestLanguage {
+					ID: String::from(" rust "),
+					Aliases: vec![],
+					Extensions: vec![String::from(".rs")],
+					Filenames: Some(vec![]),
+					FilenamePatterns: Some(vec![]),
+				}],
+			}],
+		};
+
+		let Supplemental = Supplemental {
+			Schema: String::from("Land.LanguageAssociationsSupplemental/1"),
+			Languages: vec![SupplementalLanguage {
+				ID: String::from("toml"),
+				Aliases: vec![],
+				Extensions: vec![String::from(".toml")],
+				Filenames: vec![],
+				FilenamePatterns: vec![],
+			}],
+			Aliases: vec![],
+			AlwaysIDs: vec![String::from("plaintext"), String::from(" ")],
+		};
+
+		let Extracted =
+			Language_IDs_Of(&Contributions, &Supplemental).expect("language ids");
+
+		assert_eq!(
+			Extracted.Contributed,
+			vec![String::from("rust"), String::from("toml")]
+		);
+		assert_eq!(Extracted.AlwaysIDs, vec![String::from("plaintext")]);
+		assert_eq!(
+			Extracted.All(),
+			vec![
+				String::from("plaintext"),
+				String::from("rust"),
+				String::from("toml"),
+			]
+		);
+
+		let Input = InputFacts { Contributions, Supplemental, Inputs: vec![] };
+
+		let Output = Fn(&Input).expect("association output");
+
+		assert_eq!(Output.LanguageIDs, Extracted.All());
+	}
+
+	#[test]
+	fn canonical_extraction_refuses_empty_supplemental_language_id() {
+		let Contributions = ContributionFact::default();
+		let Supplemental = Supplemental {
+			Languages: vec![SupplementalLanguage::default()],
+			..Supplemental::default()
+		};
+
+		let Error = Language_IDs_Of(&Contributions, &Supplemental)
+			.expect_err("empty supplemental language id must be refused");
+
+		assert_eq!(
+			Error,
+			"language-association supplemental language has an empty ID"
+		);
+	}
 }

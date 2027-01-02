@@ -2,13 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: Authored source extensions scanned for webview plugin usage.
+//! - `Const`: Authored source extensions scanned for webview plugin usage, read
+//!   from the shared `Hosted::Scan::Policies::Extension_Policy::Webview_Source`
+//!   policy (bare extensions for `ScanOptionsRow::Extensions`).
 //!
 //! ## Limits
 //!
 //! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
-//!   contract.
+//!   contract. The policy is shared with the Hosted scan owner; the webview
+//!   purpose and its skip-directory list stay with this surface.
 
 /// Authored source extensions scanned for webview plugin usage.
 pub(in crate::Tools::TauriSurface) const Const: &[&str] =
-	&["ts", "tsx", "cts", "js", "mjs", "cjs", "astro", "html", "vue", "svelte"];
+	Hosted::Scan::Policies::Extension_Policy::Webview_Source.Extensions();

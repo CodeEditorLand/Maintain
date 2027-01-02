@@ -82,8 +82,7 @@ fn GateChecksAreBoundedUniqueAndResolveInputs() {
 
 	for Expected in [
 		"CodegenCheck",
-		"DTOParity",
-		"TemplateCheck",
+		"GenerationCollisionCheck",
 		"ProfileMatrixCheck",
 		"KnowledgeDCEProfileCheck",
 		"TypeScriptValidity",
@@ -104,7 +103,7 @@ fn GateIncrementalSelectsAffectedCheckByChangedFile() {
 		&Root(),
 		&Request,
 		vec![String::from(
-			"Element/Maintain/Configuration/Source/Gate/Check/Surface/Template_Check.rs",
+			"Element/Maintain/Configuration/Source/Gate/Check/Surface/Profile_Matrix_Check.rs",
 		)],
 	)
 	.expect("impact plan");
@@ -114,15 +113,15 @@ fn GateIncrementalSelectsAffectedCheckByChangedFile() {
 	let Selected = Names(&Plan.Gates);
 
 	assert!(
-		Selected.iter().any(|Each| Each == "TemplateCheck"),
-		"TemplateCheck must be selected: {Selected:?}"
+		Selected.iter().any(|Each| Each == "ProfileMatrixCheck"),
+		"ProfileMatrixCheck must be selected: {Selected:?}"
 	);
 
 	assert!(
 		Plan.Gates.iter().any(|Each| {
-			Each.Name == "TemplateCheck"
+			Each.Name == "ProfileMatrixCheck"
 				&& Each.Reasons.iter().any(|Reason| {
-					Reason.contains("Template_Check.rs")
+					Reason.contains("Profile_Matrix_Check.rs")
 						&& Reason.contains("declared file input")
 				})
 		}),
@@ -173,7 +172,7 @@ fn GateIncrementalSelectsAffectedCheckByAffectedPath() {
 
 	let Selected = Names(&Plan.Gates);
 
-	for Expected in ["Services_Parity", "FixtureEnvironment", "GenerationCollisionCheck"] {
+	for Expected in ["CodegenCheck", "FixtureEnvironment", "GenerationCollisionCheck"] {
 		assert!(
 			Selected.iter().any(|Each| Each == Expected),
 			"affected Gate/Checks.rs must select {Expected}: {Selected:?}"
@@ -194,7 +193,7 @@ fn GateIncrementalSelectsOwnedGateChecks() {
 
 	let Selected = Names(&Plan.Gates);
 
-	for Expected in ["CodegenCheck", "TemplateCheck"]
+	for Expected in ["CodegenCheck"]
 	{
 		assert!(
 			Selected.iter().any(|Each| Each == Expected),

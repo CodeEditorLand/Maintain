@@ -6,61 +6,13 @@
 //!   `Detail`.
 //! - `Outcome::New(&str, Result<(), String>) -> Self`: build one outcome;
 //!   success sets `Detail` to `"ok"` and failure copies the error text.
-//! - `Fn() -> Vec<Outcome>`: run every shared-model gate and return one named
-//!   outcome per check; `CatalogueCount` requires 48 addresses. The final gates
-//!   are `CodegenCheck` (R19), `Check::Surface::Services_Parity::Fn` (the
-//!   authored Services manifest and committed `Services.d.ts` agree, every fact
-//!   row resolves and every `FactMember` exists upstream), `FixtureEnvironment`
-//!   (the store fixture's determinism, provenance, digests, poison table and
-//!   test-fixture exclusion) and `MountainSourceGeneratedCheck` (the
-//!   store-derived `Configuration/Generated/Rest` tree equals a fresh emit from
-//!   the facts tree plus compiled-in defaults, `Route` included).
-//!   `MountainEffectClaimsCheck` compares the committed
-//!   `Store::Upstream::EffectClaim` rows and the generated SurfaceDescriptor
-//!   Effect projection with a fresh
-//!   `Rest::Fact::Upstream::EffectClaims::Fn::Fn` reflection rendered through
-//!   `MountainComposition::Fact::EffectClaims::Fn::Fn`, and `TrackModelCheck`
-//!   compares the committed `Configuration/Generated/Rest/TrackModel.rs` with a
-//!   fresh `Lower::Track::Pipeline::Emit::Fn::Fn` derivation carrying its
-//!   `TrackModel.md` header. The generation checks are
-//!   `GenerationRegistryCheck` (every discovered generator appears once in the
-//!   typed `Registry` ledger view with an existing `Source`, no stale rows, one
-//!   producer per output and owner roots spelled through
-//!   `Common::Surface::Path`), `GenerationCollisionCheck` (one producer per
-//!   output path/section, with the report-mode findings validated),
-//!   `TypeScriptValidity` (every generated `.ts` file,
-//!   including `.ts`/`.d.ts` below a directory output, type-checks through the
-//!   shared tsrs gate at its real path). `DTOParity` (the Mountain DTO
-//!   classification covers every serde site, every Mapped target resolves with
-//!   field parity, every Pending row names an owner and missing shape, every
-//!   Allow row names a reason, and the generated Sky/Mountain DTO outputs are
-//!   fresh). `TemplateCheck` runs the template projection in dry-run form so
-//!   the generated Element index, `.npmrc`, `.config/land/generated/{profiles,
-//!   pairings.toml,aliases.toml}`, Cargo config and tsconfig check must equal
-//!   what their authored sources render (same call as `Maintain Template
-//!   --Check`). `ProfileMatrixCheck` runs the single pure
-//!   `Build::Resolution::Profile_Descriptor::Invariants` module over the
-//!   generated descriptor table and refuses combinations no build can honour:
-//!   descriptor coverage and name/base/reactor/icon agreement, the canonical
-//!   feature composition (`ReactorBackend`, route gates, Rest-kind reactor
-//!   `RestReactorBuild`, `DevLog`), route gates vs host dimensions, Tauri/
-//!   Electron/Browser/Node host and packaging mapping, feature declaration by
-//!   the owning Mountain/Rest manifest, the `ReactorBackend` umbrella, resolved
-//!   source vs generated descriptor coverage, shell vs build-branch
-//!   classification (`Is_Server_Shell`), Tauri capability/plugin facts consumed
-//!   from `Tools::TauriSurface` and `Validate::Check::Tauri_Config`, and
-//!   contradictory overlay declarations. `KnowledgeDCEServicesCheck` runs the
-//!   typed static service graph (`ServiceGraph::Validate`) and checks Rest's
-//!   one disable witness (`Rest::Disable::Witness`) against it: no stale
-//!   witness module, every `DisabledImpact` registrant withheld by
-//!   `Rest::Disable::Retained`, every zero-dependent prune candidate a real
-//!   module outside the disabled set. `KnowledgeDCEProfileCheck` resolves every
-//!   generated profile through `Build::Resolution::Host::Resolve` (which
-//!   consumes the typed `KnowledgeDCE::Decide::ResolveHostOf`) and requires the
-//!   build host, embedded-assets flag and `frontendDist` shape to equal the
-//!   typed `Decide::Decision`. `KnowledgeDCERouteCheck` requires every typed
-//!   `Decision.RouteDispatch`/`__LAND_ROUTE_DISPATCH__` define, the
-//!   `Plan::IPC_Tiers` view and the generated Wind `RouteDispatch.ts` to agree.
+//! - `Fn() -> Vec<Outcome>`: run every retained shared-model check
+//!   (`Gate::Checks`) and derivation gate (`Registry::Derivation::Gates`) and
+//!   return one named outcome per check. `CodegenCheck` owns codegen, template,
+//!   Services, Mountain generated Rest and TrackModel freshness;
+//!   `StructuralIntegrityCheck` parses every first-party source; the remaining
+//!   rows cover fixtures, generation collisions, generated TypeScript validity,
+//!   profile matrix, variant coverage, Knowledge DCE and shard provenance.
 //! - `MUST` fail a source-derived gate when the fact cannot be derived instead
 //!   of reusing committed bytes (mechanism: `Result`).
 //! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell
@@ -75,8 +27,6 @@
 //!
 //! - Does not aggregate the outcomes into one pass/fail; the caller decides.
 //! - Does not stop on a failing check or re-run it; every check runs once.
-//! - Does not promise that `CatalogueCount` tracks the catalogue; the expected
-//!   count 48 is a literal in this file.
 //!
 //! Because: a spike is closed by a re-runnable gate that prints a receipt
 //! instead of prose.

@@ -28,7 +28,7 @@
 //!   `Provenance::Digest::Certificate::Resolve_Certificate_Row::Fn` resolver handles
 //!   generator-owned certificate input rows.
 //! - `MUST NOT` write or regenerate anything; generator parity remains with
-//!   Maintain's `GenerationRegistryCheck` gate and `DTOParity`, and stale
+//!   Maintain's `CodegenCheck` gate (folded classification/DTO freshness), and stale
 //!   outputs report the exact `Maintain Codegen DTO` command.
 //!
 //! ## Limits

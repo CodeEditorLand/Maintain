@@ -244,17 +244,17 @@ pub fn Render_Page(
 	Page: &Page,
 ) -> Result<String, String> {
 	match &Page.Kind {
-		Kind::Index => Render::Index(Catalog),
+		Kind::Index => Render::Index::Fn(Catalog),
 
-		Kind::Profiles => Render::Profiles(Catalog),
+		Kind::Profiles => Render::Profiles::Fn(Catalog),
 
-		Kind::Flavors => Render::Flavors(Catalog),
+		Kind::Flavors => Render::Flavors::Fn(Catalog),
 
-		Kind::Shells => Render::Shells(Catalog),
+		Kind::Shells => Render::Shells::Fn(Catalog),
 
-		Kind::Presets => Render::Presets(Catalog),
+		Kind::Presets => Render::Presets::Fn(Catalog),
 
-		Kind::Reactor => Render::Reactor(Catalog),
+		Kind::Reactor => Render::Reactor::Fn(Catalog),
 
 		Kind::JSON => Ok(Catalog_JSON.to_string()),
 
@@ -270,7 +270,7 @@ pub fn Render_Page(
 					)
 				})?;
 
-			Render::Profile(Catalog, Profile)
+			Render::Profile::Fn(Catalog, Profile)
 		},
 
 		Kind::Flavor(Name) => {
@@ -282,7 +282,7 @@ pub fn Render_Page(
 					format!("manual page {}: flavor {Name} is missing", Page.At)
 				})?;
 
-			Render::Flavor(Catalog, Flavor)
+			Render::Flavor::Fn(Catalog, Flavor)
 		},
 
 		Kind::Shell(Name) => {
@@ -294,7 +294,7 @@ pub fn Render_Page(
 				format!("manual page {}: shell {Name} is missing", Page.At)
 			})?;
 
-			Render::Shell(Catalog, Shell)
+			Render::Shell::Fn(Catalog, Shell)
 		},
 	}
 }

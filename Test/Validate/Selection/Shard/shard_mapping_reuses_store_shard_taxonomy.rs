@@ -103,7 +103,7 @@ fn shard_mapping_reuses_store_shard_taxonomy() {
 	assert!(Fact_Keys.iter().any(|Each| Each == "Contract"), "{Fact_Keys:?}");
 
 	let Mountain = LibraryMaintain::Validate::Shard::Of_Gate(
-		"MountainSourceGeneratedCheck",
+		"CodegenCheck",
 	);
 
 	assert!(Mountain.iter().any(|Each| Each == "Upstream"), "{Mountain:?}");

@@ -4,8 +4,9 @@
 //!
 //! - `Fn(Root) -> Result<(), String>`: discover every `Source` and
 //!   `Configuration/Source` directory below `Element` and `Substrate`, walk
-//!   every Rust and TypeScript/JavaScript file, parse it through
-//!   `Integrity::Check`, and return the joined errors.
+//!   every Rust and TypeScript/JavaScript file selected by the shared
+//!   `Hosted::Scan::Policies::Extension_Policy::Integrity_Source` suffixes,
+//!   parse it through `Integrity::Check`, and return the joined errors.
 //!
 //! ## Limits
 //!
@@ -37,7 +38,7 @@ pub fn Fn(Root: &std::path::Path) -> Result<(), String> {
 	let Walk_Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions: &[],
 
-		Suffixes: Extensions,
+		Suffixes: Extension_Policy::Integrity_Source.Suffixes(),
 
 		Skip_Directories: Ignore_Directories,
 
@@ -107,11 +108,6 @@ pub fn Fn(Root: &std::path::Path) -> Result<(), String> {
 	))
 }
 
-/// Source suffixes checked by the structural scan.
-const Extensions: &[&str] = &[
-	".rs", ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs",
-];
-
 /// Directory names never descended into while scanning.
 const Ignore_Directories: &[&str] = &[
 	"node_modules",
@@ -128,7 +124,8 @@ const Ignore_Directories: &[&str] = &[
 ];
 
 /// Whether a file is Rust (`Some(true)`) or TypeScript/JavaScript
-/// (`Some(false)`), or neither.
+/// (`Some(false)`), or neither. This language classifier stays local: it is the
+/// parser choice, distinct from the scan's `Integrity_Source` extension policy.
 fn Language(File: &std::path::Path) -> Option<bool> {
 	let Extension = File
 		.extension()
@@ -218,3 +215,5 @@ fn Discover(
 		Discover(Root, &Child, Excluded, Out);
 	}
 }
+
+use Hosted::Scan::Policies::Extension_Policy;

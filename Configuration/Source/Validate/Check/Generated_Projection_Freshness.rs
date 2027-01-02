@@ -38,7 +38,7 @@
 //!   mirrors for legacy rename names (their fresh render belongs to Rest/DTO
 //!   generators and is regenerated in the authorized verification phase).
 //! - Does not duplicate Ontology_Classification manifest validation or
-//!   Rename_Migration propagation/drift gates; consumes their canonical rows.
+//!   the rename propagation/drift laws; consumes their canonical rows.
 
 use std::path::Path;
 

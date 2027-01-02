@@ -16,9 +16,10 @@
 //!
 //! ## Limits
 //!
-//! - Does not own the extension table (`Dispatch::Owned` owns the extensions)
-//!   or the rule and program bodies; a row names the rule or program that
-//!   owns the pass.
+//! - Does not own the extension table (`Dispatch::Owned` owns the extensions;
+//!   the Markdown pairing reads `Dispatch::Owned::Markdown_Extensions`) or the
+//!   rule and program bodies; a row names the rule or program that owns the
+//!   pass.
 //! - Does not validate that a report line and a command line agree beyond the
 //!   one `#[value(name)]` literal shared by both.
 //!
@@ -193,7 +194,9 @@ Pass_Table! {
 		Native: Some(crate::Model::Run::Native::Markdown::Fn),
 		Native_Phase: 1,
 		External: None,
-		Pairing: crate::Kind::Pass::Pairing::Beside(&["md", "markdown"]),
+		Pairing: crate::Kind::Pass::Pairing::Beside(
+			crate::Context::Dispatch::Owned::Markdown_Extensions,
+		),
 	},
 
 	Dos2Unix => {

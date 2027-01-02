@@ -52,15 +52,11 @@ pub struct Struct {
 
 	pub Status: &'static str,
 
-	pub Model: &'static str,
-
 	pub Inputs: &'static [&'static str],
 
 	pub Outputs: &'static [&'static str],
 
 	pub Renderer: &'static str,
-
-	pub Effect: &'static str,
 
 	pub Gate: &'static str,
 
@@ -97,11 +93,9 @@ Carrier::Define_Container_Kind!(
 		"Regen",
 		"Policy",
 		"Status",
-		"Model",
 		"Inputs",
 		"Outputs",
 		"Renderer",
-		"Effect",
 		"Gate",
 		"Verb",
 		"Renderers",

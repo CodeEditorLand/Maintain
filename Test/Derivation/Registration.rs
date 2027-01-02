@@ -215,3 +215,59 @@ fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
 
 	assert!(Findings.is_empty(), "registry findings: {Findings:?}");
 }
+
+#[test]
+fn GeneratorRegistryCoverageHasNoUnmappedGeneratorsOrVerbs() {
+	let Live = LibraryMaintain::Registry::Codegen::Coverage::Fn();
+
+	assert!(Live.is_empty(), "generator/verb coverage issues: {Live:?}");
+
+	let mut Unmapped = ::GeneratorRegistry::Generator::Generators::Fn()[0];
+
+	Unmapped.ID = "Test.Unmapped";
+
+	Unmapped.Verb = "";
+
+	Unmapped.Outputs = &[];
+
+	Unmapped.Gate = "";
+
+	let Issues = LibraryMaintain::Registry::Codegen::Coverage::Issues(
+		&[Unmapped],
+		&[],
+		&[],
+		&|_: &str| -> bool { false },
+		&|_: &str| -> &'static str { "" },
+	);
+
+	assert!(
+		Issues.iter().any(|Each| Each.contains("no verb, artifact, gate or ledger mapping")),
+		"unmapped generator must be reported: {Issues:?}"
+	);
+
+	assert!(
+		Issues.iter().any(|Each| Each.contains("no ledger mapping")),
+		"generator without ledger projection must be reported: {Issues:?}"
+	);
+
+	let mut Orphan_Verb = LibraryMaintain::Registry::Codegen::Verbs::Fn()[0];
+
+	Orphan_Verb.Name = "TestVerb";
+
+	Orphan_Verb.Operation_Order = Some(99);
+
+	Orphan_Verb.Non_Operation = "";
+
+	let Issues = LibraryMaintain::Registry::Codegen::Coverage::Issues(
+		&[],
+		&[Orphan_Verb],
+		&[],
+		&|_: &str| -> bool { true },
+		&|_: &str| -> &'static str { "" },
+	);
+
+	assert!(
+		Issues.iter().any(|Each| Each.contains("TestVerb") && Each.contains("generator")),
+		"verb without generator must be reported: {Issues:?}"
+	);
+}

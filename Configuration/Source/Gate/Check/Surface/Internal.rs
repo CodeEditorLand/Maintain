@@ -4,7 +4,7 @@
 //!
 //! - Declares the `Internal` children of `Gate::Check::Surface`:
 //!   `Mountain_Source_Generated_Check`, `Gate_Files`, `Codegen_Check`,
-//!   `Fixture_Environment`, `Factory_Local`, `Template_Check`,
+//!   `Fixture_Environment`, `Factory_Local`,
 //!   `Profile_Matrix_Check`, `Variant_Coverage_Check`,
 //!   `Knowledge_DCE_Services_Check`, `Knowledge_DCE_Profile_Check`,
 //!   `Knowledge_DCE_Route_Check`, `Structural_Integrity_Check`; each is read
@@ -28,9 +28,6 @@ pub(in crate::Gate) mod Fixture_Environment;
 
 #[path = "Factory_Local.rs"]
 pub(in crate::Gate) mod Factory_Local;
-
-#[path = "Template_Check.rs"]
-pub(in crate::Gate) mod Template_Check;
 
 #[path = "Profile_Matrix_Check.rs"]
 pub(in crate::Gate) mod Profile_Matrix_Check;

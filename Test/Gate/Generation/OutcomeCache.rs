@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `FileBasedChecksMarkSafeCacheableWithCompleteInputs`: FixtureEnvironment,
-//!   GenerationCollisionCheck, GenerationRegistryCheck and
-//!   KnowledgeDCEServicesCheck are cacheable with complete input declarations,
-//!   while TemplateCheck and ProfileMatrixCheck keep their own complete-digest
-//!   outcome cache instead of the declared-input slot.
+//! - `FileBasedChecksMarkSafeCacheableWithCompleteInputs`: CodegenCheck,
+//!   FixtureEnvironment, GenerationCollisionCheck and KnowledgeDCEServicesCheck
+//!   are cacheable with complete input declarations, while ProfileMatrixCheck
+//!   keeps its own complete-digest outcome cache instead of the declared-input
+//!   slot.
 //! - `MUST` use temporary roots, serialize every test and environment mutation
 //!   through one guard, and restore every variable.
 //!
@@ -37,9 +37,9 @@ fn FileBasedChecksMarkSafeCacheableWithCompleteInputs() {
 	use LibraryMaintain::Gate::Checks;
 
 	for Name in [
+		"CodegenCheck",
 		"FixtureEnvironment",
 		"GenerationCollisionCheck",
-		"GenerationRegistryCheck",
 		"KnowledgeDCEServicesCheck",
 	] {
 		let Row = Checks::Find(Name).expect("gate check row");
@@ -59,7 +59,7 @@ fn FileBasedChecksMarkSafeCacheableWithCompleteInputs() {
 			&& Each.Value == "Target/Knowledge.redb#Contract.Service"
 	}));
 
-	for Name in ["TemplateCheck", "ProfileMatrixCheck"] {
+	for Name in ["ProfileMatrixCheck"] {
 		assert!(
 			!Checks::Find(Name).expect("gate check row").Cache,
 			"{Name} keeps its own complete-digest outcome cache instead of the declared-input slot"

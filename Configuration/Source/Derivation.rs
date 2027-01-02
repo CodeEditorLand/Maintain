@@ -22,11 +22,17 @@
 //!   permits, total timeout, cancellation, stale-generation rejection, bounded
 //!   outcome ledger and `Latest<Arc<Snapshot>>` observation.
 //!
+//! - `CargoTable` is the one typed Cargo/feature/test-target table derived from
+//!   workspace Cargo metadata plus `SourceInventory` crate facts; consumers
+//!   read it instead of parsing `Cargo.toml` or hand-listing test targets.
+//!
 //! ## Limits
 //!
 //! - Domains owned by other modules register themselves through their own
 //!   adapter type; this file never owns their parsing or policy.
 //! - The generic engine lives below Elements in `Hosted::Derivation`.
+
+pub mod CargoTable;
 
 pub mod Catalog;
 

@@ -164,6 +164,9 @@ const Stale_Claims: &[&str] = &[
 	"Element/Maintain/Configuration/Source/Manual/Text",
 	"Element/Maintain/Configuration/Source/Manual/Write",
 	"Element/Maintain/Configuration/Source/Facts",
+	// Pre-ToolsCore locations: these utilities now live under
+	// `Element/Maintain/ToolsCore/Source/<Name>.rs`; authored docs must not
+	// name the old `Configuration/Source/Tools/*` paths.
 	"Element/Maintain/Configuration/Source/Tools/BuildConfig",
 	"Element/Maintain/Configuration/Source/Tools/CoverageMatrix",
 	"Element/Maintain/Configuration/Source/Tools/NLS",

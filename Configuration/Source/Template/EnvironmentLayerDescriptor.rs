@@ -15,7 +15,7 @@
 //!   write-if-changed projections.
 //! - `MUST` be the only authored source for those files: `Maintain Codegen
 //!   Profiles` (and `--Check`), `Maintain Template` (and `--Check`) and the
-//!   `TemplateCheck` gate project and verify every byte through `Project::Fn`.
+//!   `CodegenCheck` gate project and verify every byte through `Project::Fn`.
 //! - `MUST` preserve `.Sample` fallback semantics consumed by
 //!   `Substrate/Constructive`, `BuildEnvironment::Plist`, `turbo.json` and
 //!   `Documentation/GitHub/EnvironmentVariables.md`.

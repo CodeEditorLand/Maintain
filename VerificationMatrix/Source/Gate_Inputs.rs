@@ -5,8 +5,9 @@
 //! - `Fn()`: the named gate input rows in matrix order; every row derives its
 //!   generator/derivation/artifact inputs from the `GeneratorRegistry` rows whose
 //!   `Gate` names it, the fixed `Gate::Checks` harness and shared
-//!   `Registry_Base`/`Profile_Base` fragments, plus only the check-specific
-//!   extras listed here.
+//!   `Registry_Base`/`Profile_Base` fragments, plus the check-specific extras
+//!   for the retained gates (the removed freshness gates are folded into
+//!   `CodegenCheck`).
 //! - `Registry::Gate_Inputs()` delegates to this owner; `Gate::Checks::Inputs`
 //!   resolves named gates through it.
 //!
@@ -28,34 +29,9 @@ pub fn Fn() -> &'static [Gate_Input] {
 					Inputs: Inputs("CodegenCheck"),
 				},
 				Gate_Input {
-					Name: "DTOParity",
-
-					Inputs: Inputs("DTOParity"),
-				},
-				Gate_Input {
-					Name: "TemplateCheck",
-
-					Inputs: Inputs("TemplateCheck"),
-				},
-				Gate_Input {
 					Name: "ProfileMatrixCheck",
 
 					Inputs: Inputs("ProfileMatrixCheck"),
-				},
-				Gate_Input {
-					Name: "MountainSourceGeneratedCheck",
-
-					Inputs: Inputs("MountainSourceGeneratedCheck"),
-				},
-				Gate_Input {
-					Name: "TrackModelCheck",
-
-					Inputs: Inputs("TrackModelCheck"),
-				},
-				Gate_Input {
-					Name: "VerificationMatrixCheck",
-
-					Inputs: Inputs("VerificationMatrixCheck"),
 				},
 				Gate_Input {
 					Name: "VariantCoverageCheck",
@@ -87,12 +63,7 @@ fn Inputs(Name: &'static str) -> &'static [Input_Declaration] {
 
 static NAMES: &[&'static str] = &[
 	"CodegenCheck",
-	"DTOParity",
-	"TemplateCheck",
 	"ProfileMatrixCheck",
-	"MountainSourceGeneratedCheck",
-	"TrackModelCheck",
-	"VerificationMatrixCheck",
 	"VariantCoverageCheck",
 ];
 
@@ -103,7 +74,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 
 	match Name {
 		"CodegenCheck" => {
-			for Declaration in Derived::Gate_Inputs(Name, false) {
+			for Declaration in Derived::Gate_Inputs("CodegenCheck", true) {
 				Push(&mut Out, Declaration);
 			}
 
@@ -116,31 +87,26 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Maintain/CodegenDTOModel/Source"),
 				Declare_File("Element/Maintain/FeatureCore/Source"),
 				Declare_File("Element/Maintain/Knowledge/Source"),
-				Declare_Owner("Maintain"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
-		"DTOParity" => {
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/State/DTO_Parity.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Services_Parity.rs"),
+				Declare_File("Element/Maintain/CodegenServices/Source/Services"),
+				Declare_File("Element/Maintain/CodegenServices/Source/Services/Record/Manifest.rs"),
+				Declare_File("Element/Sky/Source/Function/Sky/Bridge/Services.d.ts"),
+				Declare_File("Element/Rest/Generated/Fact"),
+				Declare_File("Target/Knowledge.redb"),
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Mountain_Source_Generated_Check.rs"),
+				Declare_File("Element/Mountain/Configuration/Generated/Rest"),
+				Declare_File("Element/Mountain/Configuration/Source"),
+				Declare_File("Element/Rest/Configuration/Source/Fact"),
+				Declare_Digest("Target/Knowledge.redb#Upstream.FactSnapshot"),
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Track_Model_Check.rs"),
+				Declare_File("Element/Mountain/Configuration/Generated/Rest/TrackModel.rs"),
+				Declare_File("Element/Mountain/Lower"),
 				Declare_File("Element/Maintain/CodegenDTO/Source/Generator/DTO.rs"),
 				Declare_File("Element/Maintain/DeriveDTO/Source/DTO"),
-				Declare_File("Element/Mountain/Configuration/Source"),
 				Declare_File("Element/Common/Configuration/Source/Contract"),
 				Declare_File("Element/Sky/Source/Generated/DTO"),
 				Declare_File("Element/Common/Configuration/Source/Generated/Contract"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
-		"TemplateCheck" => {
-			for Declaration in Derived::Gate_Inputs(Name, true) {
-				Push(&mut Out, Declaration);
-			}
-
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Template_Check.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Template"),
 				Declare_File("Element/Maintain/Configuration/Source/Template.rs"),
 				Declare_File("Element/Maintain/Format/Source/Exclusion"),
 				Declare_File("Element/Maintain/Format/Source/Exclusion.rs"),
@@ -162,6 +128,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/*/Template.rs"),
 				Declare_File("Element/Mountain/*.svg"),
 				Declare_File("Element/Mountain/tauri.conf.prod.json"),
+				Declare_Owner("Maintain"),
 			] {
 				Push(&mut Out, Extra);
 			}
@@ -173,42 +140,6 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 
 			for Extra in [
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Profile_Matrix_Check.rs"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
-		"MountainSourceGeneratedCheck" => {
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Mountain_Source_Generated_Check.rs"),
-				Declare_File("Element/Mountain/Configuration/Generated/Rest"),
-				Declare_File("Element/Mountain/Configuration/Source"),
-				Declare_File("Element/Rest/Configuration/Source/Fact"),
-				Declare_Digest("Target/Knowledge.redb#Upstream.FactSnapshot"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
-		"TrackModelCheck" => {
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Track_Model_Check.rs"),
-				Declare_File("Element/Mountain/Configuration/Generated/Rest/TrackModel.rs"),
-				Declare_File("Element/Mountain/Lower"),
-				Declare_File("Element/Mountain/Configuration/Source"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
-		"VerificationMatrixCheck" => {
-			for Declaration in Derived::Registry_Base() {
-				Push(&mut Out, Declaration);
-			}
-
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Gate.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/VerificationMatrix"),
-				Declare_File("Element/Maintain/Configuration/Source/VerificationMatrix.rs"),
-				Declare_File("Element/Maintain/VerificationMatrix/Source"),
-				Declare_File("Element/Maintain/Scenario/Source"),
 			] {
 				Push(&mut Out, Extra);
 			}

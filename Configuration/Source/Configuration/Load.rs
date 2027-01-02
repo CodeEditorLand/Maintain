@@ -156,12 +156,13 @@ mod Tests {
 
 		let _ = std::fs::remove_dir_all(&Dir);
 
-		let VSCode = Dir.join(".vscode");
+		let Config_Path = Dir.join(crate::Configuration::Load::Config_File);
 
-		std::fs::create_dir_all(&VSCode).expect("create .vscode");
+		std::fs::create_dir_all(Config_Path.parent().expect("parent"))
+			.expect("create .vscode");
 
 		std::fs::write(
-			VSCode.join("land-config.json"),
+			&Config_Path,
 			"{ \"version\": \"2\", \"profiles\": {} }\n",
 		)
 		.expect("write workspace config");

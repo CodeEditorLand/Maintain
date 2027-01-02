@@ -11,7 +11,7 @@
 ///
 /// Returns `Enum::Refused` only when a table row carries an empty name.
 pub fn Fn(_LandRoot: &Path) -> ErrorResultType<Tables> {
-	let Presets = Common::Domain::Route::Presets::Const
+	let Presets = Common::Domain::Route::Presets::Const::Const
 		.iter()
 		.map(|Each| {
 			Preset {
