@@ -23,8 +23,8 @@
 //!   `Maintain::CodegenProduct::Product::Merge::Collect_Proposals`). A staged
 //!   test-only directory keeps its product-tree staging and its `product.json`
 //!   proposal grant so the `Test` switch can admit it through
-//!   `Hosted::ExtensionManifest::IsIncludedBuiltin`; the descriptor row records
-//!   the default product-inventory decision.
+//!   `Hosted::ExtensionManifest::Inventory::IsIncludedBuiltin::Fn`; the
+//!   descriptor row records the default product-inventory decision.
 //! - `TypeSignature` and `EffectPolicy` carry the policy fields:
 //!   `decision=Shipped|TestOnly|Blocked(<dependency>)|Proprietary|PinnedMarketplace`,
 //!   `proposals=granted(<n>)|withheld(<n>)`, `autoUpdate=enabled|disabled`
@@ -45,8 +45,8 @@
 //!   per-profile row; the canonical `Build::Resolution::Plan` profile
 //!   projection remains the owner of variant selection. Whether the `Test`
 //!   switch admits a test-only directory is owned by
-//!   `Hosted::ExtensionManifest::IsIncludedBuiltin` (`IncludeTestOnly`), not by
-//!   this projection.
+//!   `Hosted::ExtensionManifest::Inventory::IsIncludedBuiltin::Fn`
+//!   (`IncludeTestOnly`), not by this projection.
 //! - Package closure records the declared upstream extension dependency/pack
 //!   counts and the withheld dependency reason; the runtime package placement
 //!   closure itself stays with `Rest::Extension::Packages`.

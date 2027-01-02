@@ -119,7 +119,7 @@ fn Build_Projects_Documentation_Cache_Reuse_Why_And_Budgets() {
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Report,
 			"documentation.template-card-misses"
 		),
@@ -127,7 +127,7 @@ fn Build_Projects_Documentation_Cache_Reuse_Why_And_Budgets() {
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Report,
 			"documentation.manual-page-misses"
 		),
@@ -135,7 +135,7 @@ fn Build_Projects_Documentation_Cache_Reuse_Why_And_Budgets() {
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Report,
 			"documentation.coverage-matrix-misses"
 		),
@@ -155,7 +155,7 @@ fn Build_Projects_Documentation_Cache_Reuse_Why_And_Budgets() {
 	assert!(Empty.Documentation.is_none());
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Empty,
 			"documentation.template-card-misses"
 		),

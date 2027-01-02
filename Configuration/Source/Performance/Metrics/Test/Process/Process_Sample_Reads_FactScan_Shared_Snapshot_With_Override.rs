@@ -29,7 +29,7 @@ fn Process_Sample_Reads_FactScan_Shared_Snapshot_With_Override() {
 	let Report = Build(&Sampled);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Report,
 			"fact.index-misses"
 		),

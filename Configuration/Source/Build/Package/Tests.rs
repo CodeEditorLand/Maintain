@@ -2746,7 +2746,7 @@ fn Package_Cache_Lease_Refuses_Eviction_And_Keep_Protects() {
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Built,
 			"package.prune-failed"
 		),
@@ -2754,7 +2754,7 @@ fn Package_Cache_Lease_Refuses_Eviction_And_Keep_Protects() {
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Built,
 			"package.prune-pruned"
 		),
@@ -3047,7 +3047,7 @@ fn Package_Cache_Prune_Projects_Into_Process_Metrics() {
 	assert_eq!(Built.Package_Prune.as_ref(), Some(&Report));
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Built,
 			"package.prune-pruned"
 		),
@@ -3055,7 +3055,7 @@ fn Package_Cache_Prune_Projects_Into_Process_Metrics() {
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Built,
 			"package.prune-corrupt"
 		),
@@ -3063,7 +3063,7 @@ fn Package_Cache_Prune_Projects_Into_Process_Metrics() {
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Built,
 			"package.prune-failed"
 		),
@@ -3071,7 +3071,7 @@ fn Package_Cache_Prune_Projects_Into_Process_Metrics() {
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Built,
 			"package.prune-reclaimed-bytes"
 		),
@@ -3079,7 +3079,7 @@ fn Package_Cache_Prune_Projects_Into_Process_Metrics() {
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Built,
 			"package.prune-invalidated"
 		),
@@ -4438,7 +4438,7 @@ fn Package_Cache_Prune_Combines_Pruned_And_Corrupt_Accounting() {
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Built,
 			"package.prune-pruned"
 		),
@@ -4446,7 +4446,7 @@ fn Package_Cache_Prune_Combines_Pruned_And_Corrupt_Accounting() {
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Built,
 			"package.prune-corrupt"
 		),
@@ -4454,7 +4454,7 @@ fn Package_Cache_Prune_Combines_Pruned_And_Corrupt_Accounting() {
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Built,
 			"package.prune-invalidated"
 		),

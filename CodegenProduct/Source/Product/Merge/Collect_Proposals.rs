@@ -195,10 +195,10 @@ pub fn Collect(LandRoot: &Path) -> ErrorResultType<Value> {
 		}
 
 		let Parsed =
-			Hosted::ExtensionManifest::Parse(&Directory_Name, &Manifest);
+			Hosted::ExtensionManifest::Parse::Fn(&Directory_Name, &Manifest);
 
 		let Enabled =
-			Hosted::ExtensionCompatibility::Declared_Proposals(&Parsed);
+			Hosted::ExtensionCompatibility::Proposal::Declared_Proposals::Fn(&Parsed);
 
 		if Enabled.is_empty() {
 			continue;
@@ -244,7 +244,7 @@ pub fn Collect(LandRoot: &Path) -> ErrorResultType<Value> {
 /// The `enabledApiProposals` a manifest declares, sorted and deduplicated.
 /// Accepts the array form and the object-keys form Rest accepts elsewhere.
 fn Proposals_Of(Manifest: &Value) -> Vec<String> {
-	Hosted::ExtensionCompatibility::Proposals_Of(Manifest)
+	Hosted::ExtensionCompatibility::Proposal::Proposals_Of::Fn(Manifest)
 }
 
 /// The `name@version` pins declared by upstream `product.json`
@@ -321,9 +321,9 @@ fn Staged_Pinned_Proposals(
 		return Vec::new();
 	}
 
-	let Parsed = Hosted::ExtensionManifest::Parse(Name, &Manifest);
+	let Parsed = Hosted::ExtensionManifest::Parse::Fn(Name, &Manifest);
 
-	Hosted::ExtensionCompatibility::Declared_Proposals(&Parsed)
+	Hosted::ExtensionCompatibility::Proposal::Declared_Proposals::Fn(&Parsed)
 }
 
 /// The authored proposals for one pinned `name@version`, sorted; empty when

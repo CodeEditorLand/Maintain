@@ -76,7 +76,7 @@ fn Build_Projects_Scan_Cache_Metrics_And_Savings_Projection() {
 	assert_eq!(Scan.File_Misses, 3);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Report,
 			"scan.file-misses"
 		),
@@ -84,7 +84,7 @@ fn Build_Projects_Scan_Cache_Metrics_And_Savings_Projection() {
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(
+		crate::Performance::Metrics::Budget::Value::Fn(
 			&Report,
 			"scan.parsed-errors"
 		),

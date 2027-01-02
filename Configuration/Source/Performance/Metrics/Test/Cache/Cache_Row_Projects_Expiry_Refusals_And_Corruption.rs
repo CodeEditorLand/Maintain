@@ -43,11 +43,11 @@ fn Cache_Row_Projects_Expiry_Refusals_And_Corruption() {
 
 	assert_eq!(Cache.Pruned, 8);
 
-	assert_eq!(crate::Performance::Metrics::Budget::Value(&Report, "cache.evicted"), Some(5));
+	assert_eq!(crate::Performance::Metrics::Budget::Value::Fn(&Report, "cache.evicted"), Some(5));
 
-	assert_eq!(crate::Performance::Metrics::Budget::Value(&Report, "cache.corrupt"), Some(4));
+	assert_eq!(crate::Performance::Metrics::Budget::Value::Fn(&Report, "cache.corrupt"), Some(4));
 
-	assert_eq!(crate::Performance::Metrics::Budget::Value(&Report, "cache.gc-pruned"), Some(8));
+	assert_eq!(crate::Performance::Metrics::Budget::Value::Fn(&Report, "cache.gc-pruned"), Some(8));
 
 	let Lines = Render_JSONL(&Report);
 

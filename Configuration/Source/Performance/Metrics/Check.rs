@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root) -> Result<(), String>`: check the stored metrics report against the stored baseline when both exist through `Performance::Metrics::Budget::Check`.
+//! - `Fn(Root) -> Result<(), String>`: check the stored metrics report against the stored baseline when both exist through `Performance::Metrics::Budget::Check::Fn`.
 //!
 //! ## Limits
 //!
@@ -18,7 +18,7 @@ pub fn Fn(Root: &std::path::Path) -> Result<(), String> {
 		return Ok(());
 	};
 
-	super::Budget::Check(&Report, &Baseline)
+	super::Budget::Check::Fn(&Report, &Baseline)
 }
 
 use crate::Performance::Metrics::Report::Row::Struct as Report;

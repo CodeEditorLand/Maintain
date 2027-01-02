@@ -152,7 +152,7 @@ fn Impact_Run_With_Records_Test_Telemetry_And_Metrics_Verification() {
 	assert_eq!(Test.Failed, 0);
 
 	assert_eq!(
-		LibraryMaintain::Performance::Metrics::Budget::Value(
+		LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
 			&Report,
 			"test.miss-count"
 		),
@@ -160,7 +160,7 @@ fn Impact_Run_With_Records_Test_Telemetry_And_Metrics_Verification() {
 	);
 
 	assert_eq!(
-		LibraryMaintain::Performance::Metrics::Budget::Value(
+		LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
 			&Report,
 			"test.executed-count"
 		),
@@ -172,7 +172,7 @@ fn Impact_Run_With_Records_Test_Telemetry_And_Metrics_Verification() {
 	);
 
 	assert_eq!(
-		LibraryMaintain::Performance::Metrics::Budget::Value(
+		LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
 			&Empty,
 			"test.miss-count"
 		),

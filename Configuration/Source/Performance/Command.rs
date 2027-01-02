@@ -43,9 +43,9 @@
 //!     other path writes the pretty JSON report.
 //!   - `--Check` also evaluates the stored metrics report against the stored
 //!     metrics baseline through `Metrics::Check::Fn`.
-//!   - Budget verdict export: `Performance::Metrics::Budget::Evaluate_JSON` /
-//!     `Evaluate_JSONL` provide additive deterministic verdict projections
-//!     (`Land.PerformanceBudgetVerdicts/1`, rows in `Budget::Rows` order);
+//!   - Budget verdict export: `Performance::Metrics::Budget::Evaluate_JSON::Fn` /
+//!     `Evaluate_JSONL::Fn` provide additive deterministic verdict projections
+//!     (`Land.PerformanceBudgetVerdicts/1`, rows in `Budget::Rows::Fn` order);
 //!     `--Check` and `--Metrics --JSON` keep their existing text/JSON output
 //!     and exit behavior unchanged.
 //!   - `--Sample <Benchmark>[=<path>]` (repeatable): extracts samples from the

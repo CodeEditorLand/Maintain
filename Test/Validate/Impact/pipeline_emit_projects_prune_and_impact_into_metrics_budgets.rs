@@ -93,7 +93,7 @@ fn pipeline_emit_projects_prune_and_impact_into_metrics_budgets() {
 		("verification.invalidated", 1),
 	] {
 		assert_eq!(
-			LibraryMaintain::Performance::Metrics::Budget::Value(&Stored, ID),
+			LibraryMaintain::Performance::Metrics::Budget::Value::Fn(&Stored, ID),
 
 			Some(Expected),
 
@@ -101,13 +101,13 @@ fn pipeline_emit_projects_prune_and_impact_into_metrics_budgets() {
 		);
 	}
 
-	let Measured = LibraryMaintain::Performance::Metrics::Budget::Measure(&Stored);
+	let Measured = LibraryMaintain::Performance::Metrics::Budget::Measure::Fn(&Stored);
 
 	assert!(Measured.get("verification.prune-pruned").is_some());
 
 	assert!(Measured.get("verification.invalidated").is_some());
 
-	assert!(LibraryMaintain::Performance::Metrics::Budget::Check(
+	assert!(LibraryMaintain::Performance::Metrics::Budget::Check::Fn(
 		&Stored,
 
 		&Stored
@@ -149,7 +149,7 @@ fn pipeline_emit_projects_prune_and_impact_into_metrics_budgets() {
 		.is_none());
 
 	assert_eq!(
-		LibraryMaintain::Performance::Metrics::Budget::Value(
+		LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
 			&Bypass_Emitted,
 
 			"verification.prune-pruned"
@@ -159,7 +159,7 @@ fn pipeline_emit_projects_prune_and_impact_into_metrics_budgets() {
 	);
 
 	assert_eq!(
-		LibraryMaintain::Performance::Metrics::Budget::Value(
+		LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
 			&Bypass_Emitted,
 
 			"verification.invalidated"

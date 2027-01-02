@@ -93,7 +93,7 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 		("selection.impact-cross-shard", Closure.Cross_Shard.len()),
 	] {
 		assert_eq!(
-			LibraryMaintain::Performance::Metrics::Budget::Value(&Report, ID),
+			LibraryMaintain::Performance::Metrics::Budget::Value::Fn(&Report, ID),
 
 			Some(Expected as u64),
 
@@ -101,11 +101,11 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 		);
 	}
 
-	assert!(LibraryMaintain::Performance::Metrics::Budget::Rows()
+	assert!(LibraryMaintain::Performance::Metrics::Budget::Rows::Fn()
 		.iter()
 		.any(|Each| Each.ID == "selection.impact-producers"));
 
-	assert!(LibraryMaintain::Performance::Metrics::Budget::Validate().is_empty());
+	assert!(LibraryMaintain::Performance::Metrics::Budget::Validate::Fn().is_empty());
 
 	let Without = LibraryMaintain::Performance::Metrics::Build::Fn(
 		&LibraryMaintain::Performance::Metrics::Sample::Input::Struct {
@@ -117,7 +117,7 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 	);
 
 	assert_eq!(
-		LibraryMaintain::Performance::Metrics::Budget::Value(
+		LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
 			&Without,
 
 			"selection.impact-producers"
@@ -126,7 +126,7 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 		None
 	);
 
-	assert!(LibraryMaintain::Performance::Metrics::Budget::Value(
+	assert!(LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
 		&Without,
 
 		"selection.selected-total"

@@ -41,7 +41,7 @@ fn Build_Projects_Package_Prune_Invalidated_And_Budgets() {
 	assert!(Report.Package.is_none());
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(&Report, "reuse.package-misses"),
+		crate::Performance::Metrics::Budget::Value::Fn(&Report, "reuse.package-misses"),
 		Some(0)
 	);
 
@@ -58,27 +58,27 @@ fn Build_Projects_Package_Prune_Invalidated_And_Budgets() {
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(&Report, "package.prune-pruned"),
+		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.prune-pruned"),
 		Some(2)
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(&Report, "package.prune-corrupt"),
+		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.prune-corrupt"),
 		Some(1)
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(&Report, "package.prune-failed"),
+		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.prune-failed"),
 		Some(0)
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(&Report, "package.prune-reclaimed-bytes"),
+		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.prune-reclaimed-bytes"),
 		Some(4096)
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(&Report, "package.prune-invalidated"),
+		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.prune-invalidated"),
 		Some(2)
 	);
 
@@ -86,10 +86,10 @@ fn Build_Projects_Package_Prune_Invalidated_And_Budgets() {
 
 	assert!(Empty.Package_Prune.is_none());
 
-	assert_eq!(crate::Performance::Metrics::Budget::Value(&Empty, "package.prune-pruned"), None);
+	assert_eq!(crate::Performance::Metrics::Budget::Value::Fn(&Empty, "package.prune-pruned"), None);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value(&Empty, "package.prune-invalidated"),
+		crate::Performance::Metrics::Budget::Value::Fn(&Empty, "package.prune-invalidated"),
 		None
 	);
 

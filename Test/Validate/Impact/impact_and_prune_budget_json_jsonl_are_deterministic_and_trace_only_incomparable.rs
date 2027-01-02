@@ -88,7 +88,7 @@ fn impact_and_prune_budget_json_jsonl_are_deterministic_and_trace_only_incompara
 		"verification.invalidated",
 	] {
 		assert!(
-			LibraryMaintain::Performance::Metrics::Budget::Rows()
+			LibraryMaintain::Performance::Metrics::Budget::Rows::Fn()
 				.iter()
 				.any(|Each| Each.ID == ID),
 
@@ -108,7 +108,7 @@ fn impact_and_prune_budget_json_jsonl_are_deterministic_and_trace_only_incompara
 		("verification.invalidated", 1),
 	] {
 		assert_eq!(
-			LibraryMaintain::Performance::Metrics::Budget::Value(&Report, ID),
+			LibraryMaintain::Performance::Metrics::Budget::Value::Fn(&Report, ID),
 
 			Some(Expected),
 
@@ -116,7 +116,7 @@ fn impact_and_prune_budget_json_jsonl_are_deterministic_and_trace_only_incompara
 		);
 	}
 
-	let Measured = LibraryMaintain::Performance::Metrics::Budget::Measure(&Report);
+	let Measured = LibraryMaintain::Performance::Metrics::Budget::Measure::Fn(&Report);
 
 	assert!(Measured.get("selection.impact-producers").is_some());
 
@@ -124,20 +124,20 @@ fn impact_and_prune_budget_json_jsonl_are_deterministic_and_trace_only_incompara
 
 	assert!(Measured.get("verification.invalidated").is_some());
 
-	assert!(LibraryMaintain::Performance::Metrics::Budget::Check(
+	assert!(LibraryMaintain::Performance::Metrics::Budget::Check::Fn(
 		&Report,
 
 		&Report
 	)
 	.is_ok());
 
-	let First = LibraryMaintain::Performance::Metrics::Budget::Evaluate(
+	let First = LibraryMaintain::Performance::Metrics::Budget::Evaluate::Fn(
 		&Report,
 
 		&Report,
 	);
 
-	let Second = LibraryMaintain::Performance::Metrics::Budget::Evaluate(
+	let Second = LibraryMaintain::Performance::Metrics::Budget::Evaluate::Fn(
 		&Report,
 
 		&Report,
@@ -184,7 +184,7 @@ fn impact_and_prune_budget_json_jsonl_are_deterministic_and_trace_only_incompara
 		"verification.invalidated",
 	] {
 		assert_eq!(
-			LibraryMaintain::Performance::Metrics::Budget::Value(&Trace, ID),
+			LibraryMaintain::Performance::Metrics::Budget::Value::Fn(&Trace, ID),
 
 			None,
 
@@ -192,7 +192,7 @@ fn impact_and_prune_budget_json_jsonl_are_deterministic_and_trace_only_incompara
 		);
 	}
 
-	let Trace_Measured = LibraryMaintain::Performance::Metrics::Budget::Measure(&Trace);
+	let Trace_Measured = LibraryMaintain::Performance::Metrics::Budget::Measure::Fn(&Trace);
 
 	assert!(Trace_Measured.get("selection.impact-producers").is_none());
 
@@ -200,14 +200,14 @@ fn impact_and_prune_budget_json_jsonl_are_deterministic_and_trace_only_incompara
 
 	assert!(Trace_Measured.get("verification.invalidated").is_none());
 
-	assert!(LibraryMaintain::Performance::Metrics::Budget::Check(
+	assert!(LibraryMaintain::Performance::Metrics::Budget::Check::Fn(
 		&Trace,
 
 		&Trace
 	)
 	.is_ok());
 
-	let Trace_Results = LibraryMaintain::Performance::Metrics::Budget::Evaluate(
+	let Trace_Results = LibraryMaintain::Performance::Metrics::Budget::Evaluate::Fn(
 		&Trace,
 
 		&Trace,
@@ -258,7 +258,7 @@ fn impact_and_prune_budget_json_jsonl_are_deterministic_and_trace_only_incompara
 		},
 	);
 
-	assert!(LibraryMaintain::Performance::Metrics::Budget::Value(
+	assert!(LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
 		&Without,
 
 		"selection.selected-total"
@@ -266,7 +266,7 @@ fn impact_and_prune_budget_json_jsonl_are_deterministic_and_trace_only_incompara
 	.is_some());
 
 	assert_eq!(
-		LibraryMaintain::Performance::Metrics::Budget::Value(
+		LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
 			&Without,
 
 			"selection.impact-producers"
@@ -276,7 +276,7 @@ fn impact_and_prune_budget_json_jsonl_are_deterministic_and_trace_only_incompara
 	);
 
 	assert_eq!(
-		LibraryMaintain::Performance::Metrics::Budget::Value(
+		LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
 			&Without,
 
 			"verification.prune-pruned"

@@ -1085,9 +1085,9 @@ fn Metrics_Report_JSONL_Store_And_Gate_Regression() {
 		})
 	};
 
-	assert!(Metrics::Budget::Validate().is_empty());
+	assert!(Metrics::Budget::Validate::Fn().is_empty());
 
-	assert!(Metrics::Budget::Rows().iter().all(|Each| {
+	assert!(Metrics::Budget::Rows::Fn().iter().all(|Each| {
 		Each.Regression_Basis_Points > 0 && Each.Improvement_Basis_Points > 0
 	}));
 
@@ -1521,17 +1521,17 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 		..Default::default()
 	});
 
-	let Json = Metrics::Budget::Evaluate_JSON(&Measured, &Baseline);
+	let Json = Metrics::Budget::Evaluate_JSON::Fn(&Measured, &Baseline);
 
-	assert_eq!(Json, Metrics::Budget::Evaluate_JSON(&Measured, &Baseline));
+	assert_eq!(Json, Metrics::Budget::Evaluate_JSON::Fn(&Measured, &Baseline));
 
 	assert_eq!(Json["schema"], "Land.PerformanceBudgetVerdicts/1");
 
 	let Rows = Json["rows"].as_array().expect("verdict rows");
 
-	assert_eq!(Rows.len(), Metrics::Budget::Rows().len());
+	assert_eq!(Rows.len(), Metrics::Budget::Rows::Fn().len());
 
-	let Evaluated = Metrics::Budget::Evaluate(&Measured, &Baseline);
+	let Evaluated = Metrics::Budget::Evaluate::Fn(&Measured, &Baseline);
 
 	assert_eq!(Evaluated.len(), Rows.len());
 
@@ -1641,7 +1641,7 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 	assert!(Budget_Row(Rows, "fact.index-misses")["evaluation"].is_null());
 
-	assert_eq!(Json["summary"]["rows"], Metrics::Budget::Rows().len() as u64);
+	assert_eq!(Json["summary"]["rows"], Metrics::Budget::Rows::Fn().len() as u64);
 
 	assert_eq!(Json["summary"]["regressed"], 4);
 
@@ -1650,19 +1650,19 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 	assert_eq!(
 		Json["summary"]["comparable"].as_u64().unwrap_or(0)
 			+ Json["summary"]["incomparable"].as_u64().unwrap_or(0),
-		Metrics::Budget::Rows().len() as u64
+		Metrics::Budget::Rows::Fn().len() as u64
 	);
 
-	let Lines = Metrics::Budget::Evaluate_JSONL(&Measured, &Baseline);
+	let Lines = Metrics::Budget::Evaluate_JSONL::Fn(&Measured, &Baseline);
 
-	assert_eq!(Lines, Metrics::Budget::Evaluate_JSONL(&Measured, &Baseline));
+	assert_eq!(Lines, Metrics::Budget::Evaluate_JSONL::Fn(&Measured, &Baseline));
 
 	let Parsed: Vec<serde_json::Value> = Lines
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("budget jsonl line"))
 		.collect();
 
-	assert_eq!(Parsed.len(), Metrics::Budget::Rows().len());
+	assert_eq!(Parsed.len(), Metrics::Budget::Rows::Fn().len());
 
 	assert!(Parsed.iter().all(|Each| Each["kind"] == "budget"));
 
@@ -1690,9 +1690,9 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 		assert_eq!(Parsed[Index]["evaluation"], Rows[Index]["evaluation"]);
 	}
 
-	assert_eq!(Parsed[0]["id"], Metrics::Budget::Rows()[0].ID);
+	assert_eq!(Parsed[0]["id"], Metrics::Budget::Rows::Fn()[0].ID);
 
-	assert!(Metrics::Budget::Check(&Measured, &Baseline).is_err());
+	assert!(Metrics::Budget::Check::Fn(&Measured, &Baseline).is_err());
 
 	let Report_JSONL = Metrics::Render::JSONL::Fn(&Measured);
 
@@ -1702,13 +1702,13 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 	let Trace = Metrics::Build::Fn(&Metrics::Sample::Input::Struct::default());
 
-	let Trace_Json = Metrics::Budget::Evaluate_JSON(&Trace, &Trace);
+	let Trace_Json = Metrics::Budget::Evaluate_JSON::Fn(&Trace, &Trace);
 
-	assert_eq!(Trace_Json, Metrics::Budget::Evaluate_JSON(&Trace, &Trace));
+	assert_eq!(Trace_Json, Metrics::Budget::Evaluate_JSON::Fn(&Trace, &Trace));
 
 	let Trace_Rows = Trace_Json["rows"].as_array().expect("trace rows");
 
-	assert_eq!(Trace_Rows.len(), Metrics::Budget::Rows().len());
+	assert_eq!(Trace_Rows.len(), Metrics::Budget::Rows::Fn().len());
 
 	assert!(Trace_Rows.iter().all(|Each| {
 		Each["baseline"].is_null()
@@ -1724,12 +1724,12 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 	assert_eq!(
 		Trace_Json["summary"]["incomparable"],
-		Metrics::Budget::Rows().len() as u64
+		Metrics::Budget::Rows::Fn().len() as u64
 	);
 
-	let Trace_Lines = Metrics::Budget::Evaluate_JSONL(&Trace, &Trace);
+	let Trace_Lines = Metrics::Budget::Evaluate_JSONL::Fn(&Trace, &Trace);
 
-	assert_eq!(Trace_Lines, Metrics::Budget::Evaluate_JSONL(&Trace, &Trace));
+	assert_eq!(Trace_Lines, Metrics::Budget::Evaluate_JSONL::Fn(&Trace, &Trace));
 
 	let Trace_Parsed: Vec<serde_json::Value> = Trace_Lines
 		.lines()
@@ -1738,13 +1738,13 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 		})
 		.collect();
 
-	assert_eq!(Trace_Parsed.len(), Metrics::Budget::Rows().len());
+	assert_eq!(Trace_Parsed.len(), Metrics::Budget::Rows::Fn().len());
 
 	assert!(Trace_Parsed.iter().all(|Each| {
 		Each["kind"] == "budget" && Each["evaluation"].is_null()
 	}));
 
-	assert!(Metrics::Budget::Check(&Trace, &Trace).is_ok());
+	assert!(Metrics::Budget::Check::Fn(&Trace, &Trace).is_ok());
 }
 
 #[test]
@@ -3915,12 +3915,12 @@ fn Metrics_Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_Snapshots() {
 	assert!(Row.Verification_Prune.is_none());
 
 	assert_eq!(
-		Metrics::Budget::Value(&Emitted, "verification.prune-pruned"),
+		Metrics::Budget::Value::Fn(&Emitted, "verification.prune-pruned"),
 		None
 	);
 
 	assert_eq!(
-		Metrics::Budget::Value(&Emitted, "verification.invalidated"),
+		Metrics::Budget::Value::Fn(&Emitted, "verification.invalidated"),
 		None
 	);
 

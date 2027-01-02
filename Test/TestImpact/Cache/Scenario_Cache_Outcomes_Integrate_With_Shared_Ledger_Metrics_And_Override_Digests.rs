@@ -66,7 +66,7 @@ fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Dig
 	assert_eq!(Verification.Test_Runs, 0);
 
 	assert_eq!(
-		LibraryMaintain::Performance::Metrics::Budget::Value(
+		LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
 			&Report,
 			"scenario.miss-count"
 		),
