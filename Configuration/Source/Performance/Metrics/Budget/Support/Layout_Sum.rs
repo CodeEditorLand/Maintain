@@ -1,4 +1,4 @@
-//! # Performance::Metrics::Budget::Value::Layout_Sum: sum one field across shared cache layout rows
+//! # Performance::Metrics::Budget::Support::Layout_Sum: sum one field across shared cache layout rows
 //!
 //! ## Contract
 //!
@@ -13,7 +13,7 @@
 
 /// Sum one field across the measured shared cache layout rows; an empty
 /// layout table has no telemetry and stays `Incomparable`.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Report: &crate::Performance::Metrics::Report::Row::Struct,
 
 	Value: impl Fn(&crate::Performance::Metrics::Cache::Layout::Struct) -> u64,

@@ -6,22 +6,11 @@
 //!   telemetry is present in the report; a missing optional owner
 //!   (cache/fact scan/selection/execution) or an empty stage trace contributes
 //!   no value and stays `Incomparable`, never a regression.
-//! - `Stage_Sum`, `Stage_Prefix_Misses`, `Why_Count` and `Layout_Sum`: private
-//!   child leaves projecting one stage field, prefix misses, why-rebuilt counts
-//!   and shared cache layout field for `Fn`.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Performance::Metrics::Budget`; the parent module owns the
 //!   shared contract.
-
-pub(super) mod Layout_Sum;
-
-pub(super) mod Stage_Prefix_Misses;
-
-pub(super) mod Stage_Sum;
-
-pub(super) mod Why_Count;
 
 /// The measured value of one budget ID, when its source telemetry is present.
 pub fn Fn(Report: &crate::Performance::Metrics::Report::Row::Struct, ID: &str) -> Option<u64> {
@@ -64,41 +53,41 @@ pub fn Fn(Report: &crate::Performance::Metrics::Report::Row::Struct, ID: &str) -
 			Some(Report.Cache.as_ref()?.Corruption_Isolated)
 		},
 
-		"cache.layout-bytes" => Layout_Sum::Fn(Report, |Each| Each.Total_Bytes),
+		"cache.layout-bytes" => Layout_Sum(Report, |Each| Each.Total_Bytes),
 
-		"cache.layout-entries" => Layout_Sum::Fn(Report, |Each| Each.Entries),
+		"cache.layout-entries" => Layout_Sum(Report, |Each| Each.Entries),
 
-		"cache.layout-objects" => Layout_Sum::Fn(Report, |Each| Each.Objects),
+		"cache.layout-objects" => Layout_Sum(Report, |Each| Each.Objects),
 
-		"cache.layout-collects" => Layout_Sum::Fn(Report, |Each| Each.Collects),
+		"cache.layout-collects" => Layout_Sum(Report, |Each| Each.Collects),
 
 		"cache.layout-corrupt-removed" => {
-			Layout_Sum::Fn(Report, |Each| Each.Last_Corrupt_Removed)
+			Layout_Sum(Report, |Each| Each.Last_Corrupt_Removed)
 		},
 
-		"cache.why.cold" => Why_Count::Fn(Report, "cold"),
+		"cache.why.cold" => Why_Count(Report, "cold"),
 
-		"cache.why.input-changed" => Why_Count::Fn(Report, "input-changed"),
+		"cache.why.input-changed" => Why_Count(Report, "input-changed"),
 
-		"cache.why.output-missing" => Why_Count::Fn(Report, "output-missing"),
+		"cache.why.output-missing" => Why_Count(Report, "output-missing"),
 
-		"cache.why.output-changed" => Why_Count::Fn(Report, "output-changed"),
+		"cache.why.output-changed" => Why_Count(Report, "output-changed"),
 
-		"cache.why.generator-changed" => Why_Count::Fn(Report, "generator-changed"),
+		"cache.why.generator-changed" => Why_Count(Report, "generator-changed"),
 
 		"cache.why.configuration-changed" => {
-			Why_Count::Fn(Report, "configuration-changed")
+			Why_Count(Report, "configuration-changed")
 		},
 
-		"stage.miss-count" => Stage_Sum::Fn(Report, |Each| Each.Misses),
+		"stage.miss-count" => Stage_Sum(Report, |Each| Each.Misses),
 
-		"stage.repair-count" => Stage_Sum::Fn(Report, |Each| Each.Repairs),
+		"stage.repair-count" => Stage_Sum(Report, |Each| Each.Repairs),
 
 		"stage.rebuild-wall-millis" => {
-			Stage_Sum::Fn(Report, |Each| Each.Rebuild_Wall_Millis)
+			Stage_Sum(Report, |Each| Each.Rebuild_Wall_Millis)
 		},
 
-		"stage.failed-count" => Stage_Sum::Fn(Report, |Each| Each.Failed),
+		"stage.failed-count" => Stage_Sum(Report, |Each| Each.Failed),
 
 		"fact.index-misses" => {
 			Some(Report.Fact_Scan.as_ref()?.Index_Misses as u64)
@@ -362,7 +351,7 @@ pub fn Fn(Report: &crate::Performance::Metrics::Report::Row::Struct, ID: &str) -
 		},
 
 		"reuse.documentation-misses" => {
-			Stage_Prefix_Misses::Fn(Report, "Maintain.Documentation")
+			Stage_Prefix_Misses(Report, "Maintain.Documentation")
 		},
 
 		"reuse.package-misses" => {
@@ -371,14 +360,14 @@ pub fn Fn(Report: &crate::Performance::Metrics::Report::Row::Struct, ID: &str) -
 					Some(Package.Copy_Misses + Package.Stage_Misses)
 				},
 
-				None => Stage_Prefix_Misses::Fn(Report, "Maintain.Package"),
+				None => Stage_Prefix_Misses(Report, "Maintain.Package"),
 			}
 		},
 
-		"reuse.gate-misses" => Stage_Prefix_Misses::Fn(Report, "Maintain.Gate"),
+		"reuse.gate-misses" => Stage_Prefix_Misses(Report, "Maintain.Gate"),
 
 		"reuse.validate-misses" => {
-			Stage_Prefix_Misses::Fn(Report, "Maintain.Validate")
+			Stage_Prefix_Misses(Report, "Maintain.Validate")
 		},
 
 		"documentation.template-card-misses" => {
@@ -487,3 +476,8 @@ pub fn Fn(Report: &crate::Performance::Metrics::Report::Row::Struct, ID: &str) -
 		_ => None,
 	}
 }
+
+use crate::Performance::Metrics::Budget::Support::Layout_Sum::Fn as Layout_Sum;
+use crate::Performance::Metrics::Budget::Support::Stage_Prefix_Misses::Fn as Stage_Prefix_Misses;
+use crate::Performance::Metrics::Budget::Support::Stage_Sum::Fn as Stage_Sum;
+use crate::Performance::Metrics::Budget::Support::Why_Count::Fn as Why_Count;

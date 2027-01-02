@@ -55,7 +55,9 @@
 //! `Measure`, `Result_Row`, `Row`, `Rows`, `Validate`, `Value` and
 //! `Verdicts_Schema` declare one module per semantic leaf; each leaf is
 //! reached path-qualified (`Budget::Value::Fn`, `Budget::Row::Struct`,
-//! `Budget::Verdicts_Schema::Const`, ...).
+//! `Budget::Verdicts_Schema::Const`, ...). `Support` declares the private helper
+//! leaves (`Evaluation_JSON`, `Layout_Sum`, `Row_JSON`, `Stage_Prefix_Misses`,
+//! `Stage_Sum`, `Why_Count`) shared by the value and verdict projections.
 
 pub mod Check;
 
@@ -72,6 +74,8 @@ pub mod Result_Row;
 pub mod Row;
 
 pub mod Rows;
+
+pub(crate) mod Support;
 
 pub mod Validate;
 

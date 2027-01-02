@@ -1,4 +1,4 @@
-//! # Performance::Metrics::Budget::Value::Stage_Prefix_Misses: count misses of stage rows matching a prefix
+//! # Performance::Metrics::Budget::Support::Stage_Prefix_Misses: count misses of stage rows matching a prefix
 //!
 //! ## Contract
 //!
@@ -11,7 +11,7 @@
 //! - One leaf of `Performance::Metrics::Budget`; the parent module owns the
 //!   shared contract.
 
-pub(super) fn Fn(Report: &crate::Performance::Metrics::Report::Row::Struct, Prefix: &str) -> Option<u64> {
+pub(crate) fn Fn(Report: &crate::Performance::Metrics::Report::Row::Struct, Prefix: &str) -> Option<u64> {
 	if Report.Stages.is_empty() {
 		return None;
 	}

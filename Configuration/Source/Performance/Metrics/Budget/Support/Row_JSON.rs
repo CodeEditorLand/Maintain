@@ -1,4 +1,4 @@
-//! # Performance::Metrics::Budget::Evaluate_JSON::Row_JSON: additive JSON projection of one evaluated budget row
+//! # Performance::Metrics::Budget::Support::Row_JSON: additive JSON projection of one evaluated budget row
 //!
 //! ## Contract
 //!

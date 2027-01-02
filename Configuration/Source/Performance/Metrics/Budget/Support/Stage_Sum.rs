@@ -1,4 +1,4 @@
-//! # Performance::Metrics::Budget::Value::Stage_Sum: sum one stage field over reported stage rows
+//! # Performance::Metrics::Budget::Support::Stage_Sum: sum one stage field over reported stage rows
 //!
 //! ## Contract
 //!
@@ -11,7 +11,7 @@
 //! - One leaf of `Performance::Metrics::Budget`; the parent module owns the
 //!   shared contract.
 
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Report: &crate::Performance::Metrics::Report::Row::Struct,
 
 	Select: impl Fn(&crate::Performance::Metrics::Stage::Row::Struct) -> u64,

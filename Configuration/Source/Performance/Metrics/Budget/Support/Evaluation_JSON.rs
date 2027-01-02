@@ -1,4 +1,4 @@
-//! # Performance::Metrics::Budget::Evaluate_JSON::Evaluation_JSON: additive JSON projection of one budget evaluation
+//! # Performance::Metrics::Budget::Support::Evaluation_JSON: additive JSON projection of one budget evaluation
 //!
 //! ## Contract
 //!
@@ -11,7 +11,7 @@
 //!   shared contract.
 
 /// Additive JSON projection of one stage budget evaluation.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Evaluation: &Hosted::Stage::Budget::Evaluation,
 ) -> serde_json::Value {
 	serde_json::json!({

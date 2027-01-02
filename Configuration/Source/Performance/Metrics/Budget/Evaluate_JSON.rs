@@ -4,18 +4,11 @@
 //!
 //! - `Fn(&Report, &Baseline) -> serde_json::Value`: deterministic additive JSON
 //!   projection of every budget verdict (`Land.PerformanceBudgetVerdicts/1`).
-//! - `Evaluation_JSON` and `Row_JSON`: private child leaves projecting one
-//!   stage evaluation and one evaluated row; `Row_JSON` is shared with
-//!   `Evaluate_JSONL`.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Performance::Metrics::Budget`; the parent module owns the
 //!   shared contract.
-
-pub(super) mod Evaluation_JSON;
-
-pub(crate) mod Row_JSON;
 
 /// Deterministic additive JSON projection of every budget verdict.
 pub fn Fn(
@@ -59,7 +52,7 @@ pub fn Fn(
 			None => Incomparable += 1,
 		}
 
-		Rows_JSON.push(Row_JSON::Fn(Each));
+		Rows_JSON.push(Row_JSON(Each));
 	}
 
 	let Comparable = Improved + Within + Regressed;
@@ -80,4 +73,5 @@ pub fn Fn(
 }
 
 use crate::Performance::Metrics::Budget::Evaluate::Fn as Evaluate;
+use crate::Performance::Metrics::Budget::Support::Row_JSON::Fn as Row_JSON;
 use crate::Performance::Metrics::Budget::Verdicts_Schema::Const as Verdicts_Schema;
