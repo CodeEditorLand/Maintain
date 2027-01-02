@@ -102,6 +102,11 @@ const BridgeDirectory: &str = "Element/Sky/Source/Function/Sky/Bridge";
 const SkyBridgePath: &str =
 	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts";
 
+/// Source path of the decomposed language-feature installer holding the
+/// native-RPC gate, the install site and the wildcard provider table.
+const LanguageFeaturesPath: &str =
+	"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Function/InstallLanguageFeatures.ts";
+
 const SkyEventPath: &str = "Element/Wind/Source/IPC/SkyEvent.ts";
 
 /// Authored SkyBridgeAdapters policy that owns the adapter family channel rows
@@ -120,7 +125,7 @@ pub const Inputs: &[&str] = &[
 	"Element/Sky/Source/Function/Sky/Bridge/InstallDiagnostics.ts",
 	"Element/Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts",
 	"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
-	"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts",
+	LanguageFeaturesPath,
 	"Element/Sky/Source/Function/Sky/Bridge/InstallInlineCompletions.ts",
 	"Element/Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts",
 ];
@@ -1523,8 +1528,7 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 		&format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"),
 	)?;
 
-	let LanguageFeatures =
-		Read(Root, &format!("{BridgeDirectory}/InstallLanguageFeatures.ts"))?;
+	let LanguageFeatures = Read(Root, LanguageFeaturesPath)?;
 
 	let InlineCompletions =
 		Read(Root, &format!("{BridgeDirectory}/InstallInlineCompletions.ts"))?;
@@ -1764,7 +1768,7 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 			Projection {
 				Component:"Sky".to_string(),
 
-				Path:format!("{BridgeDirectory}/InstallLanguageFeatures.ts"),
+				Path:LanguageFeaturesPath.to_string(),
 
 				Role:"wildcard Monaco language-feature providers; native gate yields to stock MainThreadLanguageFeatures (non-native fallback only)".to_string(),
 
@@ -1793,14 +1797,14 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 		RemovedSymbols:Vec::new(),
 
 		Mirrors:vec![
-			Mirror(&format!("{BridgeDirectory}/InstallLanguageFeatures.ts"), "wildcard ILanguageFeaturesService provider registrations", "gated by NativeExtensionHostOwnsLanguageFeatures (stock MainThreadLanguageFeatures owns native RPC)"),
+			Mirror(LanguageFeaturesPath, "wildcard ILanguageFeaturesService provider registrations", "gated by NativeExtensionHostOwnsLanguageFeatures (stock MainThreadLanguageFeatures owns native RPC)"),
 
 			Mirror(&format!("{BridgeDirectory}/InstallInlineCompletions.ts"), "wildcard inline-completions provider registration", "gated by NativeExtensionHostOwnsInlineCompletions (stock MainThreadLanguageFeatures owns native RPC)"),
 		],
 
 		InstallSites:vec![
 			InstallSite {
-				Path:format!("{BridgeDirectory}/InstallLanguageFeatures.ts"),
+				Path:LanguageFeaturesPath.to_string(),
 
 				Symbol:"InstallLanguageFeatures".to_string(),
 
