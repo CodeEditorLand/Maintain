@@ -32,109 +32,63 @@ pub const Schema: &str = "land.feature-conformance-matrix/1";
 pub const Baseline_Schema: &str = "land.feature-conformance-baseline/1";
 
 /// Strategy axis: non-Reactor (legacy inline paths) or Reactor.
-#[derive(
-	Clone,
-	Copy,
-	Debug,
-	Serialize,
-	Deserialize,
-	PartialEq,
-	Eq,
-	PartialOrd,
-	Ord,
-	Hash,
-)]
-pub enum Plan {
+Common::Notice::Define_Closed_Enum!(
+	Plan,
+	Labels = ["Legacy", "Reactor"],
 	Legacy,
-
-	Reactor,
-}
+	Reactor
+);
 
 impl Plan {
-	pub fn Label(self) -> &'static str {
-		match self {
-			Plan::Legacy => "Legacy",
+	pub fn Label(self) -> &'static str { self.As_Str() }
 
-			Plan::Reactor => "Reactor",
-		}
+	pub fn All() -> [Plan; 2] {
+		Self::ALL.try_into().expect("two strategy plans")
 	}
-
-	pub fn All() -> [Plan; 2] { [Plan::Legacy, Plan::Reactor] }
 }
+
+const _: () = assert!(Plan::ALL.len() == 2);
 
 /// Build flavor axis: the eight flavors every feature and capability is
 /// classified across. `Electron` is the legacy Electron-compat shim flavor on
 /// Tauri: the packages are Tauri-built Mountain binaries with Electron-shaped
 /// globals, polyfills and Tauri-event transport; no profile runs Electron.
-#[derive(
-	Clone,
-	Copy,
-	Debug,
-	Serialize,
-	Deserialize,
-	PartialEq,
-	Eq,
-	PartialOrd,
-	Ord,
-	Hash,
-)]
-pub enum Flavor {
+///
+/// One authored closed-family declaration; labels, `ALL` order and parsing
+/// are generated from the variant list.
+Common::Notice::Define_Closed_Enum!(
+	Flavor,
+	Labels = [
+		"Tauri",
+		"Electron",
+		"RestNode",
+		"RestBrowser",
+		"Headless",
+		"Embedded",
+		"Minimal",
+		"GroveWASMWorker"
+	],
 	Tauri,
-
-	/// Legacy Electron-compat shim on Tauri (Tauri-built Mountain package).
 	Electron,
-
 	RestNode,
-
 	RestBrowser,
-
 	Headless,
-
 	Embedded,
-
 	Minimal,
-
-	GroveWASMWorker,
-}
+	GroveWASMWorker
+);
 
 impl Flavor {
-	pub fn Label(self) -> &'static str {
-		match self {
-			Flavor::Tauri => "Tauri",
-
-			Flavor::Electron => "Electron",
-
-			Flavor::RestNode => "RestNode",
-
-			Flavor::RestBrowser => "RestBrowser",
-
-			Flavor::Headless => "Headless",
-
-			Flavor::Embedded => "Embedded",
-
-			Flavor::Minimal => "Minimal",
-
-			Flavor::GroveWASMWorker => "GroveWASMWorker",
-		}
-	}
+	pub fn Label(self) -> &'static str { self.As_Str() }
 
 	pub fn All() -> [Flavor; 8] {
-		[
-			Flavor::Tauri,
-			Flavor::Electron,
-			Flavor::RestNode,
-			Flavor::RestBrowser,
-			Flavor::Headless,
-			Flavor::Embedded,
-			Flavor::Minimal,
-			Flavor::GroveWASMWorker,
-		]
+		Self::ALL.try_into().expect("eight build flavors")
 	}
 
-	pub fn Parse(Label: &str) -> Option<Flavor> {
-		Flavor::All().into_iter().find(|Each| Each.Label() == Label)
-	}
+	pub fn Parse(Label: &str) -> Option<Flavor> { Self::From_Str(Label) }
 }
+
+const _: () = assert!(Flavor::ALL.len() == 8);
 
 /// One resolved profile row of the conformance matrix.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]

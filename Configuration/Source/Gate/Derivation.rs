@@ -25,7 +25,7 @@
 //!   - `AssetTablesGate`: `AssetTables::Gate::Check`.
 //!   - `CommandWireCheck`: `CommandWire::Gate::Check`.
 //!   - `DecisionPolicyCheck`: `DecisionPolicy::Gate::Check`.
-//!   - `StateAuthorityCheck`: `StateAuthority::Check`.
+//!   - `StateAuthorityCheck`: `StateAuthority::Gate::Check::Fn`.
 //!   - `BuildIntegralityCheck`: `Build::Driver::Integrality::Fn` proves the
 //!     normal build graph reaches every registered producer, domain, gate and
 //!     validator.

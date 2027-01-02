@@ -74,28 +74,24 @@ pub const Finding_Unowned_Artifact: &str = "UnownedArtifact";
 /// (export procedure stages) and `Legacy` (legacy profile stages). Distinct
 /// from `Build::Pipeline` and its `Selection::{Build, Regenerate}` semantic
 /// surfaces.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Pipeline {
-	/// The export procedure hooks (`resolve` through `settle`).
+///
+/// One authored closed-family declaration; the stable spellings, `ALL` order
+/// and parser text are generated from the variant list.
+Common::Notice::Define_Closed_Enum!(
+	Pipeline,
+	Labels = ["export", "legacy"],
 	Export,
-
-	/// The legacy profile sequence (`prepare`, `execute`, `size`, `package`).
-	Legacy,
-}
+	Legacy
+);
 
 impl Pipeline {
-	/// Stable spelling used in rows, messages and dependency layers.
-	pub fn As_Str(self) -> &'static str {
-		match self {
-			Pipeline::Export => "export",
-
-			Pipeline::Legacy => "legacy",
-		}
-	}
-
 	/// Every pipeline in deterministic order.
-	pub fn All() -> [Pipeline; 2] { [Pipeline::Export, Pipeline::Legacy] }
+	pub fn All() -> [Pipeline; 2] {
+		Self::ALL.try_into().expect("two build-order pipelines")
+	}
 }
+
+const _: () = assert!(Pipeline::ALL.len() == 2);
 
 /// One build-order finding.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]

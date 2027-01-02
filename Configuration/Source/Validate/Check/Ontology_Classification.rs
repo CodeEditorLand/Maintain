@@ -26,7 +26,8 @@
 //!   `Store`, `Organize`, `Notify`, `Announce`, `Transform`, `Separate`,
 //!   `Generate`, `Observe`, `Reference`).
 //! - The migration manifest is typed (no JSON manifest under the Ontology
-//!   owner).
+//!   owner); the migration registry joins the curated projection with a fresh
+//!   `Derivation::SourceInventory::Derive_Snapshot(Root)` inventory snapshot.
 //! - Closed classification labels are read from the canonical `MetaType`,
 //!   `TypeFamily`, `TypeRole`, `Capability` and `TypeRelation` closed families
 //!   and Link-based relations are proven through the typed `TypeLink<R>` alias;
@@ -455,11 +456,11 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		Err(Why) => Out.Error("ontology-registry", &Why),
 	}
 
-	match Common::Notice::Migration::Validation::Validate_Manifest() {
+	match Common::Notice::Migration::Validation::Validate_Curated() {
 		Ok(()) => {
 			Out.Pass(
 				"migration-manifest",
-				"typed migration manifest entries validate",
+				"typed curated migration entries validate",
 			)
 		},
 
@@ -480,24 +481,37 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		Err(Why) => Out.Error("migration-module-coverage", &Why),
 	}
 
-	let Migration = Common::Notice::Migration::Registry::MigrationRegistry::Struct::From_Manifest();
+	match crate::Derivation::SourceInventory::Derive_Snapshot(&Root) {
+		Ok(Snapshot) => {
+			match Common::Notice::Migration::Registry::MigrationRegistry::Struct::From_Curated_And_Inventory(
+				&Snapshot,
+			) {
+				Ok(Migration) => match Migration.Validate() {
+					Ok(()) => Out.Pass(
+						"migration-registry",
 
-	match Migration.Validate() {
-		Ok(()) => Out.Pass(
+						&format!(
+							"{} typed migration entries; Unclassified={}",
+
+							Migration.Len(),
+
+							Migration
+								.Summary()
+								.Status_Count(Common::Notice::Migration::Status::MigrationStatus::Enum::Unclassified)
+						),
+					),
+
+					Err(Why) => Out.Error("migration-registry", &Why),
+				},
+
+				Err(Why) => Out.Error("migration-registry", &Why),
+			}
+		},
+
+		Err(Why) => Out.Error(
 			"migration-registry",
-
-			&format!(
-				"{} typed migration entries; Unclassified={}",
-
-				Migration.Len(),
-
-				Migration
-					.Summary()
-					.Status_Count(Common::Notice::Migration::Status::MigrationStatus::Enum::Unclassified)
-			),
+			&format!("source inventory snapshot: {Why}"),
 		),
-
-		Err(Why) => Out.Error("migration-registry", &Why),
 	}
 
 	if Out.Counts().Error == 0 {

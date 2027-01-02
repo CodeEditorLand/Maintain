@@ -216,102 +216,75 @@ const Sink_Idents: &[&str] = &[
 ];
 
 /// One ratcheted silent-failure rule.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub enum Rule {
-	/// TypeScript `catch` with an empty body.
+///
+/// One authored closed-family declaration; kebab-case names, `ALL` order and
+/// name parsing are generated from the variant list. The per-rule hint and
+/// baseline justification are one metadata row per variant in `Meta`.
+Common::Notice::Define_Closed_Enum!(
+	Rule,
+	Labels = [
+		"empty-catch",
+		"swallow-only-catch",
+		"promise-catch-swallow",
+		"let-underscore-call",
+		"best-effort-silent"
+	],
 	Empty_Catch,
-
-	/// TypeScript `catch` whose statements only swallow.
 	Swallow_Only_Catch,
-
-	/// `.catch(() => {})` / `.catch(function () {})` with an empty/swallow
-	/// body.
 	Promise_Catch_Swallow,
-
-	/// Rust `let _ = <call-like>;` discard.
 	Let_Underscore_Call,
-
-	/// Rust `Best_Effort(...)` handler without a diagnostic sink.
-	Best_Effort_Silent,
-}
+	Best_Effort_Silent
+);
 
 impl Rule {
 	/// Every rule in stable report/baseline order.
-	pub const All: [Rule; 5] = [
-		Rule::Empty_Catch,
-		Rule::Swallow_Only_Catch,
-		Rule::Promise_Catch_Swallow,
-		Rule::Let_Underscore_Call,
-		Rule::Best_Effort_Silent,
-	];
+	pub const All: &'static [Rule] = Self::ALL;
 
 	/// Kebab-case rule name used in the baseline and report rows.
-	pub fn Name(self) -> &'static str {
-		match self {
-			Rule::Empty_Catch => "empty-catch",
-
-			Rule::Swallow_Only_Catch => "swallow-only-catch",
-
-			Rule::Promise_Catch_Swallow => "promise-catch-swallow",
-
-			Rule::Let_Underscore_Call => "let-underscore-call",
-
-			Rule::Best_Effort_Silent => "best-effort-silent",
-		}
-	}
+	pub fn Name(self) -> &'static str { self.As_Str() }
 
 	/// Resolve a baseline rule name back to its rule.
-	pub fn From_Name(Name: &str) -> Option<Rule> {
-		Rule::All.into_iter().find(|Each| Each.Name() == Name)
+	pub fn From_Name(Name: &str) -> Option<Rule> { Self::From_Str(Name) }
+
+	/// One-line remediation guidance and explicit baseline justification.
+	fn Meta(self) -> (&'static str, &'static str) {
+		match self {
+			Rule::Empty_Catch => (
+				"record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or add a `swallow-policy: justified idempotent` marker for real disposal",
+				"Legacy first-party bridge/installer catches with an empty body (comment-only bodies are empty in the AST). New debt must record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or carry a swallow-policy justified disposal marker.",
+			),
+
+			Rule::Swallow_Only_Catch => (
+				"record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or add a `swallow-policy: justified idempotent` marker for real disposal",
+				"Legacy catches whose body only swallows (return/continue/break/void/no-op statements). New debt must observe the failure or be marked as justified idempotent disposal.",
+			),
+
+			Rule::Promise_Catch_Swallow => (
+				"handle the rejection (record it or return a recovery value) or mark idempotent disposal",
+				"Legacy `.catch(() => {})` promise handlers with an empty or swallow-only block. New handlers must record the failure or carry a justified disposal marker.",
+			),
+
+			Rule::Let_Underscore_Call => (
+				"propagate with `?`, handle explicitly, or use `Best_Effort(..., |Error| diagnostic)`; disposal callees and marker comments are allowed",
+				"Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
+			),
+
+			Rule::Best_Effort_Silent => (
+				"pass a handler that records the failure (dev_log/tracing/Hosted::Diagnostic)",
+				"Legacy Best_Effort handlers with no diagnostic/logging sink. New Best_Effort calls must pass a handler that records the failure through Hosted::Diagnostic or dev_log/tracing.",
+			),
+		}
 	}
 
 	/// One-line remediation guidance for a regression row.
-	pub fn Hint(self) -> &'static str {
-		match self {
-			Rule::Empty_Catch | Rule::Swallow_Only_Catch => {
-				"record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or add a `swallow-policy: justified idempotent` marker for real disposal"
-			},
-
-			Rule::Promise_Catch_Swallow => {
-				"handle the rejection (record it or return a recovery value) or mark idempotent disposal"
-			},
-
-			Rule::Let_Underscore_Call => {
-				"propagate with `?`, handle explicitly, or use `Best_Effort(..., |Error| diagnostic)`; disposal callees and marker comments are allowed"
-			},
-
-			Rule::Best_Effort_Silent => {
-				"pass a handler that records the failure (dev_log/tracing/Hosted::Diagnostic)"
-			},
-		}
-	}
+	pub fn Hint(self) -> &'static str { self.Meta().0 }
 
 	/// Explicit justification stored with the baseline count. The baseline is
 	/// never allowed to carry an unexplained allowance.
-	pub fn Justification(self) -> &'static str {
-		match self {
-			Rule::Empty_Catch => {
-				"Legacy first-party bridge/installer catches with an empty body (comment-only bodies are empty in the AST). New debt must record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or carry a swallow-policy justified disposal marker."
-			},
-
-			Rule::Swallow_Only_Catch => {
-				"Legacy catches whose body only swallows (return/continue/break/void/no-op statements). New debt must observe the failure or be marked as justified idempotent disposal."
-			},
-
-			Rule::Promise_Catch_Swallow => {
-				"Legacy `.catch(() => {})` promise handlers with an empty or swallow-only block. New handlers must record the failure or carry a justified disposal marker."
-			},
-
-			Rule::Let_Underscore_Call => {
-				"Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded."
-			},
-
-			Rule::Best_Effort_Silent => {
-				"Legacy Best_Effort handlers with no diagnostic/logging sink. New Best_Effort calls must pass a handler that records the failure through Hosted::Diagnostic or dev_log/tracing."
-			},
-		}
-	}
+	pub fn Justification(self) -> &'static str { self.Meta().1 }
 }
+
+const _: () = assert!(Rule::ALL.len() == 5);
 
 /// One silent-failure finding.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1049,7 +1022,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 		let mut Rules = serde_json::Map::new();
 
-		for Rule in Rule::All {
+		for Rule in Rule::All.iter().copied() {
 			let Existing_Rule =
 				Existing.as_ref().and_then(|Data| Data.Rules.get(Rule.Name()));
 
@@ -1137,7 +1110,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		return Out;
 	};
 
-	for Rule in Rule::All {
+	for Rule in Rule::All.iter().copied() {
 		let Name = Rule.Name();
 
 		let Some((Justification, Expires, Recorded_Count)) =
@@ -1312,7 +1285,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 	}
 
-	for Rule in Rule::All {
+	for Rule in Rule::All.iter().copied() {
 		if Regressed.contains(&Rule) || Reduced.contains(&Rule) {
 			continue;
 		}

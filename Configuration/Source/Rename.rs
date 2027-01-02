@@ -7,7 +7,11 @@
 //!   `Is_Pinned`, `Verify_Propagation`, `Generate_Rename_Batch`,
 //!   `Generate_Rename_Certificate`, `Rename_Coverage`,
 //!   `Deferred_Verification`): no parallel rename table exists.
-//! - `Selected_Rows` projects the manifest rows this generator owns: renamed
+//! - `Selected_Rows` / `Generic_Rows` / `Finish` take the fresh derived
+//!   `Inventory::Snapshot` from `Derivation::SourceInventory::Derive_Snapshot`
+//!   and join `Manifest::Curated()` rows with it; rows resolve through
+//!   `Inventory::Resolve` and `Propagation_Map` exactly like the Carrier owner.
+//! - `Selected_Rows` projects the curated rows this generator owns: renamed
 //!   non-generic names (generic inner names Struct/Enum/Type/Trait are
 //!   delegated to the AST-aware module-scoped pass owned by task-262) that are
 //!   not `Pin_Upstream` exemptions (upstream declaration mirrors stay
@@ -248,14 +252,23 @@ pub fn Files(Root: &Path) -> Vec<PathBuf> {
 	Out
 }
 
-/// Selects the renamed non-generic, non-pinned manifest rows this generator
-/// owns.
-pub fn Selected_Rows() -> Vec<Selected> {
+/// Selects the renamed non-generic, non-pinned curated rows this generator
+/// owns, resolved against one derived inventory snapshot.
+pub fn Selected_Rows(
+	Snapshot: &Common::Notice::Migration::Inventory::Snapshot::Struct,
+) -> Result<Vec<Selected>, String> {
 	let Pins = Common::Notice::Migration::Rename::Upstream_Pins();
+
+	let Curated = Common::Notice::Migration::Manifest::Curated();
+
+	let Resolved = Common::Notice::Migration::Inventory::Resolve::Fn(
+		&Curated,
+		Snapshot,
+	)?;
 
 	let mut Out: Vec<Selected> = Vec::new();
 
-	for Entry in Common::Notice::Migration::Manifest::Entries() {
+	for (Index, Entry) in Curated.iter().enumerate() {
 		if !Entry.Is_Renamed() {
 			continue;
 		}
@@ -266,9 +279,13 @@ pub fn Selected_Rows() -> Vec<Selected> {
 			continue;
 		}
 
+		let OldPath = Resolved[Index]
+			.map(|At| Snapshot.Declarations[At].Path.as_str())
+			.unwrap_or("");
+
 		if Common::Notice::Migration::Rename::Is_Pinned(
 			&Pins,
-			Entry.OldPath,
+			OldPath,
 			OldName,
 		) {
 			continue;
@@ -286,46 +303,46 @@ pub fn Selected_Rows() -> Vec<Selected> {
 			ID: Entry.ID.to_string(),
 			OldName: OldName.to_string(),
 			CanonicalName: Entry.CanonicalName.to_string(),
-			OldPath: Entry.OldPath.to_string(),
+			OldPath: OldPath.to_string(),
 			Status: Status.to_string(),
 		});
 	}
 
-	Out
+	Ok(Out)
 }
 
-/// Selects renamed generic-inner manifest rows delegated to the AST-aware
-/// rename pass (task-262).
-pub fn Generic_Rows() -> Vec<Common::Notice::Migration::Rename::PropagationMap>
-{
-	let Pins = Common::Notice::Migration::Rename::Upstream_Pins();
+/// Selects renamed generic-inner curated rows resolved against one derived
+/// inventory snapshot; delegated to the AST-aware rename pass (task-262).
+pub fn Generic_Rows(
+	Snapshot: &Common::Notice::Migration::Inventory::Snapshot::Struct,
+) -> Result<Vec<Common::Notice::Migration::Rename::PropagationMap>, String> {
+	let Curated = Common::Notice::Migration::Manifest::Curated();
+
+	let Propagation = Common::Notice::Migration::Rename::Propagation_Map(
+		&Curated,
+		Snapshot,
+	)?;
 
 	let mut Out: Vec<Common::Notice::Migration::Rename::PropagationMap> =
 		Vec::new();
 
-	for Entry in Common::Notice::Migration::Manifest::Entries() {
-		if !Entry.Is_Renamed() {
+	for Row in Propagation {
+		if !Row.Body.Renamed {
 			continue;
 		}
 
-		let OldName = Entry.Old_Name();
-
-		if !Generic_Inner.contains(&OldName) {
+		if !Generic_Inner.contains(&Row.Body.OldName.as_str()) {
 			continue;
 		}
 
-		if Common::Notice::Migration::Rename::Is_Pinned(
-			&Pins,
-			Entry.OldPath,
-			OldName,
-		) {
+		if Row.Body.Exempt {
 			continue;
 		}
 
-		Out.push(Common::Notice::Migration::Rename::Propagation_Of(&Entry));
+		Out.push(Row);
 	}
 
-	Out
+	Ok(Out)
 }
 
 fn Generic_Verify(
@@ -382,24 +399,37 @@ fn Finish(
 
 	Selected: &[Selected],
 
+	Snapshot: &Common::Notice::Migration::Inventory::Snapshot::Struct,
+
 	Tokens: u64,
 
 	Residual: u64,
 
 	Changed: Vec<String>,
 ) -> Result<Report, String> {
-	let Propagation = Common::Notice::Migration::Rename::Propagation_Map();
+	let Curated = Common::Notice::Migration::Manifest::Curated();
+
+	let Propagation = Common::Notice::Migration::Rename::Propagation_Map(
+		&Curated,
+		Snapshot,
+	)?;
 
 	Common::Notice::Migration::Rename::Verify_Propagation(&Propagation)?;
 
 	let Verified_Batch =
 		Common::Notice::Migration::Rename::Generate_Rename_Batch(
-			Batch, Tokens, Residual,
+			Batch,
+			&Propagation,
+			Tokens,
+			Residual,
 		)?;
 
 	let Certificate =
 		Common::Notice::Migration::Rename::Generate_Rename_Certificate(
-			Batch, Tokens, Residual,
+			Batch,
+			&Propagation,
+			Tokens,
+			Residual,
 		)?;
 
 	let Statuses = Selected
@@ -421,11 +451,13 @@ fn Finish(
 /// Verifies the manifest renames against the tree without writing; fails closed
 /// on residual tokens.
 pub fn Verify(Root: &Path, Batch: &str) -> Result<Report, String> {
-	let Selected = Selected_Rows();
+	let Snapshot = crate::Derivation::SourceInventory::Derive_Snapshot(Root)?;
+
+	let Selected = Selected_Rows(&Snapshot)?;
 
 	let Files = Files(Root);
 
-	let Generic = Generic_Rows();
+	let Generic = Generic_Rows(&Snapshot)?;
 
 	let (Generic_Tokens, Generic_Residual) = Generic_Verify(&Files, &Generic)?;
 
@@ -433,17 +465,19 @@ pub fn Verify(Root: &Path, Batch: &str) -> Result<Report, String> {
 
 	let Tokens = Count_Selected(&Files, &Selected, true) + Generic_Tokens;
 
-	Finish(Batch, &Selected, Tokens, Residual, Vec::new())
+	Finish(Batch, &Selected, &Snapshot, Tokens, Residual, Vec::new())
 }
 
 /// Applies the manifest renames to eligible files and emits the verified batch,
 /// certificate and statuses.
 pub fn Apply(Root: &Path, Batch: &str) -> Result<Report, String> {
-	let Selected = Selected_Rows();
+	let Snapshot = crate::Derivation::SourceInventory::Derive_Snapshot(Root)?;
+
+	let Selected = Selected_Rows(&Snapshot)?;
 
 	let Files = Files(Root);
 
-	let Generic = Generic_Rows();
+	let Generic = Generic_Rows(&Snapshot)?;
 
 	let mut Changed: Vec<String> = Vec::new();
 
@@ -512,7 +546,7 @@ pub fn Apply(Root: &Path, Batch: &str) -> Result<Report, String> {
 		Tokens = Count_Selected(&Files, &Selected, true) + Generic_Tokens;
 	}
 
-	Finish(Batch, &Selected, Tokens, Residual, Changed)
+	Finish(Batch, &Selected, &Snapshot, Tokens, Residual, Changed)
 }
 
 /// Renders one deterministic one-line summary of a rename report.

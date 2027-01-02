@@ -11,7 +11,7 @@
 //!      then every `Codegen::Engine::All::Operations::Const` generator in
 //!      order);
 //!   3. `Maintain Derivations` (every selected catalog domain in
-//!      `Build::Order::Sort_Producers` order, then `StateAuthority::Publish`);
+//!      `Build::Order::Sort_Producers` order, then `StateAuthority::Derived::Publish::Fn`);
 //!   4. `Maintain Provenance` (`Provenance::Run::Fn` writes and publishes the
 //!      provenance ledger and registry projection);
 //!   5. `Maintain Gate` (pre-Gate settle compacts `Target/Knowledge.redb`

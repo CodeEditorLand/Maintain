@@ -2269,6 +2269,10 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 				Declare_File("Substrate"),
 
+				Declare_File("Element"),
+
+				Declare_File("TelemetryStack"),
+
 				Declare_File("Element/Common/Configuration/Source"),
 
 				Declare_File("Element/Maintain/Configuration/Source/Validate"),
@@ -2533,6 +2537,14 @@ pub fn Fn() -> &'static [Validator::Struct] {
 				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Manifest.rs"),
 
 				Declare_File("Substrate/Carrier/Source/Ontology/Migration"),
+
+				Declare_File("Element"),
+
+				Declare_File("Substrate"),
+
+				Declare_File("TelemetryStack"),
+
+				Declare_File("Element/Maintain/Configuration/Source/Rename.rs"),
 			),
 
 			Run:crate::Validate::Check::Rename_Migration::Run,
@@ -2568,6 +2580,12 @@ pub fn Fn() -> &'static [Validator::Struct] {
 				Declare_File("Element/Sky/Source/Generated/DTO/SourceControlManagement.d.ts"),
 
 				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Rename.rs"),
+
+				Declare_File("Element"),
+
+				Declare_File("Substrate"),
+
+				Declare_File("TelemetryStack"),
 			),
 
 			Run:crate::Validate::Check::Generated_Projection_Freshness::Run,

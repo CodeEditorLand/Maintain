@@ -534,12 +534,15 @@ pub fn Fn() -> &'static [Gate::Struct] {
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
 				Declare_File(
+					"Element/Maintain/StateAuthority/Source",
+				),
+				Declare_File(
 					"Element/Maintain/StateAuthority/Source/Library.rs",
 				),
 				Declare_Digest("Target/Knowledge.redb#DerivedStateAuthority"),
 			],
 
-			Run: ::StateAuthority::Check,
+			Run: ::StateAuthority::Gate::Check::Fn,
 		},
 		Gate::Struct {
 			Name: "BuildIntegralityCheck",

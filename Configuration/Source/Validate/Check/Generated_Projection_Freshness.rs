@@ -12,6 +12,10 @@
 //!   Element/Maintain/CodegenContract/Source/Contract/Families/Definition.rs
 //!   keep upstream spelling verbatim; no renamed propagation row may target a
 //!   pinned file/name pair.
+//! - Rename propagation rows come from `Manifest::Curated()` joined with a
+//!   fresh `Derivation::SourceInventory::Derive_Snapshot(Root)` snapshot
+//!   through `Migration::Rename::Propagation_Map`; snapshot or join failure
+//!   fails the propagation-consuming gates closed.
 //! - Generated projection freshness:
 //!   Element/Common/Configuration/Source/Generated/ Contract/CrossLanguage.rs
 //!   and the Element/Common/TypeScript/Generated/Contract/ CrossLanguage
@@ -261,7 +265,18 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Pins = Common::Notice::Migration::Rename::Upstream_Pins();
 
-	let Propagations = Common::Notice::Migration::Rename::Propagation_Map();
+	let Curated = Common::Notice::Migration::Manifest::Curated();
+
+	let Propagations = match crate::Derivation::SourceInventory::Derive_Snapshot(&Root)
+	{
+		Ok(Snapshot) => {
+			Common::Notice::Migration::Rename::Propagation_Map(
+				&Curated, &Snapshot,
+			)
+		},
+
+		Err(Why) => Err(Why),
+	};
 
 	let Definition_Path = "Element/Maintain/CodegenContract/Source/Contract/Families/Definition.rs";
 
@@ -269,30 +284,39 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		Ok(Text) => {
 			let Pin_Names = Upstream_Pin_Names(&Text);
 
-			let mut Pin_Errors = 0usize;
+			match &Propagations {
+				Ok(Propagations) => {
+					let mut Pin_Errors = 0usize;
 
-			for Name in &Pin_Names {
-				for Row in &Propagations {
-					let Body = &Row.Body;
+					for Name in &Pin_Names {
+						for Row in Propagations {
+							let Body = &Row.Body;
 
-					if Body.Renamed
-						&& !Body.Exempt
-						&& Body.OldPath == Definition_Path
-						&& Body.OldName == *Name
-						&& !Common::Notice::Migration::Rename::Is_Pinned(
-							&Pins,
-							&Body.OldPath,
-							&Body.OldName,
-						) {
-						Pin_Errors += 1;
+							if Body.Renamed
+								&& !Body.Exempt
+								&& Body.OldPath == Definition_Path
+								&& Body.OldName == *Name
+								&& !Common::Notice::Migration::Rename::Is_Pinned(
+									&Pins,
+									&Body.OldPath,
+									&Body.OldName,
+								) {
+								Pin_Errors += 1;
 
-						Out.Error("upstream-pin-exemption", &format!("Pin_Upstream '{Name}' in Definition.rs is renamed by manifest row {} to '{}' without a Pin_Upstream exemption", Row.NoticeID, Body.CanonicalName));
+								Out.Error("upstream-pin-exemption", &format!("Pin_Upstream '{Name}' in Definition.rs is renamed by manifest row {} to '{}' without a Pin_Upstream exemption", Row.NoticeID, Body.CanonicalName));
+							}
+						}
 					}
-				}
-			}
 
-			if Pin_Errors == 0 {
-				Out.Pass("upstream-pin-exemption", &format!("{} Pin_Upstream names keep upstream spelling verbatim (exempt from canonical rename)", Pin_Names.len()));
+					if Pin_Errors == 0 {
+						Out.Pass("upstream-pin-exemption", &format!("{} Pin_Upstream names keep upstream spelling verbatim (exempt from canonical rename)", Pin_Names.len()));
+					}
+				},
+
+				Err(Why) => Out.Error(
+					"upstream-pin-exemption",
+					&format!("migration propagation map: {Why}"),
+				),
 			}
 		},
 
@@ -317,7 +341,15 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 				})
 				.collect();
 
-			let Errors = Check_Schema_Names(&Names, &Propagations, &Pins);
+			let Errors = match &Propagations {
+				Ok(Propagations) => {
+					Check_Schema_Names(&Names, Propagations, &Pins)
+				},
+
+				Err(Why) => vec![format!(
+					"generated-projection-freshness: migration propagation map: {Why}"
+				)],
+			};
 
 			if Errors.is_empty() {
 				Out.Pass("schema-canonical-name", &format!("{} CodegenContract schema type names are canonical Land names (Pin_Upstream exemptions honored)", Names.len()));
@@ -405,14 +437,23 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		Err(Why) => Out.Error("schema-derive", &Why),
 	}
 
+	if let Err(Why) = &Propagations {
+		Out.Error(
+			"projection-canonical-name",
+			&format!(
+				"generated-projection-freshness: migration propagation map: {Why}"
+			),
+		);
+	}
+
 	for Path in [
 		"Element/Wind/Source/Types/Rest/Generated/base/common/uri.d.ts",
 		"Element/Sky/Source/Generated/DTO/SourceControlManagement.d.ts",
 	] {
-		match Read_Text(&Root, Path) {
-			Ok(Text) => {
+		match (&Propagations, Read_Text(&Root, Path)) {
+			(Ok(Propagations), Ok(Text)) => {
 				let Errors =
-					Check_Stale_Names(Path, &Text, &Propagations, &Pins);
+					Check_Stale_Names(Path, &Text, Propagations, &Pins);
 
 				if Errors.is_empty() {
 					Out.Pass(
@@ -428,7 +469,9 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 				}
 			},
 
-			Err(Why) => {
+			(_, Ok(_)) => {},
+
+			(_, Err(Why)) => {
 				Out.Error(
 					"projection-fresh",
 					&format!("'{Path}' is unreadable: {Why}"),

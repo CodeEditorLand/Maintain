@@ -33,7 +33,7 @@
 //! - `MUST` use the existing owners through the DAG: `Facts::Rest::Run`,
 //!   `Build::Order::Check`, `Facts::Ensure::Auto_Gated`,
 //!   `Codegen::Engine::All::Fn::Fn`, `Derivation::Catalog`,
-//!   `StateAuthority::Publish`, `Provenance::Run::Fn`,
+//!   `StateAuthority::Derived::Publish::Fn`, `Provenance::Run::Fn`,
 //!   `Store::Derived::Compact::Fn`, `Gate::Fn`,
 //!   `Implementation::Derive::Write::Fn` and `Manual::Run::Fn`.
 //! - Pre-Gate settle: the DAG `StoreCompact` node (grouped under the

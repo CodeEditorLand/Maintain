@@ -246,6 +246,31 @@ fn Baseline_Rejects_Tampered_Digest_And_Unknown_Category() {
 	);
 }
 
+#[test]
+fn Category_All_Labels_Parse_And_Tolerance_Are_Closed() {
+	let Expected = [
+		"generated-rust",
+		"generated-typescript",
+		"manifest",
+		"bundle",
+		"package",
+		"database",
+		"cache",
+	];
+
+	assert_eq!(super::Model::Category::All.len(), Expected.len());
+
+	for (Category, Label) in super::Model::Category::All.iter().zip(Expected) {
+		assert_eq!(Category.Label(), Label);
+
+		assert_eq!(super::Model::Category::Parse(Label), Some(*Category));
+
+		assert!(Category.Tolerance_Basis_Points() > 0);
+	}
+
+	assert_eq!(super::Model::Category::Parse("unknown-category"), None);
+}
+
 /// Decode the compact baseline projection back into owned entry rows.
 fn Decode_Entries(Text: &str) -> Vec<(String, String, u64)> {
 	let Between = |Start: &str, End: &str| -> String {

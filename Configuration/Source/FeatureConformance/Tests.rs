@@ -1254,3 +1254,39 @@ fn Fork_Scan_Reports_Parallel_Registry_And_Skips_Canonical_And_Scanner() {
 
 	let _ = std::fs::remove_dir_all(&Temp);
 }
+
+#[test]
+fn Model_Closed_Axis_Tables_Match_Labels_Parse_And_Order() {
+	assert_eq!(Plan::All(), [Plan::Legacy, Plan::Reactor]);
+
+	assert_eq!(
+		Plan::All().iter().map(|Each| Each.Label()).collect::<Vec<_>>(),
+		vec!["Legacy", "Reactor"]
+	);
+
+	let Flavors: Vec<&str> = FlavorEnum::All()
+		.iter()
+		.map(|Each| Each.Label())
+		.collect();
+
+	assert_eq!(
+		Flavors,
+		vec![
+			"Tauri",
+			"Electron",
+			"RestNode",
+			"RestBrowser",
+			"Headless",
+			"Embedded",
+			"Minimal",
+			"GroveWASMWorker",
+		]
+	);
+
+	assert_eq!(
+		FlavorEnum::Parse("GroveWASMWorker"),
+		Some(FlavorEnum::GroveWASMWorker)
+	);
+
+	assert_eq!(FlavorEnum::Parse("Grove"), None);
+}

@@ -27,79 +27,43 @@
 //!   `Evaluate` owns comparisons.
 
 /// One performance dimension.
-#[derive(
-	Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize,
-)]
-pub enum Dimension {
-	/// Complete cold build wall time.
+///
+/// One authored closed-family declaration; the kebab-case labels and
+/// `ALL` order come from the variant list.
+Common::Notice::Define_Closed_Enum!(
+	Dimension,
+	Labels = [
+		"cold-build",
+		"warm-build",
+		"incremental-change-to-package",
+		"startup",
+		"extension-activation",
+		"ipc-round-trip",
+		"peak-memory",
+		"generated-size",
+		"bundle-size"
+	],
 	Cold_Build,
-
-	/// Warm build wall time with current caches.
 	Warm_Build,
-
-	/// Incremental change-to-package wall time.
 	Incremental_Change_To_Package,
-
-	/// Packaged application startup latency.
 	Startup,
-
-	/// Extension-host extension activation latency.
 	Extension_Activation,
-
-	/// IPC round-trip latency.
 	IPC_Round_Trip,
-
-	/// Peak memory footprint.
 	Peak_Memory,
-
-	/// Generated artifact size.
 	Generated_Size,
-
-	/// Bundle size.
-	Bundle_Size,
-}
+	Bundle_Size
+);
 
 impl Dimension {
-	/// Canonical kebab-case label used in reports and text output.
-	pub fn As_Str(self) -> &'static str {
-		match self {
-			Dimension::Cold_Build => "cold-build",
-
-			Dimension::Warm_Build => "warm-build",
-
-			Dimension::Incremental_Change_To_Package => {
-				"incremental-change-to-package"
-			},
-
-			Dimension::Startup => "startup",
-
-			Dimension::Extension_Activation => "extension-activation",
-
-			Dimension::IPC_Round_Trip => "ipc-round-trip",
-
-			Dimension::Peak_Memory => "peak-memory",
-
-			Dimension::Generated_Size => "generated-size",
-
-			Dimension::Bundle_Size => "bundle-size",
-		}
-	}
-
 	/// Every dimension in catalog coverage order.
 	pub fn All() -> [Dimension; 9] {
-		[
-			Dimension::Cold_Build,
-			Dimension::Warm_Build,
-			Dimension::Incremental_Change_To_Package,
-			Dimension::Startup,
-			Dimension::Extension_Activation,
-			Dimension::IPC_Round_Trip,
-			Dimension::Peak_Memory,
-			Dimension::Generated_Size,
-			Dimension::Bundle_Size,
-		]
+		Self::ALL
+			.try_into()
+			.expect("nine performance dimensions in declared order")
 	}
 }
+
+const _: () = assert!(Dimension::ALL.len() == 9);
 
 /// Existing trace owner a benchmark row reads.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
