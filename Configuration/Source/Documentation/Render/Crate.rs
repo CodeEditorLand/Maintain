@@ -461,7 +461,7 @@ pub fn Identity(
 	};
 
 	let Configuration =
-		::Generator::Provenance::Digest::Configuration_Digest(&[
+		::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 			("stage", "maintain-documentation-crate"),
 			("tree", Element.Name.as_str()),
 			("crate", Crate.Name.as_str()),
@@ -489,7 +489,7 @@ pub fn Shared_Identity(
 	]);
 
 	let Configuration =
-		::Generator::Provenance::Digest::Configuration_Digest(&[
+		::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 			("stage", "maintain-documentation-shared"),
 			("tree", Element.Name.as_str()),
 			("rustdoc", Active),

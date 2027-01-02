@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Re-exports the shared depth primitives from `Style::Blank` so the Rust
-//!   scanner and the TypeScript scanner here read one rule.
+//! - Uses the shared depth primitives from `Style::Blank` (`Chain`, `Closing`,
+//!   `Insert`, `Scan`, `State`, `Step`) through path-qualified imports so the
+//!   Rust scanner and the TypeScript scanner here read one rule; no re-export
+//!   facade is kept.
 //! - `Rust` and `TypeScript` own only the file wrapper: extension check,
 //!   generated-file fence, read, transform and write-if-changed.
 //!
@@ -18,5 +20,3 @@
 pub mod Rust;
 
 pub mod TypeScript;
-
-pub use Style::Blank::{Chain, Closing, Insert, Scan, State, Step};

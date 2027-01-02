@@ -1,4 +1,4 @@
-//! # Runtime::Command::Supervise::Tests: a small deterministic policy for the decision tests
+// # Runtime::Command::Supervise::Tests: a small deterministic policy for the decision tests
 
 use std::time::Duration;
 

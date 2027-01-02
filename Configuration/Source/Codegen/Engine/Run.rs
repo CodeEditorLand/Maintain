@@ -17,11 +17,11 @@
 //!   file-section (`file#Selector`), directory or `Target/Knowledge.redb#...`
 //!   section outputs are missing or altered restores them from the shared
 //!   cache's verified content-addressed objects (sections through
-//!   `Provenance::Digest::Restore_Stage_Section`, which decodes, replaces and
+//!   `Provenance::Digest::Section::Restore_Stage::Fn`, which decodes, replaces and
 //!   re-verifies the typed derived kind) before re-checking; `DryRun` never
 //!   restores or writes. A miss runs the generator (which writes
 //!   write-if-changed) and records the declared outputs and their objects
-//!   (sections through `Provenance::Digest::Read_Stage_Section`) unless
+//!   (sections through `Provenance::Digest::Section::Read_Stage::Fn`) unless
 //!   `DryRun` is set. The configuration identity includes the declared output
 //!   list digest, so removing or adding a declared output misses and re-runs
 //!   the verb. On a successful miss, plain-file outputs recorded by the
@@ -123,7 +123,7 @@ pub fn Fn(
 			};
 
 			let Input_Digest =
-				::Generator::Provenance::Digest::Declared_Inputs_Digest(
+				::Generator::Provenance::Digest::Declared::Inputs_Digest::Fn(
 					LandRoot,
 					Generator.Inputs,
 				);
@@ -134,7 +134,7 @@ pub fn Fn(
 			let Outputs_Digest = Hosted::Stage::Digest_Parts(&Output_Refs);
 
 			let Configuration =
-				::Generator::Provenance::Digest::Configuration_Digest(&[
+				::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 					("stage", "maintain-codegen"),
 					("operation", Row.Name),
 					("schema", Generator.Schema),
@@ -158,7 +158,7 @@ pub fn Fn(
 						&Manager,
 						&Identity,
 						|Outputs| {
-							::Generator::Provenance::Digest::Declared_Outputs_Current(
+							::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 							LandRoot, Outputs,
 						)
 						},
@@ -171,12 +171,12 @@ pub fn Fn(
 						LandRoot,
 						&Identity,
 						|Outputs| {
-							::Generator::Provenance::Digest::Declared_Outputs_Current(
+							::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 							LandRoot, Outputs,
 						)
 						},
 						|Output, Bytes| {
-							::Generator::Provenance::Digest::Restore_Stage_Section(
+							::Generator::Provenance::Digest::Section::Restore_Stage::Fn(
 							LandRoot, Output, Bytes,
 						)
 						},
@@ -212,7 +212,7 @@ pub fn Fn(
 
 					if Outcome.is_ok() && !DryRun {
 						let Outputs =
-							::Generator::Provenance::Digest::Declared_Outputs(
+							::Generator::Provenance::Digest::Declared::Outputs::Fn(
 								LandRoot,
 								Generator.Outputs,
 							);
@@ -233,7 +233,7 @@ pub fn Fn(
 							&Identity,
 							&Marker,
 							|Output| {
-								::Generator::Provenance::Digest::Read_Stage_Section(
+								::Generator::Provenance::Digest::Section::Read_Stage::Fn(
 									LandRoot, Output,
 								)
 							},

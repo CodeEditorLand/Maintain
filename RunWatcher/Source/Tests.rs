@@ -1,4 +1,4 @@
-//! # Tests: one unique scratch Land root, removed at the end of the test
+// # Tests: one unique scratch Land root, removed at the end of the test
 
 use std::{
 	path::PathBuf,

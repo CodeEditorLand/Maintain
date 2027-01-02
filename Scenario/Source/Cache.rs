@@ -12,7 +12,7 @@
 //!   from the canonical definition JSON digest, sorted overrides and any
 //!   override-referenced existing file/directory tree digests, dry-run flag,
 //!   adapter and configuration digest through
-//!   `Generator::Provenance::Digest::Configuration_Digest`; no binary stamps,
+//!   `Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn`; no binary stamps,
 //!   mtimes or host-specific values.
 //! - `Run_Outcome(Land_Root, Definition, DryRun, Overrides, Body)`: probes a
 //!   verified pass; a hit replays the cached report and artifacts and skips
@@ -311,7 +311,7 @@ pub fn Identity(
 		false => "false",
 	};
 
-	let Configuration = Generator::Provenance::Digest::Configuration_Digest(&[
+	let Configuration = Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 		("stage", Stage),
 		("schema", Schema),
 		("name", Name.as_str()),

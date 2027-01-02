@@ -15,12 +15,12 @@
 //!   identity from `Declared::Identity` (the declared input list digest,
 //!   logical Rest fact row digests, serialized `InFlight`, registry owner
 //!   version and stage configuration), probes `Hosted::Stage::Cache` with
-//!   `Provenance::Digest::Declared_Outputs_Current` on
+//!   `Provenance::Digest::Declared::Outputs_Current::Fn` on
 //!   `Target/Knowledge.redb#DerivedImplementationState` before calling
 //!   `Derive::Fn::Fn`, and returns `Ok(0)` with telemetry
 //!   `Hit`/`Current`/`Changed:false` on a hit. On a write-path miss the
 //!   recorded section object is verified and restored through
-//!   `Provenance::Digest::Restore_Stage_Section` (decode, replace the typed
+//!   `Provenance::Digest::Section::Restore_Stage::Fn` (decode, replace the typed
 //!   kind, re-read and re-verify the section digest) before the derivation
 //!   runs; a miss runs the existing derivation and `Store::Derived::Replace`
 //!   and records the section bytes through `Record_With`; a missing or corrupt
@@ -289,12 +289,12 @@ pub fn Publish(LandRoot: &Path, InFlight: &[Flight]) -> Result<usize, String> {
 				LandRoot,
 				&Identity,
 				|Outputs| {
-					::Generator::Provenance::Digest::Declared_Outputs_Current(
+					::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 						LandRoot, Outputs,
 					)
 				},
 				|Output, Bytes| {
-					::Generator::Provenance::Digest::Restore_Stage_Section(
+					::Generator::Provenance::Digest::Section::Restore_Stage::Fn(
 						LandRoot, Output, Bytes,
 					)
 				},
@@ -355,7 +355,7 @@ pub fn Publish(LandRoot: &Path, InFlight: &[Flight]) -> Result<usize, String> {
 			let mut Output_Digest = None;
 
 			if Outcome.is_ok() {
-				let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
+				let Outputs = ::Generator::Provenance::Digest::Declared::Outputs::Fn(
 					LandRoot,
 					&[crate::Declared::Output],
 				);
@@ -375,7 +375,7 @@ pub fn Publish(LandRoot: &Path, InFlight: &[Flight]) -> Result<usize, String> {
 					&Identity,
 					&Marker,
 					|Output| {
-						::Generator::Provenance::Digest::Read_Stage_Section(
+						::Generator::Provenance::Digest::Section::Read_Stage::Fn(
 							LandRoot, Output,
 						)
 					},

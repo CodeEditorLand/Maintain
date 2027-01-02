@@ -120,4 +120,4 @@ pub fn Fn(Source: &str) -> String {
 	Out.join("\n")
 }
 
-use crate::Rule::Blank::{Insert, State, Step};
+use Style::Blank::{Insert, State, Step};

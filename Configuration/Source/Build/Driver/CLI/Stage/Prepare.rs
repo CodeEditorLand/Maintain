@@ -437,7 +437,7 @@ fn Rest_Stage_Identity(
 		.join("\n");
 
 	let Configuration =
-		::Generator::Provenance::Digest::Configuration_Digest(&[
+		::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 			("stage", "maintain-rest-tree"),
 			("product", Product),
 			("bundleMode", BundleMode),

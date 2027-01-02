@@ -22,14 +22,14 @@
 //!   serialized `InFlight` overlay, and the `Target/Knowledge.redb#Derived*`
 //!   surface, protocol and MainThreadProtocol row sections. File, tree,
 //!   directory and derived-section rows are classified and hashed through
-//!   `::Generator::Provenance::Digest::Input`.
+//!   `::Generator::Provenance::Digest::Declared::Input::Fn`.
 //! - `Generator()`: the owner version identity read from the typed registry row
 //!   `Maintain.Derive.Implementation` (`ID@Version@Schema`).
 //! - `Identity(LandRoot, InFlight)`: the `Hosted::Stage::Cache::Identity` for
 //!   the `Maintain.Implementation` publish stage: namespace
 //!   `maintain-implementation`, name `publish`, the registry generator
 //!   identity, the declared input digest and the stage configuration digest
-//!   (`::Generator::Provenance::Digest::Configuration_Digest` over the stage,
+//!   (`::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn` over the stage,
 //!   section and relevant `LAND_*`/`LandBuild*` environment).
 //!
 //! ## Limits
@@ -762,7 +762,7 @@ pub fn Input_Digest(
 
 			Kind::File | Kind::Tree | Kind::Directory => {
 				let Row =
-					::Generator::Provenance::Digest::Input(LandRoot, Each.Path);
+					::Generator::Provenance::Digest::Declared::Input::Fn(LandRoot, Each.Path);
 
 				Parts.push(format!(
 					"{}\t{}\t{}\t{}\t{}\t{}\t{}",
@@ -783,7 +783,7 @@ pub fn Input_Digest(
 	// digest its existence and content instead of repeating the family list.
 	for Family in ::DeriveDTO::DTO::Manifest::Family::Const {
 		let Row =
-			::Generator::Provenance::Digest::Input(LandRoot, Family.Source);
+			::Generator::Provenance::Digest::Declared::Input::Fn(LandRoot, Family.Source);
 
 		Parts.push(format!(
 			"dto-family-source\t{}\t{}\t{}\t{}\t{}",
@@ -812,7 +812,7 @@ pub fn Identity(
 	let Generator = Generator()?;
 
 	let Configuration =
-		::Generator::Provenance::Digest::Configuration_Digest(&[
+		::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 			("stage", "maintain-implementation-publish"),
 			("section", Output),
 		]);

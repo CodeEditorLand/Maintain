@@ -18,12 +18,12 @@
 //!   (`Declared::Identity`) from the single declared input list
 //!   (`Declared::All`, also used by `Derive::Fn` for its `Sources` and reads),
 //!   probes `Hosted::Stage::Cache` with
-//!   `::Generator::Provenance::Digest::Declared_Outputs_Current` on
+//!   `::Generator::Provenance::Digest::Declared::Outputs_Current::Fn` on
 //!   `Target/Knowledge.redb#DerivedImplementationState`, and skips the
 //!   derivation scan when the identity matches and the recorded output is
 //!   current (stage telemetry `Hit`/`Current`/`Changed:false`, `Ok(0)`). On a
 //!   write-path output-missing/changed miss the recorded section object is
-//!   verified and restored through `Provenance::Digest::Restore_Stage_Section`
+//!   verified and restored through `Provenance::Digest::Section::Restore_Stage::Fn`
 //!   before the derivation runs; a refused restore, cold, input-changed,
 //!   generator-changed or configuration-changed probe runs the derivation and
 //!   `Store::Derived::Replace` as before and records the marker and section

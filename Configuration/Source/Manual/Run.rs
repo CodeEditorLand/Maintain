@@ -141,7 +141,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool, Check: bool) -> Result<bool, String> {
 			)
 			.With_Input(&Input_Digest)
 			.With_Configuration(
-				&::Generator::Provenance::Digest::Configuration_Digest(&[
+				&::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 					("stage", "maintain-manual"),
 					("root", ::Manual::Paths::Root),
 				]),
@@ -154,7 +154,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool, Check: bool) -> Result<bool, String> {
 				LandRoot,
 				&Identity,
 				|Outputs| {
-					::Generator::Provenance::Digest::Declared_Outputs_Current(
+					::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 						LandRoot, Outputs,
 					)
 				},
@@ -193,7 +193,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool, Check: bool) -> Result<bool, String> {
 			let mut Output_Digest = None;
 
 			if Outcome.is_ok() {
-				let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
+				let Outputs = ::Generator::Provenance::Digest::Declared::Outputs::Fn(
 					LandRoot,
 					&[::Manual::Paths::Root],
 				);

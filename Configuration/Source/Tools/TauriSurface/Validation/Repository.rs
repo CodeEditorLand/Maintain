@@ -636,7 +636,7 @@ pub fn Fn(Root: &std::path::Path) -> Validation {
 
 						&Certificate_Generator(),
 
-						::Generator::Provenance::Digest::Resolve_Certificate_Row(
+						::Generator::Provenance::Digest::Certificate::Resolve_Certificate_Row::Fn(
 							&Fresh,
 
 							Root,

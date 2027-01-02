@@ -33,7 +33,7 @@ pub fn Fn(
 	let Policy_Digest = Hosted::Digest::Bytes::Fn(Policy.as_bytes());
 
 	let Configuration =
-		::Generator::Provenance::Digest::Configuration_Digest(&[
+		::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 			("stage", "maintain-documentation"),
 			("tree", Target.Name.as_str()),
 			("rustdoc", Active),

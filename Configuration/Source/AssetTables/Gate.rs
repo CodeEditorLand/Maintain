@@ -10,7 +10,7 @@
 //!   output scopes, derivation error findings and the certificate check through
 //!   `Hosted::Provenance::Emit` are verified in one place. The certificate
 //!   inputs are resolved through the shared
-//!   `Provenance::Digest::Resolve_Certificate_Row` resolver so store-backed
+//!   `Provenance::Digest::Certificate::Resolve_Certificate_Row::Fn` resolver so store-backed
 //!   sections verify against their typed rows.
 //! - `Validate(<LandRoot>) -> Result<Output, String>`: derives and checks the
 //!   invariants without comparing committed files.
@@ -69,7 +69,7 @@ pub fn Check(Root: &Path) -> Result<(), String> {
 			.With_Findings(&Outcome.Findings)
 			.With_Certificate(Render::Asset_Tables_Certificate_Path)
 			.With_Fresh_Certificate(Outcome.Certificate.clone()),
-		::Generator::Provenance::Digest::Resolve_Certificate_Row(
+		::Generator::Provenance::Digest::Certificate::Resolve_Certificate_Row::Fn(
 			&Outcome.Certificate,
 			Root,
 		),

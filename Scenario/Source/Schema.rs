@@ -461,7 +461,7 @@ pub fn Validate(Value: &Definition) -> Result<(), String> {
 
 		if let Some(Text) = Step.Arguments.get("invariants") {
 			if !Text.trim().is_empty() {
-				super::Conformance::Parse_List(Text).map_err(|Error| {
+				super::Conformance::Invariant::Parse_List::Fn(Text).map_err(|Error| {
 					format!(
 						"scenario {} step {} invariants: {Error}",
 						Value.ID, Step.ID

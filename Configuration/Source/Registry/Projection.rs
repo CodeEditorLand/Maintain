@@ -18,7 +18,7 @@
 //!   the `Maintain.Registry.Projection` stage: a current
 //!   `Target/Knowledge.redb#DerivedGenerationRegistry` section hits with
 //!   `Ok(false)`. On a write-path miss the recorded section object is verified
-//!   and restored through `Provenance::Digest::Restore_Stage_Section` before
+//!   and restored through `Provenance::Digest::Section::Restore_Stage::Fn` before
 //!   the body runs; a miss publishes and records the section bytes through
 //!   `Record_With`.
 //!
@@ -446,7 +446,7 @@ pub fn Publish(Root: &Path) -> Result<bool, String> {
 			)
 			.With_Input(&Input_Digest)
 			.With_Configuration(
-				&::Generator::Provenance::Digest::Configuration_Digest(&[
+				&::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 					("stage", "maintain-registry-projection"),
 					(
 						"section",
@@ -462,12 +462,12 @@ pub fn Publish(Root: &Path) -> Result<bool, String> {
 				Root,
 				&Identity,
 				|Outputs| {
-					::Generator::Provenance::Digest::Declared_Outputs_Current(
+					::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 						Root, Outputs,
 					)
 				},
 				|Output, Bytes| {
-					::Generator::Provenance::Digest::Restore_Stage_Section(
+					::Generator::Provenance::Digest::Section::Restore_Stage::Fn(
 						Root, Output, Bytes,
 					)
 				},
@@ -518,7 +518,7 @@ pub fn Publish(Root: &Path) -> Result<bool, String> {
 			let mut Output_Digest = None;
 
 			if Outcome.is_ok() {
-				let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
+				let Outputs = ::Generator::Provenance::Digest::Declared::Outputs::Fn(
 					Root,
 					&["Target/Knowledge.redb#DerivedGenerationRegistry"],
 				);
@@ -538,7 +538,7 @@ pub fn Publish(Root: &Path) -> Result<bool, String> {
 					&Identity,
 					&Marker,
 					|Output| {
-						::Generator::Provenance::Digest::Read_Stage_Section(
+						::Generator::Provenance::Digest::Section::Read_Stage::Fn(
 							Root, Output,
 						)
 					},

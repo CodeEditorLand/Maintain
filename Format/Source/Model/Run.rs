@@ -23,6 +23,12 @@
 //!   stderr and continues.
 //! - Does not record external program work in `Report.Outcomes`; only native
 //!   passes produce outcomes.
+//! - External programs (`rustfmt`, `prettier`, shell and Python formatters)
+//!   write files themselves; the post-pass `Scan::Targets` re-check refuses on
+//!   structural damage but cannot roll back a file already rewritten by an
+//!   external program. Native rules refuse before writing via `Integrity::Guard`;
+//!   a bounded pre-buffer/restore around external writes remains an owner
+//!   follow-up.
 //!
 //! Because: the order is the ported one; a program that reads a file with a
 //! carriage return may write it back, so line endings are normalised first,

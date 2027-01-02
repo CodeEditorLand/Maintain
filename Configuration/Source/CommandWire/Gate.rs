@@ -8,7 +8,7 @@
 //!   engine: the generated artifacts (Rust module and certificate), owned
 //!   output scope, derivation error findings and the certificate check through
 //!   `Hosted::Provenance::Emit` are verified in one place. The shared
-//!   `Provenance::Digest::Resolve_Certificate_Row` resolver handles
+//!   `Provenance::Digest::Certificate::Resolve_Certificate_Row::Fn` resolver handles
 //!   generator-owned certificate input rows.
 //! - `Check` also refuses generated-vs-authored row-count drift: the committed
 //!   module's declared `COUNT` values must equal the derived table row counts
@@ -82,7 +82,7 @@ pub fn Check(Root: &Path) -> Result<(), String> {
 			.With_Findings(&Outcome.Findings)
 			.With_Certificate(Render::Certificate_Path)
 			.With_Fresh_Certificate(Outcome.Certificate.clone()),
-		::Generator::Provenance::Digest::Resolve_Certificate_Row(
+		::Generator::Provenance::Digest::Certificate::Resolve_Certificate_Row::Fn(
 			&Outcome.Certificate,
 			Root,
 		),

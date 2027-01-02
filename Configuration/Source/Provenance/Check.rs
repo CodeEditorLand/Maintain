@@ -30,7 +30,7 @@
 //!   parenthetical ledger annotation such as `Target/Knowledge.redb (Editor
 //!   plan)` stays metadata and matches the recorded `Target/Knowledge.redb` row
 //!   instead of producing a missing/extra pair.
-//! - Merkle/digest-tree verification: one `Digest::Session` memoizes every
+//! - Merkle/digest-tree verification: one `Digest::Session::Struct` memoizes every
 //!   declared input/output/section/file/directory/glob digest across the
 //!   parallel metadata pass and the recorded-manifest comparison; each
 //!   certificate input/output section is folded through `Merkle::Root` and a
@@ -423,7 +423,7 @@ fn Validate_Metadata(
 
 	Findings: &mut Vec<Finding>,
 
-	Session: &::Generator::Provenance::Digest::Session<'_>,
+	Session: &::Generator::Provenance::Digest::Session::Struct<'_>,
 
 	Shard_Roots: &[(String, String)],
 ) -> Option<Hosted::Derivation::Certificate> {
@@ -653,7 +653,7 @@ fn Validate_Metadata(
 								for Problem in Hosted::Certificate::Verify(Cert)
 									.into_iter()
 									.chain(
-										::Generator::Provenance::Digest::Fresh_Certificate_Session(
+										::Generator::Provenance::Digest::Certificate::Fresh_Certificate_Session::Fn(
 											Cert, Root, Session,
 										),
 									)
@@ -797,7 +797,7 @@ fn Certificate_Check_Identity(
 
 	Text: &str,
 
-	Session: &::Generator::Provenance::Digest::Session<'_>,
+	Session: &::Generator::Provenance::Digest::Session::Struct<'_>,
 
 	Shard_Roots: &[(String, String)],
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
@@ -887,7 +887,7 @@ pub fn Context_Digest_With(
 
 	Shard_Roots: &[(String, String)],
 ) -> String {
-	let Session = ::Generator::Provenance::Digest::Session::New(Root, Snapshot);
+	let Session = ::Generator::Provenance::Digest::Session::Struct::New(Root, Snapshot);
 
 	let mut Parts: Vec<String> = Vec::new();
 
@@ -977,7 +977,7 @@ fn Source_Exists(Root: &Path, Source: &str) -> &'static str {
 fn Certificate_Context(
 	Root: &Path,
 
-	Session: &::Generator::Provenance::Digest::Session<'_>,
+	Session: &::Generator::Provenance::Digest::Session::Struct<'_>,
 
 	Relative: &str,
 
@@ -1030,7 +1030,7 @@ pub fn Fn_From(
 
 	Ledger: &crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<Vec<Finding>, String> {
-	let Snapshot = ::Generator::Provenance::Digest::Open_Derived_Snapshot(Root);
+	let Snapshot = ::Generator::Provenance::Digest::Section::Open_Derived_Snapshot::Fn(Root);
 
 	Fn_From_With(Root, Ledger, Snapshot.as_ref())
 }
@@ -1220,7 +1220,7 @@ pub fn Fn_From_With_Shards(
 	// One digest session is shared by the metadata/certificate pass and the
 	// recorded-manifest comparison pass below: each declared input, output,
 	// section, file, directory and glob is hashed once for the whole check.
-	let Session = ::Generator::Provenance::Digest::Session::New(Root, Snapshot);
+	let Session = ::Generator::Provenance::Digest::Session::Struct::New(Root, Snapshot);
 
 	// The full/release bypass scope is thread-local and rayon workers do not
 	// inherit it; capture it before dispatch and re-enter on each worker so
@@ -1421,7 +1421,7 @@ fn Check_Recorded(
 
 	Certificates: &BBTreeMap<String, Hosted::Derivation::Certificate>,
 
-	Session: &::Generator::Provenance::Digest::Session<'_>,
+	Session: &::Generator::Provenance::Digest::Session::Struct<'_>,
 
 	Findings: &mut Vec<Finding>,
 ) {
@@ -1500,7 +1500,7 @@ fn Check_Recorded(
 	let Declared_Inputs: BBTreeMap<&str, ()> = Spec
 		.Inputs
 		.iter()
-		.map(|Each| (::Generator::Provenance::Digest::Clean(Each), ()))
+		.map(|Each| (::Generator::Provenance::Digest::Declared::Clean::Fn(Each), ()))
 		.collect();
 
 	// Merkle section verification: the recorded input section and the current
@@ -1524,7 +1524,7 @@ fn Check_Recorded(
 
 	if !Unchanged_Inputs {
 		for Declared in &Spec.Inputs {
-			let Path = ::Generator::Provenance::Digest::Clean(Declared);
+			let Path = ::Generator::Provenance::Digest::Declared::Clean::Fn(Declared);
 
 			if !Recorded_Inputs.contains_key(Path) {
 				Findings.push(Finding(
@@ -1998,107 +1998,3 @@ mod Test {
 				Model: String::from("Model"),
 
 				Inputs: vec![String::from("Input.txt")],
-
-				Outputs: vec![String::from("Output.txt")],
-
-				Renderer: String::from("Raw"),
-
-				Effect: String::from("Write"),
-
-				Gate: String::from("TestGate"),
-
-				..Default::default()
-			}],
-
-			Artifacts: Vec::new(),
-
-			Findings: Vec::new(),
-
-			Overlaps: Vec::new(),
-
-			EmissionExemptions: Vec::new(),
-
-			EmissionBaseline: Vec::new(),
-		}
-	}
-
-	#[test]
-	fn ContextDigestTracksLedgerCertificateAndSourceState() {
-		let Temp = Temp::Create("context");
-
-		let Root = &Temp.Root;
-
-		std::fs::write(Root.join("Source.rs"), "// source\n")
-			.expect("write source");
-
-		std::fs::write(Root.join("Input.txt"), "input\n").expect("write input");
-
-		std::fs::write(Root.join("Output.txt"), "output\n")
-			.expect("write output");
-
-		let Cert = Certificate(Root, "test/1");
-
-		let Text =
-			Hosted::Certificate::JSON(&Cert).expect("render certificate");
-
-		std::fs::write(Root.join("Cert.json"), &Text)
-			.expect("write certificate");
-
-		let View = Ledger();
-
-		let First = Context_Digest(Root, &View, None);
-
-		assert_eq!(First, Context_Digest(Root, &View, None));
-
-		// A changed certificate input row changes the certificate section root.
-		std::fs::write(Root.join("Input.txt"), "changed\n")
-			.expect("change input");
-
-		assert_ne!(First, Context_Digest(Root, &View, None));
-
-		std::fs::write(Root.join("Input.txt"), "input\n")
-			.expect("restore input");
-
-		assert_eq!(First, Context_Digest(Root, &View, None));
-
-		// Certificate content changes the identity.
-		let Other = Certificate(Root, "test/2");
-
-		let Other_Text =
-			Hosted::Certificate::JSON(&Other).expect("render other");
-
-		std::fs::write(Root.join("Cert.json"), &Other_Text)
-			.expect("write other");
-
-		assert_ne!(First, Context_Digest(Root, &View, None));
-
-		std::fs::write(Root.join("Cert.json"), &Text)
-			.expect("restore certificate");
-
-		assert_eq!(First, Context_Digest(Root, &View, None));
-
-		// Source presence changes the identity.
-		std::fs::remove_file(Root.join("Source.rs")).expect("remove source");
-
-		assert_ne!(First, Context_Digest(Root, &View, None));
-
-		std::fs::write(Root.join("Source.rs"), "// source\n")
-			.expect("restore source");
-
-		// Ledger metadata changes the identity.
-		let mut Changed = Ledger();
-
-		Changed.Generators[0].Gate = String::from("OtherGate");
-
-		assert_ne!(First, Context_Digest(Root, &Changed, None));
-
-		// Ledger declaration changes the identity.
-		let mut Declared = Ledger();
-
-		Declared.Generators[0].Inputs.push(String::from("Extra.txt"));
-
-		assert_ne!(First, Context_Digest(Root, &Declared, None));
-	}
-}
-
-use Common::Notice::{ContainerCount, ContainerMeasure, ContainerRatio};

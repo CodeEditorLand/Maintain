@@ -298,7 +298,7 @@ fn Run_Check(Root: &Path) -> Run_Result {
 		// Read the check findings and the stored manifest through one verified
 		// Store::Derived read transaction.
 		let Snapshot =
-			::Generator::Provenance::Digest::Open_Derived_Snapshot(Root);
+			::Generator::Provenance::Digest::Section::Open_Derived_Snapshot::Fn(Root);
 
 		let Stored = super::Manifest::Read_With(Root, Snapshot.as_ref()).ok();
 
@@ -515,7 +515,7 @@ fn Run_Write(Root: &Path) -> Run_Result {
 	)
 	.With_Input(&Input_Digest)
 	.With_Configuration(
-		&::Generator::Provenance::Digest::Configuration_Digest(&[
+		&::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 			("stage", Stage_Namespace),
 			("schema", Contract::Manifest_Schema),
 			("domain", Contract::Domain_ID),
@@ -529,12 +529,12 @@ fn Run_Write(Root: &Path) -> Run_Result {
 		Root,
 		&Identity,
 		|Outputs| {
-			::Generator::Provenance::Digest::Declared_Outputs_Current(
+			::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 				Root, Outputs,
 			)
 		},
 		|Output, Bytes| {
-			::Generator::Provenance::Digest::Restore_Stage_Section(
+			::Generator::Provenance::Digest::Section::Restore_Stage::Fn(
 				Root, Output, Bytes,
 			)
 		},
@@ -689,7 +689,7 @@ fn Run_Write(Root: &Path) -> Run_Result {
 	};
 
 	let Outputs =
-		::Generator::Provenance::Digest::Declared_Outputs(Root, Stage_Outputs);
+		::Generator::Provenance::Digest::Declared::Outputs::Fn(Root, Stage_Outputs);
 
 	let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
@@ -706,7 +706,7 @@ fn Run_Write(Root: &Path) -> Run_Result {
 		&Identity,
 		&Marker,
 		|Output| {
-			::Generator::Provenance::Digest::Read_Stage_Section(Root, Output)
+			::Generator::Provenance::Digest::Section::Read_Stage::Fn(Root, Output)
 		},
 	);
 

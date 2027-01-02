@@ -323,4 +323,4 @@ mod Tests {
 	}
 }
 
-use crate::Rule::Blank::Scan;
+use Style::Blank::Scan;

@@ -9,7 +9,7 @@
 //!   listed in `Inputs`.
 //! - `Fingerprint` digests the canonical derived-row digest and byte length of
 //!   the typed evidence plus every declared source through
-//!   `Provenance::Digest::Input` (the ReactorConformance `.rs` tree and the
+//!   `Provenance::Digest::Declared::Input::Fn` (the ReactorConformance `.rs` tree and the
 //!   Reactor conformance contract as `Glob` rows); any row or
 //!   conformance-source change changes the key.
 //! - `Derive` reads the typed rows, validates their shape and conformance
@@ -838,7 +838,7 @@ impl DerivationDomain for Domain {
 
 		Fp.U64(Evidence.Bytes);
 
-		for Row in ::Generator::Provenance::Digest::Inputs(&Input.Root, Inputs)
+		for Row in ::Generator::Provenance::Digest::Declared::Inputs::Fn(&Input.Root, Inputs)
 		{
 			if Row.Kind == "Missing" || Row.SHA256.is_empty() {
 				return Err(Error::Input(
@@ -972,7 +972,7 @@ impl DerivationDomain for Domain {
 pub fn Stamp(Root: &Path, Output: &Output, Certificate: &mut Certificate) {
 	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
 
-	Certificate.Inputs = ::Generator::Provenance::Digest::Inputs(Root, Inputs);
+	Certificate.Inputs = ::Generator::Provenance::Digest::Declared::Inputs::Fn(Root, Inputs);
 
 	Certificate.Outputs = Vec::new();
 

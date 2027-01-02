@@ -982,7 +982,7 @@ fn Evaluates_Conformance_Invariants() {
 		}),
 	);
 
-	let Statusbar_Rules = Conformance::Parse_List(
+	let Statusbar_Rules = Conformance::Invariant::Parse_List::Fn(
 		r#"[
 			{"id":"prettier.once","kind":"status-item-once","observation":"statusbar","itemId":"prettier.status","text":"Prettier","ariaContains":"check","codiconContains":"codicon-check","requireVisible":true},
 			{"id":"duplicates","kind":"statusbar-duplicates-absent","observation":"statusbar"}
@@ -990,7 +990,7 @@ fn Evaluates_Conformance_Invariants() {
 	)
 	.expect("statusbar invariants parse");
 
-	let Statusbar = Conformance::Evaluate_Outcome(
+	let Statusbar = Conformance::Outcome::Evaluate_Outcome::Fn(
 		&Observations,
 		&Statusbar_Rules,
 		"test",
@@ -1001,7 +1001,7 @@ fn Evaluates_Conformance_Invariants() {
 		Statusbar.Verdict,
 		"PASS",
 		"{}",
-		Conformance::Summary_Text(&Statusbar)
+		Conformance::Outcome::Summary_Text::Fn(&Statusbar)
 	);
 
 	Observations.insert(
@@ -1015,7 +1015,7 @@ fn Evaluates_Conformance_Invariants() {
 		}),
 	);
 
-	let Duplicate = Conformance::Evaluate_Outcome(
+	let Duplicate = Conformance::Outcome::Evaluate_Outcome::Fn(
 		&Observations,
 		&Statusbar_Rules,
 		"test",
@@ -1060,7 +1060,7 @@ fn Evaluates_Conformance_Invariants() {
 		}),
 	);
 
-	let SCM_Rules = Conformance::Parse_List(
+	let SCM_Rules = Conformance::Invariant::Parse_List::Fn(
 		r#"[
 			{"id":"provider.once","kind":"scm-provider-once","observation":"scm"},
 			{"id":"rows.match-git","kind":"scm-rows-match-git","observation":"scm","gitObservation":"git"}
@@ -1069,9 +1069,9 @@ fn Evaluates_Conformance_Invariants() {
 	.expect("scm invariants parse");
 
 	let SCM =
-		Conformance::Evaluate_Outcome(&Observations, &SCM_Rules, "test", "scm");
+		Conformance::Outcome::Evaluate_Outcome::Fn(&Observations, &SCM_Rules, "test", "scm");
 
-	assert_eq!(SCM.Verdict, "PASS", "{}", Conformance::Summary_Text(&SCM));
+	assert_eq!(SCM.Verdict, "PASS", "{}", Conformance::Outcome::Summary_Text::Fn(&SCM));
 
 	Observations.insert(
 		String::from("scm"),
@@ -1097,7 +1097,7 @@ fn Evaluates_Conformance_Invariants() {
 	);
 
 	let Bad_SCM =
-		Conformance::Evaluate_Outcome(&Observations, &SCM_Rules, "test", "scm");
+		Conformance::Outcome::Evaluate_Outcome::Fn(&Observations, &SCM_Rules, "test", "scm");
 
 	assert_eq!(Bad_SCM.Verdict, "FAIL");
 
@@ -1117,13 +1117,13 @@ fn Evaluates_Conformance_Invariants() {
 		}),
 	);
 
-	let Edit_Rules = Conformance::Parse_List(
+	let Edit_Rules = Conformance::Invariant::Parse_List::Fn(
 		r#"[{"id":"edit.once","kind":"edit-once","observation":"actual","marker":"MARK","expectedText":"MARKbase\n"}]"#,
 	)
 	.expect("edit invariant parses");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(
+		Conformance::Outcome::Evaluate_Outcome::Fn(
 			&Observations,
 			&Edit_Rules,
 			"test",
@@ -1147,7 +1147,7 @@ fn Evaluates_Conformance_Invariants() {
 	);
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(
+		Conformance::Outcome::Evaluate_Outcome::Fn(
 			&Observations,
 			&Edit_Rules,
 			"test",
@@ -1170,13 +1170,13 @@ fn Evaluates_Conformance_Invariants() {
 		}),
 	);
 
-	let Format_Rules = Conformance::Parse_List(
+	let Format_Rules = Conformance::Invariant::Parse_List::Fn(
 		r#"[{"id":"format.once","kind":"format-once","observation":"actual","expectedText":"const value = 1;\n"}]"#,
 	)
 	.expect("format invariant parses");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(
+		Conformance::Outcome::Evaluate_Outcome::Fn(
 			&Observations,
 			&Format_Rules,
 			"test",
@@ -1200,7 +1200,7 @@ fn Evaluates_Conformance_Invariants() {
 	);
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(
+		Conformance::Outcome::Evaluate_Outcome::Fn(
 			&Observations,
 			&Format_Rules,
 			"test",
@@ -1229,7 +1229,7 @@ fn Evaluates_Conformance_Invariants() {
 		json!({"ledger": [{"command": "land.conformance.record"}], "registeredCommands": ["land.conformance.record"]}),
 	);
 
-	let Once_Rules = Conformance::Parse_List(
+	let Once_Rules = Conformance::Invariant::Parse_List::Fn(
 		r#"[
 			{"id":"toast.once","kind":"toast-once-per-request","observation":"notifications","messageContains":"LAND_CONFORMANCE_TOAST"},
 			{"id":"dialog.once","kind":"dialog-once-per-request","observation":"dialogs","titleContains":"LAND_CONFORMANCE_DIALOG"},
@@ -1239,7 +1239,7 @@ fn Evaluates_Conformance_Invariants() {
 	.expect("once invariants parse");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(
+		Conformance::Outcome::Evaluate_Outcome::Fn(
 			&Observations,
 			&Once_Rules,
 			"test",
@@ -1267,7 +1267,7 @@ fn Evaluates_Conformance_Invariants() {
 		json!({"ledger": [{"command": "land.conformance.record"}, {"command": "land.conformance.record"}], "registeredCommands": ["land.conformance.record"]}),
 	);
 
-	let Bad_Once = Conformance::Evaluate_Outcome(
+	let Bad_Once = Conformance::Outcome::Evaluate_Outcome::Fn(
 		&Observations,
 		&Once_Rules,
 		"test",
@@ -1309,13 +1309,13 @@ fn Evaluates_Conformance_Invariants() {
 		json!({"languageFeaturesPresent": true, "registries": Registries}),
 	);
 
-	let Language_Rules = Conformance::Parse_List(
+	let Language_Rules = Conformance::Invariant::Parse_List::Fn(
 		r#"[{"id":"language.unique","kind":"language-providers-unique","observation":"language-providers"}]"#,
 	)
 	.expect("language invariant parses");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(
+		Conformance::Outcome::Evaluate_Outcome::Fn(
 			&Observations,
 			&Language_Rules,
 			"test",
@@ -1342,7 +1342,7 @@ fn Evaluates_Conformance_Invariants() {
 	);
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(
+		Conformance::Outcome::Evaluate_Outcome::Fn(
 			&Observations,
 			&Language_Rules,
 			"test",
@@ -1372,13 +1372,13 @@ fn Evaluates_Conformance_Invariants() {
 		}),
 	);
 
-	let Log_Rules = Conformance::Parse_List(
+	let Log_Rules = Conformance::Invariant::Parse_List::Fn(
 		r#"[{"id":"log.clean","kind":"extension-host-clean","observation":"log","requirePrettierActivated":true}]"#,
 	)
 	.expect("log invariant parses");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(&Observations, &Log_Rules, "test", "log")
+		Conformance::Outcome::Evaluate_Outcome::Fn(&Observations, &Log_Rules, "test", "log")
 			.Verdict,
 		"PASS"
 	);
@@ -1402,7 +1402,7 @@ fn Evaluates_Conformance_Invariants() {
 	);
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(&Observations, &Log_Rules, "test", "log")
+		Conformance::Outcome::Evaluate_Outcome::Fn(&Observations, &Log_Rules, "test", "log")
 			.Verdict,
 		"FAIL"
 	);
@@ -1420,13 +1420,13 @@ fn Evaluates_Conformance_Invariants() {
 		json!({"cachedPaths": [], "porcelain": [{"indexStatus": " ", "path": "src/app.js", "worktreeStatus": "M"}]}),
 	);
 
-	let Round_Trip = Conformance::Parse_List(
+	let Round_Trip = Conformance::Invariant::Parse_List::Fn(
 		r#"[{"id":"git.roundtrip","kind":"git-action-round-trip","stageObservation":"stage","unstageObservation":"unstage","path":"src/app.js","worktreeStatus":"M"}]"#,
 	)
 	.expect("round-trip invariant parses");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(
+		Conformance::Outcome::Evaluate_Outcome::Fn(
 			&Observations,
 			&Round_Trip,
 			"test",
@@ -1443,7 +1443,7 @@ fn Evaluates_Conformance_Invariants() {
 	);
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(
+		Conformance::Outcome::Evaluate_Outcome::Fn(
 			&Observations,
 			&Round_Trip,
 			"test",
@@ -1476,13 +1476,13 @@ fn Evaluates_Conformance_Invariants() {
 		json!({"effectiveExtensionRoot": "C:\\run\\profile-snapshot\\extensions"}),
 	);
 
-	let Binding_Rules = Conformance::Parse_List(
+	let Binding_Rules = Conformance::Invariant::Parse_List::Fn(
 		r#"[{"id":"package.binding","kind":"package-binding","expectedSHA256":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789","expectedExtensionRoot":"c:/run/profile-snapshot/extensions","requirePrettier":true,"requireLaunch":false}]"#,
 	)
 	.expect("binding invariant parses");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(
+		Conformance::Outcome::Evaluate_Outcome::Fn(
 			&Observations,
 			&Binding_Rules,
 			"test",
@@ -1492,12 +1492,12 @@ fn Evaluates_Conformance_Invariants() {
 		"PASS"
 	);
 
-	let Bad_Binding_Rules = Conformance::Parse_List(
+	let Bad_Binding_Rules = Conformance::Invariant::Parse_List::Fn(
 		r#"[{"id":"package.binding","kind":"package-binding","expectedSHA256":"FFFF","expectedPID":42,"expectedExtensionRoot":"C:\\other","requirePrettier":true,"requireLaunch":true}]"#,
 	)
 	.expect("bad binding invariant parses");
 
-	let Bad_Binding = Conformance::Evaluate_Outcome(
+	let Bad_Binding = Conformance::Outcome::Evaluate_Outcome::Fn(
 		&Observations,
 		&Bad_Binding_Rules,
 		"test",
@@ -1539,13 +1539,13 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 		}),
 	);
 
-	let Statusbar_Rules = Conformance::Parse_List(
+	let Statusbar_Rules = Conformance::Invariant::Parse_List::Fn(
 		r#"[{"id":"prettier.once","kind":"status-item-once","observation":"statusbar","itemId":"prettier.status","text":"Prettier","ariaContains":"check","ariaEquals":"check Prettier","codiconContains":"codicon-check","requireVisible":true}]"#,
 	)
 	.expect("exact aria invariant parses");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(
+		Conformance::Outcome::Evaluate_Outcome::Fn(
 			&Observations,
 			&Statusbar_Rules,
 			"test",
@@ -1570,7 +1570,7 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 	);
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(
+		Conformance::Outcome::Evaluate_Outcome::Fn(
 			&Observations,
 			&Statusbar_Rules,
 			"test",
@@ -1615,12 +1615,12 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 		}),
 	);
 
-	let Rows_Rules = Conformance::Parse_List(
+	let Rows_Rules = Conformance::Invariant::Parse_List::Fn(
 		r#"[{"id":"rows.match-git","kind":"scm-rows-match-git","observation":"scm","gitObservation":"git"}]"#,
 	)
 	.expect("row multiset invariant parses");
 
-	let Duplicate_Rows = Conformance::Evaluate_Outcome(
+	let Duplicate_Rows = Conformance::Outcome::Evaluate_Outcome::Fn(
 		&Observations,
 		&Rows_Rules,
 		"test",
@@ -1648,7 +1648,7 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 		}),
 	);
 
-	let Effect_Rules = Conformance::Parse_List(
+	let Effect_Rules = Conformance::Invariant::Parse_List::Fn(
 		r#"[
 			{"id":"edit.once","kind":"effect-once-per-request","observation":"effects","effectKind":"EditApplied","requestId":"r1"},
 			{"id":"toast.once","kind":"effect-once-per-request","observation":"effects","effectKind":"Toast","requestId":"r1"},
@@ -1658,7 +1658,7 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 	.expect("effect invariants parse");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(
+		Conformance::Outcome::Evaluate_Outcome::Fn(
 			&Observations,
 			&Effect_Rules,
 			"test",
@@ -1681,7 +1681,7 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 		}),
 	);
 
-	let Bad_Effects = Conformance::Evaluate_Outcome(
+	let Bad_Effects = Conformance::Outcome::Evaluate_Outcome::Fn(
 		&Observations,
 		&Effect_Rules,
 		"test",
@@ -1722,13 +1722,13 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 		}),
 	);
 
-	let Binding_Rules = Conformance::Parse_List(
+	let Binding_Rules = Conformance::Invariant::Parse_List::Fn(
 		r#"[{"id":"package.binding","kind":"package-binding","expectedSHA256":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789","expectedPID":4242,"expectedExtensionRoot":"c:/run/extensions","requirePrettier":true,"requireLaunch":true}]"#,
 	)
 	.expect("nested binding invariant parses");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(
+		Conformance::Outcome::Evaluate_Outcome::Fn(
 			&Nested,
 			&Binding_Rules,
 			"test",

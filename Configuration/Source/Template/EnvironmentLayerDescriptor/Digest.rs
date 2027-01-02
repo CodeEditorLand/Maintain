@@ -7,7 +7,7 @@
 //!   semantics change.
 //! - `Source(LandRoot) -> String`: semantic digest over the descriptor module
 //!   directory and its barrel file through
-//!   `Generator::Provenance::Digest::Declared_Inputs_Digest`, so any authored
+//!   `Generator::Provenance::Digest::Declared::Inputs_Digest::Fn`, so any authored
 //!   env key, value, inventory row, alias or renderer change invalidates every
 //!   projected output slot.
 //!
@@ -22,7 +22,7 @@ pub const Version: &str = "Maintain.Template.EnvironmentLayerDescriptor@1";
 
 /// Semantic digest of the descriptor sources under `LandRoot`.
 pub fn Source(LandRoot: &Path) -> String {
-	::Generator::Provenance::Digest::Declared_Inputs_Digest(
+	::Generator::Provenance::Digest::Declared::Inputs_Digest::Fn(
 		LandRoot,
 		&[
 			"Element/Maintain/Configuration/Source/Template/EnvironmentLayerDescriptor.rs",

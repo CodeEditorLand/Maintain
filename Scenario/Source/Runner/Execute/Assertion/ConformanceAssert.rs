@@ -20,7 +20,7 @@ pub(in crate::Runner) fn Fn(
 ) -> Outcome {
 	let Invariants = match Arg(Step, Context, "invariants") {
 		Some(Text) if !Text.trim().is_empty() => {
-			match Conformance::Parse_List(&Text) {
+			match Conformance::Invariant::Parse_List::Fn(&Text) {
 				Ok(Rules) => Rules,
 
 				Err(Error_Text) => return Error(Error_Text),
@@ -51,7 +51,7 @@ pub(in crate::Runner) fn Fn(
 		}
 	}
 
-	let Outcome = Conformance::Evaluate_Outcome(
+	let Outcome = Conformance::Outcome::Evaluate_Outcome::Fn(
 		&Observations,
 		&Invariants,
 		&State.Scenario_ID,
@@ -60,7 +60,7 @@ pub(in crate::Runner) fn Fn(
 
 	let Passed = Outcome.Summary.Failed == 0;
 
-	let Detail = Conformance::Summary_Text(&Outcome);
+	let Detail = Conformance::Outcome::Summary_Text::Fn(&Outcome);
 
 	State.Outcomes.push(Outcome.clone());
 

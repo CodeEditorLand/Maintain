@@ -1071,13 +1071,13 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	);
 
 	assert!(
-		::Generator::Provenance::Digest::Fresh_Certificate(
+		::Generator::Provenance::Digest::Certificate::Fresh_Certificate::Fn(
 			&First.Certificate,
 			&Root
 		)
 		.is_empty(),
 		"{:?}",
-		::Generator::Provenance::Digest::Fresh_Certificate(
+		::Generator::Provenance::Digest::Certificate::Fresh_Certificate::Fn(
 			&First.Certificate,
 			&Root
 		)
@@ -1132,13 +1132,13 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	}));
 
 	assert!(
-		::Generator::Provenance::Digest::Fresh_Certificate(
+		::Generator::Provenance::Digest::Certificate::Fresh_Certificate::Fn(
 			&Appeared.Certificate,
 			&Root
 		)
 		.is_empty(),
 		"{:?}",
-		::Generator::Provenance::Digest::Fresh_Certificate(
+		::Generator::Provenance::Digest::Certificate::Fresh_Certificate::Fn(
 			&Appeared.Certificate,
 			&Root
 		)

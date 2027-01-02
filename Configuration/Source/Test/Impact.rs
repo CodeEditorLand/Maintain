@@ -48,12 +48,12 @@
 //!   - the test digest: suite kind, name, path, target and filters folded into
 //!     `Validate::Incremental::Generator_Digest`'s semantic generator slot;
 //!   - the input digest: the test file/project row of
-//!     `Generator::Provenance::Digest::Input`; for TypeScript checks the
+//!     `Generator::Provenance::Digest::Declared::Input::Fn`; for TypeScript checks the
 //!     nearest ancestor `tsconfig.json` row is folded in as the project digest,
 //!     so changing the script file, its tsconfig or adding a tsconfig where
 //!     none existed invalidates the cached typecheck;
 //!   - the owner digest: the package/owner tree row of
-//!     `Generator::Provenance::Digest::Input`;
+//!     `Generator::Provenance::Digest::Declared::Input::Fn`;
 //!   - the configuration digest: kind, check mode and filters through
 //!     `Validate::Incremental::Configuration_Digest`.
 //!   A cache hit skips only a prior pass on the exact same digests; a miss

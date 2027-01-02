@@ -3,9 +3,15 @@
 //! ## Contract
 //!
 //! - `Fn(Text) -> Result<(), String>`: inspect the trailing closing-delimiter-only
-//!   lines at the end of a source and refuse a suspicious appended tail: four or
-//!   more trailing closing-only lines, or two or more trailing closing-only lines
-//!   of which at least two are unindented (column zero).
+//!   lines at the end of a source and refuse a suspicious appended tail: two or
+//!   more unindented (column zero) trailing closing-only lines. Indented
+//!   closing-only lines end healthy multi-line literals, arrays and tables, so a
+//!   run of closing-only lines is suspicious only through its unindented lines.
+//! - Calibration: the unindented threshold was checked statically over 28,216
+//!   healthy scanned first-party source files; the earlier four-line threshold
+//!   flagged 163 healthy files whose trailing closers were indented (all had one
+//!   unindented line), while two or more unindented trailing closing-only lines
+//!   flagged zero healthy files.
 //! - A closing-only line carries only `}`, `)`, `]`, `;`, `,` and whitespace and
 //!   at least one closing delimiter; trailing blank lines are skipped and the run
 //!   stops at the first other line or an interior blank line.
@@ -26,8 +32,6 @@
 /// Returns a message naming the trailing closing-only line count and how many
 /// are unindented when the tail is suspicious.
 pub fn Fn(Text: &str) -> Result<(), String> {
-	const Min_Lines: usize = 4;
-
 	const Min_Unindented: usize = 2;
 
 	let mut Lines: usize = 0;
@@ -78,9 +82,7 @@ pub fn Fn(Text: &str) -> Result<(), String> {
 		}
 	}
 
-	if Lines >= Min_Lines
-		|| (Lines >= Min_Unindented && Unindented >= Min_Unindented)
-	{
+	if Unindented >= Min_Unindented {
 		return Err(format!(
 			"suspicious appended closing-token tail: {Lines} trailing closing-only line(s) carrying {Closers} closing token(s), {Unindented} unindented; the source may have been truncated and rebalanced instead of repaired"
 		));
@@ -112,7 +114,15 @@ mod Test {
 
 		assert!(
 			Fn("let A = 1;\n}\n}\n}\n}\n").is_err(),
-			"four closing-only trailing lines are suspicious"
+			"four unindented closing-only trailing lines are suspicious"
+		);
+
+		assert!(
+			Fn(
+				"const X = {\n\ta: {\n\t\tb: {\n\t\t\tc: [\n\t\t\t\t1,\n\t\t\t],\n\t\t},\n\t},\n};\n"
+			)
+			.is_ok(),
+			"indented closers of a nested literal are not suspicious"
 		);
 	}
 }

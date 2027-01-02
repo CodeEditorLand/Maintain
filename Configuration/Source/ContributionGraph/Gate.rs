@@ -8,7 +8,7 @@
 //!   `Hosted::Derivation::Drift::Declaration::Struct` to the shared drift engine: the
 //!   generated artifacts, owned output scopes, derivation error findings and
 //!   the certificate check through `Hosted::Provenance::Emit`, with the shared
-//!   `Provenance::Digest::Resolve_Certificate_Row` resolver for store-backed
+//!   `Provenance::Digest::Certificate::Resolve_Certificate_Row::Fn` resolver for store-backed
 //!   certificate inputs, are verified in one place with the exact regeneration
 //!   call.
 //! - Refuses a graph whose `Counts` disagree with its table lengths (mechanism:
@@ -165,7 +165,7 @@ pub fn Check(Root: &Path) -> Result<(), String> {
 			.With_Findings(&Outcome.Findings)
 			.With_Certificate(Render::Certificate_Path)
 			.With_Fresh_Certificate(Outcome.Certificate.clone()),
-		::Generator::Provenance::Digest::Resolve_Certificate_Row(
+		::Generator::Provenance::Digest::Certificate::Resolve_Certificate_Row::Fn(
 			&Outcome.Certificate,
 			Root,
 		),

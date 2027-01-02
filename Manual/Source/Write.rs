@@ -45,7 +45,7 @@ pub fn Fn(
 	let mut Changed = false;
 
 	let Configuration =
-		::Generator::Provenance::Digest::Configuration_Digest(&[
+		::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 			("stage", "maintain-manual"),
 			("root", Paths::Root),
 		]);

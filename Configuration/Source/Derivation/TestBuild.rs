@@ -20,7 +20,7 @@
 //!   (`Element/Rest|Mountain|Cocoon/Configuration/Test/Program.json`) and the
 //!   Rest build-program source constants (`Test/Build/Program.rs`).
 //! - `Fingerprint` digests every declared input through
-//!   `Provenance::Digest::Input`; any missing input is an `Error::Input` naming
+//!   `Provenance::Digest::Declared::Input::Fn`; any missing input is an `Error::Input` naming
 //!   the path. A change to any harness asset, pin, script, overlay rule or
 //!   default changes the key.
 //! - `Derive` is pure and read-only. It validates the authored contract and
@@ -1392,7 +1392,7 @@ impl DerivationDomain for Domain {
 
 		Fp.Text(Self::VERSION);
 
-		for Row in ::Generator::Provenance::Digest::Inputs(&Input.Root, Inputs)
+		for Row in ::Generator::Provenance::Digest::Declared::Inputs::Fn(&Input.Root, Inputs)
 		{
 			if Row.Kind == "Missing" || Row.SHA256.is_empty() {
 				return Err(Error::Input(
@@ -1513,7 +1513,7 @@ fn Problems_Without(Output: &Output, Prefixes: &[&str]) -> bool {
 pub fn Stamp(Root: &Path, Output: &Output, Certificate: &mut Certificate) {
 	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
 
-	Certificate.Inputs = ::Generator::Provenance::Digest::Inputs(Root, Inputs);
+	Certificate.Inputs = ::Generator::Provenance::Digest::Declared::Inputs::Fn(Root, Inputs);
 
 	Certificate.Outputs = Vec::new();
 

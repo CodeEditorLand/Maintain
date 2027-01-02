@@ -52,7 +52,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 				),
 			),
 
-			&::Generator::Provenance::Digest::Directory(&LandRoot.join(
+			&::Generator::Provenance::Digest::Tree::Directory::Fn(&LandRoot.join(
 				"Element/Common/Configuration/Source/Domain/Profile/Layout",
 			))
 			.map(|(SHA, _)| SHA)

@@ -12,7 +12,7 @@
 //!   owned output directory and the certificate check through
 //!   `Hosted::Provenance::Emit` are verified in one place with the exact
 //!   regeneration command. The shared
-//!   `Provenance::Digest::Resolve_Certificate_Row` resolver handles
+//!   `Provenance::Digest::Certificate::Resolve_Certificate_Row::Fn` resolver handles
 //!   generator-owned certificate input rows.
 //! - `Validate(<LandRoot>) -> Result<Matrix, String>`: derives and checks the
 //!   invariants without comparing committed files.
@@ -128,7 +128,7 @@ pub fn Check(Root: &Path) -> Result<(), String> {
 			.With_Scopes(&[Contract::ArtifactDirectory])
 			.With_Certificate(Contract::CertificatePath)
 			.With_Fresh_Certificate(Outcome.Certificate.clone()),
-			::Generator::Provenance::Digest::Resolve_Certificate_Row(
+			::Generator::Provenance::Digest::Certificate::Resolve_Certificate_Row::Fn(
 				&Outcome.Certificate,
 				Root,
 			),

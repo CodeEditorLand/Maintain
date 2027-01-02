@@ -30,4 +30,4 @@ pub fn Fn(State: &mut State::BlankStateRow, Line: &str) {
 	}
 }
 
-use crate::Rule::Blank::State;
+use Style::Blank::State;

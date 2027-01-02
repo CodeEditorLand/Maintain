@@ -1183,7 +1183,7 @@ fn Check_Caches(LandRoot: &Path, Out: &mut Outcome) {
 						)
 						.With_Input(&Expected)
 						.With_Configuration(
-							&::Generator::Provenance::Digest::Configuration_Digest(&[
+							&::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 								("stage", "maintain-manual"),
 
 								("root", ::Manual::Paths::Root),
@@ -1194,7 +1194,7 @@ fn Check_Caches(LandRoot: &Path, Out: &mut Outcome) {
 							&Manager,
 							&Identity,
 							|Outputs| {
-								::Generator::Provenance::Digest::Declared_Outputs_Current(LandRoot, Outputs)
+								::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(LandRoot, Outputs)
 							},
 						);
 
@@ -1233,7 +1233,7 @@ fn Check_Caches(LandRoot: &Path, Out: &mut Outcome) {
 				)
 				.With_Input(&Expected)
 				.With_Configuration(
-					&::Generator::Provenance::Digest::Configuration_Digest(&[
+					&::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 						("stage", "maintain-coverage-matrix"),
 						("path", At.as_str()),
 					]),

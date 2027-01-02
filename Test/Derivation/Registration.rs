@@ -41,7 +41,7 @@ use bbtree::unsync::BBTreeSet;
 use clap::{CommandFactory, ValueEnum};
 use LibraryMaintain::{
 	CLI::Root::CLIRootRow as CLIRoot,
-	Codegen::Engine::{All::Operations, Verb::EngineVerbEnum as CodegenVerb},
+	Codegen::Engine::{All::Operations, Verb::Enum as CodegenVerb},
 	Registry,
 };
 

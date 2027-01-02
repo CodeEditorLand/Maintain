@@ -211,7 +211,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::DirectoryFence;
+		LibraryMaintain::Codegen::Engine::Verb::Enum::DirectoryFence;
 
 	let Outputs = [
 		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
@@ -2832,7 +2832,7 @@ fn CodegenRunPerFileSkipsUnchangedRewritesChangedAndRestoresDeleted() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::DirectoryFence;
+		LibraryMaintain::Codegen::Engine::Verb::Enum::DirectoryFence;
 
 	let Outputs = [
 		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
@@ -2972,7 +2972,7 @@ fn CodegenRunDeletesStaleOutputsAndDryRunReportsWithoutDeleting() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::DirectoryFence;
+		LibraryMaintain::Codegen::Engine::Verb::Enum::DirectoryFence;
 
 	let Outputs = [
 		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
@@ -3145,7 +3145,7 @@ fn CodegenEndpointPerFileBatchCachesColdWarmChangedAndRestored() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::Endpoint;
+		LibraryMaintain::Codegen::Engine::Verb::Enum::Endpoint;
 
 	let Outputs = [
 		"Element/Common/Configuration/Source/Generated/Endpoint.rs",
@@ -3292,7 +3292,7 @@ fn CodegenDiagnosticRegistryPerFileVerbatimBatchCachesColdWarmChangedAndRestored
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::DiagnosticRegistry;
+		LibraryMaintain::Codegen::Engine::Verb::Enum::DiagnosticRegistry;
 
 	let Outputs = [
 		"Element/Common/TypeScript/Function/DiagnosticRegistry.ts",
@@ -3433,7 +3433,7 @@ fn CodegenPathLayoutSingleOutputCachesColdWarmTamperAndDeleted() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::PathLayout;
+		LibraryMaintain::Codegen::Engine::Verb::Enum::PathLayout;
 
 	let Relative = "Element/Common/TypeScript/Generated/PathLayout.ts";
 
@@ -3547,7 +3547,7 @@ fn CodegenEnvironmentDescriptorSingleOutputCachesColdWarmTamperAndDeleted() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::EnvironmentDescriptor;
+		LibraryMaintain::Codegen::Engine::Verb::Enum::EnvironmentDescriptor;
 
 	let Relative =
 		"Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts";
@@ -3666,7 +3666,7 @@ fn CodegenTerminalRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::TerminalRegistry;
+		LibraryMaintain::Codegen::Engine::Verb::Enum::TerminalRegistry;
 
 	let Outputs = [
 		"Element/Common/Configuration/Source/Generated/TerminalRegistry.rs",
@@ -3807,7 +3807,7 @@ fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::EnvironmentRegistry;
+		LibraryMaintain::Codegen::Engine::Verb::Enum::EnvironmentRegistry;
 
 	let Directory = "Element/Common/TypeScript/Generated/EnvironmentRegistry";
 
@@ -3994,7 +3994,7 @@ fn CodegenTierSingleOutputCachesColdWarmTamperAndDeleted() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::Tier;
+		LibraryMaintain::Codegen::Engine::Verb::Enum::Tier;
 
 	let Relative = "Element/Wind/Source/Utility/Tier.ts";
 
@@ -4108,7 +4108,7 @@ fn CodegenURISchemeRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::URISchemeRegistry;
+		LibraryMaintain::Codegen::Engine::Verb::Enum::URISchemeRegistry;
 
 	let Outputs = [
 		"Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs",

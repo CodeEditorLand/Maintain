@@ -179,7 +179,7 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	let Identity = Declared::Identity(Root, &[]).expect("stage identity");
 
-	let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
+	let Outputs = ::Generator::Provenance::Digest::Declared::Outputs::Fn(
 		Root,
 		&[Declared::Output],
 	);
@@ -208,7 +208,7 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	let Decision =
 		Hosted::Stage::Cache::Probe(&Manager, &Identity, |Outputs| {
-			::Generator::Provenance::Digest::Declared_Outputs_Current(
+			::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 				Root, Outputs,
 			)
 		});
@@ -239,7 +239,7 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 		&Hosted::Stage::Cache::Manager_Of(&Cold.Root),
 		&Cold_Identity,
 		|Outputs| {
-			::Generator::Provenance::Digest::Declared_Outputs_Current(
+			::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 				&Cold.Root, Outputs,
 			)
 		},
@@ -271,7 +271,7 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	let Changed_Decision =
 		Hosted::Stage::Cache::Probe(&Manager, &Changed_Identity, |Outputs| {
-			::Generator::Provenance::Digest::Declared_Outputs_Current(
+			::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 				Root, Outputs,
 			)
 		});
@@ -305,7 +305,7 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	let Changed_Output_Decision =
 		Hosted::Stage::Cache::Probe(&Manager, &Identity, |Outputs| {
-			::Generator::Provenance::Digest::Declared_Outputs_Current(
+			::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 				Root, Outputs,
 			)
 		});
@@ -328,7 +328,7 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	let Missing_Decision =
 		Hosted::Stage::Cache::Probe(&Manager, &Identity, |Outputs| {
-			::Generator::Provenance::Digest::Declared_Outputs_Current(
+			::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 				Root, Outputs,
 			)
 		});
@@ -353,7 +353,7 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 
 	// No store yet: the declared output is missing and recorded with an empty
 	// digest instead of being omitted from the marker.
-	let Missing = ::Generator::Provenance::Digest::Declared_Outputs(
+	let Missing = ::Generator::Provenance::Digest::Declared::Outputs::Fn(
 		Root,
 		&[Declared::Output],
 	);
@@ -365,7 +365,7 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 	assert!(Missing[0].Digest.is_empty());
 
 	assert_eq!(
-		::Generator::Provenance::Digest::Declared_Outputs_Current(
+		::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 			Root, &Missing
 		),
 		Hosted::Stage::Cache::Output_State::Missing
@@ -373,7 +373,7 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 
 	// An empty recorded output list never proves a current output.
 	assert_eq!(
-		::Generator::Provenance::Digest::Declared_Outputs_Current(Root, &[]),
+		::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(Root, &[]),
 		Hosted::Stage::Cache::Output_State::Missing
 	);
 
@@ -389,7 +389,7 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 	)
 	.expect("seed implementation output");
 
-	let Present = ::Generator::Provenance::Digest::Declared_Outputs(
+	let Present = ::Generator::Provenance::Digest::Declared::Outputs::Fn(
 		Root,
 		&[Declared::Output],
 	);
@@ -412,7 +412,7 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 	assert!(Hosted::Stage::Cache::Record(&Manager, Root, &Identity, &Marker));
 
 	let Hit = Hosted::Stage::Cache::Probe(&Manager, &Identity, |Outputs| {
-		::Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)
+		::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(Root, Outputs)
 	});
 
 	assert!(Hit.Is_Hit());
@@ -421,7 +421,7 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 	std::fs::remove_file(&Store_Path).expect("remove store");
 
 	let Miss = Hosted::Stage::Cache::Probe(&Manager, &Identity, |Outputs| {
-		::Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)
+		::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(Root, Outputs)
 	});
 
 	assert!(!Miss.Is_Hit());
@@ -430,7 +430,7 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 
 	// A partial regeneration recorded with an empty digest for the missing
 	// output still misses.
-	let Partial = ::Generator::Provenance::Digest::Declared_Outputs(
+	let Partial = ::Generator::Provenance::Digest::Declared::Outputs::Fn(
 		Root,
 		&[Declared::Output],
 	);
@@ -455,7 +455,7 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 
 	let Partial_Decision =
 		Hosted::Stage::Cache::Probe(&Manager, &Identity, |Outputs| {
-			::Generator::Provenance::Digest::Declared_Outputs_Current(
+			::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 				Root, Outputs,
 			)
 		});
@@ -505,7 +505,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 
 	assert_eq!(
 		Hosted::Stage::Cache::Probe(&Manager, &Identity, |Outputs| {
-			::Generator::Provenance::Digest::Declared_Outputs_Current(
+			::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 				Root, Outputs,
 			)
 		})
@@ -543,7 +543,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 
 	assert_eq!(
 		Hosted::Stage::Cache::Probe(&Manager, &Identity, |Outputs| {
-			::Generator::Provenance::Digest::Declared_Outputs_Current(
+			::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 				Root, Outputs,
 			)
 		})
@@ -578,7 +578,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 
 	assert_eq!(
 		Hosted::Stage::Cache::Probe(&Manager, &Identity, |Outputs| {
-			::Generator::Provenance::Digest::Declared_Outputs_Current(
+			::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 				Root, Outputs,
 			)
 		})
@@ -598,7 +598,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 
 	assert_eq!(
 		Hosted::Stage::Cache::Probe(&Manager, &Bumped, |Outputs| {
-			::Generator::Provenance::Digest::Declared_Outputs_Current(
+			::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 				Root, Outputs,
 			)
 		})
@@ -628,7 +628,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 
 	assert_eq!(
 		Hosted::Stage::Cache::Probe(&Manager, &Identity, |Outputs| {
-			::Generator::Provenance::Digest::Declared_Outputs_Current(
+			::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 				Root, Outputs,
 			)
 		})
@@ -689,7 +689,7 @@ fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
 
 	assert_eq!(First_Identity, Second_Identity);
 
-	let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
+	let Outputs = ::Generator::Provenance::Digest::Declared::Outputs::Fn(
 		&First,
 		&[Declared::Output],
 	);
@@ -715,7 +715,7 @@ fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
 		&First_Identity,
 		&Marker,
 		|Output| {
-			::Generator::Provenance::Digest::Read_Stage_Section(&First, Output)
+			::Generator::Provenance::Digest::Section::Read_Stage::Fn(&First, Output)
 		},
 	));
 
@@ -797,7 +797,7 @@ fn Seed_Implementation_Hit(
 
 	let Identity = Declared::Identity(Root, &[]).expect("stage identity");
 
-	let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
+	let Outputs = ::Generator::Provenance::Digest::Declared::Outputs::Fn(
 		Root,
 		&[Declared::Output],
 	);

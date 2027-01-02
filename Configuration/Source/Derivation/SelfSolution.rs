@@ -8,7 +8,7 @@
 //!   TypeScript SelfSolution mirror, and the Maintain self-solution
 //!   validator/gate).
 //! - Fingerprint digests every declared input through
-//!   Generator::Provenance::Digest::Inputs; any missing input is an
+//!   Generator::Provenance::Digest::Declared::Inputs::Fn; any missing input is an
 //!   Error::Input naming the path.
 //! - Derive is pure and read-only: it builds
 //!   Common::Notice::Canonical_Register(), validates the register, measures
@@ -204,7 +204,7 @@ impl DerivationDomain for Domain {
 
 		Fp.Text(Self::VERSION);
 
-		for Row in ::Generator::Provenance::Digest::Inputs(&Input.Root, Inputs)
+		for Row in ::Generator::Provenance::Digest::Declared::Inputs::Fn(&Input.Root, Inputs)
 		{
 			if Row.Kind == "Missing" || Row.SHA256.is_empty() {
 				return Err(Error::Input(
@@ -591,7 +591,7 @@ pub fn Publish(Store_Path: &Path, Output: &Output) -> Result<usize, String> {
 pub fn Stamp(Root: &Path, Output: &Output, Certificate: &mut Certificate) {
 	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
 
-	Certificate.Inputs = ::Generator::Provenance::Digest::Inputs(Root, Inputs);
+	Certificate.Inputs = ::Generator::Provenance::Digest::Declared::Inputs::Fn(Root, Inputs);
 
 	Certificate.Outputs = Vec::new();
 

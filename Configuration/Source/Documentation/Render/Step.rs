@@ -61,7 +61,7 @@ pub fn Plan(
 
 			let Probe =
 				Hosted::Stage::Cache::Probe(&Manager, &Identity, |Outputs| {
-					::Generator::Provenance::Digest::Declared_Outputs_Current(
+					::Generator::Provenance::Digest::Declared::Outputs_Current::Fn(
 						LandRoot, Outputs,
 					)
 				});
@@ -191,7 +191,7 @@ where
 						let Location = Location::Fn(LandRoot, Target);
 
 						let Outputs =
-							::Generator::Provenance::Digest::Declared_Outputs(
+							::Generator::Provenance::Digest::Declared::Outputs::Fn(
 								LandRoot,
 								&[Location.as_str()],
 							);

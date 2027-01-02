@@ -10,7 +10,7 @@
 //!   certificate independently, so the entries run concurrently on the shared
 //!   Maintain rayon pool through `Runtime::Pool::Ordered::Each::Fn` (bounded by
 //!   the memory-aware Maintain topology) and are collected in ledger order; the
-//!   manifest bytes are identical to a sequential pass. One `Digest::Session`
+//!   manifest bytes are identical to a sequential pass. One `Digest::Session::Struct`
 //!   is shared by every entry, so a declared input, output, section, file,
 //!   directory or glob repeated across rows is hashed once per build; file,
 //!   directory and glob digests still delegate to `Hosted::Digest::Tree` (and
@@ -59,7 +59,7 @@ fn Entry(
 
 	Outputs: &[String],
 
-	Session: &::Generator::Provenance::Digest::Session<'_>,
+	Session: &::Generator::Provenance::Digest::Session::Struct<'_>,
 ) -> ::Generator::Provenance::Model::Entry::ModelEntryRow {
 	let mut Seen: BBTreeSet<&str> = BBTreeSet::new();
 
@@ -165,7 +165,7 @@ pub fn Build_From(
 	Ledger: &crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<Manifest, String> {
 	let Snapshot = match Uses_Derived(Ledger) {
-		true => ::Generator::Provenance::Digest::Open_Derived_Snapshot(Root),
+		true => ::Generator::Provenance::Digest::Section::Open_Derived_Snapshot::Fn(Root),
 
 		false => None,
 	};
@@ -174,7 +174,7 @@ pub fn Build_From(
 	// outputs, directories, globs and derived sections are hashed once and the
 	// session is `Sync` for the parallel entry executor below.
 	let Session =
-		::Generator::Provenance::Digest::Session::New(Root, Snapshot.as_ref());
+		::Generator::Provenance::Digest::Session::Struct::New(Root, Snapshot.as_ref());
 
 	// Each entry's digests are independent file and read-only store reads, so
 	// the entries hash concurrently; the ordered executor returns them in
@@ -243,7 +243,7 @@ fn Uses_Derived(Ledger: &crate::Registry::Ledger::RegistryLedgerRow) -> bool {
 		)
 		.any(|(Inputs, Outputs)| {
 			Inputs.iter().chain(Outputs.iter()).any(|Path| {
-				::Generator::Provenance::Digest::Derived_Section_Path(Path)
+				::Generator::Provenance::Digest::Section::Derived_Path::Fn(Path)
 			})
 		})
 }

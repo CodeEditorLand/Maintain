@@ -59,7 +59,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 			&Emit::Skip::Digest_File(
 				&LandRoot.join("Substrate/Carrier/Source/AlembicModel.rs"),
 			),
-			&::Generator::Provenance::Digest::Directory(
+			&::Generator::Provenance::Digest::Tree::Directory::Fn(
 				&LandRoot.join("Element/Maintain/CodegenFramework/Source"),
 			)
 			.map(|(SHA, _)| SHA)

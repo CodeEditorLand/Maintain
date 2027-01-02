@@ -5,6 +5,8 @@
 //! - `Fn(Targets) -> Result<(), String>`: parse every Rust and
 //!   TypeScript/JavaScript target in one format target list through
 //!   `Integrity::Check`, dedupe the errors and return them joined.
+//! - Skips targets on canonical `Boundary::Test_Path::Fn` test/fixture paths so
+//!   deliberately malformed fixtures never block a format run.
 //!
 //! ## Limits
 //!

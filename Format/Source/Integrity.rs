@@ -6,9 +6,10 @@
 //!   `Check::TypeScript::Fn` parses TypeScript/JavaScript through the one
 //!   shared OXC boundary `Syntactic::TypeScript::Parse::File::Fn`; both then
 //!   apply `Tail::Fn`.
-//! - `Tail::Fn` refuses a suspicious appended closing-token tail: four or more
-//!   trailing closing-delimiter-only lines, or two or more trailing closing-only
-//!   lines of which at least two are unindented (column zero).
+//! - `Tail::Fn` refuses a suspicious appended closing-token tail: two or more
+//!   unindented (column zero) trailing closing-delimiter-only lines; indented
+//!   closing-only lines at the end of a healthy multi-line literal, array or
+//!   table are accepted.
 //! - `Guard::Fn` refuses any native rewrite whose after text does not parse,
 //!   carries a suspicious tail, or drops more than the bounded `Drop_Budget`
 //!   lines; it never appends closing tokens.
@@ -18,6 +19,12 @@
 //!   list before and after passes. Both skip test/fixture paths through the one
 //!   canonical `Boundary::Test_Path::Fn` so malformed test fixtures never block
 //!   a format run.
+//! - Native rules refuse a damaging rewrite before writing through
+//!   `Guard::Fn`. External programs (`rustfmt`, `prettier`, shell and Python
+//!   formatters) write files themselves; `Scan::Targets::Fn` re-checks their
+//!   output after the pass and refuses on structural damage, but does not roll
+//!   back an external write (a bounded pre-buffer/restore design remains an
+//!   owner follow-up).
 //! - `MUST` report parser errors (truncated files, unterminated strings,
 //!   templates and comments, unexpected EOF) as errors; `MUST NOT` repair a
 //!   source.
