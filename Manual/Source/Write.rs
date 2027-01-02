@@ -82,12 +82,6 @@ pub fn Fn(
 				Changed = true;
 			}
 
-			Record_Documentation(
-				Documentation_Kind::Manual_Page,
-				Cache,
-				Why,
-				Page_Changed,
-			);
 
 			Record_File(
 				&Manager,
@@ -190,12 +184,6 @@ pub fn Fn(
 				Changed = true;
 			}
 
-			Record_Documentation(
-				Documentation_Kind::Manual_Icon,
-				Cache,
-				Why,
-				Icon_Changed,
-			);
 
 			if let Ok((Digest, _)) =
 				Hosted::Digest::Tree::Directory(&Target_Dir)
