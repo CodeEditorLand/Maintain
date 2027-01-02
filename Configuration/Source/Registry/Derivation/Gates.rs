@@ -517,7 +517,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 						"GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild",
 					),
 					Anchor::Test::Fn(
-						"Element/Maintain/Test/StageCache.rs",
+						"Element/Maintain/Test/StageCache/StateAuthority/StateAuthorityPublishCachesHitAndExplainsChanges.rs",
 						"StateAuthorityPublishCachesHitAndExplainsChanges",
 					),
 				]

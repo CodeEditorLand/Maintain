@@ -21,65 +21,39 @@
 //!   persistence in `Baseline` and rendering in `Render`.
 
 /// Tracked size class of one artifact or build output.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum Category {
-	/// Generated Rust table or projection.
+///
+/// One authored closed-family declaration; `ALL`/`As_Str`/`From_Str` are the
+/// canonical order, kebab-case labels and parser generated from the variant
+/// list.
+Common::Notice::Define_Closed_Enum!(
+	Category,
+	Labels = [
+		"generated-rust",
+		"generated-typescript",
+		"manifest",
+		"bundle",
+		"package",
+		"database",
+		"cache"
+	],
 	GeneratedRust,
-
-	/// Generated TypeScript table or projection.
 	GeneratedTypeScript,
-
-	/// Generated manifest, certificate, documentation or auxiliary artifact.
 	Manifest,
-
-	/// Built static bundle output directory.
 	Bundle,
-
-	/// Built product package part.
 	Package,
-
-	/// Knowledge store or other redb database.
 	Database,
-
-	/// Shared content-addressed cache output.
-	Cache,
-}
+	Cache
+);
 
 impl Category {
 	/// Every category in deterministic order.
-	pub const All: [Category; 7] = [
-		Category::GeneratedRust,
-		Category::GeneratedTypeScript,
-		Category::Manifest,
-		Category::Bundle,
-		Category::Package,
-		Category::Database,
-		Category::Cache,
-	];
+	pub const All: &'static [Category] = Self::ALL;
 
 	/// Stable kebab-case label used in baseline rows and reports.
-	pub fn Label(self) -> &'static str {
-		match self {
-			Category::GeneratedRust => "generated-rust",
-
-			Category::GeneratedTypeScript => "generated-typescript",
-
-			Category::Manifest => "manifest",
-
-			Category::Bundle => "bundle",
-
-			Category::Package => "package",
-
-			Category::Database => "database",
-
-			Category::Cache => "cache",
-		}
-	}
+	pub fn Label(self) -> &'static str { self.As_Str() }
 
 	/// Parse a stable category label; unknown labels are refused.
-	pub fn Parse(Label: &str) -> Option<Self> {
-		Category::All.into_iter().find(|Each| Each.Label() == Label)
-	}
+	pub fn Parse(Label: &str) -> Option<Self> { Self::From_Str(Label) }
 
 	/// Portable relative regression tolerance for this category, in basis
 	/// points.
