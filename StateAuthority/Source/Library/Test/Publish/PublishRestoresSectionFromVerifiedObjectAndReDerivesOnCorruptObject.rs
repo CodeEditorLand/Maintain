@@ -117,6 +117,7 @@ use crate::Constant::Identity::Version::Const as Version;
 use crate::Constant::Inputs::Const as Inputs;
 use crate::Derived::Publish::Fn as Publish;
 use crate::Domain::Struct::Struct as Domain;
+use crate::Model::Input::Struct::Struct as Input;
 use crate::Model::Input::Struct::Struct as StateAuthorityInput;
 use crate::Model::Report::Output::Struct::Struct as Output;
 use crate::Test::Support::Row::Fn as Row;

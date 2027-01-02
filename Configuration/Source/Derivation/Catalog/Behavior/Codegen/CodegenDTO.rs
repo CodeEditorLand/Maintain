@@ -9,8 +9,8 @@
 //! - One behavior row leaf; `Behavior::List` orders every row and `Catalog::All::Fn` pairs it with its registry row.
 
 /// One catalog behavior adapter row.
-pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct {
-	crate::Derivation::Catalog::Behavior::Struct {
+pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
+	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "Maintain.Codegen.DTO",
 
 		Domain_ID: || ::CodegenDTOModel::Model::Domain_ID,

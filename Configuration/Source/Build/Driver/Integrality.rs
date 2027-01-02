@@ -497,11 +497,12 @@ pub fn Fn(_LandRoot: &Path) -> Result<(), String> {
 		}
 	}
 
-	let Catalog_Entries = include_str!("../../Derivation/Catalog.rs");
+	let Catalog_Entries =
+		include_str!("../../Derivation/Catalog/Behavior/Product/Functionality.rs");
 
 	for (Needle, Missing) in [
 		(
-			"ID:\"Maintain.Functionality\"",
+			"ID: \"Maintain.Functionality\"",
 			"Derivation::Catalog no longer registers the Maintain.Functionality behavior row",
 		),
 		(

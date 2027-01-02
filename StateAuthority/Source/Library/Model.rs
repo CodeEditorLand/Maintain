@@ -7,3 +7,5 @@ pub mod Fact;
 pub mod Input;
 
 pub mod Report;
+
+use crate::Model::Input::Struct::Struct as Input;

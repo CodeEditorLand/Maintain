@@ -35,3 +35,5 @@ pub fn Fn(Root: &std::path::Path) -> Result<(), String> {
 
 	Outcome
 }
+
+use crate::Gate::Check_Inner::Fn as Check_Inner;

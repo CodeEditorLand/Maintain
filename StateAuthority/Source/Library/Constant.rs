@@ -17,3 +17,5 @@ pub mod Identity;
 pub mod Inputs;
 
 pub(crate) mod Source;
+
+use crate::Constant::Inputs::Const as Inputs;

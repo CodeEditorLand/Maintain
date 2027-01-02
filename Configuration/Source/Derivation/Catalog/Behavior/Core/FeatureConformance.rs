@@ -9,8 +9,8 @@
 //! - One behavior row leaf; `Behavior::List` orders every row and `Catalog::All::Fn` pairs it with its registry row.
 
 /// One catalog behavior adapter row.
-pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct {
-	crate::Derivation::Catalog::Behavior::Struct {
+pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
+	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "Maintain.FeatureConformance",
 
 		Domain_ID: || crate::FeatureConformance::Derive::Domain::ID,
