@@ -71,11 +71,9 @@ pub mod Object_Ownership;
 pub mod Ontology_Classification;
 
 
-pub mod Port_Channel_Literals;
 
 pub mod Provenance;
 
-pub mod Readiness_Literals;
 
 pub mod Reload_Lifecycle;
 
@@ -87,14 +85,13 @@ pub mod Surface_Capability;
 
 pub mod Runtime_Ts;
 
-pub mod Session_Scope;
 
 pub mod Shape_Exhaustiveness;
 
-pub mod Shared_Framework;
-
-
 pub mod Stage_Descriptors;
+
+
+
 
 
 

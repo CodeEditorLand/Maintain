@@ -969,6 +969,40 @@ fn Stage_Descriptors_Are_Consistent_And_Project_To_Valid_Containers() {
 	assert!(Report.Ok(false), "stage-descriptors validator passes");
 }
 
+#[test]
+fn Selection_Table_Covers_Both_CLI_Surfaces() {
+	assert_eq!(Selection::ALL.len(), 2);
+
+	assert_eq!(
+		Selection::All().to_vec(),
+		vec![Selection::Build, Selection::Regenerate]
+	);
+
+	assert_eq!(Selection::Build.Label(), "build");
+
+	assert_eq!(Selection::Regenerate.Label(), "regenerate");
+
+	let Build = Selection::Build.Stages();
+
+	assert!(Build.contains(&Stage::OrderCheck));
+
+	assert!(Build.contains(&Stage::Gate));
+
+	assert!(!Build.contains(&Stage::RestInspectFact));
+
+	assert!(!Build.contains(&Stage::StoreCompact));
+
+	let Regenerate = Selection::Regenerate.Stages();
+
+	assert!(Regenerate.contains(&Stage::RestInspectFact));
+
+	assert!(Regenerate.contains(&Stage::StoreCompact));
+
+	assert!(Regenerate.contains(&Stage::Manual));
+
+	assert!(!Regenerate.contains(&Stage::RegistryProjectionPublish));
+}
+
 use super::{
 	Affected,
 	Plan,

@@ -1,0 +1,32 @@
+//! # Derivation::TestBuild::Rest_Program_Relative: one authored test-build contract constant
+//!
+//! ## Contract
+//!
+//! - `Const`: the former `TestBuild::Rest_Program_Relative` value verbatim.
+//!
+//! ## Limits
+//!
+//! - Constant leaf only.
+
+/// Rest-owned element-local test program declaration.
+pub const Const: &str =
+	"Element/Rest/Configuration/Test/Program.json";
+
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use Hosted::{
+	Certificate::Invariant,
+	Derivation::{
+		Artifact,
+		Certificate,
+		Context,
+		Domain as DerivationDomain,
+		Error,
+		Finding,
+		Fingerprint,
+		Machine,
+		Severity,
+	},
+};

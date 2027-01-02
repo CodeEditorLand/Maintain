@@ -9,9 +9,8 @@
 //!   its OXC span) with the Sky event destination, aliases and `satisfies`
 //!   type.
 //! - `MUST` read the alias pairs from the Common source's `const Aliases`
-//!   through `DeriveChannel::Channel::Extract::Aliases::Fn`, never from a local
-//!   copy (mechanism: the one `Extract::Aliases::Fn` call in
-//!   `CommonAliases::Fn`).
+//!   from `Common::IPC::Descriptor::Table::Aliases()` (the Descriptor
+//!   `Row::Ts_Alias` metadata rows), never from a local table or alias file.
 //! - `Raw::Fn(LandRoot:&Path) -> Type<Vec<Event::Struct>>`: the same table with
 //!   the Rust variant spelling, for consumers that resolve a
 //!   `SkyEvent::Enum::<Variant>` path in Rust source.

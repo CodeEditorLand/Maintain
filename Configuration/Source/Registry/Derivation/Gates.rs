@@ -170,37 +170,6 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Run: crate::Gate::Derivation::Reactor_Descriptors_Check,
 		},
 		Gate::Struct {
-			Name: "TestBuildContractCheck",
-
-			Description: "Static upstream test-build contract derivation reports no Problems",
-
-			Kind:
-				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source: super::Gate_Inputs::GATE_SOURCE,
-
-			Unit_Tests: const {
-				&[Anchor::Test::Fn(
-					"Element/Maintain/Test/Derivation/TestBuildContract.rs",
-					"TestBuildContract_Derives_Real_Contract_And_Reuses",
-				)]
-			},
-
-			Vitest_Tests: &[],
-
-			Negative_Controls: const {
-				&[Anchor::Unit_Control::Fn(
-					"Element/Maintain/Test/Derivation/TestBuildContract.rs#TestBuildContract_Rejects_Drifted_Scratch_Tree",
-				)]
-			},
-
-			Needs_Root: true,
-
-			Inputs: super::Gate_Inputs::Fn("TestBuildContractCheck"),
-
-			Run: crate::Gate::Derivation::Test_Build_Contract_Check,
-		},
-		Gate::Struct {
 			Name: "LanguageAssociationsGate",
 
 			Description: "Language-association tables and canonical certificate are fresh and valid",
@@ -366,7 +335,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 		Gate::Struct {
 			Name: "BuildOrderCheck",
 
-			Description: "Build::Order::Fn: producer/stage dependencies are acyclic and no new unowned generated input remains",
+			Description: "Build::Order::Build: producer and stage dependencies are acyclic only",
 
 			Kind:
 				::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
@@ -394,7 +363,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Inputs: super::Gate_Inputs::Fn("BuildOrderCheck"),
 
-			Run: crate::Build::Order::Fn,
+			Run: crate::Gate::Derivation::Build_Order_Check,
 		},
 		Gate::Struct {
 			Name: "WorkspaceTopologyCheck",

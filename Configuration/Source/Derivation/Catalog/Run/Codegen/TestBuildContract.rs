@@ -13,8 +13,8 @@ pub(crate) fn Fn(
 
 	Root: &Path,
 ) -> Result<Certificate, Error> {
-	let Outcome = Machine.Derive::<crate::Derivation::TestBuild::Domain>(
-		&crate::Derivation::TestBuild::Input { Root: Root.to_path_buf() },
+	let Outcome = Machine.Derive::<crate::Derivation::TestBuild::Domain::Struct>(
+		&crate::Derivation::TestBuild::Input::Struct { Root: Root.to_path_buf() },
 	)?;
 
 	Ok(Outcome.Certificate)

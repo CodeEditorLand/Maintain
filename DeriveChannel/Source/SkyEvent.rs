@@ -6,7 +6,7 @@
 //! - `Spelled::Fn(LandRoot)`: the event rows with the TypeScript property
 //!   spelling resolved through the Common `const Aliases` table.
 //! - `MUST` derive every row from `DeriveChannel::Channel::Extract::Fn::Fn` and
-//!   the alias pairs from `DeriveChannel::Channel::Extract::Aliases::Fn`; never
+//!   the alias pairs from `Common::IPC::Descriptor::Table::Aliases()`; never
 //!   from a regex over the file text or a local copy.
 //!
 //! ## Limits

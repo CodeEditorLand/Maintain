@@ -10,17 +10,15 @@
 //!   `Merge::Overrides::Fn`; clears the workbench flags and BrowserProxy before
 //!   applying the same flag pairs.
 //! - `Default_Compiler`: insert the shared `Compiler=Rest` default when absent.
-//! - `Node_Environment_*`, `Compiler_*`, `Bundle_*`, `Clean_*`, `Compile_*`:
-//!   the shared build/run key names and default values.
+//! - `Node_Environment_Production`/`Development`, `Compiler_*`, `Bundle_*`,
+//!   `Clean_*`, `Compile_*`: the shared build/run key names and default values;
+//!   `NODE_ENV` itself stays owned by `Hosted::Environment::Typed`.
 //!
 //! ## Limits
 //!
 //! - Plain data/helpers only; `Common::Environment::Keys` owns the merge
 //!   membership slices, `RunSwitch` owns the run switch names/default port.
 //! - Does not parse flags or resolve profiles.
-
-/// Node environment key.
-pub const Node_Environment_Key: &str = "NODE_ENV";
 
 /// Node version key.
 pub const Node_Version_Key: &str = "NODE_VERSION";
@@ -67,10 +65,9 @@ pub const Browser_Proxy_Key: &str = "BrowserProxy";
 /// Value written for the chosen workbench flag.
 pub const Workbench_Selected_Value: &str = "true";
 
-/// Build the ordered flag-to-environment pair list for plan resolution.
-pub fn Plan_Pairs(
-	Environment_Override: &[(String, String)],
-
+/// The flag-to-environment pairs for the Workbench, NodeVersion, Environment
+/// and Dependency flags in their canonical order.
+fn Flag_Pairs(
 	Workbench: &Option<String>,
 
 	NodeVersion: &Option<String>,
@@ -79,10 +76,13 @@ pub fn Plan_Pairs(
 
 	Dependency: &Option<String>,
 ) -> Vec<(String, String)> {
-	let mut Pairs = Environment_Override.to_vec();
+	let mut Pairs: Vec<(String, String)> = Vec::new();
 
 	if let Some(Value) = EnvironmentName {
-		Pairs.push((String::from(Node_Environment_Key), Value.clone()));
+		Pairs.push((
+			String::from(Hosted::Environment::Typed::NODE_ENV),
+			Value.clone(),
+		));
 	}
 
 	if let Some(Value) = NodeVersion {
@@ -100,6 +100,30 @@ pub fn Plan_Pairs(
 	Pairs
 }
 
+/// Build the ordered flag-to-environment pair list for plan resolution.
+pub fn Plan_Pairs(
+	Environment_Override: &[(String, String)],
+
+	Workbench: &Option<String>,
+
+	NodeVersion: &Option<String>,
+
+	EnvironmentName: &Option<String>,
+
+	Dependency: &Option<String>,
+) -> Vec<(String, String)> {
+	let mut Pairs = Environment_Override.to_vec();
+
+	Pairs.extend(Flag_Pairs(
+		Workbench,
+		NodeVersion,
+		EnvironmentName,
+		Dependency,
+	));
+
+	Pairs
+}
+
 /// Apply the shared flag overrides to one resolved environment map.
 pub fn Apply_Overrides(
 	mut Environment: BBTreeMap<String, String>,
@@ -112,6 +136,16 @@ pub fn Apply_Overrides(
 
 	Dependency: &Option<String>,
 ) -> BBTreeMap<String, String> {
+	let mut Pairs = Flag_Pairs(Workbench, NodeVersion, EnvironmentName, Dependency);
+
+	// `Flag_Pairs` appends the chosen workbench pair last, in plan order; the
+	// environment override keeps the original workbench-first insertion order.
+	let Workbench_Pair = match Workbench {
+		Some(_) => Pairs.pop(),
+
+		None => None,
+	};
+
 	if let Some(Chosen) = Workbench {
 		for Name in ::RunWorkbench::Names::Const {
 			Environment.remove(*Name);
@@ -119,19 +153,15 @@ pub fn Apply_Overrides(
 
 		Environment.remove(Browser_Proxy_Key);
 
-		Environment.insert(Chosen.clone(), String::from(Workbench_Selected_Value));
+		let (Key, Value) = Workbench_Pair.unwrap_or_else(|| {
+			(Chosen.clone(), String::from(Workbench_Selected_Value))
+		});
+
+		Environment.insert(Key, Value);
 	}
 
-	if let Some(Version) = NodeVersion {
-		Environment.insert(String::from(Node_Version_Key), Version.clone());
-	}
-
-	if let Some(Value) = EnvironmentName {
-		Environment.insert(String::from(Node_Environment_Key), Value.clone());
-	}
-
-	if let Some(Value) = Dependency {
-		Environment.insert(String::from(Dependency_Key), Value.clone());
+	for (Key, Value) in Pairs {
+		Environment.insert(Key, Value);
 	}
 
 	Environment

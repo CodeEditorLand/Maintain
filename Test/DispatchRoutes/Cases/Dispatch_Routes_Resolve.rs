@@ -1,7 +1,7 @@
-//! # Test::DispatchRoutes::Cases::Dispatch_Routes_Resolve: Extract the dispatch arms and cross-check against the channel and handler registries.
+//! # Test::DispatchRoutes::Cases::Dispatch_Routes_Resolve: Extract the dispatch arms and cross-check against the canonical IPC descriptor channel table.
 
-/// Extract the dispatch arms and cross-check against the channel and handler
-/// registries.
+/// Extract the dispatch arms and cross-check against the canonical IPC
+/// descriptor channel table.
 #[test]
 fn Dispatch_Routes_Resolve() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -9,9 +9,6 @@ fn Dispatch_Routes_Resolve() {
 	let DispatchPath = Root.join(
 		"../Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
 	);
-
-	let ChannelPath =
-		Root.join("../Common/Configuration/Source/Workbench/IPC/Channel.rs");
 
 	let VocabularyPath =
 		Root.join("../../Substrate/Store/Source/Foundation/Vocabulary.rs");
@@ -36,19 +33,16 @@ fn Dispatch_Routes_Resolve() {
 		panic!("the store vocabulary tree is unreadable: {Cause}")
 	});
 
-	let ChannelText = std::fs::read_to_string(&ChannelPath)
-		.unwrap_or_else(|Cause| panic!("Channel.rs unreadable: {Cause}"));
+	let Channel: BBTreeSet<String> = Common::IPC::Descriptor::Table::Channels()
+		.iter()
+		.map(|Each| Each.Wire.to_string())
+		.collect();
 
-	let Channel = ChannelWires(&ChannelText)
-		.unwrap_or_else(|Cause| panic!("Channel.rs did not parse: {Cause}"));
-
-	let HandlerRows = DeriveTransport::Transport::Extract::Entry::Handlers::Fn(
-		&Root.join("../.."),
-	)
-	.unwrap_or_else(|Cause| panic!("HandlerRegistry.rs unreadable: {Cause}"));
-
-	let Registry: BBTreeSet<String> =
-		HandlerRows.iter().map(|Each| Each.WireName.clone()).collect();
+	assert!(
+		Channel.len() >= 100,
+		"only {} descriptor channel wires read",
+		Channel.len()
+	);
 
 	// Resolve every referenced constant through the vocabulary table.
 	let mut Unresolved: Vec<String> = Vec::new();
@@ -65,11 +59,11 @@ fn Dispatch_Routes_Resolve() {
 		}
 	}
 
-	// Every resolved wire must be a channel wire or a registry row.
+	// Every resolved wire must be a canonical descriptor channel wire.
 	let mut Dangling: Vec<String> = Vec::new();
 
 	for Wire in &ConstWires {
-		if !Channel.contains(Wire) && !Registry.contains(Wire) {
+		if !Channel.contains(Wire) {
 			Dangling.push(Wire.clone());
 		}
 	}
@@ -93,30 +87,21 @@ fn Dispatch_Routes_Resolve() {
 		"the Trigger! Rows literal arm `cocoon:request` was not extracted"
 	);
 
-	let DispatchOnly: Vec<String> =
-		DispatchWires.difference(&Registry).cloned().collect();
-
-	let RegistryOnly: Vec<String> =
-		Registry.difference(&DispatchWires).cloned().collect();
-
 	println!(
 		"macros={} const_refs={} consts={} literal_wires={} dispatch_wires={} \
-		 channel_wires={} registry_wires={}",
+		 channel_wires={}",
 		Extracted.Macros,
 		Extracted.Consts.values().sum::<usize>(),
 		Extracted.Consts.len(),
 		Literals.len(),
 		DispatchWires.len(),
 		Channel.len(),
-		Registry.len(),
 	);
 
 	println!(
-		"unresolved_consts={} dangling_wires={} dispatch_only={} registry_only={}",
+		"unresolved_consts={} dangling_wires={}",
 		Unresolved.len(),
 		Dangling.len(),
-		DispatchOnly.len(),
-		RegistryOnly.len(),
 	);
 
 	if !Unresolved.is_empty() {
@@ -125,14 +110,6 @@ fn Dispatch_Routes_Resolve() {
 
 	if !Dangling.is_empty() {
 		println!("Dangling wires: {Dangling:?}");
-	}
-
-	if !DispatchOnly.is_empty() {
-		println!("Dispatch-only wires: {DispatchOnly:?}");
-	}
-
-	if !RegistryOnly.is_empty() {
-		println!("Registry-only wires: {RegistryOnly:?}");
 	}
 
 	// Non-vacuous guards.
@@ -148,12 +125,6 @@ fn Dispatch_Routes_Resolve() {
 	);
 
 	assert!(
-		Registry.len() >= 200,
-		"only {} HandlerRegistry rows read",
-		Registry.len()
-	);
-
-	assert!(
 		Unresolved.is_empty(),
 		"{} Store::Foundation::Vocabulary::IPC constants in dispatch arms are \
 		 missing from the store vocabulary tree: {Unresolved:?}",
@@ -162,8 +133,7 @@ fn Dispatch_Routes_Resolve() {
 
 	assert!(
 		Dangling.is_empty(),
-		"{} dispatch constants resolve to wires in neither Channel.rs nor \
-		 HandlerRegistry.rs: {Dangling:?}",
+		"{} dispatch constants resolve to wires absent from the IPC Descriptor channel table: {Dangling:?}",
 		Dangling.len()
 	);
 }
@@ -174,7 +144,6 @@ use bbtree::unsync::BBTreeSet;
 use syn::visit::Visit;
 
 use crate::Support::{
-	ChannelWires::Fn as ChannelWires,
 	Collector::SupportCollectorRow as Collector,
 	Extracted::SupportExtracted as Extracted,
 	Vocabulary::Fn as Vocabulary,

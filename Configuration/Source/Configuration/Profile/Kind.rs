@@ -27,5 +27,7 @@ pub fn Is_Debug(Name: &str) -> bool {
 
 /// Whether a profile is a release build by name or by `NODE_ENV`.
 pub fn Is_Release(Name: &str, NodeEnv: Option<&str>) -> bool {
-	Is_Production(Name) || NodeEnv == Some("production")
+	Is_Production(Name)
+		|| NodeEnv
+			== Some(crate::Configuration::Profile::CLI::Merge::Flags::Node_Environment_Production)
 }

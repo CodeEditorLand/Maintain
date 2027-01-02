@@ -12,7 +12,7 @@
 /// Read the named pair table declared in one Rust module.
 ///
 /// A `const <Name>:&[(&str, &str)] = &[("Rust", "TypeScript"), ...]` may be a
-/// module item (as in `Channel/Test/Support/Aliases.rs`) or a local item inside
+/// module item or a local item inside
 /// a function (as in `SkyEvent.rs`'s parity test); both are read.
 ///
 /// An existing empty table is a valid alias ledger and returns `Ok(vec![])`;

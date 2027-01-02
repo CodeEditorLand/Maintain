@@ -9,10 +9,9 @@
 //!   `Model::Value::Enum::Object_Spaced` patched into the `default` table at
 //!   its OXC span) with the Sky event destination, aliases and `satisfies`
 //!   type.
-//! - `MUST` read the alias pairs from the Common source's `const Aliases`
-//!   through `DeriveChannel::Channel::Extract::Aliases::Fn`, never from a local
-//!   copy (mechanism: the one `Extract::Aliases::Fn` call in
-//!   `CommonAliases::Fn`).
+//! - `MUST` read the alias pairs from `Common::IPC::Descriptor::Table::Aliases()`
+//!   (the Descriptor `Row::Ts_Alias` metadata rows), never from a local table or
+//!   a separate alias file.
 //! - `MUST` derive the rows from `Common::IPC::Descriptor::Table::Events()`, the
 //!   one canonical descriptor owner.
 //! - `MUST` refuse an empty table naming the source path.
@@ -36,12 +35,7 @@
 pub fn Fn(
 	LandRoot: &Path,
 ) -> ErrorResultType<super::super::super::Artefact::SyncArtefact> {
-	let Alias_Pairs = ::DeriveChannel::SkyEvent::CommonAliases::Fn(LandRoot)?;
-
-	let Aliases: Vec<(&str, &str)> = Alias_Pairs
-		.iter()
-		.map(|(Rust, TypeScript)| (Rust.as_str(), TypeScript.as_str()))
-		.collect();
+	let Aliases = Common::IPC::Descriptor::Table::Aliases();
 
 	let Source = DeriveChannel::SkyEvent::Constants::Source::Const;
 

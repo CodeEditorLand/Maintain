@@ -10,15 +10,14 @@
 //!   route, `-reactor` variation, Route row, Decision row, features, icon,
 //!   output paths and generated-artifact validation have one owner, the same
 //!   plan `Maintain Build` resolves.
-//! - `MUST` layer the run environment once through `Dual`, then apply explicit
-//!   flag overrides through `Overrides`, then publish the plan's Route/Decision
-//!   pairs through `Plan::Context::Publish`, so the route keys (`LandRoute`,
-//!   `LandPreset`, `Variant`, `Pack`, `Boot`, `Product`) are authoritative
-//!   exactly as they are for `Build`.
-//! - `MUST` default `Compiler` to `Rest`, apply the shared featureless-profile
-//!   defaults (`NODE_ENV`, `NODE_VERSION`, `Bundle`, `Clean`, `Compile`),
-//!   resolve `Build::Contract::Decision` and publish its `LandBundle*` pairs,
-//!   and publish the
+//! - `MUST` layer the run environment once through the shared
+//!   `Configuration::Profile::CLI::Merge::Prepare::Fn` (`Dual`, `Compiler=Rest`
+//!   default, flag overrides, featureless-profile defaults), then publish the
+//!   plan's Route/Decision pairs through `Plan::Context::Publish`, so the route
+//!   keys (`LandRoute`, `LandPreset`, `Variant`, `Pack`, `Boot`, `Product`) are
+//!   authoritative exactly as they are for `Build`.
+//! - `MUST` resolve `Build::Contract::Decision` and publish its `LandBundle*`
+//!   pairs, and publish the
 //!   `Increment`/`__INCREMENT__`/`__DEV__`/`__TRACK_DISPOSABLES__`/
 //!   `__LAND_DEFINES__` environment exactly as `Build` does (mechanism: the
 //!   shared `Build::Driver::CLI` helpers).

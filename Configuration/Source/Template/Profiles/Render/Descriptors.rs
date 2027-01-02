@@ -8,7 +8,7 @@ pub fn Fn(Profiles: &[Resolved]) -> String {
 	let _ = write!(Out, "{}\n", Provenance().Banner(false));
 
 	Out.push_str(
-		"// Source tables: Element/Common/Configuration/Source/Domain/Route/Presets.rs,\n",
+		"// Source tables: Element/Common/Configuration/Source/Domain/Route/Presets/Rows.rs,\n",
 	);
 
 	Out.push_str(

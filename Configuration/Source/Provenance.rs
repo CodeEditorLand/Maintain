@@ -8,24 +8,29 @@
 //!   vocabulary, and the declared file/tree/glob/section digests with the
 //!   certificate freshness resolvers.
 //! - Maintain's `Model` rows are keyed by the `ID` columns of the typed
-//!   generation-ledger view (`Registry::Ledger::Fn()`), whose derived rows are
-//!   published as `Target/Knowledge.redb#DerivedGenerationRegistry`.
-//! - `Manifest::Build::Fn(&Root)`: compute the full manifest from the ledger
-//!   rows and the current bytes on disk; no digest is ever authored by hand.
+//!   generation-ledger view (`Registry::Ledger::Fn()`).
+//! - `Manifest::Build::Fn(&Root)`: compute the fresh manifest from the ledger
+//!   rows and the current bytes on disk in memory; no digest is ever authored
+//!   by hand and no manifest is persisted in the derived store.
+//! - `Manifest::Build_From` computes the same over an explicit ledger view;
+//!   `Manifest::JSON` renders the deterministic canonical text for in-memory
+//!   digests (for example the gate stage's manifest digest).
 //! - `Check::Fn(&Root)`: verify generator metadata, policy consistency,
-//!   certificate links, declared headers, and every recorded input/output
-//!   digest; return one `Finding` per stale or drifted item with the exact
-//!   regeneration command.
-//! - `Manifest::Build_From`/`Read_With` and `Check::Fn_With`/`Fn_From_With`
-//!   read every derived section a call names through one verified
-//!   `Store::Derived::Read::Snapshot`; `Run::Fn` shares one snapshot across the
-//!   check findings and the stored manifest.
+//!   certificate links and freshness, generated output banners and coverage;
+//!   return one `Finding` per invalid or stale item with the row's exact
+//!   regeneration command. `Check::Fn_From`/`Fn_With`/`Fn_From_With` and
+//!   `Fn_From_With_Shards` read derived sections or shard results through one
+//!   verified `Store::Derived::Read::Snapshot`; `Check::Coverage` classifies
+//!   every non-retired ledger row as certificate-covered, gate-covered,
+//!   directive-only or uncovered.
 //! - `Header::Fn`: the one banner check shared by the generation gate and the
 //!   provenance check; accepts an unversioned banner or the exact
 //!   `Hosted::Provenance` versioned spelling.
-//! - `Domain`: the shared `Hosted::Derivation::Domain` adapter; `Run::Fn`
-//!   derives through `Hosted::Derivation::Machine` and emits the manifest
-//!   through its write-if-changed `Artifacts` projection.
+//! - `Prune::Outcomes`: one bounded `Prune_With_Dead_Except` pass over the
+//!   provenance verification namespaces (`maintain-provenance-shard`,
+//!   `maintain-provenance-check`, `maintain-provenance-certificate`); active
+//!   shard names, the single check slot and registry certificate generator
+//!   IDs are kept while retired/corrupt/excess rows are evicted.
 //! - `Shard`: per-shard Merkle roots over `Store::Shard` members and per-shard
 //!   verification outcomes through the shared `Validate::Incremental` ledger
 //!   (Stage `Maintain.Provenance.Shard`); unchanged shards replay a verified
@@ -38,15 +43,18 @@
 //!
 //! ## Limits
 //!
-//! - Digest freshness proves the bytes changed since the manifest was written;
-//!   semantic re-derivation stays with each generator's own certificate/check
-//!   (KnowledgeDCE, FactKeys, Template, TauriSurface, Codegen, ...).
+//! - Certificate freshness proves recorded bytes changed since a generator's
+//!   certificate was written; generation freshness for gate-only rows stays
+//!   with each generator's `--DryRun` and gate, and semantic re-derivation
+//!   stays with its own check (KnowledgeDCE, FactKeys, Template, TauriSurface,
+//!   Codegen, ...).
 //! - A `BuildOnly` output under `Target/` is recorded but never required to
 //!   exist.
 //!
 //! Because: the generation ledger already names every generator; the
-//! provenance manifest adds real content digests, versions, schemas, exact
-//! regeneration commands and commit policy without a second registry.
+//! in-memory manifest adds real content digests, versions, schemas and exact
+//! regeneration commands without a second registry or a derived manifest
+//! kind in `Target/Knowledge.redb`.
 
 pub mod Header;
 
@@ -54,10 +62,6 @@ pub mod Manifest;
 
 pub mod Check;
 
-pub mod Report;
-
-pub mod Domain;
-
-pub mod Run;
+pub mod Prune;
 
 pub mod Shard;

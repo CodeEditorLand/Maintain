@@ -890,3 +890,111 @@ fn release_profiles_use_the_descriptor_over_the_name_heuristic() {
 
 	assert!(!Profile_Descriptor::Is_Release("custom", &BBTreeMap::new()));
 }
+
+#[test]
+fn icon_variant_table_covers_every_metadata_field() {
+	let Expected = [
+		(
+			Variant::IconVariant::Default,
+			"default",
+			"Default",
+			"#151515",
+			"app-icon.svg",
+		),
+		(
+			Variant::IconVariant::RustOnly,
+			"rustonly",
+			"RustOnly",
+			"#CE422B",
+			"app-icon.svg",
+		),
+		(
+			Variant::IconVariant::NodeFirst,
+			"nodefirst",
+			"NodeFirst",
+			"#68A063",
+			"app-icon.svg",
+		),
+		(
+			Variant::IconVariant::Full,
+			"full",
+			"Full",
+			"#3178C6",
+			"app-icon.svg",
+		),
+		(
+			Variant::IconVariant::Bundled,
+			"bundled",
+			"Bundled",
+			"#8B5CF6",
+			"app-icon.svg",
+		),
+		(
+			Variant::IconVariant::Embedded,
+			"embedded",
+			"Embedded",
+			"#8B5CF6",
+			"app-icon.svg",
+		),
+		(
+			Variant::IconVariant::Reactor,
+			"reactor",
+			"Reactor",
+			"#06B6D4",
+			"app-icon-reactor.svg",
+		),
+	];
+
+	assert_eq!(Variant::IconVariant::All.len(), Expected.len());
+
+	for (Each, Key, Label, Accent, Source) in Expected {
+		assert_eq!(Each.Key(), Key);
+
+		assert_eq!(Each.Label(), Label);
+
+		assert_eq!(Each.Accent(), Accent);
+
+		assert_eq!(Each.Source_File(), Source);
+
+		assert_eq!(Variant::IconVariant::From_Key(Key), Some(Each));
+
+		assert_eq!(
+			Variant::IconVariant::From_Key(&Key.to_ascii_uppercase()),
+			Some(Each),
+			"key lookup is case-insensitive for {Key}"
+		);
+	}
+
+	assert_eq!(
+		Variant::IconVariant::All
+			.iter()
+			.map(|Each| Each.Key())
+			.collect::<Vec<_>>(),
+		vec![
+			"default",
+			"rustonly",
+			"nodefirst",
+			"full",
+			"bundled",
+			"embedded",
+			"reactor"
+		]
+	);
+
+	assert_eq!(Variant::IconVariant::From_Key("unknown"), None);
+
+	assert_eq!(Variant::IconVariant::From_Key(""), None);
+
+	assert_eq!(Variant::IconVariant::Embedded.Mark_Fill(), "#111111");
+
+	assert_eq!(Variant::IconVariant::Embedded.Mark_Opacity(), "1");
+
+	for Each in Variant::IconVariant::All
+		.iter()
+		.filter(|Each| **Each != Variant::IconVariant::Embedded)
+	{
+		assert_eq!(Each.Mark_Fill(), "#151515");
+
+		assert_eq!(Each.Mark_Opacity(), "0.21");
+	}
+}

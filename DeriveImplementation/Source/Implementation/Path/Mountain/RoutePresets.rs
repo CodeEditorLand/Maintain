@@ -12,4 +12,4 @@
 
 /// The authored named route presets owned by Common.
 pub const Const: &str =
-	"Element/Common/Configuration/Source/Domain/Route/Presets.rs";
+	"Element/Common/Configuration/Source/Domain/Route/Presets";

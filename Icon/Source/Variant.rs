@@ -1,35 +1,159 @@
 //! # Icon::Variant: the icon variant key and its accent and mark recipes
+//!
+//! ## Contract
+//!
+//! - `IconVariant`: every exposed variant with its stable key, display label,
+//!   SVG source file, accent and mark recipe, declared once through
+//!   `Define_Icon_Variants!`; `All`, `From_Key` and every metadata accessor are
+//!   generated from that one table.
+//! - `Of_Flavors`, `Of_Environment` and `Of_Features`: the flavour, environment
+//!   and Cargo-feature resolution rules; they are logic only and own no variant
+//!   list.
+//!
+//! ## Limits
+//!
+//! - Leaf crate data and resolution helpers; SVG rendering and rasterization
+//!   live in `SVG`/`Raster`.
 
-/// The icon variants the product exposes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IconVariant {
-	Default,
+/// Declares the one icon variant table: enum variants plus their stable key,
+/// display label, SVG source file, accent and mark recipe. `All`, `From_Key`
+/// and every metadata accessor are generated from the same rows.
+macro_rules! Define_Icon_Variants {
+	($(
+		$Variant:ident => {
+			Key: $Key:expr,
+			Label: $Label:expr,
+			Source_File: $Source_File:expr,
+			Accent: $Accent:expr,
+			Mark_Fill: $Mark_Fill:expr,
+			Mark_Opacity: $Mark_Opacity:expr,
+		}
+	),+ $(,)?
+) => {
+		/// The icon variants the product exposes.
+		#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+		pub enum IconVariant { $($Variant),+ }
 
-	RustOnly,
+		impl IconVariant {
+			/// Every exposed icon variant, in report order.
+			pub const All: &[Self] = &[$(Self::$Variant),+];
 
-	NodeFirst,
+			/// Parse one stable icon variant key.
+			pub fn From_Key(Key: &str) -> Option<Self> {
+				Self::All
+					.iter()
+					.copied()
+					.find(|Each| Each.Key().eq_ignore_ascii_case(Key))
+			}
 
-	Full,
+			/// The stable key used in output paths and the build environment.
+			pub fn Key(self) -> &'static str {
+				match self {
+					$(Self::$Variant => $Key),+
+				}
+			}
 
-	Bundled,
+			/// The display name used in reports.
+			pub fn Label(self) -> &'static str {
+				match self {
+					$(Self::$Variant => $Label),+
+				}
+			}
 
-	Embedded,
+			/// The Land-local SVG art source for this variant, relative to
+			/// `Element/Mountain`.
+			pub fn Source_File(self) -> &'static str {
+				match self {
+					$(Self::$Variant => $Source_File),+
+				}
+			}
 
-	Reactor,
+			/// The accent written into the SVG's `data-icon-role="accent"` slots.
+			pub fn Accent(self) -> &'static str {
+				match self {
+					$(Self::$Variant => $Accent),+
+				}
+			}
+
+			/// The fill of the icon's second (mark) rectangle.
+			pub fn Mark_Fill(self) -> &'static str {
+				match self {
+					$(Self::$Variant => $Mark_Fill),+
+				}
+			}
+
+			/// The fill-opacity of the icon's second (mark) rectangle.
+			pub fn Mark_Opacity(self) -> &'static str {
+				match self {
+					$(Self::$Variant => $Mark_Opacity),+
+				}
+			}
+		}
+	};
 }
 
-impl IconVariant {
-	/// Every exposed icon variant, in report order.
-	pub const All: &[Self] = &[
-		Self::Default,
-		Self::RustOnly,
-		Self::NodeFirst,
-		Self::Full,
-		Self::Bundled,
-		Self::Embedded,
-		Self::Reactor,
-	];
+/// The one icon variant declaration: exact keys, labels, source files, accents
+/// and mark recipes in report order.
+Define_Icon_Variants!(
+	Default => {
+		Key: "default",
+		Label: "Default",
+		Source_File: "app-icon.svg",
+		Accent: "#151515",
+		Mark_Fill: "#151515",
+		Mark_Opacity: "0.21",
+	},
+	RustOnly => {
+		Key: "rustonly",
+		Label: "RustOnly",
+		Source_File: "app-icon.svg",
+		Accent: "#CE422B",
+		Mark_Fill: "#151515",
+		Mark_Opacity: "0.21",
+	},
+	NodeFirst => {
+		Key: "nodefirst",
+		Label: "NodeFirst",
+		Source_File: "app-icon.svg",
+		Accent: "#68A063",
+		Mark_Fill: "#151515",
+		Mark_Opacity: "0.21",
+	},
+	Full => {
+		Key: "full",
+		Label: "Full",
+		Source_File: "app-icon.svg",
+		Accent: "#3178C6",
+		Mark_Fill: "#151515",
+		Mark_Opacity: "0.21",
+	},
+	Bundled => {
+		Key: "bundled",
+		Label: "Bundled",
+		Source_File: "app-icon.svg",
+		Accent: "#8B5CF6",
+		Mark_Fill: "#151515",
+		Mark_Opacity: "0.21",
+	},
+	Embedded => {
+		Key: "embedded",
+		Label: "Embedded",
+		Source_File: "app-icon.svg",
+		Accent: "#8B5CF6",
+		Mark_Fill: "#111111",
+		Mark_Opacity: "1",
+	},
+	Reactor => {
+		Key: "reactor",
+		Label: "Reactor",
+		Source_File: "app-icon-reactor.svg",
+		Accent: "#06B6D4",
+		Mark_Fill: "#151515",
+		Mark_Opacity: "0.21",
+	},
+);
 
+impl IconVariant {
 	/// Resolve the icon variant from the selected flavour overlays.
 	pub fn Of_Flavors(Flavor: &[String]) -> Self {
 		if Flavor.iter().any(|Each| Each.eq_ignore_ascii_case("Reactor")) {
@@ -133,112 +257,6 @@ impl IconVariant {
 			});
 
 		Reactor.then_some(Self::Reactor)
-	}
-
-	/// Parse one stable icon variant key.
-	pub fn From_Key(Key: &str) -> Option<Self> {
-		if Key.eq_ignore_ascii_case("default") {
-			Some(Self::Default)
-		} else if Key.eq_ignore_ascii_case("rustonly") {
-			Some(Self::RustOnly)
-		} else if Key.eq_ignore_ascii_case("nodefirst") {
-			Some(Self::NodeFirst)
-		} else if Key.eq_ignore_ascii_case("full") {
-			Some(Self::Full)
-		} else if Key.eq_ignore_ascii_case("bundled") {
-			Some(Self::Bundled)
-		} else if Key.eq_ignore_ascii_case("embedded") {
-			Some(Self::Embedded)
-		} else if Key.eq_ignore_ascii_case("reactor") {
-			Some(Self::Reactor)
-		} else {
-			None
-		}
-	}
-
-	/// The stable key used in output paths and the build environment.
-	pub fn Key(self) -> &'static str {
-		match self {
-			Self::Default => "default",
-
-			Self::RustOnly => "rustonly",
-
-			Self::NodeFirst => "nodefirst",
-
-			Self::Full => "full",
-
-			Self::Bundled => "bundled",
-
-			Self::Embedded => "embedded",
-
-			Self::Reactor => "reactor",
-		}
-	}
-
-	/// The display name used in reports.
-	pub fn Label(self) -> &'static str {
-		match self {
-			Self::Default => "Default",
-
-			Self::RustOnly => "RustOnly",
-
-			Self::NodeFirst => "NodeFirst",
-
-			Self::Full => "Full",
-
-			Self::Bundled => "Bundled",
-
-			Self::Embedded => "Embedded",
-
-			Self::Reactor => "Reactor",
-		}
-	}
-
-	/// The Land-local SVG art source for this variant, relative to
-	/// `Element/Mountain`.
-	pub fn Source_File(self) -> &'static str {
-		match self {
-			Self::Reactor => "app-icon-reactor.svg",
-
-			_ => "app-icon.svg",
-		}
-	}
-
-	/// The accent written into the SVG's `data-icon-role="accent"` slots.
-	pub fn Accent(self) -> &'static str {
-		match self {
-			Self::Default => "#151515",
-
-			Self::RustOnly => "#CE422B",
-
-			Self::NodeFirst => "#68A063",
-
-			Self::Full => "#3178C6",
-
-			Self::Bundled => "#8B5CF6",
-
-			Self::Embedded => "#8B5CF6",
-
-			Self::Reactor => "#06B6D4",
-		}
-	}
-
-	/// The fill of the icon's second (mark) rectangle.
-	pub fn Mark_Fill(self) -> &'static str {
-		match self {
-			Self::Embedded => "#111111",
-
-			_ => "#151515",
-		}
-	}
-
-	/// The fill-opacity of the icon's second (mark) rectangle.
-	pub fn Mark_Opacity(self) -> &'static str {
-		match self {
-			Self::Embedded => "1",
-
-			_ => "0.21",
-		}
 	}
 }
 

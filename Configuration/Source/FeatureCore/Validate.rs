@@ -12,8 +12,9 @@
 //!   capabilities or values are rejected).
 //! - `Check(Root)`: derive the core and return every failing invariant as a
 //!   problem string, then append the `Tier_Agreement(Root)` findings for the
-//!   Mountain tier resolver, the `MountainIPCInvoke` tier gates and the Hosted
-//!   environment-registry Tier rows, followed by `CapabilityPolicy::Problems`
+//!   Mountain tier resolver, the Descriptor `DispatchGate` tier-gate metadata
+//!   rows and the Hosted environment-registry Tier rows, followed by
+//!   `CapabilityPolicy::Problems`
 //!   for the typed host/owner/route/tier requirement table (used by the
 //!   `FeatureCoreCheck` gate row).
 //! - `MUST` collect every finding before returning; nothing is short-circuited.
@@ -962,83 +963,12 @@ pub fn Fn(
 	(Invariants, Gaps)
 }
 
-/// Mountain IPC dispatcher rows relative to the Land root; their
-/// `FamilyRoutesToNode`/`TierRoutesToNode` gates are the tier gates checked
-/// against `TierGate::Routed`.
-pub const Tier_Routing_Source: &str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke/DispatchRows.rs";
-
-/// Tier resolver relative to the Land root; it must derive the fallback from
-/// the generated FeatureCore capability default.
-pub const Tier_Resolver_Source: &str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tier/Routing/ResolveRouteTier.rs";
-
-/// Hosted environment registry relative to the Land root; its `tier!` rows
-/// carry a default copy that must agree with the capability default.
-pub const Tier_Environment_Registry_Source: &str =
-	"Substrate/Hosted/Source/Environment/Registry.rs";
-
-/// Extract the capability names gated by `FamilyRoutesToNode("<prefix>")`
-/// calls (mapped through the single authored
-/// `Common::IPC::Channel::Route::Tier` prefix table) and legacy
-/// `TierRoutesToNode("Tier<Name>")` calls. Comment lines are skipped; a
-/// non-literal or unknown prefix is rejected. A capability may be gated at
-/// several call sites; the agreement check deduplicates names.
-pub fn Gated_Capabilities(Source: &str) -> Result<Vec<&str>, String> {
-	let mut Out: Vec<&str> = Vec::new();
-
-	for Line in Source.lines() {
-		let Trimmed = Line.trim();
-
-		if Trimmed.starts_with("//") {
-			continue;
-		}
-
-		for Marker in ["FamilyRoutesToNode(", "TierRoutesToNode("] {
-			let Some(At) = Trimmed.find(Marker) else {
-				continue;
-			};
-
-			let Rest = Trimmed[At + Marker.len()..].trim_start();
-
-			let Some(Quoted) = Rest.strip_prefix('"') else {
-				return Err(format!(
-					"{Marker} must pass a literal key: {Trimmed}"
-				));
-			};
-
-			let Some(End) = Quoted.find('"') else {
-				return Err(format!(
-					"{Marker} has an unterminated key literal: {Trimmed}"
-				));
-			};
-
-			let Key = &Quoted[..End];
-
-			if Marker == "FamilyRoutesToNode(" {
-				match Common::IPC::Channel::Route::Tier
-					.iter()
-					.find(|(Prefix, _)| *Prefix == Key)
-				{
-					Some((_, Capability)) => Out.push(*Capability),
-
-					None => {
-						return Err(format!(
-							"FamilyRoutesToNode prefix `{Key}` is not a Route::Tier prefix"
-						));
-					},
-				}
-			} else {
-				let Some(Name) = Key.strip_prefix("Tier") else {
-					return Err(format!(
-						"TierRoutesToNode gate key `{Key}` is not a Tier<Capability> key"
-					));
-				};
-
-				Out.push(Name);
-			}
-		}
-	}
-
-	Ok(Out)
+/// Capability names gated by the Descriptor dispatch tier-gate metadata rows
+/// (`Row::DispatchGate`), mapped through the single authored Descriptor
+/// `Route::Tier` prefix rows. A capability may be gated at several call sites;
+/// the agreement check deduplicates names.
+pub fn Gated_Capabilities() -> Vec<&'static str> {
+	Common::IPC::Descriptor::Table::Gated_Capabilities()
 }
 
 /// Extract the `tier!("Tier<Name>" | ReadTierName | "<Default>" | ...)` rows
@@ -1132,7 +1062,7 @@ pub fn Tier_Agreement_Problems(
 	for Name in &Routed {
 		if !Seen.contains(*Name) {
 			Problems.push(format!(
-				"capability `{Name}` is TierGate::Routed but MountainIPCInvoke has no TierRoutesToNode(\"Tier{Name}\") gate"
+				"capability `{Name}` is TierGate::Routed but no Descriptor DispatchGate row gates it"
 			));
 		}
 	}
@@ -1183,13 +1113,13 @@ pub fn Tier_Agreement_Problems(
 	Problems
 }
 
-/// Read the Mountain tier routing/resolver and Hosted environment registry
-/// sources and return every disagreement with the capability rows.
+/// Read the Mountain tier resolver and Hosted environment registry sources,
+/// take the gated capability names from the Descriptor dispatch tier-gate
+/// metadata rows, and return every disagreement with the capability rows.
 ///
 /// # Errors
 ///
-/// Returns a message naming the source when it cannot be read or a gate call
-/// is not a literal `Tier<Capability>` key.
+/// Returns a message naming the source when it cannot be read.
 pub fn Tier_Agreement(Root: &std::path::Path) -> Result<Vec<String>, String> {
 	let Read = |Relative: &str| -> Result<String, String> {
 		Hosted::Scan::File::Text(&Root.join(Relative))
@@ -1197,13 +1127,11 @@ pub fn Tier_Agreement(Root: &std::path::Path) -> Result<Vec<String>, String> {
 			.map_err(|Cause| format!("{Relative}: {Cause}"))
 	};
 
-	let Routing = Read(Tier_Routing_Source)?;
-
 	let Resolver = Read(Tier_Resolver_Source)?;
 
 	let Environment = Read(Tier_Environment_Registry_Source)?;
 
-	let Gated = Gated_Capabilities(&Routing)?;
+	let Gated: Vec<&str> = Gated_Capabilities();
 
 	let Environment_Defaults = Tier_Environment_Defaults(&Environment);
 

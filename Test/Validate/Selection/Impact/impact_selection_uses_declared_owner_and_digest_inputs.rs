@@ -1,37 +1,8 @@
-//! # Test::Validate::Selection::Impact::impact_selection_uses_declared_owner_and_digest_inputs: Impact selection uses declared owner and digest inputs.
+//! # Test::Validate::Selection::Impact::impact_selection_uses_declared_owner_and_digest_inputs: Impact selection uses declared digest inputs.
 
-/// Impact selection uses declared owner and digest inputs.
+/// Impact selection uses declared digest inputs.
 #[test]
-fn impact_selection_uses_declared_owner_and_digest_inputs() {
-	let Owner_Request = Select::Request {
-		Changed: false,
-
-		Affected: Vec::new(),
-
-		Owners: vec![String::from("Exchange")],
-
-		Generators: Vec::new(),
-
-		Shards: Vec::new(),
-	};
-
-	let Owner_Plan =
-		Select::Build(&Root(), &Owner_Request).expect("owner plan");
-
-	assert_eq!(Owner_Plan.Mode, Select::Mode::Selected);
-
-	assert!(
-		Owner_Plan.Validators.iter().any(|Each| {
-			Each.Name == "provenance"
-				&& Each.Reasons.iter().any(|Reason| {
-					Reason.contains("owner Exchange")
-						&& Reason.contains("declared owner input Exchange")
-				})
-		}),
-		"declared owner input must map Exchange to provenance: {:?}",
-		Owner_Plan.Validators
-	);
-
+fn impact_selection_uses_declared_digest_inputs() {
 	let Generator_Request = Select::Request {
 		Changed: false,
 

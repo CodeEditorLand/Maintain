@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Proactor_Defines_Validator_Completes_With_Typed_Report`: a session over
+//! - `Proactor_MainThreadPolicy_Validator_Completes_With_Typed_Report`: a session over
 //!   the production registry runner resolves one registered validator by name,
 //!   returns the typed `ValidateModel::Report::Report`, records the typed
 //!   verdict (`Passed` + `Counts`) in the bounded ledger and settles the
 //!   counters.
-//! - `Proactor_Suite_Matches_Synchronous_Run_For_Defines`: `Handle::Run`
+//! - `Proactor_Suite_Matches_Synchronous_Run_For_MainThreadPolicy`: `Handle::Run`
 //!   through the session produces the same aggregated report (name,
 //!   `[<validator>]` row prefixing, row order, unknown `--Only` row) as
-//!   `Validate::Run` for a cheap read-only validator (`defines`, which reads
-//!   only the authored define tables and never writes).
+//!   `Validate::Run` for a cheap read-only validator (`main-thread-policy`, which reads
+//!   only the authored policy store and never writes).
 //! - Ordering, single-flight, cancellation/timeout/stale, lane and permit
 //!   overload, the read-only facts guard and the registry-order suite are
 //!   pinned as unit tests inside `Validate/Proactor.rs` with a deterministic
@@ -23,9 +23,9 @@
 //!
 //! - These tests need the opt-in `Reactor` Cargo feature; the test target
 //!   declares `required-features = ["Reactor"]`.
-//! - `defines` reads the authored define tables, so its pass/fail verdict
-//!   depends on the tree state; the tests assert the typed shape and sync/async
-//!   parity, not that the tree is currently fresh.
+//! - `main-thread-policy` reads the authored policy store, so its pass/fail
+//!   verdict depends on the tree state; the tests assert the typed shape and
+//!   sync/async parity, not that the tree is currently fresh.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -59,28 +59,28 @@ use LibraryMaintain::Validate::Proactor::{
 /// The repository root, the same locator the Deriver catalog test uses.
 fn Root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
-fn Defines_Options() -> Validator_Options::ValidateModelOptionsRow {
+fn MainThreadPolicy_Options() -> Validator_Options::ValidateModelOptionsRow {
 	Validator_Options::ValidateModelOptionsRow {
 		Root: Some(Root()),
-		Only: Some(vec![String::from("defines")]),
+		Only: Some(vec![String::from("main-thread-policy")]),
 		..Validator_Options::ValidateModelOptionsRow::default()
 	}
 }
 
 #[tokio::test]
-async fn Proactor_Defines_Validator_Completes_With_Typed_Report() {
+async fn Proactor_MainThreadPolicy_Validator_Completes_With_Typed_Report() {
 	let Handle = Start(Options::default(), |_| {});
 
-	let Bag = Defines_Options();
+	let Bag = MainThreadPolicy_Options();
 
 	let Report = Handle
-		.Validator("defines", &Bag)
+		.Validator("main-thread-policy", &Bag)
 		.await
-		.expect("defines validator completes through the session");
+		.expect("main-thread-policy validator completes through the session");
 
-	assert_eq!(Report.Name, "defines");
+	assert_eq!(Report.Name, "main-thread-policy");
 
-	assert!(!Report.Results.is_empty(), "defines emits at least one row");
+	assert!(!Report.Results.is_empty(), "main-thread-policy emits at least one row");
 
 	let View = Handle.Snapshot();
 
@@ -96,7 +96,7 @@ async fn Proactor_Defines_Validator_Completes_With_Typed_Report() {
 
 	assert_eq!(View.Ledger[0].Outcome, Record_Kind::Completed);
 
-	assert_eq!(View.Ledger[0].Name, "defines");
+	assert_eq!(View.Ledger[0].Name, "main-thread-policy");
 
 	assert_eq!(View.Ledger[0].Passed, Some(Report.Ok(false)));
 
@@ -109,13 +109,13 @@ async fn Proactor_Defines_Validator_Completes_With_Typed_Report() {
 }
 
 #[tokio::test]
-async fn Proactor_Suite_Matches_Synchronous_Run_For_Defines() {
+async fn Proactor_Suite_Matches_Synchronous_Run_For_MainThreadPolicy() {
 	let Handle = Start(Options::default(), |_| {});
 
 	let Bag = Validator_Options::ValidateModelOptionsRow {
 		Root: Some(Root()),
 		Only: Some(vec![
-			String::from("defines"),
+			String::from("main-thread-policy"),
 			String::from("not-a-validator"),
 		]),
 		..Validator_Options::ValidateModelOptionsRow::default()

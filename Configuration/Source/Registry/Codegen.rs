@@ -8,8 +8,9 @@
 //!   generated `VerbTable` (clap `Enum`, `Operations::Const` and `Rows`).
 //! - `Verbs::Fn`: every `Codegen::Engine::Verb::Enum` variant in clap enum
 //!   order with `Enum_Order` filled from row position.
-//! - `Operations::Fn`, `Find::Fn`, `Help::Fn`, `Ledger_ID::Fn`: the derived
-//!   operation order, lookup, helper rows and verb-owned ledger id.
+//! - `Find::Fn`, `Help::Fn`, `Ledger_ID::Fn`: the derived lookup, helper rows
+//!   and verb-owned ledger id; the operation order is the generated
+//!   `Table::VerbTable::Operations::Const` read by `Codegen::Engine::All`.
 //! - `Run::<Verb>::Fn`: one dispatch leaf per verb that calls the generator
 //!   crate entry point.
 //!
@@ -25,8 +26,6 @@ pub mod Find;
 pub mod Help;
 
 pub mod Ledger_ID;
-
-pub mod Operations;
 
 pub(crate) mod Run;
 

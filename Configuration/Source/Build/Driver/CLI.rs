@@ -30,8 +30,11 @@
 //!   environment.
 //! - `MUST` a dry run stop before the child process and write no store rows or
 //!   receipts.
-//! - `MUST` the profile environment be merged in layer order: compiler default,
-//!   template, shell when `MergeEnvironment`, profile, CLI overrides.
+//! - `MUST` the profile environment be merged through
+//!   `Configuration::Profile::CLI::Merge::Prepare::Fn` in layer order: template,
+//!   shell when `MergeEnvironment`, profile and explicit `--Env`; then the
+//!   `Compiler=Rest` default, supplied variant pairs, flag overrides and
+//!   featureless defaults.
 //! - Refuses an unknown profile name when the map lookup is `None` (mechanism:
 //!   `Result` via `Enum::Refused`).
 //! - Refuses a missing subcommand and profile when neither is given (mechanism:

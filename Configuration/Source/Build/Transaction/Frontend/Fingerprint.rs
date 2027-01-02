@@ -181,7 +181,8 @@ fn Volatile(Env: &BBTreeMap<String, String>) -> bool {
 		return false;
 	}
 
-	Env.get("NODE_ENV").map(String::as_str) != Some("production")
+	Env.get(Hosted::Environment::Typed::NODE_ENV).map(String::as_str)
+		!= Some(crate::Configuration::Profile::CLI::Merge::Flags::Node_Environment_Production)
 }
 
 /// The environment factors of the key in deterministic order: the fixed

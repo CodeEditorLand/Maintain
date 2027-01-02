@@ -148,10 +148,6 @@ pub(crate) fn With_Supplied_Environment(
 		},
 	}
 
-	// Publish the canonical Route row, LandBundle* Decision row, Cargo
-	// features, icon key and Air features from the resolved plan.
-	Context.Publish(&mut EnvironmentVariables);
-
 	// Upstream-test staging is an explicit build axis: normalize and publish
 	// its gate/selection into the resolved environment (so `Rest_Producer` and
 	// every downstream stage see it) and refuse it for release/production
@@ -180,10 +176,10 @@ pub(crate) fn With_Supplied_Environment(
 		)));
 	}
 
-	crate::Build::Driver::CLI::Environment::Test_Build::Publish(
-		&Resolved,
-		Plan.Release,
+	crate::Configuration::Profile::CLI::Merge::Prepare::Publish(
 		&mut EnvironmentVariables,
+		&Context,
+		&Resolved,
 	)
 	.map_err(RuntimeErrorEnum::Refused)?;
 

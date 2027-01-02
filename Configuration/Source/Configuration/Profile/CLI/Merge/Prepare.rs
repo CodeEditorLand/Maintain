@@ -9,8 +9,12 @@
 //! - `Settings`: the ordered inputs (`Supplied` empty for Run; `Profile` and
 //!   `Has_Features` are the caller-resolved surface passed to featureless
 //!   defaults).
+//! - `Publish(Environment, Context, Profile)`: publish the resolved plan and
+//!   upstream-test axis through `Context::Publish` and `Test_Build::Publish`
+//!   in that order; callers keep Build-only Node resolution, explicit test
+//!   flags, tier features and Run-only switches around it.
 //! - Callers keep their own pre/post steps (`Plan::Resolve`, Node resolution,
-//!   `Context::Publish`, `Test_Build::Publish`, `RunSwitch::Apply`).
+//!   `RunSwitch::Apply`).
 //!
 //! ## Limits
 //!
@@ -76,6 +80,25 @@ pub fn Fn(
 	);
 
 	Environment
+}
+
+/// Publish the resolved plan and upstream-test axis into the prepared
+/// environment.
+pub fn Publish(
+	Environment: &mut BBTreeMap<String, String>,
+
+	Context: &crate::Build::Resolution::Plan::Context,
+
+	Profile: &str,
+) -> Result<(), String> {
+	Context.Publish(Environment);
+
+	crate::Build::Driver::CLI::Environment::Test_Build::Publish(
+		Profile,
+		Context.Plan.Release,
+		Environment,
+	)
+	.map(|_| ())
 }
 
 use bbtree::unsync::BBTreeMap;

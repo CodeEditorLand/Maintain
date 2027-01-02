@@ -7,9 +7,8 @@
 //!   consumers that match a `SkyEvent.<Variant>` reference in TypeScript
 //!   source.
 //! - `MUST` read the alias pairs from the Common source's `const Aliases`
-//!   through `DeriveChannel::Channel::Extract::Aliases::Fn`, never from a local
-//!   copy (mechanism: the one `Extract::Aliases::Fn` call in
-//!   `CommonAliases::Fn`).
+//!   through `DeriveChannel::SkyEvent::CommonAliases`, which reads the Descriptor
+//!   `Row::Ts_Alias` metadata rows, never from a local copy.
 //! - Refuses an unreadable or unparsable source, or an empty table, as
 //!   `Enum::Manifest`.
 

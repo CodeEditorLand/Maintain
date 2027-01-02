@@ -49,5 +49,52 @@ pub fn Fn() -> Result<(), String> {
 
 	crate::Gate::Check::Surface::Track_Model_Check::Fn()?;
 
+	match crate::Provenance::Check::Fn(&LandRoot) {
+		Err(Error) => return Err(format!("provenance: {Error}")),
+
+		Ok(Findings) if !Findings.is_empty() => {
+			let Shown: Vec<String> = Findings
+				.iter()
+				.take(8)
+				.map(|Each| {
+					format!(
+						"{} {}: {} (regen: {})",
+						Each.ID, Each.Path, Each.Detail, Each.Regen
+					)
+				})
+				.collect();
+
+			return Err(format!(
+				"provenance: {} finding(s): {}",
+				Findings.len(),
+				Shown.join("; ")
+			));
+		},
+
+		Ok(_) => {},
+	}
+
+	let Options = ::ValidateModel::Options::ValidateModelOptionsRow {
+		Root: Some(LandRoot.clone()),
+		..Default::default()
+	};
+
+	let Projection_Report =
+		crate::Validate::Check::Generated_Projection_Freshness::Run(&Options);
+
+	let Projection_Errors: Vec<String> = Projection_Report
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
+		.map(|Each| format!("{}: {}", Each.Check, Each.Detail))
+		.collect();
+
+	if !Projection_Errors.is_empty() {
+		return Err(format!(
+			"generated projection freshness: {}",
+			Projection_Errors.join("; ")
+		));
+	}
+
 	Ok(())
 }

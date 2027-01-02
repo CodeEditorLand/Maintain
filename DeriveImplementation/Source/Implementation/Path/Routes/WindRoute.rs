@@ -12,4 +12,4 @@
 
 /// The authored Common route table for Wind's route presets.
 pub const Const: &str =
-	"Element/Common/Configuration/Source/Domain/Route/Routes.rs";
+	"Element/Common/Configuration/Source/Domain/Route/Routes";

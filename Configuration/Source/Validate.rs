@@ -62,7 +62,7 @@
 //!   `Hosted::Stage::Cache` (`Impact::Persist`/`Impact::Load`).
 //! - `MUST` keep every validator read-only unless `--UpdateBaseline` (ratchet
 //!   baseline) is set; the baseline owners are the only writers (mechanism:
-//!   `Check::Shared_Framework` and the ratchet baseline writers own the only
+//!   The ratchet baseline writers own the only
 //!   `Write_JSON` calls).
 //! - `MUST` reuse the repository's real parsers: `toml`, `serde_json`, `syn`
 //!   and the shared OXC `Syntactic::TypeScript::Parse::File` boundary; no

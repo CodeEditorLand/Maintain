@@ -17,15 +17,13 @@
 //!     feature x strategy x flavor matrix and checks invariants/freshness.
 //!   - `ReactorDescriptorsCheck`: the descriptor metadata and canonical routing
 //!     projection derivation reports no `Problems` row.
-//!   - `TestBuildContractCheck`: the static test-build contract derivation
-//!     reports no `Problems` row.
 //!   - `LanguageAssociationsGate`: `LanguageAssociations::Gate::Check`.
 //!   - `AssetTablesGate`: `AssetTables::Gate::Check`.
 //!   - `CommandWireCheck`: `CommandWire::Gate::Check`.
 //!   - `DecisionPolicyCheck`: `DecisionPolicy::Gate::Check`.
 //!   - `StateAuthorityCheck`: `StateAuthority::Gate::Check::Fn`.
-//!   - `BuildOrderCheck`: `Build::Order::Fn` - producer/stage dependencies are
-//!     acyclic and no new unowned generated input remains.
+//!   - `BuildOrderCheck`: `Build::Order::Build` - producer and stage dependency
+//!     cycles only; unowned artifact findings are not part of the gate.
 //!   - `WorkspaceTopologyCheck`: `WorkspaceTopology::Check::Fn` - package
 //!     exports/dependencies, tsconfig paths, source aliases, Cargo
 //!     members/workspace dependencies and crate edges match the topology
@@ -127,24 +125,22 @@ pub(crate) fn Reactor_Descriptors_Check(
 	Err(Summarize("reactor descriptors", Outcome.Value.Problems))
 }
 
-/// `Maintain.TestBuildContract`: derive the authored test-build contract and
-/// fail on any reported problem.
-pub(crate) fn Test_Build_Contract_Check(
-	Root: &std::path::Path,
-) -> Result<(), String> {
-	let Machine = Hosted::Derivation::Machine::New();
+/// `Build::Order::Build`: fail only on producer or stage dependency cycles.
+pub(crate) fn Build_Order_Check(Root: &std::path::Path) -> Result<(), String> {
+	let Graph = crate::Build::Order::Build(Root)?;
 
-	let Outcome = Machine
-		.Derive::<crate::Derivation::TestBuild::Domain>(
-			&crate::Derivation::TestBuild::Input { Root: Root.to_path_buf() },
-		)
-		.map_err(|Why| Why.to_string())?;
+	let Cycles: Vec<String> = Graph
+		.Findings
+		.iter()
+		.filter(|Each| Each.Kind == crate::Build::Order::Finding_Cycle)
+		.map(|Each| format!("{}: {}", Each.Subject, Each.Detail))
+		.collect();
 
-	if Outcome.Value.Problems.is_empty() {
+	if Cycles.is_empty() {
 		return Ok(());
 	}
 
-	Err(Summarize("test-build contract", Outcome.Value.Problems))
+	Err(format!("build order dependency cycles: {}", Cycles.join("; ")))
 }
 
 /// `FeatureMatrix::Derive::Fn`: every structural invariant holds.

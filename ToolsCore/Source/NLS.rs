@@ -57,7 +57,7 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 /// Check the committed typed NLS projections against the pinned upstream
 /// inputs; never writes.
 fn Check_Projection(Root: &Path, Report: &mut ::ValidateModel::Report::Report) {
-	match Projection::Drift(Root) {
+	match Projection::Drift::Fn(Root) {
 		Ok(Drift) if Drift.is_empty() => {
 			Report.Check("NLS typed projections are current", true, "");
 		},
@@ -66,7 +66,7 @@ fn Check_Projection(Root: &Path, Report: &mut ::ValidateModel::Report::Report) {
 			for Each in Drift {
 				Report.Error(
 					&format!("NLS typed projection drift: {Each}"),
-					&format!("run `{}`", Projection::REGEN),
+					&format!("run `{}`", Projection::Regen::Const),
 				);
 			}
 		},

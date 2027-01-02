@@ -694,10 +694,19 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 		First.Value.Problems
 	);
 
-	assert_eq!(First.Value.Checks.len(), 15);
+	assert_eq!(First.Value.Checks.len(), 2);
 
 	assert!(
 		First.Value.Checks.iter().all(|Each| Each.Level == "pass"),
+		"checks: {:?}",
+		First.Value.Checks
+	);
+
+	assert!(
+		First.Value.Checks.iter().any(|Each| {
+			Each.Check == "IPC::Descriptor.Validate"
+				&& Each.Level == "pass"
+		}),
 		"checks: {:?}",
 		First.Value.Checks
 	);

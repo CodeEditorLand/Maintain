@@ -13,6 +13,7 @@
 //!   spelling as the build parser.
 //! - Refuses a malformed profile name or `KEY=VALUE` override when clap parses
 //!   them (mechanism: `value_parser = Profile::Fn` / `KeyValue::Fn`).
+//! - `LiveReloadPort` defaults to `RunSwitch::DefaultLiveReloadPort::Const`.
 //!
 //! ## Limits
 //!
@@ -70,6 +71,71 @@ Shared_Argument_Row! {
 			#[arg(last = true)]
 			pub RunArgs: Vec<String>,
 		},
+	}
+}
+
+#[cfg(test)]
+mod Tests {
+	use clap::Parser;
+
+	use super::ContractArgumentRow;
+
+	#[test]
+	fn Test_Shared_Flags_Parse_On_The_Run_Shortcut() {
+		let Parsed = ContractArgumentRow::try_parse_from([
+			"maintain",
+			"--Profile",
+			"debug-bundled",
+			"--Config",
+			"custom.json",
+			"--Workbench",
+			"Mountain",
+			"--NodeVersion",
+			"22.0.0",
+			"--Environment",
+			"development",
+			"--Dependency",
+			"npm",
+			"--Env",
+			"A=1",
+			"--Env",
+			"B=2",
+			"--DryRun",
+			"--Verbose",
+		])
+		.expect("parse shared flags");
+
+		assert_eq!(Parsed.Profile.as_deref(), Some("debug-bundled"));
+
+		assert_eq!(
+			Parsed.Config.as_deref(),
+			Some(std::path::Path::new("custom.json"))
+		);
+
+		assert_eq!(Parsed.Workbench.as_deref(), Some("Mountain"));
+
+		assert_eq!(Parsed.NodeVersion.as_deref(), Some("22.0.0"));
+
+		assert_eq!(Parsed.Environment.as_deref(), Some("development"));
+
+		assert_eq!(Parsed.Dependency.as_deref(), Some("npm"));
+
+		assert_eq!(
+			Parsed.EnvironmentOverride,
+			vec![
+				(String::from("A"), String::from("1")),
+				(String::from("B"), String::from("2")),
+			]
+		);
+
+		assert!(Parsed.DryRun);
+
+		assert!(Parsed.Verbose);
+
+		assert_eq!(
+			Parsed.LiveReloadPort,
+			::RunSwitch::DefaultLiveReloadPort::Const
+		);
 	}
 }
 

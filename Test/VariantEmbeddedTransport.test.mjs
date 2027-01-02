@@ -308,7 +308,7 @@ test("Mountain predicates route the Vine transports, TauriChannel and the embedd
 
 test("Mountain preset table carries the declared transports for the variant families", () => {
 	const presets = Read(
-		"Element/Common/Configuration/Source/Domain/Route/Presets.rs",
+		"Element/Common/Configuration/Source/Domain/Route/Presets/Rows.rs",
 	).replace(/\s+/g, " ");
 	const row = (name) => {
 		const match = new RegExp(

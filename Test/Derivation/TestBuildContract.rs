@@ -84,23 +84,23 @@ fn Copy_Tree(From: &Path, To: &Path) {
 fn TestBuildContract_Derives_Real_Contract_And_Reuses() {
 	let Root = root();
 
-	let Input = TestBuild::Input { Root: Root.clone() };
+	let Input = TestBuild::Input::Struct { Root: Root.clone() };
 
 	let Machine = Machine::New();
 
 	let First = Machine
-		.Derive::<TestBuild::Domain>(&Input)
+		.Derive::<TestBuild::Domain::Struct>(&Input)
 		.expect("test-build contract derive");
 
 	assert_eq!(First.Cache, Cache::Computed);
 
 	assert!(First.Value.Ok(), "problems: {:?}", First.Value.Problems);
 
-	assert_eq!(First.Value.Harness_Files, TestBuild::REQUIRED_HARNESS.len());
+	assert_eq!(First.Value.Harness_Files, TestBuild::Required_Harness::Const.len());
 
 	assert_eq!(
 		First.Value.Harness_Vendor_Files,
-		TestBuild::REQUIRED_HARNESS
+		TestBuild::Required_Harness::Const
 			.iter()
 			.filter(|Each| Each.starts_with("vendor/"))
 			.count()
@@ -108,10 +108,10 @@ fn TestBuildContract_Derives_Real_Contract_And_Reuses() {
 
 	assert_eq!(
 		First.Value.Test_Dev_Dependencies,
-		TestBuild::TEST_DEV_DEPENDENCIES.len()
+		TestBuild::Test_Dev_Dependencies::Const.len()
 	);
 
-	assert_eq!(First.Value.Test_Scripts, TestBuild::TEST_SCRIPTS.len());
+	assert_eq!(First.Value.Test_Scripts, TestBuild::Test_Scripts::Const.len());
 
 	assert_eq!(First.Value.Test_Scripts, 10);
 
@@ -145,7 +145,7 @@ fn TestBuildContract_Derives_Real_Contract_And_Reuses() {
 
 	assert_eq!(First.Certificate.Policy, "BuildOnly");
 
-	assert_eq!(First.Certificate.Regen, TestBuild::Regen_Command);
+	assert_eq!(First.Certificate.Regen, TestBuild::Regen_Command::Const);
 
 	assert_eq!(First.Certificate.Input, First.Key);
 
@@ -153,18 +153,18 @@ fn TestBuildContract_Derives_Real_Contract_And_Reuses() {
 
 	assert!(First.Certificate.Dependencies.is_empty());
 
-	assert_eq!(First.Certificate.Inputs.len(), TestBuild::Inputs.len());
+	assert_eq!(First.Certificate.Inputs.len(), TestBuild::Inputs::Const.len());
 
 	assert_eq!(
 		First.Certificate.Inputs[0].Path,
-		TestBuild::Harness_Manifest_Relative
+		TestBuild::Harness_Manifest_Relative::Const
 	);
 
 	assert_eq!(First.Certificate.Inputs[0].Kind, "File");
 
 	assert_eq!(
 		First.Certificate.Inputs[5].Path,
-		TestBuild::Harness_Dir_Relative
+		TestBuild::Harness_Dir_Relative::Const
 	);
 
 	assert_eq!(First.Certificate.Inputs[5].Kind, "Directory");
@@ -218,7 +218,7 @@ fn TestBuildContract_Derives_Real_Contract_And_Reuses() {
 	let Entry = Catalog::Find("Maintain.TestBuildContract")
 		.expect("registered catalog row");
 
-	assert_eq!(Entry.Version, TestBuild::Domain_Version);
+	assert_eq!(Entry.Version, TestBuild::Domain_Version::Const);
 
 	let Checked = (Entry.Check)(&Machine, &Root).expect("build-only check");
 
@@ -228,7 +228,7 @@ fn TestBuildContract_Derives_Real_Contract_And_Reuses() {
 	);
 
 	let Second =
-		Machine.Derive::<TestBuild::Domain>(&Input).expect("cached derive");
+		Machine.Derive::<TestBuild::Domain::Struct>(&Input).expect("cached derive");
 
 	assert_eq!(Second.Cache, Cache::Memory);
 
@@ -247,20 +247,20 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 		TestSupport::Scratch::Dir::Fn("maintain-test-build-contract", "tree");
 
 	for Relative in [
-		TestBuild::Harness_Manifest_Relative,
-		TestBuild::Roots_Source_Relative,
-		TestBuild::Test_Axis_Relative,
-		TestBuild::Package_Relative,
-		TestBuild::Applicability_Relative,
-		TestBuild::Upstream_Run_Relative,
-		TestBuild::Upstream_Build_Relative,
-		TestBuild::Upstream_Oracle_Relative,
-		TestBuild::Mountain_Run_Relative,
-		TestBuild::Mountain_IPC_Test_Relative,
-		TestBuild::Rest_Program_Relative,
-		TestBuild::Rest_Program_Source_Relative,
-		TestBuild::Mountain_Program_Relative,
-		TestBuild::Cocoon_Program_Relative,
+		TestBuild::Harness_Manifest_Relative::Const,
+		TestBuild::Roots_Source_Relative::Const,
+		TestBuild::Test_Axis_Relative::Const,
+		TestBuild::Package_Relative::Const,
+		TestBuild::Applicability_Relative::Const,
+		TestBuild::Upstream_Run_Relative::Const,
+		TestBuild::Upstream_Build_Relative::Const,
+		TestBuild::Upstream_Oracle_Relative::Const,
+		TestBuild::Mountain_Run_Relative::Const,
+		TestBuild::Mountain_IPC_Test_Relative::Const,
+		TestBuild::Rest_Program_Relative::Const,
+		TestBuild::Rest_Program_Source_Relative::Const,
+		TestBuild::Mountain_Program_Relative::Const,
+		TestBuild::Cocoon_Program_Relative::Const,
 	] {
 		let Text = std::fs::read_to_string(Root.join(Relative))
 			.expect("contract input");
@@ -269,16 +269,16 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	}
 
 	Copy_Tree(
-		&Root.join(TestBuild::Harness_Dir_Relative),
-		&Scratch.join(TestBuild::Harness_Dir_Relative),
+		&Root.join(TestBuild::Harness_Dir_Relative::Const),
+		&Scratch.join(TestBuild::Harness_Dir_Relative::Const),
 	);
 
-	let Input = TestBuild::Input { Root: Scratch.clone() };
+	let Input = TestBuild::Input::Struct { Root: Scratch.clone() };
 
 	let Machine = Machine::New();
 
 	let Baseline =
-		Machine.Derive::<TestBuild::Domain>(&Input).expect("baseline derive");
+		Machine.Derive::<TestBuild::Domain::Struct>(&Input).expect("baseline derive");
 
 	assert!(
 		Baseline.Value.Ok(),
@@ -286,20 +286,20 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 		Baseline.Value.Problems
 	);
 
-	let Emitted = Machine.Emit::<TestBuild::Domain>(&Input).expect("emit");
+	let Emitted = Machine.Emit::<TestBuild::Domain::Struct>(&Input).expect("emit");
 
 	assert!(
 		Emitted.Emitted.iter().all(|Each| Each.Changed),
 		"first emit writes the build-only certificate"
 	);
 
-	let Certificate_Path = Scratch.join(TestBuild::Certificate_Relative);
+	let Certificate_Path = Scratch.join(TestBuild::Certificate_Relative::Const);
 
 	let First_Text = std::fs::read_to_string(&Certificate_Path)
 		.expect("emitted certificate");
 
 	let Parsed =
-		Hosted::Certificate::Read(&Scratch, TestBuild::Certificate_Relative)
+		Hosted::Certificate::Read(&Scratch, TestBuild::Certificate_Relative::Const)
 			.expect("read emitted certificate");
 
 	assert_eq!(Parsed.Schema, Hosted::Certificate::Schema);
@@ -317,7 +317,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 
 	assert!(
 		Machine
-			.Emit::<TestBuild::Domain>(&Input)
+			.Emit::<TestBuild::Domain::Struct>(&Input)
 			.expect("re-emit")
 			.Emitted
 			.iter()
@@ -332,14 +332,14 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 
 	// A missing harness asset fails HarnessAssetsComplete.
 	let Mocha =
-		Scratch.join(TestBuild::Harness_Dir_Relative).join("vendor/mocha.js");
+		Scratch.join(TestBuild::Harness_Dir_Relative::Const).join("vendor/mocha.js");
 
 	let Mocha_Bytes = std::fs::read(&Mocha).expect("mocha bytes");
 
 	std::fs::remove_file(&Mocha).expect("remove mocha");
 
 	let Missing = Machine::New()
-		.Derive::<TestBuild::Domain>(&Input)
+		.Derive::<TestBuild::Domain::Struct>(&Input)
 		.expect("derive missing asset");
 
 	assert!(!Missing.Value.Ok());
@@ -365,7 +365,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	std::fs::write(&Mocha, &Mocha_Bytes).expect("restore mocha");
 
 	// A drifted test-only dependency pin fails TestDependenciesPinned.
-	let Package_Path = Scratch.join(TestBuild::Package_Relative);
+	let Package_Path = Scratch.join(TestBuild::Package_Relative::Const);
 
 	let Original_Package =
 		std::fs::read_to_string(&Package_Path).expect("package");
@@ -384,7 +384,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	);
 
 	let Dependency = Machine::New()
-		.Derive::<TestBuild::Domain>(&Input)
+		.Derive::<TestBuild::Domain::Struct>(&Input)
 		.expect("derive dependency drift");
 
 	assert!(
@@ -398,7 +398,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	Write_File(&Package_Path, &Original_Package);
 
 	// An unknown applicability class fails ApplicabilityOverlayValid.
-	let Overlay_Path = Scratch.join(TestBuild::Applicability_Relative);
+	let Overlay_Path = Scratch.join(TestBuild::Applicability_Relative::Const);
 
 	let Original_Overlay =
 		std::fs::read_to_string(&Overlay_Path).expect("overlay");
@@ -417,7 +417,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	);
 
 	let Applicability = Machine::New()
-		.Derive::<TestBuild::Domain>(&Input)
+		.Derive::<TestBuild::Domain::Struct>(&Input)
 		.expect("derive overlay drift");
 
 	assert!(
@@ -432,7 +432,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	Write_File(&Overlay_Path, &Original_Overlay);
 
 	// A harness asset present in Sky but not staged by Rest is reported.
-	let Harness_Path = Scratch.join(TestBuild::Harness_Manifest_Relative);
+	let Harness_Path = Scratch.join(TestBuild::Harness_Manifest_Relative::Const);
 
 	let Original_Harness =
 		std::fs::read_to_string(&Harness_Path).expect("harness list");
@@ -445,7 +445,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	Write_File(&Harness_Path, &Trimmed);
 
 	let Unstaged = Machine::New()
-		.Derive::<TestBuild::Domain>(&Input)
+		.Derive::<TestBuild::Domain::Struct>(&Input)
 		.expect("derive harness list drift");
 
 	assert!(
@@ -469,7 +469,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	Write_File(&Harness_Path, &Original_Harness);
 
 	// A drifted default root fails DefaultsAligned.
-	let Axis_Path = Scratch.join(TestBuild::Test_Axis_Relative);
+	let Axis_Path = Scratch.join(TestBuild::Test_Axis_Relative::Const);
 
 	let Original_Axis = std::fs::read_to_string(&Axis_Path).expect("test axis");
 
@@ -484,7 +484,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	Write_File(&Axis_Path, &Drifted_Axis);
 
 	let Defaults = Machine::New()
-		.Derive::<TestBuild::Domain>(&Input)
+		.Derive::<TestBuild::Domain::Struct>(&Input)
 		.expect("derive default drift");
 
 	assert!(
@@ -511,7 +511,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 
 	// A test program declaring `default: true` fails
 	// TestProgramsDefaultOff.
-	let Program_Path = Scratch.join(TestBuild::Rest_Program_Relative);
+	let Program_Path = Scratch.join(TestBuild::Rest_Program_Relative::Const);
 
 	let Original_Program =
 		std::fs::read_to_string(&Program_Path).expect("rest program");
@@ -531,7 +531,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	);
 
 	let Default_On = Machine::New()
-		.Derive::<TestBuild::Domain>(&Input)
+		.Derive::<TestBuild::Domain::Struct>(&Input)
 		.expect("derive test program default drift");
 
 	assert!(
@@ -557,7 +557,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	Write_File(&Program_Path, &Original_Program);
 
 	let Restored = Machine::New()
-		.Derive::<TestBuild::Domain>(&Input)
+		.Derive::<TestBuild::Domain::Struct>(&Input)
 		.expect("restored derive");
 
 	assert!(

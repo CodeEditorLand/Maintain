@@ -50,6 +50,8 @@ use ::ValidateModel::{
 	},
 };
 
+use Hosted::Scan::Policies::Extension_Policy;
+
 /// Client trees scanned for runtime TS compile/parse APIs.
 const Client_Roots: &[&str] = &[
 	"Element/Sky/Source",
@@ -476,10 +478,10 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Ignore_Client =
 		|Name: &str| ::Boundary::Test_Path::File_Name(Name);
 
+	// Dotted suffix list from the shared client-runtime scan policy; skip,
+	// parser and root semantics stay local to this validator.
 	let Client_Walk_Options = Walk_Options {
-		Extensions: Some(&[
-			".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".astro",
-		]),
+		Extensions: Some(Extension_Policy::Client_Runtime_Source.Suffixes()),
 
 		Ignore_Directories: Hosted::Scan::Policy::Client_Generated_Documentation.Skip_Directories(),
 

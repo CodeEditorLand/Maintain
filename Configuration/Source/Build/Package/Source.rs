@@ -111,7 +111,7 @@ pub fn Derive(
 		.map_err(|Why| format!("detect target triple: {Why}"))?;
 
 	let Requested_Node = Environment
-		.get("NODE_VERSION")
+		.get(crate::Configuration::Profile::CLI::Merge::Flags::Node_Version_Key)
 		.map(|Each| Each.trim().to_string())
 		.filter(|Each| !Each.is_empty());
 

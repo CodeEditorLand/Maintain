@@ -313,7 +313,7 @@ fn Production(
 	Release
 		|| crate::Configuration::Profile::Kind::Is_Release(
 			Profile,
-			Env.get("NODE_ENV").map(String::as_str),
+			Env.get(Hosted::Environment::Typed::NODE_ENV).map(String::as_str),
 		)
 }
 

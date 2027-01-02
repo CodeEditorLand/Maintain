@@ -4,7 +4,7 @@
 #[test]
 fn impact_selection_maps_declared_validator_input_without_full_fallback() {
 	let Plan = Impact(&[
-		"Element/Maintain/Configuration/Source/Validate/Check/Defines.rs",
+		"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",
 	]);
 
 	assert_eq!(Plan.Mode, Select::Mode::Selected);
@@ -13,13 +13,13 @@ fn impact_selection_maps_declared_validator_input_without_full_fallback() {
 
 	assert!(
 		Plan.Validators.iter().any(|Each| {
-			Each.Name == "defines"
+			Each.Name == "facts"
 				&& Each.Reasons.iter().any(|Reason| {
-					Reason.contains("Defines.rs")
+					Reason.contains("Facts.rs")
 						&& Reason.contains("declared file input")
 				})
 		}),
-		"declared validator input must select defines: {:?}",
+		"declared validator input must select facts: {:?}",
 		Plan.Validators
 	);
 

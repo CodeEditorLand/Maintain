@@ -18,7 +18,9 @@ pub(crate) fn Fn(
 	let Version = ::BuildTarget::Node::Resolve::Fn(
 		Root,
 		&Triple,
-		Environment.get("NODE_VERSION").map(String::as_str),
+		Environment
+			.get(crate::Configuration::Profile::CLI::Merge::Flags::Node_Version_Key)
+			.map(String::as_str),
 	)
 	.map_err(RuntimeErrorEnum::Refused)?;
 

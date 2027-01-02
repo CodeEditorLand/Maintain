@@ -174,32 +174,6 @@ const All_Stages: &[Stage] = &[
 	Stage::Manual,
 ];
 
-/// The normal build pipeline's selected stage subset.
-const Build_Stages: &[Stage] = &[
-	Stage::OrderCheck,
-	Stage::Facts,
-	Stage::Codegen,
-	Stage::Derivations,
-	Stage::StateAuthorityPublish,
-	Stage::Provenance,
-	Stage::RegistryProjectionPublish,
-	Stage::Gate,
-];
-
-/// The post-hold regeneration pipeline's selected stage subset.
-const Regenerate_Stages: &[Stage] = &[
-	Stage::RestInspectFact,
-	Stage::OrderCheck,
-	Stage::Facts,
-	Stage::Codegen,
-	Stage::Derivations,
-	Stage::StateAuthorityPublish,
-	Stage::Provenance,
-	Stage::StoreCompact,
-	Stage::Gate,
-	Stage::Manual,
-];
-
 /// One semantic build stage descriptor row: the single authored table for
 /// every Stage accessor (ID, Label, Owner, Command, Green, Red, Dependencies,
 /// Inputs, Outputs, Owner_Inputs). One row per stage in declaration order; the
@@ -969,38 +943,85 @@ fn Visit_Stage(
 	Ok(())
 }
 
-/// One CLI surface over the shared stage DAG.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Selection {
+/// Declares the one CLI selection table: enum variants in deterministic order
+/// plus, per selection, its pipeline label word and selected DAG stages.
+/// `ALL`, `All`, `Label` and `Stages` are generated from the same rows.
+macro_rules! Define_Pipeline_Selections {
+	($(
+		$(#[$Meta:meta])*
+		$Variant:ident => {
+			Label: $Label:expr,
+			Stages: [$($Node:ident),+ $(,)?],
+		}
+	),+ $(,)?
+) => {
+		/// One CLI surface over the shared stage DAG.
+		#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+		pub enum Selection {
+			$(
+				$(#[$Meta])*
+				$Variant
+			),+
+		}
+
+		impl Selection {
+			/// Every selection in deterministic order.
+			pub const ALL: &'static [Self] = &[$(Self::$Variant),+];
+
+			/// Every selection in deterministic order.
+			pub const fn All() -> &'static [Self] { Self::ALL }
+
+			/// The pipeline word used in gate refusal messages.
+			pub const fn Label(self) -> &'static str {
+				match self {
+					$(Self::$Variant => $Label),+
+				}
+			}
+
+			/// The selected semantic stages in declaration order.
+			pub const fn Stages(self) -> &'static [Stage] {
+				match self {
+					$(Self::$Variant => &[$(Stage::$Node),+]),+
+				}
+			}
+		}
+	};
+}
+
+/// The one CLI selection declaration: each pipeline surface carries its label
+/// word and its selected semantic stages.
+Define_Pipeline_Selections!(
 	/// The normal build's derive/gate stage subset.
-	Build,
-
+	Build => {
+		Label: "build",
+		Stages: [
+			OrderCheck,
+			Facts,
+			Codegen,
+			Derivations,
+			StateAuthorityPublish,
+			Provenance,
+			RegistryProjectionPublish,
+			Gate,
+		],
+	},
 	/// The post-hold regeneration pipeline's stage subset.
-	Regenerate,
-}
-
-impl Selection {
-	/// Every selection in deterministic order.
-	pub const fn All() -> [Self; 2] { [Self::Build, Self::Regenerate] }
-
-	/// The pipeline word used in gate refusal messages.
-	pub const fn Label(self) -> &'static str {
-		match self {
-			Self::Build => "build",
-
-			Self::Regenerate => "regenerate",
-		}
-	}
-
-	/// The selected semantic stages in declaration order.
-	pub const fn Stages(self) -> &'static [Stage] {
-		match self {
-			Self::Build => Build_Stages,
-
-			Self::Regenerate => Regenerate_Stages,
-		}
-	}
-}
+	Regenerate => {
+		Label: "regenerate",
+		Stages: [
+			RestInspectFact,
+			OrderCheck,
+			Facts,
+			Codegen,
+			Derivations,
+			StateAuthorityPublish,
+			Provenance,
+			StoreCompact,
+			Gate,
+			Manual,
+		],
+	},
+);
 
 /// Status of one DAG stage in a run report.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

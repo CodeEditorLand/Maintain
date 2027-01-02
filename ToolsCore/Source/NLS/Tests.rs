@@ -106,7 +106,7 @@ fn ConsistentArtefactsPassEveryCheck() {
 
 #[test]
 fn ProjectionValidateHooksRefuseEmptyKeyIdLabelPathAndDigest() {
-	let Package = Projection::PackageRow {
+	let Package = Projection::PackageRow::Struct {
 		Extension: String::from("extension"),
 
 		Locale: String::from("default"),
@@ -118,17 +118,17 @@ fn ProjectionValidateHooksRefuseEmptyKeyIdLabelPathAndDigest() {
 		Comment: String::new(),
 	};
 
-	assert!(Projection::Validate_PackageRow(&Package).is_ok());
+	assert!(Projection::PackageRow::Validate::Fn(&Package).is_ok());
 
 	assert!(
-		Projection::Validate_PackageRow(&Projection::PackageRow {
+		Projection::PackageRow::Validate::Fn(&Projection::PackageRow::Struct {
 			Key: String::new(),
 			..Package
 		})
 		.is_err()
 	);
 
-	let Locale = Projection::LocaleRow {
+	let Locale = Projection::LocaleRow::Struct {
 		ID: String::from("en"),
 
 		Folder: String::from("en"),
@@ -138,49 +138,49 @@ fn ProjectionValidateHooksRefuseEmptyKeyIdLabelPathAndDigest() {
 		Default: true,
 	};
 
-	assert!(Projection::Validate_LocaleRow(&Locale).is_ok());
+	assert!(Projection::LocaleRow::Validate::Fn(&Locale).is_ok());
 
 	assert!(
-		Projection::Validate_LocaleRow(&Projection::LocaleRow {
+		Projection::LocaleRow::Validate::Fn(&Projection::LocaleRow::Struct {
 			ID: String::new(),
 			..Locale
 		})
 		.is_err()
 	);
 
-	let Label = Projection::LabelRow {
+	let Label = Projection::LabelRow::Struct {
 		Alias: String::from("en"),
 
 		Label: String::from("English"),
 	};
 
-	assert!(Projection::Validate_LabelRow(&Label).is_ok());
+	assert!(Projection::LabelRow::Validate::Fn(&Label).is_ok());
 
 	assert!(
-		Projection::Validate_LabelRow(&Projection::LabelRow {
+		Projection::LabelRow::Validate::Fn(&Projection::LabelRow::Struct {
 			Label: String::new(),
 			..Label
 		})
 		.is_err()
 	);
 
-	let File = Projection::OutputFile {
+	let File = Projection::OutputFile::Struct {
 		Path: String::from("Generated/Locales.rs"),
 
 		Text: String::from("content"),
 	};
 
-	assert!(Projection::Validate_OutputFile(&File).is_ok());
+	assert!(Projection::OutputFile::Validate::Fn(&File).is_ok());
 
 	assert!(
-		Projection::Validate_OutputFile(&Projection::OutputFile {
+		Projection::OutputFile::Validate::Fn(&Projection::OutputFile::Struct {
 			Path: String::new(),
 			..File
 		})
 		.is_err()
 	);
 
-	let Output = Projection::Output {
+	let Output = Projection::Output::Struct {
 		Packages: Vec::new(),
 
 		Locales: Vec::new(),
@@ -192,10 +192,10 @@ fn ProjectionValidateHooksRefuseEmptyKeyIdLabelPathAndDigest() {
 		Files: Vec::new(),
 	};
 
-	assert!(Projection::Validate_Output(&Output).is_ok());
+	assert!(Projection::Output::Validate::Fn(&Output).is_ok());
 
 	assert!(
-		Projection::Validate_Output(&Projection::Output {
+		Projection::Output::Validate::Fn(&Projection::Output::Struct {
 			Digest: String::new(),
 			..Output
 		})
@@ -312,7 +312,7 @@ fn Write_Projection_Fixture(Root: &std::path::Path) {
 fn Write_Projection_Files(
 	Root: &std::path::Path,
 
-	Derived: &Projection::Output,
+	Derived: &Projection::Output::Struct,
 ) {
 	for File in &Derived.Files {
 		let At = Root.join(&File.Path);
@@ -330,9 +330,9 @@ fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
 
 	Write_Projection_Fixture(&Root);
 
-	let First = Projection::Derive(&Root).expect("derive projection");
+	let First = Projection::Derive::Fn(&Root).expect("derive projection");
 
-	let Second = Projection::Derive(&Root).expect("derive projection again");
+	let Second = Projection::Derive::Fn(&Root).expect("derive projection again");
 
 	assert_eq!(First, Second);
 
@@ -399,10 +399,10 @@ fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
 	}));
 
 	for Declared in [
-		Projection::RUST_PACKAGE_BUNDLES,
-		Projection::RUST_LOCALES,
-		Projection::TS_PACKAGE_BUNDLES,
-		Projection::TS_LOCALES,
+		Projection::Rust_Package_Bundles::Const,
+		Projection::Rust_Locales::Const,
+		Projection::TS_Package_Bundles::Const,
+		Projection::TS_Locales::Const,
 	] {
 		assert_eq!(
 			First.Files.iter().filter(|Each| Each.Path == Declared).count(),
@@ -527,11 +527,11 @@ fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
 		)
 	);
 
-	let Inputs = Projection::Input_Files(&Root).expect("input files");
+	let Inputs = Projection::Input_Files::Fn(&Root).expect("input files");
 
 	assert_eq!(Inputs.len(), 4);
 
-	assert_eq!(Inputs[0], Projection::UPSTREAM_I18N);
+	assert_eq!(Inputs[0], Projection::Upstream_I18N::Const);
 
 	assert_eq!(
 		Inputs[1],
@@ -557,13 +557,13 @@ fn ProjectionDriftReportsMissingAndStaleFilesWithoutWriting() {
 
 	Write_Projection_Fixture(&Root);
 
-	let Derived = Projection::Derive(&Root).expect("derive projection");
+	let Derived = Projection::Derive::Fn(&Root).expect("derive projection");
 
 	Write_Projection_Files(&Root, &Derived);
 
-	assert!(Projection::Drift(&Root).expect("drift").is_empty());
+	assert!(Projection::Drift::Fn(&Root).expect("drift").is_empty());
 
-	let StalePath = Projection::TS_LOCALES;
+	let StalePath = Projection::TS_Locales::Const;
 
 	let StaleAt = Root.join(StalePath);
 
@@ -573,18 +573,18 @@ fn ProjectionDriftReportsMissingAndStaleFilesWithoutWriting() {
 
 	std::fs::write(&StaleAt, Mutated).expect("mutate");
 
-	let MissingPath = Projection::RUST_LOCALES;
+	let MissingPath = Projection::Rust_Locales::Const;
 
 	std::fs::remove_file(Root.join(MissingPath)).expect("remove");
 
-	let Drift = Projection::Drift(&Root).expect("drift");
+	let Drift = Projection::Drift::Fn(&Root).expect("drift");
 
 	assert!(Drift.contains(&format!("stale: {StalePath}")));
 
 	assert!(Drift.contains(&format!("missing: {MissingPath}")));
 
 	assert_eq!(
-		Projection::Derive(&Root).expect("derive projection again"),
+		Projection::Derive::Fn(&Root).expect("derive projection again"),
 		Derived
 	);
 
@@ -597,7 +597,7 @@ fn ProjectionRefusesMalformedUpstreamInputs() {
 
 	Write_Projection_Fixture(&Root);
 
-	let I18n = Root.join(Projection::UPSTREAM_I18N);
+	let I18n = Root.join(Projection::Upstream_I18N::Const);
 
 	let Source = std::fs::read_to_string(&I18n).expect("read i18n");
 
@@ -607,7 +607,7 @@ fn ProjectionRefusesMalformedUpstreamInputs() {
 	)
 	.expect("drop extraLanguages");
 
-	let Error = Projection::Derive(&Root).expect_err("missing extraLanguages");
+	let Error = Projection::Derive::Fn(&Root).expect_err("missing extraLanguages");
 
 	assert!(
 		Error.contains("defaultLanguages") && Error.contains("extraLanguages")
@@ -624,7 +624,7 @@ fn ProjectionRefusesMalformedUpstreamInputs() {
 	.expect("write array");
 
 	assert!(
-		Projection::Derive(&Root)
+		Projection::Derive::Fn(&Root)
 			.expect_err("non-object bundle")
 			.contains("expected a JSON object")
 	);
@@ -638,7 +638,7 @@ fn CheckAcceptsCurrentTypedProjections() {
 
 	Write_Projection_Fixture(&Root);
 
-	let Derived = Projection::Derive(&Root).expect("derive projection");
+	let Derived = Projection::Derive::Fn(&Root).expect("derive projection");
 
 	Write_Projection_Files(&Root, &Derived);
 

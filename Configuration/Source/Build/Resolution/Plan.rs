@@ -1882,19 +1882,46 @@ mod Tests {
 		let Dispatch = std::fs::read_to_string(Source.join("Dispatch.rs"))
 			.expect("read Dispatch.rs");
 
-		assert!(Dispatch.contains("Route_Show(Profile, Config"));
+		assert!(Dispatch.contains("Command.Selection()"));
 
-		assert!(Dispatch.contains("Route_Resolve("));
+		assert!(Dispatch.contains("Inspect::Dispatch::Fn"));
+
+		assert!(Dispatch.contains("Mode::Build"));
+
+		assert!(!Dispatch.contains("Plan::Resolve"));
 
 		assert!(!Dispatch.contains("Inspect::Show::Fn"));
 
 		assert!(!Dispatch.contains("Inspect::Resolve::With_Format"));
 
-		assert!(Dispatch.contains("Plan::Resolve"));
-
-		assert!(Dispatch.contains("Inspect::Validate::From_Plan"));
+		assert!(!Dispatch.contains("Inspect::Validate::From_Plan"));
 
 		assert!(!Dispatch.contains("Inspect::Validate::Fn"));
+
+		let Shared_Dispatch = std::fs::read_to_string(
+			Root().join(
+				"Element/Maintain/Configuration/Source/Configuration/Profile/CLI/Inspect/Dispatch.rs",
+			),
+		)
+		.expect("read shared Inspect Dispatch.rs");
+
+		assert!(Shared_Dispatch.contains("Route_Show::Fn"));
+
+		assert!(Shared_Dispatch.contains("Route_Show::Resolve"));
+
+		assert!(Shared_Dispatch.contains("Plan::Resolve"));
+
+		assert!(Shared_Dispatch.contains("Inspect::Show::From_Plan"));
+
+		assert!(Shared_Dispatch.contains("Inspect::Validate::From_Plan"));
+
+		assert!(
+			Shared_Dispatch.contains("Inspect::Resolve::With_Format_From_Plan")
+		);
+
+		assert!(!Shared_Dispatch.contains("Inspect::Show::Fn"));
+
+		assert!(!Shared_Dispatch.contains("Inspect::Validate::Fn"));
 
 		let Run =
 			Root().join("Element/Maintain/Configuration/Source/Run/Setup/CLI");
@@ -1904,7 +1931,7 @@ mod Tests {
 
 		assert!(Launch.contains("Build::Resolution::Plan::Resolve"));
 
-		assert!(Launch.contains("Context.Publish"));
+		assert!(Launch.contains("Prepare::Publish"));
 
 		for Duplicate in [
 			"Merge::Alias::Fn",
@@ -1924,14 +1951,20 @@ mod Tests {
 			std::fs::read_to_string(Run.join("Resolve/Dispatch.rs"))
 				.expect("read Run Resolve/Dispatch.rs");
 
-		assert!(Run_Dispatch.contains("Build::Resolution::Plan::Resolve"));
+		assert!(Run_Dispatch.contains("Command.Selection()"));
 
-		assert!(Run_Dispatch.contains("Inspect::Show::From_Plan"));
+		assert!(Run_Dispatch.contains("Inspect::Dispatch::Fn"));
 
-		assert!(Run_Dispatch.contains("Inspect::Validate::From_Plan"));
+		assert!(Run_Dispatch.contains("Mode::Run"));
+
+		assert!(!Run_Dispatch.contains("Build::Resolution::Plan::Resolve"));
+
+		assert!(!Run_Dispatch.contains("Inspect::Show::From_Plan"));
+
+		assert!(!Run_Dispatch.contains("Inspect::Validate::From_Plan"));
 
 		assert!(
-			Run_Dispatch.contains("Inspect::Resolve::With_Format_From_Plan")
+			!Run_Dispatch.contains("Inspect::Resolve::With_Format_From_Plan")
 		);
 
 		assert!(!Run_Dispatch.contains("Inspect::Show::Fn"));
@@ -1939,6 +1972,7 @@ mod Tests {
 		assert!(!Run_Dispatch.contains("Inspect::Validate::Fn"));
 
 		assert!(!Run_Dispatch.contains("Inspect::Resolve::With_Format("));
+
 
 		for Leaf in [
 			"Configuration/Profile/CLI/Inspect/Show.rs",

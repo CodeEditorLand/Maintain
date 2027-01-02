@@ -5,8 +5,8 @@
 //! - Holds Maintain's function-pointer registry rows: `Codegen::Verb::Struct`
 //!   and `Codegen::Verbs::Fn()`, `Derivation::Gate::Struct` and
 //!   `Derivation::Gates::Fn()`, `Validator::Struct` and `Validators::Fn()`, the
-//!   derived `Codegen::Operations::Fn()` / `Codegen::Find::Fn()` /
-//!   `Codegen::Help::Fn()` consumers, `Drift::Findings_From::Fn` /
+//!   derived `Codegen::Find::Fn()` / `Codegen::Help::Fn()` consumers,
+//!   `Drift::Findings_From::Fn` /
 //!   `Drift::Findings::Fn()` and `Drift::Validate::Fn()`.
 //! - The pure generation-registry data tables (`Schema`/`Generation_Schema`,
 //!   `Owner`, `Ledger_Finding`, `Section`, `Ledger_Row`, `Generator`,

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Holds the ledger path, manifest path, schema tags and the closed policy
-//!   vocabulary shared by the registry, manifest and checks.
+//! - Holds the ledger path, manifest schema tags and the closed policy
+//!   vocabulary shared by the registry, ledger/manifest models and checks.
 //!
 //! ## Limits
 //!
@@ -14,10 +14,6 @@
 /// projection cross-Element consumers read.
 pub const Ledger_Relative: &str =
 	"Target/Knowledge.redb#DerivedGenerationRegistry";
-
-/// Computed provenance manifest rows in the derived store.
-pub const Manifest_Relative: &str =
-	"Target/Knowledge.redb#DerivedProvenanceLedger";
 
 /// Manifest schema tag.
 pub const Manifest_Schema: &str = "Land.Provenance/1";
@@ -33,9 +29,6 @@ pub const Domain_ID: &str = "Maintain.Provenance";
 
 /// Shared derivation domain version.
 pub const Domain_Version: &str = "1";
-
-/// Exact command that rebuilds the manifest.
-pub const Regen_Command: &str = "cargo run -q -p Maintain -- Provenance";
 
 /// Whether `Policy` is one of the closed row policies.
 pub fn Policy_Allowed(Policy: &str) -> bool {

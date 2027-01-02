@@ -585,8 +585,8 @@ pub enum TierGate {
 	Unrouted,
 
 	/// `MountainIPCInvoke` routes the channel family to Cocoon when the
-	/// resolved tier is `Node`; `MountainIPCInvoke` carries one
-	/// `TierRoutesToNode("Tier<Name>")` gate for it.
+	/// resolved tier is `Node`; the Common IPC Descriptor carries one
+	/// `Row::DispatchGate` row for the family's `Route::Tier` prefix.
 	Routed,
 
 	/// The channel family is served natively on Mountain even when a `Node`

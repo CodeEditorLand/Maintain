@@ -11,8 +11,8 @@
 //!   `Model::Value::Enum::Object_Spaced` patched into the `default` table at
 //!   its OXC span) with the channel destination, aliases and `satisfies` type.
 //! - `MUST` read the alias pairs from the Common source's `const Aliases`
-//!   through `DeriveChannel::Channel::Extract::Aliases::Fn`, never from a local
-//!   copy (mechanism: the one `Extract::Aliases::Fn` call).
+//!   from `Common::IPC::Descriptor::Table::Aliases()` (the Descriptor
+//!   `Row::Ts_Alias` metadata rows), never from a local table or alias file.
 //! - `MUST` derive the rows from `DeriveChannel::Channel::Extract::Fn::Fn` with
 //!   the `DefineChannels` macro, never from a regex over the file text
 //!   (mechanism: the one `Mirror::Pairs::Fn` call).

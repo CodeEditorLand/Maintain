@@ -23,7 +23,6 @@ static NAMES: &[&'static str] = &[
 	"FeatureCoverageCheck",
 	"FeatureConformanceGate",
 	"ReactorDescriptorsCheck",
-	"TestBuildContractCheck",
 	"LanguageAssociationsGate",
 	"AssetTablesGate",
 	"CommandWireCheck",
@@ -118,11 +117,6 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Mountain/Configuration/Source/IPC/ReactorSchema"),
 			] {
 				Push(&mut Out, Extra);
-			}
-		},
-		"TestBuildContractCheck" => {
-			for Declaration in Derived::Gate_Inputs(Name, false) {
-				Push(&mut Out, Declaration);
 			}
 		},
 		"LanguageAssociationsGate" => {

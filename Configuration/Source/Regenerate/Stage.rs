@@ -2,10 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `RegenerateStageEnum`: the six Regenerate CLI stages in execution order.
-//!   `All()` returns that order once; no second list exists. Each variant
-//!   projects the semantic metadata (`Label`, `Owner`, `Command`, `Green`,
-//!   `Red`) and stage grouping from the single DAG owner
+//! - `RegenerateStageEnum`: the six Regenerate CLI stages in execution order,
+//!   declared once through `Define_Regenerate_Stages!` (one row per CLI stage:
+//!   its representative DAG stage and its grouped DAG nodes). `All`, `Order`,
+//!   `Pipeline_Stage`, `Stages` and `For_Pipeline_Stage` are generated from
+//!   that one declaration; semantic metadata (`Label`, `Owner`, `Command`,
+//!   `Green`, `Red`) still projects from the single DAG owner
 //!   `Build::Pipeline::Stage`; this module owns no parallel metadata table.
 //! - `Stages(&self)` returns the fine `Build::Pipeline::Stage` nodes grouped by
 //!   one CLI stage; `For_Pipeline_Stage(Node)` maps a DAG node back to its CLI
@@ -23,157 +25,125 @@
 //!   is part of the `MaintainGate` settle before `Gate::Fn` (the `StoreCompact`
 //!   node grouped under `MaintainGate`), not a seventh stage.
 
-/// One stage in the ordered post-hold regeneration CLI view.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum RegenerateStageEnum {
-	/// Run `Rest Fact` and publish the typed fact rows.
-	RestInspectFact,
+/// Declares the one Regenerate CLI stage table: enum variants in execution
+/// order plus, per stage, its representative DAG stage and grouped DAG nodes.
+/// `ALL`, `All`, `Pipeline_Stage`, `Stages`, `For_Pipeline_Stage` and `Order`
+/// are generated from the same rows.
+macro_rules! Define_Regenerate_Stages {
+	($(
+		$(#[$Meta:meta])*
+		$Variant:ident => {
+			Pipeline: $Pipeline:ident,
+			Stages: [$($Node:ident),+ $(,)?],
+		}
+	),+ $(,)?
+) => {
+		/// One stage in the ordered post-hold regeneration CLI view.
+		#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+		pub enum RegenerateStageEnum {
+			$(
+				$(#[$Meta])*
+				$Variant
+			),+
+		}
 
-	/// Run ordering, facts ensure and every code generator in order.
-	MaintainCodegen,
+		impl RegenerateStageEnum {
+			/// Every stage in the one post-hold order.
+			pub const ALL: &'static [Self] = &[$(Self::$Variant),+];
 
-	/// Emit every selected catalog derivation in producer order and publish
-	/// StateAuthority rows.
-	MaintainDerivations,
+			/// Every stage in the one post-hold order.
+			pub const fn All() -> &'static [Self] { Self::ALL }
 
-	/// Write and publish the generated-artifact provenance ledger.
-	MaintainProvenance,
+			/// The representative semantic DAG stage whose metadata this CLI
+			/// stage projects.
+			pub const fn Pipeline_Stage(&self) -> crate::Build::Pipeline::Stage {
+				match self {
+					$(
+						Self::$Variant => crate::Build::Pipeline::Stage::$Pipeline
+					),+
+				}
+			}
 
-	/// Compact the Knowledge store, then run the shared-model, generation and
-	/// derivation gate harness.
-	MaintainGate,
+			/// The fine DAG stages grouped by this CLI stage, in execution
+			/// order.
+			pub const fn Stages(
+				&self,
+			) -> &'static [crate::Build::Pipeline::Stage] {
+				match self {
+					$(
+						Self::$Variant => &[
+						$(crate::Build::Pipeline::Stage::$Node),+
+					]
+					),+
+				}
+			}
 
+			/// The CLI stage that groups a semantic DAG stage, when one does.
+			pub const fn For_Pipeline_Stage(
+				Node: crate::Build::Pipeline::Stage,
+			) -> Option<Self> {
+				match Node {
+					$(
+						$(
+							crate::Build::Pipeline::Stage::$Node => Some(Self::$Variant),
+						)+
+					)+
+					_ => None,
+				}
+			}
 
-	/// Refresh the generated build manual.
-	MaintainManual,
+			/// One-based position in the pipeline.
+			pub const fn Order(&self) -> u8 { *self as u8 + 1 }
+		}
+	};
 }
 
+Define_Regenerate_Stages!(
+	/// Run `Rest Fact` and publish the typed fact rows.
+	RestInspectFact => {
+		Pipeline: RestInspectFact,
+		Stages: [RestInspectFact],
+	},
+	/// Run ordering, facts ensure and every code generator in order.
+	MaintainCodegen => {
+		Pipeline: Codegen,
+		Stages: [
+			OrderCheck,
+			Facts,
+			Codegen,
+		],
+	},
+	/// Emit every selected catalog derivation in producer order and publish
+	/// StateAuthority rows.
+	MaintainDerivations => {
+		Pipeline: Derivations,
+		Stages: [
+			Derivations,
+			StateAuthorityPublish,
+		],
+	},
+	/// Write and publish the generated-artifact provenance ledger.
+	MaintainProvenance => {
+		Pipeline: Provenance,
+		Stages: [Provenance],
+	},
+	/// Compact the Knowledge store, then run the shared-model, generation and
+	/// derivation gate harness.
+	MaintainGate => {
+		Pipeline: Gate,
+		Stages: [
+			StoreCompact,
+			Gate,
+		],
+	},
+	/// Refresh the generated build manual.
+	MaintainManual => {
+		Pipeline: Manual,
+		Stages: [Manual],
+	},
+);
+
 impl RegenerateStageEnum {
-	/// Every stage in the one post-hold order.
-	pub const fn All() -> [Self; 6] {
-		[
-			Self::RestInspectFact,
-			Self::MaintainCodegen,
-			Self::MaintainDerivations,
-			Self::MaintainProvenance,
-			Self::MaintainGate,
-			Self::MaintainManual,
-		]
-	}
-
-	/// The representative semantic DAG stage whose metadata this CLI stage
-	/// projects.
-	pub const fn Pipeline_Stage(&self) -> crate::Build::Pipeline::Stage {
-		match self {
-			Self::RestInspectFact => {
-				crate::Build::Pipeline::Stage::RestInspectFact
-			},
-
-			Self::MaintainCodegen => crate::Build::Pipeline::Stage::Codegen,
-
-			Self::MaintainDerivations => {
-				crate::Build::Pipeline::Stage::Derivations
-			},
-
-			Self::MaintainProvenance => {
-				crate::Build::Pipeline::Stage::Provenance
-			},
-
-			Self::MaintainGate => crate::Build::Pipeline::Stage::Gate,
-
-
-			Self::MaintainManual => crate::Build::Pipeline::Stage::Manual,
-		}
-	}
-
-	/// The fine DAG stages grouped by this CLI stage, in execution order.
-	pub const fn Stages(&self) -> &'static [crate::Build::Pipeline::Stage] {
-		match self {
-			Self::RestInspectFact => {
-				&[crate::Build::Pipeline::Stage::RestInspectFact]
-			},
-
-			Self::MaintainCodegen => {
-				&[
-					crate::Build::Pipeline::Stage::OrderCheck,
-					crate::Build::Pipeline::Stage::Facts,
-					crate::Build::Pipeline::Stage::Codegen,
-				]
-			},
-
-			Self::MaintainDerivations => {
-				&[
-					crate::Build::Pipeline::Stage::Derivations,
-					crate::Build::Pipeline::Stage::StateAuthorityPublish,
-				]
-			},
-
-			Self::MaintainProvenance => {
-				&[crate::Build::Pipeline::Stage::Provenance]
-			},
-
-			Self::MaintainGate => {
-				&[
-					crate::Build::Pipeline::Stage::StoreCompact,
-					crate::Build::Pipeline::Stage::Gate,
-				]
-			},
-
-
-			Self::MaintainManual => &[crate::Build::Pipeline::Stage::Manual],
-		}
-	}
-
-	/// The CLI stage that groups a semantic DAG stage, when one does.
-	pub const fn For_Pipeline_Stage(
-		Node: crate::Build::Pipeline::Stage,
-	) -> Option<Self> {
-		match Node {
-			crate::Build::Pipeline::Stage::RestInspectFact => {
-				Some(Self::RestInspectFact)
-			},
-
-			crate::Build::Pipeline::Stage::OrderCheck
-			| crate::Build::Pipeline::Stage::Facts
-			| crate::Build::Pipeline::Stage::Codegen => Some(Self::MaintainCodegen),
-
-			crate::Build::Pipeline::Stage::Derivations
-			| crate::Build::Pipeline::Stage::StateAuthorityPublish => {
-				Some(Self::MaintainDerivations)
-			},
-
-			crate::Build::Pipeline::Stage::Provenance => {
-				Some(Self::MaintainProvenance)
-			},
-
-			crate::Build::Pipeline::Stage::StoreCompact
-			| crate::Build::Pipeline::Stage::Gate => Some(Self::MaintainGate),
-
-
-			crate::Build::Pipeline::Stage::Manual => Some(Self::MaintainManual),
-
-			crate::Build::Pipeline::Stage::RegistryProjectionPublish => None,
-		}
-	}
-
-	/// One-based position in the pipeline.
-	pub const fn Order(&self) -> u8 {
-		match self {
-			Self::RestInspectFact => 1,
-
-			Self::MaintainCodegen => 2,
-
-			Self::MaintainDerivations => 3,
-
-			Self::MaintainProvenance => 4,
-
-			Self::MaintainGate => 5,
-
-
-			Self::MaintainManual => 6,
-		}
-	}
-
 	/// The human-readable stage label.
 	pub const fn Label(&self) -> &'static str { self.Pipeline_Stage().Label() }
 

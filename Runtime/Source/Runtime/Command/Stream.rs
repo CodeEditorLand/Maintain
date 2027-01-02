@@ -119,7 +119,7 @@ fn Run_Child(
 	CWD: &Path,
 
 	Environment: &[(&str, &str)],
-) -> ErrorResultType<(i32, Hosted::Platform::Process::Usage::Usage)> {
+) -> ErrorResultType<(i32, Hosted::Platform::Process::Usage::Struct::Struct)> {
 	let (Resolved, Specification) = Prepare(Program, Args, CWD, Environment);
 
 	let Cancel = Hosted::Process::Cancellation::New();
@@ -156,7 +156,7 @@ pub fn Measured(
 			Ok((Code, Usage)) => (Ok(Code), Usage),
 
 			Err(Why) => {
-				(Err(Why), Hosted::Platform::Process::Usage::Usage::default())
+				(Err(Why), Hosted::Platform::Process::Usage::Struct::Struct::default())
 			},
 		}
 	});

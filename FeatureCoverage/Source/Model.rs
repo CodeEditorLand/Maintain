@@ -16,8 +16,10 @@
 //!   and the canonical digest; `Rows` projects the rows into the
 //!   `Store::Derived` `FeatureArea` and `FeatureCoverage` row kinds; no second
 //!   JSON or hand table is written.
-//! - `CoverageClass::Key`/`As_Str` and `From_Key` are the single class
-//!   vocabulary; the matrix legend and the cell validation both read it.
+//! - `CoverageClass` is declared once through
+//!   `Common::Notice::Define_Closed_Enum!`; `Key`/`All`/`From_Key` delegate to
+//!   the generated `As_Str`/`ALL`/`From_Str`, and the matrix legend and the
+//!   cell validation both read that one vocabulary.
 //!
 //! ## Limits
 //!
@@ -27,74 +29,28 @@
 use serde::{Deserialize, Serialize};
 
 /// Closed coverage class of one `(feature, profile)` cell.
-#[derive(
-	Clone,
-	Copy,
-	Debug,
-	PartialEq,
-	Eq,
-	PartialOrd,
-	Ord,
-	Hash,
-	Serialize,
-	Deserialize,
-)]
-pub enum CoverageClass {
-	/// Stock upstream behavior owned 1:1 by the pinned VS Code tree.
+///
+/// One authored closed-family declaration; the canonical labels and `ALL`
+/// order come from the variant list. `Key`/`All`/`From_Key` remain as
+/// compatibility wrappers over the generated `As_Str`/`ALL`/`From_Str`.
+Common::Notice::Define_Closed_Enum!(
+	CoverageClass,
 	Stock,
-
-	/// Shared native host-boundary owner (Rust host or external service).
 	NativeGlue,
-
-	/// Explicit typed disable with a reason.
 	Disabled,
-
-	/// Missing coverage evidence; the cell names the owner that must close it.
-	Gap,
-}
+	Gap
+);
 
 impl CoverageClass {
 	/// Canonical class label (`Stock`, `NativeGlue`, `Disabled`, `Gap`).
 	pub fn Key(&self) -> &'static str { self.As_Str() }
 
-	/// Canonical class label.
-	pub const fn As_Str(self) -> &'static str {
-		match self {
-			CoverageClass::Stock => "Stock",
-
-			CoverageClass::NativeGlue => "NativeGlue",
-
-			CoverageClass::Disabled => "Disabled",
-
-			CoverageClass::Gap => "Gap",
-		}
-	}
-
 	/// Every class in stable severity order (stock, native glue, disabled,
 	/// gap).
-	pub fn All() -> &'static [CoverageClass] {
-		&[
-			CoverageClass::Stock,
-			CoverageClass::NativeGlue,
-			CoverageClass::Disabled,
-			CoverageClass::Gap,
-		]
-	}
+	pub fn All() -> &'static [CoverageClass] { Self::ALL }
 
 	/// Parses a canonical class label.
-	pub fn From_Key(Key: &str) -> Option<CoverageClass> {
-		match Key {
-			"Stock" => Some(CoverageClass::Stock),
-
-			"NativeGlue" => Some(CoverageClass::NativeGlue),
-
-			"Disabled" => Some(CoverageClass::Disabled),
-
-			"Gap" => Some(CoverageClass::Gap),
-
-			_ => None,
-		}
-	}
+	pub fn From_Key(Key: &str) -> Option<CoverageClass> { Self::From_Str(Key) }
 }
 
 /// Key of one `(Variant, Shell, Workbench, Preset)` variant group.
@@ -369,4 +325,34 @@ pub fn Rows(Matrix: &Matrix) -> Vec<Store::Derived::Row::DerivedRowType> {
 	}
 
 	Out
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::CoverageClass;
+
+	#[test]
+	fn Coverage_Class_Table_Covers_Every_Key() {
+		assert_eq!(CoverageClass::ALL.len(), 4);
+
+		let Expected = ["Stock", "NativeGlue", "Disabled", "Gap"];
+
+		let All = CoverageClass::All();
+
+		assert_eq!(All.len(), Expected.len());
+
+		for (Each, Key) in All.iter().zip(Expected) {
+			assert_eq!(Each.As_Str(), Key);
+
+			assert_eq!(Each.Key(), Key);
+
+			assert_eq!(CoverageClass::From_Key(Key), Some(*Each));
+
+			assert_eq!(CoverageClass::From_Str(Key), Some(*Each));
+		}
+
+		assert_eq!(CoverageClass::From_Key("stock"), None);
+
+		assert_eq!(CoverageClass::From_Key("Unknown"), None);
+	}
 }

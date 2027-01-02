@@ -88,4 +88,37 @@ fn Regenerate_Stages_Project_The_Shared_Dag_Metadata() {
 	}
 }
 
+#[test]
+fn Regenerate_Stage_Table_Has_No_Unassigned_Dag_Node() {
+	assert_eq!(Stage::All().len(), 6);
+
+	assert_eq!(
+		Stage::For_Pipeline_Stage(
+			crate::Build::Pipeline::Stage::RegistryProjectionPublish,
+		),
+		None,
+		"the build-only registry projection stage is not a regenerate CLI group"
+	);
+
+	for (Index, Each) in Stage::All().iter().enumerate() {
+		assert_eq!(Each.Order() as usize, Index + 1);
+
+		assert!(
+			Each.Stages().contains(&Each.Pipeline_Stage()),
+			"{:?} lists its representative DAG stage",
+			Each
+		);
+
+		for Node in Each.Stages() {
+			assert_eq!(
+				Stage::For_Pipeline_Stage(*Node),
+				Some(*Each),
+				"{:?} maps back from {}",
+				Each,
+				Node.ID()
+			);
+		}
+	}
+}
+
 use super::Stage::RegenerateStageEnum as Stage;

@@ -489,7 +489,7 @@ impl Domain for BuildConfigurationDomain {
 
 		Context: &Context<'_>,
 	) -> Result<Self::Output, Error> {
-		let Report = ::ToolsCore::BuildConfig::Check(&Input.Root);
+		let Report = ::ToolsCore::BuildConfig::Check::Fn(&Input.Root);
 
 		let Output = BuildConfigurationOutput { Checks: Check_Rows(&Report) };
 
@@ -584,7 +584,7 @@ impl Domain for NLSDomain {
 			AddIfExists(&mut Fp, Directory)?;
 		}
 
-		match ::ToolsCore::NLS::Projection::Input_Files(&Input.Root) {
+		match ::ToolsCore::NLS::Projection::Input_Files::Fn(&Input.Root) {
 			Ok(Files) => {
 				for Relative in Files {
 					AddIfExists(&mut Fp, &Input.Root.join(Relative))?;
@@ -626,7 +626,7 @@ impl Domain for NLSDomain {
 
 		let mut Digest = String::new();
 
-		match ::ToolsCore::NLS::Projection::Derive(&Input.Root) {
+		match ::ToolsCore::NLS::Projection::Derive::Fn(&Input.Root) {
 			Ok(Derived) => {
 				Digest = Derived.Digest.clone();
 

@@ -183,7 +183,7 @@ pub fn Fn(
 		},
 
 		Verb::BuildConfig => {
-			let Code = ::ToolsCore::BuildConfig::Run(&Root);
+			let Code = ::ToolsCore::BuildConfig::Run::Fn(&Root);
 
 			if Code != 0 {
 				std::process::exit(Code);

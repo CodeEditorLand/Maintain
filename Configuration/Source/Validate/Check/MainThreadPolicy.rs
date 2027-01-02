@@ -47,7 +47,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		},
 	};
 
-	match ::CodegenMainThreadProtocol::MainThreadProtocolInference::Infer(
+	match ::CodegenMainThreadProtocol::MainThreadProtocolInference::Infer::Fn(
 		&Root,
 		&Facts,
 		&Policy::Authored,

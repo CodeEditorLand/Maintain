@@ -52,6 +52,8 @@ use ::ValidateModel::{
 	},
 };
 
+use Hosted::Scan::Policies::Extension_Policy;
+
 /// Vite built-ins that are always safe to read.
 const Vite_Builtins: &[&str] = &["BASE_URL", "DEV", "MODE", "PROD", "SSR"];
 
@@ -80,25 +82,27 @@ struct Client_Tree {
 	Forbid_Process_Environment: bool,
 }
 
+/// Client trees and their dotted suffix policies: Sky includes Astro
+/// components (`Client_Astro_Source`); Wind and Worker use `Client_Source`.
 const Client_Trees: &[Client_Tree] = &[
 	Client_Tree {
 		Directory: "Element/Sky/Source",
 
-		Extensions: &[".ts", ".tsx", ".js", ".jsx", ".mjs", ".astro"],
+		Extensions: Extension_Policy::Client_Astro_Source.Suffixes(),
 
 		Forbid_Process_Environment: true,
 	},
 	Client_Tree {
 		Directory: "Element/Wind/Source",
 
-		Extensions: &[".ts", ".tsx", ".js", ".jsx", ".mjs"],
+		Extensions: Extension_Policy::Client_Source.Suffixes(),
 
 		Forbid_Process_Environment: false,
 	},
 	Client_Tree {
 		Directory: "Element/Worker/Source",
 
-		Extensions: &[".ts", ".tsx", ".js", ".jsx", ".mjs"],
+		Extensions: Extension_Policy::Client_Source.Suffixes(),
 
 		Forbid_Process_Environment: false,
 	},

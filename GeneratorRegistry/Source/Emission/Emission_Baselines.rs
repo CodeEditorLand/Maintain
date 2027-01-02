@@ -84,25 +84,88 @@ pub fn Fn() -> &'static [Emission_Baseline] {
 			Count: 7,
 		},
 		Emission_Baseline {
-			Source: "Element/Common/Configuration/Source/Domain/Route/Project.rs",
+			Source: "Element/Common/Configuration/Source/Domain/Route/Project/CocoonOverlays.rs",
 
-			Pattern: Emission_Pattern::Fmt,
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Domain/Route/Project/Dimension_TypeScript.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Domain/Route/Project/MountainPresets.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Domain/Route/Project/Overlays.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 4,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Domain/Route/Project/ProfilePresets.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Domain/Route/Project/ProfileRoutes.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Domain/Route/Project/Profiles.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 4,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Domain/Route/Project/RouteCatalog.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 4,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Domain/Route/Project/RoutePolicies.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 4,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Domain/Route/Project/RoutePolicies.rs",
+
+			Pattern: Emission_Pattern::Write,
 
 			Count: 1,
 		},
 		Emission_Baseline {
-			Source: "Element/Common/Configuration/Source/Domain/Route/Project.rs",
+			Source: "Element/Common/Configuration/Source/Domain/Route/Project/RoutePresets.rs",
 
 			Pattern: Emission_Pattern::PushStr,
 
-			Count: 32,
+			Count: 4,
 		},
 		Emission_Baseline {
-			Source: "Element/Common/Configuration/Source/Domain/Route/Project.rs",
+			Source: "Element/Common/Configuration/Source/Domain/Route/Project/Support/Text/Origin_Line.rs",
 
-			Pattern: Emission_Pattern::Write,
+			Pattern: Emission_Pattern::Fmt,
 
-			Count: 3,
+			Count: 1,
 		},
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Domain/RouteShell/Project.rs",

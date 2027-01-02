@@ -3,28 +3,28 @@
 /// Impact selection maps generator output to declared validator input.
 #[test]
 fn impact_selection_maps_generator_output_to_declared_validator_input() {
-	let Plan = Impact(&["Element/Wind/Source/Configuration/Defines.ts"]);
+	let Plan = Impact(&["Element/Common/TypeScript/Generated/ObjectOwnership.ts"]);
 
 	assert_eq!(Plan.Mode, Select::Mode::Selected);
 
 	assert!(
 		Plan.Generators.iter().any(|Each| {
-			Each.Name == "Maintain.Codegen.Sync"
+			Each.Name == "Maintain.Codegen.ObjectOwnership"
 				&& Each.Reasons.iter().any(|Reason| {
-					Reason.contains("Defines.ts") && Reason.contains("output")
+					Reason.contains("ObjectOwnership.ts") && Reason.contains("output")
 				})
 		}),
-		"Defines.ts must select Maintain.Codegen.Sync: {:?}",
+		"ObjectOwnership.ts must select Maintain.Codegen.ObjectOwnership: {:?}",
 		Plan.Generators
 	);
 
 	assert!(
 		Plan.Validators.iter().any(|Each| {
-			Each.Name == "defines"
+			Each.Name == "object-ownership"
 				&& Each.Reasons.iter().any(|Reason| {
-					Reason.contains("Maintain.Codegen.Sync")
+					Reason.contains("Maintain.Codegen.ObjectOwnership")
 						&& Reason.contains("declared file input")
-						&& Reason.contains("Defines.ts")
+						&& Reason.contains("ObjectOwnership.ts")
 				})
 		}),
 		"generator output must map to the validator declaring it: {:?}",

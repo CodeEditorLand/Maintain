@@ -41,7 +41,8 @@
 //! registry.
 //!
 //! Test harness: the test functions share the `Extracted` and `Collector`
-//! visitors and the `Vocabulary` and `ChannelWires` readers.
+//! visitors and the `Vocabulary` reader; channel wires come from the canonical
+//! IPC descriptor table.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

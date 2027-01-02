@@ -8,16 +8,9 @@ fn SkyChannels_Coverage() {
 
 	let Land = Root.join("../..");
 
-	let Common =
-		Root.join("../Common/Configuration/Source/Workbench/IPC/SkyEvent.rs");
+	let Events = Common::IPC::Descriptor::Table::Events();
 
-	let Source = std::fs::read_to_string(&Common)
-		.expect("the Sky event source is readable");
-
-	let Events = Extract::Fn::Fn(&Source, "SkyEvent.rs", "DefineSkyEvents")
-		.expect("the Sky event table is extracted");
-
-	assert!(!Events.is_empty(), "the Sky event table is non-empty");
+	assert!(!Events.is_empty(), "the descriptor Sky event table is non-empty");
 
 	let Rows = ::DeriveSkyChannel::SkyChannel::Rows::Fn(&Land)
 		.expect("the Sky channel rows derive");
@@ -41,7 +34,7 @@ fn SkyChannels_Coverage() {
 
 	let Missing: Vec<&str> = Events
 		.iter()
-		.map(|Each| Each.Wire.as_str())
+		.map(|Each| Each.Wire)
 		.filter(|Wire| {
 			!Names.contains(Wire)
 				&& !crate::Config::NoLiveEmitter::Const.contains(Wire)
@@ -58,15 +51,14 @@ fn SkyChannels_Coverage() {
 	let First = Events
 		.first()
 		.expect("the Sky event table has at least one wire")
-		.Wire
-		.as_str();
+		.Wire;
 
 	let Negative: BBTreeSet<&str> =
 		Names.iter().copied().filter(|Wire| *Wire != First).collect();
 
 	let Detected: Vec<&str> = Events
 		.iter()
-		.map(|Each| Each.Wire.as_str())
+		.map(|Each| Each.Wire)
 		.filter(|Wire| {
 			!Negative.contains(Wire)
 				&& !crate::Config::NoLiveEmitter::Const.contains(Wire)
@@ -153,5 +145,4 @@ fn SkyChannels_Coverage() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeSet;
-use ::DeriveChannel::Channel::Extract;
 use ::DeriveSkyChannel::SkyChannel::Extract;

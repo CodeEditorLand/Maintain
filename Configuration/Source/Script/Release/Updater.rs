@@ -109,9 +109,10 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<()> {
 		.and_then(|Each| Each.Binary.as_ref())
 		.and_then(|Each| Each.Updater.as_ref())
 		.ok_or_else(|| {
-			RuntimeErrorEnum::Refused(String::from(
+			RuntimeErrorEnum::Refused(format!(
 				"binary.updater is not configured; set enabled, endpoints and \
-				 pubkey in .vscode/land-config.json",
+				 pubkey in {}",
+				crate::Configuration::Load::Config_File
 			))
 		})?;
 

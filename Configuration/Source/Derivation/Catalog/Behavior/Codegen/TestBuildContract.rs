@@ -13,17 +13,17 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "Maintain.TestBuildContract",
 
-		Domain_ID: || crate::Derivation::TestBuild::Domain_ID,
+		Domain_ID: || crate::Derivation::TestBuild::Domain_ID::Const,
 
-		Version: || crate::Derivation::TestBuild::Domain_Version,
+		Version: || crate::Derivation::TestBuild::Domain_Version::Const,
 
 		Run: crate::Derivation::Catalog::Run::Codegen::TestBuildContract::Fn,
 
 		Emit: |Machine, Root| {
-			crate::Derivation::Catalog::Emit_Domain::Fn::<crate::Derivation::TestBuild::Domain>(
+			crate::Derivation::Catalog::Emit_Domain::Fn::<crate::Derivation::TestBuild::Domain::Struct>(
 				Root,
 				Machine,
-				&crate::Derivation::TestBuild::Input {
+				&crate::Derivation::TestBuild::Input::Struct {
 					Root: Root.to_path_buf(),
 				},
 			)

@@ -187,7 +187,7 @@ pub fn Fn(Root: &Path) -> Result<Core, String> {
 		Core.Invariants.push(Row);
 	}
 
-	Core.Digest = Render::Digest_Of(&Core)?;
+	Core.Digest = Render::Digest_Of::Fn(&Core)?;
 
 	Ok(Core)
 }
@@ -319,7 +319,7 @@ impl Hosted::Derivation::Domain for Domain {
 
 		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
-		Render::Stamp(Input, Output, Certificate);
+		Render::Stamp::Fn(Input, Output, Certificate);
 	}
 
 	fn Artifacts(
@@ -334,13 +334,13 @@ impl Hosted::Derivation::Domain for Domain {
 		Out.push(Hosted::Derivation::Artifact {
 			Path: Contract::Join(&Input.Root, Contract::RuntimeModule),
 
-			Text: Render::Render_Rust(Output),
+			Text: Render::Render_Rust::Fn(Output),
 		});
 
 		Out.push(Hosted::Derivation::Artifact {
 			Path: Contract::Join(&Input.Root, Contract::DefinesModule),
 
-			Text: Render::Render_TS(Output),
+			Text: Render::Render_TS::Fn(Output),
 		});
 
 		Out.push(Hosted::Derivation::Artifact {
@@ -349,7 +349,7 @@ impl Hosted::Derivation::Domain for Domain {
 				Contract::CapabilityTypeScriptModule,
 			),
 
-			Text: Render::Render_Capability_TS(Output),
+			Text: Render::Render_Capability_TS::Fn(Output),
 		});
 
 		Out.push(Hosted::Derivation::Artifact {
@@ -358,7 +358,7 @@ impl Hosted::Derivation::Domain for Domain {
 				Contract::RuntimeTypeScriptModule,
 			),
 
-			Text: Render::Render_Runtime_TS(Output),
+			Text: Render::Render_Runtime_TS::Fn(Output),
 		});
 
 		Out.push(Hosted::Derivation::Artifact {
@@ -398,7 +398,7 @@ impl Hosted::Derivation::Domain for Domain {
 			});
 		}
 
-		if let Ok(Text) = Render::Certificate_JSON(&Input.Root, Output) {
+		if let Ok(Text) = Render::Certificate_JSON::Fn(&Input.Root, Output) {
 			Out.push(Hosted::Derivation::Artifact {
 				Path: Dir.join("Certificate.json"),
 

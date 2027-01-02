@@ -73,6 +73,10 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Check_Configuration_Model(&Root, &mut Out);
 
+	let Derived = crate::Validate::Check::Fact_Derived_Keys::Run(Options);
+
+	Out.Results.extend(Derived.Results);
+
 	Out
 }
 

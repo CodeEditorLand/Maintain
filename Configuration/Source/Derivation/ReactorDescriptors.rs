@@ -2,28 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `Domain` is a `Hosted::Derivation::Domain` over five canonical authored
+//! - `Domain` is a `Hosted::Derivation::Domain` over the canonical authored
 //!   sources: `Common::IPC::Channel`'s `DefineChannels!` table and `Priority`
-//!   match (`Channel.rs`, `Priority/Priority.rs`), `Store::Foundation::
-//!   Vocabulary`'s `IPC` wire constants (`Vocabulary/` module tree), and the
-//!   compact `FileRows::ROWS` / `DomainRows::ROWS` policy tables of the
-//!   canonical `IPC::CommandDescriptor` owner, plus the canonical routing
-//!   projection sources of Mountain `IPC::ReactorSchema` (`Canonical`,
-//!   `Projection`, `VSCodeDts`, `VSCodeAPI`, `EffectClaim`, `Reverse`).
+//!   match (`Channel.rs`, `Priority/Priority.rs`), the compact
+//!   `FileRows::ROWS` / `DomainRows::ROWS` policy tables of the canonical
+//!   `IPC::CommandDescriptor` owner, and the canonical routing projection
+//!   sources of Mountain `IPC::ReactorSchema` (`Canonical`, `Projection`,
+//!   `VSCodeDts`, `VSCodeAPI`, `EffectClaim`, `Reverse`). The fingerprint
+//!   input list also covers the Store vocabulary tree.
 //! - `Derive` parses those sources with `syn` (never pattern-matching source
-//!   text) and independently derives, for every authored row, the columns the
-//!   Mountain compile-time expansion produces: `wire` from `channel.AsStr()`,
-//!   `lane` from `channel.Priority()`, the capability id from the naming policy
-//!   (dotted wire; the file table's three verb shortenings), and the fixed
-//!   `result`/`cancel`/`feature_gate`/`fallback` columns.
+//!   text) and projects the inventory columns the Mountain compile-time
+//!   expansion produces: `wire` from `channel.AsStr()`, `lane` from
+//!   `channel.Priority()`, and the fixed `result`/`cancel`/`feature_gate`/
+//!   `fallback` columns.
 //! - `Output` is the typed inventory (`Tables` → `Rows` → `Args`) plus one
-//!   `CheckRow` per invariant and a `Problems` list mirroring every error row.
-//!   Invariants: channel membership in the Common table, Store vocabulary
-//!   coverage for every derived wire, strict ascending wire order, unique
-//!   channels and wires, capability policy agreement, non-empty target and
-//!   result layout, argument-shape validity (positional order, non-empty unique
-//!   names, no required argument after an optional one), and `context`/
-//!   `contract` closed vocabularies for both slices; and `CanonicalProjection`
+//!   `CheckRow` per retained invariant and a `Problems` list mirroring every
+//!   error row. Table invariants are delegated to the single canonical
+//!   `Common::IPC::Descriptor::Validate` owner (one `IPC::Descriptor.Validate`
+//!   check); and `CanonicalProjection`
 //!   proves the routing schema sources project canonical generated
 //!   `SurfaceDescriptor` rows through the single `From_SurfaceDescriptor` owner
 //!   (dts, effect and reverse collectors call the projection and construct no
@@ -40,13 +36,13 @@
 //!
 //! ## Limits
 //!
-//! - This domain validates metadata shape and derivation policy only; handler
-//!   behavior and argument decoding stay with the Mountain handlers, decoders
-//!   and behavioural tests.
-//! - The authored policy that cannot be derived from the canonical tables
-//!   (`args`, `result_layout`, `target`, `capability` text, `context`,
-//!   `contract`) is checked for validity, not independently invented; the
-//!   capability text is checked against the naming policy.
+//! - This domain projects the derived inventory and delegates table invariant
+//!   validation to `Common::IPC::Descriptor::Validate`; handler behavior and
+//!   argument decoding stay with the Mountain handlers, decoders and
+//!   behavioural tests.
+//! - The authored command rows are projected into the inventory; their table
+//!   invariants are owned and checked by `Common::IPC::Descriptor::Validate`
+//!   rather than duplicated here.
 //! - Sources are read as authored Rust; a source that does not parse is a typed
 //!   `Error::Fn` refusal, never a silent zero-row success.
 //! - The projection check is structural wiring validation over the authored
@@ -57,7 +53,7 @@
 
 use std::path::{Path, PathBuf};
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use bbtree::unsync::BBTreeMap;
 use Hosted::Derivation::{
 	Certificate,
 	Context,
@@ -447,14 +443,6 @@ pub fn Derive_All(Root: &Path) -> Result<Output, String> {
 
 	let (Lanes, Default_Lane) = Parse_Priority(&Priority_Source)?;
 
-	let Vocabulary = Parse_Vocabulary(&Root.join(Inputs[2]))?;
-
-	let mut Vocabulary_By_Wire: BBTreeMap<String, String> = BBTreeMap::new();
-
-	for (Name, Wire) in &Vocabulary {
-		Vocabulary_By_Wire.insert(Wire.clone(), Name.clone());
-	}
-
 	let File_Rows =
 		Parse_Source_Rows(&File_Source, "CommandDescriptor/FileRows.rs")?;
 
@@ -468,7 +456,6 @@ pub fn Derive_All(Root: &Path) -> Result<Output, String> {
 
 		Default_Lane: &Default_Lane,
 
-		Vocabulary_By_Wire: &Vocabulary_By_Wire,
 	};
 
 	let (File_Table, File_Checks) =
@@ -483,6 +470,19 @@ pub fn Derive_All(Root: &Path) -> Result<Output, String> {
 
 	let mut Checks: Vec<::Generator::Validate::CheckRow> =
 		File_Checks.into_iter().chain(Domain_Checks).collect();
+
+	let Descriptor_Findings = Common::IPC::Descriptor::Validate::Fn();
+
+	crate::CommandWire::Compute::Push_Check(
+		&mut Checks,
+		"IPC::Descriptor",
+		"Validate",
+		&Descriptor_Findings,
+		format!(
+			"{} canonical IPC descriptor row(s) validate",
+			Common::IPC::Descriptor::Table::Rows().len()
+		),
+	);
 
 	let Projection_Violations = Projection_Problems(
 		&Canonical_Source,
@@ -520,7 +520,6 @@ struct Table_Facts<'a> {
 
 	Default_Lane: &'a str,
 
-	Vocabulary_By_Wire: &'a BBTreeMap<String, String>,
 }
 
 /// Structural scan of one authored routing projection source.
@@ -900,29 +899,6 @@ fn Parse_Priority(
 	Ok((Lanes, Default_Lane))
 }
 
-/// Collect the `Const` wires of the `IPC` module tree below `Root`.
-fn Parse_Vocabulary(Root: &Path) -> Result<BBTreeMap<String, String>, String> {
-	let Entries =
-		::DeriveHandler::Handler::Extract::Record::WireTable::Vocabulary(Root)
-			.map_err(|Why| format!("Vocabulary: {Why}"))?;
-
-	let mut Out: BBTreeMap<String, String> = BBTreeMap::new();
-
-	for (Key, Wire) in Entries {
-		if let Some(Name) = Key.strip_prefix("IPC::") {
-			Out.insert(Name.to_string(), Wire);
-		}
-	}
-
-	if Out.is_empty() {
-		return Err(String::from(
-			"Vocabulary: IPC module tree has no wire constants",
-		));
-	}
-
-	Ok(Out)
-}
-
 /// Parse the compact `pub const ROWS: &[Row::Struct] = &[...]` table.
 fn Parse_Source_Rows(
 	Source: &str,
@@ -1158,40 +1134,18 @@ fn Derive_Table(
 ) -> Result<(Table, Vec<::Generator::Validate::CheckRow>), String> {
 	let mut Rows: Vec<Row> = Vec::new();
 
-	let mut Checks: Vec<::Generator::Validate::CheckRow> = Vec::new();
-
 	let Feature_Gate = match Kind {
 		Table_Kind::File => "ReactorCommands",
 
 		Table_Kind::Domain => "ReactorDomainCommands",
 	};
 
-	let mut Unknown_Channels: Vec<String> = Vec::new();
-
-	let mut Capability_Drift: Vec<String> = Vec::new();
-
-	let mut Missing_Vocabulary: Vec<String> = Vec::new();
-
-	let mut Bad_Args: Vec<String> = Vec::new();
-
-	let mut Bad_Routing: Vec<String> = Vec::new();
-
-	let mut Duplicate_Channels: Vec<String> = Vec::new();
-
-	let mut Seen_Channels: BBTreeSet<String> = BBTreeSet::new();
-
-	let mut Seen_Wires: BBTreeSet<String> = BBTreeSet::new();
-
-	let mut Out_Of_Order: Vec<String> = Vec::new();
-
-	let mut Previous_Wire: Option<String> = None;
-
 	for Source in Sources {
-		let Some(Wire) = Facts.Channel_Wires.get(&Source.Channel).cloned()
-		else {
-			Unknown_Channels.push(Source.Channel.clone());
-
-			continue;
+		let Some(Wire) = Facts.Channel_Wires.get(&Source.Channel).cloned() else {
+			return Err(format!(
+				"ReactorDescriptors: {Name}: row references unknown channel `{}`",
+				Source.Channel
+			));
 		};
 
 		let Lane = Facts
@@ -1200,72 +1154,8 @@ fn Derive_Table(
 			.cloned()
 			.unwrap_or_else(|| Facts.Default_Lane.to_string());
 
-		let Policy_Capability =
-			Expected_Capability(Kind, &Source.Channel, &Wire);
-
-		if Source.Capability != Policy_Capability {
-			Capability_Drift.push(format!(
-				"{Wire}: authored `{}` != policy `{Policy_Capability}`",
-				Source.Capability
-			));
-		}
-
-		if !Facts.Vocabulary_By_Wire.contains_key(&Wire) {
-			Missing_Vocabulary.push(Wire.clone());
-		}
-
-		if !Seen_Channels.insert(Source.Channel.clone()) {
-			Duplicate_Channels.push(Source.Channel.clone());
-		}
-
-		if !Seen_Wires.insert(Wire.clone()) {
-			Out_Of_Order.push(format!("duplicate wire {Wire}"));
-		}
-
-		if let Some(Previous) = &Previous_Wire {
-			if Previous.as_str() >= Wire.as_str() {
-				Out_Of_Order.push(format!(
-					"{Previous} then {Wire} is not strictly ascending"
-				));
-			}
-		}
-
-		Previous_Wire = Some(Wire.clone());
-
-		if let Some(Why) = Args_Problem(&Source.Args) {
-			Bad_Args.push(format!("{Wire}: {Why}"));
-		}
-
-		let (Context, Contract) = {
-			let Context = Source.Context.clone().unwrap_or_default();
-
-			let Contract = Source.Contract.clone().unwrap_or_default();
-
-			if !["Detached", "Runtime", "ApplicationHandle", "RuntimeAndHandle"]
-				.contains(&Context.as_str())
-			{
-				Bad_Routing
-					.push(format!("{Wire}: unknown context `{Context}`"));
-			}
-
-			if !["Request", "ReadOnlyRequest", "Event", "Notification"]
-				.contains(&Contract.as_str())
-			{
-				Bad_Routing
-					.push(format!("{Wire}: unknown contract `{Contract}`"));
-			}
-
-			(Context, Contract)
-		};
-
-		if Source.Target.is_empty() || Source.Result_Layout.is_empty() {
-			Bad_Routing.push(format!(
-				"{Wire}: target and result_layout must be non-empty"
-			));
-		}
-
 		Rows.push(Row {
-			Wire: Wire.clone(),
+			Wire,
 
 			Channel: Source.Channel.clone(),
 
@@ -1285,188 +1175,27 @@ fn Derive_Table(
 
 			Fallback: String::from("Legacy"),
 
-			Context,
+			Context: Source.Context.clone().unwrap_or_default(),
 
-			Contract,
+			Contract: Source.Contract.clone().unwrap_or_default(),
 
 			Args: Source
 				.Args
 				.iter()
-				.map(|Each| {
-					Argument {
-						Name: Each.Name.clone(),
+				.map(|Each| Argument {
+					Name: Each.Name.clone(),
 
-						Source: Each.Source.clone(),
+					Source: Each.Source.clone(),
 
-						Kind: Each.Kind.clone(),
+					Kind: Each.Kind.clone(),
 
-						Required: Each.Required,
-					}
+					Required: Each.Required,
 				})
 				.collect(),
 		});
 	}
 
-	crate::CommandWire::Compute::Push_Check(
-		&mut Checks,
-		Name,
-		"Channels",
-		&Unknown_Channels,
-		format!(
-			"{} row(s) reference a channel present in Common::IPC::Channel",
-			Rows.len()
-		),
-	);
-
-	crate::CommandWire::Compute::Push_Check(
-		&mut Checks,
-		Name,
-		"Vocabulary",
-		&Missing_Vocabulary,
-		format!(
-			"{} derived wire(s) have a Store::Foundation::Vocabulary::IPC constant",
-			Rows.len()
-		),
-	);
-
-	crate::CommandWire::Compute::Push_Check(
-		&mut Checks,
-		Name,
-		"Capabilities",
-		&Capability_Drift,
-		format!(
-			"{} authored capability id(s) follow the {Feature_Gate} naming policy",
-			Rows.len()
-		),
-	);
-
-	crate::CommandWire::Compute::Push_Check(
-		&mut Checks,
-		Name,
-		"Order",
-		&Out_Of_Order,
-		format!("{} wire(s) are strictly ascending and unique", Rows.len()),
-	);
-
-	crate::CommandWire::Compute::Push_Check(
-		&mut Checks,
-		Name,
-		"UniqueChannels",
-		&Duplicate_Channels,
-		format!("{} channel(s) are declared at most once", Rows.len()),
-	);
-
-	crate::CommandWire::Compute::Push_Check(
-		&mut Checks,
-		Name,
-		"Args",
-		&Bad_Args,
-		format!(
-			"{} row(s) declare structurally valid argument specs",
-			Rows.len()
-		),
-	);
-
-	crate::CommandWire::Compute::Push_Check(
-		&mut Checks,
-		Name,
-		"Routing",
-		&Bad_Routing,
-		format!(
-			"{} row(s) carry non-empty metadata and closed-vocabulary routing policy",
-			Rows.len()
-		),
-	);
-
-	Ok((Table { Name: Name.to_string(), Row_Count: Rows.len(), Rows }, Checks))
-}
-
-/// The canonical capability id for one channel and derived wire.
-fn Expected_Capability(Kind: Table_Kind, Channel: &str, Wire: &str) -> String {
-	if Kind == Table_Kind::File {
-		match Channel {
-			"FileCloneFile" => return String::from("file.clone"),
-
-			"FileReadFile" => return String::from("file.read"),
-
-			"FileWriteFile" => return String::from("file.write"),
-
-			_ => {},
-		}
-	}
-
-	Wire.replace(':', ".")
-}
-
-/// Structural argument-shape problem, or `None` when the specs are valid.
-fn Args_Problem(Args: &[Source_Argument]) -> Option<String> {
-	let mut Optional_Seen = false;
-
-	let mut Names: BBTreeSet<&str> = BBTreeSet::new();
-
-	for (Index, Argument) in Args.iter().enumerate() {
-		if Argument.Name.is_empty() {
-			return Some(format!("argument {Index} has an empty name"));
-		}
-
-		if !Names.insert(Argument.Name.as_str()) {
-			return Some(format!(
-				"duplicate argument name `{}`",
-				Argument.Name
-			));
-		}
-
-		if Argument.Kind.is_empty() {
-			return Some(format!(
-				"argument `{}` has an empty kind",
-				Argument.Name
-			));
-		}
-
-		if Argument.Source.starts_with("Positional(") {
-			let Expected = format!("Positional({Index})");
-
-			if Argument.Source != Expected {
-				return Some(format!(
-					"argument `{}` is {} where {Expected} is required",
-					Argument.Name, Argument.Source
-				));
-			}
-		} else if Argument.Source.starts_with("Field {") {
-			if !Argument.Source.starts_with(&format!("Field {{ index:{Index},"))
-			{
-				return Some(format!(
-					"argument `{}` field source {} is not at its own index",
-					Argument.Name, Argument.Source
-				));
-			}
-		} else if Argument.Source.starts_with("Named(") {
-			if Argument.Source.len() <= "Named(\"\")".len() {
-				return Some(format!(
-					"argument `{}` has an empty named key",
-					Argument.Name
-				));
-			}
-		} else {
-			return Some(format!(
-				"argument `{}` has unsupported source {}",
-				Argument.Name, Argument.Source
-			));
-		}
-
-		if Argument.Required {
-			if Optional_Seen {
-				return Some(format!(
-					"required argument `{}` follows an optional argument",
-					Argument.Name
-				));
-			}
-		} else {
-			Optional_Seen = true;
-		}
-	}
-
-	None
+	Ok((Table { Name: Name.to_string(), Row_Count: Rows.len(), Rows }, Vec::new()))
 }
 
 /// Unwrap `&` references.
@@ -1588,5 +1317,62 @@ fn Pattern_Names(Pattern: &syn::Pat) -> Vec<String> {
 		syn::Pat::Paren(Each) => Pattern_Names(&Each.pat),
 
 		_ => Vec::new(),
+	}
+}
+
+#[cfg(test)]
+mod Tests {
+	use Common::IPC::Descriptor::{Binding, CommandArg, Kind, Route, Table, Validate};
+
+	const Bad_Args: &[CommandArg] = &[CommandArg { Name: "", Source: "Positional(0)", Kind: "JSON", Required: true }];
+
+	fn Base_Rows() -> Vec<Common::IPC::Descriptor::Row::Struct> { Table::Rows().to_vec() }
+
+	#[test]
+	fn Descriptor_Validate_Rejects_Duplicate_Wire_And_Event_Variant() {
+		let mut Rows = Base_Rows();
+		let Channels: Vec<usize> = Rows.iter().enumerate().filter(|(_, Each)| Each.Kind == Kind::Channel).map(|(Index, _)| Index).collect();
+		Rows[Channels[1]].Wire = Rows[Channels[0]].Wire;
+		let Findings = Validate::Rows(&Rows);
+		assert!(Findings.iter().any(|Each| Each.contains("duplicate Channel wire")), "{Findings:?}");
+		let mut Rows = Base_Rows();
+		let Events: Vec<usize> = Rows.iter().enumerate().filter(|(_, Each)| Each.Kind == Kind::Event).map(|(Index, _)| Index).collect();
+		Rows[Events[1]].Variant = Rows[Events[0]].Variant;
+		let Findings = Validate::Rows(&Rows);
+		assert!(Findings.iter().any(|Each| Each.contains("duplicate Event variant")), "{Findings:?}");
+	}
+
+	#[test]
+	fn Descriptor_Validate_Rejects_Missing_Wire_And_Unknown_Referents() {
+		let mut Rows = Base_Rows();
+		let Event = Rows.iter().position(|Each| Each.Kind == Kind::Event).expect("event row");
+		Rows[Event].Wire = "";
+		let Findings = Validate::Rows(&Rows);
+		assert!(Findings.iter().any(|Each| Each.contains("needs a variant and a sky:// wire")), "{Findings:?}");
+		let mut Rows = Base_Rows();
+		let Route_Row = Rows.iter().position(|Each| matches!(Each.Route, Some(Route::DisabledWire { .. }))).expect("disabled route");
+		Rows[Route_Row].Route = Some(Route::DisabledWire { Wire: "missing:wire", Reason: "test" });
+		let Findings = Validate::Rows(&Rows);
+		assert!(Findings.iter().any(|Each| Each.contains("is not a Channel wire")), "{Findings:?}");
+		let mut Rows = Base_Rows();
+		let Binding_Row = Rows.iter().position(|Each| Each.Binding.is_some()).expect("binding row");
+		Rows[Binding_Row].Binding = Some(Binding::ChannelEvent { Channel: "TestChannel", Event: "TestEvent", Wire: "sky://missing" });
+		let Findings = Validate::Rows(&Rows);
+		assert!(Findings.iter().any(|Each| Each.contains("is not a SkyEvent wire")), "{Findings:?}");
+	}
+
+	#[test]
+	fn Descriptor_Validate_Rejects_Bad_Command_Spec() {
+		let mut Rows = Base_Rows();
+		let Command = Rows.iter().position(|Each| Each.Command.is_some()).expect("command row");
+		let mut Spec = Rows[Command].Command.expect("command spec");
+		Spec.Channel = "WrongChannel";
+		Spec.Capability = "";
+		Spec.Args = Bad_Args;
+		Rows[Command].Command = Some(Spec);
+		let Findings = Validate::Rows(&Rows);
+		assert!(Findings.iter().any(|Each| Each.contains("channel field disagrees")), "{Findings:?}");
+		assert!(Findings.iter().any(|Each| Each.contains("is missing result/target/capability/context/contract")), "{Findings:?}");
+		assert!(Findings.iter().any(|Each| Each.contains("incomplete argument")), "{Findings:?}");
 	}
 }

@@ -217,7 +217,10 @@ pub fn Fn(
 		Validate_Cargo_Profile(
 			Name,
 			&Profile.Cargo_Profile,
-			Profile.Environment.get("NODE_ENV").map(String::as_str),
+			Profile
+				.Environment
+				.get(Hosted::Environment::Typed::NODE_ENV)
+				.map(String::as_str),
 			&Cargo_Profiles,
 		)?;
 

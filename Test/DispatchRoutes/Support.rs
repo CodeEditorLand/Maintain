@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Extracted`, `Collector`, `VocabularyConstant`,
-//!   `WalkTokens`, `LiteralTokens`, `Vocabulary`, `ChannelWires`.
+//!   `WalkTokens`, `LiteralTokens`, `Vocabulary`.
 //!
 //! ## Limits
 //!
@@ -27,5 +27,3 @@ pub mod LiteralTokens;
 #[path = "Support/Vocabulary.rs"]
 pub mod Vocabulary;
 
-#[path = "Support/ChannelWires.rs"]
-pub mod ChannelWires;

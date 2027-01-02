@@ -17,8 +17,8 @@
 /// a `Mountain` default is Rust-native at the host boundary, a `Node`
 /// default is the upstream TypeScript shim (or another non-native strategy),
 /// a `NodeDeferred` default needs an explicit typed `TierRationale`, and
-/// every `TierGate::Routed` row has exactly one
-/// `TierRoutesToNode("Tier<Name>")` gate in `MountainIPCInvoke`. The
+/// every `TierGate::Routed` row is gated by a Common IPC Descriptor
+/// `Row::DispatchGate` row mapped through `Route::Tier`. The
 /// generated Wind `Tier.ts` defaults, the Mountain tier resolver fallback and
 /// the SurfaceDescriptor `Capability`/`Tier` columns all read these rows;
 /// no parallel capability table exists.

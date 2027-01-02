@@ -24,7 +24,7 @@ pub(crate) fn Fn(
 
 	let Defaults: [(&str, &str); 4] = [
 		(
-			Flags::Node_Environment_Key,
+			Hosted::Environment::Typed::NODE_ENV,
 			match Production {
 				true => Flags::Node_Environment_Production,
 

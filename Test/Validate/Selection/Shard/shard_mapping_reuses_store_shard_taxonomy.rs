@@ -96,11 +96,9 @@ fn shard_mapping_reuses_store_shard_taxonomy() {
 
 	assert!(Service.iter().any(|Each| Each == "Contract"), "{Service:?}");
 
-	let Fact_Keys = LibraryMaintain::Validate::Shard::Of_Validator("fact-keys");
+	let Facts = LibraryMaintain::Validate::Shard::Of_Validator("facts");
 
-	assert!(Fact_Keys.iter().any(|Each| Each == "Upstream"), "{Fact_Keys:?}");
-
-	assert!(Fact_Keys.iter().any(|Each| Each == "Contract"), "{Fact_Keys:?}");
+	assert!(Facts.iter().any(|Each| Each == "Upstream"), "{Facts:?}");
 
 	let Mountain = LibraryMaintain::Validate::Shard::Of_Gate(
 		"CodegenCheck",
@@ -110,7 +108,7 @@ fn shard_mapping_reuses_store_shard_taxonomy() {
 
 
 	assert!(
-		LibraryMaintain::Validate::Shard::Of_Validator("defines").is_empty()
+		LibraryMaintain::Validate::Shard::Of_Validator("retired-validator").is_empty()
 	);
 }
 

@@ -25,7 +25,7 @@ pub fn Fn(
 ) -> ErrorResultType<Option<Outcome::FormatOutcomeRow>> {
 	let Blanked = crate::Rule::Blank::TypeScript::Fn(Target)?;
 
-	match crate::Rule::Keys::Is_Script(&Target.Path) {
+	match Style::Keys::Rule::Is_Script::Fn(&Target.Path) {
 		true => {
 			let Sorted = crate::Rule::Keys::TypeScript::Fn(Target)?;
 

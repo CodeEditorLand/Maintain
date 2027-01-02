@@ -257,9 +257,6 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		&Emit::Skip::Digest_File(
 			&LandRoot.join(Channel::Constants::Source::Const),
 		),
-		&Emit::Skip::Digest_File(
-			&LandRoot.join(Channel::Constants::Aliases::Const),
-		),
 		Descriptor_Material.as_str(),
 	]);
 

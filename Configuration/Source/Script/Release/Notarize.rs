@@ -100,9 +100,10 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<()> {
 		.and_then(|Each| Each.Notarize.as_ref())
 		.and_then(|Each| Each.MacOS.as_ref())
 		.ok_or_else(|| {
-			RuntimeErrorEnum::Refused(String::from(
+			RuntimeErrorEnum::Refused(format!(
 				"binary.notarize.macos is not configured; set apple_id, \
-				 password_env and team_id in .vscode/land-config.json",
+				 password_env and team_id in {}",
+				crate::Configuration::Load::Config_File
 			))
 		})?;
 

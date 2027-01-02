@@ -26,7 +26,7 @@
 //!   child paths and the callers updated in the same change; recorded as the
 //!   Surface no-pub-use follow-up.
 //! - task-158: migration was not performed here because task-38 owns
-//!   `Gate/Checks.rs`, `Gate/Stage.rs` and `Template_Check.rs`, and 13 callers
+//!   `Gate/Checks.rs` and `Gate/Stage.rs`, and 13 callers
 //!   live in Validate/Build/CodegenServices/DeriveTransport/Maintain-Test files
 //!   outside this lane; the next lane migrates the callers and drops the two
 //!   facades in one change.

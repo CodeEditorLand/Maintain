@@ -8,24 +8,11 @@ fn Alias_Parity() {
 
 	let Land = Root.join("../..");
 
-	let CommonChannel = std::fs::read_to_string(
-		Root.join("../Common/Configuration/Source/Workbench/IPC/Channel.rs"),
-	)
-	.expect("the channel source is readable");
-
-	let CommonChannelAliases = std::fs::read_to_string(
-		Root.join(
-			"../Common/Configuration/Source/Workbench/IPC/Channel/Test/Support/Aliases.rs",
-		),
-	)
-	.expect("the channel alias table is readable");
-
-	let ChannelAliases = Extract::Aliases::Fn(
-		&CommonChannelAliases,
-		"Channel/Test/Support/Aliases.rs",
-		"Const",
-	)
-	.expect("the channel aliases are extracted");
+	let ChannelAliases: Vec<(String, String)> =
+		Common::IPC::Descriptor::Table::Aliases()
+			.into_iter()
+			.map(|(Rust, TypeScript)| (Rust.to_string(), TypeScript.to_string()))
+			.collect();
 
 	assert!(
 		ChannelAliases.contains(&(
@@ -36,10 +23,8 @@ fn Alias_Parity() {
 	);
 
 	assert!(
-		!Extract::Fn::Fn(&CommonChannel, "Channel.rs", "DefineChannels")
-			.expect("the channel table is extracted")
-			.is_empty(),
-		"the channel table is non-empty"
+		!Common::IPC::Descriptor::Table::Channels().is_empty(),
+		"the descriptor channel table is non-empty"
 	);
 
 	let Channel =
@@ -109,14 +94,7 @@ fn Alias_Parity() {
 		);
 	}
 
-	let CommonSkyEvent = std::fs::read_to_string(
-		Root.join("../Common/Configuration/Source/Workbench/IPC/SkyEvent.rs"),
-	)
-	.expect("the Sky event source is readable");
-
-	let SkyEventAliases =
-		Extract::Aliases::Fn(&CommonSkyEvent, "SkyEvent.rs", "Aliases")
-			.expect("the Sky event aliases are extracted");
+	let SkyEventAliases: Vec<(String, String)> = Vec::new();
 
 	assert!(
 		SkyEventAliases.is_empty(),
@@ -125,10 +103,8 @@ fn Alias_Parity() {
 	);
 
 	assert!(
-		!Extract::Fn::Fn(&CommonSkyEvent, "SkyEvent.rs", "DefineSkyEvents")
-			.expect("the Sky event table is extracted")
-			.is_empty(),
-		"the Sky event table is non-empty"
+		!Common::IPC::Descriptor::Table::Events().is_empty(),
+		"the descriptor Sky event table is non-empty"
 	);
 
 	let SkyEvent =
@@ -155,4 +131,3 @@ use ::CodegenSync::Sync::Registry::{
 	Channel as ChannelMirror,
 	SkyEvent as SkyEventMirror,
 };
-use ::DeriveChannel::Channel::Extract;

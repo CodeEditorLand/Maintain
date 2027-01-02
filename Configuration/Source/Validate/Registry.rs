@@ -57,18 +57,6 @@ pub(crate) fn Tool_Tauri_Surface(
 	crate::Tools::TauriSurface::Validation::Check::Fn(&Options.Root_Path())
 }
 
-pub(crate) fn Tool_Tauri_Scripts(
-	Options: &Options::ValidateModelOptionsRow,
-) -> Report::Report {
-	::ToolsCore::TauriScripts::Check(&Options.Root_Path())
-}
-
-pub(crate) fn Tool_Tauri_Global_API(
-	Options: &Options::ValidateModelOptionsRow,
-) -> Report::Report {
-	::ToolsCore::TauriGlobalAPI::Check(&Options.Root_Path())
-}
-
 pub(crate) fn Tool_Tauri_Patch_Boundary(
 	Options: &Options::ValidateModelOptionsRow,
 ) -> Report::Report {
@@ -78,19 +66,13 @@ pub(crate) fn Tool_Tauri_Patch_Boundary(
 pub(crate) fn Tool_Build_Configuration(
 	Options: &Options::ValidateModelOptionsRow,
 ) -> Report::Report {
-	::ToolsCore::BuildConfig::Check(&Options.Root_Path())
+	::ToolsCore::BuildConfig::Check::Fn(&Options.Root_Path())
 }
 
 pub(crate) fn Tool_NLS(
 	Options: &Options::ValidateModelOptionsRow,
 ) -> Report::Report {
 	::ToolsCore::NLS::Check(&Options.Root_Path())
-}
-
-pub(crate) fn Tool_Coverage_Matrix(
-	Options: &Options::ValidateModelOptionsRow,
-) -> Report::Report {
-	::ToolsCore::CoverageMatrix::Check(&Options.Root_Path())
 }
 
 /// Look one validator up by its `--Only` name.

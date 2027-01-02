@@ -9,7 +9,8 @@
 //! - Reports the measurement summary (counts by
 //!   kind/pattern/family/owner/state/ implementation/verification, weighted
 //!   support score, Disabled separate from Missing/Stub) and requires every
-//!   source family to have rows.
+//!   non-IPC source family to have rows; IPC/channel families are owned by the
+//!   canonical `Common::IPC::Descriptor` table and not re-counted here.
 //! - Requires one capability `Service` row per `FeatureCore::Registry`
 //!   capability (Family `Service`), agrees its Owner/Tier/Capability with the
 //!   single `FeatureCore::Service` classification and refuses a `RustHost`
@@ -81,12 +82,12 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Out.Pass("measurement", &Measured.Summary());
 
-	// Required policy families derive from their typed owner tables, never from
-	// a hand family list: an owner that stops projecting rows (for example a
-	// removed SettingsPolicy owner) stops requiring its family here.
+	// Required non-IPC policy families derive from their typed owner tables, never
+	// from a hand family list: an owner that stops projecting rows (for example
+	// a removed SettingsPolicy owner) stops requiring its family here. IPC
+	// families (SwallowPolicy, SkyEvent) are owned by the canonical
+	// `Common::IPC::Descriptor` table and its coverage, not re-counted here.
 	for (Family, Expected) in [
-		("SwallowPolicy", Common::IPC::Channel::Route::Swallow.len()),
-		("SkyEvent", Common::IPC::SkyEvent::Enum::All().len()),
 		(
 			"DisablePolicy",
 			Common::Disable::Policy::Witness.len()

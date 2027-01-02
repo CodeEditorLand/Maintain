@@ -9,9 +9,9 @@
 //!   variants resolved from the same rows) and the lazy `Channel.Table.ts` full
 //!   row table rendered through `Mirror::Render::Fn` with the channel
 //!   `satisfies` type.
-//! - `MUST` read the alias pairs from the declared alias table through
-//!   `DeriveChannel::Channel::Extract::Aliases::Fn`, never from a local copy
-//!   (mechanism: the one `Extract::Aliases::Fn` call).
+//! - `MUST` read the alias pairs from `Common::IPC::Descriptor::Table::Aliases()`
+//!   (the Descriptor `Row::Ts_Alias` metadata rows), never from a local table or
+//!   a separate alias file.
 //! - `MUST` derive the rows from `Common::IPC::Descriptor::Table::Channels()`, the
 //!   one canonical descriptor owner; the old Common source extractor is no longer
 //!   read by this projection.
@@ -37,21 +37,7 @@
 /// is empty, the alias table is missing, a declared startup variant is absent
 /// or duplicated, or the rendered TypeScript does not parse.
 pub fn Fn(LandRoot: &Path) -> ErrorResultType<super::Output::ChannelOutputRow> {
-	let AliasesText = super::super::super::Read::Fn(
-		&LandRoot.join(super::Constants::Aliases::Const),
-	)?;
-
-	let Pairs = ::DeriveChannel::Channel::Extract::Aliases::Fn(
-		&AliasesText,
-		super::Constants::Aliases::Const,
-		"Const",
-	)
-	.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))?;
-
-	let Aliases: Vec<(&str, &str)> = Pairs
-		.iter()
-		.map(|(Rust, TypeScript)| (Rust.as_str(), TypeScript.as_str()))
-		.collect();
+	let Aliases = Common::IPC::Descriptor::Table::Aliases();
 
 	let Source = ::DeriveChannel::SkyEvent::Constants::Source::Const;
 

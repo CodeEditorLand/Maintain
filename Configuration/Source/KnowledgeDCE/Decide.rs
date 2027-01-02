@@ -255,7 +255,8 @@ pub fn ResolveSharedDefines(
 			return false;
 		}
 
-		Env.get("NODE_ENV").map(String::as_str) != Some("production")
+		Env.get(Hosted::Environment::Typed::NODE_ENV).map(String::as_str)
+			!= Some(crate::Configuration::Profile::CLI::Merge::Flags::Node_Environment_Production)
 			|| Env.get("TAURI_ENV_DEBUG").map(String::as_str) == Some("true")
 	};
 
@@ -290,8 +291,12 @@ pub fn ResolveSharedDefines(
 			"Build" => {
 				let Explicit = Env.get("__INCREMENT__").map(|Each| Each.trim());
 
-				let Production = Env.get("NODE_ENV").map(String::as_str)
-					== Some("production");
+				let Production = Env
+					.get(Hosted::Environment::Typed::NODE_ENV)
+					.map(String::as_str)
+					== Some(
+						crate::Configuration::Profile::CLI::Merge::Flags::Node_Environment_Production,
+					);
 
 				let Supplied = Env.get("Increment").map(|Each| Each.trim());
 

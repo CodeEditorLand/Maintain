@@ -630,19 +630,19 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 		Snapshot("debug-reactor", "debug", true),
 	]);
 
-	let Rust = Render::Render_Rust(&Core);
+	let Rust = Render::Render_Rust::Fn(&Core);
 
-	let TypeScript = Render::Render_Runtime_TS(&Core);
+	let TypeScript = Render::Render_Runtime_TS::Fn(&Core);
 
 	assert_eq!(
 		Rust,
-		Render::Render_Rust(&Core),
+		Render::Render_Rust::Fn(&Core),
 		"Rust render is deterministic"
 	);
 
 	assert_eq!(
 		TypeScript,
-		Render::Render_Runtime_TS(&Core),
+		Render::Render_Runtime_TS::Fn(&Core),
 		"TypeScript render is deterministic"
 	);
 
@@ -687,13 +687,13 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 	Narrowed.Capabilities.truncate(1);
 
 	assert_ne!(
-		Render::Render_Rust(&Narrowed),
+		Render::Render_Rust::Fn(&Narrowed),
 		Rust,
 		"Rust render follows the capability set"
 	);
 
 	assert_ne!(
-		Render::Render_Runtime_TS(&Narrowed),
+		Render::Render_Runtime_TS::Fn(&Narrowed),
 		TypeScript,
 		"TypeScript render follows the profile and capability set"
 	);
@@ -755,7 +755,7 @@ fn Compact_Profile_Indices_Round_Trip_Through_FeatureDef() {
 
 	for Profile in &Core.Profiles {
 		let (Enabled, Inactive) =
-			Render::Compact_Profile(&Core, Profile, &Index_Of);
+			Render::Compact_Profile::Fn(&Core, Profile, &Index_Of);
 
 		assert!(!Enabled.is_empty(), "synthetic profile enables no feature");
 
@@ -805,14 +805,14 @@ fn Render_Runtime_TS_Dedupes_Shared_Profile_Tables() {
 		First
 	};
 
-	let TypeScript = Render::Render_Runtime_TS(&Core_With_Profiles(vec![
+	let TypeScript = Render::Render_Runtime_TS::Fn(&Core_With_Profiles(vec![
 		Mutated(),
 		Snapshot("alpha-reactor", "alpha", true),
 	]));
 
 	assert_eq!(
 		TypeScript,
-		Render::Render_Runtime_TS(&Core_With_Profiles(vec![
+		Render::Render_Runtime_TS::Fn(&Core_With_Profiles(vec![
 			Mutated(),
 			Snapshot("alpha-reactor", "alpha", true),
 		])),
@@ -867,7 +867,7 @@ fn Render_Runtime_TS_Falls_Back_To_Explicit_Profile_Names() {
 	let Profiles =
 		vec![Snapshot("alpha", "beta", false), Snapshot("gamma", "beta", true)];
 
-	let TypeScript = Render::Render_Runtime_TS(&Core_With_Profiles(Profiles));
+	let TypeScript = Render::Render_Runtime_TS::Fn(&Core_With_Profiles(Profiles));
 
 	assert!(
 		TypeScript.contains("ProfileNameRows"),
@@ -887,11 +887,11 @@ fn Render_Runtime_TS_Falls_Back_To_Explicit_Profile_Names() {
 
 #[test]
 fn Render_Runtime_TS_Handles_No_Profiles() {
-	let TypeScript = Render::Render_Runtime_TS(&Core_With_Profiles(Vec::new()));
+	let TypeScript = Render::Render_Runtime_TS::Fn(&Core_With_Profiles(Vec::new()));
 
 	assert_eq!(
 		TypeScript,
-		Render::Render_Runtime_TS(&Core_With_Profiles(Vec::new())),
+		Render::Render_Runtime_TS::Fn(&Core_With_Profiles(Vec::new())),
 		"empty-profile render is deterministic"
 	);
 
@@ -915,9 +915,9 @@ fn Render_Respects_Reordered_Core_Capabilities() {
 
 	Reversed.Capabilities.reverse();
 
-	let Compact = Render::Render_Capability_TS(&Reversed);
+	let Compact = Render::Render_Capability_TS::Fn(&Reversed);
 
-	let TypeScript = Render::Render_Runtime_TS(&Reversed);
+	let TypeScript = Render::Render_Runtime_TS::Fn(&Reversed);
 
 	let Start = Compact
 		.find("export const CapabilityName = {")
@@ -961,7 +961,7 @@ fn Render_Respects_Reordered_Core_Capabilities() {
 	);
 
 	assert_ne!(
-		Render::Render_Runtime_TS(&Forward),
+		Render::Render_Runtime_TS::Fn(&Forward),
 		TypeScript,
 		"capability reorder changes the emitted runtime"
 	);
@@ -969,19 +969,19 @@ fn Render_Respects_Reordered_Core_Capabilities() {
 
 #[test]
 fn Render_Preserves_Profile_Insertion_Order() {
-	let Forward = Render::Render_Runtime_TS(&Core_With_Profiles(vec![
+	let Forward = Render::Render_Runtime_TS::Fn(&Core_With_Profiles(vec![
 		Snapshot("alpha", "alpha", false),
 		Snapshot("alpha-reactor", "alpha", true),
 	]));
 
-	let Reversed = Render::Render_Runtime_TS(&Core_With_Profiles(vec![
+	let Reversed = Render::Render_Runtime_TS::Fn(&Core_With_Profiles(vec![
 		Snapshot("alpha-reactor", "alpha", true),
 		Snapshot("alpha", "alpha", false),
 	]));
 
 	assert_eq!(
 		Forward,
-		Render::Render_Runtime_TS(&Core_With_Profiles(vec![
+		Render::Render_Runtime_TS::Fn(&Core_With_Profiles(vec![
 			Snapshot("alpha", "alpha", false),
 			Snapshot("alpha-reactor", "alpha", true),
 		])),
@@ -1146,11 +1146,7 @@ fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver()
 		"FileSystem Routed gate requires Node in its allowed values"
 	);
 
-	let Gated: Vec<&str> = Capabilities
-		.iter()
-		.filter(|Each| Each.TierGate == TierGate::Routed)
-		.map(|Each| Each.Name)
-		.collect();
+	let Gated: Vec<&str> = Validate::Gated_Capabilities();
 
 	let Environment: Vec<(String, String)> = Capabilities
 		.iter()
@@ -1219,24 +1215,61 @@ fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver()
 		"environment default drift must be reported: {Problems:?}"
 	);
 
-	// Gate parsing skips comments and rejects non-literal keys.
-	let Parsed = Validate::Gated_Capabilities(
-		"// FamilyRoutesToNode(\"ignored\")\nif FamilyRoutesToNode(\"storage\") {}\n",
-	)
-	.expect("parse gates");
+	// Descriptor metadata negative controls: unknown and non-routed gated names.
+	let mut Unknown = Gated.clone();
 
-	assert_eq!(Parsed, vec!["Storage"]);
+	Unknown.push("NoSuchCapability");
 
-	assert!(
-		Validate::Gated_Capabilities("if FamilyRoutesToNode(storage) {}")
-			.is_err()
+	let Problems = Validate::Tier_Agreement_Problems(
+		Capabilities,
+		&Unknown,
+		&Environment,
+		Resolver,
 	);
 
 	assert!(
-		Validate::Gated_Capabilities(
-			"if FamilyRoutesToNode(\"notAPrefix\") {}"
-		)
-		.is_err()
+		Problems.iter().any(|Each| Each.contains("unknown capability")),
+		"unknown gated capability must be rejected: {Problems:?}"
+	);
+
+	let NonRouted = Capabilities
+		.iter()
+		.find(|Each| Each.TierGate != TierGate::Routed)
+		.expect("a non-routed capability exists")
+		.Name;
+
+	let mut Wrongly_Gated = Gated.clone();
+
+	Wrongly_Gated.push(NonRouted);
+
+	let Problems = Validate::Tier_Agreement_Problems(
+		Capabilities,
+		&Wrongly_Gated,
+		&Environment,
+		Resolver,
+	);
+
+	assert!(
+		Problems.iter().any(|Each| Each.contains("whose TierGate is")),
+		"non-routed gated capability must be rejected: {Problems:?}"
+	);
+
+	assert_eq!(
+		Validate::Gated_Capabilities(),
+		vec![
+			"Terminal",
+			"OutputChannel",
+			"Search",
+			"TreeView",
+			"FileSystem",
+			"Model",
+			"LanguageFeatures",
+			"Debug",
+			"Encryption",
+			"Storage",
+			"SCM"
+		],
+		"Descriptor DispatchGate rows map through Route::Tier in row order"
 	);
 
 	// Environment registry parser reads tier! rows.
@@ -1610,5 +1643,59 @@ fn Route_Policy_Classifies_Restored_Capabilities_And_Tasks_Host() {
 		)
 		.expect("Tasks=Node host/owner"),
 		("ExternalService", "External")
+	);
+}
+
+#[test]
+fn Descriptor_Dispatch_High_Frequency_And_Custom_Metadata_Agree() {
+	assert_eq!(
+		Common::IPC::Descriptor::Table::Dispatch_Gates().len(),
+		11,
+		"one Descriptor DispatchGate row per FamilyRoutesToNode prefix gate"
+	);
+
+	let High_Frequency = Common::IPC::Descriptor::Table::High_Frequency_Wires();
+
+	assert_eq!(High_Frequency.len(), 10, "runtime-only high-frequency metadata rows");
+
+	assert!(
+		High_Frequency
+			.iter()
+			.all(|Wire| Common::IPC::Descriptor::Table::Is_High_Frequency_Wire(Wire)),
+		"every HighFrequencyWire metadata row answers the high-frequency predicate"
+	);
+
+	assert!(
+		Common::IPC::Descriptor::Table::Is_High_Frequency_Wire("file:readFile"),
+		"a HighFrequency Channel row answers the high-frequency predicate"
+	);
+
+	assert!(
+		!Common::IPC::Descriptor::Table::Is_High_Frequency_Wire("file:cloneFile"),
+		"a non-high-frequency wire does not answer the high-frequency predicate"
+	);
+
+	assert_eq!(
+		Common::IPC::Descriptor::Table::Custom_Target("storage:compareAndSwap"),
+		Some("MountainIPCInvoke::Custom::StorageCompare_And_Swap"),
+		"the storage compare-and-swap custom body has a typed Descriptor target"
+	);
+
+	assert_eq!(
+		Common::IPC::Descriptor::Table::Custom_Target("sky:editor:selectionChanged"),
+		Some("MountainIPCInvoke::Custom::sky_editor_selectionChanged"),
+		"the literal sky editor wire custom body has a typed Descriptor target"
+	);
+
+	assert_eq!(
+		Common::IPC::Descriptor::Table::Custom_Target("file:readFile"),
+		None,
+		"a handler-export wire has no custom target"
+	);
+
+	assert_eq!(
+		Common::IPC::Descriptor::Table::Custom_Targets().len(),
+		24,
+		"one CustomTarget row per custom dispatch body without a handler export"
 	);
 }

@@ -81,17 +81,13 @@ pub(crate) fn Fn(
 		);
 
 	// Publish the canonical Route row, LandBundle* Decision row, Cargo
-	// features, icon key and Air features from the resolved plan, so the dev
-	// child and Sky receive the same route environment the build does.
-	Context.Publish(&mut EnvironmentVariables);
-
-	// Publish the explicit test-build axis as `Build` does, so the dev child
-	// and the frontend cache see the normalized gate/selection and production
-	// profiles cannot start with ambient test staging.
-	crate::Build::Driver::CLI::Environment::Test_Build::Publish(
-		&Resolved,
-		Context.Plan.Release,
+	// features, icon key and Air features from the resolved plan and normalize
+	// the explicit test-build axis, so the dev child and Sky receive the same
+	// route environment the build does.
+	crate::Configuration::Profile::CLI::Merge::Prepare::Publish(
 		&mut EnvironmentVariables,
+		&Context,
+		&Resolved,
 	)
 	.map_err(RuntimeErrorEnum::Refused)?;
 

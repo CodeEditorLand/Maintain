@@ -116,7 +116,7 @@ pub fn Is_Release(
 
 	crate::Configuration::Profile::Kind::Is_Release(
 		Profile,
-		Environment.get("NODE_ENV").map(String::as_str),
+		Environment.get(Hosted::Environment::Typed::NODE_ENV).map(String::as_str),
 	) || Lower.contains("release")
 		|| Lower.contains("production")
 }
