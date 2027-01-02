@@ -402,7 +402,7 @@ pub fn Project_Surface_Facts(
 
 /// Projects CodegenServices registry rows (the Sky bridge service bag keys).
 pub fn Project_Codegen_Services() -> Result<Vec<Functionality>, String> {
-	let Manifest = ::CodegenServices::Services::Record::Manifest::Fn();
+	let Manifest = ::CodegenServices::Services::Record::Manifest::Fn::Fn();
 
 	let Rows = ::CodegenServices::Services::Registry::Rows::Fn(&Manifest)?;
 

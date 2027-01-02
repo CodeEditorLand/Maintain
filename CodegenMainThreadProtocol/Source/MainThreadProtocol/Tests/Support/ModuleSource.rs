@@ -73,5 +73,5 @@ pub(crate) const Const: &str = concat!(
 	include_str!("../../Render/Pool/Row/Method.rs"),
 	include_str!("../../Render/Pool/Row/RawContract.rs"),
 	include_str!("../../Render/Pool/Line.rs"),
-	include_str!("../../Render/JSON.rs"),
+	include_str!("../../Render/JSON.rs")
 );

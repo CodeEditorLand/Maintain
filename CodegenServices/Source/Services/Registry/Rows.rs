@@ -104,4 +104,4 @@ fn IdentifierFor(Key: &str) -> Result<String, String> {
 use bbtree::unsync::BBTreeSet;
 
 use super::Row::RegistryRowRow as Row;
-use crate::Services::Record::Manifest::RecordManifest as Manifest;
+use crate::Services::Record::Manifest::Model::Struct as Manifest;

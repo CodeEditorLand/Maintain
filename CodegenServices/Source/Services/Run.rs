@@ -45,7 +45,7 @@
 /// manifest does not validate, the shared write stage refuses the generated
 /// TypeScript, or the target cannot be compared or written.
 pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
-	let Manifest = super::Record::Manifest::Fn();
+	let Manifest = super::Record::Manifest::Fn::Fn();
 
 	let (Services, Schemas) = super::Facts::Fn(LandRoot)?;
 

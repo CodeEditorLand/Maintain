@@ -21,7 +21,7 @@ pub fn Fn() -> Result<(), String> {
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
-	let Manifest = ::CodegenServices::Services::Record::Manifest::Fn();
+	let Manifest = ::CodegenServices::Services::Record::Manifest::Fn::Fn();
 
 	let (Services, Schemas) = ::CodegenServices::Services::Facts::Fn(&LandRoot)
 		.map_err(|Each| Each.to_string())?;

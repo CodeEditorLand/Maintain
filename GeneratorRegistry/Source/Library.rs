@@ -2353,6 +2353,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs: &[
 				"Element/Maintain/CodegenServices/Source/Services/Record/Manifest.rs",
+				"Element/Maintain/CodegenServices/Source/Services/Record/Manifest",
 				"Target/Knowledge.redb#Contract.Service",
 				"Target/Knowledge.redb#Contract.Schema",
 			],
@@ -6004,6 +6005,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs: &[
 					"Element/Maintain/CodegenServices/Source/Services/Record/Manifest.rs",
+					"Element/Maintain/CodegenServices/Source/Services/Record/Manifest",
 					"Target/Knowledge.redb#DerivedMainThreadProtocol",
 					"Element/Sky/Source/Function/Sky/Bridge",
 					"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",

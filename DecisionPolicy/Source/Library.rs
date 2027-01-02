@@ -20,7 +20,8 @@
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`
 //!   (`MainThreadMethodRows`, generated from the typed policy owner
 //!   `Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/
-//!   Policy.rs` by `Maintain Codegen/Source/Generator/MainThreadProtocol.rs`).
+//!   Policy.rs` by `Element/Maintain/CodegenMainThreadProtocol/Source/
+//!   MainThreadProtocol/Fn.rs`).
 //!   Consumers of ownership read that artifact; do not add an ownership table
 //!   here.
 //! - `Derive` implements `Hosted::Derivation::Domain`

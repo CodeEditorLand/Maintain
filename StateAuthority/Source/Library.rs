@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Root) -> Result<Output, String>` reads the same source facts the
 //!   retired `.mjs` pair read: the typed Services manifest owned by
-//!   `Maintain::CodegenServices::Services::Record::Manifest::Fn` (bag keys and
-//!   their Rest service facts, read in-process with no JSON copy), the typed
+//!   `Maintain::CodegenServices::Services::Record::Manifest::Fn::Fn` (bag keys
+//!   and their Rest service facts, read in-process with no JSON copy), the typed
 //!   `Store::Derived::Kind::Enum::MainThreadProtocol` rows in
 //!   `Target/Knowledge.redb`, Sky bridge gates/channels in
 //!   `Element/Sky/Source/Function/Sky/Bridge/`, `InstallSkyBridge.ts`
@@ -1529,7 +1529,7 @@ pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 	let InlineCompletions =
 		Read(Root, &format!("{BridgeDirectory}/InstallInlineCompletions.ts"))?;
 
-	let Services = ::CodegenServices::Services::Record::Manifest::Fn();
+	let Services = ::CodegenServices::Services::Record::Manifest::Fn::Fn();
 
 	let EventByChannel = ParseEventNames(&SkyEventSource);
 
@@ -2935,4 +2935,4 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use ::CodegenServices::Services::Record::Manifest::RecordManifest as ServicesManifest;
+use ::CodegenServices::Services::Record::Manifest::Model::Struct as ServicesManifest;

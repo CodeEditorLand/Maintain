@@ -11,24 +11,22 @@
 //!   parameter shape, payload mapping), in the pure `Derive::Rows::Fn` step,
 //!   render the TypeScript module through `Render::TypeScript::Fn` wrapped in
 //!   `Emit::Skip::Fn` keyed on the already-computed `Source_Digest` (protocol
-//!   facts plus policy
-//!   source), the renderer identity/version and the producer, and write
-//!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts` through
-//!   `Generator::Codegen::Engine::Emit::Write` only when bytes differ and
-//!   `DryRun` is false; the shared write stage gates the changed `.ts` output
-//!   once at its real path. A pre-render hit whose existing output still
-//!   matches its recorded SHA-256 skips `Render` and the write and reports
-//!   unchanged; a miss renders, writes and records the pre-render marker on a
-//!   real run.
+//!   facts plus policy source), the renderer identity/version and the producer,
+//!   and write `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`
+//!   through `Generator::Codegen::Engine::Emit::Write` only when bytes differ
+//!   and `DryRun` is false; the shared write stage gates the changed `.ts`
+//!   output once at its real path. A pre-render hit whose existing output still
+//!   matches its recorded SHA-256 skips `Render::TypeScript::Fn` and the write
+//!   and reports unchanged; a miss renders, writes and records the pre-render
+//!   marker on a real run.
 //! - `Derive::Rows::Fn` is the pure derivation: it validates facts and policy,
 //!   reads the stock MainThread customers, and returns the method rows, raw
 //!   method contracts, shape rows, provenance and typed derived rows;
 //!   `Render::TypeScript::Fn` only formats those values into the TypeScript
 //!   text. The pre-render skip wraps only `Render::TypeScript::Fn`, so a hit
 //!   never changes the derived rows or their publication and never adds a
-//!   cache file or table (mechanism: one
-//!   `Hosted::Stage::Cache` pre-render marker keyed by `Source_Digest`,
-//!   renderer identity/version and producer).
+//!   cache file or table (mechanism: one `Hosted::Stage::Cache` pre-render
+//!   marker keyed by `Source_Digest`, renderer identity/version and producer).
 //! - `Fn::Fn` derives and publishes the same derived rows into the shared redb
 //!   derived-knowledge store (`<LandRoot>/Target/Knowledge.redb`,
 //!   `Kind::MainThreadProtocol`) through `Store::Derived::Publish::Fn` on every

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Manifest`: the authored typed row set owned by `Record::Manifest::Fn`:
+//! - `Manifest`: the authored typed row set owned by `Record::Manifest::Fn::Fn`:
 //!   the header, the `__CEL_SERVICES__` declaration, and one `Row` per
 //!   `Services.d.ts` interface, bag key or derived shape; it lives in typed
 //!   Rust, not JSON.

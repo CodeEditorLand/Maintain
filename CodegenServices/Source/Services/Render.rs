@@ -84,4 +84,4 @@ use Syntactic::TypeScript::Model::{
 };
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
-use super::Record::Manifest::RecordManifest as Manifest;
+use super::Record::Manifest::Model::Struct as Manifest;

@@ -2,8 +2,8 @@
 
 /// Resolve the Land root and load the typed manifest.
 pub(crate) fn Fn()
--> (std::path::PathBuf, Services::Record::Manifest::RecordManifest) {
-	(Root::Fn::Fn().expect("land root"), Services::Record::Manifest::Fn())
+-> (std::path::PathBuf, Services::Record::Manifest::Model::Struct) {
+	(Root::Fn::Fn().expect("land root"), Services::Record::Manifest::Fn::Fn())
 }
 
 use ::CodegenServices::Services;
