@@ -80,7 +80,7 @@ fn ChangedFilesMapToOnlyAffectedStagesShardsAndChecks() {
 
 	assert_eq!(
 		Fallback.Stages.len(),
-		LibraryMaintain::Build::Pipeline::Stage::All().len()
+		LibraryMaintain::Build::Pipeline::Stage::Enum::All().len()
 	);
 
 	let Selector = LibraryMaintain::Build::Watch::Batch::Struct {

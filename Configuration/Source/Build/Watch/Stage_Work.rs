@@ -12,7 +12,7 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
 	/// The affected stage in `Build::Pipeline` DAG order.
-	pub Stage: crate::Build::Pipeline::Stage,
+	pub Stage: crate::Build::Pipeline::Stage::Enum,
 
 	/// The semantic checkpoint key of the stage (`Stage::Checkpoint_Key`).
 	pub Key: String,

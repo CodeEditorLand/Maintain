@@ -6,17 +6,17 @@
 //!   - `DryRun == true`: print every stage in
 //!     `Stage::RegenerateStageEnum::All()` order with its owner, exact command
 //!     and expected green/red states and change nothing.
-//!   - Otherwise run `Build::Pipeline::Run(&Root, Selection::Regenerate)` - the
+//!   - Otherwise run `Build::Pipeline::Execution::Run::Fn(&Root, Selection::Regenerate)` - the
 //!     one stage DAG/checkpoint orchestrator. `--Full` and `--Release` bypass
 //!     every checkpoint cache and never narrow: they call
-//!     `Build::Pipeline::Run_Full` (no checkpoint probe/record, every stage
+//!     `Build::Pipeline::Execution::Run_Full::Fn` (no checkpoint probe/record, every stage
 //!     body runs) and then run `Documentation::Run::Verify(&Root, &[], true)`
 //!     uncached as the release documentation check.
-//!   - `--JSON` prints the `Build::Pipeline::Report` JSON projection with the
+//!   - `--JSON` prints the `Build::Pipeline::Report::Struct` JSON projection with the
 //!     shared `Validate::Incremental` `outcomes`, `savings` and additive
-//!     `impact` (from `Build::Pipeline::Report::Impact`, the full default
+//!     `impact` (from `Build::Pipeline::Report::Struct::Impact`, the full default
 //!     Impact closure) and `verification_prune` (from
-//!     `Build::Pipeline::Report::Verification_Prune`; null on Full/Release
+//!     `Build::Pipeline::Report::Struct::Verification_Prune`; null on Full/Release
 //!     bypass runs), `shard_provenance` (`Provenance::Shard::Report_JSON`:
 //!     per-shard Merkle roots, shard/certificate outcomes and certificate
 //!     collector) and `certificate_outcomes`
@@ -84,16 +84,16 @@ pub fn Fn(
 
 	let Report = match Force {
 		true => {
-			crate::Build::Pipeline::Run_Full(
+			crate::Build::Pipeline::Execution::Run_Full::Fn(
 				&Root,
-				crate::Build::Pipeline::Selection::Regenerate,
+				crate::Build::Pipeline::Selection::Enum::Regenerate,
 			)
 		},
 
 		false => {
-			crate::Build::Pipeline::Run(
+			crate::Build::Pipeline::Execution::Run::Fn(
 				&Root,
-				crate::Build::Pipeline::Selection::Regenerate,
+				crate::Build::Pipeline::Selection::Enum::Regenerate,
 			)
 		},
 	}

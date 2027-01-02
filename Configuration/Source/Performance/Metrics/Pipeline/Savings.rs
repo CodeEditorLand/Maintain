@@ -13,7 +13,7 @@
 
 /// Typed per-run pipeline stage status and cache-decision savings: the one
 /// aggregation behind `Stage::Outcome_Savings::Fn`, `Pipeline::Row::Struct` and
-/// `Build::Pipeline::Report::Cache_Savings`.
+/// `Build::Pipeline::Report::Struct::Cache_Savings`.
 #[derive(
 	Clone,
 	Copy,

@@ -29,9 +29,9 @@ pub fn Fn<Stage_Run, Verification_Run, Test_Run>(
 ) -> Result<Report, String>
 where
 	Stage_Run: FnOnce(
-		&[crate::Build::Pipeline::Stage],
+		&[crate::Build::Pipeline::Stage::Enum],
 	)
-		-> Result<Option<crate::Build::Pipeline::Report>, String>,
+		-> Result<Option<crate::Build::Pipeline::Report::Struct>, String>,
 	Verification_Run: FnOnce(
 		&crate::Validate::Select::Plan,
 	) -> Vec<crate::Gate::Outcome::GateOutcomeRow>,
@@ -103,7 +103,7 @@ where
 	let Pipeline = if Plan.Stages.is_empty() {
 		None
 	} else {
-		let Stages: Vec<crate::Build::Pipeline::Stage> =
+		let Stages: Vec<crate::Build::Pipeline::Stage::Enum> =
 			Plan.Stages.iter().map(|Each| Each.Stage).collect();
 
 		Stage_Run(&Stages)?

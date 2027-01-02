@@ -48,15 +48,15 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 	let mut Closure =
 		LibraryMaintain::Validate::Impact::Closure::Empty(Select::Mode::Full);
 
-	Closure.Stages.push(Pipeline::Stage::Gate.ID().to_string());
+	Closure.Stages.push(Pipeline::Stage::Enum::Gate.ID().to_string());
 
 	let Shard =
 		serde_json::json!({"root": "abc", "shards": [{"name": "Upstream"}]});
 
 	let Certificate = serde_json::json!({"generators": 2});
 
-	let Pipeline_Report = Pipeline::Report {
-		Selection: Some(Pipeline::Selection::Regenerate),
+	let Pipeline_Report = Pipeline::Report::Struct {
+		Selection: Some(Pipeline::Selection::Enum::Regenerate),
 
 		Stages: Vec::new(),
 
@@ -235,8 +235,8 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 		Some(Package_Stale.Scanned)
 	);
 
-	let Bypass_Pipeline = Pipeline::Report {
-		Selection: Some(Pipeline::Selection::Regenerate),
+	let Bypass_Pipeline = Pipeline::Report::Struct {
+		Selection: Some(Pipeline::Selection::Enum::Regenerate),
 
 		Stages: Vec::new(),
 
@@ -278,7 +278,7 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 	assert!(!Has_Prune(&Bypass_Metrics, "pipeline-verification-prune"));
 
 	let Deferred_Pipeline =
-		Pipeline::Report { Bypass: false, ..Bypass_Pipeline };
+		Pipeline::Report::Struct { Bypass: false, ..Bypass_Pipeline };
 
 	Metrics::Emit::Pipeline::Fn(&Root, &Deferred_Pipeline)
 		.expect("emit deferred pipeline");

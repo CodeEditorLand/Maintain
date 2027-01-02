@@ -46,23 +46,23 @@ fn Every_Stage_Declares_Exact_Commands_And_Expected_States() {
 
 #[test]
 fn Pre_Gate_Settle_Compacts_The_Knowledge_Store_Between_Derivations_And_Gate() {
-	let Ordered = crate::Build::Pipeline::Plan(
+	let Ordered = crate::Build::Pipeline::Graph::Plan::Fn(
 		std::path::Path::new("."),
-		crate::Build::Pipeline::Selection::Regenerate,
+		crate::Build::Pipeline::Selection::Enum::Regenerate,
 	)
 	.expect("regenerate plan");
 
-	let At = |Node: crate::Build::Pipeline::Stage| {
+	let At = |Node: crate::Build::Pipeline::Stage::Enum| {
 		Ordered.iter().position(|Each| *Each == Node).expect("stage selected")
 	};
 
 	assert!(
 		At(Stage::MaintainDerivations.Pipeline_Stage())
-			< At(crate::Build::Pipeline::Stage::StoreCompact)
+			< At(crate::Build::Pipeline::Stage::Enum::StoreCompact)
 	);
 
 	assert!(
-		At(crate::Build::Pipeline::Stage::StoreCompact)
+		At(crate::Build::Pipeline::Stage::Enum::StoreCompact)
 			< At(Stage::MaintainGate.Pipeline_Stage())
 	);
 }
@@ -94,7 +94,7 @@ fn Regenerate_Stage_Table_Has_No_Unassigned_Dag_Node() {
 
 	assert_eq!(
 		Stage::For_Pipeline_Stage(
-			crate::Build::Pipeline::Stage::RegistryProjectionPublish,
+			crate::Build::Pipeline::Stage::Enum::RegistryProjectionPublish,
 		),
 		None,
 		"the build-only registry projection stage is not a regenerate CLI group"

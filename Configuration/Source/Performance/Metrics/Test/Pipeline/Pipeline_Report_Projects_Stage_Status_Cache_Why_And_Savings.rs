@@ -4,11 +4,11 @@
 #[test]
 fn Pipeline_Report_Projects_Stage_Status_Cache_Why_And_Savings() {
 	use crate::Build::Pipeline::{
-		Report as Pipeline_Report,
-		Selection as Pipeline_Selection,
-		Stage as Pipeline_Stage,
-		Stage_Outcome,
-		Status as Pipeline_Status,
+		Report::Struct as Pipeline_Report,
+		Selection::Enum as Pipeline_Selection,
+		Stage::Enum as Pipeline_Stage,
+		Stage_Outcome::Struct as Stage_Outcome,
+		Status::Enum as Pipeline_Status,
 	};
 
 	let Prune = crate::Validate::Incremental::Prune_Report {

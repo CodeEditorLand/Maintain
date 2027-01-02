@@ -45,7 +45,7 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 
 	// Pipeline negative control: unrelated paths leave package entries intact.
 	assert_eq!(
-		crate::Build::Pipeline::Invalidate_Verification(
+		crate::Build::Pipeline::Maintenance::Invalidate_Verification::Fn(
 			&Land,
 			&[String::from("README.md")],
 		),
@@ -59,7 +59,7 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 	// Pipeline cross-owner product change invalidates only package entries; the
 	// return value stays the verification-entry count (zero here).
 	assert_eq!(
-		crate::Build::Pipeline::Invalidate_Verification(
+		crate::Build::Pipeline::Maintenance::Invalidate_Verification::Fn(
 			&Land,
 			&[String::from("Element/Sky/Public/product.json")],
 		),

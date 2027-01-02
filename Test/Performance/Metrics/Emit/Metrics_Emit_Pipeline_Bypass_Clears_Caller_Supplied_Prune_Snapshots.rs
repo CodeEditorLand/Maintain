@@ -29,9 +29,9 @@ fn Metrics_Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_Snapshots() {
 		..Default::default()
 	};
 
-	let Bypass = LibraryMaintain::Build::Pipeline::Report {
+	let Bypass = LibraryMaintain::Build::Pipeline::Report::Struct {
 		Selection: Some(
-			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+			LibraryMaintain::Build::Pipeline::Selection::Enum::Regenerate,
 		),
 
 		Stages: Vec::new(),
@@ -105,9 +105,9 @@ fn Metrics_Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_Snapshots() {
 
 	assert!(!Text.contains("  pipeline-verification-prune: "));
 
-	let Normal = LibraryMaintain::Build::Pipeline::Report {
+	let Normal = LibraryMaintain::Build::Pipeline::Report::Struct {
 		Selection: Some(
-			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+			LibraryMaintain::Build::Pipeline::Selection::Enum::Regenerate,
 		),
 
 		Stages: Vec::new(),

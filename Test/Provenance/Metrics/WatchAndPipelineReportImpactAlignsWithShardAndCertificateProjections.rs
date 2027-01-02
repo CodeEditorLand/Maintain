@@ -29,9 +29,9 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 
 	Closure.Owners.push(String::from("Maintain"));
 
-	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
+	let Pipeline = LibraryMaintain::Build::Pipeline::Report::Struct {
 		Selection: Some(
-			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+			LibraryMaintain::Build::Pipeline::Selection::Enum::Regenerate,
 		),
 
 		Stages: Vec::new(),

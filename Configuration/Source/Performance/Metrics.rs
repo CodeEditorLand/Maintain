@@ -29,7 +29,7 @@
 //!   vs executed/cached/failed, Full/Release flags, negative controls) and
 //!   `Outcomes` (`Validate::Incremental::Outcomes` shared verification ledger
 //!   rows) and `Pipeline` (`Pipeline::Row::Struct` from one
-//!   `Build::Pipeline::Report`). `Package` is the shared
+//!   `Build::Pipeline::Report::Struct`). `Package` is the shared
 //!   `Performance::Metrics::Package` process-local collector (copy/stage cache
 //!   hit/repair/miss/skip/uncached, why-rebuilt, Reused/Copied/Removed counts
 //!   and bytes, copy/stage wall milliseconds); `Maintain.Package` and
@@ -67,17 +67,17 @@
 //!   `side-pass`, `selection`, `verification`, `pipeline`,
 //!   `test`, `package`, `package-prune`, `execution`, `fanout`) in
 //!   deterministic order. `Render::Line::Fn(Kind, Value)` is the one JSONL row
-//!   helper shared with `Build::Pipeline::Report::To_JSONL`.
+//!   helper shared with `Build::Pipeline::Report::Struct::To_JSONL`.
 //! - `Stage::Cache_Counts::Struct`, `Stage::Outcome_Row::Struct`,
 //!   `Stage::Outcome_Savings::Fn`: the one stage cache-decision/savings
 //!   aggregation owner. `Savings::Run::Fn`, the
-//!   `Build::Pipeline::Report::Cache_Savings` per-run projection and
+//!   `Build::Pipeline::Report::Struct::Cache_Savings` per-run projection and
 //!   `Pipeline::Savings::Struct::From_Rows` all derive from it;
-//!   `Build::Pipeline::Report` remains the per-run stage-status owner
+//!   `Build::Pipeline::Report::Struct` remains the per-run stage-status owner
 //!   (`ran`/`resumed`/`failed`/`detail`) and never re-implements the counts.
 //! - `Pipeline::Row::Struct` / `Pipeline::Stage_Row::Struct` /
 //!   `Pipeline::Savings::Struct`: the shared metrics projection of one
-//!   `Build::Pipeline::Report` (selection, pass flag, summary, typed savings
+//!   `Build::Pipeline::Report::Struct` (selection, pass flag, summary, typed savings
 //!   and per-stage status/cache/why/detail rows).
 //!   `Pipeline::Row::Struct::From_Report` projects the report without
 //!   recomputing statuses or savings and carries `Bypass` (full/release/forced
@@ -111,14 +111,14 @@
 //!   `Hosted::Stage::Read_Trace`.
 //! - `Pipeline::Savings::Struct` / `Stage::Outcome_Savings::Fn` /
 //!   `Pipeline::Stage_Row::Struct` / `Pipeline::Row::Struct`: the one
-//!   projection of a `Build::Pipeline::Report` into typed stage
+//!   projection of a `Build::Pipeline::Report::Struct` into typed stage
 //!   status/cache/why rows and savings (`Pipeline::Row::Struct::From_Report`)
 //!   plus additive `Verification_Prune`/`Impact` and
 //!   `Shard_Provenance`/`Certificate_Outcomes` context projected from the
 //!   pipeline report; `Emit::Process::Fn` / `Emit::Verification::Fn` carry the
 //!   stored `Pipeline` row from `Store::Report::Read` when their sample has
 //!   none, so a later verification/test emit never drops the pipeline rows
-//!   written earlier in the same run; `Build::Pipeline::Report::Cache_Savings`
+//!   written earlier in the same run; `Build::Pipeline::Report::Struct::Cache_Savings`
 //!   and `To_JSONL` delegate here and to `Render::Line::Fn`, and
 //!   `Emit::Pipeline::Fn(Root, &Report::Row::Struct)` stores the pipeline row
 //!   together with the process telemetry in `performance/metrics-report`.

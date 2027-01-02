@@ -15,7 +15,7 @@ fn PlanBypassesCacheForFullFallbackAndFullSelection() {
 
 	for ID in Selected.Stage_IDs() {
 		assert!(
-			LibraryMaintain::Build::Pipeline::Stage::From_ID(&ID).is_some(),
+			LibraryMaintain::Build::Pipeline::Stage::Enum::From_ID(&ID).is_some(),
 			"watch stage {ID} must resolve through Build::Pipeline::Stage"
 		);
 	}

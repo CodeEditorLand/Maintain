@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Run(Options)`: calls `Build::Pipeline::Validate_Descriptors()` and
+//! - `Run(Options)`: calls `Build::Pipeline::Graph::Validate_Descriptors::Fn()` and
 //!   reports one pass row when every semantic stage has exactly one descriptor
 //!   row in declaration order with a unique non-empty
 //!   ID/Label/Owner/Command/Green/Red, unique non-empty
@@ -21,7 +21,7 @@
 pub fn Run(_Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let mut Out = Report::Report::New("stage-descriptors");
 
-	match crate::Build::Pipeline::Validate_Descriptors() {
+	match crate::Build::Pipeline::Graph::Validate_Descriptors::Fn() {
 		Ok(()) => Out.Pass(
 			"stage-descriptors-consistent",
 

@@ -7,7 +7,7 @@
 //!   `.git`, generated, Knowledge store and default ignored paths, and
 //!   deduplicate/sort the remaining batch.
 //! - `Build::Watch::Map::Fn` maps changed files to affected stages through
-//!   `Build::Pipeline::Affected`, to verification checks and knowledge shards
+//!   `Build::Pipeline::Graph::Affected::Fn`, to verification checks and knowledge shards
 //!   through `Validate::Select::Build_With_Changed`, and to test suites through
 //!   `Test::Impact::Build`; an unmapped file falls back to every semantic stage
 //!   and the full verification matrix; an empty batch is unchanged.

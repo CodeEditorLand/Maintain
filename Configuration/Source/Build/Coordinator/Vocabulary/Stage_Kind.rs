@@ -2,7 +2,7 @@
 
 /// The typed kind of one build stage in a coordinator plan. This is the
 /// opt-in Reactor coordinator's lifecycle vocabulary, not a `Build::Order`
-/// procedure stage row and not a `Build::Pipeline::Stage`; labels overlap
+/// procedure stage row and not a `Build::Pipeline::Stage::Enum`; labels overlap
 /// those owners only in spelling (see the module contract).
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Enum {

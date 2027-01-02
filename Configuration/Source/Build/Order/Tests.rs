@@ -9,8 +9,8 @@
 //!   (the Rest fact producer-scheduling stage) and `derive`.
 //! - `Build_Order_Stage_Ids_Are_Disjoint_From_Pipeline_Stage_Ids`: Order's
 //!   procedure stage namespace never resolves through
-//!   `Build::Pipeline::Stage::From_ID`, and semantic `facts` stays owned by
-//!   `Build::Pipeline::Stage::Facts`.
+//!   `Build::Pipeline::Stage::Enum::From_ID`, and semantic `facts` stays owned by
+//!   `Build::Pipeline::Stage::Enum::Facts`.
 //! - `Producer_Stages_Match_Export_Build_Order_Stage_Ids`: producer nodes name
 //!   only Export build-order stages.
 //! - `Topological_Order_Uses_Priority_Tie_Break_And_Reports_Cycles`: the shared
@@ -560,7 +560,7 @@ fn Duplicate_Producers_Of_Tauri_Config_Are_Refused() {
 
 #[test]
 fn Build_Order_Stage_Ids_Are_Disjoint_From_Pipeline_Stage_Ids() {
-	let Pipeline_Stages = crate::Build::Pipeline::Stage::All();
+	let Pipeline_Stages = crate::Build::Pipeline::Stage::Enum::All();
 
 	for Procedure in Pipeline::All() {
 		let Stages = Stages(Procedure, None).unwrap();
@@ -569,7 +569,7 @@ fn Build_Order_Stage_Ids_Are_Disjoint_From_Pipeline_Stage_Ids() {
 
 		for Stage in &Stages {
 			assert!(
-				crate::Build::Pipeline::Stage::From_ID(&Stage.ID).is_none(),
+				crate::Build::Pipeline::Stage::Enum::From_ID(&Stage.ID).is_none(),
 				"build-order stage {} must not resolve as a semantic pipeline stage id",
 				Stage.ID
 			);
@@ -584,14 +584,14 @@ fn Build_Order_Stage_Ids_Are_Disjoint_From_Pipeline_Stage_Ids() {
 		}
 	}
 
-	assert_eq!(crate::Build::Pipeline::Stage::Facts.ID(), "facts");
+	assert_eq!(crate::Build::Pipeline::Stage::Enum::Facts.ID(), "facts");
 
 	assert_eq!(
-		crate::Build::Pipeline::Stage::From_ID("facts"),
-		Some(crate::Build::Pipeline::Stage::Facts)
+		crate::Build::Pipeline::Stage::Enum::From_ID("facts"),
+		Some(crate::Build::Pipeline::Stage::Enum::Facts)
 	);
 
-	assert_eq!(crate::Build::Pipeline::Stage::From_ID("extract-facts"), None);
+	assert_eq!(crate::Build::Pipeline::Stage::Enum::From_ID("extract-facts"), None);
 
 	assert!(
 		Stages(Pipeline::Export, None)
@@ -672,21 +672,21 @@ fn Topological_Order_Uses_Priority_Tie_Break_And_Reports_Cycles() {
 
 #[test]
 fn Build_Order_Source_Change_Affects_Order_Check_And_Dependents() {
-	let Affected = crate::Build::Pipeline::Affected(
+	let Affected = crate::Build::Pipeline::Graph::Affected::Fn(
 		std::path::Path::new("."),
 		&[String::from("Element/Maintain/Configuration/Source/Build/Order.rs")],
 	)
 	.expect("affected order check");
 
-	assert!(Affected.contains(&crate::Build::Pipeline::Stage::OrderCheck));
+	assert!(Affected.contains(&crate::Build::Pipeline::Stage::Enum::OrderCheck));
 
-	assert!(Affected.contains(&crate::Build::Pipeline::Stage::Facts));
+	assert!(Affected.contains(&crate::Build::Pipeline::Stage::Enum::Facts));
 
 	assert!(
-		!Affected.contains(&crate::Build::Pipeline::Stage::RestInspectFact)
+		!Affected.contains(&crate::Build::Pipeline::Stage::Enum::RestInspectFact)
 	);
 
-	assert_eq!(crate::Build::Pipeline::Stage::From_ID("extract-facts"), None);
+	assert_eq!(crate::Build::Pipeline::Stage::Enum::From_ID("extract-facts"), None);
 
 	for (Index, Node) in Affected.iter().enumerate() {
 		for Dep in Node.Dependencies() {

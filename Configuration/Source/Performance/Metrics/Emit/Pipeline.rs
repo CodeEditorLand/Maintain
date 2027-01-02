@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Root, Pipeline) -> Result<Report::Row::Struct, String>`: build and
 //!   store the unified metrics report from in-process telemetry plus one shared
-//!   `Build::Pipeline::Report` projection.
+//!   `Build::Pipeline::Report::Struct` projection.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,7 @@
 //!   contract.
 
 /// Build and store the unified metrics report from in-process telemetry plus
-/// one shared `Build::Pipeline::Report` projection; best effort for stage
+/// one shared `Build::Pipeline::Report::Struct` projection; best effort for stage
 /// owners (an emit failure never fails or alters the pipeline report). A
 /// bypass pipeline report (`Pipeline.Bypass`) clears verification/package
 /// prune snapshots in both the top-level report and `Pipeline::Row::Struct`, so
@@ -20,7 +20,7 @@
 pub fn Fn(
 	Root: &std::path::Path,
 
-	Pipeline: &crate::Build::Pipeline::Report,
+	Pipeline: &crate::Build::Pipeline::Report::Struct,
 ) -> Result<Report, String> {
 	let mut Sample = Bind_Shard_Provenance(
 		Root,

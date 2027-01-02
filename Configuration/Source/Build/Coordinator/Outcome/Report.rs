@@ -2,7 +2,7 @@
 
 /// The typed result of one completed run: the coordinator lifecycle reporting
 /// contract (`Plan_Key`, `Outcome`, per-stage `Stage_View`s, `Duration_Ms`).
-/// `Build::Order::Graph` and `Build::Pipeline::Report` remain the reporting
+/// `Build::Order::Graph` and `Build::Pipeline::Report::Struct` remain the reporting
 /// owners for the build-order and semantic stage DAGs; this report adds no
 /// second JSON/wire format.
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -37,14 +37,14 @@ pub fn Fn(Root: &Path, Plan: &Plan, DryRun: bool) -> Result<Report, String> {
 		|Stages| {
 			match Bypass {
 				true => {
-					crate::Build::Pipeline::Run_Stages_Full_Deferred(
+					crate::Build::Pipeline::Execution::Run_Stages_Full_Deferred::Fn(
 						Root, Stages,
 					)
 					.map(Some)
 				},
 
 				false => {
-					crate::Build::Pipeline::Run_Stages_Deferred(Root, Stages)
+					crate::Build::Pipeline::Execution::Run_Stages_Deferred::Fn(Root, Stages)
 						.map(Some)
 				},
 			}

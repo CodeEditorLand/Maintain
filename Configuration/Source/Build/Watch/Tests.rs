@@ -278,7 +278,7 @@ fn UnmappedChangeFallsBackToEveryStageAndFullMatrix() {
 		crate::Validate::Select::Mode::Full_Fallback
 	);
 
-	assert_eq!(Plan.Stages.len(), crate::Build::Pipeline::Stage::All().len());
+	assert_eq!(Plan.Stages.len(), crate::Build::Pipeline::Stage::Enum::All().len());
 
 	assert!(Plan.Stage_IDs().iter().any(|Each| Each == "rest-inspect-fact"));
 

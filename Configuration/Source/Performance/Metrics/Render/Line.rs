@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Kind, Value) -> Option<String>`: one JSONL row with its `kind`
 //!   discriminator inserted; shared by every metrics JSONL projection
-//!   (including `Build::Pipeline::Report::To_JSONL`).
+//!   (including `Build::Pipeline::Report::Struct::To_JSONL`).
 //!
 //! ## Limits
 //!
@@ -12,7 +12,7 @@
 //!   contract.
 
 /// One JSONL row with its `kind` discriminator inserted; shared by every
-/// metrics JSONL projection (including `Build::Pipeline::Report::To_JSONL`).
+/// metrics JSONL projection (including `Build::Pipeline::Report::Struct::To_JSONL`).
 pub fn Fn(Kind: &str, Value: serde_json::Value) -> Option<String> {
 	let serde_json::Value::Object(mut Object) = Value else {
 		return None;

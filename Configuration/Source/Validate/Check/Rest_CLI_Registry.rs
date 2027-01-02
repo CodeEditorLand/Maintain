@@ -4,12 +4,12 @@
 //!
 //! - `Check_Script(Text)` verifies
 //!   `Element/Rest/Configuration/Source/prepublishOnly.sh` equals the
-//!   `Rest::CLI::Parser::Registry::Render_Prepublish_Script()` projection and
+//!   `Rest::CLI::Parser::Registry::Render_Prepublish_Script::Fn()` projection and
 //!   validates every `"$Rest" ...` command through
-//!   `Rest::CLI::Parser::Registry::Validate_Invocation`.
+//!   `Rest::CLI::Parser::Registry::Validate_Invocation::Fn`.
 //! - `Check_Source(Path, Text)` scans Maintain Rest invocation sources for raw
 //!   Rest verb string literals and raw `--Flag` string literals; callers must
-//!   use `Rest::CLI::Parser::Registry::{Verb, Command}`.
+//!   use `Rest::CLI::Parser::Registry::{Command::Fn as Command, Verb::Struct as Verb}`.
 //! - `Run(Options)` validates the Rest CLI registry itself, the prepublish
 //!   script and the closed Maintain Rest invocation site list; any failure is a
 //!   fail-closed Error row.

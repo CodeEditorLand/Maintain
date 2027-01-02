@@ -152,7 +152,7 @@ fn impact_maps_upstream_file_to_fact_families_producers_stages_and_shards() {
 	);
 
 	for ID in &Query.Stages {
-		let Node = LibraryMaintain::Build::Pipeline::Stage::From_ID(ID)
+		let Node = LibraryMaintain::Build::Pipeline::Stage::Enum::From_ID(ID)
 			.unwrap_or_else(|| {
 				panic!(
 					"impact stage {ID} must resolve through Build::Pipeline::Stage"
@@ -164,7 +164,7 @@ fn impact_maps_upstream_file_to_fact_families_producers_stages_and_shards() {
 		assert_eq!(Node.Checkpoint_Key(), ID);
 	}
 
-	let Ordered: Vec<String> = LibraryMaintain::Build::Pipeline::Stage::All()
+	let Ordered: Vec<String> = LibraryMaintain::Build::Pipeline::Stage::Enum::All()
 		.iter()
 		.map(|Each| Each.ID().to_string())
 		.filter(|Each| Query.Stages.contains(Each))
@@ -807,7 +807,7 @@ fn impact_closure_exposes_cross_shard_and_cross_owner_invalidation() {
 	);
 
 	let Stage_Reasons = Query.Stage_Reasons(
-		LibraryMaintain::Build::Pipeline::Stage::RestInspectFact.ID(),
+		LibraryMaintain::Build::Pipeline::Stage::Enum::RestInspectFact.ID(),
 	);
 
 	assert!(
@@ -1122,5 +1122,5 @@ fn impact_closure_json_matches_report_selection_projections() {
 	);
 }
 
-use LibraryMaintain::Build::Pipeline::Stage;
+use LibraryMaintain::Build::Pipeline::Stage::Enum as Stage;
 use TestSupport::{Environment, Scratch, Serial};

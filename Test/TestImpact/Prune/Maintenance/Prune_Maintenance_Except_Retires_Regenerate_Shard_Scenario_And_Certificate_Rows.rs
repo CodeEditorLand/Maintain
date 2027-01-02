@@ -28,7 +28,7 @@ fn Prune_Maintenance_Except_Retires_Regenerate_Shard_Scenario_And_Certificate_Ro
 		Incremental::Record(Root, &Identity, Stage, Name)
 	};
 
-	let Active_Regenerate = LibraryMaintain::Build::Pipeline::Stage::All()[0]
+	let Active_Regenerate = LibraryMaintain::Build::Pipeline::Stage::Enum::All()[0]
 		.Checkpoint_Key()
 		.to_string();
 

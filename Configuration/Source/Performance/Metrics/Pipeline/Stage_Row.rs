@@ -17,7 +17,7 @@
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct Struct {
-	/// Semantic stage id (`Build::Pipeline::Stage::ID()`).
+	/// Semantic stage id (`Build::Pipeline::Stage::Enum::ID()`).
 	pub Stage: String,
 
 	/// Human stage label.

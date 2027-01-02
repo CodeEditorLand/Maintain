@@ -43,28 +43,28 @@ pub fn Fn(Root: &Path, Batch: &Batch) -> Result<Plan, String> {
 
 	let mut Notes: Vec<String> = Vec::new();
 
-	let Stages: Vec<crate::Build::Pipeline::Stage> = if Batch.Is_Empty() {
+	let Stages: Vec<crate::Build::Pipeline::Stage::Enum> = if Batch.Is_Empty() {
 		Vec::new()
 	} else if Full_Fallback {
 		Notes.push(String::from(
 			"full fallback: every semantic stage is selected because an unmapped changed file was reported",
 		));
 
-		crate::Build::Pipeline::Order_Stages(
-			crate::Build::Pipeline::Stage::All(),
+		crate::Build::Pipeline::Graph::Order_Stages::Fn(
+			crate::Build::Pipeline::Stage::Enum::All(),
 		)?
 	} else {
-		let mut Selected: Vec<crate::Build::Pipeline::Stage> = Vec::new();
+		let mut Selected: Vec<crate::Build::Pipeline::Stage::Enum> = Vec::new();
 
 		for ID in &Impact.Stages {
-			if let Some(Node) = crate::Build::Pipeline::Stage::From_ID(ID) {
+			if let Some(Node) = crate::Build::Pipeline::Stage::Enum::From_ID(ID) {
 				if !Selected.contains(&Node) {
 					Selected.push(Node);
 				}
 			}
 		}
 
-		crate::Build::Pipeline::Order_Stages(&Selected)?
+		crate::Build::Pipeline::Graph::Order_Stages::Fn(&Selected)?
 	};
 
 	let Stage_Work:Vec<Stage_Work> = Stages

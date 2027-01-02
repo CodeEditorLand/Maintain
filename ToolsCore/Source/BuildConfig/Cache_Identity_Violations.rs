@@ -26,7 +26,7 @@ pub(super) fn Fn(Root: &Path) -> Vec<String> {
 			&["Identity_From_Digests"],
 		),
 		(
-			"Element/Maintain/Configuration/Source/Build/Pipeline.rs",
+			"Element/Maintain/Configuration/Source/Build/Pipeline/Digest/Stage_Digests.rs",
 			&["Stage_Digests"],
 		),
 		(

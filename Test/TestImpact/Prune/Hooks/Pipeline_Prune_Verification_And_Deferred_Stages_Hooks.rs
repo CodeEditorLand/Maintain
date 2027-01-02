@@ -62,7 +62,7 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 		Stale_Regenerate,
 	));
 
-	let Active_Key = LibraryMaintain::Build::Pipeline::Stage::All()[0]
+	let Active_Key = LibraryMaintain::Build::Pipeline::Stage::Enum::All()[0]
 		.Checkpoint_Key()
 		.to_string();
 
@@ -139,7 +139,7 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
 		.expect("remove suite C file");
 
-	let Report = LibraryMaintain::Build::Pipeline::Prune_Verification(Root);
+	let Report = LibraryMaintain::Build::Pipeline::Maintenance::Prune_Verification::Fn(Root);
 
 	assert_eq!(Report.Failed, 0);
 
@@ -193,7 +193,7 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 			.any(|Each| Each.Stage == "Maintain.Verify.CachePrune")
 	);
 
-	let Again = LibraryMaintain::Build::Pipeline::Prune_Verification(Root);
+	let Again = LibraryMaintain::Build::Pipeline::Maintenance::Prune_Verification::Fn(Root);
 
 	assert_eq!(Again.Corrupt, 0);
 
@@ -202,7 +202,7 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 	assert!(Again.Kept >= 1);
 
 	assert_eq!(
-		LibraryMaintain::Build::Pipeline::Invalidate_Verification(
+		LibraryMaintain::Build::Pipeline::Maintenance::Invalidate_Verification::Fn(
 			Root,
 			&[String::from("Element/Common/Source/Other.ts")],
 		),
@@ -213,7 +213,7 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 
 	Incremental::Reset_Prune_State();
 
-	LibraryMaintain::Build::Pipeline::Run_Stages_Deferred(Root, &[])
+	LibraryMaintain::Build::Pipeline::Execution::Run_Stages_Deferred::Fn(Root, &[])
 		.expect("deferred stages");
 
 	assert!(Incremental::Last_Prune().is_none());
@@ -225,7 +225,7 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 	);
 
 	assert!(
-		LibraryMaintain::Build::Pipeline::Invalidate_Verification(
+		LibraryMaintain::Build::Pipeline::Maintenance::Invalidate_Verification::Fn(
 			Root,
 			&[String::from(
 				"Element/Maintain/Configuration/Source/Registry.rs"
@@ -237,7 +237,7 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 
 	assert!(Impact::Record(Root, &A, false));
 
-	LibraryMaintain::Build::Pipeline::Run_Stages(Root, &[])
+	LibraryMaintain::Build::Pipeline::Execution::Run_Stages::Fn(Root, &[])
 		.expect("direct stages");
 
 	let Pruned = Incremental::Last_Prune().expect("direct prune snapshot");
@@ -248,7 +248,7 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 		Each.Namespace == "maintain-test" && Each.Stage == "Maintain.Test"
 	}));
 
-	LibraryMaintain::Build::Pipeline::Run_Stages_Full(Root, &[])
+	LibraryMaintain::Build::Pipeline::Execution::Run_Stages_Full::Fn(Root, &[])
 		.expect("full stages");
 
 	assert_eq!(

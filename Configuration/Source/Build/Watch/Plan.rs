@@ -112,7 +112,7 @@ impl Struct {
 	/// changed file (`Full_Fallback`) or a full verification selection
 	/// (`Validate::Select::Mode::Full` / `Full_Fallback`, as used by
 	/// `--Full` / `--Release`). One predicate shared by the stage runner
-	/// (`Build::Pipeline::Run_Stages_Full_Deferred`), the scenario runner and
+	/// (`Build::Pipeline::Execution::Run_Stages_Full_Deferred::Fn`), the scenario runner and
 	/// the verification cache maintenance hooks
 	/// (`Invalidate_Plan`/`Prune_Plan`).
 	pub fn Bypasses_Cache(&self) -> bool {

@@ -22,7 +22,7 @@ impl Struct {
 	pub fn New(
 		Root: &Path,
 
-		Options: Hosted::Debounce::Options,
+		Options: Hosted::Debounce::Options::Options,
 
 		DryRun: bool,
 	) -> Self {
@@ -39,7 +39,7 @@ impl Struct {
 	pub fn With_Clock(
 		Root: &Path,
 
-		Options: Hosted::Debounce::Options,
+		Options: Hosted::Debounce::Options::Options,
 
 		Clock: Arc<dyn Hosted::Time::Clock>,
 
@@ -55,8 +55,8 @@ impl Struct {
 	}
 
 	/// Default debounce options (`250 ms`, `4096` pending paths).
-	pub fn Default_Options() -> Hosted::Debounce::Options {
-		Hosted::Debounce::Options::New(
+	pub fn Default_Options() -> Hosted::Debounce::Options::Options {
+		Hosted::Debounce::Options::Options::New(
 			Duration::from_millis(Default_Delay_Millis),
 			Default_Capacity,
 		)
@@ -75,7 +75,7 @@ impl Struct {
 	}
 
 	/// The earliest remaining delay and its generation, or `None`.
-	pub fn Arm_After(&self) -> Option<Hosted::Debounce::Arm> {
+	pub fn Arm_After(&self) -> Option<Hosted::Debounce::Arm::Arm> {
 		self.Watch.Arm_After()
 	}
 
@@ -89,7 +89,7 @@ impl Struct {
 	pub fn Is_Closed(&self) -> bool { self.Watch.Is_Closed() }
 
 	/// Permanently close the watch scope and discard pending events.
-	pub fn Dispose(&mut self) -> Hosted::Debounce::Dispose_Outcome {
+	pub fn Dispose(&mut self) -> Hosted::Debounce::Dispose_Outcome::Dispose_Outcome {
 		self.Watch.Dispose()
 	}
 

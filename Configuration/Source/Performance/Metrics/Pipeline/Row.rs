@@ -24,17 +24,17 @@ pub struct Struct {
 	pub Passed: bool,
 
 	/// Whether the run bypassed every checkpoint and nested verification cache
-	/// (`Build::Pipeline::Report::Bypass`, full/release/forced runs).
+	/// (`Build::Pipeline::Report::Struct::Bypass`, full/release/forced runs).
 	#[serde(default)]
 	pub Bypass: bool,
 
 	/// Verification-ledger prune summary projected from
-	/// `Build::Pipeline::Report::Verification_Prune`, when maintenance ran in
+	/// `Build::Pipeline::Report::Struct::Verification_Prune`, when maintenance ran in
 	/// this run.
 	#[serde(default)]
 	pub Verification_Prune: Option<crate::Validate::Incremental::Prune_Report>,
 
-	/// Impact closure counts projected from `Build::Pipeline::Report::Impact`,
+	/// Impact closure counts projected from `Build::Pipeline::Report::Struct::Impact`,
 	/// when the run carried selection context. This is pipeline run context;
 	/// the unified `Selection.Impact` row remains owned by the caller's
 	/// `Validate::Select` plan and is never fabricated from this field (so
@@ -44,12 +44,12 @@ pub struct Struct {
 	pub Impact: Option<Impact_Selection>,
 
 	/// Additive `shard_provenance` snapshot projected from
-	/// `Build::Pipeline::Report::Shard_Provenance`; absent/null remains null.
+	/// `Build::Pipeline::Report::Struct::Shard_Provenance`; absent/null remains null.
 	#[serde(default)]
 	pub Shard_Provenance: Option<serde_json::Value>,
 
 	/// Additive `certificate_outcomes` snapshot projected from
-	/// `Build::Pipeline::Report::Certificate_Outcomes`; absent/null remains
+	/// `Build::Pipeline::Report::Struct::Certificate_Outcomes`; absent/null remains
 	/// null.
 	#[serde(default)]
 	pub Certificate_Outcomes: Option<serde_json::Value>,
@@ -65,9 +65,9 @@ pub struct Struct {
 }
 
 impl Struct {
-	/// Project one shared `Build::Pipeline::Report` into metrics rows without
+	/// Project one shared `Build::Pipeline::Report::Struct` into metrics rows without
 	/// recomputing stage statuses or savings.
-	pub fn From_Report(Report: &crate::Build::Pipeline::Report) -> Self {
+	pub fn From_Report(Report: &crate::Build::Pipeline::Report::Struct) -> Self {
 		let Rows: Vec<Stage_Outcome_Row> = Report
 			.Stages
 			.iter()
@@ -75,13 +75,13 @@ impl Struct {
 				Stage_Outcome_Row {
 					Cache: Each.Cache,
 
-					Ran: Each.Status == crate::Build::Pipeline::Status::Ran,
+					Ran: Each.Status == crate::Build::Pipeline::Status::Enum::Ran,
 
 					Resumed: Each.Status
-						== crate::Build::Pipeline::Status::Resumed,
+						== crate::Build::Pipeline::Status::Enum::Resumed,
 
 					Failed: Each.Status
-						== crate::Build::Pipeline::Status::Failed,
+						== crate::Build::Pipeline::Status::Enum::Failed,
 				}
 			})
 			.collect();

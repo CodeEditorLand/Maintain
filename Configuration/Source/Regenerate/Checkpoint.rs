@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - One checkpoint slot per semantic stage key (the caller supplies the
-//!   canonical key, e.g. `Build::Pipeline::Stage::ID()`): a passing stage
+//!   canonical key, e.g. `Build::Pipeline::Stage::Enum::ID()`): a passing stage
 //!   outcome recorded through `Validate::Incremental` in the shared
 //!   `Hosted::Stage::Cache` manager (`Namespace = "maintain-regenerate"`,
 //!   `Stage_ID = "Maintain.Regenerate"`, `Name = <stage key>`). No second

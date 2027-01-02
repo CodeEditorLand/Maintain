@@ -40,7 +40,7 @@
 //!   the manifest-based removed provenance-shard predicate
 //!   (`Provenance::Shard::Active_Names` / `Removed`; empty active manifest is
 //!   treated as unknown) and the retired Pipeline stage-checkpoint predicate
-//!   (`Build::Pipeline::Retired_Checkpoint_Row`), so retired `scenario:<ID>`,
+//!   (`Build::Pipeline::Maintenance::Retired_Checkpoint_Row::Fn`), so retired `scenario:<ID>`,
 //!   certificate, `maintain-provenance-shard` and `maintain-regenerate` stage
 //!   rows are evicted while active rows and test-suite slots stay. `Prune` /
 //!   `Prune_Except` remain scenario/certificate-agnostic so an ad-hoc CLI
@@ -200,7 +200,7 @@ pub fn Prune_Maintenance_Except(
 					&Entry.Name,
 					&Active_Shards,
 				))
-			|| crate::Build::Pipeline::Retired_Checkpoint_Row(Entry)
+			|| crate::Build::Pipeline::Maintenance::Retired_Checkpoint_Row::Fn(Entry)
 	};
 
 	let Dead_Ref: &dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;

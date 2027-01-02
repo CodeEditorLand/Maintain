@@ -41,9 +41,9 @@ fn Metrics_Pipeline_Row_Text_Projects_Impact_And_Prune_Additively() {
 
 	Closure.Reasons.push(String::from("changed"));
 
-	let Report = LibraryMaintain::Build::Pipeline::Report {
+	let Report = LibraryMaintain::Build::Pipeline::Report::Struct {
 		Selection: Some(
-			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+			LibraryMaintain::Build::Pipeline::Selection::Enum::Regenerate,
 		),
 
 		Stages: Vec::new(),
@@ -84,7 +84,7 @@ fn Metrics_Pipeline_Row_Text_Projects_Impact_And_Prune_Additively() {
 			.is_empty()
 	);
 
-	let Only_Impact = LibraryMaintain::Build::Pipeline::Report {
+	let Only_Impact = LibraryMaintain::Build::Pipeline::Report::Struct {
 		Selection: None,
 
 		Stages: Vec::new(),
@@ -110,7 +110,7 @@ fn Metrics_Pipeline_Row_Text_Projects_Impact_And_Prune_Additively() {
 
 	assert!(Impact_Lines[0].starts_with("  pipeline-impact: mode=full"));
 
-	let Only_Prune = LibraryMaintain::Build::Pipeline::Report {
+	let Only_Prune = LibraryMaintain::Build::Pipeline::Report::Struct {
 		Selection: None,
 
 		Stages: Vec::new(),

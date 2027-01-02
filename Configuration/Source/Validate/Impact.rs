@@ -51,8 +51,8 @@
 //! - `Producers` is the union of the selected `Plan.Generators` rows and the
 //!   fact-family/artifact graph closure; `Artifacts` are those producers'
 //!   declared outputs plus the impacted families' generated outputs, sorted.
-//! - `Stages` are `Build::Pipeline::Stage::ID()` kebab identifiers in DAG
-//!   declaration order, selected by `Build::Pipeline::Affected` plus the graph
+//! - `Stages` are `Build::Pipeline::Stage::Enum::ID()` kebab identifiers in DAG
+//!   declaration order, selected by `Build::Pipeline::Graph::Affected::Fn` plus the graph
 //!   closure; validation and test execution remain with `Validate`/`Test`.
 
 /// Schema tag of the serialized impact query.
@@ -109,7 +109,7 @@ pub struct Query {
 	/// and artifact closure, in ledger order.
 	pub Producers: Vec<String>,
 
-	/// `Build::Pipeline::Stage::ID()` stages affected, in DAG order.
+	/// `Build::Pipeline::Stage::Enum::ID()` stages affected, in DAG order.
 	pub Stages: Vec<String>,
 
 	/// Selected validators, in registry order (exact `Select` selection).
@@ -929,7 +929,7 @@ fn Resolve(
 
 	let mut Stage_Set: BBTreeSet<String> = BBTreeSet::new();
 
-	for Stage in crate::Build::Pipeline::Affected(Root, Changed)? {
+	for Stage in crate::Build::Pipeline::Graph::Affected::Fn(Root, Changed)? {
 		Stage_Set.insert(Stage.ID().to_string());
 	}
 
@@ -947,7 +947,7 @@ fn Resolve(
 		Stage_Set.insert(Stage::Gate.ID().to_string());
 	}
 
-	let Stages: Vec<String> = crate::Build::Pipeline::Stage::All()
+	let Stages: Vec<String> = crate::Build::Pipeline::Stage::Enum::All()
 		.iter()
 		.map(|Each| Each.ID().to_string())
 		.filter(|Each| Stage_Set.contains(Each))
@@ -1067,4 +1067,4 @@ fn Entry_Stages(Entry: &Graph::Entry) -> Vec<Stage> {
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Build::Pipeline::Stage;
+use crate::Build::Pipeline::Stage::Enum as Stage;

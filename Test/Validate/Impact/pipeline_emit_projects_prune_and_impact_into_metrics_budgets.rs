@@ -39,9 +39,9 @@ fn pipeline_emit_projects_prune_and_impact_into_metrics_budgets() {
 
 	Closure.Stages.push(String::from("gate"));
 
-	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
+	let Pipeline = LibraryMaintain::Build::Pipeline::Report::Struct {
 		Selection: Some(
-			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+			LibraryMaintain::Build::Pipeline::Selection::Enum::Regenerate,
 		),
 
 		Stages: Vec::new(),
@@ -111,9 +111,9 @@ fn pipeline_emit_projects_prune_and_impact_into_metrics_budgets() {
 		.is_ok()
 	);
 
-	let Bypass = LibraryMaintain::Build::Pipeline::Report {
+	let Bypass = LibraryMaintain::Build::Pipeline::Report::Struct {
 		Selection: Some(
-			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+			LibraryMaintain::Build::Pipeline::Selection::Enum::Regenerate,
 		),
 
 		Stages: Vec::new(),

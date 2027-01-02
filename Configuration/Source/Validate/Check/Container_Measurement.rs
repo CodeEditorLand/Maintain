@@ -338,7 +338,7 @@ pub struct Mechanism_Snapshot_Row {
 /// - Hosted cache/scan/execution/debounce snapshots are mechanism counters
 ///   owned by the shared operational primitives (`Hosted::Cache::Metrics`,
 ///   `Hosted::Scan::Metrics`, `Hosted::Execution::Metrics`,
-///   `Hosted::Debounce::Stats`) and serialized at the wire boundary.
+///   `Hosted::Debounce::Stats::Stats`) and serialized at the wire boundary.
 /// - `Performance::Metrics` report rows (`Selection::Counts::Struct`,
 ///   `Selection::Row::Struct`, `Selection::Test::Struct`) are the serde
 ///   JSON/JSONL wire report projection over those Hosted mechanism snapshots.

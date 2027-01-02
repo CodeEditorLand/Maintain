@@ -23,7 +23,7 @@
 //!   stage-id namespaces are disjoint: Order stage ids (`resolve`,
 //!   `extract-facts`, `derive`, `compile`, `stage`, `build`, `package`,
 //!   `verify`, `settle`, `prepare`, `execute`, `size`) never resolve through
-//!   `Build::Pipeline::Stage::From_ID`. `extract-facts` and `derive` are
+//!   `Build::Pipeline::Stage::Enum::From_ID`. `extract-facts` and `derive` are
 //!   producer-scheduling labels (Rest fact producers vs derivation producers),
 //!   not the semantic `Facts`/`Derivations` stages. The `Stage_*` constants in
 //!   this module are the one source for Order stage ids used by the Export and
@@ -55,8 +55,8 @@
 //!   non-blocking findings; new findings block until their owner migrates them
 //!   or explicitly ratchets them.
 //! - Build-order stage ids are procedure/scheduling ids, not semantic
-//!   `Build::Pipeline::Stage` ids; callers select semantic stages through
-//!   `Build::Pipeline::Stage::From_ID`, never through Order stage ids.
+//!   `Build::Pipeline::Stage::Enum` ids; callers select semantic stages through
+//!   `Build::Pipeline::Stage::Enum::From_ID`, never through Order stage ids.
 
 /// Build-order graph schema tag.
 pub const Schema: &str = "Land.BuildOrder/1";
@@ -155,7 +155,7 @@ pub struct Producer_Node {
 pub struct Stage {
 	/// Stable build-order stage id (`resolve`, `extract-facts`, `derive`,
 	/// `prepare`, ...); a build-order namespace id, not a
-	/// `Build::Pipeline::Stage` id.
+	/// `Build::Pipeline::Stage::Enum` id.
 	pub ID: String,
 
 	/// `export` or `legacy`.
@@ -257,7 +257,7 @@ struct Stage_Declaration {
 
 /// Export build-order stage ids owned by `Pipeline::Export`, in declaration
 /// order. These are build-order procedure/scheduling ids, not
-/// `Build::Pipeline::Stage` ids; `Stage_Extract_Facts` and `Stage_Derive`
+/// `Build::Pipeline::Stage::Enum` ids; `Stage_Extract_Facts` and `Stage_Derive`
 /// schedule Rest fact producers and derivation producers respectively, not the
 /// semantic `Facts`/`Derivations` stages.
 pub const Stage_Resolve: &str = "resolve";

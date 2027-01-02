@@ -14,7 +14,7 @@
 //!   catalog domain, state-authority publish, provenance publish, registry
 //!   projection publish and gate row runs through the same
 //!   `Build::Pipeline` stage bodies Regenerate uses (mechanism: one
-//!   `Build::Pipeline::Run(LandRoot, Selection::Build)` call).
+//!   `Build::Pipeline::Execution::Run::Fn(LandRoot, Selection::Build)` call).
 //! - `MUST NOT` run on a dry run; the caller gates it (mechanism: no flag; the
 //!   caller decides).
 //!
@@ -37,9 +37,9 @@
 /// Returns `Enum::Refused` naming the first stage refusal (including every
 /// failed gate outcome).
 pub fn Fn(LandRoot: &Path) -> ErrorResultType<()> {
-	crate::Build::Pipeline::Run(
+	crate::Build::Pipeline::Execution::Run::Fn(
 		LandRoot,
-		crate::Build::Pipeline::Selection::Build,
+		crate::Build::Pipeline::Selection::Enum::Build,
 	)
 	.map(|_| ())
 	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)

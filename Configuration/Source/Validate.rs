@@ -57,7 +57,7 @@
 //!   upstream/source files -> `Rest::Fact::Family` fact families -> generated
 //!   artifacts -> owning generators/derivations -> validators, gates, matrix
 //!   rows and tests; selection columns come from `Select` unchanged, stages
-//!   from `Build::Pipeline::Affected`, shards from `Store::Shard` through
+//!   from `Build::Pipeline::Graph::Affected::Fn`, shards from `Store::Shard` through
 //!   `Shard`, and the compact typed graph rows persist through
 //!   `Hosted::Stage::Cache` (`Impact::Persist`/`Impact::Load`).
 //! - `MUST` keep every retained validator read-only; no retained validator

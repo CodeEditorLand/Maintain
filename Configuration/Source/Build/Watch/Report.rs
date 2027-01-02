@@ -18,7 +18,7 @@ pub struct Struct {
 	pub Stages: usize,
 
 	/// The stage DAG outcome, absent when no stage ran or on a dry run.
-	pub Pipeline: Option<crate::Build::Pipeline::Report>,
+	pub Pipeline: Option<crate::Build::Pipeline::Report::Struct>,
 
 	/// Selected gate and validator outcome rows.
 	pub Verification: Vec<crate::Gate::Outcome::GateOutcomeRow>,

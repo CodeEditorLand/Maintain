@@ -4,7 +4,7 @@
 //!
 //! - `Fn(&[Stage::Outcome_Row::Struct]) -> serde_json::Value`: per-run stage
 //!   status and cache-decision savings for pipeline reports; the one
-//!   aggregation behind `Build::Pipeline::Report::Cache_Savings`.
+//!   aggregation behind `Build::Pipeline::Report::Struct::Cache_Savings`.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,7 @@
 //!   contract.
 
 /// Per-run stage status and cache-decision savings for pipeline reports: the
-/// one aggregation behind `Build::Pipeline::Report::Cache_Savings`.
+/// one aggregation behind `Build::Pipeline::Report::Struct::Cache_Savings`.
 pub fn Fn(Rows: &[Stage_Outcome_Row]) -> serde_json::Value {
 	serde_json::to_value(Pipeline_Savings::From_Rows(Rows))
 		.unwrap_or(serde_json::Value::Null)

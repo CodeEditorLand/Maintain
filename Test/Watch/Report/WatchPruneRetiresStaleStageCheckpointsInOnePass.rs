@@ -19,7 +19,7 @@ fn WatchPruneRetiresStaleStageCheckpointsInOnePass() {
 
 	let Stale = "retired-stage-key";
 
-	let Active = LibraryMaintain::Build::Pipeline::Stage::All()[0]
+	let Active = LibraryMaintain::Build::Pipeline::Stage::Enum::All()[0]
 		.Checkpoint_Key()
 		.to_string();
 

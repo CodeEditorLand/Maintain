@@ -14,9 +14,9 @@ fn Metrics_Pipeline_Row_Detail_Text_Keeps_Compact_Shard_Outcome_Without_Digests(
 
 	Closure.Stages.push(String::from("gate"));
 
-	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
+	let Pipeline = LibraryMaintain::Build::Pipeline::Report::Struct {
 		Selection: Some(
-			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+			LibraryMaintain::Build::Pipeline::Selection::Enum::Regenerate,
 		),
 
 		Stages: Vec::new(),

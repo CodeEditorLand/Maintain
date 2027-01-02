@@ -20,7 +20,7 @@
 //!   `Handler_For`; legacy kinds cover exactly `Build::Order` Legacy stage ids
 //!   with matching read-only flags; Export stages are the eight hooks plus
 //!   Order's `extract-facts` scheduling stage; only the coordinator `Facts`
-//!   label overlaps a semantic `Build::Pipeline::Stage` id, and lifecycle
+//!   label overlaps a semantic `Build::Pipeline::Stage::Enum` id, and lifecycle
 //!   labels are never Order/Pipeline stage identities.
 //! - Ordering, single-flight/busy, stage failure/skip, cancel, timeout, stale
 //!   generation, shutdown and the empty plan are pinned as unit tests inside
@@ -518,7 +518,7 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 	assert_eq!(Stage_Kind::From_Hook("extract-facts"), None);
 
 	let Pipeline_IDs: Vec<&str> =
-		Pipeline::Stage::All().iter().map(|Each| Each.ID()).collect();
+		Pipeline::Stage::Enum::All().iter().map(|Each| Each.ID()).collect();
 
 	let Typed_Kinds = [
 		Stage_Kind::Resolve,
@@ -548,13 +548,13 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 	}
 
 	assert_eq!(
-		Pipeline::Stage::From_ID(Stage_Kind::Facts.As_Str()),
-		Some(Pipeline::Stage::Facts)
+		Pipeline::Stage::Enum::From_ID(Stage_Kind::Facts.As_Str()),
+		Some(Pipeline::Stage::Enum::Facts)
 	);
 
-	assert_eq!(Pipeline::Stage::From_ID(Stage_Kind::Prepare.As_Str()), None);
+	assert_eq!(Pipeline::Stage::Enum::From_ID(Stage_Kind::Prepare.As_Str()), None);
 
-	assert_eq!(Pipeline::Stage::From_ID(Stage_Kind::Build.As_Str()), None);
+	assert_eq!(Pipeline::Stage::Enum::From_ID(Stage_Kind::Build.As_Str()), None);
 
 	let Plan = Plan::New(
 		Legacy

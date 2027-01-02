@@ -91,9 +91,9 @@
 //!   coordinator ledger, plan-key and report labels: overlap with Order stage
 //!   ids and the semantic `facts` label is spelling-only, never shared
 //!   identity, and labels are never passed to
-//!   `Build::Pipeline::Stage::From_ID`. Coordinator `Outcome::Report::Struct` / `View::Stage_View::Struct` /
+//!   `Build::Pipeline::Stage::Enum::From_ID`. Coordinator `Outcome::Report::Struct` / `View::Stage_View::Struct` /
 //!   `Outcome::Record::Struct` / `Protocol::Event::Enum` / `View::Snapshot::Struct` are the lifecycle reporting contract;
-//!   `Build::Order::Graph` and `Build::Pipeline::Report` remain the reporting
+//!   `Build::Order::Graph` and `Build::Pipeline::Report::Struct` remain the reporting
 //!   owners for their DAGs and no JSON/report projection is duplicated here.
 //!   `Build::Driver::CLI::Resolve::Build` keeps its single-owner dispatch: sync
 //!   legacy stages come from `Build::Order::Stages` and the opt-in path

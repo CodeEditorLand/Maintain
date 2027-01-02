@@ -7,8 +7,8 @@
 //!   completed stages 1-3 stay current, and the second run resumes at stage 4,
 //!   then runs stage 5 and records every stage.
 //! - `PipelineResumeAfterGateFailureSkipsCompletedStages`: the shared
-//!   `Build::Pipeline::Run_Stages_With` DAG resumes completed stages before a
-Gate and Manual on the second pass
+//!   `Build::Pipeline::Execution::Run_Stages_With::Fn` DAG resumes completed stages before a
+//!   failed Gate and runs only Gate and Manual on the second pass.
 //! - `ChangedSemanticDigestInvalidatesOnlyTheAffectedStage`: changing one
 //!   stage's input, owner, generator or configuration digest reruns only that
 //!   stage and explains the stale identity (`Input_Changed`,
@@ -22,7 +22,7 @@ Gate and Manual on the second pass
 //! - `AlteredOutcomeRowIsAMiss`: a recorded marker whose outcome row differs
 //!   from the canonical pass digest is an `Output_Changed` miss.
 //! - `StageKeysAndOutcomeRowsAreSemantic`: the canonical stage keys come from
-//!   `Build::Pipeline::Stage::ID()` (one owner, no parallel table), are
+//!   `Build::Pipeline::Stage::Enum::ID()` (one owner, no parallel table), are
 //!   distinct safe lowercase identifiers, the namespace is
 //!   `maintain-regenerate`, and outcome rows come from the shared verification
 //!   ledger.
@@ -39,7 +39,7 @@ Gate and Manual on the second pass
 //! ## Limits
 //!
 //! - Exercises the checkpoint seam (`Checkpoint::Resume_Or_Run`/`Probe`/
-//!   `Record`) and the DAG seam (`Build::Pipeline::Run_Stages_With`); it does
+//!   `Record`) and the DAG seam (`Build::Pipeline::Execution::Run_Stages_With::Fn`); it does
 //!   not run the real Rest/Maintain stage bodies.
 
 #![allow(
@@ -67,7 +67,7 @@ use std::{
 
 use Hosted::Stage::{Cache_Status, Why_Rebuilt};
 use LibraryMaintain::{
-	Build::{Pipeline, Pipeline::Stage as DAG},
+	Build::{Pipeline, Pipeline::Stage::Enum as DAG},
 	Regenerate::Checkpoint,
 };
 
@@ -248,14 +248,14 @@ fn PipelineResumeAfterGateFailureSkipsCompletedStages() {
 	let mut Gate_Passes = false;
 
 	let First =
-		Pipeline::Run_Stages_With(Root, &Selected, Digests, |Node, _Root| {
+		Pipeline::Execution::Run_Stages_With::Fn(Root, &Selected, Digests, |Node, _Root| {
 			Log.push(Node.ID().to_string());
 
 			if Node == DAG::Gate && !Gate_Passes {
 				return Err(String::from("regenerate gate failed"));
 			}
 
-			Ok(Pipeline::Stage_Result::New(false, "ok"))
+			Ok(Pipeline::Stage_Result::Struct::New(false, "ok"))
 		});
 
 	assert!(First.is_err(), "a failed gate must refuse the pipeline");
@@ -276,10 +276,10 @@ fn PipelineResumeAfterGateFailureSkipsCompletedStages() {
 	Gate_Passes = true;
 
 	let Second =
-		Pipeline::Run_Stages_With(Root, &Selected, Digests, |Node, _Root| {
+		Pipeline::Execution::Run_Stages_With::Fn(Root, &Selected, Digests, |Node, _Root| {
 			Log.push(Node.ID().to_string());
 
-			Ok(Pipeline::Stage_Result::New(false, "ok"))
+			Ok(Pipeline::Stage_Result::Struct::New(false, "ok"))
 		})
 		.expect("resumed pipeline");
 
@@ -771,19 +771,19 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 
 	let mut Log: Vec<String> = Vec::new();
 
-	let Resumed = Pipeline::Run_Stages_With(
+	let Resumed = Pipeline::Execution::Run_Stages_With::Fn(
 		Root,
 		&[DAG::Gate],
 		Digests_Fn,
 		|Node, _Root| {
 			Log.push(Node.ID().to_string());
 
-			Ok(Pipeline::Stage_Result::New(true, "ran"))
+			Ok(Pipeline::Stage_Result::Struct::New(true, "ran"))
 		},
 	)
 	.expect("resume run");
 
-	assert_eq!(Resumed.Stages[0].Status, Pipeline::Status::Resumed);
+	assert_eq!(Resumed.Stages[0].Status, Pipeline::Status::Enum::Resumed);
 
 	assert!(!Resumed.Bypass);
 
@@ -793,19 +793,19 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 
 	let mut Log_Full: Vec<String> = Vec::new();
 
-	let Full = Pipeline::Run_Stages_Full_With(
+	let Full = Pipeline::Execution::Run_Stages_Full_With::Fn(
 		Root,
 		&[DAG::Gate],
 		Digests_Fn,
 		|Node, _Root| {
 			Log_Full.push(Node.ID().to_string());
 
-			Ok(Pipeline::Stage_Result::New(true, "full"))
+			Ok(Pipeline::Stage_Result::Struct::New(true, "full"))
 		},
 	)
 	.expect("full run");
 
-	assert_eq!(Full.Stages[0].Status, Pipeline::Status::Ran);
+	assert_eq!(Full.Stages[0].Status, Pipeline::Status::Enum::Ran);
 
 	assert!(Full.Bypass);
 

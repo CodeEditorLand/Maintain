@@ -31,9 +31,9 @@ fn Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_In_Top_Level_And_Row() {
 		LibraryMaintain::Test::Cache::Maximum_Entries,
 	);
 
-	let Bypass_Pipeline = LibraryMaintain::Build::Pipeline::Report {
+	let Bypass_Pipeline = LibraryMaintain::Build::Pipeline::Report::Struct {
 		Selection: Some(
-			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+			LibraryMaintain::Build::Pipeline::Selection::Enum::Regenerate,
 		),
 
 		Stages: Vec::new(),
@@ -70,7 +70,7 @@ fn Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_In_Top_Level_And_Row() {
 			.is_none()
 	);
 
-	let Normal_Pipeline = LibraryMaintain::Build::Pipeline::Report {
+	let Normal_Pipeline = LibraryMaintain::Build::Pipeline::Report::Struct {
 		Bypass: false,
 
 		..Bypass_Pipeline

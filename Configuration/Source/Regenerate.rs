@@ -17,8 +17,8 @@
 //!      must pass);
 //!   5. `Maintain Manual` (build manual write).
 //! - `Run::Fn(DryRun)` prints the ordered plan and exact standalone commands
-//!   under `--DryRun`; without it, it calls `Build::Pipeline::Run(&Root,
-//!   Build::Pipeline::Selection::Regenerate)`, which runs the stage DAG with
+//!   under `--DryRun`; without it, it calls `Build::Pipeline::Execution::Run::Fn(&Root,
+//!   Build::Pipeline::Selection::Enum::Regenerate)`, which runs the stage DAG with
 //!   semantic stage identities, checkpoint/resume, affected-stage selection and
 //!   the shared outcome report; the first red stage refuses the command.
 //! - `Checkpoint`: `Regenerate::Checkpoint` is the semantic stage
@@ -37,7 +37,7 @@
 //! - Post-hold precondition: build the two binaries from current sources
 //!   (`cargo build -p Rest --bin Rest`, `cargo build -p Maintain --bin
 //!   Maintain`). Then:
-five stages in order
+//! - `Target/debug/Maintain.exe Regenerate` runs all five stages in order;
 //! - `Target/debug/Maintain.exe Regenerate --DryRun` prints every stage, owner,
 //!   standalone command and expected green/red state without writing.
 //! - Standalone equivalents, in the same order: `Element/Rest/Target/debug/

@@ -31,17 +31,17 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 
 	Closure.Stages.push(String::from("gate"));
 
-	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
+	let Pipeline = LibraryMaintain::Build::Pipeline::Report::Struct {
 		Selection: Some(
-			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+			LibraryMaintain::Build::Pipeline::Selection::Enum::Regenerate,
 		),
 
-		Stages: vec![LibraryMaintain::Build::Pipeline::Stage_Outcome {
-			Stage: LibraryMaintain::Build::Pipeline::Stage::Gate,
+		Stages: vec![LibraryMaintain::Build::Pipeline::Stage_Outcome::Struct {
+			Stage: LibraryMaintain::Build::Pipeline::Stage::Enum::Gate,
 
-			ID: LibraryMaintain::Build::Pipeline::Stage::Gate.ID().to_string(),
+			ID: LibraryMaintain::Build::Pipeline::Stage::Enum::Gate.ID().to_string(),
 
-			Status: LibraryMaintain::Build::Pipeline::Status::Ran,
+			Status: LibraryMaintain::Build::Pipeline::Status::Enum::Ran,
 
 			Cache: Some(Hosted::Stage::Cache_Status::Uncached),
 

@@ -27,9 +27,9 @@ fn Pipeline_JSONL_Emits_Carried_ShardCertificateAndImpactLinesOnce() {
 
 	Closure.Stages.push(String::from("gate"));
 
-	let Report = LibraryMaintain::Build::Pipeline::Report {
+	let Report = LibraryMaintain::Build::Pipeline::Report::Struct {
 		Selection: Some(
-			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+			LibraryMaintain::Build::Pipeline::Selection::Enum::Regenerate,
 		),
 
 		Stages: Vec::new(),
@@ -86,9 +86,9 @@ fn Pipeline_JSONL_Emits_Carried_ShardCertificateAndImpactLinesOnce() {
 		Some(0)
 	);
 
-	let Without = LibraryMaintain::Build::Pipeline::Report {
+	let Without = LibraryMaintain::Build::Pipeline::Report::Struct {
 		Selection: Some(
-			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+			LibraryMaintain::Build::Pipeline::Selection::Enum::Regenerate,
 		),
 
 		Stages: Vec::new(),

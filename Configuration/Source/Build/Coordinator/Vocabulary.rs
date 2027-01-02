@@ -5,7 +5,7 @@
 //! - `Stage_Kind::Enum` with its `As_Str`, `From_Hook`, `From_Legacy_Stage` and
 //!   `Is_Read_Only` method leaves: the opt-in coordinator's lifecycle stage
 //!   vocabulary, not a `Build::Order` procedure stage row and not a
-//!   `Build::Pipeline::Stage`; labels overlap those owners only in spelling (see
+//!   `Build::Pipeline::Stage::Enum`; labels overlap those owners only in spelling (see
 //!   the coordinator contract).
 //! - `Stage_State::Enum` with its `Is_Terminal` method leaf: the lifecycle state
 //!   of one stage inside a run.

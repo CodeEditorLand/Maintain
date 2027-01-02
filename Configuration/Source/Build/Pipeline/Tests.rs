@@ -106,7 +106,7 @@ fn Pipeline_Plan_Is_Acyclic_And_Ordered() {
 		}
 	}
 
-	let Tail = super::Order_Stages(&[
+	let Tail = super::Graph::Order_Stages::Fn(&[
 		Stage::Manual,
 		Stage::Gate,
 	])
@@ -340,7 +340,7 @@ fn Run_Stages_Runs_An_Affected_Subset_In_Dag_Order() {
 
 	let mut Calls: Vec<Stage> = Vec::new();
 
-	let Report = super::Run_Stages_With(
+	let Report = super::Execution::Run_Stages_With::Fn(
 		Root,
 		&[Stage::Manual],
 		Test_Digests,
@@ -468,7 +468,7 @@ fn Stage_From_ID_Round_Trips_For_Impact_And_Watch_Selections() {
 
 #[test]
 fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
-	let Report = super::Report {
+	let Report = super::Report::Struct {
 		Selection: Some(Selection::Regenerate),
 
 		Passed: true,
@@ -484,7 +484,7 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 		Certificate_Outcomes: None,
 
 		Stages: vec![
-			super::Stage_Outcome {
+			super::Stage_Outcome::Struct {
 				Stage: Stage::OrderCheck,
 
 				ID: Stage::OrderCheck.ID().to_string(),
@@ -499,7 +499,7 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 
 				Detail: String::from("checkpoint current"),
 			},
-			super::Stage_Outcome {
+			super::Stage_Outcome::Struct {
 				Stage: Stage::Codegen,
 
 				ID: Stage::Codegen.ID().to_string(),
@@ -514,7 +514,7 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 
 				Detail: String::from("codegen complete"),
 			},
-			super::Stage_Outcome {
+			super::Stage_Outcome::Struct {
 				Stage: Stage::Gate,
 
 				ID: Stage::Gate.ID().to_string(),
@@ -638,7 +638,7 @@ fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
 	let Selected = [Stage::Gate];
 
 	let First =
-		super::Run_Stages_With(Root, &Selected, Test_Digests, |Node, _Root| {
+		super::Execution::Run_Stages_With::Fn(Root, &Selected, Test_Digests, |Node, _Root| {
 			assert_eq!(Node, Stage::Gate);
 
 			Ok(Stage_Result::New(false, "ok"))
@@ -663,7 +663,7 @@ fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
 	let mut Second_Calls: Vec<Stage> = Vec::new();
 
 	let Second =
-		super::Run_Stages_With(Root, &Selected, Test_Digests, |Node, _Root| {
+		super::Execution::Run_Stages_With::Fn(Root, &Selected, Test_Digests, |Node, _Root| {
 			Second_Calls.push(Node);
 
 			Ok(Stage_Result::New(false, "unexpected rerun"))
@@ -691,7 +691,7 @@ fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
 
 	let mut Full_Calls: Vec<Stage> = Vec::new();
 
-	let Full = super::Run_Stages_Full_With(
+	let Full = super::Execution::Run_Stages_Full_With::Fn(
 		Root,
 		&Selected,
 		Test_Digests,
@@ -786,7 +786,7 @@ fn Report_Projects_Verification_Prune_And_Impact_Context() {
 
 	Closure.Owners.push(String::from("Maintain"));
 
-	let Report = super::Report {
+	let Report = super::Report::Struct {
 		Selection: Some(Selection::Build),
 
 		Stages: Vec::new(),
@@ -1001,13 +1001,15 @@ fn Selection_Table_Covers_Both_CLI_Surfaces() {
 }
 
 use super::{
-	Affected,
-	Plan,
-	Run_With,
-	Selection,
-	Stage,
-	Stage_Result,
-	Status,
-	Validate_Descriptors,
+	Execution::Run_With::Fn as Run_With,
+	Graph::{
+		Affected::Fn as Affected,
+		Plan::Fn as Plan,
+		Validate_Descriptors::Fn as Validate_Descriptors,
+	},
+	Selection::Enum as Selection,
+	Stage::Enum as Stage,
+	Stage_Result::Struct as Stage_Result,
+	Status::Enum as Status,
 };
 use crate::Regenerate::Checkpoint;

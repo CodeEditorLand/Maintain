@@ -2,7 +2,7 @@
 
 impl super::Enum {
 	/// The coordinator lifecycle spelling used in ledger rows, plan keys and
-	/// reports; not a `Build::Order` stage id or `Build::Pipeline::Stage` id
+	/// reports; not a `Build::Order` stage id or `Build::Pipeline::Stage::Enum` id
 	/// (label overlap is spelling-only; see the module contract).
 	pub fn As_Str(&self) -> &str {
 		match self {

@@ -8,8 +8,8 @@
 //!   `Pipeline_Stage`, `Stages` and `For_Pipeline_Stage` are generated from
 //!   that one declaration; semantic metadata (`Label`, `Owner`, `Command`,
 //!   `Green`, `Red`) still projects from the single DAG owner
-//!   `Build::Pipeline::Stage`; this module owns no parallel metadata table.
-//! - `Stages(&self)` returns the fine `Build::Pipeline::Stage` nodes grouped by
+//!   `Build::Pipeline::Stage::Enum`; this module owns no parallel metadata table.
+//! - `Stages(&self)` returns the fine `Build::Pipeline::Stage::Enum` nodes grouped by
 //!   one CLI stage; `For_Pipeline_Stage(Node)` maps a DAG node back to its CLI
 //!   stage (or `None` for Build-only stages).
 //! - `Label`, `Owner`, `Command`, `Green`, `Red`: the exact command and
@@ -56,10 +56,10 @@ macro_rules! Define_Regenerate_Stages {
 
 			/// The representative semantic DAG stage whose metadata this CLI
 			/// stage projects.
-			pub const fn Pipeline_Stage(&self) -> crate::Build::Pipeline::Stage {
+			pub const fn Pipeline_Stage(&self) -> crate::Build::Pipeline::Stage::Enum {
 				match self {
 					$(
-						Self::$Variant => crate::Build::Pipeline::Stage::$Pipeline
+						Self::$Variant => crate::Build::Pipeline::Stage::Enum::$Pipeline
 					),+
 				}
 			}
@@ -68,11 +68,11 @@ macro_rules! Define_Regenerate_Stages {
 			/// order.
 			pub const fn Stages(
 				&self,
-			) -> &'static [crate::Build::Pipeline::Stage] {
+			) -> &'static [crate::Build::Pipeline::Stage::Enum] {
 				match self {
 					$(
 						Self::$Variant => &[
-						$(crate::Build::Pipeline::Stage::$Node),+
+						$(crate::Build::Pipeline::Stage::Enum::$Node),+
 					]
 					),+
 				}
@@ -80,12 +80,12 @@ macro_rules! Define_Regenerate_Stages {
 
 			/// The CLI stage that groups a semantic DAG stage, when one does.
 			pub const fn For_Pipeline_Stage(
-				Node: crate::Build::Pipeline::Stage,
+				Node: crate::Build::Pipeline::Stage::Enum,
 			) -> Option<Self> {
 				match Node {
 					$(
 						$(
-							crate::Build::Pipeline::Stage::$Node => Some(Self::$Variant),
+							crate::Build::Pipeline::Stage::Enum::$Node => Some(Self::$Variant),
 						)+
 					)+
 					_ => None,

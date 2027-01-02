@@ -23,8 +23,8 @@
 //!     (`Validate::Shard` over `Store::Shard`), and its closure supplies the
 //!     affected fact families, generated artifacts, generation-ledger
 //!     producers, stage ids and knowledge shards;
-//!   - the impact stage ids resolve to `Build::Pipeline::Stage` nodes and are
-//!     ordered through `Build::Pipeline::Order_Stages`; each stage carries its
+//!   - the impact stage ids resolve to `Build::Pipeline::Stage::Enum` nodes and are
+//!     ordered through `Build::Pipeline::Graph::Order_Stages::Fn`; each stage carries its
 //!     semantic `Checkpoint_Key()` (the shared stage identity, never a second
 //!     cache); an unmapped changed file (`Full_Fallback`) selects every
 //!     semantic stage through `Order_Stages(Stage::All())` and, like a
@@ -36,9 +36,9 @@
 //! - `Run(Root, &Plan, DryRun)` / `Run_With(Root, &Plan, DryRun, Stage_Run,
 //!   Verification_Run, Test_Run)`: executes only the affected work:
 //!   - writing stage work runs only for the planned stages, in DAG order,
-//!     through `Build::Pipeline::Run_Stages_Deferred` with checkpoint/resume
+//!     through `Build::Pipeline::Execution::Run_Stages_Deferred::Fn` with checkpoint/resume
 //!     over the shared verification ledger, or
-//!     `Build::Pipeline::Run_Stages_Full_Deferred` when
+//!     `Build::Pipeline::Execution::Run_Stages_Full_Deferred::Fn` when
 //!     `Plan::Bypasses_Cache()` (full fallback or full verification selection)
 //!     so full/release cycles bypass every stage checkpoint and the cycle owns
 //!     the single verification prune; either path holds the single-builder lock
@@ -96,7 +96,7 @@
 //!   `Plan::To_JSON` keeps its existing flat impact fields and adds the nested
 //!   `impact` closure object from `Plan::Impact_Closure()`.
 //! - `Loop`: the debounced watch scope wrapping the shared
-//!   `Hosted::Watch::Session` (over `Hosted::Debounce::Coalescer`); `Submit`
+//!   `Hosted::Watch::Session` (over `Hosted::Debounce::Coalescer::Coalescer`); `Submit`
 //!   forwards events, `Arm_After` exposes the timer arm, `Pump(Generation)`
 //!   drains aged events into a `Batch`, maps the plan and runs it, `Flush`
 //!   drains every pending event, and `Dispose` closes the scope. It owns no
@@ -119,7 +119,7 @@
 //!   from source text. Any unmapped changed file falls back to every stage and
 //!   the complete verification matrix.
 //! - The loop never sleeps, polls or spawns an OS watcher: the caller feeds
-//!   events and arms `Hosted::Debounce::Timer` from `Arm_After`.
+//!   events and arms `Hosted::Debounce::Timer::Timer` from `Arm_After`.
 //! - A stage body cannot be interrupted once started; a failed stage, a failed
 //!   verification outcome or a failed test is reported and stops later work.
 //! - `DryRun` prints nothing itself; it executes no stage, check or test and

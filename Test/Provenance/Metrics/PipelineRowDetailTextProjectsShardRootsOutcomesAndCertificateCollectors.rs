@@ -77,7 +77,7 @@ fn PipelineRowDetailTextProjectsShardRootsOutcomesAndCertificateCollectors() {
 		}]
 	});
 
-	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
+	let Pipeline = LibraryMaintain::Build::Pipeline::Report::Struct {
 		Selection: None,
 
 		Stages: Vec::new(),
