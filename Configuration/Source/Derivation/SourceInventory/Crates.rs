@@ -4,7 +4,8 @@
 //!
 //! - `Collect(Root)` finds every `Cargo.toml` under `Element`, `Substrate` and
 //!   `TelemetryStack`, parses its `[package] name` and `[lib] path` through
-//!   `toml::Value`, and records the crate directory, source root and lib file.
+//!   `toml::Value`, and records the crate directory, source root, lib file and
+//!   the `Cargo::Features`/`Cargo::Targets` facts of the manifest.
 //! - `Find(Crates, Relative)` returns the deepest crate directory owning one
 //!   land-root-relative path; a file without an owning crate is refused by the
 //!   walker.
@@ -34,6 +35,12 @@ pub struct Info {
 
 	/// Lib root file relative to the source root (`Library.rs`).
 	pub Lib_Rel_Source: String,
+
+	/// Declared Cargo feature facts.
+	pub Features: Vec<Cargo::Feature>,
+
+	/// Declared Cargo target facts (lib/bin/test/bench/example).
+	pub Targets: Vec<Cargo::Target>,
 }
 
 /// Discover every first-party crate rooted under `Element`, `Substrate` and
@@ -122,6 +129,16 @@ pub fn Collect(Root: &Path) -> Result<Vec<Info>, String> {
 				None => (String::from("Source"), String::from("Library.rs")),
 			};
 
+			let Features = Cargo::Features(&Value);
+
+			let Targets = Cargo::Targets(
+				&Value,
+				&Dir,
+				Name,
+				&Source_Root_Relative,
+				&Lib_Rel_Source,
+			);
+
 			Mut_Crates.push(Info {
 				Dir,
 				Relative_Dir,
@@ -129,6 +146,8 @@ pub fn Collect(Root: &Path) -> Result<Vec<Info>, String> {
 				Lib_Relative,
 				Source_Root_Relative,
 				Lib_Rel_Source,
+				Features,
+				Targets,
 			});
 		}
 	}
@@ -157,4 +176,4 @@ pub fn Find<'a>(Crates: &'a [Info], Relative: &str) -> Option<&'a Info> {
 
 use std::path::{Path, PathBuf};
 
-use super::Paths;
+use super::{Cargo, Paths};

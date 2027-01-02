@@ -157,6 +157,16 @@ fn Collect_Statement(
 		},
 
 		Statement::ExportDeclaration(Export) => {
+			Collect_Exported_Names(
+				Out,
+				&Export.declaration,
+				Path,
+				Crate,
+				Module_Path,
+				Origin,
+				Source,
+			);
+
 			match &Export.declaration {
 				AstDeclaration::TSInterfaceDeclaration(It) => {
 					Push_Declaration(
@@ -224,8 +234,368 @@ fn Collect_Statement(
 			}
 		},
 
+		Statement::FunctionDeclaration(Declared) => {
+			if let Some(ID) = &Declared.id {
+				Push_Item(
+					Out,
+					Path,
+					Crate,
+					Module_Path,
+					ID.name.as_str(),
+					Origin,
+					Source,
+					Declared.span.start as usize,
+					Declared.span.end as usize,
+				);
+			}
+		},
+
+		Statement::ImportDeclaration(Declared) => {
+			Collect_Import(
+				Out,
+				Declared,
+				Path,
+				Crate,
+				Module_Path,
+				Origin,
+				Source,
+			);
+		},
+
+		Statement::ExportNamedDeclaration(Declared) => {
+			for Specifier in &Declared.specifiers {
+				if let Some(Name) = Export_Name(&Specifier.exported) {
+					Push_Export(
+						Out,
+						Path,
+						Crate,
+						Module_Path,
+						Origin,
+						Source,
+						&Name,
+						"",
+						Declared.span.start as usize,
+						Declared.span.end as usize,
+					);
+				}
+			}
+		},
+
+		Statement::ExportFromDeclaration(Declared) => {
+			let Specifier_Source = Declared.source.value.as_str().unwrap_or_default();
+
+			for Specifier in &Declared.specifiers {
+				if let Some(Name) = Export_Name(&Specifier.exported) {
+					Push_Export(
+						Out,
+						Path,
+						Crate,
+						Module_Path,
+						Origin,
+						Source,
+						&Name,
+						Specifier_Source,
+						Declared.span.start as usize,
+						Declared.span.end as usize,
+					);
+				}
+			}
+		},
+
+		Statement::ExportAllDeclaration(Declared) => {
+			let Name = Declared
+				.exported
+				.as_ref()
+				.and_then(Export_Name)
+				.unwrap_or_else(|| String::from("*"));
+
+			Push_Export(
+				Out,
+				Path,
+				Crate,
+				Module_Path,
+				Origin,
+				Source,
+				&Name,
+				Declared.source.value.as_str().unwrap_or_default(),
+				Declared.span.start as usize,
+				Declared.span.end as usize,
+			);
+		},
+
+		Statement::ExportDefaultDeclaration(Declared) => {
+			Push_Export(
+				Out,
+				Path,
+				Crate,
+				Module_Path,
+				Origin,
+				Source,
+				"default",
+				"",
+				Declared.span.start as usize,
+				Declared.span.end as usize,
+			);
+		},
+
 		_ => {},
 	}
+}
+
+fn Collect_Exported_Names(
+	Out: &mut Parsed,
+	Declaration: &AstDeclaration<'_>,
+	Path: &str,
+	Crate: &str,
+	Module_Path: &str,
+	Origin: DeclarationOrigin::Enum,
+	Source: &str,
+) {
+	match Declaration {
+		AstDeclaration::TSInterfaceDeclaration(It) => {
+			Push_Export(
+				Out,
+				Path,
+				Crate,
+				Module_Path,
+				Origin,
+				Source,
+				It.id.name.as_str(),
+				"",
+				It.span.start as usize,
+				It.span.end as usize,
+			);
+		},
+
+		AstDeclaration::ClassDeclaration(It) => {
+			if let Some(ID) = &It.id {
+				Push_Export(
+					Out,
+					Path,
+					Crate,
+					Module_Path,
+					Origin,
+					Source,
+					ID.name.as_str(),
+					"",
+					It.span.start as usize,
+					It.span.end as usize,
+				);
+			}
+		},
+
+		AstDeclaration::TSEnumDeclaration(It) => {
+			Push_Export(
+				Out,
+				Path,
+				Crate,
+				Module_Path,
+				Origin,
+				Source,
+				It.id.name.as_str(),
+				"",
+				It.span.start as usize,
+				It.span.end as usize,
+			);
+		},
+
+		AstDeclaration::TSTypeAliasDeclaration(It) => {
+			Push_Export(
+				Out,
+				Path,
+				Crate,
+				Module_Path,
+				Origin,
+				Source,
+				It.id.name.as_str(),
+				"",
+				It.span.start as usize,
+				It.span.end as usize,
+			);
+		},
+
+		AstDeclaration::FunctionDeclaration(It) => {
+			if let Some(ID) = &It.id {
+				Push_Item(
+					Out,
+					Path,
+					Crate,
+					Module_Path,
+					ID.name.as_str(),
+					Origin,
+					Source,
+					It.span.start as usize,
+					It.span.end as usize,
+				);
+
+				Push_Export(
+					Out,
+					Path,
+					Crate,
+					Module_Path,
+					Origin,
+					Source,
+					ID.name.as_str(),
+					"",
+					It.span.start as usize,
+					It.span.end as usize,
+				);
+			}
+		},
+
+		_ => {},
+	}
+}
+
+fn Collect_Import(
+	Out: &mut Parsed,
+	Declared: &ImportDeclaration<'_>,
+	Path: &str,
+	Crate: &str,
+	Module_Path: &str,
+	Origin: DeclarationOrigin::Enum,
+	Source: &str,
+) {
+	let Specifier_Source = Declared.source.value.as_str().unwrap_or_default().to_string();
+
+	let Start = Declared.span.start as usize;
+
+	let End = Declared.span.end as usize;
+
+	let mut Bound = false;
+
+	if let Some(Specifiers) = &Declared.specifiers {
+		for Specifier in Specifiers {
+			let Name = match Specifier {
+				ImportDeclarationSpecifier::ImportSpecifier(Each) => {
+					Each.local.name.as_str()
+				},
+
+				ImportDeclarationSpecifier::ImportDefaultSpecifier(Each) => {
+					Each.local.name.as_str()
+				},
+
+				ImportDeclarationSpecifier::ImportNamespaceSpecifier(Each) => {
+					Each.local.name.as_str()
+				},
+			};
+
+			Push_Import(
+				Out,
+				Path,
+				Crate,
+				Module_Path,
+				Origin,
+				Source,
+				Name,
+				&Specifier_Source,
+				Start,
+				End,
+			);
+
+			Bound = true;
+		}
+	}
+
+	if !Bound {
+		Push_Import(
+			Out,
+			Path,
+			Crate,
+			Module_Path,
+			Origin,
+			Source,
+			"*",
+			&Specifier_Source,
+			Start,
+			End,
+		);
+	}
+}
+
+fn Export_Name(Name: &ModuleExportName<'_>) -> Option<String> {
+	match Name {
+		ModuleExportName::IdentifierName(Each) => Some(Each.name.as_str().to_string()),
+
+		ModuleExportName::IdentifierReference(Each) => Some(Each.name.as_str().to_string()),
+
+		ModuleExportName::StringLiteral(Each) => Each.value.as_str().map(str::to_string),
+	}
+}
+
+fn Push_Item(
+	Out: &mut Parsed,
+	Path: &str,
+	Crate: &str,
+	Module: &str,
+	Name: &str,
+	Origin: DeclarationOrigin::Enum,
+	Source: &str,
+	Start: usize,
+	End: usize,
+) {
+	Out.Items.push(ItemRow::Struct {
+		TypeID: Paths::TypeID(Crate, Module, Name),
+		Name: Name.to_string(),
+		Crate: Crate.to_string(),
+		Module: Module.to_string(),
+		Path: Path.to_string(),
+		Item: ItemKind::Enum::Function,
+		Origin,
+		Language: Language::Enum::TypeScript,
+		Digest: Paths::Byte_Span_Digest(Source, Start, End),
+		Line: Paths::Line_At(Source, Start),
+	});
+}
+
+fn Push_Import(
+	Out: &mut Parsed,
+	Path: &str,
+	Crate: &str,
+	Module: &str,
+	Origin: DeclarationOrigin::Enum,
+	Source_Text: &str,
+	Name: &str,
+	Specifier_Source: &str,
+	Start: usize,
+	End: usize,
+) {
+	Out.Imports.push(ImportRow::Struct {
+		Path: Path.to_string(),
+		Crate: Crate.to_string(),
+		Module: Module.to_string(),
+		Language: Language::Enum::TypeScript,
+		Origin,
+		Name: Name.to_string(),
+		Source: Specifier_Source.to_string(),
+		Line: Paths::Line_At(Source_Text, Start),
+		Digest: Paths::Byte_Span_Digest(Source_Text, Start, End),
+	});
+}
+
+fn Push_Export(
+	Out: &mut Parsed,
+	Path: &str,
+	Crate: &str,
+	Module: &str,
+	Origin: DeclarationOrigin::Enum,
+	Source_Text: &str,
+	Name: &str,
+	Export_Source: &str,
+	Start: usize,
+	End: usize,
+) {
+	Out.Exports.push(ExportRow::Struct {
+		Path: Path.to_string(),
+		Crate: Crate.to_string(),
+		Module: Module.to_string(),
+		Language: Language::Enum::TypeScript,
+		Origin,
+		Name: Name.to_string(),
+		Source: Export_Source.to_string(),
+		Line: Paths::Line_At(Source_Text, Start),
+		Digest: Paths::Byte_Span_Digest(Source_Text, Start, End),
+	});
 }
 
 fn Push_Declaration(
@@ -315,11 +685,23 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 	CallExpression,
 	Declaration as AstDeclaration,
 	Expression,
+	ImportDeclaration,
+	ImportDeclarationSpecifier,
+	ModuleExportName,
 	Statement,
 };
 use Syntactic::TypeScript::Traverse::{Visit, walk};
 
 use Common::Ontology::Migration::Entry::{DeclarationKind, DeclarationOrigin};
-use Common::Ontology::Migration::Inventory::{DeclarationRow, Language, TestKind, TestRow};
+use Common::Ontology::Migration::Inventory::{
+	DeclarationRow,
+	ExportRow,
+	ImportRow,
+	ItemKind,
+	ItemRow,
+	Language,
+	TestKind,
+	TestRow,
+};
 
 use super::Paths;

@@ -117,3 +117,36 @@ fn Exclusion_Validate_Refuses_Missing_Vendored_Rule() {
 		"a descriptor without exactly one vendored rule is refused"
 	);
 }
+
+#[test]
+fn Exclusion_Groups_Declare_Titles_And_Prose() {
+	let Groups = Group::All;
+
+	assert_eq!(Groups.len(), 13, "the declaration names thirteen groups");
+
+	for (Index, Each) in Groups.iter().enumerate() {
+		assert!(!Groups[..Index].contains(Each), "every group appears once");
+
+		assert!(
+			Validate::Check_Prose(Each.Title(), Each.Comment()).is_ok(),
+			"group `{}` opens its comment prose with its title",
+			Each.Title()
+		);
+	}
+}
+
+#[test]
+fn Exclusion_Validate_Refuses_Empty_Group_Title() {
+	assert!(
+		Validate::Check_Prose("", "Body").is_err(),
+		"an empty group title is refused"
+	);
+}
+
+#[test]
+fn Exclusion_Validate_Refuses_Group_Prose_That_Does_Not_Open_With_Title() {
+	assert!(
+		Validate::Check_Prose("Title", "Different\nBody").is_err(),
+		"prose whose first line is not the title is refused"
+	);
+}
