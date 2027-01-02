@@ -39,12 +39,12 @@ fn Handler_Unresolved_Refused() {
 
 	assert!(
 		HandlerExtract::Record::Dispatch::Pins(
-		NoWire,
-		std::path::Path::new(""),
-		&Modules,
-		&|_| None,
-	)
-			.is_err(),
+			NoWire,
+			std::path::Path::new(""),
+			&Modules,
+			&|_| None,
+		)
+		.is_err(),
 		"a dispatched module with no exact wire and no vocabulary match must fail generation"
 	);
 
