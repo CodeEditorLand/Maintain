@@ -69,6 +69,7 @@ const Inputs: &[&str] = &[
 	"Element/Maintain/Configuration/Source/Configuration.rs",
 	"Element/Maintain/ConfigurationCore/Source",
 	"Element/Maintain/ConfigurationCore/Cargo.toml",
+	"Element/Maintain/Configuration/Source/Tools/TauriSurface",
 	"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 	"Element/Maintain/ToolsCore/Source/TauriConfig.rs",
 	"Element/Maintain/Configuration/Source/Validate/Check/Tauri_Config.rs",

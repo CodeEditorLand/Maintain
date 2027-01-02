@@ -35,6 +35,5 @@ use crate::Tools::TauriSurface::{
 		Generate::Fn as Generate,
 		Verify::Fn as Verify,
 	},
-	Validation::Check::Fn as Check,
 	Verb,
 };

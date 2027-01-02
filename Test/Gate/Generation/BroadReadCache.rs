@@ -300,6 +300,7 @@ fn ProfileMatrixCheckCompleteInputsAndOutcomeCache() {
 		"Element/Mountain/permissions",
 		"Element/Mountain/capabilities",
 		"Element/Rest/Configuration/Source",
+		"Element/Maintain/Configuration/Source/Tools/TauriSurface",
 		"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 		"Element/Maintain/Configuration/Source/Validate/Check/Tauri_Config.rs",
 		"Dependency/Tauri/Dependency/Tauri/crates/tauri/permissions",

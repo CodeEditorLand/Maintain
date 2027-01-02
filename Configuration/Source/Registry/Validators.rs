@@ -470,6 +470,10 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 			Inputs:inputs!(
 				Declare_File(
+					"Element/Maintain/Configuration/Source/Tools/TauriSurface",
+				),
+
+				Declare_File(
 					"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
 				),
 

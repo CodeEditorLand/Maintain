@@ -66,5 +66,4 @@ pub(in crate::Tools::TauriSurface) fn Fn(
 use crate::Tools::TauriSurface::{
 	Constant::Artifact::RegenerateCommand::Const as REGENERATE_COMMAND,
 	Surface::Render::All::Fn as RenderArtifacts,
-	Validation::Check::Fn as Check,
 };
