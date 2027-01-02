@@ -12,9 +12,6 @@ pub mod Generation_Registry_Check_At;
 
 pub mod Generation_Collision_Check_At;
 
-pub mod Generation_Splice_Check_At;
-
-pub mod Generation_Provenance_Check_At;
 
 pub mod Outcome_Cache;
 

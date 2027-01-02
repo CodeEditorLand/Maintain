@@ -1,7 +1,9 @@
-//! # Provenance::Digest::Certificate::Resolve_Certificate_Row_With: digest resolver over a caller-owned derived read snapshot
+//! # Provenance::Digest::Certificate::Resolve_Certificate_Row_With: resolver view over a caller-owned derived read snapshot
 
 /// The owning generator's digest resolver over a caller-owned derived read
-/// snapshot shared by every row resolved in the operation.
+/// snapshot shared by every row resolved in the operation, through
+/// `Derived_Resolver::Struct::Resolve_Certificate` for this certificate's
+/// composite-glob ownership.
 pub fn Fn<'a>(
 	Certificate: &Hosted::Derivation::Certificate,
 
@@ -15,11 +17,12 @@ pub fn Fn<'a>(
 ) -> Option<Result<(String, u64), String>>
 + Sync
 + 'a {
-	let Digests = Certificate_Digests(Certificate, Root);
+	let Resolver = Derived_Resolver::Struct::New(Root, Snapshot);
 
-	move |Row, _| Resolve_Certificate_Digest(Row, &Digests, Root, Snapshot)
+	let DCE = Derived_Resolver::Struct::Uses_Knowledge_DCE(Certificate);
+
+	move |Row, At| Resolver.Resolve_Certificate(DCE, Row, At)
 }
 
-use crate::Provenance::Digest::Certificate::Certificate_Digests::Fn as Certificate_Digests;
-use crate::Provenance::Digest::Certificate::Resolve_Certificate_Digest::Fn as Resolve_Certificate_Digest;
+use crate::Provenance::Digest::Certificate::Derived_Resolver as Derived_Resolver;
 use std::path::Path;

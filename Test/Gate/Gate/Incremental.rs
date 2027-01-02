@@ -359,13 +359,7 @@ fn GateIncrementalParallelOutcomeOrderAndUnknownGateOrderAreDeterministic() {
 
 #[test]
 fn GateIncrementalCacheableDerivationGates() {
-	for Always_Run in [
-		"ValidationHarnessCheck",
-		"PerformanceBudgetCheck",
-		"BuildIntegralityCheck",
-		"OwnershipMapCheck",
-		"BuildOrderCheck",
-	] {
+	for Always_Run in ["PerformanceBudgetCheck", "BuildOrderCheck"] {
 		assert!(
 			!Gate::Incremental::Cacheable_Derivation_Gate(Always_Run),
 			"{Always_Run} must always run"

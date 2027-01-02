@@ -5,7 +5,7 @@
 //! - `Require_Files(Snapshot, Paths)` verifies every required root-relative
 //!   source file is a derived file row and fails closed listing the missing
 //!   paths; it is the typed replacement for ad-hoc `include_str!`/source-text
-//!   existence checks in gates such as the Integrality rewrite.
+//!   existence checks in gates.
 //! - `Require_Anchors(Snapshot, Anchors)` resolves every `<Path>#<Symbol>`
 //!   anchor through the derived Snapshot anchor query and fails closed listing
 //!   missing or ambiguous anchors; `Anchor_Errors` exposes the typed rows.

@@ -842,7 +842,7 @@ fn Resolve_Stages(
 						"Dependency/Microsoft/Dependency/Editor/**",
 					],
 
-					Outputs: &["Target/Knowledge.redb"],
+					Outputs: &[Common::Profile::Layout::Build::StoreFile::Const],
 
 					Read_Only: true,
 
@@ -853,7 +853,7 @@ fn Resolve_Stages(
 
 					Pipeline: Pipeline::Export,
 
-					Inputs: &["Stage/Export/resolve", "Target/Knowledge.redb"],
+					Inputs: &["Stage/Export/resolve", Common::Profile::Layout::Build::StoreFile::Const],
 
 					Outputs: &["Stage/Export/derive"],
 
@@ -923,7 +923,7 @@ fn Resolve_Stages(
 
 					Pipeline: Pipeline::Export,
 
-					Inputs: &["Stage/Export/package", "Target/Knowledge.redb"],
+					Inputs: &["Stage/Export/package", Common::Profile::Layout::Build::StoreFile::Const],
 
 					Outputs: &["Stage/Export/verify"],
 
@@ -1320,7 +1320,7 @@ fn Shares_Allowlisted_Output(
 fn Producer_Output(Raw: &str) -> String {
 	let Trimmed = Raw.trim();
 
-	if Trimmed.starts_with("Target/Knowledge.redb#") {
+	if Common::Profile::Layout::Build::StoreFile::Has_Selector(Trimmed) {
 		return Hosted::Path::Slash::Fn(Trimmed);
 	}
 
@@ -1340,7 +1340,7 @@ fn Selector_Matches(Output: &str, Input: &str) -> bool {
 	// same row-kind input, never an unqualified whole-store input; a
 	// whole-store publisher satisfies both the whole store and any row kind.
 	if let Some((Out_File, Out_Kind)) = Output.split_once('#') {
-		if Out_File == "Target/Knowledge.redb" {
+		if Out_File == Common::Profile::Layout::Build::StoreFile::Const {
 			return match Input.split_once('#') {
 				Some((In_File, In_Kind)) => {
 					In_File == Out_File && In_Kind == Out_Kind
@@ -1352,7 +1352,7 @@ fn Selector_Matches(Output: &str, Input: &str) -> bool {
 	}
 
 	if let Some((In_File, In_Kind)) = Input.split_once('#') {
-		if In_File == "Target/Knowledge.redb" {
+		if In_File == Common::Profile::Layout::Build::StoreFile::Const {
 			return match Output.split_once('#') {
 				Some((Out_File, Out_Kind)) => {
 					Out_File == In_File && Out_Kind == In_Kind
@@ -1382,7 +1382,7 @@ fn Looks_Generated(Raw: &str) -> bool {
 	Raw.contains("Generated/")
 		|| Raw.contains("Generated\\")
 		|| Raw.starts_with(".config/land/generated")
-		|| Raw.starts_with("Target/Knowledge.redb")
+		|| Common::Profile::Layout::Build::StoreFile::Starts_With_Store(Raw)
 }
 
 fn Looks_File(Path: &str) -> bool {

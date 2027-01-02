@@ -28,10 +28,7 @@
 //!   producer per output and owner roots spelled through
 //!   `Common::Surface::Path`), `GenerationCollisionCheck` (one producer per
 //!   output path/section, with the report-mode findings validated),
-//!   `GenerationSpliceCheck` (`format!`/`push_str`/`replace`/`find` splice
-//!   scan, explicitly allowlisted per source in the generation ledger) and
-//!   `GenerationProvenanceCheck` (generated `.rs`/`.ts`/`.md` outputs carry the
-//!   producer banner) and `TypeScriptValidity` (every generated `.ts` file,
+//!   `TypeScriptValidity` (every generated `.ts` file,
 //!   including `.ts`/`.d.ts` below a directory output, type-checks through the
 //!   shared tsrs gate at its real path). `DTOParity` (the Mountain DTO
 //!   classification covers every serde site, every Mapped target resolves with

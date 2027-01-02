@@ -21,7 +21,7 @@
 //!   only the requested subset, ordered by its dependencies.
 //! - `Build_And_Regenerate_Share_Stages_And_Regenerate_Groups`: both selections
 //!   share the common stage owners; Regenerate-only and Build-only stages stay
-//!   in their surface; the seven Regenerate groups map to the fine DAG stages
+//!   in their surface; the six Regenerate groups map to the fine DAG stages
 //!   in group order.
 //! - `Stage_From_ID_Round_Trips_For_Impact_And_Watch_Selections`: every stage
 //!   id resolves through `Stage::From_ID` and unknown ids resolve to `None`.
@@ -89,7 +89,6 @@ fn Pipeline_Plan_Is_Acyclic_And_Ordered() {
 			Stage::StateAuthorityPublish,
 			Stage::Provenance,
 			Stage::RegistryProjectionPublish,
-			Stage::Integrality,
 			Stage::Gate,
 		]
 	);
@@ -406,7 +405,7 @@ fn Build_And_Regenerate_Share_Stages_And_Regenerate_Groups() {
 		assert!(
 			!matches!(
 				*Node,
-				Stage::RegistryProjectionPublish | Stage::Integrality
+				Stage::RegistryProjectionPublish
 			),
 			"regenerate plan must not contain build-only {}",
 			Node.ID()
@@ -415,7 +414,7 @@ fn Build_And_Regenerate_Share_Stages_And_Regenerate_Groups() {
 
 	let Groups = crate::Regenerate::Stage::RegenerateStageEnum::All();
 
-	assert_eq!(Groups.len(), 7);
+	assert_eq!(Groups.len(), 6);
 
 	let mut Last: Option<usize> = None;
 

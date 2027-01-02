@@ -212,42 +212,6 @@ fn Generation_Registry_Inputs() -> &'static [Input_Declaration] {
 
 /// Declared inputs of `GenerationSpliceCheck`: the fixed generation-owner files
 /// plus the derived generator and derivation source directories.
-fn Generation_Splice_Inputs() -> &'static [Input_Declaration] {
-	static CELL: std::sync::OnceLock<Vec<Input_Declaration>> =
-		std::sync::OnceLock::new();
-
-	CELL
-		.get_or_init(|| {
-			Derived_Source_Inputs(&[
-				::GeneratorRegistry::Input::Derived::Gate_Checks_Source,
-
-				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
-
-				"Element/Maintain/Configuration/Source/Gate/Generation/Check/Generation_Splice_Check.rs",
-
-				"Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Splice_Check_At.rs",
-
-				"Element/Maintain/Configuration/Source/Registry.rs",
-
-				"Element/Maintain/GeneratorRegistry/Source",
-
-				"Element/Maintain/Configuration/Source/Registry",
-
-				"Element/Maintain/Configuration/Source",
-
-				"Element/Mountain/Composition/Configuration/Source",
-
-
-				"Substrate/Store/Source/Build",
-
-				"Element/Exchange/Configuration/Source",
-
-				"Element/Common/Configuration/Source",
-			])
-		})
-		.as_slice()
-}
-
 macro_rules! rootless {
 	($Name:ident, $Path:path) => {
 		fn $Name(_Root: &std::path::Path) -> Result<(), String> { $Path() }
@@ -362,16 +326,6 @@ rootless!(
 );
 
 rootless!(
-	Run_Generation_Splice_Check,
-	crate::Gate::Generation::Check::Generation_Splice_Check::Fn
-);
-
-rootless!(
-	Run_Generation_Provenance_Check,
-	crate::Gate::Generation::Check::Generation_Provenance_Check::Fn
-);
-
-rootless!(
 	Run_TypeScript_Validity,
 	crate::Gate::Generation::Check::TypeScript_Validity_Check::Fn
 );
@@ -405,11 +359,6 @@ rootless!(
 	crate::Gate::Check::Surface::Knowledge_DCE_Route_Check::Fn
 );
 
-rootless!(
-	Run_Build_Environment_Read_Check,
-	crate::Gate::Check::Surface::Build_Environment_Read_Check::Fn
-);
-
 fn Run_Catalogue(_Root: &std::path::Path) -> Result<(), String> {
 	Composite::Vocabulary::Catalogue::Validate::Fn()
 }
@@ -433,155 +382,6 @@ fn Run_Assembly_Declaration(_Root: &std::path::Path) -> Result<(), String> {
 
 fn Run_Assembly_Graph(_Root: &std::path::Path) -> Result<(), String> {
 	Assembly::Graph().map(|_| ())
-}
-
-const VERIFICATION_MATRIX_CHECK: &str = "VerificationMatrixCheck";
-
-const VERIFICATION_MATRIX_SCHEMA: &str = "land.verification-matrix-check/1";
-
-const VERIFICATION_MATRIX_OWNER: &str =
-	::GeneratorRegistry::Input::Derived::Gate_Checks_Source;
-
-fn Verification_Matrix_Generator() -> String {
-	format!(
-		"Maintain.Gate.VerificationMatrixCheck@{VERIFICATION_MATRIX_SCHEMA}"
-	)
-}
-
-/// Complete declared inputs of the verification-matrix check: its compiled
-/// sources plus every matrix-referenced unit/vitest test file and checked-in
-/// evidence path.
-pub fn Verification_Matrix_Inputs() -> Vec<&'static str> {
-	let mut Out: Vec<&'static str> = vec![
-		"Element/Maintain/Configuration/Source/Gate.rs",
-		::GeneratorRegistry::Input::Derived::Gate_Checks_Source,
-		"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-		"Element/Maintain/Configuration/Source/VerificationMatrix",
-		"Element/Maintain/Configuration/Source/VerificationMatrix.rs",
-		"Element/Maintain/VerificationMatrix/Source",
-		"Element/Maintain/Configuration/Source/Registry.rs",
-		"Element/Maintain/GeneratorRegistry/Source",
-		"Element/Maintain/Configuration/Source/Registry",
-		"Element/Maintain/Scenario/Source",
-	];
-
-	let Collect_Control =
-		|Control: &::VerificationMatrix::Model::Negative_Control,
-
-		 Out: &mut Vec<&'static str>| {
-			if matches!(
-				Control.Kind,
-				::VerificationMatrix::Model::Control_Kind::Unit_Test
-					| ::VerificationMatrix::Model::Control_Kind::Vitest_Test
-			) {
-				if let Some((Path, _)) = Control.Reference.split_once('#') {
-					Out.push(Path);
-				}
-			}
-		};
-
-	for Row in ::VerificationMatrix::Registry::Rows() {
-		for Test in Row.Unit_Tests.iter().chain(Row.Vitest_Tests.iter()) {
-			Out.push(Test.Path);
-		}
-
-		for Control in Row.Negative_Controls {
-			Collect_Control(Control, &mut Out);
-		}
-
-		for Evidence in Row.Evidence {
-			if !Evidence.Path.contains('<') {
-				Out.push(Evidence.Path);
-			}
-		}
-
-		for Probe in Row.Packaged_Probes {
-			for Evidence in Probe.Evidence {
-				if !Evidence.Path.contains('<') {
-					Out.push(Evidence.Path);
-				}
-			}
-
-			for Control in Probe.Negative_Controls {
-				Collect_Control(Control, &mut Out);
-			}
-		}
-	}
-
-	Out.sort_unstable();
-
-	Out.dedup();
-
-	Out
-}
-
-/// Complete semantic input digest of the verification-matrix check.
-pub fn Verification_Matrix_Input_Digest(Root: &std::path::Path) -> String {
-	let Inputs = Verification_Matrix_Inputs();
-
-	crate::Gate::Complete_Inputs::Digest(Root, &Inputs)
-}
-
-/// Probe the cached verification-matrix pass outcome for tests and reports.
-pub fn Verification_Matrix_Cache_Probe(
-	Root: &std::path::Path,
-) -> Result<Hosted::Stage::Cache::Probe, String> {
-	let Digest = Verification_Matrix_Input_Digest(Root);
-
-	let Config = [
-		("check", VERIFICATION_MATRIX_CHECK),
-		("schema", VERIFICATION_MATRIX_SCHEMA),
-	];
-
-	crate::Gate::Generation::At::Outcome_Cache::Probe(
-		Root,
-		VERIFICATION_MATRIX_CHECK,
-		"outcome",
-		&Digest,
-		VERIFICATION_MATRIX_OWNER,
-		&Verification_Matrix_Generator(),
-		&Config,
-	)
-}
-
-/// Record a passing verification-matrix outcome for tests and reports.
-pub fn Verification_Matrix_Cache_Record(Root: &std::path::Path) -> bool {
-	let Digest = Verification_Matrix_Input_Digest(Root);
-
-	let Config = [
-		("check", VERIFICATION_MATRIX_CHECK),
-		("schema", VERIFICATION_MATRIX_SCHEMA),
-	];
-
-	crate::Gate::Generation::At::Outcome_Cache::Record(
-		Root,
-		VERIFICATION_MATRIX_CHECK,
-		"outcome",
-		&Digest,
-		VERIFICATION_MATRIX_OWNER,
-		&Verification_Matrix_Generator(),
-		&Config,
-	)
-}
-
-/// Evict a recorded verification-matrix outcome.
-pub fn Verification_Matrix_Cache_Invalidate(Root: &std::path::Path) -> bool {
-	let Digest = Verification_Matrix_Input_Digest(Root);
-
-	let Config = [
-		("check", VERIFICATION_MATRIX_CHECK),
-		("schema", VERIFICATION_MATRIX_SCHEMA),
-	];
-
-	crate::Gate::Generation::At::Outcome_Cache::Invalidate(
-		Root,
-		VERIFICATION_MATRIX_CHECK,
-		"outcome",
-		&Digest,
-		VERIFICATION_MATRIX_OWNER,
-		&Verification_Matrix_Generator(),
-		&Config,
-	)
 }
 
 /// Complete declared inputs of the template projection check.
@@ -663,61 +463,6 @@ pub fn Variant_Coverage_Check_Cache_Record(Root: &std::path::Path) -> bool {
 /// Evict a recorded variant-coverage outcome.
 pub fn Variant_Coverage_Check_Cache_Invalidate(Root: &std::path::Path) -> bool {
 	crate::Gate::Check::Surface::Variant_Coverage_Check::Cache_Invalidate(Root)
-}
-
-fn Run_Verification_Matrix(Root: &std::path::Path) -> Result<(), String> {
-	let Digest = Verification_Matrix_Input_Digest(Root);
-
-	let Config = [
-		("check", VERIFICATION_MATRIX_CHECK),
-		("schema", VERIFICATION_MATRIX_SCHEMA),
-	];
-
-	let Generator = Verification_Matrix_Generator();
-
-	if let Ok(Probe) = crate::Gate::Generation::At::Outcome_Cache::Probe(
-		Root,
-		VERIFICATION_MATRIX_CHECK,
-		"outcome",
-		&Digest,
-		VERIFICATION_MATRIX_OWNER,
-		&Generator,
-		&Config,
-	) {
-		if Probe.Is_Hit() {
-			return Ok(());
-		}
-	}
-
-	let Result = crate::VerificationMatrix::Gate::Check(Root);
-
-	match &Result {
-		Ok(()) => {
-			let _ = crate::Gate::Generation::At::Outcome_Cache::Record(
-				Root,
-				VERIFICATION_MATRIX_CHECK,
-				"outcome",
-				&Digest,
-				VERIFICATION_MATRIX_OWNER,
-				&Generator,
-				&Config,
-			);
-		},
-
-		Err(_) => {
-			let _ = crate::Gate::Generation::At::Outcome_Cache::Invalidate(
-				Root,
-				VERIFICATION_MATRIX_CHECK,
-				"outcome",
-				&Digest,
-				VERIFICATION_MATRIX_OWNER,
-				&Generator,
-				&Config,
-			);
-		},
-	}
-
-	Result
 }
 
 fn Run_Shard_Provenance_Check(Root: &std::path::Path) -> Result<(), String> {

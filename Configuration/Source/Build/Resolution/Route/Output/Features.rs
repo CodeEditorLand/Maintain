@@ -8,9 +8,9 @@
 pub const Core_Feature: &str = "FeatureCore";
 
 /// The five route capabilities the unified core always compiles, in canonical
-/// order.
-pub const Core_Route_Gates: [&str; 5] =
-	["RouteServer", "RouteWindow", "RouteEmbedded", "RouteIPC", "RouteCocoon"];
+/// order, owned by `Common::Domain::Route::Gate::Route_Gates`.
+pub const Core_Route_Gates: &'static [&str] =
+	&Common::Domain::Route::Gate::Route_Gates;
 
 /// The Reactor/Proactor umbrella enabled by each generated `-reactor` profile
 /// variation. It is deliberately not part of `Fn`: that function feeds the

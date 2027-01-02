@@ -42,7 +42,9 @@ pub fn Fn(RunResult: &RunOutcome, Freshness: &Freshness, Check: bool) -> Value {
 		(
 			"Plan",
 			Value::String(
-				"Target/Knowledge.redb#DerivedKnowledgeDCEPlan".to_string(),
+				Common::Profile::Layout::Build::StoreFile::Derived_Selector(
+					Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEPlan,
+				),
 			),
 		),
 		(
@@ -52,7 +54,9 @@ pub fn Fn(RunResult: &RunOutcome, Freshness: &Freshness, Check: bool) -> Value {
 		(
 			"State",
 			Value::String(
-				"Target/Knowledge.redb#DerivedKnowledgeDCEState".to_string(),
+				Common::Profile::Layout::Build::StoreFile::Derived_Selector(
+					Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEState,
+				),
 			),
 		),
 		("RouteDispatch", Value::String(RouteDispatchGenerated.to_string())),

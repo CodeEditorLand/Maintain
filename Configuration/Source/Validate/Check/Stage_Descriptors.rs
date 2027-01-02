@@ -14,8 +14,8 @@
 //!
 //! ## Limits
 //!
-//! - Pure table consistency only; whether each stage body reaches its declared
-//!   owner stays with `Build::Driver::Integrality` and the gate rows.
+//! - Pure table consistency only; each stage body reaches its declared owner
+//!   through the build pipeline.
 
 /// Runs the semantic stage descriptor consistency validation.
 pub fn Run(_Options: &Options::ValidateModelOptionsRow) -> Report::Report {

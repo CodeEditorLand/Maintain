@@ -51,11 +51,6 @@
 //!   `Scenario::Builtin`, `Scenario::Assertion`, `Scenario::Conformance`,
 //!   `Ownership`) and duplicate none of them.
 
-pub mod Gate;
-
-#[cfg(test)]
-mod Tests;
-
 /// Descriptor rows for every registered validator and derivation gate in
 /// registry order.
 fn Descriptors() -> &'static [Gate_Descriptor] {

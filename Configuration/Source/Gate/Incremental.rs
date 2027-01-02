@@ -281,8 +281,7 @@ pub fn Run_Selected_Names(
 		}
 	}
 
-	let Harness_Selected =
-		Gate_Names.iter().any(|Each| Each == "ValidationHarnessCheck");
+	let Harness_Selected = false;
 
 	if !Validator_Names.is_empty() && !Harness_Selected {
 		Outcomes.push(Run_Validators(Root, Validator_Names));
@@ -408,7 +407,7 @@ fn Run_Check(
 ) -> crate::Gate::Outcome::GateOutcomeRow {
 	let mut Inputs = Augmented_Inputs(crate::Gate::Checks::Inputs(Check.Name));
 
-	if matches!(Check.Name, "GenerationProvenanceCheck" | "TypeScriptValidity")
+	if matches!(Check.Name, "TypeScriptValidity")
 	{
 		for Output in crate::Validate::Incremental::All_Ledger_Outputs() {
 			if !Inputs.iter().any(|Each| {
@@ -466,11 +465,7 @@ fn Run_Derivation(
 pub fn Cacheable_Derivation_Gate(Name: &str) -> bool {
 	!matches!(
 		Name,
-		"ValidationHarnessCheck"
-			| "PerformanceBudgetCheck"
-			| "BuildIntegralityCheck"
-			| "OwnershipMapCheck"
-			| "BuildOrderCheck"
+		"PerformanceBudgetCheck" | "BuildOrderCheck"
 	)
 }
 

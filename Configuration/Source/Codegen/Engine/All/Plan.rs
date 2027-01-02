@@ -132,15 +132,13 @@ fn Declarations() -> Vec<Declaration> {
 			None => (Vec::new(), Vec::new()),
 		};
 
-		let Redb_Write = Outputs.iter().any(|Each| {
-			Each.as_str() == "Target/Knowledge.redb"
-				|| Each.starts_with("Target/Knowledge.redb#")
-		});
+		let Redb_Write = Outputs
+			.iter()
+			.any(|Each| Common::Profile::Layout::Build::StoreFile::Is_Selector(Each.as_str()));
 
-		let Redb_Read = Inputs.iter().any(|Each| {
-			Each.as_str() == "Target/Knowledge.redb"
-				|| Each.starts_with("Target/Knowledge.redb#")
-		});
+		let Redb_Read = Inputs
+			.iter()
+			.any(|Each| Common::Profile::Layout::Build::StoreFile::Is_Selector(Each.as_str()));
 
 		Out.push(Declaration {
 			Name: *Name,
@@ -208,7 +206,7 @@ fn Selector_Matches(Output: &str, Input: &str) -> bool {
 	}
 
 	if let Some((Out_File, Out_Kind)) = Output.split_once('#') {
-		if Out_File == "Target/Knowledge.redb" {
+		if Out_File == Common::Profile::Layout::Build::StoreFile::Const {
 			return match Input.split_once('#') {
 				Some((In_File, In_Kind)) => {
 					In_File == Out_File && In_Kind == Out_Kind
@@ -220,7 +218,7 @@ fn Selector_Matches(Output: &str, Input: &str) -> bool {
 	}
 
 	if let Some((In_File, In_Kind)) = Input.split_once('#') {
-		if In_File == "Target/Knowledge.redb" {
+		if In_File == Common::Profile::Layout::Build::StoreFile::Const {
 			return match Output.split_once('#') {
 				Some((Out_File, Out_Kind)) => {
 					Out_File == In_File && Out_Kind == In_Kind
@@ -254,7 +252,7 @@ fn Clean_Input(Raw: &str) -> String {
 fn Clean_Output(Raw: &str) -> String {
 	let Trimmed = Raw.trim();
 
-	if Trimmed.starts_with("Target/Knowledge.redb#") {
+	if Common::Profile::Layout::Build::StoreFile::Has_Selector(Trimmed) {
 		return Hosted::Path::Slash::Fn(Trimmed);
 	}
 

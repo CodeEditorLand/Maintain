@@ -46,13 +46,9 @@
 //!   `Route::Preset::Is_Server_Shell`.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use Common::Domain::Route::Gate::Route_Gates as ROUTE_GATES;
 
 use super::Descriptor;
-
-/// The five route gates in the canonical order `Route::Output::Features::Fn`
-/// emits them.
-const ROUTE_GATES: [&str; 5] =
-	["RouteServer", "RouteWindow", "RouteEmbedded", "RouteIPC", "RouteCocoon"];
 
 /// Byte-wise text equality usable in `const` evaluation.
 const fn Text_Equal(Left: &str, Right: &str) -> bool {

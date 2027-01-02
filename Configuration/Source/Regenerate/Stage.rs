@@ -1,8 +1,8 @@
-//! # Regenerate::Stage: the seven-stage CLI view over the shared stage DAG
+//! # Regenerate::Stage: the six-stage CLI view over the shared stage DAG
 //!
 //! ## Contract
 //!
-//! - `RegenerateStageEnum`: the seven Regenerate CLI stages in execution order.
+//! - `RegenerateStageEnum`: the six Regenerate CLI stages in execution order.
 //!   `All()` returns that order once; no second list exists. Each variant
 //!   projects the semantic metadata (`Label`, `Owner`, `Command`, `Green`,
 //!   `Red`) and stage grouping from the single DAG owner
@@ -19,9 +19,9 @@
 //! - `MUST` keep `Maintain Codegen` as the All pass over
 //!   `Codegen::Engine::All::Operations::Const`; there is no `Codegen All` clap
 //!   spelling.
-//! - The seven-stage list stays closed: the pre-Gate Knowledge store compaction
+//! - The six-stage list stays closed: the pre-Gate Knowledge store compaction
 //!   is part of the `MaintainGate` settle before `Gate::Fn` (the `StoreCompact`
-//!   node grouped under `MaintainGate`), not an eighth stage.
+//!   node grouped under `MaintainGate`), not a seventh stage.
 
 /// One stage in the ordered post-hold regeneration CLI view.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

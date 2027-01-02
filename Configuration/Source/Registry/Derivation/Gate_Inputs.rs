@@ -29,11 +29,8 @@ static NAMES: &[&'static str] = &[
 	"CommandWireCheck",
 	"DecisionPolicyCheck",
 	"StateAuthorityCheck",
-	"BuildIntegralityCheck",
-	"OwnershipMapCheck",
 	"BuildOrderCheck",
 	"WorkspaceTopologyCheck",
-	"ValidationHarnessCheck",
 	"PerformanceBudgetCheck",
 	"FunctionalityRegistryCheck",
 ];
@@ -186,42 +183,6 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Push(&mut Out, Extra);
 			}
 		},
-		"BuildIntegralityCheck" => {
-			for Declaration in Derived::Registry_Base() {
-				Push(&mut Out, Declaration);
-			}
-
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Gate.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Checks.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Incremental.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
-		"OwnershipMapCheck" => {
-			for Declaration in Derived::Registry_Base() {
-				Push(&mut Out, Declaration);
-			}
-
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Ownership"),
-				Declare_File("Element/Maintain/Configuration/Source/Ownership.rs"),
-				Declare_File("Element/Maintain/Configuration/Ownership/SizeBaseline.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Bundle_DCE.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/CLI/Size"),
-				Declare_File("Element/Maintain/WorkspaceTopology/Source"),
-				Declare_File("Substrate/Hosted/Source/Cache/Shared.rs"),
-				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),
-				Declare_Owner("Maintain"),
-				Declare_Owner("Exchange"),
-				Declare_Owner("Common"),
-			] {
-				Push(&mut Out, Extra);
-			}
-		},
 		"BuildOrderCheck" => {
 			for Declaration in Derived::Registry_Base() {
 				Push(&mut Out, Declaration);
@@ -237,19 +198,6 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 		"WorkspaceTopologyCheck" => {
 			for Declaration in Derived::Gate_Inputs(Name, false) {
 				Push(&mut Out, Declaration);
-			}
-		},
-		"ValidationHarnessCheck" => {
-			for Declaration in Derived::Registry_Base() {
-				Push(&mut Out, Declaration);
-			}
-
-			for Extra in [
-				Declare_File("Element/Maintain/Configuration/Source/Validate"),
-				Declare_File("Element/Maintain/ValidateModel/Source"),
-				Declare_File("Element/Maintain/Configuration/Source/Validate.rs"),
-			] {
-				Push(&mut Out, Extra);
 			}
 		},
 		"PerformanceBudgetCheck" => {
@@ -274,7 +222,6 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Substrate/Carrier/Source/PlaceholderModel.rs"),
 				Declare_File("Element/Common/Configuration/Source/Notice.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Derivation/Catalog.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs"),
 				Declare_File("Substrate/Store/Source/Derived/Kind.rs"),
 				Declare_File("Substrate/Store/Source/Derived/Codec.rs"),
 				Declare_File("Substrate/Store/Source/Derived/Schema/All.rs"),

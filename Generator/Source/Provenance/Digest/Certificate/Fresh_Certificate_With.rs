@@ -1,7 +1,8 @@
 //! # Provenance::Digest::Certificate::Fresh_Certificate_With: freshness verification with one caller-owned derived read snapshot
 
 /// Freshness verification with one caller-owned derived read snapshot shared
-/// by every certificate row resolved in the operation.
+/// by every certificate row resolved in the operation, through
+/// `Hosted::Certificate::Fresh::With_Resolver` and `Derived_Resolver`.
 pub fn Fn(
 	Certificate: &Hosted::Derivation::Certificate,
 
@@ -9,12 +10,10 @@ pub fn Fn(
 
 	Snapshot: Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Vec<Hosted::Certificate::Problem> {
-	Hosted::Certificate::Fresh_With(
-		Certificate,
-		Root,
-		Resolve_Certificate_Row_With(Certificate, Root, Snapshot),
-	)
+	let Resolver = Derived_Resolver::Struct::New(Root, Snapshot);
+
+	Hosted::Certificate::Fresh::With_Resolver(Certificate, Root, &Resolver)
 }
 
-use crate::Provenance::Digest::Certificate::Resolve_Certificate_Row_With::Fn as Resolve_Certificate_Row_With;
+use crate::Provenance::Digest::Certificate::Derived_Resolver as Derived_Resolver;
 use std::path::Path;

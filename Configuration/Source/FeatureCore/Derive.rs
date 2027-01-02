@@ -238,7 +238,10 @@ impl Hosted::Derivation::Domain for Domain {
 			}
 		}
 
-		let Store = Contract::Join(&Input.Root, "Target/Knowledge.redb");
+		let Store = Contract::Join(
+			&Input.Root,
+			Common::Profile::Layout::Build::StoreFile::Const,
+		);
 
 		let Store_Snapshot = Store::Foundation::Family::Snapshot::Fn(&Store)
 			.map_err(|Cause| {

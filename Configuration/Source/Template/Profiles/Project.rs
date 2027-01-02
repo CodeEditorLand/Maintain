@@ -270,13 +270,7 @@ mod Tests {
 				.clone()
 		};
 
-		let Route_Gates = [
-			"RouteServer",
-			"RouteWindow",
-			"RouteEmbedded",
-			"RouteIPC",
-			"RouteCocoon",
-		];
+		let Route_Gates = Common::Domain::Route::Gate::Route_Gates;
 
 		// Every flavor and both plans compile the same unified core; the only
 		// compiled differences are the Reactor plan, the Rest Reactor gate and

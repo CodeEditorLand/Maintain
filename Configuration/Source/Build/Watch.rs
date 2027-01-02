@@ -161,9 +161,7 @@ pub fn Skipped(Path: &str) -> bool {
 		return true;
 	}
 
-	if Trimmed == "Target/Knowledge.redb"
-		|| Trimmed.starts_with("Target/Knowledge.redb#")
-	{
+	if Common::Profile::Layout::Build::StoreFile::Is_Selector(Trimmed) {
 		return true;
 	}
 

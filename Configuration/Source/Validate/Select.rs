@@ -1157,7 +1157,7 @@ pub fn Build_With_Changed(
 			Hit = true;
 
 			for Check_Name in
-				["GenerationProvenanceCheck", "TypeScriptValidity"]
+				["TypeScriptValidity"]
 			{
 				Add(
 					&mut Acc.Gates,
@@ -1292,7 +1292,7 @@ pub fn Build_With_Changed(
 				if !Entry.Outputs.is_empty() {
 					Add(
 						&mut Acc.Gates,
-						"GenerationProvenanceCheck",
+						"TypeScriptValidity",
 						format!(
 							"{} {} owns generated outputs",
 							Entry.Kind.Label(),
