@@ -14,7 +14,7 @@
 
 impl Struct {
 	/// Releases every resource in reverse acquisition order.
-	fn Cleanup(&mut self) {
+	pub(in crate::Runner) fn Cleanup(&mut self) {
 		if let Some(mut Client) = self.Repl.take() {
 			Client.Close();
 		}

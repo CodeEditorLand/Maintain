@@ -10,7 +10,7 @@
 //!     `ProbeWithoutNegativeControl` and `DuplicateRowID` finding, plus any
 //!     `Model::Validate_Matrix` schema violation;
 //!   - fails a structural gate reference that is not a registered
-//!     `Validate::Registry::Validators` row or a named `Gate::Fn` /
+//!     `Registry::Validators::Fn` row or a named `Gate::Fn` /
 //!     `Gate::Derivation::Fn` row;
 //!   - fails a unit-test or vitest anchor whose file or function/title is
 //!     missing;

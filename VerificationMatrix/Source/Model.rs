@@ -7,7 +7,7 @@
 //! - `Invariant_Kind`: `ownership-invariant`, `contract-invariant` or
 //!   `bug-class-rule`.
 //! - `Gate_Reference`: a structural gate by `Validator` name
-//!   (`Validate::Registry::Validators`) or `Gate` name (`Gate::Fn`).
+//!   (`Registry::Validators::Fn`) or `Gate` name (`Gate::Fn`).
 //! - `Gate_Descriptor`: one registered validator or derivation-gate descriptor
 //!   (reference, typed row kind, owning suite and source, registry description,
 //!   and the real unit/vitest test anchors and negative controls) from which
@@ -75,7 +75,7 @@ impl Invariant_Kind {
 /// Where a structural gate is registered.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum Gate_Kind {
-	/// A `Validate::Registry::Validators` row.
+	/// A `Registry::Validators::Fn` row.
 	#[serde(rename = "validator")]
 	Validator,
 

@@ -104,7 +104,7 @@ pub fn Fn() -> Vec<Finding> {
 				&mut Findings,
 				"CodegenGeneratorWithoutVerb",
 				format!(
-					"codegen generator `{}` does not name its `Codegen_Verbs` spelling",
+					"codegen generator `{}` does not name its `Codegen::Verbs::Fn` spelling",
 					Row.ID
 				),
 				Some(Row.ID),

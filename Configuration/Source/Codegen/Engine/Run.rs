@@ -32,8 +32,8 @@
 //!   reports `UnregisteredCodegenVariant` and `Test/Derivation/Registration.rs`
 //!   fails when the enum and registry sets differ).
 //! - `MUST` forward `DryRun` to every generator that takes it; `Reconcile`
-//!   takes no flag (mechanism: the per-row `Run_Product`/… wrappers in
-//!   `Registry.rs`).
+//!   takes no flag (mechanism: the per-row `Codegen::Run::<Verb>::Fn` dispatch leaves in
+//!   `Registry/Codegen/Run.rs`).
 //! - Refuses an operation with no registry row as `Enum::Refused`.
 //!
 //! ## Limits

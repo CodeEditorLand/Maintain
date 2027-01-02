@@ -10,8 +10,9 @@
 //!   producer -> gate/validator, ledger output -> declared validator/gate
 //!   inputs), `Rest::Fact::Family::Families` (fact family -> producer or
 //!   validator/gate that reads or writes one of its sections, and family
-//!   outputs), `crate::Registry::{Validators, Derivation_Gates}`,
-//!   `crate::Gate::Checks`, `::VerificationMatrix::Registry::{Rows,
+//!   outputs), `crate::Registry::Validators::Fn` and
+//!   `crate::Registry::Derivation::Gates::Fn`, `crate::Gate::Checks`,
+//!   `::VerificationMatrix::Registry::{Rows,
 //!   Gate_Inputs}` (validator/gate -> matrix row -> unit/vitest test, scenario
 //!   and probe). No second table or hand-maintained edge list exists.
 //! - `Graph::Targets` / `Graph::Sources`: deterministic adjacency lookup in

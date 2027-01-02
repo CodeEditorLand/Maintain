@@ -9,8 +9,8 @@
 //!   absorption consumers (Rest.Fact.* and Mountain.Consumer.* ledger rows).
 //! - `Generated_Rows(Descriptors)`: the procedural coverage rows for every
 //!   registered validator and derivation gate, derived from the canonical
-//!   registry descriptors (`::Validate::Registry::Validators` and
-//!   `::Validate::Registry::Derivation_Gates` through Maintain's
+//!   registry descriptors (`Registry::Validators::Fn` and
+//!   `Registry::Derivation::Gates::Fn` through Maintain's
 //!   `VerificationMatrix::Rows`). Each generated row carries the descriptor's
 //!   typed `Kind`, owning `Source`, real `Unit_Tests`/`Vitest_Tests` anchors
 //!   and `Negative_Controls`; the derivation-gate descriptors are the one owner

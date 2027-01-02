@@ -9,8 +9,7 @@
 //!   `Element/Common/TypeScript/Generated/URISchemeRegistry.ts` as canonical
 //!   `Container<URISchemeRowKind>` rows (Body, Kind, alias, Create, packed
 //!   Decode returning a Container row and Body-reading find/policy helpers),
-//!   render the
-//!   compact scheme-symbol and policy-predicate module
+//!   render the compact scheme-symbol and policy-predicate module
 //!   `Element/Common/TypeScript/Generated/URISchemeRegistry/Constants.ts`
 //!   re-exported by that projection, write each only when its bytes differ and
 //!   `DryRun` is false, and return whether any file changed.
