@@ -67,18 +67,8 @@ pub fn Fn(
 					Hosted::Stage::Cache::Files_Current_At(LandRoot, Outputs)
 				});
 
-			let Cache = Decision.Cache();
-
-			let Why = Decision.Why();
 
 			if let Hosted::Stage::Cache::Probe::Hit(_) = Decision {
-				Record_Documentation(
-					Documentation_Kind::Manual_Page,
-					Cache,
-					Why,
-					false,
-				);
-
 				continue;
 			}
 
@@ -180,18 +170,8 @@ pub fn Fn(
 					Hosted::Stage::Cache::Outputs_Current_At(LandRoot, Outputs)
 				});
 
-			let Cache = Decision.Cache();
-
-			let Why = Decision.Why();
 
 			if let Hosted::Stage::Cache::Probe::Hit(_) = Decision {
-				Record_Documentation(
-					Documentation_Kind::Manual_Icon,
-					Cache,
-					Why,
-					false,
-				);
-
 				continue;
 			}
 
@@ -385,9 +365,6 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
 use ::Icon;
-use ::PerformanceDocumentation::{
-	Kind as Documentation_Kind,
-	Record as Record_Documentation,
-};
+
 
 use crate::{Model::Catalog, Pages, Paths};

@@ -13,8 +13,7 @@
 //!   digest), the generator is `Maintain.Manual@2` (`Generator`, the semantic
 //!   stage version bumped only when manual rendering semantics change, never on
 //!   a package-version bump) and the configuration is the stage id and manual
-//!   root. Whole-tree and per-page/icon cache decisions publish into
-//!   `PerformanceDocumentation`. A hit requires the recorded
+//!   root. A hit requires the recorded
 //!   `Documentation/Manual` tree digest to match the current tree; the command
 //!   then returns `Ok(false)` without rendering or writing pages. On a
 //!   write-path miss the recorded directory output is restored from its
@@ -37,10 +36,7 @@
 use std::path::Path;
 
 use ::Manual::Write::Fn as Write;
-use ::PerformanceDocumentation::{
-	Kind as Documentation_Kind,
-	Record as Record_Documentation,
-};
+
 
 use super::Catalog::Fn as Build_Catalog;
 
@@ -124,12 +120,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool, Check: bool) -> Result<bool, String> {
 					},
 				};
 
-				Record_Documentation(
-					Documentation_Kind::Manual_Tree,
-					Cache,
-					Why,
-					Outcome.as_ref().copied().unwrap_or(false),
-				);
+
 
 				return (Outcome, Cache, Why, Some(Input_Digest), None);
 			}
@@ -161,20 +152,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool, Check: bool) -> Result<bool, String> {
 			);
 
 			if let Hosted::Stage::Cache::Probe::Hit(Marker) = &Decision {
-				Record_Documentation(
-					Documentation_Kind::Manual_Tree,
-					Hosted::Stage::Cache_Status::Hit,
-					Hosted::Stage::Why_Rebuilt::Current,
-					false,
-				);
 
-				::PerformanceDocumentation::Record_Reused_Pages(
-					::Manual::Pages::Page_Count(&Catalog),
-				);
-
-				::PerformanceDocumentation::Record_Reused_Icons(
-					Catalog.Icons.len() as u64,
-				);
 
 				return (
 					Ok(false),
@@ -214,12 +192,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool, Check: bool) -> Result<bool, String> {
 				Output_Digest = Some(Digest);
 			}
 
-			Record_Documentation(
-				Documentation_Kind::Manual_Tree,
-				Cache,
-				Why,
-				Outcome.as_ref().copied().unwrap_or(false),
-			);
+
 
 			(Outcome, Cache, Why, Some(Input_Digest), Output_Digest)
 		});

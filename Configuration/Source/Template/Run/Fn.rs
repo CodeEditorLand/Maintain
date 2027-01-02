@@ -12,7 +12,6 @@
 //!   source digest and the Registry/Ownership/WorkspaceTopology/Dependency
 //!   metadata digest, so only changed cards render; the index compares, writes
 //!   write-if-changed when not `DryRun` and records the verified file digest.
-//!   Index and card cache decisions publish into `PerformanceDocumentation`.
 //! - Folded projections (`NPMrc`, `Profiles`, `CargoConfig`, `TsconfigCheck`,
 //!   `Format::Exclusion`) always run; each owns its per-output semantic-digest
 //!   reuse.
@@ -57,9 +56,7 @@ pub fn Fn(
 
 	let Hit = matches!(&Decision, Hosted::Stage::Cache::Probe::Hit(_));
 
-	let Index_Cache = Decision.Cache();
 
-	let Index_Why = Decision.Why();
 
 	let Path_Text = Target.display().to_string();
 
@@ -104,17 +101,12 @@ pub fn Fn(
 				),
 			);
 
-			let (Cached, Card_Cache, Card_Why) =
+			let (Cached, _, _) =
 				::TemplateCore::Stage::Card_Read(&Manager, &Identity);
 
 			let Text = match Cached {
 				Some(Text) => {
-					Record_Documentation(
-						Documentation_Kind::Template_Card,
-						Card_Cache,
-						Card_Why,
-						false,
-					);
+
 
 					Text
 				},
@@ -129,12 +121,7 @@ pub fn Fn(
 						);
 					}
 
-					Record_Documentation(
-						Documentation_Kind::Template_Card,
-						Card_Cache,
-						Card_Why,
-						true,
-					);
+
 
 					Text
 				},
@@ -197,18 +184,7 @@ pub fn Fn(
 		}
 	}
 
-	if Hit {
-		::PerformanceDocumentation::Record_Reused_Cards(
-			Registry::Names.len() as u64
-		);
-	}
 
-	Record_Documentation(
-		Documentation_Kind::Template_Index,
-		Index_Cache,
-		Index_Why,
-		Changed,
-	);
 
 	// Evaluate every folded projection even when the index or an earlier
 	// projection changed: each write is independent, so one write run must
@@ -356,9 +332,6 @@ use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Report;
 use ::TemplateCore::{Index, Model};
-use ::PerformanceDocumentation::{
-	Kind as Documentation_Kind,
-	Record as Record_Documentation,
-};
+
 
 use crate::Template::Registry;

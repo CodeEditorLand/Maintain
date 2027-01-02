@@ -230,9 +230,6 @@ pub fn Run(Root: &Path, Matrix: Option<PathBuf>, Fix: bool) -> i32 {
 		None
 	};
 
-	let mut Cache_Status = Hosted::Stage::Cache_Status::Uncached;
-
-	let mut Cache_Why = Hosted::Stage::Why_Rebuilt::Always_Run;
 
 	if let Some(Identity) = &Cache {
 		let Decision =
@@ -240,12 +237,8 @@ pub fn Run(Root: &Path, Matrix: Option<PathBuf>, Fix: bool) -> i32 {
 				Hosted::Stage::Cache::Files_Current_At(Root, Outputs)
 			});
 
-		Cache_Status = Decision.Cache();
-
-		Cache_Why = Decision.Why();
 
 		if let Hosted::Stage::Cache::Probe::Hit(_) = Decision {
-			Record_Fix_Metrics(Cache_Status, Cache_Why, false);
 
 			println!("Coverage matrix is current (cached): {}", Path.display());
 
@@ -265,9 +258,7 @@ pub fn Run(Root: &Path, Matrix: Option<PathBuf>, Fix: bool) -> i32 {
 			Evaluation.Errors.len()
 		);
 
-		if Fix {
-			Record_Fix_Metrics(Cache_Status, Cache_Why, false);
-		}
+
 
 		return 1;
 	}
@@ -278,7 +269,6 @@ pub fn Run(Root: &Path, Matrix: Option<PathBuf>, Fix: bool) -> i32 {
 				Record_Fix(&Manager, Root, Identity, &At, &Path);
 			}
 
-			Record_Fix_Metrics(Cache_Status, Cache_Why, false);
 		}
 
 		println!(

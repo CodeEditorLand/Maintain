@@ -30,7 +30,7 @@ Generator = { workspace = true }
 Hosted = { workspace = true }
 Icon = { workspace = true }
 Lexeme = { workspace = true }
-PerformanceDocumentation = { workspace = true }
+
 TemplateCore = { workspace = true }
 
 # --- External crates ---
