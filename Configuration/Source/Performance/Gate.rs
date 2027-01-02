@@ -5,7 +5,7 @@
 //! - `Check(Root) -> Result<(), String>`: validates the `Catalog` invariants
 //!   (relative basis-point tolerances, dimension coverage, source/extractor
 //!   pairs, unique IDs), evaluates the stored unified metrics report against
-//!   its stored baseline through `Metrics::Check` when both exist, then when
+//!   its stored baseline through `Metrics::Check::Fn` when both exist, then when
 //!   the `performance/report` stage-cache entry exists reads it through
 //!   `PerformanceCore::Store::Read`, recomputes every evaluation from the
 //!   recorded measured samples and the accepted `performance/baseline` entry
@@ -31,7 +31,7 @@ pub fn Check(Root: &std::path::Path) -> Result<(), String> {
 		return Err(format!("performance catalog: {}", Findings.join("; ")));
 	}
 
-	super::Metrics::Check(Root)?;
+	super::Metrics::Check::Fn(Root)?;
 
 	let Baseline = ::PerformanceCore::Store::Read(
 		Root,

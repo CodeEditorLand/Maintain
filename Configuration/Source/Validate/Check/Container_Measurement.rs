@@ -339,9 +339,9 @@ pub struct Mechanism_Snapshot_Row {
 ///   owned by the shared operational primitives (`Hosted::Cache::Metrics`,
 ///   `Hosted::Scan::Metrics`, `Hosted::Execution::Metrics`,
 ///   `Hosted::Debounce::Stats`) and serialized at the wire boundary.
-/// - `Performance::Metrics` report rows (`Selection`, `Selection_Row`,
-///   `Test_Selection`) are the serde JSON/JSONL wire report projection over
-///   those Hosted mechanism snapshots.
+/// - `Performance::Metrics` report rows (`Selection::Counts::Struct`,
+///   `Selection::Row::Struct`, `Selection::Test::Struct`) are the serde
+///   JSON/JSONL wire report projection over those Hosted mechanism snapshots.
 /// - `Reactor::Job::Snapshot` and `Reactor::Routing::{ObservationReport,
 ///   EndpointStats, PlanReport}` are point-in-time mechanism view rows over the
 ///   job broker and routing ledger; their cumulative lifecycle counters stay
@@ -398,27 +398,6 @@ pub const Mechanism_Snapshot_Rows: &[Mechanism_Snapshot_Row] = &[
 		Struct: "Stats",
 
 		Rationale: "Hosted debounce mechanism statistics",
-	},
-	Mechanism_Snapshot_Row {
-		Path: "Element/Maintain/Configuration/Source/Performance/Metrics.rs",
-
-		Struct: "Selection",
-
-		Rationale: "Performance selection JSON/JSONL wire report projection",
-	},
-	Mechanism_Snapshot_Row {
-		Path: "Element/Maintain/Configuration/Source/Performance/Metrics.rs",
-
-		Struct: "Selection_Row",
-
-		Rationale: "Performance selection row wire report projection",
-	},
-	Mechanism_Snapshot_Row {
-		Path: "Element/Maintain/Configuration/Source/Performance/Metrics.rs",
-
-		Struct: "Test_Selection",
-
-		Rationale: "Performance test selection wire report projection",
 	},
 	Mechanism_Snapshot_Row {
 		Path: "Substrate/Reactor/Source/Job/Snapshot.rs",

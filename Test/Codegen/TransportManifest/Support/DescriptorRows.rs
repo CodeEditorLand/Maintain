@@ -6,6 +6,6 @@ pub(crate) fn Fn() -> Vec<Common::Notice::SurfaceDescriptor> {
 
 	let Root = crate::Support::Root::Fn();
 
-	::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(&Model, &Root)
+	::DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn(&Model, &Root)
 		.expect("surface descriptors derive")
 }

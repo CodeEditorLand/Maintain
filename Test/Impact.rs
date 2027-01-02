@@ -1053,7 +1053,7 @@ fn impact_closure_json_matches_report_selection_projections() {
 	}
 
 	let Counts =
-		LibraryMaintain::Performance::Metrics::Impact_Selection::From_Closure(
+		LibraryMaintain::Performance::Metrics::Selection::Impact::Struct::From_Closure(
 			&Closure,
 		);
 
@@ -1095,7 +1095,7 @@ fn impact_closure_json_matches_report_selection_projections() {
 	assert_eq!(Counts.Full_Fallback, Closure.Full_Fallback);
 
 	let Selection =
-		LibraryMaintain::Performance::Metrics::Selection::From_Plan(
+		LibraryMaintain::Performance::Metrics::Selection::Counts::Struct::From_Plan(
 			&Query.Plan,
 		)
 		.With_Closure(&Closure);

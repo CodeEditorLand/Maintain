@@ -4,7 +4,7 @@
 //!
 //! - Derives the canonical `Common::Notice::SurfaceDescriptor`
 //!   (`Notice<SurfaceKind>`) rows through `DeriveTransport::Transport::Fn` and
-//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Fn` and inspects
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn` and inspects
 //!   their `Body: Common::Surface::Descriptor::Struct` rows.
 //! - For every `Common::IPC::Channel::Route::Tier` prefix and its FeatureCore
 //!   capability: requires one capability `Service` row, at least one attributed
@@ -49,7 +49,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	};
 
 	let Rows: Vec<Common::Surface::Descriptor::Struct> =
-		match ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
+		match ::DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn(
 			&Model, &Root,
 		) {
 			Ok(Rows) => Rows.into_iter().map(|Row| Row.Body).collect(),

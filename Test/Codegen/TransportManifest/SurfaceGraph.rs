@@ -8,7 +8,7 @@ fn Graph_Edges_Match_Closure_Graph_One_To_One() {
 
 	let Root = crate::Support::Root::Fn();
 
-	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
+	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn(
 		&Model, &Root,
 	)
 	.expect("surface descriptors derive");
@@ -109,7 +109,7 @@ fn Graph_Edges_Negative_Controls() {
 
 	let Root = crate::Support::Root::Fn();
 
-	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
+	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn(
 		&Model, &Root,
 	)
 	.expect("surface descriptors derive");
@@ -193,7 +193,7 @@ fn Graph_Derived_Rows_Publish_Edge_And_Graph_Summary() {
 
 	let Root = crate::Support::Root::Fn();
 
-	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
+	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn(
 		&Model, &Root,
 	)
 	.expect("surface descriptors derive");
@@ -242,7 +242,7 @@ fn Graph_Derived_Rows_Publish_Edge_And_Graph_Summary() {
 	let Measured = Common::Surface::Measurement::Struct::Count(&Bodies);
 
 	let All =
-		::DeriveTransport::Transport::Project::SurfaceDescriptor::Derived_Rows(
+		::DeriveTransport::Transport::Project::SurfaceDescriptor::Store::DerivedRows::Fn(
 			&Rows, &Measured, &Digest,
 		)
 		.expect("surface descriptor derived rows");

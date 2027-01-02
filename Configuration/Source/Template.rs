@@ -35,3 +35,6 @@ pub mod Profiles;
 pub mod Registry;
 
 pub mod Run;
+
+#[cfg(test)]
+mod Tests;

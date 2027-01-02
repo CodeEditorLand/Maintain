@@ -6,7 +6,7 @@
 //!   `Hosted::Stage::Cache` decisions of the Template index/card, Manual
 //!   tree/page/icon and CoverageMatrix `--Fix` slots, plus the
 //!   `Maintain.Documentation*` Stage rows folded in by
-//!   `Performance::Metrics::Build`: per-kind hit/miss/uncached/why counts,
+//!   `Performance::Metrics::Build::Fn`: per-kind hit/miss/uncached/why counts,
 //!   reused/rendered pages, cards and icons, changed outputs and the sorted
 //!   why-rebuilt histogram.
 //! - `Kind`: the closed set of documentation cache kinds recorded here

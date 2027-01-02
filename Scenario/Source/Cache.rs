@@ -37,9 +37,10 @@
 //!   reference matching the slot's `scenario:<ID>` name; non-pass, mismatched,
 //!   inconsistent, malformed or missing payloads are a miss and re-execute.
 //!   Report writing and artifact emission in `Scenario::Command` stay identical
-//!   on a hit because the full `Run_Result` is replayed.
-//! - `Owner` and stage telemetry: `Runner::Run` records one `Maintain.Test`
-//!   `Hosted::Stage::Record` per scenario run with cache status, why-rebuilt,
+//!   on a hit because the full `Runner::RunResult::Struct` is replayed.
+//! - `Owner` and stage telemetry: `Runner::Entry::Run::Fn` records one
+//!   `Maintain.Test` `Hosted::Stage::Record` per scenario run with cache
+//!   status, why-rebuilt,
 //!   wall time, success and digests so `Performance::Metrics` verification rows
 //!   include scenario outcomes.
 //! - `Active_Names(Land_Root) -> Vec<String>`: the manifest of active scenario
@@ -171,7 +172,7 @@ struct Payload {
 }
 
 /// Encode one run result canonically for content-addressed replay.
-pub fn Encode(Result: &super::Runner::Run_Result) -> Vec<u8> {
+pub fn Encode(Result: &super::Runner::RunResult::Struct) -> Vec<u8> {
 	serde_json::to_vec(&Payload {
 		Report: Result.Report.clone(),
 
@@ -181,10 +182,10 @@ pub fn Encode(Result: &super::Runner::Run_Result) -> Vec<u8> {
 }
 
 /// Decode one cached run result; `None` when the payload is malformed.
-pub fn Decode(Bytes: &[u8]) -> Option<super::Runner::Run_Result> {
+pub fn Decode(Bytes: &[u8]) -> Option<super::Runner::RunResult::Struct> {
 	let Payload: Payload = serde_json::from_slice(Bytes).ok()?;
 
-	Some(super::Runner::Run_Result {
+	Some(super::Runner::RunResult::Struct {
 		Report: Payload.Report,
 
 		Artifacts: Payload.Artifacts,
@@ -214,7 +215,7 @@ pub fn Decode_Current(
 	Name: &str,
 
 	Bytes: &[u8],
-) -> Option<super::Runner::Run_Result> {
+) -> Option<super::Runner::RunResult::Struct> {
 	let ID = Name.strip_prefix("scenario:")?;
 
 	let Each = Decode(Bytes)?;
@@ -342,7 +343,7 @@ pub fn Identity(
 #[derive(Clone)]
 pub struct Verdict {
 	/// Scenario result (a cache hit replays a prior pass).
-	pub Result: Result<super::Runner::Run_Result, String>,
+	pub Result: Result<super::Runner::RunResult::Struct, String>,
 
 	/// Cache outcome (`Hit`, `Miss` or `Uncached`).
 	pub Cache: Hosted::Stage::Cache_Status,
@@ -367,7 +368,7 @@ fn Probe_Decision(
 
 	Name: &str,
 ) -> (
-	Option<super::Runner::Run_Result>,
+	Option<super::Runner::RunResult::Struct>,
 	Hosted::Stage::Cache_Status,
 	Hosted::Stage::Why_Rebuilt,
 ) {
@@ -434,7 +435,7 @@ pub fn Record(
 
 	Name: &str,
 
-	Result: &super::Runner::Run_Result,
+	Result: &super::Runner::RunResult::Struct,
 ) -> bool {
 	if !Passes(&Result.Report) {
 		return false;
@@ -484,7 +485,7 @@ pub fn Run_Outcome<F>(
 	Body: F,
 ) -> Verdict
 where
-	F: FnOnce() -> Result<super::Runner::Run_Result, String>, {
+	F: FnOnce() -> Result<super::Runner::RunResult::Struct, String>, {
 	Run_Outcome_With(Land_Root, Definition, DryRun, Overrides, false, Body)
 }
 
@@ -505,7 +506,7 @@ pub fn Run_Outcome_With<F>(
 	Body: F,
 ) -> Verdict
 where
-	F: FnOnce() -> Result<super::Runner::Run_Result, String>, {
+	F: FnOnce() -> Result<super::Runner::RunResult::Struct, String>, {
 	let Name = Name_Of(Definition);
 
 	let Cacheable = !Bypass && !DryRun && !Is_Negative_Control(Definition);
@@ -650,13 +651,13 @@ mod Test {
 		Definition: &Model::Definition,
 
 		Verdict: Report::Verdict,
-	) -> Runner::Run_Result {
+	) -> Runner::RunResult::Struct {
 		let mut Report =
 			Report::Create(Definition, bbtree::unsync::BBTreeMap::new());
 
 		Report.Verdict = Verdict;
 
-		Runner::Run_Result {
+		Runner::RunResult::Struct {
 			Report,
 
 			Artifacts: bbtree::unsync::BBTreeMap::new(),

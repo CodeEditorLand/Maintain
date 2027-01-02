@@ -195,7 +195,7 @@ fn Built_In_Row(
 
 	let Grant = if Withheld { "withheld" } else { "granted" };
 
-	let mut Out = super::Base(
+	let mut Out = super::Row::Base::Fn(
 		Kind::Enum::Contribution,
 		Pattern::Enum::LocalOnly,
 		"BuiltInExtension",

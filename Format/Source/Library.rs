@@ -17,6 +17,7 @@
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; the children own the passes.
+//!   `Tests` owns the compile-time contract tests behind `#[cfg(test)]`.
 //! - Does not re-implement a formatter whose behaviour is a program's opinion;
 //!   `LineEnding`, `Markdown`, `Blank` and `Keys` are the rules written here.
 
@@ -40,3 +41,6 @@ pub mod Rule;
 pub mod Target;
 
 pub mod Write;
+
+#[cfg(test)]
+mod Tests;

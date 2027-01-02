@@ -76,7 +76,7 @@
 //!     attaches this cycle's prune and `Plan::Impact_Closure()` to the nested
 //!     `Pipeline` report (`With_Verification_Prune`/`With_Impact`), records the
 //!     same closure in `Report::Impact`, and re-emits that Pipeline row before
-//!     the test/verification metrics so the stored `Pipeline_Row` and top-level
+//!     the test/verification metrics so the stored `Pipeline::Row::Struct` and top-level
 //!     `verification_prune`/`impact` describe this cycle; `Run_With` keeps its
 //!     injected seam, dry runs and unchanged plans write nothing.
 //! - `Report::To_JSON` / `Report::To_JSONL` / `Report::Print`: deterministic
@@ -930,7 +930,7 @@ impl Report {
 		});
 
 		if let Some(Line) =
-			crate::Performance::Metrics::JSONL_Line("watch", Summary)
+			crate::Performance::Metrics::Render::Line::Fn("watch", Summary)
 		{
 			Out.push_str(&Line);
 
@@ -938,7 +938,7 @@ impl Report {
 		}
 
 		if let Some(Shard) = &self.Shard_Provenance {
-			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
+			if let Some(Line) = crate::Performance::Metrics::Render::Line::Fn(
 				"shard-provenance",
 				serde_json::json!({ "shard_provenance": Shard }),
 			) {
@@ -949,7 +949,7 @@ impl Report {
 		}
 
 		if let Some(Certificate) = &self.Certificate_Outcomes {
-			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
+			if let Some(Line) = crate::Performance::Metrics::Render::Line::Fn(
 				"certificate-outcomes",
 				serde_json::json!({ "certificate_outcomes": Certificate }),
 			) {
@@ -960,7 +960,7 @@ impl Report {
 		}
 
 		if let Some(Impact) = &self.Impact {
-			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
+			if let Some(Line) = crate::Performance::Metrics::Render::Line::Fn(
 				"impact",
 				serde_json::json!({ "impact": Impact.To_JSON() }),
 			) {
@@ -977,7 +977,7 @@ impl Report {
 				"passed": Each.Passed,
 			});
 
-			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
+			if let Some(Line) = crate::Performance::Metrics::Render::Line::Fn(
 				"watch-verification",
 				Value,
 			) {
@@ -1082,7 +1082,7 @@ pub fn Scenario_Outcomes(
 	Scenarios
 		.iter()
 		.map(|ID| {
-			let Outcome = ::Scenario::Runner::Run_With_Mode(
+			let Outcome = ::Scenario::Runner::Entry::Run_With_Mode::Fn(
 				Root,
 				ID,
 				false,
@@ -1298,16 +1298,16 @@ pub fn Run(Root: &Path, Plan: &Plan, DryRun: bool) -> Result<Report, String> {
 
 		// The deferred stage runner emitted a Pipeline row with no Impact/prune
 		// context; re-emit the attached row before the test/verification
-		// metrics so Preserve_Pipeline carries it into the final metrics
+		// metrics so Emit::Support::Preserve_Pipeline carries it into the final metrics
 		// report.
 		if let Ok(Each) = &Outcome {
 			if let Some(Pipeline) = &Each.Pipeline {
 				let _ =
-					crate::Performance::Metrics::Emit_Pipeline(Root, Pipeline);
+					crate::Performance::Metrics::Emit::Pipeline::Fn(Root, Pipeline);
 			}
 		}
 
-		let Selection = crate::Performance::Metrics::Selection::From_Plan(
+		let Selection = crate::Performance::Metrics::Selection::Counts::Struct::From_Plan(
 			&Plan.Verification,
 		)
 		.With_Closure(&Plan.Impact_Closure());

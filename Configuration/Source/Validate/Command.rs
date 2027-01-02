@@ -410,17 +410,17 @@ pub fn Fn(
 
 	let Metrics_Selection = match &Selection {
 		Some(Plan) => {
-			Some(crate::Performance::Metrics::Selection::For_Plan(
+			Some(crate::Performance::Metrics::Selection::Counts::Struct::For_Plan(
 				&Land_Root, Plan,
 			))
 		},
 
 		None => {
-			crate::Performance::Metrics::Selection::Full_With_Impact(&Land_Root)
+			crate::Performance::Metrics::Selection::Counts::Struct::Full_With_Impact(&Land_Root)
 		},
 	};
 
-	let _ = crate::Performance::Metrics::Emit_Process_With_Bypass(
+	let _ = crate::Performance::Metrics::Emit::Process::With_Bypass(
 		&Land_Root,
 		Metrics_Selection,
 		None,

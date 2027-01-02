@@ -1394,7 +1394,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 		let Path_Str = Path.to_str().expect("scenario path");
 
-		let Result = ::Scenario::Runner::Run(Root, Path_Str, false, &Overrides)
+		let Result = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
 			.expect("scenario run");
 
 		assert_eq!(Result.Report.Verdict, ::Scenario::Report::Verdict::Pass);
@@ -1455,8 +1455,8 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 		Each.Name == "scenario:repo-scenario-b" && Each.Passed
 	}));
 
-	let Metrics = LibraryMaintain::Performance::Metrics::Build(
-		&LibraryMaintain::Performance::Metrics::Sample {
+	let Metrics = LibraryMaintain::Performance::Metrics::Build::Fn(
+		&LibraryMaintain::Performance::Metrics::Sample::Input::Struct {
 			Stages: Hosted::Stage::Read(),
 
 			Outcomes: Outcomes.clone(),
@@ -1710,7 +1710,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 	let RepoB_Str = RepoB_Path.to_str().expect("repo B path");
 
 	let Healed_Run =
-		::Scenario::Runner::Run(Root, RepoB_Str, false, &Overrides)
+		::Scenario::Runner::Entry::Run::Fn(Root, RepoB_Str, false, &Overrides)
 			.expect("healed scenario run");
 
 	assert_eq!(Healed_Run.Report.Verdict, ::Scenario::Report::Verdict::Pass);
@@ -1764,7 +1764,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 	);
 
 	let Rehealed_Run =
-		::Scenario::Runner::Run(Root, RepoB_Str, false, &Overrides)
+		::Scenario::Runner::Entry::Run::Fn(Root, RepoB_Str, false, &Overrides)
 			.expect("rehealed scenario run");
 
 	assert_eq!(Rehealed_Run.Report.Verdict, ::Scenario::Report::Verdict::Pass);
@@ -1877,7 +1877,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 			.any(|Each| Each.Name == "scenario:repo-scenario-b")
 	);
 
-	let Final_Run = ::Scenario::Runner::Run(Root, RepoB_Str, false, &Overrides)
+	let Final_Run = ::Scenario::Runner::Entry::Run::Fn(Root, RepoB_Str, false, &Overrides)
 		.expect("final healed scenario run");
 
 	assert_eq!(Final_Run.Report.Verdict, ::Scenario::Report::Verdict::Pass);
@@ -1979,7 +1979,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 	);
 
 	let Invalidate_Run =
-		::Scenario::Runner::Run(Root, RepoB_Str, false, &Overrides)
+		::Scenario::Runner::Entry::Run::Fn(Root, RepoB_Str, false, &Overrides)
 			.expect("invalidate scenario run");
 
 	assert_eq!(
@@ -2070,7 +2070,7 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 
 	let Path_Str = Path.to_str().expect("scenario path");
 
-	let Run = ::Scenario::Runner::Run(Root, Path_Str, false, &Overrides)
+	let Run = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
 		.expect("scenario run");
 
 	assert_eq!(Run.Report.Verdict, ::Scenario::Report::Verdict::Pass);
@@ -2205,7 +2205,7 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 		Hosted::Stage::Cache::Read_Object(&Manager, &Foreign_Digest).is_none()
 	);
 
-	let Healed = ::Scenario::Runner::Run(Root, Path_Str, false, &Overrides)
+	let Healed = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
 		.expect("healed scenario run");
 
 	assert_eq!(Healed.Report.Verdict, ::Scenario::Report::Verdict::Pass);
@@ -2278,7 +2278,7 @@ fn Scenario_Leased_Two_Output_Row_Is_Retained_Then_Pruned_With_Object_Swept() {
 
 	let Path_Str = Path.to_str().expect("scenario path");
 
-	let Run = ::Scenario::Runner::Run(Root, Path_Str, false, &Overrides)
+	let Run = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
 		.expect("scenario run");
 
 	assert_eq!(Run.Report.Verdict, ::Scenario::Report::Verdict::Pass);
@@ -2912,7 +2912,7 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 
 	let Path_Str = Path.to_str().expect("scenario path");
 
-	let Run = ::Scenario::Runner::Run(Root, Path_Str, false, &Overrides)
+	let Run = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
 		.expect("scenario run");
 
 	assert_eq!(Run.Report.Verdict, ::Scenario::Report::Verdict::Pass);
@@ -3419,7 +3419,7 @@ fn Scenario_Two_Output_Rows_Respect_Explicit_Keep_And_Per_Namespace_Cap() {
 	);
 
 	let Run = |Path: &std::path::Path| {
-		let Result = ::Scenario::Runner::Run(
+		let Result = ::Scenario::Runner::Entry::Run::Fn(
 			Root,
 			Path.to_str().expect("scenario path"),
 			false,
@@ -3808,7 +3808,7 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 		"Element/Maintain/Configuration/Source/Performance/Scenario/RepoB.toml",
 	);
 
-	let Run_Result = ::Scenario::Runner::Run(
+	let Run_Result = ::Scenario::Runner::Entry::Run::Fn(
 		Root,
 		RepoB.to_str().expect("scenario path"),
 		false,

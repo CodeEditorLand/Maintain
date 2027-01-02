@@ -235,7 +235,7 @@ fn String_Literal(Line: &str) -> Option<String> {
 /// `ContributionCommand*` columns from the Rest contribution projection).
 fn Dispatch_Rows(Root: &std::path::Path, Out: &mut Report::Report) {
 	let Path =
-		Rest::Fact::Upstream::Contribution::Projection::Rust_Artifact_Path;
+		Rest::Fact::Upstream::Contribution::Projection::Constant::Rust_Artifact_Path::Const;
 
 	let Text = match Hosted::Scan::File::Text(&Root.join(Path)) {
 		Ok(Text) => Text,

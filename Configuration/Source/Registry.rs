@@ -937,7 +937,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Unit_Tests: const {
 				&[
 					Declare_Test(
-						"Element/Maintain/Test/Validate.rs",
+						"Element/Maintain/Test/Validate/Validator/Ownership/ownership_flags_declared_checked_in_output_missing_on_disk.rs",
 						"ownership_flags_declared_checked_in_output_missing_on_disk",
 					),
 					Declare_Test(
@@ -1053,7 +1053,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Unit_Tests: const {
 				&[
 					Declare_Test(
-						"Element/Maintain/Test/Validate.rs",
+						"Element/Maintain/Test/Validate/Validator/Ownership/workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift.rs",
 						"workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift",
 					),
 					Declare_Test(
@@ -1401,11 +1401,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/DTO_Contracts.rs",
 
-			Unit_Tests:const { &[Declare_Test("Element/Maintain/CodegenContract/Source/Contract/Tests.rs", "Renderers_Are_Deterministic_And_Provenanced")] },
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/CodegenContract/Source/Contract/Tests/Render/Are_Deterministic_And_Provenanced.rs", "Renderers_Are_Deterministic_And_Provenanced")] },
 
 			Vitest_Tests:const { &[Declare_Test("Element/Common/tests/CrossLanguage.test.ts", "decodes canonical and legacy Output payloads and encodes canonical wire JSON")] },
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#dto_contracts_accepts_minimal_manifest_and_flags_structural_violations")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Contract/dto_contracts_accepts_minimal_manifest_and_flags_structural_violations.rs#dto_contracts_accepts_minimal_manifest_and_flags_structural_violations")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1450,7 +1450,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#runtime_rust_hits_ignore_value_bindings_named_like_parser_crates")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Extractor/Runtime/runtime_rust_hits_ignore_value_bindings_named_like_parser_crates.rs#runtime_rust_hits_ignore_value_bindings_named_like_parser_crates")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1622,7 +1622,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Naming/Fcd/fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones.rs#fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -1686,7 +1686,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#derivations_flags_missing_ledger_and_fact_problems")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Ownership/derivations_flags_missing_ledger_and_fact_problems.rs#derivations_flags_missing_ledger_and_fact_problems")] },
 
 			Inputs:Derived_Derivation_Inputs(),
 
@@ -2109,7 +2109,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#acronym_naming_ratchet_reports_only_words_absent_from_the_baseline")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Naming/Acronym/acronym_naming_ratchet_reports_only_words_absent_from_the_baseline.rs#acronym_naming_ratchet_reports_only_words_absent_from_the_baseline")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2148,7 +2148,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Dependency/dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt.rs#dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2232,7 +2232,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#test_applicability_rejects_structural_violations")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Behavior/test_applicability_rejects_structural_violations.rs#test_applicability_rejects_structural_violations")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2259,7 +2259,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#inventory_drift_flags_swallow_policy_and_directory_fence_drift")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Ownership/inventory_drift_flags_swallow_policy_and_directory_fence_drift.rs#inventory_drift_flags_swallow_policy_and_directory_fence_drift")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2326,7 +2326,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Ownership/generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests.rs#generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2361,7 +2361,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#duplicate_guard_reports_local_guards_and_accepts_shared_owners")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Scan/duplicate_guard_reports_local_guards_and_accepts_shared_owners.rs#duplicate_guard_reports_local_guards_and_accepts_shared_owners")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2421,7 +2421,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:const { &[Declare_Test("Element/Wind/Test/BoundaryCodec.test.ts", "DecodeJSON rejects malformed, forbidden and over-depth payloads")] },
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Scan/boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files.rs#boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -2565,7 +2565,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Scan/silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline.rs#silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs"),
@@ -2723,7 +2723,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Ownership/workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift.rs#workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/WorkspaceTopology/Source"),
@@ -2766,7 +2766,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:const { &[Declare_Test("Element/Common/tests/EnvironmentRegistry.test.ts", "re-exports the compact reader/writer and owner modules from the main projection")] },
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#environment_registry_flags_new_raw_reads")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Behavior/environment_registry_flags_new_raw_reads.rs#environment_registry_flags_new_raw_reads")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs"),
@@ -2920,7 +2920,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#port_channel_literals_flags_raw_literals_and_skips_tests_and_comments")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Scan/port_channel_literals_flags_raw_literals_and_skips_tests_and_comments.rs#port_channel_literals_flags_raw_literals_and_skips_tests_and_comments")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -3138,7 +3138,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Behavior/execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files.rs#execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -3165,7 +3165,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Behavior/reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers.rs#reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -3208,7 +3208,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/BBTree/bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings.rs#bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -3237,7 +3237,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Scan/whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners.rs#whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -3342,7 +3342,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#hand_defined_flags_new_table_and_stale_baseline")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Store/hand_defined_flags_new_table_and_stale_baseline.rs#hand_defined_flags_new_table_and_stale_baseline")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -3383,7 +3383,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#shape_exhaustiveness_fails_closed_without_facts")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Store/shape_exhaustiveness_fails_closed_without_facts.rs#shape_exhaustiveness_fails_closed_without_facts")] },
 
 			Inputs:inputs!(
 				Declare_File(
@@ -3882,11 +3882,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Connective_Match_Arms.rs",
 
-			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate.rs", "connective_match_arms_refuses_duplicate_and_accepts_declared_rows")] },
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate/Validator/Store/connective_match_arms_refuses_duplicate_and_accepts_declared_rows.rs", "connective_match_arms_refuses_duplicate_and_accepts_declared_rows")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#connective_match_arms_refuses_duplicate_and_accepts_declared_rows")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Store/connective_match_arms_refuses_duplicate_and_accepts_declared_rows.rs#connective_match_arms_refuses_duplicate_and_accepts_declared_rows")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Connective_Match_Arms.rs"),
@@ -3909,11 +3909,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Factory_Shape_Definition.rs",
 
-			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate.rs", "factory_shape_definition_checks_authored_parity")] },
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate/Validator/Store/factory_shape_definition_checks_authored_parity.rs", "factory_shape_definition_checks_authored_parity")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#factory_shape_definition_checks_authored_parity")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Store/factory_shape_definition_checks_authored_parity.rs#factory_shape_definition_checks_authored_parity")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Factory_Shape_Definition.rs"),
@@ -3936,11 +3936,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Store_Domain_Names.rs",
 
-			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate.rs", "store_domain_names_flags_tokens_not_comments")] },
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate/Validator/Store/store_domain_names_flags_tokens_not_comments.rs", "store_domain_names_flags_tokens_not_comments")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#store_domain_names_flags_tokens_not_comments")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Store/store_domain_names_flags_tokens_not_comments.rs#store_domain_names_flags_tokens_not_comments")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Domain_Names.rs"),
@@ -3961,11 +3961,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Store_Seal_Scratch.rs",
 
-			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate.rs", "store_seal_scratch_ratchet_flags_hand_rolled_patterns")] },
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate/Validator/Store/store_seal_scratch_ratchet_flags_hand_rolled_patterns.rs", "store_seal_scratch_ratchet_flags_hand_rolled_patterns")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#store_seal_scratch_ratchet_flags_hand_rolled_patterns")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Store/store_seal_scratch_ratchet_flags_hand_rolled_patterns.rs#store_seal_scratch_ratchet_flags_hand_rolled_patterns")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Seal_Scratch.rs"),
@@ -3988,11 +3988,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Store_Terminal_Defaults.rs",
 
-			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate.rs", "store_terminal_defaults_checks_live_exit_lines")] },
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate/Validator/Store/store_terminal_defaults_checks_live_exit_lines.rs", "store_terminal_defaults_checks_live_exit_lines")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#store_terminal_defaults_checks_live_exit_lines")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Store/store_terminal_defaults_checks_live_exit_lines.rs#store_terminal_defaults_checks_live_exit_lines")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Terminal_Defaults.rs"),
@@ -4019,11 +4019,11 @@ pub fn Validators() -> &'static [Validator] {
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Tabular_Template_Lexeme.rs",
 
-			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate.rs", "tabular_template_lexeme_accepts_only_local_s")] },
+			Unit_Tests:const { &[Declare_Test("Element/Maintain/Test/Validate/Validator/Store/tabular_template_lexeme_accepts_only_local_s.rs", "tabular_template_lexeme_accepts_only_local_s")] },
 
 			Vitest_Tests:&[],
 
-			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate.rs#tabular_template_lexeme_accepts_only_local_s")] },
+			Negative_Controls:const { &[Declare_Unit_Control("Element/Maintain/Test/Validate/Validator/Store/tabular_template_lexeme_accepts_only_local_s.rs#tabular_template_lexeme_accepts_only_local_s")] },
 
 			Inputs:inputs!(
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Tabular_Template_Lexeme.rs"),

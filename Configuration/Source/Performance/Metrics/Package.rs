@@ -13,7 +13,7 @@
 //!   best-effort convenience wrappers.
 //! - `Fold_Stage_Row`: folds one `Maintain.Package` or `Maintain.Package.Copy`
 //!   `Hosted::Stage::Record` row into the same `Row` for trace-only reports
-//!   where the process-local collector is absent; `Performance::Metrics::Build`
+//!   where the process-local collector is absent; `Performance::Metrics::Build::Fn`
 //!   uses the collector row when present and never double-counts stage rows.
 //! - `Snapshot` returns `None` when no package event was recorded, so absent
 //!   telemetry stays absent/incomparable rather than zero.
@@ -97,10 +97,10 @@ pub struct Row {
 	pub Stage_Changed: u64,
 
 	/// Copy-stage why-rebuilt histogram sorted by reason.
-	pub Copy_Why: Vec<super::Why_Row>,
+	pub Copy_Why: Vec<::PerformanceDocumentation::Why_Row>,
 
 	/// Full-stage why-rebuilt histogram sorted by reason.
-	pub Stage_Why: Vec<super::Why_Row>,
+	pub Stage_Why: Vec<::PerformanceDocumentation::Why_Row>,
 }
 
 impl Row {
@@ -108,17 +108,17 @@ impl Row {
 	pub fn Is_Empty(&self) -> bool { self == &Row::default() }
 
 	/// Merge one copy why-rebuilt histogram into this row.
-	pub fn Merge_Copy_Why(&mut self, Why: &[super::Why_Row]) {
-		super::Merge_Why(&mut self.Copy_Why, Why);
+	pub fn Merge_Copy_Why(&mut self, Why: &[::PerformanceDocumentation::Why_Row]) {
+		::PerformanceDocumentation::Merge_Why(&mut self.Copy_Why, Why);
 	}
 
 	/// Merge one full-stage why-rebuilt histogram into this row.
-	pub fn Merge_Stage_Why(&mut self, Why: &[super::Why_Row]) {
-		super::Merge_Why(&mut self.Stage_Why, Why);
+	pub fn Merge_Stage_Why(&mut self, Why: &[::PerformanceDocumentation::Why_Row]) {
+		::PerformanceDocumentation::Merge_Why(&mut self.Stage_Why, Why);
 	}
 
 	/// Fold one `Maintain.Package*` stage row into this package row.
-	pub fn Fold_Stage_Row(&mut self, Copy: bool, Stage: &super::Stage_Row) {
+	pub fn Fold_Stage_Row(&mut self, Copy: bool, Stage: &crate::Performance::Metrics::Stage::Row::Struct) {
 		if Copy {
 			self.Copy_Hits += Stage.Hits;
 
@@ -223,7 +223,7 @@ impl Collector {
 			self.Row.Copy_Changed += 1;
 		}
 
-		self.Row.Merge_Copy_Why(&[super::Why_Row {
+		self.Row.Merge_Copy_Why(&[::PerformanceDocumentation::Why_Row {
 			Reason: Why.As_Str().to_string(),
 
 			Count: 1,
@@ -265,7 +265,7 @@ impl Collector {
 			self.Row.Stage_Changed += 1;
 		}
 
-		self.Row.Merge_Stage_Why(&[super::Why_Row {
+		self.Row.Merge_Stage_Why(&[::PerformanceDocumentation::Why_Row {
 			Reason: Why.As_Str().to_string(),
 
 			Count: 1,

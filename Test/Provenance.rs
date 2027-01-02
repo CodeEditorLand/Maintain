@@ -44,7 +44,7 @@
 //!   section fails without recording, restoring the section replays the cached
 //!   pass, and full-store Verify equivalence holds. The same test asserts the
 //!   process-local `Performance::Metrics::Certificate` collector
-//!   (hit/miss/recheck/recorded), `Performance::Metrics::Build` `Verification`
+//!   (hit/miss/recheck/recorded), `Performance::Metrics::Build::Fn` `Verification`
 //!   shard roots/certificate outcome rows/JSONL lines (including 13
 //!   `kind=shard-root` sub-row lines and one `kind=certificate-row` line for
 //!   Cert.json), and `Provenance::Shard::Report_JSON` /
@@ -56,7 +56,7 @@
 //!   Provenance/Shard and Gate/Checks sources, and explicit `--Shard Contract`;
 //!   `Validate::Shard::Of_Gate`/`Of_Path` map the row and shard files to all
 //!   shards, `Active_Names`/`Removed` follow the closed taxonomy, and
-//!   `Performance::Metrics::Verification_Sample` exposes per-shard roots and
+//!   `Performance::Metrics::Sample::Verification::Fn` exposes per-shard roots and
 //!   `Maintain.Provenance.Shard.<Shard>` hit/miss/recomputed rows, with 13
 //!   `kind=shard-root` JSONL sub-row lines and `kind=certificate-row` count
 //!   matching any process collector snapshot.
@@ -77,7 +77,7 @@
 //!   `kind=shard-provenance`, one `kind=certificate-outcomes` and (Watch) one
 //!   `kind=impact` JSONL line beside the savings/watch summary keys, so
 //!   Regenerate can rely on the Pipeline report's canonical JSONL without
-//!   duplicating lines; `Performance::Metrics::Pipeline_Row::From_Report`
+//!   duplicating lines; `Performance::Metrics::Pipeline::Row::Struct::From_Report`
 //!   preserves the same Shard_Provenance/Certificate_Outcomes snapshots and
 //!   `Performance::Command::Pipeline_Row_Detail_Text` emits
 //!   pipeline/pipeline-savings plus the pipeline-shard-provenance-error line
@@ -85,7 +85,7 @@
 //!   pipeline-impact, pipeline-shard-provenance and
 //!   pipeline-certificate-outcomes lines in order without fabricating a
 //!   pipeline-verification-prune line when prune is None;
-//!   Performance::Metrics::Render_JSONL emits the kind=pipeline row carrying
+//!   Performance::Metrics::Render::JSONL::Fn emits the kind=pipeline row carrying
 //!   Shard_Provenance/Certificate_Outcomes (with the error marker), plus
 //!   pipeline-savings and one each of pipeline-impact,
 //!   pipeline-shard-provenance and pipeline-certificate-outcomes (no
@@ -110,7 +110,7 @@
 //!   non-empty Shard_Provenance/Certificate_Outcomes snapshots render
 //!   root-all/root/shard-outcome/certificate-outcome/cache/collector detail
 //!   lines with two certificate-outcome lines (one from each snapshot) and
-//!   exact counts from the JSON objects; Performance::Metrics::Render_JSONL
+//!   exact counts from the JSON objects; Performance::Metrics::Render::JSONL::Fn
 //!   emits the matching additive per-row kinds (pipeline-shard-root/outcome,
 //!   pipeline-certificate-outcome x2, pipeline-certificate-cache/cache-row,
 //!   pipeline-certificate-collector/collector-row) beside the aggregate lines.
@@ -2849,7 +2849,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 	let Root_All =
 		Provenance::Shard::Root_All(&Root).expect("store shard root");
 
-	let Metrics_Sample = LibraryMaintain::Performance::Metrics::Sample {
+	let Metrics_Sample = LibraryMaintain::Performance::Metrics::Sample::Input::Struct {
 		Certificate: Some(Collector.clone()),
 
 		Outcomes: LibraryMaintain::Validate::Incremental::Outcomes(&Root),
@@ -2861,7 +2861,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 		..Default::default()
 	};
 
-	let Report = LibraryMaintain::Performance::Metrics::Build(&Metrics_Sample);
+	let Report = LibraryMaintain::Performance::Metrics::Build::Fn(&Metrics_Sample);
 
 	let Verification =
 		Report.Verification.as_ref().expect("verification metrics");
@@ -2892,7 +2892,7 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 			>= 1
 	);
 
-	let JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
+	let JSONL = LibraryMaintain::Performance::Metrics::Render::JSONL::Fn(&Report);
 
 	assert!(
 		JSONL
@@ -3039,11 +3039,11 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 			.all(|Each| Each["passed"] == true)
 	);
 
-	let Sample = LibraryMaintain::Performance::Metrics::Verification_Sample(
+	let Sample = LibraryMaintain::Performance::Metrics::Sample::Verification::Fn(
 		&Root, None, None, None,
 	);
 
-	let Report = LibraryMaintain::Performance::Metrics::Build(&Sample);
+	let Report = LibraryMaintain::Performance::Metrics::Build::Fn(&Sample);
 
 	let Verification =
 		Report.Verification.as_ref().expect("verification metrics");
@@ -3072,7 +3072,7 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 		Verification.Shard_Provenance.iter().map(|Each| Each.Runs).sum::<u64>()
 	);
 
-	let JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
+	let JSONL = LibraryMaintain::Performance::Metrics::Render::JSONL::Fn(&Report);
 
 	assert!(
 		JSONL
@@ -3237,11 +3237,11 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 	assert!(Outcomes_JSON["collector"].is_null());
 
-	let Sample = LibraryMaintain::Performance::Metrics::Verification_Sample(
+	let Sample = LibraryMaintain::Performance::Metrics::Sample::Verification::Fn(
 		&Root, None, None, None,
 	);
 
-	let Report = LibraryMaintain::Performance::Metrics::Build(&Sample);
+	let Report = LibraryMaintain::Performance::Metrics::Build::Fn(&Sample);
 
 	assert!(Sample.Shard_Roots.is_empty());
 
@@ -3343,7 +3343,7 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 	assert_eq!(Corrupt_Verify["shards"].as_array().map(Vec::len), Some(0));
 
 	let Corrupt_Sample =
-		LibraryMaintain::Performance::Metrics::Verification_Sample(
+		LibraryMaintain::Performance::Metrics::Sample::Verification::Fn(
 			&Root, None, None, None,
 		);
 
@@ -3352,7 +3352,7 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 	assert!(Corrupt_Sample.Shard_Root_All.is_empty());
 
 	let Corrupt_Metrics =
-		LibraryMaintain::Performance::Metrics::Build(&Corrupt_Sample);
+		LibraryMaintain::Performance::Metrics::Build::Fn(&Corrupt_Sample);
 
 	if let Some(Verification) = Corrupt_Metrics.Verification.as_ref() {
 		assert!(Verification.Shard_Roots.is_empty());
@@ -3553,7 +3553,7 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 	assert_eq!(Pipeline_Lines[0]["shard_provenance"]["error"], "unreadable");
 
 	let Pipeline_Row =
-		LibraryMaintain::Performance::Metrics::Pipeline_Row::From_Report(
+		LibraryMaintain::Performance::Metrics::Pipeline::Row::Struct::From_Report(
 			&Pipeline,
 		);
 
@@ -3602,8 +3602,8 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 			.any(|Each| Each.contains("pipeline-verification-prune"))
 	);
 
-	let Metrics_Report = LibraryMaintain::Performance::Metrics::Build(
-		&LibraryMaintain::Performance::Metrics::Sample {
+	let Metrics_Report = LibraryMaintain::Performance::Metrics::Build::Fn(
+		&LibraryMaintain::Performance::Metrics::Sample::Input::Struct {
 			Pipeline: Some(Pipeline_Row.clone()),
 
 			..Default::default()
@@ -3611,7 +3611,7 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 	);
 
 	let Metrics_JSONL =
-		LibraryMaintain::Performance::Metrics::Render_JSONL(&Metrics_Report);
+		LibraryMaintain::Performance::Metrics::Render::JSONL::Fn(&Metrics_Report);
 
 	assert!(
 		Metrics_JSONL
@@ -3736,13 +3736,13 @@ fn PerformanceMetricsFoldRetiredShardStageRowsWithEmptyRoot() {
 		),
 	);
 
-	let Sample = LibraryMaintain::Performance::Metrics::Sample {
+	let Sample = LibraryMaintain::Performance::Metrics::Sample::Input::Struct {
 		Stages: vec![Stage],
 
 		..Default::default()
 	};
 
-	let Report = LibraryMaintain::Performance::Metrics::Build(&Sample);
+	let Report = LibraryMaintain::Performance::Metrics::Build::Fn(&Sample);
 
 	let Verification =
 		Report.Verification.as_ref().expect("verification metrics");
@@ -3767,7 +3767,7 @@ fn PerformanceMetricsFoldRetiredShardStageRowsWithEmptyRoot() {
 
 	assert_eq!(Verification.Shard_Provenance_Wall_Millis, 7);
 
-	let JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
+	let JSONL = LibraryMaintain::Performance::Metrics::Render::JSONL::Fn(&Report);
 
 	assert!(JSONL.lines().any(|Each| {
 		Each.contains("\"kind\":\"shard-provenance\"")
@@ -3813,13 +3813,13 @@ fn PerformanceMetricsProjectFailedCertificateOutcomeRows() {
 		Why: Hosted::Stage::Why_Rebuilt::Input_Changed,
 	};
 
-	let Sample = LibraryMaintain::Performance::Metrics::Sample {
+	let Sample = LibraryMaintain::Performance::Metrics::Sample::Input::Struct {
 		Outcomes: vec![Failed],
 
 		..Default::default()
 	};
 
-	let Report = LibraryMaintain::Performance::Metrics::Build(&Sample);
+	let Report = LibraryMaintain::Performance::Metrics::Build::Fn(&Sample);
 
 	let Verification =
 		Report.Verification.as_ref().expect("verification metrics");
@@ -3838,7 +3838,7 @@ fn PerformanceMetricsProjectFailedCertificateOutcomeRows() {
 
 	assert_eq!(Verification.Certificate_Outcome_Failed, 1);
 
-	let JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
+	let JSONL = LibraryMaintain::Performance::Metrics::Render::JSONL::Fn(&Report);
 
 	assert!(JSONL.lines().any(|Each| {
 		Each.contains("\"kind\":\"certificate-outcome\"")
@@ -3941,7 +3941,7 @@ fn PipelineRowDetailTextProjectsShardRootsOutcomesAndCertificateCollectors() {
 		Certificate_Outcomes: Some(Certificate),
 	};
 
-	let Row = LibraryMaintain::Performance::Metrics::Pipeline_Row::From_Report(
+	let Row = LibraryMaintain::Performance::Metrics::Pipeline::Row::Struct::From_Report(
 		&Pipeline,
 	);
 
@@ -3984,8 +3984,8 @@ fn PipelineRowDetailTextProjectsShardRootsOutcomesAndCertificateCollectors() {
 			== "    pipeline-certificate-collector hits=2 misses=1 rechecks=0 recorded=1 certificates=1"
 	}));
 
-	let Metrics_Report = LibraryMaintain::Performance::Metrics::Build(
-		&LibraryMaintain::Performance::Metrics::Sample {
+	let Metrics_Report = LibraryMaintain::Performance::Metrics::Build::Fn(
+		&LibraryMaintain::Performance::Metrics::Sample::Input::Struct {
 			Pipeline: Some(Row.clone()),
 
 			..Default::default()
@@ -3993,7 +3993,7 @@ fn PipelineRowDetailTextProjectsShardRootsOutcomesAndCertificateCollectors() {
 	);
 
 	let JSONL =
-		LibraryMaintain::Performance::Metrics::Render_JSONL(&Metrics_Report);
+		LibraryMaintain::Performance::Metrics::Render::JSONL::Fn(&Metrics_Report);
 
 	for (Kind, Count) in [
 		("pipeline-shard-provenance", 1),

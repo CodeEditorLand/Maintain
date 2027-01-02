@@ -159,9 +159,9 @@ pub fn Run_Full_Uncached(
 	);
 
 	let Selection =
-		crate::Performance::Metrics::Selection::Full_With_Impact(Root);
+		crate::Performance::Metrics::Selection::Counts::Struct::Full_With_Impact(Root);
 
-	let _ = crate::Performance::Metrics::Emit_Process_With_Bypass(
+	let _ = crate::Performance::Metrics::Emit::Process::With_Bypass(
 		Root, Selection, None, true,
 	);
 

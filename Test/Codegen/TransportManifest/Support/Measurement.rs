@@ -7,7 +7,7 @@ pub(crate) fn Fn() -> Common::Surface::Measurement::Struct {
 
 	let Root = crate::Support::Root::Fn();
 
-	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
+	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn(
 		&Model, &Root,
 	)
 	.expect("surface descriptors derive");

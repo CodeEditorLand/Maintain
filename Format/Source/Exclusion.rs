@@ -21,7 +21,8 @@
 //!   settings.
 //!
 //! Schema index: `Exclusion` declares its model, source, render, digest,
-//! validate, project and walk predicate leaves.
+//! validate, project, walk predicate leaves and the module-local `Tests`
+//! negative controls.
 
 /// Provenance producer named by the generated exclusion mirrors.
 pub const Generator_ID: &str = "Maintain Format";
@@ -49,7 +50,6 @@ pub mod Suffix;
 pub mod Validate;
 
 #[cfg(test)]
-#[path = "Tests.rs"]
 mod Tests;
 
 pub mod Vendored;

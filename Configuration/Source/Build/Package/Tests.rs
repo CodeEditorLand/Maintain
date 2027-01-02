@@ -2657,7 +2657,7 @@ fn Package_Cache_Prune_Telemetry_Invalidated_And_Bypass_Guard() {
 	assert_eq!(Cache::Last_Invalidated(), 0);
 
 	assert!(
-		crate::Performance::Metrics::Process_Sample(None, None)
+		crate::Performance::Metrics::Sample::Process::Fn(None, None)
 			.Package_Prune
 			.is_none()
 	);
@@ -2740,9 +2740,9 @@ fn Package_Cache_Lease_Refuses_Eviction_And_Keep_Protects() {
 	assert_eq!(Cache::Last_Prune(), Some(Report));
 
 	// The lease-refused Failed count and Pruned count are projected through
-	// Process_Sample and the package.prune-* budgets.
-	let Built = crate::Performance::Metrics::Build(
-		&crate::Performance::Metrics::Process_Sample(None, None),
+	// Sample::Process::Fn and the package.prune-* budgets.
+	let Built = crate::Performance::Metrics::Build::Fn(
+		&crate::Performance::Metrics::Sample::Process::Fn(None, None),
 	);
 
 	assert_eq!(
@@ -3036,13 +3036,13 @@ fn Package_Cache_Prune_Projects_Into_Process_Metrics() {
 
 	assert_eq!(Report.Invalidated, 2);
 
-	// Process_Sample reads the shared Last_Prune snapshot; Build/Budget project
+	// Sample::Process::Fn reads the shared Last_Prune snapshot; Build/Budget project
 	// it into the Package_Prune row and package.prune-* budget values.
-	let Sample = crate::Performance::Metrics::Process_Sample(None, None);
+	let Sample = crate::Performance::Metrics::Sample::Process::Fn(None, None);
 
 	assert_eq!(Sample.Package_Prune.as_ref(), Some(&Report));
 
-	let Built = crate::Performance::Metrics::Build(&Sample);
+	let Built = crate::Performance::Metrics::Build::Fn(&Sample);
 
 	assert_eq!(Built.Package_Prune.as_ref(), Some(&Report));
 
@@ -4432,9 +4432,9 @@ fn Package_Cache_Prune_Combines_Pruned_And_Corrupt_Accounting() {
 	assert_eq!(Cache::Last_Prune(), Some(Report));
 
 	// Nonzero Pruned/Corrupt results from a real prune project through
-	// Process_Sample and Build into the package.prune-* budgets.
-	let Built = crate::Performance::Metrics::Build(
-		&crate::Performance::Metrics::Process_Sample(None, None),
+	// Sample::Process::Fn and Build into the package.prune-* budgets.
+	let Built = crate::Performance::Metrics::Build::Fn(
+		&crate::Performance::Metrics::Sample::Process::Fn(None, None),
 	);
 
 	assert_eq!(

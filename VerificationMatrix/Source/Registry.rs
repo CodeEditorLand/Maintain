@@ -277,8 +277,6 @@ const OWNERSHIP_TESTS: &str =
 const SIZE_BUDGET_TESTS: &str =
 	"Element/Maintain/Configuration/Source/Ownership/Size/Tests.rs";
 
-const VALIDATE_TESTS: &str = "Element/Maintain/Test/Validate.rs";
-
 const PROVENANCE_TESTS: &str = "Element/Maintain/Test/Provenance.rs";
 
 const SCENARIO_TESTS_FILE: &str = "Element/Maintain/Test/Scenario.rs";
@@ -327,7 +325,7 @@ pub fn Rows() -> &'static [Row] {
 			Structural_Gates: &[Validator("ownership")],
 
 			Unit_Tests: &[Test(
-				VALIDATE_TESTS,
+				"Element/Maintain/Test/Validate/Validator/Ownership/ownership_flags_declared_checked_in_output_missing_on_disk.rs",
 				"ownership_flags_declared_checked_in_output_missing_on_disk",
 			)],
 
@@ -338,7 +336,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: OWNERSHIP_EVIDENCE,
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#ownership_flags_declared_checked_in_output_missing_on_disk",
+				"Element/Maintain/Test/Validate/Validator/Ownership/ownership_flags_declared_checked_in_output_missing_on_disk.rs#ownership_flags_declared_checked_in_output_missing_on_disk",
 			)],
 		},
 		Row {
@@ -637,7 +635,7 @@ pub fn Rows() -> &'static [Row] {
 					"Discovered_Crates_Expose_Internal_Members_And_Edges",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Ownership/workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift.rs",
 					"workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift",
 				),
 			],
@@ -649,7 +647,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift",
+				"Element/Maintain/Test/Validate/Validator/Ownership/workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift.rs#workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift",
 			)],
 		},
 		Row {
@@ -696,7 +694,7 @@ pub fn Rows() -> &'static [Row] {
 			Structural_Gates: &[Validator("dependency-graph")],
 
 			Unit_Tests: &[Test(
-				VALIDATE_TESTS,
+				"Element/Maintain/Test/Validate/Validator/Dependency/dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt.rs",
 				"dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt",
 			)],
 
@@ -707,7 +705,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt",
+				"Element/Maintain/Test/Validate/Validator/Dependency/dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt.rs#dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt",
 			)],
 		},
 		Row {
@@ -722,7 +720,7 @@ pub fn Rows() -> &'static [Row] {
 			Structural_Gates: &[Validator("generator-scripts")],
 
 			Unit_Tests: &[Test(
-				VALIDATE_TESTS,
+				"Element/Maintain/Test/Validate/Validator/Ownership/generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests.rs",
 				"generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests",
 			)],
 
@@ -733,7 +731,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests",
+				"Element/Maintain/Test/Validate/Validator/Ownership/generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests.rs#generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests",
 			)],
 		},
 		Row {
@@ -748,7 +746,7 @@ pub fn Rows() -> &'static [Row] {
 			Structural_Gates: &[Validator("duplicate-guard")],
 
 			Unit_Tests: &[Test(
-				VALIDATE_TESTS,
+				"Element/Maintain/Test/Validate/Validator/Scan/duplicate_guard_reports_local_guards_and_accepts_shared_owners.rs",
 				"duplicate_guard_reports_local_guards_and_accepts_shared_owners",
 			)],
 
@@ -759,7 +757,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#duplicate_guard_reports_local_guards_and_accepts_shared_owners",
+				"Element/Maintain/Test/Validate/Validator/Scan/duplicate_guard_reports_local_guards_and_accepts_shared_owners.rs#duplicate_guard_reports_local_guards_and_accepts_shared_owners",
 			)],
 		},
 		Row {
@@ -774,7 +772,7 @@ pub fn Rows() -> &'static [Row] {
 			Structural_Gates: &[Validator("whole-file-read")],
 
 			Unit_Tests: &[Test(
-				VALIDATE_TESTS,
+				"Element/Maintain/Test/Validate/Validator/Scan/whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners.rs",
 				"whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners",
 			)],
 
@@ -785,7 +783,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners",
+				"Element/Maintain/Test/Validate/Validator/Scan/whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners.rs#whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners",
 			)],
 		},
 		Row {
@@ -834,15 +832,15 @@ pub fn Rows() -> &'static [Row] {
 					"feature_matrix_validate_rejects_tampered_capability_and_missing_feature",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Contract/defines_flags_forbidden_client_environment_reads_and_missing_define_owners.rs",
 					"defines_flags_forbidden_client_environment_reads_and_missing_define_owners",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Contract/bundle_dce_flags_markers_and_budgets_in_built_assets.rs",
 					"bundle_dce_flags_markers_and_budgets_in_built_assets",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Behavior/template_profile_validation_folds_the_preset_and_icon_checks.rs",
 					"template_profile_validation_folds_the_preset_and_icon_checks",
 				),
 			],
@@ -858,13 +856,13 @@ pub fn Rows() -> &'static [Row] {
 					"Element/Maintain/Test/FeatureMatrix.rs#feature_matrix_validate_rejects_tampered_capability_and_missing_feature",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#defines_flags_forbidden_client_environment_reads_and_missing_define_owners",
+					"Element/Maintain/Test/Validate/Validator/Contract/defines_flags_forbidden_client_environment_reads_and_missing_define_owners.rs#defines_flags_forbidden_client_environment_reads_and_missing_define_owners",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#bundle_dce_flags_markers_and_budgets_in_built_assets",
+					"Element/Maintain/Test/Validate/Validator/Contract/bundle_dce_flags_markers_and_budgets_in_built_assets.rs#bundle_dce_flags_markers_and_budgets_in_built_assets",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#template_profile_validation_folds_the_preset_and_icon_checks",
+					"Element/Maintain/Test/Validate/Validator/Behavior/template_profile_validation_folds_the_preset_and_icon_checks.rs#template_profile_validation_folds_the_preset_and_icon_checks",
 				),
 			],
 		},
@@ -1054,27 +1052,27 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Naming/Fcd/fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones.rs",
 					"fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Naming/Fcd/fcd_scan_reports_no_legacy_reference_in_the_authored_tree.rs",
 					"fcd_scan_reports_no_legacy_reference_in_the_authored_tree",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Contract/shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions.rs",
 					"shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Contract/shared_framework_update_baseline_locks_in_the_measured_counts.rs",
 					"shared_framework_update_baseline_locks_in_the_measured_counts",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Contract/shared_framework_extended_ratchets_flag_debt_and_respect_allowlists.rs",
 					"shared_framework_extended_ratchets_flag_debt_and_respect_allowlists",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Contract/shared_framework_update_baseline_is_removal_only.rs",
 					"shared_framework_update_baseline_is_removal_only",
 				),
 			],
@@ -1087,13 +1085,13 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones",
+					"Element/Maintain/Test/Validate/Naming/Fcd/fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones.rs#fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions",
+					"Element/Maintain/Test/Validate/Validator/Contract/shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions.rs#shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#shared_framework_extended_ratchets_flag_debt_and_respect_allowlists",
+					"Element/Maintain/Test/Validate/Validator/Contract/shared_framework_extended_ratchets_flag_debt_and_respect_allowlists.rs#shared_framework_extended_ratchets_flag_debt_and_respect_allowlists",
 				),
 			],
 		},
@@ -1114,7 +1112,7 @@ pub fn Rows() -> &'static [Row] {
 					"RegistryDrivesValidatorsGatesAndCLIVerbs",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Ownership/derivations_flags_missing_ledger_and_fact_problems.rs",
 					"derivations_flags_missing_ledger_and_fact_problems",
 				),
 			],
@@ -1126,7 +1124,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#derivations_flags_missing_ledger_and_fact_problems",
+				"Element/Maintain/Test/Validate/Validator/Ownership/derivations_flags_missing_ledger_and_fact_problems.rs#derivations_flags_missing_ledger_and_fact_problems",
 			)],
 		},
 		Row {
@@ -1151,51 +1149,51 @@ pub fn Rows() -> &'static [Row] {
 					"CheckReportsTypedCoverageAndCertificateKinds",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_marker_scan_flags_stale_paths_and_markers_with_regen_guidance.rs",
 					"provenance_generated_marker_scan_flags_stale_paths_and_markers_with_regen_guidance",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_negative_controls_cover_directories_json_toml_and_module_siblings.rs",
 					"provenance_generated_scan_negative_controls_cover_directories_json_toml_and_module_siblings",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_flags_retired_module_markers_with_regen_guidance.rs",
 					"provenance_generated_scan_flags_retired_module_markers_with_regen_guidance",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_flags_markers_in_json_and_toml_outputs.rs",
 					"provenance_generated_scan_flags_markers_in_json_and_toml_outputs",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_regen_commands_skip_empty_and_preserve_finding_order.rs",
 					"provenance_generated_regen_commands_skip_empty_and_preserve_finding_order",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_regen_clause_guides_empty_command_to_producer_and_row.rs",
 					"provenance_generated_regen_clause_guides_empty_command_to_producer_and_row",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_leaves_std_map_code_tokens_to_bbtree_adoption.rs",
 					"provenance_generated_scan_leaves_std_map_code_tokens_to_bbtree_adoption",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_covers_css_html_yaml_yml_outputs.rs",
 					"provenance_generated_scan_covers_css_html_yaml_yml_outputs",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_covers_tsx_outputs.rs",
 					"provenance_generated_scan_covers_tsx_outputs",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_flags_markers_in_proto_npmrc_css_yaml_yml_outputs.rs",
 					"provenance_generated_scan_flags_markers_in_proto_npmrc_css_yaml_yml_outputs",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Registry/registry_metadata_paths_exist_and_have_no_retired_split_roots.rs",
 					"registry_metadata_paths_exist_and_have_no_retired_split_roots",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Registry/cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split_roots.rs",
 					"cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split_roots",
 				),
 			],
@@ -1211,40 +1209,40 @@ pub fn Rows() -> &'static [Row] {
 					"Element/Maintain/Test/Provenance.rs#CoverageRequiresExplicitCertificatePolicy",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#provenance_generated_marker_scan_flags_stale_paths_and_markers_with_regen_guidance",
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_marker_scan_flags_stale_paths_and_markers_with_regen_guidance.rs#provenance_generated_marker_scan_flags_stale_paths_and_markers_with_regen_guidance",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#provenance_generated_scan_negative_controls_cover_directories_json_toml_and_module_siblings",
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_negative_controls_cover_directories_json_toml_and_module_siblings.rs#provenance_generated_scan_negative_controls_cover_directories_json_toml_and_module_siblings",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#provenance_generated_scan_flags_retired_module_markers_with_regen_guidance",
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_flags_retired_module_markers_with_regen_guidance.rs#provenance_generated_scan_flags_retired_module_markers_with_regen_guidance",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#provenance_generated_scan_flags_markers_in_json_and_toml_outputs",
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_flags_markers_in_json_and_toml_outputs.rs#provenance_generated_scan_flags_markers_in_json_and_toml_outputs",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#provenance_generated_regen_commands_skip_empty_and_preserve_finding_order",
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_regen_commands_skip_empty_and_preserve_finding_order.rs#provenance_generated_regen_commands_skip_empty_and_preserve_finding_order",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#provenance_generated_regen_clause_guides_empty_command_to_producer_and_row",
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_regen_clause_guides_empty_command_to_producer_and_row.rs#provenance_generated_regen_clause_guides_empty_command_to_producer_and_row",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#provenance_generated_scan_leaves_std_map_code_tokens_to_bbtree_adoption",
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_leaves_std_map_code_tokens_to_bbtree_adoption.rs#provenance_generated_scan_leaves_std_map_code_tokens_to_bbtree_adoption",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#provenance_generated_scan_covers_css_html_yaml_yml_outputs",
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_covers_css_html_yaml_yml_outputs.rs#provenance_generated_scan_covers_css_html_yaml_yml_outputs",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#provenance_generated_scan_covers_tsx_outputs",
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_covers_tsx_outputs.rs#provenance_generated_scan_covers_tsx_outputs",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#provenance_generated_scan_flags_markers_in_proto_npmrc_css_yaml_yml_outputs",
+					"Element/Maintain/Test/Validate/Validator/Provenance/provenance_generated_scan_flags_markers_in_proto_npmrc_css_yaml_yml_outputs.rs#provenance_generated_scan_flags_markers_in_proto_npmrc_css_yaml_yml_outputs",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#registry_metadata_paths_exist_and_have_no_retired_split_roots",
+					"Element/Maintain/Test/Validate/Validator/Registry/registry_metadata_paths_exist_and_have_no_retired_split_roots.rs#registry_metadata_paths_exist_and_have_no_retired_split_roots",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split_roots",
+					"Element/Maintain/Test/Validate/Validator/Registry/cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split_roots.rs#cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split_roots",
 				),
 			],
 		},
@@ -1261,19 +1259,19 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Contract/dto_contracts_accepts_minimal_manifest_and_flags_structural_violations.rs",
 					"dto_contracts_accepts_minimal_manifest_and_flags_structural_violations",
 				),
 				Test(
-					"Element/Maintain/CodegenContract/Source/Contract/Tests.rs",
+					"Element/Maintain/CodegenContract/Source/Contract/Tests/Render/Are_Deterministic_And_Provenanced.rs",
 					"Renderers_Are_Deterministic_And_Provenanced",
 				),
 				Test(
-					"Element/Maintain/CodegenContract/Source/Contract/Tests.rs",
+					"Element/Maintain/CodegenContract/Source/Contract/Tests/Render/Cross_Family_References_Stay_In_The_Shared_Module.rs",
 					"Cross_Family_References_Stay_In_The_Shared_Module",
 				),
 				Test(
-					"Element/Maintain/CodegenContract/Source/Contract/Tests.rs",
+					"Element/Maintain/CodegenContract/Source/Contract/Tests/Facts/Schema/Rejects_Non_CamelCase_And_Alias_Collision.rs",
 					"Schema_Rejects_Non_CamelCase_And_Alias_Collision",
 				),
 				Test(
@@ -1347,10 +1345,10 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#dto_contracts_accepts_minimal_manifest_and_flags_structural_violations",
+					"Element/Maintain/Test/Validate/Validator/Contract/dto_contracts_accepts_minimal_manifest_and_flags_structural_violations.rs#dto_contracts_accepts_minimal_manifest_and_flags_structural_violations",
 				),
 				Unit_Control(
-					"Element/Maintain/CodegenContract/Source/Contract/Tests.rs#Schema_Rejects_Non_CamelCase_And_Alias_Collision",
+					"Element/Maintain/CodegenContract/Source/Contract/Tests/Facts/Schema/Rejects_Non_CamelCase_And_Alias_Collision.rs#Schema_Rejects_Non_CamelCase_And_Alias_Collision",
 				),
 				Vitest_Control(
 					"Element/Common/tests/CrossLanguage.test.ts#preserves compact runtime boundary errors and omission semantics",
@@ -1370,15 +1368,15 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Extractor/Runtime/runtime_rust_hits_extract_use_trees_calls_and_nested_paths.rs",
 					"runtime_rust_hits_extract_use_trees_calls_and_nested_paths",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Extractor/Runtime/runtime_rust_hits_ignore_value_bindings_named_like_parser_crates.rs",
 					"runtime_rust_hits_ignore_value_bindings_named_like_parser_crates",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Contract/runtime_ts_flags_runtime_parser_calls_and_client_imports.rs",
 					"runtime_ts_flags_runtime_parser_calls_and_client_imports",
 				),
 			],
@@ -1391,10 +1389,10 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#runtime_rust_hits_ignore_value_bindings_named_like_parser_crates",
+					"Element/Maintain/Test/Validate/Extractor/Runtime/runtime_rust_hits_ignore_value_bindings_named_like_parser_crates.rs#runtime_rust_hits_ignore_value_bindings_named_like_parser_crates",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#runtime_ts_flags_runtime_parser_calls_and_client_imports",
+					"Element/Maintain/Test/Validate/Validator/Contract/runtime_ts_flags_runtime_parser_calls_and_client_imports.rs#runtime_ts_flags_runtime_parser_calls_and_client_imports",
 				),
 			],
 		},
@@ -1548,27 +1546,27 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Naming/Acronym/acronym_naming_normalizes_boundary_words_and_preserves_canonical_ones.rs",
 					"acronym_naming_normalizes_boundary_words_and_preserves_canonical_ones",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Naming/Acronym/acronym_naming_scan_skips_comments_strings_and_environment_names.rs",
 					"acronym_naming_scan_skips_comments_strings_and_environment_names",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Naming/Acronym/acronym_naming_ratchet_reports_only_words_absent_from_the_baseline.rs",
 					"acronym_naming_ratchet_reports_only_words_absent_from_the_baseline",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Naming/Full_Word/naming_full_words_flag_abbreviations_and_action_names_with_boundaries.rs",
 					"naming_full_words_flag_abbreviations_and_action_names_with_boundaries",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Naming/Full_Word/naming_scan_flags_abbreviations_and_action_names_but_preserves_language_names.rs",
 					"naming_scan_flags_abbreviations_and_action_names_but_preserves_language_names",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Naming/Full_Word/naming_ratchet_scans_generated_output_and_abbreviations_with_removal_only_baseline.rs",
 					"naming_ratchet_scans_generated_output_and_abbreviations_with_removal_only_baseline",
 				),
 			],
@@ -1581,10 +1579,10 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#acronym_naming_ratchet_reports_only_words_absent_from_the_baseline",
+					"Element/Maintain/Test/Validate/Naming/Acronym/acronym_naming_ratchet_reports_only_words_absent_from_the_baseline.rs#acronym_naming_ratchet_reports_only_words_absent_from_the_baseline",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#naming_ratchet_scans_generated_output_and_abbreviations_with_removal_only_baseline",
+					"Element/Maintain/Test/Validate/Naming/Full_Word/naming_ratchet_scans_generated_output_and_abbreviations_with_removal_only_baseline.rs#naming_ratchet_scans_generated_output_and_abbreviations_with_removal_only_baseline",
 				),
 			],
 		},
@@ -1601,11 +1599,11 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Behavior/test_applicability_accepts_the_authored_profile.rs",
 					"test_applicability_accepts_the_authored_profile",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Behavior/test_applicability_rejects_structural_violations.rs",
 					"test_applicability_rejects_structural_violations",
 				),
 			],
@@ -1617,7 +1615,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#test_applicability_rejects_structural_violations",
+				"Element/Maintain/Test/Validate/Validator/Behavior/test_applicability_rejects_structural_violations.rs#test_applicability_rejects_structural_violations",
 			)],
 		},
 		Row {
@@ -1632,7 +1630,7 @@ pub fn Rows() -> &'static [Row] {
 			Structural_Gates: &[Validator("inventory-drift")],
 
 			Unit_Tests: &[Test(
-				VALIDATE_TESTS,
+				"Element/Maintain/Test/Validate/Validator/Ownership/inventory_drift_flags_swallow_policy_and_directory_fence_drift.rs",
 				"inventory_drift_flags_swallow_policy_and_directory_fence_drift",
 			)],
 
@@ -1643,7 +1641,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#inventory_drift_flags_swallow_policy_and_directory_fence_drift",
+				"Element/Maintain/Test/Validate/Validator/Ownership/inventory_drift_flags_swallow_policy_and_directory_fence_drift.rs#inventory_drift_flags_swallow_policy_and_directory_fence_drift",
 			)],
 		},
 		Row {
@@ -1719,15 +1717,15 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Behavior/environment_registry_accepts_owner_reads_and_unique_rows.rs",
 					"environment_registry_accepts_owner_reads_and_unique_rows",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Behavior/environment_registry_flags_new_raw_reads.rs",
 					"environment_registry_flags_new_raw_reads",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Behavior/environment_registry_ratchets_known_areas_below_baseline.rs",
 					"environment_registry_ratchets_known_areas_below_baseline",
 				),
 				Test(
@@ -1759,7 +1757,7 @@ pub fn Rows() -> &'static [Row] {
 					"mountain_profile_reads_use_the_generated_owners",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Behavior/build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads.rs",
 					"build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads",
 				),
 				Test(
@@ -1793,13 +1791,13 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#environment_registry_flags_new_raw_reads",
+					"Element/Maintain/Test/Validate/Validator/Behavior/environment_registry_flags_new_raw_reads.rs#environment_registry_flags_new_raw_reads",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#environment_registry_ratchets_known_areas_below_baseline",
+					"Element/Maintain/Test/Validate/Validator/Behavior/environment_registry_ratchets_known_areas_below_baseline.rs#environment_registry_ratchets_known_areas_below_baseline",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads",
+					"Element/Maintain/Test/Validate/Validator/Behavior/build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads.rs#build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads",
 				),
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs#area_baseline_flags_new_raw_reads_and_below_baseline_areas",
@@ -1859,11 +1857,11 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Scan/json_boundary_pattern_matches_segments_and_wildcards.rs",
 					"json_boundary_pattern_matches_segments_and_wildcards",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Scan/json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manifests.rs",
 					"json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manifests",
 				),
 			],
@@ -1875,7 +1873,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manifests",
+				"Element/Maintain/Test/Validate/Validator/Scan/json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manifests.rs#json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manifests",
 			)],
 		},
 		Row {
@@ -1891,23 +1889,23 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/BBTree/bbtree_adoption_scan_text_ignores_comments_and_literals.rs",
 					"bbtree_adoption_scan_text_ignores_comments_and_literals",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/BBTree/bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings.rs",
 					"bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/BBTree/bbtree_adoption_template_scan_flags_std_map_injection.rs",
 					"bbtree_adoption_template_scan_flags_std_map_injection",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/BBTree/bbtree_adoption_generated_artifact_scan_flags_std_maps.rs",
 					"bbtree_adoption_generated_artifact_scan_flags_std_maps",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/BBTree/bbtree_ordering_and_serde_match_std_btree_map_and_set.rs",
 					"bbtree_ordering_and_serde_match_std_btree_map_and_set",
 				),
 			],
@@ -1919,7 +1917,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings",
+				"Element/Maintain/Test/Validate/Validator/BBTree/bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings.rs#bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings",
 			)],
 		},
 		Row {
@@ -1934,7 +1932,7 @@ pub fn Rows() -> &'static [Row] {
 			Structural_Gates: &[Validator("boundary-tokens")],
 
 			Unit_Tests: &[Test(
-				VALIDATE_TESTS,
+				"Element/Maintain/Test/Validate/Validator/Scan/boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files.rs",
 				"boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files",
 			)],
 
@@ -1949,7 +1947,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files",
+					"Element/Maintain/Test/Validate/Validator/Scan/boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files.rs#boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files",
 				),
 				Vitest_Control(
 					"Element/Wind/Test/BoundaryCodec.test.ts#DecodeJSON rejects malformed, forbidden and over-depth payloads",
@@ -2000,7 +1998,7 @@ pub fn Rows() -> &'static [Row] {
 			Structural_Gates: &[Validator("silent-failure")],
 
 			Unit_Tests: &[Test(
-				VALIDATE_TESTS,
+				"Element/Maintain/Test/Validate/Validator/Scan/silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline.rs",
 				"silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline",
 			)],
 
@@ -2011,7 +2009,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline",
+				"Element/Maintain/Test/Validate/Validator/Scan/silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline.rs#silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline",
 			)],
 		},
 		Row {
@@ -2685,7 +2683,7 @@ pub fn Rows() -> &'static [Row] {
 			Structural_Gates: &[Validator("port-channel-literals")],
 
 			Unit_Tests: &[Test(
-				VALIDATE_TESTS,
+				"Element/Maintain/Test/Validate/Validator/Scan/port_channel_literals_flags_raw_literals_and_skips_tests_and_comments.rs",
 				"port_channel_literals_flags_raw_literals_and_skips_tests_and_comments",
 			)],
 
@@ -2696,7 +2694,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#port_channel_literals_flags_raw_literals_and_skips_tests_and_comments",
+				"Element/Maintain/Test/Validate/Validator/Scan/port_channel_literals_flags_raw_literals_and_skips_tests_and_comments.rs#port_channel_literals_flags_raw_literals_and_skips_tests_and_comments",
 			)],
 		},
 		Row {
@@ -2744,11 +2742,11 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Behavior/execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files.rs",
 					"execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Behavior/execution_spawn_skips_cfg_test_owner_home_and_test_directories.rs",
 					"execution_spawn_skips_cfg_test_owner_home_and_test_directories",
 				),
 				Test(
@@ -2801,10 +2799,10 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files",
+					"Element/Maintain/Test/Validate/Validator/Behavior/execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files.rs#execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#execution_spawn_skips_cfg_test_owner_home_and_test_directories",
+					"Element/Maintain/Test/Validate/Validator/Behavior/execution_spawn_skips_cfg_test_owner_home_and_test_directories.rs#execution_spawn_skips_cfg_test_owner_home_and_test_directories",
 				),
 				Unit_Control(
 					"Substrate/Hosted/Test/Process.rs#Reports_Nonzero_Exit_As_Structured_Outcome",
@@ -2842,15 +2840,15 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests: &[
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Behavior/reload_lifecycle_accepts_ordered_owner_and_reports_migrated_handlers.rs",
 					"reload_lifecycle_accepts_ordered_owner_and_reports_migrated_handlers",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Behavior/reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers.rs",
 					"reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Behavior/reload_lifecycle_reports_pending_handler_migration_as_warning.rs",
 					"reload_lifecycle_reports_pending_handler_migration_as_warning",
 				),
 				Test(
@@ -2895,7 +2893,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers",
+					"Element/Maintain/Test/Validate/Validator/Behavior/reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers.rs#reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers",
 				),
 				Unit_Control(
 					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs#Every_Flow_Plan_Is_A_Strict_Subsequence_Of_The_Canonical_Order",
@@ -3250,7 +3248,7 @@ pub fn Rows() -> &'static [Row] {
 			Structural_Gates: &[Validator("hand-defined")],
 
 			Unit_Tests: &[Test(
-				VALIDATE_TESTS,
+				"Element/Maintain/Test/Validate/Validator/Store/hand_defined_flags_new_table_and_stale_baseline.rs",
 				"hand_defined_flags_new_table_and_stale_baseline",
 			)],
 
@@ -3261,7 +3259,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence: &[],
 
 			Negative_Controls: &[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#hand_defined_flags_new_table_and_stale_baseline",
+				"Element/Maintain/Test/Validate/Validator/Store/hand_defined_flags_new_table_and_stale_baseline.rs#hand_defined_flags_new_table_and_stale_baseline",
 			)],
 		},
 		Row {
@@ -3281,7 +3279,7 @@ pub fn Rows() -> &'static [Row] {
 					"Missing_Addresses_Reports_Missing_Shape_And_Accepts_Present_Shape",
 				),
 				Test(
-					VALIDATE_TESTS,
+					"Element/Maintain/Test/Validate/Validator/Store/shape_exhaustiveness_fails_closed_without_facts.rs",
 					"shape_exhaustiveness_fails_closed_without_facts",
 				),
 			],
@@ -3294,7 +3292,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls: &[
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#shape_exhaustiveness_fails_closed_without_facts",
+					"Element/Maintain/Test/Validate/Validator/Store/shape_exhaustiveness_fails_closed_without_facts.rs#shape_exhaustiveness_fails_closed_without_facts",
 				),
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Validate/Check/Shape_Exhaustiveness.rs#Missing_Addresses_Reports_Missing_Shape_And_Accepts_Present_Shape",

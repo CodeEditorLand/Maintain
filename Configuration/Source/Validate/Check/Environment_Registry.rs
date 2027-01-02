@@ -257,7 +257,7 @@ const HAND_LIST_RULES: &[Hand_List_Rule] = &[
 		],
 	},
 	Hand_List_Rule {
-		Path: "Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
+		Path: "Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor/Derive.rs",
 
 		Required: &["EnvironmentIdentity::Rows"],
 

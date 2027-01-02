@@ -7,7 +7,7 @@
 //!   when it is non-empty.
 //! - Compact tables are decoded from the shared `STRINGS` pool and the
 //!   `SURFACE_SURFACE`/`NATIVE_SURFACE` packed `u16` columns emitted by
-//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::RenderRust`;
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Render::Rust::Fn`;
 //!   legacy literal `Surface: "..."` rows remain accepted when no compact
 //!   pool/columns exist.
 //!

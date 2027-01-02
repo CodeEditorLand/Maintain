@@ -1550,34 +1550,34 @@ pub fn Outcomes_JSONL(Root: &std::path::Path) -> String {
 
 /// Cache reuse counts over the shared outcome ledger: total/passed/failed and
 /// hit/repair/miss/skip/uncached counts overall and per stage. Delegates to the
-/// single `Performance::Metrics::Cache_Savings` projection.
+/// single `Performance::Metrics::Savings::Cache::Fn` projection.
 pub fn Cache_Savings(Root: &std::path::Path) -> serde_json::Value {
-	let Report = crate::Performance::Metrics::Build(
-		&crate::Performance::Metrics::Verification_Sample(
+	let Report = crate::Performance::Metrics::Build::Fn(
+		&crate::Performance::Metrics::Sample::Verification::Fn(
 			Root, None, None, None,
 		),
 	);
 
-	crate::Performance::Metrics::Cache_Savings(&Report)
+	crate::Performance::Metrics::Savings::Cache::Fn(&Report)
 }
 
 /// Per-run cache savings over stage records whose `Stage` starts with
 /// `Prefix` (for example `Maintain.Gate` or `Maintain.Validate`). Delegates to
-/// the single `Performance::Metrics::Run_Savings` projection.
+/// the single `Performance::Metrics::Savings::Run::Fn` projection.
 pub fn Run_Savings(
 	Records: &[Hosted::Stage::Record],
 
 	Prefix: &str,
 ) -> serde_json::Value {
-	let Report = crate::Performance::Metrics::Build(
-		&crate::Performance::Metrics::Sample {
+	let Report = crate::Performance::Metrics::Build::Fn(
+		&crate::Performance::Metrics::Sample::Input::Struct {
 			Stages: Records.to_vec(),
 
 			..Default::default()
 		},
 	);
 
-	crate::Performance::Metrics::Run_Savings(&Report, Prefix)
+	crate::Performance::Metrics::Savings::Run::Fn(&Report, Prefix)
 }
 
 /// Project one Select plan and its Impact closure counts into the shared
@@ -1587,18 +1587,18 @@ pub fn Selection_With_Impact(
 	Root: &std::path::Path,
 
 	Plan: &crate::Validate::Select::Plan,
-) -> crate::Performance::Metrics::Selection {
-	crate::Performance::Metrics::Selection::For_Plan(Root, Plan)
+) -> crate::Performance::Metrics::Selection::Counts::Struct {
+	crate::Performance::Metrics::Selection::Counts::Struct::For_Plan(Root, Plan)
 }
 
 fn Full_Selection_With_Impact(
 	Root: &std::path::Path,
-) -> Option<crate::Performance::Metrics::Selection> {
-	crate::Performance::Metrics::Selection::Full_With_Impact(Root)
+) -> Option<crate::Performance::Metrics::Selection::Counts::Struct> {
+	crate::Performance::Metrics::Selection::Counts::Struct::Full_With_Impact(Root)
 }
 
 /// Combined selection/cache savings object for JSON report extras. Delegates
-/// to the single `Performance::Metrics::Savings_JSON` projection, with the
+/// to the single `Performance::Metrics::Savings::JSON::Fn` projection, with the
 /// Impact closure counts attached for the selected plan or the full default
 /// plan when no selection plan was supplied.
 pub fn Savings_JSON(
@@ -1616,8 +1616,8 @@ pub fn Savings_JSON(
 		None => Full_Selection_With_Impact(Root),
 	};
 
-	let Report = crate::Performance::Metrics::Build(
-		&crate::Performance::Metrics::Sample {
+	let Report = crate::Performance::Metrics::Build::Fn(
+		&crate::Performance::Metrics::Sample::Input::Struct {
 			Stages: Records.to_vec(),
 
 			Outcomes: Outcomes(Root),
@@ -1628,7 +1628,7 @@ pub fn Savings_JSON(
 		},
 	);
 
-	crate::Performance::Metrics::Savings_JSON(
+	crate::Performance::Metrics::Savings::JSON::Fn(
 		&Report,
 		Selection.map(|Each| Each.Savings_JSON()),
 		Prefix,
@@ -1636,7 +1636,7 @@ pub fn Savings_JSON(
 }
 
 /// One-line selection/cache savings summary for text reports. Delegates to the
-/// single `Performance::Metrics::Savings_Summary` projection, with the Impact
+/// single `Performance::Metrics::Savings::Summary::Fn` projection, with the Impact
 /// closure counts attached for the selected plan or the full default plan.
 pub fn Savings_Summary(
 	Root: &std::path::Path,
@@ -1653,8 +1653,8 @@ pub fn Savings_Summary(
 		None => Full_Selection_With_Impact(Root),
 	};
 
-	let Report = crate::Performance::Metrics::Build(
-		&crate::Performance::Metrics::Sample {
+	let Report = crate::Performance::Metrics::Build::Fn(
+		&crate::Performance::Metrics::Sample::Input::Struct {
 			Stages: Records.to_vec(),
 
 			Outcomes: Outcomes(Root),
@@ -1665,7 +1665,7 @@ pub fn Savings_Summary(
 		},
 	);
 
-	crate::Performance::Metrics::Savings_Summary(
+	crate::Performance::Metrics::Savings::Summary::Fn(
 		&Report,
 		Selection.map(|Each| Each.Savings_JSON()),
 		Prefix,

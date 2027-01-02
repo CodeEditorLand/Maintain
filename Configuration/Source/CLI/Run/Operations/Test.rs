@@ -13,9 +13,9 @@
 //!   path; without any selection flag the existing `--Check`/`--DryRun` full
 //!   `Test::Run::Fn` path is unchanged. A non-schema, non-dry scenario run
 //!   persists process-local verification metrics through
-//!   `Performance::Metrics::Emit_Verification` after `Scenario::Command::Fn`
+//!   `Performance::Metrics::Emit::Verification::Fn` after `Scenario::Command::Fn`
 //!   returns (pass or failure) with the full default Impact closure selection
-//!   counts (`Performance::Metrics::Selection::Full_With_Impact`); a metrics
+//!   counts (`Performance::Metrics::Selection::Counts::Struct::Full_With_Impact`); a metrics
 //!   write failure is printed and never changes the scenario verdict.
 //! - `--Changed`, `--Affected`, `--Owner`, `--Generator`, `--Shard`, `--Full`,
 //!   `--Release` or `--Plan` route through `Test::Impact::Build` and
@@ -29,8 +29,8 @@
 //!   non-unchanged selection the test summary, shard lane bound and
 //!   process-local verification outcomes are persisted into the single
 //!   `Performance::Metrics` report through `Test::Impact::Emit_Metrics`
-//!   (`Performance::Metrics::Emit_Verification`) with selection counts from
-//!   `Performance::Metrics::Selection::For_Request` (Select counts plus Impact
+//!   (`Performance::Metrics::Emit::Verification::Fn`) with selection counts from
+//!   `Performance::Metrics::Selection::Counts::Struct::For_Request` (Select counts plus Impact
 //!   closure counts); a metrics write failure is printed and never fails the
 //!   test verdict, and a failed suite run still persists its telemetry with a
 //!   failed summary.
@@ -116,12 +116,12 @@ pub fn Fn(
 			}
 
 			let Selection =
-				crate::Performance::Metrics::Selection::Full_With_Impact(
+				crate::Performance::Metrics::Selection::Counts::Struct::Full_With_Impact(
 					&LandRoot,
 				);
 
 			if let Err(Why) =
-				crate::Performance::Metrics::Emit_Verification_With_Bypass(
+				crate::Performance::Metrics::Emit::Verification::With_Bypass(
 					&LandRoot,
 					Selection,
 					None,
@@ -210,7 +210,7 @@ pub fn Fn(
 			Shards: Request.Shards.clone(),
 		};
 
-		let Selection = crate::Performance::Metrics::Selection::For_Request(
+		let Selection = crate::Performance::Metrics::Selection::Counts::Struct::For_Request(
 			&LandRoot,
 			&Select_Request,
 		);

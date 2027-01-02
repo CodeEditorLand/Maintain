@@ -64,7 +64,7 @@
 //!   the shared `Test::Run` owners; parallel shard runners reuse it.
 //! - `Emit_Metrics(<LandRoot>, <Selection>, <Plan>, <Summary>, <Release>,
 //!   <Parallel_Lanes>)`: persists the unified `Performance::Metrics` report for
-//!   one selected test plan and run summary through `Emit_Verification` (shared
+//!   one selected test plan and run summary through `Emit::Verification::Fn` (shared
 //!   verification ledger outcomes included); unchanged plans persist nothing.
 //!   `Record_Telemetry` writes each suite run into the `Maintain.Test` stage
 //!   rows that metrics aggregates; Watch and the Maintain Test CLI call it
@@ -1467,13 +1467,13 @@ pub fn Pass_Digest(Name: &str) -> String {
 
 /// Persist the unified performance metrics report for one selected test plan
 /// and its run summary through the single `Performance::Metrics` owner
-/// (`Emit_Verification`, which also records the shared verification ledger
+/// (`Emit::Verification::Fn`, which also records the shared verification ledger
 /// outcomes at `Root`). An unchanged plan persists nothing because no test
 /// suite is selected or executed.
 pub fn Emit_Metrics(
 	Root: &Path,
 
-	Selection: Option<crate::Performance::Metrics::Selection>,
+	Selection: Option<crate::Performance::Metrics::Selection::Counts::Struct>,
 
 	Plan: &Plan,
 
@@ -1487,11 +1487,11 @@ pub fn Emit_Metrics(
 		return Ok(());
 	}
 
-	let Test = crate::Performance::Metrics::Test_Selection::From_Plan(Plan)
+	let Test = crate::Performance::Metrics::Selection::Test::Struct::From_Plan(Plan)
 		.With_Summary(Summary)
 		.With_Release(Release);
 
-	crate::Performance::Metrics::Emit_Verification(
+	crate::Performance::Metrics::Emit::Verification::Fn(
 		Root,
 		Selection,
 		Some(Test),

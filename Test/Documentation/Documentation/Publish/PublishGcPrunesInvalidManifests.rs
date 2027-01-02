@@ -461,11 +461,11 @@ fn PublishGcPrunesInvalidManifests() {
 		.filter(|Each| Each.Stage.starts_with("Maintain.Documentation"))
 		.collect();
 
-	let Report = LibraryMaintain::Performance::Metrics::Build(
-		&LibraryMaintain::Performance::Metrics::Sample {
+	let Report = LibraryMaintain::Performance::Metrics::Build::Fn(
+		&LibraryMaintain::Performance::Metrics::Sample::Input::Struct {
 			Stages: Records,
 
-			..LibraryMaintain::Performance::Metrics::Sample::default()
+			..LibraryMaintain::Performance::Metrics::Sample::Input::Struct::default()
 		},
 	);
 

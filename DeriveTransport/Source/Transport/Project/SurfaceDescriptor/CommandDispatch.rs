@@ -85,7 +85,7 @@ pub fn Rows(
 			continue;
 		}
 
-		let ID = super::Cell_Text_Value(Row, "ID");
+		let ID = super::Cell::TextValue::Fn(Row, "ID");
 
 		if ID.is_empty() {
 			return Err(format!(
@@ -123,21 +123,21 @@ pub fn Rows(
 		let Entry = Dispatch_Row {
 			ID: ID.clone(),
 
-			Side: super::Cell_Text_Value(Row, "Side"),
+			Side: super::Cell::TextValue::Fn(Row, "Side"),
 
-			Source: super::Cell_Text_Value(Row, "Source"),
+			Source: super::Cell::TextValue::Fn(Row, "Source"),
 
-			Owner: super::Cell_Text_Value(Row, "Owner"),
+			Owner: super::Cell::TextValue::Fn(Row, "Owner"),
 
-			Dispatch: super::Cell_Text_Value(Row, "Dispatch"),
+			Dispatch: super::Cell::TextValue::Fn(Row, "Dispatch"),
 
-			Reply: super::Cell_Text_Value(Row, "Reply"),
+			Reply: super::Cell::TextValue::Fn(Row, "Reply"),
 
-			Reason: super::Cell_Text_Value(Row, "Reason"),
+			Reason: super::Cell::TextValue::Fn(Row, "Reason"),
 
-			Handler_Key: super::Cell_Text_Value(Row, "Handler_Key"),
+			Handler_Key: super::Cell::TextValue::Fn(Row, "Handler_Key"),
 
-			Routed: super::Cell_Flag(Row, "Routed"),
+			Routed: super::Cell::Flag::Fn(Row, "Routed"),
 		};
 
 		Validate_Values(&Entry)?;
@@ -402,7 +402,7 @@ fn Bind_Handler(
 /// Builds the canonical `Contribution:Command.<ID>` SurfaceDescriptor row from
 /// one validated dispatch row.
 fn Descriptor_Row(Entry: &Dispatch_Row, Tests: &str) -> Descriptor::Struct {
-	let mut Out = super::Base(
+	let mut Out = super::Row::Base::Fn(
 		Kind::Enum::Contribution,
 		Pattern::Enum::Command,
 		"Command",

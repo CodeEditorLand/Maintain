@@ -91,11 +91,11 @@ fn PublishAggregateEmpty() {
 		})
 	);
 
-	let Report = LibraryMaintain::Performance::Metrics::Build(
-		&LibraryMaintain::Performance::Metrics::Sample {
+	let Report = LibraryMaintain::Performance::Metrics::Build::Fn(
+		&LibraryMaintain::Performance::Metrics::Sample::Input::Struct {
 			Stages: Records,
 
-			..LibraryMaintain::Performance::Metrics::Sample::default()
+			..LibraryMaintain::Performance::Metrics::Sample::Input::Struct::default()
 		},
 	);
 
@@ -139,11 +139,11 @@ fn PublishAggregateEmpty() {
 		Each.Stage == "Maintain.Documentation.Publish.Docs" && !Each.Success
 	}));
 
-	let Report = LibraryMaintain::Performance::Metrics::Build(
-		&LibraryMaintain::Performance::Metrics::Sample {
+	let Report = LibraryMaintain::Performance::Metrics::Build::Fn(
+		&LibraryMaintain::Performance::Metrics::Sample::Input::Struct {
 			Stages: Records,
 
-			..LibraryMaintain::Performance::Metrics::Sample::default()
+			..LibraryMaintain::Performance::Metrics::Sample::Input::Struct::default()
 		},
 	);
 
@@ -185,11 +185,11 @@ fn PublishAggregateEmpty() {
 		Each.Stage == "Maintain.Documentation.Publish.Docs" && !Each.Success
 	}));
 
-	let Report = LibraryMaintain::Performance::Metrics::Build(
-		&LibraryMaintain::Performance::Metrics::Sample {
+	let Report = LibraryMaintain::Performance::Metrics::Build::Fn(
+		&LibraryMaintain::Performance::Metrics::Sample::Input::Struct {
 			Stages: Records,
 
-			..LibraryMaintain::Performance::Metrics::Sample::default()
+			..LibraryMaintain::Performance::Metrics::Sample::Input::Struct::default()
 		},
 	);
 

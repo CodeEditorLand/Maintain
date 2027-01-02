@@ -132,7 +132,7 @@ pub fn Fn(
 	let Savings_Impact = match &Closure {
 		Some(Closure) => {
 			serde_json::to_value(
-				crate::Performance::Metrics::Impact_Selection::From_Closure(
+				crate::Performance::Metrics::Selection::Impact::Struct::From_Closure(
 					Closure,
 				),
 			)

@@ -33,7 +33,7 @@
 //!   `evaluation` when present) plus a verdict `summary` (`rows`, `evaluated`,
 //!   `comparable`, `improved`, `within`, `regressed`, `incomparable`), and
 //!   JSONL emits one `kind=budget` line per row through the shared
-//!   `Performance::Metrics::JSONL_Line`. Rows without telemetry keep
+//!   `Performance::Metrics::Render::Line::Fn`. Rows without telemetry keep
 //!   `evaluation: null` and count as `incomparable`, never a regression;
 //!   `Evaluate`/`Check` behavior and text output are unchanged.
 //! - `MUST` reuse `Hosted::Stage::Budget` for every comparison; no second
@@ -1133,9 +1133,9 @@ pub fn Validate() -> Vec<String> {
 }
 
 fn Stage_Sum(
-	Report: &super::Report,
+	Report: &crate::Performance::Metrics::Report::Row::Struct,
 
-	Select: impl Fn(&super::Stage_Row) -> u64,
+	Select: impl Fn(&crate::Performance::Metrics::Stage::Row::Struct) -> u64,
 ) -> Option<u64> {
 	if Report.Stages.is_empty() {
 		return None;
@@ -1144,7 +1144,7 @@ fn Stage_Sum(
 	Some(Report.Stages.iter().map(|Each| Select(Each)).sum())
 }
 
-fn Stage_Prefix_Misses(Report: &super::Report, Prefix: &str) -> Option<u64> {
+fn Stage_Prefix_Misses(Report: &crate::Performance::Metrics::Report::Row::Struct, Prefix: &str) -> Option<u64> {
 	if Report.Stages.is_empty() {
 		return None;
 	}
@@ -1159,7 +1159,7 @@ fn Stage_Prefix_Misses(Report: &super::Report, Prefix: &str) -> Option<u64> {
 	)
 }
 
-fn Why_Count(Report: &super::Report, Reason: &str) -> Option<u64> {
+fn Why_Count(Report: &crate::Performance::Metrics::Report::Row::Struct, Reason: &str) -> Option<u64> {
 	if Report.Stages.is_empty() {
 		return None;
 	}
@@ -1178,9 +1178,9 @@ fn Why_Count(Report: &super::Report, Reason: &str) -> Option<u64> {
 /// Sum one field across the measured shared cache layout rows; an empty
 /// layout table has no telemetry and stays `Incomparable`.
 fn Layout_Sum(
-	Report: &super::Report,
+	Report: &crate::Performance::Metrics::Report::Row::Struct,
 
-	Value: impl Fn(&super::Cache_Layout_Row) -> u64,
+	Value: impl Fn(&crate::Performance::Metrics::Cache::Layout::Struct) -> u64,
 ) -> Option<u64> {
 	if Report.Cache_Layout.is_empty() {
 		return None;
@@ -1190,7 +1190,7 @@ fn Layout_Sum(
 }
 
 /// The measured value of one budget ID, when its source telemetry is present.
-pub fn Value(Report: &super::Report, ID: &str) -> Option<u64> {
+pub fn Value(Report: &crate::Performance::Metrics::Report::Row::Struct, ID: &str) -> Option<u64> {
 	match ID {
 		"cache.miss-basis-points" => {
 			let Cache = Report.Cache.as_ref()?;
@@ -1655,7 +1655,7 @@ pub fn Value(Report: &super::Report, ID: &str) -> Option<u64> {
 }
 
 /// Extract every present metric value from one report.
-pub fn Measure(Report: &super::Report) -> BBTreeMap<String, u64> {
+pub fn Measure(Report: &crate::Performance::Metrics::Report::Row::Struct) -> BBTreeMap<String, u64> {
 	let mut Out: BBTreeMap<String, u64> = BBTreeMap::new();
 
 	for Row in Rows() {
@@ -1669,9 +1669,9 @@ pub fn Measure(Report: &super::Report) -> BBTreeMap<String, u64> {
 
 /// Evaluate every budget row against a baseline report.
 pub fn Evaluate(
-	Report: &super::Report,
+	Report: &crate::Performance::Metrics::Report::Row::Struct,
 
-	Baseline: &super::Report,
+	Baseline: &crate::Performance::Metrics::Report::Row::Struct,
 ) -> Vec<Result_Row> {
 	let Measured = Measure(Report);
 
@@ -1717,9 +1717,9 @@ pub fn Evaluate(
 
 /// Fail only on meaningful relative regressions; summarize every regressed row.
 pub fn Check(
-	Report: &super::Report,
+	Report: &crate::Performance::Metrics::Report::Row::Struct,
 
-	Baseline: &super::Report,
+	Baseline: &crate::Performance::Metrics::Report::Row::Struct,
 ) -> Result<(), String> {
 	let Results = Evaluate(Report, Baseline);
 
@@ -1798,9 +1798,9 @@ fn Row_JSON(Row: &Result_Row) -> serde_json::Value {
 
 /// Deterministic additive JSON projection of every budget verdict.
 pub fn Evaluate_JSON(
-	Report: &super::Report,
+	Report: &crate::Performance::Metrics::Report::Row::Struct,
 
-	Baseline: &super::Report,
+	Baseline: &crate::Performance::Metrics::Report::Row::Struct,
 ) -> serde_json::Value {
 	let Results = Evaluate(Report, Baseline);
 
@@ -1861,16 +1861,16 @@ pub fn Evaluate_JSON(
 /// Deterministic additive JSONL projection: one `kind=budget` line per row in
 /// `Rows()` order; rows without telemetry keep `evaluation: null`.
 pub fn Evaluate_JSONL(
-	Report: &super::Report,
+	Report: &crate::Performance::Metrics::Report::Row::Struct,
 
-	Baseline: &super::Report,
+	Baseline: &crate::Performance::Metrics::Report::Row::Struct,
 ) -> String {
 	let Results = Evaluate(Report, Baseline);
 
 	let mut Out = String::new();
 
 	for Each in &Results {
-		if let Some(Line) = super::JSONL_Line("budget", Row_JSON(Each)) {
+		if let Some(Line) = crate::Performance::Metrics::Render::Line::Fn("budget", Row_JSON(Each)) {
 			Out.push_str(&Line);
 
 			Out.push('\n');
@@ -1892,7 +1892,8 @@ mod Test {
 		Value,
 		Verdicts_Schema,
 	};
-	use crate::Performance::Metrics::{Build, Sample};
+	use crate::Performance::Metrics::Build::Fn as Build;
+	use crate::Performance::Metrics::Sample::Input::Struct as Sample;
 
 	fn Gate(
 		Wall: u64,
@@ -2012,7 +2013,7 @@ mod Test {
 				..Default::default()
 			}),
 
-			Selection: Some(crate::Performance::Metrics::Selection {
+			Selection: Some(crate::Performance::Metrics::Selection::Counts::Struct {
 				Selected_Total: 9,
 				..Default::default()
 			}),
@@ -2117,7 +2118,7 @@ mod Test {
 				),
 			],
 
-			Test: Some(crate::Performance::Metrics::Test_Selection {
+			Test: Some(crate::Performance::Metrics::Selection::Test::Struct {
 				Executed: 2,
 
 				..Default::default()
@@ -2156,7 +2157,7 @@ mod Test {
 				),
 			],
 
-			Test: Some(crate::Performance::Metrics::Test_Selection {
+			Test: Some(crate::Performance::Metrics::Selection::Test::Struct {
 				Executed: 1,
 
 				..Default::default()
@@ -2253,7 +2254,7 @@ mod Test {
 			}),
 
 			Cache_Layout: vec![
-				crate::Performance::Metrics::Cache_Layout_Row {
+				crate::Performance::Metrics::Cache::Layout::Struct {
 					Kind: String::from("stage-cache"),
 					Entries: 2,
 					Objects: 1,
@@ -2262,7 +2263,7 @@ mod Test {
 					Last_Corrupt_Removed: 1,
 					..Default::default()
 				},
-				crate::Performance::Metrics::Cache_Layout_Row {
+				crate::Performance::Metrics::Cache::Layout::Struct {
 					Kind: String::from("rest-build-cache"),
 					Entries: 1,
 					Objects: 2,
@@ -2317,7 +2318,7 @@ mod Test {
 				..Default::default()
 			}),
 
-			Cache_Layout: vec![crate::Performance::Metrics::Cache_Layout_Row {
+			Cache_Layout: vec![crate::Performance::Metrics::Cache::Layout::Struct {
 				Kind: String::from("stage-cache"),
 				Entries: 1,
 				Total_Bytes: 100,
@@ -2334,7 +2335,7 @@ mod Test {
 				..Default::default()
 			}),
 
-			Cache_Layout: vec![crate::Performance::Metrics::Cache_Layout_Row {
+			Cache_Layout: vec![crate::Performance::Metrics::Cache::Layout::Struct {
 				Kind: String::from("stage-cache"),
 				Entries: 4,
 				Total_Bytes: 300,
@@ -2405,10 +2406,10 @@ mod Test {
 				..Default::default()
 			}),
 
-			Selection: Some(crate::Performance::Metrics::Selection {
+			Selection: Some(crate::Performance::Metrics::Selection::Counts::Struct {
 				Selected_Total: 4,
 
-				Impact: Some(crate::Performance::Metrics::Impact_Selection {
+				Impact: Some(crate::Performance::Metrics::Selection::Impact::Struct {
 					Mode: String::from("selected"),
 
 					Owners: Common::Notice::ContainerCount::New(1),
@@ -2459,10 +2460,10 @@ mod Test {
 				..Default::default()
 			}),
 
-			Selection: Some(crate::Performance::Metrics::Selection {
+			Selection: Some(crate::Performance::Metrics::Selection::Counts::Struct {
 				Selected_Total: 4,
 
-				Impact: Some(crate::Performance::Metrics::Impact_Selection {
+				Impact: Some(crate::Performance::Metrics::Selection::Impact::Struct {
 					Mode: String::from("selected"),
 
 					Owners: Common::Notice::ContainerCount::New(1),

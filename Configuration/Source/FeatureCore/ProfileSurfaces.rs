@@ -18,7 +18,7 @@
 //!   come from the same core rows without re-resolving profiles). Both read
 //!   `Build::Resolution::Profile_Descriptor::All`, derive the canonical
 //!   SurfaceDescriptor Container rows through `DeriveTransport::Transport::Fn`
-//!   + `Project::SurfaceDescriptor::Fn`, projects their body rows through the
+//!   + `Project::SurfaceDescriptor::Derive::Fn`, projects their body rows through the
 //!   shared `Common::Surface::Project::Rows` selector (canonical order,
 //!   validated), aggregates closure progress with
 //!   `Common::Surface::Report::Struct::Of`, validates conformance with
@@ -270,7 +270,7 @@ fn Build_Matrix(
 	let Model = ::DeriveTransport::Transport::Fn::Fn(Root)
 		.map_err(|Why| format!("profile-surfaces: transport model: {Why:?}"))?;
 
-	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
+	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn(
 		&Model, Root,
 	)
 	.map_err(|Why| {

@@ -8,8 +8,9 @@
 //!     (`land.scenario-runner.schema/1`) to stdout and, when `Output` is given,
 //!     writes it there too.
 //!   - `Scenario = Some(<built-in id | TOML path>)`: runs the scenario through
-//!     `Runner::Run`, prints the Markdown report and, when `Output` is given,
-//!     writes the `land.scenario-runner.report/1` JSON report there. A scenario
+//!     `Runner::Entry::Run::Fn`, prints the Markdown report and, when `Output`
+//!     is given, writes the `land.scenario-runner.report/1` JSON report there.
+//!     A scenario
 //!     that produced a `parity_report` artifact also writes that artifact to
 //!     the sibling `<Output stem>.parity.json` unless `parity_output` already
 //!     named its destination.
@@ -18,8 +19,8 @@
 //!     stem>.outcomes.json`.
 //!   - A non-`PASS` verdict is refused with the failed and errored counts.
 //!   - `Bypass_Cache` (Full/Release runs) executes the scenario uncached
-//!     through `Runner::Run_With_Mode`; the cached report/artifacts replay and
-//!     output writing are otherwise unchanged.
+//!     through `Runner::Entry::Run_With_Mode::Fn`; the cached report/artifacts
+//!     replay and output writing are otherwise unchanged.
 //! - `MUST` return `Generator::Runtime::Error::Enum::Refused` for every
 //!   failure; the CLI already prints it and exits non-zero.
 //!
@@ -62,9 +63,14 @@ pub fn Fn(
 		)));
 	};
 
-	let Result =
-		Runner::Run_With_Mode(Land_Root, ID, DryRun, Arguments, Bypass_Cache)
-			.map_err(RuntimeErrorEnum::Refused)?;
+	let Result = Runner::Entry::Run_With_Mode::Fn(
+		Land_Root,
+		ID,
+		DryRun,
+		Arguments,
+		Bypass_Cache,
+	)
+	.map_err(RuntimeErrorEnum::Refused)?;
 
 	print!("{}", Report::Markdown(&Result.Report));
 

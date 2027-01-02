@@ -136,11 +136,11 @@ fn PublishRepairFixesExtraFilesAndTamper() {
 		.filter(|Each| Each.Stage == "Maintain.Documentation.Publish.scratch")
 		.collect();
 
-	let Report = LibraryMaintain::Performance::Metrics::Build(
-		&LibraryMaintain::Performance::Metrics::Sample {
+	let Report = LibraryMaintain::Performance::Metrics::Build::Fn(
+		&LibraryMaintain::Performance::Metrics::Sample::Input::Struct {
 			Stages: Records,
 
-			..LibraryMaintain::Performance::Metrics::Sample::default()
+			..LibraryMaintain::Performance::Metrics::Sample::Input::Struct::default()
 		},
 	);
 

@@ -63,7 +63,7 @@
 //!   surfaces (ran/resumed/failed, changed, cache decision and detail) plus
 //!   `Report::Bypass` recording whether the run used the full/release bypass
 //!   (also projected as `bypass` in JSON/JSONL and
-//!   `Performance::Metrics::Pipeline_Row::Bypass`). Additive context fields:
+//!   `Performance::Metrics::Pipeline::Row::Struct::Bypass`). Additive context fields:
 //!   `Report::Verification_Prune` carries this run's verification-ledger prune
 //!   summary when maintenance ran (full/release bypass and deferred-maintenance
 //!   runs leave it `None`), and `Report::Impact` carries the Impact closure
@@ -71,7 +71,7 @@
 //!   one `Validate::Impact` owner; affected-subset runs stay `None` unless the
 //!   caller attaches its closure with `With_Impact`). Both are projected
 //!   additively as `verification_prune`/`impact` in JSON/JSONL and as
-//!   `Performance::Metrics::Pipeline_Row::{Verification_Prune, Impact}`.
+//!   `Performance::Metrics::Pipeline::Row::Struct::{Verification_Prune, Impact}`.
 //!   `Report::Shard_Provenance` / `Report::Certificate_Outcomes` snapshot the
 //!   additive `Provenance::Shard::Report_JSON` /
 //!   `Validate::Certificate::Outcomes_JSON` projections at the run root (`None`
@@ -80,12 +80,12 @@
 //!   carries both keys, and JSONL emits `kind=shard-provenance` and
 //!   `kind=certificate-outcomes` lines when present; the same snapshots are
 //!   projected additively as
-//!   `Performance::Metrics::Pipeline_Row::{Shard_Provenance,
+//!   `Performance::Metrics::Pipeline::Row::Struct::{Shard_Provenance,
 //!   Certificate_Outcomes}` (`None` -> null). `Report` remains the per-run
 //!   stage-status owner; `Report::Cache_Savings` delegates to
-//!   `Performance::Metrics::Stage_Outcome_Savings` (the shared
-//!   `Stage_Cache_Counts` aggregation) and `Report::To_JSONL` uses
-//!   `Performance::Metrics::JSONL_Line`, so no second savings or JSONL
+//!   `Performance::Metrics::Stage::Outcome_Savings::Fn` (the shared
+//!   `Stage::Cache_Counts::Struct` aggregation) and `Report::To_JSONL` uses
+//!   `Performance::Metrics::Render::Line::Fn`, so no second savings or JSONL
 //!   aggregation exists.
 //! - `MUST` preserve every stage owner: the DAG calls the existing
 //!   `Build::Order::Check`, `Facts::Rest::Run`, `Facts::Ensure::Auto_Gated`,
@@ -101,7 +101,7 @@
 //!   `Run_Stages_Full`) the DAG runs its verification maintenance (unless
 //!   `Force` or deferred by `Run_Stages_Deferred`/`Run_Stages_Full_Deferred`)
 //!   before building the report, then emits one best-effort
-//!   `Performance::Metrics::Emit_Pipeline(Root, &Report)` snapshot of this
+//!   `Performance::Metrics::Emit::Pipeline::Fn(Root, &Report)` snapshot of this
 //!   run's stage status/cache/why rows and typed savings together with the
 //!   stage ring, shared cache/compaction counters and execution lanes into the
 //!   existing `performance/metrics-report` cache slot; an emit failure never
@@ -1254,13 +1254,13 @@ impl Report {
 
 	/// Cache reuse savings over this run: stage status counts and per-stage
 	/// checkpoint cache decisions. Delegates to the one shared
-	/// `Performance::Metrics::Stage_Outcome_Savings` aggregation.
+	/// `Performance::Metrics::Stage::Outcome_Savings::Fn` aggregation.
 	pub fn Cache_Savings(&self) -> serde_json::Value {
-		let Rows: Vec<crate::Performance::Metrics::Stage_Outcome_Row> = self
+		let Rows: Vec<crate::Performance::Metrics::Stage::Outcome_Row::Struct> = self
 			.Stages
 			.iter()
 			.map(|Each| {
-				crate::Performance::Metrics::Stage_Outcome_Row {
+				crate::Performance::Metrics::Stage::Outcome_Row::Struct {
 					Cache: Each.Cache,
 
 					Ran: Each.Status == Status::Ran,
@@ -1272,7 +1272,7 @@ impl Report {
 			})
 			.collect();
 
-		crate::Performance::Metrics::Stage_Outcome_Savings(&Rows)
+		crate::Performance::Metrics::Stage::Outcome_Savings::Fn(&Rows)
 	}
 
 	/// Machine-readable projection of this report owner (`Build::Pipeline`
@@ -1332,7 +1332,7 @@ impl Report {
 			});
 
 			if let Some(Line) =
-				crate::Performance::Metrics::JSONL_Line("stage", Value)
+				crate::Performance::Metrics::Render::Line::Fn("stage", Value)
 			{
 				Out.push_str(&Line);
 
@@ -1351,7 +1351,7 @@ impl Report {
 		});
 
 		if let Some(Line) =
-			crate::Performance::Metrics::JSONL_Line("savings", Savings)
+			crate::Performance::Metrics::Render::Line::Fn("savings", Savings)
 		{
 			Out.push_str(&Line);
 
@@ -1359,7 +1359,7 @@ impl Report {
 		}
 
 		if let Some(Shard) = &self.Shard_Provenance {
-			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
+			if let Some(Line) = crate::Performance::Metrics::Render::Line::Fn(
 				"shard-provenance",
 				serde_json::json!({ "shard_provenance": Shard }),
 			) {
@@ -1370,7 +1370,7 @@ impl Report {
 		}
 
 		if let Some(Certificate) = &self.Certificate_Outcomes {
-			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
+			if let Some(Line) = crate::Performance::Metrics::Render::Line::Fn(
 				"certificate-outcomes",
 				serde_json::json!({ "certificate_outcomes": Certificate }),
 			) {
@@ -1680,7 +1680,7 @@ fn Run_Mode(
 		Certificate_Outcomes,
 	};
 
-	let _ = crate::Performance::Metrics::Emit_Pipeline(Root, &Report);
+	let _ = crate::Performance::Metrics::Emit::Pipeline::Fn(Root, &Report);
 
 	let _ = Hosted::Scan::Cache::Collect_After_Write(Root);
 
@@ -1781,7 +1781,7 @@ fn Run_Stages_Mode(
 		Certificate_Outcomes,
 	};
 
-	let _ = crate::Performance::Metrics::Emit_Pipeline(Root, &Report);
+	let _ = crate::Performance::Metrics::Emit::Pipeline::Fn(Root, &Report);
 
 	let _ = Hosted::Scan::Cache::Collect_After_Write(Root);
 

@@ -21,7 +21,7 @@
 //!
 //! ## Limits
 //!
-//! - Derivation only; the parent `SurfaceDescriptor::Fn` appends these rows
+//! - Derivation only; the parent `SurfaceDescriptor::Derive::Fn` appends these rows
 //!   before sorting and validation, and `CodegenTransport` emits the typed
 //!   projections and `Store::Derived::SurfaceDescriptor` rows.
 
@@ -30,7 +30,7 @@ pub fn Rows(Provenance: &str) -> Vec<Common::Surface::Descriptor::Struct> {
 	let mut Rows: Vec<Common::Surface::Descriptor::Struct> = Vec::new();
 
 	for Field in Common::Generated::ProductIdentity::Identity_Fields {
-		let mut Out = Base(
+		let mut Out = Base::Fn(
 			Kind::Enum::State,
 			Pattern::Enum::StateSnapshot,
 			"ProductIdentity",
@@ -87,7 +87,7 @@ pub fn Rows(Provenance: &str) -> Vec<Common::Surface::Descriptor::Struct> {
 			continue;
 		}
 
-		let mut Out = Base(
+		let mut Out = Base::Fn(
 			Kind::Enum::BuildDerivation,
 			Pattern::Enum::Derivation,
 			"EnvironmentInput",
@@ -141,4 +141,4 @@ pub fn Rows(Provenance: &str) -> Vec<Common::Surface::Descriptor::Struct> {
 
 use Common::Surface::{Kind, Pattern, State};
 
-use super::Base;
+use super::Row::Base;

@@ -6,7 +6,7 @@
 //!   `DeriveTransport::Transport::Fn`, validate it with
 //!   `Common::Transport::Manifest::Validate::Manifest`, project the canonical
 //!   canonical `Common::Notice::SurfaceDescriptor` (`Container<SurfaceKind>`)
-//!   rows through `DeriveTransport::Transport::Project::SurfaceDescriptor::Fn`
+//!   rows through `DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn`
 //!   (NoticeID + Body, including the SkyEvent, SwallowPolicy and DisablePolicy
 //!   policy rows formerly owned by DispatchGraph), emit the universal Graph
 //!   edges and type-shape catalog, and write each generated file through
@@ -18,7 +18,7 @@
 //!   `Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs`
 //!   and `Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts`; the
 //!   retired DispatchGraph projections are no longer emitted.
-//! - `MUST` refuse an unclassified route: `SurfaceDescriptor::Fn` errors on an
+//! - `MUST` refuse an unclassified route: `SurfaceDescriptor::Derive::Fn` errors on an
 //!   entry id outside the five classified families, so the build and the
 //!   `Codegen Transport --Check` gate fail instead of emitting a row without an
 //!   origin.
@@ -92,7 +92,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		})?;
 
 	let SurfaceRows =
-		::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
+		::DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn(
 			&Model, LandRoot,
 		)
 		.map_err(|Why| {
@@ -207,7 +207,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 				Material: Surface_Material.clone(),
 				Render: Box::new(|| {
 					let SurfaceRust =
-						::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderRust(
+						::DeriveTransport::Transport::Project::SurfaceDescriptor::Render::Rust::Fn(
 							&SurfaceRows,
 						)
 						.map_err(|Why| RuntimeErrorEnum::Manifest(format!("surface-descriptor: {Why}")))?;
@@ -228,7 +228,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 				Material: Surface_Material,
 				Render: Box::new(|| {
 					let SurfaceTs =
-						::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderTs(
+						::DeriveTransport::Transport::Project::SurfaceDescriptor::Render::TypeScript::Fn(
 							&SurfaceRows,
 						)
 						.map_err(|Why| RuntimeErrorEnum::Manifest(format!("surface-descriptor: {Why}")))?;
@@ -301,7 +301,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		);
 
 		let Derived =
-			::DeriveTransport::Transport::Project::SurfaceDescriptor::Derived_Rows(
+			::DeriveTransport::Transport::Project::SurfaceDescriptor::Store::DerivedRows::Fn(
 				&SurfaceRows,
 
 				&SurfaceMeasured,

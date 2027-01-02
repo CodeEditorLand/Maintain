@@ -56,5 +56,4 @@ pub mod Source;
 pub mod Validate;
 
 #[cfg(test)]
-#[path = "Tests.rs"]
 mod Tests;

@@ -19,7 +19,7 @@
 //!   upstream-fact/derived-row gap-register digest. A verified hit skips
 //!   evaluation and writing; non-`--Fix` runs and `Check` stay uncached and
 //!   read-only. `--Fix` decisions publish into
-//!   `Performance::Metrics::Documentation`.
+//!   `PerformanceDocumentation`.
 //! - Status vocabulary: section 1 status maps from the effective
 //!   `Derived.Surface` provider to the closed
 //!   `Common::Surface::State::Implementation` label; the legend, the coverage

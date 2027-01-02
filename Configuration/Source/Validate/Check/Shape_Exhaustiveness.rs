@@ -4,7 +4,7 @@
 //!
 //! - Derives the canonical `Common::Surface::Descriptor::Struct` rows through
 //!   `DeriveTransport::Transport::Fn` and
-//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Fn`, then checks
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn`, then checks
 //!   every canonical VS Code shape family has a descriptor row (fail closed):
 //!   `Store::Derived::MainThreadProtocol` shape members, transport manifest
 //!   entries and channels, generated `EffectClaims` rows,
@@ -23,7 +23,8 @@
 //! - Projection freshness: the generated
 //!   `Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs`
 //!   and `Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts` must
-//!   equal `RenderRust`/`RenderTs` of the derived rows when present; missing
+//!   equal `Render::Rust::Fn`/`Render::TypeScript::Fn` of the derived rows when
+//!   present; missing
 //!   files are an `Info` pending generation. Published
 //!   `Store::Derived::Container` rows must match the derived row ids and carry
 //!   the `Summary` measurement row when present.
@@ -56,7 +57,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	};
 
 	let Notice_Rows =
-		match ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
+		match ::DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn(
 			&Model, &Root,
 		) {
 			Ok(Rows) => Rows,
@@ -1141,7 +1142,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Ts_Path =
 		"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts";
 
-	let Rust_Text = match ::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderRust(&Notice_Rows) {
+	let Rust_Text = match ::DeriveTransport::Transport::Project::SurfaceDescriptor::Render::Rust::Fn(&Notice_Rows) {
 		Ok(Text) => Some(Text),
 
 		Err(Why) => {
@@ -1152,7 +1153,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	};
 
 	let Ts_Text =
-		match ::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderTs(
+		match ::DeriveTransport::Transport::Project::SurfaceDescriptor::Render::TypeScript::Fn(
 			&Notice_Rows,
 		) {
 			Ok(Text) => Some(Text),

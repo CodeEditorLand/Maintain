@@ -32,11 +32,11 @@
 //!   incremental checkpoint hit resumes without running the body; a full bypass
 //!   run records `Bypass=true`, `uncached`/`cache-disabled`, runs the body and
 //!   never overwrites the recorded checkpoint; JSON/JSONL and
-//!   `Performance::Metrics::Pipeline_Row` carry the same bypass and savings.
+//!   `Performance::Metrics::Pipeline::Row::Struct` carry the same bypass and savings.
 //! - `Report_Projects_Verification_Prune_And_Impact_Context`: additive
 //!   `verification_prune`/`impact` context attached with
 //!   `With_Verification_Prune`/`With_Impact` projects through JSON/JSONL and
-//!   `Performance::Metrics::Pipeline_Row` without changing existing keys.
+//!   `Performance::Metrics::Pipeline::Row::Struct` without changing existing keys.
 //! - `MUST` use temporary directories only, serialize every test and every
 //!   environment mutation through one guard, and restore every variable.
 
@@ -539,20 +539,20 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 
 	let Savings = Report.Cache_Savings();
 
-	let Expected = crate::Performance::Metrics::Stage_Outcome_Savings(&[
-		crate::Performance::Metrics::Stage_Outcome_Row {
+	let Expected = crate::Performance::Metrics::Stage::Outcome_Savings::Fn(&[
+		crate::Performance::Metrics::Stage::Outcome_Row::Struct {
 			Cache: Some(Hosted::Stage::Cache_Status::Hit),
 			Ran: false,
 			Resumed: true,
 			Failed: false,
 		},
-		crate::Performance::Metrics::Stage_Outcome_Row {
+		crate::Performance::Metrics::Stage::Outcome_Row::Struct {
 			Cache: None,
 			Ran: true,
 			Resumed: false,
 			Failed: false,
 		},
-		crate::Performance::Metrics::Stage_Outcome_Row {
+		crate::Performance::Metrics::Stage::Outcome_Row::Struct {
 			Cache: Some(Hosted::Stage::Cache_Status::Miss),
 			Ran: false,
 			Resumed: false,
@@ -759,7 +759,7 @@ fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
 
 	assert_eq!(Lines[1]["savings"]["uncached"], 1);
 
-	let Row = crate::Performance::Metrics::Pipeline_Row::From_Report(&Full);
+	let Row = crate::Performance::Metrics::Pipeline::Row::Struct::From_Report(&Full);
 
 	assert!(Row.Bypass);
 
@@ -844,7 +844,7 @@ fn Report_Projects_Verification_Prune_And_Impact_Context() {
 
 	assert_eq!(Lines[0]["impact"]["schema"], "Land.ImpactClosure/1");
 
-	let Row = crate::Performance::Metrics::Pipeline_Row::From_Report(&Report);
+	let Row = crate::Performance::Metrics::Pipeline::Row::Struct::From_Report(&Report);
 
 	assert_eq!(Row.Verification_Prune.as_ref(), Some(&Prune));
 

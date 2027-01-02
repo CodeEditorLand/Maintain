@@ -8,10 +8,10 @@
 //! - `Emits_The_Scenario_Schema_Artifact`: `Schema::JSON` emits the
 //!   `land.scenario-runner.schema/1` JSON Schema with the closed action
 //!   vocabulary.
-//! - `Runs_The_No_Launch_Selftest_Scenario`: `Runner::Run("runner-selftest")`
+//! - `Runs_The_No_Launch_Selftest_Scenario`: `Runner::Entry::Run::Fn("runner-selftest")`
 //!   passes three steps, skips one and finalizes a `PASS` report with the
 //!   external `land.scenario-runner.report/1` schema.
-//! - `Runs_The_Typed_Assertion_Negative_Control`: `Runner::Run(
+//! - `Runs_The_Typed_Assertion_Negative_Control`: `Runner::Entry::Run::Fn(
 //!   "runner-negative-control")` passes every step (wrong assertions and broken
 //!   conformance fixtures invert through `Expect = "fail"`) and records one
 //!   `land.verification.outcome/1` document per typed `assert` and
@@ -171,7 +171,7 @@ fn Runs_The_No_Launch_Selftest_Scenario() {
 	let Overrides: BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Result =
-		::Scenario::Runner::Run(&Root, "runner-selftest", false, &Overrides)
+		::Scenario::Runner::Entry::Run::Fn(&Root, "runner-selftest", false, &Overrides)
 			.expect("runner-selftest runs");
 
 	assert_eq!(Result.Report.Verdict, ::Scenario::Report::Verdict::Pass);
@@ -263,7 +263,7 @@ fn Runs_The_Typed_Assertion_Negative_Control() {
 
 	let Expected_Pass = Total - Expected_Fail;
 
-	let Result = ::Scenario::Runner::Run(
+	let Result = ::Scenario::Runner::Entry::Run::Fn(
 		&Root,
 		"runner-negative-control",
 		false,
@@ -1842,10 +1842,10 @@ fn Resolves_Versioned_Prettier_Manifest() {
 fn Resolves_Extension_Suite_Launch_Arguments() {
 	use std::path::{Path, PathBuf};
 
-	use ::Scenario::Runner::{
-		Extension_Suite_Arguments,
-		Extension_Suite_Rows,
-		Extension_Suite_Target_Root,
+	use ::Scenario::Runner::ExtensionSuite::{
+		Arguments,
+		Rows,
+		Target_Root,
 	};
 
 	let Manifest: serde_json::Value = serde_json::json!({
@@ -1887,11 +1887,11 @@ fn Resolves_Extension_Suite_Launch_Arguments() {
 		}
 	});
 
-	let Rows = Extension_Suite_Rows(&Manifest, &[]).expect("all suite rows");
+	let Rows = Rows::Fn(&Manifest, &[]).expect("all suite rows");
 
 	assert_eq!(Rows.len(), 2);
 
-	let Selected = Extension_Suite_Rows(
+	let Selected = Rows::Fn(
 		&Manifest,
 		&[String::from("vscode-api-tests/workspace-tests")],
 	)
@@ -1900,16 +1900,16 @@ fn Resolves_Extension_Suite_Launch_Arguments() {
 	assert_eq!(Selected.len(), 1);
 
 	assert!(
-		Extension_Suite_Rows(&Manifest, &[String::from("missing-suite")])
+		Rows::Fn(&Manifest, &[String::from("missing-suite")])
 			.is_err()
 	);
 
 	assert!(
-		Extension_Suite_Rows(&serde_json::json!({}), &[]).is_err(),
+		Rows::Fn(&serde_json::json!({}), &[]).is_err(),
 		"a manifest without extensions.suites is refused"
 	);
 
-	let Target_Root = Extension_Suite_Target_Root(Path::new(
+	let Target_Root = Target_Root::Fn(Path::new(
 		"C:/Stage/out/vs/land-test/manifest.json",
 	));
 
@@ -1919,7 +1919,7 @@ fn Resolves_Extension_Suite_Launch_Arguments() {
 
 	let User_Data = PathBuf::from("C:/Run/extensions/git/userdata");
 
-	let Git = Extension_Suite_Arguments(
+	let Git = Arguments::Fn(
 		&Rows[0],
 		&Target_Root,
 		Some(&Workspace),
@@ -1945,12 +1945,12 @@ fn Resolves_Extension_Suite_Launch_Arguments() {
 	);
 
 	assert!(
-		Extension_Suite_Arguments(&Rows[0], &Target_Root, None, None).is_err(),
+		Arguments::Fn(&Rows[0], &Target_Root, None, None).is_err(),
 		"a temporary workspace suite needs a workspace folder"
 	);
 
 	let Workspace_Arguments =
-		Extension_Suite_Arguments(&Rows[1], &Target_Root, None, None)
+		Arguments::Fn(&Rows[1], &Target_Root, None, None)
 			.expect("workspace suite arguments");
 
 	assert_eq!(
@@ -1969,7 +1969,7 @@ fn Resolves_Extension_Suite_Launch_Arguments() {
 	);
 
 	assert!(
-		Extension_Suite_Arguments(
+		Arguments::Fn(
 			&serde_json::json!({ "id": "x" }),
 			&Target_Root,
 			None,

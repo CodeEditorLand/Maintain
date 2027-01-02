@@ -15,8 +15,9 @@
 //!     rows in `Target/Knowledge.redb`.
 //!   - `contribution-registry`: `ContributionRegistry.rs` and
 //!     `ContributionRegistry.ts` equal a fresh
-//!     `Rest::Fact::Upstream::Contribution::Projection` derivation from the
-//!     current contribution, command, menu, keybinding and route rows.
+//!     `Rest::Fact::Upstream::Contribution::Projection::Store::Check::Fn`
+//!     derivation from the current contribution, command, menu, keybinding and
+//!     route rows.
 //!   - `configuration-model`: `ConfigurationModel.rs` equals a fresh
 //!     `Rest::Fact::Upstream::Contribution::ConfigurationModel` derivation from
 //!     the current contribution rows.
@@ -179,7 +180,7 @@ fn Check_Contribution_Registry(
 
 	let Rust_Committed = match Read({
 		let Eliminated: &str =
-			Rest::Fact::Upstream::Contribution::Projection::Rust_Artifact_Path;
+			Rest::Fact::Upstream::Contribution::Projection::Constant::Rust_Artifact_Path::Const;
 
 		Eliminated
 	}) {
@@ -193,7 +194,7 @@ fn Check_Contribution_Registry(
 	};
 
 	let TypeScript_Committed = match Read({
-		let Eliminated: &str = Rest::Fact::Upstream::Contribution::Projection::TypeScript_Artifact_Path;
+		let Eliminated: &str = Rest::Fact::Upstream::Contribution::Projection::Constant::TypeScript_Artifact_Path::Const;
 
 		Eliminated
 	}) {
@@ -206,7 +207,7 @@ fn Check_Contribution_Registry(
 		},
 	};
 
-	match Rest::Fact::Upstream::Contribution::Projection::Check(
+	match Rest::Fact::Upstream::Contribution::Projection::Store::Check::Fn(
 		&Store,
 		&Contributions,
 		&Rust_Committed,
@@ -354,7 +355,7 @@ mod Tests {
 		)
 		.expect("seed keybindings");
 
-		Rest::Fact::Upstream::Contribution::Projection::Write(
+		Rest::Fact::Upstream::Contribution::Projection::Store::Write::Fn(
 			&Root.join("Element/Mountain/Configuration/Generated"),
 			&Root.join("Element/Sky/Source/Generated"),
 			&Store,
@@ -379,7 +380,7 @@ mod Tests {
 
 		std::fs::write(
 			Root.join(
-				Rest::Fact::Upstream::Contribution::Projection::Rust_Artifact_Path,
+				Rest::Fact::Upstream::Contribution::Projection::Constant::Rust_Artifact_Path::Const,
 			),
 
 			"stale",

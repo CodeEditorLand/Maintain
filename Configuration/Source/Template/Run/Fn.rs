@@ -13,7 +13,7 @@
 //!   metadata digest, so only changed cards render; the index compares, writes
 //!   write-if-changed when not `DryRun` and records the verified file digest.
 //!   Index and card cache decisions publish into
-//!   `Performance::Metrics::Documentation`.
+//!   `PerformanceDocumentation`.
 //! - Folded projections (`NPMrc`, `Profiles`, `CargoConfig`, `TsconfigCheck`,
 //!   `Format::Exclusion`) always run; each owns its per-output semantic-digest
 //!   reuse.

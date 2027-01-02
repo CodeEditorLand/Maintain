@@ -14,7 +14,7 @@
 //!   stage version bumped only when manual rendering semantics change, never on
 //!   a package-version bump) and the configuration is the stage id and manual
 //!   root. Whole-tree and per-page/icon cache decisions publish into
-//!   `Performance::Metrics::Documentation`. A hit requires the recorded
+//!   `PerformanceDocumentation`. A hit requires the recorded
 //!   `Documentation/Manual` tree digest to match the current tree; the command
 //!   then returns `Ok(false)` without rendering or writing pages. On a
 //!   write-path miss the recorded directory output is restored from its
