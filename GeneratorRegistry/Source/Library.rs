@@ -679,19 +679,6 @@ pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
 			Owner: "Maintain",
 
 			Task: "task-115",
-		}
-		Emission_Exemption {
-			Source: "Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
-
-			Pattern: Emission_Pattern::Find,
-
-			Kind: Emission_Kind::RowLookup,
-
-			Reason: "Row-field lookup over derived protocol rows.",
-
-			Owner: "Maintain",
-
-			Task: "task-115",
 		},
 		Emission_Exemption {
 			Source: "Element/Maintain/CodegenProtocol/Source/Protocol/Fn.rs",
