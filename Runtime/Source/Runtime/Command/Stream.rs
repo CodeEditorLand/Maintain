@@ -239,7 +239,7 @@ pub fn Supervised(
 
 			Hosted::Process::Spawn::Live(
 				&Specification,
-				Hosted::Platform::Process::Policy::Owned,
+				Hosted::Platform::Process::Ownership::Policy::Enum::Owned,
 				None,
 			)
 		};

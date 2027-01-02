@@ -9,14 +9,14 @@
 //!   expected changed files; `Options` carries the fixture shape and seeded
 //!   content; `Dispose` (and `Drop`) removes the directory tree.
 //! - `Lease::Acquire(Name, Ports)`: refuses when any port already has a
-//!   listener (through `Hosted::Platform::Process::Listener_PIDs`), naming the
+//!   listener (through `Hosted::Platform::Process::Sweep::Listener_PIDs::Fn`), naming the
 //!   holder PIDs; it never kills an unowned holder.
 //! - `Lease::Record(PID, Grace)`: attaches an owned
-//!   `Hosted::Platform::Process::Lease` to the launched process and holds it in
+//!   `Hosted::Platform::Process::Ownership::Lease::Struct` to the launched process and holds it in
 //!   the process-wide registry under the lease name.
 //! - `Lease::Release()`: drops the named lease, which terminates the owned
 //!   tree; `Lease::Sweep_Stale(Port, Expected, Grace)` delegates the verified
-//!   stale-owner sweep to `Hosted::Platform::Process::Sweep_Listener`.
+//!   stale-owner sweep to `Hosted::Platform::Process::Sweep::Sweep_Listener::Fn`.
 //! - `Extension::Snapshot` / `Extension::Stage`: copy the real extension
 //!   directory into a run-scoped snapshot root and write the Rust-generated
 //!   conformance test extension into that root.
@@ -206,7 +206,7 @@ impl Lease {
 	/// Checks that every port is free of listeners and returns the lease.
 	pub fn Acquire(Name: &str, Ports: &[u16]) -> Result<Self, String> {
 		for Port in Ports {
-			let PIDs = Hosted::Platform::Process::Listener_PIDs(*Port);
+			let PIDs = Hosted::Platform::Process::Sweep::Listener_PIDs::Fn(*Port);
 
 			if !PIDs.is_empty() {
 				let Holders: Vec<String> =
@@ -230,11 +230,11 @@ impl Lease {
 
 	/// Attaches an owned lease to `PID` and holds it under the lease name.
 	pub fn Record(&self, PID: u32, Grace: Duration) -> Result<(), String> {
-		let _ = Hosted::Platform::Process::Registry::Hold(
+		let _ = Hosted::Platform::Process::Ownership::Registry::Hold::Fn(
 			&self.Name,
-			Hosted::Platform::Process::Lease::Attach(
+			Hosted::Platform::Process::Ownership::Lease::Struct::Attach(
 				PID,
-				Hosted::Platform::Process::Policy::Owned,
+				Hosted::Platform::Process::Ownership::Policy::Enum::Owned,
 				Grace,
 			)?,
 		);
@@ -244,18 +244,18 @@ impl Lease {
 
 	/// Drops the named lease, terminating its owned tree.
 	pub fn Release(&self) -> bool {
-		Hosted::Platform::Process::Registry::Release(&self.Name)
+		Hosted::Platform::Process::Ownership::Registry::Release::Fn(&self.Name)
 	}
 
 	/// Terminates only listeners verified as stale owners of `Port`.
 	pub fn Sweep_Stale(
 		Port: u16,
 
-		Expected: &Hosted::Platform::Process::Expected,
+		Expected: &Hosted::Platform::Process::Verify::Expected::Struct,
 
 		Grace: Duration,
-	) -> Hosted::Platform::Process::Sweep_Report {
-		Hosted::Platform::Process::Sweep_Listener(Port, Expected, Grace)
+	) -> Hosted::Platform::Process::Sweep::Sweep_Report::Struct {
+		Hosted::Platform::Process::Sweep::Sweep_Listener::Fn(Port, Expected, Grace)
 	}
 }
 

@@ -17,7 +17,7 @@
 //!   `Environment::Compose`, spawns `<package>/app/Mountain.exe` through
 //!   `Adapter::Process::Owned::Spawn` (which clears the inherited parent
 //!   environment, applies exactly that composed map and records the owned PID
-//!   under the shared `Hosted::Platform::Process::Registry`), waits for the
+//!   under the shared `Hosted::Platform::Process::Ownership::Registry`), waits for the
 //!   DebugREPL to report ready and for the CDP page target, and returns the
 //!   launch evidence.
 //! - `Launched`: the PID, package directory, executable path and SHA-256,

@@ -191,7 +191,7 @@ impl Owned {
 
 		let mut Child = Hosted::Process::Spawn::Live(
 			&Specification,
-			Hosted::Platform::Process::Policy::Owned,
+			Hosted::Platform::Process::Ownership::Policy::Enum::Owned,
 			None,
 		)
 		.map_err(|Error| format!("launch {}: {Error}", Program.display()))?;
@@ -267,7 +267,7 @@ impl Owned {
 
 	/// Whether the leased process is still alive.
 	pub fn Is_Alive(&self) -> bool {
-		Hosted::Platform::Process::Is_Alive(self.PID)
+		Hosted::Platform::Process::Native::Is_Alive::Fn(self.PID)
 	}
 
 	/// Terminates the whole tree and waits for the direct child.
@@ -295,7 +295,7 @@ impl Drop for Owned {
 }
 
 /// Whether a process is currently alive, through the shared owner.
-pub fn Is_Alive(PID: u32) -> bool { Hosted::Platform::Process::Is_Alive(PID) }
+pub fn Is_Alive(PID: u32) -> bool { Hosted::Platform::Process::Native::Is_Alive::Fn(PID) }
 
 /// Validates one Completed row: Status is required.
 pub fn Validate_Completed(Body: &Completed) -> Result<(), String> {

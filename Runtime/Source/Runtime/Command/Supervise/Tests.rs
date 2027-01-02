@@ -169,7 +169,7 @@ fn Supervises_A_Child_That_Exits_On_Its_Own() {
 
 		Hosted::Process::Spawn::Live(
 			&Specification,
-			Hosted::Platform::Process::Policy::Owned,
+			Hosted::Platform::Process::Ownership::Policy::Enum::Owned,
 			None,
 		)
 	};
