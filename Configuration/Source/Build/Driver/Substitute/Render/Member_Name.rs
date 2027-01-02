@@ -1,4 +1,4 @@
-//! # Build::Driver::Substitute::Render::Member_Name: The member's real name: when the extractor recorded a modifier word
+//! # Build::Driver::Substitute::Render::Member_Name: the member's real name when the extractor recorded a modifier word as the name
 
 /// The member's real name: when the extractor recorded a modifier word
 /// (`async`, `get`, ...) as the name, the name is the next identifier in the

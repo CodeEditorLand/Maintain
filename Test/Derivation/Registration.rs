@@ -5,25 +5,28 @@
 //! - `EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger`: every
 //!   `Codegen::Engine::Verb::Enum` variant is either in
 //!   `Codegen::Engine::All::Operations::Const` (the one list the build and the
-//!   `CodegenCheck` gate run) or in the explicit non-operation set (`Reconcile`
-//!   compares a Plan with an Export and generates nothing; `Profiles` outputs
-//!   are owned by the `Maintain.Template` ledger row). Every operation has
-//!   exactly one `Maintain.Codegen.<Name>` ledger row with the discovered
-//!   producer, gate `CodegenCheck` and an existing source file; no
-//!   `Maintain.Codegen.*` generator row exists without an operation.
+//!   `CodegenCheck` gate run) or in the non-operation set derived from the
+//!   `Registry::Codegen::Verbs::Fn()` rows whose `Operation_Order` is none
+//!   (`Reconcile` compares a Plan with an Export and generates nothing;
+//!   `Profiles` outputs are owned by the `Maintain.Template` ledger row). Every
+//!   operation has exactly one `Maintain.Codegen.<Name>` ledger row with the
+//!   expected producer (`Maintain` for `Contract`, `Maintain Codegen <Name>`
+//!   otherwise), a `CodegenCheck` or named Gate row and an existing source
+//!   file; no `Maintain.Codegen.*` generator row exists without an operation.
 //! - `DedicatedDomainVerbsAreRegisteredInCLI`: clap's command tree exposes
 //!   `Codegen`, `Derivations` and the dedicated domain verbs `DecisionPolicy`,
 //!   `StateAuthority`, `Ownership` and `WorkspaceTopology`.
-//! - `CodegenRegistryMatchesEnumOperationsAndHelp`: the hand-declared
-//!   `Codegen::Engine::Verb::Enum` variants, their `#[value(name)]` spellings
-//!   and doc-comment help equal `Registry::Codegen::Verbs::Fn()` in order, and
-//!   `Codegen::Engine::All::Operations::Const` equals
-//!   `Registry::Codegen::Operations::Fn()`.
-//! - `RegistryDrivesValidatorsGatesAndCLIVerbs`: `Validate::Registry::All`
-//!   projects `Registry::Validators::Fn()`, every derivation gate row has a
-//!   description, every `Registry::CLI_Verbs` spelling is a real clap
-//!   subcommand, and `Registry::Drift::Validate::Fn()` reports no findings.
-//!   `BuildOrderCheck` and `WorkspaceTopologyCheck` are root-needing gate rows.
+//! - The codegen verb enum, `Codegen::Engine::All::Operations::Const` and
+//!   `Registry::Codegen::Verbs::Fn()` derive from the one
+//!   `Define_Codegen_Verb_Table!` declaration (`Registry::Codegen::Table`), so
+//!   no hand-declared table-equality test remains; the operational
+//!   classification and ledger rows stay covered by the first test.
+//! - `RegistryDrivesValidatorsGatesAndCLIVerbs`:
+//!   `Registry::Derivation::Gates::Fn()` is non-empty with described
+//!   `BuildOrderCheck`, `WorkspaceTopologyCheck` and `PerformanceBudgetCheck`
+//!   root-needing rows, every `::GeneratorRegistry::CLI_Verbs()` spelling is a
+//!   real clap subcommand, and `Registry::Drift::Validate::Fn()` reports no
+//!   findings.
 //! - `MUST NOT` accept an unregistered generator or domain (the asserts above).
 //!
 //! ## Limits

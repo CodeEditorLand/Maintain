@@ -1,4 +1,4 @@
-//! # Test::Knowledge::SampledExtractorContract::Command::Command_Synthetic_Registration_Rows: A synthetic command module shows the extractor rows: string-literal
+//! # Test::Knowledge::SampledExtractorContract::Command::Command_Synthetic_Registration_Rows: a synthetic command module shows string-literal registrations read in order and unknown identities unresolved
 
 /// A synthetic command module shows the extractor rows: string-literal
 /// registrations and aliases are read in source order, an identifier identity

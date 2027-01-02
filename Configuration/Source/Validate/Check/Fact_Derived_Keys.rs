@@ -109,7 +109,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 			},
 		};
 
-		match Parse::Extract_Const_Literal_Count(&Text) {
+		match Parse::Rust::Const::Extract_Const_Literal_Count::Fn(&Text) {
 			Err(Error) => {
 				Report.Warn(
 					"fact-key consumer parse failed",

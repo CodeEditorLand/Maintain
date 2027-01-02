@@ -1,4 +1,4 @@
-//! # Build::Resolution::Route::Preset::Route_Of: The representative Wind route id of a shell variant, read from the
+//! # Build::Resolution::Route::Preset::Route_Of: the representative Wind route id of a shell variant from the reflected `RouteShell` rows
 
 /// The representative Wind route id of a shell variant, read from the
 /// reflected `Upstream::RouteShell` store rows (`Row.RouteID` looked up by

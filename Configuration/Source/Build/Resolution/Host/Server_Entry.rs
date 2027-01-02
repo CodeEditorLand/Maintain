@@ -1,4 +1,4 @@
-//! # Build::Resolution::Host::Server_Entry: The bundled `serve.js` resource path the server launcher probes
+//! # Build::Resolution::Host::Server_Entry: the bundled `serve.js` resource path the server launcher probes
 
 /// The bundled `serve.js` resource path the server launcher probes
 /// (`Server/Target/Microsoft/VSCode/serve.js`), taken from the `Tauri-Server`

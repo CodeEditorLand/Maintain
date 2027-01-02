@@ -1,9 +1,9 @@
-//! # Console::Machine: Handle `machine add <machine> <from> <event> <to> <guard>`, replacing a
+//! # Console::Machine: handle `machine add <machine> <from> <event> <to> <guard>`, replacing a transition with the same key
 //!
 //! ## Contract
 //!
-//! - `Fn`: Handle `machine add <machine> <from> <event> <to> <guard>`,
-//!   replacing a
+//! - `Fn`: handle `machine add <machine> <from> <event> <to> <guard>`,
+//!   replacing a transition with the same key.
 //!
 //! ## Limits
 //!

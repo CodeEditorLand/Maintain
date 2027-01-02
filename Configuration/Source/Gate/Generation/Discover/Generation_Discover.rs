@@ -1,4 +1,4 @@
-//! # Gate::Generation::Discover::Generation_Discover: Discover every generator, derivation artifact and build script the tree declares:
+//! # Gate::Generation::Discover::Generation_Discover: discover every generator, derivation artifact and build script the tree declares
 //!
 //! ## Contract
 //!

@@ -26,9 +26,14 @@
 //! - External programs (`rustfmt`, `prettier`, shell and Python formatters)
 //!   write files themselves; the post-pass `Scan::Targets` re-check refuses on
 //!   structural damage but cannot roll back a file already rewritten by an
-//!   external program. Native rules refuse before writing via `Integrity::Guard`;
-//!   a bounded pre-buffer/restore around external writes remains an owner
-//!   follow-up.
+//!   external program. Native rules refuse before writing via `Integrity::Guard`.
+//! - Pre-buffer/restore decision (deferred): snapshot the bytes of parser-scanned
+//!   targets into a bounded buffer before `External::Fn` and restore them when
+//!   the post-scan refuses. Not implemented in this pass: external programs also
+//!   rewrite shell/Python/Markdown targets that `Scan::Targets` does not parse,
+//!   and an external process can still write files outside the target list, so a
+//!   restore would only cover the parsed subset and needs an owner memory/lock
+//!   budget decision first (recorded as the external-formatter restore follow-up).
 //!
 //! Because: the order is the ported one; a program that reads a file with a
 //! carriage return may write it back, so line endings are normalised first,

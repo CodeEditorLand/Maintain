@@ -1,4 +1,4 @@
-//! # Script::Release::Sign::Host::MacOS: The macOS signing flow: entitlements, Air copy, `xattr`, `codesign` and
+//! # Script::Release::Sign::Host::MacOS: the macOS signing flow: entitlements, Air copy, `xattr`, `codesign` and verification
 
 /// The macOS signing flow: entitlements, Air copy, `xattr`, `codesign` and
 /// verification.

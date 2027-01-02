@@ -1,4 +1,4 @@
-//! # Gate::Generation::Check::Generation_Registry_Check: The generation registry check: every discovered generator, derivation artifact and Element build script appears once with
+//! # Gate::Generation::Check::Generation_Registry_Check: the generation registry check: every discovered generator, derivation artifact and Element build script appears once with existing source and metadata
 //!
 //! ## Contract
 //!

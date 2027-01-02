@@ -1,4 +1,4 @@
-//! # Test::Substitute::Plan::every_substitute_hook_has_a_handler_arm: Assert every substitute hook resolves to a handler and a one-step plan
+//! # Test::Substitute::Plan::every_substitute_hook_has_a_handler_arm: assert every substitute hook resolves to a handler and a one-step plan reaches it
 
 /// Assert every substitute hook resolves to a handler and a one-step plan
 /// reaches that handler through the runner, while `retire` and unknown hooks

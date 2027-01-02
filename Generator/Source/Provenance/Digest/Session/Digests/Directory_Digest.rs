@@ -1,7 +1,7 @@
 //! # Provenance::Digest::Session::Digests::Directory_Digest: memoized directory digest
 
 impl<'a> super::super::Struct<'a> {
-	pub(in crate::Provenance::Digest::Session)  fn Directory_Digest(&self, Full: &Path) -> Option<(String, u64)> {
+	pub(in crate::Provenance::Digest::Session) fn Directory_Digest(&self, Full: &Path) -> Option<(String, u64)> {
 		let Key = Full.to_string_lossy().into_owned();
 
 		if let Some(Found) = Lock(&self.Directories).get(&Key) {

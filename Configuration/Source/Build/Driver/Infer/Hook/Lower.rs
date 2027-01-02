@@ -1,4 +1,4 @@
-//! # Build::Driver::Infer::Hook::Lower: The `lower` hook: derive the `Editor` plan from the pinned source
+//! # Build::Driver::Infer::Hook::Lower: the `lower` hook: derive the `Editor` plan from the pinned source, ingest it and digest it
 
 /// The `lower` hook: derive the `Editor` plan from the pinned source
 /// (`vs/editor/common/core/position.ts` -> `Position`) with

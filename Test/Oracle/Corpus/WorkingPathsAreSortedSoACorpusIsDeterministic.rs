@@ -1,4 +1,4 @@
-//! # Test::Oracle::Corpus::WorkingPathsAreSortedSoACorpusIsDeterministic: Assert source paths are returned in sorted order regardless of filesystem
+//! # Test::Oracle::Corpus::WorkingPathsAreSortedSoACorpusIsDeterministic: assert source paths are returned in sorted order regardless of filesystem traversal order
 
 /// Assert source paths are returned in sorted order regardless of filesystem
 /// traversal order.

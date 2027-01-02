@@ -1,4 +1,4 @@
-//! # ContributionGraph::DCE::Render: the typed Rust liveness table Rest compiles in
+//! # ContributionGraph::DCE::Render: render the typed Rust liveness table `ContributionLiveness.rs` Rest compiles in
 //!
 //! ## Contract
 //!

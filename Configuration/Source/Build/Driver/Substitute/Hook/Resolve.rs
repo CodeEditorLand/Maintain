@@ -1,4 +1,4 @@
-//! # Build::Driver::Substitute::Hook::Resolve: The `resolve` hook: digest the service row with its boundary holes and
+//! # Build::Driver::Substitute::Hook::Resolve: the `resolve` hook: digest the service row with its boundary holes and consumer mix
 
 /// The `resolve` hook: digest the service row with its boundary holes and
 /// consumer mix.

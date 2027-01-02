@@ -1,9 +1,9 @@
-//! # Gate::Check::Surface::Track_Model_Check: The committed `Configuration/Generated/Rest/TrackModel.rs` equals a fresh
+//! # Gate::Check::Surface::Track_Model_Check: the committed `TrackModel.rs` equals a fresh `Lower::Track` derivation
 //!
 //! ## Contract
 //!
-//! - `Fn`: The committed `Configuration/Generated/Rest/TrackModel.rs` equals a
-//!   fresh
+//! - `Fn`: the committed `TrackModel.rs` equals a fresh `Lower::Track`
+//!   derivation.
 //!
 //! ## Limits
 //!

@@ -1,8 +1,9 @@
-//! # DeriveEditor::Editor::Extract::Type::Collapse: The carried type one reference name denotes, applying the interface
+//! # DeriveEditor::Editor::Extract::Type::Collapse: the carried type one reference name denotes, applying the interface collapse
 //!
 //! ## Contract
 //!
-//! - `Fn`: The carried type one reference name denotes, applying the interface
+//! - `Fn`: the carried type one reference name denotes, applying the
+//!   interface collapse.
 //!
 //! ## Limits
 //!

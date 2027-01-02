@@ -1,4 +1,4 @@
-//! # Build::Driver::Procedure::Finish: Persist the folded steps, refresh derived tables, settle a fully ran plan
+//! # Build::Driver::Procedure::Finish: persist the folded steps, settle a fully ran plan under one receipt and refresh the keys
 
 /// Persist the folded steps, refresh derived tables, settle a fully ran plan
 /// under one receipt, append the reduction and refresh keys; returns the

@@ -1,4 +1,4 @@
-//! # Test::Oracle::Member::FiveParameterOperationKeepsEveryParameterAndItsText: Assert a five-parameter method keeps every parameter name, optionality and
+//! # Test::Oracle::Member::FiveParameterOperationKeepsEveryParameterAndItsText: assert a five-parameter method keeps every parameter name, optionality and type text
 
 /// Assert a five-parameter method keeps every parameter name, optionality and
 /// type text.

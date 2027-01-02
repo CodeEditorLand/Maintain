@@ -1,4 +1,4 @@
-//! # Build::Resolution::Route::Preset::Shell_Routes: The shell -> representative Wind route id pairs from the reflected fact
+//! # Build::Resolution::Route::Preset::Shell_Routes: the shell to representative Wind route id pairs from the reflected fact
 
 /// The shell -> representative Wind route id pairs from the reflected fact
 /// (the one canonical fallback table `Common::Domain::RouteShell::Fallback`

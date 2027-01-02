@@ -1,4 +1,4 @@
-//! # Test::Infer::Plan::every_infer_hook_has_a_handler_arm: Assert every declared infer hook resolves to a handler and a one-step plan
+//! # Test::Infer::Plan::every_infer_hook_has_a_handler_arm: assert every declared infer hook resolves to a handler and a one-step plan reaches it
 
 /// Assert every declared infer hook resolves to a handler and a one-step plan
 /// reaches that handler through the runner, while `retire` and an unknown

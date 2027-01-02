@@ -1,4 +1,4 @@
-//! # Build::Driver::CLI::Compile::Compile_Wind: Compile Wind (Rest compile + tsc) so its `Target/IPC` tables are current
+//! # Build::Driver::CLI::Compile::Compile_Wind: compile Wind (Rest compile + tsc) so its `Target/IPC` tables are current before any consumer (Rest tree, polyfill bundle) reads them
 //!
 //! ## Contract
 //!

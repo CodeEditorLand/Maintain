@@ -1,3 +1,5 @@
+//! # ToolsCore::BuildConfig::Tests: unit tests for the Cargo and Tauri build-configuration invariants
+//!
 //! Unit tests for `ToolsCore::BuildConfig`.
 
 use std::path::{Path, PathBuf};

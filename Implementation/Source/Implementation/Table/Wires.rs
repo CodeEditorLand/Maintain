@@ -1,9 +1,9 @@
-//! # Implementation::Table::Wires: Read the string literals of one macro invocation, optionally filtered by
+//! # Implementation::Table::Wires: read the string literals of one macro invocation, optionally filtered by prefix
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read the string literals of one macro invocation, optionally
-//!   filtered by
+//! - `Fn`: read the string literals of one macro invocation, optionally
+//!   filtered by prefix.
 //!
 //! ## Limits
 //!

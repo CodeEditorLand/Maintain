@@ -5,7 +5,7 @@
 #[test]
 fn generated_descriptors_parse_with_unique_names_resolved_bases_and_route_features()
  {
-	let Entries = Parse::Extract_Descriptor_Entries(&Read(
+	let Entries = Parse::Rust::Extract_Descriptor_Entries::Fn(&Read(
 		".config/land/generated/Profile_Descriptors.rs",
 	))
 	.expect("syn parses descriptors");

@@ -1,8 +1,9 @@
-//! # Console::Claims: The claims in the store, grouped by the Element that holds them:
+//! # Console::Claims: the claims in the store, grouped by the Element that holds them: (Element, [(From, Kind, Variant)])
 //!
 //! ## Contract
 //!
-//! - `Fn`: The claims in the store, grouped by the Element that holds them:
+//! - `Fn`: the claims in the store, grouped by the Element that holds them:
+//!   (Element, [(From, Kind, Variant)]).
 //!
 //! ## Limits
 //!

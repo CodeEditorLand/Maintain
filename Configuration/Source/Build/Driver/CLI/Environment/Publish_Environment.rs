@@ -1,4 +1,4 @@
-//! # Build::Driver::CLI::Environment::Publish_Environment: Fold the Rest tree digest and the Rest-bundle request cache key into the
+//! # Build::Driver::CLI::Environment::Publish_Environment: fold the Rest tree digest and the Rest-bundle request cache key into `Increment` and publish the provider-owned globals
 
 /// Fold the Rest tree digest and the Rest-bundle request cache key into the
 /// raw `Increment`, then publish the provider-owned `__INCREMENT__`, `__DEV__`,

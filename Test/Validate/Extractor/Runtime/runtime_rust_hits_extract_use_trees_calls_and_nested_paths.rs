@@ -3,7 +3,7 @@
 /// Runtime Rust hits extract use trees calls and nested paths.
 #[test]
 fn runtime_rust_hits_extract_use_trees_calls_and_nested_paths() {
-	let Hits = Parse::Extract_Runtime_Rust_Hits(
+	let Hits = Parse::Rust::Runtime::Extract_Runtime_Rust_Hits::Fn(
 		r#"use Rest::Transpile::Helper;
 use Syntactic::Parse;
 

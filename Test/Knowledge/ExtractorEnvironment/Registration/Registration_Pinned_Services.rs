@@ -1,4 +1,4 @@
-//! # Test::Knowledge::ExtractorEnvironment::Registration::Registration_Pinned_Services: The pinned service modules yield their registrations and their bindings;
+//! # Test::Knowledge::ExtractorEnvironment::Registration::Registration_Pinned_Services: the pinned service modules yield registrations and bindings; telemetry `if`-block calls count as missing candidates
 
 /// The pinned service modules yield their registrations and their bindings;
 /// the `services.set` calls inside the telemetry `if` block are counted as

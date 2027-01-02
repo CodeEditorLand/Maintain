@@ -1,4 +1,4 @@
-//! # Build::Driver::CLI::Producer::Rest_Producer: The producer side of the `Rest/Tree` junction: the one place that knows how
+//! # Build::Driver::CLI::Producer::Rest_Producer: the producer side of the `Rest/Tree` junction: the one place that knows how the tree is made
 
 /// The producer side of the `Rest/Tree` junction: the one place that knows how
 /// the tree is made.

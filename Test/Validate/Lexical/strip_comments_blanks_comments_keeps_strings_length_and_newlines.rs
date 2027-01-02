@@ -12,7 +12,7 @@ fn strip_comments_blanks_comments_keeps_strings_length_and_newlines() {
 	]
 	.join("\n");
 
-	let Stripped = Parse::Strip_Comments(&Source);
+	let Stripped = Parse::Lexical::Strip_Comments::Fn(&Source);
 
 	assert_eq!(Stripped.len(), Source.len());
 

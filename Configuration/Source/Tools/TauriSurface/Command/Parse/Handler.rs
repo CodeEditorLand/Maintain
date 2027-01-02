@@ -12,7 +12,7 @@
 /// Parse the `generate_handler![...]` block into handler entries.
 ///
 /// Uses the one shared syn parser
-/// (`ValidateModel::Parse::Extract_Generate_Handler`) for Rust that parses; the
+/// (`ValidateModel::Parse::Rust::Handler::Extract_Generate_Handler::Fn`) for Rust that parses; the
 /// regex fallback below keeps the historical behaviour when `syn::parse_file`
 /// refuses a source.
 ///
@@ -22,7 +22,7 @@
 /// entry that is not a Rust function path.
 pub fn Fn(Source: &str) -> Result<Vec<HandlerEntry>, String> {
 	if let Ok(Some(Shared)) =
-		::ValidateModel::Parse::Extract_Generate_Handler(Source)
+		::ValidateModel::Parse::Rust::Handler::Extract_Generate_Handler::Fn(Source)
 	{
 		return Ok(Shared
 			.Entries

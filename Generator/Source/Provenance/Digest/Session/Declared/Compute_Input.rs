@@ -1,7 +1,7 @@
 //! # Provenance::Digest::Session::Declared::Compute_Input: classify and digest one declared input
 
 impl<'a> super::super::Struct<'a> {
-	pub(in crate::Provenance::Digest::Session)  fn Compute_Input(
+	pub(in crate::Provenance::Digest::Session) fn Compute_Input(
 		&self,
 
 		Path: &str,

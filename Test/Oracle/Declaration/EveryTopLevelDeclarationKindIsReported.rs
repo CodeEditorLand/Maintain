@@ -1,4 +1,4 @@
-//! # Test::Oracle::Declaration::EveryTopLevelDeclarationKindIsReported: Assert every top-level declaration kind is reported with schema, status,
+//! # Test::Oracle::Declaration::EveryTopLevelDeclarationKindIsReported: assert every top-level declaration kind is reported with schema, status, language and source digest
 
 /// Assert every top-level declaration kind is reported with schema, status,
 /// language and source digest.

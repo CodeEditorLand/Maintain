@@ -1,4 +1,4 @@
-//! # Test::Knowledge::ExtractorEnvironment::Runtime::Runtime_Pinned_Cache: The pinned SideCar cache yields every key, sorted by architecture and
+//! # Test::Knowledge::ExtractorEnvironment::Runtime::Runtime_Pinned_Cache: the pinned SideCar cache yields every key, sorted by architecture and major, with the `v` prefix stripped
 
 /// The pinned SideCar cache yields every key, sorted by architecture and
 /// major, with the `v` prefix stripped.

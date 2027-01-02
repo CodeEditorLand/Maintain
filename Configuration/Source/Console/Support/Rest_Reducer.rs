@@ -1,8 +1,9 @@
-//! # Console::Rest_Reducer: Run a Rest reducer through the Rest binary, which links Rest's own
+//! # Console::Rest_Reducer: run a Rest reducer through the Rest binary, which links Rest's own handlers
 //!
 //! ## Contract
 //!
-//! - `Fn`: Run a Rest reducer through the Rest binary, which links Rest's own
+//! - `Fn`: run a Rest reducer through the Rest binary, which links Rest's own
+//!   handlers.
 //!
 //! ## Limits
 //!

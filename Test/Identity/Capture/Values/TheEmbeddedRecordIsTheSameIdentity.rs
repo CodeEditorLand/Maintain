@@ -1,4 +1,4 @@
-//! # Test::Identity::Capture::Values::TheEmbeddedRecordIsTheSameIdentity: Assert the embedded version record round-trips and matches its build key
+//! # Test::Identity::Capture::Values::TheEmbeddedRecordIsTheSameIdentity: assert the embedded version record round-trips and matches its build key and version projection
 
 /// Assert the embedded version record round-trips and matches its build key
 /// and version projection.

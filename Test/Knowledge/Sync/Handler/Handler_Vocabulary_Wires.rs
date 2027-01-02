@@ -1,4 +1,4 @@
-//! # Test::Knowledge::Sync::Handler::Handler_Vocabulary_Wires: An ARRT handler row resolves to the real IPC vocabulary wire when its
+//! # Test::Knowledge::Sync::Handler::Handler_Vocabulary_Wires: an ARRT handler row resolves to the real IPC vocabulary wire when its normalised module name matches
 
 /// An ARRT handler row resolves to the real IPC vocabulary wire when its
 /// normalised module name matches, including acronym spellings, and falls

@@ -1,4 +1,4 @@
-//! # Test::Knowledge::Sync::Helper::Sky_Option_Helper_And_Suffix_Narrowing: A helper returning `Option<(&str, Value)>` with `Some((Const, ...))` match
+//! # Test::Knowledge::Sync::Helper::Sky_Option_Helper_And_Suffix_Narrowing: an `Option`-returning helper resolves through `?` and a dynamic `format!` prefix narrows to suffix literals
 
 /// A helper returning `Option<(&str, Value)>` with `Some((Const, ...))` match
 /// arms resolves through `?`, and a dynamic `format!` prefix narrows to the

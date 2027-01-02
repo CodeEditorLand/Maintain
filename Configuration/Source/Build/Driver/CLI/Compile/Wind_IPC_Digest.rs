@@ -1,4 +1,4 @@
-//! # Build::Driver::CLI::Compile::Wind_IPC_Digest: Digest of Wind's compiled IPC tables: the Rest tree marker keys on it so a
+//! # Build::Driver::CLI::Compile::Wind_IPC_Digest: digest of Wind's compiled IPC tables: the Rest tree marker keys on it so a channel-registry change rebuilds the tree
 //!
 //! ## Contract
 //!

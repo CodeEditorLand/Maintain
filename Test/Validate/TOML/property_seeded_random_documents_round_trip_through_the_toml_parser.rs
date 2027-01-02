@@ -121,7 +121,7 @@ fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
 
 			let Text = format!("{}\n", Lines.join("\n"));
 
-			let Parsed = Parse::TOML(&Text, &format!("seed {Seed}"))
+			let Parsed = Parse::TOML::TOML::Fn(&Text, &format!("seed {Seed}"))
 				.expect("round-trip parses");
 
 			for (Table_Name, Rows) in &Expected {

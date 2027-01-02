@@ -64,7 +64,7 @@ fn property_strip_comments_preserves_length_and_newline_count() {
 
 		let Source = Parts.join("\n");
 
-		let Stripped = Parse::Strip_Comments(&Source);
+		let Stripped = Parse::Lexical::Strip_Comments::Fn(&Source);
 
 		assert_eq!(Stripped.len(), Source.len());
 

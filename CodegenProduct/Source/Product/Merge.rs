@@ -1,4 +1,4 @@
-//! # CodegenProduct::Product::Merge: merge the `Product*` variables in
+//! # CodegenProduct::Product::Merge: merge the `Product*` variables into `product.json` and derive `extensionEnabledApiProposals`
 //!
 //! ## Contract
 //!

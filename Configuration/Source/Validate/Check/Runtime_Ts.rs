@@ -97,7 +97,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	if Is_File(&Root_Cargo_Path) {
 		match Read_Text(&Root_Cargo_Path) {
 			Ok(Text) => {
-				match Parse::TOML(&Text, "Cargo.toml") {
+				match Parse::TOML::TOML::Fn(&Text, "Cargo.toml") {
 					Ok(Value) => Root_Cargo = Some(Value),
 
 					Err(Error) => Report.Error("parse Cargo.toml", &Error),
@@ -155,7 +155,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 			continue;
 		};
 
-		let Manifest = match Parse::TOML(&Text, &format!("{Member}/Cargo.toml"))
+		let Manifest = match Parse::TOML::TOML::Fn(&Text, &format!("{Member}/Cargo.toml"))
 		{
 			Ok(Value) => Value,
 
@@ -347,7 +347,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 		let Scan = match Read_Text(File) {
 			Ok(Text) => {
-				Some(match Parse::Extract_Runtime_Rust_Hits(&Text) {
+				Some(match Parse::Rust::Runtime::Extract_Runtime_Rust_Hits::Fn(&Text) {
 					Ok(Hits) => {
 						Ok(Hits
 							.into_iter()
@@ -389,7 +389,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 				match Read_Text(File) {
 					Ok(Text) => {
-						Some(match Parse::Extract_Runtime_Rust_Hits(&Text) {
+						Some(match Parse::Rust::Runtime::Extract_Runtime_Rust_Hits::Fn(&Text) {
 							Ok(Hits) => {
 								Ok(Hits
 									.into_iter()
@@ -531,7 +531,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 						let (Parse_Text, Parse_Path) = match Is_Astro(File) {
 							true => {
 								(
-									Parse::Astro_Masked(&Text),
+									Parse::Lexical::Astro_Masked::Fn(&Text),
 									String::from("AstroFile.ts"),
 								)
 							},
@@ -540,7 +540,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 						};
 
 						Some(
-							match Parse::Extract_Runtime_Ts_Hits(
+							match Parse::TypeScript::Runtime::Extract_Runtime_Ts_Hits::Fn(
 								&Parse_Text,
 								&Parse_Path,
 							) {
@@ -588,7 +588,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 							{
 								true => {
 									(
-										Parse::Astro_Masked(&Text),
+										Parse::Lexical::Astro_Masked::Fn(&Text),
 										String::from("AstroFile.ts"),
 									)
 								},
@@ -597,7 +597,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 							};
 
 							Some(
-								match Parse::Extract_Runtime_Ts_Hits(
+								match Parse::TypeScript::Runtime::Extract_Runtime_Ts_Hits::Fn(
 									&Parse_Text,
 									&Parse_Path,
 								) {

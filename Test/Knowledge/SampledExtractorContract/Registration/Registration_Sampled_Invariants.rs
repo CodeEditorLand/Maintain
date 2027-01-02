@@ -1,4 +1,4 @@
-//! # Test::Knowledge::SampledExtractorContract::Registration::Registration_Sampled_Invariants: Sampled `services.set` / `registerSingleton` contract: the receipt invariant
+//! # Test::Knowledge::SampledExtractorContract::Registration::Registration_Sampled_Invariants: sampled `services.set` / `registerSingleton` contract: the receipt invariant holds and every recognized binding is counted as a candidate
 
 /// Sampled `services.set` / `registerSingleton` contract: the receipt invariant
 /// holds and every recognized binding is counted as a candidate.

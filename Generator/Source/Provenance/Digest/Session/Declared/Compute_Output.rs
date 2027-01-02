@@ -1,7 +1,7 @@
 //! # Provenance::Digest::Session::Declared::Compute_Output: classify and digest one declared output
 
 impl<'a> super::super::Struct<'a> {
-	pub(in crate::Provenance::Digest::Session)  fn Compute_Output(
+	pub(in crate::Provenance::Digest::Session) fn Compute_Output(
 		&self,
 
 		Declared: &str,

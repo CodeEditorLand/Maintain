@@ -1,9 +1,9 @@
-//! # Gate::Generation::Check::Generation_Collision_Check: The generation collision check: one producer per output path or section;
+//! # Gate::Generation::Check::Generation_Collision_Check: the generation collision check: one producer per output path or section; report-mode findings are validated but do not fail the check
 //!
 //! ## Contract
 //!
-//! - `Fn`: The generation collision check: one producer per output path or
-//!   section;
+//! - `Fn`: the generation collision check: one producer per output path or
+//!   section; report-mode findings are validated but do not fail the check.
 //!
 //! ## Limits
 //!

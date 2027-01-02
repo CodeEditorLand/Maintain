@@ -8,18 +8,21 @@
 //!   policy source into the derivation source digest, derive and gate the arm
 //!   tables (`Derive::Fn`), render `ILanguageFeaturesService.rs`
 //!   (`Render::Map`) and write it through
-//!   `Generator::Codegen::Engine::Emit::Skip::Fn` only when bytes differ and
-//!   `DryRun` is false.
-//! - The map probes the shared `Hosted::Stage::Cache` through `Emit::Skip::Fn`
-//!   with the canonical facts/ProviderType/policy material (the serialized
-//!   schema and protocol fact digests, the `ProviderType_Source` file digest
-//!   and the `Policy::Path` source digest), its renderer identity/version and
-//!   the generator producer before rendering; a hit whose existing output still
-//!   has its recorded SHA-256 skips rendering and writing, and a miss renders,
-//!   writes through the one write stage and records the pre-render marker on a
-//!   real run.
-//! - `MUST NOT` write in a dry run (mechanism: `Emit::Skip::Fn` receives
-//!   `DryRun` and `Ticket::Record` is a no-op on a dry run).
+//!   `Generator::Codegen::Engine::Emit::Skip::Verbatim` only when bytes differ
+//!   and `DryRun` is false. The renderer's plain `// #` module header carries
+//!   the provenance banner because the artifact is an `include!` fragment.
+//! - The map probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Verbatim` with the canonical facts/ProviderType/policy
+//!   material (the serialized schema and protocol fact digests, the
+//!   `ProviderType_Source` file digest and the `Policy::Path` source digest),
+//!   its renderer identity/version and the generator producer before rendering;
+//!   a hit whose existing output still has its recorded SHA-256 skips rendering
+//!   and writing, and a miss renders, writes the verbatim artifact through the
+//!   hosted changed-write path and records the pre-render marker on a real
+//!   run.
+//! - `MUST NOT` write in a dry run (mechanism: `Emit::Skip::Verbatim` receives
+//!   `DryRun` and compares without writing, and `Ticket::Record` is a no-op on a
+//!   dry run).
 //! - Refuses an unreadable fact or ProviderType source, an invalid policy row,
 //!   a naming-gate violation and a write failure as `Enum::Manifest`.
 //!
@@ -30,7 +33,7 @@
 //! - Does not touch the surface table, contract, module index or RPC outputs;
 //!   `CodegenTransport::Output::Transport::SurfaceDescriptor` and
 //!   `CodegenProtocol::Protocol` own those.
-//! - Single output stays on shared `Emit::Skip::Fn`/`Emit::Write`; the
+//! - Single output stays on shared `Emit::Skip::Verbatim`; the
 //!   TokenStream renderer is intentionally serial because
 //!   `proc_macro2::TokenStream` is `!Send`/`!Sync`.
 
@@ -114,17 +117,18 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		Policy_Digest.as_str(),
 	]);
 
-	let Emitted = Emit::Skip::Fn(
+	let Changed = Emit::Skip::Verbatim(
 		LandRoot,
 		&LandRoot.join(Constants::Target),
 		Constants::Producer,
 		"Codegen::Generator::LanguageFeatureSurface::Render::Map/3",
 		&Material,
 		DryRun,
-		|| Ok(super::Render::Map(&Derived).into_bytes()),
+		"language-feature surface projection",
+		|| super::Render::Map(&Derived),
 	)?;
 
-	Ok(Emitted.Changed)
+	Ok(Changed)
 }
 
 use std::path::Path;

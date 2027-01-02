@@ -1,7 +1,7 @@
 //! # Provenance::Digest::Session::Certificate::Certificate_Row_State: current state, digest and bytes of one certificate row
 
 impl<'a> super::super::Struct<'a> {
-	pub(in crate::Provenance::Digest::Session)  fn Certificate_Row_State(
+	pub(in crate::Provenance::Digest::Session) fn Certificate_Row_State(
 		&self,
 
 		Certificate: &Hosted::Derivation::Certificate,

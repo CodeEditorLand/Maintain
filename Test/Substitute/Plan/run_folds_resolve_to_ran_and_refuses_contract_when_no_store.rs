@@ -1,4 +1,4 @@
-//! # Test::Substitute::Plan::run_folds_resolve_to_ran_and_refuses_contract_when_no_store: Assert `Run` marks `resolve` `Ran`, refuses `contract` by name without a
+//! # Test::Substitute::Plan::run_folds_resolve_to_ran_and_refuses_contract_when_no_store: assert `Run` marks `resolve` `Ran`, refuses `contract` by name without a store and leaves later steps `Pending`
 
 /// Assert `Run` marks `resolve` `Ran`, refuses `contract` by name without a
 /// store and leaves later steps `Pending`.

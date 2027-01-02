@@ -1,4 +1,4 @@
-//! # Build::Driver::Export::Contract::Context: The inputs one export handler reads: the profile, the knowledge store path,
+//! # Build::Driver::Export::Contract::Context: the inputs one export handler reads: profile, plan, knowledge store, rows, root, program, environment, config and arguments
 
 /// The inputs one export handler reads: the profile, the resolved build plan,
 /// the knowledge store path, the two pure rows the first two hooks digest, the

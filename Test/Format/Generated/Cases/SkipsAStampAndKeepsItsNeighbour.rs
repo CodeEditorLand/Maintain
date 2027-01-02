@@ -1,4 +1,4 @@
-//! # Test::Format::Generated::Cases::SkipsAStampAndKeepsItsNeighbour: Assert the walk keeps the hand-written files and drops both stamped
+//! # Test::Format::Generated::Cases::SkipsAStampAndKeepsItsNeighbour: assert the walk keeps the hand-written files and drops both stamped projections, comparing target paths as a set
 
 use std::{
 	fs,

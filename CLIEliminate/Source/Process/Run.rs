@@ -1,36 +1,33 @@
-//! # CLIEliminate::Process::Run: walk the tree and rewrite it
+//! # CLIEliminate::Process::Run: walk the tree, propagate promoted async callers and rewrite it
 //!
 //! ## Contract
 //!
 //! - `Fn(Root:&Path, Pattern:&str, Options:&Options::Struct) ->
 //!   Result::Type<Stats::CLIEliminateStatsRow>`: compile the matcher, collect
-//!   the selected files, run `File::Fn::Fn` on each over
-//!   `Runtime::Pool::Ordered::Each::Fn`, print the per-file `--Verbose` lines
-//!   and dry-run previews in discovery order, and return the summed totals.
-//! - `MUST` process every collected path and count it once (mechanism: `zip` of
-//!   `Files` with the pool results).
-//! - `MUST` report the first failure in discovery order (mechanism:
-//!   `Pool::Ordered::Each::Fn`).
-//! - `MUST NOT` let a worker print; this module owns the output order
-//!   (mechanism: `File::Fn::Fn` prints nothing).
-//! - Refuses an invalid pattern and any per-file failure (mechanism: `Result`).
+//!   the selected files, plan and propagate them through `Propagate::Fn`, print
+//!   refused-promotion records, per-file `--Verbose` lines and dry-run previews
+//!   in deterministic order, write changed files when not a dry run, and return
+//!   the summed totals.
+//! - `MUST` process every collected path and count it once (mechanism:
+//!   `Propagate::Fn` selected rows).
+//! - `MUST` write only when `Options.DryRun` is false (mechanism: `match`).
+//! - `MUST NOT` let a worker print; this module owns the output order.
+//! - Refuses an invalid pattern, a per-file failure and a write failure
+//!   (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Runs every collected file before reporting a failure; a failed run may
-//!   already have rewritten earlier files in the tree.
-//! - Does not stop on the first failure; the pool collects every result and
-//!   returns the first error in input order.
-//!
-//! Because: every selected file is its own document, so the pass runs on the
-//! pool and this module prints in discovery order.
+//! - A `--DryRun` preview covers every selected or caller file the plan would
+//!   write.
+//! - A blocked promotion is refused (its origin file keeps its static import) and
+//!   reported as a `Warn` record; the remaining promotions still propagate.
 
-/// Discover the files the pattern selects and rewrite each one.
+/// Discover the files the pattern selects, propagate promoted exports and write.
 ///
 /// # Errors
 ///
-/// Returns `Err` when the pattern does not compile or any file's pass fails;
-/// the first failure in discovery order is returned after every file has run.
+/// Returns `Err` when the pattern does not compile, a file's pass fails or a
+/// write fails.
 pub fn Fn(
 	Root: &Path,
 
@@ -44,53 +41,64 @@ pub fn Fn(
 
 	let Files = super::Collect::Fn::Fn(Root, &Matcher);
 
-	let Done = ::Runtime::Pool::Ordered::Each::Fn(
-		&Files,
-		|FilePath: &std::path::PathBuf| super::File::Fn::Fn(FilePath, Options),
-	)?;
+	let Outcome = super::Propagate::Fn(&Files, Options)?;
+
+	for Message in &Outcome.Refused {
+		Report::Warn::Fn("eliminate promotion", Word::Skipped, Message.as_str());
+	}
 
 	let mut Totals = crate::Stats::CLIEliminateStatsRow::default();
 
-	for (FilePath, Each) in Files.iter().zip(Done) {
-		// `Pool::Ordered::Each::Fn` already unwrapped the per-file results: it
-		// returns the first failure in discovery order and the values
-		// otherwise.
-		let (One, Preview) = Each;
+	for File in Outcome.Files {
+		Totals.BindingsInlined += File.Bindings;
 
-		match Options.Verbose && One.FilesModified > 0 {
+		match File.Modified {
 			true => {
-				let Count =
-					format!("{} binding(s) inlined", One.BindingsInlined);
+				match Options.Verbose {
+					true => {
+						let Count = match File.Selected {
+							true => format!(
+								"{} binding(s) inlined",
+								File.Bindings
+							),
 
-				Report::Detail::Fn(
-					Word::Changed,
-					&[&FilePath.display().to_string(), &Count],
-				);
+							false => "async callers propagated".to_string(),
+						};
+
+						Report::Detail::Fn(
+							Word::Changed,
+							&[&File.FilePath.display().to_string(), &Count],
+						);
+					},
+
+					false => {},
+				}
+
+				match Options.DryRun {
+					true => {
+						println!(
+							"--- {} (dry-run, not written) ---\n{}",
+							File.FilePath.display(),
+							File.Text
+						);
+					},
+
+					false => {
+						Hosted::File::WriteChanged::Fn(&File.FilePath, &File.Text)
+							.map_err(std::io::Error::other)?;
+
+						let _ = Hosted::Scan::Cache::Invalidate_Any(&File.FilePath);
+					},
+				}
+
+				Totals.FilesModified += 1;
 			},
 
 			false => {},
 		}
-
-		// The preview is a file's whole text, not a record: it is printed as
-		// the block it is, once, in the order the plan collected the files.
-		match Preview {
-			Some(Text) => {
-				println!(
-					"--- {} (dry-run, not written) ---\n{}",
-					FilePath.display(),
-					Text
-				);
-			},
-
-			None => {},
-		}
-
-		Totals.FilesProcessed += 1;
-
-		Totals.FilesModified += One.FilesModified;
-
-		Totals.BindingsInlined += One.BindingsInlined;
 	}
+
+	Totals.FilesProcessed = Outcome.FilesProcessed;
 
 	Ok(Totals)
 }

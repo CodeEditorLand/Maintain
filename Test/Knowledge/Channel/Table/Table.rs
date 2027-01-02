@@ -1,4 +1,4 @@
-//! # Test::Knowledge::Channel::Table::Table: Assert the event table yields the input-box wire name, call site and joined
+//! # Test::Knowledge::Channel::Table::Table: assert the event table yields the input-box wire name, call site and joined route
 
 /// Assert the event table yields the input-box wire name, call site and joined
 /// route.

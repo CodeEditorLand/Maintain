@@ -1,4 +1,4 @@
-//! # Build::Driver::Export::Distribution::Verify_Command: Run one verification program and refuse a non-zero exit, naming the
+//! # Build::Driver::Export::Distribution::Verify_Command: run one verification program and refuse a non-zero exit, naming the setting that asked for the check
 
 /// Run one verification program and refuse a non-zero exit, naming the
 /// setting that asked for the check.

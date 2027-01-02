@@ -22,8 +22,8 @@
 //!   through the shared `ToolsCore::TauriConfig::Configs::Read` read model (the
 //!   same parser `Tools::TauriSurface`, `ToolsCore::BuildConfig` and
 //!   `ToolsCore::TauriGlobalAPI` use), and plugin references through `syn`
-//!   (mechanism: `Parse::TOML`, `ToolsCore::TauriConfig`,
-//!   `Parse::Extract_Tauri_Plugins`).
+//!   (mechanism: `Parse::TOML::TOML::Fn`, `ToolsCore::TauriConfig`,
+//!   `Parse::Rust::Tauri::Extract_Tauri_Plugins::Fn`).
 //! - `MUST NOT` write; default mode fails on hard errors and reports tracked
 //!   DCE debt as warnings (`--Strict` makes warnings fail).
 //!
@@ -92,7 +92,7 @@ fn Read_TOML(
 		},
 	};
 
-	match Parse::TOML(&Text, Label) {
+	match Parse::TOML::TOML::Fn(&Text, Label) {
 		Ok(Value) => Some(Value),
 
 		Err(Error) => {
@@ -123,7 +123,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	);
 
 	let Mountain_Features = match &Mountain_Manifest {
-		Some(Manifest) => Parse::Feature_Table(Manifest),
+		Some(Manifest) => Parse::TOML::Feature_Table::Fn(Manifest),
 
 		None => BBTreeMap::new(),
 	};
@@ -156,7 +156,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	);
 
 	let Vendored_Features = match &Vendored_Manifest {
-		Some(Manifest) => Parse::Feature_Table(Manifest),
+		Some(Manifest) => Parse::TOML::Feature_Table::Fn(Manifest),
 
 		None => BBTreeMap::new(),
 	};
@@ -288,7 +288,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		::Runtime::Pool::Ordered::Fn::Fn(&Rust_Files, |File| {
 			let Plugins: Vec<String> = match Read_Text(File) {
 				Ok(Text) => {
-					match Parse::Extract_Tauri_Plugins(&Text) {
+					match Parse::Rust::Tauri::Extract_Tauri_Plugins::Fn(&Text) {
 						Ok(Plugins) => Plugins.into_iter().collect(),
 
 						Err(_) => Vec::new(),
@@ -306,7 +306,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 				.map(|File| {
 					match Read_Text(File) {
 						Ok(Text) => {
-							match Parse::Extract_Tauri_Plugins(&Text) {
+							match Parse::Rust::Tauri::Extract_Tauri_Plugins::Fn(&Text) {
 								Ok(Plugins) => {
 									Plugins.into_iter().collect::<Vec<String>>()
 								},

@@ -1,8 +1,9 @@
-//! # DeriveHandler::Handler::Extract::Read::Join: Read every handler symbol in one Rust module, resolving ARRT wires
+//! # DeriveHandler::Handler::Extract::Read::Join: read every handler symbol in one Rust module, resolving ARRT wires through pins or the vocabulary/channel table
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read every handler symbol in one Rust module, resolving ARRT wires
+//! - `Fn`: read every handler symbol in one Rust module, resolving ARRT wires
+//!   through pins or the vocabulary/channel table.
 //!
 //! ## Limits
 //!

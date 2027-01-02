@@ -1,4 +1,4 @@
-//! # Test::Repository::Rebase::Cases::replays_the_patch_onto_the_moved_mirror: Assert the patch is replayed as a new commit onto the moved mirror without
+//! # Test::Repository::Rebase::Cases::replays_the_patch_onto_the_moved_mirror: assert the patch is replayed as a new commit onto the moved mirror without switching the repository
 
 /// Assert the patch is replayed as a new commit onto the moved mirror without
 /// switching the repository.

@@ -186,7 +186,7 @@ fn Fact_Inventory_Of(Root: &Path) -> Result<Fact_Inventory, String> {
 
 	let Generator_Text = Read_Text(&Root.join(&Generator_Relative))?;
 
-	let Expected = Parse::Extract_Fact_Table_Names(&Generator_Text)?;
+	let Expected = Parse::Rust::Fact::Extract_Fact_Table_Names::Fn(&Generator_Text)?;
 
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -387,8 +387,8 @@ fn Build_Matrix(
 	let Descriptors_Text =
 		Read_Text(&Root.join(".config/land/generated/Profile_Descriptors.rs"))?;
 
-	let Descriptors: BBTreeMap<String, Parse::Descriptor> =
-		Parse::Extract_Descriptor_Entries(&Descriptors_Text)?
+	let Descriptors: BBTreeMap<String, Parse::Rust::Descriptor::Struct> =
+		Parse::Rust::Extract_Descriptor_Entries::Fn(&Descriptors_Text)?
 			.into_iter()
 			.map(|Each| (Each.Name.clone(), Each))
 			.collect();
@@ -539,20 +539,20 @@ fn Build_Matrix(
 	let Pairings_Text =
 		Read_Text(&Root.join(".config/land/generated/pairings.toml"))?;
 
-	let Pairings = Parse::TOML(&Pairings_Text, "pairings.toml")?;
+	let Pairings = Parse::TOML::TOML::Fn(&Pairings_Text, "pairings.toml")?;
 
 	let Manifest_Text = Read_Text(&Root.join("Element/Mountain/Cargo.toml"))?;
 
-	let Manifest = Parse::TOML(&Manifest_Text, "Element/Mountain/Cargo.toml")?;
+	let Manifest = Parse::TOML::TOML::Fn(&Manifest_Text, "Element/Mountain/Cargo.toml")?;
 
-	let Declared_Features = Parse::Feature_Table(&Manifest);
+	let Declared_Features = Parse::TOML::Feature_Table::Fn(&Manifest);
 
 	let Rest_Manifest_Text = Read_Text(&Root.join("Element/Rest/Cargo.toml"))?;
 
 	let Rest_Manifest =
-		Parse::TOML(&Rest_Manifest_Text, "Element/Rest/Cargo.toml")?;
+		Parse::TOML::TOML::Fn(&Rest_Manifest_Text, "Element/Rest/Cargo.toml")?;
 
-	let Declared_Rest_Features = Parse::Feature_Table(&Rest_Manifest);
+	let Declared_Rest_Features = Parse::TOML::Feature_Table::Fn(&Rest_Manifest);
 
 	let Pairs = Pairings
 		.get("pair")
@@ -568,7 +568,7 @@ fn Build_Matrix(
 		let Features: Vec<String> = Row
 			.get("features")
 			.and_then(toml::Value::as_str)
-			.map(Parse::Split_Csv)
+			.map(Parse::TOML::Split_Csv::Fn)
 			.unwrap_or_default();
 
 		let Rest_Reactor = Descriptors.get(Name).is_some_and(|Each| {

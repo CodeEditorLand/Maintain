@@ -1,4 +1,4 @@
-//! # Build::Driver::Export::Hook::Compile: The `compile` hook: run `Rest server` with the profile environment, then
+//! # Build::Driver::Export::Hook::Compile: the `compile` hook: run `Rest server` with the profile environment, then resolve the `Rest/Tree` junction against the store
 
 /// The `compile` hook: run `Rest server` with the profile environment, then
 /// resolve the `Rest/Tree` junction against the store.

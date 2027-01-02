@@ -1,4 +1,4 @@
-//! # Build::Driver::Infer::Hook::Parse: The `parse` hook: run `Rest Fact` (one OXC walk over the pinned source
+//! # Build::Driver::Infer::Hook::Parse: the `parse` hook: run `Rest Fact` (one OXC walk over the pinned source writing the fact tables), then digest the pass over the profile
 
 /// The `parse` hook: run `Rest Fact` (one OXC walk over the pinned source
 /// writing the fact tables), then digest the pass over the profile.

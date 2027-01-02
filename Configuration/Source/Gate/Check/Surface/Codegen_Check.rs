@@ -1,9 +1,9 @@
-//! # Gate::Check::Surface::Codegen_Check: `Maintain Codegen --Check` for every generator (R19): the committed trees
+//! # Gate::Check::Surface::Codegen_Check: `Maintain Codegen --Check` for every generator (R19): the committed trees must be what the generator would write
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Maintain Codegen --Check` for every generator (R19): the committed
-//!   trees
+//! - `Fn`: `Maintain Codegen --Check` for every generator (R19): the
+//!   committed trees must be what the generator would write.
 //!
 //! ## Limits
 //!

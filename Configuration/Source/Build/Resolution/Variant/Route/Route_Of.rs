@@ -1,4 +1,4 @@
-//! # Build::Resolution::Variant::Route::Route_Of: The representative Wind route id of a shell variant, read from the
+//! # Build::Resolution::Variant::Route::Route_Of: the representative Wind route id of a shell variant from the reflected `RouteShell` rows
 
 /// The representative Wind route id of a shell variant, read from the
 /// reflected `Upstream::RouteShell` store rows (authored fallback when

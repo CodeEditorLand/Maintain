@@ -1,4 +1,4 @@
-//! # Build::Transaction::Process::ExternalBinNode: The bundled Node sidecar path, read from Rest's Tauri config fact
+//! # Build::Transaction::Process::ExternalBinNode: the bundled Node sidecar path from Rest's Tauri config fact, falling back to `Binary/node`
 
 /// The bundled Node sidecar path, read from Rest's Tauri config fact
 /// (`bundle.externalBin[0]`) with `Binary/node` as the fallback when the fact

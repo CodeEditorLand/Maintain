@@ -1,3 +1,5 @@
+//! # ToolsCore::PruneIncremental::Tests: unit tests for incremental-prune candidate selection, guards and scope cleanup
+//!
 //! Unit tests for `ToolsCore::PruneIncremental` (`Maintain Clean`).
 //!
 //! Every fixture lives under the OS temp directory and is removed at the end

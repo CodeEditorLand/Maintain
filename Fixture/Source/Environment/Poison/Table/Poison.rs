@@ -1,9 +1,10 @@
-//! # Fixture::Environment::Poison::Table::Poison: One row of the poison table: a named poison, its direction, the expected
+//! # Fixture::Environment::Poison::Table::Poison: one row of the poison table: a named poison, its direction, the expected outcome and the function that applies and verifies it
 //!
 //! ## Contract
 //!
-//! - `TablePoison`: One row of the poison table: a named poison, its direction,
-//!   the expected
+//! - `TablePoison`: one row of the poison table: a named poison, its
+//!   direction, the expected outcome and the function that applies and
+//!   verifies it.
 //!
 //! ## Limits
 //!

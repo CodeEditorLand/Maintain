@@ -15,6 +15,11 @@
 //! - Delegates parser checks and the bounded closing-tail heuristic to
 //!   `Format::Integrity`; test trees outside the discovered source roots are
 //!   covered by the Format preflight on its target walk.
+//! - Registration decision: the check is a bounded `Gate::Checks` row (plus
+//!   the Format preflight), not a `Registry::Validators` row; adding a
+//!   validator row would require a VerificationMatrix authored row and
+//!   Maintain/Test anchors outside the Format/Gate owner change, so that
+//!   migration is a recorded follow-up rather than a duplicate check here.
 //! - One leaf of `Gate::Check::Surface::Internal`; the parent module owns the
 //!   shared contract.
 

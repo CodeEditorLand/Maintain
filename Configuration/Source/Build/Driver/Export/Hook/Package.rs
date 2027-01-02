@@ -1,4 +1,4 @@
-//! # Build::Driver::Export::Hook::Package: The `package` hook: digest the produced bundle - the server tree for the
+//! # Build::Driver::Export::Hook::Package: the `package` hook: digest the produced bundle and refuse an absent or invalid artefact
 
 /// The `package` hook: digest the produced bundle - the server tree for the
 /// `web-browser` profile, the host's Mountain bundle (`.app` on macOS, the

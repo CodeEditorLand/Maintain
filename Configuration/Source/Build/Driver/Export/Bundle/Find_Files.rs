@@ -1,4 +1,4 @@
-//! # Build::Driver::Export::Bundle::Find_Files: Every regular file with one of `Extensions` at or directly inside `Path`,
+//! # Build::Driver::Export::Bundle::Find_Files: every regular file with one of `Extensions` at or directly inside `Path`, sorted
 
 /// Every regular file with one of `Extensions` at or directly inside `Path`,
 /// sorted.

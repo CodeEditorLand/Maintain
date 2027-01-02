@@ -1,7 +1,7 @@
 //! # Provenance::Digest::Session::Certificate::Compute_Certificate_Row: compute one certificate row digest
 
 impl<'a> super::super::Struct<'a> {
-	pub(in crate::Provenance::Digest::Session)  fn Compute_Certificate_Row(
+	pub(in crate::Provenance::Digest::Session) fn Compute_Certificate_Row(
 		&self,
 
 		DCE: bool,

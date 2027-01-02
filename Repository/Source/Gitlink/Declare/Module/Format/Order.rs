@@ -1,4 +1,4 @@
-//! # Repository::Gitlink::Declare::Module::Format::Order: Where a key sorts: `path`, `url`, `ignore`, `branch`, then everything else
+//! # Repository::Gitlink::Declare::Module::Format::Order: where a key sorts: `path`, `url`, `ignore`, `branch`, then everything else by name
 
 /// Where a key sorts: `path`, `url`, `ignore`, `branch`, then everything else
 /// by name.

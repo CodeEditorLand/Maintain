@@ -1,4 +1,4 @@
-//! # Build::Driver::CLI::Stage::Stage_Sidecar: Stage the selected Node.js sidecar under `Element/Mountain/Binary` for
+//! # Build::Driver::CLI::Stage::Stage_Sidecar: stage the selected Node.js sidecar under `Element/Mountain/Binary` for Tauri's `bundle.externalBin` (`Binary/node`)
 
 /// Stage the selected Node.js sidecar under `Element/Mountain/Binary` for
 /// Tauri's `bundle.externalBin` (`Binary/node`). The staged name carries the

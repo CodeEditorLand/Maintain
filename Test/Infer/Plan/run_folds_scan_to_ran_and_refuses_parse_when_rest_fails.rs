@@ -1,4 +1,4 @@
-//! # Test::Infer::Plan::run_folds_scan_to_ran_and_refuses_parse_when_rest_fails: Assert `scan` runs, a failing `Rest facts` refuses `parse` by name, and
+//! # Test::Infer::Plan::run_folds_scan_to_ran_and_refuses_parse_when_rest_fails: assert `scan` runs, a failing `Rest facts` refuses `parse` by name, and later steps stay pending
 
 /// Assert `scan` runs, a failing `Rest facts` refuses `parse` by name, and
 /// later steps stay pending.

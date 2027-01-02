@@ -1,4 +1,4 @@
-//! # Test::Infer::Plan::plan_derives_one_pending_step_per_infer_hook_in_order: Assert the plan holds one pending digest step per non-retire infer hook
+//! # Test::Infer::Plan::plan_derives_one_pending_step_per_infer_hook_in_order: assert the plan holds one pending digest step per non-retire infer hook in port order
 
 /// Assert the plan holds one pending digest step per non-retire infer hook
 /// in port order.

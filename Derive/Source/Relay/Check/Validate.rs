@@ -1,9 +1,9 @@
-//! # Derive::Relay::Check::Validate: Validate every table key against the generated `MainThreadProtocol` inventory and every value against the
+//! # Derive::Relay::Check::Validate: validate every table key against the generated `MainThreadProtocol` inventory and every value against the wire vocabulary
 //!
 //! ## Contract
 //!
-//! - `Fn`: Validate every table key against `MainContext` and every value
-//!   against the
+//! - `Fn`: validate every table key against the generated `MainThreadProtocol`
+//!   inventory (`MainContext`) and every value against the wire vocabulary.
 //!
 //! ## Limits
 //!

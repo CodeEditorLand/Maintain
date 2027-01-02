@@ -1,4 +1,4 @@
-//! # Build::Resolution::Route::Overlay::All_Overlays: Map every overlay onto its Route/Variant row (none discarded, including the
+//! # Build::Resolution::Route::Overlay::All_Overlays: map every overlay onto its Route/Variant row (none discarded, including the `Production.<Base>` sibling files)
 
 /// Map every overlay onto its Route/Variant row (none discarded, including the
 /// `Production.<Base>` sibling files).

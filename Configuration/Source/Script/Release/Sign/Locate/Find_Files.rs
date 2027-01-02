@@ -1,4 +1,4 @@
-//! # Script::Release::Sign::Locate::Find_Files: Every regular file with one of `Extensions` directly inside one of
+//! # Script::Release::Sign::Locate::Find_Files: every regular file with one of `Extensions` directly inside one of `Directories`, sorted; a missing directory contributes nothing
 
 /// Every regular file with one of `Extensions` directly inside one of
 /// `Directories`, sorted; a missing directory contributes nothing.

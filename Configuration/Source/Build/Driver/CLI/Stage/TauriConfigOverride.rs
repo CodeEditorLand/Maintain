@@ -1,4 +1,4 @@
-//! # Build::Driver::CLI::Stage::TauriConfigOverride: The tier-dependent Tauri configuration shape, resolved before the CLI
+//! # Build::Driver::CLI::Stage::TauriConfigOverride: the tier-dependent Tauri configuration shape, resolved before the CLI starts
 
 /// The tier-dependent Tauri configuration shape, resolved before the CLI
 /// starts: `TierSchemeAssets` selects the host (`Tauri` on disk, `Tauri-Embed`

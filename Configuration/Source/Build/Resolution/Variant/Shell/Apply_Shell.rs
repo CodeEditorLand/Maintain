@@ -1,4 +1,4 @@
-//! # Build::Resolution::Variant::Shell::Apply_Shell: Apply the shell's workbench flags, pack selection, `Variant` and
+//! # Build::Resolution::Variant::Shell::Apply_Shell: apply the shell's workbench flags, pack selection, `Variant` and `LandRoute`
 
 /// Apply the shell's workbench flags, pack selection, `Variant` and
 /// `LandRoute`. The boot flag and pack name come from the one canonical shell

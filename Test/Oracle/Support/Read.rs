@@ -1,4 +1,4 @@
-//! # Test::Oracle::Support::Read: Run the Oracle over `src/protocol.ts` and return the report, panicking on
+//! # Test::Oracle::Support::Read: run the Oracle over `src/protocol.ts` and return the report, panicking on refusal
 
 /// Run the Oracle over `src/protocol.ts` and return the report, panicking on
 /// refusal.

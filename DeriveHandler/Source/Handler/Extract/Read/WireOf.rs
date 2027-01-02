@@ -1,9 +1,10 @@
-//! # DeriveHandler::Handler::Extract::Read::WireOf: Derive the wire name from one ARRT module path (`Commands::Execute` ->
+//! # DeriveHandler::Handler::Extract::Read::WireOf: derive the wire name from one ARRT module path (`Commands::Execute` -> `commands:execute`, `Terminal::TerminalCreate` -> `terminal:create`)
 //!
 //! ## Contract
 //!
-//! - `Fn`: Derive the wire name from one ARRT module path (`Commands::Execute`
-//!   ->
+//! - `Fn`: derive the wire name from one ARRT module path
+//!   (`Commands::Execute` -> `commands:execute`, `Terminal::TerminalCreate`
+//!   -> `terminal:create`).
 //!
 //! ## Limits
 //!

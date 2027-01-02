@@ -1,3 +1,5 @@
+//! # Tools::TauriSurface::Tests: unit tests for Tauri surface parsing, permission and profile projections
+//!
 //! Unit tests for `Tools::TauriSurface`, replacing
 //! `Script/Test/test/tauri-surface.test.mjs`.
 

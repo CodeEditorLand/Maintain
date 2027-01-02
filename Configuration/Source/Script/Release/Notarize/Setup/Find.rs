@@ -1,4 +1,4 @@
-//! # Script::Release::Notarize::Setup::Find: Find the first entry with an `app` extension directly inside one bundle
+//! # Script::Release::Notarize::Setup::Find: find the first entry with an `app` extension directly inside one bundle directory
 
 /// Find the first entry with an `app` extension directly inside one bundle
 /// directory.

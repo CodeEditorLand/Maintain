@@ -1,9 +1,9 @@
-//! # Gate::Check::Contract::Connective_Round_Trip: Round-trip a folded graph through text, validate it, and check closure,
+//! # Gate::Check::Contract::Connective_Round_Trip: round-trip a folded graph through text, validate it, and check closure, subgraph and merge
 //!
 //! ## Contract
 //!
-//! - `Fn`: Round-trip a folded graph through text, validate it, and check
-//!   closure,
+//! - `Fn`: round-trip a folded graph through text, validate it, and check
+//!   closure, subgraph and merge.
 //!
 //! ## Limits
 //!

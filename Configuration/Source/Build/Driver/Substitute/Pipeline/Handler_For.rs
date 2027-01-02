@@ -1,4 +1,4 @@
-//! # Build::Driver::Substitute::Pipeline::Handler_For: Resolve one substitution hook to its handler, or `None` when the hook is
+//! # Build::Driver::Substitute::Pipeline::Handler_For: resolve one substitution hook to its handler, or `None` when the hook is not one of the six non-retire hooks the runner wires
 
 /// Resolve one substitution hook to its handler, or `None` when the hook is
 /// not one of the six non-retire hooks the runner wires.

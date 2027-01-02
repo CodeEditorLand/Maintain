@@ -1,4 +1,4 @@
-//! # Build::Driver::Export::Hook::Resolve: The `resolve` hook: digest the constraint row and name its command and
+//! # Build::Driver::Export::Hook::Resolve: the `resolve` hook: digest the constraint row and name its command and gate
 
 /// The `resolve` hook: digest the constraint row and name its command and
 /// gate.

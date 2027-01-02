@@ -292,8 +292,28 @@ pub fn Rust(Output: &Output) -> String {
 
 	let Digest = Rust_Str(&Output.Digest);
 
-	let Header = Generator()
-		.Code_Preamble(None, &[String::from(Asset_Tables_Rust_Source)]);
+	let mut Header = String::from(
+		"//! # Mountain::Generated::Asset::Tables: generated asset tables\n\
+//!\n\
+//! ## Contract\n\
+//!\n\
+//! - `SCHEMA`, `DIGEST` and `COUNTS`/`Counts`: schema tag, canonical table digest\n\
+//!   and row counts of the generated tables.\n\
+//! - `MIME_ROWS`, `THEME_ROWS`, `ICON_ROWS`, `ASSET_ROWS` and `GALLERY_ROWS`:\n\
+//!   the typed tables built from one private shared `STRINGS` pool with const\n\
+//!   builders in canonical row order.\n\
+//!\n\
+//! ## Limits\n\
+//!\n\
+//! - Data only; Mountain and Sky own the matching semantics over these tables.\n\
+//! - Generated; edit the upstream inputs and regenerate with\n\
+//!   `cargo run -q -p Maintain -- AssetTables`.\n",
+	);
+
+	Header.push_str(
+		&Generator()
+			.Code_Preamble(None, &[String::from(Asset_Tables_Rust_Source)]),
+	);
 
 	let MIME_Count = Output.MIME.len().to_string();
 

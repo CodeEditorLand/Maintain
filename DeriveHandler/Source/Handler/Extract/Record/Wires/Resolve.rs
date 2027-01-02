@@ -1,9 +1,10 @@
-//! # DeriveHandler::Handler::Extract::Record::Wires::Resolve: Resolve one `::`-joined ARRT module path to its vocabulary or channel
+//! # DeriveHandler::Handler::Extract::Record::Wires::Resolve: resolve one `::`-joined ARRT module path to its vocabulary or channel wire, trying shorter suffixes
 //!
 //! ## Contract
 //!
-//! - `Method `Resolve``: Resolve one `::`-joined ARRT module path to its
-//!   vocabulary or channel
+//! - `Method `Resolve``: resolve one `::`-joined ARRT module path to its
+//!   vocabulary or channel wire, trying the whole path then each shorter
+//!   suffix.
 //!
 //! ## Limits
 //!

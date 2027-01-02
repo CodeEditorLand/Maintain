@@ -1,8 +1,9 @@
-//! # Gate::Check::Contract::Assembly_Round_Trip: Round-trip the assembly declaration through text and require equal
+//! # Gate::Check::Contract::Assembly_Round_Trip: round-trip the assembly declaration through text and require equal normalised form and digest
 //!
 //! ## Contract
 //!
-//! - `Fn`: Round-trip the assembly declaration through text and require equal
+//! - `Fn`: round-trip the assembly declaration through text and require equal
+//!   normalised form and digest.
 //!
 //! ## Limits
 //!

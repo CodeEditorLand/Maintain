@@ -1,4 +1,4 @@
-//! # Test::Oracle::Git::GitSourceReadsThePinnedBlobNotTheWorkingTree: Assert the git source reads the pinned commit's sorted blobs and refuses a
+//! # Test::Oracle::Git::GitSourceReadsThePinnedBlobNotTheWorkingTree: assert the git source reads the pinned commit's sorted blobs and refuses a path outside the commit; skipped without an upstream checkout
 
 /// Assert the git source reads the pinned commit's sorted blobs and refuses a
 /// path outside the commit; skipped without an upstream checkout.

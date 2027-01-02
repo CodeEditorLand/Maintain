@@ -1,4 +1,4 @@
-//! # Test::Identity::Capture::Snapshot::ANameTheInventoryOmitsIsRefused: Assert a required name the inventory omits is refused with a reason
+//! # Test::Identity::Capture::Snapshot::ANameTheInventoryOmitsIsRefused: assert a required name the inventory omits is refused with a reason naming it
 
 /// Assert a required name the inventory omits is refused with a reason
 /// naming it.

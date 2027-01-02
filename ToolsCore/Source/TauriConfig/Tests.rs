@@ -1,3 +1,5 @@
+//! # ToolsCore::TauriConfig::Tests: unit tests for the typed Tauri config read model
+//!
 //! Unit tests for `ToolsCore::TauriConfig`.
 
 use std::path::PathBuf;

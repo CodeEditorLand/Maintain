@@ -1,4 +1,4 @@
-//! # Build::Driver::Procedure::Verify: The `verify` hook every procedure shares: refresh the derived tables and
+//! # Build::Driver::Procedure::Verify: the `verify` hook every procedure shares: refresh the derived tables and run the store checks, reporting the zero-diagnostic outcome
 
 /// The `verify` hook every procedure shares: refresh the derived tables and
 /// run the store checks, reporting the zero-diagnostic outcome.

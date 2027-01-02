@@ -1,4 +1,4 @@
-//! # Build::Resolution::Route::Preset::Shells: The ten shell variants reflected from Sky's `Source/Shell/RouteShell.ts`
+//! # Build::Resolution::Route::Preset::Shells: the ten shell variants reflected from Sky's `RouteShell.ts` `ShellTable`
 
 /// The ten shell variants reflected from Sky's `Source/Shell/RouteShell.ts`
 /// `ShellTable` into `Target/Knowledge.redb` (`Upstream::RouteShell` rows; the

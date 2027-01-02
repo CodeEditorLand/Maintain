@@ -1,4 +1,4 @@
-//! # Test::Knowledge::ExtractorEnvironment::Registration::Registration_Synthetic_If_Block_Is_Omitted: A synthetic module shows the current registration pass: top-level and
+//! # Test::Knowledge::ExtractorEnvironment::Registration::Registration_Synthetic_If_Block_Is_Omitted: a synthetic module reads top-level and function-body bindings while an `if`-block binding is omitted
 
 /// A synthetic module shows the current registration pass: top-level and
 /// function-body bindings are read, an `if`-block binding is omitted from both

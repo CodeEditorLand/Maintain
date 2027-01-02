@@ -1,4 +1,4 @@
-//! # Test::Identity::Capture::Values::TheEvidenceIsReturned: Assert the returned evidence matches the record's revision and
+//! # Test::Identity::Capture::Values::TheEvidenceIsReturned: assert the returned evidence matches the record's revision and configuration digests and the inventory's lockfile
 
 /// Assert the returned evidence matches the record's revision and
 /// configuration digests and the inventory's lockfile.

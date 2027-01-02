@@ -1,4 +1,4 @@
-//! # Test::Identity::Capture::Snapshot::TheInventoryDeclaresWhatTheCaptureReads: Assert the inventory declares the lockfile, `Source` directory,
+//! # Test::Identity::Capture::Snapshot::TheInventoryDeclaresWhatTheCaptureReads: assert the inventory declares the lockfile, `Source` directory, references, directives and a revision digest the capture reads
 
 /// Assert the inventory declares the lockfile, `Source` directory,
 /// references, directives and a revision digest the capture reads.

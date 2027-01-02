@@ -1,4 +1,4 @@
-//! # Script::Release::Sign::Support::Command::Run_Redacted: Run one program through the command seam, masking each secret argument in
+//! # Script::Release::Sign::Support::Command::Run_Redacted: run one program through the command seam, masking each secret argument in the printed command line and in dry runs
 
 /// Run one program through the command seam, masking each secret argument in
 /// the printed command line and in dry runs.

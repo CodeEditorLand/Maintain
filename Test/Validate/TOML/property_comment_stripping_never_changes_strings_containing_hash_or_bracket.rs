@@ -17,7 +17,7 @@ fn property_comment_stripping_never_changes_strings_containing_hash_or_bracket()
 		);
 
 		assert_eq!(
-			Parse::TOML(&Text, "comment.toml")
+			Parse::TOML::TOML::Fn(&Text, "comment.toml")
 				.expect("valid TOML")
 				.get("table")
 				.and_then(|Each| Each.get(&Key))

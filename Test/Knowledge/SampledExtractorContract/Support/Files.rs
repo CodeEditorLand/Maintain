@@ -1,4 +1,4 @@
-//! # Test::Knowledge::SampledExtractorContract::Support::Files: Every product `.ts`/`.tsx` file mentioning `Needle`, sorted by relative
+//! # Test::Knowledge::SampledExtractorContract::Support::Files: every product `.ts`/`.tsx` file mentioning `Needle`, sorted by relative path
 
 /// Every product `.ts`/`.tsx` file mentioning `Needle`, sorted by relative
 /// path.

@@ -1,4 +1,4 @@
-//! # Test::Identity::Capture::Values::CaptureIsStable: Assert two captures of this checkout produce equal domain digests and
+//! # Test::Identity::Capture::Values::CaptureIsStable: assert two captures of this checkout produce equal domain digests and fingerprint
 
 /// Assert two captures of this checkout produce equal domain digests and
 /// fingerprint.

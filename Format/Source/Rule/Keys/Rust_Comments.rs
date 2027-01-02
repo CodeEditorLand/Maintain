@@ -1,9 +1,9 @@
-//! # Format::Rule::Keys::Rust_Comments: The comment ranges of one Rust source, from the rust-analyzer `syntax`
+//! # Format::Rule::Keys::Rust_Comments: the comment ranges of one Rust source, from the rust-analyzer `syntax` crate's lossless tree
 //!
 //! ## Contract
 //!
-//! - `Fn`: The comment ranges of one Rust source, from the rust-analyzer
-//!   `syntax`
+//! - `Fn`: the comment ranges of one Rust source, from the rust-analyzer
+//!   `syntax` crate's lossless tree.
 //!
 //! ## Limits
 //!

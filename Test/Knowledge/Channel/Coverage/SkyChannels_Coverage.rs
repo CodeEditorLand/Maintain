@@ -1,4 +1,4 @@
-//! # Test::Knowledge::Channel::Coverage::SkyChannels_Coverage: The derived Sky channel rows cover every SkyEvent wire, name existing
+//! # Test::Knowledge::Channel::Coverage::SkyChannels_Coverage: the derived Sky channel rows cover every SkyEvent wire, name existing emitter files, and agree with a fresh Sky listener scan
 
 /// The derived Sky channel rows cover every SkyEvent wire, name existing
 /// emitter files, and agree with a fresh Sky listener scan.

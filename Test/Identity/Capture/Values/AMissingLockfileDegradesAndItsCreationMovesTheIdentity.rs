@@ -1,4 +1,4 @@
-//! # Test::Identity::Capture::Values::AMissingLockfileDegradesAndItsCreationMovesTheIdentity: Assert a missing lockfile degrades dependency coverage and creating it
+//! # Test::Identity::Capture::Values::AMissingLockfileDegradesAndItsCreationMovesTheIdentity: assert a missing lockfile degrades dependency coverage and creating it moves the identity
 
 /// Assert a missing lockfile degrades dependency coverage and creating it
 /// moves the identity.

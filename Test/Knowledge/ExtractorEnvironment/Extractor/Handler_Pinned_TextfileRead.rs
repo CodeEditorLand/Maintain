@@ -1,4 +1,4 @@
-//! # Test::Knowledge::ExtractorEnvironment::Extractor::Handler_Pinned_TextfileRead: The pinned ARRT handler yields its export, module path, path-derived wire
+//! # Test::Knowledge::ExtractorEnvironment::Extractor::Handler_Pinned_TextfileRead: the pinned ARRT handler yields its export, module path, path-derived wire and vocabulary wire; the same source outside the handler tree yields no row
 
 /// The pinned ARRT handler yields its export, module path, path-derived wire
 /// and vocabulary wire; the same source outside the handler tree yields no

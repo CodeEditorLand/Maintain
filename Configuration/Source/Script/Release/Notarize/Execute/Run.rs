@@ -1,4 +1,4 @@
-//! # Script::Release::Notarize::Execute::Run: Run one program through the command seam and return its captured output,
+//! # Script::Release::Notarize::Execute::Run: run one program through the command seam and return its captured output, masking every secret argument in the printed command line and in dry runs
 
 /// Run one program through the command seam and return its captured output,
 /// masking every secret argument in the printed command line and in dry runs.

@@ -1,4 +1,4 @@
-//! # Build::Driver::CLI::Environment::Featureless_Defaults: Apply the default build environment for a profile without a feature set
+//! # Build::Driver::CLI::Environment::Featureless_Defaults: apply the default build environment for a profile without a feature set (a route-only profile or the standalone run)
 
 /// Apply the default build environment for a profile without a feature set
 /// (a route-only profile or the standalone run). `HasFeatures` is true when

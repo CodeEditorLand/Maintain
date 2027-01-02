@@ -1,4 +1,4 @@
-//! # DeriveHandler::Handler::Extract::Record::WireTable: Read the vocabulary constant names and the channel variant names into a
+//! # DeriveHandler::Handler::Extract::Record::WireTable: read the vocabulary constant names and the channel variant names into a wire table
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Test::Knowledge::ExtractorEnvironment::Registration::Registration_Telemetry_Bindings_Inside_If: Derive::Registration::Extract Limits: it walks top-level expression
+//! # Test::Knowledge::ExtractorEnvironment::Registration::Registration_Telemetry_Bindings_Inside_If: Derive::Registration::Extract Limits: it walks top-level expression statements and function bodies but not `if`/`else` blocks
 
 /// Derive::Registration::Extract Limits: it walks top-level expression
 /// statements and function bodies but not `if`/`else` blocks. A synthetic

@@ -213,7 +213,7 @@ pub fn Run(Root: &Path, Matrix: Option<PathBuf>, Fix: bool) -> i32 {
 	let Cache = if Fix {
 		Expected_Input_Digest(Root, &Path).map(|Input| {
 			let Configuration =
-				::Generator::Provenance::Digest::Configuration_Digest(&[
+				::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(&[
 					("stage", "maintain-coverage-matrix"),
 					("path", At.as_str()),
 				]);

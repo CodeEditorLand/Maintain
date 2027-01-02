@@ -1,4 +1,4 @@
-//! # Test::Substitute::Render::contract_renders_the_pilot_contract_from_the_editor_plan: Assert `contract` renders the `Editor` plan pilot as structs and operation
+//! # Test::Substitute::Render::contract_renders_the_pilot_contract_from_the_editor_plan: assert `contract` renders the `Editor` plan pilot as structs and operation doc comments with a matching digest
 
 /// Assert `contract` renders the `Editor` plan pilot as structs and operation
 /// doc comments with a matching digest.

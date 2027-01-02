@@ -6,7 +6,7 @@ fn mask_strings_blanks_string_contents_but_keeps_identifiers_and_quotes() {
 	let Source =
 		"globalThis.__LandTiers; const Message = \"globalThis.__LandTiers\";";
 
-	let Masked = Parse::Mask_Strings(Source);
+	let Masked = Parse::Lexical::Mask_Strings::Fn(Source);
 
 	assert_eq!(Masked.len(), Source.len());
 

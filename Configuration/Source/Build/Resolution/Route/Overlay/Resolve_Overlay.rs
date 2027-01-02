@@ -1,4 +1,4 @@
-//! # Build::Resolution::Route::Overlay::Resolve_Overlay: Resolve one overlay entry from the record, or its `Production.<Base>`
+//! # Build::Resolution::Route::Overlay::Resolve_Overlay: resolve one overlay entry from the record, or its `Production.<Base>` sibling
 
 /// Resolve one overlay entry from the record, or its `Production.<Base>`
 /// sibling.

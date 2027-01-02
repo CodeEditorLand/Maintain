@@ -32,7 +32,7 @@ fn extract_generate_handler_reads_cfg_gated_and_unconditional_commands() {
 	]
 	.join("\n");
 
-	let Handler = Parse::Extract_Generate_Handler(&Source)
+	let Handler = Parse::Rust::Handler::Extract_Generate_Handler::Fn(&Source)
 		.expect("syn parses")
 		.expect("handler present");
 

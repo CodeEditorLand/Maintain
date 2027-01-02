@@ -1,3 +1,5 @@
+//! # Tools::TauriPatchBoundary::Tests: the repository passes the Tauri patch-boundary check
+//!
 //! Unit tests for `Tools::TauriPatchBoundary`.
 
 use std::path::{Path, PathBuf};

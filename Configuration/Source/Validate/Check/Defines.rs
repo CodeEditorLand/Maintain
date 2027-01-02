@@ -136,7 +136,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 	// ---- 1. Shared define table: Rust source vs generated TS mirror --------
 
-	let mut Ts_Entries: Vec<Parse::Define_Row> = Vec::new();
+	let mut Ts_Entries: Vec<Parse::Define::Define_Row::Struct> = Vec::new();
 
 	let mut Environment_Keys: BBTreeSet<String> = BBTreeSet::new();
 
@@ -156,7 +156,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 			},
 		};
 
-		let Rust_Entries = match Parse::Extract_Rust_Define_Table(
+		let Rust_Entries = match Parse::Define::Extract_Rust_Define_Table::Fn(
 			&Rust_Text,
 			"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
 		) {
@@ -191,7 +191,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 				},
 			};
 
-			Ts_Entries = match Parse::Extract_Define_Table(&Ts_Text) {
+			Ts_Entries = match Parse::Define::Extract_Define_Table::Fn(&Ts_Text) {
 				Ok(Entries) => Entries,
 
 				Err(Error) => {
@@ -210,12 +210,12 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 				Environment_Keys.insert(Entry.Environment.clone());
 			}
 
-			let Rust_Map: BBTreeMap<&str, &Parse::Define_Row> = Rust_Entries
+			let Rust_Map: BBTreeMap<&str, &Parse::Define::Define_Row::Struct> = Rust_Entries
 				.iter()
 				.map(|Each| (Each.Define.as_str(), Each))
 				.collect();
 
-			let Ts_Map: BBTreeMap<&str, &Parse::Define_Row> = Ts_Entries
+			let Ts_Map: BBTreeMap<&str, &Parse::Define::Define_Row::Struct> = Ts_Entries
 				.iter()
 				.map(|Each| (Each.Define.as_str(), Each))
 				.collect();
@@ -273,13 +273,13 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 			// ResolveDefines invariants: literals at build time, passthrough
 			// verbatim.
-			let Flags = match Parse::Extract_Resolve_Flags(&Ts_Text) {
+			let Flags = match Parse::Define::Resolve::Extract_Resolve_Flags::Fn(&Ts_Text) {
 				Ok(Flags) => Flags,
 
 				Err(Error) => {
 					Report.Error("parse Wind Defines.ts", &Error);
 
-					Parse::Resolve_Flags::default()
+					Parse::Define::Resolve::Resolve_Flags::Struct::default()
 				},
 			};
 
@@ -337,7 +337,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 			},
 		};
 
-		match Parse::Extract_Sky_Define_Flags(&Astro) {
+		match Parse::Sky::Extract_Sky_Define_Flags::Fn(&Astro) {
 			Ok(None) => {
 				Report.Error(
 					"Sky astro.config.ts define block",
@@ -380,7 +380,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 			Err(Error) => Report.Error("parse Sky astro.config.ts", &Error),
 		}
 
-		match Parse::Extract_Sky_Baked_Flags(&Astro) {
+		match Parse::Sky::Extract_Sky_Baked_Flags::Fn(&Astro) {
 			Ok(Flags) => {
 				Report.Check(
 					"BakedRoute is resolved at build time from ResolveRoute over the build environment (process.env or ReadEnvironment())",
@@ -481,7 +481,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 		};
 
 		let (Parse_Text, Parse_Path) = match Is_Astro(File) {
-			true => (Parse::Astro_Masked(&Text), String::from("AstroFile.ts")),
+			true => (Parse::Lexical::Astro_Masked::Fn(&Text), String::from("AstroFile.ts")),
 
 			false => (Text.clone(), Relative.to_string()),
 		};
@@ -498,7 +498,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 				.iter()
 				.any(|Prefix| Relative_To_Tree.starts_with(*Prefix))
 			{
-				match Parse::Extract_Process_Environment(
+				match Parse::TypeScript::Environment::Extract_Process_Environment::Fn(
 					&Parse_Text,
 					&Parse_Path,
 				) {
@@ -521,7 +521,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 			}
 		}
 
-		match Parse::Extract_Import_Meta_Environment(&Parse_Text, &Parse_Path) {
+		match Parse::TypeScript::Environment::Extract_Import_Meta_Environment::Fn(&Parse_Text, &Parse_Path) {
 			Ok(Accesses) => {
 				for Access in Accesses {
 					let Where = format!(
@@ -530,7 +530,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 					);
 
 					match Access.Kind {
-						Parse::Environment_Kind::Bracket => {
+						Parse::TypeScript::Environment::Environment_Kind::Enum::Bracket => {
 							Violations.push(format!(
 								"{Where} bracket import.meta.env[\"{}\"] is forbidden; use a dotted define key",
 
@@ -538,13 +538,13 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 							))
 						},
 
-						Parse::Environment_Kind::Dynamic => {
+						Parse::TypeScript::Environment::Environment_Kind::Enum::Dynamic => {
 							Violations.push(format!(
 								"{Where} dynamic import.meta.env[expr] is forbidden; use a statically substituted key"
 							))
 						},
 
-						Parse::Environment_Kind::Dot => {
+						Parse::TypeScript::Environment::Environment_Kind::Enum::Dot => {
 							let Key = Access.Key.unwrap_or_default();
 
 							if !Allowed_Environment_Keys.contains(&Key)
@@ -558,7 +558,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 							}
 						},
 
-						Parse::Environment_Kind::Bare => {},
+						Parse::TypeScript::Environment::Environment_Kind::Enum::Bare => {},
 					}
 				}
 			},
@@ -688,12 +688,12 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 			return (0, Vec::new(), Vec::new());
 		}
 
-		let Stripped = Parse::Strip_Comments(&Text);
+		let Stripped = Parse::Lexical::Strip_Comments::Fn(&Text);
 
-		let Masked = Parse::Mask_Strings(&Stripped);
+		let Masked = Parse::Lexical::Mask_Strings::Fn(&Stripped);
 
 		let (Parse_Text, Parse_Path) = match Is_Astro(File) {
-			true => (Parse::Astro_Masked(&Text), String::from("AstroFile.ts")),
+			true => (Parse::Lexical::Astro_Masked::Fn(&Text), String::from("AstroFile.ts")),
 
 			false => (Text.clone(), Relative.to_string()),
 		};
@@ -704,7 +704,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 		let mut Warnings: Vec<(String, String)> = Vec::new();
 
-		match Parse::Extract_Land_Tiers_Reads(&Parse_Text, &Parse_Path) {
+		match Parse::TypeScript::Runtime::Extract_Land_Tiers_Reads::Fn(&Parse_Text, &Parse_Path) {
 			Ok(Offsets) => {
 				for Offset in Offsets {
 					Tier_Reads += 1;

@@ -1,9 +1,9 @@
-//! # Gate::Check::Surface::Gate_Files: Walk `Dir` recursively and call `Each` with the path relative to `Root` and
+//! # Gate::Check::Surface::Gate_Files: walk `Dir` recursively and call `Each` with the path relative to `Root` and the file bytes
 //!
 //! ## Contract
 //!
-//! - `Fn`: Walk `Dir` recursively and call `Each` with the path relative to
-//!   `Root` and
+//! - `Fn`: walk `Dir` recursively and call `Each` with the path relative to
+//!   `Root` and the file bytes.
 //!
 //! ## Limits
 //!

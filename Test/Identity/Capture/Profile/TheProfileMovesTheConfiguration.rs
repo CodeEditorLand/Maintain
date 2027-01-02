@@ -1,4 +1,4 @@
-//! # Test::Identity::Capture::Profile::TheProfileMovesTheConfiguration: Assert changing the profile and optimisation level moves the configuration
+//! # Test::Identity::Capture::Profile::TheProfileMovesTheConfiguration: assert changing the profile and optimisation level moves the configuration digest and fingerprint but not the revision
 
 /// Assert changing the profile and optimisation level moves the configuration
 /// digest and fingerprint but not the revision.

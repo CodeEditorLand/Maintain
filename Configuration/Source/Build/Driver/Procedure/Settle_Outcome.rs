@@ -1,4 +1,4 @@
-//! # Build::Driver::Procedure::Settle_Outcome: The `settle` hook every procedure shares: digest the settle over `Key` and
+//! # Build::Driver::Procedure::Settle_Outcome: the `settle` hook every procedure shares: digest the settle over `Key` and name `Command` and its gate
 
 /// The `settle` hook every procedure shares: digest the settle over `Key` and
 /// name `Command` and its gate.

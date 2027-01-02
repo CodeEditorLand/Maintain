@@ -1,4 +1,4 @@
-//! # Test::Knowledge::ExtractorEnvironment::Runtime::Runtime_Synthetic_Cache_Rows: A synthetic cache shows the runtime extractor: each valid
+//! # Test::Knowledge::ExtractorEnvironment::Runtime::Runtime_Synthetic_Cache_Rows: a synthetic cache shows valid cache keys becoming rows with versions stripped of `v` and sorted
 
 /// A synthetic cache shows the runtime extractor: each valid
 /// `<arch>/NODE/<major>` key becomes one entry, versions lose their leading

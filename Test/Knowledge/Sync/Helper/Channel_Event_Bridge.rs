@@ -1,4 +1,4 @@
-//! # Test::Knowledge::Sync::Helper::Channel_Event_Bridge: The channel-event bridge rows resolve SkyEvent variants to wires and
+//! # Test::Knowledge::Sync::Helper::Channel_Event_Bridge: the channel-event bridge rows resolve SkyEvent variants to wires and validate against the channel registry and the Mountain emit set
 
 /// The channel-event bridge rows resolve SkyEvent variants to wires and
 /// validate against the channel registry and the Mountain emit set.

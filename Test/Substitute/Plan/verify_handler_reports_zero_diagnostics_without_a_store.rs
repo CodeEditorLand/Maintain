@@ -1,4 +1,4 @@
-//! # Test::Substitute::Plan::verify_handler_reports_zero_diagnostics_without_a_store: Assert the `verify` handler reports `Store::Build::Check::Run::Fn` and `0
+//! # Test::Substitute::Plan::verify_handler_reports_zero_diagnostics_without_a_store: assert the `verify` handler reports `Store::Build::Check::Run::Fn` and `0 diagnostics` with no store file present
 
 /// Assert the `verify` handler reports `Store::Build::Check::Run::Fn` and `0
 /// diagnostics` with no store file present.

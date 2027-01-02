@@ -4,7 +4,7 @@
 #[test]
 fn extract_generate_handler_returns_none_without_a_handler_block() {
 	assert!(
-		Parse::Extract_Generate_Handler("fn Main() {}")
+		Parse::Rust::Handler::Extract_Generate_Handler::Fn("fn Main() {}")
 			.expect("syn parses")
 			.is_none()
 	);

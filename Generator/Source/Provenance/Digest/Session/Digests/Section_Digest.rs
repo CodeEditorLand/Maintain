@@ -1,7 +1,7 @@
 //! # Provenance::Digest::Session::Digests::Section_Digest: memoized section digest
 
 impl<'a> super::super::Struct<'a> {
-	pub(in crate::Provenance::Digest::Session)  fn Section_Digest(
+	pub(in crate::Provenance::Digest::Session) fn Section_Digest(
 		&self,
 
 		Selector: &str,

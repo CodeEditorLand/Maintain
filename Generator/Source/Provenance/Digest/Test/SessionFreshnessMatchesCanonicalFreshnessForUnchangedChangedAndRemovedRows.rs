@@ -1,8 +1,7 @@
 //! # Provenance::Digest::Test::SessionFreshnessMatchesCanonicalFreshnessForUnchangedChangedAndRemovedRows: session freshness matches canonical freshness for unchanged, changed and removed rows
 
 #[test]
-fn Fn()
- {
+fn Fn() {
 	let Temp = Temp("session-fresh");
 
 	let Root = &Temp.Root;

@@ -1,4 +1,4 @@
-//! # Test::Infer::Extract::lower_refuses_an_absent_store_and_an_absent_source: Assert the `lower` handler refuses an absent store, then an absent source
+//! # Test::Infer::Extract::lower_refuses_an_absent_store_and_an_absent_source: assert the `lower` handler refuses an absent store, then an absent source module after the store exists
 
 /// Assert the `lower` handler refuses an absent store, then an absent source
 /// module after the store exists.

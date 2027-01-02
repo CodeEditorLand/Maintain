@@ -1,4 +1,4 @@
-//! # Test::Codegen::ServicesManifest::Render::TypeScript_Module_Renders_Typed_Declarations: The TypeScript module renderer emits every generated declaration class and
+//! # Test::Codegen::ServicesManifest::Render::TypeScript_Module_Renders_Typed_Declarations: the TypeScript module renderer emits every generated declaration class and the inline row layouts round-trip through the machine
 
 /// The TypeScript module renderer emits every generated declaration class and
 /// the inline row layouts round-trip through the machine.

@@ -9,5 +9,6 @@ pub fn Fn(
 	Declared.iter().map(|Each| Input(Root, *Each)).collect()
 }
 
+use crate::Provenance::Digest::Declared::Input::Fn as Input;
 use crate::Provenance::Model::Digest_Row::ModelDigest_RowRow as ModelDigest_RowRow;
 use std::path::Path;

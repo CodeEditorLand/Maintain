@@ -1,4 +1,4 @@
-//! # Gate::Check::Surface::Services_Parity: The authored Services manifest and the committed `Services.d.ts` agree:
+//! # Gate::Check::Surface::Services_Parity: the authored Services manifest and the committed `Services.d.ts` agree row for row
 //!
 //! ## Contract
 //!

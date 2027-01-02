@@ -1,4 +1,4 @@
-//! # Test::Knowledge::ExtractorEnvironment::Provider::Provider_Synthetic_Swallow_Rows: A synthetic channel module shows the provider derivation: every
+//! # Test::Knowledge::ExtractorEnvironment::Provider::Provider_Synthetic_Swallow_Rows: a synthetic channel module shows every `Route::Swallow` row deriving one active RendererMain provider
 
 /// A synthetic channel module shows the provider derivation: every
 /// `Route::Swallow` row becomes one active RendererMain provider whose digest

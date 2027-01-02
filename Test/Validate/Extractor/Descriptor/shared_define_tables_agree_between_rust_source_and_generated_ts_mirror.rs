@@ -4,7 +4,7 @@
 /// mirror.
 #[test]
 fn shared_define_tables_agree_between_rust_source_and_generated_ts_mirror() {
-	let Rust_Entries = Parse::Extract_Rust_Define_Table(
+	let Rust_Entries = Parse::Define::Extract_Rust_Define_Table::Fn(
 		&Read(
 			"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
 		),
@@ -12,7 +12,7 @@ fn shared_define_tables_agree_between_rust_source_and_generated_ts_mirror() {
 	)
 	.expect("syn parses Rust table");
 
-	let Ts_Entries = Parse::Extract_Define_Table(&Read(
+	let Ts_Entries = Parse::Define::Extract_Define_Table::Fn(&Read(
 		"Element/Wind/Source/Configuration/Defines.ts",
 	))
 	.expect("OXC parses Defines.ts");
@@ -21,7 +21,7 @@ fn shared_define_tables_agree_between_rust_source_and_generated_ts_mirror() {
 
 	assert!(!Ts_Entries.is_empty(), "TS define table is non-empty");
 
-	let Rust_Map: BBTreeMap<&str, &Parse::Define_Row> =
+	let Rust_Map: BBTreeMap<&str, &Parse::Define::Define_Row::Struct> =
 		Rust_Entries.iter().map(|Each| (Each.Define.as_str(), Each)).collect();
 
 	for Entry in &Ts_Entries {

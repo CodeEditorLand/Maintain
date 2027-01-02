@@ -1,4 +1,4 @@
-//! # Build::Resolution::Variant::Route::Canonical_Route: Canonicalise a Wind route id (`R1`..`R43`) or preset name; `None` when it is
+//! # Build::Resolution::Variant::Route::Canonical_Route: canonicalise a Wind route id (`R1`..`R43`) or preset name; `None` when it is neither
 
 /// Canonicalise a Wind route id (`R1`..`R43`) or preset name; `None` when it is
 /// neither.

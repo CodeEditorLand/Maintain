@@ -1,4 +1,4 @@
-//! # Test::Knowledge::ExtractorEnvironment::Command::Command_Keybinding_Registrars_Are_Not_Read: Derive::Command::Extract Limits: it does not classify registrar functions
+//! # Test::Knowledge::ExtractorEnvironment::Command::Command_Keybinding_Registrars_Are_Not_Read: `Derive::Command::Extract` does not classify keybinding registrars or resolve identifier identities
 
 /// Derive::Command::Extract Limits: it does not classify registrar functions
 /// outside `registerCommand` / `registerCommandAlias` / `appendMenuItem` and

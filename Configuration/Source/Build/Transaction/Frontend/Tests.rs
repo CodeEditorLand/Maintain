@@ -1,5 +1,4 @@
-// # Build::Transaction::Frontend::Tests: focused pure checks for the frontend
-// cache
+// # Build::Transaction::Frontend::Tests: focused pure checks for the frontend cache
 
 use std::{
 	path::{Path, PathBuf},

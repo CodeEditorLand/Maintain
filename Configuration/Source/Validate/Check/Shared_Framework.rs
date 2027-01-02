@@ -52,8 +52,8 @@
 //!   `Element/Maintain/Configuration/Validate/Baseline/shared-framework.json`.
 //! - `MUST` read Cargo manifests with the `toml` crate, manifests with
 //!   `serde_json`, the `Disabled` list with `syn`, and JSON manifests with
-//!   `serde_json` (mechanism: `Parse::TOML`, `Read_JSON`,
-//!   `Parse::Extract_Named_Const_Strings`).
+//!   `serde_json` (mechanism: `Parse::TOML::TOML::Fn`, `Read_JSON`,
+//!   `Parse::Rust::Const::Extract_Named_Const_Strings::Fn`).
 //! - `MUST NOT` write unless `Options.Update_Baseline` is true.
 //!
 //! ## Limits
@@ -942,7 +942,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	} else {
 		let Text = Read_Text(&Payload_Table).unwrap_or_default();
 
-		let Disabled = Parse::Extract_Named_Const_Strings(&Text, "Disabled");
+		let Disabled = Parse::Rust::Const::Extract_Named_Const_Strings::Fn(&Text, "Disabled");
 
 		let (Present, Detail) = match &Disabled {
 			Ok(Some(List)) => {
@@ -1101,7 +1101,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 
 	if Is_File(&Root_Cargo_Path) {
 		match Read_Text(&Root_Cargo_Path)
-			.and_then(|Text| Parse::TOML(&Text, "Cargo.toml"))
+			.and_then(|Text| Parse::TOML::TOML::Fn(&Text, "Cargo.toml"))
 		{
 			Ok(Root_Cargo) => {
 				if let Some(Dependencies) = Root_Cargo
@@ -1178,7 +1178,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 			};
 
 			let Manifest =
-				match Parse::TOML(&Text, &Relative_To(&Root, &Manifest_Path)) {
+				match Parse::TOML::TOML::Fn(&Text, &Relative_To(&Root, &Manifest_Path)) {
 					Ok(Value) => Value,
 
 					Err(Error) => {

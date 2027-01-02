@@ -1,4 +1,4 @@
-//! # Test::Substitute::Support::DispatchContext: A context whose handlers fail safely without touching the tree: the store
+//! # Test::Substitute::Support::DispatchContext: a context whose handlers fail safely without touching the tree: the store is absent, the contract file is absent and the Rest binary is absent
 
 /// A context whose handlers fail safely without touching the tree: the store
 /// is absent, the contract file is absent and the Rest binary is absent.

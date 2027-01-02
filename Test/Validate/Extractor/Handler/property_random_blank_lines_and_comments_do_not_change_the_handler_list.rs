@@ -39,7 +39,7 @@ fn property_random_blank_lines_and_comments_do_not_change_the_handler_list() {
 
 		Lines.push(String::from("}"));
 
-		let Handler = Parse::Extract_Generate_Handler(&Lines.join("\n"))
+		let Handler = Parse::Rust::Handler::Extract_Generate_Handler::Fn(&Lines.join("\n"))
 			.expect("syn parses")
 			.expect("handler present");
 

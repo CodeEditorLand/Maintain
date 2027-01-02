@@ -1,9 +1,9 @@
-//! # Fixture::Environment::Scratch::Scratch_Store::Scratch_Counter: Monotonic suffix so two poison rows (or two test threads) never share a
+//! # Fixture::Environment::Scratch::Scratch_Store::Scratch_Counter: monotonic suffix so two poison rows (or two test threads) never share a scratch directory
 //!
 //! ## Contract
 //!
-//! - `Const`: Monotonic suffix so two poison rows (or two test threads) never
-//!   share a
+//! - `Const`: monotonic suffix so two poison rows (or two test threads) never
+//!   share a scratch directory.
 //!
 //! ## Limits
 //!

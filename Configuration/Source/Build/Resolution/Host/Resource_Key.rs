@@ -1,4 +1,4 @@
-//! # Build::Resolution::Host::Resource_Key: The Tauri resource key of a repo-relative source address (relative to
+//! # Build::Resolution::Host::Resource_Key: the Tauri resource key of a repo-relative source address (relative to `Element/Mountain`, where `tauri.conf.json` lives)
 
 /// The Tauri resource key of a repo-relative source address (relative to
 /// `Element/Mountain`, where `tauri.conf.json` lives).

@@ -1,4 +1,4 @@
-//! # Test::Oracle::Config::Fixture: A module carrying every declaration kind, one same-file base, two external
+//! # Test::Oracle::Config::Fixture: a module carrying every declaration kind, one same-file base, two external heritage names, a proxy binding, two imports and two export forms
 
 /// A module carrying every declaration kind, one same-file base, two external
 /// heritage names, a proxy binding, two imports and two export forms.

@@ -1,4 +1,4 @@
-//! # Test::Substitute::Render::lower_renders_a_provider_impl_for_a_trait_contract: Assert `lower` renders a provider struct and trait impl with `todo!()`
+//! # Test::Substitute::Render::lower_renders_a_provider_impl_for_a_trait_contract: assert `lower` renders a provider struct and trait impl with `todo!()` methods for a trait contract
 
 /// Assert `lower` renders a provider struct and trait impl with `todo!()`
 /// methods for a trait contract.

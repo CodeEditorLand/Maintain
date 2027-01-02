@@ -1,4 +1,4 @@
-//! # Build::Driver::Export::Bundle::Bundle_Path: The bundle path the `package` and `verify` hooks inspect: the server tree
+//! # Build::Driver::Export::Bundle::Bundle_Path: the bundle path the `package` and `verify` hooks inspect: the server tree for the `web-browser` profile, the host's Mountain bundle otherwise
 
 /// The bundle path the `package` and `verify` hooks inspect: the server tree
 /// for the `web-browser` profile, the host's Mountain bundle otherwise.

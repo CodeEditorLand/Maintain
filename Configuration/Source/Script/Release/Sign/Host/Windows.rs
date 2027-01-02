@@ -1,4 +1,4 @@
-//! # Script::Release::Sign::Host::Windows: The Windows signing flow: `signtool sign` and `signtool verify` over the
+//! # Script::Release::Sign::Host::Windows: the Windows signing flow: `signtool sign` and `signtool verify` over the installers in `bundle/nsis` and `bundle/msi`
 
 /// The Windows signing flow: `signtool sign` and `signtool verify` over the
 /// installers in `bundle/nsis` and `bundle/msi`.

@@ -1,9 +1,9 @@
-//! # Console::Store_Path: Resolve the store path: the explicit argument, or `Target/Knowledge.redb`
+//! # Console::Store_Path: resolve the store path: the explicit argument, or `Target/Knowledge.redb` under the Land root
 //!
 //! ## Contract
 //!
-//! - `Fn`: Resolve the store path: the explicit argument, or
-//!   `Target/Knowledge.redb`
+//! - `Fn`: resolve the store path: the explicit argument, or
+//!   `Target/Knowledge.redb` under the Land root.
 //!
 //! ## Limits
 //!

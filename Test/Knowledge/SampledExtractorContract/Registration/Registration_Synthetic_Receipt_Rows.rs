@@ -1,4 +1,4 @@
-//! # Test::Knowledge::SampledExtractorContract::Registration::Registration_Synthetic_Receipt_Rows: A synthetic registration module shows exact rows and receipt counts:
+//! # Test::Knowledge::SampledExtractorContract::Registration::Registration_Synthetic_Receipt_Rows: a synthetic registration module shows exact rows and receipt counts, omitting `if`-block bindings
 
 /// A synthetic registration module shows exact rows and receipt counts:
 /// top-level and function-body bindings are recognized, an `if`-block binding

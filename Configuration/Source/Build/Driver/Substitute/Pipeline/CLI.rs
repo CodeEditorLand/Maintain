@@ -1,4 +1,4 @@
-//! # Build::Driver::Substitute::Pipeline::CLI: The `Maintain Substitute --Service <ID@Module> [--DryRun]` entry point:
+//! # Build::Driver::Substitute::Pipeline::CLI: the `Maintain Substitute --Service <ID@Module> [--DryRun]` entry point
 
 /// The `Maintain Substitute --Service <ID@Module> [--DryRun]` entry point:
 /// derive the substitution plan from the `Procedure/Substitute` port, print

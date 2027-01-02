@@ -1,4 +1,4 @@
-//! # Script::Release::Updater::Decode::Verify_Signature: Verify that one updater `.sig` is a minisign signature box made by the
+//! # Script::Release::Updater::Decode::Verify_Signature: verify that one updater `.sig` is a minisign signature box made by the configured `pubkey` (key id and algorithm agree)
 
 /// Verify that one updater `.sig` is a minisign signature box made by the
 /// configured `pubkey` (key id and algorithm agree). This is a structural

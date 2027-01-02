@@ -1,4 +1,4 @@
-//! # Test::Identity::Capture::Snapshot::AnAbsentPathIsDeclaredAndNotWatched: Assert an absent lockfile is declared and never emitted as a
+//! # Test::Identity::Capture::Snapshot::AnAbsentPathIsDeclaredAndNotWatched: assert an absent lockfile is declared and never emitted as a `rerun-if-changed` directive
 
 /// Assert an absent lockfile is declared and never emitted as a
 /// `rerun-if-changed` directive.

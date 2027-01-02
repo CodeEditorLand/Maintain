@@ -1,9 +1,9 @@
-//! # Gate::Generation::Check::TypeScript_Validity_Check: The generated TypeScript validity check: every generated `.ts` output in
+//! # Gate::Generation::Check::TypeScript_Validity_Check: the generated TypeScript validity check over the generation ledger
 //!
 //! ## Contract
 //!
-//! - `Fn`: The generated TypeScript validity check: every generated `.ts`
-//!   output in
+//! - `Fn`: the generated TypeScript validity check over the generation
+//!   ledger.
 //!
 //! ## Limits
 //!

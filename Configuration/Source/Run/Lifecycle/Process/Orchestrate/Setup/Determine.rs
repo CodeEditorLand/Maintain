@@ -1,4 +1,4 @@
-//! # Run::Lifecycle::Process::Orchestrate::Setup::Determine: The command a run executes: the caller's when non-empty, else `pnpm tauri
+//! # Run::Lifecycle::Process::Orchestrate::Setup::Determine: the command a run executes: the caller's when non-empty, else `pnpm tauri dev` for a debug environment and `pnpm dev` otherwise
 
 /// The command a run executes: the caller's when non-empty, else `pnpm tauri
 /// dev` for a debug environment and `pnpm dev` otherwise.

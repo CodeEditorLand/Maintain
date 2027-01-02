@@ -15,6 +15,16 @@
 //! ## Limits
 //!
 //! - Declaration file; the leaves own the behavior.
+//! - Migration status: the two `pub use` facades stay until the no-pub-use
+//!   lane rewrites all `Gate::Check::Surface::<Child>` callers. Static count:
+//!   67 non-doc references across 31 files; 54 are inside `Gate` (including
+//!   `Gate/Checks.rs`) and 13 are outside the Gate owner (`Validate/Check/
+//!   Environment_Registry.rs` 3, `Build/Resolution/Profile_Descriptor/
+//!   Invariants.rs` 2, `CodegenServices` 2, `DeriveTransport` 1, `Codegen/
+//!   Engine/All*` 3, `Maintain/Test` 2), plus 112 docs references. Migrating
+//!   them needs `Internal` to become `pub(in crate::Gate)`-visible for direct
+//!   child paths and the callers updated in the same change; recorded as the
+//!   Surface no-pub-use follow-up.
 
 pub mod Checks;
 

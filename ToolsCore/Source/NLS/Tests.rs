@@ -1,3 +1,5 @@
+//! # ToolsCore::NLS::Tests: unit tests for NLS validation and projection over synthetic compiled output directories
+//!
 //! Unit tests for `ToolsCore::NLS` on synthetic compiled output directories.
 
 use std::path::PathBuf;

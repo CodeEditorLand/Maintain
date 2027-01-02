@@ -1,4 +1,4 @@
-//! # Gate::Generation::At::TypeScript_Validity_Check_At: Validate every generated `.ts` output in the generation ledger through the
+//! # Gate::Generation::At::TypeScript_Validity_Check_At: validate every generated `.ts` output through the shared tsrs gate at its real path
 //!
 //! ## Contract
 //!

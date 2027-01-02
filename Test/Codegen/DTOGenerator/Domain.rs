@@ -59,10 +59,10 @@ fn DTO_Domain_Derives_Certified_Artifacts_And_Reuses_Memory_Cache() {
 	);
 
 	assert!(
-		::Generator::Provenance::Digest::Fresh_Certificate(&Parsed, &Root)
+		::Generator::Provenance::Digest::Certificate::Fresh_Certificate::Fn(&Parsed, &Root)
 			.is_empty(),
 		"DTO certificate is fresh: {:?}",
-		::Generator::Provenance::Digest::Fresh_Certificate(&Parsed, &Root)
+		::Generator::Provenance::Digest::Certificate::Fresh_Certificate::Fn(&Parsed, &Root)
 	);
 
 	let Encoded =

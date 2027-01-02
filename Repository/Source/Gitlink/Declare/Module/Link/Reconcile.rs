@@ -1,4 +1,4 @@
-//! # Repository::Gitlink::Declare::Module::Link::Reconcile: Add a section for every index gitlink the file does not declare, returning
+//! # Repository::Gitlink::Declare::Module::Link::Reconcile: add a section for every index gitlink the file does not declare, returning the added paths and warnings
 
 /// Add a section for every index gitlink the file does not declare, returning
 /// the added paths and warnings.

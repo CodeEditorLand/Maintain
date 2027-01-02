@@ -1,4 +1,4 @@
-//! # Test::Knowledge::Sync::Helper::Sky_Legacy_Event_And_Helper_Provenance: Legacy modules and helper callers: a `//! ## Legacy` module contributes no
+//! # Test::Knowledge::Sync::Helper::Sky_Legacy_Event_And_Helper_Provenance: legacy modules and helper callers: `Legacy` modules add no rows and helper references attribute wires to callers
 
 /// Legacy modules and helper callers: a `//! ## Legacy` module contributes no
 /// rows, a module-level `EVENT` wire contributes one, and a

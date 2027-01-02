@@ -1,4 +1,4 @@
-//! # Test::Substitute::Support::Context: The fixture context handed to the handlers: node and browser/common
+//! # Test::Substitute::Support::Context: the fixture context handed to the handlers: node and browser/common consumers for `terminalService@vs/terminal.ts`
 
 /// The fixture context handed to the handlers: node and browser/common
 /// consumers for `terminalService@vs/terminal.ts`.

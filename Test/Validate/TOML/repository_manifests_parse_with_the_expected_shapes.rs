@@ -4,7 +4,7 @@
 #[test]
 fn repository_manifests_parse_with_the_expected_shapes() {
 	let Profiles =
-		Parse::TOML(&Read(".config/land/profiles.toml"), "profiles.toml")
+		Parse::TOML::TOML::Fn(&Read(".config/land/profiles.toml"), "profiles.toml")
 			.expect("profiles");
 
 	let Pairs = Profiles
@@ -21,7 +21,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 		)
 	}));
 
-	let Pairings = Parse::TOML(
+	let Pairings = Parse::TOML::TOML::Fn(
 		&Read(".config/land/generated/pairings.toml"),
 		"pairings.toml",
 	)
@@ -57,7 +57,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 		);
 	}
 
-	let Aliases = Parse::TOML(
+	let Aliases = Parse::TOML::TOML::Fn(
 		&Read(".config/land/generated/aliases.toml"),
 		"aliases.toml",
 	)
@@ -72,7 +72,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 
 	assert!(Alias_Rows.keys().all(|Each| !Each.is_empty()));
 
-	let Permissions = Parse::TOML(
+	let Permissions = Parse::TOML::TOML::Fn(
 		&Read("Element/Mountain/permissions/default.toml"),
 		"permissions/default.toml",
 	)
@@ -84,7 +84,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 		.expect("permission array");
 
 	assert!(
-		Parse::Get_Path(&Permission_Rows[0], &["commands", "allow"])
+		Parse::TOML::Get_Path::Fn(&Permission_Rows[0], &["commands", "allow"])
 			.and_then(toml::Value::as_array)
 			.expect("allow list")
 			.iter()
@@ -92,14 +92,14 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 			.any(|Each| Each == "MountainIPCInvoke")
 	);
 
-	let Mountain = Parse::TOML(
+	let Mountain = Parse::TOML::TOML::Fn(
 		&Read("Element/Mountain/Cargo.toml"),
 		"Element/Mountain/Cargo.toml",
 	)
 	.expect("mountain manifest");
 
 	assert!(
-		Parse::Get_Path(&Mountain, &["features", "ReactorBackend"])
+		Parse::TOML::Get_Path::Fn(&Mountain, &["features", "ReactorBackend"])
 			.and_then(toml::Value::as_array)
 			.expect("ReactorBackend feature")
 			.iter()
@@ -108,13 +108,13 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 	);
 
 	assert!(
-		Parse::Get_Path(&Mountain, &["dependencies", "tauri", "features"])
+		Parse::TOML::Get_Path::Fn(&Mountain, &["dependencies", "tauri", "features"])
 			.and_then(toml::Value::as_array)
 			.is_some()
 	);
 
 	assert_eq!(
-		Parse::Get_Path(
+		Parse::TOML::Get_Path::Fn(
 			&Mountain,
 			&["dependencies", "tauri", "default-features"]
 		)
@@ -123,7 +123,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 	);
 
 	assert!(
-		Parse::Get_Path(
+		Parse::TOML::Get_Path::Fn(
 			&Mountain,
 			&["build-dependencies", "MountainComposition"]
 		)
@@ -132,13 +132,13 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 	);
 
 	assert!(
-		Parse::Get_Path(&Mountain, &["build-dependencies", "Maintain"])
+		Parse::TOML::Get_Path::Fn(&Mountain, &["build-dependencies", "Maintain"])
 			.is_none(),
 		"Mountain build script must not depend on Maintain"
 	);
 
 	assert!(
-		Parse::Get_Path(&Mountain, &["build-dependencies", "Rest"]).is_none(),
+		Parse::TOML::Get_Path::Fn(&Mountain, &["build-dependencies", "Rest"]).is_none(),
 		"Mountain build script must not depend on Rest"
 	);
 }

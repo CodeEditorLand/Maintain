@@ -1,5 +1,4 @@
-// # Build::Transaction::Bundle::Cache::Tests: focused pure checks for the bundle
-// cache
+// # Build::Transaction::Bundle::Cache::Tests: focused pure checks for the bundle cache
 
 use std::{
 	path::{Path, PathBuf},

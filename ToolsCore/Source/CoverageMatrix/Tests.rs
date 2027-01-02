@@ -1,3 +1,5 @@
+//! # ToolsCore::CoverageMatrix::Tests: unit tests for coverage-matrix structural checks and the table renderer
+//!
 //! Unit tests for `ToolsCore::CoverageMatrix`.
 //!
 //! ## Contract

@@ -1,9 +1,9 @@
-//! # Configuration::Profile::CLI::Merge::Relevant: Whether `Key` belongs to the build or run environment: a workbench flag or
+//! # Configuration::Profile::CLI::Merge::Relevant: whether `Key` belongs to the build or run environment: a workbench flag or a member of any extra key set
 //!
 //! ## Contract
 //!
-//! - `Fn`: Whether `Key` belongs to the build or run environment: a workbench
-//!   flag or
+//! - `Fn`: whether `Key` belongs to the build or run environment: a workbench
+//!   flag or a member of any extra key set.
 //!
 //! ## Limits
 //!

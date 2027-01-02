@@ -1,4 +1,4 @@
-//! # Build::Driver::Export::Distribution::Verify_Distribution: Verify the pre-existing distribution artefacts a configured `binary` block
+//! # Build::Driver::Export::Distribution::Verify_Distribution: verify the pre-existing distribution artefacts a configured `binary` block asks for
 
 /// Verify the pre-existing distribution artefacts a configured `binary` block
 /// asks for: the platform signature, the macOS notarization ticket and the

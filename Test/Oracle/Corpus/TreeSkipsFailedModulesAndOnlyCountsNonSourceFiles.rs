@@ -1,4 +1,4 @@
-//! # Test::Oracle::Corpus::TreeSkipsFailedModulesAndOnlyCountsNonSourceFiles: Assert `Tree` skips a module that fails to parse and counts non-source
+//! # Test::Oracle::Corpus::TreeSkipsFailedModulesAndOnlyCountsNonSourceFiles: assert `Tree` skips a module that fails to parse and counts non-source files without listing them as skipped
 
 /// Assert `Tree` skips a module that fails to parse and counts non-source
 /// files without listing them as skipped.

@@ -1,4 +1,4 @@
-//! # Build::Driver::Substitute::Render::Ident: Make a member name usable as a Rust identifier: drop a leading `*`, keep
+//! # Build::Driver::Substitute::Render::Ident: make a member name usable as a Rust identifier: drop a leading `*`, keep ASCII alphanumerics and `_`, map anything else to `_`
 
 /// Make a member name usable as a Rust identifier: drop a leading `*`, keep
 /// ASCII alphanumerics and `_`, map anything else to `_`.

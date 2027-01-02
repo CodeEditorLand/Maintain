@@ -1,4 +1,4 @@
-//! # Test::Knowledge::SampledExtractorContract::Support::Literal_After: The first quoted string literal after `Callee(` - a simple lexical reader,
+//! # Test::Knowledge::SampledExtractorContract::Support::Literal_After: the first quoted string literal after `Callee(` - a simple lexical reader, independent of the extractor
 
 /// The first quoted string literal after `Callee(` - a simple lexical reader,
 /// independent of the extractor.

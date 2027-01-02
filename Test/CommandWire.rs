@@ -208,10 +208,10 @@ fn Domain_Derives_Typed_Command_Wire_Tables_And_Certificate() {
 	);
 
 	assert!(
-		::Generator::Provenance::Digest::Fresh_Certificate(&Parsed, &Root)
+		::Generator::Provenance::Digest::Certificate::Fresh_Certificate::Fn(&Parsed, &Root)
 			.is_empty(),
 		"command-wire certificate is fresh: {:?}",
-		::Generator::Provenance::Digest::Fresh_Certificate(&Parsed, &Root)
+		::Generator::Provenance::Digest::Certificate::Fresh_Certificate::Fn(&Parsed, &Root)
 	);
 
 	assert_eq!(

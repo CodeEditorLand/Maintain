@@ -1,4 +1,4 @@
-//! # Build::Resolution::Route::Overlay::For_Overlay: Map one overlay name onto its Route/Variant row (tier-only overlays keep
+//! # Build::Resolution::Route::Overlay::For_Overlay: map one overlay name onto its Route/Variant row (tier-only overlays keep `Preset: None`)
 
 /// Map one overlay name onto its Route/Variant row (tier-only overlays keep
 /// `Preset: None`). A `Production.<Base>` sibling resolves through its base

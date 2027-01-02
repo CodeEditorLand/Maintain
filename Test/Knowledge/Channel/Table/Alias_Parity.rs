@@ -1,4 +1,4 @@
-//! # Test::Knowledge::Channel::Table::Alias_Parity: The generators read the Common alias consts and apply the declared
+//! # Test::Knowledge::Channel::Table::Alias_Parity: the generators read the Common alias consts and apply the declared TypeScript spelling to both mirrors
 
 /// The generators read the Common alias consts and apply the declared
 /// TypeScript spelling to both mirrors.

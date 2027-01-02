@@ -1,4 +1,4 @@
-//! # Test::Identity::Capture::Values::ACargoValueIsNotWatchedButStillMovesTheKey: Assert a Cargo-set value is not watched as an environment directive, the
+//! # Test::Identity::Capture::Values::ACargoValueIsNotWatchedButStillMovesTheKey: assert a Cargo-set value is not watched as an environment directive, the external variables are watched, and changing it moves the key
 
 /// Assert a Cargo-set value is not watched as an environment directive, the
 /// external variables are watched, and changing it moves the key.

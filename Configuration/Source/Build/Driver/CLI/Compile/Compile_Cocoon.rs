@@ -1,4 +1,4 @@
-//! # Build::Driver::CLI::Compile::Compile_Cocoon: Build Cocoon's bootstrap bundle when the route spawns the Cocoon extension
+//! # Build::Driver::CLI::Compile::Compile_Cocoon: build Cocoon's bootstrap bundle when the route spawns the Cocoon extension host
 
 /// Build Cocoon's bootstrap bundle when the route spawns the Cocoon extension
 /// host (`ExtensionHost` is `CocoonNode` or `CocoonInProcess`), so a fresh

@@ -1,4 +1,4 @@
-//! # Test::Substitute::Plan::settle_handler_digests_the_service_key: Assert the `settle` handler digests `settle|<Service>` and names its
+//! # Test::Substitute::Plan::settle_handler_digests_the_service_key: assert the `settle` handler digests `settle|<Service>` and names its command and gate
 
 /// Assert the `settle` handler digests `settle|<Service>` and names its
 /// command and gate.

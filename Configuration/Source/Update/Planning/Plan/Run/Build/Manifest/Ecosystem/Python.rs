@@ -1,4 +1,4 @@
-//! # Update::Planning::Plan::Run::Build::Manifest::Ecosystem::Python: Plan the Python half: a `uv lock --upgrade` command or a report-only
+//! # Update::Planning::Plan::Run::Build::Manifest::Ecosystem::Python: plan the Python half: a `uv lock --upgrade` command or a report-only note
 
 /// Plan the Python half: a `uv lock --upgrade` command or a report-only
 /// note.

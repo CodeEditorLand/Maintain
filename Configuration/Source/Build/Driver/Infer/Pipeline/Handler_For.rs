@@ -1,4 +1,4 @@
-//! # Build::Driver::Infer::Pipeline::Handler_For: Resolve one inference hook to its handler, or `None` when the hook is not
+//! # Build::Driver::Infer::Pipeline::Handler_For: resolve one inference hook to its handler, or `None` when the hook is not one of the seven non-retire hooks the runner wires
 
 /// Resolve one inference hook to its handler, or `None` when the hook is not
 /// one of the seven non-retire hooks the runner wires.

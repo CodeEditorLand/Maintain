@@ -1,4 +1,4 @@
-//! # Build::Driver::CLI::Environment::Prepare_Embedded_Frontend: Build the Sky pages and materialize the embedded frontend before Tauri
+//! # Build::Driver::CLI::Environment::Prepare_Embedded_Frontend: build the Sky pages and materialize the embedded frontend before Tauri validates `frontendDist` (`Target/frontend`)
 
 /// Build the Sky pages and materialize the embedded frontend before Tauri
 /// validates `frontendDist` (`Target/frontend`). `Maintain Run`'s Tauri dev

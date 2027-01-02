@@ -1,4 +1,4 @@
-//! # Test::Knowledge::Channel::Coverage::Sky_Live_Caller_Provenance: The previously legacy-only rows name live callers; the dead task channels
+//! # Test::Knowledge::Channel::Coverage::Sky_Live_Caller_Provenance: the previously legacy-only rows name live callers; the dead task channels are absent from the catalog
 
 /// The previously legacy-only rows name live callers; the dead task channels
 /// are absent from the catalog.

@@ -4,13 +4,13 @@
 #[test]
 fn duplicate_keys_and_malformed_documents_are_refused() {
 	let Duplicate =
-		Parse::TOML("[alias]\nland-a = \"x\"\nland-a = \"y\"\n", "dup.toml")
+		Parse::TOML::TOML::Fn("[alias]\nland-a = \"x\"\nland-a = \"y\"\n", "dup.toml")
 			.expect_err("duplicate key refused");
 
 	assert!(Duplicate.to_lowercase().contains("duplicate key"), "{Duplicate}");
 
 	assert!(
-		Parse::TOML("[pair.a]\nx = \"1\"\n[pair.a]\nx = \"2\"\n", "dup.toml")
+		Parse::TOML::TOML::Fn("[pair.a]\nx = \"1\"\n[pair.a]\nx = \"2\"\n", "dup.toml")
 			.is_err()
 	);
 
@@ -22,7 +22,7 @@ fn duplicate_keys_and_malformed_documents_are_refused() {
 		"key = \"value\" trailing\n",
 		"key = { a = 1\n",
 	] {
-		assert!(Parse::TOML(Source, "bad.toml").is_err(), "{Source}");
+		assert!(Parse::TOML::TOML::Fn(Source, "bad.toml").is_err(), "{Source}");
 	}
 }
 

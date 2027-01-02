@@ -8,8 +8,9 @@
 //!   `ResolveOperationClass` only.
 //! - `Rust(Output)`:
 //!   `Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.
-//!   rs` with `OPERATION_CLASSES`, `Operation_Timeout_Milliseconds` and
-//!   `Operation_Retry_Milliseconds` only.
+//!   rs` with `OPERATION_CLASSES`, `Operation_Timeout_Milliseconds`,
+//!   `Operation_Retry_Milliseconds`, `CHANNEL_ROUTE_SWALLOWS`,
+//!   `CHANNEL_ROUTE_TIERS` and `CHANNEL_ROUTE_ALIASES`.
 //! - `Artifacts(Input, Output)`: the two typed files above under `Input.Root`.
 //!   No JSON artifact is emitted: the in-memory `Output` is a typed `BBTreeMap`
 //!   and consumers read the generated typed projections. Feature, capability
@@ -52,6 +53,33 @@ fn Header(Output: &Output) -> String {
 		super::Gate::Regen,
 	)
 	.Code_Preamble(Some(Output.Digest.as_str()), &[])
+}
+
+/// Header of the generated Rust projection: module docs then the provenance preamble.
+fn Rust_Header(Output: &Output) -> String {
+	let mut Out = String::from(
+		"//! # Mountain::Generated::DecisionPolicy: typed operation-class decision policy\n\
+//!\n\
+//! ## Contract\n\
+//!\n\
+//! - `SCHEMA` and `DIGEST`: schema tag and digest of the emitted decisions.\n\
+//! - `OPERATION_CLASSES`: `(Class, TimeoutMilliseconds, RetryMilliseconds, Reason)`\n\
+//!   rows for every operation class; `Operation_Timeout_Milliseconds` and\n\
+//!   `Operation_Retry_Milliseconds` look up one class budget.\n\
+//! - `CHANNEL_ROUTE_SWALLOWS`, `CHANNEL_ROUTE_TIERS` and `CHANNEL_ROUTE_ALIASES`:\n\
+//!   generated channel route policy rows.\n\
+//!\n\
+//! ## Limits\n\
+//!\n\
+//! - Data and thin lookups only; consumers own the decision policy semantics over\n\
+//!   the rows.\n\
+//! - Generated; edit the authored policy and regenerate with\n\
+//!   `cargo run -q -p Maintain -- DecisionPolicy`, never this file.\n",
+	);
+
+	Out.push_str(&Header(Output));
+
+	Out
 }
 
 /// Render the canonical TypeScript Container row surface for one decision
@@ -197,7 +225,7 @@ pub fn TypeScript(Output: &Output) -> String {
 pub fn Rust(Output: &Output) -> String {
 	let mut Out = String::new();
 
-	Out.push_str(&Header(Output));
+	Out.push_str(&Rust_Header(Output));
 
 	let _ = write!(
 		Out,

@@ -1,4 +1,4 @@
-//! # Test::Substitute::Render::contract_renders_a_trait_from_the_boundary_schema_members: Assert `contract` renders a trait from boundary schema members, omitting
+//! # Test::Substitute::Render::contract_renders_a_trait_from_the_boundary_schema_members: assert `contract` renders a trait from boundary schema members, omitting private members, deduplicating overloads and resolving modifier names
 
 /// Assert `contract` renders a trait from boundary schema members, omitting
 /// private members, deduplicating overloads and resolving modifier names.

@@ -1,4 +1,4 @@
-//! # Build::Driver::Substitute::Render::Visible: Whether a schema member belongs on the public service contract: private,
+//! # Build::Driver::Substitute::Render::Visible: whether a schema member belongs on the public service contract: private, protected and `declare` members and constructors are left out
 
 /// Whether a schema member belongs on the public service contract: private,
 /// protected and `declare` members and constructors are left out.

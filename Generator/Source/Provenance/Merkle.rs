@@ -32,7 +32,7 @@
 //!
 //! ## Limits
 //!
-//! - Leaf freshness is delegated to `Digest::{Input_With,Output_With}` and
+//! - Leaf freshness is delegated to `Digest::Declared::{Input_With,Output_With}::Fn` and
 //!   `Hosted::Digest::Tree`; this module only folds already-computed row
 //!   digests and never re-implements file, tree, glob or section hashing.
 //! - The node cache is an advisory bounded memo: a miss recomputes the same

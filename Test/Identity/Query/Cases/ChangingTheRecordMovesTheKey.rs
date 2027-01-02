@@ -1,4 +1,4 @@
-//! # Test::Identity::Query::Cases::ChangingTheRecordMovesTheKey: Assert changing the record moves the key and still equals the pure
+//! # Test::Identity::Query::Cases::ChangingTheRecordMovesTheKey: assert changing the record moves the key and still equals the pure fingerprint
 
 /// Assert changing the record moves the key and still equals the pure
 /// fingerprint.

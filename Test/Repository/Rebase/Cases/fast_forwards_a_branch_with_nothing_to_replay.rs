@@ -1,4 +1,4 @@
-//! # Test::Repository::Rebase::Cases::fast_forwards_a_branch_with_nothing_to_replay: Assert an empty patch set moves `Integration` to `Current` instead of
+//! # Test::Repository::Rebase::Cases::fast_forwards_a_branch_with_nothing_to_replay: assert an empty patch set moves `Integration` to `Current` instead of replaying
 
 /// Assert an empty patch set moves `Integration` to `Current` instead of
 /// replaying.

@@ -1,4 +1,4 @@
-//! # Build::Driver::Infer::Support::Upstream_Revision: The pinned upstream revision: `git -C <upstream> rev-parse --short=11
+//! # Build::Driver::Infer::Support::Upstream_Revision: the pinned upstream revision: `git -C <upstream> rev-parse --short=11 HEAD`, or `unknown` when git cannot answer
 
 /// The pinned upstream revision: `git -C <upstream> rev-parse --short=11
 /// HEAD`, or `unknown` when git cannot answer.

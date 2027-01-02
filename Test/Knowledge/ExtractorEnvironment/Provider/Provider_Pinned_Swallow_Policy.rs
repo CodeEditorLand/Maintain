@@ -1,4 +1,4 @@
-//! # Test::Knowledge::ExtractorEnvironment::Provider::Provider_Pinned_Swallow_Policy: The provider rows derive from the channel swallow policy in `Route::Swallow`
+//! # Test::Knowledge::ExtractorEnvironment::Provider::Provider_Pinned_Swallow_Policy: the provider rows derive from the channel swallow policy in `Route::Swallow` and map to one swallow rule per active row
 
 /// The provider rows derive from the channel swallow policy in `Route::Swallow`
 /// and map to one swallow rule per active row.

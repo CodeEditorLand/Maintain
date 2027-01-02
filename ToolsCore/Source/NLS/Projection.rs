@@ -870,11 +870,33 @@ pub fn Render_Rust_Package_Bundles(Derived: &Output) -> String {
 
 	let Message_Keys = Distinct_Message_Keys(&Derived.Packages);
 
-	let mut Out = Preamble(
+	let mut Out = String::from(
+		"//! # Common::Generated::NLS::PackageBundles: generated extension manifest NLS bundle table\n\
+//!\n\
+//! ## Contract\n\
+//!\n\
+//! - `SCHEMA`, `DIGEST`, `EXTENSION_COUNT`, `BUNDLE_COUNT`, `KEY_COUNT` and\n\
+//!   `MESSAGE_KEY_COUNT`: schema tag, canonical row digest and row counts.\n\
+//! - `Row`/`ROWS`: every pinned upstream extension manifest NLS message, sorted\n\
+//!   by extension, locale and key; `Find_Default_Message` and\n\
+//!   `Find_Package_Message` look one message up by extension, locale and typed\n\
+//!   key.\n\
+//! - `Message_Key`/`MESSAGE_KEYS`/`Find_Message_Key`: the sorted distinct message\n\
+//!   keys across the pinned bundles.\n\
+//!\n\
+//! ## Limits\n\
+//!\n\
+//! - Data only; `Common::Localization::Resolver` owns runtime bundle selection,\n\
+//!   placeholder resolution and locale fallback over these rows.\n\
+//! - Generated; edit the pinned upstream bundles and regenerate with\n\
+//!   `cargo run -q -p Maintain -- Derivations Emit --Only tools.nls`.\n",
+	);
+
+	Out.push_str(&Preamble(
 		&Derived.Digest,
 		"Dependency/Microsoft/Dependency/Editor/extensions/*/package.nls*.json",
 		PACKAGE_SCHEMA,
-	);
+	));
 
 	Out.push_str(
 		"/// Schema tag of the generated extension manifest NLS bundle table.\n",
@@ -1032,11 +1054,32 @@ pub fn Render_Rust_Package_Bundles(Derived: &Output) -> String {
 
 /// Render the Rust locale registry projection.
 pub fn Render_Rust_Locales(Derived: &Output) -> String {
-	let mut Out = Preamble(
+	let mut Out = String::from(
+		"//! # Common::Generated::NLS::Locales: generated locale registry\n\
+//!\n\
+//! ## Contract\n\
+//!\n\
+//! - `SCHEMA`, `DIGEST`, `UPSTREAM_LOCALE_COUNT` and `LABEL_COUNT`: schema tag,\n\
+//!   canonical row digest and row counts.\n\
+//! - `UPSTREAM_LOCALES`: upstream `build/lib/i18n.ts` locale rows in source\n\
+//!   order; `Find_Upstream_Locale(ID)` matches one id case-insensitively.\n\
+//! - `LOCALE_LABELS`: authored display-label rows sorted by alias;\n\
+//!   `Find_Locale_Label(ID)` matches one alias case-insensitively.\n\
+//!\n\
+//! ## Limits\n\
+//!\n\
+//! - Data only; `Common::Localization::Resolver` owns runtime locale-label\n\
+//!   resolution and bundle fallback over these rows.\n\
+//! - Generated; edit the pinned upstream locale registry or the authored\n\
+//!   `LocaleLabels` rows and regenerate with\n\
+//!   `cargo run -q -p Maintain -- Derivations Emit --Only tools.nls`.\n",
+	);
+
+	Out.push_str(&Preamble(
 		&Derived.Digest,
 		"Dependency/Microsoft/Dependency/Editor/build/lib/i18n.ts + Element/Common/Configuration/Source/Workbench/Localization/LocaleLabels.rs",
 		LOCALE_SCHEMA,
-	);
+	));
 
 	Out.push_str("/// Schema tag of the generated locale registry.\n");
 

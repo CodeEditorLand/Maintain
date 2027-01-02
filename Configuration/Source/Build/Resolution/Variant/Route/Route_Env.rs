@@ -1,4 +1,4 @@
-//! # Build::Resolution::Variant::Route::Route_Env: Resolve a `Pages --Variant` value to the Route record env for Sky's astro
+//! # Build::Resolution::Variant::Route::Route_Env: resolve a `Pages --Variant` value to the Route record env for Sky's astro build
 
 /// Resolve a `Pages --Variant` value to the Route record env for Sky's astro
 /// build.

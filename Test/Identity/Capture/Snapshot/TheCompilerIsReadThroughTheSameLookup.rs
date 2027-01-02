@@ -1,4 +1,4 @@
-//! # Test::Identity::Capture::Snapshot::TheCompilerIsReadThroughTheSameLookup: Assert a compiler lookup that fails is refused as a command error naming
+//! # Test::Identity::Capture::Snapshot::TheCompilerIsReadThroughTheSameLookup: assert a compiler lookup that fails is refused as a command error naming the compiler path
 
 /// Assert a compiler lookup that fails is refused as a command error naming
 /// the compiler path.

@@ -1,4 +1,4 @@
-//! # Build::Driver::Export::Hook::Verify: The `verify` hook: verify the pre-existing distribution artefacts a
+//! # Build::Driver::Export::Hook::Verify: the `verify` hook: verify the configured distribution artefacts, refresh the derived tables and run the store checks
 
 /// The `verify` hook: verify the pre-existing distribution artefacts a
 /// configured `binary` block asks for through `Verify_Distribution`, then

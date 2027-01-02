@@ -1,4 +1,4 @@
-//! # Gate::Generation::At::Generation_Provenance_Check_At: The generation provenance check at an explicit root: every generated
+//! # Gate::Generation::At::Generation_Provenance_Check_At: the generation provenance check at an explicit root: generated outputs carry the producer banner
 //!
 //! ## Contract
 //!

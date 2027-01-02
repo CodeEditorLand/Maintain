@@ -1,4 +1,4 @@
-//! # Test::Knowledge::Sync::Sky::Sky_Enum_Emits: The Rust emit reader resolves `SkyEvent::Enum::<Variant>.AsStr()` through
+//! # Test::Knowledge::Sync::Sky::Sky_Enum_Emits: the Rust emit reader resolves `SkyEvent::Enum::<Variant>.AsStr()` through the event table, the `LogSkyEmit` channel argument and a local `let`
 
 /// The Rust emit reader resolves `SkyEvent::Enum::<Variant>.AsStr()` through
 /// the event table, the `LogSkyEmit` channel argument and a local `let`.

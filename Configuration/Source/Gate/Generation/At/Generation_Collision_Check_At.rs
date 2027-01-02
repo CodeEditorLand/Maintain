@@ -1,9 +1,10 @@
-//! # Gate::Generation::At::Generation_Collision_Check_At: The generation collision check at an explicit root: one producer per output
+//! # Gate::Generation::At::Generation_Collision_Check_At: the generation collision check at an explicit root: one producer per output path or section; report-mode findings are validated but do not fail
 //!
 //! ## Contract
 //!
-//! - `Fn`: The generation collision check at an explicit root: one producer per
-//!   output
+//! - `Fn`: the generation collision check at an explicit root: one producer
+//!   per output path or section; report-mode findings are validated but do
+//!   not fail.
 //!
 //! ## Limits
 //!

@@ -1,4 +1,4 @@
-//! # Test::Infer::Support::DispatchContext: A context whose handlers fail safely without touching the tree: the root
+//! # Test::Infer::Support::DispatchContext: a context whose handlers fail safely without touching the tree: the root has no upstream checkout, the store is absent and the Rest binary is absent
 
 /// A context whose handlers fail safely without touching the tree: the root
 /// has no upstream checkout, the store is absent and the Rest binary is absent.

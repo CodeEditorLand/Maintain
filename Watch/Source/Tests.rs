@@ -1,3 +1,5 @@
+//! # Watch::Tests: unit tests for watch port, variant, environment and verb resolution
+//!
 //! Unit tests for `Watch`. Not executed while builds are paused; run with
 //! `cargo test -p Maintain --lib watch` after Maintain is rebuilt.
 

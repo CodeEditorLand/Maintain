@@ -1,9 +1,9 @@
-//! # Gate::Check::Surface::Mountain_Source_Generated_Check: Mountain's store-derived `Configuration/Generated/Rest` mirrors (R22/R17):
+//! # Gate::Check::Surface::Mountain_Source_Generated_Check: Mountain's store-derived `Configuration/Generated/Rest` mirrors equal the emitted tree
 //!
 //! ## Contract
 //!
 //! - `Fn`: Mountain's store-derived `Configuration/Generated/Rest` mirrors
-//!   (R22/R17):
+//!   equal the emitted tree.
 //!
 //! ## Limits
 //!

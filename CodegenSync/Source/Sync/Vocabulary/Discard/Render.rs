@@ -95,7 +95,19 @@ pub fn Fn(Found: &[Record::ProjectRecordRow]) -> ErrorResultType<String> {
 		pub const REASONS:&[Row] = &Build_Reasons();
 	};
 
-	let Header = "// One typed discard reason row per intentional null acknowledgement in the Mountain IPC handler tree.\n// Do not edit by hand; run `Maintain Codegen Sync`.\n\n";
+	let Header = "//! # Mountain::Generated::IPC::DiscardVocabulary: typed discard reason rows\n\
+//!\n\
+//! ## Contract\n\
+//!\n\
+//! - `SOURCE` and `COUNT`: the generator source path and number of acknowledgement rows.\n\
+//! - `Row` and `REASONS`: one typed discard reason row per intentional null acknowledgement in the Mountain IPC handler tree, sorted by `(Reason, File)`, built from one shared `STRINGS` pool with packed columns.\n\
+//! - `Containers`: canonical `Notice<DiscardVocabularySubject>` projection of every row.\n\
+//!\n\
+//! ## Limits\n\
+//!\n\
+//! - Data only; `Maintain Codegen Sync` regenerates it from the Mountain IPC handler tree.\n\
+// One typed discard reason row per intentional null acknowledgement in the Mountain IPC handler tree.\n\
+// Do not edit by hand; run `Maintain Codegen Sync`.\n\n";
 
 	let mut Text = String::from(Header);
 

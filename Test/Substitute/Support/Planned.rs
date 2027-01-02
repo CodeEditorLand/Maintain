@@ -1,4 +1,4 @@
-//! # Test::Substitute::Support::Planned: The planned steps for `Procedure/Substitute`, read from
+//! # Test::Substitute::Support::Planned: the planned steps for `Procedure/Substitute`, read from `Store::Workflow::Port::Defaults`
 
 /// The planned steps for `Procedure/Substitute`, read from
 /// `Store::Workflow::Port::Defaults`.

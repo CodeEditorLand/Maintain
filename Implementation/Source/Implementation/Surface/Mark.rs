@@ -1,9 +1,9 @@
-//! # Implementation::Surface::Mark: Mark every row whose path or manual-tile evidence is inside an active
+//! # Implementation::Surface::Mark: mark every row whose path or manual-tile evidence is inside an active change scope
 //!
 //! ## Contract
 //!
-//! - `Fn`: Mark every row whose path or manual-tile evidence is inside an
-//!   active
+//! - `Fn`: mark every row whose path or manual-tile evidence is inside an
+//!   active change scope.
 //!
 //! ## Limits
 //!

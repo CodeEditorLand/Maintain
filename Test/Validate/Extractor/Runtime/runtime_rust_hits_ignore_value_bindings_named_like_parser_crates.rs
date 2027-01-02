@@ -3,7 +3,7 @@
 /// Runtime Rust hits ignore value bindings named like parser crates.
 #[test]
 fn runtime_rust_hits_ignore_value_bindings_named_like_parser_crates() {
-	let Hits = Parse::Extract_Runtime_Rust_Hits(
+	let Hits = Parse::Rust::Runtime::Extract_Runtime_Rust_Hits::Fn(
 		r#"use Theme::StyleOf;
 
 struct LocalStyle { Foreground: u32 }

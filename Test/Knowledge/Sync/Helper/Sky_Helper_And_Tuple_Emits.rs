@@ -1,4 +1,4 @@
-//! # Test::Knowledge::Sync::Helper::Sky_Helper_And_Tuple_Emits: The Rust emit reader resolves an `Emit*` helper whose channel is argument 1
+//! # Test::Knowledge::Sync::Helper::Sky_Helper_And_Tuple_Emits: the Rust emit reader resolves an `Emit*` helper whose channel is argument 1 and a `LogSkyEmit` channel bound by destructuring a tuple-returning helper
 
 /// The Rust emit reader resolves an `Emit*` helper whose channel is argument 1
 /// and a `LogSkyEmit` channel bound by destructuring a tuple-returning helper.

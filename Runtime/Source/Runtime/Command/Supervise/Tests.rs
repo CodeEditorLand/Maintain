@@ -1,4 +1,4 @@
-// # Runtime::Command::Supervise::Tests: a small deterministic policy for the decision tests
+// # Runtime::Command::Supervise::Tests: debounce, cooldown and bounded-restart decisions for a supervised child
 
 use std::time::Duration;
 

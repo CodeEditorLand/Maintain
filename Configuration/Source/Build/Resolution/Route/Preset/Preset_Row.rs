@@ -1,4 +1,4 @@
-//! # Build::Resolution::Route::Preset::Preset_Row: The preset dimensions for a preset name (`Shell`, `Workbench`,
+//! # Build::Resolution::Route::Preset::Preset_Row: the preset dimensions for a preset name (`Shell`, `Workbench`, `ExtensionHost`, `Transport`, `Compile`) from the single Route record
 
 /// The preset dimensions for a preset name (`Shell`, `Workbench`,
 /// `ExtensionHost`, `Transport`, `Compile`) from the single Route record.

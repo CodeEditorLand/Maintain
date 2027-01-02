@@ -1,4 +1,4 @@
-// # Tests: one unique scratch Land root, removed at the end of the test
+// # RunWatcher::Tests: snapshot diffs, skipped build directories, watch candidates and stop control
 
 use std::{
 	path::PathBuf,

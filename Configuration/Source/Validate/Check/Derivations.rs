@@ -353,8 +353,8 @@ fn Check_Profile_Matrix(
 	let Descriptors_Text =
 		Read_Text(&Root.join(&Descriptors_Relative)).unwrap_or_default();
 
-	let Descriptors: BBTreeMap<String, Parse::Descriptor> =
-		match Parse::Extract_Descriptor_Entries(&Descriptors_Text) {
+	let Descriptors: BBTreeMap<String, Parse::Rust::Descriptor::Struct> =
+		match Parse::Rust::Extract_Descriptor_Entries::Fn(&Descriptors_Text) {
 			Ok(Entries) => {
 				Entries
 					.into_iter()
@@ -590,16 +590,16 @@ fn Check_Profile_Matrix(
 	let Pairings_Text =
 		Read_Text(&Root.join(&Pairings_Relative)).unwrap_or_default();
 
-	let Pairings = Parse::TOML(&Pairings_Text, &Pairings_Relative)
+	let Pairings = Parse::TOML::TOML::Fn(&Pairings_Text, &Pairings_Relative)
 		.unwrap_or(toml::Value::Table(toml::value::Table::new()));
 
 	let Manifest_Text =
 		Read_Text(&Root.join(&Manifest_Relative)).unwrap_or_default();
 
-	let Manifest = Parse::TOML(&Manifest_Text, &Manifest_Relative)
+	let Manifest = Parse::TOML::TOML::Fn(&Manifest_Text, &Manifest_Relative)
 		.unwrap_or(toml::Value::Table(toml::value::Table::new()));
 
-	let Declared_Features = Parse::Feature_Table(&Manifest);
+	let Declared_Features = Parse::TOML::Feature_Table::Fn(&Manifest);
 
 	let Rest_Manifest_Relative = "Element/Rest/Cargo.toml";
 
@@ -607,10 +607,10 @@ fn Check_Profile_Matrix(
 		Read_Text(&Root.join(Rest_Manifest_Relative)).unwrap_or_default();
 
 	let Rest_Manifest =
-		Parse::TOML(&Rest_Manifest_Text, Rest_Manifest_Relative)
+		Parse::TOML::TOML::Fn(&Rest_Manifest_Text, Rest_Manifest_Relative)
 			.unwrap_or(toml::Value::Table(toml::value::Table::new()));
 
-	let Declared_Rest_Features = Parse::Feature_Table(&Rest_Manifest);
+	let Declared_Rest_Features = Parse::TOML::Feature_Table::Fn(&Rest_Manifest);
 
 	let Pairs = Pairings
 		.get("pair")
@@ -626,7 +626,7 @@ fn Check_Profile_Matrix(
 		let Features: Vec<String> = Row
 			.get("features")
 			.and_then(toml::Value::as_str)
-			.map(Parse::Split_Csv)
+			.map(Parse::TOML::Split_Csv::Fn)
 			.unwrap_or_default();
 
 		// RestReactorBuild is Rest's own Reactor gate: only a Rest-kind

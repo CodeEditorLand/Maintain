@@ -4,7 +4,7 @@
 #[test]
 fn extract_process_environment_finds_process_environment_reads() {
 	assert_eq!(
-		Parse::Extract_Process_Environment(
+		Parse::TypeScript::Environment::Extract_Process_Environment::Fn(
 			"process.env.A; notprocess.env; process.env;",
 			"Sample.ts",
 		)

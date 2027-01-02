@@ -1,4 +1,4 @@
-//! # Script::Release::Sign::Host::Linux: The Linux signing flow: `gpg --detach-sign` and `gpg --verify` over the
+//! # Script::Release::Sign::Host::Linux: the Linux signing flow: `gpg --detach-sign` and `gpg --verify` over the packages in `bundle/deb`, `bundle/rpm` and `bundle/appimage`
 
 /// The Linux signing flow: `gpg --detach-sign` and `gpg --verify` over the
 /// packages in `bundle/deb`, `bundle/rpm` and `bundle/appimage`.

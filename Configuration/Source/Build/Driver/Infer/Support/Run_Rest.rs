@@ -1,4 +1,4 @@
-//! # Build::Driver::Infer::Support::Run_Rest: Run one child command in the Rest directory with the profile environment,
+//! # Build::Driver::Infer::Support::Run_Rest: run one child command in the Rest directory with the profile environment, refusing a non-zero exit by name
 
 /// Run one child command in the Rest directory with the profile environment,
 /// refusing a non-zero exit by name.

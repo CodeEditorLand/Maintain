@@ -1,4 +1,4 @@
-//! # Test::Repository::Rebase::Cases::leaves_the_branch_alone_when_the_replay_conflicts: Assert a conflicting replay leaves `Integration` at its old tip and the
+//! # Test::Repository::Rebase::Cases::leaves_the_branch_alone_when_the_replay_conflicts: assert a conflicting replay leaves `Integration` at its old tip and the repository clean
 
 /// Assert a conflicting replay leaves `Integration` at its old tip and the
 /// repository clean.

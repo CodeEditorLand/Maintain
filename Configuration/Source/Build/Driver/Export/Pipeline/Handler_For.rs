@@ -1,4 +1,4 @@
-//! # Build::Driver::Export::Pipeline::Handler_For: Resolve one export hook to its handler, or `None` when the hook is not one
+//! # Build::Driver::Export::Pipeline::Handler_For: resolve one export hook to its handler, or `None` for an unknown or retired hook
 
 /// Resolve one export hook to its handler, or `None` when the hook is not one
 /// of the eight non-retire hooks owned by

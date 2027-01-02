@@ -1,4 +1,4 @@
-//! # Test::Oracle::Git::TheWholePinnedCheckoutIsScanned: Runs the whole pinned checkout. Ignored by default: it reads thousands of
+//! # Test::Oracle::Git::TheWholePinnedCheckoutIsScanned: runs the whole pinned checkout; ignored by default because it reads thousands of files
 
 /// Runs the whole pinned checkout. Ignored by default: it reads thousands of
 /// files, so it is a deliberate act rather than part of the unit gate. Run it

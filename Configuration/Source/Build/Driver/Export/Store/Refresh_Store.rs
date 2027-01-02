@@ -1,4 +1,4 @@
-//! # Build::Driver::Export::Store::Refresh_Store: Refresh the derived tables through `Refresh_Derived` and run the store
+//! # Build::Driver::Export::Store::Refresh_Store: refresh the derived tables through `Refresh_Derived` and run the store checks
 
 /// Refresh the derived tables through `Refresh_Derived` and run the store
 /// checks; `Ok(())` on no diagnostic, else the refusal naming the count and

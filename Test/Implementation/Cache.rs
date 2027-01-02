@@ -119,7 +119,7 @@ fn Seed_Hit(Root: &Path) -> PathBuf {
 
 	let Identity = Declared::Identity(Root, &[]).expect("stage identity");
 
-	let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
+	let Outputs = ::Generator::Provenance::Digest::Declared::Outputs::Fn(
 		Root,
 		&[Declared::Output],
 	);

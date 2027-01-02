@@ -1,4 +1,4 @@
-//! # Test::Oracle::Evidence::EvidenceSpanSlicesTheDeclaredBytes: Assert member evidence spans the exact declared bytes and carries distinct
+//! # Test::Oracle::Evidence::EvidenceSpanSlicesTheDeclaredBytes: assert member evidence spans the exact declared bytes and carries distinct source and span digests
 
 /// Assert member evidence spans the exact declared bytes and carries distinct
 /// source and span digests.

@@ -1,4 +1,4 @@
-//! # Test::Oracle::Refuse::ANameDeclaredTwiceIsRefused: Assert a name declared twice is refused with a diagnostic naming the
+//! # Test::Oracle::Refuse::ANameDeclaredTwiceIsRefused: assert a name declared twice is refused with a diagnostic naming the duplicate
 
 /// Assert a name declared twice is refused with a diagnostic naming the
 /// duplicate.

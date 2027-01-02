@@ -1,4 +1,4 @@
-//! # Test::Identity::Capture::Snapshot::TheReaderAsksOnlyForTheDeclaredNames: Assert the reader asks for exactly the environment names the inventory
+//! # Test::Identity::Capture::Snapshot::TheReaderAsksOnlyForTheDeclaredNames: assert the reader asks for exactly the environment names the inventory declares
 
 /// Assert the reader asks for exactly the environment names the inventory
 /// declares.

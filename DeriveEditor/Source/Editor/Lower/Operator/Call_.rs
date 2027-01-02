@@ -1,9 +1,9 @@
-//! # DeriveEditor::Editor::Lower::Operator::Call_: Lower one call: a callback invocation, an intrinsic, a static operation,
+//! # DeriveEditor::Editor::Lower::Operator::Call_: lower one call: a callback invocation, an intrinsic, a static operation, or a method on `this`
 //!
 //! ## Contract
 //!
-//! - `Fn`: Lower one call: a callback invocation, an intrinsic, a static
-//!   operation,
+//! - `Fn`: lower one call: a callback invocation, an intrinsic, a static
+//!   operation, or a method on `this`.
 //!
 //! ## Limits
 //!

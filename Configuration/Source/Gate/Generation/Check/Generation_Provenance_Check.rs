@@ -1,9 +1,9 @@
-//! # Gate::Generation::Check::Generation_Provenance_Check: The generation provenance check: generated `.rs`/`.ts`/`.md` outputs carry
+//! # Gate::Generation::Check::Generation_Provenance_Check: the generation provenance check: generated `.rs`/`.ts`/`.md` outputs carry the producer banner
 //!
 //! ## Contract
 //!
-//! - `Fn`: The generation provenance check: generated `.rs`/`.ts`/`.md` outputs
-//!   carry
+//! - `Fn`: the generation provenance check: generated `.rs`/`.ts`/`.md`
+//!   outputs carry the producer banner.
 //!
 //! ## Limits
 //!

@@ -1,4 +1,4 @@
-//! # Build::Driver::Export::Distribution::Updater_Manifest: The updater manifest path for the configured tier, when a bundle root
+//! # Build::Driver::Export::Distribution::Updater_Manifest: the updater manifest path for the configured tier, when a bundle root exists
 
 /// The updater manifest path for the configured tier, when a bundle root
 /// exists.

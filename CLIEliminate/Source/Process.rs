@@ -3,11 +3,13 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Collect` (candidate discovery), `File` (one
-//!   file's pass), `Glob` (matcher compilation) and `Run` (the walk).
+//!   file's plan), `Glob` (matcher compilation), `Propagate` (workspace async
+//!   caller propagation), `Run` (the walk and output) and `Workspace`
+//!   (workspace module snapshot and alias rules).
 //! - `MUST` read each file once, transform it once and count it once
 //!   (mechanism: `Run` zips the collected paths with the pool results).
 //! - `MUST` write only when the pass is not a dry run (mechanism:
-//!   `File::Fn::Fn` `match Options.DryRun`).
+//!   `Run` `match Options.DryRun`).
 //! - `MUST` report the first failure in discovery order (mechanism:
 //!   `Runtime::Pool::Ordered::Each::Fn`).
 //!
@@ -27,4 +29,8 @@ pub mod File;
 
 pub mod Glob;
 
+pub mod Propagate;
+
 pub mod Run;
+
+pub mod Workspace;

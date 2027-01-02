@@ -41,7 +41,7 @@
 //!   the section digest; any mismatch refuses the restore so the stage
 //!   re-derives. Other section selectors stay local-verified.
 //! - `Declared::Clean::Fn(Declared)`: the canonical declared-input path: trimmed, with a
-//!   trailing ` (annotation)` description removed. Both `Input` (which records
+//!   trailing ` (annotation)` description removed. Both `Declared::Input::Fn` (which records
 //!   the cleaned path in the manifest) and `Provenance::Check` (which compares
 //!   declared inputs with recorded rows) use this one function so ledger
 //!   annotations stay metadata and never become part of the input identity.

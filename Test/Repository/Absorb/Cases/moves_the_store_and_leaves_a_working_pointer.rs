@@ -1,4 +1,4 @@
-//! # Test::Repository::Absorb::Cases::moves_the_store_and_leaves_a_working_pointer: Assert one absorb moves the store, writes a working pointer and is a
+//! # Test::Repository::Absorb::Cases::moves_the_store_and_leaves_a_working_pointer: assert one absorb moves the store, writes a working pointer and is a no-op the second time
 
 /// Assert one absorb moves the store, writes a working pointer and is a
 /// no-op the second time.

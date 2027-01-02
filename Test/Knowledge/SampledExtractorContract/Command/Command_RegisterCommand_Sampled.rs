@@ -1,4 +1,4 @@
-//! # Test::Knowledge::SampledExtractorContract::Command::Command_RegisterCommand_Sampled: Sampled `registerCommand` contract: extractor ids agree with the simple
+//! # Test::Knowledge::SampledExtractorContract::Command::Command_RegisterCommand_Sampled: sampled `registerCommand` contract: extractor ids agree with the simple reader and every recognized id appears in the sampled file text
 
 /// Sampled `registerCommand` contract: extractor ids agree with the simple
 /// reader and every recognized id appears in the sampled file text.

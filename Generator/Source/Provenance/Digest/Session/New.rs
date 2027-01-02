@@ -22,7 +22,7 @@ impl<'a> super::Struct<'a> {
 			false => None,
 		};
 
-		Struct {
+		super::Struct {
 			Root,
 
 			Snapshot,

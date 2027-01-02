@@ -1,9 +1,9 @@
-//! # Fixture::Environment::Poison::Table::Poisons: The poison table: semantic poisons must be detected, cosmetic poisons must
+//! # Fixture::Environment::Poison::Table::Poisons: the poison table: semantic poisons must be detected, cosmetic poisons must leave the extracted fact rows unchanged
 //!
 //! ## Contract
 //!
-//! - `Fn`: The poison table: semantic poisons must be detected, cosmetic
-//!   poisons must
+//! - `Fn`: the poison table: semantic poisons must be detected, cosmetic
+//!   poisons must leave the extracted fact rows unchanged.
 //!
 //! ## Limits
 //!

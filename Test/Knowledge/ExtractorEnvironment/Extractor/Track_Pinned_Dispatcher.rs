@@ -1,4 +1,4 @@
-//! # Test::Knowledge::ExtractorEnvironment::Extractor::Track_Pinned_Dispatcher: The pinned dispatcher and domain modules yield the ordered domains, the
+//! # Test::Knowledge::ExtractorEnvironment::Extractor::Track_Pinned_Dispatcher: the pinned dispatcher and domains yield ordered domains, exact and prefix predicates and the `Other` form
 
 /// The pinned dispatcher and domain modules yield the ordered domains, the
 /// exact and prefix predicates of non-`match` `Matches` bodies, and the

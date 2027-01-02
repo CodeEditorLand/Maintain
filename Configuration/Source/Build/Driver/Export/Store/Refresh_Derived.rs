@@ -1,4 +1,4 @@
-//! # Build::Driver::Export::Store::Refresh_Derived: Refresh the derived tables (`Cascade::Run`, `Key::Collect`,
+//! # Build::Driver::Export::Store::Refresh_Derived: refresh the derived tables when the knowledge store exists
 
 /// Refresh the derived tables (`Cascade::Run`, `Key::Collect`,
 /// `Store::Interface::Boundary::Derive` and write) when the knowledge store

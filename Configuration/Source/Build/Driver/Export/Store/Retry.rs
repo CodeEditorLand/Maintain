@@ -1,4 +1,4 @@
-//! # Build::Driver::Export::Store::Retry: Retry a store operation that fails only because another process holds the
+//! # Build::Driver::Export::Store::Retry: retry a store operation that fails only because another process holds the store lock, with bounded backoff
 
 /// Retry a store operation that fails only because another process holds the
 /// store lock, with bounded backoff.

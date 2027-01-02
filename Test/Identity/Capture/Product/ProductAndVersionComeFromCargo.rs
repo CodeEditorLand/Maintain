@@ -1,4 +1,4 @@
-//! # Test::Identity::Capture::Product::ProductAndVersionComeFromCargo: Assert the record names the current schema, `Maintain` and version
+//! # Test::Identity::Capture::Product::ProductAndVersionComeFromCargo: assert the record names the current schema, `Maintain` and version `0.0.1`
 
 /// Assert the record names the current schema, `Maintain` and version
 /// `0.0.1`.

@@ -1,4 +1,4 @@
-//! # Test::Knowledge::ExtractorEnvironment::Command::Command_Pinned_WindowActions: The pinned action module yields its command, menu contribution and the
+//! # Test::Knowledge::ExtractorEnvironment::Command::Command_Pinned_WindowActions: the pinned action module yields its command, menu contribution and the registrar calls its contract does not classify
 
 /// The pinned action module yields its command, menu contribution and the
 /// registrar calls its contract does not classify.

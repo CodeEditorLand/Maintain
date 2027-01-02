@@ -208,7 +208,7 @@ fn TestBuildContract_Derives_Real_Contract_And_Reuses() {
 
 	assert!(Problems.is_empty(), "certificate problems: {Problems:?}");
 
-	let Fresh = ::Generator::Provenance::Digest::Fresh_Certificate(
+	let Fresh = ::Generator::Provenance::Digest::Certificate::Fresh_Certificate::Fn(
 		&First.Certificate,
 		&Root,
 	);
@@ -311,7 +311,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	assert!(Problems.is_empty(), "certificate problems: {Problems:?}");
 
 	let Fresh =
-		::Generator::Provenance::Digest::Fresh_Certificate(&Parsed, &Scratch);
+		::Generator::Provenance::Digest::Certificate::Fresh_Certificate::Fn(&Parsed, &Scratch);
 
 	assert!(Fresh.is_empty(), "certificate freshness: {Fresh:?}");
 

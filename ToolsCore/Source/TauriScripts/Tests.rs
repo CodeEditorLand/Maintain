@@ -1,3 +1,5 @@
+//! # ToolsCore::TauriScripts::Tests: unit tests for Tauri script template substitution and OXC parse diagnostics
+//!
 //! Unit tests for `ToolsCore::TauriScripts`: template substitution and OXC
 //! parse diagnostics (the runtime transport harness stays a minimal Node test).
 

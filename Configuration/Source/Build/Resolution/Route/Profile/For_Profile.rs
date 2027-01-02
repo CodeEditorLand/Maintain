@@ -1,4 +1,4 @@
-//! # Build::Resolution::Route::Profile::For_Profile: Map one profile name onto its Route/Variant row; `None` for an unknown
+//! # Build::Resolution::Route::Profile::For_Profile: map one profile name onto its Route/Variant row; `None` for an unknown profile
 
 /// Map one profile name onto its Route/Variant row; `None` for an unknown
 /// profile.

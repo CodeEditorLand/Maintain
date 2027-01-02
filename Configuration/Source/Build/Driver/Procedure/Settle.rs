@@ -1,4 +1,4 @@
-//! # Build::Driver::Procedure::Settle: The names one procedure settles under: its label, port id, receipt prefix,
+//! # Build::Driver::Procedure::Settle: the names one procedure settles under: its label, port id, receipt prefix, short subject and scope phrase
 
 /// The names one procedure settles under: its label, port id, receipt prefix,
 /// short subject and scope phrase.

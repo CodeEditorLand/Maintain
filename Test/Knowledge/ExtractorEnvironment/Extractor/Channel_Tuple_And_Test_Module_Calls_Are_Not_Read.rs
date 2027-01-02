@@ -1,4 +1,4 @@
-//! # Test::Knowledge::ExtractorEnvironment::Extractor::Channel_Tuple_And_Test_Module_Calls_Are_Not_Read: DeriveChannel::Channel::Extract::Call Limits: it descends only into `Item::Fn` and
+//! # Test::Knowledge::ExtractorEnvironment::Extractor::Channel_Tuple_And_Test_Module_Calls_Are_Not_Read: `DeriveChannel::Channel::Extract::Call` does not walk tuple expressions or nested test modules
 
 /// DeriveChannel::Channel::Extract::Call Limits: it descends only into
 /// `Item::Fn` and `Item::Impl` methods and does not walk tuple expressions or

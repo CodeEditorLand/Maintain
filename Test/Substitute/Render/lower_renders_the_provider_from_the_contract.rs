@@ -1,4 +1,4 @@
-//! # Test::Substitute::Render::lower_renders_the_provider_from_the_contract: Assert `lower` refuses an absent contract and renders an impl with
+//! # Test::Substitute::Render::lower_renders_the_provider_from_the_contract: assert `lower` refuses an absent contract and renders an impl with `todo!()` methods from a contract file
 
 /// Assert `lower` refuses an absent contract and renders an impl with
 /// `todo!()` methods from a contract file.

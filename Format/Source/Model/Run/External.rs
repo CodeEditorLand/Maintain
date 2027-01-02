@@ -6,6 +6,10 @@
 //!
 //! ## Limits
 //!
+//! - The four programs write their targets directly; this leaf takes no
+//!   backup. The caller (`Model::Run::Fn`) scans targets before and after and
+//!   refuses structural damage, but a restore of an already-rewritten file is
+//!   the deferred pre-buffer/restore follow-up recorded in `Model::Run`.
 //! - One leaf of `Format::Model::Run`; the parent module owns the shared
 //!   contract.
 

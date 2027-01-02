@@ -1,4 +1,4 @@
-//! # Test::Codegen::DTOGenerator::Manifest::FamilyManifestDerivesEveryDTO: Every declared Common DTO resolves to one item and both outputs carry the
+//! # Test::Codegen::DTOGenerator::Manifest::FamilyManifestDerivesEveryDTO: every declared Common DTO resolves to one item and both outputs carry the producer banner
 
 /// Every declared Common DTO resolves to one item and both outputs carry the
 /// producer banner.

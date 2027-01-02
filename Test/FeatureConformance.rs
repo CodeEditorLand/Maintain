@@ -250,10 +250,10 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 	);
 
 	assert!(
-		::Generator::Provenance::Digest::Fresh_Certificate(&Certificate, &Root)
+		::Generator::Provenance::Digest::Certificate::Fresh_Certificate::Fn(&Certificate, &Root)
 			.is_empty(),
 		"certificate freshness problems: {:?}",
-		::Generator::Provenance::Digest::Fresh_Certificate(&Certificate, &Root)
+		::Generator::Provenance::Digest::Certificate::Fresh_Certificate::Fn(&Certificate, &Root)
 	);
 
 	// The report renders deterministically from the same typed view.

@@ -1,4 +1,4 @@
-//! # Script::Release::Sign::Locate::Find: Find the first entry with an `app` extension directly inside one bundle
+//! # Script::Release::Sign::Locate::Find: find the first entry with an `app` extension directly inside one bundle directory
 
 /// Find the first entry with an `app` extension directly inside one bundle
 /// directory.

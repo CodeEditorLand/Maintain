@@ -1,4 +1,4 @@
-//! # Build::Driver::Infer::Hook::Scan: The `scan` hook: the pinned upstream root must exist; digest the scan
+//! # Build::Driver::Infer::Hook::Scan: the `scan` hook: the pinned upstream root must exist; digest the scan input over the profile and the upstream address
 
 /// The `scan` hook: the pinned upstream root must exist; digest the scan
 /// input over the profile and the upstream address.

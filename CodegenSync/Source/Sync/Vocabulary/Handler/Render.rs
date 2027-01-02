@@ -129,7 +129,20 @@ pub fn Fn(
 	};
 
 	let mut Text = String::from(
-		"// One typed handler registry row per Mountain IPC handler export.\n// Do not edit by hand; run `Maintain Codegen Sync`.\n\n",
+		"//! # Mountain::Generated::IPC::HandlerRegistry: typed Mountain IPC handler registry\n\
+//!\n\
+//! ## Contract\n\
+//!\n\
+//! - `SOURCE` and `COUNT`: the generator source path and number of handler rows.\n\
+//! - `Handler` and `HANDLERS`: one typed handler registry row per Mountain IPC handler export, sorted by `WireName`, with `FunctionName`, `WireName`, `File` and `Module`, built from one shared `STRINGS` pool with packed columns.\n\
+//! - `WIRE_OWNERS`, `STOCK_CHANNELS`, `NATIVE_HOST_METHODS` and `STATE_CHANGING_NOTIFICATIONS`: the generated owner and channel tables appended by the same renderer.\n\
+//! - `Containers`: canonical `Notice<HandlerRegistrySubject>` projection of every row.\n\
+//!\n\
+//! ## Limits\n\
+//!\n\
+//! - Data only; `Maintain Codegen Sync` regenerates it from the Mountain IPC handler tree.\n\
+// One typed handler registry row per Mountain IPC handler export.\n\
+// Do not edit by hand; run `Maintain Codegen Sync`.\n\n",
 	);
 
 	Text.push_str(

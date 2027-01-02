@@ -3,7 +3,7 @@
 /// Parses tables dotted keys inline tables and arrays.
 #[test]
 fn parses_tables_dotted_keys_inline_tables_and_arrays() {
-	let Parsed = Parse::TOML(
+	let Parsed = Parse::TOML::TOML::Fn(
 		&[
 			"# comment",
 
@@ -63,19 +63,19 @@ fn parses_tables_dotted_keys_inline_tables_and_arrays() {
 	);
 
 	assert_eq!(
-		Parse::Get_Path(&Parsed, &["pair", "alpha", "cargo_profile"])
+		Parse::TOML::Get_Path::Fn(&Parsed, &["pair", "alpha", "cargo_profile"])
 			.and_then(toml::Value::as_str),
 		Some("dev")
 	);
 
 	assert_eq!(
-		Parse::Get_Path(&Parsed, &["alias", "land-alpha"])
+		Parse::TOML::Get_Path::Fn(&Parsed, &["alias", "land-alpha"])
 			.and_then(toml::Value::as_str),
 		Some("--config x build -p Mountain --features A,B")
 	);
 
 	assert_eq!(
-		Parse::Get_Path(
+		Parse::TOML::Get_Path::Fn(
 			&Parsed,
 			&["dependencies", "Alpha", "default-features"]
 		)
@@ -84,7 +84,7 @@ fn parses_tables_dotted_keys_inline_tables_and_arrays() {
 	);
 
 	assert_eq!(
-		Parse::Get_Path(
+		Parse::TOML::Get_Path::Fn(
 			&Parsed,
 			&[
 				"dependencies",
@@ -106,7 +106,7 @@ fn parses_tables_dotted_keys_inline_tables_and_arrays() {
 
 	assert_eq!(Permissions.len(), 2);
 
-	let First_Allow = Parse::Get_Path(&Permissions[0], &["commands", "allow"])
+	let First_Allow = Parse::TOML::Get_Path::Fn(&Permissions[0], &["commands", "allow"])
 		.and_then(toml::Value::as_array)
 		.expect("allow list");
 

@@ -1,4 +1,4 @@
-//! # Repository::Gitlink::Declare::Module::Model::Outcome: What one `.gitmodules` file's pass produced before anything is printed or
+//! # Repository::Gitlink::Declare::Module::Model::Outcome: what one `.gitmodules` file's pass produced before anything is printed or written
 
 /// What one `.gitmodules` file's pass produced before anything is printed or
 /// written.

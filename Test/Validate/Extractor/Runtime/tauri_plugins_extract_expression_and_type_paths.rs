@@ -4,7 +4,7 @@
 #[test]
 fn tauri_plugins_extract_expression_and_type_paths() {
 	assert_eq!(
-		Parse::Extract_Tauri_Plugins(
+		Parse::Rust::Tauri::Extract_Tauri_Plugins::Fn(
 			r#"fn Sample() {
 	let _ = tauri_plugin_fs::read();
 	let _: Option<tauri_plugin_shell::Shell> = None;

@@ -1,3 +1,5 @@
+//! # ToolsCore::TauriGlobalAPI::Tests: unit tests for the lazy Tauri global API policy
+//!
 //! Unit tests for `ToolsCore::TauriGlobalAPI`.
 
 use std::path::{Path, PathBuf};

@@ -1,4 +1,4 @@
-//! # Test::Knowledge::ExtractorEnvironment::Extractor::Channel_Pinned_OpenDocument_Calls: The pinned document provider yields its call sites and their joined wires;
+//! # Test::Knowledge::ExtractorEnvironment::Extractor::Channel_Pinned_OpenDocument_Calls: the pinned document provider yields its call sites and their joined wires; the tuple-returning helper and the test module are recorded as blind spots
 
 /// The pinned document provider yields its call sites and their joined wires;
 /// the tuple-returning helper and the test module are recorded as blind spots.

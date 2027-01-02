@@ -1,9 +1,9 @@
-//! # DeriveHandler::Handler::Extract::Read::Fn: Read every handler symbol in one Rust module, deriving ARRT wires from
+//! # DeriveHandler::Handler::Extract::Read::Fn: read every handler symbol in one Rust module, deriving ARRT wires from the module path alone
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read every handler symbol in one Rust module, deriving ARRT wires
-//!   from
+//! - `Fn`: read every handler symbol in one Rust module, deriving ARRT wires
+//!   from the module path alone.
 //!
 //! ## Limits
 //!

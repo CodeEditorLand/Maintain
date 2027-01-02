@@ -1,4 +1,4 @@
-//! # Build::Driver::CLI::Resolve::Route_Profiles: List the route profiles the single Route record declares and the
+//! # Build::Driver::CLI::Resolve::Route_Profiles: list the route profiles the single Route record declares and the configuration does not name (`debug-server`, `production-server`, ...)
 
 /// List the route profiles the single Route record declares and the
 /// configuration does not name (`debug-server`, `production-server`, ...).

@@ -1,4 +1,4 @@
-//! # Test::Oracle::Declaration::ClassMembersIncludeConstructorStaticAndProperty: Assert a class reports its constructor, static method, property and
+//! # Test::Oracle::Declaration::ClassMembersIncludeConstructorStaticAndProperty: assert a class reports its constructor, static method, property and instance method
 
 /// Assert a class reports its constructor, static method, property and
 /// instance method.

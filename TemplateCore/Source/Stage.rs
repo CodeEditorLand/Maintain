@@ -12,7 +12,7 @@
 //!   bump).
 //! - `Metadata_Digest(LandRoot) -> String`: semantic digest of the Registry,
 //!   Ownership, WorkspaceTopology and Dependency metadata sources through
-//!   `Generator::Provenance::Digest::Declared_Inputs_Digest`; template index
+//!   `Generator::Provenance::Digest::Declared::Inputs_Digest::Fn`; template index
 //!   and card inputs include it so metadata/count/link changes invalidate docs
 //!   caches.
 //! - `Input(Slot, At, Digest) -> String`: the canonical input digest combining
@@ -45,7 +45,7 @@ pub const Generator: &str = "Maintain.Template@2";
 /// Semantic digest of the Registry, Ownership, WorkspaceTopology and Dependency
 /// metadata sources that generated documentation counts and links derive from.
 pub fn Metadata_Digest(LandRoot: &Path) -> String {
-	::Generator::Provenance::Digest::Declared_Inputs_Digest(
+	::Generator::Provenance::Digest::Declared::Inputs_Digest::Fn(
 		LandRoot,
 		&[
 			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
@@ -65,7 +65,7 @@ pub fn At(LandRoot: &Path, Path: &Path) -> String {
 
 /// The shared stage-cache identity for one Template output slot.
 pub fn Identity(Slot: &str, Input: &str) -> Hosted::Stage::Cache::Identity {
-	let Configuration = ::Generator::Provenance::Digest::Configuration_Digest(
+	let Configuration = ::Generator::Provenance::Digest::Configuration::Configuration_Digest::Fn(
 		&[("stage", "maintain-template")],
 	);
 

@@ -1,9 +1,9 @@
-//! # Gate::Check::State::DTO_Parity: The DTO parity gate: the Mountain DTO classification covers every serde
+//! # Gate::Check::State::DTO_Parity: the DTO parity gate over Mountain DTO classification, Common DTO field parity and generated Sky/Mountain DTO outputs
 //!
 //! ## Contract
 //!
-//! - `Fn`: The DTO parity gate: the Mountain DTO classification covers every
-//!   serde
+//! - `Fn`: the DTO parity gate over Mountain DTO classification, Common DTO
+//!   field parity and generated Sky/Mountain DTO outputs.
 //!
 //! ## Limits
 //!

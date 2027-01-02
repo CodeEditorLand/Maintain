@@ -1,4 +1,4 @@
-//! # Test::Codegen::TransportManifest::Coverage::Reverse_Routes_Covered: Every reverse route row is an entry and a method/event of the reverse
+//! # Test::Codegen::TransportManifest::Coverage::Reverse_Routes_Covered: every reverse route row is an entry and a method/event of the reverse channel
 
 /// Every reverse route row is an entry and a method/event of the reverse
 /// channel.

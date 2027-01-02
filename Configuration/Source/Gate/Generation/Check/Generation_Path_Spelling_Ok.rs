@@ -1,8 +1,9 @@
-//! # Gate::Generation::Check::Generation_Path_Spelling_Ok: Whether `Path` spells its `Configuration/` subtree through the
+//! # Gate::Generation::Check::Generation_Path_Spelling_Ok: whether `Path` spells its `Configuration/` subtree through the `Common::Surface::Path` roots
 //!
 //! ## Contract
 //!
-//! - `Fn`: Whether `Path` spells its `Configuration/` subtree through the
+//! - `Fn`: whether `Path` spells its `Configuration/` subtree through the
+//!   `Common::Surface::Path` roots.
 //!
 //! ## Limits
 //!

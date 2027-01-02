@@ -1,4 +1,4 @@
-//! # Test::Substitute::Plan::plan_derives_one_pending_step_per_substitute_hook_in_order: Assert the plan derives one `Pending` step per non-retire substitute hook
+//! # Test::Substitute::Plan::plan_derives_one_pending_step_per_substitute_hook_in_order: assert the plan derives one `Pending` step per non-retire substitute hook in port order
 
 /// Assert the plan derives one `Pending` step per non-retire substitute hook
 /// in port order.

@@ -1,4 +1,4 @@
-//! # Test::Oracle::Git::AShortRevisionIsRefusedByTheGitSource: Assert a short revision is refused with a message naming the full
+//! # Test::Oracle::Git::AShortRevisionIsRefusedByTheGitSource: assert a short revision is refused with a message naming the full 40-character commit ID requirement
 
 /// Assert a short revision is refused with a message naming the full
 /// 40-character commit ID requirement.

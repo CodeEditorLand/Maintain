@@ -1,4 +1,4 @@
-//! # Build::Driver::Export::Hook::Settle: The `settle` hook: digest the settle over the profile and name its command
+//! # Build::Driver::Export::Hook::Settle: the `settle` hook: digest the settle over the profile and name its command and gate
 
 /// The `settle` hook: digest the settle over the profile and name its command
 /// and gate.

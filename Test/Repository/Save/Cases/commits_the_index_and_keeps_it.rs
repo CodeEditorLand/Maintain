@@ -1,4 +1,4 @@
-//! # Test::Repository::Save::Cases::commits_the_index_and_keeps_it: Assert `Save` commits the staged blob bytes and leaves the author's index
+//! # Test::Repository::Save::Cases::commits_the_index_and_keeps_it: assert `Save` commits the staged blob bytes and leaves the author's index intact
 
 /// Assert `Save` commits the staged blob bytes and leaves the author's index
 /// intact.

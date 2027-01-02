@@ -1,4 +1,4 @@
-//! # Test::Census::Support::Temp_Tree: Create a scratch tree with two Rust files, an ignored `Target` file and a
+//! # Test::Census::Support::Temp_Tree: create a scratch tree with two Rust files, an ignored `Target` file and a non-Rust file
 
 /// Create a scratch tree with two Rust files, an ignored `Target` file and a
 /// non-Rust file.

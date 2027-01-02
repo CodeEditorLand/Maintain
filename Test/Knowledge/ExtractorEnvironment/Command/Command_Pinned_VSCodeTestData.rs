@@ -1,4 +1,4 @@
-//! # Test::Knowledge::ExtractorEnvironment::Command::Command_Pinned_VSCodeTestData: VS Code's own command test data feeds the extractor: the ids its
+//! # Test::Knowledge::ExtractorEnvironment::Command::Command_Pinned_VSCodeTestData: VS Code's own command test data feeds the extractor: the ids its `commands.test.ts` registers are read from the pinned test module
 
 /// VS Code's own command test data feeds the extractor: the ids its
 /// `commands.test.ts` registers are read from the pinned test module.

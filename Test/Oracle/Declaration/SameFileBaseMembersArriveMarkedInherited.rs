@@ -1,4 +1,4 @@
-//! # Test::Oracle::Declaration::SameFileBaseMembersArriveMarkedInherited: Assert a same-file base resolves and its members arrive as `Inherited`
+//! # Test::Oracle::Declaration::SameFileBaseMembersArriveMarkedInherited: assert a same-file base resolves and its members arrive as `Inherited` without an unresolved obligation
 
 /// Assert a same-file base resolves and its members arrive as `Inherited`
 /// without an unresolved obligation.

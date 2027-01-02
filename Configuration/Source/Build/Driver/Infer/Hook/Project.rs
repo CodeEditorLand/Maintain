@@ -1,4 +1,4 @@
-//! # Build::Driver::Infer::Hook::Project: The `project` hook: run `Rest Model` (re-emit the Element's projections
+//! # Build::Driver::Infer::Hook::Project: the `project` hook: run `Rest Model` (re-emit the Element's projections from the store), then digest the pass over the profile
 
 /// The `project` hook: run `Rest Model` (re-emit the Element's projections
 /// from the store), then digest the pass over the profile.

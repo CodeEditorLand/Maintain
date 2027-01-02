@@ -1,4 +1,4 @@
-//! # Test::Knowledge::ExtractorEnvironment::Extractor::Diff_Pinned_LinesDiffComputers: The pinned factory yields exactly its four selectable realizations through
+//! # Test::Knowledge::ExtractorEnvironment::Extractor::Diff_Pinned_LinesDiffComputers: the pinned factory yields exactly its four selectable realizations through the `satisfies` wrapper
 
 /// The pinned factory yields exactly its four selectable realizations through
 /// the `satisfies` wrapper.

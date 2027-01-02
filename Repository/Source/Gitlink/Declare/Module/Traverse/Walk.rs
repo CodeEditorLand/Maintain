@@ -1,4 +1,4 @@
-//! # Repository::Gitlink::Declare::Module::Traverse::Walk: Every directory under `Root` that holds a `.gitmodules`, bounded to depth
+//! # Repository::Gitlink::Declare::Module::Traverse::Walk: every directory under `Root` that holds a `.gitmodules`, bounded to depth 6 and skipping `Target`, `node_modules`, `.git` and `vendor`
 
 /// Every directory under `Root` that holds a `.gitmodules`, bounded to depth
 /// 6 and skipping `Target`, `node_modules`, `.git` and `vendor`.

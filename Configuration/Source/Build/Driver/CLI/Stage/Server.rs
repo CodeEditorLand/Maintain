@@ -1,4 +1,4 @@
-//! # Build::Driver::CLI::Stage::Server: Build the node server product for a browser profile: `Rest server` owns
+//! # Build::Driver::CLI::Stage::Server: build the node server product for a browser profile: `Rest server` owns the compile, the placements, the atomic swap and the `Rest/Tree` publish
 
 /// Build the node server product for a browser profile: `Rest server` owns
 /// the compile, the placements, the atomic swap and the `Rest/Tree` publish.

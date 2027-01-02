@@ -1,4 +1,4 @@
-//! # Test::Substitute::Render::wire_renders_an_in_process_note_for_a_node_service_with_node_consumers: Assert `wire` renders an in-process note with the node consumer count for a
+//! # Test::Substitute::Render::wire_renders_an_in_process_note_for_a_node_service_with_node_consumers: assert `wire` renders an in-process note with the node consumer count for a node service with node consumers
 
 /// Assert `wire` renders an in-process note with the node consumer count for a
 /// node service with node consumers.
