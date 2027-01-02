@@ -59,6 +59,7 @@ pub fn Fn(Family: &Family_Model) -> ErrorResultType<String> {
 				"@codeeditorland/common/Target/Function/Container.js",
 			),
 			Type_Only: true,
+			Specifiers: Vec::new(),
 		})));
 	}
 
@@ -71,6 +72,7 @@ pub fn Fn(Family: &Family_Model) -> ErrorResultType<String> {
 			Names: Names.into_iter().collect(),
 			From: format!("./{Other}.js"),
 			Type_Only: true,
+			Specifiers: Vec::new(),
 		})));
 	}
 

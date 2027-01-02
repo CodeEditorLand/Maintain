@@ -10,7 +10,8 @@
 //!   the source families, policy rows and refusal rules.
 //! - `MUST` derive only from upstream facts and existing typed owners; no
 //!   hand-maintained descriptor table exists (mechanism: reads
-//!   `Store::Upstream` and `Store::Derived` plus Common tables).
+//!   `Store::Upstream`, the `Store::Derived::IdentifierVocabulary` context-key
+//!   rows and Common tables).
 //! - Refuses an unclassified route, a missing or stale command-dispatch row and
 //!   every row-validation fault with `Err`.
 //!
@@ -1299,7 +1300,14 @@ pub fn Fn(
 	}
 
 	// --- Context keys: State/StateSnapshot rows ---
-	for Context_Key in Common::Generated::ContextKey::CONTEXT_KEYS {
+	let Context_View = Common::Generated::IdentifierVocabulary::View::Fn(&Store_Path)
+		.map_err(|Why| format!("surface-descriptor: context-key rows: {Why}"))?;
+
+	let Context_Keys: Vec<&str> = Context_View.Identifiers(
+		Common::Generated::IdentifierVocabulary::Vocabulary::ContextKey,
+	);
+
+	for Context_Key in Context_Keys.iter().copied() {
 		let mut Out = Row::Base::Fn(
 			Kind::Enum::State,
 			Pattern::Enum::StateSnapshot,
@@ -1330,7 +1338,7 @@ pub fn Fn(
 
 		Out.Family = "ContextKey".to_string();
 
-		Out.Source = "Common::Generated::ContextKey::CONTEXT_KEYS".to_string();
+		Out.Source = "Store::Derived::IdentifierVocabulary::ContextKey".to_string();
 
 		Out.Tests = "Element/Common/Test/Generated/ContextKey.rs".to_string();
 
@@ -1500,7 +1508,7 @@ pub fn Fn(
 	}
 
 	for Context in &Contribution.ContextKeys {
-		if Common::Generated::ContextKey::CONTEXT_KEYS
+		if Context_Keys
 			.iter()
 			.any(|Each| *Each == Context.ID.as_str())
 		{

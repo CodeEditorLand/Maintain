@@ -4,7 +4,6 @@
 //!
 //! - `Schema index`: declares
 //!   `bundle_dce_flags_markers_and_budgets_in_built_assets`,
-//!   `defines_flags_forbidden_client_environment_reads_and_missing_define_owners`,
 //!   `dto_contracts_accepts_minimal_manifest_and_flags_structural_violations`,
 //!   `runtime_ts_flags_runtime_parser_calls_and_client_imports`,
 //!   `tauri_configuration_workspace_inheritance_requires_default_features_false`.
@@ -15,9 +14,6 @@
 
 #[path = "Contract/bundle_dce_flags_markers_and_budgets_in_built_assets.rs"]
 pub mod bundle_dce_flags_markers_and_budgets_in_built_assets;
-
-#[path = "Contract/defines_flags_forbidden_client_environment_reads_and_missing_define_owners.rs"]
-pub mod defines_flags_forbidden_client_environment_reads_and_missing_define_owners;
 
 #[path = "Contract/dto_contracts_accepts_minimal_manifest_and_flags_structural_violations.rs"]
 pub mod dto_contracts_accepts_minimal_manifest_and_flags_structural_violations;

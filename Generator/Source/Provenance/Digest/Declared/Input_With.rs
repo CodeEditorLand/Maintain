@@ -15,7 +15,7 @@ pub fn Fn(
 
 	let Source = Hosted::Certificate::Declared::Resolver_Source::New(&Resolver);
 
-	Hosted::Certificate::Declared::Input(Root, &Source, &Vocabulary, Declared)
+	Hosted::Certificate::Declared::Input(Root, &Source, &Vocabulary::Struct, Declared)
 }
 
 use crate::Provenance::Digest::Certificate::Derived_Resolver;

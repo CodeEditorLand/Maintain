@@ -7,8 +7,8 @@
 //! - `Provenance`: the derived-row provenance stamp written into
 //!   `Target/Knowledge.redb`.
 //! - `Rust`: the folded compile-time Rust module under Common's generated tree.
-//! - `ContextKey_Rust`: the shared Rust context-key catalog under Common's
-//!   generated tree.
+//! - `ContextKey_Rust`: the compact Rust context-key typed accessor under
+//!   Common's generated tree.
 //! - `ContextKey_TypeScript`: the shared TypeScript context-key catalog under
 //!   Common's generated TypeScript tree.
 //! - `SemanticTokenTypes_TypeScript` / `SemanticTokenModifiers_TypeScript`: the
@@ -18,8 +18,9 @@
 //! ## Limits
 //!
 //! - Paths are relative to the Land root; `Emit` writes the Rust module only
-//!   when its bytes differ, writes the two context-key catalogs only when their
-//!   bytes differ, and publishes the derived rows into the shared store.
+//!   when its bytes differ, writes the Rust context-key accessor and the
+//!   TypeScript catalog only when their bytes differ, and publishes the derived
+//!   rows into the shared store.
 
 /// The provenance producer stamp.
 pub const Producer: &str = "Maintain Codegen Identity";
@@ -32,7 +33,7 @@ pub const Provenance: &str =
 pub const Rust: &str =
 	"Element/Common/Configuration/Source/Generated/IdentifierVocabulary.rs";
 
-/// The generated shared Rust context-key catalog module.
+/// The generated Rust context-key typed accessor module.
 pub const ContextKey_Rust: &str =
 	"Element/Common/Configuration/Source/Generated/ContextKey.rs";
 

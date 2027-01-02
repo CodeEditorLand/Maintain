@@ -373,17 +373,36 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	}
 
 	// --- Context keys ---
-	let Context_Required: Vec<String> =
-		Common::Generated::ContextKey::CONTEXT_KEYS
-			.iter()
-			.map(|Key| {
-				Common::Surface::Validate::Key(
-					Common::Surface::Kind::Enum::State,
-					"ContextKey",
-					*Key,
+	let Context_Keys: Vec<String> =
+		match Common::Generated::IdentifierVocabulary::View::Fn(&Store_Path) {
+			Ok(Catalog) => Catalog
+				.Identifiers(
+					Common::Generated::IdentifierVocabulary::Vocabulary::ContextKey,
 				)
-			})
-			.collect();
+				.into_iter()
+				.map(|Each| Each.to_string())
+				.collect(),
+
+			Err(Why) => {
+				Out.Error(
+					"context-key",
+					&format!("identifier vocabulary store: {Why}"),
+				);
+
+				Vec::new()
+			},
+		};
+
+	let Context_Required: Vec<String> = Context_Keys
+		.iter()
+		.map(|Key| {
+			Common::Surface::Validate::Key(
+				Common::Surface::Kind::Enum::State,
+				"ContextKey",
+				Key.as_str(),
+			)
+		})
+		.collect();
 
 	for Address in Missing_Addresses(&Ids, &Context_Required) {
 		Out.Error(
@@ -393,13 +412,13 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	}
 
 	let Context_Count =
-		Source_Count("Common::Generated::ContextKey::CONTEXT_KEYS");
+		Source_Count("Store::Derived::IdentifierVocabulary::ContextKey");
 
 	if Context_Count != Context_Required.len() {
 		Out.Error(
 			"context-key",
 			&format!(
-				"context-key descriptor rows {Context_Count} != CONTEXT_KEYS {}",
+				"context-key descriptor rows {Context_Count} != ContextKey rows {}",
 				Context_Required.len()
 			),
 		);
@@ -694,9 +713,7 @@ pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 				.ContextKeys
 				.iter()
 				.filter(|Context| {
-					!Common::Generated::ContextKey::CONTEXT_KEYS
-						.iter()
-						.any(|Key| *Key == Context.ID.as_str())
+					!Context_Keys.iter().any(|Key| Key == &Context.ID)
 				})
 				.count();
 

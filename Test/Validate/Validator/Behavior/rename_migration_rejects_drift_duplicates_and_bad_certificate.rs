@@ -14,7 +14,7 @@
 //! ## Limits
 //!
 //! - Synthetic typed rows only; the retired validator's live inventory join and
-//!   repository gates are covered by `Ontology_Classification`, `Gate` and the
+//!   repository gates are covered by `Gate` and the
 //!   Carrier migration tests.
 
 /// One curated rename-gate row projected into the drift/uniqueness view.

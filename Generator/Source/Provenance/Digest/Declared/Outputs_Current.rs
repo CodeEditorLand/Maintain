@@ -27,7 +27,7 @@ pub fn Fn(
 	match Hosted::Certificate::Output_State::Check(
 		Root,
 		&Source,
-		&Vocabulary,
+		&Vocabulary::Struct,
 		Outputs,
 	) {
 		Hosted::Certificate::Output_State::State::Current => {

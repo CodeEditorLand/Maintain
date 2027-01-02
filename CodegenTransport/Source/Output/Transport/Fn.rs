@@ -23,12 +23,6 @@
 //!   errors on an entry id outside the five classified families, so the build
 //!   and the `Codegen Transport --Check` gate fail instead of emitting a row
 //!   without an origin.
-//! - `MUST` gate the published derived Process rows: after the Process rows are
-//!   published, `DeriveTransport::Transport::Project::Process::Published_Gate`
-//!   reads them back from `Store::Derived::Process`, rebuilds the canonical
-//!   process graph (`Common::Surface::Process::Graph_Of`/`Graph::Validate`) and
-//!   refuses a missing, duplicate, disabled or uncovered process row; the
-//!   per-process/per-schema Catalog measurement stays with `Summary`.
 //! - `MUST` derive the rows, never read the committed manifest as input
 //!   (mechanism: `DeriveTransport::Transport::Fn` reads only the source
 //!   tables).
@@ -49,12 +43,6 @@
 //!   `RowKind = Edge` / `GraphSummary` rows. `SurfaceGraph::Validate` builds
 //!   the closure graph through `Common::Surface::Gap::Graph::Build`/`Evaluate`
 //!   and refuses a missing, extra, duplicate or unknown edge before any write.
-//! - A real run publishes the canonical `Common::Notice::TypeDescriptor` rows
-//!   through `Store::Derived::Ontology::Publish` (kind `TypeDescriptor`)
-//!   alongside the SurfaceDescriptor and Process rows; the publication
-//!   validates the descriptor, registry and graph laws on the persisted rows,
-//!   and `Store::Knowledge::Carrier::Project` projects them into
-//!   Container/facet rows.
 //! - Refuses a derivation, validation, rendering or write failure as
 //!   `Enum::Manifest`.
 //!
@@ -317,44 +305,6 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 			))
 		})?;
 
-		let Process_Digest = Hosted::Digest::Bytes::Fn(
-			format!("process:{}", Process_Rows.len()).as_bytes(),
-		);
-
-		let Process_Derived =
-			::DeriveTransport::Transport::Project::Process::Derived_Rows(
-				&Process_Rows,
-				&Process_Digest,
-			);
-
-		Store::Derived::Publish::Fn(&Store_Path, &Process_Derived).map_err(
-			|Why| {
-				RuntimeErrorEnum::Manifest(format!("process: publish: {Why}"))
-			},
-		)?;
-
-		::DeriveTransport::Transport::Project::Process::Published_Gate(
-			LandRoot,
-		)
-		.map_err(|Why| {
-			RuntimeErrorEnum::Manifest(format!("process-coverage: {Why}"))
-		})?;
-
-		let TypeDescriptor_Digest = Hosted::Digest::Bytes::Fn(
-			format!("type-descriptor-catalog:{}", TypeShape_Catalog.Len())
-				.as_bytes(),
-		);
-
-		Store::Derived::Ontology::Publish(
-			&Store_Path,
-			&TypeShape_Catalog,
-			&TypeDescriptor_Digest,
-		)
-		.map_err(|Why| {
-			RuntimeErrorEnum::Manifest(format!(
-				"type-descriptor: publish: {Why}"
-			))
-		})?;
 	}
 
 	Ok(Changed)

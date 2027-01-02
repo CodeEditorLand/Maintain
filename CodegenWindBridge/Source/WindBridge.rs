@@ -114,6 +114,7 @@ fn Render_Tiles() -> String {
 		Names: vec![String::from("Tile")],
 		From: String::from("../Type.js"),
 		Type_Only: true,
+		Specifiers: Vec::new(),
 	})));
 
 	let Items: Vec<Value> = Common::Domain::WindBridge::Tiles::Rows()
@@ -190,6 +191,8 @@ fn Render_Redirects() -> String {
 		],
 		Extends: Vec::new(),
 		Alias: None,
+		Doc: None,
+		Type_Params: Vec::new(),
 	})));
 
 	let Items: Vec<Value> = Common::Domain::WindBridge::Redirects::Rows()
@@ -255,6 +258,9 @@ fn Member(Name: &str, Type_Name: &str) -> Type_Member {
 		Name: Name.to_string(),
 		Type: Type::Named(Type_Name.to_string()),
 		Optional: false,
+		Readonly: false,
+		Doc: None,
+		Method: None,
 	})
 }
 

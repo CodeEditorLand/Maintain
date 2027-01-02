@@ -297,6 +297,7 @@ pub fn Fn() -> &'static [Derivation] {
 					"Element/Common/Configuration/Source/ObjectOwnership",
 					"Target/Knowledge.redb#Upstream.EffectClaim",
 					"Target/Knowledge.redb#Upstream.EffectClaimSnapshot",
+					"Target/Knowledge.redb#DerivedIdentifierVocabulary",
 					"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 				],
 

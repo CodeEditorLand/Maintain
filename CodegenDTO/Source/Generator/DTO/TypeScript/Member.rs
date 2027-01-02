@@ -24,6 +24,12 @@ pub fn Fn(Field: &Field_Model) -> Type_Member {
 		Type: Shape,
 
 		Optional: Field.Optional,
+
+		Readonly: false,
+
+		Doc: None,
+
+		Method: None,
 	})
 }
 

@@ -308,7 +308,7 @@ fn Ownership_Row(Slug: &str) -> Option<Common::ObjectOwnership::Row::Row> {
 						Role: "stock renderer SCM ownership rows",
 					},
 					Runtime_Registry {
-						Path: "Element/Mountain/Test/App/FunctionalSmoke.mjs",
+						Path: "Element/Mountain/Test/App/FunctionalSmoke/Scenario/SCM/ProviderUniqueness.mjs",
 						Symbol: "orphanDomSCMHandles",
 						Role: "SCM DOM handle orphan audit probe",
 					},

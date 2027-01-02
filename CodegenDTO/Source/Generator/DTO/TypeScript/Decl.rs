@@ -25,6 +25,10 @@ pub fn Fn(Item: &Item_Model) -> Vec<Type_Decl> {
 						Extends: Vec::new(),
 
 						Alias: Some(super::Shape::Fn(Inner)),
+
+						Doc: None,
+
+						Type_Params: Vec::new(),
 					})]
 				},
 
@@ -48,6 +52,10 @@ pub fn Fn(Item: &Item_Model) -> Vec<Type_Decl> {
 							Extends: Vec::new(),
 
 							Alias: None,
+
+							Doc: None,
+
+							Type_Params: Vec::new(),
 						}),
 						New_Type_Decl(Type_Decl_Body {
 							Name: Kind_Name.clone(),
@@ -61,6 +69,12 @@ pub fn Fn(Item: &Item_Model) -> Vec<Type_Decl> {
 									Type: Type_Model::Named(Body_Name),
 
 									Optional: false,
+
+									Readonly: false,
+
+									Doc: None,
+
+									Method: None,
 								}),
 								New_Type_Member(Type_Member_Body {
 									Name: String::from("Name"),
@@ -70,6 +84,12 @@ pub fn Fn(Item: &Item_Model) -> Vec<Type_Decl> {
 									),
 
 									Optional: false,
+
+									Readonly: false,
+
+									Doc: None,
+
+									Method: None,
 								}),
 								New_Type_Member(Type_Member_Body {
 									Name: String::from("Facets"),
@@ -79,12 +99,22 @@ pub fn Fn(Item: &Item_Model) -> Vec<Type_Decl> {
 									)),
 
 									Optional: false,
+
+									Readonly: false,
+
+									Doc: None,
+
+									Method: None,
 								}),
 							],
 
 							Extends: vec![String::from("Kind")],
 
 							Alias: None,
+
+							Doc: None,
+
+							Type_Params: Vec::new(),
 						}),
 						New_Type_Decl(Type_Decl_Body {
 							Name: Item.Name.clone(),
@@ -99,6 +129,10 @@ pub fn Fn(Item: &Item_Model) -> Vec<Type_Decl> {
 								String::from("Container"),
 								vec![Type_Model::Named(Kind_Name)],
 							)),
+
+							Doc: None,
+
+							Type_Params: Vec::new(),
 						}),
 					]
 				},
@@ -131,6 +165,10 @@ pub fn Fn(Item: &Item_Model) -> Vec<Type_Decl> {
 					Extends: Vec::new(),
 
 					Alias: Some(Type_Model::Union(Items)),
+
+					Doc: None,
+
+					Type_Params: Vec::new(),
 				})]
 			} else {
 				let Items: Vec<Type_Model> = Item
@@ -149,6 +187,10 @@ pub fn Fn(Item: &Item_Model) -> Vec<Type_Decl> {
 					Extends: Vec::new(),
 
 					Alias: Some(Type_Model::Union(Items)),
+
+					Doc: None,
+
+					Type_Params: Vec::new(),
 				})]
 			}
 		},

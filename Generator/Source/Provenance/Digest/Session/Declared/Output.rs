@@ -7,7 +7,7 @@ impl<'a> super::super::Struct<'a> {
 
 		Declared: &str,
 	) -> ModelDigest_RowRow {
-		self.Inner.Declared_Output(&Vocabulary, Declared)
+		self.Inner.Declared_Output(&Vocabulary::Struct, Declared)
 	}
 }
 

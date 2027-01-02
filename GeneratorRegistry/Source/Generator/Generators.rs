@@ -95,7 +95,7 @@ pub fn Fn() -> &'static [Generator] {
 
 			Source: "Element/Maintain/CodegenIdentity/Source/Identity/Fn.rs",
 
-			Version: "1.0.0",
+			Version: "1.0.1",
 
 			Schema: "Land.Codegen.Identity/1",
 
@@ -592,6 +592,7 @@ pub fn Fn() -> &'static [Generator] {
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Predicate.rs",
 				"Target/Knowledge.redb#DerivedProtocol",
 				"Target/Knowledge.redb#DerivedMainThreadProtocol",
+				"Target/Knowledge.redb#DerivedIdentifierVocabulary",
 				"Element/Common/Configuration/Source/Domain/Route/Presets",
 				"Element/Common/Configuration/Source/Domain/Route/Profiles.rs",
 				"Element/Common/Configuration/Source/Domain/Route/Overlays.rs",
@@ -2169,7 +2170,7 @@ pub fn Fn() -> &'static [Generator] {
 				"Element/Mountain/Configuration/Source/Environment/Interface/StatusBarProvider/EntryManagement/SetStatusBarEntryImpl.rs",
 				"Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts",
 				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
-				"Element/Mountain/Test/App/FunctionalSmoke.mjs",
+				"Element/Mountain/Test/App/FunctionalSmoke/Scenario/SCM/ProviderUniqueness.mjs",
 				"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
 				"Element/Mountain/Configuration/Generated/ContributionRegistry.rs",
 				"Element/Mountain/Configuration/Source/Command/Registry.rs",

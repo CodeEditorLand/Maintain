@@ -21,9 +21,10 @@
 //!   cache while `Derive_Snapshot_Uncached`/`Derive_Snapshot_Cached` expose fresh
 //!   and explicit-cache entry points.
 //! - `Query` is the typed query facade for gates, validators and anchors:
-//!   presence checks over derived file rows (`Require_Files`), anchor
-//!   resolution (`Require_Anchors`), test-anchor resolution
-//!   (`Require_Test_Anchors`) and module-target resolution
+//!   presence checks over derived file rows (`Require_Files`), digest and
+//!   exact-freshness checks over derived file rows (`File_Digest`,
+//!   `File_Matches_Text`), anchor resolution (`Require_Anchors`), test-anchor
+//!   resolution (`Require_Test_Anchors`) and module-target resolution
 //!   (`Require_Module_Target`) over the Snapshot typed-row lookups; no ad-hoc
 //!   regex or `include_str!` source reads.
 //! - `Test_Registry` is the canonical typed test registry and anchor owner over

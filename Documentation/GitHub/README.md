@@ -42,17 +42,20 @@ Refer to [Architecture.md][Architecture.md] for the layer map and
   `Repository` dispatches 24 closed git operations; `Format` runs `Shell`,
   `Rust`, `Prettier`, `Python`, `Markdown` and `Dos2Unix` passes plus
   line-ending and Markdown-table rules.
-- **Codegen.** `Codegen` runs the generators declared by
-  `Codegen::Engine::Verb::Enum` (`Product`, `Identity`, `Endpoint`, `Sync`,
-  `Contract`, `Reconcile`, `Tier`, `DirectoryFence`, `Reverse`, `Services`,
-  `Transport`, `DTO`, `Profiles`, `MainThreadProtocol`, `Protocol`, `Surface`,
-  `LanguageFeatureSurface`, `SkyBridgeAdapters`, `DiagnosticRegistry`,
-  `EnvironmentRegistry`, `URISchemeRegistry`, `TerminalRegistry`,
-  `ValueConverters`, `ObjectOwnership`, `PathLayout` and
-  `EnvironmentDescriptor`) with `--DryRun` and `--Check`. `Reconcile` compares a
-  Plan with an Export and emits nothing; `Profiles` is emitted by
-  `Template::Profiles::Project` and gated by `TemplateCheck`; every other verb
-  is an operation in `Codegen::Engine::All::Operations::Const`. The pure data
+- **Codegen.** `Codegen` runs the generators declared by the authored
+  `Define_Codegen_Verb_Table!` table in
+  `Configuration/Source/Registry/Codegen/Table.rs`
+  (`Registry::Codegen::Table::VerbTable::Enum`: `Product`, `Identity`,
+  `Endpoint`, `Sync`, `Contract`, `Reconcile`, `Tier`, `DirectoryFence`,
+  `Reverse`, `Services`, `Transport`, `DTO`, `Profiles`, `MainThreadProtocol`,
+  `Protocol`, `LanguageFeatureSurface`, `SkyBridgeAdapters`,
+  `DiagnosticRegistry`, `EnvironmentRegistry`, `URISchemeRegistry`,
+  `TerminalRegistry`, `ValueConverters`, `ObjectOwnership`, `PathLayout`,
+  `EnvironmentDescriptor`, `Route` and `WindBridge`) with `--DryRun` and
+  `--Check`. `Reconcile` compares a Plan with an Export and emits nothing;
+  `Profiles` is emitted by `Template::Profiles::Project` and gated by
+  `TemplateCheck`; every other verb is an operation in
+  `Registry::Codegen::Table::VerbTable::Operations::Const`. The pure data
   tables in the `Element/Maintain/GeneratorRegistry/Source/` hierarchy
   (`Library.rs` barrel plus nameless category leaves) are the generator
   registry: 42 generators and 213 outputs owned by

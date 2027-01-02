@@ -22,29 +22,29 @@
 //! - `Rust::Fn(Input) -> String`: one Rust module with the typed `Vocabulary`
 //!   enum, the re-exported `Entry`/`View` read model and one folded enum with
 //!   `All`, `As_Str` and `Parse` (`LanguageID`); no file-level `use` block.
-//! - `ContextKey_Rust::Fn(Input) -> String`: the shared Rust context-key
-//!   catalog over the `ContextKey` vocabulary (count, sorted `CONTEXT_KEYS`
-//!   table and `Contains` binary search); no file-level `use` block.
-//! - `ContextKey_TypeScript::Fn(Input) -> String`: the matching shared
-//!   TypeScript catalog (count, sorted `ContextKeys` table and
-//!   `ContainsContextKey` binary search) so Rust and TS consume one generated
-//!   key set.
+//! - `ContextKey_Rust::Fn(Input) -> String`: the compact Rust typed accessor
+//!   over the `ContextKey` vocabulary rows
+//!   (`Store::Derived::IdentifierVocabulary`) with `All(Store)` and
+//!   `Contains(Store, ID)`, emitted through `Hosted::Code::Pretty`; no
+//!   generated key table is emitted.
+//! - `ContextKey_TypeScript::Fn(Input) -> String`: the matching TypeScript
+//!   catalog (count, sorted `ContextKeys` table and `ContainsContextKey` binary
+//!   search) for the browser/test boundary that cannot read redb; both
+//!   projections derive from the same `ContextKey` input (`Facts::Fn`).
 //! - Deterministic: the same categories yield identical text and rows; no
 //!   timestamps.
-//! - `ContextKey` is a typed atom set, not a Container row table: the 1,281
-//!   context keys are scalar identifier strings with no per-key status, facets
-//!   or provenance beyond the identifier, and the binary-search membership
-//!   contract needs one sorted atom table. The canonical row form already
-//!   exists as `Store::Derived::Kind::Enum::IdentifierVocabulary` rows
-//!   published to `Target/Knowledge.redb` by `Publish::Fn` (`Vocabulary =
-//!   ContextKey` with `Identifier`, `Member` and `Ordinal` columns); both the
-//!   atom set and those rows are derived from upstream facts (`Facts::Fn` reads
-//!   the contribution rows in `Target/Knowledge.redb` extracted from pinned VS
-//!   Code, never a hand-maintained key list). The contract is gate-verified by
-//!   `Element/Common/tests/ContextKey.test.ts` (count, uniqueness, sorted
-//!   order, exact binary search including the trailing-space key,
-//!   Rust/TypeScript lockstep) and by `Maintain` `Shape_Exhaustiveness` (every
-//!   `CONTEXT_KEYS` entry resolves to a `SurfaceDescriptor` row).
+//! - `ContextKey` lives in `Store::Derived::Kind::Enum::IdentifierVocabulary`
+//!   rows (`Vocabulary = ContextKey` with `Identifier`, `Member` and `Ordinal`
+//!   columns) published to `Target/Knowledge.redb` by `Publish::Fn`; the Rust
+//!   module emits only the bounded typed accessor over
+//!   `Common::Vocabulary::View::Fn` and no key table. `ContextKey.ts` keeps the
+//!   generated catalog for TypeScript consumers that cannot read redb; both
+//!   derive from the same upstream contribution facts (`Facts::Fn` reads
+//!   `Target/Knowledge.redb`, never a hand-maintained key list).
+//!   `Element/Common/tests/ContextKey.test.ts` verifies the TypeScript catalog
+//!   (count, uniqueness, sorted order, exact binary search including the
+//!   trailing-space key) and `Maintain` `Shape_Exhaustiveness` verifies every
+//!   derived `ContextKey` row resolves to a `SurfaceDescriptor` row.
 //!
 //! ## Limits
 //!
@@ -352,41 +352,37 @@ pub mod Rust {
 	use super::super::Facts;
 }
 
-/// Render the shared Rust context-key catalog.
+/// Render the compact Rust context-key accessor over the store-backed rows.
 ///
-/// Typed atom-set projection; see the module `Contract` section.
-pub fn ContextKey_Rust(Input: &Facts::Categories) -> String {
-	let mut Keys: Vec<&str> =
-		Input.ContextKey.iter().map(String::as_str).collect();
+/// Typed store view accessor; see the module `Contract` section.
+pub fn ContextKey_Rust(_Input: &Facts::Categories) -> String {
+	let Header = "//! # ContextKey: typed accessor over the store-backed context-key catalog\n//!\n//! The declared context keys are `Store::Derived::Kind::IdentifierVocabulary`\n//! rows with `Vocabulary = ContextKey`, published to `Target/Knowledge.redb`\n//! by `Maintain Codegen Identity`; consume them through the typed\n//! `Common::Vocabulary::View` BBTreeMap view (`All`/`Contains`). No generated\n//! key table is emitted.\n//!\n//! ## Contract\n//!\n//! - `All(Store) -> Result<Vec<String>, String>` returns every exact key id in\n//!   sorted order.\n//! - `Contains(Store, ID) -> Result<bool, String>` matches the exact id.\n//!\n//! ## Limits\n//!\n//! - A missing or unreadable store is refused; an absent vocabulary kind reads\n//!   as an empty view through `Common::Vocabulary::View`.\n//!\n//! Do not edit by hand.";
 
-	Keys.sort_unstable();
+	let Tokens = quote! {
+		/// Every declared context key id, sorted by exact string.
+		pub fn All(Store: &Path) -> Result<Vec<String>, String> {
+			let Catalog = View::Fn(Store)?;
 
-	let mut Out = String::from(
-		"//! # ContextKey: generated shared context-key catalog for pinned upstream VS Code\n//!\n//! One sorted table of every context key declared by pinned upstream VS Code\n//! (`new RawContextKey('id', ...)`), projected from `Target/Knowledge.redb`\n//! `Upstream.ContributionContextKey` rows by `Maintain Codegen Identity`.\n//! Do not edit by hand.\n//!\n//! ## Contract\n//!\n//! - `CONTEXT_KEYS`: every declared context key id, sorted by exact string.\n//! - `Contains`: whether pinned upstream VS Code declares the context key id.\n\n",
-	);
+			Ok(Catalog
+				.Identifiers(Vocabulary::ContextKey)
+				.into_iter()
+				.map(|Each| Each.to_string())
+				.collect())
+		}
 
-	let _ = write!(
-		Out,
-		"/// Number of context keys declared by pinned upstream VS Code.\npub const CONTEXT_KEY_COUNT:usize = {};\n\n/// Every declared context key id, sorted by exact string.\npub const CONTEXT_KEYS:&[&str] = &[\n",
-		Keys.len()
-	);
+		/// Whether pinned upstream VS Code declares the context key id.
+		pub fn Contains(Store: &Path, ID: &str) -> Result<bool, String> {
+			let Catalog = View::Fn(Store)?;
 
-	let Lines: Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(&Keys, |Raw| {
-		Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(format!(
-			"\t{Raw:?},\n"
-		))
-	})
-	.unwrap_or_else(|_| {
-		Keys.iter().map(|Raw| format!("\t{Raw:?},\n")).collect()
-	});
+			Ok(Catalog.Lookup(Vocabulary::ContextKey, ID).is_some())
+		}
 
-	for Line in Lines {
-		Out.push_str(&Line);
-	}
+		use std::path::Path;
 
-	Out.push_str("];\n\n/// Whether pinned upstream VS Code declares the context key id.\npub fn Contains(ID:&str) -> bool {\n\tCONTEXT_KEYS.binary_search(&ID).is_ok()\n}\n");
+		use crate::Generated::IdentifierVocabulary::{View, Vocabulary};
+	};
 
-	Out
+	Hosted::Code::Pretty::Fn(Tokens, Header)
 }
 
 /// Render the shared TypeScript context-key catalog.
@@ -646,13 +642,15 @@ mod Test {
 
 		let TypeScript_Text = ContextKey_TypeScript(&Input);
 
-		assert!(Rust_Text.contains("pub const CONTEXT_KEY_COUNT:usize = 3;"));
+		assert!(Rust_Text.contains("pub fn All"));
 
-		assert!(Rust_Text.contains("pub fn Contains(ID:&str) -> bool"));
+		assert!(Rust_Text.contains("pub fn Contains"));
 
-		assert!(
-			Rust_Text.contains("\t\"alpha\",\n\t\"alpha \",\n\t\"zeta\",\n")
-		);
+		assert!(Rust_Text.contains("Vocabulary::ContextKey"));
+
+		assert!(Rust_Text.contains("View::Fn(Store)"));
+
+		assert!(!Rust_Text.contains("CONTEXT_KEYS"));
 
 		assert!(
 			TypeScript_Text
@@ -731,6 +729,8 @@ mod Test {
 use std::fmt::Write as _;
 
 use bbtree::unsync::BBTreeSet;
+
+use quote::quote;
 use Store::Build::Emit::Command_Registry::Acronym;
 
 use super::{Constants, Facts};

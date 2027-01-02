@@ -211,8 +211,11 @@ named arm; a new verb cannot be parsed and then forgotten.
 
 ## Codegen and Generation Registry 🧩
 
-`Codegen` runs the generators declared by `Codegen::Engine::Verb::Enum`; the
-artifact-producing verbs are:
+`Codegen` runs the generators declared by the authored
+`Define_Codegen_Verb_Table!` table in
+`Configuration/Source/Registry/Codegen/Table.rs`
+(`Registry::Codegen::Table::VerbTable::Enum`); the artifact-producing verbs
+are:
 
 | Generator   | Output                                                                                                                                                                |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -228,12 +231,12 @@ artifact-producing verbs are:
 | `DTO`       | Renders the [`Common`][Common] 🧑🏻‍🏭 DTO families into the [`Sky`][Sky] `.d.ts` and [`Mountain`][Mountain] `.rs` outputs plus the folded cross-language contract modules |
 
 The remaining verbs are `Endpoint`, `DirectoryFence`, `MainThreadProtocol`,
-`Protocol`, `Surface`, `LanguageFeatureSurface`, `SkyBridgeAdapters`,
+`Protocol`, `LanguageFeatureSurface`, `SkyBridgeAdapters`,
 `DiagnosticRegistry`, `EnvironmentRegistry`, `URISchemeRegistry`,
-`TerminalRegistry`, `ValueConverters`, `ObjectOwnership`, `PathLayout` and
-`EnvironmentDescriptor`; `Reconcile` compares a Plan with an Export and emits
-nothing, and `Profiles` is emitted by `Template::Profiles::Project` and gated by
-`TemplateCheck`.
+`TerminalRegistry`, `ValueConverters`, `ObjectOwnership`, `PathLayout`,
+`EnvironmentDescriptor`, `Route` and `WindBridge`; `Reconcile` compares a Plan
+with an Export and emits nothing, and `Profiles` is emitted by
+`Template::Profiles::Project` and gated by `TemplateCheck`.
 
 - TypeScript outputs are rendered by the OXC TypeScript machine (parse, OXC
   codegen, round-trip, tsrs gate) from typed `Syntactic::TypeScript::Model`

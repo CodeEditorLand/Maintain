@@ -11,10 +11,12 @@
 //!   `LanguageID` enum plus the typed `Vocabulary` enum and re-exported
 //!   `Entry`/`View` read model), write it under Common's generated Rust tree
 //!   through `Generator::Codegen::Engine::Emit::Write` (write-if-changed),
-//!   write the shared Rust and TypeScript `ContextKey` catalog modules (the
-//!   1,281 generated context keys) plus the two recorded Sky canonical
-//!   semantic-token legend modules through the same write-if-changed stage,
-//!   and publish the remaining nine vocabularies as typed
+//!   write the compact Rust `ContextKey` typed accessor module over the
+//!   published `ContextKey` vocabulary rows and the shared TypeScript
+//!   `ContextKey` catalog module (the 1,281 generated keys for the TypeScript
+//!   boundary), plus the two recorded Sky canonical semantic-token legend
+//!   modules through the same write-if-changed stage, and publish the remaining
+//!   nine vocabularies (including `ContextKey`) as typed
 //!   `Derived::Kind::Enum::IdentifierVocabulary` rows in
 //!   `Target/Knowledge.redb` through `Publish::Fn`. Returns whether any output
 //!   changed.
@@ -34,12 +36,14 @@
 //!   `Generator::Codegen::Engine::Emit::Write`, which compares without writing
 //!   when `DryRun` is true; `Publish::Fn` compares the stored rows and never
 //!   writes when `DryRun` is true.
-//! - `MUST` emit the shared `ContextKey` catalog to both Rust and TypeScript
-//!   from the one `ContextKey` vocabulary (`Render::ContextKey_Rust`,
-//!   `Render::ContextKey_TypeScript`, `Constants::ContextKey_Rust`,
-//!   `Constants::ContextKey_TypeScript`) so Rust and TS consume one generated
-//!   key set; `MUST` also emit the two recorded Sky canonical semantic-token
-//!   legend modules (`Constants::SemanticTokenTypes_TypeScript` /
+//! - `MUST` emit the `ContextKey` projection in two bounded forms from the one
+//!   `ContextKey` vocabulary: the compact Rust typed accessor over the
+//!   `Store::Derived::IdentifierVocabulary` rows (`Render::ContextKey_Rust`,
+//!   `Constants::ContextKey_Rust`, no key table) and the TypeScript catalog
+//!   (`Render::ContextKey_TypeScript`, `Constants::ContextKey_TypeScript`, for
+//!   the browser/test boundary that cannot read redb), so Rust and TS derive
+//!   from one input vocabulary; `MUST` also emit the two recorded Sky canonical
+//!   semantic-token legend modules (`Constants::SemanticTokenTypes_TypeScript` /
 //!   `Constants::SemanticTokenModifiers_TypeScript`) from
 //!   `Common::LanguageFeature::DTO::SemanticTokenLegend` through
 //!   `Generator::Codegen::SemanticTokenLegend`; `MUST NOT` emit TypeScript for
@@ -105,7 +109,7 @@ pub fn Emit(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 			::CodegenOutput::Output::Batch::Job {
 				At: LandRoot.join(Constants::ContextKey_Rust),
 				Producer: Constants::Producer,
-				Renderer: "Codegen::Generator::Identity::Vocabulary::ContextKeyRust/1",
+				Renderer: "Codegen::Generator::Identity::Vocabulary::ContextKeyRust/2",
 				Material: Material.clone(),
 				Render: Box::new(|| {
 					Ok(Render::ContextKey_Rust(&Categories).into_bytes())

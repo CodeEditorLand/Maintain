@@ -682,8 +682,9 @@ impl Policy {
 /// The canonical availability vocabulary shared by snapshots, generated
 /// runtime tables, diagnostics and conformance. One enum only: the typed
 /// vocabulary lives in `Common::Domain::FeatureAvailability` so Maintain
-/// and Mountain share it.
-pub use Common::Domain::FeatureAvailability::Availability::Availability;
+/// and Mountain share it; this model imports it privately instead of
+/// re-exporting it.
+use Common::Domain::FeatureAvailability::Availability::Availability;
 
 /// Serialize `Availability` as its canonical `Key()` spelling (the Common enum
 /// carries no serde derive so the shared vocabulary stays dependency-light).

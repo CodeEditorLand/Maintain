@@ -49,7 +49,7 @@ pub(crate) fn Fn(
 		};
 
 		let Inactive_Flag = Feature.Availability
-			== ::FeatureCore::Model::Availability::Unavailable;
+			== Common::Domain::FeatureAvailability::Availability::Availability::Unavailable;
 
 		let (Implementation, Availability) =
 			Runtime_Fields(&Def.Owner, &Def.ID);
