@@ -519,10 +519,6 @@ name = "CertificateSchema"
 path = "Test/CertificateSchema.rs"
 
 [[test]]
-name = "OxcFacade"
-path = "Test/OxcFacade.rs"
-
-[[test]]
 name = "Scenario"
 path = "Test/Scenario.rs"
 

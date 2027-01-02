@@ -326,7 +326,7 @@ fn Emit_Name(
 	}
 }
 
-fn Segments(Tokens: &proc_macro2::TokenStream) -> Vec<proc_macro2::TokenStream> {
+pub(super) fn Segments(Tokens: &proc_macro2::TokenStream) -> Vec<proc_macro2::TokenStream> {
 	let mut Out: Vec<proc_macro2::TokenStream> = Vec::new();
 
 	let mut Current: Vec<proc_macro2::TokenTree> = Vec::new();

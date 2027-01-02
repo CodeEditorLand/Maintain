@@ -4,8 +4,9 @@
 //!
 //! - Projects the single Route record owned by `Common::Domain::Route`
 //!   (`Routes` 52 descriptor rows: 50 numbered `R1`..`R50` plus the two `R24`
-//!   variants, and 35 named rows; `Presets` 23 plus the two `Extra_Presets`
-//!   (25 `All_Presets`), `Profiles` 47, `Overlays` 17) through typed constants;
+//!   variants, and 35 named rows derived from the unified 37-row
+//!   `Presets::Rows` table with the two `Extra_Presets` (25 `All_Presets`),
+//!   `Profiles` 47, `Overlays` 18) through typed constants;
 //!   nothing is parsed from Rust source text at runtime and no table is copied
 //!   or discarded here.
 //! - `For_Profile(LandRoot, Profile) -> Option<Route_Row>`: maps every profile

@@ -5,7 +5,7 @@
 fn impact_selection_savings_reports_selected_and_total_counts() {
 	let Request = Select::Request {
 		Affected: vec![String::from(
-			"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
+			"Element/Maintain/Configuration/Source/Validate/Check/Boundary_Tokens.rs",
 		)],
 		..Select::Request::default()
 	};

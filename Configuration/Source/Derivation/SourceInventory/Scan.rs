@@ -220,6 +220,15 @@ pub fn Snapshot_Cached(
 			&Source.Text,
 		));
 
+		Fact_Rows.extend(Docs::Facts(
+			&Source.Relative,
+			&Source.Crate,
+			&Source.Module_Path,
+			Source.Language,
+			Source.Origin,
+			&Source.Text,
+		));
+
 		let Request = Cache::Request {
 			Root: Root_Text.clone(),
 			Path: Source.Relative.clone(),
@@ -341,4 +350,4 @@ use Common::Ontology::Migration::Inventory::{
 	TestRow,
 };
 
-use super::{Cache, Crates, Finalize, Generated, Input_Roots, Paths, Rust, TypeScript};
+use super::{Cache, Crates, Docs, Finalize, Generated, Input_Roots, Paths, Rust, TypeScript};

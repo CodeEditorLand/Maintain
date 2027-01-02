@@ -175,7 +175,8 @@ fn Collect_Items(
 			},
 
 			syn::Item::Const(Declared) => {
-				Out.extend(Route_Facts(
+				Out.extend(Const_Facts(
+					&Declared.ident.to_string(),
 					&Declared.ty,
 					&Declared.expr,
 					Path,
@@ -227,17 +228,9 @@ fn Collect_Items(
 						.map(|Each| Each.ident.to_string())
 						.unwrap_or_default();
 
-					let Family = match Name.as_str() {
-						"DefineChannels" => Some(FactFamily::Enum::IpcChannel),
-
-						"DefineSkyEvents" => Some(FactFamily::Enum::IpcEvent),
-
-						_ => None,
-					};
-
-					if let Some(Family) = Family {
-						Out.extend(Wire_Facts(
-							Family,
+					match Name.as_str() {
+						"DefineChannels" => Out.extend(Wire_Facts(
+							FactFamily::Enum::IpcChannel,
 							&Declared.mac.tokens,
 							Path,
 							Crate,
@@ -245,7 +238,52 @@ fn Collect_Items(
 							Origin,
 							Start,
 							&Digest,
-						));
+						)),
+
+						"DefineSkyEvents" => Out.extend(Wire_Facts(
+							FactFamily::Enum::IpcEvent,
+							&Declared.mac.tokens,
+							Path,
+							Crate,
+							Module,
+							Origin,
+							Start,
+							&Digest,
+						)),
+
+						"Define_Rest_Preset" => Out.extend(Rest_Preset_Facts(
+							&Declared.mac.tokens,
+							Path,
+							Crate,
+							Module,
+							Origin,
+							Start,
+							&Digest,
+						)),
+
+						"Define_Rest_Projection" | "Define_Rest_Projection_NonCopy" => {
+							Out.extend(Rest_Projection_Facts(
+								&Declared.mac.tokens,
+								Path,
+								Crate,
+								Module,
+								Origin,
+								Start,
+								&Digest,
+							))
+						},
+
+						"Define_Notice_Kind" => Out.extend(Notice_Kind_Facts(
+							&Declared.mac.tokens,
+							Path,
+							Crate,
+							Module,
+							Origin,
+							Start,
+							&Digest,
+						)),
+
+						_ => {},
 					}
 				}
 			},
@@ -846,6 +884,666 @@ fn Rows_Group(
 	}
 
 	None
+}
+
+fn Const_Facts(
+	Ident: &str,
+	Ty: &syn::Type,
+	Expr: &syn::Expr,
+	Path: &str,
+	Crate: &str,
+	Module: &str,
+	Origin: DeclarationOrigin::Enum,
+	Line: u64,
+	Digest: &str,
+) -> Vec<FactRow::Struct> {
+	if Path.contains("Workbench/IPC/Channel/Route/") && Ident == "Const" {
+		if let Some(Array) = Array_Expr(Expr) {
+			return Ipc_Route_Facts(Array, Path, Crate, Module, Origin, Line, Digest);
+		}
+	}
+
+	let Some(Elem) = Array_Elem_Type(Ty) else {
+		return Vec::new();
+	};
+
+	let syn::Type::Path(Type_Path) = Elem else {
+		return Vec::new();
+	};
+
+	let Elem_Name = Type_Path
+		.path
+		.segments
+		.last()
+		.map(|Each| Each.ident.to_string())
+		.unwrap_or_default();
+
+	match (Ident, Elem_Name.as_str()) {
+		("Const", "Descriptor") => {
+			Route_Facts(Ty, Expr, Path, Crate, Module, Origin, Line, Digest)
+		},
+
+		("Named_Rows", "Named") => {
+			let Some(Array) = Array_Expr(Expr) else {
+				return Vec::new();
+			};
+
+			Preset_Facts(
+				Array,
+				&["Policy", "Base"],
+				Path,
+				Crate,
+				Module,
+				Origin,
+				Line,
+				Digest,
+			)
+		},
+
+		("Extra_Presets", "ExtraPreset") => {
+			let Some(Array) = Array_Expr(Expr) else {
+				return Vec::new();
+			};
+
+			Preset_Facts(
+				Array,
+				&["Shell", "Workbench", "ExtensionHost", "Transport"],
+				Path,
+				Crate,
+				Module,
+				Origin,
+				Line,
+				Digest,
+			)
+		},
+
+		(_, "CapabilityRow") => {
+			let Some(Array) = Array_Expr(Expr) else {
+				return Vec::new();
+			};
+
+			Capability_Facts(Array, Path, Crate, Module, Origin, Line, Digest)
+		},
+
+		(_, "FeatureRow") => {
+			let Some(Array) = Array_Expr(Expr) else {
+				return Vec::new();
+			};
+
+			Feature_Facts(Array, Path, Crate, Module, Origin, Line, Digest)
+		},
+
+		_ => Vec::new(),
+	}
+}
+
+fn Array_Elem_Type(Ty: &syn::Type) -> Option<&syn::Type> {
+	match Ty {
+		syn::Type::Reference(Ref) => Array_Elem_Type(&Ref.elem),
+
+		syn::Type::Slice(Slice) => Some(Slice.elem.as_ref()),
+
+		syn::Type::Array(Array) => Some(Array.elem.as_ref()),
+
+		_ => None,
+	}
+}
+
+fn Array_Expr(Expr: &syn::Expr) -> Option<&syn::ExprArray> {
+	match Expr {
+		syn::Expr::Reference(Ref) => Array_Expr(&Ref.expr),
+
+		syn::Expr::Array(Array) => Some(Array),
+
+		_ => None,
+	}
+}
+
+fn Lit_String(Expr: &syn::Expr) -> Option<String> {
+	match Expr {
+		syn::Expr::Lit(Literal) => match &Literal.lit {
+			syn::Lit::Str(Text) => Some(Text.value()),
+
+			_ => None,
+		},
+
+		syn::Expr::Reference(Ref) => Lit_String(&Ref.expr),
+
+		_ => None,
+	}
+}
+
+fn Path_Last_Ident(Expr: &syn::Expr) -> Option<String> {
+	match Expr {
+		syn::Expr::Path(Path) => Path
+			.path
+			.segments
+			.last()
+			.map(|Each| Each.ident.to_string()),
+
+		syn::Expr::Reference(Ref) => Path_Last_Ident(&Ref.expr),
+
+		_ => None,
+	}
+}
+
+fn String_Array(Expr: &syn::Expr) -> Vec<String> {
+	match Array_Expr(Expr) {
+		Some(Array) => Array.elems.iter().filter_map(Lit_String).collect(),
+
+		None => Vec::new(),
+	}
+}
+
+fn Row_Pairs(Literal: &syn::ExprStruct) -> Vec<(String, String)> {
+	let mut Out: Vec<(String, String)> = Vec::new();
+
+	for Field in &Literal.fields {
+		let syn::Member::Named(Member) = &Field.member else {
+			continue;
+		};
+
+		let Value = match &Field.expr {
+			syn::Expr::Lit(Literal) => match &Literal.lit {
+				syn::Lit::Str(Text) => Some(Text.value()),
+
+				_ => None,
+			},
+
+			syn::Expr::Path(Path) => Path
+				.path
+				.segments
+				.last()
+				.map(|Each| Each.ident.to_string()),
+
+			_ => None,
+		};
+
+		if let Some(Value) = Value {
+			Out.push((Member.to_string(), Value));
+		}
+	}
+
+	Out
+}
+
+fn Preset_Facts(
+	Array: &syn::ExprArray,
+	Fields: &[&str],
+	Path: &str,
+	Crate: &str,
+	Module: &str,
+	Origin: DeclarationOrigin::Enum,
+	Line: u64,
+	Digest: &str,
+) -> Vec<FactRow::Struct> {
+	let mut Out: Vec<FactRow::Struct> = Vec::new();
+
+	for Each in &Array.elems {
+		let syn::Expr::Struct(Literal) = Each else {
+			continue;
+		};
+
+		let Pairs = Row_Pairs(Literal);
+
+		let Some(Name) = Pairs
+			.iter()
+			.find(|(Key, _)| Key.as_str() == "Name")
+			.map(|(_, Value)| Value.clone())
+		else {
+			continue;
+		};
+
+		let Owner = format!("RoutePreset/{Name}");
+
+		for Key in Fields {
+			if let Some(Value) = Pairs
+				.iter()
+				.find(|(Name, _)| Name.as_str() == *Key)
+				.map(|(_, Value)| Value.clone())
+			{
+				Out.push(Simple_Fact(
+					FactFamily::Enum::RoutePreset,
+					Owner.as_str(),
+					Key,
+					Value,
+					Path,
+					Crate,
+					Module,
+					Origin,
+					Line,
+					Digest,
+				));
+			}
+		}
+	}
+
+	Out
+}
+
+struct Chain<'a> {
+	Constructor: String,
+	Args: Vec<&'a syn::Expr>,
+	Methods: Vec<(String, Vec<&'a syn::Expr>)>,
+}
+
+fn Method_Chain<'a>(Expr: &'a syn::Expr) -> Option<Chain<'a>> {
+	let mut Methods: Vec<(String, Vec<&'a syn::Expr>)> = Vec::new();
+
+	let mut Current = Expr;
+
+	loop {
+		match Current {
+			syn::Expr::MethodCall(Call) => {
+				Methods.push((
+					Call.method.to_string(),
+					Call.args.iter().collect(),
+				));
+
+				Current = Call.receiver.as_ref();
+			},
+
+			syn::Expr::Call(Call) => {
+				Methods.reverse();
+
+				let syn::Expr::Path(Path) = Call.func.as_ref() else {
+					return None;
+				};
+
+				let Constructor = Path
+					.path
+					.segments
+					.iter()
+					.rev()
+					.take(2)
+					.map(|Each| Each.ident.to_string())
+					.collect::<Vec<String>>()
+					.into_iter()
+					.rev()
+					.collect::<Vec<String>>()
+					.join("::");
+
+				return Some(Chain {
+					Constructor,
+					Args: Call.args.iter().collect(),
+					Methods,
+				});
+			},
+
+			_ => return None,
+		}
+	}
+}
+
+fn Capability_Facts(
+	Array: &syn::ExprArray,
+	Path: &str,
+	Crate: &str,
+	Module: &str,
+	Origin: DeclarationOrigin::Enum,
+	Line: u64,
+	Digest: &str,
+) -> Vec<FactRow::Struct> {
+	let mut Out: Vec<FactRow::Struct> = Vec::new();
+
+	for Each in &Array.elems {
+		let Some(Chain) = Method_Chain(Each) else {
+			continue;
+		};
+
+		if !Chain.Constructor.ends_with("CapabilityRow::New") || Chain.Args.len() < 5 {
+			continue;
+		}
+
+		let Some(Name) = Lit_String(Chain.Args[0]) else {
+			continue;
+		};
+
+		let Owner = format!("Tier/{Name}");
+
+		let Pairs = [
+			("Domain", Lit_String(Chain.Args[1]).unwrap_or_default()),
+			("Default", Lit_String(Chain.Args[2]).unwrap_or_default()),
+			("Values", String_Array(Chain.Args[3]).join(",")),
+			("Description", Lit_String(Chain.Args[4]).unwrap_or_default()),
+		];
+
+		for (Key, Value) in Pairs {
+			Out.push(Simple_Fact(
+				FactFamily::Enum::Tier,
+				Owner.as_str(),
+				Key,
+				Value,
+				Path,
+				Crate,
+				Module,
+				Origin,
+				Line,
+				Digest,
+			));
+		}
+	}
+
+	Out
+}
+
+fn Feature_Facts(
+	Array: &syn::ExprArray,
+	Path: &str,
+	Crate: &str,
+	Module: &str,
+	Origin: DeclarationOrigin::Enum,
+	Line: u64,
+	Digest: &str,
+) -> Vec<FactRow::Struct> {
+	let mut Out: Vec<FactRow::Struct> = Vec::new();
+
+	for Each in &Array.elems {
+		let Some(Chain) = Method_Chain(Each) else {
+			continue;
+		};
+
+		if !Chain.Constructor.ends_with("FeatureRow::New") || Chain.Args.len() < 6 {
+			continue;
+		}
+
+		let Some(Name) = Lit_String(Chain.Args[0]) else {
+			continue;
+		};
+
+		let Owner = format!("Feature/{Name}");
+
+		let Pairs = [
+			("Owner", Lit_String(Chain.Args[1]).unwrap_or_default()),
+			("Domain", Lit_String(Chain.Args[2]).unwrap_or_default()),
+			("Strategy", Path_Last_Ident(Chain.Args[3]).unwrap_or_default()),
+			("Policy", Path_Last_Ident(Chain.Args[4]).unwrap_or_default()),
+			("Description", Lit_String(Chain.Args[5]).unwrap_or_default()),
+		];
+
+		for (Key, Value) in Pairs {
+			Out.push(Simple_Fact(
+				FactFamily::Enum::Feature,
+				Owner.as_str(),
+				Key,
+				Value,
+				Path,
+				Crate,
+				Module,
+				Origin,
+				Line,
+				Digest,
+			));
+		}
+
+		for (Method, Args) in &Chain.Methods {
+			let Key = match Method.as_str() {
+				"Requires" => "Requires",
+
+				"Hooks" => "Hooks",
+
+				"Workbenches" => "Workbenches",
+
+				_ => continue,
+			};
+
+			let Some(Arg) = Args.first() else {
+				continue;
+			};
+
+			let List = String_Array(Arg).join(",");
+
+			if List.is_empty() {
+				continue;
+			}
+
+			Out.push(Simple_Fact(
+				FactFamily::Enum::Feature,
+				Owner.as_str(),
+				Key,
+				List,
+				Path,
+				Crate,
+				Module,
+				Origin,
+				Line,
+				Digest,
+			));
+		}
+	}
+
+	Out
+}
+
+fn Ipc_Route_Facts(
+	Array: &syn::ExprArray,
+	Path: &str,
+	Crate: &str,
+	Module: &str,
+	Origin: DeclarationOrigin::Enum,
+	Line: u64,
+	Digest: &str,
+) -> Vec<FactRow::Struct> {
+	let mut Out: Vec<FactRow::Struct> = Vec::new();
+
+	let File_Name = Path.rsplit('/').next().unwrap_or(Path);
+
+	let Table = File_Name.strip_suffix(".rs").unwrap_or(File_Name);
+
+	for (Index, Each) in Array.elems.iter().enumerate() {
+		let Fields: Vec<String> = match Each {
+			syn::Expr::Tuple(Tuple) => Tuple.elems.iter().filter_map(Lit_String).collect(),
+
+			_ => Lit_String(Each).into_iter().collect(),
+		};
+
+		if Fields.is_empty() {
+			continue;
+		}
+
+		let Owner = format!("IpcRoute/{Table}/{Index:03}");
+
+		for (Position, Value) in Fields.into_iter().enumerate() {
+			let Key = match Position {
+				0 => "Key",
+
+				1 => "Value",
+
+				2 => "Extra",
+
+				_ => break,
+			};
+
+			Out.push(Simple_Fact(
+				FactFamily::Enum::IpcRoute,
+				Owner.as_str(),
+				Key,
+				Value,
+				Path,
+				Crate,
+				Module,
+				Origin,
+				Line,
+				Digest,
+			));
+		}
+	}
+
+	Out
+}
+
+fn Last_Ident(Segment: &proc_macro2::TokenStream) -> Option<String> {
+	let mut Last: Option<String> = None;
+
+	for Tree in Segment.clone() {
+		if let proc_macro2::TokenTree::Ident(Each) = Tree {
+			Last = Some(Each.to_string());
+		}
+	}
+
+	Last
+}
+
+fn Segment_Literal(Segment: &proc_macro2::TokenStream) -> Option<String> {
+	for Tree in Segment.clone() {
+		if let proc_macro2::TokenTree::Literal(Literal) = Tree {
+			if let Ok(Text) = syn::parse_str::<syn::LitStr>(&Literal.to_string()) {
+				return Some(Text.value());
+			}
+		}
+	}
+
+	None
+}
+
+fn Rest_Preset_Facts(
+	Tokens: &proc_macro2::TokenStream,
+	Path: &str,
+	Crate: &str,
+	Module: &str,
+	Origin: DeclarationOrigin::Enum,
+	Line: u64,
+	Digest: &str,
+) -> Vec<FactRow::Struct> {
+	let mut Out: Vec<FactRow::Struct> = Vec::new();
+
+	let Segments = super::Macros::Segments(Tokens);
+
+	let Some(Name) = Segments.first().and_then(Last_Ident) else {
+		return Out;
+	};
+
+	let Owner = format!("RestPreset/{Name}");
+
+	for (Key, Index) in [
+		("Capability", 1usize),
+		("Tier", 2),
+		("Generator", 3),
+	] {
+		let Value = Segments
+			.get(Index)
+			.and_then(Segment_Literal)
+			.unwrap_or_default();
+
+		Out.push(Simple_Fact(
+			FactFamily::Enum::RestPreset,
+			Owner.as_str(),
+			Key,
+			Value,
+			Path,
+			Crate,
+			Module,
+			Origin,
+			Line,
+			Digest,
+		));
+	}
+
+	if let Some(Guard) = Segments.get(4).and_then(Segment_Literal) {
+		Out.push(Simple_Fact(
+			FactFamily::Enum::RestPreset,
+			Owner.as_str(),
+			"Guard",
+			Guard,
+			Path,
+			Crate,
+			Module,
+			Origin,
+			Line,
+			Digest,
+		));
+	}
+
+	Out
+}
+
+fn Rest_Projection_Facts(
+	Tokens: &proc_macro2::TokenStream,
+	Path: &str,
+	Crate: &str,
+	Module: &str,
+	Origin: DeclarationOrigin::Enum,
+	Line: u64,
+	Digest: &str,
+) -> Vec<FactRow::Struct> {
+	let mut Out: Vec<FactRow::Struct> = Vec::new();
+
+	let Segments = super::Macros::Segments(Tokens);
+
+	let Some(Name) = Segments.first().and_then(Last_Ident) else {
+		return Out;
+	};
+
+	let Owner = format!("RestProjection/{Name}");
+
+	for (Key, Index) in [("Kind", 1usize), ("Preset", 2)] {
+		let Value = Segments
+			.get(Index)
+			.and_then(Last_Ident)
+			.unwrap_or_default();
+
+		Out.push(Simple_Fact(
+			FactFamily::Enum::RestProjection,
+			Owner.as_str(),
+			Key,
+			Value,
+			Path,
+			Crate,
+			Module,
+			Origin,
+			Line,
+			Digest,
+		));
+	}
+
+	Out
+}
+
+fn Notice_Kind_Facts(
+	Tokens: &proc_macro2::TokenStream,
+	Path: &str,
+	Crate: &str,
+	Module: &str,
+	Origin: DeclarationOrigin::Enum,
+	Line: u64,
+	Digest: &str,
+) -> Vec<FactRow::Struct> {
+	let mut Out: Vec<FactRow::Struct> = Vec::new();
+
+	let Segments = super::Macros::Segments(Tokens);
+
+	let Some(Name) = Segments.first().and_then(Last_Ident) else {
+		return Out;
+	};
+
+	let Owner = format!("NoticeKind/{Name}");
+
+	let Label = Segments
+		.get(1)
+		.and_then(Segment_Literal)
+		.unwrap_or_default();
+
+	let Body = Segments
+		.get(2)
+		.map(|Each| Each.to_string())
+		.unwrap_or_default();
+
+	for (Key, Value) in [("Label", Label), ("Body", Body)] {
+		Out.push(Simple_Fact(
+			FactFamily::Enum::NoticeKind,
+			Owner.as_str(),
+			Key,
+			Value,
+			Path,
+			Crate,
+			Module,
+			Origin,
+			Line,
+			Digest,
+		));
+	}
+
+	Out
 }
 
 use syn::spanned::Spanned;

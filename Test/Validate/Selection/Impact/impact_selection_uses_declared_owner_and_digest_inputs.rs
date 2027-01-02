@@ -22,13 +22,13 @@ fn impact_selection_uses_declared_owner_and_digest_inputs() {
 
 	assert!(
 		Owner_Plan.Validators.iter().any(|Each| {
-			Each.Name == "ownership"
+			Each.Name == "provenance"
 				&& Each.Reasons.iter().any(|Reason| {
 					Reason.contains("owner Exchange")
 						&& Reason.contains("declared owner input Exchange")
 				})
 		}),
-		"declared owner input must map Exchange to ownership: {:?}",
+		"declared owner input must map Exchange to provenance: {:?}",
 		Owner_Plan.Validators
 	);
 

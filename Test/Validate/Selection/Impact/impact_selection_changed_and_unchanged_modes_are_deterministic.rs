@@ -19,7 +19,7 @@ fn impact_selection_changed_and_unchanged_modes_are_deterministic() {
 		&Root(),
 		&Request,
 		vec![String::from(
-			"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
+			"Element/Maintain/Configuration/Source/Validate/Check/Boundary_Tokens.rs",
 		)],
 	)
 	.expect("changed plan");
@@ -27,7 +27,7 @@ fn impact_selection_changed_and_unchanged_modes_are_deterministic() {
 	assert_eq!(Changed.Mode, Select::Mode::Selected);
 
 	assert!(
-		Changed.Validators.iter().any(|Each| Each.Name == "silent-failure"),
+		Changed.Validators.iter().any(|Each| Each.Name == "boundary-tokens"),
 		"{:?}",
 		Changed.Validators
 	);

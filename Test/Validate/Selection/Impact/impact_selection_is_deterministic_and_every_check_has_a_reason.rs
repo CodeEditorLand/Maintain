@@ -4,13 +4,13 @@
 #[test]
 fn impact_selection_is_deterministic_and_every_check_has_a_reason() {
 	let First = Impact(&[
-		"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
+		"Element/Maintain/Configuration/Source/Validate/Check/Boundary_Tokens.rs",
 		"Element/Mountain/tauri.conf.json",
 	]);
 
 	let Second = Impact(&[
 		"Element/Mountain/tauri.conf.json",
-		"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
+		"Element/Maintain/Configuration/Source/Validate/Check/Boundary_Tokens.rs",
 	]);
 
 	assert_eq!(First.To_JSON(), Second.To_JSON());

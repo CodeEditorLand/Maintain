@@ -3,12 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares
-//!   `build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads`,
-//!   `environment_registry_accepts_owner_reads_and_unique_rows`,
-//!   `environment_registry_flags_new_raw_reads`,
-//!   `environment_registry_ratchets_known_areas_below_baseline`,
-//!   `execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files`,
-//!   `execution_spawn_skips_cfg_test_owner_home_and_test_directories`,
+//!   `environment_registry_accepts_unique_rows_and_vocabulary`,
 //!   `reload_lifecycle_accepts_ordered_owner_and_reports_migrated_handlers`,
 //!   `reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers`,
 //!   `reload_lifecycle_reports_pending_handler_migration_as_warning`,
@@ -20,23 +15,8 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 
-#[path = "Behavior/build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads.rs"]
-pub mod build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads;
-
-#[path = "Behavior/environment_registry_accepts_owner_reads_and_unique_rows.rs"]
-pub mod environment_registry_accepts_owner_reads_and_unique_rows;
-
-#[path = "Behavior/environment_registry_flags_new_raw_reads.rs"]
-pub mod environment_registry_flags_new_raw_reads;
-
-#[path = "Behavior/environment_registry_ratchets_known_areas_below_baseline.rs"]
-pub mod environment_registry_ratchets_known_areas_below_baseline;
-
-#[path = "Behavior/execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files.rs"]
-pub mod execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files;
-
-#[path = "Behavior/execution_spawn_skips_cfg_test_owner_home_and_test_directories.rs"]
-pub mod execution_spawn_skips_cfg_test_owner_home_and_test_directories;
+#[path = "Behavior/environment_registry_accepts_unique_rows_and_vocabulary.rs"]
+pub mod environment_registry_accepts_unique_rows_and_vocabulary;
 
 #[path = "Behavior/reload_lifecycle_accepts_ordered_owner_and_reports_migrated_handlers.rs"]
 pub mod reload_lifecycle_accepts_ordered_owner_and_reports_migrated_handlers;

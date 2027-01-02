@@ -5,7 +5,7 @@
 fn impact_closure_json_is_ready_for_validate_and_gate_report_extras() {
 	let Request = Select::Request {
 		Affected: vec![String::from(
-			"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
+			"Element/Maintain/Configuration/Source/Validate/Check/Boundary_Tokens.rs",
 		)],
 		..Select::Request::default()
 	};

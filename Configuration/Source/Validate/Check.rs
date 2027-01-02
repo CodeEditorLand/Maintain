@@ -66,8 +66,6 @@ pub mod Knowledge_DCE_Parity;
 
 pub mod MainThreadPolicy;
 
-pub mod Migration_Equality;
-
 pub mod Object_Ownership;
 
 pub mod Ontology_Classification;
@@ -107,5 +105,4 @@ pub mod Stage_Descriptors;
 pub mod Tauri_Config;
 
 pub mod Test_Applicability;
-
 

@@ -23,7 +23,7 @@ fn ParsesTheSingleRouteRecordTables() {
 		"overlays equal the canonical Common Domain Route Overlays table"
 	);
 
-	assert_eq!(Tables.Overlays.len(), 17, "17 overlays");
+ 	assert_eq!(Tables.Overlays.len(), 18, "18 overlays");
 
 	assert_eq!(
 		LibraryMaintain::Build::Resolution::Route::Preset::Presets::List()

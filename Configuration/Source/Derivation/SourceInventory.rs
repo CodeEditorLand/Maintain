@@ -50,6 +50,8 @@ pub mod Crates;
 
 pub mod Finalize;
 
+pub mod Docs;
+
 pub mod Generated;
 
 pub mod Paths;

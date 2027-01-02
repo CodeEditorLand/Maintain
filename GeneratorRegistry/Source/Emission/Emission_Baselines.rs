@@ -86,9 +86,16 @@ pub fn Fn() -> &'static [Emission_Baseline] {
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Domain/Route/Project.rs",
 
+ 			Pattern: Emission_Pattern::Fmt,
+
+ 			Count: 1,
+ 		},
+ 		Emission_Baseline {
+ 			Source: "Element/Common/Configuration/Source/Domain/Route/Project.rs",
+
 			Pattern: Emission_Pattern::PushStr,
 
-			Count: 17,
+ 			Count: 32,
 		},
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Domain/Route/Project.rs",
@@ -100,9 +107,16 @@ pub fn Fn() -> &'static [Emission_Baseline] {
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/Domain/RouteShell/Project.rs",
 
+ 			Pattern: Emission_Pattern::Fmt,
+
+ 			Count: 1,
+ 		},
+ 		Emission_Baseline {
+ 			Source: "Element/Common/Configuration/Source/Domain/RouteShell/Project.rs",
+
 			Pattern: Emission_Pattern::PushStr,
 
-			Count: 8,
+ 			Count: 17,
 		},
 		Emission_Baseline {
 			Source: "Element/Common/Configuration/Source/ObjectOwnership/Render.rs",

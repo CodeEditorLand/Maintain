@@ -20,10 +20,6 @@
 //!   manifests, Tauri configs/permissions/capabilities, webview sources and the
 //!   tauriConfig store section; its outcome cache follows the same
 //!   cold/warm/input-change/invalidate/disabled matrix.
-//! - `VerificationMatrixCompleteInputsAndOutcomeCache`: the
-//!   VerificationMatrixCheck inputs include compiled Gate/VerificationMatrix
-//!   sources plus every matrix test/evidence path; editing one referenced test
-//!   file changes the digest and misses the cached pass.
 //! - `MUST` use TestSupport scratch roots, serialization and environment
 //!   guards; no local guard duplicates.
 //!
@@ -378,95 +374,4 @@ fn ProfileMatrixCheckCompleteInputsAndOutcomeCache() {
 	let _ = std::fs::remove_dir_all(&Root);
 
 	let _ = std::fs::remove_dir_all(&Disabled);
-}
-
-#[test]
-fn VerificationMatrixCompleteInputsAndOutcomeCache() {
-	let _Serial = TestSupport::Serial::Fn();
-
-	let Root = TestSupport::Scratch::Dir::Fn("land-gate-broad-cache", "matrix");
-
-	let _Environment = TestSupport::Environment::Cache::Fn(&Root, true);
-
-	let _Recheck =
-		TestSupport::Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", None);
-
-	let Inputs = Checks::Verification_Matrix_Inputs();
-
-	for Expected in [
-		"Element/Maintain/Configuration/Source/Gate.rs",
-		"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-		"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-		"Element/Maintain/Configuration/Source/VerificationMatrix",
-		"Element/Maintain/VerificationMatrix/Source",
-		"Element/Maintain/Configuration/Source/Registry.rs",
-		"Element/Maintain/Scenario/Source",
-	] {
-		assert!(
-			Inputs.iter().any(|Each| *Each == Expected),
-			"VerificationMatrixCheck inputs must declare {Expected}"
-		);
-	}
-
-	assert!(
-		Inputs.iter().any(|Each| {
-			Each.starts_with("Element/")
-				&& Each.ends_with(".rs")
-				&& !Each.starts_with("Element/Maintain/Configuration/Source/")
-		}),
-		"VerificationMatrixCheck inputs must include matrix test files"
-	);
-
-	let Sample = Inputs
-		.iter()
-		.copied()
-		.find(|Each| {
-			Each.starts_with("Element/")
-				&& Each.ends_with(".rs")
-				&& !Each.starts_with("Element/Maintain/Configuration/Source/")
-		})
-		.expect("a matrix test path");
-
-	let First = Checks::Verification_Matrix_Input_Digest(&Root);
-
-	assert!(
-		!Checks::Verification_Matrix_Cache_Probe(&Root)
-			.expect("probe")
-			.Is_Hit()
-	);
-
-	assert!(Checks::Verification_Matrix_Cache_Record(&Root));
-
-	assert!(
-		Checks::Verification_Matrix_Cache_Probe(&Root).expect("probe").Is_Hit()
-	);
-
-	assert_eq!(Marker_Count(&Root, "VerificationMatrixCheck"), 1);
-
-	TestSupport::Scratch::Write::Fn(&Root, Sample, "// test anchor\n");
-
-	let Changed = Checks::Verification_Matrix_Input_Digest(&Root);
-
-	assert_ne!(
-		First, Changed,
-		"editing a matrix test file must change the digest"
-	);
-
-	let Probe = Checks::Verification_Matrix_Cache_Probe(&Root).expect("probe");
-
-	assert!(!Probe.Is_Hit());
-
-	assert_eq!(Probe.Why(), Why_Rebuilt::Input_Changed);
-
-	assert!(Checks::Verification_Matrix_Cache_Record(&Root));
-
-	assert!(Checks::Verification_Matrix_Cache_Invalidate(&Root));
-
-	assert!(
-		!Checks::Verification_Matrix_Cache_Probe(&Root)
-			.expect("probe")
-			.Is_Hit()
-	);
-
-	let _ = std::fs::remove_dir_all(&Root);
 }

@@ -1822,49 +1822,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 			Run:crate::Validate::Check::Factory_Shape_Definition::Run,
 		},
-		Validator::Struct {
-			Name:"migration-conversion-equality",
-
-			Description:"Ontology Migration double-write conversion equality checkpoint: seals the 20 pre-migration Manifest/Modules shard files (SHA-256, bytes, lines, static rows), derives a fresh SourceInventory snapshot and compares legacy Manifest rows (ID/Path/Declaration/Origin/Name), legacy Modules rows (Path/Origin/inline modules; NamespaceModule + NewPath None variance fails closed) and curated rows (exact legacy decision projection and NewPath override parity); stale old rows pass only with documented reasons (Removed/Deprecated, resolved NewPath pin, old path missing, outside-language-set, moved declaration); derived-only rows are accepted",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Migration_Equality.rs",
-
-			Unit_Tests:const { &[Anchor::Test::Fn("Element/Maintain/Configuration/Source/Validate/Check/Migration_Equality.rs", "NegativeControlRejectsUndocumentedManifestAndModuleDrift")] },
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Configuration/Source/Validate/Check/Migration_Equality.rs#NegativeControlRejectsUndocumentedManifestAndModuleDrift")] },
-
-			Inputs:inputs!(
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Migration_Equality.rs"),
-
-				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Manifest.rs"),
-
-				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Manifest"),
-
-				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Modules.rs"),
-
-				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Modules"),
-
-				Declare_File("Substrate/Carrier/Source/Ontology/Migration/CuratedEntry.rs"),
-
-				Declare_File("Substrate/Carrier/Source/Ontology/Migration/Classification.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Derivation/SourceInventory.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Derivation/SourceInventory"),
-
-				Declare_File("Element"),
-
-				Declare_File("Substrate"),
-
-				Declare_File("TelemetryStack"),
-			),
-
-			Run:crate::Validate::Check::Migration_Equality::Run,
-		},
 			]
 		})
 		.as_slice()

@@ -6,7 +6,7 @@
 //!   `Hosted::Certificate::Session::Struct::Certificate_Row` (memoized owning
 //!   resolver for one certificate row).
 //! - `Certificate_Row_State::Fn` and `Certificate_Section_Root::Fn` are thin
-//!   views over `Hosted::Certificate::Session. Struct::{Certificate_Row_State,
+//!   views over `Hosted::Certificate::Session::Struct::{Certificate_Row_State,
 //!   Section_Rows}` with the Maintain `Error_Digest::Certificate_Error`
 //!   convention and the Maintain `Merkle::Root` fold.
 //!

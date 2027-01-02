@@ -565,7 +565,7 @@ impl Graph {
 			}
 		}
 
-		for Matrix in ::VerificationMatrix::Registry::Rows() {
+		for Matrix in crate::VerificationMatrix::Rows() {
 			for Gate in Matrix.Structural_Gates {
 				let (Kind, Name) = match Gate.Kind {
 					::VerificationMatrix::Model::Gate_Kind::Validator => {

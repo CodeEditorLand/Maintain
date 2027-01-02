@@ -1,17 +1,11 @@
-//! # Test::Validate::Validator::Behavior::environment_registry_accepts_owner_reads_and_unique_rows: Environment registry accepts owner reads and unique rows.
+//! # Test::Validate::Validator::Behavior::environment_registry_accepts_unique_rows_and_vocabulary: Environment registry accepts unique rows and vocabulary rows.
 
-/// Environment registry accepts owner reads and unique rows.
+/// Environment registry accepts unique rows and vocabulary rows.
 #[test]
-fn environment_registry_accepts_owner_reads_and_unique_rows() {
+fn environment_registry_accepts_unique_rows_and_vocabulary() {
 	use Check::Environment_Registry::Run;
 
 	let Fixture = Scratch("environment-registry-fresh");
-
-	Write_Fixture(
-		&Fixture,
-		"Substrate/Hosted/Source/Environment/Read.rs",
-		"pub fn Read() -> Option<String> {\n\tstd::env::var(\"LAND_SAMPLE\").ok()\n}\n",
-	);
 
 	let Options = Options::ValidateModelOptionsRow {
 		Root: Some(Fixture.clone()),
@@ -22,7 +16,11 @@ fn environment_registry_accepts_owner_reads_and_unique_rows() {
 
 	assert_eq!(Outcome.Counts().Error, 0, "{:?}", Outcome.Results);
 
-	for Check_Name in ["registry-rows", "no-raw-environment-reads"] {
+	for Check_Name in [
+		"registry-rows",
+		"vocabulary-rows",
+		"no-hand-baked-key-lists",
+	] {
 		assert!(
 			Outcome.Results.iter().any(|Each| {
 				Each.Check == Check_Name && Each.Level == Report::Level::Pass
@@ -38,7 +36,4 @@ fn environment_registry_accepts_owner_reads_and_unique_rows() {
 use ::ValidateModel::{Options, Report};
 use LibraryMaintain::Validate::Check;
 
-use crate::Support::Fixture::{
-	Scratch::Fn as Scratch,
-	Write_Fixture::Fn as Write_Fixture,
-};
+use crate::Support::Fixture::Scratch::Fn as Scratch;

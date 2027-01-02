@@ -267,7 +267,7 @@ pub fn Input_Digest() -> String {
 		));
 	}
 
-	for Matrix in ::VerificationMatrix::Registry::Rows() {
+	for Matrix in crate::VerificationMatrix::Rows() {
 		let Mutations: Vec<String> = Matrix
 			.Structural_Gates
 			.iter()

@@ -9,7 +9,7 @@
 //!   `Registry::Other_Artifacts` ids).
 //! - `Build(Root, Request) -> Result<Plan, String>`: maps every changed file
 //!   through the existing owners only:
-//!   - `VerificationMatrix::Registry::Rows()`: row `Source` (including the
+//!   - `crate::VerificationMatrix::Rows()` (authored + generated rows): row `Source` (including the
 //!     module directory of a `*.rs` source), unit/vitest anchors, evidence
 //!     paths and embedded scenario definitions select the row's structural
 //!     gates, unit/vitest tests, packaged probes and negative controls;
@@ -218,7 +218,7 @@ impl Plan {
 	/// Selected-vs-total counts for every verification column; the selection
 	/// savings surface reused by Gate/Validate JSON reports and summaries.
 	pub fn Savings_JSON(&self) -> serde_json::Value {
-		let Rows = ::VerificationMatrix::Registry::Rows();
+		let Rows = crate::VerificationMatrix::Rows();
 
 		let Entries = Entries();
 
@@ -899,7 +899,7 @@ pub fn Build_With_Changed(
 
 	let Changed: Vec<String> = Changed_Set.iter().cloned().collect();
 
-	let Rows = ::VerificationMatrix::Registry::Rows();
+	let Rows = crate::VerificationMatrix::Rows();
 
 	let Declared = Declarations();
 
@@ -1591,7 +1591,7 @@ fn Full_Plan(
 
 	Reasons: &[String],
 ) -> Plan {
-	let Rows = ::VerificationMatrix::Registry::Rows();
+	let Rows = crate::VerificationMatrix::Rows();
 
 	let Entries = Entries();
 
@@ -1659,7 +1659,7 @@ fn Finalize(
 
 	Acc: Accum,
 ) -> Plan {
-	let Rows = ::VerificationMatrix::Registry::Rows();
+	let Rows = crate::VerificationMatrix::Rows();
 
 	let Entries = Entries();
 

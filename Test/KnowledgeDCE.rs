@@ -206,7 +206,7 @@ fn ingest_reuses_the_rust_tables_and_compiled_descriptors() {
 		Some("Mountain")
 	);
 
-	assert_eq!(Values.Overlays.len(), 17);
+ 	assert_eq!(Values.Overlays.len(), 18);
 
 	assert_eq!(Values.ChannelRouteAlias.len(), 7);
 }

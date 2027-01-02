@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Scratch`, `Shared_Framework_Baseline`,
-//!   `Write_Fixture`, `Write_Lifecycle_Fixture`, `Write_Profile_Icon_Art`.
+//! - `Schema index`: declares `Scratch`, `Write_Fixture`,
+//!   `Write_Lifecycle_Fixture`, `Write_Profile_Icon_Art`.
 //!
 //! ## Limits
 //!
@@ -11,9 +11,6 @@
 
 #[path = "Fixture/Scratch.rs"]
 pub mod Scratch;
-
-#[path = "Fixture/Shared_Framework_Baseline.rs"]
-pub mod Shared_Framework_Baseline;
 
 #[path = "Fixture/Write_Fixture.rs"]
 pub mod Write_Fixture;
