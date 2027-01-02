@@ -505,7 +505,7 @@ mod Tests {
 	#[test]
 	fn GeneratedReferencesExcludeTemplatesAndUpstreamPaths() {
 		assert!(Is_Generated_Reference(
-			"Element/Mountain/Configuration/Generated/Surface/Surfaces.rs"
+			"Element/Mountain/Configuration/Generated/Surface/RPC.rs"
 		));
 
 		assert!(!Is_Generated_Reference(
