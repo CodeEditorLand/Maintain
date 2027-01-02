@@ -73,7 +73,6 @@ fn Pipeline_Plan_Is_Acyclic_And_Ordered() {
 			Stage::Provenance,
 			Stage::StoreCompact,
 			Stage::Gate,
-			Stage::Implementation,
 			Stage::Manual,
 		]
 	);
@@ -112,12 +111,11 @@ fn Pipeline_Plan_Is_Acyclic_And_Ordered() {
 
 	let Tail = super::Order_Stages(&[
 		Stage::Manual,
-		Stage::Implementation,
 		Stage::Gate,
 	])
 	.expect("dependency-ordered subset");
 
-	assert_eq!(Tail, vec![Stage::Gate, Stage::Implementation, Stage::Manual]);
+	assert_eq!(Tail, vec![Stage::Gate, Stage::Manual]);
 }
 
 #[test]
@@ -347,7 +345,7 @@ fn Run_Stages_Runs_An_Affected_Subset_In_Dag_Order() {
 
 	let Report = super::Run_Stages_With(
 		Root,
-		&[Stage::Manual, Stage::Implementation],
+		&[Stage::Manual],
 		Test_Digests,
 		|Node, _Root| {
 			Calls.push(Node);
@@ -357,9 +355,9 @@ fn Run_Stages_Runs_An_Affected_Subset_In_Dag_Order() {
 	)
 	.expect("affected subset");
 
-	assert_eq!(Calls, vec![Stage::Implementation, Stage::Manual]);
+	assert_eq!(Calls, vec![Stage::Manual]);
 
-	assert_eq!(Report.Stages.len(), 2);
+	assert_eq!(Report.Stages.len(), 1);
 
 	assert!(Report.Selection.is_none());
 }
@@ -397,7 +395,6 @@ fn Build_And_Regenerate_Share_Stages_And_Regenerate_Groups() {
 				*Node,
 				Stage::RestInspectFact
 					| Stage::StoreCompact
-					| Stage::Implementation
 					| Stage::Manual
 			),
 			"build plan must not contain regenerate-only {}",

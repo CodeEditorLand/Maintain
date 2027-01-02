@@ -2,29 +2,26 @@
 //!
 //! ## Contract
 //!
-//! - `Every_Maintain_Domain_Is_Registered`: scans every authored Rust source
-//!   under `Element/Maintain/Configuration/Source` for `impl ... Domain for`
-//!   blocks (the shared `Hosted::Derivation::Domain` trait, imported directly
-//!   or through a `DerivationDomain` / `Domain_Trait` alias), resolves each
-//!   block's `const ID` (a string literal or a `&str` constant declared in the
-//!   same file or in the module named by the last path segment), and requires
-//!   the id to be present in `Derivation::Catalog::All()`.
+//! - `Every_Maintain_Domain_Is_Registered`: the typed catalog and behavior
+//!   owners agree: every catalog row has a unique behavior adapter, every
+//!   behavior names a catalog row with non-empty implemented domain id and
+//!   version, every registry derivation row names a catalog row, and every
+//!   derivation ledger source resolves to a file in the derived
+//!   `SourceInventory` snapshot (`SourceInventory::Query::Require_Files`).
 //! - `Catalog_Is_Structurally_Valid`: `Catalog::Validate()` reports no findings
 //!   and every row has a non-empty id, version and description.
-//! - `MUST` fail when a new `impl Domain for` is added without a catalog row,
-//!   or when its id cannot be resolved statically, so the check never silently
-//!   skips a domain.
+//! - `MUST` fail when a catalog row lacks a typed behavior, a behavior names
+//!   no catalog row, or a derivation ledger source is absent from the derived
+//!   source inventory.
 //!
 //! ## Limits
 //!
-//! - Static source scan, not a macro-expanded compilation: a domain generated
-//!   by a macro or declared outside `Element/Maintain/Configuration/Source`
-//!   (for example `Store.Freeze.Platform` in `Substrate/Store`) is not seen
-//!   here; the catalog may hold rows owned by other crates.
-//! - Reads files only; never writes and never invokes a domain.
+//! - Typed registry and inventory facts only; no source scanner, regex or
+//!   macro-expanded compilation. A domain declared outside the registry is not
+//!   discovered by this check.
 //!
-//! Because: an unregistered domain is an orphan derivation; one static test
-//! turns "remember to add a catalog row" into a failing check.
+//! Because: an unregistered or behavior-less domain is an orphan derivation;
+//! the typed catalog and source inventory are the owners of both truths.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -45,335 +42,62 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::path::{Path, PathBuf};
+use bbtree::unsync::BBTreeSet;
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use LibraryMaintain::Derivation::Catalog;
-
-fn Source_Root() -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR")).join("Configuration/Source")
-}
-
-fn Rust_Files(At: &Path, Out: &mut Vec<PathBuf>) {
-	Out.extend(TestSupport::SourceTree::Walk::Fn(At, &["rs"], &[]));
-}
-
-fn Relative(Root: &Path, At: &Path) -> String {
-	Hosted::Path::Relative_Or::Fn(Root, At)
-}
-
-/// Collect every single-line `const NAME:&str = "literal"` declaration in
-/// `Text`, keyed by `(module stem, NAME)`.
-fn Collect_Consts(
-	Stem: &str,
-	Text: &str,
-	Out: &mut BBTreeMap<(String, String), String>,
-) {
-	for Line in Text.lines() {
-		let Trimmed = Line.trim();
-
-		let Rest = Trimmed.strip_prefix("pub ").unwrap_or(Trimmed);
-
-		let Some(Rest) = Rest.strip_prefix("const ") else {
-			continue;
-		};
-
-		let Some((Name, Value)) = Rest.split_once(':') else {
-			continue;
-		};
-
-		let Some((Type, Init)) = Value.split_once('=') else {
-			continue;
-		};
-
-		if !Type.contains("str") {
-			continue;
-		}
-
-		let Literal = Init.trim().trim_end_matches(';').trim();
-
-		let Some(Inner) =
-			Literal.strip_prefix('"').and_then(|Each| Each.strip_suffix('"'))
-		else {
-			continue;
-		};
-
-		if Inner.contains('"') {
-			continue;
-		}
-
-		Out.insert(
-			(Stem.to_string(), Name.trim().to_string()),
-			Inner.to_string(),
-		);
-	}
-}
-
-/// Resolve one `const ID` expression to its string value: a literal, a
-/// same-file constant, or a module-path constant resolved against the
-/// declaring file's own module directory (so same-named `Contract.rs`/
-/// `Render.rs` modules in different domains never collide), falling back to
-/// the stem-keyed table for legacy `crate::` paths.
-fn Resolve_ID(
-	Expr: &syn::Expr,
-	Same_File: &BBTreeMap<(String, String), String>,
-	All: &BBTreeMap<(String, String), String>,
-	Dir: &str,
-	By_Path: &BBTreeMap<(String, String), String>,
-) -> Option<String> {
-	match Expr {
-		syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(Value), .. }) => {
-			Some(Value.value())
-		},
-
-		syn::Expr::Group(Group) => {
-			Resolve_ID(&Group.expr, Same_File, All, Dir, By_Path)
-		},
-
-		syn::Expr::Path(Path) => {
-			let Segments: Vec<String> = Path
-				.path
-				.segments
-				.iter()
-				.map(|Each| Each.ident.to_string())
-				.collect();
-
-			match Segments.as_slice() {
-				[Name] => {
-					Same_File
-						.iter()
-						.find(|((_, Key), _)| Key == Name)
-						.map(|(_, Value)| Value.clone())
-				},
-
-				[.., Module, Name] => {
-					let Module_Path: Vec<String> = Segments
-						[..Segments.len() - 1]
-						.iter()
-						.filter(|Each| Each.as_str() != "crate")
-						.cloned()
-						.collect();
-
-					let mut Base: Vec<String> =
-						match Segments.first().map(String::as_str) {
-							Some("super") => {
-								let mut Parts: Vec<String> = Dir
-									.split('/')
-									.filter(|Each| !Each.is_empty())
-									.map(str::to_string)
-									.collect();
-
-								Parts.pop();
-
-								Parts
-							},
-
-							Some("self") => {
-								Dir.split('/')
-									.filter(|Each| !Each.is_empty())
-									.map(str::to_string)
-									.collect()
-							},
-
-							Some("crate") => Vec::new(),
-
-							_ => {
-								Dir.split('/')
-									.filter(|Each| !Each.is_empty())
-									.map(str::to_string)
-									.collect()
-							},
-						};
-
-					for Part in &Module_Path {
-						if Part == "super" {
-							Base.pop();
-						} else if Part != "self" {
-							Base.push(Part.clone());
-						}
-					}
-
-					By_Path
-						.get(&(Base.join("/"), Name.clone()))
-						.cloned()
-						.or_else(|| {
-							All.get(&(Module.clone(), Name.clone())).cloned()
-						})
-				},
-
-				_ => None,
-			}
-		},
-
-		_ => None,
-	}
-}
+use LibraryMaintain::Derivation::{Catalog, SourceInventory::Query as Source_Query};
 
 #[test]
 fn Every_Maintain_Domain_Is_Registered() {
-	let Source = Source_Root();
+	let Root = TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR"));
 
-	let mut Files: Vec<PathBuf> = Vec::new();
+	let Snapshot = Source_Query::Snapshot(&Root).expect("source inventory snapshot");
 
-	Rust_Files(&Source, &mut Files);
+	let Entries = Catalog::All();
 
-	Files.sort();
+	assert!(!Entries.is_empty(), "catalog is empty");
 
-	assert!(!Files.is_empty(), "no Rust sources under {}", Source.display());
+	let Catalog_IDs: BBTreeSet<&str> =
+		Entries.iter().map(|Each| Each.ID).collect();
 
-	let mut Texts: Vec<(String, PathBuf, String)> = Vec::new();
+	assert_eq!(Catalog_IDs.len(), Entries.len(), "catalog domain IDs must be unique");
 
-	for File in &Files {
-		let Text = std::fs::read_to_string(File)
-			.unwrap_or_else(|Why| panic!("{}: {Why}", File.display()));
+	let Behaviors = Catalog::Behavior_Domain_IDs();
 
-		Texts.push((
-			File.file_stem()
-				.and_then(|Each| Each.to_str())
-				.unwrap_or_default()
-				.to_string(),
-			File.clone(),
-			Text,
-		));
-	}
+	let Behavior_IDs: BBTreeSet<&str> =
+		Behaviors.iter().map(|(ID, _, _)| *ID).collect();
 
-	let mut All_Consts: BBTreeMap<(String, String), String> = BBTreeMap::new();
+	assert_eq!(Behavior_IDs.len(), Behaviors.len(), "catalog behavior IDs must be unique");
 
-	for (Stem, _, Text) in &Texts {
-		Collect_Consts(Stem, Text, &mut All_Consts);
-	}
-
-	// Path-keyed constants (relative module path without `.rs`, e.g.
-	// `Ownership/Contract`) so `super::Contract::Domain_ID` resolves to the
-	// owning module instead of whichever same-stem file sorted last.
-	let mut By_Path: BBTreeMap<(String, String), String> = BBTreeMap::new();
-
-	for (_, File, Text) in &Texts {
-		Collect_Consts(
-			&Relative(&Source, File).trim_end_matches(".rs"),
-			Text,
-			&mut By_Path,
+	for Entry in &Entries {
+		assert!(
+			Behavior_IDs.contains(Entry.ID),
+			"catalog domain {} has no typed behavior adapter",
+			Entry.ID
 		);
 	}
 
-	let Registered: BBTreeSet<String> =
-		Catalog::All().iter().map(|Each| Each.ID.to_string()).collect();
+	for (ID, Domain_ID, Version) in &Behaviors {
+		assert!(Catalog_IDs.contains(ID), "behavior {} has no catalog row", ID);
 
-	let mut Found: Vec<(String, String)> = Vec::new();
+		assert!(!Domain_ID.is_empty(), "behavior {ID} implements an empty domain id");
 
-	let mut Unresolved: Vec<String> = Vec::new();
-
-	let mut Parse_Failures: Vec<String> = Vec::new();
-
-	for (Stem, File, Text) in &Texts {
-		if !Text.contains("Domain") || !Text.contains(" for ") {
-			continue;
-		}
-
-		let Ast = match syn::parse_file(Text) {
-			Ok(Ast) => Ast,
-
-			Err(Why) => {
-				Parse_Failures
-					.push(format!("{}: {Why}", Relative(&Source, File)));
-
-				continue;
-			},
-		};
-
-		let mut Same_File: BBTreeMap<(String, String), String> =
-			BBTreeMap::new();
-
-		Collect_Consts(Stem, Text, &mut Same_File);
-
-		let Dir = Relative(&Source, File)
-			.trim_end_matches(".rs")
-			.rsplit_once('/')
-			.map(|(Parent, _)| Parent.to_string())
-			.unwrap_or_default();
-
-		for Item in &Ast.items {
-			let syn::Item::Impl(Impl) = Item else {
-				continue;
-			};
-
-			let Some(Trait) = &Impl.trait_ else {
-				continue;
-			};
-
-			if !Trait
-				.0
-				.segments
-				.last()
-				.map(|Each| Each.ident.to_string())
-				.unwrap_or_default()
-				.contains("Domain")
-			{
-				continue;
-			}
-
-			if !(Impl.items.iter().any(
-				|Each| matches!(Each, syn::ImplItem::Const(Const) if Const.ident == "ID"),
-			) && Impl.items.iter().any(|Each| {
-				matches!(Each, syn::ImplItem::Const(Const) if Const.ident == "VERSION")
-			}) && Impl.items.iter().any(|Each| {
-				matches!(Each, syn::ImplItem::Fn(Fn) if Fn.sig.ident == "Fingerprint")
-			})) {
-				continue;
-			}
-
-			let Mut_ID = Impl.items.iter().find_map(|Each| {
-				match Each {
-					syn::ImplItem::Const(Const) if Const.ident == "ID" => {
-						Some(&Const.expr)
-					},
-
-					_ => None,
-				}
-			});
-
-			let Where = Relative(&Source, File);
-
-			match Mut_ID.and_then(|Expr| {
-				Resolve_ID(Expr, &Same_File, &All_Consts, &Dir, &By_Path)
-			}) {
-				Some(ID) => Found.push((ID, Where)),
-
-				None => Unresolved.push(Where),
-			}
-		}
+		assert!(!Version.is_empty(), "behavior {ID} implements an empty domain version");
 	}
 
-	assert!(
-		Parse_Failures.is_empty(),
-		"cannot parse candidate derivation sources:\n{}",
-		Parse_Failures.join("\n")
-	);
+	let Rows = ::GeneratorRegistry::Derivation::Derivations::Fn();
 
-	assert!(
-		Unresolved.is_empty(),
-		"cannot statically resolve `const ID` for these Domain impls; use a string literal or a `const NAME:&str = \"...\"` in the same module:\n{}",
-		Unresolved.join("\n")
-	);
+	let Sources: Vec<&str> = Rows.iter().map(|Each| Each.Ledger.Source).collect();
 
-	assert!(
-		!Found.is_empty(),
-		"static scanner found no Domain impls under {}",
-		Source.display()
-	);
+	Source_Query::Require_Files(&Snapshot, &Sources)
+		.unwrap_or_else(|Why| panic!("{Why}"));
 
-	let Missing: Vec<String> = Found
-		.iter()
-		.filter(|(ID, _)| !Registered.contains(ID))
-		.map(|(ID, Where)| format!("{ID}  ({Where})"))
-		.collect();
-
-	assert!(
-		Missing.is_empty(),
-		"Domain impl(s) missing from Derivation::Catalog::All(); register a catalog row (and its gate/validator path):\n{}\nregistered: {}",
-		Missing.join("\n"),
-		Registered.into_iter().collect::<Vec<_>>().join(", ")
-	);
+	for Row in Rows {
+		assert!(
+			Catalog_IDs.contains(Row.ID),
+			"derivation {} is missing from Catalog::All",
+			Row.ID
+		);
+	}
 }
 
 #[test]

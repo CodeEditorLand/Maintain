@@ -63,10 +63,6 @@
 //!   `Configuration_Changed`, `Output_Missing` and `Output_Changed`; the
 //!   cache-disabled probe is `Uncached`/`Cache_Disabled` and no marker is
 //!   written.
-//! - `Implementation::Derive::Rows::Publish`: the recorded marker hits with
-//!   `Ok(0)`, the marker identity explains `Configuration_Changed`, and a
-//!   disabled cache runs the body instead of accepting the hit and never
-//!   rewrites the marker.
 //! - `Provenance::Run::Fn(Root, false)`: the writing run misses cold with
 //!   `Changed=true`, records the `maintain-provenance`/`write` marker with the
 //!   `DerivedProvenanceLedger` and `DerivedGenerationRegistry` section rows,
@@ -117,7 +113,7 @@
 //!   checkout and never touches the repository tree or its stage cache.
 
 //!
-//! Test harness: the crate-root target is a thin router; `Codegen`, `Derivation`, `Gate`, `Implementation`, `Manual`, `Provenance`, `Registry`, `StateAuthority`, `Support` and `Template` declare one module per test or helper leaf. Every leaf is self-contained and imports its own footer dependencies.
+`Gate`, `Manual`
 //!
 #![allow(
 	non_snake_case,
@@ -146,8 +142,6 @@ pub mod Derivation;
 #[path = "StageCache/Gate.rs"]
 pub mod Gate;
 
-#[path = "StageCache/Implementation.rs"]
-pub mod Implementation;
 
 #[path = "StageCache/Manual.rs"]
 pub mod Manual;

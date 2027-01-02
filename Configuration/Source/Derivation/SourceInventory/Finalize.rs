@@ -52,6 +52,9 @@ pub struct Parts {
 
 	/// Discovered Cargo target rows.
 	pub Targets: Vec<CargoTargetRow::Struct>,
+
+	/// Extracted typed fact rows.
+	pub Facts: Vec<FactRow::Struct>,
 }
 
 /// Assemble, order, assign duplicate TypeIDs and validate one complete snapshot.
@@ -166,6 +169,16 @@ pub fn Assemble(mut Parts: Parts) -> Result<Snapshot::Struct, String> {
 			.then_with(|| Left.Path.cmp(&Right.Path))
 	});
 
+	Parts.Facts.sort_by(|Left, Right| {
+		Left
+			.Family
+			.As_Str()
+			.cmp(Right.Family.As_Str())
+			.then_with(|| Left.Owner.cmp(&Right.Owner))
+			.then_with(|| Left.Attribute.cmp(&Right.Attribute))
+			.then_with(|| Left.Value.cmp(&Right.Value))
+	});
+
 	let Assembled = Snapshot::Struct {
 		Files: Parts.Files,
 		Modules: Parts.Modules,
@@ -177,6 +190,7 @@ pub fn Assemble(mut Parts: Parts) -> Result<Snapshot::Struct, String> {
 		Crates: Parts.Crates,
 		Features: Parts.Features,
 		Targets: Parts.Targets,
+		Facts: Parts.Facts,
 	};
 
 	Assembled.Validate()?;
@@ -206,6 +220,7 @@ use Common::Ontology::Migration::Inventory::{
 	CrateRow,
 	DeclarationRow,
 	ExportRow,
+	FactRow,
 	FileRow,
 	ImportRow,
 	ItemRow,

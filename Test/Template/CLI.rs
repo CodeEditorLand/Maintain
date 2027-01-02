@@ -1343,7 +1343,7 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	std::fs::write(
 		&GitHub_Readme,
 		format!(
-			"# Land\n\nLand comprises {Count} Elements: [`Air`][Air].\n\nThe contribution graph lives at Element/Maintain/Configuration/Source/ContributionGraph/Model.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+Element/Maintain/ContributionGraph/Source/Model.rs
 		),
 	)
 	.expect("old contribution graph path claim");

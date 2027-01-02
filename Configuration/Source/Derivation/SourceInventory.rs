@@ -50,6 +50,8 @@ pub mod Crates;
 
 pub mod Finalize;
 
+pub mod Generated;
+
 pub mod Paths;
 
 pub mod Rust;
@@ -142,6 +144,10 @@ pub struct Output {
 	/// Number of derived Cargo target rows.
 	#[serde(default)]
 	pub Targets: usize,
+
+	/// Number of derived typed fact rows.
+	#[serde(default)]
+	pub Facts: usize,
 }
 
 /// The SourceInventory derivation domain registered with `Hosted::Derivation`.
@@ -282,6 +288,23 @@ impl Hosted::Derivation::Domain for Domain {
 			Fp.Text(&Target.Path);
 		}
 
+		Fp.Usize(Snapshot.Facts.len());
+
+		for Fact in &Snapshot.Facts {
+			Fp.Text(Fact.Family.As_Str());
+			Fp.Text(&Fact.Owner);
+			Fp.Text(&Fact.Attribute);
+			Fp.Text(&Fact.Value);
+			Fp.Text(&Fact.Path);
+			Fp.Text(&Fact.Crate);
+			Fp.Text(&Fact.Module);
+			Fp.Text(Fact.Origin.As_Str());
+			Fp.Text(Fact.Language.As_Str());
+			Fp.U64(Fact.Line);
+			Fp.Text(&Fact.Digest);
+			Fp.Bool(Fact.Flag);
+		}
+
 		Ok(Fp)
 	}
 
@@ -319,6 +342,8 @@ impl Hosted::Derivation::Domain for Domain {
 
 		let Targets = Snapshot.Targets.len();
 
+		let Facts = Snapshot.Facts.len();
+
 		Ok(Output {
 			Snapshot,
 			Digest,
@@ -332,6 +357,7 @@ impl Hosted::Derivation::Domain for Domain {
 			Crates,
 			Features,
 			Targets,
+			Facts,
 		})
 	}
 
@@ -409,6 +435,11 @@ impl Hosted::Derivation::Domain for Domain {
 		Certificate.Metadata.insert(
 			String::from("Targets"),
 			serde_json::json!(Output.Targets),
+		);
+
+		Certificate.Metadata.insert(
+			String::from("Facts"),
+			serde_json::json!(Output.Facts),
 		);
 	}
 }

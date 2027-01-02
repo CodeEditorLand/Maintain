@@ -1,9 +1,10 @@
 //! # Template::Profiles::Validate: validate the generated profile matrix against the source tables
 
-/// The authored route-preset table exposes exactly these named presets
-/// (`Element/Common/Configuration/Source/Domain/Route/Presets.rs`, whose
-/// `Const` array length is the same policy literal).
-pub const Expected_Preset_Count: usize = 23;
+/// The authored route-preset table exposes exactly these named presets,
+/// derived from the one Common owner (`Common::Domain::Route::Presets::Const`)
+/// so the count is never mirrored here.
+pub const Expected_Preset_Count: usize =
+	Common::Domain::Route::Presets::Const.len();
 
 /// Validate the preset rows: exactly `Expected_Preset_Count` rows with
 /// non-empty unique names.

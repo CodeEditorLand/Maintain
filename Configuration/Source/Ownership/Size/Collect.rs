@@ -74,7 +74,7 @@ pub fn Report_From_Map(
 
 	let Baseline = super::Baseline::Read(Root)?;
 
-	let Today = crate::Validate::Check::Silent_Failure::Today_UTC();
+	let Today = super::Allowance::Today_UTC();
 
 	let (Entries, mut Findings) = match &Baseline {
 		Some(Baseline) => {

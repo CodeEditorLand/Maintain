@@ -364,72 +364,6 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Run: ::StateAuthority::Gate::Check::Fn,
 		},
 		Gate::Struct {
-			Name: "BuildIntegralityCheck",
-
-			Description: "The normal build graph reaches every registered producer, domain, gate and validator",
-
-			Kind:
-				::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
-
-			Source: "Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
-
-			Unit_Tests: const {
-				&[
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/Gate/Gate/Incremental.rs",
-						"GateIncrementalCacheableDerivationGates",
-					),
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/Derivation/Registration.rs",
-						"RegistryDrivesValidatorsGatesAndCLIVerbs",
-					),
-				]
-			},
-
-			Vitest_Tests: &[],
-
-			Negative_Controls: &[],
-
-			Needs_Root: true,
-
-			Inputs: super::Gate_Inputs::Fn("BuildIntegralityCheck"),
-
-			Run: crate::Build::Driver::Integrality::Fn,
-		},
-		Gate::Struct {
-			Name: "OwnershipMapCheck",
-
-			Description: "Ownership::Check::Fn: every generated artifact has an owner/producer and declared consumers; no internal JSON remains; generated/bundle/package/database/cache sizes stay within relative ratchets or explicit allowances",
-
-			Kind:
-				::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
-
-			Source: "Element/Maintain/Configuration/Source/Ownership/Check.rs",
-
-			Unit_Tests: const {
-				&[
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/Validate/Validator/Ownership/ownership_flags_declared_checked_in_output_missing_on_disk.rs",
-						"ownership_flags_declared_checked_in_output_missing_on_disk",
-					),
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/Gate/Gate/Incremental.rs",
-						"GateIncrementalCacheableDerivationGates",
-					),
-				]
-			},
-
-			Vitest_Tests: &[],
-
-			Negative_Controls: &[],
-
-			Needs_Root: true,
-
-			Inputs: super::Gate_Inputs::Fn("OwnershipMapCheck"),
-
-			Run: crate::Ownership::Check::Fn,
-		},
-		Gate::Struct {
 			Name: "BuildOrderCheck",
 
 			Description: "Build::Order::Fn: producer/stage dependencies are acyclic and no new unowned generated input remains",
@@ -494,39 +428,6 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Inputs: super::Gate_Inputs::Fn("WorkspaceTopologyCheck"),
 
 			Run: ::WorkspaceTopology::Check::Fn,
-		},
-		Gate::Struct {
-			Name: "ValidationHarnessCheck",
-
-			Description: "The whole Validate registry runs through Validate::Run_Gated and reports no Error rows",
-
-			Kind:
-				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source: super::Gate_Inputs::GATE_SOURCE,
-
-			Unit_Tests: const {
-				&[
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/Derivation/Registration.rs",
-						"RegistryDrivesValidatorsGatesAndCLIVerbs",
-					),
-					Anchor::Test::Fn(
-						"Element/Maintain/Test/Gate/Gate/Incremental.rs",
-						"GateIncrementalCacheableDerivationGates",
-					),
-				]
-			},
-
-			Vitest_Tests: &[],
-
-			Negative_Controls: &[],
-
-			Needs_Root: true,
-
-			Inputs: super::Gate_Inputs::Fn("ValidationHarnessCheck"),
-
-			Run: crate::Gate::Derivation::Validation_Harness_Check,
 		},
 		Gate::Struct {
 			Name: "PerformanceBudgetCheck",

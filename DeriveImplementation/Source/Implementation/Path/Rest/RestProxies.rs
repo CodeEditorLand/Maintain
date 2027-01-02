@@ -4,7 +4,7 @@
 //!
 //! - `Const`: the legacy logical key for the Rest proxy fact; the path string
 //!   names the typed `Store::Contract::Proxy` rows in `Target/Knowledge.redb`,
-//!   not a file. `Implementation::Read::JSON` resolves it to those rows.
+//!   not a file. `Generator::Fact::Read::Fn` reads those rows from the store.
 //!
 //! ## Limits
 //!

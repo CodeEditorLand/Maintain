@@ -1,8 +1,12 @@
-//! # Test::Knowledge::Channel::Handler::Handler_Registry_Resolves: Every derived ARRT row resolves to its recorded wire and every generated IPC registry table is declared from the Mountain IPC module tree
+//! # Test::Knowledge::Channel::Handler::Handler_Registry_Resolves: Every derived ARRT row resolves to its recorded wire and the generated IPC module wiring resolves through the derived SourceInventory
+//!
+//! The test checks the derived handler/fact rows against their recorded wires
+//! and verifies generated IPC module wiring through the typed `SourceInventory`
+//! module facts; no source text scan or hand module-name matcher remains.
 
 /// Every derived ARRT row resolves to the wire the registry records, the
-/// registry is non-empty, and every generated IPC registry table is declared
-/// from the Mountain IPC module tree; no hand count pin is stored.
+/// registry is non-empty, and the generated IPC registry modules resolve
+/// through the derived SourceInventory module rows.
 #[test]
 fn Handler_Registry_Resolves() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -39,63 +43,67 @@ fn Handler_Registry_Resolves() {
 
 	assert!(!Rows.is_empty(), "the handler registry is non-empty");
 
-	let Mountain = Root.join("../../Element/Mountain/Configuration/Source");
+	let LandRoot = TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR"));
 
-	let Ipc = std::fs::read_to_string(Mountain.join("IPC.rs"))
-		.expect("Mountain IPC.rs is readable");
+	let Snapshot = Source_Query::Snapshot(&LandRoot).expect("source inventory snapshot");
+
+	let Ipc_Path = "Element/Mountain/Configuration/Source/IPC.rs";
+
+	let Generated_Path = "Element/Mountain/Configuration/Source/IPC/Generated.rs";
+
+	let Generated_Target = Source_Query::Require_Module_Target(&Snapshot, Ipc_Path, "Generated")
+		.expect("Mountain IPC.rs declares Generated");
+
+	assert_eq!(Generated_Target, Generated_Path, "IPC.rs must wire the generated IPC registry index");
+
+	let Handler_Path = "Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs";
+
+	let Discard_Path = "Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.rs";
+
+	for (Name, Path) in [("HandlerRegistry", Handler_Path), ("DiscardVocabulary", Discard_Path)] {
+		let Target = Source_Query::Require_Module_Target(&Snapshot, Generated_Path, Name)
+			.expect("IPC/Generated.rs declares every generated IPC table");
+
+		assert_eq!(Target, Path, "IPC/Generated.rs must wire generated IPC table {Name}");
+
+		assert!(
+			Snapshot.File(Path).is_some(),
+			"generated IPC table {Path} must be a derived source-inventory file"
+		);
+	}
 
 	assert!(
-		Ipc.contains("pub mod Generated;"),
-		"Mountain IPC.rs does not declare the generated IPC registry module"
+		Source_Query::Require_Module_Target(&Snapshot, Generated_Path, "MissingNegativeControl").is_err(),
+		"negative control: an undeclared generated IPC module must not resolve"
 	);
 
-	let Module_Index =
-		std::fs::read_to_string(Mountain.join("IPC/Generated.rs"))
-			.expect("Mountain IPC Generated.rs is readable");
+	let Generated_Directory = "Element/Mountain/Configuration/Source/IPC/Generated/";
 
-	assert!(
-		Declares_Module(&Module_Index, "HandlerRegistry"),
-		"HandlerRegistry.rs is not declared from IPC/Generated.rs"
-	);
-
-	assert!(
-		Declares_Module(&Module_Index, "DiscardVocabulary"),
-		"DiscardVocabulary.rs is not declared from IPC/Generated.rs"
-	);
-
-	assert!(
-		!Declares_Module(&Module_Index, "MissingNegativeControl"),
-		"negative control: an undeclared module must not match"
-	);
+	let Declared: bbtree::unsync::BBTreeSet<&str> = Snapshot
+		.Modules
+		.iter()
+		.filter(|Each| Each.Path.as_str() == Generated_Path)
+		.filter_map(|Each| Each.Target.as_deref())
+		.collect();
 
 	let mut Generated_Files = 0usize;
 
-	for Entry in std::fs::read_dir(Mountain.join("IPC/Generated"))
-		.expect("IPC/Generated directory is readable")
-	{
-		let Path = Entry.expect("generated IPC entry").path();
+	for File in &Snapshot.Files {
+		let Path = File.Path.as_str();
 
-		if Path.extension().and_then(|Ext| Ext.to_str()) != Some("rs") {
+		if !Path.starts_with(Generated_Directory) || !Path.ends_with(".rs") {
 			continue;
 		}
 
-		let Stem = Path
-			.file_stem()
-			.and_then(|Stem| Stem.to_str())
-			.expect("generated IPC module stem");
-
 		assert!(
-			Declares_Module(&Module_Index, Stem),
-			"generated IPC module {Stem} is not declared from IPC/Generated.rs"
+			Declared.contains(Path),
+			"generated IPC module {Path} is not declared from {Generated_Path}"
 		);
 
 		Generated_Files += 1;
 	}
 
-	assert!(
-		Generated_Files >= 2,
-		"expected generated IPC registries under IPC/Generated"
-	);
+	assert!(Generated_Files >= 2, "expected generated IPC registries under IPC/Generated");
 
 	let Base = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
 
@@ -140,12 +148,7 @@ fn Handler_Registry_Resolves() {
 	);
 }
 
-/// Whether `Module_Index` declares `Name` as a public module line.
-fn Declares_Module(Module_Index: &str, Name: &str) -> bool {
-	let Expected = format!("pub mod {Name};");
-
-	Module_Index.lines().any(|Line| Line.trim() == Expected.as_str())
-}
+use LibraryMaintain::Derivation::SourceInventory::Query as Source_Query;
 
 use std::path::PathBuf;
 

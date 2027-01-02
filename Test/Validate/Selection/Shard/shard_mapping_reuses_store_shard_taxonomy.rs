@@ -108,13 +108,6 @@ fn shard_mapping_reuses_store_shard_taxonomy() {
 
 	assert!(Mountain.iter().any(|Each| Each == "Upstream"), "{Mountain:?}");
 
-	let Implementation =
-		LibraryMaintain::Validate::Shard::Of_Gate("ImplementationStateCheck");
-
-	assert!(
-		Implementation.iter().any(|Each| Each == "Derived"),
-		"{Implementation:?}"
-	);
 
 	assert!(
 		LibraryMaintain::Validate::Shard::Of_Validator("defines").is_empty()

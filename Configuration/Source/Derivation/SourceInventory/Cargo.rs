@@ -103,7 +103,7 @@ pub fn Targets(
 				false => format!("{Source_Root_Relative}/{Lib_Rel_Source}"),
 			};
 
-			match Dir.join(&Conventional).is_file() {
+			match Dir.join(Conventional.as_str()).is_file() {
 				true => Some(Conventional),
 
 				false => None,
@@ -154,7 +154,7 @@ pub fn Targets(
 							false => format!("{Source_Root_Relative}/Main.rs"),
 						};
 
-						match Dir.join(&Conventional).is_file() {
+						match Dir.join(Conventional.as_str()).is_file() {
 							true => Conventional,
 
 							false => continue,

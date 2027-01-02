@@ -4,8 +4,8 @@
 //!
 //! - `Const`: the legacy logical key for the Rest channel fact; the path string
 //!   names the typed `Store::Contract::Channel` rows in
-//!   `Target/Knowledge.redb`, not a file. `Implementation::Read::JSON` resolves
-//!   it to those rows.
+//!   `Target/Knowledge.redb`, not a file. `Generator::Fact::Read::Fn` reads
+//!   those rows from the store.
 //!
 //! ## Limits
 //!

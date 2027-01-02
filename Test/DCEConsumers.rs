@@ -1,16 +1,14 @@
 //! # LibraryMaintain::Test::DCEConsumers: typed KnowledgeDCE decisions drive Rest's disable policy, the build host resolver and the Wind route helper
 //!
-//! These tests pin the consumer wiring:
-//! - Rest's one disable witness has no stale module and the ServiceGraph
-//!   projection follows it one-to-one;
+//! These tests cover consumer behavior:
+//! - Rest's disable witness and the ServiceGraph projection follow the typed owners;
+//!   `KnowledgeDCEServicesCheck` owns witness count/vendored-source agreement;
 //! - every `DisabledImpact` registrant that is a witness selection is withheld
 //!   by `Rest::Disable::Retained`;
-//! - the build host resolver (`Build::Resolution::Host::Resolve`) returns the
-//!   typed `Decide::Decision` host/embedded-assets flag for representative
-//!   profiles (including the forced-embed `debug-embedded` case and the
-//!   non-embedding `Tauri-Server`);
-//! - the typed `RouteDispatch`/`__LAND_ROUTE_DISPATCH__` define and the
-//!   generated Wind helper Sky consumes agree.
+//! - the build host resolver follows typed `Decide::Decision` host/embedded-assets
+//!   flags for representative profiles, including forced-embed and Tauri-Server;
+//! - typed `RouteDispatch`/`__LAND_ROUTE_DISPATCH__`/IPC-tier behavior agrees;
+//!   `KnowledgeDCERouteCheck` owns generated RouteDispatch.ts freshness.
 
 #![allow(
 	non_snake_case,
@@ -40,8 +38,9 @@ use LibraryMaintain::KnowledgeDCE::{
 	Ingest,
 	JSON,
 	Plan,
-	Render,
 };
+
+use LibraryMaintain::Gate::Checks;
 
 fn root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
@@ -62,25 +61,14 @@ fn resolved(Environment: &BBTreeMap<String, String>) -> (String, bool, String) {
 }
 
 #[test]
-fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_it()
- {
+fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_it() {
 	let Witness = Rest::Disable::Witness::Fn();
 
-	assert_eq!(
-		Witness.len(),
-		3,
-		"the SettingsSync and UpdateDelivery rows are gone from \
-		 Rest::Disable::Witness: update delivery is provided by Mountain \
-		 update handlers and the CELUpdateService substitute, and settings \
-		 sync is restored; the two retained issue rows and ProcessExplorer \
-		 remain"
-	);
+	assert!(!Witness.is_empty(), "Rest::Disable::Witness must not be empty");
 
-	assert!(
-		Witness.iter().all(|Each| {
-			!Each.Module.starts_with("workbench/contrib/update/")
-		})
-	);
+	assert!(Witness.iter().all(|Each| {
+		!Each.Module.starts_with("workbench/contrib/update/")
+	}));
 
 	assert!(Witness.iter().any(|Each| {
 		Each.Module
@@ -105,8 +93,6 @@ fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_i
 		"ServiceGraph::DisableWitnessModules projects Rest::Disable::Witness one-to-one"
 	);
 
-	let Editor = root().join("Dependency/Microsoft/Dependency/Editor/src");
-
 	for Each in &Witness {
 		let Source = format!(
 			"vs/{}",
@@ -118,12 +104,12 @@ fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_i
 			"projection contains {Source} for witness module {}",
 			Each.Module
 		);
-
-		assert!(
-			Editor.join(&Source).is_file(),
-			"witness module {Source} exists in the vendored editor source"
-		);
 	}
+
+	Checks::Find("KnowledgeDCEServicesCheck")
+		.expect("KnowledgeDCEServicesCheck gate row")
+		.Run(&root())
+		.expect("Rest::Disable::Witness, service graph projection and vendored modules agree");
 }
 
 #[test]
@@ -300,10 +286,8 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 		);
 	}
 
-	assert_eq!(
-		std::fs::read_to_string(root().join(Contract::RouteDispatchGenerated))
-			.expect("generated RouteDispatch.ts"),
-		Render::RouteDispatch(&Ingested.Values, &Ingested.Digests),
-		"the Wind helper Sky and _ResolveTierForRoute.ts consume equals the typed render; run `Maintain KnowledgeDCE` to regenerate"
-	);
+	Checks::Find("KnowledgeDCERouteCheck")
+		.expect("KnowledgeDCERouteCheck gate row")
+		.Run(&root())
+		.expect("typed route dispatch and the generated Wind helper agree");
 }

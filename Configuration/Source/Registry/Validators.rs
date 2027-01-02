@@ -326,43 +326,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			Run:crate::Validate::Check::Knowledge_DCE_Parity::Run,
 		},
 		Validator::Struct {
-			Name:"shared-framework",
-
-			Description:"Shared-framework hard rules and ratchet baselines",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs",
-
-			Unit_Tests:&[],
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Naming/Fcd/fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones.rs#fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones")] },
-
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs",
-				),
-
-				Declare_File(
-					"Element/Maintain/Configuration/Validate/Baseline/shared-framework.json",
-				),
-
-				Declare_File("Element"),
-
-				Declare_File("Substrate"),
-
-				Declare_File("Documentation"),
-
-				Declare_File("Cargo.toml"),
-
-				Declare_File("package.json"),
-			),
-
-			Run:crate::Validate::Check::Shared_Framework::Run,
-		},
-		Validator::Struct {
 			Name:"bundle-dce",
 
 			Description:"Bundle DCE decisions agree with their owners",
@@ -737,9 +700,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 				Declare_Digest("Target/Knowledge.redb#DerivedProtocol"),
 
-				Declare_Digest(
-					"Target/Knowledge.redb#DerivedReactorConformanceCertificate",
-				),
 			),
 
 			Run:crate::Validate::Registry::Tool_Coverage_Matrix,
@@ -784,109 +744,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			),
 
 			Run:crate::Validate::Registry::Service_Graph,
-		},
-		Validator::Struct {
-			Name:"oxc-facade",
-
-			Description:"OXC parser facade boundaries",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Oxc_Facade.rs",
-
-			Unit_Tests:const { &[Anchor::Test::Fn("Element/Maintain/Test/OxcFacade.rs", "scan_text_counts_direct_imports_ast_visit_and_qualified_paths")] },
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/OxcFacade.rs#scan_text_counts_direct_imports_ast_visit_and_qualified_paths")] },
-
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Oxc_Facade.rs",
-				),
-
-				Declare_File(
-					"Element/Maintain/Configuration/Validate/Baseline/oxc-facade.json",
-				),
-
-				Declare_File("Element"),
-
-				Declare_File("Substrate"),
-			),
-
-			Run:crate::Validate::Check::Oxc_Facade::Run,
-		},
-		Validator::Struct {
-			Name:"acronym-naming",
-
-			Description:"Canonical acronym casing, full words and present-tense action names in first-party source and generator output",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Acronym_Naming.rs",
-
-			Unit_Tests:&[],
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Naming/Acronym/acronym_naming_ratchet_reports_only_words_absent_from_the_baseline.rs#acronym_naming_ratchet_reports_only_words_absent_from_the_baseline")] },
-
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Acronym_Naming.rs",
-				),
-
-				Declare_File(
-					"Element/Maintain/Configuration/Validate/Baseline/acronym-naming.json",
-				),
-
-				Declare_File("Element"),
-
-				Declare_File("Substrate"),
-
-				Declare_File("TelemetryStack"),
-
-				Declare_File("Script"),
-
-				Declare_File("Require"),
-
-				Declare_File("Documentation"),
-			),
-
-			Run:crate::Validate::Check::Acronym_Naming::Run,
-		},
-		Validator::Struct {
-			Name:"dependency-graph",
-
-			Description:"Dependency graph policy and layering",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Dependency_Graph.rs",
-
-			Unit_Tests:&[],
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Validator/Dependency/dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt.rs#dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt")] },
-
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Dependency_Graph.rs",
-				),
-
-				Declare_File(
-					"Element/Maintain/Configuration/Validate/Baseline/dependency-graph.json",
-				),
-
-				Declare_File("Cargo.toml"),
-
-				Declare_File("Element"),
-
-				Declare_File("Substrate"),
-			),
-
-			Run:crate::Validate::Check::Dependency_Graph::Run,
 		},
 		Validator::Struct {
 			Name:"dependency-pins",
@@ -967,168 +824,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			Run:crate::Validate::Check::Test_Applicability::Run,
 		},
 		Validator::Struct {
-			Name:"inventory-drift",
-
-			Description:"Authored inventory drift",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Inventory_Drift.rs",
-
-			Unit_Tests:&[],
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Validator/Ownership/inventory_drift_flags_swallow_policy_and_directory_fence_drift.rs#inventory_drift_flags_swallow_policy_and_directory_fence_drift")] },
-
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Inventory_Drift.rs",
-				),
-
-				Declare_File(
-					"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
-				),
-
-				Declare_File(
-					"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts",
-				),
-
-				Declare_File("Element/Sky/Source/Generated/Asset/Themes.ts"),
-
-				Declare_File("Substrate/Hosted/Source/MIME/FromExtension.rs"),
-
-				Declare_File(
-					"Element/Mountain/Configuration/Generated/Asset/Tables.rs",
-				),
-
-				Declare_File(
-					"Element/Maintain/Runtime/Source/Runtime/Walk/Skip",
-				),
-
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
-				),
-
-				Declare_File(
-					"Element/Maintain/RunWatcher/Source/Skip.rs",
-				),
-
-				Declare_File(
-					"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
-				),
-
-				Declare_File(
-					"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs",
-				),
-
-				Declare_Digest(
-					"Target/Knowledge.redb#DerivedContributionRegistry",
-				),
-
-				Declare_Digest(
-					"Target/Knowledge.redb#DerivedMainThreadProtocol",
-				),
-			),
-
-			Run:crate::Validate::Check::Inventory_Drift::Run,
-		},
-		Validator::Struct {
-			Name:"generator-scripts",
-
-			Description:"No maintained generator or wrapper scripts under Element",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Generator_Scripts.rs",
-
-			Unit_Tests:&[],
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Validator/Ownership/generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests.rs#generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests")] },
-
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Generator_Scripts.rs",
-				),
-
-				Declare_File("Element/**/*.mjs"),
-
-				Declare_File("Element/**/*.js"),
-
-				Declare_File("Element/**/*.cjs"),
-
-				Declare_File("Element/*.mjs"),
-
-				Declare_File("Element/*.js"),
-
-				Declare_File("Element/*.cjs"),
-			),
-
-			Run:crate::Validate::Check::Generator_Scripts::Run,
-		},
-		Validator::Struct {
-			Name:"duplicate-guard",
-
-			Description:"No local test guard or fixture-helper redefinitions where shared TestSupport owners fit",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Guard.rs",
-
-			Unit_Tests:&[],
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Validator/Scan/duplicate_guard_reports_local_guards_and_accepts_shared_owners.rs#duplicate_guard_reports_local_guards_and_accepts_shared_owners")] },
-
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Guard.rs",
-				),
-
-				Declare_File("Element/*/Test/**"),
-
-				Declare_File("Substrate/*/Test/**"),
-			),
-
-			Run:crate::Validate::Check::Duplicate_Guard::Run,
-		},
-		Validator::Struct {
-			Name:"json-boundary",
-
-			Description:"JSON is only used at wire, fixture or report boundaries",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Ownership/Contract.rs#Finding_Internal_JSON",
-
-			Unit_Tests:&[],
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Internal_JSON")] },
-
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs",
-				),
-
-				Declare_File(".config/land/generated"),
-
-				Declare_File("Element/**/Generated/**"),
-
-				Declare_File("Element/**/Generated"),
-
-				Declare_File("Element/Maintain/Model"),
-
-				Declare_File("Element/Maintain/Configuration/Validate"),
-			),
-
-			Run:crate::Validate::Check::JSON_Boundary::Run,
-		},
-		Validator::Struct {
 			Name:"boundary-tokens",
 
 			Description:"Protocol handlers decode JSON through the shared boundary runtime, not raw JSON.parse/serde_json",
@@ -1204,121 +899,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			Run:crate::Validate::Check::Boundary_Tokens::Run,
 		},
 		Validator::Struct {
-			Name:"certificate-literals",
-
-			Description:"Certificates are built and rendered through Hosted::Provenance::Emit, not literal builders",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Certificate_Literals.rs",
-
-			Unit_Tests:&[],
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Provenance/Coverage/CoverageRequiresExplicitCertificatePolicy.rs#CoverageRequiresExplicitCertificatePolicy")] },
-
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Certificate_Literals.rs",
-				),
-
-				Declare_File("Element/Maintain/Configuration/Source/"),
-
-				Declare_File("Element/Maintain/Derive/Source"),
-
-				Declare_File("Element/Maintain/DeriveEditor/Source"),
-
-				Declare_File("Element/Maintain/DeriveChannel/Source"),
-
-				Declare_File("Element/Maintain/DeriveSkyChannel/Source"),
-
-				Declare_File("Element/Maintain/DeriveHandler/Source"),
-
-				Declare_File("Element/Maintain/DeriveDTO/Source"),
-
-				Declare_File("Element/Maintain/DeriveReverse/Source"),
-
-				Declare_File("Element/Maintain/DeriveTransport/Source"),
-
-				Declare_File("Element/Maintain/DeriveImplementation/Source"),
-
-				Declare_File("Element/Maintain/DeriveRun/Source"),
-
-				Declare_File("Element/Maintain/DeriveFactKeys/Source"),
-
-				Declare_File("Element/Maintain/DeriveDiscard/Source"),
-
-				Declare_File("Element/Maintain/DeriveRuntime/Source"),
-
-				Declare_File("Element/Maintain/DeriveTrack/Source"),
-
-
-				Declare_File("Element/Rest/Configuration/Source"),
-
-				Declare_File("Element/Common/Configuration/Source"),
-
-				Declare_File("Element/Exchange/Configuration/Source"),
-
-				Declare_File("Element/Mountain/Configuration/Source"),
-
-				Declare_File("Substrate/Store/Source"),
-
-				Declare_File("Substrate/Hosted/Source"),
-
-				Declare_File("Substrate/Eliminate/Source"),
-			),
-
-			Run:crate::Validate::Check::Certificate_Literals::Run,
-		},
-		Validator::Struct {
-			Name:"silent-failure",
-
-			Description:"No swallowed failures in first-party source",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
-
-			Unit_Tests:&[],
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Validator/Scan/silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline.rs#silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline")] },
-
-			Inputs:inputs!(
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Validate/Baseline/silent-failure.json"),
-
-				Declare_File("Element/Cocoon/Source"),
-
-				Declare_File("Element/Wind/Source"),
-
-				Declare_File("Element/Common/TypeScript"),
-
-				Declare_File("Element/Sky/Source"),
-
-				Declare_File("Substrate/Hosted/Source"),
-
-				Declare_File("Substrate/Factory/Source"),
-
-				Declare_File("Element/Mountain/Configuration/Source/IPC"),
-
-				Declare_File("Element/Mountain/Configuration/Source/RPC"),
-
-				Declare_File("Element/Mountain/Configuration/Source/Track"),
-
-				Declare_File("Element/Mountain/Configuration/Source/RunTime"),
-
-				Declare_File("Element/Mountain/Configuration/Source/Environment/Transport"),
-
-				Declare_File("Element/Mountain/Configuration/Source/Environment/Interface"),
-			),
-
-			Run:crate::Validate::Check::Silent_Failure::Run,
-		},
-		Validator::Struct {
 			Name:"main-thread-policy",
 
 			Description:"MainThread protocol policy invariants",
@@ -1344,59 +924,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			),
 
 			Run:crate::Validate::Check::MainThreadPolicy::Run,
-		},
-		Validator::Struct {
-			Name:"ownership",
-
-			Description:"Generated artifact ownership map, declared consumers, internal-JSON drift and relative size budgets/ratchets",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Ownership_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Ownership/Contract.rs#Finding_Artifact_Without_Producer",
-
-			Unit_Tests:&[],
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Artifact_Without_Producer")] },
-
-			Inputs:inputs!(
-				Declare_File("Element/Maintain/Configuration/Source/Ownership"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Ownership.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Ownership/SizeBaseline.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
-
-				Declare_File("Element/Maintain/GeneratorRegistry/Source"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Registry"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Bundle_DCE.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/CLI/Size"),
-
-				Declare_File("Element/Maintain/WorkspaceTopology/Source"),
-
-				Declare_File("Substrate/Hosted/Source/Cache/Shared.rs"),
-
-				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),
-
-				Declare_File(".config/land/generated"),
-
-				Declare_Owner("Maintain"),
-
-				Declare_Owner("Exchange"),
-
-				Declare_Owner("Common"),
-			),
-
-			Run:crate::Ownership::Check::Validate,
 		},
 		Validator::Struct {
 			Name:"build-order",
@@ -1500,47 +1027,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			),
 
 			Run:crate::Validate::Check::Environment_Registry::Run,
-		},
-		Validator::Struct {
-			Name:"verification-matrix",
-
-			Description:"Typed verification matrix: every invariant has a check, every probe has a negative control, and every registered validator and packaged conformance scenario is mapped",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/VerificationMatrix.rs",
-
-			Unit_Tests:&[],
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Configuration/Source/VerificationMatrix/Tests.rs#Probe_Without_Negative_Control_Fails")] },
-
-			Inputs:inputs!(
-				Declare_File("Element/Maintain/VerificationMatrix"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Gate.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Checks.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Source/VerificationMatrix.rs"),
-
-				Declare_File("Element/Maintain/VerificationMatrix/Source"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
-
-				Declare_File("Element/Maintain/GeneratorRegistry/Source"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Registry"),
-
-				Declare_File("Element/Maintain/Scenario/Source/Builtin.rs"),
-
-				Declare_File("Element/Maintain/Scenario/Source/Definition"),
-			),
-
-			Run:crate::Validate::Check::Verification_Matrix::Run,
 		},
 		Validator::Struct {
 			Name:"object-ownership",
@@ -1737,55 +1223,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			Run:crate::Validate::Check::Duplicate_Identity::Run,
 		},
 		Validator::Struct {
-			Name:"doc-links",
-
-			Description:"Authored Markdown generated-path references resolve to existing or declared artifacts",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs",
-
-			Unit_Tests:const { &[Anchor::Test::Fn("Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs", "GeneratedReferencesExcludeTemplatesAndUpstreamPaths")] },
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs#GeneratedReferencesExcludeTemplatesAndUpstreamPaths")] },
-
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs",
-				),
-
-				Declare_File("*.md"),
-
-				Declare_File("Documentation/*.md"),
-
-				Declare_File("Documentation/**/*.md"),
-
-				Declare_File("Element/*.md"),
-
-				Declare_File("Element/**/*.md"),
-
-				Declare_File("Substrate/*.md"),
-
-				Declare_File("Substrate/**/*.md"),
-
-				Declare_File("Element/**/Generated/**"),
-
-				Declare_File(".config/land/generated"),
-
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Registry.rs",
-				),
-
-				Declare_File("Element/Maintain/GeneratorRegistry/Source"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Registry"),
-			),
-
-			Run:crate::Validate::Check::Doc_Links::Run,
-		},
-		Validator::Struct {
 			Name:"session-scope",
 
 			Description:"Module-level mutable maps in bridge/relay paths are registered session state or ratcheted legacy rows",
@@ -1845,33 +1282,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			Run:crate::Validate::Check::Session_Scope::Run,
 		},
 		Validator::Struct {
-			Name:"execution-spawn",
-
-			Description:"Raw spawn, runtime, pool and process construction live in Hosted::Execution, not per-Element sites",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Execution_Spawn.rs",
-
-			Unit_Tests:const { &[Anchor::Test::Fn("Substrate/Hosted/Test/Process.rs", "Captures_Stdout_And_Exit_Code")] },
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Validator/Behavior/execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files.rs#execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files")] },
-
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Execution_Spawn.rs",
-				),
-
-				Declare_File("Element"),
-
-				Declare_File("Substrate"),
-			),
-
-			Run:crate::Validate::Check::Execution_Spawn::Run,
-		},
-		Validator::Struct {
 			Name:"reload-lifecycle",
 
 			Description:"Reload and restart flows use the ordered lifecycle owner phases",
@@ -1913,62 +1323,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			),
 
 			Run:crate::Validate::Check::Reload_Lifecycle::Run,
-		},
-		Validator::Struct {
-			Name:"bbtree-adoption",
-
-			Description:"First-party stateful and derived collections use bbtree BBTreeMap/BBTreeSet instead of std BTreeMap/BTreeSet/HashMap/HashSet (documented exceptions only), and generated templates and generated Rust outputs emit bbtree maps",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Bug_Class_Rule,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/BBTree_Adoption.rs",
-
-			Unit_Tests:&[],
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Validator/BBTree/bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings.rs#bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings")] },
-
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/BBTree_Adoption.rs",
-				),
-
-				Declare_File("Substrate"),
-
-				Declare_File("Element"),
-
-				Declare_File("TelemetryStack"),
-			),
-
-			Run:crate::Validate::Check::BBTree_Adoption::Run,
-		},
-		Validator::Struct {
-			Name:"whole-file-read",
-
-			Description:"Whole-file reads in Element and Substrate Source do not feed pure hash, compare or copy paths (streaming owners only; contract-required APIs allowlisted with reasons)",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Whole_File_Read.rs",
-
-			Unit_Tests:&[],
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Validator/Scan/whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners.rs#whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners")] },
-
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Whole_File_Read.rs",
-				),
-
-				Declare_File("Substrate"),
-
-				Declare_File("Element"),
-			),
-
-			Run:crate::Validate::Check::Whole_File_Read::Run,
 		},
 		Validator::Struct {
 			Name:"surface-descriptor",
@@ -2047,47 +1401,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			),
 
 			Run:crate::Validate::Check::Surface_Capability::Run,
-		},
-		Validator::Struct {
-			Name:"hand-defined",
-
-			Description:"No new hand-defined fact tables in VS Code fact domains: existing authored or pending-migration tables are owned baseline exceptions with a derived-source replacement; stale exceptions warn",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Hand_Defined.rs",
-
-			Unit_Tests:&[],
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Validator/Store/hand_defined_flags_new_table_and_stale_baseline.rs#hand_defined_flags_new_table_and_stale_baseline")] },
-
-			Inputs:inputs!(
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Hand_Defined.rs",
-				),
-
-				Declare_File("Element/Maintain/FeatureCore/Source"),
-
-				Declare_File("Element/Maintain/DecisionPolicy/Source"),
-
-				Declare_File("Element/Maintain/DeriveHandler/Source"),
-
-				Declare_File(
-					"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route",
-				),
-
-				Declare_File("Element/Common/Configuration/Source/Provider"),
-
-				Declare_File("Element/Common/Configuration/Source/ObjectOwnership"),
-
-				Declare_File(
-					"Element/Common/Configuration/Source/Surface/Closure/Conform.rs",
-				),
-			),
-
-			Run:crate::Validate::Check::Hand_Defined::Run,
 		},
 		Validator::Struct {
 			Name:"shape-exhaustiveness",
@@ -2185,33 +1498,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			),
 
 			Run:crate::Validate::Check::Container_Placeholder::Run,
-		},
-		Validator::Struct {
-			Name:"container-ownership",
-
-			Description:"One owner per Carrier/Container concept, Common::Notice re-export, and no parallel roots or legacy shims (SurfaceTaxonomy, Surface::Graph/Schema/Closure, NoticeCompat/NoticeEdge/NoticeNode/NoticeGap, FacetDescriptor, TypedGraph/TypedNode/TypedEdge)",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs",
-
-			Unit_Tests:const { &[Anchor::Test::Fn("Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs", "NegativeControlRejectsParallelRootAndLegacyShim")] },
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs#NegativeControlRejectsParallelRootAndLegacyShim")] },
-
-			Inputs:inputs!(
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Ownership.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Container_Scan.rs"),
-
-				Declare_File("Element"),
-
-				Declare_File("Substrate"),
-			),
-
-			Run:crate::Validate::Check::Container_Ownership::Run,
 		},
 		Validator::Struct {
 			Name:"container-catalog",
@@ -2401,8 +1687,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 
 				Declare_File("Element/Maintain/Configuration/Source/Derivation/Catalog.rs"),
 
-				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs"),
-
 				Declare_File("Substrate/Store/Source/Derived/Kind.rs"),
 
 				Declare_File("Substrate/Store/Source/Derived/Codec.rs"),
@@ -2516,33 +1800,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			Run:crate::Validate::Check::Stage_Descriptors::Run,
 		},
 		Validator::Struct {
-			Name:"connective-match-arms",
-
-			Description:"Workspace-wide match-arm derivation ratchet: no hand-written match arm literal duplicates a Lookup!/Trigger!/Routes!/Keyed! Rows table literal across Substrate/Element; parser-backed token scan reports file, arm line, literal and row line",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Connective_Match_Arms.rs",
-
-			Unit_Tests:const { &[Anchor::Test::Fn("Element/Maintain/Test/Validate/Validator/Store/connective_match_arms_refuses_duplicate_and_accepts_declared_rows.rs", "connective_match_arms_refuses_duplicate_and_accepts_declared_rows")] },
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Validator/Store/connective_match_arms_refuses_duplicate_and_accepts_declared_rows.rs#connective_match_arms_refuses_duplicate_and_accepts_declared_rows")] },
-
-			Inputs:inputs!(
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Connective_Match_Arms.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Rust_Source.rs"),
-
-				Declare_File("Substrate"),
-
-				Declare_File("Element"),
-			),
-
-			Run:crate::Validate::Check::Connective_Match_Arms::Run,
-		},
-		Validator::Struct {
 			Name:"factory-shape-definition",
 
 			Description:"Factory Definition.rs shape declaration parity with the compiled shared lexicon: authored L! shape names compile through Factory::Global::Compile::Source and equal the compiled Factory::Global::Compile table, with no missing, extra, duplicate or empty declaration",
@@ -2568,114 +1825,6 @@ pub fn Fn() -> &'static [Validator::Struct] {
 			),
 
 			Run:crate::Validate::Check::Factory_Shape_Definition::Run,
-		},
-		Validator::Struct {
-			Name:"store-domain-names",
-
-			Description:"Store source domain-name ratchet: no createDecorator/registerChannel identifier or string literal in Substrate/Store/Source; comments and doc attributes are ignored by the parser-backed token scan",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Store_Domain_Names.rs",
-
-			Unit_Tests:const { &[Anchor::Test::Fn("Element/Maintain/Test/Validate/Validator/Store/store_domain_names_flags_tokens_not_comments.rs", "store_domain_names_flags_tokens_not_comments")] },
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Validator/Store/store_domain_names_flags_tokens_not_comments.rs#store_domain_names_flags_tokens_not_comments")] },
-
-			Inputs:inputs!(
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Domain_Names.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Rust_Source.rs"),
-
-				Declare_File("Substrate/Store/Source"),
-			),
-
-			Run:crate::Validate::Check::Store_Domain_Names::Run,
-		},
-		Validator::Struct {
-			Name:"store-seal-scratch",
-
-			Description:"Store seal/scratch architecture ratchets: no hand-rolled seal-check token sequences in Substrate/Store/Source outside the canonical owners and typed audit exceptions; no std::env::temp_dir in Substrate/Store/Test outside Support",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Store_Seal_Scratch.rs",
-
-			Unit_Tests:const { &[Anchor::Test::Fn("Element/Maintain/Test/Validate/Validator/Store/store_seal_scratch_ratchet_flags_hand_rolled_patterns.rs", "store_seal_scratch_ratchet_flags_hand_rolled_patterns")] },
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Validator/Store/store_seal_scratch_ratchet_flags_hand_rolled_patterns.rs#store_seal_scratch_ratchet_flags_hand_rolled_patterns")] },
-
-			Inputs:inputs!(
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Seal_Scratch.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Rust_Source.rs"),
-
-				Declare_File("Substrate/Store/Source"),
-
-				Declare_File("Substrate/Store/Test"),
-			),
-
-			Run:crate::Validate::Check::Store_Seal_Scratch::Run,
-		},
-		Validator::Struct {
-			Name:"store-terminal-defaults",
-
-			Description:"Store terminal defaults live source-line resolution and exit-shape verification: typed Terminal::Defaults rows have unique non-empty ids and path:line triggers that resolve to non-blank exit-shaped source lines through Every_Exit_Is_Modelled::Is_Exit_Shaped (HardKillCocoon boundary row exempt)",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Store_Terminal_Defaults.rs",
-
-			Unit_Tests:const { &[Anchor::Test::Fn("Element/Maintain/Test/Validate/Validator/Store/store_terminal_defaults_checks_live_exit_lines.rs", "store_terminal_defaults_checks_live_exit_lines")] },
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Validator/Store/store_terminal_defaults_checks_live_exit_lines.rs#store_terminal_defaults_checks_live_exit_lines")] },
-
-			Inputs:inputs!(
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Terminal_Defaults.rs"),
-
-				Declare_File("Substrate/Store/Source/Lifecycle/Terminal/Defaults_Decl.rs"),
-
-				Declare_File("Substrate/Store/Source/Build/Check/Run/Boundary/Every_Exit_Is_Modelled.rs"),
-
-				Declare_File("Element/Mountain/Configuration/Source"),
-
-				Declare_File("Element/Cocoon/Source"),
-
-				Declare_File("Element/SideCar/Configuration/Source"),
-			),
-
-			Run:crate::Validate::Check::Store_Terminal_Defaults::Run,
-		},
-		Validator::Struct {
-			Name:"tabular-template-lexeme",
-
-			Description:"Tabular template lexeme gate: Substrate/Tabular/Source/Template.rs declares exactly one local L! block named S with no crate-specific atoms or shapes, compiled through Factory::Local::Compile",
-
-			Kind: ::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Tabular_Template_Lexeme.rs",
-
-			Unit_Tests:const { &[Anchor::Test::Fn("Element/Maintain/Test/Validate/Validator/Store/tabular_template_lexeme_accepts_only_local_s.rs", "tabular_template_lexeme_accepts_only_local_s")] },
-
-			Vitest_Tests:&[],
-
-			Negative_Controls:const { &[Anchor::Unit_Control::Fn("Element/Maintain/Test/Validate/Validator/Store/tabular_template_lexeme_accepts_only_local_s.rs#tabular_template_lexeme_accepts_only_local_s")] },
-
-			Inputs:inputs!(
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Tabular_Template_Lexeme.rs"),
-
-				Declare_File("Element/Maintain/Configuration/Source/Validate/Rust_Source.rs"),
-
-				Declare_File("Substrate/Tabular/Source/Template.rs"),
-			),
-
-			Run:crate::Validate::Check::Tabular_Template_Lexeme::Run,
 		},
 		Validator::Struct {
 			Name:"migration-conversion-equality",

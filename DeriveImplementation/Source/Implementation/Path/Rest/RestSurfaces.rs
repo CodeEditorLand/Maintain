@@ -4,8 +4,8 @@
 //!
 //! - `Const`: the legacy logical key for the Rest surface fact; the path string
 //!   names the typed `Store::Inventory::Surface` rows in
-//!   `Target/Knowledge.redb`, not a file. `Implementation::Read::JSON` resolves
-//!   it to those rows.
+//!   `Target/Knowledge.redb`, not a file. `Generator::Fact::Read::Fn` reads
+//!   those rows from the store.
 //!
 //! ## Limits
 //!

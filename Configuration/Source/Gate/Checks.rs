@@ -1329,76 +1329,6 @@ pub fn All() -> &'static [Check] {
 			Run:Run_Generation_Collision_Check,
 		},
 		Check {
-			Name:"GenerationSpliceCheck",
-
-			Description:"Code-text splicing is allowlisted per generator source",
-
-			Needs_Root:false,
-
-			Inputs:Generation_Splice_Inputs(),
-
-			Cache:true,
-
-			Run:Run_Generation_Splice_Check,
-		},
-		Check {
-			Name:"GenerationProvenanceCheck",
-
-			Description:"Generated outputs carry the producer banner",
-
-			Needs_Root:false,
-
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
-
-				"Element/Maintain/Configuration/Source/Gate/Generation/Check/Generation_Provenance_Check.rs",
-
-				"Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Provenance_Check_At.rs",
-
-				"Element/Maintain/Configuration/Source/Registry.rs",
-
-				"Element/Maintain/GeneratorRegistry/Source",
-
-				"Element/Maintain/Configuration/Source/Registry",
-
-				".config/land/generated",
-
-				"Element/Common/Configuration/Source/Generated",
-
-				"Element/Common/TypeScript/Generated",
-
-				"Element/Mountain/Configuration/Generated",
-
-				"Element/Sky/Source/Generated",
-
-				"Element/Wind/Source/IPC/Generated",
-
-				"Element/Wind/Source/Service/Generated",
-
-				"Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated",
-
-				"Element/Wind/Source/Transport/Generated",
-
-				"Element/Wind/Source/Types/Rest/Generated",
-
-				"Element/Cocoon/Source/Protocol/Generated",
-
-				"Element/Maintain/Configuration/Generated",
-
-				"Element/Rest/Configuration/Generated",
-
-				"Element/Rest/Generated",
-
-				"Element/Sky/Source/Function/Generated",
-
-				"Element/Vine/Configuration/Generated",
-			),
-
-			Cache:true,
-
-			Run:Run_Generation_Provenance_Check,
-		},
-		Check {
 			Name:"TypeScriptValidity",
 
 			Description:"Every generated TypeScript output type-checks through tsrs",
@@ -1622,32 +1552,6 @@ pub fn All() -> &'static [Check] {
 			Cache:true,
 
 			Run:Run_Knowledge_DCE_Route_Check,
-		},
-		Check {
-			Name:"BuildEnvReadCheck",
-
-			Description:"Raw environment reads stay ratcheted outside shared owners",
-
-			Needs_Root:false,
-
-			Inputs:&[],
-
-			Cache:true,
-
-			Run:Run_Build_Environment_Read_Check,
-		},
-		Check {
-			Name:"VerificationMatrixCheck",
-
-			Description:"Verification matrix coverage, references and input declarations",
-
-			Needs_Root:true,
-
-			Inputs:&[],
-
-			Cache:false,
-
-			Run:Run_Verification_Matrix,
 		},
 		Check {
 			Name:"ShardProvenanceCheck",

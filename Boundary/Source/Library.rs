@@ -35,7 +35,7 @@
 //!   `TelemetryStack/Source`, `DecisionPolicy/Source`, `Derive*/Source`,
 //!   `FeatureCore/Source`, `Facts/Source`, `Fixture/Source`, `Format/Source`,
 //!   `Generator/Source`, `GeneratorRegistry/Source`, `Grammar/Source`,
-//!   `Icon/Source`, `Implementation/Source`, `Intake/Configuration/Source`,
+//!   `Icon/Source`, `Intake/Configuration/Source`,
 //!   `Knowledge/Source`, `KnowledgeCore/Source`, `Manifest/Source`,
 //!   `Manual/Source`, `PerformanceCore/Source`,
 //!   `ToolsCore/Source`, `ConfigurationCore/Source`, `Census/Source`,

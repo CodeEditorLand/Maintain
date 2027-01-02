@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Common`, `StateAuthority`, `Implementation`, `Manual`.
+`Common`, `StateAuthority`, `Manual`
 //!
 //! ## Limits
 //!
@@ -14,8 +14,6 @@ pub mod Common;
 #[path = "Support/StateAuthority.rs"]
 pub mod StateAuthority;
 
-#[path = "Support/Implementation.rs"]
-pub mod Implementation;
 
 #[path = "Support/Manual.rs"]
 pub mod Manual;

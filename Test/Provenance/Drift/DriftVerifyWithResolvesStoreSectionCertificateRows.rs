@@ -54,10 +54,10 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 		.expect("seed extension-point table");
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
-		"Maintain ContributionGraph",
-		"contribution-graph/1",
-		"Maintain.ContributionGraph",
-		"cargo run -q -p Maintain -- ContributionGraph Emit",
+		"Maintain ServiceGraph",
+		"service-graph/1",
+		"Maintain.ServiceGraph",
+		"cargo run -q -p Maintain -- ServiceGraph"
 	);
 
 	let Key = Hosted::Derivation::Key::Of(&[b"drift-store-section-resolver"]);

@@ -20,7 +20,6 @@ pub mod Substitute;
 
 pub mod Derive;
 
-pub mod Integrality;
 
 pub mod Verify;
 

@@ -152,8 +152,7 @@ impl RegenerateStageEnum {
 
 			crate::Build::Pipeline::Stage::Manual => Some(Self::MaintainManual),
 
-			crate::Build::Pipeline::Stage::RegistryProjectionPublish
-			| crate::Build::Pipeline::Stage::Integrality => None,
+			crate::Build::Pipeline::Stage::RegistryProjectionPublish => None,
 		}
 	}
 

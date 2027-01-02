@@ -6,21 +6,15 @@
 //!   `Codegen::Engine::Verb::Enum` variant is either in
 //!   `Codegen::Engine::All::Operations::Const` (the one list the build and the
 //!   `CodegenCheck` gate run) or in the non-operation set derived from the
-//!   `Registry::Codegen::Verbs::Fn()` rows whose `Operation_Order` is none
-//!   (`Reconcile` compares a Plan with an Export and generates nothing;
-//!   `Profiles` outputs are owned by the `Maintain.Template` ledger row). Every
-//!   operation has exactly one `Maintain.Codegen.<Name>` ledger row with the
-//!   expected producer (`Maintain` for `Contract`, `Maintain Codegen <Name>`
-//!   otherwise), a `CodegenCheck` or named Gate row and an existing source
-//!   file; no `Maintain.Codegen.*` generator row exists without an operation.
+//!   `Registry::Codegen::Verbs::Fn()` rows whose `Operation_Order` is none.
+//!   Every operation has exactly one `Maintain.Codegen.<Name>` ledger row
+//!   with the expected producer, a gate that resolves through typed
+//!   `Gate::Checks` or `Registry::Derivation::Gates` rows, and a source file
+//!   present in the derived `SourceInventory` snapshot; no
+//!   `Maintain.Codegen.*` generator row exists without an operation.
 //! - `DedicatedDomainVerbsAreRegisteredInCLI`: clap's command tree exposes
 //!   `Codegen`, `Derivations` and the dedicated domain verbs `DecisionPolicy`,
 //!   `StateAuthority`, `Ownership` and `WorkspaceTopology`.
-//! - The codegen verb enum, `Codegen::Engine::All::Operations::Const` and
-//!   `Registry::Codegen::Verbs::Fn()` derive from the one
-//!   `Define_Codegen_Verb_Table!` declaration (`Registry::Codegen::Table`), so
-//!   no hand-declared table-equality test remains; the operational
-//!   classification and ledger rows stay covered by the first test.
 //! - `RegistryDrivesValidatorsGatesAndCLIVerbs`:
 //!   `Registry::Derivation::Gates::Fn()` is non-empty with described
 //!   `BuildOrderCheck`, `WorkspaceTopologyCheck` and `PerformanceBudgetCheck`
@@ -32,8 +26,10 @@
 //! ## Limits
 //!
 //! - Static registration proof only: it derives no domain and runs no gate.
-//! - Gate-name membership is checked against the gate source text plus the
-//!   Validate registry, not by executing every gate.
+//! - Gate membership is resolved through typed `Gate::Checks::Find` and
+//!   `Registry::Derivation::Gates::Fn` rows; source existence is resolved
+//!   through `Derivation::SourceInventory::Query::Require_Files`, not source
+//!   text or path probing.
 //!
 //! Because: adding a generator or domain without its CLI, ledger or gate
 //! registration is a compile/test failure instead of a silent orphan.
@@ -45,22 +41,25 @@ use clap::{CommandFactory, ValueEnum};
 use LibraryMaintain::{
 	CLI::Root::CLIRootRow as CLIRoot,
 	Codegen::Engine::{All::Operations, Verb::Enum as CodegenVerb},
+	Derivation::SourceInventory::Query as Source_Query,
 	Registry,
 };
 
-const GateSource: &str = include_str!("../../Configuration/Source/Gate.rs");
-
-const GateChecksSource: &str =
-	include_str!("../../Configuration/Source/Gate/Checks.rs");
-
-const DerivationGateSource: &str =
-	include_str!("../../Configuration/Source/Gate/Derivation.rs");
+/// Whether `Name` is a typed bounded check or a derivation gate row.
+fn Gate_Is_Registered(Name: &str) -> bool {
+	LibraryMaintain::Gate::Checks::Find(Name).is_some()
+		|| Registry::Derivation::Gates::Fn()
+			.iter()
+			.any(|Each| Each.Name == Name)
+}
 
 fn root() -> PathBuf { TestSupport::Workspace::Root::Fn(env!("CARGO_MANIFEST_DIR")) }
 
 #[test]
 fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 	let Root = root();
+
+	let Snapshot = Source_Query::Snapshot(&Root).expect("source inventory snapshot");
 
 	let Operation_Names: BBTreeSet<&str> =
 		Operations::Const.iter().map(|(Name, _)| *Name).collect();
@@ -99,6 +98,8 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 
 	let Rows = ::GeneratorRegistry::Generator::Generators::Fn();
 
+	let mut Sources: Vec<&str> = Vec::new();
+
 	for &(Name, _) in Operations::Const.iter() {
 		let ID = format!("Maintain.Codegen.{Name}");
 
@@ -125,20 +126,20 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 		let Gate = Row.Gate.as_str();
 
 		assert!(
-			Gate == "CodegenCheck"
-				|| GateSource.contains(&format!("\"{Gate}\""))
-				|| GateChecksSource.contains(&format!("\"{Gate}\""))
-				|| DerivationGateSource.contains(&format!("\"{Gate}\"")),
-			"{ID} gate `{Gate}` must be CodegenCheck or a named Gate row"
+			Gate_Is_Registered(Gate),
+			"{ID} gate `{Gate}` must resolve to a typed Gate::Checks row or \
+			 Registry::Derivation::Gates row"
 		);
 
 		let Source = Row.Source.as_str();
 
-		assert!(
-			Root.join(Source).is_file(),
-			"{ID} source `{Source}` does not exist"
-		);
+		assert!(!Source.is_empty(), "{ID} ledger row has an empty source path");
+
+		Sources.push(Source);
 	}
+
+	Source_Query::Require_Files(&Snapshot, &Sources)
+		.unwrap_or_else(|Why| panic!("{Why}"));
 
 	for Row in Rows {
 		if let Some(Name) = Row.ID.strip_prefix("Maintain.Codegen.") {
@@ -182,26 +183,12 @@ fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
 
 	assert!(!Gates.is_empty(), "no derivation gates registered");
 
-	assert!(
-		Gates
-			.iter()
-			.any(|Each| Each.Name == "BuildOrderCheck" && Each.Needs_Root),
-		"BuildOrderCheck gate row with Needs_Root"
-	);
-
-	assert!(
-		Gates.iter().any(|Each| {
-			Each.Name == "WorkspaceTopologyCheck" && Each.Needs_Root
-		}),
-		"WorkspaceTopologyCheck gate row with Needs_Root"
-	);
-
-	assert!(
-		Gates.iter().any(|Each| {
-			Each.Name == "PerformanceBudgetCheck" && Each.Needs_Root
-		}),
-		"PerformanceBudgetCheck gate row with Needs_Root"
-	);
+	for Expected in ["BuildOrderCheck", "WorkspaceTopologyCheck", "PerformanceBudgetCheck"] {
+		assert!(
+			Gates.iter().any(|Each| Each.Name == Expected && Each.Needs_Root),
+			"{Expected} gate row with Needs_Root"
+		);
+	}
 
 	for Gate in Gates {
 		assert!(!Gate.Name.is_empty(), "derivation gate with empty name");

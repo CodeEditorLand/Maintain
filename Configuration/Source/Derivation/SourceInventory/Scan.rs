@@ -216,7 +216,18 @@ pub fn Snapshot_Cached(
 
 	let mut Exports: Vec<ExportRow::Struct> = Vec::new();
 
+	let mut Fact_Rows: Vec<FactRow::Struct> = Vec::new();
+
 	for Source in Sources {
+		Fact_Rows.extend(Generated::Facts(
+			&Source.Relative,
+			&Source.Crate,
+			&Source.Module_Path,
+			Source.Language,
+			Source.Origin,
+			&Source.Text,
+		));
+
 		let Request = Cache::Request {
 			Root: Root_Text.clone(),
 			Path: Source.Relative.clone(),
@@ -253,6 +264,7 @@ pub fn Snapshot_Cached(
 							Items: Parsed.Items,
 							Imports: Parsed.Imports,
 							Exports: Parsed.Exports,
+							Facts: Parsed.Facts,
 						}
 					},
 
@@ -272,6 +284,7 @@ pub fn Snapshot_Cached(
 							Items: Parsed.Items,
 							Imports: Parsed.Imports,
 							Exports: Parsed.Exports,
+							Facts: Parsed.Facts,
 						}
 					},
 				};
@@ -295,6 +308,8 @@ pub fn Snapshot_Cached(
 		Imports.extend(Facts.Imports);
 
 		Exports.extend(Facts.Exports);
+
+		Fact_Rows.extend(Facts.Facts);
 	}
 
 	Finalize::Assemble(Finalize::Parts {
@@ -308,6 +323,7 @@ pub fn Snapshot_Cached(
 		Crates: Crate_Rows,
 		Features: Feature_Rows,
 		Targets: Target_Rows,
+		Facts: Fact_Rows,
 	})
 }
 
@@ -323,6 +339,7 @@ use Common::Ontology::Migration::Inventory::{
 	CrateRow,
 	DeclarationRow,
 	ExportRow,
+	FactRow,
 	FileRow,
 	ImportRow,
 	ItemRow,
@@ -332,4 +349,4 @@ use Common::Ontology::Migration::Inventory::{
 	TestRow,
 };
 
-use super::{Cache, Crates, Finalize, Input_Roots, Paths, Rust, TypeScript};
+use super::{Cache, Crates, Finalize, Generated, Input_Roots, Paths, Rust, TypeScript};

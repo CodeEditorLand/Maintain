@@ -14,6 +14,10 @@
 //! - `MUST` the first failure propagate and leave the guards to restore.
 //! - `MUST` forward `CargoFeatures` to a `pnpm tauri build` command only when
 //!   `--features`/`-f` is not already present.
+//! - Runs the final build command through `Hosted::Process::Run::Block` with
+//!   inherited stdin/stdout/stderr, the current directory, the resolved shell
+//!   `PATH` and `CocoonTierDefine` environment; spawn/wait failures become
+//!   `Enum::IO` and a non-zero exit becomes `Enum::Shell(Shell_Exit)`.
 //! - Refuses a missing project directory (`Enum::Missing`), a missing Tauri
 //!   configuration (`Enum::Config`), an empty command (`Enum::NoCommand`), an
 //!   existing backup (`Guard` -> `Enum::Exists`), a non-zero build
@@ -24,6 +28,8 @@
 //! ## Limits
 //!
 //! - Does not choose the command or the flavour words; the caller states them.
+//! - A child that dies without an exit code is reported as `Shell_Exit::Signal`;
+//!   the Unix signal number is not carried.
 //! - Does not keep the `Cargo.toml` and Tauri configuration edits after the
 //!   build returns; the guards restore them. The macOS `Info.plist` guard is
 //!   disarmed so its edit persists.
@@ -477,53 +483,75 @@ pub fn Fn(Argument: &BuildArgument) -> Result<(), BuildError> {
 		);
 	}
 
-	let mut ShellCommand = if cfg!(target_os = "windows") {
-		let mut Command = ProcessCommand::new("cmd");
-
-		Command.arg("/C").args(&CommandArguments);
-
-		Command
+	let Program = if cfg!(target_os = "windows") {
+		String::from("cmd")
 	} else {
-		let mut Command = ProcessCommand::new(
-			Hosted::Environment::Toolchain::Search::Program(
-				&CommandArguments[0],
-			),
-		);
-
-		Command.args(&CommandArguments[1..]);
-
-		Command
+		Hosted::Environment::Toolchain::Search::Program(&CommandArguments[0])
 	};
+
+	let Arguments: Vec<String> = if cfg!(target_os = "windows") {
+		let mut Arguments = vec![String::from("/C")];
+
+		Arguments.extend(CommandArguments.iter().cloned());
+
+		Arguments
+	} else {
+		CommandArguments[1..].to_vec()
+	};
+
+	let mut Extra: Vec<(String, String)> = Vec::new();
 
 	// The package scripts this command starts invoke `sh`; carry the resolved
 	// POSIX shell's directory on `PATH` so a plain cmd/PowerShell host does not
 	// need Git for Windows prepended by hand.
 	if ::Runtime::Shell::Resolve::Present::Fn() {
-		ShellCommand.env("PATH", ::Runtime::Shell::Environment::Path::Fn(&[]));
+		Extra.push((
+			String::from("PATH"),
+			::Runtime::Shell::Environment::Path::Fn(&[]),
+		));
 	}
 
 	match Argument.CocoonTierDefine.as_deref().filter(|Value| !Value.is_empty())
 	{
 		Some(Defines) => {
-			ShellCommand.env(CocoonTierDefineEnvironmentVariable, Defines);
+			Extra.push((
+				String::from(CocoonTierDefineEnvironmentVariable),
+				String::from(Defines),
+			));
 		},
 
 		None => {},
 	}
 
+	let Specification = Hosted::Process::Specification::New(Program)
+		.With_Arguments(Arguments)
+		.With_WorkingDirectory(env::current_dir()?)
+		.With_Environment(Extra)
+		.With_Stdin(Hosted::Process::Stdin::Inherit)
+		.With_Stdout(Hosted::Process::Output::Inherit)
+		.With_Stderr(Hosted::Process::Output::Inherit);
+
 	Report::Detail(
 		Word::Note,
-		&[&format!("Executing final build command: {:?}", ShellCommand)],
+		&[&format!("Executing final build command: {:?}", Specification)],
 	);
 
-	let Status = ShellCommand
-		.current_dir(env::current_dir()?)
-		.stdout(Stdio::inherit())
-		.stderr(Stdio::inherit())
-		.status()?;
+	let Outcome = Hosted::Process::Run::Block(
+		&Specification,
+		&Hosted::Process::Cancellation::New(),
+	)
+	.map_err(|Why| {
+		let Message = match Why {
+			Hosted::Process::Error::Spawn { Message, .. }
+			| Hosted::Process::Error::Wait { Message }
+			| Hosted::Process::Error::Runtime { Message } => Message,
+		};
+
+		BuildError::IO(std::io::Error::other(Message))
+	})?;
 
 	// Handle a failed build.
-	match Status.success() {
+	match Outcome.Success {
 		true => {},
 
 		false => {
@@ -550,7 +578,11 @@ pub fn Fn(Argument: &BuildArgument) -> Result<(), BuildError> {
 				false => {},
 			}
 
-			return Err(BuildError::Shell(Status));
+			return Err(BuildError::Shell(match Outcome.ExitCode {
+				Some(Code) => Shell_Exit::Code(Code),
+
+				None => Shell_Exit::Signal,
+			}));
 		},
 	}
 
@@ -610,19 +642,14 @@ pub mod NameDelimiter;
 
 pub mod ExternalBinNode;
 
-use std::{
-	env,
-	fs,
-	path::PathBuf,
-	process::{Command as ProcessCommand, Stdio},
-};
+use std::{env, fs, path::PathBuf};
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::Report;
 use ::BuildTarget::Detect;
 use ::BuildEnvironment::Cocoon::Const as CocoonTierDefineEnvironmentVariable;
 use ::BuildEnvironment as Environment;
-use ::BuildError::BuildError;
+use ::BuildError::{BuildError, Shell_Exit};
 use ::BuildManifest as Manifest;
 use ::BuildArgument::BuildArgument;
 

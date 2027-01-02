@@ -35,7 +35,7 @@
 //! - `Certificate(ID)` is generic and catalog-driven: the catalog row owns the
 //!   certificate path and regen command, so every domain that emits a
 //!   `Land.Certificate/1` artifact (FactKeys, KnowledgeDCE, FeatureMatrix,
-//!   TauriSurface, ContributionGraph, …) is checked the same way: derive
+//!   TauriSurface, RestFacts, …) is checked the same way: derive
 //!   through the registered domain, compare the committed certificate with the
 //!   fresh engine certificate, run `Hosted::Certificate::Verify`/`Fresh`, and
 //!   compare every rendered artifact with disk through the catalog's own

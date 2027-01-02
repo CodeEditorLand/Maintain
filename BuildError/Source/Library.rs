@@ -12,6 +12,10 @@
 //!   sidecar and unsupported target.
 //! - `MUST` each variant name the layer that failed and keep its source error
 //!   where one exists.
+//! - `Shell` carries the owned `Shell_Exit` (`Code(i32)` for a non-zero exit,
+//!   `Signal` when the child died without an exit code) and renders
+//!   `Command Failed: exit status: <code>` or `Command Failed: signal`; it
+//!   never stores the platform `std::process::ExitStatus`.
 //! - Converts each underlying library error once through `#[from]` (mechanism:
 //!   `thiserror` derive).
 //!
@@ -20,6 +24,8 @@
 //! - Does not classify, retry or recover failures; the orchestration and guard
 //!   decide handling.
 //! - Does not carry the step that failed beyond the variant's payload.
+//! - A signalled child carries no signal number: `Shell_Exit::Signal` records
+//!   only that the child died without an exit code.
 
 #![allow(
 	non_snake_case,
@@ -68,7 +74,7 @@ pub enum BuildError {
 
 	/// The build command exited non-zero.
 	#[error("Command Failed: {0}")]
-	Shell(std::process::ExitStatus),
+	Shell(Shell_Exit),
 
 	/// No build command was given.
 	#[error("No Command Provided")]
@@ -101,6 +107,44 @@ pub enum BuildError {
 	/// The target triple cannot be determined for this platform.
 	#[error("Unsupported Target: {0}")]
 	Target(String),
+}
+
+/// Owned settlement of the build command behind `BuildError::Shell`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Shell_Exit {
+	/// The command exited with this non-zero code.
+	Code(i32),
+
+	/// The command died without an exit code (by signal on Unix).
+	Signal,
+}
+
+impl std::fmt::Display for Shell_Exit {
+	fn fmt(&self, Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		match self {
+			Self::Code(Code) => write!(Formatter, "exit status: {Code}"),
+
+			Self::Signal => write!(Formatter, "signal"),
+		}
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use super::{BuildError, Shell_Exit};
+
+	#[test]
+	fn Shell_Exit_Renders_Exit_Status_And_Signal_Wording() {
+		assert_eq!(
+			BuildError::Shell(Shell_Exit::Code(7)).to_string(),
+			"Command Failed: exit status: 7"
+		);
+
+		assert_eq!(
+			BuildError::Shell(Shell_Exit::Signal).to_string(),
+			"Command Failed: signal"
+		);
+	}
 }
 
 use std::{io, path::PathBuf};

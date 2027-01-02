@@ -34,8 +34,7 @@
 //!   `Build::Order::Check`, `Facts::Ensure::Auto_Gated`,
 //!   `Codegen::Engine::All::Fn::Fn`, `Derivation::Catalog`,
 //!   `StateAuthority::Derived::Publish::Fn`, `Provenance::Run::Fn`,
-//!   `Store::Derived::Compact::Fn`, `Gate::Fn`,
-//!   `Implementation::Derive::Write::Fn` and `Manual::Run::Fn`.
+//!   `Store::Derived::Compact::Fn`, `Gate::Fn` and `Manual::Run::Fn`.
 //! - Pre-Gate settle: the DAG `StoreCompact` node (grouped under the
 //!   `MaintainGate` CLI stage) compacts the Knowledge store at
 //!   `Common::Profile::Layout::Build::StoreFile::Const` through

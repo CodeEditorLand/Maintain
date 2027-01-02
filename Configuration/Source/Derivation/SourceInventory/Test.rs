@@ -221,7 +221,7 @@ fn PublishedSnapshotRoundTripsAndStalePublicationIsRefused() {
 
 	let Count = Store::Derived::SourceInventory::Publish(&Store_Path, &Snapshot).expect("publishes");
 
-	assert_eq!(Count, 10);
+	assert_eq!(Count, 11);
 
 	let Read = Store::Derived::SourceInventory::Read(&Store_Path).expect("reads");
 
@@ -246,6 +246,12 @@ fn PublishedSnapshotRoundTripsAndStalePublicationIsRefused() {
 	assert_eq!(Store::Derived::SourceInventory::Features(&Store_Path).expect("features").len(), 1);
 
 	assert_eq!(Store::Derived::SourceInventory::Targets(&Store_Path).expect("targets").len(), 1);
+
+	assert_eq!(Store::Derived::SourceInventory::Facts(&Store_Path).expect("facts").len(), 1);
+
+	assert_eq!(Snapshot.Signatures().len(), 1);
+
+	assert_eq!(Snapshot.Signature("Demo::Helper").expect("signature view").Family, Common::Ontology::Migration::Inventory::FactFamily::Enum::FunctionSignature);
 
 	Store::Derived::SourceInventory::Check(&Store_Path, &Snapshot).expect("published snapshot current");
 
@@ -331,9 +337,12 @@ fn Root_Test() {}
 		Items: Parsed.Items,
 		Imports: Parsed.Imports,
 		Exports: Parsed.Exports,
+		Facts: Parsed.Facts,
 		..super::Finalize::Parts::default()
 	})
 	.expect("assembled snapshot valid");
+
+	assert!(Snapshot.Signature("Demo::Helper").is_some(), "function signature fact extracted");
 
 	assert_eq!(Snapshot.Module_Target(Library, "Moved"), Some("Element/Demo/Source/Elsewhere.rs"));
 
@@ -466,6 +475,7 @@ export default 1;
 		Items: Parsed.Items,
 		Imports: Parsed.Imports,
 		Exports: Parsed.Exports,
+		Facts: Parsed.Facts,
 		..super::Finalize::Parts::default()
 	})
 	.expect("assembled ts snapshot valid");
@@ -473,6 +483,16 @@ export default 1;
 	let Run_Anchor = Snapshot.Resolve_Anchor(&format!("{Module}#Run")).expect("ts function anchor");
 
 	assert_eq!(Run_Anchor.Family, Common::Ontology::Migration::Inventory::AnchorKind::Enum::Item);
+
+	let Run_Signature = Snapshot.Signature("Demo::Source::Module::Run").expect("ts function signature fact");
+
+	assert_eq!(Run_Signature.Family, Common::Ontology::Migration::Inventory::FactFamily::Enum::FunctionSignature);
+
+	assert!(Run_Signature.Signature.contains("Run"), "{}", Run_Signature.Signature);
+
+	let Shape_Signature = Snapshot.Signature("Demo::Source::Module::Shape").expect("ts type signature fact");
+
+	assert_eq!(Shape_Signature.Family, Common::Ontology::Migration::Inventory::FactFamily::Enum::TypeSignature);
 }
 
 #[test]
@@ -702,6 +722,210 @@ fn SnapshotRefusesAmbiguousAnchorsDuplicateItemsMissingFilesAndCrates() {
 	assert!(Error.contains("missing crate"), "{Error}");
 }
 
+#[test]
+fn RustFactFamiliesExtractAndQueryTypedViews() {
+	let Library = "Element/Demo/Source/Library.rs";
+	let Source = r#"
+use Common::Thing;
+
+#[cfg(feature = "Reactor")]
+pub fn Gated() {}
+
+#[cfg(not(feature = "Legacy"))]
+pub const LIMIT: usize = 1;
+
+pub struct Shape { pub x: u8 }
+
+mod Inner {
+	pub fn Inner_Fn() {}
+}
+
+pub const Const: [Descriptor; 1] = [
+	Descriptor {
+		ID: "R1",
+		Shell: "Browser",
+		Workbench: "Server",
+		ExtensionHost: "ServerNode",
+		Transport: "ServerWS",
+		Policy: PolicyKind::Enum::Disabled,
+		Status: "wired",
+		Title: "Pure Node server",
+	},
+];
+
+DefineChannels! { Alpha => "alpha:one", Beta => "beta:two", }
+
+macro_rules! Define_Derived_Kind_Table {
+	($Callback:ident) => {
+		$Callback! {
+			DemoKind {
+				Doc: "Demo rows.",
+				Name: "DemoKind",
+				Table: "DerivedDemoKind",
+				Producer: "Maintain.Demo",
+				Version: 2,
+				Tag: 9,
+				Columns: [
+					Text("Alpha"),
+					Flag("Beta"),
+					Unsigned("Count")
+				],
+				Slots: Full
+			}
+		}
+	};
+}
+"#;
+	let Known = bbtree::unsync::BBTreeSet::new();
+	let Parsed = super::Rust::Parse(
+		Library,
+		"Demo",
+		"",
+		Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
+		Source,
+		&Known,
+	)
+	.expect("rust facts fixture parses");
+
+	let Snapshot = super::Finalize::Assemble(super::Finalize::Parts {
+		Files: vec![File_Row(Library)],
+		Modules: Parsed.Modules,
+		Declarations: Parsed.Declarations,
+		Tests: Parsed.Tests,
+		Items: Parsed.Items,
+		Imports: Parsed.Imports,
+		Exports: Parsed.Exports,
+		Facts: Parsed.Facts,
+		..super::Finalize::Parts::default()
+	})
+	.expect("facts snapshot valid");
+
+	assert!(!Snapshot.Facts.is_empty());
+
+	let Gated = Snapshot.Signature("Demo::Gated").expect("function signature");
+
+	assert_eq!(Gated.Family, Common::Ontology::Migration::Inventory::FactFamily::Enum::FunctionSignature);
+
+	assert!(Gated.Signature.contains("fn Gated"), "{}", Gated.Signature);
+
+	let Shape = Snapshot.Signature("Demo::Shape").expect("type signature");
+
+	assert_eq!(Shape.Family, Common::Ontology::Migration::Inventory::FactFamily::Enum::TypeSignature);
+
+	assert!(Shape.Signature.contains("struct Shape"), "{}", Shape.Signature);
+
+	let Route = Snapshot.Route("R1").expect("route fact");
+
+	assert_eq!(Route.Shell, "Browser");
+
+	assert_eq!(Route.Workbench, "Server");
+
+	assert_eq!(Route.Policy, "Disabled");
+
+	assert_eq!(Route.Title, "Pure Node server");
+
+	assert_eq!(Snapshot.Routes().len(), 1);
+
+	let Wire = Snapshot.Wire("Alpha").expect("channel wire");
+
+	assert_eq!(Wire.Wire, "alpha:one");
+
+	assert_eq!(Wire.Family, Common::Ontology::Migration::Inventory::FactFamily::Enum::IpcChannel);
+
+	assert_eq!(Snapshot.Channels().len(), 2);
+
+	assert!(Snapshot.Events().is_empty());
+
+	let Schema = Snapshot.Schema("DemoKind").expect("schema fact");
+
+	assert_eq!(Schema.Table, "DerivedDemoKind");
+
+	assert_eq!(Schema.Producer, "Maintain.Demo");
+
+	assert_eq!(Schema.Version, 2);
+
+	assert_eq!(Schema.Tag, 9);
+
+	assert_eq!(Schema.Slots, "Full");
+
+	assert_eq!(Schema.Columns.len(), 3);
+
+	assert_eq!(Schema.Columns[0].Name, "Alpha");
+
+	assert_eq!(Schema.Columns[0].Shape, "Text");
+
+	assert_eq!(Schema.Columns[2].Name, "Count");
+
+	assert_eq!(Snapshot.Schema_Columns("DemoKind").len(), 3);
+
+	let Gated_By = Snapshot.Feature_Gates_Of("Reactor");
+
+	assert_eq!(Gated_By.len(), 1);
+
+	assert_eq!(Gated_By[0].Owner, "Demo::Gated");
+
+	assert!(!Gated_By[0].Negated);
+
+	let Legacy = Snapshot.Feature_Gates_Of("Legacy");
+
+	assert_eq!(Legacy.len(), 1);
+
+	assert!(Legacy[0].Negated);
+
+	assert_eq!(Snapshot.Ownership_Of(Library).expect("ownership").Owner(), "Demo");
+
+	let Edges = Snapshot.Module_Edges();
+
+	assert!(Edges.iter().any(|Each| Each.Kind == Common::Ontology::Migration::Inventory::ModuleEdgeKind::Enum::Child && Each.To == "Inner"));
+
+	assert!(Edges.iter().any(|Each| Each.Kind == Common::Ontology::Migration::Inventory::ModuleEdgeKind::Enum::Import && Each.To == "Common::Thing"));
+
+	assert_eq!(Snapshot.Module_Children("").len(), 1);
+}
+
+#[test]
+fn GeneratedHeaderFactsRecordOwnerAndMarker() {
+	let Root = TestSupport::Scratch::Dir::Fn("land-source-inventory", "generated");
+
+	TestSupport::Scratch::Write::Fn(
+		&Root,
+		"Element/Demo/Cargo.toml",
+		"[package]
+name = "Demo"
+[lib]
+path = "Source/Library.rs"
+",
+	);
+
+	TestSupport::Scratch::Write::Fn(
+		&Root,
+		"Element/Demo/Source/Library.rs",
+		"//! Generated by Maintain Codegen
+//! Do not edit.
+
+pub struct GeneratedThing;
+",
+	);
+
+	let Snapshot = super::Derive_Snapshot_Uncached(&Root).expect("generated fixture scan");
+
+	let Path = "Element/Demo/Source/Library.rs";
+
+	let Artifact = Snapshot.Artifact(Path).expect("generated artifact fact");
+
+	assert_eq!(Artifact.Owner.as_deref(), Some("Maintain Codegen"));
+
+	assert!(Artifact.Marker.as_deref().unwrap_or_default().contains("Generated by"));
+
+	assert_eq!(Artifact.Origin, Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Generated);
+
+	assert_eq!(Snapshot.Generated_Artifacts().len(), 1);
+
+	assert_eq!(Snapshot.File(Path).expect("file row").Origin, Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Generated);
+
+	TestSupport::Scratch::Clean::Fn(&Root);
+}
+
 fn Digest(Value: &str) -> String { Hosted::Digest::Bytes::Fn(Value.as_bytes()) }
 
 fn Item_Row(Path: &str, Name: &str, Line: u64) -> Common::Ontology::Migration::Inventory::ItemRow::Struct {
@@ -809,6 +1033,20 @@ fn Sample_Snapshot() -> Common::Ontology::Migration::Inventory::Snapshot::Struct
 			Name: String::from("Demo"),
 			Kind: Common::Ontology::Migration::Inventory::CargoTargetKind::Enum::Lib,
 			Path: String::from("Source/Library.rs"),
+		}],
+		Facts: vec![Common::Ontology::Migration::Inventory::FactRow::Struct {
+			Family: Common::Ontology::Migration::Inventory::FactFamily::Enum::FunctionSignature,
+			Owner: String::from("Demo::Helper"),
+			Attribute: String::from("Signature"),
+			Value: String::from("fn Helper ()"),
+			Path: Path.to_string(),
+			Crate: String::from("Demo"),
+			Module: String::from(""),
+			Origin: Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
+			Language: Common::Ontology::Migration::Inventory::Language::Enum::Rust,
+			Line: 4,
+			Digest: Digest("signature"),
+			Flag: false,
 		}],
 	}
 }

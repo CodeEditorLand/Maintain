@@ -64,6 +64,9 @@ pub struct Facts {
 
 	/// Parsed exports.
 	pub Exports: Vec<ExportRow::Struct>,
+
+	/// Extracted typed facts (signatures, routes, IPC wires, schemas, feature gates).
+	pub Facts: Vec<FactRow::Struct>,
 }
 
 struct Entry {
@@ -136,6 +139,7 @@ use Common::Ontology::Migration::Entry::DeclarationOrigin;
 use Common::Ontology::Migration::Inventory::{
 	DeclarationRow,
 	ExportRow,
+	FactRow,
 	ImportRow,
 	ItemRow,
 	ModuleRow,

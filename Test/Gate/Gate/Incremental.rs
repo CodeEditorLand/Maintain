@@ -376,7 +376,6 @@ fn GateIncrementalCacheableDerivationGates() {
 		"FeatureMatrixCheck",
 		"FeatureCoreCheck",
 		"FeatureCoverageCheck",
-		"ConformanceGate",
 		"WorkspaceTopologyCheck",
 		"CommandWireCheck",
 	] {

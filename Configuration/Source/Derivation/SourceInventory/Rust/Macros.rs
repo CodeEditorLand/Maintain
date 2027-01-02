@@ -191,6 +191,12 @@ pub static CONTRACTS: &[Contract] = &[
 		Declarations: &[],
 		Test: None,
 	},
+	Contract {
+		Name: "Define_Derived_Kind_Table",
+		Module: None,
+		Declarations: &[],
+		Test: None,
+	},
 ];
 
 /// Arguments of one item-level macro invocation.

@@ -123,4 +123,4 @@ use std::path::Path;
 
 use Common::Notice::ContainerCount;
 
-use crate::Provenance::Check::{Coverage, Finding};
+use crate::Provenance::Check::{Coverage, Finding, Kind};

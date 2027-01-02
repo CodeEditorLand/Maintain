@@ -25,6 +25,8 @@
 //! - Rust item/module/type declarations only; docs, comments and function
 //!   bodies do not declare inventory types.
 
+pub mod Facts;
+
 pub mod Imports;
 
 pub mod Macros;
@@ -38,6 +40,7 @@ pub struct Parsed {
 	pub Items: Vec<ItemRow::Struct>,
 	pub Imports: Vec<ImportRow::Struct>,
 	pub Exports: Vec<ExportRow::Struct>,
+	pub Facts: Vec<FactRow::Struct>,
 }
 
 /// Parse one Rust file into module, declaration and test rows.
@@ -71,6 +74,8 @@ pub fn Parse(
 		Known_Files,
 		&[],
 	)?;
+
+	Out.Facts = Facts::Collect(&File, Path, Crate, Module_Path, Origin, Source);
 
 	Ok(Out)
 }
@@ -539,6 +544,7 @@ use Common::Ontology::Migration::Entry::{DeclarationKind, DeclarationOrigin};
 use Common::Ontology::Migration::Inventory::{
 	DeclarationRow,
 	ExportRow,
+	FactRow,
 	ImportRow,
 	ItemKind,
 	ItemRow,

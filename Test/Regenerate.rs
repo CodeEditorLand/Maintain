@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `ResumeAfterGateFailureSkipsCompletedStages`: a first run executes stages
-//!   1-5, stage 5 (`MaintainGate`) fails and stages 6-7 never run; the
+//!   1-5, stage 5 (`MaintainGate`) fails and stage 6 never runs; the
 //!   completed stages 1-4 stay current, and the second run resumes at stage 5,
-//!   then runs stages 6-7 and records every stage.
+//!   then runs stage 6 and records every stage.
 //! - `PipelineResumeAfterGateFailureSkipsCompletedStages`: the shared
 //!   `Build::Pipeline::Run_Stages_With` DAG resumes completed stages before a
-//!   failed Gate and runs only Gate and Implementation on the second pass.
+Gate and Manual on the second pass
 //! - `ChangedSemanticDigestInvalidatesOnlyTheAffectedStage`: changing one
 //!   stage's input, owner, generator or configuration digest reruns only that
 //!   stage and explains the stale identity (`Input_Changed`,
@@ -77,14 +77,13 @@ fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
 
 /// The seven ordered stage keys (the DAG owner's canonical ids) and their
 /// semantic generator identities.
-fn Stages() -> [(&'static str, &'static str); 7] {
+fn Stages() -> [(&'static str, &'static str); 6] {
 	[
 		(DAG::RestInspectFact.ID(), "Rest.Fact.Stage@1"),
 		(DAG::Codegen.ID(), "Maintain.Codegen.All@1"),
 		(DAG::Derivations.ID(), "Maintain.Derivation.Catalog@1"),
 		(DAG::Provenance.ID(), "Maintain.Provenance@1"),
 		(DAG::Gate.ID(), "Maintain.Gate@1"),
-		(DAG::Implementation.ID(), "Maintain.Implementation@1"),
 		(DAG::Manual.ID(), "Maintain.Manual@2"),
 	]
 }
@@ -207,7 +206,7 @@ fn ResumeAfterGateFailureSkipsCompletedStages() {
 
 	assert_eq!(
 		Logged(&Log),
-		vec![DAG::Gate.ID(), DAG::Implementation.ID(), DAG::Manual.ID()],
+vec![DAG::Gate.ID(), DAG::Manual.ID()]
 		"the second run resumes at the failed gate and skips stages 1-4"
 	);
 
@@ -235,7 +234,6 @@ fn PipelineResumeAfterGateFailureSkipsCompletedStages() {
 		DAG::Derivations,
 		DAG::Provenance,
 		DAG::Gate,
-		DAG::Implementation,
 	];
 
 	let Digests = |_Root: &Path, Node: DAG| {
@@ -291,13 +289,13 @@ fn PipelineResumeAfterGateFailureSkipsCompletedStages() {
 
 	assert_eq!(
 		Logged(&Log),
-		vec![DAG::Gate.ID(), DAG::Implementation.ID()],
+vec![DAG::Gate.ID()]
 		"the resumed pipeline skips every completed stage before the gate"
 	);
 
 	assert_eq!(Second.Resumed().len(), 4);
 
-	assert_eq!(Second.Ran().len(), 2);
+	assert_eq!(Second.Ran().len(), 1);
 }
 
 #[test]
@@ -352,7 +350,7 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 	assert!(Checkpoint::Is_Current(Root, Changed, &New));
 
 	// Generator version change reruns only that stage with Generator_Changed.
-	let Changed = DAG::Implementation.ID();
+	let Changed = DAG::Manual.ID();
 
 	let Old = Default_Digests(Changed);
 
@@ -360,7 +358,7 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 		Changed,
 		"input-v1",
 		"owner-v1",
-		"Maintain.Implementation@2",
+		
 		&[],
 	);
 

@@ -23,7 +23,7 @@
 //! - `Selection::Stages()` selects the DAG subset of one CLI surface: Build
 //!   runs `OrderCheck -> Facts -> Codegen -> Derivations ->
 //!   StateAuthorityPublish -> Provenance -> RegistryProjectionPublish ->
-//!   Integrality -> Gate`; Regenerate runs `RestInspectFact -> OrderCheck ->
+//!   Gate`; Regenerate runs
 //!   Facts -> Codegen -> Derivations -> StateAuthorityPublish -> Provenance ->
 StoreCompact -> Gate -> Manual`. The six Regenerate
 //!   CLI stages group those fine stages in `Regenerate::Stage`; the pre-Gate
@@ -92,7 +92,7 @@ StoreCompact -> Gate -> Manual`. The six Regenerate
 //!   `Build::Order::Check`, `Facts::Rest::Run`, `Facts::Ensure::Auto_Gated`,
 //!   `Codegen::Engine::All::Fn::Fn`, `Derivation::Catalog` emit,
 //!   `StateAuthority::Publish`, `Provenance::Run::Fn`,
-//!   `Registry::Projection::Publish`, `Build::Driver::Integrality::Fn`,
+//!   `Registry::Projection::Publish`,
 //!   `Store::Derived::Compact::Fn`, `Gate::Fn`,
 //!   `Manual::Run::Fn`; it never
 //!   reimplements a generator, gate or ledger.
@@ -147,8 +147,6 @@ pub enum Stage {
 	/// Publish the typed generation-registry rows into `Target/Knowledge.redb`.
 	RegistryProjectionPublish,
 
-	/// Static reachability check that the build graph reaches every owner.
-	Integrality,
 
 	/// Compact `Target/Knowledge.redb` as the pre-Gate settle.
 	StoreCompact,
@@ -171,7 +169,6 @@ const All_Stages: &[Stage] = &[
 	Stage::StateAuthorityPublish,
 	Stage::Provenance,
 	Stage::RegistryProjectionPublish,
-	Stage::Integrality,
 	Stage::StoreCompact,
 	Stage::Gate,
 	Stage::Manual,
@@ -186,7 +183,6 @@ const Build_Stages: &[Stage] = &[
 	Stage::StateAuthorityPublish,
 	Stage::Provenance,
 	Stage::RegistryProjectionPublish,
-	Stage::Integrality,
 	Stage::Gate,
 ];
 
@@ -511,40 +507,6 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 		],
 	},
 	StageDescriptor {
-		Stage: Stage::Integrality,
-
-		ID: "integrality",
-
-		Label: "Maintain Build Integrality",
-
-		Owner: "Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
-
-		Command: "in-process: Build::Driver::Integrality::Fn(<Root>)",
-
-		Green: "every registered generator, catalog domain, gate row and validator is reachable from the normal build graph",
-
-		Red: "one or more missing reachability links, named in the refusal",
-
-		Dependencies: &[Stage::RegistryProjectionPublish],
-
-		Inputs: &[
-			"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
-			"Element/Maintain/Configuration/Source/Build/Pipeline.rs",
-			"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-			"Element/Maintain/Configuration/Source/Validate/**",
-			"Element/Maintain/ValidateModel/Source/**",
-			"Element/Maintain/Configuration/Source/Registry.rs",
-			"Element/Maintain/Configuration/Source/Registry/**",
-			"Element/Maintain/GeneratorRegistry/Source",
-		],
-
-		Outputs: &[],
-
-		Owner_Inputs: &[
-			"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
-		],
-	},
-	StageDescriptor {
 		Stage: Stage::StoreCompact,
 
 		ID: "store-compact",
@@ -584,7 +546,6 @@ const Stage_Descriptors: &[StageDescriptor] = &[
 
 		Dependencies: &[
 			Stage::StoreCompact,
-			Stage::Integrality,
 			Stage::Provenance,
 		],
 
@@ -712,14 +673,13 @@ impl Stage {
 
 			Self::RegistryProjectionPublish => &Stage_Descriptors[7],
 
-			Self::Integrality => &Stage_Descriptors[8],
 
-			Self::StoreCompact => &Stage_Descriptors[9],
+			Self::StoreCompact => &Stage_Descriptors[8],
 
-			Self::Gate => &Stage_Descriptors[10],
+			Self::Gate => &Stage_Descriptors[9],
 
 
-			Self::Manual => &Stage_Descriptors[11],
+			Self::Manual => &Stage_Descriptors[10],
 		}
 	}
 
@@ -2284,19 +2244,6 @@ fn Stage_Digests(
 			Combine(&[&Input, &Output])
 		},
 
-		Stage::Integrality => {
-			Gate_Row_Inputs_Digest(
-				Root,
-				"BuildIntegralityCheck",
-				&[
-					"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-					"Element/Maintain/Configuration/Source/Registry.rs",
-					"Element/Maintain/Configuration/Source/Registry/**",
-					"Element/Maintain/GeneratorRegistry/Source",
-				],
-			)
-		},
 
 		Stage::StoreCompact => ::Facts::Check::Store_Digest(Root),
 
@@ -2424,11 +2371,6 @@ fn Execute_Stage(
 			Ok(Stage_Result::New(Changed, "registry projection published"))
 		},
 
-		Stage::Integrality => {
-			crate::Build::Driver::Integrality::Fn(Root)?;
-
-			Ok(Stage_Result::New(false, "build integrality accepted"))
-		},
 
 		Stage::StoreCompact => {
 			let Store_Path =

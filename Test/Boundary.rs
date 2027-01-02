@@ -10,8 +10,8 @@
 //!   matches only whole file-name tokens (`EnvKeys.rs` is not `Keys.rs`) and
 //!   ignores one in a `//` comment.
 //! - `Boundary::Report::Fn` scans Maintain's `Configuration/Source` and all
-//!   seventeen leaf crate sources (`Codegen`, `Compile`, `Derive`,
-//!   `FeatureCore`, `Format`, `Generator`, `Grammar`, `Icon`, `Implementation`,
+sixteen leaf crate sources
+`Grammar`, `Icon`,
 //!   `Intake`, `Knowledge`, `Oracle`, `Query`, `Release`, `Repository`,
 //!   `Runtime`, `Scenario`), skips Maintain's own `Boundary` rule files, and
 //!   allows product `Keys.rs` modules while refusing research artifacts.

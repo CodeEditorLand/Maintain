@@ -74,23 +74,6 @@ mod Constants {
 	pub const Schema: &str = "Land.SkyBridgeAdapters/1";
 
 	pub const Policy_Schema: &str = "Land.SkyBridgeAdaptersPolicy/1";
-
-	pub const Family_Order: [&str; 14] = [
-		"Diagnostics",
-		"SCM",
-		"LanguageFeatures",
-		"Commands",
-		"Dialogs",
-		"Messages",
-		"Decorations",
-		"EditorAndOutput",
-		"EditorOperations",
-		"Debug",
-		"Testing",
-		"Task",
-		"Terminal",
-		"WebView",
-	];
 }
 
 /// The generated-from bullet shared by every split module header.
@@ -123,101 +106,180 @@ fn Module_Header(Module: &str, Summary: &str, Contract: &[&str], Limits: &[&str]
 	Out
 }
 
+/// One policy family's adapter header metadata and its canonical emission
+/// position.
+struct Family_Declaration {
+	Name: &'static str,
+
+	Summary: &'static str,
+
+	Contract: &'static [&'static str],
+
+	Limits: &'static [&'static str],
+}
+
+/// Every policy family in canonical emission order: this one declaration drives
+/// the relative module list, the policy family coverage check, the family
+/// headers and the barrel re-export order and summary.
+static Family_Declarations: &[Family_Declaration] = &[
+	Family_Declaration {
+		Name: "Diagnostics",
+
+		Summary: "MainThreadDiagnosticsShape adapter and diagnostics-changed decoder",
+
+		Contract: &[Generated_Bullet, "`SkyDiagnosticsAdapter`: adapter descriptor with Shape(s) `MainThreadDiagnosticsShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyDiagnosticsChannels` carries the `Changed` row (`sky://diagnostics/changed`, SkyEvent `DiagnosticsChanged`, relay `cel:diagnostics:changed`, no round trip); `DecodeSkyDiagnosticsChanged` (aliased as `DecodeChanged`) reads `owner`/`Owner` and `changedURIs` from a payload.", "`SkyDiagnosticsAdapter` also exposes `ChangedChannel` and `DecodeChanged`."],
+
+		Limits: &["Static projection only: it does not subscribe to diagnostics, install listeners or produce diagnostic events."],
+	},
+
+	Family_Declaration {
+		Name: "SCM",
+
+		Summary: "MainThreadSCMShape adapter with source-control handle decoder",
+
+		Contract: &[Generated_Bullet, "`SkySCMAdapter`: adapter descriptor with Shape(s) `MainThreadSCMShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkySCMChannels` is empty for this family; `SkySCMNativeYieldToStock` and `SkySCMStockOwnsExtHost` are true.", "`SkySCMAdapter` also exposes `NativeProviderOwnsRepository: true`, `NativeExtensionHostOwnsQuickDiff: true` and `DecodeHandle(Value)`, which reads `handle`, `scmHandle` or `sourceControlHandle` through `DecodeBridgeHandle`."],
+
+		Limits: &["Static projection only: it does not register source-control providers or forward repository methods."],
+	},
+
+	Family_Declaration {
+		Name: "LanguageFeatures",
+
+		Summary: "MainThreadLanguageFeaturesShape adapter with provider registry rows and channel decoder",
+
+		Contract: &[Generated_Bullet, "`SkyLanguageFeaturesAdapter`: adapter descriptor with Shape(s) `MainThreadLanguageFeaturesShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyLanguageFeaturesChannels` carries `CancelRequest` (`language:cancelRequest`) and `GetRegistrationMetadata` (`language:getRegistrationMetadata`), both no round trip.", "`SkyLanguageFeatureRegistryKey` union and `SkyLanguageFeatureProviderRow`/`SkyLanguageFeatureProviderRows` project the language-feature provider rows (`RegistryKey`, `Provide`, `UpstreamRegister`, `Wire`, `Owner`, `Guard`, `Origin`, `Parameters`); `SkyLanguageFeaturesAdapter` also exposes both channel names, `ProviderRows` and `DecodeProviderHandle`."],
+
+		Limits: &["Static projection only: it does not register providers, install listeners or service language-feature requests."],
+	},
+
+	Family_Declaration {
+		Name: "Commands",
+
+		Summary: "MainThreadCommandsShape adapter with command registration channels",
+
+		Contract: &[Generated_Bullet, "`SkyCommandsAdapter`: adapter descriptor with Shape(s) `MainThreadCommandsShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyCommandsChannels` is empty for this family; `SkyCommandsNativeYieldToStock` and `SkyCommandsStockOwnsExtHost` are true and `SkyCommandsNativeExtensionHostOwns()` checks the native extension-host RPC guard."],
+
+		Limits: &["Static projection only: it does not register commands, install listeners or forward methods; bridge consumers call the exported adapter and `ShouldProject` predicate."],
+	},
+
+	Family_Declaration {
+		Name: "Dialogs",
+
+		Summary: "MainThreadDiaglogsShape and MainThreadQuickOpenShape dialog adapter",
+
+		Contract: &[Generated_Bullet, "`SkyDialogsAdapter`: adapter descriptor with Shape(s) `MainThreadDiaglogsShape`, `MainThreadQuickOpenShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyDialogsChannels` is empty for this family; `SkyDialogsNativeYieldToStock` and `SkyDialogsStockOwnsExtHost` are true and `SkyDialogsNativeExtensionHostOwns()` checks the native extension-host RPC guard."],
+
+		Limits: &["Static projection only: it does not open dialogs or quick input widgets."],
+	},
+
+	Family_Declaration {
+		Name: "Messages",
+
+		Summary: "MainThreadMessageServiceShape adapter for message requests",
+
+		Contract: &[Generated_Bullet, "`SkyMessagesAdapter`: adapter descriptor with Shape(s) `MainThreadMessageServiceShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyMessagesChannels` is empty for this family; `SkyMessagesNativeYieldToStock` and `SkyMessagesStockOwnsExtHost` are true."],
+
+		Limits: &["Static projection only: it does not show messages or forward notifications."],
+	},
+
+	Family_Declaration {
+		Name: "Decorations",
+
+		Summary: "MainThreadDecorationsShape and MainThreadTextEditorsShape decoration adapter",
+
+		Contract: &[Generated_Bullet, "`SkyDecorationsAdapter`: adapter descriptor with Shape(s) `MainThreadDecorationsShape`, `MainThreadTextEditorsShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyDecorationsChannels` is empty for this family; `SkyDecorationsNativeYieldToStock` and `SkyDecorationsStockOwnsExtHost` are true and `SkyDecorationsNativeExtensionHostOwns()` checks the native extension-host RPC guard."],
+
+		Limits: &["Static projection only: it does not render decorations or forward editor methods."],
+	},
+
+	Family_Declaration {
+		Name: "EditorAndOutput",
+
+		Summary: "text editor, bulk edit, document and output adapter with effect policy",
+
+		Contract: &[Generated_Bullet, "`SkyEditorAndOutputAdapter`: adapter descriptor with Shape(s) `MainThreadTextEditorsShape`, `MainThreadBulkEditsShape`, `MainThreadDocumentsShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyEditorAndOutputChannels` is empty for this family; `SkyEditorAndOutputNativeYieldToStock` and `SkyEditorAndOutputStockOwnsExtHost` are true.", "`SkyEditorAndOutputEffectPolicy`: family effect policy with `Guard: null`, `Origin: \"Any\"`, `YieldToStock: true`, legacy-compatible origin `MountainNative` and legacy `YieldsToStock: false`; the adapter also exposes `EffectPolicy`."],
+
+		Limits: &["Static projection only: it does not apply edits, render documents or write output channels."],
+	},
+
+	Family_Declaration {
+		Name: "EditorOperations",
+
+		Summary: "editor, document, tab and workspace operation adapter with effect policy",
+
+		Contract: &[Generated_Bullet, "`SkyEditorOperationsAdapter`: adapter descriptor with Shape(s) `MainThreadTextEditorsShape`, `MainThreadDocumentsShape`, `MainThreadEditorTabsShape`, `MainThreadWorkspaceShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyEditorOperationsChannels` is empty for this family; `SkyEditorOperationsNativeYieldToStock` and `SkyEditorOperationsStockOwnsExtHost` are true.", "`SkyEditorOperationsEffectPolicy`: family effect policy with `Guard: null`, `Origin: \"Any\"`, `YieldToStock: true`, legacy-compatible origin `MountainNative` and legacy `YieldsToStock: false`; the adapter also exposes `EffectPolicy`."],
+
+		Limits: &["Static projection only: it does not perform editor operations or forward workspace methods."],
+	},
+
+	Family_Declaration {
+		Name: "Debug",
+
+		Summary: "MainThreadDebugServiceShape adapter with debug session channels",
+
+		Contract: &[Generated_Bullet, "`SkyDebugAdapter`: adapter descriptor with Shape(s) `MainThreadDebugServiceShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyDebugChannels` is empty for this family; `SkyDebugNativeYieldToStock` and `SkyDebugStockOwnsExtHost` are true and `SkyDebugNativeExtensionHostOwns()` checks the native extension-host RPC guard."],
+
+		Limits: &["Static projection only: it does not attach the debug service, forward methods or decode payloads."],
+	},
+
+	Family_Declaration {
+		Name: "Testing",
+
+		Summary: "MainThreadTestingShape adapter for test controller requests",
+
+		Contract: &[Generated_Bullet, "`SkyTestingAdapter`: adapter descriptor with Shape(s) `MainThreadTestingShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyTestingChannels` is empty for this family; `SkyTestingNativeYieldToStock` and `SkyTestingStockOwnsExtHost` are true."],
+
+		Limits: &["Static projection only: it does not run tests or forward test-service methods."],
+	},
+
+	Family_Declaration {
+		Name: "Task",
+
+		Summary: "MainThreadTaskShape adapter for task requests",
+
+		Contract: &[Generated_Bullet, "`SkyTaskAdapter`: adapter descriptor with Shape(s) `MainThreadTaskShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyTaskChannels` is empty for this family; `SkyTaskNativeYieldToStock` and `SkyTaskStockOwnsExtHost` are true."],
+
+		Limits: &["Static projection only: it does not execute tasks or forward task methods."],
+	},
+
+	Family_Declaration {
+		Name: "Terminal",
+
+		Summary: "MainThreadTerminalServiceShape adapter for terminal requests",
+
+		Contract: &[Generated_Bullet, "`SkyTerminalAdapter`: adapter descriptor with Shape(s) `MainThreadTerminalServiceShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyTerminalChannels` is empty for this family; `SkyTerminalNativeYieldToStock` and `SkyTerminalStockOwnsExtHost` are true."],
+
+		Limits: &["Static projection only: it does not spawn terminals or forward terminal methods."],
+	},
+
+	Family_Declaration {
+		Name: "WebView",
+
+		Summary: "webview panel, webview, view and custom editor adapter",
+
+		Contract: &[Generated_Bullet, "`SkyWebViewAdapter`: adapter descriptor with Shape(s) `MainThreadWebviewPanelsShape`, `MainThreadWebviewsShape`, `MainThreadWebviewViewsShape`, `MainThreadCustomEditorsShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyWebViewChannels` is empty for this family; `SkyWebViewNativeYieldToStock` and `SkyWebViewStockOwnsExtHost` are true."],
+
+		Limits: &["Static projection only: it does not create webviews, editors or view panels."],
+	},
+];
+
 /// Render the JSDoc header of one policy family module.
 fn Family_Header(Family: &str) -> String {
-	let (Summary, Contract, Limits): (&str, Vec<&str>, Vec<&str>) = match Family {
-			"Diagnostics" => (
-				"MainThreadDiagnosticsShape adapter and diagnostics-changed decoder",
-				vec![Generated_Bullet, "`SkyDiagnosticsAdapter`: adapter descriptor with Shape(s) `MainThreadDiagnosticsShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyDiagnosticsChannels` carries the `Changed` row (`sky://diagnostics/changed`, SkyEvent `DiagnosticsChanged`, relay `cel:diagnostics:changed`, no round trip); `DecodeSkyDiagnosticsChanged` (aliased as `DecodeChanged`) reads `owner`/`Owner` and `changedURIs` from a payload.", "`SkyDiagnosticsAdapter` also exposes `ChangedChannel` and `DecodeChanged`."],
-				vec!["Static projection only: it does not subscribe to diagnostics, install listeners or produce diagnostic events."],
-			),
+	let Declaration =
+		Family_Declarations.iter().find(|Each| Each.Name == Family);
 
-			"SCM" => (
-				"MainThreadSCMShape adapter with source-control handle decoder",
-				vec![Generated_Bullet, "`SkySCMAdapter`: adapter descriptor with Shape(s) `MainThreadSCMShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkySCMChannels` is empty for this family; `SkySCMNativeYieldToStock` and `SkySCMStockOwnsExtHost` are true.", "`SkySCMAdapter` also exposes `NativeProviderOwnsRepository: true`, `NativeExtensionHostOwnsQuickDiff: true` and `DecodeHandle(Value)`, which reads `handle`, `scmHandle` or `sourceControlHandle` through `DecodeBridgeHandle`."],
-				vec!["Static projection only: it does not register source-control providers or forward repository methods."],
-			),
+	let (Summary, Contract, Limits): (&str, &[&str], &[&str]) =
+		match Declaration {
+			Some(Each) => (Each.Summary, Each.Contract, Each.Limits),
 
-			"LanguageFeatures" => (
-				"MainThreadLanguageFeaturesShape adapter with provider registry rows and channel decoder",
-				vec![Generated_Bullet, "`SkyLanguageFeaturesAdapter`: adapter descriptor with Shape(s) `MainThreadLanguageFeaturesShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyLanguageFeaturesChannels` carries `CancelRequest` (`language:cancelRequest`) and `GetRegistrationMetadata` (`language:getRegistrationMetadata`), both no round trip.", "`SkyLanguageFeatureRegistryKey` union and `SkyLanguageFeatureProviderRow`/`SkyLanguageFeatureProviderRows` project the language-feature provider rows (`RegistryKey`, `Provide`, `UpstreamRegister`, `Wire`, `Owner`, `Guard`, `Origin`, `Parameters`); `SkyLanguageFeaturesAdapter` also exposes both channel names, `ProviderRows` and `DecodeProviderHandle`."],
-				vec!["Static projection only: it does not register providers, install listeners or service language-feature requests."],
-			),
-
-			"Commands" => (
-				"MainThreadCommandsShape adapter with command registration channels",
-				vec![Generated_Bullet, "`SkyCommandsAdapter`: adapter descriptor with Shape(s) `MainThreadCommandsShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyCommandsChannels` is empty for this family; `SkyCommandsNativeYieldToStock` and `SkyCommandsStockOwnsExtHost` are true and `SkyCommandsNativeExtensionHostOwns()` checks the native extension-host RPC guard."],
-				vec!["Static projection only: it does not register commands, install listeners or forward methods; bridge consumers call the exported adapter and `ShouldProject` predicate."],
-			),
-
-			"Dialogs" => (
-				"MainThreadDiaglogsShape and MainThreadQuickOpenShape dialog adapter",
-				vec![Generated_Bullet, "`SkyDialogsAdapter`: adapter descriptor with Shape(s) `MainThreadDiaglogsShape`, `MainThreadQuickOpenShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyDialogsChannels` is empty for this family; `SkyDialogsNativeYieldToStock` and `SkyDialogsStockOwnsExtHost` are true and `SkyDialogsNativeExtensionHostOwns()` checks the native extension-host RPC guard."],
-				vec!["Static projection only: it does not open dialogs or quick input widgets."],
-			),
-
-			"Messages" => (
-				"MainThreadMessageServiceShape adapter for message requests",
-				vec![Generated_Bullet, "`SkyMessagesAdapter`: adapter descriptor with Shape(s) `MainThreadMessageServiceShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyMessagesChannels` is empty for this family; `SkyMessagesNativeYieldToStock` and `SkyMessagesStockOwnsExtHost` are true."],
-				vec!["Static projection only: it does not show messages or forward notifications."],
-			),
-
-			"Decorations" => (
-				"MainThreadDecorationsShape and MainThreadTextEditorsShape decoration adapter",
-				vec![Generated_Bullet, "`SkyDecorationsAdapter`: adapter descriptor with Shape(s) `MainThreadDecorationsShape`, `MainThreadTextEditorsShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyDecorationsChannels` is empty for this family; `SkyDecorationsNativeYieldToStock` and `SkyDecorationsStockOwnsExtHost` are true and `SkyDecorationsNativeExtensionHostOwns()` checks the native extension-host RPC guard."],
-				vec!["Static projection only: it does not render decorations or forward editor methods."],
-			),
-
-			"EditorAndOutput" => (
-				"text editor, bulk edit, document and output adapter with effect policy",
-				vec![Generated_Bullet, "`SkyEditorAndOutputAdapter`: adapter descriptor with Shape(s) `MainThreadTextEditorsShape`, `MainThreadBulkEditsShape`, `MainThreadDocumentsShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyEditorAndOutputChannels` is empty for this family; `SkyEditorAndOutputNativeYieldToStock` and `SkyEditorAndOutputStockOwnsExtHost` are true.", "`SkyEditorAndOutputEffectPolicy`: family effect policy with `Guard: null`, `Origin: \"Any\"`, `YieldToStock: true`, legacy-compatible origin `MountainNative` and legacy `YieldsToStock: false`; the adapter also exposes `EffectPolicy`."],
-				vec!["Static projection only: it does not apply edits, render documents or write output channels."],
-			),
-
-			"EditorOperations" => (
-				"editor, document, tab and workspace operation adapter with effect policy",
-				vec![Generated_Bullet, "`SkyEditorOperationsAdapter`: adapter descriptor with Shape(s) `MainThreadTextEditorsShape`, `MainThreadDocumentsShape`, `MainThreadEditorTabsShape`, `MainThreadWorkspaceShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyEditorOperationsChannels` is empty for this family; `SkyEditorOperationsNativeYieldToStock` and `SkyEditorOperationsStockOwnsExtHost` are true.", "`SkyEditorOperationsEffectPolicy`: family effect policy with `Guard: null`, `Origin: \"Any\"`, `YieldToStock: true`, legacy-compatible origin `MountainNative` and legacy `YieldsToStock: false`; the adapter also exposes `EffectPolicy`."],
-				vec!["Static projection only: it does not perform editor operations or forward workspace methods."],
-			),
-
-			"Debug" => (
-				"MainThreadDebugServiceShape adapter with debug session channels",
-				vec![Generated_Bullet, "`SkyDebugAdapter`: adapter descriptor with Shape(s) `MainThreadDebugServiceShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyDebugChannels` is empty for this family; `SkyDebugNativeYieldToStock` and `SkyDebugStockOwnsExtHost` are true and `SkyDebugNativeExtensionHostOwns()` checks the native extension-host RPC guard."],
-				vec!["Static projection only: it does not attach the debug service, forward methods or decode payloads."],
-			),
-
-			"Testing" => (
-				"MainThreadTestingShape adapter for test controller requests",
-				vec![Generated_Bullet, "`SkyTestingAdapter`: adapter descriptor with Shape(s) `MainThreadTestingShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyTestingChannels` is empty for this family; `SkyTestingNativeYieldToStock` and `SkyTestingStockOwnsExtHost` are true."],
-				vec!["Static projection only: it does not run tests or forward test-service methods."],
-			),
-
-			"Task" => (
-				"MainThreadTaskShape adapter for task requests",
-				vec![Generated_Bullet, "`SkyTaskAdapter`: adapter descriptor with Shape(s) `MainThreadTaskShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyTaskChannels` is empty for this family; `SkyTaskNativeYieldToStock` and `SkyTaskStockOwnsExtHost` are true."],
-				vec!["Static projection only: it does not execute tasks or forward task methods."],
-			),
-
-			"Terminal" => (
-				"MainThreadTerminalServiceShape adapter for terminal requests",
-				vec![Generated_Bullet, "`SkyTerminalAdapter`: adapter descriptor with Shape(s) `MainThreadTerminalServiceShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyTerminalChannels` is empty for this family; `SkyTerminalNativeYieldToStock` and `SkyTerminalStockOwnsExtHost` are true."],
-				vec!["Static projection only: it does not spawn terminals or forward terminal methods."],
-			),
-
-			"WebView" => (
-				"webview panel, webview, view and custom editor adapter",
-				vec![Generated_Bullet, "`SkyWebViewAdapter`: adapter descriptor with Shape(s) `MainThreadWebviewPanelsShape`, `MainThreadWebviewsShape`, `MainThreadWebviewViewsShape`, `MainThreadCustomEditorsShape`, Owner, StockOwnsExtHost, NativeExtensionHostOwns, NativeYieldToStock, Channels and ShouldProject.", "`SkyWebViewChannels` is empty for this family; `SkyWebViewNativeYieldToStock` and `SkyWebViewStockOwnsExtHost` are true."],
-				vec!["Static projection only: it does not create webviews, editors or view panels."],
-			),
-
-			_ => (
+			None => (
 				"Sky bridge adapter family",
-				vec![Generated_Bullet],
-				vec!["Static projection only."],
+				&[Generated_Bullet],
+				&["Static projection only."],
 			),
-	};
+		};
 
-	Module_Header(Family, Summary, &Contract, &Limits)
+	Module_Header(Family, Summary, Contract, Limits)
 }
 
 #[derive(Clone)]
@@ -345,8 +407,8 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		String::from("SkyBridgeAdapters/MethodRows.ts"),
 	];
 
-	for Family in Constants::Family_Order {
-		Relatives.push(format!("SkyBridgeAdapters/{Family}.ts"));
+	for Each in Family_Declarations {
+		Relatives.push(format!("SkyBridgeAdapters/{}.ts", Each.Name));
 	}
 
 	Relatives.push(String::from("SkyBridgeAdapters.ts"));
@@ -1300,7 +1362,9 @@ fn Render(
 
 	let mut Family_Shapes: Vec<String> = Vec::new();
 
-	for Family in Constants::Family_Order {
+	for Each in Family_Declarations {
+		let Family = Each.Name;
+
 		let Some(Family_Policy) = Families.get(Family) else {
 			Errors.push(format!("policy: missing family {Family}"));
 
@@ -1689,17 +1753,18 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 	}
 
 	// --- one generated module per family ---------------------------------
-	let Tasks: Vec<(&str, &Value, &Vec<Method_Row>)> = Constants::Family_Order
+	let Tasks: Vec<(&str, &Value, &Vec<Method_Row>)> = Family_Declarations
 		.iter()
+		.map(|Each| Each.Name)
 		.filter(|Family| {
 			Wanted.contains(&format!("SkyBridgeAdapters/{Family}.ts"))
 		})
 		.filter_map(|Family| {
-			let Family_Policy = Families.get(*Family)?;
+			let Family_Policy = Families.get(Family)?;
 
-			let Rows = Per_Family.get(*Family)?;
+			let Rows = Per_Family.get(Family)?;
 
-			Some((*Family, Family_Policy, Rows))
+			Some((Family, Family_Policy, Rows))
 		})
 		.collect();
 
@@ -1938,7 +2003,19 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 			Methods.iter().filter(|Row| Row.Registration()).count(),
 		);
 
-		Barrel.push_str("/**\n * # Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts: barrel re-exporting the split Sky bridge adapter modules\n *\n * @module Generated/Bridge/SkyBridgeAdapters\n *\n * ## Contract\n *\n * - Generated by Maintain Codegen SkyBridgeAdapters from the Rest VSCodeProtocol facts, the generated MainThreadProtocol rows and the authored SkyBridgeAdaptersPolicy.json; do not edit by hand.\n * - Re-exports `Shared.ts`, `MethodRows.ts` and one module per policy family (Diagnostics, SCM, LanguageFeatures, Commands, Dialogs, Messages, Decorations, EditorAndOutput, EditorOperations, Debug, Testing, Task, Terminal, WebView) so existing consumers keep one import path.\n * - The projection carries 225 method rows and 80 registration rows derived from the policy and generated MainThreadProtocol rows; no method row is authored in this file.\n *\n * ## Limits\n *\n * - Barrel evaluates every family module when imported; family-specific consumers import the family module directly.\n * - Does not define methods, channels or guards itself; each split module owns its rows.\n */\n\n");
+		let Family_Names = Family_Declarations
+			.iter()
+			.map(|Each| Each.Name)
+			.collect::<Vec<_>>()
+			.join(", ");
+
+		let _ = write!(
+			Barrel,
+			"/**\n * # Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts: barrel re-exporting the split Sky bridge adapter modules\n *\n * @module Generated/Bridge/SkyBridgeAdapters\n *\n * ## Contract\n *\n * - Generated by Maintain Codegen SkyBridgeAdapters from the Rest VSCodeProtocol facts, the generated MainThreadProtocol rows and the authored SkyBridgeAdaptersPolicy.json; do not edit by hand.\n * - Re-exports `Shared.ts`, `MethodRows.ts` and one module per policy family ({}) so existing consumers keep one import path.\n * - The projection carries {} method rows and {} registration rows derived from the policy and generated MainThreadProtocol rows; no method row is authored in this file.\n *\n * ## Limits\n *\n * - Barrel evaluates every family module when imported; family-specific consumers import the family module directly.\n * - Does not define methods, channels or guards itself; each split module owns its rows.\n */\n\n",
+			Family_Names,
+			Methods.len(),
+			Methods.iter().filter(|Row| Row.Registration()).count(),
+		);
 
 		Barrel.push_str("export * from \"./SkyBridgeAdapters/Shared.js\";\n\n");
 
@@ -1950,10 +2027,11 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 			"export * from \"./SkyBridgeAdapters/InstallerOrder.js\";\n\n",
 		);
 
-		for Family in Constants::Family_Order {
+		for Each in Family_Declarations {
 			let _ = write!(
 				Barrel,
-				"export * from \"./SkyBridgeAdapters/{Family}.js\";\n\n"
+				"export * from \"./SkyBridgeAdapters/{}.js\";\n\n",
+				Each.Name
 			);
 		}
 

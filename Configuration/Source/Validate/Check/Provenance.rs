@@ -16,7 +16,7 @@
 //!   output directories walked recursively, for stale first-party source/module
 //!   paths that no longer exist (`generated-stale-path`) and stale markers
 //!   (`generated-stale-marker`): std map names in comments/strings (code tokens
-//!   stay with `Validate::Check::BBTree_Adoption`) and retired crate/module
+//!   stay with `Validate::Check::deleted check modules`) and retired crate/module
 //!   paths such as `Maintain::Codegen::` or
 //!   `Codegen::Generator::Surface::Policy::`. Path scanning covers files,
 //!   module and directory references, and brace selectors on an existing base
@@ -310,37 +310,6 @@ pub fn Scan_Generated(Root: &std::path::Path) -> Generated_Scan {
 					Regen_Clause(Producer, Regen, ID)
 				),
 			});
-		}
-
-		let Code_Hits =
-			crate::Validate::Check::BBTree_Adoption::Scan_Text(&Text);
-
-		if Code_Hits.is_empty() {
-			let mut Markers: Vec<&'static str> = Vec::new();
-
-			for &Name in crate::Validate::Check::BBTree_Adoption::Rejected {
-				if Has_Word(&Text, Name) && !Markers.contains(&Name) {
-					Markers.push(Name);
-				}
-			}
-
-			Markers.sort();
-
-			for Name in Markers {
-				Scan.Findings.push(Generated_Finding {
-					Check:"generated-stale-marker",
-
-					Output:Output.clone(),
-
-					Regen:Regen,
-
-					Detail:format!(
-						"{Output}: generated marker mentions std `{Name}`; {} from its bbtree-emitting template instead of editing the generated artifact by hand",
-
-						Regen_Clause(Producer, Regen, ID)
-					),
-				});
-			}
 		}
 
 		let Module_Markers = Retired_Module_Hits(&Text);

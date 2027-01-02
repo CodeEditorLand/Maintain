@@ -177,4 +177,44 @@ pub fn Validate(Rows: &[Allowance], Today: &str) -> Vec<super::Model::Finding> {
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Validate::Check::Silent_Failure::{Is_Expired, Is_ISO_Date};
+/// Whether Text is a valid UTC calendar date in `YYYY-MM-DD` form.
+pub fn Is_ISO_Date(Text: &str) -> bool {
+	let Bytes = Text.as_bytes();
+
+	if Bytes.len() != 10 || Bytes[4] != b'-' || Bytes[7] != b'-' {
+		return false;
+	}
+
+	for (Index, Byte) in Bytes.iter().enumerate() {
+		if Index == 4 || Index == 7 { continue; }
+		if !Byte.is_ascii_digit() { return false; }
+	}
+
+	let Month = (Bytes[5] - b'0') * 10 + (Bytes[6] - b'0');
+	let Day = (Bytes[8] - b'0') * 10 + (Bytes[9] - b'0');
+	let Year = (Bytes[0] - b'0') as u32 * 1000 + (Bytes[1] - b'0') as u32 * 100 + (Bytes[2] - b'0') as u32 * 10 + (Bytes[3] - b'0') as u32;
+	if !(1..=12).contains(&Month) { return false; }
+	let Leap = (Year % 4 == 0 && Year % 100 != 0) || Year % 400 == 0;
+	let Days = match Month { 1 | 3 | 5 | 7 | 8 | 10 | 12 => 31, 4 | 6 | 9 | 11 => 30, 2 => if Leap { 29 } else { 28 }, _ => 0 };
+	Day >= 1 && Day <= Days
+}
+
+/// Whether one ISO date has passed relative to another (`YYYY-MM-DD` compares lexicographically).
+pub fn Is_Expired(Expires: &str, Today: &str) -> bool { Expires < Today }
+
+/// Current UTC date in `YYYY-MM-DD` form (civil-from-days conversion).
+pub fn Today_UTC() -> String {
+	let Secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|Each| Each.as_secs()).unwrap_or(0);
+	let Days = (Secs / 86_400) as i64;
+	let Z = Days + 719_468;
+	let Era = if Z >= 0 { Z } else { Z - 146_096 } / 146_097;
+	let Doe = Z - Era * 146_097;
+	let Yoe = (Doe - Doe / 1_460 + Doe / 36_524 - Doe / 146_096) / 365;
+	let Y = Yoe + Era * 400;
+	let Doy = Doe - (365 * Yoe + Yoe / 4 - Yoe / 100);
+	let Mp = (5 * Doy + 2) / 153;
+	let D = Doy - (153 * Mp + 2) / 5 + 1;
+	let M = if Mp < 10 { Mp + 3 } else { Mp - 9 };
+	let Year = if M <= 2 { Y + 1 } else { Y };
+	format!("{Year:04}-{M:02}-{D:02}")
+}

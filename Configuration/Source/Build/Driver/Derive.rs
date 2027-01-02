@@ -5,19 +5,16 @@
 //! - `Fn(LandRoot:&Path) -> Type<()>`: run the Build selection of
 //!   `Build::Pipeline` (`OrderCheck -> Facts -> Codegen -> Derivations ->
 //!   StateAuthorityPublish -> Provenance -> RegistryProjectionPublish ->
-//!   Integrality -> Gate`) and map its refusal into the existing
+//!   Gate`) and map its refusal into the existing
 //!   `Generator::Runtime::Error::Enum` result. The stage bodies, semantic stage
 //!   identities, DAG order, checkpoint/resume and outcome report are owned by
 //!   `Build::Pipeline`; this hook owns only the Build surface selection and the
 //!   error mapping.
 //! - `MUST` keep the normal build reachable from one owner: every generator,
 //!   catalog domain, state-authority publish, provenance publish, registry
-//!   projection publish, integrality check and gate row runs through the same
+//!   projection publish and gate row runs through the same
 //!   `Build::Pipeline` stage bodies Regenerate uses (mechanism: one
 //!   `Build::Pipeline::Run(LandRoot, Selection::Build)` call).
-//! - `MUST` fail the build when a registered derivation, gate row or validator
-//!   is no longer reachable from the normal build (mechanism: the DAG's
-//!   `Integrality` stage calls `Build::Driver::Integrality::Fn`).
 //! - `MUST NOT` run on a dry run; the caller gates it (mechanism: no flag; the
 //!   caller decides).
 //!

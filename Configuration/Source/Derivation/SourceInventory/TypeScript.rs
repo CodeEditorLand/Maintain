@@ -25,6 +25,8 @@
 //!   runtime values, const/let variables, namespaces and generated TypeScript
 //!   mirrors are not declarations.
 
+pub mod Facts;
+
 /// Parsed rows of one TypeScript source file.
 #[derive(Debug, Default)]
 pub struct Parsed {
@@ -33,6 +35,7 @@ pub struct Parsed {
 	pub Items: Vec<ItemRow::Struct>,
 	pub Imports: Vec<ImportRow::Struct>,
 	pub Exports: Vec<ExportRow::Struct>,
+	pub Facts: Vec<FactRow::Struct>,
 }
 
 /// Parse one TypeScript file into declaration and test rows.
@@ -80,6 +83,15 @@ pub fn Parse(
 
 		Out.Tests.extend(Visitor.Tests);
 	}
+
+	Out.Facts = Facts::Collect(
+		&Output_Parsed.program,
+		Path,
+		Crate,
+		Module_Path,
+		Origin,
+		Source,
+	);
 
 	Ok(Out)
 }
@@ -696,6 +708,7 @@ use Common::Ontology::Migration::Entry::{DeclarationKind, DeclarationOrigin};
 use Common::Ontology::Migration::Inventory::{
 	DeclarationRow,
 	ExportRow,
+	FactRow,
 	ImportRow,
 	ItemKind,
 	ItemRow,
