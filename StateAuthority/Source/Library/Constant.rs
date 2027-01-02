@@ -12,10 +12,11 @@
 //!
 //! - Constants only; no derivation logic.
 
+#[path = "Constant/Identity.rs"]
 pub mod Identity;
 
+#[path = "Constant/Inputs.rs"]
 pub mod Inputs;
 
+#[path = "Constant/Source.rs"]
 pub(crate) mod Source;
-
-use crate::Constant::Inputs::Const as Inputs;

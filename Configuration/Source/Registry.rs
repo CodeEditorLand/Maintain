@@ -43,7 +43,7 @@
 //!
 //! ## Limits
 //!
-//! - Behaviour stays typed in its owner: `Catalog::Behaviors` holds the
+//! - Behaviour stays typed in its owner: `Catalog::Behavior::List::Fn` holds the
 //!   per-domain Run/Emit/Check closures, `Codegen::Engine::Run::Fn` calls the
 //!   `Run` pointer on the matching `Codegen::Verb::Struct`, and gate/validator
 //!   runners stay in their modules. This module is the single metadata source.

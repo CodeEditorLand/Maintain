@@ -1,14 +1,13 @@
 //! # StateAuthority::Support::Source: source read and digest helpers
 
+#[path = "Source/DeriveConstant.rs"]
 pub(crate) mod DeriveConstant;
 
+#[path = "Source/IdentifierAt.rs"]
 pub(crate) mod IdentifierAt;
 
+#[path = "Source/Read.rs"]
 pub(crate) mod Read;
 
+#[path = "Source/Sha256.rs"]
 pub(crate) mod Sha256;
-
-use crate::Support::Source::DeriveConstant::Fn as DeriveConstant;
-use crate::Support::Source::IdentifierAt::Fn as IdentifierAt;
-use crate::Support::Source::Read::Fn as Read;
-use crate::Support::Source::Sha256::Fn as Sha256;

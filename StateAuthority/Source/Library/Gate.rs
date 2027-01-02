@@ -1,8 +1,7 @@
 //! # StateAuthority::Gate: read-only state-authority drift gate
 
+#[path = "Gate/Check.rs"]
 pub mod Check;
 
+#[path = "Gate/Check_Inner.rs"]
 pub(crate) mod Check_Inner;
-
-use crate::Gate::Check::Fn as Check;
-use crate::Gate::Check_Inner::Fn as Check_Inner;

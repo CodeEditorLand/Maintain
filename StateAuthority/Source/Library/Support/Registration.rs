@@ -1,14 +1,13 @@
 //! # StateAuthority::Support::Registration: Sky bridge registration scanning and channel normalization
 
+#[path = "Registration/DeriveChannels.rs"]
 pub(crate) mod DeriveChannels;
 
+#[path = "Registration/HasRegistration.rs"]
 pub(crate) mod HasRegistration;
 
+#[path = "Registration/NormalizeChannels.rs"]
 pub(crate) mod NormalizeChannels;
 
+#[path = "Registration/ScanRegistrations.rs"]
 pub(crate) mod ScanRegistrations;
-
-use crate::Support::Registration::DeriveChannels::Fn as DeriveChannels;
-use crate::Support::Registration::HasRegistration::Fn as HasRegistration;
-use crate::Support::Registration::NormalizeChannels::Fn as NormalizeChannels;
-use crate::Support::Registration::ScanRegistrations::Fn as ScanRegistrations;

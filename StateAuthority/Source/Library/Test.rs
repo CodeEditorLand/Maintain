@@ -15,19 +15,23 @@
 //! - Every test body, assertion and negative control is preserved verbatim from the
 //!   single-file test module; helpers are shared leaves.
 
+#[path = "Test/DomMirror.rs"]
 pub mod DomMirror;
 
+#[path = "Test/Gate.rs"]
 pub mod Gate;
 
+#[path = "Test/Policy.rs"]
 pub mod Policy;
 
+#[path = "Test/Publish.rs"]
 pub mod Publish;
 
+#[path = "Test/Scan.rs"]
 pub mod Scan;
 
+#[path = "Test/Source.rs"]
 pub mod Source;
 
+#[path = "Test/Support.rs"]
 pub mod Support;
-
-use crate::Derived::Publish::Fn as Publish;
-use crate::Model::Entry::DomMirror::Struct::Struct as DomMirror;

@@ -1,13 +1,13 @@
 //! # StateAuthority::Derived: typed redb rows, explicit-path publish and stage publish
 
+#[path = "Derived/Column.rs"]
 pub(crate) mod Column;
 
+#[path = "Derived/Publish.rs"]
 pub mod Publish;
 
+#[path = "Derived/Publish_To.rs"]
 pub mod Publish_To;
 
+#[path = "Derived/Rows.rs"]
 pub mod Rows;
-
-use crate::Derived::Column::Fn as Column;
-use crate::Derived::Publish::Fn as Publish;
-use crate::Derived::Publish_To::Fn as Publish_To;

@@ -1,11 +1,10 @@
 //! # StateAuthority::Support::Gate: native-RPC gate fact helpers
 
+#[path = "Gate/AdapterGateFactOf.rs"]
 pub(crate) mod AdapterGateFactOf;
 
+#[path = "Gate/GateFactOf.rs"]
 pub(crate) mod GateFactOf;
 
+#[path = "Gate/NativeRPCGate.rs"]
 pub(crate) mod NativeRPCGate;
-
-use crate::Support::Gate::AdapterGateFactOf::Fn as AdapterGateFactOf;
-use crate::Support::Gate::GateFactOf::Fn as GateFactOf;
-use crate::Support::Gate::NativeRPCGate::Fn as NativeRPCGate;

@@ -1,14 +1,13 @@
 //! # StateAuthority::Support::Event: SkyEvent and DOM mirror event table helpers
 
+#[path = "Event/DeriveDomMirrorTable.rs"]
 pub(crate) mod DeriveDomMirrorTable;
 
+#[path = "Event/DomMirrorFor.rs"]
 pub(crate) mod DomMirrorFor;
 
+#[path = "Event/DomMirrorsFor.rs"]
 pub(crate) mod DomMirrorsFor;
 
+#[path = "Event/ParseEventNames.rs"]
 pub(crate) mod ParseEventNames;
-
-use crate::Support::Event::DeriveDomMirrorTable::Fn as DeriveDomMirrorTable;
-use crate::Support::Event::DomMirrorFor::Fn as DomMirrorFor;
-use crate::Support::Event::DomMirrorsFor::Fn as DomMirrorsFor;
-use crate::Support::Event::ParseEventNames::Fn as ParseEventNames;

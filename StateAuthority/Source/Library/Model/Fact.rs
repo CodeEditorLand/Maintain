@@ -1,17 +1,16 @@
 //! # StateAuthority::Model::Fact: Derived fact rows
 
+#[path = "Fact/CocoonOwnership.rs"]
 pub mod CocoonOwnership;
 
+#[path = "Fact/GateFact.rs"]
 pub mod GateFact;
 
+#[path = "Fact/Projection.rs"]
 pub mod Projection;
 
+#[path = "Fact/ServiceFact.rs"]
 pub mod ServiceFact;
 
+#[path = "Fact/ServiceUpstream.rs"]
 pub mod ServiceUpstream;
-
-use crate::Model::Fact::CocoonOwnership::Struct::Struct as CocoonOwnership;
-use crate::Model::Fact::GateFact::Struct::Struct as GateFact;
-use crate::Model::Fact::Projection::Struct::Struct as Projection;
-use crate::Model::Fact::ServiceFact::Struct::Struct as ServiceFact;
-use crate::Model::Fact::ServiceUpstream::Struct::Struct as ServiceUpstream;

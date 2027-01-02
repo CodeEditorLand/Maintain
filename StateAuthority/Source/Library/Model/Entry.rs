@@ -1,14 +1,13 @@
 //! # StateAuthority::Model::Entry: Entry and mirror rows
 
+#[path = "Entry/DomMirror.rs"]
 pub mod DomMirror;
 
+#[path = "Entry/InstallSite.rs"]
 pub mod InstallSite;
 
+#[path = "Entry/Mirror.rs"]
 pub mod Mirror;
 
+#[path = "Entry/RemovedSymbol.rs"]
 pub mod RemovedSymbol;
-
-use crate::Model::Entry::DomMirror::Struct::Struct as DomMirror;
-use crate::Model::Entry::InstallSite::Struct::Struct as InstallSite;
-use crate::Model::Entry::Mirror::Struct::Struct as Mirror;
-use crate::Model::Entry::RemovedSymbol::Struct::Struct as RemovedSymbol;
