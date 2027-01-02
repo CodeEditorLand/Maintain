@@ -59,7 +59,7 @@ pub fn Fn(
 			None => Incomparable += 1,
 		}
 
-		Rows_JSON.push(Row_JSON(Each));
+		Rows_JSON.push(Row_JSON::Fn(Each));
 	}
 
 	let Comparable = Improved + Within + Regressed;
@@ -78,8 +78,6 @@ pub fn Fn(
 		},
 	})
 }
-
-use self::Row_JSON::Fn as Row_JSON;
 
 use crate::Performance::Metrics::Budget::Evaluate::Fn as Evaluate;
 use crate::Performance::Metrics::Budget::Verdicts_Schema::Const as Verdicts_Schema;
