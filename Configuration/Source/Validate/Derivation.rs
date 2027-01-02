@@ -295,7 +295,7 @@ fn Check_Certificate_Catalog(
 	let Snapshot = ::Generator::Provenance::Digest::Section::Open_Derived_Snapshot::Fn(Root);
 
 	let Session =
-		::Generator::Provenance::Digest::Session::New(Root, Snapshot.as_ref());
+		::Generator::Provenance::Digest::Session::Struct::New(Root, Snapshot.as_ref());
 
 	let Resolve = |Row: &Hosted::Certificate::DigestRow, _: &Path| {
 		Session.Certificate_Row(&Certificate, Row)

@@ -13,9 +13,13 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "Maintain.ContributionGraph",
 
-		Domain_ID: || crate::ContributionGraph::Derive::Domain::ID,
+		Domain_ID: || {
+			<crate::ContributionGraph::Derive::Domain as Hosted::Derivation::Domain>::ID
+		},
 
-		Version: || crate::ContributionGraph::Derive::Domain::VERSION,
+		Version: || {
+			<crate::ContributionGraph::Derive::Domain as Hosted::Derivation::Domain>::VERSION
+		},
 
 		Run: crate::Derivation::Catalog::Run::Provenance::ContributionGraph::Fn,
 

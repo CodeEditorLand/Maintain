@@ -13,9 +13,13 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "Maintain.RestFacts",
 
-		Domain_ID: || crate::Derivation::RestFacts::Domain::ID,
+		Domain_ID: || {
+			<crate::Derivation::RestFacts::Domain as Hosted::Derivation::Domain>::ID
+		},
 
-		Version: || crate::Derivation::RestFacts::Domain::VERSION,
+		Version: || {
+			<crate::Derivation::RestFacts::Domain as Hosted::Derivation::Domain>::VERSION
+		},
 
 		Run: crate::Derivation::Catalog::Run::Provenance::RestFacts::Fn,
 

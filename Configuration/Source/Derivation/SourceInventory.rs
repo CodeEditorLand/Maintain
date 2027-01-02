@@ -289,5 +289,5 @@ pub fn Check(Root: &Path) -> Result<(), String> {
 
 use std::path::{Path, PathBuf};
 
-use Carrier::Ontology::Migration::Inventory::Snapshot;
+use Common::Ontology::Migration::Inventory::Snapshot;
 use Hosted::Derivation::Error;

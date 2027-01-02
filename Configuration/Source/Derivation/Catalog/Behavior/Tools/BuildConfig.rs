@@ -13,9 +13,13 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "tools.build-config",
 
-		Domain_ID: || crate::Tools::Derive::BuildConfigurationDomain::ID,
+		Domain_ID: || {
+			<crate::Tools::Derive::BuildConfigurationDomain as Hosted::Derivation::Domain>::ID
+		},
 
-		Version: || crate::Tools::Derive::BuildConfigurationDomain::VERSION,
+		Version: || {
+			<crate::Tools::Derive::BuildConfigurationDomain as Hosted::Derivation::Domain>::VERSION
+		},
 
 		Run: crate::Derivation::Catalog::Run::Tools::BuildConfig::Fn,
 

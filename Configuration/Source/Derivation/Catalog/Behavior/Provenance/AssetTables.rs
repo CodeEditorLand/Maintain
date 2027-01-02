@@ -13,9 +13,13 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "Maintain.AssetTables",
 
-		Domain_ID: || crate::AssetTables::Derive::Domain::ID,
+		Domain_ID: || {
+			<crate::AssetTables::Derive::Domain as Hosted::Derivation::Domain>::ID
+		},
 
-		Version: || crate::AssetTables::Derive::Domain::VERSION,
+		Version: || {
+			<crate::AssetTables::Derive::Domain as Hosted::Derivation::Domain>::VERSION
+		},
 
 		Run: crate::Derivation::Catalog::Run::Provenance::AssetTables::Fn,
 

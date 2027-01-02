@@ -23,18 +23,6 @@
 //!   list); derivation/artifact rows contribute their declared ledger inputs and
 //!   optional outputs.
 
-use crate::Artifact::Other_Artifacts::Fn as Other_Artifacts;
-
-use crate::Derivation::Derivations::Fn as Derivations;
-
-use crate::Generator::Generators::Fn as Generators;
-
-use crate::Input::Declare_Digest::Fn as Declare_Digest;
-
-use crate::Input::Declare_File::Fn as Declare_File;
-
-use crate::Input::Input_Declaration::Struct as Input_Declaration;
-
 /// The one gate-derivation harness source spelling.
 pub const Gate_Derivation_Source: &str =
 	"Element/Maintain/Configuration/Source/Gate/Derivation.rs";
@@ -179,3 +167,15 @@ fn Source_Root(Source: &'static str) -> &'static str {
 		None => Source,
 	}
 }
+
+use crate::Artifact::Other_Artifacts::Fn as Other_Artifacts;
+
+use crate::Derivation::Derivations::Fn as Derivations;
+
+use crate::Generator::Generators::Fn as Generators;
+
+use crate::Input::Declare_Digest::Fn as Declare_Digest;
+
+use crate::Input::Declare_File::Fn as Declare_File;
+
+use crate::Input::Input_Declaration::Struct as Input_Declaration;

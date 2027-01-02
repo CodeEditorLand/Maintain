@@ -14,8 +14,10 @@
 //!   the matrix generator derives its coverage row; no hand-maintained
 //!   validator/gate mapping table exists beside the registry.
 //! - `Gate_Input`: explicit inputs (files/owners/digests) for a named
-//!   `Gate::Fn` gate that is not a `Registry::Derivation::Gates::Fn` row, so
-//!   change-impact selection can map changed files and generator rows to it.
+//!   `Gate::Fn` gate that is not a `Registry::Derivation::Gates::Fn` row,
+//!   derived by `Gate_Inputs` from the `GeneratorRegistry` rows whose `Gate`
+//!   names the gate plus shared bases/extras, so change-impact selection can map
+//!   changed files and generator rows to it.
 //! - `Test_Reference`: a root-relative unit-test file plus function name, or a
 //!   vitest file plus test title.
 //! - `Probe_Reference`: a built-in scenario id, the token that must appear in

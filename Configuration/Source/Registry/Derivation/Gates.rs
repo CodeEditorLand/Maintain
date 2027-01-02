@@ -11,7 +11,12 @@
 
 /// Every `Gate::Derivation` outcome in harness order.
 pub fn Fn() -> &'static [Gate::Struct] {
-	static ROWS: &[Gate::Struct] = &[
+	static CELL: std::sync::OnceLock<Vec<Gate::Struct>> =
+		std::sync::OnceLock::new();
+
+	CELL
+		.get_or_init(|| {
+			vec![
 		Gate::Struct {
 			Name: "FeatureMatrixCheck",
 
@@ -20,7 +25,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Kind:
 				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
-			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+			Source: super::Gate_Inputs::GATE_SOURCE,
 
 			Unit_Tests: const {
 				&[
@@ -45,28 +50,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/FeatureMatrix",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/FeatureMatrix.rs",
-				),
-				Declare_File("Element/Maintain/FeatureMatrix/Source"),
-				Declare_File("Element/Maintain/FeatureCore/Source"),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor",
-				),
-				Declare_File(
-					"Element/Common/Configuration/Source/Domain/Profile",
-				),
-				Declare_File("Element/Mountain/Cargo.toml"),
-				Declare_File("Element/Mountain/tauri.conf.json"),
-				Declare_File(".config/land/generated/Profile_Descriptors.rs"),
-			],
+			Inputs: super::Gate_Inputs::Fn("FeatureMatrixCheck"),
 
 			Run: crate::Gate::Derivation::Feature_Matrix_Check,
 		},
@@ -78,7 +62,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Kind:
 				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
-			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+			Source: super::Gate_Inputs::GATE_SOURCE,
 
 			Unit_Tests: const {
 				&[
@@ -99,23 +83,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/FeatureCore",
-				),
-				Declare_File("Element/Maintain/FeatureCore/Source"),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/FeatureCore.rs",
-				),
-				Declare_File(
-					"Element/Common/Configuration/Source/Domain/Profile",
-				),
-				Declare_File("Element/Mountain/Cargo.toml"),
-				Declare_File("Element/Mountain/tauri.conf.json"),
-			],
+			Inputs: super::Gate_Inputs::Fn("FeatureCoreCheck"),
 
 			Run: crate::Gate::Derivation::Feature_Core_Check,
 		},
@@ -127,7 +95,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Kind:
 				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
-			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+			Source: super::Gate_Inputs::GATE_SOURCE,
 
 			Unit_Tests: &[],
 
@@ -137,25 +105,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/FeatureCoverage",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/FeatureCoverage.rs",
-				),
-				Declare_File("Element/Maintain/FeatureCoverage/Source"),
-				Declare_File("Element/Maintain/FeatureCore/Source"),
-				Declare_File(
-					"Element/Rest/Configuration/Source/Fact/Upstream/FeatureArea",
-				),
-				Declare_File("Element/Common/Configuration/Source/Disable"),
-				Declare_File("Element/Rest/Configuration/Source/Exclude"),
-				Declare_Digest("Target/Knowledge.redb#DerivedFeatureCoverage"),
-			],
+			Inputs: super::Gate_Inputs::Fn("FeatureCoverageCheck"),
 
 			Run: crate::Gate::Derivation::Feature_Coverage_Check,
 		},
@@ -167,7 +117,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Kind:
 				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
-			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+			Source: super::Gate_Inputs::GATE_SOURCE,
 
 			Unit_Tests: const {
 				&[
@@ -192,21 +142,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Derivation/Conformance.rs",
-				),
-				Declare_File(
-					"Element/Mountain/Configuration/Source/IPC/ReactorConformance",
-				),
-				Declare_File("Substrate/Reactor/Source/Conformance"),
-				Declare_Digest(
-					"Target/Knowledge.redb#DerivedReactorConformanceCertificate",
-				),
-			],
+			Inputs: super::Gate_Inputs::Fn("ConformanceGate"),
 
 			Run: crate::Gate::Derivation::Conformance_Gate,
 		},
@@ -218,7 +154,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Kind:
 				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
-			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+			Source: super::Gate_Inputs::GATE_SOURCE,
 
 			Unit_Tests: const {
 				&[
@@ -239,18 +175,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/FeatureConformance",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/FeatureConformance.rs",
-				),
-				Declare_File("Element/Maintain/FeatureCore/Source"),
-			],
+			Inputs: super::Gate_Inputs::Fn("FeatureConformanceGate"),
 
 			Run: crate::Gate::Derivation::Feature_Conformance_Gate,
 		},
@@ -262,7 +187,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Kind:
 				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
-			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+			Source: super::Gate_Inputs::GATE_SOURCE,
 
 			Unit_Tests: const {
 				&[Anchor::Test::Fn(
@@ -277,17 +202,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Derivation/ReactorDescriptors.rs",
-				),
-				Declare_File(
-					"Element/Mountain/Configuration/Source/IPC/ReactorSchema",
-				),
-			],
+			Inputs: super::Gate_Inputs::Fn("ReactorDescriptorsCheck"),
 
 			Run: crate::Gate::Derivation::Reactor_Descriptors_Check,
 		},
@@ -299,7 +214,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Kind:
 				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
-			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+			Source: super::Gate_Inputs::GATE_SOURCE,
 
 			Unit_Tests: const {
 				&[Anchor::Test::Fn(
@@ -318,14 +233,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Derivation/TestBuild.rs",
-				),
-			],
+			Inputs: super::Gate_Inputs::Fn("TestBuildContractCheck"),
 
 			Run: crate::Gate::Derivation::Test_Build_Contract_Check,
 		},
@@ -337,7 +245,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Kind:
 				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
-			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+			Source: super::Gate_Inputs::GATE_SOURCE,
 
 			Unit_Tests: const {
 				&[
@@ -358,18 +266,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/LanguageAssociations",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/LanguageAssociations.rs",
-				),
-				Declare_File("Element/Maintain/LanguageAssociations/Source"),
-			],
+			Inputs: super::Gate_Inputs::Fn("LanguageAssociationsGate"),
 
 			Run: crate::LanguageAssociations::Gate::Check,
 		},
@@ -381,7 +278,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Kind:
 				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
-			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+			Source: super::Gate_Inputs::GATE_SOURCE,
 
 			Unit_Tests: const {
 				&[
@@ -402,18 +299,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/AssetTables",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/AssetTables.rs",
-				),
-				Declare_File("Element/Maintain/AssetTables/Source"),
-			],
+			Inputs: super::Gate_Inputs::Fn("AssetTablesGate"),
 
 			Run: crate::AssetTables::Gate::Check,
 		},
@@ -425,7 +311,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Kind:
 				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
-			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+			Source: super::Gate_Inputs::GATE_SOURCE,
 
 			Unit_Tests: const {
 				&[Anchor::Test::Fn(
@@ -444,17 +330,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/CommandWire",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/CommandWire.rs",
-				),
-			],
+			Inputs: super::Gate_Inputs::Fn("CommandWireCheck"),
 
 			Run: crate::CommandWire::Gate::Check,
 		},
@@ -466,7 +342,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Kind:
 				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
-			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+			Source: super::Gate_Inputs::GATE_SOURCE,
 
 			Unit_Tests: const {
 				&[
@@ -487,16 +363,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File("Element/Maintain/DecisionPolicy/Source"),
-				Declare_File(
-					"Element/Maintain/DecisionPolicy/Source/Library.rs",
-				),
-				Declare_Digest("Target/Knowledge.redb#DerivedDecisionPolicy"),
-			],
+			Inputs: super::Gate_Inputs::Fn("DecisionPolicyCheck"),
 
 			Run: ::DecisionPolicy::Gate::Check,
 		},
@@ -508,7 +375,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Kind:
 				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
-			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+			Source: super::Gate_Inputs::GATE_SOURCE,
 
 			Unit_Tests: const {
 				&[
@@ -529,18 +396,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File(
-					"Element/Maintain/StateAuthority/Source",
-				),
-				Declare_File(
-					"Element/Maintain/StateAuthority/Source/Library.rs",
-				),
-				Declare_Digest("Target/Knowledge.redb#DerivedStateAuthority"),
-			],
+			Inputs: super::Gate_Inputs::Fn("StateAuthorityCheck"),
 
 			Run: ::StateAuthority::Gate::Check::Fn,
 		},
@@ -573,28 +429,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File("Element/Maintain/Configuration/Source/Gate.rs"),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Incremental.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Registry.rs",
-				),
-				Declare_File(
-					"Element/Maintain/GeneratorRegistry/Source",
-				),
-				Declare_File("Element/Maintain/Configuration/Source/Registry"),
-			],
+			Inputs: super::Gate_Inputs::Fn("BuildIntegralityCheck"),
 
 			Run: crate::Build::Driver::Integrality::Fn,
 		},
@@ -627,40 +462,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File("Element/Maintain/Configuration/Source/Ownership"),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Ownership.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Ownership/SizeBaseline.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Registry.rs",
-				),
-				Declare_File(
-					"Element/Maintain/GeneratorRegistry/Source",
-				),
-				Declare_File("Element/Maintain/Configuration/Source/Registry"),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Bundle_DCE.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Size",
-				),
-				Declare_File("Element/Maintain/WorkspaceTopology/Source"),
-				Declare_File("Substrate/Hosted/Source/Cache/Shared.rs"),
-				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),
-				Declare_Owner("Maintain"),
-				Declare_Owner("Exchange"),
-				Declare_Owner("Common"),
-			],
+			Inputs: super::Gate_Inputs::Fn("OwnershipMapCheck"),
 
 			Run: crate::Ownership::Check::Fn,
 		},
@@ -693,24 +495,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Build/Order.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Build/Order",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Registry.rs",
-				),
-				Declare_File(
-					"Element/Maintain/GeneratorRegistry/Source",
-				),
-				Declare_File("Element/Maintain/Configuration/Source/Registry"),
-			],
+			Inputs: super::Gate_Inputs::Fn("BuildOrderCheck"),
 
 			Run: crate::Build::Order::Fn,
 		},
@@ -743,20 +528,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File("Element/Maintain/WorkspaceTopology/Source"),
-				Declare_File("Cargo.toml"),
-				Declare_File("Element/Common/package.json"),
-				Declare_File("Element/Wind/package.json"),
-				Declare_File("Element/Sky/package.json"),
-				Declare_File("Element/Cocoon/package.json"),
-				Declare_File("Element/Rest/package.json"),
-				Declare_File("Element/Worker/package.json"),
-				Declare_File("Element/Echo/package.json"),
-			],
+			Inputs: super::Gate_Inputs::Fn("WorkspaceTopologyCheck"),
 
 			Run: ::WorkspaceTopology::Check::Fn,
 		},
@@ -768,7 +540,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Kind:
 				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
-			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+			Source: super::Gate_Inputs::GATE_SOURCE,
 
 			Unit_Tests: const {
 				&[
@@ -789,23 +561,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-				),
-				Declare_File("Element/Maintain/Configuration/Source/Validate"),
-				Declare_File("Element/Maintain/ValidateModel/Source"),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Registry.rs",
-				),
-				Declare_File(
-					"Element/Maintain/GeneratorRegistry/Source",
-				),
-				Declare_File("Element/Maintain/Configuration/Source/Registry"),
-			],
+			Inputs: super::Gate_Inputs::Fn("ValidationHarnessCheck"),
 
 			Run: crate::Gate::Derivation::Validation_Harness_Check,
 		},
@@ -838,20 +594,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Performance.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Performance",
-				),
-				Declare_File(
-					"Element/Maintain/PerformanceDocumentation/Source",
-				),
-				Declare_File("Element/Maintain/PerformanceCore/Source"),
-				Declare_File("Substrate/Hosted/Source/Stage.rs"),
-				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),
-			],
+			Inputs: super::Gate_Inputs::Fn("PerformanceBudgetCheck"),
 
 			Run: crate::Performance::Gate::Check,
 		},
@@ -863,7 +606,7 @@ pub fn Fn() -> &'static [Gate::Struct] {
 			Kind:
 				::VerificationMatrix::Model::Invariant_Kind::Contract_Invariant,
 
-			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+			Source: super::Gate_Inputs::GATE_SOURCE,
 
 			Unit_Tests: &[],
 
@@ -873,56 +616,14 @@ pub fn Fn() -> &'static [Gate::Struct] {
 
 			Needs_Root: true,
 
-			Inputs: &[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Validate/Check/Functionality_Registry.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Functionality.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Functionality/Claims.rs",
-				),
-				Declare_File("Substrate/Carrier/Source/FunctionalityModel.rs"),
-				Declare_File("Substrate/Carrier/Source/ContractModel.rs"),
-				Declare_File("Substrate/Carrier/Source/PlaceholderModel.rs"),
-				Declare_File("Element/Common/Configuration/Source/Notice.rs"),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Registry.rs",
-				),
-				Declare_File("Element/Maintain/Configuration/Source/Registry"),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Derivation/Functionality.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Derivation/Catalog.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
-				),
-				Declare_File("Substrate/Store/Source/Derived/Kind.rs"),
-				Declare_File("Substrate/Store/Source/Derived/Codec.rs"),
-				Declare_File("Substrate/Store/Source/Derived/Schema/All.rs"),
-				Declare_File(
-					"Substrate/Tabular/Source/Storage/Table/Derived/Declarations.rs",
-				),
-			],
+			Inputs: super::Gate_Inputs::Fn("FunctionalityRegistryCheck"),
 
 			Run: crate::Validate::Check::Functionality_Registry::Gate,
 		},
-	];
-
-	ROWS
+			]
+		})
+		.as_slice()
 }
 
-use ::GeneratorRegistry::Input::Declare_Digest::Fn as Declare_Digest;
-use ::GeneratorRegistry::Input::Declare_File::Fn as Declare_File;
-use ::GeneratorRegistry::Input::Declare_Owner::Fn as Declare_Owner;
 
 use super::{super::Anchor, Gate};

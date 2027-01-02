@@ -956,7 +956,7 @@ pub fn Check_Mountain_Features(
 	let mut Findings: Vec<String> = Vec::new();
 
 	let Core_Requires: &[&str] =
-		::FeatureCore::Registry::Find_Feature("FeatureCore")
+		::FeatureCore::Registry::Feature::Find::Fn("FeatureCore")
 			.map(|Row| Row.Requires)
 			.unwrap_or(&[]);
 
@@ -985,9 +985,10 @@ pub fn Check_Mountain_Features(
 	}
 
 	let Umbrella_Members: &[&str] =
-		::FeatureCore::Registry::Reactor_Umbrella_Members;
+		::FeatureCore::Registry::Reactor::Umbrella_Members::Const;
 
-	let Not_Umbrella: &[&str] = ::FeatureCore::Registry::Reactor_Not_Umbrella;
+	let Not_Umbrella: &[&str] =
+		::FeatureCore::Registry::Reactor::Not_Umbrella::Const;
 
 	match Features.get("ReactorBackend") {
 		Some(Umbrella) => {
@@ -1008,7 +1009,7 @@ pub fn Check_Mountain_Features(
 			}
 
 			let Forward: &[(&str, &str)] =
-				::FeatureCore::Registry::Reactor_Umbrella_Forward;
+				::FeatureCore::Registry::Reactor::Umbrella_Forward::Const;
 
 			for (Dependency, Feature) in Forward {
 				let Token = format!("{Dependency}/{Feature}");
@@ -1031,7 +1032,7 @@ pub fn Check_Mountain_Features(
 
 				if !Forwarded {
 					Findings.push(format!(
-						"Mountain Cargo.toml: `ReactorBackend` forwards undeclared dependency feature `{Token}`; add it to FeatureCore::Registry::Reactor_Umbrella_Forward"
+						"Mountain Cargo.toml: `ReactorBackend` forwards undeclared dependency feature `{Token}`; add it to FeatureCore::Registry::Reactor::Umbrella_Forward::Const"
 					));
 				}
 			}
@@ -1043,7 +1044,7 @@ pub fn Check_Mountain_Features(
 					&& !Not_Umbrella.contains(&Name.as_str())
 				{
 					Findings.push(format!(
-						"Mountain Cargo.toml: declared Reactor feature `{Name}` is classified by neither FeatureCore::Registry::Reactor_Umbrella_Members nor Reactor_Not_Umbrella"
+						"Mountain Cargo.toml: declared Reactor feature `{Name}` is classified by neither FeatureCore::Registry::Reactor::Umbrella_Members::Const nor FeatureCore::Registry::Reactor::Not_Umbrella::Const"
 					));
 				}
 			}

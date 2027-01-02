@@ -136,7 +136,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Maintain/Knowledge/Source"),
 				Declare_Owner("Maintain"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"DTOParity" => {
@@ -149,7 +149,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Sky/Source/Generated/DTO"),
 				Declare_File("Element/Common/Configuration/Source/Generated/Contract"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"TemplateCheck" => {
@@ -181,7 +181,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Mountain/*.svg"),
 				Declare_File("Element/Mountain/tauri.conf.prod.json"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"ProfileMatrixCheck" => {
@@ -192,7 +192,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 			for Extra in [
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Profile_Matrix_Check.rs"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"BuildEnvReadCheck" => {
@@ -201,7 +201,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element"),
 				Declare_File("Substrate"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"ContributionGraphCheck" => {
@@ -215,7 +215,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Maintain/ContributionGraph/Source"),
 				Declare_Digest("Target/Knowledge.redb#DerivedContributionGraphReport"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"ImplementationStateCheck" => {
@@ -225,7 +225,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Maintain/Implementation/Source/Implementation"),
 				Declare_Digest("Target/Knowledge.redb#DerivedImplementationState"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"MountainSourceGeneratedCheck" => {
@@ -236,7 +236,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Rest/Configuration/Source/Fact"),
 				Declare_Digest("Target/Knowledge.redb#Upstream.FactSnapshot"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"TrackModelCheck" => {
@@ -246,7 +246,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Mountain/Lower"),
 				Declare_File("Element/Mountain/Configuration/Source"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"VerificationMatrixCheck" => {
@@ -261,7 +261,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Maintain/VerificationMatrix/Source"),
 				Declare_File("Element/Maintain/Scenario/Source"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"VariantCoverageCheck" => {
@@ -288,7 +288,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeDTSSurface"),
 				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeSchema"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		_ => {},
@@ -297,17 +297,6 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 	Out
 }
 
-fn Push_Extra(Out: &mut Vec<Input_Declaration>, Extra: &'static str) {
-	if let Some(Value) = Extra.strip_prefix("Owner:") {
-		Push(Out, Declare_Owner(Value));
-	} else if let Some(Value) = Extra.strip_prefix("Digest:") {
-		Push(Out, Declare_Digest(Value));
-	} else if let Some(Value) = Extra.strip_prefix("File:") {
-		Push(Out, Declare_File(Value));
-	} else {
-		Push(Out, Derived::From_Path(Extra));
-	}
-}
 
 use ::GeneratorRegistry::Input::Declare_Digest::Fn as Declare_Digest;
 use ::GeneratorRegistry::Input::Declare_File::Fn as Declare_File;

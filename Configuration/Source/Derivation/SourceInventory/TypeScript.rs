@@ -309,7 +309,7 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 };
 use Syntactic::TypeScript::Traverse::{Visit, walk};
 
-use Carrier::Ontology::Migration::Entry::{DeclarationKind, DeclarationOrigin};
-use Carrier::Ontology::Migration::Inventory::{DeclarationRow, Language, TestKind, TestRow};
+use Common::Ontology::Migration::Entry::{DeclarationKind, DeclarationOrigin};
+use Common::Ontology::Migration::Inventory::{DeclarationRow, Language, TestKind, TestRow};
 
 use super::Paths;

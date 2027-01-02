@@ -135,7 +135,7 @@ pub fn Fn(
 	let Is_Composition_Gate = |Name: &str| -> bool {
 		Name == "FeatureCore"
 			|| matches!(
-				::FeatureCore::Registry::Find_Feature(Name)
+				::FeatureCore::Registry::Feature::Find::Fn(Name)
 					.map(|Row| Row.Policy),
 				Some(
 					::FeatureCore::Model::Policy::ReactorUmbrella
@@ -227,7 +227,7 @@ pub fn Fn(
 
 	for Profile in &Core.Profiles {
 		for (Name, Value) in &Profile.Capabilities {
-			match ::FeatureCore::Registry::Find_Capability(Name) {
+			match ::FeatureCore::Registry::Capability::Find::Fn(Name) {
 				Some(Capability) => {
 					if !Capability
 						.Values
@@ -264,7 +264,7 @@ pub fn Fn(
 	// 8. Every capability default is one of its values.
 	let mut Problems: Vec<String> = Vec::new();
 
-	for Capability in ::FeatureCore::Registry::Capabilities() {
+	for Capability in ::FeatureCore::Registry::Capability::Capabilities::Fn() {
 		if !Capability.Values.iter().any(|Each| *Each == Capability.Default) {
 			Problems.push(format!(
 				"{}: default `{}` not in allowed values",
@@ -298,7 +298,7 @@ pub fn Fn(
 	//    capability (or the truthy MistDNS flag handled by CargoFeatures::Of).
 	let mut Problems: Vec<String> = Vec::new();
 
-	for Row in ::FeatureCore::Registry::Tier_Feature_Rows() {
+	for Row in ::FeatureCore::Registry::Tier::Feature_Rows::Fn() {
 		let Key = Row.Key;
 
 		let Feature = Row.Feature;
@@ -311,7 +311,7 @@ pub fn Fn(
 
 		match Key.strip_prefix("Tier") {
 			Some(Capability) => {
-				if ::FeatureCore::Registry::Find_Capability(Capability)
+				if ::FeatureCore::Registry::Capability::Find::Fn(Capability)
 					.is_none()
 				{
 					Problems.push(format!(
@@ -469,7 +469,7 @@ pub fn Fn(
 		});
 	}
 
-	for Row in ::FeatureCore::Registry::Tier_Feature_Rows() {
+	for Row in ::FeatureCore::Registry::Tier::Feature_Rows::Fn() {
 		let Key = Row.Key;
 
 		let Value = Row.Value;

@@ -13,9 +13,13 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "Maintain.FeatureCoverage",
 
-		Domain_ID: || crate::FeatureCoverage::Derive::Domain::ID,
+		Domain_ID: || {
+			<crate::FeatureCoverage::Derive::Domain as Hosted::Derivation::Domain>::ID
+		},
 
-		Version: || crate::FeatureCoverage::Derive::Domain::VERSION,
+		Version: || {
+			<crate::FeatureCoverage::Derive::Domain as Hosted::Derivation::Domain>::VERSION
+		},
 
 		Run: crate::Derivation::Catalog::Run::Core::FeatureCoverage::Fn,
 

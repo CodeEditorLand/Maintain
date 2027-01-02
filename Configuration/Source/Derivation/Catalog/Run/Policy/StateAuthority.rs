@@ -13,8 +13,8 @@ pub(crate) fn Fn(
 
 	Root: &Path,
 ) -> Result<Certificate, Error> {
-	let Outcome = Machine.Derive::<::StateAuthority::Domain>(
-		&::StateAuthority::Input::New(Root),
+	let Outcome = Machine.Derive::<::StateAuthority::Domain::Struct::Struct>(
+		&::StateAuthority::Model::Input::Struct::Struct::New(Root),
 	)?;
 
 	Ok(Outcome.Certificate)

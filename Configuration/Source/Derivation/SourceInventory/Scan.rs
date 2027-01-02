@@ -181,8 +181,8 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
 
-use Carrier::Ontology::Migration::Entry::DeclarationOrigin;
-use Carrier::Ontology::Migration::Inventory::{
+use Common::Ontology::Migration::Entry::DeclarationOrigin;
+use Common::Ontology::Migration::Inventory::{
 	DeclarationRow,
 	FileRow,
 	Language,

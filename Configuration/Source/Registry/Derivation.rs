@@ -7,6 +7,8 @@
 //! - `Inputs::Fn()`: declared inputs of the `derivations` validator (fixed
 //!   catalog/ledger files plus every generator and derivation source
 //!   directory).
+//! - `Gate_Inputs::Fn(Name)`: inputs derived for each derivation gate from the
+//!   generator-registry rows whose `Gate` names it plus fixed harness/extras.
 //!
 //! ## Limits
 //!
@@ -15,5 +17,7 @@
 pub mod Gate;
 
 pub mod Gates;
+
+pub(crate) mod Gate_Inputs;
 
 pub(crate) mod Inputs;

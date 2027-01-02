@@ -44,6 +44,8 @@
 
 pub mod Evaluate;
 
+pub mod Gate_Inputs;
+
 pub mod Model;
 
 pub mod Registry;

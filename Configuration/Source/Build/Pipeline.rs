@@ -2208,7 +2208,7 @@ fn Derivations_Inputs_Digest(Root: &Path) -> String {
 
 fn StateAuthority_Inputs_Digest(Root: &Path) -> Option<String> {
 	let Key = Hosted::Derivation::Machine::New()
-		.Key_Of::<::StateAuthority::Domain>(&::StateAuthority::Input::New(Root))
+		.Key_Of::<::StateAuthority::Domain::Struct::Struct>(&::StateAuthority::Model::Input::Struct::Struct::New(Root))
 		.ok()?;
 
 	let Output = Ledger_Outputs_Digest(
@@ -2216,7 +2216,7 @@ fn StateAuthority_Inputs_Digest(Root: &Path) -> Option<String> {
 		"Maintain.StateAuthority",
 		&[
 			"Target/Knowledge.redb#DerivedStateAuthority",
-			::StateAuthority::TS_Artifact,
+			::StateAuthority::Constant::Identity::TS_Artifact::Const,
 		],
 	);
 
@@ -2453,7 +2453,7 @@ fn Execute_Stage(
 		},
 
 		Stage::StateAuthorityPublish => {
-			let Changed = ::StateAuthority::Publish(Root)
+			let Changed = ::StateAuthority::Derived::Publish::Fn(Root)
 				.map_err(|Why| format!("Maintain.StateAuthority: {Why}"))?;
 
 			Ok(Stage_Result::New(Changed > 0, "state authority published"))

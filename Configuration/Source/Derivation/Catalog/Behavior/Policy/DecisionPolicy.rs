@@ -13,9 +13,13 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "Maintain.DecisionPolicy",
 
-		Domain_ID: || ::DecisionPolicy::Derive::Domain::ID,
+		Domain_ID: || {
+			<::DecisionPolicy::Derive::Domain as Hosted::Derivation::Domain>::ID
+		},
 
-		Version: || ::DecisionPolicy::Derive::Domain::VERSION,
+		Version: || {
+			<::DecisionPolicy::Derive::Domain as Hosted::Derivation::Domain>::VERSION
+		},
 
 		Run: crate::Derivation::Catalog::Run::Policy::DecisionPolicy::Fn,
 

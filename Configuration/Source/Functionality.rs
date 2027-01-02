@@ -217,7 +217,7 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 pub fn Project_Features() -> Result<Vec<Functionality>, String> {
 	let mut Out: Vec<Functionality> = Vec::new();
 
-	for Row in Features() {
+	for Row in ::FeatureCore::Registry::Feature::Features::Fn() {
 		let Owner =
 			if Row.Owner.trim().is_empty() { "Maintain" } else { Row.Owner };
 
@@ -244,7 +244,7 @@ pub fn Project_Features() -> Result<Vec<Functionality>, String> {
 		);
 	}
 
-	for Row in Capabilities() {
+	for Row in ::FeatureCore::Registry::Capability::Capabilities::Fn() {
 		Out.push(
 			FunctionalitySeed::New(
 				&format!("Capability:{}", Row.Name),
@@ -815,7 +815,6 @@ use ::Common::Notice::{
 	NoticeStatus,
 	TypeRegistry,
 };
-use ::FeatureCore::Registry::{Capabilities, Features};
 use ::FeatureMatrix::Facts::Read as Read_Fact_Matrix;
 use ::GeneratorRegistry::Derivation::Derivations::Fn as Derivations;
 use ::GeneratorRegistry::Generator::Generators::Fn as Generators;

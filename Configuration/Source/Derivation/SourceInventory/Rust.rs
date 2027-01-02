@@ -435,7 +435,7 @@ use bbtree::unsync::BBTreeSet;
 
 use syn::spanned::Spanned;
 
-use Carrier::Ontology::Migration::Entry::{DeclarationKind, DeclarationOrigin};
-use Carrier::Ontology::Migration::Inventory::{DeclarationRow, Language, ModuleRow, TestKind, TestRow};
+use Common::Ontology::Migration::Entry::{DeclarationKind, DeclarationOrigin};
+use Common::Ontology::Migration::Inventory::{DeclarationRow, Language, ModuleRow, TestKind, TestRow};
 
 use super::Paths;

@@ -211,7 +211,7 @@ pub fn Fn() -> Result<(), String> {
 pub fn Validate_Matrix(
 	Matrix: &crate::FeatureCore::ProfileSurfaces::Matrix,
 ) -> Result<(), String> {
-	let Capabilities = ::FeatureCore::Registry::Capabilities();
+	let Capabilities = ::FeatureCore::Registry::Capability::Capabilities::Fn();
 
 	let mut Findings: Vec<String> = Vec::new();
 
@@ -357,7 +357,8 @@ mod Test {
 	};
 
 	fn Base() -> Matrix {
-		let Capabilities = ::FeatureCore::Registry::Capabilities();
+		let Capabilities =
+			::FeatureCore::Registry::Capability::Capabilities::Fn();
 
 		let Capability = Capabilities
 			.iter()

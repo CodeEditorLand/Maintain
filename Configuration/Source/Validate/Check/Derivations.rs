@@ -188,7 +188,7 @@ fn Check_Certificate_Artifact(
 
 	Hosted::Scan::Cache::Bind(Root);
 
-	let Session = ::Generator::Provenance::Digest::Session::New(Root, None);
+	let Session = ::Generator::Provenance::Digest::Session::Struct::New(Root, None);
 
 	let mut Problems: Vec<String> = Vec::new();
 

@@ -369,7 +369,7 @@ fn Arg_Ident(
 	))
 }
 
-use Carrier::Ontology::Migration::Entry::{DeclarationKind, DeclarationOrigin};
-use Carrier::Ontology::Migration::Inventory::{DeclarationRow, Language, ModuleRow, TestKind, TestRow};
+use Common::Ontology::Migration::Entry::{DeclarationKind, DeclarationOrigin};
+use Common::Ontology::Migration::Inventory::{DeclarationRow, Language, ModuleRow, TestKind, TestRow};
 
 use super::super::Paths;

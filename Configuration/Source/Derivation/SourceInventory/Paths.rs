@@ -231,6 +231,6 @@ fn Strip_Rust_Mod(Path: &str) -> String {
 
 use std::path::Path;
 
-use Carrier::Ontology::Migration::Entry::DeclarationOrigin;
+use Common::Ontology::Migration::Entry::DeclarationOrigin;
 
 use super::Crates;

@@ -13,9 +13,13 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "Maintain.ServiceGraph",
 
-		Domain_ID: || crate::Derivation::ServiceGraph::Domain::ID,
+		Domain_ID: || {
+			<crate::Derivation::ServiceGraph::Domain as Hosted::Derivation::Domain>::ID
+		},
 
-		Version: || crate::Derivation::ServiceGraph::Domain::VERSION,
+		Version: || {
+			<crate::Derivation::ServiceGraph::Domain as Hosted::Derivation::Domain>::VERSION
+		},
 
 		Run: crate::Derivation::Catalog::Run::Core::ServiceGraph::Fn,
 

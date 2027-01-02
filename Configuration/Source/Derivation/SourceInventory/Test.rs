@@ -42,17 +42,17 @@ pub trait RootTrait {}
 #[test]
 fn Root_Test() {}
 
-Carrier::Define_Container_Kind!(Kind, "Label", RootType, Columns = ["A"], Validate = Check);
+Common::Define_Container_Kind!(Kind, "Label", RootType, Columns = ["A"], Validate = Check);
 
-Common::Define_Closed_Module!(ClosedFamily, Default = One, One, Two);
+Common::Notice::Define_Closed_Module!(ClosedFamily, Default = One, One, Two);
 
-Carrier::Define_Closed_Enum!(State, Default = Off, Off, On);
+Common::Notice::Define_Closed_Enum!(State, Default = Off, Off, On);
 "#;
 	let Parsed = super::Rust::Parse(
 		"Element/Demo/Source/Library.rs",
 		"Demo",
 		"",
-		Carrier::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
+		Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
 		Source,
 		&Known,
 	)
@@ -80,7 +80,7 @@ Carrier::Define_Closed_Enum!(State, Default = Off, Off, On);
 fn RustRefusesParseErrorsUnknownMacrosAndMissingTargets() {
 	let Known = bbtree::unsync::BBTreeSet::new();
 
-	let Origin = Carrier::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored;
+	let Origin = Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored;
 
 	let Parse_Error = super::Rust::Parse("Element/Demo/Source/Broken.rs", "Demo", "Source::Broken", Origin, "pub struct {", &Known);
 
@@ -115,16 +115,16 @@ export type Alias = string;
 		"Element/Demo/Source/Interface.ts",
 		"Demo",
 		"Source::Interface",
-		Carrier::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
+		Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
 		Source,
 	)
 	.expect("ts fixture parses");
 
 	for (Name, Kind) in [
-		("Shape", Carrier::Ontology::Migration::Entry::DeclarationKind::Enum::Interface),
-		("Widget", Carrier::Ontology::Migration::Entry::DeclarationKind::Enum::Class),
-		("Mode", Carrier::Ontology::Migration::Entry::DeclarationKind::Enum::Enum),
-		("Alias", Carrier::Ontology::Migration::Entry::DeclarationKind::Enum::Alias),
+		("Shape", Common::Ontology::Migration::Entry::DeclarationKind::Enum::Interface),
+		("Widget", Common::Ontology::Migration::Entry::DeclarationKind::Enum::Class),
+		("Mode", Common::Ontology::Migration::Entry::DeclarationKind::Enum::Enum),
+		("Alias", Common::Ontology::Migration::Entry::DeclarationKind::Enum::Alias),
 	] {
 		assert!(
 			Parsed.Declarations.iter().any(|Each| Each.Name == Name && Each.Declaration == Kind && Each.Digest.len() == 64 && Each.Line > 0),
@@ -142,14 +142,14 @@ describe("Suite", () => {
 		"Element/Demo/Test/Widget.test.ts",
 		"Demo",
 		"Test::Widget.test",
-		Carrier::Ontology::Migration::Entry::DeclarationOrigin::Enum::Test,
+		Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Test,
 		Test_Source,
 	)
 	.expect("ts test fixture parses");
 
-	assert!(Tests.Tests.iter().any(|Each| Each.Name == "Suite" && Each.TestKind == Carrier::Ontology::Migration::Inventory::TestKind::Enum::VitestDescribe));
+	assert!(Tests.Tests.iter().any(|Each| Each.Name == "Suite" && Each.TestKind == Common::Ontology::Migration::Inventory::TestKind::Enum::VitestDescribe));
 
-	assert!(Tests.Tests.iter().any(|Each| Each.Name == "works" && Each.TestKind == Carrier::Ontology::Migration::Inventory::TestKind::Enum::VitestIt));
+	assert!(Tests.Tests.iter().any(|Each| Each.Name == "works" && Each.TestKind == Common::Ontology::Migration::Inventory::TestKind::Enum::VitestIt));
 }
 
 #[test]
@@ -158,7 +158,7 @@ fn TypeScriptRefusesParseErrors() {
 		"Element/Demo/Source/Broken.ts",
 		"Demo",
 		"Source::Broken",
-		Carrier::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
+		Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
 		"export interface {",
 	);
 
@@ -189,9 +189,9 @@ fn FinalizeAssignsDeterministicDuplicateTypeIDsAndRefusesDuplicateFiles() {
 
 #[test]
 fn UnresolvedCuratedRowsAreRefused() {
-	let Snapshot = Carrier::Ontology::Migration::Inventory::Snapshot::Struct::New();
+	let Snapshot = Common::Ontology::Migration::Inventory::Snapshot::Struct::New();
 
-	let Entry = Carrier::Ontology::Migration::CuratedEntry::Struct {
+	let Entry = Common::Ontology::Migration::CuratedEntry::Struct {
 		ID: "Demo::Source::Missing",
 		CanonicalName: "Missing",
 		NewPath: None,
@@ -200,7 +200,7 @@ fn UnresolvedCuratedRowsAreRefused() {
 		Fields: &[],
 	};
 
-	let Error = Carrier::Ontology::Migration::Inventory::Resolve::Fn(&[Entry], &Snapshot).expect_err("unresolved curated row refused");
+	let Error = Common::Ontology::Migration::Inventory::Resolve::Fn(&[Entry], &Snapshot).expect_err("unresolved curated row refused");
 
 	assert!(Error.contains("no current declaration"), "{Error}");
 }
@@ -246,54 +246,54 @@ fn PublishedSnapshotRoundTripsAndStalePublicationIsRefused() {
 
 fn Digest(Value: &str) -> String { Hosted::Digest::Bytes::Fn(Value.as_bytes()) }
 
-fn File_Row(Path: &str) -> Carrier::Ontology::Migration::Inventory::FileRow::Struct {
-	Carrier::Ontology::Migration::Inventory::FileRow::Struct {
+fn File_Row(Path: &str) -> Common::Ontology::Migration::Inventory::FileRow::Struct {
+	Common::Ontology::Migration::Inventory::FileRow::Struct {
 		Path: Path.to_string(),
 		Crate: String::from("Demo"),
 		ModulePath: String::from(""),
-		Language: Carrier::Ontology::Migration::Inventory::Language::Enum::Rust,
-		Origin: Carrier::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
+		Language: Common::Ontology::Migration::Inventory::Language::Enum::Rust,
+		Origin: Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
 		Digest: Digest(Path),
 		Bytes: 1,
 	}
 }
 
-fn Declaration_Row(Path: &str, Name: &str, Line: u64) -> Carrier::Ontology::Migration::Inventory::DeclarationRow::Struct {
-	Carrier::Ontology::Migration::Inventory::DeclarationRow::Struct {
+fn Declaration_Row(Path: &str, Name: &str, Line: u64) -> Common::Ontology::Migration::Inventory::DeclarationRow::Struct {
+	Common::Ontology::Migration::Inventory::DeclarationRow::Struct {
 		TypeID: format!("Demo::{Name}"),
 		Name: Name.to_string(),
 		Crate: String::from("Demo"),
 		Module: String::from(""),
 		Path: Path.to_string(),
-		Declaration: Carrier::Ontology::Migration::Entry::DeclarationKind::Enum::Struct,
-		Origin: Carrier::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
-		Language: Carrier::Ontology::Migration::Inventory::Language::Enum::Rust,
+		Declaration: Common::Ontology::Migration::Entry::DeclarationKind::Enum::Struct,
+		Origin: Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
+		Language: Common::Ontology::Migration::Inventory::Language::Enum::Rust,
 		Digest: Digest(&format!("{Path}:{Line}")),
 		Line,
 	}
 }
 
-fn Sample_Snapshot() -> Carrier::Ontology::Migration::Inventory::Snapshot::Struct {
+fn Sample_Snapshot() -> Common::Ontology::Migration::Inventory::Snapshot::Struct {
 	let Path = "Element/Demo/Source/Library.rs";
 
-	Carrier::Ontology::Migration::Inventory::Snapshot::Struct {
+	Common::Ontology::Migration::Inventory::Snapshot::Struct {
 		Files: vec![File_Row(Path)],
-		Modules: vec![Carrier::Ontology::Migration::Inventory::ModuleRow::Struct {
+		Modules: vec![Common::Ontology::Migration::Inventory::ModuleRow::Struct {
 			Path: Path.to_string(),
 			ParentModule: String::from(""),
 			Name: String::from("Inline"),
 			ModulePath: String::from("Inline"),
 			Inline: true,
 			Target: None,
-			Origin: Carrier::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
+			Origin: Common::Ontology::Migration::Entry::DeclarationOrigin::Enum::Authored,
 			Line: 1,
 		}],
 		Declarations: vec![Declaration_Row(Path, "Thing", 2)],
-		Tests: vec![Carrier::Ontology::Migration::Inventory::TestRow::Struct {
+		Tests: vec![Common::Ontology::Migration::Inventory::TestRow::Struct {
 			Path: Path.to_string(),
 			ModulePath: String::from("Inline"),
 			Name: String::from("Works"),
-			TestKind: Carrier::Ontology::Migration::Inventory::TestKind::Enum::TestFn,
+			TestKind: Common::Ontology::Migration::Inventory::TestKind::Enum::TestFn,
 			Line: 3,
 			Digest: Digest("Works"),
 		}],

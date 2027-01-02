@@ -13,9 +13,13 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "tools.tauri-surface",
 
-		Domain_ID: || crate::Tools::Derive::TauriSurfaceDomain::ID,
+		Domain_ID: || {
+			<crate::Tools::Derive::TauriSurfaceDomain as Hosted::Derivation::Domain>::ID
+		},
 
-		Version: || crate::Tools::Derive::TauriSurfaceDomain::VERSION,
+		Version: || {
+			<crate::Tools::Derive::TauriSurfaceDomain as Hosted::Derivation::Domain>::VERSION
+		},
 
 		Run: crate::Derivation::Catalog::Run::Tools::TauriSurface::Fn,
 

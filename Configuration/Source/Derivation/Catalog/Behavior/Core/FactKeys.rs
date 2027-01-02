@@ -13,9 +13,13 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "Maintain.FactKeys",
 
-		Domain_ID: || ::DeriveFactKeys::FactKeys::Domain::Domain::ID,
+		Domain_ID: || {
+			<::DeriveFactKeys::FactKeys::Domain::Domain as Hosted::Derivation::Domain>::ID
+		},
 
-		Version: || ::DeriveFactKeys::FactKeys::Domain::Domain::VERSION,
+		Version: || {
+			<::DeriveFactKeys::FactKeys::Domain::Domain as Hosted::Derivation::Domain>::VERSION
+		},
 
 		Run: crate::Derivation::Catalog::Run::Core::FactKeys::Fn,
 

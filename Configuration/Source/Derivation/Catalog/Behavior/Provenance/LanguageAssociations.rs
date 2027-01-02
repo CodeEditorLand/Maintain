@@ -13,9 +13,13 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "Maintain.LanguageAssociations",
 
-		Domain_ID: || crate::LanguageAssociations::Derive::Domain::ID,
+		Domain_ID: || {
+			<crate::LanguageAssociations::Derive::Domain as Hosted::Derivation::Domain>::ID
+		},
 
-		Version: || crate::LanguageAssociations::Derive::Domain::VERSION,
+		Version: || {
+			<crate::LanguageAssociations::Derive::Domain as Hosted::Derivation::Domain>::VERSION
+		},
 
 		Run: crate::Derivation::Catalog::Run::Provenance::LanguageAssociations::Fn,
 

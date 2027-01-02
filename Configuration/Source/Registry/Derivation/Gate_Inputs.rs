@@ -75,7 +75,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Common/Configuration/Source/Domain/Profile"),
 				Declare_File("Element/Mountain/tauri.conf.json"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"FeatureCoreCheck" => {
@@ -88,7 +88,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Common/Configuration/Source/Domain/Profile"),
 				Declare_File("Element/Mountain/tauri.conf.json"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"FeatureCoverageCheck" => {
@@ -99,7 +99,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 			for Extra in [
 				Declare_File("Element/Maintain/FeatureCoverage/Source"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"ConformanceGate" => {
@@ -111,7 +111,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Mountain/Configuration/Source/IPC/ReactorConformance"),
 				Declare_File("Substrate/Reactor/Source/Conformance"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"FeatureConformanceGate" => {
@@ -122,7 +122,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 			for Extra in [
 				Declare_File("Element/Maintain/Configuration/Source/FeatureConformance.rs"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"ReactorDescriptorsCheck" => {
@@ -133,7 +133,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 			for Extra in [
 				Declare_File("Element/Mountain/Configuration/Source/IPC/ReactorSchema"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"TestBuildContractCheck" => {
@@ -150,7 +150,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Maintain/Configuration/Source/LanguageAssociations.rs"),
 				Declare_File("Element/Maintain/LanguageAssociations/Source"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"AssetTablesGate" => {
@@ -162,7 +162,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Maintain/Configuration/Source/AssetTables.rs"),
 				Declare_File("Element/Maintain/AssetTables/Source"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"CommandWireCheck" => {
@@ -173,7 +173,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 			for Extra in [
 				Declare_File("Element/Maintain/Configuration/Source/CommandWire.rs"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"DecisionPolicyCheck" => {
@@ -185,7 +185,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Maintain/DecisionPolicy/Source/Library.rs"),
 				Declare_Digest("Target/Knowledge.redb#DerivedDecisionPolicy"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"StateAuthorityCheck" => {
@@ -196,7 +196,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 			for Extra in [
 				Declare_Digest("Target/Knowledge.redb#DerivedStateAuthority"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"BuildIntegralityCheck" => {
@@ -210,7 +210,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Incremental.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"OwnershipMapCheck" => {
@@ -232,7 +232,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_Owner("Exchange"),
 				Declare_Owner("Common"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"BuildOrderCheck" => {
@@ -244,7 +244,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Maintain/Configuration/Source/Build/Order.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Build/Order"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"WorkspaceTopologyCheck" => {
@@ -262,7 +262,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Element/Maintain/ValidateModel/Source"),
 				Declare_File("Element/Maintain/Configuration/Source/Validate.rs"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"PerformanceBudgetCheck" => {
@@ -274,7 +274,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Substrate/Hosted/Source/Stage.rs"),
 				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		"FunctionalityRegistryCheck" => {
@@ -284,16 +284,9 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 
 			for Extra in [
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Functionality_Registry.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Functionality.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Functionality/Claims.rs"),
-				Declare_File("Substrate/Carrier/Source/FunctionalityModel.rs"),
-				Declare_File("Substrate/Carrier/Source/ContractModel.rs"),
 				Declare_File("Substrate/Carrier/Source/PlaceholderModel.rs"),
 				Declare_File("Element/Common/Configuration/Source/Notice.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Registry"),
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Checks.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Derivation/Catalog.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs"),
 				Declare_File("Substrate/Store/Source/Derived/Kind.rs"),
@@ -301,7 +294,7 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 				Declare_File("Substrate/Store/Source/Derived/Schema/All.rs"),
 				Declare_File("Substrate/Tabular/Source/Storage/Table/Derived/Declarations.rs"),
 			] {
-				Push_Extra(&mut Out, Extra);
+				Push(&mut Out, Extra);
 			}
 		},
 		_ => {},
@@ -310,17 +303,6 @@ fn Build(Name: &'static str) -> Vec<Input_Declaration> {
 	Out
 }
 
-fn Push_Extra(Out: &mut Vec<Input_Declaration>, Extra: &'static str) {
-	if let Some(Value) = Extra.strip_prefix("Owner:") {
-		Push(Out, Declare_Owner(Value));
-	} else if let Some(Value) = Extra.strip_prefix("Digest:") {
-		Push(Out, Declare_Digest(Value));
-	} else if let Some(Value) = Extra.strip_prefix("File:") {
-		Push(Out, Declare_File(Value));
-	} else {
-		Push(Out, Derived::From_Path(Extra));
-	}
-}
 
 use ::GeneratorRegistry::Input::Declare_Digest::Fn as Declare_Digest;
 use ::GeneratorRegistry::Input::Declare_File::Fn as Declare_File;

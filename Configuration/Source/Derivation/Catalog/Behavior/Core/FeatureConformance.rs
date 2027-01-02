@@ -13,9 +13,13 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "Maintain.FeatureConformance",
 
-		Domain_ID: || crate::FeatureConformance::Derive::Domain::ID,
+		Domain_ID: || {
+			<crate::FeatureConformance::Derive::Domain as Hosted::Derivation::Domain>::ID
+		},
 
-		Version: || crate::FeatureConformance::Derive::Domain::VERSION,
+		Version: || {
+			<crate::FeatureConformance::Derive::Domain as Hosted::Derivation::Domain>::VERSION
+		},
 
 		Run: crate::Derivation::Catalog::Run::Core::FeatureConformance::Fn,
 

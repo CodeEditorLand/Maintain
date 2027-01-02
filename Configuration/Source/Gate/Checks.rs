@@ -11,7 +11,9 @@
 //! - `Inputs(Name) -> &'static [Input_Declaration]`: the declared inputs of one
 //!   check. Named gates already declared in
 //!   `VerificationMatrix::Registry::Gate_Inputs()` resolve through that one
-//!   owner; every other row carries its own declarations here. No input list is
+//!   owner; every other row carries its own declarations here, and the
+//!   `inputs!` macro prepends the single shared Gate/Checks harness input from
+//!   `GeneratorRegistry::Input::Derived::Gate_Checks_Source`. No input list is
 //!   duplicated.
 //! - `Find(Name)`: look one check row up by name.
 //! - `Cache`: whether the check has a complete declared input/output contract
@@ -128,7 +130,10 @@ macro_rules! inputs {
 
 	($($Path:literal),* $(,)?) => {
 		{
-			const Declared:&'static [Input_Declaration] = &[$(Declare_File($Path)),*];
+			const Declared:&'static [Input_Declaration] = &[
+				Declare_File(::GeneratorRegistry::Input::Derived::Gate_Checks_Source),
+				$(Declare_File($Path)),*
+			];
 
 			Declared
 		}
@@ -165,7 +170,7 @@ fn Generation_Registry_Inputs() -> &'static [Input_Declaration] {
 	CELL
 		.get_or_init(|| {
 			Derived_Source_Inputs(&[
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+				::GeneratorRegistry::Input::Derived::Gate_Checks_Source,
 
 				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
 
@@ -216,7 +221,7 @@ fn Generation_Splice_Inputs() -> &'static [Input_Declaration] {
 	CELL
 		.get_or_init(|| {
 			Derived_Source_Inputs(&[
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+				::GeneratorRegistry::Input::Derived::Gate_Checks_Source,
 
 				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
 
@@ -453,7 +458,7 @@ const VERIFICATION_MATRIX_CHECK: &str = "VerificationMatrixCheck";
 const VERIFICATION_MATRIX_SCHEMA: &str = "land.verification-matrix-check/1";
 
 const VERIFICATION_MATRIX_OWNER: &str =
-	"Element/Maintain/Configuration/Source/Gate/Checks.rs";
+	::GeneratorRegistry::Input::Derived::Gate_Checks_Source;
 
 fn Verification_Matrix_Generator() -> String {
 	format!(
@@ -467,7 +472,7 @@ fn Verification_Matrix_Generator() -> String {
 pub fn Verification_Matrix_Inputs() -> Vec<&'static str> {
 	let mut Out: Vec<&'static str> = vec![
 		"Element/Maintain/Configuration/Source/Gate.rs",
-		"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+		::GeneratorRegistry::Input::Derived::Gate_Checks_Source,
 		"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 		"Element/Maintain/Configuration/Source/VerificationMatrix",
 		"Element/Maintain/Configuration/Source/VerificationMatrix.rs",
@@ -816,8 +821,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Substrate/Composite/Source",
 			),
 
@@ -833,8 +836,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Substrate/Composite/Source",
 			),
 
@@ -850,8 +851,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
 
 				"Substrate/Composite/Source",
@@ -869,8 +868,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
 
 				"Substrate/Composite/Source",
@@ -888,8 +885,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Connective_Fold.rs",
 
 				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
@@ -911,8 +906,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Factory_Manifest.rs",
 
 				"Substrate/Factory/Source",
@@ -932,8 +925,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Cfg_Round_Trip.rs",
 
 				"Substrate/Compositional/Source",
@@ -951,8 +942,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Provider_Qualified.rs",
 
 				"Substrate/Composite/Source",
@@ -970,8 +959,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Report_Message.rs",
 
 				"Substrate/Evidential/Source",
@@ -989,8 +976,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Pulse_Ring.rs",
 
 				"Substrate/Pulse/Source",
@@ -1010,8 +995,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Error_Declarations.rs",
 
 				"Substrate/Factory/Source",
@@ -1029,8 +1012,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Connective_Round_Trip.rs",
 
 				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
@@ -1050,8 +1031,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Cell_Round_Trip.rs",
 
 				"Substrate/Compositional/Source",
@@ -1069,8 +1048,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Activation_Round_Trip.rs",
 
 				"Substrate/Operational/Source",
@@ -1088,8 +1065,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Build_Round_Trip.rs",
 
 				"Substrate/Compositional/Source",
@@ -1107,8 +1082,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Composite_Pure.rs",
 
 				"Substrate/Composite/Source",
@@ -1126,8 +1099,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Report_Words.rs",
 
 				"Substrate/Evidential/Source",
@@ -1145,8 +1116,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Pulse_Watch_Span.rs",
 
 				"Substrate/Pulse/Source",
@@ -1166,8 +1135,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Store_Digest.rs",
 
 				"Substrate/Projective/Source",
@@ -1187,8 +1154,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Declarations.rs",
 
 				"Substrate/Factory/Source",
@@ -1206,8 +1171,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Store_Emit.rs",
 
 				"Substrate/Store/Source/Build/Emit.rs",
@@ -1225,8 +1188,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Cfg_Check_Lines.rs",
 
 				"Substrate/Compositional/Source",
@@ -1244,8 +1205,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Assembly_Round_Trip.rs",
 
 				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
@@ -1265,8 +1224,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Report_Error_Line.rs",
 
 				"Substrate/Evidential/Source",
@@ -1284,8 +1241,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Factory_Local.rs",
 
 				"Substrate/Factory/Source",
@@ -1329,8 +1284,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Services_Parity.rs",
 
 				"Element/Maintain/CodegenServices/Source/Services",
@@ -1356,8 +1309,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Fixture_Environment.rs",
 
 				"Element/Maintain/Fixture/Source/Environment.rs",
@@ -1418,8 +1369,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
 
 				"Element/Maintain/Configuration/Source/Gate/Generation/Check/Generation_Collision_Check.rs",
@@ -1458,8 +1407,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
 
 				"Element/Maintain/Configuration/Source/Gate/Generation/Check/Generation_Provenance_Check.rs",
@@ -1517,8 +1464,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
 
 				"Element/Maintain/Configuration/Source/Gate/Generation/Check/TypeScript_Validity_Check.rs",
@@ -1631,7 +1576,7 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:{
 				const Declared:&'static [Input_Declaration] = &[
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Checks.rs"),
+				Declare_File(::GeneratorRegistry::Input::Derived::Gate_Checks_Source),
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Knowledge_DCE_Services_Check.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/KnowledgeDCE"),
 				Declare_File("Element/Maintain/Generator/Source/KnowledgeDCE"),
@@ -1664,8 +1609,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Knowledge_DCE_Profile_Check.rs",
 
 				"Element/Maintain/Configuration/Source/KnowledgeDCE",
@@ -1699,8 +1642,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:false,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Knowledge_DCE_Route_Check.rs",
 
 				"Element/Maintain/Configuration/Source/KnowledgeDCE",
@@ -1787,8 +1728,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:true,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Provenance/Shard.rs",
 
 				"Element/Maintain/Configuration/Source/Provenance.rs",
@@ -1858,8 +1797,6 @@ pub fn All() -> &'static [Check] {
 			Needs_Root:true,
 
 			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Structural_Integrity_Check.rs",
 
 				"Element/Maintain/Format/Source/Integrity.rs",

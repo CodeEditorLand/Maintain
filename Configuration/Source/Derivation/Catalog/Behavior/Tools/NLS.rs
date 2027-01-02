@@ -13,9 +13,13 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "tools.nls",
 
-		Domain_ID: || crate::Tools::Derive::NLSDomain::ID,
+		Domain_ID: || {
+			<crate::Tools::Derive::NLSDomain as Hosted::Derivation::Domain>::ID
+		},
 
-		Version: || crate::Tools::Derive::NLSDomain::VERSION,
+		Version: || {
+			<crate::Tools::Derive::NLSDomain as Hosted::Derivation::Domain>::VERSION
+		},
 
 		Run: crate::Derivation::Catalog::Run::Tools::NLS::Fn,
 

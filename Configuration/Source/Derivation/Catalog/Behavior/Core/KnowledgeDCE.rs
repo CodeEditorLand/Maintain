@@ -13,9 +13,13 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "Maintain.KnowledgeDCE",
 
-		Domain_ID: || crate::Derivation::KnowledgeDCE::Domain::ID,
+		Domain_ID: || {
+			<crate::Derivation::KnowledgeDCE::Domain as Hosted::Derivation::Domain>::ID
+		},
 
-		Version: || crate::Derivation::KnowledgeDCE::Domain::VERSION,
+		Version: || {
+			<crate::Derivation::KnowledgeDCE::Domain as Hosted::Derivation::Domain>::VERSION
+		},
 
 		Run: crate::Derivation::Catalog::Run::Core::KnowledgeDCE::Fn,
 

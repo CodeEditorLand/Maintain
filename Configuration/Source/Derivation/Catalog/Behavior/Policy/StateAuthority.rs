@@ -13,9 +13,9 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 	crate::Derivation::Catalog::Behavior::Struct::Struct {
 		ID: "Maintain.StateAuthority",
 
-		Domain_ID: || ::StateAuthority::Domain::ID,
+		Domain_ID: || ::StateAuthority::Domain::Struct::Struct::ID,
 
-		Version: || ::StateAuthority::Domain::VERSION,
+		Version: || ::StateAuthority::Domain::Struct::Struct::VERSION,
 
 		Run: crate::Derivation::Catalog::Run::Policy::StateAuthority::Fn,
 
@@ -25,17 +25,17 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 		// `Publish_To` takes the memoized typed output instead of deriving
 		// a second time.
 		Emit: |Machine, Root| {
-			let Emitted = crate::Derivation::Catalog::Emit_Domain::Fn::<::StateAuthority::Domain>(
+			let Emitted = crate::Derivation::Catalog::Emit_Domain::Fn::<::StateAuthority::Domain::Struct::Struct>(
 				Root,
 				Machine,
-				&::StateAuthority::Input::New(Root),
+				&::StateAuthority::Model::Input::Struct::Struct::New(Root),
 			)?;
 
-			let Outcome = Machine.Derive::<::StateAuthority::Domain>(
-				&::StateAuthority::Input::New(Root),
+			let Outcome = Machine.Derive::<::StateAuthority::Domain::Struct::Struct>(
+				&::StateAuthority::Model::Input::Struct::Struct::New(Root),
 			)?;
 
-			::StateAuthority::Publish_To(
+			::StateAuthority::Derived::Publish_To::Fn(
 				&Root
 					.join(Common::Profile::Layout::Build::StoreFile::Const),
 				&Outcome.Value,
@@ -46,10 +46,10 @@ pub(crate) fn Fn() -> crate::Derivation::Catalog::Behavior::Struct::Struct {
 		},
 
 		Check: |Machine, Root| {
-			crate::Derivation::Catalog::Check_Domain::Fn::<::StateAuthority::Domain>(
+			crate::Derivation::Catalog::Check_Domain::Fn::<::StateAuthority::Domain::Struct::Struct>(
 				Root,
 				Machine,
-				&::StateAuthority::Input::New(Root),
+				&::StateAuthority::Model::Input::Struct::Struct::New(Root),
 			)
 		},
 	}

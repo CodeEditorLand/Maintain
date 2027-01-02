@@ -68,7 +68,7 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use ::ValidateModel::{
 	Options,
-	Parse::{Feature_Table, TOML},
+	Parse::TOML::{Feature_Table, TOML},
 	Report,
 	Repository::{
 		Is_File,
@@ -1855,7 +1855,7 @@ fn Parse_Member(Root: &Path, Member_Relative: &str) -> Result<Member, String> {
 
 	let Text = Read_Text(&Manifest_Path)?;
 
-	let Manifest = TOML(&Text, &Relative_To(Root, &Manifest_Path))?;
+	let Manifest = TOML::Fn(&Text, &Relative_To(Root, &Manifest_Path))?;
 
 	let Package = Manifest
 		.get("package")
@@ -1871,7 +1871,7 @@ fn Parse_Member(Root: &Path, Member_Relative: &str) -> Result<Member, String> {
 		Package,
 		Build_Script: Parse_Build_Script(&Manifest, &Directory),
 		Dependencies: Parse_Dependencies(&Manifest),
-		Features: Feature_Table(&Manifest),
+		Features: Feature_Table::Fn(&Manifest),
 		Required_Features: Parse_Required_Features(&Manifest),
 		Crate_Roots,
 		Test_Targets,
@@ -1893,7 +1893,7 @@ pub fn Scan(Root: &Path) -> Result<Findings, String> {
 
 	let Text = Read_Text(&Manifest_Path)?;
 
-	let Workspace_Manifest = TOML(&Text, "Cargo.toml")?;
+	let Workspace_Manifest = TOML::Fn(&Text, "Cargo.toml")?;
 
 	let Workspace = Hosted::Workspace::Parse(&Workspace_Manifest)?;
 
